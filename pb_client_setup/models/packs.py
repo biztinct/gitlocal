@@ -349,12 +349,15 @@ class Pack(SettingAdapter):
                     after_lines=self.lines(payload, company) + self.extra_lines(company, payload),
                     blocked=reason, already=self.equal(before, payload))
 
+    def _clean_for_save(self, payload):
+        return self.clean(payload)
+
     def apply(self, payload, company, *, snapshot=None):
         if company != self.env.company or self.env.user.share or not self.env.user.has_group('base.group_system'):
             raise AccessError(_('Only a platform administrator can update settings.'))
         if self.env['pb.cs.plan']._is_live():
             raise UserError(_('This company is already live. Make changes in Settings.'))
-        value = self.clean(payload)
+        value = self._clean_for_save(payload)
         reason = self.blocked(company, value) or self.save_access(company, value)
         if reason:
             raise UserError(reason)

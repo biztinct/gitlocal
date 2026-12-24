@@ -3291,21 +3291,13 @@ msgstr "Hủy"
 
 #. module: pb_client_setup
 #: model:pb.cs.question,detail:pb_client_setup.q_wf_03
-msgid ""
-"A roster is the plan for who works when. Write out the repeating days in "
-"order and give one known start date for each team."
-msgstr ""
-"Lịch ca cho biết ai làm khi nào. Ghi thứ tự các ngày lặp lại và một ngày bắt"
-" đầu đã biết của từng nhóm."
+msgid "Choose the first day and list the shifts and days off in order. Say where each team starts and whether people work on holidays."
+msgstr "Chọn ngày đầu tiên rồi liệt kê các ca và ngày nghỉ theo thứ tự. Cho biết mỗi đội bắt đầu từ ngày nào và có làm việc vào ngày lễ không."
 
 #. module: pb_client_setup
 #: model:pb.cs.question,example:pb_client_setup.q_wf_05
-msgid ""
-"Close Fern Yard on 12 June for its site holiday. The office stays open that "
-"day."
-msgstr ""
-"Cơ sở Fern Yard đóng cửa ngày 12 tháng 6 để nghỉ lễ riêng của cơ sở. Văn "
-"phòng vẫn mở cửa hôm đó."
+msgid "Everyone has 12 June off for a company holiday."
+msgstr "Mọi người được nghỉ ngày 12 tháng 6 theo lịch nghỉ của công ty."
 
 #. module: pb_client_setup
 #: model:pb.cs.question,example:pb_client_setup.q_wf_01
@@ -3318,11 +3310,8 @@ msgstr ""
 
 #. module: pb_client_setup
 #: model:pb.cs.question,detail:pb_client_setup.q_wf_02
-msgid ""
-"Describe one usual week for each group. Include the days off as well as the "
-"days worked."
-msgstr ""
-"Mô tả một tuần bình thường của từng nhóm. Ghi cả ngày làm việc và ngày nghỉ."
+msgid "Give the week a name. Choose a shift or a day off for each day. The pattern can repeat every one to eight weeks."
+msgstr "Đặt tên cho tuần. Chọn ca làm hoặc ngày nghỉ cho từng ngày. Lịch có thể lặp lại sau một đến tám tuần."
 
 #. module: pb_client_setup
 #: model:pb.cs.question,detail:pb_client_setup.q_wf_07
@@ -3335,32 +3324,18 @@ msgstr ""
 
 #. module: pb_client_setup
 #: model:pb.cs.question,example:pb_client_setup.q_wf_09
-msgid ""
-"For a 7 am shift, accept a clock-in from 6:30 am. A tap at 5 am needs a "
-"supervisor to check it."
-msgstr ""
-"Với ca bắt đầu lúc 7 giờ, nhận lần chấm vào từ 6 giờ 30. Nếu chấm lúc 5 giờ "
-"thì cần quản lý kiểm tra."
+msgid "We count readings up to one hour before each shift and two hours after it."
+msgstr "Chúng tôi tính các lần chấm công tối đa một giờ trước mỗi ca và hai giờ sau ca."
 
 #. module: pb_client_setup
 #: model:pb.cs.question,example:pb_client_setup.q_wf_11
-msgid ""
-"For a worker on $20 an hour, our sample rates are $30 for weekday overtime, "
-"$40 on a rest day and $50 on a public holiday."
-msgstr ""
-"Ví dụ, với người nhận 20 đô la mỗi giờ, mức làm thêm là 30 đô la ngày "
-"thường, 40 đô la ngày nghỉ và 50 đô la ngày lễ."
+msgid "We pay 150% on workdays, 200% on rest days and 300% on public holidays."
+msgstr "Chúng tôi trả 150% vào ngày làm việc, 200% vào ngày nghỉ và 300% vào ngày lễ."
 
 #. module: pb_client_setup
 #: model:pb.cs.question,example:pb_client_setup.q_wf_10
-msgid ""
-"For our team, night work runs from 10 pm to 6 am and earns an extra 20% of "
-"the usual hourly rate. Someone working 9 pm to midnight gets the extra pay "
-"for two hours."
-msgstr ""
-"Nhóm của chúng tôi tính giờ đêm từ 22 giờ đến 6 giờ sáng và trả thêm 20% mức"
-" lương giờ bình thường. Người làm từ 21 giờ đến nửa đêm được trả thêm cho "
-"hai giờ."
+msgid "Everyone earns 20% extra for hours worked from 10 pm to 6 am."
+msgstr "Mọi người được trả thêm 20% cho thời gian làm việc từ 10 giờ tối đến 6 giờ sáng."
 
 #. module: pb_client_setup
 #: model:pb.cs.question,example:pb_client_setup.q_wf_04
@@ -3387,30 +3362,18 @@ msgstr "Giờ vượt hạn mức vẫn được trả dưới dạng giờ thư
 
 #. module: pb_client_setup
 #: model:pb.cs.question,detail:pb_client_setup.q_wf_10
-msgid ""
-"Give the start and end times, the extra amount or percentage, and which "
-"workers qualify."
-msgstr ""
-"Ghi giờ bắt đầu và kết thúc, số tiền hoặc tỷ lệ phần trăm trả thêm và những "
-"người được hưởng."
+msgid "Give the start and end of night work and the extra percentage for the whole company."
+msgstr "Cho biết giờ bắt đầu và kết thúc làm đêm cùng tỷ lệ trả thêm cho toàn công ty."
 
 #. module: pb_client_setup
 #: model:pb.cs.question,detail:pb_client_setup.q_wf_04
-msgid ""
-"Give the team or people, the pattern name and the first day it applies. "
-"Mention changes already planned."
-msgstr ""
-"Ghi nhóm hoặc tên người, tên lịch và ngày đầu tiên áp dụng. Nêu cả những "
-"thay đổi đã lên kế hoạch."
+msgid "Choose everyone, departments or named people. Pick a saved week and a start date from today onwards."
+msgstr "Chọn mọi người, phòng ban hoặc từng người theo tên. Chọn lịch tuần đã lưu và ngày bắt đầu từ hôm nay trở đi."
 
 #. module: pb_client_setup
 #: model:pb.cs.question,detail:pb_client_setup.q_wf_11
-msgid ""
-"Give your own rate for each kind of day, including holidays. Say whether the"
-" number includes the ordinary pay or is added to it."
-msgstr ""
-"Ghi mức của công ty cho từng loại ngày, kể cả ngày lễ. Cho biết con số đã "
-"gồm lương thường hay là phần cộng thêm."
+msgid "Enter a percentage of normal pay for each kind of day. The same rates apply at night."
+msgstr "Nhập tỷ lệ phần trăm lương thường cho mỗi loại ngày. Ban đêm cũng áp dụng các mức này."
 
 #. module: pb_client_setup
 #: model:pb.cs.question,name:pb_client_setup.q_wf_09
@@ -3425,21 +3388,13 @@ msgstr "Mỗi hạn mức tính bao nhiêu giờ làm thêm?"
 
 #. module: pb_client_setup
 #: model:pb.cs.question,detail:pb_client_setup.q_wf_08
-msgid ""
-"List the groups or people who follow each rule. Give dates if someone "
-"changes groups."
-msgstr ""
-"Ghi các nhóm hoặc người áp dụng từng quy định. Ghi ngày nếu có người chuyển "
-"nhóm."
+msgid "Choose everyone, departments or named people for the worker or manager rule. The change starts now."
+msgstr "Chọn tất cả, phòng ban hoặc từng người cho quy tắc nhân viên hoặc quản lý. Thay đổi có hiệu lực ngay."
 
 #. module: pb_client_setup
 #: model:pb.cs.question,detail:pb_client_setup.q_wf_05
-msgid ""
-"List the holiday or closure name, its date and which people or sites observe"
-" it."
-msgstr ""
-"Ghi tên ngày lễ hoặc lý do đóng cửa, ngày cụ thể và những người hoặc cơ sở "
-"được nghỉ."
+msgid "Give the name, dates and type of each day off. It applies to the whole company in its own country."
+msgstr "Cho biết tên, ngày và loại của mỗi ngày nghỉ. Ngày nghỉ áp dụng cho toàn công ty tại quốc gia của công ty."
 
 #. module: pb_client_setup
 #: model:pb.cs.question,example:pb_client_setup.q_wf_02
@@ -3470,21 +3425,13 @@ msgstr ""
 
 #. module: pb_client_setup
 #: model:pb.cs.question,detail:pb_client_setup.q_wf_09
-msgid ""
-"Tell us the earliest and latest clock readings that can belong to a shift. "
-"Include what happens outside that window."
-msgstr ""
-"Cho biết giờ chấm công sớm nhất và muộn nhất có thể tính cho một ca. Nêu "
-"cách xử lý ngoài khoảng đó."
+msgid "Choose one time window for all shifts. Give the hours before the start and after the finish."
+msgstr "Chọn một khoảng thời gian cho tất cả các ca. Nhập số giờ trước khi bắt đầu và sau khi kết thúc."
 
 #. module: pb_client_setup
 #: model:pb.cs.question,example:pb_client_setup.q_wf_08
-msgid ""
-"The office follows flexible start times. Packing staff follow the fixed "
-"shift rule from their first day on the line."
-msgstr ""
-"Văn phòng có giờ bắt đầu linh hoạt. Nhân viên đóng gói theo quy định ca cố "
-"định ngay từ ngày đầu làm trên dây chuyền."
+msgid "Packing staff use the worker rule. Their team leads use the manager rule."
+msgstr "Nhân viên đóng gói dùng quy tắc nhân viên. Trưởng nhóm dùng quy tắc quản lý."
 
 #. module: pb_client_setup
 #: model:pb.cs.question,example:pb_client_setup.q_wf_12
@@ -3493,12 +3440,8 @@ msgstr "Nếu giới hạn là tám giờ mỗi tuần, giờ thứ chín đư�
 
 #. module: pb_client_setup
 #: model:pb.cs.question,example:pb_client_setup.q_wf_07
-msgid ""
-"Up to five minutes late is allowed. After that our supervisor checks the "
-"arrival before payroll closes."
-msgstr ""
-"Được phép đi muộn tối đa năm phút. Nếu muộn hơn, quản lý kiểm tra giờ đến "
-"trước khi chốt lương."
+msgid "We allow five minutes. From six minutes late, we take off the minutes missed."
+msgstr "Chúng tôi cho phép đi muộn năm phút. Từ sáu phút trở lên, chúng tôi trừ số phút đi muộn."
 
 #. module: pb_client_setup
 #: model:pb.cs.question,detail:pb_client_setup.q_wf_06
@@ -3548,8 +3491,8 @@ msgstr "Mỗi người phải theo quy định đi muộn nào?"
 
 #. module: pb_client_setup
 #: model:pb.cs.question,name:pb_client_setup.q_wf_03
-msgid "Which rosters repeat, and where in the cycle does each team start?"
-msgstr "Lịch ca nào lặp lại và mỗi nhóm bắt đầu ở đâu trong lịch đó?"
+msgid "Which shifts repeat outside a whole week?"
+msgstr "Những ca nào lặp lại theo chu kỳ không tròn tuần?"
 
 #. module: pb_client_setup
 #. odoo-python
@@ -3560,8 +3503,8 @@ msgstr "Công ty có những ca làm nào?"
 
 #. module: pb_client_setup
 #: model:pb.cs.question,name:pb_client_setup.q_wf_04
-msgid "Who works each week or pattern, and from when?"
-msgstr "Ai làm theo từng lịch tuần hoặc lịch lặp lại, bắt đầu từ khi nào?"
+msgid "Who follows each working week, and from when?"
+msgstr "Ai làm theo từng lịch tuần và từ khi nào?"
 
 #. module: pb_client_setup
 #: model:pb.cs.question,detail:pb_client_setup.q_wf_20
@@ -3579,39 +3522,23 @@ msgstr ""
 
 #. module: pb_client_setup
 #: model:pb.cs.question,example:pb_client_setup.q_wf_17
-msgid ""
-"After two hours of extra work, staff take a 15-minute unpaid break. Early "
-"starters follow the same rule."
-msgstr ""
-"Sau hai giờ làm thêm, nhân viên nghỉ 15 phút không lương. Người bắt đầu làm "
-"sớm cũng áp dụng như vậy."
+msgid "Everyone working overtime takes an unpaid break at 6 pm for 15 minutes."
+msgstr "Mọi người làm thêm nghỉ không lương 15 phút lúc 6 giờ chiều."
 
 #. module: pb_client_setup
 #: model:pb.cs.question,example:pb_client_setup.q_wf_24
-msgid ""
-"Delivery staff can clock in on their own phones. Project staff can enter "
-"time against a project on their staff page."
-msgstr ""
-"Nhân viên giao hàng được chấm công bằng điện thoại cá nhân. Người làm dự án "
-"có thể ghi số giờ cho dự án trên trang nhân viên."
+msgid "Everyone can clock in on their own page. We leave project time off."
+msgstr "Mọi người có thể chấm công vào trên trang cá nhân. Chúng tôi tắt tính năng ghi thời gian dự án."
 
 #. module: pb_client_setup
 #: model:pb.cs.question,detail:pb_client_setup.q_wf_22
-msgid ""
-"Describe how readings leave the site, how often they should arrive and who "
-"looks after the computer that sends them."
-msgstr ""
-"Mô tả cách dữ liệu được gửi đi từ cơ sở, bao lâu cần nhận một lần và ai phụ "
-"trách máy tính gửi dữ liệu."
+msgid "Give the time zone and how often the attendance program on your office computer should send readings. Choose 5 to 1,440 minutes."
+msgstr "Cho biết múi giờ và khoảng cách giữa các lần phần mềm chấm công trên máy tính văn phòng gửi dữ liệu. Chọn từ 5 đến 1.440 phút."
 
 #. module: pb_client_setup
 #: model:pb.cs.question,detail:pb_client_setup.q_wf_30
-msgid ""
-"Describe how staff should find time and scheduling tasks after launch. Say "
-"which roles need that menu."
-msgstr ""
-"Mô tả cách nhân viên cần tìm các việc liên quan tới giờ làm và xếp lịch sau "
-"khi bắt đầu sử dụng. Nêu vai trò nào cần mục này."
+msgid "Choose whether to group time and scheduling tasks in one Workforce menu for the company."
+msgstr "Chọn có gộp các công việc chấm công và lập lịch vào một trình đơn Nhân lực cho công ty hay không."
 
 #. module: pb_client_setup
 #: model:pb.cs.question,detail:pb_client_setup.q_wf_18
@@ -3635,38 +3562,23 @@ msgstr "Có dùng quy tắc có sẵn để tính giờ làm thêm trên bảng 
 
 #. module: pb_client_setup
 #: model:pb.cs.question,example:pb_client_setup.q_wf_19
-msgid ""
-"During probation we count a full day after eight normal hours. Extra hours "
-"are checked separately by the shift lead."
-msgstr ""
-"Trong thời gian thử việc, làm đủ tám giờ thường được tính một ngày công. "
-"Trưởng ca kiểm tra riêng giờ làm thêm."
+msgid "One new worker needs six full days of eight hours each during probation."
+msgstr "Một nhân viên mới cần làm đủ sáu ngày, mỗi ngày tám giờ trong thời gian thử việc."
 
 #. module: pb_client_setup
 #: model:pb.cs.question,example:pb_client_setup.q_wf_26
-msgid ""
-"Each night shift needs three packers and at least one person trained to "
-"operate the lift."
-msgstr ""
-"Mỗi ca đêm cần ba người đóng gói và ít nhất một người đã được đào tạo để vận"
-" hành thiết bị nâng."
+msgid "The packing department needs three people on the night shift every Monday."
+msgstr "Phòng đóng gói cần ba người làm ca đêm mỗi thứ Hai."
 
 #. module: pb_client_setup
 #: model:pb.cs.question,detail:pb_client_setup.q_wf_26
-msgid ""
-"For each shift, give the minimum number of people and any skills that must "
-"be present at the same time."
-msgstr ""
-"Với mỗi ca, ghi số người tối thiểu và những kỹ năng phải có mặt cùng lúc."
+msgid "Choose a department or the whole company. Give the number needed for a shift or a full day, on a weekday or a date."
+msgstr "Chọn một phòng ban hoặc toàn công ty. Nhập số người cần cho một ca hoặc cả ngày vào một thứ trong tuần hoặc ngày cụ thể."
 
 #. module: pb_client_setup
 #: model:pb.cs.question,example:pb_client_setup.q_wf_16
-msgid ""
-"For the early shift, finishing at 6 pm earns one extra hour. Finishing at 7 "
-"pm earns two."
-msgstr ""
-"Ở ca sớm, kết thúc lúc 18 giờ được tính một giờ làm thêm. Kết thúc lúc 19 "
-"giờ được tính hai giờ."
+msgid "Normal work ends at 4 pm. From 5 pm until just before 6 pm, count up to 5 pm."
+msgstr "Giờ làm bình thường kết thúc lúc 4 giờ chiều. Từ 5 giờ đến trước 6 giờ chiều, tính đến 5 giờ chiều."
 
 #. module: pb_client_setup
 #: model:pb.cs.question,detail:pb_client_setup.q_wf_23
@@ -3675,12 +3587,8 @@ msgstr "Chọn độ dài tối đa của ngày làm việc và khoảng cách g
 
 #. module: pb_client_setup
 #: model:pb.cs.question,detail:pb_client_setup.q_wf_29
-msgid ""
-"Give the first and last day to publish, the people or groups to include and "
-"any later start dates."
-msgstr ""
-"Ghi ngày đầu và cuối cần công bố, những người hoặc nhóm cần đưa vào và ngày "
-"bắt đầu muộn hơn nếu có."
+msgid "Choose one to twelve weeks from today for the whole company. Your administrator publishes the shifts and sends notices."
+msgstr "Chọn từ một đến mười hai tuần kể từ hôm nay cho toàn công ty. Quản trị viên sẽ công bố ca và gửi thông báo."
 
 #. module: pb_client_setup
 #: model:pb.cs.question,detail:pb_client_setup.q_wf_14
@@ -3702,31 +3610,23 @@ msgstr ""
 
 #. module: pb_client_setup
 #: model:pb.cs.question,detail:pb_client_setup.q_wf_17
-msgid ""
-"Give the time or amount of work that starts a break, how long it lasts and "
-"whether the break is paid."
-msgstr ""
-"Ghi giờ bắt đầu nghỉ hoặc phải làm bao lâu mới được nghỉ, thời gian nghỉ và "
-"có trả lương khi nghỉ không."
+msgid "Give the clock time and length of each unpaid break. These breaks apply to everyone."
+msgstr "Cho biết giờ bắt đầu và độ dài mỗi lần nghỉ không lương. Các lần nghỉ này áp dụng cho mọi người."
 
 #. module: pb_client_setup
 #: model:pb.cs.question,detail:pb_client_setup.q_wf_19
-msgid ""
-"Give the probation rules for a full day, a partial day and extra work. Say "
-"when the usual rules take over."
-msgstr ""
-"Ghi quy định trong thời gian thử việc cho cả ngày, một phần ngày và giờ làm "
-"thêm. Cho biết khi nào bắt đầu áp dụng quy định bình thường."
+msgid "Give each person’s name, probation dates, hours in a full day and number of days needed."
+msgstr "Cho biết tên từng người, ngày thử việc, số giờ một ngày đủ và số ngày cần làm."
 
 #. module: pb_client_setup
 #: model:pb.cs.question,name:pb_client_setup.q_wf_19
-msgid "How do you count full days and extra hours during probation?"
-msgstr "Trong thời gian thử việc, bạn tính ngày công và giờ làm thêm thế nào?"
+msgid "How many days must each person work during probation?"
+msgstr "Mỗi người cần làm bao nhiêu ngày trong thời gian thử việc?"
 
 #. module: pb_client_setup
 #: model:pb.cs.question,name:pb_client_setup.q_wf_26
-msgid "How many people and which skills do you need on each shift?"
-msgstr "Mỗi ca cần bao nhiêu người và cần những kỹ năng nào?"
+msgid "How many people do you need on each shift?"
+msgstr "Mỗi ca cần bao nhiêu người?"
 
 #. module: pb_client_setup
 #: model:pb.cs.question,name:pb_client_setup.q_wf_23
@@ -3783,12 +3683,8 @@ msgstr ""
 
 #. module: pb_client_setup
 #: model:pb.cs.question,example:pb_client_setup.q_wf_18
-msgid ""
-"One group works six hours and receives eight hours of normal pay under a "
-"temporary agreement from May through July."
-msgstr ""
-"Theo thỏa thuận tạm thời từ tháng 5 đến hết tháng 7, một nhóm làm sáu giờ và"
-" được trả tám giờ lương thường."
+msgid "One person works six hours and receives eight hours of normal pay from May to July."
+msgstr "Một người làm sáu giờ và được trả tám giờ lương thường từ tháng 5 đến tháng 7."
 
 #. module: pb_client_setup
 #: model:pb.cs.question,example:pb_client_setup.q_wf_14
@@ -3800,29 +3696,18 @@ msgstr ""
 
 #. module: pb_client_setup
 #: model:pb.cs.question,example:pb_client_setup.q_wf_27
-msgid ""
-"Our site policy limits under-18s to four-hour shifts that finish by 8 pm. HR"
-" checks their age and shift times before the roster is published."
-msgstr ""
-"Theo quy định của cơ sở trong ví dụ này, người dưới 18 tuổi làm ca bốn giờ "
-"và kết thúc muộn nhất lúc 20 giờ. Nhân sự kiểm tra tuổi và giờ làm trước khi"
-" công bố lịch."
+msgid "Our rule allows up to four hours a day and no night work for this age group."
+msgstr "Quy tắc của chúng tôi cho phép nhóm tuổi này làm tối đa bốn giờ mỗi ngày và không làm đêm."
 
 #. module: pb_client_setup
 #: model:pb.cs.question,example:pb_client_setup.q_wf_29
-msgid ""
-"Publish the first roster for the packing team for 1–14 March. The night team"
-" starts in the second week."
-msgstr ""
-"Công bố lịch đầu tiên cho nhóm đóng gói từ ngày 1 đến 14 tháng 3. Nhóm ca "
-"đêm bắt đầu vào tuần thứ hai."
+msgid "Publish the next two weeks for everyone, starting today."
+msgstr "Công bố lịch hai tuần tới cho mọi người từ hôm nay."
 
 #. module: pb_client_setup
 #: model:pb.cs.question,detail:pb_client_setup.q_wf_24
-msgid ""
-"Say which groups may record time themselves and which features each group "
-"may use."
-msgstr "Nêu nhóm nào được tự ghi giờ và từng nhóm được dùng chức năng nào."
+msgid "Choose whether everyone can clock in and whether everyone can record time on projects."
+msgstr "Chọn xem mọi người có thể chấm công vào và ghi thời gian cho dự án hay không."
 
 #. module: pb_client_setup
 #: model:pb.cs.question,name:pb_client_setup.q_wf_30
@@ -3833,12 +3718,8 @@ msgstr ""
 
 #. module: pb_client_setup
 #: model:pb.cs.question,example:pb_client_setup.q_wf_30
-msgid ""
-"Show one Workforce menu for our shift leads so they can find rosters and "
-"clock records together."
-msgstr ""
-"Hiển thị một mục Quản lý nhân lực để trưởng ca dễ tìm cả lịch làm và dữ liệu"
-" chấm công."
+msgid "Show one Workforce menu so staff can find rosters and clock records together."
+msgstr "Hiện một trình đơn Nhân lực để nhân viên tìm lịch làm và dữ liệu chấm công cùng chỗ."
 
 #. module: pb_client_setup
 #: model:pb.cs.question,example:pb_client_setup.q_wf_20
@@ -3847,12 +3728,8 @@ msgstr "Chúng tôi tắt tính năng đếm giờ làm thêm trên bảng chấ
 
 #. module: pb_client_setup
 #: model:pb.cs.question,detail:pb_client_setup.q_wf_16
-msgid ""
-"Some teams use a list of finish times with a fixed credit for each. Give the"
-" shift, each finish time and the hours earned."
-msgstr ""
-"Một số nhóm có bảng giờ kết thúc, mỗi mốc ứng với một số giờ làm thêm cố "
-"định. Ghi tên ca, từng mốc kết thúc và số giờ được tính."
+msgid "Choose a shift and give the range of finishing times. Say what time to count up to after normal work ends."
+msgstr "Chọn ca và khoảng giờ kết thúc. Cho biết giờ tính đến sau khi hết giờ làm bình thường."
 
 #. module: pb_client_setup
 #: model:pb.cs.question,detail:pb_client_setup.q_wf_13
@@ -3880,12 +3757,8 @@ msgstr ""
 
 #. module: pb_client_setup
 #: model:pb.cs.question,example:pb_client_setup.q_wf_22
-msgid ""
-"The office computer sends new clock readings every ten minutes. IT checks "
-"the connection if a send fails."
-msgstr ""
-"Máy tính văn phòng gửi các lần chấm công mới mỗi mười phút. Bộ phận công "
-"nghệ kiểm tra kết nối nếu không gửi được."
+msgid "The attendance program on our office computer sends readings every ten minutes."
+msgstr "Phần mềm chấm công trên máy tính văn phòng gửi dữ liệu mười phút một lần."
 
 #. module: pb_client_setup
 #: model:pb.cs.question,example:pb_client_setup.q_wf_23
@@ -3894,12 +3767,8 @@ msgstr "Dùng kết nối được mã hóa. Hai lần chấm công trong vòng 
 
 #. module: pb_client_setup
 #: model:pb.cs.question,detail:pb_client_setup.q_wf_27
-msgid ""
-"Use the rules your company has checked for that location. Give the age "
-"range, allowed hours, rest periods and who checks exceptions."
-msgstr ""
-"Dùng quy định công ty đã kiểm tra cho địa điểm đó. Ghi độ tuổi, giờ được "
-"phép làm, thời gian nghỉ và người kiểm tra ngoại lệ."
+msgid "Give the ages, daily and weekly hour limits and night hours. Say whether night work or overtime is allowed."
+msgstr "Cho biết độ tuổi, giới hạn giờ theo ngày và tuần cùng giờ ban đêm. Nêu rõ có cho phép làm đêm hoặc làm thêm không."
 
 #. module: pb_client_setup
 #: model:pb.cs.question,example:pb_client_setup.q_wf_15
@@ -3919,8 +3788,8 @@ msgstr ""
 
 #. module: pb_client_setup
 #: model:pb.cs.question,name:pb_client_setup.q_wf_17
-msgid "When are breaks taken during extra time or early work?"
-msgstr "Người làm thêm hoặc đến làm sớm được nghỉ giữa giờ khi nào?"
+msgid "When are unpaid breaks during overtime?"
+msgstr "Khi nào nghỉ không lương trong giờ làm thêm?"
 
 #. module: pb_client_setup
 #: model:pb.cs.question,name:pb_client_setup.q_wf_13
@@ -3934,8 +3803,8 @@ msgstr "Mỗi cơ sở có máy chấm công nào và máy dùng múi giờ nào
 
 #. module: pb_client_setup
 #: model:pb.cs.question,name:pb_client_setup.q_wf_29
-msgid "Which days and people should the first published roster cover?"
-msgstr "Lịch ca công bố lần đầu gồm những ngày nào và những ai?"
+msgid "How many weeks should the first roster cover?"
+msgstr "Lịch làm việc đầu tiên cần bao nhiêu tuần?"
 
 #. module: pb_client_setup
 #: model:pb.cs.question,name:pb_client_setup.q_wf_16
@@ -3994,12 +3863,8 @@ msgstr ""
 
 #. module: pb_client_setup
 #: model:pb.cs.question,detail:pb_client_setup.q_at_08
-msgid ""
-"A small difference each day can add up over a week. Give the daily limit in "
-"minutes and the weekly limit in hours."
-msgstr ""
-"Những chênh lệch nhỏ mỗi ngày có thể cộng thành nhiều giờ trong tuần. Ghi "
-"giới hạn ngày bằng phút và giới hạn tuần bằng giờ."
+msgid "Give the limit in minutes for each clock reading and in hours for the whole week."
+msgstr "Cho biết giới hạn theo phút cho mỗi lần chấm công và theo giờ cho cả tuần."
 
 #. module: pb_client_setup
 #: model:pb.cs.question,detail:pb_client_setup.q_ar_01
@@ -4135,12 +4000,8 @@ msgstr ""
 
 #. module: pb_client_setup
 #: model:pb.cs.question,detail:pb_client_setup.q_op_15
-msgid ""
-"Give the detail that links each clock or badge number to the right staff "
-"record. Say if different sites reuse the same numbers."
-msgstr ""
-"Ghi thông tin để ghép từng mã máy hoặc số thẻ với đúng hồ sơ nhân viên. Cho "
-"biết có cơ sở nào dùng lại cùng dãy số không."
+msgid "Give one clock number and the matching staff number for each person."
+msgstr "Cho biết một số chấm công và mã nhân viên tương ứng cho mỗi người."
 
 #. module: pb_client_setup
 #: model:pb.cs.question,detail:pb_client_setup.q_ar_04
@@ -4153,12 +4014,8 @@ msgstr ""
 
 #. module: pb_client_setup
 #: model:pb.cs.question,detail:pb_client_setup.q_op_13
-msgid ""
-"Give the team, week, shifts and spending limit that the planner should use. "
-"Include the currency."
-msgstr ""
-"Ghi nhóm, tuần, các ca và giới hạn chi mà người xếp lịch cần dùng. Nêu đơn "
-"vị tiền."
+msgid "Choose a department or the whole company. Enter the Monday and the amount in the company’s currency. Each week needs its own row."
+msgstr "Chọn phòng ban hoặc toàn công ty. Nhập ngày thứ Hai và số tiền theo tiền tệ của công ty. Mỗi tuần dùng một dòng riêng."
 
 #. module: pb_client_setup
 #: model:pb.cs.question,name:pb_client_setup.q_at_08
@@ -4184,12 +4041,8 @@ msgstr ""
 
 #. module: pb_client_setup
 #: model:pb.cs.question,example:pb_client_setup.q_op_15
-msgid ""
-"In our made-up example, badge 0417 belongs to worker W017 at the north gate "
-"clock."
-msgstr ""
-"Trong ví dụ giả định, thẻ 0417 thuộc nhân viên W017 ở máy chấm công cổng "
-"bắc."
+msgid "Clock number 0417 belongs to the person with staff number 017."
+msgstr "Số chấm công 0417 thuộc về người có mã nhân viên 017."
 
 #. module: pb_client_setup
 #: model:pb.cs.question,example:pb_client_setup.q_at_03
@@ -4278,12 +4131,8 @@ msgstr ""
 
 #. module: pb_client_setup
 #: model:pb.cs.question,example:pb_client_setup.q_op_13
-msgid ""
-"The packing team needs two evening shifts each week. The planned cost for "
-"that team must stay under its weekly budget of 2,000."
-msgstr ""
-"Nhóm đóng gói cần hai ca tối mỗi tuần. Chi phí dự kiến phải thấp hơn ngân "
-"sách tuần là 2.000."
+msgid "The packing department has a budget of 2,000 for the week starting Monday 5 January."
+msgstr "Phòng đóng gói có ngân sách 2.000 cho tuần bắt đầu vào thứ Hai ngày 5 tháng 1."
 
 #. module: pb_client_setup
 #: model:pb.cs.question,detail:pb_client_setup.q_at_01
@@ -4314,13 +4163,8 @@ msgstr ""
 
 #. module: pb_client_setup
 #: model:pb.cs.question,example:pb_client_setup.q_at_01
-msgid ""
-"Use the published roster for office staff. For rotating staff, try the "
-"nearest shift start within 60 minutes and flag close matches."
-msgstr ""
-"Với văn phòng, dùng lịch đã công bố. Với người làm ca luân phiên, tìm ca có "
-"giờ bắt đầu gần nhất trong vòng 60 phút. Nếu có nhiều ca gần nhau thì đánh "
-"dấu để kiểm tra."
+msgid "Use the closest shift within 60 minutes for everyone. Ask someone to check close matches."
+msgstr "Dùng ca gần nhất trong vòng 60 phút cho mọi người. Yêu cầu kiểm tra các ca có giờ gần nhau."
 
 #. module: pb_client_setup
 #: model:pb.cs.question,name:pb_client_setup.q_at_06
@@ -4329,8 +4173,8 @@ msgstr "Khi tính lương, dùng số ngày và số giờ nào làm giờ công
 
 #. module: pb_client_setup
 #: model:pb.cs.question,name:pb_client_setup.q_op_13
-msgid "What work schedule and cost limit apply to each team each week?"
-msgstr "Mỗi tuần, từng nhóm có lịch làm và giới hạn chi phí nào?"
+msgid "What is the staff budget for each week?"
+msgstr "Ngân sách nhân sự từng tuần là bao nhiêu?"
 
 #. module: pb_client_setup
 #: model:pb.cs.question,name:pb_client_setup.q_at_02
@@ -4347,8 +4191,8 @@ msgstr "Khi nào cần đánh dấu đi muộn, về sớm hoặc quên chấm r
 
 #. module: pb_client_setup
 #: model:pb.cs.question,name:pb_client_setup.q_op_15
-msgid "Which device code belongs to each person?"
-msgstr "Mỗi người dùng mã nào trên máy chấm công?"
+msgid "Which clock number belongs to each person?"
+msgstr "Mỗi người dùng số chấm công nào?"
 
 #. module: pb_client_setup
 #: model:pb.cs.question,name:pb_client_setup.q_at_05
@@ -5814,12 +5658,8 @@ msgstr ""
 
 #. module: pb_client_setup
 #: model:pb.cs.question,detail:pb_client_setup.q_ns_06
-msgid ""
-"Describe when an open shift should end and how much extra time to allow. Say"
-" how a full day with no record should be handled."
-msgstr ""
-"Ghi khi nào nên kết thúc ca còn mở và cho phép thêm bao nhiêu thời gian. Nêu"
-" cả cách xử lý ngày không có lần chấm công nào."
+msgid "Say whether to clock people out automatically and how much extra time to allow."
+msgstr "Cho biết có tự động chấm công ra không và cho phép thêm bao nhiêu thời gian."
 
 #. module: pb_client_setup
 #: model:pb.cs.question,detail:pb_client_setup.q_ns_13
@@ -5920,12 +5760,8 @@ msgstr ""
 
 #. module: pb_client_setup
 #: model:pb.cs.question,example:pb_client_setup.q_ns_06
-msgid ""
-"If someone forgets to clock out, allow an extra hour after the scheduled "
-"end, then flag the day for checking."
-msgstr ""
-"Nếu có người quên chấm ra, cho thêm một giờ sau khi hết ca rồi đánh dấu ngày"
-" đó để kiểm tra."
+msgid "If someone forgets to clock out, clock them out one hour after their usual finish."
+msgstr "Nếu ai đó quên chấm công ra, hãy tự động ghi giờ ra sau giờ tan ca thường lệ một giờ."
 
 #. module: pb_client_setup
 #: model:pb.cs.question,example:pb_client_setup.q_ns_07
@@ -6329,14 +6165,8 @@ msgstr ""
 
 #. module: pb_client_setup
 #: model:pb.cs.question,answer_hint:pb_client_setup.q_ns_06
-msgid ""
-"Automatic clock-out\n"
-"Extra time allowed\n"
-"Track absences"
-msgstr ""
-"Tự động chấm ra\n"
-"Thời gian thêm được phép\n"
-"Theo dõi vắng mặt"
+msgid "Automatic clock-out\nExtra time allowed"
+msgstr "Tự động ghi giờ ra\nThời gian cho phép thêm"
 
 #. module: pb_client_setup
 #: model:pb.cs.question,answer_hint:pb_client_setup.q_lv_12
@@ -6517,18 +6347,8 @@ msgstr ""
 
 #. module: pb_client_setup
 #: model:pb.cs.question,answer_hint:pb_client_setup.q_wf_05
-msgid ""
-"Country\n"
-"First date\n"
-"Last date\n"
-"Name of holiday\n"
-"Type of holiday"
-msgstr ""
-"Quốc gia\n"
-"Ngày đầu tiên\n"
-"Ngày cuối\n"
-"Tên ngày lễ\n"
-"Loại ngày lễ"
+msgid "Company country\nFirst day\nLast day\nName\nType of day off"
+msgstr "Quốc gia của công ty\nNgày đầu\nNgày cuối\nTên\nLoại ngày nghỉ"
 
 #. module: pb_client_setup
 #: model:pb.cs.question,answer_hint:pb_client_setup.q_ns_19
@@ -6545,20 +6365,8 @@ msgstr ""
 
 #. module: pb_client_setup
 #: model:pb.cs.question,answer_hint:pb_client_setup.q_wf_03
-msgid ""
-"Cycle length\n"
-"Slots\n"
-"Teams\n"
-"Members\n"
-"Start date\n"
-"Holiday working"
-msgstr ""
-"Độ dài một vòng lịch\n"
-"Các ca trong vòng lịch\n"
-"Các nhóm\n"
-"Thành viên\n"
-"Ngày bắt đầu\n"
-"Làm việc ngày lễ"
+msgid "Days in the cycle\nShift or day off\nTeams\nFirst day for each team\nStart date\nWork on holidays?"
+msgstr "Số ngày trong chu kỳ\nCa làm hoặc ngày nghỉ\nCác đội\nNgày đầu của mỗi đội\nNgày bắt đầu\nLàm việc ngày lễ?"
 
 #. module: pb_client_setup
 #: model:pb.cs.question,answer_hint:pb_client_setup.q_ws_22
@@ -6575,12 +6383,8 @@ msgstr ""
 
 #. module: pb_client_setup
 #: model:pb.cs.question,answer_hint:pb_client_setup.q_wf_11
-msgid ""
-"Day kind\n"
-"Day or night and rate for each"
-msgstr ""
-"Loại ngày\n"
-"Ngày hoặc đêm và mức trả tương ứng"
+msgid "Kind of day\nPercentage of normal pay"
+msgstr "Loại ngày\nPhần trăm lương thường"
 
 #. module: pb_client_setup
 #: model:pb.cs.question,answer_hint:pb_client_setup.q_ns_03
@@ -6597,40 +6401,18 @@ msgstr ""
 
 #. module: pb_client_setup
 #: model:pb.cs.question,answer_hint:pb_client_setup.q_op_13
-msgid ""
-"Department\n"
-"Week and budget"
-msgstr ""
-"Phòng ban\n"
-"Tuần và ngân sách"
+msgid "Department\nMonday\nWeekly budget"
+msgstr "Phòng ban\nThứ Hai\nNgân sách tuần"
 
 #. module: pb_client_setup
 #: model:pb.cs.question,answer_hint:pb_client_setup.q_wf_21
-msgid ""
-"Device type\n"
-"Serial\n"
-"Site\n"
-"Time zone\n"
-"First day of history"
-msgstr ""
-"Loại thiết bị\n"
-"Số sê-ri của máy\n"
-"Cơ sở\n"
-"Múi giờ\n"
-"Ngày đầu cần lấy hồ sơ cũ"
+msgid "Clock name\nSerial number\nPlace\nTime zone"
+msgstr "Tên máy chấm công\nSố sê-ri\nĐịa điểm\nMúi giờ"
 
 #. module: pb_client_setup
 #: model:pb.cs.question,answer_hint:pb_client_setup.q_wf_23
-msgid ""
-"Duplicate minutes\n"
-"Maximum span\n"
-"Use device direction\n"
-"Alert email"
-msgstr ""
-"Khoảng phút coi là chấm lặp\n"
-"Khoảng thời gian dài nhất\n"
-"Dùng thông tin vào hay ra do máy ghi\n"
-"Email nhận cảnh báo"
+msgid "Minutes between repeated taps\nLongest day in hours\nUse the clock’s in and out buttons?\nSend email alerts?\nRequire encryption?"
+msgstr "Số phút giữa hai lần chấm lặp\nSố giờ làm tối đa trong ngày\nDùng nút vào và ra của máy?\nGửi email cảnh báo?\nYêu cầu mã hóa?"
 
 #. module: pb_client_setup
 #: model:pb.cs.question,answer_hint:pb_client_setup.q_lv_03
@@ -6856,14 +6638,8 @@ msgstr ""
 
 #. module: pb_client_setup
 #: model:pb.cs.question,answer_hint:pb_client_setup.q_at_07
-msgid ""
-"Late and early minutes\n"
-"Hours before a missing clock-out is flagged\n"
-"How lateness is counted"
-msgstr ""
-"Số phút đi muộn và về sớm\n"
-"Bao nhiêu giờ thì báo thiếu lần chấm ra\n"
-"Cách tính thời gian đi muộn"
+msgid "Minutes late\nMinutes early\nHours before checking a missing clock-out"
+msgstr "Số phút đi muộn\nSố phút về sớm\nSố giờ trước khi kiểm tra thiếu giờ ra"
 
 #. module: pb_client_setup
 #: model:pb.cs.question,answer_hint:pb_client_setup.q_co_01
@@ -6960,27 +6736,13 @@ msgstr ""
 
 #. module: pb_client_setup
 #: model:pb.cs.question,answer_hint:pb_client_setup.q_wf_29
-msgid ""
-"People\n"
-"First week\n"
-"Number of weeks\n"
-"Who receives notices"
-msgstr ""
-"Những người liên quan\n"
-"Tuần đầu tiên\n"
-"Số tuần\n"
-"Ai nhận thông báo"
+msgid "Number of weeks from today"
+msgstr "Số tuần từ hôm nay"
 
 #. module: pb_client_setup
 #: model:pb.cs.question,answer_hint:pb_client_setup.q_wf_04
-msgid ""
-"People\n"
-"Week or pattern\n"
-"Starting date"
-msgstr ""
-"Những người liên quan\n"
-"Lịch tuần hoặc lịch ca lặp lại\n"
-"Ngày bắt đầu áp dụng"
+msgid "People or departments\nWorking week\nStart date"
+msgstr "Người hoặc phòng ban\nTuần làm việc\nNgày bắt đầu"
 
 #. module: pb_client_setup
 #: model:pb.cs.question,answer_hint:pb_client_setup.q_co_09
@@ -7180,31 +6942,13 @@ msgstr ""
 
 #. module: pb_client_setup
 #: model:pb.cs.question,answer_hint:pb_client_setup.q_wf_26
-msgid ""
-"Shift\n"
-"Job\n"
-"Date or weekday\n"
-"Location\n"
-"Coverage"
-msgstr ""
-"Ca làm\n"
-"Công việc\n"
-"Ngày cụ thể hoặc thứ trong tuần\n"
-"Địa điểm\n"
-"Phạm vi phụ trách"
+msgid "Department\nDate or weekday\nShift or whole day\nPeople needed"
+msgstr "Phòng ban\nNgày hoặc thứ\nCa hoặc cả ngày\nSố người cần"
 
 #. module: pb_client_setup
 #: model:pb.cs.question,answer_hint:pb_client_setup.q_wf_09
-msgid ""
-"Shift name\n"
-"Hours before the start\n"
-"Hours after the finish\n"
-"Time zone"
-msgstr ""
-"Tên ca\n"
-"Số giờ trước khi bắt đầu\n"
-"Số giờ sau khi hết ca\n"
-"Múi giờ"
+msgid "Hours before every shift\nHours after every shift"
+msgstr "Số giờ trước mỗi ca\nSố giờ sau mỗi ca"
 
 #. module: pb_client_setup
 #: model:pb.cs.question,answer_hint:pb_client_setup.q_wf_06
@@ -7253,33 +6997,13 @@ msgstr ""
 
 #. module: pb_client_setup
 #: model:pb.cs.question,answer_hint:pb_client_setup.q_wf_22
-msgid ""
-"Source type\n"
-"Group\n"
-"Person identifier\n"
-"Update interval\n"
-"Time zone\n"
-"Publish readings"
-msgstr ""
-"Nguồn dữ liệu\n"
-"Nhóm\n"
-"Số hoặc tên dùng để nhận biết nhân viên\n"
-"Khoảng thời gian giữa hai lần cập nhật\n"
-"Múi giờ\n"
-"Công bố dữ liệu chấm công"
+msgid "Clock group\nMinutes between updates\nTime zone\nPublish readings?"
+msgstr "Nhóm máy chấm công\nSố phút giữa các lần cập nhật\nMúi giờ\nCông bố dữ liệu?"
 
 #. module: pb_client_setup
 #: model:pb.cs.question,answer_hint:pb_client_setup.q_wf_17
-msgid ""
-"Start\n"
-"Duration\n"
-"Shift or group\n"
-"Whether those hours count"
-msgstr ""
-"Bắt đầu\n"
-"Thời lượng\n"
-"Ca hoặc nhóm\n"
-"Giờ đó có được tính không?"
+msgid "Break starts\nUnpaid minutes"
+msgstr "Giờ bắt đầu nghỉ\nSố phút không lương"
 
 #. module: pb_client_setup
 #: model:pb.cs.question,answer_hint:pb_client_setup.q_wf_10
@@ -7325,25 +7049,13 @@ msgstr ""
 
 #. module: pb_client_setup
 #: model:pb.cs.question,answer_hint:pb_client_setup.q_wf_19
-msgid ""
-"Worker\n"
-"Period\n"
-"Full day hours\n"
-"Overtime hours and required days"
-msgstr ""
-"Nhân viên\n"
-"Khoảng thời gian\n"
-"Số giờ để tính đủ một ngày\n"
-"Giờ làm thêm và số ngày cần có"
+msgid "Person\nProbation dates\nHours in a full day\nDays needed"
+msgstr "Nhân viên\nThời gian thử việc\nSố giờ một ngày đủ\nSố ngày cần làm"
 
 #. module: pb_client_setup
 #: model:pb.cs.question,answer_hint:pb_client_setup.q_wf_08
-msgid ""
-"Worker or manager\n"
-"Person and policy"
-msgstr ""
-"Nhân viên hay quản lý\n"
-"Người và quy định áp dụng"
+msgid "Worker or manager\nPeople or departments"
+msgstr "Nhân viên hoặc quản lý\nNgười hoặc phòng ban"
 
 #. module: pb_client_setup
 #. odoo-python
@@ -21199,3 +20911,117 @@ msgstr "%(count)s yêu cầu được gửi từ khi lưu vẫn theo các bướ
 #: code:addons/pb_client_setup/static/src/review.xml:0
 msgid "Tick the boxes above first."
 msgstr "Hãy đánh dấu vào các ô phía trên trước."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/workbook.py:0
+msgid "Choose the rows in Answers. Leave this cell blank."
+msgstr "Chọn các dòng trong phần Trả lời. Để trống ô này."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/review.py:0
+msgid "For permission to unlock a day, see AP-64."
+msgstr "Xem AP-64 để biết ai được mở khóa ngày công."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/answers.py:0
+msgid "Changed since this answer"
+msgstr "Đã thay đổi sau câu trả lời này"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/review.py:0
+msgid "The overtime rules or shift finishing times have changed since this answer."
+msgstr "Quy tắc làm thêm hoặc giờ kết thúc ca đã thay đổi sau câu trả lời này."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/overtime_rules.py:0
+msgid "Next day"
+msgstr "Ngày hôm sau"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/overtime_rules.py:0
+msgid "%s next day"
+msgstr "%s ngày hôm sau"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/overtime_rules.py:0
+msgid "%(time)s, %(days)s days later"
+msgstr "%(time)s, %(days)s ngày sau"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/overtime_rules.py:0
+msgid "%(hour)s:%(minute)02d am"
+msgstr "%(hour)s:%(minute)02d sáng"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/overtime_rules.py:0
+msgid "%(hour)s:%(minute)02d pm"
+msgstr "%(hour)s:%(minute)02d chiều"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/overtime_rules.py:0
+msgid "Normal time ends at %(finish)s. From %(start)s to before %(end)s is %(low)s to %(high)s minutes after. Count up to %(count)s."
+msgstr "Giờ làm bình thường kết thúc lúc %(finish)s. Từ %(start)s đến trước %(end)s là sau đó từ %(low)s đến %(high)s phút. Tính đến %(count)s."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/overtime_rules.py:0
+msgid "%(box)s — %(time)s is before normal time ends at %(finish)s."
+msgstr "%(box)s — %(time)s sớm hơn giờ kết thúc làm việc bình thường là %(finish)s."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/overtime_rules.py:0
+msgid "%(message)s Did you mean %(time)s?"
+msgstr "%(message)s Bạn muốn nhập %(time)s phải không?"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/overtime_rules.py:0
+msgid "Ask someone to check when two shifts are this close"
+msgstr "Yêu cầu kiểm tra khi hai ca gần nhau đến mức này"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/roster_people.py:0
+msgid "Named people"
+msgstr "Người được nêu tên"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/roster_people.py:0
+msgid "Keep other weeks"
+msgstr "Giữ lịch tuần khác"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/roster_people.py:0
+msgid "Move to this week"
+msgstr "Chuyển sang tuần này"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/roster_packs.py:0
+msgid "Collective leave"
+msgstr "Nghỉ tập thể"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/roster_packs.py:0
+msgid "Company day off"
+msgstr "Ngày nghỉ của công ty"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/roster_packs.py:0
+msgid "Public holiday"
+msgstr "Ngày lễ"

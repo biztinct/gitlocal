@@ -12,8 +12,7 @@ from odoo.tests import TransactionCase, tagged
 from ..models.setting_adapters import ShiftPolicy, adapter_for
 
 
-@tagged('post_install', '-at_install')
-class TestTimePacks(TransactionCase):
+class TimePackCase:
     @classmethod
     def setUpClass(cls):
         super().setUpClass()
@@ -39,6 +38,28 @@ class TestTimePacks(TransactionCase):
         self.week_id = studio.save_week(dict(name='Week', weeks=[[self.shift] * 7]))['id']
         return studio
 
+    def pack(self, key):
+        question = self.service.env.ref('pb_client_setup.q_' + key)
+        pack = adapter_for(self.service.env, question)
+        self.assertEqual(pack.name, question.adapter_key)
+        self.assertFalse(pack.env.su)
+        if pack.model not in self.env:
+            self.skipTest('The owning app is optional.')
+        return pack
+
+    def confirm(self, pack, value):
+        return self.service._save_answer(pack.question.id, 0, 'confirm', value)
+
+    def change(self, answer, action='apply', omit=None):
+        review = self.service.review_settings()
+        row = next(r for r in review['rows'] if r['id'] == answer.id)
+        accepted = [w['code'] for w in row.get('confirmations', []) if w['code'] != omit]
+        result = self.service.change_review(review['token'], action, answer.id, {'confirm': accepted})
+        return next(r for r in result['rows'] if r['id'] == answer.id)
+
+
+@tagged('post_install', '-at_install')
+class TestTimePacks(TimePackCase, TransactionCase):
     def test_first_window_cannot_turn_on_default_deductions(self):
         studio = self.week()
         question = self.env.ref('pb_client_setup.q_wf_09')
@@ -82,25 +103,6 @@ class TestTimePacks(TransactionCase):
         self.assertEqual(first.rate_multiplier, 1.5)
         self.assertEqual(second.rate_multiplier, 1.75)
         self.assertEqual(second.state, 'approved')
-
-    def pack(self, key):
-        question = self.service.env.ref('pb_client_setup.q_' + key)
-        pack = adapter_for(self.service.env, question)
-        self.assertEqual(pack.name, question.adapter_key)
-        self.assertFalse(pack.env.su)
-        if pack.model not in self.env:
-            self.skipTest('The owning app is optional.')
-        return pack
-
-    def confirm(self, pack, value):
-        return self.service._save_answer(pack.question.id, 0, 'confirm', value)
-
-    def change(self, answer, action='apply', omit=None):
-        review = self.service.review_settings()
-        row = next(r for r in review['rows'] if r['id'] == answer.id)
-        accepted = [w['code'] for w in row.get('confirmations', []) if w['code'] != omit]
-        result = self.service.change_review(review['token'], action, answer.id, {'confirm': accepted})
-        return next(r for r in result['rows'] if r['id'] == answer.id)
 
     def round_trip(self, pack, payload, bad, *, shared=False):
         company = self.company
@@ -544,6 +546,10 @@ class TestTimePacks(TransactionCase):
 
     def test_overtime_one_version_ticks_preview_rollback_and_undo(self):
         pack, service, page = self.overtime()
+        other = pack._service(self.other)
+        prior = other.load_settings()
+        own = other.save_settings(self.other.id, prior['revision'], dict(name='Office', date_from=page['date_from'],
+            values=dict(prior['values'], tie_minutes=25)), activate=True)
         self.assertEqual(len(pack.steps({})), 1)
         self.assertEqual(page['date_from'], pack._suggested())
         self.assertTrue(page['date_from'].endswith('-01'))
@@ -581,7 +587,7 @@ class TestTimePacks(TransactionCase):
         data = service.load_settings()
         self.assertEqual(len(data['history']), 1)
         self.assertEqual(pack.current(self.company), value)
-        self.assertFalse(pack._service(self.other).load_settings()['id'])
+        self.assertEqual(other.load_settings()['revision'], own['revision'])
         with self.assertRaises(UserError):
             self.change(answer, 'undo', omit='past')
         self.assertEqual(service.load_settings()['id'], data['id'])
@@ -613,11 +619,16 @@ class TestTimePacks(TransactionCase):
         self.assertEqual(restored['date_from'], page['date_from'])
         self.assertEqual(restored['values'], dict(earlier['values'], exit_repeat_minutes=7, capture_after_hours=5))
         self.assertTrue(self.change(answer)['can_undo'])
-        version(page['date_from'], absence='review')
-        with self.assertRaises(UserError):
-            self.change(answer, 'undo')
+        with closing(self.env.cr.savepoint()):
+            version(page['date_from'], absence='review')
+            with self.assertRaises(UserError):
+                self.change(answer, 'undo')
+        self.assertTrue(next(r for r in self.service.review_settings()['rows'] if r['id'] == answer.id)['can_undo'])
         later = str(pack._date(page['date_from']) + timedelta(days=1))
-        version(later)
+        later_version = version(later)
+        with self.assertRaisesRegex(UserError, 'on or after'):
+            self.change(answer, 'undo')
+        self.assertEqual(service.load_settings()['id'], later_version['id'])
         with self.assertRaisesRegex(UserError, 'on or after'):
             pack.apply(dict(rules=page), self.company)
         version(later, activate=False)
@@ -634,22 +645,123 @@ class TestTimePacks(TransactionCase):
         band = {'shift_id': self.shift, 'from': '16:00', 'to': '17:00', 'count': '16:00'}
         page['groups'][0].update(method='bands', bands=[band])
         value = pack.clean(dict(rules=page))
-        self.assertEqual(value['rules']['groups'][0]['bands'], [
-            {'templates': [self.shift], 'from': 30, 'to': 90, 'count': 30}])
-        self.assertIn('16:00', pack.preview(value))
+        self.assertEqual(value['rules']['groups'][0]['bands'], [band])
+        self.assertIn('4:00 pm', pack.preview(value))
         self.assertEqual(pack.read_answer(value)['rules']['groups'][0]['bands'], [band])
         self.assertEqual(pack.clean(pack.read_answer(value)), value)
-        self.assertEqual(pack._offset('00:15', 23 * 60 + 30), 45)
         self.assertIn('30 minutes', pack.example(value, self.company, dict(shift=self.shift, extra=45)))
         self.assertFalse(service.load_settings()['id'])
         self.assertTrue(self.change(self.confirm(pack, value))['can_undo'])
         self.assertEqual(pack.current(self.company), value)
+        self.assertEqual(service.load_settings()['values']['groups'][0]['bands'], [
+            {'templates': [self.shift], 'from': 30, 'to': 90, 'count': 30}])
         other = self.env['hr.shift.template'].create(dict(name='Other', code='OTHER', company_id=self.other.id,
             start_hour=8, end_hour=16, break_duration=0))
         with self.assertRaises(UserError):
             pack.clean(dict(rules=dict(page, match_templates=[other.id])))
         with self.assertRaises(UserError):
             pack.example(value, self.company, dict(shift=other.id))
+
+    def test_overtime_both_answer_orders_use_confirmed_finish_and_detect_drift(self):
+        pack, service, page = self.overtime()
+        shifts = self.pack('wf_06')
+        rules = self.rule_cases()[0][1]
+        band = {'shift_id': self.shift, 'from': '16:00', 'to': '17:00', 'count': '16:00'}
+        page['groups'][0].update(method='bands', bands=[band])
+        for first in (True, False):
+            with self.subTest(overtime_first=first), closing(self.env.cr.savepoint()):
+                pair = [(pack, dict(rules=dict(page, shift_choice='auto', match_templates=[self.shift]))), (shifts, rules)]
+                answers = [self.confirm(p, v) for p, v in (pair if first else reversed(pair))]
+                answer = answers[0 if first else 1]
+                self.assertIn('finishing times', pack.blocked(self.company, dict(rules=page)))
+                late = self.confirm(self.pack('wf_07'), dict(mode='none'))
+                review = self.service.review_settings()
+                result = self.service.change_review(review['token'], 'update', value=[r.id for r in answers] + [late.id])
+                self.assertEqual(result['batch_summary'], dict(saved=3, not_saved=0), result)
+                self.assertEqual(answer.value['rules']['groups'][0]['bands'], [band])
+                self.assertIn('30 to 90 minutes', pack.preview(answer.value))
+                self.assertEqual(service.load_settings()['values']['groups'][0]['bands'][0]['from'], 30)
+                shifts.apply(dict(rows=[dict(rules['rows'][0], overtime_from='15:45')]), self.company)
+                row = next(r for r in self.service.review_settings()['rows'] if r['id'] == answer.id)
+                self.assertIn('changed since', row['issue'])
+                client = self.plan.sudo()._pack_client_view(answer.question_id, answer)
+                self.assertEqual(client['status'], 'Changed since this answer')
+                self.assertFalse(row['can_undo'])
+                self.assertFalse(row['already'])
+                with self.assertRaisesRegex(UserError, 'changed since'):
+                    self.change(answer, 'undo')
+
+    def test_overtime_next_day_and_overnight(self):
+        pack, service, page = self.overtime()
+        band = {'shift_id': self.shift, 'from': '04:00', 'to': '05:00', 'count': '04:00'}
+        page['groups'][0].update(method='bands', bands=[band])
+        with self.assertRaisesRegex(UserError, 'From .*4:00 am.*before.*4:00 pm.*Did you mean'):
+            pack.clean(dict(rules=page))
+        band.update(next_day=True)
+        self.assertIn('4:00 am next day', pack.preview(dict(rules=page)))
+        night = self.service.env['pb.workforce.setup'].save_shift(dict(
+            name='Night', start='22:00', end='07:00', break_minutes=0))['id']
+        page['groups'][0]['bands'] = [{'shift_id': night, 'from': '08:00', 'to': '09:00', 'count': '08:00'}]
+        value = pack.clean(dict(rules=page))
+        self.assertIn('7:00 am next day', pack.preview(value))
+        self.assertIn('60 minutes of overtime', pack.example(value, self.company, dict(shift=night, extra=75)))
+        self.assertEqual(self.change(self.confirm(pack, value))['kind'], 'updated')
+        self.assertEqual(service.load_settings()['values']['groups'][0]['bands'][0]['from'], 60)
+        self.assertEqual(pack.current(self.company), value)
+
+    def test_overtime_date_limits_distant_version_and_legacy_bands(self):
+        pack, service, page = self.overtime()
+        for date_from in ('0001-01-01', '2062-01-01', str(pack._bounds()[1] + timedelta(days=1))):
+            with self.assertRaisesRegex(UserError, 'Start date'):
+                pack.clean(dict(rules=dict(page, date_from=date_from)))
+        with self.assertRaisesRegex(UserError, 'Standard .*Minimum extra minutes'):
+            pack.clean(dict(rules=dict(page, groups=[dict(page['groups'][0], minimum=-1)])))
+        data = service.load_settings()
+        far = service.save_settings(self.company.id, data['revision'], dict(
+            name='Later', date_from='2062-01-01', values=data['values']), activate=True)
+        answer = self.confirm(pack, dict(rules=page))
+        self.assertTrue(self.change(answer, omit='future')['save_failed'])
+        self.assertEqual(self.change(answer)['kind'], 'updated')
+        self.assertEqual(service.load_settings()['id'], far['id'])
+        self.assertEqual(pack.current(self.company)['rules']['date_from'], page['date_from'])
+        group = dict(page['groups'][0], method='bands', bands=[{'from': 1440, 'to': 1500, 'count': 1440}])
+        service.save_settings(self.company.id, service.load_settings()['revision'], dict(
+            name='Current', date_from=page['date_from'], values=dict(data['values'], groups=[group])), activate=True)
+        value = pack.prefill(self.company)
+        self.assertEqual(pack.clean(value), value)
+        self.assertIn('next day', pack.preview(value))
+        partial = pack.clean(dict(rules=dict(page, groups=[dict(key='standard', name='Renamed')])))
+        self.assertEqual(partial['rules']['groups'][0]['bands'], value['rules']['groups'][0]['bands'])
+
+    def test_overtime_today_queue_gaps_archived_and_short_days(self):
+        pack, service, page = self.overtime()
+        day = pack._today()
+        page.update(date_from=str(day))
+        employees = self.env['hr.employee'].create([dict(name=n, company_id=self.company.id)
+            for n in ('Ending', 'Starting', 'Former')])
+        arrange = self.env['pb.work.arrangement'].with_company(self.company)
+        for emp, start, end in [(employees[0], day, day + timedelta(days=3)),
+                                (employees[1], day + timedelta(days=1), False)]:
+            arrange.create(dict(employee_id=emp.id, kind='group', group_key='standard',
+                date_from=start, date_to=end, reason='Working group'))
+        arrange.create(dict(employee_id=employees[0].id, kind='short_day', date_from=day, reason='Shorter day'))
+        now = fields.Datetime.now()
+        roster = self.env['hr.shift.planning'].with_company(self.company).create(dict(employee_id=employees[2].id,
+            company_id=self.company.id, date=day, shift_template_id=self.shift,
+            start_datetime=now - timedelta(hours=9), end_datetime=now - timedelta(hours=1)))
+        employees[2].active = False
+        page['groups'].append(dict(key='office', name='Office'))
+        self.assertEqual(pack._missing_groups(self.company, day), 3)
+        page['groups'][0].update(basis='daily')
+        self.assertIn('shorter paid day', pack.blocked(self.company, dict(rules=page)))
+        page['groups'][0].update(basis='shift')
+        answer = self.confirm(pack, dict(rules=page))
+        self.assertTrue(self.change(answer, omit='past')['save_failed'])
+        for action in ('apply', 'undo'):
+            self.change(answer, action)
+            self.assertTrue(self.env['pb.work.recalculation'].search_count([
+                ('rule_id', '=', service.load_settings()['id']), ('roster_id', '=', roster.id), ('state', '=', 'queued')]))
+        self.assertEqual(len(service.load_settings()['history']), 2)
 
     def test_overtime_invalid_groups_dates_and_breaks(self):
         pack, service, page = self.overtime()
@@ -693,7 +805,11 @@ class TestTimePacks(TransactionCase):
             pack.apply(dict(rules=page), self.company)
         page['groups'].append(dict(key='office', name='Office'))
         self.assertFalse(pack.confirmation(dict(rules=page), self.company))
-        self.assertFalse(self.change(self.confirm(pack, dict(rules=page)))['can_undo'])
+        row = self.change(self.confirm(pack, dict(rules=page)))
+        self.assertEqual(row['kind'], 'updated', row)
+        self.assertFalse(row['can_undo'])
+        self.assertIn('before removing', row['undo_blocked'])
+        self.assertEqual(service.load_settings()['values']['groups'][1]['key'], 'office')
 
     def test_overtime_migration_preserves_all_nine_answers(self):
         owner = self.env.ref('pb_client_setup.q_wf_13')

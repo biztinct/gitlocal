@@ -260,95 +260,6 @@ class Workforce(SettingAdapter):
             ('company_id', '=', self.env.company.id), ('name', '=', name.strip())])
 
 
-class Weeks(Workforce):
-    step = 'weeks'
-    review = True
-
-    @property
-    def label(self):
-        return self.env._('Workforce › Working weeks')
-
-    def _save(self, payload):
-        ids = []
-        for row in payload['rows']:
-            name = row.get('0', '').strip()
-            days = [s.strip() for s in row.get('1', '').split(',')]
-            if len(days) != 7 or row.get('2'):
-                raise UserError(self.env._('List seven shift names from Monday to Sunday, separated by commas. Use a dash for days off and leave the separate days off box empty.'))
-            shifts = []
-            for day in days:
-                if day == '-':
-                    shifts.append(False)
-                else:
-                    shift = self.find_shift(day)
-                    if len(shift) != 1:
-                        raise UserError(self.env._('Check each shift name against the saved shifts.'))
-                    shifts.append(shift.id)
-            week = self.env['pb.shift.pattern'].search([('company_id', '=', self.env.company.id), ('name', '=', name)])
-            if len(week) > 1 or week.id in ids:
-                raise UserError(self.env._('Give each week a different name.'))
-            ids.append(self.studio.save_week({'name': name, 'weeks': [shifts]}, week.id)['id'])
-        return ids
-
-
-class Holidays(Workforce):
-    step = 'holidays'
-    review = True
-
-    @property
-    def label(self):
-        return self.env._('Workforce › Holidays')
-
-    def _save(self, payload):
-        for row in payload['rows']:
-            if row.get('0') and self.country(row['0']) != self.env.company.country_id:
-                raise UserError(self.env._('Check the country for this holiday.'))
-            kind = row.get('4', '').strip().casefold()
-            kinds = {'public': 'public', 'public holiday': 'public', 'company': 'company', 'company day off': 'company'}
-            if kind not in kinds:
-                raise UserError(self.env._('Choose public holiday or company day off.'))
-            self.studio.add_day_off(row.get('1'), row.get('3'), kinds[kind], row.get('2'))
-        return [self.env.company.id]
-
-
-class People(Workforce):
-    review = True
-    step = 'people'
-
-    @property
-    def label(self):
-        return self.env._('Workforce › Who works what')
-
-    def _save(self, payload):
-        ids = []
-        for row in payload['rows']:
-            is_week = self.key == 'WF-04'
-            name = row.get('0' if is_week else '1', '').strip()
-            employee = self.env['hr.employee'].search([
-                ('company_id', '=', self.env.company.id), ('name', '=', name)], limit=2)
-            if len(employee) != 1 or employee.id in ids:
-                raise UserError(self.env._('Choose one staff member by their full name.'))
-            if is_week:
-                week = self.env['pb.shift.pattern'].search([
-                    ('company_id', '=', self.env.company.id), ('name', '=', row.get('1', '').strip())], limit=2)
-                if len(week) != 1 or not row.get('2'):
-                    raise UserError(self.env._('Choose one saved week and a start date for each person.'))
-                args = (employee.ids, week.id, date.fromisoformat(row['2']).isoformat())
-                preview = self.studio.assign_week_preview(*args, mode='keep')
-                if preview['problems'] or preview['ends'] or preview['keep_theirs']:
-                    raise UserError(self.env._('Check overlapping weeks in Workforce before making this change.'))
-                self.studio.assign_week(*args, mode='keep')
-            else:
-                label = row.get('0', '').strip().casefold()
-                groups = {v.casefold(): k for k, v in self.question._audiences().items() if k != 'all'}
-                group = groups.get(label, label)
-                if group not in ('manager', 'worker'):
-                    raise UserError(self.env._('Choose worker or manager and enter one full name per row.'))
-                self.studio.set_late_rule(employee.ids, group)
-            ids.append(employee.id)
-        return ids
-
-
 class WorkforceMenu(Workforce):
     review = True
 
@@ -838,10 +749,9 @@ MORE = {
 ADAPTERS = {
     'WF-12': Ceilings,
     'WF-06': ShiftPolicy, 'WF-09': ShiftPolicy, 'WF-10': ShiftPolicy, 'WF-11': ShiftPolicy,
-    'WF-04': People, 'WF-08': People, 'WF-30': WorkforceMenu,
+    'WF-30': WorkforceMenu,
     'CO-01': Company, 'CO-02': Company, 'CO-03': Company, 'CO-04': Company,
     'WS-19': Access, 'CO-05': Section, 'WF-24': Section, 'WS-16': Section, 'AT-05': Section,
-    'WF-02': Weeks, 'WF-05': Holidays,
     'PY-03': Payday,
 }
 

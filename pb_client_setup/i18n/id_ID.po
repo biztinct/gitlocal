@@ -3350,21 +3350,13 @@ msgstr "Batal"
 
 #. module: pb_client_setup
 #: model:pb.cs.question,detail:pb_client_setup.q_wf_03
-msgid ""
-"A roster is the plan for who works when. Write out the repeating days in "
-"order and give one known start date for each team."
-msgstr ""
-"Jadwal sif menunjukkan siapa yang bekerja dan kapan. Tulis urutan hari yang "
-"berulang dan satu tanggal mulai yang diketahui untuk tiap tim."
+msgid "Choose the first day and list the shifts and days off in order. Say where each team starts and whether people work on holidays."
+msgstr "Pilih hari pertama lalu urutkan sif dan hari libur. Tentukan kapan tiap tim mulai dan apakah mereka bekerja pada hari libur."
 
 #. module: pb_client_setup
 #: model:pb.cs.question,example:pb_client_setup.q_wf_05
-msgid ""
-"Close Fern Yard on 12 June for its site holiday. The office stays open that "
-"day."
-msgstr ""
-"Lokasi Fern Yard tutup pada 12 Juni untuk hari libur setempat. Kantor tetap "
-"buka hari itu."
+msgid "Everyone has 12 June off for a company holiday."
+msgstr "Semua orang libur pada 12 Juni untuk hari libur perusahaan."
 
 #. module: pb_client_setup
 #: model:pb.cs.question,example:pb_client_setup.q_wf_01
@@ -3377,12 +3369,8 @@ msgstr ""
 
 #. module: pb_client_setup
 #: model:pb.cs.question,detail:pb_client_setup.q_wf_02
-msgid ""
-"Describe one usual week for each group. Include the days off as well as the "
-"days worked."
-msgstr ""
-"Jelaskan satu minggu kerja biasa untuk setiap kelompok. Cantumkan hari kerja"
-" dan hari istirahat."
+msgid "Give the week a name. Choose a shift or a day off for each day. The pattern can repeat every one to eight weeks."
+msgstr "Beri nama minggu kerja. Pilih sif atau hari libur untuk setiap hari. Pola dapat berulang setiap satu hingga delapan minggu."
 
 #. module: pb_client_setup
 #: model:pb.cs.question,detail:pb_client_setup.q_wf_07
@@ -3395,33 +3383,18 @@ msgstr ""
 
 #. module: pb_client_setup
 #: model:pb.cs.question,example:pb_client_setup.q_wf_09
-msgid ""
-"For a 7 am shift, accept a clock-in from 6:30 am. A tap at 5 am needs a "
-"supervisor to check it."
-msgstr ""
-"Untuk sif pukul 07.00, terima catatan masuk mulai pukul 06.30. Jika tercatat"
-" pukul 05.00, atasan perlu memeriksanya."
+msgid "We count readings up to one hour before each shift and two hours after it."
+msgstr "Kami menghitung catatan hingga satu jam sebelum setiap sif dan dua jam setelahnya."
 
 #. module: pb_client_setup
 #: model:pb.cs.question,example:pb_client_setup.q_wf_11
-msgid ""
-"For a worker on $20 an hour, our sample rates are $30 for weekday overtime, "
-"$40 on a rest day and $50 on a public holiday."
-msgstr ""
-"Sebagai contoh, untuk pekerja dengan upah 20 dolar per jam, tarif lemburnya "
-"30 dolar pada hari kerja, 40 dolar pada hari istirahat, dan 50 dolar pada "
-"hari libur resmi."
+msgid "We pay 150% on workdays, 200% on rest days and 300% on public holidays."
+msgstr "Kami membayar 150% pada hari kerja, 200% pada hari istirahat, dan 300% pada hari libur nasional."
 
 #. module: pb_client_setup
 #: model:pb.cs.question,example:pb_client_setup.q_wf_10
-msgid ""
-"For our team, night work runs from 10 pm to 6 am and earns an extra 20% of "
-"the usual hourly rate. Someone working 9 pm to midnight gets the extra pay "
-"for two hours."
-msgstr ""
-"Bagi tim kami, jam malam adalah pukul 22.00 sampai 06.00 dengan tambahan 20%"
-" dari upah per jam biasa. Orang yang bekerja pukul 21.00 sampai tengah malam"
-" mendapat tambahan untuk dua jam."
+msgid "Everyone earns 20% extra for hours worked from 10 pm to 6 am."
+msgstr "Semua orang mendapat tambahan 20% untuk jam kerja dari pukul 22.00 hingga 06.00."
 
 #. module: pb_client_setup
 #: model:pb.cs.question,example:pb_client_setup.q_wf_04
@@ -3448,30 +3421,18 @@ msgstr "Jam di atas batas tetap dibayar sebagai jam bonus. Masukkan 0 jika tidak
 
 #. module: pb_client_setup
 #: model:pb.cs.question,detail:pb_client_setup.q_wf_10
-msgid ""
-"Give the start and end times, the extra amount or percentage, and which "
-"workers qualify."
-msgstr ""
-"Sebutkan jam mulai dan selesai, jumlah atau persentase tambahan, serta "
-"pekerja yang berhak menerimanya."
+msgid "Give the start and end of night work and the extra percentage for the whole company."
+msgstr "Tentukan awal dan akhir jam malam serta persentase tambahan untuk seluruh perusahaan."
 
 #. module: pb_client_setup
 #: model:pb.cs.question,detail:pb_client_setup.q_wf_04
-msgid ""
-"Give the team or people, the pattern name and the first day it applies. "
-"Mention changes already planned."
-msgstr ""
-"Sebutkan tim atau orangnya, nama jadwal, dan hari pertama jadwal berlaku. "
-"Sertakan perubahan yang sudah direncanakan."
+msgid "Choose everyone, departments or named people. Pick a saved week and a start date from today onwards."
+msgstr "Pilih semua orang, departemen, atau nama karyawan. Pilih minggu tersimpan dan tanggal mulai hari ini atau setelahnya."
 
 #. module: pb_client_setup
 #: model:pb.cs.question,detail:pb_client_setup.q_wf_11
-msgid ""
-"Give your own rate for each kind of day, including holidays. Say whether the"
-" number includes the ordinary pay or is added to it."
-msgstr ""
-"Berikan tarif perusahaan untuk setiap jenis hari, termasuk hari libur. "
-"Jelaskan apakah angka itu sudah termasuk upah biasa atau merupakan tambahan."
+msgid "Enter a percentage of normal pay for each kind of day. The same rates apply at night."
+msgstr "Masukkan persentase upah biasa untuk setiap jenis hari. Tarif yang sama berlaku pada malam hari."
 
 #. module: pb_client_setup
 #: model:pb.cs.question,name:pb_client_setup.q_wf_09
@@ -3487,21 +3448,13 @@ msgstr "Berapa jam lembur yang dihitung dalam setiap batas?"
 
 #. module: pb_client_setup
 #: model:pb.cs.question,detail:pb_client_setup.q_wf_08
-msgid ""
-"List the groups or people who follow each rule. Give dates if someone "
-"changes groups."
-msgstr ""
-"Sebutkan kelompok atau orang yang mengikuti setiap aturan. Berikan tanggal "
-"jika seseorang berpindah kelompok."
+msgid "Choose everyone, departments or named people for the worker or manager rule. The change starts now."
+msgstr "Pilih semua orang, departemen, atau nama untuk aturan pekerja atau manajer. Perubahan langsung berlaku."
 
 #. module: pb_client_setup
 #: model:pb.cs.question,detail:pb_client_setup.q_wf_05
-msgid ""
-"List the holiday or closure name, its date and which people or sites observe"
-" it."
-msgstr ""
-"Tuliskan nama hari libur atau penutupan, tanggalnya, dan pegawai atau lokasi"
-" yang mengikutinya."
+msgid "Give the name, dates and type of each day off. It applies to the whole company in its own country."
+msgstr "Berikan nama, tanggal, dan jenis hari libur. Hari libur berlaku untuk seluruh perusahaan di negara perusahaan."
 
 #. module: pb_client_setup
 #: model:pb.cs.question,example:pb_client_setup.q_wf_02
@@ -3532,21 +3485,13 @@ msgstr ""
 
 #. module: pb_client_setup
 #: model:pb.cs.question,detail:pb_client_setup.q_wf_09
-msgid ""
-"Tell us the earliest and latest clock readings that can belong to a shift. "
-"Include what happens outside that window."
-msgstr ""
-"Tentukan waktu paling awal dan paling akhir yang dapat dihitung untuk sif "
-"itu. Jelaskan apa yang terjadi di luar batas tersebut."
+msgid "Choose one time window for all shifts. Give the hours before the start and after the finish."
+msgstr "Pilih satu rentang waktu untuk semua sif. Isi jumlah jam sebelum mulai dan setelah selesai."
 
 #. module: pb_client_setup
 #: model:pb.cs.question,example:pb_client_setup.q_wf_08
-msgid ""
-"The office follows flexible start times. Packing staff follow the fixed "
-"shift rule from their first day on the line."
-msgstr ""
-"Pegawai kantor memiliki jam mulai yang fleksibel. Staf pengemasan mengikuti "
-"aturan sif tetap sejak hari pertama bekerja di lini pengemasan."
+msgid "Packing staff use the worker rule. Their team leads use the manager rule."
+msgstr "Staf pengemasan mengikuti aturan pekerja. Ketua tim mengikuti aturan manajer."
 
 #. module: pb_client_setup
 #: model:pb.cs.question,example:pb_client_setup.q_wf_12
@@ -3555,12 +3500,8 @@ msgstr "Jika batas mingguan delapan jam, jam kesembilan dihitung sebagai jam bon
 
 #. module: pb_client_setup
 #: model:pb.cs.question,example:pb_client_setup.q_wf_07
-msgid ""
-"Up to five minutes late is allowed. After that our supervisor checks the "
-"arrival before payroll closes."
-msgstr ""
-"Terlambat hingga lima menit diperbolehkan. Jika lebih lama, atasan memeriksa"
-" jam kedatangan sebelum penggajian ditutup."
+msgid "We allow five minutes. From six minutes late, we take off the minutes missed."
+msgstr "Kami memberi toleransi lima menit. Mulai enam menit terlambat, kami memotong waktu sesuai menit keterlambatan."
 
 #. module: pb_client_setup
 #: model:pb.cs.question,detail:pb_client_setup.q_wf_06
@@ -3613,9 +3554,8 @@ msgstr "Aturan keterlambatan mana yang berlaku untuk setiap orang?"
 
 #. module: pb_client_setup
 #: model:pb.cs.question,name:pb_client_setup.q_wf_03
-msgid "Which rosters repeat, and where in the cycle does each team start?"
-msgstr ""
-"Jadwal sif apa yang berulang, dan di bagian mana setiap tim memulainya?"
+msgid "Which shifts repeat outside a whole week?"
+msgstr "Sif apa yang berulang dalam siklus selain minggu penuh?"
 
 #. module: pb_client_setup
 #. odoo-python
@@ -3626,9 +3566,8 @@ msgstr "Sif apa saja yang ada?"
 
 #. module: pb_client_setup
 #: model:pb.cs.question,name:pb_client_setup.q_wf_04
-msgid "Who works each week or pattern, and from when?"
-msgstr ""
-"Siapa yang mengikuti setiap jadwal mingguan atau pola sif, dan mulai kapan?"
+msgid "Who follows each working week, and from when?"
+msgstr "Siapa yang mengikuti setiap minggu kerja dan sejak kapan?"
 
 #. module: pb_client_setup
 #: model:pb.cs.question,detail:pb_client_setup.q_wf_20
@@ -3646,40 +3585,23 @@ msgstr ""
 
 #. module: pb_client_setup
 #: model:pb.cs.question,example:pb_client_setup.q_wf_17
-msgid ""
-"After two hours of extra work, staff take a 15-minute unpaid break. Early "
-"starters follow the same rule."
-msgstr ""
-"Setelah dua jam kerja tambahan, pegawai beristirahat 15 menit tanpa upah. "
-"Aturan yang sama berlaku bagi yang mulai lebih awal."
+msgid "Everyone working overtime takes an unpaid break at 6 pm for 15 minutes."
+msgstr "Semua orang yang lembur beristirahat tanpa upah selama 15 menit pukul 18.00."
 
 #. module: pb_client_setup
 #: model:pb.cs.question,example:pb_client_setup.q_wf_24
-msgid ""
-"Delivery staff can clock in on their own phones. Project staff can enter "
-"time against a project on their staff page."
-msgstr ""
-"Petugas pengiriman boleh mencatat kehadiran lewat ponsel sendiri. Staf "
-"proyek boleh mencatat jam untuk suatu proyek di halaman pegawai mereka."
+msgid "Everyone can clock in on their own page. We leave project time off."
+msgstr "Semua orang dapat mencatat jam masuk di halaman sendiri. Pencatatan waktu proyek dinonaktifkan."
 
 #. module: pb_client_setup
 #: model:pb.cs.question,detail:pb_client_setup.q_wf_22
-msgid ""
-"Describe how readings leave the site, how often they should arrive and who "
-"looks after the computer that sends them."
-msgstr ""
-"Jelaskan bagaimana catatan dikirim dari lokasi, seberapa sering catatan "
-"perlu diterima, dan siapa yang mengurus komputer pengirim."
+msgid "Give the time zone and how often the attendance program on your office computer should send readings. Choose 5 to 1,440 minutes."
+msgstr "Tentukan zona waktu dan seberapa sering program absensi di komputer kantor mengirim data. Pilih 5 hingga 1.440 menit."
 
 #. module: pb_client_setup
 #: model:pb.cs.question,detail:pb_client_setup.q_wf_30
-msgid ""
-"Describe how staff should find time and scheduling tasks after launch. Say "
-"which roles need that menu."
-msgstr ""
-"Jelaskan bagaimana pegawai perlu menemukan tugas pencatatan waktu dan "
-"penjadwalan setelah mulai menggunakan Payobook. Sebutkan peran yang "
-"memerlukan menu itu."
+msgid "Choose whether to group time and scheduling tasks in one Workforce menu for the company."
+msgstr "Pilih apakah tugas absensi dan penjadwalan dikelompokkan dalam satu menu Tenaga Kerja untuk perusahaan."
 
 #. module: pb_client_setup
 #: model:pb.cs.question,detail:pb_client_setup.q_wf_18
@@ -3703,39 +3625,23 @@ msgstr "Gunakan aturan bawaan untuk menghitung jam tambahan pada catatan kehadir
 
 #. module: pb_client_setup
 #: model:pb.cs.question,example:pb_client_setup.q_wf_19
-msgid ""
-"During probation we count a full day after eight normal hours. Extra hours "
-"are checked separately by the shift lead."
-msgstr ""
-"Selama masa percobaan, delapan jam kerja biasa dihitung sebagai satu hari "
-"penuh. Kepala sif memeriksa jam tambahan secara terpisah."
+msgid "One new worker needs six full days of eight hours each during probation."
+msgstr "Seorang pekerja baru perlu bekerja enam hari penuh, masing-masing delapan jam selama masa percobaan."
 
 #. module: pb_client_setup
 #: model:pb.cs.question,example:pb_client_setup.q_wf_26
-msgid ""
-"Each night shift needs three packers and at least one person trained to "
-"operate the lift."
-msgstr ""
-"Setiap sif malam perlu tiga petugas pengemasan dan setidaknya satu orang "
-"yang terlatih mengoperasikan alat angkat."
+msgid "The packing department needs three people on the night shift every Monday."
+msgstr "Departemen pengemasan memerlukan tiga orang untuk sif malam setiap Senin."
 
 #. module: pb_client_setup
 #: model:pb.cs.question,detail:pb_client_setup.q_wf_26
-msgid ""
-"For each shift, give the minimum number of people and any skills that must "
-"be present at the same time."
-msgstr ""
-"Untuk setiap sif, sebutkan jumlah pekerja minimum dan keterampilan yang "
-"harus tersedia pada waktu yang sama."
+msgid "Choose a department or the whole company. Give the number needed for a shift or a full day, on a weekday or a date."
+msgstr "Pilih departemen atau seluruh perusahaan. Isi jumlah orang untuk satu sif atau sehari penuh pada hari tertentu setiap minggu atau satu tanggal."
 
 #. module: pb_client_setup
 #: model:pb.cs.question,example:pb_client_setup.q_wf_16
-msgid ""
-"For the early shift, finishing at 6 pm earns one extra hour. Finishing at 7 "
-"pm earns two."
-msgstr ""
-"Untuk sif awal, selesai pukul 18.00 dihitung satu jam lembur. Selesai pukul "
-"19.00 dihitung dua jam."
+msgid "Normal work ends at 4 pm. From 5 pm until just before 6 pm, count up to 5 pm."
+msgstr "Jam biasa berakhir pukul 16.00. Jika selesai pukul 17.00 hingga sebelum 18.00, hitung sampai 17.00."
 
 #. module: pb_client_setup
 #: model:pb.cs.question,detail:pb_client_setup.q_wf_23
@@ -3744,12 +3650,8 @@ msgstr "Tentukan lama maksimum hari kerja dan jarak waktu antarketukan. Pilih ap
 
 #. module: pb_client_setup
 #: model:pb.cs.question,detail:pb_client_setup.q_wf_29
-msgid ""
-"Give the first and last day to publish, the people or groups to include and "
-"any later start dates."
-msgstr ""
-"Tuliskan tanggal pertama dan terakhir yang diterbitkan, orang atau kelompok "
-"yang disertakan, dan tanggal mulai yang lebih lambat jika ada."
+msgid "Choose one to twelve weeks from today for the whole company. Your administrator publishes the shifts and sends notices."
+msgstr "Pilih satu hingga dua belas minggu mulai hari ini untuk seluruh perusahaan. Administrator menerbitkan sif dan mengirim pemberitahuan."
 
 #. module: pb_client_setup
 #: model:pb.cs.question,detail:pb_client_setup.q_wf_14
@@ -3771,32 +3673,23 @@ msgstr ""
 
 #. module: pb_client_setup
 #: model:pb.cs.question,detail:pb_client_setup.q_wf_17
-msgid ""
-"Give the time or amount of work that starts a break, how long it lasts and "
-"whether the break is paid."
-msgstr ""
-"Tuliskan kapan istirahat dimulai atau berapa lama seseorang harus bekerja "
-"lebih dulu. Berikan lama istirahat dan apakah waktu itu dibayar."
+msgid "Give the clock time and length of each unpaid break. These breaks apply to everyone."
+msgstr "Tentukan jam dan durasi setiap istirahat tanpa upah. Istirahat ini berlaku untuk semua orang."
 
 #. module: pb_client_setup
 #: model:pb.cs.question,detail:pb_client_setup.q_wf_19
-msgid ""
-"Give the probation rules for a full day, a partial day and extra work. Say "
-"when the usual rules take over."
-msgstr ""
-"Berikan aturan selama masa percobaan untuk hari penuh, sebagian hari, dan "
-"lembur. Sebutkan kapan aturan biasa mulai berlaku."
+msgid "Give each person’s name, probation dates, hours in a full day and number of days needed."
+msgstr "Cantumkan nama, tanggal percobaan, jam per hari penuh, dan jumlah hari yang diperlukan untuk setiap orang."
 
 #. module: pb_client_setup
 #: model:pb.cs.question,name:pb_client_setup.q_wf_19
-msgid "How do you count full days and extra hours during probation?"
-msgstr ""
-"Bagaimana hari kerja penuh dan jam tambahan dihitung selama masa percobaan?"
+msgid "How many days must each person work during probation?"
+msgstr "Berapa hari setiap orang harus bekerja selama masa percobaan?"
 
 #. module: pb_client_setup
 #: model:pb.cs.question,name:pb_client_setup.q_wf_26
-msgid "How many people and which skills do you need on each shift?"
-msgstr "Berapa orang dan keterampilan apa yang diperlukan pada setiap sif?"
+msgid "How many people do you need on each shift?"
+msgstr "Berapa orang yang diperlukan untuk setiap sif?"
 
 #. module: pb_client_setup
 #: model:pb.cs.question,name:pb_client_setup.q_wf_23
@@ -3853,12 +3746,8 @@ msgstr ""
 
 #. module: pb_client_setup
 #: model:pb.cs.question,example:pb_client_setup.q_wf_18
-msgid ""
-"One group works six hours and receives eight hours of normal pay under a "
-"temporary agreement from May through July."
-msgstr ""
-"Berdasarkan kesepakatan sementara dari Mei hingga Juli, satu kelompok "
-"bekerja enam jam dan menerima upah biasa untuk delapan jam."
+msgid "One person works six hours and receives eight hours of normal pay from May to July."
+msgstr "Seorang karyawan bekerja enam jam dan menerima upah biasa delapan jam dari Mei sampai Juli."
 
 #. module: pb_client_setup
 #: model:pb.cs.question,example:pb_client_setup.q_wf_14
@@ -3871,31 +3760,18 @@ msgstr ""
 
 #. module: pb_client_setup
 #: model:pb.cs.question,example:pb_client_setup.q_wf_27
-msgid ""
-"Our site policy limits under-18s to four-hour shifts that finish by 8 pm. HR"
-" checks their age and shift times before the roster is published."
-msgstr ""
-"Dalam contoh kebijakan lokasi kami, pekerja di bawah 18 tahun dibatasi pada "
-"sif empat jam yang berakhir paling lambat pukul 20.00. SDM memeriksa usia "
-"dan jadwal sebelum diterbitkan."
+msgid "Our rule allows up to four hours a day and no night work for this age group."
+msgstr "Aturan kami mengizinkan maksimal empat jam sehari dan melarang kerja malam bagi kelompok usia ini."
 
 #. module: pb_client_setup
 #: model:pb.cs.question,example:pb_client_setup.q_wf_29
-msgid ""
-"Publish the first roster for the packing team for 1–14 March. The night team"
-" starts in the second week."
-msgstr ""
-"Terbitkan jadwal pertama bagi tim pengemasan untuk 1–14 Maret. Tim malam "
-"mulai pada minggu kedua."
+msgid "Publish the next two weeks for everyone, starting today."
+msgstr "Terbitkan jadwal dua minggu ke depan untuk semua orang mulai hari ini."
 
 #. module: pb_client_setup
 #: model:pb.cs.question,detail:pb_client_setup.q_wf_24
-msgid ""
-"Say which groups may record time themselves and which features each group "
-"may use."
-msgstr ""
-"Sebutkan kelompok yang boleh mencatat waktu sendiri dan fitur yang boleh "
-"digunakan setiap kelompok."
+msgid "Choose whether everyone can clock in and whether everyone can record time on projects."
+msgstr "Pilih apakah semua orang dapat mencatat jam masuk dan waktu proyek."
 
 #. module: pb_client_setup
 #: model:pb.cs.question,name:pb_client_setup.q_wf_30
@@ -3904,12 +3780,8 @@ msgstr "Apakah pegawai perlu melihat satu menu Tenaga Kerja?"
 
 #. module: pb_client_setup
 #: model:pb.cs.question,example:pb_client_setup.q_wf_30
-msgid ""
-"Show one Workforce menu for our shift leads so they can find rosters and "
-"clock records together."
-msgstr ""
-"Tampilkan satu menu Tenaga Kerja bagi kepala sif agar jadwal dan catatan "
-"kehadiran mudah ditemukan bersama."
+msgid "Show one Workforce menu so staff can find rosters and clock records together."
+msgstr "Tampilkan satu menu Tenaga Kerja agar staf dapat menemukan jadwal dan catatan absensi bersama."
 
 #. module: pb_client_setup
 #: model:pb.cs.question,example:pb_client_setup.q_wf_20
@@ -3918,13 +3790,8 @@ msgstr "Kami menonaktifkan hitungan jam tambahan pada catatan kehadiran. Penggaj
 
 #. module: pb_client_setup
 #: model:pb.cs.question,detail:pb_client_setup.q_wf_16
-msgid ""
-"Some teams use a list of finish times with a fixed credit for each. Give the"
-" shift, each finish time and the hours earned."
-msgstr ""
-"Beberapa tim memakai daftar jam selesai dengan jumlah jam lembur tetap untuk"
-" setiap jam tersebut. Sebutkan sif, setiap jam selesai, dan jam lembur yang "
-"dihitung."
+msgid "Choose a shift and give the range of finishing times. Say what time to count up to after normal work ends."
+msgstr "Pilih sif dan rentang waktu selesai. Tentukan batas waktu yang dihitung setelah jam kerja normal."
 
 #. module: pb_client_setup
 #: model:pb.cs.question,detail:pb_client_setup.q_wf_13
@@ -3952,12 +3819,8 @@ msgstr ""
 
 #. module: pb_client_setup
 #: model:pb.cs.question,example:pb_client_setup.q_wf_22
-msgid ""
-"The office computer sends new clock readings every ten minutes. IT checks "
-"the connection if a send fails."
-msgstr ""
-"Komputer kantor mengirim catatan baru setiap sepuluh menit. Bagian TI "
-"memeriksa sambungan jika pengiriman gagal."
+msgid "The attendance program on our office computer sends readings every ten minutes."
+msgstr "Program absensi di komputer kantor kami mengirim data setiap sepuluh menit."
 
 #. module: pb_client_setup
 #: model:pb.cs.question,example:pb_client_setup.q_wf_23
@@ -3966,13 +3829,8 @@ msgstr "Gunakan koneksi terenkripsi. Hitung dua ketukan dalam satu menit sebagai
 
 #. module: pb_client_setup
 #: model:pb.cs.question,detail:pb_client_setup.q_wf_27
-msgid ""
-"Use the rules your company has checked for that location. Give the age "
-"range, allowed hours, rest periods and who checks exceptions."
-msgstr ""
-"Gunakan aturan yang sudah diperiksa perusahaan untuk lokasi itu. Berikan "
-"rentang usia, jam yang diperbolehkan, waktu istirahat, dan siapa yang "
-"memeriksa pengecualian."
+msgid "Give the ages, daily and weekly hour limits and night hours. Say whether night work or overtime is allowed."
+msgstr "Cantumkan usia, batas jam harian dan mingguan, serta jam malam. Tentukan apakah kerja malam atau lembur diizinkan."
 
 #. module: pb_client_setup
 #: model:pb.cs.question,example:pb_client_setup.q_wf_15
@@ -3992,8 +3850,8 @@ msgstr ""
 
 #. module: pb_client_setup
 #: model:pb.cs.question,name:pb_client_setup.q_wf_17
-msgid "When are breaks taken during extra time or early work?"
-msgstr "Kapan pekerja beristirahat saat lembur atau mulai bekerja lebih awal?"
+msgid "When are unpaid breaks during overtime?"
+msgstr "Kapan waktu istirahat tanpa upah selama lembur?"
 
 #. module: pb_client_setup
 #: model:pb.cs.question,name:pb_client_setup.q_wf_13
@@ -4009,10 +3867,8 @@ msgstr ""
 
 #. module: pb_client_setup
 #: model:pb.cs.question,name:pb_client_setup.q_wf_29
-msgid "Which days and people should the first published roster cover?"
-msgstr ""
-"Jadwal pertama yang diterbitkan perlu mencakup tanggal dan pegawai yang "
-"mana?"
+msgid "How many weeks should the first roster cover?"
+msgstr "Berapa minggu yang dicakup jadwal pertama?"
 
 #. module: pb_client_setup
 #: model:pb.cs.question,name:pb_client_setup.q_wf_16
@@ -4074,12 +3930,8 @@ msgstr ""
 
 #. module: pb_client_setup
 #: model:pb.cs.question,detail:pb_client_setup.q_at_08
-msgid ""
-"A small difference each day can add up over a week. Give the daily limit in "
-"minutes and the weekly limit in hours."
-msgstr ""
-"Selisih kecil setiap hari dapat bertambah selama seminggu. Berikan batas "
-"harian dalam menit dan batas mingguan dalam jam."
+msgid "Give the limit in minutes for each clock reading and in hours for the whole week."
+msgstr "Tentukan batas dalam menit untuk setiap catatan absensi dan dalam jam untuk seluruh minggu."
 
 #. module: pb_client_setup
 #: model:pb.cs.question,detail:pb_client_setup.q_ar_01
@@ -4216,12 +4068,8 @@ msgstr ""
 
 #. module: pb_client_setup
 #: model:pb.cs.question,detail:pb_client_setup.q_op_15
-msgid ""
-"Give the detail that links each clock or badge number to the right staff "
-"record. Say if different sites reuse the same numbers."
-msgstr ""
-"Berikan data yang menghubungkan nomor pada mesin atau kartu dengan catatan "
-"pegawai yang benar. Beri tahu jika lokasi berbeda memakai nomor yang sama."
+msgid "Give one clock number and the matching staff number for each person."
+msgstr "Cantumkan satu nomor absensi dan nomor karyawan yang sesuai untuk setiap orang."
 
 #. module: pb_client_setup
 #: model:pb.cs.question,detail:pb_client_setup.q_ar_04
@@ -4235,12 +4083,8 @@ msgstr ""
 
 #. module: pb_client_setup
 #: model:pb.cs.question,detail:pb_client_setup.q_op_13
-msgid ""
-"Give the team, week, shifts and spending limit that the planner should use. "
-"Include the currency."
-msgstr ""
-"Berikan tim, minggu, sif, dan batas biaya yang perlu dipakai perencana. "
-"Cantumkan mata uangnya."
+msgid "Choose a department or the whole company. Enter the Monday and the amount in the company’s currency. Each week needs its own row."
+msgstr "Pilih departemen atau seluruh perusahaan. Isi tanggal Senin dan jumlah dalam mata uang perusahaan. Gunakan baris terpisah untuk setiap minggu."
 
 #. module: pb_client_setup
 #: model:pb.cs.question,name:pb_client_setup.q_at_08
@@ -4268,12 +4112,8 @@ msgstr ""
 
 #. module: pb_client_setup
 #: model:pb.cs.question,example:pb_client_setup.q_op_15
-msgid ""
-"In our made-up example, badge 0417 belongs to worker W017 at the north gate "
-"clock."
-msgstr ""
-"Dalam contoh rekaan kami, kartu 0417 milik pekerja W017 pada mesin di "
-"gerbang utara."
+msgid "Clock number 0417 belongs to the person with staff number 017."
+msgstr "Nomor absensi 0417 milik karyawan dengan nomor 017."
 
 #. module: pb_client_setup
 #: model:pb.cs.question,example:pb_client_setup.q_at_03
@@ -4363,12 +4203,8 @@ msgstr ""
 
 #. module: pb_client_setup
 #: model:pb.cs.question,example:pb_client_setup.q_op_13
-msgid ""
-"The packing team needs two evening shifts each week. The planned cost for "
-"that team must stay under its weekly budget of 2,000."
-msgstr ""
-"Tim pengemasan perlu dua sif malam per minggu. Biaya yang direncanakan untuk"
-" tim itu harus di bawah anggaran mingguannya sebesar 2.000."
+msgid "The packing department has a budget of 2,000 for the week starting Monday 5 January."
+msgstr "Anggaran departemen pengemasan adalah 2.000 untuk minggu mulai Senin 5 Januari."
 
 #. module: pb_client_setup
 #: model:pb.cs.question,detail:pb_client_setup.q_at_01
@@ -4399,13 +4235,8 @@ msgstr ""
 
 #. module: pb_client_setup
 #: model:pb.cs.question,example:pb_client_setup.q_at_01
-msgid ""
-"Use the published roster for office staff. For rotating staff, try the "
-"nearest shift start within 60 minutes and flag close matches."
-msgstr ""
-"Untuk staf kantor, gunakan jadwal yang sudah diterbitkan. Untuk staf "
-"bergiliran, cari jam mulai sif terdekat dalam 60 menit dan tandai jika "
-"beberapa sif hampir sama dekatnya."
+msgid "Use the closest shift within 60 minutes for everyone. Ask someone to check close matches."
+msgstr "Gunakan sif terdekat dalam 60 menit untuk semua orang. Minta pemeriksaan jika waktunya berdekatan."
 
 #. module: pb_client_setup
 #: model:pb.cs.question,name:pb_client_setup.q_at_06
@@ -4414,9 +4245,8 @@ msgstr "Apa patokan hari dan jam kerja biasa untuk penggajian?"
 
 #. module: pb_client_setup
 #: model:pb.cs.question,name:pb_client_setup.q_op_13
-msgid "What work schedule and cost limit apply to each team each week?"
-msgstr ""
-"Jadwal kerja dan batas biaya apa yang berlaku untuk setiap tim tiap minggu?"
+msgid "What is the staff budget for each week?"
+msgstr "Berapa anggaran staf setiap minggu?"
 
 #. module: pb_client_setup
 #: model:pb.cs.question,name:pb_client_setup.q_at_02
@@ -4435,8 +4265,8 @@ msgstr ""
 
 #. module: pb_client_setup
 #: model:pb.cs.question,name:pb_client_setup.q_op_15
-msgid "Which device code belongs to each person?"
-msgstr "Kode pada mesin absensi mana yang dimiliki setiap orang?"
+msgid "Which clock number belongs to each person?"
+msgstr "Nomor absensi mana yang dimiliki setiap orang?"
 
 #. module: pb_client_setup
 #: model:pb.cs.question,name:pb_client_setup.q_at_05
@@ -5935,12 +5765,8 @@ msgstr ""
 
 #. module: pb_client_setup
 #: model:pb.cs.question,detail:pb_client_setup.q_ns_06
-msgid ""
-"Describe when an open shift should end and how much extra time to allow. Say"
-" how a full day with no record should be handled."
-msgstr ""
-"Jelaskan kapan sif yang masih terbuka perlu diakhiri dan berapa waktu "
-"tambahannya. Sebutkan tindakan jika sepanjang hari tidak ada catatan."
+msgid "Say whether to clock people out automatically and how much extra time to allow."
+msgstr "Tentukan apakah jam pulang dicatat otomatis dan berapa lama tambahan waktu yang diizinkan."
 
 #. module: pb_client_setup
 #: model:pb.cs.question,detail:pb_client_setup.q_ns_13
@@ -6043,12 +5869,8 @@ msgstr ""
 
 #. module: pb_client_setup
 #: model:pb.cs.question,example:pb_client_setup.q_ns_06
-msgid ""
-"If someone forgets to clock out, allow an extra hour after the scheduled "
-"end, then flag the day for checking."
-msgstr ""
-"Jika seseorang lupa mencatat jam pulang, beri waktu tambahan satu jam "
-"setelah sif berakhir, lalu tandai hari itu untuk diperiksa."
+msgid "If someone forgets to clock out, clock them out one hour after their usual finish."
+msgstr "Jika seseorang lupa mencatat jam pulang, catat otomatis satu jam setelah jam pulang biasa."
 
 #. module: pb_client_setup
 #: model:pb.cs.question,example:pb_client_setup.q_ns_07
@@ -6454,14 +6276,8 @@ msgstr ""
 
 #. module: pb_client_setup
 #: model:pb.cs.question,answer_hint:pb_client_setup.q_ns_06
-msgid ""
-"Automatic clock-out\n"
-"Extra time allowed\n"
-"Track absences"
-msgstr ""
-"Pencatatan pulang otomatis\n"
-"Waktu tambahan yang diizinkan\n"
-"Catat ketidakhadiran"
+msgid "Automatic clock-out\nExtra time allowed"
+msgstr "Pencatatan pulang otomatis\nTambahan waktu"
 
 #. module: pb_client_setup
 #: model:pb.cs.question,answer_hint:pb_client_setup.q_lv_12
@@ -6642,18 +6458,8 @@ msgstr ""
 
 #. module: pb_client_setup
 #: model:pb.cs.question,answer_hint:pb_client_setup.q_wf_05
-msgid ""
-"Country\n"
-"First date\n"
-"Last date\n"
-"Name of holiday\n"
-"Type of holiday"
-msgstr ""
-"Negara\n"
-"Tanggal pertama\n"
-"Tanggal terakhir\n"
-"Nama hari libur\n"
-"Jenis hari libur"
+msgid "Company country\nFirst day\nLast day\nName\nType of day off"
+msgstr "Negara perusahaan\nHari pertama\nHari terakhir\nNama\nJenis hari libur"
 
 #. module: pb_client_setup
 #: model:pb.cs.question,answer_hint:pb_client_setup.q_ns_19
@@ -6670,20 +6476,8 @@ msgstr ""
 
 #. module: pb_client_setup
 #: model:pb.cs.question,answer_hint:pb_client_setup.q_wf_03
-msgid ""
-"Cycle length\n"
-"Slots\n"
-"Teams\n"
-"Members\n"
-"Start date\n"
-"Holiday working"
-msgstr ""
-"Lama satu putaran jadwal\n"
-"Sif dalam putaran jadwal\n"
-"Tim\n"
-"Anggota\n"
-"Tanggal mulai\n"
-"Kerja pada hari libur"
+msgid "Days in the cycle\nShift or day off\nTeams\nFirst day for each team\nStart date\nWork on holidays?"
+msgstr "Hari dalam siklus\nSif atau hari libur\nTim\nHari pertama tiap tim\nTanggal mulai\nBekerja pada hari libur?"
 
 #. module: pb_client_setup
 #: model:pb.cs.question,answer_hint:pb_client_setup.q_ws_22
@@ -6700,12 +6494,8 @@ msgstr ""
 
 #. module: pb_client_setup
 #: model:pb.cs.question,answer_hint:pb_client_setup.q_wf_11
-msgid ""
-"Day kind\n"
-"Day or night and rate for each"
-msgstr ""
-"Jenis hari\n"
-"Siang atau malam dan tarif masing-masing"
+msgid "Kind of day\nPercentage of normal pay"
+msgstr "Jenis hari\nPersentase upah biasa"
 
 #. module: pb_client_setup
 #: model:pb.cs.question,answer_hint:pb_client_setup.q_ns_03
@@ -6722,40 +6512,18 @@ msgstr ""
 
 #. module: pb_client_setup
 #: model:pb.cs.question,answer_hint:pb_client_setup.q_op_13
-msgid ""
-"Department\n"
-"Week and budget"
-msgstr ""
-"Departemen\n"
-"Minggu dan anggaran"
+msgid "Department\nMonday\nWeekly budget"
+msgstr "Departemen\nSenin\nAnggaran mingguan"
 
 #. module: pb_client_setup
 #: model:pb.cs.question,answer_hint:pb_client_setup.q_wf_21
-msgid ""
-"Device type\n"
-"Serial\n"
-"Site\n"
-"Time zone\n"
-"First day of history"
-msgstr ""
-"Jenis perangkat\n"
-"Nomor seri perangkat\n"
-"Lokasi kerja\n"
-"Zona waktu\n"
-"Tanggal awal riwayat yang diperlukan"
+msgid "Clock name\nSerial number\nPlace\nTime zone"
+msgstr "Nama mesin\nNomor seri\nTempat\nZona waktu"
 
 #. module: pb_client_setup
 #: model:pb.cs.question,answer_hint:pb_client_setup.q_wf_23
-msgid ""
-"Duplicate minutes\n"
-"Maximum span\n"
-"Use device direction\n"
-"Alert email"
-msgstr ""
-"Selang menit yang dianggap catatan ganda\n"
-"Rentang waktu maksimum\n"
-"Gunakan arah masuk atau keluar dari mesin\n"
-"Surel untuk peringatan"
+msgid "Minutes between repeated taps\nLongest day in hours\nUse the clock’s in and out buttons?\nSend email alerts?\nRequire encryption?"
+msgstr "Menit antara ketukan berulang\nDurasi hari terpanjang dalam jam\nGunakan tombol masuk dan keluar?\nKirim peringatan email?\nWajibkan enkripsi?"
 
 #. module: pb_client_setup
 #: model:pb.cs.question,answer_hint:pb_client_setup.q_lv_03
@@ -6981,14 +6749,8 @@ msgstr ""
 
 #. module: pb_client_setup
 #: model:pb.cs.question,answer_hint:pb_client_setup.q_at_07
-msgid ""
-"Late and early minutes\n"
-"Hours before a missing clock-out is flagged\n"
-"How lateness is counted"
-msgstr ""
-"Menit datang terlambat dan pulang lebih awal\n"
-"Jam sebelum catatan pulang yang hilang ditandai\n"
-"Cara menghitung keterlambatan"
+msgid "Minutes late\nMinutes early\nHours before checking a missing clock-out"
+msgstr "Menit terlambat\nMenit pulang awal\nJam sebelum memeriksa catatan pulang yang hilang"
 
 #. module: pb_client_setup
 #: model:pb.cs.question,answer_hint:pb_client_setup.q_co_01
@@ -7085,27 +6847,13 @@ msgstr ""
 
 #. module: pb_client_setup
 #: model:pb.cs.question,answer_hint:pb_client_setup.q_wf_29
-msgid ""
-"People\n"
-"First week\n"
-"Number of weeks\n"
-"Who receives notices"
-msgstr ""
-"Orang yang terlibat\n"
-"Minggu pertama\n"
-"Jumlah minggu\n"
-"Siapa yang menerima pemberitahuan"
+msgid "Number of weeks from today"
+msgstr "Jumlah minggu mulai hari ini"
 
 #. module: pb_client_setup
 #: model:pb.cs.question,answer_hint:pb_client_setup.q_wf_04
-msgid ""
-"People\n"
-"Week or pattern\n"
-"Starting date"
-msgstr ""
-"Orang yang terlibat\n"
-"Jadwal mingguan atau pola sif\n"
-"Tanggal mulai berlaku"
+msgid "People or departments\nWorking week\nStart date"
+msgstr "Karyawan atau departemen\nMinggu kerja\nTanggal mulai"
 
 #. module: pb_client_setup
 #: model:pb.cs.question,answer_hint:pb_client_setup.q_co_09
@@ -7305,31 +7053,13 @@ msgstr ""
 
 #. module: pb_client_setup
 #: model:pb.cs.question,answer_hint:pb_client_setup.q_wf_26
-msgid ""
-"Shift\n"
-"Job\n"
-"Date or weekday\n"
-"Location\n"
-"Coverage"
-msgstr ""
-"Sif\n"
-"Pekerjaan\n"
-"Tanggal atau hari dalam minggu\n"
-"Lokasi\n"
-"Cakupan"
+msgid "Department\nDate or weekday\nShift or whole day\nPeople needed"
+msgstr "Departemen\nTanggal atau hari\nSif atau sehari penuh\nJumlah orang"
 
 #. module: pb_client_setup
 #: model:pb.cs.question,answer_hint:pb_client_setup.q_wf_09
-msgid ""
-"Shift name\n"
-"Hours before the start\n"
-"Hours after the finish\n"
-"Time zone"
-msgstr ""
-"Nama sif\n"
-"Jam sebelum mulai\n"
-"Jam setelah sif berakhir\n"
-"Zona waktu"
+msgid "Hours before every shift\nHours after every shift"
+msgstr "Jam sebelum setiap sif\nJam setelah setiap sif"
 
 #. module: pb_client_setup
 #: model:pb.cs.question,answer_hint:pb_client_setup.q_wf_06
@@ -7378,33 +7108,13 @@ msgstr ""
 
 #. module: pb_client_setup
 #: model:pb.cs.question,answer_hint:pb_client_setup.q_wf_22
-msgid ""
-"Source type\n"
-"Group\n"
-"Person identifier\n"
-"Update interval\n"
-"Time zone\n"
-"Publish readings"
-msgstr ""
-"Sumber data\n"
-"Kelompok\n"
-"Nomor atau nama yang mengenali pegawai\n"
-"Selang antar pembaruan\n"
-"Zona waktu\n"
-"Terbitkan catatan kehadiran"
+msgid "Clock group\nMinutes between updates\nTime zone\nPublish readings?"
+msgstr "Grup mesin\nMenit antar pembaruan\nZona waktu\nTerbitkan data?"
 
 #. module: pb_client_setup
 #: model:pb.cs.question,answer_hint:pb_client_setup.q_wf_17
-msgid ""
-"Start\n"
-"Duration\n"
-"Shift or group\n"
-"Whether those hours count"
-msgstr ""
-"Mulai\n"
-"Durasi\n"
-"Sif atau kelompok\n"
-"Apakah jam itu dihitung?"
+msgid "Break starts\nUnpaid minutes"
+msgstr "Mulai istirahat\nMenit tanpa upah"
 
 #. module: pb_client_setup
 #: model:pb.cs.question,answer_hint:pb_client_setup.q_wf_10
@@ -7450,25 +7160,13 @@ msgstr ""
 
 #. module: pb_client_setup
 #: model:pb.cs.question,answer_hint:pb_client_setup.q_wf_19
-msgid ""
-"Worker\n"
-"Period\n"
-"Full day hours\n"
-"Overtime hours and required days"
-msgstr ""
-"Pekerja\n"
-"Periode\n"
-"Jam untuk satu hari penuh\n"
-"Jam lembur dan jumlah hari yang diperlukan"
+msgid "Person\nProbation dates\nHours in a full day\nDays needed"
+msgstr "Karyawan\nTanggal percobaan\nJam per hari penuh\nHari yang diperlukan"
 
 #. module: pb_client_setup
 #: model:pb.cs.question,answer_hint:pb_client_setup.q_wf_08
-msgid ""
-"Worker or manager\n"
-"Person and policy"
-msgstr ""
-"Pekerja atau atasan\n"
-"Orang dan kebijakan yang berlaku"
+msgid "Worker or manager\nPeople or departments"
+msgstr "Pekerja atau manajer\nKaryawan atau departemen"
 
 #. module: pb_client_setup
 #. odoo-python
@@ -21527,3 +21225,117 @@ msgstr ""
 #: code:addons/pb_client_setup/static/src/review.xml:0
 msgid "Tick the boxes above first."
 msgstr "Centang kotak-kotak di atas terlebih dahulu."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/workbook.py:0
+msgid "Choose the rows in Answers. Leave this cell blank."
+msgstr "Pilih baris di Jawaban. Kosongkan sel ini."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/review.py:0
+msgid "For permission to unlock a day, see AP-64."
+msgstr "Lihat AP-64 untuk izin membuka kunci hari."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/answers.py:0
+msgid "Changed since this answer"
+msgstr "Berubah sejak jawaban ini"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/review.py:0
+msgid "The overtime rules or shift finishing times have changed since this answer."
+msgstr "Aturan lembur atau jam selesai sif telah berubah sejak jawaban ini."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/overtime_rules.py:0
+msgid "Next day"
+msgstr "Hari berikutnya"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/overtime_rules.py:0
+msgid "%s next day"
+msgstr "%s hari berikutnya"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/overtime_rules.py:0
+msgid "%(time)s, %(days)s days later"
+msgstr "%(time)s, %(days)s hari kemudian"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/overtime_rules.py:0
+msgid "%(hour)s:%(minute)02d am"
+msgstr "%(hour)s:%(minute)02d pagi"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/overtime_rules.py:0
+msgid "%(hour)s:%(minute)02d pm"
+msgstr "%(hour)s:%(minute)02d sore"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/overtime_rules.py:0
+msgid "Normal time ends at %(finish)s. From %(start)s to before %(end)s is %(low)s to %(high)s minutes after. Count up to %(count)s."
+msgstr "Jam biasa berakhir pukul %(finish)s. Dari %(start)s hingga sebelum %(end)s berarti %(low)s hingga %(high)s menit setelahnya. Hitung sampai %(count)s."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/overtime_rules.py:0
+msgid "%(box)s — %(time)s is before normal time ends at %(finish)s."
+msgstr "%(box)s — %(time)s lebih awal dari akhir jam kerja biasa pukul %(finish)s."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/overtime_rules.py:0
+msgid "%(message)s Did you mean %(time)s?"
+msgstr "%(message)s Apakah maksud Anda %(time)s?"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/overtime_rules.py:0
+msgid "Ask someone to check when two shifts are this close"
+msgstr "Minta pemeriksaan jika jarak dua sif sedekat ini"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/roster_people.py:0
+msgid "Named people"
+msgstr "Karyawan yang disebutkan"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/roster_people.py:0
+msgid "Keep other weeks"
+msgstr "Pertahankan minggu lain"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/roster_people.py:0
+msgid "Move to this week"
+msgstr "Pindah ke minggu ini"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/roster_packs.py:0
+msgid "Collective leave"
+msgstr "Cuti bersama"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/roster_packs.py:0
+msgid "Company day off"
+msgstr "Hari libur perusahaan"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/roster_packs.py:0
+msgid "Public holiday"
+msgstr "Hari libur nasional"

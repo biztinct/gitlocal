@@ -288,7 +288,8 @@ class SetupAnswers(models.Model):
                 result.update(status=self.env._('No change'), saved=True, before_lines=[], after_lines=result['lines'])
             elif result['confirmed']:
                 before = pack.current(company, payload) if pack.model in self.env else None
-                matches = pack.equal(before, payload) and not pack.blocked(company, payload)
+                same = pack.equal(before, payload)
+                matches = same and not pack.blocked(company, payload)
                 decision = self.env['pb.cs.requirement'].search([
                     ('answer_id', '=', answer.id), ('revision', '=', answer.revision)], limit=1)
                 snapshot = decision.before or {}
@@ -300,14 +301,25 @@ class SetupAnswers(models.Model):
                     not_set = snapshot.get('before_not_set', False)
                     after = decision.reviewed or payload
                 # The client never receives the administrator's reasons or warnings.
-                render_before = pack.client_lines if pack.name in ('approval_holders', 'approval_cover') else pack.lines
+                private = ('approval_holders', 'approval_cover', 'week_people', 'late_groups')
+                render_before = pack.client_lines if pack.name in private else pack.lines
                 before_lines = (render_before(before, company) if before is not None else
                                 [('', self.env._('Not set yet'))] if not_set else [])
                 already = matches and (not saved or snapshot.get('already'))
-                result.update(status=self.env._('Already set this way') if already else (
+                changed = saved and pack.name == 'overtime_rules' and not same
+                result.update(status=self.env._('Changed since this answer') if changed else
+                              self.env._('Already set this way') if already else (
                     self.env._('Saved in settings') if saved else self.env._('Draft for your administrator')),
                     saved=bool(saved or already), before_lines=before_lines,
                     after_lines=pack.client_lines(after, company, added) + pack.client_extra_lines(company, after, snapshot))
+        if (not complete and not edit and value and pack.name == 'overtime_rules'
+                and answer.state == 'answered' and self.env['pb.cs.requirement'].search_count([
+                    ('answer_id', '=', answer.id), ('revision', '=', answer.revision),
+                    ('decision', '=', 'updated')], limit=1)):
+            # A moved finish can make a once valid clock range impossible.
+            # Keep the saved answer visible without validating it as a new draft.
+            result.update(status=self.env._('Changed since this answer'), saved=True,
+                          lines=pack.client_lines(value, company, added))
         if not result['status'] and answer.value:
             result['status'] = self.env._('Draft for your administrator')
         return result

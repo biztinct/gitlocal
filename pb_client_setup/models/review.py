@@ -121,9 +121,19 @@ class Review(models.Model):
             action, label = 'pb_blueprint.action_pb_blueprint', self.env._('Payroll › Pay calendar')
         elif key in ('WS-18', 'WS-20'):
             action, label = 'biz_access.action_pb_access_board', self.env._('Settings › Roles')
-        elif key in ('WF-03', 'WF-06', 'WF-21', 'WF-22', 'WF-23', 'OP-14', 'OP-15'):
+        elif key == 'WF-03':
+            action, label = 'pb_shift_patterns.action_pb_shift_patterns', self.env._('Shift patterns')
+        elif key in ('WF-06', 'WF-20', 'WF-29'):
             action, label = 'pb_workforce_setup.action_setup_studio', self.env._('Workforce')
-            context = {'pb_wfs_step': {'WF-03': 'weeks', 'WF-06': 'rules'}.get(key, 'clocks')}
+            context = {'pb_wfs_step': 'live' if key == 'WF-29' else 'rules'}
+        elif key in ('WF-21', 'WF-22', 'WF-23', 'OP-14', 'OP-15'):
+            action, label = 'pb_clock.action_pb_clock_lens', self.env._('Time clocks')
+        elif key in ('WF-26', 'OP-13'):
+            action, label = 'pb_schedule.action_pb_schedule', self.env._('Schedule')
+        elif key == 'WF-27':
+            action, label = 'pb_young_worker.action_pb_young_worker_rule', self.env._('Young worker rules')
+        elif key in ('AT-07', 'AT-08'):
+            action, label = 'pb_attendance_flow.action_pb_attendance_rule', self.env._('Attendance Rules')
         elif key.startswith('AT-') or key in ('WF-13', 'WF-14', 'WF-16', 'WF-17', 'WF-18', 'WF-19'):
             label, context = self.env._('Settings › Overtime rules'), {'pb_lens': 'work_overtime'}
         elif key.startswith('PE-'):
@@ -294,6 +304,11 @@ class Review(models.Model):
                 row['change_cells'] = cells
         if saved:
             row.update(current_lines=info['before_lines'], current_text=display(info['before_lines']))
+        if saved and pack.name == 'overtime_rules' and not info['already']:
+            message = self.env._('The overtime rules or shift finishing times have changed since this answer.')
+            row.update(already=False, undo_blocked=message, issue=message, undo_available=False,
+                       saved_at=self._review_datetime(requirement.write_date))
+            return
         if saved and snapshot.get('already'):
             row.update(already=info['already'], undo_available=False, issue='',
                        saved_at=self._review_datetime(requirement.write_date))
@@ -398,7 +413,8 @@ class Review(models.Model):
                 link['action'] = False
             detail = ''
             if status == 'draft' and not (isinstance(adapter, Pack) and adapter.review_access(self.env.company)):
-                detail = q._next_detail(payload).get('text', '')
+                source = answer.value if isinstance(adapter, Pack) and adapter.name in ('week_people', 'late_groups') else payload
+                detail = q._next_detail(source).get('text', '')
             review = {'id': answer.id, 'revision': answer.revision, 'kind': status,
                       'name': q.name if status in ('todo', 'ask') else labels.get(q.bank_key) or q.name,
                       'area': q.area_id.name, 'text': sentence or q.name, 'link': link,
@@ -498,6 +514,8 @@ class Review(models.Model):
             if any(history):
                 reason = (self.env._('Now asked under %(question)s', question=question.retired_into.name)
                           if question.retired_into else self.env._('Earlier answer'))
+                if question.bank_key == 'WF-25':
+                    reason += ' · ' + self.env._('For permission to unlock a day, see AP-64.')
                 items.append(dict(id=question.id, name=question.name, link=False,
                                   reason=' · '.join(filter(None, [reason, *history]))))
         for answer in plan.env['pb.cs.answer'].search([
@@ -592,13 +610,14 @@ class Review(models.Model):
                 ready = set(value)
             # Breaks and rates amend the shift policy. The late bands are
             # required when confirming the very first policy.
-            priority = {'WF-07': 1, 'WF-06': 2, 'WF-08': 3, 'WF-09': 3, 'WF-10': 3, 'WF-11': 3}
+            priority = {'WF-07': 1, 'WF-06': 2, 'WF-08': 3, 'WF-09': 3, 'WF-10': 3, 'WF-11': 3, 'WF-13': 4}
             skipped_reasons = {}
             for row, answer, requirement, adapter in sorted(
                     lines, key=lambda line: priority.get(line[1].question_id.bank_key, 0)):
                 if row['id'] not in ready:
                     continue
-                if isinstance(adapter, RuleSetPack) and not adapter.starts_rules:
+                if (isinstance(adapter, RuleSetPack) and not adapter.starts_rules or
+                        isinstance(adapter, Pack) and adapter.name == 'overtime_rules'):
                     # A preceding late-arrival save may have activated the rules.
                     # Recheck access, blockers and ticks against that policy.
                     row = dict(row, confirmations=[])

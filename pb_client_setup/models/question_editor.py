@@ -154,7 +154,14 @@ class QuestionEditor(models.Model):
             labels = dict(LATE, bonus='The attendance bonus is lost for that day')
             lines = [self.env._(labels[r['outcome']]) for r in rows if r.get('outcome') in labels]
         else:
+            # Earlier numbered answers may have more columns than the
+            # current prompt, or different meanings at the same position.
             columns = self._columns()
+            keys = {col['key'] for col in columns}
+            if (self.bank_key in ('WF-03', 'WF-09', 'WF-11', 'WF-17', 'WF-26', 'NS-06', 'OP-13')
+                    or any(k.isdecimal() and k not in keys for row in rows for k in row)):
+                return ' · '.join(', '.join(str(row[k]) for k in sorted(row, key=lambda k: (len(k), k))
+                                             if k.isdecimal() and row[k]) for row in rows)
             lines = [', '.join(self.env._('%(label)s: %(value)s', label=col['label'], value=row[col['key']])
                                for col in columns if row.get(col['key'])) for row in rows[:3]]
         if len(rows) > 3:

@@ -476,56 +476,56 @@ Units and order</field>
     <field name="sequence">63</field>
     <field name="name">Which days and shifts make up a working week?</field>
     <field name="example">Office staff work Monday to Friday, 9 am to 5 pm. Saturday and Sunday are rest days.</field>
-    <field name="detail">Describe one usual week for each group. Include the days off as well as the days worked.</field>
+    <field name="detail">Give the week a name. Choose a shift or a day off for each day. The pattern can repeat every one to eight weeks.</field>
     <field name="shape">list</field>
     <field name="answer_hint">Named week
 Shifts by day
 Days off</field>
-    <field name="adapter_key">wf_02</field>
+    <field name="adapter_key">work_weeks</field>
   </record>
   <record id="q_wf_03" model="pb.cs.question">
     <field name="area_id" ref="area_time" />
     <field name="bank_key">WF-03</field>
     <field name="sequence">64</field>
-    <field name="name">Which rosters repeat, and where in the cycle does each team start?</field>
+    <field name="name">Which shifts repeat outside a whole week?</field>
     <field name="example">Our packing team works four day shifts, then four days off. Team Blue starts the cycle on 4 January.</field>
-    <field name="detail">A roster is the plan for who works when. Write out the repeating days in order and give one known start date for each team.</field>
+    <field name="detail">Choose the first day and list the shifts and days off in order. Say where each team starts and whether people work on holidays.</field>
     <field name="shape">list</field>
-    <field name="answer_hint">Cycle length
-Slots
+    <field name="answer_hint">Days in the cycle
+Shift or day off
 Teams
-Members
+First day for each team
 Start date
-Holiday working</field>
-    <field name="adapter_key">wf_03</field>
+Work on holidays?</field>
+    <field name="adapter_key">repeating_roster</field>
   </record>
   <record id="q_wf_04" model="pb.cs.question">
     <field name="area_id" ref="area_time" />
     <field name="bank_key">WF-04</field>
     <field name="sequence">65</field>
-    <field name="name">Who works each week or pattern, and from when?</field>
+    <field name="name">Who follows each working week, and from when?</field>
     <field name="example">From 1 April the dispatch team follows the early week. The loading team switches to the late week on 8 April.</field>
-    <field name="detail">Give the team or people, the pattern name and the first day it applies. Mention changes already planned.</field>
+    <field name="detail">Choose everyone, departments or named people. Pick a saved week and a start date from today onwards.</field>
     <field name="shape">list</field>
-    <field name="answer_hint">People
-Week or pattern
-Starting date</field>
-    <field name="adapter_key">wf_04</field>
+    <field name="answer_hint">People or departments
+Working week
+Start date</field>
+    <field name="adapter_key">week_people</field>
   </record>
   <record id="q_wf_05" model="pb.cs.question">
     <field name="area_id" ref="area_time" />
     <field name="bank_key">WF-05</field>
     <field name="sequence">66</field>
     <field name="name">Which holidays and company closure days should the calendar show?</field>
-    <field name="example">Close Fern Yard on 12 June for its site holiday. The office stays open that day.</field>
-    <field name="detail">List the holiday or closure name, its date and which people or sites observe it.</field>
+    <field name="example">Everyone has 12 June off for a company holiday.</field>
+    <field name="detail">Give the name, dates and type of each day off. It applies to the whole company in its own country.</field>
     <field name="shape">list</field>
-    <field name="answer_hint">Country
-First date
-Last date
-Name of holiday
-Type of holiday</field>
-    <field name="adapter_key">wf_05</field>
+    <field name="answer_hint">Company country
+First day
+Last day
+Name
+Type of day off</field>
+    <field name="adapter_key">days_off</field>
   </record>
   <record id="q_wf_06" model="pb.cs.question">
     <field name="area_id" ref="area_time" />
@@ -548,7 +548,7 @@ Second break in minutes</field>
     <field name="bank_key">WF-07</field>
     <field name="sequence">68</field>
     <field name="name">What happens when someone is late?</field>
-    <field name="example">Up to five minutes late is allowed. After that our supervisor checks the arrival before payroll closes.</field>
+    <field name="example">We allow five minutes. From six minutes late, we take off the minutes missed.</field>
     <field name="detail">Explain what happens for a small delay and a larger one. Give the exact minute where the rule changes.</field>
     <field name="shape">rules</field>
     <field name="editor">late</field>
@@ -560,25 +560,23 @@ Second break in minutes</field>
     <field name="bank_key">WF-08</field>
     <field name="sequence">69</field>
     <field name="name">Which late-arrival rules apply to each person?</field>
-    <field name="example">The office follows flexible start times. Packing staff follow the fixed shift rule from their first day on the line.</field>
-    <field name="detail">List the groups or people who follow each rule. Give dates if someone changes groups.</field>
+    <field name="example">Packing staff use the worker rule. Their team leads use the manager rule.</field>
+    <field name="detail">Choose everyone, departments or named people for the worker or manager rule. The change starts now.</field>
     <field name="shape">list</field>
     <field name="answer_hint">Worker or manager
-Person and policy</field>
-    <field name="adapter_key">wf_08</field>
+People or departments</field>
+    <field name="adapter_key">late_groups</field>
   </record>
   <record id="q_wf_09" model="pb.cs.question">
     <field name="area_id" ref="area_time" />
     <field name="bank_key">WF-09</field>
     <field name="sequence">70</field>
     <field name="name">How far before or after a shift may a clock reading count?</field>
-    <field name="example">For a 7 am shift, accept a clock-in from 6:30 am. A tap at 5 am needs a supervisor to check it.</field>
-    <field name="detail">Tell us the earliest and latest clock readings that can belong to a shift. Include what happens outside that window.</field>
+    <field name="example">We count readings up to one hour before each shift and two hours after it.</field>
+    <field name="detail">Choose one time window for all shifts. Give the hours before the start and after the finish.</field>
     <field name="shape">rules</field>
-    <field name="answer_hint">Shift name
-Hours before the start
-Hours after the finish
-Time zone</field>
+    <field name="answer_hint">Hours before every shift
+Hours after every shift</field>
     <field name="adapter_key">rule_clock_window</field>
   </record>
   <record id="q_wf_10" model="pb.cs.question">
@@ -586,8 +584,8 @@ Time zone</field>
     <field name="bank_key">WF-10</field>
     <field name="sequence">71</field>
     <field name="name">Which hours count as night work and what extra pay applies?</field>
-    <field name="example">For our team, night work runs from 10 pm to 6 am and earns an extra 20% of the usual hourly rate. Someone working 9 pm to midnight gets the extra pay for two hours.</field>
-    <field name="detail">Give the start and end times, the extra amount or percentage, and which workers qualify.</field>
+    <field name="example">Everyone earns 20% extra for hours worked from 10 pm to 6 am.</field>
+    <field name="detail">Give the start and end of night work and the extra percentage for the whole company.</field>
     <field name="shape">rules</field>
     <field name="answer_hint">Use night pay?
 Night starts
@@ -600,11 +598,11 @@ Extra pay as a percentage</field>
     <field name="bank_key">WF-11</field>
     <field name="sequence">72</field>
     <field name="name">What rate applies to overtime on workdays, rest days and public holidays?</field>
-    <field name="example">For a worker on $20 an hour, our sample rates are $30 for weekday overtime, $40 on a rest day and $50 on a public holiday.</field>
-    <field name="detail">Give your own rate for each kind of day, including holidays. Say whether the number includes the ordinary pay or is added to it.</field>
+    <field name="example">We pay 150% on workdays, 200% on rest days and 300% on public holidays.</field>
+    <field name="detail">Enter a percentage of normal pay for each kind of day. The same rates apply at night.</field>
     <field name="shape">rules</field>
-    <field name="answer_hint">Day kind
-Day or night and rate for each</field>
+    <field name="answer_hint">Kind of day
+Percentage of normal pay</field>
     <field name="adapter_key">rule_rates</field>
   </record>
   <record id="q_wf_12" model="pb.cs.question">
@@ -672,8 +670,8 @@ Starts on</field>
     <field name="bank_key">WF-16</field>
     <field name="sequence">77</field>
     <field name="name">Which finishing times earn a set amount of overtime?</field>
-    <field name="example">For the early shift, finishing at 6 pm earns one extra hour. Finishing at 7 pm earns two.</field>
-    <field name="detail">Some teams use a list of finish times with a fixed credit for each. Give the shift, each finish time and the hours earned.</field>
+    <field name="example">Normal work ends at 4 pm. From 5 pm until just before 6 pm, count up to 5 pm.</field>
+    <field name="detail">Choose a shift and give the range of finishing times. Say what time to count up to after normal work ends.</field>
     <field name="shape">rules</field>
     <field name="answer_hint">Shift
 From
@@ -687,14 +685,12 @@ Grace</field>
     <field name="area_id" ref="area_time" />
     <field name="bank_key">WF-17</field>
     <field name="sequence">78</field>
-    <field name="name">When are breaks taken during extra time or early work?</field>
-    <field name="example">After two hours of extra work, staff take a 15-minute unpaid break. Early starters follow the same rule.</field>
-    <field name="detail">Give the time or amount of work that starts a break, how long it lasts and whether the break is paid.</field>
+    <field name="name">When are unpaid breaks during overtime?</field>
+    <field name="example">Everyone working overtime takes an unpaid break at 6 pm for 15 minutes.</field>
+    <field name="detail">Give the clock time and length of each unpaid break. These breaks apply to everyone.</field>
     <field name="shape">rules</field>
-    <field name="answer_hint">Start
-Duration
-Shift or group
-Whether those hours count</field>
+    <field name="answer_hint">Break starts
+Unpaid minutes</field>
     <field name="adapter_key">wf_17</field>
     <field name="retired_into" ref="q_wf_13" />
   </record>
@@ -703,7 +699,7 @@ Whether those hours count</field>
     <field name="bank_key">WF-18</field>
     <field name="sequence">79</field>
     <field name="name">Which people have shorter working days or special arrangements?</field>
-    <field name="example">One group works six hours and receives eight hours of normal pay under a temporary agreement from May through July.</field>
+    <field name="example">One person works six hours and receives eight hours of normal pay from May to July.</field>
     <field name="detail">Describe the special arrangement, its dates, who it covers and how many hours they must work to receive the agreed pay.</field>
     <field name="shape">list</field>
     <field name="answer_hint">Person
@@ -717,14 +713,14 @@ Early work limit</field>
     <field name="area_id" ref="area_time" />
     <field name="bank_key">WF-19</field>
     <field name="sequence">80</field>
-    <field name="name">How do you count full days and extra hours during probation?</field>
-    <field name="example">During probation we count a full day after eight normal hours. Extra hours are checked separately by the shift lead.</field>
-    <field name="detail">Give the probation rules for a full day, a partial day and extra work. Say when the usual rules take over.</field>
+    <field name="name">How many days must each person work during probation?</field>
+    <field name="example">One new worker needs six full days of eight hours each during probation.</field>
+    <field name="detail">Give each person’s name, probation dates, hours in a full day and number of days needed.</field>
     <field name="shape">rules</field>
-    <field name="answer_hint">Worker
-Period
-Full day hours
-Overtime hours and required days</field>
+    <field name="answer_hint">Person
+Probation dates
+Hours in a full day
+Days needed</field>
     <field name="adapter_key">wf_19</field>
   </record>
   <record id="q_wf_20" model="pb.cs.question">
@@ -746,11 +742,10 @@ Overtime hours and required days</field>
     <field name="example">The north entrance has clock A in Singapore time. The loading bay has clock B in the same time zone.</field>
     <field name="detail">List each clock, where it is and the local time it uses. Use a short name the site team recognises.</field>
     <field name="shape">list</field>
-    <field name="answer_hint">Device type
-Serial
-Site
-Time zone
-First day of history</field>
+    <field name="answer_hint">Clock name
+Serial number
+Place
+Time zone</field>
     <field name="adapter_key">wf_21</field>
   </record>
   <record id="q_wf_22" model="pb.cs.question">
@@ -758,15 +753,13 @@ First day of history</field>
     <field name="bank_key">WF-22</field>
     <field name="sequence">83</field>
     <field name="name">How should the office computer send clock readings?</field>
-    <field name="example">The office computer sends new clock readings every ten minutes. IT checks the connection if a send fails.</field>
-    <field name="detail">Describe how readings leave the site, how often they should arrive and who looks after the computer that sends them.</field>
+    <field name="example">The attendance program on our office computer sends readings every ten minutes.</field>
+    <field name="detail">Give the time zone and how often the attendance program on your office computer should send readings. Choose 5 to 1,440 minutes.</field>
     <field name="shape">list</field>
-    <field name="answer_hint">Source type
-Group
-Person identifier
-Update interval
+    <field name="answer_hint">Clock group
+Minutes between updates
 Time zone
-Publish readings</field>
+Publish readings?</field>
     <field name="adapter_key">wf_22</field>
   </record>
   <record id="q_wf_23" model="pb.cs.question">
@@ -777,10 +770,11 @@ Publish readings</field>
     <field name="example">Use encrypted connections. Count two taps within one minute as one. A working day can last up to 16 hours.</field>
     <field name="detail">Choose the longest day and how close two taps can be. Decide whether to use the clock’s in and out buttons, require encryption and send email alerts.</field>
     <field name="shape">rules</field>
-    <field name="answer_hint">Duplicate minutes
-Maximum span
-Use device direction
-Alert email</field>
+    <field name="answer_hint">Minutes between repeated taps
+Longest day in hours
+Use the clock’s in and out buttons?
+Send email alerts?
+Require encryption?</field>
     <field name="adapter_key">clock_handling</field>
   </record>
   <record id="q_wf_24" model="pb.cs.question">
@@ -788,45 +782,33 @@ Alert email</field>
     <field name="bank_key">WF-24</field>
     <field name="sequence">85</field>
     <field name="name">May people clock in or record project time on their own page?</field>
-    <field name="example">Delivery staff can clock in on their own phones. Project staff can enter time against a project on their staff page.</field>
-    <field name="detail">Say which groups may record time themselves and which features each group may use.</field>
+    <field name="example">Everyone can clock in on their own page. We leave project time off.</field>
+    <field name="detail">Choose whether everyone can clock in and whether everyone can record time on projects.</field>
     <field name="shape">choice</field>
     <field name="adapter_key">self_service_time</field>
-    <field name="answer_hint" eval="False" />
-  </record>
-  <record id="q_wf_25" model="pb.cs.question">
-    <field name="area_id" ref="area_time" />
-    <field name="bank_key">WF-25</field>
-    <field name="sequence">86</field>
-    <field name="name">Who may correct a missed clock reading or unlock a day?</field>
-    <field name="example">A worker asks for a missing tap to be added. Their team lead checks it. Only the timekeeping lead may reopen a closed day.</field>
-    <field name="detail">Give the person who asks, the person who checks the change and who can unlock a day that was already approved.</field>
-    <field name="shape">path</field>
-    <field name="adapter_key">wf_25</field>
     <field name="answer_hint" eval="False" />
   </record>
   <record id="q_wf_26" model="pb.cs.question">
     <field name="area_id" ref="area_time" />
     <field name="bank_key">WF-26</field>
     <field name="sequence">87</field>
-    <field name="name">How many people and which skills do you need on each shift?</field>
-    <field name="example">Each night shift needs three packers and at least one person trained to operate the lift.</field>
-    <field name="detail">For each shift, give the minimum number of people and any skills that must be present at the same time.</field>
+    <field name="name">How many people do you need on each shift?</field>
+    <field name="example">The packing department needs three people on the night shift every Monday.</field>
+    <field name="detail">Choose a department or the whole company. Give the number needed for a shift or a full day, on a weekday or a date.</field>
     <field name="shape">list</field>
-    <field name="answer_hint">Shift
-Job
+    <field name="answer_hint">Department
 Date or weekday
-Location
-Coverage</field>
-    <field name="adapter_key">wf_26</field>
+Shift or whole day
+People needed</field>
+    <field name="adapter_key">shift_cover</field>
   </record>
   <record id="q_wf_27" model="pb.cs.question">
     <field name="area_id" ref="area_time" />
     <field name="bank_key">WF-27</field>
     <field name="sequence">88</field>
     <field name="name">Which limits apply to young workers?</field>
-    <field name="example">Our site policy limits under-18s to four-hour shifts that finish by 8 pm. HR checks their age and shift times before the roster is published.</field>
-    <field name="detail">Use the rules your company has checked for that location. Give the age range, allowed hours, rest periods and who checks exceptions.</field>
+    <field name="example">Our rule allows up to four hours a day and no night work for this age group.</field>
+    <field name="detail">Give the ages, daily and weekly hour limits and night hours. Say whether night work or overtime is allowed.</field>
     <field name="shape">rules</field>
     <field name="answer_hint">Country
 Ages
@@ -851,14 +833,11 @@ Maximum and exceptions</field>
     <field name="area_id" ref="area_time" />
     <field name="bank_key">WF-29</field>
     <field name="sequence">90</field>
-    <field name="name">Which days and people should the first published roster cover?</field>
-    <field name="example">Publish the first roster for the packing team for 1–14 March. The night team starts in the second week.</field>
-    <field name="detail">Give the first and last day to publish, the people or groups to include and any later start dates.</field>
+    <field name="name">How many weeks should the first roster cover?</field>
+    <field name="example">Publish the next two weeks for everyone, starting today.</field>
+    <field name="detail">Choose one to twelve weeks from today for the whole company. Your administrator publishes the shifts and sends notices.</field>
     <field name="shape">list</field>
-    <field name="answer_hint">People
-First week
-Number of weeks
-Who receives notices</field>
+    <field name="answer_hint">Number of weeks from today</field>
     <field name="adapter_key">wf_29</field>
   </record>
   <record id="q_wf_30" model="pb.cs.question">
@@ -866,8 +845,8 @@ Who receives notices</field>
     <field name="bank_key">WF-30</field>
     <field name="sequence">91</field>
     <field name="name">Should staff see Workforce as one area in the menu?</field>
-    <field name="example">Show one Workforce menu for our shift leads so they can find rosters and clock records together.</field>
-    <field name="detail">Describe how staff should find time and scheduling tasks after launch. Say which roles need that menu.</field>
+    <field name="example">Show one Workforce menu so staff can find rosters and clock records together.</field>
+    <field name="detail">Choose whether to group time and scheduling tasks in one Workforce menu for the company.</field>
     <field name="shape">choice</field>
     <field name="adapter_key">workforce_menu</field>
     <field name="answer_hint" eval="False" />
@@ -1084,7 +1063,7 @@ Days off and calendar</field>
     <field name="bank_key">AT-01</field>
     <field name="sequence">110</field>
     <field name="name">Should a person's clock time use the rota or the closest matching shift?</field>
-    <field name="example">Use the published roster for office staff. For rotating staff, try the nearest shift start within 60 minutes and flag close matches.</field>
+    <field name="example">Use the closest shift within 60 minutes for everyone. Ask someone to check close matches.</field>
     <field name="detail">The rota is the shift someone was scheduled to work. Say whether a clock reading should follow that plan or match a shift by time.</field>
     <field name="shape">rules</field>
     <field name="answer_hint">Eligible shifts
@@ -1164,9 +1143,9 @@ Inputs to bring across</field>
     <field name="example">Flag arrivals more than five minutes late, departures more than ten minutes early and shifts left open for 14 hours.</field>
     <field name="detail">Give a separate cut-off for each situation. This tells the supervisor what to check when reviewing clock records.</field>
     <field name="shape">rules</field>
-    <field name="answer_hint">Late and early minutes
-Hours before a missing clock-out is flagged
-How lateness is counted</field>
+    <field name="answer_hint">Minutes late
+Minutes early
+Hours before checking a missing clock-out</field>
     <field name="adapter_key">at_07</field>
   </record>
   <record id="q_at_08" model="pb.cs.question">
@@ -1175,7 +1154,7 @@ How lateness is counted</field>
     <field name="sequence">117</field>
     <field name="name">How far may a day or a week differ from the roster before someone checks it?</field>
     <field name="example">Check a day if a tap is over 15 minutes away from the roster. Also check a week if the total differs by over one hour.</field>
-    <field name="detail">A small difference each day can add up over a week. Give the daily limit in minutes and the weekly limit in hours.</field>
+    <field name="detail">Give the limit in minutes for each clock reading and in hours for the whole week.</field>
     <field name="shape">rules</field>
     <field name="answer_hint">Minutes per clock reading and total hours per week</field>
     <field name="adapter_key">at_08</field>
@@ -1313,6 +1292,7 @@ Email activity
 Minimum email activity
 Permitted office network ranges</field>
     <field name="adapter_key">ns_01</field>
+    <field name="hidden_from_client" eval="True" />
   </record>
   <record id="q_ns_03" model="pb.cs.question">
     <field name="area_id" ref="area_time" />
@@ -1338,6 +1318,7 @@ Time zone and holiday calendar</field>
     <field name="shape">choice</field>
     <field name="adapter_key">ns_04</field>
     <field name="answer_hint" eval="False" />
+    <field name="hidden_from_client" eval="True" />
   </record>
   <record id="q_ns_05" model="pb.cs.question">
     <field name="area_id" ref="area_time" />
@@ -1349,19 +1330,20 @@ Time zone and holiday calendar</field>
     <field name="shape">choice</field>
     <field name="adapter_key">ns_05</field>
     <field name="answer_hint" eval="False" />
+    <field name="hidden_from_client" eval="True" />
   </record>
   <record id="q_ns_06" model="pb.cs.question">
     <field name="area_id" ref="area_time" />
     <field name="bank_key">NS-06</field>
     <field name="sequence">238</field>
     <field name="name">Should the system clock someone out after their expected finish?</field>
-    <field name="example">If someone forgets to clock out, allow an extra hour after the scheduled end, then flag the day for checking.</field>
-    <field name="detail">Describe when an open shift should end and how much extra time to allow. Say how a full day with no record should be handled.</field>
+    <field name="example">If someone forgets to clock out, clock them out one hour after their usual finish.</field>
+    <field name="detail">Say whether to clock people out automatically and how much extra time to allow.</field>
     <field name="shape">rules</field>
     <field name="answer_hint">Automatic clock-out
-Extra time allowed
-Track absences</field>
+Extra time allowed</field>
     <field name="adapter_key">ns_06</field>
+    <field name="hidden_from_client" eval="True" />
   </record>
   <record id="q_ns_07" model="pb.cs.question">
     <field name="area_id" ref="area_time" />
@@ -1375,6 +1357,7 @@ Track absences</field>
 Show extra hours
 Who validates</field>
     <field name="adapter_key">ns_07</field>
+    <field name="hidden_from_client" eval="True" />
   </record>
   <record id="q_ns_08" model="pb.cs.question">
     <field name="area_id" ref="area_time" />
@@ -1389,6 +1372,7 @@ Entry method
 Staff and manager reminders
 Include time off</field>
     <field name="adapter_key">ns_08</field>
+    <field name="hidden_from_client" eval="True" />
   </record>
   <record id="q_ns_13" model="pb.cs.question">
     <field name="area_id" ref="area_plat" />
@@ -1484,6 +1468,7 @@ Service owner</field>
     <field name="shape">choice</field>
     <field name="adapter_key">ns_25</field>
     <field name="answer_hint" eval="False" />
+    <field name="hidden_from_client" eval="True" />
   </record>
   <record id="q_ns_26" model="pb.cs.question">
     <field name="area_id" ref="area_plat" />
@@ -1533,13 +1518,14 @@ Service owner</field>
     <field name="area_id" ref="area_time" />
     <field name="bank_key">OP-13</field>
     <field name="sequence">276</field>
-    <field name="name">What work schedule and cost limit apply to each team each week?</field>
-    <field name="example">The packing team needs two evening shifts each week. The planned cost for that team must stay under its weekly budget of 2,000.</field>
-    <field name="detail">Give the team, week, shifts and spending limit that the planner should use. Include the currency.</field>
+    <field name="name">What is the staff budget for each week?</field>
+    <field name="example">The packing department has a budget of 2,000 for the week starting Monday 5 January.</field>
+    <field name="detail">Choose a department or the whole company. Enter the Monday and the amount in the company’s currency. Each week needs its own row.</field>
     <field name="shape">list</field>
     <field name="answer_hint">Department
-Week and budget</field>
-    <field name="adapter_key">op_13</field>
+Monday
+Weekly budget</field>
+    <field name="adapter_key">schedule_budget</field>
   </record>
   <record id="q_op_14" model="pb.cs.question">
     <field name="area_id" ref="area_time" />
@@ -1557,9 +1543,9 @@ Week and budget</field>
     <field name="area_id" ref="area_time" />
     <field name="bank_key">OP-15</field>
     <field name="sequence">278</field>
-    <field name="name">Which device code belongs to each person?</field>
-    <field name="example">In our made-up example, badge 0417 belongs to worker W017 at the north gate clock.</field>
-    <field name="detail">Give the detail that links each clock or badge number to the right staff record. Say if different sites reuse the same numbers.</field>
+    <field name="name">Which clock number belongs to each person?</field>
+    <field name="example">Clock number 0417 belongs to the person with staff number 017.</field>
+    <field name="detail">Give one clock number and the matching staff number for each person.</field>
     <field name="shape">list</field>
     <field name="answer_hint">Code on the clock
 Staff number</field>
@@ -1696,6 +1682,18 @@ Scope and order</field>
     <field name="applies_to_id" ref="area_time" />
     <field name="adapter_key">approval_path</field>
     <field name="answer_hint" eval="False" />
+  </record>
+  <record id="q_wf_25" model="pb.cs.question">
+    <field name="area_id" ref="area_time" />
+    <field name="bank_key">WF-25</field>
+    <field name="sequence">86</field>
+    <field name="name">Who may correct a missed clock reading or unlock a day?</field>
+    <field name="example">A worker asks for a missing tap to be added. Their team lead checks it. Only the timekeeping lead may reopen a closed day.</field>
+    <field name="detail">Give the person who asks, the person who checks the change and who can unlock a day that was already approved.</field>
+    <field name="shape">path</field>
+    <field name="adapter_key">wf_25</field>
+    <field name="answer_hint" eval="False" />
+    <field name="retired_into" ref="q_ap_09" />
   </record>
   <record id="q_ap_10" model="pb.cs.question">
     <field name="area_id" ref="area_approvals" />

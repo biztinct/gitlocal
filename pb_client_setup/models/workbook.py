@@ -71,6 +71,9 @@ class Excel(models.Model):
         return {}
 
     def _sheet_hint(self, q):
+        if q.adapter_key in ('work_weeks', 'repeating_roster', 'week_people', 'days_off',
+                             'late_groups', 'shift_cover', 'schedule_budget'):
+            return self.env._('Choose the rows in Answers. Leave this cell blank.')
         if q.adapter_key == 'overtime_rules':
             return self.env._('Use the overtime page in Answers. Leave this cell blank.')
         if q.shape == 'choice':

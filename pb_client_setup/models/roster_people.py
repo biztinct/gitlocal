@@ -1,0 +1,404 @@
+"""The client names people. Only an administrator can bind names to employees."""
+from copy import deepcopy
+from datetime import date
+
+from odoo import _
+from odoo.exceptions import AccessError, UserError
+
+from .packs import _integer, _keys
+from .roster_packs import RosterTable, _day, _later, _name
+
+
+class EmployeeRows(RosterTable):
+    step = 'people'
+
+    @property
+    def label(self):
+        return _('Workforce › Who works what')
+
+    def can_open(self, company, payload=None):
+        return super().can_open(company) and (self.env.su or (
+            self.env.user.has_group('base.group_system') and self.service(company)._can_edit()))
+
+    def _employees(self, company, domain=(), limit=None):
+        return self.service(company).env['hr.employee'].sudo().search([
+            ('company_id', '=', company.id), ('active', '=', True), *domain], order='name, id', limit=limit)
+
+    def later(self, company):
+        if self.model not in self.env or not self._employees(company, limit=1):
+            return _later(_('Add staff before choosing who this applies to.'))
+        return False
+
+    def choices(self, company):
+        return dict(audience=dict(everyone=_('Everyone'), departments=_('Departments'), names=_('Named people')),
+                    departments=self._departments(company))
+
+    def clean(self, payload):
+        options = self.choices(self.env.company)
+        result = []
+        for row in self._rows(payload):
+            _keys(row, ('audience', 'departments', 'people', *self.columns))
+            audience = row.get('audience')
+            if not isinstance(audience, str) or audience not in options['audience']:
+                raise UserError(_('Who — choose everyone, departments or named people.'))
+            depts, people = row.get('departments', []), row.get('people', [])
+            if not isinstance(depts, list) or bool(depts) != (audience == 'departments'):
+                raise UserError(_('Departments — choose departments only for a department answer.'))
+            if not isinstance(people, list) or bool(people) != (audience == 'names'):
+                raise UserError(_('Named people — enter one full name per person.'))
+            ids = [self._department(i, options['departments']) for i in depts]
+            if False in ids or len(set(ids)) != len(ids):
+                raise UserError(_('Departments — choose each department once.'))
+            names = [_name(n, _('Named people')) for n in people]
+            result.append(dict(audience=audience, departments=ids, people=names, **self._setting(row, options)))
+        return dict(rows=result)
+
+    def _client(self, value):
+        return dict(rows=[{k: v for k, v in row.items() if k != 'employee_ids'} for row in self._rows(value)])
+
+    def unresolved(self, payload):
+        names = [n for r in payload['rows'] if not r.get('employee_ids') for n in r['people']]
+        return [dict(index=i, name=n) for i, n in enumerate(names)]
+
+    def person_choices(self, term):
+        company = self.env.company
+        if not self.can_open(company):
+            raise AccessError(_('Ask an administrator to match staff names.'))
+        return [dict(id=e.id, name=e.name, title=' · '.join(filter(None, [
+                    e.department_id.name, e.job_title, e.work_email])))
+                for e in self._employees(company, [('name', 'ilike', term.strip())], limit=50)]
+
+    def resolve_people(self, payload, selections):
+        if not self.can_open(self.env.company):
+            raise AccessError(_('Ask an administrator to match staff names.'))
+        if not isinstance(selections, list) or len(selections) != len(self.unresolved(payload)):
+            raise UserError(_('Named people — choose one employee for each name.'))
+        result = deepcopy(payload)
+        remaining = iter(selections)
+        for row in result['rows']:
+            if row['people'] and not row.get('employee_ids'):
+                row['employee_ids'] = [next(remaining) for n in row['people']]
+        return self.review_payload(self.env.company, self._client(result), result)
+
+    def review_payload(self, company, value, reviewed=None):
+        result = self.clean(value)
+        if reviewed and self._client(reviewed) != result:
+            raise UserError(_('The answer changed. Match the names again.'))
+        seen = set()
+        for i, row in enumerate(result['rows']):
+            if row['people']:
+                ids = reviewed['rows'][i].get('employee_ids', []) if reviewed else []
+                if not ids:
+                    continue
+                message = _('Named people — choose one active employee in this company for each name.')
+                ids = [_integer(ident, message) for ident in ids]
+                if len(ids) != len(row['people']) or set(self._employees(company, [('id', 'in', ids)]).ids) != set(ids):
+                    raise UserError(message)
+            else:
+                domain = [('department_id', 'in', row['departments'])] if row['departments'] else []
+                employees = self._employees(company, domain)
+                if not employees or set(row['departments']) - set(employees.department_id.ids):
+                    raise UserError(_('Who — add staff to each department you chose.'))
+                ids = employees.ids
+            if len(set(ids)) != len(ids) or seen.intersection(ids):
+                raise UserError(_('Who — include each person only once, even across departments and names.'))
+            row['employee_ids'] = ids
+            seen.update(ids)
+        return result
+
+    def _clean_for_save(self, payload):
+        if not any('employee_ids' in r for r in self._rows(payload)):
+            return self.review_payload(self.env.company, payload)
+        return self.review_payload(self.env.company, self._client(payload), payload)
+
+    def invalid_review(self, company, value):
+        try:
+            self.review_payload(company, value)
+        except UserError as exc:
+            return dict(reason=str(exc), link=self.link())
+        return False
+
+    def _preview(self, studio, row):
+        info = self._checked(self._preview_people(studio, row))
+        if info.get('problems'):
+            raise UserError(_('Who — check the people and their current settings in Workforce.'))
+        return info
+
+    def blocked(self, company, payload=None):
+        reason = super().blocked(company, payload)
+        if not payload or reason:
+            return reason
+        if self.unresolved(payload):
+            return _('Named people — choose the employee who matches each name.')
+        if not all(r.get('employee_ids') for r in payload['rows']):
+            return _('Check the staff list before saving.')
+        for row in payload['rows']:
+            # A saved assignment can be inspected and undone after the start
+            # date. The service preview only accepts a new assignment.
+            if row.get('date_from') and row['date_from'] < str(self.service(company)._today()):
+                return _('Start date — choose today or a later date.')
+            self._preview(self.service(company), row)
+        return False
+
+    def target_ids(self, company, payload):
+        return [i for row in payload['rows'] for i in row.get('employee_ids', [])]
+
+    def hidden(self, company, payload):
+        ids = self.target_ids(company, payload)
+        employees = self._employees(company, [('id', 'in', ids)])
+        if len(employees) != len(ids):
+            raise UserError(_('Named people — check that everyone still works here.'))
+        return self._state(company, employees.sorted('id'))
+
+    def current(self, company, payload=None):
+        if not payload or not all(r.get('employee_ids') for r in payload['rows']):
+            return None
+        state = self.hidden(company, payload)
+        if all(self._matches(company, r, state) for r in payload['rows']):
+            return payload
+        return dict(previous=state)
+
+    def _save_reviewed(self, value, snapshot):
+        company = self.env.company
+        studio = self.service(company)
+        self._check_confirmations(value)
+        if snapshot is not None and snapshot['hidden'] != self.hidden(company, value):
+            raise UserError(_('The staff list changed. Check the answer again.'))
+        changes = []
+        for row in value['rows']:
+            result = self._checked(self._write_people(studio, row))
+            if result.get('undo_id'):
+                # Copy the service's exact per-person changes in this transaction.
+                # Never accept a log id or a restoration payload from the caller.
+                log = studio.env['pb.workforce.setup.undo'].sudo().search([
+                    ('id', '=', result['undo_id']), ('user_id', '=', self.env.uid),
+                    ('company_id', '=', company.id), ('kind', '=', self.kind)], limit=1)
+                if not log or not log.payload:
+                    raise UserError(_('The earlier working arrangements could not be checked. Nothing was saved.'))
+                changes.append(dict(row=row, data=deepcopy(log.payload)))
+        if snapshot is not None:
+            snapshot['changes'] = changes
+        return self.target_ids(company, value)
+
+    def undo_blocked(self, company, saved):
+        return self.review_access(company)
+
+    def can_restore(self, snapshot):
+        return bool(snapshot.get('changes'))
+
+    def restore_snapshot(self, company, saved, records, snapshot):
+        studio = self.service(company)
+        studio._gate_edit()
+        issue = self.undo_issue(company, snapshot)
+        if issue:
+            raise UserError(issue)
+        for tick in self.undo_confirmation(snapshot, company):
+            if tick['code'] not in self.confirmations:
+                raise UserError(tick['message'])
+        for change in reversed(snapshot['changes']):
+            self._restore_people(studio, change['data'])
+        if self.hidden(company, saved) != snapshot['hidden']:
+            raise UserError(_('The earlier working arrangements did not match. Nothing was changed.'))
+
+    def preview(self, payload):
+        if isinstance(payload, dict) and any(isinstance(r, dict) and 'employee_ids' in r for r in payload.get('rows') or []):
+            return super().preview(self._client(payload))
+        return super().preview(payload)
+
+    def client_lines(self, payload, company, added=None):
+        # Never publish the resolved list or any person's earlier settings to the client.
+        return [] if 'previous' in payload else self.lines(self._client(payload), company)
+
+    def lines(self, payload, company):
+        options = self.choices(company)
+        if 'previous' in payload:
+            return self._previous(company, payload['previous'], options)
+        result = []
+        for row in payload['rows']:
+            who = options['audience'][row['audience']]
+            if row['departments']:
+                who = ', '.join(options['departments'].get(i, _('Earlier department')) for i in row['departments'])
+            if row['people']:
+                who = ', '.join(row['people'])
+            if row.get('employee_ids') and self.can_open(company):
+                people = self._employees(company, [('id', 'in', row['employee_ids'])])
+                who = ' · '.join([who, ', '.join(people.mapped('name')) if row['people'] else
+                                  _('%s people', len(people))])
+            result.append((who, self._description(row, options)))
+        return result
+
+
+class WeekPeople(EmployeeRows):
+    name = 'week_people'
+    kind = 'assign'
+    columns = ('week_id', 'date_from', 'start_week', 'mode')
+
+    def _weeks(self, company):
+        if self.model not in self.env:
+            return {}
+        return {r['id']: dict(name=r['name'], count=max(1, len(r['weeks'])), days=r['cycle_days'])
+                for r in self.service(company)._week_rows()}
+
+    def later(self, company):
+        if not self._weeks(company):
+            return _later(_('Save a working week before choosing who follows it.'))
+        return super().later(company)
+
+    def choices(self, company):
+        return dict(super().choices(company), weeks=self._weeks(company),
+                    modes=dict(replace=_('Move to this week'), keep=_('Keep other weeks')))
+
+    def _setting(self, row, options):
+        message = _('Working week — choose a saved week in this company.')
+        week = _integer(row.get('week_id'), message)
+        if week not in options['weeks']:
+            raise UserError(message)
+        day = _day(row.get('date_from'), _('Start date'))
+        if day < self.service(self.env.company)._today():
+            raise UserError(_('Start date — choose today or a later date.'))
+        mode = row.get('mode', 'replace')
+        if not isinstance(mode, str) or mode not in options['modes']:
+            raise UserError(_('Choose whether to keep or replace other weeks.'))
+        start = _integer(row.get('start_week', 1), _('First week — choose a week in this rotation.'),
+                         1, options['weeks'][week]['count'])
+        return dict(week_id=week, date_from=str(day), start_week=start, mode=mode)
+
+    def _args(self, row):
+        return row['employee_ids'], row['week_id'], row['date_from'], row['start_week'] - 1, row['mode']
+
+    def _preview_people(self, studio, row):
+        return studio.assign_week_preview(*self._args(row))
+
+    def _write_people(self, studio, row):
+        return studio.assign_week(*self._args(row))
+
+    def _state(self, company, employees):
+        state = {str(i): [] for i in employees.ids}
+        members = self.service(company).env['pb.shift.pattern.member'].sudo().search([
+            ('company_id', '=', company.id), ('employee_id', 'in', employees.ids),
+            ('pattern_id.active', '=', True)], order='employee_id, pattern_id, team_id, date_from, date_to')
+        for m in members:
+            # Undo can re-create an earlier membership with a new database id.
+            state[str(m.employee_id.id)].append(dict(week=m.pattern_id.id, team=m.team_id.id,
+                offset=m.team_id.offset_days, cycle=m.pattern_id.cycle_days, start=str(m.pattern_id.start_date),
+                first=str(m.date_from) if m.date_from else False, last=str(m.date_to) if m.date_to else False))
+        return state
+
+    def _matches(self, company, row, state):
+        monday = self.service(company)._monday(date.fromisoformat(row['date_from']))
+        for ident in row['employee_ids']:
+            found = False
+            for m in state[str(ident)]:
+                if m['last'] and m['last'] < row['date_from']:
+                    continue
+                if m['week'] != row['week_id']:
+                    found |= row['mode'] == 'keep'
+                elif not m['first'] or m['first'] <= row['date_from']:
+                    offset = ((monday - date.fromisoformat(m['start'])).days - 7 * (row['start_week'] - 1)) % m['cycle']
+                    found |= m['offset'] == offset
+            if not found:
+                return False
+        return True
+
+    def confirmation(self, payload, company):
+        ticks = []
+        for i, row in enumerate(payload['rows']):
+            info = self._preview(self.service(company), row)
+            if row['mode'] == 'replace' and info['keep_theirs']:
+                count = info['keep_theirs']
+                message = (_('One person moves from another week on %s.', row['date_from']) if count == 1 else
+                           _('%(count)s people move from another week on %(day)s.', count=count, day=row['date_from']))
+                ticks.append(dict(code='move%s' % i, message=message))
+        return ticks
+
+    def undo_issue(self, company, snapshot):
+        for change in snapshot.get('changes', []):
+            row, data = change['row'], change['data']
+            if self.env['hr.shift.planning'].sudo().search_count([
+                    ('company_id', '=', company.id), ('pb_pattern_id', '=', row['week_id']),
+                    ('employee_id', 'in', [c['employee_id'] for c in data['created']]),
+                    ('date', '>=', row['date_from']), ('state', 'in', ['published', 'completed'])], limit=1):
+                return _('Shifts from this week have been published. Change them in Schedule.')
+            teams = {d['team_id']: d['pattern_id'] for d in data['deleted']}
+            found = self.env['pb.shift.pattern.team'].sudo().search([
+                ('company_id', '=', company.id), ('pattern_id.active', '=', True), ('id', 'in', list(teams))])
+            if {t.id: t.pattern_id.id for t in found} != teams:
+                return _('The earlier teams changed. Check the working weeks first.')
+        return False
+
+    def undo_confirmation(self, snapshot, company):
+        if any(c['data']['ended'] or c['data']['deleted'] for c in snapshot['changes']):
+            return [dict(code='restore', message=_('This puts people back on their earlier weeks.'))]
+        return []
+
+    def _restore_people(self, studio, data):
+        studio._undo_assign(data)
+
+    def _description(self, row, options):
+        week = options['weeks'].get(row['week_id'], {})
+        start = (_('Repeats every %s days', week['days']) if week.get('days', 7) % 7 else
+                 _('Week %s', row['start_week']))
+        return ' · '.join([week.get('name') or _('Earlier week'), row['date_from'], start, options['modes'][row['mode']]])
+
+    def _previous(self, company, state, options):
+        employees = self._employees(company, [('id', 'in', [int(i) for i in state])])
+        return [(e.name, ' · '.join(options['weeks'].get(m['week'], {}).get('name', _('Earlier rotation'))
+                    for m in state[str(e.id)]) or _('No working week')) for e in employees]
+
+
+class LateGroups(EmployeeRows):
+    name = 'late_groups'
+    kind = 'late'
+    columns = ('group',)
+
+    def later(self, company):
+        if self.model in self.env:
+            studio = self.service(company)
+            policy = studio._single_policy()
+            if policy and policy.state == 'active':
+                worker = studio._bands_to_lines(policy.band_ids.filtered(lambda b: b.category == 'worker'))
+                manager = studio._bands_to_lines(policy.band_ids.filtered(lambda b: b.category == 'manager'))
+                if worker != manager:
+                    return super().later(company)
+        return _later(_('We will ask about groups when workers and managers have different late rules.'))
+
+    def choices(self, company):
+        return dict(super().choices(company), groups=dict(worker=_('Worker'), manager=_('Manager')))
+
+    def _setting(self, row, options):
+        if not isinstance(row.get('group'), str) or row['group'] not in options['groups']:
+            raise UserError(_('Late group — choose Worker or Manager.'))
+        return dict(group=row['group'])
+
+    def _state(self, company, employees):
+        return {str(e.id): dict(group=e.pb_attendance_category or False,
+                                policy=e.pb_attendance_policy_id.id or False) for e in employees}
+
+    def _matches(self, company, row, state):
+        return all(state[str(i)]['group'] == row['group'] and state[str(i)]['policy'] for i in row['employee_ids'])
+
+    def _preview_people(self, studio, row):
+        return studio.set_late_rule_preview(row['employee_ids'], row['group'])
+
+    def _write_people(self, studio, row):
+        return studio.set_late_rule(row['employee_ids'], row['group'])
+
+    def confirmation(self, payload, company):
+        previews = [self._preview(self.service(company), row) for row in payload['rows']]
+        return self._now() if any(p['changed'] or p['policy_set'] for p in previews) else []
+
+    def _now(self):
+        return [dict(code='now', message=_('This starts now. There is no start date.'))]
+
+    def undo_confirmation(self, snapshot, company):
+        return self._now()
+
+    def _restore_people(self, studio, data):
+        studio._undo_late(data)
+
+    def _description(self, row, options):
+        return options['groups'][row['group']]
+
+    def _previous(self, company, state, options):
+        employees = self._employees(company, [('id', 'in', [int(i) for i in state])])
+        return [(e.name, options['groups'].get(state[str(e.id)]['group'], _('No late group'))) for e in employees]
