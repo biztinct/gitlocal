@@ -65,6 +65,7 @@ export class DeskCase {
             busy: false,            // a question is being answered
             looking: "",            // "model:id" while its pictures are taken
             hint: "",               // the bubble under the switch
+            screenTicket: "",       // a ticket without a record: "" | "opening" | "failed" | "denied"
             tick: 0,                // goes up when any card changes
         });
         this.pictures = [];         // [{key, blob}] of the open case: in memory only
@@ -139,6 +140,7 @@ export class DeskCase {
         this.state.on = Boolean(on) && this.state.enabled;
         this.deps.store.set("on", this.state.on ? "1" : "0");
         this.state.hint = "";
+        this.state.screenTicket = "";
         if (!this.state.on) {
             this.end();
         } else {
@@ -437,6 +439,45 @@ export class DeskCase {
         }
     }
 
+    /** A ticket about the screen itself, on ANY screen: a picture and an empty box to
+     *  write in. There is no record, so no case, no AI and no question counted. */
+    async screenTicket() {
+        const state = this.state;
+        if (!state.on || state.case || state.looking || state.screenTicket === "opening") {
+            return;
+        }
+        state.screenTicket = "opening";
+        const path = this.deps.path();
+        const failed = () => { state.screenTicket = "failed"; };
+        try {
+            const [rights, pictures] = await Promise.all([this.deps.rights(), this.deps.take(null)]);
+            if (!state.on) {
+                state.screenTicket = "";
+                return;
+            }
+            if (!rights.raiseTicket) {
+                state.screenTicket = "denied";
+                return;
+            }
+            this.company = rights.company;
+            const opened = this.deps.openForm({
+                company: rights.company, path, caseId: 0,
+                prefill: { text: "", pictures: this._pictures(pictures, path) },
+                onUnavailable: failed, onCreated: () => {},     // the form shows the ticket number itself
+            });
+            state.screenTicket = opened ? "" : "failed";
+            if (opened) {
+                state.hint = "";
+            }
+        } catch {
+            failed();
+        }
+    }
+
+    _pictures(pictures, path) {
+        return pictures.map((p) => ({ blob: p.blob, label: this.deps.words(p.key), note: (path || []).join(" › ") }));
+    }
+
     /** Only what the person has already read on screen. */
     _prefill(caseId, got) {
         const seen = got && got.ok ? got : {};
@@ -472,8 +513,7 @@ export class DeskCase {
                 tried: [],
                 conversation: talk.filter((line) => line.text),
             },
-            pictures: this.pictures.map((p) => ({
-                blob: p.blob, label: this.deps.words(p.key), note: (this.path || []).join(" › ") })),
+            pictures: this._pictures(this.pictures, this.path),
         };
     }
 

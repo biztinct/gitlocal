@@ -102,6 +102,19 @@ $pdesk-muted: #5B6172;
         &:hover { background: rgba(255, 255, 255, .16); }
         &:focus-visible { outline: 2px solid #fff; }
     }
+    .pdesk-raise {
+        flex: none;
+        width: auto;
+        height: 30px;
+        margin-inline-start: 8px;
+        padding: 0 12px;
+        background: #fff;
+        color: #3F338A;
+        font-weight: 650;
+        &:hover { background: $pdesk-soft; }
+        &:focus-visible { outline-offset: 2px; }
+        &:disabled { cursor: default; }
+    }
     .lrn-ic { width: 15px; height: 15px; }
 }
 @media (max-width: 800px) {
@@ -110,7 +123,8 @@ $pdesk-muted: #5B6172;
     .pdesk-pill[aria-checked="true"] { background: $pdesk-p; .lrn-ic { color: #fff; } }
 }
 @media (max-width: 480px) {
-    .pdesk-hint { position: fixed; top: 54px; right: 10px; left: 10px; white-space: normal; &::before { display: none; } }
+    .pdesk-hint { position: fixed; top: 54px; right: 10px; left: 10px; white-space: normal; flex-wrap: wrap; &::before { display: none; }
+        > span { flex: 1 1 200px; } .pdesk-raise { order: 3; margin-inline-start: 0; } }
 }
 
 /* ---------------------------------------------------------------- the rows
@@ -324,7 +338,7 @@ body.pdesk-on.pdesk-aside .lrn-fab, body.pdesk-on.pdesk-aside.lrn-one-helper .lr
 }
 
 /* -------------------------------------------------- around the typing box */
-.pdesk-chiprow { display: flex; padding: 8px 12px 0; border-top: 1px solid $pdesk-line; }
+.pdesk-chiprow { display: flex; flex-wrap: wrap; gap: 6px; padding: 8px 12px 0; border-top: 1px solid $pdesk-line; }
 .pdesk-chiprow + .payai-embed-input, .pdesk-chiprow + .lrn-dask { border-top: 0; }
 .pdesk-chip {
     display: inline-flex;
@@ -356,7 +370,7 @@ body.pdesk-on.pdesk-aside .lrn-fab, body.pdesk-on.pdesk-aside.lrn-one-helper .lr
     }
 }
 .pdesk-chipped .payai-jump { bottom: 130px; }
-.pdesk-form { padding: 6px 12px; border: 1px solid $pdesk-p; font-weight: 650; cursor: pointer; &:hover { background: #DAD4F2; } }
+.pdesk-form { padding: 6px 12px; border: 1px solid $pdesk-p; font-weight: 650; cursor: pointer; &:hover { background: #DAD4F2; } &:disabled { cursor: default; text-align: start; } }
 .pdesk-meter { margin: -4px 12px 9px; text-align: center; font-size: 11.5px; color: $pdesk-muted; }
 
 /* The camera library first measures a little <boundtest> it adds to the page. The

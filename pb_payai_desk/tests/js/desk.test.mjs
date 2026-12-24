@@ -112,6 +112,36 @@ it.desk.switchTo(true, () => "");
 check(it.desk.state.hint === "hintNone", "nothing to ask about here: it says so");
 it.desk.switchTo(true, () => "form");
 check(it.desk.state.hint === "hintForm", "a form: it says where to ask");
+
+console.log("D1b a ticket about any screen");
+it = make();
+await it.desk.start();
+await it.desk.screenTicket();
+check(!it.forms.length, "off: nothing opens");
+it.desk.switchTo(true, () => "");
+const askedBefore = it.calls.length;
+await it.desk.screenTicket();
+check(it.forms.length === 1 && it.calls.length === askedBefore && !it.desk.state.case, "the form opens: no case, no AI, nothing counted");
+check(it.forms[0].caseId === 0 && !it.forms[0].prefill.payai && it.forms[0].prefill.pictures.length === 2
+      && it.forms[0].prefill.pictures[1].note === "Payobook › Approvals", "the pictures and the place go with it");
+check(!it.desk.state.hint && it.desk.state.screenTicket === "", "the tip is gone");
+it = make({}, { rights: async () => ({ raiseTicket: false }) });
+await it.desk.start();
+it.desk.switchTo(true, () => "");
+await it.desk.screenTicket();
+check(!it.forms.length && it.desk.state.screenTicket === "denied", "may not raise tickets: it says so");
+it = make({}, { rights: async () => { throw new Error("no"); } });
+await it.desk.start();
+it.desk.switchTo(true, () => "");
+await it.desk.screenTicket();
+check(it.desk.state.screenTicket === "failed", "no Helpdesk: it says so, and can be tried again");
+it = await opened();
+await it.desk.screenTicket();
+check(!it.forms.length, "a record is open: its own ticket button is the way");
+it = make();
+await it.desk.start();
+it.desk.switchTo(true);
+
 let again = make({}, { memory: it.memory });
 await again.desk.start();
 check(again.desk.state.on, "a reload keeps it on");
@@ -443,7 +473,7 @@ check(judge(lesson("approve", { try: "sc_matrix", watch: "sc_access", show_me: [
 const own = judge(lesson("askdesk")).turn.answer;
 const steps = own.blocks.find((b) => b.kind === "steps").steps;
 check(steps.length === 7 && steps[0].anchor === "desk-switch" && steps[1].anchor === "desk-row" && steps[6].anchor === "helpdesk-menu"
-      && own.show_me.join() === "desk-switch,desk-row" && own.blocks.map((b) => b.kind).join() === "p,steps,eg,warn,source",
+      && own.show_me.join() === "desk-switch,desk-row" && own.blocks.map((b) => b.kind).join() === "p,steps,p,eg,warn,source",
       "the Desk's own lesson: every step and Show me stays, only the line that names set-up goes", own.blocks.map((b) => b.kind).join());
 check(lesson("askdesk").answer.blocks.some((b) => b.kind === "ok" && b.body.en.startsWith("Set-up changes are made by the support team.") && b.body.vi.includes("đội hỗ trợ làm")),
       "… and with no record open it says who makes set-up changes");

@@ -12492,6 +12492,34 @@ const QA = [
   },
 
   {
+    id: "employeephone", screens: ["employees"],
+    label: B("Use the employee pages on your phone", "Dùng các trang nhân viên trên điện thoại"),
+    match: ["employee pages on your phone",
+            "add employee app to home screen",
+            "clock in or out without signal",
+            "employee phone alerts",
+            "chấm công khi mất sóng",
+            "ứng dụng nhân viên trên điện thoại",
+            "đưa ứng dụng lên màn hình chính"],
+    // Library search words besides the questions above (also Indonesian).
+    librarySearch: ["phone", "home screen", "alert", "điện thoại", "màn hình chính", "thông báo", "ponsel", "layar utama", "notifikasi"],
+    blocks: [
+      { k: "p", v: B("Sign in on your phone. Tap More, then Put on home screen. Follow the steps for your phone. Next time, tap the new icon on your home screen.",
+                     "Đăng nhập trên điện thoại. Chạm Khác, rồi chạm Thêm vào màn hình chính. Làm theo các bước dành cho điện thoại của bạn. Lần sau, chạm biểu tượng mới trên màn hình chính.") },
+      { k: "p", v: B("On Home, tap Clock in when you start work. Tap Clock out when you finish, then confirm. If your company uses the clock, you can see your time on Home.",
+                     "Trên trang chủ, chạm Vào ca khi bắt đầu làm việc. Khi làm xong, chạm Ra ca rồi xác nhận. Nếu công ty dùng chấm công, bạn có thể xem giờ làm trên trang chủ.") },
+      { k: "p", v: B("Use the five icons at the bottom: Home, Payslips, Leave, Requests (or Approvals if you are a manager), and More. Tap Show amounts to see your pay.",
+                     "Dùng năm biểu tượng ở dưới cùng: Trang chủ, Phiếu lương, Nghỉ phép, Yêu cầu (hoặc Phê duyệt nếu bạn là quản lý) và Khác. Chạm Hiện số tiền để xem tiền lương.") },
+      { k: "p", v: B("If alerts are available, tap the bell, then Turn on. Allow alerts when your phone asks. On iPhone, add the app to your home screen first.",
+                     "Nếu có thông báo, chạm biểu tượng chuông rồi chạm Bật. Cho phép thông báo khi điện thoại hỏi. Trên iPhone, hãy đưa ứng dụng lên màn hình chính trước.") },
+      { k: "p", v: B("If you have no signal, the app can save your clock time on this phone if you have opened Home before. Open the app with signal within 24 hours to send it. Wait until you see that it was sent. HR can see that it was sent late.",
+                     "Nếu mất sóng, ứng dụng có thể lưu giờ chấm công trên điện thoại này nếu bạn đã mở trang chủ trước đó. Hãy mở ứng dụng khi có sóng trong vòng 24 giờ để gửi. Chờ đến khi thấy giờ chấm công đã được gửi. Nhân sự có thể thấy giờ đó được gửi muộn.") },
+      { k: "src", v: B("Home, Payslips, More and Alerts on the employee pages.",
+                     "Trang chủ, Phiếu lương, Khác và Thông báo trên các trang nhân viên.") },
+    ],
+  },
+
+  {
     id: "whichconfig", screens: ["formula", "runpayroll"],
     label: B("Which configuration does a division use?", "Bộ phận này dùng cấu hình nào?"),
     match: ["which config does this division use", "find the right configuration", "config code",
@@ -13757,6 +13785,8 @@ const QA = [
         { t: B("Look at the pictures. Press Black out an area and drag over anything you do not want to share", "Xem lại các ảnh. Bấm Bôi đen một vùng rồi kéo qua những gì bạn không muốn chia sẻ"), a: "" },
         { t: B("Press Create ticket. The reply will be in Helpdesk, under Tickets", "Bấm Tạo yêu cầu. Câu trả lời sẽ có trong Helpdesk, ở mục Yêu cầu"), a: "helpdesk-menu" },
       ] },
+      { k: "p", v: B("No round button on this screen? Open PayAI and press <b>Raise a ticket about this screen</b>. A picture of the screen is added for you. You write what went wrong.",
+                     "Màn hình này không có nút tròn? Hãy mở PayAI và bấm <b>Gửi yêu cầu hỗ trợ về màn hình này</b>. Ảnh chụp màn hình được thêm sẵn. Bạn chỉ cần viết điều gì chưa đúng.") },
       { k: "eg", v: B("Lan sees a leave request that is still waiting. She presses its round button, then Who is this waiting for? PayAI answers: This request is waiting for Minh.",
                       "Lan thấy một đơn nghỉ vẫn đang chờ. Lan bấm nút tròn của đơn đó, rồi bấm Yêu cầu này đang chờ ai? PayAI trả lời: Yêu cầu này đang chờ Minh.") },
       { k: "ok", v: B("Set-up changes are made by the support team. PayAI tells you the reason and offers a ticket. You do not have to find or change anything yourself.",

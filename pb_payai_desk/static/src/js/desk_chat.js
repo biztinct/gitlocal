@@ -44,11 +44,11 @@ patch(AiInsightChatEmbedded.prototype, {
         return msg.kind === "desk" && !deskCardHTML(this.desk.card(msg.card), this.desk.ui(this.props.lang));
     },
 
-    /** The chip, or the button that offers the open form, is above the box. */
+    /** The chip, or the buttons for the open form and this screen, are above the box. */
     get deskChip() {
         void this.deskState.tick;
         const s = this.deskState;
-        return Boolean(s.case || (s.on && !s.looking && this.desk.formRecord()));
+        return Boolean(s.case || (s.on && !s.looking));
     },
 
     async submitComposer() {

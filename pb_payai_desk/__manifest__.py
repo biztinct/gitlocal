@@ -11,7 +11,7 @@
     # PAYAI DESK P3 (2026-12-23): the screen half. A switch in the top bar, a
     # round button on each row that can be asked about, the cards in the one
     # PayAI drawer, and the way into Add Ticket with everything filled in.
-    'version': '19.0.1.0.0',
+    'version': '19.0.1.1.0',
     'category': 'Human Resources/Payroll',
     'summary': 'Point at a record, ask why, get a plain answer or raise a ticket',
     'author': 'Payobook',

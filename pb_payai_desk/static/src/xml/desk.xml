@@ -12,6 +12,8 @@
         </button>
         <div class="pdesk-hint" role="status" data-payai-desk="1" t-if="state.hint">
             <span t-esc="say(state.hint)"/>
+            <button type="button" class="pdesk-raise" t-if="state.hint === 'hintNone'" t-on-click="raise"
+                    t-att-disabled="['opening', 'denied'].includes(state.screenTicket)" t-esc="screenWords"/>
             <button type="button" t-on-click="closeHint" t-att-aria-label="say('gotIt')">
                 <svg class="lrn-ic" aria-hidden="true"><use href="#lrn-i-x"/></svg>
             </button>
@@ -29,10 +31,14 @@
             </button>
         </span>
     </div>
-    <div t-elif="props.part === 'chip' and offer" class="pdesk-chiprow">
-        <button type="button" class="pdesk-chip pdesk-form" t-on-click="ask">
+    <div t-elif="props.part === 'chip' and screen" class="pdesk-chiprow">
+        <button type="button" class="pdesk-chip pdesk-form" t-if="offer" t-on-click="ask">
             <svg class="lrn-ic" aria-hidden="true"><use href="#lrn-i-crosshair"/></svg>
             <span t-esc="say('askRecord')"/>
+        </button>
+        <button type="button" class="pdesk-chip pdesk-form" t-on-click="raise"
+                t-att-disabled="['opening', 'denied'].includes(state.screenTicket)">
+            <span t-esc="screenWords"/>
         </button>
     </div>
     <p t-if="props.part === 'meter' and state.case and meter" class="pdesk-meter" t-esc="meter"/>

@@ -75,6 +75,15 @@ export const payaiDeskService = {
             picked: () => (state.case ? `${state.case.model}:${state.case.resId}` : ""),
             looking: () => state.looking,
         });
+        // Another screen: what the tip said was about the last one.
+        env.bus.addEventListener("ACTION_MANAGER:UI-UPDATED", () => {
+            if (state.hint === "hintNone") {
+                state.hint = "";
+            }
+            if (state.screenTicket !== "opening") {
+                state.screenTicket = "";
+            }
+        });
         const follow = () => {
             document.body.classList.toggle("pdesk-on", state.on);
             return state.on ? rows.start() : rows.stop();

@@ -1281,6 +1281,8 @@ def content_intents(data, bi, live, scenarios=None):
             'phrases': _intent_phrases(intent),
             'blocks': [],
         }
+        if intent.get('librarySearch'):
+            node['library_search'] = list(intent['librarySearch'])
         seq = 0
         for capability, blocks in _blocks_of(intent):
             for b in blocks:

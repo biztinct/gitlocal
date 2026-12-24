@@ -6594,6 +6594,16 @@
         },
         {
           "body": {
+            "en": "No round button on this screen? Open PayAI and press <b>Raise a ticket about this screen</b>. A picture of the screen is added for you. You write what went wrong.",
+            "vi": "Màn hình này không có nút tròn? Hãy mở PayAI và bấm <b>Gửi yêu cầu hỗ trợ về màn hình này</b>. Ảnh chụp màn hình được thêm sẵn. Bạn chỉ cần viết điều gì chưa đúng."
+          },
+          "capability": "any",
+          "kind": "p",
+          "live_fallback": "",
+          "steps": []
+        },
+        {
+          "body": {
             "en": "Lan sees a leave request that is still waiting. She presses its round button, then Who is this waiting for? PayAI answers: This request is waiting for Minh.",
             "vi": "Lan thấy một đơn nghỉ vẫn đang chờ. Lan bấm nút tròn của đơn đó, rồi bấm Yêu cầu này đang chờ ai? PayAI trả lời: Yêu cầu này đang chờ Minh."
           },
@@ -47600,5 +47610,5 @@
       }
     }
   ],
-  "version": "1c37425e54e1"
+  "version": "095f6b04c4dd"
 }
