@@ -2035,3 +2035,9 @@ msgstr "THÔNG TIN NHÂN VIÊN"
 #: model:ir.model.fields,field_description:pb_onboarding.field_hr_employee__pb_hr_partner
 msgid "List this employee as an HR business partner"
 msgstr "Cho phép chọn nhân viên này làm đối tác nhân sự"
+
+#. module: pb_onboarding
+#. odoo-javascript
+#: code:addons/pb_onboarding/static/src/xml/onboarding_board.xml:0
+msgid "Where every new joiner is"
+msgstr "Tiến độ của từng nhân viên mới"

@@ -2530,3 +2530,9 @@ msgstr "Bộ phận nhân sự sẽ trao đổi với bạn về các bước ti
 #: model:ir.model.fields,field_description:pb_probation.field_hr_employee__pb_probation_state
 msgid "Probation period"
 msgstr "Thời gian thử việc"
+
+#. module: pb_probation
+#. odoo-javascript
+#: code:addons/pb_probation/static/src/xml/probation_board.xml:0
+msgid "How a probation review runs"
+msgstr "Các bước đánh giá thử việc"

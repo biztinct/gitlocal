@@ -45,6 +45,10 @@ const WARRANTY_LABEL = {
 
 export class PbAssetsBoard extends Component {
     static template = "pb_assets.PbAssetsBoard";
+
+    get exportHint() {
+        return this.hasFilters ? _t("The items this list shows, every page of them, as a spreadsheet") : _t("Everything on the register, as a spreadsheet");
+    }
     static components = { PbFilterLayout };
     static props = ["*"];
 

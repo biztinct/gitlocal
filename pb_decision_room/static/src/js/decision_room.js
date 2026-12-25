@@ -212,6 +212,18 @@ const METRICS = {
 
 export class PbDecisionRoom extends Component {
     static template = "pb_decision_room.PbDecisionRoom";
+
+    get squareHint() {
+        return _t("Each square represents about %s people", this.dotScale);
+    }
+
+    get printHint() {
+        return this.state.preview ? this.previewNote : _t("Opens a printable page in a new tab");
+    }
+
+    get saveHint() {
+        return this.state.preview ? this.previewNote : _t("Keep this plan for everyone");
+    }
     static components = { HubBackChip, DrMoneyInput };
     static props = ["*"];
 

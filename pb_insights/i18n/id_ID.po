@@ -1,0 +1,341 @@
+# Translation of Payobook.
+# This file contains the translation of the following modules:
+# 	* pb_insights
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: Payobook 19.0\n"
+"Report-Msgid-Bugs-To: \n"
+"PO-Revision-Date: 2026-11-25 10:00+0000\n"
+"Last-Translator: Payobook Translation Automation\n"
+"Language-Team: Indonesian\n"
+"Language: id_ID\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: \n"
+"Plural-Forms: nplurals=1; plural=0;\n"
+
+#. module: pb_insights
+#. odoo-python
+#: code:addons/pb_insights/models/module_insights.py:0
+msgid "Hiring numbers"
+msgstr "Statistik rekrutmen"
+
+#. module: pb_insights
+#. odoo-python
+#: code:addons/pb_insights/models/module_insights.py:0
+msgid "Roles opened"
+msgstr "Posisi yang dibuka"
+
+#. module: pb_insights
+#. odoo-python
+#: code:addons/pb_insights/models/module_insights.py:0
+msgid "Hiring roles by the date they opened to candidates."
+msgstr "Posisi berdasarkan tanggal mulai menerima lamaran."
+
+#. module: pb_insights
+#. odoo-python
+#: code:addons/pb_insights/models/module_insights.py:0
+msgid "Opened roles now filled"
+msgstr "Posisi yang sudah terisi"
+
+#. module: pb_insights
+#. odoo-python
+#: code:addons/pb_insights/models/module_insights.py:0
+msgid "Of roles opened in the period, those currently marked filled."
+msgstr "Posisi yang dibuka pada periode ini dan kini sudah terisi."
+
+#. module: pb_insights
+#. odoo-python
+#: code:addons/pb_insights/models/module_insights.py:0
+msgid "Opened roles still open"
+msgstr "Posisi yang masih dibuka"
+
+#. module: pb_insights
+#. odoo-python
+#: code:addons/pb_insights/models/module_insights.py:0
+msgid "Of roles opened in the period, those currently open."
+msgstr "Posisi yang dibuka pada periode ini dan masih menerima lamaran."
+
+#. module: pb_insights
+#. odoo-javascript
+#: code:addons/pb_insights/static/src/js/module_insights.js:0
+msgid "Overview"
+msgstr "Ringkasan"
+
+#. module: pb_insights
+#. odoo-javascript
+#: code:addons/pb_insights/static/src/js/module_insights.js:0
+msgid "Explorer"
+msgstr "Eksplorasi"
+
+#. module: pb_insights
+#. odoo-javascript
+#: code:addons/pb_insights/static/src/js/module_insights.js:0
+msgid "Reports"
+msgstr "Laporan"
+
+#. module: pb_insights
+#. odoo-javascript
+#: code:addons/pb_insights/static/src/js/module_insights.js:0
+msgid "Company"
+msgstr "Perusahaan"
+
+#. module: pb_insights
+#. odoo-javascript
+#: code:addons/pb_insights/static/src/js/module_insights.js:0
+msgid "Department"
+msgstr "Departemen"
+
+#. module: pb_insights
+#. odoo-javascript
+#: code:addons/pb_insights/static/src/js/module_insights.js:0
+msgid "Course"
+msgstr "Kursus"
+
+#. module: pb_insights
+#. odoo-javascript
+#: code:addons/pb_insights/static/src/js/module_insights.js:0
+msgid "Cycle"
+msgstr "Siklus"
+
+#. module: pb_insights
+#. odoo-javascript
+#: code:addons/pb_insights/static/src/js/module_insights.js:0
+msgid "Status"
+msgstr "Status"
+
+#. module: pb_insights
+#. odoo-javascript
+#: code:addons/pb_insights/static/src/js/module_insights.js:0
+msgid "People"
+msgstr "Karyawan"
+
+#. module: pb_insights
+#. odoo-javascript
+#: code:addons/pb_insights/static/src/js/module_insights.js:0
+msgid "Workforce"
+msgstr "Tenaga kerja"
+
+#. module: pb_insights
+#. odoo-javascript
+#: code:addons/pb_insights/static/src/js/module_insights.js:0
+msgid "Expenses"
+msgstr "Pengeluaran"
+
+#. module: pb_insights
+#. odoo-javascript
+#: code:addons/pb_insights/static/src/js/module_insights.js:0
+msgid "Hiring"
+msgstr "Rekrutmen"
+
+#. module: pb_insights
+#. odoo-javascript
+#: code:addons/pb_insights/static/src/js/module_insights.js:0
+msgid "Talent"
+msgstr "Talenta"
+
+#. module: pb_insights
+#. odoo-javascript
+#: code:addons/pb_insights/static/src/js/module_insights.js:0
+msgid "Learning"
+msgstr "Pelatihan"
+
+#. module: pb_insights
+#. odoo-javascript
+#: code:addons/pb_insights/static/src/js/module_insights.js:0
+msgid "Payroll"
+msgstr "Penggajian"
+
+#. module: pb_insights
+#. odoo-javascript
+#: code:addons/pb_insights/static/src/js/module_insights.js:0
+#: code:addons/pb_insights/static/src/xml/module_insights.xml:0
+msgid "Insights"
+msgstr "Analisis"
+
+#. module: pb_insights
+#. odoo-javascript
+#: code:addons/pb_insights/static/src/js/module_insights.js:0
+#: code:addons/pb_insights/static/src/xml/module_insights.xml:0
+msgid "Refresh"
+msgstr "Muat ulang"
+
+#. module: pb_insights
+#. odoo-javascript
+#: code:addons/pb_insights/static/src/xml/module_insights.xml:0
+msgid "Understand"
+msgstr "Pelajari"
+
+#. module: pb_insights
+#. odoo-javascript
+#: code:addons/pb_insights/static/src/xml/module_insights.xml:0
+msgid "Reports across Payobook"
+msgstr "Laporan di Payobook"
+
+#. module: pb_insights
+#. odoo-javascript
+#: code:addons/pb_insights/static/src/xml/module_insights.xml:0
+msgid "Reading the latest figures…"
+msgstr "Memuat angka terbaru…"
+
+#. module: pb_insights
+#. odoo-javascript
+#: code:addons/pb_insights/static/src/xml/module_insights.xml:0
+msgid ""
+"A quick view of the work in this module. Select a card to explore its "
+"measure."
+msgstr ""
+"Ringkasan kegiatan di modul ini. Pilih kartu untuk melihat detail "
+"indikatornya."
+
+#. module: pb_insights
+#. odoo-javascript
+#: code:addons/pb_insights/static/src/xml/module_insights.xml:0
+msgid "Ask of"
+msgstr "Analisis"
+
+#. module: pb_insights
+#. odoo-javascript
+#: code:addons/pb_insights/static/src/xml/module_insights.xml:0
+msgid ": choose a measure, break it down, and see the period behind it."
+msgstr " – pilih indikator, perincian, dan periodenya."
+
+#. module: pb_insights
+#. odoo-javascript
+#: code:addons/pb_insights/static/src/xml/module_insights.xml:0
+msgid "Measure"
+msgstr "Indikator"
+
+#. module: pb_insights
+#. odoo-javascript
+#: code:addons/pb_insights/static/src/xml/module_insights.xml:0
+msgid "Break down by"
+msgstr "Kelompokkan menurut"
+
+#. module: pb_insights
+#. odoo-javascript
+#: code:addons/pb_insights/static/src/xml/module_insights.xml:0
+msgid "Month"
+msgstr "Bulan"
+
+#. module: pb_insights
+#. odoo-javascript
+#: code:addons/pb_insights/static/src/xml/module_insights.xml:0
+msgid "Whole period"
+msgstr "Seluruh periode"
+
+#. module: pb_insights
+#. odoo-javascript
+#: code:addons/pb_insights/static/src/xml/module_insights.xml:0
+msgid "Last 3 months"
+msgstr "3 bulan terakhir"
+
+#. module: pb_insights
+#. odoo-javascript
+#: code:addons/pb_insights/static/src/xml/module_insights.xml:0
+msgid "Last 6 months"
+msgstr "6 bulan terakhir"
+
+#. module: pb_insights
+#. odoo-javascript
+#: code:addons/pb_insights/static/src/xml/module_insights.xml:0
+msgid "Last 12 months"
+msgstr "12 bulan terakhir"
+
+#. module: pb_insights
+#. odoo-javascript
+#: code:addons/pb_insights/static/src/xml/module_insights.xml:0
+msgid "Chart"
+msgstr "Grafik"
+
+#. module: pb_insights
+#. odoo-javascript
+#: code:addons/pb_insights/static/src/xml/module_insights.xml:0
+msgid "Table"
+msgstr "Tabel"
+
+#. module: pb_insights
+#. odoo-javascript
+#: code:addons/pb_insights/static/src/xml/module_insights.xml:0
+msgid "Breakdown"
+msgstr "Perincian"
+
+#. module: pb_insights
+#. odoo-javascript
+#: code:addons/pb_insights/static/src/xml/module_insights.xml:0
+msgid "Value"
+msgstr "Nilai"
+
+#. module: pb_insights
+#. odoo-javascript
+#: code:addons/pb_insights/static/src/xml/module_insights.xml:0
+msgid "Records"
+msgstr "Catatan"
+
+#. module: pb_insights
+#. odoo-javascript
+#: code:addons/pb_insights/static/src/xml/module_insights.xml:0
+msgid "Existing reports"
+msgstr "Laporan tersedia"
+
+#. module: pb_insights
+#. odoo-javascript
+#: code:addons/pb_insights/static/src/xml/module_insights.xml:0
+msgid "Each opens its original screen and keeps its existing export options."
+msgstr ""
+"Setiap laporan terbuka di halaman asalnya dengan opsi ekspor yang sama."
+
+#. module: pb_insights
+#. odoo-javascript
+#: code:addons/pb_insights/static/src/xml/module_insights.xml:0
+msgid "Find a report…"
+msgstr "Cari laporan…"
+
+#. module: pb_insights
+#. odoo-javascript
+#: code:addons/pb_insights/static/src/xml/module_insights.xml:0
+msgid "Find a report"
+msgstr "Cari laporan"
+
+#. module: pb_insights
+#. odoo-javascript
+#: code:addons/pb_insights/static/src/xml/module_insights.xml:0
+msgid "By"
+msgstr "Menurut"
+
+#. module: pb_insights
+#. odoo-javascript
+#: code:addons/pb_insights/static/src/xml/module_insights.xml:0
+msgid "Over"
+msgstr "Rentang"
+
+#. module: pb_insights
+#. odoo-javascript
+#: code:addons/pb_insights/static/src/xml/module_insights.xml:0
+msgid "When"
+msgstr "Waktu"
+
+#. module: pb_insights
+#. odoo-javascript
+#: code:addons/pb_insights/static/src/xml/module_insights.xml:0
+msgid "Period"
+msgstr "Periode"
+
+#. module: pb_insights
+#. odoo-javascript
+#: code:addons/pb_insights/static/src/xml/module_insights.xml:0
+msgid "Spread over time"
+msgstr "Sebaran waktu"
+
+#. module: pb_insights
+#. odoo-javascript
+#: code:addons/pb_insights/static/src/xml/module_insights.xml:0
+msgid "No records matched this period and measure."
+msgstr "Tidak ada data yang cocok untuk periode dan indikator ini."
+
+#. module: pb_insights
+#. odoo-javascript
+#: code:addons/pb_insights/static/src/xml/module_insights.xml:0
+msgid "No matching reports are available to you."
+msgstr "Tidak ada laporan yang sesuai untuk Anda."

@@ -3546,13 +3546,13 @@ msgstr "Lịch ngày lễ %s"
 #. odoo-javascript
 #: code:addons/pb_timeoff/static/src/js/timeoff_holidays.js:0
 msgid "No holidays yet in %s"
-msgstr "Chưa có ngày lễ nào trong năm %s"
+msgstr "Chưa có ngày lễ trong năm %s"
 
 #. module: pb_timeoff
 #. odoo-javascript
 #: code:addons/pb_timeoff/static/src/js/timeoff_holidays.js:0
 msgid "No holidays yet for %(country)s in %(year)s"
-msgstr "Chưa có ngày lễ nào cho %(country)s trong năm %(year)s"
+msgstr "Chưa có ngày lễ tại %(country)s trong năm %(year)s"
 
 #. module: pb_timeoff
 #. odoo-javascript
@@ -6029,3 +6029,16 @@ msgstr "Đã xác minh điều kiện hưởng chế độ toàn thời gian"
 #: model:ir.model.fields,field_description:pb_timeoff.field_hr_employee__pb_policy_eligibility_review_ref
 msgid "Full-time eligibility review evidence"
 msgstr "Minh chứng xác minh điều kiện làm việc toàn thời gian"
+
+#. module: pb_timeoff
+#. odoo-javascript
+#: code:addons/pb_timeoff/static/src/js/timeoff_holidays.js:0
+msgid "No holidays yet"
+msgstr "Chưa có ngày lễ"
+
+#. module: pb_timeoff
+#. odoo-javascript
+#: code:addons/pb_timeoff/static/src/xml/pb_holidays.xml:0
+#: code:addons/pb_timeoff/static/src/xml/timeoff_holidays.xml:0
+msgid "Download CSV"
+msgstr "Tải tệp CSV"

@@ -78,7 +78,17 @@ export class PbModuleInsights extends Component {
     get chartRows() { return (this.state.result?.rows || []).slice(0, 24); }
     get hiddenRows() { return Math.max(0, (this.state.result?.rows || []).length - 24); }
     get chartMax() { return Math.max(1, ...this.chartRows.map((r) => Math.abs(r.value))); }
-    get title() { return MODULE_INSIGHT_HOMES[this.area]?.label || _t("Insights"); }
+    get title() { return this.areaLabel(this.area); }
+    areaLabel(area) { return _t(MODULE_INSIGHT_HOMES[area]?.label || "Insights"); }
+    tabLabel(key) {
+        return { overview: _t("Overview"), explorer: _t("Explorer"), reports: _t("Reports") }[key];
+    }
+    dimensionLabel(key) {
+        return {
+            company: _t("Company"), department: _t("Department"), course: _t("Course"),
+            cycle: _t("Cycle"), status: _t("Status"),
+        }[key] || key;
+    }
 
     icon(name, size = 17) { return ic(name, size); }
     width(value) { return `${Math.max(2, Math.abs(value) / this.chartMax * 100)}%`; }
@@ -159,7 +169,7 @@ export class PbModuleInsights extends Component {
 
     openReport(report) {
         const home = MODULE_INSIGHT_HOMES[this.area];
-        const back = { label: home.label, xmlid: home.xmlid, lens: home.lens,
+        const back = { label: this.title, xmlid: home.xmlid, lens: home.lens,
                        lensKey: home.lensKey || "pb_lens" };
         openHub(this.actionService, {
             xmlid: report.xmlid, lens: report.lens || undefined,

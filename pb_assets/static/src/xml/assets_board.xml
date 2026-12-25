@@ -43,7 +43,7 @@
                 <t t-out="ic('refresh',15)"/>
               </button>
               <button class="pbim-btn ghost" t-on-click="exportFiltered"
-                      t-att-title="hasFilters ? 'The items this list shows, every page of them, as a spreadsheet' : 'Everything on the register, as a spreadsheet'">
+                      t-att-title="exportHint">
                 <t t-out="ic('download',15)"/> Export
               </button>
               <button t-if="state.canWrite" class="pbim-btn ghost"

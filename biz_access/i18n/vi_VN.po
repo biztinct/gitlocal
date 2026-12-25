@@ -23,9 +23,11 @@ msgstr "%(from)s cho %(to)s, %(date)s"
 
 #. module: biz_access
 #. odoo-python
+#. odoo-javascript
 #: code:addons/biz_access/models/pb_access_delegation.py:0
+#: code:addons/biz_access/static/src/js/access_studio.js:0
 msgid "Delegation"
-msgstr "Bàn giao quyền"
+msgstr "Ủy quyền"
 
 #. module: biz_access
 #. odoo-python
@@ -1146,6 +1148,7 @@ msgstr "Lịch sử quyền truy cập %s.xlsx"
 #. odoo-javascript
 #: code:addons/biz_access/static/src/js/access_board.js:0
 #: code:addons/biz_access/static/src/js/access_palette.js:0
+#: code:addons/biz_access/static/src/js/access_studio.js:0
 msgid "Roles"
 msgstr "Vai trò"
 
@@ -1158,6 +1161,7 @@ msgstr "Nhân sự"
 #. module: biz_access
 #. odoo-javascript
 #: code:addons/biz_access/static/src/js/access_board.js:0
+#: code:addons/biz_access/static/src/js/access_studio.js:0
 msgid "Screens"
 msgstr "Màn hình"
 
@@ -1651,8 +1655,9 @@ msgstr "Không tạo được."
 #. module: biz_access
 #. odoo-javascript
 #: code:addons/biz_access/static/src/js/access_palette.js:0
+#: code:addons/biz_access/static/src/js/access_studio.js:0
 msgid "Access & delegation"
-msgstr "Quyền truy cập & bàn giao"
+msgstr "Quyền truy cập và ủy quyền"
 
 #. module: biz_access
 #. odoo-javascript
@@ -1820,6 +1825,8 @@ msgstr "Mọi lần bàn giao, giao quyền và gỡ quyền, từ trước đ�
 #. module: biz_access
 #. odoo-javascript
 #: code:addons/biz_access/static/src/xml/access_board.xml:0
+#: code:addons/biz_access/static/src/js/access_studio.js:0
+#: code:addons/biz_access/static/src/xml/access_studio.xml:0
 msgid "History"
 msgstr "Lịch sử"
 
@@ -4146,3 +4153,163 @@ msgstr ""
 "Họ nhận mật khẩu lần đầu mới trên phiếu, giống phiếu đầu tiên. Mật khẩu cũ "
 "ngừng hoạt động và họ bị đăng xuất ở mọi nơi. Họ tự đặt mật khẩu ở lần đăng "
 "nhập tiếp theo."
+
+#. module: biz_access
+#. odoo-javascript
+#: code:addons/biz_access/static/src/js/access_studio.js:0
+msgid "People & assignments"
+msgstr "Nhân viên và phân quyền"
+
+#. module: biz_access
+#. odoo-javascript
+#: code:addons/biz_access/static/src/js/access_studio.js:0
+msgid "Profiles"
+msgstr "Hồ sơ quyền"
+
+#. module: biz_access
+#. odoo-javascript
+#: code:addons/biz_access/static/src/js/access_studio.js:0
+msgid "Roles & permissions"
+msgstr "Vai trò và quyền"
+
+#. module: biz_access
+#. odoo-javascript
+#: code:addons/biz_access/static/src/js/access_studio.js:0
+#: code:addons/biz_access/static/src/xml/access_studio.xml:0
+msgid "Requests & reviews"
+msgstr "Yêu cầu và xét duyệt"
+
+#. module: biz_access
+#. odoo-javascript
+#: code:addons/biz_access/static/src/js/access_studio.js:0
+msgid "active profiles"
+msgstr "hồ sơ quyền đang dùng"
+
+#. module: biz_access
+#. odoo-javascript
+#: code:addons/biz_access/static/src/js/access_studio.js:0
+msgid "roles in this view"
+msgstr "vai trò đang hiển thị"
+
+#. module: biz_access
+#. odoo-javascript
+#: code:addons/biz_access/static/src/js/access_studio.js:0
+msgid "people with module roles"
+msgstr "người có vai trò trong phân hệ"
+
+#. module: biz_access
+#. odoo-javascript
+#: code:addons/biz_access/static/src/js/access_studio.js:0
+msgid "requests awaiting review"
+msgstr "yêu cầu chờ xét duyệt"
+
+#. module: biz_access
+#. odoo-javascript
+#: code:addons/biz_access/static/src/js/access_studio.js:0
+msgid "entries in the full menu"
+msgstr "mục trên toàn bộ trình đơn"
+
+#. module: biz_access
+#. odoo-javascript
+#: code:addons/biz_access/static/src/xml/access_studio.xml:0
+msgid ""
+"Manage access to the work in this menu. Shared definitions and "
+"administration live in Access Studio."
+msgstr ""
+"Quản lý quyền truy cập các công việc trong trình đơn này. Dùng Access Studio"
+" để quản lý các thiết lập chung."
+
+#. module: biz_access
+#. odoo-javascript
+#: code:addons/biz_access/static/src/xml/access_studio.xml:0
+msgid ""
+"Profiles, roles and permissions — with a clear explanation for every person."
+msgstr "Hồ sơ quyền, vai trò và quyền hạn kèm giải thích cho từng người."
+
+#. module: biz_access
+#. odoo-javascript
+#: code:addons/biz_access/static/src/xml/access_studio.xml:0
+msgid "Open Access Studio"
+msgstr "Mở Access Studio"
+
+#. module: biz_access
+#. odoo-javascript
+#: code:addons/biz_access/static/src/xml/access_studio.xml:0
+msgid "Shared profiles retain their complete role list."
+msgstr "Hồ sơ quyền dùng chung vẫn giữ đầy đủ danh sách vai trò."
+
+#. module: biz_access
+#. odoo-javascript
+#: code:addons/biz_access/static/src/xml/access_studio.xml:0
+msgid "Choose a person to see their access and profiles."
+msgstr "Chọn một người để xem quyền truy cập và hồ sơ quyền của họ."
+
+#. module: biz_access
+#. odoo-javascript
+#: code:addons/biz_access/static/src/xml/access_studio.xml:0
+msgid "Select visible"
+msgstr "Chọn các mục đang hiển thị"
+
+#. module: biz_access
+#. odoo-javascript
+#: code:addons/biz_access/static/src/xml/access_studio.xml:0
+msgid "Assign profile"
+msgstr "Gán hồ sơ quyền"
+
+#. module: biz_access
+#. odoo-javascript
+#: code:addons/biz_access/static/src/xml/access_studio.xml:0
+msgid "No people match. Try another filter or search."
+msgstr "Không có ai phù hợp. Thử bộ lọc hoặc từ khóa khác."
+
+#. module: biz_access
+#. odoo-javascript
+#: code:addons/biz_access/static/src/xml/access_studio.xml:0
+msgid "Request access"
+msgstr "Yêu cầu quyền truy cập"
+
+#. module: biz_access
+#. odoo-javascript
+#: code:addons/biz_access/static/src/xml/access_studio.xml:0
+msgid "Search name or login"
+msgstr "Tìm tên hoặc tài khoản"
+
+#. module: biz_access
+#. odoo-javascript
+#: code:addons/biz_access/static/src/xml/access_studio.xml:0
+msgid "Search people in Access Studio"
+msgstr "Tìm người trong Access Studio"
+
+#. module: biz_access
+#. odoo-javascript
+#: code:addons/biz_access/static/src/xml/access_studio.xml:0
+msgid "Assigned in this area"
+msgstr "Được phân quyền tại đây"
+
+#. module: biz_access
+#. odoo-javascript
+#: code:addons/biz_access/static/src/xml/access_studio.xml:0
+msgid "All company people"
+msgstr "Tất cả nhân viên công ty"
+
+#. module: biz_access
+#. odoo-javascript
+#: code:addons/biz_access/static/src/xml/access_studio.xml:0
+msgid "Review due"
+msgstr "Đến hạn xem xét"
+
+#. module: biz_access
+#. odoo-javascript
+#: code:addons/biz_access/static/src/xml/access_studio.xml:0
+msgid "Explain access"
+msgstr "Giải thích quyền truy cập"
+
+#. module: biz_access
+#. odoo-javascript
+#: code:addons/biz_access/static/src/xml/access_studio.xml:0
+msgid ""
+"No profile assigned in this area. Existing roles and direct permissions may "
+"still provide access."
+msgstr ""
+"Chưa gán hồ sơ quyền tại đây. Vai trò hiện có và quyền được cấp trực tiếp "
+"vẫn có thể cho phép truy cập."

@@ -130,7 +130,7 @@ class PbAuditConsole(models.AbstractModel):
         return {
             'key': '%s-%s' % (source, rid),
             'source': source,
-            'source_label': meta['label'],
+            'source_label': self.env._(meta['label']),
             'icon': meta['icon'],
             'color': meta['color'],
             'stamp': fields.Datetime.to_string(stamp_dt) if stamp_dt else '',
@@ -268,7 +268,7 @@ class PbAuditConsole(models.AbstractModel):
             ).get(state, state)
             rows.append(self._row(
                 'workflow', e.id, e.stamp, e.user_id, e.summary,
-                kinds.get(e.kind, e.kind), state_label,
+                self.env._(kinds[e.kind]) if e.kind in kinds else e.kind, state_label,
                 e.res_model, e.res_id, employee=None))
         return rows
 
@@ -350,7 +350,7 @@ class PbAuditConsole(models.AbstractModel):
             dom, order='create_date desc, id desc', limit=limit)
         rows = []
         for d in lines:
-            state = dict(d._fields['state'].selection).get(d.state, d.state)
+            state = self.env._(dict(d._fields['state'].selection).get(d.state, d.state)) if d.state else ''
             title = _('Payslip → %(email)s') % {'email': d.email or _('(no email)')}
             rows.append(self._row(
                 'delivery', d.id, d.create_date, None, title,
@@ -505,7 +505,7 @@ class PbAuditConsole(models.AbstractModel):
         for key in _SOURCE_ORDER:
             installed = self._source_available(key)
             status.append({
-                'key': key, 'label': _SOURCE_META[key]['label'],
+                'key': key, 'label': self.env._(_SOURCE_META[key]['label']),
                 'icon': _SOURCE_META[key]['icon'], 'color': _SOURCE_META[key]['color'],
                 'installed': installed,
             })
@@ -690,7 +690,7 @@ class PbAuditConsole(models.AbstractModel):
         for key in _SOURCE_ORDER:
             installed = self._source_available(key)
             entry = {
-                'key': key, 'label': _SOURCE_META[key]['label'],
+                'key': key, 'label': self.env._(_SOURCE_META[key]['label']),
                 'icon': _SOURCE_META[key]['icon'], 'color': _SOURCE_META[key]['color'],
                 'installed': installed, 'count': 0,
             }
