@@ -339,3 +339,40 @@ msgstr "Tidak ada data yang cocok untuk periode dan indikator ini."
 #: code:addons/pb_insights/static/src/xml/module_insights.xml:0
 msgid "No matching reports are available to you."
 msgstr "Tidak ada laporan yang sesuai untuk Anda."
+
+#. module: pb_insights
+#. odoo-javascript
+#: code:addons/pb_insights/static/src/xml/module_insights.xml:0
+msgid ""
+"Explore the numbers, then open the detailed report where the work lives."
+msgstr "Lihat angkanya lalu buka laporan terperinci di modul terkait."
+
+#. module: pb_insights
+#. odoo-javascript
+#: code:addons/pb_insights/static/src/xml/module_insights.xml:0
+msgid "Find a report in its original workspace."
+msgstr "Cari laporan di ruang kerja asalnya."
+
+#. module: pb_insights
+#. odoo-javascript
+#: code:addons/pb_insights/static/src/xml/module_insights.xml:0
+msgid "Refresh analysis"
+msgstr "Muat ulang analisis"
+
+#. module: pb_insights
+#. odoo-javascript
+#: code:addons/pb_insights/static/src/xml/module_insights.xml:0
+msgid "Insights sections"
+msgstr "Bagian analisis"
+
+#. module: pb_insights
+#. odoo-javascript
+#: code:addons/pb_insights/static/src/xml/module_insights.xml:0
+msgid "Showing the top 24 chart rows;"
+msgstr "Grafik menampilkan 24 baris pertama,"
+
+#. module: pb_insights
+#. odoo-javascript
+#: code:addons/pb_insights/static/src/xml/module_insights.xml:0
+msgid "more are in Table."
+msgstr "baris lainnya ada di tabel."

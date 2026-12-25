@@ -837,8 +837,9 @@ msgstr "Khám phá"
 #. module: pb_insights
 #. odoo-javascript
 #: code:addons/pb_insights/static/src/xml/module_insights.xml:0
-msgid "Explore the numbers, then open the detailed report where the work lives."
-msgstr "Khám phá các con số, sau đó mở báo cáo chi tiết nơi tác phẩm tồn tại."
+msgid ""
+"Explore the numbers, then open the detailed report where the work lives."
+msgstr "Xem số liệu rồi mở báo cáo chi tiết trong phân hệ tương ứng."
 
 #. module: pb_insights
 #. odoo-javascript
@@ -856,7 +857,7 @@ msgstr "Tìm báo cáo"
 #. odoo-javascript
 #: code:addons/pb_insights/static/src/xml/module_insights.xml:0
 msgid "Find a report in its original workspace."
-msgstr "Tìm một báo cáo trong không gian làm việc ban đầu của nó."
+msgstr "Tìm báo cáo trong không gian làm việc gốc."
 
 #. module: pb_insights
 #. odoo-javascript
@@ -868,7 +869,7 @@ msgstr "Tìm báo cáo…"
 #. odoo-javascript
 #: code:addons/pb_insights/static/src/xml/module_insights.xml:0
 msgid "Insights sections"
-msgstr "Phần thông tin chi tiết"
+msgstr "Các mục phân tích"
 
 #. module: pb_insights
 #. odoo-javascript
@@ -958,7 +959,7 @@ msgstr "Bản ghi"
 #. odoo-javascript
 #: code:addons/pb_insights/static/src/xml/module_insights.xml:0
 msgid "Refresh analysis"
-msgstr "Làm mới phân tích"
+msgstr "Cập nhật phân tích"
 
 #. module: pb_insights
 #. odoo-javascript
@@ -976,7 +977,7 @@ msgstr "Chọn các công ty có một loại tiền tệ trước khi thêm s�
 #. odoo-javascript
 #: code:addons/pb_insights/static/src/xml/module_insights.xml:0
 msgid "Showing the top 24 chart rows;"
-msgstr "Hiển thị 24 hàng biểu đồ trên cùng;"
+msgstr "Biểu đồ hiển thị 24 dòng đầu,"
 
 #. module: pb_insights
 #. odoo-javascript
@@ -1072,7 +1073,7 @@ msgstr "Bạn không có quyền truy cập vào những hiểu biết này."
 #. odoo-javascript
 #: code:addons/pb_insights/static/src/xml/module_insights.xml:0
 msgid "more are in Table."
-msgstr "nhiều hơn nữa có trong Bảng."
+msgstr "dòng còn lại có trong bảng."
 
 #. module: pb_insights
 #. odoo-python
