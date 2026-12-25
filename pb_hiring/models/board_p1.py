@@ -680,6 +680,10 @@ class PbHiringBoardP1(models.AbstractModel):
         return format_datetime(self.env, value, tz=self.env.context.get('tz'), dt_format=pattern)
 
     def _source_label(self, source):
+        if source == 'Referral':
+            return _('Referral')
+        if source == 'Agency':
+            return _('Agency')
         if source == 'Careers page':
             return _('Careers page')
         return _('Manual entry / import') if source == 'Manual entry / import' else source

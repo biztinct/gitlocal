@@ -836,6 +836,7 @@ msgstr "“%(name)s” dihapus. %(free)s dari %(total)s tahap perusahaan masih t
 #: model:res.groups.privilege,name:pb_hiring.res_groups_privilege_hiring
 #: model_terms:ir.ui.view,arch_db:pb_hiring.view_users_preferences_scheduling_link
 #: code:addons/pb_hiring/static/src/js/careers_editor.js:0
+#: model:pb.sidebar.item,name:pb_hiring.item_hiring
 msgid "Hiring"
 msgstr "Rekrutmen"
 
@@ -1911,14 +1912,15 @@ msgstr "%s sekarang memegang kredit rujukan."
 
 #. module: pb_hiring
 #. odoo-javascript
-#: code:addons/pb_hiring/static/src/xml/hiring_board_p1.xml:0
 #. odoo-python
+#: code:addons/pb_hiring/static/src/xml/hiring_board_p1.xml:0
 #: code:addons/pb_hiring/models/referral.py:0
 #: model:ir.model,name:pb_hiring.model_pb_hiring_referral
 #: model:ir.model.fields,field_description:pb_hiring.field_hr_applicant__pb_referral_ids
 #: model_terms:ir.ui.view,arch_db:pb_hiring.view_pb_hiring_referral_form
+#: code:addons/pb_hiring/models/board_p1.py:0
 msgid "Referral"
-msgstr "Rujukan"
+msgstr "Rekomendasi"
 
 #. module: pb_hiring
 #. odoo-python
@@ -10026,8 +10028,9 @@ msgstr "Sesudah"
 #: code:addons/pb_hiring/models/analytics_p7.py:0
 #: code:addons/pb_hiring/static/src/xml/hiring_numbers.xml:0
 #: model:ir.model.fields,field_description:pb_hiring.field_pb_hiring_agency_submission__vendor_id
+#: code:addons/pb_hiring/models/board_p1.py:0
 msgid "Agency"
-msgstr "Agen"
+msgstr "Agen rekrutmen"
 
 #. module: pb_hiring
 #. odoo-javascript
@@ -10490,6 +10493,7 @@ msgstr "Penolakan setelah seleksi CV"
 #: code:addons/pb_hiring/static/src/js/shared_calendar.js:0
 #: code:addons/pb_hiring/static/src/xml/shared_calendar.xml:0
 #: model:ir.actions.client,name:pb_hiring.action_shared_calendar
+#: model:pb.sidebar.item,name:pb_hiring.item_shared_calendar
 msgid "Calendar"
 msgstr "Kalender"
 

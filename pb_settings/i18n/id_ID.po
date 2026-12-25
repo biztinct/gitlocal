@@ -258,3 +258,8 @@ msgstr "Layar penuh"
 #: code:addons/pb_settings/static/src/js/settings_studio.js:0
 msgid "%(menu)s settings"
 msgstr "Pengaturan %(menu)s"
+
+#. module: pb_settings
+#: model:pb.sidebar.item,name:pb_settings.item_settings
+msgid "Settings"
+msgstr "Pengaturan"

@@ -2628,3 +2628,8 @@ msgstr "Tanya PayAI"
 #: code:addons/pb_learn/static/src/engine/runtime.js:0
 msgid "PayAI: help for this screen. Press ? on any screen."
 msgstr "PayAI membantu Anda di halaman ini. Tekan ? di halaman mana pun."
+
+#. module: pb_learn
+#: model:pb.sidebar.item,name:pb_learn.item_learn_journey
+msgid "Help"
+msgstr "Bantuan"
