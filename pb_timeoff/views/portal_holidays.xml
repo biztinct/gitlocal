@@ -133,7 +133,7 @@
                      about one is a small lie they would act on. -->
                 <div t-if="not col['has_calendar']">This company has no working hours set
                   up yet, so it cannot hold a holiday calendar.</div>
-                <div t-else=""><span>No holidays on this calendar for the year</span> <t t-esc="hol['year']"/>.</div>
+                <div t-else="" t-esc="empty_calendar"/>
               </div>
 
               <ul t-else="" class="pbhp-list">

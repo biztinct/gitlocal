@@ -78,6 +78,7 @@ class PbHolidaysPortal(CustomerPortal):
         return request.render('pb_timeoff.portal_my_holidays', {
             'page_name': 'holidays',
             'hol': data,
+            'empty_calendar': request.env._('No holidays on this calendar for %s yet.', data['year']),
         })
 
 

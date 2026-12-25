@@ -6011,11 +6011,6 @@ msgid "My public holidays"
 msgstr "Ngày lễ của tôi"
 
 #. module: pb_timeoff
-#: model_terms:ir.ui.view,arch_db:pb_timeoff.portal_my_holidays
-msgid "No holidays on this calendar for the year"
-msgstr "Chưa có ngày lễ nào trong lịch này cho năm"
-
-#. module: pb_timeoff
 #: model:ir.model.fields,field_description:pb_timeoff.field_hr_employee__pb_leave_policy_id
 msgid "Absence policy family"
 msgstr "Nhóm chính sách nghỉ phép"
@@ -6042,3 +6037,9 @@ msgstr "Chưa có ngày lễ"
 #: code:addons/pb_timeoff/static/src/xml/timeoff_holidays.xml:0
 msgid "Download CSV"
 msgstr "Tải tệp CSV"
+
+#. module: pb_timeoff
+#. odoo-python
+#: code:addons/pb_timeoff/controllers/portal.py:0
+msgid "No holidays on this calendar for %s yet."
+msgstr "Lịch này chưa có ngày lễ nào trong năm %s."
