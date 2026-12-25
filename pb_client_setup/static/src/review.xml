@@ -1,7 +1,7 @@
 <templates xml:space="preserve">
   <t t-name="pb_client_setup.Review">
     <div class="pbim pbgs cs-plan cs-review">
-      <header class="pbgs-top">
+      <header class="pbgs-top" t-ref="pageBar">
         <span class="pbgs-crumb"><b t-if="state.data" t-esc="state.data.company"/> · Settings from the set-up</span>
         <div class="pbgs-sp"/><a class="cs-link" href="/client-setup/requirements?view=document">Requirements document</a>
       </header>
@@ -186,6 +186,29 @@
           </div>
         </section>
       </t>
+      <div t-elif="timePack(row)" class="cs-leave-table cs-time-review">
+        <t t-set="currentOnly" t-value="row.kind === 'updated' ? row.already : state.asIs"/>
+        <div t-if="!currentOnly" class="cs-leave-header" aria-hidden="true">
+          <strong>Setting</strong>
+          <strong t-if="row.kind === 'updated'">Before this change</strong><strong t-else="">Before</strong>
+          <strong t-if="row.kind === 'updated'">In settings now</strong><strong t-else="">After</strong>
+        </div>
+        <div t-foreach="comparison(row)" t-as="line" t-key="line_index"
+             class="cs-leave-row" t-att-class="{'cs-draft-changed': line.changed, 'cs-time-current': currentOnly}">
+          <div class="cs-leave-name">
+            <strong t-esc="line.label"/>
+            <span t-if="line.changed" class="pbgs-chip"><t t-if="row.kind === 'draft'">Changing</t><t t-else="">Changed</t></span>
+          </div>
+          <div t-if="!currentOnly and line.before !== undefined" class="cs-leave-cell">
+            <small class="cs-leave-cell-label"><t t-if="row.kind === 'updated'">Before this change</t><t t-else="">Before</t></small>
+            <span class="cs-sentence" t-esc="line.before"/>
+          </div>
+          <div t-if="currentOnly || line.after !== undefined" class="cs-leave-cell cs-time-after">
+            <small class="cs-leave-cell-label"><t t-if="row.kind === 'updated' || currentOnly">In settings now</t><t t-else="">After</t></small>
+            <span class="cs-sentence" t-esc="currentOnly and row.kind !== 'updated' ? line.before : line.after"/>
+          </div>
+        </div>
+      </div>
       <div t-else="" t-foreach="comparison(row)" t-as="line" t-key="line_index" t-att-class="'cs-draft-line' + (line.changed ? ' cs-draft-changed' : '')">
         <b t-esc="line.label"/><span t-if="line.changed" class="pbgs-chip"><t t-if="row.kind === 'draft'">Changing</t><t t-else="">Changed</t></span>
         <t t-if="row.kind === 'updated'">
@@ -229,7 +252,8 @@
             <button class="pbgs-btn" t-att-disabled="locked" t-on-click="() => this.findPerson(row, person.index)">Find people</button>
           </div>
           <t t-set="matches" t-value="state.matches[person.index] || row.person_choices || []"/>
-          <label t-if="matches.length">Who should approve?
+          <label t-if="matches.length">
+            <t t-if="timePack(row)">Which employee do you mean?</t><t t-else="">Who should approve?</t>
             <select t-model="state.people[person.index]"><option value="">Choose one</option>
               <option t-foreach="matches" t-as="match" t-key="match.id" t-att-value="match.id" t-esc="match.title ? match.name + ' · ' + match.title : match.name"/>
             </select>

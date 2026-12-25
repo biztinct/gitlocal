@@ -539,7 +539,7 @@ const AREAS=[
  {id:'co',n:'Company and look',d:'Name, logo, colours',who:'Ms Hoa, HR',icon:'building',fixed:1,more:2,qs:['Legal name and tax number','Registered address','Logo and colours','Languages on screen and on payslips']},
  {id:'ppl',n:'People and jobs',d:'Jobs, sites, who runs what',who:'Ms Hoa, HR',icon:'users',fixed:1,more:3,qs:['Departments and sites','Jobs and levels','Who reports to whom','Employee list (file)','Who is HR, payroll and finance']},
  {id:'pay',n:'Payroll',d:'Pay day, allowances, payslip',who:'Mr Quan, Finance',icon:'cash',more:6,qs:['Pay day','What makes up pay','Allowances and who gets them','Deductions','Payslip look','Bank file format','Insurance and tax specials','Tet or 13th-month bonus']},
- {id:'time',n:'Shifts and attendance',d:'Shifts, late and overtime rules',who:'Mr Binh, Plant',icon:'clock',more:3,qs:['Shifts and breaks','Working week','Public holidays','Late rules','Overtime rules and rates','Rounding','Clock machines','Who may fix a missed punch','Roster rules, such as most days in a row']},
+ {id:'time',n:'Shifts and attendance',d:'Shifts, late and overtime rules',who:'Mr Binh, Plant',icon:'clock',more:3,qs:['Shifts and breaks','Working week','Public holidays','Late rules','Overtime rates','How overtime counts','Time clocks','Who approves attendance corrections','Roster rules, such as most days in a row']},
  {id:'leave',n:'Time off',d:'Kinds of leave, days a year',who:'Ms Hoa, HR',icon:'calendar',more:2,qs:['Kinds of leave','Days per year','Carry-over to next year','Extra days for long service','Half days allowed']},
  {id:'claims',n:'Claims and travel',d:'What can be claimed, limits',who:'Mr Quan, Finance',icon:'file',more:1,qs:['What can be claimed','Limit for each kind','Receipt rules','Daily travel amounts','How claims are paid']},
  {id:'hire',n:'Hiring',d:'Stages, forms, offer letter',who:'Ms Hoa, HR',icon:'case',more:4,qs:['Hiring stages','Interview forms','Offer letter wording','Who signs offers']},
@@ -609,7 +609,7 @@ function lanDay(){
   const lost=Math.max(0,...hit.map(r=>LOST[r.w]));
   return{name:s.n,in:clk(st+12),out:clk(en),normal:fmt(en-st-(+s.b||0)-lost),notes:hit.length?hit.map(r=>WHAT[r.w]):['no rule covers 12 minutes late, so nothing happens']};
 }
-const planQuestionIds = {"plat": ["WS-01", "WS-08", "WS-10", "WS-03", "WS-07", "WS-06"], "co": ["CO-01", "CO-02", "CO-05", "CO-06"], "ppl": ["PE-01", "PE-03", "PE-05", "PE-06", "WS-19"], "pay": ["PY-02", "PY-06", "PY-07", "PY-08", "PY-15", "PY-17", "PY-20", "PY-09"], "time": ["WF-01", "WF-02", "WF-05", "WF-07", "WF-11", "WF-15", "WF-21", "WF-25", "WF-28"], "leave": ["LV-02", "LV-05", "LV-09", "LV-07", "LV-04"], "claims": ["EX-01", "EX-02", "EX-04", "EX-06", "EX-07"], "hire": ["HI-02", "HI-04", "HI-11", "AP-22"], "talent": ["TA-04", "TA-03", "TA-01", "PE-19"], "learn": ["LE-01", "LE-08"]};
+const planQuestionIds = {"plat": ["WS-01", "WS-08", "WS-10", "WS-03", "WS-07", "WS-06"], "co": ["CO-01", "CO-02", "CO-05", "CO-06"], "ppl": ["PE-01", "PE-03", "PE-05", "PE-06", "WS-19"], "pay": ["PY-02", "PY-06", "PY-07", "PY-08", "PY-15", "PY-17", "PY-20", "PY-09"], "time": ["WF-01", "WF-02", "WF-05", "WF-07", "WF-11", "WF-13", "WF-21", "AP-09", "WF-28"], "leave": ["LV-02", "LV-05", "LV-09", "LV-07", "LV-04"], "claims": ["EX-01", "EX-02", "EX-04", "EX-06", "EX-07"], "hire": ["HI-02", "HI-04", "HI-11", "AP-22"], "talent": ["TA-04", "TA-03", "TA-01", "PE-19"], "learn": ["LE-01", "LE-08"]};
 const answerQuestionIds = {"hours": "WF-01", "late": "WF-07", "payday": "PY-02", "appr": "AR-01", "words": "IN-16"};
 const helpCopy = {
   "WS-01": {
@@ -682,31 +682,27 @@ const helpCopy = {
   },
   "WF-02": {
     "example": "Office staff work Monday to Friday, 9 am to 5 pm. Saturday and Sunday are rest days.",
-    "detail": "Describe one usual week for each group. Include the days off as well as the days worked."
+    "detail": "Give the week a name. Choose a shift or a day off for each day. The pattern can repeat every one to eight weeks."
   },
   "WF-05": {
-    "example": "Close Fern Yard on 12 June for its site holiday. The office stays open that day.",
-    "detail": "List the holiday or closure name, its date and which people or sites observe it."
+    "example": "Everyone has 12 June off for a company holiday.",
+    "detail": "Give the name, dates and type of each day off. It applies to the whole company in its own country."
   },
   "WF-07": {
-    "example": "Up to five minutes late is allowed. After that our supervisor checks the arrival before payroll closes.",
+    "example": "We allow five minutes. From six minutes late, we take off the minutes missed.",
     "detail": "Explain what happens for a small delay and a larger one. Give the exact minute where the rule changes."
   },
   "WF-11": {
-    "example": "For a worker on $20 an hour, our sample rates are $30 for weekday overtime, $40 on a rest day and $50 on a public holiday.",
-    "detail": "Give your own rate for each kind of day, including holidays. Say whether the number includes the ordinary pay or is added to it."
+    "example": "We pay 150% on workdays, 200% on rest days and 300% on public holidays.",
+    "detail": "Enter a percentage of normal pay for each kind of day. The same rates apply at night."
   },
-  "WF-15": {
-    "example": "We pay complete 30-minute blocks. With no grace period, 44 extra minutes count as 30 and 60 count as 60.",
-    "detail": "Tell us whether each extra minute counts or whether people must finish a whole block. Give the block length and any minutes of leeway your policy allows."
+  "WF-13": {
+    "example": "Workshop staff earn full 30-minute blocks after their shift. Office staff count every minute after 40 hours in a week.",
+    "detail": "Choose one start date for all groups. Set how overtime counts, when unpaid breaks start and what to do about missing clock readings."
   },
   "WF-21": {
     "example": "The north entrance has clock A in Singapore time. The loading bay has clock B in the same time zone.",
     "detail": "List each clock, where it is and the local time it uses. Use a short name the site team recognises."
-  },
-  "WF-25": {
-    "example": "A worker asks for a missing tap to be added. Their team lead checks it. Only the timekeeping lead may reopen a closed day.",
-    "detail": "Give the person who asks, the person who checks the change and who can unlock a day that was already approved."
   },
   "WF-28": {
     "example": "Leave at least 12 hours between duties and schedule a rest day after six consecutive shifts under our site policy.",
@@ -823,6 +819,10 @@ const helpCopy = {
   "AR-01": {
     "example": "For an expense claim, the team lead checks the reason first and Finance approves the amount second.",
     "detail": "An approval path is the order people decide in. For each request type, give the roles in sequence, including the final decision maker."
+  },
+  "AP-09": {
+    "example": "A worker reports a missed clock-out. The shift lead confirms when they left and the attendance lead approves the correction.",
+    "detail": "List who can request a correction, who can confirm the hours and who may accept the changed record."
   },
   "AP-22": {
     "example": "The recruiter drafts the offer. Finance checks the pay and the hiring director approves sending it to the candidate.",

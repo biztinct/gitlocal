@@ -28,7 +28,7 @@
     <html t-att-lang="lang.replace('_','-')">
       <head><meta charset="utf-8"/><meta name="viewport" content="width=device-width, initial-scale=1"/>
         <title t-out="page_title"/><t t-call-assets="pb_client_setup.assets_welcome" t-js="false"/>
-        <script type="module" src="/pb_client_setup/static/src/answers_page.js?v=13.2.3"></script>
+        <script type="module" src="/pb_client_setup/static/src/answers_page.js?v=14.3.0"></script>
       </head>
       <body class="pbim pbgs cs-welcome cs-answers" t-att-data-reader="reader_id" t-att-data-plan="plan.id"
             t-att-data-question="current.id or ''" t-att-data-help-keys="help_keys"
@@ -172,7 +172,7 @@
             <p class="pbgs-sub" data-network-message="" hidden="hidden">We could not save this answer. Check your connection and try again.</p>
             <div t-if="live" hidden="hidden"/><div t-elif="not route_table and answer.state == 'skipped'" class="pbgs-card pbgs-pad"><b>Marked as not relevant</b><p>No settings are made for this topic. Your Payobook contact can see it was skipped.</p><button class="cs-link" data-action="restore" t-att-disabled="locked">Put it back</button></div>
             <t t-elif="pack_view">
-              <section class="pbgs-card pbgs-pad pbgs-col cs-pack" t-att-data-pack-view="pack_view">
+              <section class="pbgs-card pbgs-pad pbgs-col cs-pack" t-att-data-pack-view="pack_view" t-att-data-pack-name="pack">
                 <div data-pack-content=""/>
                 <section data-pack-suggestions="" class="pbgs-card pbgs-pad pbgs-col" hidden="hidden"/>
                 <div t-if="not route_table" class="cs-upload">

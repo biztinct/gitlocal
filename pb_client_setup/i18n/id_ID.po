@@ -504,6 +504,7 @@ msgid "Must-do courses"
 msgstr "Kursus wajib"
 
 #. module: pb_client_setup
+#: code:addons/pb_client_setup/controllers/answers.py:0
 #. odoo-javascript
 #. odoo-python
 #: code:addons/pb_client_setup/static/src/plan.xml:0
@@ -1258,6 +1259,7 @@ msgid "Editor"
 msgstr "Cara mengisi jawaban"
 
 #. module: pb_client_setup
+#: code:addons/pb_client_setup/models/roster_people.py:0
 #. odoo-python
 #: code:addons/pb_client_setup/models/question_editor.py:0
 #: code:addons/pb_client_setup/models/packs.py:0
@@ -1270,6 +1272,7 @@ msgid "File for a question"
 msgstr "Berkas untuk pertanyaan"
 
 #. module: pb_client_setup
+#: code:addons/pb_client_setup/models/overtime_rules.py:0
 #. odoo-python
 #: model_terms:ir.ui.view,arch_db:pb_client_setup.answer_row
 #: code:addons/pb_client_setup/controllers/review.py:0
@@ -2266,6 +2269,8 @@ msgid "End"
 msgstr "Selesai"
 
 #. module: pb_client_setup
+#: code:addons/pb_client_setup/models/overtime_rules.py:0
+#: code:addons/pb_client_setup/models/time_packs.py:0
 #. odoo-python
 #: code:addons/pb_client_setup/models/question_editor.py:0
 #: code:addons/pb_client_setup/models/past.py:0
@@ -2277,6 +2282,8 @@ msgid "Yes"
 msgstr "Ya"
 
 #. module: pb_client_setup
+#: code:addons/pb_client_setup/models/overtime_rules.py:0
+#: code:addons/pb_client_setup/models/time_packs.py:0
 #. odoo-python
 #: code:addons/pb_client_setup/models/question_editor.py:0
 #: code:addons/pb_client_setup/models/past.py:0
@@ -7365,12 +7372,14 @@ msgid "Workforce › Shifts"
 msgstr "Tenaga kerja › Giliran kerja"
 
 #. module: pb_client_setup
+#: code:addons/pb_client_setup/models/roster_packs.py:0
 #. odoo-python
 #: code:addons/pb_client_setup/models/setting_adapters.py:0
 msgid "Workforce › Working weeks"
 msgstr "Tenaga kerja › Minggu kerja"
 
 #. module: pb_client_setup
+#: code:addons/pb_client_setup/models/roster_packs.py:0
 #. odoo-python
 #: code:addons/pb_client_setup/models/setting_adapters.py:0
 msgid "Workforce › Holidays"
@@ -7444,6 +7453,7 @@ msgid "Settings › Branding"
 msgstr "Pengaturan › Merek"
 
 #. module: pb_client_setup
+#: code:addons/pb_client_setup/models/time_packs.py:0
 #. odoo-python
 #: code:addons/pb_client_setup/models/setting_adapters.py:0
 msgid "Settings › Self-service"
@@ -8045,6 +8055,7 @@ msgid "Show more tasks"
 msgstr "Tampilkan tugas lainnya"
 
 #. module: pb_client_setup
+#: code:addons/pb_client_setup/models/roster_people.py:0
 #. odoo-python
 #: code:addons/pb_client_setup/models/setting_adapters.py:0
 msgid "Workforce › Who works what"
@@ -8312,6 +8323,7 @@ msgid "Minimum overtime"
 msgstr "Waktu lembur minimum"
 
 #. module: pb_client_setup
+#: code:addons/pb_client_setup/models/overtime_rules.py:0
 #. odoo-python
 #: code:addons/pb_client_setup/models/review.py:0
 msgid "Matching clock times"
@@ -8373,6 +8385,10 @@ msgstr ""
 "Pilih semua atau kelebihan, lalu jawab ya atau tidak untuk yang terlambat."
 
 #. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/controllers/answers.py:0
+#: code:addons/pb_client_setup/models/overtime_rules.py:0
+#: code:addons/pb_client_setup/models/roster_people.py:0
 #. odoo-javascript
 #: code:addons/pb_client_setup/static/src/review.xml:0
 msgid "Start date"
@@ -8775,6 +8791,8 @@ msgid "Who said it"
 msgstr "Pengirim"
 
 #. module: pb_client_setup
+#: code:addons/pb_client_setup/controllers/answers.py:0
+#: code:addons/pb_client_setup/models/roster_packs.py:0
 #. odoo-python
 #: model_terms:ir.ui.view,arch_db:pb_client_setup.collect
 #: code:addons/pb_client_setup/models/past.py:0
@@ -15513,12 +15531,14 @@ msgid "No matching rule"
 msgstr "Tidak ada aturan yang cocok"
 
 #. module: pb_client_setup
+#: code:addons/pb_client_setup/models/roster_people.py:0
 #. odoo-python
 #: code:addons/pb_client_setup/models/cases.py:0
 msgid "Worker"
 msgstr "Karyawan"
 
 #. module: pb_client_setup
+#: code:addons/pb_client_setup/models/roster_people.py:0
 #. odoo-python
 #: code:addons/pb_client_setup/models/cases.py:0
 msgid "Manager"
@@ -15654,6 +15674,8 @@ msgid "Same day"
 msgstr "Hari yang sama"
 
 #. module: pb_client_setup
+#: code:addons/pb_client_setup/controllers/answers.py:0
+#: code:addons/pb_client_setup/models/roster_packs.py:0
 #. odoo-python
 #: code:addons/pb_client_setup/models/cases.py:0
 msgid "Day off"
@@ -15952,6 +15974,8 @@ msgid "Choose a different column for each heading."
 msgstr "Pilih kolom yang berbeda untuk setiap judul."
 
 #. module: pb_client_setup
+#: code:addons/pb_client_setup/controllers/answers.py:0
+#: code:addons/pb_client_setup/models/overtime_rules.py:0
 #. odoo-python
 #: code:addons/pb_client_setup/models/past.py:0
 msgid "Shift"
@@ -16083,6 +16107,7 @@ msgid "different"
 msgstr "berbeda"
 
 #. module: pb_client_setup
+#: code:addons/pb_client_setup/models/overtime_rules.py:0
 #. odoo-python
 #. odoo-javascript
 #: code:addons/pb_client_setup/controllers/answers.py:0
@@ -17450,6 +17475,7 @@ msgid "Someone arrives one minute late."
 msgstr "Seseorang datang terlambat satu menit."
 
 #. module: pb_client_setup
+#: code:addons/pb_client_setup/models/overtime_rules.py:0
 #. odoo-python
 #: code:addons/pb_client_setup/models/packs.py:0
 msgid "Staff group"
@@ -17514,6 +17540,7 @@ msgstr ""
 "membatalkan perubahan ini di sini."
 
 #. module: pb_client_setup
+#: code:addons/pb_client_setup/models/roster_packs.py:0
 #. odoo-python
 #: code:addons/pb_client_setup/models/packs.py:0
 #: code:addons/pb_client_setup/models/approval_people.py:0
@@ -17629,6 +17656,7 @@ msgstr ""
 "mengubahnya."
 
 #. module: pb_client_setup
+#: code:addons/pb_client_setup/models/roster_packs.py:0
 #. odoo-python
 #: code:addons/pb_client_setup/models/packs.py:0
 msgid ""
@@ -17741,6 +17769,7 @@ msgid "Workforce › Settings › Leave set-up › Who approves"
 msgstr "Tenaga Kerja › Pengaturan › Pengaturan cuti › Siapa yang menyetujui"
 
 #. module: pb_client_setup
+#: code:addons/pb_client_setup/models/time_packs.py:0
 #. odoo-python
 #: code:addons/pb_client_setup/models/packs.py:0
 msgid "Workforce › Settings › Workforce setup › Late and overtime rules"
@@ -17996,6 +18025,7 @@ msgid "View answer"
 msgstr "Lihat jawaban"
 
 #. module: pb_client_setup
+#: code:addons/pb_client_setup/models/roster_packs.py:0
 #. odoo-python
 #: code:addons/pb_client_setup/models/packs.py:0
 msgid "You need Attendance manager access to change Workforce settings."
@@ -18340,6 +18370,7 @@ msgid "Set under Who should sign off on leave · %(days)s"
 msgstr "Atur di Siapa yang menyetujui cuti · %(days)s"
 
 #. module: pb_client_setup
+#: code:addons/pb_client_setup/models/time_packs.py:0
 #. odoo-python
 #: code:addons/pb_client_setup/models/leave_packs.py:0
 msgid "Choose yes or no."
@@ -18376,6 +18407,7 @@ msgid "Leave policies"
 msgstr "Kebijakan cuti"
 
 #. module: pb_client_setup
+#: code:addons/pb_client_setup/models/time_packs.py:0
 #. odoo-python
 #: code:addons/pb_client_setup/models/leave_packs.py:0
 msgid "No limit"
@@ -19938,6 +19970,7 @@ msgid "A person cannot cover for themselves."
 msgstr "Seseorang tidak bisa menggantikan dirinya sendiri."
 
 #. module: pb_client_setup
+#: code:addons/pb_client_setup/models/roster_packs.py:0
 #. odoo-python
 #: code:addons/pb_client_setup/models/approval_people.py:0
 msgid "Add at least one row."
@@ -21335,7 +21368,2300 @@ msgid "Company day off"
 msgstr "Hari libur perusahaan"
 
 #. module: pb_client_setup
+#: code:addons/pb_client_setup/models/time_packs.py:0
 #. odoo-python
 #: code:addons/pb_client_setup/models/roster_packs.py:0
 msgid "Public holiday"
 msgstr "Hari libur nasional"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/overtime_rules.py:0
+msgid "Settings › Workforce › Overtime rules"
+msgstr "Pengaturan › Tenaga kerja › Aturan lembur"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/overtime_rules.py:0
+msgid "You need Attendance manager access to save overtime rules."
+msgstr "Anda perlu akses manajer kehadiran untuk menyimpan aturan lembur."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/overtime_rules.py:0
+msgid "We will ask about overtime after you add a shift."
+msgstr "Kami akan menanyakan lembur setelah Anda menambahkan sif."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/overtime_rules.py:0
+msgid "Add a shift for this company before setting overtime rules."
+msgstr "Tambahkan sif untuk perusahaan ini sebelum mengatur lembur."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/overtime_rules.py:0
+msgid "We left out overtime rules because this company has no shifts yet."
+msgstr "Aturan lembur dilewati karena perusahaan ini belum memiliki sif."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/overtime_rules.py:0
+#: code:addons/pb_client_setup/models/review.py:0
+msgid "Overtime rules"
+msgstr "Aturan lembur"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/overtime_rules.py:0
+msgid "These earlier times were saved as minutes after normal work. Check the shift and enter the clock times again."
+msgstr "Waktu ini sebelumnya disimpan sebagai jumlah menit setelah jam kerja normal. Periksa sif dan masukkan kembali waktunya."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/overtime_rules.py:0
+msgid "Keep the allowance"
+msgstr "Tetap mendapat tunjangan"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/overtime_rules.py:0
+msgid "Lose one day"
+msgstr "Kehilangan tunjangan satu hari"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/overtime_rules.py:0
+msgid "Lose one month"
+msgstr "Kehilangan tunjangan satu bulan"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/overtime_rules.py:0
+msgid "After the shift"
+msgstr "Setelah sif"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/overtime_rules.py:0
+msgid "After daily hours"
+msgstr "Setelah jam kerja harian"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/overtime_rules.py:0
+msgid "After weekly hours"
+msgstr "Setelah jam kerja mingguan"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/overtime_rules.py:0
+msgid "Count each minute"
+msgstr "Hitung setiap menit"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/overtime_rules.py:0
+msgid "Count full blocks"
+msgstr "Hitung hanya blok waktu penuh"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/overtime_rules.py:0
+msgid "Use finishing times"
+msgstr "Gunakan waktu selesai"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/overtime_rules.py:0
+msgid "Count all the time"
+msgstr "Hitung seluruh waktu"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/overtime_rules.py:0
+msgid "Only count time above the minimum"
+msgstr "Hitung hanya waktu di atas batas minimum"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/overtime_rules.py:0
+msgid "Use the rota"
+msgstr "Gunakan jadwal sif"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/overtime_rules.py:0
+msgid "Use the closest shift"
+msgstr "Gunakan sif terdekat"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/overtime_rules.py:0
+msgid "Leave the day unpaid"
+msgstr "Jangan bayar upah hari itu"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/overtime_rules.py:0
+msgid "Wait for someone to check"
+msgstr "Tunggu pemeriksaan"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/overtime_rules.py:0
+msgid "Start date for all groups"
+msgstr "Tanggal mulai untuk semua kelompok"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/overtime_rules.py:0
+msgid "When does overtime start?"
+msgstr "Kapan lembur mulai dihitung?"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/overtime_rules.py:0
+msgid "Normal hours"
+msgstr "Jam kerja normal"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/overtime_rules.py:0
+msgid "Normal hours needed first"
+msgstr "Jam kerja normal yang harus dipenuhi dahulu"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/overtime_rules.py:0
+msgid "Can late arrivals earn overtime?"
+msgstr "Apakah karyawan yang terlambat bisa mendapat upah lembur?"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/overtime_rules.py:0
+msgid "Minimum extra minutes"
+msgstr "Menit lembur minimum"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/overtime_rules.py:0
+msgid "Which minutes count?"
+msgstr "Menit mana yang dihitung?"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/overtime_rules.py:0
+msgid "How should we count the time?"
+msgstr "Bagaimana cara menghitung waktunya?"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/overtime_rules.py:0
+msgid "Minutes per block"
+msgstr "Menit per blok"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/overtime_rules.py:0
+msgid "Minutes someone may leave early"
+msgstr "Batas menit pulang lebih awal"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/overtime_rules.py:0
+msgid "Break starts"
+msgstr "Mulai istirahat"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/overtime_rules.py:0
+msgid "Unpaid minutes"
+msgstr "Menit tanpa upah"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/overtime_rules.py:0
+msgid "Which shift should clock readings use?"
+msgstr "Sif mana yang dipakai untuk catatan kehadiran?"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/overtime_rules.py:0
+msgid "Shifts to match"
+msgstr "Sif yang dicocokkan"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/overtime_rules.py:0
+msgid "Match within this many minutes"
+msgstr "Selisih maksimum untuk mencocokkan sif (menit)"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/overtime_rules.py:0
+msgid "What if nobody clocks in?"
+msgstr "Bagaimana jika tidak ada yang mencatat jam masuk?"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/overtime_rules.py:0
+msgid "Allowance for late arrivals"
+msgstr "Tunjangan jika terlambat"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/overtime_rules.py:0
+msgid "Allowance for absences"
+msgstr "Tunjangan jika absen"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/overtime_rules.py:0
+msgid "Allowance days per month"
+msgstr "Hari tunjangan per bulan"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/overtime_rules.py:0
+msgid "Keep basic holiday pay when working?"
+msgstr "Tetap bayar upah pokok saat bekerja pada hari libur?"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/overtime_rules.py:0
+msgid "Count up to"
+msgstr "Hitung hingga"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/overtime_rules.py:0
+msgid "Staff groups"
+msgstr "Kelompok karyawan"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/overtime_rules.py:0
+msgid "Finishing times"
+msgstr "Waktu selesai"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/overtime_rules.py:0
+msgid "Unpaid breaks during overtime"
+msgstr "Istirahat tanpa upah saat lembur"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/overtime_rules.py:0
+msgid "Other choices"
+msgstr "Pilihan lain"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/overtime_rules.py:0
+msgid "Choose the closest shift after you confirm the shift rules."
+msgstr "Pilih sif terdekat setelah mengonfirmasi aturan sif."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/overtime_rules.py:0
+msgid "We will ask about the attendance allowance when a pay scheme uses it."
+msgstr "Kami akan menanyakan tunjangan kehadiran saat ada skema gaji yang menggunakannya."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/overtime_rules.py:0
+msgid "Choose one start date for all overtime rules."
+msgstr "Pilih satu tanggal mulai untuk semua aturan lembur."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/overtime_rules.py:0
+#, python-format
+msgid "%(box)s — enter a whole number from %(low)s to %(high)s."
+msgstr "%(box)s — masukkan bilangan bulat dari %(low)s sampai %(high)s."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/overtime_rules.py:0
+#, python-format
+msgid "%(box)s — %(reason)s"
+msgstr "%(box)s — %(reason)s"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/overtime_rules.py:0
+msgid "Choose each shift once from this company’s active shifts."
+msgstr "Pilih setiap sif sekali dari daftar sif aktif perusahaan ini."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/overtime_rules.py:0
+msgid "Choose whether the finishing time is on the next day."
+msgstr "Tentukan apakah waktu selesai jatuh pada hari berikutnya."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/overtime_rules.py:0
+#, python-format
+msgid "%s — enter a time like 16:30."
+msgstr "%s — masukkan waktu seperti 16:30."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/overtime_rules.py:0
+#, python-format
+msgid "%s — choose a time within two days of the normal finish."
+msgstr "%s — pilih waktu dalam dua hari setelah jam selesai normal."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/overtime_rules.py:0
+msgid "Before — choose a later time than the start of the range."
+msgstr "Sebelum — pilih waktu setelah awal rentang."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/overtime_rules.py:0
+msgid "Give each staff group a name."
+msgstr "Beri nama setiap kelompok karyawan."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/overtime_rules.py:0
+msgid "Choose a staff group or add a new one."
+msgstr "Pilih kelompok karyawan atau tambahkan yang baru."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/overtime_rules.py:0
+msgid "Choose when overtime starts and how to count it for each group."
+msgstr "Pilih kapan lembur dimulai dan cara menghitungnya untuk setiap kelompok."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/overtime_rules.py:0
+msgid "Choose whether people who arrive late can earn overtime."
+msgstr "Tentukan apakah karyawan yang terlambat berhak atas upah lembur."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/overtime_rules.py:0
+#, python-format
+msgid "%s · Normal hours"
+msgstr "%s · Jam kerja normal"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/overtime_rules.py:0
+#, python-format
+msgid "%s · Normal hours needed first"
+msgstr "%s · Jam kerja normal yang harus dipenuhi dahulu"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/overtime_rules.py:0
+msgid "Enter the normal weekly hours."
+msgstr "Masukkan jam kerja normal per minggu."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/overtime_rules.py:0
+#, python-format
+msgid "%s · Minimum extra minutes"
+msgstr "%s · Menit lembur minimum"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/overtime_rules.py:0
+#, python-format
+msgid "%s · Minutes per block"
+msgstr "%s · Menit per blok"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/overtime_rules.py:0
+#, python-format
+msgid "%s · Minutes someone may leave early"
+msgstr "%s · Batas menit pulang lebih awal"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/overtime_rules.py:0
+msgid "Check the finishing times."
+msgstr "Periksa waktu selesai."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/overtime_rules.py:0
+msgid "Finishing times only work when overtime starts after a shift."
+msgstr "Waktu selesai hanya berlaku jika lembur dimulai setelah sif."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/overtime_rules.py:0
+msgid "Add a finishing time and choose its shift."
+msgstr "Tambahkan waktu selesai dan pilih sifnya."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/overtime_rules.py:0
+msgid "Use finishing times or remove the finishing time rows."
+msgstr "Gunakan waktu selesai atau hapus baris waktu selesai."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/overtime_rules.py:0
+msgid "Choose a shift that uses these finishing times."
+msgstr "Pilih sif yang memakai waktu selesai ini."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/overtime_rules.py:0
+msgid "Keep the ranges separate. Do not count more extra minutes than you allow for leaving early."
+msgstr "Pisahkan rentang waktu. Menit tambahan tidak boleh melebihi batas menit pulang lebih awal."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/overtime_rules.py:0
+#, python-format
+msgid "Start date — choose a date from %(first)s to %(last)s. For older dates, open Overtime rules."
+msgstr "Tanggal mulai — pilih dari %(first)s sampai %(last)s. Untuk tanggal sebelumnya, buka Aturan lembur."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/overtime_rules.py:0
+msgid "Ask an attendance manager to check the overtime rules."
+msgstr "Minta manajer kehadiran memeriksa aturan lembur."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/overtime_rules.py:0
+msgid "Add between one and 30 staff groups."
+msgstr "Tambahkan 1 hingga 30 kelompok karyawan."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/overtime_rules.py:0
+msgid "Use a different name and a separate row for each group."
+msgstr "Gunakan nama dan baris yang berbeda untuk setiap kelompok."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/overtime_rules.py:0
+msgid "Choose an option for each attendance rule."
+msgstr "Pilih satu opsi untuk setiap aturan kehadiran."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/overtime_rules.py:0
+msgid "Choose whether to keep basic holiday pay when someone works."
+msgstr "Tentukan apakah upah pokok hari libur tetap dibayar jika karyawan bekerja."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/overtime_rules.py:0
+msgid "Minutes to match a shift"
+msgstr "Batas menit untuk mencocokkan sif"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/overtime_rules.py:0
+msgid "Minutes between close matches"
+msgstr "Selisih menit antara dua sif terdekat"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/overtime_rules.py:0
+msgid "Choose at least one shift to match."
+msgstr "Pilih setidaknya satu sif untuk dicocokkan."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/overtime_rules.py:0
+msgid "Add up to eight unpaid breaks during overtime."
+msgstr "Tambahkan hingga delapan waktu istirahat tanpa upah saat lembur."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/overtime_rules.py:0
+msgid "Use an unpaid break at a set time for everyone."
+msgstr "Gunakan waktu istirahat tanpa upah yang tetap untuk semua orang."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/overtime_rules.py:0
+msgid "Unpaid break minutes"
+msgstr "Menit istirahat tanpa upah"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/overtime_rules.py:0
+msgid "Finish the current overtime draft first."
+msgstr "Selesaikan draf lembur saat ini dahulu."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/overtime_rules.py:0
+#, python-format
+msgid "Choose a start date on or after %s."
+msgstr "Pilih tanggal mulai pada atau setelah %s."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/overtime_rules.py:0
+msgid "A shift is no longer available. Check the shifts in overtime rules."
+msgstr "Satu sif tidak tersedia lagi. Periksa sif di Aturan lembur."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/overtime_rules.py:0
+msgid "Confirm the rules for every shift before matching clock times."
+msgstr "Konfirmasikan aturan setiap sif sebelum mencocokkan waktu absensi."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/overtime_rules.py:0
+msgid "Set up the attendance allowance in a pay scheme first."
+msgstr "Atur tunjangan kehadiran dalam skema gaji dahulu."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/overtime_rules.py:0
+msgid "Confirm the normal finishing times for these shifts first."
+msgstr "Konfirmasikan jam selesai normal untuk sif ini dahulu."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/overtime_rules.py:0
+msgid "Move everyone out of a staff group before removing it."
+msgstr "Pindahkan semua anggota ke kelompok lain sebelum menghapus kelompok ini."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/overtime_rules.py:0
+msgid "Someone has a shorter paid day. Keep overtime after the shift for their group or change their arrangement first."
+msgstr "Ada karyawan dengan hari kerja berbayar lebih pendek. Tetap hitung lembur setelah sif untuk kelompoknya atau ubah pengaturannya dahulu."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/overtime_rules.py:0
+#, python-format
+msgid "The later rules starting on %s will still take effect on that date."
+msgstr "Aturan berikutnya yang dimulai pada %s tetap berlaku sejak tanggal itu."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/overtime_rules.py:0
+#, python-format
+msgid "Finished shifts to check again from %(day)s — %(count)s. Closed days and submitted or approved overtime stay as they are."
+msgstr "Sif selesai yang perlu diperiksa lagi sejak %(day)s berjumlah %(count)s. Hari yang sudah ditutup serta lembur yang sudah diajukan atau disetujui tetap sama."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/overtime_rules.py:0
+msgid "One person has days without a group. Those days cannot be calculated."
+msgstr "Satu karyawan memiliki hari tanpa kelompok. Hari tersebut tidak dapat dihitung."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/overtime_rules.py:0
+#, python-format
+msgid "%s people have days without a group. Those days cannot be calculated."
+msgstr "%s karyawan memiliki hari tanpa kelompok. Hari tersebut tidak dapat dihitung."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/overtime_rules.py:0
+msgid "Pay will wait until each empty day is checked."
+msgstr "Penggajian menunggu pemeriksaan setiap hari tanpa catatan."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/overtime_rules.py:0
+msgid "Check the earlier shift in overtime rules."
+msgstr "Periksa sif sebelumnya di Aturan lembur."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/overtime_rules.py:0
+msgid "No overtime version has been saved yet."
+msgstr "Belum ada versi aturan lembur yang disimpan."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/overtime_rules.py:0
+msgid "The overtime rules changed. Open the review again."
+msgstr "Aturan lembur berubah. Buka kembali halaman pemeriksaan."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/overtime_rules.py:0
+msgid "Check the overtime groups, times and dates before saving."
+msgstr "Periksa kelompok lembur, waktu dan tanggal sebelum menyimpan."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/overtime_rules.py:0
+msgid "The overtime rules did not match. Nothing was saved."
+msgstr "Aturan lembur tidak cocok. Tidak ada yang disimpan."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/overtime_rules.py:0
+msgid "There is no earlier version to put back."
+msgstr "Tidak ada versi sebelumnya untuk dipulihkan."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/overtime_rules.py:0
+msgid "Undo saves the default rules from the same date and works out the hours again."
+msgstr "Pembatalan menyimpan aturan bawaan sejak tanggal yang sama dan menghitung ulang jam kerja."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/overtime_rules.py:0
+msgid "Undo saves the earlier rules from the same date and works out the hours again."
+msgstr "Pembatalan menyimpan aturan sebelumnya sejak tanggal yang sama dan menghitung ulang jam kerja."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/overtime_rules.py:0
+msgid "Default rules"
+msgstr "Aturan bawaan"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/overtime_rules.py:0
+#, python-format
+msgid "%s hours"
+msgstr "%s jam"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/overtime_rules.py:0
+#, python-format
+msgid "At least %s normal hours"
+msgstr "Minimal %s jam kerja normal"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/overtime_rules.py:0
+msgid "No overtime for late arrivals"
+msgstr "Tidak ada lembur untuk karyawan yang terlambat"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/overtime_rules.py:0
+#, python-format
+msgid "Minimum of %s minutes"
+msgstr "Minimal %s menit"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/overtime_rules.py:0
+#, python-format
+msgid "%s minutes per block"
+msgstr "%s menit per blok"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/overtime_rules.py:0
+#, python-format
+msgid "Allow up to %s minutes early"
+msgstr "Boleh pulang hingga %s menit lebih awal"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/overtime_rules.py:0
+msgid "Unpaid break"
+msgstr "Istirahat tanpa upah"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/overtime_rules.py:0
+#, python-format
+msgid "%(minutes)s minutes at %(start)s"
+msgstr "%(minutes)s menit pada pukul %(start)s"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/overtime_rules.py:0
+msgid "None"
+msgstr "Tidak ada"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/overtime_rules.py:0
+#, python-format
+msgid "Match within %(match)s minutes. Check shifts within %(tie)s minutes of each other."
+msgstr "Cocokkan dalam %(match)s menit. Periksa sif dengan selisih paling banyak %(tie)s menit."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/overtime_rules.py:0
+msgid "No clock readings"
+msgstr "Tidak ada catatan kehadiran"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/overtime_rules.py:0
+msgid "Keep basic holiday pay when working"
+msgstr "Tetap bayar upah pokok saat bekerja pada hari libur"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/overtime_rules.py:0
+msgid "Which shift?"
+msgstr "Sif mana?"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/overtime_rules.py:0
+msgid "Minutes after the normal finish"
+msgstr "Menit setelah jam selesai normal"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/overtime_rules.py:0
+msgid "Hours earlier in the week"
+msgstr "Jam yang sudah dikerjakan minggu ini"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/overtime_rules.py:0
+msgid "Choose a shift for this example."
+msgstr "Pilih sif untuk contoh ini."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/overtime_rules.py:0
+msgid "Check the shift and hours for this example."
+msgstr "Periksa sif dan jam untuk contoh ini."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/overtime_rules.py:0
+msgid "Check the finishing times for this shift."
+msgstr "Periksa waktu selesai sif ini."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/overtime_rules.py:0
+#, python-format
+msgid "%s minutes of overtime"
+msgstr "%s menit lembur"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/time_packs.py:0
+msgid "Enter a time like 08:30."
+msgstr "Masukkan waktu seperti 08:30."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/time_packs.py:0
+#, python-format
+msgid "Enter a whole number from %(low)s to %(high)s."
+msgstr "Masukkan bilangan bulat dari %(low)s sampai %(high)s."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/time_packs.py:0
+msgid "Enter zero or more hours."
+msgstr "Masukkan nol jam atau lebih."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/time_packs.py:0
+#, python-format
+msgid "Enter a number from %(low)s to %(high)s."
+msgstr "Masukkan angka dari %(low)s sampai %(high)s."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/time_packs.py:0
+msgid "You need permission to open this setting before you can check it."
+msgstr "Anda perlu izin membuka pengaturan ini untuk memeriksanya."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/time_packs.py:0
+#, python-format
+msgid "%(label)s — %(reason)s"
+msgstr "%(label)s — %(reason)s"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/time_packs.py:0
+msgid "Whose shift should we try?"
+msgstr "Sif siapa yang ingin dicoba?"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/time_packs.py:0
+msgid "Minutes after the start"
+msgstr "Menit setelah waktu mulai"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/time_packs.py:0
+msgid "Minutes after the finish"
+msgstr "Menit setelah waktu selesai"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/time_packs.py:0
+msgid "Kind of day"
+msgstr "Jenis hari"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/time_packs.py:0
+msgid "Workday"
+msgstr "Hari kerja"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/time_packs.py:0
+msgid "Rest day"
+msgstr "Hari istirahat"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/time_packs.py:0
+msgid "Choose a person for this example."
+msgstr "Pilih satu orang untuk contoh ini."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/time_packs.py:0
+#, python-format
+msgid "Normal hours %(normal)s. Overtime %(extra)s hours at %(rate)s%%."
+msgstr "Jam normal %(normal)s. Lembur %(extra)s jam dengan tarif %(rate)s%%."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/time_packs.py:0
+#, python-format
+msgid "%(summary)s Night work %(hours)s hours at %(rate)s%% extra."
+msgstr "%(summary)s Kerja malam %(hours)s jam dengan tambahan %(rate)s%%."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/time_packs.py:0
+msgid "Hours before each shift"
+msgstr "Jam sebelum setiap sif"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/time_packs.py:0
+msgid "Hours after each shift"
+msgstr "Jam setelah setiap sif"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/time_packs.py:0
+msgid "You need Attendance manager access to change overtime rates."
+msgstr "Anda perlu akses manajer kehadiran untuk mengubah tarif lembur."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/time_packs.py:0
+msgid "An existing rate has a fraction. Only whole percentages can be saved here."
+msgstr "Ada tarif dengan angka desimal. Di sini hanya persentase bulat yang dapat disimpan."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/time_packs.py:0
+msgid "The overtime rates differ. Check each rate in Workforce setup."
+msgstr "Tarif lembur berbeda. Periksa setiap tarif di Pengaturan tenaga kerja."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/time_packs.py:0
+msgid "One earlier overtime request will also use the new rate."
+msgstr "Satu pengajuan lembur sebelumnya juga akan memakai tarif baru."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/time_packs.py:0
+#, python-format
+msgid "%s earlier overtime requests will also use the new rate."
+msgstr "%s pengajuan lembur sebelumnya juga akan memakai tarif baru."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/time_packs.py:0
+msgid "The overtime rate did not match. Nothing was changed."
+msgstr "Tarif lembur tidak cocok. Tidak ada perubahan."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/time_packs.py:0
+msgid "Other nationalities"
+msgstr "Kewarganegaraan lain"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/time_packs.py:0
+#, python-format
+msgid "%s had no saved rate."
+msgstr "Belum ada tarif tersimpan untuk %s."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/time_packs.py:0
+#, python-format
+msgid "%(group)s previously used %(rate)s%%."
+msgstr "%(group)s sebelumnya memakai tarif %(rate)s%%."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/time_packs.py:0
+msgid "You cannot undo this change here. A new company rate cannot be removed here."
+msgstr "Perubahan tidak bisa dibatalkan di sini karena tarif baru perusahaan tidak dapat dihapus di sini."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/time_packs.py:0
+msgid "You cannot undo this change here. One rate will replace different rates by nationality."
+msgstr "Perubahan tidak bisa dibatalkan di sini. Satu tarif akan menggantikan tarif yang berbeda menurut kewarganegaraan."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/time_packs.py:0
+msgid "Undo restores the percentages. Any new company rates stay in place."
+msgstr "Pembatalan memulihkan persentase. Tarif baru perusahaan tetap ada."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/time_packs.py:0
+msgid "Pay extra for night work?"
+msgstr "Beri upah tambahan untuk kerja malam?"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/time_packs.py:0
+msgid "Night starts"
+msgstr "Awal jam malam"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/time_packs.py:0
+msgid "Night ends"
+msgstr "Akhir jam malam"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/time_packs.py:0
+msgid "Extra pay as a percentage"
+msgstr "Persentase upah tambahan"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/time_packs.py:0
+msgid "Choose different times for the start and end of the night."
+msgstr "Pilih waktu berbeda untuk awal dan akhir jam malam."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/time_packs.py:0
+msgid "Workday pay as a percentage"
+msgstr "Persentase upah hari kerja"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/time_packs.py:0
+msgid "Rest day pay as a percentage"
+msgstr "Persentase upah hari istirahat"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/time_packs.py:0
+msgid "Public holiday pay as a percentage"
+msgstr "Persentase upah hari libur nasional"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/time_packs.py:0
+msgid "We will ask this after you put one of this company’s shifts in a working week."
+msgstr "Kami akan menanyakannya setelah Anda memasukkan sif perusahaan ini ke minggu kerja."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/time_packs.py:0
+msgid "Not asked yet. Add one of this company’s shifts to a working week first."
+msgstr "Belum ditanyakan. Tambahkan sif perusahaan ini ke minggu kerja dahulu."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/time_packs.py:0
+msgid "We left out the break times because no company shift is in a working week."
+msgstr "Waktu istirahat dilewati karena belum ada sif perusahaan dalam minggu kerja."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/time_packs.py:0
+msgid "This shift is shared with other companies."
+msgstr "Sif ini juga dipakai perusahaan lain."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/controllers/answers.py:0
+#: code:addons/pb_client_setup/models/time_packs.py:0
+msgid "Normal finishing time"
+msgstr "Jam selesai normal"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/time_packs.py:0
+msgid "First break starts"
+msgstr "Mulai istirahat pertama"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/time_packs.py:0
+msgid "First break in minutes"
+msgstr "Lama istirahat pertama (menit)"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/time_packs.py:0
+msgid "Second break starts"
+msgstr "Mulai istirahat kedua"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/time_packs.py:0
+msgid "Second break in minutes"
+msgstr "Lama istirahat kedua (menit)"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/time_packs.py:0
+msgid "Choose a shift in a working week."
+msgstr "Pilih sif dalam minggu kerja."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/time_packs.py:0
+msgid "Choose each shift once. Use only this company’s shifts in a working week."
+msgstr "Pilih setiap sif sekali. Gunakan hanya sif perusahaan ini dalam minggu kerja."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/time_packs.py:0
+msgid "Match the unpaid minutes in Shifts. Change the total there first if needed."
+msgstr "Samakan menit tanpa upah dengan yang ada di Sif. Jika perlu, ubah jumlahnya di sana dahulu."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/time_packs.py:0
+msgid "Normal time must end after the shift starts and by the time it finishes."
+msgstr "Jam normal harus berakhir setelah sif dimulai dan paling lambat saat sif selesai."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/time_packs.py:0
+msgid "Keep each break inside the shift."
+msgstr "Setiap istirahat harus berada dalam jam sif."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/time_packs.py:0
+msgid "The two breaks must not overlap."
+msgstr "Kedua istirahat tidak boleh tumpang tindih."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/time_packs.py:0
+#, python-format
+msgid "Normal time ends at %s."
+msgstr "Jam normal berakhir pukul %s."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/time_packs.py:0
+#, python-format
+msgid "Break at %(time)s for %(minutes)s minutes."
+msgstr "Istirahat pukul %(time)s selama %(minutes)s menit."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/roster_packs.py:0
+#: code:addons/pb_client_setup/models/time_packs.py:0
+msgid "Earlier shift"
+msgstr "Sif sebelumnya"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/time_packs.py:0
+msgid "Shifts left out of this answer"
+msgstr "Sif yang tidak disertakan dalam jawaban ini"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/time_packs.py:0
+msgid "Workforce › Overtime ceilings"
+msgstr "Tenaga kerja › Batas lembur"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/time_packs.py:0
+msgid "Hours a day"
+msgstr "Jam per hari"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/time_packs.py:0
+msgid "Hours a week"
+msgstr "Jam per minggu"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/time_packs.py:0
+msgid "Hours in two weeks"
+msgstr "Jam dalam dua minggu"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/time_packs.py:0
+msgid "Hours a month"
+msgstr "Jam per bulan"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/time_packs.py:0
+msgid "Hours a year"
+msgstr "Jam per tahun"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/time_packs.py:0
+msgid "Hours a year for special sectors"
+msgstr "Jam per tahun untuk sektor khusus"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/time_packs.py:0
+msgid "You need Attendance manager access to change overtime limits."
+msgstr "Anda perlu akses manajer kehadiran untuk mengubah batas lembur."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/time_packs.py:0
+msgid "Hours above the limit are paid as bonus hours. They are not stopped."
+msgstr "Jam di atas batas tetap diizinkan dan dibayar sebagai jam bonus."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/time_packs.py:0
+msgid "Undo restores the limits. This company keeps its own copy."
+msgstr "Pembatalan memulihkan batas. Perusahaan ini tetap memiliki salinan sendiri."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/time_packs.py:0
+msgid "Workforce › Settings › Workforce setup"
+msgstr "Tenaga kerja › Pengaturan › Pengaturan tenaga kerja"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/time_packs.py:0
+msgid "Show one Workforce menu?"
+msgstr "Tampilkan satu menu Tenaga kerja?"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/time_packs.py:0
+msgid "Use the built-in rules to count extra hours on attendance records?"
+msgstr "Gunakan aturan bawaan untuk menghitung jam tambahan pada catatan kehadiran?"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/time_packs.py:0
+msgid "The built-in extra hours setting is not available."
+msgstr "Pengaturan bawaan jam tambahan tidak tersedia."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/time_packs.py:0
+msgid "There are no saved extra hours rules to put back. Open Workforce setup."
+msgstr "Tidak ada aturan jam tambahan tersimpan untuk dipulihkan. Buka Pengaturan tenaga kerja."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/time_packs.py:0
+msgid "Check the saved extra hours rules in Workforce setup first."
+msgstr "Periksa aturan jam tambahan yang disimpan di Pengaturan tenaga kerja dahulu."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/time_packs.py:0
+msgid "This changes extra hours for every company in this system."
+msgstr "Ini mengubah jam tambahan untuk setiap perusahaan dalam sistem ini."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/time_packs.py:0
+msgid "Some extra hours rules could not be put back. Nothing was changed."
+msgstr "Beberapa aturan jam tambahan tidak dapat dipulihkan. Tidak ada perubahan."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/time_packs.py:0
+msgid "This changes the built-in count. Overtime for pay still follows your pay rules."
+msgstr "Ini mengubah hitungan bawaan. Upah lembur tetap mengikuti aturan gaji Anda."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/review.py:0
+#: code:addons/pb_client_setup/models/time_packs.py:0
+msgid "Time clocks"
+msgstr "Mesin absensi"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/time_packs.py:0
+msgid "Longest working day in hours"
+msgstr "Jam kerja maksimum per hari"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/time_packs.py:0
+msgid "Minutes to count two taps as one"
+msgstr "Batas menit agar dua ketukan dihitung sekali"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/time_packs.py:0
+msgid "Use the clock’s in and out buttons?"
+msgstr "Gunakan tombol masuk dan keluar pada mesin absensi?"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/time_packs.py:0
+msgid "Must clocks use an encrypted connection?"
+msgstr "Apakah mesin absensi wajib memakai koneksi terenkripsi?"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/time_packs.py:0
+msgid "Send email alerts about clock problems?"
+msgstr "Kirim peringatan masalah mesin absensi lewat email?"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/time_packs.py:0
+msgid "We will ask this after a clock is connected."
+msgstr "Kami akan menanyakannya setelah mesin absensi terhubung."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/time_packs.py:0
+msgid "Not asked yet. Connect a clock first."
+msgstr "Belum ditanyakan. Hubungkan mesin absensi dahulu."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/time_packs.py:0
+msgid "We left out clock settings because no clock is connected."
+msgstr "Pengaturan mesin absensi dilewati karena belum ada mesin yang terhubung."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/time_packs.py:0
+msgid "Only attendance managers can change these settings."
+msgstr "Hanya manajer kehadiran yang dapat mengubah pengaturan ini."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/time_packs.py:0
+msgid "Clock readings can be read by others on the network."
+msgstr "Orang lain di jaringan dapat membaca data absensi."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/time_packs.py:0
+msgid "Readings already paired stay the same until you pair them again."
+msgstr "Catatan yang sudah dipasangkan tetap sama sampai Anda memasangkannya kembali."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/time_packs.py:0
+msgid "Ask your administrator to set up both choices in Settings first."
+msgstr "Minta administrator menyiapkan kedua pilihan di Pengaturan dahulu."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/time_packs.py:0
+msgid "Can staff clock in on their own page?"
+msgstr "Bolehkah karyawan mencatat jam masuk di halaman sendiri?"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/time_packs.py:0
+msgid "Can staff record project time on their own page?"
+msgstr "Bolehkah karyawan mencatat waktu proyek di halaman sendiri?"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/time_packs.py:0
+msgid "Choose which tasks staff can do on their own page."
+msgstr "Pilih tugas yang bisa dilakukan karyawan di halaman sendiri."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/time_packs.py:0
+msgid "This takes effect immediately for everyone in this company."
+msgstr "Langsung berlaku untuk semua orang di perusahaan ini."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/time_packs.py:0
+msgid "Settings › Which hours does pay read?"
+msgstr "Pengaturan › Jam mana yang dipakai untuk penggajian?"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/time_packs.py:0
+msgid "Use only approved weeks for pay?"
+msgstr "Hanya gunakan minggu yang disetujui untuk penggajian?"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/time_packs.py:0
+msgid "When using approved weeks, wait until every week is approved?"
+msgstr "Saat memakai minggu yang disetujui, tunggu sampai semua minggu disetujui?"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/time_packs.py:0
+msgid "Choose whether pay must wait for every week to be approved."
+msgstr "Tentukan apakah penggajian harus menunggu persetujuan semua minggu."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/time_packs.py:0
+msgid "Pay can use recorded hours without waiting for approval."
+msgstr "Penggajian dapat memakai jam yang tercatat tanpa menunggu persetujuan."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/time_packs.py:0
+msgid "A pay run cannot start while a week is waiting."
+msgstr "Penggajian tidak bisa dimulai selama masih ada minggu yang menunggu persetujuan."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/time_packs.py:0
+msgid "Weeks that are not approved are left out of pay."
+msgstr "Minggu yang belum disetujui tidak disertakan dalam penggajian."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/roster_packs.py:0
+#, python-format
+msgid "%s — choose a date."
+msgstr "%s — pilih tanggal."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/roster_packs.py:0
+#, python-format
+msgid "%s — enter a name of up to 200 characters."
+msgstr "%s — masukkan nama hingga 200 karakter."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/roster_packs.py:0
+msgid "Shift — choose a shift from the list or a day off."
+msgstr "Sif — pilih sif dari daftar atau hari libur."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/roster_packs.py:0
+msgid "Department — choose a department in this company."
+msgstr "Departemen — pilih departemen di perusahaan ini."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/roster_packs.py:0
+msgid "Use a separate row for each setting. Remove the repeated row."
+msgstr "Gunakan baris terpisah untuk setiap pengaturan. Hapus baris ganda."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/roster_packs.py:0
+msgid "The settings changed. Check the rows again."
+msgstr "Pengaturan berubah. Periksa kembali setiap baris."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/roster_packs.py:0
+msgid "The saved rows did not match. Nothing was changed."
+msgstr "Baris yang disimpan tidak cocok. Tidak ada perubahan."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/roster_packs.py:0
+msgid "Add a shift before choosing which days people work."
+msgstr "Tambahkan sif sebelum memilih hari kerja karyawan."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/roster_packs.py:0
+msgid "More than one rotation has this name. Give each one a different name in Shift patterns."
+msgstr "Beberapa rotasi memiliki nama ini. Beri nama berbeda untuk masing-masing di Pola sif."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/roster_packs.py:0
+msgid "Off"
+msgstr "Libur"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/roster_packs.py:0
+msgid "Move people to another rotation before removing this one."
+msgstr "Pindahkan karyawan ke rotasi lain sebelum menghapus rotasi ini."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/roster_packs.py:0
+#, python-format
+msgid "%s — one person follows this rotation. Their planned shifts will change."
+msgstr "%s — satu orang mengikuti rotasi ini. Jadwal sifnya akan berubah."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/roster_packs.py:0
+#, python-format
+msgid "%(name)s — %(count)s people follow this rotation. Their planned shifts will change."
+msgstr "%(name)s — %(count)s orang mengikuti rotasi ini. Jadwal sif mereka akan berubah."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/roster_packs.py:0
+msgid "Working weeks — add one to eight whole weeks."
+msgstr "Minggu kerja — tambahkan satu hingga delapan minggu penuh."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/roster_packs.py:0
+msgid "Choose a shift or a day off for all seven days of each week."
+msgstr "Pilih sif atau hari libur untuk ketujuh hari setiap minggu."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/controllers/answers.py:0
+#: code:addons/pb_client_setup/models/roster_packs.py:0
+msgid "Working week"
+msgstr "Minggu kerja"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/roster_packs.py:0
+msgid "Choose a whole week starting on Monday. Change other rotations in Shift patterns."
+msgstr "Pilih satu minggu penuh mulai Senin. Ubah rotasi lain di Pola sif."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/roster_packs.py:0
+msgid "Move teams that start in a later week before shortening this rotation."
+msgstr "Pindahkan tim yang mulai pada minggu berikutnya sebelum memperpendek rotasi ini."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/roster_packs.py:0
+#, python-format
+msgid "%(name)s · Week %(number)s"
+msgstr "%(name)s · Minggu %(number)s"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/review.py:0
+#: code:addons/pb_client_setup/models/roster_packs.py:0
+msgid "Shift patterns"
+msgstr "Pola sif"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/roster_packs.py:0
+msgid "Ask an attendance manager to change shift patterns."
+msgstr "Minta manajer kehadiran mengubah pola sif."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/roster_packs.py:0
+msgid "Choose one to 56 days. For whole weeks, use Working weeks."
+msgstr "Pilih 1 sampai 56 hari. Untuk minggu penuh, gunakan Minggu kerja."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/roster_packs.py:0
+msgid "Rotation"
+msgstr "Rotasi"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/roster_packs.py:0
+msgid "Team A"
+msgstr "Tim A"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/roster_packs.py:0
+msgid "Teams — add one to eight teams."
+msgstr "Tim — tambahkan satu hingga delapan tim."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/controllers/answers.py:0
+#: code:addons/pb_client_setup/models/roster_packs.py:0
+msgid "Team"
+msgstr "Tim"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/roster_packs.py:0
+msgid "Team start — choose a day in the rotation."
+msgstr "Awal tim — pilih satu hari dalam rotasi."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/roster_packs.py:0
+msgid "Give each team a different name."
+msgstr "Beri nama berbeda untuk setiap tim."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/roster_packs.py:0
+msgid "Keep every team in the same order. Change teams in Shift patterns."
+msgstr "Pertahankan semua tim dalam urutan yang sama. Ubah tim di Pola sif."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/roster_packs.py:0
+msgid "Choose whether people work on holidays."
+msgstr "Tentukan apakah karyawan bekerja pada hari libur."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/controllers/answers.py:0
+#: code:addons/pb_client_setup/models/roster_packs.py:0
+msgid "First day"
+msgstr "Hari pertama"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/roster_packs.py:0
+msgid "Change this rotation in Working weeks."
+msgstr "Ubah rotasi ini di Minggu kerja."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/roster_packs.py:0
+msgid "The people on this rotation changed. Nothing was saved."
+msgstr "Daftar karyawan pada rotasi ini berubah. Tidak ada yang disimpan."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/roster_packs.py:0
+msgid "Whole company"
+msgstr "Seluruh perusahaan"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/roster_packs.py:0
+msgid "Work on holidays"
+msgstr "Bekerja pada hari libur"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/roster_packs.py:0
+msgid "Holidays off"
+msgstr "Libur pada hari libur nasional"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/roster_packs.py:0
+#, python-format
+msgid "%(name)s starts on day %(day)s"
+msgstr "%(name)s mulai pada hari ke-%(day)s"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/review.py:0
+#: code:addons/pb_client_setup/models/roster_packs.py:0
+msgid "Schedule"
+msgstr "Jadwal"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/roster_packs.py:0
+msgid "Add departments before setting up the schedule."
+msgstr "Tambahkan departemen sebelum menyusun jadwal."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/roster_packs.py:0
+msgid "Ask an attendance or payroll manager to change the schedule."
+msgstr "Minta manajer kehadiran atau penggajian mengubah jadwal."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/roster_packs.py:0
+msgid "Two schedule rows match. Check them in Schedule first."
+msgstr "Dua baris jadwal sama. Periksa di Jadwal dahulu."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/roster_packs.py:0
+msgid "Enter only the number of people needed. Leave out jobs, skills and locations."
+msgstr "Masukkan hanya jumlah orang yang diperlukan. Kosongkan pekerjaan, keterampilan dan lokasi."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/roster_packs.py:0
+msgid "Choose a weekday or one date."
+msgstr "Pilih hari dalam minggu atau satu tanggal."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/roster_packs.py:0
+msgid "People needed — enter a whole number of zero or more."
+msgstr "Jumlah orang yang diperlukan — masukkan bilangan bulat mulai dari nol."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/controllers/answers.py:0
+#: code:addons/pb_client_setup/models/roster_packs.py:0
+msgid "Weekday"
+msgstr "Hari dalam minggu"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/roster_packs.py:0
+msgid "Whole day"
+msgstr "Seharian"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/roster_packs.py:0
+#, python-format
+msgid "People needed — %s"
+msgstr "Jumlah orang yang diperlukan — %s"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/controllers/answers.py:0
+#: code:addons/pb_client_setup/models/roster_packs.py:0
+msgid "Week starting"
+msgstr "Awal minggu"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/roster_packs.py:0
+msgid "Week starting — choose a Monday."
+msgstr "Awal minggu — pilih hari Senin."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/roster_packs.py:0
+#, python-format
+msgid "Budget — enter zero or more in %s. Check the decimal places."
+msgstr "Anggaran — masukkan nol atau lebih dalam %s. Periksa jumlah angka desimal."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/roster_packs.py:0
+msgid "Choose the company’s working calendar before adding days off."
+msgstr "Pilih kalender kerja perusahaan sebelum menambahkan hari libur."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/roster_packs.py:0
+msgid "Days off apply to the whole company in its own country. Leave out sites and other countries."
+msgstr "Hari libur berlaku untuk seluruh perusahaan di negaranya sendiri. Jangan sertakan lokasi atau negara lain."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/controllers/answers.py:0
+#: code:addons/pb_client_setup/models/roster_packs.py:0
+msgid "Last day"
+msgstr "Hari terakhir"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/roster_packs.py:0
+msgid "Choose dates in order, from 2000 to 2200."
+msgstr "Pilih tanggal secara berurutan dari tahun 2000 hingga 2200."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/roster_packs.py:0
+msgid "Choose a public holiday, a company day off or collective leave."
+msgstr "Pilih hari libur nasional, hari libur perusahaan atau cuti bersama."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/roster_packs.py:0
+msgid "The days off overlap. List each day once."
+msgstr "Hari libur tumpang tindih. Cantumkan setiap hari sekali saja."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/roster_packs.py:0
+msgid "Choose a working calendar in this company’s country first."
+msgstr "Pilih kalender kerja di negara perusahaan ini dahulu."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/roster_packs.py:0
+msgid "A different day off already covers these dates. Check Holidays first."
+msgstr "Sudah ada hari libur lain pada tanggal ini. Periksa Hari libur dahulu."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/roster_packs.py:0
+msgid "These days off differ between working calendars. Check Holidays first."
+msgstr "Hari libur ini berbeda antar kalender kerja. Periksa Hari libur dahulu."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/roster_packs.py:0
+msgid "The days off have changed. Check Holidays first."
+msgstr "Hari libur berubah. Periksa Hari libur dahulu."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/roster_packs.py:0
+msgid "One holiday shift will be checked again."
+msgstr "Satu sif hari libur akan diperiksa kembali."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/roster_packs.py:0
+#, python-format
+msgid "%s holiday shifts will be checked again."
+msgstr "%s sif hari libur akan diperiksa kembali."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/roster_packs.py:0
+msgid "One planned shift will become a holiday shift."
+msgstr "Satu sif terjadwal akan menjadi sif hari libur."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/roster_packs.py:0
+#, python-format
+msgid "%s planned shifts will become holiday shifts."
+msgstr "%s sif terjadwal akan menjadi sif hari libur."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/roster_packs.py:0
+msgid "One leave request will be counted again."
+msgstr "Satu pengajuan cuti akan dihitung ulang."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/roster_packs.py:0
+#, python-format
+msgid "%s leave requests will be counted again."
+msgstr "%s pengajuan cuti akan dihitung ulang."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/roster_people.py:0
+msgid "Add staff before choosing who this applies to."
+msgstr "Tambahkan karyawan sebelum memilih siapa yang tercakup."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/roster_people.py:0
+msgid "Departments"
+msgstr "Departemen"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/roster_people.py:0
+msgid "Who — choose everyone, departments or named people."
+msgstr "Siapa — pilih semua orang, departemen atau nama tertentu."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/roster_people.py:0
+msgid "Departments — choose departments only for a department answer."
+msgstr "Departemen — pilih departemen hanya untuk jawaban per departemen."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/roster_people.py:0
+msgid "Named people — enter one full name per person."
+msgstr "Nama tertentu — masukkan satu nama lengkap untuk setiap orang."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/roster_people.py:0
+msgid "Departments — choose each department once."
+msgstr "Departemen — pilih setiap departemen sekali saja."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/roster_people.py:0
+msgid "Ask an administrator to match staff names."
+msgstr "Minta administrator mencocokkan nama karyawan."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/roster_people.py:0
+msgid "Named people — choose one employee for each name."
+msgstr "Nama tertentu — pilih satu karyawan untuk setiap nama."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/roster_people.py:0
+msgid "The answer changed. Match the names again."
+msgstr "Jawaban berubah. Cocokkan kembali nama."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/roster_people.py:0
+msgid "Named people — choose one active employee in this company for each name."
+msgstr "Nama tertentu — pilih satu karyawan aktif di perusahaan ini untuk setiap nama."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/roster_people.py:0
+msgid "Who — add staff to each department you chose."
+msgstr "Siapa — tambahkan karyawan ke setiap departemen yang dipilih."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/roster_people.py:0
+msgid "Who — include each person only once, even across departments and names."
+msgstr "Siapa — sertakan setiap orang sekali saja, termasuk saat memilih berdasarkan departemen dan nama."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/roster_people.py:0
+msgid "Who — check the people and their current settings in Workforce."
+msgstr "Siapa — periksa karyawan dan pengaturan mereka saat ini di Tenaga kerja."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/roster_people.py:0
+msgid "Named people — choose the employee who matches each name."
+msgstr "Nama tertentu — pilih karyawan yang cocok dengan setiap nama."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/roster_people.py:0
+msgid "Check the staff list before saving."
+msgstr "Periksa daftar karyawan sebelum menyimpan."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/roster_people.py:0
+msgid "Start date — choose today or a later date."
+msgstr "Tanggal mulai — pilih hari ini atau tanggal setelahnya."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/roster_people.py:0
+msgid "Named people — check that everyone still works here."
+msgstr "Nama tertentu — pastikan semua masih bekerja di sini."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/roster_people.py:0
+msgid "The staff list changed. Check the answer again."
+msgstr "Daftar karyawan berubah. Periksa kembali jawaban."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/roster_people.py:0
+msgid "The earlier working arrangements could not be checked. Nothing was saved."
+msgstr "Pengaturan kerja sebelumnya tidak dapat diperiksa. Tidak ada yang disimpan."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/roster_people.py:0
+msgid "The earlier working arrangements did not match. Nothing was changed."
+msgstr "Pengaturan kerja sebelumnya tidak cocok. Tidak ada perubahan."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/roster_people.py:0
+msgid "Earlier department"
+msgstr "Departemen sebelumnya"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/roster_people.py:0
+#, python-format
+msgid "%s people"
+msgstr "%s orang"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/roster_people.py:0
+msgid "Save a working week before choosing who follows it."
+msgstr "Simpan minggu kerja sebelum memilih siapa yang mengikutinya."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/roster_people.py:0
+msgid "Working week — choose a saved week in this company."
+msgstr "Minggu kerja — pilih minggu yang tersimpan di perusahaan ini."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/roster_people.py:0
+msgid "Choose whether to keep or replace other weeks."
+msgstr "Pilih apakah minggu lain dipertahankan atau diganti."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/roster_people.py:0
+msgid "First week — choose a week in this rotation."
+msgstr "Minggu pertama — pilih satu minggu dalam rotasi ini."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/roster_people.py:0
+#, python-format
+msgid "One person moves from another week on %s."
+msgstr "Satu orang pindah dari minggu lain pada %s."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/roster_people.py:0
+#, python-format
+msgid "%(count)s people move from another week on %(day)s."
+msgstr "%(count)s orang pindah dari minggu lain pada %(day)s."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/roster_people.py:0
+msgid "Shifts from this week have been published. Change them in Schedule."
+msgstr "Sif dari minggu ini sudah diterbitkan. Ubah di Jadwal."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/roster_people.py:0
+msgid "The earlier teams changed. Check the working weeks first."
+msgstr "Tim sebelumnya berubah. Periksa minggu kerja dahulu."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/roster_people.py:0
+msgid "This puts people back on their earlier weeks."
+msgstr "Karyawan akan kembali ke minggu kerja sebelumnya."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/roster_people.py:0
+#, python-format
+msgid "Repeats every %s days"
+msgstr "Berulang setiap %s hari"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/controllers/answers.py:0
+#: code:addons/pb_client_setup/models/roster_people.py:0
+#, python-format
+msgid "Week %s"
+msgstr "Minggu %s"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/roster_people.py:0
+msgid "Earlier week"
+msgstr "Minggu sebelumnya"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/roster_people.py:0
+msgid "Earlier rotation"
+msgstr "Rotasi sebelumnya"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/roster_people.py:0
+msgid "No working week"
+msgstr "Belum ada minggu kerja"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/roster_people.py:0
+msgid "We will ask about groups when workers and managers have different late rules."
+msgstr "Kami akan menanyakan kelompok saat aturan keterlambatan pekerja dan manajer berbeda."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/roster_people.py:0
+msgid "Late group — choose Worker or Manager."
+msgstr "Kelompok keterlambatan — pilih Pekerja atau Manajer."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/roster_people.py:0
+msgid "This starts now. There is no start date."
+msgstr "Langsung berlaku. Tidak ada tanggal mulai."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/roster_people.py:0
+msgid "No late group"
+msgstr "Belum ada kelompok keterlambatan"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/packs.py:0
+msgid "Check the settings and try again."
+msgstr "Periksa pengaturan dan coba lagi."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/packs.py:0
+#: code:addons/pb_client_setup/models/setting_adapters.py:0
+msgid "Confirm the late-arrival answer first."
+msgstr "Konfirmasikan jawaban tentang keterlambatan dahulu."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/packs.py:0
+msgid "You need Attendance manager access to save these rules."
+msgstr "Anda perlu akses manajer kehadiran untuk menyimpan aturan ini."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/packs.py:0
+msgid "This applies to one person from today."
+msgstr "Berlaku untuk satu orang mulai hari ini."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/packs.py:0
+#, python-format
+msgid "This applies to %s people from today."
+msgstr "Berlaku untuk %s orang mulai hari ini."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/packs.py:0
+msgid "One person without a group will be treated as Worker."
+msgstr "Satu orang tanpa kelompok akan dianggap sebagai Pekerja."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/packs.py:0
+#, python-format
+msgid "%s people without a group will be treated as Worker."
+msgstr "%s orang tanpa kelompok akan dianggap sebagai Pekerja."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/workbook.py:0
+msgid "Use the overtime page in Answers. Leave this cell blank."
+msgstr "Gunakan halaman lembur di Jawaban. Kosongkan sel ini."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/setting_adapters.py:0
+msgid "Workforce setup is not available."
+msgstr "Pengaturan tenaga kerja tidak tersedia."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/review.py:0
+msgid "Young worker rules"
+msgstr "Aturan pekerja muda"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/review.py:0
+msgid "Attendance Rules"
+msgstr "Aturan kehadiran"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/controllers/answers.py:0
+msgid "Total unpaid minutes"
+msgstr "Total menit tanpa upah"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/controllers/answers.py:0
+msgid "All departments"
+msgstr "Semua departemen"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/controllers/answers.py:0
+msgid "Any shift"
+msgstr "Sif mana saja"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/controllers/answers.py:0
+msgid "Department"
+msgstr "Departemen"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/controllers/answers.py:0
+msgid "When?"
+msgstr "Kapan?"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/controllers/answers.py:0
+msgid "People needed"
+msgstr "Jumlah orang yang diperlukan"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/controllers/answers.py:0
+msgid "Budget"
+msgstr "Anggaran"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/controllers/answers.py:0
+msgid "Start in week"
+msgstr "Mulai pada minggu"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/controllers/answers.py:0
+msgid "Other working weeks"
+msgstr "Minggu kerja lain"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/controllers/answers.py:0
+msgid "Who?"
+msgstr "Siapa?"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/controllers/answers.py:0
+msgid "Late group"
+msgstr "Kelompok keterlambatan"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/controllers/answers.py:0
+msgid "Enter one full name per line."
+msgstr "Masukkan satu nama lengkap per baris."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/controllers/answers.py:0
+msgid "Kind of day off"
+msgstr "Jenis hari libur"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/controllers/answers.py:0
+msgid "Add a week"
+msgstr "Tambah minggu"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/controllers/answers.py:0
+#, python-format
+msgid "Day %s"
+msgstr "Hari %s"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/controllers/answers.py:0
+msgid "Add a day"
+msgstr "Tambah hari"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/controllers/answers.py:0
+msgid "Work on public holidays?"
+msgstr "Bekerja pada hari libur nasional?"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/controllers/answers.py:0
+msgid "Start on day"
+msgstr "Mulai pada hari ke"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/controllers/answers.py:0
+msgid "Add a team"
+msgstr "Tambah tim"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/controllers/answers.py:0
+msgid "Edit a saved pattern"
+msgstr "Ubah pola tersimpan"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/controllers/answers.py:0
+msgid "New pattern"
+msgstr "Pola baru"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/controllers/answers.py:0
+msgid "Hours, late arrivals and early finishes"
+msgstr "Jam kerja, keterlambatan dan pulang lebih awal"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/controllers/answers.py:0
+msgid "Add a staff group"
+msgstr "Tambah kelompok karyawan"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/controllers/answers.py:0
+msgid "Add a break"
+msgstr "Tambah waktu istirahat"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/controllers/answers.py:0
+msgid "Add a finishing time"
+msgstr "Tambah waktu selesai"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/controllers/answers.py:0
+msgid "Day the shift starts"
+msgstr "Hari mulai sif"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/controllers/answers.py:0
+#, python-format
+msgid "%s days later"
+msgstr "%s hari kemudian"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/controllers/answers.py:0
+msgid "Use the shift times"
+msgstr "Gunakan waktu sif"
+
+#. module: pb_client_setup
+#. odoo-javascript
+#: code:addons/pb_client_setup/static/src/review.xml:0
+msgid "Which employee do you mean?"
+msgstr "Karyawan mana yang Anda maksud?"

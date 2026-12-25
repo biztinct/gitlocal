@@ -614,7 +614,7 @@
 .cs-leave-table .cs-leave-fixed select:disabled { opacity: 1; color: var(--pbgs-ink); background: var(--pbgs-canvas); }
 .cs-leave-table .cs-leave-select select:disabled { opacity: 0; cursor: default; }
 
-/* Guided approvals 13.2.3 — the same per-kind grid as leave. */
+/* Guided approvals 14.3.0 — the same per-kind grid as leave. */
 .pbim.pbgs.cs-answers, .pbim.pbgs.cs-review {
     --pbgs-muted: #50566f;
     --pbgs-display: 'Inter', system-ui, sans-serif;
@@ -752,4 +752,86 @@
         details p { margin-top: 6px; }
     }
     .cs-route-editor [role="status"] > .cs-link { margin-inline-end: 16px; }
+}
+
+/* Guided time and attendance 14.3.0 */
+.pbim.pbgs.cs-answers .cs-time, .pbim.pbgs.cs-review .cs-time-review {
+    --pbgs-p: var(--pbim-primary, #5A4BB0);
+    font-family: Inter, var(--pbgs-font, sans-serif);
+    min-width: 0;
+    overflow-wrap: anywhere;
+    color: var(--pbgs-ink);
+    .cs-leave-row { background: var(--pbgs-card); }
+    .cs-leave-header { color: var(--pbgs-ink); }
+    label, .cs-leave-header > * { min-width: 0; overflow-wrap: anywhere; }
+}
+.pbim.pbgs.cs-answers .cs-pack .cs-time {
+    grid-template-columns: minmax(0, 1fr);
+    .cs-time-grid, .cs-time-rows, .cs-time-pair, .cs-time-form, .cs-time-section {
+        display: grid; gap: 12px; min-width: 0; grid-template-columns: minmax(0, 1fr);
+    }
+    .cs-time-grid, .cs-time-section, .cs-time-remove, .cs-time-list { grid-column: 1 / -1; }
+    .cs-time-grid, .cs-time-days > .cs-time-rows {
+        grid-template-columns: repeat(auto-fit, minmax(unquote("min(164px, 100%)"), 1fr));
+        align-items: start;
+    }
+    .cs-time-pair { gap: 6px; }
+    .cs-time-columns { display: contents; }
+    [hidden] { display: none !important; }
+    input[readonly] { background: var(--pbgs-soft); color: var(--pbgs-ink); }
+    .cs-time-section { border-top: 1px solid var(--pbgs-line); padding-top: 12px; }
+    summary { color: var(--pbgs-p); font-weight: 650; cursor: pointer; }
+    details[open] > summary { margin-bottom: 10px; }
+    .cs-time-list { padding: 10px; min-width: 0; border-radius: 8px; border: 1px solid var(--pbgs-line); }
+    legend { font: inherit; float: none; width: auto; padding: 0 6px; }
+    .cs-time-check { display: flex; align-items: center; gap: 8px; min-height: 36px; cursor: pointer; }
+    input[type="checkbox"] { flex: none; width: 18px; height: 18px; }
+    input, select, textarea { scroll-margin-top: calc(var(--cs-answer-top, 0px) + 90px); }
+    .cs-link {
+        display: inline-flex; align-items: center; justify-self: start; gap: 6px;
+        color: var(--pbgs-p); min-height: 36px; text-align: start; white-space: normal;
+        svg { flex: none; width: 16px; height: 16px; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
+    }
+    .cs-time-remove { justify-self: end; }
+    .cs-time-rows .cs-leave-row { grid-template-columns: minmax(0, 1fr); }
+    .cs-time-table > .cs-time-rows > .cs-leave-row { grid-template-columns: var(--cs-leave-grid); }
+    .cs-time-table.cs-leave-stacked > .cs-time-rows > .cs-leave-row {
+        grid-template-columns: repeat(auto-fit, minmax(unquote("min(155px, 100%)"), 1fr));
+    }
+    .cs-time-table .cs-time-rows .cs-time-rows .cs-leave-cell-label { position: absolute; clip-path: inset(50%); width: 1px; height: 1px; }
+    @container (max-width: 386px) {
+        .cs-time-table.cs-leave-stacked > .cs-time-rows > .cs-leave-row { grid-template-columns: minmax(0, 1fr); }
+    }
+    @media (max-width: 480px) {
+        .cs-time-grid, .cs-time-days > .cs-time-rows, .cs-time-table.cs-leave-stacked .cs-leave-row,
+        .cs-time-table.cs-leave-stacked > .cs-time-rows > .cs-leave-row { grid-template-columns: minmax(0, 1fr); }
+        .cs-link, .cs-time-check, .cs-leave-select { min-height: 44px; }
+    }
+}
+.pbim.pbgs.cs-review {
+    // Saved answers also open inside the settings table. Keep the page as the scroll container.
+    .cs-table:has(.cs-time-review) { overflow: clip; }
+    .cs-draft-check:has(.cs-time-review) {
+        .pbgs-btn, .cs-link, .pbgs-chip { white-space: normal; overflow-wrap: anywhere; max-width: 100%; }
+        .cs-match, .cs-example-review, label, select { min-width: 0; max-width: 100%; }
+        .cs-example-review label, .cs-match label { display: grid; gap: 6px; }
+    }
+}
+.pbim.pbgs.cs-review .cs-time-review {
+    --cs-leave-grid: minmax(0, 0.75fr) repeat(2, minmax(0, 1fr));
+    .cs-time-after { grid-column: 3; }
+    .cs-time-current .cs-time-after { grid-column: 2 / -1; }
+    .cs-leave-cell-label { margin: 0; }
+    .pbgs-chip { justify-self: start; }
+    @container (max-width: 580px) {
+        .cs-leave-header { display: none; }
+        .cs-leave-row { grid-template-columns: minmax(0, 1fr); }
+        .cs-leave-cell-label { position: static; width: auto; height: auto; clip-path: none; color: var(--pbgs-ink); }
+        .cs-leave-row .cs-time-after { grid-column: 1; }
+    }
+}
+.pbim.pbgs.cs-review .cs-draft-check .pbgs-btn:disabled,
+.pbim.pbgs.cs-answers .cs-pack .pbgs-btn:disabled {
+    opacity: 1; color: #50566f; background: #eef0f5; border-color: #c9ccda;
+    cursor: not-allowed; box-shadow: none;
 }

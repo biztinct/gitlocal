@@ -3,7 +3,7 @@ import { describe, expect, test } from "@odoo/hoot";
 import { animationFrame } from "@odoo/hoot-mock";
 import { contains, mountWithCleanup, onRpc } from "@web/../tests/web_test_helpers";
 import { defineMailModels } from "@mail/../tests/mail_test_helpers";
-import { approvalChoice, limitHelp } from "@pb_client_setup/answers_page";
+import { approvalChoice, limitHelp, timeControl } from "@pb_client_setup/answers_page";
 import { SetupReview } from "@pb_client_setup/review";
 
 describe.current.tags("desktop");
@@ -346,4 +346,155 @@ test("cover drafts have no example", async () => {
     await openReview([draft(1, {pack: "approval_cover"})]);
     await check();
     expect(".cs-example-review").toHaveCount(0);
+});
+
+test("time review compares repeated group lines, previews and waits for the warning", async () => {
+    const row = draft(1, {pack: "overtime_rules", value: {rules: {}},
+        before_lines: [["Workshop", "Each minute"], ["Workshop", "30 minutes"]],
+        after_lines: [["Workshop", "Each minute"], ["Workshop", "15 minutes"]],
+        example_fields: [{key: "extra", type: "number", label: "Extra minutes", default: 45}],
+        confirmations: [{code: "past", message: "Check finished shifts again."}]});
+    const ui = await openReview([row]);
+    await check();
+    expect(".cs-time-review .cs-leave-row").toHaveCount(2);
+    expect(".cs-time-review .cs-draft-changed").toHaveText(/30 minutes.*15 minutes/s);
+    await control("As it is now").click();
+    expect(".cs-time-review").not.toHaveText(/15 minutes/);
+    await control("With the draft").click();
+    ui.orm = {call: async (_model, method, args) => {
+        expect(method).toBe("review_example");
+        expect(args[2]).toEqual({extra: 45});
+        return {text: "45 minutes of overtime"};
+    }};
+    await control("Run it").click();
+    expect(".cs-example-review [role=status]").toHaveText("45 minutes of overtime");
+    const save = ".cs-draft-check button:contains('Confirm and save to settings')";
+    expect(save).toBeDisabled();
+    expect(".cs-tick-help").toHaveText("Tick the box above first.");
+    await contains(".cs-ack input").click();
+    expect(save).toBeEnabled();
+    expect(".cs-tick-help").toHaveCount(0);
+});
+
+test("working weeks match employees instead of asking for approvers", async () => {
+    await openReview([draft(1, {pack: "week_people", blocked: "Check the names.",
+        people_to_choose: [{index: 0, name: "Alex"}],
+        person_choices: [{id: 31, name: "Alex", title: "Packing"}]})]);
+    await check();
+    expect(".cs-match").toHaveText(/Which employee do you mean\?/);
+    expect(".cs-match").not.toHaveText(/Who should approve/);
+    expect(".cs-match option[value='31']").toHaveText("Alex · Packing");
+    expect(".cs-draft-check button:contains('Confirm and save to settings')").toHaveCount(0);
+});
+
+function timeForm(control, choices, initial, extra = {}) {
+    const target = document.createElement("div");
+    const labels = {pick: "Choose", remove: "Remove", remove_row: "Remove row %s", add: "Add",
+        dayOff: "Day off", dayNumber: "Day %s", weekNumber: "Week %s", ...extra};
+    const read = timeControl(target, {control, choices}, initial, labels, () => {});
+    const box = key => target.querySelector(`[data-box="${key}"]`);
+    const set = (key, value) => {
+        const field = box(key);
+        field.value = value;
+        field.dispatchEvent(new Event("input", {bubbles: true}));
+    };
+    return {target, read, box, set};
+}
+
+test("shift table excludes shared shifts and preserves two separate breaks", () => {
+    const choices = {rows: [{shift_id: 3, name: "Morning", start: "08:00", end: "16:00", minutes: 30},
+        {shift_id: 4, name: "Shared", fixed: "Shared with another company."}],
+    columns: {overtime_from: "Finish", break_start: "First", break_minutes: "Minutes",
+        second_break_start: "Second", second_break_minutes: "Minutes"}};
+    const {target, read, set} = timeForm("table", choices, []);
+    set("break_start", "11:00");
+    set("break_minutes", "20");
+    set("second_break_start", "14:00");
+    set("second_break_minutes", "10");
+    expect(read()).toEqual([{shift_id: 3, overtime_from: "16:00", break_start: "11:00", break_minutes: 20,
+        second_break_start: "14:00", second_break_minutes: 10}]);
+    expect(target.querySelectorAll(".cs-leave-row").length).toBe(2);
+    target.querySelector(".cs-leave-table").resizeObserver.disconnect();
+});
+
+test("each staff audience submits just its own list, without employee IDs", () => {
+    const choices = {audience: {everyone: "Everyone", departments: "Departments", names: "Named people"},
+        departments: {23: "Packing"}, groups: {worker: "Worker", manager: "Manager"}};
+    const {target, read, set} = timeForm("late_groups", choices, [{group: "worker", audience: "names",
+        people: ["Alex"], employee_ids: [19]}]);
+    const names = target.querySelector("textarea");
+    names.value = "Alex\n  Sam  \n";
+    names.dispatchEvent(new Event("input"));
+    expect(read()).toEqual([{group: "worker", audience: "names", people: ["Alex", "Sam"], departments: []}]);
+    set("audience", "departments");
+    const department = target.querySelector("input[type=checkbox]");
+    department.checked = true;
+    department.dispatchEvent(new Event("input"));
+    expect(read()).toEqual([{group: "worker", audience: "departments", people: [], departments: [23]}]);
+    set("audience", "everyone");
+    expect(read()).toEqual([{group: "worker", audience: "everyone", people: [], departments: []}]);
+});
+
+test("saved rotations keep every team in order and show one-based start days", () => {
+    const pattern = {name: "Early", days: [11, false, 11, false], start_date: "2027-01-04",
+        teams: [{name: "A", offset: 0}, {name: "B", offset: 2}], department_id: false, work_on_holidays: false};
+    const {set, read, target} = timeForm("repeating_roster", {rows: [pattern], maximum: 56,
+        maximum_teams: 8, shifts: {11: "Morning"}, departments: {}}, []);
+    set("selection", "Early");
+    expect([...target.querySelectorAll('[data-box="day"]')].map(el => el.value)).toEqual(["1", "3"]);
+    set("day", "2");
+    expect(read()[0].teams).toEqual([{name: "A", offset: 1}, {name: "B", offset: 2}]);
+    expect(pattern.teams[0].offset).toBe(0);
+});
+
+test("named rows reopen, including Monday, zero headcount and an exact budget", () => {
+    const shifts = {11: "Morning"};
+    for (const [control, choices, row] of [
+        ["work_weeks", {shifts, maximum: 8}, {name: "Week", weeks: [[11, 11, 11, 11, 11, false, false]]}],
+        ["days_off", {kinds: {company: "Company day off"}}, {name: "Day", date: "2027-01-02", kind: "company"}],
+        ["schedule_budget", {departments: {}, currency: "USD", decimals: 2}, {week_start: "2027-01-04", amount: 240.25}],
+        ["shift_cover", {shifts, departments: {}, weekdays: {0: "Monday"}}, {weekday: "0", required_headcount: 0}],
+    ]) {
+        const {read, box} = timeForm(control, choices, [row]);
+        expect(read()).toEqual([row]);
+        if (control === "shift_cover") {
+            expect(box("weekday").value).toBe("0");
+            expect(box("required_headcount").value).toBe("0");
+        }
+    }
+});
+
+test("overtime keeps one date, clock times and breaks, and limits finishing times to shift groups", () => {
+    const choices = {
+        suggested_date: "2027-01-01", date_limits: ["2026-01-01", "2027-12-31"],
+        sections: ["groups", "bands", "overtime_breaks", "other"].map(key => ({key, label: key})),
+        labels: {name: "Group", date_from: "Start date", method: "How to count", shift_id: "Shift"},
+        times: {from: "From", to: "Before", count: "Count up to"}, next_day: "Next day",
+        shifts: [{id: 9, name: "Evening", normal_end: 1380, has_rules: true}],
+        options: {basis: {shift: "After shift", weekly: "Weekly"}, method: {bands: "Finishing times", exact: "Minutes"},
+            minimum_mode: {all: "All"}, shift_choice: {roster: "Rota", auto: "Closest"}, absence: {review: "Check"}},
+        limits: {minimum: [0, 1440], threshold: [0, 168], block: [1, 1440], required_normal: [0, 24],
+            grace: [0, 60], minutes: [1, 360], match_minutes: [1, 360], tie_minutes: [1, 120]},
+        allowance_later: "Set up an allowance first.", maximum_groups: 30, maximum_breaks: 8,
+    };
+    const initial = {groups: [{key: "evening", name: "Evening", basis: "shift", method: "bands",
+        bands: [{shift_id: 9, from: "23:30", to: "01:00", to_day: 1, count: "00:00", count_day: 1}]}],
+    overtime_breaks: [{start: "23:30", minutes: 10}], shift_choice: "roster", absence: "review"};
+    const {target, box, set, read} = timeForm("overtime_rules", choices, initial, {
+        sameDay: "Same day", laterDays: "%s days later", autoDay: "Use shift times", finish: "Finish",
+    });
+    expect(target.querySelectorAll("[data-box=date_from]").length).toBe(1);
+    expect(box("date_from").value).toBe(choices.suggested_date);
+    expect(box("to_day").value).toBe("1");
+    expect(box("absence").closest("details").open).toBe(false);
+    set("count", "00:30");
+    set("minutes", "15");
+    expect(read().groups[0].bands[0].count).toBe("00:30");
+    expect(read().overtime_breaks).toEqual([{start: "23:30", minutes: 15}]);
+    set("basis", "weekly");
+    expect(box("method").querySelector('[value="bands"]').disabled).toBe(true);
+    expect(read().groups[0].method).toBe("exact");
+    expect(read().groups[0].bands).toEqual([]);
+    expect(initial.groups[0].bands[0].count).toBe("00:00");
+    target.querySelector(".cs-leave-table").resizeObserver.disconnect();
 });

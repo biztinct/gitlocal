@@ -15,6 +15,16 @@ export class SetupReview extends Component {
         this.title = useService("title");
         onMounted(() => queueMicrotask(() => this.title.setParts({ action: _t("Settings from the set-up") })));
         this.state = useState({ data: null, checked: [], count: 40, todos: 40, busy: false, error: "", selected: null, edit: null, asIs: false, acknowledged: [], shared: {}, people: {}, matches: {}, queries: {}, checkError: "", errorArea: "", example: {}, result: "", employees: [], search: "", searched: false });
+        const bar = useRef("pageBar");
+        useEffect(() => {
+            const header = bar.el;
+            const measure = () => header.parentElement.style.setProperty("--cs-answer-top",
+                getComputedStyle(header).position === "sticky" ? header.getBoundingClientRect().height + "px" : "0px");
+            const observer = new ResizeObserver(measure);
+            observer.observe(header);
+            measure();
+            return () => observer.disconnect();
+        }, () => []);
         this.exampleError = useRef("exampleError");
         this.searchError = useRef("searchError");
         this.actionError = useRef("actionError");
@@ -114,6 +124,12 @@ export class SetupReview extends Component {
         } finally {
             this.state.busy = false;
         }
+    }
+    timePack(row) {
+        return ["rule_shifts", "rule_clock_window", "rule_night", "rule_rates", "overtime_rules", "ot_limits",
+            "clock_extra_hours", "clock_handling", "self_service_time", "workforce_menu", "hours_for_pay",
+            "work_weeks", "repeating_roster", "days_off", "shift_cover", "schedule_budget",
+            "week_people", "late_groups"].includes(row.pack);
     }
     comparison(row) {
         const before = row.comparison_before_lines || row.before_lines || [];
