@@ -263,3 +263,15 @@ msgstr "Pengaturan %(menu)s"
 #: model:pb.sidebar.item,name:pb_settings.item_settings
 msgid "Settings"
 msgstr "Pengaturan"
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/workspace_settings.js:0
+msgid "Recruitment"
+msgstr "Rekrutmen"
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/workspace_settings.js:0
+msgid "Assessment and offers"
+msgstr "Penilaian dan penawaran"

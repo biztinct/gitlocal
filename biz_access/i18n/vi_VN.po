@@ -1154,9 +1154,11 @@ msgstr "Vai trò"
 
 #. module: biz_access
 #. odoo-javascript
+#. odoo-python
 #: code:addons/biz_access/static/src/js/access_board.js:0
+#: code:addons/biz_access/models/studio_service.py:0
 msgid "People"
-msgstr "Nhân sự"
+msgstr "Con người"
 
 #. module: biz_access
 #. odoo-javascript
@@ -2703,24 +2705,28 @@ msgstr "Chung"
 #. module: biz_access
 #. odoo-python
 #: code:addons/biz_access/models/access_common.py:0
+#: code:addons/biz_access/models/studio_service.py:0
 msgid "Payroll"
 msgstr "Lương"
 
 #. module: biz_access
 #. odoo-python
 #: code:addons/biz_access/models/access_common.py:0
+#: code:addons/biz_access/models/studio_service.py:0
 msgid "Lifecycle"
-msgstr "Vòng đời nhân sự"
+msgstr "Quá trình làm việc"
 
 #. module: biz_access
 #. odoo-python
 #: code:addons/biz_access/models/access_common.py:0
+#: code:addons/biz_access/models/studio_service.py:0
 msgid "Money & budgets"
-msgstr "Tiền & ngân sách"
+msgstr "Tài chính và ngân sách"
 
 #. module: biz_access
 #. odoo-python
 #: code:addons/biz_access/models/access_common.py:0
+#: code:addons/biz_access/models/studio_service.py:0
 msgid "System"
 msgstr "Hệ thống"
 
@@ -4313,3 +4319,93 @@ msgid ""
 msgstr ""
 "Chưa gán hồ sơ quyền tại đây. Vai trò hiện có và quyền được cấp trực tiếp "
 "vẫn có thể cho phép truy cập."
+
+#. module: biz_access
+#. odoo-python
+#: code:addons/biz_access/models/studio_service.py:0
+msgid "Hiring"
+msgstr "Tuyển dụng"
+
+#. module: biz_access
+#. odoo-python
+#: code:addons/biz_access/models/studio_service.py:0
+msgid "Recruitment"
+msgstr "Tuyển dụng"
+
+#. module: biz_access
+#. odoo-python
+#: code:addons/biz_access/models/studio_service.py:0
+msgid "Candidates, hiring requests, interviews and offers."
+msgstr "Ứng viên, yêu cầu tuyển dụng, phỏng vấn và thư mời nhận việc."
+
+#. module: biz_access
+#. odoo-python
+#: code:addons/biz_access/models/studio_service.py:0
+msgid "Employees & records"
+msgstr "Nhân viên và hồ sơ"
+
+#. module: biz_access
+#. odoo-python
+#: code:addons/biz_access/models/studio_service.py:0
+msgid "Employee records, contracts, equipment and work locations."
+msgstr "Hồ sơ nhân viên, hợp đồng, thiết bị và nơi làm việc."
+
+#. module: biz_access
+#. odoo-python
+#: code:addons/biz_access/models/studio_service.py:0
+msgid "Joiners & leavers"
+msgstr "Nhận việc và nghỉ việc"
+
+#. module: biz_access
+#. odoo-python
+#: code:addons/biz_access/models/studio_service.py:0
+msgid "Joining, probation, leaving and contract-renewal workflows."
+msgstr "Quy trình nhận việc, thử việc, nghỉ việc và gia hạn hợp đồng."
+
+#. module: biz_access
+#. odoo-python
+#: code:addons/biz_access/models/studio_service.py:0
+msgid "Pay & planning"
+msgstr "Lương và kế hoạch"
+
+#. module: biz_access
+#. odoo-python
+#: code:addons/biz_access/models/studio_service.py:0
+msgid "Workforce planning, pay bands and pay-review decisions."
+msgstr "Kế hoạch nhân sự, khung lương và quyết định xét lương."
+
+#. module: biz_access
+#. odoo-python
+#: code:addons/biz_access/models/studio_service.py:0
+msgid "Payroll operations"
+msgstr "Nghiệp vụ tiền lương"
+
+#. module: biz_access
+#. odoo-python
+#: code:addons/biz_access/models/studio_service.py:0
+msgid "Pay runs, payslips, payments, formulas and payroll reporting."
+msgstr "Đợt tính lương, phiếu lương, thanh toán, công thức và báo cáo lương."
+
+#. module: biz_access
+#. odoo-python
+#: code:addons/biz_access/models/studio_service.py:0
+msgid "Budget"
+msgstr "Ngân sách"
+
+#. module: biz_access
+#. odoo-python
+#: code:addons/biz_access/models/studio_service.py:0
+msgid "Budget holders, budget preparation and finance review."
+msgstr "Người phụ trách ngân sách, lập ngân sách và xét duyệt tài chính."
+
+#. module: biz_access
+#. odoo-python
+#: code:addons/biz_access/models/studio_service.py:0
+msgid "Packages & awards"
+msgstr "Gói lương và thưởng"
+
+#. module: biz_access
+#. odoo-python
+#: code:addons/biz_access/models/studio_service.py:0
+msgid "Pay packages, benefits and one-off awards."
+msgstr "Gói lương, phúc lợi và thưởng một lần."

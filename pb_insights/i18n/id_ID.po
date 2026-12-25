@@ -376,3 +376,9 @@ msgstr "Grafik menampilkan 24 baris pertama,"
 #: code:addons/pb_insights/static/src/xml/module_insights.xml:0
 msgid "more are in Table."
 msgstr "baris lainnya ada di tabel."
+
+#. module: pb_insights
+#. odoo-javascript
+#: code:addons/pb_insights/static/src/xml/module_insights.xml:0
+msgid "Explore"
+msgstr "Lihat detail"

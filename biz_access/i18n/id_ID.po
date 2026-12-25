@@ -335,3 +335,51 @@ msgid ""
 msgstr ""
 "Belum ada profil di area ini. Peran yang ada dan izin langsung mungkin masih"
 " memberikan akses."
+
+#. module: biz_access
+#. odoo-python
+#: code:addons/biz_access/models/studio_service.py:0
+msgid "Hiring"
+msgstr "Rekrutmen"
+
+#. module: biz_access
+#. odoo-python
+#: code:addons/biz_access/models/studio_service.py:0
+msgid "People"
+msgstr "Karyawan"
+
+#. module: biz_access
+#. odoo-python
+#: code:addons/biz_access/models/studio_service.py:0
+msgid "Payroll"
+msgstr "Penggajian"
+
+#. module: biz_access
+#. odoo-python
+#: code:addons/biz_access/models/studio_service.py:0
+msgid "Lifecycle"
+msgstr "Siklus kerja"
+
+#. module: biz_access
+#. odoo-python
+#: code:addons/biz_access/models/studio_service.py:0
+msgid "Money & budgets"
+msgstr "Keuangan dan anggaran"
+
+#. module: biz_access
+#. odoo-python
+#: code:addons/biz_access/models/studio_service.py:0
+msgid "System"
+msgstr "Sistem"
+
+#. module: biz_access
+#. odoo-python
+#: code:addons/biz_access/models/studio_service.py:0
+msgid "Recruitment"
+msgstr "Rekrutmen"
+
+#. module: biz_access
+#. odoo-python
+#: code:addons/biz_access/models/studio_service.py:0
+msgid "Candidates, hiring requests, interviews and offers."
+msgstr "Kandidat, permintaan rekrutmen, wawancara, dan penawaran kerja."

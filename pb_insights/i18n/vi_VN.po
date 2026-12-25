@@ -120,7 +120,7 @@ msgstr "Ảnh chụp phân tích"
 #. odoo-python
 #: code:addons/pb_insights/models/pb_insights.py:0
 msgid "Approved"
-msgstr "Đã duyệt"
+msgstr "Đã phê duyệt"
 
 #. module: pb_insights
 #. odoo-python
@@ -832,7 +832,7 @@ msgstr "Báo cáo hiện có"
 #. odoo-javascript
 #: code:addons/pb_insights/static/src/xml/module_insights.xml:0
 msgid "Explore"
-msgstr "Khám phá"
+msgstr "Xem chi tiết"
 
 #. module: pb_insights
 #. odoo-javascript
@@ -935,7 +935,7 @@ msgstr "Khoảng"
 #. odoo-javascript
 #: code:addons/pb_insights/static/src/xml/module_insights.xml:0
 msgid "Payroll Explorer is available in the central Insights workspace."
-msgstr "Bạn có thể mở mục Khám phá bảng lương trong không gian Phân tích chung."
+msgstr "Bạn có thể phân tích bảng lương trong mục Phân tích chung."
 
 #. module: pb_insights
 #. odoo-javascript
@@ -1498,3 +1498,33 @@ msgstr "Đào tạo"
 #: code:addons/pb_insights/static/src/js/module_insights.js:0
 msgid "Payroll"
 msgstr "Lương"
+
+#. module: pb_insights
+#. odoo-python
+#: code:addons/pb_insights/models/pb_insights.py:0
+msgid "Waiting for approval"
+msgstr "Chờ phê duyệt"
+
+#. module: pb_insights
+#. odoo-python
+#: code:addons/pb_insights/models/pb_insights.py:0
+msgid "Draft"
+msgstr "Nháp"
+
+#. module: pb_insights
+#. odoo-python
+#: code:addons/pb_insights/models/pb_insights.py:0
+msgid "Rejected"
+msgstr "Đã từ chối"
+
+#. module: pb_insights
+#. odoo-python
+#: code:addons/pb_insights/models/pb_insights.py:0
+msgid "Ready for approval"
+msgstr "Sẵn sàng phê duyệt"
+
+#. module: pb_insights
+#. odoo-python
+#: code:addons/pb_insights/models/pb_insights.py:0
+msgid "Exported"
+msgstr "Đã xuất"
