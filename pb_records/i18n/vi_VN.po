@@ -2276,3 +2276,91 @@ msgstr "Tài khoản đăng nhập này không thể phê duyệt tài khoản n
 #: code:addons/pb_records/models/master_records.py:0
 msgid "Master records"
 msgstr "Hồ sơ gốc"
+
+#. module: pb_records
+#. odoo-javascript
+#: code:addons/pb_records/static/src/js/records_grid.js:0
+msgid "Column actions: %s"
+msgstr "Thao tác cột %s"
+
+#. module: pb_records
+#. odoo-python
+#: code:addons/pb_records/models/pb_records_desk.py:0
+msgid "Dependent records count"
+msgstr "Số hồ sơ người phụ thuộc"
+
+#. module: pb_records
+#. odoo-python
+#: code:addons/pb_records/models/pb_records_desk.py:0
+msgid "Tax Identification Number"
+msgstr "Mã số thuế"
+
+#. module: pb_records
+#. odoo-python
+#: code:addons/pb_records/models/pb_records_desk.py:0
+msgid "Vietnam Tax Code"
+msgstr "Mã số thuế Việt Nam"
+
+#. module: pb_records
+#. odoo-python
+#: code:addons/pb_records/models/pb_records_desk.py:0
+msgid "Vietnam Thuế Mã"
+msgstr "Mã số thuế Việt Nam"
+
+#. module: pb_records
+#. odoo-python
+#: code:addons/pb_records/models/pb_records_desk.py:0
+msgid "Thuế Identification Số"
+msgstr "Mã số thuế"
+
+#. module: pb_records
+#. odoo-python
+#: code:addons/pb_records/models/pb_records_desk.py:0
+msgid "Account number"
+msgstr "Số tài khoản"
+
+#. module: pb_records
+#. odoo-python
+#: code:addons/pb_records/models/pb_records_desk.py:0
+msgid "Bank name"
+msgstr "Tên ngân hàng"
+
+#. module: pb_records
+#. odoo-python
+#: code:addons/pb_records/models/pb_records_desk.py:0
+msgid "SWIFT / BIC code"
+msgstr "Mã SWIFT / BIC"
+
+#. module: pb_records
+#. odoo-python
+#: code:addons/pb_records/models/pb_records_desk.py:0
+msgid "Account holder name"
+msgstr "Tên chủ tài khoản"
+
+#. module: pb_records
+#. odoo-javascript
+#: code:addons/pb_records/static/src/js/records_desk.js:0
+msgid ""
+"Review and update employee, contract and bank records — directly or through "
+"Excel."
+msgstr ""
+"Kiểm tra và cập nhật hồ sơ nhân viên, hợp đồng và tài khoản ngân hàng trực "
+"tiếp hoặc qua Excel."
+
+#. module: pb_records
+#. odoo-javascript
+#: code:addons/pb_records/static/src/xml/records_desk.xml:0
+msgid "Download the people and columns on screen"
+msgstr "Tải danh sách nhân viên và các cột đang hiển thị"
+
+#. module: pb_records
+#. odoo-javascript
+#: code:addons/pb_records/static/src/xml/records_desk.xml:0
+msgid "More ways to export"
+msgstr "Các cách xuất khác"
+
+#. module: pb_records
+#. odoo-javascript
+#: code:addons/pb_records/static/src/xml/records_desk.xml:0
+msgid "Select this person"
+msgstr "Chọn người này"

@@ -382,7 +382,7 @@ msgstr "Bỏ bớt một bộ lọc ở trên, hoặc bắt đầu lại từ to
 #. odoo-javascript
 #: code:addons/pb_assets/static/src/xml/assets_board.xml:0
 msgid "Search by code, name, serial or person…"
-msgstr "Tìm theo mã, tên, số sê-ri hoặc người giữ…"
+msgstr "Tìm theo mã, tên, số sê-ri hoặc người sử dụng…"
 
 #. module: pb_assets
 #. odoo-javascript

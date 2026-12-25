@@ -89,7 +89,7 @@
             <!-- ================== the shared filter panel ==================
                  pb_filter_kit: views, search, the left panel with counts,
                  chips. The table is its slot, one page at a time. -->
-            <PbFilterLayout kit="kit" searchPlaceholder="'Search by code, name, serial or person…'">
+            <PbFilterLayout kit="kit" searchPlaceholder.translate="Search by code, name, serial or person…">
 
               <!-- "everything matching": offered once the whole page is ticked -->
               <div t-if="canPickMatching or state.pickedAll" class="ast-matchbar">

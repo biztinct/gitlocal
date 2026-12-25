@@ -92,7 +92,7 @@
                the Learn anchor data-coach="ai-tabs" is set on that view row
                by inbox.js, and coach= puts data-coach="pbam-filters" on the
                panel's bar. The cards are its slot, one page at a time. -->
-          <PbFilterLayout kit="kit" coach="'pbam-filters'" searchPlaceholder="'Search what it is, who sent it in or the kind of request'">
+          <PbFilterLayout kit="kit" coach="'pbam-filters'" searchPlaceholder.translate="Search what it is, who sent it in or the kind of request">
 
             <div t-if="tab === 'mine' and moneyLine" class="pbam-moneyline">
               <t t-out="ic('banknote',13)"/>

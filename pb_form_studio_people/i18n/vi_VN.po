@@ -323,6 +323,7 @@ msgstr "Vị trí, phòng ban và nơi làm việc. %s"
 #. module: pb_form_studio_people
 #. odoo-python
 #: code:addons/pb_form_studio_people/models/form_studio.py:0
+#: code:addons/pb_form_studio_people/models/premium_section.py:0
 msgid "Profile"
 msgstr "Hồ sơ"
 
@@ -856,3 +857,373 @@ msgstr "Một con số tự tính từ thiết lập bảo hiểm và thuế cũ
 #: code:addons/pb_form_studio_people/models/standard_fields.py:0
 msgid "Its old section was replaced by the insurance and tax summary Vietnam staff see, so it would not be drawn. The insurance details the files read are on the side panel."
 msgstr "Phần cũ của nó đã được thay bằng bản tóm tắt bảo hiểm và thuế mà nhân viên Việt Nam thấy, nên nó sẽ không được vẽ. Thông tin bảo hiểm mà các tệp đọc nằm ở bảng bên."
+
+#. module: pb_form_studio_people
+#. odoo-python
+#: code:addons/pb_form_studio_people/models/premium_section.py:0
+msgid "Role & organisation"
+msgstr "Vai trò và cơ cấu tổ chức"
+
+#. module: pb_form_studio_people
+#. odoo-python
+#: code:addons/pb_form_studio_people/models/premium_section.py:0
+msgid "Reporting & workplace"
+msgstr "Quản lý và nơi làm việc"
+
+#. module: pb_form_studio_people
+#. odoo-python
+#: code:addons/pb_form_studio_people/models/premium_section.py:0
+msgid "Work contacts"
+msgstr "Thông tin liên hệ công việc"
+
+#. module: pb_form_studio_people
+#. odoo-python
+#: code:addons/pb_form_studio_people/models/premium_section.py:0
+msgid "Hours & leave"
+msgstr "Giờ làm việc và nghỉ phép"
+
+#. module: pb_form_studio_people
+#. odoo-python
+#: code:addons/pb_form_studio_people/models/premium_section.py:0
+msgid "Attendance policy"
+msgstr "Chính sách chấm công"
+
+#. module: pb_form_studio_people
+#. odoo-python
+#: code:addons/pb_form_studio_people/models/premium_section.py:0
+msgid "Usual work location"
+msgstr "Nơi làm việc thường xuyên"
+
+#. module: pb_form_studio_people
+#. odoo-python
+#: code:addons/pb_form_studio_people/models/premium_section.py:0
+msgid "Key dates"
+msgstr "Các ngày quan trọng"
+
+#. module: pb_form_studio_people
+#. odoo-python
+#: code:addons/pb_form_studio_people/models/premium_section.py:0
+msgid "Approvers"
+msgstr "Người phê duyệt"
+
+#. module: pb_form_studio_people
+#. odoo-python
+#: code:addons/pb_form_studio_people/models/premium_section.py:0
+msgid "Work eligibility"
+msgstr "Điều kiện làm việc"
+
+#. module: pb_form_studio_people
+#. odoo-python
+#: code:addons/pb_form_studio_people/models/premium_section.py:0
+msgid "Departure"
+msgstr "Nghỉ việc"
+
+#. module: pb_form_studio_people
+#. odoo-python
+#: code:addons/pb_form_studio_people/models/premium_section.py:0
+msgid "Notes"
+msgstr "Ghi chú"
+
+#. module: pb_form_studio_people
+#. odoo-python
+#: code:addons/pb_form_studio_people/models/premium_section.py:0
+msgid "Identity"
+msgstr "Thông tin nhận dạng"
+
+#. module: pb_form_studio_people
+#. odoo-python
+#: code:addons/pb_form_studio_people/models/premium_section.py:0
+msgid "Personal contact"
+msgstr "Liên hệ cá nhân"
+
+#. module: pb_form_studio_people
+#. odoo-python
+#: code:addons/pb_form_studio_people/models/premium_section.py:0
+msgid "ID papers & work permits"
+msgstr "Giấy tờ tùy thân và giấy phép lao động"
+
+#. module: pb_form_studio_people
+#. odoo-python
+#: code:addons/pb_form_studio_people/models/premium_section.py:0
+msgid "Family"
+msgstr "Gia đình"
+
+#. module: pb_form_studio_people
+#. odoo-python
+#: code:addons/pb_form_studio_people/models/premium_section.py:0
+msgid "Emergency contact"
+msgstr "Liên hệ khẩn cấp"
+
+#. module: pb_form_studio_people
+#. odoo-python
+#: code:addons/pb_form_studio_people/models/premium_section.py:0
+msgid "Education"
+msgstr "Học vấn"
+
+#. module: pb_form_studio_people
+#. odoo-python
+#: code:addons/pb_form_studio_people/models/premium_section.py:0
+msgid "Pay setup"
+msgstr "Thiết lập lương"
+
+#. module: pb_form_studio_people
+#. odoo-python
+#: code:addons/pb_form_studio_people/models/premium_section.py:0
+msgid "Payroll settings"
+msgstr "Cài đặt tính lương"
+
+#. module: pb_form_studio_people
+#. odoo-python
+#: code:addons/pb_form_studio_people/models/premium_section.py:0
+msgid "Indonesia tax & insurance"
+msgstr "Thuế và bảo hiểm tại Indonesia"
+
+#. module: pb_form_studio_people
+#. odoo-python
+#: code:addons/pb_form_studio_people/models/premium_section.py:0
+msgid "India tax & insurance"
+msgstr "Thuế và bảo hiểm tại Ấn Độ"
+
+#. module: pb_form_studio_people
+#. odoo-python
+#: code:addons/pb_form_studio_people/models/premium_section.py:0
+msgid "Singapore tax"
+msgstr "Thuế tại Singapore"
+
+#. module: pb_form_studio_people
+#. odoo-python
+#: code:addons/pb_form_studio_people/models/premium_section.py:0
+msgid "Vietnam insurance policy"
+msgstr "Chính sách bảo hiểm tại Việt Nam"
+
+#. module: pb_form_studio_people
+#. odoo-python
+#: code:addons/pb_form_studio_people/models/premium_section.py:0
+msgid "Current payroll settings"
+msgstr "Cài đặt lương hiện tại"
+
+#. module: pb_form_studio_people
+#. odoo-python
+#: code:addons/pb_form_studio_people/models/premium_section.py:0
+msgid "Vietnam insurance contributions"
+msgstr "Các khoản đóng bảo hiểm tại Việt Nam"
+
+#. module: pb_form_studio_people
+#. odoo-python
+#: code:addons/pb_form_studio_people/models/premium_section.py:0
+msgid "Vietnam tax"
+msgstr "Thuế tại Việt Nam"
+
+#. module: pb_form_studio_people
+#. odoo-python
+#: code:addons/pb_form_studio_people/models/premium_section.py:0
+msgid "Payroll facts"
+msgstr "Thông tin tính lương"
+
+#. module: pb_form_studio_people
+#. odoo-python
+#: code:addons/pb_form_studio_people/models/premium_section.py:0
+msgid "ID & licence files"
+msgstr "Tệp giấy tờ tùy thân và giấy phép"
+
+#. module: pb_form_studio_people
+#. odoo-python
+#: code:addons/pb_form_studio_people/models/premium_section.py:0
+msgid "Access & attendance"
+msgstr "Quyền truy cập và chấm công"
+
+#. module: pb_form_studio_people
+#. odoo-python
+#: code:addons/pb_form_studio_people/models/premium_section.py:0
+msgid "Presence"
+msgstr "Trạng thái có mặt"
+
+#. module: pb_form_studio_people
+#. odoo-python
+#: code:addons/pb_form_studio_people/models/premium_section.py:0
+msgid "Organisation chart"
+msgstr "Sơ đồ tổ chức"
+
+#. module: pb_form_studio_people
+#. odoo-python
+#: code:addons/pb_form_studio_people/models/premium_section.py:0
+msgid "Experience"
+msgstr "Kinh nghiệm"
+
+#. module: pb_form_studio_people
+#. odoo-python
+#: code:addons/pb_form_studio_people/models/premium_section.py:0
+msgid "Skills"
+msgstr "Kỹ năng"
+
+#. module: pb_form_studio_people
+#. odoo-python
+#: code:addons/pb_form_studio_people/models/premium_section.py:0
+msgid "Certifications"
+msgstr "Chứng chỉ"
+
+#. module: pb_form_studio_people
+#. odoo-python
+#: code:addons/pb_form_studio_people/models/premium_section.py:0
+msgid "Badges"
+msgstr "Huy hiệu"
+
+#. module: pb_form_studio_people
+#. odoo-python
+#: code:addons/pb_form_studio_people/models/premium_section.py:0
+msgid "Résumé file"
+msgstr "Tệp hồ sơ cá nhân"
+
+#. module: pb_form_studio_people
+#. odoo-python
+#: code:addons/pb_form_studio_people/models/premium_section.py:0
+msgid "Bank accounts"
+msgstr "Tài khoản ngân hàng"
+
+#. module: pb_form_studio_people
+#. odoo-python
+#: code:addons/pb_form_studio_people/models/premium_section.py:0
+msgid "Account holder notice"
+msgstr "Thông báo về chủ tài khoản"
+
+#. module: pb_form_studio_people
+#. odoo-python
+#: code:addons/pb_form_studio_people/models/premium_section.py:0
+msgid "Tax dependants"
+msgstr "Người phụ thuộc"
+
+#. module: pb_form_studio_people
+#. odoo-python
+#: code:addons/pb_form_studio_people/models/premium_section.py:0
+msgid "Tax requests"
+msgstr "Yêu cầu về thuế"
+
+#. module: pb_form_studio_people
+#. odoo-python
+#: code:addons/pb_form_studio_people/models/premium_section.py:0
+msgid "Employment records"
+msgstr "Hồ sơ lao động"
+
+#. module: pb_form_studio_people
+#. odoo-python
+#: code:addons/pb_form_studio_people/models/premium_section.py:0
+msgid "History & reports"
+msgstr "Lịch sử và báo cáo"
+
+#. module: pb_form_studio_people
+#. odoo-python
+#: code:addons/pb_form_studio_people/models/premium_section.py:0
+msgid "Attendance badge"
+msgstr "Thẻ chấm công"
+
+#. module: pb_form_studio_people
+#. odoo-python
+#: code:addons/pb_form_studio_people/models/premium_section.py:0
+msgid "Employment templates"
+msgstr "Mẫu hồ sơ lao động"
+
+#. module: pb_form_studio_people
+#. odoo-python
+#: code:addons/pb_form_studio_people/models/premium_section.py:0
+msgid ""
+"This only changes who can be chosen. Access and existing assignments stay "
+"the same."
+msgstr ""
+"Thay đổi này chỉ ảnh hưởng đến danh sách người có thể chọn. Quyền truy cập "
+"và các phân công hiện tại vẫn giữ nguyên."
+
+#. module: pb_form_studio_people
+#. odoo-javascript
+#: code:addons/pb_form_studio_people/static/src/xml/employee_workspace.xml:0
+msgid "Job & organisation"
+msgstr "Công việc và tổ chức"
+
+#. module: pb_form_studio_people
+#. odoo-javascript
+#: code:addons/pb_form_studio_people/static/src/xml/employee_workspace.xml:0
+msgid "Personal details"
+msgstr "Thông tin cá nhân"
+
+#. module: pb_form_studio_people
+#. odoo-javascript
+#: code:addons/pb_form_studio_people/static/src/xml/employee_workspace.xml:0
+msgid "Pay & tax details"
+msgstr "Thông tin lương và thuế"
+
+#. module: pb_form_studio_people
+#. odoo-javascript
+#: code:addons/pb_form_studio_people/static/src/xml/employee_workspace.xml:0
+msgid "Experience & skills"
+msgstr "Kinh nghiệm và kỹ năng"
+
+#. module: pb_form_studio_people
+#. odoo-javascript
+#: code:addons/pb_form_studio_people/static/src/xml/employee_workspace.xml:0
+msgid "Employee settings"
+msgstr "Cài đặt nhân viên"
+
+#. module: pb_form_studio_people
+#. odoo-javascript
+#: code:addons/pb_form_studio_people/static/src/xml/employee_workspace.xml:0
+msgid "Additional document files"
+msgstr "Tệp tài liệu bổ sung"
+
+#. module: pb_form_studio_people
+#. odoo-javascript
+#: code:addons/pb_form_studio_people/static/src/xml/employee_workspace.xml:0
+msgid "Employee workspace"
+msgstr "Hồ sơ nhân viên"
+
+#. module: pb_form_studio_people
+#. odoo-javascript
+#: code:addons/pb_form_studio_people/static/src/xml/employee_workspace.xml:0
+msgid "Open in org chart"
+msgstr "Xem trên sơ đồ tổ chức"
+
+#. module: pb_form_studio_people
+#. odoo-javascript
+#: code:addons/pb_form_studio_people/static/src/xml/employee_workspace.xml:0
+msgid "There are no resume lines on this employee."
+msgstr "Nhân viên này chưa có thông tin về kinh nghiệm."
+
+#. module: pb_form_studio_people
+#. odoo-javascript
+#: code:addons/pb_form_studio_people/static/src/xml/employee_workspace.xml:0
+msgid "There are no badges for this employee."
+msgstr "Nhân viên này chưa có huy hiệu."
+
+#. module: pb_form_studio_people
+#. odoo-javascript
+#: code:addons/pb_form_studio_people/static/src/xml/employee_workspace.xml:0
+msgid "Skills & Certifications"
+msgstr "Kỹ năng và chứng chỉ"
+
+#. module: pb_form_studio_people
+#. odoo-javascript
+#: code:addons/pb_form_studio_people/static/src/xml/employee_workspace.xml:0
+msgid "Read a badge"
+msgstr "Đọc thẻ"
+
+#. module: pb_form_studio_people
+#. odoo-javascript
+#: code:addons/pb_form_studio_people/static/src/xml/employee_workspace.xml:0
+msgid "Monthly Hours"
+msgstr "Số giờ trong tháng"
+
+#. module: pb_form_studio_people
+#. odoo-javascript
+#: code:addons/pb_form_studio_people/static/src/xml/employee_workspace.xml:0
+msgid "Payslip"
+msgstr "Phiếu lương"
+
+#. module: pb_form_studio_people
+#. odoo-javascript
+#: code:addons/pb_form_studio_people/static/src/xml/employee_workspace.xml:0
+msgid "Contracts"
+msgstr "Hợp đồng"
+
+#. module: pb_form_studio_people
+#. odoo-javascript
+#: code:addons/pb_form_studio_people/static/src/xml/employee_workspace.xml:0
+msgid "Reporting line"
+msgstr "Cấp quản lý"

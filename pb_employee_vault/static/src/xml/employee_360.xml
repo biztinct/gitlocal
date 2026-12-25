@@ -142,9 +142,9 @@
 
               <!-- statutory readiness chips -->
               <div class="pev-stats" t-if="profile.statutory">
-                <span t-attf-class="pev-stat {{ profile.statutory.bank ? 'ok' : 'off' }}"><t t-out="ic('creditCard',14)"/> Bank <t t-esc="profile.statutory.bank ? 'on file' : 'missing'"/></span>
-                <span t-attf-class="pev-stat {{ profile.statutory.tax ? 'ok' : 'off' }}"><t t-out="ic('stamp',14)"/> <t t-esc="profile.statutory.tax_label || 'Tax'"/></span>
-                <span t-attf-class="pev-stat {{ profile.statutory.insurance ? 'ok' : 'off' }}"><t t-out="ic('shield',14)"/> <t t-esc="profile.statutory.insurance_label || 'Insurance'"/></span>
+                <span t-attf-class="pev-stat {{ profile.statutory.bank ? 'ok' : 'off' }}"><t t-out="ic('creditCard',14)"/> <t t-if="profile.statutory.bank">Bank details on file</t><t t-else="">Bank details missing</t></span>
+                <span t-attf-class="pev-stat {{ profile.statutory.tax ? 'ok' : 'off' }}"><t t-out="ic('stamp',14)"/> <t t-if="profile.statutory.tax_label" t-esc="profile.statutory.tax_label"/><t t-else="">Tax</t></span>
+                <span t-attf-class="pev-stat {{ profile.statutory.insurance ? 'ok' : 'off' }}"><t t-out="ic('shield',14)"/> <t t-if="profile.statutory.insurance_label" t-esc="profile.statutory.insurance_label"/><t t-else="">Insurance</t></span>
               </div>
             </t>
 

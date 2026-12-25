@@ -1108,8 +1108,9 @@ msgstr "Từ"
 #. module: pb_onboarding
 #. odoo-python
 #: code:addons/pb_onboarding/controllers/portal.py:0
+#: model:ir.model.fields,field_description:pb_onboarding.field_hr_employee__hrbp_user_id
 msgid "HR business partner"
-msgstr "Đối tác kinh doanh nhân sự"
+msgstr "Đối tác nhân sự"
 
 #. module: pb_onboarding
 #. odoo-python
@@ -2029,3 +2030,8 @@ msgstr "← Không gian làm việc của tôi"
 #: code:addons/pb_onboarding/static/src/interactions/orgchart.js:0
 msgid "PERSON DETAILS"
 msgstr "THÔNG TIN NHÂN VIÊN"
+
+#. module: pb_onboarding
+#: model:ir.model.fields,field_description:pb_onboarding.field_hr_employee__pb_hr_partner
+msgid "List this employee as an HR business partner"
+msgstr "Cho phép chọn nhân viên này làm đối tác nhân sự"

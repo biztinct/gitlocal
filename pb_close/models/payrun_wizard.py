@@ -43,6 +43,7 @@ says so. Both shapes are TRUE; neither is an estimate.
 import logging
 from datetime import timedelta
 
+from odoo.tools import format_date
 from odoo import _, api, fields, models
 
 _logger = logging.getLogger(__name__)
@@ -150,7 +151,7 @@ class PbPayrunWizardClose(models.AbstractModel):
             unclosed += 1
             if len(rows) >= _MAX_WEEK_ROWS:
                 continue
-            label = week_start.strftime('%d %b')
+            label = format_date(self.env, week_start, date_format='dd MMM')
             flags = self._close_open_flags(week_start, emp_ids)
             if flags is None:
                 ot, corr = self._close_cheap_counts(week_start, ds, de, emp_ids)

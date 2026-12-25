@@ -675,3 +675,82 @@ msgstr "thêm"
 #: code:addons/pb_import/static/src/xml/import.xml:0
 msgid "of"
 msgstr "trên"
+
+#. module: pb_import
+#. odoo-python
+#: code:addons/pb_import/models/pb_import.py:0
+msgid "Load Pay Data"
+msgstr "Tải dữ liệu lương"
+
+#. module: pb_import
+#. odoo-python
+#: code:addons/pb_import/models/pb_import.py:0
+msgid "This period’s numbers — upload, review matches, commit"
+msgstr "Tải số liệu kỳ này lên, kiểm tra kết quả đối chiếu và xác nhận"
+
+#. module: pb_import
+#. odoo-python
+#: code:addons/pb_import/models/pb_import.py:0
+msgid "Load From Connected System"
+msgstr "Lấy dữ liệu từ hệ thống đã kết nối"
+
+#. module: pb_import
+#. odoo-python
+#: code:addons/pb_import/models/pb_import.py:0
+msgid ""
+"This period’s numbers straight from the connected system — no file to upload"
+msgstr ""
+"Lấy trực tiếp số liệu kỳ này từ hệ thống đã kết nối mà không cần tải tệp lên"
+
+#. module: pb_import
+#. odoo-python
+#: code:addons/pb_import/models/pb_import.py:0
+msgid "Set up columns from Excel"
+msgstr "Thiết lập cột từ Excel"
+
+#. module: pb_import
+#. odoo-python
+#: code:addons/pb_import/models/pb_import.py:0
+msgid "One-off setup: turn a workbook’s columns into scheme components"
+msgstr ""
+"Chỉ cần thiết lập một lần để chuyển các cột trong tệp Excel thành các khoản "
+"lương"
+
+#. module: pb_import
+#. odoo-python
+#: code:addons/pb_import/models/pb_import.py:0
+msgid "Update employees from a sheet"
+msgstr "Cập nhật nhân viên từ bảng tính"
+
+#. module: pb_import
+#. odoo-python
+#: code:addons/pb_import/models/pb_import.py:0
+msgid ""
+"Change people, contracts, bank details and pay items from one spreadsheet"
+msgstr ""
+"Cập nhật hồ sơ nhân viên, hợp đồng, tài khoản ngân hàng và các khoản lương "
+"bằng một bảng tính"
+
+#. module: pb_import
+#. odoo-python
+#: code:addons/pb_import/models/pb_import.py:0
+msgid "Set up a scheme from a file"
+msgstr "Thiết lập phương án lương từ tệp"
+
+#. module: pb_import
+#. odoo-python
+#: code:addons/pb_import/models/pb_import.py:0
+msgid "One-off setup: load rules from a salary structure or file"
+msgstr "Thiết lập một lần bằng cách nhập quy tắc từ cơ cấu lương hoặc tệp"
+
+#. module: pb_import
+#. odoo-javascript
+#: code:addons/pb_import/static/src/xml/import.xml:0
+msgid "Where every import batch is"
+msgstr "Trạng thái các đợt nhập dữ liệu"
+
+#. module: pb_import
+#. odoo-javascript
+#: code:addons/pb_import/static/src/xml/import.xml:0
+msgid "Search by batch, file, pay scheme or connected system…"
+msgstr "Tìm theo đợt nhập, tên tệp, phương án lương hoặc hệ thống đã kết nối…"

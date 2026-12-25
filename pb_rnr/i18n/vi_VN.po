@@ -244,7 +244,7 @@ msgstr "Được chọn cho quý"
 #. odoo-javascript
 #: code:addons/pb_rnr/static/src/xml/rnr_board.xml:0
 msgid "Find a person or something they did"
-msgstr "Tìm một người hoặc việc họ đã làm"
+msgstr "Tìm người hoặc việc họ đã làm"
 
 #. module: pb_rnr
 #. odoo-javascript

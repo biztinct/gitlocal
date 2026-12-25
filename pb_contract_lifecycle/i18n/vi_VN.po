@@ -1851,3 +1851,39 @@ msgstr "lý do không rõ"
 #: code:addons/pb_contract_lifecycle/models/pb_contractlife.py:0
 msgid "worker"
 msgstr "công nhân"
+
+#. module: pb_contract_lifecycle
+#. odoo-javascript
+#: code:addons/pb_contract_lifecycle/static/src/xml/contractlife_board.xml:0
+msgid "Search by name, job, team or contract…"
+msgstr "Tìm theo tên, vị trí, nhóm hoặc hợp đồng…"
+
+#. module: pb_contract_lifecycle
+#. odoo-javascript
+#: code:addons/pb_contract_lifecycle/static/src/xml/contractlife_board.xml:0
+msgid "No contract is due for review in the next two months."
+msgstr "Không có hợp đồng nào cần xem xét trong hai tháng tới."
+
+#. module: pb_contract_lifecycle
+#. odoo-javascript
+#: code:addons/pb_contract_lifecycle/static/src/xml/contractlife_board.xml:0
+msgid "One contract is due for review in the next two months."
+msgstr "Có một hợp đồng cần xem xét trong hai tháng tới."
+
+#. module: pb_contract_lifecycle
+#. odoo-javascript
+#: code:addons/pb_contract_lifecycle/static/src/xml/contractlife_board.xml:0
+msgid "contracts are due for review in the next two months."
+msgstr "hợp đồng cần xem xét trong hai tháng tới."
+
+#. module: pb_contract_lifecycle
+#. odoo-javascript
+#: code:addons/pb_contract_lifecycle/static/src/xml/contractlife_board.xml:0
+msgid ""
+"This list covers fixed-term contracts, interns and contractors. An "
+"administrator can turn on nightly reviews. Until then, run today's steps or "
+"start a review from a card."
+msgstr ""
+"Danh sách này gồm hợp đồng có thời hạn, thực tập sinh và nhà thầu. Quản trị "
+"viên có thể bật chế độ rà soát hằng đêm. Trong lúc chờ, hãy chạy các bước "
+"hôm nay hoặc bắt đầu xem xét từ thẻ hợp đồng."

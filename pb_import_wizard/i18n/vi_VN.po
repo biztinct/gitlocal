@@ -385,3 +385,57 @@ msgstr "Số liệu nhanh"
 #: code:addons/pb_import_wizard/static/src/xml/import_wizard.xml:0
 msgid "with"
 msgstr "với"
+
+#. module: pb_import_wizard
+#. odoo-python
+#: code:addons/pb_import_wizard/models/pb_import_wizard.py:0
+msgid "Excel / CSV file"
+msgstr "Tệp Excel hoặc CSV"
+
+#. module: pb_import_wizard
+#. odoo-python
+#: code:addons/pb_import_wizard/models/pb_import_wizard.py:0
+msgid "API data store"
+msgstr "Kho dữ liệu API"
+
+#. module: pb_import_wizard
+#. odoo-python
+#: code:addons/pb_import_wizard/models/pb_import_wizard.py:0
+msgid "Manual entry"
+msgstr "Nhập thủ công"
+
+#. module: pb_import_wizard
+#. odoo-python
+#: code:addons/pb_import_wizard/models/pb_import_wizard.py:0
+msgid "This month"
+msgstr "Tháng này"
+
+#. module: pb_import_wizard
+#. odoo-python
+#: code:addons/pb_import_wizard/models/pb_import_wizard.py:0
+msgid "Last month"
+msgstr "Tháng trước"
+
+#. module: pb_import_wizard
+#. odoo-python
+#: code:addons/pb_import_wizard/models/pb_import_wizard.py:0
+msgid "Mid cycle"
+msgstr "Giữa kỳ"
+
+#. module: pb_import_wizard
+#. odoo-python
+#: code:addons/pb_import_wizard/models/pb_import_wizard.py:0
+msgid "End cycle"
+msgstr "Cuối kỳ"
+
+#. module: pb_import_wizard
+#. odoo-python
+#: code:addons/pb_import_wizard/models/pb_import_wizard.py:0
+msgid "Custom"
+msgstr "Tùy chọn"
+
+#. module: pb_import_wizard
+#. odoo-python
+#: code:addons/pb_import_wizard/models/pb_import_wizard.py:0
+msgid "Import %s"
+msgstr "Nhập dữ liệu %s"

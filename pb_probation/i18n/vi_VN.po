@@ -2525,3 +2525,8 @@ msgstr "Bạn đã được nhận chính thức. Bạn không cần làm gì th
 #: code:addons/pb_probation/controllers/portal.py:0
 msgid "Your HR contact will go through what happens next with you."
 msgstr "Bộ phận nhân sự sẽ trao đổi với bạn về các bước tiếp theo."
+
+#. module: pb_probation
+#: model:ir.model.fields,field_description:pb_probation.field_hr_employee__pb_probation_state
+msgid "Probation period"
+msgstr "Thời gian thử việc"

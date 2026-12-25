@@ -86,7 +86,7 @@
               <h2>Recent batches</h2>
             </div>
             <PbFilterLayout kit="kit" coach="'im-filters'"
-                            searchPlaceholder="'Search by batch, file, pay scheme or connected system…'">
+                            searchPlaceholder.translate="Search by batch, file, pay scheme or connected system…">
               <div t-if="state.rows.length" class="pbm-table">
                 <div class="pbm-tr head">
                   <span class="c-nm">Batch</span><span class="c-src">Source</span>

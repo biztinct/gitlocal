@@ -6014,3 +6014,18 @@ msgstr "Ngày lễ của tôi"
 #: model_terms:ir.ui.view,arch_db:pb_timeoff.portal_my_holidays
 msgid "No holidays on this calendar for the year"
 msgstr "Chưa có ngày lễ nào trong lịch này cho năm"
+
+#. module: pb_timeoff
+#: model:ir.model.fields,field_description:pb_timeoff.field_hr_employee__pb_leave_policy_id
+msgid "Absence policy family"
+msgstr "Nhóm chính sách nghỉ phép"
+
+#. module: pb_timeoff
+#: model:ir.model.fields,field_description:pb_timeoff.field_hr_employee__pb_policy_full_time_confirmed
+msgid "Full-time policy eligibility verified"
+msgstr "Đã xác minh điều kiện hưởng chế độ toàn thời gian"
+
+#. module: pb_timeoff
+#: model:ir.model.fields,field_description:pb_timeoff.field_hr_employee__pb_policy_eligibility_review_ref
+msgid "Full-time eligibility review evidence"
+msgstr "Minh chứng xác minh điều kiện làm việc toàn thời gian"

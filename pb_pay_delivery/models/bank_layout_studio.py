@@ -84,6 +84,10 @@ class PbBankLayoutStudio(models.AbstractModel):
             out[name] = value if value not in (None,) else ''
             if out[name] is False and layout._fields[name].type != 'boolean':
                 out[name] = ''
+        # The original, read-only layout note is an instruction. Never
+        # translate the user's editable copy or any exported field.
+        if out['shipped'] and out.get('note'):
+            out['note'] = self.env._(out['note'])
         out['currency'] = layout.currency_id.name or ''
         out['bank_confirmed'] = bool(layout.bank_confirmed)
         out['bank_confirmed_by'] = layout.bank_confirmed_by.name or ''

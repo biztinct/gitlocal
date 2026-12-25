@@ -121,7 +121,7 @@
                 <small>
                   <t t-if="state.picker.activeCompany"><t t-esc="state.picker.activeCompany"/> · </t>
                   <t t-esc="pRuns.length"/><t t-if="pRuns.length !== state.picker.all.length"> of <t t-esc="state.picker.all.length"/></t>
-                  payrun<t t-if="state.picker.all.length !== 1">s</t>
+                  <t t-if="state.picker.all.length === 1">payrun</t><t t-else="">payruns</t>
                 </small>
               </div>
             </div>
