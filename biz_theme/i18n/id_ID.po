@@ -1,0 +1,41 @@
+# Translation of Payobook.
+# This file contains the translation of the following modules:
+# 	* biz_theme
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: Payobook 19.0\n"
+"Report-Msgid-Bugs-To: \n"
+"PO-Revision-Date: 2026-11-25 10:00+0000\n"
+"Last-Translator: Payobook Translation Automation\n"
+"Language-Team: Indonesian\n"
+"Language: id_ID\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: \n"
+"Plural-Forms: nplurals=1; plural=0;\n"
+
+#. module: biz_theme
+#. odoo-javascript
+#: code:addons/biz_theme/static/src/js/required_fields.js:0
+msgid "Complete the required fields"
+msgstr "Lengkapi kolom wajib"
+
+#. module: biz_theme
+#. odoo-javascript
+#: code:addons/biz_theme/static/src/xml/required_fields.xml:0
+msgid "Complete these fields before continuing. Your changes have been kept."
+msgstr ""
+"Lengkapi kolom berikut sebelum melanjutkan. Perubahan Anda tetap tersimpan."
+
+#. module: biz_theme
+#. odoo-javascript
+#: code:addons/biz_theme/static/src/xml/required_fields.xml:0
+msgid "You will return to the first required field."
+msgstr "Anda akan kembali ke kolom wajib pertama."
+
+#. module: biz_theme
+#. odoo-javascript
+#: code:addons/biz_theme/static/src/xml/required_fields.xml:0
+msgid "Go to first field"
+msgstr "Ke kolom pertama"

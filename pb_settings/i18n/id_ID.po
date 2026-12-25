@@ -228,3 +228,33 @@ msgstr "Gambar terlalu besar. Gunakan gambar di bawah 4 MB."
 #: code:addons/pb_settings/models/pb_company_profile.py:0
 msgid "The logo has to be a picture file."
 msgstr "Logo harus berupa berkas gambar."
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_studio.js:0
+msgid "How do you hire?"
+msgstr "Bagaimana proses rekrutmen Anda?"
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_studio.js:0
+msgid "Stages, emails and switches for every role."
+msgstr "Tahapan, email, dan opsi untuk setiap posisi."
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_studio.js:0
+msgid "Stages, forms, countries and what a panel scores."
+msgstr "Tahapan, formulir, negara, dan kriteria penilaian panel."
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_studio.js:0
+msgid "Full screen"
+msgstr "Layar penuh"
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_studio.js:0
+msgid "%(menu)s settings"
+msgstr "Pengaturan %(menu)s"

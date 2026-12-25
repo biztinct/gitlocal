@@ -95,6 +95,11 @@ _RAIL_OFF = ('off', '0', 'false', 'no')
 class IrHttp(models.AbstractModel):
     _inherit = "ir.http"
 
+    @classmethod
+    def _get_translation_frontend_modules_name(cls):
+        # The required-fields dialog is shared by public job applications.
+        return [*super()._get_translation_frontend_modules_name(), "biz_theme"]
+
     # ===================================================== the developer rail
     @staticmethod
     def _biz_rail_armed_in(env):

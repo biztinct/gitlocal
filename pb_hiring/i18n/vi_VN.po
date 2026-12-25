@@ -44904,3 +44904,23 @@ msgstr "<span>Bạn đã đăng nhập với tư cách thành viên nhóm tuyể
 #: model_terms:ir.ui.view,arch_db:pb_hiring.agency_portal_role
 msgid "Ho Chi Minh City"
 msgstr "Thành phố Hồ Chí Minh"
+
+#. module: pb_hiring
+#. odoo-python
+#. odoo-javascript
+#: code:addons/pb_hiring/models/board_p1.py:0
+#: code:addons/pb_hiring/static/src/xml/hiring_board_p1.xml:0
+msgid "Advance to next stage"
+msgstr "Chuyển sang bước tiếp theo"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/automation_p8.py:0
+msgid "Name a buddy"
+msgstr "Chọn người hướng dẫn"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/automation_p8.py:0
+msgid "Give them a first look"
+msgstr "Xem xét hồ sơ lần đầu"
