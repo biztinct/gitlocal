@@ -23924,3 +23924,30 @@ msgstr "Penjelasan Anda sudah disimpan. Lengkapi tabel atau kirim penjelasan itu
 #: code:addons/pb_client_setup/controllers/answers.py:0
 msgid "Review my message"
 msgstr "Tinjau pesan saya"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/roster_people.py:0
+msgid "Ask a Settings administrator to check this answer."
+msgstr "Minta administrator Pengaturan untuk memeriksa jawaban ini."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/roster_people.py:0
+#, python-format
+msgid "Choose %s in only one row."
+msgstr "Pilih %s hanya di satu baris."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/roster_people.py:0
+#, python-format
+msgid "%(parent)s already includes %(child)s. Choose them in one row only."
+msgstr "%(parent)s sudah mencakup %(child)s. Pilih keduanya hanya di satu baris."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/roster_people.py:0
+#, python-format
+msgid "%s is no longer on the active staff list for this company."
+msgstr "%s sudah tidak tercantum dalam daftar karyawan aktif di perusahaan ini."

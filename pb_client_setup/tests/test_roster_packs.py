@@ -60,6 +60,188 @@ class TestRosterPacks(TimePackCase, TransactionCase):
         self.assertEqual(self.change(answer, 'undo')['kind'], 'draft')
         self.assertEqual(pack.hidden(self.company, value), original)
 
+    def test_confirm_replacement_after_saved_shift_archived(self):
+        studio = self.week()
+        late = studio.save_shift(dict(name='Late', start='12:00', end='20:00', break_minutes=30))['id']
+        pack = self.pack('wf_02')
+        old = dict(name='Early week', weeks=[[self.shift] * 5 + [False, False]])
+        answer = self.confirm(pack, dict(rows=[old]))
+        self.assertTrue(self.change(answer)['can_undo'])
+        revision = answer.revision
+        self.env['hr.shift.template'].browse(self.shift).active = False
+        self.service._change_pack_answer(pack.question.id, revision, 'pack_change', {})
+        edit = self.plan._pack_pending_edit(answer)
+        self.assertTrue(edit)
+
+        def submit(action, **data):
+            return self.service._change_pack_answer(pack.question.id, revision, action,
+                dict(data, edit_id=edit.id, edit_revision=edit.revision))
+
+        with self.assertRaisesRegex(UserError, 'choose a shift'):
+            submit('pack_confirm')
+        self.assertEqual(answer.revision, revision)
+        replacement = dict(old, weeks=[[late] * 5 + [False, False]])
+        submit('pack_submit_many', changes=dict(rows=[replacement]))
+        submit('pack_confirm')
+        self.assertEqual(answer.value, dict(rows=[replacement]))
+        self.assertEqual(answer.revision, revision + 1)
+        self.assertFalse(self.plan._pack_pending_edit(answer))
+        self.assertEqual(self.review(answer)['kind'], 'draft')
+        self.assertEqual(pack.current(self.company, answer.value)['rows'], [old])
+
+    def test_future_week_allows_replacing_an_archived_department(self):
+        studio = self.week()
+        department = self.env['hr.department'].create(dict(company_id=self.company.id, name='Workshop'))
+        self.employee(department=department)
+        pack = self.pack('wf_04')
+        row = dict(audience='departments', departments=department.ids, week_id=self.week_id,
+                   date_from=str(studio._today() + timedelta(days=7)))
+        answer = self.confirm(pack, dict(rows=[row]))
+        self.assertTrue(self.change(answer)['can_undo'])
+        department.active = False
+        self.assertFalse(self.plan._saved_week_readonly(answer))
+        revision = answer.revision
+        self.service._change_pack_answer(pack.question.id, revision, 'pack_change', {})
+        edit = self.plan._pack_pending_edit(answer)
+        updated = dict(row, audience='everyone', departments=[])
+        self.service._change_pack_answer(pack.question.id, revision, 'pack_submit_many', dict(
+            edit_id=edit.id, edit_revision=edit.revision, changes=dict(rows=[updated])))
+        self.service._change_pack_answer(pack.question.id, revision, 'pack_confirm', dict(
+            edit_id=edit.id, edit_revision=edit.revision))
+        self.assertEqual(answer.value['rows'][0]['audience'], 'everyone')
+        self.assertEqual(answer.revision, revision + 1)
+
+    def test_already_matching_week_stays_finished_after_start(self):
+        studio = self.week()
+        person = self.employee()
+        day = studio._today()
+        studio.assign_week(person.ids, self.week_id, str(day))
+        pack = self.pack('wf_04')
+        row = dict(audience='everyone', date_from=str(day), week_id=self.week_id)
+        answer = self.confirm(pack, dict(rows=[row]))
+        self.assertTrue(self.review(answer)['already'])
+        decision = self.env['pb.cs.requirement'].search([('answer_id', '=', answer.id)])
+        self.assertEqual(decision.before, {'already': True})
+        with patch.object(type(studio), '_today', return_value=day + timedelta(days=1)):
+            review = self.review(answer)
+            self.assertEqual(review['text'], 'Already set this way')
+            self.assertTrue(review['already'])
+            self.assertFalse(review['blocked'] or review['issue'] or review['can_undo'])
+            with self.assertRaisesRegex(UserError, 'Start date'):
+                pack.clean(dict(rows=[row]))
+
+    def test_saved_assignment_names_departed_person_after_start(self):
+        studio = self.week()
+        person = self.employee('Alex')
+        self.employee('Another worker')
+        day = studio._today()
+        pack = self.pack('wf_04')
+        row = dict(audience='names', people=[person.name], date_from=str(day), week_id=self.week_id)
+        answer = self.confirm(pack, dict(rows=[row]))
+        review = self.service.review_settings(answer.id)
+        self.service.change_review(review['token'], 'resolve_people', answer.id, person.ids)
+        self.assertTrue(self.change(answer)['can_undo'])
+        person.active = False
+        with patch.object(type(studio), '_today', return_value=day + timedelta(days=1)):
+            saved = self.review(answer)
+            self.assertIn('Alex is no longer on the active staff list', saved['blocked'])
+            self.assertNotIn('Start date', saved['issue'])
+            self.assertFalse(saved['can_undo'] or saved['undo_available'])
+
+    def test_client_submit_names_overlapping_departments_in_either_order(self):
+        studio = self.week()
+        department = self.env['hr.department'].create(dict(company_id=self.company.id, name='Operations'))
+        team = self.env['hr.department'].create(dict(company_id=self.company.id, name='Warehouse',
+                                                     parent_id=department.id))
+        self.employee(department=team)
+        pack = self.pack('wf_04')
+        parent = dict(audience='departments', departments=department.ids, week_id=self.week_id,
+                      date_from=str(studio._today()))
+        child = dict(parent, departments=team.ids)
+        for rows in ([parent, child], [child, parent]):
+            with self.assertRaisesRegex(UserError, 'Operations already includes Warehouse'):
+                self.service._change_pack_answer(pack.question.id, 0, 'pack_submit', dict(changes=dict(rows=rows)))
+        with self.assertRaisesRegex(UserError, 'Operations in only one row'):
+            pack.clean(dict(rows=[parent, parent]))
+        answer = self.service._change_pack_answer(pack.question.id, 0, 'pack_submit', dict(changes=dict(rows=[parent])))
+        self.assertEqual(pack.review_payload(self.company, answer.value)['rows'][0]['employee_ids'],
+                         self.env['hr.employee'].search([('department_id', '=', team.id)]).ids)
+
+    def test_attendance_manager_review_explains_missing_settings_access(self):
+        studio = self.week()
+        self.employee()
+        pack = self.pack('wf_04')
+        row = dict(audience='everyone', date_from=str(studio._today()), week_id=self.week_id)
+        answer = self.confirm(pack, dict(rows=[row]))
+        analyst = self.env['res.users'].with_context(no_reset_password=True).create(dict(
+            name='Attendance reviewer', login='attendance-reviewer@example.invalid', company_id=self.company.id,
+            company_ids=[Command.set(self.company.ids)], group_ids=[Command.set([
+                self.env.ref('base.group_user').id, self.env.ref('hr_attendance.group_hr_attendance_manager').id])]))
+        self.plan.write(dict(mode='analyst', analyst_id=analyst.id))
+        service = self.service.with_user(analyst).with_context(allowed_company_ids=self.company.ids)
+        self.assertTrue(service.env['pb.workforce.setup']._can_edit())
+        self.assertFalse(service.env.user.has_group('base.group_system'))
+        result = next(r for r in service.review_settings()['rows'] if r['id'] == answer.id)
+        self.assertTrue(result['read_only'])
+        self.assertIn('Settings administrator', result['blocked'])
+        self.assertFalse(result['link']['action'] or result['can_undo'])
+        self.assertFalse(pack.review_access(self.company))
+
+    def test_real_holiday_recount_keeps_bookings_and_sends_no_staff_message(self):
+        studio = self.week()
+        from odoo.addons.pb_timeoff.models.hr_leave_approval import ENGINE_APPLY
+
+        pack = self.pack('wf_05')
+        monday = studio._monday() + timedelta(days=42)
+        day = monday + timedelta(days=2)
+        calendar = self.company.resource_calendar_id
+        person = self.env['hr.employee'].with_company(self.company).create(dict(
+            name='Alex', company_id=self.company.id, resource_calendar_id=calendar.id, tz=calendar.tz,
+            work_contact_id=self.env['res.partner'].create(dict(name='Alex', email='alex@example.invalid')).id))
+        kind = self.env['hr.leave.type'].with_company(self.company).create(dict(
+            name='Annual leave', company_id=self.company.id, requires_allocation=True, request_unit='day',
+            leave_validation_type='hr', allocation_validation_type='hr', include_public_holidays_in_duration=False))
+        grant = self.env['hr.leave.allocation'].with_company(self.company).create(dict(
+            name='Annual allowance', employee_id=person.id, holiday_status_id=kind.id, number_of_days=5,
+            allocation_type='regular', date_from=studio._today() - timedelta(days=1)))
+        if grant.state != 'validate':
+            grant.action_approve()
+        leave = self.env['hr.leave'].with_company(self.company).with_context(leave_skip_state_check=True).create(dict(
+            employee_id=person.id, holiday_status_id=kind.id, request_date_from=monday,
+            request_date_to=monday + timedelta(days=4), name='Annual leave'))
+        if leave.state != 'validate':
+            leave.with_context(**{ENGINE_APPLY: True}).action_approve()
+        self.assertEqual((leave.state, leave.number_of_days), ('validate', 5))
+        self.assertTrue(leave.employee_id.work_contact_id)
+        messages = leave.message_ids.ids
+        answer = self.confirm(pack, dict(rows=[dict(name='Midweek break', date=str(day), kind='public')]))
+        self.assertIn('leave', [t['code'] for t in self.review(answer)['confirmations']])
+        # Observe delivery only. The calendar, leave recount, balance checks and
+        # notification policy all run unmodified.
+        with patch.object(type(self.env['mail.thread']), 'message_notify') as notify:
+            saved = self.change(answer)
+            self.assertTrue(saved['can_undo'], saved)
+            self.assertEqual((leave.state, leave.number_of_days), ('validate', 4))
+            self.assertEqual(leave.message_ids.ids, messages)
+            notify.assert_not_called()
+            self.assertEqual(self.change(answer, 'undo')['kind'], 'draft')
+            self.assertEqual((leave.state, leave.number_of_days), ('validate', 5))
+            self.assertEqual(leave.message_ids.ids, messages)
+            notify.assert_not_called()
+
+            # Reproduce a historical reduction after approval, as in the
+            # Time Off holiday-blocker tests. Four days would still exceed two.
+            self.env.flush_all()
+            self.env.cr.execute("UPDATE hr_leave_allocation SET number_of_days = 2 WHERE id = %s", [grant.id])
+            self.env.invalidate_all()
+            failed = self.change(answer)
+            self.assertTrue(failed['save_failed'], failed)
+            self.assertRegex(failed['issue'], 'balance|allocation|refuse booked leave')
+            self.assertEqual((leave.state, leave.number_of_days), ('validate', 5))
+            self.assertEqual(leave.message_ids.ids, messages)
+            self.assertEqual(pack.hidden(self.company, answer.value), [False])
+            notify.assert_not_called()
+
     def test_personal_answers_and_files_never_reach_the_reader(self):
         self.week()
         name = 'Alex'

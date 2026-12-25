@@ -21,6 +21,11 @@ class EmployeeRows(RosterTable):
         return super().can_open(company) and (self.env.su or (
             self.env.user.has_group('base.group_system') and self.service(company)._can_edit()))
 
+    def review_access(self, company):
+        if self.model in self.env and not self.env.su and not self.env.user.has_group('base.group_system'):
+            return _('Ask a Settings administrator to check this answer.')
+        return super().review_access(company)
+
     def _employees(self, company, domain=(), limit=None):
         return self.service(company).env['hr.employee'].sudo().search([
             ('company_id', '=', company.id), ('active', '=', True), *domain], order='name, id', limit=limit)
@@ -52,7 +57,25 @@ class EmployeeRows(RosterTable):
                 raise UserError(_('Departments — choose each department once.'))
             names = [_name(n, _('Named people')) for n in people]
             result.append(dict(audience=audience, departments=ids, people=names, **self._setting(row, options)))
+        self._check_departments(result, options['departments'])
         return dict(rows=result)
+
+    def _check_departments(self, rows, names):
+        # Check the hierarchy without looking up or exposing any employees.
+        selected = {}
+        for index, row in enumerate(rows):
+            for ident in row['departments']:
+                if ident in selected:
+                    raise UserError(_('Choose %s in only one row.', names[ident]))
+                selected[ident] = index
+        if len(set(selected.values())) < 2:
+            return
+        departments = self.env['hr.department'].sudo().browse(list(selected))
+        for child in departments:
+            for parent in map(int, child.parent_path.strip('/').split('/')[:-1]):
+                if parent in selected and selected[parent] != selected[child.id]:
+                    raise UserError(_('%(parent)s already includes %(child)s. Choose them in one row only.',
+                                      parent=names[parent], child=names[child.id]))
 
     def _client(self, value):
         return dict(rows=[{k: v for k, v in row.items() if k != 'employee_ids'} for row in self._rows(value)])
@@ -149,6 +172,14 @@ class EmployeeRows(RosterTable):
         ids = self.target_ids(company, payload)
         employees = self._employees(company, [('id', 'in', ids)])
         if len(employees) != len(ids):
+            missing = set(ids) - set(employees.ids)
+            former = self.env['hr.employee'].sudo().with_context(active_test=False).search([
+                ('company_id', '=', company.id), ('id', 'in', list(missing))], limit=1)
+            name = former.name or next((name for row in payload['rows']
+                                        for name, ident in zip(row['people'], row['employee_ids'])
+                                        if ident in missing), False)
+            if name:
+                raise UserError(_('%s is no longer on the active staff list for this company.', name))
             raise UserError(_('Named people — check that everyone still works here.'))
         return self._state(company, employees.sorted('id'))
 

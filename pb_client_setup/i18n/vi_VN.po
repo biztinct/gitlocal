@@ -23610,3 +23610,30 @@ msgstr "Nội dung bạn viết đã được lưu. Hãy điền bảng hoặc g
 #: code:addons/pb_client_setup/controllers/answers.py:0
 msgid "Review my message"
 msgstr "Xem lại tin nhắn của tôi"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/roster_people.py:0
+msgid "Ask a Settings administrator to check this answer."
+msgstr "Hãy nhờ quản trị viên có quyền Cài đặt kiểm tra câu trả lời này."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/roster_people.py:0
+#, python-format
+msgid "Choose %s in only one row."
+msgstr "Chỉ chọn %s ở một dòng."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/roster_people.py:0
+#, python-format
+msgid "%(parent)s already includes %(child)s. Choose them in one row only."
+msgstr "%(parent)s đã bao gồm %(child)s. Chỉ chọn hai bộ phận này ở cùng một dòng."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/roster_people.py:0
+#, python-format
+msgid "%s is no longer on the active staff list for this company."
+msgstr "%s không còn trong danh sách nhân viên đang làm việc tại công ty này."

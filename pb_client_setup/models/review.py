@@ -281,12 +281,15 @@ class Review(models.Model):
             payload = (pack.saved_payload(company, answer.value or {}, reviewed) if saved else
                        pack.review_payload(company, answer.value or {}, reviewed))
             info = pack.compare(company, payload)
-            if saved and snapshot.get('value') is not None:
+            if saved and (snapshot.get('value') is not None or
+                          (pack.name == 'week_people' and snapshot.get('already'))):
                 info['blocked'] = pack.undo_blocked(company, payload)
         except AccessError:
             raise
         except UserError as exc:
-            if row.get('can_rematch'):
+            # Rechecking a saved assignment as a new one would hide the
+            # staff problem behind the start-date rule.
+            if row.get('can_rematch') or (saved and pack.name in ('week_people', 'late_groups')):
                 row.update(blocked=str(exc), undo_available=False)
                 return
             problem = pack.invalid_review(company, answer.value or {})

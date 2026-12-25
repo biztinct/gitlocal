@@ -171,7 +171,12 @@ class SetupAnswers(models.Model):
         if not answer or answer.state != 'answered' or answer.question_id.adapter_key != 'week_people':
             return False
         pack = answer.question_id._pack()
-        return bool(pack and self._saved_roster_answer(answer, pack) and pack.validate(answer.value or {}))
+        if not pack or not self._saved_roster_answer(answer, pack):
+            return False
+        if pack.model not in self.env:
+            return True
+        today = str(pack.service(self.company_id)._today())
+        return any(row.get('date_from') and row['date_from'] < today for row in answer.value.get('rows', []))
 
     @api.model
     def _save_answer(self, key, revision, action, payload=None, *, locked_scope=None):
@@ -503,10 +508,13 @@ class SetupAnswers(models.Model):
                         'guided_input': guided, 'revision': edit.revision + 1})
             row = answer
         else:
-            if (edit and pack.equal(pack.clean(value), pack.from_answer(answer.value))
-                    and (not clarification or clarification == answer.clarification)):
-                edit.unlink()
-                return answer
+            if edit and (not clarification or clarification == answer.clarification):
+                # Saved roster rows were cleaned at confirmation. Their shifts or
+                # departments may no longer be available for a new submission.
+                previous = answer.value if plan._saved_roster_answer(answer, pack) else pack.from_answer(answer.value)
+                if pack.equal(pack.clean(value), previous):
+                    edit.unlink()
+                    return answer
             row = self._save_answer(key, revision, 'confirm' if action == 'pack_confirm' else 'save', value,
                                     locked_scope=locked_scope)
             row.write({'clarification': clarification, 'clarification_revision': row.revision if clarification else 0,

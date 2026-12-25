@@ -142,6 +142,7 @@ and say what replaced it.
 | CS135 | 2026-12-26 | Limit days off to 31 days per row. Count distinct people on leave and suppress recount messages during guided saves and undos. | Stop the change if it would refuse leave. Identify the date and existing holiday on a clash. |
 | CS136 | 2026-12-26 | Record which overtime version an undo restored. Allow an earlier start while keeping that later version in effect on its original date. | The guided date range is 12 months either side of today. Check dates over two months ahead explicitly. Database, HOOT and Chrome checks pending. |
 | CS137 | 2026-12-26 | Keep unsupported time answers local. Retain the client’s words for an explicit administrator request. Show saved working weeks read-only after their start date. | Correct the pattern and cover pickers, overtime defaults and validation, unavailable choices and review notes. Client and review simulations passed. Database, HOOT and Chrome checks pending. |
+| CS138 | 2026-12-26 | Validate the replacement roster when a shift or department is archived. Keep completed assignments free of new start-date warnings and identify staff who have left. | Name overlapping departments at Submit and explain missing Settings access. Added database tests including an approved leave booking, a real holiday recount and rollback on insufficient allowance. Database run pending. |
 
 ### CS114 — Approval amounts checked against their producers, 24 December 2026
 
