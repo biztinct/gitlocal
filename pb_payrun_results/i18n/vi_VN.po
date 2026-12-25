@@ -325,7 +325,7 @@ msgstr "lương ròng"
 #. odoo-javascript
 #: code:addons/pb_payrun_results/static/src/xml/payrun_results.xml:0
 msgid "of"
-msgstr "của"
+msgstr "trên"
 
 #. module: pb_payrun_results
 #. odoo-python
