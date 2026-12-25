@@ -1177,7 +1177,9 @@ msgstr ""
 
 #. module: pb_form_studio_people
 #. odoo-javascript
+#. odoo-python
 #: code:addons/pb_form_studio_people/static/src/xml/employee_workspace.xml:0
+#: code:addons/pb_form_studio_people/models/premium_section.py:0
 msgid "There are no badges for this employee."
 msgstr ""
 
@@ -1215,4 +1217,40 @@ msgstr ""
 #. odoo-javascript
 #: code:addons/pb_form_studio_people/static/src/xml/employee_workspace.xml:0
 msgid "Reporting line"
+msgstr ""
+
+#. module: pb_form_studio_people
+#. odoo-javascript
+#: code:addons/pb_form_studio_people/static/src/xml/premium_org_chart.xml:0
+msgid "This employee"
+msgstr ""
+
+#. module: pb_form_studio_people
+#. odoo-javascript
+#: code:addons/pb_form_studio_people/static/src/xml/premium_org_chart.xml:0
+msgid "No manager or direct reports recorded."
+msgstr ""
+
+#. module: pb_form_studio_people
+#. odoo-javascript
+#: code:addons/pb_form_studio_people/static/src/xml/premium_org_chart.xml:0
+msgid "Direct and indirect reports"
+msgstr ""
+
+#. module: pb_form_studio_people
+#. odoo-javascript
+#: code:addons/pb_form_studio_people/static/src/xml/premium_org_chart.xml:0
+msgid "Browse direct reports"
+msgstr ""
+
+#. module: pb_form_studio_people
+#. odoo-javascript
+#: code:addons/pb_form_studio_people/static/src/xml/premium_org_chart.xml:0
+msgid "Previous"
+msgstr ""
+
+#. module: pb_form_studio_people
+#. odoo-javascript
+#: code:addons/pb_form_studio_people/static/src/xml/premium_org_chart.xml:0
+msgid "Next"
 msgstr ""

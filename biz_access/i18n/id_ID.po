@@ -344,13 +344,17 @@ msgstr "Rekrutmen"
 
 #. module: biz_access
 #. odoo-python
+#. odoo-javascript
 #: code:addons/biz_access/models/studio_service.py:0
+#: code:addons/biz_access/static/src/js/mini_rail.js:0
 msgid "People"
 msgstr "Karyawan"
 
 #. module: biz_access
 #. odoo-python
+#. odoo-javascript
 #: code:addons/biz_access/models/studio_service.py:0
+#: code:addons/biz_access/static/src/js/mini_rail.js:0
 msgid "Payroll"
 msgstr "Penggajian"
 
@@ -383,3 +387,155 @@ msgstr "Rekrutmen"
 #: code:addons/biz_access/models/studio_service.py:0
 msgid "Candidates, hiring requests, interviews and offers."
 msgstr "Kandidat, permintaan rekrutmen, wawancara, dan penawaran kerja."
+
+#. module: biz_access
+#. odoo-javascript
+#: code:addons/biz_access/static/src/js/access_board.js:0
+msgid "The menu, as %s sees it"
+msgstr "Menu yang dilihat %s"
+
+#. module: biz_access
+#. odoo-javascript
+#: code:addons/biz_access/static/src/js/access_board.js:0
+msgid "Sees all %s entries on the left menu — they are an administrator."
+msgstr "Administrator dapat melihat semua %s entri di menu kiri."
+
+#. module: biz_access
+#. odoo-javascript
+#: code:addons/biz_access/static/src/js/access_board.js:0
+msgid "Sees %s of %s entries on the left menu, plus %s shown locked."
+msgstr "Dapat melihat %s dari %s entri di menu kiri dan %s entri terkunci."
+
+#. module: biz_access
+#. odoo-javascript
+#: code:addons/biz_access/static/src/js/access_board.js:0
+msgid "Sees %s of %s entries on the left menu."
+msgstr "Dapat melihat %s dari %s entri di menu kiri."
+
+#. module: biz_access
+#. odoo-javascript
+#: code:addons/biz_access/static/src/xml/access_studio.xml:0
+msgid "Profiles ·"
+msgstr "Profil ·"
+
+#. module: biz_access
+#. odoo-javascript
+#: code:addons/biz_access/static/src/xml/access_studio.xml:0
+msgid ""
+"Read-only preview of this person's combined access. Expand a module to see "
+"the screens inside it."
+msgstr ""
+"Pratinjau ini hanya menampilkan gabungan hak akses pengguna. Buka modul "
+"untuk melihat halaman di dalamnya."
+
+#. module: biz_access
+#. odoo-javascript
+#: code:addons/biz_access/static/src/xml/access_studio.xml:0
+msgid ""
+"You can manage assignments in this workspace. A central access owner can "
+"inspect this person's full menu and account controls."
+msgstr ""
+"Anda dapat mengatur penugasan di sini. Pengelola akses pusat dapat melihat "
+"seluruh menu dan pengaturan akun pengguna."
+
+#. module: biz_access
+#. odoo-javascript
+#: code:addons/biz_access/static/src/js/mini_rail.js:0
+msgid "%s of %s"
+msgstr "%s dari %s"
+
+#. module: biz_access
+#. odoo-javascript
+#: code:addons/biz_access/static/src/js/mini_rail.js:0
+msgid "They can open this."
+msgstr "Dapat membuka menu ini."
+
+#. module: biz_access
+#. odoo-javascript
+#: code:addons/biz_access/static/src/js/mini_rail.js:0
+msgid "They see this, locked, with a note about what it is."
+msgstr "Menu ini terkunci dengan keterangan."
+
+#. module: biz_access
+#. odoo-javascript
+#: code:addons/biz_access/static/src/js/mini_rail.js:0
+msgid "This is not on their menu at all."
+msgstr "Menu ini tidak terlihat."
+
+#. module: biz_access
+#. odoo-javascript
+#: code:addons/biz_access/static/src/js/mini_rail.js:0
+msgid "Workforce"
+msgstr "Tenaga kerja"
+
+#. module: biz_access
+#. odoo-javascript
+#: code:addons/biz_access/static/src/js/mini_rail.js:0
+msgid "Expenses"
+msgstr "Pengeluaran"
+
+#. module: biz_access
+#. odoo-javascript
+#: code:addons/biz_access/static/src/js/mini_rail.js:0
+msgid "Insights"
+msgstr "Analisis"
+
+#. module: biz_access
+#. odoo-javascript
+#: code:addons/biz_access/static/src/js/mini_rail.js:0
+msgid "Compliance"
+msgstr "Kepatuhan"
+
+#. module: biz_access
+#. odoo-javascript
+#: code:addons/biz_access/static/src/js/mini_rail.js:0
+msgid "Talent"
+msgstr "Talenta"
+
+#. module: biz_access
+#. odoo-javascript
+#: code:addons/biz_access/static/src/js/mini_rail.js:0
+msgid "Operate"
+msgstr "Operasional"
+
+#. module: biz_access
+#. odoo-javascript
+#: code:addons/biz_access/static/src/js/mini_rail.js:0
+msgid "Understand"
+msgstr "Analisis"
+
+#. module: biz_access
+#. odoo-javascript
+#: code:addons/biz_access/static/src/js/mini_rail.js:0
+msgid "Grow"
+msgstr "Pengembangan"
+
+#. module: biz_access
+#. odoo-javascript
+#: code:addons/biz_access/static/src/xml/mini_rail.xml:0
+msgid "they see it"
+msgstr "terlihat"
+
+#. module: biz_access
+#. odoo-javascript
+#: code:addons/biz_access/static/src/xml/mini_rail.xml:0
+msgid "locked, with a note"
+msgstr "terkunci dengan catatan"
+
+#. module: biz_access
+#. odoo-javascript
+#: code:addons/biz_access/static/src/xml/mini_rail.xml:0
+msgid "not on their menu"
+msgstr "tidak ada di menu"
+
+#. module: biz_access
+#. odoo-javascript
+#: code:addons/biz_access/static/src/xml/mini_rail.xml:0
+msgid "select a menu to see its sub-menus"
+msgstr "pilih menu untuk melihat submenu"
+
+#. module: biz_access
+#. odoo-javascript
+#: code:addons/biz_access/static/src/xml/mini_rail.xml:0
+msgid "A miniature of the left menu, showing which entries this opens"
+msgstr "Pratinjau menu kiri dan entri yang dapat dibuka"

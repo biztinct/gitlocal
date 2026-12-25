@@ -1887,3 +1887,9 @@ msgstr ""
 "Danh sách này gồm hợp đồng có thời hạn, thực tập sinh và nhà thầu. Quản trị "
 "viên có thể bật chế độ rà soát hằng đêm. Trong lúc chờ, hãy chạy các bước "
 "hôm nay hoặc bắt đầu xem xét từ thẻ hợp đồng."
+
+#. module: pb_contract_lifecycle
+#. odoo-javascript
+#: code:addons/pb_contract_lifecycle/static/src/xml/contractlife_board.xml:0
+msgid "Where every contract is"
+msgstr "Trạng thái của từng hợp đồng"

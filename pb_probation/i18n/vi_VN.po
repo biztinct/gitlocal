@@ -32,6 +32,7 @@ msgstr "Đóng vì họ sắp nghỉ việc"
 #: code:addons/pb_probation/models/probation_review.py:0
 #: code:addons/pb_probation/models/verdict_approval.py:0
 #: code:addons/pb_probation/models/hr_employee.py:0
+#: model:ir.model.fields.selection,name:pb_probation.selection__hr_employee__pb_probation_state__extended
 msgid "Extended"
 msgstr "Đã gia hạn thử việc"
 
@@ -53,6 +54,7 @@ msgstr "Số tháng làm việc tại công ty"
 #: code:addons/pb_probation/security/verdict_approval_rules.xml:0
 #: code:addons/pb_probation/models/verdict_approval.py:0
 #: code:addons/pb_probation/models/hr_employee.py:0
+#: model:ir.model.fields.selection,name:pb_probation.selection__hr_employee__pb_probation_state__failed
 msgid "Not passed"
 msgstr "Không đạt thử việc"
 
@@ -2478,18 +2480,21 @@ msgstr "- sau khi gia hạn"
 #. module: pb_probation
 #. odoo-python
 #: code:addons/pb_probation/models/hr_employee.py:0
+#: model:ir.model.fields.selection,name:pb_probation.selection__hr_employee__pb_probation_state__in_probation
 msgid "In probation"
 msgstr "Đang thử việc"
 
 #. module: pb_probation
 #. odoo-python
 #: code:addons/pb_probation/models/hr_employee.py:0
+#: model:ir.model.fields.selection,name:pb_probation.selection__hr_employee__pb_probation_state__passed
 msgid "Passed"
 msgstr "Đã qua thử việc"
 
 #. module: pb_probation
 #. odoo-python
 #: code:addons/pb_probation/models/hr_employee.py:0
+#: model:ir.model.fields.selection,name:pb_probation.selection__hr_employee__pb_probation_state__na
 msgid "Not applicable"
 msgstr "Không áp dụng"
 

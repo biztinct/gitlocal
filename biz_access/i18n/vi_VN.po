@@ -1157,6 +1157,7 @@ msgstr "Vai trò"
 #. odoo-python
 #: code:addons/biz_access/static/src/js/access_board.js:0
 #: code:addons/biz_access/models/studio_service.py:0
+#: code:addons/biz_access/static/src/js/mini_rail.js:0
 msgid "People"
 msgstr "Con người"
 
@@ -1321,19 +1322,19 @@ msgstr "Hệ thống này không có menu bên trái."
 #. odoo-javascript
 #: code:addons/biz_access/static/src/js/access_board.js:0
 msgid "Sees all %s entries on the left menu — they are an administrator."
-msgstr "Thấy cả %s mục trên menu bên trái — người này là quản trị viên."
+msgstr "Quản trị viên thấy tất cả %s mục ở trình đơn bên trái."
 
 #. module: biz_access
 #. odoo-javascript
 #: code:addons/biz_access/static/src/js/access_board.js:0
 msgid "Sees %s of %s entries on the left menu, plus %s shown locked."
-msgstr "Thấy %s trên %s mục của menu bên trái, cộng thêm %s mục hiện dạng khóa."
+msgstr "Thấy %s trong số %s mục ở trình đơn bên trái và %s mục bị khóa."
 
 #. module: biz_access
 #. odoo-javascript
 #: code:addons/biz_access/static/src/js/access_board.js:0
 msgid "Sees %s of %s entries on the left menu."
-msgstr "Thấy %s trên %s mục của menu bên trái."
+msgstr "Thấy %s trong số %s mục ở trình đơn bên trái."
 
 #. module: biz_access
 #. odoo-javascript
@@ -1412,7 +1413,7 @@ msgstr "thấy dạng khóa"
 #: code:addons/biz_access/static/src/js/access_board.js:0
 #: code:addons/biz_access/static/src/xml/mini_rail.xml:0
 msgid "not on their menu"
-msgstr "không có trên menu của họ"
+msgstr "không có trên trình đơn"
 
 #. module: biz_access
 #. odoo-javascript
@@ -1720,25 +1721,25 @@ msgstr "Quyền truy cập"
 #. odoo-javascript
 #: code:addons/biz_access/static/src/js/mini_rail.js:0
 msgid "They can open this."
-msgstr "Họ mở được mục này."
+msgstr "Có thể mở mục này."
 
 #. module: biz_access
 #. odoo-javascript
 #: code:addons/biz_access/static/src/js/mini_rail.js:0
 msgid "They see this, locked, with a note about what it is."
-msgstr "Họ thấy mục này ở dạng khóa, kèm ghi chú cho biết đó là gì."
+msgstr "Mục bị khóa kèm ghi chú giải thích."
 
 #. module: biz_access
 #. odoo-javascript
 #: code:addons/biz_access/static/src/js/mini_rail.js:0
 msgid "This is not on their menu at all."
-msgstr "Mục này hoàn toàn không có trên menu của họ."
+msgstr "Mục này không xuất hiện trên trình đơn."
 
 #. module: biz_access
 #. odoo-javascript
 #: code:addons/biz_access/static/src/js/mini_rail.js:0
 msgid "%s of %s"
-msgstr "%s / %s"
+msgstr "%s trên %s"
 
 #. module: biz_access
 #. odoo-javascript
@@ -2670,7 +2671,7 @@ msgstr "Bàn giao"
 #. odoo-javascript
 #: code:addons/biz_access/static/src/xml/mini_rail.xml:0
 msgid "A miniature of the left menu, showing which entries this opens"
-msgstr "Menu bên trái thu nhỏ, cho thấy những mục vai trò này mở ra"
+msgstr "Bản thu nhỏ của trình đơn bên trái cho biết những mục có thể mở"
 
 #. module: biz_access
 #. odoo-javascript
@@ -2682,19 +2683,19 @@ msgstr "Cả nhóm này hiện với họ ở dạng khóa, kèm ghi chú cho bi
 #. odoo-javascript
 #: code:addons/biz_access/static/src/xml/mini_rail.xml:0
 msgid "they see it"
-msgstr "họ thấy được"
+msgstr "nhìn thấy"
 
 #. module: biz_access
 #. odoo-javascript
 #: code:addons/biz_access/static/src/xml/mini_rail.xml:0
 msgid "locked, with a note"
-msgstr "khóa, kèm ghi chú"
+msgstr "bị khóa, có ghi chú"
 
 #. module: biz_access
 #. odoo-javascript
 #: code:addons/biz_access/static/src/xml/mini_rail.xml:0
 msgid "select a menu to see its sub-menus"
-msgstr "chọn một menu để xem các menu con"
+msgstr "chọn một mục để xem các mục con"
 
 #. module: biz_access
 #. odoo-python
@@ -2704,8 +2705,10 @@ msgstr "Chung"
 
 #. module: biz_access
 #. odoo-python
+#. odoo-javascript
 #: code:addons/biz_access/models/access_common.py:0
 #: code:addons/biz_access/models/studio_service.py:0
+#: code:addons/biz_access/static/src/js/mini_rail.js:0
 msgid "Payroll"
 msgstr "Lương"
 
@@ -4409,3 +4412,83 @@ msgstr "Gói lương và thưởng"
 #: code:addons/biz_access/models/studio_service.py:0
 msgid "Pay packages, benefits and one-off awards."
 msgstr "Gói lương, phúc lợi và thưởng một lần."
+
+#. module: biz_access
+#. odoo-javascript
+#: code:addons/biz_access/static/src/js/access_board.js:0
+msgid "The menu, as %s sees it"
+msgstr "Trình đơn hiển thị cho %s"
+
+#. module: biz_access
+#. odoo-javascript
+#: code:addons/biz_access/static/src/xml/access_studio.xml:0
+msgid "Profiles ·"
+msgstr "Hồ sơ quyền ·"
+
+#. module: biz_access
+#. odoo-javascript
+#: code:addons/biz_access/static/src/xml/access_studio.xml:0
+msgid ""
+"Read-only preview of this person's combined access. Expand a module to see "
+"the screens inside it."
+msgstr ""
+"Bản xem trước tổng hợp quyền của người này. Mở rộng một phân hệ để xem các "
+"màn hình bên trong."
+
+#. module: biz_access
+#. odoo-javascript
+#: code:addons/biz_access/static/src/xml/access_studio.xml:0
+msgid ""
+"You can manage assignments in this workspace. A central access owner can "
+"inspect this person's full menu and account controls."
+msgstr ""
+"Bạn có thể phân quyền tại đây. Quản trị viên có thể xem toàn bộ trình đơn và"
+" các thiết lập tài khoản của người này."
+
+#. module: biz_access
+#. odoo-javascript
+#: code:addons/biz_access/static/src/js/mini_rail.js:0
+msgid "Workforce"
+msgstr "Lực lượng lao động"
+
+#. module: biz_access
+#. odoo-javascript
+#: code:addons/biz_access/static/src/js/mini_rail.js:0
+msgid "Expenses"
+msgstr "Chi phí"
+
+#. module: biz_access
+#. odoo-javascript
+#: code:addons/biz_access/static/src/js/mini_rail.js:0
+msgid "Insights"
+msgstr "Phân tích"
+
+#. module: biz_access
+#. odoo-javascript
+#: code:addons/biz_access/static/src/js/mini_rail.js:0
+msgid "Compliance"
+msgstr "Tuân thủ"
+
+#. module: biz_access
+#. odoo-javascript
+#: code:addons/biz_access/static/src/js/mini_rail.js:0
+msgid "Talent"
+msgstr "Nhân tài"
+
+#. module: biz_access
+#. odoo-javascript
+#: code:addons/biz_access/static/src/js/mini_rail.js:0
+msgid "Operate"
+msgstr "Vận hành"
+
+#. module: biz_access
+#. odoo-javascript
+#: code:addons/biz_access/static/src/js/mini_rail.js:0
+msgid "Understand"
+msgstr "Tìm hiểu"
+
+#. module: biz_access
+#. odoo-javascript
+#: code:addons/biz_access/static/src/js/mini_rail.js:0
+msgid "Grow"
+msgstr "Phát triển"

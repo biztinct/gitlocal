@@ -144,6 +144,11 @@ class HrEmployee(models.Model):
                 excluded={name for name, field in self._fields.items()
                           if field.type in ('one2many', 'many2many')
                           and not self.env[field.comodel_name].has_access('read')})
+            if section == 'resume':
+                arch = etree.fromstring(result['arch'])
+                for message in arch.xpath(".//p[normalize-space(text()[1])='There are no badges for this employee.']"):
+                    message.text = self.env._('There are no badges for this employee.')
+                result['arch'] = etree.tostring(arch, encoding='unicode')
             if section == 'job':
                 arch = etree.fromstring(result['arch'])
                 for field in arch.xpath(".//section//field[@name='child_ids'][@widget='hr_org_chart']"):

@@ -747,7 +747,7 @@ msgstr "Thiết lập một lần bằng cách nhập quy tắc từ cơ cấu l
 #. odoo-javascript
 #: code:addons/pb_import/static/src/xml/import.xml:0
 msgid "Where every import batch is"
-msgstr "Trạng thái các đợt nhập dữ liệu"
+msgstr "Tiến độ của từng đợt nhập dữ liệu"
 
 #. module: pb_import
 #. odoo-javascript

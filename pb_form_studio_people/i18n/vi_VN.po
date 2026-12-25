@@ -1188,7 +1188,9 @@ msgstr "Nhân viên này chưa có thông tin về kinh nghiệm."
 
 #. module: pb_form_studio_people
 #. odoo-javascript
+#. odoo-python
 #: code:addons/pb_form_studio_people/static/src/xml/employee_workspace.xml:0
+#: code:addons/pb_form_studio_people/models/premium_section.py:0
 msgid "There are no badges for this employee."
 msgstr "Nhân viên này chưa có huy hiệu."
 
@@ -1227,3 +1229,39 @@ msgstr "Hợp đồng"
 #: code:addons/pb_form_studio_people/static/src/xml/employee_workspace.xml:0
 msgid "Reporting line"
 msgstr "Cấp quản lý"
+
+#. module: pb_form_studio_people
+#. odoo-javascript
+#: code:addons/pb_form_studio_people/static/src/xml/premium_org_chart.xml:0
+msgid "This employee"
+msgstr "Nhân viên này"
+
+#. module: pb_form_studio_people
+#. odoo-javascript
+#: code:addons/pb_form_studio_people/static/src/xml/premium_org_chart.xml:0
+msgid "No manager or direct reports recorded."
+msgstr "Chưa ghi nhận quản lý hoặc nhân viên cấp dưới trực tiếp."
+
+#. module: pb_form_studio_people
+#. odoo-javascript
+#: code:addons/pb_form_studio_people/static/src/xml/premium_org_chart.xml:0
+msgid "Direct and indirect reports"
+msgstr "Nhân viên cấp dưới trực tiếp và gián tiếp"
+
+#. module: pb_form_studio_people
+#. odoo-javascript
+#: code:addons/pb_form_studio_people/static/src/xml/premium_org_chart.xml:0
+msgid "Browse direct reports"
+msgstr "Xem nhân viên cấp dưới trực tiếp"
+
+#. module: pb_form_studio_people
+#. odoo-javascript
+#: code:addons/pb_form_studio_people/static/src/xml/premium_org_chart.xml:0
+msgid "Previous"
+msgstr "Trước"
+
+#. module: pb_form_studio_people
+#. odoo-javascript
+#: code:addons/pb_form_studio_people/static/src/xml/premium_org_chart.xml:0
+msgid "Next"
+msgstr "Tiếp theo"

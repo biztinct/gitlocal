@@ -57,7 +57,7 @@
         <div data-coach="im-pipe">
           <t t-call="pb_import_kit.QuietSteps">
             <t t-set="qSteps" t-value="steps"/>
-            <t t-set="qStepsLabel" t-value="'Where every import batch is'"/>
+            <t t-set="qStepsLabel">Where every import batch is</t>
             <t t-set="qStepPick" t-value="(k) =&gt; this.pickStep(k)"/>
           </t>
         </div>

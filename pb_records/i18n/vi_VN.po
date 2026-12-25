@@ -2364,3 +2364,45 @@ msgstr "Các cách xuất khác"
 #: code:addons/pb_records/static/src/xml/records_desk.xml:0
 msgid "Select this person"
 msgstr "Chọn người này"
+
+#. module: pb_records
+#. odoo-python
+#: code:addons/pb_records/models/pb_records_desk.py:0
+msgid "Permanent address"
+msgstr "Địa chỉ thường trú"
+
+#. module: pb_records
+#. odoo-python
+#: code:addons/pb_records/models/pb_records_desk.py:0
+msgid "Position reference"
+msgstr "Mã vị trí"
+
+#. module: pb_records
+#. odoo-python
+#: code:addons/pb_records/models/pb_records_desk.py:0
+msgid "Vietnamese Full Name"
+msgstr "Họ tên tiếng Việt"
+
+#. module: pb_records
+#. odoo-python
+#: code:addons/pb_records/models/pb_records_desk.py:0
+msgid "Contract signed on"
+msgstr "Ngày ký hợp đồng"
+
+#. module: pb_records
+#. odoo-python
+#: code:addons/pb_records/models/pb_records_desk.py:0
+msgid "Cost center"
+msgstr "Trung tâm chi phí"
+
+#. module: pb_records
+#. odoo-python
+#: code:addons/pb_records/models/pb_records_desk.py:0
+msgid "Employee Category"
+msgstr "Nhóm nhân viên"
+
+#. module: pb_records
+#. odoo-python
+#: code:addons/pb_records/models/pb_records_desk.py:0
+msgid "Full name"
+msgstr "Họ và tên"

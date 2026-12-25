@@ -21292,7 +21292,7 @@ msgstr "Edit email"
 #. odoo-python
 #: code:addons/pb_hiring/models/comms_p8.py:0
 msgid "Email sent in %(l)s: “%(s)s”."
-msgstr "Email dikirim dalam bahasa %(l)s: “%(s)s”."
+msgstr "Email dikirim dalam %(l)s: “%(s)s”."
 
 #. module: pb_hiring
 #. odoo-python
@@ -25684,7 +25684,7 @@ msgstr "· belum"
 #. odoo-javascript
 #: code:addons/pb_hiring/static/src/xml/hiring_board_p1.xml:0
 msgid "· open"
-msgstr "· terbuka"
+msgstr "· buka"
 
 #. module: pb_hiring
 #. odoo-javascript
@@ -27451,7 +27451,7 @@ msgstr "· dijawab oleh"
 #. odoo-javascript
 #: code:addons/pb_hiring/static/src/xml/hiring_board_p1.xml:0
 msgid "· applied in"
-msgstr "· melamar dalam bahasa"
+msgstr "· melamar dalam"
 
 #. module: pb_hiring
 #. odoo-javascript
@@ -42404,7 +42404,7 @@ msgstr "Email dalam bahasa Inggris masuk antrean: “%(s)s”. Email “%(n)s”
 #. odoo-python
 #: code:addons/pb_hiring/models/comms_p8.py:0
 msgid "Email queued in %(l)s: “%(s)s”."
-msgstr "Email dalam bahasa %(l)s masuk antrean: “%(s)s”."
+msgstr "Email dalam %(l)s masuk antrean: “%(s)s”."
 
 #. module: pb_hiring
 #. odoo-python

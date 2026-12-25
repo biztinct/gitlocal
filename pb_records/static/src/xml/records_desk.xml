@@ -201,7 +201,7 @@
           <t t-esc="exportLabel"/>
         </button>
         <button type="button" class="pbim-btn ghost rd-export-more"
-                t-att-title="'More ways to export'"
+                title="More ways to export"
                 t-on-click.stop="toggle">
           <t t-out="ic('chevronDown',13)"/>
         </button>
