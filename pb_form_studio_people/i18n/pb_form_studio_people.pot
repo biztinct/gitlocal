@@ -1191,25 +1191,33 @@ msgstr ""
 
 #. module: pb_form_studio_people
 #. odoo-javascript
+#. odoo-python
 #: code:addons/pb_form_studio_people/static/src/xml/employee_workspace.xml:0
+#: code:addons/pb_form_studio_people/models/premium_section.py:0
 msgid "Read a badge"
 msgstr ""
 
 #. module: pb_form_studio_people
 #. odoo-javascript
+#. odoo-python
 #: code:addons/pb_form_studio_people/static/src/xml/employee_workspace.xml:0
+#: code:addons/pb_form_studio_people/models/premium_section.py:0
 msgid "Monthly Hours"
 msgstr ""
 
 #. module: pb_form_studio_people
 #. odoo-javascript
+#. odoo-python
 #: code:addons/pb_form_studio_people/static/src/xml/employee_workspace.xml:0
+#: code:addons/pb_form_studio_people/models/premium_section.py:0
 msgid "Payslip"
 msgstr ""
 
 #. module: pb_form_studio_people
 #. odoo-javascript
+#. odoo-python
 #: code:addons/pb_form_studio_people/static/src/xml/employee_workspace.xml:0
+#: code:addons/pb_form_studio_people/models/premium_section.py:0
 msgid "Contracts"
 msgstr ""
 
@@ -1253,4 +1261,34 @@ msgstr ""
 #. odoo-javascript
 #: code:addons/pb_form_studio_people/static/src/xml/premium_org_chart.xml:0
 msgid "Next"
+msgstr ""
+
+#. module: pb_form_studio_people
+#. odoo-python
+#: code:addons/pb_form_studio_people/models/premium_section.py:0
+msgid "Record actions"
+msgstr ""
+
+#. module: pb_form_studio_people
+#. odoo-python
+#: code:addons/pb_form_studio_people/models/premium_section.py:0
+msgid "Contract Overview"
+msgstr ""
+
+#. module: pb_form_studio_people
+#. odoo-python
+#: code:addons/pb_form_studio_people/models/premium_section.py:0
+msgid "Contract"
+msgstr ""
+
+#. module: pb_form_studio_people
+#. odoo-python
+#: code:addons/pb_form_studio_people/models/premium_section.py:0
+msgid "RFID/Badge Number"
+msgstr ""
+
+#. module: pb_form_studio_people
+#. odoo-python
+#: code:addons/pb_form_studio_people/models/premium_section.py:0
+msgid "Overtime Ruleset"
 msgstr ""

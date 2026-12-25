@@ -539,3 +539,9 @@ msgstr "pilih menu untuk melihat submenu"
 #: code:addons/biz_access/static/src/xml/mini_rail.xml:0
 msgid "A miniature of the left menu, showing which entries this opens"
 msgstr "Pratinjau menu kiri dan entri yang dapat dibuka"
+
+#. module: biz_access
+#. odoo-javascript
+#: code:addons/biz_access/static/src/js/access_board.js:0
+msgid "No roles"
+msgstr "Belum ada peran"

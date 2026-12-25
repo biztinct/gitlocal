@@ -1202,25 +1202,33 @@ msgstr "Kỹ năng và chứng chỉ"
 
 #. module: pb_form_studio_people
 #. odoo-javascript
+#. odoo-python
 #: code:addons/pb_form_studio_people/static/src/xml/employee_workspace.xml:0
+#: code:addons/pb_form_studio_people/models/premium_section.py:0
 msgid "Read a badge"
-msgstr "Đọc thẻ"
+msgstr "Quét thẻ"
 
 #. module: pb_form_studio_people
 #. odoo-javascript
+#. odoo-python
 #: code:addons/pb_form_studio_people/static/src/xml/employee_workspace.xml:0
+#: code:addons/pb_form_studio_people/models/premium_section.py:0
 msgid "Monthly Hours"
 msgstr "Số giờ trong tháng"
 
 #. module: pb_form_studio_people
 #. odoo-javascript
+#. odoo-python
 #: code:addons/pb_form_studio_people/static/src/xml/employee_workspace.xml:0
+#: code:addons/pb_form_studio_people/models/premium_section.py:0
 msgid "Payslip"
 msgstr "Phiếu lương"
 
 #. module: pb_form_studio_people
 #. odoo-javascript
+#. odoo-python
 #: code:addons/pb_form_studio_people/static/src/xml/employee_workspace.xml:0
+#: code:addons/pb_form_studio_people/models/premium_section.py:0
 msgid "Contracts"
 msgstr "Hợp đồng"
 
@@ -1265,3 +1273,33 @@ msgstr "Trước"
 #: code:addons/pb_form_studio_people/static/src/xml/premium_org_chart.xml:0
 msgid "Next"
 msgstr "Tiếp theo"
+
+#. module: pb_form_studio_people
+#. odoo-python
+#: code:addons/pb_form_studio_people/models/premium_section.py:0
+msgid "Record actions"
+msgstr "Thao tác với hồ sơ"
+
+#. module: pb_form_studio_people
+#. odoo-python
+#: code:addons/pb_form_studio_people/models/premium_section.py:0
+msgid "Contract Overview"
+msgstr "Tổng quan hợp đồng"
+
+#. module: pb_form_studio_people
+#. odoo-python
+#: code:addons/pb_form_studio_people/models/premium_section.py:0
+msgid "Contract"
+msgstr "Hợp đồng"
+
+#. module: pb_form_studio_people
+#. odoo-python
+#: code:addons/pb_form_studio_people/models/premium_section.py:0
+msgid "RFID/Badge Number"
+msgstr "Mã thẻ RFID"
+
+#. module: pb_form_studio_people
+#. odoo-python
+#: code:addons/pb_form_studio_people/models/premium_section.py:0
+msgid "Overtime Ruleset"
+msgstr "Bộ quy tắc làm thêm giờ"
