@@ -28,7 +28,7 @@
     <html t-att-lang="lang.replace('_','-')">
       <head><meta charset="utf-8"/><meta name="viewport" content="width=device-width, initial-scale=1"/>
         <title t-out="page_title"/><t t-call-assets="pb_client_setup.assets_welcome" t-js="false"/>
-        <script type="module" src="/pb_client_setup/static/src/answers_page.js?v=14.3.0"></script>
+        <script type="module" src="/pb_client_setup/static/src/answers_page.js?v=14.3.1"></script>
       </head>
       <body class="pbim pbgs cs-welcome cs-answers" t-att-data-reader="reader_id" t-att-data-plan="plan.id"
             t-att-data-question="current.id or ''" t-att-data-help-keys="help_keys"
@@ -178,8 +178,8 @@
                 <div t-if="not route_table" class="cs-upload">
                   <label class="cs-link"><t t-out="pack_labels['attach']"/><input class="cs-file-input" data-upload="" type="file"/></label>
                   <ul data-files=""><li t-foreach="files" t-as="file" t-out="file.name"/></ul>
-                  <button t-if="files" type="button" data-pack-read-files="" class="cs-link" t-att-disabled="bool(read_reason)" t-out="pack_labels['read_files']"/>
-                  <small t-if="files and read_reason" t-out="read_reason"/>
+                  <button t-if="files and not local_only" type="button" data-pack-read-files="" class="cs-link" t-att-disabled="bool(read_reason)" t-out="pack_labels['read_files']"/>
+                  <small t-if="files and not local_only and read_reason" t-out="read_reason"/>
                 </div>
                 <div data-pack-words-box="">
                   <label><t t-out="pack_labels['words']"/><textarea data-pack-words="" rows="3" maxlength="12000"/></label>

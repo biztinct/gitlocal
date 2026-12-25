@@ -5043,3 +5043,113 @@ msgstr "1 pengajuan cuti pada tanggal-tanggal ini telah dihitung ulang."
 #: code:addons/pb_workforce_setup/models/holidays.py:0
 msgid "%s leave requests over these dates were re-counted."
 msgstr "%s pengajuan cuti pada tanggal-tanggal ini telah dihitung ulang."
+
+#. module: pb_workforce_setup
+#. odoo-python
+#: code:addons/pb_workforce_setup/models/clocks.py:0
+msgid "%s clocks have no recent contact"
+msgstr "%s mesin absensi sudah lama tidak terhubung"
+
+#. module: pb_workforce_setup
+#. odoo-python
+#: code:addons/pb_workforce_setup/models/clocks.py:0
+msgid "1 clock has no recent contact"
+msgstr "1 mesin absensi sudah lama tidak terhubung"
+
+#. module: pb_workforce_setup
+#. odoo-javascript
+#: code:addons/pb_workforce_setup/static/src/xml/setup_studio.xml:0
+msgid "Choose a country of work, review standard holidays and add company days off in Workforce settings."
+msgstr "Pilih negara tempat bekerja, periksa hari libur resmi, dan tambahkan hari libur perusahaan di pengaturan Tenaga Kerja."
+
+#. module: pb_workforce_setup
+#. odoo-javascript
+#: code:addons/pb_workforce_setup/static/src/xml/setup_studio.xml:0
+msgid "First unpaid break ("
+msgstr "Istirahat pertama tanpa upah ("
+
+#. module: pb_workforce_setup
+#. odoo-javascript
+#: code:addons/pb_workforce_setup/static/src/xml/setup_studio.xml:0
+msgid "Holiday calendars"
+msgstr "Kalender hari libur"
+
+#. module: pb_workforce_setup
+#. odoo-javascript
+#: code:addons/pb_workforce_setup/static/src/xml/setup_studio.xml:0
+msgid "Open holiday calendars"
+msgstr "Buka kalender hari libur"
+
+#. module: pb_workforce_setup
+#. odoo-javascript
+#: code:addons/pb_workforce_setup/static/src/js/preview_panel.js:0
+msgid "Paid grace credits %(hours)s. Actual punch times and lateness are retained."
+msgstr "Masa toleransi berbayar menambahkan %(hours)s. Waktu absensi sebenarnya dan catatan keterlambatan tetap disimpan."
+
+#. module: pb_workforce_setup
+#. odoo-javascript
+#: code:addons/pb_workforce_setup/static/src/xml/setup_studio.xml:0
+msgid "Pay the missed minutes; keep the late-arrival record"
+msgstr "Bayar menit yang terlewat dan simpan catatan keterlambatan"
+
+#. module: pb_workforce_setup
+#. odoo-python
+#: code:addons/pb_workforce_setup/models/rules.py:0
+msgid "Second break minutes must be a number."
+msgstr "Durasi istirahat kedua harus berupa angka dalam menit."
+
+#. module: pb_workforce_setup
+#. odoo-javascript
+#: code:addons/pb_workforce_setup/static/src/xml/setup_studio.xml:0
+msgid "Second unpaid break (part of the total break set in Shifts):"
+msgstr "Istirahat kedua tanpa upah (bagian dari total waktu istirahat yang diatur di Sif):"
+
+#. module: pb_workforce_setup
+#. odoo-javascript
+#: code:addons/pb_workforce_setup/static/src/xml/setup_studio.xml:0
+msgid "Split the unpaid break into two"
+msgstr "Bagi waktu istirahat tanpa upah menjadi dua"
+
+#. module: pb_workforce_setup
+#. odoo-javascript
+#. odoo-python
+#: code:addons/pb_workforce_setup/models/rules.py:0
+#: code:addons/pb_workforce_setup/static/src/js/step_rules.js:0
+msgid "The second break must fit within the total unpaid break set in Shifts."
+msgstr "Durasi istirahat kedua tidak boleh melebihi total waktu istirahat tanpa upah yang diatur di Sif."
+
+#. module: pb_workforce_setup
+#. odoo-python
+#: code:addons/pb_workforce_setup/models/rules.py:0
+msgid "The second unpaid break must fit inside the shift."
+msgstr "Istirahat kedua tanpa upah harus berada dalam jam sif."
+
+#. module: pb_workforce_setup
+#. odoo-python
+#: code:addons/pb_workforce_setup/models/rules.py:0
+msgid "The two unpaid breaks must not overlap."
+msgstr "Kedua waktu istirahat tanpa upah tidak boleh bertumpang tindih."
+
+#. module: pb_workforce_setup
+#. odoo-python
+#: code:addons/pb_workforce_setup/models/holidays.py:0
+msgid "This change would refuse booked leave. Check leave balances first."
+msgstr "Perubahan ini akan menyebabkan cuti yang sudah dipesan ditolak. Periksa saldo cuti dahulu."
+
+#. module: pb_workforce_setup
+#. odoo-javascript
+#: code:addons/pb_workforce_setup/static/src/js/step_rules.js:0
+msgid "Unpaid breaks must fit inside the shift and must not overlap."
+msgstr "Waktu istirahat tanpa upah harus berada dalam jam sif dan tidak boleh bertumpang tindih."
+
+#. module: pb_workforce_setup
+#. odoo-javascript
+#: code:addons/pb_workforce_setup/static/src/xml/setup_studio.xml:0
+msgid "min) starts at"
+msgstr "menit) mulai pukul"
+
+#. module: pb_workforce_setup
+#. odoo-javascript
+#: code:addons/pb_workforce_setup/static/src/xml/setup_studio.xml:0
+msgid "minutes (0 = none)."
+msgstr "menit (0 = tidak ada)."

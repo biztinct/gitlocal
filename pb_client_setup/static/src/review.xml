@@ -28,6 +28,7 @@
                       t-on-click="() => this.load('update', false, state.checked)"><t t-out="icon('check')"/> <t t-esc="updateLabel"/></button>
             </div>
           </section>
+          <p t-if="selectable.length and !state.checked.length and !readOnly" class="pbgs-hint">Select at least one answer first.</p>
           <p t-if="state.data.live" class="pbgs-hint pbgs-hint--warn">This company is already live. Make changes in Settings.</p>
           <p t-elif="!state.data.admin" class="pbgs-hint">Only a platform administrator can update settings.</p>
           <div t-if="state.data.batch_summary" t-att-class="state.data.batch_summary.not_saved ? 'pbgs-hint pbgs-hint--warn' : 'pbgs-hint'" role="status">
@@ -45,7 +46,7 @@
             <h2>Drafts that need your check</h2>
             <div t-foreach="packDrafts" t-as="row" t-key="row.id" class="cs-draft-item">
               <div class="cs-draft-row">
-                <input t-if="!readOnly" t-att-disabled="state.busy" type="checkbox" t-att-checked="state.checked.includes(row.id)" t-on-change="ev => this.toggle(row.id, ev.target.checked)" t-att-aria-label="row.question_name"/>
+                <input t-if="!readOnly and !row.read_only" t-att-disabled="state.busy" type="checkbox" t-att-checked="state.checked.includes(row.id)" t-on-change="ev => this.toggle(row.id, ev.target.checked)" t-att-aria-label="row.question_name"/>
                 <div><b t-esc="row.question_name"/><p class="cs-sentence" t-esc="row.summary || row.text"/>
                   <p t-if="row.blocked || row.batch_reason || row.issue" class="cs-sentence" t-esc="row.blocked || row.batch_reason || row.issue"/></div>
                 <div class="pbgs-col"><span t-if="row.save_failed and !row.blocked" class="pbgs-chip pbgs-chip--warn">Could not save</span>
@@ -243,6 +244,8 @@
         <p class="cs-sentence" t-esc="row.words"/>
       </div>
       <small><t t-esc="row.answered_by"/> · <t t-esc="row.answered_at"/></small>
+      <button t-if="row.can_rematch and !readOnly" class="pbgs-btn" t-att-disabled="locked"
+              t-on-click="() => this.load('rematch_people', row.id)">Choose the people again</button>
       <div t-if="row.people_to_choose?.length and !readOnly and !row.needs_confirmation" class="pbgs-card pbgs-pad pbgs-col cs-match">
         <h3>Choose the people the client meant</h3>
         <div class="pbgs-col" t-foreach="row.people_to_choose" t-as="person" t-key="person.index">
@@ -263,6 +266,7 @@
             <p t-if="match.id == state.people[person.index] and match.needs_permission" t-esc="match.needs_permission"/>
           </t>
         </div>
+        <p class="pbgs-hint" t-if="row.people_to_choose.some(p => !state.people[p.index])">Choose one employee for each name first.</p>
         <button class="pbgs-btn" t-att-disabled="locked || row.people_to_choose.some(p => !state.people[p.index])" t-on-click="() => this.resolvePeople(row)">Use these people in the draft</button>
       </div>
       <div t-if="row.value and !row.blocked and !['approval_holders', 'approval_cover'].includes(row.pack)" class="pbgs-card pbgs-pad pbgs-col cs-example-review">
@@ -279,6 +283,7 @@
           <label t-elif="field.type === 'choice'"><t t-esc="field.label"/><select t-model="state.example[field.key]"><option value="">Choose one</option><option t-foreach="Object.entries(field.choices)" t-as="choice" t-key="choice[0]" t-att-value="choice[0]" t-esc="choice[1]"/></select></label>
           <label t-elif="field.type === 'number'"><t t-esc="field.label"/><input type="number" t-att-min="field.min" t-att-max="field.max" t-att-step="field.step || 1" t-model.number="state.example[field.key]"/></label>
         </t>
+        <p t-if="exampleIncomplete(row)" class="pbgs-hint">Fill in the required example fields first.</p>
         <button class="pbgs-btn" t-att-disabled="state.busy || exampleIncomplete(row)" t-on-click="() => this.tryExample(row)">Run it</button>
         <p t-if="state.checkError and state.errorArea === 'example'" t-ref="exampleError" tabindex="-1" role="alert" class="pbgs-hint pbgs-hint--warn" t-esc="state.checkError"/>
         <p t-if="state.result" role="status" class="cs-sentence" t-esc="state.result"/>
@@ -307,7 +312,7 @@
           <t t-if="row.confirmations.length > 1">Tick the boxes above first.</t>
           <t t-else="">Tick the box above first.</t>
         </span>
-        <button t-if="row.kind === 'draft' and !readOnly" class="pbgs-btn" t-att-disabled="state.busy" t-on-click="() => this.load('send_back', row.id)">Send back to the client</button>
+        <button t-if="row.kind === 'draft' and !readOnly and !row.read_only" class="pbgs-btn" t-att-disabled="state.busy" t-on-click="() => this.load('send_back', row.id)">Send back to the client</button>
         <button t-if="row.link.action" class="cs-link" t-on-click="() => this.open(row)">Open in settings <t t-out="icon('arrow', 14)"/></button>
       </div>
       <p t-if="state.checkError and state.errorArea === 'action'" t-ref="actionError" tabindex="-1" role="alert" class="pbgs-hint pbgs-hint--warn" t-esc="state.checkError"/>

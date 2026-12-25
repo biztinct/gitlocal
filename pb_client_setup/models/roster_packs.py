@@ -46,7 +46,13 @@ class RosterTable(TimeAnswer, TimeChecks, Pack):
         return self.env[self.model].with_context(allowed_company_ids=company.ids)
 
     def can_open(self, company, payload=None):
-        return self.model in self.env and (self.env.su or self.service(company)._can_read())
+        return self.model in self.env and (self.env.su or (
+            self.service(company)._can_read() and self._has_access(self.service(company).env['hr.shift.planning'], 'read')))
+
+    def review_access(self, company):
+        if self.model in ('pb.workforce.setup', 'pb.shift.patterns') and self.model in self.env and not self.can_open(company):
+            return _('Ask an attendance manager to check this answer.')
+        return super().review_access(company)
 
     def save_access(self, company, payload, undo=False):
         if not self.can_open(company) or not self.service(company)._can_edit():
@@ -111,6 +117,8 @@ class RosterTable(TimeAnswer, TimeChecks, Pack):
     def compare(self, company, payload):
         result = super().compare(company, payload)
         result['revision_key'] = _revision(self.hidden(company, payload))
+        if result['before'] is not None:
+            result['before_lines'] = self.before_lines(company, payload, result['before'])
         return result
 
 
@@ -121,9 +129,26 @@ class NamedRows(RosterTable):
         rows = self._rows(payload)
         options = self.choices(self.env.company)
         cleaned = [self._clean(r, options) for r in rows]
-        if len({self._key(r) for r in cleaned}) != len(rows):
-            raise UserError(_('Use a separate row for each setting. Remove the repeated row.'))
+        seen = set()
+        for row in cleaned:
+            key = self._key(row)
+            if key in seen:
+                if self.name == 'days_off':
+                    raise UserError(_('%s appears twice. List each day once.', key))
+                raise UserError(_('Use a separate row for each setting. Remove the repeated row.'))
+            seen.add(key)
         return dict(rows=cleaned)
+
+    def before_lines(self, company, payload, before):
+        previous = {self._key(r): r for r in before['rows']}
+        if len(previous) == len(payload['rows']):
+            return self.lines(before, company)
+        result = []
+        for row in payload['rows']:
+            old = previous.get(self._key(row))
+            lines = self.lines(dict(rows=[old or row]), company)
+            result.extend(lines if old else [(lines[0][0], _('Not set yet'))])
+        return result
 
     def invalid_review(self, company, value):
         try:
@@ -238,8 +263,8 @@ class PatternRows(NamedRows):
                 continue
             count = len({m['employee_id'] for m in state['members'] if not m['date_to'] or m['date_to'] >= today})
             if count:
-                message = (_('%s — one person follows this rotation. Their planned shifts will change.', row['name'])
-                           if count == 1 else _('%(name)s — %(count)s people follow this rotation. Their planned shifts will change.',
+                message = (_('%s — one person follows this rotation. Future plans will use this rotation. Existing shifts stay as they are.', row['name'])
+                           if count == 1 else _('%(name)s — %(count)s people follow this rotation. Future plans will use this rotation. Existing shifts stay as they are.',
                                                name=row['name'], count=count))
                 ticks.append(dict(code='people%s' % i, message=message))
         return ticks
@@ -388,6 +413,19 @@ class ScheduleRows(NamedRows):
     def later(self, company):
         return False if self._departments(company) else _later(_('Add departments before setting up the schedule.'))
 
+    def client_steps(self, payload):
+        steps = super().client_steps(payload)
+        company = self.env.company
+        # Client plans are already scoped to the assigned question and company.
+        # Only formatted current values go to the browser, never record ids.
+        if self.model in self.env and (self.env.su or self.can_open(company)):
+            records = self.service(company).search([('company_id', '=', company.id)])
+            rows = [dict({key: rec[key].id if key.endswith('_id') else str(rec[key]) if rec[key] else False
+                          for key in self.dimensions}, **{self.measure: rec[self.measure]}) for rec in records]
+            if rows:
+                steps[0]['choices']['current_lines'] = self.lines(dict(rows=rows), company)
+        return steps
+
     def _grid(self, company):
         return self.service(company).env['hr.shift.planning.grid']
 
@@ -503,7 +541,7 @@ class DaysOff(NamedRows):
         return False
 
     def choices(self, company):
-        return dict(country=company.country_id.name or '', kinds=dict(
+        return dict(country=company.country_id.name or '', range_help=_('Choose up to 31 days in each row.'), kinds=dict(
             public=_('Public holiday'), company=_('Company day off'), collective=_('Collective leave')))
 
     def _key(self, row):
@@ -516,6 +554,8 @@ class DaysOff(NamedRows):
         last = _day(row.get('date_to') or row.get('date'), _('Last day'))
         if last < first or first.year < 2000 or last.year > 2200:
             raise UserError(_('Choose dates in order, from 2000 to 2200.'))
+        if (last - first).days >= 31:
+            raise UserError(_('Choose up to 31 days in each row.'))
         if not isinstance(row.get('kind'), str) or row['kind'] not in options['kinds']:
             raise UserError(_('Choose a public holiday, a company day off or collective leave.'))
         return dict(name=_name(row.get('name'), _('Day off')), date=str(first), date_to=str(last), kind=row['kind'])
@@ -523,8 +563,9 @@ class DaysOff(NamedRows):
     def clean(self, payload):
         value = super().clean(payload)
         rows = sorted(value['rows'], key=self._key)
-        if any(a['date_to'] >= b['date'] for a, b in zip(rows, rows[1:])):
-            raise UserError(_('The days off overlap. List each day once.'))
+        for a, b in zip(rows, rows[1:]):
+            if a['date_to'] >= b['date']:
+                raise UserError(_('%s appears twice. List each day once.', b['date']))
         return value
 
     def _target(self, company):
@@ -549,17 +590,19 @@ class DaysOff(NamedRows):
             start, end = holidays._row_days(leave)
             if start <= last and end >= first:
                 if (start, end, leave.name, leave.pb_holiday_kind or 'public') != (first, last, row['name'], row['kind']):
-                    raise UserError(_('A different day off already covers these dates. Check Holidays first.'))
+                    raise UserError(_('%(day)s is already covered by %(name)s. Check Holidays first.',
+                                      day=str(max(start, first)), name=leave.name or _('Day off')))
                 hits.append(leave)
         if not hits:
             return False
-        if {r.calendar_id.id for r in hits} != set(cals.ids) or len(hits) != len(cals):
-            raise UserError(_('These days off differ between working calendars. Check Holidays first.'))
+        if not (len(hits) == 1 and not hits[0].calendar_id) and (
+                {r.calendar_id.id for r in hits} != set(cals.ids) or len(hits) != len(cals)):
+            raise UserError(_('%s differs between working calendars. Check Holidays first.', row['date']))
         return dict(ids=[r.id for r in hits], value=row, calendars=[r.calendar_id.id for r in hits],
                     times=[[str(r.date_from), str(r.date_to)] for r in hits])
 
     def _put(self, company, row, old):
-        result = self.service(company).add_day_off(row['date'], row['name'], row['kind'], row['date_to'])
+        result = self.service(company)._guided_holidays().add_day_off(row['date'], row['name'], row['kind'], row['date_to'])
         return sorted(self._checked(result)['ids'])
 
     def _remove(self, company, state):
@@ -567,14 +610,17 @@ class DaysOff(NamedRows):
         rows = holidays.env['resource.calendar.leaves'].browse(state['ids'])
         if any(set(holidays._siblings(r).ids) - set(rows.ids) for r in rows):
             raise UserError(_('The days off have changed. Check Holidays first.'))
-        self._checked(self.service(company).remove_days_off(rows.ids))
+        self._checked(self.service(company)._guided_holidays().remove_days_off(rows.ids))
 
     def _impact(self, company, rows, undo=False):
         if not rows:
             return []
         holidays, cals = self._target(company)
         ranges = [self._range(r) for r in rows]
-        leaves = holidays._recount(company, cals, ranges, check_balance=False)['leaves']
+        bounds = [(cal.id, holidays._bounds(a, b, holidays._tz(cal, company))) for cal in cals for a, b in ranges]
+        domain = holidays.env['resource.calendar.leaves']._get_domain([
+            dict(company_id=company.id, date_from=start, date_to=end) for cal_id, (start, end) in bounds])
+        people = len(holidays.env['hr.leave'].search(domain).employee_id) if bounds else 0
         studio = self.service(company)
         shifts = studio.env['hr.shift.planning']
         count = 0
@@ -583,7 +629,6 @@ class DaysOff(NamedRows):
                 ('pb_day_kind', '=' if undo else '!=', 'holiday'),
                 ('date', '>=', min(a for a, b in ranges) - timedelta(days=1)),
                 ('date', '<=', max(b for a, b in ranges) + timedelta(days=1))])
-            bounds = [(cal.id, holidays._bounds(a, b, holidays._tz(cal, company))) for cal in cals for a, b in ranges]
             grid = studio.env['hr.shift.planning.grid']
             for shift in planned:
                 emp = shift.employee_id
@@ -601,9 +646,11 @@ class DaysOff(NamedRows):
                 message = (_('One planned shift will become a holiday shift.') if count == 1 else
                            _('%s planned shifts will become holiday shifts.', count))
             ticks.append(dict(code='shifts', message=message))
-        if leaves:
-            ticks.append(dict(code='leave', message=_('One leave request will be counted again.') if leaves == 1 else
-                              _('%s leave requests will be counted again.', leaves)))
+        if people:
+            message = (_('One person has leave booked on these dates. Their leave will be counted again. No message will be sent.')
+                       if people == 1 else
+                       _('%s people have leave booked on these dates. Their leave will be counted again. No message will be sent.', people))
+            ticks.append(dict(code='leave', message=message))
         return ticks
 
     def confirmation(self, payload, company):

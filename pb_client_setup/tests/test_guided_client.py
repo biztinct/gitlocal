@@ -680,7 +680,10 @@ class TestGuidedClient(HttpCase):
         self.assertEqual(self.reopen()['value']['rows'], rows)
         self.assertEqual(studio._week_rows([week])[0]['weeks'], [[shift] * 7])
         self.q = self.env.ref('pb_client_setup.q_wf_04')
-        step = self.open_question()['step']
+        view = self.open_question()
+        self.assertTrue(view['local_only'])
+        step = view['step']
+        self.assertIn('sub-departments', step['choices']['audience']['departments'])
         self.assertEqual(step['control'], 'week_people')
         self.assertEqual(set(step['choices']['audience']), {'everyone', 'departments', 'names'})
         self.assertNotIn('employee_ids', step['choices'])
@@ -693,6 +696,23 @@ class TestGuidedClient(HttpCase):
         self.change('pack_submit', changes={'rows': [row]})
         self.change('pack_confirm')
         self.assertEqual(self.reopen()['value']['rows'], [row])
+
+    def test_client_schedule_shows_existing_values_without_prefilling_new_rows(self):
+        if 'pb.schedule.budget' not in self.env:
+            self.skipTest('Schedule is optional.')
+        studio, shift, week = self.time_week()
+        company = self.plan.company_id
+        department = self.env['hr.department'].create(dict(name='Packing', company_id=company.id))
+        grid = self.env['hr.shift.planning.grid'].with_company(company)
+        grid.set_budget(str(studio._monday()), department.id, 320)
+        grid.save_coverage_requirement(dict(department_id=department.id, weekday='0', template_id=shift,
+                                            required_headcount=4))
+        for key, expected in [('wf_26', 'People needed'), ('op_13', '320')]:
+            self.q = self.env.ref('pb_client_setup.q_' + key)
+            view = self.open_question()
+            self.assertFalse(view['value'])
+            lines = view['step']['choices']['current_lines']
+            self.assertTrue(any('Packing' in label and expected in value for label, value in lines), lines)
 
     def test_time_client_one_overtime_page(self):
         if 'pb.work.rules' not in self.env:

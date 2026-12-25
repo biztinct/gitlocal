@@ -12,9 +12,19 @@ from odoo.tools import format_datetime
 
 from .packs import Pack, RuleSetPack, TimeChecks, _text
 from .question_editor import APPROVERS, LATE
+from .roster_packs import RosterTable
 from .setting_adapters import ShiftPolicy, adapter_for
 
 _logger = logging.getLogger(__name__)
+
+
+class SettingSource(models.Model):
+    _inherit = 'pb.settings.source'
+
+    # The version belongs to an optional app. Remember the exact publication,
+    # never infer an undo from matching values, dates or translated sentences.
+    restored_overtime_id = fields.Integer(string='Restored overtime version', copy=False, index=True,
+                                         groups='base.group_system')
 
 
 class Requirement(models.Model):
@@ -132,6 +142,8 @@ class Review(models.Model):
             action, label = 'pb_schedule.action_pb_schedule', self.env._('Schedule')
         elif key == 'WF-27':
             action, label = 'pb_young_worker.action_pb_young_worker_rule', self.env._('Young worker rules')
+        elif key == 'AT-06':
+            action, label = 'pb_formula_studio.action_pb_formula_studio', self.env._('Pay scheme')
         elif key in ('AT-07', 'AT-08'):
             action, label = 'pb_attendance_flow.action_pb_attendance_rule', self.env._('Attendance Rules')
         elif key.startswith('AT-') or key in ('WF-13', 'WF-14', 'WF-16', 'WF-17', 'WF-18', 'WF-19'):
@@ -195,13 +207,14 @@ class Review(models.Model):
                 # read-only examples must never write to the decision history.
                 if row['blocked']:
                     row.update(issue=row['blocked'], save_failed=False)
-                    if (record_matches and requirement.save_failed
+                    if (record_matches and not row.get('read_only') and requirement.save_failed
                             and self.env.user.has_group('base.group_system') and not plan._is_live()):
                         plan._lock_for_change()
                         self._save_review(answer, requirement, {'problem': False})
                 # A setting can start matching after confirmation, for example
                 # when the administrator finishes a missing pay scheme.
-                if (record_matches and row['already'] and not row['blocked'] and requirement.decision in (False, 'accepted')
+                if (record_matches and row['already'] and not row['blocked'] and not row.get('can_rematch')
+                        and requirement.decision in (False, 'accepted')
                         and self.env.user.has_group('base.group_system') and not plan._is_live()):
                     plan._lock_for_change()
                     requirement = self._record_match(answer, requirement, adapter, row['value'])
@@ -225,6 +238,17 @@ class Review(models.Model):
 
     @api.model
     def _pack_review(self, row, answer, requirement, pack):
+        try:
+            self._pack_review_details(row, answer, requirement, pack)
+        except AccessError:
+            row.update(read_only=True, blocked=self.env._('Ask someone who can change this setting to check it.'),
+                       can_undo=False, undo_available=False, link=dict(row['link'], action=False),
+                       needs_confirmation=False, after_lines=[('', row['text'])], summary=row['text'])
+            for key in ('value', 'people_to_choose', 'can_rematch'):
+                row.pop(key, None)
+
+    @api.model
+    def _pack_review_details(self, row, answer, requirement, pack):
         company = self.env.company
         if pack.name in ('approval_holders', 'approval_cover', 'approval_route'):
             pack.administrator = True
@@ -236,10 +260,13 @@ class Review(models.Model):
         row['link'] = dict(row['link'], action=False)
         reason = pack.review_access(company)
         if reason:
-            row.update(blocked=reason, undo_available=False, needs_confirmation=False,
+            row.update(blocked=reason, read_only=isinstance(pack, RosterTable), undo_available=False, needs_confirmation=False,
                        after_lines=[('', row['text'])], summary=row['text'])
             return
         saved = requirement.decision == 'updated'
+        if (not saved and pack.name in ('week_people', 'late_groups') and requirement.reviewed
+                and self.env.user.has_group('base.group_system') and not row.get('needs_confirmation')):
+            row['can_rematch'] = any(r.get('people') for r in requirement.reviewed.get('rows', []))
         snapshot = requirement.before or {}
         if saved and not snapshot:
             # Historical saves have no safe undo snapshot. Keep their original
@@ -256,7 +283,12 @@ class Review(models.Model):
             info = pack.compare(company, payload)
             if saved and snapshot.get('value') is not None:
                 info['blocked'] = pack.undo_blocked(company, payload)
-        except UserError:
+        except AccessError:
+            raise
+        except UserError as exc:
+            if row.get('can_rematch'):
+                row.update(blocked=str(exc), undo_available=False)
+                return
             problem = pack.invalid_review(company, answer.value or {})
             if problem:
                 row.update(blocked=problem['reason'], link=problem['link'], undo_available=False)
@@ -329,8 +361,11 @@ class Review(models.Model):
                 row['undo_blocked'] = pack.save_access(company, previous, undo=True)
                 if row['undo_blocked']:
                     row['can_undo'] = False
-            row['before_lines'] = (pack.lines(previous, company) if previous is not None
-                                   else snapshot.get('lines', []))
+            if isinstance(pack, RosterTable) and previous is not None:
+                row['before_lines'] = pack.before_lines(company, payload, previous)
+            else:
+                row['before_lines'] = (pack.lines(previous, company) if previous is not None
+                                       else snapshot.get('lines', []))
             row['before'] = display(row['before_lines'])
             row['value'] = requirement.reviewed or payload
             if requirement.reviewed:
@@ -341,7 +376,7 @@ class Review(models.Model):
                     # now match or the very first version has become active.
                     row['summary'] = display(row['after_lines'])
             row['read_back'] = row['after_lines'] if requirement.reviewed and snapshot else []
-        elif info['already'] and not info['blocked'] and row['kind'] == 'draft':
+        elif info['already'] and not info['blocked'] and row['kind'] == 'draft' and not row.get('can_rematch'):
             row.update(kind='updated', text=self.env._('Already set this way'),
                        current_lines=info['before_lines'], current_text=display(info['before_lines']))
         elif row['blocked']:
@@ -398,7 +433,10 @@ class Review(models.Model):
             status = self._review_kind(answer, requirement, adapter, payload)
             if answer.id in proposed and status == 'set' and not requirement.decision:
                 status = 'draft'
-            sentence = adapter.preview(payload) if adapter else q._summary(payload)
+            if isinstance(adapter, RosterTable) and adapter.review_access(self.env.company):
+                sentence = q.name
+            else:
+                sentence = adapter.preview(payload) if adapter else q._summary(payload)
             if answer.clarification and answer.clarification_revision == answer.revision:
                 sentence = '\n'.join(filter(None, [sentence, answer.clarification]))
                 if status == 'set' and not requirement.decision:
@@ -654,6 +692,11 @@ class Review(models.Model):
         for row, answer, requirement, adapter in lines:
             if row['id'] != answer_id:
                 continue
+            if row.get('read_only'):
+                raise UserError(row['blocked'])
+            if action == 'rematch_people' and row['kind'] == 'draft' and row.get('can_rematch'):
+                self._save_review(answer, requirement, {'reviewed': False, 'problem': False})
+                return self._review_after_change(check_id=answer_id)
             if (action == 'resolve_people' and isinstance(adapter, Pack) and adapter.resolve_people
                     and row['kind'] == 'draft' and row.get('people_to_choose') and not row.get('needs_confirmation')):
                 # Resolve only the names the client supplied. This is still a
@@ -838,9 +881,10 @@ class Review(models.Model):
         if reason:
             raise UserError(reason)
         with self._setting_savepoint(pack):
-            pack.restore_snapshot(company, saved, requirement.records, snapshot)
+            restored = pack.restore_snapshot(company, saved, requirement.records, snapshot)
             self.env['pb.settings.source'].sudo().create({
                 'company_id': company.id, 'step_ref': pack.ref, 'origin': 'manual',
+                'restored_overtime_id': restored if pack.name == 'overtime_rules' else False,
                 'sentence': self.env._('This change was undone.'), 'author_id': self.env.uid,
                 'answered_on': fields.Date.today(), 'requirement_id': requirement.id,
                 'reader_group_id': self.env.ref('base.group_system').id})

@@ -63,7 +63,7 @@ export class SetupReview extends Component {
         return (this.state.data.later || []).filter(item => !item.kept_route);
     }
     get selectable() {
-        return [...this.rows("set"), ...this.packDrafts];
+        return [...this.rows("set"), ...this.packDrafts].filter(row => !row.read_only);
     }
     get canStartChecks() {
         const ready = this.selectable.some(row => !row.blocked && !row.confirmations?.length);
@@ -283,7 +283,7 @@ export class SetupReview extends Component {
         this.state.busy = true;
         this.state.error = "";
         this.state.checkError = "";
-        const checkAction = this.state.selected === id && ["apply", "undo", "send_back", "resolve_people"].includes(action);
+        const checkAction = this.state.selected === id && ["apply", "undo", "send_back", "resolve_people", "rematch_people"].includes(action);
         try {
             const args = action ? [this.state.data.token, action, id, value] : [];
             this.state.data = await this.orm.call("pb.cs.plan", action ? "change_review" : "review_settings", args);
@@ -293,7 +293,7 @@ export class SetupReview extends Component {
                 if (!draft || this.warningKey(draft) !== this.state.shared[key]) delete this.state.shared[key];
             }
             const row = this.state.data.rows.find(item => item.id === id);
-            this.select(row?.pack && ["apply", "undo", "resolve_people"].includes(action) ? row : null);
+            this.select(row?.pack && ["apply", "undo", "resolve_people", "rematch_people"].includes(action) ? row : null);
             if (action === "apply" && row?.save_failed) {
                 this.showCheckError(row.issue || row.blocked, "action");
             }

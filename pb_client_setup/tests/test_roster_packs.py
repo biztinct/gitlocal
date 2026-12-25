@@ -2,8 +2,10 @@
 from datetime import timedelta
 from importlib.util import module_from_spec, spec_from_file_location
 from pathlib import Path
+from types import SimpleNamespace
 from unittest.mock import patch
 
+from odoo import Command
 from odoo.exceptions import UserError
 from odoo.tests import TransactionCase, tagged
 
@@ -58,6 +60,94 @@ class TestRosterPacks(TimePackCase, TransactionCase):
         self.assertEqual(self.change(answer, 'undo')['kind'], 'draft')
         self.assertEqual(pack.hidden(self.company, value), original)
 
+    def test_personal_answers_and_files_never_reach_the_reader(self):
+        self.week()
+        name = 'nguyen van an'
+        person = self.plan.main_contact_id
+        for key in ('wf_04', 'wf_08'):
+            pack = self.pack(key)
+            value = dict(rows=[dict(audience='names', people=[name])])
+            answer = self.env['pb.cs.answer'].create(dict(plan_id=self.plan.id, question_id=pack.question.id,
+                value=value, state='answered', revision=1, clarification=name, clarification_revision=1))
+            with patch.object(type(self.plan), '_connection') as connection, \
+                    patch.object(type(self.plan), '_request_reading') as send, \
+                    patch.object(type(self.plan), '_topic_files', return_value=[SimpleNamespace(answer_id=answer, id=91)]):
+                self.assertEqual(self.plan._read_pack_words(pack.question, pack, value, 'anything'), (value, False))
+                self.assertFalse(self.plan._inventory(person, pack.question))
+                inventory = self.plan._inventory(person, lookup=True)
+                self.assertNotIn('w%s' % answer.id, inventory)
+                self.assertNotIn('f91', inventory)
+                connection.assert_not_called()
+                send.assert_not_called()
+
+    def test_settings_only_review_and_seven_pack_batch(self):
+        studio = self.week()
+        self.employee()
+        self.env['hr.department'].create(dict(company_id=self.company.id, name='Office'))
+        line = dict(hours=0, pay_late_minutes=False, **{'from': 1, 'to': None})
+        self.pack('wf_07').apply(dict(mode='bands', groups=dict(
+            worker=[line], manager=[dict(line, pay_late_minutes=True)])), self.company)
+        day = str(studio._monday() + timedelta(days=28))
+        cases = dict(wf_02=dict(name='Extra', weeks=[[self.shift] * 7]),
+                     wf_03=dict(name='Cycle', days=[self.shift, False], start_date=day),
+                     wf_04=dict(audience='everyone', date_from=day, week_id=self.week_id),
+                     wf_05=dict(name='Closure', date=day, kind='company'),
+                     wf_08=dict(audience='everyone', group='manager'),
+                     wf_26=dict(weekday='0', required_headcount=3),
+                     op_13=dict(week_start=day, amount=250))
+        answers = {key: self.confirm(self.pack(key), dict(rows=[row])) for key, row in cases.items()}
+        restricted = self.env['res.users'].with_context(no_reset_password=True).create(dict(
+            name='Settings only', login='settings-only@example.invalid', company_id=self.company.id,
+            company_ids=[Command.set(self.company.ids)], group_ids=[Command.set(self.env.ref('base.group_system').ids)]))
+        service = self.service.with_user(restricted).with_context(allowed_company_ids=self.company.ids)
+        review = service.review_settings(answers['wf_05'].id)
+        for key in ('wf_02', 'wf_03', 'wf_04', 'wf_05'):
+            row = next(r for r in review['rows'] if r['id'] == answers[key].id)
+            self.assertTrue(row['read_only'] and row['blocked'], row)
+            self.assertFalse(row['can_undo'] or row['link']['action'])
+            with self.assertRaises(UserError):
+                service.change_review(review['token'], 'apply', row['id'])
+        batch = self.service.change_review(self.service.review_settings()['token'], 'update',
+                                           value=[a.id for a in answers.values()])
+        # Late groups require explicit confirmation, never a batch tick.
+        self.assertEqual(batch['batch_summary'], dict(saved=6, not_saved=1), batch['rows'])
+        self.assertEqual(self.review(answers['wf_08'])['kind'], 'draft')
+        self.assertTrue(self.change(answers['wf_08'])['can_undo'])
+
+    def test_everyone_keep_existing_and_start_in_week_two(self):
+        studio = self.week()
+        one, two = self.employee('First'), self.employee('Second')
+        day = str(studio._today())
+        studio.assign_week(one.ids, self.week_id, day)
+        rotation = studio.save_week(dict(name='Two weeks', weeks=[[self.shift] * 7, [self.shift] * 5 + [False] * 2]))['id']
+        pack = self.pack('wf_04')
+        row = dict(audience='everyone', date_from=day, week_id=rotation, start_week=2, mode='keep')
+        answer = self.confirm(pack, dict(rows=[row]))
+        self.assertNotIn(one.name, self.review(answer)['before'])
+        prior, value = self.save_checked(pack, answer)
+        state = pack.hidden(self.company, value)
+        self.assertEqual(state[str(one.id)], prior[str(one.id)])
+        self.assertEqual(state[str(two.id)][0]['week'], rotation)
+        self.assertEqual(pack._args(value['rows'][0])[3], 1)
+        self.assertIn('Draft shifts', self.review(answer)['confirmations'][0]['message'])
+        self.undo_checked(pack, answer, prior, value)
+
+    def test_rotation_edit_explains_unavailable_assignment_undo(self):
+        studio = self.week()
+        self.employee()
+        day = str(studio._today())
+        rotation = self.pack('wf_03')
+        row = dict(name='Short', days=[self.shift, False], start_date=day)
+        rotation.apply(dict(rows=[row]), self.company)
+        week = rotation.target_ids(self.company, dict(rows=[row]))[0]
+        answer = self.confirm(self.pack('wf_04'), dict(rows=[dict(audience='everyone', date_from=day, week_id=week)]))
+        self.assertTrue(self.change(answer)['can_undo'])
+        change = self.confirm(rotation, dict(rows=[dict(row, days=[False, self.shift])]))
+        self.assertEqual(self.change(change)['kind'], 'updated')
+        result = self.review(answer)
+        self.assertFalse(result['can_undo'])
+        self.assertIn('rotation changed', result['undo_blocked'])
+
     def test_work_weeks_edit_create_keep_people_and_refuse_removal(self):
         studio = self.week()
         pack = self.pack('wf_02')
@@ -73,6 +163,8 @@ class TestRosterPacks(TimePackCase, TransactionCase):
                 pack.clean(dict(rows=[dict(name='Week', weeks=grid)]))
         row = dict(name='Week', weeks=[[self.shift] * 5 + [False, False]] * 8)
         answer = self.confirm(pack, dict(rows=[row, dict(row, name='New week')]))
+        self.assertIn('Existing shifts stay', self.review(answer)['confirmations'][0]['message'])
+        self.assertIn('Not set yet', self.review(answer)['before'])
         prior, value = self.save_checked(pack, answer, ['people0'])
         self.assertEqual(pack.hidden(self.company, value)[0]['members'], prior[0]['members'])
         self.undo_checked(pack, answer, prior, value)
@@ -116,8 +208,14 @@ class TestRosterPacks(TimePackCase, TransactionCase):
         self.assertFalse(pack.later(self.company))
         day = studio._monday() + timedelta(days=30)
         old = dict(name='Existing', date=str(day - timedelta(days=10)), kind='public')
-        row = dict(name='Day off', date=str(day), kind='collective')
+        row = dict(name='Day off', date=str(day), date_to=str(day + timedelta(days=1)), kind='collective')
+        with self.assertRaisesRegex(UserError, str(day)):
+            pack.clean(dict(rows=[row, row]))
+        with self.assertRaisesRegex(UserError, '31'):
+            pack.clean(dict(rows=[dict(row, date_to=str(day + timedelta(days=31)))]))
         kept = studio.add_day_off(old['date'], old['name'], old['kind'])['ids']
+        with self.assertRaisesRegex(UserError, old['date'] + '.*Existing'):
+            pack.hidden(self.company, pack.clean(dict(rows=[dict(old, name='Clash')])))
         other = pack.service(self.other).add_day_off(row['date'], 'Other')['ids']
         for bad in [dict(site='North'), dict(country_id=1), dict(kind='site'), dict(date_to=old['date'])]:
             with self.assertRaises(UserError):
@@ -127,15 +225,54 @@ class TestRosterPacks(TimePackCase, TransactionCase):
         kind = self.env['hr.leave.type'].with_company(self.company).create(dict(name='Time away',
             company_id=self.company.id, requires_allocation=False, leave_validation_type='hr',
             include_public_holidays_in_duration=False))
-        self.env['hr.leave'].with_company(self.company).with_context(leave_skip_state_check=True).create(dict(
+        leave = self.env['hr.leave'].with_company(self.company).with_context(leave_skip_state_check=True).create(dict(
             employee_id=emp.id, holiday_status_id=kind.id, request_date_from=day - timedelta(days=1),
             request_date_to=day + timedelta(days=1), name='Time away'))
         answer = self.confirm(pack, dict(rows=[old, row]))
-        prior, value = self.save_checked(pack, answer, ['shifts', 'leave'])
-        self.assertEqual(roster.pb_day_kind, 'holiday')
-        self.undo_checked(pack, answer, prior, value)
+        message = self.review(answer)['confirmations'][-1]['message']
+        self.assertIn('One person', message)
+        self.assertIn('No message', message)
+        state = leave.state
+
+        def refuse(calendars, domain):
+            leave.with_env(calendars.env).action_refuse()
+
+        with patch.object(type(self.env['resource.calendar.leaves']), '_reevaluate_leaves', refuse):
+            failed = self.change(answer)
+            self.assertIn('refuse booked leave', failed['issue'])
+            self.assertEqual(leave.state, state)
+        with patch.object(type(self.env['mail.thread']), 'message_notify') as notify:
+            prior, value = self.save_checked(pack, answer, ['shifts', 'leave'])
+            self.assertEqual(roster.pb_day_kind, 'holiday')
+            with patch.object(type(self.env['resource.calendar.leaves']), '_reevaluate_leaves', refuse):
+                with self.assertRaisesRegex(UserError, 'refuse booked leave'):
+                    self.change(answer, 'undo')
+            self.assertEqual(pack.current(self.company, value), value)
+            self.undo_checked(pack, answer, prior, value)
+            notify.assert_not_called()
+        self.assertEqual(leave.state, state)
         self.assertNotEqual(roster.pb_day_kind, 'holiday')
         self.assertEqual(len(self.env['resource.calendar.leaves'].browse(kept + other).exists()), len(kept + other))
+
+    def test_multi_calendar_day_and_identical_global_day(self):
+        studio = self.week()
+        self.company.country_id = self.env.ref('base.vn')
+        calendar = self.company.resource_calendar_id
+        calendar.pb_country_id = self.company.country_id
+        other = calendar.copy(dict(name='Second calendar', company_id=self.company.id,
+                                   pb_country_id=self.company.country_id.id))
+        pack = self.pack('wf_05')
+        day = studio._monday() + timedelta(days=42)
+        row = dict(name='Closure', date=str(day), date_to=str(day + timedelta(days=2)), kind='company')
+        answer = self.confirm(pack, dict(rows=[row]))
+        prior, value = self.save_checked(pack, answer)
+        self.assertEqual(set(pack.hidden(self.company, value)[0]['calendars']), {calendar.id, other.id})
+        self.undo_checked(pack, answer, prior, value)
+        holidays, calendars = pack._target(self.company)
+        start, end = holidays._bounds(day, day + timedelta(days=2), holidays._tz(calendar, self.company))
+        global_day = self.env['resource.calendar.leaves'].with_company(self.company).create(dict(
+            name=row['name'], date_from=start, date_to=end, calendar_id=False, pb_holiday_kind='company'))
+        self.assertEqual(pack.target_ids(self.company, value), global_day.ids)
 
     def test_schedule_headcount_and_budget_are_separate(self):
         studio = self.week()
@@ -153,6 +290,10 @@ class TestRosterPacks(TimePackCase, TransactionCase):
         grid = cover._grid(self.company)
         grid.save_coverage_requirement(dict(item, required_headcount=1))
         grid.set_budget(monday, dept.id, 50)
+        for pack, expected in [(cover, 'People needed'), (budget, '50')]:
+            lines = pack.client_steps({})[0]['choices']['current_lines']
+            self.assertEqual(len(lines), 1)
+            self.assertIn(expected, lines[0][1])
         for pack, row, extra, invalid in [
                 (cover, item, dict(date=monday, required_headcount=4),
                  [dict(skill='Driving'), dict(date=monday), dict(required_headcount=-1), dict(required_headcount=1.2)]),
@@ -199,11 +340,25 @@ class TestRosterPacks(TimePackCase, TransactionCase):
         for ids in [[one.id], [one.id, one.id], [foreign.id, two.id]]:
             with self.assertRaises(UserError):
                 self.service.change_review(review['token'], 'resolve_people', answer.id, ids)
-        self.service.change_review(review['token'], 'resolve_people', answer.id, [one.id, two.id])
+        matched = self.service.change_review(review['token'], 'resolve_people', answer.id, [two.id, one.id])
+        reset = self.service.change_review(matched['token'], 'rematch_people', answer.id)
+        self.assertIn('Named people', self.review(answer)['blocked'])
+        self.service.change_review(reset['token'], 'resolve_people', answer.id, [one.id, two.id])
         self.assertNotIn('employee_ids', answer.value['rows'][0])
         prior, value = self.save_checked(pack, answer, ['move0'])
         self.env['pb.workforce.setup.undo'].search([('company_id', '=', self.company.id)]).unlink()
+        revision = answer.revision
+        with patch.object(type(studio), '_today', return_value=day + timedelta(days=1)):
+            view = self.plan._pack_client_view(answer.question_id, answer)
+            self.assertTrue(view['confirmed'] and view['saved'] and view['complete'], view)
+            self.assertEqual(view['status'], 'Saved in settings')
+            self.assertTrue(self.review(answer)['can_undo'])
+            self.assertEqual(answer.revision, revision)
+            with self.assertRaises(UserError):
+                pack.clean(answer.value)
         self.undo_checked(pack, answer, prior, value)
+        self.assertIn('Named people', self.review(answer)['blocked'])
+        self.service.change_review(self.service.review_settings()['token'], 'resolve_people', answer.id, [one.id, two.id])
         self.assertTrue(self.change(answer)['can_undo'])
         self.roster(one, day, pb_pattern_id=self.week_id, state='published')
         self.assertFalse(self.review(answer)['can_undo'])
@@ -219,7 +374,8 @@ class TestRosterPacks(TimePackCase, TransactionCase):
         self.pack('wf_07').apply(dict(mode='bands', groups=dict(
             worker=[line], manager=[dict(line, pay_late_minutes=True)])), self.company)
         dept = self.env['hr.department'].create(dict(company_id=self.company.id, name='Office'))
-        one = self.employee(department=dept)
+        child = self.env['hr.department'].create(dict(company_id=self.company.id, name='Team', parent_id=dept.id))
+        one = self.employee(department=child)
         two = self.employee('Another worker')
         foreign = self.employee('Other office', self.other)
         self.assertFalse(pack.later(self.company))
@@ -251,7 +407,7 @@ class TestRosterPacks(TimePackCase, TransactionCase):
         self.assertNotIn(old, questions)
         for number in (1, 4, 5, 6, 7, 8, 25):
             self.assertNotIn(self.env.ref('pb_client_setup.q_ns_%02d' % number), questions)
-        for key, ending in [('wf_27', 'action_pb_young_worker_rule'), ('at_08', 'action_pb_attendance_rule'),
+        for key, ending in [('at_06', 'action_pb_formula_studio'), ('wf_27', 'action_pb_young_worker_rule'), ('at_08', 'action_pb_attendance_rule'),
                             ('op_15', 'action_pb_clock_lens'), ('wf_03', 'action_pb_shift_patterns'),
                             ('wf_26', 'action_pb_schedule')]:
             self.assertTrue(self.service._manual_link(self.env.ref('pb_client_setup.q_' + key))['action'].endswith(ending))

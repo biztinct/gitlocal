@@ -244,6 +244,8 @@ export function timeControl(target, step, initial, labels, markControl) {
             const basis = field(card, group, "basis", l.basis, c.options.basis, col);
             const minimum = number(card, group, "minimum", true);
             const method = field(card, group, "method", l.method, c.options.method, col);
+            const bandsHint = element("p", c.bands_later || "", "pbgs-hint");
+            card.append(bandsHint);
             const extra = grid(card);
             const threshold = number(extra, group, "threshold");
             const block = number(extra, group, "block");
@@ -288,6 +290,7 @@ export function timeControl(target, step, initial, labels, markControl) {
             function update() {
                 const byShift = basis.value === "shift";
                 method.querySelector('[value="bands"]').disabled = !byShift;
+                bandsHint.hidden = byShift || !c.bands_later;
                 if (!byShift && method.value === "bands") {
                     method.value = group.method = "exact";
                     method.dispatchEvent(new Event("change"));
@@ -436,7 +439,12 @@ export function timeControl(target, step, initial, labels, markControl) {
         }
         renderPattern(!!existing);
     }
+    if (c.current_lines?.length) {
+        const current = section(target, labels.existing, true);
+        for (const [name, value] of c.current_lines) current.append(element("p", name + " · " + value));
+    }
     if (c.country) target.append(element("strong", c.country));
+    if (c.range_help) target.append(element("p", c.range_help, "pbgs-hint"));
     const budget = c.currency ? labels.budget + " · " + c.currency : labels.budget;
     const columns = {
         days_off: [labels.name, labels.kind, labels.first, labels.last],
@@ -454,8 +462,16 @@ export function timeControl(target, step, initial, labels, markControl) {
         if (control === "days_off") {
             field(cells, row, "name", labels.name, "text");
             field(cells, row, "kind", labels.kind, c.kinds);
-            field(cells, row, "date", labels.first, "date");
-            field(cells, row, "date_to", labels.last, "date");
+            const first = field(cells, row, "date", labels.first, "date", {min: "2000-01-01", max: "2200-12-31"});
+            const last = field(cells, row, "date_to", labels.last, "date");
+            function limitRange() {
+                last.min = first.value || "2000-01-01";
+                const end = first.valueAsNumber + 30 * 86400000;
+                last.max = Number.isFinite(end) && end < Date.UTC(2200, 11, 31)
+                    ? new Date(end).toISOString().slice(0, 10) : "2200-12-31";
+            }
+            first.addEventListener("input", limitRange);
+            limitRange();
         } else if (control === "schedule_budget") {
             department(cells, row);
             field(cells, row, "week_start", labels.weekStart, "date");
@@ -1764,7 +1780,7 @@ export function timeControl(target, step, initial, labels, markControl) {
             submit.hidden = view.confirmed && !editing;
             change.hidden = view.editing ? !reviewingEdit && !askingPerson : !view.confirmed && !askingPerson && !view.complete;
             none.hidden = askingPerson || (view.confirmed && !editing) || !view.request_option;
-            find("[data-pack-words-box]").hidden = view.confirmed || (view.complete && !active && !askingPerson && (!view.editing || reviewingEdit));
+            find("[data-pack-words-box]").hidden = (view.local_only && !askingPerson) || view.confirmed || (view.complete && !active && !askingPerson && (!view.editing || reviewingEdit));
             const suggestions = find("[data-pack-suggestions]");
             suggestions.replaceChildren();
             suggestions.hidden = !view.suggestions?.length;

@@ -387,6 +387,27 @@ test("working weeks match employees instead of asking for approvers", async () =
     expect(".cs-draft-check button:contains('Confirm and save to settings')").toHaveCount(0);
 });
 
+test("a restricted roster row explains access and cannot be selected or sent back", async () => {
+    await openReview([draft(1, {pack: "days_off", read_only: true, blocked: "Ask an attendance manager."})]);
+    expect(".cs-draft-row input").toHaveCount(0);
+    await check();
+    expect(".cs-draft-check").toHaveText(/Ask an attendance manager/);
+    expect(".cs-draft-check button:contains('Send back')").toHaveCount(0);
+});
+
+test("a matched employee can be picked again before save", async () => {
+    onRpc("pb.cs.plan", "change_review", ({args}) => {
+        expect(args.slice(1)).toEqual(["rematch_people", 1, null]);
+        return review([draft(1, {pack: "week_people", blocked: "Check the names.",
+            people_to_choose: [{index: 0, name: "Alex"}]})]);
+    });
+    await openReview([draft(1, {pack: "week_people", can_rematch: true})]);
+    await check();
+    await control("Choose the people again").click();
+    expect(".cs-match").toHaveText(/Choose one employee for each name first/);
+    expect(".cs-match button:contains('Use these people')").toBeDisabled();
+});
+
 function timeForm(control, choices, initial, extra = {}) {
     const target = document.createElement("div");
     const labels = {pick: "Choose", remove: "Remove", remove_row: "Remove row %s", add: "Add",
@@ -445,6 +466,20 @@ test("saved rotations keep every team in order and show one-based start days", (
     set("day", "2");
     expect(read()[0].teams).toEqual([{name: "A", offset: 1}, {name: "B", offset: 2}]);
     expect(pattern.teams[0].offset).toBe(0);
+});
+
+test("a day off permits 31 inclusive days across month boundaries", () => {
+    const {box, set} = timeForm("days_off", {kinds: {company: "Day off"}}, []);
+    set("date", "2028-02-01");
+    expect(box("date_to").min).toBe("2028-02-01");
+    expect(box("date_to").max).toBe("2028-03-02");
+});
+
+test("existing schedule amounts are readable without becoming new answers", () => {
+    const choices = {departments: {}, decimals: 2, current_lines: [["Office", "USD 100"]]};
+    const {target, read} = timeForm("schedule_budget", choices, [], {existing: "Already set"});
+    expect(target.querySelector("details p").textContent).toBe("Office · USD 100");
+    expect(read()).toEqual([{}]);
 });
 
 test("named rows reopen, including Monday, zero headcount and an exact budget", () => {

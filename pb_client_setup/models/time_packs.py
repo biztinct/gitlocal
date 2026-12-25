@@ -404,7 +404,7 @@ class RuleRates(RateAnswer):
         from odoo.addons.pb_workforce_setup.models.rules import OVERTIME_PERCENT
         labels = dict(normal=_('Workday pay as a percentage'), rest_day=_('Rest day pay as a percentage'),
                       holiday=_('Public holiday pay as a percentage'))
-        return {key: _number(labels.get(key, key.replace('_', ' ').capitalize()), OVERTIME_PERCENT, True)
+        return {key: _number(labels[key], OVERTIME_PERCENT, True)
                 for key in self.fields}
 
     def _read(self, rules, payload):

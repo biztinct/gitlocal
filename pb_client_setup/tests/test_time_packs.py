@@ -228,8 +228,10 @@ class TestTimePacks(TimePackCase, TransactionCase):
         self.assertEqual(other_rules['rates']['holiday'], 350)
         # The reversible case has one company-wide rate for each nationality.
         self.night_rate()
-        self.env['hr.overtime.config'].create(dict(name='Holiday', company_id=self.company.id,
-            country_id=False, overtime_type='holiday', rate_multiplier=2.5))
+        # A displayed default is not a stored fallback for people with no nationality.
+        self.env['hr.overtime.config'].create([
+            dict(name=kind, company_id=self.company.id, country_id=False, overtime_type=kind, rate_multiplier=rate)
+            for kind, rate in [('weekday', 1.5), ('weekend', 2.0), ('holiday', 2.5)]])
         person = self.env['hr.employee'].create(dict(name='Example staff member', company_id=self.company.id))
         person.pb_attendance_category = False
         for key, value, bad in self.rule_cases():
@@ -398,6 +400,18 @@ class TestTimePacks(TimePackCase, TransactionCase):
         if 'pb.workforce.setup' in self.env:
             self.week()
             cases.update({key: value for key, value, bad in self.rule_cases()})
+            day = str(self.service.env['pb.workforce.setup']._monday() + timedelta(days=14))
+            self.env['hr.department'].create(dict(company_id=self.company.id, name='Office'))
+            self.env['hr.employee'].create(dict(company_id=self.company.id, name='Worker'))
+            for key, row in dict(wf_02=dict(name='Second', weeks=[[self.shift] * 7]),
+                                 wf_03=dict(name='Cycle', days=[self.shift, False], start_date=day),
+                                 wf_04=dict(audience='everyone', week_id=self.week_id, date_from=day),
+                                 wf_05=dict(name='Day', date=day, kind='company'),
+                                 wf_08=dict(audience='everyone', group='manager'),
+                                 wf_26=dict(weekday='0', required_headcount=3),
+                                 op_13=dict(week_start=day, amount=200)).items():
+                if self.env.ref('pb_client_setup.q_' + key)._pack().model in self.env:
+                    cases[key] = dict(rows=[row])
             cases.update(wf_01=dict(rows=[dict(name='Day', start='08:00', end='16:00', break_minutes=30)]),
                          wf_07=dict(mode='none'), wf_20=dict(on=False), wf_30=dict(on=True))
         if 'pb.work.rules' in self.env:
@@ -417,6 +431,12 @@ class TestTimePacks(TimePackCase, TransactionCase):
         for row in review['rows']:
             self.assertTrue(row['text'] and row['blocked'], row)
             self.assertFalse(row['can_undo'] or row['link']['action'] or row.get('confirmations'), row)
+
+    def test_missing_rate_is_not_an_existing_fallback(self):
+        self.week()
+        self.env['hr.overtime.config'].search([('overtime_type', '=', 'weekday')]).active = False
+        pack = self.pack('wf_11')
+        self.assertIn('normal', pack._differences(dict(normal=175, rest_day=225, holiday=325)))
 
     def test_rates_by_nationality_are_shown_and_undo_is_refused(self):
         self.week()
@@ -708,6 +728,34 @@ class TestTimePacks(TimePackCase, TransactionCase):
         self.assertEqual(self.change(self.confirm(pack, value))['kind'], 'updated')
         self.assertEqual(service.load_settings()['values']['groups'][0]['bands'][0]['from'], 60)
         self.assertEqual(pack.current(self.company), value)
+
+    def test_undone_future_start_does_not_block_earlier_publication(self):
+        pack, service, page = self.overtime()
+        last = str(pack._bounds()[1])
+        answer = self.confirm(pack, dict(rules=dict(page, date_from=last, holiday_base_when_worked=True)))
+        self.assertTrue(self.change(answer, omit='scheduled')['save_failed'])
+        self.assertTrue(self.change(answer)['can_undo'])
+        self.change(answer, 'undo')
+        restored = service.load_settings()['id']
+        earlier = pack.clean(dict(rules=page))
+        self.assertFalse(pack.blocked(self.company, earlier))
+        self.assertIn('future', [tick['code'] for tick in pack.confirmation(earlier, self.company)])
+        pack.confirmations = ('future',)
+        pack.apply(earlier, self.company)
+        self.assertEqual(pack.current(self.company, earlier), earlier)
+        self.assertEqual(service.load_settings()['id'], restored)
+        expired = str(pack._bounds()[0] - timedelta(days=1))
+        self.assertIn('Start date', pack.undo_issue(self.company, dict(value=earlier, saved_hidden=dict(date_from=expired))))
+
+    def test_overtime_errors_identify_group_and_shift(self):
+        pack, service, page = self.overtime()
+        group = dict(page['groups'][0], name='Dispatch', basis='weekly', threshold=0)
+        with self.assertRaisesRegex(UserError, 'Dispatch.*weekly hours'):
+            pack.clean(dict(rules=dict(page, groups=[group])))
+        group.update(basis='shift', method='bands', bands=[dict(shift_id=self.shift, **{
+            'from': '10:00', 'to': '18:00', 'count': '18:00'})])
+        with self.assertRaisesRegex(UserError, 'Dispatch.*Day.*From'):
+            pack.clean(dict(rules=dict(page, groups=[group])))
 
     def test_overtime_date_limits_distant_version_and_legacy_bands(self):
         pack, service, page = self.overtime()

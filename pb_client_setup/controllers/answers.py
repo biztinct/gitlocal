@@ -180,7 +180,7 @@ class ClientAnswers(http.Controller):
         if pack:
             value = pack.read_answer(row.value or {})
             added = pack.added_bands(row.value or {}, value, (row.guided_input or {}).get('auto_bands'))
-            complete = (pack.name == 'approval_cover' and plan._pack_confirmed(row, pack)) or not pack.validate(value)
+            complete = plan._pack_confirmed(row, pack) or not pack.validate(value)
             lines = (pack.client_lines(value, plan.company_id, added) if complete
                      else pack.client_partial_lines(value) if row.value else [])
         else:
@@ -289,7 +289,7 @@ class ClientAnswers(http.Controller):
                 'help_keys': ','.join(str(q.id) for q in questions if q not in paths or q == anchor), 'reader_id': request.env.uid,
                 'understood': [self._answer_summary(row, plan, person) for row in rows.sorted(lambda row: row.question_id.sequence)
                                if row.state in ('answered', 'talk') and row.question_id not in paths],
-                'files': answer.file_ids if answer else [], 'pack': False, 'pack_view': False, 'pack_readonly': False, 'choices': [], 'columns': [], 'rows': [],
+                'files': answer.file_ids if answer else [], 'pack': False, 'pack_view': False, 'local_only': False, 'pack_readonly': False, 'choices': [], 'columns': [], 'rows': [],
                 'outcomes': [(k, request.env._(v)) for k, v in LATE],
                 'steps': [(k, request.env._(v)) for k, v in APPROVERS]}
         if done:
@@ -353,6 +353,7 @@ class ClientAnswers(http.Controller):
                     if data['locked']:
                         data['pack_readonly'] = view
                     else:
+                        data['local_only'] = view.get('local_only')
                         view['suggestions'] = plan._pack_document_suggestions(current, person)
                         data['pack_view'] = json.dumps(view, ensure_ascii=False)
         if progress and current:

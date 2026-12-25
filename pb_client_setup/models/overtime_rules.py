@@ -67,26 +67,42 @@ class WorkRulesPack(TimeAnswer, TimeChecks, Pack):
         today = self._today()
         return today - relativedelta(months=12), today + relativedelta(months=12)
 
-    def _load(self, company):
+    def _load(self, company, through=None):
         service = self._service(company)
         data = self._checked(service.load_settings())
         last = str(self._bounds()[1])
-        if not data['id'] or data['date_from'] <= last or data['state'] == 'draft':
-            return data
-        # A distant version entered in Settings must not strand this page.
-        # Preserve it and use the last applicable version as our baseline.
-        from odoo.addons.pb_attendance_policy.models.work_rules import defaults
         domain = [('company_id', '=', company.id)]
-        draft = service.search(domain + [('state', '=', 'draft'), ('date_from', '>', last)], limit=1)
-        if draft:
-            return self._checked(service.load_settings(draft.id))
-        earlier = service.search(domain + [('date_from', '<=', last)], limit=1)
-        future = service.search(domain + [('date_from', '>', last)], order='date_from, id', limit=1)
-        if earlier:
-            data = self._checked(service.load_settings(earlier.id))
-        else:
-            data = dict(data, id=False, date_from=False, state=False, values=defaults(), name=_('Overtime rules'))
-        data['future'] = str(future.date_from)
+        if not data['id'] or data['state'] == 'draft':
+            return data
+        if data['date_from'] > last:
+            draft = service.search(domain + [('state', '=', 'draft'), ('date_from', '>', last)], limit=1)
+            if draft:
+                return self._checked(service.load_settings(draft.id))
+        # A restoration must still take effect on its original date. Earlier
+        # edits use the preceding effective version, skipping the entire
+        # superseded date. A later independent publication still blocks them.
+        horizon = max(through or '', str(self._today()))
+        future = False
+        while data['id'] and data['state'] == 'active':
+            day = data['date_from']
+            if day <= last:
+                if day <= horizon or not self.env['pb.settings.source'].sudo().search_count([
+                        ('company_id', '=', company.id), ('step_ref', '=', self.ref),
+                        ('restored_overtime_id', '=', data['id'])], limit=1):
+                    break
+                cutoff = str(self._date(day) - timedelta(days=1))
+                future = day
+            else:
+                cutoff = last
+                future = str(service.search(domain + [('date_from', '>', last)], order='date_from, id', limit=1).date_from)
+            earlier = service.search(domain + [('date_from', '<=', cutoff)], limit=1)
+            if earlier:
+                data = self._checked(service.load_settings(earlier.id))
+            else:
+                from odoo.addons.pb_attendance_policy.models.work_rules import defaults
+                data = dict(data, id=False, date_from=False, state=False, values=defaults(), name=_('Overtime rules'))
+        if future:
+            data['future'] = future
         return data
 
     def _scope(self, data):
@@ -97,12 +113,12 @@ class WorkRulesPack(TimeAnswer, TimeChecks, Pack):
     def current(self, company, payload=None):
         if not self.can_open(company):
             return None
-        return self._scope(self._load(company))
+        return self._scope(self._load(company, payload['rules']['date_from'] if payload else None))
 
     def prefill(self, company):
         if not self.can_open(company):
             return {}
-        data = self._load(company)
+        data = self._load(company, self._suggested())
         value = self._scope(data)
         page = value['rules']
         page['date_from'] = max(page['date_from'] or '', self._suggested())
@@ -182,6 +198,7 @@ class WorkRulesPack(TimeAnswer, TimeChecks, Pack):
                     limits=dict(threshold=[0, 168], required_normal=[0, 24], minimum=[0, 1440],
                                 block=[1, 1440], grace=[0, 60], minutes=[1, 360], match_minutes=[1, 360],
                                 tie_minutes=[1, 120], allowance_days=[1, 31]),
+                    bands_later=_('Finishing times only work when overtime starts after a shift.'),
                     auto_later='' if any(t['has_rules'] for t in templates) else
                     _('Choose the closest shift after you confirm the shift rules.'),
                     allowance_later='' if self._has_allowance(company) else
@@ -307,7 +324,15 @@ class WorkRulesPack(TimeAnswer, TimeChecks, Pack):
                 raise UserError(_('Add a finishing time and choose its shift.'))
         elif group['bands'] or group.get('band_templates'):
             raise UserError(_('Use finishing times or remove the finishing time rows.'))
-        pairs = [self._band(b, shifts) for b in group['bands']]
+        pairs = []
+        for band in group['bands']:
+            try:
+                pairs.append(self._band(band, shifts))
+            except UserError as exc:
+                ident = band.get('shift_id') if isinstance(band, dict) else None
+                if type(ident) is int and ident in shifts:
+                    raise UserError(_('%(name)s — %(reason)s', name=shifts[ident]['name'], reason=str(exc))) from None
+                raise
         group['bands'] = [clock for clock, offset in pairs]
         if 'band_templates' in group:
             group['band_templates'] = self._ids(group['band_templates'], shifts)
@@ -331,7 +356,7 @@ class WorkRulesPack(TimeAnswer, TimeChecks, Pack):
                               first=first, last=last))
         if not self.can_open(self.env.company):
             raise UserError(_('Ask an attendance manager to check the overtime rules.'))
-        data = self._load(self.env.company)
+        data = self._load(self.env.company, str(day))
         shifts = {t['id']: t for t in data['templates']}
         options = self._options()
         groups = page.get('groups')
@@ -353,9 +378,16 @@ class WorkRulesPack(TimeAnswer, TimeChecks, Pack):
                     key = 'group%s' % serial
                     reserved.add(key)
                 row = dict(row, key=key)
-            rows.append(self._group(row, shifts, options, previous['groups']))
-        if len({g['key'] for g in rows}) != len(rows) or len({g['name'].casefold() for g in rows}) != len(rows):
-            raise UserError(_('Use a different name and a separate row for each group.'))
+            try:
+                group = self._group(row, shifts, options, previous['groups'])
+                if any(g['key'] == group['key'] or g['name'].casefold() == group['name'].casefold() for g in rows):
+                    raise UserError(_('Use a different name and a separate row for each group.'))
+            except UserError as exc:
+                name = row.get('name') if isinstance(row, dict) else None
+                if isinstance(name, str) and name.strip() and len(name) <= 150 and '\x00' not in name and not str(exc).startswith(name + ' ·'):
+                    raise UserError(_('%(name)s — %(reason)s', name=name, reason=str(exc))) from None
+                raise
+            rows.append(group)
         # Preserve choices that are not yet asked. Never take unowned keys from the client.
         values = dict(previous, **page)
         values['groups'] = rows
@@ -388,6 +420,10 @@ class WorkRulesPack(TimeAnswer, TimeChecks, Pack):
             '|', ('date_to', '=', False), ('date_to', '>=', day)])
 
     def _issue(self, company, page, data):
+        first, last = self._bounds()
+        if not first <= self._date(page['date_from']) <= last:
+            return _('Start date — choose a date from %(first)s to %(last)s. For older dates, open Overtime rules.',
+                     first=first, last=last)
         if data['id'] and data['state'] == 'draft':
             return _('Finish the current overtime draft first.')
         if data['id'] and data['date_from'] > page['date_from']:
@@ -400,7 +436,10 @@ class WorkRulesPack(TimeAnswer, TimeChecks, Pack):
                 for band in group.get('bands', []):
                     selected.add(band['shift_id'])
         if not selected <= shifts:
-            return _('A shift is no longer available. Check the shifts in overtime rules.')
+            message = _('A shift is no longer available. Check the shifts in overtime rules.')
+            affected = [g['name'] for g in page['groups'] if g.get('method') == 'bands' and (
+                set(g.get('band_templates') or []) | {b['shift_id'] for b in g.get('bands', [])}) - shifts]
+            return _('%(name)s — %(reason)s', name=', '.join(affected), reason=message) if affected else message
         if page['shift_choice'] == 'auto':
             ready = {t['id'] for t in data['templates'] if t['has_rules']}
             if not page['match_templates'] or not set(page['match_templates']) <= ready:
@@ -409,12 +448,17 @@ class WorkRulesPack(TimeAnswer, TimeChecks, Pack):
             return _('Set up the attendance allowance in a pay scheme first.')
         affected = {b['shift_id'] for g in page['groups'] for b in g.get('bands', [])}
         if affected and self._pending_finish(company, affected, data):
-            return _('Confirm the normal finishing times for these shifts first.')
+            names = ', '.join(g['name'] for g in page['groups'] if g.get('bands'))
+            shifts = ', '.join(t['name'] for t in data['templates'] if t['id'] in affected)
+            return _('%s — confirm the normal finishing times for these shifts first.', ' · '.join([names, shifts]))
         keys = {g['key'] for g in page['groups']}
-        if any(r.group_key not in keys for r in self._arrangements(company, page['date_from'])):
-            return _('Move everyone out of a staff group before removing it.')
-        if self._short_day_conflict(company, page):
-            return _('Someone has a shorter paid day. Keep overtime after the shift for their group or change their arrangement first.')
+        for assignment in self._arrangements(company, page['date_from']):
+            if assignment.group_key not in keys:
+                name = next((g['name'] for g in data['values']['groups'] if g['key'] == assignment.group_key), _('Earlier group'))
+                return _('%s — move everyone out of this staff group before removing it.', name)
+        conflict = self._short_day_conflict(company, page)
+        if conflict:
+            return _('%s — someone has a shorter paid day. Keep overtime after the shift or change their arrangement first.', conflict)
         return False
 
     def _pending_finish(self, company, affected, data):
@@ -439,17 +483,18 @@ class WorkRulesPack(TimeAnswer, TimeChecks, Pack):
             ('company_id', '=', company.id), ('kind', '=', 'short_day'),
             '|', ('date_to', '=', False), ('date_to', '>=', day)])
         if len(page['groups']) == 1:
-            return bool(short)
+            return page['groups'][0]['name'] if short else False
         groups = self._arrangements(company, day)
-        return any(g.group_key in incompatible and g.employee_id == r.employee_id
-                   and max(g.date_from, r.date_from) <= min(g.date_to or date.max, r.date_to or date.max)
-                   for r in short for g in groups)
+        conflicts = {g.group_key for r in short for g in groups
+                     if g.group_key in incompatible and g.employee_id == r.employee_id
+                     and max(g.date_from, r.date_from) <= min(g.date_to or date.max, r.date_to or date.max)}
+        return ', '.join(g['name'] for g in page['groups'] if g['key'] in conflicts)
 
     def blocked(self, company, payload=None):
         reason = super().blocked(company, payload) or (self.later(company) or {}).get('admin')
         if reason or not payload:
             return reason or False
-        return self._issue(company, payload['rules'], self._load(company))
+        return self._issue(company, payload['rules'], self._load(company, payload['rules']['date_from']))
 
     def _missing_groups(self, company, day):
         # An active person needs continuous coverage, including future dates.
@@ -482,7 +527,9 @@ class WorkRulesPack(TimeAnswer, TimeChecks, Pack):
         page = payload['rules']
         day = self._date(page['date_from'])
         ticks = []
-        future = self._load(company).get('future')
+        future = self._load(company, str(day)).get('future')
+        if day > self._today() + relativedelta(months=2):
+            ticks.append(dict(code='scheduled', message=_('These rules will only start on %s. Check the date before saving.', day)))
         if future:
             ticks.append(dict(code='future', message=_('The later rules starting on %s will still take effect on that date.', future)))
         count = self.env['hr.shift.planning'].sudo().search_count([
@@ -520,7 +567,7 @@ class WorkRulesPack(TimeAnswer, TimeChecks, Pack):
 
     def compare(self, company, payload):
         # Use one service revision for both columns, the warnings and the review token.
-        data = self._load(company)
+        data = self._load(company, payload['rules']['date_from'])
         before = self._scope(data)
         reason = (self.later(company) or {}).get('admin') or self._issue(company, payload['rules'], data)
         lines = self.lines(before, company, data) if data['id'] else [('', _('No overtime version has been saved yet.'))]
@@ -532,7 +579,7 @@ class WorkRulesPack(TimeAnswer, TimeChecks, Pack):
     def hidden(self, company, payload):
         # A new version changing only unrelated choices may still be undone.
         # The date and all the owned values must match and the version must be active.
-        data = self._load(company)
+        data = self._load(company, payload['rules']['date_from'])
         ids = {b['shift_id'] for g in payload['rules']['groups'] for b in g.get('bands', [])}
         return dict(state=data['state'] if data['id'] else False, date_from=data['date_from'] if data['id'] else False,
                     finishes={str(t['id']): t['normal_end'] for t in data['templates'] if t['id'] in ids},
@@ -542,7 +589,7 @@ class WorkRulesPack(TimeAnswer, TimeChecks, Pack):
         company = self.env.company
         self._check_confirmations(value)
         page = value['rules']
-        data = self._load(company)
+        data = self._load(company, page['date_from'])
         expected = snapshot['value'] if snapshot is not None else replacing
         if expected is not None and self._scope(data) != expected:
             raise UserError(_('The overtime rules changed. Open the review again.'))
@@ -582,8 +629,9 @@ class WorkRulesPack(TimeAnswer, TimeChecks, Pack):
         # Preserve the original service values, including older optional group
         # fields. Never take the version to restore from an RPC.
         value = self._restore_value(snapshot)
-        self._save_reviewed(value, None, replacing=saved, original=snapshot.get('original_groups'))
+        restored = self._save_reviewed(value, None, replacing=saved, original=snapshot.get('original_groups'))
         self.verify(company, value, saved)
+        return restored[0]
 
     def extra_lines(self, company, payload, snapshot=None):
         return self._undo_note(not snapshot.get('version') if snapshot else not self._load(company)['id'])

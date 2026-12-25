@@ -1,4 +1,5 @@
 """The client names people. Only an administrator can bind names to employees."""
+from collections import Counter
 from copy import deepcopy
 from datetime import date
 
@@ -30,7 +31,7 @@ class EmployeeRows(RosterTable):
         return False
 
     def choices(self, company):
-        return dict(audience=dict(everyone=_('Everyone'), departments=_('Departments'), names=_('Named people')),
+        return dict(audience=dict(everyone=_('Everyone'), departments=_('Departments and sub-departments'), names=_('Named people')),
                     departments=self._departments(company))
 
     def clean(self, payload):
@@ -95,9 +96,10 @@ class EmployeeRows(RosterTable):
                 if len(ids) != len(row['people']) or set(self._employees(company, [('id', 'in', ids)]).ids) != set(ids):
                     raise UserError(message)
             else:
-                domain = [('department_id', 'in', row['departments'])] if row['departments'] else []
+                domain = [('department_id', 'child_of', row['departments'])] if row['departments'] else []
                 employees = self._employees(company, domain)
-                if not employees or set(row['departments']) - set(employees.department_id.ids):
+                if not employees or any(not self._employees(company, [('department_id', 'child_of', dept)], limit=1)
+                                        for dept in row['departments']):
                     raise UserError(_('Who — add staff to each department you chose.'))
                 ids = employees.ids
             if len(set(ids)) != len(ids) or seen.intersection(ids):
@@ -205,6 +207,13 @@ class EmployeeRows(RosterTable):
             return super().preview(self._client(payload))
         return super().preview(payload)
 
+    def before_lines(self, company, payload, before):
+        lines = self.lines(before, company)
+        if 'previous' in before and any(r['audience'] == 'everyone' for r in payload['rows']):
+            counts = Counter(text for person, text in lines)
+            return [(_('One person') if n == 1 else _('%s people', n), text) for text, n in counts.items()]
+        return lines
+
     def client_lines(self, payload, company, added=None):
         # Never publish the resolved list or any person's earlier settings to the client.
         return [] if 'previous' in payload else self.lines(self._client(payload), company)
@@ -246,7 +255,7 @@ class WeekPeople(EmployeeRows):
 
     def choices(self, company):
         return dict(super().choices(company), weeks=self._weeks(company),
-                    modes=dict(replace=_('Move to this week'), keep=_('Keep other weeks')))
+                    modes=dict(replace=_('Move to this week'), keep=_('Skip people who already follow another week')))
 
     def _setting(self, row, options):
         message = _('Working week — choose a saved week in this company.')
@@ -319,6 +328,9 @@ class WeekPeople(EmployeeRows):
                     ('employee_id', 'in', [c['employee_id'] for c in data['created']]),
                     ('date', '>=', row['date_from']), ('state', 'in', ['published', 'completed'])], limit=1):
                 return _('Shifts from this week have been published. Change them in Schedule.')
+            members = {m['id'] for m in data['created'] + data['ended']}
+            if members and len(self.env['pb.shift.pattern.member'].sudo().browse(list(members)).exists()) != len(members):
+                return _('The rotation changed after this assignment. Check the people on the working week before changing it.')
             teams = {d['team_id']: d['pattern_id'] for d in data['deleted']}
             found = self.env['pb.shift.pattern.team'].sudo().search([
                 ('company_id', '=', company.id), ('pattern_id.active', '=', True), ('id', 'in', list(teams))])
@@ -328,8 +340,8 @@ class WeekPeople(EmployeeRows):
 
     def undo_confirmation(self, snapshot, company):
         if any(c['data']['ended'] or c['data']['deleted'] for c in snapshot['changes']):
-            return [dict(code='restore', message=_('This puts people back on their earlier weeks.'))]
-        return []
+            return [dict(code='restore', message=_('This puts people back on their earlier weeks. Draft shifts stay as they are.'))]
+        return [dict(code='drafts', message=_('This removes the assignment. Draft shifts stay as they are.'))]
 
     def _restore_people(self, studio, data):
         studio._undo_assign(data)
@@ -388,7 +400,7 @@ class LateGroups(EmployeeRows):
         return self._now() if any(p['changed'] or p['policy_set'] for p in previews) else []
 
     def _now(self):
-        return [dict(code='now', message=_('This starts now. There is no start date.'))]
+        return [dict(code='now', message=_('This takes effect as soon as you save the change.'))]
 
     def undo_confirmation(self, snapshot, company):
         return self._now()

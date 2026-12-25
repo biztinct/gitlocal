@@ -3374,8 +3374,8 @@ msgstr "Cho biết giờ bắt đầu và kết thúc làm đêm cùng tỷ lệ
 
 #. module: pb_client_setup
 #: model:pb.cs.question,detail:pb_client_setup.q_wf_04
-msgid "Choose everyone, departments or named people. Pick a saved week and a start date from today onwards."
-msgstr "Chọn mọi người, phòng ban hoặc từng người theo tên. Chọn lịch tuần đã lưu và ngày bắt đầu từ hôm nay trở đi."
+msgid "Choose everyone, departments and their sub-departments, or named people. Pick a saved week and a start date from today onwards."
+msgstr "Chọn tất cả mọi người, phòng ban và các phòng ban trực thuộc hoặc từng người theo tên. Chọn một tuần làm việc đã lưu và ngày bắt đầu từ hôm nay trở đi."
 
 #. module: pb_client_setup
 #: model:pb.cs.question,detail:pb_client_setup.q_wf_11
@@ -3395,8 +3395,8 @@ msgstr "Mỗi hạn mức tính bao nhiêu giờ làm thêm?"
 
 #. module: pb_client_setup
 #: model:pb.cs.question,detail:pb_client_setup.q_wf_08
-msgid "Choose everyone, departments or named people for the worker or manager rule. The change starts now."
-msgstr "Chọn tất cả, phòng ban hoặc từng người cho quy tắc nhân viên hoặc quản lý. Thay đổi có hiệu lực ngay."
+msgid "Choose everyone, departments and their sub-departments, or named people for the worker or manager rule. The change starts when your administrator saves it."
+msgstr "Chọn tất cả mọi người, phòng ban và các phòng ban trực thuộc hoặc từng người theo tên để áp dụng quy định cho nhân viên hoặc quản lý. Thay đổi có hiệu lực khi quản trị viên lưu."
 
 #. module: pb_client_setup
 #: model:pb.cs.question,detail:pb_client_setup.q_wf_05
@@ -17749,6 +17749,7 @@ msgid "No late-arrival rules have been set yet."
 msgstr "Chưa thiết lập quy định đi muộn."
 
 #. module: pb_client_setup
+#: code:addons/pb_client_setup/models/roster_packs.py:0
 #. odoo-python
 #: code:addons/pb_client_setup/models/answers.py:0
 #: code:addons/pb_client_setup/models/leave_packs.py:0
@@ -23351,3 +23352,181 @@ msgstr "Dùng giờ của ca"
 #: code:addons/pb_client_setup/static/src/review.xml:0
 msgid "Which employee do you mean?"
 msgstr "Bạn muốn chọn nhân viên nào?"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/overtime_rules.py:0
+#, python-format
+msgid "%(name)s — %(reason)s"
+msgstr "%(name)s — %(reason)s"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/overtime_rules.py:0
+#, python-format
+msgid "%s — confirm the normal finishing times for these shifts first."
+msgstr "%s — hãy xác nhận giờ kết thúc bình thường của các ca này trước."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/overtime_rules.py:0
+msgid "Earlier group"
+msgstr "Nhóm trước đây"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/overtime_rules.py:0
+#, python-format
+msgid "%s — move everyone out of this staff group before removing it."
+msgstr "%s — hãy chuyển mọi người sang nhóm khác trước khi xóa nhóm này."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/overtime_rules.py:0
+#, python-format
+msgid "%s — someone has a shorter paid day. Keep overtime after the shift or change their arrangement first."
+msgstr "%s — có người làm ngày công ngắn hơn. Hãy giữ cách tính tăng ca sau ca làm hoặc thay đổi lịch của họ trước."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/overtime_rules.py:0
+#, python-format
+msgid "These rules will only start on %s. Check the date before saving."
+msgstr "Các quy định này chỉ có hiệu lực từ ngày %s. Hãy kiểm tra ngày trước khi lưu."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/roster_packs.py:0
+msgid "Ask an attendance manager to check this answer."
+msgstr "Hãy nhờ quản lý chấm công kiểm tra câu trả lời này."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/roster_packs.py:0
+#, python-format
+msgid "%s — one person follows this rotation. Future plans will use this rotation. Existing shifts stay as they are."
+msgstr "%s — một người làm theo lịch luân phiên này. Kế hoạch mới sẽ dùng lịch này. Các ca đã lên lịch vẫn giữ nguyên."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/roster_packs.py:0
+#, python-format
+msgid "%(name)s — %(count)s people follow this rotation. Future plans will use this rotation. Existing shifts stay as they are."
+msgstr "%(name)s — %(count)s người làm theo lịch luân phiên này. Kế hoạch mới sẽ dùng lịch này. Các ca đã lên lịch vẫn giữ nguyên."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/roster_packs.py:0
+msgid "Choose up to 31 days in each row."
+msgstr "Chọn tối đa 31 ngày cho mỗi dòng."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/roster_packs.py:0
+#, python-format
+msgid "%s appears twice. List each day once."
+msgstr "Ngày %s xuất hiện hai lần. Chỉ ghi mỗi ngày một lần."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/roster_packs.py:0
+#, python-format
+msgid "%(day)s is already covered by %(name)s. Check Holidays first."
+msgstr "Ngày %(day)s đã thuộc kỳ nghỉ %(name)s. Hãy kiểm tra mục Ngày nghỉ trước."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/roster_packs.py:0
+#, python-format
+msgid "%s differs between working calendars. Check Holidays first."
+msgstr "Ngày %s khác nhau giữa các lịch làm việc. Hãy kiểm tra mục Ngày nghỉ trước."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/roster_packs.py:0
+msgid "One person has leave booked on these dates. Their leave will be counted again. No message will be sent."
+msgstr "Một người đã đăng ký nghỉ vào những ngày này. Số ngày nghỉ sẽ được tính lại. Hệ thống sẽ không gửi thông báo."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/roster_packs.py:0
+#, python-format
+msgid "%s people have leave booked on these dates. Their leave will be counted again. No message will be sent."
+msgstr "%s người đã đăng ký nghỉ vào những ngày này. Số ngày nghỉ sẽ được tính lại. Hệ thống sẽ không gửi thông báo."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/roster_people.py:0
+msgid "Departments and sub-departments"
+msgstr "Phòng ban và các phòng ban trực thuộc"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/roster_people.py:0
+msgid "One person"
+msgstr "Một người"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/roster_people.py:0
+msgid "Skip people who already follow another week"
+msgstr "Bỏ qua những người đã có lịch tuần khác"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/roster_people.py:0
+msgid "The rotation changed after this assignment. Check the people on the working week before changing it."
+msgstr "Lịch luân phiên đã thay đổi sau lần phân công này. Hãy kiểm tra danh sách người làm theo lịch tuần trước khi thay đổi."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/roster_people.py:0
+msgid "This puts people back on their earlier weeks. Draft shifts stay as they are."
+msgstr "Mọi người sẽ trở về lịch tuần trước đây. Các ca nháp vẫn giữ nguyên."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/roster_people.py:0
+msgid "This removes the assignment. Draft shifts stay as they are."
+msgstr "Thao tác này sẽ xóa phân công. Các ca nháp vẫn giữ nguyên."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/roster_people.py:0
+msgid "This takes effect as soon as you save the change."
+msgstr "Thay đổi có hiệu lực ngay khi bạn lưu."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/review.py:0
+msgid "Pay scheme"
+msgstr "Chế độ lương"
+
+#. module: pb_client_setup
+#. odoo-javascript
+#: code:addons/pb_client_setup/static/src/review.xml:0
+msgid "Choose the people again"
+msgstr "Chọn lại nhân viên"
+
+#. module: pb_client_setup
+#. odoo-javascript
+#: code:addons/pb_client_setup/static/src/review.xml:0
+msgid "Choose one employee for each name first."
+msgstr "Trước tiên hãy chọn một nhân viên tương ứng với mỗi tên."
+
+#. module: pb_client_setup
+#. odoo-javascript
+#: code:addons/pb_client_setup/static/src/review.xml:0
+msgid "Select at least one answer first."
+msgstr "Hãy chọn ít nhất một câu trả lời trước."
+
+#. module: pb_client_setup
+#. odoo-javascript
+#: code:addons/pb_client_setup/static/src/review.xml:0
+msgid "Fill in the required example fields first."
+msgstr "Hãy điền các ô bắt buộc trong ví dụ trước."
+
+#. module: pb_client_setup
+#: model:ir.model.fields,field_description:pb_client_setup.field_pb_settings_source__restored_overtime_id
+msgid "Restored overtime version"
+msgstr "Phiên bản quy định tăng ca đã khôi phục"

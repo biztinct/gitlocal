@@ -216,6 +216,13 @@ class SetupAnswers(models.Model):
                 plan._record_match(answer, plan.env['pb.cs.requirement'], pack, value)
         return answer
 
+    def _saved_roster_answer(self, answer, pack):
+        from .roster_packs import RosterTable
+        return isinstance(pack, RosterTable) and answer.state == 'answered' and not pack.previous_text(answer.value) and bool(
+            self.env['pb.cs.requirement'].search_count([
+                ('answer_id', '=', answer.id), ('revision', '=', answer.revision),
+                ('decision', '=', 'updated')], limit=1))
+
     def _pack_confirmed(self, answer, pack):
         if answer.state != 'answered':
             return False
@@ -225,7 +232,7 @@ class SetupAnswers(models.Model):
                 pack.confirmed_cover(value)
             except UserError:
                 return False
-        elif pack.validate(value):
+        elif not self._saved_roster_answer(answer, pack) and pack.validate(value):
             return False
         return bool(not (answer.sheet_revision and answer.sheet_revision == answer.revision)
                     and not self.env['pb.cs.line'].search_count([
@@ -249,9 +256,11 @@ class SetupAnswers(models.Model):
         value = pack.read_answer(source.value or {})
         company = self.company_id
         historical_cover = confirmed and not edit and pack.name == 'approval_cover'
-        complete = historical_cover or not pack.validate(value)
+        # Start dates and archived choices constrain new drafts, not saved revisions.
+        saved_roster = confirmed and not edit and self._saved_roster_answer(answer, pack)
+        complete = historical_cover or saved_roster or not pack.validate(value)
         steps = pack.client_steps(value)
-        next_step = None if historical_cover else pack.client_next_step(value)
+        next_step = None if historical_cover or saved_roster else pack.client_next_step(value)
         step = next((item for item in steps if next_step and item['id'] == next_step['id']), None)
         # Prefill the control, but require the client to submit it themselves.
         initial = pack.prefill(company) if not source.value else {}
@@ -263,10 +272,11 @@ class SetupAnswers(models.Model):
             step = next((item for item in steps if item['id'] == editing_step), step or steps[0])
         can_steer = bool(steering and step and step['control'] in ('one', 'several', 'ordered', 'leave_table', 'leave_starters'))
         sent = bool(guided.get('sent') or (answer and answer.state == 'open' and answer._pack_request_sent()))
-        parts = pack.client_parts(value)
+        parts = [] if saved_roster else pack.client_parts(value)
         for part in parts:
             part['summary_lines'] = pack.client_part_lines(part, value, added)
-        result = dict(value=value, initial=initial, step=step, steps=steps,
+        from .roster_packs import NamedRows, RosterTable
+        result = dict(local_only=isinstance(pack, RosterTable), value=value, initial=initial, step=step, steps=steps,
                       parts=parts, words=guided.get('words', '') if can_steer else '',
                       draft_words=guided.get('draft_words', ''), steering=can_steer,
                       failed_read=bool(steering), sent=sent,
@@ -278,7 +288,7 @@ class SetupAnswers(models.Model):
             previous = pack.previous_text(source.value) if not value else ''
             result['lines'] = [('', previous)] if previous else pack.client_partial_lines(value)
         if complete:
-            payload = pack.confirmed_cover(value) if historical_cover else pack.from_answer(value)
+            payload = pack.confirmed_cover(value) if historical_cover else value if saved_roster else pack.from_answer(value)
             result['lines'] = pack.client_lines(payload, company, added)
             try:
                 result['example'] = pack.client_example(payload, company)
@@ -305,6 +315,8 @@ class SetupAnswers(models.Model):
                 render_before = pack.client_lines if pack.name in private else pack.lines
                 before_lines = (render_before(before, company) if before is not None else
                                 [('', self.env._('Not set yet'))] if not_set else [])
+                if isinstance(pack, NamedRows) and before is not None:
+                    before_lines = pack.before_lines(company, payload, before)
                 already = matches and (not saved or snapshot.get('already'))
                 changed = saved and pack.name == 'overtime_rules' and not same
                 result.update(status=self.env._('Changed since this answer') if changed else

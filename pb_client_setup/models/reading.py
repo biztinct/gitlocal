@@ -15,6 +15,12 @@ from .reader import WorkbookLimit, file_text, prepare, private_provider, validat
 from .setting_adapters import adapter_for
 
 
+# These packs cannot consume inferred answers. Keep the entire submission local,
+# including previous values, free text and attachments, before preparing any prompt.
+_LOCAL_ANSWERS = ('approval_holders', 'approval_cover', 'work_weeks', 'repeating_roster',
+                  'week_people', 'late_groups', 'days_off', 'shift_cover', 'schedule_budget')
+
+
 class Config(models.Model):
     _inherit = 'payroll.ai.config'
 
@@ -122,7 +128,7 @@ class ReadService(models.Model):
             for entry in self.env['pb.cs.source'].search(self._library(person) + [('kind', '!=', 'picture')]):
                 records['s%s' % entry.id] = (entry, entry.kind, entry.revision)
         for item in self._topic_files(person):
-            if item.answer_id.question_id.adapter_key in ('approval_holders', 'approval_cover'):
+            if item.answer_id.question_id.adapter_key in _LOCAL_ANSWERS:
                 continue
             if not question or item.answer_id.question_id == question:
                 records['f%s' % item.id] = (item, 'files', item.answer_id.revision)
@@ -130,7 +136,7 @@ class ReadService(models.Model):
         words = questions if question or lookup else questions.filtered(lambda q: q.bank_key == 'IN-16')
         for answer in self.env['pb.cs.answer'].search([('plan_id', '=', self.id), ('question_id', 'in', words.ids),
                                                        ('state', 'in', ['answered', 'talk'] if question or lookup else ['answered'])]):
-            if answer.question_id.adapter_key not in ('approval_holders', 'approval_cover') and answer._explanation():
+            if answer.question_id.adapter_key not in _LOCAL_ANSWERS and answer._explanation():
                 records['w%s' % answer.id] = (answer, 'own', answer.revision)
         return records
 
@@ -223,7 +229,7 @@ class ReadService(models.Model):
     def _targets(self, person):
         targets = {}
         for q in self._question_scope(person).with_context(lang='en_US'):
-            if q.bank_key in ('WS-19', 'CO-04', 'AR-03', 'AR-04') or not adapter_for(self.env, q):
+            if q.adapter_key in _LOCAL_ANSWERS or q.bank_key in ('WS-19', 'CO-04', 'AR-03', 'AR-04') or not adapter_for(self.env, q):
                 continue
             if q.shape in ('file', 'words'):
                 continue
@@ -277,7 +283,7 @@ class ReadService(models.Model):
 
     def _read_pack_words(self, question, pack, value, words, focus=None):
         """Use the existing focused reader and evidence guards for one answer."""
-        if pack.name in ('approval_holders', 'approval_cover'):
+        if pack.name in _LOCAL_ANSWERS:
             return value, False
         self.ensure_one()
         config = self._connection()

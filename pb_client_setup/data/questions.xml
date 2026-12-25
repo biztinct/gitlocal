@@ -505,7 +505,7 @@ Work on holidays?</field>
     <field name="sequence">65</field>
     <field name="name">Who follows each working week, and from when?</field>
     <field name="example">From 1 April the dispatch team follows the early week. The loading team switches to the late week on 8 April.</field>
-    <field name="detail">Choose everyone, departments or named people. Pick a saved week and a start date from today onwards.</field>
+    <field name="detail">Choose everyone, departments and their sub-departments, or named people. Pick a saved week and a start date from today onwards.</field>
     <field name="shape">list</field>
     <field name="answer_hint">People or departments
 Working week
@@ -561,7 +561,7 @@ Second break in minutes</field>
     <field name="sequence">69</field>
     <field name="name">Which late-arrival rules apply to each person?</field>
     <field name="example">Packing staff use the worker rule. Their team leads use the manager rule.</field>
-    <field name="detail">Choose everyone, departments or named people for the worker or manager rule. The change starts now.</field>
+    <field name="detail">Choose everyone, departments and their sub-departments, or named people for the worker or manager rule. The change starts when your administrator saves it.</field>
     <field name="shape">list</field>
     <field name="answer_hint">Worker or manager
 People or departments</field>

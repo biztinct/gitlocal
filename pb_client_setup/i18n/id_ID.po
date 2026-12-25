@@ -3433,8 +3433,8 @@ msgstr "Tentukan awal dan akhir jam malam serta persentase tambahan untuk seluru
 
 #. module: pb_client_setup
 #: model:pb.cs.question,detail:pb_client_setup.q_wf_04
-msgid "Choose everyone, departments or named people. Pick a saved week and a start date from today onwards."
-msgstr "Pilih semua orang, departemen, atau nama karyawan. Pilih minggu tersimpan dan tanggal mulai hari ini atau setelahnya."
+msgid "Choose everyone, departments and their sub-departments, or named people. Pick a saved week and a start date from today onwards."
+msgstr "Pilih semua orang, departemen beserta subdepartemennya, atau orang tertentu. Pilih minggu kerja yang sudah disimpan dan tanggal mulai hari ini atau setelahnya."
 
 #. module: pb_client_setup
 #: model:pb.cs.question,detail:pb_client_setup.q_wf_11
@@ -3455,8 +3455,8 @@ msgstr "Berapa jam lembur yang dihitung dalam setiap batas?"
 
 #. module: pb_client_setup
 #: model:pb.cs.question,detail:pb_client_setup.q_wf_08
-msgid "Choose everyone, departments or named people for the worker or manager rule. The change starts now."
-msgstr "Pilih semua orang, departemen, atau nama untuk aturan pekerja atau manajer. Perubahan langsung berlaku."
+msgid "Choose everyone, departments and their sub-departments, or named people for the worker or manager rule. The change starts when your administrator saves it."
+msgstr "Pilih semua orang, departemen beserta subdepartemennya, atau orang tertentu untuk aturan pekerja atau manajer. Perubahan berlaku saat administrator menyimpannya."
 
 #. module: pb_client_setup
 #: model:pb.cs.question,detail:pb_client_setup.q_wf_05
@@ -18000,6 +18000,7 @@ msgid "No late-arrival rules have been set yet."
 msgstr "Aturan keterlambatan belum diatur."
 
 #. module: pb_client_setup
+#: code:addons/pb_client_setup/models/roster_packs.py:0
 #. odoo-python
 #: code:addons/pb_client_setup/models/answers.py:0
 #: code:addons/pb_client_setup/models/leave_packs.py:0
@@ -23665,3 +23666,181 @@ msgstr "Gunakan waktu sif"
 #: code:addons/pb_client_setup/static/src/review.xml:0
 msgid "Which employee do you mean?"
 msgstr "Karyawan mana yang Anda maksud?"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/overtime_rules.py:0
+#, python-format
+msgid "%(name)s — %(reason)s"
+msgstr "%(name)s — %(reason)s"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/overtime_rules.py:0
+#, python-format
+msgid "%s — confirm the normal finishing times for these shifts first."
+msgstr "%s — konfirmasikan dahulu jam selesai normal untuk sif ini."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/overtime_rules.py:0
+msgid "Earlier group"
+msgstr "Grup sebelumnya"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/overtime_rules.py:0
+#, python-format
+msgid "%s — move everyone out of this staff group before removing it."
+msgstr "%s — pindahkan semua orang ke grup lain sebelum menghapus grup ini."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/overtime_rules.py:0
+#, python-format
+msgid "%s — someone has a shorter paid day. Keep overtime after the shift or change their arrangement first."
+msgstr "%s — ada yang memiliki jam kerja harian berbayar lebih pendek. Tetap hitung lembur setelah sif atau ubah pengaturannya dahulu."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/overtime_rules.py:0
+#, python-format
+msgid "These rules will only start on %s. Check the date before saving."
+msgstr "Aturan ini baru berlaku pada %s. Periksa tanggalnya sebelum menyimpan."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/roster_packs.py:0
+msgid "Ask an attendance manager to check this answer."
+msgstr "Minta manajer kehadiran memeriksa jawaban ini."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/roster_packs.py:0
+#, python-format
+msgid "%s — one person follows this rotation. Future plans will use this rotation. Existing shifts stay as they are."
+msgstr "%s — satu orang mengikuti rotasi ini. Rencana baru akan memakai rotasi ini. Sif yang sudah dijadwalkan tetap sama."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/roster_packs.py:0
+#, python-format
+msgid "%(name)s — %(count)s people follow this rotation. Future plans will use this rotation. Existing shifts stay as they are."
+msgstr "%(name)s — %(count)s orang mengikuti rotasi ini. Rencana baru akan memakai rotasi ini. Sif yang sudah dijadwalkan tetap sama."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/roster_packs.py:0
+msgid "Choose up to 31 days in each row."
+msgstr "Pilih paling banyak 31 hari di setiap baris."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/roster_packs.py:0
+#, python-format
+msgid "%s appears twice. List each day once."
+msgstr "Tanggal %s muncul dua kali. Cantumkan setiap tanggal satu kali saja."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/roster_packs.py:0
+#, python-format
+msgid "%(day)s is already covered by %(name)s. Check Holidays first."
+msgstr "Tanggal %(day)s sudah termasuk dalam %(name)s. Periksa Hari Libur dahulu."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/roster_packs.py:0
+#, python-format
+msgid "%s differs between working calendars. Check Holidays first."
+msgstr "Tanggal %s berbeda antarjadwal kerja. Periksa Hari Libur dahulu."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/roster_packs.py:0
+msgid "One person has leave booked on these dates. Their leave will be counted again. No message will be sent."
+msgstr "Satu orang sudah mengajukan cuti pada tanggal ini. Jumlah cutinya akan dihitung ulang. Tidak ada pesan yang akan dikirim."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/roster_packs.py:0
+#, python-format
+msgid "%s people have leave booked on these dates. Their leave will be counted again. No message will be sent."
+msgstr "%s orang sudah mengajukan cuti pada tanggal ini. Jumlah cuti mereka akan dihitung ulang. Tidak ada pesan yang akan dikirim."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/roster_people.py:0
+msgid "Departments and sub-departments"
+msgstr "Departemen dan subdepartemen"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/roster_people.py:0
+msgid "One person"
+msgstr "Satu orang"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/roster_people.py:0
+msgid "Skip people who already follow another week"
+msgstr "Lewati orang yang sudah mengikuti jadwal minggu lain"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/roster_people.py:0
+msgid "The rotation changed after this assignment. Check the people on the working week before changing it."
+msgstr "Rotasi berubah setelah penugasan ini. Periksa daftar orang pada minggu kerja sebelum mengubahnya."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/roster_people.py:0
+msgid "This puts people back on their earlier weeks. Draft shifts stay as they are."
+msgstr "Semua orang akan kembali ke jadwal minggu sebelumnya. Draf sif tetap sama."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/roster_people.py:0
+msgid "This removes the assignment. Draft shifts stay as they are."
+msgstr "Penugasan ini akan dihapus. Draf sif tetap sama."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/roster_people.py:0
+msgid "This takes effect as soon as you save the change."
+msgstr "Perubahan berlaku segera setelah Anda menyimpannya."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/review.py:0
+msgid "Pay scheme"
+msgstr "Skema penggajian"
+
+#. module: pb_client_setup
+#. odoo-javascript
+#: code:addons/pb_client_setup/static/src/review.xml:0
+msgid "Choose the people again"
+msgstr "Pilih ulang karyawan"
+
+#. module: pb_client_setup
+#. odoo-javascript
+#: code:addons/pb_client_setup/static/src/review.xml:0
+msgid "Choose one employee for each name first."
+msgstr "Pilih dahulu satu karyawan untuk setiap nama."
+
+#. module: pb_client_setup
+#. odoo-javascript
+#: code:addons/pb_client_setup/static/src/review.xml:0
+msgid "Select at least one answer first."
+msgstr "Pilih setidaknya satu jawaban dahulu."
+
+#. module: pb_client_setup
+#. odoo-javascript
+#: code:addons/pb_client_setup/static/src/review.xml:0
+msgid "Fill in the required example fields first."
+msgstr "Isi dahulu kolom contoh yang wajib diisi."
+
+#. module: pb_client_setup
+#: model:ir.model.fields,field_description:pb_client_setup.field_pb_settings_source__restored_overtime_id
+msgid "Restored overtime version"
+msgstr "Versi lembur yang dipulihkan"

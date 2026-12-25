@@ -614,7 +614,7 @@
 .cs-leave-table .cs-leave-fixed select:disabled { opacity: 1; color: var(--pbgs-ink); background: var(--pbgs-canvas); }
 .cs-leave-table .cs-leave-select select:disabled { opacity: 0; cursor: default; }
 
-/* Guided approvals 14.3.0 — the same per-kind grid as leave. */
+/* Guided approvals 14.3.1 — the same per-kind grid as leave. */
 .pbim.pbgs.cs-answers, .pbim.pbgs.cs-review {
     --pbgs-muted: #50566f;
     --pbgs-display: 'Inter', system-ui, sans-serif;
@@ -754,7 +754,7 @@
     .cs-route-editor [role="status"] > .cs-link { margin-inline-end: 16px; }
 }
 
-/* Guided time and attendance 14.3.0 */
+/* Guided time and attendance 14.3.1 */
 .pbim.pbgs.cs-answers .cs-time, .pbim.pbgs.cs-review .cs-time-review {
     --pbgs-p: var(--pbim-primary, #5A4BB0);
     font-family: Inter, var(--pbgs-font, sans-serif);

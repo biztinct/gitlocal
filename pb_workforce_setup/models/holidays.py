@@ -38,8 +38,30 @@ _REFERENCE_COUNTRIES = {'ID': 'Indonesia', 'VN': 'Vietnam', 'SG': 'Singapore', '
 _YEAR_SPAN = 2
 
 
+# Private identity token. A client-supplied context must never suppress notifications.
+_GUIDED_RECOUNT = object()
+
+
+class GuidedHolidayLeave(models.Model):
+    _inherit = 'hr.leave'
+
+    def action_refuse(self):
+        if self.env.context.get('pb_guided_recount') is _GUIDED_RECOUNT:
+            raise UserError(_('This change would refuse booked leave. Check leave balances first.'))
+        return super().action_refuse()
+
+    def _notify_change(self, message, subtype_xmlid='mail.mt_note'):
+        if self.env.context.get('pb_guided_recount') is not _GUIDED_RECOUNT:
+            return super()._notify_change(message, subtype_xmlid=subtype_xmlid)
+
+
 class WorkforceSetupHolidays(models.AbstractModel):
     _inherit = 'pb.workforce.setup'
+
+    def _guided_holidays(self):
+        # Retain normal rights and the leave engine's balance checks. The caller
+        # rolls back the whole change if any booking would have to be refused.
+        return self.with_context(pb_guided_recount=_GUIDED_RECOUNT, tracking_disable=True)
 
     # ============================================================ suggestions
     @api.model

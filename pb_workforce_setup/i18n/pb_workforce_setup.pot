@@ -5134,3 +5134,9 @@ msgstr ""
 #: code:addons/pb_workforce_setup/static/src/xml/setup_studio.xml:0
 msgid "minutes (0 = none)."
 msgstr ""
+
+#. module: pb_workforce_setup
+#. odoo-python
+#: code:addons/pb_workforce_setup/models/holidays.py:0
+msgid "This change would refuse booked leave. Check leave balances first."
+msgstr ""
