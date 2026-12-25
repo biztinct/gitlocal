@@ -78,7 +78,7 @@
         <div class="pbme-hero">
           <div class="pbme-eyebrow">
             <t t-call="pb_timeoff.hp_icon"><t t-set="icon" t-value="'sun'"/></t>
-            <span>Time off</span>
+            <span t-esc="time_off_title"/>
           </div>
           <h1 class="pbme-h1">Public holidays</h1>
           <!-- THE YEAR RUNS OUT BEFORE THE QUESTION DOES. Vietnam has

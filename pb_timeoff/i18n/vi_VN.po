@@ -942,7 +942,7 @@ msgstr ""
 #: code:addons/pb_timeoff/models/workflow_contract.py:0
 #: code:addons/pb_timeoff/models/timeoff_calendar.py:0
 #: model_terms:ir.ui.view,arch_db:pb_timeoff.portal_my_leave_calendar
-#: model_terms:ir.ui.view,arch_db:pb_timeoff.portal_my_holidays
+#: code:addons/pb_timeoff/controllers/portal.py:0
 msgid "Time off"
 msgstr "Nghỉ phép"
 
