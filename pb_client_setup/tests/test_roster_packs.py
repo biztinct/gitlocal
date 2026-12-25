@@ -62,7 +62,7 @@ class TestRosterPacks(TimePackCase, TransactionCase):
 
     def test_personal_answers_and_files_never_reach_the_reader(self):
         self.week()
-        name = 'nguyen van an'
+        name = 'Alex'
         person = self.plan.main_contact_id
         for key in ('wf_04', 'wf_08'):
             pack = self.pack(key)
@@ -72,7 +72,7 @@ class TestRosterPacks(TimePackCase, TransactionCase):
             with patch.object(type(self.plan), '_connection') as connection, \
                     patch.object(type(self.plan), '_request_reading') as send, \
                     patch.object(type(self.plan), '_topic_files', return_value=[SimpleNamespace(answer_id=answer, id=91)]):
-                self.assertEqual(self.plan._read_pack_words(pack.question, pack, value, 'anything'), (value, False))
+                self.assertEqual(self.plan._read_pack_words(pack.question, pack, value, 'Alex follows the late week'), (value, False))
                 self.assertFalse(self.plan._inventory(person, pack.question))
                 inventory = self.plan._inventory(person, lookup=True)
                 self.assertNotIn('w%s' % answer.id, inventory)
@@ -284,6 +284,14 @@ class TestRosterPacks(TimePackCase, TransactionCase):
         monday = str(studio._monday())
         item = dict(department_id=dept.id, weekday='0', template_id=self.shift, required_headcount=3)
         amount = dict(department_id=dept.id, week_start=monday, amount=250)
+        unavailable = dict(item, date=False, department_id=foreign.id, template_id=-1)
+        label = cover.lines({'rows': [unavailable]}, self.company)[0][0]
+        self.assertIn('Earlier shift', label)
+        self.assertIn('Earlier department', label)
+        whole = dict(unavailable, department_id=False, template_id=False)
+        label = cover.lines({'rows': [whole]}, self.company)[0][0]
+        self.assertIn('Whole company', label)
+        self.assertIn('Whole day', label)
         other = budget._grid(self.other)
         other.set_budget(monday, False, 99)
         other.save_coverage_requirement(dict(weekday='0', required_headcount=9))
@@ -352,6 +360,9 @@ class TestRosterPacks(TimePackCase, TransactionCase):
             view = self.plan._pack_client_view(answer.question_id, answer)
             self.assertTrue(view['confirmed'] and view['saved'] and view['complete'], view)
             self.assertEqual(view['status'], 'Saved in settings')
+            self.assertTrue(view['readonly'])
+            with self.assertRaisesRegex(UserError, 'already been saved'):
+                self.service._change_pack_answer(pack.question.id, revision, 'pack_change', {})
             self.assertTrue(self.review(answer)['can_undo'])
             self.assertEqual(answer.revision, revision)
             with self.assertRaises(UserError):

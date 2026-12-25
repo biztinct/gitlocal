@@ -51,10 +51,19 @@ function guidedFields(labels) {
         else field.value = value ?? "";
         return field;
     }
-    function select(choices, selected) {
+    function entries(choices, alphabetical) {
+        const items = Object.entries(choices);
+        if (alphabetical) {
+            const locale = document.documentElement.lang.replace("_", "-") || undefined;
+            const collator = new Intl.Collator(locale, {sensitivity: "base", numeric: true});
+            items.sort((a, b) => collator.compare(optionText(a[1]), optionText(b[1])));
+        }
+        return items;
+    }
+    function select(choices, selected, alphabetical = false) {
         const field = element("select");
         field.append(new Option(labels.pick, ""));
-        for (const [key, label] of Object.entries(choices)) {
+        for (const [key, label] of entries(choices, alphabetical)) {
             field.append(new Option(optionText(label), key, false, key === String(selected)));
         }
         return field;
@@ -84,7 +93,7 @@ function guidedFields(labels) {
         wrapper.append(chosen, field);
         return wrapper;
     }
-    return {element, button, optionText, labelField, input, select, kindTable, picker};
+    return {element, button, optionText, labelField, input, select, kindTable, picker, entries};
 }
 
 const timeTables = new Set(["table", "overtime_rules", "work_weeks", "repeating_roster", "days_off",
@@ -93,7 +102,7 @@ const timeTables = new Set(["table", "overtime_rules", "work_weeks", "repeating_
 // Use the same grid, native pickers and labels as leave and approvals. Keep
 // incomplete edits local to this control until the existing draft reader runs.
 export function timeControl(target, step, initial, labels, markControl) {
-    const {element, input, select, labelField, button, kindTable, picker} = guidedFields(labels);
+    const {element, input, select, labelField, button, kindTable, picker, entries} = guidedFields(labels);
     const {choices: c, control} = step;
     const copy = value => JSON.parse(JSON.stringify(value));
     const grid = parent => {
@@ -121,7 +130,18 @@ export function timeControl(target, step, initial, labels, markControl) {
     }
     function field(parent, obj, key, title, type, spec = {}) {
         const isPick = typeof type === "object";
-        const node = isPick ? select(type, obj[key]) : input({type, ...spec}, obj[key]);
+        const node = isPick ? select(type, obj[key], spec.id || spec.sort) : input({type, ...spec}, obj[key]);
+        if (isPick && spec.id && obj[key] && !Object.hasOwn(type, obj[key])) {
+            // Preserve the stale selection until the client explicitly replaces it.
+            const missing = new Option(labels.missingChoice, String(obj[key]), true, true);
+            missing.disabled = true;
+            node.append(missing);
+            node.setAttribute("aria-invalid", "true");
+            node.addEventListener("input", () => {
+                missing.remove();
+                node.removeAttribute("aria-invalid");
+            }, {once: true});
+        }
         if (isPick && spec.blank) node.options[0].textContent = spec.blank;
         node.dataset.box = key;
         const label = labelField("", isPick ? picker(node) : node);
@@ -144,7 +164,11 @@ export function timeControl(target, step, initial, labels, markControl) {
         const list = element("fieldset", undefined, "cs-time-list");
         list.append(element("legend", title));
         parent.append(list);
-        for (const [id, name] of Object.entries(options)) {
+        const available = entries(options, true);
+        for (const id of row[key] || []) {
+            if (!Object.hasOwn(options, id)) available.push([id, labels.removeMissing]);
+        }
+        for (const [id, name] of available) {
             const checked = (row[key] || []).map(Number).includes(Number(id));
             const node = field(list, {chosen: checked}, "chosen", name, "checkbox");
             node.addEventListener("input", () => {
@@ -215,13 +239,18 @@ export function timeControl(target, step, initial, labels, markControl) {
             rows.push(row);
             for (const key of keys) {
                 const minutes = key.endsWith("minutes");
-                field(card, row, key, c.columns[key], minutes ? "number" : "time",
+                const cell = field(card, row, key, c.columns[key], minutes ? "number" : "time",
                     minutes ? {column: true, min: 0, max: shift.minutes} : {column: true});
+                cell.setAttribute("aria-label", shift.name + " · " + c.columns[key]);
             }
         }
         return () => copy(rows);
     }
     if (control === "overtime_rules") {
+        if (!c?.sections?.length) {
+            target.append(element("p", labels.rulesUnavailable, "pbgs-hint pbgs-hint--warn"));
+            return () => undefined;
+        }
         const page = copy(initial || {});
         const titles = Object.fromEntries(c.sections.map(s => [s.key, s.label]));
         const shifts = Object.fromEntries(c.shifts.map(s => [s.id, s.name]));
@@ -277,9 +306,11 @@ export function timeControl(target, step, initial, labels, markControl) {
                     field(pair, band, key, title, "time");
                     const day = key + "_day";
                     if (band.next_day) band[day] ??= 1;
-                    const dayPick = field(pair, band, day, title, {0: labels.sameDay, 1: c.next_day,
+                    const dayLabel = labels.dayForTime?.replace("%s", () => title) || title;
+                    const dayPick = field(pair, band, day, dayLabel, {0: labels.sameDay, 1: c.next_day,
                         2: labels.laterDays.replace("%s", 2), 3: labels.laterDays.replace("%s", 3)},
                         {blank: labels.autoDay, column: true});
+                    dayPick.setAttribute("aria-label", dayLabel);
                     dayPick.addEventListener("input", () => {
                         if (dayPick.value === "") delete band[day];
                         else band[day] = Number(dayPick.value);
@@ -338,7 +369,17 @@ export function timeControl(target, step, initial, labels, markControl) {
         field(other, page, "holiday_base_when_worked", l.holiday_base_when_worked, "checkbox");
         return () => {
             const value = copy(page);
+            // An omitted inactive setting inherits its current value on the server.
+            // Keep empty visible boxes intact so the usual validation still applies.
+            if (value.shift_choice !== "auto") {
+                for (const key of ["match_minutes", "tie_minutes"]) {
+                    if (value[key] === "") delete value[key];
+                }
+            }
             for (const group of value.groups) {
+                if (group.basis === "shift" && group.threshold === "") delete group.threshold;
+                if (group.method !== "blocks" && group.block === "") delete group.block;
+                if (group.method === "exact" && group.grace === "") delete group.grace;
                 if (group.method !== "bands") {
                     group.bands = [];
                     if (group.band_templates) group.band_templates = [];
@@ -395,8 +436,8 @@ export function timeControl(target, step, initial, labels, markControl) {
         const existing = (c.rows || []).find(r => r.name === row.name);
         const form = element("div", undefined, "cs-time-form");
         if (c.rows?.length) {
-            const pick = field(card, {selection: existing?.name}, "selection", labels.existing,
-                Object.fromEntries(c.rows.map(r => [r.name, r.name])), {blank: labels.newPattern});
+            const pick = field(card, {selection: existing?.name}, "selection", labels.savedPattern,
+                Object.fromEntries(c.rows.map(r => [r.name, r.name])), {blank: labels.newPattern, sort: true});
             pick.addEventListener("input", () => {
                 const replacement = c.rows.find(r => r.name === pick.value);
                 for (const key of Object.keys(row)) delete row[key];
@@ -440,7 +481,7 @@ export function timeControl(target, step, initial, labels, markControl) {
         renderPattern(!!existing);
     }
     if (c.current_lines?.length) {
-        const current = section(target, labels.existing, true);
+        const current = section(target, labels.currentSettings, true);
         for (const [name, value] of c.current_lines) current.append(element("p", name + " · " + value));
     }
     if (c.country) target.append(element("strong", c.country));
@@ -480,7 +521,9 @@ export function timeControl(target, step, initial, labels, markControl) {
         } else {
             department(cells, row);
             field(cells, row, "template_id", labels.shift, c.shifts, {id: true, blank: labels.anyShift});
-            const mode = field(cells, {when: row.date ? "date" : "weekday"}, "when", labels.when,
+            // A blank date with the weekday cleared is still a pending Date choice.
+            const byDate = row.date || (row.date === "" && row.weekday === false);
+            const mode = field(cells, {when: byDate ? "date" : "weekday"}, "when", labels.when,
                 {weekday: labels.weekday, date: labels.date});
             mode.options[0].disabled = true;
             const weekday = field(cells, row, "weekday", labels.weekday, c.weekdays);
@@ -1772,7 +1815,9 @@ export function timeControl(target, step, initial, labels, markControl) {
             for (const table of content.querySelectorAll(".cs-leave-table")) table.resizeObserver?.disconnect();
             content.replaceChildren();
             changedControl = changedWords = false;
-            words.value = view.draft_words || "";
+            const retained = view.failed_read && !view.steering && !view.confirmed;
+            words.value = view.draft_words || (retained ? view.words : "") || "";
+            none.textContent = retained ? labels.reviewRequest : labels.none;
             readControl = null;
             allControls = [];
             keep.hidden = !view.editing;
@@ -1780,7 +1825,21 @@ export function timeControl(target, step, initial, labels, markControl) {
             submit.hidden = view.confirmed && !editing;
             change.hidden = view.editing ? !reviewingEdit && !askingPerson : !view.confirmed && !askingPerson && !view.complete;
             none.hidden = askingPerson || (view.confirmed && !editing) || !view.request_option;
-            find("[data-pack-words-box]").hidden = (view.local_only && !askingPerson) || view.confirmed || (view.complete && !active && !askingPerson && (!view.editing || reviewingEdit));
+            find("[data-pack-words-box]").hidden = view.confirmed ||
+                (view.complete && !active && !askingPerson && (!view.editing || reviewingEdit));
+            if (retained && !askingPerson) {
+                const hint = element("p", view.local_only && timeTables.has(view.step?.control)
+                    ? labels.tableWords : labels.readFailed, "pbgs-hint pbgs-hint--warn");
+                hint.setAttribute("role", "status");
+                content.append(hint);
+            }
+            const unavailable = view.steps.some(step => step.control === "overtime_rules" && !step.choices?.sections?.length);
+            if (unavailable && !askingPerson) {
+                submit.hidden = true;
+                change.hidden = true;
+                content.append(element("p", labels.rulesUnavailable, "pbgs-hint pbgs-hint--warn"));
+                return;
+            }
             const suggestions = find("[data-pack-suggestions]");
             suggestions.replaceChildren();
             suggestions.hidden = !view.suggestions?.length;
@@ -1887,7 +1946,7 @@ export function timeControl(target, step, initial, labels, markControl) {
         }
         function markControl() {
             changedControl = true;
-            if (words.value) {
+            if (words.value && !(view.failed_read && words.value === view.words)) {
                 words.value = "";
                 changedWords = true;
             }
@@ -1981,7 +2040,7 @@ export function timeControl(target, step, initial, labels, markControl) {
             if (askingPerson) {
                 action = "pack_request";
                 data = {words: words.value};
-            } else if (words.value.trim()) {
+            } else if (words.value.trim() && !(view.failed_read && words.value === view.words)) {
                 action = "pack_read";
                 data = {words: words.value, step: active?.id};
             } else if (allControls.length) {
@@ -1995,11 +2054,14 @@ export function timeControl(target, step, initial, labels, markControl) {
                 action = "pack_confirm";
                 data = {};
             }
+            const pendingTable = changedControl && active && timeTables.has(active.control) && readControl;
             changedControl = changedWords = false;
             const disabled = [...root.querySelectorAll("input,select,textarea,button")].filter(field => !field.disabled);
             disabled.forEach(field => field.disabled = true);
             try {
                 if (action === "pack_read" && allControls.length && !await send("pack_edit_many", {changes: readAll()})) return;
+                if (action === "pack_read" && pendingTable &&
+                    !await send("pack_edit", {changes: stepChanges(active, readControl())})) return;
                 await send(action, data, afterSubmit);
             } finally {
                 disabled.forEach(field => field.disabled = false);

@@ -61,7 +61,15 @@ class ClientAnswers(http.Controller):
             'team': request.env._('Team'),
             'teamDay': request.env._('Start on day'),
             'addTeam': request.env._('Add a team'),
-            'existing': request.env._('Edit a saved pattern'),
+            'savedPattern': request.env._('Edit a saved pattern'),
+            'currentSettings': request.env._('Current settings'),
+            'missingChoice': request.env._('No longer available. Choose again.'),
+            'removeMissing': request.env._('No longer available. Untick this box.'),
+            'dayForTime': request.env._('Day for %s'),
+            'readFailed': request.env._('We could not fill in the answer from your words. Complete the fields or send your words to our administrator.'),
+            'tableWords': request.env._('We kept your words. Complete the table or send your words to our administrator.'),
+            'reviewRequest': request.env._('Review my message'),
+            'rulesUnavailable': request.env._('Overtime rules are unavailable. Ask your administrator to set them up.'),
             'newPattern': request.env._('New pattern'),
             'moreRules': request.env._('Hours, late arrivals and early finishes'),
             'addGroup': request.env._('Add a staff group'),
@@ -187,7 +195,8 @@ class ClientAnswers(http.Controller):
             lines = [('', line) for line in (question._summary(row.value or {}) or '').splitlines() if line]
         if not lines and row.clarification and row.clarification_revision == row.revision:
             lines = [('', row.clarification)]
-        editable = (not plan._is_live() and not (person and plan.mode == 'analyst' and row.delegated_to != person)
+        editable = (not plan._is_live() and not plan._saved_week_readonly(row)
+                    and not (person and plan.mode == 'analyst' and row.delegated_to != person)
                     and not (row.delegated_to and row.delegated_to != person))
         href = '/client-setup/answers?question=%s' % question.id
         if editable and pack:
@@ -350,7 +359,7 @@ class ClientAnswers(http.Controller):
                     if view['confirmed']:
                         data['gap'] = {}
                     view['question_ids'] = questions.ids
-                    if data['locked']:
+                    if data['locked'] or view.get('readonly'):
                         data['pack_readonly'] = view
                     else:
                         data['local_only'] = view.get('local_only')

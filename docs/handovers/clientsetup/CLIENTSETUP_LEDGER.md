@@ -141,6 +141,7 @@ and say what replaced it.
 | CS134 | 2026-12-26 | Keep roster answers and files local. Check attendance access before review. Preserve saved assignments after their start date. | Include sub-departments, allow new matches before saving, and explain skipped people and undo limits. Show existing cover and budgets. |
 | CS135 | 2026-12-26 | Limit days off to 31 days per row. Count distinct people on leave and suppress recount messages during guided saves and undos. | Stop the change if it would refuse leave. Identify the date and existing holiday on a clash. |
 | CS136 | 2026-12-26 | Record which overtime version an undo restored. Allow an earlier start while keeping that later version in effect on its original date. | The guided date range is 12 months either side of today. Check dates over two months ahead explicitly. Database, HOOT and Chrome checks pending. |
+| CS137 | 2026-12-26 | Keep unsupported time answers local. Retain the client’s words for an explicit administrator request. Show saved working weeks read-only after their start date. | Correct the pattern and cover pickers, overtime defaults and validation, unavailable choices and review notes. Client and review simulations passed. Database, HOOT and Chrome checks pending. |
 
 ### CS114 — Approval amounts checked against their producers, 24 December 2026
 

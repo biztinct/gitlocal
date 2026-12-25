@@ -3,6 +3,7 @@ from contextlib import closing
 from datetime import timedelta
 from importlib.util import module_from_spec, spec_from_file_location
 from pathlib import Path
+from types import SimpleNamespace
 from unittest.mock import patch
 
 from odoo import Command, fields
@@ -128,6 +129,9 @@ class TestTimePacks(TimePackCase, TransactionCase):
         row = next(r for r in review['rows'] if r['id'] == answer.id)
         self.assertFalse(row['blocked'], row)
         self.assertEqual(row['kind'], 'draft')
+        if pack.name in ('ot_limits', 'clock_extra_hours', 'clock_handling', 'rule_rates'):
+            self.assertTrue(row['change_notes'], row)
+            self.assertEqual(row['comparison_after_lines'], pack.lines(value, company))
         ticks = row['confirmations']
         if ticks:
             batch = self.service.change_review(review['token'], 'update', value=[answer.id])
@@ -746,6 +750,45 @@ class TestTimePacks(TimePackCase, TransactionCase):
         self.assertEqual(service.load_settings()['id'], restored)
         expired = str(pack._bounds()[0] - timedelta(days=1))
         self.assertIn('Start date', pack.undo_issue(self.company, dict(value=earlier, saved_hidden=dict(date_from=expired))))
+
+    def test_unsupported_time_answers_skip_the_provider_and_read_budget(self):
+        from ..models.reading import _LOCAL_TABLES, _LOCAL_TIME
+        self.assertEqual(set(_LOCAL_TABLES), {'rule_shifts', 'overtime_rules', 'work_weeks', 'repeating_roster',
+                                             'days_off', 'shift_cover', 'schedule_budget', 'week_people', 'late_groups'})
+        with patch.object(type(self.plan), '_connection') as connection, \
+                patch.object(type(self.plan), '_remaining_reads') as budget, \
+                patch.object(type(self.plan), '_request_reading') as provider:
+            for name in _LOCAL_TIME:
+                value = dict(rows=[dict(people=['Alex'])])
+                self.assertEqual(self.plan._read_pack_words(None, SimpleNamespace(name=name), value, 'Alex'),
+                                 (value, False))
+            connection.assert_not_called()
+            budget.assert_not_called()
+            provider.assert_not_called()
+
+    def test_missing_rules_app_is_deferred_even_when_shifts_exist(self):
+        from ..models.overtime_rules import WorkRulesPack
+        pack = WorkRulesPack({'hr.shift.template': object()},
+                             self.env.ref('pb_client_setup.q_wf_13'))
+        self.assertTrue(pack.later(self.company)['client'])
+        self.assertTrue(pack.review_access(self.company))
+        self.assertEqual(pack.choices(self.company), {})
+
+    def test_overtime_midnight_hint_break_fields_and_review_notes(self):
+        pack, service, page = self.overtime()
+        band = {'shift_id': 1, 'from': '23:00', 'to': '01:00', 'to_day': 1, 'count': '00:30'}
+        shifts = {1: dict(start=900, end=1380, normal_end=1380)}
+        with self.assertRaisesRegex(UserError, 'Count up to.*Next day'):
+            pack._band(band, shifts)
+        self.assertEqual(pack._band(dict(band, count_day=1), shifts)[1]['count'], 90)
+        for row, reason in [(dict(start='18:00'), 'minutes'), (dict(start='18:00', minutes=''), 'minutes'),
+                            (dict(minutes=15), 'start time')]:
+            with self.assertRaisesRegex(UserError, 'Unpaid break 1.*' + reason):
+                pack.clean(dict(rules=dict(page, overtime_breaks=[row])))
+        answer = self.confirm(pack, dict(rules=page))
+        draft = next(r for r in self.service.review_settings()['rows'] if r['id'] == answer.id)
+        self.assertIn('Undo', draft['change_notes'][0][1])
+        self.assertEqual(draft['comparison_after_lines'], pack.lines(dict(rules=page), self.company))
 
     def test_overtime_errors_identify_group_and_shift(self):
         pack, service, page = self.overtime()

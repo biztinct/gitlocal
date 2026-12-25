@@ -163,7 +163,15 @@ class SetupAnswers(models.Model):
             raise AccessError(self.env._('Your analyst is filling in this plan.'))
         if changing and answer.delegated_to and answer.delegated_to != person:
             raise UserError(self.env._('Your colleague is answering this question.'))
+        if changing and plan._saved_week_readonly(answer):
+            raise UserError(self.env._('This working week has already been saved. Ask your administrator to change it.'))
         return plan, person, questions, question, answer
+
+    def _saved_week_readonly(self, answer):
+        if not answer or answer.state != 'answered' or answer.question_id.adapter_key != 'week_people':
+            return False
+        pack = answer.question_id._pack()
+        return bool(pack and self._saved_roster_answer(answer, pack) and pack.validate(answer.value or {}))
 
     @api.model
     def _save_answer(self, key, revision, action, payload=None, *, locked_scope=None):
@@ -251,7 +259,8 @@ class SetupAnswers(models.Model):
         self.ensure_one()
         pack = question._pack()
         confirmed = self._pack_confirmed(answer, pack)
-        edit = self._pack_pending_edit(answer) if include_edit and confirmed else False
+        readonly = self._saved_week_readonly(answer)
+        edit = self._pack_pending_edit(answer) if include_edit and confirmed and not readonly else False
         source = edit or answer
         value = pack.read_answer(source.value or {})
         company = self.company_id
@@ -263,7 +272,7 @@ class SetupAnswers(models.Model):
         next_step = None if historical_cover or saved_roster else pack.client_next_step(value)
         step = next((item for item in steps if next_step and item['id'] == next_step['id']), None)
         # Prefill the control, but require the client to submit it themselves.
-        initial = pack.prefill(company) if not source.value else {}
+        initial = pack.prefill(company) if not source.value or (pack.name == 'overtime_rules' and not value) else {}
         guided = source.guided_input or {}
         added = pack.added_bands(source.value or {}, value, guided.get('auto_bands'))
         steering = guided.get('steering')
@@ -275,15 +284,17 @@ class SetupAnswers(models.Model):
         parts = [] if saved_roster else pack.client_parts(value)
         for part in parts:
             part['summary_lines'] = pack.client_part_lines(part, value, added)
-        from .roster_packs import NamedRows, RosterTable
-        result = dict(local_only=isinstance(pack, RosterTable), value=value, initial=initial, step=step, steps=steps,
-                      parts=parts, words=guided.get('words', '') if can_steer else '',
+        from .reading import _LOCAL_TIME
+        from .roster_packs import NamedRows
+        result = dict(local_only=pack.name in _LOCAL_TIME, readonly=readonly,
+                      value=value, initial=initial, step=step, steps=steps,
+                      parts=parts, words=guided.get('words', '') if steering else '',
                       draft_words=guided.get('draft_words', ''), steering=can_steer,
                       failed_read=bool(steering), sent=sent,
                       confirmed=confirmed and not edit, editing=bool(edit),
                       edit_id=edit.id if edit else False, edit_revision=edit.revision if edit else False,
                       complete=complete, lines=[], example=pack.client_help()[1], status='',
-                      request_option=pack.client_request_option())
+                      request_option=pack.client_request_option() or bool(steering))
         if not complete and source.value:
             previous = pack.previous_text(source.value) if not value else ''
             result['lines'] = [('', previous)] if previous else pack.client_partial_lines(value)
@@ -402,7 +413,10 @@ class SetupAnswers(models.Model):
             requested = data.get('step') or guided.get('steering')
             active = next((step for step in steps if step['id'] == requested), None)
             active = active or pack.client_next_step(value) or steps[0]
-            value, understood = plan._read_pack_words(question, pack, value, words, focus=active['id'])
+            from .reading import _LOCAL_ANSWERS
+            understood = False
+            if pack.name not in _LOCAL_ANSWERS:
+                value, understood = plan._read_pack_words(question, pack, value, words, focus=active['id'])
             clarification = words
             guided = {} if understood else {'steering': active['id'], 'words': words}
         elif action in ('pack_edit', 'pack_submit'):
@@ -443,7 +457,8 @@ class SetupAnswers(models.Model):
                     raise UserError(errors[0])
                 guided = {}
             else:
-                guided = {key: item for key, item in guided.items() if key not in ('steering', 'words', 'draft_words', 'step')}
+                if not guided.get('steering'):
+                    guided = {key: item for key, item in guided.items() if key not in ('draft_words', 'step')}
         elif action == 'pack_suggestion':
             available = plan._pack_document_suggestions(question, person)
             suggestion = next((item for item in available if item['id'] == data.get('id')

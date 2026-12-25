@@ -20228,6 +20228,8 @@ msgid "Choose the steps…"
 msgstr "Chọn các bước…"
 
 #. module: pb_client_setup
+#. odoo-javascript
+#: code:addons/pb_client_setup/static/src/review.xml:0
 #. odoo-python
 #: code:addons/pb_client_setup/controllers/answers.py:0
 msgid "Who should approve?"
@@ -22983,6 +22985,7 @@ msgid "The earlier working arrangements did not match. Nothing was changed."
 msgstr "Lịch làm việc trước đây không khớp. Không có thay đổi nào."
 
 #. module: pb_client_setup
+#: code:addons/pb_client_setup/models/roster_packs.py:0
 #. odoo-python
 #: code:addons/pb_client_setup/models/roster_people.py:0
 msgid "Earlier department"
@@ -23530,3 +23533,80 @@ msgstr "Hãy điền các ô bắt buộc trong ví dụ trước."
 #: model:ir.model.fields,field_description:pb_client_setup.field_pb_settings_source__restored_overtime_id
 msgid "Restored overtime version"
 msgstr "Phiên bản quy định tăng ca đã khôi phục"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/controllers/answers.py:0
+#: code:addons/pb_client_setup/models/overtime_rules.py:0
+msgid "Overtime rules are unavailable. Ask your administrator to set them up."
+msgstr "Chưa thể dùng quy định tăng ca. Hãy nhờ quản trị viên thiết lập."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/overtime_rules.py:0
+#, python-format
+msgid "%s If the time is after midnight, choose “Next day”."
+msgstr "%s Nếu thời điểm này là sau nửa đêm, hãy chọn “Ngày hôm sau”."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/overtime_rules.py:0
+#, python-format
+msgid "Unpaid break %s — enter a start time like 18:00."
+msgstr "Lần nghỉ không lương thứ %s — nhập giờ bắt đầu, ví dụ 18:00."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/overtime_rules.py:0
+#, python-format
+msgid "Unpaid break %s — minutes"
+msgstr "Lần nghỉ không lương thứ %s — số phút"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/answers.py:0
+msgid "This working week has already been saved. Ask your administrator to change it."
+msgstr "Tuần làm việc này đã được lưu. Hãy nhờ quản trị viên thay đổi."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/controllers/answers.py:0
+msgid "Current settings"
+msgstr "Cài đặt hiện tại"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/controllers/answers.py:0
+msgid "No longer available. Choose again."
+msgstr "Không còn khả dụng. Hãy chọn lại."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/controllers/answers.py:0
+msgid "No longer available. Untick this box."
+msgstr "Không còn khả dụng. Hãy bỏ chọn ô này."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/controllers/answers.py:0
+#, python-format
+msgid "Day for %s"
+msgstr "Ngày áp dụng cho %s"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/controllers/answers.py:0
+msgid "We could not fill in the answer from your words. Complete the fields or send your words to our administrator."
+msgstr "Chúng tôi chưa thể điền câu trả lời theo lời bạn viết. Hãy điền các ô hoặc gửi nội dung bạn viết cho quản trị viên của chúng tôi."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/controllers/answers.py:0
+msgid "We kept your words. Complete the table or send your words to our administrator."
+msgstr "Nội dung bạn viết đã được lưu. Hãy điền bảng hoặc gửi nội dung đó cho quản trị viên của chúng tôi."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/controllers/answers.py:0
+msgid "Review my message"
+msgstr "Xem lại tin nhắn của tôi"

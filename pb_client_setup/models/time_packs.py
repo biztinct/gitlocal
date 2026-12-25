@@ -49,6 +49,16 @@ def _cell(env, spec, value):
 class TimeAnswer:
     """Common draft, review and history rules. Never infer a new switch from an old answer."""
 
+    def review_notes(self, payload, after_lines):
+        # Rate notes may include named nationalities before the final undo note.
+        # Keep the actual settings in the comparison, even when a note has a label.
+        if not after_lines or after_lines[-1][0] or len(after_lines) == 1:
+            return []
+        if self.name in ('rule_rates', 'rule_night'):
+            return after_lines[len(self.lines(payload, self.env.company)):]
+        return after_lines[-1:] if self.name in (
+            'overtime_rules', 'ot_limits', 'clock_extra_hours', 'clock_handling') else []
+
     def client_request_option(self):
         return True
 

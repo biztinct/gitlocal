@@ -17,8 +17,13 @@ from .setting_adapters import adapter_for
 
 # These packs cannot consume inferred answers. Keep the entire submission local,
 # including previous values, free text and attachments, before preparing any prompt.
-_LOCAL_ANSWERS = ('approval_holders', 'approval_cover', 'work_weeks', 'repeating_roster',
-                  'week_people', 'late_groups', 'days_off', 'shift_cover', 'schedule_budget')
+_LOCAL_TABLES = ('rule_shifts', 'overtime_rules', 'work_weeks', 'repeating_roster',
+                 'week_people', 'late_groups', 'days_off', 'shift_cover', 'schedule_budget')
+# These answers require at least one switch or time. The reader accepts only
+# fully evidenced numeric fields, so it can never produce a valid answer.
+_LOCAL_TIME = (*_LOCAL_TABLES, 'rule_night', 'workforce_menu', 'clock_extra_hours',
+               'clock_handling', 'self_service_time', 'hours_for_pay')
+_LOCAL_ANSWERS = ('approval_holders', 'approval_cover', *_LOCAL_TIME)
 
 
 class Config(models.Model):

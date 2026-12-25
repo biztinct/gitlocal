@@ -254,11 +254,17 @@ class TestSetupAnswers(TransactionCase):
         with file_open('pb_client_setup/controllers/answers.py', mode='r') as source:
             labels = next(node for node in ast.walk(ast.parse(source.read()))
                           if isinstance(node, ast.FunctionDef) and node.name == '_pack_labels')
+        keys = [key.value for key in labels.body[0].value.keys]
+        self.assertEqual(len(keys), len(set(keys)), 'Pack labels must have distinct keys')
         strings = {call.args[0].value for call in ast.walk(labels)
                    if isinstance(call, ast.Call) and call.args and isinstance(call.args[0], ast.Constant)}
         for lang in ('vi_VN', 'id_ID'):
             with file_open('pb_client_setup/i18n/%s.po' % lang, mode='r') as source:
                 translations = polib.pofile(source.read())
+            approval = translations.find('Who should approve?')
+            self.assertTrue(approval and approval.msgstr)
+            self.assertIn('odoo-javascript', approval.comment)
+            self.assertIn(('code:addons/pb_client_setup/static/src/review.xml', '0'), approval.occurrences)
             for label in strings:
                 entry = translations.find(label)
                 self.assertTrue(entry and entry.msgstr, (lang, label))

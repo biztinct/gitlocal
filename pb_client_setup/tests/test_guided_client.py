@@ -1,5 +1,6 @@
 """Client route checks for the guided answers, including evidence and revisions."""
 import json
+from datetime import timedelta
 from secrets import token_urlsafe
 from unittest.mock import patch
 
@@ -328,7 +329,9 @@ class TestGuidedClient(HttpCase):
             self.assertEqual(view['step']['id'], 'day')
             self.assertTrue(view['failed_read'])
             self.assertFalse(view['steering'])
-            self.assertFalse(view['words'])
+            self.assertEqual(view['words'], 'Change it somehow.')
+            self.assertTrue(view['request_option'])
+            self.assertEqual(self.reopen()['words'], view['words'])
             self.assertEqual(self.reopen()['step']['id'], 'day')
             view = self.change('pack_read', words='We need another rule.')
             self.assertEqual(view['step']['id'], 'day')
@@ -660,6 +663,11 @@ class TestGuidedClient(HttpCase):
         for key, control, value in [('on', 'one', 'yes'), ('from', 'time', '21:00'),
                                     ('to', 'time', '05:00'), ('extra', 'number', 25)]:
             self.assertEqual((view['step']['id'], view['step']['control']), (key, control))
+            if key == 'from':
+                failed = self.change('pack_read', words='Start after sunset.', step=key)
+                self.assertTrue(failed['failed_read'])
+                self.assertTrue(failed['request_option'])
+                self.assertEqual(self.reopen()['words'], 'Start after sunset.')
             view = self.change('pack_submit', changes={key: value})
         self.assertTrue(view['complete'])
         self.change('pack_confirm')
@@ -674,6 +682,10 @@ class TestGuidedClient(HttpCase):
         self.q = self.env.ref('pb_client_setup.q_wf_02')
         view = self.open_question()
         self.assertEqual(view['step']['choices']['shifts'][str(shift)], 'Morning')
+        doc = html.fromstring(self.url_open(self.page_url).content)
+        labels = json.loads(doc.xpath('//*[@data-pack-labels]/@data-labels')[0])
+        self.assertEqual(labels['savedPattern'], 'Edit a saved pattern')
+        self.assertEqual(labels['existing'], 'You already changed this line.')
         rows = [dict(name='Week', weeks=[[shift] * 5 + [False, False]])]
         self.change('pack_submit', changes={'rows': rows})
         self.change('pack_confirm')
@@ -713,6 +725,72 @@ class TestGuidedClient(HttpCase):
             self.assertFalse(view['value'])
             lines = view['step']['choices']['current_lines']
             self.assertTrue(any('Packing' in label and expected in value for label, value in lines), lines)
+
+    def test_table_words_stay_local_until_the_client_sends_them(self):
+        self.time_week()
+        company = self.plan.company_id
+        self.env['hr.employee'].create(dict(name='Alex', company_id=company.id))
+        self.q = self.env.ref('pb_client_setup.q_wf_04')
+        self.open_question()
+        text = 'Alex follows the early week from April.'
+        with patch.object(type(self.plan), '_read_pack_words') as reader, \
+                patch.object(type(self.plan), '_request_reading') as send:
+            view = self.change('pack_read', words=text)
+            self.assertTrue(view['local_only'] and view['failed_read'] and view['request_option'])
+            self.assertEqual(view['words'], text)
+            self.assertEqual(self.reopen()['words'], text)
+            self.assertFalse(view['sent'])
+            self.assertTrue(self.change('pack_request', words=view['words'])['sent'])
+            reader.assert_not_called()
+            send.assert_not_called()
+        requests = self.env['pb.cs.line'].search([('plan_id', '=', self.plan.id),
+            ('from_question_id', '=', self.q.id), ('kind', '=', 'todo')])
+        self.assertEqual(requests.mapped('quote'), [text])
+
+    def test_saved_week_after_start_has_no_client_editor(self):
+        studio, shift, week = self.time_week()
+        self.env['hr.employee'].create(dict(name='Alex', company_id=self.plan.company_id.id))
+        self.q = self.env.ref('pb_client_setup.q_wf_04')
+        self.open_question()
+        day = studio._today()
+        rows = [dict(audience='everyone', week_id=week, date_from=str(day), start_week=1, mode='replace')]
+        self.change('pack_submit', changes={'rows': rows})
+        self.change('pack_confirm')
+        answer = self.env['pb.cs.answer'].search([('plan_id', '=', self.plan.id), ('question_id', '=', self.q.id)])
+        decision = self.env['pb.cs.requirement'].create(dict(answer_id=answer.id, revision=self.revision,
+            decision='updated', reviewed=answer.value))
+        with patch.object(type(studio), '_today', return_value=day + timedelta(days=1)):
+            doc = html.fromstring(self.url_open(self.page_url).content)
+            self.assertIn('Saved in settings', doc.text_content())
+            self.assertFalse(doc.xpath('//*[@data-pack-view or @data-pack-submit or @data-pack-change]'))
+            for action in ('pack_edit', 'pack_change', 'save'):
+                response = self.url_open('/client-setup/answers/save', data={
+                    'csrf_token': self.csrf, 'question': self.q.id, 'revision': self.revision,
+                    'action': action, 'value': json.dumps({'changes': {'rows': rows}})})
+                self.assertIn('already been saved', response.text)
+        self.assertEqual(answer.revision, decision.revision)
+        self.assertEqual(decision.decision, 'updated')
+
+    def test_legacy_overtime_page_uses_current_groups_and_holiday_pay(self):
+        if 'pb.work.rules' not in self.env:
+            self.skipTest('Overtime rules are optional.')
+        self.time_week()
+        self.q = self.env.ref('pb_client_setup.q_wf_13')
+        service = self.env['pb.work.rules'].with_company(self.plan.company_id)
+        data = service.load_settings()
+        groups = [dict(data['values']['groups'][0], key=k, name=k.title()) for k in ('day', 'evening')]
+        service.save_settings(self.plan.company_id.id, data['revision'], dict(name='Working hours',
+            date_from=data['date_from'], values=dict(data['values'], groups=groups, holiday_base_when_worked=True)),
+            activate=True)
+        old = {'rules': {'groups': [{'bands': [{'from': 0, 'to': 30, 'count': 15}]}]}}
+        self.env['pb.cs.answer'].create(dict(plan_id=self.plan.id, question_id=self.q.id,
+                                             state='open', value=old, revision=1))
+        view = self.open_question()
+        self.assertFalse(view['value'])
+        page = view['initial']['rules']
+        self.assertTrue(page['holiday_base_when_worked'])
+        self.assertEqual([g['name'] for g in page['groups']], ['Day', 'Evening'])
+        self.assertEqual(self.change('pack_submit', changes={'rules': page})['value']['rules'], page)
 
     def test_time_client_one_overtime_page(self):
         if 'pb.work.rules' not in self.env:

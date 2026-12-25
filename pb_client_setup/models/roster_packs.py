@@ -84,6 +84,9 @@ class RosterTable(TimeAnswer, TimeChecks, Pack):
         return {d.id: d.name for d in self.env['hr.department'].sudo().search([
             ('company_id', '=', company.id)], order='name, id')}
 
+    def _department_label(self, departments, ident):
+        return departments.get(ident, _('Earlier department')) if ident else _('Whole company')
+
     def _shifts(self, company):
         if 'hr.shift.template' not in self.env:
             return {}
@@ -396,7 +399,7 @@ class RepeatingRoster(PatternRows):
 
     def lines(self, payload, company):
         shifts, depts = self._shifts(company), self._departments(company)
-        return [(r['name'], ' · '.join([r['start_date'], depts.get(r['department_id'], _('Whole company')),
+        return [(r['name'], ' · '.join([r['start_date'], self._department_label(depts, r['department_id']),
                 self._day_names(r['days'], shifts), _('Work on holidays') if r['work_on_holidays'] else _('Holidays off')]
                 + [_('%(name)s starts on day %(day)s', name=t['name'], day=t['offset'] + 1) for t in r['teams']]))
                 for r in payload['rows']]
@@ -484,9 +487,9 @@ class ShiftCover(ScheduleRows):
 
     def lines(self, payload, company):
         options = self.choices(company)
-        return [(' · '.join([options['departments'].get(r['department_id'], _('Whole company')),
+        return [(' · '.join([self._department_label(options['departments'], r['department_id']),
                              r['date'] or options['weekdays'].get(r['weekday'], _('Weekday')),
-                             options['shifts'].get(r['template_id'], _('Whole day'))]),
+                             options['shifts'].get(r['template_id'], _('Earlier shift')) if r['template_id'] else _('Whole day')]),
                  _('People needed — %s', r[self.measure])) for r in payload['rows']]
 
 
@@ -523,7 +526,7 @@ class ScheduleBudget(ScheduleRows):
 
     def lines(self, payload, company):
         depts = self._departments(company)
-        return [(' · '.join([depts.get(r['department_id'], _('Whole company')), r['week_start']]),
+        return [(' · '.join([self._department_label(depts, r['department_id']), r['week_start']]),
                  '%s %s' % (company.currency_id.name, _display(r['amount']))) for r in payload['rows']]
 
 

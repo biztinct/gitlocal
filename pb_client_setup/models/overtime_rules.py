@@ -36,12 +36,20 @@ class WorkRulesPack(TimeAnswer, TimeChecks, Pack):
             and self._has_access(self._service(company), 'read')
             and self._has_access(self.env['pb.attendance.policy.shift'], 'read')))
 
+    def review_access(self, company):
+        if self.model not in self.env:
+            return self.later(company)['admin']
+        return super().review_access(company)
+
     def save_access(self, company, payload, undo=False):
         if not self.can_open(company) or not self._has_access(self._service(company), 'create', 'write'):
             return _('You need Attendance manager access to save overtime rules.')
         return False
 
     def later(self, company):
+        if self.model not in self.env:
+            message = _('Overtime rules are unavailable. Ask your administrator to set them up.')
+            return dict(client=message, admin=message, workbook=message)
         if 'hr.shift.template' not in self.env or not self.env['hr.shift.template'].sudo().search_count(
                 [('company_id', '=', company.id), ('active', '=', True)], limit=1):
             return dict(client=_('We will ask about overtime after you add a shift.'),
@@ -127,7 +135,8 @@ class WorkRulesPack(TimeAnswer, TimeChecks, Pack):
     def _old_offsets(self, value):
         page = value.get('rules') if isinstance(value, dict) else None
         return isinstance(page, dict) and isinstance(page.get('groups'), list) and any(
-            isinstance(b, dict) and 'templates' in b for g in page['groups'] if isinstance(g, dict)
+            isinstance(b, dict) and ('templates' in b or isinstance(b.get('from'), (int, float)))
+            for g in page['groups'] if isinstance(g, dict)
             and isinstance(g.get('bands'), list) for b in g['bands'])
 
     def previous_text(self, value):
@@ -272,6 +281,8 @@ class WorkRulesPack(TimeAnswer, TimeChecks, Pack):
                             box=box, time=self._when(absolute), finish=self._when(finish))
                 if h < 12 and absolute + 720 >= finish:
                     message = _('%(message)s Did you mean %(time)s?', message=message, time=self._when(absolute + 720))
+                elif day == 0 and h < 12:
+                    message = _('%s If the time is after midnight, choose “Next day”.', message)
                 raise UserError(message)
             if absolute - finish > 2880:
                 raise UserError(_('%s — choose a time within two days of the normal finish.', box))
@@ -407,10 +418,15 @@ class WorkRulesPack(TimeAnswer, TimeChecks, Pack):
         if not isinstance(breaks, list) or len(breaks) > 8:
             raise UserError(_('Add up to eight unpaid breaks during overtime.'))
         cleaned = []
-        for row in breaks:
-            if not isinstance(row, dict) or set(row) != {'start', 'minutes'}:
+        for index, row in enumerate(breaks, 1):
+            if not isinstance(row, dict) or set(row) - {'start', 'minutes'}:
                 raise UserError(_('Use an unpaid break at a set time for everyone.'))
-            cleaned.append(dict(start=_time(self.env, row['start']), minutes=self._whole(row['minutes'], 1, 360, _('Unpaid break minutes'))))
+            try:
+                start = _time(self.env, row.get('start'))
+            except UserError:
+                raise UserError(_('Unpaid break %s — enter a start time like 18:00.', index)) from None
+            minutes = self._whole(row.get('minutes'), 1, 360, _('Unpaid break %s — minutes', index))
+            cleaned.append(dict(start=start, minutes=minutes))
         values['overtime_breaks'] = cleaned
         return dict(rules=values)
 

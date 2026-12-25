@@ -20535,6 +20535,8 @@ msgid "Choose the steps…"
 msgstr "Pilih langkah…"
 
 #. module: pb_client_setup
+#. odoo-javascript
+#: code:addons/pb_client_setup/static/src/review.xml:0
 #. odoo-python
 #: code:addons/pb_client_setup/controllers/answers.py:0
 msgid "Who should approve?"
@@ -23297,6 +23299,7 @@ msgid "The earlier working arrangements did not match. Nothing was changed."
 msgstr "Pengaturan kerja sebelumnya tidak cocok. Tidak ada perubahan."
 
 #. module: pb_client_setup
+#: code:addons/pb_client_setup/models/roster_packs.py:0
 #. odoo-python
 #: code:addons/pb_client_setup/models/roster_people.py:0
 msgid "Earlier department"
@@ -23844,3 +23847,80 @@ msgstr "Isi dahulu kolom contoh yang wajib diisi."
 #: model:ir.model.fields,field_description:pb_client_setup.field_pb_settings_source__restored_overtime_id
 msgid "Restored overtime version"
 msgstr "Versi lembur yang dipulihkan"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/controllers/answers.py:0
+#: code:addons/pb_client_setup/models/overtime_rules.py:0
+msgid "Overtime rules are unavailable. Ask your administrator to set them up."
+msgstr "Aturan lembur belum tersedia. Minta administrator menyiapkannya."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/overtime_rules.py:0
+#, python-format
+msgid "%s If the time is after midnight, choose “Next day”."
+msgstr "%s Jika waktunya setelah tengah malam, pilih “Hari berikutnya”."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/overtime_rules.py:0
+#, python-format
+msgid "Unpaid break %s — enter a start time like 18:00."
+msgstr "Istirahat tanpa upah ke-%s — masukkan jam mulai, misalnya 18:00."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/overtime_rules.py:0
+#, python-format
+msgid "Unpaid break %s — minutes"
+msgstr "Istirahat tanpa upah ke-%s — jumlah menit"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/answers.py:0
+msgid "This working week has already been saved. Ask your administrator to change it."
+msgstr "Minggu kerja ini sudah disimpan. Minta administrator mengubahnya."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/controllers/answers.py:0
+msgid "Current settings"
+msgstr "Pengaturan saat ini"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/controllers/answers.py:0
+msgid "No longer available. Choose again."
+msgstr "Tidak tersedia lagi. Pilih ulang."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/controllers/answers.py:0
+msgid "No longer available. Untick this box."
+msgstr "Tidak tersedia lagi. Hapus centang pada kotak ini."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/controllers/answers.py:0
+#, python-format
+msgid "Day for %s"
+msgstr "Hari untuk %s"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/controllers/answers.py:0
+msgid "We could not fill in the answer from your words. Complete the fields or send your words to our administrator."
+msgstr "Kami belum bisa mengisi jawaban dari penjelasan Anda. Lengkapi kolom atau kirim penjelasan Anda kepada administrator kami."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/controllers/answers.py:0
+msgid "We kept your words. Complete the table or send your words to our administrator."
+msgstr "Penjelasan Anda sudah disimpan. Lengkapi tabel atau kirim penjelasan itu kepada administrator kami."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/controllers/answers.py:0
+msgid "Review my message"
+msgstr "Tinjau pesan saya"
