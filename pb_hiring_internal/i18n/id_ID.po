@@ -478,7 +478,7 @@ msgstr ""
 #: model_terms:ir.ui.view,arch_db:pb_hiring_internal.portal_my_home_pbhi
 #: model_terms:ir.ui.view,arch_db:pb_hiring_internal.portal_my_jobs
 msgid "Jobs inside the company"
-msgstr "Lowongan di dalam perusahaan"
+msgstr "Lowongan internal"
 
 #. module: pb_hiring_internal
 #. odoo-python
@@ -528,7 +528,7 @@ msgstr "Pindah ke %(role)s melalui lamaran internal."
 #: model_terms:ir.ui.view,arch_db:pb_hiring_internal.portal_breadcrumbs_pbhi
 #: model_terms:ir.ui.view,arch_db:pb_hiring_internal.portal_my_team_moves
 msgid "Moves in your team"
-msgstr "Perpindahan di tim Anda"
+msgstr "Perpindahan dalam tim"
 
 #. module: pb_hiring_internal
 #. odoo-python

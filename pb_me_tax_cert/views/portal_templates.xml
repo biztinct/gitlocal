@@ -27,6 +27,7 @@
 
   <template id="portal_my_tax_certificates" name="Tax certificates">
     <t t-call="portal.portal_layout">
+      <t t-set="additional_title">Tax certificates</t>
       <div class="pbme pbtc">
         <t t-call="pb_me_portal.ess_hero">
           <t t-set="hero_title">Tax certificates</t>

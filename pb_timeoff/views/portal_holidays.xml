@@ -72,6 +72,7 @@
   <!-- ============================== the page ============================= -->
   <template id="portal_my_holidays" name="My public holidays">
     <t t-call="portal.portal_layout">
+      <t t-set="additional_title">My public holidays</t>
       <div class="pbme pbhp">
 
         <div class="pbme-hero">
@@ -132,7 +133,7 @@
                      about one is a small lie they would act on. -->
                 <div t-if="not col['has_calendar']">This company has no working hours set
                   up yet, so it cannot hold a holiday calendar.</div>
-                <div t-else="">No days on this calendar for <t t-esc="hol['year']"/> yet.</div>
+                <div t-else=""><span>No holidays on this calendar for the year</span> <t t-esc="hol['year']"/>.</div>
               </div>
 
               <ul t-else="" class="pbhp-list">

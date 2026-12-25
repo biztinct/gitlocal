@@ -679,3 +679,13 @@ msgstr "mencetak gol"
 #: model_terms:ir.ui.view,arch_db:pb_goals.portal_my_goals
 msgid "target"
 msgstr "sasaran"
+
+#. module: pb_goals
+#. odoo-python
+#: code:addons/pb_goals/models/pb_my_goals.py:0
+msgid ""
+"Nobody has opened a goal sheet for you yet. When the goal year opens you "
+"will get an email and this page will fill in."
+msgstr ""
+"Lembar target Anda belum dibuat. Saat periode target dimulai, Anda akan "
+"menerima email dan target akan muncul di sini."

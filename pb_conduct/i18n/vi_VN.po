@@ -1227,7 +1227,7 @@ msgstr "Thư Nhân sự đã gửi cho bạn. Chỉ bạn và những người N
 #: model_terms:ir.ui.view,arch_db:pb_conduct.portal_my_home_hr_letters
 #: model_terms:ir.ui.view,arch_db:pb_conduct.portal_my_letters
 msgid "Letters from HR"
-msgstr "Thư từ Nhân sự"
+msgstr "Thư từ phòng nhân sự"
 
 #. module: pb_conduct
 #. odoo-javascript

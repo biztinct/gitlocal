@@ -31,8 +31,9 @@ msgstr "Đóng vì họ sắp nghỉ việc"
 #. odoo-python
 #: code:addons/pb_probation/models/probation_review.py:0
 #: code:addons/pb_probation/models/verdict_approval.py:0
+#: code:addons/pb_probation/models/hr_employee.py:0
 msgid "Extended"
-msgstr "Được gia hạn"
+msgstr "Đã gia hạn thử việc"
 
 #. module: pb_probation
 #. odoo-python
@@ -51,8 +52,9 @@ msgstr "Số tháng làm việc tại công ty"
 #. odoo-javascript
 #: code:addons/pb_probation/security/verdict_approval_rules.xml:0
 #: code:addons/pb_probation/models/verdict_approval.py:0
+#: code:addons/pb_probation/models/hr_employee.py:0
 msgid "Not passed"
-msgstr "Không đạt"
+msgstr "Không đạt thử việc"
 
 #. module: pb_probation
 #. odoo-python
@@ -2472,3 +2474,54 @@ msgstr "và ở đây"
 #: code:addons/pb_probation/static/src/xml/probation_board.xml:0
 msgid "— after an extension"
 msgstr "- sau khi gia hạn"
+
+#. module: pb_probation
+#. odoo-python
+#: code:addons/pb_probation/models/hr_employee.py:0
+msgid "In probation"
+msgstr "Đang thử việc"
+
+#. module: pb_probation
+#. odoo-python
+#: code:addons/pb_probation/models/hr_employee.py:0
+msgid "Passed"
+msgstr "Đã qua thử việc"
+
+#. module: pb_probation
+#. odoo-python
+#: code:addons/pb_probation/models/hr_employee.py:0
+msgid "Not applicable"
+msgstr "Không áp dụng"
+
+#. module: pb_probation
+#. odoo-python
+#: code:addons/pb_probation/controllers/portal.py:0
+msgid ""
+"Near the end, your manager will ask a few colleagues how it has gone, and "
+"then sit down with you. Nothing is decided before that conversation."
+msgstr ""
+"Gần cuối kỳ thử việc, quản lý sẽ hỏi ý kiến một số đồng nghiệp rồi trao đổi "
+"với bạn trước khi quyết định."
+
+#. module: pb_probation
+#. odoo-python
+#: code:addons/pb_probation/controllers/portal.py:0
+msgid ""
+"Your probation period was extended so that you have a fair run at the things"
+" your manager talked to you about. There will be another review before the "
+"new date."
+msgstr ""
+"Bạn có thêm thời gian thử việc để cải thiện những điểm đã trao đổi với quản "
+"lý. Bạn sẽ được đánh giá lại trước ngày kết thúc mới."
+
+#. module: pb_probation
+#. odoo-python
+#: code:addons/pb_probation/controllers/portal.py:0
+msgid "Nothing more to do — your employment is confirmed."
+msgstr "Bạn đã được nhận chính thức. Bạn không cần làm gì thêm."
+
+#. module: pb_probation
+#. odoo-python
+#: code:addons/pb_probation/controllers/portal.py:0
+msgid "Your HR contact will go through what happens next with you."
+msgstr "Bộ phận nhân sự sẽ trao đổi với bạn về các bước tiếp theo."

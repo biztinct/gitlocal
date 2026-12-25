@@ -20,6 +20,7 @@ msgstr ""
 #. odoo-python
 #: code:addons/pb_timeoff/models/pb_timeoff.py:0
 #: model_terms:ir.ui.view,arch_db:pb_timeoff.hr_leave_view_kanban_pb_words
+#: model:ir.model.fields.selection,name:pb_timeoff.selection__hr_leave__state__validate1
 msgid "Second approval"
 msgstr "Persetujuan kedua"
 
@@ -29,6 +30,7 @@ msgstr "Persetujuan kedua"
 #: code:addons/pb_timeoff/models/pb_timeoff.py:0
 #: model_terms:ir.ui.view,arch_db:pb_timeoff.hr_leave_view_kanban_pb_words
 #: code:addons/pb_timeoff/static/src/js/pb_timeoff.js:0
+#: model:ir.model.fields.selection,name:pb_timeoff.selection__hr_leave__state__confirm
 msgid "Waiting for approval"
 msgstr "Menunggu persetujuan"
 
@@ -43,16 +45,6 @@ msgstr "Orang yang menyetujui cuti karyawan ini mendapat tugas, kecuali alur per
 #: code:addons/pb_timeoff/models/workflow_contract.py:0
 msgid "When a second approval is needed, the second approver gets a to-do, unless the approval route already asks them."
 msgstr "Jika perlu persetujuan kedua, penyetuju kedua mendapat tugas, kecuali alur persetujuan sudah memintanya."
-
-#. module: pb_timeoff
-#: model:ir.model.fields.selection,name:pb_timeoff.selection__hr_leave__state__confirm
-msgid "Waiting for approval"
-msgstr "Menunggu persetujuan"
-
-#. module: pb_timeoff
-#: model:ir.model.fields.selection,name:pb_timeoff.selection__hr_leave__state__validate1
-msgid "Second approval"
-msgstr "Persetujuan kedua"
 
 # ===================================================================
 #  WORKFLOW-2 P5b — Indonesian
@@ -121,6 +113,7 @@ msgstr ""
 #: code:addons/pb_timeoff/models/workflow_contract.py:0
 #: code:addons/pb_timeoff/models/timeoff_calendar.py:0
 #: model_terms:ir.ui.view,arch_db:pb_timeoff.portal_my_leave_calendar
+#: model_terms:ir.ui.view,arch_db:pb_timeoff.portal_my_holidays
 msgid "Time off"
 msgstr "Cuti"
 
@@ -2946,6 +2939,9 @@ msgstr "%s orang di sini bekerja di negara lain"
 #. odoo-python
 #: code:addons/pb_timeoff/static/src/xml/pb_holidays.xml:0
 #: code:addons/pb_timeoff/models/pb_holidays.py:0
+#: model_terms:ir.ui.view,arch_db:pb_timeoff.portal_breadcrumbs_holidays
+#: model_terms:ir.ui.view,arch_db:pb_timeoff.portal_my_holidays
+#: model_terms:ir.ui.view,arch_db:pb_timeoff.portal_my_home_holidays
 msgid "Public holidays"
 msgstr "Hari libur nasional"
 
@@ -5834,3 +5830,13 @@ msgstr "Periksa karyawan dan jenis cuti. Salah satunya telah diarsipkan."
 #: code:addons/pb_timeoff/models/policy_year_opening.py:0
 msgid "The annual leave grant needs approval. Check the leave type."
 msgstr "Cuti tahunan perlu persetujuan. Periksa jenis cuti."
+
+#. module: pb_timeoff
+#: model_terms:ir.ui.view,arch_db:pb_timeoff.portal_my_holidays
+msgid "My public holidays"
+msgstr "Hari libur nasional saya"
+
+#. module: pb_timeoff
+#: model_terms:ir.ui.view,arch_db:pb_timeoff.portal_my_holidays
+msgid "No holidays on this calendar for the year"
+msgstr "Belum ada hari libur di kalender ini untuk tahun"

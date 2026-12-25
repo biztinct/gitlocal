@@ -1261,3 +1261,33 @@ msgstr "Anda"
 #: code:addons/pb_ask_hr/static/src/xml/askhr_lens.xml:0
 msgid "”. Try a number, a name or one word from the question."
 msgstr "”. Cobalah nomor, nama atau satu kata dari pertanyaan tersebut."
+
+#. module: pb_ask_hr
+#: model:ir.model.fields.selection,name:pb_ask_hr.selection__pb_ask_hr_ticket__category__pay
+msgid "Pay & payslips"
+msgstr "Gaji dan slip gaji"
+
+#. module: pb_ask_hr
+#: model:ir.model.fields.selection,name:pb_ask_hr.selection__pb_ask_hr_ticket__category__leave
+msgid "Leave & attendance"
+msgstr "Cuti dan kehadiran"
+
+#. module: pb_ask_hr
+#: model:ir.model.fields.selection,name:pb_ask_hr.selection__pb_ask_hr_ticket__category__documents
+msgid "Documents & letters"
+msgstr "Dokumen dan surat"
+
+#. module: pb_ask_hr
+#: model:ir.model.fields.selection,name:pb_ask_hr.selection__pb_ask_hr_ticket__category__benefits
+msgid "Benefits & insurance"
+msgstr "Tunjangan dan asuransi"
+
+#. module: pb_ask_hr
+#: model:ir.model.fields.selection,name:pb_ask_hr.selection__pb_ask_hr_ticket__category__equipment
+msgid "Equipment & access"
+msgstr "Peralatan dan akses"
+
+#. module: pb_ask_hr
+#: model:ir.model.fields.selection,name:pb_ask_hr.selection__pb_ask_hr_ticket__category__other
+msgid "Something else"
+msgstr "Hal lainnya"

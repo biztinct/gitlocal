@@ -778,7 +778,7 @@ msgstr "%s ngày trong"
 #. odoo-javascript
 #: code:addons/pb_onboarding/static/src/interactions/orgchart.js:0
 msgid "%s matches. Select a person to reveal their reporting line."
-msgstr "%s phù hợp. Chọn một người để tiết lộ dòng báo cáo của họ."
+msgstr "Có %s kết quả. Chọn một người để xem cấp quản lý."
 
 #. module: pb_onboarding
 #. odoo-javascript
@@ -792,25 +792,25 @@ msgstr "(Những) người %s hiện có đối tác nhân sự."
 #. odoo-javascript
 #: code:addons/pb_onboarding/static/src/interactions/orgchart.js:0
 msgid "%s reports"
-msgstr "Báo cáo %s"
+msgstr "%s nhân viên"
 
 #. module: pb_onboarding
 #. odoo-javascript
 #: code:addons/pb_onboarding/static/src/interactions/orgchart.js:0
 msgid "%s shown · %s people in company"
-msgstr "%s được hiển thị · %s người trong công ty"
+msgstr "Đang hiện %s người · Công ty có %s người"
 
 #. module: pb_onboarding
 #. odoo-javascript
 #: code:addons/pb_onboarding/static/src/interactions/orgchart.js:0
 msgid "%s · %s direct reports · %s people in team"
-msgstr "%s · %s báo cáo trực tiếp · %s người trong nhóm"
+msgstr "%s · %s nhân viên trực tiếp · Nhóm có %s người"
 
 #. module: pb_onboarding
 #. odoo-javascript
 #: code:addons/pb_onboarding/static/src/interactions/orgchart.js:0
 msgid "%s, %s. Show details"
-msgstr "%s, %s. Hiển thị chi tiết"
+msgstr "%s, %s. Xem chi tiết"
 
 #. module: pb_onboarding
 #. odoo-javascript
@@ -977,7 +977,7 @@ msgstr "Chọn người đứng đầu tiên."
 #. odoo-javascript
 #: code:addons/pb_onboarding/static/src/interactions/orgchart.js:0
 msgid "Collapse %s's reports"
-msgstr "Thu gọn các báo cáo của %s"
+msgstr "Ẩn nhân viên của %s"
 
 #. module: pb_onboarding
 #: model_terms:ir.ui.view,arch_db:pb_onboarding.portal_my_orgchart
@@ -988,7 +988,7 @@ msgstr "Thu gọn tất cả"
 #. odoo-javascript
 #: code:addons/pb_onboarding/static/src/interactions/orgchart.js:0
 msgid "Colleague"
-msgstr "đồng nghiệp"
+msgstr "Đồng nghiệp"
 
 #. module: pb_onboarding
 #. odoo-javascript
@@ -1006,13 +1006,13 @@ msgstr "Bảo hiểm cho"
 #. odoo-javascript
 #: code:addons/pb_onboarding/static/src/interactions/orgchart.js:0
 msgid "Direct reports"
-msgstr "Báo cáo trực tiếp"
+msgstr "Nhân viên trực tiếp"
 
 #. module: pb_onboarding
 #. odoo-javascript
 #: code:addons/pb_onboarding/static/src/interactions/orgchart.js:0
 msgid "Drag to move · Scroll to zoom · Double-click to focus a team"
-msgstr "Kéo để di chuyển · Cuộn để thu phóng · Nhấp đúp để tập trung một nhóm"
+msgstr "Kéo để di chuyển · Cuộn để thu phóng · Nhấp đúp để xem một nhóm"
 
 #. module: pb_onboarding
 #: model_terms:ir.ui.view,arch_db:pb_onboarding.portal_my_buddy
@@ -1040,7 +1040,7 @@ msgstr "Kích hoạt JavaScript để khám phá sơ đồ tổ chức."
 #. odoo-javascript
 #: code:addons/pb_onboarding/static/src/interactions/orgchart.js:0
 msgid "Entire team"
-msgstr "Toàn đội"
+msgstr "Cả nhóm"
 
 #. module: pb_onboarding
 #. odoo-javascript
@@ -1070,7 +1070,7 @@ msgstr "Mọi thứ trong danh sách kiểm tra đã được giải quyết."
 #. odoo-javascript
 #: code:addons/pb_onboarding/static/src/interactions/orgchart.js:0
 msgid "Expand %s's reports"
-msgstr "Mở rộng báo cáo của %s"
+msgstr "Hiện nhân viên của %s"
 
 #. module: pb_onboarding
 #: model_terms:ir.ui.view,arch_db:pb_onboarding.portal_my_orgchart
@@ -1096,7 +1096,7 @@ msgstr "Đã gắn cờ"
 #. odoo-javascript
 #: code:addons/pb_onboarding/static/src/interactions/orgchart.js:0
 msgid "Focus team"
-msgstr "Nhóm tập trung"
+msgstr "Xem nhóm"
 
 #. module: pb_onboarding
 #. odoo-javascript
@@ -1180,7 +1180,7 @@ msgstr "Để trống phần này nếu không có gì."
 #. odoo-javascript
 #: code:addons/pb_onboarding/static/src/interactions/orgchart.js:0
 msgid "Level %s"
-msgstr "Cấp độ %s"
+msgstr "Cấp %s"
 
 #. module: pb_onboarding
 #. odoo-python
@@ -1245,19 +1245,19 @@ msgstr "Không có cuộc hành trình nào dành cho bạn"
 #. odoo-javascript
 #: code:addons/pb_onboarding/static/src/interactions/orgchart.js:0
 msgid "No manager listed in this company"
-msgstr "Không có người quản lý nào được liệt kê trong công ty này"
+msgstr "Chưa có quản lý tại công ty này"
 
 #. module: pb_onboarding
 #. odoo-javascript
 #: code:addons/pb_onboarding/static/src/interactions/orgchart.js:0
 msgid "No people in this view. Try All teams or Organisation."
-msgstr "Không có người ở chế độ xem này. Hãy thử Tất cả các đội hoặc Tổ chức."
+msgstr "Không có ai trong chế độ xem này. Hãy chọn Tất cả nhóm hoặc Tổ chức."
 
 #. module: pb_onboarding
 #. odoo-javascript
 #: code:addons/pb_onboarding/static/src/interactions/orgchart.js:0
 msgid "No reports"
-msgstr "Không có báo cáo"
+msgstr "Không có cấp dưới"
 
 #. module: pb_onboarding
 #. odoo-python
@@ -1372,8 +1372,12 @@ msgstr "Sơ đồ tổ chức <span aria-hidden=\"true\">↗</span>"
 #. module: pb_onboarding
 #. odoo-javascript
 #: code:addons/pb_onboarding/static/src/interactions/orgchart.js:0
-msgid "Organisation chart. Drag to move, scroll to zoom, or use arrow keys to explore."
-msgstr "Sơ đồ tổ chức. Kéo để di chuyển, cuộn để thu phóng hoặc sử dụng các phím mũi tên để khám phá."
+msgid ""
+"Organisation chart. Drag to move, scroll to zoom, or use arrow keys to "
+"explore."
+msgstr ""
+"Sơ đồ tổ chức. Kéo để di chuyển, cuộn để thu phóng hoặc dùng phím mũi tên để"
+" xem."
 
 #. module: pb_onboarding
 #: model_terms:ir.ui.view,arch_db:pb_onboarding.portal_my_orgchart
@@ -1427,7 +1431,7 @@ msgstr "Xóa nhân viên này khỏi danh sách đối tác nhân sự trước 
 #. odoo-javascript
 #: code:addons/pb_onboarding/static/src/interactions/orgchart.js:0
 msgid "Reporting line unavailable. This person is shown separately."
-msgstr "Dòng báo cáo không có sẵn. Người này được hiển thị riêng."
+msgstr "Chưa có thông tin cấp quản lý. Người này được hiển thị riêng."
 
 #. module: pb_onboarding
 #: model_terms:ir.ui.view,arch_db:pb_onboarding.portal_my_orgchart
@@ -1443,7 +1447,7 @@ msgstr "Cấu trúc báo cáo"
 #. odoo-javascript
 #: code:addons/pb_onboarding/static/src/interactions/orgchart.js:0
 msgid "Reports to"
-msgstr "Báo cáo cho"
+msgstr "Quản lý trực tiếp"
 
 #. module: pb_onboarding
 #: model_terms:ir.ui.view,arch_db:pb_onboarding.portal_my_orgchart
@@ -1459,13 +1463,13 @@ msgstr "Đặt lại thu phóng"
 #. odoo-javascript
 #: code:addons/pb_onboarding/static/src/interactions/orgchart.js:0
 msgid "Role not listed"
-msgstr "Vai trò không được liệt kê"
+msgstr "Chưa có chức danh"
 
 #. module: pb_onboarding
 #. odoo-javascript
 #: code:addons/pb_onboarding/static/src/interactions/orgchart.js:0
 msgid "Same manager · %s"
-msgstr "Cùng một người quản lý · %s"
+msgstr "Cùng quản lý · %s"
 
 #. module: pb_onboarding
 #. odoo-python
@@ -1523,13 +1527,13 @@ msgstr "Đã gửi - và bước này được đánh dấu."
 #. odoo-javascript
 #: code:addons/pb_onboarding/static/src/interactions/orgchart.js:0
 msgid "Show in organisation"
-msgstr "Hiển thị trong tổ chức"
+msgstr "Xem trên sơ đồ"
 
 #. module: pb_onboarding
 #. odoo-javascript
 #: code:addons/pb_onboarding/static/src/interactions/orgchart.js:0
 msgid "Show more people (showing %s)"
-msgstr "Hiển thị nhiều người hơn (hiển thị %s)"
+msgstr "Xem thêm (đang hiện %s người)"
 
 #. module: pb_onboarding
 #. odoo-javascript
@@ -1541,7 +1545,7 @@ msgstr "Đang hiện"
 #. odoo-javascript
 #: code:addons/pb_onboarding/static/src/interactions/orgchart.js:0
 msgid "Showing the first 30. Refine your search to find someone else."
-msgstr "Hiển thị 30 đầu tiên. Tinh chỉnh tìm kiếm của bạn để tìm người khác."
+msgstr "Đang hiển thị 30 kết quả đầu tiên. Nhập thêm để tìm người khác."
 
 #. module: pb_onboarding
 #. odoo-python
@@ -1610,7 +1614,7 @@ msgstr "Bước đó không còn nữa."
 #. odoo-javascript
 #: code:addons/pb_onboarding/static/src/interactions/orgchart.js:0
 msgid "That's you"
-msgstr "Đó là bạn"
+msgstr "Đây là bạn"
 
 #. module: pb_onboarding
 #. odoo-javascript
@@ -2019,3 +2023,9 @@ msgstr "- bạn đã ở với chúng tôi được một thời gian rồi. M�
 #: model_terms:ir.ui.view,arch_db:pb_onboarding.portal_my_orgchart
 msgid "← My workspace"
 msgstr "← Không gian làm việc của tôi"
+
+#. module: pb_onboarding
+#. odoo-javascript
+#: code:addons/pb_onboarding/static/src/interactions/orgchart.js:0
+msgid "PERSON DETAILS"
+msgstr "THÔNG TIN NHÂN VIÊN"

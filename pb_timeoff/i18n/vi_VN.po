@@ -511,6 +511,7 @@ msgstr "Nghỉ hôm nay"
 #: code:addons/pb_timeoff/models/pb_timeoff.py:0
 #: code:addons/pb_timeoff/static/src/js/pb_timeoff.js:0
 #: model_terms:ir.ui.view,arch_db:pb_timeoff.hr_leave_view_kanban_pb_words
+#: model:ir.model.fields.selection,name:pb_timeoff.selection__hr_leave__state__confirm
 msgid "Waiting for approval"
 msgstr "Đang chờ duyệt"
 
@@ -858,6 +859,7 @@ msgstr "Loại nghỉ phép này dành cho nhân viên ở quốc gia khác."
 #. odoo-python
 #: code:addons/pb_timeoff/models/pb_timeoff.py:0
 #: model_terms:ir.ui.view,arch_db:pb_timeoff.hr_leave_view_kanban_pb_words
+#: model:ir.model.fields.selection,name:pb_timeoff.selection__hr_leave__state__validate1
 msgid "Second approval"
 msgstr "Duyệt cấp 2"
 
@@ -872,16 +874,6 @@ msgstr "Người duyệt nghỉ phép của nhân viên này nhận một việc
 #: code:addons/pb_timeoff/models/workflow_contract.py:0
 msgid "When a second approval is needed, the second approver gets a to-do, unless the approval route already asks them."
 msgstr "Khi cần duyệt lần hai, người duyệt thứ hai nhận một việc cần làm, trừ khi quy trình phê duyệt đã hỏi họ."
-
-#. module: pb_timeoff
-#: model:ir.model.fields.selection,name:pb_timeoff.selection__hr_leave__state__confirm
-msgid "Waiting for approval"
-msgstr "Đang chờ duyệt"
-
-#. module: pb_timeoff
-#: model:ir.model.fields.selection,name:pb_timeoff.selection__hr_leave__state__validate1
-msgid "Second approval"
-msgstr "Duyệt cấp 2"
 
 # ===================================================================
 #  WORKFLOW-2 P5b — Vietnamese
@@ -950,6 +942,7 @@ msgstr ""
 #: code:addons/pb_timeoff/models/workflow_contract.py:0
 #: code:addons/pb_timeoff/models/timeoff_calendar.py:0
 #: model_terms:ir.ui.view,arch_db:pb_timeoff.portal_my_leave_calendar
+#: model_terms:ir.ui.view,arch_db:pb_timeoff.portal_my_holidays
 msgid "Time off"
 msgstr "Nghỉ phép"
 
@@ -6011,3 +6004,13 @@ msgstr "Người này không được nghỉ loại này."
 #: code:addons/pb_timeoff/models/report_request.py:0
 msgid "Filed by %s"
 msgstr "Nộp bởi %s"
+
+#. module: pb_timeoff
+#: model_terms:ir.ui.view,arch_db:pb_timeoff.portal_my_holidays
+msgid "My public holidays"
+msgstr "Ngày lễ của tôi"
+
+#. module: pb_timeoff
+#: model_terms:ir.ui.view,arch_db:pb_timeoff.portal_my_holidays
+msgid "No holidays on this calendar for the year"
+msgstr "Chưa có ngày lễ nào trong lịch này cho năm"

@@ -1065,9 +1065,15 @@ msgstr "Tidak ada tunjangan pelatihan yang ditetapkan untuk Anda tahun ini. Tany
 
 #. module: pb_training
 #. odoo-javascript
+#. odoo-python
 #: code:addons/pb_training/static/src/js/my_requests_block.js:0
-msgid "No training allowance is set for this year, so only free courses and ours can be agreed."
-msgstr "Tidak ada tunjangan pelatihan yang ditetapkan untuk tahun ini, jadi hanya kursus gratis dan kursus kami yang dapat disepakati."
+#: code:addons/pb_training/models/pb_training_skills.py:0
+msgid ""
+"No training allowance is set for this year, so only free courses and ours "
+"can be agreed."
+msgstr ""
+"Belum ada anggaran pelatihan tahun ini. Hanya kursus gratis dan kursus "
+"internal yang dapat disetujui."
 
 #. module: pb_training
 #: model_terms:ir.ui.view,arch_db:pb_training.portal_training_team

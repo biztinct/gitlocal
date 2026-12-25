@@ -1104,6 +1104,7 @@ msgstr "Ngày làm việc trên Phiếu lương"
 #: model_terms:ir.ui.view,arch_db:om_hr_payroll.payroll_hr_employee_view_form
 #: model_terms:ir.ui.view,arch_db:om_hr_payroll.view_hr_payslip_filter
 #: model_terms:ir.ui.view,arch_db:om_hr_payroll.view_hr_payslip_tree
+#: model_terms:ir.ui.view,arch_db:om_hr_payroll.portal_my_home_menu_payslip
 msgid "Payslips"
 msgstr "Phiếu lương"
 
