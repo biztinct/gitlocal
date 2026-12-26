@@ -6,9 +6,9 @@
  * would take twice as long and could show two different moments. A picture that
  * fails is left out: it never stops a question.
  *
- * PayAI's card shows a small one (`small`). A row is small already. A whole page or
- * drawer would be a grey blur there, so the card shows the start of its header, where
- * the name is; no header on screen, no small picture. A ticket always gets the whole.
+ * PayAI's card shows a small one (`small`): the start of the row, or of the header of a
+ * page or drawer, where the name is. The whole of a wide one would be a grey blur there.
+ * No header on screen, or a page on a phone, no small picture. A ticket always gets the whole.
  */
 import { loadJS } from "@web/core/assets";
 import { DRAWER, ROWS } from "./desk_rows";
@@ -94,9 +94,9 @@ export function onScreen(rect, width, height) {
 const CARD = { width: 460, height: 150, least: 40 };     // the card's own shape, 3 : 1
 
 /** The part of a header that can be read on PayAI's card, or null. */
-export function cardBox(rect, width, height) {
+export function cardBox(rect, width, height, least = CARD.least) {
     const box = onScreen(rect, width, height);
-    if (!box || box.height < CARD.least || box.y > rect.top + 1 || box.x > rect.left + 1) {
+    if (!box || box.height < least || box.y > rect.top + 1 || box.x > rect.left + 1) {
         return null;                    // scrolled away, or half of it is
     }
     return Object.assign(box, { width: Math.min(box.width, CARD.width), height: Math.min(box.height, CARD.height) });
@@ -176,8 +176,10 @@ async function draw(el) {
     const height = window.innerHeight;
     const row = el && el.isConnected ? onScreen(el.getBoundingClientRect(), width, height) : null;
     const whole = Boolean(row && el.matches("[data-desk-whole]"));
-    const head = whole ? el.querySelector(ROWS) : null;
-    const start = head ? cardBox(head.getBoundingClientRect(), width, height) : null;
+    const phonePage = whole && el.dataset.deskWhole !== "drawer" && width <= 480;
+    const head = whole ? el.querySelector(ROWS) : el;
+    const start = row && head && !phonePage
+        ? cardBox(head.getBoundingClientRect(), width, height, whole ? CARD.least : 8) : null;
     const shoot = await camera();
     const scale = Math.min(window.devicePixelRatio || 1, 2);
     const canvas = await shoot(document.body, {
@@ -201,7 +203,7 @@ async function draw(el) {
     }
     const record = out.find((picture) => picture.key === "picRecord");
     if (record) {
-        record.small = whole ? start && await jpeg(canvas, inCanvas(start)).catch(() => null) : record.blob;
+        record.small = start && await jpeg(canvas, inCanvas(start)).catch(() => null);
     }
     return out;
 }

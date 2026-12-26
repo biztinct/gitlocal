@@ -128,6 +128,8 @@ $pdesk-muted: #5B6172;
     /* These headers have no room for one more thing beside the name: under it. */
     .pbc-head-side[data-desk-slot], .ppl-d-state[data-desk-slot] { position: relative;
         > .pdesk-inline { position: absolute; top: calc(100% + 10px); right: 0; } }
+    /* Here it is the last thing in line: when the line is full, it goes under the X, not the X. */
+    .pev-head-side[data-desk-slot] > .pdesk-inline { order: 9; }
 }
 
 /* ---------------------------------------------------------------- the rows
