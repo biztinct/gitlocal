@@ -50,7 +50,7 @@ async function run(kit) {
     // On Monday the seed leaves last Friday without punches. Otherwise last week is complete.
     const worked = new Date(isoDate()).getUTCDay() === 1 ? 36 : 45;
     const expected = [40, worked, worked - 40];
-    const actual = (await totals.allInnerTexts()).map(text => Number(text.replace(/\s*h$/, '').replace(',', '.')));
+    const actual = (await totals.allInnerTexts()).map(text => Number((text.match(/-?\d+(?:[.,]\d+)?/) || ['NaN'])[0].replace(',', '.')))  // the unit word differs by language;
     if (String(actual) !== String(expected)) throw new Error(`Expected ${expected}, saw ${actual}`);
     await kit.scrollTo(totals.first());
     return true;
