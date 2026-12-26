@@ -17,6 +17,7 @@ import pytz
 from PIL import Image, ImageDraw, ImageFont
 from odoo.fields import Command
 from odoo.exceptions import AccessDenied
+from odoo.tools import html2plaintext
 
 
 TZ = 'Asia/Ho_Chi_Minh'
@@ -41,6 +42,24 @@ LINES = (
     ('NET', 'Net', 'NET', 16_718_500),
 )
 CATEGORIES = {'BASIC': 'Basic salary', 'ALW': 'Allowances', 'DED': 'Deductions', 'NET': 'Net'}
+# hr.payslip.line inherits the translated name of hr.salary.rule. The tax
+# sheet uses this very same name as its column heading.
+PAY_NAMES = {
+    'BASIC': ('Lương cơ bản', 'Gaji pokok'),
+    'LUNCH': ('Phụ cấp ăn trưa', 'Tunjangan makan siang'),
+    'PHONE': ('Phụ cấp điện thoại', 'Tunjangan telepon'),
+    'SIEMP': ('Bảo hiểm xã hội', 'Jaminan sosial'),
+    'HIEMP': ('Bảo hiểm y tế', 'Jaminan kesehatan'),
+    'UIEMP': ('Bảo hiểm thất nghiệp', 'Jaminan kehilangan pekerjaan'),
+    'PIT': ('Thuế thu nhập cá nhân', 'Pajak penghasilan pribadi'),
+    'NET': ('Thực nhận', 'Gaji bersih'),
+    'ALW': ('Phụ cấp', 'Tunjangan'),
+    'DED': ('Các khoản khấu trừ', 'Potongan'),
+}
+WAITING_NOTE = 'HV waiting sick leave'
+HOLIDAY = 'Sample company holiday'
+HANDBOOK_RULE = 'Tell your manager before you swap a shift.'
+HR_ANSWER = 'Tap the pay icon at the bottom of the screen.'
 LEAVE_NAMES = {
     'annual': {'en_US': 'Annual leave', 'vi_VN': 'Nghỉ phép năm', 'id_ID': 'Cuti tahunan'},
     'sick': {'en_US': 'Sick leave', 'vi_VN': 'Nghỉ ốm', 'id_ID': 'Cuti sakit'},
@@ -68,6 +87,21 @@ def ensure(model, key, **values):
     return find(model, **key) or model.create({**key, **values})
 
 
+def translate_name(record, vi, indonesian):
+    if record._fields['name'].translate:
+        changed = {lang: value for lang, value in [('vi_VN', vi), ('id_ID', indonesian)]
+                   if record.with_context(lang=lang).name != value}
+        if changed:
+            record.update_field_translations('name', changed)
+
+
+def portal_session(db, employee):
+    return db(user=employee.user_id, su=False, context={
+        'allowed_company_ids': [db.company.id], 'tz': TZ, 'lang': 'en_US',
+        'mail_notify_force_send': False,
+    })
+
+
 def monday(day):
     return day - DAY * day.weekday()
 
@@ -88,11 +122,12 @@ def roster(today):
     first = monday(today) - WEEK
     shifts = [first + week * WEEK + d * DAY for week in range(3) for d in range(5)]
     past = [d for d in shifts if d < today]
-    # time_hub._person_week counts today too (time_hub.py:416-419).
-    # Record a full, closed demo day even for recordings before 17:00.
-    missing = past[-1]
-    punches = [d for d in shifts if d <= today and d != missing]
-    return shifts, punches, missing
+    # Home counts only this week, including today. Tue-Fri give Lan today
+    # off the roster so an empty clock doesn't add a second gap. On Monday
+    # keep today's shift for Home and last Friday for the previous-week fix.
+    if 1 <= today.weekday() <= 4:
+        shifts.remove(today)
+    return shifts, past[:-1], past[-1]
 
 
 # base/res_company.py:32,48,67,78,243-253,330-336 and resource/res_company.py:12,36-45.
@@ -110,6 +145,12 @@ def practice_company(db):
         }).with_env(db)
     expect('company country and currency', (vn.id, vnd.id),
            (company.country_id.id, company.currency_id.id))
+    if not company.pbme_alerts_on:
+        company.pbme_alerts_on = True
+    if getattr(company, 'attendance_device_tracking', False):
+        company.attendance_device_tracking = False
+    if not db['pb.ess.workforce'].portal_clock_enabled(company):
+        db['ir.config_parameter'].set_param('pb_ess_workforce.portal_clock.%s' % company.id, '1')
     calendar = company.resource_calendar_id
     expect('calendar owner', company.id, calendar.company_id.id)
     hours = [(str(d), period, start, end) for d in range(5) for period, start, end in
@@ -172,6 +213,9 @@ def brand_recording_site(db):
     expect('recording website title', 'Payobook', site.name)
     expect('stored website PNG', True, site.logo == logo)
     expect('employee header logo', site.image_url(site, 'logo'), site._pbme_logo_url())
+    # The install guide belongs to the host website, which may be owned by
+    # another demo company. Do not rename or reassign that company.
+    return site._pbme_app_name()
 
 
 # base/res_users.py:163-165,216-234,245-258,312-374, res_partner.py:185,219-223,
@@ -215,6 +259,7 @@ def login_for(db, key, name):
 def employees(db, today):
     company = db.company
     team = ensure(db['hr.department'], dict(company_id=company.id, name='Sales'))
+    translate_name(team, 'Kinh doanh', 'Penjualan')
     people = {}
     for key, (name, title) in PEOPLE.items():
         user = login_for(db, key, name) if key != 'mai' else db['res.users']
@@ -302,7 +347,53 @@ def restrict_leave_choices(db, people, types):
         expect(f'{key} leave choices', expected, sorted(workforce._my_appliable_types(emp).ids))
 
 
-# hr_holidays/hr_leave_type.py:34,44-49,73-112, hr_leave_allocation.py:20,58-82,119,899,
+def seed_routes(db):
+    # seed_helper.point_process can repair the global catalogue. Require the
+    # right installed adapters up front so only Sunrise routes are added.
+    for key, model in [('leave', 'hr.leave'), ('overtime', 'hr.overtime.request')]:
+        process = db['biz.approval.process']._by_key(key)
+        expect(key + ' approval adapter', model, process.model_name if process else None)
+        db[model]._approval_seed_default(db.company)
+        bound = db['biz.approval.binding'].search_count([
+            ('company_id', '=', db.company.id), ('process_id', '=', process.id), ('active', '=', True)])
+        expect('active ' + key + ' approval binding for ' + COMPANY, True, bool(bound))
+
+
+def seed_holiday(db, day):
+    holidays = db['pb.holidays']
+    calendar = db.company.resource_calendar_id
+    row = find(db['resource.calendar.leaves'], company_id=db.company.id, calendar_id=calendar.id,
+               resource_id=False, time_type='leave', name=HOLIDAY)
+    if not row:
+        row = holidays._create_one_row(db.company, calendar, HOLIDAY, day, day)
+    elif holidays._row_days(row) != (day, day):
+        start, end = holidays._bounds(day, day, ZONE)
+        row.write({'date_from': start, 'date_to': end})
+    expect('holiday dates', (day, day), holidays._row_days(row))
+    translate_name(row, 'Ngày nghỉ mẫu của công ty', 'Contoh hari libur perusahaan')
+
+
+def current_sick_request(db, people, sick, day):
+    lan = people['lan']
+    session = portal_session(db, lan)
+    # apply_leave puts the note in the employee's private description.
+    leave = find(session['hr.leave'].sudo(), employee_id=lan.id, holiday_status_id=sick.id,
+                 name=WAITING_NOTE)
+    if leave and leave.request_date_from != day:
+        # The approval freezes both dates. Close the old approval before
+        # retiring its sample, even if the old date is now in the past.
+        expect('old waiting request', 'confirm', leave.state)
+        request = leave._leave_open_request()
+        expect('old approval count', 1, len(request))
+        session['biz.approval.engine'].sudo().cancel(request, 'New practice week')
+        leave.invalidate_recordset()
+        expect('old request withdrawn', 'cancel', leave.state)
+        leave.with_user(people['hoa'].user_id).sudo().unlink()
+        return None
+    return leave
+
+
+# hr_holidays/hr_leave_type.py:34,44-49,73-117, hr_leave_allocation.py:20,58-82,119,899,
 # hr_leave.py:69,127-164,176,212-213,923-964,1188-1212,1276-1301.
 # pb_timeoff/rize_policy.py:22-23,1066-1070 and hr_leave_approval.py:44,136-147,
 # 346-351,656-672,836-859,896-924. biz_approval_workflow/process.py:57,241,
@@ -311,11 +402,14 @@ def seed_leave(db, people, today):
     company = db.company
     types = {}
     for key, names in LEAVE_NAMES.items():
+        unit = 'half_day' if key == 'sick' else 'day'
         kind = ensure(
             db['hr.leave.type'], dict(company_id=company.id, pb_policy_code='HV-' + key),
             name=names['en_US'], pb_policy_category='annual' if key == 'annual' else 'wellness',
-            requires_allocation=True, request_unit='day', leave_validation_type='manager',
+            requires_allocation=True, request_unit=unit, leave_validation_type='manager',
             allocation_validation_type='hr', create_calendar_meeting=False)
+        if kind.request_unit != unit or kind.support_document:
+            kind.write({'request_unit': unit, 'support_document': False})
         # Same translated field API as pb_leave_setup/leave_setup.py:787-796.
         changed = {lang: name for lang, name in names.items()
                    if kind.with_context(lang=lang).name != name}
@@ -323,17 +417,16 @@ def seed_leave(db, people, today):
             kind.update_field_translations('name', changed)
         types[key] = kind
     restrict_leave_choices(db, people, types)
-    db['hr.leave']._approval_seed_default(company)
-    process = db['biz.approval.process']._by_key('leave')
-    bound = process and db['biz.approval.binding'].search_count([
-        ('company_id', '=', company.id), ('process_id', '=', process.id), ('active', '=', True)])
-    expect('active leave approval binding for ' + COMPANY, True, bool(bound))
+    seed_routes(db)
+    thursday = monday(today) + 2 * WEEK + 3 * DAY
+    waiting = current_sick_request(db, people, types['sick'], thursday)
 
     # Keep a single grant per person and type. ESS sums even expired grants.
     # Open-ended grants cover the next year's request without expiry warnings.
     first = today.replace(month=1, day=1)
     taken = monday(today) - 8 * WEEK
     upcoming = monday(today) + 3 * WEEK
+    seed_holiday(db, upcoming + 2 * DAY)
     allocations = db['hr.leave.allocation'].with_user(people['hoa'].user_id).sudo()
     grants = []
     for key, kind, count in [('lan', 'annual', 12), ('lan', 'sick', 30),
@@ -373,6 +466,23 @@ def seed_leave(db, people, today):
         if grant.date_from != start:
             grant.write({'date_from': start})
         expect('grant expiry', False, grant.date_to)
+    if not waiting:
+        session = portal_session(db, people['lan'])
+        result = session['pb.ess.workforce'].apply_leave(
+            types['sick'].id, str(thursday), str(thursday), note=WAITING_NOTE, period_from='full')
+        waiting = session['hr.leave'].sudo().browse(result['id'])
+    expect('waiting sick day', ('confirm', thursday, thursday, 1, WAITING_NOTE),
+           (waiting.state, waiting.request_date_from, waiting.request_date_to,
+            waiting.number_of_days, waiting.name))
+    waiting.invalidate_recordset(['approval_request_id'])
+    request = waiting._leave_open_request()
+    expect('open sick leave approval', 1, len(request))
+    # Match the open step and seat used by pb.me.team._supervisor_requests.
+    seats = request.seat_ids.filtered(lambda s: s.status == 'open' and s.step_id.status == 'active')
+    expect('waiting for Minh', ('pending', manager.ids), (request.state, seats.acting_user_id.ids))
+    if 'pb.me.team' in db:
+        team = portal_session(db, people['minh'])['pb.me.team']
+        expect('Minh approval inbox', request.ids, team._supervisor_requests('mine', request.id).ids)
     return types
 
 
@@ -427,6 +537,76 @@ def seed_pay(db, lan, today):
         # at level1. Do not launch payroll or create pay runs for this history.
         slip.write({'state': 'done'})
 
+    # Include existing P1 slips. Never translate shared payroll records.
+    for slip in slips.search([('employee_id', '=', lan.id), ('company_id', '=', company.id),
+                              ('note', '=', 'HV')]):
+        for line in slip.line_ids:
+            for record in (line, line.salary_rule_id, line.category_id):
+                expect('practice pay record', (company.id, 'HV'), (record.company_id.id, record.note))
+                translate_name(record, *PAY_NAMES[record.code])
+        if 'journal_id' in slip._fields and slip.journal_id.code == 'HV':
+            expect('practice journal company', company.id, slip.journal_id.company_id.id)
+            translate_name(slip.journal_id, 'Lương thực hành', 'Gaji latihan')
+
+
+def handbook_pdf():
+    """A small, reproducible PDF with the rule first in reading order."""
+    from reportlab.pdfgen.canvas import Canvas
+
+    buffer = io.BytesIO()
+    pdf = Canvas(buffer, pagesize=(360, 240), invariant=True)
+    pdf.setTitle('Staff handbook')
+    pdf.setAuthor(COMPANY)
+    pdf.setFillColorRGB(0.14, 0.33, 0.79)
+    pdf.rect(0, 232, 360, 8, fill=1, stroke=0)
+    pdf.setFillColorRGB(0.09, 0.16, 0.28)
+    pdf.setFont('Helvetica-Bold', 15)
+    pdf.drawString(22, 183, HANDBOOK_RULE)
+    pdf.setFont('Helvetica', 13)
+    pdf.drawString(22, 145, 'Give both names and the dates of the shifts.')
+    pdf.drawString(22, 121, 'Wait for your manager to agree.')
+    pdf.drawString(22, 97, 'Then check your new times in My Schedule.')
+    pdf.setFillColorRGB(0.14, 0.33, 0.79)
+    pdf.setFont('Helvetica-Bold', 11)
+    pdf.drawString(22, 27, COMPANY + '   /   Staff handbook')
+    pdf.save()
+    return base64.b64encode(buffer.getvalue())
+
+
+def seed_answers(db, people):
+    # pb_ask_hr/models/ticket.py:192-265,442-461. Let the public comment
+    # move the ticket to Answered and close Hoa's activity.
+    lan, hoa = people['lan'], people['hoa'].user_id
+    tickets = portal_session(db, lan)['pb.ask.hr.ticket'].sudo()
+    ticket = ensure(tickets, dict(company_id=db.company.id, employee_id=lan.id,
+                                  name='Where can I see my payslips?'),
+                    user_id=hoa.id, category='pay',
+                    description='<p>I would like to check my latest pay.</p>')
+    if not ticket._pb_public_messages():
+        ticket.with_user(hoa).sudo().message_post(
+            author_id=hoa.partner_id.id, message_type='comment',
+            subtype_xmlid='mail.mt_comment', body=HR_ANSWER)
+    expect('question details', 'I would like to check my latest pay.', html2plaintext(ticket.description).strip())
+    expect('answered pay question', (hoa.id, 'pay', 'answered', True),
+           (ticket.user_id.id, ticket.category, ticket.state, bool(ticket.answered_on)))
+    expect('public HR reply', [(False, hoa.name, HR_ANSWER)],
+           [(m['is_employee'], m['author'], html2plaintext(m['body']).strip())
+            for m in ticket._portal_messages()])
+
+    # pb_me_payai/models/policy_document.py:180-245 extracts sections on
+    # upload. These titles, the ticket and mail message are single-language.
+    docs = db['pb.policy.document'].with_context(active_test=False, bin_size=False)
+    data = handbook_pdf()
+    doc = ensure(docs, dict(company_id=db.company.id, filename='staff-handbook.pdf'),
+                 name='Staff handbook', language='en_US', file=data, published=True, active=True)
+    if doc.file != data:
+        doc.write({'file': data})
+    expect('published staff handbook', ('Staff handbook', True, True, 'en_US', []),
+           (doc.name, doc.published, doc.active, doc.language, doc.department_ids.ids))
+    expect('first handbook section begins with shift rule', True,
+           bool(doc.section_ids and doc.section_ids[0].body.startswith(HANDBOOK_RULE)))
+    return ticket.id, doc.id
+
 
 # pb_hr_workforce/shift_template.py:8-46, shift_planning.py:11-28,49-59,103-109,
 # pb_ess_workforce/shift_planning_ack.py:70-79,122-133,182-205.
@@ -478,15 +658,8 @@ def seed_time(db, lan, today):
     return len(shifts), len(rows), missing
 
 
-# pb_ess_workforce/ess_workforce.py:92-111,152-255,329-381,501-575,646-658,
-# pb_time_hub/time_hub.py:410-459, pb_me_portal/controllers/portal.py:49-64,622-639,
-# pb_me_portal/hr_payslip_ess.py:23-37, om_hr_payroll/pay_bands.py:168-189.
-def check_portal(db, lan, types, today, missing):
-    from odoo.addons.pb_me_portal.controllers import portal
-
-    session = db(user=lan.user_id, context={
-        'allowed_company_ids': [db.company.id], 'tz': TZ, 'lang': 'en_US',
-    })
+# pb_ess_workforce/ess_workforce.py:501-687,1000-1123.
+def check_leave(session, lan, types, today):
     workforce = session['pb.ess.workforce']
     leave = workforce.get_my_leave()
     expect('portal employee', lan.id, leave['employee']['id'])
@@ -494,9 +667,25 @@ def check_portal(db, lan, types, today, missing):
                 for b in leave['balances']}
     expect('balance types', sorted(t.id for t in types.values()), sorted(balances))
     for kind, expected in [('annual', ('Annual leave', 12, 3, 9, 0)),
-                           ('sick', ('Sick leave', 30, 0, 30, 0))]:
+                           ('sick', ('Sick leave', 30, 0, 30, 1))]:
         expect(kind + ' balance', expected, balances.get(types[kind].id))
-    expect('Lan requests', ['validate'], [r['state'] for r in leave['requests']])
+    start = monday(today) + 2 * WEEK
+    expect('Lan requests', [('Sick leave', 'confirm', str(start + 3 * DAY), 1),
+                            ('Annual leave', 'validate', str(monday(today) - 8 * WEEK), 3)],
+           [(r['type'], r['state'], r['date_from'], r['days']) for r in leave['requests']])
+    waiting = leave['requests'][0]
+    expect('sick day actions', (True, True, []),
+           (waiting['can_withdraw'], waiting['can_add_document'], waiting['files']))
+    for key, first, last, part, days in [('annual', start, start + 2 * DAY, 'full', 3),
+                                          ('sick', start + DAY, start + DAY, 'pm', 0.5)]:
+        preview = workforce.preview_leave(types[key].id, str(first), str(last), period_from=part)
+        expect(key + ' preview', (True, days, False, False, False),
+               (preview['ok'], preview.get('amount'), preview.get('blocked'),
+                bool(preview.get('clash')), bool(preview.get('error'))))
+        if key == 'annual':
+            expect('annual after three days', 6, preview['left_after'])
+        else:
+            expect('optional sick note', False, preview['needs_document'])
     offered = {t['id']: t['left'] for t in leave['types']}
     expect('request choices and balances', {types['annual'].id: 9, types['sick'].id: 30}, offered)
     for lang in ('en_US', 'vi_VN', 'id_ID'):
@@ -509,6 +698,39 @@ def check_portal(db, lan, types, today, missing):
     card = session['pb.me.home']._pbme_leave(workforce)
     expect('Home leave types, annual, total left and allocated', (2, 9, 39, 42),
            (card['types'], card['annual_days'], card['left'], card['allocated']))
+    return waiting['id']
+
+
+def check_answers(session, lan, ticket_id, doc_id):
+    from odoo.addons.pb_me_payai.controllers import policies
+
+    home = session['pb.me.home']
+    timeline = home.get_my_requests(lan)
+    expect('finished requests', [('leave', 'validate')],
+           [(r['key'], r['state']) for r in timeline['rows'] if r['bucket'] == 'done'])
+    expect('HR reply in timeline', [('act', ticket_id)],
+           [(r['bucket'], r['id']) for r in timeline['rows'] if r['key'] == 'ask_hr'])
+    with patch.object(policies, 'request', SimpleNamespace(env=session)):
+        files = policies.PbMePayaiPoliciesPortal()._pbpo_files(lan)
+    expect('readable handbook with preview', [('Staff handbook', True, True)],
+           [(f['title'], f['can_read'], f['preview'].startswith(HANDBOOK_RULE))
+            for f in files if f['id'] == doc_id])
+
+
+def check_calendar(session, lan, mai, today):
+    away = monday(today) + 3 * WEEK
+    holiday = away + 2 * DAY
+    rows = session['pb.holidays']._own_column(holiday.year)['rows']
+    expect('holiday on Lan’s calendar', [str(holiday)],
+           [r['date'] for r in rows if r['name'] == HOLIDAY])
+    calendar = session['pb.leave.calendar.mine'].page(lan, month=away.strftime('%Y-%m'), day=str(away))
+    expect('Mai away', True, mai.id in [p['id'] for p in calendar['day']['people']])
+
+
+# pb_me_portal/controllers/portal.py:49-64,499-566,622-639,
+# pb_me_portal/hr_payslip_ess.py:23-65, om_hr_payroll/pay_bands.py:168-189.
+def check_pay(session, today):
+    from odoo.addons.pb_me_portal.controllers import portal
 
     # Supply only the missing HTTP request environment to the real controller.
     with patch.object(portal, 'request', SimpleNamespace(env=session)):
@@ -516,28 +738,60 @@ def check_portal(db, lan, types, today, missing):
     slips = session['hr.payslip'].sudo().search(domain, order='date_to desc')
     expect('visible payslips', 3, len(slips))
     expect('pay periods', list(periods(today)), [(s.date_from, s.date_to) for s in slips])
+    codes = slips._ess_tax_codes()
+    expect('PIT in shared pb_me_portal.tax_codes', True, 'PIT' in codes)
+    expect('tax year starts in January', 1, portal.PbMePortal()._ess_tax_year(slips[:1])[0])
     for slip in slips:
         expect(slip.name + ' status', ('done', False), (slip.state, getattr(slip, 'pb_pay_hold', False)))
         net = slip.line_ids.pb_net_line()
         expect(slip.name + ' net', 16_718_500, net.total if net else None)
         expect(slip.name + ' lines', [(c, n, a) for c, n, _, a in LINES],
                [(line.code, line.name, line.total) for line in slip.line_ids.sorted('sequence')])
+        expect(slip.name + ' tax', -421_500, slip._ess_tax_rows(codes)['PIT']['amount'])
+        for index, lang in enumerate(('vi_VN', 'id_ID')):
+            lines = slip.with_context(lang=lang).line_ids
+            expect(slip.name + ' ' + lang, {c: PAY_NAMES[c][index] for c, *_ in LINES},
+                   {line.code: line.name for line in lines})
+    return slips.ids
+
+
+# pb_time_hub/time_hub.py:354-459, pb_ess_workforce/ess_workforce.py:152-285,329-385,1324-1465.
+def check_time(session, lan, today, missing):
+    workforce = session['pb.ess.workforce']
+    expect('Lan alerts enabled', lan.id, session['pb.me.alert']._owner().id)
+    expect('overtime history', [], workforce.get_my_overtime()['rows'])
+    clock = workforce.get_my_clock()
+    expect('empty clock today', (True, 'out', False, str(today), '', ''),
+           (clock['enabled'], clock['state'], clock['tracking'], clock['today'],
+            clock['week'][-1]['first_in'], clock['week'][-1]['last_out']))
 
     # Home counts every missing flag in this week (pb_me_home.py:801-806).
-    # On Mondays the only gap is Friday, in the preceding week.
-    days = [day for week in (monday(today) - WEEK, monday(today))
-            for day in workforce.get_my_week(week.isoformat())['days']]
+    last = workforce.get_my_week(str(monday(today) - WEEK))
+    current = workforce.get_my_week(str(monday(today)))
+    hours = 36 if today.weekday() == 0 else 45
+    expect('last week totals', (40, hours, hours - 40),
+           tuple(last['totals'][key] for key in ('sched', 'entered', 'delta')))
+    days = last['days'] + current['days']
     flags = {d['date']: d['flags'] for d in days}
     expect('timesheet dates', 14, len(flags))
-    expect('missing clock times', [str(missing)],
+    if today.weekday() == 0 and 'missing' not in flags[str(today)] and datetime.now(pytz.UTC).date() < today:
+        raise ValueError('Home cannot show a Monday gap until 07:00 Vietnam time. The time hub still sees Sunday.')
+    gaps = [str(missing)] + ([str(today)] if today.weekday() == 0 else [])
+    expect('missing clock times (time hub uses the server date)', gaps,
            [d for d, values in flags.items() if 'missing' in values])
+    expect('day available for a fix', True, any(d['date'] == str(missing) and d['can_fix'] for d in days))
     expect('open clock times', [], [d for d, values in flags.items() if 'open' in values])
     next_week = monday(today) + WEEK
-    schedule = workforce.get_my_schedule(next_week.isoformat())['weeks'][0]
-    expect('next week', [(str(next_week + i * DAY), 'published', 'pending', True) for i in range(5)],
-           [(day['date'], card['state'], card['ack_state'], card['can_ack'])
+    schedule = workforce.get_my_schedule()['weeks'][1]
+    expect('next week', [(str(next_week + i * DAY), 'published', 'pending', True, '08:00 AM', '05:00 PM')
+                         for i in range(5)],
+           [(day['date'], card['state'], card['ack_state'], card['can_ack'], card['start'], card['end'])
             for day in schedule['days'] for card in day['shifts']])
-    return slips.ids
+    now = datetime.now(pytz.UTC).replace(tzinfo=None)
+    needs, _ = session['pb.me.home']._pbme_needs(lan, today, monday(today), now)
+    counts = {r['key']: r['n'] for r in needs}
+    expect('Home missing days and shifts', (1, 5),
+           (counts.get('timesheet_missing'), counts.get('shifts_to_confirm')))
 
 
 def seed(shell):
@@ -547,22 +801,34 @@ def seed(shell):
     # Check the actual connection, including Unix sockets, before any writes.
     shell.cr.execute("SELECT inet_server_addr() IS NULL OR inet_server_addr() IN ('127.0.0.1', '::1')")
     expect('local database connection', True, shell.cr.fetchone()[0])
+    for model, module in [('pb.ask.hr.ticket', 'pb_ask_hr'), ('pb.policy.document', 'pb_me_payai')]:
+        if model not in shell:
+            raise ValueError(f'Enable {module} on the local hv_demo copy before seeding')
     today = datetime.now(ZONE).date()
     context = dict(tz=TZ, lang='en_US', tracking_disable=True, mail_notify_force_send=False)
     admin = shell(su=True, context=context)
     company = practice_company(admin)
     enable_languages(admin)
-    brand_recording_site(admin)
+    app_name = brand_recording_site(admin)
     db = admin(context=dict(context, allowed_company_ids=company.ids))
     people = employees(db, today)
     lan = people['lan']
     types = seed_leave(db, people, today)
+    ticket_id, doc_id = seed_answers(db, people)
     seed_pay(db, lan, today)
     shifts, attendances, missing = seed_time(db, lan, today)
     db.flush_all()
     db.invalidate_all()
-    payslips = check_portal(db, lan, types, today, missing)
+    session = portal_session(db, lan)
+    lan = session['hr.employee'].sudo().browse(lan.id)
+    waiting_id = check_leave(session, lan, types, today)
+    check_answers(session, lan, ticket_id, doc_id)
+    check_calendar(session, lan, people['mai'], today)
+    payslips = check_pay(session, today)
+    check_time(session, lan, today, missing)
     return dict(company_id=company.id, employees={k: e.id for k, e in people.items()},
+                waiting_leave=waiting_id, holiday=str(monday(today) + 3 * WEEK + 2 * DAY),
+                hr_ticket=ticket_id, handbook=doc_id, app_name=app_name,
                 leave_types={k: t.id for k, t in types.items()}, payslips=payslips,
                 shifts=shifts, attendances=attendances, missing_day=str(missing), today=str(today))
 

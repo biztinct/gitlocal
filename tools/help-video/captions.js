@@ -1,13 +1,13 @@
 const { subs } = require('./config');
 
-function minimumMs(title, lang) {
+function minimumMs(title, lang, spokenMs = 0) {
   const lengths = subs[lang].map(sub => {
     if (typeof title[sub] !== 'string' || !title[sub].trim()) {
       throw new Error(`Expected a ${sub} caption for ${lang}, saw an empty or missing caption`);
     }
     return Array.from(title[sub]).length;
   });
-  return Math.max(2500, Math.ceil(Math.max(...lengths) * 1000 / 15));
+  return Math.max(2500, Math.ceil(Math.max(...lengths) * 1000 / 15), spokenMs + 400);
 }
 
 function timestamp(seconds) {

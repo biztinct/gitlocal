@@ -1,12 +1,16 @@
 const assert = require('node:assert/strict');
 const { minimumMs, vtt } = require('../captions');
 const { Kit } = require('../kit');
+const { overruns } = require('../voice');
 
 const short = { en: 'Tap Leave.', vi: 'Chạm Nghỉ phép.', id: 'Ketuk Leave.' };
 const long = { en: 'A'.repeat(45), vi: 'ế'.repeat(46), id: 'B'.repeat(75) };
 assert.equal(minimumMs(short, 'en'), 2500);
 assert.equal(minimumMs(long, 'en'), 5000);
 assert.equal(minimumMs(long, 'vi'), 3067);
+assert.equal(minimumMs({ en: short.en, id: short.id }, 'id'), 2500);
+assert.equal(minimumMs(short, 'id', 3200), 3600);
+assert.equal(minimumMs(long, 'id', 3200), 5000);
 assert.throws(() => minimumMs({ en: 'Missing translations' }, 'vi'), /vi caption/);
 console.log('PASS 2.5 second floor, longest enabled subtitle, rounding up and missing translations');
 
@@ -23,6 +27,7 @@ async function pacing() {
   const realNow = Date.now;
   let now = kit.started = 1000;
   const waits = [];
+  kit.narration = { measure: async () => 0 };
   kit.hold = async ms => { waits.push(ms); now += ms; };
   kit.brandCheck = kit._screenLanguage = async () => {};
   try {
@@ -41,4 +46,42 @@ async function pacing() {
   console.log('PASS next step and final step wait only for the remaining reading time');
 }
 
-pacing().catch(error => { console.error(error); process.exitCode = 1; });
+async function spokenPacing() {
+  const kit = new Kit({ key: 'dry' }, { lang: 'id' });
+  const realNow = Date.now;
+  let now = kit.started = 1000;
+  const waits = [];
+  kit.hold = async ms => { waits.push(ms); now += ms; };
+  kit.brandCheck = kit._screenLanguage = async () => {};
+  kit.narration = {
+    async measure(text) {
+      assert.equal(text, short.id);
+      now += 100;
+      return 3600;
+    },
+  };
+  try {
+    Date.now = () => now;
+    await kit.step(short);
+    now += 900;
+    await kit.step(short);
+    now += 4500;
+    await kit.step(short);
+    await kit.endStep();
+    assert.deepEqual(waits, [3000, 3900]);
+    assert.deepEqual(kit.chapters.map(chapter => chapter.start), [0, 4, 8.6]);
+  } finally {
+    Date.now = realNow;
+  }
+  console.log('PASS Indonesian speech plus 400 ms, including work already done and the last step');
+}
+
+const timed = [{ start: 0.02 }, { start: 2.52 }, { start: 5.02 }];
+assert.deepEqual(overruns(timed, [2650, 2000, 2650], 7.52), []);
+assert.deepEqual(overruns(timed, [2651, 2500, 2800], 7.52), [
+  { cue: 1, slot: 2.5, spoken: 2.651, over: 0.151 },
+  { cue: 3, slot: 2.5, spoken: 2.8, over: 0.3 },
+]);
+console.log('PASS 150 ms allowed, 151 ms rejected, final slot measured to video end');
+
+pacing().then(spokenPacing).catch(error => { console.error(error); process.exitCode = 1; });

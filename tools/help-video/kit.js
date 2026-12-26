@@ -6,6 +6,7 @@ const ffmpeg = require('ffmpeg-static');
 const cfg = require('./config');
 const { pw } = require('./cases/common');
 const { minimumMs, vtt } = require('./captions');
+const { Narration } = require('./voice');
 
 function desktopPointer() {
   const arrow = document.createElement('div');
@@ -16,14 +17,6 @@ function desktopPointer() {
     arrow.style.left = event.clientX - 3 + 'px';
     arrow.style.top = event.clientY - 2 + 'px';
   }, true);
-}
-
-async function logResponse(response) {
-  const route = new URL(response.url()).pathname;
-  if (response.status() >= 500) console.error('HTTP', response.status(), route);
-  if (!response.headers()['content-type']?.includes('json')) return;
-  const data = await response.json().catch(() => null);
-  if (data?.error) console.error('RPC error', route, data.error.data?.message || data.error.message || 'unknown error');
 }
 
 class Kit {
@@ -37,7 +30,34 @@ class Kit {
     this.checks = [];
     this.chapters = [];
     this.brandHits = [];
+    this.errors = [];
     this.failures = 0;
+  }
+
+  _watchErrors(page) {
+    const report = message => {
+      console.error(message);
+      if (this.errors.length < 3) this.errors.push(message);
+    };
+    page.on('pageerror', error => report(`Page error: ${error.message}`));
+    page.on('response', async response => {
+      const url = response.url();
+      const route = new URL(url).pathname;
+      if (response.status() >= 500 && ['document', 'xhr', 'fetch'].includes(response.request().resourceType())
+          && !cfg.ignoreErrors.some(pattern => pattern.test(url))) {
+        report(`HTTP ${response.status()} ${route}`);
+      }
+      if (!response.headers()['content-type']?.includes('json')) return;
+      const data = await response.json().catch(() => null);
+      if (data?.error) console.error('RPC error', route, data.error.data?.message || data.error.message || 'unknown error');
+    });
+  }
+
+  async checkErrors() {
+    await this.check('No server or page errors', async () => {
+      if (this.errors.length) throw new Error(this.errors.join('\n'));
+      return true;
+    });
   }
 
   async start({ recordSignIn = false } = {}) {
@@ -52,12 +72,15 @@ class Kit {
     this.browser = await chromium.launch();
     const context = await this.browser.newContext({
       ...this.profile, locale: this.language.locale, timezoneId: cfg.timezone,
+      // A case may ask for a phone type or a browser permission: meta.browser = { userAgent, permissions }.
+      ...(this.meta.browser?.userAgent ? { userAgent: this.meta.browser.userAgent } : {}),
+      permissions: this.meta.browser?.permissions || [],
     });
     if (!this.profile.isMobile) await context.addInitScript(desktopPointer);
     const page = this.page = await context.newPage();
-    page.setDefaultTimeout(10000);
-    page.on('response', logResponse);
-    page.on('pageerror', error => console.error('Page error', error.message));
+    page.setDefaultTimeout(20000); // a busy machine needs it; real faults still fail
+    page.setDefaultNavigationTimeout(45000); // the first page after a database reset is slow on a busy machine
+    this._watchErrors(page);
     const home = this.language.prefix + '/my/home';
     const login = new URL('/web/login', base);
     login.searchParams.set('db', 'hv_demo');
@@ -109,6 +132,7 @@ class Kit {
 
   async _record(context) {
     this.framesDir = fs.mkdtempSync(path.join(this.outDir, '.frames-'));
+    this.narration = new Narration(this.language, this.framesDir);
     const cdp = this.cdp = await context.newCDPSession(this.page);
     cdp.on('Page.screencastFrame', frame => {
       try {
@@ -135,12 +159,15 @@ class Kit {
 
   async step(title) {
     await this.endStep();
-    const minimum = minimumMs(title, this.lang);
+    const label = `step ${this.chapters.length + 1}`;
+    if (this._guard(label + ' captions', JSON.stringify(title))) {
+      throw new Error(`Cannot speak or display a forbidden brand in ${label}`);
+    }
     const now = Date.now();
+    const spokenMs = await this.narration.measure(title[this.lang]);
+    const minimum = minimumMs(title, this.lang, spokenMs);
     this.chapters.push({ start: (now - this.started) / 1000, title });
     this.until = now + minimum;
-    const label = `step ${this.chapters.length}`;
-    this._guard(label + ' captions', JSON.stringify(title));
     await this.brandCheck(label);
     await this._screenLanguage();
   }
@@ -153,7 +180,8 @@ class Kit {
     const hit = cfg.brandWord.exec(text);
     if (!hit) return;
     this.brandHits.push(where);
-    console.error(`Expected unbranded text at ${where}, saw "${hit[0]}"`);
+    console.error(`Forbidden brand found at ${where}`);
+    return true;
   }
 
   async brandCheck(where) {
@@ -255,20 +283,38 @@ class Kit {
       if (this.frameError) throw this.frameError;
       const { lang, checks, brandHits, chapters, outDir } = this;
       const key = this.meta.key;
-      const passed = checks.length > 0 && checks.some(check => check.ok === true) && checks.every(check => check.ok === true || check.skipped) && !brandHits.length;
+      const hasCaseCheck = checks.some(check => check.ok === true);
+      await this.checkErrors();
+      const video = this._encode(seconds);
+      let file, voice;
+      try {
+        ({ file, voice } = this.narration.build(video, chapters, lang));
+      } catch (error) {
+        // Keep the silent evidence and supersede any earlier pass even if mixing broke.
+        await this.check('Build spoken track', async () => { throw error; });
+        voice = { name: null, rate: null, overruns: [] };
+      }
+      if (voice.overruns.length) {
+        console.error('Speech ran more than 0.15 s past the next caption or end of video', voice.overruns);
+      }
+      const passed = hasCaseCheck && checks.every(check => check.ok === true || check.skipped)
+        && !brandHits.length && !voice.overruns.length;
       const commit = execFileSync('git', ['rev-parse', '--short', 'HEAD'], { cwd: __dirname, encoding: 'utf8' }).trim();
       const unchecked = checks.filter(check => check.skipped).map(check => check.label);
-      const run = { key, lang, passed, unchecked, seconds, checks, brandHits, chapters,
+      const run = { key, lang, passed, unchecked, seconds, checks, brandHits, chapters, voice,
         recordedAt: new Date(this.started).toISOString(), commit };
       const stem = `${key}.${lang}`;
-      const video = this._encode(seconds);
       for (const sub of cfg.subs[lang]) {
         fs.writeFileSync(path.join(outDir, `${stem}.${sub}.vtt`), vtt(chapters, seconds, sub));
       }
       const name = passed ? stem : 'FAILED-' + stem;
       const old = passed ? 'FAILED-' + stem : stem;
       fs.rmSync(path.join(outDir, old + '.mp4'), { force: true });
-      fs.renameSync(video, path.join(outDir, name + '.mp4'));
+      const silent = path.join(outDir, stem + '.silent.mp4');
+      const output = path.join(outDir, name + '.mp4');
+      fs.renameSync(video, silent);
+      if (file) fs.renameSync(file, output);
+      else fs.copyFileSync(silent, output);
       fs.writeFileSync(path.join(outDir, 'run.json'), JSON.stringify(run, null, 2) + '\n');
       return run;
     } finally {

@@ -1,0 +1,83 @@
+const { isoDate, people, tabs } = require('./common');
+
+const meta = {
+  key: 'pay.see-your-tax', group: 'Pay', set: 1, role: 'employee',
+  title: { en: 'See your tax for each pay period', vi: 'Xem thuế theo kỳ lương', id: 'Melihat pajak tiap periode gaji' },
+  ask: {
+    en: ['how much tax did I pay', 'find my tax by month'],
+    vi: ['tôi đã đóng bao nhiêu thuế', 'xem thuế theo tháng'],
+    id: ['berapa pajak saya', 'lihat pajak per bulan'],
+  },
+  pages: ['/my/more', '/my/taxsheet'], login: people.employee.login,
+};
+
+async function run(kit, { t }) {
+  const page = kit.page;
+  // pb_me_portal_website/views/pbme_chrome.xml:59–63, tab from pb_me_portal/models/pb_me_home.py.
+  const more = tabs(page).more;
+  // pb_me_portal/views/portal_templates.xml:69–76, 186–198.
+  const tax = page.locator('[data-pbme-group] a[href$="/my/taxsheet"]');
+
+  await kit.step({ en: 'Tap More.', vi: 'Chạm Khác.', id: 'Ketuk Lainnya.' });
+  await kit.tap(more);
+
+  await kit.step({ en: 'Open Tax Sheet.', vi: 'Mở Bảng thuế.', id: 'Buka Lembar pajak.' });
+  await kit.tap(tax);
+
+  // pb_me_portal/views/portal_templates.xml:1127–1156.
+  const table = page.locator('.pbme-taxtable');
+  const rows = table.locator('tbody tr');
+  const tiles = page.locator('.pbme-tiles .pbme-tile');
+  const today = new Date(isoDate());
+  const periods = [1, 2, 3].map(offset =>
+    new Date(Date.UTC(today.getUTCFullYear(), today.getUTCMonth() - offset, 1)));
+  const labels = periods.map(period => period.toLocaleDateString('en-US', {
+    month: 'short', year: 'numeric', timeZone: 'UTC',
+  }));
+  let column;
+
+  await kit.step({
+    en: 'Each row shows one pay period. Look across the row to see the tax taken out.',
+    vi: 'Mỗi dòng là một kỳ lương. Nhìn sang bên để xem số thuế đã trừ.',
+    id: 'Setiap baris berisi satu periode gaji. Lihat ke samping untuk melihat pajak yang dipotong.',
+  });
+  if (!await kit.check('Three pay periods each show the seeded tax deduction', async () => {
+    // pb_me_portal/views/portal_templates.xml:1142–1143 exposes only the line name.
+    // Read the original text before CSS uppercases it. See seed/seed.py:41,54 (PIT).
+    const taxName = t('Personal income tax', 'Thuế thu nhập cá nhân', 'Pajak penghasilan pribadi');
+    const headings = await table.locator('thead th').allTextContents();
+    column = headings.findIndex(heading => heading.trim() === taxName);
+    if (column < 1 || await rows.count() !== labels.length) {
+      throw new Error(`Expected three periods and "${taxName}", saw ${await rows.count()} rows and ${headings}`);
+    }
+    for (const [index, label] of labels.entries()) {
+      const cells = rows.nth(index).locator('td');
+      if (await kit.text(cells.first()) !== label ||
+          (await kit.text(cells.nth(column))).replace(/[^\d-]/g, '') !== '-421500') {
+        throw new Error(`Unexpected tax row for ${label}: ${await kit.text(rows.nth(index))}`);
+      }
+    }
+    await kit.scrollTo(rows.first().locator('td').nth(column));
+    return true;
+  })) return;
+
+  await kit.step({
+    en: 'The total above adds up the tax shown for the year.',
+    vi: 'Số tổng ở trên cộng các khoản thuế trong năm đang xem.',
+    id: 'Jumlah di atas menjumlahkan pajak yang ditampilkan untuk tahun itu.',
+  });
+  await kit.check('The year total includes only periods from the newest tax year', async () => {
+    const year = periods[0].getUTCFullYear();
+    const expected = -421500 * periods.filter(period => period.getUTCFullYear() === year).length;
+    const tile = tiles.nth(column - 1);
+    await kit.scrollTo(tile);
+    const amount = (await kit.text(tile.locator('.pbme-tile-v'))).replace(/[^\d-]/g, '');
+    const yearText = await kit.text(tile.locator('.pbme-tile-y'));
+    if (amount !== String(expected) || !yearText.includes(String(year))) {
+      throw new Error(`Expected ${expected} for ${year}, saw ${amount} and "${yearText}"`);
+    }
+    return true;
+  });
+}
+
+module.exports = { meta, run };

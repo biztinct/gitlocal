@@ -1,0 +1,86 @@
+const { people, tabs } = require('./common');
+
+const meta = {
+  key: 'pay.understand-your-payslip', group: 'Pay', set: 1, role: 'employee',
+  title: { en: 'Understand your payslip', vi: 'Hiểu phiếu lương của bạn', id: 'Memahami slip gaji Anda' },
+  ask: {
+    en: ['what is on my payslip', 'what was taken out', 'understand my net pay'],
+    vi: ['phiếu lương có gì', 'các khoản bị trừ', 'hiểu lương thực nhận'],
+    id: ['isi slip gaji', 'potongan gaji', 'arti gaji bersih'],
+  },
+  pages: ['/my/payslips'], login: people.employee.login,
+};
+
+async function showAmount(kit, value, expected) {
+  await kit.scrollTo(value);
+  const text = await kit.text(value);
+  if (text.replace(/[^\d-]/g, '') !== expected) {
+    throw new Error(`Expected ${expected} dong, saw "${text}"`);
+  }
+  return true;
+}
+
+async function run(kit) {
+  const page = kit.page;
+  // pb_me_portal_website/views/pbme_chrome.xml:59–63, tab from pb_me_portal/models/pb_me_home.py:260.
+  const payslips = tabs(page).payslips;
+  // pb_me_portal/views/portal_templates.xml:344–346, 782–813.
+  const show = page.locator('[data-pbme-pay-page] .pbme-amount-toggle');
+  const view = page.locator('.pbme-pay-card').first().locator('a[href*="/my/payslips/"]:not([href*="report_type="])');
+
+  await kit.step({
+    en: 'Tap Payslips at the bottom of the screen.',
+    vi: 'Chạm Phiếu lương ở cuối màn hình.',
+    id: 'Ketuk Slip gaji di bagian bawah layar.',
+  });
+  await kit.tap(payslips);
+
+  await kit.step({
+    en: 'Tap Show amounts to see the money on your payslip.',
+    vi: 'Chạm Hiện số tiền để xem các khoản trên phiếu lương.',
+    id: 'Ketuk Tampilkan jumlah untuk melihat angka pada slip gaji.',
+  });
+  await kit.tap(show);
+
+  await kit.step({
+    en: 'Tap View on the latest payslip.',
+    vi: 'Chạm Chế độ xem trên phiếu lương mới nhất.',
+    id: 'Ketuk Tampilan pada slip gaji terbaru.',
+  });
+  await kit.tap(view);
+
+  // pb_me_portal/views/portal_templates.xml:845–861. The seed names the basic row and its category alike.
+  const basic = page.locator('.pbme-lines .pbme-line--BASIC .pbme-amount-real');
+  const deductions = page.locator('.pbme-lines .pbme-line--DED .pbme-amount-real');
+  const net = page.locator('.pbme-netcard-v .pbme-amount-real');
+
+  await kit.step({
+    en: 'Start with your base salary. Extra payments like meal money are listed here too.',
+    vi: 'Xem lương cơ bản trước. Các khoản trả thêm như tiền ăn cũng có ở đây.',
+    id: 'Lihat dulu gaji pokok. Tambahan seperti uang makan juga tercantum di sini.',
+  });
+  if (!await kit.check('Base salary is eighteen million dong', () => showAmount(kit, basic, '18000000'))) return;
+
+  await kit.step({
+    en: 'Amounts with a minus sign are taken out of your pay. Tax and insurance are examples.',
+    vi: 'Các khoản có dấu trừ được khấu trừ vào lương. Ví dụ như thuế và bảo hiểm.',
+    id: 'Angka dengan tanda minus dipotong dari gaji. Contohnya pajak dan iuran asuransi.',
+  });
+  if (!await kit.check('Tax and insurance are deductions', async () => {
+    const amounts = (await deductions.allInnerTexts()).map(text => text.replace(/[^\d-]/g, ''));
+    if (JSON.stringify(amounts.sort()) !== JSON.stringify(['-1440000', '-180000', '-270000', '-421500'])) {
+      throw new Error(`Unexpected deductions: ${amounts}`);
+    }
+    await kit.scrollTo(deductions.last());
+    return true;
+  })) return;
+
+  await kit.step({
+    en: 'Net pay is what you take home after those deductions.',
+    vi: 'Lương thực nhận là số tiền bạn nhận sau khi trừ các khoản đó.',
+    id: 'Gaji bersih adalah jumlah yang Anda terima setelah potongan.',
+  });
+  await kit.check('Net pay matches the seeded amount', () => showAmount(kit, net, '16718500'));
+}
+
+module.exports = { meta, run };
