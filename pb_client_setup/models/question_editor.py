@@ -11,7 +11,7 @@ CHOICES = {
     'WF-24': [('clock', 'Clock in'), ('project', 'Record project time'), ('both', 'Both'), ('neither', 'Neither')],
     'AT-02': [('absence', 'Flag an absence'), ('check', 'Ask a supervisor to check')],
     'AT-05': [('approved', 'Approved weeks only'), ('recorded', 'Recorded hours')],
-    'PY-05': [('monthly', 'Once a month'), ('split', 'More than one pay run')],
+    'PY-05': [('monthly', 'Once a month'), ('advance', 'An advance and a final payment each month')],
     'NS-04': [('badge', 'A badge'), ('pin', 'A personal number'), ('both', 'A badge and a personal number')],
     'NS-25': [('leave', 'Include the leave on the timesheet'), ('exclude', 'Keep leave off the timesheet')],
 }
@@ -95,10 +95,11 @@ class QuestionEditor(models.Model):
         else:
             keys = {col['key'] for col in self.with_context(lang='en_US')._columns()}
         clean = []
-        for row in rows:
+        for index, row in enumerate(rows):
             if not isinstance(row, dict) or set(row) - keys:
                 raise bad
             item = {key: text(val, 1500) for key, val in row.items()}
+            self._check_account_nickname(item.get('0', ''), index)
             if any(val.strip() for val in item.values()):
                 clean.append(item)
         if self.shape == 'path' and any(row.get('kind') not in dict(APPROVERS) for row in clean):
@@ -107,6 +108,14 @@ class QuestionEditor(models.Model):
             if any(row.get('outcome') not in dict(LATE) or row.get('who') not in self._audiences() for row in clean):
                 raise bad
         return {'rows': clean} if clean else {}
+
+    def _check_account_nickname(self, text, index=0):
+        if self.bank_key == 'PY-16' and any(ch.isdigit() for ch in text):
+            from .time_packs import _box_error, _row_error
+            message = self.env._('Account nickname — use words only. Leave out all numbers.')
+            if index is None:
+                raise _box_error('clarification', message)
+            raise _row_error(index, '0', message)
 
     def _audiences(self):
         result = {'all': self.env._('Everyone')}
@@ -124,6 +133,8 @@ class QuestionEditor(models.Model):
         return self._legacy_summary(value)
 
     def _legacy_summary(self, value):
+        if self.bank_key == 'PY-05' and value.get('choice') == 'split':
+            return self.env._('More than one pay run')
         if self.shape == 'choice':
             choice = next((c['label'] for c in self._choices() if c['key'] == value.get('choice')), '')
             return value.get('words', '') if value.get('choice') == 'other' else choice
@@ -158,7 +169,8 @@ class QuestionEditor(models.Model):
             # current prompt, or different meanings at the same position.
             columns = self._columns()
             keys = {col['key'] for col in columns}
-            if (self.bank_key in ('WF-03', 'WF-09', 'WF-11', 'WF-17', 'WF-26', 'NS-06', 'OP-13')
+            if (self.bank_key in ('WF-03', 'WF-09', 'WF-11', 'WF-17', 'WF-26', 'NS-06', 'OP-13',
+                                   'AT-06', 'PY-03', 'PY-04', 'PY-16', 'PY-27')
                     or any(k.isdecimal() and k not in keys for row in rows for k in row)):
                 return ' · '.join(', '.join(str(row[k]) for k in sorted(row, key=lambda k: (len(k), k))
                                              if k.isdecimal() and row[k]) for row in rows)

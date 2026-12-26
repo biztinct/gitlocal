@@ -6,7 +6,7 @@ import unittest
 from pathlib import Path
 from xml.etree import ElementTree
 
-from render_question_bank import GUIDE, HISTORY_ONLY, OVERTIME_HISTORY, ROSTER_HISTORY, PROTOTYPE, questions, render, update_prototype
+from render_question_bank import GUIDE, HISTORY_ONLY, PAY_HISTORY, OVERTIME_HISTORY, ROSTER_HISTORY, PROTOTYPE, questions, render, update_prototype
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[2]
@@ -135,6 +135,25 @@ class QuestionBankCoverage(unittest.TestCase):
         prototype = PROTOTYPE.read_text()
         for key in OVERTIME_HISTORY | ROSTER_HISTORY | {"OP-14"}:
             self.assertNotIn(f'"{key}"', prototype)
+
+    def test_pay_questions(self):
+        records = {record.findtext("field[@name='bank_key']"): record
+                   for path in (ROOT / "pb_client_setup/data").glob("*questions.xml")
+                   for record in ElementTree.parse(path).findall("record")}
+        history = {"NS-12": "q_py_13", "OP-17": "q_py_20", "OP-19": "q_py_20", "OP-23": "q_py_28"}
+        self.assertEqual(PAY_HISTORY, set(history) | {"PY-23", "NS-20"})
+        for topic, key, name, example, detail in questions(BANK):
+            if key not in PAY_HISTORY and key != "AT-06" and not key.startswith("PY-") and key != "OP-16":
+                continue
+            record = records[key]
+            self.assertEqual([name, example, detail],
+                             [record.findtext(f"field[@name='{k}']") for k in ("name", "example", "detail")], key)
+            self.assertEqual(record.find("field[@name='area_id']").get("ref"), "area_pay")
+            self.assertEqual(f'<article id="{key}"' in GUIDE.read_text(), key not in PAY_HISTORY)
+            if key in history:
+                self.assertEqual(record.find("field[@name='retired_into']").get("ref"), history[key])
+            elif key in PAY_HISTORY:
+                self.assertEqual(record.find("field[@name='hidden_from_client']").get("eval"), "True")
 
     def test_known_limits(self):
         overtime = next(row for row in QUESTIONS if row[0].strip() == "WF-13")

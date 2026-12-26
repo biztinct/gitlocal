@@ -393,8 +393,8 @@ When it applies</field>
     <field name="bank_key">PY-07</field>
     <field name="sequence">124</field>
     <field name="name">Which allowances do people get and what earns each one?</field>
-    <field name="example">The site allowance is 8 currency units for each shift worked at Fern Yard. Office days do not earn it.</field>
-    <field name="detail">An allowance is extra pay for a cost or condition. Give the amount, who gets it and what earns one payment.</field>
+    <field name="example">We pay a meal allowance for each shift worked on site.</field>
+    <field name="detail">List allowances, not overtime. For each one, say who gets it, how much they get and when.</field>
     <field name="answer_hint">Allowance
 Group
 Days or hours
@@ -439,9 +439,9 @@ Source</field>
     <field name="area_id" ref="area_pay" />
     <field name="bank_key">PY-10</field>
     <field name="sequence">127</field>
-    <field name="name">How do you pay someone who joins or leaves part way through a period?</field>
-    <field name="example">Someone who joins halfway through a month gets base salary for the scheduled workdays from their start date.</field>
-    <field name="detail">Explain how you divide a full period’s pay. Say which days or hours count and how rounding works.</field>
+    <field name="name">How should your team work out pay for part of a month?</field>
+    <field name="example">For half a month of work, our team checks the days worked against the work calendar.</field>
+    <field name="detail">Describe the calculation for your payroll team to test. This answer does not turn on any pay rule.</field>
     <field name="answer_hint">Pay items
 Days to count
 Rounding</field>
@@ -458,7 +458,7 @@ Rounding</field>
     <field name="answer_hint">Earlier change
 Pay item
 When to include
-Approval</field>
+Who checks it (set in Approvals)</field>
     <field name="shape">rules</field>
     <field name="adapter_key">py_11</field>
   </record>
@@ -467,11 +467,11 @@ Approval</field>
     <field name="bank_key">PY-12</field>
     <field name="sequence">129</field>
     <field name="name">When should a change in take-home pay be flagged for review?</field>
-    <field name="example">Ask a reviewer to check when take-home pay changes by more than 15% from the previous pay run.</field>
-    <field name="detail">Take-home pay is the amount left after deductions. Give the size of change that needs checking and what to compare it with.</field>
+    <field name="example">Flag a change of more than 15% from the last payslip in the same pay scheme.</field>
+    <field name="detail">Compare take-home pay after deductions. One percentage applies to all companies here. An alert does not stop pay.</field>
     <field name="answer_hint">Percentage or off</field>
     <field name="shape">list</field>
-    <field name="adapter_key">py_12</field>
+    <field name="adapter_key">pay_change_alert</field>
   </record>
   <record id="q_py_13" model="pb.cs.question">
     <field name="area_id" ref="area_pay" />
@@ -519,14 +519,10 @@ Language</field>
     <field name="area_id" ref="area_pay" />
     <field name="bank_key">PY-16</field>
     <field name="sequence">133</field>
-    <field name="name">Which bank and account identifier should each pay run use?</field>
-    <field name="example">Use our main salary account for monthly office pay and the workshop account for weekly wages.</field>
-    <field name="detail">Name the bank and the account nickname for each group. The authorised finance person can enter bank numbers in the protected banking screen.</field>
-    <field name="answer_hint">Pay run
-Bank
-Country
-Currency
-Account label</field>
+    <field name="name">What nickname do you use for the account that pays wages?</field>
+    <field name="example">We call it our main salary account.</field>
+    <field name="detail">Use a nickname only. Leave out bank numbers. Finance enters them when preparing the payment file.</field>
+    <field name="answer_hint">Account nickname</field>
     <field name="shape">list</field>
     <field name="adapter_key">py_16</field>
   </record>
@@ -561,7 +557,7 @@ Required checks</field>
     <field name="bank_key">PY-19</field>
     <field name="sequence">136</field>
     <field name="name">Which funds and tax tables apply to each country and scheme?</field>
-    <field name="example">For our Singapore team, use the retirement contribution and income-tax tables our payroll lead approved for January. Keep the previous tables for pay earned in December.</field>
+    <field name="example">For Vietnam, use the insurance policy and tax table approved for January.</field>
     <field name="detail">Name the funds and published tables used by payroll, the groups covered and when each version starts.</field>
     <field name="answer_hint">Country
 Start date
@@ -576,8 +572,8 @@ Fund and policy</field>
     <field name="bank_key">PY-20</field>
     <field name="sequence">137</field>
     <field name="name">What rates, thresholds, exemptions or limits differ from the standard country tables?</field>
-    <field name="example">Under our example staff agreement, the company contributes 4% on the first $2,000 of monthly base pay from July. Finance supplies the signed agreement.</field>
-    <field name="detail">Tell us about exceptions to the usual table. Give the value, dates, people covered and the document Finance uses to check it.</field>
+    <field name="example">From July, our company pays 4% of base pay into an extra staff fund.</field>
+    <field name="detail">List tax and fund rules, not overtime. Give each rate, limit, share, start date and the pay it applies to.</field>
     <field name="answer_hint">Pay range
 Amount or rate
 Start date
@@ -625,22 +621,19 @@ Share</field>
     <field name="bank_key">PY-23</field>
     <field name="sequence">140</field>
     <field name="name">Which accounts should payroll post to?</field>
-    <field name="example">Base wages go to our Wages account. Employer contributions go to Staff benefits, and net pay goes to Salaries payable.</field>
-    <field name="detail">Ask Finance which accounts receive each part of a pay run. Include the account names or numbers used in your books.</field>
-    <field name="answer_hint">Journal
-Debit account
-Credit account
-Pay plan
-When to record</field>
+    <field name="example">Our finance team keeps its own accounting records.</field>
+    <field name="detail">Earlier answers are kept here. Payroll does not create accounting entries from this answer.</field>
+    <field name="answer_hint">Earlier accounting notes</field>
     <field name="shape">list</field>
     <field name="adapter_key">py_23</field>
+    <field name="hidden_from_client" eval="True" />
   </record>
   <record id="q_py_24" model="pb.cs.question">
     <field name="area_id" ref="area_pay" />
     <field name="bank_key">PY-24</field>
     <field name="sequence">141</field>
     <field name="name">Which pay ranges do you use for each job level?</field>
-    <field name="example">Grade B office roles have a monthly range of 3,000 to 4,200 in our payroll currency.</field>
+    <field name="example">For office jobs at level two, the monthly range is 3,000 to 4,200 SGD.</field>
     <field name="detail">For each job level, give the lowest and highest usual salary, currency and pay period. Include a middle amount if you use one.</field>
     <field name="answer_hint">Job family
 Level
@@ -658,8 +651,8 @@ Start date</field>
     <field name="bank_key">PY-25</field>
     <field name="sequence">142</field>
     <field name="name">Do you use grades and pay steps?</field>
-    <field name="example">Grade B has three salary steps. A person moves to the next step only after an approved review.</field>
-    <field name="detail">A grade groups similar jobs. A step is a set pay amount within a grade. List the steps and the rule for moving up.</field>
+    <field name="example">Grade B has three steps. Each has its own monthly salary.</field>
+    <field name="detail">List the jobs and pay at each step. People do not move up a step automatically.</field>
     <field name="answer_hint">Grade
 Jobs
 Range
@@ -688,14 +681,10 @@ Usual rise</field>
     <field name="area_id" ref="area_pay" />
     <field name="bank_key">PY-27</field>
     <field name="sequence">144</field>
-    <field name="name">What limits apply to pay reviews and which changes need Finance?</field>
-    <field name="example">Each division has a total pay-rise budget. A rise over 6% goes to Finance for a second check.</field>
-    <field name="detail">Give the budget or limit, who it applies to and whether exceeding it should show a warning or stop the change.</field>
-    <field name="answer_hint">Division
-Budget
-Warning or stop
-Finance threshold
-What staff see</field>
+    <field name="name">What pay review limits should your team know about?</field>
+    <field name="example">Our team checks proposed increases against the agreed budget.</field>
+    <field name="detail">This is a note for your team. It does not set a limit. Choose who checks pay changes in Approvals.</field>
+    <field name="answer_hint">Note for your team</field>
     <field name="shape">rules</field>
     <field name="adapter_key">py_27</field>
   </record>
@@ -726,7 +715,7 @@ Identifies a person</field>
 Loans
 Leave
 Deductions
-Approval</field>
+Who checks it (set in Approvals)</field>
     <field name="shape">rules</field>
     <field name="adapter_key">py_29</field>
   </record>
@@ -735,7 +724,7 @@ Approval</field>
     <field name="bank_key">PY-30</field>
     <field name="sequence">147</field>
     <field name="name">How is each loan or pay advance repaid?</field>
-    <field name="example">Recover a 600-unit advance in six monthly repayments of 100. Payroll checks the balance if the employee leaves early.</field>
+    <field name="example">Take six equal monthly payments for an advance. Check the balance if the person leaves early.</field>
     <field name="detail">Give the starting amount, repayment size or schedule, and what happens if a payment is missed or the person leaves.</field>
     <field name="answer_hint">Loan or advance
 Amount per payment
@@ -1859,13 +1848,13 @@ Read résumés</field>
     <field name="area_id" ref="area_pay" />
     <field name="bank_key">NS-12</field>
     <field name="sequence">244</field>
-    <field name="name">Should payroll accept spreadsheet inputs and post accounting entries?</field>
-    <field name="example">Import monthly commission from a checked spreadsheet. After the pay run, create a wages entry for Finance.</field>
-    <field name="detail">Say whether payroll uses spreadsheet inputs and whether approved totals should also appear in the accounts.</field>
-    <field name="answer_hint">Use spreadsheets
-Record in accounts</field>
+    <field name="name">Which pay items come from a spreadsheet?</field>
+    <field name="example">Our team imports monthly commission from a checked spreadsheet.</field>
+    <field name="detail">List spreadsheet inputs with the other sources of pay information.</field>
+    <field name="answer_hint">Pay items from spreadsheets</field>
     <field name="shape">list</field>
     <field name="adapter_key">ns_12</field>
+    <field name="retired_into" ref="q_py_13" />
   </record>
   <record id="q_ns_16" model="pb.cs.question">
     <field name="area_id" ref="area_connected" />
@@ -1927,6 +1916,7 @@ Payment format
 Change history</field>
     <field name="shape">rules</field>
     <field name="adapter_key">ns_20</field>
+    <field name="hidden_from_client" eval="True" />
   </record>
   <record id="q_ns_21" model="pb.cs.question">
     <field name="area_id" ref="area_connected" />
@@ -2142,11 +2132,11 @@ Days before expiry</field>
     <field name="area_id" ref="area_pay" />
     <field name="bank_key">OP-16</field>
     <field name="sequence">279</field>
-    <field name="name">May a bank payment go into an account in another person's name?</field>
-    <field name="example">Pay only into an account in the employee’s own name. Finance must review any request to use a joint account.</field>
-    <field name="detail">Say what your approved payment policy allows and who can check exceptions. Give examples without real bank numbers.</field>
+    <field name="name">Should bank files made from payment lists include accounts in another person’s name?</field>
+    <field name="example">Leave these accounts out of new bank files. The payment list still flags them.</field>
+    <field name="detail">This applies only to files made from payment lists. The Vietnam bank file, the general list and files already prepared stay the same.</field>
     <field name="shape">choice</field>
-    <field name="adapter_key">op_16</field>
+    <field name="adapter_key">other_name_account</field>
   </record>
   <record id="q_op_17" model="pb.cs.question">
     <field name="area_id" ref="area_pay" />
@@ -2164,6 +2154,7 @@ Include in costs
 Dates</field>
     <field name="shape">rules</field>
     <field name="adapter_key">op_17</field>
+    <field name="retired_into" ref="q_py_20" />
   </record>
   <record id="q_op_18" model="pb.cs.question">
     <field name="area_id" ref="area_pay" />
@@ -2196,6 +2187,7 @@ To
 Rate</field>
     <field name="shape">rules</field>
     <field name="adapter_key">op_19</field>
+    <field name="retired_into" ref="q_py_20" />
   </record>
   <record id="q_op_20" model="pb.cs.question">
     <field name="area_id" ref="area_pay" />
@@ -2252,6 +2244,7 @@ Number format
 Other layout choices</field>
     <field name="shape">list</field>
     <field name="adapter_key">op_23</field>
+    <field name="retired_into" ref="q_py_28" />
   </record>
   <record id="q_op_24" model="pb.cs.question">
     <field name="area_id" ref="area_plat" />

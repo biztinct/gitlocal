@@ -10,7 +10,7 @@ from odoo import api, fields, models
 from odoo.exceptions import AccessError, UserError
 from odoo.tools import format_datetime
 
-from .packs import Pack, RuleSetPack, TimeChecks, _text
+from .packs import Pack, RuleSetPack, SchemeCalendar, TimeChecks, _text
 from .question_editor import APPROVERS, LATE
 from .roster_packs import RosterTable
 from .time_packs import TimeAnswer
@@ -102,9 +102,80 @@ class Review(models.Model):
             'WF-08': self.env._('Late rules by person'),
             'WF-24': self.env._('Self-service'), 'WF-30': self.env._('Workforce menu'),
             'LV-01': self.env._('Leave by country'), 'LV-02': self.env._('Kinds of leave'),
+            'PY-03': self.env._('Closing day'), 'PY-12': self.env._('Pay change alert'),
+            'OP-16': self.env._('Accounts in another name'),
             'PY-02': self.env._('Pay day'), 'AT-05': self.env._('Hours for pay'),
             'AR-03': self.env._('Who approves'), 'AR-04': self.env._('Cover for approvers'),
         }
+
+    @api.model
+    def _pay_link(self, question):
+        key = question.bank_key
+        pack = adapter_for(self.env, question)
+        if isinstance(pack, Pack):
+            link = pack.link()
+            if not pack.can_open(self.env.company) or not self.env.ref(link['action'], False):
+                link['action'] = False
+            return link
+        if key in ('PY-23', 'NS-20', 'PY-27'):
+            return dict(action=False, label=self.env._('Note for your team'), context={})
+        actions = {
+            'PY-01': 'pb_blueprint.action_pb_blueprint',
+            'PY-04': 'pb_comp_ben.action_pb_paycal',
+            'PY-11': 'pb_retro.action_pb_retro_board',
+            'PY-21': 'pb_fund_payments.action_pb_fund_payments_board',
+            'PY-22': 'pb_govt_reports.action_pb_filing_flow',
+            'PY-24': 'pb_pay.action_pb_pay',
+            'PY-25': 'pb_pay_scales.action_pb_pay_scales',
+            'PY-26': 'pb_pay.action_pb_pay_review',
+            'PY-30': 'pb_loans.action_pb_loans_board',
+        }
+        if key in ('PY-16', 'PY-17', 'PY-18'):
+            action = 'pb_pay_delivery.action_pb_bank_layouts'
+        elif key in ('PY-19', 'PY-20', 'OP-17', 'OP-18', 'OP-19'):
+            action = 'pb_statutory.action_pb_statutory'
+        elif key in ('PY-28', 'OP-23'):
+            action = 'pb_payroll_templates.action_templates'
+        elif key in ('PY-13', 'NS-12', 'OP-20'):
+            action = 'pb_formula_studio.action_pb_mapping_studio'
+        else:
+            action = actions.get(key, 'pb_formula_studio.action_pb_formula_studio')
+        context = {}
+        direct = False
+        # Never open a new scheme or select the first of several for a scheme-specific task.
+        if key in ('AT-06', 'PY-05', 'PY-06', 'PY-07', 'PY-08', 'PY-09', 'PY-10',
+                   'PY-13', 'PY-14', 'PY-15', 'PY-29', 'NS-12', 'OP-20', 'OP-21', 'OP-22'):
+            try:
+                if 'hr.formula.config' in self.env:
+                    domain = [('company_id', '=', self.env.company.id), ('state', '!=', 'archived')]
+                    if key == 'PY-29':
+                        domain.append(('cycle_type', '=', 'full_final'))
+                    if key in ('PY-06', 'PY-07', 'PY-08', 'PY-09', 'OP-21') and 'pb.formula.blueprint' in self.env:
+                        drafts = self.env['pb.formula.blueprint'].search([
+                            ('company_id', '=', self.env.company.id), ('config_id.state', '=', 'draft')], limit=2)
+                        if len(drafts) == 1:
+                            action = 'pb_blueprint.action_pb_blueprint'
+                            context = dict(config_id=drafts.config_id.id, mode='edit', step='test' if key == 'OP-21' else 'rules')
+                            if key != 'OP-21':
+                                context['rules_tab'] = 'components'
+                    else:
+                        configs = self.env['hr.formula.config'].search(domain, limit=2)
+                        if len(configs) == 1:
+                            if key == 'AT-06':
+                                direct = configs.action_application_source_settings()
+                            elif key in ('PY-13', 'NS-12', 'OP-20'):
+                                context = dict(pb_config=configs.id)
+                            else:
+                                context = dict(config_id=configs.id)
+                                if key in ('PY-14', 'PY-15'):
+                                    context['pbfs_open_payslip'] = True
+            except AccessError:
+                return dict(action=False, label=question.name, context={})
+        destination = self.env.ref(action, False)
+        if not destination:
+            return dict(action=False, label=question.name, context={})
+        return dict(action=action, label=direct['name'] if direct else destination.sudo().name,
+                    context=context, direct=direct)
 
     @api.model
     def _manual_link(self, q):
@@ -126,10 +197,9 @@ class Review(models.Model):
             context = {'pb_ls_step': step}
         elif key.startswith('AR-'):
             action, label = 'pb_approval_config.action_pb_approval_matrix', self.env._('Settings › Approvals')
-        elif key.startswith('PY-') and key not in ('PY-02', 'PY-03'):
-            action, label = 'pb_blueprint.action_pb_blueprint', self.env._('Payroll')
-        elif key.startswith('PY-'):
-            action, label = 'pb_blueprint.action_pb_blueprint', self.env._('Payroll › Pay calendar')
+        elif key.startswith('PY-') or key in ('AT-06', 'NS-12', 'NS-20', 'OP-16', 'OP-17', 'OP-18',
+                                               'OP-19', 'OP-20', 'OP-21', 'OP-22', 'OP-23'):
+            return self._pay_link(q)
         elif key in ('WS-18', 'WS-20'):
             action, label = 'biz_access.action_pb_access_board', self.env._('Settings › Roles')
         elif key == 'WF-03':
@@ -143,8 +213,6 @@ class Review(models.Model):
             action, label = 'pb_schedule.action_pb_schedule', self.env._('Schedule')
         elif key == 'WF-27':
             action, label = 'pb_young_worker.action_pb_young_worker_rule', self.env._('Young worker rules')
-        elif key == 'AT-06':
-            action, label = 'pb_formula_studio.action_pb_formula_studio', self.env._('Pay scheme')
         elif key in ('AT-07', 'AT-08'):
             action, label = 'pb_attendance_flow.action_pb_attendance_rule', self.env._('Attendance Rules')
         elif key.startswith('AT-') or key in ('WF-13', 'WF-14', 'WF-16', 'WF-17', 'WF-18', 'WF-19'):
@@ -262,7 +330,8 @@ class Review(models.Model):
         reason = pack.review_access(company)
         if reason:
             submitted = row.pop('submitted_lines', [])
-            row.update(blocked=reason, read_only=isinstance(pack, TimeAnswer), undo_available=False, needs_confirmation=False,
+            row.update(blocked=reason, read_only=isinstance(pack, (TimeAnswer, SchemeCalendar)),
+                       undo_available=False, needs_confirmation=False,
                        after_lines=submitted or [('', row['text'])], summary=row['text'])
             return
         saved = requirement.decision == 'updated'
@@ -491,7 +560,7 @@ class Review(models.Model):
             if not isinstance(adapter, Pack) and (status == 'draft' or requirement.problem):
                 review['fields'] = self._edit_fields(q)
                 review['choices'] = q._choices() if q.shape == 'choice' else []
-                review['single'] = q.bank_key in ('CO-01', 'CO-02', 'CO-03', 'CO-05', 'WS-19', 'PY-12', 'LE-12', 'LE-13')
+                review['single'] = q.bank_key in ('CO-01', 'CO-02', 'CO-03', 'CO-05', 'WS-19', 'LE-12', 'LE-13')
                 review['needs_date'] = adapter.needs_date
                 review['value'] = payload
                 review['amount_help'] = bool(q.process_key)
@@ -506,6 +575,8 @@ class Review(models.Model):
             return self.env._('Ask the people team to check and add missing departments before importing staff.')
         if question.bank_key == 'CO-06':
             return self.env._('Choose a language for each person and check translated documents separately.')
+        if question.bank_key == 'PY-27':
+            return question.detail
         if question.bank_key == 'WF-28':
             return self.env._('Ask the roster planner to check rest days before publishing each week.')
         return self.env._('Ask the team to check this by hand until it can be set up.')
@@ -517,7 +588,7 @@ class Review(models.Model):
             return 'ask'
         if requirement.decision in ('updated', 'rejected', 'pending'):
             return requirement.decision
-        if q.bank_key in ('CO-06', 'WF-28', 'PE-01', 'EX-04'):
+        if q.bank_key in ('CO-06', 'WF-28', 'PE-01', 'EX-04', 'PY-27'):
             return 'todo'
         if not adapter:
             return 'manual'
@@ -824,7 +895,7 @@ class Review(models.Model):
         except Exception:
             # A read-back can cache a parameter from inside the rolled-back
             # savepoint. The record cache reset does not clear this registry cache.
-            if getattr(adapter, 'name', None) == 'self_service_time':
+            if getattr(adapter, 'name', None) in ('self_service_time', 'pay_change_alert'):
                 self.env.registry.clear_cache('stable')
             raise
 

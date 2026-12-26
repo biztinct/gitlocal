@@ -1122,17 +1122,16 @@ Days used in calculation</field>
     <field name="answer_hint" eval="False" />
   </record>
   <record id="q_at_06" model="pb.cs.question">
-    <field name="area_id" ref="area_time" />
+    <field name="area_id" ref="area_pay" />
     <field name="bank_key">AT-06</field>
     <field name="sequence">115</field>
-    <field name="name">What should payroll use for normal days and hours?</field>
-    <field name="example">Use each person’s scheduled days in the month. For our office, a normal day is 7.5 hours.</field>
-    <field name="detail">Tell us how payroll should find the usual working time before it works out part-month pay or absences.</field>
+    <field name="name">How many working days should payroll use each month?</field>
+    <field name="example">Use the working days on each person’s calendar.</field>
+    <field name="detail">For each pay scheme, use each person’s work calendar or give a fixed number of days per month.</field>
     <field name="shape">rules</field>
-    <field name="answer_hint">Scheduled
-Attendance-based or fixed number
-Effective month
-Inputs to bring across</field>
+    <field name="answer_hint">Pay scheme
+Work calendar or fixed days
+Days per month if fixed</field>
     <field name="adapter_key">at_06</field>
   </record>
   <record id="q_at_07" model="pb.cs.question">
@@ -1176,37 +1175,35 @@ Hours before checking a missing clock-out</field>
     <field name="bank_key">PY-03</field>
     <field name="sequence">120</field>
     <field name="name">When do payroll changes close and what happens to a late change?</field>
-    <field name="example">Managers must send changes by noon on the 20th. Later changes go into next month’s pay unless Finance accepts an exception.</field>
-    <field name="detail">The cut-off is the last time payroll normally accepts a change. Give the deadline and what the team does after it.</field>
+    <field name="example">We close changes three working days before payday. Late changes go into the next pay run.</field>
+    <field name="detail">Choose a closing day and tell us how to handle late changes. This is a date for your team. It does not lock payroll.</field>
     <field name="shape">rules</field>
-    <field name="answer_hint">Fixed cut-off
-Working days before pay day or other cut-off rule
-Late inputs</field>
-    <field name="adapter_key">py_03</field>
+    <field name="answer_hint">Day of the month (1 to 28) or last working day
+Or working days before payday (0 to 20)
+Next pay, extra pay run or reopen</field>
+    <field name="adapter_key">pay_closing_day</field>
   </record>
   <record id="q_py_04" model="pb.cs.question">
     <field name="area_id" ref="area_pay" />
     <field name="bank_key">PY-04</field>
     <field name="sequence">121</field>
-    <field name="name">Which dates, holidays and reminders apply for this payroll month?</field>
-    <field name="example">For March, timesheets close on the 18th, managers approve by the 20th and payroll sends the bank file on the 24th.</field>
-    <field name="detail">List this period’s key dates, who needs a reminder and any holiday that moves a deadline.</field>
+    <field name="name">What are the closing date, payday and reminder days for each month?</field>
+    <field name="example">In March we close changes on the 19th and pay on the 25th. Remind the pay team two days before closing.</field>
+    <field name="detail">Give both dates for each month. If reminders are on, the pay team gets them before the closing date.</field>
     <field name="shape">list</field>
-    <field name="answer_hint">Country
-Company
-Month
-Input cut-off
-Pay date
-Reminder days</field>
+    <field name="answer_hint">Month
+Closing date
+Payday
+Days before closing for reminders</field>
     <field name="adapter_key">py_04</field>
   </record>
   <record id="q_py_05" model="pb.cs.question">
     <field name="area_id" ref="area_pay" />
     <field name="bank_key">PY-05</field>
     <field name="sequence">122</field>
-    <field name="name">Do you pay once a month or in more than one run?</field>
-    <field name="example">Office staff receive one monthly payment. Hourly staff receive a payment every two weeks.</field>
-    <field name="detail">Say how often each group gets paid and whether a second run pays an advance, a balance or a different group.</field>
+    <field name="name">Do you pay once a month or split the month’s pay in two?</field>
+    <field name="example">We pay an advance in the middle of the month and the rest at the end.</field>
+    <field name="detail">A split payment needs two linked pay schemes. The second payment covers the balance for that month.</field>
     <field name="shape">choice</field>
     <field name="adapter_key">py_05</field>
     <field name="answer_hint" eval="False" />

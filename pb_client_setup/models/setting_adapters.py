@@ -372,61 +372,6 @@ class Ceilings(SettingAdapter):
         return self.env.company.ids
 
 
-class Payday(SettingAdapter):
-    ref = 'guided_setup'
-    action = 'pb_blueprint.action_pb_blueprint'
-
-    @property
-    def label(self):
-        return self.env._('Payroll › Pay calendar')
-
-    @property
-    def review(self):
-        return self.key == 'PY-03'
-
-    def _schemes(self):
-        return self.env['pb.formula.blueprint'].search([
-            ('company_id', '=', self.env.company.id), ('config_id.state', '=', 'draft')], limit=2)
-
-    def link(self):
-        link = super().link()
-        link['label'] = self.env._('Payroll › Set up pay')
-        if 'pb.formula.blueprint' in self.env and self.env['pb.formula.blueprint'].has_access('read'):
-            schemes = self._schemes()
-            if len(schemes) == 1:
-                link.update(label=self.label,
-                            context={'config_id': schemes.config_id.id, 'mode': 'edit', 'step': 'rules'})
-        return link
-
-    def _calendar(self, payload):
-        if len(payload['rows']) != 1:
-            raise UserError(self.env._('Choose a single draft pay scheme in Payroll first.'))
-        row = payload['rows'][0]
-        day, before, late = [row.get(str(i), '').strip().casefold() for i in range(3)]
-        if bool(day) == bool(before):
-            raise UserError(self.env._('Enter a day of the month or the number of working days before pay day.'))
-        calendar = ({'cutoff_rule': 'fixed', 'cutoff_day': int(day)} if day else
-                    {'cutoff_rule': 'before_payday', 'cutoff_days_before': int(before)})
-        if late:
-            options = {'next pay': 'next_cycle', 'next month': 'next_cycle', 'kỳ sau': 'next_cycle',
-                       'periode berikutnya': 'next_cycle', 'extra pay run': 'off_cycle', 'kỳ bổ sung': 'off_cycle',
-                       'penggajian tambahan': 'off_cycle', 'reopen': 'reopen', 'mở lại': 'reopen', 'buka kembali': 'reopen'}
-            if late not in options:
-                raise UserError(self.env._('For late changes, enter next pay, extra pay run or reopen.'))
-            calendar['late_inputs'] = options[late]
-        return calendar
-
-    def _save(self, payload):
-        schemes = self._schemes()
-        if len(schemes) != 1:
-            raise UserError(self.env._('Choose a single draft pay scheme in Payroll first.'))
-        saved = self.env['pb.blueprint.studio'].bp_calendar_save(schemes.config_id.id,
-            calendar=self._calendar(payload), revision=schemes.revision)
-        if not saved.get('ok'):
-            raise UserError(saved['reason'])
-        return [schemes.id]
-
-
 class Approval(SettingAdapter):
     action = 'pb_approval_config.action_pb_approval_matrix'
     ref = 'approvals'
@@ -573,24 +518,6 @@ class ClaimPayment(Reviewed):
 
     def _save(self, payload):
         self.env['pb.settings'].claims_pay_save(self.changes(payload))
-        return self.env.company.ids
-
-
-class ChangeAlert(Reviewed):
-    ref = 'pay_run_review'
-
-    @property
-    def label(self):
-        return self.env._('Payroll › Changes in take-home pay')
-
-    def changes(self, payload):
-        value, = self.one_row(payload)
-        if value.casefold() in ('off', 'tắt', 'nonaktif'):
-            return {'pb_review_change_pct': 0}
-        return {'pb_review_change_pct': self.number(value.removesuffix('%'))}
-
-    def _save(self, payload):
-        self.env['res.config.settings'].pb_save_section(self.ref, self.changes(payload), in_place=True)
         return self.env.company.ids
 
 
@@ -741,7 +668,7 @@ class Learning(Reviewed):
 MORE = {
     'EX-03': ('pb.expense.pay.setup', ClaimPayment), 'EX-07': ('pb.expense.pay.setup', ClaimPayment),
     'PE-04': ('pb.org.structure', CostCentres), 'HI-01': ('pb.hiring', HiringPeople),
-    'PY-12': ('res.config.settings', ChangeAlert), 'TA-05': ('pb.review.forms', ReviewWeights),
+    'TA-05': ('pb.review.forms', ReviewWeights),
     'LE-11': ('pb.training', Learning), 'LE-12': ('pb.training', Learning), 'LE-13': ('pb.training', Learning),
 }
 
@@ -752,7 +679,6 @@ ADAPTERS = {
     'WF-30': WorkforceMenu,
     'CO-01': Company, 'CO-02': Company, 'CO-03': Company, 'CO-04': Company,
     'WS-19': Access, 'CO-05': Section, 'WF-24': Section, 'WS-16': Section, 'AT-05': Section,
-    'PY-03': Payday,
 }
 
 
@@ -767,7 +693,5 @@ def adapter_for(env, question):
         if model not in env:
             return None
         if question.bank_key == 'EX-03' and 'allow_over' not in env[model]._fields:
-            return None
-        if question.bank_key == 'PY-12' and 'pb_review_change_pct' not in env[model]._fields:
             return None
     return adapter(env, question) if adapter else None

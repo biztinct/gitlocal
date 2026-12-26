@@ -128,6 +128,10 @@ export class SetupReview extends Component {
     open(row) {
         // Keep the destination and its menu together in the current window.
         const name = row.link.label;
+        if (row.link.direct) return this.openTarget(row.link.direct, null, true);
+        if (row.link.context?.config_id || row.link.context?.pb_config || row.pack === "pay_change_alert") {
+            return this.openTarget(row.link.action, row.link.context, true);
+        }
         if (row.pack === "overtime_rules") {
             return this.openTarget({type: "ir.actions.client", tag: "pb_work_rules", name}, null, true);
         }

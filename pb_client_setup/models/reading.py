@@ -23,7 +23,29 @@ _LOCAL_TABLES = ('rule_shifts', 'overtime_rules', 'work_weeks', 'repeating_roste
 # fully evidenced numeric fields, so it can never produce a valid answer.
 _LOCAL_TIME = (*_LOCAL_TABLES, 'rule_night', 'workforce_menu', 'clock_extra_hours',
                'clock_handling', 'self_service_time', 'hours_for_pay')
-_LOCAL_ANSWERS = ('approval_holders', 'approval_cover', *_LOCAL_TIME)
+_LOCAL_PAY = ('pay_closing_day', 'pay_change_alert', 'other_name_account')
+_LOCAL_ANSWERS = ('approval_holders', 'approval_cover', *_LOCAL_TIME, *_LOCAL_PAY)
+
+
+def local_pay_answer(question):
+    key = question.bank_key or ''
+    return key.startswith('PY-') or key in ('AT-06', 'NS-12', 'NS-20', 'OP-16', 'OP-17', 'OP-18',
+                                           'OP-19', 'OP-20', 'OP-21', 'OP-22', 'OP-23')
+
+
+# Only date phrases may leave the payday editor. Free descriptions and files
+# stay with the team, even if the sender includes an unknown name or bank ID.
+_PAYDAY_WORDS = frozenset((
+    'we pay on a the fixed day last working second of month each every payday is paid are people staff '
+    'ngày trả lương cố định làm việc cuối tháng vào hàng thứ hai áp chót '
+    'tanggal gajian gaji dibayar pada setiap bulan hari kerja terakhir kedua tetap'
+).split())
+
+
+def _payday_phrase(words):
+    parts = words.casefold().strip().rstrip('.').split()
+    numbers = [part for part in parts if part not in _PAYDAY_WORDS]
+    return bool(parts) and (not numbers or len(numbers) == 1 and numbers[0] in {str(n) for n in range(1, 32)})
 
 
 class Config(models.Model):
@@ -133,7 +155,8 @@ class ReadService(models.Model):
             for entry in self.env['pb.cs.source'].search(self._library(person) + [('kind', '!=', 'picture')]):
                 records['s%s' % entry.id] = (entry, entry.kind, entry.revision)
         for item in self._topic_files(person):
-            if item.answer_id.question_id.adapter_key in _LOCAL_ANSWERS:
+            topic = item.answer_id.question_id
+            if topic.adapter_key in _LOCAL_ANSWERS or local_pay_answer(topic):
                 continue
             if not question or item.answer_id.question_id == question:
                 records['f%s' % item.id] = (item, 'files', item.answer_id.revision)
@@ -141,7 +164,8 @@ class ReadService(models.Model):
         words = questions if question or lookup else questions.filtered(lambda q: q.bank_key == 'IN-16')
         for answer in self.env['pb.cs.answer'].search([('plan_id', '=', self.id), ('question_id', 'in', words.ids),
                                                        ('state', 'in', ['answered', 'talk'] if question or lookup else ['answered'])]):
-            if answer.question_id.adapter_key not in _LOCAL_ANSWERS and answer._explanation():
+            if (answer.question_id.adapter_key not in _LOCAL_ANSWERS
+                    and not local_pay_answer(answer.question_id) and answer._explanation()):
                 records['w%s' % answer.id] = (answer, 'own', answer.revision)
         return records
 
@@ -288,7 +312,7 @@ class ReadService(models.Model):
 
     def _read_pack_words(self, question, pack, value, words, focus=None):
         """Use the existing focused reader and evidence guards for one answer."""
-        if pack.name in _LOCAL_ANSWERS:
+        if pack.name in _LOCAL_ANSWERS or (pack.name == 'payday' and not _payday_phrase(words)):
             return value, False
         self.ensure_one()
         config = self._connection()
@@ -299,6 +323,8 @@ class ReadService(models.Model):
         steps = pack.steps(value)
         allowed = pack.choices(self.company_id)
         previous = value
+        if pack.name == 'payday':
+            previous = {key: value[key] for key in pack.fields if pack._answered(key, value) and key in value}
         if pack.name == 'approval_route':
             # The route sentence also appears in the first hint and nested
             # choices. The reader needs the allowed fields, never that sentence.

@@ -398,9 +398,30 @@ class Pack(SettingAdapter):
         return True
 
 
-class Payday(Pack):
-    name = 'payday'
-    fields = ('rule', 'day')
+class TimeChecks:
+    confirmations = ()
+
+    def _checked(self, result):
+        if isinstance(result, dict) and result.get('error'):
+            message = str(result['error'])
+            if '_' in message or 'odoo' in message.lower() or 'Traceback' in message:
+                message = _('Check the settings and try again.')
+            raise UserError(message)
+        return result
+
+    def _check_confirmations(self, value):
+        # Recount on both save and undo. Bulk saves never carry ticks.
+        for warning in self.confirmation(value, self.env.company):
+            if warning['code'] not in self.confirmations:
+                raise UserError(warning['message'])
+
+    def _save_reviewed(self, value, snapshot):
+        self._check_confirmations(value)
+        return self._save(value)
+
+
+class SchemeCalendar(TimeChecks, Pack):
+    """One draft, with independent snapshots for the two calendar answers."""
     model = 'pb.blueprint.studio'
     ref = 'guided_setup'
     action = 'pb_blueprint.action_pb_blueprint'
@@ -426,7 +447,7 @@ class Payday(Pack):
 
     def link(self):
         link = super().link()
-        if self.model in self.env:
+        if self.can_open(self.env.company):
             schemes = self._schemes(self.env.company)
             if len(schemes) == 1:
                 link['context'] = dict(config_id=schemes.config_id.id, mode='edit', step='rules', rules_tab='calendar')
@@ -463,12 +484,65 @@ class Payday(Pack):
     def not_set_yet(self, company):
         return self.model in self.env and not self._has_scheme(company)
 
-    def client_help(self):
-        return (_('Choose the last working day, the second last working day, or a fixed day each month.'),
-                _('If a fixed payday is not a working day, pay is on the previous working day.'))
+    def target_ids(self, company, payload):
+        return self._schemes(company).ids
+
+    def hidden(self, company, payload):
+        prefs, _payment = self.env[self.model]._calendar_prefs(self._schemes(company))
+        return {key: prefs[self.calendar_fields[key]] for key in self.numbers}
+
+    def restore(self, company, before, saved, records, hidden):
+        self._check_confirmations(before)
+        self._save({**before, **hidden})
+
+    def _save(self, payload):
+        scheme = self._schemes(self.env.company)
+        calendar = {self.calendar_fields[key]: value for key, value in payload.items()}
+        studio = self.env[self.model].with_context(allowed_company_ids=self.env.company.ids)
+        result = studio.bp_calendar_save(scheme.config_id.id, calendar=calendar, revision=scheme.revision)
+        if not result.get('ok'):
+            self._checked({'error': result.get('reason') or _('Check the settings and try again.')})
+        return scheme.ids
+
+    def same_target(self, company, saved, records):
+        return self._schemes(company).ids == records
+
+    def review_access(self, company):
+        if self.model in self.env and not self.can_open(company):
+            return _('You need Payroll configuration manager access to save the pay calendar.')
+        return False
+
+    def compare(self, company, payload):
+        result = super().compare(company, payload)
+        if not result['blocked']:
+            result['revision_key'] = self._schemes(company).id
+        return result
+
+    def scheme_lines(self, company):
+        schemes = self._schemes(company) if self.model in self.env else None
+        if schemes and len(schemes) == 1 and (self.env.su or self.can_open(company)):
+            return [(_('Pay scheme'), schemes.config_id.name)]
+        return []
+
+    def client_steps(self, payload):
+        steps = self.steps(payload)
+        for label, name in self.scheme_lines(self.env.company):
+            steps[0]['hint'] = ' · '.join(filter(None, [label, name, steps[0]['hint']]))
+        return steps
 
     def client_example(self, payload, company):
         return '' if self.blocked(company, payload) else self.example(payload, company, {})
+
+
+class Payday(SchemeCalendar):
+    name = 'payday'
+    calendar_fields = {'rule': 'payday_rule', 'day': 'payday_day'}
+    fields = tuple(calendar_fields)
+    numbers = ('day',)
+
+    def client_help(self):
+        return (_('Choose the last working day, the second last working day, or a fixed day each month.'),
+                _('If a fixed payday is not a working day, pay is on the previous working day.'))
 
     def choices(self, company):
         from odoo.addons.pb_blueprint.models import payday
@@ -539,14 +613,18 @@ class Payday(Pack):
         return super().read_parts(raw, quote, existing)
 
     def clean(self, payload):
+        from .time_packs import _box_error
         _keys(payload, self.fields)
         rule = payload.get('rule')
         if not isinstance(rule, str) or rule not in self.choices(self.env.company)['rule']:
-            raise UserError(_('Choose when people get paid.'))
+            raise _box_error('rule', _('Choose when people get paid.'))
         if rule == 'fixed':
-            return dict(rule=rule, day=_integer(payload.get('day'), _('Enter a day from 1 to 31.'), 1, 31))
+            try:
+                return dict(rule=rule, day=_integer(payload.get('day'), _('Enter a day from 1 to 31.'), 1, 31))
+            except UserError as exc:
+                raise _box_error('day', exc) from None
         if 'day' in payload:
-            raise UserError(_('Only enter a day for a fixed payday.'))
+            raise _box_error('rule', _('Only enter a day for a fixed payday.'))
         return {'rule': rule}
 
     def current(self, company, payload=None):
@@ -560,7 +638,7 @@ class Payday(Pack):
         return result
 
     def lines(self, payload, company):
-        rows = [(_('Payday'), self.choices(company)['rule'][payload['rule']])]
+        rows = self.scheme_lines(company) + [(_('Payday'), self.choices(company)['rule'][payload['rule']])]
         if payload['rule'] == 'fixed':
             rows.append((_('Which day'), str(payload['day'])))
             if payload['day'] > 28:
@@ -568,29 +646,9 @@ class Payday(Pack):
             rows.append(('', _('If that day is not a working day, pay is on the previous working day.')))
         return rows
 
-    def target_ids(self, company, payload):
-        return self._schemes(company).ids
-
-    def hidden(self, company, payload):
-        prefs, _payment = self.env[self.model]._calendar_prefs(self._schemes(company))
-        return {'day': prefs['payday_day']}
-
-    def restore(self, company, before, saved, records, hidden):
-        self._save({**before, **hidden})
-
-    def _save(self, payload):
-        scheme = self._schemes(self.env.company)
-        calendar = {'payday_' + key: value for key, value in payload.items()}
-        result = self.env[self.model].bp_calendar_save(scheme.config_id.id, calendar=calendar, revision=scheme.revision)
-        if not result.get('ok'):
-            raise UserError(result['reason'])
-        return scheme.ids
-
-    def same_target(self, company, saved, records):
-        return self._schemes(company).ids == records
-
     def example(self, payload, company, inputs):
         from odoo.addons.pb_blueprint.models.payday import payday_for
+        from .time_packs import _date_text
         payload = self.clean(payload)
         reason = self.blocked(company)
         if reason:
@@ -605,7 +663,7 @@ class Payday(Pack):
             workdays, holidays, *_calendar_details = studio._company_calendar(scheme.config_id, target.year, target.month)
             when, *_date_details = payday_for(payload['rule'], payload.get('day'), target.year, target.month, workdays, holidays)
             if when and when >= today:
-                dates.append(studio._long_date(when))
+                dates.append(_date_text(self.env, when))
             if len(dates) == 3:
                 return _('Next three pay dates — %(dates)s', dates=', '.join(dates))
         return _('Check the working days in the company calendar.')
@@ -918,28 +976,6 @@ class Shifts(WorkforcePack):
             lines.append((row['name'], _('%(hours)s hours and %(minutes)s minutes paid',
                                          hours=paid // 60, minutes=paid % 60)))
         return _text(lines)
-
-
-class TimeChecks:
-    confirmations = ()
-
-    def _checked(self, result):
-        if isinstance(result, dict) and result.get('error'):
-            message = str(result['error'])
-            if '_' in message or 'odoo' in message.lower() or 'Traceback' in message:
-                message = _('Check the settings and try again.')
-            raise UserError(message)
-        return result
-
-    def _check_confirmations(self, value):
-        # Recount on both save and undo. Bulk saves never carry ticks.
-        for warning in self.confirmation(value, self.env.company):
-            if warning['code'] not in self.confirmations:
-                raise UserError(warning['message'])
-
-    def _save_reviewed(self, value, snapshot):
-        self._check_confirmations(value)
-        return self._save(value)
 
 
 class RuleSetPack(TimeChecks, WorkforcePack):

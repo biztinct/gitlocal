@@ -676,7 +676,8 @@ class TestRosterPacks(TimePackCase, TransactionCase):
         self.assertNotIn(old, questions)
         for number in (1, 4, 5, 6, 7, 8, 25):
             self.assertNotIn(self.env.ref('pb_client_setup.q_ns_%02d' % number), questions)
-        for key, ending in [('at_06', 'action_pb_formula_studio'), ('wf_27', 'action_pb_young_worker_rule'), ('at_08', 'action_pb_attendance_rule'),
+        # The scheme-specific Payroll sources action is covered in TestPayPacks.
+        for key, ending in [('wf_27', 'action_pb_young_worker_rule'), ('at_08', 'action_pb_attendance_rule'),
                             ('op_15', 'action_pb_clock_lens'), ('wf_03', 'action_pb_shift_patterns'),
                             ('wf_26', 'action_pb_schedule')]:
             self.assertTrue(self.service._manual_link(self.env.ref('pb_client_setup.q_' + key))['action'].endswith(ending))

@@ -333,8 +333,9 @@ class TestReview(TransactionCase):
         created = studio.bp_start({'name': 'Fern Hollow monthly', 'country_code': 'VN',
             'cycle_type': 'regular', 'template_key': 'blank', 'situations': {}}, 'fern-hollow-calendar')
         self.assertTrue(created.get('ok'), created)
-        cutoff = self.answer('py_03', {'rows': [{'0': '21', '2': 'extra pay run'}]})
-        self.change('accept', cutoff)
+        question = self.env.ref('pb_client_setup.q_py_03')
+        cutoff = self.service._save_answer(question.id, 0, 'confirm', dict(rule='fixed', day=21, late_inputs='off_cycle'))
+        self.change('apply', cutoff, {'confirm': ['team_date']})
         result = self.change()
         for row in result['rows']:
             self.assertEqual(row['kind'], 'updated', result)
@@ -363,8 +364,7 @@ class TestReview(TransactionCase):
             answers.append(self.answer('ex_07', {'choice': 'payrun'}))
             if 'allow_over' in self.env['pb.expense.pay.setup']._fields:
                 answers.append(self.answer('ex_03', {'choice': 'yes'}))
-        if 'pb_review_change_pct' in self.env['res.config.settings']._fields:
-            answers.append(self.answer('py_12', rows('15%')))
+        # PY-12 now requires its own guided review. See TestPayPacks.
         if 'pb.training' in self.env:
             answers.append(self.answer('le_11', {'words': '73'}))
             answers.append(self.answer('le_12', rows('Yes', 'Yes', '30')))

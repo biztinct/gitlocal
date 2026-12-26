@@ -210,6 +210,7 @@ class SetupAnswers(models.Model):
             words = payload.get('words') if isinstance(payload, dict) else None
             if not isinstance(words, str) or (not words.strip() and not answer.clarification) or len(words) > 12000 or '\x00' in words:
                 raise UserError(self.env._('Enter up to 12,000 characters.'))
+            question._check_account_nickname(words, index=None)
             vals.update(clarification=words.strip(), clarification_revision=vals['revision'],
                         state='answered' if not pack and (answer.value or answer.file_ids) else ('talk' if words.strip() else 'open'))
         elif action == 'talk':
@@ -289,14 +290,14 @@ class SetupAnswers(models.Model):
         parts = [] if saved_roster else pack.client_parts(value)
         for part in parts:
             part['summary_lines'] = pack.client_part_lines(part, value, added)
-        from .reading import _LOCAL_TIME
+        from .reading import _LOCAL_TIME, _LOCAL_PAY
         from .roster_packs import NamedRows
         from .time_packs import TimeAnswer
         if pack.name == 'clock_handling' and pack.can_open(company):
             current = dict(pack.lines(pack.current(company) or {}, company))
             for item in steps:
                 item['current'] = current.get(item['question'])
-        result = dict(time_page=isinstance(pack, TimeAnswer), local_only=pack.name in _LOCAL_TIME, readonly=readonly,
+        result = dict(time_page=isinstance(pack, TimeAnswer), local_only=pack.name in (*_LOCAL_TIME, *_LOCAL_PAY), readonly=readonly,
                       value=value, initial=initial, step=step, steps=steps,
                       parts=parts, words=guided.get('words', '') if steering else '',
                       draft_words=guided.get('draft_words', ''), steering=can_steer,
@@ -450,7 +451,8 @@ class SetupAnswers(models.Model):
                 raise UserError(self.env._('Choose an answer and try again.'))
             # A mode change can introduce the steps and optional limit
             # in the very same edit. Use the pack's field order for this route.
-            fields_to_edit = pack.fields if pack.name == 'approval_route' else [step['id'] for step in steps]
+            fields_to_edit = (pack.fields if pack.name in ('approval_route', 'payday', 'pay_closing_day')
+                              else [step['id'] for step in steps])
             for field in fields_to_edit:
                 if field not in changes:
                     continue
@@ -466,7 +468,7 @@ class SetupAnswers(models.Model):
                 errors = pack.validate(value)
                 next_step = pack.client_next_step(value)
                 if errors and (not next_step or next_step['id'] in changes or next_step.get('row') is not None):
-                    if isinstance(pack, TimeAnswer):
+                    if isinstance(pack, TimeAnswer) or pack.name in ('payday', 'pay_closing_day'):
                         pack.clean(value)  # Keep the field location on a rejected submission.
                     raise UserError(errors[0])
                 guided = {}
@@ -518,9 +520,8 @@ class SetupAnswers(models.Model):
             row = answer
         else:
             if edit and (not clarification or clarification == answer.clarification):
-                # Saved roster rows were cleaned at confirmation. Their shifts or
-                # departments may no longer be available for a new submission.
-                previous = answer.value if plan._saved_roster_answer(answer, pack) else pack.from_answer(answer.value)
+                # Compare against the stored revision. Its records may now be archived.
+                previous = answer.value
                 if pack.equal(pack.clean(value), previous):
                     edit.unlink()
                     return answer

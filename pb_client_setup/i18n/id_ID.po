@@ -2279,28 +2279,30 @@ msgid "End"
 msgstr "Selesai"
 
 #. module: pb_client_setup
+#. odoo-python
 #: code:addons/pb_client_setup/models/overtime_rules.py:0
 #: code:addons/pb_client_setup/models/time_packs.py:0
-#. odoo-python
 #: code:addons/pb_client_setup/models/question_editor.py:0
 #: code:addons/pb_client_setup/models/past.py:0
 #: code:addons/pb_client_setup/models/ongoing.py:0
 #: code:addons/pb_client_setup/models/leave_packs.py:0
 #: code:addons/pb_client_setup/controllers/answers.py:0
 #: code:addons/pb_client_setup/models/approval_route.py:0
+#: code:addons/pb_client_setup/models/pay_packs.py:0
 msgid "Yes"
 msgstr "Ya"
 
 #. module: pb_client_setup
+#. odoo-python
 #: code:addons/pb_client_setup/models/overtime_rules.py:0
 #: code:addons/pb_client_setup/models/time_packs.py:0
-#. odoo-python
 #: code:addons/pb_client_setup/models/question_editor.py:0
 #: code:addons/pb_client_setup/models/past.py:0
 #: code:addons/pb_client_setup/models/ongoing.py:0
 #: code:addons/pb_client_setup/models/leave_packs.py:0
 #: code:addons/pb_client_setup/controllers/answers.py:0
 #: code:addons/pb_client_setup/models/approval_route.py:0
+#: code:addons/pb_client_setup/models/pay_packs.py:0
 msgid "No"
 msgstr "Tidak"
 
@@ -2824,21 +2826,6 @@ msgstr ""
 "nama tampilan, warna, berkas logo, dan situs web jika ada."
 
 #. module: pb_client_setup
-#: model:pb.cs.question,name:pb_client_setup.q_py_05
-msgid "Do you pay once a month or in more than one run?"
-msgstr ""
-"Apakah gaji dibayar sekali sebulan atau dalam beberapa kali pembayaran?"
-
-#. module: pb_client_setup
-#: model:pb.cs.question,example:pb_client_setup.q_py_04
-msgid ""
-"For March, timesheets close on the 18th, managers approve by the 20th and "
-"payroll sends the bank file on the 24th."
-msgstr ""
-"Untuk Maret, catatan jam kerja ditutup tanggal 18, atasan menyetujui paling "
-"lambat tanggal 20, dan tim penggajian mengirim berkas bank tanggal 24."
-
-#. module: pb_client_setup
 #: model:pb.cs.question,detail:pb_client_setup.q_ws_22
 msgid ""
 "For each supplier, give the agreement dates, cost, currency and who decides "
@@ -2928,34 +2915,6 @@ msgstr ""
 "pertama tahun pelaporan."
 
 #. module: pb_client_setup
-#: model:pb.cs.question,detail:pb_client_setup.q_py_04
-msgid ""
-"List this period’s key dates, who needs a reminder and any holiday that "
-"moves a deadline."
-msgstr ""
-"Sebutkan tanggal penting periode ini, siapa yang perlu diingatkan, dan hari "
-"libur yang menggeser tenggat."
-
-#. module: pb_client_setup
-#: model:pb.cs.question,example:pb_client_setup.q_py_03
-msgid ""
-"Managers must send changes by noon on the 20th. Later changes go into next "
-"month’s pay unless Finance accepts an exception."
-msgstr ""
-"Atasan harus mengirim perubahan paling lambat tengah hari tanggal 20. "
-"Perubahan setelah itu masuk ke gaji bulan depan kecuali tim keuangan "
-"menyetujui pengecualian."
-
-#. module: pb_client_setup
-#: model:pb.cs.question,example:pb_client_setup.q_py_05
-msgid ""
-"Office staff receive one monthly payment. Hourly staff receive a payment "
-"every two weeks."
-msgstr ""
-"Pegawai kantor dibayar sebulan sekali. Pekerja dengan upah per jam dibayar "
-"setiap dua minggu."
-
-#. module: pb_client_setup
 #: model:pb.cs.question,example:pb_client_setup.q_ws_25
 msgid ""
 "On our Singapore payroll home page, show “Check this month’s pay” first and "
@@ -3037,16 +2996,6 @@ msgstr ""
 "yang menggunakan masing-masing gambar."
 
 #. module: pb_client_setup
-#: model:pb.cs.question,detail:pb_client_setup.q_py_05
-msgid ""
-"Say how often each group gets paid and whether a second run pays an advance,"
-" a balance or a different group."
-msgstr ""
-"Sebutkan seberapa sering setiap kelompok dibayar. Jika ada pembayaran kedua,"
-" jelaskan apakah itu uang muka, sisa gaji, atau pembayaran untuk kelompok "
-"lain."
-
-#. module: pb_client_setup
 #: model:pb.cs.question,detail:pb_client_setup.q_co_09
 msgid ""
 "Say who needs each report and which parts of the business their figures "
@@ -3079,15 +3028,6 @@ msgid ""
 msgstr ""
 "Kepala SDM mengelola peran Ketua Tim dan memeriksa hak aksesnya setiap "
 "April."
-
-#. module: pb_client_setup
-#: model:pb.cs.question,detail:pb_client_setup.q_py_03
-msgid ""
-"The cut-off is the last time payroll normally accepts a change. Give the "
-"deadline and what the team does after it."
-msgstr ""
-"Batas waktu adalah saat terakhir perubahan biasanya diterima untuk "
-"penggajian. Sebutkan batasnya dan apa yang dilakukan setelahnya."
 
 #. module: pb_client_setup
 #: model:pb.cs.question,detail:pb_client_setup.q_ws_23
@@ -3227,13 +3167,6 @@ msgstr ""
 #: model:pb.cs.question,name:pb_client_setup.q_co_08
 msgid "Which dated exchange rates should we use?"
 msgstr "Kurs apa yang digunakan dan mulai tanggal berapa?"
-
-#. module: pb_client_setup
-#: model:pb.cs.question,name:pb_client_setup.q_py_04
-msgid "Which dates, holidays and reminders apply for this payroll month?"
-msgstr ""
-"Tanggal penting, hari libur, dan pengingat apa yang berlaku untuk bulan gaji"
-" ini?"
 
 #. module: pb_client_setup
 #: model:pb.cs.question,name:pb_client_setup.q_co_06
@@ -4201,15 +4134,6 @@ msgstr ""
 " yang benar-benar mereka kerjakan hari itu."
 
 #. module: pb_client_setup
-#: model:pb.cs.question,detail:pb_client_setup.q_at_06
-msgid ""
-"Tell us how payroll should find the usual working time before it works out "
-"part-month pay or absences."
-msgstr ""
-"Jelaskan cara menentukan waktu kerja biasa sebelum menghitung gaji untuk "
-"sebagian bulan atau ketidakhadiran."
-
-#. module: pb_client_setup
 #: model:pb.cs.question,detail:pb_client_setup.q_ar_06
 msgid ""
 "Tell us where one person can decide, where everyone must agree and when a "
@@ -4242,23 +4166,9 @@ msgstr ""
 "satu dari dua kepala SDM dapat menyetujui permintaan SDM."
 
 #. module: pb_client_setup
-#: model:pb.cs.question,example:pb_client_setup.q_at_06
-msgid ""
-"Use each person’s scheduled days in the month. For our office, a normal day "
-"is 7.5 hours."
-msgstr ""
-"Gunakan jumlah hari kerja sesuai jadwal tiap pegawai pada bulan itu. Di "
-"kantor kami, satu hari biasa adalah 7,5 jam."
-
-#. module: pb_client_setup
 #: model:pb.cs.question,example:pb_client_setup.q_at_01
 msgid "Use the closest shift within 60 minutes for everyone. Ask someone to check close matches."
 msgstr "Gunakan sif terdekat dalam 60 menit untuk semua orang. Minta pemeriksaan jika waktunya berdekatan."
-
-#. module: pb_client_setup
-#: model:pb.cs.question,name:pb_client_setup.q_at_06
-msgid "What should payroll use for normal days and hours?"
-msgstr "Apa patokan hari dan jam kerja biasa untuk penggajian?"
 
 #. module: pb_client_setup
 #: model:pb.cs.question,name:pb_client_setup.q_op_13
@@ -6437,23 +6347,6 @@ msgstr ""
 "Halaman tujuan dan apakah ditampilkan"
 
 #. module: pb_client_setup
-#: model:pb.cs.question,answer_hint:pb_client_setup.q_py_04
-msgid ""
-"Country\n"
-"Company\n"
-"Month\n"
-"Input cut-off\n"
-"Pay date\n"
-"Reminder days"
-msgstr ""
-"Negara\n"
-"Perusahaan\n"
-"Bulan\n"
-"Batas pengajuan perubahan\n"
-"Tanggal gajian\n"
-"Hari pengingat"
-
-#. module: pb_client_setup
 #: model:pb.cs.question,answer_hint:pb_client_setup.q_lv_16
 msgid ""
 "Country\n"
@@ -6565,17 +6458,6 @@ msgstr ""
 "Sif yang memenuhi syarat\n"
 "Selang menit untuk mencocokkan sif\n"
 "Batas selisih waktu untuk memeriksa dua sif yang hampir sama"
-
-#. module: pb_client_setup
-#: model:pb.cs.question,answer_hint:pb_client_setup.q_py_03
-msgid ""
-"Fixed cut-off\n"
-"Working days before pay day or other cut-off rule\n"
-"Late inputs"
-msgstr ""
-"Batas waktu tetap\n"
-"Jumlah hari kerja sebelum gajian atau aturan batas waktu lain\n"
-"Perubahan setelah batas waktu"
 
 #. module: pb_client_setup
 #: model:pb.cs.question,answer_hint:pb_client_setup.q_co_08
@@ -7011,19 +6893,6 @@ msgstr ""
 "Peran\n"
 "Bagian\n"
 "Halaman dan urutan"
-
-#. module: pb_client_setup
-#: model:pb.cs.question,answer_hint:pb_client_setup.q_at_06
-msgid ""
-"Scheduled\n"
-"Attendance-based or fixed number\n"
-"Effective month\n"
-"Inputs to bring across"
-msgstr ""
-"Sesuai jadwal\n"
-"Berdasarkan kehadiran atau angka tetap\n"
-"Bulan mulai berlaku\n"
-"Data yang perlu dipindahkan"
 
 #. module: pb_client_setup
 #: model:pb.cs.question,answer_hint:pb_client_setup.q_ws_24
@@ -10366,24 +10235,6 @@ msgid "Which allowances do people get and what earns each one?"
 msgstr "Apa saja tunjangan dan syarat untuk mendapatkannya?"
 
 #. module: pb_client_setup
-#: model:pb.cs.question,example:pb_client_setup.q_py_07
-msgid ""
-"The site allowance is 8 currency units for each shift worked at Fern Yard. "
-"Office days do not earn it."
-msgstr ""
-"Setiap sif di lokasi Fern mendapat tambahan 8 satuan uang. Hari di kantor "
-"tidak dihitung."
-
-#. module: pb_client_setup
-#: model:pb.cs.question,detail:pb_client_setup.q_py_07
-msgid ""
-"An allowance is extra pay for a cost or condition. Give the amount, who gets"
-" it and what earns one payment."
-msgstr ""
-"Tunjangan adalah pembayaran tambahan. Jelaskan penerima, kapan dihitung dan "
-"batas tiap tunjangan."
-
-#. module: pb_client_setup
 #: model:pb.cs.question,answer_hint:pb_client_setup.q_py_07
 msgid ""
 "Allowance\n"
@@ -10479,29 +10330,6 @@ msgstr ""
 "Sumber"
 
 #. module: pb_client_setup
-#: model:pb.cs.question,name:pb_client_setup.q_py_10
-msgid "How do you pay someone who joins or leaves part way through a period?"
-msgstr "Bagaimana menghitung gaji jika masuk atau keluar di tengah periode?"
-
-#. module: pb_client_setup
-#: model:pb.cs.question,example:pb_client_setup.q_py_10
-msgid ""
-"Someone who joins halfway through a month gets base salary for the scheduled"
-" workdays from their start date."
-msgstr ""
-"Orang yang masuk tengah bulan dibayar sesuai hari kerja terjadwal sejak "
-"tanggal mulai."
-
-#. module: pb_client_setup
-#: model:pb.cs.question,detail:pb_client_setup.q_py_10
-msgid ""
-"Explain how you divide a full period’s pay. Say which days or hours count "
-"and how rounding works."
-msgstr ""
-"Sebutkan komponen yang dibagi per hari, apakah memakai hari kerja atau hari "
-"kalender, serta cara pembulatannya."
-
-#. module: pb_client_setup
 #: model:pb.cs.question,answer_hint:pb_client_setup.q_py_10
 msgid ""
 "Pay items\n"
@@ -10538,39 +10366,9 @@ msgstr ""
 "pemberi persetujuan."
 
 #. module: pb_client_setup
-#: model:pb.cs.question,answer_hint:pb_client_setup.q_py_11
-msgid ""
-"Earlier change\n"
-"Pay item\n"
-"When to include\n"
-"Approval"
-msgstr ""
-"Perubahan lalu\n"
-"Komponen\n"
-"Waktu pembayaran\n"
-"Persetujuan"
-
-#. module: pb_client_setup
 #: model:pb.cs.question,name:pb_client_setup.q_py_12
 msgid "When should a change in take-home pay be flagged for review?"
 msgstr "Kapan perubahan gaji bersih perlu diperiksa?"
-
-#. module: pb_client_setup
-#: model:pb.cs.question,example:pb_client_setup.q_py_12
-msgid ""
-"Ask a reviewer to check when take-home pay changes by more than 15% from the"
-" previous pay run."
-msgstr ""
-"Minta pemeriksaan jika gaji bersih berubah lebih dari 15% dari periode lalu."
-
-#. module: pb_client_setup
-#: model:pb.cs.question,detail:pb_client_setup.q_py_12
-msgid ""
-"Take-home pay is the amount left after deductions. Give the size of change "
-"that needs checking and what to compare it with."
-msgstr ""
-"Gaji bersih adalah sisa setelah potongan. Beri persentase perubahan untuk "
-"diperiksa atau tulis bahwa peringatan dimatikan."
 
 #. module: pb_client_setup
 #: model:pb.cs.question,answer_hint:pb_client_setup.q_py_12
@@ -10682,44 +10480,6 @@ msgstr ""
 "pembayaran dan total. Hapus data karyawan asli."
 
 #. module: pb_client_setup
-#: model:pb.cs.question,name:pb_client_setup.q_py_16
-msgid "Which bank and account identifier should each pay run use?"
-msgstr "Bank dan penanda rekening mana untuk tiap penggajian?"
-
-#. module: pb_client_setup
-#: model:pb.cs.question,example:pb_client_setup.q_py_16
-msgid ""
-"Use our main salary account for monthly office pay and the workshop account "
-"for weekly wages."
-msgstr ""
-"Pakai rekening gaji utama untuk kantor setiap bulan dan rekening bengkel "
-"untuk upah mingguan."
-
-#. module: pb_client_setup
-#: model:pb.cs.question,detail:pb_client_setup.q_py_16
-msgid ""
-"Name the bank and the account nickname for each group. The authorised "
-"finance person can enter bank numbers in the protected banking screen."
-msgstr ""
-"Sebutkan bank, negara, mata uang dan nama pengenal rekening. Jangan tulis "
-"kata sandi atau nomor rekening lengkap."
-
-#. module: pb_client_setup
-#: model:pb.cs.question,answer_hint:pb_client_setup.q_py_16
-msgid ""
-"Pay run\n"
-"Bank\n"
-"Country\n"
-"Currency\n"
-"Account label"
-msgstr ""
-"Penggajian\n"
-"Bank\n"
-"Negara\n"
-"Mata uang\n"
-"Nama rekening"
-
-#. module: pb_client_setup
 #: model:pb.cs.question,name:pb_client_setup.q_py_17
 msgid "What payment file does the bank accept?"
 msgstr "Berkas pembayaran seperti apa yang diterima bank?"
@@ -10788,16 +10548,6 @@ msgid "Which funds and tax tables apply to each country and scheme?"
 msgstr "Dana dan tabel pajak apa untuk tiap negara dan skema gaji?"
 
 #. module: pb_client_setup
-#: model:pb.cs.question,example:pb_client_setup.q_py_19
-msgid ""
-"For our Singapore team, use the retirement contribution and income-tax "
-"tables our payroll lead approved for January. Keep the previous tables for "
-"pay earned in December."
-msgstr ""
-"Tim Singapura memakai tabel pensiun dan pajak yang disetujui untuk Januari. "
-"Penghasilan Desember tetap memakai tabel lama."
-
-#. module: pb_client_setup
 #: model:pb.cs.question,detail:pb_client_setup.q_py_19
 msgid ""
 "Name the funds and published tables used by payroll, the groups covered and "
@@ -10828,24 +10578,6 @@ msgid ""
 "country tables?"
 msgstr ""
 "Tarif, batas atau pengecualian apa yang berbeda dari tabel umum negara?"
-
-#. module: pb_client_setup
-#: model:pb.cs.question,example:pb_client_setup.q_py_20
-msgid ""
-"Under our example staff agreement, the company contributes 4% on the first "
-"$2,000 of monthly base pay from July. Finance supplies the signed agreement."
-msgstr ""
-"Dalam contoh perjanjian, mulai Juli perusahaan membayar 4% dari 2.000 dolar "
-"pertama gaji pokok bulanan. Keuangan menyimpan perjanjian."
-
-#. module: pb_client_setup
-#: model:pb.cs.question,detail:pb_client_setup.q_py_20
-msgid ""
-"Tell us about exceptions to the usual table. Give the value, dates, people "
-"covered and the document Finance uses to check it."
-msgstr ""
-"Tulis perbedaannya, siapa yang membayar berapa, dasar perhitungan dan "
-"dokumen pendukung."
 
 #. module: pb_client_setup
 #: model:pb.cs.question,answer_hint:pb_client_setup.q_py_20
@@ -10952,51 +10684,9 @@ msgid "Which accounts should payroll post to?"
 msgstr "Ke akun mana gaji dibukukan?"
 
 #. module: pb_client_setup
-#: model:pb.cs.question,example:pb_client_setup.q_py_23
-msgid ""
-"Base wages go to our Wages account. Employer contributions go to Staff "
-"benefits, and net pay goes to Salaries payable."
-msgstr ""
-"Gaji pokok masuk akun Upah, iuran perusahaan masuk Manfaat Karyawan dan gaji"
-" bersih masuk Utang Gaji."
-
-#. module: pb_client_setup
-#: model:pb.cs.question,detail:pb_client_setup.q_py_23
-msgid ""
-"Ask Finance which accounts receive each part of a pay run. Include the "
-"account names or numbers used in your books."
-msgstr ""
-"Minta tim akuntansi menyebutkan jurnal, akun debit dan kredit tiap komponen "
-"serta waktu pencatatan."
-
-#. module: pb_client_setup
-#: model:pb.cs.question,answer_hint:pb_client_setup.q_py_23
-msgid ""
-"Journal\n"
-"Debit account\n"
-"Credit account\n"
-"Pay plan\n"
-"When to record"
-msgstr ""
-"Jurnal\n"
-"Akun debit\n"
-"Akun kredit\n"
-"Skema gaji\n"
-"Waktu pencatatan"
-
-#. module: pb_client_setup
 #: model:pb.cs.question,name:pb_client_setup.q_py_24
 msgid "Which pay ranges do you use for each job level?"
 msgstr "Berapa rentang gaji untuk tiap tingkat jabatan?"
-
-#. module: pb_client_setup
-#: model:pb.cs.question,example:pb_client_setup.q_py_24
-msgid ""
-"Grade B office roles have a monthly range of 3,000 to 4,200 in our payroll "
-"currency."
-msgstr ""
-"Jabatan kantor tingkat B berkisar 3.000 sampai 4.200 per bulan dalam mata "
-"uang penggajian."
 
 #. module: pb_client_setup
 #: model:pb.cs.question,detail:pb_client_setup.q_py_24
@@ -11032,24 +10722,6 @@ msgstr ""
 #: model:pb.cs.question,name:pb_client_setup.q_py_25
 msgid "Do you use grades and pay steps?"
 msgstr "Apakah ada golongan dan jenjang gaji?"
-
-#. module: pb_client_setup
-#: model:pb.cs.question,example:pb_client_setup.q_py_25
-msgid ""
-"Grade B has three salary steps. A person moves to the next step only after "
-"an approved review."
-msgstr ""
-"Golongan B punya tiga jenjang. Karyawan naik setelah hasil penilaian "
-"disetujui."
-
-#. module: pb_client_setup
-#: model:pb.cs.question,detail:pb_client_setup.q_py_25
-msgid ""
-"A grade groups similar jobs. A step is a set pay amount within a grade. List"
-" the steps and the rule for moving up."
-msgstr ""
-"Golongan mengelompokkan pekerjaan setara. Jenjang adalah tingkat gaji di "
-"dalamnya. Jelaskan jumlah dan cara naik."
 
 #. module: pb_client_setup
 #: model:pb.cs.question,answer_hint:pb_client_setup.q_py_25
@@ -11108,44 +10780,6 @@ msgstr ""
 "Nilai\n"
 "Posisi dalam rentang\n"
 "Kenaikan biasa"
-
-#. module: pb_client_setup
-#: model:pb.cs.question,name:pb_client_setup.q_py_27
-msgid "What limits apply to pay reviews and which changes need Finance?"
-msgstr "Apa batas peninjauan gaji dan kapan perlu bagian Keuangan?"
-
-#. module: pb_client_setup
-#: model:pb.cs.question,example:pb_client_setup.q_py_27
-msgid ""
-"Each division has a total pay-rise budget. A rise over 6% goes to Finance "
-"for a second check."
-msgstr ""
-"Setiap divisi punya anggaran kenaikan. Di atas 6% perlu pemeriksaan kedua "
-"oleh Keuangan."
-
-#. module: pb_client_setup
-#: model:pb.cs.question,detail:pb_client_setup.q_py_27
-msgid ""
-"Give the budget or limit, who it applies to and whether exceeding it should "
-"show a warning or stop the change."
-msgstr ""
-"Tulis batas total, tindakan bila terlampaui, siapa yang menyetujui dan apa "
-"yang terlihat oleh karyawan."
-
-#. module: pb_client_setup
-#: model:pb.cs.question,answer_hint:pb_client_setup.q_py_27
-msgid ""
-"Division\n"
-"Budget\n"
-"Warning or stop\n"
-"Finance threshold\n"
-"What staff see"
-msgstr ""
-"Divisi\n"
-"Anggaran\n"
-"Peringatan atau hentikan\n"
-"Ambang Keuangan\n"
-"Yang dilihat karyawan"
 
 #. module: pb_client_setup
 #: model:pb.cs.question,name:pb_client_setup.q_py_28
@@ -11213,33 +10847,9 @@ msgstr ""
 " pemberi persetujuan akhir."
 
 #. module: pb_client_setup
-#: model:pb.cs.question,answer_hint:pb_client_setup.q_py_29
-msgid ""
-"Pay still due\n"
-"Loans\n"
-"Leave\n"
-"Deductions\n"
-"Approval"
-msgstr ""
-"Sisa upah\n"
-"Pinjaman\n"
-"Cuti\n"
-"Potongan\n"
-"Persetujuan"
-
-#. module: pb_client_setup
 #: model:pb.cs.question,name:pb_client_setup.q_py_30
 msgid "How is each loan or pay advance repaid?"
 msgstr "Bagaimana pinjaman atau uang muka gaji dilunasi?"
-
-#. module: pb_client_setup
-#: model:pb.cs.question,example:pb_client_setup.q_py_30
-msgid ""
-"Recover a 600-unit advance in six monthly repayments of 100. Payroll checks "
-"the balance if the employee leaves early."
-msgstr ""
-"Uang muka 600 dicicil enam kali, masing-masing 100 per bulan. Tim gaji "
-"memeriksa saldo jika karyawan keluar lebih awal."
 
 #. module: pb_client_setup
 #: model:pb.cs.question,detail:pb_client_setup.q_py_30
@@ -14070,38 +13680,6 @@ msgstr ""
 "Baca riwayat hidup"
 
 #. module: pb_client_setup
-#: model:pb.cs.question,name:pb_client_setup.q_ns_12
-msgid "Should payroll accept spreadsheet inputs and post accounting entries?"
-msgstr ""
-"Apakah penggajian menerima lembar kerja dan membuat catatan akuntansi?"
-
-#. module: pb_client_setup
-#: model:pb.cs.question,example:pb_client_setup.q_ns_12
-msgid ""
-"Import monthly commission from a checked spreadsheet. After the pay run, "
-"create a wages entry for Finance."
-msgstr ""
-"Impor komisi bulanan dari lembar yang diperiksa. Setelah penggajian buat "
-"catatan upah untuk Keuangan."
-
-#. module: pb_client_setup
-#: model:pb.cs.question,detail:pb_client_setup.q_ns_12
-msgid ""
-"Say whether payroll uses spreadsheet inputs and whether approved totals "
-"should also appear in the accounts."
-msgstr ""
-"Pisahkan data yang boleh diimpor dan apakah hasil penggajian dibukukan."
-
-#. module: pb_client_setup
-#: model:pb.cs.question,answer_hint:pb_client_setup.q_ns_12
-msgid ""
-"Use spreadsheets\n"
-"Record in accounts"
-msgstr ""
-"Pakai lembar kerja\n"
-"Catat di pembukuan"
-
-#. module: pb_client_setup
 #: model:pb.cs.question,name:pb_client_setup.q_ns_16
 msgid "Which public site should show jobs or courses, and in which languages?"
 msgstr ""
@@ -14816,29 +14394,6 @@ msgid ""
 "courses intended for the public."
 msgstr ""
 "Bedakan materi yang perlu masuk akun dan yang boleh dilihat pengunjung."
-
-#. module: pb_client_setup
-#: model:pb.cs.question,name:pb_client_setup.q_op_16
-msgid "May a bank payment go into an account in another person's name?"
-msgstr "Bolehkah pembayaran masuk ke rekening atas nama orang lain?"
-
-#. module: pb_client_setup
-#: model:pb.cs.question,example:pb_client_setup.q_op_16
-msgid ""
-"Pay only into an account in the employee’s own name. Finance must review any"
-" request to use a joint account."
-msgstr ""
-"Bayar hanya ke rekening karyawan sendiri. Keuangan harus meninjau permintaan"
-" memakai rekening bersama."
-
-#. module: pb_client_setup
-#: model:pb.cs.question,detail:pb_client_setup.q_op_16
-msgid ""
-"Say what your approved payment policy allows and who can check exceptions. "
-"Give examples without real bank numbers."
-msgstr ""
-"Jelaskan apakah pembayaran ini masuk daftar transfer dan siapa yang "
-"memeriksa pengecualian."
 
 #. module: pb_client_setup
 #: model:pb.cs.question,name:pb_client_setup.q_op_17
@@ -16722,6 +16277,7 @@ msgstr "1 orang tidak memiliki atasan manajer yang dapat menyetujui."
 #. module: pb_client_setup
 #. odoo-python
 #: code:addons/pb_client_setup/models/packs.py:0
+#: code:addons/pb_client_setup/models/pay_packs.py:0
 msgid "A fixed day of the month"
 msgstr "Tanggal tetap setiap bulan"
 
@@ -16882,6 +16438,7 @@ msgstr "Periksa sif dan coba lagi."
 #. module: pb_client_setup
 #. odoo-python
 #: code:addons/pb_client_setup/models/packs.py:0
+#: code:addons/pb_client_setup/models/pay_packs.py:0
 msgid "Check the working days in the company calendar."
 msgstr "Periksa hari kerja di kalender perusahaan."
 
@@ -17200,6 +16757,7 @@ msgstr "Jenis cuti"
 #. module: pb_client_setup
 #. odoo-python
 #: code:addons/pb_client_setup/models/packs.py:0
+#: code:addons/pb_client_setup/models/pay_packs.py:0
 msgid "Last working day"
 msgstr "Hari kerja terakhir"
 
@@ -22184,6 +21742,7 @@ msgstr "Masukkan waktu seperti 08:30."
 #. module: pb_client_setup
 #. odoo-python
 #: code:addons/pb_client_setup/models/time_packs.py:0
+#: code:addons/pb_client_setup/models/pay_packs.py:0
 #, python-format
 msgid "Enter a whole number from %(low)s to %(high)s."
 msgstr "Masukkan bilangan bulat dari %(low)s sampai %(high)s."
@@ -22835,6 +22394,7 @@ msgstr "Beberapa rotasi memiliki nama ini. Beri nama berbeda untuk masing-masing
 #. module: pb_client_setup
 #. odoo-python
 #: code:addons/pb_client_setup/models/roster_packs.py:0
+#: code:addons/pb_client_setup/models/pay_packs.py:0
 msgid "Off"
 msgstr "Libur"
 
@@ -23941,9 +23501,10 @@ msgid "Review my message"
 msgstr "Tinjau pesan saya"
 
 #. module: pb_client_setup
-#: code:addons/pb_client_setup/models/time_packs.py:0
 #. odoo-python
+#: code:addons/pb_client_setup/models/time_packs.py:0
 #: code:addons/pb_client_setup/models/roster_people.py:0
+#: code:addons/pb_client_setup/models/pay_packs.py:0
 msgid "Ask a Settings administrator to check this answer."
 msgstr "Minta administrator Pengaturan untuk memeriksa jawaban ini."
 
@@ -25024,3 +24585,606 @@ msgstr ""
 #: code:addons/pb_client_setup/models/reading.py:0
 msgid "Skipped · no readable text"
 msgstr "Dilewati · tidak ada teks yang dapat dibaca"
+
+#. module: pb_client_setup
+#: model:pb.cs.question,name:pb_client_setup.q_at_06
+msgid "How many working days should payroll use each month?"
+msgstr "Berapa hari kerja yang digunakan untuk menghitung gaji setiap bulan?"
+
+#. module: pb_client_setup
+#: model:pb.cs.question,example:pb_client_setup.q_at_06
+msgid "Use the working days on each person’s calendar."
+msgstr "Gunakan hari kerja pada kalender masing-masing pegawai."
+
+#. module: pb_client_setup
+#: model:pb.cs.question,detail:pb_client_setup.q_at_06
+msgid ""
+"For each pay scheme, use each person’s work calendar or give a fixed number "
+"of days per month."
+msgstr ""
+"Untuk tiap skema gaji, gunakan kalender kerja pegawai atau tentukan jumlah "
+"hari tetap per bulan."
+
+#. module: pb_client_setup
+#: model:pb.cs.question,answer_hint:pb_client_setup.q_at_06
+msgid ""
+"Pay scheme\n"
+"Work calendar or fixed days\n"
+"Days per month if fixed"
+msgstr ""
+"Skema gaji\n"
+"Kalender kerja atau jumlah hari tetap\n"
+"Jumlah hari per bulan jika tetap"
+
+#. module: pb_client_setup
+#: model:pb.cs.question,example:pb_client_setup.q_py_03
+msgid ""
+"We close changes three working days before payday. Late changes go into the "
+"next pay run."
+msgstr ""
+"Kami menutup perubahan tiga hari kerja sebelum tanggal gajian. Perubahan "
+"yang terlambat masuk periode gaji berikutnya."
+
+#. module: pb_client_setup
+#: model:pb.cs.question,detail:pb_client_setup.q_py_03
+msgid ""
+"Choose a closing day and tell us how to handle late changes. This is a date "
+"for your team. It does not lock payroll."
+msgstr ""
+"Pilih tanggal penutupan dan cara menangani perubahan yang terlambat. Tanggal"
+" ini untuk tim Anda. Penggajian tidak dikunci."
+
+#. module: pb_client_setup
+#: model:pb.cs.question,answer_hint:pb_client_setup.q_py_03
+msgid ""
+"Day of the month (1 to 28) or last working day\n"
+"Or working days before payday (0 to 20)\n"
+"Next pay, extra pay run or reopen"
+msgstr ""
+"Tanggal dalam bulan (1 sampai 28) atau hari kerja terakhir\n"
+"Atau hari kerja sebelum gajian (0 sampai 20)\n"
+"Periode berikutnya, penggajian tambahan atau buka kembali"
+
+#. module: pb_client_setup
+#: model:pb.cs.question,name:pb_client_setup.q_py_04
+msgid "What are the closing date, payday and reminder days for each month?"
+msgstr "Kapan tanggal penutupan, gajian, dan pengingat tiap bulan?"
+
+#. module: pb_client_setup
+#: model:pb.cs.question,example:pb_client_setup.q_py_04
+msgid ""
+"In March we close changes on the 19th and pay on the 25th. Remind the pay "
+"team two days before closing."
+msgstr ""
+"Pada bulan Maret perubahan ditutup tanggal 19 dan gaji dibayar tanggal 25. "
+"Ingatkan tim penggajian dua hari sebelum penutupan."
+
+#. module: pb_client_setup
+#: model:pb.cs.question,detail:pb_client_setup.q_py_04
+msgid ""
+"Give both dates for each month. If reminders are on, the pay team gets them "
+"before the closing date."
+msgstr ""
+"Berikan kedua tanggal untuk tiap bulan. Jika pengingat aktif, tim penggajian"
+" menerimanya sebelum tanggal penutupan."
+
+#. module: pb_client_setup
+#: model:pb.cs.question,answer_hint:pb_client_setup.q_py_04
+msgid ""
+"Month\n"
+"Closing date\n"
+"Payday\n"
+"Days before closing for reminders"
+msgstr ""
+"Bulan\n"
+"Tanggal penutupan\n"
+"Tanggal gajian\n"
+"Jumlah hari pengingat sebelum penutupan"
+
+#. module: pb_client_setup
+#: model:pb.cs.question,name:pb_client_setup.q_py_05
+msgid "Do you pay once a month or split the month’s pay in two?"
+msgstr ""
+"Apakah gaji bulanan dibayar sekali atau dibagi menjadi dua pembayaran?"
+
+#. module: pb_client_setup
+#: model:pb.cs.question,example:pb_client_setup.q_py_05
+msgid "We pay an advance in the middle of the month and the rest at the end."
+msgstr ""
+"Kami membayar uang muka pada pertengahan bulan dan sisanya pada akhir bulan."
+
+#. module: pb_client_setup
+#: model:pb.cs.question,detail:pb_client_setup.q_py_05
+msgid ""
+"A split payment needs two linked pay schemes. The second payment covers the "
+"balance for that month."
+msgstr ""
+"Pembayaran terpisah memerlukan dua skema gaji yang terhubung. Pembayaran "
+"kedua melunasi sisa gaji bulan itu."
+
+#. module: pb_client_setup
+#: model:pb.cs.question,example:pb_client_setup.q_py_07
+msgid "We pay a meal allowance for each shift worked on site."
+msgstr "Kami memberikan tunjangan makan untuk setiap sif di lokasi kerja."
+
+#. module: pb_client_setup
+#: model:pb.cs.question,detail:pb_client_setup.q_py_07
+msgid ""
+"List allowances, not overtime. For each one, say who gets it, how much they "
+"get and when."
+msgstr ""
+"Cantumkan tunjangan, bukan upah lembur. Jelaskan penerima, jumlah, dan waktu"
+" pembayaran tiap tunjangan."
+
+#. module: pb_client_setup
+#: model:pb.cs.question,name:pb_client_setup.q_py_10
+msgid "How should your team work out pay for part of a month?"
+msgstr "Bagaimana tim Anda menghitung gaji untuk sebagian bulan?"
+
+#. module: pb_client_setup
+#: model:pb.cs.question,example:pb_client_setup.q_py_10
+msgid ""
+"For half a month of work, our team checks the days worked against the work "
+"calendar."
+msgstr ""
+"Untuk setengah bulan kerja, tim kami mencocokkan hari kerja dengan kalender "
+"kerja."
+
+#. module: pb_client_setup
+#: model:pb.cs.question,detail:pb_client_setup.q_py_10
+msgid ""
+"Describe the calculation for your payroll team to test. This answer does not"
+" turn on any pay rule."
+msgstr ""
+"Jelaskan perhitungan untuk diuji oleh tim penggajian. Jawaban ini tidak "
+"mengaktifkan aturan gaji apa pun."
+
+#. module: pb_client_setup
+#: model:pb.cs.question,answer_hint:pb_client_setup.q_py_11
+msgid ""
+"Earlier change\n"
+"Pay item\n"
+"When to include\n"
+"Who checks it (set in Approvals)"
+msgstr ""
+"Perubahan sebelumnya\n"
+"Komponen gaji\n"
+"Waktu penyertaan\n"
+"Pemeriksa (atur di Persetujuan)"
+
+#. module: pb_client_setup
+#: model:pb.cs.question,example:pb_client_setup.q_py_12
+msgid ""
+"Flag a change of more than 15% from the last payslip in the same pay scheme."
+msgstr ""
+"Tandai perubahan lebih dari 15% dibandingkan slip sebelumnya dalam skema "
+"gaji yang sama."
+
+#. module: pb_client_setup
+#: model:pb.cs.question,detail:pb_client_setup.q_py_12
+msgid ""
+"Compare take-home pay after deductions. One percentage applies to all "
+"companies here. An alert does not stop pay."
+msgstr ""
+"Bandingkan gaji bersih setelah potongan. Satu persentase berlaku untuk semua"
+" perusahaan di sini. Peringatan tidak menghentikan pembayaran."
+
+#. module: pb_client_setup
+#: model:pb.cs.question,name:pb_client_setup.q_py_16
+msgid "What nickname do you use for the account that pays wages?"
+msgstr "Apa nama panggilan rekening untuk membayar gaji?"
+
+#. module: pb_client_setup
+#: model:pb.cs.question,example:pb_client_setup.q_py_16
+msgid "We call it our main salary account."
+msgstr "Kami menyebutnya rekening gaji utama."
+
+#. module: pb_client_setup
+#: model:pb.cs.question,detail:pb_client_setup.q_py_16
+msgid ""
+"Use a nickname only. Leave out bank numbers. Finance enters them when "
+"preparing the payment file."
+msgstr ""
+"Gunakan nama panggilan saja. Jangan tulis nomor rekening. Tim keuangan "
+"memasukkannya saat menyiapkan berkas pembayaran."
+
+#. module: pb_client_setup
+#: model:pb.cs.question,answer_hint:pb_client_setup.q_py_16
+msgid "Account nickname"
+msgstr "Nama panggilan rekening"
+
+#. module: pb_client_setup
+#: model:pb.cs.question,example:pb_client_setup.q_py_19
+msgid ""
+"For Vietnam, use the insurance policy and tax table approved for January."
+msgstr ""
+"Untuk Vietnam, gunakan kebijakan asuransi dan tabel pajak yang disetujui "
+"untuk Januari."
+
+#. module: pb_client_setup
+#: model:pb.cs.question,example:pb_client_setup.q_py_20
+msgid "From July, our company pays 4% of base pay into an extra staff fund."
+msgstr ""
+"Mulai Juli perusahaan membayar 4% dari gaji pokok ke dana tambahan pegawai."
+
+#. module: pb_client_setup
+#: model:pb.cs.question,detail:pb_client_setup.q_py_20
+msgid ""
+"List tax and fund rules, not overtime. Give each rate, limit, share, start "
+"date and the pay it applies to."
+msgstr ""
+"Cantumkan aturan pajak dan dana, bukan lembur. Berikan tarif, batas, porsi, "
+"tanggal mulai, dan komponen gaji yang berlaku."
+
+#. module: pb_client_setup
+#: model:pb.cs.question,example:pb_client_setup.q_py_23
+msgid "Our finance team keeps its own accounting records."
+msgstr "Tim keuangan menyimpan catatan akuntansi sendiri."
+
+#. module: pb_client_setup
+#: model:pb.cs.question,detail:pb_client_setup.q_py_23
+msgid ""
+"Earlier answers are kept here. Payroll does not create accounting entries "
+"from this answer."
+msgstr ""
+"Jawaban lama disimpan di sini. Penggajian tidak membuat entri akuntansi dari"
+" jawaban ini."
+
+#. module: pb_client_setup
+#: model:pb.cs.question,answer_hint:pb_client_setup.q_py_23
+msgid "Earlier accounting notes"
+msgstr "Catatan akuntansi sebelumnya"
+
+#. module: pb_client_setup
+#: model:pb.cs.question,example:pb_client_setup.q_py_24
+msgid "For office jobs at level two, the monthly range is 3,000 to 4,200 SGD."
+msgstr ""
+"Untuk pekerjaan kantor tingkat dua, kisaran gaji bulanan adalah 3.000 hingga"
+" 4.200 SGD."
+
+#. module: pb_client_setup
+#: model:pb.cs.question,example:pb_client_setup.q_py_25
+msgid "Grade B has three steps. Each has its own monthly salary."
+msgstr ""
+"Golongan B memiliki tiga jenjang. Setiap jenjang memiliki gaji bulanan "
+"sendiri."
+
+#. module: pb_client_setup
+#: model:pb.cs.question,detail:pb_client_setup.q_py_25
+msgid ""
+"List the jobs and pay at each step. People do not move up a step "
+"automatically."
+msgstr ""
+"Cantumkan pekerjaan dan gaji tiap jenjang. Pegawai tidak naik jenjang secara"
+" otomatis."
+
+#. module: pb_client_setup
+#: model:pb.cs.question,name:pb_client_setup.q_py_27
+msgid "What pay review limits should your team know about?"
+msgstr "Batas tinjauan gaji apa yang perlu diketahui tim Anda?"
+
+#. module: pb_client_setup
+#: model:pb.cs.question,example:pb_client_setup.q_py_27
+msgid "Our team checks proposed increases against the agreed budget."
+msgstr "Tim kami memeriksa usulan kenaikan terhadap anggaran yang disepakati."
+
+#. module: pb_client_setup
+#: model:pb.cs.question,detail:pb_client_setup.q_py_27
+msgid ""
+"This is a note for your team. It does not set a limit. Choose who checks pay"
+" changes in Approvals."
+msgstr ""
+"Ini catatan untuk tim Anda. Catatan ini tidak menetapkan batas. Pilih "
+"pemeriksa perubahan gaji di Persetujuan."
+
+#. module: pb_client_setup
+#. odoo-python
+#: model:pb.cs.question,answer_hint:pb_client_setup.q_py_27
+#: code:addons/pb_client_setup/models/review.py:0
+msgid "Note for your team"
+msgstr "Catatan untuk tim Anda"
+
+#. module: pb_client_setup
+#: model:pb.cs.question,answer_hint:pb_client_setup.q_py_29
+msgid ""
+"Pay still due\n"
+"Loans\n"
+"Leave\n"
+"Deductions\n"
+"Who checks it (set in Approvals)"
+msgstr ""
+"Gaji terutang\n"
+"Pinjaman\n"
+"Cuti\n"
+"Potongan\n"
+"Pemeriksa (atur di Persetujuan)"
+
+#. module: pb_client_setup
+#: model:pb.cs.question,example:pb_client_setup.q_py_30
+msgid ""
+"Take six equal monthly payments for an advance. Check the balance if the "
+"person leaves early."
+msgstr ""
+"Potong uang muka dalam enam cicilan bulanan yang sama. Periksa sisanya jika "
+"pegawai keluar lebih awal."
+
+#. module: pb_client_setup
+#: model:pb.cs.question,name:pb_client_setup.q_ns_12
+msgid "Which pay items come from a spreadsheet?"
+msgstr "Komponen gaji mana yang berasal dari lembar kerja?"
+
+#. module: pb_client_setup
+#: model:pb.cs.question,example:pb_client_setup.q_ns_12
+msgid "Our team imports monthly commission from a checked spreadsheet."
+msgstr ""
+"Tim kami mengimpor komisi bulanan dari lembar kerja yang sudah diperiksa."
+
+#. module: pb_client_setup
+#: model:pb.cs.question,detail:pb_client_setup.q_ns_12
+msgid "List spreadsheet inputs with the other sources of pay information."
+msgstr ""
+"Cantumkan data dari lembar kerja bersama sumber informasi gaji lainnya."
+
+#. module: pb_client_setup
+#: model:pb.cs.question,answer_hint:pb_client_setup.q_ns_12
+msgid "Pay items from spreadsheets"
+msgstr "Komponen gaji dari lembar kerja"
+
+#. module: pb_client_setup
+#: model:pb.cs.question,name:pb_client_setup.q_op_16
+msgid ""
+"Should bank files made from payment lists include accounts in another "
+"person’s name?"
+msgstr ""
+"Apakah berkas bank dari daftar pembayaran perlu menyertakan rekening atas "
+"nama orang lain?"
+
+#. module: pb_client_setup
+#: model:pb.cs.question,example:pb_client_setup.q_op_16
+msgid ""
+"Leave these accounts out of new bank files. The payment list still flags "
+"them."
+msgstr ""
+"Keluarkan rekening ini dari berkas bank baru. Daftar pembayaran tetap "
+"menandainya."
+
+#. module: pb_client_setup
+#: model:pb.cs.question,detail:pb_client_setup.q_op_16
+msgid ""
+"This applies only to files made from payment lists. The Vietnam bank file, "
+"the general list and files already prepared stay the same."
+msgstr ""
+"Ini hanya berlaku untuk berkas dari daftar pembayaran. Berkas bank Vietnam, "
+"daftar umum, dan berkas yang sudah disiapkan tidak berubah."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/pay_packs.py:0
+msgid "With the current payday of %(pay)s, changes close on %(close)s."
+msgstr ""
+"Dengan tanggal gajian saat ini pada %(pay)s, perubahan ditutup pada "
+"%(close)s."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/pay_packs.py:0
+msgid "Settings › Pay run review"
+msgstr "Pengaturan › Pemeriksaan penggajian"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/pay_packs.py:0
+msgid "A change of %(percent)s%% triggers a check. It does not stop pay."
+msgstr ""
+"Perubahan sebesar %(percent)s%% ditandai untuk diperiksa. Pembayaran tetap "
+"berjalan."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/pay_packs.py:0
+msgid "Bank layouts"
+msgstr "Format berkas bank"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/pay_packs.py:0
+msgid "The payment list flags the account and the bank file leaves it out."
+msgstr ""
+"Daftar pembayaran menandai rekening tersebut dan berkas bank tidak "
+"menyertakannya."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/pay_packs.py:0
+msgid "We left out the closing day because pay set-up has not started."
+msgstr "Kami melewati tanggal penutupan karena penyiapan gaji belum dimulai."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/pay_packs.py:0
+msgid "A change in take-home pay alone will not flag a payslip."
+msgstr "Perubahan gaji bersih saja tidak akan menandai slip gaji."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/pay_packs.py:0
+msgid "Bank layouts are set up by the payroll manager."
+msgstr "Manajer penggajian mengatur format berkas bank."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/pay_packs.py:0
+msgid "A payment list still flags the account even when the file includes it."
+msgstr ""
+"Daftar pembayaran tetap menandai rekening meskipun disertakan dalam berkas."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/pay_packs.py:0
+msgid "Working days before payday"
+msgstr "Hari kerja sebelum gajian"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/pay_packs.py:0
+msgid "Use the next pay run"
+msgstr "Masukkan ke periode gaji berikutnya"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/pay_packs.py:0
+msgid "Arrange an extra pay run"
+msgstr "Adakan penggajian tambahan"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/pay_packs.py:0
+msgid "Reopen the pay run"
+msgstr "Buka kembali periode gaji"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/pay_packs.py:0
+msgid "When do changes close?"
+msgstr "Kapan perubahan ditutup?"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/pay_packs.py:0
+msgid "This is a date for your team. It does not lock payroll."
+msgstr "Tanggal ini untuk tim Anda. Penggajian tidak dikunci."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/pay_packs.py:0
+msgid "What should the team do with late changes?"
+msgstr "Bagaimana tim menangani perubahan yang terlambat?"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/pay_packs.py:0
+msgid "Enter only the number for the closing day you chose."
+msgstr "Masukkan hanya angka untuk pilihan penutupan Anda."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/pay_packs.py:0
+msgid "Percentage change (0 turns the alert off)"
+msgstr "Persentase perubahan (0 untuk mematikan peringatan)"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/pay_packs.py:0
+#: code:addons/pb_client_setup/models/review.py:0
+msgid "Pay change alert"
+msgstr "Peringatan perubahan gaji"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/pay_packs.py:0
+msgid "Leave out of the bank file"
+msgstr "Keluarkan dari berkas bank"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/pay_packs.py:0
+msgid "Pay by file"
+msgstr "Bayar melalui berkas"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/pay_packs.py:0
+msgid "Choose whether to include accounts in another name in the bank file."
+msgstr ""
+"Pilih apakah rekening atas nama orang lain disertakan dalam berkas bank."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/pay_packs.py:0
+#: code:addons/pb_client_setup/models/review.py:0
+msgid "Accounts in another name"
+msgstr "Rekening atas nama orang lain"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/pay_packs.py:0
+msgid "Closing day of the month"
+msgstr "Tanggal penutupan dalam bulan"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/pay_packs.py:0
+msgid "Enter one closing day."
+msgstr "Masukkan satu tanggal penutupan."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/pay_packs.py:0
+#: code:addons/pb_client_setup/models/review.py:0
+msgid "Closing day"
+msgstr "Tanggal penutupan"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/pay_packs.py:0
+msgid "If that day is not a working day, use the previous working day."
+msgstr ""
+"Jika tanggal tersebut bukan hari kerja, gunakan hari kerja sebelumnya."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/pay_packs.py:0
+msgid "Late changes"
+msgstr "Perubahan terlambat"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/pay_packs.py:0
+msgid "Enter one percentage or turn the alert off."
+msgstr "Masukkan satu persentase atau matikan peringatan."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/pay_packs.py:0
+msgid "More than %(percent)s%%"
+msgstr "Lebih dari %(percent)s%%"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/pay_packs.py:0
+msgid ""
+"People with an account in another name: %(count)s. New payment-list files "
+"will include these accounts."
+msgstr ""
+"Jumlah pegawai dengan rekening atas nama orang lain adalah %(count)s. Berkas"
+" baru dari daftar pembayaran akan menyertakan rekening ini."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/pay_packs.py:0
+msgid "How many working days before payday?"
+msgstr "Berapa hari kerja sebelum gajian?"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/pay_packs.py:0
+msgid "Enter 0 to close on payday."
+msgstr "Masukkan 0 untuk menutup pada hari gajian."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/pay_packs.py:0
+msgid "This applies to every company here."
+msgstr "Ini berlaku untuk semua perusahaan di sini."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/question_editor.py:0
+msgid "Account nickname — use words only. Leave out all numbers."
+msgstr "Nama panggilan rekening — gunakan kata saja tanpa angka."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/question_editor.py:0
+msgid "An advance and a final payment each month"
+msgstr "Uang muka dan pelunasan setiap bulan"

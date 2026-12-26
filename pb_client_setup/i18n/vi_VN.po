@@ -2246,28 +2246,30 @@ msgid "End"
 msgstr "Kết thúc"
 
 #. module: pb_client_setup
+#. odoo-python
 #: code:addons/pb_client_setup/models/overtime_rules.py:0
 #: code:addons/pb_client_setup/models/time_packs.py:0
-#. odoo-python
 #: code:addons/pb_client_setup/models/question_editor.py:0
 #: code:addons/pb_client_setup/models/past.py:0
 #: code:addons/pb_client_setup/models/ongoing.py:0
 #: code:addons/pb_client_setup/models/leave_packs.py:0
 #: code:addons/pb_client_setup/controllers/answers.py:0
 #: code:addons/pb_client_setup/models/approval_route.py:0
+#: code:addons/pb_client_setup/models/pay_packs.py:0
 msgid "Yes"
 msgstr "Có"
 
 #. module: pb_client_setup
+#. odoo-python
 #: code:addons/pb_client_setup/models/overtime_rules.py:0
 #: code:addons/pb_client_setup/models/time_packs.py:0
-#. odoo-python
 #: code:addons/pb_client_setup/models/question_editor.py:0
 #: code:addons/pb_client_setup/models/past.py:0
 #: code:addons/pb_client_setup/models/ongoing.py:0
 #: code:addons/pb_client_setup/models/leave_packs.py:0
 #: code:addons/pb_client_setup/controllers/answers.py:0
 #: code:addons/pb_client_setup/models/approval_route.py:0
+#: code:addons/pb_client_setup/models/pay_packs.py:0
 msgid "No"
 msgstr "Không"
 
@@ -2779,20 +2781,6 @@ msgstr ""
 "thị, màu sắc, tệp biểu trưng và trang web nếu có."
 
 #. module: pb_client_setup
-#: model:pb.cs.question,name:pb_client_setup.q_py_05
-msgid "Do you pay once a month or in more than one run?"
-msgstr "Bạn trả lương một lần mỗi tháng hay chia thành nhiều đợt?"
-
-#. module: pb_client_setup
-#: model:pb.cs.question,example:pb_client_setup.q_py_04
-msgid ""
-"For March, timesheets close on the 18th, managers approve by the 20th and "
-"payroll sends the bank file on the 24th."
-msgstr ""
-"Trong tháng 3, chốt bảng giờ làm ngày 18, quản lý duyệt chậm nhất ngày 20 và"
-" bộ phận tiền lương gửi tệp cho ngân hàng ngày 24."
-
-#. module: pb_client_setup
 #: model:pb.cs.question,detail:pb_client_setup.q_ws_22
 msgid ""
 "For each supplier, give the agreement dates, cost, currency and who decides "
@@ -2880,33 +2868,6 @@ msgstr ""
 "đầu tiên của năm báo cáo."
 
 #. module: pb_client_setup
-#: model:pb.cs.question,detail:pb_client_setup.q_py_04
-msgid ""
-"List this period’s key dates, who needs a reminder and any holiday that "
-"moves a deadline."
-msgstr ""
-"Liệt kê các mốc chính trong kỳ này, người cần được nhắc và ngày lễ nào làm "
-"thay đổi thời hạn."
-
-#. module: pb_client_setup
-#: model:pb.cs.question,example:pb_client_setup.q_py_03
-msgid ""
-"Managers must send changes by noon on the 20th. Later changes go into next "
-"month’s pay unless Finance accepts an exception."
-msgstr ""
-"Quản lý phải gửi thay đổi trước 12 giờ trưa ngày 20. Thay đổi gửi sau được "
-"tính vào tháng tới, trừ khi bộ phận tài chính duyệt ngoại lệ."
-
-#. module: pb_client_setup
-#: model:pb.cs.question,example:pb_client_setup.q_py_05
-msgid ""
-"Office staff receive one monthly payment. Hourly staff receive a payment "
-"every two weeks."
-msgstr ""
-"Nhân viên văn phòng nhận lương mỗi tháng một lần. Nhân viên tính lương theo "
-"giờ nhận lương hai tuần một lần."
-
-#. module: pb_client_setup
 #: model:pb.cs.question,example:pb_client_setup.q_ws_25
 msgid ""
 "On our Singapore payroll home page, show “Check this month’s pay” first and "
@@ -2988,15 +2949,6 @@ msgstr ""
 "và loại giấy tờ nào."
 
 #. module: pb_client_setup
-#: model:pb.cs.question,detail:pb_client_setup.q_py_05
-msgid ""
-"Say how often each group gets paid and whether a second run pays an advance,"
-" a balance or a different group."
-msgstr ""
-"Cho biết mỗi nhóm nhận lương bao lâu một lần. Nếu có đợt thứ hai, đó là tiền"
-" ứng trước, phần còn lại hay tiền lương của một nhóm khác?"
-
-#. module: pb_client_setup
 #: model:pb.cs.question,detail:pb_client_setup.q_co_09
 msgid ""
 "Say who needs each report and which parts of the business their figures "
@@ -3029,15 +2981,6 @@ msgid ""
 msgstr ""
 "Trưởng phòng nhân sự phụ trách vai trò Trưởng nhóm và kiểm tra quyền của vai"
 " trò này vào tháng 4 hằng năm."
-
-#. module: pb_client_setup
-#: model:pb.cs.question,detail:pb_client_setup.q_py_03
-msgid ""
-"The cut-off is the last time payroll normally accepts a change. Give the "
-"deadline and what the team does after it."
-msgstr ""
-"Hạn chốt là thời điểm cuối cùng bộ phận tiền lương thường nhận thay đổi. Cho"
-" biết thời hạn và việc cần làm sau thời điểm đó."
 
 #. module: pb_client_setup
 #: model:pb.cs.question,detail:pb_client_setup.q_ws_23
@@ -3174,11 +3117,6 @@ msgstr ""
 #: model:pb.cs.question,name:pb_client_setup.q_co_08
 msgid "Which dated exchange rates should we use?"
 msgstr "Cần dùng tỷ giá nào và bắt đầu từ ngày nào?"
-
-#. module: pb_client_setup
-#: model:pb.cs.question,name:pb_client_setup.q_py_04
-msgid "Which dates, holidays and reminders apply for this payroll month?"
-msgstr "Trong tháng lương này có những mốc ngày, ngày lễ và lời nhắc nào?"
 
 #. module: pb_client_setup
 #: model:pb.cs.question,name:pb_client_setup.q_co_06
@@ -4127,15 +4065,6 @@ msgstr ""
 " tế làm hôm đó."
 
 #. module: pb_client_setup
-#: model:pb.cs.question,detail:pb_client_setup.q_at_06
-msgid ""
-"Tell us how payroll should find the usual working time before it works out "
-"part-month pay or absences."
-msgstr ""
-"Giải thích cách xác định thời gian làm việc bình thường trước khi tính lương"
-" cho người chỉ làm một phần tháng hoặc có ngày vắng."
-
-#. module: pb_client_setup
 #: model:pb.cs.question,detail:pb_client_setup.q_ar_06
 msgid ""
 "Tell us where one person can decide, where everyone must agree and when a "
@@ -4168,23 +4097,9 @@ msgstr ""
 "phòng. Một trong hai trưởng nhóm nhân sự có thể duyệt yêu cầu nhân sự."
 
 #. module: pb_client_setup
-#: model:pb.cs.question,example:pb_client_setup.q_at_06
-msgid ""
-"Use each person’s scheduled days in the month. For our office, a normal day "
-"is 7.5 hours."
-msgstr ""
-"Dùng số ngày mỗi người có lịch làm trong tháng. Ở văn phòng chúng tôi, một "
-"ngày bình thường là 7,5 giờ."
-
-#. module: pb_client_setup
 #: model:pb.cs.question,example:pb_client_setup.q_at_01
 msgid "Use the closest shift within 60 minutes for everyone. Ask someone to check close matches."
 msgstr "Dùng ca gần nhất trong vòng 60 phút cho mọi người. Yêu cầu kiểm tra các ca có giờ gần nhau."
-
-#. module: pb_client_setup
-#: model:pb.cs.question,name:pb_client_setup.q_at_06
-msgid "What should payroll use for normal days and hours?"
-msgstr "Khi tính lương, dùng số ngày và số giờ nào làm giờ công bình thường?"
 
 #. module: pb_client_setup
 #: model:pb.cs.question,name:pb_client_setup.q_op_13
@@ -6324,23 +6239,6 @@ msgstr ""
 "Trang sẽ mở và có hiển thị không"
 
 #. module: pb_client_setup
-#: model:pb.cs.question,answer_hint:pb_client_setup.q_py_04
-msgid ""
-"Country\n"
-"Company\n"
-"Month\n"
-"Input cut-off\n"
-"Pay date\n"
-"Reminder days"
-msgstr ""
-"Quốc gia\n"
-"Công ty\n"
-"Tháng\n"
-"Hạn nhận thay đổi\n"
-"Ngày trả lương\n"
-"Ngày gửi lời nhắc"
-
-#. module: pb_client_setup
 #: model:pb.cs.question,answer_hint:pb_client_setup.q_lv_16
 msgid ""
 "Country\n"
@@ -6452,17 +6350,6 @@ msgstr ""
 "Các ca được áp dụng\n"
 "Khoảng phút dùng để ghép ca\n"
 "Chênh lệch bao nhiêu thì phải kiểm tra hai ca gần nhau"
-
-#. module: pb_client_setup
-#: model:pb.cs.question,answer_hint:pb_client_setup.q_py_03
-msgid ""
-"Fixed cut-off\n"
-"Working days before pay day or other cut-off rule\n"
-"Late inputs"
-msgstr ""
-"Hạn chốt cố định\n"
-"Số ngày làm việc trước ngày trả lương hoặc quy định chốt khác\n"
-"Thay đổi gửi sau hạn"
 
 #. module: pb_client_setup
 #: model:pb.cs.question,answer_hint:pb_client_setup.q_co_08
@@ -6898,19 +6785,6 @@ msgstr ""
 "Vai trò\n"
 "Các phần\n"
 "Các trang và thứ tự"
-
-#. module: pb_client_setup
-#: model:pb.cs.question,answer_hint:pb_client_setup.q_at_06
-msgid ""
-"Scheduled\n"
-"Attendance-based or fixed number\n"
-"Effective month\n"
-"Inputs to bring across"
-msgstr ""
-"Theo lịch\n"
-"Dựa trên chấm công hay dùng số cố định\n"
-"Tháng bắt đầu áp dụng\n"
-"Những dữ liệu cần chuyển sang"
 
 #. module: pb_client_setup
 #: model:pb.cs.question,answer_hint:pb_client_setup.q_ws_24
@@ -10200,24 +10074,6 @@ msgid "Which allowances do people get and what earns each one?"
 msgstr "Có phụ cấp nào và làm gì để được hưởng?"
 
 #. module: pb_client_setup
-#: model:pb.cs.question,example:pb_client_setup.q_py_07
-msgid ""
-"The site allowance is 8 currency units for each shift worked at Fern Yard. "
-"Office days do not earn it."
-msgstr ""
-"Mỗi ca ở sân Fern được thêm 8 đơn vị tiền. Làm tại văn phòng không được "
-"khoản này."
-
-#. module: pb_client_setup
-#: model:pb.cs.question,detail:pb_client_setup.q_py_07
-msgid ""
-"An allowance is extra pay for a cost or condition. Give the amount, who gets"
-" it and what earns one payment."
-msgstr ""
-"Phụ cấp là khoản trả thêm. Với mỗi khoản, nêu ai được hưởng, khi nào được "
-"tính và mức tối đa."
-
-#. module: pb_client_setup
 #: model:pb.cs.question,answer_hint:pb_client_setup.q_py_07
 msgid ""
 "Allowance\n"
@@ -10313,29 +10169,6 @@ msgstr ""
 "Nguồn"
 
 #. module: pb_client_setup
-#: model:pb.cs.question,name:pb_client_setup.q_py_10
-msgid "How do you pay someone who joins or leaves part way through a period?"
-msgstr "Tính lương thế nào nếu vào làm hoặc nghỉ việc giữa kỳ?"
-
-#. module: pb_client_setup
-#: model:pb.cs.question,example:pb_client_setup.q_py_10
-msgid ""
-"Someone who joins halfway through a month gets base salary for the scheduled"
-" workdays from their start date."
-msgstr ""
-"Người vào giữa tháng hưởng lương cơ bản theo ngày làm việc đã xếp lịch kể từ"
-" ngày bắt đầu."
-
-#. module: pb_client_setup
-#: model:pb.cs.question,detail:pb_client_setup.q_py_10
-msgid ""
-"Explain how you divide a full period’s pay. Say which days or hours count "
-"and how rounding works."
-msgstr ""
-"Ghi khoản cần chia theo ngày, dùng ngày làm việc hay mọi ngày trong tháng và"
-" cách làm tròn."
-
-#. module: pb_client_setup
 #: model:pb.cs.question,answer_hint:pb_client_setup.q_py_10
 msgid ""
 "Pay items\n"
@@ -10370,39 +10203,9 @@ msgstr ""
 "duyệt."
 
 #. module: pb_client_setup
-#: model:pb.cs.question,answer_hint:pb_client_setup.q_py_11
-msgid ""
-"Earlier change\n"
-"Pay item\n"
-"When to include\n"
-"Approval"
-msgstr ""
-"Thay đổi trước đó\n"
-"Khoản lương\n"
-"Kỳ tính\n"
-"Duyệt"
-
-#. module: pb_client_setup
 #: model:pb.cs.question,name:pb_client_setup.q_py_12
 msgid "When should a change in take-home pay be flagged for review?"
 msgstr "Khi nào cần kiểm tra thay đổi lương thực nhận?"
-
-#. module: pb_client_setup
-#: model:pb.cs.question,example:pb_client_setup.q_py_12
-msgid ""
-"Ask a reviewer to check when take-home pay changes by more than 15% from the"
-" previous pay run."
-msgstr ""
-"Yêu cầu kiểm tra nếu lương thực nhận thay đổi hơn 15% so với kỳ trước."
-
-#. module: pb_client_setup
-#: model:pb.cs.question,detail:pb_client_setup.q_py_12
-msgid ""
-"Take-home pay is the amount left after deductions. Give the size of change "
-"that needs checking and what to compare it with."
-msgstr ""
-"Lương thực nhận là số còn lại sau các khoản trừ. Ghi tỷ lệ thay đổi cần kiểm"
-" tra hoặc ghi tắt cảnh báo."
 
 #. module: pb_client_setup
 #: model:pb.cs.question,answer_hint:pb_client_setup.q_py_12
@@ -10513,44 +10316,6 @@ msgstr ""
 "cộng. Bỏ thông tin thật của nhân viên."
 
 #. module: pb_client_setup
-#: model:pb.cs.question,name:pb_client_setup.q_py_16
-msgid "Which bank and account identifier should each pay run use?"
-msgstr "Mỗi kỳ lương dùng ngân hàng và tên gọi tài khoản nào?"
-
-#. module: pb_client_setup
-#: model:pb.cs.question,example:pb_client_setup.q_py_16
-msgid ""
-"Use our main salary account for monthly office pay and the workshop account "
-"for weekly wages."
-msgstr ""
-"Dùng tài khoản lương chính cho văn phòng hằng tháng và tài khoản xưởng cho "
-"lương tuần."
-
-#. module: pb_client_setup
-#: model:pb.cs.question,detail:pb_client_setup.q_py_16
-msgid ""
-"Name the bank and the account nickname for each group. The authorised "
-"finance person can enter bank numbers in the protected banking screen."
-msgstr ""
-"Nêu tên ngân hàng, quốc gia, loại tiền và tên gọi giúp nhận biết tài khoản. "
-"Không ghi mật khẩu hoặc số tài khoản đầy đủ."
-
-#. module: pb_client_setup
-#: model:pb.cs.question,answer_hint:pb_client_setup.q_py_16
-msgid ""
-"Pay run\n"
-"Bank\n"
-"Country\n"
-"Currency\n"
-"Account label"
-msgstr ""
-"Kỳ lương\n"
-"Ngân hàng\n"
-"Quốc gia\n"
-"Tiền tệ\n"
-"Tên gọi tài khoản"
-
-#. module: pb_client_setup
 #: model:pb.cs.question,name:pb_client_setup.q_py_17
 msgid "What payment file does the bank accept?"
 msgstr "Ngân hàng nhận tệp thanh toán dạng nào?"
@@ -10619,16 +10384,6 @@ msgid "Which funds and tax tables apply to each country and scheme?"
 msgstr "Mỗi nước và chế độ lương dùng bảng thuế và quỹ nào?"
 
 #. module: pb_client_setup
-#: model:pb.cs.question,example:pb_client_setup.q_py_19
-msgid ""
-"For our Singapore team, use the retirement contribution and income-tax "
-"tables our payroll lead approved for January. Keep the previous tables for "
-"pay earned in December."
-msgstr ""
-"Đội Singapore dùng bảng hưu trí và thuế thu nhập được duyệt cho tháng Một. "
-"Thu nhập tháng Mười Hai vẫn dùng bảng cũ."
-
-#. module: pb_client_setup
 #: model:pb.cs.question,detail:pb_client_setup.q_py_19
 msgid ""
 "Name the funds and published tables used by payroll, the groups covered and "
@@ -10659,24 +10414,6 @@ msgid ""
 "country tables?"
 msgstr ""
 "Mức đóng, ngưỡng, miễn trừ hoặc giới hạn nào khác bảng chung của quốc gia?"
-
-#. module: pb_client_setup
-#: model:pb.cs.question,example:pb_client_setup.q_py_20
-msgid ""
-"Under our example staff agreement, the company contributes 4% on the first "
-"$2,000 of monthly base pay from July. Finance supplies the signed agreement."
-msgstr ""
-"Trong thỏa thuận mẫu, từ tháng Bảy công ty đóng 4% trên 2.000 đô la lương cơ"
-" bản đầu tiên mỗi tháng. Tài chính giữ bản đã ký."
-
-#. module: pb_client_setup
-#: model:pb.cs.question,detail:pb_client_setup.q_py_20
-msgid ""
-"Tell us about exceptions to the usual table. Give the value, dates, people "
-"covered and the document Finance uses to check it."
-msgstr ""
-"Chỉ ghi điểm khác với bảng chung, ai đóng bao nhiêu, tính trên khoản nào và "
-"tài liệu xác nhận."
 
 #. module: pb_client_setup
 #: model:pb.cs.question,answer_hint:pb_client_setup.q_py_20
@@ -10784,50 +10521,9 @@ msgid "Which accounts should payroll post to?"
 msgstr "Hạch toán lương vào tài khoản nào?"
 
 #. module: pb_client_setup
-#: model:pb.cs.question,example:pb_client_setup.q_py_23
-msgid ""
-"Base wages go to our Wages account. Employer contributions go to Staff "
-"benefits, and net pay goes to Salaries payable."
-msgstr ""
-"Lương cơ bản vào Chi phí lương, phần công ty đóng vào Phúc lợi và lương thực"
-" nhận vào Lương phải trả."
-
-#. module: pb_client_setup
-#: model:pb.cs.question,detail:pb_client_setup.q_py_23
-msgid ""
-"Ask Finance which accounts receive each part of a pay run. Include the "
-"account names or numbers used in your books."
-msgstr ""
-"Hỏi kế toán tên sổ, tài khoản ghi nợ và ghi có cho từng khoản và lúc ghi sổ."
-
-#. module: pb_client_setup
-#: model:pb.cs.question,answer_hint:pb_client_setup.q_py_23
-msgid ""
-"Journal\n"
-"Debit account\n"
-"Credit account\n"
-"Pay plan\n"
-"When to record"
-msgstr ""
-"Sổ nhật ký\n"
-"Tài khoản nợ\n"
-"Tài khoản có\n"
-"Chế độ lương\n"
-"Thời điểm ghi"
-
-#. module: pb_client_setup
 #: model:pb.cs.question,name:pb_client_setup.q_py_24
 msgid "Which pay ranges do you use for each job level?"
 msgstr "Mỗi cấp bậc có khoảng lương nào?"
-
-#. module: pb_client_setup
-#: model:pb.cs.question,example:pb_client_setup.q_py_24
-msgid ""
-"Grade B office roles have a monthly range of 3,000 to 4,200 in our payroll "
-"currency."
-msgstr ""
-"Chức danh văn phòng bậc B hưởng từ 3.000 đến 4.200 mỗi tháng theo loại tiền "
-"trả lương."
 
 #. module: pb_client_setup
 #: model:pb.cs.question,detail:pb_client_setup.q_py_24
@@ -10863,24 +10559,6 @@ msgstr ""
 #: model:pb.cs.question,name:pb_client_setup.q_py_25
 msgid "Do you use grades and pay steps?"
 msgstr "Bạn có dùng ngạch và bậc lương không?"
-
-#. module: pb_client_setup
-#: model:pb.cs.question,example:pb_client_setup.q_py_25
-msgid ""
-"Grade B has three salary steps. A person moves to the next step only after "
-"an approved review."
-msgstr ""
-"Ngạch B có ba bậc. Nhân viên chỉ lên bậc sau khi kết quả đánh giá được "
-"duyệt."
-
-#. module: pb_client_setup
-#: model:pb.cs.question,detail:pb_client_setup.q_py_25
-msgid ""
-"A grade groups similar jobs. A step is a set pay amount within a grade. List"
-" the steps and the rule for moving up."
-msgstr ""
-"Ngạch nhóm các việc tương đương. Bậc là từng mức lương trong ngạch. Nêu mức "
-"tiền và cách lên bậc."
 
 #. module: pb_client_setup
 #: model:pb.cs.question,answer_hint:pb_client_setup.q_py_25
@@ -10938,44 +10616,6 @@ msgstr ""
 "Xếp loại\n"
 "Vị trí trong khoảng\n"
 "Mức tăng thường lệ"
-
-#. module: pb_client_setup
-#: model:pb.cs.question,name:pb_client_setup.q_py_27
-msgid "What limits apply to pay reviews and which changes need Finance?"
-msgstr "Xét tăng lương có giới hạn nào và khi nào cần Tài chính?"
-
-#. module: pb_client_setup
-#: model:pb.cs.question,example:pb_client_setup.q_py_27
-msgid ""
-"Each division has a total pay-rise budget. A rise over 6% goes to Finance "
-"for a second check."
-msgstr ""
-"Mỗi bộ phận có ngân sách tăng lương. Tăng trên 6% cần Tài chính kiểm tra "
-"thêm."
-
-#. module: pb_client_setup
-#: model:pb.cs.question,detail:pb_client_setup.q_py_27
-msgid ""
-"Give the budget or limit, who it applies to and whether exceeding it should "
-"show a warning or stop the change."
-msgstr ""
-"Nêu tổng mức được chi, cách xử lý khi vượt, ai duyệt và nhân viên được thấy "
-"gì."
-
-#. module: pb_client_setup
-#: model:pb.cs.question,answer_hint:pb_client_setup.q_py_27
-msgid ""
-"Division\n"
-"Budget\n"
-"Warning or stop\n"
-"Finance threshold\n"
-"What staff see"
-msgstr ""
-"Bộ phận\n"
-"Ngân sách\n"
-"Cảnh báo hay dừng\n"
-"Ngưỡng cần Tài chính\n"
-"Nhân viên được xem"
 
 #. module: pb_client_setup
 #: model:pb.cs.question,name:pb_client_setup.q_py_28
@@ -11043,33 +10683,9 @@ msgstr ""
 "tổng cuối."
 
 #. module: pb_client_setup
-#: model:pb.cs.question,answer_hint:pb_client_setup.q_py_29
-msgid ""
-"Pay still due\n"
-"Loans\n"
-"Leave\n"
-"Deductions\n"
-"Approval"
-msgstr ""
-"Lương còn thiếu\n"
-"Khoản vay\n"
-"Phép\n"
-"Khoản trừ\n"
-"Duyệt"
-
-#. module: pb_client_setup
 #: model:pb.cs.question,name:pb_client_setup.q_py_30
 msgid "How is each loan or pay advance repaid?"
 msgstr "Hoàn trả khoản vay hoặc tạm ứng lương thế nào?"
-
-#. module: pb_client_setup
-#: model:pb.cs.question,example:pb_client_setup.q_py_30
-msgid ""
-"Recover a 600-unit advance in six monthly repayments of 100. Payroll checks "
-"the balance if the employee leaves early."
-msgstr ""
-"Tạm ứng 600 được trừ sáu tháng, mỗi tháng 100. Đội lương kiểm tra số dư nếu "
-"nghỉ sớm."
 
 #. module: pb_client_setup
 #: model:pb.cs.question,detail:pb_client_setup.q_py_30
@@ -13857,38 +13473,6 @@ msgstr ""
 "Đọc hồ sơ"
 
 #. module: pb_client_setup
-#: model:pb.cs.question,name:pb_client_setup.q_ns_12
-msgid "Should payroll accept spreadsheet inputs and post accounting entries?"
-msgstr "Có nhận dữ liệu lương từ bảng tính và ghi vào sổ kế toán không?"
-
-#. module: pb_client_setup
-#: model:pb.cs.question,example:pb_client_setup.q_ns_12
-msgid ""
-"Import monthly commission from a checked spreadsheet. After the pay run, "
-"create a wages entry for Finance."
-msgstr ""
-"Nhập hoa hồng tháng từ bảng đã kiểm tra. Sau kỳ lương tạo bút toán cho Tài "
-"chính."
-
-#. module: pb_client_setup
-#: model:pb.cs.question,detail:pb_client_setup.q_ns_12
-msgid ""
-"Say whether payroll uses spreadsheet inputs and whether approved totals "
-"should also appear in the accounts."
-msgstr ""
-"Ghi riêng dữ liệu nào được nhập từ bảng và có ghi kết quả lương vào sổ "
-"không."
-
-#. module: pb_client_setup
-#: model:pb.cs.question,answer_hint:pb_client_setup.q_ns_12
-msgid ""
-"Use spreadsheets\n"
-"Record in accounts"
-msgstr ""
-"Dùng bảng tính\n"
-"Ghi sổ kế toán"
-
-#. module: pb_client_setup
 #: model:pb.cs.question,name:pb_client_setup.q_ns_16
 msgid "Which public site should show jobs or courses, and in which languages?"
 msgstr "Trang công khai nào đăng việc hoặc khóa học và dùng tiếng gì?"
@@ -14590,29 +14174,6 @@ msgid ""
 "Tell us who may open the course pages and whether the rule changes for "
 "courses intended for the public."
 msgstr "Phân biệt nội dung cần đăng nhập với nội dung cho phép khách xem."
-
-#. module: pb_client_setup
-#: model:pb.cs.question,name:pb_client_setup.q_op_16
-msgid "May a bank payment go into an account in another person's name?"
-msgstr "Có thể chuyển tiền vào tài khoản đứng tên người khác không?"
-
-#. module: pb_client_setup
-#: model:pb.cs.question,example:pb_client_setup.q_op_16
-msgid ""
-"Pay only into an account in the employee’s own name. Finance must review any"
-" request to use a joint account."
-msgstr ""
-"Chỉ trả vào tài khoản đứng tên nhân viên. Tài chính phải xem xét yêu cầu "
-"dùng tài khoản chung."
-
-#. module: pb_client_setup
-#: model:pb.cs.question,detail:pb_client_setup.q_op_16
-msgid ""
-"Say what your approved payment policy allows and who can check exceptions. "
-"Give examples without real bank numbers."
-msgstr ""
-"Cho biết có đưa khoản này vào danh sách chuyển tiền không và ai kiểm tra "
-"trường hợp đặc biệt."
 
 #. module: pb_client_setup
 #: model:pb.cs.question,name:pb_client_setup.q_op_17
@@ -16483,6 +16044,7 @@ msgstr "1 người không có quản lý cấp trên có thể phê duyệt."
 #. module: pb_client_setup
 #. odoo-python
 #: code:addons/pb_client_setup/models/packs.py:0
+#: code:addons/pb_client_setup/models/pay_packs.py:0
 msgid "A fixed day of the month"
 msgstr "Một ngày cố định trong tháng"
 
@@ -16639,6 +16201,7 @@ msgstr "Kiểm tra các ca làm rồi thử lại."
 #. module: pb_client_setup
 #. odoo-python
 #: code:addons/pb_client_setup/models/packs.py:0
+#: code:addons/pb_client_setup/models/pay_packs.py:0
 msgid "Check the working days in the company calendar."
 msgstr "Kiểm tra ngày làm việc trong lịch công ty."
 
@@ -16958,6 +16521,7 @@ msgstr "Loại nghỉ phép"
 #. module: pb_client_setup
 #. odoo-python
 #: code:addons/pb_client_setup/models/packs.py:0
+#: code:addons/pb_client_setup/models/pay_packs.py:0
 msgid "Last working day"
 msgstr "Ngày làm việc cuối cùng"
 
@@ -21868,6 +21432,7 @@ msgstr "Nhập giờ như 08:30."
 #. module: pb_client_setup
 #. odoo-python
 #: code:addons/pb_client_setup/models/time_packs.py:0
+#: code:addons/pb_client_setup/models/pay_packs.py:0
 #, python-format
 msgid "Enter a whole number from %(low)s to %(high)s."
 msgstr "Nhập số nguyên từ %(low)s đến %(high)s."
@@ -22519,6 +22084,7 @@ msgstr "Nhiều lịch luân phiên có tên này. Đặt tên riêng cho từng
 #. module: pb_client_setup
 #. odoo-python
 #: code:addons/pb_client_setup/models/roster_packs.py:0
+#: code:addons/pb_client_setup/models/pay_packs.py:0
 msgid "Off"
 msgstr "Nghỉ"
 
@@ -23625,9 +23191,10 @@ msgid "Review my message"
 msgstr "Xem lại tin nhắn của tôi"
 
 #. module: pb_client_setup
-#: code:addons/pb_client_setup/models/time_packs.py:0
 #. odoo-python
+#: code:addons/pb_client_setup/models/time_packs.py:0
 #: code:addons/pb_client_setup/models/roster_people.py:0
+#: code:addons/pb_client_setup/models/pay_packs.py:0
 msgid "Ask a Settings administrator to check this answer."
 msgstr "Hãy nhờ quản trị viên có quyền Cài đặt kiểm tra câu trả lời này."
 
@@ -24704,3 +24271,596 @@ msgstr "Đã bỏ qua · hãy chia bảng tính thành các tệp nhỏ hơn"
 #: code:addons/pb_client_setup/models/reading.py:0
 msgid "Skipped · no readable text"
 msgstr "Đã bỏ qua · không có văn bản đọc được"
+
+#. module: pb_client_setup
+#: model:pb.cs.question,name:pb_client_setup.q_at_06
+msgid "How many working days should payroll use each month?"
+msgstr "Mỗi tháng tính lương theo bao nhiêu ngày làm việc?"
+
+#. module: pb_client_setup
+#: model:pb.cs.question,example:pb_client_setup.q_at_06
+msgid "Use the working days on each person’s calendar."
+msgstr "Dùng số ngày làm việc theo lịch của từng người."
+
+#. module: pb_client_setup
+#: model:pb.cs.question,detail:pb_client_setup.q_at_06
+msgid ""
+"For each pay scheme, use each person’s work calendar or give a fixed number "
+"of days per month."
+msgstr ""
+"Với mỗi chế độ lương, hãy dùng lịch làm việc của từng người hoặc nhập số "
+"ngày cố định mỗi tháng."
+
+#. module: pb_client_setup
+#: model:pb.cs.question,answer_hint:pb_client_setup.q_at_06
+msgid ""
+"Pay scheme\n"
+"Work calendar or fixed days\n"
+"Days per month if fixed"
+msgstr ""
+"Chế độ lương\n"
+"Lịch làm việc hoặc số ngày cố định\n"
+"Số ngày mỗi tháng nếu cố định"
+
+#. module: pb_client_setup
+#: model:pb.cs.question,example:pb_client_setup.q_py_03
+msgid ""
+"We close changes three working days before payday. Late changes go into the "
+"next pay run."
+msgstr ""
+"Chúng tôi chốt thay đổi trước ngày trả lương ba ngày làm việc. Thay đổi muộn"
+" sẽ tính vào kỳ lương sau."
+
+#. module: pb_client_setup
+#: model:pb.cs.question,detail:pb_client_setup.q_py_03
+msgid ""
+"Choose a closing day and tell us how to handle late changes. This is a date "
+"for your team. It does not lock payroll."
+msgstr ""
+"Chọn ngày chốt và cho biết cách xử lý thay đổi muộn. Đây là mốc cho nhóm của"
+" bạn. Bảng lương không bị khóa."
+
+#. module: pb_client_setup
+#: model:pb.cs.question,answer_hint:pb_client_setup.q_py_03
+msgid ""
+"Day of the month (1 to 28) or last working day\n"
+"Or working days before payday (0 to 20)\n"
+"Next pay, extra pay run or reopen"
+msgstr ""
+"Ngày trong tháng (1 đến 28) hoặc ngày làm việc cuối tháng\n"
+"Hoặc số ngày làm việc trước ngày trả lương (0 đến 20)\n"
+"Kỳ sau, kỳ bổ sung hoặc mở lại"
+
+#. module: pb_client_setup
+#: model:pb.cs.question,name:pb_client_setup.q_py_04
+msgid "What are the closing date, payday and reminder days for each month?"
+msgstr "Mỗi tháng chốt thay đổi, trả lương và nhắc việc vào ngày nào?"
+
+#. module: pb_client_setup
+#: model:pb.cs.question,example:pb_client_setup.q_py_04
+msgid ""
+"In March we close changes on the 19th and pay on the 25th. Remind the pay "
+"team two days before closing."
+msgstr ""
+"Tháng 3 chốt thay đổi ngày 19 và trả lương ngày 25. Nhắc nhóm tính lương hai"
+" ngày trước khi chốt."
+
+#. module: pb_client_setup
+#: model:pb.cs.question,detail:pb_client_setup.q_py_04
+msgid ""
+"Give both dates for each month. If reminders are on, the pay team gets them "
+"before the closing date."
+msgstr ""
+"Cho biết cả hai ngày của từng tháng. Nếu bật lời nhắc, nhóm tính lương sẽ "
+"nhận được trước ngày chốt."
+
+#. module: pb_client_setup
+#: model:pb.cs.question,answer_hint:pb_client_setup.q_py_04
+msgid ""
+"Month\n"
+"Closing date\n"
+"Payday\n"
+"Days before closing for reminders"
+msgstr ""
+"Tháng\n"
+"Ngày chốt\n"
+"Ngày trả lương\n"
+"Số ngày nhắc trước khi chốt"
+
+#. module: pb_client_setup
+#: model:pb.cs.question,name:pb_client_setup.q_py_05
+msgid "Do you pay once a month or split the month’s pay in two?"
+msgstr "Bạn trả lương mỗi tháng một lần hay chia thành hai lần?"
+
+#. module: pb_client_setup
+#: model:pb.cs.question,example:pb_client_setup.q_py_05
+msgid "We pay an advance in the middle of the month and the rest at the end."
+msgstr "Chúng tôi tạm ứng giữa tháng và trả phần còn lại vào cuối tháng."
+
+#. module: pb_client_setup
+#: model:pb.cs.question,detail:pb_client_setup.q_py_05
+msgid ""
+"A split payment needs two linked pay schemes. The second payment covers the "
+"balance for that month."
+msgstr ""
+"Trả hai lần cần hai chế độ lương liên kết với nhau. Lần thứ hai trả phần còn"
+" lại của tháng đó."
+
+#. module: pb_client_setup
+#: model:pb.cs.question,example:pb_client_setup.q_py_07
+msgid "We pay a meal allowance for each shift worked on site."
+msgstr "Chúng tôi trả phụ cấp ăn cho mỗi ca làm tại cơ sở."
+
+#. module: pb_client_setup
+#: model:pb.cs.question,detail:pb_client_setup.q_py_07
+msgid ""
+"List allowances, not overtime. For each one, say who gets it, how much they "
+"get and when."
+msgstr ""
+"Liệt kê phụ cấp, không gồm tiền làm thêm giờ. Với mỗi khoản, cho biết ai "
+"được nhận, số tiền và thời điểm nhận."
+
+#. module: pb_client_setup
+#: model:pb.cs.question,name:pb_client_setup.q_py_10
+msgid "How should your team work out pay for part of a month?"
+msgstr "Nhóm của bạn tính lương cho một phần tháng như thế nào?"
+
+#. module: pb_client_setup
+#: model:pb.cs.question,example:pb_client_setup.q_py_10
+msgid ""
+"For half a month of work, our team checks the days worked against the work "
+"calendar."
+msgstr ""
+"Khi làm nửa tháng, nhóm chúng tôi đối chiếu số ngày đã làm với lịch làm "
+"việc."
+
+#. module: pb_client_setup
+#: model:pb.cs.question,detail:pb_client_setup.q_py_10
+msgid ""
+"Describe the calculation for your payroll team to test. This answer does not"
+" turn on any pay rule."
+msgstr ""
+"Mô tả cách tính để nhóm tiền lương kiểm tra. Câu trả lời này không bật quy "
+"tắc tính lương nào."
+
+#. module: pb_client_setup
+#: model:pb.cs.question,answer_hint:pb_client_setup.q_py_11
+msgid ""
+"Earlier change\n"
+"Pay item\n"
+"When to include\n"
+"Who checks it (set in Approvals)"
+msgstr ""
+"Thay đổi trước đây\n"
+"Khoản lương\n"
+"Thời điểm tính\n"
+"Người kiểm tra (đặt trong Phê duyệt)"
+
+#. module: pb_client_setup
+#: model:pb.cs.question,example:pb_client_setup.q_py_12
+msgid ""
+"Flag a change of more than 15% from the last payslip in the same pay scheme."
+msgstr ""
+"Đánh dấu khi thay đổi trên 15% so với phiếu lương trước trong cùng chế độ "
+"lương."
+
+#. module: pb_client_setup
+#: model:pb.cs.question,detail:pb_client_setup.q_py_12
+msgid ""
+"Compare take-home pay after deductions. One percentage applies to all "
+"companies here. An alert does not stop pay."
+msgstr ""
+"So sánh lương thực nhận sau khi khấu trừ. Tất cả công ty ở đây dùng cùng một"
+" tỷ lệ. Cảnh báo không dừng trả lương."
+
+#. module: pb_client_setup
+#: model:pb.cs.question,name:pb_client_setup.q_py_16
+msgid "What nickname do you use for the account that pays wages?"
+msgstr "Bạn gọi tài khoản dùng để trả lương là gì?"
+
+#. module: pb_client_setup
+#: model:pb.cs.question,example:pb_client_setup.q_py_16
+msgid "We call it our main salary account."
+msgstr "Chúng tôi gọi đây là tài khoản lương chính."
+
+#. module: pb_client_setup
+#: model:pb.cs.question,detail:pb_client_setup.q_py_16
+msgid ""
+"Use a nickname only. Leave out bank numbers. Finance enters them when "
+"preparing the payment file."
+msgstr ""
+"Chỉ ghi tên gọi. Không ghi số tài khoản. Bộ phận tài chính nhập số khi lập "
+"tệp thanh toán."
+
+#. module: pb_client_setup
+#: model:pb.cs.question,answer_hint:pb_client_setup.q_py_16
+msgid "Account nickname"
+msgstr "Tên gọi tài khoản"
+
+#. module: pb_client_setup
+#: model:pb.cs.question,example:pb_client_setup.q_py_19
+msgid ""
+"For Vietnam, use the insurance policy and tax table approved for January."
+msgstr ""
+"Tại Việt Nam, dùng chính sách bảo hiểm và bảng thuế đã duyệt cho tháng 1."
+
+#. module: pb_client_setup
+#: model:pb.cs.question,example:pb_client_setup.q_py_20
+msgid "From July, our company pays 4% of base pay into an extra staff fund."
+msgstr ""
+"Từ tháng 7, công ty đóng 4% lương cơ bản vào quỹ bổ sung cho nhân viên."
+
+#. module: pb_client_setup
+#: model:pb.cs.question,detail:pb_client_setup.q_py_20
+msgid ""
+"List tax and fund rules, not overtime. Give each rate, limit, share, start "
+"date and the pay it applies to."
+msgstr ""
+"Liệt kê quy tắc thuế và quỹ, không gồm tiền làm thêm giờ. Ghi tỷ lệ, giới "
+"hạn, phần đóng góp, ngày bắt đầu và khoản lương áp dụng."
+
+#. module: pb_client_setup
+#: model:pb.cs.question,example:pb_client_setup.q_py_23
+msgid "Our finance team keeps its own accounting records."
+msgstr "Bộ phận tài chính tự lưu sổ sách kế toán."
+
+#. module: pb_client_setup
+#: model:pb.cs.question,detail:pb_client_setup.q_py_23
+msgid ""
+"Earlier answers are kept here. Payroll does not create accounting entries "
+"from this answer."
+msgstr ""
+"Câu trả lời trước đây được lưu ở đây. Câu trả lời này không tạo bút toán từ "
+"bảng lương."
+
+#. module: pb_client_setup
+#: model:pb.cs.question,answer_hint:pb_client_setup.q_py_23
+msgid "Earlier accounting notes"
+msgstr "Ghi chú kế toán trước đây"
+
+#. module: pb_client_setup
+#: model:pb.cs.question,example:pb_client_setup.q_py_24
+msgid "For office jobs at level two, the monthly range is 3,000 to 4,200 SGD."
+msgstr ""
+"Với công việc văn phòng bậc hai, mức lương tháng từ 3.000 đến 4.200 SGD."
+
+#. module: pb_client_setup
+#: model:pb.cs.question,example:pb_client_setup.q_py_25
+msgid "Grade B has three steps. Each has its own monthly salary."
+msgstr "Ngạch B có ba bậc. Mỗi bậc có mức lương tháng riêng."
+
+#. module: pb_client_setup
+#: model:pb.cs.question,detail:pb_client_setup.q_py_25
+msgid ""
+"List the jobs and pay at each step. People do not move up a step "
+"automatically."
+msgstr ""
+"Liệt kê công việc và mức lương ở từng bậc. Nhân viên không tự động lên bậc."
+
+#. module: pb_client_setup
+#: model:pb.cs.question,name:pb_client_setup.q_py_27
+msgid "What pay review limits should your team know about?"
+msgstr "Nhóm của bạn cần biết giới hạn nào khi xét lương?"
+
+#. module: pb_client_setup
+#: model:pb.cs.question,example:pb_client_setup.q_py_27
+msgid "Our team checks proposed increases against the agreed budget."
+msgstr ""
+"Nhóm chúng tôi đối chiếu mức tăng đề xuất với ngân sách đã thống nhất."
+
+#. module: pb_client_setup
+#: model:pb.cs.question,detail:pb_client_setup.q_py_27
+msgid ""
+"This is a note for your team. It does not set a limit. Choose who checks pay"
+" changes in Approvals."
+msgstr ""
+"Đây là ghi chú cho nhóm của bạn. Ghi chú không đặt giới hạn. Chọn người kiểm"
+" tra thay đổi lương trong Phê duyệt."
+
+#. module: pb_client_setup
+#. odoo-python
+#: model:pb.cs.question,answer_hint:pb_client_setup.q_py_27
+#: code:addons/pb_client_setup/models/review.py:0
+msgid "Note for your team"
+msgstr "Ghi chú cho nhóm của bạn"
+
+#. module: pb_client_setup
+#: model:pb.cs.question,answer_hint:pb_client_setup.q_py_29
+msgid ""
+"Pay still due\n"
+"Loans\n"
+"Leave\n"
+"Deductions\n"
+"Who checks it (set in Approvals)"
+msgstr ""
+"Lương còn phải trả\n"
+"Khoản vay\n"
+"Nghỉ phép\n"
+"Khấu trừ\n"
+"Người kiểm tra (đặt trong Phê duyệt)"
+
+#. module: pb_client_setup
+#: model:pb.cs.question,example:pb_client_setup.q_py_30
+msgid ""
+"Take six equal monthly payments for an advance. Check the balance if the "
+"person leaves early."
+msgstr ""
+"Thu hồi tiền tạm ứng thành sáu khoản bằng nhau hằng tháng. Kiểm tra số dư "
+"nếu người đó nghỉ việc sớm."
+
+#. module: pb_client_setup
+#: model:pb.cs.question,name:pb_client_setup.q_ns_12
+msgid "Which pay items come from a spreadsheet?"
+msgstr "Khoản lương nào lấy từ bảng tính?"
+
+#. module: pb_client_setup
+#: model:pb.cs.question,example:pb_client_setup.q_ns_12
+msgid "Our team imports monthly commission from a checked spreadsheet."
+msgstr "Nhóm chúng tôi nhập hoa hồng hằng tháng từ bảng tính đã kiểm tra."
+
+#. module: pb_client_setup
+#: model:pb.cs.question,detail:pb_client_setup.q_ns_12
+msgid "List spreadsheet inputs with the other sources of pay information."
+msgstr "Liệt kê dữ liệu từ bảng tính cùng các nguồn thông tin lương khác."
+
+#. module: pb_client_setup
+#: model:pb.cs.question,answer_hint:pb_client_setup.q_ns_12
+msgid "Pay items from spreadsheets"
+msgstr "Khoản lương từ bảng tính"
+
+#. module: pb_client_setup
+#: model:pb.cs.question,name:pb_client_setup.q_op_16
+msgid ""
+"Should bank files made from payment lists include accounts in another "
+"person’s name?"
+msgstr ""
+"Tệp ngân hàng lập từ danh sách thanh toán có bao gồm tài khoản đứng tên "
+"người khác không?"
+
+#. module: pb_client_setup
+#: model:pb.cs.question,example:pb_client_setup.q_op_16
+msgid ""
+"Leave these accounts out of new bank files. The payment list still flags "
+"them."
+msgstr ""
+"Loại các tài khoản này khỏi tệp ngân hàng mới. Danh sách thanh toán vẫn đánh"
+" dấu các tài khoản đó."
+
+#. module: pb_client_setup
+#: model:pb.cs.question,detail:pb_client_setup.q_op_16
+msgid ""
+"This applies only to files made from payment lists. The Vietnam bank file, "
+"the general list and files already prepared stay the same."
+msgstr ""
+"Chỉ áp dụng cho tệp lập từ danh sách thanh toán. Tệp ngân hàng Việt Nam, "
+"danh sách chung và tệp đã lập không thay đổi."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/pay_packs.py:0
+msgid "With the current payday of %(pay)s, changes close on %(close)s."
+msgstr ""
+"Với ngày trả lương hiện tại là %(pay)s, ngày chốt thay đổi là %(close)s."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/pay_packs.py:0
+msgid "Settings › Pay run review"
+msgstr "Cài đặt › Kiểm tra kỳ lương"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/pay_packs.py:0
+msgid "A change of %(percent)s%% triggers a check. It does not stop pay."
+msgstr ""
+"Thay đổi %(percent)s%% sẽ được đánh dấu để kiểm tra. Việc trả lương vẫn tiếp"
+" tục."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/pay_packs.py:0
+msgid "Bank layouts"
+msgstr "Mẫu tệp ngân hàng"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/pay_packs.py:0
+msgid "The payment list flags the account and the bank file leaves it out."
+msgstr ""
+"Danh sách thanh toán đánh dấu tài khoản và tệp ngân hàng loại tài khoản đó "
+"ra."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/pay_packs.py:0
+msgid "We left out the closing day because pay set-up has not started."
+msgstr "Chúng tôi bỏ qua ngày chốt vì chưa bắt đầu thiết lập lương."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/pay_packs.py:0
+msgid "A change in take-home pay alone will not flag a payslip."
+msgstr "Chỉ thay đổi lương thực nhận thì phiếu lương sẽ không bị đánh dấu."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/pay_packs.py:0
+msgid "Bank layouts are set up by the payroll manager."
+msgstr "Quản lý tiền lương thiết lập mẫu tệp ngân hàng."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/pay_packs.py:0
+msgid "A payment list still flags the account even when the file includes it."
+msgstr ""
+"Danh sách thanh toán vẫn đánh dấu tài khoản dù tệp có chứa tài khoản đó."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/pay_packs.py:0
+msgid "Working days before payday"
+msgstr "Số ngày làm việc trước ngày trả lương"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/pay_packs.py:0
+msgid "Use the next pay run"
+msgstr "Tính vào kỳ lương sau"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/pay_packs.py:0
+msgid "Arrange an extra pay run"
+msgstr "Tổ chức kỳ lương bổ sung"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/pay_packs.py:0
+msgid "Reopen the pay run"
+msgstr "Mở lại kỳ lương"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/pay_packs.py:0
+msgid "When do changes close?"
+msgstr "Chốt thay đổi khi nào?"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/pay_packs.py:0
+msgid "This is a date for your team. It does not lock payroll."
+msgstr "Đây là mốc cho nhóm của bạn. Bảng lương không bị khóa."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/pay_packs.py:0
+msgid "What should the team do with late changes?"
+msgstr "Nhóm nên xử lý thay đổi muộn như thế nào?"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/pay_packs.py:0
+msgid "Enter only the number for the closing day you chose."
+msgstr "Chỉ nhập số cho cách chốt bạn đã chọn."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/pay_packs.py:0
+msgid "Percentage change (0 turns the alert off)"
+msgstr "Tỷ lệ thay đổi (nhập 0 để tắt cảnh báo)"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/pay_packs.py:0
+#: code:addons/pb_client_setup/models/review.py:0
+msgid "Pay change alert"
+msgstr "Cảnh báo thay đổi lương"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/pay_packs.py:0
+msgid "Leave out of the bank file"
+msgstr "Loại khỏi tệp ngân hàng"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/pay_packs.py:0
+msgid "Pay by file"
+msgstr "Trả qua tệp ngân hàng"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/pay_packs.py:0
+msgid "Choose whether to include accounts in another name in the bank file."
+msgstr ""
+"Chọn có đưa tài khoản đứng tên người khác vào tệp ngân hàng hay không."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/pay_packs.py:0
+#: code:addons/pb_client_setup/models/review.py:0
+msgid "Accounts in another name"
+msgstr "Tài khoản đứng tên người khác"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/pay_packs.py:0
+msgid "Closing day of the month"
+msgstr "Ngày chốt trong tháng"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/pay_packs.py:0
+msgid "Enter one closing day."
+msgstr "Nhập một ngày chốt."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/pay_packs.py:0
+#: code:addons/pb_client_setup/models/review.py:0
+msgid "Closing day"
+msgstr "Ngày chốt"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/pay_packs.py:0
+msgid "If that day is not a working day, use the previous working day."
+msgstr "Nếu ngày đó là ngày nghỉ, dùng ngày làm việc liền trước."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/pay_packs.py:0
+msgid "Late changes"
+msgstr "Thay đổi muộn"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/pay_packs.py:0
+msgid "Enter one percentage or turn the alert off."
+msgstr "Nhập một tỷ lệ phần trăm hoặc tắt cảnh báo."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/pay_packs.py:0
+msgid "More than %(percent)s%%"
+msgstr "Trên %(percent)s%%"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/pay_packs.py:0
+msgid ""
+"People with an account in another name: %(count)s. New payment-list files "
+"will include these accounts."
+msgstr ""
+"Số người có tài khoản đứng tên người khác là %(count)s. Tệp mới lập từ danh "
+"sách thanh toán sẽ bao gồm các tài khoản này."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/pay_packs.py:0
+msgid "How many working days before payday?"
+msgstr "Trước ngày trả lương bao nhiêu ngày làm việc?"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/pay_packs.py:0
+msgid "Enter 0 to close on payday."
+msgstr "Nhập 0 để chốt vào ngày trả lương."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/pay_packs.py:0
+msgid "This applies to every company here."
+msgstr "Áp dụng cho mọi công ty ở đây."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/question_editor.py:0
+msgid "Account nickname — use words only. Leave out all numbers."
+msgstr "Tên gọi tài khoản — chỉ dùng chữ, không nhập số."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/question_editor.py:0
+msgid "An advance and a final payment each month"
+msgstr "Tạm ứng và trả phần còn lại mỗi tháng"

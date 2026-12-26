@@ -113,7 +113,7 @@ class TestQuestionPacks(TransactionCase):
             self.assertEqual(p.current(self.company), value)
         self.assertIn('previous working day', str(p.lines(fixed, self.company)))
         self.assertIn('Next three pay dates', p.example(fixed, self.company, {}))
-        self.round_trip(p, fixed, dict(rule='second_last_working'), [('Payday', 'Last working day')])
+        self.round_trip(p, fixed, dict(rule='second_last_working'), [('Pay scheme', 'Monthly'), ('Payday', 'Last working day')])
         self.assertNotIn('No rule was given', str(self.plan._check_page('payroll')['rows']))
         self.scheme('Weekly')
         self.assertIn(p.question, self.plan._question_scope(False))

@@ -256,6 +256,10 @@ class Excel(models.Model):
                 recorded.add(key)
 
         for area, q, answer, note in rows:
+            if q and q.bank_key == 'PY-16':
+                # Reject before an invalid cell can become a quoted review note.
+                for index, line in enumerate((answer + '\n' + note).splitlines()):
+                    q._check_account_nickname(line, index)
             prior = saved.get(q.id) if q else None
             if prior and (prior.delegated_to or prior.state == 'skipped'):
                 raise UserError(self.env._('An answer is for a colleague or was marked as not relevant. Clear its cells and try again.'))

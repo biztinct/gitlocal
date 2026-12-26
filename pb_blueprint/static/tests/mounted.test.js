@@ -25,6 +25,7 @@ import { patchTranslations } from "@web/../tests/_framework/translation_test_hel
 // exists.
 import { defineMailModels } from "@mail/../tests/mail_test_helpers";
 
+import { PbBlueprint } from "@pb_blueprint/js/blueprint";
 import { StepFinish } from "@pb_blueprint/js/step_finish";
 import { ComponentsTab } from "@pb_blueprint/js/components_tab";
 import {
@@ -33,6 +34,22 @@ import {
 
 describe.current.tags("desktop");
 defineMailModels();
+
+test("A settings link opens the requested rules tab and ignores unknown tabs", async () => {
+    for (const rules_tab of ["calendar", "components", "unknown", undefined]) {
+        const studio = {
+            props: { action: { context: { config_id: 7, step: "rules", mode: "edit", rules_tab } } },
+            state: {},
+            rpc: async () => ({ ok: true, mode: "edit" }),
+            applyLoad() { Object.assign(this.state, { mode: "edit", rulesTab: "saved" }); },
+            rememberStep() {}, _rememberInUrl() {}, loadSettings() {}, refreshPreview() {},
+        };
+        studio.arrival = PbBlueprint.prototype._arrival.call(studio);
+        await PbBlueprint.prototype.resume.call(studio, studio.arrival.config_id);
+        expect(studio.state.step).toBe("rules");
+        expect(studio.state.rulesTab).toBe(["calendar", "components"].includes(rules_tab) ? rules_tab : "saved");
+    }
+});
 patchTranslations();
 
 const NOOP = () => {};

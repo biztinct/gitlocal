@@ -96,7 +96,8 @@ class TestGuidedClient(HttpCase):
         before = self.plan._welcome(self.contact)['total']
         self.assertNotIn(payday, self.plan._question_scope(self.contact))
         start_pay_scheme(self.plan)
-        self.assertEqual(self.plan._welcome(self.contact)['total'], before + 1)
+        self.assertEqual(self.plan._welcome(self.contact)['total'], before + 2)
+        self.assertIn(self.env.ref('pb_client_setup.q_py_03'), self.plan._question_scope(self.contact))
         self.q, self.page_url = payday, url
         self.assertEqual(self.reopen()['step']['id'], 'rule')
         self.assertTrue(self.change('pack_submit', changes={'rule': 'last_working'})['complete'])
@@ -402,7 +403,8 @@ class TestGuidedClient(HttpCase):
         self.assertEqual(response.status_code, 200)
         doc = html.fromstring(self.url_open(self.page_url).content)
         self.assertTrue(doc.xpath('//*[@data-upload]'))
-        self.assertTrue(doc.xpath('//*[@data-pack-read-files]'))
+        self.assertFalse(doc.xpath('//*[@data-pack-read-files]'))
+        self.assertFalse(any(key.startswith('f') for key in self.plan._inventory(self.contact, self.q)))
         self.assertIn('sample.txt', doc.text_content())
         self.reopen()
         self.change('pack_words', words='More details', step='rule')

@@ -690,13 +690,15 @@ export function timeControl(target, step, initial, labels, markControl) {
         let card;
         if (!box.time) {
             card = find(box.route ? `[data-route-id="${box.route}"]` : `[data-people-row="${box.row}"]`);
+        } else if (box.field === "clarification") {
+            card = find("[data-assist]");
         } else if (box.group != null) {
             card = find(`[data-time-group="${box.group}"]`);
             if (box.band != null) card = card?.querySelector(`[data-time-band="${box.band}"]`);
         } else if (box.pause != null) {
             card = find(`[data-time-pause="${box.pause}"]`);
         } else if (box.row != null) {
-            card = find(`[data-time-row="${box.row}"]`);
+            card = find(`[data-time-row="${box.row}"]`) || all("[data-rows] .cs-answer-row")[box.row];
         } else {
             card = find(`[data-time-step="${box.field}"]`) || find('[data-time-step="rules"]');
             if (!card && all("[data-time-step]").length === 1) card = find("[data-time-step]");

@@ -347,7 +347,17 @@ class ClientAnswers(http.Controller):
                                  for q in path_questions.sorted('sequence') if q != current]
             at = ids.index(current.id)
             value = answer.value or {} if answer else {}
+            from ..models.reading import local_pay_answer
+            data['local_pay'] = local_pay_answer(current)
             pack = current._pack()
+            if current.bank_key == 'PY-05' and value.get('choice') == 'split':
+                data['prior_text'] = '\n'.join(filter(None, (data['prior_text'], current._legacy_summary(value))))
+                value = {}
+            if current.bank_key in ('PY-16', 'PY-04', 'AT-06', 'PY-27') and any(
+                    set(row) - {c['key'] for c in current._columns()} for row in value.get('rows', [])):
+                # A new, shorter form must never prefill a different column from history.
+                data['prior_text'] = '\n'.join(filter(None, (data['prior_text'], current._legacy_summary(value))))
+                value = {}
             if pack and value:
                 editable = pack.read_answer(value)
                 if not editable and pack.validate(value):
