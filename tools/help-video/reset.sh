@@ -15,7 +15,7 @@ case "$B" in http://127.0.0.1:*|http://localhost:*) ;; *) echo "reset.sh: refusi
 ok=0; n=0
 while [ "$ok" -lt 2 ] && [ "$n" -lt 40 ]; do
   n=$((n+1))
-  if [ "$(curl -s -o /dev/null -m 20 -w '%{http_code}' "$B/web/login")" = 200 ]; then ok=$((ok+1)); else ok=0; sleep 2; fi
+  if [ "$(curl -s -o /dev/null -m 20 -w '%{http_code}' "$B/web/login?db=hv_demo")" = 200 ]; then ok=$((ok+1)); else ok=0; sleep 2; fi
 done
-for a in $(curl -s -m 30 "$B/web/login" | grep -o '/web/assets/[^"]*' | sort -u); do curl -s -o /dev/null -m 120 "$B$a" || true; done
+for a in $(curl -s -m 30 "$B/web/login?db=hv_demo" | grep -o '/web/assets/[^"]*' | sort -u); do curl -s -o /dev/null -m 120 "$B$a" || true; done
 curl -s -o /dev/null -m 60 "$B/my/home" || true
