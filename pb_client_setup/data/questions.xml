@@ -1132,7 +1132,7 @@ Days used in calculation</field>
     <field name="answer_hint">Pay scheme
 Work calendar or fixed days
 Days per month if fixed</field>
-    <field name="adapter_key">at_06</field>
+    <field name="adapter_key">normal_days</field>
   </record>
   <record id="q_at_07" model="pb.cs.question">
     <field name="area_id" ref="area_time" />
@@ -1195,7 +1195,7 @@ Next pay, extra pay run or reopen</field>
 Closing date
 Payday
 Days before closing for reminders</field>
-    <field name="adapter_key">py_04</field>
+    <field name="adapter_key">pay_month_dates</field>
   </record>
   <record id="q_py_05" model="pb.cs.question">
     <field name="area_id" ref="area_pay" />

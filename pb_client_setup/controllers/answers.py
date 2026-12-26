@@ -353,7 +353,7 @@ class ClientAnswers(http.Controller):
             if current.bank_key == 'PY-05' and value.get('choice') == 'split':
                 data['prior_text'] = '\n'.join(filter(None, (data['prior_text'], current._legacy_summary(value))))
                 value = {}
-            if current.bank_key in ('PY-16', 'PY-04', 'AT-06', 'PY-27') and any(
+            if current.bank_key in ('PY-16', 'PY-27') and any(
                     set(row) - {c['key'] for c in current._columns()} for row in value.get('rows', [])):
                 # A new, shorter form must never prefill a different column from history.
                 data['prior_text'] = '\n'.join(filter(None, (data['prior_text'], current._legacy_summary(value))))
@@ -394,7 +394,7 @@ class ClientAnswers(http.Controller):
             payload = answer.value or {}
             original = current._summary(payload)
             if payload.get('rows') and current.shape != 'path':
-                original = '\n'.join(current._summary({'rows': [row]}) for row in payload['rows'])
+                original = current._row_summary(payload)
             data.update(info=info, events=plan._event_labels(), live_error=error, draft=draft or {},
                         next_open=next((i for i in candidates if ids.index(i) > at), candidates[0] if candidates else False),
                         original=original,

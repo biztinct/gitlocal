@@ -8493,6 +8493,7 @@ msgstr "Bagian ini perlu diperiksa oleh seseorang."
 #. module: pb_client_setup
 #. odoo-python
 #: code:addons/pb_client_setup/models/document.py:0
+#: code:addons/pb_client_setup/models/pay_rows.py:0
 msgid "Draft"
 msgstr "Draf"
 
@@ -10541,35 +10542,6 @@ msgstr ""
 "Lebar\n"
 "Isian ruang kosong\n"
 "Pemeriksaan wajib"
-
-#. module: pb_client_setup
-#: model:pb.cs.question,name:pb_client_setup.q_py_19
-msgid "Which funds and tax tables apply to each country and scheme?"
-msgstr "Dana dan tabel pajak apa untuk tiap negara dan skema gaji?"
-
-#. module: pb_client_setup
-#: model:pb.cs.question,detail:pb_client_setup.q_py_19
-msgid ""
-"Name the funds and published tables used by payroll, the groups covered and "
-"when each version starts."
-msgstr ""
-"Sebutkan tabel yang disetujui, negara, awal tahun pajak dan kapan tabel "
-"berubah."
-
-#. module: pb_client_setup
-#: model:pb.cs.question,answer_hint:pb_client_setup.q_py_19
-msgid ""
-"Country\n"
-"Start date\n"
-"Tax year starts\n"
-"Tax table\n"
-"Fund and policy"
-msgstr ""
-"Negara\n"
-"Tanggal mulai\n"
-"Awal tahun pajak\n"
-"Tabel pajak\n"
-"Dana dan aturan"
 
 #. module: pb_client_setup
 #: model:pb.cs.question,name:pb_client_setup.q_py_20
@@ -15618,6 +15590,7 @@ msgstr "Tahap persetujuan sebelumnya"
 #. module: pb_client_setup
 #. odoo-python
 #: code:addons/pb_client_setup/models/past.py:0
+#: code:addons/pb_client_setup/models/pay_rows.py:0
 msgid "Month"
 msgstr "Bulan"
 
@@ -15970,8 +15943,10 @@ msgstr "Ubah pengaturan yang sedang digunakan di Pengaturan."
 
 #. module: pb_client_setup
 #. odoo-javascript
+#. odoo-python
 #: model_terms:ir.ui.view,arch_db:pb_client_setup.answers
 #: code:addons/pb_client_setup/static/src/plan.xml:0
+#: code:addons/pb_client_setup/models/pay_rows.py:0
 msgid "Live"
 msgstr "Aktif"
 
@@ -16907,6 +16882,7 @@ msgstr "Bayar menit keterlambatan dan simpan catatan keterlambatan"
 #. module: pb_client_setup
 #. odoo-python
 #: code:addons/pb_client_setup/models/packs.py:0
+#: code:addons/pb_client_setup/models/pay_rows.py:0
 msgid "Payday"
 msgstr "Hari gajian"
 
@@ -17116,11 +17092,12 @@ msgstr ""
 "membatalkan perubahan ini di sini."
 
 #. module: pb_client_setup
-#: code:addons/pb_client_setup/models/roster_packs.py:0
 #. odoo-python
+#: code:addons/pb_client_setup/models/roster_packs.py:0
 #: code:addons/pb_client_setup/models/packs.py:0
 #: code:addons/pb_client_setup/models/approval_people.py:0
 #: code:addons/pb_client_setup/models/approval_route.py:0
+#: code:addons/pb_client_setup/models/pay_rows.py:0
 msgid "The earlier value could not be restored. Nothing was changed."
 msgstr "Nilai sebelumnya tidak dapat dipulihkan. Tidak ada yang diubah."
 
@@ -17232,9 +17209,10 @@ msgstr ""
 "mengubahnya."
 
 #. module: pb_client_setup
-#: code:addons/pb_client_setup/models/roster_packs.py:0
 #. odoo-python
+#: code:addons/pb_client_setup/models/roster_packs.py:0
 #: code:addons/pb_client_setup/models/packs.py:0
+#: code:addons/pb_client_setup/models/pay_rows.py:0
 msgid ""
 "This setting is not available. Ask your administrator to set it up first."
 msgstr ""
@@ -17577,10 +17555,11 @@ msgid "No late-arrival rules have been set yet."
 msgstr "Aturan keterlambatan belum diatur."
 
 #. module: pb_client_setup
-#: code:addons/pb_client_setup/models/roster_packs.py:0
 #. odoo-python
+#: code:addons/pb_client_setup/models/roster_packs.py:0
 #: code:addons/pb_client_setup/models/answers.py:0
 #: code:addons/pb_client_setup/models/leave_packs.py:0
+#: code:addons/pb_client_setup/models/pay_rows.py:0
 msgid "Not set yet"
 msgstr "Belum diatur"
 
@@ -17835,6 +17814,7 @@ msgstr "Nanti"
 #. module: pb_client_setup
 #. odoo-python
 #: code:addons/pb_client_setup/models/packs.py:0
+#: code:addons/pb_client_setup/models/pay_rows.py:0
 msgid "We will ask this after your pay set-up has started."
 msgstr "Kami akan menanyakan ini setelah Anda mulai menyiapkan penggajian."
 
@@ -19548,9 +19528,10 @@ msgid "A person cannot cover for themselves."
 msgstr "Seseorang tidak bisa menggantikan dirinya sendiri."
 
 #. module: pb_client_setup
-#: code:addons/pb_client_setup/models/roster_packs.py:0
 #. odoo-python
+#: code:addons/pb_client_setup/models/roster_packs.py:0
 #: code:addons/pb_client_setup/models/approval_people.py:0
+#: code:addons/pb_client_setup/models/pay_rows.py:0
 msgid "Add at least one row."
 msgstr "Tambahkan setidaknya satu baris."
 
@@ -22370,12 +22351,14 @@ msgstr "Gunakan baris terpisah untuk setiap pengaturan. Hapus baris ganda."
 #. module: pb_client_setup
 #. odoo-python
 #: code:addons/pb_client_setup/models/roster_packs.py:0
+#: code:addons/pb_client_setup/models/pay_rows.py:0
 msgid "The settings changed. Check the rows again."
 msgstr "Pengaturan berubah. Periksa kembali setiap baris."
 
 #. module: pb_client_setup
 #. odoo-python
 #: code:addons/pb_client_setup/models/roster_packs.py:0
+#: code:addons/pb_client_setup/models/pay_rows.py:0
 msgid "The saved rows did not match. Nothing was changed."
 msgstr "Baris yang disimpan tidak cocok. Tidak ada perubahan."
 
@@ -23391,6 +23374,7 @@ msgstr "Perubahan berlaku segera setelah Anda menyimpannya."
 #. module: pb_client_setup
 #. odoo-python
 #: code:addons/pb_client_setup/models/review.py:0
+#: code:addons/pb_client_setup/models/pay_rows.py:0
 msgid "Pay scheme"
 msgstr "Skema penggajian"
 
@@ -24794,14 +24778,6 @@ msgid "Account nickname"
 msgstr "Nama panggilan rekening"
 
 #. module: pb_client_setup
-#: model:pb.cs.question,example:pb_client_setup.q_py_19
-msgid ""
-"For Vietnam, use the insurance policy and tax table approved for January."
-msgstr ""
-"Untuk Vietnam, gunakan kebijakan asuransi dan tabel pajak yang disetujui "
-"untuk Januari."
-
-#. module: pb_client_setup
 #: model:pb.cs.question,example:pb_client_setup.q_py_20
 msgid "From July, our company pays 4% of base pay into an extra staff fund."
 msgstr ""
@@ -25188,3 +25164,249 @@ msgstr "Nama panggilan rekening — gunakan kata saja tanpa angka."
 #: code:addons/pb_client_setup/models/question_editor.py:0
 msgid "An advance and a final payment each month"
 msgstr "Uang muka dan pelunasan setiap bulan"
+
+#. module: pb_client_setup
+#: model:pb.cs.question,name:pb_client_setup.q_py_19
+msgid "Which month does your tax year start?"
+msgstr "Pada bulan apa tahun pajak Anda dimulai?"
+
+#. module: pb_client_setup
+#: model:pb.cs.question,example:pb_client_setup.q_py_19
+msgid "If your tax year runs from April to March, choose April."
+msgstr ""
+"Jika tahun pajak dimulai pada April dan berakhir pada Maret, pilih April."
+
+#. module: pb_client_setup
+#: model:pb.cs.question,detail:pb_client_setup.q_py_19
+msgid ""
+"Choose a month for each pay scheme. Your payroll specialist sets up tax "
+"tables and funds separately in Statutory."
+msgstr ""
+"Pilih satu bulan untuk setiap skema gaji. Spesialis penggajian Anda mengatur"
+" tabel pajak dan dana secara terpisah di bagian Ketentuan hukum."
+
+#. module: pb_client_setup
+#: model:pb.cs.question,answer_hint:pb_client_setup.q_py_19
+msgid ""
+"Pay scheme\n"
+"First month of the tax year"
+msgstr ""
+"Skema gaji\n"
+"Bulan pertama tahun pajak"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/pay_rows.py:0
+msgid "Earlier month"
+msgstr "Bulan sebelumnya"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/pay_rows.py:0
+msgid "Enter more than 0 days, with up to four decimal places."
+msgstr ""
+"Masukkan jumlah hari lebih dari 0, dengan maksimal empat angka desimal."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/pay_rows.py:0
+msgid "Earlier pay scheme"
+msgstr "Skema gaji sebelumnya"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/pay_rows.py:0
+msgid "Enter reminder days as whole numbers, like 5, 2, 0."
+msgstr ""
+"Masukkan jumlah hari pengingat sebagai bilangan bulat, misalnya 5, 2, 0."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/pay_rows.py:0
+msgid "Which pay scheme should supply the dates?"
+msgstr "Tanggal dari skema gaji mana yang ingin digunakan?"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/pay_rows.py:0
+msgid "We will ask this when a pay scheme uses application records."
+msgstr ""
+"Pertanyaan ini akan muncul saat ada skema gaji yang memakai data aplikasi."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/pay_rows.py:0
+msgid "Choose between 1 and 24 months."
+msgstr "Pilih antara 1 dan 24 bulan."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/pay_rows.py:0
+msgid "Formula Studio › Tax year starts in"
+msgstr "Studio Rumus › Bulan awal tahun pajak"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/pay_rows.py:0
+msgid "Check the fields in this row."
+msgstr "Periksa isian pada baris ini."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/pay_rows.py:0
+msgid "Check the tax year start for %(scheme)s."
+msgstr "Periksa awal tahun pajak untuk %(scheme)s."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/pay_rows.py:0
+msgid "Ask a payroll manager to change %(scheme)s."
+msgstr "Minta manajer penggajian mengubah %(scheme)s."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/pay_rows.py:0
+msgid "People on the pay team who will get reminder emails: %(count)s."
+msgstr ""
+"Jumlah anggota tim penggajian yang akan menerima email pengingat: %(count)s."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/pay_rows.py:0
+msgid ""
+"Changes close on %(close)s. Payday is %(pay)s. Reminder days before closing:"
+" %(days)s."
+msgstr ""
+"Perubahan ditutup pada %(close)s. Gajian pada %(pay)s. Jumlah hari pengingat"
+" sebelum penutupan: %(days)s."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/pay_rows.py:0
+msgid "Payday must be on or after the closing date."
+msgstr "Tanggal gajian harus sama dengan atau setelah tanggal penutupan."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/pay_rows.py:0
+msgid "Answer the payday question first so we can suggest the monthly dates."
+msgstr ""
+"Jawab pertanyaan tentang tanggal gajian terlebih dahulu agar kami dapat "
+"menyarankan tanggal setiap bulan."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/pay_rows.py:0
+msgid "Choose the first month of the tax year."
+msgstr "Pilih bulan pertama tahun pajak."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/pay_rows.py:0
+msgid "Use just one row for each pay scheme."
+msgstr "Gunakan satu baris saja untuk setiap skema gaji."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/pay_rows.py:0
+msgid "Payroll sources"
+msgstr "Sumber data penggajian"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/pay_rows.py:0
+msgid "Choose the work calendar or a fixed number of days."
+msgstr "Pilih kalender kerja atau jumlah hari tetap."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/pay_rows.py:0
+msgid "Choose a month. Use one row for each month."
+msgstr "Pilih bulan. Gunakan satu baris untuk setiap bulan."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/pay_rows.py:0
+#: code:addons/pb_client_setup/models/review.py:0
+msgid "Payroll calendar"
+msgstr "Kalender penggajian"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/pay_rows.py:0
+msgid "Add a row for %(scheme)s."
+msgstr "Tambahkan satu baris untuk %(scheme)s."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/pay_rows.py:0
+msgid "Tax tables and funds"
+msgstr "Tabel pajak dan dana"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/pay_rows.py:0
+msgid "%(days)s days each month"
+msgstr "%(days)s hari setiap bulan"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/pay_rows.py:0
+msgid "Ask a payroll administrator to review these dates and settings."
+msgstr "Minta administrator penggajian memeriksa tanggal dan pengaturan ini."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/pay_rows.py:0
+msgid "Use each person’s work calendar"
+msgstr "Gunakan kalender kerja masing-masing orang"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/pay_rows.py:0
+msgid "The pay schemes have changed. Check each row again."
+msgstr "Skema gaji telah berubah. Periksa kembali setiap baris."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/pay_rows.py:0
+msgid "This pay scheme is in use. The next pay run will use the new answer."
+msgstr ""
+"Skema gaji ini sedang digunakan. Proses penggajian berikutnya akan memakai "
+"jawaban baru."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/pay_rows.py:0
+msgid "Ask the head of the pay team to change the payroll calendar."
+msgstr "Minta kepala tim penggajian mengubah kalender penggajian."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/pay_rows.py:0
+msgid "This month is closed. Keep its dates and reminders as they are."
+msgstr "Bulan ini sudah ditutup. Pertahankan tanggal dan pengingatnya."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/pay_rows.py:0
+msgid "Closing date"
+msgstr "Tanggal penutupan"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/pay_rows.py:0
+msgid "Choose a pay scheme from this company."
+msgstr "Pilih skema gaji dari perusahaan ini."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/review.py:0
+msgid "Normal days"
+msgstr "Hari kerja normal"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/review.py:0
+msgid "Tax year start"
+msgstr "Awal tahun pajak"

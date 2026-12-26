@@ -8360,6 +8360,7 @@ msgstr "Cần có người kiểm tra mục này."
 #. module: pb_client_setup
 #. odoo-python
 #: code:addons/pb_client_setup/models/document.py:0
+#: code:addons/pb_client_setup/models/pay_rows.py:0
 msgid "Draft"
 msgstr "Bản nháp"
 
@@ -10377,35 +10378,6 @@ msgstr ""
 "Độ rộng\n"
 "Ký tự điền chỗ trống\n"
 "Kiểm tra bắt buộc"
-
-#. module: pb_client_setup
-#: model:pb.cs.question,name:pb_client_setup.q_py_19
-msgid "Which funds and tax tables apply to each country and scheme?"
-msgstr "Mỗi nước và chế độ lương dùng bảng thuế và quỹ nào?"
-
-#. module: pb_client_setup
-#: model:pb.cs.question,detail:pb_client_setup.q_py_19
-msgid ""
-"Name the funds and published tables used by payroll, the groups covered and "
-"when each version starts."
-msgstr ""
-"Nêu tên bảng đã duyệt, nước áp dụng, ngày bắt đầu năm thuế và thời điểm đổi "
-"bảng."
-
-#. module: pb_client_setup
-#: model:pb.cs.question,answer_hint:pb_client_setup.q_py_19
-msgid ""
-"Country\n"
-"Start date\n"
-"Tax year starts\n"
-"Tax table\n"
-"Fund and policy"
-msgstr ""
-"Quốc gia\n"
-"Ngày áp dụng\n"
-"Đầu năm thuế\n"
-"Bảng thuế\n"
-"Quỹ và quy định"
 
 #. module: pb_client_setup
 #: model:pb.cs.question,name:pb_client_setup.q_py_20
@@ -15391,6 +15363,7 @@ msgstr "Các bước duyệt trước đây"
 #. module: pb_client_setup
 #. odoo-python
 #: code:addons/pb_client_setup/models/past.py:0
+#: code:addons/pb_client_setup/models/pay_rows.py:0
 msgid "Month"
 msgstr "Tháng"
 
@@ -15739,8 +15712,10 @@ msgstr "Để thay đổi cài đặt đang dùng, hãy vào Cài đặt."
 
 #. module: pb_client_setup
 #. odoo-javascript
+#. odoo-python
 #: model_terms:ir.ui.view,arch_db:pb_client_setup.answers
 #: code:addons/pb_client_setup/static/src/plan.xml:0
+#: code:addons/pb_client_setup/models/pay_rows.py:0
 msgid "Live"
 msgstr "Đang sử dụng"
 
@@ -16670,6 +16645,7 @@ msgstr "Trả lương cho số phút đi muộn và lưu lại việc đi muộn
 #. module: pb_client_setup
 #. odoo-python
 #: code:addons/pb_client_setup/models/packs.py:0
+#: code:addons/pb_client_setup/models/pay_rows.py:0
 msgid "Payday"
 msgstr "Ngày trả lương"
 
@@ -16877,11 +16853,12 @@ msgstr ""
 "đổi này ở đây."
 
 #. module: pb_client_setup
-#: code:addons/pb_client_setup/models/roster_packs.py:0
 #. odoo-python
+#: code:addons/pb_client_setup/models/roster_packs.py:0
 #: code:addons/pb_client_setup/models/packs.py:0
 #: code:addons/pb_client_setup/models/approval_people.py:0
 #: code:addons/pb_client_setup/models/approval_route.py:0
+#: code:addons/pb_client_setup/models/pay_rows.py:0
 msgid "The earlier value could not be restored. Nothing was changed."
 msgstr "Không thể khôi phục giá trị trước đó. Không có gì thay đổi."
 
@@ -16991,9 +16968,10 @@ msgid "This setting has been changed since. Open it in settings to change it."
 msgstr "Cài đặt này đã được thay đổi kể từ đó. Mở trong cài đặt để thay đổi."
 
 #. module: pb_client_setup
-#: code:addons/pb_client_setup/models/roster_packs.py:0
 #. odoo-python
+#: code:addons/pb_client_setup/models/roster_packs.py:0
 #: code:addons/pb_client_setup/models/packs.py:0
+#: code:addons/pb_client_setup/models/pay_rows.py:0
 msgid ""
 "This setting is not available. Ask your administrator to set it up first."
 msgstr "Cài đặt này chưa có. Yêu cầu quản trị viên thiết lập trước."
@@ -17330,10 +17308,11 @@ msgid "No late-arrival rules have been set yet."
 msgstr "Chưa thiết lập quy định đi muộn."
 
 #. module: pb_client_setup
-#: code:addons/pb_client_setup/models/roster_packs.py:0
 #. odoo-python
+#: code:addons/pb_client_setup/models/roster_packs.py:0
 #: code:addons/pb_client_setup/models/answers.py:0
 #: code:addons/pb_client_setup/models/leave_packs.py:0
+#: code:addons/pb_client_setup/models/pay_rows.py:0
 msgid "Not set yet"
 msgstr "Chưa thiết lập"
 
@@ -17577,6 +17556,7 @@ msgstr "Để sau"
 #. module: pb_client_setup
 #. odoo-python
 #: code:addons/pb_client_setup/models/packs.py:0
+#: code:addons/pb_client_setup/models/pay_rows.py:0
 msgid "We will ask this after your pay set-up has started."
 msgstr "Chúng tôi sẽ hỏi câu này sau khi bạn bắt đầu thiết lập bảng lương."
 
@@ -19250,9 +19230,10 @@ msgid "A person cannot cover for themselves."
 msgstr "Không thể chọn chính mình làm người thay thế."
 
 #. module: pb_client_setup
-#: code:addons/pb_client_setup/models/roster_packs.py:0
 #. odoo-python
+#: code:addons/pb_client_setup/models/roster_packs.py:0
 #: code:addons/pb_client_setup/models/approval_people.py:0
+#: code:addons/pb_client_setup/models/pay_rows.py:0
 msgid "Add at least one row."
 msgstr "Thêm ít nhất một dòng."
 
@@ -22060,12 +22041,14 @@ msgstr "Dùng một dòng cho mỗi cài đặt. Xóa dòng trùng."
 #. module: pb_client_setup
 #. odoo-python
 #: code:addons/pb_client_setup/models/roster_packs.py:0
+#: code:addons/pb_client_setup/models/pay_rows.py:0
 msgid "The settings changed. Check the rows again."
 msgstr "Cài đặt đã thay đổi. Kiểm tra lại các dòng."
 
 #. module: pb_client_setup
 #. odoo-python
 #: code:addons/pb_client_setup/models/roster_packs.py:0
+#: code:addons/pb_client_setup/models/pay_rows.py:0
 msgid "The saved rows did not match. Nothing was changed."
 msgstr "Các dòng đã lưu không khớp. Không có thay đổi nào."
 
@@ -23081,6 +23064,7 @@ msgstr "Thay đổi có hiệu lực ngay khi bạn lưu."
 #. module: pb_client_setup
 #. odoo-python
 #: code:addons/pb_client_setup/models/review.py:0
+#: code:addons/pb_client_setup/models/pay_rows.py:0
 msgid "Pay scheme"
 msgstr "Chế độ lương"
 
@@ -24478,13 +24462,6 @@ msgid "Account nickname"
 msgstr "Tên gọi tài khoản"
 
 #. module: pb_client_setup
-#: model:pb.cs.question,example:pb_client_setup.q_py_19
-msgid ""
-"For Vietnam, use the insurance policy and tax table approved for January."
-msgstr ""
-"Tại Việt Nam, dùng chính sách bảo hiểm và bảng thuế đã duyệt cho tháng 1."
-
-#. module: pb_client_setup
 #: model:pb.cs.question,example:pb_client_setup.q_py_20
 msgid "From July, our company pays 4% of base pay into an extra staff fund."
 msgstr ""
@@ -24864,3 +24841,243 @@ msgstr "Tên gọi tài khoản — chỉ dùng chữ, không nhập số."
 #: code:addons/pb_client_setup/models/question_editor.py:0
 msgid "An advance and a final payment each month"
 msgstr "Tạm ứng và trả phần còn lại mỗi tháng"
+
+#. module: pb_client_setup
+#: model:pb.cs.question,name:pb_client_setup.q_py_19
+msgid "Which month does your tax year start?"
+msgstr "Năm tính thuế của bạn bắt đầu vào tháng nào?"
+
+#. module: pb_client_setup
+#: model:pb.cs.question,example:pb_client_setup.q_py_19
+msgid "If your tax year runs from April to March, choose April."
+msgstr "Nếu năm tính thuế từ tháng 4 đến tháng 3 năm sau, hãy chọn tháng 4."
+
+#. module: pb_client_setup
+#: model:pb.cs.question,detail:pb_client_setup.q_py_19
+msgid ""
+"Choose a month for each pay scheme. Your payroll specialist sets up tax "
+"tables and funds separately in Statutory."
+msgstr ""
+"Chọn một tháng cho mỗi chế độ lương. Chuyên viên tiền lương thiết lập riêng "
+"bảng thuế và các quỹ trong mục Quy định pháp luật."
+
+#. module: pb_client_setup
+#: model:pb.cs.question,answer_hint:pb_client_setup.q_py_19
+msgid ""
+"Pay scheme\n"
+"First month of the tax year"
+msgstr ""
+"Chế độ lương\n"
+"Tháng đầu tiên của năm tính thuế"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/pay_rows.py:0
+msgid "Earlier month"
+msgstr "Tháng trước đây"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/pay_rows.py:0
+msgid "Enter more than 0 days, with up to four decimal places."
+msgstr "Nhập số ngày lớn hơn 0, tối đa bốn chữ số thập phân."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/pay_rows.py:0
+msgid "Earlier pay scheme"
+msgstr "Chế độ lương trước đây"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/pay_rows.py:0
+msgid "Enter reminder days as whole numbers, like 5, 2, 0."
+msgstr "Nhập số ngày nhắc bằng số nguyên, ví dụ 5, 2, 0."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/pay_rows.py:0
+msgid "Which pay scheme should supply the dates?"
+msgstr "Dùng ngày của chế độ lương nào?"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/pay_rows.py:0
+msgid "We will ask this when a pay scheme uses application records."
+msgstr "Chúng tôi sẽ hỏi khi có chế độ lương dùng dữ liệu từ ứng dụng."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/pay_rows.py:0
+msgid "Choose between 1 and 24 months."
+msgstr "Chọn từ 1 đến 24 tháng."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/pay_rows.py:0
+msgid "Formula Studio › Tax year starts in"
+msgstr "Công cụ công thức › Tháng bắt đầu năm tính thuế"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/pay_rows.py:0
+msgid "Check the fields in this row."
+msgstr "Kiểm tra các ô trong dòng này."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/pay_rows.py:0
+msgid "Check the tax year start for %(scheme)s."
+msgstr "Kiểm tra tháng bắt đầu năm tính thuế của %(scheme)s."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/pay_rows.py:0
+msgid "Ask a payroll manager to change %(scheme)s."
+msgstr "Nhờ quản lý tiền lương thay đổi %(scheme)s."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/pay_rows.py:0
+msgid "People on the pay team who will get reminder emails: %(count)s."
+msgstr "Số người trong nhóm tiền lương sẽ nhận email nhắc việc: %(count)s."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/pay_rows.py:0
+msgid ""
+"Changes close on %(close)s. Payday is %(pay)s. Reminder days before closing:"
+" %(days)s."
+msgstr ""
+"Chốt thay đổi ngày %(close)s. Trả lương ngày %(pay)s. Số ngày nhắc trước khi"
+" chốt: %(days)s."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/pay_rows.py:0
+msgid "Payday must be on or after the closing date."
+msgstr "Ngày trả lương phải trùng hoặc sau ngày chốt."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/pay_rows.py:0
+msgid "Answer the payday question first so we can suggest the monthly dates."
+msgstr ""
+"Hãy trả lời câu hỏi về ngày trả lương trước để chúng tôi đề xuất các ngày "
+"cho từng tháng."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/pay_rows.py:0
+msgid "Choose the first month of the tax year."
+msgstr "Chọn tháng đầu tiên của năm tính thuế."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/pay_rows.py:0
+msgid "Use just one row for each pay scheme."
+msgstr "Mỗi chế độ lương chỉ dùng một dòng."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/pay_rows.py:0
+msgid "Payroll sources"
+msgstr "Nguồn dữ liệu tính lương"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/pay_rows.py:0
+msgid "Choose the work calendar or a fixed number of days."
+msgstr "Chọn lịch làm việc hoặc số ngày cố định."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/pay_rows.py:0
+msgid "Choose a month. Use one row for each month."
+msgstr "Chọn tháng. Mỗi tháng dùng một dòng."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/pay_rows.py:0
+#: code:addons/pb_client_setup/models/review.py:0
+msgid "Payroll calendar"
+msgstr "Lịch trả lương"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/pay_rows.py:0
+msgid "Add a row for %(scheme)s."
+msgstr "Thêm một dòng cho %(scheme)s."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/pay_rows.py:0
+msgid "Tax tables and funds"
+msgstr "Bảng thuế và các quỹ"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/pay_rows.py:0
+msgid "%(days)s days each month"
+msgstr "%(days)s ngày mỗi tháng"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/pay_rows.py:0
+msgid "Ask a payroll administrator to review these dates and settings."
+msgstr "Nhờ quản trị viên tiền lương kiểm tra các ngày và thiết lập này."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/pay_rows.py:0
+msgid "Use each person’s work calendar"
+msgstr "Dùng lịch làm việc của từng người"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/pay_rows.py:0
+msgid "The pay schemes have changed. Check each row again."
+msgstr "Các chế độ lương đã thay đổi. Kiểm tra lại từng dòng."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/pay_rows.py:0
+msgid "This pay scheme is in use. The next pay run will use the new answer."
+msgstr ""
+"Chế độ lương này đang được sử dụng. Kỳ lương tới sẽ dùng câu trả lời mới."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/pay_rows.py:0
+msgid "Ask the head of the pay team to change the payroll calendar."
+msgstr "Nhờ trưởng nhóm tiền lương thay đổi lịch trả lương."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/pay_rows.py:0
+msgid "This month is closed. Keep its dates and reminders as they are."
+msgstr "Tháng này đã chốt. Giữ nguyên các ngày và lịch nhắc."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/pay_rows.py:0
+msgid "Closing date"
+msgstr "Ngày chốt"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/pay_rows.py:0
+msgid "Choose a pay scheme from this company."
+msgstr "Chọn một chế độ lương của công ty này."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/review.py:0
+msgid "Normal days"
+msgstr "Ngày công bình thường"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/review.py:0
+msgid "Tax year start"
+msgstr "Tháng bắt đầu năm tính thuế"

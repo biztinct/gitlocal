@@ -13,10 +13,12 @@ screen is context for the countdown at the top of it.
 import logging
 from datetime import date
 
+from dateutil.relativedelta import relativedelta
+
 from odoo import _, api, models
 
 from .month_approval import propose_reopen
-from odoo.exceptions import AccessError
+from odoo.exceptions import AccessError, UserError
 
 from .comp_common import (
     GROUP_HEAD, GROUP_USER, P_REMINDERS, flag,
@@ -170,6 +172,43 @@ class PbPaycal(models.AbstractModel):
                           'notes')}
         cal.write(clean)
         return True
+
+    @api.model
+    def _removal_problem(self, cal):
+        cal.ensure_one()
+        if cal.company_id != self.env.company or cal.state != 'upcoming':
+            return _("Only an open payroll month for this company can be removed.")
+        # Pay runs have no company field. Follow the board: live slips, then
+        # the scheme. An unassigned run must protect the month as well.
+        runs = self.env['hr.payslip.run'].sudo().with_context(active_test=False)
+        live = [('state', '!=', 'cancel')]
+        fallback = [('slip_ids', 'not any', live)]
+        if 'pb_formula_config_id' in runs._fields:
+            fallback = ['&', *fallback, '|', ('pb_formula_config_id', '=', False),
+                        '|', ('pb_formula_config_id.company_id', '=', False),
+                        ('pb_formula_config_id.company_id', '=', cal.company_id.id)]
+        scope = ['|', ('slip_ids', 'any', live + [('company_id', '=', cal.company_id.id)]), *fallback]
+        if runs.search_count([('date_start', '<', cal.month + relativedelta(months=1)),
+                              ('date_end', '>=', cal.month)] + scope, limit=1):
+            return _("This month already has a pay run. Keep it in the calendar.")
+        return False
+
+    @api.model
+    def remove_month(self, calendar_id):
+        """Remove one unused month in the selected company, under the caller's rights."""
+        self._require_write()
+        if type(calendar_id) is not int or calendar_id <= 0:
+            raise UserError(_("Choose a payroll month in this company."))
+        cal = self.env['pb.payroll.calendar'].search([
+            ('id', '=', calendar_id), ('company_id', '=', self.env.company.id)])
+        if not cal:
+            raise UserError(_("Choose a payroll month in this company."))
+        cal.check_access('unlink')
+        cal.lock_for_update()
+        problem = self._removal_problem(cal)
+        if problem:
+            raise UserError(problem)
+        return cal.unlink()
 
     @api.model
     def run_reminders_now(self):

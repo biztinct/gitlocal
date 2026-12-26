@@ -2437,3 +2437,21 @@ msgstr "với"
 #: code:addons/pb_comp_ben/models/oneoff_feed.py:0
 msgid "“%(name)s” has already been sent for approval, so nothing can be added to it. Awards can only be put into a run that is still being prepared."
 msgstr "“%(name)s” đã được gửi để phê duyệt nên không thể thêm gì vào đó. Giải thưởng chỉ có thể được đưa vào một cuộc chạy vẫn đang được chuẩn bị."
+
+#. module: pb_comp_ben
+#. odoo-python
+#: code:addons/pb_comp_ben/models/pb_paycal.py:0
+msgid "Choose a payroll month in this company."
+msgstr "Chọn một tháng lương của công ty này."
+
+#. module: pb_comp_ben
+#. odoo-python
+#: code:addons/pb_comp_ben/models/pb_paycal.py:0
+msgid "Only an open payroll month for this company can be removed."
+msgstr "Chỉ có thể xóa tháng lương chưa chốt của công ty này."
+
+#. module: pb_comp_ben
+#. odoo-python
+#: code:addons/pb_comp_ben/models/pb_paycal.py:0
+msgid "This month already has a pay run. Keep it in the calendar."
+msgstr "Tháng này đã có kỳ tính lương. Hãy giữ tháng này trên lịch."

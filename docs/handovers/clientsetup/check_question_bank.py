@@ -142,6 +142,9 @@ class QuestionBankCoverage(unittest.TestCase):
                    for record in ElementTree.parse(path).findall("record")}
         history = {"NS-12": "q_py_13", "OP-17": "q_py_20", "OP-19": "q_py_20", "OP-23": "q_py_28"}
         self.assertEqual(PAY_HISTORY, set(history) | {"PY-23", "NS-20"})
+        for code, adapter in (("PY-19", "tax_year_start"), ("AT-06", "normal_days"), ("PY-04", "pay_month_dates")):
+            self.assertEqual(records[code].findtext("field[@name='adapter_key']"), adapter)
+        self.assertEqual(records["PY-19"].findtext("field[@name='name']"), "Which month does your tax year start?")
         for topic, key, name, example, detail in questions(BANK):
             if key not in PAY_HISTORY and key != "AT-06" and not key.startswith("PY-") and key != "OP-16":
                 continue

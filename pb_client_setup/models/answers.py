@@ -31,8 +31,7 @@ class SetupAnswer(models.Model):
         self.ensure_one()
         value = self.value or {}
         q = self.question_id
-        words = value.get('words') if q.shape == 'words' or value.get('choice') == 'other' else (
-            '\n'.join(q._summary({'rows': [row]}) for row in value.get('rows', [])) or q._summary(value))
+        words = value.get('words') if q.shape == 'words' or value.get('choice') == 'other' else q._row_summary(value)
         if q.editor in ('late', 'shifts') and value.get('rows'):
             from .setting_adapters import adapter_for
             adapter = adapter_for(self.env, q)
@@ -240,8 +239,12 @@ class SetupAnswers(models.Model):
     def _pack_confirmed(self, answer, pack):
         if answer.state != 'answered':
             return False
+        from .pay_rows import PayTable
         value = pack.read_answer(answer.value or {})
-        if pack.name == 'approval_cover':
+        if isinstance(pack, PayTable):
+            if not value.get('rows'):
+                return False
+        elif pack.name == 'approval_cover':
             try:
                 pack.confirmed_cover(value)
             except UserError:
@@ -272,10 +275,12 @@ class SetupAnswers(models.Model):
         company = self.company_id
         historical_cover = confirmed and not edit and pack.name == 'approval_cover'
         # Start dates and archived choices constrain new drafts, not saved revisions.
-        saved_roster = confirmed and not edit and self._saved_roster_answer(answer, pack)
-        complete = historical_cover or saved_roster or not pack.validate(value)
+        from .pay_rows import PayTable
+        historical_table = confirmed and not edit and (
+            isinstance(pack, PayTable) or self._saved_roster_answer(answer, pack))
+        complete = historical_cover or historical_table or not pack.validate(value)
         steps = pack.client_steps(value)
-        next_step = None if historical_cover or saved_roster else pack.client_next_step(value)
+        next_step = None if historical_cover or historical_table else pack.client_next_step(value)
         step = next((item for item in steps if next_step and item['id'] == next_step['id']), None)
         # Prefill the control, but require the client to submit it themselves.
         initial = pack.prefill(company) if not source.value or (pack.name == 'overtime_rules' and not value) else {}
@@ -287,7 +292,7 @@ class SetupAnswers(models.Model):
             step = next((item for item in steps if item['id'] == editing_step), step or steps[0])
         can_steer = bool(steering and step and step['control'] in ('one', 'several', 'ordered', 'leave_table', 'leave_starters'))
         sent = bool(guided.get('sent') or (answer and answer.state == 'open' and answer._pack_request_sent()))
-        parts = [] if saved_roster else pack.client_parts(value)
+        parts = [] if historical_table else pack.client_parts(value)
         for part in parts:
             part['summary_lines'] = pack.client_part_lines(part, value, added)
         from .reading import _LOCAL_TIME, _LOCAL_PAY
@@ -310,7 +315,7 @@ class SetupAnswers(models.Model):
             previous = pack.previous_text(source.value) if not value else ''
             result['lines'] = [('', previous)] if previous else pack.client_partial_lines(value)
         if complete:
-            payload = pack.confirmed_cover(value) if historical_cover else value if saved_roster else pack.from_answer(value)
+            payload = pack.confirmed_cover(value) if historical_cover else value if historical_table else pack.from_answer(value)
             result['lines'] = pack.client_lines(payload, company, added)
             try:
                 result['example'] = pack.client_example(payload, company)
@@ -451,7 +456,7 @@ class SetupAnswers(models.Model):
                 raise UserError(self.env._('Choose an answer and try again.'))
             # A mode change can introduce the steps and optional limit
             # in the very same edit. Use the pack's field order for this route.
-            fields_to_edit = (pack.fields if pack.name in ('approval_route', 'payday', 'pay_closing_day')
+            fields_to_edit = (pack.fields if pack.name in ('approval_route', 'payday', 'pay_closing_day', 'pay_month_dates')
                               else [step['id'] for step in steps])
             for field in fields_to_edit:
                 if field not in changes:

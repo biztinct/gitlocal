@@ -96,7 +96,7 @@ class TestGuidedClient(HttpCase):
         before = self.plan._welcome(self.contact)['total']
         self.assertNotIn(payday, self.plan._question_scope(self.contact))
         start_pay_scheme(self.plan)
-        self.assertEqual(self.plan._welcome(self.contact)['total'], before + 2)
+        self.assertEqual(self.plan._welcome(self.contact)['total'], before + 3)
         self.assertIn(self.env.ref('pb_client_setup.q_py_03'), self.plan._question_scope(self.contact))
         self.q, self.page_url = payday, url
         self.assertEqual(self.reopen()['step']['id'], 'rule')
@@ -155,7 +155,8 @@ class TestGuidedClient(HttpCase):
         scheme.config_id.with_context(**{SCHEME_APPLY_KEY: SCHEME_APPLY_TOKEN}).action_activate()
         self.assertFalse(pack._schemes(company))
         self.assertIn('no draft pay scheme', pack.blocked(company))
-        self.assertEqual(self.plan._welcome(self.contact)['total'], total)
+        self.assertEqual(self.plan._welcome(self.contact)['total'], total + 1)
+        self.assertIn(self.env.ref('pb_client_setup.q_py_04'), self.plan._question_scope(self.contact))
         self.assertIn('PY-02', self.plan._check_inputs(self.q.area_id)[1])
         self.assertEqual(self.reopen()['status'], 'Saved in settings')
         doc = html.fromstring(self.url_open(self.page_url).content)

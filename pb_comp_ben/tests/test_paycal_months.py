@@ -1,0 +1,68 @@
+"""The payroll calendar facade, using the pay team's real permissions."""
+from datetime import date
+
+from odoo import Command
+from odoo.exceptions import AccessError, UserError
+from odoo.tests import TransactionCase, tagged, new_test_user
+
+
+@tagged('post_install', '-at_install')
+class TestPaycalMonths(TransactionCase):
+    @classmethod
+    def setUpClass(cls):
+        super().setUpClass()
+        cls.company, cls.other = cls.env['res.company'].create([dict(name='East office'), dict(name='West office')])
+        head = new_test_user(cls.env, login='calendar-head', groups='pb_comp_ben.group_comp_head',
+                             company_id=cls.company.id, company_ids=[Command.set((cls.company | cls.other).ids)])
+        member = new_test_user(cls.env, login='calendar-member', groups='pb_comp_ben.group_comp_user',
+                               company_id=cls.company.id, company_ids=[Command.set(cls.company.ids)])
+        cls.service = cls.env['pb.paycal'].with_user(head).with_context(allowed_company_ids=[cls.company.id, cls.other.id])
+        cls.reader = cls.env['pb.paycal'].with_user(member).with_context(allowed_company_ids=cls.company.ids)
+        cls.calendar = cls.service.env['pb.payroll.calendar']
+
+    def test_build_skip_clamp_and_save_exact_dates(self):
+        result = self.service.build_year('31', '1', '2040-12-15', months='2', offsets='3,0')
+        first, second = self.calendar.browse(result['ids'])
+        self.assertEqual((result['created'], result['skipped']), (2, 0))
+        self.assertEqual(first.company_id, self.company)
+        self.assertEqual((first.month, first.cutoff_date, first.pay_date),
+                         (date(2040, 12, 1), date(2040, 12, 28), date(2041, 1, 1)))
+        self.assertEqual(second._offsets(), [3, 0])
+        self.assertTrue(self.service.save_month(second.id, dict(
+            cutoff_date='2041-01-29', pay_date='2041-01-31', reminder_offset_days='2,0',
+            notes='Month end', state='closed', company_id=self.other.id)))
+        self.assertEqual(self.service.build_year(10, 15, '2040-12-01', months=2),
+                         dict(created=0, skipped=2, ids=[]))
+        self.assertEqual((second.cutoff_date, second.pay_date, second._offsets(), second.state, second.notes),
+                         (date(2041, 1, 29), date(2041, 1, 31), [2, 0], 'upcoming', 'Month end'))
+        self.assertEqual(second.company_id, self.company)
+        with self.assertRaises(UserError):
+            self.service.build_year('bad', 20)
+        self.assertFalse(self.service.save_month(0, {}))
+
+    def test_remove_scope_rights_and_closed(self):
+        first, second = self.service.build_year(10, 22, '2040-01-01', months=2)['ids']
+        with self.assertRaises(AccessError):
+            self.reader.build_year(10, 22)
+        with self.assertRaises(AccessError):
+            self.reader.save_month(first, dict(notes='Change'))
+        with self.assertRaises(AccessError):
+            self.reader.remove_month(first)
+        with self.assertRaises(UserError):
+            self.service.with_company(self.other).remove_month(first)
+        self.service.set_state(second, 'closed')
+        with self.assertRaisesRegex(UserError, 'open'):
+            self.service.remove_month(second)
+        self.assertTrue(self.service.remove_month(first))
+        self.assertFalse(self.calendar.browse(first).exists())
+        self.assertTrue(self.calendar.browse(second).exists())
+        with self.assertRaises(UserError):
+            self.service.remove_month(first)
+
+    def test_overlapping_run_protects_both_months(self):
+        ids = self.service.build_year(10, 22, '2041-01-01', months=3)['ids']
+        self.env['hr.payslip.run'].with_company(self.company).create(dict(name='Month end', date_start='2041-01-30', date_end='2041-02-02'))
+        for ident in ids[:2]:
+            with self.assertRaisesRegex(UserError, 'pay run'):
+                self.service.remove_month(ident)
+        self.assertTrue(self.service.remove_month(ids[-1]))

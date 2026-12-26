@@ -11,6 +11,7 @@ from odoo.exceptions import AccessError, UserError
 from odoo.tools import format_datetime
 
 from .packs import Pack, RuleSetPack, SchemeCalendar, TimeChecks, _text
+from .pay_rows import PayTable
 from .question_editor import APPROVERS, LATE
 from .roster_packs import RosterTable
 from .time_packs import TimeAnswer
@@ -102,6 +103,8 @@ class Review(models.Model):
             'WF-08': self.env._('Late rules by person'),
             'WF-24': self.env._('Self-service'), 'WF-30': self.env._('Workforce menu'),
             'LV-01': self.env._('Leave by country'), 'LV-02': self.env._('Kinds of leave'),
+            'PY-19': self.env._('Tax year start'), 'AT-06': self.env._('Normal days'),
+            'PY-04': self.env._('Payroll calendar'),
             'PY-03': self.env._('Closing day'), 'PY-12': self.env._('Pay change alert'),
             'OP-16': self.env._('Accounts in another name'),
             'PY-02': self.env._('Pay day'), 'AT-05': self.env._('Hours for pay'),
@@ -113,6 +116,8 @@ class Review(models.Model):
         key = question.bank_key
         pack = adapter_for(self.env, question)
         if isinstance(pack, Pack):
+            if pack.name == 'tax_year_start':
+                return pack.implementer_link()
             link = pack.link()
             if not pack.can_open(self.env.company) or not self.env.ref(link['action'], False):
                 link['action'] = False
@@ -334,6 +339,8 @@ class Review(models.Model):
                        undo_available=False, needs_confirmation=False,
                        after_lines=submitted or [('', row['text'])], summary=row['text'])
             return
+        if pack.name == 'tax_year_start':
+            row['implementer_link'] = pack.implementer_link()
         saved = requirement.decision == 'updated'
         if (not saved and pack.name in ('week_people', 'late_groups') and requirement.reviewed
                 and self.env.user.has_group('base.group_system') and not row.get('needs_confirmation')):
@@ -385,6 +392,8 @@ class Review(models.Model):
             blocked = self.env._('Ask the client to confirm this answer first.')
         elif not saved and not info['already'] and not blocked and self.env.user.has_group('base.group_system'):
             blocked = pack.save_access(company, payload)
+            if blocked and isinstance(pack, PayTable):
+                row['read_only'] = True
 
         def display(lines):
             if pack.name in ('approval_holders', 'approval_cover'):

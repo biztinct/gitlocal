@@ -124,6 +124,12 @@ class QuestionEditor(models.Model):
             result.update(dict(field._description_selection(self.env)))
         return result
 
+    def _row_summary(self, value):
+        # A per-scheme table needs its other rows and the selected scheme.
+        if self.adapter_key in ('tax_year_start', 'normal_days', 'pay_month_dates'):
+            return self._summary(value)
+        return '\n'.join(self._summary({'rows': [row]}) for row in value.get('rows', [])) or self._summary(value)
+
     def _summary(self, value):
         if not value:
             return ''
@@ -170,7 +176,7 @@ class QuestionEditor(models.Model):
             columns = self._columns()
             keys = {col['key'] for col in columns}
             if (self.bank_key in ('WF-03', 'WF-09', 'WF-11', 'WF-17', 'WF-26', 'NS-06', 'OP-13',
-                                   'AT-06', 'PY-03', 'PY-04', 'PY-16', 'PY-27')
+                                   'AT-06', 'PY-03', 'PY-04', 'PY-16', 'PY-19', 'PY-27')
                     or any(k.isdecimal() and k not in keys for row in rows for k in row)):
                 return ' · '.join(', '.join(str(row[k]) for k in sorted(row, key=lambda k: (len(k), k))
                                              if k.isdecimal() and row[k]) for row in rows)

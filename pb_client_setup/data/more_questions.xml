@@ -556,16 +556,13 @@ Required checks</field>
     <field name="area_id" ref="area_pay" />
     <field name="bank_key">PY-19</field>
     <field name="sequence">136</field>
-    <field name="name">Which funds and tax tables apply to each country and scheme?</field>
-    <field name="example">For Vietnam, use the insurance policy and tax table approved for January.</field>
-    <field name="detail">Name the funds and published tables used by payroll, the groups covered and when each version starts.</field>
-    <field name="answer_hint">Country
-Start date
-Tax year starts
-Tax table
-Fund and policy</field>
+    <field name="name">Which month does your tax year start?</field>
+    <field name="example">If your tax year runs from April to March, choose April.</field>
+    <field name="detail">Choose a month for each pay scheme. Your payroll specialist sets up tax tables and funds separately in Statutory.</field>
+    <field name="answer_hint">Pay scheme
+First month of the tax year</field>
     <field name="shape">list</field>
-    <field name="adapter_key">py_19</field>
+    <field name="adapter_key">tax_year_start</field>
   </record>
   <record id="q_py_20" model="pb.cs.question">
     <field name="area_id" ref="area_pay" />

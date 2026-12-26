@@ -23,7 +23,8 @@ _LOCAL_TABLES = ('rule_shifts', 'overtime_rules', 'work_weeks', 'repeating_roste
 # fully evidenced numeric fields, so it can never produce a valid answer.
 _LOCAL_TIME = (*_LOCAL_TABLES, 'rule_night', 'workforce_menu', 'clock_extra_hours',
                'clock_handling', 'self_service_time', 'hours_for_pay')
-_LOCAL_PAY = ('pay_closing_day', 'pay_change_alert', 'other_name_account')
+_LOCAL_PAY = ('pay_closing_day', 'pay_change_alert', 'other_name_account',
+              'tax_year_start', 'normal_days', 'pay_month_dates')
 _LOCAL_ANSWERS = ('approval_holders', 'approval_cover', *_LOCAL_TIME, *_LOCAL_PAY)
 
 
