@@ -42,7 +42,7 @@ async function run(kit) {
   await kit.step({
     en: 'Tap Payslips at the bottom of the screen.',
     vi: 'Chạm Phiếu lương ở cuối màn hình.',
-    id: 'Ketuk Payslips di bagian bawah layar.',
+    id: 'Ketuk Slip gaji di bagian bawah layar.',
   });
   await kit.tap(payslips);
   if (!await kit.check('Three payslips in the list', async () => {
@@ -52,11 +52,11 @@ async function run(kit) {
     return true;
   })) return;
 
-  // pb_me_portal/i18n/vi_VN.po: Payslips, Show amounts, View, Net pay, Download PDF.
+  // pb_me_portal/i18n/{vi_VN,id_ID}.po: Payslips, Show amounts, View, Net pay, Download PDF.
   await kit.step({
     en: 'On a phone your pay is hidden. Tap Show amounts to see it.',
     vi: 'Trên điện thoại, số tiền được ẩn. Chạm Hiện số tiền để xem.',
-    id: 'Di ponsel, jumlah gaji disembunyikan. Ketuk Show amounts untuk melihatnya.',
+    id: 'Di ponsel, jumlah gaji disembunyikan. Ketuk Tampilkan jumlah untuk melihatnya.',
   });
   if (!await kit.check('Phone starts with the newest net amount hidden', async () => {
     await show.waitFor({ timeout: 4000 });
@@ -72,20 +72,17 @@ async function run(kit) {
   await kit.step({
     en: 'Tap View to open the payslip for that month.',
     vi: 'Chạm Chế độ xem ở tháng bạn muốn mở.',
-    id: 'Ketuk View pada bulan yang ingin Anda buka.',
+    id: 'Ketuk Tampilan pada bulan yang ingin Anda buka.',
   });
   await kit.tap(view);
 
   await kit.step({
     en: 'Here you see what you earned, what was taken off, and your net pay.',
     vi: 'Ở đây bạn thấy các khoản được trả, các khoản bị trừ và Lương thực nhận.',
-    id: 'Di sini Anda melihat penghasilan, potongan, dan Net pay.',
+    id: 'Di sini Anda melihat penghasilan, potongan, dan Gaji bersih.',
   });
-  // portal_templates.xml:844–850, 858–860. The practice category and line
-  // are both named Basic salary in the seed.
-  const basic = page.locator('.pbme-lines .pbme-line--BASIC').filter({
-    has: page.getByText('Basic salary', { exact: true }),
-  });
+  // pb_me_portal/views/portal_templates.xml:845–851, 858–861. The row class uses the category code.
+  const basic = page.locator('.pbme-lines .pbme-line--BASIC');
   const detailNet = page.locator('.pbme-netcard-v[data-pbme-amount] .pbme-amount-real');
   if (!await kit.check('Payslip detail shows basic salary and net pay', async () => {
     await checkAmount(kit, basic.locator('[data-pbme-amount] .pbme-amount-real'), '18000000');
@@ -98,7 +95,7 @@ async function run(kit) {
   await kit.step({
     en: 'Tap Download PDF to save a copy.',
     vi: 'Chạm Tải xuống bản PDF để lưu một bản.',
-    id: 'Ketuk Download PDF untuk mengunduh salinannya.',
+    id: 'Ketuk Unduh PDF untuk menyimpan salinannya.',
   });
   // portal_templates.xml:857, 863. Show the control and fetch its URL in
   // the signed-in session so the recording stays on the payslip.

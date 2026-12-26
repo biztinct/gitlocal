@@ -1,4 +1,4 @@
-const { people, isoDate } = require('./common');
+const { people, isoDate, nextWeekday } = require('./common');
 
 const meta = {
   key: 'time.fix-a-clock-time', group: 'Time', set: 1, role: 'employee',
@@ -17,51 +17,55 @@ const meta = {
 
 async function run(kit, { t }) {
   const page = kit.page;
-  const today = new Date(isoDate());
-  const weekday = today.getUTCDay() || 7;
-  const back = weekday === 1 ? 3 : weekday === 7 ? 2 : 1;
-  const missing = isoDate(-back);
-  const dayIndex = (new Date(missing).getUTCDay() + 6) % 7;
-  const week = isoDate(-back - dayIndex);
-  const lastWeek = back >= weekday;
+  // seed/seed.py:121–130, 768–782. Fix the last working day before today.
+  // On Monday, Home counts today's empty shift, but the correction is for last Friday.
+  const weekday = new Date(isoDate()).getUTCDay() || 7;
+  const isMonday = weekday === 1;
+  const weekOffset = isMonday ? -1 : 0;
+  const fixWeekday = isMonday ? 5 : Math.min(weekday - 1, 5);
+  const missing = nextWeekday(fixWeekday, weekOffset);
+  const week = nextWeekday(1, weekOffset);
   const path = '/my/work/timesheet';
-  // pb_me_portal/views/portal_templates.xml:276–281, URL from
-  // pb_me_portal/models/pb_me_home.py:801–806.
+  // pb_me_portal/views/portal_templates.xml:276–282, 628–631, URL from
+  // pb_me_portal/models/pb_me_home.py:806–810.
   const need = page.locator(`[data-pbme-slot="needs"] a[href$="${path}"]`);
   // pb_ess_workforce/views/portal_templates.xml:269–271, 286–303, 320–327.
   const previous = page.locator(`.pbew-weeknav a[href$="${path}?week=${week}"]`);
-  const row = page.locator('.pbew-wk tbody tr').nth(dayIndex);
+  const row = page.locator('.pbew-wk tbody tr').nth(fixWeekday - 1);
   const fixLink = row.locator(`a[href="#fix-${missing}"]`);
   const form = page.locator(`form[action$="${path}/fix"]`);
 
-  // pb_me_portal/i18n/vi_VN.po: Home, Needs you, Timesheet.
+  // pb_me_portal/i18n/{vi_VN,id_ID}.po: Home, Needs you, Timesheet.
   await kit.step({
     en: 'On Home, look under Needs you. Tap the line about your timesheet.',
     vi: 'Trên Trang chủ, xem mục Đang chờ bạn. Chạm dòng về Bảng công.',
-    id: 'Di Home, lihat bagian Needs you. Ketuk baris tentang timesheet Anda.',
+    id: 'Di Beranda, lihat bagian Perlu tindakan Anda. Ketuk baris tentang lembar waktu Anda.',
   });
-  if (!await kit.check('Home has a Needs you link for missing clock time', async () => {
+  if (!await kit.check('Home shows one missing day this week', async () => {
     await need.waitFor({ timeout: 4000 });
+    const summary = await kit.text(need.locator('.pbme-need-body b'));
+    if (!/\b1\b/.test(summary)) throw new Error(`Expected one missing day, saw "${summary}"`);
     return true;
   })) return;
   await kit.tap(need);
   await form.waitFor({ timeout: 4000 });
 
-  // pb_ess_workforce/i18n/vi_VN.po: Previous week, My Timesheet, Request a fix.
-  if (lastWeek) {
+  // pb_ess_workforce/i18n/{vi_VN,id_ID}.po: Previous week, My Timesheet, Request a fix.
+  if (isMonday) {
     await kit.step({
-      en: 'The missing day was last week. Tap Previous week.',
-      vi: 'Ngày thiếu giờ chấm công nằm ở tuần trước. Chạm Tuần trước.',
-      id: 'Jam absen yang hilang ada di minggu lalu. Ketuk Previous week.',
+      en: 'To fix last Friday, tap Previous week.',
+      vi: 'Để sửa giờ chấm công thứ Sáu tuần trước, chạm Tuần trước.',
+      id: 'Untuk memperbaiki jam absen Jumat lalu, ketuk Minggu sebelumnya.',
     });
     await kit.tap(previous);
-    await form.waitFor({ timeout: 4000 });
   }
+  // pb_ess_workforce/views/portal_templates.xml:320–322. Wait for the selected week before reading its rows.
+  await form.locator(`input[name="week"][value="${week}"]`).waitFor({ state: 'attached', timeout: 4000 });
 
   await kit.step({
     en: 'This is your timesheet. One day has no clock time.',
     vi: 'Đây là Bảng chấm công của tôi. Có một ngày thiếu giờ chấm công.',
-    id: 'Ini My Timesheet Anda. Ada satu hari tanpa jam absen.',
+    id: 'Ini halaman Catatan waktu saya. Ada satu hari tanpa jam absen.',
   });
   if (!await kit.check('The seeded day has scheduled hours and no worked hours', async () => {
     if (!await fixLink.isVisible()) throw new Error(`Expected a fix link for ${missing}`);
@@ -77,7 +81,7 @@ async function run(kit, { t }) {
   await kit.step({
     en: 'Go to Request a fix and choose that day.',
     vi: 'Đến phần Yêu cầu điều chỉnh và chọn ngày đó.',
-    id: 'Buka bagian Request a fix, lalu pilih hari itu.',
+    id: 'Buka bagian Minta perbaikan, lalu pilih hari itu.',
   });
   const day = form.locator('select[name="day"]');
   await kit.highlight(day);
@@ -88,7 +92,7 @@ async function run(kit, { t }) {
     vi: 'Chọn giờ bạn bắt đầu và giờ bạn kết thúc.',
     id: 'Pilih jam Anda mulai dan selesai bekerja.',
   });
-  // portal_templates.xml:336–350. Select by value in either screen language.
+  // portal_templates.xml:336–350. Select by value in all three languages.
   for (const [punch, hour, period] of [['check_in', '8', 'AM'], ['check_out', '5', 'PM']]) {
     for (const [part, value] of [['h', hour], ['m', '00'], ['ap', period]]) {
       const field = form.locator(`select[name="${punch}_${part}"]`);
@@ -102,18 +106,20 @@ async function run(kit, { t }) {
     vi: 'Viết ngắn gọn chuyện đã xảy ra.',
     id: 'Tulis singkat apa yang terjadi.',
   });
-  await kit.fill(form.locator('textarea[name="reason"]'), t('I forgot to clock in.', 'Tôi quên chấm công vào ca.'));
+  // pb_ess_workforce/views/portal_templates.xml:353–355.
+  await kit.fill(form.locator('textarea[name="reason"]'),
+    t('I forgot to clock in.', 'Tôi quên chấm công vào ca.', 'Saya lupa absen masuk.'));
 
   // portal_templates.xml:354–358. Lan reports to Minh, who has an active login.
-  // pb_ess_workforce/i18n/vi_VN.po: Send to my manager.
+  // pb_ess_workforce/i18n/{vi_VN,id_ID}.po: Send to my manager.
   await kit.step({
     en: 'Tap Send to my manager.',
     vi: 'Chạm Gửi cho quản lý.',
-    id: 'Ketuk Send to my manager.',
+    id: 'Ketuk Kirim ke atasan saya.',
   });
   const submit = form.locator('button[type="submit"]');
-  if (!await kit.check('The request goes to the manager', async () => {
-    const expected = t('Send to my manager', 'Gửi cho quản lý');
+  if (!await kit.check('The submit button names the manager', async () => {
+    const expected = t('Send to my manager', 'Gửi cho quản lý', 'Kirim ke atasan saya');
     const actual = await kit.text(submit);
     if (actual !== expected) throw new Error(`Expected "${expected}", saw "${actual}"`);
     return true;
@@ -138,11 +144,12 @@ async function run(kit, { t }) {
     id: 'Selesai. Atasan Anda akan memeriksanya. Jam absen diperbaiki setelah disetujui.',
   });
   // portal_templates.xml:129–131, 299–300. The flash text comes from
-  // pb_ess_workforce/controllers/portal.py:66 and i18n/vi_VN.po.
+  // pb_ess_workforce/controllers/portal.py:66 and i18n/{vi_VN,id_ID}.po.
   if (!await kit.check('Success message and waiting fix on the same day', async () => {
     const flash = page.locator('.pbew-flash');
     const expected = t('Your fix request was sent for approval.',
-      'Yêu cầu điều chỉnh của bạn đã được gửi để chờ duyệt.');
+      'Yêu cầu điều chỉnh của bạn đã được gửi để chờ duyệt.',
+      'Permintaan perbaikan Anda telah dikirim untuk disetujui.');
     const actual = await kit.text(flash);
     if (actual !== expected) throw new Error(`Expected "${expected}", saw "${actual}"`);
     const badge = row.locator('.pbme-badge--submitted');

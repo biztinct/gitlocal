@@ -1,6 +1,7 @@
 const fs = require('node:fs');
 const path = require('node:path');
 const cfg = require('./config');
+const { caseKeys, loadCase } = require('./scenarios');
 
 function recording(key, lang) {
   const file = path.join(cfg.outRoot, key, lang, 'run.json');
@@ -11,6 +12,8 @@ function recording(key, lang) {
   const stem = `${key}.${lang}`;
   return {
     file: `${run?.passed === false ? 'FAILED-' : ''}${stem}.mp4`,
+    silent: run?.voice ? `${stem}.silent.mp4` : null,
+    voice: run?.voice ?? null,
     subs: Object.fromEntries(cfg.subs[lang].map(sub => [sub, `${stem}.${sub}.vtt`])),
     seconds: run?.seconds ?? null, chapters: run?.chapters ?? [], passed: run?.passed ?? null, unchecked: run?.unchecked ?? [],
     recordedAt: run?.recordedAt ?? null, commit: run?.commit ?? null,
@@ -18,12 +21,8 @@ function recording(key, lang) {
 }
 
 const catalog = [];
-for (const file of fs.readdirSync(path.join(__dirname, 'cases')).sort()) {
-  if (!file.endsWith('.js') || file === 'common.js') continue;
-  const { key, group, set, role, title, ask, pages } = require('./cases/' + file).meta;
-  if (cfg.brandWord.test(JSON.stringify([title, ask]))) {
-    throw new Error(`Expected unbranded title and search phrases, saw a forbidden word in ${key}`);
-  }
+for (const key of caseKeys()) {
+  const { group, set, role, title, ask, pages } = loadCase(key).meta;
   const langs = Object.fromEntries(Object.keys(cfg.langs).map(lang => [lang, recording(key, lang)]));
   catalog.push({ key, group, set, role, title, ask, pages, langs });
 }

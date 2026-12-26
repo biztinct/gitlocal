@@ -20,14 +20,14 @@ async function run(kit, { t }) {
   const from = nextWeekday(1, 2);
   const to = nextWeekday(3, 2);
   const balance = 9;
-  // The practice type is named in English even when the page is translated.
-  const annual = t(/^Annual leave$/i, /^(Annual leave|Nghỉ phép năm|Phép năm)$/i);
+  // seed/seed.py:63–65, 413–418 translates the practice leave type in each language.
+  const annual = t(/^Annual leave$/i, /^Nghỉ phép năm$/i, /^Cuti tahunan$/i);
   const form = page.locator('form[data-pbew-leave-form]');
 
   await kit.step({
     en: 'Tap Leave at the bottom of the screen.',
     vi: 'Chạm Nghỉ phép ở cuối màn hình.',
-    id: 'Ketuk Leave di bagian bawah layar.',
+    id: 'Ketuk Cuti di bagian bawah layar.',
   });
   await kit.tap(tabs(page).leave);
   await form.waitFor();
@@ -54,7 +54,7 @@ async function run(kit, { t }) {
   await kit.step({
     en: 'Go to Request time off. Choose the type of leave.',
     vi: 'Đến phần Xin nghỉ phép. Chọn loại nghỉ.',
-    id: 'Buka Request time off. Pilih jenis cuti.',
+    id: 'Buka Ajukan cuti. Pilih jenis cuti.',
   });
   await kit.scrollTo(page.locator('#pbew-ask > .pbme-card-title'));
   const kind = form.locator('label:has(input[name="type_id"])').filter({
@@ -115,7 +115,7 @@ async function run(kit, { t }) {
   await kit.step({
     en: 'Tap Send for approval.',
     vi: 'Chạm Gửi duyệt.',
-    id: 'Ketuk Send for approval.',
+    id: 'Ketuk Kirim untuk persetujuan.',
   });
   const sent = page.waitForEvent('framenavigated', frame => frame === page.mainFrame()).catch(() => null);
   await kit.tap(form.locator('[data-pbew-send]'));
@@ -125,7 +125,7 @@ async function run(kit, { t }) {
   await kit.step({
     en: 'Done. Your request is under My requests, waiting for approval.',
     vi: 'Xong. Đơn của bạn nằm trong Đơn của tôi, đang chờ duyệt.',
-    id: 'Selesai. Permintaan Anda ada di My requests dan menunggu persetujuan.',
+    id: 'Selesai. Pengajuan cuti Anda ada di Pengajuan saya dan menunggu persetujuan.',
   });
   await kit.check('Dates and waiting state in My requests', async () => {
     const rows = page.locator('.pbew-lvlist [data-pbew-leave]');
@@ -136,7 +136,7 @@ async function run(kit, { t }) {
     }
     await kit.scrollTo(row);
     const state = await kit.text(row.locator('.pbme-badge--confirm'));
-    const waiting = t('Waiting approval', 'Chờ duyệt');
+    const waiting = t('Waiting approval', 'Chờ duyệt', 'Menunggu persetujuan');
     if (state.toLowerCase() !== waiting.toLowerCase()) {
       throw new Error(`Expected "${waiting}" on ${from} to ${to}, saw "${state}"`);
     }
@@ -144,7 +144,7 @@ async function run(kit, { t }) {
   });
   await kit.check('Still on My Leave', async () => {
     const actual = new URL(page.url()).pathname;
-    if (!/^\/(vi\/)?my\/work\/leave\/?$/.test(actual)) throw new Error(`Expected /my/work/leave, saw ${actual}`);
+    if (!/^\/(?:(?:vi|id)\/)?my\/work\/leave\/?$/.test(actual)) throw new Error(`Expected /my/work/leave, saw ${actual}`);
     return true;
   });
   await kit.hold(4000);

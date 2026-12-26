@@ -1,0 +1,75 @@
+const { nextWeekday, people, tabs } = require('./common');
+
+const meta = {
+  key: 'time.see-and-confirm-shifts', group: 'Time', set: 1, role: 'employee',
+  title: { en: 'See and confirm your shifts', vi: 'Xem và xác nhận ca làm', id: 'Melihat dan mengonfirmasi giliran kerja' },
+  ask: {
+    en: ['see my shifts', 'confirm next week', 'check my schedule'],
+    vi: ['xem ca làm', 'xác nhận ca tuần tới', 'xem lịch làm việc'],
+    id: ['lihat giliran kerja', 'konfirmasi jadwal minggu depan', 'cek jadwal kerja'],
+  },
+  pages: ['/my/more', '/my/work/schedule'], login: people.employee.login,
+};
+
+async function run(kit) {
+  const page = kit.page;
+  // pb_me_portal_website/views/pbme_chrome.xml:59–63, tab from pb_me_portal/models/pb_me_home.py:275.
+  const more = tabs(page).more;
+  // pb_ess_workforce/views/portal_templates.xml:75–80 and pb_me_portal/views/portal_templates.xml:192–198.
+  const schedule = page.locator('[data-pbme-group] a[href$="/my/work/schedule"]');
+  // pb_ess_workforce/views/portal_templates.xml:186–229. Default view starts on the current Monday.
+  const week = page.locator('.pbew-week').nth(1);
+  const form = week.locator('form[action$="/my/work/schedule/ack"]').filter({
+    has: page.locator(`[name="week_start"][value="${nextWeekday(1)}"]`),
+  });
+  const shifts = week.locator('.pbew-shift');
+  const confirmed = shifts.and(page.locator('.pbew-shift--acked'));
+
+  await kit.step({ en: 'Tap More.', vi: 'Chạm Khác.', id: 'Ketuk Lainnya.' });
+  await kit.tap(more);
+
+  await kit.step({
+    en: 'Open My Schedule.',
+    vi: 'Mở Lịch làm việc của tôi.',
+    id: 'Buka Jadwal saya.',
+  });
+  await kit.tap(schedule);
+
+  await kit.step({
+    en: 'Check your start and finish times for next week.',
+    vi: 'Xem giờ bắt đầu và kết thúc các ca tuần tới.',
+    id: 'Periksa jam mulai dan selesai kerja untuk minggu depan.',
+  });
+  if (!await kit.check('Next week has five shifts from eight in the morning to five in the afternoon', async () => {
+    await form.waitFor();
+    const times = await shifts.locator('.pbew-shift__t').allInnerTexts();
+    if (times.length !== 5 || !times.every(time => time.trim() === '08:00 AM – 05:00 PM') ||
+        await confirmed.count() !== 0) {
+      throw new Error(`Expected five unconfirmed day shifts, saw ${times}`);
+    }
+    await kit.scrollTo(shifts.first());
+    return true;
+  })) return;
+
+  await kit.step({
+    en: 'Use the button above next week to confirm all five shifts.',
+    vi: 'Chạm nút ở đầu phần tuần tới để xác nhận cả năm ca.',
+    id: 'Ketuk tombol di atas jadwal minggu depan untuk mengonfirmasi kelima giliran kerja.',
+  });
+  await kit.tap(form.locator('button[type="submit"]'));
+
+  await kit.step({
+    en: 'Now you can see that all five shifts are confirmed.',
+    vi: 'Bây giờ bạn thấy cả năm ca đã được xác nhận.',
+    id: 'Sekarang kelima giliran kerja sudah dikonfirmasi.',
+  });
+  await kit.check('The five shifts stay confirmed after reload', async () => {
+    await confirmed.first().waitFor();
+    await page.reload({ waitUntil: 'domcontentloaded' });
+    await confirmed.first().waitFor();
+    await kit.scrollTo(week.locator('.pbew-week__h > .pbew-chip--ok'));
+    return await shifts.count() === 5 && await confirmed.count() === 5 && await form.count() === 0;
+  });
+}
+
+module.exports = { meta, run };
