@@ -1,0 +1,98 @@
+<odoo>
+  <record id="area_plat" model="pb.cs.area">
+    <field name="name">Your workspace</field>
+    <field name="description">Set by Payobook, with your input</field>
+    <field name="sequence">10</field>
+    <field name="icon">shield</field>
+    <field name="fixed" eval="True" />
+    <field name="selected_by_default" eval="True" />
+  </record>
+  <record id="area_co" model="pb.cs.area">
+    <field name="name">Company and look</field>
+    <field name="description">Name, logo, colours</field>
+    <field name="sequence">20</field>
+    <field name="icon">building</field>
+    <field name="fixed" eval="True" />
+    <field name="selected_by_default" eval="True" />
+  </record>
+  <record id="area_ppl" model="pb.cs.area">
+    <field name="name">People and jobs</field>
+    <field name="description">Jobs, sites, who runs what</field>
+    <field name="sequence">30</field>
+    <field name="icon">users</field>
+    <field name="fixed" eval="True" />
+    <field name="selected_by_default" eval="True" />
+  </record>
+  <record id="area_pay" model="pb.cs.area">
+    <field name="name">Payroll</field>
+    <field name="description">Pay day, allowances, payslip</field>
+    <field name="sequence">40</field>
+    <field name="icon">banknote</field>
+    <field name="fixed" eval="False" />
+    <field name="selected_by_default" eval="True" />
+  </record>
+  <record id="area_time" model="pb.cs.area">
+    <field name="name">Shifts and attendance</field>
+    <field name="description">Shifts, late and overtime rules</field>
+    <field name="sequence">50</field>
+    <field name="icon">clock</field>
+    <field name="fixed" eval="False" />
+    <field name="selected_by_default" eval="True" />
+  </record>
+  <record id="area_leave" model="pb.cs.area">
+    <field name="name">Time off</field>
+    <field name="description">Kinds of leave, days a year</field>
+    <field name="sequence">60</field>
+    <field name="icon">calendar</field>
+    <field name="fixed" eval="False" />
+    <field name="selected_by_default" eval="True" />
+  </record>
+  <record id="area_claims" model="pb.cs.area">
+    <field name="name">Claims and travel</field>
+    <field name="description">What can be claimed, limits</field>
+    <field name="sequence">70</field>
+    <field name="icon">fileText</field>
+    <field name="fixed" eval="False" />
+    <field name="selected_by_default" eval="True" />
+  </record>
+  <record id="area_hire" model="pb.cs.area">
+    <field name="name">Hiring</field>
+    <field name="description">Stages, forms, offer letter</field>
+    <field name="sequence">80</field>
+    <field name="icon">briefcase</field>
+    <field name="fixed" eval="False" />
+    <field name="selected_by_default" eval="False" />
+  </record>
+  <record id="area_talent" model="pb.cs.area">
+    <field name="name">Reviews and goals</field>
+    <field name="description">Review cycle, rating scale</field>
+    <field name="sequence">90</field>
+    <field name="icon">target</field>
+    <field name="fixed" eval="False" />
+    <field name="selected_by_default" eval="False" />
+  </record>
+  <record id="area_learn" model="pb.cs.area">
+    <field name="name">Learning</field>
+    <field name="description">Must-do courses</field>
+    <field name="sequence">100</field>
+    <field name="icon">graduationCap</field>
+    <field name="fixed" eval="False" />
+    <field name="selected_by_default" eval="False" />
+  </record>
+  <record id="area_connected" model="pb.cs.area">
+    <field name="name">Connected systems and reports</field>
+    <field name="description">Files, connections and reports</field>
+    <field name="sequence">110</field>
+    <field name="icon">link</field>
+    <field name="fixed" eval="False" />
+    <field name="selected_by_default" eval="False" />
+  </record>
+  <record id="area_approvals" model="pb.cs.area">
+    <field name="name">Who approves what</field>
+    <field name="description">People who check and agree requests</field>
+    <field name="sequence">120</field>
+    <field name="icon">shield</field>
+    <field name="fixed" eval="False" />
+    <field name="selected_by_default" eval="True" />
+  </record>
+</odoo>

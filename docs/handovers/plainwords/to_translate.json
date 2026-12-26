@@ -1,0 +1,3096 @@
+[
+ {
+  "id": "chrome:fhChanges",
+  "where": "docs/tutorial_poc/author/data.js · I18N · fhChanges (edit by hand)",
+  "en": "What it changes",
+  "old_vi": "Nó ảnh hưởng đến gì",
+  "reason": "new"
+ },
+ {
+  "id": "chrome:fhDo",
+  "where": "docs/tutorial_poc/author/data.js · I18N · fhDo (edit by hand)",
+  "en": "What to do",
+  "old_vi": "Cần làm gì",
+  "reason": "new"
+ },
+ {
+  "id": "chrome:fhExample",
+  "where": "docs/tutorial_poc/author/data.js · I18N · fhExample (edit by hand)",
+  "en": "Example",
+  "old_vi": "Ví dụ",
+  "reason": "new"
+ },
+ {
+  "id": "chrome:fhFilled",
+  "where": "docs/tutorial_poc/author/data.js · I18N · fhFilled (edit by hand)",
+  "en": "Filled in: {v}",
+  "old_vi": "Đã điền: {v}",
+  "reason": "new"
+ },
+ {
+  "id": "chrome:fhGotIt",
+  "where": "docs/tutorial_poc/author/data.js · I18N · fhGotIt (edit by hand)",
+  "en": "Got it",
+  "old_vi": "Đã hiểu",
+  "reason": "new"
+ },
+ {
+  "id": "chrome:fhHideAll",
+  "where": "docs/tutorial_poc/author/data.js · I18N · fhHideAll (edit by hand)",
+  "en": "Hide field help",
+  "old_vi": "Ẩn trợ giúp các trường",
+  "reason": "new"
+ },
+ {
+  "id": "chrome:fhHint",
+  "where": "docs/tutorial_poc/author/data.js · I18N · fhHint (edit by hand)",
+  "en": "Labels with a dotted line have help. Point at one.",
+  "old_vi": "Nhãn nào có gạch chấm bên dưới là có trợ giúp. Hãy trỏ vào một nhãn.",
+  "reason": "new"
+ },
+ {
+  "id": "chrome:fhKeepOpen",
+  "where": "docs/tutorial_poc/author/data.js · I18N · fhKeepOpen (edit by hand)",
+  "en": "Keep open",
+  "old_vi": "Giữ mở",
+  "reason": "new"
+ },
+ {
+  "id": "chrome:fhKnow",
+  "where": "docs/tutorial_poc/author/data.js · I18N · fhKnow (edit by hand)",
+  "en": "Good to know",
+  "old_vi": "Nên biết",
+  "reason": "new"
+ },
+ {
+  "id": "chrome:fhMistake",
+  "where": "docs/tutorial_poc/author/data.js · I18N · fhMistake (edit by hand)",
+  "en": "Common mistake",
+  "old_vi": "Lỗi hay gặp",
+  "reason": "new"
+ },
+ {
+  "id": "chrome:fhNext",
+  "where": "docs/tutorial_poc/author/data.js · I18N · fhNext (edit by hand)",
+  "en": "Next field",
+  "old_vi": "Trường sau",
+  "reason": "new"
+ },
+ {
+  "id": "chrome:fhPrev",
+  "where": "docs/tutorial_poc/author/data.js · I18N · fhPrev (edit by hand)",
+  "en": "Previous field",
+  "old_vi": "Trường trước",
+  "reason": "new"
+ },
+ {
+  "id": "chrome:fhShowAll",
+  "where": "docs/tutorial_poc/author/data.js · I18N · fhShowAll (edit by hand)",
+  "en": "Show field help",
+  "old_vi": "Hiện trợ giúp các trường",
+  "reason": "new"
+ },
+ {
+  "id": "chrome:fhUseExample",
+  "where": "docs/tutorial_poc/author/data.js · I18N · fhUseExample (edit by hand)",
+  "en": "Use the example",
+  "old_vi": "Dùng ví dụ này",
+  "reason": "new"
+ },
+ {
+  "id": "chrome:fhWhatIsThis",
+  "where": "docs/tutorial_poc/author/data.js · I18N · fhWhatIsThis (edit by hand)",
+  "en": "What is this?",
+  "old_vi": "Đây là gì?",
+  "reason": "new"
+ },
+ {
+  "id": "chrome:fhWhere",
+  "where": "docs/tutorial_poc/author/data.js · I18N · fhWhere (edit by hand)",
+  "en": "Where it comes from",
+  "old_vi": "Lấy từ đâu",
+  "reason": "new"
+ },
+ {
+  "id": "data:lessons.L1.goal",
+  "where": "docs/tutorial_poc/author/data.js · lessons.L1.goal",
+  "en": "Make one month of pay for one group of staff, as drafts, and know exactly what you have done and what you have not done yet.",
+  "old_vi": "Tạo phiếu lương nháp của một tháng cho một chương trình lương, và biết chính xác bạn vừa làm gì và chưa làm gì.",
+  "reason": "en_changed"
+ },
+ {
+  "id": "data:lessons.L1.quiz.options[0].explanation",
+  "where": "docs/tutorial_poc/author/data.js · lessons.L1.quiz.options[0].explanation",
+  "en": "Let's rethink that. Net pay is worked out from the figures behind it. If you type over it, the payslip no longer matches those figures. The next time the pay is worked out, your change is quietly lost.",
+  "old_vi": "Hãy nghĩ lại một chút. Sửa kết quả làm đứt vết dữ liệu. Phiếu lương không còn khớp với dữ liệu phía sau, và lần tính lại kế tiếp âm thầm xoá sửa đổi của bạn.",
+  "reason": "en_changed"
+ },
+ {
+  "id": "data:lessons.L1.quiz.options[0].text",
+  "where": "docs/tutorial_poc/author/data.js · lessons.L1.quiz.options[0].text",
+  "en": "Type the right net pay straight onto the payslip",
+  "old_vi": "Sửa thẳng số thực nhận trên phiếu lương",
+  "reason": "en_changed"
+ },
+ {
+  "id": "data:lessons.L1.quiz.options[1].explanation",
+  "where": "docs/tutorial_poc/author/data.js · lessons.L1.quiz.options[1].explanation",
+  "en": "Exactly. This is what drafts are for. Fix the figure, then compute again. Every line that depends on it, such as gross pay, tax and net pay, corrects itself.",
+  "old_vi": "Chính xác. Bản nháp sinh ra để làm việc đó. Sửa đầu vào, rồi tính lại. Mọi dòng phụ thuộc vào nó — tổng thu nhập, thuế, thực nhận — tự đúng theo.",
+  "reason": "en_changed"
+ },
+ {
+  "id": "data:lessons.L1.quiz.options[1].text",
+  "where": "docs/tutorial_poc/author/data.js · lessons.L1.quiz.options[1].text",
+  "en": "Fix the overtime figure, then compute the draft again",
+  "old_vi": "Sửa dữ liệu tăng ca, rồi tính lại bản nháp",
+  "reason": "en_changed"
+ },
+ {
+  "id": "data:lessons.L1.quiz.options[2].explanation",
+  "where": "docs/tutorial_poc/author/data.js · lessons.L1.quiz.options[2].explanation",
+  "en": "Let's rethink that. A thirty-second fix becomes a correction in next month's pay. And the person is paid the wrong amount today, which is the part they will remember.",
+  "old_vi": "Hãy nghĩ lại một chút. Việc đó biến một sửa đổi ba mươi giây thành một dòng hồi tố tháng sau — và một nhân viên bị trả sai ngay hôm nay, đó mới là điều họ nhớ.",
+  "reason": "en_changed"
+ },
+ {
+  "id": "data:lessons.L1.quiz.options[2].text",
+  "where": "docs/tutorial_poc/author/data.js · lessons.L1.quiz.options[2].text",
+  "en": "Submit for approval now and fix it next month",
+  "old_vi": "Cứ gửi phê duyệt, tháng sau sửa",
+  "reason": "en_changed"
+ },
+ {
+  "id": "data:lessons.L1.quiz.question",
+  "where": "docs/tutorial_poc/author/data.js · lessons.L1.quiz.question",
+  "en": "You computed December. Then you see that one person's overtime in your file is wrong. The pay run is still a Draft. What is the safest next step?",
+  "old_vi": "Bạn đã tính lương tháng 7, rồi phát hiện dữ liệu tăng ca của một nhân viên bị sai. Đợt lương vẫn là bản nháp. Bước an toàn nhất là gì?",
+  "reason": "en_changed"
+ },
+ {
+  "id": "data:lessons.L1.steps[0].affects",
+  "where": "docs/tutorial_poc/author/data.js · lessons.L1.steps[0].affects",
+  "en": "Nobody is paid on this screen. The money only goes out later, after the people who check payroll have said yes. The Pay data step only appears when your group needs this month's figures, for example from a spreadsheet.",
+  "old_vi": "Ở đây chưa có gì được chi. Bước Dữ liệu lương chỉ xuất hiện khi chương trình lương đọc một bảng tính.",
+  "reason": "en_changed"
+ },
+ {
+  "id": "data:lessons.L1.steps[0].eg",
+  "where": "docs/tutorial_poc/author/data.js · lessons.L1.steps[0].eg",
+  "en": "It is 26 December 2026. You choose the group Vietnam office staff and the month of December. The system makes 48 draft payslips, one for each person in the group. Nobody has been paid yet.",
+  "old_vi": "",
+  "reason": "no_vi"
+ },
+ {
+  "id": "data:lessons.L1.steps[0].kicker",
+  "where": "docs/tutorial_poc/author/data.js · lessons.L1.steps[0].kicker",
+  "en": "What this screen is for",
+  "old_vi": "Là gì & vì sao",
+  "reason": "en_changed"
+ },
+ {
+  "id": "data:lessons.L1.steps[0].look",
+  "where": "docs/tutorial_poc/author/data.js · lessons.L1.steps[0].look",
+  "en": "Look at the steps along the top: Select period, Pay data, Compute and Review exceptions. You go through them from left to right.",
+  "old_vi": "Các bước ở trên cùng: Chọn kỳ lương, Dữ liệu lương, Tính lương, Soát ngoại lệ.",
+  "reason": "en_changed"
+ },
+ {
+  "id": "data:lessons.L1.steps[0].means",
+  "where": "docs/tutorial_poc/author/data.js · lessons.L1.steps[0].means",
+  "en": "Here you choose one group of staff and one month. The system works out the pay of every person in that group. It writes each person's pay on a draft payslip. A payslip is the page that shows one person's pay. A draft is one you can still change.",
+  "old_vi": "Lương › Chạy lương nhận một chương trình lương và một tháng, rồi tính phiếu lương nháp cho mọi người mà chương trình đó trả.",
+  "reason": "en_changed"
+ },
+ {
+  "id": "data:lessons.L1.steps[0].title",
+  "where": "docs/tutorial_poc/author/data.js · lessons.L1.steps[0].title",
+  "en": "This screen makes one month of pay",
+  "old_vi": "Tab này tạo ra một tháng lương",
+  "reason": "en_changed"
+ },
+ {
+  "id": "data:lessons.L1.steps[1].kicker",
+  "where": "docs/tutorial_poc/author/data.js · lessons.L1.steps[1].kicker",
+  "en": "Step 1 · Who",
+  "old_vi": "Bước 1",
+  "reason": "en_changed"
+ },
+ {
+  "id": "data:lessons.L1.steps[1].look",
+  "where": "docs/tutorial_poc/author/data.js · lessons.L1.steps[1].look",
+  "en": "Look at the box called Payroll scheme. When you open it, the groups are sorted by kind: End of month, Regular payroll, Mid-month advance and Final settlement.",
+  "old_vi": "Ô Chương trình lương, nhóm theo loại: Cuối tháng, Kỳ lương thường, Tạm ứng giữa tháng, Quyết toán thôi việc.",
+  "reason": "en_changed"
+ },
+ {
+  "id": "data:lessons.L1.steps[1].press",
+  "where": "docs/tutorial_poc/author/data.js · lessons.L1.steps[1].press",
+  "en": "The box, then the group you want to pay this time.",
+  "old_vi": "Ô đó, rồi chọn chương trình lương bạn định trả.",
+  "reason": "en_changed"
+ },
+ {
+  "id": "data:lessons.L1.steps[1].tip",
+  "where": "docs/tutorial_poc/author/data.js · lessons.L1.steps[1].tip",
+  "en": "If this group already has a pay run for the same dates, the system says \"Payroll already exists\". It asks if it should clear that pay run and make it again. A pay run that is being checked, approved or paid is never cleared from here.",
+  "old_vi": "F&B đã có đợt lương tháng 7 — nó bị trả lại và đang chờ được sửa. Thêm một đợt nữa thì Payobook sẽ báo \"Payroll already exists\" (đã có bảng lương).",
+  "reason": "en_changed"
+ },
+ {
+  "id": "data:lessons.L1.steps[1].title",
+  "where": "docs/tutorial_poc/author/data.js · lessons.L1.steps[1].title",
+  "en": "Choose the group of staff first",
+  "old_vi": "Chọn chương trình lương trước tiên",
+  "reason": "en_changed"
+ },
+ {
+  "id": "data:lessons.L1.steps[2].affects",
+  "where": "docs/tutorial_poc/author/data.js · lessons.L1.steps[2].affects",
+  "en": "Check the dates before you compute. Every payslip is worked out for exactly these dates.",
+  "old_vi": "Đợt lương đã tính giữ nguyên ngày của nó, nên hãy đặt ngày trước khi tính.",
+  "reason": "en_changed"
+ },
+ {
+  "id": "data:lessons.L1.steps[2].eg",
+  "where": "docs/tutorial_poc/author/data.js · lessons.L1.steps[2].eg",
+  "en": "You are paying December 2026. From is 1 December 2026 and To is 31 December 2026. The batch name reads \"Vietnam office staff · December 2026\", so nobody can mix it up with another group or another month.",
+  "old_vi": "",
+  "reason": "no_vi"
+ },
+ {
+  "id": "data:lessons.L1.steps[2].kicker",
+  "where": "docs/tutorial_poc/author/data.js · lessons.L1.steps[2].kicker",
+  "en": "Step 1 · When",
+  "old_vi": "Bước 1",
+  "reason": "en_changed"
+ },
+ {
+  "id": "data:lessons.L1.steps[2].look",
+  "where": "docs/tutorial_poc/author/data.js · lessons.L1.steps[2].look",
+  "en": "Look at From, To and Batch name.",
+  "old_vi": "Từ, Đến và Tên đợt.",
+  "reason": "en_changed"
+ },
+ {
+  "id": "data:lessons.L1.steps[2].means",
+  "where": "docs/tutorial_poc/author/data.js · lessons.L1.steps[2].means",
+  "en": "From and To are the first and the last day you are paying for. Together they are called the pay period. Batch name is the name of this pay run. Everyone after you will look for the pay run by this name.",
+  "old_vi": "Kỳ lương là tháng đang được trả. Tên đợt là thứ mọi người sau bạn sẽ dùng để tìm.",
+  "reason": "en_changed"
+ },
+ {
+  "id": "data:lessons.L1.steps[2].press",
+  "where": "docs/tutorial_poc/author/data.js · lessons.L1.steps[2].press",
+  "en": "Batch name, and make sure it says the group and the month.",
+  "old_vi": "Tên đợt, và để nó nói rõ chương trình lương và tháng.",
+  "reason": "en_changed"
+ },
+ {
+  "id": "data:lessons.L1.steps[3].affects",
+  "where": "docs/tutorial_poc/author/data.js · lessons.L1.steps[3].affects",
+  "en": "Now is the easiest moment to fix a wrong choice, because nothing has been worked out yet. If the group needs this month's figures, the button says Review pay data. Otherwise it says Compute payslips.",
+  "old_vi": "Đây là lúc đổi chương trình lương rẻ nhất. Chương trình đọc bảng tính sẽ hiện nút Thêm dữ liệu lương thay cho Tính lương.",
+  "reason": "en_changed"
+ },
+ {
+  "id": "data:lessons.L1.steps[3].eg",
+  "where": "docs/tutorial_poc/author/data.js · lessons.L1.steps[3].eg",
+  "en": "The Scope box shows the company Payobook Logistics, the currency VND (Vietnamese đồng) and the scheme Vietnam office staff. You meant to pay the warehouse team. So you go back and choose Warehouse staff before anything is worked out.",
+  "old_vi": "",
+  "reason": "no_vi"
+ },
+ {
+  "id": "data:lessons.L1.steps[3].kicker",
+  "where": "docs/tutorial_poc/author/data.js · lessons.L1.steps[3].kicker",
+  "en": "Before you go on",
+  "old_vi": "Trước khi thao tác",
+  "reason": "en_changed"
+ },
+ {
+  "id": "data:lessons.L1.steps[3].look",
+  "where": "docs/tutorial_poc/author/data.js · lessons.L1.steps[3].look",
+  "en": "Look at the Scope box. It shows the company, the money the staff are paid in (Currency) and the Payroll scheme.",
+  "old_vi": "Phạm vi: công ty, tiền tệ và chương trình lương.",
+  "reason": "en_changed"
+ },
+ {
+  "id": "data:lessons.L1.steps[3].means",
+  "where": "docs/tutorial_poc/author/data.js · lessons.L1.steps[3].means",
+  "en": "Only the people in this group get a payslip. Everybody else in the company is left alone.",
+  "old_vi": "Chỉ những người thuộc chương trình lương này bị ảnh hưởng.",
+  "reason": "en_changed"
+ },
+ {
+  "id": "data:lessons.L1.steps[3].title",
+  "where": "docs/tutorial_poc/author/data.js · lessons.L1.steps[3].title",
+  "en": "Check the summary before you go on",
+  "old_vi": "Đọc phạm vi trước khi đi tiếp",
+  "reason": "en_changed"
+ },
+ {
+  "id": "data:lessons.L1.steps[4].affects",
+  "where": "docs/tutorial_poc/author/data.js · lessons.L1.steps[4].affects",
+  "en": "After the pay is worked out, press Review input changes. There you choose which new figures to keep for the months after, such as a pay rise. Keeping a figure may need someone's approval.",
+  "old_vi": "Chỉ đợt này không thay đổi gì trong Payobook ngoài người quản lý từ tệp: hợp với một khoản thưởng một lần hoặc một lần sửa.",
+  "reason": "en_changed"
+ },
+ {
+  "id": "data:lessons.L1.steps[4].eg",
+  "where": "docs/tutorial_poc/author/data.js · lessons.L1.steps[4].eg",
+  "en": "Ngọc did 10 hours of overtime in December, and your file says so. Her December pay is worked out with those 10 hours. January starts from zero overtime again, because nothing was saved on her record.",
+  "old_vi": "",
+  "reason": "no_vi"
+ },
+ {
+  "id": "data:lessons.L1.steps[4].look",
+  "where": "docs/tutorial_poc/author/data.js · lessons.L1.steps[4].look",
+  "en": "Look at the Pay data step. Pay data means the figures that change every month and are not on people's records, such as overtime hours or a bonus. You add them here, in a spreadsheet file.",
+  "old_vi": "Các giá trị này dùng để làm gì?, với Cập nhật Payobook và Chỉ đợt này.",
+  "reason": "en_changed"
+ },
+ {
+  "id": "data:lessons.L1.steps[4].means",
+  "where": "docs/tutorial_poc/author/data.js · lessons.L1.steps[4].means",
+  "en": "Under the file you read: \"Compute now. Choose what to keep afterwards.\" It means the figures in your file are used for this pay run only. Nothing is saved on anyone's record yet.",
+  "old_vi": "Cập nhật Payobook lưu các giá trị của tệp vào hồ sơ nhân viên và hợp đồng từ nay về sau. Chỉ đợt này dùng chúng một lần.",
+  "reason": "en_changed"
+ },
+ {
+  "id": "data:lessons.L1.steps[4].press",
+  "where": "docs/tutorial_poc/author/data.js · lessons.L1.steps[4].press",
+  "en": "The file box, and choose this month's file.",
+  "old_vi": "Chỉ đợt này, hoặc Cập nhật Payobook, rồi tiếp tục với tệp.",
+  "reason": "en_changed"
+ },
+ {
+  "id": "data:lessons.L1.steps[4].tip",
+  "where": "docs/tutorial_poc/author/data.js · lessons.L1.steps[4].tip",
+  "en": "No file this month? Press Run without a spreadsheet. If your company is connected to another system, such as an attendance machine, the system fetches its latest figures before it works out the pay.",
+  "old_vi": "Tháng này không có tệp? Chương trình lương đọc từ hệ thống được kết nối sẽ đồng bộ trước khi tính.",
+  "reason": "en_changed"
+ },
+ {
+  "id": "data:lessons.L1.steps[4].title",
+  "where": "docs/tutorial_poc/author/data.js · lessons.L1.steps[4].title",
+  "en": "Add this month's file",
+  "old_vi": "Các giá trị này dùng để làm gì?",
+  "reason": "en_changed"
+ },
+ {
+  "id": "data:lessons.L1.steps[5].affects",
+  "where": "docs/tutorial_poc/author/data.js · lessons.L1.steps[5].affects",
+  "en": "A missing column is not an error, so nothing stops you. That makes it easy to miss. Read the list of missing items before you go on.",
+  "old_vi": "Thiếu một cột là một giá trị mặc định âm thầm, không phải lỗi. Ai có trong tệp mà chưa có trong Payobook sẽ được liệt kê, không được trả lương.",
+  "reason": "en_changed"
+ },
+ {
+  "id": "data:lessons.L1.steps[5].eg",
+  "where": "docs/tutorial_poc/author/data.js · lessons.L1.steps[5].eg",
+  "en": "Your file has columns for overtime and bonus, but none for the night shift allowance. Coverage lists the night shift allowance as missing. It uses its fallback value for everyone this month. If that value is 0, nobody gets a night shift allowance, even the people who worked nights.",
+  "old_vi": "",
+  "reason": "no_vi"
+ },
+ {
+  "id": "data:lessons.L1.steps[5].look",
+  "where": "docs/tutorial_poc/author/data.js · lessons.L1.steps[5].look",
+  "en": "Look at Coverage. It says how many of the group's pay items your file fills in, for example \"9 of 12 spreadsheet components are fed by this file\".",
+  "old_vi": "Mức bao phủ: tệp này cung cấp bao nhiêu thành phần bảng tính.",
+  "reason": "en_changed"
+ },
+ {
+  "id": "data:lessons.L1.steps[5].means",
+  "where": "docs/tutorial_poc/author/data.js · lessons.L1.steps[5].means",
+  "en": "A component is one item on a payslip, such as basic pay, overtime or a lunch allowance. Each one your file fills is listed with the column it was read from. Each one it does not fill uses its fallback value, which is the value set for it when no figure arrives.",
+  "old_vi": "Thành phần nào tệp không cung cấp sẽ dùng giá trị mặc định cho đợt này.",
+  "reason": "en_changed"
+ },
+ {
+  "id": "data:lessons.L1.steps[5].title",
+  "where": "docs/tutorial_poc/author/data.js · lessons.L1.steps[5].title",
+  "en": "Coverage: what your file fills in",
+  "old_vi": "Mức bao phủ: tệp cung cấp những gì",
+  "reason": "en_changed"
+ },
+ {
+  "id": "data:lessons.L1.steps[6].affects",
+  "where": "docs/tutorial_poc/author/data.js · lessons.L1.steps[6].affects",
+  "en": "Everything is still a draft. Nobody is paid, nothing is sent, and staff see nothing until the pay run is Done.",
+  "old_vi": "Chỉ là bản nháp. Chưa có gì được chi hay gửi đi, và không ai thấy gì cho tới khi đợt lương Hoàn tất.",
+  "reason": "en_changed"
+ },
+ {
+  "id": "data:lessons.L1.steps[6].consequence",
+  "where": "docs/tutorial_poc/author/data.js · lessons.L1.steps[6].consequence",
+  "en": "What this changes: one month of pay for the people in this group, as drafts in one draft pay run. Can it be undone? Yes. A draft can be worked out again, or its draft payslips deleted, and nothing is paid or sent. Check first: the group, the month and the file you added.",
+  "old_vi": "Ảnh hưởng: tháng 7/2026 của những người thuộc chương trình lương này — 48 phiếu lương nháp trong một đợt nháp. Hoàn tác: được — bản nháp có thể tính lại hoặc xoá, và chưa có gì được chi hay gửi đi. Kiểm tra trước: chương trình lương, tháng, và câu trả lời của bạn cho \"Các giá trị này dùng để làm gì?\".",
+  "reason": "en_changed"
+ },
+ {
+  "id": "data:lessons.L1.steps[6].eg",
+  "where": "docs/tutorial_poc/author/data.js · lessons.L1.steps[6].eg",
+  "en": "You compute December for Vietnam office staff. The result says \"Computed 48 of 48 payslips\". The line under it gives the pay run's name and its net total, about 1.24 billion đồng. Need review says 3.",
+  "old_vi": "",
+  "reason": "no_vi"
+ },
+ {
+  "id": "data:lessons.L1.steps[6].kicker",
+  "where": "docs/tutorial_poc/author/data.js · lessons.L1.steps[6].kicker",
+  "en": "The main action",
+  "old_vi": "Thao tác chính",
+  "reason": "en_changed"
+ },
+ {
+  "id": "data:lessons.L1.steps[6].look",
+  "where": "docs/tutorial_poc/author/data.js · lessons.L1.steps[6].look",
+  "en": "Look at the result: the pay run's name, its net total, and three numbers under it: Payslips, Computed and Need review. Net is the money people really receive, after tax and insurance are taken off.",
+  "old_vi": "Kết quả: tên đợt lương, tổng thực nhận, và ba con số bên dưới.",
+  "reason": "en_changed"
+ },
+ {
+  "id": "data:lessons.L1.steps[6].title",
+  "where": "docs/tutorial_poc/author/data.js · lessons.L1.steps[6].title",
+  "en": "Compute: what really happened",
+  "old_vi": "Tính lương — điều gì thực sự đã diễn ra",
+  "reason": "en_changed"
+ },
+ {
+  "id": "data:lessons.L1.steps[6].variants.VN.means",
+  "where": "docs/tutorial_poc/author/data.js · lessons.L1.steps[6].variants.VN.means",
+  "en": "There is now one draft payslip for each person in the group. Each one shows gross pay (pay before anything is taken off), allowances, the insurance BHXH, BHYT and BHTN, the income tax thuế TNCN, and net pay.",
+  "old_vi": "Một phiếu lương nháp cho từng người trong 48 người mà chương trình lương trả: tổng thu nhập, phụ cấp, BHXH/BHYT/BHTN, thuế TNCN và thực nhận.",
+  "reason": "en_changed"
+ },
+ {
+  "id": "data:lessons.L1.steps[6].variants.generic.means",
+  "where": "docs/tutorial_poc/author/data.js · lessons.L1.steps[6].variants.generic.means",
+  "en": "There is now one draft payslip for each person in the group. Each one shows gross pay (pay before anything is taken off), allowances, insurance, income tax and net pay.",
+  "old_vi": "Một phiếu lương nháp cho từng người trong 48 người mà chương trình lương trả: tổng thu nhập, phụ cấp, bảo hiểm, thuế và thực nhận.",
+  "reason": "en_changed"
+ },
+ {
+  "id": "data:lessons.L1.steps[7].affects",
+  "where": "docs/tutorial_poc/author/data.js · lessons.L1.steps[7].affects",
+  "en": "A person in your file who is not in Payobook is listed, not paid. Nobody is created from a pay data file.",
+  "old_vi": "Lý Thị Hồng được liệt kê, không được trả lương. Không ai được tạo ra từ tệp dữ liệu lương.",
+  "reason": "en_changed"
+ },
+ {
+  "id": "data:lessons.L1.steps[7].eg",
+  "where": "docs/tutorial_poc/author/data.js · lessons.L1.steps[7].eg",
+  "en": "Your file has a row for Lý Thị Hồng, who joined last week but was never added to Payobook. The screen says \"1 person in the file is not in Payobook yet — they were listed, not paid\". You press Add these people, and Hồng is paid on the next pay run.",
+  "old_vi": "",
+  "reason": "no_vi"
+ },
+ {
+  "id": "data:lessons.L1.steps[7].kicker",
+  "where": "docs/tutorial_poc/author/data.js · lessons.L1.steps[7].kicker",
+  "en": "Reading the result",
+  "old_vi": "Đọc kết quả",
+  "reason": "en_changed"
+ },
+ {
+  "id": "data:lessons.L1.steps[7].look",
+  "where": "docs/tutorial_poc/author/data.js · lessons.L1.steps[7].look",
+  "en": "Look at Need review, and at the list of people in your file who are not in Payobook yet.",
+  "old_vi": "Cần xem xét, và những người có trong tệp mà chưa có trong Payobook.",
+  "reason": "en_changed"
+ },
+ {
+  "id": "data:lessons.L1.steps[7].means",
+  "where": "docs/tutorial_poc/author/data.js · lessons.L1.steps[7].means",
+  "en": "Need review counts what you should look at before you go on. It counts payslips where a person gets nothing or less, and payslips that changed a lot since last month. It also counts people who could not get a payslip, people in your file the system does not know, and problems in the file itself.",
+  "old_vi": "Cần xem xét đếm phiếu lương bằng không hoặc âm, thay đổi lớn so với tháng trước, người không tạo được phiếu, và người chưa có trong Payobook.",
+  "reason": "en_changed"
+ },
+ {
+  "id": "data:lessons.L1.steps[7].press",
+  "where": "docs/tutorial_poc/author/data.js · lessons.L1.steps[7].press",
+  "en": "Add these people, and their pay comes through on the next pay run.",
+  "old_vi": "Thêm những người này, và lương của họ sẽ có ở đợt tiếp theo.",
+  "reason": "en_changed"
+ },
+ {
+  "id": "data:lessons.L1.steps[8].affects",
+  "where": "docs/tutorial_poc/author/data.js · lessons.L1.steps[8].affects",
+  "en": "The check only looks at the total each person takes home. It does not look at each line of the payslip. So one line can jump a lot while the total moves only a little, and nothing warns you.",
+  "old_vi": "Cờ không thấy được mức tăng vọt bên trong một dòng: tăng ca của Hùng bằng 382% của tháng 6, nhưng thực nhận chỉ tăng 26%.",
+  "reason": "en_changed"
+ },
+ {
+  "id": "data:lessons.L1.steps[8].eg",
+  "where": "docs/tutorial_poc/author/data.js · lessons.L1.steps[8].eg",
+  "en": "Hùng's overtime went from 800,000 ₫ in November to 3,000,000 ₫ in December, almost four times as much. But his take-home pay only rose from 12,000,000 ₫ to 14,200,000 ₫, about 18%. That is under 30%, so he is on no list. Opening the biggest changes yourself is how you catch this.",
+  "old_vi": "",
+  "reason": "no_vi"
+ },
+ {
+  "id": "data:lessons.L1.steps[8].kicker",
+  "where": "docs/tutorial_poc/author/data.js · lessons.L1.steps[8].kicker",
+  "en": "Your judgement",
+  "old_vi": "Phần cần phán đoán",
+  "reason": "en_changed"
+ },
+ {
+  "id": "data:lessons.L1.steps[8].look",
+  "where": "docs/tutorial_poc/author/data.js · lessons.L1.steps[8].look",
+  "en": "Look at the list under \"These items need a look before approval\".",
+  "old_vi": "Danh sách ngoại lệ.",
+  "reason": "en_changed"
+ },
+ {
+  "id": "data:lessons.L1.steps[8].means",
+  "where": "docs/tutorial_poc/author/data.js · lessons.L1.steps[8].means",
+  "en": "Each line gives a reason and a person. Some lines are fine. \"Not employed yet in this period — contract starts …\" is right: that person starts later, so they are not paid this month.",
+  "old_vi": "Hợp đồng của Hoàng Văn Nam bắt đầu từ tháng 8, nên anh ấy không được trả lương tháng 7. Ngoại lệ đó hoàn toàn ổn.",
+  "reason": "en_changed"
+ },
+ {
+  "id": "data:lessons.L1.steps[8].tip",
+  "where": "docs/tutorial_poc/author/data.js · lessons.L1.steps[8].tip",
+  "en": "The check compares what each person takes home with their last payslip. The limit is 30% unless your company changed it. You change it right on the Settings › Pay run review step.",
+  "old_vi": "Cờ so thực nhận với phiếu lương trước. Bạn đổi ngưỡng ngay tại bước Cài đặt › Soát xét đợt lương.",
+  "reason": "en_changed"
+ },
+ {
+  "id": "data:lessons.L1.steps[8].title",
+  "where": "docs/tutorial_poc/author/data.js · lessons.L1.steps[8].title",
+  "en": "One item that is fine, and one big change nobody flags",
+  "old_vi": "Một ngoại lệ hoàn toàn ổn, và một mức tăng nằm dưới ngưỡng",
+  "reason": "en_changed"
+ },
+ {
+  "id": "data:lessons.L1.steps[9].affects",
+  "where": "docs/tutorial_poc/author/data.js · lessons.L1.steps[9].affects",
+  "en": "While it is being checked, nobody can change its payslips. A person checking it can send it back to you to fix, which makes it a Draft again, or turn it down, which throws it away.",
+  "old_vi": "Trong lúc chờ, các phiếu lương bị giữ nguyên. Một bước có thể trả nó về Nháp, hoặc từ chối nó.",
+  "reason": "en_changed"
+ },
+ {
+  "id": "data:lessons.L1.steps[9].eg",
+  "where": "docs/tutorial_poc/author/data.js · lessons.L1.steps[9].eg",
+  "en": "You press Submit for approval on Monday. The payroll check says yes on Monday, the HR lead on Tuesday, and finance on Wednesday. On Wednesday the pay run is Done and can be paid.",
+  "old_vi": "",
+  "reason": "no_vi"
+ },
+ {
+  "id": "data:lessons.L1.steps[9].kicker",
+  "where": "docs/tutorial_poc/author/data.js · lessons.L1.steps[9].kicker",
+  "en": "Where it goes next",
+  "old_vi": "Đi về đâu",
+  "reason": "en_changed"
+ },
+ {
+  "id": "data:lessons.L1.steps[9].look",
+  "where": "docs/tutorial_poc/author/data.js · lessons.L1.steps[9].look",
+  "en": "The road every pay run takes: Draft, Waiting for approval, Done.",
+  "old_vi": "Con đường một đợt lương đi qua: Nháp, Đang chờ phê duyệt, Hoàn tất.",
+  "reason": "en_changed"
+ },
+ {
+  "id": "data:lessons.L1.steps[9].means",
+  "where": "docs/tutorial_poc/author/data.js · lessons.L1.steps[9].means",
+  "en": "Open Payroll takes you to your new pay run, which waits as a Draft on Payroll › Runs. Press Submit for approval on its card. That sends it to the people who check payroll, one after another.",
+  "old_vi": "Mở bảng lương đưa bạn tới Lương › Các đợt lương. Gửi để phê duyệt đưa đợt lương đi theo lộ trình của công ty bạn.",
+  "reason": "en_changed"
+ },
+ {
+  "id": "data:lessons.L1.title",
+  "where": "docs/tutorial_poc/author/data.js · lessons.L1.title",
+  "en": "Run payroll: make your first pay run",
+  "old_vi": "Chạy lương — đợt lương đầu tiên của bạn",
+  "reason": "en_changed"
+ },
+ {
+  "id": "data:lessons.L2.goal",
+  "where": "docs/tutorial_poc/author/data.js · lessons.L2.goal",
+  "en": "Read the Pay runs board: where each pay run has got to, who has it now, and what Reject really does.",
+  "old_vi": "Đọc Lương › Các đợt lương theo đúng cách tuần tính lương cần: mỗi đợt đang ở trạng thái nào, đang chờ ai, và Từ chối thực sự làm gì.",
+  "reason": "en_changed"
+ },
+ {
+  "id": "data:lessons.L2.quiz.options[0].explanation",
+  "where": "docs/tutorial_poc/author/data.js · lessons.L2.quiz.options[0].explanation",
+  "en": "Let's rethink that. You cannot put a waiting pay run back to Draft from the board. The system tells you to reject it, or to ask the person checking it to send it back. Computing again would not move it on either. Only that person's decision does.",
+  "old_vi": "Hãy nghĩ lại một chút. Một đợt đang chờ không thể đưa về nháp từ bảng — Payobook sẽ bảo bạn từ chối nó hoặc nhờ người duyệt trả lại. Và tính lại cũng không đưa được nó qua một bước; chỉ có quyết định mới làm được.",
+  "reason": "en_changed"
+ },
+ {
+  "id": "data:lessons.L2.quiz.options[0].text",
+  "where": "docs/tutorial_poc/author/data.js · lessons.L2.quiz.options[0].text",
+  "en": "Put it back to Draft and compute it again, so it moves on",
+  "old_vi": "Đưa nó về nháp và tính lại để nó đi tiếp",
+  "reason": "en_changed"
+ },
+ {
+  "id": "data:lessons.L2.quiz.options[1].explanation",
+  "where": "docs/tutorial_poc/author/data.js · lessons.L2.quiz.options[1].explanation",
+  "en": "Yes. \"Sign-off 2 of 3 · HR lead review\" and \"With Đặng Thu Hà\" tell you exactly who can move it on. Asking her is the only thing that shortens the wait. It is also the fastest way to find out if something you can fix is stopping her.",
+  "old_vi": "Đúng vậy. \"Trưởng nhân sự soát xét · Đang ở Đặng Thu Hà\" cho bạn biết chính xác ai có thể đẩy nó đi. Hỏi đúng người là cách duy nhất rút ngắn thời gian chờ, và là cách nhanh nhất để biết họ đang vướng điều gì mà bạn gỡ được.",
+  "reason": "en_changed"
+ },
+ {
+  "id": "data:lessons.L2.quiz.options[1].text",
+  "where": "docs/tutorial_poc/author/data.js · lessons.L2.quiz.options[1].text",
+  "en": "Ask the person the card names, because it is their turn",
+  "old_vi": "Hỏi người mà thẻ ghi tên — lộ trình cho biết đến lượt ai",
+  "reason": "en_changed"
+ },
+ {
+  "id": "data:lessons.L2.quiz.options[2].explanation",
+  "where": "docs/tutorial_poc/author/data.js · lessons.L2.quiz.options[2].explanation",
+  "en": "Let's rethink that. Reject throws away the pay run and every payslip in it, and the checking already done is lost. The new pay run must then be checked again from the first person. That is slower, not faster.",
+  "old_vi": "Hãy nghĩ lại một chút. Từ chối sẽ huỷ đợt lương và mọi phiếu lương trong đó, bỏ phí phần soát xét đã làm, và đợt mới lại phải đi hết lộ trình từ đầu — chậm hơn, chứ không nhanh hơn.",
+  "reason": "en_changed"
+ },
+ {
+  "id": "data:lessons.L2.quiz.options[2].text",
+  "where": "docs/tutorial_poc/author/data.js · lessons.L2.quiz.options[2].text",
+  "en": "Reject it and start a new pay run",
+  "old_vi": "Từ chối nó rồi chạy lại một đợt sạch",
+  "reason": "en_changed"
+ },
+ {
+  "id": "data:lessons.L2.quiz.question",
+  "where": "docs/tutorial_poc/author/data.js · lessons.L2.quiz.question",
+  "en": "A pay run you prepared has been waiting at HR lead review for two days. Payday is {{payDay}}. What do you do?",
+  "old_vi": "Một đợt lương bạn lập đang chờ phê duyệt ở bước Trưởng nhân sự soát xét đã hai ngày, và ngày trả lương là {{payDay}}. Bạn làm gì?",
+  "reason": "en_changed"
+ },
+ {
+  "id": "data:lessons.L2.steps[0].affects",
+  "where": "docs/tutorial_poc/author/data.js · lessons.L2.steps[0].affects",
+  "en": "You can press the words in that sentence. If you press \"1 is waiting for a sign-off\", the board shows only that pay run. Press the same words again to see them all. The button in the box tells you what to do next.",
+  "old_vi": "Mỗi cụm từ thu hẹp bảng về những đợt lương đó. Nút bấm nêu việc tiếp theo cần làm.",
+  "reason": "en_changed"
+ },
+ {
+  "id": "data:lessons.L2.steps[0].eg",
+  "where": "docs/tutorial_poc/author/data.js · lessons.L2.steps[0].eg",
+  "en": "The sentence says \"2 are still drafts, 1 is waiting for a sign-off and 3 are paid and delivered\". You want to know who is checking the one that is waiting. You press \"1 is waiting for a sign-off\", and the board shows only that pay run.",
+  "old_vi": "",
+  "reason": "no_vi"
+ },
+ {
+  "id": "data:lessons.L2.steps[0].kicker",
+  "where": "docs/tutorial_poc/author/data.js · lessons.L2.steps[0].kicker",
+  "en": "Start here",
+  "old_vi": "Là gì & vì sao",
+  "reason": "en_changed"
+ },
+ {
+  "id": "data:lessons.L2.steps[0].look",
+  "where": "docs/tutorial_poc/author/data.js · lessons.L2.steps[0].look",
+  "en": "Look at the box at the top called This month. It tells you, in one place, how this month's payroll is going. You do not need to count anything yourself.",
+  "old_vi": "Thẻ Tháng này: năm giai đoạn của tháng và một câu nói về mọi đợt lương.",
+  "reason": "en_changed"
+ },
+ {
+  "id": "data:lessons.L2.steps[0].means",
+  "where": "docs/tutorial_poc/author/data.js · lessons.L2.steps[0].means",
+  "en": "A pay run is the work of paying one group of staff for one month. Under the box's title is one sentence. It says how many pay runs you are still working on, how many are being checked, how many are ready to pay, and how many are paid.",
+  "old_vi": "Câu đó cho biết tháng này có bao nhiêu đợt lương đang nháp, đang chờ, đã duyệt hoặc đã chi trả.",
+  "reason": "en_changed"
+ },
+ {
+  "id": "data:lessons.L2.steps[0].press",
+  "where": "docs/tutorial_poc/author/data.js · lessons.L2.steps[0].press",
+  "en": "The words in the sentence, to see only those pay runs.",
+  "old_vi": "Một cụm từ trong câu, để chỉ hiện những đợt lương đó.",
+  "reason": "en_changed"
+ },
+ {
+  "id": "data:lessons.L2.steps[0].title",
+  "where": "docs/tutorial_poc/author/data.js · lessons.L2.steps[0].title",
+  "en": "This month, in one box",
+  "old_vi": "Tháng này, trong một thẻ",
+  "reason": "en_changed"
+ },
+ {
+  "id": "data:lessons.L2.steps[1].look",
+  "where": "docs/tutorial_poc/author/data.js · lessons.L2.steps[1].look",
+  "en": "Look at the three columns of the board: Draft, Waiting for approval and Done. Many people think they are months. They are not. Each column is a stage. Draft means you are still working on it. Waiting for approval means it is being checked. Done means it has been checked and can be paid.",
+  "old_vi": "Tiêu đề các cột: 01 Nháp, 02 Đang chờ phê duyệt, 03 Hoàn tất.",
+  "reason": "en_changed"
+ },
+ {
+  "id": "data:lessons.L2.steps[1].press",
+  "where": "docs/tutorial_poc/author/data.js · lessons.L2.steps[1].press",
+  "en": "The name of a column, to see that column only. Press it again to see all three.",
+  "old_vi": "Một tiêu đề cột, để tập trung vào cột đó.",
+  "reason": "en_changed"
+ },
+ {
+  "id": "data:lessons.L2.steps[1].title",
+  "where": "docs/tutorial_poc/author/data.js · lessons.L2.steps[1].title",
+  "en": "Three stages, not three months",
+  "old_vi": "Ba trạng thái, không phải ba tháng",
+  "reason": "en_changed"
+ },
+ {
+  "id": "data:lessons.L2.steps[2].affects",
+  "where": "docs/tutorial_poc/author/data.js · lessons.L2.steps[2].affects",
+  "en": "Your company decides who checks payroll and in what order. Often it is three people, one after another. The card shows which check it is at, such as \"Sign-off 2 of 3\", and who has it now.",
+  "old_vi": "Công ty bạn vẽ lộ trình; trang riêng của đợt lương nói đúng điều đó trong một câu.",
+  "reason": "en_changed"
+ },
+ {
+  "id": "data:lessons.L2.steps[2].eg",
+  "where": "docs/tutorial_poc/author/data.js · lessons.L2.steps[2].eg",
+  "en": "The card says \"Sign-off 2 of 3 · HR lead review\" and, under it, \"With Đặng Thu Hà\". This means the first check is finished and Ms Hà has it now. She is the one to ask.",
+  "old_vi": "",
+  "reason": "no_vi"
+ },
+ {
+  "id": "data:lessons.L2.steps[2].kicker",
+  "where": "docs/tutorial_poc/author/data.js · lessons.L2.steps[2].kicker",
+  "en": "Who has it now",
+  "old_vi": "Ai đang giữ nó",
+  "reason": "en_changed"
+ },
+ {
+  "id": "data:lessons.L2.steps[2].look",
+  "where": "docs/tutorial_poc/author/data.js · lessons.L2.steps[2].look",
+  "en": "Look at any card in the Waiting for approval column. It shows a name. That is the person who must check the pay run now.",
+  "old_vi": "Trên thẻ đang chờ: bước nó đang ở, và người đang giữ nó.",
+  "reason": "en_changed"
+ },
+ {
+  "id": "data:lessons.L2.steps[2].means",
+  "where": "docs/tutorial_poc/author/data.js · lessons.L2.steps[2].means",
+  "en": "This is useful when a pay run seems slow. You do not have to guess who has it, or message everyone. You read the name and ask that one person.",
+  "old_vi": "Dòng đó trả lời bạn cần nhắc ai. Nó được đọc từ lộ trình phê duyệt của đợt lương.",
+  "reason": "en_changed"
+ },
+ {
+  "id": "data:lessons.L2.steps[2].tip",
+  "where": "docs/tutorial_poc/author/data.js · lessons.L2.steps[2].tip",
+  "en": "A card that says \"Figures do not add up\" has a pay item counted in the wrong group. Check Mapping › Component treatment before you send the pay run to be checked.",
+  "old_vi": "Đợt lương báo \"Số liệu không khớp\" có một thành phần bị đặt sai. Hãy kiểm tra Xử lý thành phần trước khi gửi đi.",
+  "reason": "en_changed"
+ },
+ {
+  "id": "data:lessons.L2.steps[2].title",
+  "where": "docs/tutorial_poc/author/data.js · lessons.L2.steps[2].title",
+  "en": "A waiting pay run shows who has it now",
+  "old_vi": "Đợt lương đang chờ ghi rõ bước và người phụ trách",
+  "reason": "en_changed"
+ },
+ {
+  "id": "data:lessons.L2.steps[3].affects",
+  "where": "docs/tutorial_poc/author/data.js · lessons.L2.steps[3].affects",
+  "en": "Read the note. Fix the problem. Compute the pay run again, then press Submit for approval again. It is checked again from the first person.",
+  "old_vi": "Sửa theo ghi chú, tính lại rồi gửi. Lộ trình bắt đầu lại từ bước đầu tiên.",
+  "reason": "en_changed"
+ },
+ {
+  "id": "data:lessons.L2.steps[3].eg",
+  "where": "docs/tutorial_poc/author/data.js · lessons.L2.steps[3].eg",
+  "en": "The card says: Sent back by Lan: \"Overtime for the warehouse team is missing\". You add the overtime hours, compute again, and press Submit for approval. The first checker sees it again.",
+  "old_vi": "",
+  "reason": "no_vi"
+ },
+ {
+  "id": "data:lessons.L2.steps[3].look",
+  "where": "docs/tutorial_poc/author/data.js · lessons.L2.steps[3].look",
+  "en": "Sometimes the person checking finds a problem. They do not say yes. They send the pay run back to you, with a note that says what is wrong. Look for a Draft card with a line that starts \"Sent back by\".",
+  "old_vi": "Một thẻ được đánh dấu Bị trả lại, kèm ghi chú của người duyệt.",
+  "reason": "en_changed"
+ },
+ {
+  "id": "data:lessons.L2.steps[3].means",
+  "where": "docs/tutorial_poc/author/data.js · lessons.L2.steps[3].means",
+  "en": "Nothing is lost. The pay run is a Draft again, so you can change people's payslips again. A payslip is the page that shows one person's pay.",
+  "old_vi": "Đợt lương lại là bản nháp, và các phiếu lương của nó có thể sửa.",
+  "reason": "en_changed"
+ },
+ {
+  "id": "data:lessons.L2.steps[3].title",
+  "where": "docs/tutorial_poc/author/data.js · lessons.L2.steps[3].title",
+  "en": "A pay run sent back waits in Draft, with a note",
+  "old_vi": "Đợt lương bị trả lại nằm ở Nháp kèm ghi chú",
+  "reason": "en_changed"
+ },
+ {
+  "id": "data:lessons.L2.steps[4].look",
+  "where": "docs/tutorial_poc/author/data.js · lessons.L2.steps[4].look",
+  "en": "Look at the number called Net pay on any card. It is shown in the money those staff are paid in: staff in Vietnam in đồng, staff in Singapore in Singapore dollars. The system never adds đồng and dollars together, because that would give a number that means nothing.",
+  "old_vi": "Thực nhận trên thẻ của một đợt lương, theo loại tiền của đợt đó.",
+  "reason": "en_changed"
+ },
+ {
+  "id": "data:lessons.L2.steps[5].affects",
+  "where": "docs/tutorial_poc/author/data.js · lessons.L2.steps[5].affects",
+  "en": "Two other things can happen. A checker can send it back to you to fix, and then it is a Draft again. Or it can be rejected, which means it is thrown away.",
+  "old_vi": "Bị trả lại đưa nó về Nháp kèm ghi chú. Bị từ chối thì đợt lương bị huỷ.",
+  "reason": "en_changed"
+ },
+ {
+  "id": "data:lessons.L2.steps[5].eg",
+  "where": "docs/tutorial_poc/author/data.js · lessons.L2.steps[5].eg",
+  "en": "You press Submit for approval on Monday. The first checker says yes on Monday, the HR lead on Tuesday and finance on Wednesday. On Wednesday afternoon the pay run is Done.",
+  "old_vi": "",
+  "reason": "no_vi"
+ },
+ {
+  "id": "data:lessons.L2.steps[5].look",
+  "where": "docs/tutorial_poc/author/data.js · lessons.L2.steps[5].look",
+  "en": "Every pay run goes the same way, in three steps.",
+  "old_vi": "Con đường mọi đợt lương đi qua.",
+  "reason": "en_changed"
+ },
+ {
+  "id": "data:lessons.L2.steps[5].means",
+  "where": "docs/tutorial_poc/author/data.js · lessons.L2.steps[5].means",
+  "en": "Step 1, Draft: you prepare the pay. Step 2, Waiting for approval: you press Submit for approval, and the people who check payroll look at it one after another. While they check, nobody can change the pay. Step 3, Done: the last person says yes, and the staff can be paid.",
+  "old_vi": "Gửi để phê duyệt đưa đợt lương sang Đang chờ và giữ nguyên các phiếu lương. Cái gật đầu cuối cùng đưa nó sang Hoàn tất.",
+  "reason": "en_changed"
+ },
+ {
+  "id": "data:lessons.L2.steps[6].affects",
+  "where": "docs/tutorial_poc/author/data.js · lessons.L2.steps[6].affects",
+  "en": "So use Reject only when the whole pay run is a mistake. If only a few people's pay is wrong, fix those payslips. Do not throw everything away.",
+  "old_vi": "Đợt lương bị từ chối không quay lại được. Cách đi tiếp là tạo đợt lương mới.",
+  "reason": "en_changed"
+ },
+ {
+  "id": "data:lessons.L2.steps[6].consequence",
+  "where": "docs/tutorial_poc/author/data.js · lessons.L2.steps[6].consequence",
+  "en": "What this changes: the whole pay run and every payslip in it are cancelled together. Can it be undone? No. The only way on is a new pay run. Check first: that this pay run should not exist at all. If it only needs fixing, fix it, or ask for it to be sent back.",
+  "old_vi": "Ảnh hưởng: cả đợt lương và mọi phiếu lương trong đó, bị huỷ cùng lúc. Hoàn tác: không — cách đi tiếp là tạo đợt mới. Kiểm tra trước: đợt lương đó thật sự không nên tồn tại. Nếu chỉ cần sửa, hãy đề nghị trả lại.",
+  "reason": "en_changed"
+ },
+ {
+  "id": "data:lessons.L2.steps[6].eg",
+  "where": "docs/tutorial_poc/author/data.js · lessons.L2.steps[6].eg",
+  "en": "You prepared December pay for the wrong group of staff. The whole pay run is a mistake, so Reject is right. But if only 3 people out of 48 have the wrong overtime, fix those 3 payslips and keep the pay run.",
+  "old_vi": "",
+  "reason": "no_vi"
+ },
+ {
+  "id": "data:lessons.L2.steps[6].kicker",
+  "where": "docs/tutorial_poc/author/data.js · lessons.L2.steps[6].kicker",
+  "en": "Be careful",
+  "old_vi": "Phần khó",
+  "reason": "en_changed"
+ },
+ {
+  "id": "data:lessons.L2.steps[6].look",
+  "where": "docs/tutorial_poc/author/data.js · lessons.L2.steps[6].look",
+  "en": "Look at the Reject button on a Draft card, and the folded list called Rejected pay runs under the board. Reject does not mean \"send back to fix\". It means \"throw this pay run away\".",
+  "old_vi": "Nút Từ chối trên thẻ nháp, và danh sách Đợt lương bị từ chối thu gọn dưới bảng.",
+  "reason": "en_changed"
+ },
+ {
+  "id": "data:lessons.L2.steps[6].means",
+  "where": "docs/tutorial_poc/author/data.js · lessons.L2.steps[6].means",
+  "en": "When you press it, the system asks why. Then it cancels the pay run and every payslip in it. You cannot get it back. You would have to start again from the beginning.",
+  "old_vi": "Từ chối hỏi lý do, rồi huỷ đợt lương cùng mọi phiếu lương trong đó.",
+  "reason": "en_changed"
+ },
+ {
+  "id": "data:lessons.L2.steps[6].title",
+  "where": "docs/tutorial_poc/author/data.js · lessons.L2.steps[6].title",
+  "en": "Reject throws the whole pay run away",
+  "old_vi": "Từ chối là dứt điểm với đợt lương đó",
+  "reason": "en_changed"
+ },
+ {
+  "id": "data:lessons.L2.steps[7].affects",
+  "where": "docs/tutorial_poc/author/data.js · lessons.L2.steps[7].affects",
+  "en": "A division is one part of your company, such as Logistics. The tabs above the columns do the same job in one press: This month shows only this month's pay runs. The count at the top of each column changes to match.",
+  "old_vi": "Số đếm của các cột đi theo bộ lọc, nên một cột đang thu gọn vẫn cho biết có bao nhiêu đợt lương. Tiền bằng loại tiền khác vẫn giữ loại tiền của nó.",
+  "reason": "en_changed"
+ },
+ {
+  "id": "data:lessons.L2.steps[7].eg",
+  "where": "docs/tutorial_poc/author/data.js · lessons.L2.steps[7].eg",
+  "en": "You look after the Logistics division only. You press Filters and tick Logistics. The board goes from 54 cards to 4. Then you press This month and see just the one you are working on.",
+  "old_vi": "",
+  "reason": "no_vi"
+ },
+ {
+  "id": "data:lessons.L2.steps[7].kicker",
+  "where": "docs/tutorial_poc/author/data.js · lessons.L2.steps[7].kicker",
+  "en": "Finding the ones you want",
+  "old_vi": "Thu hẹp phạm vi",
+  "reason": "en_changed"
+ },
+ {
+  "id": "data:lessons.L2.steps[7].look",
+  "where": "docs/tutorial_poc/author/data.js · lessons.L2.steps[7].look",
+  "en": "Look at the Filters button and the tabs above the columns.",
+  "old_vi": "Nút Bộ lọc và các thẻ chế độ xem phía trên các cột.",
+  "reason": "en_changed"
+ },
+ {
+  "id": "data:lessons.L2.steps[7].means",
+  "where": "docs/tutorial_poc/author/data.js · lessons.L2.steps[7].means",
+  "en": "When the board has many cards, you can hide the ones you do not need. Press Filters and a list opens. Tick what you want to see, for example one division under Division, or one month under Pay period ends. Beside each choice is a number that says how many pay runs you will see.",
+  "old_vi": "Đánh dấu một bộ phận (hoặc một tháng, hoặc nơi đợt lương đang ở) trong bảng bộ lọc để chỉ thấy các thẻ đó. Con số cạnh mỗi giá trị cho biết có bao nhiêu đợt lương.",
+  "reason": "en_changed"
+ },
+ {
+  "id": "data:lessons.L2.steps[7].press",
+  "where": "docs/tutorial_poc/author/data.js · lessons.L2.steps[7].press",
+  "en": "Filters, then a division under Division; or a tab such as This month.",
+  "old_vi": "Bộ lọc, rồi một bộ phận trong mục Bộ phận; hoặc một thẻ chế độ xem như Tháng này.",
+  "reason": "en_changed"
+ },
+ {
+  "id": "data:lessons.L2.steps[7].title",
+  "where": "docs/tutorial_poc/author/data.js · lessons.L2.steps[7].title",
+  "en": "Filters show only the cards you want",
+  "old_vi": "Bảng bộ lọc thu hẹp các thẻ",
+  "reason": "en_changed"
+ },
+ {
+  "id": "data:lessons.L2.steps[8].affects",
+  "where": "docs/tutorial_poc/author/data.js · lessons.L2.steps[8].affects",
+  "en": "If you cannot see a button you expect, it is not the right time for it yet. Once anyone has been paid, the pay run cannot be changed. A mistake found later is put right in a later pay run.",
+  "old_vi": "Chi trả & gửi phiếu chỉ xuất hiện khi mọi bước đã đồng ý. Sau Hoàn tất, một sửa đổi là một dòng hồi tố.",
+  "reason": "en_changed"
+ },
+ {
+  "id": "data:lessons.L2.steps[8].eg",
+  "where": "docs/tutorial_poc/author/data.js · lessons.L2.steps[8].eg",
+  "en": "You look for Pay & Deliver on the December card, but it is not there. The card says \"Sign-off 3 of 3 · Finance approval\" and \"With Lan\". She has not said yes yet. When she does, the button appears.",
+  "old_vi": "",
+  "reason": "no_vi"
+ },
+ {
+  "id": "data:lessons.L2.steps[8].kicker",
+  "where": "docs/tutorial_poc/author/data.js · lessons.L2.steps[8].kicker",
+  "en": "The buttons",
+  "old_vi": "Đầu bên kia",
+  "reason": "en_changed"
+ },
+ {
+  "id": "data:lessons.L2.steps[8].look",
+  "where": "docs/tutorial_poc/author/data.js · lessons.L2.steps[8].look",
+  "en": "Look at the buttons at the bottom of a card. They change as the pay run moves along. A card shows only the buttons you can use now, so you cannot do things in the wrong order.",
+  "old_vi": "Các nút dọc phía dưới một thẻ.",
+  "reason": "en_changed"
+ },
+ {
+  "id": "data:lessons.L2.steps[8].means",
+  "where": "docs/tutorial_poc/author/data.js · lessons.L2.steps[8].means",
+  "en": "A Draft card shows Submit for approval and Reject. When it is your turn to check, the card shows Open the approval. When everyone has said yes, the card shows Pay & Deliver, which opens the screen where the money is sent and the payslips go out.",
+  "old_vi": "Nháp: Gửi để phê duyệt và Từ chối. Đến lượt bạn: Mở phê duyệt. Đã duyệt mà chưa chi trả: Chi trả & gửi phiếu.",
+  "reason": "en_changed"
+ },
+ {
+  "id": "data:lessons.L2.steps[8].title",
+  "where": "docs/tutorial_poc/author/data.js · lessons.L2.steps[8].title",
+  "en": "A card shows only the buttons you can use now",
+  "old_vi": "Một thẻ chỉ đưa ra những gì trạng thái của nó cho phép",
+  "reason": "en_changed"
+ },
+ {
+  "id": "data:lessons.L2.steps[9].affects",
+  "where": "docs/tutorial_poc/author/data.js · lessons.L2.steps[9].affects",
+  "en": "Nothing happens until you press Do it. If you change your mind, you have 10 minutes to press Withdraw, and the pay run goes back to Draft.",
+  "old_vi": "Không có gì xảy ra cho tới khi bạn bấm Thực hiện. Trong 10 phút, Thu hồi đưa nó về Nháp.",
+  "reason": "en_changed"
+ },
+ {
+  "id": "data:lessons.L2.steps[9].eg",
+  "where": "docs/tutorial_poc/author/data.js · lessons.L2.steps[9].eg",
+  "en": "You type \"Send the December run for approval\". The plan shows the pay run \"Vietnam office staff · December 2026\", the figures \"48 people · 1,240,000,000 ₫ net\", and who checks it first. That is the right one, so you press Do it.",
+  "old_vi": "",
+  "reason": "no_vi"
+ },
+ {
+  "id": "data:lessons.L2.steps[9].look",
+  "where": "docs/tutorial_poc/author/data.js · lessons.L2.steps[9].look",
+  "en": "Look at any pay run card, and the PayAI button in the corner. You can ask PayAI to do this work for you. Press the button and type what you want, in your own words.",
+  "old_vi": "Bất kỳ thẻ đợt lương nào, và nút PayAI ở góc.",
+  "reason": "en_changed"
+ },
+ {
+  "id": "data:lessons.L2.steps[9].means",
+  "where": "docs/tutorial_poc/author/data.js · lessons.L2.steps[9].means",
+  "en": "PayAI does not do it straight away. First it shows you a plan: which pay run, how many people, how much money, and who will check it first. Read the plan. Make sure it is the pay run you meant.",
+  "old_vi": "Gõ Gửi đợt lương tháng 6 để phê duyệt. PayAI trả lời bằng một thẻ kế hoạch: đợt lương, số người, thực nhận, và ai duyệt tiếp.",
+  "reason": "en_changed"
+ },
+ {
+  "id": "data:lessons.L2.steps[9].tip",
+  "where": "docs/tutorial_poc/author/data.js · lessons.L2.steps[9].tip",
+  "en": "Running payroll through PayAI works the same way. The plan names the month, the group and the people. For 10 minutes afterwards, Undo deletes the new draft pay run, if you are allowed to delete pay runs.",
+  "old_vi": "Chạy lương cũng vậy: thẻ kế hoạch nêu kỳ lương, chương trình lương và số người, và trong 10 phút Hoàn tác sẽ xoá đợt nháp.",
+  "reason": "en_changed"
+ },
+ {
+  "id": "data:lessons.L2.title",
+  "where": "docs/tutorial_poc/author/data.js · lessons.L2.title",
+  "en": "The Pay runs board, and the road to Done",
+  "old_vi": "Bảng đợt lương, và đường tới Hoàn tất",
+  "reason": "en_changed"
+ },
+ {
+  "id": "data:lessons.L45.steps[0].look",
+  "where": "docs/tutorial_poc/author/data.js · lessons.L45.steps[0].look",
+  "en": "Documents, under People › Settings: its title, the line under it and New document.",
+  "old_vi": "Tài liệu, trong Con người › Cài đặt: tiêu đề, dòng chữ bên dưới và nút Tài liệu mới.",
+  "reason": "en_changed"
+ },
+ {
+  "id": "data:lessons.LW.steps[5].kicker",
+  "where": "docs/tutorial_poc/author/data.js · lessons.LW.steps[5].kicker",
+  "en": "Pay rules",
+  "old_vi": "Quy tắc tính lương",
+  "reason": "en_changed"
+ },
+ {
+  "id": "data:menu[settings].lenses[company].cats[payai_providers].label",
+  "where": "docs/tutorial_poc/author/data.js · menu[settings].lenses[company].cats[payai_providers].label",
+  "en": "AI providers",
+  "old_vi": "Nhà cung cấp AI",
+  "reason": "new"
+ },
+ {
+  "id": "data:menu[settings].lenses[integrations].cats[zoho_sso].label",
+  "where": "docs/tutorial_poc/author/data.js · menu[settings].lenses[integrations].cats[zoho_sso].label",
+  "en": "Zoho single sign-on",
+  "old_vi": "Đăng nhập một lần bằng Zoho",
+  "reason": "new"
+ },
+ {
+  "id": "data:menu[settings].lenses[payroll].cats[attendance_approvals].label",
+  "where": "docs/tutorial_poc/author/data.js · menu[settings].lenses[payroll].cats[attendance_approvals].label",
+  "en": "Attendance approvals",
+  "old_vi": "Duyệt chấm công",
+  "reason": "new"
+ },
+ {
+  "id": "data:menu[settings].lenses[payroll].cats[pay_run_review].label",
+  "where": "docs/tutorial_poc/author/data.js · menu[settings].lenses[payroll].cats[pay_run_review].label",
+  "en": "Pay run review",
+  "old_vi": "Soát xét đợt lương",
+  "reason": "new"
+ },
+ {
+  "id": "data:menu[settings].lenses[system].cats[branding].label",
+  "where": "docs/tutorial_poc/author/data.js · menu[settings].lenses[system].cats[branding].label",
+  "en": "Branding",
+  "old_vi": "Thương hiệu",
+  "reason": "new"
+ },
+ {
+  "id": "data:menu[settings].lenses[system].cats[email].label",
+  "where": "docs/tutorial_poc/author/data.js · menu[settings].lenses[system].cats[email].label",
+  "en": "Outgoing email",
+  "old_vi": "Email gửi đi",
+  "reason": "new"
+ },
+ {
+  "id": "data:menu[settings].lenses[system].cats[payai_can_act].label",
+  "where": "docs/tutorial_poc/author/data.js · menu[settings].lenses[system].cats[payai_can_act].label",
+  "en": "PayAI can act",
+  "old_vi": "PayAI được làm",
+  "reason": "new"
+ },
+ {
+  "id": "data:menu[settings].lenses[workflows].cats[workflow_studio].label",
+  "where": "docs/tutorial_poc/author/data.js · menu[settings].lenses[workflows].cats[workflow_studio].label",
+  "en": "Workflow Studio",
+  "old_vi": "Workflow Studio",
+  "reason": "new"
+ },
+ {
+  "id": "data:practice.settings.first.lead",
+  "where": "docs/tutorial_poc/author/data.js · practice.settings.first.lead",
+  "en": "Roles, people, and cover while someone is away.",
+  "old_vi": "Vai trò, con người, và người thay khi ai đó vắng.",
+  "reason": "new"
+ },
+ {
+  "id": "data:practice.settings.first.question",
+  "where": "docs/tutorial_poc/author/data.js · practice.settings.first.question",
+  "en": "Who can do what?",
+  "old_vi": "Ai được làm gì?",
+  "reason": "new"
+ },
+ {
+  "id": "data:practice.settings.tiles[7].name",
+  "where": "docs/tutorial_poc/author/data.js · practice.settings.tiles[7].name",
+  "en": "Calendar",
+  "old_vi": "Lịch",
+  "reason": "new"
+ },
+ {
+  "id": "data:practice.settings.warn.step",
+  "where": "docs/tutorial_poc/author/data.js · practice.settings.warn.step",
+  "en": "Outgoing email",
+  "old_vi": "Email gửi đi",
+  "reason": "new"
+ },
+ {
+  "id": "data:qa[affectrun].blocks[0].v",
+  "where": "docs/tutorial_poc/author/data.js · qa[affectrun].blocks[0].v",
+  "en": "No. When a pay run is waiting for approval, its payslips are locked, so nothing you do here changes them. What you do here only reaches pay runs that are still drafts.",
+  "old_vi": "Không. Một đợt đang Chờ phê duyệt có các phiếu lương bị giữ nguyên, nên không gì ở đây làm thay đổi nó. Những gì bạn làm ở đây chỉ chạm tới bản nháp.",
+  "reason": "en_changed"
+ },
+ {
+  "id": "data:qa[affectrun].blocks[1].v",
+  "where": "docs/tutorial_poc/author/data.js · qa[affectrun].blocks[1].v",
+  "en": "These are safe: working out a draft again, deleting a draft's payslips, and loading pay data again for a month that is still open. A submitted pay run changes only when it becomes a Draft again. That happens when a person checking it sends it back, or when the person who sent it withdraws it.",
+  "old_vi": "An toàn: tính lại bản nháp, xoá bản nháp, tải lại dữ liệu lương cho một kỳ còn mở. Một đợt đã gửi chỉ thay đổi khi có người trên lộ trình trả lại — khi đó nó lại là bản nháp — hoặc khi nó bị thu hồi.",
+  "reason": "en_changed"
+ },
+ {
+  "id": "data:qa[affectrun].blocks[2].v",
+  "where": "docs/tutorial_poc/author/data.js · qa[affectrun].blocks[2].v",
+  "en": "The November pay run is waiting for finance. You load a corrected overtime file for December and compute December again. November does not move at all. Only the December draft changes.",
+  "old_vi": "",
+  "reason": "no_vi"
+ },
+ {
+  "id": "data:qa[affectrun].blocks[3].v",
+  "where": "docs/tutorial_poc/author/data.js · qa[affectrun].blocks[3].v",
+  "en": "Keeping a figure for future months is different. When you choose \"Keep selected for future payrolls\", the figure is saved on the person's record. Every pay run worked out after that uses it. For a one-off amount, choose \"This payroll only\".",
+  "old_vi": "\"Cập nhật Payobook\" thì khác: nó lưu giá trị vào hồ sơ của từng người, nên ảnh hưởng tới mọi đợt được tính từ đó về sau. Hãy dùng Chỉ đợt này cho khoản chỉ có một lần.",
+  "reason": "en_changed"
+ },
+ {
+  "id": "data:qa[affectrun].blocks[4].v",
+  "where": "docs/tutorial_poc/author/data.js · qa[affectrun].blocks[4].v",
+  "en": "The pay run's stages, and what each stage allows.",
+  "old_vi": "Các trạng thái của đợt lương, và mỗi trạng thái cho phép làm gì.",
+  "reason": "new"
+ },
+ {
+  "id": "data:qa[affectrun].label",
+  "where": "docs/tutorial_poc/author/data.js · qa[affectrun].label",
+  "en": "Will this change a pay run that is already submitted?",
+  "old_vi": "Việc này có ảnh hưởng đợt đã gửi phê duyệt không?",
+  "reason": "en_changed"
+ },
+ {
+  "id": "data:qa[approve].roleVariants.any[0].v",
+  "where": "docs/tutorial_poc/author/data.js · qa[approve].roleVariants.any[0].v",
+  "en": "To approve means to check a pay run and say yes, so the staff can be paid. Your company decides who checks pay runs and in what order. This is called the approval route, and it is set in the Approval Matrix. Payobook starts every company with three checks: Payroll check, then HR lead review, then Finance approval. You can decide only when the pay run has reached your check. It then waits for you in Home › Inbox, under My approvals.",
+  "old_vi": "Một đợt lương được duyệt theo lộ trình mà công ty bạn vẽ trong Ma trận phê duyệt — mặc định là Kiểm tra bảng lương, rồi Trưởng nhân sự soát xét, rồi Tài chính phê duyệt. Bạn chỉ quyết định được khi bước hiện tại ghi tên bạn, và khi đó nó nằm ở Trang chủ › Hộp thư, tab Đến lượt tôi.",
+  "reason": "en_changed"
+ },
+ {
+  "id": "data:qa[approve].roleVariants.any[1].v[0].t",
+  "where": "docs/tutorial_poc/author/data.js · qa[approve].roleVariants.any[1].v[0].t",
+  "en": "Open Home › Inbox, then My approvals",
+  "old_vi": "Mở Trang chủ › Hộp thư, tab Đến lượt tôi",
+  "reason": "en_changed"
+ },
+ {
+  "id": "data:qa[approve].roleVariants.any[1].v[1].t",
+  "where": "docs/tutorial_poc/author/data.js · qa[approve].roleVariants.any[1].v[1].t",
+  "en": "Open the request and read the facts it was sent with",
+  "old_vi": "Mở yêu cầu và đọc các dữ kiện nó mang theo lúc gửi",
+  "reason": "en_changed"
+ },
+ {
+  "id": "data:qa[approve].roleVariants.any[1].v[2].t",
+  "where": "docs/tutorial_poc/author/data.js · qa[approve].roleVariants.any[1].v[2].t",
+  "en": "Open a few payslips, starting with the ones that changed most",
+  "old_vi": "Mở vài phiếu lương — những phiếu thay đổi nhiều nhất trước",
+  "reason": "en_changed"
+ },
+ {
+  "id": "data:qa[approve].roleVariants.any[1].v[3].t",
+  "where": "docs/tutorial_poc/author/data.js · qa[approve].roleVariants.any[1].v[3].t",
+  "en": "Press Approve, or Send it back with a note if something must be fixed",
+  "old_vi": "Phê duyệt — hoặc Trả lại kèm ghi chú nếu có gì cần sửa",
+  "reason": "en_changed"
+ },
+ {
+  "id": "data:qa[approve].roleVariants.any[2].v",
+  "where": "docs/tutorial_poc/author/data.js · qa[approve].roleVariants.any[2].v",
+  "en": "The December pay run for Vietnam office staff reaches your check, Finance approval. You open it under My approvals. It says 48 people and 1,240,000,000 ₫. You open the three payslips that changed most. They look right, so you press Approve.",
+  "old_vi": "",
+  "reason": "no_vi"
+ },
+ {
+  "id": "data:qa[approve].roleVariants.any[3].v",
+  "where": "docs/tutorial_poc/author/data.js · qa[approve].roleVariants.any[3].v",
+  "en": "The pay run's approval request, and the route it follows.",
+  "old_vi": "Yêu cầu phê duyệt của đợt lương và lộ trình nó đi theo.",
+  "reason": "new"
+ },
+ {
+  "id": "data:qa[approve].roleVariants.manager[0].v",
+  "where": "docs/tutorial_poc/author/data.js · qa[approve].roleVariants.manager[0].v",
+  "en": "Yes, when the pay run has reached your check. It then waits for you in Home › Inbox, under My approvals. Approving says yes for all its payslips at once. You cannot approve only some of them.",
+  "old_vi": "Có, khi bước hiện tại của đợt lương ghi tên bạn. Khi đó nó nằm ở Trang chủ › Hộp thư, tab Đến lượt tôi. Phê duyệt sẽ chuyển toàn bộ phiếu lương cùng lúc — không có cách nào duyệt một phần.",
+  "reason": "en_changed"
+ },
+ {
+  "id": "data:qa[approve].roleVariants.manager[1].v[0].t",
+  "where": "docs/tutorial_poc/author/data.js · qa[approve].roleVariants.manager[1].v[0].t",
+  "en": "Open My approvals, then the request",
+  "old_vi": "Mở tab Đến lượt tôi và yêu cầu đó",
+  "reason": "en_changed"
+ },
+ {
+  "id": "data:qa[approve].roleVariants.manager[1].v[2].t",
+  "where": "docs/tutorial_poc/author/data.js · qa[approve].roleVariants.manager[1].v[2].t",
+  "en": "Press Approve, or Send it back with a note",
+  "old_vi": "Phê duyệt — hoặc Trả lại kèm ghi chú",
+  "reason": "en_changed"
+ },
+ {
+  "id": "data:qa[approve].roleVariants.manager[2].v",
+  "where": "docs/tutorial_poc/author/data.js · qa[approve].roleVariants.manager[2].v",
+  "en": "The pay run's approval route, and the check that names you.",
+  "old_vi": "Lộ trình phê duyệt của đợt lương, và bước ghi tên bạn.",
+  "reason": "en_changed"
+ },
+ {
+  "id": "data:qa[approve].roleVariants.no_access[0].v",
+  "where": "docs/tutorial_poc/author/data.js · qa[approve].roleVariants.no_access[0].v",
+  "en": "Not unless the pay run's approval route names you. Everyone sees in the inbox what they are allowed to see. But a request is yours to decide only when its current check names you.",
+  "old_vi": "Không, trừ khi một bước trên lộ trình ghi tên bạn. Hộp phê duyệt cho mọi người xem những gì họ được phép xem, nhưng một yêu cầu chỉ là của bạn khi bước hiện tại ghi tên bạn.",
+  "reason": "en_changed"
+ },
+ {
+  "id": "data:qa[approve].roleVariants.no_access[1].v",
+  "where": "docs/tutorial_poc/author/data.js · qa[approve].roleVariants.no_access[1].v",
+  "en": "The people on the route. The pay run's card on Payroll › Runs says whose check it is at.",
+  "old_vi": "Những người trên lộ trình. Thẻ của đợt lương ở Lương › Các đợt lương cho biết nó đang ở bước của ai.",
+  "reason": "en_changed"
+ },
+ {
+  "id": "data:qa[approve].roleVariants.no_access[2].v",
+  "where": "docs/tutorial_poc/author/data.js · qa[approve].roleVariants.no_access[2].v",
+  "en": "Ask {{payrollSupportContact}}. Who may approve a pay run is set in Settings › Approvals. It is a decision about who may say yes to paying money.",
+  "old_vi": "Hãy hỏi {{payrollSupportContact}}. Ai ký cho một đợt lương được thiết lập ở Cài đặt › Phê duyệt, và đó là quyết định về việc ai ký cho những khoản tiền.",
+  "reason": "en_changed"
+ },
+ {
+  "id": "data:qa[approve].roleVariants.no_access[3].v",
+  "where": "docs/tutorial_poc/author/data.js · qa[approve].roleVariants.no_access[3].v",
+  "en": "The approval route, and the inbox's My approvals tab.",
+  "old_vi": "Lộ trình phê duyệt, và tab Đến lượt tôi của hộp phê duyệt.",
+  "reason": "en_changed"
+ },
+ {
+  "id": "data:qa[approve].roleVariants.operator[0].v",
+  "where": "docs/tutorial_poc/author/data.js · qa[approve].roleVariants.operator[0].v",
+  "en": "You prepare the pay run and send it in. The people on its approval route, the people who check payroll, decide. Press Submit for approval on its card in Payroll › Runs. Then follow whose check it is at.",
+  "old_vi": "Bạn lập đợt lương và gửi đi; những người trên lộ trình quyết định. Hãy bấm Gửi để phê duyệt trên thẻ của nó ở Lương › Các đợt lương, rồi theo dõi nó đang ở bước của ai.",
+  "reason": "en_changed"
+ },
+ {
+  "id": "data:qa[approve].roleVariants.operator[1].v[0].t",
+  "where": "docs/tutorial_poc/author/data.js · qa[approve].roleVariants.operator[1].v[0].t",
+  "en": "Press Submit for approval on the pay run's card",
+  "old_vi": "Gửi để phê duyệt trên thẻ của đợt lương",
+  "reason": "en_changed"
+ },
+ {
+  "id": "data:qa[approve].roleVariants.operator[1].v[1].t",
+  "where": "docs/tutorial_poc/author/data.js · qa[approve].roleVariants.operator[1].v[1].t",
+  "en": "Read whose check it is at, on the card",
+  "old_vi": "Đọc xem nó đang ở bước của ai",
+  "reason": "en_changed"
+ },
+ {
+  "id": "data:qa[approve].roleVariants.operator[1].v[2].t",
+  "where": "docs/tutorial_poc/author/data.js · qa[approve].roleVariants.operator[1].v[2].t",
+  "en": "If it comes back to you, fix what the note says and submit it again",
+  "old_vi": "Nếu bị trả lại, sửa đúng điều ghi chú nói rồi gửi lại",
+  "reason": "en_changed"
+ },
+ {
+  "id": "data:qa[approve].roleVariants.operator[2].v",
+  "where": "docs/tutorial_poc/author/data.js · qa[approve].roleVariants.operator[2].v",
+  "en": "The pay run's approval route, and the Pay runs board.",
+  "old_vi": "Lộ trình phê duyệt của đợt lương, và bảng Các đợt lương.",
+  "reason": "en_changed"
+ },
+ {
+  "id": "data:qa[bhxh].blocks[0].v",
+  "where": "docs/tutorial_poc/author/data.js · qa[bhxh].blocks[0].v",
+  "en": "BHXH is social insurance: money set aside by law for pensions, sick leave and maternity leave. On Mai's July payslip, her share is 8% of her insurance salary of 12,000,000 ₫. That is 960,000 ₫, and it is taken off her pay. Her company pays another 17.5% on top. That is a cost to the company, so it never appears in her net pay.",
+  "old_vi": "BHXH là bảo hiểm xã hội. Trên phiếu tháng 7 của Mai, phần người lao động là 8% của mức lương đóng bảo hiểm đã đăng ký 12.000.000 ₫, tức 960.000 ₫ và được khấu trừ. Doanh nghiệp đóng thêm 17,5% — chi phí công ty, không bao giờ xuất hiện trong thực nhận của cô ấy.",
+  "reason": "en_changed"
+ },
+ {
+  "id": "data:qa[bhxh].blocks[2].v",
+  "where": "docs/tutorial_poc/author/data.js · qa[bhxh].blocks[2].v",
+  "en": "The insurance salary is the point. It is the salary written in the contract for insurance, not what she earned this month. That is why a month with 1,500,000 ₫ of overtime gives exactly the same BHXH as a month with none.",
+  "old_vi": "Mấu chốt nằm ở mức đóng. Đó là mức lương đã đăng ký theo hợp đồng, không phải số kiếm được trong tháng. Vì vậy một tháng có 1.500.000 ₫ tăng ca vẫn cho ra đúng khoản BHXH như tháng không có đồng tăng ca nào.",
+  "reason": "en_changed"
+ },
+ {
+  "id": "data:qa[bhxh].blocks[3].v",
+  "where": "docs/tutorial_poc/author/data.js · qa[bhxh].blocks[3].v",
+  "en": "Mai's July payslip, and the BHXH line of the insurance rules (the statutory policy).",
+  "old_vi": "Phiếu lương tháng 7 của Mai, và dòng BHXH trên chính sách bảo hiểm.",
+  "reason": "en_changed"
+ },
+ {
+  "id": "data:qa[bhxh].simpler",
+  "where": "docs/tutorial_poc/author/data.js · qa[bhxh].simpler",
+  "en": "Think of BHXH as a shared fund the law asks for. Every month, 8% of the salary written in your contract goes into it from your pay. Not your bonuses, and not your overtime. Your company puts in more than double that on top. The fund pays for pensions, sick leave and maternity leave.",
+  "old_vi": "Hãy hình dung BHXH như một quỹ chung mà pháp luật yêu cầu. Mỗi tháng bạn đóng 8% mức lương ghi trong hợp đồng. Không tính thưởng, không tính tăng ca. Công ty đóng thêm hơn gấp đôi phần đó. Quỹ này chi trả lương hưu, ốm đau và thai sản.",
+  "reason": "en_changed"
+ },
+ {
+  "id": "data:qa[bhyt].blocks[0].v",
+  "where": "docs/tutorial_poc/author/data.js · qa[bhyt].blocks[0].v",
+  "en": "BHYT is health insurance, set by law. The employee pays 1.5% of their insurance salary, which is the salary written in the contract for insurance. It is taken off their payslip. The company pays another 3% on top. That is a cost to the company, so it never appears in anyone's net pay.",
+  "old_vi": "BHYT là bảo hiểm y tế. Người lao động đóng 1,5% trên mức lương đóng bảo hiểm đã đăng ký, và khoản này được khấu trừ trên phiếu lương. Doanh nghiệp đóng thêm 3% — chi phí công ty, không bao giờ xuất hiện trong thực nhận của ai.",
+  "reason": "en_changed"
+ },
+ {
+  "id": "data:qa[bhyt].blocks[1].v",
+  "where": "docs/tutorial_poc/author/data.js · qa[bhyt].blocks[1].v",
+  "en": "It is worked out from the same insurance salary as BHXH, so overtime and bonuses do not change it.",
+  "old_vi": "Nó được tính trên cùng mức lương đóng bảo hiểm như BHXH, nên tăng ca và tiền thưởng không làm nó thay đổi.",
+  "reason": "en_changed"
+ },
+ {
+  "id": "data:qa[bhyt].blocks[2].v",
+  "where": "docs/tutorial_poc/author/data.js · qa[bhyt].blocks[2].v",
+  "en": "An's insurance salary is 10,000,000 ₫. An pays 1.5% of it, which is 150,000 ₫, taken off An's payslip. The company pays 3%, which is 300,000 ₫, on top. If An works overtime this month, both amounts stay the same.",
+  "old_vi": "",
+  "reason": "no_vi"
+ },
+ {
+  "id": "data:qa[bhyt].blocks[3].v",
+  "where": "docs/tutorial_poc/author/data.js · qa[bhyt].blocks[3].v",
+  "en": "The BHYT line of the insurance rules (the statutory policy), and the payslip's deductions.",
+  "old_vi": "Dòng BHYT trên chính sách bảo hiểm, và các khoản khấu trừ trên phiếu lương.",
+  "reason": "new"
+ },
+ {
+  "id": "data:qa[changeroute].blocks[0].v",
+  "where": "docs/tutorial_poc/author/data.js · qa[changeroute].blocks[0].v",
+  "en": "In Settings › Approvals › <b>Approval Matrix</b>. Each process, such as pay runs, has one route: the list of people who must say yes, in order. Open its row, change the steps in the builder, and publish.",
+  "old_vi": "Ở Cài đặt › Phê duyệt › <b>Ma trận phê duyệt</b>. Mỗi quy trình có một lộ trình. Mở dòng của nó, sửa các bước trong phần dựng lộ trình, rồi ban hành.",
+  "reason": "en_changed"
+ },
+ {
+  "id": "data:qa[changeroute].blocks[1].v[1].t",
+  "where": "docs/tutorial_poc/author/data.js · qa[changeroute].blocks[1].v[1].t",
+  "en": "Change the steps: Review, Final approval, Joint approval (several people together), Only when… an amount",
+  "old_vi": "Sửa các bước: Xem lại, Phê duyệt cuối, Cùng phê duyệt, Chỉ khi… trên một mức tiền",
+  "reason": "en_changed"
+ },
+ {
+  "id": "data:qa[changeroute].blocks[2].v",
+  "where": "docs/tutorial_poc/author/data.js · qa[changeroute].blocks[2].v",
+  "en": "Your company adds a check by the CEO after finance. You open the pay run route, add the CEO as a Final approval step, try it on an example, and press Publish this route. The December pay run already on its way keeps the old route. January's uses the new one.",
+  "old_vi": "",
+  "reason": "no_vi"
+ },
+ {
+  "id": "data:qa[changeroute].blocks[3].v",
+  "where": "docs/tutorial_poc/author/data.js · qa[changeroute].blocks[3].v",
+  "en": "Publishing changes new requests only. Requests already on their way finish the route they started on.",
+  "old_vi": "Ban hành chỉ áp cho yêu cầu mới. Những yêu cầu đang trên đường sẽ đi hết lộ trình chúng đã bắt đầu.",
+  "reason": "en_changed"
+ },
+ {
+  "id": "data:qa[changeroute].blocks[4].v",
+  "where": "docs/tutorial_poc/author/data.js · qa[changeroute].blocks[4].v",
+  "en": "Someone away? Use People & backups › Arrange cover instead of changing the route.",
+  "old_vi": "Có người vắng mặt? Hãy dùng Con người & người thay thế › Sắp xếp người trực thay thay vì sửa lộ trình.",
+  "reason": "en_changed"
+ },
+ {
+  "id": "data:qa[checkfinal].blocks[0].v",
+  "where": "docs/tutorial_poc/author/data.js · qa[checkfinal].blocks[0].v",
+  "en": "Here is the list experienced payroll people use, in the order they use it. To submit means to press Submit for approval, which sends the pay run to the people who check payroll.",
+  "old_vi": "Danh sách mà các chuyên viên giàu kinh nghiệm thực sự dùng, theo đúng thứ tự họ dùng:",
+  "reason": "en_changed"
+ },
+ {
+  "id": "data:qa[checkfinal].blocks[1].v[0].t",
+  "where": "docs/tutorial_poc/author/data.js · qa[checkfinal].blocks[1].v[0].t",
+  "en": "The group of staff (payroll scheme) and the month are the ones you meant",
+  "old_vi": "Chương trình lương và tháng đúng là cái bạn định chạy",
+  "reason": "en_changed"
+ },
+ {
+  "id": "data:qa[checkfinal].blocks[1].v[1].t",
+  "where": "docs/tutorial_poc/author/data.js · qa[checkfinal].blocks[1].v[1].t",
+  "en": "You understand everyone under Need review: not in Payobook yet, or not paid for a reason you can name",
+  "old_vi": "Mọi người trong Cần xem xét đều đã được hiểu — chưa có trong Payobook, hoặc không được trả vì lý do bạn nói được",
+  "reason": "en_changed"
+ },
+ {
+  "id": "data:qa[checkfinal].blocks[1].v[2].t",
+  "where": "docs/tutorial_poc/author/data.js · qa[checkfinal].blocks[1].v[2].t",
+  "en": "You opened the payslips that changed most since last month, and a few ordinary ones",
+  "old_vi": "Đã mở những thay đổi lớn nhất so với tháng trước, và lấy mẫu vài phiếu bình thường",
+  "reason": "en_changed"
+ },
+ {
+  "id": "data:qa[checkfinal].blocks[1].v[3].t",
+  "where": "docs/tutorial_poc/author/data.js · qa[checkfinal].blocks[1].v[3].t",
+  "en": "A sample payslip has the lines the law asks for: BHXH, BHYT, BHTN (insurance) and thuế TNCN (income tax)",
+  "old_vi": "Các dòng bắt buộc có mặt trên một phiếu mẫu: BHXH, BHYT, BHTN, thuế TNCN",
+  "reason": "en_changed"
+ },
+ {
+  "id": "data:qa[checkfinal].blocks[1].v[4].t",
+  "where": "docs/tutorial_poc/author/data.js · qa[checkfinal].blocks[1].v[4].t",
+  "en": "Anyone who joined this month has their bank details saved",
+  "old_vi": "Thông tin ngân hàng hợp lệ cho những người mới vào tháng này",
+  "reason": "en_changed"
+ },
+ {
+  "id": "data:qa[checkfinal].blocks[2].v",
+  "where": "docs/tutorial_poc/author/data.js · qa[checkfinal].blocks[2].v",
+  "en": "Before you submit December, you see that An joined on 3 December. You open An's employee record, and the bank account is empty. You add it now, so An's pay is not stuck on payday.",
+  "old_vi": "",
+  "reason": "no_vi"
+ },
+ {
+  "id": "data:qa[checkfinal].blocks[3].v",
+  "where": "docs/tutorial_poc/author/data.js · qa[checkfinal].blocks[3].v",
+  "en": "The checklist taught in the Run payroll and Pay runs lessons and practised in the pay-run missions.",
+  "old_vi": "Danh sách kiểm tra được dạy trong bài Chạy lương và Các đợt lương, và thực hành trong các nhiệm vụ đợt lương.",
+  "reason": "new"
+ },
+ {
+  "id": "data:qa[checkfinal].label",
+  "where": "docs/tutorial_poc/author/data.js · qa[checkfinal].label",
+  "en": "What should I check before I submit a pay run?",
+  "old_vi": "Cần kiểm tra gì trước khi gửi phê duyệt?",
+  "reason": "en_changed"
+ },
+ {
+  "id": "data:qa[currency].blocks[0].v",
+  "where": "docs/tutorial_poc/author/data.js · qa[currency].blocks[0].v",
+  "en": "Give those people their own payroll scheme, for their country. A payroll scheme is a group of staff paid by the same rules. A scheme pays in its country's money, and its pay runs stay in that money.",
+  "old_vi": "Hãy cho những người đó một chương trình lương riêng, theo quốc gia của họ. Một chương trình trả lương bằng đồng tiền của quốc gia nó, và các đợt lương của nó giữ nguyên đồng tiền đó.",
+  "reason": "en_changed"
+ },
+ {
+  "id": "data:qa[currency].blocks[1].v[0].t",
+  "where": "docs/tutorial_poc/author/data.js · qa[currency].blocks[1].v[0].t",
+  "en": "New configuration: pick the country, and the chip says which money it pays in",
+  "old_vi": "Cấu hình mới: chọn quốc gia — nhãn cho biết trả bằng đồng tiền gì",
+  "reason": "en_changed"
+ },
+ {
+  "id": "data:qa[currency].blocks[1].v[2].t",
+  "where": "docs/tutorial_poc/author/data.js · qa[currency].blocks[1].v[2].t",
+  "en": "For totals across your whole group of companies, set how exchange rates are chosen in Settings › Group",
+  "old_vi": "Để có tổng tập đoàn, đặt cách chọn tỷ giá ở Cài đặt › Tập đoàn",
+  "reason": "en_changed"
+ },
+ {
+  "id": "data:qa[currency].blocks[2].v",
+  "where": "docs/tutorial_poc/author/data.js · qa[currency].blocks[2].v",
+  "en": "Payobook Logistics pays 40 people in Vietnam and 6 in Singapore. The Singapore staff get their own scheme, Singapore sales, paid in Singapore dollars. In December you run two pay runs: one in đồng and one in Singapore dollars.",
+  "old_vi": "",
+  "reason": "no_vi"
+ },
+ {
+  "id": "data:qa[currency].blocks[3].v",
+  "where": "docs/tutorial_poc/author/data.js · qa[currency].blocks[3].v",
+  "en": "Nothing is saved converted into another money. A month with no exchange rate keeps its own money and is left out of the group total, and the screen says why.",
+  "old_vi": "Không có gì được lưu ở dạng đã quy đổi. Tháng nào chưa có tỷ giá sẽ giữ đồng tiền của nó và bị để ra ngoài tổng tập đoàn, kèm lý do.",
+  "reason": "en_changed"
+ },
+ {
+  "id": "data:qa[currency].blocks[4].v",
+  "where": "docs/tutorial_poc/author/data.js · qa[currency].blocks[4].v",
+  "en": "The payroll scheme's country, Settings › Group, and Insights › Explorer.",
+  "old_vi": "Quốc gia của chương trình lương, Cài đặt › Tập đoàn, và Phân tích › Khám phá dữ liệu.",
+  "reason": "new"
+ },
+ {
+  "id": "data:qa[getpaid].blocks[0].v",
+  "where": "docs/tutorial_poc/author/data.js · qa[getpaid].blocks[0].v",
+  "en": "Not from the approval itself. Once a pay run is Done, its card shows <b>Pay &amp; Deliver</b>. That opens Pay out for the pay run. First comes the bank file ({{bankFileFormat}}), the list of payments you give your bank. Then comes the payment release, the go-ahead to send the money. Each one needs its own approval. The payslips are sent out from there too.",
+  "old_vi": "Không phải từ chính việc phê duyệt. Khi đợt lương Hoàn tất, thẻ của nó có <b>Chi trả &amp; gửi phiếu</b>. Nút đó mở Chi trả cho đợt: tệp ngân hàng ({{bankFileFormat}}), rồi lệnh chuyển tiền, mỗi thứ được duyệt riêng, và phiếu lương.",
+  "reason": "en_changed"
+ },
+ {
+  "id": "data:qa[getpaid].blocks[1].v",
+  "where": "docs/tutorial_poc/author/data.js · qa[getpaid].blocks[1].v",
+  "en": "Before Done, the card shows the next step instead, because there is nothing to pay yet. Journals and Payments, in the card's ⋯ menu, are the accounting side of the same month. Neither one moves money.",
+  "old_vi": "Trước khi Hoàn tất, thẻ chỉ hiện bước tiếp theo trên đường đi, vì chưa có gì để chi. Bút toán và Thanh toán là phần kế toán của cùng tháng đó, và không cái nào chuyển tiền.",
+  "reason": "en_changed"
+ },
+ {
+  "id": "data:qa[getpaid].blocks[2].v",
+  "where": "docs/tutorial_poc/author/data.js · qa[getpaid].blocks[2].v",
+  "en": "December's pay run is Done on the 28th. You press Pay & Deliver and prepare the bank file, and finance approves it. Then the payment release is approved, and the bank sends the money on the 30th.",
+  "old_vi": "",
+  "reason": "no_vi"
+ },
+ {
+  "id": "data:qa[getpaid].blocks[3].v",
+  "where": "docs/tutorial_poc/author/data.js · qa[getpaid].blocks[3].v",
+  "en": "A row the bank file cannot use is not dropped quietly. It is listed as left out, with the reason. That list is your last chance to catch someone before {{payDay}}.",
+  "old_vi": "Một dòng mà tệp chi lương không dùng được sẽ không bị bỏ đi âm thầm. Nó được liệt kê kèm lý do, và danh sách đó là cơ hội cuối để phát hiện ra ai đó trước {{payDay}}.",
+  "reason": "en_changed"
+ },
+ {
+  "id": "data:qa[getpaid].blocks[4].v",
+  "where": "docs/tutorial_poc/author/data.js · qa[getpaid].blocks[4].v",
+  "en": "The buttons a Done pay run shows on its card, and Payroll › Pay out.",
+  "old_vi": "Các nút mà một đợt lương Hoàn tất hiện trên thẻ của nó, và Lương › Chi trả.",
+  "reason": "new"
+ },
+ {
+  "id": "data:qa[hiringsetup].blocks[0].v",
+  "where": "docs/tutorial_poc/author/data.js · qa[hiringsetup].blocks[0].v",
+  "en": "Hiring › Settings › <b>Hiring set-up</b>, or <b>Set up hiring</b> on the board. The talent lead changes it without asking anyone.",
+  "old_vi": "Tuyển dụng › Cài đặt › <b>Thiết lập tuyển dụng</b>, hoặc nút <b>Thiết lập tuyển dụng</b> trên bảng. Trưởng nhóm tuyển dụng tự thay đổi, không cần hỏi ai.",
+  "reason": "en_changed"
+ },
+ {
+  "id": "data:qa[hiringsetup].blocks[2].v",
+  "where": "docs/tutorial_poc/author/data.js · qa[hiringsetup].blocks[2].v",
+  "en": "Hiring › Settings › Hiring set-up.",
+  "old_vi": "Tuyển dụng › Cài đặt › Thiết lập tuyển dụng.",
+  "reason": "en_changed"
+ },
+ {
+  "id": "data:qa[howmanyslips].blocks[0].v",
+  "where": "docs/tutorial_poc/author/data.js · qa[howmanyslips].blocks[0].v",
+  "en": "Not all of them. Start with Need review: payslips where the person takes home nothing or less, or where take-home pay moved more than 30% since the last payslip. Below that limit, you choose what to read.",
+  "old_vi": "Không phải bốn mươi tám phiếu. Hãy bắt đầu với Cần xem xét — thực nhận bằng không hoặc âm, hoặc thay đổi hơn 30% so với phiếu trước. Dưới ngưỡng đó, việc chọn đọc gì là của bạn.",
+  "reason": "en_changed"
+ },
+ {
+  "id": "data:qa[howmanyslips].blocks[1].v[0].t",
+  "where": "docs/tutorial_poc/author/data.js · qa[howmanyslips].blocks[1].v[0].t",
+  "en": "Read the request's facts: the change against the last pay run, and whether it contains overtime",
+  "old_vi": "Đọc các dữ kiện của yêu cầu: Thay đổi so với kỳ trước, Có làm thêm giờ",
+  "reason": "en_changed"
+ },
+ {
+  "id": "data:qa[howmanyslips].blocks[1].v[2].t",
+  "where": "docs/tutorial_poc/author/data.js · qa[howmanyslips].blocks[1].v[2].t",
+  "en": "Open two or three ordinary ones too",
+  "old_vi": "Lấy mẫu hai ba phiếu bình thường",
+  "reason": "en_changed"
+ },
+ {
+  "id": "data:qa[howmanyslips].blocks[1].v[3].t",
+  "where": "docs/tutorial_poc/author/data.js · qa[howmanyslips].blocks[1].v[3].t",
+  "en": "Read one payslip from top to bottom, from basic pay to net pay",
+  "old_vi": "Đọc trọn một bảng chi tiết — từ lương cơ bản tới thực nhận",
+  "reason": "en_changed"
+ },
+ {
+  "id": "data:qa[howmanyslips].blocks[2].v",
+  "where": "docs/tutorial_poc/author/data.js · qa[howmanyslips].blocks[2].v",
+  "en": "The pay run has 48 payslips, and 2 are in Need review. You open those 2, then the 3 with the most overtime, then 2 ordinary ones. That is 7 payslips, and you read one of them line by line.",
+  "old_vi": "",
+  "reason": "no_vi"
+ },
+ {
+  "id": "data:qa[howmanyslips].blocks[3].v",
+  "where": "docs/tutorial_poc/author/data.js · qa[howmanyslips].blocks[3].v",
+  "en": "The facts saved on the approval request, and the payslips in Payroll › Payslips.",
+  "old_vi": "Các dữ kiện được giữ nguyên trên yêu cầu phê duyệt, và các phiếu lương ở Lương › Phiếu lương.",
+  "reason": "new"
+ },
+ {
+  "id": "data:qa[howmanyslips].simpler",
+  "where": "docs/tutorial_poc/author/data.js · qa[howmanyslips].simpler",
+  "en": "Not all of them. Start with the ones that changed most since last month. Then open two or three ordinary ones, picked at random.",
+  "old_vi": "Không phải tất cả. Hãy bắt đầu với những phiếu thay đổi nhiều nhất so với tháng trước. Rồi chọn ngẫu nhiên hai ba phiếu bình thường.",
+  "reason": "en_changed"
+ },
+ {
+  "id": "data:qa[monthloop].blocks[0].v",
+  "where": "docs/tutorial_poc/author/data.js · qa[monthloop].blocks[0].v",
+  "en": "Every month you go round the same loop, in four moves. The month's pay data comes in. The pay run is worked out. The people who check payroll say yes. Then the money goes out.",
+  "old_vi": "Vẫn một vòng lặp đó mỗi tháng, gồm bốn nhịp. Dữ liệu lương về, đợt lương được tính, những người trên lộ trình ký, rồi tiền được chi.",
+  "reason": "en_changed"
+ },
+ {
+  "id": "data:qa[monthloop].blocks[1].v[0].t",
+  "where": "docs/tutorial_poc/author/data.js · qa[monthloop].blocks[1].v[0].t",
+  "en": "Pay data: attendance and overtime come in, by {{importCutoff}}",
+  "old_vi": "Dữ liệu lương — chấm công và tăng ca, xong trước {{importCutoff}}",
+  "reason": "en_changed"
+ },
+ {
+  "id": "data:qa[monthloop].blocks[1].v[1].t",
+  "where": "docs/tutorial_poc/author/data.js · qa[monthloop].blocks[1].v[1].t",
+  "en": "People: fix anyone who is not payroll-ready before the pay run",
+  "old_vi": "Nhân sự — xử lý những người chưa sẵn sàng tính lương trước khi chạy",
+  "reason": "en_changed"
+ },
+ {
+  "id": "data:qa[monthloop].blocks[2].v",
+  "where": "docs/tutorial_poc/author/data.js · qa[monthloop].blocks[2].v",
+  "en": "Say the cut-off is the 25th and payday is the 30th. The overtime file comes in by 25 December. On the 26th you fix two people's bank details, run payroll and submit. The checks finish on the 28th, and you press Pay & Deliver on the 29th.",
+  "old_vi": "",
+  "reason": "no_vi"
+ },
+ {
+  "id": "data:qa[monthloop].blocks[3].v",
+  "where": "docs/tutorial_poc/author/data.js · qa[monthloop].blocks[3].v",
+  "en": "The order matters. Pay data loaded after the pay run is worked out changes nothing on payslips already made. And fixing a person after the pay run is Done means a correction in a later month.",
+  "old_vi": "Thứ tự này không phải là sở thích. Tải dữ liệu sau khi đã tính thì không thay đổi gì trên các phiếu lương đã tạo, và sửa cho một người sau khi đợt đã Hoàn tất sẽ tốn một dòng hồi tố.",
+  "reason": "en_changed"
+ },
+ {
+  "id": "data:qa[monthloop].blocks[4].v",
+  "where": "docs/tutorial_poc/author/data.js · qa[monthloop].blocks[4].v",
+  "en": "The pay run's stages, and the company's stated cut-off for pay data and its payday.",
+  "old_vi": "Các trạng thái của đợt lương, và mốc chốt dữ liệu cùng ngày trả lương do công ty khai báo.",
+  "reason": "new"
+ },
+ {
+  "id": "data:qa[needreview].blocks[0].v",
+  "where": "docs/tutorial_poc/author/data.js · qa[needreview].blocks[0].v",
+  "en": "Need review counts what you should look at before you send the pay run on. On Payroll › Run it adds up four kinds. First, payslips where the person gets nothing, or less than nothing. Second, payslips whose take-home pay, the money the person really receives, changed by more than 30% since that person's last payslip in the same group. Someone who just joined has no last payslip, so they are never counted for this. Third, people the system could not make a payslip for, such as someone with no running contract (a contract that has started and not ended). Fourth, people in your file who are not in Payobook yet: they are listed, not paid. Problems in the file itself are counted too.",
+  "old_vi": "Ở Lương › Chạy lương, nó cộng bốn thứ: phiếu lương có thực nhận bằng không hoặc âm; phiếu có thực nhận thay đổi hơn 30% so với phiếu trước của cùng người trong cùng chương trình — người mới vào chưa có phiếu trước nên không bao giờ bị gắn cờ vì điều này; những người Payobook không tạo được phiếu lương (ví dụ không có hợp đồng hiệu lực trong kỳ); và những người có trong tệp dữ liệu lương mà chưa có trong Payobook — được liệt kê, không được trả lương.",
+  "reason": "en_changed"
+ },
+ {
+  "id": "data:qa[needreview].blocks[1].v",
+  "where": "docs/tutorial_poc/author/data.js · qa[needreview].blocks[1].v",
+  "en": "On Payroll › Payslips the same payslips are counted, and each one says why it is there, such as \"Net pay up 42% on June 2026\". The 30% is the usual limit. Your company can change it right on the Settings › Pay run review step.",
+  "old_vi": "Ở Lương › Phiếu lương nó đếm đúng những phiếu đó — thực nhận bằng không hoặc âm, hoặc thay đổi vượt ngưỡng — và mỗi dòng bị gắn cờ ghi rõ lý do, như \"Thực nhận tăng 42% so với tháng 6 2026\". Ngưỡng là 30% trừ khi được đổi ngay tại bước Cài đặt › Soát xét đợt lương.",
+  "reason": "en_changed"
+ },
+ {
+  "id": "data:qa[needreview].blocks[2].v",
+  "where": "docs/tutorial_poc/author/data.js · qa[needreview].blocks[2].v",
+  "en": "Bình took home 10,000,000 ₫ in November and 15,000,000 ₫ in December. That is 50% more, which is over 30%, so his payslip is counted in Need review. You open it and see a year-end bonus. That explains it, so you go on.",
+  "old_vi": "",
+  "reason": "no_vi"
+ },
+ {
+  "id": "data:qa[needreview].blocks[3].v",
+  "where": "docs/tutorial_poc/author/data.js · qa[needreview].blocks[3].v",
+  "en": "The check only looks at the total each person takes home. It does not look at each line. Trần Văn Hùng's overtime was almost four times June's, but his take-home rose only 26%. That is under 30%, so he is on no list. Finding that is the job of the person who checks.",
+  "old_vi": "Nó đọc thực nhận, không đọc từng dòng. Tăng ca của Trần Văn Hùng bằng 382% tháng 6 chỉ làm thực nhận tăng 26% — dưới ngưỡng, không nằm trong danh sách nào. Nhận ra điều đó là việc của người soát xét.",
+  "reason": "en_changed"
+ },
+ {
+  "id": "data:qa[needreview].blocks[4].v",
+  "where": "docs/tutorial_poc/author/data.js · qa[needreview].blocks[4].v",
+  "en": "The result and review steps of Payroll › Run, and the numbers on Payroll › Payslips.",
+  "old_vi": "Bước kết quả và bước soát xét của tab Chạy lương, và các con số của tab Phiếu lương.",
+  "reason": "new"
+ },
+ {
+  "id": "data:qa[newcompany].blocks[0].v",
+  "where": "docs/tutorial_poc/author/data.js · qa[newcompany].blocks[0].v",
+  "en": "A new company opens Settings in <b>First time</b>. It shows only the few steps marked <b>Needed first</b>: Your company, Access & delegation, Formula Engine and Approvals. Every other setting is folded away under <b>Ready with defaults</b>.",
+  "old_vi": "Một công ty mới mở Cài đặt ở chế độ <b>Lần đầu</b>. Trang chỉ hiện vài bước ghi <b>Cần làm trước</b>: Công ty của bạn, Quyền truy cập & bàn giao, Bộ máy công thức và Phê duyệt. Mọi cài đặt khác được thu gọn dưới <b>Sẵn sàng với mặc định</b>.",
+  "reason": "new"
+ },
+ {
+  "id": "data:qa[newcompany].blocks[1].v[0].t",
+  "where": "docs/tutorial_poc/author/data.js · qa[newcompany].blocks[1].v[0].t",
+  "en": "Answer each Needed first step. A step turns Done when the system finds what it needs.",
+  "old_vi": "Trả lời từng bước Cần làm trước. Một bước thành Xong khi hệ thống tìm thấy thứ nó cần.",
+  "reason": "new"
+ },
+ {
+  "id": "data:qa[newcompany].blocks[1].v[1].t",
+  "where": "docs/tutorial_poc/author/data.js · qa[newcompany].blocks[1].v[1].t",
+  "en": "Where the system cannot check, such as Access & delegation, look at it and press This is right.",
+  "old_vi": "Ở bước hệ thống không tự kiểm tra được, như Quyền truy cập & bàn giao, hãy xem lại rồi bấm Đã đúng.",
+  "reason": "new"
+ },
+ {
+  "id": "data:qa[newcompany].blocks[1].v[2].t",
+  "where": "docs/tutorial_poc/author/data.js · qa[newcompany].blocks[1].v[2].t",
+  "en": "Open Check and go live. It lists what is done and what is left. Go live is grey until everything needed is done.",
+  "old_vi": "Mở Kiểm tra và đi vào hoạt động. Trang liệt kê việc đã xong và việc còn lại. Nút Đi vào hoạt động còn xám cho tới khi mọi việc cần làm đã xong.",
+  "reason": "new"
+ },
+ {
+  "id": "data:qa[newcompany].blocks[1].v[3].t",
+  "where": "docs/tutorial_poc/author/data.js · qa[newcompany].blocks[1].v[3].t",
+  "en": "Press Go live, and say yes once more. The company is live.",
+  "old_vi": "Bấm Đi vào hoạt động, rồi xác nhận một lần nữa. Công ty đã đi vào hoạt động.",
+  "reason": "new"
+ },
+ {
+  "id": "data:qa[newcompany].blocks[2].v",
+  "where": "docs/tutorial_poc/author/data.js · qa[newcompany].blocks[2].v",
+  "en": "After that, Settings opens in Later on. The switch at the top moves between First time and Later on. Each menu has its own Settings tab with its own steps.",
+  "old_vi": "Sau đó, Cài đặt mở ở chế độ Về sau. Nút chuyển ở trên cùng đổi qua lại giữa Lần đầu và Về sau. Mỗi menu có tab Cài đặt riêng với các bước riêng.",
+  "reason": "new"
+ },
+ {
+  "id": "data:qa[newcompany].blocks[3].v",
+  "where": "docs/tutorial_poc/author/data.js · qa[newcompany].blocks[3].v",
+  "en": "Only an administrator can press This is right and Go live.",
+  "old_vi": "Chỉ quản trị viên mới bấm được Đã đúng và Đi vào hoạt động.",
+  "reason": "new"
+ },
+ {
+  "id": "data:qa[newcompany].blocks[4].v",
+  "where": "docs/tutorial_poc/author/data.js · qa[newcompany].blocks[4].v",
+  "en": "Settings in First time: Needed first, Ready with defaults and Check and go live.",
+  "old_vi": "Cài đặt ở chế độ Lần đầu: Cần làm trước, Sẵn sàng với mặc định và Kiểm tra và đi vào hoạt động.",
+  "reason": "new"
+ },
+ {
+  "id": "data:qa[newcompany].label",
+  "where": "docs/tutorial_poc/author/data.js · qa[newcompany].label",
+  "en": "How do I set up a new company?",
+  "old_vi": "Làm sao để thiết lập một công ty mới?",
+  "reason": "new"
+ },
+ {
+  "id": "data:qa[notaddup].blocks[0].v",
+  "where": "docs/tutorial_poc/author/data.js · qa[notaddup].blocks[0].v",
+  "en": "Almost always, one pay item (a component) is counted as the wrong kind: a working figure counted as pay, or a total counted twice. The pay run says so on its card: \"Figures do not add up\", with the size of the gap.",
+  "old_vi": "Gần như luôn là một thành phần bị xử lý sai: một con số trung gian bị tính như lương, hoặc một khoản tổng bị tính hai lần. Đợt lương báo điều đó bằng một dòng ở phía trên, kèm khoản chênh.",
+  "reason": "en_changed"
+ },
+ {
+  "id": "data:qa[notaddup].blocks[1].v[0].t",
+  "where": "docs/tutorial_poc/author/data.js · qa[notaddup].blocks[1].v[0].t",
+  "en": "Open Mapping › Component treatment for that payroll scheme",
+  "old_vi": "Mở Ánh xạ › Xử lý thành phần của chương trình đó",
+  "reason": "en_changed"
+ },
+ {
+  "id": "data:qa[notaddup].blocks[1].v[1].t",
+  "where": "docs/tutorial_poc/author/data.js · qa[notaddup].blocks[1].v[1].t",
+  "en": "First deal with the rows under Needs your answer and Type says otherwise",
+  "old_vi": "Xử lý Cần câu trả lời của bạn và Loại giá trị nói khác trước",
+  "reason": "en_changed"
+ },
+ {
+  "id": "data:qa[notaddup].blocks[1].v[2].t",
+  "where": "docs/tutorial_poc/author/data.js · qa[notaddup].blocks[1].v[2].t",
+  "en": "Check each pay role, and tick Included in another total on a line whose parts are already added",
+  "old_vi": "Kiểm tra từng vai trò trong lương; đánh dấu Đã tính trong một tổng khác cho dòng mà các phần của nó đã được cộng",
+  "reason": "en_changed"
+ },
+ {
+  "id": "data:qa[notaddup].blocks[1].v[3].t",
+  "where": "docs/tutorial_poc/author/data.js · qa[notaddup].blocks[1].v[3].t",
+  "en": "Save, then work the pay run out again",
+  "old_vi": "Lưu, rồi tính lại đợt lương",
+  "reason": "en_changed"
+ },
+ {
+  "id": "data:qa[notaddup].blocks[2].v",
+  "where": "docs/tutorial_poc/author/data.js · qa[notaddup].blocks[2].v",
+  "en": "Gross pay is 100,000,000 ₫ and deductions are 12,000,000 ₫, so net pay should be 88,000,000 ₫. The card says 90,000,000 ₫, a gap of 2,000,000 ₫. A phone allowance was paid but not counted as pay. You set its pay role correctly, save, and work the pay run out again.",
+  "old_vi": "",
+  "reason": "no_vi"
+ },
+ {
+  "id": "data:qa[notaddup].blocks[3].v",
+  "where": "docs/tutorial_poc/author/data.js · qa[notaddup].blocks[3].v",
+  "en": "Saving never changes a payslip already made. Until you work the pay run out again, it still shows the old figures.",
+  "old_vi": "Lưu không bao giờ viết lại phiếu lương. Cho tới khi đợt lương được tính lại, nó vẫn hiện số liệu cũ.",
+  "reason": "en_changed"
+ },
+ {
+  "id": "data:qa[reject].blocks[0].v",
+  "where": "docs/tutorial_poc/author/data.js · qa[reject].blocks[0].v",
+  "en": "The pay run is thrown away. Its state becomes Rejected, and every payslip in it is cancelled at the same time. It moves to the folded list called Rejected pay runs, under the board. It never comes back: to go on, you make a new pay run.",
+  "old_vi": "Đợt lương bị <b>huỷ</b>: trạng thái chuyển thành Đã từ chối và mọi phiếu lương trong đó cùng bị huỷ, tất cả một lượt. Nó chuyển xuống danh sách thu gọn Đợt lương bị từ chối và không quay lại — muốn đi tiếp thì tạo đợt mới.",
+  "reason": "en_changed"
+ },
+ {
+  "id": "data:qa[reject].blocks[1].v",
+  "where": "docs/tutorial_poc/author/data.js · qa[reject].blocks[1].v",
+  "en": "There are two ways to get there. <b>Reject</b> on the Pay runs board is for a pay run that should not exist. <b>Turn it down</b> in the inbox is used by the person whose check it is. Both ask \"Why? (required)\". The reason is kept, under the pay run's name in the Rejected pay runs list and on the pay run's own page.",
+  "old_vi": "Có hai lối dẫn tới đó. <b>Từ chối</b> trên bảng Các đợt lương, cho một đợt không nên tồn tại — nó cũng hỏi \"Lý do? (bắt buộc)\". <b>Từ chối</b> trong hộp phê duyệt, do người đến lượt duyệt thực hiện — nó cũng hỏi như vậy. Dù đi lối nào, lý do đều được lưu trên đợt lương: dưới tên đợt trong danh sách Đợt lương bị từ chối và ở đầu trang của đợt.",
+  "reason": "en_changed"
+ },
+ {
+  "id": "data:qa[reject].blocks[2].v",
+  "where": "docs/tutorial_poc/author/data.js · qa[reject].blocks[2].v",
+  "en": "You made the December pay run for the wrong group of staff. It should not exist, so you press Reject and write \"Made for the wrong group\". The pay run and its 48 payslips are cancelled. Then you make a new pay run for the right group.",
+  "old_vi": "",
+  "reason": "no_vi"
+ },
+ {
+  "id": "data:qa[reject].blocks[3].v",
+  "where": "docs/tutorial_poc/author/data.js · qa[reject].blocks[3].v",
+  "en": "If the pay run only needs fixing, use neither. Send it back instead: it returns to Draft with a note, and nothing is thrown away.",
+  "old_vi": "Nếu đợt lương chỉ cần sửa thì cả hai đều không đúng: Trả lại sẽ đưa nó về Nháp kèm ghi chú.",
+  "reason": "en_changed"
+ },
+ {
+  "id": "data:qa[reject].blocks[4].v",
+  "where": "docs/tutorial_poc/author/data.js · qa[reject].blocks[4].v",
+  "en": "The pay run's Rejected state, and its reason, who rejected it and when.",
+  "old_vi": "Trạng thái Đã từ chối của đợt lương và các trường từ chối: lý do, người từ chối và thời điểm.",
+  "reason": "new"
+ },
+ {
+  "id": "data:qa[reject].label",
+  "where": "docs/tutorial_poc/author/data.js · qa[reject].label",
+  "en": "What happens if I reject a pay run?",
+  "old_vi": "Nếu tôi từ chối một đợt thì điều gì xảy ra?",
+  "reason": "en_changed"
+ },
+ {
+  "id": "data:qa[rejectright].blocks[0].v",
+  "where": "docs/tutorial_poc/author/data.js · qa[rejectright].blocks[0].v",
+  "en": "Name the payslip, name the figure, and say what you want checked. Someone can act on a note like that the same day.",
+  "old_vi": "Nêu rõ phiếu nào, con số nào, và bạn muốn kiểm tra điều gì. \"Phiếu NV0031 — tăng ca 4.200.000 ₫ bằng 382% tháng 6. Vui lòng đối chiếu bảng chấm công.\" là ghi chú người khác xử lý được ngay hôm nay.",
+  "reason": "en_changed"
+ },
+ {
+  "id": "data:qa[rejectright].blocks[1].v",
+  "where": "docs/tutorial_poc/author/data.js · qa[rejectright].blocks[1].v",
+  "en": "\"Payslip NV0031: overtime is 4,200,000 ₫, almost four times June. Please check the timesheet.\" The person who prepared the pay run knows exactly which payslip to open and what to look for.",
+  "old_vi": "",
+  "reason": "no_vi"
+ },
+ {
+  "id": "data:qa[rejectright].blocks[2].v",
+  "where": "docs/tutorial_poc/author/data.js · qa[rejectright].blocks[2].v",
+  "en": "\"Wrong\" or \"please check again\" leave the person who prepared it guessing. They will probably send the same thing in again.",
+  "old_vi": "\"Sai\" hay \"kiểm tra lại giúp\" khiến người lập phải đoán, và nhiều khả năng họ sẽ gửi lại đúng thứ cũ.",
+  "reason": "en_changed"
+ },
+ {
+  "id": "data:qa[rejectright].blocks[3].v",
+  "where": "docs/tutorial_poc/author/data.js · qa[rejectright].blocks[3].v",
+  "en": "The note appears on the pay run's card in Draft. It is also kept in the request's history, with your name and the time.",
+  "old_vi": "Ghi chú nằm trên thẻ của đợt lương ở cột Nháp và được lưu trong lịch sử của yêu cầu, kèm tên bạn và thời điểm.",
+  "reason": "en_changed"
+ },
+ {
+  "id": "data:qa[rejectright].blocks[4].v",
+  "where": "docs/tutorial_poc/author/data.js · qa[rejectright].blocks[4].v",
+  "en": "The Send it back note on the approval request, and the sent-back line on the pay run's card.",
+  "old_vi": "Ghi chú Trả lại trên yêu cầu phê duyệt, và dòng bị trả lại trên thẻ của đợt lương.",
+  "reason": "new"
+ },
+ {
+  "id": "data:qa[retroq].blocks[0].v",
+  "where": "docs/tutorial_poc/author/data.js · qa[retroq].blocks[0].v",
+  "en": "Back pay is money owed for an earlier month, paid now. It comes from loading this month's pay data. Sometimes a pay rise is dated before this month. If the group's Back-pay switch is on, the system compares the new pay with what was already paid. It adds the difference to this month.",
+  "old_vi": "Từ lần tải dữ liệu lương. Một thay đổi lương có thể có hiệu lực trước tháng này. Khi công tắc Truy lĩnh của chương trình lương bật, lần tải so nó với số đã trả và cộng phần chênh vào tháng này.",
+  "reason": "en_changed"
+ },
+ {
+  "id": "data:qa[retroq].blocks[1].v",
+  "where": "docs/tutorial_poc/author/data.js · qa[retroq].blocks[1].v",
+  "en": "Each amount is listed on Payroll › Adjust › Retro, with the old amount, the new amount and the difference (Delta).",
+  "old_vi": "Mỗi dòng nằm ở Lương › Điều chỉnh › Hồi tố với mức cũ, mức mới và phần chênh, và ngăn chi tiết ghi tháng đang được bù.",
+  "reason": "en_changed"
+ },
+ {
+  "id": "data:qa[retroq].blocks[2].v",
+  "where": "docs/tutorial_poc/author/data.js · qa[retroq].blocks[2].v",
+  "en": "Lan's pay rise from 15,000,000 ₫ to 16,000,000 ₫ starts on 1 November, but it was agreed after November was paid. In December the system adds 1,000,000 ₫ of back pay for November to her December pay.",
+  "old_vi": "",
+  "reason": "no_vi"
+ },
+ {
+  "id": "data:qa[retroq].blocks[3].v",
+  "where": "docs/tutorial_poc/author/data.js · qa[retroq].blocks[3].v",
+  "en": "Do not reopen a month that is already paid to fix it. That month has been paid and reported. Back pay settles the difference in the current month instead.",
+  "old_vi": "Đừng mở lại một tháng đã trả để sửa. Tháng đó đã được trả và báo cáo; khoản truy lĩnh bù phần chênh trong tháng hiện tại.",
+  "reason": "en_changed"
+ },
+ {
+  "id": "data:qa[retroq].blocks[4].v",
+  "where": "docs/tutorial_poc/author/data.js · qa[retroq].blocks[4].v",
+  "en": "The Retro tab of Payroll › Adjust, and the group's Back-pay setting.",
+  "old_vi": "Tab Hồi tố của Lương › Điều chỉnh, và thiết lập Truy lĩnh của chương trình lương.",
+  "reason": "new"
+ },
+ {
+  "id": "data:qa[sentbackvsturneddown].blocks[0].v",
+  "where": "docs/tutorial_poc/author/data.js · qa[sentbackvsturneddown].blocks[0].v",
+  "en": "<b>Send it back</b> means \"change this and ask again\". The pay run goes back to Draft, its payslips can be changed again, and your note appears on its card. When it is sent in again, the checks start again from the first person.",
+  "old_vi": "<b>Trả lại</b> nghĩa là \"sửa điều này rồi xin lại\". Đợt lương quay về Nháp, các phiếu lương sửa được, và ghi chú của bạn nằm trên thẻ của nó. Khi gửi lại, nó đi lại lộ trình từ bước đầu tiên.",
+  "reason": "en_changed"
+ },
+ {
+  "id": "data:qa[sentbackvsturneddown].blocks[1].v",
+  "where": "docs/tutorial_poc/author/data.js · qa[sentbackvsturneddown].blocks[1].v",
+  "en": "<b>Turn it down</b> means \"no\". The request ends, and the pay run is Rejected, with every payslip cancelled. It does not come back. A new pay run has to be made.",
+  "old_vi": "<b>Từ chối</b> nghĩa là \"không\". Yêu cầu kết thúc, và đợt lương chuyển sang Đã từ chối với mọi phiếu lương bị huỷ. Nó không quay lại; phải tạo một đợt mới.",
+  "reason": "en_changed"
+ },
+ {
+  "id": "data:qa[sentbackvsturneddown].blocks[2].v",
+  "where": "docs/tutorial_poc/author/data.js · qa[sentbackvsturneddown].blocks[2].v",
+  "en": "Three people's overtime is missing: send it back, so it can be fixed and sent again. The pay run was made for the wrong month: turn it down, because it should not be paid at all.",
+  "old_vi": "",
+  "reason": "no_vi"
+ },
+ {
+  "id": "data:qa[sentbackvsturneddown].blocks[3].v",
+  "where": "docs/tutorial_poc/author/data.js · qa[sentbackvsturneddown].blocks[3].v",
+  "en": "When a correction is enough, send it back. Turn it down only when the pay run should not be paid at all.",
+  "old_vi": "Khi chỉ cần sửa là đủ, hãy trả lại. Chỉ từ chối khi đợt lương hoàn toàn không nên được chi.",
+  "reason": "en_changed"
+ },
+ {
+  "id": "data:qa[sentbackvsturneddown].blocks[4].v",
+  "where": "docs/tutorial_poc/author/data.js · qa[sentbackvsturneddown].blocks[4].v",
+  "en": "The decisions in the inbox, and what each one does to the pay run.",
+  "old_vi": "Các quyết định trong hộp phê duyệt, và tác động của mỗi quyết định lên đợt lương.",
+  "reason": "new"
+ },
+ {
+  "id": "data:qa[stuckwaiting].blocks[0].v",
+  "where": "docs/tutorial_poc/author/data.js · qa[stuckwaiting].blocks[0].v",
+  "en": "Waiting does not mean something is broken. It means one person has not looked at the pay run yet. The card shows that person's name. Ask them first.",
+  "old_vi": "Vì người ở bước hiện tại chưa quyết định. Thẻ trên Lương › Các đợt lương ghi tên họ — hãy bắt đầu bằng việc hỏi chính người đó.",
+  "reason": "en_changed"
+ },
+ {
+  "id": "data:qa[stuckwaiting].blocks[1].v",
+  "where": "docs/tutorial_poc/author/data.js · qa[stuckwaiting].blocks[1].v",
+  "en": "The card says \"Sign-off 3 of 3 · Finance approval\" and \"With Lan\". Lan is on holiday until Thursday, and payday is Wednesday. You ask the person who looks after approvals to pass it to Lan's deputy. The deputy says yes the same day.",
+  "old_vi": "",
+  "reason": "no_vi"
+ },
+ {
+  "id": "data:qa[stuckwaiting].blocks[2].v[0].t",
+  "where": "docs/tutorial_poc/author/data.js · qa[stuckwaiting].blocks[2].v[0].t",
+  "en": "Read whose check it is, on the pay run's card",
+  "old_vi": "Đọc xem đang ở bước của ai trên thẻ của đợt lương",
+  "reason": "new"
+ },
+ {
+  "id": "data:qa[stuckwaiting].blocks[2].v[1].t",
+  "where": "docs/tutorial_poc/author/data.js · qa[stuckwaiting].blocks[2].v[1].t",
+  "en": "If that person is away, you do not have to wait: the person who looks after approvals can press Move it to somebody else, with a reason",
+  "old_vi": "Nếu họ vắng mặt, người phụ trách luồng phê duyệt có thể Chuyển cho người khác, kèm lý do",
+  "reason": "new"
+ },
+ {
+  "id": "data:qa[stuckwaiting].blocks[2].v[2].t",
+  "where": "docs/tutorial_poc/author/data.js · qa[stuckwaiting].blocks[2].v[2].t",
+  "en": "If you sent it too early and it still needs work, press Withdraw it: the pay run becomes a Draft again",
+  "old_vi": "Nếu đã gửi quá sớm, người gửi có thể Thu hồi — đợt lương quay về Nháp",
+  "reason": "new"
+ },
+ {
+  "id": "data:qa[stuckwaiting].blocks[3].v",
+  "where": "docs/tutorial_poc/author/data.js · qa[stuckwaiting].blocks[3].v",
+  "en": "One case is different. If the card says \"stuck\" and \"With nobody yet\", the system could not find anyone to ask. For example, nobody holds that job at the moment. Asking people will not help. Someone must put a name in that place in Settings › Approvals › Approval Matrix.",
+  "old_vi": "Một đợt ghi \"bị tắc\" là có một bước không tìm được ai để hỏi. Đó là lộ trình cần sửa trong Ma trận phê duyệt, không phải một người cần giục.",
+  "reason": "en_changed"
+ },
+ {
+  "id": "data:qa[stuckwaiting].blocks[4].v",
+  "where": "docs/tutorial_poc/author/data.js · qa[stuckwaiting].blocks[4].v",
+  "en": "The pay run's approval request: the check it is at, who has it, and the inbox's Move it to somebody else and Withdraw it.",
+  "old_vi": "Yêu cầu phê duyệt của đợt lương: bước hiện tại, ai đang giữ, và các nút Chuyển và Thu hồi trong hộp phê duyệt.",
+  "reason": "new"
+ },
+ {
+  "id": "data:qa[thisrunonly].blocks[0].v",
+  "where": "docs/tutorial_poc/author/data.js · qa[thisrunonly].blocks[0].v",
+  "en": "Update Payobook and This run only were the older names of a question the Pay data step used to ask before computing. Now it says \"Compute now. Choose what to keep afterwards.\" Your file is used for this pay run only. After the pay is worked out, press <b>Review input changes</b>. There you choose, figure by figure, <b>Keep selected for future payrolls</b> (saved on the person's record) or <b>This payroll only</b> (used once, nothing saved). Keeping a figure may need someone's approval first.",
+  "old_vi": "<b>Cập nhật Payobook</b> lưu các giá trị trong tệp vào hồ sơ nhân viên và hợp đồng, và dùng chúng từ nay về sau. <b>Chỉ đợt này</b> dùng chúng một lần, cho đợt này, và không thay đổi gì trong Payobook ngoài người quản lý từ tệp. Đợt nhập khi đó ghi \"Chỉ đợt này — chỉ lưu người quản lý\".",
+  "reason": "en_changed"
+ },
+ {
+  "id": "data:qa[thisrunonly].blocks[1].v",
+  "where": "docs/tutorial_poc/author/data.js · qa[thisrunonly].blocks[1].v",
+  "en": "Your file has Ngọc's pay rise to 16,000,000 ₫ and a one-off bonus of 2,000,000 ₫ for Bình. After computing, you open Review input changes. You keep Ngọc's new pay for future payrolls. You leave Bình's bonus as this payroll only.",
+  "old_vi": "",
+  "reason": "no_vi"
+ },
+ {
+  "id": "data:qa[thisrunonly].blocks[2].v",
+  "where": "docs/tutorial_poc/author/data.js · qa[thisrunonly].blocks[2].v",
+  "en": "A one-off bonus or a correction: This payroll only. A pay rise or a new allowance that stays: Keep selected for future payrolls.",
+  "old_vi": "Một khoản thưởng một lần hoặc một lần sửa: Chỉ đợt này. Một khoản phụ cấp mới mà mọi người sẽ tiếp tục nhận: Cập nhật Payobook.",
+  "reason": "en_changed"
+ },
+ {
+  "id": "data:qa[thisrunonly].blocks[3].v",
+  "where": "docs/tutorial_poc/author/data.js · qa[thisrunonly].blocks[3].v",
+  "en": "The Pay data step of Payroll › Run, and Review input changes on the pay run.",
+  "old_vi": "Bước Dữ liệu lương của Lương › Chạy lương, và đợt nhập liệu.",
+  "reason": "new"
+ },
+ {
+  "id": "data:qa[variance].blocks[0].v",
+  "where": "docs/tutorial_poc/author/data.js · qa[variance].blocks[0].v",
+  "en": "\"Normal\" is not a percentage. It is whether you can explain the change in one sentence. On this pay run, July is 612,480,000 ₫ and June was 596,110,000 ₫, so the request says +2.7%. There is one more employee, and one payslip has 3,100,000 ₫ more overtime than last month.",
+  "old_vi": "\"Bình thường\" không phải là một con số phần trăm. Nó là việc bạn có nói trọn được câu giải thích hay không. Trên đợt này, tháng 7 là 612.480.000 ₫ so với 596.110.000 ₫ của tháng 6 — yêu cầu ghi +2,7% — với thêm một nhân viên, và một phiếu có tăng ca nhiều hơn tháng trước 3.100.000 ₫.",
+  "reason": "en_changed"
+ },
+ {
+  "id": "data:qa[variance].blocks[1].v",
+  "where": "docs/tutorial_poc/author/data.js · qa[variance].blocks[1].v",
+  "en": "June: 47 people and 596,110,000 ₫. July: 48 people and 612,480,000 ₫. The new person explains most of the rise. Much of the rest is overtime, and 3,100,000 ₫ of it is one person's. That payslip is the one to open.",
+  "old_vi": "",
+  "reason": "no_vi"
+ },
+ {
+  "id": "data:qa[variance].blocks[2].v",
+  "where": "docs/tutorial_poc/author/data.js · qa[variance].blocks[2].v",
+  "en": "A total that looks comfortable is exactly where one wrong payslip hides best. Nothing on the screen warns you about it.",
+  "old_vi": "Một con số tổng trông dễ chịu chính là nơi một phiếu lương sai ẩn mình tốt nhất, và không gì trên màn hình đánh dấu nó cho bạn.",
+  "reason": "new"
+ },
+ {
+  "id": "data:qa[variance].blocks[3].v[0].t",
+  "where": "docs/tutorial_poc/author/data.js · qa[variance].blocks[3].v[0].t",
+  "en": "Look at the number of people first: one more employee explains most of what looks like a rise",
+  "old_vi": "Xem sĩ số trước — thêm một nhân viên là đủ giải thích phần lớn cái vẻ tăng đó",
+  "reason": "new"
+ },
+ {
+  "id": "data:qa[variance].blocks[3].v[1].t",
+  "where": "docs/tutorial_poc/author/data.js · qa[variance].blocks[3].v[1].t",
+  "en": "Then look at overtime, which changes with the month, not with the contract",
+  "old_vi": "Rồi tới tăng ca, thứ thay đổi theo tháng chứ không theo hợp đồng",
+  "reason": "new"
+ },
+ {
+  "id": "data:qa[variance].blocks[4].v",
+  "where": "docs/tutorial_poc/author/data.js · qa[variance].blocks[4].v",
+  "en": "The change against the last pay run on the approval request, and the payslips under it.",
+  "old_vi": "Mức thay đổi so với kỳ trước trên yêu cầu phê duyệt, và các phiếu lương bên dưới.",
+  "reason": "new"
+ },
+ {
+  "id": "data:qa[variance].label",
+  "where": "docs/tutorial_poc/author/data.js · qa[variance].label",
+  "en": "Is this change from last month normal?",
+  "old_vi": "Biến động thế này có bình thường không?",
+  "reason": "en_changed"
+ },
+ {
+  "id": "data:qa[whichconfig].blocks[0].v",
+  "where": "docs/tutorial_poc/author/data.js · qa[whichconfig].blocks[0].v",
+  "en": "A configuration is the set of pay rules for one group of staff: how each amount on the payslip is worked out. There is one for each division and each pay cycle, and its code tells you which. The code is built as <b>PREFIX_DIVISION_CYCLE</b>: a prefix for the company, then the division, then <b>END</b> for the end-of-month pay or <b>MID</b> for a mid-month advance. In the demo company that reads DEMO_RETAIL_END, DEMO_LOGISTICS_MID and so on: one naming rule, twelve configurations. In the practice company of the lessons, the same rule reads HOASEN_RETAIL_END.",
+  "old_vi": "Mỗi bộ phận và mỗi chu kỳ có một cấu hình, và chính mã cho biết là cái nào. Dạng chung là <b>TIỀN TỐ_BỘ PHẬN_CHU KỲ</b>: một tiền tố thuộc về công ty, rồi tên bộ phận, rồi <b>END</b> cho quyết toán cuối tháng hoặc <b>MID</b> cho khoản tạm ứng giữa kỳ. Trên bản demo, mã đọc là DEMO_RETAIL_END, DEMO_LOGISTICS_MID và tương tự — một quy ước đặt tên, mười hai cấu hình. Trên công ty thực hành trong các bài học, cùng quy ước đó đọc là HOASEN_RETAIL_END; tiền tố đổi, còn dạng chung thì không.",
+  "reason": "en_changed"
+ },
+ {
+  "id": "data:qa[whichconfig].blocks[1].v",
+  "where": "docs/tutorial_poc/author/data.js · qa[whichconfig].blocks[1].v",
+  "en": "You do not have to look it up before you run payroll. When you choose the group in Payroll › Run, its configuration comes with it, and the Scope box shows the group's name. Reading that name before you compute is the check.",
+  "old_vi": "Bạn không cần tra cứu trước khi chạy lương. Chọn chương trình lương trong Lương › Chạy lương là đã chọn cấu hình, và bảng Phạm vi in tên chương trình đó. Đọc cái tên đó trước khi tính chính là bước kiểm tra.",
+  "reason": "en_changed"
+ },
+ {
+  "id": "data:qa[whichconfig].blocks[2].v",
+  "where": "docs/tutorial_poc/author/data.js · qa[whichconfig].blocks[2].v",
+  "en": "Your company's prefix is PBL. The end-of-month pay for the Logistics division uses PBL_LOGISTICS_END. The mid-month advance for the same division uses PBL_LOGISTICS_MID.",
+  "old_vi": "",
+  "reason": "no_vi"
+ },
+ {
+  "id": "data:qa[whichconfig].blocks[3].v",
+  "where": "docs/tutorial_poc/author/data.js · qa[whichconfig].blocks[3].v",
+  "en": "The configuration codes, and the Scope box in Payroll › Run.",
+  "old_vi": "Các mã cấu hình, và bảng Phạm vi trong Lương › Chạy lương.",
+  "reason": "new"
+ },
+ {
+  "id": "data:qa[whichlane].blocks[0].v",
+  "where": "docs/tutorial_poc/author/data.js · qa[whichlane].blocks[0].v",
+  "en": "A pay run that is waiting for approval says so on its card in Payroll › Runs. The card names the check and the person, such as \"Sign-off 2 of 3 · HR lead review\" and \"With Đặng Thu Hà\". In the inbox, the same request shows a dot for each check and \"Waiting for\" with the person's name.",
+  "old_vi": "Một đợt đang Chờ phê duyệt ghi rõ điều đó trên thẻ của nó ở Lương › Các đợt lương: bước nó đang ở và đang ở chỗ ai — \"Trưởng nhân sự soát xét · Đang ở Đặng Thu Hà\". Trong hộp phê duyệt, cùng yêu cầu đó hiện các chấm lộ trình và \"Đang chờ …\".",
+  "reason": "en_changed"
+ },
+ {
+  "id": "data:qa[whichlane].blocks[1].v",
+  "where": "docs/tutorial_poc/author/data.js · qa[whichlane].blocks[1].v",
+  "en": "Your December pay run has waited three days. Its card says \"Sign-off 3 of 3 · Finance approval\" and \"With Lan\". Lan is the one to ask. The payroll check and the HR lead have already said yes.",
+  "old_vi": "",
+  "reason": "no_vi"
+ },
+ {
+  "id": "data:qa[whichlane].blocks[2].v",
+  "where": "docs/tutorial_poc/author/data.js · qa[whichlane].blocks[2].v",
+  "en": "A pay run in Draft is not waiting for anyone to say yes. It is waiting for the person who made it to submit it, or to fix what the sent-back note says.",
+  "old_vi": "Một đợt ở Nháp không chờ chữ ký của ai cả. Nó chờ người lập gửi đi — hoặc sửa đúng điều mà ghi chú trả lại nói.",
+  "reason": "en_changed"
+ },
+ {
+  "id": "data:qa[whichlane].blocks[3].v",
+  "where": "docs/tutorial_poc/author/data.js · qa[whichlane].blocks[3].v",
+  "en": "The pay run's approval request: its route and the check it is at now.",
+  "old_vi": "Yêu cầu phê duyệt của đợt lương: lộ trình và bước hiện tại.",
+  "reason": "new"
+ },
+ {
+  "id": "data:qa[whichlane].label",
+  "where": "docs/tutorial_poc/author/data.js · qa[whichlane].label",
+  "en": "Who is holding this pay run up?",
+  "old_vi": "Ai đang giữ đợt lương này lại?",
+  "reason": "en_changed"
+ },
+ {
+  "id": "data:qa[whoapproves].blocks[0].v",
+  "where": "docs/tutorial_poc/author/data.js · qa[whoapproves].blocks[0].v",
+  "en": "Before staff can be paid, someone in your company must look at the pay run and say yes. Most companies ask more than one person. They check it one after another. Payobook starts every company with three checks. First a <b>payroll check</b>. Then the <b>HR lead</b>. Then <b>finance</b>. Your company may have changed who they are. If you want to see or change the full list of people, it is in Settings › Approvals › Approval Matrix.",
+  "old_vi": "Những người mà công ty bạn ghi trên <b>lộ trình phê duyệt</b> cho đợt lương. Lộ trình được vẽ ở Cài đặt › Phê duyệt › Ma trận phê duyệt. Payobook tạo sẵn cho mọi công ty một lộ trình: <b>Kiểm tra bảng lương</b>, rồi <b>Trưởng nhân sự soát xét</b>, rồi <b>Tài chính phê duyệt</b> — công ty bạn có thể đã thay đổi nó.",
+  "reason": "en_changed"
+ },
+ {
+  "id": "data:qa[whoapproves].blocks[1].v",
+  "where": "docs/tutorial_poc/author/data.js · qa[whoapproves].blocks[1].v",
+  "en": "The December card says \"Sign-off 2 of 3 · HR lead review\" and \"With Đặng Thu Hà\". The payroll check has said yes. Ms Hà has it now. Finance will get it after her.",
+  "old_vi": "",
+  "reason": "no_vi"
+ },
+ {
+  "id": "data:qa[whoapproves].blocks[2].v[0].t",
+  "where": "docs/tutorial_poc/author/data.js · qa[whoapproves].blocks[2].v[0].t",
+  "en": "To see who has your pay run now, look at its card on Payroll › Runs: it shows the name",
+  "old_vi": "Ở Lương › Các đợt lương, thẻ của đợt đang chờ ghi rõ bước và người",
+  "reason": "new"
+ },
+ {
+  "id": "data:qa[whoapproves].blocks[2].v[1].t",
+  "where": "docs/tutorial_poc/author/data.js · qa[whoapproves].blocks[2].v[1].t",
+  "en": "In Home › Inbox, the request shows each check as a dot",
+  "old_vi": "Ở Trang chủ › Hộp thư, yêu cầu hiện mỗi bước thành một chấm",
+  "reason": "new"
+ },
+ {
+  "id": "data:qa[whoapproves].blocks[2].v[2].t",
+  "where": "docs/tutorial_poc/author/data.js · qa[whoapproves].blocks[2].v[2].t",
+  "en": "Open the pay run itself: one sentence says who has it now, and for which check",
+  "old_vi": "Mở chính đợt lương là có một câu nói cả lộ trình và ai đang giữ nó",
+  "reason": "new"
+ },
+ {
+  "id": "data:qa[whysetup].blocks[1].v[1].t",
+  "where": "docs/tutorial_poc/author/data.js · qa[whysetup].blocks[1].v[1].t",
+  "en": "Insurance & Tax, in Payroll › Settings — the rates the law sets, for the whole company",
+  "old_vi": "Bảo hiểm & Thuế, ở Lương › Cài đặt — các tỷ lệ do luật định, cho cả công ty",
+  "reason": "en_changed"
+ },
+ {
+  "id": "data:qa[whysetup].blocks[3].v",
+  "where": "docs/tutorial_poc/author/data.js · qa[whysetup].blocks[3].v",
+  "en": "Settings (Formula Engine and Integrations) and Payroll › Settings (Insurance & Tax).",
+  "old_vi": "Cài đặt (Bộ máy công thức và Tích hợp) và Lương › Cài đặt (Bảo hiểm & Thuế).",
+  "reason": "en_changed"
+ },
+ {
+  "id": "data:scenarios[sc_newcompany].name",
+  "where": "docs/tutorial_poc/author/data.js · scenarios[sc_newcompany].name",
+  "en": "Set up a new company",
+  "old_vi": "Thiết lập một công ty mới",
+  "reason": "new"
+ },
+ {
+  "id": "data:scenarios[sc_newcompany].steps[check].say.affects",
+  "where": "docs/tutorial_poc/author/data.js · scenarios[sc_newcompany].steps[check].say.affects",
+  "en": "Here only Access & delegation is left. Press This is right on it, and Go live is ready.",
+  "old_vi": "Ở đây chỉ còn Quyền truy cập & bàn giao. Bấm Đã đúng ở bước đó là có thể đi vào hoạt động.",
+  "reason": "new"
+ },
+ {
+  "id": "data:scenarios[sc_newcompany].steps[check].say.look",
+  "where": "docs/tutorial_poc/author/data.js · scenarios[sc_newcompany].steps[check].say.look",
+  "en": "Check and go live: what is done, what is left, and the Go live button.",
+  "old_vi": "Kiểm tra và đi vào hoạt động: việc gì đã xong, việc gì còn lại, và nút Đi vào hoạt động.",
+  "reason": "new"
+ },
+ {
+  "id": "data:scenarios[sc_newcompany].steps[check].say.means",
+  "where": "docs/tutorial_poc/author/data.js · scenarios[sc_newcompany].steps[check].say.means",
+  "en": "Go live stays grey until every needed step is Done. The line above it says what is still needed.",
+  "old_vi": "Nút Đi vào hoạt động còn xám cho tới khi mọi bước cần làm đều Xong. Dòng phía trên cho biết còn cần gì.",
+  "reason": "new"
+ },
+ {
+  "id": "data:scenarios[sc_newcompany].steps[check].say.title",
+  "where": "docs/tutorial_poc/author/data.js · scenarios[sc_newcompany].steps[check].say.title",
+  "en": "Check and go live",
+  "old_vi": "Kiểm tra và đi vào hoạt động",
+  "reason": "new"
+ },
+ {
+  "id": "data:scenarios[sc_newcompany].steps[live].say.affects",
+  "where": "docs/tutorial_poc/author/data.js · scenarios[sc_newcompany].steps[live].say.affects",
+  "en": "From then on Settings opens in Later on, at At a glance. Each menu's own Settings is next, whenever you are ready.",
+  "old_vi": "Từ đó Cài đặt mở ở chế độ Về sau, tại Tổng quan. Tiếp theo là Cài đặt riêng của từng menu, khi bạn sẵn sàng.",
+  "reason": "new"
+ },
+ {
+  "id": "data:scenarios[sc_newcompany].steps[live].say.look",
+  "where": "docs/tutorial_poc/author/data.js · scenarios[sc_newcompany].steps[live].say.look",
+  "en": "The card a company ends on after Go live.",
+  "old_vi": "Thẻ mà một công ty nhìn thấy sau khi đi vào hoạt động.",
+  "reason": "new"
+ },
+ {
+  "id": "data:scenarios[sc_newcompany].steps[live].say.means",
+  "where": "docs/tutorial_poc/author/data.js · scenarios[sc_newcompany].steps[live].say.means",
+  "en": "Go live asks once more first. Then people can sign in and pay can be run.",
+  "old_vi": "Đi vào hoạt động sẽ hỏi lại một lần. Sau đó mọi người có thể đăng nhập và có thể chạy lương.",
+  "reason": "new"
+ },
+ {
+  "id": "data:scenarios[sc_newcompany].steps[live].say.tip",
+  "where": "docs/tutorial_poc/author/data.js · scenarios[sc_newcompany].steps[live].say.tip",
+  "en": "Nothing goes live in this practice copy.",
+  "old_vi": "Bản thực hành này không đưa gì vào hoạt động.",
+  "reason": "new"
+ },
+ {
+  "id": "data:scenarios[sc_newcompany].steps[live].say.title",
+  "where": "docs/tutorial_poc/author/data.js · scenarios[sc_newcompany].steps[live].say.title",
+  "en": "The company is live",
+  "old_vi": "Công ty đã đi vào hoạt động",
+  "reason": "new"
+ },
+ {
+  "id": "data:scenarios[sc_newcompany].steps[more].say.affects",
+  "where": "docs/tutorial_poc/author/data.js · scenarios[sc_newcompany].steps[more].say.affects",
+  "en": "Show 16 more lists them. You can change any of them now or later.",
+  "old_vi": "Hiện thêm 16 sẽ liệt kê chúng. Bạn có thể đổi bất kỳ cài đặt nào, bây giờ hoặc về sau.",
+  "reason": "new"
+ },
+ {
+  "id": "data:scenarios[sc_newcompany].steps[more].say.look",
+  "where": "docs/tutorial_poc/author/data.js · scenarios[sc_newcompany].steps[more].say.look",
+  "en": "Ready with defaults, and the Show 16 more button.",
+  "old_vi": "Sẵn sàng với mặc định, và nút Hiện thêm 16.",
+  "reason": "new"
+ },
+ {
+  "id": "data:scenarios[sc_newcompany].steps[more].say.means",
+  "where": "docs/tutorial_poc/author/data.js · scenarios[sc_newcompany].steps[more].say.means",
+  "en": "Every other setting already has a sensible answer. They are folded away so they do not get in the way.",
+  "old_vi": "Mọi cài đặt khác đã có sẵn một câu trả lời hợp lý. Chúng được thu gọn để không làm vướng.",
+  "reason": "new"
+ },
+ {
+  "id": "data:scenarios[sc_newcompany].steps[more].say.title",
+  "where": "docs/tutorial_poc/author/data.js · scenarios[sc_newcompany].steps[more].say.title",
+  "en": "The rest already works",
+  "old_vi": "Phần còn lại đã chạy được",
+  "reason": "new"
+ },
+ {
+  "id": "data:scenarios[sc_newcompany].steps[needed].say.affects",
+  "where": "docs/tutorial_poc/author/data.js · scenarios[sc_newcompany].steps[needed].say.affects",
+  "en": "A step is Done when the system finds what it needs, for example a pay scheme that is in use.",
+  "old_vi": "Một bước là Xong khi hệ thống tìm thấy thứ nó cần, ví dụ một chương trình lương đang được dùng.",
+  "reason": "new"
+ },
+ {
+  "id": "data:scenarios[sc_newcompany].steps[needed].say.look",
+  "where": "docs/tutorial_poc/author/data.js · scenarios[sc_newcompany].steps[needed].say.look",
+  "en": "Needed first: Your company, Access & delegation, Formula Engine and Approvals.",
+  "old_vi": "Cần làm trước: Công ty của bạn, Quyền truy cập & bàn giao, Bộ máy công thức và Phê duyệt.",
+  "reason": "new"
+ },
+ {
+  "id": "data:scenarios[sc_newcompany].steps[needed].say.means",
+  "where": "docs/tutorial_poc/author/data.js · scenarios[sc_newcompany].steps[needed].say.means",
+  "en": "These are the steps a company must answer before people can be paid. Each says Done or Needed first.",
+  "old_vi": "Đây là những bước công ty phải trả lời trước khi trả lương được cho mọi người. Mỗi bước ghi Xong hoặc Cần làm trước.",
+  "reason": "new"
+ },
+ {
+  "id": "data:scenarios[sc_newcompany].steps[needed].say.title",
+  "where": "docs/tutorial_poc/author/data.js · scenarios[sc_newcompany].steps[needed].say.title",
+  "en": "Four steps come first",
+  "old_vi": "Bốn bước làm trước",
+  "reason": "new"
+ },
+ {
+  "id": "data:scenarios[sc_newcompany].steps[right].say.affects",
+  "where": "docs/tutorial_poc/author/data.js · scenarios[sc_newcompany].steps[right].say.affects",
+  "en": "The step becomes Done. Undo takes it back. Only an administrator can press it.",
+  "old_vi": "Bước đó thành Xong. Hoàn tác sẽ lấy lại. Chỉ quản trị viên mới bấm được.",
+  "reason": "new"
+ },
+ {
+  "id": "data:scenarios[sc_newcompany].steps[right].say.look",
+  "where": "docs/tutorial_poc/author/data.js · scenarios[sc_newcompany].steps[right].say.look",
+  "en": "The This is right button on Access & delegation.",
+  "old_vi": "Nút Đã đúng ở bước Quyền truy cập & bàn giao.",
+  "reason": "new"
+ },
+ {
+  "id": "data:scenarios[sc_newcompany].steps[right].say.means",
+  "where": "docs/tutorial_poc/author/data.js · scenarios[sc_newcompany].steps[right].say.means",
+  "en": "The system cannot check who should do what. So a person looks at it and presses This is right.",
+  "old_vi": "Hệ thống không thể tự kiểm tra ai nên làm gì. Vì vậy một người xem lại rồi bấm Đã đúng.",
+  "reason": "new"
+ },
+ {
+  "id": "data:scenarios[sc_newcompany].steps[right].say.title",
+  "where": "docs/tutorial_poc/author/data.js · scenarios[sc_newcompany].steps[right].say.title",
+  "en": "This is right",
+  "old_vi": "Đã đúng",
+  "reason": "new"
+ },
+ {
+  "id": "data:scenarios[sc_newcompany].steps[switch].say.affects",
+  "where": "docs/tutorial_poc/author/data.js · scenarios[sc_newcompany].steps[switch].say.affects",
+  "en": "The switch only changes how the page is shown. It saves nothing.",
+  "old_vi": "Nút chuyển chỉ đổi cách hiển thị trang. Nó không lưu gì.",
+  "reason": "new"
+ },
+ {
+  "id": "data:scenarios[sc_newcompany].steps[switch].say.look",
+  "where": "docs/tutorial_poc/author/data.js · scenarios[sc_newcompany].steps[switch].say.look",
+  "en": "The switch at the top of Settings: First time and Later on.",
+  "old_vi": "Nút chuyển ở trên cùng trang Cài đặt: Lần đầu và Về sau.",
+  "reason": "new"
+ },
+ {
+  "id": "data:scenarios[sc_newcompany].steps[switch].say.means",
+  "where": "docs/tutorial_poc/author/data.js · scenarios[sc_newcompany].steps[switch].say.means",
+  "en": "A new company opens Settings in First time. After it goes live, Settings opens in Later on.",
+  "old_vi": "Một công ty mới mở Cài đặt ở chế độ Lần đầu. Sau khi đi vào hoạt động, Cài đặt mở ở chế độ Về sau.",
+  "reason": "new"
+ },
+ {
+  "id": "data:scenarios[sc_newcompany].steps[switch].say.title",
+  "where": "docs/tutorial_poc/author/data.js · scenarios[sc_newcompany].steps[switch].say.title",
+  "en": "Press First time",
+  "old_vi": "Bấm Lần đầu",
+  "reason": "new"
+ },
+ {
+  "id": "data:scenarios[sc_newcompany].tagline",
+  "where": "docs/tutorial_poc/author/data.js · scenarios[sc_newcompany].tagline",
+  "en": "First time on Settings: the steps needed first, This is right, the defaults, and Check and go live.",
+  "old_vi": "Lần đầu ở Cài đặt: các bước cần làm trước, Đã đúng, phần mặc định, và Kiểm tra và đi vào hoạt động.",
+  "reason": "new"
+ },
+ {
+  "id": "data:screenCtx.hub_settings.blurb",
+  "where": "docs/tutorial_poc/author/data.js · screenCtx.hub_settings.blurb",
+  "en": "Where Payobook is set up for your company: how pay is calculated, who can do what, and what is connected. Each menu keeps its own settings on its Settings tab.",
+  "old_vi": "Nơi Payobook được thiết lập cho công ty bạn: cách tính lương, ai được làm gì, và những hệ thống nào đã kết nối. Mỗi menu giữ cài đặt riêng ở tab Cài đặt của nó.",
+  "reason": "en_changed"
+ },
+ {
+  "id": "data:screenCtx.hub_settings.hub.tabs.company[1]",
+  "where": "docs/tutorial_poc/author/data.js · screenCtx.hub_settings.hub.tabs.company[1]",
+  "en": "Your company, AI providers and Group (and Companies & Tenants, for platform administrators).",
+  "old_vi": "Công ty của bạn, Nhà cung cấp AI và Tập đoàn (và Công ty & Đơn vị thuê bao, cho quản trị viên nền tảng).",
+  "reason": "en_changed"
+ },
+ {
+  "id": "data:screenCtx.hub_settings.hub.tabs.hr[1]",
+  "where": "docs/tutorial_poc/author/data.js · screenCtx.hub_settings.hub.tabs.hr[1]",
+  "en": "Usually not shown: each menu has its own Settings page now. A step shows here only when its menu is not installed.",
+  "old_vi": "Thường không hiện: mỗi menu nay có trang Cài đặt riêng. Một bước chỉ hiện ở đây khi menu của nó chưa được cài.",
+  "reason": "en_changed"
+ },
+ {
+  "id": "data:screenCtx.hub_settings.hub.tabs.payroll[1]",
+  "where": "docs/tutorial_poc/author/data.js · screenCtx.hub_settings.hub.tabs.payroll[1]",
+  "en": "Formula Studio, Attendance approvals and Pay run review: how pay is calculated and checked. Insurance & Tax and Bank layouts are in Payroll › Settings.",
+  "old_vi": "Xưởng công thức, Duyệt chấm công và Soát xét đợt lương: cách tính và kiểm tra lương. Bảo hiểm & Thuế và Mẫu tệp ngân hàng nằm ở Lương › Cài đặt.",
+  "reason": "en_changed"
+ },
+ {
+  "id": "data:screenCtx.hub_settings.hub.tabs.system[1]",
+  "where": "docs/tutorial_poc/author/data.js · screenCtx.hub_settings.hub.tabs.system[1]",
+  "en": "Guided setup, Outgoing email, Branding, Form builder, what PayAI may do, demo data and About Payobook.",
+  "old_vi": "Thiết lập có hướng dẫn, Email gửi đi, Thương hiệu, Trình tạo biểu mẫu, những gì PayAI được làm, dữ liệu mẫu và Về Payobook.",
+  "reason": "en_changed"
+ },
+ {
+  "id": "data:screenCtx.hub_settings.hub.tabs.workflows[1]",
+  "where": "docs/tutorial_poc/author/data.js · screenCtx.hub_settings.hub.tabs.workflows[1]",
+  "en": "Approvals (the Approval Matrix) and Workflow Studio: who signs off what, in which order.",
+  "old_vi": "Phê duyệt (Ma trận phê duyệt) và Workflow Studio: ai phê duyệt việc gì, theo thứ tự nào.",
+  "reason": "en_changed"
+ },
+ {
+  "id": "data:screenCtx.hub_settings.next",
+  "where": "docs/tutorial_poc/author/data.js · screenCtx.hub_settings.next",
+  "en": "A new company starts in First time: answer the few steps marked Needed first, press This is right where nothing can be checked, then Check and go live. After that the page opens in Later on: start at At a glance, or type in Find a setting. The switch at the top moves between the two.",
+  "old_vi": "Một công ty mới bắt đầu ở chế độ Lần đầu: trả lời vài bước ghi Cần làm trước, bấm Đã đúng ở bước không thể tự kiểm tra, rồi Kiểm tra và đi vào hoạt động. Sau đó trang mở ở chế độ Về sau: bắt đầu ở Tổng quan, hoặc gõ vào Tìm một cài đặt. Nút chuyển ở trên cùng đổi qua lại giữa hai chế độ.",
+  "reason": "en_changed"
+ },
+ {
+  "id": "data:screenCtx.hub_settings_first.blurb",
+  "where": "docs/tutorial_poc/author/data.js · screenCtx.hub_settings_first.blurb",
+  "en": "Settings in First time: the few steps a new company answers first, the rest ready with defaults, then Check and go live.",
+  "old_vi": "Cài đặt ở chế độ Lần đầu: vài bước một công ty mới trả lời trước, phần còn lại đã sẵn sàng với mặc định, rồi Kiểm tra và đi vào hoạt động.",
+  "reason": "new"
+ },
+ {
+  "id": "data:screenCtx.hub_settings_first.next",
+  "where": "docs/tutorial_poc/author/data.js · screenCtx.hub_settings_first.next",
+  "en": "Work down Needed first. Where nothing can be checked, such as Access & delegation, press This is right. When every needed step is Done, Go live is no longer grey.",
+  "old_vi": "Làm lần lượt các bước Cần làm trước. Ở bước không thể tự kiểm tra, như Quyền truy cập & bàn giao, hãy bấm Đã đúng. Khi mọi bước cần làm đều Xong, nút Đi vào hoạt động hết xám.",
+  "reason": "new"
+ },
+ {
+  "id": "data:screenCtx.results.blurb",
+  "where": "docs/tutorial_poc/author/data.js · screenCtx.results.blurb",
+  "en": "Read the calculated amounts for one pay run. Choose a row to open the payslip behind it.",
+  "old_vi": "Bạn xem các khoản đã tính của một đợt lương. Chọn một dòng để mở phiếu lương tương ứng.",
+  "reason": "new"
+ },
+ {
+  "id": "data:screenCtx.results.next",
+  "where": "docs/tutorial_poc/author/data.js · screenCtx.results.next",
+  "en": "Choose Payruns to find the period you need. Search for the employee or choose a department to narrow the rows.",
+  "old_vi": "Bạn mở danh sách đợt lương để chọn kỳ cần xem. Tìm nhân viên hoặc chọn phòng ban để lọc các dòng.",
+  "reason": "new"
+ },
+ {
+  "id": "data:screenCtx.structures.name",
+  "where": "docs/tutorial_poc/author/data.js · screenCtx.structures.name",
+  "en": "Salary structures",
+  "old_vi": "Cấu trúc lương",
+  "reason": "new"
+ },
+ {
+  "id": "data:stations.lifecycle.stations[hiringsetup].outline.what",
+  "where": "docs/tutorial_poc/author/data.js · stations.lifecycle.stations[hiringsetup].outline.what",
+  "en": "Hiring › Settings › Hiring set-up: cards for every part of hiring. Insights › Hiring: the numbers, with one sentence on top.",
+  "old_vi": "Tuyển dụng › Cài đặt › Thiết lập tuyển dụng: mỗi phần của việc tuyển dụng một thẻ. Phân tích › Tuyển dụng: các số liệu, với một câu tóm tắt ở trên.",
+  "reason": "en_changed"
+ },
+ {
+  "id": "data:stations.lifecycle.stations[offerletters].outline.what",
+  "where": "docs/tutorial_poc/author/data.js · stations.lifecycle.stations[offerletters].outline.what",
+  "en": "People › Settings › Documents: Hiring comes first in the gallery, Certificates further down. An offer letter is previewed with a real offer, in the candidate's language.",
+  "old_vi": "Con người › Cài đặt › Tài liệu: Tuyển dụng đứng đầu thư viện, Giấy xác nhận ở phía dưới. Thư mời được xem trước với một lời mời thật, bằng ngôn ngữ của ứng viên.",
+  "reason": "en_changed"
+ },
+ {
+  "id": "data:stations.setup.stations[docstudio].desc",
+  "where": "docs/tutorial_poc/author/data.js · stations.setup.stations[docstudio].desc",
+  "en": "People › Settings › Documents: every letter's wording and look, with fields from the person's record, paragraphs for some people only, and a real-person preview.",
+  "old_vi": "Con người › Cài đặt › Tài liệu: nội dung và giao diện của mọi lá thư, với các trường từ hồ sơ của người nhận, những đoạn chỉ dành cho một số người, và bản xem trước với một người thật.",
+  "reason": "en_changed"
+ },
+ {
+  "id": "data:stations.setup.stations[docstudio].outline.what",
+  "where": "docs/tutorial_poc/author/data.js · stations.setup.stations[docstudio].outline.what",
+  "en": "People › Settings › Documents. The gallery lists every letter by group. Open one: the fields on the left, the page in the middle, Preview and Page on the right.",
+  "old_vi": "Con người › Cài đặt › Tài liệu. Thư viện liệt kê mọi lá thư theo nhóm. Mở một lá: các trường ở bên trái, trang giấy ở giữa, Xem trước và Trang ở bên phải.",
+  "reason": "en_changed"
+ },
+ {
+  "id": "data:stations.setup.stations[statutory].outline.prereq",
+  "where": "docs/tutorial_poc/author/data.js · stations.setup.stations[statutory].outline.prereq",
+  "en": "Access to Payroll › Settings › Insurance & Tax, and the decree open in front of you. This screen records a decision that was made somewhere else.",
+  "old_vi": "Quyền vào Lương › Cài đặt › Bảo hiểm & Thuế, và nghị định đang mở trước mặt bạn. Màn hình này ghi lại một quyết định đã được ra ở nơi khác.",
+  "reason": "en_changed"
+ },
+ {
+  "id": "data:subScreens.hub_settings_first.label",
+  "where": "docs/tutorial_poc/author/data.js · subScreens.hub_settings_first.label",
+  "en": "Settings — First time",
+  "old_vi": "Cài đặt — Lần đầu",
+  "reason": "new"
+ },
+ {
+  "id": "manifest:pb_approval_config:approvals.fields[due].example",
+  "where": "pb_approval_config/learn_manifest.py · approvals.fields[due].example",
+  "en": "The finance step of the December pay run is due on 28 December 2026. Minh has not decided by then, so the date turns red. With the usual settings, Minh gets a reminder on the 29th: \"Still waiting for your approval\". If Minh still has not decided by the 30th, the person who looks after the route is told.",
+  "old_vi": "Bước tài chính của đợt lương tháng 12 có hạn ngày 28/12/2026. Đến hạn mà Minh chưa quyết định, nên ngày hạn chuyển sang màu đỏ. Với cài đặt thông thường, Minh nhận lời nhắc vào ngày 29: \"Vẫn đang chờ bạn phê duyệt\". Nếu đến ngày 30 Minh vẫn chưa quyết định, người phụ trách lộ trình sẽ được báo.",
+  "reason": "new"
+ },
+ {
+  "id": "manifest:pb_approval_config:approvals.fields[due].note",
+  "where": "pb_approval_config/learn_manifest.py · approvals.fields[due].note",
+  "en": "The date is set when the step starts. If someone changes the deadlines of the route later, the dates on requests already waiting stay as they were.",
+  "old_vi": "Ngày hạn được đặt khi bước bắt đầu. Nếu sau đó có người đổi thời hạn của lộ trình, ngày hạn trên các yêu cầu đang chờ vẫn giữ nguyên.",
+  "reason": "new"
+ },
+ {
+  "id": "manifest:pb_approval_config:approvals.fields[due].plain",
+  "where": "pb_approval_config/learn_manifest.py · approvals.fields[due].plain",
+  "en": "The date by which the step the request is on now should be decided. A step is one stop on the request's way, such as \"HR lead\" or \"Finance approver\".\n\nNot every step has a date. Your company decides this when it sets up the route, so many cards show no Due at all.\n\nWhen the date has passed and nobody has decided, the date turns red. The people who must decide then get a reminder. If it is still not decided, the person who looks after that route is told it is late.",
+  "old_vi": "Ngày mà bước hiện tại của yêu cầu cần được quyết định. Một bước là một trạm trên đường đi của yêu cầu, ví dụ \"Trưởng bộ phận Nhân sự\" hay \"Người duyệt tài chính\".\n\nKhông phải bước nào cũng có hạn. Công ty bạn quyết định điều này khi thiết lập lộ trình, nên nhiều thẻ không có Hạn.\n\nKhi đã quá hạn mà chưa ai quyết định, ngày hạn chuyển sang màu đỏ. Những người cần quyết định sẽ nhận được lời nhắc. Nếu vẫn chưa quyết định, người phụ trách lộ trình đó sẽ được báo là đã trễ.",
+  "reason": "new"
+ },
+ {
+  "id": "manifest:pb_approval_config:approvals.fields[facts].example",
+  "where": "pb_approval_config/learn_manifest.py · approvals.fields[facts].example",
+  "en": "November's pay run paid 360,000,000 ₫ in net pay. December's is sent in with 378,000,000 ₫. Minh opens the card and reads: Total net pay 378,000,000 VND, Payslips 25, Employees 25, Change against the last run 5, Contains overtime Yes. The 5 means net pay is 5% higher than November, because 18,000,000 is 5% of 360,000,000. Minh expected that, because of the overtime, so he approves.",
+  "old_vi": "Đợt lương tháng 11 trả 360.000.000 ₫ thực nhận. Đợt lương tháng 12 được gửi đi với 378.000.000 ₫. Minh mở thẻ và đọc: Tổng thực nhận 378,000,000 VND, Phiếu lương 25, Nhân viên 25, Thay đổi so với kỳ trước 5, Có làm thêm giờ Có. Số 5 nghĩa là thực nhận cao hơn tháng 11 là 5%, vì 18.000.000 bằng 5% của 360.000.000. Minh đã lường trước điều này vì có làm thêm giờ, nên anh phê duyệt.",
+  "reason": "new"
+ },
+ {
+  "id": "manifest:pb_approval_config:approvals.fields[facts].note",
+  "where": "pb_approval_config/learn_manifest.py · approvals.fields[facts].note",
+  "en": "An approval only covers what was sent in. If the pay run changes after it was sent in, the system will not finish it when the last person says yes. It says: \"This changed after it was sent in, so the approval no longer covers it.\"",
+  "old_vi": "Một phê duyệt chỉ áp dụng cho đúng những gì đã được gửi. Nếu đợt lương thay đổi sau khi gửi, hệ thống sẽ không hoàn tất nó khi người cuối cùng đồng ý. Hệ thống báo: \"Việc này đã thay đổi sau khi gửi đi, nên phê duyệt không còn bao phủ nữa.\"",
+  "reason": "new"
+ },
+ {
+  "id": "manifest:pb_approval_config:approvals.fields[facts].plain",
+  "where": "pb_approval_config/learn_manifest.py · approvals.fields[facts].plain",
+  "en": "A short list of the numbers that matter, taken at the moment the request was sent in. It shows the people deciding exactly what they are saying yes to. You see it when you open a card.\n\nFor a pay run the list is: Total net pay, which is what staff will receive. Total gross pay, which is what they earned before tax and insurance were taken out. The number of payslips and employees. The change against the last run, as a percentage of net pay. And whether the pay run contains overtime.\n\nThese numbers are frozen. They stay exactly as they were when the request was sent in.",
+  "old_vi": "Một danh sách ngắn các con số quan trọng, được chụp lại đúng lúc yêu cầu được gửi đi. Nó cho người quyết định biết chính xác họ đang đồng ý với điều gì. Bạn thấy danh sách này khi mở một thẻ.\n\nVới một đợt lương, danh sách gồm: Tổng thực nhận, là số tiền nhân viên sẽ nhận. Tổng thu nhập, là số họ làm ra trước khi trừ thuế và bảo hiểm. Số phiếu lương và số nhân viên. Thay đổi so với kỳ trước, tính bằng phần trăm của lương thực nhận. Và đợt lương có làm thêm giờ hay không.\n\nCác con số này được giữ cố định. Chúng giữ đúng như lúc yêu cầu được gửi đi.",
+  "reason": "new"
+ },
+ {
+  "id": "manifest:pb_approval_config:approvals.fields[route].example",
+  "where": "pb_approval_config/learn_manifest.py · approvals.fields[route].example",
+  "en": "A pay run's route has three steps: Payroll manager, HR lead, Finance approver. The first two have said yes. The card shows green dots for Payroll manager and HR lead, and a purple dot for Finance approver. So the pay run is waiting at its last step.",
+  "old_vi": "Lộ trình của một đợt lương có ba bước: Quản lý tiền lương, Trưởng bộ phận Nhân sự, Người duyệt tài chính. Hai bước đầu đã đồng ý. Thẻ hiện chấm xanh lá cho Quản lý tiền lương và Trưởng bộ phận Nhân sự, và chấm tím cho Người duyệt tài chính. Vậy đợt lương đang chờ ở bước cuối.",
+  "reason": "new"
+ },
+ {
+  "id": "manifest:pb_approval_config:approvals.fields[route].note",
+  "where": "pb_approval_config/learn_manifest.py · approvals.fields[route].note",
+  "en": "A request keeps the route it was sent in with. If someone changes the route in the Approval Matrix later, requests already on their way are not affected. Only new requests follow the new route.",
+  "old_vi": "Một yêu cầu giữ nguyên lộ trình lúc nó được gửi đi. Nếu sau đó có người đổi lộ trình trong Ma trận phê duyệt, các yêu cầu đang đi không bị ảnh hưởng. Chỉ yêu cầu mới đi theo lộ trình mới.",
+  "reason": "new"
+ },
+ {
+  "id": "manifest:pb_approval_config:approvals.fields[route].plain",
+  "where": "pb_approval_config/learn_manifest.py · approvals.fields[route].plain",
+  "en": "The route is the list of steps a request must pass, one after the other, before it is finished. Each step is a person or a group who must say yes, for example \"HR lead\" and then \"Finance approver\".\n\nOn the card, each step is a small dot with its name, in order from left to right. The colour of each dot tells you how far the request has got. Open the card to see the same route with people's names and dates.",
+  "old_vi": "Lộ trình là danh sách các bước mà một yêu cầu phải đi qua, lần lượt từng bước, trước khi xong. Mỗi bước là một người hay một nhóm phải đồng ý, ví dụ \"Trưởng bộ phận Nhân sự\" rồi đến \"Người duyệt tài chính\".\n\nTrên thẻ, mỗi bước là một chấm nhỏ kèm tên bước, xếp theo thứ tự từ trái sang phải. Màu của mỗi chấm cho biết yêu cầu đã đi đến đâu. Mở thẻ để xem cùng lộ trình đó, kèm tên người và ngày.",
+  "reason": "new"
+ },
+ {
+  "id": "manifest:pb_approval_config:approvals.fields[route].values_when.bad",
+  "where": "pb_approval_config/learn_manifest.py · approvals.fields[route].values_when.bad",
+  "en": "A red dot. At this step the request was sent back, or it got stuck because nobody is named to decide it.",
+  "old_vi": "Chấm đỏ. Ở bước này yêu cầu đã bị trả lại, hoặc bị kẹt vì không có ai được nêu tên để quyết định.",
+  "reason": "new"
+ },
+ {
+  "id": "manifest:pb_approval_config:approvals.fields[route].values_when.current",
+  "where": "pb_approval_config/learn_manifest.py · approvals.fields[route].values_when.current",
+  "en": "A purple dot with a ring. The request is at this step now, waiting for a decision.",
+  "old_vi": "Chấm tím có viền. Yêu cầu đang ở bước này, chờ quyết định.",
+  "reason": "new"
+ },
+ {
+  "id": "manifest:pb_approval_config:approvals.fields[route].values_when.done",
+  "where": "pb_approval_config/learn_manifest.py · approvals.fields[route].values_when.done",
+  "en": "A green dot. This step is finished: the people at this step have decided.",
+  "old_vi": "Chấm xanh lá. Bước này đã xong: những người ở bước này đã quyết định.",
+  "reason": "new"
+ },
+ {
+  "id": "manifest:pb_approval_config:approvals.fields[route].values_when.next",
+  "where": "pb_approval_config/learn_manifest.py · approvals.fields[route].values_when.next",
+  "en": "A grey dot. The request has not reached this step yet.",
+  "old_vi": "Chấm xám. Yêu cầu chưa đến bước này.",
+  "reason": "new"
+ },
+ {
+  "id": "manifest:pb_approval_config:approvals.fields[route].values_when.skipped",
+  "where": "pb_approval_config/learn_manifest.py · approvals.fields[route].values_when.skipped",
+  "en": "A faded dot. This step did not apply to this request, so it was passed over. Open the card to see why.",
+  "old_vi": "Chấm mờ. Bước này không áp dụng cho yêu cầu này, nên được bỏ qua. Mở thẻ để xem lý do.",
+  "reason": "new"
+ },
+ {
+  "id": "manifest:pb_approval_config:approvals.fields[sent_in_by].example",
+  "where": "pb_approval_config/learn_manifest.py · approvals.fields[sent_in_by].example",
+  "en": "Chi prepares the December pay run and presses Submit for approval on 26 December 2026. The line under the card's title then reads \"sent in by Chi\", followed by when she did it.",
+  "old_vi": "Chi chuẩn bị đợt lương tháng 12 và bấm Gửi để phê duyệt vào ngày 26/12/2026. Dòng dưới tiêu đề của thẻ khi đó ghi \"người gửi Chi\", kèm thời điểm Chi gửi.",
+  "reason": "new"
+ },
+ {
+  "id": "manifest:pb_approval_config:approvals.fields[sent_in_by].note",
+  "where": "pb_approval_config/learn_manifest.py · approvals.fields[sent_in_by].note",
+  "en": "If you sent something in by mistake, open it and press Withdraw it while it is still waiting. A pay run goes back to Draft, and you can send it in again later.",
+  "old_vi": "Nếu bạn lỡ gửi nhầm, hãy mở yêu cầu và bấm Thu hồi khi nó còn đang chờ. Đợt lương trở về Nháp, và bạn có thể gửi lại sau.",
+  "reason": "new"
+ },
+ {
+  "id": "manifest:pb_approval_config:approvals.fields[sent_in_by].plain",
+  "where": "pb_approval_config/learn_manifest.py · approvals.fields[sent_in_by].plain",
+  "en": "The name of the person who asked for the approval, and when they did it. To send something in means to pass it on to be checked. For a pay run, this is the person who pressed Submit for approval.\n\nYou see it on every card, in the line under the title. Only this person, or someone who looks after approvals, can take the request back while it is still waiting.",
+  "old_vi": "Tên người đã xin phê duyệt, và thời điểm họ gửi. Gửi một việc đi nghĩa là chuyển nó cho người khác kiểm tra. Với đợt lương, đây là người đã bấm Gửi để phê duyệt.\n\nBạn thấy thông tin này trên mọi thẻ, ở dòng dưới tiêu đề. Chỉ người này, hoặc người phụ trách phê duyệt, mới thu hồi được yêu cầu khi nó còn đang chờ.",
+  "reason": "new"
+ },
+ {
+  "id": "manifest:pb_approval_config:approvals.fields[state].choices_when.applied",
+  "where": "pb_approval_config/learn_manifest.py · approvals.fields[state].choices_when.applied",
+  "en": "Everyone has said yes and the change has been made. A pay run is now Done.",
+  "old_vi": "Mọi người đã đồng ý và thay đổi đã được thực hiện. Đợt lương giờ ở trạng thái Hoàn tất.",
+  "reason": "new"
+ },
+ {
+  "id": "manifest:pb_approval_config:approvals.fields[state].choices_when.approved",
+  "where": "pb_approval_config/learn_manifest.py · approvals.fields[state].choices_when.approved",
+  "en": "Everyone has said yes, but the change has not been made yet. This usually lasts only a moment. If it stays, the change could not be made, and the request says why.",
+  "old_vi": "Mọi người đã đồng ý, nhưng thay đổi chưa được thực hiện. Thường việc này chỉ kéo dài trong chốc lát. Nếu nó cứ nằm đó, tức là thay đổi không thực hiện được, và yêu cầu sẽ cho biết lý do.",
+  "reason": "new"
+ },
+ {
+  "id": "manifest:pb_approval_config:approvals.fields[state].choices_when.blocked",
+  "where": "pb_approval_config/learn_manifest.py · approvals.fields[state].choices_when.blocked",
+  "en": "The request cannot move, because one of its steps has nobody to decide it. The card says what is missing. Once that is set up, it can carry on without being sent in again.",
+  "old_vi": "Yêu cầu không đi tiếp được, vì một bước của nó không có ai để quyết định. Thẻ cho biết còn thiếu gì. Khi chỗ đó được thiết lập xong, yêu cầu có thể đi tiếp mà không cần gửi lại.",
+  "reason": "en_changed"
+ },
+ {
+  "id": "manifest:pb_approval_config:approvals.fields[state].choices_when.cancelled",
+  "where": "pb_approval_config/learn_manifest.py · approvals.fields[state].choices_when.cancelled",
+  "en": "The person who sent it in took it back before the decision was finished. A pay run goes back to Draft.",
+  "old_vi": "Người gửi đã thu hồi yêu cầu trước khi việc quyết định xong. Đợt lương trở về Nháp.",
+  "reason": "new"
+ },
+ {
+  "id": "manifest:pb_approval_config:approvals.fields[state].choices_when.draft",
+  "where": "pb_approval_config/learn_manifest.py · approvals.fields[state].choices_when.draft",
+  "en": "The request has been made but not sent in yet, so nobody has been asked.",
+  "old_vi": "Yêu cầu đã được tạo nhưng chưa được gửi đi, nên chưa ai được hỏi.",
+  "reason": "new"
+ },
+ {
+  "id": "manifest:pb_approval_config:approvals.fields[state].choices_when.pending",
+  "where": "pb_approval_config/learn_manifest.py · approvals.fields[state].choices_when.pending",
+  "en": "Someone still has to say yes or no. The card shows who it is waiting for. If it is you, the card says Awaiting your approval.",
+  "old_vi": "Vẫn còn người cần đồng ý hoặc từ chối. Thẻ cho biết đang chờ ai. Nếu là bạn, thẻ ghi Chờ bạn phê duyệt.",
+  "reason": "new"
+ },
+ {
+  "id": "manifest:pb_approval_config:approvals.fields[state].choices_when.rejected",
+  "where": "pb_approval_config/learn_manifest.py · approvals.fields[state].choices_when.rejected",
+  "en": "Someone said no. The request is closed for good. A pay run becomes Rejected, which means it is thrown away.",
+  "old_vi": "Có người đã nói không. Yêu cầu bị đóng hẳn. Đợt lương chuyển sang Đã từ chối, nghĩa là nó bị bỏ đi.",
+  "reason": "en_changed"
+ },
+ {
+  "id": "manifest:pb_approval_config:approvals.fields[state].choices_when.returned",
+  "where": "pb_approval_config/learn_manifest.py · approvals.fields[state].choices_when.returned",
+  "en": "Someone sent it back to the person who sent it in, with a note on what to change. A pay run becomes a draft again, so it can be corrected and sent in again.",
+  "old_vi": "Có người đã trả lại cho người gửi, kèm ghi chú về điều cần sửa. Đợt lương trở lại thành bản nháp, để có thể sửa rồi gửi lại.",
+  "reason": "en_changed"
+ },
+ {
+  "id": "manifest:pb_approval_config:approvals.fields[state].example",
+  "where": "pb_approval_config/learn_manifest.py · approvals.fields[state].example",
+  "en": "On 26 December 2026 Chi presses Submit for approval on the December pay run. A card for it appears here, waiting for a decision. On the 27th Minh, the finance manager, opens the card and presses Approve. Minh was the last person who had to decide, so the card now says Done. On the Pay runs board the pay run is Done too.",
+  "old_vi": "Ngày 26/12/2026, Chi bấm Gửi để phê duyệt cho đợt lương tháng 12. Một thẻ cho đợt lương đó hiện ra ở đây, đang chờ quyết định. Ngày 27, Minh, trưởng phòng tài chính, mở thẻ và bấm Phê duyệt. Minh là người cuối cùng cần quyết định, nên thẻ giờ ghi Hoàn tất. Trên bảng Các đợt lương, đợt lương cũng chuyển sang Hoàn tất.",
+  "reason": "new"
+ },
+ {
+  "id": "manifest:pb_approval_config:approvals.fields[state].labels[1]",
+  "where": "pb_approval_config/learn_manifest.py · approvals.fields[state].labels[1]",
+  "en": "Stuck",
+  "old_vi": "Đang kẹt",
+  "reason": "new"
+ },
+ {
+  "id": "manifest:pb_approval_config:approvals.fields[state].labels[5]",
+  "where": "pb_approval_config/learn_manifest.py · approvals.fields[state].labels[5]",
+  "en": "Turned down",
+  "old_vi": "Đã từ chối",
+  "reason": "new"
+ },
+ {
+  "id": "manifest:pb_approval_config:approvals.fields[state].labels[6]",
+  "where": "pb_approval_config/learn_manifest.py · approvals.fields[state].labels[6]",
+  "en": "Withdrawn",
+  "old_vi": "Đã thu hồi",
+  "reason": "new"
+ },
+ {
+  "id": "manifest:pb_approval_config:approvals.fields[state].note",
+  "where": "pb_approval_config/learn_manifest.py · approvals.fields[state].note",
+  "en": "Waiting for a Stuck request to sort itself out. It does not move by itself. Someone who sets up approvals must name the missing person, then open the request and press Try again now it is set up.",
+  "old_vi": "Chờ một yêu cầu Đang kẹt tự hết kẹt. Nó không tự đi tiếp. Người thiết lập phê duyệt phải ghi tên người còn thiếu, rồi mở yêu cầu và bấm Thử lại, giờ đã thiết lập xong.",
+  "reason": "new"
+ },
+ {
+  "id": "manifest:pb_approval_config:approvals.fields[state].plain",
+  "where": "pb_approval_config/learn_manifest.py · approvals.fields[state].plain",
+  "en": "Some things in Payobook need a yes from someone before they happen. A pay run is one of them. Asking for that yes is called a request. Saying yes is called approving it, and the person who decides is the one who approves.\n\nThis screen is the one place where those requests wait. Each card is one request. The small label on the card tells you where it has got to: waiting for a decision, sent back, turned down, stuck, or done.\n\nYou do not set this label. It changes by itself when someone decides, sends the request back, or takes it back.",
+  "old_vi": "Có những việc trong Payobook cần một người đồng ý trước khi được thực hiện. Đợt lương là một ví dụ. Việc xin cái gật đầu đó gọi là một yêu cầu. Đồng ý gọi là phê duyệt, và người quyết định là người phê duyệt.\n\nMàn hình này là nơi duy nhất các yêu cầu đó nằm chờ. Mỗi thẻ là một yêu cầu. Nhãn nhỏ trên thẻ cho bạn biết yêu cầu đã đi đến đâu: đang chờ quyết định, bị trả lại, bị từ chối, đang kẹt, hay đã hoàn tất.\n\nBạn không tự đặt nhãn này. Nó tự thay đổi khi có người quyết định, trả lại yêu cầu, hoặc thu hồi nó.",
+  "reason": "new"
+ },
+ {
+  "id": "manifest:pb_approval_config:approvals.fields[waiting_for].example",
+  "where": "pb_approval_config/learn_manifest.py · approvals.fields[waiting_for].example",
+  "en": "The last step of the December pay run is Finance, and either Minh or Lan may decide. The card reads \"Waiting for Minh or Lan\". If the step needed both of them, it would read \"Waiting for Minh and Lan\". Once Minh approves, it reads \"Waiting for Lan\", with the label \"1 of 2 approvals received\".",
+  "old_vi": "Bước cuối của đợt lương tháng 12 là Tài chính, và Minh hoặc Lan đều có thể quyết định. Thẻ ghi \"Đang chờ Minh hoặc Lan\". Nếu bước này cần cả hai người, thẻ sẽ ghi \"Đang chờ Minh và Lan\". Khi Minh đã duyệt, thẻ ghi \"Đang chờ Lan\", kèm nhãn \"Đã nhận 1 trên 2 lượt phê duyệt\".",
+  "reason": "new"
+ },
+ {
+  "id": "manifest:pb_approval_config:approvals.fields[waiting_for].note",
+  "where": "pb_approval_config/learn_manifest.py · approvals.fields[waiting_for].note",
+  "en": "Only the people named can decide. Anyone else who can see the request can read it, but not decide it. If the person named has left, someone who looks after approvals can press Move it to somebody else.",
+  "old_vi": "Chỉ những người được nêu tên mới quyết định được. Người khác xem được yêu cầu thì đọc được, nhưng không quyết định được. Nếu người được nêu tên đã nghỉ việc, người phụ trách phê duyệt có thể bấm Chuyển cho người khác.",
+  "reason": "new"
+ },
+ {
+  "id": "manifest:pb_approval_config:approvals.fields[waiting_for].plain",
+  "where": "pb_approval_config/learn_manifest.py · approvals.fields[waiting_for].plain",
+  "en": "The name of the person, or people, who must decide the step the request is on now.\n\nTwo small words matter here. \"Or\" between names means any one of them can decide. \"And\" means every one of them must say yes. If someone is covering for a colleague who is away, you see both names, for example \"Bình, covering for Minh\".\n\nA stuck request shows what is missing in this place instead. A request that was sent back shows the note that came with it.",
+  "old_vi": "Tên của người, hoặc những người, phải quyết định bước hiện tại của yêu cầu.\n\nCó hai chữ nhỏ cần để ý. Chữ \"hoặc\" giữa các tên nghĩa là chỉ cần một người trong số đó quyết định. Chữ \"và\" nghĩa là tất cả đều phải đồng ý. Nếu có người đang trực thay cho một đồng nghiệp vắng mặt, bạn thấy cả hai tên, ví dụ \"Bình, trực thay cho Minh\".\n\nMột yêu cầu đang kẹt sẽ hiện ở chỗ này điều còn thiếu. Một yêu cầu bị trả lại sẽ hiện ghi chú đi kèm.",
+  "reason": "new"
+ },
+ {
+  "id": "manifest:pb_approval_config:matrix.fields[applies].example",
+  "where": "pb_approval_config/learn_manifest.py · matrix.fields[applies].example",
+  "en": "The Pay run row reads \"Payobook Logistics — everywhere\", and under it \"1 exception\". All pay runs follow the company's route, except the \"Factory staff\" scheme, which has its own route with an extra step. Press the small building button at the end of the row to see that exception.",
+  "old_vi": "Dòng Kỳ lương ghi \"Payobook Logistics — mọi nơi\", bên dưới là \"1 ngoại lệ\". Mọi đợt lương đi theo lộ trình của công ty, trừ chương trình lương \"Nhân viên nhà máy\", có lộ trình riêng với thêm một bước. Bấm nút nhỏ hình tòa nhà ở cuối dòng để xem ngoại lệ đó.",
+  "reason": "new"
+ },
+ {
+  "id": "manifest:pb_approval_config:matrix.fields[applies].note",
+  "where": "pb_approval_config/learn_manifest.py · matrix.fields[applies].note",
+  "en": "The most specific route always wins. A pay run for Factory staff follows the exception's route, not the company's.",
+  "old_vi": "Lộ trình cụ thể nhất luôn được ưu tiên. Một đợt lương của Nhân viên nhà máy đi theo lộ trình của ngoại lệ, không theo lộ trình của công ty.",
+  "reason": "new"
+ },
+ {
+  "id": "manifest:pb_approval_config:matrix.fields[applies].plain",
+  "where": "pb_approval_config/learn_manifest.py · matrix.fields[applies].plain",
+  "en": "This tells you where the route on this row is used.\n\nUsually it shows your company's name and \"everywhere\". That means every request of this kind in your company follows this route. Some parts of a business need a different route. For example, one pay scheme, which is one group of staff paid under the same rules, might need an extra check. A part with its own route is called an exception. The number of exceptions is shown under the text.\n\nYou may also see: \"Not set up yet\", when the process has no route in your company. \"Decided with …\", when another process already covers it. Or \"Paused — nothing new is accepted\", when no new requests can be sent in for now.",
+  "old_vi": "Ô này cho bạn biết lộ trình của dòng này được dùng ở đâu.\n\nThường nó ghi tên công ty bạn kèm \"mọi nơi\". Nghĩa là mọi yêu cầu loại này trong công ty bạn đều đi theo lộ trình này. Có những phần của doanh nghiệp cần lộ trình khác. Ví dụ, một chương trình lương, tức là một nhóm nhân viên được trả lương theo cùng quy tắc, có thể cần thêm một bước kiểm tra. Một phần có lộ trình riêng gọi là ngoại lệ. Số ngoại lệ được ghi ngay bên dưới.\n\nBạn cũng có thể thấy: \"Chưa thiết lập\", khi quy trình chưa có lộ trình trong công ty bạn. \"Được quyết định cùng …\", khi một quy trình khác đã bao gồm nó. Hoặc \"Đang tạm dừng — không nhận yêu cầu mới\", khi tạm thời không gửi được yêu cầu mới.",
+  "reason": "new"
+ },
+ {
+  "id": "manifest:pb_approval_config:matrix.fields[needs_people].example",
+  "where": "pb_approval_config/learn_manifest.py · matrix.fields[needs_people].example",
+  "en": "Your pay run route ends with the Finance approver. Minh is named as finance approver for the Office division, but nobody is named for the Factory division. The Pay run row shows Needs people. A Factory pay run sent in now stops at that step, with the label Stuck. You open People & backups and name Lan for the Factory division. New Factory pay runs now go to Lan.",
+  "old_vi": "Lộ trình đợt lương của bạn kết thúc ở bước Người duyệt tài chính. Minh được ghi tên làm người duyệt tài chính cho bộ phận Văn phòng, nhưng bộ phận Nhà máy chưa có ai. Dòng Kỳ lương hiện Cần bổ sung người. Một đợt lương của Nhà máy gửi đi lúc này sẽ dừng ở bước đó, với nhãn Đang kẹt. Bạn mở Con người & người thay thế và ghi tên Lan cho bộ phận Nhà máy. Từ giờ các đợt lương mới của Nhà máy sẽ đến Lan.",
+  "reason": "new"
+ },
+ {
+  "id": "manifest:pb_approval_config:matrix.fields[needs_people].note",
+  "where": "pb_approval_config/learn_manifest.py · matrix.fields[needs_people].note",
+  "en": "Name somebody in People & backups. That fixes new requests. A request that is already stuck does not move by itself: open it in Approvals and press Try again now it is set up.",
+  "old_vi": "Hãy ghi tên một người trong Con người & người thay thế. Việc đó sửa được cho các yêu cầu mới. Một yêu cầu đã bị kẹt thì không tự đi tiếp: hãy mở nó trong Phê duyệt và bấm Thử lại, giờ đã thiết lập xong.",
+  "reason": "new"
+ },
+ {
+  "id": "manifest:pb_approval_config:matrix.fields[needs_people].plain",
+  "where": "pb_approval_config/learn_manifest.py · matrix.fields[needs_people].plain",
+  "en": "This warns you that requests can get stuck. It shows when a published route has a step that cannot find anyone to decide it, in some part of the business.\n\nHere is how that happens. A step often names a job rather than a person, for example \"Finance approver\". The screen calls such a job a responsibility. For each part of the business, such as each division or pay scheme, the system looks up who holds that job. If nobody is named for one part, requests from that part stop at that step.\n\nThe Needs people button above the list counts these processes. Press it to see only them. A line at the top of the page warns about them too, with a Show me button.",
+  "old_vi": "Đây là lời cảnh báo rằng yêu cầu có thể bị kẹt. Nó hiện khi một lộ trình đã ban hành có một bước không tìm được ai để quyết định, ở một phần nào đó của doanh nghiệp.\n\nChuyện đó xảy ra như sau. Một bước thường ghi một vị trí công việc thay vì một người, ví dụ \"Người duyệt tài chính\". Màn hình gọi vị trí đó là một trách nhiệm. Với từng phần của doanh nghiệp, như từng bộ phận hay từng chương trình lương, hệ thống tìm xem ai giữ vị trí đó. Nếu một phần chưa có ai được ghi tên, yêu cầu từ phần đó sẽ dừng ở bước ấy.\n\nNút Cần bổ sung người phía trên danh sách đếm những quy trình như vậy. Bấm vào để chỉ xem chúng. Một dòng ở đầu trang cũng cảnh báo về chúng, kèm nút Cho tôi xem.",
+  "reason": "new"
+ },
+ {
+  "id": "manifest:pb_approval_config:matrix.fields[route].example",
+  "where": "pb_approval_config/learn_manifest.py · matrix.fields[route].example",
+  "en": "The Pay run row reads: Payroll manager → HR lead → Finance approver. So every pay run is checked by the payroll manager, then by the HR lead, then by the finance approver, before it is Done. A row that says \"no approval needed\" happens at once, and nobody is asked.",
+  "old_vi": "Dòng Kỳ lương ghi: Quản lý tiền lương → Trưởng bộ phận Nhân sự → Người duyệt tài chính. Vậy mỗi đợt lương được quản lý tiền lương kiểm tra, rồi đến trưởng bộ phận nhân sự, rồi người duyệt tài chính, trước khi Hoàn tất. Một dòng ghi \"không cần phê duyệt\" thì được thực hiện ngay, và không ai được hỏi.",
+  "reason": "new"
+ },
+ {
+  "id": "manifest:pb_approval_config:matrix.fields[route].note",
+  "where": "pb_approval_config/learn_manifest.py · matrix.fields[route].note",
+  "en": "Open a row to change its route. Your change stays a draft until you publish it. Once published, it applies to new requests only. Requests already on their way keep the route they started with.",
+  "old_vi": "Mở một dòng để đổi lộ trình. Thay đổi của bạn vẫn là bản nháp cho tới khi bạn ban hành. Khi đã ban hành, nó chỉ áp dụng cho yêu cầu mới. Các yêu cầu đang đi giữ nguyên lộ trình lúc chúng bắt đầu.",
+  "reason": "new"
+ },
+ {
+  "id": "manifest:pb_approval_config:matrix.fields[route].plain",
+  "where": "pb_approval_config/learn_manifest.py · matrix.fields[route].plain",
+  "en": "This list shows every kind of thing in Payobook that can need a yes before it happens. Each kind is called a process, for example a pay run, a leave request, or a change to someone's bank details. The processes are grouped by area.\n\nUnder each process is its route: the steps a request must pass, in order, with arrows between them. A step is a person or a group who must say yes.\n\nYou see the published route if there is one. Published means it is the route new requests really follow. If nothing has been published yet, you see the draft.",
+  "old_vi": "Danh sách này cho thấy mọi loại việc trong Payobook có thể cần người đồng ý trước khi thực hiện. Mỗi loại gọi là một quy trình, ví dụ đợt lương, đơn nghỉ phép, hay việc đổi tài khoản ngân hàng của một người. Các quy trình được nhóm theo mảng.\n\nDưới mỗi quy trình là lộ trình của nó: các bước mà một yêu cầu phải đi qua, theo thứ tự, có mũi tên nối giữa các bước. Mỗi bước là một người hay một nhóm phải đồng ý.\n\nNếu đã có lộ trình được ban hành, bạn thấy lộ trình đó. Ban hành nghĩa là đây là lộ trình mà các yêu cầu mới thực sự đi theo. Nếu chưa ban hành gì, bạn thấy bản nháp.",
+  "reason": "new"
+ },
+ {
+  "id": "manifest:pb_approval_config:matrix.fields[status].example",
+  "where": "pb_approval_config/learn_manifest.py · matrix.fields[status].example",
+  "en": "The Pay run row says In use. You add a Finance approver step to its route and publish it. Nobody has been named as finance approver for the Factory division yet, so the row now says Needs people. You name Lan for it in People & backups, and the row says In use again.",
+  "old_vi": "Dòng Kỳ lương ghi Đang dùng. Bạn thêm bước Người duyệt tài chính vào lộ trình và ban hành. Chưa ai được ghi tên làm người duyệt tài chính cho bộ phận Nhà máy, nên dòng giờ ghi Cần bổ sung người. Bạn ghi tên Lan cho vị trí đó trong Con người & người thay thế, và dòng lại ghi Đang dùng.",
+  "reason": "new"
+ },
+ {
+  "id": "manifest:pb_approval_config:matrix.fields[status].note",
+  "where": "pb_approval_config/learn_manifest.py · matrix.fields[status].note",
+  "en": "Working on a draft does not change a row that is In use. The published route keeps being used until you publish your draft.",
+  "old_vi": "Việc sửa một bản nháp không làm thay đổi một dòng đang ở trạng thái Đang dùng. Lộ trình đã ban hành vẫn được dùng cho tới khi bạn ban hành bản nháp.",
+  "reason": "new"
+ },
+ {
+  "id": "manifest:pb_approval_config:matrix.fields[status].plain",
+  "where": "pb_approval_config/learn_manifest.py · matrix.fields[status].plain",
+  "en": "One short label that tells you whether this process is really being checked today.\n\nA row says In use only when two things are true. Its route has been published, and the part of Payobook it belongs to is connected to approvals. So the screen never claims something is checked when it is not.\n\nUse the status buttons above the list to show only the rows with one status. Each button shows how many rows have it.",
+  "old_vi": "Một nhãn ngắn cho bạn biết quy trình này hiện có thực sự được kiểm tra hay không.\n\nMột dòng chỉ ghi Đang dùng khi có đủ hai điều. Lộ trình của nó đã được ban hành, và phần Payobook mà nó thuộc về đã được nối với phê duyệt. Vì vậy màn hình không bao giờ báo một việc đang được kiểm tra khi thực ra không phải.\n\nDùng các nút trạng thái phía trên danh sách để chỉ hiện các dòng có một trạng thái. Mỗi nút cho biết có bao nhiêu dòng như vậy.",
+  "reason": "new"
+ },
+ {
+  "id": "manifest:pb_approval_config:matrix.fields[status].values_when.covered",
+  "where": "pb_approval_config/learn_manifest.py · matrix.fields[status].values_when.covered",
+  "en": "This process is decided as part of another one, named under Applies to. It needs no route of its own.",
+  "old_vi": "Quy trình này được quyết định cùng với một quy trình khác, có tên ở cột Áp dụng cho. Nó không cần lộ trình riêng.",
+  "reason": "new"
+ },
+ {
+  "id": "manifest:pb_approval_config:matrix.fields[status].values_when.draft",
+  "where": "pb_approval_config/learn_manifest.py · matrix.fields[status].values_when.draft",
+  "en": "No route has been published for this process yet. Until one is, requests of this kind cannot be sent in for approval.",
+  "old_vi": "Quy trình này chưa có lộ trình nào được ban hành. Cho tới khi có, các yêu cầu loại này chưa gửi đi phê duyệt được.",
+  "reason": "new"
+ },
+ {
+  "id": "manifest:pb_approval_config:matrix.fields[status].values_when.live",
+  "where": "pb_approval_config/learn_manifest.py · matrix.fields[status].values_when.live",
+  "en": "The route is published, everything is connected, and every step has someone to decide it. New requests follow this route.",
+  "old_vi": "Lộ trình đã ban hành, mọi thứ đã được nối, và bước nào cũng có người quyết định. Các yêu cầu mới đi theo lộ trình này.",
+  "reason": "new"
+ },
+ {
+  "id": "manifest:pb_approval_config:matrix.fields[status].values_when.needs",
+  "where": "pb_approval_config/learn_manifest.py · matrix.fields[status].values_when.needs",
+  "en": "The route is published, but a step reaches a part of the business where nobody is named to decide. Requests from there stop and wait.",
+  "old_vi": "Lộ trình đã ban hành, nhưng có một bước đi đến một phần của doanh nghiệp chưa có ai được ghi tên để quyết định. Yêu cầu từ phần đó sẽ dừng lại chờ.",
+  "reason": "new"
+ },
+ {
+  "id": "manifest:pb_approval_config:matrix.fields[status].values_when.soon",
+  "where": "pb_approval_config/learn_manifest.py · matrix.fields[status].values_when.soon",
+  "en": "The part of Payobook this process belongs to is not connected to approvals yet. Nothing is checked, whatever the route says.",
+  "old_vi": "Phần Payobook mà quy trình này thuộc về chưa được nối với phê duyệt. Không có gì được kiểm tra, dù lộ trình ghi gì đi nữa.",
+  "reason": "new"
+ },
+ {
+  "id": "manifest:pb_approval_config:matrix.fields[version].note",
+  "where": "pb_approval_config/learn_manifest.py · matrix.fields[version].note",
+  "en": "Every card in Approvals shows the version it follows, for example \"· v2\" after the route's name. That is why two requests of the same kind can show different steps.",
+  "old_vi": "Mỗi thẻ trong Phê duyệt đều ghi phiên bản nó đi theo, ví dụ \"· v2\" sau tên lộ trình. Đó là lý do hai yêu cầu cùng loại có thể có các bước khác nhau.",
+  "reason": "new"
+ },
+ {
+  "id": "manifest:pb_approval_config:matrix.fields[version].plain",
+  "where": "pb_approval_config/learn_manifest.py · matrix.fields[version].plain",
+  "en": "The number of the route that is in use. Each time someone publishes a change to a route, it gets the next number: v1, then v2, and so on.\n\nIf the route has never been published, this says Draft. If there is no route at all, it is empty.\n\nOlder versions are not lost. History, the third tab on this screen, records what was published, by whom and when.",
+  "old_vi": "Số thứ tự của lộ trình đang được dùng. Mỗi lần có người ban hành một thay đổi cho lộ trình, nó nhận số tiếp theo: v1, rồi v2, cứ thế tiếp tục.\n\nNếu lộ trình chưa từng được ban hành, ô này ghi Nháp. Nếu chưa có lộ trình nào, ô này để trống.\n\nCác phiên bản cũ không bị mất. Lịch sử, thẻ thứ ba trên màn hình này, ghi lại những gì đã được ban hành, do ai và vào lúc nào.",
+  "reason": "new"
+ },
+ {
+  "id": "manifest:pb_payrun_wizard:runpayroll.fields[batch_name].example",
+  "where": "pb_payrun_wizard/learn_manifest.py · runpayroll.fields[batch_name].example",
+  "en": "The system writes \"Vietnam office staff · December 2026\". This month you are also paying a bonus separately. For that second pay run, change the name to \"Vietnam office staff · December 2026 bonus\", so nobody mixes the two up.",
+  "old_vi": "Hệ thống viết \"Nhân viên văn phòng Việt Nam · Tháng 12 năm 2026\". Tháng này bạn còn trả một khoản thưởng riêng. Với đợt lương thứ hai đó, hãy đổi tên thành \"Nhân viên văn phòng Việt Nam · Thưởng tháng 12 năm 2026\", để không ai nhầm hai đợt với nhau.",
+  "reason": "new"
+ },
+ {
+  "id": "manifest:pb_payrun_wizard:runpayroll.fields[batch_name].example_short",
+  "where": "pb_payrun_wizard/learn_manifest.py · runpayroll.fields[batch_name].example_short",
+  "en": "Vietnam office staff · December 2026, the name the system writes for you.",
+  "old_vi": "Nhân viên văn phòng Việt Nam · Tháng 12 năm 2026, tên hệ thống viết sẵn cho bạn.",
+  "reason": "new"
+ },
+ {
+  "id": "manifest:pb_payrun_wizard:runpayroll.fields[batch_name].note",
+  "where": "pb_payrun_wizard/learn_manifest.py · runpayroll.fields[batch_name].note",
+  "en": "The name is only a label. Changing it does not change anyone's pay.",
+  "old_vi": "Tên chỉ là một cái nhãn. Đổi tên không làm thay đổi lương của ai cả.",
+  "reason": "new"
+ },
+ {
+  "id": "manifest:pb_payrun_wizard:runpayroll.fields[batch_name].plain",
+  "where": "pb_payrun_wizard/learn_manifest.py · runpayroll.fields[batch_name].plain",
+  "en": "This is the name of the pay run. People will see this name on the Pay runs board, and the person who checks payroll will see it too.\n\nThe system writes a name for you, using the group of staff and the month. You can change it if you want.",
+  "old_vi": "Đây là tên của đợt lương. Mọi người sẽ thấy tên này trên bảng Các đợt lương, và người kiểm tra lương cũng sẽ thấy nó.\n\nHệ thống viết sẵn một cái tên cho bạn, dựa trên nhóm nhân viên và tháng. Bạn có thể đổi nếu muốn.",
+  "reason": "new"
+ },
+ {
+  "id": "manifest:pb_payrun_wizard:runpayroll.fields[coverage].note",
+  "where": "pb_payrun_wizard/learn_manifest.py · runpayroll.fields[coverage].note",
+  "en": "Thinking Coverage is about people. It is about columns. People in your file who cannot be matched to an employee are shown later, under Need review. Also watch for the line \"No employee code, name or email column was recognised\". It means the system cannot tell which row belongs to which person.",
+  "old_vi": "Tưởng rằng Mức bao phủ nói về con người. Nó nói về các cột. Những người trong tệp không khớp được với nhân viên nào sẽ hiện ra sau, ở phần Cần xem xét. Cũng hãy để ý dòng báo rằng không nhận ra cột mã nhân viên, tên hoặc email. Dòng đó nghĩa là hệ thống không biết hàng nào thuộc về ai.",
+  "reason": "new"
+ },
+ {
+  "id": "manifest:pb_payrun_wizard:runpayroll.fields[coverage].plain",
+  "where": "pb_payrun_wizard/learn_manifest.py · runpayroll.fields[coverage].plain",
+  "en": "This tells you whether your spreadsheet has all the columns the system needs. It does not count people. It counts pay items.\n\nSome pay items get their figure from your spreadsheet each month, for example overtime hours or a bonus. Payobook calls each of these a component. The system reads the headings at the top of your spreadsheet and looks for a column for each one. Coverage shows how many it found. Each one it found has a tick. Each one it could not find is listed with a warning sign.\n\nA component with no column is not left empty. The system uses its fallback value, which is the standard figure that was set up for that component.",
+  "old_vi": "Phần này cho bạn biết bảng tính của bạn đã có đủ các cột mà hệ thống cần hay chưa. Nó không đếm người. Nó đếm các khoản lương.\n\nMột số khoản lương lấy số liệu từ bảng tính của bạn mỗi tháng, ví dụ số giờ làm thêm hoặc tiền thưởng. Payobook gọi mỗi khoản như vậy là một thành phần. Hệ thống đọc các tiêu đề ở đầu bảng tính và tìm một cột cho từng thành phần. Mức bao phủ cho biết nó tìm được bao nhiêu. Thành phần nào tìm thấy thì có dấu tích. Thành phần nào không tìm thấy thì được liệt kê kèm dấu cảnh báo.\n\nThành phần không có cột sẽ không bị bỏ trống. Hệ thống dùng giá trị dự phòng của nó, tức là con số chuẩn đã được cài sẵn cho thành phần đó.",
+  "reason": "new"
+ },
+ {
+  "id": "manifest:pb_payrun_wizard:runpayroll.fields[date_from].example",
+  "where": "pb_payrun_wizard/learn_manifest.py · runpayroll.fields[date_from].example",
+  "en": "You are paying December. From is 1 December 2026. If your company counts from the 26th, From is 26 November 2026.",
+  "old_vi": "Bạn đang trả lương tháng 12. Từ là ngày 1/12/2026. Nếu công ty bạn tính từ ngày 26, Từ là ngày 26/11/2026.",
+  "reason": "new"
+ },
+ {
+  "id": "manifest:pb_payrun_wizard:runpayroll.fields[date_from].example_short",
+  "where": "pb_payrun_wizard/learn_manifest.py · runpayroll.fields[date_from].example_short",
+  "en": "1 Dec 2026, the first day you are paying for.",
+  "old_vi": "Ngày 1/12/2026, ngày đầu tiên của kỳ bạn trả lương.",
+  "reason": "new"
+ },
+ {
+  "id": "manifest:pb_payrun_wizard:runpayroll.fields[date_from].note",
+  "where": "pb_payrun_wizard/learn_manifest.py · runpayroll.fields[date_from].note",
+  "en": "Check this date before the pay is worked out, because you cannot change it afterwards. If the date is wrong, staff are paid for the wrong days. For example, a person who started in the middle of the month could be paid for days before they joined.",
+  "old_vi": "Hãy kiểm tra ngày này trước khi tính lương, vì sau đó bạn không đổi được nữa. Nếu ngày bị sai, nhân viên sẽ được trả lương cho sai ngày. Ví dụ, một người bắt đầu đi làm giữa tháng có thể được trả cả những ngày trước khi họ vào làm.",
+  "reason": "new"
+ },
+ {
+  "id": "manifest:pb_payrun_wizard:runpayroll.fields[date_from].plain",
+  "where": "pb_payrun_wizard/learn_manifest.py · runpayroll.fields[date_from].plain",
+  "en": "The first day you are paying staff for. Most companies pay for a whole calendar month, so this is the 1st of the month.\n\nSome companies count the month differently, for example from the 26th of one month to the 25th of the next. Then this is the 26th. The system fills it in for you.",
+  "old_vi": "Ngày đầu tiên mà bạn trả lương cho nhân viên. Hầu hết các công ty trả lương theo trọn một tháng dương lịch, nên đây là ngày mùng 1 của tháng.\n\nMột số công ty tính tháng theo cách khác, ví dụ từ ngày 26 tháng này đến ngày 25 tháng sau. Khi đó, đây là ngày 26. Hệ thống điền sẵn cho bạn.",
+  "reason": "new"
+ },
+ {
+  "id": "manifest:pb_payrun_wizard:runpayroll.fields[date_to].example",
+  "where": "pb_payrun_wizard/learn_manifest.py · runpayroll.fields[date_to].example",
+  "en": "You are paying December. To is 31 December 2026. If your company counts from the 26th to the 25th, To is 25 December 2026, and the pay run still counts as December.",
+  "old_vi": "Bạn đang trả lương tháng 12. Đến là ngày 31/12/2026. Nếu công ty bạn tính từ ngày 26 đến ngày 25, Đến là ngày 25/12/2026, và đợt lương vẫn được tính là tháng 12.",
+  "reason": "new"
+ },
+ {
+  "id": "manifest:pb_payrun_wizard:runpayroll.fields[date_to].example_short",
+  "where": "pb_payrun_wizard/learn_manifest.py · runpayroll.fields[date_to].example_short",
+  "en": "31 Dec 2026, the last day you are paying for.",
+  "old_vi": "Ngày 31/12/2026, ngày cuối cùng của kỳ bạn trả lương.",
+  "reason": "new"
+ },
+ {
+  "id": "manifest:pb_payrun_wizard:runpayroll.fields[date_to].note",
+  "where": "pb_payrun_wizard/learn_manifest.py · runpayroll.fields[date_to].note",
+  "en": "Do not leave last month's date here. The pay run would then be shown under the wrong month, and people looking for December's pay would not find it.",
+  "old_vi": "Đừng để nguyên ngày của tháng trước ở đây. Khi đó đợt lương sẽ bị xếp vào sai tháng, và những ai tìm lương tháng 12 sẽ không thấy nó.",
+  "reason": "new"
+ },
+ {
+  "id": "manifest:pb_payrun_wizard:runpayroll.fields[date_to].plain",
+  "where": "pb_payrun_wizard/learn_manifest.py · runpayroll.fields[date_to].plain",
+  "en": "The last day you are paying staff for. For a whole calendar month this is the last day of the month.\n\nThis date also tells the system which month the pay run belongs to. That is how it knows to show it under December and not November.",
+  "old_vi": "Ngày cuối cùng mà bạn trả lương cho nhân viên. Với trọn một tháng dương lịch, đây là ngày cuối cùng của tháng.\n\nNgày này còn cho hệ thống biết đợt lương thuộc về tháng nào. Nhờ vậy hệ thống biết phải xếp nó vào tháng 12 chứ không phải tháng 11.",
+  "reason": "new"
+ },
+ {
+  "id": "manifest:pb_payrun_wizard:runpayroll.fields[need_review].example",
+  "where": "pb_payrun_wizard/learn_manifest.py · runpayroll.fields[need_review].example",
+  "en": "Bình received 10,000,000 ₫ in November and 15,000,000 ₫ in December. That is half as much again, so the system shows you Bình's payslip. You open it and see a year-end bonus. That explains it, so you go on.",
+  "old_vi": "Bình nhận 10.000.000 ₫ vào tháng 11 và 15.000.000 ₫ vào tháng 12. Tức là tăng thêm một nửa, nên hệ thống cho bạn xem phiếu lương của Bình. Bạn mở ra và thấy một khoản thưởng cuối năm. Vậy là có lý do, nên bạn đi tiếp.",
+  "reason": "new"
+ },
+ {
+  "id": "manifest:pb_payrun_wizard:runpayroll.fields[need_review].note",
+  "where": "pb_payrun_wizard/learn_manifest.py · runpayroll.fields[need_review].note",
+  "en": "This is not an error message. Most of the time the payslip is correct. The system is only asking: do you know why this changed?",
+  "old_vi": "Đây không phải là thông báo lỗi. Phần lớn trường hợp, phiếu lương vẫn đúng. Hệ thống chỉ hỏi: bạn có biết vì sao nó thay đổi không?",
+  "reason": "new"
+ },
+ {
+  "id": "manifest:pb_payrun_wizard:runpayroll.fields[need_review].plain",
+  "where": "pb_payrun_wizard/learn_manifest.py · runpayroll.fields[need_review].plain",
+  "en": "After the system works out everyone's pay, it checks for anything surprising, and shows you those payslips so you can look at them.\n\nIt finds a payslip surprising for one of two reasons. Either the person would receive nothing at all, or less than nothing. Or their pay is very different from last month: more than 30% higher or lower. (Your company can change the 30% in the payroll settings.)",
+  "old_vi": "Sau khi hệ thống tính xong lương của mọi người, nó kiểm tra xem có gì bất thường không, và cho bạn xem những phiếu lương đó để bạn xem lại.\n\nHệ thống thấy một phiếu lương là bất thường vì một trong hai lý do. Hoặc người đó sẽ không nhận được đồng nào, thậm chí bị âm. Hoặc lương của họ khác rất nhiều so với tháng trước: cao hơn hoặc thấp hơn quá 30%. (Công ty bạn có thể đổi mức 30% này trong cài đặt bảng lương.)",
+  "reason": "new"
+ },
+ {
+  "id": "manifest:pb_payrun_wizard:runpayroll.fields[scheme].example",
+  "where": "pb_payrun_wizard/learn_manifest.py · runpayroll.fields[scheme].example",
+  "en": "Your company has two schemes. \"Vietnam office staff\" are paid in đồng. \"Singapore sales\" are paid in Singapore dollars. To pay the Vietnam office for December, choose Vietnam office staff. Afterwards, do the same again for Singapore sales.",
+  "old_vi": "Công ty bạn có hai chương trình lương. \"Nhân viên văn phòng Việt Nam\" được trả bằng đồng. \"Kinh doanh Singapore\" được trả bằng đô la Singapore. Để trả lương tháng 12 cho văn phòng Việt Nam, hãy chọn Nhân viên văn phòng Việt Nam. Sau đó, làm lại như vậy cho Kinh doanh Singapore.",
+  "reason": "new"
+ },
+ {
+  "id": "manifest:pb_payrun_wizard:runpayroll.fields[scheme].example_short",
+  "where": "pb_payrun_wizard/learn_manifest.py · runpayroll.fields[scheme].example_short",
+  "en": "Vietnam office staff, the group you are paying this time.",
+  "old_vi": "Nhân viên văn phòng Việt Nam, nhóm bạn trả lương lần này.",
+  "reason": "new"
+ },
+ {
+  "id": "manifest:pb_payrun_wizard:runpayroll.fields[scheme].note",
+  "where": "pb_payrun_wizard/learn_manifest.py · runpayroll.fields[scheme].note",
+  "en": "Check you chose the right group before you go on. After the pay has been worked out, you cannot change the scheme. You would have to start a new pay run.",
+  "old_vi": "Hãy kiểm tra bạn đã chọn đúng nhóm trước khi đi tiếp. Sau khi lương đã được tính, bạn không đổi được chương trình lương nữa. Bạn sẽ phải bắt đầu một đợt lương mới.",
+  "reason": "new"
+ },
+ {
+  "id": "manifest:pb_payrun_wizard:runpayroll.fields[scheme].plain",
+  "where": "pb_payrun_wizard/learn_manifest.py · runpayroll.fields[scheme].plain",
+  "en": "First choose which group of staff you want to pay. In Payobook each group is called a payroll scheme.\n\nA scheme holds the rules for that group: who is in it, how their pay is worked out, and what money they are paid in (for example đồng or dollars). When you choose a scheme, the system makes payslips for the people in that group only. If your company has just one scheme, it is chosen for you.",
+  "old_vi": "Trước tiên, hãy chọn nhóm nhân viên bạn muốn trả lương. Trong Payobook, mỗi nhóm được gọi là một chương trình lương.\n\nMột chương trình lương chứa các quy tắc cho nhóm đó: ai thuộc nhóm, lương của họ được tính thế nào, và họ được trả bằng loại tiền nào (ví dụ đồng hay đô la). Khi bạn chọn một chương trình lương, hệ thống chỉ tạo phiếu lương cho những người trong nhóm đó. Nếu công ty bạn chỉ có một chương trình lương, hệ thống chọn sẵn cho bạn.",
+  "reason": "new"
+ },
+ {
+  "id": "manifest:pb_people:employees.fields[contract_button].note",
+  "where": "pb_people/learn_manifest.py · employees.fields[contract_button].note",
+  "en": "If you change something in the contract, press Save there. Nothing is saved until you do.",
+  "old_vi": "Nếu bạn đổi gì đó trong hợp đồng, hãy bấm Lưu ở đó. Không có gì được lưu cho đến khi bạn bấm.",
+  "reason": "new"
+ },
+ {
+  "id": "manifest:pb_people:employees.fields[contract_button].plain",
+  "where": "pb_people/learn_manifest.py · employees.fields[contract_button].plain",
+  "en": "A button beside a person's name. Press it to see that person's contract.\n\nThe contract opens at the side of the screen. The list stays where it is, so you do not lose your place. You see this button only if the person has a contract and you are allowed to look at contracts.",
+  "old_vi": "Một nút cạnh tên một người. Bấm vào để xem hợp đồng của người đó.\n\nHợp đồng mở ra ở một bên màn hình. Danh sách vẫn ở nguyên chỗ, nên bạn không bị mất chỗ đang xem. Bạn chỉ thấy nút này nếu người đó có hợp đồng và bạn được phép xem hợp đồng.",
+  "reason": "new"
+ },
+ {
+  "id": "manifest:pb_people:employees.fields[expiring].example",
+  "where": "pb_people/learn_manifest.py · employees.fields[expiring].example",
+  "en": "Today is 6 December. Lan's contract finishes on 20 December. That is 14 days from now, so Lan is counted. Minh's finishes on 2 January, 27 days from now, so Minh is counted too. A contract that finishes on 15 January is not counted yet.",
+  "old_vi": "Hôm nay là ngày 6/12. Hợp đồng của Lan kết thúc ngày 20/12. Tức là còn 14 ngày, nên Lan được đếm. Hợp đồng của Minh kết thúc ngày 2/1, còn 27 ngày, nên Minh cũng được đếm. Một hợp đồng kết thúc ngày 15/1 thì chưa được đếm.",
+  "reason": "new"
+ },
+ {
+  "id": "manifest:pb_people:employees.fields[headcount].note",
+  "where": "pb_people/learn_manifest.py · employees.fields[headcount].note",
+  "en": "The number goes up when you add a new employee. It goes down when you archive someone who has left.",
+  "old_vi": "Con số tăng lên khi bạn thêm một nhân viên mới. Nó giảm xuống khi bạn lưu trữ một người đã nghỉ việc.",
+  "reason": "new"
+ },
+ {
+  "id": "manifest:pb_people:employees.fields[not_ready].example",
+  "where": "pb_people/learn_manifest.py · employees.fields[not_ready].example",
+  "en": "The number is 4. You press it. You see Chi, who has no bank details, and Dũng, Giang and Hà, whose contracts have not started yet. You add Chi's bank account, and the number goes down to 3.",
+  "old_vi": "Con số là 4. Bạn bấm vào. Bạn thấy Chi, người chưa có thông tin ngân hàng, và Dũng, Giang, Hà, những người có hợp đồng chưa bắt đầu. Bạn thêm tài khoản ngân hàng cho Chi, và con số giảm xuống 3.",
+  "reason": "new"
+ },
+ {
+  "id": "manifest:pb_people:employees.fields[ready_share].example",
+  "where": "pb_people/learn_manifest.py · employees.fields[ready_share].example",
+  "en": "You have 50 staff. 46 of them have a bank account saved. 46 out of 50 is 92%, so Payroll-ready shows 92%.",
+  "old_vi": "Bạn có 50 nhân viên. 46 người trong số đó đã lưu tài khoản ngân hàng. 46 trên 50 là 92%, nên Sẵn sàng tính lương hiển thị 92%.",
+  "reason": "new"
+ },
+ {
+  "id": "manifest:pb_people:employees.fields[ready_share].note",
+  "where": "pb_people/learn_manifest.py · employees.fields[ready_share].note",
+  "en": "This number looks at bank details only. The tick beside each person's name checks two things: bank details and a contract that has started. So you may see 92% here but fewer ticks in the list.",
+  "old_vi": "Con số này chỉ xét thông tin ngân hàng. Dấu tích cạnh tên mỗi người kiểm tra hai thứ: thông tin ngân hàng và một hợp đồng đã bắt đầu. Vì vậy bạn có thể thấy 92% ở đây nhưng ít dấu tích hơn trong danh sách.",
+  "reason": "new"
+ },
+ {
+  "id": "manifest:pb_people:employees.fields[ready_share].plain",
+  "where": "pb_people/learn_manifest.py · employees.fields[ready_share].plain",
+  "en": "This shows how many of your staff have bank details saved, as a percentage. 100% means everyone has them.",
+  "old_vi": "Phần này cho thấy bao nhiêu phần trăm nhân viên của bạn đã lưu thông tin ngân hàng. 100% nghĩa là ai cũng có.",
+  "reason": "new"
+ },
+ {
+  "id": "manifest:pb_people:employees.fields[running].example",
+  "where": "pb_people/learn_manifest.py · employees.fields[running].example",
+  "en": "You have 275 staff. 268 have a contract in use today. 5 are new and their contracts start next month. 2 had contracts that finished last week. Running contracts shows 268.",
+  "old_vi": "Bạn có 275 nhân viên. 268 người có hợp đồng đang dùng hôm nay. 5 người mới vào và hợp đồng của họ bắt đầu từ tháng sau. 2 người có hợp đồng đã kết thúc tuần trước. Hợp đồng đang hiệu lực hiển thị 268.",
+  "reason": "new"
+ },
+ {
+  "id": "manifest:pb_people:employees.fields[wage].example",
+  "where": "pb_people/learn_manifest.py · employees.fields[wage].example",
+  "en": "Three people have wages of 15,000,000 ₫, 20,000,000 ₫ and 20,000,000 ₫. Added together that is 55,000,000 ₫. Monthly wage shows 55M.",
+  "old_vi": "Ba người có lương 15.000.000 ₫, 20.000.000 ₫ và 20.000.000 ₫. Cộng lại là 55.000.000 ₫. Lương hàng tháng hiển thị 55M.",
+  "reason": "new"
+ },
+ {
+  "id": "manifest:pb_people:employees.fields[wage].note",
+  "where": "pb_people/learn_manifest.py · employees.fields[wage].note",
+  "en": "This is wages only. It does not include extras such as allowances and overtime, or the insurance the company pays for its staff. So the real cost of payroll is higher.",
+  "old_vi": "Đây chỉ là lương. Nó không gồm các khoản thêm như phụ cấp và làm thêm giờ, hay tiền bảo hiểm công ty đóng cho nhân viên. Vì vậy chi phí lương thực tế cao hơn.",
+  "reason": "new"
+ },
+ {
+  "id": "manifest:pb_people:employees.fields[wage].plain",
+  "where": "pb_people/learn_manifest.py · employees.fields[wage].plain",
+  "en": "The wages of all your staff with a running contract, added together. It gives you a quick idea of how much the company pays in wages each month.\n\nBig numbers are written short to fit. M means million and B means billion. So 55M is 55,000,000 and 1.2B is 1,200,000,000.",
+  "old_vi": "Tổng lương của tất cả nhân viên có hợp đồng đang hiệu lực, cộng lại với nhau. Nó cho bạn biết nhanh công ty trả bao nhiêu tiền lương mỗi tháng.\n\nNhững số lớn được viết gọn cho vừa chỗ. M nghĩa là triệu và B nghĩa là tỷ. Vậy 55M là 55.000.000 và 1,2B là 1.200.000.000.",
+  "reason": "new"
+ }
+]

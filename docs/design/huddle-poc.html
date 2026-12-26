@@ -1,0 +1,604 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Huddle — three design options</title>
+<style>
+:root{
+  --p:#5A4BB0; --p-h:#4A3D96; --p-soft:#EDEAF8; --p-light:#CBC2EE; --p-dark:#241F52;
+  --ink:#1E1B2E; --mute:#64748B; --line:#E2E8F0; --canvas:#F4F5FB; --card:#fff;
+  --green:#2E7D4F; --green-soft:#E6F3EB; --blue:#2563EB; --blue-soft:#E5EDFD;
+  --amber:#B45309; --amber-soft:#FDF1DD; --rose:#DC2668; --rose-soft:#FCE7EF;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;background:var(--canvas);color:var(--ink);font-size:14px;line-height:1.45;-webkit-font-smoothing:antialiased}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none;padding:0}
+.ic{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.ic.s{width:14px;height:14px}.ic.l{width:22px;height:22px}
+
+/* ---------- page ---------- */
+.top{position:sticky;top:0;z-index:20;background:rgba(244,245,251,.92);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.top-in{max-width:1180px;margin:0 auto;padding:14px 24px;display:flex;align-items:center;gap:20px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:10px;font-weight:700;font-size:16px}
+.logo{width:34px;height:34px;border-radius:10px;background:var(--p);color:#fff;display:grid;place-items:center}
+.brand small{display:block;font-weight:500;color:var(--mute);font-size:12px}
+.seg{margin-left:auto;display:flex;background:#fff;border:1px solid var(--line);border-radius:12px;padding:4px;gap:2px}
+.seg button{padding:8px 14px;border-radius:9px;font-weight:600;color:var(--mute);display:flex;align-items:center;gap:8px;transition:background .15s,color .15s}
+.seg button:hover{color:var(--ink)}
+.seg button.on{background:var(--p);color:#fff}
+.seg .rec{font-size:10px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;background:var(--green-soft);color:var(--green);padding:2px 6px;border-radius:6px}
+.seg button.on .rec{background:#fff;color:var(--p)}
+.wrap{max-width:1180px;margin:0 auto;padding:28px 24px 80px}
+.pane{display:none;animation:fade .3s ease}
+.pane.on{display:block}
+@keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.stage{display:grid;grid-template-columns:392px 1fr;gap:44px;align-items:start}
+@media(max-width:900px){.stage{grid-template-columns:1fr;justify-items:center}.seg{margin-left:0;overflow:auto;max-width:100%}}
+.notes h1{font-size:30px;line-height:1.15;margin:6px 0 8px;letter-spacing:-.02em}
+.eyebrow{font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--p)}
+.lead{font-size:16px;color:#475569;max-width:560px;margin:0 0 22px}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px;margin-bottom:14px}
+.card{background:#fff;border:1px solid var(--line);border-radius:16px;padding:16px}
+.card h4{margin:0 0 4px;font-size:14px;display:flex;align-items:center;gap:8px}
+.card p{margin:0;color:var(--mute);font-size:13px}
+.badge{width:30px;height:30px;border-radius:9px;display:grid;place-items:center;flex:none}
+.b-p{background:var(--p-soft);color:var(--p)}.b-g{background:var(--green-soft);color:var(--green)}.b-b{background:var(--blue-soft);color:var(--blue)}.b-a{background:var(--amber-soft);color:var(--amber)}.b-r{background:var(--rose-soft);color:var(--rose)}
+.pc{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.pc .card.good{border-color:#CFE6D7}.pc .card.risk{border-color:#F3DDB6}
+.try{margin-top:14px;background:var(--p-soft);border:1px solid var(--p-light);border-radius:16px;padding:14px 16px}
+.try b{display:block;margin-bottom:6px}
+.try ol{margin:0;padding-left:18px;color:#3b3564}
+.try li{margin:2px 0}
+
+/* ---------- phone ---------- */
+.phone{width:392px;height:800px;border-radius:48px;background:var(--ink);padding:11px;box-shadow:0 30px 60px -20px rgba(36,31,82,.35),0 0 0 1px rgba(36,31,82,.1);position:relative}
+.scr{width:100%;height:100%;border-radius:38px;background:var(--canvas);overflow:hidden;display:flex;flex-direction:column;position:relative}
+.sb{height:38px;flex:none;display:flex;align-items:flex-end;justify-content:space-between;padding:0 26px 6px;font-size:13px;font-weight:600;background:#fff}
+.sb i{width:92px;height:24px;background:var(--ink);border-radius:14px;position:absolute;left:50%;top:9px;transform:translateX(-50%)}
+.hd{flex:none;background:#fff;border-bottom:1px solid var(--line);padding:8px 14px 10px;display:flex;align-items:center;gap:10px}
+.hd .tt{font-weight:700;font-size:15px;line-height:1.2}
+.hd .st{font-size:11.5px;color:var(--mute);display:flex;align-items:center;gap:4px}
+.hd .sp{margin-left:auto;display:flex;gap:6px}
+.ib{width:36px;height:36px;border-radius:11px;display:grid;place-items:center;background:var(--p-soft);color:var(--p);transition:transform .12s}
+.ib:active{transform:scale(.94)}
+.ib.txt{width:auto;padding:0 11px;display:flex;gap:6px;font-weight:600;font-size:12.5px}
+.stack{display:flex}
+.av{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font-size:12px;font-weight:700;color:#fff;flex:none;border:2px solid #fff}
+.stack .av{margin-left:-9px}.stack .av:first-child{margin-left:0}
+.body{flex:1;overflow:auto;scrollbar-width:none;position:relative}
+.body::-webkit-scrollbar{display:none}
+.pad{padding:14px}
+
+/* chat */
+.catch{margin:10px 12px 0;background:var(--p-soft);border:1px solid var(--p-light);border-radius:14px;padding:10px 12px;display:flex;gap:10px;align-items:center;text-align:left;width:calc(100% - 24px)}
+.catch b{display:block;font-size:13px}.catch span{font-size:12px;color:#4b4580}
+.msgs{padding:12px 12px 6px;display:flex;flex-direction:column;gap:10px}
+.day{align-self:center;font-size:11px;color:var(--mute);background:#fff;border:1px solid var(--line);padding:2px 10px;border-radius:99px}
+.m{display:flex;gap:8px;max-width:88%}
+.m.me{align-self:flex-end;flex-direction:row-reverse}
+.m.new{animation:pop .28s cubic-bezier(.2,.9,.3,1.2)}
+@keyframes pop{from{opacity:0;transform:translateY(10px) scale(.97)}to{opacity:1;transform:none}}
+.m .av{width:26px;height:26px;font-size:11px;border:0;margin-top:16px}
+.bub{background:#fff;border:1px solid var(--line);border-radius:16px 16px 16px 5px;padding:8px 11px;font-size:13.5px}
+.m.me .bub{background:var(--p);border-color:var(--p);color:#fff;border-radius:16px 16px 5px 16px}
+.who{font-size:11px;color:var(--mute);margin:0 0 2px 4px}
+.m.me .who{text-align:right;margin-right:4px}
+.cap{margin-top:5px;display:inline-flex;align-items:center;gap:6px;font-size:11.5px;font-weight:600;padding:4px 9px;border-radius:99px}
+.cap.task{background:var(--blue-soft);color:var(--blue)}.cap.date{background:var(--amber-soft);color:var(--amber)}.cap.decision{background:var(--p-soft);color:var(--p)}.cap.done{background:var(--green-soft);color:var(--green)}
+.cap.off{background:#F1F5F9;color:var(--mute);text-decoration:line-through}
+.capc{margin-top:6px;background:#fff;border:1px solid var(--p-light);border-radius:14px;padding:10px;font-size:12.5px;color:var(--ink);min-width:220px;animation:pop .3s .15s both}
+.capc .k{font-size:10.5px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--p);display:flex;align-items:center;gap:5px}
+.capc .l{font-weight:600;margin:3px 0 8px}
+.row{display:flex;gap:6px}
+.btn{padding:7px 12px;border-radius:10px;font-weight:600;font-size:12.5px;background:var(--p);color:#fff;transition:background .15s}
+.btn:hover{background:var(--p-h)}
+.btn.o{background:#fff;color:var(--p);border:1px solid var(--p-light)}
+.btn.o:hover{background:var(--p-soft)}
+.voice{display:flex;align-items:center;gap:9px;min-width:210px}
+.voice .pl{width:30px;height:30px;border-radius:50%;background:var(--p-soft);color:var(--p);display:grid;place-items:center;flex:none}
+.m.me .voice .pl{background:rgba(255,255,255,.2);color:#fff}
+.wave{display:flex;align-items:center;gap:2px;height:22px;flex:1}
+.wave i{width:3px;border-radius:2px;background:currentColor;opacity:.55}
+.tr{margin-top:7px;padding-top:7px;border-top:1px solid rgba(100,116,139,.25);font-size:13px}
+.lang{display:flex;align-items:center;gap:5px;font-size:11px;opacity:.8;margin-top:5px}
+.lang button{text-decoration:underline;font-weight:600}
+.conf{align-self:stretch;background:var(--amber-soft);border:1px solid #F0D7A8;border-radius:16px;padding:12px;animation:pop .3s .2s both}
+.conf .k{font-size:11px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--amber);display:flex;gap:6px;align-items:center}
+.conf p{margin:4px 0 10px;font-size:13px}
+.vote{align-self:stretch;background:#fff;border:1px solid var(--line);border-radius:16px;padding:12px;animation:pop .3s both}
+.vote .bar{height:8px;border-radius:9px;background:var(--p-soft);margin:6px 0 2px;overflow:hidden}.vote .bar i{display:block;height:100%;background:var(--p);border-radius:9px;transition:width .6s}
+.tries{flex:none;display:flex;gap:6px;overflow:auto;padding:6px 12px;scrollbar-width:none}
+.tries::-webkit-scrollbar{display:none}
+.tries button{white-space:nowrap;font-size:12px;padding:6px 10px;border-radius:99px;background:#fff;border:1px dashed var(--p-light);color:var(--p);font-weight:600}
+.comp{flex:none;background:#fff;border-top:1px solid var(--line);padding:8px 10px;display:flex;gap:8px;align-items:center}
+.comp input{flex:1;border:1px solid var(--line);background:var(--canvas);border-radius:99px;padding:10px 14px;font:inherit;font-size:13.5px;outline:none;min-width:0}
+.comp input:focus{border-color:var(--p-light);background:#fff}
+.rnd{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;flex:none}
+.rnd.mic{background:var(--p-soft);color:var(--p)}.rnd.snd{background:var(--p);color:#fff}
+.recbar{flex:1;display:flex;align-items:center;gap:10px;background:var(--rose-soft);color:var(--rose);border-radius:99px;padding:9px 14px;font-weight:600;font-size:13px}
+.recbar .dot{width:9px;height:9px;border-radius:50%;background:var(--rose);animation:blink 1s infinite}
+@keyframes blink{50%{opacity:.25}}
+.recbar .wave i{animation:wv .7s ease-in-out infinite alternate}
+@keyframes wv{from{transform:scaleY(.3)}to{transform:scaleY(1)}}
+
+/* bottom bar */
+.nav{flex:none;background:#fff;border-top:1px solid var(--line);display:flex;padding:6px 6px 14px;align-items:flex-end}
+.nav button{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;font-size:10.5px;font-weight:600;color:#94A3B8;padding:5px 0;position:relative}
+.nav button.on{color:var(--p)}
+.nav .ask{flex:none;width:54px;height:54px;border-radius:50%;background:var(--p);color:#fff;margin:-22px 6px 0;justify-content:center;box-shadow:0 8px 18px -6px rgba(90,75,176,.7);border:4px solid #fff}
+.nav .ask.on{color:#fff;background:var(--p-dark)}
+.pip{position:absolute;top:2px;left:54%;min-width:15px;height:15px;border-radius:9px;background:var(--rose);color:#fff;font-size:9.5px;display:grid;place-items:center;padding:0 4px}
+
+/* generic screen bits */
+.h1{font-size:21px;font-weight:700;letter-spacing:-.01em;margin:0}
+.sub{color:var(--mute);font-size:12.5px;margin:1px 0 12px}
+.hero{background:var(--p-soft);border:1px solid var(--p-light);border-radius:18px;padding:14px;display:flex;align-items:center;gap:14px;margin-bottom:12px}
+.hero b{font-size:15px;display:block}.hero span{font-size:12.5px;color:#4b4580}
+.ring{position:relative;width:66px;height:66px;flex:none}
+.ring svg{transform:rotate(-90deg)}
+.ring circle{fill:none;stroke-width:7}
+.ring .tr0{stroke:#fff}.ring .fg{stroke:var(--p);stroke-linecap:round;transition:stroke-dashoffset .7s cubic-bezier(.3,.8,.3,1)}
+.ring em{position:absolute;inset:0;display:grid;place-items:center;font-style:normal;font-weight:700;font-size:15px;color:var(--p-dark)}
+.sec{font-size:11.5px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:var(--mute);margin:16px 2px 7px;display:flex;justify-content:space-between}
+.sec a{color:var(--p);text-transform:none;letter-spacing:0;cursor:pointer}
+.list{background:#fff;border:1px solid var(--line);border-radius:16px;overflow:hidden}
+.it{display:flex;align-items:center;gap:10px;padding:11px 12px;border-bottom:1px solid #F1F5F9;width:100%;text-align:left}
+.it:last-child{border-bottom:0}
+.it .t{font-weight:600;font-size:13.5px}.it .d{font-size:11.5px;color:var(--mute)}
+.it.dn .t{color:#94A3B8;text-decoration:line-through}
+.chk{width:22px;height:22px;border-radius:7px;border:2px solid var(--p-light);display:grid;place-items:center;flex:none;color:#fff;transition:all .2s}
+.dn .chk{background:var(--green);border-color:var(--green)}
+.late{color:var(--rose);font-weight:700}
+.it .av{width:24px;height:24px;font-size:10px;border:0;margin-left:auto}
+.dt{width:42px;border-radius:11px;background:var(--amber-soft);color:var(--amber);text-align:center;padding:4px 0;flex:none;font-weight:700;line-height:1.1}
+.dt small{display:block;font-size:9.5px;letter-spacing:.06em;text-transform:uppercase}
+.pb{margin-bottom:10px}.pb .r{display:flex;justify-content:space-between;font-size:12.5px;font-weight:600;margin-bottom:4px}.pb .r span{color:var(--mute);font-weight:500}
+.pb .bar{height:8px;background:#EEF0F6;border-radius:9px;overflow:hidden}.pb .bar i{display:block;height:100%;border-radius:9px;background:var(--p);transition:width .7s cubic-bezier(.3,.8,.3,1)}
+.box{background:#fff;border:1px solid var(--line);border-radius:16px;padding:13px}
+.chips{display:flex;gap:6px;margin-bottom:10px;overflow:auto}
+.chip{padding:6px 12px;border-radius:99px;background:#fff;border:1px solid var(--line);font-weight:600;font-size:12.5px;color:var(--mute);white-space:nowrap}
+.chip.on{background:var(--p-soft);border-color:var(--p-light);color:var(--p)}
+.cal{background:#fff;border:1px solid var(--line);border-radius:16px;padding:10px;display:grid;grid-template-columns:repeat(7,1fr);gap:2px;text-align:center}
+.cal b{font-size:10.5px;color:var(--mute);padding:4px 0}
+.cal span{height:36px;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:12.5px;border-radius:10px;position:relative}
+.cal .ev{font-weight:700;background:var(--amber-soft);color:var(--amber)}
+.cal .td{background:var(--p);color:#fff;font-weight:700}
+.vis{font-size:17px;font-weight:700;line-height:1.3;letter-spacing:-.01em;color:var(--p-dark)}
+.hist{font-size:11.5px;color:var(--mute);margin-top:8px;display:flex;align-items:center;gap:5px}
+.old{font-size:11.5px;color:var(--mute);margin-top:2px}.old s{color:#94A3B8}
+.q{display:flex;align-items:center;gap:10px;width:100%;text-align:left;padding:12px;background:#fff;border:1px solid var(--line);border-radius:14px;margin-bottom:8px;font-weight:600;font-size:13.5px;transition:border-color .15s,transform .12s}
+.q:hover{border-color:var(--p-light)}.q:active{transform:scale(.985)}
+.q .ic:last-child{margin-left:auto;color:#94A3B8}
+.ans{background:#fff;border:1px solid var(--p-light);border-radius:16px;padding:14px;animation:pop .35s both}
+.ans .qq{font-size:12px;color:var(--mute);margin-bottom:6px}
+.ans p{margin:0 0 10px;font-size:14px}
+.src{display:inline-flex;align-items:center;gap:5px;font-size:11.5px;font-weight:600;background:var(--p-soft);color:var(--p);padding:4px 9px;border-radius:99px;margin:0 4px 4px 0}
+.think{display:flex;gap:5px;padding:16px}.think i{width:8px;height:8px;border-radius:50%;background:var(--p-light);animation:blink 1s infinite}.think i:nth-child(2){animation-delay:.2s}.think i:nth-child(3){animation-delay:.4s}
+.empty{text-align:center;color:var(--mute);padding:26px 10px;font-size:13px}
+
+/* sheet */
+.dim{position:absolute;inset:0;background:rgba(30,27,46,.38);z-index:5;animation:fd .2s}
+@keyframes fd{from{opacity:0}}
+.sheet{position:absolute;left:0;right:0;bottom:0;height:88%;background:var(--canvas);border-radius:24px 24px 0 0;z-index:6;display:flex;flex-direction:column;animation:up .32s cubic-bezier(.2,.9,.3,1)}
+.sheet.sm{height:auto;max-height:80%}
+@keyframes up{from{transform:translateY(100%)}}
+.grab{width:40px;height:4px;border-radius:4px;background:#CBD5E1;margin:8px auto 4px;flex:none}
+.sh-h{display:flex;align-items:center;padding:4px 14px 8px;font-weight:700;font-size:16px;flex:none}
+.sh-h .ib{margin-left:auto;background:#fff;color:var(--mute);width:32px;height:32px}
+
+/* web view */
+.webt{margin:56px 0 14px}
+.webt h2{font-size:22px;margin:4px 0 4px;letter-spacing:-.01em}
+.web{background:#fff;border:1px solid var(--line);border-radius:18px;overflow:hidden;box-shadow:0 24px 50px -30px rgba(36,31,82,.35)}
+.wbar{height:36px;background:#F8FAFC;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:6px;padding:0 14px}
+.wbar i{width:10px;height:10px;border-radius:50%;background:#CBD5E1}
+.wbar span{margin-left:14px;font-size:12px;color:var(--mute);background:#fff;border:1px solid var(--line);border-radius:8px;padding:2px 12px}
+.wgrid{display:grid;grid-template-columns:190px 1fr 330px;min-height:520px}
+.wrail{border-right:1px solid var(--line);padding:14px 10px}
+.wrail .ri{display:flex;align-items:center;gap:10px;padding:9px 10px;border-radius:10px;font-weight:600;color:#475569;font-size:13.5px}
+.wrail .ri.on{background:var(--p);color:#fff}
+.wmid{background:var(--canvas);display:flex;flex-direction:column}
+.wmid .msgs{flex:1}
+.wside{border-left:1px solid var(--line);padding:16px;overflow:auto}
+.kp{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:6px}
+.kp div{border:1px solid var(--line);border-radius:12px;padding:10px}
+.kp b{font-size:20px;display:block}.kp span{font-size:11.5px;color:var(--mute)}
+@media(max-width:900px){.wgrid{grid-template-columns:1fr}.wrail{display:none}.wside{border-left:0;border-top:1px solid var(--line)}}
+
+/* compare */
+.reco{background:var(--p-soft);border:1px solid var(--p-light);border-radius:20px;padding:22px 24px;display:flex;gap:18px;align-items:flex-start;margin-bottom:22px}
+.reco h2{margin:0 0 6px;font-size:22px;letter-spacing:-.01em}
+.reco p{margin:0;color:#3b3564;font-size:15px;max-width:780px}
+.tbl{width:100%;border-collapse:separate;border-spacing:0;background:#fff;border:1px solid var(--line);border-radius:16px;overflow:hidden;margin-bottom:28px}
+.tbl th,.tbl td{padding:12px 14px;text-align:left;border-bottom:1px solid #F1F5F9;font-size:13.5px;vertical-align:top}
+.tbl th{background:#F8FAFC;font-size:12px;letter-spacing:.04em;text-transform:uppercase;color:var(--mute)}
+.tbl tr:last-child td{border-bottom:0}
+.tbl td:first-child{font-weight:600;width:24%}
+.tbl .win{background:#FAF9FE}
+.lv{display:inline-flex;gap:3px;vertical-align:middle;margin-right:8px}.lv i{width:14px;height:6px;border-radius:3px;background:#E2E8F0}.lv i.f{background:var(--p)}
+h3.gh{font-size:18px;margin:0 0 12px}
+.ideas{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:12px;margin-bottom:28px}
+.ideas .card h4{align-items:flex-start}
+.ideas .card p{margin-left:38px}
+</style>
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<symbol id="i-chat" viewBox="0 0 24 24"><path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z"/></symbol>
+<symbol id="i-cal" viewBox="0 0 24 24"><path d="M8 2v4M16 2v4"/><rect width="18" height="18" x="3" y="4" rx="2"/><path d="M3 10h18"/></symbol>
+<symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></symbol>
+<symbol id="i-book" viewBox="0 0 24 24"><path d="M12 7v14"/><path d="M3 18a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h5a4 4 0 0 1 4 4 4 4 0 0 1 4-4h5a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-6a3 3 0 0 0-3 3 3 3 0 0 0-3-3z"/></symbol>
+<symbol id="i-spark" viewBox="0 0 24 24"><path d="M9.937 15.5A2 2 0 0 0 8.5 14.063l-6.135-1.582a.5.5 0 0 1 0-.962L8.5 9.936A2 2 0 0 0 9.937 8.5l1.582-6.135a.5.5 0 0 1 .963 0L14.063 8.5A2 2 0 0 0 15.5 9.937l6.135 1.581a.5.5 0 0 1 0 .964L15.5 14.063a2 2 0 0 0-1.437 1.437l-1.582 6.135a.5.5 0 0 1-.963 0z"/><path d="M20 3v4M22 5h-4"/></symbol>
+<symbol id="i-mic" viewBox="0 0 24 24"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2M12 19v3"/></symbol>
+<symbol id="i-send" viewBox="0 0 24 24"><path d="m22 2-7 20-4-9-9-4Z"/><path d="M22 2 11 13"/></symbol>
+<symbol id="i-check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></symbol>
+<symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></symbol>
+<symbol id="i-flag" viewBox="0 0 24 24"><path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1zM4 22v-7"/></symbol>
+<symbol id="i-alert" viewBox="0 0 24 24"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"/><path d="M12 9v4M12 17h.01"/></symbol>
+<symbol id="i-right" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></symbol>
+<symbol id="i-x" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></symbol>
+<symbol id="i-tasks" viewBox="0 0 24 24"><path d="m3 17 2 2 4-4M3 7l2 2 4-4M13 6h8M13 12h8M13 18h8"/></symbol>
+<symbol id="i-target" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></symbol>
+<symbol id="i-lang" viewBox="0 0 24 24"><path d="m5 8 6 6M4 14l6-6 2-3M2 5h12M7 2h1M22 22l-5-10-5 10M14 18h6"/></symbol>
+<symbol id="i-play" viewBox="0 0 24 24"><polygon points="6 3 20 12 6 21 6 3"/></symbol>
+<symbol id="i-lock" viewBox="0 0 24 24"><rect width="18" height="11" x="3" y="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></symbol>
+<symbol id="i-users" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></symbol>
+<symbol id="i-file" viewBox="0 0 24 24"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4M10 9H8M16 13H8M16 17H8"/></symbol>
+<symbol id="i-layers" viewBox="0 0 24 24"><path d="m12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83Z"/><path d="m22 17.65-9.17 4.16a2 2 0 0 1-1.66 0L2 17.65M22 12.65l-9.17 4.16a2 2 0 0 1-1.66 0L2 12.65"/></symbol>
+<symbol id="i-bulb" viewBox="0 0 24 24"><path d="M15 14c.2-1 .7-1.7 1.5-2.5 1-.9 1.5-2.2 1.5-3.5A6 6 0 0 0 6 8c0 1 .2 2.2 1.5 3.5.7.7 1.3 1.5 1.5 2.5M9 18h6M10 22h4"/></symbol>
+<symbol id="i-phone" viewBox="0 0 24 24"><rect width="14" height="20" x="5" y="2" rx="2"/><path d="M12 18h.01"/></symbol>
+<symbol id="i-bell" viewBox="0 0 24 24"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9M10.3 21a1.94 1.94 0 0 0 3.4 0"/></symbol>
+</defs></svg>
+
+<div class="top"><div class="top-in">
+  <div class="brand"><div class="logo"><svg class="ic"><use href="#i-chat"/></svg></div><div>Huddle<small>Design options · click-through mock-up</small></div></div>
+  <div class="seg" id="seg">
+    <button data-p="1">1 · Just chat</button>
+    <button data-p="2">2 · Board first</button>
+    <button data-p="3" class="on">3 · Chat + Memory <span class="rec">Recommended</span></button>
+    <button data-p="4">Compare</button>
+  </div>
+</div></div>
+
+<div class="wrap">
+
+<!-- OPTION 1 -->
+<section class="pane" id="pane1"><div class="stage">
+  <div class="phone"><div class="scr" id="ph1"></div></div>
+  <div class="notes">
+    <div class="eyebrow">Option 1</div>
+    <h1>Just chat. It remembers quietly.</h1>
+    <p class="lead">Looks and feels like the group chat you already use. Everything it has saved sits behind one “Memory” button.</p>
+    <div class="cards">
+      <div class="card"><h4><span class="badge b-p"><svg class="ic"><use href="#i-chat"/></svg></span>One screen</h4><p>Open the app, you are in the chat. Nothing to learn.</p></div>
+      <div class="card"><h4><span class="badge b-b"><svg class="ic"><use href="#i-layers"/></svg></span>Memory button</h4><p>Tasks, dates, decisions and minutes slide up when asked.</p></div>
+      <div class="card"><h4><span class="badge b-a"><svg class="ic"><use href="#i-spark"/></svg></span>Saves by itself</h4><p>Small labels under a message show what was saved.</p></div>
+    </div>
+    <div class="pc">
+      <div class="card good"><h4><span class="badge b-g"><svg class="ic"><use href="#i-check"/></svg></span>Strong point</h4><p>Quickest to learn and quickest to build.</p></div>
+      <div class="card risk"><h4><span class="badge b-a"><svg class="ic"><use href="#i-alert"/></svg></span>Weak point</h4><p>Out of sight, out of mind. People may never open Memory.</p></div>
+    </div>
+    <div class="try"><b>Try it on the phone</b><ol><li>Tap a dotted “Try” line above the typing box.</li><li>Tap the microphone for a voice note.</li><li>Tap “Memory” at the top.</li></ol></div>
+  </div>
+</div></section>
+
+<!-- OPTION 2 -->
+<section class="pane" id="pane2"><div class="stage">
+  <div class="phone"><div class="scr" id="ph2"></div></div>
+  <div class="notes">
+    <div class="eyebrow">Option 2</div>
+    <h1>Board first. Opens on what needs doing.</h1>
+    <p class="lead">Home is today: your tasks, the next dates, how far along each goal is. The chat is one of the tabs.</p>
+    <div class="cards">
+      <div class="card"><h4><span class="badge b-p"><svg class="ic"><use href="#i-sun"/></svg></span>Today is home</h4><p>What is yours, what is late, what is next.</p></div>
+      <div class="card"><h4><span class="badge b-g"><svg class="ic"><use href="#i-tasks"/></svg></span>Tasks tab</h4><p>Tick things off without writing a message.</p></div>
+      <div class="card"><h4><span class="badge b-b"><svg class="ic"><use href="#i-chat"/></svg></span>Chat still feeds it</h4><p>Messages and voice notes still fill the board.</p></div>
+    </div>
+    <div class="pc">
+      <div class="card good"><h4><span class="badge b-g"><svg class="ic"><use href="#i-check"/></svg></span>Strong point</h4><p>Best follow-through. Nobody can miss an open task.</p></div>
+      <div class="card risk"><h4><span class="badge b-a"><svg class="ic"><use href="#i-alert"/></svg></span>Weak point</h4><p>Feels like a work tool. Quick chatter may drift back to WhatsApp.</p></div>
+    </div>
+    <div class="try"><b>Try it on the phone</b><ol><li>Tick a task on Today and watch the ring move.</li><li>Open Chat and send a “Try” line.</li><li>Open Calendar and Brief.</li></ol></div>
+  </div>
+</div></section>
+
+<!-- OPTION 3 -->
+<section class="pane on" id="pane3"><div class="stage">
+  <div class="phone"><div class="scr" id="ph3"></div></div>
+  <div class="notes">
+    <div class="eyebrow">Option 3 · Recommended</div>
+    <h1>Chat on top. Memory one tap below.</h1>
+    <p class="lead">Opens on the chat, so it is as quick as WhatsApp. It shows you what it caught and you keep it with one tap. Ask sits in the middle of the bar.</p>
+    <div class="cards">
+      <div class="card"><h4><span class="badge b-p"><svg class="ic"><use href="#i-check"/></svg></span>Caught, then kept</h4><p>“Task for Leo, due 10 Dec — Keep?” One tap. No wrong records.</p></div>
+      <div class="card"><h4><span class="badge b-b"><svg class="ic"><use href="#i-spark"/></svg></span>Ask anything</h4><p>“What did we decide on pricing?” Answer plus the messages behind it.</p></div>
+      <div class="card"><h4><span class="badge b-a"><svg class="ic"><use href="#i-alert"/></svg></span>Spots a U-turn</h4><p>Warns when a message goes against an agreed decision.</p></div>
+      <div class="card"><h4><span class="badge b-g"><svg class="ic"><use href="#i-bell"/></svg></span>Catch me up</h4><p>Away two days? One card tells you what changed.</p></div>
+    </div>
+    <div class="pc">
+      <div class="card good"><h4><span class="badge b-g"><svg class="ic"><use href="#i-check"/></svg></span>Strong point</h4><p>Fast like a chat, and the record can be trusted.</p></div>
+      <div class="card risk"><h4><span class="badge b-a"><svg class="ic"><use href="#i-alert"/></svg></span>Weak point</h4><p>The biggest build of the three.</p></div>
+    </div>
+    <div class="try"><b>Try it on the phone</b><ol><li>Tap each dotted “Try” line — done, new task, change of plan.</li><li>Tap the microphone: spoken in Hindi, saved in English.</li><li>Tap the round Ask button, then “Catch me up” at the top of the chat.</li></ol></div>
+  </div>
+</div>
+<div class="webt"><div class="eyebrow">Same room on the big screen</div><h2>From the web app: chat on the left, the numbers on the right</h2><p class="lead" style="margin:0">For strategy days and reviews. Same members, same data, more room.</p></div>
+<div class="web" id="web"></div>
+</section>
+
+<!-- COMPARE -->
+<section class="pane" id="pane4">
+  <div class="reco">
+    <span class="badge b-p" style="width:44px;height:44px;border-radius:13px;background:#fff"><svg class="ic l"><use href="#i-target"/></svg></span>
+    <div><div class="eyebrow">My recommendation</div><h2>Option 3 — Chat + Memory</h2>
+    <p>A founders’ chat only works if it is as quick as WhatsApp, so it must open on the chat. But the value is in what it remembers, so that must be one tap away, not hidden. Option 3 is the only one that does both — and because a person confirms each task, date and decision, the record stays right.</p></div>
+  </div>
+  <table class="tbl">
+    <tr><th></th><th>1 · Just chat</th><th>2 · Board first</th><th class="win">3 · Chat + Memory</th></tr>
+    <tr><td>Opens on</td><td>The chat</td><td>Today’s tasks and dates</td><td class="win">The chat, with a “Catch me up” card</td></tr>
+    <tr><td>Quick to pick up</td><td><span class="lv"><i class="f"></i><i class="f"></i><i class="f"></i></span>Instant</td><td><span class="lv"><i class="f"></i><i></i><i></i></span>Needs a habit</td><td class="win"><span class="lv"><i class="f"></i><i class="f"></i><i class="f"></i></span>Instant</td></tr>
+    <tr><td>Nothing gets forgotten</td><td><span class="lv"><i class="f"></i><i></i><i></i></span>Memory is hidden</td><td><span class="lv"><i class="f"></i><i class="f"></i><i class="f"></i></span>Always in view</td><td class="win"><span class="lv"><i class="f"></i><i class="f"></i><i class="f"></i></span>One tap, plus reminders</td></tr>
+    <tr><td>Record can be trusted</td><td><span class="lv"><i class="f"></i><i></i><i></i></span>Saved silently</td><td><span class="lv"><i class="f"></i><i class="f"></i><i></i></span>Saved silently, easy to fix</td><td class="win"><span class="lv"><i class="f"></i><i class="f"></i><i class="f"></i></span>You confirm each one</td></tr>
+    <tr><td>Asking questions</td><td>Behind a button</td><td>Behind a button</td><td class="win">Centre of the bar</td></tr>
+    <tr><td>Size of the build</td><td><span class="lv"><i class="f"></i><i></i><i></i></span>Smallest</td><td><span class="lv"><i class="f"></i><i class="f"></i><i></i></span>Medium</td><td class="win"><span class="lv"><i class="f"></i><i class="f"></i><i class="f"></i></span>Largest</td></tr>
+  </table>
+
+  <h3 class="gh">Ideas in the design, beyond a normal chat</h3>
+  <div class="ideas">
+    <div class="card"><h4><span class="badge b-p"><svg class="ic"><use href="#i-mic"/></svg></span>Voice notes that become text</h4><p>Speak in any language. Saved as text in English, sound kept.</p></div>
+    <div class="card"><h4><span class="badge b-b"><svg class="ic"><use href="#i-check"/></svg></span>“Done” in chat ticks the task</h4><p>Say it once. The task, the chart and the minutes all update.</p></div>
+    <div class="card"><h4><span class="badge b-a"><svg class="ic"><use href="#i-alert"/></svg></span>U-turn warning</h4><p>Changing an agreed decision opens a quick vote.</p></div>
+    <div class="card"><h4><span class="badge b-g"><svg class="ic"><use href="#i-file"/></svg></span>Minutes write themselves</h4><p>A weekly page: decided, done, open, next dates.</p></div>
+    <div class="card"><h4><span class="badge b-p"><svg class="ic"><use href="#i-spark"/></svg></span>Ask, with proof</h4><p>Every answer links to the messages it came from.</p></div>
+    <div class="card"><h4><span class="badge b-b"><svg class="ic"><use href="#i-bell"/></svg></span>Catch me up</h4><p>What changed since you last looked, in four lines.</p></div>
+    <div class="card"><h4><span class="badge b-g"><svg class="ic"><use href="#i-target"/></svg></span>Vision that keeps its history</h4><p>See how the vision and strategy changed, and when.</p></div>
+    <div class="card"><h4><span class="badge b-a"><svg class="ic"><use href="#i-clock"/></svg></span>Gentle nudges</h4><p>A reminder the day before a date, and when a task runs late.</p></div>
+    <div class="card"><h4><span class="badge b-r"><svg class="ic"><use href="#i-bulb"/></svg></span>Parking lot</h4><p>Good ideas with no owner are kept, not lost in the scroll.</p></div>
+  </div>
+
+  <h3 class="gh">How it would sit in Payobook</h3>
+  <div class="ideas">
+    <div class="card"><h4><span class="badge b-p"><svg class="ic"><use href="#i-lock"/></svg></span>Members only</h4><p>Its own role. Only people you add can see or open it.</p></div>
+    <div class="card"><h4><span class="badge b-b"><svg class="ic"><use href="#i-phone"/></svg></span>An icon on the phone</h4><p>Saved to the home screen once. Opens full screen like an app.</p></div>
+    <div class="card"><h4><span class="badge b-g"><svg class="ic"><use href="#i-layers"/></svg></span>Stored on payobook.com</h4><p>Messages, voice notes, tasks, dates and decisions, all in one place.</p></div>
+    <div class="card"><h4><span class="badge b-a"><svg class="ic"><use href="#i-users"/></svg></span>Also inside the web app</h4><p>A bigger view for charts, calendar and reviews.</p></div>
+  </div>
+
+  <h3 class="gh">Where the ideas come from</h3>
+  <table class="tbl" style="margin-bottom:0">
+    <tr><th>What exists today</th><th>What it does well</th><th>What is missing</th></tr>
+    <tr><td>Group chat apps</td><td>Fast, everyone already uses one</td><td>Forgets everything. Decisions sink in the scroll.</td></tr>
+    <tr><td>Team chat with summaries</td><td>Can sum up a long thread</td><td>No tasks, dates or decisions kept as a record.</td></tr>
+    <tr><td>Meeting note-takers</td><td>Turn a call into minutes and actions</td><td>Only work for meetings, not day-to-day chat.</td></tr>
+    <tr><td>Project boards</td><td>Clear tasks, owners and dates</td><td>Someone has to type every task in by hand.</td></tr>
+    <tr><td class="win">Huddle</td><td class="win" colspan="2">One place: you just talk, it keeps the record, and you can ask it anything later.</td></tr>
+  </table>
+</section>
+</div>
+
+<script>
+const I=(n,c='')=>`<svg class="ic ${c}"><use href="#i-${n}"/></svg>`;
+const P={maya:{n:'You',c:'#5A4BB0',i:'M'},arjun:{n:'Arjun',c:'#2563EB',i:'A'},leo:{n:'Leo',c:'#2E7D4F',i:'L'},sara:{n:'Sara',c:'#B45309',i:'S'}};
+const av=w=>`<span class="av" style="background:${P[w].c}">${P[w].i}</span>`;
+const GOALS={pilot:'Launch the pilot',seed:'Raise the seed round',setup:'Set up the company'};
+const CAPK={task:['tasks','Task'],date:['cal','Date'],decision:['flag','Decision'],done:['check','Marked done']};
+const esc=s=>s.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+
+function seed(){return{
+ tasks:[
+  {id:1,t:'Investor deck, version 2',who:'arjun',due:'Today',goal:'seed'},
+  {id:6,t:'Pricing page draft',who:'maya',due:'Today',goal:'pilot'},
+  {id:5,t:'List of 10 pilot customers',who:'arjun',due:'Tue 1 Dec',goal:'pilot',late:1},
+  {id:2,t:'Register the company',who:'leo',due:'Thu 10 Dec',goal:'setup'},
+  {id:7,t:'Open the bank account',who:'sara',due:'Mon 14 Dec',goal:'setup'},
+  {id:9,t:'Seed pitch rehearsal',who:'maya',due:'Fri 8 Jan',goal:'seed'},
+  {id:3,t:'Shortlist 3 accounting firms',who:'sara',due:'Wed 2 Dec',goal:'setup',done:1},
+  {id:4,t:'Landing page wording',who:'maya',due:'Mon 30 Nov',goal:'pilot',done:1},
+  {id:8,t:'Pilot welcome email',who:'maya',due:'Fri 11 Dec',goal:'pilot',done:1},
+  {id:10,t:'Investor list, first 20',who:'leo',due:'Fri 27 Nov',goal:'seed',done:1}],
+ dates:[
+  {d:4,m:'Dec',t:'Investor call',s:'Fri · 10:00 · Arjun leads'},
+  {d:10,m:'Dec',t:'Company registration due',s:'Thu · Leo'},
+  {d:15,m:'Dec',t:'Pilot starts',s:'Tue · 5 customers'},
+  {d:18,m:'Dec',t:'Strategy day',s:'Fri · everyone'},
+  {d:12,m:'Jan',t:'Seed pitch',s:'Tue · everyone'}],
+ decisions:[
+  {t:'Pilot starts 15 Dec with 5 customers',s:'28 Nov · all four agreed'},
+  {t:'Price per employee, charged monthly',s:'24 Nov · all four agreed',old:'Flat fee per company (12 Nov)'},
+  {t:'Seed round target: $500,000',s:'20 Nov · 3 of 4 agreed'}],
+ msgs:[
+  {day:'Today'},
+  {w:'arjun',x:'Spoke to Kiran at Vertex. They want the deck before tomorrow’s call.',cap:{k:'date',l:'Investor call · Fri 4 Dec, 10:00',st:'saved'}},
+  {w:'sara',v:1,dur:'0:24',x:'I have shortlisted three accounting firms. I will share the comparison tonight.',orig:'मैंने तीन अकाउंटिंग फर्म चुन ली हैं। आज रात तुलना भेज दूँगी।',cap:{k:'done',l:'Shortlist 3 accounting firms',st:'saved'}},
+  {w:'leo',x:'Registration papers go in by the 10th. I’ll handle it.',cap:{k:'task',l:'Register the company · Leo · Thu 10 Dec',st:'saved'}},
+  {w:'maya',x:'Agreed. Pilot stays 15 Dec with 5 customers.',cap:{k:'decision',l:'Pilot starts 15 Dec',st:'saved'}}],
+ screen:'chat',sheet:null,tab:'today',filter:'open',ans:null,rec:false,catchup:true,fresh:-1,nid:50};}
+
+const pct=a=>a.length?Math.round(a.filter(t=>t.done).length/a.length*100):0;
+function ring(p,sz=66){const r=(sz-8)/2,c=2*Math.PI*r;return `<div class="ring" style="width:${sz}px;height:${sz}px"><svg width="${sz}" height="${sz}"><circle class="tr0" cx="${sz/2}" cy="${sz/2}" r="${r}"/><circle class="fg" cx="${sz/2}" cy="${sz/2}" r="${r}" stroke-dasharray="${c}" stroke-dashoffset="${c*(1-p/100)}"/></svg><em>${p}%</em></div>`;}
+const bar=(l,p,r,col)=>`<div class="pb"><div class="r">${l}<span>${r}</span></div><div class="bar"><i style="width:${p}%${col?';background:'+col:''}"></i></div></div>`;
+const wave=(n=22)=>`<span class="wave">${Array.from({length:n},(_,i)=>`<i style="height:${6+Math.abs(Math.sin(i*1.7))*16}px;animation-delay:${i*40}ms"></i>`).join('')}</span>`;
+
+/* ---------- screens ---------- */
+function taskRow(t){return `<button class="it ${t.done?'dn':''}" data-a="tog" data-v="${t.id}"><span class="chk">${t.done?I('check','s'):''}</span><span><div class="t">${esc(t.t)}</div><div class="d">${t.done?'Done':(t.late?`<span class="late">Late · was ${t.due}</span>`:'Due '+t.due)} · ${GOALS[t.goal]}</div></span>${av(t.who)}</button>`;}
+function dateRow(d){return `<div class="it"><span class="dt"><small>${d.m}</small>${d.d}</span><span><div class="t">${d.t}</div><div class="d">${d.s}</div></span></div>`;}
+
+function vToday(S,V){
+  const mine=S.tasks.filter(t=>t.who==='maya'&&!t.done),late=S.tasks.filter(t=>t.late&&!t.done),p=pct(S.tasks);
+  return `<div class="pad"><p class="h1">Good morning</p><p class="sub">Thursday 3 December</p>
+  <div class="hero">${ring(p)}<div><b>${mine.length?mine.length+' open for you':'You are all clear'}</b><span>${late.length?late.length+' task late in the team · ':''}next date tomorrow</span></div></div>
+  ${V==2?`<button class="q" data-a="sheet" data-v="ask"><span class="badge b-p">${I('spark')}</span>Ask the room’s memory${I('right')}</button>`:''}
+  <div class="sec">Yours</div><div class="list">${mine.map(taskRow).join('')||'<div class="empty">Nothing open. Enjoy it.</div>'}</div>
+  <div class="sec">Next dates<a data-a="go" data-v="cal">All</a></div><div class="list">${S.dates.slice(0,2).map(dateRow).join('')}</div>
+  <div class="sec">Goals</div><div class="box">${Object.keys(GOALS).map(g=>{const a=S.tasks.filter(t=>t.goal===g);return bar(GOALS[g],pct(a),a.filter(t=>t.done).length+' of '+a.length)}).join('')}</div>
+  <div class="sec">Who is on track</div><div class="box">${Object.keys(P).map(w=>{const a=S.tasks.filter(t=>t.who===w);return bar(P[w].n,pct(a),a.filter(t=>t.done).length+' of '+a.length+' done',P[w].c)}).join('')}</div></div>`;}
+
+function vTasks(S){
+  const f=S.filter,a=S.tasks.filter(t=>f==='open'?!t.done:f==='done'?t.done:t.who==='maya');
+  return `<div class="pad"><p class="h1">Tasks</p><p class="sub">${S.tasks.filter(t=>!t.done).length} open · ${S.tasks.filter(t=>t.done).length} done</p>
+  <div class="chips">${[['open','Open'],['mine','Mine'],['done','Done']].map(([k,l])=>`<button class="chip ${f===k?'on':''}" data-a="filter" data-v="${k}">${l}</button>`).join('')}</div>
+  <div class="list">${a.map(taskRow).join('')||'<div class="empty">Nothing here yet.</div>'}</div></div>`;}
+
+function vCal(S){
+  const ev=new Set(S.dates.filter(d=>d.m==='Dec').map(d=>d.d));let g='';
+  'MTWTFSS'.split('').forEach(d=>g+=`<b>${d}</b>`);g+='<span></span>';
+  for(let d=1;d<=31;d++)g+=`<span class="${d===3?'td':ev.has(d)?'ev':''}">${d}</span>`;
+  return `<div class="pad"><p class="h1">December 2026</p><p class="sub">Dates mentioned in chat land here by themselves</p><div class="cal">${g}</div>
+  <div class="sec">Coming up</div><div class="list">${S.dates.map(dateRow).join('')}</div></div>`;}
+
+function vBrief(S){
+  return `<div class="pad"><p class="h1">Brief</p><p class="sub">The room’s memory, kept up to date from the chat</p>
+  <div class="hero" style="display:block"><div class="eyebrow" style="margin-bottom:6px">Vision</div><div class="vis">Every small company runs its people side from one simple app.</div><div class="hist">${I('clock','s')} Reworded twice · last on 20 Nov</div></div>
+  <div class="sec">Strategy</div><div class="list">
+   <div class="it"><span class="badge b-p">${I('target')}</span><span><div class="t">Win 5 pilot customers first</div><div class="d">Then use their stories to sell</div></span></div>
+   <div class="it"><span class="badge b-g">${I('users')}</span><span><div class="t">Start with companies under 50 people</div><div class="d">Short sales, quick feedback</div></span></div>
+   <div class="it"><span class="badge b-b">${I('flag')}</span><span><div class="t">Raise the seed round after the pilot</div><div class="d">Pitch on 12 Jan with real numbers</div></span></div></div>
+  <div class="sec">Decisions</div><div class="list">${S.decisions.map(d=>`<div class="it"><span class="badge b-p">${I('flag')}</span><span><div class="t">${d.t}</div><div class="d">${d.s}</div>${d.old?`<div class="old">Replaced: <s>${d.old}</s></div>`:''}</span></div>`).join('')}</div>
+  <div class="sec">Minutes</div><div class="list">
+   <div class="it"><span class="badge b-a">${I('file')}</span><span><div class="t">Week of 30 Nov</div><div class="d">Being written · 1 decision, 2 done so far</div></span></div>
+   <div class="it"><span class="badge b-a">${I('file')}</span><span><div class="t">Week of 23 Nov</div><div class="d">2 decisions · 5 tasks done · 3 dates set</div></span></div>
+   <div class="it"><span class="badge b-a">${I('file')}</span><span><div class="t">Week of 16 Nov</div><div class="d">1 decision · 3 tasks done</div></span></div></div>
+  <div class="sec">Parking lot</div><div class="list"><div class="it"><span class="badge b-r">${I('bulb')}</span><span><div class="t">Referral reward for pilot customers</div><div class="d">Sara · 26 Nov · no owner yet</div></span></div></div></div>`;}
+
+const QS=['What did we decide on pricing?','What is still open for me?','What is coming up in the next two weeks?','Sum up this week'];
+function answer(S,i){
+  if(i==0)return{p:'Price per employee, charged monthly. All four agreed on 24 Nov. It replaced the flat fee idea from 12 Nov.',src:['Leo · 24 Nov','Minutes · week of 23 Nov']};
+  if(i==1){const a=S.tasks.filter(t=>t.who==='maya'&&!t.done);return{p:a.length?'You have '+a.length+' open: '+a.map(t=>t.t+' (due '+t.due+')').join('; ')+'.':'Nothing. Everything given to you is done.',src:['Tasks · today']};}
+  if(i==2)return{p:'Investor call tomorrow at 10:00. Company registration is due Thu 10 Dec. The pilot starts Tue 15 Dec.',src:['Arjun · today','Leo · today','Decision · 28 Nov']};
+  const d=S.tasks.filter(t=>t.done).length,l=S.tasks.filter(t=>t.late&&!t.done).length;
+  return{p:'One decision confirmed: the pilot stays on 15 Dec. '+d+' tasks are done in total. '+(l?l+' is late — the list of 10 pilot customers. ':'')+'Next up is the investor call tomorrow.',src:['Minutes · week of 30 Nov','4 messages']};}
+function vAsk(S){
+  return `<div class="pad"><p class="h1">Ask</p><p class="sub">Answers come only from what this room has said</p>
+  ${S.ans?(S.ans.wait?`<div class="ans"><div class="qq">${QS[S.ans.i]}</div><div class="think"><i></i><i></i><i></i></div></div>`:`<div class="ans"><div class="qq">${QS[S.ans.i]}</div><p>${esc(S.ans.p)}</p>${S.ans.src.map(s=>`<span class="src">${I('chat','s')}${s}</span>`).join('')}</div>`)+'<div class="sec">Ask something else</div>':''}
+  ${QS.map((q,i)=>`<button class="q" data-a="ask" data-v="${i}">${I('spark')}${q}${I('right')}</button>`).join('')}</div>`;}
+
+function capHtml(m,i,V){
+  const c=m.cap;if(!c)return'';const [ic,lb]=CAPK[c.k];
+  if(c.st==='new')return `<div class="capc"><div class="k">${I(ic,'s')}${lb} caught</div><div class="l">${esc(c.l)}</div><div class="row"><button class="btn" data-a="keep" data-v="${i}">Keep</button><button class="btn o" data-a="drop" data-v="${i}">Not needed</button></div></div>`;
+  if(c.st==='dropped')return `<div><span class="cap off">${lb} not kept</span></div>`;
+  return `<div><span class="cap ${c.k}">${I(ic,'s')}${lb} · ${esc(c.l)}</span></div>`;}
+
+function msgsHtml(S,V){
+  return S.msgs.map((m,i)=>{
+    if(m.day)return `<span class="day">${m.day}</span>`;
+    if(m.conf)return m.voted?`<div class="vote"><b>Vote: move the pilot to January?</b><div class="bar"><i style="width:25%"></i></div><span class="d" style="font-size:12px;color:var(--mute)">1 of 4 answered · the others have been asked</span></div>`
+      :`<div class="conf"><div class="k">${I('alert','s')}This would change a decision</div><p><b>Pilot starts 15 Dec</b> — agreed on 28 Nov by all four.</p><div class="row"><button class="btn" data-a="vote" data-v="${i}">Put it to a vote</button><button class="btn o" data-a="nvm" data-v="${i}">Just thinking aloud</button></div></div>`;
+    const me=m.w==='maya',body=m.v?`<div class="voice"><span class="pl">${I('play','s')}</span>${wave()}<span style="font-size:11.5px;opacity:.8">${m.dur}</span></div><div class="tr">${esc(m.showO?m.orig:m.x)}</div><div class="lang">${I('lang','s')}Spoken in Hindi · <button data-a="orig" data-v="${i}">${m.showO?'Show English':'Show original'}</button></div>`:esc(m.x);
+    return `<div class="m ${me?'me':''} ${i>=S.fresh&&S.fresh>0?'new':''}">${me?'':av(m.w)}<div><div class="who">${P[m.w].n}</div><div class="bub">${body}</div>${capHtml(m,i,V)}</div></div>`;}).join('');}
+
+function vChat(S,V){
+  const TR=['Pricing page draft is done','I’ll call the bank by Friday','Should we move the pilot to January?'];
+  return `${V==3&&S.catchup?`<button class="catch" data-a="sheet" data-v="catchup"><span class="badge b-p" style="background:#fff">${I('bell')}</span><span><b>Catch me up</b><span>Since Tuesday: 1 decision · 1 task for you · 1 date</span></span>${I('right')}</button>`:''}
+  <div class="msgs">${msgsHtml(S,V)}</div>`;}
+function composer(S){
+  const TR=['Pricing page draft is done','I’ll call the bank by Friday','Should we move the pilot to January?'];
+  return `<div class="tries">${TR.map((t,i)=>`<button data-a="try" data-v="${i}">Try: “${t}”</button>`).join('')}</div>
+  <div class="comp">${S.rec?`<div class="recbar"><span class="dot"></span>Listening…${wave(16)}</div><button class="rnd snd" data-a="stop" aria-label="Stop">${I('check')}</button>`
+  :`<input placeholder="Message the room" aria-label="Message"><button class="rnd mic" data-a="mic" aria-label="Voice note">${I('mic')}</button><button class="rnd snd" data-a="send" aria-label="Send">${I('send')}</button>`}</div>`;}
+
+function catchSheet(){return `<div class="pad" style="padding-top:0"><div class="list">
+  <div class="it"><span class="badge b-p">${I('flag')}</span><span><div class="t">Pilot stays on 15 Dec</div><div class="d">Decision · confirmed today</div></span></div>
+  <div class="it"><span class="badge b-b">${I('tasks')}</span><span><div class="t">Pricing page draft is yours</div><div class="d">Task · due today</div></span></div>
+  <div class="it"><span class="badge b-a">${I('cal')}</span><span><div class="t">Investor call, tomorrow 10:00</div><div class="d">Date · Arjun leads</div></span></div>
+  <div class="it"><span class="badge b-r">${I('alert')}</span><span><div class="t">Pilot customer list is late</div><div class="d">Arjun · was due Tue 1 Dec</div></span></div></div>
+  <button class="btn" style="width:100%;margin-top:12px;padding:11px" data-a="gotit">Got it</button></div>`;}
+
+/* ---------- phone ---------- */
+function makePhone(el,V){
+  const S=seed();if(V==2)S.screen='today';
+  const NAV={1:[],2:[['today','sun','Today'],['tasks','tasks','Tasks'],['chat','chat','Chat'],['cal','cal','Calendar'],['brief','book','Brief']],
+             3:[['chat','chat','Chat'],['today','sun','Today'],['ask','spark','Ask'],['cal','cal','Calendar'],['brief','book','Brief']]}[V];
+  const view=s=>({chat:()=>vChat(S,V),today:()=>vToday(S,V),tasks:()=>vTasks(S),cal:()=>vCal(S),brief:()=>vBrief(S),ask:()=>vAsk(S)}[s])();
+  function render(keep){
+    const old=el.querySelector('.body'),st=old?old.scrollTop:0;
+    const chat=S.screen==='chat';
+    let h=`<div class="sb"><span>9:41</span><i></i><span>5G</span></div>`;
+    if(chat)h+=`<div class="hd"><span class="stack">${av('arjun')}${av('leo')}${av('sara')}</span><div><div class="tt">Huddle</div><div class="st">${I('lock','s')}4 members · private</div></div><div class="sp">${V==1?`<button class="ib" data-a="sheet" data-v="ask" aria-label="Ask">${I('spark')}</button><button class="ib txt" data-a="sheet" data-v="memory">${I('layers')}Memory</button>`:''}</div></div>`;
+    h+=`<div class="body">${view(S.screen)}</div>`;
+    if(chat)h+=composer(S);
+    if(NAV.length){const open=S.tasks.filter(t=>t.who==='maya'&&!t.done).length;
+      h+=`<div class="nav">${NAV.map(([k,ic,l])=>k==='ask'&&V==3?`<button class="ask ${S.screen===k?'on':''}" data-a="go" data-v="ask" aria-label="Ask">${I('spark','l')}</button>`:`<button class="${S.screen===k?'on':''}" data-a="go" data-v="${k}">${I(ic,'l')}${l}${k==='today'&&open&&V==3?`<span class="pip">${open}</span>`:''}</button>`).join('')}</div>`;}
+    if(S.sheet){
+      let t,b,sm='';
+      if(S.sheet==='ask'){t='Ask';b=vAsk(S);}
+      else if(S.sheet==='catchup'){t='Since Tuesday';b=catchSheet();sm='sm';}
+      else{t='Memory';b=`<div class="chips" style="padding:0 14px;margin:0">${[['today','Today'],['tasks','Tasks'],['cal','Dates'],['brief','Brief']].map(([k,l])=>`<button class="chip ${S.tab===k?'on':''}" data-a="tab" data-v="${k}">${l}</button>`).join('')}</div>`+view(S.tab);}
+      h+=`<div class="dim" data-a="close"></div><div class="sheet ${sm} ${keep?'':''}" ${keep?'style="animation:none"':''}><div class="grab"></div><div class="sh-h">${t}<button class="ib" data-a="close" aria-label="Close">${I('x')}</button></div><div class="body">${b}</div></div>`;}
+    el.innerHTML=h;
+    const b=el.querySelector('.body');
+    if(chat&&!keep)b.scrollTop=b.scrollHeight;else if(keep)b.scrollTop=st;
+    S.fresh=-1;}
+  function push(m){S.fresh=S.msgs.length;S.msgs.push(m);}
+  function say(text){
+    const x=text.trim();if(!x)return;const lo=x.toLowerCase(),m={w:'maya',x};
+    const st=V==3?'new':'saved';
+    if(/\b(done|finished|completed)\b/.test(lo)){
+      const t=S.tasks.find(t=>t.who==='maya'&&!t.done&&lo.includes(t.t.toLowerCase().split(' ')[0]))||S.tasks.find(t=>t.who==='maya'&&!t.done);
+      if(t){t.done=1;m.cap={k:'done',l:t.t,st:'saved'};}
+      push(m);
+    }else if(/january|postpone|move the pilot|delay the pilot/.test(lo)){push(m);S.msgs.push({conf:1});
+    }else if(/\b(i'll|i’ll|i will|by (mon|tue|wed|thu|fri|sat|sun|tomorrow|next))/.test(lo)){
+      let t=x.replace(/^(i'll|i’ll|i will)\s+/i,'').replace(/\s+by .*$/i,'').replace(/[.!]$/,'');t=t.charAt(0).toUpperCase()+t.slice(1);
+      const due=/friday/.test(lo)?'Fri 4 Dec':/monday/.test(lo)?'Mon 7 Dec':/tomorrow/.test(lo)?'Fri 4 Dec':'no date yet';
+      m.cap={k:'task',l:`${t} · You · ${due}`,st,task:{t,due}};
+      if(st==='saved')addTask(m.cap.task);
+      push(m);
+    }else push(m);
+    render();}
+  function addTask(t){S.tasks.unshift({id:S.nid++,t:t.t,who:'maya',due:t.due,goal:'setup'});}
+  el.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.matches('.comp input'))say(e.target.value);});
+  el.addEventListener('click',e=>{
+    const a=e.target.closest('[data-a]');if(!a||!el.contains(a))return;const v=a.dataset.v;
+    switch(a.dataset.a){
+      case'go':S.screen=v;S.sheet=null;if(v==='ask')S.ans=null;render();if(v!=='chat')el.querySelector('.body').scrollTop=0;break;
+      case'sheet':S.sheet=v;if(v==='ask')S.ans=null;render(true);el.querySelector('.sheet').style.animation='';break;
+      case'close':S.sheet=null;render(true);break;
+      case'gotit':S.sheet=null;S.catchup=false;render(true);break;
+      case'tab':S.tab=v;render(true);break;
+      case'filter':S.filter=v;render(true);break;
+      case'tog':{const t=S.tasks.find(t=>t.id==v);t.done=t.done?0:1;render(true);break;}
+      case'try':say(['Pricing page draft is done','I’ll call the bank by Friday','Should we move the pilot to January?'][v]);break;
+      case'send':say(el.querySelector('.comp input').value);break;
+      case'mic':S.rec=true;render();S.timer=setTimeout(stop,2600);break;
+      case'stop':stop();break;
+      case'keep':{const c=S.msgs[v].cap;c.st='saved';if(c.task)addTask(c.task);render(true);break;}
+      case'drop':S.msgs[v].cap.st='dropped';render(true);break;
+      case'orig':S.msgs[v].showO=!S.msgs[v].showO;render(true);break;
+      case'vote':S.msgs[v].voted=1;render(true);break;
+      case'nvm':S.msgs.splice(v,1);render(true);break;
+      case'ask':{const i=+v;S.ans={i,wait:1};render(true);setTimeout(()=>{if(S.ans&&S.ans.i===i){S.ans={i,...answer(S,i)};render(true);}},700);break;}
+    }});
+  function stop(){
+    if(!S.rec)return;clearTimeout(S.timer);S.rec=false;
+    const task={t:'Collect two directors’ IDs for the bank',due:'Mon 7 Dec'},st=V==3?'new':'saved';
+    push({w:'maya',v:1,dur:'0:09',x:'The bank needs ID from two directors. I will collect them on Monday.',orig:'बैंक को दो निदेशकों के पहचान पत्र चाहिए। मैं सोमवार को ले लूँगी।',cap:{k:'task',l:`${task.t} · You · ${task.due}`,st,task}});
+    if(st==='saved')addTask(task);render();}
+  render();}
+
+/* ---------- web view ---------- */
+function web(){
+  const S=seed(),p=pct(S.tasks);
+  document.getElementById('web').innerHTML=`<div class="wbar"><i></i><i></i><i></i><span>payobook.com › Huddle</span></div><div class="wgrid">
+  <div class="wrail">${[['chat','Chat',1],['sun','Today'],['tasks','Tasks'],['cal','Calendar'],['flag','Decisions'],['target','Vision and strategy'],['file','Minutes'],['spark','Ask']].map(([i,l,on])=>`<div class="ri ${on?'on':''}">${I(i)}${l}</div>`).join('')}</div>
+  <div class="wmid"><div class="hd"><span class="stack">${av('arjun')}${av('leo')}${av('sara')}${av('maya')}</span><div><div class="tt">Huddle</div><div class="st">${I('lock','s')}4 members · private</div></div></div><div class="msgs">${msgsHtml(S,1)}</div><div class="comp"><input placeholder="Message the room" aria-label="Message" disabled><span class="rnd mic">${I('mic')}</span><span class="rnd snd">${I('send')}</span></div></div>
+  <div class="wside"><div class="hero" style="margin-bottom:10px">${ring(p,60)}<div><b>${S.tasks.filter(t=>t.done).length} of ${S.tasks.length} tasks done</b><span>1 late · 5 dates ahead</span></div></div>
+   <div class="kp"><div><b>3</b><span>Decisions this month</span></div><div><b>12</b><span>Voice notes written up</span></div></div>
+   <div class="sec">Goals</div>${Object.keys(GOALS).map(g=>{const a=S.tasks.filter(t=>t.goal===g);return bar(GOALS[g],pct(a),pct(a)+'%')}).join('')}
+   <div class="sec">Who is on track</div>${Object.keys(P).map(w=>{const a=S.tasks.filter(t=>t.who===w);return bar(w==='maya'?'Maya':P[w].n,pct(a),a.filter(t=>t.done).length+' of '+a.length,P[w].c)}).join('')}
+   <div class="sec">Coming up</div><div class="list">${S.dates.slice(0,3).map(dateRow).join('')}</div></div></div>`;}
+
+makePhone(document.getElementById('ph1'),1);
+makePhone(document.getElementById('ph2'),2);
+makePhone(document.getElementById('ph3'),3);
+web();
+document.getElementById('seg').addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b)return;
+  document.querySelectorAll('#seg button').forEach(x=>x.classList.toggle('on',x===b));
+  document.querySelectorAll('.pane').forEach(x=>x.classList.toggle('on',x.id==='pane'+b.dataset.p));
+  window.scrollTo({top:0});});
+</script>
+</body>
+</html>

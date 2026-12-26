@@ -1,0 +1,3471 @@
+# Translation of Payobook.
+# This file contains the translation of the following modules:
+# 	* pb_remote_work
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: Payobook 19.0\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-16 00:10+0000\n"
+"PO-Revision-Date: 2026-12-16 00:10+0000\n"
+"Last-Translator: \n"
+"Language-Team: Indonesian\n"
+"Language: id_ID\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: \n"
+"Plural-Forms: \n"
+
+#. module: pb_remote_work
+#. odoo-python
+#: code:addons/pb_remote_work/models/me_remote.py:0
+msgid "%(dates)s · %(days)s"
+msgstr "%(dates)s · %(days)s"
+
+#. module: pb_remote_work
+#. odoo-javascript
+#. odoo-python
+#: code:addons/pb_remote_work/models/remote_rules.py:0
+#: code:addons/pb_remote_work/static/src/js/remote_rules.js:0
+msgid "%(h)s h %(m)s min"
+msgstr "%(h)s jam %(m)s menit"
+
+#. module: pb_remote_work
+#. odoo-python
+#: code:addons/pb_remote_work/models/me_remote.py:0
+msgid "%(left)s of %(limit)s left"
+msgstr "Sisa %(left)s dari %(limit)s"
+
+#. module: pb_remote_work
+#. odoo-python
+#: code:addons/pb_remote_work/models/remote_rules.py:0
+msgid "%(place)s is %(diff)s away from %(city)s. The most allowed is %(max)s."
+msgstr ""
+"%(place)s berselisih %(diff)s dari %(city)s. Paling banyak yang boleh adalah"
+" %(max)s."
+
+#. module: pb_remote_work
+#. odoo-python
+#: code:addons/pb_remote_work/models/me_remote.py:0
+msgid "%s approved"
+msgstr "%s disetujui"
+
+#. module: pb_remote_work
+#. odoo-javascript
+#. odoo-python
+#: code:addons/pb_remote_work/models/me_remote.py:0
+#: code:addons/pb_remote_work/static/src/js/remote_requests.js:0
+msgid "%s days"
+msgstr "%s hari"
+
+#. module: pb_remote_work
+#. odoo-javascript
+#. odoo-python
+#: code:addons/pb_remote_work/models/remote_rules.py:0
+#: code:addons/pb_remote_work/static/src/js/remote_rules.js:0
+msgid "%s hours"
+msgstr "%s jam"
+
+#. module: pb_remote_work
+#. odoo-javascript
+#. odoo-python
+#: code:addons/pb_remote_work/models/remote_rules.py:0
+#: code:addons/pb_remote_work/static/src/js/remote_rules.js:0
+msgid "%s minutes"
+msgstr "%s menit"
+
+#. module: pb_remote_work
+#. odoo-python
+#: code:addons/pb_remote_work/models/pb_me_home.py:0
+msgid "%s remote work requests refused"
+msgstr "%s permintaan kerja jarak jauh ditolak"
+
+#. module: pb_remote_work
+#. odoo-python
+#: code:addons/pb_remote_work/models/pb_me_home.py:0
+msgid "%s remote work requests sent back — change and send again"
+msgstr "%s permintaan kerja jarak jauh dikembalikan — ubah dan kirim lagi"
+
+#. module: pb_remote_work
+#. odoo-python
+#: code:addons/pb_remote_work/models/me_remote.py:0
+msgid "%s waiting"
+msgstr "%s menunggu"
+
+#. module: pb_remote_work
+#. odoo-python
+#: code:addons/pb_remote_work/models/me_remote.py:0
+#: code:addons/pb_remote_work/models/remote_work.py:0
+msgid "%s working days"
+msgstr "%s hari kerja"
+
+#. module: pb_remote_work
+#. odoo-javascript
+#. odoo-python
+#: code:addons/pb_remote_work/models/me_remote.py:0
+#: code:addons/pb_remote_work/static/src/js/remote_requests.js:0
+msgid "1 day"
+msgstr "1 hari"
+
+#. module: pb_remote_work
+#. odoo-javascript
+#. odoo-python
+#: code:addons/pb_remote_work/models/remote_rules.py:0
+#: code:addons/pb_remote_work/static/src/js/remote_rules.js:0
+msgid "1 hour"
+msgstr "1 jam"
+
+#. module: pb_remote_work
+#. odoo-python
+#: code:addons/pb_remote_work/models/pb_me_home.py:0
+msgid "1 remote work request refused"
+msgstr "1 permintaan kerja jarak jauh ditolak"
+
+#. module: pb_remote_work
+#. odoo-python
+#: code:addons/pb_remote_work/models/pb_me_home.py:0
+msgid "1 remote work request sent back — change and send again"
+msgstr "1 permintaan kerja jarak jauh dikembalikan — ubah dan kirim lagi"
+
+#. module: pb_remote_work
+#. odoo-python
+#: code:addons/pb_remote_work/models/me_remote.py:0
+#: code:addons/pb_remote_work/models/remote_work.py:0
+msgid "1 working day"
+msgstr "1 hari kerja"
+
+#. module: pb_remote_work
+#: model_terms:ir.ui.view,arch_db:pb_remote_work.rw_summary
+msgid "<b>Not ready yet.</b>"
+msgstr "<b>Belum siap.</b>"
+
+#. module: pb_remote_work
+#: model_terms:ir.ui.view,arch_db:pb_remote_work.portal_my_remote
+msgid "<b>Note from the approver:</b>"
+msgstr "<b>Catatan dari penyetuju:</b>"
+
+#. module: pb_remote_work
+#: model_terms:ir.ui.view,arch_db:pb_remote_work.rw_alert
+msgid "<b>That did not go through.</b>"
+msgstr "<b>Belum berhasil.</b>"
+
+#. module: pb_remote_work
+#: model_terms:ir.ui.view,arch_db:pb_remote_work.rw_summary
+msgid "<b>This cannot be sent.</b>"
+msgstr "<b>Ini tidak bisa dikirim.</b>"
+
+#. module: pb_remote_work
+#: model_terms:ir.ui.view,arch_db:pb_remote_work.rw_summary
+msgid "<b>You can send this.</b>"
+msgstr "<b>Anda bisa mengirim ini.</b>"
+
+#. module: pb_remote_work
+#: model_terms:ir.ui.view,arch_db:pb_remote_work.portal_my_remote
+msgid "<option value=\"\">Choose a country</option>"
+msgstr "<option value=\"\">Pilih negara</option>"
+
+#. module: pb_remote_work
+#: model_terms:ir.ui.view,arch_db:pb_remote_work.rw_tz
+msgid "<option value=\"\">Choose the time zone</option>"
+msgstr "<option value=\"\">Pilih zona waktu</option>"
+
+#. module: pb_remote_work
+#: model_terms:ir.ui.view,arch_db:pb_remote_work.portal_my_remote
+msgid "<small>Another city in the country.</small>"
+msgstr "<small>Kota lain di dalam negeri.</small>"
+
+#. module: pb_remote_work
+#: model_terms:ir.ui.view,arch_db:pb_remote_work.portal_my_remote
+msgid "<span>I understand that I pay these costs.</span>"
+msgstr "<span>Saya mengerti bahwa saya membayar biaya ini.</span>"
+
+#. module: pb_remote_work
+#: model_terms:ir.ui.view,arch_db:pb_remote_work.schedule_office_day
+#: model_terms:ir.ui.view,arch_db:pb_remote_work.work_nav_remote
+msgid "<span>Remote work</span>"
+msgstr "<span>Kerja jarak jauh</span>"
+
+#. module: pb_remote_work
+#: model:ir.model.fields,help:pb_remote_work.field_pb_remote_policy__max_time_difference
+msgid ""
+"A place abroad more hours away than this cannot be asked for. Exactly this "
+"many is allowed."
+msgstr ""
+"Tempat di luar negeri dengan selisih waktu lebih dari ini tidak bisa "
+"diminta. Selisih tepat sebesar ini diperbolehkan."
+
+#. module: pb_remote_work
+#. odoo-javascript
+#: code:addons/pb_remote_work/static/src/xml/remote_requests.xml:0
+#: model:ir.model.fields,field_description:pb_remote_work.field_pb_remote_work__abroad_approved_by
+msgid "Abroad approved by"
+msgstr "Kerja di luar negeri disetujui oleh"
+
+#. module: pb_remote_work
+#: model:ir.model.fields,field_description:pb_remote_work.field_pb_remote_work__abroad_approved_at
+msgid "Abroad approved on"
+msgstr "Kerja di luar negeri disetujui pada"
+
+#. module: pb_remote_work
+#: model_terms:ir.ui.view,arch_db:pb_remote_work.portal_my_remote
+msgid "Address where you will stay"
+msgstr "Alamat tempat Anda akan tinggal"
+
+#. module: pb_remote_work
+#. odoo-javascript
+#. odoo-python
+#: code:addons/pb_remote_work/models/remote_work.py:0
+#: code:addons/pb_remote_work/static/src/xml/remote_requests.xml:0
+#: model:ir.model.fields,field_description:pb_remote_work.field_pb_remote_work__contact_address
+msgid "Address while away"
+msgstr "Alamat selama pergi"
+
+#. module: pb_remote_work
+#: model_terms:ir.ui.view,arch_db:pb_remote_work.rw_summary
+msgid "Apply for annual leave"
+msgstr "Ajukan cuti tahunan"
+
+#. module: pb_remote_work
+#. odoo-javascript
+#: code:addons/pb_remote_work/static/src/xml/remote_requests.xml:0
+#: model:ir.model.fields,field_description:pb_remote_work.field_pb_remote_work__approval_request_id
+msgid "Approval"
+msgstr "Persetujuan"
+
+#. module: pb_remote_work
+#: model:ir.model.fields,field_description:pb_remote_work.field_pb_remote_work__approval_state
+msgid "Approval status"
+msgstr "Status persetujuan"
+
+#. module: pb_remote_work
+#. odoo-python
+#: code:addons/pb_remote_work/models/me_remote.py:0
+#: code:addons/pb_remote_work/models/remote_hr.py:0
+#: model:ir.model.fields.selection,name:pb_remote_work.selection__pb_remote_work__state__approved
+msgid "Approved"
+msgstr "Disetujui"
+
+#. module: pb_remote_work
+#: model:ir.model.fields,help:pb_remote_work.field_pb_remote_policy__country_head_id
+msgid ""
+"Approves after the manager. When the manager is the country head, one "
+"approval is enough."
+msgstr ""
+"Menyetujui setelah atasan. Jika atasan juga kepala kantor negara, satu "
+"persetujuan sudah cukup."
+
+#. module: pb_remote_work
+#: model:ir.model.fields,help:pb_remote_work.field_pb_remote_policy__ceo_id
+msgid ""
+"Approves alone for the leadership team and for the people who report to the "
+"CEO."
+msgstr ""
+"Menyetujui sendiri untuk tim pimpinan dan orang yang melapor langsung ke "
+"CEO."
+
+#. module: pb_remote_work
+#. odoo-javascript
+#: code:addons/pb_remote_work/static/src/xml/remote_rules.xml:0
+#: model:ir.model.fields,field_description:pb_remote_work.field_pb_remote_policy__ceo_standin_user_id
+msgid "Approves for the CEO"
+msgstr "Menyetujui atas nama CEO"
+
+#. module: pb_remote_work
+#: model:ir.model.fields,help:pb_remote_work.field_pb_remote_policy__ceo_standin_user_id
+msgid "Approves in place of the CEO while the CEO has no login."
+msgstr "Menyetujui menggantikan CEO selama CEO belum punya akun masuk."
+
+#. module: pb_remote_work
+#. odoo-javascript
+#: code:addons/pb_remote_work/static/src/xml/remote_rules.xml:0
+#: model:ir.model.fields,field_description:pb_remote_work.field_pb_remote_policy__equipment_rule
+msgid "Ask about company equipment taken abroad"
+msgstr "Tanyakan peralatan kantor yang dibawa ke luar negeri"
+
+#. module: pb_remote_work
+#: model_terms:ir.ui.view,arch_db:pb_remote_work.portal_my_remote
+msgid "Ask again"
+msgstr "Ajukan lagi"
+
+#. module: pb_remote_work
+#. odoo-python
+#: code:addons/pb_remote_work/models/me_remote.py:0
+msgid ""
+"Ask here only when you will work outside %(city)s, or outside %(country)s."
+msgstr ""
+"Ajukan di sini hanya jika Anda bekerja di luar %(city)s, atau di luar "
+"%(country)s."
+
+#. module: pb_remote_work
+#: model_terms:ir.ui.view,arch_db:pb_remote_work.portal_my_remote
+msgid "Ask to work from another city or another country for a few days."
+msgstr "Ajukan kerja dari kota lain atau negara lain selama beberapa hari."
+
+#. module: pb_remote_work
+#. odoo-python
+#: code:addons/pb_remote_work/models/pb_me_home.py:0
+#: model_terms:ir.ui.view,arch_db:pb_remote_work.portal_my_home_remote
+#: model_terms:ir.ui.view,arch_db:pb_remote_work.portal_my_remote
+msgid "Ask to work from another place"
+msgstr "Ajukan kerja dari tempat lain"
+
+#. module: pb_remote_work
+#: model:ir.model.fields,field_description:pb_remote_work.field_pb_remote_work__seat_user_ids
+msgid "Asked to decide"
+msgstr "Diminta memutuskan"
+
+#. module: pb_remote_work
+#. odoo-python
+#: code:addons/pb_remote_work/models/me_remote.py:0
+msgid "At most %(hours)s from %(city)s. Needs its own approval."
+msgstr ""
+"Selisih paling banyak %(hours)s dari %(city)s. Perlu persetujuan khusus."
+
+#. module: pb_remote_work
+#: model_terms:ir.ui.view,arch_db:pb_remote_work.portal_remote_missing
+msgid "Back to remote work"
+msgstr "Kembali ke kerja jarak jauh"
+
+#. module: pb_remote_work
+#. odoo-javascript
+#. odoo-python
+#: code:addons/pb_remote_work/models/me_remote.py:0
+#: code:addons/pb_remote_work/models/remote_hr.py:0
+#: code:addons/pb_remote_work/models/remote_rules.py:0
+#: code:addons/pb_remote_work/models/remote_work.py:0
+#: code:addons/pb_remote_work/static/src/xml/remote_rules.xml:0
+#: model:ir.model.fields,field_description:pb_remote_work.field_pb_remote_policy__ceo_id
+msgid "CEO"
+msgstr "CEO"
+
+#. module: pb_remote_work
+#. odoo-javascript
+#: code:addons/pb_remote_work/static/src/xml/remote_rules.xml:0
+#: model_terms:ir.ui.view,arch_db:pb_remote_work.portal_my_remote
+msgid "Cancel"
+msgstr "Batalkan"
+
+#. module: pb_remote_work
+#. odoo-python
+#: code:addons/pb_remote_work/models/me_remote.py:0
+#: model:ir.model.fields.selection,name:pb_remote_work.selection__pb_remote_work__cancel_kind__cancelled
+#: model:ir.model.fields.selection,name:pb_remote_work.selection__pb_remote_work__state__cancelled
+msgid "Cancelled"
+msgstr "Dibatalkan"
+
+#. module: pb_remote_work
+#. odoo-python
+#: code:addons/pb_remote_work/models/me_remote.py:0
+msgid "Cancelled by the person who asked."
+msgstr "Dibatalkan oleh orang yang meminta."
+
+#. module: pb_remote_work
+#: model_terms:ir.ui.view,arch_db:pb_remote_work.portal_my_remote
+msgid "Change and send again"
+msgstr "Ubah dan kirim lagi"
+
+#. module: pb_remote_work
+#: model_terms:ir.ui.view,arch_db:pb_remote_work.portal_my_remote
+msgid "Check my request"
+msgstr "Periksa permintaan saya"
+
+#. module: pb_remote_work
+#. odoo-python
+#: code:addons/pb_remote_work/models/remote_hr.py:0
+#: code:addons/pb_remote_work/models/remote_policy.py:0
+msgid "Choose a real time zone for the home city."
+msgstr "Pilih zona waktu yang benar untuk kota asal."
+
+#. module: pb_remote_work
+#. odoo-python
+#: code:addons/pb_remote_work/models/remote_rules.py:0
+msgid "Choose only equipment that is yours."
+msgstr "Pilih hanya peralatan milik Anda."
+
+#. module: pb_remote_work
+#. odoo-python
+#: code:addons/pb_remote_work/models/remote_rules.py:0
+msgid "Choose the country you will work from."
+msgstr "Pilih negara tempat Anda akan bekerja."
+
+#. module: pb_remote_work
+#. odoo-python
+#: code:addons/pb_remote_work/models/remote_rules.py:0
+msgid "Choose the first and the last day."
+msgstr "Pilih hari pertama dan hari terakhir."
+
+#. module: pb_remote_work
+#. odoo-python
+#: code:addons/pb_remote_work/models/remote_policy.py:0
+msgid "Choose the first office day."
+msgstr "Pilih hari pertama ke kantor."
+
+#. module: pb_remote_work
+#. odoo-python
+#: code:addons/pb_remote_work/models/remote_rules.py:0
+msgid "Choose the time zone of the place you will work from."
+msgstr "Pilih zona waktu tempat Anda akan bekerja."
+
+#. module: pb_remote_work
+#: model_terms:ir.ui.view,arch_db:pb_remote_work.rw_summary
+msgid "Choose where and when. The summary fills in here."
+msgstr "Pilih tempat dan waktu. Ringkasannya muncul di sini."
+
+#. module: pb_remote_work
+#. odoo-python
+#: code:addons/pb_remote_work/models/remote_rules.py:0
+msgid "Choose where you will work."
+msgstr "Pilih tempat Anda akan bekerja."
+
+#. module: pb_remote_work
+#. odoo-javascript
+#. odoo-python
+#: code:addons/pb_remote_work/models/remote_hr.py:0
+#: code:addons/pb_remote_work/static/src/xml/remote_rules.xml:0
+#: model:ir.model.fields,field_description:pb_remote_work.field_pb_remote_work__city
+#: model_terms:ir.ui.view,arch_db:pb_remote_work.portal_my_remote
+msgid "City"
+msgstr "Kota"
+
+#. module: pb_remote_work
+#. odoo-javascript
+#: code:addons/pb_remote_work/static/src/xml/remote_rules.xml:0
+#: model:ir.model.fields,field_description:pb_remote_work.field_pb_remote_policy__company_id
+#: model:ir.model.fields,field_description:pb_remote_work.field_pb_remote_policy_exception__company_id
+#: model:ir.model.fields,field_description:pb_remote_work.field_pb_remote_work__company_id
+#: model:ir.model.fields,field_description:pb_remote_work.field_pb_remote_work_item__company_id
+msgid "Company"
+msgstr "Perusahaan"
+
+#. module: pb_remote_work
+#. odoo-python
+#: code:addons/pb_remote_work/models/remote_work.py:0
+msgid "Company equipment taken abroad"
+msgstr "Peralatan perusahaan dibawa ke luar negeri"
+
+#. module: pb_remote_work
+#: model_terms:ir.ui.view,arch_db:pb_remote_work.portal_my_remote
+msgid "Company equipment you will take"
+msgstr "Peralatan perusahaan yang akan Anda bawa"
+
+#. module: pb_remote_work
+#: model:ir.model.fields,help:pb_remote_work.field_pb_remote_policy__days_per_year
+msgid ""
+"Counted per calendar year. It starts again on 1 January. Nothing carries "
+"forward."
+msgstr ""
+"Dihitung per tahun kalender. Mulai lagi pada 1 Januari. Tidak ada yang "
+"dibawa ke tahun berikutnya."
+
+#. module: pb_remote_work
+#. odoo-javascript
+#. odoo-python
+#: code:addons/pb_remote_work/models/remote_hr.py:0
+#: code:addons/pb_remote_work/static/src/xml/remote_rules.xml:0
+#: model:ir.model.fields,field_description:pb_remote_work.field_pb_remote_policy__country_id
+#: model:ir.model.fields,field_description:pb_remote_work.field_pb_remote_work__country_id
+#: model_terms:ir.ui.view,arch_db:pb_remote_work.portal_my_remote
+msgid "Country"
+msgstr "Negara"
+
+#. module: pb_remote_work
+#. odoo-javascript
+#. odoo-python
+#: code:addons/pb_remote_work/models/me_remote.py:0
+#: code:addons/pb_remote_work/models/remote_hr.py:0
+#: code:addons/pb_remote_work/models/remote_rules.py:0
+#: code:addons/pb_remote_work/models/remote_work.py:0
+#: code:addons/pb_remote_work/static/src/xml/remote_rules.xml:0
+#: model:ir.model.fields,field_description:pb_remote_work.field_pb_remote_policy__country_head_id
+msgid "Country head"
+msgstr "Kepala kantor negara"
+
+#. module: pb_remote_work
+#. odoo-javascript
+#. odoo-python
+#: code:addons/pb_remote_work/models/remote_work.py:0
+#: code:addons/pb_remote_work/static/src/xml/remote_requests.xml:0
+msgid "Dates"
+msgstr "Tanggal"
+
+#. module: pb_remote_work
+#: model:ir.model.fields,field_description:pb_remote_work.field_pb_remote_work__decided_at
+msgid "Decided on"
+msgstr "Diputuskan pada"
+
+#. module: pb_remote_work
+#. odoo-javascript
+#. odoo-python
+#: code:addons/pb_remote_work/models/remote_hr.py:0
+#: code:addons/pb_remote_work/static/src/xml/remote_requests.xml:0
+#: model:ir.model.fields,field_description:pb_remote_work.field_pb_remote_work__item_ids
+msgid "Equipment"
+msgstr "Peralatan"
+
+#. module: pb_remote_work
+#. odoo-javascript
+#: code:addons/pb_remote_work/static/src/xml/remote_requests.xml:0
+#: model:ir.model.fields,field_description:pb_remote_work.field_pb_remote_work__equipment_approved_by
+msgid "Equipment approved by"
+msgstr "Peralatan disetujui oleh"
+
+#. module: pb_remote_work
+#: model:ir.model.fields,field_description:pb_remote_work.field_pb_remote_work__equipment_approved_at
+msgid "Equipment approved on"
+msgstr "Peralatan disetujui pada"
+
+#. module: pb_remote_work
+#: model:ir.model.fields,field_description:pb_remote_work.field_pb_remote_work_item__assignment_ref
+msgid "Equipment hand-over"
+msgstr "Serah terima peralatan"
+
+#. module: pb_remote_work
+#: model:ir.model.fields,field_description:pb_remote_work.field_pb_remote_policy__office_every_weeks
+msgid "Every how many weeks"
+msgstr "Setiap berapa minggu"
+
+#. module: pb_remote_work
+#. odoo-javascript
+#. odoo-python
+#: code:addons/pb_remote_work/models/remote_hr.py:0
+#: code:addons/pb_remote_work/static/src/xml/remote_rules.xml:0
+#: model:ir.model.fields,field_description:pb_remote_work.field_pb_remote_work__date_from
+#: model_terms:ir.ui.view,arch_db:pb_remote_work.portal_my_remote
+msgid "First day"
+msgstr "Hari pertama"
+
+#. module: pb_remote_work
+#. odoo-javascript
+#: code:addons/pb_remote_work/static/src/xml/remote_rules.xml:0
+#: model:ir.model.fields,field_description:pb_remote_work.field_pb_remote_policy__office_first_date
+msgid "First office day"
+msgstr "Hari kantor pertama"
+
+#. module: pb_remote_work
+#: model_terms:ir.ui.view,arch_db:pb_remote_work.rw_summary
+msgid ""
+"For a place abroad, the last person to approve also approves working abroad."
+msgstr ""
+"Untuk tempat di luar negeri, penyetuju terakhir juga menyetujui kerja dari "
+"luar negeri."
+
+#. module: pb_remote_work
+#. odoo-python
+#: code:addons/pb_remote_work/models/remote_work.py:0
+msgid "HR"
+msgstr "HR"
+
+#. module: pb_remote_work
+#. odoo-javascript
+#. odoo-python
+#: code:addons/pb_remote_work/models/remote_hr.py:0
+#: code:addons/pb_remote_work/models/remote_work.py:0
+#: code:addons/pb_remote_work/static/src/xml/remote_rules.xml:0
+msgid "HR is told"
+msgstr "HR diberi tahu"
+
+#. module: pb_remote_work
+#. odoo-python
+#: code:addons/pb_remote_work/models/me_remote.py:0
+msgid "HR is told, and does not approve: %s."
+msgstr "HR diberi tahu dan tidak ikut menyetujui: %s."
+
+#. module: pb_remote_work
+#. odoo-javascript
+#: code:addons/pb_remote_work/static/src/xml/remote_rules.xml:0
+#: model:ir.model.fields,field_description:pb_remote_work.field_pb_remote_policy__hr_user_ids
+msgid "HR people to tell"
+msgstr "Orang HR yang diberi tahu"
+
+#. module: pb_remote_work
+#. odoo-javascript
+#: code:addons/pb_remote_work/static/src/xml/remote_rules.xml:0
+#: model:ir.model.fields,field_description:pb_remote_work.field_pb_remote_policy__home_city
+msgid "Home city"
+msgstr "Kota asal kerja"
+
+#. module: pb_remote_work
+#. odoo-javascript
+#: code:addons/pb_remote_work/static/src/xml/remote_rules.xml:0
+#: model:ir.model.fields,field_description:pb_remote_work.field_pb_remote_policy__home_tz
+msgid "Home time zone"
+msgstr "Zona waktu asal"
+
+#. module: pb_remote_work
+#: model:ir.model.fields,field_description:pb_remote_work.field_pb_remote_work__cancel_kind
+msgid "How it ended"
+msgstr "Cara berakhirnya"
+
+#. module: pb_remote_work
+#. odoo-python
+#: code:addons/pb_remote_work/models/me_remote.py:0
+msgid "In %(country)s, outside %(city)s"
+msgstr "Di %(country)s, di luar %(city)s"
+
+#. module: pb_remote_work
+#. odoo-python
+#: code:addons/pb_remote_work/models/remote_hr.py:0
+#: model:ir.model.fields.selection,name:pb_remote_work.selection__pb_remote_work__place_kind__country
+msgid "In the country, outside the home city"
+msgstr "Di dalam negeri, di luar kota asal"
+
+#. module: pb_remote_work
+#: model_terms:ir.ui.view,arch_db:pb_remote_work.portal_remote_missing
+msgid "It may have been removed, or it is not one of yours."
+msgstr "Mungkin sudah dihapus, atau bukan milik Anda."
+
+#. module: pb_remote_work
+#: model:ir.model.fields,field_description:pb_remote_work.field_pb_remote_work_item__name
+msgid "Item"
+msgstr "Barang"
+
+#. module: pb_remote_work
+#: model:ir.model.fields,field_description:pb_remote_work.field_pb_remote_policy__office_excluded_job_ids
+msgid "Job titles left out"
+msgstr "Jabatan yang dikecualikan"
+
+#. module: pb_remote_work
+#: model:ir.model.fields,field_description:pb_remote_work.field_pb_remote_policy__max_time_difference
+msgid "Largest time difference (hours)"
+msgstr "Selisih waktu terbesar (jam)"
+
+#. module: pb_remote_work
+#. odoo-javascript
+#. odoo-python
+#: code:addons/pb_remote_work/models/remote_hr.py:0
+#: code:addons/pb_remote_work/static/src/xml/remote_rules.xml:0
+#: model:ir.model.fields,field_description:pb_remote_work.field_pb_remote_work__date_to
+#: model_terms:ir.ui.view,arch_db:pb_remote_work.portal_my_remote
+msgid "Last day"
+msgstr "Hari terakhir"
+
+#. module: pb_remote_work
+#: model:ir.model.fields,field_description:pb_remote_work.field_pb_remote_policy__leadership_ids
+msgid "Leadership team"
+msgstr "Tim pimpinan"
+
+#. module: pb_remote_work
+#. odoo-python
+#: code:addons/pb_remote_work/models/me_remote.py:0
+msgid "Left in %s after this"
+msgstr "Sisa di tahun %s setelah ini"
+
+#. module: pb_remote_work
+#: model_terms:ir.ui.view,arch_db:pb_remote_work.portal_my_remote
+msgid "Left this year"
+msgstr "Sisa tahun ini"
+
+#. module: pb_remote_work
+#: model:ir.model.fields,field_description:pb_remote_work.field_pb_remote_work__limits
+msgid "Limits used"
+msgstr "Batas yang dipakai"
+
+#. module: pb_remote_work
+#: model_terms:ir.ui.view,arch_db:pb_remote_work.portal_my_remote
+msgid "My Work"
+msgstr "Pekerjaan Saya"
+
+#. module: pb_remote_work
+#: model:ir.model.fields,field_description:pb_remote_work.field_pb_remote_policy__name
+msgid "Name"
+msgstr "Nama"
+
+#. module: pb_remote_work
+#. odoo-python
+#: code:addons/pb_remote_work/models/remote_work.py:0
+msgid "No CEO is named in the remote work rules yet. HR can name one."
+msgstr "Aturan kerja jarak jauh belum punya CEO. HR bisa menunjuknya."
+
+#. module: pb_remote_work
+#. odoo-python
+#: code:addons/pb_remote_work/models/remote_work.py:0
+msgid ""
+"No country head is named in the remote work rules yet. HR can name one."
+msgstr ""
+"Aturan kerja jarak jauh belum punya kepala kantor negara. HR bisa "
+"menunjuknya."
+
+#. module: pb_remote_work
+#: model_terms:ir.ui.view,arch_db:pb_remote_work.portal_my_remote
+msgid "No requests yet"
+msgstr "Belum ada permintaan"
+
+#. module: pb_remote_work
+#. odoo-python
+#: code:addons/pb_remote_work/models/remote_rules.py:0
+msgid "No time difference"
+msgstr "Tidak ada selisih waktu"
+
+#. module: pb_remote_work
+#. odoo-python
+#: code:addons/pb_remote_work/models/remote_work.py:0
+msgid ""
+"Nobody can approve for the CEO yet: the CEO has no working login and nobody "
+"stands in. HR can name a stand-in."
+msgstr ""
+"Belum ada yang bisa menyetujui untuk CEO: CEO belum punya akun aktif dan "
+"tidak ada pengganti. HR bisa menunjuk pengganti."
+
+#. module: pb_remote_work
+#. odoo-python
+#: code:addons/pb_remote_work/models/remote_work.py:0
+msgid "Nobody can be found to decide this step yet."
+msgstr "Belum ada orang yang bisa memutuskan langkah ini."
+
+#. module: pb_remote_work
+#: model_terms:ir.ui.view,arch_db:pb_remote_work.rw_summary
+msgid "Not named yet"
+msgstr "Belum ditentukan"
+
+#. module: pb_remote_work
+#. odoo-javascript
+#: code:addons/pb_remote_work/static/src/xml/remote_rules.xml:0
+#: model:ir.model.fields,field_description:pb_remote_work.field_pb_remote_policy_exception__note
+msgid "Note"
+msgstr "Catatan"
+
+#. module: pb_remote_work
+#. odoo-javascript
+#: code:addons/pb_remote_work/static/src/xml/remote_requests.xml:0
+#: model:ir.model.fields,field_description:pb_remote_work.field_pb_remote_work__return_note
+msgid "Note from the approver"
+msgstr "Catatan dari penyetuju"
+
+#. module: pb_remote_work
+#. odoo-javascript
+#: code:addons/pb_remote_work/static/src/xml/remote_rules.xml:0
+#: model:ir.model.fields,field_description:pb_remote_work.field_pb_remote_policy__office_days_on
+msgid "Office days"
+msgstr "Hari ke kantor"
+
+#. module: pb_remote_work
+#. odoo-python
+#: code:addons/pb_remote_work/models/remote_hr.py:0
+#: code:addons/pb_remote_work/models/remote_policy.py:0
+msgid "Office days repeat every 1 to 52 weeks."
+msgstr "Hari ke kantor berulang setiap 1 sampai 52 minggu."
+
+#. module: pb_remote_work
+#. odoo-python
+#: code:addons/pb_remote_work/models/remote_work.py:0
+msgid "Only a request that is being sent can go for approval."
+msgstr ""
+"Hanya permintaan yang sedang dikirim yang bisa diajukan untuk persetujuan."
+
+#. module: pb_remote_work
+#. odoo-python
+#: code:addons/pb_remote_work/models/me_remote.py:0
+msgid "Only a request that is waiting can be withdrawn."
+msgstr "Hanya permintaan yang menunggu yang bisa ditarik kembali."
+
+#. module: pb_remote_work
+#. odoo-python
+#: code:addons/pb_remote_work/models/me_remote.py:0
+msgid "Only an approved request that has not started can be cancelled."
+msgstr ""
+"Hanya permintaan yang disetujui dan belum dimulai yang bisa dibatalkan."
+
+#. module: pb_remote_work
+#. odoo-javascript
+#: code:addons/pb_remote_work/static/src/xml/remote_rules.xml:0
+#: model:ir.model.fields,field_description:pb_remote_work.field_pb_remote_policy__home_city_aliases
+msgid "Other names for this city"
+msgstr "Nama lain kota ini"
+
+#. module: pb_remote_work
+#: model:ir.model.fields,help:pb_remote_work.field_pb_remote_policy__home_city_aliases
+msgid ""
+"Other ways people write the home city, separated by commas. For example: "
+"NYC, New York. Capitals, accents, dots, spaces, dashes and a first word such"
+" as \"City\" are ignored when names are compared."
+msgstr ""
+"Cara lain orang menulis kota asal, dipisahkan dengan koma. Contoh: NYC, New "
+"York. Huruf besar, aksen, titik, spasi, tanda hubung, dan kata awal seperti "
+"\"Kota\" diabaikan saat nama dibandingkan."
+
+#. module: pb_remote_work
+#. odoo-javascript
+#. odoo-python
+#: code:addons/pb_remote_work/models/me_remote.py:0
+#: code:addons/pb_remote_work/static/src/js/remote_rules.js:0
+msgid "Outside %s"
+msgstr "Di luar %s"
+
+#. module: pb_remote_work
+#. odoo-python
+#: code:addons/pb_remote_work/models/remote_hr.py:0
+#: code:addons/pb_remote_work/models/remote_work.py:0
+#: model:ir.model.fields.selection,name:pb_remote_work.selection__pb_remote_work__place_kind__abroad
+msgid "Outside the country"
+msgstr "Di luar negeri"
+
+#. module: pb_remote_work
+#. odoo-javascript
+#: code:addons/pb_remote_work/static/src/xml/remote_requests.xml:0
+#: model:ir.model.fields,field_description:pb_remote_work.field_pb_remote_work__cost_ack
+msgid "Pays own costs"
+msgstr "Membayar biaya sendiri"
+
+#. module: pb_remote_work
+#. odoo-javascript
+#: code:addons/pb_remote_work/static/src/xml/remote_rules.xml:0
+#: model:ir.model.fields,field_description:pb_remote_work.field_pb_remote_policy__office_exception_ids
+msgid "People with an existing remote arrangement"
+msgstr "Orang yang sudah punya pengaturan kerja jarak jauh"
+
+#. module: pb_remote_work
+#. odoo-javascript
+#. odoo-python
+#: code:addons/pb_remote_work/models/remote_hr.py:0
+#: code:addons/pb_remote_work/static/src/xml/remote_requests.xml:0
+#: code:addons/pb_remote_work/static/src/xml/remote_rules.xml:0
+#: model:ir.model.fields,field_description:pb_remote_work.field_pb_remote_policy_exception__employee_id
+#: model:ir.model.fields,field_description:pb_remote_work.field_pb_remote_work__employee_id
+msgid "Person"
+msgstr "Orang"
+
+#. module: pb_remote_work
+#. odoo-python
+#: code:addons/pb_remote_work/models/remote_work.py:0
+msgid "Phone"
+msgstr "Telepon"
+
+#. module: pb_remote_work
+#: model_terms:ir.ui.view,arch_db:pb_remote_work.portal_my_remote
+msgid "Phone number"
+msgstr "Nomor telepon"
+
+#. module: pb_remote_work
+#. odoo-javascript
+#: code:addons/pb_remote_work/static/src/xml/remote_requests.xml:0
+#: model:ir.model.fields,field_description:pb_remote_work.field_pb_remote_work__contact_phone
+msgid "Phone while away"
+msgstr "Telepon selama pergi"
+
+#. module: pb_remote_work
+#: model:ir.model.fields,field_description:pb_remote_work.field_pb_remote_policy_exception__policy_id
+msgid "Policy"
+msgstr "Aturan"
+
+#. module: pb_remote_work
+#. odoo-python
+#: code:addons/pb_remote_work/models/me_remote.py:0
+#: code:addons/pb_remote_work/models/remote_hr.py:0
+#: model:ir.model.fields.selection,name:pb_remote_work.selection__pb_remote_work__state__refused
+msgid "Refused"
+msgstr "Ditolak"
+
+#. module: pb_remote_work
+#. odoo-javascript
+#. odoo-python
+#: code:addons/pb_remote_work/models/pb_me_home.py:0
+#: code:addons/pb_remote_work/models/remote_hr.py:0
+#: code:addons/pb_remote_work/models/remote_rules.py:0
+#: code:addons/pb_remote_work/static/src/js/remote_requests.js:0
+#: code:addons/pb_remote_work/static/src/xml/remote_requests.xml:0
+#: model:biz.approval.process,name:pb_remote_work.process_remote_work
+#: model:ir.actions.client,name:pb_remote_work.action_pb_remote_requests
+#: model_terms:ir.ui.view,arch_db:pb_remote_work.pbme_week_office_day
+#: model_terms:ir.ui.view,arch_db:pb_remote_work.portal_breadcrumbs_remote
+#: model_terms:ir.ui.view,arch_db:pb_remote_work.portal_my_home_remote
+#: model_terms:ir.ui.view,arch_db:pb_remote_work.portal_my_remote
+msgid "Remote work"
+msgstr "Kerja jarak jauh"
+
+#. module: pb_remote_work
+#. odoo-javascript
+#: code:addons/pb_remote_work/static/src/js/remote_requests.js:0
+#: code:addons/pb_remote_work/static/src/xml/remote_requests.xml:0
+#: model:ir.model,name:pb_remote_work.model_pb_remote_work
+msgid "Remote work request"
+msgstr "Permintaan kerja jarak jauh"
+
+#. module: pb_remote_work
+#. odoo-javascript
+#: code:addons/pb_remote_work/static/src/js/settings.js:0
+#: code:addons/pb_remote_work/static/src/xml/remote_rules.xml:0
+#: model:ir.actions.client,name:pb_remote_work.action_pb_remote_rules
+#: model:ir.model,name:pb_remote_work.model_pb_remote_policy
+msgid "Remote work rules"
+msgstr "Aturan kerja jarak jauh"
+
+#. module: pb_remote_work
+#. odoo-python
+#: code:addons/pb_remote_work/models/me_remote.py:0
+#: code:addons/pb_remote_work/models/remote_rules.py:0
+msgid "Remote work rules do not cover you."
+msgstr "Aturan kerja jarak jauh tidak berlaku untuk Anda."
+
+#. module: pb_remote_work
+#: model:ir.model,name:pb_remote_work.model_pb_remote_policy_exception
+msgid "Remote work rules: a person with an existing arrangement"
+msgstr "Aturan kerja jarak jauh: orang dengan pengaturan yang sudah ada"
+
+#. module: pb_remote_work
+#. odoo-python
+#: code:addons/pb_remote_work/models/pb_me_home.py:0
+msgid "Remote work · %(where)s · %(when)s"
+msgstr "Kerja jarak jauh · %(where)s · %(when)s"
+
+#. module: pb_remote_work
+#. odoo-python
+#: code:addons/pb_remote_work/models/remote_work.py:0
+msgid "Remote work · %(who)s · %(where)s"
+msgstr "Kerja jarak jauh · %(who)s · %(where)s"
+
+#. module: pb_remote_work
+#: model:ir.model,name:pb_remote_work.model_pb_remote_work_item
+msgid "Remote work: company equipment taken abroad"
+msgstr "Kerja jarak jauh: peralatan kantor yang dibawa ke luar negeri"
+
+#. module: pb_remote_work
+#: model:ir.model.fields,field_description:pb_remote_work.field_pb_remote_work_item__request_id
+msgid "Request"
+msgstr "Permintaan"
+
+#. module: pb_remote_work
+#: model_terms:ir.ui.view,arch_db:pb_remote_work.portal_my_remote
+msgid "Requests"
+msgstr "Permintaan"
+
+#. module: pb_remote_work
+#. odoo-javascript
+#: code:addons/pb_remote_work/static/src/xml/remote_rules.xml:0
+#: model:ir.model.fields,field_description:pb_remote_work.field_pb_remote_policy__requests_per_year
+msgid "Requests a year"
+msgstr "Permintaan per tahun"
+
+#. module: pb_remote_work
+#. odoo-python
+#: code:addons/pb_remote_work/models/remote_hr.py:0
+#: code:addons/pb_remote_work/models/remote_policy.py:0
+msgid "Requests a year must be between 1 and 366."
+msgstr "Permintaan per tahun harus antara 1 dan 366."
+
+#. module: pb_remote_work
+#. odoo-javascript
+#: code:addons/pb_remote_work/static/src/xml/remote_rules.xml:0
+#: model_terms:ir.ui.view,arch_db:pb_remote_work.rw_summary
+msgid "Requests left after this"
+msgstr "Sisa permintaan setelah ini"
+
+#. module: pb_remote_work
+#. odoo-javascript
+#: code:addons/pb_remote_work/static/src/xml/remote_requests.xml:0
+#: model:ir.model.fields,field_description:pb_remote_work.field_pb_remote_work__policy_id
+msgid "Rules"
+msgstr "Aturan"
+
+#. module: pb_remote_work
+#. odoo-python
+#: code:addons/pb_remote_work/models/remote_rules.py:0
+msgid "Say in a few words why you need this."
+msgstr "Tulis singkat mengapa Anda membutuhkannya."
+
+#. module: pb_remote_work
+#: model_terms:ir.ui.view,arch_db:pb_remote_work.portal_my_remote
+msgid "Send for approval"
+msgstr "Kirim untuk disetujui"
+
+#. module: pb_remote_work
+#. odoo-python
+#: code:addons/pb_remote_work/models/remote_hr.py:0
+#: model:ir.model.fields.selection,name:pb_remote_work.selection__pb_remote_work__state__draft
+msgid "Sent back"
+msgstr "Dikembalikan"
+
+#. module: pb_remote_work
+#. odoo-python
+#: code:addons/pb_remote_work/models/me_remote.py:0
+msgid "Sent back — your turn"
+msgstr "Dikembalikan — giliran Anda"
+
+#. module: pb_remote_work
+#. odoo-javascript
+#. odoo-python
+#: code:addons/pb_remote_work/models/remote_hr.py:0
+#: code:addons/pb_remote_work/static/src/xml/remote_requests.xml:0
+#: model:ir.model.fields,field_description:pb_remote_work.field_pb_remote_work__sent_at
+msgid "Sent on"
+msgstr "Dikirim pada"
+
+#. module: pb_remote_work
+#. odoo-python
+#: code:addons/pb_remote_work/models/me_remote.py:0
+msgid "Sent on %s"
+msgstr "Dikirim pada %s"
+
+#. module: pb_remote_work
+#. odoo-python
+#: code:addons/pb_remote_work/models/remote_work.py:0
+msgid ""
+"Some of the equipment is no longer with this person. Send the request back."
+msgstr ""
+"Sebagian peralatan tidak lagi dipegang orang ini. Kembalikan permintaan."
+
+#. module: pb_remote_work
+#: model_terms:ir.ui.view,arch_db:pb_remote_work.portal_my_remote
+msgid "Something else"
+msgstr "Lainnya"
+
+#. module: pb_remote_work
+#. odoo-python
+#: code:addons/pb_remote_work/models/remote_work.py:0
+msgid ""
+"Something in this request is missing or no longer right. Send it back so the"
+" person can correct it."
+msgstr ""
+"Ada yang kurang atau tidak lagi benar di permintaan ini. Kembalikan agar "
+"orangnya bisa memperbaiki."
+
+#. module: pb_remote_work
+#. odoo-javascript
+#. odoo-python
+#: code:addons/pb_remote_work/models/remote_hr.py:0
+#: code:addons/pb_remote_work/static/src/xml/remote_requests.xml:0
+#: model:ir.model.fields,field_description:pb_remote_work.field_pb_remote_work__state
+msgid "Status"
+msgstr "Status"
+
+#. module: pb_remote_work
+#: model_terms:ir.ui.view,arch_db:pb_remote_work.portal_my_remote
+msgid ""
+"Taking company equipment abroad needs approval first. Tick what you will "
+"take."
+msgstr ""
+"Membawa peralatan perusahaan ke luar negeri perlu persetujuan dulu. Centang "
+"yang akan Anda bawa."
+
+#. module: pb_remote_work
+#. odoo-python
+#: code:addons/pb_remote_work/models/remote_work.py:0
+msgid ""
+"Taking equipment abroad needs its own yes from the last approver, and it was"
+" not given."
+msgstr ""
+"Membawa peralatan ke luar negeri butuh persetujuan khusus dari penyetuju "
+"terakhir, dan itu belum diberikan."
+
+#. module: pb_remote_work
+#. odoo-python
+#: code:addons/pb_remote_work/models/me_remote.py:0
+msgid "That is not your record."
+msgstr "Ini bukan data Anda."
+
+#. module: pb_remote_work
+#. odoo-python
+#: code:addons/pb_remote_work/models/remote_rules.py:0
+msgid "That is your home country. Choose “In %s” instead."
+msgstr "Itu negara asal Anda. Pilih “Di %s”."
+
+#. module: pb_remote_work
+#. odoo-python
+#: code:addons/pb_remote_work/models/remote_work.py:0
+msgid "The CEO decides"
+msgstr "CEO yang memutuskan"
+
+#. module: pb_remote_work
+#. odoo-python
+#: code:addons/pb_remote_work/models/remote_work.py:0
+msgid ""
+"The country head has no working login that can approve yet. HR can sort this"
+" out."
+msgstr ""
+"Kepala kantor negara belum punya akun aktif untuk menyetujui. HR bisa "
+"mengurusnya."
+
+#. module: pb_remote_work
+#. odoo-python
+#: code:addons/pb_remote_work/models/remote_rules.py:0
+msgid "The first day cannot be in the past."
+msgstr "Hari pertama tidak boleh di masa lalu."
+
+#. module: pb_remote_work
+#. odoo-python
+#: code:addons/pb_remote_work/models/remote_hr.py:0
+#: code:addons/pb_remote_work/models/remote_policy.py:0
+msgid "The largest time difference must be between 0 and 26 hours."
+msgstr "Selisih waktu terbesar harus antara 0 dan 26 jam."
+
+#. module: pb_remote_work
+#. odoo-python
+#: code:addons/pb_remote_work/models/remote_rules.py:0
+msgid "The last day cannot be before the first day."
+msgstr "Hari terakhir tidak boleh sebelum hari pertama."
+
+#. module: pb_remote_work
+#: model:ir.model.fields,help:pb_remote_work.field_pb_remote_policy__country_id
+msgid "The people whose country of work is this country follow these rules."
+msgstr "Orang yang negara kerjanya negara ini mengikuti aturan ini."
+
+#. module: pb_remote_work
+#. odoo-python
+#: code:addons/pb_remote_work/models/remote_work.py:0
+msgid ""
+"The person who would approve this is the person asking. HR needs to name "
+"someone else."
+msgstr ""
+"Orang yang menyetujui adalah orang yang meminta. HR perlu menunjuk orang "
+"lain."
+
+#. module: pb_remote_work
+#. odoo-python
+#: code:addons/pb_remote_work/models/remote_work.py:0
+msgid ""
+"The place is now further away in time than the rules allow. Send the request"
+" back."
+msgstr ""
+"Selisih waktu tempat ini sekarang lebih besar dari batas aturan. Kembalikan "
+"permintaan."
+
+#. module: pb_remote_work
+#. odoo-python
+#: code:addons/pb_remote_work/models/remote_work.py:0
+msgid ""
+"The remote work rules no longer cover this person. Send the request back or "
+"turn it down."
+msgstr ""
+"Aturan kerja jarak jauh tidak lagi berlaku untuk orang ini. Kembalikan atau "
+"tolak permintaan."
+
+#. module: pb_remote_work
+#. odoo-python
+#: code:addons/pb_remote_work/models/remote_work.py:0
+msgid "The request"
+msgstr "Permintaan"
+
+#. module: pb_remote_work
+#. odoo-python
+#: code:addons/pb_remote_work/models/remote_work.py:0
+msgid ""
+"The rules no longer allow working outside %s. Send the request back or turn "
+"it down."
+msgstr ""
+"Aturan tidak lagi mengizinkan kerja di luar %s. Kembalikan atau tolak "
+"permintaan."
+
+#. module: pb_remote_work
+#. odoo-python
+#: code:addons/pb_remote_work/models/remote_work.py:0
+msgid ""
+"The rules now treat this city as the home city, so no request is needed. "
+"Send it back."
+msgstr ""
+"Menurut aturan, kota ini sekarang adalah kota asal, jadi tidak perlu "
+"permintaan. Kembalikan."
+
+#. module: pb_remote_work
+#: model:ir.model.fields,help:pb_remote_work.field_pb_remote_policy__home_tz
+msgid "The time difference of a place abroad is measured from this time zone."
+msgstr "Selisih waktu tempat di luar negeri diukur dari zona waktu ini."
+
+#. module: pb_remote_work
+#. odoo-python
+#: code:addons/pb_remote_work/models/remote_rules.py:0
+msgid "The time in %s is not known here. Ask HR before you send this."
+msgstr "Waktu di %s belum diketahui. Tanyakan HR sebelum mengirim."
+
+#. module: pb_remote_work
+#. odoo-python
+#: code:addons/pb_remote_work/models/remote_hr.py:0
+#: code:addons/pb_remote_work/models/remote_work.py:0
+msgid "Their manager"
+msgstr "Atasan mereka"
+
+#. module: pb_remote_work
+#. odoo-python
+#: code:addons/pb_remote_work/models/remote_work.py:0
+msgid "Their manager decides first"
+msgstr "Atasan mereka memutuskan dulu"
+
+#. module: pb_remote_work
+#. odoo-python
+#: code:addons/pb_remote_work/models/remote_work.py:0
+msgid "Their manager is the country head"
+msgstr "Atasan mereka adalah kepala kantor negara"
+
+#. module: pb_remote_work
+#. odoo-python
+#: code:addons/pb_remote_work/models/remote_rules.py:0
+msgid "These dates have no working days. Choose other dates."
+msgstr "Tanggal ini tidak punya hari kerja. Pilih tanggal lain."
+
+#. module: pb_remote_work
+#. odoo-javascript
+#: code:addons/pb_remote_work/static/src/xml/remote_rules.xml:0
+#: model:ir.model.fields,help:pb_remote_work.field_pb_remote_policy__hr_user_ids
+msgid "They are told about every request. They never approve."
+msgstr "Mereka diberi tahu setiap permintaan. Mereka tidak pernah menyetujui."
+
+#. module: pb_remote_work
+#. odoo-python
+#: code:addons/pb_remote_work/models/remote_hr.py:0
+#: code:addons/pb_remote_work/models/remote_policy.py:0
+msgid ""
+"This company already has remote work rules for this country. Change those "
+"instead."
+msgstr ""
+"Perusahaan sudah punya aturan kerja jarak jauh untuk negara ini. Ubah aturan"
+" itu saja."
+
+#. module: pb_remote_work
+#: model_terms:ir.ui.view,arch_db:pb_remote_work.rw_tz
+msgid ""
+"This country has more than one time zone. Choose the one of the city you "
+"will work from."
+msgstr ""
+"Negara ini punya lebih dari satu zona waktu. Pilih zona waktu kota tempat "
+"Anda bekerja."
+
+#. module: pb_remote_work
+#. odoo-python
+#: code:addons/pb_remote_work/models/remote_work.py:0
+msgid ""
+"This person already has another request for some of these days. Send this "
+"one back."
+msgstr ""
+"Orang ini sudah punya permintaan lain untuk sebagian hari ini. Kembalikan "
+"yang ini."
+
+#. module: pb_remote_work
+#. odoo-python
+#: code:addons/pb_remote_work/models/remote_work.py:0
+msgid ""
+"This person has already used all their requests for that year. Send the "
+"request back."
+msgstr ""
+"Orang ini sudah memakai semua permintaan untuk tahun itu. Kembalikan "
+"permintaan."
+
+#. module: pb_remote_work
+#: model:ir.model.constraint,message:pb_remote_work.constraint_pb_remote_policy_exception_employee_once
+msgid "This person is already on the list."
+msgstr "Orang ini sudah ada di daftar."
+
+#. module: pb_remote_work
+#. odoo-python
+#: code:addons/pb_remote_work/models/remote_work.py:0
+msgid ""
+"This person no longer has enough remote working days left for this request. "
+"Send it back."
+msgstr ""
+"Orang ini tidak lagi punya cukup hari kerja jarak jauh untuk permintaan ini."
+" Kembalikan."
+
+#. module: pb_remote_work
+#. odoo-python
+#: code:addons/pb_remote_work/models/me_remote.py:0
+msgid "This request can no longer be changed."
+msgstr "Permintaan ini tidak bisa diubah lagi."
+
+#. module: pb_remote_work
+#: model_terms:ir.ui.view,arch_db:pb_remote_work.portal_remote_missing
+msgid "This request cannot be found"
+msgstr "Permintaan ini tidak ditemukan"
+
+#. module: pb_remote_work
+#. odoo-python
+#: code:addons/pb_remote_work/models/remote_rules.py:0
+msgid ""
+"This request has %(n)s working days. One request can have at most %(max)s."
+msgstr ""
+"Permintaan ini punya %(n)s hari kerja. Satu permintaan paling banyak %(max)s"
+" hari."
+
+#. module: pb_remote_work
+#. odoo-python
+#: code:addons/pb_remote_work/models/remote_work.py:0
+msgid "This request is no longer waiting for approval."
+msgstr "Permintaan ini tidak lagi menunggu persetujuan."
+
+#. module: pb_remote_work
+#. odoo-python
+#: code:addons/pb_remote_work/models/remote_work.py:0
+msgid ""
+"This request is now longer than the rules allow for one request. Send it "
+"back."
+msgstr ""
+"Permintaan ini sekarang lebih panjang dari batas satu permintaan. "
+"Kembalikan."
+
+#. module: pb_remote_work
+#. odoo-python
+#: code:addons/pb_remote_work/models/remote_work.py:0
+msgid ""
+"This request no longer has any working days, for example because of a new "
+"public holiday. Send it back."
+msgstr ""
+"Permintaan ini tidak lagi punya hari kerja, misalnya karena ada hari libur "
+"baru. Kembalikan."
+
+#. module: pb_remote_work
+#. odoo-python
+#: code:addons/pb_remote_work/models/remote_rules.py:0
+msgid "Tick to confirm that you pay your own costs."
+msgstr "Centang untuk menyatakan Anda membayar biaya sendiri."
+
+#. module: pb_remote_work
+#. odoo-python
+#: code:addons/pb_remote_work/models/remote_work.py:0
+msgid "Tick “I approve taking this equipment” before you approve."
+msgstr "Centang “Saya setuju peralatan ini dibawa” sebelum menyetujui."
+
+#. module: pb_remote_work
+#. odoo-python
+#: code:addons/pb_remote_work/models/remote_work.py:0
+msgid "Tick “I approve working from abroad” before you approve."
+msgstr "Centang “Saya setuju bekerja dari luar negeri” sebelum menyetujui."
+
+#. module: pb_remote_work
+#. odoo-javascript
+#. odoo-python
+#: code:addons/pb_remote_work/models/remote_hr.py:0
+#: code:addons/pb_remote_work/models/remote_work.py:0
+#: code:addons/pb_remote_work/static/src/xml/remote_requests.xml:0
+#: code:addons/pb_remote_work/static/src/xml/remote_rules.xml:0
+#: model_terms:ir.ui.view,arch_db:pb_remote_work.rw_summary
+msgid "Time difference"
+msgstr "Selisih waktu"
+
+#. module: pb_remote_work
+#. odoo-python
+#: code:addons/pb_remote_work/models/remote_work.py:0
+#: model:ir.model.fields,field_description:pb_remote_work.field_pb_remote_work__time_difference
+msgid "Time difference (hours)"
+msgstr "Selisih waktu (jam)"
+
+#. module: pb_remote_work
+#. odoo-javascript
+#: code:addons/pb_remote_work/static/src/xml/remote_rules.xml:0
+#: model:ir.model.fields,field_description:pb_remote_work.field_pb_remote_work__tz
+#: model_terms:ir.ui.view,arch_db:pb_remote_work.rw_tz
+msgid "Time zone"
+msgstr "Zona waktu"
+
+#. module: pb_remote_work
+#. odoo-javascript
+#: code:addons/pb_remote_work/static/src/xml/remote_rules.xml:0
+#: model:ir.model.fields,field_description:pb_remote_work.field_pb_remote_policy_exception__date_to
+msgid "Until"
+msgstr "Sampai"
+
+#. module: pb_remote_work
+#. odoo-python
+#: code:addons/pb_remote_work/models/me_remote.py:0
+#: model:ir.model.fields.selection,name:pb_remote_work.selection__pb_remote_work__state__submitted
+msgid "Waiting for approval"
+msgstr "Menunggu persetujuan"
+
+#. module: pb_remote_work
+#. odoo-python
+#: code:addons/pb_remote_work/models/me_remote.py:0
+#: code:addons/pb_remote_work/models/remote_hr.py:0
+msgid "Waiting — nobody can approve yet"
+msgstr "Menunggu — belum ada yang bisa menyetujui"
+
+#. module: pb_remote_work
+#: model_terms:ir.ui.view,arch_db:pb_remote_work.portal_my_remote
+msgid "When?"
+msgstr "Kapan?"
+
+#. module: pb_remote_work
+#. odoo-javascript
+#. odoo-python
+#: code:addons/pb_remote_work/models/remote_work.py:0
+#: code:addons/pb_remote_work/static/src/xml/remote_requests.xml:0
+#: code:addons/pb_remote_work/static/src/xml/remote_rules.xml:0
+#: model:ir.model.fields,field_description:pb_remote_work.field_pb_remote_work__place_kind
+msgid "Where"
+msgstr "Di mana"
+
+#. module: pb_remote_work
+#: model_terms:ir.ui.view,arch_db:pb_remote_work.portal_my_remote
+msgid "Where will you work?"
+msgstr "Di mana Anda akan bekerja?"
+
+#. module: pb_remote_work
+#: model_terms:ir.ui.view,arch_db:pb_remote_work.portal_my_remote
+msgid "While you are abroad"
+msgstr "Selama Anda di luar negeri"
+
+#. module: pb_remote_work
+#. odoo-javascript
+#: code:addons/pb_remote_work/static/src/xml/remote_rules.xml:0
+#: model_terms:ir.ui.view,arch_db:pb_remote_work.rw_summary
+msgid "Who approves"
+msgstr "Siapa yang menyetujui"
+
+#. module: pb_remote_work
+#. odoo-javascript
+#. odoo-python
+#: code:addons/pb_remote_work/models/remote_hr.py:0
+#: code:addons/pb_remote_work/models/remote_work.py:0
+#: code:addons/pb_remote_work/static/src/xml/remote_requests.xml:0
+#: model:ir.model.fields,field_description:pb_remote_work.field_pb_remote_work__purpose
+msgid "Why"
+msgstr "Alasan"
+
+#. module: pb_remote_work
+#: model_terms:ir.ui.view,arch_db:pb_remote_work.portal_my_remote
+msgid "Why do you need this?"
+msgstr "Mengapa Anda membutuhkannya?"
+
+#. module: pb_remote_work
+#: model_terms:ir.ui.view,arch_db:pb_remote_work.portal_my_remote
+msgid "Withdraw"
+msgstr "Tarik kembali"
+
+#. module: pb_remote_work
+#. odoo-python
+#: code:addons/pb_remote_work/models/me_remote.py:0
+#: code:addons/pb_remote_work/models/remote_hr.py:0
+#: model:ir.model.fields.selection,name:pb_remote_work.selection__pb_remote_work__cancel_kind__withdrawn
+msgid "Withdrawn"
+msgstr "Ditarik kembali"
+
+#. module: pb_remote_work
+#. odoo-python
+#: code:addons/pb_remote_work/models/me_remote.py:0
+msgid "Withdrawn by the person who asked."
+msgstr "Ditarik kembali oleh orang yang meminta."
+
+#. module: pb_remote_work
+#: model:ir.model.fields,field_description:pb_remote_work.field_pb_remote_policy__allow_abroad
+msgid "Working abroad can be asked for"
+msgstr "Kerja di luar negeri boleh diminta"
+
+#. module: pb_remote_work
+#. odoo-python
+#: code:addons/pb_remote_work/models/remote_work.py:0
+msgid ""
+"Working abroad needs its own yes from the last approver, and it was not "
+"given."
+msgstr ""
+"Bekerja dari luar negeri butuh persetujuan khusus dari penyetuju terakhir, "
+"dan itu belum diberikan."
+
+#. module: pb_remote_work
+#. odoo-javascript
+#. odoo-python
+#: code:addons/pb_remote_work/models/remote_hr.py:0
+#: code:addons/pb_remote_work/models/remote_work.py:0
+#: code:addons/pb_remote_work/static/src/xml/remote_requests.xml:0
+#: code:addons/pb_remote_work/static/src/xml/remote_rules.xml:0
+#: model:ir.model.fields,field_description:pb_remote_work.field_pb_remote_work__working_days
+#: model_terms:ir.ui.view,arch_db:pb_remote_work.portal_my_remote
+#: model_terms:ir.ui.view,arch_db:pb_remote_work.rw_summary
+msgid "Working days"
+msgstr "Hari kerja"
+
+#. module: pb_remote_work
+#. odoo-javascript
+#: code:addons/pb_remote_work/static/src/xml/remote_rules.xml:0
+#: model:ir.model.fields,field_description:pb_remote_work.field_pb_remote_policy__days_per_year
+msgid "Working days a year"
+msgstr "Hari kerja per tahun"
+
+#. module: pb_remote_work
+#. odoo-python
+#: code:addons/pb_remote_work/models/remote_hr.py:0
+#: code:addons/pb_remote_work/models/remote_policy.py:0
+msgid "Working days a year must be between 1 and 366."
+msgstr "Hari kerja per tahun harus antara 1 dan 366."
+
+#. module: pb_remote_work
+#: model:ir.model.fields,field_description:pb_remote_work.field_pb_remote_work__day_split
+msgid "Working days by year"
+msgstr "Hari kerja per tahun"
+
+#. module: pb_remote_work
+#. odoo-javascript
+#: code:addons/pb_remote_work/static/src/xml/remote_rules.xml:0
+#: model:ir.model.fields,field_description:pb_remote_work.field_pb_remote_policy__days_per_request
+msgid "Working days in one request"
+msgstr "Hari kerja dalam satu permintaan"
+
+#. module: pb_remote_work
+#. odoo-python
+#: code:addons/pb_remote_work/models/remote_hr.py:0
+#: code:addons/pb_remote_work/models/remote_policy.py:0
+msgid ""
+"Working days in one request must be at least 1 and not more than the working"
+" days a year."
+msgstr ""
+"Hari kerja dalam satu permintaan minimal 1 dan tidak lebih dari hari kerja "
+"per tahun."
+
+#. module: pb_remote_work
+#: model:biz.approval.process,description:pb_remote_work.process_remote_work
+msgid "Working from another city or another country for a few days."
+msgstr "Bekerja dari kota lain atau negara lain selama beberapa hari."
+
+#. module: pb_remote_work
+#. odoo-python
+#: code:addons/pb_remote_work/models/me_remote.py:0
+msgid "Working from home in %s is normal."
+msgstr "Bekerja dari rumah di %s itu biasa."
+
+#. module: pb_remote_work
+#. odoo-python
+#: code:addons/pb_remote_work/models/remote_rules.py:0
+msgid "Working from home in %s is normal. You do not need to ask."
+msgstr "Bekerja dari rumah di %s itu biasa. Anda tidak perlu meminta izin."
+
+#. module: pb_remote_work
+#: model:ir.model.fields,help:pb_remote_work.field_pb_remote_policy__home_city
+msgid "Working from home inside this city is normal and needs no request."
+msgstr ""
+"Bekerja dari rumah di dalam kota ini hal biasa dan tidak perlu permintaan."
+
+#. module: pb_remote_work
+#. odoo-python
+#: code:addons/pb_remote_work/models/me_remote.py:0
+#: code:addons/pb_remote_work/models/remote_rules.py:0
+msgid "Working outside %s is not allowed under your company's rules."
+msgstr "Menurut aturan perusahaan, Anda tidak boleh bekerja di luar %s."
+
+#. module: pb_remote_work
+#. odoo-python
+#: code:addons/pb_remote_work/models/remote_rules.py:0
+msgid "Write a phone number where you can be reached."
+msgstr "Tulis nomor telepon yang bisa dihubungi."
+
+#. module: pb_remote_work
+#. odoo-python
+#: code:addons/pb_remote_work/models/remote_rules.py:0
+msgid "Write the address where you will stay."
+msgstr "Tulis alamat tempat Anda akan tinggal."
+
+#. module: pb_remote_work
+#. odoo-python
+#: code:addons/pb_remote_work/models/remote_rules.py:0
+msgid "Write the city you will work from."
+msgstr "Tulis kota tempat Anda akan bekerja."
+
+#. module: pb_remote_work
+#. odoo-python
+#: code:addons/pb_remote_work/models/remote_hr.py:0
+#: code:addons/pb_remote_work/models/remote_policy.py:0
+msgid "Write the home city."
+msgstr "Tulis kota asal."
+
+#. module: pb_remote_work
+#. odoo-python
+#: code:addons/pb_remote_work/models/remote_rules.py:0
+msgid "You already have a request for some of these days."
+msgstr "Anda sudah punya permintaan untuk sebagian hari ini."
+
+#. module: pb_remote_work
+#: model_terms:ir.ui.view,arch_db:pb_remote_work.rw_summary
+msgid "You can apply for annual leave instead."
+msgstr "Sebagai gantinya, Anda bisa mengajukan cuti tahunan."
+
+#. module: pb_remote_work
+#: model_terms:ir.ui.view,arch_db:pb_remote_work.portal_my_remote
+msgid "You do not need to ask, and it is never counted."
+msgstr "Anda tidak perlu meminta izin, dan itu tidak dihitung."
+
+#. module: pb_remote_work
+#: model_terms:ir.ui.view,arch_db:pb_remote_work.portal_my_remote
+msgid "You have no company equipment on your list."
+msgstr "Tidak ada peralatan perusahaan di daftar Anda."
+
+#. module: pb_remote_work
+#: model_terms:ir.ui.view,arch_db:pb_remote_work.portal_my_remote
+msgid "You pay for your own travel and for any cost of working away."
+msgstr ""
+"Anda membayar sendiri perjalanan dan semua biaya bekerja di tempat lain."
+
+#. module: pb_remote_work
+#: model_terms:ir.ui.view,arch_db:pb_remote_work.portal_my_remote
+msgid ""
+"You pay for your own travel and for any cost of working away. The company "
+"does not pay any of it."
+msgstr ""
+"Anda membayar sendiri perjalanan dan semua biaya bekerja di tempat lain. "
+"Perusahaan tidak membayar apa pun."
+
+#. module: pb_remote_work
+#. odoo-python
+#: code:addons/pb_remote_work/models/me_remote.py:0
+#: code:addons/pb_remote_work/models/remote_rules.py:0
+msgid "Your manager"
+msgstr "Atasan Anda"
+
+#. module: pb_remote_work
+#. odoo-python
+#: code:addons/pb_remote_work/models/pb_me_home.py:0
+msgid "Your remote work request was refused."
+msgstr "Permintaan kerja jarak jauh Anda ditolak."
+
+#. module: pb_remote_work
+#. odoo-python
+#: code:addons/pb_remote_work/models/pb_me_home.py:0
+msgid ""
+"Your remote work request was sent back to you. Change it and send it again."
+msgstr "Permintaan kerja jarak jauh Anda dikembalikan. Ubah lalu kirim lagi."
+
+#. module: pb_remote_work
+#: model_terms:ir.ui.view,arch_db:pb_remote_work.rw_summary
+msgid "Your request"
+msgstr "Permintaan Anda"
+
+#. module: pb_remote_work
+#: model_terms:ir.ui.view,arch_db:pb_remote_work.rw_toast
+msgid "Your request was cancelled. Its days are free again."
+msgstr "Permintaan Anda dibatalkan. Harinya bisa dipakai lagi."
+
+#. module: pb_remote_work
+#: model_terms:ir.ui.view,arch_db:pb_remote_work.rw_toast
+msgid "Your request was sent for approval."
+msgstr "Permintaan Anda sudah dikirim untuk disetujui."
+
+#. module: pb_remote_work
+#: model_terms:ir.ui.view,arch_db:pb_remote_work.rw_toast
+msgid "Your request was withdrawn. Its days are free again."
+msgstr "Permintaan Anda ditarik kembali. Harinya bisa dipakai lagi."
+
+#. module: pb_remote_work
+#: model_terms:ir.ui.view,arch_db:pb_remote_work.portal_my_remote
+msgid "Your requests"
+msgstr "Permintaan Anda"
+
+#. module: pb_remote_work
+#: model_terms:ir.ui.view,arch_db:pb_remote_work.portal_my_remote
+msgid "Your requests will appear here once you send them."
+msgstr "Permintaan Anda akan muncul di sini setelah dikirim."
+
+#. module: pb_remote_work
+#. odoo-javascript
+#: code:addons/pb_remote_work/static/src/js/remote_requests.js:0
+#: model_terms:ir.ui.view,arch_db:pb_remote_work.portal_my_remote
+msgid "deciding now"
+msgstr "sedang memutuskan"
+
+#. module: pb_remote_work
+#: model_terms:ir.ui.view,arch_db:pb_remote_work.portal_my_remote
+msgid "done"
+msgstr "selesai"
+
+#. module: pb_remote_work
+#. odoo-javascript
+#: code:addons/pb_remote_work/static/src/js/remote_requests.js:0
+#: model_terms:ir.ui.view,arch_db:pb_remote_work.portal_my_remote
+msgid "next"
+msgstr "berikutnya"
+
+#. module: pb_remote_work
+#: model_terms:ir.ui.view,arch_db:pb_remote_work.portal_my_remote
+msgid "nobody yet"
+msgstr "belum ada orang"
+
+#. module: pb_remote_work
+#. odoo-javascript
+#: code:addons/pb_remote_work/static/src/js/remote_requests.js:0
+#: model_terms:ir.ui.view,arch_db:pb_remote_work.portal_my_remote
+msgid "not needed"
+msgstr "tidak perlu"
+
+#. module: pb_remote_work
+#. odoo-javascript
+#: code:addons/pb_remote_work/static/src/js/remote_requests.js:0
+#: model_terms:ir.ui.view,arch_db:pb_remote_work.portal_my_remote
+msgid "sent back"
+msgstr "dikembalikan"
+
+#. module: pb_remote_work
+#. odoo-javascript
+#: code:addons/pb_remote_work/static/src/js/remote_requests.js:0
+msgid "%(days)s in %(year)s"
+msgstr "%(days)s di tahun %(year)s"
+
+#. module: pb_remote_work
+#. odoo-javascript
+#: code:addons/pb_remote_work/static/src/js/remote_requests.js:0
+msgid "%(from)s–%(to)s of %(total)s"
+msgstr "%(from)s–%(to)s dari %(total)s"
+
+#. module: pb_remote_work
+#. odoo-python
+#: code:addons/pb_remote_work/models/remote_hr.py:0
+msgid "%(name)s works in %(country)s, so these rules do not cover them."
+msgstr ""
+"%(name)s bekerja di %(country)s, jadi aturan ini tidak berlaku untuk mereka."
+
+#. module: pb_remote_work
+#. odoo-python
+#: code:addons/pb_remote_work/models/remote_work.py:0
+msgid "%(where)s · %(dates)s"
+msgstr "%(where)s · %(dates)s"
+
+#. module: pb_remote_work
+#. odoo-python
+#: code:addons/pb_remote_work/models/remote_hr.py:0
+msgid "%(who)s acted on it on %(when)s."
+msgstr "%(who)s menindaklanjutinya pada %(when)s."
+
+#. module: pb_remote_work
+#. odoo-python
+#: code:addons/pb_remote_work/models/remote_hr.py:0
+msgid "%(who)s approved it on %(when)s."
+msgstr "%(who)s menyetujuinya pada %(when)s."
+
+#. module: pb_remote_work
+#. odoo-python
+#: code:addons/pb_remote_work/models/remote_hr.py:0
+msgid "%(who)s on %(when)s"
+msgstr "%(who)s pada %(when)s"
+
+#. module: pb_remote_work
+#. odoo-python
+#: code:addons/pb_remote_work/models/remote_hr.py:0
+msgid "%(who)s sent it back on %(when)s."
+msgstr "%(who)s mengembalikannya pada %(when)s."
+
+#. module: pb_remote_work
+#. odoo-python
+#: code:addons/pb_remote_work/models/remote_hr.py:0
+msgid "%(who)s turned it down on %(when)s."
+msgstr "%(who)s menolaknya pada %(when)s."
+
+#. module: pb_remote_work
+#. odoo-python
+#: code:addons/pb_remote_work/models/remote_hr.py:0
+msgid "%(who)s withdrew it on %(when)s."
+msgstr "%(who)s menariknya kembali pada %(when)s."
+
+#. module: pb_remote_work
+#. odoo-python
+#: code:addons/pb_remote_work/models/remote_hr.py:0
+msgid "%s has no country of work, so no rules cover them."
+msgstr ""
+"%s belum punya negara kerja, jadi tidak ada aturan yang berlaku untuk "
+"mereka."
+
+#. module: pb_remote_work
+#. odoo-python
+#: code:addons/pb_remote_work/models/remote_hr.py:0
+msgid "%s is on the list twice."
+msgstr "%s ada dua kali di daftar."
+
+#. module: pb_remote_work
+#. odoo-javascript
+#: code:addons/pb_remote_work/static/src/js/remote_rules.js:0
+msgid "%s · cannot approve yet"
+msgstr "%s · belum bisa menyetujui"
+
+#. module: pb_remote_work
+#: model_terms:ir.ui.view,arch_db:pb_remote_work.portal_my_remote
+msgid "<b>Note from HR:</b>"
+msgstr "<b>Catatan dari HR:</b>"
+
+#. module: pb_remote_work
+#: model_terms:ir.ui.view,arch_db:pb_remote_work.pbme_week_office_day
+msgid "<span class=\"visually-hidden\">Office day</span>"
+msgstr "<span class=\"visually-hidden\">Hari ke kantor</span>"
+
+#. module: pb_remote_work
+#: model_terms:ir.ui.view,arch_db:pb_remote_work.pbme_week_office_day
+msgid "<span class=\"visually-hidden\">Remote work</span>"
+msgstr "<span class=\"visually-hidden\">Kerja jarak jauh</span>"
+
+#. module: pb_remote_work
+#: model_terms:ir.ui.view,arch_db:pb_remote_work.schedule_office_day
+msgid "<span>Office day</span>"
+msgstr "<span>Hari ke kantor</span>"
+
+#. module: pb_remote_work
+#. odoo-javascript
+#: code:addons/pb_remote_work/static/src/xml/remote_rules.xml:0
+msgid ""
+"A day that falls on a public holiday is skipped. The next one stays on its "
+"usual date."
+msgstr ""
+"Hari yang jatuh pada hari libur nasional dilewati. Hari berikutnya tetap "
+"pada tanggal biasanya."
+
+#. module: pb_remote_work
+#. odoo-javascript
+#. odoo-python
+#: code:addons/pb_remote_work/models/remote_hr.py:0
+#: code:addons/pb_remote_work/static/src/js/remote_requests.js:0
+msgid "Abroad"
+msgstr "Luar negeri"
+
+#. module: pb_remote_work
+#: model:ir.model.fields,field_description:pb_remote_work.field_pb_remote_work__message_needaction
+msgid "Action Needed"
+msgstr "Perlu tindakan"
+
+#. module: pb_remote_work
+#: model:ir.model.fields,field_description:pb_remote_work.field_pb_remote_policy__active
+msgid "Active"
+msgstr "Aktif"
+
+#. module: pb_remote_work
+#. odoo-javascript
+#: code:addons/pb_remote_work/static/src/xml/remote_rules.xml:0
+msgid "Add a country"
+msgstr "Tambah negara"
+
+#. module: pb_remote_work
+#. odoo-javascript
+#: code:addons/pb_remote_work/static/src/xml/remote_rules.xml:0
+msgid "Add a person"
+msgstr "Tambah orang"
+
+#. module: pb_remote_work
+#. odoo-javascript
+#: code:addons/pb_remote_work/static/src/xml/remote_rules.xml:0
+msgid "Add rules"
+msgstr "Tambah aturan"
+
+#. module: pb_remote_work
+#. odoo-javascript
+#: code:addons/pb_remote_work/static/src/xml/remote_rules.xml:0
+msgid "Add rules for another country"
+msgstr "Tambah aturan untuk negara lain"
+
+#. module: pb_remote_work
+#. odoo-javascript
+#: code:addons/pb_remote_work/static/src/js/remote_requests.js:0
+#: code:addons/pb_remote_work/static/src/xml/remote_requests.xml:0
+msgid "All"
+msgstr "Semua"
+
+#. module: pb_remote_work
+#. odoo-javascript
+#: code:addons/pb_remote_work/static/src/js/remote_rules.js:0
+msgid "Allowed"
+msgstr "Diizinkan"
+
+#. module: pb_remote_work
+#. odoo-javascript
+#: code:addons/pb_remote_work/static/src/xml/remote_rules.xml:0
+msgid "Any city"
+msgstr "Kota mana saja"
+
+#. module: pb_remote_work
+#. odoo-javascript
+#: code:addons/pb_remote_work/static/src/js/remote_requests.js:0
+msgid "Anywhere"
+msgstr "Di mana saja"
+
+#. module: pb_remote_work
+#: model:ir.model,name:pb_remote_work.model_biz_approval_request_seat
+msgid "Approval Request Seat"
+msgstr "Posisi persetujuan"
+
+#. module: pb_remote_work
+#. odoo-javascript
+#: code:addons/pb_remote_work/static/src/xml/remote_rules.xml:0
+msgid "Ask people to come to the office on set days"
+msgstr "Minta orang datang ke kantor pada hari tertentu"
+
+#. module: pb_remote_work
+#: model:ir.model.fields,field_description:pb_remote_work.field_pb_remote_work__message_attachment_count
+msgid "Attachment Count"
+msgstr "Jumlah lampiran"
+
+#. module: pb_remote_work
+#. odoo-javascript
+#: code:addons/pb_remote_work/static/src/xml/remote_rules.xml:0
+msgid "Before you can start using these rules"
+msgstr "Sebelum Anda bisa mulai memakai aturan ini"
+
+#. module: pb_remote_work
+#. odoo-javascript
+#: code:addons/pb_remote_work/static/src/xml/remote_rules.xml:0
+msgid "Can people work from another country?"
+msgstr "Bolehkah orang bekerja dari negara lain?"
+
+#. module: pb_remote_work
+#. odoo-javascript
+#: code:addons/pb_remote_work/static/src/xml/remote_requests.xml:0
+msgid "Cancel the request"
+msgstr "Batalkan permintaan"
+
+#. module: pb_remote_work
+#. odoo-javascript
+#: code:addons/pb_remote_work/static/src/xml/remote_requests.xml:0
+msgid "Cancel this request"
+msgstr "Batalkan permintaan ini"
+
+#. module: pb_remote_work
+#: model:ir.model.fields,field_description:pb_remote_work.field_pb_remote_work__hr_by
+msgid "Cancelled by"
+msgstr "Dibatalkan oleh"
+
+#. module: pb_remote_work
+#. odoo-javascript
+#. odoo-python
+#: code:addons/pb_remote_work/models/me_remote.py:0
+#: code:addons/pb_remote_work/models/remote_hr.py:0
+#: code:addons/pb_remote_work/static/src/xml/remote_requests.xml:0
+#: model:ir.model.fields.selection,name:pb_remote_work.selection__pb_remote_work__cancel_kind__hr
+msgid "Cancelled by HR"
+msgstr "Dibatalkan oleh HR"
+
+#. module: pb_remote_work
+#. odoo-python
+#: code:addons/pb_remote_work/models/remote_hr.py:0
+msgid "Cancelled by the person"
+msgstr "Dibatalkan oleh orangnya"
+
+#. module: pb_remote_work
+#: model:ir.model.fields,field_description:pb_remote_work.field_pb_remote_work__hr_at
+msgid "Cancelled on"
+msgstr "Dibatalkan pada"
+
+#. module: pb_remote_work
+#. odoo-javascript
+#: code:addons/pb_remote_work/static/src/js/remote_requests.js:0
+msgid "Cancelled. The person is told, with your reason."
+msgstr "Dibatalkan. Orangnya diberi tahu, beserta alasan Anda."
+
+#. module: pb_remote_work
+#. odoo-javascript
+#: code:addons/pb_remote_work/static/src/js/remote_rules.js:0
+#: code:addons/pb_remote_work/static/src/xml/remote_rules.xml:0
+msgid "Changes not saved"
+msgstr "Perubahan belum disimpan"
+
+#. module: pb_remote_work
+#. odoo-javascript
+#: code:addons/pb_remote_work/static/src/js/remote_rules.js:0
+msgid "Choose a country"
+msgstr "Pilih negara"
+
+#. module: pb_remote_work
+#. odoo-javascript
+#: code:addons/pb_remote_work/static/src/js/remote_rules.js:0
+msgid ""
+"Choose a person on every line of the remote arrangements, or remove the "
+"empty line."
+msgstr ""
+"Pilih orang di setiap baris pengaturan kerja jarak jauh, atau hapus baris "
+"yang kosong."
+
+#. module: pb_remote_work
+#. odoo-javascript
+#: code:addons/pb_remote_work/static/src/xml/remote_rules.xml:0
+msgid "Choose a person to see what they would be told."
+msgstr "Pilih seseorang untuk melihat apa yang akan disampaikan kepadanya."
+
+#. module: pb_remote_work
+#. odoo-javascript
+#: code:addons/pb_remote_work/static/src/xml/remote_rules.xml:0
+msgid "Choose a time zone"
+msgstr "Pilih zona waktu"
+
+#. module: pb_remote_work
+#. odoo-python
+#: code:addons/pb_remote_work/models/remote_hr.py:0
+msgid "Choose job titles from %s only."
+msgstr "Pilih jabatan dari %s saja."
+
+#. module: pb_remote_work
+#. odoo-python
+#: code:addons/pb_remote_work/models/remote_hr.py:0
+msgid "Choose logins that can work in %s only."
+msgstr "Pilih akun masuk yang bisa bekerja di %s saja."
+
+#. module: pb_remote_work
+#. odoo-python
+#: code:addons/pb_remote_work/models/remote_hr.py:0
+msgid "Choose people from %s only."
+msgstr "Pilih orang dari %s saja."
+
+#. module: pb_remote_work
+#. odoo-python
+#: code:addons/pb_remote_work/models/remote_policy.py:0
+msgid "Choose the CEO."
+msgstr "Pilih CEO."
+
+#. module: pb_remote_work
+#. odoo-python
+#: code:addons/pb_remote_work/models/remote_policy.py:0
+msgid "Choose the country head."
+msgstr "Pilih kepala kantor negara."
+
+#. module: pb_remote_work
+#. odoo-python
+#: code:addons/pb_remote_work/models/remote_hr.py:0
+msgid "Choose the country."
+msgstr "Pilih negara."
+
+#. module: pb_remote_work
+#. odoo-python
+#: code:addons/pb_remote_work/models/remote_hr.py:0
+msgid "Choose the end date from the calendar."
+msgstr "Pilih tanggal akhir dari kalender."
+
+#. module: pb_remote_work
+#. odoo-python
+#: code:addons/pb_remote_work/models/remote_hr.py:0
+msgid "Choose the first office day from the calendar."
+msgstr "Pilih hari kantor pertama dari kalender."
+
+#. module: pb_remote_work
+#. odoo-javascript
+#: code:addons/pb_remote_work/static/src/xml/remote_rules.xml:0
+msgid "Choose the first office day to see them."
+msgstr "Pilih hari kantor pertama untuk melihatnya."
+
+#. module: pb_remote_work
+#. odoo-javascript
+#: code:addons/pb_remote_work/static/src/xml/remote_requests.xml:0
+msgid "Clear the filters"
+msgstr "Hapus filter"
+
+#. module: pb_remote_work
+#: model:ir.model,name:pb_remote_work.model_res_company
+msgid "Companies"
+msgstr "Perusahaan"
+
+#. module: pb_remote_work
+#. odoo-javascript
+#. odoo-python
+#: code:addons/pb_remote_work/models/remote_hr.py:0
+#: code:addons/pb_remote_work/static/src/xml/remote_requests.xml:0
+msgid "Country of work"
+msgstr "Negara kerja"
+
+#. module: pb_remote_work
+#: model:ir.model.fields,field_description:pb_remote_work.field_pb_remote_policy__create_uid
+#: model:ir.model.fields,field_description:pb_remote_work.field_pb_remote_policy_exception__create_uid
+#: model:ir.model.fields,field_description:pb_remote_work.field_pb_remote_work__create_uid
+#: model:ir.model.fields,field_description:pb_remote_work.field_pb_remote_work_item__create_uid
+msgid "Created by"
+msgstr "Dibuat oleh"
+
+#. module: pb_remote_work
+#: model:ir.model.fields,field_description:pb_remote_work.field_pb_remote_policy__create_date
+#: model:ir.model.fields,field_description:pb_remote_work.field_pb_remote_policy_exception__create_date
+#: model:ir.model.fields,field_description:pb_remote_work.field_pb_remote_work__create_date
+#: model:ir.model.fields,field_description:pb_remote_work.field_pb_remote_work_item__create_date
+msgid "Created on"
+msgstr "Dibuat pada"
+
+#. module: pb_remote_work
+#. odoo-javascript
+#. odoo-python
+#: code:addons/pb_remote_work/models/remote_hr.py:0
+#: code:addons/pb_remote_work/static/src/xml/remote_requests.xml:0
+msgid "Deciding now"
+msgstr "Sedang memutuskan"
+
+#. module: pb_remote_work
+#: model:ir.model.fields,field_description:pb_remote_work.field_biz_approval_request_seat__display_name
+#: model:ir.model.fields,field_description:pb_remote_work.field_pb_ess_workforce__display_name
+#: model:ir.model.fields,field_description:pb_remote_work.field_pb_me_home__display_name
+#: model:ir.model.fields,field_description:pb_remote_work.field_pb_me_remote__display_name
+#: model:ir.model.fields,field_description:pb_remote_work.field_pb_remote_hr__display_name
+#: model:ir.model.fields,field_description:pb_remote_work.field_pb_remote_policy__display_name
+#: model:ir.model.fields,field_description:pb_remote_work.field_pb_remote_policy_exception__display_name
+#: model:ir.model.fields,field_description:pb_remote_work.field_pb_remote_rules__display_name
+#: model:ir.model.fields,field_description:pb_remote_work.field_pb_remote_send_lock__display_name
+#: model:ir.model.fields,field_description:pb_remote_work.field_pb_remote_work__display_name
+#: model:ir.model.fields,field_description:pb_remote_work.field_pb_remote_work_item__display_name
+#: model:ir.model.fields,field_description:pb_remote_work.field_res_company__display_name
+msgid "Display Name"
+msgstr "Nama tampilan"
+
+#. module: pb_remote_work
+#. odoo-javascript
+#: code:addons/pb_remote_work/static/src/xml/remote_requests.xml:0
+msgid "Download Excel"
+msgstr "Unduh Excel"
+
+#. module: pb_remote_work
+#: model:ir.model,name:pb_remote_work.model_pb_ess_workforce
+msgid "ESS Workforce (own-only employee facade)"
+msgstr "Jadwal kerja karyawan"
+
+#. module: pb_remote_work
+#: model:ir.model,name:pb_remote_work.model_pb_me_home
+msgid "Employee home page facts"
+msgstr "Info halaman utama karyawan"
+
+#. module: pb_remote_work
+#. odoo-python
+#: code:addons/pb_remote_work/models/me_remote.py:0
+#: code:addons/pb_remote_work/models/remote_hr.py:0
+#: model:ir.model.fields,field_description:pb_remote_work.field_pb_remote_work__cut_short
+msgid "Ended early by HR"
+msgstr "Diakhiri lebih awal oleh HR"
+
+#. module: pb_remote_work
+#. odoo-javascript
+#: code:addons/pb_remote_work/static/src/js/remote_rules.js:0
+msgid "Every %s weeks"
+msgstr "Setiap %s minggu"
+
+#. module: pb_remote_work
+#. odoo-javascript
+#: code:addons/pb_remote_work/static/src/js/remote_rules.js:0
+msgid "Every week"
+msgstr "Setiap minggu"
+
+#. module: pb_remote_work
+#. odoo-javascript
+#: code:addons/pb_remote_work/static/src/xml/remote_rules.xml:0
+msgid "Exactly this many hours is allowed. More is not."
+msgstr "Tepat sebanyak jam ini masih boleh. Lebih dari itu tidak."
+
+#. module: pb_remote_work
+#. odoo-javascript
+#: code:addons/pb_remote_work/static/src/xml/remote_requests.xml:0
+msgid "Find"
+msgstr "Cari"
+
+#. module: pb_remote_work
+#: model:ir.model.fields,field_description:pb_remote_work.field_pb_remote_work__message_follower_ids
+msgid "Followers"
+msgstr "Pengikut"
+
+#. module: pb_remote_work
+#: model:ir.model.fields,field_description:pb_remote_work.field_pb_remote_work__message_partner_ids
+msgid "Followers (Partners)"
+msgstr "Pengikut (mitra)"
+
+#. module: pb_remote_work
+#. odoo-javascript
+#: code:addons/pb_remote_work/static/src/xml/remote_rules.xml:0
+msgid "For example: the city of your main office"
+msgstr "Contoh: kota kantor pusat Anda"
+
+#. module: pb_remote_work
+#. odoo-python
+#: code:addons/pb_remote_work/models/remote_work.py:0
+msgid ""
+"HR cancelled your remote work request. The days are given back. Reason: %s"
+msgstr ""
+"HR membatalkan permintaan kerja jarak jauh Anda. Harinya dikembalikan. "
+"Alasan: %s"
+
+#. module: pb_remote_work
+#. odoo-python
+#: code:addons/pb_remote_work/models/remote_work.py:0
+msgid ""
+"HR ended your remote work early. Your last day of remote work was %(day)s. "
+"The days from today on are given back. Reason: %(reason)s"
+msgstr ""
+"HR mengakhiri kerja jarak jauh Anda lebih awal. Hari terakhir kerja jarak "
+"jauh Anda adalah %(day)s. Hari mulai hari ini dikembalikan. Alasan: "
+"%(reason)s"
+
+#. module: pb_remote_work
+#. odoo-javascript
+#: code:addons/pb_remote_work/static/src/xml/remote_rules.xml:0
+msgid "HR settings"
+msgstr "Pengaturan HR"
+
+#. module: pb_remote_work
+#: model:ir.model.fields,field_description:pb_remote_work.field_pb_remote_work__has_message
+msgid "Has Message"
+msgstr "Ada pesan"
+
+#. module: pb_remote_work
+#. odoo-javascript
+#: code:addons/pb_remote_work/static/src/js/remote_rules.js:0
+msgid "Has a login"
+msgstr "Punya akun masuk"
+
+#. module: pb_remote_work
+#. odoo-javascript
+#: code:addons/pb_remote_work/static/src/xml/remote_rules.xml:0
+msgid "Set up remote work"
+msgstr "Atur kerja jarak jauh"
+
+#. module: pb_remote_work
+#. odoo-javascript
+#: code:addons/pb_remote_work/static/src/xml/remote_rules.xml:0
+msgid "How much remote work can each person ask for?"
+msgstr "Berapa banyak kerja jarak jauh yang boleh diminta setiap orang?"
+
+#. module: pb_remote_work
+#. odoo-javascript
+#: code:addons/pb_remote_work/static/src/xml/remote_rules.xml:0
+msgid "How often"
+msgstr "Seberapa sering"
+
+#. module: pb_remote_work
+#. odoo-python
+#: code:addons/pb_remote_work/models/remote_work.py:0
+msgid "I approve taking this equipment"
+msgstr "Saya setuju peralatan ini dibawa"
+
+#. module: pb_remote_work
+#. odoo-python
+#: code:addons/pb_remote_work/models/remote_work.py:0
+msgid "I approve working from abroad"
+msgstr "Saya setuju bekerja dari luar negeri"
+
+#. module: pb_remote_work
+#: model:ir.model.fields,field_description:pb_remote_work.field_biz_approval_request_seat__id
+#: model:ir.model.fields,field_description:pb_remote_work.field_pb_ess_workforce__id
+#: model:ir.model.fields,field_description:pb_remote_work.field_pb_me_home__id
+#: model:ir.model.fields,field_description:pb_remote_work.field_pb_me_remote__id
+#: model:ir.model.fields,field_description:pb_remote_work.field_pb_remote_hr__id
+#: model:ir.model.fields,field_description:pb_remote_work.field_pb_remote_policy__id
+#: model:ir.model.fields,field_description:pb_remote_work.field_pb_remote_policy_exception__id
+#: model:ir.model.fields,field_description:pb_remote_work.field_pb_remote_rules__id
+#: model:ir.model.fields,field_description:pb_remote_work.field_pb_remote_send_lock__id
+#: model:ir.model.fields,field_description:pb_remote_work.field_pb_remote_work__id
+#: model:ir.model.fields,field_description:pb_remote_work.field_pb_remote_work_item__id
+#: model:ir.model.fields,field_description:pb_remote_work.field_res_company__id
+msgid "ID"
+msgstr "ID"
+
+#. module: pb_remote_work
+#: model:ir.model.fields,help:pb_remote_work.field_pb_remote_work__message_needaction
+msgid "If checked, new messages require your attention."
+msgstr "Jika dicentang, ada pesan baru yang perlu Anda perhatikan."
+
+#. module: pb_remote_work
+#: model:ir.model.fields,help:pb_remote_work.field_pb_remote_work__message_has_error
+#: model:ir.model.fields,help:pb_remote_work.field_pb_remote_work__message_has_sms_error
+msgid "If checked, some messages have a delivery error."
+msgstr "Jika dicentang, beberapa pesan gagal terkirim."
+
+#. module: pb_remote_work
+#. odoo-python
+#: code:addons/pb_remote_work/models/pb_me_home.py:0
+msgid "In %s days"
+msgstr "Dalam %s hari"
+
+#. module: pb_remote_work
+#. odoo-javascript
+#: code:addons/pb_remote_work/static/src/js/remote_rules.js:0
+msgid "In %s, outside the home city"
+msgstr "Di %s, di luar kota asal"
+
+#. module: pb_remote_work
+#. odoo-javascript
+#: code:addons/pb_remote_work/static/src/js/remote_requests.js:0
+msgid "In the country"
+msgstr "Di dalam negeri"
+
+#. module: pb_remote_work
+#. odoo-javascript
+#: code:addons/pb_remote_work/static/src/js/remote_rules.js:0
+#: code:addons/pb_remote_work/static/src/xml/remote_rules.xml:0
+#: model:ir.model.fields,field_description:pb_remote_work.field_pb_remote_policy__in_use
+msgid "In use"
+msgstr "Sedang dipakai"
+
+#. module: pb_remote_work
+#: model:ir.model.fields,field_description:pb_remote_work.field_pb_remote_policy__in_use_since
+msgid "In use since"
+msgstr "Dipakai sejak"
+
+#. module: pb_remote_work
+#: model:ir.model.fields,field_description:pb_remote_work.field_pb_remote_work__message_is_follower
+msgid "Is Follower"
+msgstr "Adalah pengikut"
+
+#. module: pb_remote_work
+#. odoo-javascript
+#: code:addons/pb_remote_work/static/src/xml/remote_rules.xml:0
+msgid "Job titles that do not have office days"
+msgstr "Jabatan yang tidak punya hari ke kantor"
+
+#. module: pb_remote_work
+#. odoo-javascript
+#: code:addons/pb_remote_work/static/src/xml/remote_requests.xml:0
+msgid "Keep it"
+msgstr "Biarkan"
+
+#. module: pb_remote_work
+#. odoo-javascript
+#: code:addons/pb_remote_work/static/src/xml/remote_rules.xml:0
+msgid "Largest time difference"
+msgstr "Selisih waktu terbesar"
+
+#. module: pb_remote_work
+#: model:ir.model.fields,field_description:pb_remote_work.field_pb_remote_policy__write_uid
+#: model:ir.model.fields,field_description:pb_remote_work.field_pb_remote_policy_exception__write_uid
+#: model:ir.model.fields,field_description:pb_remote_work.field_pb_remote_work__write_uid
+#: model:ir.model.fields,field_description:pb_remote_work.field_pb_remote_work_item__write_uid
+msgid "Last Updated by"
+msgstr "Terakhir diubah oleh"
+
+#. module: pb_remote_work
+#: model:ir.model.fields,field_description:pb_remote_work.field_pb_remote_policy__write_date
+#: model:ir.model.fields,field_description:pb_remote_work.field_pb_remote_policy_exception__write_date
+#: model:ir.model.fields,field_description:pb_remote_work.field_pb_remote_work__write_date
+#: model:ir.model.fields,field_description:pb_remote_work.field_pb_remote_work_item__write_date
+msgid "Last Updated on"
+msgstr "Terakhir diubah pada"
+
+#. module: pb_remote_work
+#: model:ir.model.fields,field_description:pb_remote_work.field_pb_remote_work__original_date_to
+msgid "Last day before HR ended it"
+msgstr "Hari terakhir sebelum diakhiri HR"
+
+#. module: pb_remote_work
+#. odoo-javascript
+#: code:addons/pb_remote_work/static/src/xml/remote_rules.xml:0
+msgid "Leadership Team"
+msgstr "Tim pimpinan"
+
+#. module: pb_remote_work
+#. odoo-javascript
+#: code:addons/pb_remote_work/static/src/js/settings.js:0
+msgid "Limits, places, who approves and office days, for each country."
+msgstr ""
+"Batas, tempat, siapa yang menyetujui dan hari ke kantor, untuk setiap "
+"negara."
+
+#. module: pb_remote_work
+#. odoo-javascript
+#: code:addons/pb_remote_work/static/src/xml/remote_rules.xml:0
+msgid "Loading the remote work rules"
+msgstr "Memuat aturan kerja jarak jauh"
+
+#. module: pb_remote_work
+#. odoo-javascript
+#: code:addons/pb_remote_work/static/src/xml/remote_requests.xml:0
+msgid "Loading the requests"
+msgstr "Memuat permintaan"
+
+#. module: pb_remote_work
+#: model:ir.model.fields,field_description:pb_remote_work.field_pb_remote_work__message_has_error
+msgid "Message Delivery error"
+msgstr "Pesan gagal terkirim"
+
+#. module: pb_remote_work
+#: model:ir.model.fields,field_description:pb_remote_work.field_pb_remote_work__message_ids
+msgid "Messages"
+msgstr "Pesan"
+
+#. module: pb_remote_work
+#. odoo-javascript
+#: code:addons/pb_remote_work/static/src/xml/remote_requests.xml:0
+msgid "Name or city"
+msgstr "Nama atau kota"
+
+#. module: pb_remote_work
+#. odoo-javascript
+#: code:addons/pb_remote_work/static/src/xml/remote_rules.xml:0
+msgid ""
+"Needed while the CEO has no login. The CEO's own login wins when there is "
+"one."
+msgstr ""
+"Dibutuhkan selama CEO belum punya akun masuk. Jika CEO sudah punya akun, CEO"
+" sendiri yang menyetujui."
+
+#. module: pb_remote_work
+#. odoo-javascript
+#: code:addons/pb_remote_work/static/src/xml/remote_requests.xml:0
+msgid "Next"
+msgstr "Berikutnya"
+
+#. module: pb_remote_work
+#: model_terms:ir.ui.view,arch_db:pb_remote_work.pbme_card_office_day
+msgid "Next office day"
+msgstr "Hari kantor berikutnya"
+
+#. module: pb_remote_work
+#. odoo-javascript
+#: code:addons/pb_remote_work/static/src/xml/remote_rules.xml:0
+msgid "Next office days"
+msgstr "Hari kantor berikutnya"
+
+#. module: pb_remote_work
+#. odoo-javascript
+#. odoo-python
+#: code:addons/pb_remote_work/models/remote_hr.py:0
+#: code:addons/pb_remote_work/static/src/xml/remote_requests.xml:0
+msgid "No"
+msgstr "Tidak"
+
+#. module: pb_remote_work
+#. odoo-javascript
+#: code:addons/pb_remote_work/static/src/js/remote_rules.js:0
+msgid "No login"
+msgstr "Belum punya akun masuk"
+
+#. module: pb_remote_work
+#. odoo-javascript
+#: code:addons/pb_remote_work/static/src/xml/remote_requests.xml:0
+msgid "No remote work requests yet"
+msgstr "Belum ada permintaan kerja jarak jauh"
+
+#. module: pb_remote_work
+#. odoo-javascript
+#: code:addons/pb_remote_work/static/src/xml/remote_requests.xml:0
+#: code:addons/pb_remote_work/static/src/xml/remote_rules.xml:0
+msgid "No remote work rules yet"
+msgstr "Belum ada aturan kerja jarak jauh"
+
+#. module: pb_remote_work
+#. odoo-javascript
+#: code:addons/pb_remote_work/static/src/xml/remote_requests.xml:0
+msgid "No requests match"
+msgstr "Tidak ada permintaan yang cocok"
+
+#. module: pb_remote_work
+#. odoo-javascript
+#: code:addons/pb_remote_work/static/src/xml/remote_rules.xml:0
+msgid "Nobody found"
+msgstr "Tidak ada yang ditemukan"
+
+#. module: pb_remote_work
+#. odoo-python
+#: code:addons/pb_remote_work/models/remote_policy.py:0
+msgid "Nobody in HR will be told about requests."
+msgstr "Tidak ada orang HR yang akan diberi tahu tentang permintaan."
+
+#. module: pb_remote_work
+#. odoo-python
+#: code:addons/pb_remote_work/models/remote_policy.py:0
+msgid ""
+"Nobody in this company has %s as their country of work yet, so nobody will "
+"see remote work."
+msgstr ""
+"Belum ada orang di perusahaan ini yang negara kerjanya %s, jadi belum ada "
+"yang akan melihat kerja jarak jauh."
+
+#. module: pb_remote_work
+#. odoo-python
+#: code:addons/pb_remote_work/models/remote_hr.py:0
+msgid "Nobody named"
+msgstr "Belum ada yang ditunjuk"
+
+#. module: pb_remote_work
+#. odoo-javascript
+#: code:addons/pb_remote_work/static/src/xml/remote_rules.xml:0
+msgid "Nobody sees this until you start using these rules."
+msgstr "Tidak ada yang melihat ini sampai Anda mulai memakai aturan ini."
+
+#. module: pb_remote_work
+#. odoo-python
+#: code:addons/pb_remote_work/models/remote_hr.py:0
+msgid "Nobody yet: %s"
+msgstr "Belum ada orang: %s"
+
+#. module: pb_remote_work
+#. odoo-javascript
+#: code:addons/pb_remote_work/static/src/js/remote_rules.js:0
+msgid "Not allowed"
+msgstr "Tidak diizinkan"
+
+#. module: pb_remote_work
+#. odoo-javascript
+#: code:addons/pb_remote_work/static/src/js/remote_rules.js:0
+msgid "Not covered"
+msgstr "Tidak berlaku"
+
+#. module: pb_remote_work
+#. odoo-javascript
+#: code:addons/pb_remote_work/static/src/js/remote_rules.js:0
+msgid "Not finished yet"
+msgstr "Belum selesai"
+
+#. module: pb_remote_work
+#. odoo-javascript
+#: code:addons/pb_remote_work/static/src/js/remote_rules.js:0
+#: code:addons/pb_remote_work/static/src/xml/remote_rules.xml:0
+msgid "Not in use yet"
+msgstr "Belum dipakai"
+
+#. module: pb_remote_work
+#. odoo-python
+#: code:addons/pb_remote_work/models/remote_hr.py:0
+msgid "Not yet. %s"
+msgstr "Belum bisa. %s"
+
+#. module: pb_remote_work
+#: model:ir.model.fields,field_description:pb_remote_work.field_pb_remote_work__message_needaction_counter
+msgid "Number of Actions"
+msgstr "Jumlah tindakan"
+
+#. module: pb_remote_work
+#: model:ir.model.fields,field_description:pb_remote_work.field_pb_remote_work__message_has_error_counter
+msgid "Number of errors"
+msgstr "Jumlah kesalahan"
+
+#. module: pb_remote_work
+#: model:ir.model.fields,help:pb_remote_work.field_pb_remote_work__message_needaction_counter
+msgid "Number of messages requiring action"
+msgstr "Jumlah pesan yang perlu tindakan"
+
+#. module: pb_remote_work
+#: model:ir.model.fields,help:pb_remote_work.field_pb_remote_work__message_has_error_counter
+msgid "Number of messages with delivery error"
+msgstr "Jumlah pesan yang gagal terkirim"
+
+#. module: pb_remote_work
+#. odoo-javascript
+#: code:addons/pb_remote_work/static/src/xml/remote_rules.xml:0
+msgid "Off"
+msgstr "Mati"
+
+#. module: pb_remote_work
+#. odoo-python
+#: code:addons/pb_remote_work/models/remote_rules.py:0
+#: model_terms:ir.ui.view,arch_db:pb_remote_work.pbme_week_office_day
+msgid "Office day"
+msgstr "Hari ke kantor"
+
+#. module: pb_remote_work
+#. odoo-javascript
+#: code:addons/pb_remote_work/static/src/xml/remote_rules.xml:0
+msgid "On"
+msgstr "Aktif"
+
+#. module: pb_remote_work
+#. odoo-python
+#: code:addons/pb_remote_work/models/remote_rules.py:0
+msgid "On leave"
+msgstr "Sedang cuti"
+
+#. module: pb_remote_work
+#. odoo-javascript
+#: code:addons/pb_remote_work/static/src/xml/remote_rules.xml:0
+msgid ""
+"Only a mark on their schedule. No shift is made and pay does not change."
+msgstr ""
+"Hanya tanda di jadwal mereka. Tidak ada shift yang dibuat dan gaji tidak "
+"berubah."
+
+#. module: pb_remote_work
+#. odoo-python
+#: code:addons/pb_remote_work/models/remote_work.py:0
+msgid "Only an approved request that has not ended can be cancelled."
+msgstr ""
+"Hanya permintaan yang disetujui dan belum berakhir yang bisa dibatalkan."
+
+#. module: pb_remote_work
+#. odoo-javascript
+#: code:addons/pb_remote_work/static/src/xml/remote_rules.xml:0
+msgid "Only an example. Nothing is saved or sent."
+msgstr "Hanya contoh. Tidak ada yang disimpan atau dikirim."
+
+#. module: pb_remote_work
+#: model:ir.model.fields,help:pb_remote_work.field_pb_remote_policy__in_use
+msgid "Only rules in use cover anybody. New rules start not in use."
+msgstr ""
+"Hanya aturan yang sedang dipakai yang berlaku. Aturan baru awalnya belum "
+"dipakai."
+
+#. module: pb_remote_work
+#: model_terms:ir.ui.view,arch_db:pb_remote_work.pbme_card_office_day
+msgid "Open schedule"
+msgstr "Buka jadwal"
+
+#. module: pb_remote_work
+#. odoo-javascript
+#: code:addons/pb_remote_work/static/src/xml/remote_rules.xml:0
+msgid "Optional"
+msgstr "Opsional"
+
+#. module: pb_remote_work
+#. odoo-javascript
+#: code:addons/pb_remote_work/static/src/xml/remote_rules.xml:0
+msgid "People can ask to work abroad"
+msgstr "Orang boleh meminta kerja dari luar negeri"
+
+#. module: pb_remote_work
+#. odoo-javascript
+#: code:addons/pb_remote_work/static/src/js/remote_rules.js:0
+msgid ""
+"People in %(company)s whose country of work is %(country)s: %(n)s today."
+msgstr ""
+"Orang di %(company)s yang negara kerjanya %(country)s: %(n)s hari ini."
+
+#. module: pb_remote_work
+#. odoo-javascript
+#: code:addons/pb_remote_work/static/src/xml/remote_requests.xml:0
+msgid "Previous"
+msgstr "Sebelumnya"
+
+#. module: pb_remote_work
+#: model:ir.model.fields,field_description:pb_remote_work.field_pb_remote_work__rating_ids
+msgid "Ratings"
+msgstr "Penilaian"
+
+#. module: pb_remote_work
+#. odoo-javascript
+#: code:addons/pb_remote_work/static/src/xml/remote_rules.xml:0
+msgid "Ready, with something to check"
+msgstr "Siap, ada yang perlu diperiksa"
+
+#. module: pb_remote_work
+#: model:ir.model.fields,field_description:pb_remote_work.field_pb_remote_work__hr_note
+msgid "Reason from HR"
+msgstr "Alasan dari HR"
+
+#. module: pb_remote_work
+#: model:ir.model,name:pb_remote_work.model_pb_remote_hr
+msgid "Remote work for HR (screens)"
+msgstr "Kerja jarak jauh untuk HR"
+
+#. module: pb_remote_work
+#: model:ir.model,name:pb_remote_work.model_pb_me_remote
+msgid "Remote work on the employee pages"
+msgstr "Kerja jarak jauh di halaman karyawan"
+
+#. module: pb_remote_work
+#. odoo-javascript
+#. odoo-python
+#: code:addons/pb_remote_work/models/remote_hr.py:0
+#: code:addons/pb_remote_work/static/src/xml/remote_requests.xml:0
+msgid "Remote work requests"
+msgstr "Permintaan kerja jarak jauh"
+
+#. module: pb_remote_work
+#: model:ir.model,name:pb_remote_work.model_pb_remote_rules
+msgid "Remote work rules (the checks)"
+msgstr "Aturan kerja jarak jauh (pemeriksaan)"
+
+#. module: pb_remote_work
+#. odoo-python
+#: code:addons/pb_remote_work/models/remote_hr.py:0
+msgid "Remote work rules · %s"
+msgstr "Aturan kerja jarak jauh · %s"
+
+#. module: pb_remote_work
+#. odoo-javascript
+#: code:addons/pb_remote_work/static/src/js/remote_rules.js:0
+msgid "Remove %s"
+msgstr "Hapus %s"
+
+#. module: pb_remote_work
+#. odoo-javascript
+#: code:addons/pb_remote_work/static/src/xml/remote_rules.xml:0
+msgid "Remove this person"
+msgstr "Hapus orang ini"
+
+#. module: pb_remote_work
+#. odoo-javascript
+#: code:addons/pb_remote_work/static/src/xml/remote_requests.xml:0
+msgid "Requests show here as soon as somebody sends one."
+msgstr "Permintaan muncul di sini begitu ada yang mengirim."
+
+#. module: pb_remote_work
+#. odoo-javascript
+#: code:addons/pb_remote_work/static/src/xml/remote_rules.xml:0
+msgid "Rules by country"
+msgstr "Aturan per negara"
+
+#. module: pb_remote_work
+#. odoo-javascript
+#: code:addons/pb_remote_work/static/src/xml/remote_rules.xml:0
+msgid ""
+"Rules cover the people whose country of work is this country. They start as "
+"\"Not in use yet\", so nobody sees them until you start using them."
+msgstr ""
+"Aturan berlaku untuk orang yang negara kerjanya negara ini. Awalnya "
+"berstatus \"Belum dipakai\", jadi tidak ada yang melihatnya sampai Anda "
+"mulai memakainya."
+
+#. module: pb_remote_work
+#: model:ir.model.fields,field_description:pb_remote_work.field_pb_remote_work__message_has_sms_error
+msgid "SMS Delivery error"
+msgstr "SMS gagal terkirim"
+
+#. module: pb_remote_work
+#. odoo-javascript
+#: code:addons/pb_remote_work/static/src/xml/remote_rules.xml:0
+msgid "Save changes"
+msgstr "Simpan perubahan"
+
+#. module: pb_remote_work
+#. odoo-javascript
+#: code:addons/pb_remote_work/static/src/xml/remote_rules.xml:0
+msgid "Saved"
+msgstr "Tersimpan"
+
+#. module: pb_remote_work
+#. odoo-javascript
+#: code:addons/pb_remote_work/static/src/xml/remote_rules.xml:0
+msgid "Saving…"
+msgstr "Menyimpan…"
+
+#. module: pb_remote_work
+#. odoo-javascript
+#: code:addons/pb_remote_work/static/src/xml/remote_rules.xml:0
+msgid ""
+"Set the limits and who approves. Try an example before you start using the "
+"rules."
+msgstr ""
+"Atur batas dan siapa yang menyetujui. Coba sebuah contoh sebelum Anda mulai "
+"memakai aturan."
+
+#. module: pb_remote_work
+#. odoo-javascript
+#: code:addons/pb_remote_work/static/src/xml/remote_requests.xml:0
+msgid ""
+"Set the rules for a country first. Staff see Remote work once the rules are "
+"in use."
+msgstr ""
+"Atur aturan untuk satu negara dulu. Staf melihat Kerja jarak jauh setelah "
+"aturan dipakai."
+
+#. module: pb_remote_work
+#. odoo-javascript
+#: code:addons/pb_remote_work/static/src/xml/remote_requests.xml:0
+msgid "Set up the rules"
+msgstr "Atur aturannya"
+
+#. module: pb_remote_work
+#. odoo-javascript
+#: code:addons/pb_remote_work/static/src/js/remote_rules.js:0
+msgid "Skipped: %s"
+msgstr "Dilewati: %s"
+
+#. module: pb_remote_work
+#. odoo-python
+#: code:addons/pb_remote_work/models/remote_hr.py:0
+msgid ""
+"Someone else changed these rules a moment ago. Reload to see their change."
+msgstr ""
+"Orang lain baru saja mengubah aturan ini. Muat ulang untuk melihat "
+"perubahannya."
+
+#. module: pb_remote_work
+#. odoo-javascript
+#: code:addons/pb_remote_work/static/src/xml/remote_rules.xml:0
+msgid "Something to check"
+msgstr "Yang perlu diperiksa"
+
+#. module: pb_remote_work
+#. odoo-javascript
+#: code:addons/pb_remote_work/static/src/xml/remote_rules.xml:0
+msgid "Start using these rules"
+msgstr "Mulai pakai aturan ini"
+
+#. module: pb_remote_work
+#. odoo-javascript
+#: code:addons/pb_remote_work/static/src/xml/remote_rules.xml:0
+msgid "Stop using these rules"
+msgstr "Berhenti memakai aturan ini"
+
+#. module: pb_remote_work
+#. odoo-javascript
+#: code:addons/pb_remote_work/static/src/js/remote_rules.js:0
+msgid ""
+"Stop using these rules? Staff will no longer see Remote work. Requests "
+"already sent stay as they are."
+msgstr ""
+"Berhenti memakai aturan ini? Staf tidak akan lagi melihat Kerja jarak jauh. "
+"Permintaan yang sudah dikirim tetap seperti semula."
+
+#. module: pb_remote_work
+#. odoo-javascript
+#: code:addons/pb_remote_work/static/src/js/remote_rules.js:0
+msgid "Taking company equipment abroad needs its own approval."
+msgstr ""
+"Membawa peralatan perusahaan ke luar negeri perlu persetujuan sendiri."
+
+#. module: pb_remote_work
+#. odoo-python
+#: code:addons/pb_remote_work/models/remote_hr.py:0
+msgid "That company is not one you work in."
+msgstr "Anda tidak bekerja di perusahaan itu."
+
+#. module: pb_remote_work
+#. odoo-javascript
+#: code:addons/pb_remote_work/static/src/js/remote_requests.js:0
+#: code:addons/pb_remote_work/static/src/js/remote_rules.js:0
+msgid "That did not work. Check your connection and try again."
+msgstr "Belum berhasil. Periksa koneksi Anda dan coba lagi."
+
+#. module: pb_remote_work
+#. odoo-python
+#: code:addons/pb_remote_work/models/remote_hr.py:0
+msgid "That request is not in a company you work in."
+msgstr "Permintaan itu bukan dari perusahaan tempat Anda bekerja."
+
+#. module: pb_remote_work
+#. odoo-javascript
+#. odoo-python
+#: code:addons/pb_remote_work/models/remote_policy.py:0
+#: code:addons/pb_remote_work/static/src/xml/remote_rules.xml:0
+msgid "The CEO has no login. Choose someone to approve for the CEO."
+msgstr ""
+"CEO belum punya akun masuk. Pilih orang yang menyetujui atas nama CEO."
+
+#. module: pb_remote_work
+#. odoo-python
+#: code:addons/pb_remote_work/models/remote_policy.py:0
+msgid ""
+"The country head has no login. Give them one, or choose someone who has."
+msgstr ""
+"Kepala kantor negara belum punya akun masuk. Berikan akun, atau pilih orang "
+"yang sudah punya."
+
+#. module: pb_remote_work
+#. odoo-javascript
+#: code:addons/pb_remote_work/static/src/xml/remote_rules.xml:0
+msgid "The last approver also approves the equipment."
+msgstr "Penyetuju terakhir juga menyetujui peralatannya."
+
+#. module: pb_remote_work
+#. odoo-javascript
+#: code:addons/pb_remote_work/static/src/xml/remote_rules.xml:0
+msgid "Their last approver must give a separate yes."
+msgstr "Penyetuju terakhir harus memberi persetujuan tersendiri."
+
+#. module: pb_remote_work
+#. odoo-javascript
+#: code:addons/pb_remote_work/static/src/js/remote_rules.js:0
+msgid ""
+"Their manager decides first, then the country head. The CEO decides alone "
+"for the Leadership Team and for people who report to the CEO."
+msgstr ""
+"Atasan mereka memutuskan dulu, lalu kepala kantor negara. CEO memutuskan "
+"sendiri untuk Tim pimpinan dan orang yang melapor langsung ke CEO."
+
+#. module: pb_remote_work
+#. odoo-javascript
+#: code:addons/pb_remote_work/static/src/xml/remote_rules.xml:0
+msgid ""
+"Their manager, then the country head. The CEO alone for the Leadership Team "
+"and the CEO's own team. HR is told, and does not approve."
+msgstr ""
+"Atasan mereka, lalu kepala kantor negara. CEO sendiri untuk Tim pimpinan dan"
+" tim langsung CEO. HR diberi tahu dan tidak ikut menyetujui."
+
+#. module: pb_remote_work
+#. odoo-javascript
+#: code:addons/pb_remote_work/static/src/xml/remote_rules.xml:0
+msgid "Their requests go to the CEO alone."
+msgstr "Permintaan mereka hanya ke CEO."
+
+#. module: pb_remote_work
+#. odoo-python
+#: code:addons/pb_remote_work/models/remote_hr.py:0
+msgid "These rules are in use, so this cannot be saved: %s"
+msgstr "Aturan ini sedang dipakai, jadi ini tidak bisa disimpan: %s"
+
+#. module: pb_remote_work
+#. odoo-javascript
+#: code:addons/pb_remote_work/static/src/js/remote_rules.js:0
+msgid "These rules are in use. Staff they cover now see Remote work."
+msgstr ""
+"Aturan ini sedang dipakai. Staf yang tercakup sekarang melihat Kerja jarak "
+"jauh."
+
+#. module: pb_remote_work
+#. odoo-javascript
+#: code:addons/pb_remote_work/static/src/js/remote_rules.js:0
+msgid "These rules are no longer in use."
+msgstr "Aturan ini tidak lagi dipakai."
+
+#. module: pb_remote_work
+#. odoo-javascript
+#: code:addons/pb_remote_work/static/src/js/remote_rules.js:0
+msgid "They can ask for: in %(country)s, outside %(city)s."
+msgstr "Mereka boleh meminta: di %(country)s, di luar %(city)s."
+
+#. module: pb_remote_work
+#. odoo-javascript
+#: code:addons/pb_remote_work/static/src/js/remote_rules.js:0
+msgid "They can ask for: outside %(country)s, at most %(hours)s away."
+msgstr ""
+"Mereka boleh meminta: di luar %(country)s, selisih waktu paling banyak "
+"%(hours)s."
+
+#. module: pb_remote_work
+#. odoo-javascript
+#: code:addons/pb_remote_work/static/src/js/remote_rules.js:0
+msgid "They cannot ask to work outside %s."
+msgstr "Mereka tidak boleh meminta kerja di luar %s."
+
+#. module: pb_remote_work
+#. odoo-javascript
+#: code:addons/pb_remote_work/static/src/xml/remote_rules.xml:0
+msgid ""
+"They have no office days until the end date. No end date means ongoing."
+msgstr ""
+"Mereka tidak punya hari ke kantor sampai tanggal akhir. Tanpa tanggal akhir "
+"berarti berlaku terus."
+
+#. module: pb_remote_work
+#. odoo-javascript
+#: code:addons/pb_remote_work/static/src/js/remote_rules.js:0
+msgid "They pay their own travel and remote work costs."
+msgstr "Mereka membayar sendiri perjalanan dan biaya kerja jarak jauh."
+
+#. module: pb_remote_work
+#. odoo-python
+#: code:addons/pb_remote_work/models/remote_hr.py:0
+#: code:addons/pb_remote_work/models/remote_policy.py:0
+msgid "Those rules are not in a company you work in."
+msgstr "Aturan itu bukan dari perusahaan tempat Anda bekerja."
+
+#. module: pb_remote_work
+#. odoo-javascript
+#: code:addons/pb_remote_work/static/src/xml/remote_rules.xml:0
+msgid "Time differences abroad are measured from here."
+msgstr "Selisih waktu di luar negeri diukur dari sini."
+
+#. module: pb_remote_work
+#. odoo-python
+#: code:addons/pb_remote_work/models/pb_me_home.py:0
+msgid "Today"
+msgstr "Hari ini"
+
+#. module: pb_remote_work
+#. odoo-python
+#: code:addons/pb_remote_work/models/pb_me_home.py:0
+msgid "Tomorrow"
+msgstr "Besok"
+
+#. module: pb_remote_work
+#. odoo-javascript
+#: code:addons/pb_remote_work/static/src/xml/remote_rules.xml:0
+msgid "Try a request"
+msgstr "Coba sebuah permintaan"
+
+#. module: pb_remote_work
+#. odoo-javascript
+#: code:addons/pb_remote_work/static/src/xml/remote_requests.xml:0
+#: code:addons/pb_remote_work/static/src/xml/remote_rules.xml:0
+msgid "Try again"
+msgstr "Coba lagi"
+
+#. module: pb_remote_work
+#. odoo-javascript
+#: code:addons/pb_remote_work/static/src/xml/remote_requests.xml:0
+msgid "Try another status, year or name."
+msgstr "Coba status, tahun, atau nama lain."
+
+#. module: pb_remote_work
+#. odoo-javascript
+#: code:addons/pb_remote_work/static/src/xml/remote_rules.xml:0
+msgid "Type a name to find"
+msgstr "Ketik nama untuk mencari"
+
+#. module: pb_remote_work
+#. odoo-python
+#: code:addons/pb_remote_work/models/remote_hr.py:0
+msgid "Type a whole number."
+msgstr "Ketik angka bulat."
+
+#. module: pb_remote_work
+#. odoo-python
+#: code:addons/pb_remote_work/models/remote_hr.py:0
+msgid "Type the largest time difference in hours, for example 5 or 5.5."
+msgstr "Ketik selisih waktu terbesar dalam jam, misalnya 5 atau 5.5."
+
+#. module: pb_remote_work
+#. odoo-python
+#: code:addons/pb_remote_work/models/remote_hr.py:0
+msgid "Waiting"
+msgstr "Menunggu"
+
+#. module: pb_remote_work
+#. odoo-javascript
+#: code:addons/pb_remote_work/static/src/js/remote_requests.js:0
+msgid "Was to end on %s"
+msgstr "Semula berakhir pada %s"
+
+#. module: pb_remote_work
+#: model:ir.model.fields,field_description:pb_remote_work.field_pb_remote_work__website_message_ids
+msgid "Website Messages"
+msgstr "Pesan situs web"
+
+#. module: pb_remote_work
+#: model:ir.model.fields,help:pb_remote_work.field_pb_remote_work__website_message_ids
+msgid "Website communication history"
+msgstr "Riwayat komunikasi situs web"
+
+#. module: pb_remote_work
+#. odoo-javascript
+#: code:addons/pb_remote_work/static/src/xml/remote_rules.xml:0
+msgid "What staff will see"
+msgstr "Yang akan dilihat staf"
+
+#. module: pb_remote_work
+#. odoo-javascript
+#: code:addons/pb_remote_work/static/src/xml/remote_rules.xml:0
+msgid "Who approves?"
+msgstr "Siapa yang menyetujui?"
+
+#. module: pb_remote_work
+#. odoo-javascript
+#: code:addons/pb_remote_work/static/src/xml/remote_rules.xml:0
+msgid "Who are these rules for?"
+msgstr "Untuk siapa aturan ini?"
+
+#. module: pb_remote_work
+#. odoo-javascript
+#: code:addons/pb_remote_work/static/src/xml/remote_requests.xml:0
+msgid "Who is working away from the home city, and who is deciding."
+msgstr "Siapa yang bekerja di luar kota asal, dan siapa yang memutuskan."
+
+#. module: pb_remote_work
+#. odoo-javascript
+#: code:addons/pb_remote_work/static/src/xml/remote_requests.xml:0
+msgid "Why? The person reads this."
+msgstr "Mengapa? Orangnya akan membaca ini."
+
+#. module: pb_remote_work
+#. odoo-python
+#: code:addons/pb_remote_work/models/remote_hr.py:0
+msgid "Withdrawn or cancelled"
+msgstr "Ditarik kembali atau dibatalkan"
+
+#. module: pb_remote_work
+#. odoo-javascript
+#: code:addons/pb_remote_work/static/src/xml/remote_requests.xml:0
+msgid "Workforce"
+msgstr "Tenaga kerja"
+
+#. module: pb_remote_work
+#. odoo-javascript
+#: code:addons/pb_remote_work/static/src/xml/remote_rules.xml:0
+msgid ""
+"Working days only: weekends and public holidays are not counted. It starts "
+"again on 1 January."
+msgstr ""
+"Hanya hari kerja: akhir pekan dan hari libur nasional tidak dihitung. Mulai "
+"lagi pada 1 Januari."
+
+#. module: pb_remote_work
+#. odoo-javascript
+#: code:addons/pb_remote_work/static/src/js/remote_rules.js:0
+msgid "Working from home in %s is normal and needs no request."
+msgstr "Bekerja dari rumah di %s itu biasa dan tidak perlu permintaan."
+
+#. module: pb_remote_work
+#. odoo-javascript
+#: code:addons/pb_remote_work/static/src/xml/remote_rules.xml:0
+msgid "Working from home in this city needs no request."
+msgstr "Bekerja dari rumah di kota ini tidak perlu permintaan."
+
+#. module: pb_remote_work
+#. odoo-python
+#: code:addons/pb_remote_work/models/remote_hr.py:0
+msgid "Write why. The person reads it."
+msgstr "Tulis alasannya. Orangnya akan membacanya."
+
+#. module: pb_remote_work
+#. odoo-javascript
+#: code:addons/pb_remote_work/static/src/xml/remote_requests.xml:0
+msgid "Year"
+msgstr "Tahun"
+
+#. module: pb_remote_work
+#. odoo-python
+#: code:addons/pb_remote_work/models/remote_hr.py:0
+msgid "Yes"
+msgstr "Ya"
+
+#. module: pb_remote_work
+#. odoo-javascript
+#: code:addons/pb_remote_work/static/src/xml/remote_requests.xml:0
+msgid "Yes, ticked when sent"
+msgstr "Ya, dicentang saat dikirim"
+
+#. module: pb_remote_work
+#. odoo-python
+#: code:addons/pb_remote_work/models/remote_hr.py:0
+msgid "You cannot open remote work for HR."
+msgstr "Anda tidak bisa membuka kerja jarak jauh untuk HR."
+
+#. module: pb_remote_work
+#. odoo-javascript
+#: code:addons/pb_remote_work/static/src/js/remote_rules.js:0
+msgid "You have changes that are not saved. Leave without saving them?"
+msgstr "Ada perubahan yang belum disimpan. Keluar tanpa menyimpannya?"
+
+#. module: pb_remote_work
+#. odoo-javascript
+#: code:addons/pb_remote_work/static/src/js/remote_requests.js:0
+msgid "approved"
+msgstr "disetujui"
+
+#. module: pb_remote_work
+#. odoo-javascript
+#: code:addons/pb_remote_work/static/src/xml/remote_rules.xml:0
+msgid "days"
+msgstr "hari"
+
+#. module: pb_remote_work
+#. odoo-javascript
+#: code:addons/pb_remote_work/static/src/xml/remote_rules.xml:0
+msgid "hours"
+msgstr "jam"
+
+#. module: pb_remote_work
+#. odoo-javascript
+#: code:addons/pb_remote_work/static/src/js/remote_rules.js:0
+msgid "no time difference"
+msgstr "tanpa selisih waktu"
+
+#. module: pb_remote_work
+#. odoo-javascript
+#: code:addons/pb_remote_work/static/src/js/remote_requests.js:0
+msgid "nobody can decide yet"
+msgstr "belum ada yang bisa memutuskan"
+
+#. module: pb_remote_work
+#. odoo-javascript
+#: code:addons/pb_remote_work/static/src/xml/remote_rules.xml:0
+msgid "requests"
+msgstr "permintaan"
+
+#. module: pb_remote_work
+#. odoo-javascript
+#: code:addons/pb_remote_work/static/src/js/remote_requests.js:0
+msgid "stopped"
+msgstr "dihentikan"
+
+#. module: pb_remote_work
+#. odoo-javascript
+#: code:addons/pb_remote_work/static/src/js/remote_rules.js:0
+msgid "the home city"
+msgstr "kota asal"
+
+#. module: pb_remote_work
+#. odoo-javascript
+#: code:addons/pb_remote_work/static/src/js/remote_requests.js:0
+msgid "told"
+msgstr "diberi tahu"
+
+#. module: pb_remote_work
+#. odoo-javascript
+#: code:addons/pb_remote_work/static/src/js/remote_requests.js:0
+msgid "turned down"
+msgstr "ditolak"
+
+#. module: pb_remote_work
+#. odoo-python
+#: code:addons/pb_remote_work/models/remote_hr.py:0
+msgid ""
+"%(year)s: days %(days)s of %(dlimit)s · requests %(reqs)s of %(rlimit)s"
+msgstr ""
+"%(year)s: hari %(days)s dari %(dlimit)s · permintaan %(reqs)s dari "
+"%(rlimit)s"
+
+#. module: pb_remote_work
+#. odoo-python
+#: code:addons/pb_remote_work/models/remote_hr.py:0
+msgid "Days left in %(year)s after this: %(left)s of %(limit)s"
+msgstr "Sisa hari di tahun %(year)s setelah ini: %(left)s dari %(limit)s"
+
+#. module: pb_remote_work
+#. odoo-javascript
+#: code:addons/pb_remote_work/static/src/js/remote_rules.js:0
+msgid ""
+"Each year: working days, up to %(days)s; requests, up to %(reqs)s. It starts"
+" again on 1 January."
+msgstr ""
+"Setiap tahun: hari kerja, paling banyak %(days)s; permintaan, paling banyak "
+"%(reqs)s. Mulai lagi pada 1 Januari."
+
+#. module: pb_remote_work
+#: model:ir.model.fields,field_description:pb_remote_work.field_pb_remote_send_lock__employee_id
+msgid "Employee"
+msgstr "Karyawan"
+
+#. module: pb_remote_work
+#. odoo-python
+#: code:addons/pb_remote_work/models/remote_hr.py:0
+msgid ""
+"It has started. Working days already worked stay used: %(kept)s. Working "
+"days from today on go back: %(back)s."
+msgstr ""
+"Permintaan sudah dimulai. Hari kerja yang sudah dijalani tetap terpakai: "
+"%(kept)s. Hari kerja mulai hari ini dikembalikan: %(back)s."
+
+#. module: pb_remote_work
+#. odoo-python
+#: code:addons/pb_remote_work/models/me_remote.py:0
+msgid "Left in %s"
+msgstr "Sisa di tahun %s"
+
+#. module: pb_remote_work
+#: model:ir.model,name:pb_remote_work.model_pb_remote_send_lock
+msgid "Remote work: one send at a time per person"
+msgstr "Kerja jarak jauh: satu kiriman sekaligus per orang"
+
+#. module: pb_remote_work
+#: model:ir.model.fields,field_description:pb_remote_work.field_pb_remote_send_lock__sends
+msgid "Sends"
+msgstr "Jumlah kiriman"
+
+#. module: pb_remote_work
+#. odoo-python
+#: code:addons/pb_remote_work/models/remote_rules.py:0
+msgid ""
+"That is too long for one request. The most working days in one request is "
+"%s. Choose a shorter period."
+msgstr ""
+"Ini terlalu panjang untuk satu permintaan. Hari kerja paling banyak dalam "
+"satu permintaan adalah %s. Pilih waktu yang lebih singkat."
+
+#. module: pb_remote_work
+#. odoo-python
+#: code:addons/pb_remote_work/models/remote_hr.py:0
+msgid "The whole request is cancelled. Working days that go back: %s."
+msgstr "Seluruh permintaan dibatalkan. Hari kerja yang dikembalikan: %s."
+
+#. module: pb_remote_work
+#. odoo-python
+#: code:addons/pb_remote_work/models/remote_rules.py:0
+msgid "This request has %s working days. One request can have only 1."
+msgstr ""
+"Permintaan ini punya %s hari kerja. Satu permintaan hanya boleh 1 hari."
+
+#. module: pb_remote_work
+#. odoo-javascript
+#: code:addons/pb_remote_work/static/src/js/remote_rules.js:0
+msgid "Working days in one request: at most %s."
+msgstr "Hari kerja dalam satu permintaan: paling banyak %s."
+
+#. module: pb_remote_work
+#. odoo-python
+#: code:addons/pb_remote_work/models/me_remote.py:0
+msgid ""
+"Working days in one request: up to %s. It all starts again on 1 January."
+msgstr ""
+"Hari kerja dalam satu permintaan: paling banyak %s. Semuanya mulai lagi pada"
+" 1 Januari."
+
+#. module: pb_remote_work
+#. odoo-python
+#: code:addons/pb_remote_work/models/remote_rules.py:0
+msgid ""
+"Working days you have left in %(year)s: %(left)s. Working days this request "
+"needs: %(n)s."
+msgstr ""
+"Sisa hari kerja Anda di tahun %(year)s: %(left)s. Hari kerja yang dibutuhkan"
+" permintaan ini: %(n)s."
+
+#. module: pb_remote_work
+#. odoo-python
+#: code:addons/pb_remote_work/models/remote_rules.py:0
+msgid ""
+"You have used all the requests you can make in %(year)s. The limit is "
+"%(max)s a year."
+msgstr ""
+"Anda sudah memakai semua permintaan yang boleh dibuat di tahun %(year)s. "
+"Batasnya %(max)s per tahun."
+
+#. module: pb_remote_work
+#. odoo-python
+#: code:addons/pb_remote_work/models/remote_work.py:0
+msgid "HR is told, and does not approve."
+msgstr "HR diberi tahu dan tidak ikut menyetujui."
+
+#. module: pb_remote_work
+#. odoo-python
+#: code:addons/pb_remote_work/models/remote_work.py:0
+msgid "Not needed: the CEO decides alone for this person."
+msgstr "Tidak perlu: CEO memutuskan sendiri untuk orang ini."
+
+#. module: pb_remote_work
+#. odoo-python
+#: code:addons/pb_remote_work/models/remote_work.py:0
+msgid ""
+"Not needed: the CEO decides only for the Leadership Team and the CEO's own "
+"team."
+msgstr ""
+"Tidak perlu: CEO hanya memutuskan untuk Tim pimpinan dan tim langsung CEO."
+
+#. module: pb_remote_work
+#. odoo-python
+#: code:addons/pb_remote_work/models/remote_work.py:0
+msgid ""
+"Not needed: their manager is the country head, so one approval is enough."
+msgstr ""
+"Tidak perlu: atasan mereka adalah kepala kantor negara, jadi satu "
+"persetujuan sudah cukup."
+
+#. module: pb_remote_work
+#. odoo-python
+#: code:addons/pb_remote_work/models/remote_work.py:0
+msgid "Not needed: they have no manager with a login."
+msgstr "Tidak perlu: mereka tidak punya atasan dengan akun masuk."
+
+#. module: pb_remote_work
+#. odoo-python
+#: code:addons/pb_remote_work/models/remote_work.py:0
+msgid "The CEO decides alone for the Leadership Team and the CEO's own team."
+msgstr "CEO memutuskan sendiri untuk Tim pimpinan dan tim langsung CEO."
+
+#. module: pb_remote_work
+#. odoo-python
+#: code:addons/pb_remote_work/models/remote_work.py:0
+msgid "The country head decides after the manager."
+msgstr "Kepala kantor negara memutuskan setelah atasan."
+
+#. module: pb_remote_work
+#. odoo-python
+#: code:addons/pb_remote_work/models/remote_work.py:0
+msgid "The country head decides."
+msgstr "Kepala kantor negara yang memutuskan."
+
+#. module: pb_remote_work
+#. odoo-python
+#: code:addons/pb_remote_work/models/remote_work.py:0
+msgid "Their manager decides first."
+msgstr "Atasan mereka memutuskan dulu."
+
+#. module: pb_remote_work
+#. odoo-javascript
+#: code:addons/pb_remote_work/static/src/xml/remote_requests.xml:0
+msgid "All years"
+msgstr "Semua tahun"
+
+#. module: pb_remote_work
+#. odoo-python
+#: code:addons/pb_remote_work/models/remote_hr.py:0
+msgid ""
+"%(count)s people covered by these rules follow working hours without the "
+"holiday on %(day)s, so it is an office day for them."
+msgstr ""
+"%(count)s orang yang diatur aturan ini memakai jam kerja tanpa hari libur "
+"pada %(day)s, jadi bagi mereka itu tetap hari ke kantor."
+
+#. module: pb_remote_work
+#. odoo-python
+#: code:addons/pb_remote_work/models/remote_hr.py:0
+msgid ""
+"1 person covered by these rules follows working hours without the holiday on"
+" %s, so it is an office day for them."
+msgstr ""
+"1 orang yang diatur aturan ini memakai jam kerja tanpa hari libur pada %s, "
+"jadi baginya itu tetap hari ke kantor."
+
+#. module: pb_remote_work
+#. odoo-python
+#: code:addons/pb_remote_work/models/remote_work.py:0
+msgid ""
+"A remote work request changes only through the remote work pages: the "
+"person's own page, the approval, or HR's Remote work screen."
+msgstr ""
+"Permintaan kerja jarak jauh hanya berubah lewat halaman kerja jarak jauh: "
+"halaman orang itu sendiri, persetujuan, atau layar Kerja jarak jauh milik "
+"HR."
+
+#. module: pb_remote_work
+#. odoo-python
+#: code:addons/pb_remote_work/models/remote_policy.py:0
+msgid "Choose people from the company of these rules only."
+msgstr "Pilih orang dari perusahaan aturan ini saja."
+
+#. module: pb_remote_work
+#. odoo-javascript
+#: code:addons/pb_remote_work/static/src/xml/remote_requests.xml:0
+msgid "Days and requests used"
+msgstr "Hari dan permintaan terpakai"
+
+#. module: pb_remote_work
+#: model:ir.model.fields,field_description:pb_remote_work.field_pb_remote_policy__edit_version
+msgid "Edit number"
+msgstr "Nomor perubahan"
+
+#. module: pb_remote_work
+#. odoo-python
+#: code:addons/pb_remote_work/controllers/portal.py:0
+msgid ""
+"Many requests arrived at the same moment, so this was not saved. Please try "
+"again."
+msgstr ""
+"Banyak permintaan masuk pada saat yang sama, jadi ini belum tersimpan. "
+"Silakan coba lagi."
+
+#. module: pb_remote_work
+#. odoo-python
+#: code:addons/pb_remote_work/controllers/portal.py:0
+msgid "New remote work requests are closed for you, so nothing was sent."
+msgstr ""
+"Permintaan kerja jarak jauh baru sedang ditutup untuk Anda, jadi tidak ada "
+"yang dikirim."
+
+#. module: pb_remote_work
+#: model_terms:ir.ui.view,arch_db:pb_remote_work.portal_my_remote
+msgid "New requests are closed"
+msgstr "Permintaan baru ditutup"
+
+#. module: pb_remote_work
+#: model_terms:ir.ui.view,arch_db:pb_remote_work.portal_my_remote
+msgid ""
+"Remote work rules do not cover you at the moment, so you cannot send a new "
+"request."
+msgstr ""
+"Saat ini tidak ada aturan kerja jarak jauh yang berlaku untuk Anda, jadi "
+"Anda tidak bisa mengirim permintaan baru."
+
+#. module: pb_remote_work
+#. odoo-javascript
+#: code:addons/pb_remote_work/static/src/xml/remote_rules.xml:0
+msgid ""
+"Separate them with commas. For example: a short name, or an old name of the "
+"city."
+msgstr "Pisahkan dengan koma. Contoh: nama singkat, atau nama lama kota itu."
+
+#. module: pb_remote_work
+#. odoo-python
+#: code:addons/pb_remote_work/models/remote_hr.py:0
+msgid ""
+"The screen sent something this cannot read. Reload the page and try again."
+msgstr ""
+"Layar mengirim sesuatu yang tidak bisa dibaca. Muat ulang halaman lalu coba "
+"lagi."
+
+#. module: pb_remote_work
+#: model_terms:ir.ui.view,arch_db:pb_remote_work.portal_my_remote
+msgid "Your requests are still below. You can withdraw one that is waiting."
+msgstr ""
+"Permintaan Anda masih ada di bawah. Anda bisa menarik permintaan yang masih "
+"menunggu."
+
+#. module: pb_remote_work
+#: model:ir.model,name:pb_remote_work.model_biz_approval_decision
+msgid "Approval Decision"
+msgstr "Keputusan persetujuan"
+
+#. module: pb_remote_work
+#: model:ir.model,name:pb_remote_work.model_biz_approval_delegation
+msgid "Approval Hand-over"
+msgstr "Serah terima persetujuan"
+
+#. module: pb_remote_work
+#: model:ir.model.fields,field_description:pb_remote_work.field_pb_remote_work__rw_cover_ids
+msgid "Covering hand-overs"
+msgstr "Serah terima yang menggantikan"
+
+#. module: pb_remote_work
+#. odoo-javascript
+#: code:addons/pb_remote_work/static/src/js/remote_rules.js:0
+msgid ""
+"Stop using these rules? Your changes that are not saved will be lost. Staff "
+"will no longer see Remote work. Requests already sent stay as they are."
+msgstr ""
+"Berhenti memakai aturan ini? Perubahan Anda yang belum disimpan akan hilang."
+" Karyawan tidak akan melihat Kerja jarak jauh lagi. Permintaan yang sudah "
+"dikirim tetap seperti semula."
+
+#. module: pb_remote_work
+#. odoo-python
+#: code:addons/pb_remote_work/models/remote_policy.py:0
+msgid ""
+"The company and the country of remote work rules cannot change. To cover "
+"another company or country, add new rules for it."
+msgstr ""
+"Perusahaan dan negara pada aturan kerja jarak jauh tidak bisa diubah. Untuk "
+"perusahaan atau negara lain, tambahkan aturan baru untuknya."
+
+#. module: pb_remote_work
+#. odoo-python
+#: code:addons/pb_remote_work/models/remote_rules.py:0
+msgid "not a working day"
+msgstr "bukan hari kerja"
+
+#. module: pb_remote_work
+#. odoo-python
+#: code:addons/pb_remote_work/models/remote_hr.py:0
+msgid ""
+"%s does not work on these office days, so they are never asked to come in."
+msgstr ""
+"%s tidak bekerja pada hari-hari ke kantor ini, jadi mereka tidak pernah "
+"diminta datang ke kantor."

@@ -1,0 +1,277 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: Payobook 19.0\n"
+"Language: id_ID\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=1; plural=0;\n"
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_studio.js:0
+msgid "All"
+msgstr "Semua"
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_studio.js:0
+msgid "Needs an answer"
+msgstr "Perlu jawaban"
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_studio.js:0
+msgid "Standard"
+msgstr "Standar"
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_studio.js:0
+msgid "Set"
+msgstr "Sudah diatur"
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_studio.js:0
+msgid "Source unknown"
+msgstr "Sumber belum diketahui"
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_studio.js:0
+msgid "Getting ready · %(page)s has %(count)s thing still needed"
+msgstr "Persiapan · %(page)s masih memerlukan %(count)s hal"
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_studio.js:0
+msgid "Getting ready · %(page)s has %(count)s things still needed"
+msgstr "Persiapan · %(page)s masih memerlukan %(count)s hal"
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_studio.js:0
+msgid "Next: %s"
+msgstr "Berikutnya: %s"
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_studio.js:0
+msgid "Not answered in the set-up flow."
+msgstr "Belum dijawab saat penyiapan."
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_studio.js:0
+msgid "Uses the standard choice."
+msgstr "Menggunakan pilihan standar."
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_studio.js:0
+msgid "No source recorded yet."
+msgstr "Sumber belum dicatat."
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_studio.js:0
+msgid "Nothing matches these filters."
+msgstr "Tidak ada yang cocok dengan filter ini."
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/xml/settings_studio.xml:0
+msgid "Filter settings"
+msgstr "Filter pengaturan"
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/xml/settings_studio.xml:0
+msgid "Some settings could not be loaded."
+msgstr "Beberapa pengaturan gagal dimuat."
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/xml/settings_studio.xml:0
+msgid "Try again"
+msgstr "Coba lagi"
+
+#. module: pb_settings
+#. odoo-python
+#: code:addons/pb_settings/models/setting_source.py:0
+msgid "Answered by %(name)s in the set-up form · %(date)s"
+msgstr "Dijawab oleh %(name)s di formulir penyiapan · %(date)s"
+
+#. module: pb_settings
+#. odoo-python
+#: code:addons/pb_settings/models/setting_source.py:0
+msgid "Set by %(name)s · %(date)s"
+msgstr "Diatur oleh %(name)s · %(date)s"
+
+#. module: pb_settings
+#. odoo-python
+#: code:addons/pb_settings/models/setting_source.py:0
+msgid "Standard choice. Nobody has changed it."
+msgstr "Pilihan standar. Belum ada yang mengubahnya."
+
+#. module: pb_settings
+#. odoo-python
+#: code:addons/pb_settings/models/setting_source.py:0
+msgid "Setting source"
+msgstr "Sumber pengaturan"
+
+#. module: pb_settings
+#. odoo-python
+#: code:addons/pb_settings/models/setting_source.py:0
+msgid "Set-up form"
+msgstr "Formulir penyiapan"
+
+#. module: pb_settings
+#. odoo-python
+#: code:addons/pb_settings/models/setting_source.py:0
+msgid "Manual change"
+msgstr "Perubahan manual"
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_studio.js:0
+msgid "How is leave set up?"
+msgstr "Bagaimana cuti diatur?"
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_studio.js:0
+msgid "Kinds, who approves, allowance and holidays — one page."
+msgstr "Jenis cuti, siapa yang menyetujui, jatah dan hari libur — satu halaman."
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/xml/settings_inplace.xml:0
+msgid "Employee phone app"
+msgstr "Aplikasi ponsel karyawan"
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/xml/settings_inplace.xml:0
+msgid "Use the company logo"
+msgstr "Gunakan logo perusahaan"
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/xml/settings_inplace.xml:0
+msgid "Name under the icon"
+msgstr "Nama di bawah ikon"
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/xml/settings_inplace.xml:0
+msgid "Shown under the icon on the employee's phone. Leave empty to use the company name. Keep it short, about 12 letters."
+msgstr "Ditampilkan di bawah ikon di ponsel karyawan. Kosongkan untuk memakai nama perusahaan. Gunakan nama pendek, sekitar 12 huruf."
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/xml/settings_inplace.xml:0
+msgid "Icon picture"
+msgstr "Gambar ikon"
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/xml/settings_inplace.xml:0
+msgid "A square picture, at least 512 by 512. Leave empty to use the company logo."
+msgstr "Gambar persegi, minimal 512 x 512 piksel. Kosongkan untuk memakai logo perusahaan."
+
+#. module: pb_settings
+#. odoo-python
+#: code:addons/pb_settings/models/inplace_settings.py:0
+msgid "This is used for %s, the company of your employee website."
+msgstr "Nama dan gambar ini digunakan untuk %s, perusahaan pemilik situs karyawan Anda."
+
+#. module: pb_settings
+#. odoo-python
+#: code:addons/pb_settings/models/inplace_settings.py:0
+msgid "The employee website is not available."
+msgstr "Situs karyawan tidak tersedia."
+
+#. module: pb_settings
+#. odoo-python
+#: code:addons/pb_settings/models/inplace_settings.py:0
+msgid "Choose a PNG or JPG picture."
+msgstr "Pilih gambar PNG atau JPG."
+
+#. module: pb_settings
+#. odoo-python
+#: code:addons/pb_settings/models/inplace_settings.py:0
+msgid "Check the name and picture and try again."
+msgstr "Periksa nama dan gambar, lalu coba lagi."
+
+#. module: pb_settings
+#. odoo-python
+#: code:addons/pb_settings/models/setup_progress.py:0
+msgid "Only an administrator can change this."
+msgstr "Hanya administrator yang dapat mengubah ini."
+
+#. module: pb_settings
+#. odoo-python
+#: code:addons/pb_settings/models/pb_company_profile.py:0
+msgid "That file is not a picture we can read."
+msgstr "Gambar dalam berkas ini tidak dapat dibaca."
+
+#. module: pb_settings
+#. odoo-python
+#: code:addons/pb_settings/models/pb_company_profile.py:0
+msgid "That picture is too big. Please use one under 4 MB."
+msgstr "Gambar terlalu besar. Gunakan gambar di bawah 4 MB."
+
+#. module: pb_settings
+#. odoo-python
+#: code:addons/pb_settings/models/pb_company_profile.py:0
+msgid "The logo has to be a picture file."
+msgstr "Logo harus berupa berkas gambar."
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_studio.js:0
+msgid "How do you hire?"
+msgstr "Bagaimana proses rekrutmen Anda?"
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_studio.js:0
+msgid "Stages, emails and switches for every role."
+msgstr "Tahapan, email, dan opsi untuk setiap posisi."
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_studio.js:0
+msgid "Stages, forms, countries and what a panel scores."
+msgstr "Tahapan, formulir, negara, dan kriteria penilaian panel."
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_studio.js:0
+msgid "Full screen"
+msgstr "Layar penuh"
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_studio.js:0
+msgid "%(menu)s settings"
+msgstr "Pengaturan %(menu)s"
+
+#. module: pb_settings
+#: model:pb.sidebar.item,name:pb_settings.item_settings
+msgid "Settings"
+msgstr "Pengaturan"
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/workspace_settings.js:0
+msgid "Recruitment"
+msgstr "Rekrutmen"
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/workspace_settings.js:0
+msgid "Assessment and offers"
+msgstr "Penilaian dan penawaran"

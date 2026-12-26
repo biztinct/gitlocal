@@ -1,0 +1,2339 @@
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: Payobook 19.0\n"
+"Report-Msgid-Bugs-To: \n"
+"PO-Revision-Date: 2026-09-23 10:00+1000\n"
+"Last-Translator: Payobook Translation Automation\n"
+"Language-Team: Vietnamese\n"
+"Language: vi_VN\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: \n"
+"Plural-Forms: nplurals=1; plural=0;\n"
+
+# ===================================================================
+#  Quiet board (2026-09-23): numbers line, numbered steps, showing line.
+# ===================================================================
+#. module: pb_pip
+#. odoo-javascript
+#: code:addons/pb_pip/static/src/js/pip_board.js:0
+msgid "%s drifting or at risk"
+msgstr "%s đang chệch hướng hoặc có rủi ro"
+
+#. module: pb_pip
+#. odoo-javascript
+#: code:addons/pb_pip/static/src/js/pip_board.js:0
+msgid "%s plans"
+msgstr "%s kế hoạch"
+
+#. module: pb_pip
+#. odoo-javascript
+#: code:addons/pb_pip/static/src/js/pip_board.js:0
+msgid "1 drifting or at risk"
+msgstr "1 đang chệch hướng hoặc có rủi ro"
+
+#. module: pb_pip
+#. odoo-javascript
+#: code:addons/pb_pip/static/src/js/pip_board.js:0
+msgid "1 plan"
+msgstr "1 kế hoạch"
+
+#. module: pb_pip
+#. odoo-javascript
+#: code:addons/pb_pip/static/src/js/pip_board.js:0
+msgid "A manager asked HR to look"
+msgstr "Quản lý đã nhờ Nhân sự xem xét"
+
+#. module: pb_pip
+#. odoo-javascript
+#: code:addons/pb_pip/static/src/js/pip_board.js:0
+msgid "Asked"
+msgstr "Đã yêu cầu"
+
+#. module: pb_pip
+#. odoo-javascript
+#: code:addons/pb_pip/static/src/js/pip_board.js:0
+#: model:ir.model.fields.selection,name:pb_pip.selection__pb_pip_case__state__evaluation
+msgid "Being evaluated"
+msgstr "Đang được đánh giá"
+
+#. module: pb_pip
+#. odoo-javascript
+#: code:addons/pb_pip/static/src/js/pip_board.js:0
+#: model:ir.model.fields.selection,name:pb_pip.selection__pb_pip_case__state__coaching
+msgid "Coaching"
+msgstr "Kèm cặp"
+
+#. module: pb_pip
+#. odoo-javascript
+#: code:addons/pb_pip/static/src/js/pip_board.js:0
+#: model:ir.model.fields,field_description:pb_pip.field_pb_pip_case__verdict
+msgid "Decision"
+msgstr "Quyết định"
+
+#. module: pb_pip
+#. odoo-javascript
+#. odoo-python
+#: code:addons/pb_pip/models/pb_pip.py:0
+#: code:addons/pb_pip/static/src/js/pip_board.js:0
+msgid "Drifting or at risk"
+msgstr "Chệch hướng hoặc có rủi ro"
+
+#. module: pb_pip
+#. odoo-javascript
+#: code:addons/pb_pip/static/src/js/pip_board.js:0
+msgid "Objectives and regular check-ins"
+msgstr "Mục tiêu và các buổi trao đổi định kỳ"
+
+#. module: pb_pip
+#. odoo-javascript
+#: code:addons/pb_pip/static/src/js/pip_board.js:0
+msgid "Open"
+msgstr "Đang mở"
+
+#. module: pb_pip
+#. odoo-javascript
+#: code:addons/pb_pip/static/src/js/pip_board.js:0
+#: model:ir.model.fields.selection,name:pb_pip.selection__pb_pip_case__state__active
+#: model_terms:ir.ui.view,arch_db:pb_pip.view_pb_pip_case_search
+msgid "Plan running"
+msgstr "Kế hoạch đang chạy"
+
+#. module: pb_pip
+#. odoo-javascript
+#: code:addons/pb_pip/static/src/js/pip_board.js:0
+msgid "Plans running"
+msgstr "Kế hoạch đang chạy"
+
+#. module: pb_pip
+#. odoo-javascript
+#: code:addons/pb_pip/static/src/js/pip_board.js:0
+msgid "Showing %s of %s plans"
+msgstr "Đang hiển thị %s trên %s kế hoạch"
+
+#. module: pb_pip
+#. odoo-javascript
+#: code:addons/pb_pip/static/src/js/pip_board.js:0
+msgid "Showing %s of %s plans at %s"
+msgstr "Đang hiển thị %s trên %s kế hoạch ở bước %s"
+
+#. module: pb_pip
+#. odoo-javascript
+#: code:addons/pb_pip/static/src/js/pip_board.js:0
+msgid "Showing all %s closed plans"
+msgstr "Đang hiển thị tất cả %s kế hoạch đã đóng"
+
+#. module: pb_pip
+#. odoo-javascript
+#: code:addons/pb_pip/static/src/js/pip_board.js:0
+msgid "Showing all %s plans · press a step or a number to narrow it"
+msgstr ""
+"Đang hiển thị tất cả %s kế hoạch · bấm một bước hoặc một con số để thu hẹp"
+
+#. module: pb_pip
+#. odoo-javascript
+#: code:addons/pb_pip/static/src/js/pip_board.js:0
+msgid "Showing all 1 closed plan"
+msgstr "Đang hiển thị 1 kế hoạch đã đóng"
+
+#. module: pb_pip
+#. odoo-javascript
+#: code:addons/pb_pip/static/src/js/pip_board.js:0
+msgid "Showing all 1 plan · press a step or a number to narrow it"
+msgstr "Đang hiển thị 1 kế hoạch · bấm một bước hoặc một con số để thu hẹp"
+
+#. module: pb_pip
+#. odoo-javascript
+#: code:addons/pb_pip/static/src/js/pip_board.js:0
+msgid "Showing no closed plans yet"
+msgstr "Chưa có kế hoạch nào đã đóng"
+
+#. module: pb_pip
+#. odoo-javascript
+#: code:addons/pb_pip/static/src/js/pip_board.js:0
+msgid "Showing no plans yet"
+msgstr "Chưa có kế hoạch nào"
+
+#. module: pb_pip
+#. odoo-javascript
+#: code:addons/pb_pip/static/src/js/pip_board.js:0
+msgid "Still a conversation"
+msgstr "Vẫn đang trao đổi"
+
+#. module: pb_pip
+#. odoo-javascript
+#. odoo-python
+#: code:addons/pb_pip/models/pb_pip.py:0
+#: code:addons/pb_pip/static/src/js/pip_board.js:0
+#: model_terms:ir.ui.view,arch_db:pb_pip.view_pb_pip_case_search
+msgid "Waiting on a decision"
+msgstr "Đang chờ quyết định"
+
+#. module: pb_pip
+#. odoo-javascript
+#: code:addons/pb_pip/static/src/xml/pip_board.xml:0
+msgid "Show all"
+msgstr "Hiện tất cả"
+
+# ===================================================================
+#  Quiet board (2026-09-23): numbers line, numbered steps, showing line.
+# ===================================================================
+# ===================================================================
+#  Quiet board (2026-09-23): numbers line, numbered steps, showing line.
+# ===================================================================
+#. module: pb_pip
+#. odoo-javascript
+#: code:addons/pb_pip/static/src/js/pip_palette.js:0
+#: code:addons/pb_pip/static/src/xml/pip_board.xml:0
+#: model:ir.actions.act_window,name:pb_pip.action_pb_pip_case
+#: model_terms:ir.ui.view,arch_db:pb_pip.view_pb_pip_case_list
+#: model_terms:ir.ui.view,arch_db:pb_pip.view_pb_pip_case_search
+msgid "Growth plans"
+msgstr "Kế hoạch phát triển"
+
+#. module: pb_pip
+#. odoo-javascript
+#: code:addons/pb_pip/static/src/xml/pip_board.xml:0
+msgid "Run today's checks"
+msgstr "Chạy kiểm tra hôm nay"
+
+#. module: pb_pip
+#. odoo-javascript
+#: code:addons/pb_pip/static/src/xml/pip_board.xml:0
+#: model:ir.model.fields,field_description:pb_pip.field_pb_pip_objective__name
+msgid "What has to change"
+msgstr "Điều cần thay đổi"
+
+#. module: pb_pip
+#. odoo-javascript
+#: code:addons/pb_pip/static/src/js/pip_board.js:0
+#: model:ir.model.fields,field_description:pb_pip.field_pb_pip_case__on_track_count
+#: model:ir.model.fields.selection,name:pb_pip.selection__pb_pip_objective__status__on_track
+msgid "On track"
+msgstr "Đúng hướng"
+
+#. module: pb_pip
+#. odoo-javascript
+#: code:addons/pb_pip/static/src/js/pip_board.js:0
+#: model:ir.model.fields,field_description:pb_pip.field_pb_pip_case__at_risk_count
+#: model:ir.model.fields.selection,name:pb_pip.selection__pb_pip_objective__status__at_risk
+msgid "At risk"
+msgstr "Có rủi ro"
+
+#. module: pb_pip
+#. odoo-javascript
+#: code:addons/pb_pip/static/src/js/pip_board.js:0
+#: model:ir.model.fields.selection,name:pb_pip.selection__pb_pip_objective__status__met
+msgid "Met"
+msgstr "Đạt"
+
+#. module: pb_pip
+#. odoo-javascript
+#: code:addons/pb_pip/static/src/js/pip_board.js:0
+#: model:ir.model.fields.selection,name:pb_pip.selection__pb_pip_objective__status__not_met
+msgid "Not met"
+msgstr "Không đạt"
+
+#. module: pb_pip
+#. odoo-javascript
+#: code:addons/pb_pip/static/src/xml/pip_request.xml:0
+msgid "Ask HR about someone in your team"
+msgstr "Hỏi nhân sự về một người trong nhóm của bạn"
+
+#. module: pb_pip
+#. odoo-javascript
+#: code:addons/pb_pip/static/src/js/pip_palette.js:0
+#: model:ir.actions.client,name:pb_pip.action_pb_pip_request
+msgid "Ask HR about someone in my team"
+msgstr "Hỏi bộ phận nhân sự về một người trong nhóm của tôi"
+
+#. module: pb_pip
+#. odoo-javascript
+#: code:addons/pb_pip/static/src/js/pip_palette.js:0
+msgid "All growth plans"
+msgstr "Tất cả kế hoạch phát triển"
+
+#. module: pb_pip
+#. odoo-javascript
+#: code:addons/pb_pip/static/src/js/pip_palette.js:0
+#: model:ir.actions.act_window,name:pb_pip.action_pb_pip_template
+#: model_terms:ir.ui.view,arch_db:pb_pip.view_pb_pip_template_list
+msgid "Growth plan templates"
+msgstr "Mẫu kế hoạch phát triển"
+
+#. module: pb_pip
+#. odoo-javascript
+#: code:addons/pb_pip/static/src/js/pip_palette.js:0
+msgid "Talent"
+msgstr "Nhân tài"
+
+#. module: pb_pip
+#. odoo-javascript
+#: code:addons/pb_pip/static/src/js/pip_palette.js:0
+msgid "Growth"
+msgstr "Phát triển"
+
+#. module: pb_pip
+#. odoo-python
+#: code:addons/pb_pip/models/pb_pip.py:0
+msgid "A running plan whose end date has passed."
+msgstr "Kế hoạch đang chạy đã qua ngày kết thúc."
+
+#. module: pb_pip
+#. odoo-python
+#: code:addons/pb_pip/models/pb_pip.py:0
+msgid "Asked by"
+msgstr "Người đề nghị"
+
+#. module: pb_pip
+#. odoo-python
+#: code:addons/pb_pip/models/pb_pip.py:0
+msgid "Asked most recently"
+msgstr "Đề nghị gần đây nhất trước"
+
+#. module: pb_pip
+#. odoo-python
+#: code:addons/pb_pip/models/pb_pip.py:0
+msgid "Check-in rhythm"
+msgstr "Nhịp trao đổi"
+
+#. module: pb_pip
+#. odoo-python
+#: code:addons/pb_pip/models/pb_pip.py:0
+msgid "Closed plans"
+msgstr "Kế hoạch đã đóng"
+
+#. module: pb_pip
+#. odoo-python
+#: code:addons/pb_pip/models/pb_pip.py:0
+#: model:ir.model.fields,field_description:pb_pip.field_pb_pip_case__company_id
+#: model:ir.model.fields,field_description:pb_pip.field_pb_pip_objective__company_id
+#: model:ir.model.fields,field_description:pb_pip.field_pb_pip_template__company_id
+msgid "Company"
+msgstr "Công ty"
+
+#. module: pb_pip
+#. odoo-python
+#: code:addons/pb_pip/models/pb_pip.py:0
+msgid "Department"
+msgstr "Phòng ban"
+
+#. module: pb_pip
+#. odoo-python
+#: code:addons/pb_pip/models/pb_pip.py:0
+msgid "Ending soonest first"
+msgstr "Sắp kết thúc trước"
+
+#. module: pb_pip
+#. odoo-python
+#: code:addons/pb_pip/models/pb_pip.py:0
+msgid "Ending within 7 days"
+msgstr "Kết thúc trong 7 ngày"
+
+#. module: pb_pip
+#. odoo-javascript
+#. odoo-python
+#: code:addons/pb_pip/models/pb_pip.py:0
+#: code:addons/pb_pip/static/src/xml/pip_board.xml:0
+msgid "HR"
+msgstr "Nhân sự"
+
+#. module: pb_pip
+#. odoo-javascript
+#. odoo-python
+#: code:addons/pb_pip/models/pb_pip.py:0
+#: code:addons/pb_pip/static/src/xml/pip_board.xml:0
+#: model:ir.model.fields,field_description:pb_pip.field_pb_pip_case__hr_owner_user_id
+#: model_terms:ir.ui.view,arch_db:pb_pip.view_pb_pip_case_search
+msgid "HR owner"
+msgstr "Người phụ trách nhân sự"
+
+#. module: pb_pip
+#. odoo-javascript
+#: code:addons/pb_pip/static/src/xml/pip_board.xml:0
+msgid "Loading the plans"
+msgstr "Đang tải các kế hoạch"
+
+#. module: pb_pip
+#. odoo-javascript
+#: code:addons/pb_pip/static/src/xml/pip_board.xml:0
+msgid "Loading…"
+msgstr "Đang tải…"
+
+#. module: pb_pip
+#. odoo-python
+#: code:addons/pb_pip/models/pb_pip.py:0
+msgid "No department"
+msgstr "Chưa có phòng ban"
+
+#. module: pb_pip
+#. odoo-python
+#: code:addons/pb_pip/models/pb_pip.py:0
+msgid "No end date yet"
+msgstr "Chưa có ngày kết thúc"
+
+#. module: pb_pip
+#. odoo-javascript
+#: code:addons/pb_pip/static/src/xml/pip_board.xml:0
+msgid "No plans match these filters"
+msgstr "Không có kế hoạch nào khớp với các bộ lọc này"
+
+#. module: pb_pip
+#. odoo-python
+#: code:addons/pb_pip/models/pb_pip.py:0
+msgid "No template"
+msgstr "Không có mẫu"
+
+#. module: pb_pip
+#. odoo-javascript
+#: code:addons/pb_pip/static/src/xml/pip_board.xml:0
+msgid "Nobody is on a growth plan"
+msgstr "Không ai đang trong kế hoạch phát triển"
+
+#. module: pb_pip
+#. odoo-python
+#: code:addons/pb_pip/models/pb_pip.py:0
+msgid "Nobody yet"
+msgstr "Chưa có ai"
+
+#. module: pb_pip
+#. odoo-python
+#: code:addons/pb_pip/models/pb_pip.py:0
+msgid "Not decided yet"
+msgstr "Chưa quyết định"
+
+#. module: pb_pip
+#. odoo-python
+#: code:addons/pb_pip/models/pb_pip.py:0
+msgid "Not opened yet"
+msgstr "Chưa mở"
+
+#. module: pb_pip
+#. odoo-python
+#: code:addons/pb_pip/models/pb_pip.py:0
+msgid "Not started yet"
+msgstr "Chưa bắt đầu"
+
+#. module: pb_pip
+#. odoo-python
+#: code:addons/pb_pip/models/pb_pip.py:0
+msgid "Not yet seen"
+msgstr "Chưa xem"
+
+#. module: pb_pip
+#. odoo-javascript
+#: code:addons/pb_pip/static/src/xml/pip_board.xml:0
+msgid "Nothing has been closed yet"
+msgstr "Chưa có kế hoạch nào được đóng"
+
+#. module: pb_pip
+#. odoo-javascript
+#: code:addons/pb_pip/static/src/xml/pip_board.xml:0
+msgid "Nothing matches “"
+msgstr "Không có kết quả nào khớp với “"
+
+#. module: pb_pip
+#. odoo-python
+#: code:addons/pb_pip/models/pb_pip.py:0
+msgid "On track or closed"
+msgstr "Đúng hướng hoặc đã đóng"
+
+#. module: pb_pip
+#. odoo-python
+#: code:addons/pb_pip/models/pb_pip.py:0
+msgid "Open plans"
+msgstr "Kế hoạch đang mở"
+
+#. module: pb_pip
+#. odoo-python
+#: code:addons/pb_pip/models/pb_pip.py:0
+msgid "Outcome"
+msgstr "Kết quả"
+
+#. module: pb_pip
+#. odoo-python
+#: code:addons/pb_pip/models/pb_pip.py:0
+msgid "Past its end date"
+msgstr "Quá ngày kết thúc"
+
+#. module: pb_pip
+#. odoo-python
+#: code:addons/pb_pip/models/pb_pip.py:0
+msgid "Past its end date, still running"
+msgstr "Quá ngày kết thúc, vẫn đang chạy"
+
+#. module: pb_pip
+#. odoo-python
+#: code:addons/pb_pip/models/pb_pip.py:0
+#: model:ir.model.fields,field_description:pb_pip.field_pb_pip_case__end_date
+msgid "Plan ends"
+msgstr "Kế hoạch kết thúc"
+
+#. module: pb_pip
+#. odoo-python
+#: code:addons/pb_pip/models/pb_pip.py:0
+#: model:ir.model.fields,field_description:pb_pip.field_pb_pip_case__start_date
+msgid "Plan starts"
+msgstr "Kế hoạch bắt đầu"
+
+#. module: pb_pip
+#. odoo-python
+#: code:addons/pb_pip/models/pb_pip.py:0
+msgid "Plan template"
+msgstr "Mẫu kế hoạch"
+
+#. module: pb_pip
+#. odoo-javascript
+#: code:addons/pb_pip/static/src/xml/pip_board.xml:0
+msgid ""
+"Plans that have been completed, closed in coaching or\n"
+"               closed because the person left will show up here."
+msgstr ""
+"Các kế hoạch đã hoàn thành, đã đóng ở giai đoạn hướng dẫn hoặc đã đóng vì "
+"người đó nghỉ việc sẽ hiện ở đây."
+
+#. module: pb_pip
+#. odoo-javascript
+#: code:addons/pb_pip/static/src/xml/pip_board.xml:0
+msgid "Read the board again"
+msgstr "Đọc lại bảng"
+
+#. module: pb_pip
+#. odoo-javascript
+#: code:addons/pb_pip/static/src/xml/pip_board.xml:0
+msgid "Remove a filter above, or start again from the open plans."
+msgstr ""
+"Bỏ bớt một bộ lọc phía trên, hoặc bắt đầu lại từ các kế hoạch đang mở."
+
+#. module: pb_pip
+#. odoo-javascript
+#: code:addons/pb_pip/static/src/js/pip_board.js:0
+msgid "Search by name, template or reason…"
+msgstr "Tìm theo tên, mẫu kế hoạch hoặc lý do…"
+
+#. module: pb_pip
+#. odoo-python
+#: code:addons/pb_pip/models/pb_pip.py:0
+msgid "Seen by the person"
+msgstr "Người được hỗ trợ đã xem"
+
+#. module: pb_pip
+#. odoo-javascript
+#: code:addons/pb_pip/static/src/xml/pip_board.xml:0
+msgid "Show"
+msgstr "Hiện thêm"
+
+#. module: pb_pip
+#. odoo-javascript
+#: code:addons/pb_pip/static/src/xml/pip_board.xml:0
+msgid "Show the open plans"
+msgstr "Hiện các kế hoạch đang mở"
+
+#. module: pb_pip
+#. odoo-python
+#: code:addons/pb_pip/models/pb_pip.py:0
+msgid "Stage"
+msgstr "Giai đoạn"
+
+#. module: pb_pip
+#. odoo-python
+#: code:addons/pb_pip/models/pb_pip.py:0
+msgid "Started most recently"
+msgstr "Bắt đầu gần đây nhất trước"
+
+#. module: pb_pip
+#: model:ir.model.fields,field_description:pb_pip.field_pb_pip_case__state
+#: model_terms:ir.ui.view,arch_db:pb_pip.view_pb_pip_case_search
+msgid "Status"
+msgstr "Trạng thái"
+
+#. module: pb_pip
+#. odoo-javascript
+#: code:addons/pb_pip/static/src/xml/pip_board.xml:0
+msgid "The connection may have dropped. Your filters are kept."
+msgstr "Có thể kết nối đã bị gián đoạn. Bộ lọc của bạn vẫn được giữ nguyên."
+
+#. module: pb_pip
+#. odoo-javascript
+#: code:addons/pb_pip/static/src/xml/pip_board.xml:0
+msgid "The plans could not load"
+msgstr "Không tải được các kế hoạch"
+
+#. module: pb_pip
+#. odoo-javascript
+#: code:addons/pb_pip/static/src/js/pip_board.js:0
+msgid "The plans could not load. Check your connection, then press Try again."
+msgstr "Không tải được các kế hoạch. Hãy kiểm tra kết nối rồi bấm Thử lại."
+
+#. module: pb_pip
+#. odoo-javascript
+#. odoo-python
+#: code:addons/pb_pip/models/pb_pip.py:0
+#: code:addons/pb_pip/static/src/xml/pip_board.xml:0
+msgid "They have read it"
+msgstr "Họ đã đọc"
+
+#. module: pb_pip
+#. odoo-javascript
+#: code:addons/pb_pip/static/src/xml/pip_board.xml:0
+msgid ""
+"This starts when a line manager asks HR\n"
+"               to look at how somebody is getting on — there is a row in the\n"
+"               command bar for it. The first thing that happens is a\n"
+"               conversation and a written coaching note, not a letter, and most\n"
+"               of them should end there. Nothing is written to anybody's record\n"
+"               until somebody presses \"Start the plan\"."
+msgstr ""
+"Việc này bắt đầu khi quản lý trực tiếp nhờ nhân sự xem xét tình hình của một"
+" người — có một dòng trên thanh lệnh để làm việc đó. Việc đầu tiên là một "
+"buổi trao đổi và ghi chú hướng dẫn bằng văn bản, không phải một lá thư, và "
+"phần lớn sẽ dừng ở đó. Không có gì được ghi vào hồ sơ của ai cho đến khi có "
+"người bấm \"Bắt đầu kế hoạch\"."
+
+#. module: pb_pip
+#. odoo-javascript
+#: code:addons/pb_pip/static/src/xml/pip_board.xml:0
+msgid "Where it is"
+msgstr "Đang ở bước nào"
+
+#. module: pb_pip
+#. odoo-python
+#: code:addons/pb_pip/models/pb_pip.py:0
+msgid "Within its dates"
+msgstr "Trong thời hạn"
+
+#. module: pb_pip
+#. odoo-python
+#: code:addons/pb_pip/models/pb_pip.py:0
+msgid "closed"
+msgstr "đã đóng"
+
+#. module: pb_pip
+#. odoo-javascript
+#: code:addons/pb_pip/static/src/js/pip_board.js:0
+#: code:addons/pb_pip/static/src/xml/pip_board.xml:0
+msgid "of"
+msgstr "trên"
+
+#. module: pb_pip
+#. odoo-javascript
+#: code:addons/pb_pip/static/src/js/pip_board.js:0
+msgid "plans"
+msgstr "kế hoạch"
+
+#. module: pb_pip
+#. odoo-javascript
+#: code:addons/pb_pip/static/src/xml/pip_board.xml:0
+msgid "”. Check the spelling, or search by a template or a reason."
+msgstr "”. Hãy kiểm tra chính tả, hoặc tìm theo mẫu kế hoạch hoặc lý do."
+
+#. module: pb_pip
+#. odoo-python
+#: code:addons/pb_pip/models/pb_pip.py:0
+msgid "Needs attention"
+msgstr "Cần chú ý"
+
+#. module: pb_pip
+#: model:ir.model.fields.selection,name:pb_pip.selection__pb_pip_case__state__terminated
+msgid "Closed — left the company"
+msgstr "Đã đóng — đã rời công ty"
+
+#. module: pb_pip
+#. odoo-javascript
+#: code:addons/pb_pip/static/src/xml/pip_board.xml:0
+#: model:ir.model.fields.selection,name:pb_pip.selection__pb_pip_case__state__passed
+#: model:ir.model.fields.selection,name:pb_pip.selection__pb_pip_case__verdict__pass
+msgid "Completed successfully"
+msgstr "Hoàn thành tốt"
+
+#. module: pb_pip
+#: model:ir.model.fields.selection,name:pb_pip.selection__pb_pip_case__checkin_freq__biweekly
+#: model:ir.model.fields.selection,name:pb_pip.selection__pb_pip_template__checkin_freq__biweekly
+msgid "Every two weeks"
+msgstr "Hai tuần một lần"
+
+#. module: pb_pip
+#: model:ir.model.fields.selection,name:pb_pip.selection__pb_pip_case__checkin_freq__weekly
+#: model:ir.model.fields.selection,name:pb_pip.selection__pb_pip_template__checkin_freq__weekly
+msgid "Every week"
+msgstr "Hằng tuần"
+
+#. module: pb_pip
+#: model:ir.model.fields.selection,name:pb_pip.selection__pb_pip_case__state__failed
+#: model:ir.model.fields.selection,name:pb_pip.selection__pb_pip_case__verdict__fail
+msgid "Not successful"
+msgstr "Không đạt"
+
+#. module: pb_pip
+#: model:ir.model.fields.selection,name:pb_pip.selection__pb_pip_case__state__requested
+msgid "Requested"
+msgstr "Đã đề nghị"
+
+#. module: pb_pip
+#: model_terms:ir.ui.view,arch_db:pb_pip.portal_my_growth
+#: model_terms:ir.ui.view,arch_db:pb_pip.portal_breadcrumbs_growth
+#: model_terms:ir.ui.view,arch_db:pb_pip.portal_my_home_growth
+msgid "My Growth Plan"
+msgstr "Kế hoạch phát triển của tôi"
+
+#. module: pb_pip
+#. odoo-javascript
+#: code:addons/pb_pip/static/src/xml/pip_board.xml:0
+msgid "% of the time has gone"
+msgstr "% thời gian đã trôi qua"
+
+#. module: pb_pip
+#. odoo-python
+#: code:addons/pb_pip/models/pip_case.py:0
+msgid "%(count)s go in the diary, %(who)s and their manager in each one."
+msgstr "%(count)s ghi vào nhật ký, %(who)s và người quản lý của họ trong mỗi người."
+
+#. module: pb_pip
+#. odoo-python
+#: code:addons/pb_pip/models/pip_case.py:0
+msgid "%(count)s were taken out of the diary because %(why)s."
+msgstr "%(count)s đã bị xóa khỏi nhật ký vì %(why)s."
+
+#. module: pb_pip
+#. odoo-javascript
+#: code:addons/pb_pip/static/src/js/pip_board.js:0
+msgid "%(missed)s flagged as missed, %(due)s past their end date."
+msgstr "%(missed)s được gắn cờ là bị bỏ lỡ, %(due)s đã qua ngày kết thúc."
+
+#. module: pb_pip
+#. odoo-python
+#: code:addons/pb_pip/models/pip_objective.py:0
+msgid "%(what)s moved from %(was)s to %(now)s."
+msgstr "%(what)s đã chuyển từ %(was)s sang %(now)s."
+
+#. module: pb_pip
+#. odoo-python
+#: code:addons/pb_pip/models/pip_case.py:0
+msgid "%(who)s asked HR to look at this."
+msgstr "%(who)s đã yêu cầu bộ phận nhân sự xem xét vấn đề này."
+
+#. module: pb_pip
+#. odoo-python
+#: code:addons/pb_pip/models/pip_case.py:0
+msgid "%(who)s has read the plan and acknowledged it."
+msgstr "%(who)s đã đọc kế hoạch và ghi nhận."
+
+#. module: pb_pip
+#. odoo-python
+#: code:addons/pb_pip/models/pip_case.py:0
+msgid "%(who)s in HR has taken this up. Nothing has been written to %(person)s — this is a conversation, not a plan."
+msgstr "%(who)s trong bộ phận nhân sự đã giải quyết vấn đề này. Chưa có gì được viết cho %(person)s - đây là một cuộc trò chuyện, không phải một kế hoạch."
+
+#. module: pb_pip
+#. odoo-python
+#: code:addons/pb_pip/models/pip_automation.py:0
+msgid "%(who)s's plan ran to %(when)s. Ask their manager how it went, then decide."
+msgstr "Kế hoạch của %(who)s đã đạt đến %(when)s. Hãy hỏi người quản lý của họ xem mọi chuyện diễn ra như thế nào rồi quyết định."
+
+#. module: pb_pip
+#. odoo-python
+#: code:addons/pb_pip/models/pip_case.py:0
+msgid "%s comes off the plan. It is recorded as completed successfully."
+msgstr "%s nằm ngoài kế hoạch. Nó được ghi là đã hoàn thành thành công."
+
+#. module: pb_pip
+#. odoo-python
+#: code:addons/pb_pip/models/pb_pip.py:0
+msgid "%s days left"
+msgstr "Còn %s ngày"
+
+#. module: pb_pip
+#. odoo-python
+#: code:addons/pb_pip/models/pip_case.py:0
+msgid "%s is emailed and can read the plan on their own page, where they are asked to acknowledge it."
+msgstr "%s được gửi qua email và có thể đọc kế hoạch trên trang riêng của họ, nơi họ được yêu cầu xác nhận nó."
+
+#. module: pb_pip
+#. odoo-python
+#: code:addons/pb_pip/models/pip_case.py:0
+msgid "%s is recorded as not having completed the plan."
+msgstr "%s được ghi là chưa hoàn thành kế hoạch."
+
+#. module: pb_pip
+#. odoo-python
+#: code:addons/pb_pip/models/pb_pip.py:0
+msgid "%s weeks left"
+msgstr "%s còn tuần"
+
+#. module: pb_pip
+#. odoo-python
+#: code:addons/pb_pip/models/pip_case.py:0
+msgid "%s — growth plan"
+msgstr "%s — kế hoạch tăng trưởng"
+
+#. module: pb_pip
+#. odoo-javascript
+#: code:addons/pb_pip/static/src/xml/pip_board.xml:0
+msgid "'s plan"
+msgstr "kế hoạch của"
+
+#. module: pb_pip
+#. odoo-javascript
+#: code:addons/pb_pip/static/src/xml/pip_request.xml:0
+msgid ",\n            so what you wrote has been added to it rather than starting a\n            second one. HR will come back to you."
+msgstr ", vì vậy những gì bạn viết đã được thêm vào thay vì bắt đầu phần thứ hai. HR sẽ quay lại với bạn."
+
+#. module: pb_pip
+#: model_terms:ir.ui.view,arch_db:pb_pip.portal_my_growth
+msgid ", for\n              as long as the plan runs. These are for support as much as for\n              review — if something on the plan turns out to be unrealistic,\n              that is the place to say so and it can be changed."
+msgstr ", miễn là kế hoạch vẫn tiếp tục. Những điều này nhằm mục đích hỗ trợ cũng như để xem xét - nếu điều gì đó trong kế hoạch trở nên không thực tế thì đó là nơi để nói như vậy và nó có thể được thay đổi."
+
+#. module: pb_pip
+#: model_terms:ir.ui.view,arch_db:pb_pip.portal_my_growth
+msgid ". Nothing\n              further is needed from you here — the rest happens in the\n              conversations."
+msgstr ". Ở đây bạn không cần thêm gì nữa - phần còn lại diễn ra trong các cuộc trò chuyện."
+
+#. module: pb_pip
+#: model_terms:ir.ui.view,arch_db:pb_pip.portal_my_growth
+msgid ". This\n                  is everything that was agreed, in one place, so nothing about\n                  it has to be remembered."
+msgstr ". Đây là tất cả mọi thứ đã được đồng ý, ở một nơi, vì vậy không cần phải ghi nhớ điều gì về nó."
+
+#. module: pb_pip
+#. odoo-javascript
+#: code:addons/pb_pip/static/src/js/pip_board.js:0
+msgid "1 objective"
+msgstr "1 mục tiêu"
+
+#. module: pb_pip
+#. odoo-python
+#: code:addons/pb_pip/models/pip_case.py:0
+msgid "A letter setting out the plan is prepared and filed with their documents."
+msgstr "Một lá thư vạch ra kế hoạch được chuẩn bị và nộp cùng với các tài liệu của họ."
+
+#. module: pb_pip
+#. odoo-javascript
+#: code:addons/pb_pip/static/src/js/pip_board.js:0
+msgid "A manager can no longer see the request they raised."
+msgstr "Người quản lý không thể nhìn thấy yêu cầu mà họ đưa ra nữa."
+
+#. module: pb_pip
+#. odoo-javascript
+#: code:addons/pb_pip/static/src/js/pip_board.js:0
+msgid "A manager can see the request they raised."
+msgstr "Người quản lý có thể thấy yêu cầu mà họ đưa ra."
+
+#. module: pb_pip
+#. odoo-python
+#: code:addons/pb_pip/models/pip_case.py:0
+msgid "A plan is evaluated once it is running — this one is at \"%(where)s\"."
+msgstr "Một kế hoạch được đánh giá khi nó đang chạy — kế hoạch này có giá trị \"%(where)s\"."
+
+#. module: pb_pip
+#. odoo-python
+#: code:addons/pb_pip/models/pip_template.py:0
+msgid "A plan runs between one and twenty-six weeks. Anything longer is not a plan, it is a performance review."
+msgstr "Một kế hoạch kéo dài từ một đến hai mươi sáu tuần. Bất cứ điều gì dài hơn không phải là một kế hoạch mà là một bản đánh giá hiệu suất."
+
+#. module: pb_pip
+#. odoo-python
+#: code:addons/pb_pip/models/pip_objective.py:0
+msgid "A weight is one or more."
+msgstr "Trọng lượng là một hoặc nhiều."
+
+#. module: pb_pip
+#. odoo-javascript
+#: code:addons/pb_pip/static/src/xml/pip_board.xml:0
+msgid "Add it"
+msgstr "Thêm"
+
+#. module: pb_pip
+#. odoo-javascript
+#: code:addons/pb_pip/static/src/xml/pip_board.xml:0
+msgid "Add one"
+msgstr "Thêm mới"
+
+#. module: pb_pip
+#. odoo-javascript
+#: code:addons/pb_pip/static/src/xml/pip_board.xml:0
+msgid "All plans"
+msgstr "Tất cả các kế hoạch"
+
+#. module: pb_pip
+#. odoo-python
+#: code:addons/pb_pip/models/pip_case.py:0
+msgid "An exit is only ever started from a plan that was not completed."
+msgstr "Bạn chỉ có thể bắt đầu thủ tục nghỉ việc từ một kế hoạch chưa hoàn thành."
+
+#. module: pb_pip
+#. odoo-python
+#: code:addons/pb_pip/models/pip_objective.py:0
+msgid "An objective"
+msgstr "Một mục tiêu"
+
+#. module: pb_pip
+#. odoo-python
+#: code:addons/pb_pip/models/pb_pip.py:0
+msgid "An objective cannot be taken off a plan that is already running — the person has been told what it says. Mark it \"met\" or \"not met\" instead."
+msgstr "Không thể loại bỏ một mục tiêu khỏi một kế hoạch đang chạy - người đó đã được thông báo những gì nó nói. Thay vào đó hãy đánh dấu là \"đã gặp\" hoặc \"không gặp\"."
+
+#. module: pb_pip
+#. odoo-python
+#: code:addons/pb_pip/models/pip_case.py:0
+msgid "Any check-ins still in the diary are taken back out."
+msgstr "Mọi thông tin đăng ký vẫn còn trong nhật ký sẽ được lấy ra."
+
+#. module: pb_pip
+#. odoo-javascript
+#: code:addons/pb_pip/static/src/xml/pip_request.xml:0
+msgid "Ask about somebody else"
+msgstr "Hỏi về người khác"
+
+#. module: pb_pip
+#. odoo-javascript
+#: code:addons/pb_pip/static/src/xml/pip_board.xml:0
+msgid "Ask their manager"
+msgstr "Hỏi người quản lý của họ"
+
+#. module: pb_pip
+#. odoo-javascript
+#: code:addons/pb_pip/static/src/xml/pip_board.xml:0
+msgid "Asked for by"
+msgstr "Người đề xuất"
+
+#. module: pb_pip
+#. odoo-javascript
+#: code:addons/pb_pip/static/src/xml/pip_board.xml:0
+msgid "Back"
+msgstr "Quay lại"
+
+#. module: pb_pip
+#. odoo-javascript
+#: code:addons/pb_pip/static/src/xml/pip_board.xml:0
+msgid "Cancel"
+msgstr "Huỷ"
+
+#. module: pb_pip
+#. odoo-python
+#: code:addons/pb_pip/models/pb_pip.py:0
+msgid "Changing who can see growth plans is for the head of HR."
+msgstr "Việc thay đổi người có thể xem kế hoạch tăng trưởng là việc của người đứng đầu bộ phận nhân sự."
+
+#. module: pb_pip
+#. odoo-python
+#: code:addons/pb_pip/models/pip_case.py:0
+msgid "Choose one of the two outcomes."
+msgstr "Chọn một trong hai kết quả."
+
+#. module: pb_pip
+#. odoo-python
+#: code:addons/pb_pip/models/pip_case.py:0
+msgid "Choose the person this is about first."
+msgstr "Hãy chọn người mà bài viết này nói đến trước tiên."
+
+#. module: pb_pip
+#. odoo-javascript
+#: code:addons/pb_pip/static/src/js/pip_request.js:0
+msgid "Choose who this is about first."
+msgstr "Đầu tiên hãy chọn xem đây là về ai."
+
+#. module: pb_pip
+#. odoo-javascript
+#: code:addons/pb_pip/static/src/xml/pip_board.xml:0
+msgid "Close it here, with no formal plan and nothing filed"
+msgstr "Đóng nó ở đây, không có kế hoạch chính thức và không có gì được nộp"
+
+#. module: pb_pip
+#. odoo-python
+#: code:addons/pb_pip/models/pip_case.py:0
+msgid "Closed at the coaching stage — no formal plan was needed. Nothing was written to their record and nothing was filed."
+msgstr "Kết thúc ở giai đoạn huấn luyện - không cần kế hoạch chính thức. Không có gì được ghi vào hồ sơ của họ và không có gì được nộp."
+
+#. module: pb_pip
+#. odoo-python
+#: code:addons/pb_pip/models/pip_case.py:0
+msgid "Closed because %(who)s is leaving the company. %(why)s"
+msgstr "Đóng cửa vì %(who)s sắp rời công ty. %(why)s"
+
+#. module: pb_pip
+#. odoo-python
+#: code:addons/pb_pip/models/pip_case.py:0
+msgid "Closed because they are leaving the company."
+msgstr "Đóng cửa vì họ sắp rời khỏi công ty."
+
+#. module: pb_pip
+#. odoo-javascript
+#: code:addons/pb_pip/static/src/js/pip_board.js:0
+msgid "Closed. Nothing was written to their record and nothing was filed — which is the best outcome this screen has."
+msgstr "Đã đóng cửa. Không có gì được ghi vào hồ sơ của họ và không có gì được nộp - đó là kết quả tốt nhất mà màn hình này có được."
+
+#. module: pb_pip
+#. odoo-javascript
+#: code:addons/pb_pip/static/src/xml/pip_board.xml:0
+msgid "Coaching first, then a plan with dates on it —\n                 and a decision somebody actually makes."
+msgstr "Đầu tiên là huấn luyện, sau đó là một kế hoạch có ghi ngày tháng - và một quyết định thực sự mà ai đó đưa ra."
+
+#. module: pb_pip
+#. odoo-javascript
+#: code:addons/pb_pip/static/src/js/pip_board.js:0
+msgid "Conversations are not happening — "
+msgstr "Cuộc trò chuyện không diễn ra - "
+
+#. module: pb_pip
+#. odoo-javascript
+#: code:addons/pb_pip/static/src/js/pip_board.js:0
+msgid "Conversations happening — "
+msgstr "Cuộc trò chuyện đang diễn ra - "
+
+#. module: pb_pip
+#. odoo-javascript
+#: code:addons/pb_pip/static/src/xml/pip_board.xml:0
+msgid "Decide"
+msgstr "Quyết định"
+
+#. module: pb_pip
+#. odoo-javascript
+#: code:addons/pb_pip/static/src/js/pip_board.js:0
+msgid "Decided"
+msgstr "Đã quyết định"
+
+#. module: pb_pip
+#. odoo-javascript
+#: code:addons/pb_pip/static/src/xml/pip_board.xml:0
+msgid "Deciding about"
+msgstr "Quyết định về"
+
+#. module: pb_pip
+#. odoo-python
+#: code:addons/pb_pip/models/pip_case.py:0
+msgid "Decision: %(what)s.%(note)s"
+msgstr "Quyết định: %(what)s.%(note)s"
+
+#. module: pb_pip
+#. odoo-javascript
+#: code:addons/pb_pip/static/src/xml/pip_board.xml:0
+msgid "Done"
+msgstr "Đã xong"
+
+#. module: pb_pip
+#: model_terms:ir.ui.view,arch_db:pb_pip.portal_my_growth
+msgid "Download my plan"
+msgstr "Tải xuống kế hoạch của tôi"
+
+#. module: pb_pip
+#: model_terms:ir.ui.view,arch_db:pb_pip.portal_my_growth
+msgid "Each of these has a \"what good looks like\" beside it on purpose:\n              so that at the end, whether it happened is something you can both\n              point at rather than something you have to argue about."
+msgstr "Mỗi thứ trong số này đều có mục đích \"trông đẹp như thế nào\" bên cạnh: để cuối cùng, liệu nó có xảy ra hay không là điều mà cả hai bạn có thể chỉ ra chứ không phải là điều bạn phải tranh cãi."
+
+#. module: pb_pip
+#. odoo-python
+#: code:addons/pb_pip/models/pip_case.py:0
+msgid "Employee"
+msgstr "Nhân viên"
+
+#. module: pb_pip
+#. odoo-javascript
+#: code:addons/pb_pip/static/src/xml/pip_board.xml:0
+msgid "Every ticket assigned to them is picked up within one working day, or handed back with a reason."
+msgstr "Mỗi yêu cầu được giao đều phải được tiếp nhận trong vòng một ngày làm việc hoặc trả lại kèm lý do."
+
+#. module: pb_pip
+#. odoo-javascript
+#: code:addons/pb_pip/static/src/xml/pip_board.xml:0
+msgid "Flag the conversations that did not happen and the plans that have run past their end date"
+msgstr "Gắn cờ các cuộc trò chuyện không diễn ra và các kế hoạch đã quá ngày kết thúc"
+
+#. module: pb_pip
+#. odoo-python
+#: code:addons/pb_pip/models/pip_template.py:0
+msgid "Focus area"
+msgstr "Vùng lấy nét"
+
+#. module: pb_pip
+#. odoo-python
+#: code:addons/pb_pip/models/pb_pip.py:0
+msgid "Give the objective a name first."
+msgstr "Đặt tên cho mục tiêu trước tiên."
+
+#. module: pb_pip
+#. odoo-javascript
+#: code:addons/pb_pip/static/src/xml/pip_board.xml:0
+msgid "Go through each objective"
+msgstr "Đi qua từng mục tiêu"
+
+#. module: pb_pip
+#. odoo-python
+#: code:addons/pb_pip/models/pip_case.py:0
+msgid "Growth plan"
+msgstr "Kế hoạch tăng trưởng"
+
+#. module: pb_pip
+#. odoo-python
+#: code:addons/pb_pip/models/pip_automation.py:0
+msgid "Growth plan has reached its end date"
+msgstr "Kế hoạch tăng trưởng đã đến ngày kết thúc"
+
+#. module: pb_pip
+#. odoo-python
+#: code:addons/pb_pip/models/pip_template.py:0
+msgid "Growth plan template"
+msgstr "Mẫu kế hoạch tăng trưởng"
+
+#. module: pb_pip
+#. odoo-python
+#: code:addons/pb_pip/models/pb_pip.py:0
+msgid "Growth plans are looked after by a small group in HR. This screen is not part of the general HR permissions, and it is not part of being an administrator either — somebody has to add you to it by name. Ask your HR lead if you believe you should have it."
+msgstr "Kế hoạch tăng trưởng được chăm sóc bởi một nhóm nhỏ trong bộ phận nhân sự. Màn hình này không phải là một phần của các quyền nhân sự chung và cũng không phải là một phần của vai trò quản trị viên — ai đó phải thêm bạn vào màn hình đó theo tên. Hãy hỏi trưởng phòng nhân sự của bạn xem bạn có tin rằng mình nên có nó không."
+
+#. module: pb_pip
+#. odoo-python
+#: code:addons/pb_pip/models/pip_automation.py:0
+msgid "Growth plans are looked after by the HR team."
+msgstr "Kế hoạch tăng trưởng được chăm sóc bởi đội ngũ nhân sự."
+
+#. module: pb_pip
+#. odoo-python
+#: code:addons/pb_pip/models/pip_case.py:0
+msgid "Growth plans are run by the HR team. Ask them to make the change — you can see the request you raised."
+msgstr "Kế hoạch tăng trưởng được điều hành bởi đội ngũ nhân sự. Yêu cầu họ thực hiện thay đổi - bạn có thể thấy yêu cầu mà bạn đã nêu ra."
+
+#. module: pb_pip
+#. odoo-javascript
+#: code:addons/pb_pip/static/src/xml/pip_request.xml:0
+msgid "HR already has this in hand"
+msgstr "HR đã có sẵn cái này rồi"
+
+#. module: pb_pip
+#. odoo-javascript
+#: code:addons/pb_pip/static/src/xml/pip_request.xml:0
+msgid "HR has it"
+msgstr "Nhân sự có nó"
+
+#. module: pb_pip
+#. odoo-javascript
+#: code:addons/pb_pip/static/src/js/pip_request.js:0
+msgid "HR will read this and come back to you. Nothing is written to anybody's record by sending it."
+msgstr "HR sẽ đọc nội dung này và liên hệ lại với bạn. Không có gì được ghi vào hồ sơ của bất kỳ ai bằng cách gửi nó."
+
+#. module: pb_pip
+#: model_terms:ir.ui.view,arch_db:pb_pip.portal_my_growth
+msgid "Have you read it?"
+msgstr "Bạn đã đọc nó chưa?"
+
+#. module: pb_pip
+#. odoo-javascript
+#: code:addons/pb_pip/static/src/xml/pip_board.xml:0
+msgid "How it ended"
+msgstr "Kết thúc thế nào"
+
+#. module: pb_pip
+#: model_terms:ir.ui.view,arch_db:pb_pip.portal_my_growth
+msgid "I have read my plan"
+msgstr "Tôi đã đọc kế hoạch của mình"
+
+#. module: pb_pip
+#. odoo-javascript
+#: code:addons/pb_pip/static/src/xml/pip_request.xml:0
+msgid "If somebody's work is not where it needs to be,\n               this is how you get help with it. It is not a warning and it is\n               not a step in anything — HR reads what you write, talks to you,\n               and usually talks to them. Nothing is written to their record by\n               sending this."
+msgstr "Nếu công việc của ai đó không ở đúng vị trí cần thiết thì đây là cách bạn nhận được sự trợ giúp. Đó không phải là một cảnh báo và cũng không phải là một bước tiến trong bất cứ điều gì - bộ phận nhân sự đọc những gì bạn viết, nói chuyện với bạn và thường nói chuyện với họ. Không có gì được ghi vào hồ sơ của họ bằng cách gửi này."
+
+#. module: pb_pip
+#. odoo-javascript
+#: code:addons/pb_pip/static/src/xml/pip_board.xml:0
+msgid "If they completed it, where did they end up?"
+msgstr "Nếu họ hoàn thành nó thì họ sẽ đi đến đâu?"
+
+#. module: pb_pip
+#: model_terms:ir.ui.view,arch_db:pb_pip.portal_my_growth
+msgid "If you want to read it again later"
+msgstr "Nếu bạn muốn đọc lại sau"
+
+#. module: pb_pip
+#. odoo-javascript
+#: code:addons/pb_pip/static/src/xml/pip_request.xml:0
+msgid "Is it one of these? (optional)"
+msgstr "Nó có phải là một trong số này? (tùy chọn)"
+
+#. module: pb_pip
+#. odoo-javascript
+#: code:addons/pb_pip/static/src/xml/pip_board.xml:0
+msgid "Leave this empty if there honestly is not one"
+msgstr "Để trống phần này nếu thực sự không có"
+
+#. module: pb_pip
+#. odoo-javascript
+#: code:addons/pb_pip/static/src/xml/pip_board.xml:0
+msgid "Loading the plans…"
+msgstr "Đang tải kế hoạch…"
+
+#. module: pb_pip
+#: model_terms:ir.ui.view,arch_db:pb_pip.portal_my_growth
+msgid "My documents"
+msgstr "Tài liệu của tôi"
+
+#. module: pb_pip
+#. odoo-python
+#: code:addons/pb_pip/models/pip_case.py:0
+msgid "NOTHING about their leaving is started. If that is where this is going, somebody has to press \"Start their exit\" afterwards, having read this."
+msgstr "Chưa bắt đầu bất kỳ thủ tục nghỉ việc nào. Nếu quyết định cho nhân viên nghỉ việc, người phụ trách cần đọc nội dung này rồi nhấn “Bắt đầu thủ tục nghỉ việc”."
+
+#. module: pb_pip
+#. odoo-javascript
+#: code:addons/pb_pip/static/src/xml/pip_board.xml:0
+msgid "Next"
+msgstr "Tiếp"
+
+#. module: pb_pip
+#. odoo-python
+#: code:addons/pb_pip/models/pb_pip.py:0
+msgid "No team"
+msgstr "Chưa có nhóm"
+
+#. module: pb_pip
+#. odoo-javascript
+#: code:addons/pb_pip/static/src/xml/pip_board.xml:0
+msgid "None yet"
+msgstr "Chưa có"
+
+#. module: pb_pip
+#. odoo-javascript
+#: code:addons/pb_pip/static/src/xml/pip_board.xml:0
+msgid "Not completed"
+msgstr "Chưa hoàn thành"
+
+#. module: pb_pip
+#. odoo-python
+#: code:addons/pb_pip/models/pb_pip.py:0
+msgid "Not set"
+msgstr "Chưa đặt"
+
+#. module: pb_pip
+#. odoo-javascript
+#: code:addons/pb_pip/static/src/xml/pip_board.xml:0
+msgid "Not yet"
+msgstr "Chưa đến"
+
+#. module: pb_pip
+#. odoo-javascript
+#: code:addons/pb_pip/static/src/xml/pip_board.xml:0
+msgid "Nothing agreed yet. A plan cannot start without at least one\n            objective, and each one needs a \"what good looks like\" beside it —\n            otherwise nobody could pass or fail it on evidence."
+msgstr "Chưa có gì đồng ý cả. Một kế hoạch không thể bắt đầu mà không có ít nhất một mục tiêu và mỗi mục tiêu cần có một \"hình thức tốt\" bên cạnh nó - nếu không thì không ai có thể vượt qua hoặc thất bại nếu có bằng chứng."
+
+#. module: pb_pip
+#. odoo-python
+#: code:addons/pb_pip/models/pip_case.py:0
+msgid "Nothing has been agreed with this person yet, so there is nothing to decide. Start the plan first."
+msgstr "Chưa có gì được thống nhất với người này nên chưa có gì để quyết định. Bắt đầu kế hoạch đầu tiên."
+
+#. module: pb_pip
+#. odoo-javascript
+#: code:addons/pb_pip/static/src/xml/pip_request.xml:0
+msgid "Nothing has been written to their record and nothing has been sent\n            to them."
+msgstr "Không có gì được ghi vào hồ sơ của họ và không có gì được gửi cho họ."
+
+#. module: pb_pip
+#. odoo-javascript
+#: code:addons/pb_pip/static/src/xml/pip_board.xml:0
+msgid "Nothing is emailed to them when a plan starts and their own\n                 page is closed, so the letter has to be given to them by hand\n                 and the acknowledgement recorded some other way. The head of\n                 HR can change this under \"Who sees what\"."
+msgstr "Không có gì được gửi qua email cho họ khi một kế hoạch bắt đầu và trang riêng của họ bị đóng, vì vậy lá thư phải được trao tay cho họ và lời xác nhận được ghi lại theo cách khác. Trưởng phòng nhân sự có thể thay đổi điều này trong mục \"Ai nhìn thấy gì\"."
+
+#. module: pb_pip
+#: model_terms:ir.ui.view,arch_db:pb_pip.portal_my_growth
+msgid "Nothing is running at the moment."
+msgstr "Không có gì đang chạy vào lúc này."
+
+#. module: pb_pip
+#. odoo-javascript
+#: code:addons/pb_pip/static/src/js/pip_board.js:0
+msgid "Now say what good looks like. Without it, nobody can pass or fail this on evidence — only on a feeling."
+msgstr "Bây giờ hãy nói xem cái tốt trông như thế nào. Không có nó, không ai có thể vượt qua hay thất bại điều này dựa trên bằng chứng - chỉ dựa trên cảm giác."
+
+#. module: pb_pip
+#. odoo-python
+#: code:addons/pb_pip/models/pip_case.py:0
+#: code:addons/pb_pip/models/pip_objective.py:0
+msgid "Objective"
+msgstr "Mục tiêu"
+
+#. module: pb_pip
+#. odoo-python
+#: code:addons/pb_pip/models/pb_pip.py:0
+msgid "Objective added: %s."
+msgstr "Đã thêm mục tiêu: %s."
+
+#. module: pb_pip
+#. odoo-python
+#: code:addons/pb_pip/models/pb_pip.py:0
+msgid "Objective removed: %s."
+msgstr "Mục tiêu đã xóa: %s."
+
+#. module: pb_pip
+#. odoo-javascript
+#: code:addons/pb_pip/static/src/xml/pip_board.xml:0
+msgid "Objectives"
+msgstr "Mục tiêu"
+
+#. module: pb_pip
+#: model_terms:ir.ui.view,arch_db:pb_pip.portal_my_growth
+msgid "One day to go"
+msgstr "Một ngày đi"
+
+#. module: pb_pip
+#. odoo-javascript
+#: code:addons/pb_pip/static/src/xml/pip_board.xml:0
+msgid "One thing at a time, written so that in six weeks\n             it is obvious to both of you whether it happened."
+msgstr "Mỗi lần một điều, được viết sao cho trong sáu tuần cả hai bạn đều biết rõ liệu điều đó có xảy ra hay không."
+
+#. module: pb_pip
+#. odoo-javascript
+#: code:addons/pb_pip/static/src/xml/pip_board.xml:0
+msgid "Only the one they raised themselves, and only where it has got\n                 to — never the objectives, the coaching note or anybody else's\n                 plan. With this off, a manager sends the request and hears back\n                 from HR by other means."
+msgstr "Chỉ có mục tiêu mà họ tự nêu ra, và chỉ ở nơi nó phải đạt tới - không bao giờ là mục tiêu, ghi chú huấn luyện hay kế hoạch của bất kỳ ai khác. Khi tắt tính năng này, người quản lý sẽ gửi yêu cầu và nhận phản hồi từ bộ phận nhân sự bằng các phương tiện khác."
+
+#. module: pb_pip
+#. odoo-javascript
+#: code:addons/pb_pip/static/src/xml/pip_board.xml:0
+msgid "Open it"
+msgstr "Mở"
+
+#. module: pb_pip
+#. odoo-python
+#: code:addons/pb_pip/models/pb_pip.py:0
+msgid "Open plans where conversations are not happening, or an objective is at risk."
+msgstr "Các kế hoạch mở nơi các cuộc trò chuyện không diễn ra hoặc một mục tiêu đang gặp rủi ro."
+
+#. module: pb_pip
+#. odoo-javascript
+#: code:addons/pb_pip/static/src/xml/pip_board.xml:0
+msgid "Open the record"
+msgstr "Mở hồ sơ"
+
+#. module: pb_pip
+#. odoo-python
+#: code:addons/pb_pip/models/pip_case.py:0
+msgid "Opened because an improvement plan was not completed."
+msgstr "Đã mở vì kế hoạch cải tiến chưa được hoàn thành."
+
+#. module: pb_pip
+#. odoo-javascript
+#: code:addons/pb_pip/static/src/xml/pip_request.xml:0
+msgid "Opening…"
+msgstr "Đang mở…"
+
+#. module: pb_pip
+#. odoo-javascript
+#: code:addons/pb_pip/static/src/xml/pip_board.xml:0
+msgid "Past its end date and still open"
+msgstr "Quá ngày kết thúc và vẫn mở"
+
+#. module: pb_pip
+#. odoo-javascript
+#: code:addons/pb_pip/static/src/js/pip_board.js:0
+msgid "People can now see their own plan and acknowledge it."
+msgstr "Bây giờ mọi người có thể nhìn thấy kế hoạch của riêng họ và thừa nhận nó."
+
+#. module: pb_pip
+#. odoo-javascript
+#: code:addons/pb_pip/static/src/xml/pip_board.xml:0
+msgid "People cannot see their own plan at the moment"
+msgstr "Mọi người không thể nhìn thấy kế hoạch của riêng họ vào lúc này"
+
+#. module: pb_pip
+#. odoo-javascript
+#: code:addons/pb_pip/static/src/xml/pip_board.xml:0
+msgid "Picking up tickets when they land"
+msgstr "Tiếp nhận yêu cầu ngay khi nhận được"
+
+#. module: pb_pip
+#. odoo-javascript
+#: code:addons/pb_pip/static/src/js/pip_board.js:0
+msgid "Plan"
+msgstr "Gói"
+
+#. module: pb_pip
+#: model_terms:ir.ui.view,arch_db:pb_pip.portal_my_growth
+msgid "Pressing this says you have read the plan and had the chance to\n              ask about it. It is <strong>not</strong> you agreeing that\n              everything on it is fair — if you think something is wrong, say\n              so to your manager or to HR, and say so anyway."
+msgstr "Nhấn nút này có nghĩa là bạn đã đọc kế hoạch và có cơ hội hỏi về nó. Đó là <strong>không</strong> bạn đồng ý rằng mọi thứ trên đó đều công bằng - nếu bạn cho rằng có điều gì đó không ổn, hãy nói như vậy với người quản lý của bạn hoặc với bộ phận nhân sự và vẫn nói như vậy."
+
+#. module: pb_pip
+#. odoo-javascript
+#: code:addons/pb_pip/static/src/xml/pip_board.xml:0
+msgid "Read only."
+msgstr "Chỉ đọc."
+
+#. module: pb_pip
+#. odoo-javascript
+#: code:addons/pb_pip/static/src/xml/pip_board.xml:0
+msgid "Reading the plan…"
+msgstr "Đang đọc kế hoạch…"
+
+#. module: pb_pip
+#. odoo-javascript
+#: code:addons/pb_pip/static/src/xml/pip_board.xml:0
+msgid "Recorded, and the HR team is told. Nothing else starts."
+msgstr "Đã ghi lại và đội ngũ nhân sự được thông báo. Không có gì khác bắt đầu."
+
+#. module: pb_pip
+#. odoo-javascript
+#: code:addons/pb_pip/static/src/js/pip_board.js:0
+msgid "Recorded. Nothing about their leaving has been started — that is a separate button, and there are usually other options."
+msgstr "Đã ghi nhận. Chưa bắt đầu thủ tục nghỉ việc. Có một nút riêng cho việc này và thường vẫn còn các lựa chọn khác."
+
+#. module: pb_pip
+#. odoo-javascript
+#: code:addons/pb_pip/static/src/js/pip_board.js:0
+msgid "Recorded. They have been told, the check-ins are out of the diary, and nothing was filed."
+msgstr "Đã ghi lại. Họ đã được thông báo, việc đăng ký không có trong nhật ký và không có gì được nộp."
+
+#. module: pb_pip
+#: model_terms:ir.ui.view,arch_db:pb_pip.portal_my_growth
+msgid "Running to"
+msgstr "Chạy tới"
+
+#. module: pb_pip
+#. odoo-javascript
+#: code:addons/pb_pip/static/src/xml/pip_board.xml:0
+msgid "Save the note"
+msgstr "Lưu ghi chú"
+
+#. module: pb_pip
+#. odoo-javascript
+#: code:addons/pb_pip/static/src/js/pip_board.js:0
+msgid "Saved."
+msgstr "Đã lưu."
+
+#. module: pb_pip
+#. odoo-javascript
+#: code:addons/pb_pip/static/src/xml/pip_request.xml:0
+msgid "Send it to HR"
+msgstr "Gửi cho nhân sự"
+
+#. module: pb_pip
+#. odoo-javascript
+#: code:addons/pb_pip/static/src/xml/pip_board.xml:0
+msgid "Settled in coaching"
+msgstr "Ổn định trong huấn luyện"
+
+#. module: pb_pip
+#. odoo-python
+#: code:addons/pb_pip/models/pip_case.py:0
+msgid "Settled in coaching. No formal plan was needed."
+msgstr "Đã ổn định trong việc huấn luyện. Không cần có kế hoạch chính thức."
+
+#. module: pb_pip
+#. odoo-javascript
+#: code:addons/pb_pip/static/src/xml/pip_board.xml:0
+msgid "Showing"
+msgstr "Đang hiện"
+
+#. module: pb_pip
+#. odoo-javascript
+#: code:addons/pb_pip/static/src/xml/pip_request.xml:0
+msgid "Somebody in HR will read what you wrote about"
+msgstr "Ai đó ở bộ phận nhân sự sẽ đọc những gì bạn viết"
+
+#. module: pb_pip
+#. odoo-javascript
+#: code:addons/pb_pip/static/src/xml/pip_request.xml:0
+msgid "Specific things, with rough dates if you have them. \"Three\n              deadlines missed in July without telling me\" is something HR can\n              work with; \"attitude\" is not, and it is the fastest way to make\n              the conversation defensive."
+msgstr "Những điều cụ thể, với những ngày tháng khó khăn nếu bạn có chúng. “Ba lần trễ hạn trong tháng 7 mà không báo cho tôi biết” là điều mà bộ phận nhân sự có thể giải quyết; \"thái độ\" thì không, và đó là cách nhanh nhất để khiến cuộc trò chuyện mang tính phòng thủ."
+
+#. module: pb_pip
+#. odoo-javascript
+#: code:addons/pb_pip/static/src/xml/pip_board.xml:0
+msgid "Start the plan"
+msgstr "Bắt đầu kế hoạch"
+
+#. module: pb_pip
+#. odoo-javascript
+#: code:addons/pb_pip/static/src/xml/pip_board.xml:0
+msgid "Start their exit"
+msgstr "Bắt đầu thủ tục nghỉ việc"
+
+#. module: pb_pip
+#. odoo-javascript
+#: code:addons/pb_pip/static/src/js/pip_board.js:0
+msgid "Start with what has to change."
+msgstr "Bắt đầu với những gì phải thay đổi."
+
+#. module: pb_pip
+#. odoo-javascript
+#: code:addons/pb_pip/static/src/xml/pip_board.xml:0
+msgid "Starting"
+msgstr "Bắt đầu"
+
+#. module: pb_pip
+#. odoo-javascript
+#: code:addons/pb_pip/static/src/xml/pip_board.xml:0
+msgid "Take it up"
+msgstr "Đưa nó lên"
+
+#. module: pb_pip
+#. odoo-javascript
+#: code:addons/pb_pip/static/src/js/pip_board.js:0
+msgid "Taken up. The first conversation is in your diary in two days, and their manager has been told."
+msgstr "Đưa lên. Cuộc trò chuyện đầu tiên sẽ có trong nhật ký của bạn sau hai ngày nữa và người quản lý của họ đã được thông báo."
+
+#. module: pb_pip
+#. odoo-javascript
+#: code:addons/pb_pip/static/src/xml/pip_board.xml:0
+#: model_terms:ir.ui.view,arch_db:pb_pip.portal_my_growth
+msgid "Target:"
+msgstr "Mục tiêu:"
+
+#. module: pb_pip
+#. odoo-javascript
+#: code:addons/pb_pip/static/src/xml/pip_board.xml:0
+msgid "Templates"
+msgstr "Mẫu"
+
+#. module: pb_pip
+#. odoo-python
+#: code:addons/pb_pip/controllers/portal.py:0
+msgid "Thank you — that is noted."
+msgstr "Cảm ơn bạn - điều đó được ghi nhận."
+
+#. module: pb_pip
+#. odoo-python
+#: code:addons/pb_pip/models/pb_pip.py:0
+msgid "That check-in could not be found."
+msgstr "Không thể tìm thấy thông tin đăng ký đó."
+
+#. module: pb_pip
+#. odoo-javascript
+#: code:addons/pb_pip/static/src/js/pip_request.js:0
+msgid "That could not be opened just now. Try again in a moment."
+msgstr "Điều đó không thể được mở ngay bây giờ. Hãy thử lại sau giây lát."
+
+#. module: pb_pip
+#. odoo-python
+#: code:addons/pb_pip/controllers/portal.py:0
+msgid "That could not be saved just now. Try again in a moment, or tell your HR contact you have read it."
+msgstr "Điều đó không thể được cứu ngay bây giờ. Hãy thử lại sau giây lát hoặc thông báo cho người liên hệ nhân sự của bạn rằng bạn đã đọc nó."
+
+#. module: pb_pip
+#. odoo-javascript
+#: code:addons/pb_pip/static/src/js/pip_request.js:0
+msgid "That could not be sent. Try again in a moment."
+msgstr "Điều đó không thể được gửi đi. Hãy thử lại sau giây lát."
+
+#. module: pb_pip
+#. odoo-javascript
+#: code:addons/pb_pip/static/src/js/pip_board.js:0
+msgid "That did not work. Try again in a moment."
+msgstr "Thao tác chưa thành công. Vui lòng thử lại sau giây lát."
+
+#. module: pb_pip
+#. odoo-python
+#: code:addons/pb_pip/models/pip_objective.py:0
+msgid "That is not one of the four."
+msgstr "Đó không phải là một trong bốn."
+
+#. module: pb_pip
+#. odoo-python
+#: code:addons/pb_pip/models/pb_pip.py:0
+msgid "That is not one of the two settings."
+msgstr "Đó không phải là một trong hai cài đặt."
+
+#. module: pb_pip
+#. odoo-javascript
+#: code:addons/pb_pip/static/src/js/pip_board.js:0
+msgid "That is something somebody else could actually check."
+msgstr "Đó là điều mà người khác thực sự có thể kiểm tra."
+
+#. module: pb_pip
+#. odoo-python
+#: code:addons/pb_pip/models/pb_pip.py:0
+msgid "That letter could not be found."
+msgstr "Bức thư đó không thể được tìm thấy."
+
+#. module: pb_pip
+#. odoo-python
+#: code:addons/pb_pip/models/pb_pip.py:0
+msgid "That objective could not be found."
+msgstr "Không tìm thấy mục tiêu này."
+
+#. module: pb_pip
+#. odoo-python
+#: code:addons/pb_pip/models/pb_pip.py:0
+msgid "That plan could not be found."
+msgstr "Kế hoạch đó không thể được tìm thấy."
+
+#. module: pb_pip
+#. odoo-python
+#: code:addons/pb_pip/models/resignation_ext.py:0
+msgid "The %s improvement plans that were running for them have been closed — not as failures, but because they are leaving."
+msgstr "Đã đóng %s kế hoạch cải thiện đang thực hiện vì nhân viên sắp nghỉ việc. Các kế hoạch này không bị tính là thất bại."
+
+#. module: pb_pip
+#. odoo-python
+#: code:addons/pb_pip/models/pip_case.py:0
+msgid "The HR team is told, with what you write below."
+msgstr "Nhóm nhân sự được thông báo với những gì bạn viết dưới đây."
+
+#. module: pb_pip
+#. odoo-python
+#: code:addons/pb_pip/models/pip_case.py:0
+msgid "The check-in planned for %(when)s did not happen. The HR owner has been told."
+msgstr "Việc đăng ký theo kế hoạch cho %(when)s đã không diễn ra. Chủ sở hữu nhân sự đã được thông báo."
+
+#. module: pb_pip
+#. odoo-javascript
+#: code:addons/pb_pip/static/src/xml/pip_board.xml:0
+msgid "The coaching note"
+msgstr "Ghi chú huấn luyện"
+
+#. module: pb_pip
+#. odoo-python
+#: code:addons/pb_pip/models/pip_case.py:0
+msgid "The coaching note is empty. Write down what was already said before the plan starts — it is what makes this fair."
+msgstr "Ghi chú huấn luyện trống. Viết ra những gì đã được nói trước khi kế hoạch bắt đầu - đó là điều khiến điều này trở nên công bằng."
+
+#. module: pb_pip
+#. odoo-python
+#: code:addons/pb_pip/models/pip_case.py:0
+msgid "The coaching note was updated."
+msgstr "Ghi chú huấn luyện đã được cập nhật."
+
+#. module: pb_pip
+#. odoo-javascript
+#: code:addons/pb_pip/static/src/xml/pip_board.xml:0
+msgid "The conversations"
+msgstr "Những cuộc trò chuyện"
+
+#. module: pb_pip
+#. odoo-python
+#: code:addons/pb_pip/models/pb_pip.py:0
+msgid "The dates are fixed once a plan is running — everybody has already been told them."
+msgstr "Ngày được ấn định sau khi kế hoạch được thực hiện - mọi người đều đã được thông báo trước."
+
+#. module: pb_pip
+#. odoo-python
+#: code:addons/pb_pip/models/pip_case.py:0
+msgid "The employee"
+msgstr "nhân viên"
+
+#. module: pb_pip
+#. odoo-javascript
+#: code:addons/pb_pip/static/src/js/pip_board.js:0
+msgid "The employee page is off. Nothing is emailed to the person and /my/growth is closed."
+msgstr "Trang nhân viên đã tắt. Không có gì được gửi qua email cho người đó và /my/growth bị đóng."
+
+#. module: pb_pip
+#. odoo-python
+#: code:addons/pb_pip/models/pip_case.py:0
+msgid "The employee page is switched off, so nothing is emailed to %s — the letter is filed and given to them by hand."
+msgstr "Trang nhân viên bị tắt nên không có gì được gửi qua email tới %s - bức thư được gửi và trao tận tay cho họ."
+
+#. module: pb_pip
+#. odoo-python
+#: code:addons/pb_pip/models/pip_case.py:0
+msgid "The employee page is switched off, so nothing was emailed. The letter is filed with their documents."
+msgstr "Trang nhân viên bị tắt nên không có gì được gửi qua email. Bức thư được nộp cùng với các tài liệu của họ."
+
+#. module: pb_pip
+#. odoo-python
+#: code:addons/pb_pip/models/feedback_ext.py:0
+msgid "The evaluation came back. The decision is next."
+msgstr "Việc đánh giá đã trở lại. Quyết định là tiếp theo."
+
+#. module: pb_pip
+#. odoo-python
+#: code:addons/pb_pip/models/resignation_ext.py:0
+msgid "The improvement plan that was running for them has been closed — not as a failure, but because they are leaving."
+msgstr "Đã đóng kế hoạch cải thiện đang thực hiện vì nhân viên sắp nghỉ việc. Kế hoạch này không bị tính là thất bại."
+
+#. module: pb_pip
+#. odoo-python
+#: code:addons/pb_pip/models/pip_case.py:0
+msgid "The leaving checklist is open — %s."
+msgstr "Danh sách việc cần làm khi nghỉ việc đã mở — %s."
+
+#. module: pb_pip
+#. odoo-javascript
+#: code:addons/pb_pip/static/src/js/pip_board.js:0
+msgid "The leaving checklist is open."
+msgstr "Danh sách việc cần làm khi nghỉ việc đã mở."
+
+#. module: pb_pip
+#. odoo-javascript
+#: code:addons/pb_pip/static/src/xml/pip_board.xml:0
+msgid "The letter"
+msgstr "Thư"
+
+#. module: pb_pip
+#: model_terms:ir.ui.view,arch_db:pb_pip.portal_my_growth
+msgid "The letter that sets all of this out is yours to keep. It says\n                the same things this page does, in the form that goes in your\n                file."
+msgstr "Bức thư nêu ra tất cả những điều này là của bạn để giữ. Nó nói những điều tương tự như trang này, ở dạng có trong tệp của bạn."
+
+#. module: pb_pip
+#. odoo-javascript
+#: code:addons/pb_pip/static/src/xml/pip_board.xml:0
+msgid "The manager has answered"
+msgstr "Người quản lý đã trả lời"
+
+#. module: pb_pip
+#. odoo-javascript
+#: code:addons/pb_pip/static/src/xml/pip_board.xml:0
+msgid "The manager who asked can see their own request"
+msgstr "Người quản lý đã hỏi có thể xem yêu cầu của chính họ"
+
+#. module: pb_pip
+#. odoo-javascript
+#: code:addons/pb_pip/static/src/xml/pip_board.xml:0
+msgid "The number, if there is one"
+msgstr "Số lượng, nếu có một"
+
+#. module: pb_pip
+#. odoo-javascript
+#: code:addons/pb_pip/static/src/xml/pip_board.xml:0
+msgid "The person can see their own plan"
+msgstr "Người đó có thể nhìn thấy kế hoạch của riêng họ"
+
+#. module: pb_pip
+#. odoo-python
+#: code:addons/pb_pip/models/pip_case.py:0
+msgid "The plan has reached its end and %(who)s has been asked to say how each objective went."
+msgstr "Kế hoạch đã kết thúc và %(who)s đã được yêu cầu cho biết từng mục tiêu đã diễn ra như thế nào."
+
+#. module: pb_pip
+#. odoo-python
+#: code:addons/pb_pip/models/pip_case.py:0
+msgid "The plan is running from %(from)s to %(to)s. %(checkins)s are in the diary and %(objectives)s were agreed."
+msgstr "Gói này đang chạy từ %(from)s đến %(to)s. %(checkins)s có trong nhật ký và %(objectives)s đã được đồng ý."
+
+#. module: pb_pip
+#. odoo-javascript
+#: code:addons/pb_pip/static/src/js/pip_board.js:0
+msgid "The plan is running. The check-ins are in the diary and the letter is filed."
+msgstr "Kế hoạch đang diễn ra. Việc đăng ký có trong nhật ký và bức thư được lưu giữ."
+
+#. module: pb_pip
+#. odoo-python
+#: code:addons/pb_pip/models/pip_case.py:0
+msgid "The plan runs from %(from)s to %(to)s."
+msgstr "Gói này chạy từ %(from)s đến %(to)s."
+
+#. module: pb_pip
+#. odoo-python
+#: code:addons/pb_pip/models/pip_case.py:0
+msgid "Their manager and the HR team are told. Nothing is filed in their documents."
+msgstr "Người quản lý của họ và đội ngũ nhân sự được thông báo. Không có gì được nộp trong tài liệu của họ."
+
+#. module: pb_pip
+#. odoo-javascript
+#: code:addons/pb_pip/static/src/xml/pip_board.xml:0
+msgid "Their manager has a private link and has not answered yet."
+msgstr "Người quản lý của họ có một liên kết riêng tư và chưa trả lời."
+
+#. module: pb_pip
+#. odoo-javascript
+#: code:addons/pb_pip/static/src/js/pip_board.js:0
+msgid "Their manager has a private link asking how each objective went."
+msgstr "Người quản lý của họ có một liên kết riêng hỏi xem từng mục tiêu diễn ra như thế nào."
+
+#. module: pb_pip
+#. odoo-python
+#: code:addons/pb_pip/models/pip_case.py:0
+msgid "Their performance rating is set from the number you give below."
+msgstr "Đánh giá hiệu suất của họ được đặt từ con số bạn đưa ra dưới đây."
+
+#. module: pb_pip
+#. odoo-python
+#: code:addons/pb_pip/models/pip_case.py:0
+msgid "Their performance rating was set to %s out of 5."
+msgstr "Xếp hạng hiệu suất của họ được đặt thành %s trên 5."
+
+#. module: pb_pip
+#. odoo-javascript
+#: code:addons/pb_pip/static/src/xml/pip_board.xml:0
+msgid "Their record"
+msgstr "Hồ sơ của họ"
+
+#. module: pb_pip
+#. odoo-python
+#: code:addons/pb_pip/models/resignation_ext.py:0
+msgid "Their resignation was agreed on %s."
+msgstr "Việc từ chức của họ đã được thống nhất trên %s."
+
+#. module: pb_pip
+#. odoo-python
+#: code:addons/pb_pip/models/pip_case.py:0
+msgid "There are no objectives yet. A plan with no objectives is a threat with a date on it — add at least one."
+msgstr "Chưa có mục tiêu nào. Một kế hoạch không có mục tiêu là một mối đe dọa có ngày tháng trên đó - hãy thêm ít nhất một ngày vào đó."
+
+#. module: pb_pip
+#. odoo-python
+#: code:addons/pb_pip/models/pip_case.py:0
+msgid "There is no letter yet — one is prepared when the plan starts."
+msgstr "Vẫn chưa có lá thư nào - một lá thư đã được chuẩn bị khi kế hoạch bắt đầu."
+
+#. module: pb_pip
+#: model_terms:ir.ui.view,arch_db:pb_pip.portal_my_growth
+msgid "There is nothing here for you to do"
+msgstr "Ở đây không có gì cho bạn làm"
+
+#. module: pb_pip
+#. odoo-javascript
+#: code:addons/pb_pip/static/src/xml/pip_request.xml:0
+msgid "There was already something open for"
+msgstr "Đã có thứ gì đó mở ra cho"
+
+#. module: pb_pip
+#. odoo-python
+#: code:addons/pb_pip/models/pip_case.py:0
+msgid "These have no \"what good looks like\" on them, so nobody could pass or fail them on evidence: %s."
+msgstr "Những thứ này không có \"hình thức đẹp như thế nào\" trên chúng, vì vậy không ai có thể vượt qua hoặc thất bại chúng trên bằng chứng: %s."
+
+#. module: pb_pip
+#. odoo-javascript
+#: code:addons/pb_pip/static/src/xml/pip_board.xml:0
+msgid "These two decide what people outside this group\n             can see. Everything else here is already limited to the people in\n             it — a lifecycle administrator cannot see this screen, and neither\n             can a system administrator who has not been added by name."
+msgstr "Hai người này quyết định những gì những người bên ngoài nhóm này có thể nhìn thấy. Mọi thứ khác ở đây đã được giới hạn đối với những người trong đó — quản trị viên vòng đời không thể nhìn thấy màn hình này và quản trị viên hệ thống chưa được thêm tên cũng không thể nhìn thấy."
+
+#. module: pb_pip
+#. odoo-javascript
+#: code:addons/pb_pip/static/src/xml/pip_board.xml:0
+msgid "They come off the plan. Nothing is filed and nothing is\n                      held against them."
+msgstr "Họ đi ra khỏi kế hoạch. Không có gì được đệ trình và không có gì chống lại họ."
+
+#. module: pb_pip
+#. odoo-javascript
+#: code:addons/pb_pip/static/src/xml/pip_board.xml:0
+msgid "They get an email when a plan starts, a page at"
+msgstr "Họ nhận được email khi kế hoạch bắt đầu, một trang tại"
+
+#. module: pb_pip
+#. odoo-javascript
+#: code:addons/pb_pip/static/src/xml/pip_board.xml:0
+msgid "They have not opened it yet"
+msgstr "Họ vẫn chưa mở nó"
+
+#. module: pb_pip
+#. odoo-python
+#: code:addons/pb_pip/models/pip_case.py:0
+msgid "This can only be closed here while it is still at the coaching stage."
+msgstr "Điều này chỉ có thể được đóng lại ở đây khi nó vẫn đang ở giai đoạn huấn luyện."
+
+#. module: pb_pip
+#. odoo-python
+#: code:addons/pb_pip/models/pip_case.py:0
+msgid "This has already been taken up — it is at \"%(where)s\"."
+msgstr "Điều này đã được thực hiện - nó ở \"%(where)s\"."
+
+#. module: pb_pip
+#. odoo-python
+#: code:addons/pb_pip/models/pb_pip.py:0
+msgid "This is for a manager who wants HR to look at how somebody in their team is doing. Nobody reports to you on the records, so there is nothing to ask about here. If that is wrong, ask HR to put your team under you."
+msgstr "Điều này dành cho người quản lý muốn bộ phận nhân sự xem xét tình hình hoạt động của một người nào đó trong nhóm của họ. Không ai báo cáo cho bạn về hồ sơ, vì vậy không có gì để hỏi ở đây. Nếu điều đó sai, hãy yêu cầu bộ phận nhân sự đặt nhóm của bạn dưới quyền bạn."
+
+#. module: pb_pip
+#. odoo-python
+#: code:addons/pb_pip/models/pip_case.py:0
+msgid "This is not a failed plan — nobody found out either way."
+msgstr "Đây không phải là một kế hoạch thất bại - không ai phát hiện ra cả."
+
+#. module: pb_pip
+#. odoo-javascript
+#: code:addons/pb_pip/static/src/xml/pip_board.xml:0
+msgid "This one is deliberately locked"
+msgstr "Mục này được khóa có chủ ý"
+
+#. module: pb_pip
+#. odoo-javascript
+#: code:addons/pb_pip/static/src/xml/pip_request.xml:0
+msgid "This one is for managers"
+msgstr "Cái này dành cho người quản lý"
+
+#. module: pb_pip
+#: model_terms:ir.ui.view,arch_db:pb_pip.portal_my_growth
+msgid "This page is where a growth plan appears if you and your\n                manager ever agree one — what you are working on, what good\n                looks like and when you will sit down and talk about it. You\n                would have had those conversations first; nothing ever appears\n                here as a surprise."
+msgstr "Trang này là nơi xuất hiện một kế hoạch phát triển nếu bạn và người quản lý của bạn đồng ý - bạn đang làm gì, trông như thế nào và khi nào bạn sẽ ngồi xuống và nói về nó. Bạn sẽ có những cuộc trò chuyện đó trước tiên; không có gì từng xuất hiện ở đây như một sự ngạc nhiên."
+
+#. module: pb_pip
+#. odoo-python
+#: code:addons/pb_pip/models/pip_case.py:0
+msgid "This plan is already running — it is at \"%(where)s\"."
+msgstr "Gói này hiện đang chạy — ở mức \"%(where)s\"."
+
+#. module: pb_pip
+#. odoo-python
+#: code:addons/pb_pip/models/pip_case.py:0
+msgid "This plan is closed."
+msgstr "Kế hoạch này đã bị đóng lại."
+
+#. module: pb_pip
+#. odoo-python
+#: code:addons/pb_pip/models/pip_case.py:0
+msgid "This plan was already closed on %(when)s."
+msgstr "Gói này đã bị đóng trên %(when)s."
+
+#. module: pb_pip
+#: model_terms:ir.ui.view,arch_db:pb_pip.portal_my_growth
+msgid "Today is the last day"
+msgstr "Hôm nay là ngày cuối cùng"
+
+#. module: pb_pip
+#. odoo-javascript
+#: code:addons/pb_pip/static/src/xml/pip_board.xml:0
+msgid "Try again"
+msgstr "Thử lại"
+
+#. module: pb_pip
+#. odoo-javascript
+#: code:addons/pb_pip/static/src/xml/pip_board.xml:0
+msgid "Up to here nothing has been written to their record. After\n                 this, it has."
+msgstr "Cho đến nay không có gì được ghi vào hồ sơ của họ. Sau này, nó có."
+
+#. module: pb_pip
+#. odoo-javascript
+#: code:addons/pb_pip/static/src/xml/pip_board.xml:0
+msgid "Waiting on their manager"
+msgstr "Đang chờ người quản lý của họ"
+
+#. module: pb_pip
+#. odoo-javascript
+#: code:addons/pb_pip/static/src/xml/pip_board.xml:0
+msgid "What changed, what did not, and what happens now…"
+msgstr "Điều gì đã thay đổi, điều gì không và điều gì đang xảy ra bây giờ…"
+
+#. module: pb_pip
+#. odoo-javascript
+#: code:addons/pb_pip/static/src/xml/pip_board.xml:0
+msgid "What good looks like"
+msgstr "Thế nào là đạt"
+
+#. module: pb_pip
+#. odoo-javascript
+#: code:addons/pb_pip/static/src/xml/pip_board.xml:0
+msgid "What has to change for"
+msgstr "Điều gì phải thay đổi để"
+
+#. module: pb_pip
+#. odoo-javascript
+#: code:addons/pb_pip/static/src/xml/pip_request.xml:0
+msgid "What have you seen?"
+msgstr "Bạn đã thấy gì?"
+
+#. module: pb_pip
+#. odoo-javascript
+#: code:addons/pb_pip/static/src/xml/pip_board.xml:0
+msgid "What pressing the button does"
+msgstr "Nhấn nút làm gì"
+
+#. module: pb_pip
+#. odoo-javascript
+#: code:addons/pb_pip/static/src/xml/pip_board.xml:0
+msgid "What the manager said"
+msgstr "Người quản lý đã nói gì"
+
+#. module: pb_pip
+#. odoo-javascript
+#: code:addons/pb_pip/static/src/xml/pip_board.xml:0
+msgid "What their manager said at the end"
+msgstr "Người quản lý của họ đã nói gì ở cuối"
+
+#. module: pb_pip
+#. odoo-javascript
+#: code:addons/pb_pip/static/src/xml/pip_board.xml:0
+msgid "What their manager said is beside each one.\n                 Mark where it actually landed — this is what the record will\n                 say in two years."
+msgstr "Những gì người quản lý của họ nói ở bên cạnh mỗi người. Đánh dấu nơi nó thực sự hạ cánh - đây là những gì hồ sơ sẽ nói sau hai năm nữa."
+
+#. module: pb_pip
+#. odoo-javascript
+#: code:addons/pb_pip/static/src/xml/pip_board.xml:0
+msgid "What was decided, and why"
+msgstr "Điều gì đã được quyết định và tại sao"
+
+#. module: pb_pip
+#. odoo-javascript
+#: code:addons/pb_pip/static/src/xml/pip_board.xml:0
+msgid "What was said, what they said was getting in the way, and what you agreed to try…"
+msgstr "Những gì đã nói, những gì họ nói đang cản trở và những gì bạn đã đồng ý thử…"
+
+#. module: pb_pip
+#: model_terms:ir.ui.view,arch_db:pb_pip.portal_my_growth
+msgid "What we agreed you are working on"
+msgstr "Những gì chúng tôi đã đồng ý bạn đang làm"
+
+#. module: pb_pip
+#: model_terms:ir.ui.view,arch_db:pb_pip.portal_my_home_growth
+msgid "What you and your manager agreed, and when you will look at it"
+msgstr "Những điều bạn và người quản lý của bạn đã đồng ý và khi nào bạn sẽ xem xét nó"
+
+#. module: pb_pip
+#. odoo-javascript
+#: code:addons/pb_pip/static/src/xml/pip_request.xml:0
+msgid "What you have asked before"
+msgstr "Những gì bạn đã hỏi trước đây"
+
+#. module: pb_pip
+#. odoo-javascript
+#: code:addons/pb_pip/static/src/xml/pip_request.xml:0
+msgid "What you have seen, when, and what you have already tried…"
+msgstr "Những gì bạn đã thấy, khi nào và những gì bạn đã thử…"
+
+#. module: pb_pip
+#: model_terms:ir.ui.view,arch_db:pb_pip.portal_my_growth
+msgid "When you and your manager will talk"
+msgstr "Khi bạn và người quản lý của bạn sẽ nói chuyện"
+
+#. module: pb_pip
+#. odoo-javascript
+#: code:addons/pb_pip/static/src/xml/pip_request.xml:0
+msgid "Where each one has got to, and nothing more. What HR agreed with\n              the person is between them and HR."
+msgstr "Nơi mỗi người phải đến, và không có gì hơn. Những gì HR đồng ý với người đó là giữa họ và HR."
+
+#. module: pb_pip
+#. odoo-javascript
+#: code:addons/pb_pip/static/src/xml/pip_board.xml:0
+msgid "Who can see what"
+msgstr "Ai có thể nhìn thấy những gì"
+
+#. module: pb_pip
+#. odoo-javascript
+#: code:addons/pb_pip/static/src/xml/pip_request.xml:0
+msgid "Who is this about?"
+msgstr "Chuyện này là về ai vậy?"
+
+#. module: pb_pip
+#. odoo-javascript
+#: code:addons/pb_pip/static/src/xml/pip_board.xml:0
+msgid "Who sees what"
+msgstr "Ai thấy gì"
+
+#. module: pb_pip
+#. odoo-javascript
+#: code:addons/pb_pip/static/src/xml/pip_board.xml:0
+msgid "Working out what this will do…"
+msgstr "Tìm hiểu xem điều này sẽ làm gì…"
+
+#. module: pb_pip
+#. odoo-javascript
+#: code:addons/pb_pip/static/src/js/pip_request.js:0
+msgid "Write a few lines about what you have actually seen. HR reads this before anything else happens, and it is the difference between a useful conversation and a defensive one."
+msgstr "Viết vài dòng về những gì bạn đã thực sự nhìn thấy. HR đọc điều này trước khi bất cứ điều gì khác xảy ra và đó là sự khác biệt giữa một cuộc trò chuyện hữu ích và một cuộc trò chuyện phòng thủ."
+
+#. module: pb_pip
+#. odoo-python
+#: code:addons/pb_pip/models/pb_pip.py:0
+msgid "Write a few lines about what you have seen. HR reads this before anything else happens, and \"performance\" on its own tells them nothing."
+msgstr "Viết vài dòng về những gì bạn đã thấy. Nhân sự đọc điều này trước khi bất cứ điều gì khác xảy ra và bản thân \"hiệu suất\" không nói lên điều gì với họ."
+
+#. module: pb_pip
+#. odoo-javascript
+#: code:addons/pb_pip/static/src/xml/pip_board.xml:0
+msgid "Write it down"
+msgstr "Ghi lại"
+
+#. module: pb_pip
+#. odoo-javascript
+#: code:addons/pb_pip/static/src/xml/pip_board.xml:0
+msgid "Write this as you would say it to them, because\n               you are about to."
+msgstr "Hãy viết điều này giống như bạn sẽ nói với họ, bởi vì bạn sắp làm vậy."
+
+#. module: pb_pip
+#: model_terms:ir.ui.view,arch_db:pb_pip.portal_my_growth
+msgid "You and your manager will sit down"
+msgstr "Bạn và người quản lý của bạn sẽ ngồi xuống"
+
+#. module: pb_pip
+#. odoo-python
+#: code:addons/pb_pip/models/pb_pip.py:0
+msgid "You can ask HR to look at somebody who reports to you. This person does not."
+msgstr "Bạn có thể yêu cầu bộ phận nhân sự xem xét ai đó báo cáo cho bạn. Người này thì không."
+
+#. module: pb_pip
+#: model_terms:ir.ui.view,arch_db:pb_pip.portal_my_growth
+msgid "You said you had read this on"
+msgstr "Bạn nói rằng bạn đã đọc cái này trên"
+
+#. module: pb_pip
+#: model_terms:ir.ui.view,arch_db:pb_pip.portal_my_growth
+msgid "Your HR contact can answer anything about it — including\n                  anything you think has been got wrong."
+msgstr "Người liên hệ nhân sự của bạn có thể trả lời bất kỳ điều gì về vấn đề đó - bao gồm bất kỳ điều gì bạn cho là đã sai."
+
+#. module: pb_pip
+#: model_terms:ir.ui.view,arch_db:pb_pip.portal_my_growth
+msgid "Your manager has been asked how each part went. Nothing is\n                  decided until the three of you have talked about it."
+msgstr "Người quản lý của bạn đã được hỏi từng phần diễn ra như thế nào. Không có gì được quyết định cho đến khi ba bạn nói chuyện về nó."
+
+#. module: pb_pip
+#: model_terms:ir.ui.view,arch_db:pb_pip.portal_my_growth
+msgid "Your plan"
+msgstr "Kế hoạch của bạn"
+
+#. module: pb_pip
+#: model_terms:ir.ui.view,arch_db:pb_pip.portal_my_growth
+msgid "Your plan has run its course"
+msgstr "Kế hoạch của bạn đã đi đúng hướng"
+
+#. module: pb_pip
+#. odoo-javascript
+#: code:addons/pb_pip/static/src/xml/pip_board.xml:0
+msgid "agreed"
+msgstr "đã đồng ý"
+
+#. module: pb_pip
+#. odoo-python
+#: code:addons/pb_pip/models/resignation_ext.py:0
+msgid "an agreed date"
+msgstr "một ngày đã thỏa thuận"
+
+#. module: pb_pip
+#. odoo-python
+#: code:addons/pb_pip/models/pip_case.py:0
+msgid "an earlier date"
+msgstr "một ngày sớm hơn"
+
+#. module: pb_pip
+#. odoo-python
+#: code:addons/pb_pip/models/pip_case.py:0
+msgid "an objective"
+msgstr "một mục tiêu"
+
+#. module: pb_pip
+#. odoo-javascript
+#: code:addons/pb_pip/static/src/xml/pip_request.xml:0
+msgid "and come back to you. The first thing\n            that happens is a conversation — not a plan and not a letter — and\n            most of the time that is where it ends."
+msgstr "và quay trở lại với bạn. Điều đầu tiên xảy ra là một cuộc trò chuyện - không phải một kế hoạch hay một lá thư - và hầu hết đó là nơi nó kết thúc."
+
+#. module: pb_pip
+#. odoo-javascript
+#: code:addons/pb_pip/static/src/xml/pip_board.xml:0
+msgid "at risk"
+msgstr "có nguy cơ"
+
+#. module: pb_pip
+#. odoo-javascript
+#. odoo-python
+#: code:addons/pb_pip/models/pip_case.py:0
+#: code:addons/pb_pip/static/src/js/pip_board.js:0
+msgid "check-in"
+msgstr "đăng ký"
+
+#. module: pb_pip
+#. odoo-python
+#: code:addons/pb_pip/models/pip_case.py:0
+msgid "check-in was"
+msgstr "lần trao đổi diễn ra vào"
+
+#. module: pb_pip
+#. odoo-javascript
+#. odoo-python
+#: code:addons/pb_pip/models/pip_case.py:0
+#: code:addons/pb_pip/static/src/js/pip_board.js:0
+msgid "check-ins"
+msgstr "đăng ký"
+
+#. module: pb_pip
+#. odoo-python
+#: code:addons/pb_pip/models/pip_case.py:0
+msgid "check-ins were"
+msgstr "đăng ký đã"
+
+#. module: pb_pip
+#: model_terms:ir.ui.view,arch_db:pb_pip.portal_my_growth
+msgid "days to go"
+msgstr "ngày để đi"
+
+#. module: pb_pip
+#. odoo-javascript
+#: code:addons/pb_pip/static/src/xml/pip_board.xml:0
+#: model_terms:ir.ui.view,arch_db:pb_pip.portal_my_growth
+msgid "did not happen"
+msgstr "đã không xảy ra"
+
+#. module: pb_pip
+#. odoo-python
+#: code:addons/pb_pip/models/pb_pip.py:0
+msgid "ended %s days ago"
+msgstr "đã kết thúc %s ngày trước"
+
+#. module: pb_pip
+#. odoo-python
+#: code:addons/pb_pip/models/pb_pip.py:0
+msgid "ended yesterday"
+msgstr "đã kết thúc ngày hôm qua"
+
+#. module: pb_pip
+#. odoo-python
+#: code:addons/pb_pip/models/pb_pip.py:0
+msgid "ends today"
+msgstr "kết thúc hôm nay"
+
+#. module: pb_pip
+#. odoo-python
+#: code:addons/pb_pip/models/pb_pip.py:0
+msgid "ends tomorrow"
+msgstr "kết thúc vào ngày mai"
+
+#. module: pb_pip
+#. odoo-python
+#: code:addons/pb_pip/controllers/portal.py:0
+#: code:addons/pb_pip/models/pip_case.py:0
+msgid "every two weeks"
+msgstr "hai tuần một lần"
+
+#. module: pb_pip
+#. odoo-python
+#: code:addons/pb_pip/controllers/portal.py:0
+#: code:addons/pb_pip/models/pip_case.py:0
+msgid "every week"
+msgstr "mỗi tuần"
+
+#. module: pb_pip
+#. odoo-javascript
+#: code:addons/pb_pip/static/src/xml/pip_board.xml:0
+msgid "flagged"
+msgstr "bị gắn cờ"
+
+#. module: pb_pip
+#. odoo-javascript
+#: code:addons/pb_pip/static/src/xml/pip_board.xml:0
+msgid "held"
+msgstr "tổ chức"
+
+#. module: pb_pip
+#: model_terms:ir.ui.view,arch_db:pb_pip.portal_my_growth
+msgid "in HR is looking after this and is your\n                  contact for anything about it — including anything you think\n                  has been got wrong."
+msgstr "bộ phận nhân sự đang giải quyết vấn đề này và là người liên hệ của bạn về bất kỳ điều gì về nó - bao gồm bất kỳ điều gì bạn cho là đã sai."
+
+#. module: pb_pip
+#. odoo-javascript
+#: code:addons/pb_pip/static/src/xml/pip_board.xml:0
+msgid "manager said"
+msgstr "quản lý nói"
+
+#. module: pb_pip
+#. odoo-javascript
+#: code:addons/pb_pip/static/src/xml/pip_board.xml:0
+msgid "more"
+msgstr "nữa"
+
+#. module: pb_pip
+#: model_terms:ir.ui.view,arch_db:pb_pip.portal_my_growth
+msgid "next"
+msgstr "tiếp theo"
+
+#. module: pb_pip
+#. odoo-python
+#: code:addons/pb_pip/models/pb_pip.py:0
+msgid "no dates yet"
+msgstr "chưa có ngày nào"
+
+#. module: pb_pip
+#. odoo-python
+#: code:addons/pb_pip/models/pb_pip.py:0
+msgid "not started yet"
+msgstr "chưa bắt đầu"
+
+#. module: pb_pip
+#. odoo-python
+#: code:addons/pb_pip/models/pip_case.py:0
+msgid "objective"
+msgstr "mục tiêu"
+
+#. module: pb_pip
+#. odoo-javascript
+#. odoo-python
+#: code:addons/pb_pip/models/pip_case.py:0
+#: code:addons/pb_pip/static/src/js/pip_board.js:0
+msgid "objectives"
+msgstr "mục tiêu"
+
+#. module: pb_pip
+#: model_terms:ir.ui.view,arch_db:pb_pip.portal_my_growth
+msgid "of the time"
+msgstr "của thời gian"
+
+#. module: pb_pip
+#. odoo-javascript
+#: code:addons/pb_pip/static/src/xml/pip_board.xml:0
+msgid "out of 5"
+msgstr "trên 5"
+
+#. module: pb_pip
+#. odoo-javascript
+#: code:addons/pb_pip/static/src/xml/pip_board.xml:0
+msgid "out of 5 — this goes on their performance rating"
+msgstr "trên 5 - điều này phụ thuộc vào đánh giá hiệu suất của họ"
+
+#. module: pb_pip
+#. odoo-javascript
+#: code:addons/pb_pip/static/src/js/pip_board.js:0
+msgid "plan"
+msgstr "kế hoạch"
+
+#. module: pb_pip
+#. odoo-javascript
+#: code:addons/pb_pip/static/src/xml/pip_board.xml:0
+msgid "planned"
+msgstr "kế hoạch"
+
+#. module: pb_pip
+#. odoo-python
+#: code:addons/pb_pip/models/pip_case.py:0
+msgid "step"
+msgstr "bước"
+
+#. module: pb_pip
+#. odoo-python
+#: code:addons/pb_pip/models/pip_case.py:0
+msgid "steps"
+msgstr "bước"
+
+#. module: pb_pip
+#. odoo-python
+#: code:addons/pb_pip/models/pip_case.py:0
+msgid "the case was settled in coaching"
+msgstr "vụ việc đã được giải quyết trong buổi huấn luyện"
+
+#. module: pb_pip
+#. odoo-python
+#: code:addons/pb_pip/models/pip_case.py:0
+msgid "the employee"
+msgstr "nhân viên"
+
+#. module: pb_pip
+#. odoo-python
+#: code:addons/pb_pip/models/pip_case.py:0
+msgid "the plan was closed"
+msgstr "kế hoạch đã bị đóng"
+
+#. module: pb_pip
+#. odoo-python
+#: code:addons/pb_pip/models/pip_case.py:0
+msgid "the plan was completed"
+msgstr "kế hoạch đã hoàn thành"
+
+#. module: pb_pip
+#. odoo-python
+#: code:addons/pb_pip/models/pip_case.py:0
+msgid "their manager"
+msgstr "quản lý của họ"
+
+#. module: pb_pip
+#. odoo-python
+#: code:addons/pb_pip/models/pip_case.py:0
+msgid "them"
+msgstr "họ"
+
+#. module: pb_pip
+#. odoo-python
+#: code:addons/pb_pip/models/pip_case.py:0
+msgid "they are leaving the company"
+msgstr "họ đang rời khỏi công ty"
+
+#. module: pb_pip
+#. odoo-python
+#: code:addons/pb_pip/models/pip_case.py:0
+msgid "this person"
+msgstr "người này"
+
+#. module: pb_pip
+#. odoo-python
+#: code:addons/pb_pip/models/pip_case.py:0
+msgid "what good looks like was not written down"
+msgstr "vẻ ngoài đẹp đẽ như thế nào không được viết ra"
+
+#. module: pb_pip
+#. odoo-javascript
+#: code:addons/pb_pip/static/src/xml/pip_board.xml:0
+msgid "with the objectives and the dates on\n                 it, and a button to say they have read it. With this off,\n                 nothing is emailed to them, the page is closed, and the letter\n                 has to be given to them by hand."
+msgstr "với mục tiêu và ngày tháng trên đó, cùng một nút cho biết họ đã đọc nó. Khi tắt tính năng này, sẽ không có gì được gửi qua email cho họ, trang này sẽ bị đóng và lá thư phải được trao tận tay cho họ."

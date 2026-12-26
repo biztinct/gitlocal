@@ -1,0 +1,394 @@
+from odoo import Command
+from odoo.exceptions import AccessError, UserError
+from odoo.tests import TransactionCase, tagged
+
+from ..models.setting_adapters import Approval
+
+
+@tagged('post_install', '-at_install')
+class TestReview(TransactionCase):
+    @classmethod
+    def setUpClass(cls):
+        super().setUpClass()
+        cls.env['ir.config_parameter'].sudo().set_param('pb_settings.live', False)
+        cls.company = cls.env['res.company'].create({'name': 'Fern Hollow Training'})
+        cls.service = cls.env['pb.cs.plan'].with_company(cls.company)
+        cls.plan = cls.service._admin_plan()
+
+    def answer(self, key, value, state='answered'):
+        question = self.env.ref('pb_client_setup.q_' + key)
+        self.plan.area_ids.filtered(lambda area: area.area_id == question.area_id).enabled = True
+        return self.env['pb.cs.answer'].create({'plan_id': self.plan.id, 'question_id': question.id,
+            'state': state, 'value': value, 'revision': 1, 'answered_by': self.env.uid})
+
+    def change(self, action='update', answer=None, value=None):
+        return self.service.change_review(self.service.review_settings()['token'], action, answer and answer.id, value)
+
+    def test_t3_shifts_retry_and_provenance(self):
+        if 'pb.workforce.setup' not in self.env:
+            self.skipTest('Workforce is optional.')
+        shifts = [{'name': name, 'start': first, 'end': last, 'break': '30'} for name, first, last in [
+            ('Dawn', '06:00', '14:00'), ('Day', '14:00', '22:00'), ('Night', '22:00', '06:00')]]
+        answer = self.answer('wf_01', {'rows': shifts})
+        token = self.service.review_settings()['token']
+        result = self.change()
+        self.assertEqual(result['rows'][0]['kind'], 'updated', result)
+        with self.assertRaises(UserError):
+            self.service.change_review(token, 'update')
+        self.change()
+        answer.revision += 1
+        self.assertEqual(self.change()['rows'][0]['kind'], 'updated')
+        actual = self.env['hr.shift.template'].search([('company_id', '=', self.company.id)])
+        self.assertEqual(len(actual), 3)
+        self.assertEqual(actual.filtered('is_overnight').name, 'Night')
+        facts = self.env['pb.settings'].with_company(self.company).step_facts(['workforce_workspace/setup'])
+        self.assertIn('Night', facts['sources']['workforce_workspace/setup']['sentence'])
+        self.assertEqual(self.env['pb.settings.source'].search_count([('company_id', '=', self.company.id)]), 1)
+
+    def test_t4_t5_t18_draft_skip_and_live(self):
+        payday = self.answer('py_02', {'choice': 'other', 'words': 'After the last boat arrives.'})
+        self.answer('co_01', {'rows': [{'0': 'Never applied'}]}, 'skipped')
+        data = self.change()
+        self.assertEqual([row['kind'] for row in data['rows']], ['draft'])
+        self.assertEqual(len(data['skipped']), 1)
+        self.assertEqual(self.company.name, 'Fern Hollow Training')
+        self.assertEqual(self.change('reject', payday)['rows'][0]['kind'], 'rejected')
+        self.env['ir.config_parameter'].sudo().set_param('pb_settings.live', 'yes')
+        self.assertTrue(self.service.review_settings()['live'])
+        with self.assertRaises(UserError):
+            self.change()
+
+    def test_t6_extra_approver_above_threshold(self):
+        if 'biz.approval.workflow' not in self.env:
+            self.skipTest('Approvals are optional.')
+        from odoo.addons.biz_approval_workflow.models.definition import condition_holds
+        adapter = Approval(self.service.env, self.env.ref('pb_client_setup.q_ar_01'))
+        steps = adapter._steps({'rows': [{'kind': 'manager'}, {'kind': 'manager2'},
+            {'kind': 'amount', 'amount': '500', 'currency': self.company.currency_id.name}]})
+        self.assertEqual([s['who']['mode'] for s in steps], ['manager', 'skip'])
+        self.assertFalse(condition_holds(steps[-1]['condition'], {'amount': 500}))
+        self.assertTrue(condition_holds(steps[-1]['condition'], {'amount': 501}))
+
+    def test_t6_published_route_walks_two_amounts(self):
+        if 'pb.approval.inbox' not in self.env:
+            self.skipTest('Approvals are optional.')
+
+        def make_user(name):
+            return self.env['res.users'].with_context(no_reset_password=True).create({
+                'name': name, 'login': name.lower().replace(' ', '-') + '@example.invalid',
+                'company_id': self.company.id, 'company_ids': [Command.set(self.company.ids)],
+                'group_ids': [Command.set(self.env.ref('base.group_user').ids)]})
+
+        first, second, sender = map(make_user, ('Ivy Willow', 'Juniper Field', 'Pearl Hill'))
+        row = self.answer('ap_17', {'rows': [
+            {'kind': 'person', 'name': first.name}, {'kind': 'person', 'name': second.name},
+            {'kind': 'amount', 'amount': '500', 'currency': self.company.currency_id.name}]})
+        self.change('accept', row)
+        result = self.change()
+        self.assertEqual(result['rows'][0]['kind'], 'updated', result)
+        cases = self.plan._check_page('approvals')['rows']
+        self.assertGreaterEqual(len(cases), 3)
+        _, saved, _ = self.plan._check_inputs(self.plan._check_areas()['approvals'][0])
+        compared = self.plan._past_results('approvals', saved,
+            [['Aspen', cases[-1]['title'], '501', cases[-1]['outcome']]])
+        self.assertEqual(compared['same'], 1)
+        self.assertNotEqual(cases[-1]['outcome'], cases[-2]['outcome'])
+        inbox = self.env['pb.approval.inbox'].with_company(self.company)
+        for amount, path in [(500, [first]), (501, [first, second])]:
+            made = inbox.with_user(sender).ask({'name': 'New chairs', 'amount': amount})
+            request = self.env['biz.approval.request'].browse(made['request_id'])
+            for user in path:
+                step = request.step_ids.filtered(lambda s: s.status == 'active')
+                self.assertEqual(step.seat_ids.acting_user_id, user)
+                inbox.with_user(user).decide(request.id, step.key, 'approve')
+            self.assertIn(request.state, ('approved', 'applied'))
+
+    def test_t7_overtime_needs_review(self):
+        if 'pb.work.rules' not in self.env:
+            self.skipTest('Dated rules are optional.')
+        row = self.answer('wf_15', {'rows': [{'0': 'Standard', '1': 'Full blocks', '2': '30',
+                                               '3': '0', '4': '2027-01-01'}]})
+        self.assertEqual(self.change()['rows'][0]['kind'], 'draft')
+        rules = self.env['pb.work.rules'].with_company(self.company)
+        self.assertFalse(rules.load_settings()['id'])
+        self.change('accept', row)
+        self.assertFalse(rules.load_settings()['id'])
+        result = self.change()
+        self.assertEqual(result['rows'][0]['kind'], 'updated', result)
+        actual = rules.load_settings()
+        self.assertEqual(actual['state'], 'active')
+        sample = {'start': 480, 'normal_end': 960, 'end': 960, 'first': 480, 'last': 1004}
+        self.assertEqual(rules.preview(actual['values'], sample)[0]['overtime_hours'], .5)
+
+    def test_todo_stale_and_denied(self):
+        row = self.answer('co_06', {'rows': [{'0': 'Vietnamese'}]})
+        self.assertEqual(self.change('todo', row, 'planned')['rows'][0]['todo'], 'planned')
+        old = self.service.review_settings()
+        row.revision += 1
+        with self.assertRaises(UserError):
+            self.service.change_review(old['token'], 'todo', row.id, 'done')
+        client = self.env['res.users'].with_context(no_reset_password=True).create({
+            'name': 'Lime Orchard', 'login': 'lime-review@example.invalid',
+            'company_id': self.company.id, 'company_ids': [Command.set(self.company.ids)],
+            'group_ids': [Command.set(self.env.ref('pb_client_setup.group_cs_client').ids)]})
+        with self.assertRaises(AccessError):
+            self.service.with_user(client).review_settings()
+
+    def test_home_company_mismatch_stops_profile_change(self):
+        original = self.env.user.company_id.phone
+        company = self.answer('co_03', {'rows': [{'1': '555 0102'}]})
+        self.change('accept', company)
+        result = self.change()
+        self.assertIn('main company', result['rows'][0]['issue'])
+        self.assertEqual(original, self.env.user.company_id.phone)
+        self.assertFalse(self.company.phone)
+
+    def test_one_failure_rolls_back_its_shifts_only(self):
+        if 'pb.workforce.setup' not in self.env:
+            self.skipTest('Workforce is optional.')
+        admin = self.env['res.users'].with_context(no_reset_password=True).create({
+            'name': 'Maple Brook', 'login': 'maple-review@example.invalid',
+            'company_id': self.company.id, 'company_ids': [Command.set(self.company.ids)],
+            'group_ids': [Command.set([self.env.ref('base.group_system').id,
+                                       self.env.ref('hr_attendance.group_hr_attendance_manager').id])]})
+        self.service = self.service.with_user(admin)
+        self.answer('wf_01', {'rows': [{'name': 'Early', 'start': '06:00', 'end': '14:00'},
+                                       {'name': 'Late', 'start': '10:00', 'end': '10:00'}]})
+        company = self.answer('co_03', {'rows': [{'1': '555 0102'}]})
+        self.change('accept', company)
+        result = self.change()
+        self.assertEqual(self.company.phone, '555 0102', result)
+        self.assertTrue(result['rows'][-1]['issue'])
+        self.assertFalse(self.env['hr.shift.template'].search_count([('company_id', '=', self.company.id)]))
+
+    def test_access_routes_and_does_not_repeat(self):
+        user = self.env['res.users'].with_context(no_reset_password=True).create({
+            'name': 'Meadow Stone', 'login': 'meadow-review@example.invalid',
+            'company_id': self.company.id, 'company_ids': [Command.set(self.company.ids)],
+            'group_ids': [Command.set(self.env.ref('base.group_user').ids)]})
+        group = self.env['res.groups'].create({'name': 'Fern Hollow training register'})
+        ability = self.env['pb.role.ability'].create({
+            'technical_key': 'training-register-role-review', 'name': 'Read training register',
+            'description': 'Training example', 'area': 'system', 'group_ids': [Command.set(group.ids)]})
+        role = self.env['pb.role.profile'].create({
+            'name': 'Training register reader', 'description': 'Training example', 'area': 'system',
+            'ability_ids': [Command.set(ability.ids)]})
+        row = self.answer('ws_19', {'rows': [{'0': user.name, '1': role.name, '2': self.company.name}]})
+        self.change('accept', row)
+        self.service = self.service.with_context(biz_access_engine_apply=True)
+        result = self.change()['rows'][0]
+        self.assertEqual(result['kind'], 'pending', result)
+        self.assertEqual(self.change()['rows'][0]['request'], result['request'])
+        request = self.env['biz.approval.request'].browse(result['request'])
+        saved = self.env['pb.cs.requirement'].search([('answer_id', '=', row.id)])
+        source = self.env['pb.access.request'].browse(saved.records)
+        self.assertEqual(source.approval_request_id, request)
+        self.assertEqual(len(source), 1)
+        self.assertNotIn(group, user.all_group_ids)
+        self.env['ir.config_parameter'].sudo().set_param('pb_settings.live', 'yes')
+        with self.assertRaisesRegex(UserError, 'Set-up has changed'):
+            source._approval_apply(request)
+        self.assertNotIn(group, user.all_group_ids)
+
+    def test_week_and_staff_assignment(self):
+        if 'pb.workforce.setup' not in self.env:
+            self.skipTest('Workforce is optional.')
+        staff = self.env['hr.employee'].create({'name': 'Aspen Glen', 'company_id': self.company.id})
+        self.answer('wf_01', {'rows': [{'name': 'Day', 'start': '08:00', 'end': '16:00'}]})
+        week = self.answer('wf_02', {'rows': [{'0': 'Oak week', '1': 'Day,Day,Day,Day,Day,-,-'}]})
+        people = self.answer('wf_04', {'rows': [{'0': staff.name, '1': 'Oak week', '2': '2027-01-04'}]})
+        self.change('accept', week)
+        self.change('accept', people)
+        result = self.change()
+        self.assertEqual([r['kind'] for r in result['rows']], ['updated'] * 3, result)
+        member = self.env['pb.shift.pattern.member'].search([('employee_id', '=', staff.id)])
+        self.assertEqual(member.pattern_id.name, 'Oak week')
+        self.assertEqual(len(self.plan._check_page('roster')['rows']), 7)
+        self.assertTrue(self.plan._check_page('roster')['can_more'])
+        _, saved, _ = self.plan._check_inputs(self.plan._check_areas()['roster'][0])
+        self.assertEqual(self.plan._past_results('roster', saved, [
+            ['Sky', 'Oak week', '2028-01-31', self.plan._check_page('roster')['rows'][0]['outcome']]])['same'], 1)
+
+    def test_t17_review_languages(self):
+        self.answer('co_03', {'rows': [{'1': '555 0123'}]})
+        for lang in ('vi_VN', 'id_ID'):
+            if lang not in dict(self.env['res.lang'].get_installed()):
+                continue
+            row = self.service.with_context(lang=lang).review_settings()['rows'][0]
+            self.assertNotIn('Contact details', row['name'])
+            self.assertNotIn('Set-up form', row['source'])
+            self.assertNotIn('Settings', row['link']['label'])
+            self.assertNotIn('odoo', str(row).lower())
+
+    def test_shift_breaks_and_night_rules(self):
+        if 'pb.workforce.setup' not in self.env:
+            self.skipTest('Workforce is optional.')
+        self.answer('wf_01', {'rows': [{'name': 'Dusk', 'start': '14:00', 'end': '22:00', 'break': '45'}]})
+        week = self.answer('wf_02', {'rows': [{'0': 'Elm week', '1': 'Dusk,Dusk,Dusk,Dusk,Dusk,-,-'}]})
+        self.change('accept', week)
+        self.change()
+        late = self.answer('wf_07', {'rows': [{'who': 'all', 'from': '5', 'outcome': 'minutes'}]})
+        self.change('accept', late)
+        result = self.change()
+        self.assertEqual(result['rows'][-1]['kind'], 'updated', result)
+        times = self.answer('wf_06', {'rows': [
+            {'0': 'Dusk', '1': '21:00', '2': '17:30', '3': '30', '4': '19:00', '5': '15'}]})
+        night = self.answer('wf_10', {'rows': [{'0': 'yes', '1': '20:00', '2': '06:00', '3': '20%'}]})
+        self.change('accept', times)
+        self.change('accept', night)
+        result = self.change()
+        self.assertTrue(all(r['kind'] == 'updated' for r in result['rows']), result)
+        saved = self.env['pb.workforce.setup'].with_company(self.company).rules()
+        self.assertEqual(saved['rates']['night'], 20)
+        self.assertTrue(saved['night']['on'])
+        self.assertEqual(saved['shifts'][0]['second_break_minutes'], 15)
+
+    def test_dated_attendance_and_caps(self):
+        if 'pb.work.rules' not in self.env:
+            self.skipTest('Dated rules are optional.')
+        absence = self.answer('at_02', {'choice': 'check'})
+        with self.assertRaisesRegex(UserError, 'day this rule starts'):
+            self.change('accept', absence)
+        self.change('accept', absence, dict(absence.value, start='2027-01-01'))
+        holiday = self.answer('at_04', {'choice': 'yes'})
+        self.change('accept', holiday, dict(holiday.value, start='2027-01-01'))
+        minimum = self.answer('wf_14', {'rows': [{'0': '45', '1': 'excess', '2': 'no'}]})
+        self.change('accept', minimum, dict(minimum.value, start='2027-01-01'))
+        cap = self.answer('wf_12', {'rows': [{'1': '3', '2': '12', '5': '180, 220'}]})
+        self.change('accept', cap)
+        result = self.change()
+        self.assertTrue(all(r['kind'] == 'updated' for r in result['rows']), result)
+        saved = self.env['pb.work.rules'].with_company(self.company).load_settings()['values']
+        self.assertEqual(saved['absence'], 'review')
+        self.assertTrue(saved['holiday_base_when_worked'])
+        self.assertEqual(saved['groups'][0]['minimum'], 45)
+        self.assertFalse(saved['groups'][0]['allow_late'])
+        caps = self.env['pb.settings'].with_company(self.company).ot_ceiling()['caps']
+        self.assertEqual(caps['weekly_cap'], 12)
+        self.assertEqual(caps['annual_cap_special'], 220)
+
+    def test_pay_calendar_preserves_the_selected_scheme(self):
+        if 'pb.blueprint.studio' not in self.env:
+            self.skipTest('Pay calendar is optional.')
+        studio = self.env['pb.blueprint.studio'].with_company(self.company)
+        self.answer('py_02', {'choice': 'last_working'})
+        self.assertEqual(self.service.review_settings()['rows'][0]['link']['context'], {})
+        created = studio.bp_start({'name': 'Fern Hollow monthly', 'country_code': 'VN',
+            'cycle_type': 'regular', 'template_key': 'blank', 'situations': {}}, 'fern-hollow-calendar')
+        self.assertTrue(created.get('ok'), created)
+        cutoff = self.answer('py_03', {'rows': [{'0': '21', '2': 'extra pay run'}]})
+        self.change('accept', cutoff)
+        result = self.change()
+        for row in result['rows']:
+            self.assertEqual(row['kind'], 'updated', result)
+            self.assertEqual(row['link']['context']['config_id'], created['config_id'])
+        data = studio.bp_calendar_data(created['config_id'])
+        self.assertEqual(len(self.plan._check_page('payroll')['rows']), 3)
+        _, saved, _ = self.plan._check_inputs(self.plan._check_areas()['payroll'][0])
+        result = self.plan._past_results('payroll', saved, [['Sky', '2028-02', '2028-02-01']])
+        self.assertTrue(result['rows'][0]['outcome'].startswith('2028-02-'))
+        self.assertEqual(data['calendar']['cutoff_day'], 21)
+        self.assertEqual(data['calendar']['late_inputs'], 'off_cycle')
+        self.assertEqual(data['calendar']['payday_rule'], 'last_working')
+
+    def test_t7_no_setting_for_departments_or_receipts(self):
+        for key in ('pe_01', 'ex_04'):
+            self.answer(key, {'rows': [{'0': 'Packing'}]})
+        self.assertEqual([row['kind'] for row in self.change()['rows']], ['todo', 'todo'])
+
+    def test_more_reviewed_settings(self):
+        self.env.user.write({'company_ids': [Command.link(self.company.id)]})
+        def rows(*values):
+            return {'rows': [{str(i): v for i, v in enumerate(values)}]}
+
+        answers = []
+        if 'pb.expense.pay.setup' in self.env:
+            answers.append(self.answer('ex_07', {'choice': 'payrun'}))
+            if 'allow_over' in self.env['pb.expense.pay.setup']._fields:
+                answers.append(self.answer('ex_03', {'choice': 'yes'}))
+        if 'pb_review_change_pct' in self.env['res.config.settings']._fields:
+            answers.append(self.answer('py_12', rows('15%')))
+        if 'pb.training' in self.env:
+            answers.append(self.answer('le_11', {'words': '73'}))
+            answers.append(self.answer('le_12', rows('Yes', 'Yes', '30')))
+            answers.append(self.answer('le_13', rows('No', 'Monthly', 'training@example.invalid')))
+        if 'pb.org.structure' in self.env:
+            answers.append(self.answer('pe_04', rows('Plant', 'PLANT', self.company.name, 'West')))
+        if 'pb.review.forms' in self.env:
+            cycle = self.env['pb.goal.cycle'].create({'name': 'Learning year', 'company_id': self.company.id,
+                'date_start': '2027-01-01', 'date_end': '2027-12-31'})
+            answers.append(self.answer('ta_05', {'rows': [{'0': k, '1': v} for k, v in
+                [('Goals', '60'), ('Skills', '30'), ('Questions', '10')]]}))
+        if 'pb.hiring' in self.env:
+            recruiter = self.env['res.users'].with_context(no_reset_password=True).create({
+                'login': 'meadow-recruiter@example.invalid', 'name': 'Fern Hill', 'company_id': self.company.id,
+                'company_ids': [Command.set(self.company.ids)], 'group_ids': [Command.set(self.env.ref('base.group_user').ids)]})
+            answers.append(self.answer('hi_01', rows('SG', recruiter.login)))
+        start = self.change()['rows']
+        self.assertEqual(len(start), len(answers))
+        self.assertTrue(all(r['kind'] == 'draft' for r in start), [(r['name'], r['kind']) for r in start])
+        for answer in answers:
+            self.change('accept', answer)
+        self.assertFalse(self.env['pb.settings.source'].search_count([('company_id', '=', self.company.id)]))
+        result = self.change()['rows']
+        self.assertEqual([(r['name'], r['issue']) for r in result if r['kind'] != 'updated'], [])
+        self.assertEqual(self.env['pb.settings.source'].search_count([('company_id', '=', self.company.id)]), len(answers))
+        if 'pb.training' in self.env:
+            self.assertEqual(self.env['pb.training'].settings_get()['values']['enforce_cap'], 73)
+        if 'pb.expense.pay.setup' in self.env:
+            self.assertEqual(self.company.pb_claims_paid_by, 'payrun')
+        if 'pb.review.forms' in self.env:
+            self.assertEqual(self.env['pb.review.form'].search([('cycle_id', '=', cycle.id)]).share_goals, 60)
+        if 'pb.org.structure' in self.env:
+            self.assertEqual(self.env['pb.cost.centre'].search([('company_id', '=', self.company.id),
+                                                               ('code', '=', 'PLANT')]).name, 'Plant')
+        if 'pb.hiring' in self.env:
+            self.assertEqual(self.env['pb.hiring.country.rule'].search([('company_id', '=', self.company.id),
+                                   ('country_id.code', '=', 'SG')]).recruiter_id, recruiter)
+
+    def test_past_leave_from_review(self):
+        if 'pb.leave.setup' not in self.env:
+            self.skipTest('Time off is optional.')
+        row = self.answer('lv_02', {'rows': [{'0': 'Study break', '4': 'No'}]})
+        self.change('accept', row)
+        result = self.change()
+        self.assertEqual(result['rows'][0]['kind'], 'updated', result)
+        _, saved, _ = self.plan._check_inputs(self.plan._check_areas()['leave'][0])
+        kind_id = saved['LV-02'].records[0]
+        self.env['pb.leave.setup'].with_company(self.company).save_kind(
+            kind_id, {'name': 'Study break', 'pay': 'unpaid'}, switch_on=True)
+        compared = self.plan._past_results('leave', saved, [['Aspen', 'Study break', 'No']])
+        self.assertEqual(compared['total'], 1)
+        self.assertEqual(self.plan._check_page('leave')['rows'][0]['detail'], 'Study break')
+
+    def test_attendance_midnight_edge(self):
+        if 'pb.attendance.policy' not in self.env:
+            self.skipTest('Attendance policy is optional.')
+        from types import SimpleNamespace
+        shift = SimpleNamespace(template_id=SimpleNamespace(start_hour=22),
+                                normal_end_offset=8, _break_offsets=lambda: [(4, 0.5)])
+        bands = [dict(category='worker', minimum=0, maximum=10, confirmed=True,
+                      hours=0, pay_late_minutes=True),
+                 dict(category='worker', minimum=10, maximum=None, confirmed=True,
+                      hours=1, pay_late_minutes=False)]
+        self.assertEqual(self.plan._arrival(shift, bands, 'worker', 9)['normal_hours'], 7.5)
+        self.assertLess(self.plan._arrival(shift, bands, 'worker', 10)['normal_hours'], 6.5)
+
+    def test_only_selected_settings_are_applied(self):
+        admin = self.env['res.users'].with_context(no_reset_password=True).create({
+            'name': 'Fern Admin', 'login': 'fern-admin@example.invalid',
+            'company_id': self.company.id, 'company_ids': [Command.set(self.company.ids)],
+            'group_ids': [Command.set([self.env.ref('base.group_system').id])]})
+        self.service = self.service.with_user(admin)
+        first = self.answer('co_01', {'rows': [{'0': 'Fern Grove'}]})
+        second = self.answer('co_03', {'rows': [{'1': '555 0110'}]})
+        self.change('accept', first)
+        self.change('accept', second)
+        snapshot = self.service.review_settings()
+        with self.assertRaises(UserError):
+            self.service.change_review(snapshot['token'], 'update', value=[-1])
+        phone = self.company.phone
+        result = self.service.change_review(snapshot['token'], 'update', value=[first.id])
+        self.assertEqual([r['kind'] for r in result['rows']], ['updated', 'set'])
+        self.assertEqual(self.company.phone, phone)
+        self.assertEqual(self.company.name, 'Fern Grove')

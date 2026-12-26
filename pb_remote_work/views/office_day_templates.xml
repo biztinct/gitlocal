@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+  <!-- PORTAL3 P4 — office days on the employee pages. Words only: a quiet
+       mark on the day (My Schedule, This week) and a small home card within
+       14 days. Never a shift, never attendance, lateness or pay. -->
+
+  <template id="schedule_office_day" name="My Schedule: office day mark"
+            inherit_id="pb_ess_workforce.portal_my_work_schedule">
+    <xpath expr="//div[hasclass('pbew-leavechip')]" position="after">
+      <div t-if="d.get('office') and d['office']['kind'] == 'office'" class="pbrw-officechip"><t t-call="pb_me_portal.ess_icon"><t t-set="icon" t-value="'briefcase'"/><t t-set="isz" t-value="12"/></t><span>Office day</span></div>
+      <div t-elif="d.get('office') and d['office']['kind'] == 'remote'" class="pbrw-officechip pbrw-officechip--remote"><t t-call="pb_me_portal.ess_icon"><t t-set="icon" t-value="'map-pin'"/><t t-set="isz" t-value="12"/></t><span>Remote work</span></div>
+    </xpath>
+  </template>
+
+  <template id="pbme_week_office_day" name="Employee home: office day on this week"
+            inherit_id="pb_me_portal.pbme_card_week">
+    <xpath expr="//ol[hasclass('pbme-week')]//li" position="inside">
+      <span t-if="d.get('office') and d['office']['kind'] == 'office'" class="pbrw-week-mark" title="Office day"><t t-call="pb_me_portal.ess_icon"><t t-set="icon" t-value="'briefcase'"/><t t-set="isz" t-value="11"/></t><span class="visually-hidden">Office day</span></span>
+      <span t-elif="d.get('office') and d['office']['kind'] == 'remote'" class="pbrw-week-mark" title="Remote work"><t t-call="pb_me_portal.ess_icon"><t t-set="icon" t-value="'map-pin'"/><t t-set="isz" t-value="11"/></t><span class="visually-hidden">Remote work</span></span>
+    </xpath>
+  </template>
+
+  <!-- "Next office day" on the home, only within 14 days (the hook adds
+       nothing otherwise). `card` is in scope. -->
+  <template id="pbme_card_office_day" name="Employee home: next office day card">
+    <t t-set="od" t-value="card['data']"/>
+    <section class="pbme-b pbme-b-extra pbrw-office-card" data-pbme-slot="next_office_day" aria-labelledby="pbrw-office-h">
+      <div class="pbme-lab-row">
+        <h2 class="pbme-lab" id="pbrw-office-h"><t t-call="pb_me_portal.ess_icon"><t t-set="icon" t-value="'briefcase'"/><t t-set="isz" t-value="15"/></t>Next office day</h2>
+        <a class="pbme-lab-link" t-att-href="od['url']">Open schedule</a>
+      </div>
+      <p class="pbrw-office-line"><b t-out="od['day']"/><span class="pbrw-office-when" t-out="od['when']"/></p>
+    </section>
+  </template>
+
+</odoo>

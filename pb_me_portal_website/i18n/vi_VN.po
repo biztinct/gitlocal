@@ -1,0 +1,316 @@
+msgid ""
+msgstr ""
+"Language: vi_VN\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Plural-Forms: nplurals=1; plural=0;\n"
+
+#. module: pb_me_portal_website
+#: model_terms:ir.ui.view,arch_db:pb_me_portal_website.pbme_appbar
+msgid "Main"
+msgstr "Điều hướng chính"
+
+#. module: pb_me_portal_website
+#: model_terms:ir.ui.view,arch_db:pb_me_portal_website.pbme_appbar
+msgid "%s waiting"
+msgstr "%s đang chờ"
+
+#. module: pb_me_portal_website
+#: model_terms:ir.ui.view,arch_db:pb_me_portal_website.pbme_topbar
+msgid "Back"
+msgstr "Quay lại"
+
+#. module: pb_me_portal_website
+#: model:ir.model.fields,field_description:pb_me_portal_website.field_res_company__pbme_app_name
+msgid "Name under the icon"
+msgstr "Tên dưới biểu tượng"
+
+#. module: pb_me_portal_website
+#: model:ir.model.fields,help:pb_me_portal_website.field_res_company__pbme_app_name
+msgid "Shown under the icon on the employee's phone. Leave empty to use the company name. Keep it short, about 12 letters."
+msgstr "Tên này hiện dưới biểu tượng trên điện thoại của nhân viên. Để trống để dùng tên công ty. Nên đặt tên ngắn, khoảng 12 chữ cái."
+
+#. module: pb_me_portal_website
+#: model:ir.model.fields,field_description:pb_me_portal_website.field_res_company__pbme_app_icon
+msgid "Icon picture"
+msgstr "Hình biểu tượng"
+
+#. module: pb_me_portal_website
+#: model:ir.model.fields,help:pb_me_portal_website.field_res_company__pbme_app_icon
+msgid "A square picture, at least 512 by 512. Leave empty to use the company logo."
+msgstr "Hình vuông, ít nhất 512 x 512 điểm ảnh. Để trống để dùng logo công ty."
+
+#. module: pb_me_portal_website
+#: model_terms:ir.ui.view,arch_db:pb_me_portal_website.app_more
+msgid "Put on home screen"
+msgstr "Thêm vào màn hình chính"
+
+#. module: pb_me_portal_website
+#: model_terms:ir.ui.view,arch_db:pb_me_portal_website.install_guide
+msgid "Put %s on your home screen"
+msgstr "Thêm %s vào màn hình chính"
+
+#. module: pb_me_portal_website
+#: model_terms:ir.ui.view,arch_db:pb_me_portal_website.install_guide
+msgid "It opens like any other app. No address to type."
+msgstr "Mở như mọi ứng dụng khác. Bạn không cần nhập địa chỉ."
+
+#. module: pb_me_portal_website
+#: model_terms:ir.ui.view,arch_db:pb_me_portal_website.install_guide
+msgid "Tap the Share button at the bottom of the screen."
+msgstr "Chạm vào nút Chia sẻ ở cuối màn hình."
+
+#. module: pb_me_portal_website
+#: model_terms:ir.ui.view,arch_db:pb_me_portal_website.install_guide
+msgid "Scroll down and tap Add to Home Screen."
+msgstr "Cuộn xuống và chạm vào Thêm vào MH chính."
+
+#. module: pb_me_portal_website
+#: model_terms:ir.ui.view,arch_db:pb_me_portal_website.install_guide
+msgid "Tap Add at the top right."
+msgstr "Chạm vào Thêm ở góc trên bên phải."
+
+#. module: pb_me_portal_website
+#: model_terms:ir.ui.view,arch_db:pb_me_portal_website.install_guide
+msgid "Using Chrome on your iPhone? The Share button is at the top, next to the address."
+msgstr "Bạn dùng Chrome trên iPhone? Nút Chia sẻ nằm ở phía trên, cạnh địa chỉ."
+
+#. module: pb_me_portal_website
+#: model_terms:ir.ui.view,arch_db:pb_me_portal_website.install_guide
+msgid "Add to home screen"
+msgstr "Thêm vào màn hình chính"
+
+#. module: pb_me_portal_website
+#: model_terms:ir.ui.view,arch_db:pb_me_portal_website.install_guide
+msgid "The button did nothing?"
+msgstr "Chạm vào nút mà không có gì xảy ra?"
+
+#. module: pb_me_portal_website
+#: model_terms:ir.ui.view,arch_db:pb_me_portal_website.install_guide
+msgid "Tap the three dots at the top right."
+msgstr "Chạm vào dấu ba chấm ở góc trên bên phải."
+
+#. module: pb_me_portal_website
+#: model_terms:ir.ui.view,arch_db:pb_me_portal_website.install_guide
+msgid "Tap Add to Home screen."
+msgstr "Chạm vào Thêm vào màn hình chính."
+
+#. module: pb_me_portal_website
+#: model_terms:ir.ui.view,arch_db:pb_me_portal_website.install_guide
+msgid "Tap Install."
+msgstr "Chạm vào Cài đặt."
+
+#. module: pb_me_portal_website
+#: model_terms:ir.ui.view,arch_db:pb_me_portal_website.install_guide
+msgid "Not now"
+msgstr "Để sau"
+
+#. module: pb_me_portal_website
+#: model_terms:ir.ui.view,arch_db:pb_me_portal_website.install_guide
+msgid "I have added it"
+msgstr "Tôi đã thêm rồi"
+
+#. module: pb_me_portal_website
+#: model_terms:ir.ui.view,arch_db:pb_me_portal_website.app_scan
+msgid "Take %s with you"
+msgstr "Mang %s theo bạn"
+
+#. module: pb_me_portal_website
+#: model_terms:ir.ui.view,arch_db:pb_me_portal_website.app_scan
+msgid "Point your phone's camera at this code to open it on your phone."
+msgstr "Hướng camera điện thoại vào mã này để mở trên điện thoại."
+
+#. module: pb_me_portal_website
+#: model_terms:ir.ui.view,arch_db:pb_me_portal_website.app_scan
+msgid "Code to open the employee pages on your phone"
+msgstr "Mã để mở trang nhân viên trên điện thoại"
+
+#. module: pb_me_portal_website
+#. odoo-python
+#: code:addons/pb_me_portal_website/controllers/app.py:0
+msgid "Clock in"
+msgstr "Chấm công vào"
+
+#. module: pb_me_portal_website
+#. odoo-python
+#: code:addons/pb_me_portal_website/controllers/app.py:0
+msgid "Ask for leave"
+msgstr "Xin nghỉ phép"
+
+#. module: pb_me_portal_website
+#. odoo-python
+#: code:addons/pb_me_portal_website/controllers/app.py:0
+msgid "Latest payslip"
+msgstr "Phiếu lương mới nhất"
+
+#. module: pb_me_portal_website
+#. odoo-javascript
+#: code:addons/pb_me_portal_website/static/src/worker/offline.html:0
+msgid "No internet"
+msgstr "Không có mạng"
+
+#. module: pb_me_portal_website
+#. odoo-javascript
+#: code:addons/pb_me_portal_website/static/src/worker/offline.html:0
+msgid "Check your signal and try again."
+msgstr "Kiểm tra tín hiệu rồi thử lại."
+
+#. module: pb_me_portal_website
+#. odoo-javascript
+#: code:addons/pb_me_portal_website/static/src/worker/offline.html:0
+msgid "Try again"
+msgstr "Thử lại"
+
+#. module: pb_me_portal_website
+#: model_terms:ir.ui.view,arch_db:pb_me_portal_website.app_more
+msgid "On"
+msgstr "Bật"
+
+#. module: pb_me_portal_website
+#: model_terms:ir.ui.view,arch_db:pb_me_portal_website.app_more
+msgid "Off"
+msgstr "Tắt"
+
+#. module: pb_me_portal_website
+#: model_terms:ir.ui.view,arch_db:pb_me_portal_website.pbme_topbar
+msgid "Alerts"
+msgstr "Thông báo"
+
+#. module: pb_me_portal_website
+#. odoo-javascript
+#: code:addons/pb_me_portal_website/static/src/xml/alerts_setting.xml:0
+msgid "Alerts for employees"
+msgstr "Thông báo cho nhân viên"
+
+#. module: pb_me_portal_website
+#. odoo-javascript
+#: code:addons/pb_me_portal_website/static/src/xml/alerts_setting.xml:0
+msgid "Show a bell on the employee pages and let employees get alerts on their phone."
+msgstr "Hiện biểu tượng chuông trên các trang của nhân viên và cho phép nhân viên nhận thông báo trên điện thoại."
+
+#. module: pb_me_portal_website
+#. odoo-javascript
+#: code:addons/pb_me_portal_website/static/src/worker/offline_clock.js:0
+#: model_terms:ir.ui.view,arch_db:pb_me_portal_website.pbme_topbar
+msgid "No internet. Some things will not load."
+msgstr "Không có mạng. Một số mục sẽ không tải được."
+
+#. module: pb_me_portal_website
+#. odoo-javascript
+#: code:addons/pb_me_portal_website/static/src/worker/offline_clock.js:0
+msgid "Clock out"
+msgstr "Chấm công ra"
+
+#. module: pb_me_portal_website
+#. odoo-javascript
+#: code:addons/pb_me_portal_website/static/src/worker/offline_clock.js:0
+msgid "Clocked in at %s"
+msgstr "Đã chấm công vào lúc %s"
+
+#. module: pb_me_portal_website
+#. odoo-javascript
+#: code:addons/pb_me_portal_website/static/src/worker/offline_clock.js:0
+msgid "Waiting to send"
+msgstr "Đang chờ gửi"
+
+#. module: pb_me_portal_website
+#. odoo-javascript
+#: code:addons/pb_me_portal_website/static/src/worker/offline_clock.js:0
+msgid "Saved on this phone. Open the app when you have signal to send it."
+msgstr "Đã lưu trên điện thoại này. Hãy mở ứng dụng khi có mạng để gửi."
+
+#. module: pb_me_portal_website
+#. odoo-javascript
+#: code:addons/pb_me_portal_website/static/src/worker/offline_clock.js:0
+msgid "Too many waiting. Find a signal first."
+msgstr "Có quá nhiều lần chờ gửi. Hãy tìm nơi có sóng trước."
+
+#. module: pb_me_portal_website
+#. odoo-javascript
+#: code:addons/pb_me_portal_website/static/src/worker/offline_clock.js:0
+msgid "No internet. Try again when you have signal."
+msgstr "Không có mạng. Hãy thử lại khi có sóng."
+
+#. module: pb_me_portal_website
+#. odoo-javascript
+#: code:addons/pb_me_portal_website/static/src/worker/offline_clock.js:0
+msgid "Sent: clock in at %s."
+msgstr "Đã gửi giờ vào lúc %s."
+
+#. module: pb_me_portal_website
+#. odoo-javascript
+#: code:addons/pb_me_portal_website/static/src/worker/offline_clock.js:0
+msgid "Sent: clock out at %s."
+msgstr "Đã gửi giờ ra lúc %s."
+
+#. module: pb_me_portal_website
+#. odoo-javascript
+#: code:addons/pb_me_portal_website/static/src/worker/offline_clock.js:0
+msgid "Saved at %s"
+msgstr "Đã lưu lúc %s"
+
+#. module: pb_me_portal_website
+#. odoo-javascript
+#: code:addons/pb_me_portal_website/static/src/worker/offline_clock.js:0
+msgid "Next shift: %s"
+msgstr "Ca tiếp theo: %s"
+
+#. module: pb_me_portal_website
+#. odoo-javascript
+#: code:addons/pb_me_portal_website/static/src/worker/offline_clock.js:0
+msgid "Annual leave left: %s days"
+msgstr "Phép năm còn lại: %s ngày"
+
+#. module: pb_me_portal_website
+#. odoo-javascript
+#: code:addons/pb_me_portal_website/static/src/worker/offline_clock.js:0
+msgid "Sign in again to send your saved clock times."
+msgstr "Đăng nhập lại để gửi giờ chấm công đã lưu."
+
+#. module: pb_me_portal_website
+#. odoo-javascript
+#: code:addons/pb_me_portal_website/static/src/worker/offline_clock.js:0
+msgid "Your company keeps the place of each punch. If you say no when your browser asks, the punch still goes through."
+msgstr "Công ty lưu vị trí mỗi lần chấm công. Bạn vẫn có thể chấm công nếu từ chối chia sẻ vị trí."
+
+#. module: pb_me_portal_website
+#. odoo-javascript
+#: code:addons/pb_me_portal_website/static/src/xml/alerts_setting.xml:0
+msgid "Stay signed in for 30 days"
+msgstr "Giữ đăng nhập trong 30 ngày"
+
+#. module: pb_me_portal_website
+#. odoo-javascript
+#: code:addons/pb_me_portal_website/static/src/xml/alerts_setting.xml:0
+msgid "When this is off, people sign in again after 7 days without use. This is for everyone, on phones and computers."
+msgstr "Khi tắt, mọi người phải đăng nhập lại sau 7 ngày không dùng. Áp dụng cho tất cả mọi người, trên điện thoại và máy tính."
+
+#. module: pb_me_portal_website
+#: model_terms:ir.ui.view,arch_db:pb_me_portal_website.pbme_security_title
+msgid "Sign-in and security"
+msgstr "Đăng nhập và bảo mật"
+
+#. module: pb_me_portal_website
+#. odoo-python
+#: code:addons/pb_me_portal_website/models/res_company.py:0
+msgid "The employee website is not available."
+msgstr "Trang web nhân viên hiện không dùng được."
+
+#. module: pb_me_portal_website
+#: model_terms:ir.ui.view,arch_db:pb_me_portal_website.pbme_security_title
+msgid "Current password"
+msgstr "Mật khẩu hiện tại"
+
+#. module: pb_me_portal_website
+#: model_terms:ir.ui.view,arch_db:pb_me_portal_website.pbme_security_title
+msgid "New password"
+msgstr "Mật khẩu mới"
+
+#. module: pb_me_portal_website
+#: model_terms:ir.ui.view,arch_db:pb_me_portal_website.pbme_security_title
+msgid "Confirm new password"
+msgstr "Nhập lại mật khẩu mới"
+
+#. module: pb_me_portal_website
+#: model_terms:ir.ui.view,arch_db:pb_me_portal_website.pbme_security_title
+msgid "Sign out on all devices"
+msgstr "Đăng xuất trên mọi thiết bị"

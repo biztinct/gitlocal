@@ -1,0 +1,43 @@
+@font-face{font-family:Inter;src:url('/pb_huddle/static/fonts/InterVariable.woff2') format('woff2');font-weight:100 900;font-display:swap}
+*{box-sizing:border-box}
+body{margin:0;background:#f4f5fb;color:#211d31;font:15px/1.5 Inter,system-ui,sans-serif}
+main{width:min(100% - 32px,480px);margin:clamp(24px,7vh,72px) auto}
+header{display:flex;align-items:center;gap:9px;color:#31285e;font-size:22px;letter-spacing:-.04em;margin:0 0 18px}
+.panel{background:white;border:1px solid #dddfea;border-radius:22px;padding:clamp(22px,5vw,36px);box-shadow:0 12px 34px rgba(41,34,75,.07);overflow-wrap:anywhere}
+.room{display:inline-flex;align-items:center;gap:6px;color:#46388d;background:#efecfa;padding:5px 11px;border-radius:99px;font-size:13px;font-weight:650}
+.room svg{width:15px;height:15px;flex:none}
+h1{font-size:clamp(24px,5vw,32px);letter-spacing:-.045em;line-height:1.17;margin:16px 0 8px}
+p{margin:0 0 24px;color:#526174}
+label,legend{font-weight:600;font-size:14px}
+form>label{display:block;margin-top:13px}
+small{color:#526174;font-weight:450}
+input:not([type="checkbox"]):not([type="hidden"]){display:block;width:100%;min-width:0;margin-top:5px;color:#211d31;background:#fafafe;border:1px solid #bec3d2;border-radius:10px;padding:10px 12px;font:inherit;font-size:16px}
+input[readonly]{color:#526174!important;background:#f2f3f7!important}
+button,a{font:inherit;cursor:pointer}
+.primary,.secondary{display:block;width:100%;border-radius:12px;text-decoration:none;text-align:center;padding:12px 14px;font-weight:650;margin-top:10px}
+.primary{background:#5a4bb0;color:white;border:1px solid #5a4bb0}
+.primary:hover{background:#483993}
+.secondary,.skill-entry button,#skills button{background:white;color:#483993;border:1px solid #c9c3e1}
+.back{display:inline-block;margin-top:16px;color:#483993}
+form>.primary{margin-top:22px}
+.names{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px}
+.names label{min-width:0}
+.photo,.skill-entry{display:flex;gap:10px;align-items:center}
+.avatar{display:grid;place-items:center;width:48px;height:48px;flex-shrink:0;border-radius:50%;overflow:hidden;background:#edeaf8;color:#46388d;font-weight:700}
+.avatar>*{grid-area:1/1}.avatar img{width:100%;height:100%;object-fit:cover}
+.photo label{min-width:0}
+input[type=file]{font-size:13px!important;padding:4px!important;border:0!important;background:white!important}
+.skill-entry input{flex:1}
+.skill-entry button{border-radius:9px;padding:9px 12px;white-space:nowrap}
+#skills,.domains{display:flex;gap:7px;flex-wrap:wrap;list-style:none;padding:0;margin:8px 0}
+#skills button,.domains span{border:1px solid #c6c6d5;border-radius:20px;padding:6px 11px;display:inline-block}
+fieldset{min-width:0;border:0;padding:0;margin:16px 0 0}
+.domains label{position:relative;cursor:pointer}
+.domains input{position:absolute;opacity:0}
+.domains input:checked+span{color:#403283;border-color:#6757b8;background:#edeaf8}
+:focus-visible,.domains input:focus-visible+span{outline:2px solid #5144a3;outline-offset:3px}
+.error{color:#88283c;padding:10px;background:#fff0f2;border-radius:8px;margin:12px 0}
+
+.profile-extras{margin-top:20px;border-top:1px solid #dddfea;padding-top:14px}
+.profile-extras summary{cursor:pointer;font-weight:600;color:#483993}
+.profile-extras[open] .photo{margin:16px 0}

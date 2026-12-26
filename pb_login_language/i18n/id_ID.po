@@ -1,0 +1,14 @@
+# Payobook translations
+msgid ""
+msgstr ""
+"Project-Id-Version: Payobook 19.0\n"
+"Language: id_ID\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=1; plural=0;\n"
+
+#. module: pb_login_language
+#: model_terms:ir.ui.view,arch_db:pb_login_language.login_language_selector
+msgid "<i class=\"fa fa-globe\"/>\n                    Language"
+msgstr "<i class=\"fa fa-globe\"/>\n                    Bahasa"

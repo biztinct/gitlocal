@@ -1,0 +1,7 @@
+<odoo>
+    <template id="activity_assignment_link" inherit_id="mail.message_activity_assigned">
+        <xpath expr="//div/p" position="after">
+            <p><a t-att-href="activity._payobook_recipient_url()">Open in Payobook</a></p>
+        </xpath>
+    </template>
+</odoo>

@@ -1,0 +1,547 @@
+# Translation of Payobook Server.
+# This file contains the translation of the following modules:
+# 	* biz_access
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: Payobook 19.0\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: \n"
+"Language: id_ID\n"
+"Plural-Forms: nplurals=1; plural=0;\n"
+
+#. module: biz_access
+#. odoo-python
+#: code:addons/biz_access/models/account_workers.py:0
+msgid ""
+"%(n)s new slips made, %(m)s skipped. Print them now: the passwords are not "
+"shown again."
+msgstr ""
+"%(n)s slip baru dibuat, %(m)s dilewati. Cetak sekarang: kata sandinya tidak "
+"ditampilkan lagi."
+
+#. module: biz_access
+#. odoo-python
+#: code:addons/biz_access/models/account_workers.py:0
+msgid ""
+"%s new slips made. Print them now: the passwords are not shown again. Their "
+"old passwords no longer work."
+msgstr ""
+"%s slip baru dibuat. Cetak sekarang: kata sandinya tidak ditampilkan lagi. "
+"Kata sandi lama mereka tidak berlaku lagi."
+
+#. module: biz_access
+#. odoo-python
+#: code:addons/biz_access/models/account_workers.py:0
+msgid "%s works in another company."
+msgstr "%s bekerja di perusahaan lain."
+
+#. module: biz_access
+#. odoo-python
+#: code:addons/biz_access/models/account_workers.py:0
+msgid ""
+"A new slip is ready for %s. Print it now: the password is not shown again. "
+"Their old password no longer works."
+msgstr ""
+"Slip baru untuk %s sudah siap. Cetak sekarang: kata sandinya tidak "
+"ditampilkan lagi. Kata sandi lamanya tidak berlaku lagi."
+
+#. module: biz_access
+#. odoo-javascript
+#: code:addons/biz_access/static/src/xml/access_board.xml:0
+msgid ""
+"A new slip with a new first password, for people who lost theirs. Their old "
+"password stops working."
+msgstr ""
+"Slip baru dengan kata sandi pertama yang baru, untuk orang yang kehilangan "
+"slipnya. Kata sandi lama mereka tidak berlaku lagi."
+
+#. module: biz_access
+#. odoo-python
+#: code:addons/biz_access/models/account_workers.py:0
+msgid "Choose at least one person with a login."
+msgstr "Pilih setidaknya satu orang yang punya akun masuk."
+
+#. module: biz_access
+#. odoo-python
+#: code:addons/biz_access/models/account_workers.py:0
+msgid "Could not be made. Try this person on their own."
+msgstr "Tidak dapat dibuat. Coba orang ini secara terpisah."
+
+#. module: biz_access
+#. odoo-javascript
+#: code:addons/biz_access/static/src/js/access_board.js:0
+msgid "Make %s new slips"
+msgstr "Buat %s slip baru"
+
+#. module: biz_access
+#. odoo-javascript
+#: code:addons/biz_access/static/src/js/access_board.js:0
+msgid "Make 1 new slip"
+msgstr "Buat 1 slip baru"
+
+#. module: biz_access
+#. odoo-javascript
+#: code:addons/biz_access/static/src/js/access_board.js:0
+msgid "Make the new slip"
+msgstr "Buat slip baru"
+
+#. module: biz_access
+#. odoo-javascript
+#: code:addons/biz_access/static/src/xml/access_board.xml:0
+msgid "New logins"
+msgstr "Akun baru"
+
+#. module: biz_access
+#. odoo-javascript
+#: code:addons/biz_access/static/src/xml/access_board.xml:0
+msgid "New sign-in slips"
+msgstr "Slip masuk baru"
+
+#. module: biz_access
+#. odoo-python
+#: code:addons/biz_access/models/account_workers.py:0
+msgid "No slips were made."
+msgstr "Tidak ada slip yang dibuat."
+
+#. module: biz_access
+#. odoo-javascript
+#: code:addons/biz_access/static/src/xml/access_board.xml:0
+msgid "Nobody here signs in with a login yet."
+msgstr "Belum ada yang masuk dengan akun di sini."
+
+#. module: biz_access
+#. odoo-javascript
+#: code:addons/biz_access/static/src/xml/access_board.xml:0
+msgid "Print a new sign-in slip"
+msgstr "Cetak slip masuk baru"
+
+#. module: biz_access
+#. odoo-javascript
+#: code:addons/biz_access/static/src/js/access_board.js:0
+msgid "Print a new sign-in slip for %s?"
+msgstr "Cetak slip masuk baru untuk %s?"
+
+#. module: biz_access
+#. odoo-javascript
+#: code:addons/biz_access/static/src/xml/access_board.xml:0
+msgid ""
+"Their old passwords stop working and they are signed out everywhere. Press "
+"again to make the slips."
+msgstr ""
+"Kata sandi lama mereka tidak berlaku lagi dan mereka dikeluarkan dari semua "
+"perangkat. Tekan lagi untuk membuat slip."
+
+#. module: biz_access
+#. odoo-javascript
+#: code:addons/biz_access/static/src/js/access_board.js:0
+msgid ""
+"They get a new first password on a slip, like their first one. Their old "
+"password stops working and they are signed out everywhere. They choose their"
+" own password the next time they sign in."
+msgstr ""
+"Mereka mendapat kata sandi pertama yang baru di slip, seperti yang pertama. "
+"Kata sandi lama tidak berlaku lagi dan mereka dikeluarkan dari semua "
+"perangkat. Mereka memilih kata sandi sendiri saat masuk berikutnya."
+
+#. module: biz_access
+#. odoo-javascript
+#: code:addons/biz_access/static/src/js/access_studio.js:0
+msgid "Access & delegation"
+msgstr "Akses dan delegasi"
+
+#. module: biz_access
+#. odoo-javascript
+#: code:addons/biz_access/static/src/js/access_studio.js:0
+msgid "People & assignments"
+msgstr "Karyawan dan penugasan"
+
+#. module: biz_access
+#. odoo-javascript
+#: code:addons/biz_access/static/src/js/access_studio.js:0
+msgid "Profiles"
+msgstr "Profil"
+
+#. module: biz_access
+#. odoo-javascript
+#: code:addons/biz_access/static/src/js/access_studio.js:0
+msgid "Roles"
+msgstr "Peran"
+
+#. module: biz_access
+#. odoo-javascript
+#: code:addons/biz_access/static/src/js/access_studio.js:0
+msgid "Roles & permissions"
+msgstr "Peran dan izin"
+
+#. module: biz_access
+#. odoo-javascript
+#: code:addons/biz_access/static/src/js/access_studio.js:0
+msgid "Screens"
+msgstr "Halaman"
+
+#. module: biz_access
+#. odoo-javascript
+#: code:addons/biz_access/static/src/js/access_studio.js:0
+#: code:addons/biz_access/static/src/xml/access_studio.xml:0
+msgid "Requests & reviews"
+msgstr "Permintaan dan peninjauan"
+
+#. module: biz_access
+#. odoo-javascript
+#: code:addons/biz_access/static/src/js/access_studio.js:0
+msgid "Delegation"
+msgstr "Delegasi"
+
+#. module: biz_access
+#. odoo-javascript
+#: code:addons/biz_access/static/src/js/access_studio.js:0
+#: code:addons/biz_access/static/src/xml/access_studio.xml:0
+msgid "History"
+msgstr "Riwayat"
+
+#. module: biz_access
+#. odoo-javascript
+#: code:addons/biz_access/static/src/js/access_studio.js:0
+msgid "active profiles"
+msgstr "profil aktif"
+
+#. module: biz_access
+#. odoo-javascript
+#: code:addons/biz_access/static/src/js/access_studio.js:0
+msgid "roles in this view"
+msgstr "peran yang ditampilkan"
+
+#. module: biz_access
+#. odoo-javascript
+#: code:addons/biz_access/static/src/js/access_studio.js:0
+msgid "people with module roles"
+msgstr "orang dengan peran di modul ini"
+
+#. module: biz_access
+#. odoo-javascript
+#: code:addons/biz_access/static/src/js/access_studio.js:0
+msgid "requests awaiting review"
+msgstr "permintaan menunggu tinjauan"
+
+#. module: biz_access
+#. odoo-javascript
+#: code:addons/biz_access/static/src/js/access_studio.js:0
+msgid "entries in the full menu"
+msgstr "entri di seluruh menu"
+
+#. module: biz_access
+#. odoo-javascript
+#: code:addons/biz_access/static/src/xml/access_studio.xml:0
+msgid ""
+"Manage access to the work in this menu. Shared definitions and "
+"administration live in Access Studio."
+msgstr ""
+"Kelola akses ke pekerjaan di menu ini. Buka Access Studio untuk mengelola "
+"pengaturan bersama."
+
+#. module: biz_access
+#. odoo-javascript
+#: code:addons/biz_access/static/src/xml/access_studio.xml:0
+msgid ""
+"Profiles, roles and permissions — with a clear explanation for every person."
+msgstr "Profil, peran, dan izin dengan penjelasan untuk setiap orang."
+
+#. module: biz_access
+#. odoo-javascript
+#: code:addons/biz_access/static/src/xml/access_studio.xml:0
+msgid "Open Access Studio"
+msgstr "Buka Access Studio"
+
+#. module: biz_access
+#. odoo-javascript
+#: code:addons/biz_access/static/src/xml/access_studio.xml:0
+msgid "Shared profiles retain their complete role list."
+msgstr "Profil bersama tetap memiliki daftar peran lengkap."
+
+#. module: biz_access
+#. odoo-javascript
+#: code:addons/biz_access/static/src/xml/access_studio.xml:0
+msgid "Choose a person to see their access and profiles."
+msgstr "Pilih seseorang untuk melihat akses dan profilnya."
+
+#. module: biz_access
+#. odoo-javascript
+#: code:addons/biz_access/static/src/xml/access_studio.xml:0
+msgid "Select visible"
+msgstr "Pilih yang terlihat"
+
+#. module: biz_access
+#. odoo-javascript
+#: code:addons/biz_access/static/src/xml/access_studio.xml:0
+msgid "Assign profile"
+msgstr "Tetapkan profil"
+
+#. module: biz_access
+#. odoo-javascript
+#: code:addons/biz_access/static/src/xml/access_studio.xml:0
+msgid "No people match. Try another filter or search."
+msgstr "Tidak ada yang cocok. Coba filter atau kata kunci lain."
+
+#. module: biz_access
+#. odoo-javascript
+#: code:addons/biz_access/static/src/xml/access_studio.xml:0
+msgid "Request access"
+msgstr "Minta akses"
+
+#. module: biz_access
+#. odoo-javascript
+#: code:addons/biz_access/static/src/xml/access_studio.xml:0
+msgid "Search name or login"
+msgstr "Cari nama atau akun"
+
+#. module: biz_access
+#. odoo-javascript
+#: code:addons/biz_access/static/src/xml/access_studio.xml:0
+msgid "Search people in Access Studio"
+msgstr "Cari orang di Access Studio"
+
+#. module: biz_access
+#. odoo-javascript
+#: code:addons/biz_access/static/src/xml/access_studio.xml:0
+msgid "Assigned in this area"
+msgstr "Ditugaskan di area ini"
+
+#. module: biz_access
+#. odoo-javascript
+#: code:addons/biz_access/static/src/xml/access_studio.xml:0
+msgid "All company people"
+msgstr "Semua karyawan perusahaan"
+
+#. module: biz_access
+#. odoo-javascript
+#: code:addons/biz_access/static/src/xml/access_studio.xml:0
+msgid "Review due"
+msgstr "Perlu ditinjau"
+
+#. module: biz_access
+#. odoo-javascript
+#: code:addons/biz_access/static/src/xml/access_studio.xml:0
+msgid "Explain access"
+msgstr "Jelaskan akses"
+
+#. module: biz_access
+#. odoo-javascript
+#: code:addons/biz_access/static/src/xml/access_studio.xml:0
+msgid ""
+"No profile assigned in this area. Existing roles and direct permissions may "
+"still provide access."
+msgstr ""
+"Belum ada profil di area ini. Peran yang ada dan izin langsung mungkin masih"
+" memberikan akses."
+
+#. module: biz_access
+#. odoo-python
+#: code:addons/biz_access/models/studio_service.py:0
+msgid "Hiring"
+msgstr "Rekrutmen"
+
+#. module: biz_access
+#. odoo-python
+#. odoo-javascript
+#: code:addons/biz_access/models/studio_service.py:0
+#: code:addons/biz_access/static/src/js/mini_rail.js:0
+msgid "People"
+msgstr "Karyawan"
+
+#. module: biz_access
+#. odoo-python
+#. odoo-javascript
+#: code:addons/biz_access/models/studio_service.py:0
+#: code:addons/biz_access/static/src/js/mini_rail.js:0
+msgid "Payroll"
+msgstr "Penggajian"
+
+#. module: biz_access
+#. odoo-python
+#: code:addons/biz_access/models/studio_service.py:0
+msgid "Lifecycle"
+msgstr "Siklus kerja"
+
+#. module: biz_access
+#. odoo-python
+#: code:addons/biz_access/models/studio_service.py:0
+msgid "Money & budgets"
+msgstr "Keuangan dan anggaran"
+
+#. module: biz_access
+#. odoo-python
+#: code:addons/biz_access/models/studio_service.py:0
+msgid "System"
+msgstr "Sistem"
+
+#. module: biz_access
+#. odoo-python
+#: code:addons/biz_access/models/studio_service.py:0
+msgid "Recruitment"
+msgstr "Rekrutmen"
+
+#. module: biz_access
+#. odoo-python
+#: code:addons/biz_access/models/studio_service.py:0
+msgid "Candidates, hiring requests, interviews and offers."
+msgstr "Kandidat, permintaan rekrutmen, wawancara, dan penawaran kerja."
+
+#. module: biz_access
+#. odoo-javascript
+#: code:addons/biz_access/static/src/js/access_board.js:0
+msgid "The menu, as %s sees it"
+msgstr "Menu yang dilihat %s"
+
+#. module: biz_access
+#. odoo-javascript
+#: code:addons/biz_access/static/src/js/access_board.js:0
+msgid "Sees all %s entries on the left menu — they are an administrator."
+msgstr "Administrator dapat melihat semua %s entri di menu kiri."
+
+#. module: biz_access
+#. odoo-javascript
+#: code:addons/biz_access/static/src/js/access_board.js:0
+msgid "Sees %s of %s entries on the left menu, plus %s shown locked."
+msgstr "Dapat melihat %s dari %s entri di menu kiri dan %s entri terkunci."
+
+#. module: biz_access
+#. odoo-javascript
+#: code:addons/biz_access/static/src/js/access_board.js:0
+msgid "Sees %s of %s entries on the left menu."
+msgstr "Dapat melihat %s dari %s entri di menu kiri."
+
+#. module: biz_access
+#. odoo-javascript
+#: code:addons/biz_access/static/src/xml/access_studio.xml:0
+msgid "Profiles ·"
+msgstr "Profil ·"
+
+#. module: biz_access
+#. odoo-javascript
+#: code:addons/biz_access/static/src/xml/access_studio.xml:0
+msgid ""
+"Read-only preview of this person's combined access. Expand a module to see "
+"the screens inside it."
+msgstr ""
+"Pratinjau ini hanya menampilkan gabungan hak akses pengguna. Buka modul "
+"untuk melihat halaman di dalamnya."
+
+#. module: biz_access
+#. odoo-javascript
+#: code:addons/biz_access/static/src/xml/access_studio.xml:0
+msgid ""
+"You can manage assignments in this workspace. A central access owner can "
+"inspect this person's full menu and account controls."
+msgstr ""
+"Anda dapat mengatur penugasan di sini. Pengelola akses pusat dapat melihat "
+"seluruh menu dan pengaturan akun pengguna."
+
+#. module: biz_access
+#. odoo-javascript
+#: code:addons/biz_access/static/src/js/mini_rail.js:0
+msgid "%s of %s"
+msgstr "%s dari %s"
+
+#. module: biz_access
+#. odoo-javascript
+#: code:addons/biz_access/static/src/js/mini_rail.js:0
+msgid "They can open this."
+msgstr "Dapat membuka menu ini."
+
+#. module: biz_access
+#. odoo-javascript
+#: code:addons/biz_access/static/src/js/mini_rail.js:0
+msgid "They see this, locked, with a note about what it is."
+msgstr "Menu ini terkunci dengan keterangan."
+
+#. module: biz_access
+#. odoo-javascript
+#: code:addons/biz_access/static/src/js/mini_rail.js:0
+msgid "This is not on their menu at all."
+msgstr "Menu ini tidak terlihat."
+
+#. module: biz_access
+#. odoo-javascript
+#: code:addons/biz_access/static/src/js/mini_rail.js:0
+msgid "Workforce"
+msgstr "Tenaga kerja"
+
+#. module: biz_access
+#. odoo-javascript
+#: code:addons/biz_access/static/src/js/mini_rail.js:0
+msgid "Expenses"
+msgstr "Pengeluaran"
+
+#. module: biz_access
+#. odoo-javascript
+#: code:addons/biz_access/static/src/js/mini_rail.js:0
+msgid "Insights"
+msgstr "Analisis"
+
+#. module: biz_access
+#. odoo-javascript
+#: code:addons/biz_access/static/src/js/mini_rail.js:0
+msgid "Compliance"
+msgstr "Kepatuhan"
+
+#. module: biz_access
+#. odoo-javascript
+#: code:addons/biz_access/static/src/js/mini_rail.js:0
+msgid "Talent"
+msgstr "Talenta"
+
+#. module: biz_access
+#. odoo-javascript
+#: code:addons/biz_access/static/src/js/mini_rail.js:0
+msgid "Operate"
+msgstr "Operasional"
+
+#. module: biz_access
+#. odoo-javascript
+#: code:addons/biz_access/static/src/js/mini_rail.js:0
+msgid "Understand"
+msgstr "Analisis"
+
+#. module: biz_access
+#. odoo-javascript
+#: code:addons/biz_access/static/src/js/mini_rail.js:0
+msgid "Grow"
+msgstr "Pengembangan"
+
+#. module: biz_access
+#. odoo-javascript
+#: code:addons/biz_access/static/src/xml/mini_rail.xml:0
+msgid "they see it"
+msgstr "terlihat"
+
+#. module: biz_access
+#. odoo-javascript
+#: code:addons/biz_access/static/src/xml/mini_rail.xml:0
+msgid "locked, with a note"
+msgstr "terkunci dengan catatan"
+
+#. module: biz_access
+#. odoo-javascript
+#: code:addons/biz_access/static/src/xml/mini_rail.xml:0
+msgid "not on their menu"
+msgstr "tidak ada di menu"
+
+#. module: biz_access
+#. odoo-javascript
+#: code:addons/biz_access/static/src/xml/mini_rail.xml:0
+msgid "select a menu to see its sub-menus"
+msgstr "pilih menu untuk melihat submenu"
+
+#. module: biz_access
+#. odoo-javascript
+#: code:addons/biz_access/static/src/xml/mini_rail.xml:0
+msgid "A miniature of the left menu, showing which entries this opens"
+msgstr "Pratinjau menu kiri dan entri yang dapat dibuka"
+
+#. module: biz_access
+#. odoo-javascript
+#: code:addons/biz_access/static/src/js/access_board.js:0
+msgid "No roles"
+msgstr "Belum ada peran"

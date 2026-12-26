@@ -1,0 +1,316 @@
+msgid ""
+msgstr ""
+"Language: id_ID\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Plural-Forms: nplurals=1; plural=0;\n"
+
+#. module: pb_me_portal_website
+#: model_terms:ir.ui.view,arch_db:pb_me_portal_website.pbme_appbar
+msgid "Main"
+msgstr "Menu utama"
+
+#. module: pb_me_portal_website
+#: model_terms:ir.ui.view,arch_db:pb_me_portal_website.pbme_appbar
+msgid "%s waiting"
+msgstr "%s menunggu"
+
+#. module: pb_me_portal_website
+#: model_terms:ir.ui.view,arch_db:pb_me_portal_website.pbme_topbar
+msgid "Back"
+msgstr "Kembali"
+
+#. module: pb_me_portal_website
+#: model:ir.model.fields,field_description:pb_me_portal_website.field_res_company__pbme_app_name
+msgid "Name under the icon"
+msgstr "Nama di bawah ikon"
+
+#. module: pb_me_portal_website
+#: model:ir.model.fields,help:pb_me_portal_website.field_res_company__pbme_app_name
+msgid "Shown under the icon on the employee's phone. Leave empty to use the company name. Keep it short, about 12 letters."
+msgstr "Ditampilkan di bawah ikon di ponsel karyawan. Kosongkan untuk memakai nama perusahaan. Gunakan nama pendek, sekitar 12 huruf."
+
+#. module: pb_me_portal_website
+#: model:ir.model.fields,field_description:pb_me_portal_website.field_res_company__pbme_app_icon
+msgid "Icon picture"
+msgstr "Gambar ikon"
+
+#. module: pb_me_portal_website
+#: model:ir.model.fields,help:pb_me_portal_website.field_res_company__pbme_app_icon
+msgid "A square picture, at least 512 by 512. Leave empty to use the company logo."
+msgstr "Gambar persegi, minimal 512 x 512 piksel. Kosongkan untuk memakai logo perusahaan."
+
+#. module: pb_me_portal_website
+#: model_terms:ir.ui.view,arch_db:pb_me_portal_website.app_more
+msgid "Put on home screen"
+msgstr "Tambahkan ke layar utama"
+
+#. module: pb_me_portal_website
+#: model_terms:ir.ui.view,arch_db:pb_me_portal_website.install_guide
+msgid "Put %s on your home screen"
+msgstr "Tambahkan %s ke layar utama Anda"
+
+#. module: pb_me_portal_website
+#: model_terms:ir.ui.view,arch_db:pb_me_portal_website.install_guide
+msgid "It opens like any other app. No address to type."
+msgstr "Buka seperti aplikasi lainnya. Tidak perlu mengetik alamat."
+
+#. module: pb_me_portal_website
+#: model_terms:ir.ui.view,arch_db:pb_me_portal_website.install_guide
+msgid "Tap the Share button at the bottom of the screen."
+msgstr "Ketuk tombol Bagikan di bagian bawah layar."
+
+#. module: pb_me_portal_website
+#: model_terms:ir.ui.view,arch_db:pb_me_portal_website.install_guide
+msgid "Scroll down and tap Add to Home Screen."
+msgstr "Gulir ke bawah dan ketuk Tambah ke Layar Utama."
+
+#. module: pb_me_portal_website
+#: model_terms:ir.ui.view,arch_db:pb_me_portal_website.install_guide
+msgid "Tap Add at the top right."
+msgstr "Ketuk Tambah di kanan atas."
+
+#. module: pb_me_portal_website
+#: model_terms:ir.ui.view,arch_db:pb_me_portal_website.install_guide
+msgid "Using Chrome on your iPhone? The Share button is at the top, next to the address."
+msgstr "Memakai Chrome di iPhone? Tombol Bagikan ada di atas, di sebelah alamat."
+
+#. module: pb_me_portal_website
+#: model_terms:ir.ui.view,arch_db:pb_me_portal_website.install_guide
+msgid "Add to home screen"
+msgstr "Tambahkan ke layar utama"
+
+#. module: pb_me_portal_website
+#: model_terms:ir.ui.view,arch_db:pb_me_portal_website.install_guide
+msgid "The button did nothing?"
+msgstr "Tombolnya tidak berfungsi?"
+
+#. module: pb_me_portal_website
+#: model_terms:ir.ui.view,arch_db:pb_me_portal_website.install_guide
+msgid "Tap the three dots at the top right."
+msgstr "Ketuk tiga titik di kanan atas."
+
+#. module: pb_me_portal_website
+#: model_terms:ir.ui.view,arch_db:pb_me_portal_website.install_guide
+msgid "Tap Add to Home screen."
+msgstr "Ketuk Tambahkan ke layar utama."
+
+#. module: pb_me_portal_website
+#: model_terms:ir.ui.view,arch_db:pb_me_portal_website.install_guide
+msgid "Tap Install."
+msgstr "Ketuk Instal."
+
+#. module: pb_me_portal_website
+#: model_terms:ir.ui.view,arch_db:pb_me_portal_website.install_guide
+msgid "Not now"
+msgstr "Nanti saja"
+
+#. module: pb_me_portal_website
+#: model_terms:ir.ui.view,arch_db:pb_me_portal_website.install_guide
+msgid "I have added it"
+msgstr "Sudah saya tambahkan"
+
+#. module: pb_me_portal_website
+#: model_terms:ir.ui.view,arch_db:pb_me_portal_website.app_scan
+msgid "Take %s with you"
+msgstr "Bawa %s bersama Anda"
+
+#. module: pb_me_portal_website
+#: model_terms:ir.ui.view,arch_db:pb_me_portal_website.app_scan
+msgid "Point your phone's camera at this code to open it on your phone."
+msgstr "Arahkan kamera ponsel ke kode ini untuk membukanya di ponsel."
+
+#. module: pb_me_portal_website
+#: model_terms:ir.ui.view,arch_db:pb_me_portal_website.app_scan
+msgid "Code to open the employee pages on your phone"
+msgstr "Kode untuk membuka halaman karyawan di ponsel Anda"
+
+#. module: pb_me_portal_website
+#. odoo-python
+#: code:addons/pb_me_portal_website/controllers/app.py:0
+msgid "Clock in"
+msgstr "Absen masuk"
+
+#. module: pb_me_portal_website
+#. odoo-python
+#: code:addons/pb_me_portal_website/controllers/app.py:0
+msgid "Ask for leave"
+msgstr "Ajukan cuti"
+
+#. module: pb_me_portal_website
+#. odoo-python
+#: code:addons/pb_me_portal_website/controllers/app.py:0
+msgid "Latest payslip"
+msgstr "Slip gaji terbaru"
+
+#. module: pb_me_portal_website
+#. odoo-javascript
+#: code:addons/pb_me_portal_website/static/src/worker/offline.html:0
+msgid "No internet"
+msgstr "Tidak ada internet"
+
+#. module: pb_me_portal_website
+#. odoo-javascript
+#: code:addons/pb_me_portal_website/static/src/worker/offline.html:0
+msgid "Check your signal and try again."
+msgstr "Periksa sinyal Anda dan coba lagi."
+
+#. module: pb_me_portal_website
+#. odoo-javascript
+#: code:addons/pb_me_portal_website/static/src/worker/offline.html:0
+msgid "Try again"
+msgstr "Coba lagi"
+
+#. module: pb_me_portal_website
+#: model_terms:ir.ui.view,arch_db:pb_me_portal_website.app_more
+msgid "On"
+msgstr "Aktif"
+
+#. module: pb_me_portal_website
+#: model_terms:ir.ui.view,arch_db:pb_me_portal_website.app_more
+msgid "Off"
+msgstr "Nonaktif"
+
+#. module: pb_me_portal_website
+#: model_terms:ir.ui.view,arch_db:pb_me_portal_website.pbme_topbar
+msgid "Alerts"
+msgstr "Pemberitahuan"
+
+#. module: pb_me_portal_website
+#. odoo-javascript
+#: code:addons/pb_me_portal_website/static/src/xml/alerts_setting.xml:0
+msgid "Alerts for employees"
+msgstr "Pemberitahuan untuk karyawan"
+
+#. module: pb_me_portal_website
+#. odoo-javascript
+#: code:addons/pb_me_portal_website/static/src/xml/alerts_setting.xml:0
+msgid "Show a bell on the employee pages and let employees get alerts on their phone."
+msgstr "Tampilkan lonceng di halaman karyawan dan izinkan karyawan menerima pemberitahuan di ponsel."
+
+#. module: pb_me_portal_website
+#. odoo-javascript
+#: code:addons/pb_me_portal_website/static/src/worker/offline_clock.js:0
+#: model_terms:ir.ui.view,arch_db:pb_me_portal_website.pbme_topbar
+msgid "No internet. Some things will not load."
+msgstr "Tidak ada internet. Beberapa bagian tidak dapat dimuat."
+
+#. module: pb_me_portal_website
+#. odoo-javascript
+#: code:addons/pb_me_portal_website/static/src/worker/offline_clock.js:0
+msgid "Clock out"
+msgstr "Absen keluar"
+
+#. module: pb_me_portal_website
+#. odoo-javascript
+#: code:addons/pb_me_portal_website/static/src/worker/offline_clock.js:0
+msgid "Clocked in at %s"
+msgstr "Absen masuk pukul %s"
+
+#. module: pb_me_portal_website
+#. odoo-javascript
+#: code:addons/pb_me_portal_website/static/src/worker/offline_clock.js:0
+msgid "Waiting to send"
+msgstr "Menunggu pengiriman"
+
+#. module: pb_me_portal_website
+#. odoo-javascript
+#: code:addons/pb_me_portal_website/static/src/worker/offline_clock.js:0
+msgid "Saved on this phone. Open the app when you have signal to send it."
+msgstr "Tersimpan di ponsel ini. Buka aplikasi saat ada sinyal untuk mengirimnya."
+
+#. module: pb_me_portal_website
+#. odoo-javascript
+#: code:addons/pb_me_portal_website/static/src/worker/offline_clock.js:0
+msgid "Too many waiting. Find a signal first."
+msgstr "Terlalu banyak yang menunggu. Cari sinyal dulu."
+
+#. module: pb_me_portal_website
+#. odoo-javascript
+#: code:addons/pb_me_portal_website/static/src/worker/offline_clock.js:0
+msgid "No internet. Try again when you have signal."
+msgstr "Tidak ada internet. Coba lagi saat ada sinyal."
+
+#. module: pb_me_portal_website
+#. odoo-javascript
+#: code:addons/pb_me_portal_website/static/src/worker/offline_clock.js:0
+msgid "Sent: clock in at %s."
+msgstr "Terkirim: absen masuk pukul %s."
+
+#. module: pb_me_portal_website
+#. odoo-javascript
+#: code:addons/pb_me_portal_website/static/src/worker/offline_clock.js:0
+msgid "Sent: clock out at %s."
+msgstr "Terkirim: absen keluar pukul %s."
+
+#. module: pb_me_portal_website
+#. odoo-javascript
+#: code:addons/pb_me_portal_website/static/src/worker/offline_clock.js:0
+msgid "Saved at %s"
+msgstr "Disimpan pukul %s"
+
+#. module: pb_me_portal_website
+#. odoo-javascript
+#: code:addons/pb_me_portal_website/static/src/worker/offline_clock.js:0
+msgid "Next shift: %s"
+msgstr "Giliran berikutnya: %s"
+
+#. module: pb_me_portal_website
+#. odoo-javascript
+#: code:addons/pb_me_portal_website/static/src/worker/offline_clock.js:0
+msgid "Annual leave left: %s days"
+msgstr "Sisa cuti tahunan: %s hari"
+
+#. module: pb_me_portal_website
+#. odoo-javascript
+#: code:addons/pb_me_portal_website/static/src/worker/offline_clock.js:0
+msgid "Sign in again to send your saved clock times."
+msgstr "Masuk lagi untuk mengirim waktu absen yang tersimpan."
+
+#. module: pb_me_portal_website
+#. odoo-javascript
+#: code:addons/pb_me_portal_website/static/src/worker/offline_clock.js:0
+msgid "Your company keeps the place of each punch. If you say no when your browser asks, the punch still goes through."
+msgstr "Perusahaan menyimpan lokasi setiap kali Anda absen. Jika Anda menolak permintaan lokasi, absen tetap dicatat."
+
+#. module: pb_me_portal_website
+#. odoo-javascript
+#: code:addons/pb_me_portal_website/static/src/xml/alerts_setting.xml:0
+msgid "Stay signed in for 30 days"
+msgstr "Tetap masuk selama 30 hari"
+
+#. module: pb_me_portal_website
+#. odoo-javascript
+#: code:addons/pb_me_portal_website/static/src/xml/alerts_setting.xml:0
+msgid "When this is off, people sign in again after 7 days without use. This is for everyone, on phones and computers."
+msgstr "Jika dimatikan, orang harus masuk lagi setelah 7 hari tidak dipakai. Ini berlaku untuk semua orang, di ponsel dan komputer."
+
+#. module: pb_me_portal_website
+#: model_terms:ir.ui.view,arch_db:pb_me_portal_website.pbme_security_title
+msgid "Sign-in and security"
+msgstr "Masuk dan keamanan"
+
+#. module: pb_me_portal_website
+#. odoo-python
+#: code:addons/pb_me_portal_website/models/res_company.py:0
+msgid "The employee website is not available."
+msgstr "Situs karyawan tidak tersedia."
+
+#. module: pb_me_portal_website
+#: model_terms:ir.ui.view,arch_db:pb_me_portal_website.pbme_security_title
+msgid "Current password"
+msgstr "Kata sandi saat ini"
+
+#. module: pb_me_portal_website
+#: model_terms:ir.ui.view,arch_db:pb_me_portal_website.pbme_security_title
+msgid "New password"
+msgstr "Kata sandi baru"
+
+#. module: pb_me_portal_website
+#: model_terms:ir.ui.view,arch_db:pb_me_portal_website.pbme_security_title
+msgid "Confirm new password"
+msgstr "Ulangi kata sandi baru"
+
+#. module: pb_me_portal_website
+#: model_terms:ir.ui.view,arch_db:pb_me_portal_website.pbme_security_title
+msgid "Sign out on all devices"
+msgstr "Keluar dari semua perangkat"

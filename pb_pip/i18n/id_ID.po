@@ -1,0 +1,199 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: Payobook 19.0\n"
+"Language: id_ID\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=1; plural=0;\n"
+
+#. module: pb_pip
+#: model_terms:ir.ui.view,arch_db:pb_pip.portal_my_growth
+#: model_terms:ir.ui.view,arch_db:pb_pip.portal_breadcrumbs_growth
+#: model_terms:ir.ui.view,arch_db:pb_pip.portal_my_home_growth
+msgid "My Growth Plan"
+msgstr "Rencana pengembangan saya"
+
+#. module: pb_pip
+#: model_terms:ir.ui.view,arch_db:pb_pip.portal_my_growth
+msgid ", for\n              as long as the plan runs. These are for support as much as for\n              review — if something on the plan turns out to be unrealistic,\n              that is the place to say so and it can be changed."
+msgstr ", selama rencana berjalan. Hal ini bertujuan untuk memberikan dukungan dan juga untuk meninjau ulang — jika sesuatu dalam rencana ternyata tidak realistis, maka itulah saatnya untuk mengatakannya dan hal tersebut dapat diubah."
+
+#. module: pb_pip
+#: model_terms:ir.ui.view,arch_db:pb_pip.portal_my_growth
+msgid ". Nothing\n              further is needed from you here — the rest happens in the\n              conversations."
+msgstr ". Tidak ada lagi yang diperlukan dari Anda di sini — sisanya terjadi dalam percakapan."
+
+#. module: pb_pip
+#: model_terms:ir.ui.view,arch_db:pb_pip.portal_my_growth
+msgid ". This\n                  is everything that was agreed, in one place, so nothing about\n                  it has to be remembered."
+msgstr ". Ini semua yang disepakati, di satu tempat, jadi tidak ada yang perlu diingat."
+
+#. module: pb_pip
+#: model_terms:ir.ui.view,arch_db:pb_pip.portal_my_growth
+msgid "Download my plan"
+msgstr "Unduh rencana saya"
+
+#. module: pb_pip
+#: model_terms:ir.ui.view,arch_db:pb_pip.portal_my_growth
+msgid "Each of these has a \"what good looks like\" beside it on purpose:\n              so that at the end, whether it happened is something you can both\n              point at rather than something you have to argue about."
+msgstr "Masing-masing dari hal ini sengaja memiliki \"seperti apa rupanya\" di sampingnya: sehingga pada akhirnya, apakah hal itu terjadi adalah sesuatu yang dapat Anda berdua tunjuk daripada sesuatu yang harus Anda perdebatkan."
+
+#. module: pb_pip
+#: model_terms:ir.ui.view,arch_db:pb_pip.portal_my_growth
+msgid "Have you read it?"
+msgstr "Sudahkah Anda membacanya?"
+
+#. module: pb_pip
+#: model_terms:ir.ui.view,arch_db:pb_pip.portal_my_growth
+msgid "I have read my plan"
+msgstr "Saya telah membaca rencana saya"
+
+#. module: pb_pip
+#: model_terms:ir.ui.view,arch_db:pb_pip.portal_my_growth
+msgid "If you want to read it again later"
+msgstr "Jika Anda ingin membacanya lagi nanti"
+
+#. module: pb_pip
+#: model_terms:ir.ui.view,arch_db:pb_pip.portal_my_growth
+msgid "My documents"
+msgstr "Dokumen saya"
+
+#. module: pb_pip
+#: model_terms:ir.ui.view,arch_db:pb_pip.portal_my_growth
+msgid "Nothing is running at the moment."
+msgstr "Tidak ada yang berjalan saat ini."
+
+#. module: pb_pip
+#: model_terms:ir.ui.view,arch_db:pb_pip.portal_my_growth
+msgid "One day to go"
+msgstr "Suatu hari lagi"
+
+#. module: pb_pip
+#: model_terms:ir.ui.view,arch_db:pb_pip.portal_my_growth
+msgid "Pressing this says you have read the plan and had the chance to\n              ask about it. It is <strong>not</strong> you agreeing that\n              everything on it is fair — if you think something is wrong, say\n              so to your manager or to HR, and say so anyway."
+msgstr "Menekan ini berarti Anda telah membaca rencananya dan berkesempatan untuk menanyakannya. Itu benar <strong>tidak</strong> Anda setuju bahwa segala sesuatunya adil — jika menurut Anda ada sesuatu yang salah, sampaikan hal tersebut kepada manajer atau HR Anda, dan tetap katakan demikian."
+
+#. module: pb_pip
+#: model_terms:ir.ui.view,arch_db:pb_pip.portal_my_growth
+msgid "Running to"
+msgstr "Berlari ke"
+
+#. module: pb_pip
+#: model_terms:ir.ui.view,arch_db:pb_pip.portal_my_growth
+msgid "Target:"
+msgstr "Sasaran:"
+
+#. module: pb_pip
+#. odoo-python
+#: code:addons/pb_pip/controllers/portal.py:0
+msgid "Thank you — that is noted."
+msgstr "Terima kasih - itu perlu diperhatikan."
+
+#. module: pb_pip
+#. odoo-python
+#: code:addons/pb_pip/controllers/portal.py:0
+msgid "That could not be saved just now. Try again in a moment, or tell your HR contact you have read it."
+msgstr "Itu tidak dapat diselamatkan sekarang. Coba lagi sebentar lagi, atau beri tahu kontak HR Anda bahwa Anda sudah membacanya."
+
+#. module: pb_pip
+#: model_terms:ir.ui.view,arch_db:pb_pip.portal_my_growth
+msgid "The letter that sets all of this out is yours to keep. It says\n                the same things this page does, in the form that goes in your\n                file."
+msgstr "Surat yang menjelaskan semua ini adalah milik Anda. Ia mengatakan hal yang sama dengan halaman ini, dalam bentuk yang ada di file Anda."
+
+#. module: pb_pip
+#: model_terms:ir.ui.view,arch_db:pb_pip.portal_my_growth
+msgid "There is nothing here for you to do"
+msgstr "Tidak ada yang bisa Anda lakukan di sini"
+
+#. module: pb_pip
+#: model_terms:ir.ui.view,arch_db:pb_pip.portal_my_growth
+msgid "This page is where a growth plan appears if you and your\n                manager ever agree one — what you are working on, what good\n                looks like and when you will sit down and talk about it. You\n                would have had those conversations first; nothing ever appears\n                here as a surprise."
+msgstr "Halaman ini adalah tempat munculnya rencana pertumbuhan jika Anda dan manajer Anda menyetujuinya — apa yang sedang Anda kerjakan, seperti apa bentuknya, dan kapan Anda akan duduk dan membicarakannya. Anda akan melakukan percakapan itu terlebih dahulu; tidak ada yang muncul di sini sebagai kejutan."
+
+#. module: pb_pip
+#: model_terms:ir.ui.view,arch_db:pb_pip.portal_my_growth
+msgid "Today is the last day"
+msgstr "Hari ini adalah hari terakhir"
+
+#. module: pb_pip
+#: model_terms:ir.ui.view,arch_db:pb_pip.portal_my_growth
+msgid "What we agreed you are working on"
+msgstr "Apa yang kami sepakati sedang Anda kerjakan"
+
+#. module: pb_pip
+#: model_terms:ir.ui.view,arch_db:pb_pip.portal_my_home_growth
+msgid "What you and your manager agreed, and when you will look at it"
+msgstr "Apa yang Anda dan manajer Anda sepakati, dan kapan Anda akan mempertimbangkannya"
+
+#. module: pb_pip
+#: model_terms:ir.ui.view,arch_db:pb_pip.portal_my_growth
+msgid "When you and your manager will talk"
+msgstr "Saat Anda dan manajer Anda akan berbicara"
+
+#. module: pb_pip
+#: model_terms:ir.ui.view,arch_db:pb_pip.portal_my_growth
+msgid "You and your manager will sit down"
+msgstr "Anda dan manajer Anda akan duduk"
+
+#. module: pb_pip
+#: model_terms:ir.ui.view,arch_db:pb_pip.portal_my_growth
+msgid "You said you had read this on"
+msgstr "Kamu bilang kamu sudah membaca ini terus"
+
+#. module: pb_pip
+#: model_terms:ir.ui.view,arch_db:pb_pip.portal_my_growth
+msgid "Your HR contact can answer anything about it — including\n                  anything you think has been got wrong."
+msgstr "Kontak HR Anda dapat menjawab apa saja mengenai hal ini — termasuk segala hal yang menurut Anda salah."
+
+#. module: pb_pip
+#: model_terms:ir.ui.view,arch_db:pb_pip.portal_my_growth
+msgid "Your manager has been asked how each part went. Nothing is\n                  decided until the three of you have talked about it."
+msgstr "Manajer Anda telah ditanyai bagaimana kinerja setiap bagian. Tidak ada yang diputuskan sampai Anda bertiga membicarakannya."
+
+#. module: pb_pip
+#: model_terms:ir.ui.view,arch_db:pb_pip.portal_my_growth
+msgid "Your plan"
+msgstr "Rencanamu"
+
+#. module: pb_pip
+#: model_terms:ir.ui.view,arch_db:pb_pip.portal_my_growth
+msgid "Your plan has run its course"
+msgstr "Rencana Anda telah berjalan dengan baik"
+
+#. module: pb_pip
+#: model_terms:ir.ui.view,arch_db:pb_pip.portal_my_growth
+msgid "days to go"
+msgstr "hari lagi"
+
+#. module: pb_pip
+#: model_terms:ir.ui.view,arch_db:pb_pip.portal_my_growth
+msgid "did not happen"
+msgstr "tidak terjadi"
+
+#. module: pb_pip
+#. odoo-python
+#: code:addons/pb_pip/controllers/portal.py:0
+msgid "every two weeks"
+msgstr "setiap dua minggu"
+
+#. module: pb_pip
+#. odoo-python
+#: code:addons/pb_pip/controllers/portal.py:0
+msgid "every week"
+msgstr "setiap minggu"
+
+#. module: pb_pip
+#: model_terms:ir.ui.view,arch_db:pb_pip.portal_my_growth
+msgid "in HR is looking after this and is your\n                  contact for anything about it — including anything you think\n                  has been got wrong."
+msgstr "di HR menangani hal ini dan merupakan kontak Anda untuk segala hal mengenai hal ini — termasuk segala hal yang menurut Anda salah."
+
+#. module: pb_pip
+#: model_terms:ir.ui.view,arch_db:pb_pip.portal_my_growth
+msgid "next"
+msgstr "berikutnya"
+
+#. module: pb_pip
+#: model_terms:ir.ui.view,arch_db:pb_pip.portal_my_growth
+msgid "of the time"
+msgstr "waktu itu"

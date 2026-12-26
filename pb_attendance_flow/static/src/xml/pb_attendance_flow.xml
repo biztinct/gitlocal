@@ -1,0 +1,1043 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+
+  <t t-name="pb_attendance_flow.PbAttendanceFlow">
+    <div class="pbaf pbim" t-att-class="{ 'pbaf--embedded': props.embedded }">
+
+      <!-- ============================ loading ============================ -->
+      <!-- TIMESHEETS S1: a skeleton of the list, not a spinner -->
+      <div t-if="!state.loaded" class="pbaf-wrap pbaf-skelboard" aria-busy="true" aria-label="Loading the exceptions">
+        <div class="sk-line w40"/>
+        <div class="sk-row" t-foreach="[1,2,3,4]" t-as="n" t-key="n">
+          <span class="sk-av"/><span class="sk-a"/><span class="sk-b"/><span class="sk-c"/>
+        </div>
+      </div>
+
+      <!-- ============================ BOARD ============================= -->
+      <div t-elif="state.view === 'board' and state.data" class="pbaf-wrap">
+
+        <!-- hero + KPIs. Embedded: the Time hub already drew the page header,
+             the window is the hub's week and Import is a sibling lens — so the
+             whole hero goes (W17: suppress only chrome the host owns). -->
+        <div class="pbaf-hero" t-if="!props.embedded">
+          <div class="pbaf-hero-main">
+            <div class="eyebrow"><span class="i" t-out="ic('clock',15)"/> Attendance Control</div>
+            <h1>Exceptions &amp; corrections</h1>
+            <div class="sub">
+              <span t-esc="dayLabel(state.data.window.from)"/> – <span t-esc="dayLabel(state.data.window.to)"/>
+              <t t-if="state.data.truncated">
+                <span class="dot">•</span>
+                <span class="warn"><t t-esc="state.data.truncated"/> more employees not shown</span>
+              </t>
+            </div>
+          </div>
+          <button class="pbaf-btn ghost" t-on-click="openImport">
+            <span t-out="ic('upload',16)"/><span>Import punches</span>
+          </button>
+        </div>
+
+        <!-- The numbers: one quiet line (QUIET_BOARD_ROLLOUT). Amber when
+             exceptions or corrections are waiting on someone; the rest neutral. -->
+        <t t-call="pb_import_kit.QuietGlance">
+          <t t-set="qGlance" t-value="glance"/>
+          <t t-set="qGlanceOn" t-value="glanceOn"/>
+        </t>
+
+        <div class="pbaf-cols">
+
+          <!-- ===================== exceptions queue ==================== -->
+          <section class="pbaf-panel exceptions">
+            <div class="panel-h">
+              <div class="ttl"><span t-out="ic('inbox',18)"/> Exceptions queue</div>
+            </div>
+
+            <!-- fix round: Undo for the full ten minutes, fed by the server -->
+            <div class="pbaf-recent" t-if="state.recent.length">
+              <button type="button" class="pbaf-recent-t" t-on-click="toggleRecent"
+                      t-att-aria-expanded="state.recentOpen ? 'true' : 'false'" aria-controls="pbaf-recent-list">
+                <span class="i" t-out="ic('undo',13)"/>
+                <span t-esc="recentLine"/>
+                <span class="i chev" t-att-class="{ open: state.recentOpen }" t-out="ic('chevronDown',13)"/>
+              </button>
+              <ul t-if="state.recentOpen" id="pbaf-recent-list" class="pbaf-recent-list">
+                <li t-foreach="state.recent" t-as="r" t-key="r.key or r.correction_id">
+                  <span class="nm" t-esc="r.name"/>
+                  <span class="d" t-esc="dayLabel(r.date)"/>
+                  <span class="tm" t-esc="r.times"/>
+                  <span t-if="r.outcome === 'waiting'" class="pill warn">Waiting</span>
+                  <span class="sp"/>
+                  <button type="button" class="pbaf-link" t-on-click="() => this.undoRecent(r)"
+                          t-att-aria-label="undoLabel(r)">Undo</button>
+                </li>
+              </ul>
+            </div>
+
+            <!-- The shared context's pinned person, as a clearable chip
+                 (P1b §2.4). A filtered queue that does not SAY it is filtered
+                 reads as "this person has no exceptions" — which is the
+                 opposite of the truth when the pin simply matched nobody. -->
+            <div class="pbaf-pfilter" t-if="personFilter">
+              <span class="i" t-out="ic('user',13)"/>
+              <!-- "Only" first: the order that reads right in every language
+                   (vi "Chỉ …"; TIMESHEETS S4 fix round 2) -->
+              <span class="s">Only</span>
+              <span class="n" t-esc="personFilter.name or ('#' + personFilter.id)"/>
+              <button class="x" t-on-click="() => this.clearPersonFilter()"
+                      title="Show everyone" aria-label="Show everyone">
+                <span t-out="ic('x',12)"/>
+              </button>
+            </div>
+
+            <!-- TIMESHEETS S4: the single day "Fix on Exceptions" asked for -->
+            <div class="pbaf-pfilter" t-if="onlyDayLabel">
+              <span class="i" t-out="ic('calendar',13)"/>
+              <span class="s">Only</span>
+              <span class="n" t-esc="onlyDayLabel"/>
+              <button class="x" t-on-click="() => this.clearOnlyDay()"
+                      title="Show the whole week" aria-label="Show the whole week">
+                <span t-out="ic('x',12)"/>
+              </button>
+            </div>
+
+            <!-- TIMESHEETS S1: the zone is named once, at the top -->
+            <div class="pbaf-zone" t-if="zoneLine">
+              <span class="i" t-out="ic('clock',14)"/><span t-esc="zoneLine"/>
+            </div>
+            <div class="pbaf-notice" t-if="truncatedLine" role="status">
+              <span t-out="ic('alertCircle',15)"/><span t-esc="truncatedLine"/>
+            </div>
+
+            <div class="pbaf-xtool">
+              <div class="pbaf-tabs" role="group" aria-label="Kind of exception">
+                <button type="button" t-attf-class="tab {{ state.activeKind === 'all' ? 'active' : '' }}"
+                        t-att-aria-pressed="state.activeKind === 'all' ? 'true' : 'false'"
+                        t-on-click="() => this.setKind('all')">
+                  All <span class="c" t-esc="allExceptions.length"/>
+                </button>
+                <button type="button" t-foreach="kindTabs" t-as="t" t-key="t.kind"
+                        t-attf-class="tab {{ state.activeKind === t.kind ? 'active' : '' }}"
+                        t-att-aria-pressed="state.activeKind === t.kind ? 'true' : 'false'"
+                        t-on-click="() => this.setKind(t.kind)">
+                  <span class="i" t-out="ic(t.icon,14)"/>
+                  <t t-esc="t.label"/> <span class="c" t-esc="t.count"/>
+                </button>
+              </div>
+              <span class="sp"/>
+              <t t-if="tickable.length">
+                <button type="button" class="pbaf-link" t-if="tickCount" t-on-click="clearTicks">Clear ticks</button>
+                <button type="button" class="pbaf-link" t-else="" t-on-click="tickAllShown">Tick all shown</button>
+              </t>
+              <div class="pbaf-seg" role="group" aria-label="Group the list">
+                <button type="button" t-attf-class="{{ state.group === 'day' ? 'on' : '' }}"
+                        t-att-aria-pressed="state.group === 'day' ? 'true' : 'false'"
+                        t-on-click="() => this.setGroup('day')">By day</button>
+                <button type="button" t-attf-class="{{ state.group === 'person' ? 'on' : '' }}"
+                        t-att-aria-pressed="state.group === 'person' ? 'true' : 'false'"
+                        t-on-click="() => this.setGroup('person')">By person</button>
+              </div>
+            </div>
+
+            <!-- empty: nothing at all, or nothing of this kind -->
+            <div t-if="!allExceptions.length" class="pbaf-empty">
+              <span class="i ok" t-out="ic('checkCircle',30)"/>
+              <div class="t">All clear</div>
+              <div class="s">Every day here has its clock times. Next, check the hours before you send them to payroll.</div>
+              <button type="button" class="pbaf-btn ghost" t-if="canOpenGrid" t-on-click="openGrid">
+                <span t-out="ic('table',15)"/><span>See the hours grid</span>
+              </button>
+            </div>
+            <div t-elif="!visibleExceptions.length" class="pbaf-empty small">
+              <span class="i ok" t-out="ic('checkCircle',26)"/>
+              <div class="t">Nothing of this kind</div>
+              <button type="button" class="pbaf-btn tiny ghost" t-on-click="() => this.setKind('all')">Show all</button>
+            </div>
+
+            <div t-else="" class="pbaf-exc-list">
+              <t t-foreach="groups" t-as="g" t-key="g.key">
+                <div class="pbaf-xg">
+                  <span t-esc="g.label"/><span class="n" t-esc="g.rows.length"/>
+                </div>
+                <t t-foreach="g.rows" t-as="x" t-key="rowKey(x)">
+
+                  <!-- a missing clock time: fixed right here -->
+                  <div t-if="isFixable(x)" t-att-id="rowDomId(rowKey(x))"
+                       t-attf-class="xr {{ isTicked(x) ? 'sel' : '' }} {{ f(x).leaving ? 'is-leaving' : '' }} {{ x.waiting ? 'is-waiting' : '' }}">
+                    <span class="xr-tick">
+                      <input type="checkbox" t-if="!x.waiting" t-att-checked="isTicked(x)"
+                             t-att-aria-label="tickLabel(x)" t-on-change="() => this.toggleTick(x)"/>
+                    </span>
+                    <div class="xr-who">
+                      <img class="av" t-att-src="x.avatar_url" alt=""/>
+                      <span class="t">
+                        <button type="button" class="nm" t-on-click="() => this.openEmployee(x.employee_id)" t-esc="x.name"/>
+                        <small t-if="x.code or x.dept"><t t-esc="x.code"/><t t-if="x.code and x.dept"> · </t><t t-esc="x.dept"/></small>
+                      </span>
+                    </div>
+                    <div class="xr-day">
+                      <b t-esc="dayLabel(x.date)"/>
+                      <small t-esc="shiftLine(x)"/>
+                      <small t-if="manyZones" class="tz" t-esc="x.tz_label"/>
+                      <span class="pill bad" t-esc="KIND_META[x.kind].label"/>
+                    </div>
+
+                    <!-- waiting: the form is replaced by who it waits for -->
+                    <div t-if="x.waiting" class="xr-wait">
+                      <span t-if="x.waiting.failed" class="pill bad">Approved, not saved</span>
+                      <span t-elif="x.waiting.stuck" class="pill bad">Stuck</span>
+                      <span t-elif="x.waiting.for_me" class="pill warn">Waiting for your approval</span>
+                      <span t-else="" class="pill warn">Waiting for approval · <t t-esc="x.waiting.who"/></span>
+                      <span t-if="x.waiting.failed" class="why" t-esc="x.waiting.failed"/>
+                      <span t-elif="x.waiting.stuck" class="why" t-esc="x.waiting.stuck"/>
+                      <button type="button" t-if="x.waiting.for_me and !x.waiting.mine and !x.waiting.failed" class="pbaf-btn tiny ghost"
+                              t-on-click="() => this.openCorrection(x.waiting.correction_id)">
+                        <span t-out="ic('eye',13)"/><span>Review</span>
+                      </button>
+                      <button type="button" t-if="x.waiting.mine" class="pbaf-link quiet"
+                              t-on-click="() => this.withdraw(x)">Withdraw</button>
+                    </div>
+
+                    <div t-else="" class="xr-form">
+                      <div class="fix">
+                        <label class="fl">
+                          <span class="fl-t">Clock in</span>
+                          <WfTimeBox value="inValue(x)" label="boxLabel(x, 'in')"
+                                     locked="knownIn(x)" lockedTitle="w.fromClock"
+                                     invalid="!!rowError(x) and !knownIn(x) and (inValue(x) === null or !!liveError(x))"
+                                     disabled="f(x).busy"
+                                     onChange="(v) => this.setTime(x, 'in', v)"/>
+                        </label>
+                        <label class="fl">
+                          <span class="fl-t">Clock out</span>
+                          <WfTimeBox value="outValue(x)" label="boxLabel(x, 'out')"
+                                     invalid="!!rowError(x) and (outValue(x) === null or !!liveError(x))"
+                                     disabled="f(x).busy"
+                                     onChange="(v) => this.setTime(x, 'out', v)"/>
+                        </label>
+                        <button type="button" class="pbaf-btn tiny ghost" t-att-disabled="f(x).busy or !canUseShift(x)"
+                                t-att-title="canUseShift(x) ? '' : w.noShift"
+                                t-on-click="() => this.useShift(x)">
+                          <span t-out="ic('clock',13)"/><span>Use shift times</span>
+                        </button>
+                        <label class="fl">
+                          <span class="fl-t">Reason</span>
+                          <select class="why" t-att-disabled="f(x).busy" t-on-change="(ev) => this.setReason(x, ev)">
+                            <option t-foreach="reasons" t-as="r" t-key="r.key" t-att-value="r.key"
+                                    t-att-selected="f(x).reason === r.key" t-esc="r.label"/>
+                          </select>
+                        </label>
+                        <button type="button" t-attf-class="pbaf-btn tiny save {{ saveSolid(x) ? 'primary' : 'ghost' }}"
+                                t-att-disabled="f(x).busy"
+                                t-on-click="() => this.saveRow(x)">
+                          <span t-out="ic(f(x).busy ? 'rotate' : 'check',13)"/><span>Save times</span>
+                        </button>
+                      </div>
+                      <div class="fix-foot" t-if="rowError(x) or f(x).actErr or startsNextDay(x) or endsNextDay(x) or !x.can_fix_now">
+                        <span t-if="rowError(x)" class="err" role="alert">
+                          <span t-out="ic('alertCircle',13)"/><t t-esc="rowError(x)"/>
+                        </span>
+                        <span t-elif="f(x).actErr" class="err" role="alert">
+                          <span t-out="ic('alertCircle',13)"/><t t-esc="f(x).actErr"/>
+                        </span>
+                        <span t-elif="startsNextDay(x)" class="hint">Clock in and out are after midnight.</span>
+                        <span t-elif="endsNextDay(x)" class="hint">Clock out is the next day.</span>
+                        <span t-elif="!x.can_fix_now" class="hint">Needs approval.</span>
+                      </div>
+                      <!-- TIMESHEETS S2: the person was away -->
+                      <div class="fixalt">
+                        <t t-if="hasActs(x)">
+                          <button type="button" t-if="acts(x).leave" class="pbaf-link"
+                                  t-att-id="openerId(x, 'leave')" t-att-disabled="f(x).busy or f(x).boxBusy"
+                                  t-att-aria-expanded="boxOpen(x, 'leave') ? 'true' : 'false'" t-att-aria-controls="boxId(x)"
+                                  t-on-click="() => this.toggleBox(x, 'leave')">
+                            <span class="i" t-out="ic('umbrella',14)"/>Convert to leave
+                          </button>
+                          <button type="button" t-if="acts(x).day_off" class="pbaf-link quiet"
+                                  t-att-id="openerId(x, 'off')" t-att-disabled="f(x).busy or f(x).boxBusy"
+                                  t-att-aria-expanded="boxOpen(x, 'off') ? 'true' : 'false'" t-att-aria-controls="boxId(x)"
+                                  t-on-click="() => this.toggleBox(x, 'off')">Mark as day off</button>
+                          <button type="button" t-if="acts(x).absent" class="pbaf-link quiet"
+                                  t-att-id="openerId(x, 'absent')" t-att-disabled="f(x).busy or f(x).boxBusy"
+                                  t-att-aria-expanded="boxOpen(x, 'absent') ? 'true' : 'false'" t-att-aria-controls="boxId(x)"
+                                  t-on-click="() => this.toggleBox(x, 'absent')">Mark as absent</button>
+                        </t>
+                        <span class="sp"/>
+                        <button type="button" class="pbaf-link quiet" t-on-click="() => this.fileCorrection(x)">More options</button>
+                      </div>
+
+                      <!-- Convert to leave: the leave module's own kinds, balance and route -->
+                      <div t-if="f(x).box === 'leave'" class="xr-box lv" t-att-id="boxId(x)"
+                           role="group" aria-label="Convert to leave" t-on-keydown="(ev) => this.onBoxKey(x, ev)">
+                        <div class="bx-row">
+                          <label class="fl">
+                            <span class="fl-t">Kind of leave</span>
+                            <select t-att-disabled="f(x).kindsLoading or f(x).boxBusy or !f(x).kinds.length"
+                                    t-on-change="(ev) => this.setKindPick(x, ev)">
+                              <option t-if="f(x).kindsLoading" value="">Loading…</option>
+                              <option t-foreach="f(x).kinds" t-as="k" t-key="k.id" t-att-value="k.id"
+                                      t-att-selected="f(x).typeId === k.id" t-esc="kindOption(k)"/>
+                            </select>
+                          </label>
+                          <label class="fl" t-if="halfOk(x)">
+                            <span class="fl-t">How much</span>
+                            <select t-att-disabled="f(x).boxBusy" t-on-change="(ev) => this.setPart(x, ev)">
+                              <option t-foreach="parts" t-as="p" t-key="p.key" t-att-value="p.key"
+                                      t-att-selected="f(x).part === p.key" t-esc="p.label"/>
+                            </select>
+                          </label>
+                          <button type="button" class="pbaf-btn tiny primary" t-att-disabled="!canConvert(x)"
+                                  t-on-click="() => this.confirmBox(x)">
+                            <span t-out="ic(f(x).boxBusy ? 'rotate' : 'check',13)"/><span>Convert to leave</span>
+                          </button>
+                          <button type="button" class="pbaf-link quiet" t-on-click="() => this.closeBox(x)">Cancel</button>
+                        </div>
+                        <div class="bx-say" aria-live="polite">
+                          <t t-if="f(x).boxErr">
+                            <span class="err" role="alert"><span t-out="ic('alertCircle',13)"/><t t-esc="f(x).boxErr"/></span>
+                          </t>
+                          <t t-elif="!f(x).kindsLoading and !f(x).kinds.length">
+                            <span class="err">This person cannot take any kind of leave from here.</span>
+                          </t>
+                          <t t-elif="f(x).pvLoading or !f(x).preview">
+                            <span class="muted">Checking the balance…</span>
+                          </t>
+                          <t t-elif="leaveStop(x)">
+                            <span class="err" role="alert"><span t-out="ic('alertCircle',13)"/><t t-esc="leaveStop(x)"/></span>
+                          </t>
+                          <t t-else="">
+                            <span t-if="f(x).preview.balance" t-esc="f(x).preview.balance"/>
+                            <span t-if="f(x).preview.approver" t-esc="f(x).preview.approver"/>
+                          </t>
+                        </div>
+                      </div>
+
+                      <!-- Mark as day off / Mark as absent: a reason, then one button -->
+                      <div t-if="f(x).box === 'off' or f(x).box === 'absent'" class="xr-box off" t-att-id="boxId(x)"
+                           role="group" t-att-aria-label="f(x).box === 'off' ? w.dayOff : w.absent"
+                           t-on-keydown="(ev) => this.onBoxKey(x, ev)">
+                        <div class="bx-row">
+                          <label class="fl">
+                            <span class="fl-t">Reason</span>
+                            <select t-att-disabled="f(x).boxBusy"
+                                    t-on-change="(ev) => this.setBoxReason(x, ev)">
+                              <t t-if="f(x).box === 'off'">
+                                <option t-foreach="offReasons" t-as="r" t-key="r.key" t-att-value="r.key"
+                                        t-att-selected="f(x).offReason === r.key" t-esc="r.label"/>
+                              </t>
+                              <t t-else="">
+                                <option t-foreach="absReasons" t-as="r" t-key="r.key" t-att-value="r.key"
+                                        t-att-selected="f(x).absReason === r.key" t-esc="r.label"/>
+                              </t>
+                            </select>
+                          </label>
+                          <label class="fl grow" t-if="(f(x).box === 'off' ? f(x).offReason : f(x).absReason) === 'other'">
+                            <span class="fl-t">Note</span>
+                            <input type="text" maxlength="200" t-att-value="f(x).note" t-att-aria-label="noteLabel(x)"
+                                   t-att-disabled="f(x).boxBusy" t-on-input="(ev) => this.setBoxNote(x, ev)"/>
+                          </label>
+                          <button type="button" class="pbaf-btn tiny primary" t-att-disabled="f(x).boxBusy"
+                                  t-on-click="() => this.confirmBox(x)">
+                            <span t-out="ic(f(x).boxBusy ? 'rotate' : 'check',13)"/>
+                            <span t-esc="f(x).box === 'off' ? w.dayOff : w.absent"/>
+                          </button>
+                          <button type="button" class="pbaf-link quiet" t-on-click="() => this.closeBox(x)">Cancel</button>
+                        </div>
+                        <div class="bx-say" t-if="f(x).boxErr">
+                          <span class="err" role="alert"><span t-out="ic('alertCircle',13)"/><t t-esc="f(x).boxErr"/></span>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+
+                  <!-- late arrival / early departure: today's row, unchanged -->
+                  <div t-else="" t-attf-class="exc-row {{ KIND_META[x.kind].tone }}">
+                    <span class="kind-ico" t-out="ic(kindIcon(x.kind),18)"/>
+                    <img class="av" t-att-src="x.avatar_url" alt=""/>
+                    <div class="who">
+                      <div class="nm" t-esc="x.name"/>
+                      <div class="dt">
+                        <t t-esc="dayLabel(x.date)"/>
+                        <t t-if="x.shift_code"> · <span class="chip" t-esc="x.shift_code"/></t>
+                      </div>
+                    </div>
+                    <div class="detail" t-esc="x.detail"/>
+                    <span t-if="x.minutes" t-attf-class="mins {{ minutesTone(x.minutes) }}">
+                      <t t-esc="x.minutes"/>m
+                    </span>
+                    <div class="acts">
+                      <button class="pbaf-btn tiny primary" t-on-click="() => this.fileCorrection(x)">
+                        <span t-out="ic('edit',13)"/><span>File correction</span>
+                      </button>
+                      <button class="pbaf-btn tiny ghost" t-on-click="() => this.openEmployee(x.employee_id)"
+                              title="Open employee record" aria-label="Open employee record">
+                        <span t-out="ic('user',13)"/>
+                      </button>
+                    </div>
+                  </div>
+                </t>
+              </t>
+            </div>
+
+            <!-- ticked rows: one bar, one save -->
+            <div class="pbaf-bulk" t-if="tickCount" role="region" aria-label="Ticked rows">
+              <b t-esc="tickedLabel"/>
+              <t t-if="!state.bulk.act">
+                <button type="button" class="pbaf-btn tiny onbar" t-att-disabled="state.saving" t-on-click="bulkShift">
+                  <span t-out="ic(state.saving ? 'rotate' : 'clock',13)"/><span>Use shift times</span>
+                </button>
+                <button type="button" id="pbaf-bulk-leave" t-if="bulkActs.leave" class="pbaf-btn tiny onbar"
+                        t-att-disabled="state.saving" t-on-click="() => this.openBulk('leave')">
+                  <span t-out="ic('umbrella',13)"/><span>Convert to leave</span>
+                </button>
+                <button type="button" id="pbaf-bulk-off" t-if="bulkActs.day_off" class="pbaf-btn tiny onbar"
+                        t-att-disabled="state.saving" t-on-click="() => this.openBulk('off')">Mark as day off</button>
+                <button type="button" id="pbaf-bulk-absent" t-if="bulkActs.absent" class="pbaf-btn tiny onbar"
+                        t-att-disabled="state.saving" t-on-click="() => this.openBulk('absent')">Mark as absent</button>
+                <button type="button" class="pbaf-link onbar" t-on-click="clearTicks">Clear ticks</button>
+              </t>
+              <div t-else="" id="pbaf-bulk-form" class="pbaf-bulk-form" role="group" t-att-aria-label="bulkTitle"
+                   t-on-keydown="onBulkKey">
+                <t t-if="state.bulk.act === 'leave'">
+                  <label class="fl">
+                    <span class="fl-t">Kind of leave</span>
+                    <select t-att-disabled="state.bulk.loading or state.saving or !state.bulk.kinds.length"
+                            t-on-change="(ev) => this.setBulk('type_id', ev)">
+                      <option t-if="state.bulk.loading" value="">Loading…</option>
+                      <option t-foreach="state.bulk.kinds" t-as="k" t-key="k.id" t-att-value="k.id"
+                              t-att-selected="state.bulk.type_id === k.id" t-esc="k.name"/>
+                    </select>
+                  </label>
+                  <label class="fl" t-if="bulkKind and bulkKind.half_ok">
+                    <span class="fl-t">How much</span>
+                    <select t-att-disabled="state.saving" t-on-change="(ev) => this.setBulk('part', ev)">
+                      <option t-foreach="parts" t-as="p" t-key="p.key" t-att-value="p.key"
+                              t-att-selected="state.bulk.part === p.key" t-esc="p.label"/>
+                    </select>
+                  </label>
+                </t>
+                <t t-else="">
+                  <label class="fl">
+                    <span class="fl-t">Reason</span>
+                    <select t-att-disabled="state.saving" t-on-change="(ev) => this.setBulk('reason', ev)">
+                      <option t-foreach="state.bulk.act === 'off' ? offReasons : absReasons" t-as="r" t-key="r.key"
+                              t-att-value="r.key" t-att-selected="state.bulk.reason === r.key" t-esc="r.label"/>
+                    </select>
+                  </label>
+                  <label class="fl" t-if="state.bulk.reason === 'other'">
+                    <span class="fl-t">Note</span>
+                    <input type="text" maxlength="200" t-att-value="state.bulk.note" t-att-disabled="state.saving"
+                           t-on-input="(ev) => this.setBulk('note', ev)"/>
+                  </label>
+                </t>
+                <span t-if="state.bulk.act === 'leave' and bulkKind" class="bulk-fit" aria-live="polite" t-esc="bulkFitLabel"/>
+                <button type="button" class="pbaf-btn tiny solid-on-dark"
+                        t-att-disabled="state.saving or state.bulk.loading or (state.bulk.act === 'leave' and (!state.bulk.type_id or !bulkLeaveFit.fit.length))"
+                        t-on-click="runBulk">
+                  <span t-out="ic(state.saving ? 'rotate' : 'check',13)"/><span t-esc="bulkDoLabel()"/>
+                </button>
+                <button type="button" class="pbaf-link onbar" t-on-click="closeBulk">Cancel</button>
+                <span t-if="state.bulk.error" class="bulk-err" role="alert" t-esc="state.bulk.error"/>
+              </div>
+            </div>
+          </section>
+
+          <!-- ===================== corrections pipeline ================ -->
+          <section class="pbaf-panel corrections">
+            <div class="panel-h">
+              <div class="ttl"><span t-out="ic('edit',18)"/> Corrections</div>
+            </div>
+
+            <!-- FILTER wave 7: the shared filter panel over the corrections
+                 (views, search, the left panel with counts, the chips).
+                 Embedded, the Time hub's week, department and pinned person
+                 arrive as chips the officer can remove. -->
+            <div class="pbaf-corr-filter">
+            <PbFilterLayout kit="kit" searchPlaceholder="searchHint">
+
+            <div t-if="!state.corrLoaded" class="pbaf-skel" aria-busy="true" aria-label="Loading corrections">
+              <span/><span/><span/>
+            </div>
+
+            <div t-elif="kit.failed" class="pbaf-empty small">
+              <span class="i" t-out="ic('alertCircle',26)"/>
+              <div class="t">The corrections could not be loaded</div>
+              <div class="s" t-if="kit.refusal" t-esc="kit.refusal"/>
+              <div class="s" t-else="">Reload the page to try again.</div>
+            </div>
+
+            <div t-elif="corrEmpty === 'none'" class="pbaf-empty small">
+              <span class="i" t-out="ic('sparkles',26)"/>
+              <div class="t">No corrections yet</div>
+              <div class="s">File one from an exception above.</div>
+            </div>
+
+            <div t-elif="corrEmpty === 'calm'" class="pbaf-empty small">
+              <span class="i" t-out="ic('checkCircle',26)"/>
+              <div class="t">Nothing is waiting for approval</div>
+              <div class="s">Every correction filed so far has been decided.</div>
+              <button class="pbaf-btn tiny ghost" t-on-click="corrShowAll">Show all corrections</button>
+            </div>
+
+            <div t-elif="corrEmpty === 'search'" class="pbaf-empty small">
+              <span class="i" t-out="kic('search',26)"/>
+              <div class="t">Nothing matches “<t t-esc="kit.search"/>”</div>
+              <div class="s">Try a reference, a person’s name or a word from the reason.</div>
+              <button class="pbaf-btn tiny ghost" t-on-click="() => kit.setSearch('', true)">Clear the search</button>
+            </div>
+
+            <div t-elif="corrEmpty === 'filters'" class="pbaf-empty small">
+              <span class="i" t-out="ic('inbox',26)"/>
+              <div class="t">No correction matches these filters</div>
+              <div class="s">Remove a filter above, or start again from the ones waiting for approval.</div>
+              <button class="pbaf-btn tiny ghost" t-on-click="corrStartAgain">Start again</button>
+            </div>
+
+            <div t-else="" class="pbaf-corr-list">
+              <div t-foreach="state.corrections" t-as="c" t-key="c.id"
+                   class="corr-card" tabindex="0" role="button"
+                   t-on-click="() => this.openCorrection(c.id)"
+                   t-on-keydown="(ev) => ev.key === 'Enter' and this.openCorrection(c.id)">
+                <img class="av" t-att-src="c.avatar_url" alt=""/>
+                <div class="body">
+                  <div class="row1">
+                    <span class="nm" t-esc="c.employee"/>
+                    <span t-attf-class="badge {{ stateTone(cardState(c)) }}" t-esc="stateLabel(cardState(c))"/>
+                  </div>
+                  <div class="row2">
+                    <span class="ty" t-esc="typeLabel(c.type)"/>
+                    <span class="dot">•</span>
+                    <span t-esc="dayLabel(c.date)"/>
+                  </div>
+                  <div t-if="c.apply_error" class="err" t-esc="c.apply_error"/>
+                </div>
+                <span class="go" t-out="ic('chevron',16)"/>
+              </div>
+            </div>
+
+            <div t-if="state.corrections.length" class="pbaf-corr-foot">
+              Showing <b t-esc="state.corrections.length"/> of <b t-esc="state.corrTotal"/>
+              <button t-if="corrHasMore" class="pbaf-btn tiny ghost" t-att-disabled="state.corrMore"
+                      t-on-click="loadMoreCorrections">
+                <t t-if="state.corrMore">Loading…</t>
+                <t t-else="">Show <t t-esc="corrNext"/> more</t>
+              </button>
+            </div>
+            </PbFilterLayout>
+            </div>
+          </section>
+        </div>
+      </div>
+
+      <!-- ============================ COMPOSER ========================== -->
+      <div t-elif="state.view === 'composer' and state.composer" class="pbaf-wrap composer">
+        <div class="pbaf-sub-head">
+          <button class="pbaf-back" t-on-click="backToBoard" t-out="ic('back',18)"/>
+          <div class="h">
+            <h1><t t-esc="state.composer.employee"/></h1>
+            <div class="sub">
+              <span t-esc="state.composer.date_label || state.composer.date"/>
+              <span t-attf-class="badge {{ stateTone(state.composer.state) }}"
+                    t-esc="stateLabel(state.composer.state)"/>
+            </div>
+          </div>
+        </div>
+
+        <div t-if="state.composer.apply_error" class="pbaf-refusal">
+          <span t-out="ic('xCircle',18)"/>
+          <div><b>Refused on apply:</b> <t t-esc="state.composer.apply_error"/></div>
+        </div>
+        <div t-elif="state.composer.failed" class="pbaf-refusal">
+          <span t-out="ic('xCircle',18)"/>
+          <div t-esc="state.composer.failed"/>
+        </div>
+
+        <div class="pbaf-split">
+          <!-- LEFT: the day's punches timeline -->
+          <div class="pane punches">
+            <div class="pane-h">The day’s punches</div>
+            <div t-if="!state.composer.day_punches.length" class="pbaf-empty small">
+              <span class="i" t-out="ic('calendar',24)"/>
+              <div class="t">No punches this day</div>
+            </div>
+            <div t-else="" class="punch-list">
+              <div t-foreach="state.composer.day_punches" t-as="p" t-key="p.id"
+                   t-attf-class="punch {{ p.is_device ? 'device' : '' }} {{ state.composer.attendance_id === p.id ? 'picked' : '' }}"
+                   t-on-click="() => this.pickTargetPunch(p.id)">
+                <span class="src">
+                  <span t-if="p.is_device" class="shield" title="Device punch — protected"
+                        t-out="ic('shield',14)"/>
+                  <span t-else="" t-out="ic('edit',14)"/>
+                  <t t-esc="p.source"/>
+                </span>
+                <span class="tm"><t t-esc="p.in_label || p.check_in"/> → <t t-esc="p.out_label || '—'"/></span>
+              </div>
+            </div>
+          </div>
+
+          <!-- RIGHT: the proposed change + stepper -->
+          <div class="pane change">
+            <div class="pane-h">Proposed change</div>
+
+            <!-- review (sent, applied or refused): a read-only summary in the
+                 person's own zone, never the stored time -->
+            <t t-set="rv" t-value="state.composer.state !== 'draft' and state.composer.review"/>
+            <div t-if="rv" class="pbaf-review">
+              <div class="rv-kind" t-esc="typeLabel(state.composer.type)"/>
+              <div t-foreach="rv.rows" t-as="r" t-key="r_index" class="rv-row">
+                <span class="rv-l" t-esc="r.label"/>
+                <span class="rv-t">
+                  <t t-if="r.was and r.was !== r.now"><span class="rv-was" t-esc="r.was"/><span class="rv-arrow" aria-label="changes to"> → </span></t>
+                  <b t-esc="r.now"/>
+                </span>
+              </div>
+              <div class="rv-zone" t-esc="rv.zone"/>
+              <div t-if="state.composer.reason" class="rv-reason">
+                <span class="rv-l">Reason</span>
+                <span class="rv-t" t-esc="state.composer.reason"/>
+              </div>
+            </div>
+            <t t-else="">
+            <div class="pbaf-typerow">
+              <button t-foreach="['create','adjust','delete']" t-as="ty" t-key="ty"
+                      t-attf-class="tychip {{ state.composer.type === ty ? 'active' : '' }}"
+                      t-on-click="() => this.setComposerType(ty)"
+                      t-esc="typeLabel(ty)"/>
+            </div>
+
+            <!-- TIMESHEETS S3: the shared time picker (07:30 AM, the
+                 person's own zone); never a typed timestamp -->
+            <div t-if="state.composer.type !== 'delete'" class="pbaf-fields pbaf-fields--pick">
+              <div class="pbaf-pick">
+                <span>Clock in</span>
+                <WfTimeBox value="composerBox('in')" label="composerBoxLabel('in')"
+                           onChange="(v) => this.setComposerTime('in', v)"/>
+              </div>
+              <div class="pbaf-pick">
+                <span>Clock out</span>
+                <WfTimeBox value="composerBox('out')" label="composerBoxLabel('out')"
+                           onChange="(v) => this.setComposerTime('out', v)"/>
+              </div>
+              <div class="pbaf-pick-note" t-if="composerNextDay">Clock out is the next day.</div>
+              <div class="pbaf-pick-note" t-if="state.composer.zone_label" t-esc="state.composer.zone_label"/>
+            </div>
+            <div t-else="" class="pbaf-note">
+              <span t-out="ic('trash',15)"/> This will remove the selected punch.
+            </div>
+
+            <label class="pbaf-reason">
+              <span>Reason</span>
+              <textarea t-on-input="(ev) => this.onComposerField('reason', ev)"
+                        placeholder="Why is this correction needed?"
+                        t-esc="state.composer.reason"/>
+            </label>
+            </t>
+
+            <!-- approval stepper (rendered from the chain trail JSON) -->
+            <t t-set="stp" t-value="parsedStepper(state.composer.stepper)"/>
+            <div class="pbaf-stepper">
+              <div t-foreach="stp.steps || []" t-as="s" t-key="s_index"
+                   t-attf-class="step {{ stp.current === s.state ? 'current' : '' }} {{ (stp.trail || []).find(l => l.to_state === s.state) ? 'done' : '' }}">
+                <span class="dot"/>
+                <div class="lbl">
+                  <div class="n" t-esc="s.label"/>
+                  <div class="g" t-esc="s.group_label"/>
+                </div>
+              </div>
+            </div>
+
+            <!-- refuse note panel -->
+            <div t-if="state.refuseOpen" class="pbaf-refuse-box">
+              <textarea t-on-input="onRefuseNote" placeholder="Reason for refusal (optional)"/>
+              <div class="acts">
+                <button class="pbaf-btn tiny ghost" t-on-click="cancelRefuse">Cancel</button>
+                <button class="pbaf-btn tiny bad" t-on-click="confirmRefuse">Refuse</button>
+              </div>
+            </div>
+
+            <!-- actions -->
+            <div class="pbaf-actbar">
+              <button t-if="state.composer.state === 'draft'" class="pbaf-btn ghost"
+                      t-att-disabled="state.busy" t-on-click="saveComposer">
+                <span t-out="ic('check',15)"/><span>Save</span>
+              </button>
+              <button t-if="state.composer.can_submit" class="pbaf-btn primary"
+                      t-att-disabled="state.busy" t-on-click="() => this.composerAction('submit')">
+                <span t-out="ic('arrow',15)"/><span>Submit</span>
+              </button>
+              <button t-if="state.composer.can_approve" class="pbaf-btn primary"
+                      t-att-disabled="state.busy" t-on-click="() => this.composerAction('approve')">
+                <span t-out="ic('check',15)"/><span>Approve &amp; apply</span>
+              </button>
+              <button t-if="state.composer.can_refuse" class="pbaf-btn bad ghost"
+                      t-att-disabled="state.busy" t-on-click="() => this.composerAction('refuse')">
+                <span t-out="ic('x',15)"/><span>Refuse</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ============================ IMPORT =========================== -->
+      <div t-elif="state.view === 'import'" class="pbaf-wrap import">
+        <div class="pbaf-sub-head">
+          <button class="pbaf-back" t-if="canLeaveImport"
+                  t-on-click="backFromImport" t-out="ic('back',18)"/>
+          <div class="h">
+            <h1 t-if="!props.embedded">Import attendance</h1>
+            <div class="sub" t-if="isPunches">Excel, CSV, the machine’s own log file (attlog.dat) or the attendance program’s daily sheet</div>
+            <div class="sub" t-else="">CSV or Excel · columns: Employee · Date · Check-in · Check-out</div>
+          </div>
+        </div>
+
+        <!-- what kind of file (CLOCK-1) — only when there is a choice -->
+        <div class="pbaf-modes" t-if="state.modes.length > 1 and state.imp.step === 'upload'"
+             role="radiogroup">
+          <button t-foreach="state.modes" t-as="m" t-key="m.key"
+                  type="button" role="radio"
+                  t-att-aria-checked="state.imp.mode === m.key"
+                  t-attf-class="pbaf-mode {{ state.imp.mode === m.key ? 'on' : '' }}"
+                  t-on-click="() => this.setImportMode(m.key)">
+            <span class="mi" t-out="kic(m.icon, 20)"/>
+            <span class="mt">
+              <span class="ml" t-esc="m.label"/>
+              <span class="ms" t-esc="m.sub"/>
+            </span>
+            <span class="mc" t-out="kic(state.imp.mode === m.key ? 'checkCircle' : 'circle', 16)"/>
+          </button>
+        </div>
+
+        <div t-attf-class="pbaf-impgrid {{ showHistory ? 'two' : '' }}">
+        <div class="pbaf-impmain">
+        <!-- step rail -->
+        <div class="pbaf-steprail">
+          <div t-foreach="importSteps" t-as="st" t-key="st.key"
+               t-attf-class="s {{ state.imp.step === st.key ? 'active' : '' }}">
+            <span class="d"/><span class="t" t-esc="st.label"/>
+          </div>
+        </div>
+
+        <!-- UPLOAD -->
+        <div t-if="state.imp.step === 'upload'" class="pbaf-drop">
+          <span class="i" t-out="kic(isPunches ? 'scan' : 'upload', 34)"/>
+          <t t-if="isPunches">
+            <div class="t">Drop a punch file</div>
+            <div class="s">One tap per row: the number on the machine and when it was pressed. The machine’s attlog.dat and the program’s daily sheet are recognised on their own.</div>
+          </t>
+          <t t-else="">
+            <div class="t">Drop an attendance file</div>
+            <div class="s">Employee (badge or name), Date, Check-in, and optionally Check-out.</div>
+          </t>
+          <label class="pbaf-btn primary">
+            <span t-if="state.busy" t-out="kic('loader', 15)"/>
+            <span>Choose file</span>
+            <input type="file" t-att-accept="importAccept" t-on-change="onImportFile" style="display:none"/>
+          </label>
+          <div class="pbaf-next" t-if="isPunches">
+            <span t-out="kic('info', 13)"/>
+            <span>What happens next: you see what the file holds before anything is added. Punches then pair into days on their own — first punch in, last punch out.</span>
+          </div>
+        </div>
+
+        <!-- MAP -->
+        <div t-elif="state.imp.step === 'map'" class="pbaf-mapwrap">
+          <div class="pbaf-map">
+            <div class="mh"><t t-esc="state.imp.fileName"/> · <t t-esc="fmtN(state.imp.total)"/> rows</div>
+            <div class="mhs" t-if="isPunches">Tell us which column holds what. Give either one date-and-time column, or a date column and a time column.</div>
+            <div class="maprow" t-foreach="importTargets" t-as="tg" t-key="tg.key">
+              <span class="tg" t-esc="tg.label"/>
+              <select t-on-change="(ev) => this.onMap(tg.key, ev)">
+                <option value="">— none —</option>
+                <option t-foreach="state.imp.columns" t-as="col" t-key="col_index"
+                        t-att-value="col" t-att-selected="state.imp.mapping[tg.key] === col"
+                        t-esc="col"/>
+              </select>
+            </div>
+          </div>
+          <div class="pbaf-sample">
+            <table>
+              <thead><tr><th t-foreach="state.imp.columns" t-as="col" t-key="col_index" t-esc="col"/></tr></thead>
+              <tbody>
+                <tr t-foreach="state.imp.sample" t-as="row" t-key="row_index">
+                  <td t-foreach="state.imp.columns" t-as="col" t-key="col_index" t-esc="row[col]"/>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="pbaf-actbar">
+            <button class="pbaf-btn primary" t-att-disabled="!canValidate or state.busy"
+                    t-on-click="validateImport">
+              <span t-out="ic('check',15)"/><span>Check the file</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- CHECK — punches: what the file holds (the hero moment) -->
+        <div t-elif="state.imp.step === 'validate' and isPunches and state.imp.preview"
+             class="pbaf-valwrap pbaf-pp">
+          <t t-set="pv" t-value="state.imp.preview"/>
+          <div class="pp-hero">
+            <div class="pp-big"><b t-esc="fmtN(pv.punches)"/><span>punches</span></div>
+            <div class="pp-big"><b t-esc="fmtN(pv.people)"/><span>people</span></div>
+            <div class="pp-big"><b t-esc="fmtN(pv.days)"/><span t-esc="pv.days === 1 ? tr.day : tr.days"/></div>
+            <div class="pp-spark" t-if="sparkBars.length" aria-hidden="true">
+              <svg width="128" height="46" viewBox="0 0 128 46">
+                <rect t-foreach="sparkBars" t-as="b" t-key="b.date"
+                      t-att-x="b.x" t-att-y="44 - b.h" width="12" t-att-height="b.h" rx="2"
+                      t-attf-class="{{ b.zero ? 'z' : '' }}">
+                  <title t-esc="b.label + ': ' + b.n"/>
+                </rect>
+              </svg>
+              <span class="pp-spark__cap">last 7 days in the file</span>
+            </div>
+          </div>
+          <div class="pp-meta">
+            <span t-esc="state.imp.fileName"/>
+            <span t-if="formatLabel(pv.format)"> · <t t-esc="formatLabel(pv.format)"/></span>
+            <span t-if="pv.date_from"> · <t t-esc="dayLabel(pv.date_from)"/><t t-if="pv.date_to !== pv.date_from"> – <t t-esc="dayLabel(pv.date_to)"/></t></span>
+          </div>
+          <div class="pp-facts">
+            <span t-attf-class="pp-fact {{ pv.new ? 'go' : '' }}"><b t-esc="fmtN(pv.new)"/> new</span>
+            <span t-attf-class="pp-fact {{ pv.on_record ? 'info' : '' }}"><b t-esc="fmtN(pv.on_record)"/> already on record</span>
+            <span t-attf-class="pp-fact {{ pv.repeats ? 'info' : '' }}"><b t-esc="fmtN(pv.repeats)"/> repeated in the file</span>
+            <span t-attf-class="pp-fact {{ pv.bad ? 'warn' : '' }}"><b t-esc="fmtN(pv.bad)"/> rows not readable</span>
+          </div>
+          <div class="pp-unknown" t-if="pv.unknown_count">
+            <div class="pp-unknown__h">
+              <span t-out="kic('userX', 15)"/>
+              <span t-esc="unknownHeadline(pv.unknown_count)"/>
+            </div>
+            <div class="pp-chips">
+              <span t-foreach="pv.unknown" t-as="u" t-key="u.code" class="pp-chip">
+                <b t-esc="u.code"/><i t-esc="u.punches"/>
+              </span>
+              <span class="pp-chip more" t-if="pv.unknown_count > pv.unknown.length">+<t t-esc="pv.unknown_count - pv.unknown.length"/> more</span>
+            </div>
+            <div class="pp-unknown__s">Their punches are kept. After the import, press Assign now and match each number to a person — their days are paired straight away.</div>
+          </div>
+          <div class="pp-ok" t-elif="pv.punches">
+            <span t-out="kic('checkCircle', 15)"/><span>Every number matches a person.</span>
+          </div>
+          <div class="pp-bad" t-if="pv.bad_rows.length">
+            <div class="eh">Rows that could not be read</div>
+            <div t-foreach="pv.bad_rows" t-as="er" t-key="er_index" class="er">
+              <span class="ix">#<t t-esc="er.index"/></span>
+              <span class="emp" t-esc="er.employee"/>
+              <span class="rs" t-esc="er.reason"/>
+            </div>
+          </div>
+          <div class="pp-trunc" t-if="pv.truncated">
+            <span t-out="kic('alert', 14)"/>
+            <span t-esc="truncLabel(pv.max_rows)"/>
+          </div>
+          <div class="pbaf-actbar">
+            <button class="pbaf-btn ghost" t-if="pv.format === 'table'" t-on-click="backToMap">
+              <span t-out="ic('back',15)"/><span>Back to columns</span>
+            </button>
+            <button class="pbaf-btn ghost" t-else="" t-on-click="openImport">
+              <span t-out="ic('back',15)"/><span>Choose another file</span>
+            </button>
+            <button class="pbaf-btn primary" t-att-disabled="!pv.new or state.busy"
+                    t-on-click="commitImport">
+              <span t-out="kic(state.busy ? 'loader' : 'download',15)"/>
+              <span t-if="pv.new" t-esc="addLabel(pv.new)"/>
+              <span t-else="">Nothing new to add</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- VALIDATE (attendance days) -->
+        <div t-elif="state.imp.step === 'validate' and state.imp.validation" class="pbaf-valwrap">
+          <div class="pbaf-valsum">
+            <div class="s ok"><b t-esc="state.imp.validation.summary.valid"/><span>valid</span></div>
+            <div class="s bad"><b t-esc="state.imp.validation.summary.invalid"/><span>flagged</span></div>
+            <div class="s"><b t-esc="state.imp.validation.summary.total"/><span>rows</span></div>
+          </div>
+          <div class="pbaf-valtable">
+            <div t-foreach="state.imp.validation.rows" t-as="r" t-key="r_index"
+                 t-attf-class="pbaf-vrow {{ r.ok ? 'ok' : 'bad' }}">
+              <span class="pill" t-out="ic(r.ok ? 'checkCircle' : 'xCircle',15)"/>
+              <span class="ix">#<t t-esc="r.index"/></span>
+              <span class="emp" t-esc="r.employee"/>
+              <span class="dt" t-esc="dayLabel(r.date)"/>
+              <span class="reasons">
+                <span t-foreach="r.errors" t-as="er" t-key="er_index" class="chip" t-esc="er"/>
+              </span>
+            </div>
+          </div>
+          <div class="pbaf-actbar">
+            <button class="pbaf-btn ghost" t-on-click="backToMap">
+              <span t-out="ic('back',15)"/><span>Back to mapping</span>
+            </button>
+            <button class="pbaf-btn primary" t-att-disabled="!state.imp.validation.summary.valid or state.busy"
+                    t-on-click="commitImport">
+              <span t-out="ic('download',15)"/>
+              <span>Import <t t-esc="state.imp.validation.summary.valid"/> rows</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- DONE, then undone (TIMESHEETS S5 fix round 2, F7): the panel no
+             longer says what the import added -->
+        <div t-elif="state.imp.step === 'done' and state.imp.result and state.imp.undoneLines" class="pbaf-done">
+          <span class="i" t-out="kic('undo', 40)"/>
+          <div class="t">This import was undone</div>
+          <div class="s" t-foreach="state.imp.undoneLines" t-as="ln" t-key="ln_index" t-esc="ln"/>
+          <div class="pbaf-actbar center">
+            <button class="pbaf-btn ghost" t-on-click="openImport">Add another file</button>
+            <button class="pbaf-btn primary" t-on-click="backFromImport">
+              <t t-if="canLeaveImport">Back to control</t>
+              <t t-else="">Done</t>
+            </button>
+          </div>
+        </div>
+
+        <!-- DONE — punches -->
+        <div t-elif="state.imp.step === 'done' and isPunches and state.imp.result" class="pbaf-done pbaf-pp-done">
+          <t t-set="rs" t-value="state.imp.result"/>
+          <span class="i" t-out="kic(rs.created ? 'checkCircle' : 'info', 40)"/>
+          <div class="t" t-if="rs.created" t-esc="addedLabel(rs.created)"/>
+          <div class="t" t-else="">Nothing new — every punch was already on record</div>
+          <div class="s" t-esc="rs.message"/>
+          <div class="s" t-if="rs.new_devices and rs.new_devices.length">
+            <t t-esc="newMachinesLabel(rs.new_devices)"/>
+          </div>
+          <div class="pp-unknown center" t-if="rs.unknown_count">
+            <div class="pp-chips">
+              <span t-foreach="rs.unknown_codes" t-as="c" t-key="c" class="pp-chip"><b t-esc="c"/></span>
+              <span class="pp-chip more" t-if="rs.unknown_count > rs.unknown_codes.length">+<t t-esc="rs.unknown_count - rs.unknown_codes.length"/> more</span>
+            </div>
+          </div>
+          <div t-if="rs.errors.length" class="pbaf-errtable">
+            <div class="eh">Rows that could not be read</div>
+            <div t-foreach="rs.errors" t-as="er" t-key="er_index" class="er">
+              <span class="ix">#<t t-esc="er.index"/></span>
+              <span class="emp" t-esc="er.employee"/>
+              <span class="rs" t-esc="er.reason"/>
+            </div>
+          </div>
+          <div class="pbaf-actbar center">
+            <button class="pbaf-btn ghost" t-on-click="openImport">Add another file</button>
+            <button class="pbaf-btn primary" t-if="canOpenClocks and rs.unknown_count"
+                    t-on-click="() => this.openClocks(rs.unknown_codes)">
+              <span t-out="kic('userCheck', 15)"/><span>Assign now</span>
+            </button>
+            <button class="pbaf-btn primary" t-elif="canOpenClocks"
+                    t-on-click="() => this.openClocks([])">
+              <span t-out="kic('scan', 15)"/><span>Open Time clocks</span>
+            </button>
+            <button class="pbaf-btn primary" t-else="" t-on-click="backFromImport">
+              <t t-if="canLeaveImport">Back to control</t>
+              <t t-else="">Done</t>
+            </button>
+          </div>
+        </div>
+
+        <!-- DONE — attendance days -->
+        <div t-elif="state.imp.step === 'done' and state.imp.result" class="pbaf-done">
+          <span class="i" t-out="ic('checkCircle',40)"/>
+          <div class="t"><t t-esc="state.imp.result.created"/> clock records added</div>
+          <div class="s">
+            <t t-esc="state.imp.result.skipped"/> skipped of <t t-esc="state.imp.result.total"/> rows.
+          </div>
+          <div t-if="state.imp.result.errors.length" class="pbaf-errtable">
+            <div class="eh">Skipped rows</div>
+            <div t-foreach="state.imp.result.errors" t-as="er" t-key="er_index" class="er">
+              <span class="ix">#<t t-esc="er.index"/></span>
+              <span class="emp" t-esc="er.employee"/>
+              <span class="rs" t-esc="er.reason"/>
+            </div>
+          </div>
+          <div class="pbaf-actbar center">
+            <button class="pbaf-btn ghost" t-on-click="openImport">Import another</button>
+            <button class="pbaf-btn primary" t-on-click="backFromImport">
+              <t t-if="canLeaveImport">Back to control</t>
+              <t t-else="">Done</t>
+            </button>
+          </div>
+        </div>
+        </div>
+
+        <!-- TIMESHEETS S5: recent imports + Undo of the latest one -->
+        <aside class="pbaf-imphist" t-if="showHistory" aria-labelledby="pbaf-imphist-h">
+          <h2 id="pbaf-imphist-h" class="hh">Recent imports</h2>
+          <div class="hload" t-if="!state.hist.loaded">
+            <span t-out="kic('loader', 14)"/><span>Loading…</span>
+          </div>
+          <div class="hempty" t-elif="state.hist.error">
+            <span>The imports could not be listed.</span>
+            <button type="button" class="pbaf-btn ghost tiny" t-on-click="retryImports">Try again</button>
+          </div>
+          <div class="hempty" t-elif="!state.hist.items.length">
+            <span t-out="kic('file', 16)"/><span>No imports yet.</span>
+          </div>
+          <t t-else="">
+            <div t-foreach="state.hist.items" t-as="it" t-key="it.id"
+                 t-att-data-batch="it.id" tabindex="-1"
+                 t-attf-class="hcard {{ it_first ? 'first' : '' }} {{ it.state === 'undone' ? 'undone' : '' }}">
+              <div class="hrow">
+                <span class="hi" t-out="kic(it.state === 'undone' ? 'undo' : 'file', 16)"/>
+                <span class="hf">
+                  <span class="hname" t-esc="it.file" t-att-title="it.file"/>
+                  <span class="hwho"><t t-esc="it.who"/> · <t t-esc="it.when"/><t t-if="it.company"> · <t t-esc="it.company"/></t></span>
+                </span>
+                <span class="pbaf-hpill undone" t-if="it.state === 'undone'">Undone</span>
+                <span class="pbaf-hpill" t-elif="it_first">Saved</span>
+              </div>
+              <dl class="hdl" t-if="it_first">
+                <div><dt>Added</dt><dd t-esc="it.added ? histAdded(it) : '0'"/></div>
+                <div t-if="it.changed or (it.mode === 'punches' and it.created)"><dt>Clock records</dt><dd t-esc="histRecords(it)"/></div>
+                <div t-if="it.days"><dt>Days</dt><dd t-esc="it.days"/></div>
+                <div><dt>Skipped</dt><dd t-esc="it.skipped ? histSkipped(it) : '0'"/></div>
+              </dl>
+              <div class="hline" t-else="" t-esc="histLine(it)"/>
+              <div class="hnote" t-if="it.state === 'undone'">
+                <span t-esc="histUndone(it)"/>
+                <span class="hsub" t-if="it.undo_note and it_first" t-esc="it.undo_note"/>
+              </div>
+              <button type="button" class="pbaf-btn ghost tiny pbaf-undo-btn"
+                      t-if="it.can_undo and !undoOpen(it)" t-att-data-batch="it.id"
+                      t-att-disabled="state.undo.phase === 'loading'"
+                      t-on-click="() => this.askUndo(it)">
+                <span t-out="kic(state.undo.id === it.id and state.undo.phase === 'loading' ? 'loader' : 'undo', 14)"/>
+                <span>Undo this import</span>
+              </button>
+              <div class="pbaf-undo-box ask" t-if="undoOpen(it) and state.undo.phase !== 'loading'"
+                   role="group" aria-labelledby="pbaf-undo-q" t-on-keydown="onUndoKey">
+                <div id="pbaf-undo-q" class="uq">Undo this import?</div>
+                <p t-foreach="state.undo.lines" t-as="ln" t-key="ln_index" class="ul" t-esc="ln"/>
+                <div class="ub">
+                  <button type="button" class="pbaf-btn ghost tiny" t-on-click="cancelUndo" data-undo-focus=""
+                          t-att-disabled="state.undo.phase === 'busy'">Keep it</button>
+                  <button type="button" class="pbaf-btn primary tiny"
+                          t-att-disabled="state.undo.phase === 'busy'" t-on-click="confirmUndo">
+                    <span t-if="state.undo.phase === 'busy'" t-out="kic('loader', 14)"/>
+                    <span>Yes, undo it</span>
+                  </button>
+                </div>
+              </div>
+              <div class="pbaf-undo-box refused" t-if="undoRefused(it)" role="alert" t-on-keydown="onUndoKey">
+                <span t-out="kic('alert', 14)"/>
+                <span class="ul" t-esc="state.undo.refusal"/>
+                <button type="button" class="pbaf-btn ghost tiny" data-undo-focus="" t-on-click="cancelUndo">OK</button>
+              </div>
+            </div>
+            <!-- fix round 2 (F7): no standing rule text here — the Undo
+                 button shows only where it can work, and a refusal says the
+                 exact reason (latest only, closed day, payroll) itself -->
+            <p class="hfoot" t-if="state.hist.older">Imports from before this list began cannot be undone.</p>
+          </t>
+        </aside>
+        </div>
+      </div>
+
+      <!-- ============================ error ============================ -->
+      <div t-else="" class="pbaf-empty" role="alert">
+        <span class="i bad" t-out="ic('alertCircle',28)"/>
+        <div class="t">The exceptions could not be loaded</div>
+        <div class="s" t-if="state.loadError" t-esc="state.loadError"/>
+        <div class="s">Check your connection, then try again.</div>
+        <button class="pbaf-btn ghost" t-on-click="retryLoad">Try again</button>
+      </div>
+    </div>
+  </t>
+
+</templates>

@@ -1,0 +1,32 @@
+# Translation of Payobook.
+# This file contains the translation of the following modules:
+# 	* pb_hub
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: Payobook 19.0\n"
+"Language: id\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: \n"
+"Plural-Forms: \n"
+
+#. module: pb_hub
+#. odoo-javascript
+#: code:addons/pb_hub/static/src/xml/hub_palette.xml:0
+#: code:addons/pb_hub/static/src/xml/hub_shell.xml:0
+msgid "Search screens and actions"
+msgstr "Cari layar dan tindakan"
+
+#. module: pb_hub
+#. odoo-javascript
+#: code:addons/pb_hub/static/src/xml/hub_palette.xml:0
+#: code:addons/pb_hub/static/src/xml/hub_shell.xml:0
+msgid "Search screens and actions…"
+msgstr "Cari layar dan tindakan…"
+
+#. module: pb_hub
+#. odoo-javascript
+#: code:addons/pb_hub/static/src/js/hub_shell.js:0
+msgid "Views in %s"
+msgstr "Tampilan di %s"

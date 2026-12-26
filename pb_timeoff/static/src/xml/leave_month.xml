@@ -1,0 +1,100 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- TIMEOFF2 P3: the Month view of the Leave calendar (one component, two
+     doors). Layout and words follow docs/design/time-off-poc.html (function
+     `calendar`, month mode; CSS .mg .mc .ml .mh). -->
+<templates xml:space="preserve">
+
+  <t t-name="pb_timeoff.LeaveMonth">
+    <div t-attf-class="pbto-lm {{ officer ? 'is-officer' : 'is-public' }}">
+
+      <!-- the Calendar area's door: its own title, month and name search -->
+      <div t-if="!officer" class="lm-head">
+        <div class="lm-title">
+          <h1>Leave calendar</h1>
+          <p>Approved employee leave</p>
+        </div>
+        <div class="lm-tools">
+          <label class="lm-srch">
+            <span class="i" t-out="ic('search', 15)"/>
+            <input type="search" t-att-placeholder="searchHint" aria-label="Find a person"
+                   t-att-value="state.query" t-on-input="onQuery"/>
+          </label>
+          <button type="button" class="lm-btn" t-on-click="today">Today</button>
+          <div class="lm-month">
+            <button type="button" class="lm-icb" aria-label="Previous month" title="Previous month" t-on-click="() => this.move(-1)"><span t-out="ic('chevronL', 16)"/></button>
+            <b t-esc="monthText"/>
+            <button type="button" class="lm-icb" aria-label="Next month" title="Next month" t-on-click="() => this.move(1)"><span t-out="ic('chevronR', 16)"/></button>
+          </div>
+        </div>
+      </div>
+
+      <div t-if="state.error" class="lm-fail" role="alert">
+        <span class="i" t-out="ic('alert', 26)"/>
+        <div class="t">The leave calendar could not be loaded</div>
+        <div class="s" t-esc="state.error"/>
+        <button type="button" class="lm-btn" t-on-click="() => this.load()"><span t-out="ic('refresh', 14)"/> Try again</button>
+      </div>
+
+      <t t-else="">
+        <div t-if="!state.loading and !anyLeave" class="lm-hint">
+          <span class="i" t-out="ic('info', 15)"/>
+          <span t-if="officer">No leave matches these dates and filters.</span>
+          <span t-else="">No approved leave matches these dates and filters.</span>
+        </div>
+        <div t-if="d.truncated" class="lm-hint warn">
+          <span class="i" t-out="ic('alert', 15)"/><span t-esc="truncatedNote"/>
+        </div>
+
+        <!-- "+N more": every name on that day -->
+        <div t-if="moreDay" class="lm-more" role="dialog" aria-modal="false" aria-labelledby="pbto-lm-more-h">
+          <div class="lm-more-h">
+            <b id="pbto-lm-more-h" t-esc="moreTitle"/>
+            <button type="button" class="lm-icb" aria-label="Close" title="Close" t-on-click="closeMore"><span t-out="ic('x', 14)"/></button>
+          </div>
+          <div t-if="state.moreLoading" class="lm-more-list skel" aria-busy="true" aria-label="Loading"><span/><span/><span/><span/></div>
+          <div t-else="" class="lm-more-list">
+            <button t-foreach="state.moreRows" t-as="r" t-key="r.id" type="button"
+                    t-attf-class="ml {{ r.state === 'approved' ? '' : 'pd' }}" t-attf-style="--c: {{ r.color }}"
+                    t-att-title="leaveTitle(r)" t-att-aria-label="leaveTitle(r)"
+                    t-att-disabled="!canPress" t-on-click="(ev) => this.press(r, ev)">
+              <span class="nm" t-esc="r.name"/><small t-esc="r.kind"/>
+            </button>
+          </div>
+        </div>
+
+        <div t-attf-class="lm-scroll {{ state.loading ? 'is-busy' : '' }}" aria-live="polite" t-att-aria-busy="state.loading ? 'true' : 'false'">
+          <div class="mg" role="grid" t-att-aria-label="monthText">
+            <b t-foreach="weekdays" t-as="w" t-key="w.key" role="columnheader" t-esc="w.label"/>
+            <t t-if="state.loading and !days.length">
+              <div t-foreach="[0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27]" t-as="sk" t-key="sk" class="mc skel"/>
+            </t>
+            <div t-foreach="lead" t-as="x" t-key="'l' + x" class="mc pad" aria-hidden="true"/>
+            <div t-foreach="days" t-as="day" t-key="day.date" role="gridcell"
+                 t-attf-class="mc {{ day.weekend ? 'we' : '' }} {{ day.date === todayIso ? 'td' : '' }}"
+                 t-att-aria-label="dayAria(day)">
+              <span class="dn" t-esc="day.day"/>
+              <span t-foreach="day.holidays" t-as="h" t-key="h.name + h.country_code" class="mh"
+                    t-att-title="holidayTitle(h)" t-esc="holidayText(h)"/>
+              <button t-foreach="shown(day)" t-as="r" t-key="r.id" type="button"
+                      t-attf-class="ml {{ r.state === 'approved' ? '' : 'pd' }}" t-attf-style="--c: {{ r.color }}"
+                      t-att-title="leaveTitle(r)" t-att-aria-label="leaveTitle(r)"
+                      t-att-tabindex="canPress ? '0' : '-1'"
+                      t-on-click="(ev) => this.press(r, ev)" t-esc="r.name"/>
+              <button t-if="moreCount(day)" type="button" class="lm-plus" t-on-click="(ev) => this.openMore(day, ev)"
+                      t-esc="moreLabel(day)"/>
+            </div>
+            <div t-foreach="trail" t-as="x" t-key="'t' + x" class="mc pad" aria-hidden="true"/>
+          </div>
+        </div>
+
+        <div class="lm-key">
+          <span t-foreach="kinds" t-as="k" t-key="k.name"><i t-attf-style="background: {{ k.color }}"/><t t-esc="k.name"/></span>
+          <span t-if="officer"><i class="k-wait"/>Striped = waiting for approval</span>
+          <span><i class="k-hol"/>Holiday</span>
+          <span t-if="officer">Press a name to open that person</span>
+          <span t-elif="canPress">Press a name to see the request</span>
+        </div>
+      </t>
+    </div>
+  </t>
+</templates>

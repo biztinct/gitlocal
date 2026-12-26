@@ -1,0 +1,57 @@
+<odoo>
+    <record id="attendance_late_list" model="ir.ui.view">
+        <field name="name">hr.attendance.late.list</field>
+        <field name="model">hr.attendance</field>
+        <field name="inherit_id" ref="hr_attendance.view_attendance_tree"/>
+        <field name="arch" type="xml">
+            <field name="check_out" position="after">
+                <field name="pb_late_note" widget="pb_late_clock" optional="show"/>
+            </field>
+        </field>
+    </record>
+    <record id="attendance_late_form" model="ir.ui.view">
+        <field name="name">hr.attendance.late.form</field>
+        <field name="model">hr.attendance</field>
+        <field name="inherit_id" ref="hr_attendance.hr_attendance_view_form"/>
+        <field name="arch" type="xml">
+            <field name="check_out" position="after">
+                <field name="pb_sent_late" invisible="1"/>
+                <field name="pb_late_note" widget="pb_late_clock" nolabel="1" invisible="not pb_sent_late"/>
+                <field name="pb_in_captured_at" invisible="not pb_in_captured_at"/>
+                <field name="pb_out_captured_at" invisible="not pb_out_captured_at"/>
+            </field>
+        </field>
+    </record>
+    <record id="attendance_late_filter" model="ir.ui.view">
+        <field name="name">hr.attendance.late.search</field>
+        <field name="model">hr.attendance</field>
+        <field name="inherit_id" ref="hr_attendance.hr_attendance_view_filter"/>
+        <field name="arch" type="xml">
+            <filter name="auto_check" position="after">
+                <separator/>
+                <filter name="pb_sent_late" string="Sent late" domain="[('pb_sent_late', '=', True)]"/>
+            </filter>
+        </field>
+    </record>
+    <record id="attendance_late_management_list" model="ir.ui.view">
+        <field name="name">hr.attendance.late.list</field>
+        <field name="model">hr.attendance</field>
+        <field name="inherit_id" ref="hr_attendance.view_attendance_tree_management"/>
+        <field name="arch" type="xml">
+            <field name="check_out" position="after">
+                <field name="pb_late_note" widget="pb_late_clock" optional="show"/>
+            </field>
+        </field>
+    </record>
+    <record id="attendance_late_management_filter" model="ir.ui.view">
+        <field name="name">hr.attendance.late.search</field>
+        <field name="model">hr.attendance</field>
+        <field name="inherit_id" ref="hr_attendance.hr_attendance_management_view_filter"/>
+        <field name="arch" type="xml">
+            <filter name="refused" position="after">
+                <separator/>
+                <filter name="pb_sent_late" string="Sent late" domain="[('pb_sent_late', '=', True)]"/>
+            </filter>
+        </field>
+    </record>
+</odoo>

@@ -1,0 +1,4011 @@
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: Payobook 19.0\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-08-27 06:55+0000\n"
+"PO-Revision-Date: 2026-08-27 21:11+1000\n"
+"Last-Translator: Payobook Translation Automation\n"
+"Language-Team: Vietnamese\n"
+"Language: vi_VN\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=1; plural=0;\n"
+
+#. module: pb_attendance_flow
+#. odoo-javascript
+#: code:addons/pb_attendance_flow/static/src/js/pb_attendance_flow.js:0
+msgid "%(label)s on %(date)s — %(detail)s"
+msgstr "%(label)s trên %(date)s — %(detail)s"
+
+#. module: pb_attendance_flow
+#. odoo-javascript
+#: code:addons/pb_attendance_flow/static/src/js/pb_attendance_flow.js:0
+msgid "%s imported, %s skipped."
+msgstr "%s đã được nhập, %s bị bỏ qua."
+
+#. module: pb_attendance_flow
+#. odoo-python
+#: code:addons/pb_attendance_flow/models/attendance_correction.py:0
+msgid ""
+"A %(state)s correction can no longer be edited (%(fields)s) — reset it to "
+"draft first."
+msgstr ""
+"Không thể chỉnh sửa phần chỉnh sửa %(state)s nữa (%(fields)s) — trước tiên "
+"hãy đặt lại thành bản nháp."
+
+#. module: pb_attendance_flow
+#: model:ir.model.fields,help:pb_attendance_flow.field_pb_attendance_rule__grace_in_minutes
+msgid ""
+"A check-in later than the shift start by more than this many minutes counts "
+"as late."
+msgstr ""
+"Việc nhận phòng muộn hơn thời gian bắt đầu ca nhiều hơn số phút này sẽ được "
+"tính là muộn."
+
+#. module: pb_attendance_flow
+#: model:ir.model.fields,help:pb_attendance_flow.field_pb_attendance_rule__grace_out_minutes
+msgid ""
+"A check-out earlier than the shift end by more than this many minutes counts"
+" as an early departure."
+msgstr ""
+"Việc trả phòng sớm hơn thời gian ca làm việc kết thúc nhiều hơn số phút này "
+"được coi là khởi hành sớm."
+
+#. module: pb_attendance_flow
+#. odoo-python
+#: code:addons/pb_attendance_flow/models/attendance_correction.py:0
+msgid "A correction can be reset to draft only from Submitted or Refused."
+msgstr ""
+"Một bản chỉnh sửa chỉ có thể được đặt lại thành bản nháp từ Đã gửi hoặc Từ "
+"chối."
+
+#. module: pb_attendance_flow
+#. odoo-python
+#: code:addons/pb_attendance_flow/models/hr_attendance.py:0
+msgid ""
+"A device/kiosk punch can only be removed through an approved attendance "
+"correction — it is never deleted directly (%s)."
+msgstr ""
+"Chỉ có thể xóa điểm bấm thiết bị/kiosk thông qua chỉnh sửa chấm công đã được"
+" phê duyệt — nó không bao giờ bị xóa trực tiếp (%s)."
+
+#. module: pb_attendance_flow
+#. odoo-python
+#: code:addons/pb_attendance_flow/models/attendance_correction.py:0
+msgid "A new punch needs a check-in time."
+msgstr "Một cú đấm mới cần có thời gian kiểm tra."
+
+#. module: pb_attendance_flow
+#: model:ir.model.fields,help:pb_attendance_flow.field_pb_attendance_rule__variance_minutes
+msgid ""
+"A punch within this many minutes of its scheduled shift start and end is "
+"CLEAN for the weekly Close — no review needed. Anything beyond it is flagged"
+" for a human."
+msgstr ""
+"Một cú đấm trong vòng nhiều phút kể từ khi bắt đầu và kết thúc ca theo lịch "
+"trình của nó là SẠCH cho phần Đóng hàng tuần - không cần xem xét. Bất cứ "
+"điều gì vượt quá nó đều được gắn cờ cho con người."
+
+#. module: pb_attendance_flow
+#. odoo-python
+#: code:addons/pb_attendance_flow/models/attendance_correction.py:0
+msgid "A reason is required before submitting."
+msgstr "Cần phải có lý do trước khi gửi."
+
+#. module: pb_attendance_flow
+#: model:ir.model.fields,field_description:pb_attendance_flow.field_hr_attendance_correction__message_needaction
+msgid "Action Needed"
+msgstr "Hành động Cần"
+
+#. module: pb_attendance_flow
+#. odoo-javascript
+#: code:addons/pb_attendance_flow/static/src/js/pb_attendance_flow.js:0
+msgid "Action failed."
+msgstr "Thao tác không thành công."
+
+#. module: pb_attendance_flow
+#: model:ir.model.fields,field_description:pb_attendance_flow.field_pb_attendance_rule__active
+msgid "Active"
+msgstr "Đang hoạt động"
+
+#. module: pb_attendance_flow
+#: model:ir.model.fields,field_description:pb_attendance_flow.field_hr_attendance_correction__activity_ids
+msgid "Activities"
+msgstr "Hoạt động"
+
+#. module: pb_attendance_flow
+#: model:ir.model.fields,field_description:pb_attendance_flow.field_hr_attendance_correction__activity_exception_decoration
+msgid "Activity Exception Decoration"
+msgstr "Hoạt động Ngoại lệ Trang trí"
+
+#. module: pb_attendance_flow
+#: model:ir.model.fields,field_description:pb_attendance_flow.field_hr_attendance_correction__activity_state
+msgid "Activity State"
+msgstr "Hoạt động Trạng thái"
+
+#. module: pb_attendance_flow
+#: model:ir.model.fields,field_description:pb_attendance_flow.field_hr_attendance_correction__activity_type_icon
+msgid "Activity Type Icon"
+msgstr "Hoạt động Loại Biểu tượng"
+
+#. module: pb_attendance_flow
+#. odoo-javascript
+#: code:addons/pb_attendance_flow/static/src/js/pb_attendance_flow.js:0
+#: model:ir.model.fields.selection,name:pb_attendance_flow.selection__hr_attendance_correction__correction_type__create
+msgid "Add a punch"
+msgstr "Thêm một cú đấm"
+
+#. module: pb_attendance_flow
+#. odoo-javascript
+#: code:addons/pb_attendance_flow/static/src/js/pb_attendance_flow.js:0
+#: model:ir.model.fields.selection,name:pb_attendance_flow.selection__hr_attendance_correction__correction_type__adjust
+msgid "Adjust a punch"
+msgstr "Điều chỉnh cú đấm"
+
+#. module: pb_attendance_flow
+#. odoo-javascript
+#. odoo-python
+#: code:addons/pb_attendance_flow/models/attendance_cockpit.py:0
+#: code:addons/pb_attendance_flow/static/src/xml/pb_attendance_flow.xml:0
+msgid "All"
+msgstr "Tất cả"
+
+#. module: pb_attendance_flow
+#. odoo-javascript
+#: code:addons/pb_attendance_flow/static/src/xml/pb_attendance_flow.xml:0
+msgid "All clear"
+msgstr "Tất cả đều rõ ràng"
+
+#. module: pb_attendance_flow
+#: model:ir.model.fields,help:pb_attendance_flow.field_pb_attendance_rule__open_checkout_hours
+msgid ""
+"An attendance still open (no check-out) this many hours after check-in is "
+"flagged as a missing check-out."
+msgstr ""
+"Việc chấm công vẫn mở (không trả phòng) nhiều giờ sau khi nhận phòng sẽ bị "
+"gắn cờ là thiếu lượt trả phòng."
+
+#. module: pb_attendance_flow
+#. odoo-javascript
+#. odoo-python
+#: code:addons/pb_attendance_flow/models/attendance_cockpit.py:0
+#: code:addons/pb_attendance_flow/models/attendance_correction.py:0
+#: code:addons/pb_attendance_flow/static/src/js/pb_attendance_flow.js:0
+#: model:ir.model.fields.selection,name:pb_attendance_flow.selection__hr_attendance_correction__state__approved
+msgid "Applied"
+msgstr "Đã áp dụng"
+
+#. module: pb_attendance_flow
+#: model:ir.model.fields,field_description:pb_attendance_flow.field_hr_attendance_correction__apply_error
+msgid "Apply Error"
+msgstr "Áp dụng lỗi"
+
+#. module: pb_attendance_flow
+#: model:ir.model.fields,field_description:pb_attendance_flow.field_hr_attendance_correction__approval_widget_json
+msgid "Approval Trail"
+msgstr "Đường mòn phê duyệt"
+
+#. module: pb_attendance_flow
+#: model_terms:ir.ui.view,arch_db:pb_attendance_flow.view_hr_attendance_correction_form
+msgid "Approve & Apply"
+msgstr "Phê duyệt & Áp dụng"
+
+#. module: pb_attendance_flow
+#. odoo-javascript
+#: code:addons/pb_attendance_flow/static/src/xml/pb_attendance_flow.xml:0
+msgid "Approve & apply"
+msgstr "Phê duyệt và áp dụng"
+
+#. module: pb_attendance_flow
+#: model:ir.model.fields,field_description:pb_attendance_flow.field_hr_attendance_correction__message_attachment_count
+msgid "Attachment Count"
+msgstr "Tệp đính kèm Số lượng"
+
+#. module: pb_attendance_flow
+#: model:ir.model,name:pb_attendance_flow.model_hr_attendance
+msgid "Attendance"
+msgstr "Chấm công"
+
+#. module: pb_attendance_flow
+#: model:ir.model,name:pb_attendance_flow.model_pb_attendance_import_wizard
+msgid "Attendance Bulk Import"
+msgstr "Nhập số lượng lớn chấm công"
+
+#. module: pb_attendance_flow
+#. odoo-javascript
+#: code:addons/pb_attendance_flow/static/src/xml/pb_attendance_flow.xml:0
+#: model:ir.actions.client,name:pb_attendance_flow.action_pb_attendance_flow
+#: model:pb.sidebar.item,name:pb_attendance_flow.item_attendance_control
+msgid "Attendance Control"
+msgstr "Kiểm soát chấm công"
+
+#. module: pb_attendance_flow
+#: model:ir.model,name:pb_attendance_flow.model_pb_attendance_flow
+msgid "Attendance Control Cockpit"
+msgstr "Buồng kiểm soát chấm công"
+
+#. module: pb_attendance_flow
+#. odoo-python
+#: code:addons/pb_attendance_flow/models/attendance_cockpit.py:0
+msgid "Attendance Control is for internal users."
+msgstr "Kiểm soát chấm công dành cho người dùng nội bộ."
+
+#. module: pb_attendance_flow
+#: model_terms:ir.ui.view,arch_db:pb_attendance_flow.view_hr_attendance_correction_form
+msgid "Attendance Correction"
+msgstr "Sửa điểm danh"
+
+#. module: pb_attendance_flow
+#: model:ir.model,name:pb_attendance_flow.model_hr_attendance_correction
+msgid "Attendance Correction Request"
+msgstr "Yêu cầu sửa điểm danh"
+
+#. module: pb_attendance_flow
+#: model:ir.actions.act_window,name:pb_attendance_flow.action_hr_attendance_correction
+#: model_terms:ir.ui.view,arch_db:pb_attendance_flow.view_hr_attendance_correction_list
+msgid "Attendance Corrections"
+msgstr "Sửa điểm danh"
+
+#. module: pb_attendance_flow
+#: model:ir.model,name:pb_attendance_flow.model_pb_attendance_exception_engine
+msgid "Attendance Exception Engine (read-only feed)"
+msgstr "Công cụ ngoại lệ chấm công (nguồn cấp dữ liệu chỉ đọc)"
+
+#. module: pb_attendance_flow
+#: model:ir.model,name:pb_attendance_flow.model_pb_attendance_rule
+msgid "Attendance Grace / Late Policy"
+msgstr "Chính sách ân hạn tham dự / trễ"
+
+#. module: pb_attendance_flow
+#: model_terms:ir.ui.view,arch_db:pb_attendance_flow.view_pb_attendance_rule_form
+msgid "Attendance Rule"
+msgstr "Quy tắc chấm công"
+
+#. module: pb_attendance_flow
+#. odoo-python
+#: code:addons/pb_attendance_flow/models/attendance_rule.py:0
+#: model:ir.actions.act_window,name:pb_attendance_flow.action_pb_attendance_rule
+#: model_terms:ir.ui.view,arch_db:pb_attendance_flow.view_pb_attendance_rule_list
+msgid "Attendance Rules"
+msgstr "Quy tắc tham dự"
+
+#. module: pb_attendance_flow
+#. odoo-javascript
+#: code:addons/pb_attendance_flow/static/src/xml/pb_attendance_flow.xml:0
+msgid "Back to control"
+msgstr "Quay lại kiểm soát"
+
+#. module: pb_attendance_flow
+#. odoo-javascript
+#: code:addons/pb_attendance_flow/static/src/xml/pb_attendance_flow.xml:0
+msgid "Back to mapping"
+msgstr "Quay lại bản đồ"
+
+#. module: pb_attendance_flow
+#. odoo-python
+#: code:addons/pb_attendance_flow/wizards/attendance_import.py:0
+msgid "Bad check-out time"
+msgstr "Thời gian trả phòng không tốt"
+
+#. module: pb_attendance_flow
+#. odoo-python
+#: code:addons/pb_attendance_flow/wizards/attendance_import.py:0
+msgid "Bad or missing check-in time"
+msgstr "Thời gian nhận phòng không đúng hoặc bị thiếu"
+
+#. module: pb_attendance_flow
+#. odoo-python
+#: code:addons/pb_attendance_flow/wizards/attendance_import.py:0
+msgid "Bad or missing date"
+msgstr "Ngày xấu hoặc bị thiếu"
+
+#. module: pb_attendance_flow
+#. odoo-javascript
+#: code:addons/pb_attendance_flow/static/src/xml/pb_attendance_flow.xml:0
+msgid "CSV or XLSX · columns: Employee · Date · Check-in · Check-out"
+msgstr "CSV hoặc XLSX · cột: Nhân viên · Ngày · Nhận phòng · Trả phòng"
+
+#. module: pb_attendance_flow
+#: model:ir.model.fields,field_description:pb_attendance_flow.field_hr_attendance_correction__can_approve
+msgid "Can Approve"
+msgstr "Có thể phê duyệt"
+
+#. module: pb_attendance_flow
+#: model:ir.model.fields,field_description:pb_attendance_flow.field_hr_attendance_correction__can_refuse
+msgid "Can Refuse"
+msgstr "Có thể từ chối"
+
+#. module: pb_attendance_flow
+#: model:ir.model.fields,field_description:pb_attendance_flow.field_hr_attendance_correction__can_submit
+msgid "Can Submit"
+msgstr "có thể gửi"
+
+#. module: pb_attendance_flow
+#. odoo-javascript
+#: code:addons/pb_attendance_flow/static/src/xml/pb_attendance_flow.xml:0
+msgid "Cancel"
+msgstr "Hủy bỏ"
+
+#. module: pb_attendance_flow
+#. odoo-javascript
+#: code:addons/pb_attendance_flow/static/src/xml/pb_attendance_flow.xml:0
+msgid "Check-in"
+msgstr "Nhận phòng"
+
+#. module: pb_attendance_flow
+#. odoo-javascript
+#: code:addons/pb_attendance_flow/static/src/xml/pb_attendance_flow.xml:0
+msgid "Check-out"
+msgstr "Trả phòng"
+
+#. module: pb_attendance_flow
+#. odoo-python
+#: code:addons/pb_attendance_flow/models/attendance_exception.py:0
+msgid "Checked in %(m)d min after the shift start."
+msgstr "Đã kiểm tra %(m)d phút sau khi bắt đầu ca."
+
+#. module: pb_attendance_flow
+#. odoo-javascript
+#: code:addons/pb_attendance_flow/static/src/xml/pb_attendance_flow.xml:0
+msgid "Choose file"
+msgstr "Chọn tập tin"
+
+#. module: pb_attendance_flow
+#. odoo-python
+#: code:addons/pb_attendance_flow/models/attendance_correction.py:0
+msgid "Choose the punch to %s before submitting."
+msgstr "Chọn cú đấm tới %s trước khi gửi."
+
+#. module: pb_attendance_flow
+#: model:ir.model.fields,field_description:pb_attendance_flow.field_pb_attendance_rule__variance_hours_week
+msgid "Close Tolerance (h / week)"
+msgstr "Đóng dung sai (h / tuần)"
+
+#. module: pb_attendance_flow
+#: model:ir.model.fields,field_description:pb_attendance_flow.field_pb_attendance_rule__variance_minutes
+msgid "Close Tolerance (min)"
+msgstr "Đóng dung sai (phút)"
+
+#. module: pb_attendance_flow
+#. odoo-python
+#: code:addons/pb_attendance_flow/models/attendance_cockpit.py:0
+#: model:ir.model.fields,field_description:pb_attendance_flow.field_hr_attendance_correction__company_id
+#: model:ir.model.fields,field_description:pb_attendance_flow.field_pb_attendance_rule__company_id
+#: model:ir.model.fields,field_description:pb_attendance_flow.field_pb_attendance_day_mark__company_id
+msgid "Company"
+msgstr "Công ty"
+
+#. module: pb_attendance_flow
+#: model:ir.model.fields.selection,name:pb_attendance_flow.selection__hr_attendance__pb_entry_source__correction
+msgid "Correction"
+msgstr "Sửa chữa"
+
+#. module: pb_attendance_flow
+#. odoo-javascript
+#: code:addons/pb_attendance_flow/static/src/js/pb_attendance_flow.js:0
+msgid "Correction refused."
+msgstr "Việc sửa chữa bị từ chối."
+
+#. module: pb_attendance_flow
+#. odoo-javascript
+#: code:addons/pb_attendance_flow/static/src/xml/pb_attendance_flow.xml:0
+msgid "Corrections"
+msgstr "Sửa chữa"
+
+#. module: pb_attendance_flow
+#. odoo-javascript
+#: code:addons/pb_attendance_flow/static/src/xml/pb_attendance_flow.xml:0
+msgid "Couldn’t load Attendance Control"
+msgstr "Không thể tải Kiểm soát chấm công"
+
+#. module: pb_attendance_flow
+#: model:ir.model.fields,field_description:pb_attendance_flow.field_hr_attendance_correction__create_uid
+#: model:ir.model.fields,field_description:pb_attendance_flow.field_pb_attendance_import_wizard__create_uid
+#: model:ir.model.fields,field_description:pb_attendance_flow.field_pb_attendance_rule__create_uid
+#: model:ir.model.fields,field_description:pb_attendance_flow.field_pb_attendance_day_mark__create_uid
+msgid "Created by"
+msgstr "Tạo bởi"
+
+#. module: pb_attendance_flow
+#: model:ir.model.fields,field_description:pb_attendance_flow.field_hr_attendance_correction__create_date
+#: model:ir.model.fields,field_description:pb_attendance_flow.field_pb_attendance_import_wizard__create_date
+#: model:ir.model.fields,field_description:pb_attendance_flow.field_pb_attendance_rule__create_date
+#: model:ir.model.fields,field_description:pb_attendance_flow.field_pb_attendance_day_mark__create_date
+msgid "Created on"
+msgstr "Tạo vào"
+
+#. module: pb_attendance_flow
+#. odoo-python
+#: code:addons/pb_attendance_flow/models/attendance_correction_approval.py:0
+#: model:ir.model.fields,field_description:pb_attendance_flow.field_hr_attendance_correction__date
+#: model:ir.model.fields,field_description:pb_attendance_flow.field_pb_attendance_day_mark__date
+msgid "Day"
+msgstr "Ngày"
+
+#. module: pb_attendance_flow
+#. odoo-python
+#: code:addons/pb_attendance_flow/models/attendance_cockpit.py:0
+#: model:ir.model.fields,field_description:pb_attendance_flow.field_hr_attendance_correction__department_id
+msgid "Department"
+msgstr "Phòng ban"
+
+#. module: pb_attendance_flow
+#. odoo-javascript
+#: code:addons/pb_attendance_flow/static/src/xml/pb_attendance_flow.xml:0
+msgid "Device punch — protected"
+msgstr "Cú đấm thiết bị - được bảo vệ"
+
+#. module: pb_attendance_flow
+#: model:ir.model.fields,field_description:pb_attendance_flow.field_hr_attendance__display_name
+#: model:ir.model.fields,field_description:pb_attendance_flow.field_hr_attendance_correction__display_name
+#: model:ir.model.fields,field_description:pb_attendance_flow.field_hr_shift_planning__display_name
+#: model:ir.model.fields,field_description:pb_attendance_flow.field_pb_attendance_exception_engine__display_name
+#: model:ir.model.fields,field_description:pb_attendance_flow.field_pb_attendance_flow__display_name
+#: model:ir.model.fields,field_description:pb_attendance_flow.field_pb_attendance_import_wizard__display_name
+#: model:ir.model.fields,field_description:pb_attendance_flow.field_pb_attendance_rule__display_name
+#: model:ir.model.fields,field_description:pb_attendance_flow.field_pb_attendance_day_mark__display_name
+msgid "Display Name"
+msgstr "Tên hiển thị"
+
+#. module: pb_attendance_flow
+#. odoo-javascript
+#: code:addons/pb_attendance_flow/static/src/xml/pb_attendance_flow.xml:0
+msgid "Done"
+msgstr "Hoàn tất"
+
+#. module: pb_attendance_flow
+#. odoo-javascript
+#: code:addons/pb_attendance_flow/static/src/js/pb_attendance_flow.js:0
+msgid "Done."
+msgstr "Xong."
+
+#. module: pb_attendance_flow
+#. odoo-javascript
+#. odoo-python
+#: code:addons/pb_attendance_flow/models/attendance_cockpit.py:0
+#: code:addons/pb_attendance_flow/static/src/js/pb_attendance_flow.js:0
+#: model:ir.model.fields.selection,name:pb_attendance_flow.selection__hr_attendance_correction__state__draft
+msgid "Draft"
+msgstr "Nháp"
+
+#. module: pb_attendance_flow
+#. odoo-javascript
+#: code:addons/pb_attendance_flow/static/src/xml/pb_attendance_flow.xml:0
+msgid "Drop a punch file"
+msgstr "Thả một tập tin đấm"
+
+#. module: pb_attendance_flow
+#. odoo-javascript
+#. odoo-python
+#: code:addons/pb_attendance_flow/models/attendance_cockpit.py:0
+#: code:addons/pb_attendance_flow/static/src/js/pb_attendance_flow.js:0
+msgid "Early departure"
+msgstr "Khởi hành sớm"
+
+#. module: pb_attendance_flow
+#: model:ir.model.fields,field_description:pb_attendance_flow.field_pb_attendance_rule__grace_out_minutes
+msgid "Early-Leave Grace (min)"
+msgstr "Ân hạn nghỉ phép sớm (phút)"
+
+#. module: pb_attendance_flow
+#: model:ir.model.constraint,message:pb_attendance_flow.constraint_pb_attendance_rule_grace_out_bounds
+msgid "Early-leave grace must be between 0 and 120 minutes."
+msgstr "Thời gian ân hạn nghỉ phép sớm phải từ 0 đến 120 phút."
+
+#. module: pb_attendance_flow
+#. odoo-javascript
+#. odoo-python
+#: code:addons/pb_attendance_flow/models/attendance_correction.py:0
+#: model:ir.model.fields,field_description:pb_attendance_flow.field_hr_attendance_correction__employee_id
+#: model:ir.model.fields,field_description:pb_attendance_flow.field_pb_attendance_day_mark__employee_id
+msgid "Employee"
+msgstr "Nhân viên"
+
+#. module: pb_attendance_flow
+#. odoo-javascript
+#: code:addons/pb_attendance_flow/static/src/xml/pb_attendance_flow.xml:0
+msgid "Employee (badge or name), Date, Check-in, and optionally Check-out."
+msgstr ""
+"Nhân viên (huy hiệu hoặc tên), Ngày, Nhận phòng và Trả phòng tùy chọn."
+
+#. module: pb_attendance_flow
+#. odoo-python
+#: code:addons/pb_attendance_flow/models/attendance_correction.py:0
+msgid "Employee / Officer"
+msgstr "Nhân viên/Cán bộ"
+
+#. module: pb_attendance_flow
+#: model_terms:ir.ui.view,arch_db:pb_attendance_flow.view_pb_attendance_rule_form
+msgid "Empty = global default for every company."
+msgstr "Trống = mặc định toàn cầu cho mọi công ty."
+
+#. module: pb_attendance_flow
+#. odoo-python
+#: code:addons/pb_attendance_flow/models/attendance_correction.py:0
+msgid "Enter a check-in time before submitting."
+msgstr "Nhập thời gian nhận phòng trước khi gửi."
+
+#. module: pb_attendance_flow
+#. odoo-python
+#: code:addons/pb_attendance_flow/models/attendance_correction.py:0
+msgid ""
+"Enter the corrected check-in and/or check-out time before submitting an "
+"adjustment."
+msgstr ""
+"Nhập thời gian nhận phòng và/hoặc trả phòng đã sửa trước khi gửi điều chỉnh."
+
+#. module: pb_attendance_flow
+#: model:ir.model.fields,field_description:pb_attendance_flow.field_hr_attendance__pb_entry_source
+msgid "Entry Source"
+msgstr "Nguồn đầu vào"
+
+#. module: pb_attendance_flow
+#. odoo-python
+#: code:addons/pb_attendance_flow/wizards/attendance_import.py:0
+msgid "Exceeds the under-18 daily cap (%(cap).0f h)"
+msgstr "Vượt quá giới hạn hàng ngày dành cho trẻ dưới 18 tuổi (%(cap).0f h)"
+
+#. module: pb_attendance_flow
+#. odoo-javascript
+#: code:addons/pb_attendance_flow/static/src/xml/pb_attendance_flow.xml:0
+msgid "Exceptions & corrections"
+msgstr "Ngoại lệ và sửa chữa"
+
+#. module: pb_attendance_flow
+#. odoo-javascript
+#: code:addons/pb_attendance_flow/static/src/xml/pb_attendance_flow.xml:0
+msgid "Exceptions queue"
+msgstr "Hàng đợi ngoại lệ"
+
+#. module: pb_attendance_flow
+#: model:ir.model.fields,field_description:pb_attendance_flow.field_pb_attendance_import_wizard__import_file
+msgid "File"
+msgstr "Tệp"
+
+#. module: pb_attendance_flow
+#. odoo-javascript
+#: code:addons/pb_attendance_flow/static/src/xml/pb_attendance_flow.xml:0
+msgid "File correction"
+msgstr "Chỉnh sửa tập tin"
+
+#. module: pb_attendance_flow
+#. odoo-javascript
+#: code:addons/pb_attendance_flow/static/src/xml/pb_attendance_flow.xml:0
+msgid "File one from an exception on the left."
+msgstr "Gửi một tệp từ một ngoại lệ ở bên trái."
+
+#. module: pb_attendance_flow
+#. odoo-python
+#: code:addons/pb_attendance_flow/models/attendance_correction.py:0
+msgid "Filed"
+msgstr "Đã nộp"
+
+#. module: pb_attendance_flow
+#: model:ir.model.fields,field_description:pb_attendance_flow.field_pb_attendance_import_wizard__filename
+msgid "Filename"
+msgstr "Tên tệp"
+
+#. module: pb_attendance_flow
+#: model:ir.model.fields.selection,name:pb_attendance_flow.selection__pb_attendance_rule__count_late_as__deduct_flag
+msgid "Flag for deduction (future)"
+msgstr "Cờ để khấu trừ (tương lai)"
+
+#. module: pb_attendance_flow
+#: model:ir.model.fields,field_description:pb_attendance_flow.field_hr_attendance_correction__message_follower_ids
+msgid "Followers"
+msgstr "Người theo dõi"
+
+#. module: pb_attendance_flow
+#: model:ir.model.fields,field_description:pb_attendance_flow.field_hr_attendance_correction__message_partner_ids
+msgid "Followers (Partners)"
+msgstr "Người theo dõi (Partners)"
+
+#. module: pb_attendance_flow
+#: model:ir.model.fields,help:pb_attendance_flow.field_hr_attendance_correction__activity_type_icon
+msgid "Font awesome icon e.g. fa-tasks"
+msgstr "Phông chữ tuyệt vời biểu tượng e.g. fa-tasks"
+
+#. module: pb_attendance_flow
+#: model:ir.model.fields,field_description:pb_attendance_flow.field_hr_attendance_correction__exception_kind
+msgid "From Exception"
+msgstr "Từ ngoại lệ"
+
+#. module: pb_attendance_flow
+#. odoo-python
+#: code:addons/pb_attendance_flow/models/attendance_rule.py:0
+msgid "Global"
+msgstr "Toàn cầu"
+
+#. module: pb_attendance_flow
+#: model:ir.model.fields,field_description:pb_attendance_flow.field_hr_attendance_correction__has_message
+msgid "Has Message"
+msgstr "Có Thông báo"
+
+#. module: pb_attendance_flow
+#: model:ir.model.fields,field_description:pb_attendance_flow.field_hr_attendance__id
+#: model:ir.model.fields,field_description:pb_attendance_flow.field_hr_attendance_correction__id
+#: model:ir.model.fields,field_description:pb_attendance_flow.field_hr_shift_planning__id
+#: model:ir.model.fields,field_description:pb_attendance_flow.field_pb_attendance_exception_engine__id
+#: model:ir.model.fields,field_description:pb_attendance_flow.field_pb_attendance_flow__id
+#: model:ir.model.fields,field_description:pb_attendance_flow.field_pb_attendance_import_wizard__id
+#: model:ir.model.fields,field_description:pb_attendance_flow.field_pb_attendance_rule__id
+#: model:ir.model.fields,field_description:pb_attendance_flow.field_pb_attendance_day_mark__id
+msgid "ID"
+msgstr "ID"
+
+#. module: pb_attendance_flow
+#: model:ir.model.fields,field_description:pb_attendance_flow.field_hr_attendance_correction__activity_exception_icon
+msgid "Icon"
+msgstr "Biểu tượng"
+
+#. module: pb_attendance_flow
+#: model:ir.model.fields,help:pb_attendance_flow.field_hr_attendance_correction__activity_exception_icon
+msgid "Icon to indicate an exception activity."
+msgstr "Biểu tượng để cho biết ngoại lệ hoạt động."
+
+#. module: pb_attendance_flow
+#: model:ir.model.fields,help:pb_attendance_flow.field_hr_attendance_correction__message_needaction
+msgid "If checked, new messages require your attention."
+msgstr "Nếu đã chọn, mới thông báo yêu cầu của bạn chú ý."
+
+#. module: pb_attendance_flow
+#: model:ir.model.fields,help:pb_attendance_flow.field_hr_attendance_correction__message_has_error
+#: model:ir.model.fields,help:pb_attendance_flow.field_hr_attendance_correction__message_has_sms_error
+msgid "If checked, some messages have a delivery error."
+msgstr "Nếu đã chọn, một số thông báo có giao lỗi."
+
+#. module: pb_attendance_flow
+#. odoo-javascript
+#: code:addons/pb_attendance_flow/static/src/xml/pb_attendance_flow.xml:0
+#: model:ir.model.fields.selection,name:pb_attendance_flow.selection__hr_attendance__pb_entry_source__import
+msgid "Import"
+msgstr "Nhập"
+
+#. module: pb_attendance_flow
+#. odoo-javascript
+#: code:addons/pb_attendance_flow/static/src/xml/pb_attendance_flow.xml:0
+msgid "Import another"
+msgstr "Nhập cái khác"
+
+#. module: pb_attendance_flow
+#. odoo-javascript
+#: code:addons/pb_attendance_flow/static/src/xml/pb_attendance_flow.xml:0
+msgid "Import attendance"
+msgstr "nhập khẩu tham dự"
+
+#. module: pb_attendance_flow
+#. odoo-javascript
+#: code:addons/pb_attendance_flow/static/src/xml/pb_attendance_flow.xml:0
+msgid "Import punches"
+msgstr "Cú đấm nhập khẩu"
+
+#. module: pb_attendance_flow
+#. odoo-python
+#: code:addons/pb_attendance_flow/wizards/attendance_import.py:0
+msgid "Importing attendance is restricted to attendance officers."
+msgstr "Nhập khẩu sự tham dự được giới hạn cho các nhân viên tham dự."
+
+#. module: pb_attendance_flow
+#. odoo-python
+#: code:addons/pb_attendance_flow/wizards/attendance_import.py:0
+msgid "Incomplete row"
+msgstr "Hàng chưa hoàn chỉnh"
+
+#. module: pb_attendance_flow
+#: model:ir.model.fields,field_description:pb_attendance_flow.field_hr_attendance_correction__message_is_follower
+msgid "Is Follower"
+msgstr "Là Follower"
+
+#. module: pb_attendance_flow
+#: model:ir.model.fields,field_description:pb_attendance_flow.field_hr_attendance_correction__write_uid
+#: model:ir.model.fields,field_description:pb_attendance_flow.field_pb_attendance_import_wizard__write_uid
+#: model:ir.model.fields,field_description:pb_attendance_flow.field_pb_attendance_rule__write_uid
+#: model:ir.model.fields,field_description:pb_attendance_flow.field_pb_attendance_day_mark__write_uid
+msgid "Last Updated by"
+msgstr "Cập nhật lần cuối bởi"
+
+#. module: pb_attendance_flow
+#: model:ir.model.fields,field_description:pb_attendance_flow.field_hr_attendance_correction__write_date
+#: model:ir.model.fields,field_description:pb_attendance_flow.field_pb_attendance_import_wizard__write_date
+#: model:ir.model.fields,field_description:pb_attendance_flow.field_pb_attendance_rule__write_date
+#: model:ir.model.fields,field_description:pb_attendance_flow.field_pb_attendance_day_mark__write_date
+msgid "Last Updated on"
+msgstr "Cập nhật lần cuối vào"
+
+#. module: pb_attendance_flow
+#: model:ir.model.fields,field_description:pb_attendance_flow.field_pb_attendance_rule__count_late_as
+msgid "Late Counting"
+msgstr "Đếm muộn"
+
+#. module: pb_attendance_flow
+#: model:ir.model.fields,field_description:pb_attendance_flow.field_pb_attendance_rule__grace_in_minutes
+msgid "Late Grace (min)"
+msgstr "Ân điển muộn (phút)"
+
+#. module: pb_attendance_flow
+#. odoo-javascript
+#. odoo-python
+#: code:addons/pb_attendance_flow/models/attendance_cockpit.py:0
+#: code:addons/pb_attendance_flow/static/src/js/pb_attendance_flow.js:0
+msgid "Late arrival"
+msgstr "đến muộn"
+
+#. module: pb_attendance_flow
+#: model:ir.model.constraint,message:pb_attendance_flow.constraint_pb_attendance_rule_grace_in_bounds
+msgid "Late grace must be between 0 and 120 minutes."
+msgstr "Thời gian gia hạn muộn phải từ 0 đến 120 phút."
+
+#. module: pb_attendance_flow
+#: model:ir.model.fields,help:pb_attendance_flow.field_pb_attendance_rule__company_id
+msgid ""
+"Leave empty for the global default applied to every company that has no rule"
+" of its own."
+msgstr ""
+"Để trống cho mặc định chung áp dụng cho mọi công ty không có quy tắc riêng."
+
+#. module: pb_attendance_flow
+#. odoo-python
+#: code:addons/pb_attendance_flow/models/attendance_exception.py:0
+msgid "Left %(m)d min before the shift end."
+msgstr "Còn lại %(m)d phút trước khi kết thúc ca."
+
+#. module: pb_attendance_flow
+#. odoo-javascript
+#: code:addons/pb_attendance_flow/static/src/xml/pb_attendance_flow.xml:0
+msgid "Loading Attendance Control…"
+msgstr "Đang tải Kiểm soát chấm công…"
+
+#. module: pb_attendance_flow
+#. odoo-javascript
+#. odoo-python
+#: model:ir.model.fields,field_description:pb_attendance_flow.field_hr_attendance_correction__manager_id
+msgid "Manager"
+msgstr "Quản lý"
+
+#. module: pb_attendance_flow
+#. odoo-python
+#: code:addons/pb_attendance_flow/models/attendance_correction.py:0
+msgid "Manager / Officer"
+msgstr "Quản lý / Cán bộ"
+
+#. module: pb_attendance_flow
+#. odoo-python
+#: code:addons/pb_attendance_flow/wizards/attendance_import.py:0
+msgid "Map at least the Employee, Date and Check-In columns."
+msgstr "Ánh xạ ít nhất các cột Nhân viên, Ngày và Đăng ký."
+
+#. module: pb_attendance_flow
+#: model:ir.model.fields,field_description:pb_attendance_flow.field_hr_attendance_correction__message_has_error
+msgid "Message Delivery error"
+msgstr "Thông báo Giao lỗi"
+
+#. module: pb_attendance_flow
+#: model:ir.model.fields,field_description:pb_attendance_flow.field_hr_attendance_correction__message_ids
+msgid "Messages"
+msgstr "Thông báo"
+
+#. module: pb_attendance_flow
+#. odoo-javascript
+#. odoo-python
+#: code:addons/pb_attendance_flow/models/attendance_cockpit.py:0
+#: code:addons/pb_attendance_flow/static/src/js/pb_attendance_flow.js:0
+msgid "Missing check-out"
+msgstr "Thiếu trả phòng"
+
+#. module: pb_attendance_flow
+#. odoo-javascript
+#. odoo-python
+#: code:addons/pb_attendance_flow/models/attendance_cockpit.py:0
+#: code:addons/pb_attendance_flow/static/src/js/pb_attendance_flow.js:0
+msgid "Missing punch"
+msgstr "Cú đấm thiếu"
+
+#. module: pb_attendance_flow
+#: model:ir.model.fields,field_description:pb_attendance_flow.field_hr_attendance_correction__my_activity_date_deadline
+msgid "My Activity Deadline"
+msgstr "My Hoạt động Hạn chót"
+
+#. module: pb_attendance_flow
+#: model:ir.model.fields,field_description:pb_attendance_flow.field_pb_attendance_rule__name
+msgid "Name"
+msgstr "Tên"
+
+#. module: pb_attendance_flow
+#. odoo-python
+#: code:addons/pb_attendance_flow/models/attendance_correction.py:0
+msgid "New"
+msgstr "Mới"
+
+#. module: pb_attendance_flow
+#: model:ir.model.fields,field_description:pb_attendance_flow.field_hr_attendance_correction__new_check_in
+msgid "New Check-In"
+msgstr "Đăng ký mới"
+
+#. module: pb_attendance_flow
+#: model:ir.model.fields,field_description:pb_attendance_flow.field_hr_attendance_correction__new_check_out
+msgid "New Check-Out"
+msgstr "Trả phòng mới"
+
+#. module: pb_attendance_flow
+#: model:ir.model.fields,field_description:pb_attendance_flow.field_hr_attendance_correction__activity_calendar_event_id
+msgid "Next Activity Calendar Event"
+msgstr "Tiếp theo Hoạt động Calendar Sự kiện"
+
+#. module: pb_attendance_flow
+#: model:ir.model.fields,field_description:pb_attendance_flow.field_hr_attendance_correction__activity_date_deadline
+msgid "Next Activity Deadline"
+msgstr "Tiếp theo Hoạt động Hạn chót"
+
+#. module: pb_attendance_flow
+#: model:ir.model.fields,field_description:pb_attendance_flow.field_hr_attendance_correction__activity_summary
+msgid "Next Activity Summary"
+msgstr "Tiếp theo Hoạt động Tóm tắt"
+
+#. module: pb_attendance_flow
+#: model:ir.model.fields,field_description:pb_attendance_flow.field_hr_attendance_correction__activity_type_id
+msgid "Next Activity Type"
+msgstr "Tiếp theo Hoạt động Loại"
+
+#. module: pb_attendance_flow
+#. odoo-javascript
+#: code:addons/pb_attendance_flow/static/src/xml/pb_attendance_flow.xml:0
+msgid "No attendance exceptions in this window. Nice."
+msgstr "Không có trường hợp ngoại lệ tham dự trong cửa sổ này. Đẹp."
+
+#. module: pb_attendance_flow
+#. odoo-javascript
+#: code:addons/pb_attendance_flow/static/src/xml/pb_attendance_flow.xml:0
+msgid "No corrections yet"
+msgstr "Chưa có chỉnh sửa nào"
+
+#. module: pb_attendance_flow
+#. odoo-python
+#: code:addons/pb_attendance_flow/models/attendance_cockpit.py:0
+msgid "No employee is linked to your user."
+msgstr "Không có nhân viên nào được liên kết với người dùng của bạn."
+
+#. module: pb_attendance_flow
+#. odoo-python
+#: code:addons/pb_attendance_flow/models/attendance_exception.py:0
+msgid "No punch against the published %s shift."
+msgstr "Không có cú đấm nào chống lại sự thay đổi %s được công bố."
+
+#. module: pb_attendance_flow
+#. odoo-javascript
+#: code:addons/pb_attendance_flow/static/src/xml/pb_attendance_flow.xml:0
+msgid "No punches this day"
+msgstr "Không có cú đấm vào ngày này"
+
+#. module: pb_attendance_flow
+#: model:ir.model.fields,field_description:pb_attendance_flow.field_hr_attendance_correction__message_needaction_counter
+msgid "Number of Actions"
+msgstr "Số của Hành động"
+
+#. module: pb_attendance_flow
+#: model:ir.model.fields,field_description:pb_attendance_flow.field_hr_attendance_correction__message_has_error_counter
+msgid "Number of errors"
+msgstr "Số của lỗi"
+
+#. module: pb_attendance_flow
+#: model:ir.model.fields,help:pb_attendance_flow.field_hr_attendance_correction__message_needaction_counter
+msgid "Number of messages requiring action"
+msgstr "Số của thông báo yêu cầu hành động"
+
+#. module: pb_attendance_flow
+#: model:ir.model.fields,help:pb_attendance_flow.field_hr_attendance_correction__message_has_error_counter
+msgid "Number of messages with delivery error"
+msgstr "Số của thông báo với giao lỗi"
+
+#. module: pb_attendance_flow
+#. odoo-python
+#: code:addons/pb_attendance_flow/models/attendance_correction.py:0
+msgid "Only a submitted correction can be approved."
+msgstr "Chỉ có một sửa đổi được gửi có thể được phê duyệt."
+
+#. module: pb_attendance_flow
+#. odoo-javascript
+#: code:addons/pb_attendance_flow/static/src/js/pb_attendance_flow.js:0
+msgid "Only the first %s rows were imported — split the file for the rest."
+msgstr "Chỉ các hàng %s đầu tiên được nhập - chia tệp cho phần còn lại."
+
+#. module: pb_attendance_flow
+#. odoo-python
+#: code:addons/pb_attendance_flow/models/attendance_correction.py:0
+msgid ""
+"Only the requester or an attendance officer can reset this correction to "
+"draft."
+msgstr ""
+"Chỉ người yêu cầu hoặc nhân viên chấm công mới có thể đặt lại bản sửa lỗi "
+"này thành bản nháp."
+
+#. module: pb_attendance_flow
+#: model:ir.model.fields,field_description:pb_attendance_flow.field_pb_attendance_rule__open_checkout_hours
+msgid "Open Check-out Threshold (h)"
+msgstr "Ngưỡng thanh toán mở (h)"
+
+#. module: pb_attendance_flow
+#. odoo-javascript
+#: code:addons/pb_attendance_flow/static/src/xml/pb_attendance_flow.xml:0
+msgid "Open employee record"
+msgstr "Mở hồ sơ nhân viên"
+
+#. module: pb_attendance_flow
+#. odoo-python
+#: code:addons/pb_attendance_flow/wizards/attendance_import.py:0
+msgid "Overlaps an existing punch"
+msgstr "Chồng chéo một cú đấm hiện có"
+
+#. module: pb_attendance_flow
+#: model:ir.model.fields,help:pb_attendance_flow.field_pb_attendance_rule__count_late_as
+msgid ""
+"Phase G only REPORTS late/early. The deduction flag is reserved for future "
+"payroll wiring and is currently unused."
+msgstr ""
+"Giai đoạn G chỉ BÁO CÁO muộn/sớm. The deduction flag is reserved for future "
+"payroll wiring and is currently unused."
+
+#. module: pb_attendance_flow
+#. odoo-javascript
+#: code:addons/pb_attendance_flow/static/src/xml/pb_attendance_flow.xml:0
+msgid "Proposed change"
+msgstr "Đề xuất thay đổi"
+
+#. module: pb_attendance_flow
+#. odoo-python
+#: code:addons/pb_attendance_flow/models/attendance_exception.py:0
+msgid "Punch open %(h)d h with no check-out."
+msgstr "Bấm mở %(h)d h mà không cần kiểm tra."
+
+#. module: pb_attendance_flow
+#: model:ir.model.fields,field_description:pb_attendance_flow.field_hr_attendance_correction__rating_ids
+msgid "Ratings"
+msgstr "Đánh giá"
+
+#. module: pb_attendance_flow
+#. odoo-javascript
+#: code:addons/pb_attendance_flow/static/src/xml/pb_attendance_flow.xml:0
+#: model:ir.model.fields,field_description:pb_attendance_flow.field_hr_attendance_correction__reason
+#: model:ir.model.fields,field_description:pb_attendance_flow.field_pb_attendance_day_mark__reason_code
+msgid "Reason"
+msgstr "Lý do"
+
+#. module: pb_attendance_flow
+#. odoo-javascript
+#: code:addons/pb_attendance_flow/static/src/xml/pb_attendance_flow.xml:0
+msgid "Reason for refusal (optional)"
+msgstr "Lý do từ chối (tùy chọn)"
+
+#. module: pb_attendance_flow
+#: model:ir.model.fields,field_description:pb_attendance_flow.field_hr_attendance_correction__name
+msgid "Reference"
+msgstr "Tham chiếu"
+
+#. module: pb_attendance_flow
+#. odoo-javascript
+#: code:addons/pb_attendance_flow/static/src/xml/pb_attendance_flow.xml:0
+#: model_terms:ir.ui.view,arch_db:pb_attendance_flow.view_hr_attendance_correction_form
+msgid "Refuse"
+msgstr "Từ chối"
+
+#. module: pb_attendance_flow
+#. odoo-javascript
+#. odoo-python
+#: code:addons/pb_attendance_flow/models/attendance_cockpit.py:0
+#: code:addons/pb_attendance_flow/static/src/js/pb_attendance_flow.js:0
+#: model:ir.model.fields.selection,name:pb_attendance_flow.selection__hr_attendance_correction__state__refused
+msgid "Refused"
+msgstr "Đã từ chối"
+
+#. module: pb_attendance_flow
+#. odoo-javascript
+#: code:addons/pb_attendance_flow/static/src/xml/pb_attendance_flow.xml:0
+msgid "Refused on apply:"
+msgstr "Từ chối nộp đơn:"
+
+#. module: pb_attendance_flow
+#. odoo-javascript
+#: code:addons/pb_attendance_flow/static/src/js/pb_attendance_flow.js:0
+#: model:ir.model.fields.selection,name:pb_attendance_flow.selection__hr_attendance_correction__correction_type__delete
+msgid "Remove a punch"
+msgstr "Loại bỏ một cú đấm"
+
+#. module: pb_attendance_flow
+#: model:ir.model.fields.selection,name:pb_attendance_flow.selection__pb_attendance_rule__count_late_as__report_only
+msgid "Report only"
+msgstr "Chỉ báo cáo"
+
+#. module: pb_attendance_flow
+#: model_terms:ir.ui.view,arch_db:pb_attendance_flow.view_hr_attendance_correction_form
+msgid "Reset to Draft"
+msgstr "Đặt lại để Nháp"
+
+#. module: pb_attendance_flow
+#. odoo-python
+#: code:addons/pb_attendance_flow/models/attendance_correction.py:0
+msgid "Reset to draft"
+msgstr "Đặt lại về bản nháp"
+
+#. module: pb_attendance_flow
+#: model:ir.model.fields,field_description:pb_attendance_flow.field_hr_attendance_correction__activity_user_id
+msgid "Responsible User"
+msgstr "Phụ trách Người dùng"
+
+#. module: pb_attendance_flow
+#. odoo-javascript
+#: code:addons/pb_attendance_flow/static/src/xml/pb_attendance_flow.xml:0
+msgid "Retry"
+msgstr "Thử lại"
+
+#. module: pb_attendance_flow
+#: model:ir.model.fields,field_description:pb_attendance_flow.field_hr_attendance_correction__message_has_sms_error
+msgid "SMS Delivery error"
+msgstr "SMS Giao lỗi"
+
+#. module: pb_attendance_flow
+#. odoo-javascript
+#: code:addons/pb_attendance_flow/static/src/xml/pb_attendance_flow.xml:0
+msgid "Save"
+msgstr "Lưu"
+
+#. module: pb_attendance_flow
+#. odoo-javascript
+#: code:addons/pb_attendance_flow/static/src/js/pb_attendance_flow.js:0
+msgid "Saved."
+msgstr "Đã lưu."
+
+#. module: pb_attendance_flow
+#: model:ir.model.fields,help:pb_attendance_flow.field_hr_attendance__pb_entry_source
+msgid ""
+"Set when a record is created by the Weekly Entry grid; blank for "
+"device/kiosk/manual punches which the grid must never overwrite."
+msgstr ""
+"Đặt thời điểm một bản ghi được tạo bởi lưới Mục nhập hàng tuần; trống cho "
+"các cú đấm thiết bị/kiosk/thủ công mà lưới không bao giờ được ghi đè."
+
+#. module: pb_attendance_flow
+#: model:ir.model,name:pb_attendance_flow.model_hr_shift_planning
+msgid "Shift Planning"
+msgstr "Kế hoạch ca"
+
+#. module: pb_attendance_flow
+#. odoo-javascript
+#: code:addons/pb_attendance_flow/static/src/xml/pb_attendance_flow.xml:0
+msgid "Show everyone"
+msgstr "Cho mọi người xem"
+
+#. module: pb_attendance_flow
+#. odoo-javascript
+#: code:addons/pb_attendance_flow/static/src/xml/pb_attendance_flow.xml:0
+msgid "Skipped rows"
+msgstr "Hàng bị bỏ qua"
+
+#. module: pb_attendance_flow
+#. odoo-javascript
+#. odoo-python
+#: code:addons/pb_attendance_flow/models/attendance_cockpit.py:0
+#: model:ir.model.fields,field_description:pb_attendance_flow.field_hr_attendance_correction__state
+msgid "Status"
+msgstr "Trạng thái"
+
+#. module: pb_attendance_flow
+#: model:ir.model.fields,help:pb_attendance_flow.field_hr_attendance_correction__activity_state
+msgid ""
+"Status based on activities\n"
+"Overdue: Due date is already passed\n"
+"Today: Activity date is today\n"
+"Planned: Future activities."
+msgstr ""
+"Trạng thái dựa trên trên hoạt động\n"
+"Quá hạn: Đến hạn ngày là đã đã vượt\n"
+"Hôm nay: Hoạt động ngày là hôm nay\n"
+"Planned: Tương lai hoạt động."
+
+#. module: pb_attendance_flow
+#. odoo-javascript
+#: code:addons/pb_attendance_flow/static/src/xml/pb_attendance_flow.xml:0
+#: model_terms:ir.ui.view,arch_db:pb_attendance_flow.view_hr_attendance_correction_form
+msgid "Submit"
+msgstr "Gửi"
+
+#. module: pb_attendance_flow
+#. odoo-javascript
+#. odoo-python
+#: code:addons/pb_attendance_flow/models/attendance_correction.py:0
+#: code:addons/pb_attendance_flow/static/src/js/pb_attendance_flow.js:0
+#: model:ir.model.fields.selection,name:pb_attendance_flow.selection__hr_attendance_correction__state__submitted
+msgid "Submitted"
+msgstr "Đã gửi"
+
+#. module: pb_attendance_flow
+#: model:ir.model.fields,field_description:pb_attendance_flow.field_hr_attendance_correction__attendance_id
+msgid "Target Punch"
+msgstr "cú đấm mục tiêu"
+
+#. module: pb_attendance_flow
+#. odoo-python
+#: code:addons/pb_attendance_flow/models/attendance_correction.py:0
+msgid "The check-out cannot be before the check-in."
+msgstr "Việc trả phòng không thể diễn ra trước khi nhận phòng."
+
+#. module: pb_attendance_flow
+#: model:ir.model.constraint,message:pb_attendance_flow.constraint_pb_attendance_rule_variance_minutes_bounds
+msgid "The close tolerance must be between 0 and 240 minutes."
+msgstr "Dung sai gần phải nằm trong khoảng từ 0 đến 240 phút."
+
+#. module: pb_attendance_flow
+#. odoo-javascript
+#: code:addons/pb_attendance_flow/static/src/xml/pb_attendance_flow.xml:0
+msgid "The day’s punches"
+msgstr "Những cú đấm trong ngày"
+
+#. module: pb_attendance_flow
+#: model:ir.model.fields,help:pb_attendance_flow.field_hr_attendance_correction__attendance_id
+msgid "The existing punch to adjust or remove (required for those types)."
+msgstr ""
+"Cú đấm hiện có để điều chỉnh hoặc loại bỏ (bắt buộc đối với các loại đó)."
+
+#. module: pb_attendance_flow
+#. odoo-javascript
+#: code:addons/pb_attendance_flow/static/src/js/pb_attendance_flow.js:0
+msgid ""
+"The file has more rows than the %s-row limit — only the first %s were read. "
+"Split the file to import the rest."
+msgstr ""
+"Tệp có nhiều hàng hơn giới hạn hàng %s — chỉ %s đầu tiên được đọc. Chia nhỏ "
+"tập tin để nhập phần còn lại."
+
+#. module: pb_attendance_flow
+#. odoo-python
+#: code:addons/pb_attendance_flow/wizards/attendance_import.py:0
+msgid "The file has no header row."
+msgstr "Tệp không có hàng tiêu đề."
+
+#. module: pb_attendance_flow
+#: model:ir.model.constraint,message:pb_attendance_flow.constraint_pb_attendance_rule_open_checkout_bounds
+msgid "The open-checkout threshold must be between 1 and 72 hours."
+msgstr "Ngưỡng thanh toán mở phải nằm trong khoảng từ 1 đến 72 giờ."
+
+#. module: pb_attendance_flow
+#. odoo-python
+#: code:addons/pb_attendance_flow/models/attendance_correction.py:0
+msgid "The punch to adjust no longer exists."
+msgstr "Cú đấm để điều chỉnh không còn tồn tại."
+
+#. module: pb_attendance_flow
+#. odoo-python
+#: code:addons/pb_attendance_flow/models/attendance_correction.py:0
+msgid "The target punch belongs to a different employee."
+msgstr "Cú đấm mục tiêu thuộc về một nhân viên khác."
+
+#. module: pb_attendance_flow
+#. odoo-python
+#: code:addons/pb_attendance_flow/models/attendance_correction.py:0
+msgid "The target punch is not on the correction's day."
+msgstr "Cú đấm mục tiêu không nằm trong ngày điều chỉnh."
+
+#. module: pb_attendance_flow
+#. odoo-python
+#: code:addons/pb_attendance_flow/wizards/attendance_import.py:0
+msgid "The uploaded file could not be decoded."
+msgstr "Không thể giải mã được tệp đã tải lên."
+
+#. module: pb_attendance_flow
+#: model:ir.model.constraint,message:pb_attendance_flow.constraint_pb_attendance_rule_variance_week_bounds
+msgid "The weekly close tolerance must be between 0 and 40 hours."
+msgstr "Dung sai đóng hàng tuần phải nằm trong khoảng từ 0 đến 40 giờ."
+
+#. module: pb_attendance_flow
+#. odoo-python
+#: code:addons/pb_attendance_flow/models/attendance_rule.py:0
+msgid ""
+"There is already an active attendance rule for this scope (%s). Deactivate "
+"it first."
+msgstr ""
+"Hiện đã có quy tắc chấm công hiện hoạt cho phạm vi này (%s). Vô hiệu hóa nó "
+"đầu tiên."
+
+#. module: pb_attendance_flow
+#. odoo-python
+#: code:addons/pb_attendance_flow/models/attendance_cockpit.py:0
+msgid "This correction no longer exists."
+msgstr "Sự điều chỉnh này không còn tồn tại."
+
+#. module: pb_attendance_flow
+#. odoo-python
+#: code:addons/pb_attendance_flow/models/attendance_cockpit.py:0
+msgid "This employee belongs to another company."
+msgstr "Nhân viên này thuộc về một công ty khác."
+
+#. module: pb_attendance_flow
+#. odoo-javascript
+#: code:addons/pb_attendance_flow/static/src/xml/pb_attendance_flow.xml:0
+msgid "This will remove the selected punch."
+msgstr "Thao tác này sẽ loại bỏ cú đấm đã chọn."
+
+#. module: pb_attendance_flow
+#: model:ir.model.fields,help:pb_attendance_flow.field_pb_attendance_rule__variance_hours_week
+msgid ""
+"Total scheduled-vs-actual difference an employee may accumulate over a week "
+"and still be CLEAN, even when every individual day is within the per-punch "
+"tolerance."
+msgstr ""
+"Tổng chênh lệch theo lịch trình so với thực tế mà một nhân viên có thể tích "
+"lũy trong một tuần mà vẫn SẠCH, ngay cả khi mỗi ngày đều nằm trong dung sai "
+"cho mỗi lần làm việc."
+
+#. module: pb_attendance_flow
+#: model:ir.model.fields,field_description:pb_attendance_flow.field_hr_attendance_correction__correction_type
+msgid "Type"
+msgstr "Loại"
+
+#. module: pb_attendance_flow
+#: model:ir.model.fields,help:pb_attendance_flow.field_hr_attendance_correction__activity_exception_decoration
+msgid "Type of the exception activity on record."
+msgstr "Loại của ngoại lệ hoạt động trên bản ghi."
+
+#. module: pb_attendance_flow
+#. odoo-python
+#: code:addons/pb_attendance_flow/models/attendance_cockpit.py:0
+msgid "Unknown action."
+msgstr "Hành động không xác định."
+
+#. module: pb_attendance_flow
+#. odoo-python
+#: code:addons/pb_attendance_flow/wizards/attendance_import.py:0
+msgid "Unknown employee"
+msgstr "nhân viên không xác định"
+
+#. module: pb_attendance_flow
+#. odoo-javascript
+#: code:addons/pb_attendance_flow/static/src/xml/pb_attendance_flow.xml:0
+msgid "Validate"
+msgstr "Xác thực"
+
+#. module: pb_attendance_flow
+#: model:ir.model.fields,field_description:pb_attendance_flow.field_hr_attendance_correction__website_message_ids
+msgid "Website Messages"
+msgstr "Trang web Thông báo"
+
+#. module: pb_attendance_flow
+#: model:ir.model.fields,help:pb_attendance_flow.field_hr_attendance_correction__website_message_ids
+msgid "Website communication history"
+msgstr "Trang web giao tiếp history"
+
+#. module: pb_attendance_flow
+#: model_terms:ir.ui.view,arch_db:pb_attendance_flow.view_pb_attendance_rule_form
+msgid "Weekly Close tolerance"
+msgstr "Dung sai đóng hàng tuần"
+
+#. module: pb_attendance_flow
+#. odoo-javascript
+#: code:addons/pb_attendance_flow/static/src/xml/pb_attendance_flow.xml:0
+#: model_terms:ir.ui.view,arch_db:pb_attendance_flow.view_hr_attendance_correction_form
+msgid "Why is this correction needed?"
+msgstr "Tại sao sự điều chỉnh này là cần thiết?"
+
+#. module: pb_attendance_flow
+#. odoo-python
+#: code:addons/pb_attendance_flow/wizards/attendance_import.py:0
+msgid ""
+"XLSX import needs the openpyxl library on the server — please upload a CSV "
+"instead."
+msgstr ""
+"Quá trình nhập XLSX cần có thư viện openpyxl trên máy chủ — thay vào đó, vui"
+" lòng tải lên tệp CSV."
+
+#. module: pb_attendance_flow
+#. odoo-javascript
+#: code:addons/pb_attendance_flow/static/src/xml/pb_attendance_flow.xml:0
+msgid "YYYY-MM-DD HH:MM:SS"
+msgstr "YYYY-MM-DD HH:MM:SS"
+
+#. module: pb_attendance_flow
+#. odoo-python
+#: code:addons/pb_attendance_flow/models/attendance_correction.py:0
+msgid "You are not allowed to approve this correction."
+msgstr "Bạn không được phép phê duyệt sự điều chỉnh này."
+
+#. module: pb_attendance_flow
+#. odoo-python
+#: code:addons/pb_attendance_flow/models/attendance_cockpit.py:0
+msgid "You can only view your own punches, or your reports' as their manager."
+msgstr ""
+"Bạn chỉ có thể xem các cú đấm của chính mình hoặc báo cáo của bạn với tư "
+"cách là người quản lý chúng."
+
+#. module: pb_attendance_flow
+#. odoo-python
+#: code:addons/pb_attendance_flow/models/attendance_correction.py:0
+msgid "adjust"
+msgstr "điều chỉnh"
+
+#. module: pb_attendance_flow
+#. odoo-javascript
+#: code:addons/pb_attendance_flow/static/src/xml/pb_attendance_flow.xml:0
+msgid "flagged"
+msgstr "bị gắn cờ"
+
+#. module: pb_attendance_flow
+#. odoo-javascript
+#: code:addons/pb_attendance_flow/static/src/js/pb_attendance_flow.js:0
+msgid "imports this month"
+msgstr "nhập khẩu trong tháng này"
+
+#. module: pb_attendance_flow
+#. odoo-javascript
+#: code:addons/pb_attendance_flow/static/src/js/pb_attendance_flow.js:0
+msgid "late this week"
+msgstr "đi muộn trong tuần này"
+
+#. module: pb_attendance_flow
+#. odoo-javascript
+#: code:addons/pb_attendance_flow/static/src/xml/pb_attendance_flow.xml:0
+msgid "m"
+msgstr "ph"
+
+#. module: pb_attendance_flow
+#. odoo-javascript
+#: code:addons/pb_attendance_flow/static/src/xml/pb_attendance_flow.xml:0
+msgid "more employees not shown"
+msgstr "nhiều nhân viên hơn không được hiển thị"
+
+#. module: pb_attendance_flow
+#. odoo-javascript
+#: code:addons/pb_attendance_flow/static/src/xml/pb_attendance_flow.xml:0
+msgid "Only"
+msgstr "Chỉ"
+
+#. module: pb_attendance_flow
+#. odoo-javascript
+#: code:addons/pb_attendance_flow/static/src/js/pb_attendance_flow.js:0
+msgid "open exceptions"
+msgstr "mở ngoại lệ"
+
+#. module: pb_attendance_flow
+#. odoo-javascript
+#: code:addons/pb_attendance_flow/static/src/js/pb_attendance_flow.js:0
+msgid "pending corrections"
+msgstr "đang chờ sửa chữa"
+
+#. module: pb_attendance_flow
+#. odoo-javascript
+#: code:addons/pb_attendance_flow/static/src/xml/pb_attendance_flow.xml:0
+msgid "punches imported"
+msgstr "cú đấm nhập khẩu"
+
+#. module: pb_attendance_flow
+#. odoo-python
+#: code:addons/pb_attendance_flow/models/attendance_correction.py:0
+msgid "remove"
+msgstr "loại bỏ"
+
+#. module: pb_attendance_flow
+#. odoo-javascript
+#: code:addons/pb_attendance_flow/static/src/xml/pb_attendance_flow.xml:0
+msgid "rows"
+msgstr "hàng"
+
+#. module: pb_attendance_flow
+#. odoo-javascript
+#: code:addons/pb_attendance_flow/static/src/xml/pb_attendance_flow.xml:0
+msgid "rows."
+msgstr "hàng."
+
+#. module: pb_attendance_flow
+#. odoo-python
+#: code:addons/pb_attendance_flow/models/attendance_exception.py:0
+msgid "scheduled"
+msgstr "theo lịch trình"
+
+#. module: pb_attendance_flow
+#. odoo-javascript
+#: code:addons/pb_attendance_flow/static/src/xml/pb_attendance_flow.xml:0
+msgid "skipped of"
+msgstr "bỏ qua"
+
+#. module: pb_attendance_flow
+#. odoo-javascript
+#: code:addons/pb_attendance_flow/static/src/xml/pb_attendance_flow.xml:0
+msgid "valid"
+msgstr "hợp lệ"
+
+#. module: pb_attendance_flow
+#. odoo-javascript
+#: code:addons/pb_attendance_flow/static/src/xml/pb_attendance_flow.xml:0
+msgid "— none —"
+msgstr "— không có —"
+
+#. module: pb_attendance_flow
+#. odoo-python
+#: code:addons/pb_attendance_flow/models/attendance_cockpit.py:0
+msgid "Applied this week"
+msgstr "Đã áp dụng trong tuần này"
+
+#. module: pb_attendance_flow
+#. odoo-python
+#: code:addons/pb_attendance_flow/models/attendance_cockpit.py:0
+msgid ""
+"Approved, but the punch could not be changed, for example because of a "
+"working-hours limit. The reason is on the card."
+msgstr ""
+"Đã duyệt nhưng không thay đổi được lượt chấm công, ví dụ vì giới hạn giờ "
+"làm. Lý do ghi trên thẻ."
+
+#. module: pb_attendance_flow
+#. odoo-python
+#: code:addons/pb_attendance_flow/models/attendance_cockpit.py:0
+msgid "Before this week"
+msgstr "Trước tuần này"
+
+#. module: pb_attendance_flow
+#. odoo-python
+#: code:addons/pb_attendance_flow/models/attendance_cockpit.py:0
+msgid "Corrections you can approve now."
+msgstr "Các điều chỉnh bạn có thể duyệt ngay."
+
+#. module: pb_attendance_flow
+#. odoo-python
+#: code:addons/pb_attendance_flow/models/attendance_cockpit.py:0
+msgid "Could not be applied"
+msgstr "Không áp dụng được"
+
+#. module: pb_attendance_flow
+#. odoo-python
+#: code:addons/pb_attendance_flow/models/attendance_cockpit.py:0
+msgid "Day corrected"
+msgstr "Ngày được điều chỉnh"
+
+#. module: pb_attendance_flow
+#. odoo-javascript
+#: code:addons/pb_attendance_flow/static/src/xml/pb_attendance_flow.xml:0
+msgid "Every correction filed so far has been decided."
+msgstr "Mọi điều chỉnh đã gửi đều đã được quyết định."
+
+#. module: pb_attendance_flow
+#. odoo-python
+#: code:addons/pb_attendance_flow/models/attendance_cockpit.py:0
+msgid "Failed to apply"
+msgstr "Áp dụng không thành công"
+
+#. module: pb_attendance_flow
+#. odoo-javascript
+#: code:addons/pb_attendance_flow/static/src/xml/pb_attendance_flow.xml:0
+msgid "File one from an exception above."
+msgstr "Hãy tạo một điều chỉnh từ một ngoại lệ ở trên."
+
+#. module: pb_attendance_flow
+#. odoo-python
+#: code:addons/pb_attendance_flow/models/attendance_cockpit.py:0
+msgid "Filed by hand"
+msgstr "Tạo thủ công"
+
+#. module: pb_attendance_flow
+#. odoo-python
+#: code:addons/pb_attendance_flow/models/attendance_cockpit.py:0
+msgid "Filed from"
+msgstr "Tạo từ"
+
+#. module: pb_attendance_flow
+#. odoo-javascript
+#: code:addons/pb_attendance_flow/static/src/js/pb_attendance_flow.js:0
+msgid "Find a reference, a name or a reason"
+msgstr "Tìm mã, tên hoặc lý do"
+
+#. module: pb_attendance_flow
+#. odoo-python
+#: code:addons/pb_attendance_flow/models/attendance_cockpit.py:0
+msgid "Latest day first"
+msgstr "Ngày gần nhất trước"
+
+#. module: pb_attendance_flow
+#. odoo-javascript
+#: code:addons/pb_attendance_flow/static/src/xml/pb_attendance_flow.xml:0
+msgid "Loading corrections"
+msgstr "Đang tải các điều chỉnh"
+
+#. module: pb_attendance_flow
+#. odoo-python
+#: code:addons/pb_attendance_flow/models/attendance_cockpit.py:0
+msgid "Mine to review"
+msgstr "Tôi cần duyệt"
+
+#. module: pb_attendance_flow
+#. odoo-python
+#: code:addons/pb_attendance_flow/models/attendance_cockpit.py:0
+msgid "Newest first"
+msgstr "Mới nhất trước"
+
+#. module: pb_attendance_flow
+#. odoo-javascript
+#: code:addons/pb_attendance_flow/static/src/xml/pb_attendance_flow.xml:0
+msgid "No correction matches these filters"
+msgstr "Không có điều chỉnh nào khớp với các bộ lọc này"
+
+#. module: pb_attendance_flow
+#. odoo-python
+#: code:addons/pb_attendance_flow/models/attendance_cockpit.py:0
+msgid "No problem"
+msgstr "Không có vấn đề"
+
+#. module: pb_attendance_flow
+#. odoo-javascript
+#: code:addons/pb_attendance_flow/static/src/xml/pb_attendance_flow.xml:0
+msgid "Nothing is waiting for approval"
+msgstr "Không có gì đang chờ phê duyệt"
+
+#. module: pb_attendance_flow
+#. odoo-python
+#: code:addons/pb_attendance_flow/models/attendance_cockpit.py:0
+msgid "Problem applying it"
+msgstr "Lỗi khi áp dụng"
+
+#. module: pb_attendance_flow
+#. odoo-javascript
+#: code:addons/pb_attendance_flow/static/src/xml/pb_attendance_flow.xml:0
+msgid ""
+"Remove a filter above, or start again from the ones waiting for approval."
+msgstr ""
+"Bỏ một bộ lọc ở trên, hoặc bắt đầu lại từ các điều chỉnh đang chờ phê duyệt."
+
+#. module: pb_attendance_flow
+#. odoo-javascript
+#: code:addons/pb_attendance_flow/static/src/xml/pb_attendance_flow.xml:0
+msgid "Show all corrections"
+msgstr "Hiện tất cả điều chỉnh"
+
+#. module: pb_attendance_flow
+#. odoo-javascript
+#: code:addons/pb_attendance_flow/static/src/js/pb_attendance_flow.js:0
+msgid "The corrections could not be listed. Try again in a moment."
+msgstr "Không liệt kê được các điều chỉnh. Hãy thử lại sau giây lát."
+
+#. module: pb_attendance_flow
+#. odoo-javascript
+#: code:addons/pb_attendance_flow/static/src/xml/pb_attendance_flow.xml:0
+msgid "The corrections could not be loaded"
+msgstr "Không tải được các điều chỉnh"
+
+#. module: pb_attendance_flow
+#. odoo-python
+#: code:addons/pb_attendance_flow/models/attendance_cockpit.py:0
+msgid "This week"
+msgstr "Tuần này"
+
+#. module: pb_attendance_flow
+#. odoo-javascript
+#: code:addons/pb_attendance_flow/static/src/xml/pb_attendance_flow.xml:0
+msgid "Try a reference, a person’s name or a word from the reason."
+msgstr "Thử mã, tên một người hoặc một từ trong lý do."
+
+#. module: pb_attendance_flow
+#. odoo-python
+#: code:addons/pb_attendance_flow/models/attendance_cockpit.py:0
+msgid "What it changes"
+msgstr "Điều chỉnh gì"
+
+#. module: pb_attendance_flow
+#. odoo-python
+#: code:addons/pb_attendance_flow/models/attendance_cockpit.py:0
+msgid "When it was applied"
+msgstr "Thời điểm áp dụng"
+
+#. module: pb_attendance_flow
+#. odoo-python
+#: code:addons/pb_attendance_flow/models/attendance_cockpit.py:0
+msgid "Who it is for"
+msgstr "Điều chỉnh cho ai"
+
+#. module: pb_attendance_flow
+#. odoo-javascript
+#: code:addons/pb_attendance_flow/static/src/js/pb_attendance_flow.js:0
+msgid "corrections"
+msgstr "điều chỉnh"
+
+#. module: pb_attendance_flow
+#. odoo-javascript
+#: code:addons/pb_attendance_flow/static/src/xml/pb_attendance_flow.xml:0
+msgid "Clear the search"
+msgstr "Xóa tìm kiếm"
+
+#. module: pb_attendance_flow
+#. odoo-javascript
+#: code:addons/pb_attendance_flow/static/src/xml/pb_attendance_flow.xml:0
+msgid "Loading…"
+msgstr "Đang tải…"
+
+#. module: pb_attendance_flow
+#. odoo-python
+#: code:addons/pb_attendance_flow/models/attendance_cockpit.py:0
+msgid "Me"
+msgstr "Tôi"
+
+#. module: pb_attendance_flow
+#. odoo-python
+#: code:addons/pb_attendance_flow/models/attendance_cockpit.py:0
+msgid "Name A–Z"
+msgstr "Tên A–Z"
+
+#. module: pb_attendance_flow
+#. odoo-python
+#: code:addons/pb_attendance_flow/models/attendance_cockpit.py:0
+msgid "No department"
+msgstr "Không có phòng ban"
+
+#. module: pb_attendance_flow
+#. odoo-python
+#: code:addons/pb_attendance_flow/models/attendance_cockpit.py:0
+msgid "No manager"
+msgstr "Không có quản lý"
+
+#. module: pb_attendance_flow
+#. odoo-javascript
+#: code:addons/pb_attendance_flow/static/src/xml/pb_attendance_flow.xml:0
+msgid "Nothing matches “"
+msgstr "Không có kết quả nào khớp với “"
+
+#. module: pb_attendance_flow
+#. odoo-javascript
+#: code:addons/pb_attendance_flow/static/src/xml/pb_attendance_flow.xml:0
+msgid "Reload the page to try again."
+msgstr "Tải lại trang để thử lại."
+
+#. module: pb_attendance_flow
+#. odoo-javascript
+#: code:addons/pb_attendance_flow/static/src/xml/pb_attendance_flow.xml:0
+msgid "Show"
+msgstr "Hiện thêm"
+
+#. module: pb_attendance_flow
+#. odoo-javascript
+#: code:addons/pb_attendance_flow/static/src/xml/pb_attendance_flow.xml:0
+msgid "Showing"
+msgstr "Đang hiện"
+
+#. module: pb_attendance_flow
+#. odoo-python
+#: code:addons/pb_attendance_flow/models/attendance_cockpit.py:0
+msgid "Somebody else"
+msgstr "Người khác"
+
+#. module: pb_attendance_flow
+#. odoo-javascript
+#: code:addons/pb_attendance_flow/static/src/xml/pb_attendance_flow.xml:0
+msgid "Start again"
+msgstr "Bắt đầu lại"
+
+#. module: pb_attendance_flow
+#. odoo-python
+#: code:addons/pb_attendance_flow/models/attendance_cockpit.py:0
+#: code:addons/pb_attendance_flow/models/attendance_correction_approval.py:0
+msgid "Their manager"
+msgstr "Quản lý của họ"
+
+#. module: pb_attendance_flow
+#. odoo-javascript
+#. odoo-python
+#: code:addons/pb_attendance_flow/models/attendance_cockpit.py:0
+msgid "Waiting for approval"
+msgstr "Chờ phê duyệt"
+
+#. module: pb_attendance_flow
+#. odoo-python
+#: code:addons/pb_attendance_flow/models/attendance_cockpit.py:0
+msgid "Waiting longest first"
+msgstr "Chờ lâu nhất trước"
+
+#. module: pb_attendance_flow
+#. odoo-python
+#: code:addons/pb_attendance_flow/models/attendance_cockpit.py:0
+msgid "Who it waits on"
+msgstr "Đang chờ ai"
+
+#. module: pb_attendance_flow
+#. odoo-javascript
+#: code:addons/pb_attendance_flow/static/src/xml/pb_attendance_flow.xml:0
+msgid "more"
+msgstr "mục"
+
+#. module: pb_attendance_flow
+#. odoo-javascript
+#: code:addons/pb_attendance_flow/static/src/xml/pb_attendance_flow.xml:0
+msgid "of"
+msgstr "trên"
+
+#. module: pb_attendance_flow
+#. odoo-javascript
+#: code:addons/pb_attendance_flow/static/src/js/pb_attendance_flow.js:0
+msgid "%s numbers match nobody yet"
+msgstr "%s mã chưa khớp với ai"
+
+#. module: pb_attendance_flow
+#. odoo-javascript
+#: code:addons/pb_attendance_flow/static/src/js/pb_attendance_flow.js:0
+msgid "%s punches added"
+msgstr "Đã thêm %s lượt chấm"
+
+#. module: pb_attendance_flow
+#. odoo-javascript
+#: code:addons/pb_attendance_flow/static/src/js/pb_attendance_flow.js:0
+msgid "1 number matches nobody yet"
+msgstr "1 mã chưa khớp với ai"
+
+#. module: pb_attendance_flow
+#. odoo-javascript
+#: code:addons/pb_attendance_flow/static/src/js/pb_attendance_flow.js:0
+msgid "1 punch added"
+msgstr "Đã thêm 1 lượt chấm"
+
+#. module: pb_attendance_flow
+#. odoo-python
+#: code:addons/pb_attendance_flow/models/attendance_correction_approval.py:0
+msgid "A missing punch"
+msgstr "Một lượt chấm bị thiếu"
+
+#. module: pb_attendance_flow
+#. odoo-python
+#: code:addons/pb_attendance_flow/models/attendance_correction_approval.py:0
+msgid "A punch to remove"
+msgstr "Một lượt chấm cần xóa"
+
+#. module: pb_attendance_flow
+#. odoo-python
+#: code:addons/pb_attendance_flow/models/attendance_correction_approval.py:0
+msgid "A time to move"
+msgstr "Một thời điểm cần dời"
+
+#. module: pb_attendance_flow
+#. odoo-javascript
+#: code:addons/pb_attendance_flow/static/src/js/pb_attendance_flow.js:0
+msgid "Add %s punches"
+msgstr "Thêm %s lượt chấm"
+
+#. module: pb_attendance_flow
+#. odoo-javascript
+#: code:addons/pb_attendance_flow/static/src/js/pb_attendance_flow.js:0
+msgid "Add 1 punch"
+msgstr "Thêm 1 lượt chấm"
+
+#. module: pb_attendance_flow
+#. odoo-javascript
+#: code:addons/pb_attendance_flow/static/src/xml/pb_attendance_flow.xml:0
+msgid "Add another file"
+msgstr "Thêm tệp khác"
+
+#. module: pb_attendance_flow
+#: model:ir.model.fields,field_description:pb_attendance_flow.field_hr_attendance_correction__approval_request_id
+msgid "Approval"
+msgstr "Phê duyệt"
+
+#. module: pb_attendance_flow
+#: model:ir.model.fields,field_description:pb_attendance_flow.field_hr_attendance_correction__approval_state
+msgid "Approval status"
+msgstr "Trạng thái phê duyệt"
+
+#. module: pb_attendance_flow
+#: model:ir.model.fields,field_description:pb_attendance_flow.field_hr_attendance_correction__seat_user_ids
+msgid "Asked to decide"
+msgstr "Được đề nghị quyết định"
+
+#. module: pb_attendance_flow
+#. odoo-javascript
+#: code:addons/pb_attendance_flow/static/src/xml/pb_attendance_flow.xml:0
+msgid "Assign now"
+msgstr "Gán ngay"
+
+#. module: pb_attendance_flow
+#. odoo-python
+#: code:addons/pb_attendance_flow/wizards/attendance_import.py:0
+msgid "Attendance days"
+msgstr "Ngày công"
+
+#. module: pb_attendance_flow
+#. odoo-javascript
+#: code:addons/pb_attendance_flow/static/src/js/pb_attendance_flow.js:0
+msgid "Attendance program daily sheet"
+msgstr "Bảng công ngày của phần mềm chấm công"
+
+#. module: pb_attendance_flow
+#. odoo-javascript
+#: code:addons/pb_attendance_flow/static/src/xml/pb_attendance_flow.xml:0
+msgid "Back to columns"
+msgstr "Quay lại chọn cột"
+
+#. module: pb_attendance_flow
+#. odoo-javascript
+#: code:addons/pb_attendance_flow/static/src/xml/pb_attendance_flow.xml:0
+msgid "CSV or Excel · columns: Employee · Date · Check-in · Check-out"
+msgstr "CSV hoặc Excel · các cột: Nhân viên · Ngày · Giờ vào · Giờ ra"
+
+#. module: pb_attendance_flow
+#. odoo-javascript
+#: code:addons/pb_attendance_flow/static/src/js/pb_attendance_flow.js:0
+msgid "Check"
+msgstr "Kiểm tra"
+
+#. module: pb_attendance_flow
+#. odoo-javascript
+#: code:addons/pb_attendance_flow/static/src/xml/pb_attendance_flow.xml:0
+msgid "Check the file"
+msgstr "Kiểm tra tệp"
+
+#. module: pb_attendance_flow
+#. odoo-javascript
+#: code:addons/pb_attendance_flow/static/src/js/pb_attendance_flow.js:0
+msgid "Check-out (optional)"
+msgstr "Giờ ra (không bắt buộc)"
+
+#. module: pb_attendance_flow
+#. odoo-javascript
+#: code:addons/pb_attendance_flow/static/src/xml/pb_attendance_flow.xml:0
+msgid "Choose another file"
+msgstr "Chọn tệp khác"
+
+#. module: pb_attendance_flow
+#. odoo-javascript
+#: code:addons/pb_attendance_flow/static/src/js/pb_attendance_flow.js:0
+msgid "Columns"
+msgstr "Cột"
+
+#. module: pb_attendance_flow
+#. odoo-javascript
+#: code:addons/pb_attendance_flow/static/src/js/pb_attendance_flow.js:0
+msgid "Date"
+msgstr "Ngày"
+
+#. module: pb_attendance_flow
+#. odoo-javascript
+#: code:addons/pb_attendance_flow/static/src/js/pb_attendance_flow.js:0
+msgid "Date (when the time is separate)"
+msgstr "Ngày (khi giờ ở cột riêng)"
+
+#. module: pb_attendance_flow
+#. odoo-javascript
+#: code:addons/pb_attendance_flow/static/src/js/pb_attendance_flow.js:0
+msgid "Date and time"
+msgstr "Ngày và giờ"
+
+#. module: pb_attendance_flow
+#. odoo-javascript
+#: code:addons/pb_attendance_flow/static/src/xml/pb_attendance_flow.xml:0
+msgid "Drop an attendance file"
+msgstr "Thả tệp chấm công vào đây"
+
+#. module: pb_attendance_flow
+#. odoo-javascript
+#: code:addons/pb_attendance_flow/static/src/xml/pb_attendance_flow.xml:0
+msgid "Every number matches a person."
+msgstr "Mọi mã đều khớp với một người."
+
+#. module: pb_attendance_flow
+#. odoo-javascript
+#: code:addons/pb_attendance_flow/static/src/xml/pb_attendance_flow.xml:0
+msgid ""
+"Excel, CSV, the machine’s own log file (attlog.dat) or the attendance "
+"program’s daily sheet"
+msgstr "Excel, CSV, tệp nhật ký của máy (attlog.dat) hoặc bảng công ngày của phần mềm chấm công"
+
+#. module: pb_attendance_flow
+#. odoo-javascript
+#: code:addons/pb_attendance_flow/static/src/js/pb_attendance_flow.js:0
+msgid "In / Out (optional)"
+msgstr "Vào / Ra (không bắt buộc)"
+
+#. module: pb_attendance_flow
+#. odoo-javascript
+#: code:addons/pb_attendance_flow/static/src/js/pb_attendance_flow.js:0
+msgid "Machine (optional)"
+msgstr "Máy chấm công (không bắt buộc)"
+
+#. module: pb_attendance_flow
+#. odoo-javascript
+#: code:addons/pb_attendance_flow/static/src/js/pb_attendance_flow.js:0
+msgid "Machine log file"
+msgstr "Tệp nhật ký của máy"
+
+#. module: pb_attendance_flow
+#. odoo-python
+#: code:addons/pb_attendance_flow/models/attendance_correction_approval.py:0
+msgid "Minutes"
+msgstr "Phút"
+
+#. module: pb_attendance_flow
+#. odoo-python
+#: code:addons/pb_attendance_flow/models/attendance_correction_approval.py:0
+msgid "New check-in"
+msgstr "Giờ vào mới"
+
+#. module: pb_attendance_flow
+#. odoo-python
+#: code:addons/pb_attendance_flow/models/attendance_correction_approval.py:0
+msgid "New check-out"
+msgstr "Giờ ra mới"
+
+#. module: pb_attendance_flow
+#. odoo-javascript
+#: code:addons/pb_attendance_flow/static/src/js/pb_attendance_flow.js:0
+msgid "New machine added: %s"
+msgstr "Đã thêm máy chấm công mới: %s"
+
+#. module: pb_attendance_flow
+#. odoo-javascript
+#: code:addons/pb_attendance_flow/static/src/js/pb_attendance_flow.js:0
+msgid "New machines added: %s"
+msgstr "Đã thêm các máy chấm công mới: %s"
+
+#. module: pb_attendance_flow
+#. odoo-javascript
+#: code:addons/pb_attendance_flow/static/src/xml/pb_attendance_flow.xml:0
+msgid "Nothing new to add"
+msgstr "Không có gì mới để thêm"
+
+#. module: pb_attendance_flow
+#. odoo-javascript
+#: code:addons/pb_attendance_flow/static/src/xml/pb_attendance_flow.xml:0
+msgid "Nothing new — every punch was already on record"
+msgstr "Không có gì mới — mọi lượt chấm đã có sẵn"
+
+#. module: pb_attendance_flow
+#. odoo-javascript
+#: code:addons/pb_attendance_flow/static/src/js/pb_attendance_flow.js:0
+msgid "Number on the machine"
+msgstr "Mã trên máy chấm công"
+
+#. module: pb_attendance_flow
+#. odoo-python
+#: code:addons/pb_attendance_flow/wizards/attendance_import.py:0
+msgid "One row per person per day, with a check-in and a check-out"
+msgstr "Mỗi người mỗi ngày một dòng, có giờ vào và giờ ra"
+
+#. module: pb_attendance_flow
+#. odoo-javascript
+#: code:addons/pb_attendance_flow/static/src/xml/pb_attendance_flow.xml:0
+msgid ""
+"One tap per row: the number on the machine and when it was pressed. The "
+"machine’s attlog.dat and the program’s daily sheet are recognised on their "
+"own."
+msgstr "Mỗi dòng một lượt chấm: mã trên máy và thời điểm chấm. Tệp attlog.dat của máy và bảng công ngày của phần mềm được tự nhận dạng."
+
+#. module: pb_attendance_flow
+#. odoo-javascript
+#: code:addons/pb_attendance_flow/static/src/js/pb_attendance_flow.js:0
+msgid "Only the first %s rows were read. Split the file to add the rest."
+msgstr "Chỉ đọc %s dòng đầu tiên. Hãy chia nhỏ tệp để thêm phần còn lại."
+
+#. module: pb_attendance_flow
+#. odoo-javascript
+#: code:addons/pb_attendance_flow/static/src/xml/pb_attendance_flow.xml:0
+msgid "Open Time clocks"
+msgstr "Mở Máy chấm công"
+
+#. module: pb_attendance_flow
+#. odoo-python
+#: code:addons/pb_attendance_flow/models/attendance_correction_approval.py:0
+msgid "Raised by the system itself"
+msgstr "Do hệ thống tự đưa ra"
+
+#. module: pb_attendance_flow
+#. odoo-javascript
+#: code:addons/pb_attendance_flow/static/src/xml/pb_attendance_flow.xml:0
+msgid "Rows that could not be read"
+msgstr "Các dòng không đọc được"
+
+#. module: pb_attendance_flow
+#. odoo-javascript
+#: code:addons/pb_attendance_flow/static/src/js/pb_attendance_flow.js:0
+msgid "Table of punches"
+msgstr "Bảng lượt chấm công"
+
+#. module: pb_attendance_flow
+#. odoo-javascript
+#: code:addons/pb_attendance_flow/static/src/xml/pb_attendance_flow.xml:0
+msgid ""
+"Tell us which column holds what. Give either one date-and-time column, or a "
+"date column and a time column."
+msgstr "Cho biết mỗi cột chứa gì. Chọn một cột ngày giờ, hoặc một cột ngày và một cột giờ."
+
+#. module: pb_attendance_flow
+#. odoo-python
+#: code:addons/pb_attendance_flow/models/attendance_correction_approval.py:0
+msgid "The fix"
+msgstr "Nội dung sửa"
+
+#. module: pb_attendance_flow
+#. odoo-javascript
+#: code:addons/pb_attendance_flow/static/src/xml/pb_attendance_flow.xml:0
+msgid ""
+"Their punches are kept. After the import, press Assign now and match each "
+"number to a person — their days are paired straight away."
+msgstr "Lượt chấm của các mã này vẫn được giữ. Sau khi nhập, bấm Gán ngay và khớp từng mã với một người — các ngày của họ được ghép ngay."
+
+#. module: pb_attendance_flow
+#. odoo-python
+#: code:addons/pb_attendance_flow/wizards/attendance_import.py:0
+msgid "This kind of file cannot be imported here."
+msgstr "Không thể nhập loại tệp này ở đây."
+
+#. module: pb_attendance_flow
+#. odoo-javascript
+#: code:addons/pb_attendance_flow/static/src/js/pb_attendance_flow.js:0
+msgid "Time (when the date is separate)"
+msgstr "Giờ (khi ngày ở cột riêng)"
+
+#. module: pb_attendance_flow
+#. odoo-javascript
+#: code:addons/pb_attendance_flow/static/src/js/pb_attendance_flow.js:0
+msgid "Upload"
+msgstr "Tải lên"
+
+#. module: pb_attendance_flow
+#. odoo-javascript
+#: code:addons/pb_attendance_flow/static/src/xml/pb_attendance_flow.xml:0
+msgid ""
+"What happens next: you see what the file holds before anything is added. "
+"Punches then pair into days on their own — first punch in, last punch out."
+msgstr "Tiếp theo: bạn xem trước nội dung tệp trước khi thêm. Sau đó các lượt chấm tự ghép thành ngày công — lượt đầu là giờ vào, lượt cuối là giờ ra."
+
+#. module: pb_attendance_flow
+#. odoo-python
+#: code:addons/pb_attendance_flow/models/attendance_correction_approval.py:0
+msgid "What kind of fix"
+msgstr "Loại điều chỉnh"
+
+#. module: pb_attendance_flow
+#. odoo-javascript
+#: code:addons/pb_attendance_flow/static/src/xml/pb_attendance_flow.xml:0
+msgid "already on record"
+msgstr "đã có sẵn"
+
+#. module: pb_attendance_flow
+#. odoo-javascript
+#: code:addons/pb_attendance_flow/static/src/js/pb_attendance_flow.js:0
+msgid "day"
+msgstr "ngày"
+
+#. module: pb_attendance_flow
+#. odoo-javascript
+#: code:addons/pb_attendance_flow/static/src/js/pb_attendance_flow.js:0
+msgid "days"
+msgstr "ngày"
+
+#. module: pb_attendance_flow
+#. odoo-javascript
+#: code:addons/pb_attendance_flow/static/src/xml/pb_attendance_flow.xml:0
+msgid "last 7 days in the file"
+msgstr "7 ngày cuối trong tệp"
+
+#. module: pb_attendance_flow
+#. odoo-python
+#: code:addons/pb_attendance_flow/models/attendance_correction_approval.py:0
+msgid "minutes"
+msgstr "phút"
+
+#. module: pb_attendance_flow
+#. odoo-javascript
+#: code:addons/pb_attendance_flow/static/src/xml/pb_attendance_flow.xml:0
+msgid "new"
+msgstr "mới"
+
+#. module: pb_attendance_flow
+#. odoo-javascript
+#: code:addons/pb_attendance_flow/static/src/xml/pb_attendance_flow.xml:0
+msgid "people"
+msgstr "người"
+
+#. module: pb_attendance_flow
+#. odoo-javascript
+#: code:addons/pb_attendance_flow/static/src/xml/pb_attendance_flow.xml:0
+msgid "punches"
+msgstr "lượt chấm"
+
+#. module: pb_attendance_flow
+#. odoo-javascript
+#: code:addons/pb_attendance_flow/static/src/xml/pb_attendance_flow.xml:0
+msgid "repeated in the file"
+msgstr "lặp lại trong tệp"
+
+#. module: pb_attendance_flow
+#. odoo-javascript
+#: code:addons/pb_attendance_flow/static/src/xml/pb_attendance_flow.xml:0
+msgid "rows not readable"
+msgstr "dòng không đọc được"
+
+#. module: pb_attendance_flow
+#. odoo-python
+#: code:addons/pb_attendance_flow/models/attendance_fix.py:0
+msgid "These details are kept by the system and cannot be changed."
+msgstr "Các thông tin này do hệ thống lưu giữ và không thể thay đổi."
+
+#. module: pb_attendance_flow
+#. odoo-python
+#: code:addons/pb_attendance_flow/models/attendance_fix.py:0
+msgid "A fix that applies at once must be saved by a signed-in person."
+msgstr "Bản sửa áp dụng ngay phải do một người đã đăng nhập lưu."
+
+#. module: pb_attendance_flow
+#. odoo-python
+#: code:addons/pb_attendance_flow/models/attendance_fix.py:0
+msgid "Only HR or payroll can save a fix that applies at once."
+msgstr "Chỉ bộ phận nhân sự hoặc tính lương mới lưu được bản sửa áp dụng ngay."
+
+#. module: pb_attendance_flow
+#. odoo-python
+#: code:addons/pb_attendance_flow/models/attendance_fix.py:0
+msgid "You cannot fix your own day. Ask someone else in HR to do it."
+msgstr "Bạn không thể tự sửa ngày công của mình. Hãy nhờ một người khác trong bộ phận nhân sự."
+
+#. module: pb_attendance_flow
+#. odoo-python
+#: code:addons/pb_attendance_flow/models/attendance_fix.py:0
+msgid "Only a new fix can be applied at once."
+msgstr "Chỉ bản sửa mới tạo mới được áp dụng ngay."
+
+#. module: pb_attendance_flow
+#. odoo-python
+#: code:addons/pb_attendance_flow/models/attendance_fix.py:0
+msgid "Saved by HR or payroll and applied at once."
+msgstr "Do nhân sự hoặc tính lương lưu và áp dụng ngay."
+
+#. module: pb_attendance_flow
+#. odoo-python
+#: code:addons/pb_attendance_flow/models/attendance_fix.py:0
+msgid "Times saved by %(who)s and applied at once."
+msgstr "%(who)s đã lưu giờ và áp dụng ngay."
+
+#. module: pb_attendance_flow
+#. odoo-python
+#: code:addons/pb_attendance_flow/models/attendance_fix.py:0
+msgid "Only the person who saved this fix can undo it."
+msgstr "Chỉ người đã lưu bản sửa này mới hoàn tác được."
+
+#. module: pb_attendance_flow
+#. odoo-python
+#: code:addons/pb_attendance_flow/models/attendance_fix.py:0
+msgid "This fix was not saved from the row. Open it under Corrections."
+msgstr "Bản sửa này không được lưu từ dòng. Hãy mở nó trong mục Điều chỉnh."
+
+#. module: pb_attendance_flow
+#. odoo-python
+#: code:addons/pb_attendance_flow/models/attendance_fix.py:0
+msgid "This fix was already undone."
+msgstr "Bản sửa này đã được hoàn tác."
+
+#. module: pb_attendance_flow
+#. odoo-python
+#: code:addons/pb_attendance_flow/models/attendance_fix.py:0
+msgid "More than %(n)s minutes have passed, so this fix can no longer be undone. Use More options on the day to change it."
+msgstr "Đã quá %(n)s phút nên không thể hoàn tác bản sửa này nữa. Hãy dùng Thêm lựa chọn trên ngày đó để thay đổi."
+
+#. module: pb_attendance_flow
+#. odoo-python
+#: code:addons/pb_attendance_flow/models/attendance_fix.py:0
+msgid "This day is already sent to payroll, so the fix can no longer be undone. Reopen it in Close & send to payroll first."
+msgstr "Ngày này đã được gửi sang bảng lương nên không thể hoàn tác bản sửa. Hãy mở lại ngày đó trong Chốt kỳ và gửi sang bảng lương trước."
+
+#. module: pb_attendance_flow
+#. odoo-python
+#: code:addons/pb_attendance_flow/models/attendance_fix.py:0
+msgid "This fix is already closed."
+msgstr "Bản sửa này đã đóng."
+
+#. module: pb_attendance_flow
+#. odoo-python
+#: code:addons/pb_attendance_flow/models/attendance_fix.py:0
+msgid "The clock record this fix wrote is gone, so there is nothing to undo."
+msgstr "Bản ghi chấm công do bản sửa này tạo không còn nữa nên không có gì để hoàn tác."
+
+#. module: pb_attendance_flow
+#. odoo-python
+#: code:addons/pb_attendance_flow/models/attendance_fix.py:0
+msgid "These times were changed after the fix, so it can no longer be undone here. Use More options on the day to change it."
+msgstr "Giờ này đã bị thay đổi sau khi sửa nên không thể hoàn tác ở đây. Hãy dùng Thêm lựa chọn trên ngày đó để thay đổi."
+
+#. module: pb_attendance_flow
+#. odoo-python
+#: code:addons/pb_attendance_flow/models/attendance_fix.py:0
+msgid "Undone by %s."
+msgstr "%s đã hoàn tác."
+
+#. module: pb_attendance_flow
+#. odoo-python
+#: code:addons/pb_attendance_flow/models/attendance_fix.py:0
+msgid "Fix undone by %(who)s. The clock record is back as it was."
+msgstr "%(who)s đã hoàn tác bản sửa. Bản ghi chấm công đã trở lại như trước."
+
+#. module: pb_attendance_flow
+#. odoo-python
+#: code:addons/pb_attendance_flow/models/attendance_fix.py:0
+msgid "This fix is no longer waiting for approval."
+msgstr "Bản sửa này không còn chờ duyệt."
+
+#. module: pb_attendance_flow
+#. odoo-python
+#: code:addons/pb_attendance_flow/models/attendance_fix.py:0
+msgid "Withdrawn by %s."
+msgstr "%s đã rút lại."
+
+#. module: pb_attendance_flow
+#. odoo-python
+#: code:addons/pb_attendance_flow/models/attendance_fix.py:0
+msgid "Universal time (%s)"
+msgstr "Giờ quốc tế (%s)"
+
+#. module: pb_attendance_flow
+#. odoo-python
+#: code:addons/pb_attendance_flow/models/attendance_fix.py:0
+msgid "%(city)s time (%(gmt)s)"
+msgstr "Giờ %(city)s (%(gmt)s)"
+
+#. module: pb_attendance_flow
+#. odoo-python
+#: code:addons/pb_attendance_flow/models/attendance_fix.py:0
+msgid "Nobody is set to approve it. Ask your administrator to check the approval route."
+msgstr "Chưa có ai được giao duyệt. Hãy nhờ quản trị viên kiểm tra quy trình duyệt."
+
+#. module: pb_attendance_flow
+#. odoo-python
+#: code:addons/pb_attendance_flow/models/attendance_fix.py:0
+msgid "Only the person who sent this in is set to approve it, so nobody can approve it yet."
+msgstr "Chỉ người gửi yêu cầu được giao duyệt, nên hiện chưa ai duyệt được."
+
+#. module: pb_attendance_flow
+#. odoo-python
+#: code:addons/pb_attendance_flow/models/attendance_fix.py:0
+msgid "HR"
+msgstr "Nhân sự"
+
+#. module: pb_attendance_flow
+#. odoo-python
+#: code:addons/pb_attendance_flow/models/attendance_fix.py:0
+#: code:addons/pb_attendance_flow/models/attendance_day_actions.py:0
+msgid "Nothing was sent to save."
+msgstr "Không có gì được gửi để lưu."
+
+#. module: pb_attendance_flow
+#. odoo-python
+#: code:addons/pb_attendance_flow/models/attendance_fix.py:0
+#: code:addons/pb_attendance_flow/models/attendance_day_actions.py:0
+msgid "Save at most %s rows at a time. Narrow the list first."
+msgstr "Mỗi lần chỉ lưu tối đa %s dòng. Hãy thu hẹp danh sách trước."
+
+#. module: pb_attendance_flow
+#. odoo-python
+#: code:addons/pb_attendance_flow/models/attendance_fix.py:0
+msgid "This row could not be saved. Try again, or use More options."
+msgstr "Không lưu được dòng này. Hãy thử lại hoặc dùng Thêm lựa chọn."
+
+#. module: pb_attendance_flow
+#. odoo-python
+#: code:addons/pb_attendance_flow/models/attendance_fix.py:0
+msgid "This row could not be saved."
+msgstr "Không lưu được dòng này."
+
+#. module: pb_attendance_flow
+#. odoo-python
+#: code:addons/pb_attendance_flow/models/attendance_fix.py:0
+#: code:addons/pb_attendance_flow/models/attendance_day_actions.py:0
+msgid "This row is not complete. Refresh the list and try again."
+msgstr "Dòng này chưa đủ thông tin. Hãy tải lại danh sách và thử lại."
+
+#. module: pb_attendance_flow
+#. odoo-python
+#: code:addons/pb_attendance_flow/models/attendance_fix.py:0
+msgid "Only missing clock times can be saved here. Use More options for this day."
+msgstr "Ở đây chỉ lưu được giờ chấm công bị thiếu. Hãy dùng Thêm lựa chọn cho ngày này."
+
+#. module: pb_attendance_flow
+#. odoo-python
+#: code:addons/pb_attendance_flow/models/attendance_fix.py:0
+msgid "You cannot fix times for this person."
+msgstr "Bạn không thể sửa giờ cho người này."
+
+#. module: pb_attendance_flow
+#. odoo-python
+#: code:addons/pb_attendance_flow/models/attendance_fix.py:0
+msgid "Someone already fixed this day. The list will refresh."
+msgstr "Đã có người sửa ngày này. Danh sách sẽ được làm mới."
+
+#. module: pb_attendance_flow
+#. odoo-python
+#: code:addons/pb_attendance_flow/models/attendance_fix.py:0
+#: code:addons/pb_attendance_flow/models/attendance_day_actions.py:0
+msgid "A fix for this day is already waiting for approval."
+msgstr "Đã có một bản sửa cho ngày này đang chờ duyệt."
+
+#. module: pb_attendance_flow
+#. odoo-python
+#: code:addons/pb_attendance_flow/models/attendance_fix.py:0
+#: code:addons/pb_attendance_flow/models/attendance_day_actions.py:0
+msgid "This day is already sent to payroll. Reopen it in Close & send to payroll first."
+msgstr "Ngày này đã được gửi sang bảng lương. Hãy mở lại ngày đó trong Chốt kỳ và gửi sang bảng lương trước."
+
+#. module: pb_attendance_flow
+#. odoo-python
+#: code:addons/pb_attendance_flow/models/attendance_fix.py:0
+#: code:addons/pb_attendance_flow/models/attendance_day_actions.py:0
+msgid "Pick a reason."
+msgstr "Hãy chọn lý do."
+
+#. module: pb_attendance_flow
+#. odoo-python
+#: code:addons/pb_attendance_flow/models/attendance_fix.py:0
+msgid "This person still has a clock-in with no clock-out on %(day)s. Fix that day first."
+msgstr "Người này vẫn còn giờ vào chưa có giờ ra vào %(day)s. Hãy sửa ngày đó trước."
+
+#. module: pb_attendance_flow
+#. odoo-python
+#: code:addons/pb_attendance_flow/models/attendance_fix.py:0
+msgid "These times overlap another clock record for this person. Check the times and try again."
+msgstr "Giờ này trùng với một bản ghi chấm công khác của người này. Hãy kiểm tra giờ và thử lại."
+
+#. module: pb_attendance_flow
+#. odoo-python
+#: code:addons/pb_attendance_flow/models/attendance_fix.py:0
+msgid "This fix could not be applied."
+msgstr "Không áp dụng được bản sửa này."
+
+#. module: pb_attendance_flow
+#. odoo-javascript
+#. odoo-python
+#: code:addons/pb_attendance_flow/static/src/js/pb_attendance_flow.js:0
+#: code:addons/pb_attendance_flow/models/attendance_fix.py:0
+msgid "Pick the clock-in and clock-out times."
+msgstr "Hãy chọn giờ vào và giờ ra."
+
+#. module: pb_attendance_flow
+#. odoo-javascript
+#. odoo-python
+#: code:addons/pb_attendance_flow/static/src/js/pb_attendance_flow.js:0
+#: code:addons/pb_attendance_flow/models/attendance_fix.py:0
+msgid "Pick the clock-in time."
+msgstr "Hãy chọn giờ vào."
+
+#. module: pb_attendance_flow
+#. odoo-javascript
+#. odoo-python
+#: code:addons/pb_attendance_flow/static/src/js/pb_attendance_flow.js:0
+#: code:addons/pb_attendance_flow/models/attendance_fix.py:0
+msgid "Pick the clock-out time."
+msgstr "Hãy chọn giờ ra."
+
+#. module: pb_attendance_flow
+#. odoo-javascript
+#. odoo-python
+#: code:addons/pb_attendance_flow/static/src/js/pb_attendance_flow.js:0
+#: code:addons/pb_attendance_flow/models/attendance_fix.py:0
+msgid "Clock out must be after clock in."
+msgstr "Giờ ra phải sau giờ vào."
+
+#. module: pb_attendance_flow
+#. odoo-javascript
+#. odoo-python
+#: code:addons/pb_attendance_flow/models/attendance_fix.py:0
+#: code:addons/pb_attendance_flow/static/src/js/pb_attendance_flow.js:0
+#: model:ir.model.fields.selection,name:pb_attendance_flow.selection__hr_attendance_correction__reason_code__forgot
+msgid "Forgot to clock"
+msgstr "Quên chấm công"
+
+#. module: pb_attendance_flow
+#. odoo-javascript
+#. odoo-python
+#: code:addons/pb_attendance_flow/models/attendance_fix.py:0
+#: code:addons/pb_attendance_flow/static/src/js/pb_attendance_flow.js:0
+#: model:ir.model.fields.selection,name:pb_attendance_flow.selection__hr_attendance_correction__reason_code__clock_fault
+msgid "Time clock was not working"
+msgstr "Máy chấm công bị hỏng"
+
+#. module: pb_attendance_flow
+#. odoo-javascript
+#. odoo-python
+#: code:addons/pb_attendance_flow/models/attendance_fix.py:0
+#: code:addons/pb_attendance_flow/static/src/js/pb_attendance_flow.js:0
+#: model:ir.model.fields.selection,name:pb_attendance_flow.selection__hr_attendance_correction__reason_code__off_site
+msgid "Worked away from site"
+msgstr "Làm việc ngoài địa điểm"
+
+#. module: pb_attendance_flow
+#. odoo-javascript
+#. odoo-python
+#: code:addons/pb_attendance_flow/models/attendance_fix.py:0
+#: code:addons/pb_attendance_flow/static/src/js/pb_attendance_flow.js:0
+#: model:ir.model.fields.selection,name:pb_attendance_flow.selection__hr_attendance_correction__reason_code__other
+#: code:addons/pb_attendance_flow/models/attendance_day_mark.py:0
+#: model:ir.model.fields.selection,name:pb_attendance_flow.selection__hr_shift_planning__pb_off_reason__other
+#: model:ir.model.fields.selection,name:pb_attendance_flow.selection__pb_attendance_day_mark__reason_code__other
+msgid "Other"
+msgstr "Khác"
+
+#. module: pb_attendance_flow
+#: model:ir.model.fields,field_description:pb_attendance_flow.field_hr_attendance_correction__reason_code
+msgid "Reason picked"
+msgstr "Lý do đã chọn"
+
+#. module: pb_attendance_flow
+#: model:ir.model.fields,field_description:pb_attendance_flow.field_hr_attendance_correction__applied_direct
+msgid "Applied at once"
+msgstr "Áp dụng ngay"
+
+#. module: pb_attendance_flow
+#: model:ir.model.fields,field_description:pb_attendance_flow.field_hr_attendance_correction__applied_by_id
+msgid "Applied by"
+msgstr "Người áp dụng"
+
+#. module: pb_attendance_flow
+#: model:ir.model.fields,field_description:pb_attendance_flow.field_hr_attendance_correction__applied_at
+msgid "Applied on"
+msgstr "Áp dụng lúc"
+
+#. module: pb_attendance_flow
+#: model:ir.model.fields,field_description:pb_attendance_flow.field_hr_attendance_correction__fix_from_row
+msgid "Saved from the exception row"
+msgstr "Lưu từ dòng ngoại lệ"
+
+#. module: pb_attendance_flow
+#: model:ir.model.fields,field_description:pb_attendance_flow.field_hr_attendance_correction__fix_attendance_id
+msgid "Punch written"
+msgstr "Bản ghi chấm công đã ghi"
+
+#. module: pb_attendance_flow
+#: model:ir.model.fields,field_description:pb_attendance_flow.field_hr_attendance_correction__fix_prev_check_out
+msgid "Clock-out before the fix"
+msgstr "Giờ ra trước khi sửa"
+
+#. module: pb_attendance_flow
+#: model:ir.model.fields,field_description:pb_attendance_flow.field_hr_attendance_correction__fix_prev_source
+msgid "Source before the fix"
+msgstr "Nguồn trước khi sửa"
+
+#. module: pb_attendance_flow
+#. odoo-javascript
+#: code:addons/pb_attendance_flow/static/src/js/pb_attendance_flow.js:0
+#: code:addons/pb_attendance_flow/static/src/xml/pb_attendance_flow.xml:0
+#: model:ir.model.fields,field_description:pb_attendance_flow.field_hr_attendance_correction__fix_undone
+#: model:ir.model.fields,field_description:pb_attendance_flow.field_pb_attendance_day_mark__undone
+msgid "Undone"
+msgstr "Đã hoàn tác"
+
+#. module: pb_attendance_flow
+#: model:ir.model.fields,help:pb_attendance_flow.field_hr_attendance_correction__reason_code
+msgid "The reason picked on the exception row. The written reason is filled from it so every other screen keeps working."
+msgstr "Lý do được chọn trên dòng ngoại lệ. Lý do dạng chữ được điền từ đây để các màn hình khác vẫn hoạt động."
+
+#. module: pb_attendance_flow
+#: model:ir.model.fields,help:pb_attendance_flow.field_hr_attendance_correction__applied_direct
+msgid "Saved by HR or payroll and applied without an approval step."
+msgstr "Do nhân sự hoặc tính lương lưu và áp dụng không qua bước duyệt."
+
+#. module: pb_attendance_flow
+#: model:ir.model.fields,help:pb_attendance_flow.field_hr_attendance_correction__fix_undone
+msgid "The person who saved this fix took it back."
+msgstr "Người đã lưu bản sửa này đã rút lại."
+
+#. module: pb_attendance_flow
+#. odoo-javascript
+#: code:addons/pb_attendance_flow/static/src/js/pb_attendance_flow.js:0
+msgid "No clock-in or clock-out"
+msgstr "Không có giờ vào và giờ ra"
+
+#. module: pb_attendance_flow
+#. odoo-javascript
+#: code:addons/pb_attendance_flow/static/src/js/pb_attendance_flow.js:0
+msgid "No clock-out"
+msgstr "Không có giờ ra"
+
+#. module: pb_attendance_flow
+#. odoo-javascript
+#: code:addons/pb_attendance_flow/static/src/js/pb_attendance_flow.js:0
+msgid "From the time clock"
+msgstr "Lấy từ máy chấm công"
+
+#. module: pb_attendance_flow
+#. odoo-javascript
+#: code:addons/pb_attendance_flow/static/src/js/pb_attendance_flow.js:0
+msgid "No shift planned"
+msgstr "Không có ca làm"
+
+#. module: pb_attendance_flow
+#. odoo-javascript
+#: code:addons/pb_attendance_flow/static/src/js/pb_attendance_flow.js:0
+msgid "%(what)s for %(name)s, %(day)s"
+msgstr "%(what)s của %(name)s, %(day)s"
+
+#. module: pb_attendance_flow
+#. odoo-javascript
+#: code:addons/pb_attendance_flow/static/src/js/pb_attendance_flow.js:0
+msgid "Tick %(name)s, %(day)s"
+msgstr "Đánh dấu %(name)s, %(day)s"
+
+#. module: pb_attendance_flow
+#. odoo-javascript
+#: code:addons/pb_attendance_flow/static/src/js/pb_attendance_flow.js:0
+msgid "There is no shift on this day to copy. Pick the times."
+msgstr "Ngày này không có ca làm để chép. Hãy chọn giờ."
+
+#. module: pb_attendance_flow
+#. odoo-javascript
+#: code:addons/pb_attendance_flow/static/src/js/pb_attendance_flow.js:0
+msgid "Nothing was saved. Each row says why."
+msgstr "Chưa lưu được gì. Mỗi dòng có ghi lý do."
+
+#. module: pb_attendance_flow
+#. odoo-javascript
+#: code:addons/pb_attendance_flow/static/src/js/pb_attendance_flow.js:0
+msgid "Times saved for %(who)s, %(day)s."
+msgstr "Đã lưu giờ cho %(who)s, %(day)s."
+
+#. module: pb_attendance_flow
+#. odoo-javascript
+#: code:addons/pb_attendance_flow/static/src/js/pb_attendance_flow.js:0
+msgid "Sent for approval: %(who)s, %(day)s."
+msgstr "Đã gửi duyệt: %(who)s, %(day)s."
+
+#. module: pb_attendance_flow
+#. odoo-javascript
+#: code:addons/pb_attendance_flow/static/src/js/pb_attendance_flow.js:0
+msgid "Sent, but nobody can approve it yet: %(who)s, %(day)s. The row says why."
+msgstr "Đã gửi, nhưng chưa ai duyệt được: %(who)s, %(day)s. Dòng đó ghi rõ lý do."
+
+#. module: pb_attendance_flow
+#. odoo-javascript
+#: code:addons/pb_attendance_flow/static/src/js/pb_attendance_flow.js:0
+msgid "%s saved"
+msgstr "Đã lưu %s"
+
+#. module: pb_attendance_flow
+#. odoo-javascript
+#: code:addons/pb_attendance_flow/static/src/js/pb_attendance_flow.js:0
+msgid "%s sent for approval"
+msgstr "%s đã gửi duyệt"
+
+#. module: pb_attendance_flow
+#. odoo-javascript
+#: code:addons/pb_attendance_flow/static/src/js/pb_attendance_flow.js:0
+msgid "1 needs a look"
+msgstr "1 dòng cần xem lại"
+
+#. module: pb_attendance_flow
+#. odoo-javascript
+#: code:addons/pb_attendance_flow/static/src/js/pb_attendance_flow.js:0
+msgid "%s need a look"
+msgstr "%s dòng cần xem lại"
+
+#. module: pb_attendance_flow
+#. odoo-javascript
+#: code:addons/pb_attendance_flow/static/src/js/pb_attendance_flow.js:0
+msgid "Undo"
+msgstr "Hoàn tác"
+
+#. module: pb_attendance_flow
+#. odoo-javascript
+#: code:addons/pb_attendance_flow/static/src/js/pb_attendance_flow.js:0
+msgid "Undone. The day is back as it was."
+msgstr "Đã hoàn tác. Ngày công đã trở lại như trước."
+
+#. module: pb_attendance_flow
+#. odoo-javascript
+#: code:addons/pb_attendance_flow/static/src/js/pb_attendance_flow.js:0
+msgid "Withdrawn. You can fix the day again."
+msgstr "Đã rút lại. Bạn có thể sửa lại ngày này."
+
+#. module: pb_attendance_flow
+#. odoo-javascript
+#: code:addons/pb_attendance_flow/static/src/js/pb_attendance_flow.js:0
+msgid "1 ticked"
+msgstr "Đã đánh dấu 1"
+
+#. module: pb_attendance_flow
+#. odoo-javascript
+#: code:addons/pb_attendance_flow/static/src/js/pb_attendance_flow.js:0
+msgid "%s ticked"
+msgstr "Đã đánh dấu %s"
+
+#. module: pb_attendance_flow
+#. odoo-javascript
+#: code:addons/pb_attendance_flow/static/src/js/pb_attendance_flow.js:0
+msgid "Times follow each person's work zone: %s"
+msgstr "Giờ theo múi giờ nơi làm việc của từng người: %s"
+
+#. module: pb_attendance_flow
+#. odoo-javascript
+#: code:addons/pb_attendance_flow/static/src/js/pb_attendance_flow.js:0
+msgid "Times follow each person's work zone. People here are in %s time zones, so each row shows its zone."
+msgstr "Giờ theo múi giờ nơi làm việc của từng người. Những người ở đây thuộc %s múi giờ, nên mỗi dòng ghi rõ múi giờ của mình."
+
+#. module: pb_attendance_flow
+#. odoo-javascript
+#: code:addons/pb_attendance_flow/static/src/js/pb_attendance_flow.js:0
+msgid "Only the first %(n)s people are shown. Pick a department to see the rest."
+msgstr "Chỉ hiện %(n)s người đầu tiên. Hãy chọn một phòng ban để xem những người còn lại."
+
+#. module: pb_attendance_flow
+#. odoo-javascript
+#. odoo-python
+#: code:addons/pb_attendance_flow/models/attendance_correction_approval.py:0
+#: code:addons/pb_attendance_flow/static/src/js/pb_attendance_flow.js:0
+#: code:addons/pb_attendance_flow/static/src/xml/pb_attendance_flow.xml:0
+msgid "Clock in"
+msgstr "Giờ vào"
+
+#. module: pb_attendance_flow
+#. odoo-javascript
+#. odoo-python
+#: code:addons/pb_attendance_flow/models/attendance_correction_approval.py:0
+#: code:addons/pb_attendance_flow/static/src/js/pb_attendance_flow.js:0
+#: code:addons/pb_attendance_flow/static/src/xml/pb_attendance_flow.xml:0
+msgid "Clock out"
+msgstr "Giờ ra"
+
+#. module: pb_attendance_flow
+#. odoo-javascript
+#: code:addons/pb_attendance_flow/static/src/js/pb_attendance_flow.js:0
+#: code:addons/pb_attendance_flow/static/src/xml/pb_attendance_flow.xml:0
+msgid "Use shift times"
+msgstr "Dùng giờ của ca"
+
+#. module: pb_attendance_flow
+#. odoo-javascript
+#: code:addons/pb_attendance_flow/static/src/xml/pb_attendance_flow.xml:0
+msgid "Loading the exceptions"
+msgstr "Đang tải các ngoại lệ"
+
+#. module: pb_attendance_flow
+#. odoo-javascript
+#: code:addons/pb_attendance_flow/static/src/xml/pb_attendance_flow.xml:0
+msgid "Kind of exception"
+msgstr "Loại ngoại lệ"
+
+#. module: pb_attendance_flow
+#. odoo-javascript
+#: code:addons/pb_attendance_flow/static/src/xml/pb_attendance_flow.xml:0
+msgid "Clear ticks"
+msgstr "Bỏ đánh dấu"
+
+#. module: pb_attendance_flow
+#. odoo-javascript
+#: code:addons/pb_attendance_flow/static/src/xml/pb_attendance_flow.xml:0
+msgid "Tick all shown"
+msgstr "Đánh dấu tất cả đang hiện"
+
+#. module: pb_attendance_flow
+#. odoo-javascript
+#: code:addons/pb_attendance_flow/static/src/xml/pb_attendance_flow.xml:0
+msgid "Group the list"
+msgstr "Nhóm danh sách"
+
+#. module: pb_attendance_flow
+#. odoo-javascript
+#: code:addons/pb_attendance_flow/static/src/xml/pb_attendance_flow.xml:0
+msgid "By day"
+msgstr "Theo ngày"
+
+#. module: pb_attendance_flow
+#. odoo-javascript
+#: code:addons/pb_attendance_flow/static/src/xml/pb_attendance_flow.xml:0
+msgid "By person"
+msgstr "Theo người"
+
+#. module: pb_attendance_flow
+#. odoo-javascript
+#: code:addons/pb_attendance_flow/static/src/xml/pb_attendance_flow.xml:0
+msgid "Every day here has its clock times. Next, check the hours before you send them to payroll."
+msgstr "Mọi ngày ở đây đã có giờ chấm công. Tiếp theo, hãy kiểm tra số giờ trước khi gửi sang bảng lương."
+
+#. module: pb_attendance_flow
+#. odoo-javascript
+#: code:addons/pb_attendance_flow/static/src/xml/pb_attendance_flow.xml:0
+msgid "See the hours grid"
+msgstr "Xem bảng giờ công"
+
+#. module: pb_attendance_flow
+#. odoo-javascript
+#: code:addons/pb_attendance_flow/static/src/xml/pb_attendance_flow.xml:0
+msgid "Nothing of this kind"
+msgstr "Không có loại này"
+
+#. module: pb_attendance_flow
+#. odoo-javascript
+#: code:addons/pb_attendance_flow/static/src/xml/pb_attendance_flow.xml:0
+msgid "Show all"
+msgstr "Hiện tất cả"
+
+#. module: pb_attendance_flow
+#. odoo-javascript
+#: code:addons/pb_attendance_flow/static/src/xml/pb_attendance_flow.xml:0
+msgid "Stuck"
+msgstr "Đang bị kẹt"
+
+#. module: pb_attendance_flow
+#. odoo-javascript
+#: code:addons/pb_attendance_flow/static/src/xml/pb_attendance_flow.xml:0
+msgid "Waiting for approval ·"
+msgstr "Đang chờ duyệt ·"
+
+#. module: pb_attendance_flow
+#. odoo-javascript
+#: code:addons/pb_attendance_flow/static/src/xml/pb_attendance_flow.xml:0
+msgid "Withdraw"
+msgstr "Rút lại"
+
+#. module: pb_attendance_flow
+#. odoo-javascript
+#: code:addons/pb_attendance_flow/static/src/xml/pb_attendance_flow.xml:0
+msgid "Save times"
+msgstr "Lưu giờ"
+
+#. module: pb_attendance_flow
+#. odoo-javascript
+#: code:addons/pb_attendance_flow/static/src/xml/pb_attendance_flow.xml:0
+msgid "Clock out is the next day."
+msgstr "Giờ ra là ngày hôm sau."
+
+#. module: pb_attendance_flow
+#. odoo-javascript
+#: code:addons/pb_attendance_flow/static/src/xml/pb_attendance_flow.xml:0
+msgid "Needs approval."
+msgstr "Cần duyệt."
+
+#. module: pb_attendance_flow
+#. odoo-javascript
+#: code:addons/pb_attendance_flow/static/src/xml/pb_attendance_flow.xml:0
+msgid "More options"
+msgstr "Thêm lựa chọn"
+
+#. module: pb_attendance_flow
+#. odoo-javascript
+#: code:addons/pb_attendance_flow/static/src/xml/pb_attendance_flow.xml:0
+msgid "Ticked rows"
+msgstr "Các dòng đã đánh dấu"
+
+#. module: pb_attendance_flow
+#. odoo-javascript
+#: code:addons/pb_attendance_flow/static/src/xml/pb_attendance_flow.xml:0
+msgid "The exceptions could not be loaded"
+msgstr "Không tải được các ngoại lệ"
+
+#. module: pb_attendance_flow
+#. odoo-javascript
+#: code:addons/pb_attendance_flow/static/src/xml/pb_attendance_flow.xml:0
+msgid "Check your connection, then try again."
+msgstr "Hãy kiểm tra kết nối rồi thử lại."
+
+#. module: pb_attendance_flow
+#. odoo-javascript
+#: code:addons/pb_attendance_flow/static/src/xml/pb_attendance_flow.xml:0
+msgid "Try again"
+msgstr "Thử lại"
+
+#. module: pb_attendance_flow
+#. odoo-javascript
+#: code:addons/pb_attendance_flow/static/src/xml/pb_attendance_flow.xml:0
+msgid "Waiting for your approval"
+msgstr "Đang chờ bạn duyệt"
+
+#. module: pb_attendance_flow
+#. odoo-javascript
+#: code:addons/pb_attendance_flow/static/src/xml/pb_attendance_flow.xml:0
+msgid "Review"
+msgstr "Xem và duyệt"
+
+#. module: pb_attendance_flow
+#. odoo-python
+#: code:addons/pb_attendance_flow/models/attendance_correction_approval.py:0
+msgid "Their manager, or HR"
+msgstr "Quản lý trực tiếp hoặc Nhân sự"
+
+#. module: pb_attendance_flow
+#. odoo-python
+#: code:addons/pb_attendance_flow/models/attendance_correction_approval.py:0
+msgid "Their manager, or HR when the manager sent it in"
+msgstr "Quản lý trực tiếp, hoặc Nhân sự khi chính quản lý gửi đề nghị"
+
+#. module: pb_attendance_flow
+#. odoo-python
+#: code:addons/pb_attendance_flow/models/attendance_correction_approval.py:0
+msgid "Nobody else in HR or payroll can approve this fix. Ask your administrator to give one more person HR or payroll rights."
+msgstr "Không còn ai khác ở bộ phận nhân sự hoặc tiền lương có thể duyệt bản sửa này. Hãy nhờ quản trị viên cấp quyền nhân sự hoặc tiền lương cho thêm một người."
+
+#. module: pb_attendance_flow
+#. odoo-python
+#: code:addons/pb_attendance_flow/models/attendance_fix.py:0
+msgid "%(city)s time"
+msgstr "Giờ %(city)s"
+
+#. module: pb_attendance_flow
+#. odoo-python
+#: code:addons/pb_attendance_flow/models/attendance_fix.py:0
+msgid "%(time)s does not exist on %(day)s, because the clocks moved forward that night. Pick another time."
+msgstr "Không có giờ %(time)s vào %(day)s, vì đêm đó đồng hồ được chỉnh sớm lên. Hãy chọn giờ khác."
+
+#. module: pb_attendance_flow
+#. odoo-python
+#: code:addons/pb_attendance_flow/models/attendance_fix.py:0
+msgid "%(time)s happens twice on %(day)s, because the clocks moved back that night. Use More options to save this one."
+msgstr "Giờ %(time)s xuất hiện hai lần vào %(day)s, vì đêm đó đồng hồ được chỉnh lùi lại. Hãy dùng Thêm lựa chọn để lưu trường hợp này."
+
+#. module: pb_attendance_flow
+#. odoo-python
+#: code:addons/pb_attendance_flow/models/attendance_fix.py:0
+msgid "This fix was approved, so it can no longer be undone here. Use More options on the day to change it."
+msgstr "Bản sửa này đã được duyệt nên không thể hoàn tác ở đây nữa. Hãy dùng Thêm lựa chọn trên ngày đó để thay đổi."
+
+#. module: pb_attendance_flow
+#. odoo-python
+#: code:addons/pb_attendance_flow/models/attendance_fix.py:0
+msgid "This fix could not be found."
+msgstr "Không tìm thấy bản sửa này."
+
+#. module: pb_attendance_flow
+#. odoo-javascript
+#. odoo-python
+#: code:addons/pb_attendance_flow/models/attendance_fix.py:0
+#: code:addons/pb_attendance_flow/static/src/js/pb_attendance_flow.js:0
+msgid "That makes %(n)s hours in one clock record. A record can be at most %(max)s hours, so check the times."
+msgstr "Như vậy là %(n)s giờ trong một lượt chấm công. Mỗi lượt tối đa %(max)s giờ, hãy kiểm tra lại giờ."
+
+#. module: pb_attendance_flow
+#. odoo-javascript
+#: code:addons/pb_attendance_flow/static/src/js/pb_attendance_flow.js:0
+msgid "Saved in the last 10 minutes · %s"
+msgstr "Đã lưu trong 10 phút qua · %s"
+
+#. module: pb_attendance_flow
+#. odoo-javascript
+#: code:addons/pb_attendance_flow/static/src/xml/pb_attendance_flow.xml:0
+msgid "Waiting"
+msgstr "Đang chờ"
+
+#. module: pb_attendance_flow
+#. odoo-javascript
+#: code:addons/pb_attendance_flow/static/src/xml/pb_attendance_flow.xml:0
+msgid "Clock in and out are after midnight."
+msgstr "Giờ vào và giờ ra đều sau nửa đêm."
+
+#. module: pb_attendance_flow
+#. odoo-python
+#: code:addons/pb_attendance_flow/models/attendance_correction_approval.py:0
+msgid "A fix to their own day"
+msgstr "Bản sửa cho ngày của chính họ"
+
+#. module: pb_attendance_flow
+#. odoo-python
+#: code:addons/pb_attendance_flow/models/attendance_correction_approval.py:0
+msgid "Their own day, or 15 minutes or more"
+msgstr "Ngày của chính họ, hoặc từ 15 phút trở lên"
+
+#. module: pb_attendance_flow
+#. odoo-python
+#: code:addons/pb_attendance_flow/models/attendance_correction_approval.py:0
+msgid "This fix was approved, but it could not be saved: %s"
+msgstr "Bản sửa này đã được duyệt nhưng không lưu được: %s"
+
+#. module: pb_attendance_flow
+#. odoo-python
+#: code:addons/pb_attendance_flow/models/attendance_correction_approval.py:0
+msgid "Removed"
+msgstr "Đã xóa"
+
+#. module: pb_attendance_flow
+#. odoo-python
+#: code:addons/pb_attendance_flow/models/attendance_correction_approval.py:0
+msgid "Time zone"
+msgstr "Múi giờ"
+
+#. module: pb_attendance_flow
+#. odoo-python
+#: code:addons/pb_attendance_flow/models/attendance_correction_approval.py:0
+msgid "Minutes being changed"
+msgstr "Số phút thay đổi"
+
+#. module: pb_attendance_flow
+#. odoo-python
+#: code:addons/pb_attendance_flow/models/attendance_correction_approval.py:0
+msgid "Attendance fix · %(who)s · %(day)s"
+msgstr "Sửa chấm công · %(who)s · %(day)s"
+
+#. module: pb_attendance_flow
+#. odoo-python
+#: code:addons/pb_attendance_flow/models/attendance_fix.py:0
+msgid "%(why)s Withdraw it, then save times that fit."
+msgstr "%(why)s Hãy rút lại bản sửa, rồi lưu giờ phù hợp."
+
+#. module: pb_attendance_flow
+#. odoo-python
+#: code:addons/pb_attendance_flow/models/attendance_fix.py:0
+msgid "%(why)s %(who)s can withdraw it and save times that fit."
+msgstr "%(why)s %(who)s có thể rút lại bản sửa và lưu giờ phù hợp."
+
+#. module: pb_attendance_flow
+#. odoo-python
+#: code:addons/pb_attendance_flow/models/attendance_fix.py:0
+msgid "The sender"
+msgstr "Người gửi"
+
+#. module: pb_attendance_flow
+#. odoo-javascript
+#: code:addons/pb_attendance_flow/static/src/xml/pb_attendance_flow.xml:0
+msgid "Approved, not saved"
+msgstr "Đã duyệt, chưa lưu"
+
+#. module: pb_attendance_flow
+#. odoo-javascript
+#: code:addons/pb_attendance_flow/static/src/xml/pb_attendance_flow.xml:0
+msgid "changes to"
+msgstr "đổi thành"
+
+#. module: pb_attendance_flow
+#. odoo-python
+#: code:addons/pb_attendance_flow/models/attendance_day_actions.py:0
+msgid "%(now)s left now, %(after)s after approval"
+msgstr "%(now)s còn lại hiện nay, %(after)s sau khi được duyệt"
+
+#. module: pb_attendance_flow
+#. odoo-python
+#: code:addons/pb_attendance_flow/models/attendance_day_actions.py:0
+msgid "%(now)s left now, %(after)s below zero after approval"
+msgstr "%(now)s còn lại hiện nay, âm %(after)s sau khi được duyệt"
+
+#. module: pb_attendance_flow
+#. odoo-python
+#: code:addons/pb_attendance_flow/models/attendance_day_mark.py:0
+msgid "%(reason)s: %(note)s"
+msgstr "%(reason)s: %(note)s"
+
+#. module: pb_attendance_flow
+#. odoo-javascript
+#: code:addons/pb_attendance_flow/static/src/js/pb_attendance_flow.js:0
+msgid "%s leave requests made"
+msgstr "Đã tạo %s đơn nghỉ phép"
+
+#. module: pb_attendance_flow
+#. odoo-javascript
+#: code:addons/pb_attendance_flow/static/src/js/pb_attendance_flow.js:0
+msgid "%s marked as absent"
+msgstr "%s ngày được đánh dấu là vắng mặt"
+
+#. module: pb_attendance_flow
+#. odoo-javascript
+#: code:addons/pb_attendance_flow/static/src/js/pb_attendance_flow.js:0
+msgid "%s marked as day off"
+msgstr "%s ngày được đánh dấu là ngày nghỉ"
+
+#. module: pb_attendance_flow
+#. odoo-javascript
+#: code:addons/pb_attendance_flow/static/src/js/pb_attendance_flow.js:0
+msgid "1 leave request made"
+msgstr "Đã tạo 1 đơn nghỉ phép"
+
+#. module: pb_attendance_flow
+#. odoo-python
+#: code:addons/pb_attendance_flow/models/attendance_day_actions.py:0
+msgid "Absent"
+msgstr "Vắng mặt"
+
+#. module: pb_attendance_flow
+#. odoo-javascript
+#: code:addons/pb_attendance_flow/static/src/xml/pb_attendance_flow.xml:0
+msgid "Checking the balance…"
+msgstr "Đang kiểm tra số ngày còn lại…"
+
+#. module: pb_attendance_flow
+#. odoo-javascript
+#: code:addons/pb_attendance_flow/static/src/js/pb_attendance_flow.js:0
+msgid "Convert %s to leave"
+msgstr "Chuyển %s ngày thành nghỉ phép"
+
+#. module: pb_attendance_flow
+#. odoo-javascript
+#: code:addons/pb_attendance_flow/static/src/js/pb_attendance_flow.js:0
+#: code:addons/pb_attendance_flow/static/src/xml/pb_attendance_flow.xml:0
+msgid "Convert to leave"
+msgstr "Chuyển thành nghỉ phép"
+
+#. module: pb_attendance_flow
+#: model:ir.model.fields.selection,name:pb_attendance_flow.selection__pb_attendance_day_mark__kind__leave
+msgid "Converted to leave"
+msgstr "Đã chuyển thành nghỉ phép"
+
+#. module: pb_attendance_flow
+#. odoo-python
+#: code:addons/pb_attendance_flow/models/attendance_day_actions.py:0
+msgid "Day off"
+msgstr "Ngày nghỉ"
+
+#. module: pb_attendance_flow
+#: model:ir.model.fields,field_description:pb_attendance_flow.field_hr_shift_planning__pb_off_note
+msgid "Day off note"
+msgstr "Ghi chú ngày nghỉ"
+
+#. module: pb_attendance_flow
+#: model:ir.model.fields,field_description:pb_attendance_flow.field_hr_shift_planning__pb_off_reason
+msgid "Day off reason"
+msgstr "Lý do ngày nghỉ"
+
+#. module: pb_attendance_flow
+#: model:ir.model,name:pb_attendance_flow.model_pb_attendance_day_mark
+msgid "Day with no clock times: what was decided"
+msgstr "Ngày không có giờ chấm công: quyết định đã đưa ra"
+
+#. module: pb_attendance_flow
+#: model:ir.model.fields,field_description:pb_attendance_flow.field_pb_attendance_day_mark__kind
+msgid "Decision"
+msgstr "Quyết định"
+
+#. module: pb_attendance_flow
+#: model:ir.model.fields,field_description:pb_attendance_flow.field_pb_attendance_day_mark__marked_by_id
+msgid "Done by"
+msgstr "Người thực hiện"
+
+#. module: pb_attendance_flow
+#: model:ir.model.fields,field_description:pb_attendance_flow.field_pb_attendance_day_mark__marked_at
+msgid "Done on"
+msgstr "Thực hiện lúc"
+
+#. module: pb_attendance_flow
+#. odoo-javascript
+#: code:addons/pb_attendance_flow/static/src/js/pb_attendance_flow.js:0
+msgid "First half"
+msgstr "Nửa đầu ngày"
+
+#. module: pb_attendance_flow
+#. odoo-javascript
+#: code:addons/pb_attendance_flow/static/src/xml/pb_attendance_flow.xml:0
+msgid "How much"
+msgstr "Bao lâu"
+
+#. module: pb_attendance_flow
+#. odoo-javascript
+#: code:addons/pb_attendance_flow/static/src/xml/pb_attendance_flow.xml:0
+msgid "Kind of leave"
+msgstr "Loại nghỉ phép"
+
+#. module: pb_attendance_flow
+#. odoo-python
+#: code:addons/pb_attendance_flow/models/attendance_day_actions.py:0
+#: model:ir.model.fields,field_description:pb_attendance_flow.field_pb_attendance_day_mark__leave_id
+msgid "Leave request"
+msgstr "Đơn nghỉ phép"
+
+#. module: pb_attendance_flow
+#. odoo-javascript
+#: code:addons/pb_attendance_flow/static/src/js/pb_attendance_flow.js:0
+msgid "Leave request made for %(who)s. It is waiting for approval."
+msgstr "Đã tạo đơn nghỉ phép cho %(who)s. Đơn đang chờ duyệt."
+
+#. module: pb_attendance_flow
+#. odoo-javascript
+#: code:addons/pb_attendance_flow/static/src/js/pb_attendance_flow.js:0
+msgid "Leave saved for %(who)s."
+msgstr "Đã lưu nghỉ phép cho %(who)s."
+
+#. module: pb_attendance_flow
+#: model:ir.model.fields,field_description:pb_attendance_flow.field_pb_attendance_day_mark__leave_state_at_save
+msgid "Leave status when made"
+msgstr "Trạng thái nghỉ phép lúc tạo"
+
+#. module: pb_attendance_flow
+#. odoo-javascript
+#: code:addons/pb_attendance_flow/static/src/js/pb_attendance_flow.js:0
+msgid "Mark %s as absent"
+msgstr "Đánh dấu %s ngày là vắng mặt"
+
+#. module: pb_attendance_flow
+#. odoo-javascript
+#: code:addons/pb_attendance_flow/static/src/js/pb_attendance_flow.js:0
+msgid "Mark %s as day off"
+msgstr "Đánh dấu %s ngày là ngày nghỉ"
+
+#. module: pb_attendance_flow
+#. odoo-javascript
+#: code:addons/pb_attendance_flow/static/src/js/pb_attendance_flow.js:0
+#: code:addons/pb_attendance_flow/static/src/xml/pb_attendance_flow.xml:0
+msgid "Mark as absent"
+msgstr "Đánh dấu là vắng mặt"
+
+#. module: pb_attendance_flow
+#. odoo-javascript
+#: code:addons/pb_attendance_flow/static/src/js/pb_attendance_flow.js:0
+#: code:addons/pb_attendance_flow/static/src/xml/pb_attendance_flow.xml:0
+msgid "Mark as day off"
+msgstr "Đánh dấu là ngày nghỉ"
+
+#. module: pb_attendance_flow
+#: model:ir.model.fields.selection,name:pb_attendance_flow.selection__pb_attendance_day_mark__kind__absent
+msgid "Marked as absent"
+msgstr "Đã đánh dấu là vắng mặt"
+
+#. module: pb_attendance_flow
+#. odoo-javascript
+#: code:addons/pb_attendance_flow/static/src/js/pb_attendance_flow.js:0
+msgid "Marked as absent: %(who)s, %(day)s."
+msgstr "Đã đánh dấu là vắng mặt: %(who)s, %(day)s."
+
+#. module: pb_attendance_flow
+#: model:ir.model.fields.selection,name:pb_attendance_flow.selection__pb_attendance_day_mark__kind__day_off
+msgid "Marked as day off"
+msgstr "Đã đánh dấu là ngày nghỉ"
+
+#. module: pb_attendance_flow
+#. odoo-javascript
+#: code:addons/pb_attendance_flow/static/src/js/pb_attendance_flow.js:0
+msgid "Marked as day off: %(who)s, %(day)s."
+msgstr "Đã đánh dấu là ngày nghỉ: %(who)s, %(day)s."
+
+#. module: pb_attendance_flow
+#. odoo-python
+#: code:addons/pb_attendance_flow/models/attendance_day_mark.py:0
+msgid ""
+"More than %(n)s minutes have passed, so this can no longer be undone here."
+msgstr "Đã quá %(n)s phút, nên không thể hoàn tác ở đây nữa."
+
+#. module: pb_attendance_flow
+#. odoo-javascript
+#. odoo-python
+#: code:addons/pb_attendance_flow/models/attendance_day_mark.py:0
+#: code:addons/pb_attendance_flow/static/src/js/pb_attendance_flow.js:0
+#: model:ir.model.fields.selection,name:pb_attendance_flow.selection__pb_attendance_day_mark__reason_code__no_show
+msgid "No show"
+msgstr "Không đến làm"
+
+#. module: pb_attendance_flow
+#. odoo-javascript
+#: code:addons/pb_attendance_flow/static/src/js/pb_attendance_flow.js:0
+msgid "None of these people can take leave from here."
+msgstr "Không ai trong số những người này có thể nghỉ phép từ đây."
+
+#. module: pb_attendance_flow
+#. odoo-python
+#: code:addons/pb_attendance_flow/models/attendance_day_actions.py:0
+msgid "Not taken from a balance."
+msgstr "Không trừ vào số ngày phép."
+
+#. module: pb_attendance_flow
+#. odoo-javascript
+#: code:addons/pb_attendance_flow/static/src/xml/pb_attendance_flow.xml:0
+#: model:ir.model.fields,field_description:pb_attendance_flow.field_pb_attendance_day_mark__note
+msgid "Note"
+msgstr "Ghi chú"
+
+#. module: pb_attendance_flow
+#. odoo-javascript
+#: code:addons/pb_attendance_flow/static/src/js/pb_attendance_flow.js:0
+msgid "Note for %(name)s, %(day)s"
+msgstr "Ghi chú cho %(name)s, %(day)s"
+
+#. module: pb_attendance_flow
+#. odoo-python
+#: code:addons/pb_attendance_flow/models/attendance_day_actions.py:0
+msgid "Only HR or payroll can mark a day as absent."
+msgstr ""
+"Chỉ nhân sự hoặc bộ phận lương mới có thể đánh dấu một ngày là vắng mặt."
+
+#. module: pb_attendance_flow
+#. odoo-python
+#: code:addons/pb_attendance_flow/models/attendance_day_actions.py:0
+msgid "Only a day with no clock-in or clock-out can be changed this way."
+msgstr "Chỉ ngày không có giờ vào và giờ ra mới có thể đổi theo cách này."
+
+#. module: pb_attendance_flow
+#. odoo-python
+#: code:addons/pb_attendance_flow/models/attendance_day_mark.py:0
+msgid "Only the person who did this can undo it."
+msgstr "Chỉ người đã làm việc này mới có thể hoàn tác."
+
+#. module: pb_attendance_flow
+#: model:ir.model.fields,field_description:pb_attendance_flow.field_pb_attendance_day_mark__leave_part
+msgid "Part of the day"
+msgstr "Phần của ngày"
+
+#. module: pb_attendance_flow
+#. odoo-javascript
+#. odoo-python
+#: code:addons/pb_attendance_flow/models/attendance_day_actions.py:0
+#: code:addons/pb_attendance_flow/static/src/js/pb_attendance_flow.js:0
+msgid "Pick a kind of leave."
+msgstr "Hãy chọn một loại nghỉ phép."
+
+#. module: pb_attendance_flow
+#. odoo-javascript
+#. odoo-python
+#: code:addons/pb_attendance_flow/models/attendance_day_mark.py:0
+#: code:addons/pb_attendance_flow/static/src/js/pb_attendance_flow.js:0
+#: model:ir.model.fields.selection,name:pb_attendance_flow.selection__hr_shift_planning__pb_off_reason__roster_wrong
+#: model:ir.model.fields.selection,name:pb_attendance_flow.selection__pb_attendance_day_mark__reason_code__roster_wrong
+msgid "Roster was wrong"
+msgstr "Lịch làm bị sai"
+
+#. module: pb_attendance_flow
+#. odoo-javascript
+#: code:addons/pb_attendance_flow/static/src/js/pb_attendance_flow.js:0
+msgid "Second half"
+msgstr "Nửa sau ngày"
+
+#. module: pb_attendance_flow
+#: model:ir.model.fields,field_description:pb_attendance_flow.field_pb_attendance_day_mark__shift_id
+msgid "Shift"
+msgstr "Ca làm"
+
+#. module: pb_attendance_flow
+#: model:ir.model.fields,field_description:pb_attendance_flow.field_pb_attendance_day_mark__shift_prev_end
+msgid "Shift end before"
+msgstr "Giờ kết thúc ca trước đó"
+
+#. module: pb_attendance_flow
+#: model:ir.model.fields,field_description:pb_attendance_flow.field_pb_attendance_day_mark__shift_prev_start
+msgid "Shift start before"
+msgstr "Giờ bắt đầu ca trước đó"
+
+#. module: pb_attendance_flow
+#: model:ir.model.fields,field_description:pb_attendance_flow.field_pb_attendance_day_mark__shift_prev_state
+msgid "Shift state before"
+msgstr "Trạng thái ca trước đó"
+
+#. module: pb_attendance_flow
+#. odoo-python
+#: code:addons/pb_attendance_flow/models/attendance_day_actions.py:0
+msgid "Someone already dealt with this day. The list will refresh."
+msgstr "Đã có người xử lý ngày này. Danh sách sẽ được làm mới."
+
+#. module: pb_attendance_flow
+#. odoo-javascript
+#. odoo-python
+#: code:addons/pb_attendance_flow/models/attendance_day_mark.py:0
+#: code:addons/pb_attendance_flow/static/src/js/pb_attendance_flow.js:0
+#: model:ir.model.fields.selection,name:pb_attendance_flow.selection__hr_shift_planning__pb_off_reason__swapped
+#: model:ir.model.fields.selection,name:pb_attendance_flow.selection__pb_attendance_day_mark__reason_code__swapped
+msgid "Swapped shift"
+msgstr "Đã đổi ca"
+
+#. module: pb_attendance_flow
+#. odoo-python
+#: code:addons/pb_attendance_flow/models/attendance_day_mark.py:0
+msgid "The leave request is gone, so there is nothing to undo."
+msgstr "Đơn nghỉ phép không còn nữa, nên không có gì để hoàn tác."
+
+#. module: pb_attendance_flow
+#. odoo-javascript
+#: code:addons/pb_attendance_flow/static/src/js/pb_attendance_flow.js:0
+msgid "The other half of the day still needs clock times."
+msgstr "Nửa còn lại của ngày vẫn cần giờ chấm công."
+
+#. module: pb_attendance_flow
+#. odoo-python
+#: code:addons/pb_attendance_flow/models/attendance_day_mark.py:0
+msgid "The shift could not be put back. Change it on the roster."
+msgstr "Không thể đặt lại ca làm. Hãy đổi trên lịch làm."
+
+#. module: pb_attendance_flow
+#. odoo-python
+#: code:addons/pb_attendance_flow/models/attendance_day_mark.py:0
+msgid "The shift is gone, so there is nothing to undo."
+msgstr "Ca làm không còn nữa, nên không có gì để hoàn tác."
+
+#. module: pb_attendance_flow
+#. odoo-python
+#: code:addons/pb_attendance_flow/models/attendance_day_mark.py:0
+msgid "These records are kept by the system and cannot be added by hand."
+msgstr "Các bản ghi này do hệ thống lưu và không thể thêm bằng tay."
+
+#. module: pb_attendance_flow
+#. odoo-python
+#: code:addons/pb_attendance_flow/models/attendance_day_mark.py:0
+msgid "These records are kept by the system and cannot be changed."
+msgstr "Các bản ghi này do hệ thống lưu và không thể thay đổi."
+
+#. module: pb_attendance_flow
+#. odoo-python
+#: code:addons/pb_attendance_flow/models/attendance_day_mark.py:0
+msgid "These records are kept by the system and cannot be deleted."
+msgstr "Các bản ghi này do hệ thống lưu và không thể xóa."
+
+#. module: pb_attendance_flow
+#. odoo-javascript
+#: code:addons/pb_attendance_flow/static/src/js/pb_attendance_flow.js:0
+msgid "This can only be done on a day with no clock-in or clock-out."
+msgstr "Việc này chỉ làm được với ngày không có giờ vào và giờ ra."
+
+#. module: pb_attendance_flow
+#. odoo-python
+#: code:addons/pb_attendance_flow/models/attendance_day_mark.py:0
+msgid ""
+"This day is already sent to payroll, so this can no longer be undone. Reopen"
+" it in Close & send to payroll first."
+msgstr ""
+"Ngày này đã được gửi sang bảng lương, nên không thể hoàn tác nữa. Hãy mở lại"
+" ngày đó trong Chốt kỳ và gửi sang bảng lương trước."
+
+#. module: pb_attendance_flow
+#. odoo-python
+#: code:addons/pb_attendance_flow/models/attendance_day_actions.py:0
+msgid ""
+"This kind of leave is counted in hours, and this day has no shift to take "
+"the hours from."
+msgstr ""
+"Loại nghỉ phép này được tính theo giờ, và ngày này không có ca làm để lấy "
+"giờ."
+
+#. module: pb_attendance_flow
+#. odoo-python
+#: code:addons/pb_attendance_flow/models/attendance_day_actions.py:0
+msgid "This kind of leave is taken in whole days."
+msgstr "Loại nghỉ phép này chỉ nghỉ trọn ngày."
+
+#. module: pb_attendance_flow
+#. odoo-python
+#: code:addons/pb_attendance_flow/models/attendance_day_mark.py:0
+msgid "This leave request is already closed."
+msgstr "Đơn nghỉ phép này đã đóng."
+
+#. module: pb_attendance_flow
+#. odoo-python
+#: code:addons/pb_attendance_flow/models/attendance_day_mark.py:0
+msgid ""
+"This leave was approved, so it can no longer be undone here. Cancel it in "
+"Time off."
+msgstr ""
+"Nghỉ phép này đã được duyệt, nên không thể hoàn tác ở đây nữa. Hãy hủy trong"
+" mục Nghỉ phép."
+
+#. module: pb_attendance_flow
+#. odoo-javascript
+#: code:addons/pb_attendance_flow/static/src/xml/pb_attendance_flow.xml:0
+msgid "This person cannot take any kind of leave from here."
+msgstr "Người này không thể nghỉ bất kỳ loại phép nào từ đây."
+
+#. module: pb_attendance_flow
+#. odoo-python
+#: code:addons/pb_attendance_flow/models/attendance_day_actions.py:0
+msgid "This row could not be saved. Try again."
+msgstr "Không thể lưu dòng này. Hãy thử lại."
+
+#. module: pb_attendance_flow
+#. odoo-python
+#: code:addons/pb_attendance_flow/models/attendance_day_actions.py:0
+msgid "This shift could not be cancelled. Change it on the roster."
+msgstr "Không thể hủy ca làm này. Hãy đổi trên lịch làm."
+
+#. module: pb_attendance_flow
+#. odoo-python
+#: code:addons/pb_attendance_flow/models/attendance_day_mark.py:0
+msgid ""
+"This shift was changed after it was marked, so it can no longer be undone "
+"here. Change it on the roster."
+msgstr ""
+"Ca làm này đã bị thay đổi sau khi đánh dấu, nên không thể hoàn tác ở đây "
+"nữa. Hãy đổi trên lịch làm."
+
+#. module: pb_attendance_flow
+#. odoo-python
+#: code:addons/pb_attendance_flow/models/attendance_day_mark.py:0
+msgid "This was already undone."
+msgstr "Việc này đã được hoàn tác."
+
+#. module: pb_attendance_flow
+#. odoo-python
+#: code:addons/pb_attendance_flow/models/attendance_day_mark.py:0
+msgid "Undone from Timesheets by %s."
+msgstr "%s đã hoàn tác từ Bảng chấm công."
+
+#. module: pb_attendance_flow
+#: model:ir.model.fields,field_description:pb_attendance_flow.field_pb_attendance_day_mark__undone_at
+msgid "Undone on"
+msgstr "Hoàn tác lúc"
+
+#. module: pb_attendance_flow
+#. odoo-javascript
+#. odoo-python
+#: code:addons/pb_attendance_flow/models/attendance_day_mark.py:0
+#: code:addons/pb_attendance_flow/static/src/js/pb_attendance_flow.js:0
+#: model:ir.model.fields.selection,name:pb_attendance_flow.selection__pb_attendance_day_mark__reason_code__unpaid_agreed
+msgid "Unpaid day agreed"
+msgstr "Đã thỏa thuận nghỉ không lương"
+
+#. module: pb_attendance_flow
+#. odoo-python
+#: code:addons/pb_attendance_flow/models/attendance_day_actions.py:0
+msgid "Unpaid. Not taken from a balance."
+msgstr "Không lương. Không trừ vào số ngày phép."
+
+#. module: pb_attendance_flow
+#. odoo-javascript
+#: code:addons/pb_attendance_flow/static/src/js/pb_attendance_flow.js:0
+msgid "Whole day"
+msgstr "Cả ngày"
+
+#. module: pb_attendance_flow
+#. odoo-javascript
+#. odoo-python
+#: code:addons/pb_attendance_flow/models/attendance_day_actions.py:0
+#: code:addons/pb_attendance_flow/static/src/js/pb_attendance_flow.js:0
+msgid "Write a short note for Other."
+msgstr "Hãy viết một ghi chú ngắn cho Khác."
+
+#. module: pb_attendance_flow
+#. odoo-python
+#: code:addons/pb_attendance_flow/models/attendance_day_actions.py:0
+#: code:addons/pb_attendance_flow/models/attendance_day_mark.py:0
+msgid "You cannot change the roster for this person."
+msgstr "Bạn không thể đổi lịch làm của người này."
+
+#. module: pb_attendance_flow
+#. odoo-python
+#: code:addons/pb_attendance_flow/models/attendance_day_actions.py:0
+msgid "You cannot change this person's days."
+msgstr "Bạn không thể đổi các ngày của người này."
+
+#. module: pb_attendance_flow
+#. odoo-python
+#: code:addons/pb_attendance_flow/models/attendance_day_actions.py:0
+msgid "You cannot change your own day. Ask someone else in HR to do it."
+msgstr ""
+"Bạn không thể đổi ngày của chính mình. Hãy nhờ một người khác trong nhân sự "
+"làm việc này."
+
+#. module: pb_attendance_flow
+#. odoo-python
+#: code:addons/pb_attendance_flow/models/attendance_day_actions.py:0
+msgid "You cannot change your own day. Ask someone else to do it."
+msgstr ""
+"Bạn không thể đổi ngày của chính mình. Hãy nhờ người khác làm việc này."
+
+#. module: pb_attendance_flow
+#. odoo-javascript
+#: code:addons/pb_attendance_flow/static/src/js/pb_attendance_flow.js:0
+msgid "You cannot do this for this person."
+msgstr "Bạn không thể làm việc này cho người này."
+
+#. module: pb_attendance_flow
+#. odoo-python
+#: code:addons/pb_attendance_flow/models/attendance_day_actions.py:0
+msgid "You cannot request leave for this person."
+msgstr "Bạn không thể tạo đơn nghỉ phép cho người này."
+
+#. module: pb_attendance_flow
+#. odoo-python
+#: code:addons/pb_attendance_flow/models/attendance_day_actions.py:0
+msgid "This day is a public holiday, so it stays paid. It cannot be marked as day off."
+msgstr "Ngày này là ngày lễ nên vẫn được trả lương. Không thể đánh dấu là ngày nghỉ."
+
+#. module: pb_attendance_flow
+#. odoo-python
+#: code:addons/pb_attendance_flow/models/attendance_day_actions.py:0
+msgid "%(name)s already has leave on %(day)s."
+msgstr "%(name)s đã có nghỉ phép vào %(day)s."
+
+#. module: pb_attendance_flow
+#. odoo-python
+#: code:addons/pb_attendance_flow/models/attendance_day_actions.py:0
+msgid "Leave cannot be changed for this day: it is sent to payroll."
+msgstr "Không thể thay đổi nghỉ phép cho ngày này: ngày này đã được gửi sang tính lương."
+
+#. module: pb_attendance_flow
+#. odoo-python
+#. odoo-javascript
+#: code:addons/pb_attendance_flow/models/attendance_day_actions.py:0
+#: code:addons/pb_attendance_flow/static/src/js/pb_attendance_flow.js:0
+msgid "%(name)s cannot take %(kind)s."
+msgstr "%(name)s không được nghỉ loại %(kind)s."
+
+#. module: pb_attendance_flow
+#. odoo-python
+#: code:addons/pb_attendance_flow/models/attendance_day_actions.py:0
+msgid "This leave could not be saved. Open Time off to see why."
+msgstr "Không thể lưu đơn nghỉ phép này. Hãy mở Nghỉ phép để xem lý do."
+
+#. module: pb_attendance_flow
+#. odoo-python
+#: code:addons/pb_attendance_flow/models/attendance_day_actions.py:0
+msgid "You cannot approve leave you file, and nobody else is set to approve it. Ask the person who looks after approvals."
+msgstr "Bạn không thể duyệt đơn nghỉ do chính mình tạo, và chưa có ai khác được giao duyệt đơn này. Hãy hỏi người phụ trách việc duyệt."
+
+#. module: pb_attendance_flow
+#. odoo-python
+#: code:addons/pb_attendance_flow/models/attendance_day_actions.py:0
+msgid "Nobody is set up to approve this leave yet. Ask the person who looks after approvals."
+msgstr "Chưa có ai được giao duyệt đơn nghỉ này. Hãy hỏi người phụ trách việc duyệt."
+
+#. module: pb_attendance_flow
+#. odoo-python
+#: code:addons/pb_attendance_flow/models/attendance_day_mark.py:0
+msgid "Already being approved. Open Time off to withdraw it."
+msgstr "Đơn đang được duyệt. Hãy mở Nghỉ phép để rút lại."
+
+#. module: pb_attendance_flow
+#. odoo-javascript
+#: code:addons/pb_attendance_flow/static/src/js/pb_attendance_flow.js:0
+msgid "Undo, %(name)s, %(day)s"
+msgstr "Hoàn tác, %(name)s, %(day)s"
+
+#. module: pb_attendance_flow
+#. odoo-javascript
+#: code:addons/pb_attendance_flow/static/src/js/pb_attendance_flow.js:0
+msgid "%(n)s of %(m)s can take this"
+msgstr "%(n)s/%(m)s người có thể nghỉ loại này"
+
+#. module: pb_attendance_flow
+#: model:ir.model.fields,field_description:pb_attendance_flow.field_pb_attendance_day_mark__via
+msgid "Allowed as"
+msgstr "Được phép với tư cách"
+
+#. module: pb_attendance_flow
+#: model:ir.model.fields.selection,name:pb_attendance_flow.selection__pb_attendance_day_mark__via__roster
+msgid "Roster right"
+msgstr "Quyền sửa lịch làm"
+
+#. module: pb_attendance_flow
+#: model:ir.model.fields.selection,name:pb_attendance_flow.selection__pb_attendance_day_mark__via__officer
+msgid "HR or payroll"
+msgstr "Nhân sự hoặc tính lương"
+
+#. module: pb_attendance_flow
+#: model:ir.model.fields.selection,name:pb_attendance_flow.selection__pb_attendance_day_mark__via__manager
+msgid "Line manager"
+msgstr "Quản lý trực tiếp"
+
+#. module: pb_attendance_flow
+#. odoo-python
+#. odoo-javascript
+#: code:addons/pb_attendance_flow/models/attendance_day_actions.py:0
+#: code:addons/pb_attendance_flow/static/src/js/pb_attendance_flow.js:0
+msgid "%(name)s has no %(kind)s left."
+msgstr "%(name)s không còn %(kind)s nào."
+
+#. module: pb_attendance_flow
+#. odoo-python
+#: code:addons/pb_attendance_flow/models/attendance_day_actions.py:0
+msgid "This must be saved by a signed-in person."
+msgstr "Việc này phải do một người đã đăng nhập lưu."
+
+#. module: pb_attendance_flow
+#. odoo-python
+#: code:addons/pb_attendance_flow/models/attendance_day_actions.py:0
+msgid "This day is a public holiday, so it stays paid. It cannot be marked as absent."
+msgstr "Ngày này là ngày lễ nên vẫn được trả lương. Không thể đánh dấu là vắng mặt."
+
+#. module: pb_attendance_flow
+#. odoo-python
+#: code:addons/pb_attendance_flow/models/attendance_day_actions.py:0
+msgid "This day is a public holiday, so it stays paid. No leave is needed."
+msgstr "Ngày này là ngày lễ nên vẫn được trả lương. Không cần nghỉ phép."
+
+#. module: pb_attendance_flow
+#. odoo-python
+#: code:addons/pb_attendance_flow/models/attendance_day_actions.py:0
+msgid "You cannot undo this."
+msgstr "Bạn không thể hoàn tác việc này."
+
+#. module: pb_attendance_flow
+#. odoo-python
+#: code:addons/pb_attendance_flow/models/attendance_correction_approval.py:0
+msgid "%(names)s +%(count)s more"
+msgstr "%(names)s và %(count)s người khác"
+
+#. module: pb_attendance_flow
+#. odoo-python
+#: code:addons/pb_attendance_flow/models/attendance_cockpit.py:0
+msgid "By hand"
+msgstr "Nhập tay"
+
+#. module: pb_attendance_flow
+#. odoo-javascript
+#: code:addons/pb_attendance_flow/static/src/js/pb_attendance_flow.js:0
+msgid "Clock in for %(name)s, %(day)s"
+msgstr "Giờ vào của %(name)s, %(day)s"
+
+#. module: pb_attendance_flow
+#. odoo-javascript
+#: code:addons/pb_attendance_flow/static/src/js/pb_attendance_flow.js:0
+msgid "Clock out for %(name)s, %(day)s"
+msgstr "Giờ ra của %(name)s, %(day)s"
+
+#. module: pb_attendance_flow
+#. odoo-python
+#: code:addons/pb_attendance_flow/models/attendance_cockpit.py:0
+msgid "From a file"
+msgstr "Từ tệp"
+
+#. module: pb_attendance_flow
+#. odoo-python
+#: code:addons/pb_attendance_flow/models/attendance_cockpit.py:0
+msgid "Phone"
+msgstr "Điện thoại"
+
+#. module: pb_attendance_flow
+#. odoo-python
+#: code:addons/pb_attendance_flow/models/attendance_correction_approval.py:0
+msgid "Raised by"
+msgstr "Người tạo"
+
+#. module: pb_attendance_flow
+#. odoo-python
+#: code:addons/pb_attendance_flow/models/attendance_correction_approval.py:0
+msgid "Started from the Exceptions list"
+msgstr "Tạo từ danh sách Ngoại lệ"
+
+#. module: pb_attendance_flow
+#. odoo-python
+#: code:addons/pb_attendance_flow/models/attendance_cockpit.py:0
+msgid ""
+"That time does not exist, or happens twice, on this day because the clocks "
+"moved. Pick another time."
+msgstr ""
+"Giờ này không có, hoặc có hai lần, trong ngày này vì đồng hồ được chỉnh. Hãy"
+" chọn giờ khác."
+
+#. module: pb_attendance_flow
+#. odoo-python
+#: code:addons/pb_attendance_flow/models/attendance_correction_approval.py:0
+msgid "The system"
+msgstr "Hệ thống"
+
+#. module: pb_attendance_flow
+#. odoo-python
+#: code:addons/pb_attendance_flow/models/attendance_cockpit.py:0
+msgid "Time clock"
+msgstr "Máy chấm công"
+
+#. module: pb_attendance_flow
+#. odoo-javascript
+#: code:addons/pb_attendance_flow/static/src/xml/pb_attendance_flow.xml:0
+msgid "Show the whole week"
+msgstr "Hiện cả tuần"
+
+#. module: pb_attendance_flow
+#. odoo-python
+#: code:addons/pb_attendance_flow/models/attendance_import_batch.py:0
+msgid "An import can only be undone by a person who is signed in."
+msgstr "Chỉ người đã đăng nhập mới hoàn tác được một lần nhập."
+
+#. module: pb_attendance_flow
+#. odoo-python
+#: code:addons/pb_attendance_flow/models/attendance_import_batch.py:0
+msgid "Only attendance, HR or payroll officers of this company can undo an import."
+msgstr "Chỉ cán bộ chấm công, nhân sự hoặc tiền lương của công ty này mới hoàn tác được một lần nhập."
+
+#. module: pb_attendance_flow
+#. odoo-python
+#: code:addons/pb_attendance_flow/models/attendance_import_batch.py:0
+msgid "This import was already undone."
+msgstr "Lần nhập này đã được hoàn tác rồi."
+
+#. module: pb_attendance_flow
+#. odoo-python
+#: code:addons/pb_attendance_flow/models/attendance_import_batch.py:0
+msgid "Only the latest import can be undone."
+msgstr "Chỉ hoàn tác được lần nhập gần nhất."
+
+#. module: pb_attendance_flow
+#. odoo-python
+#: code:addons/pb_attendance_flow/models/attendance_import_batch.py:0
+msgid "This import cannot be undone: %(days)s is sent to payroll. Reopen it on the Close screen first."
+msgstr "Không hoàn tác được lần nhập này: %(days)s đã được gửi sang tính lương. Hãy mở lại ngày đó ở màn hình Chốt kỳ trước."
+
+#. module: pb_attendance_flow
+#. odoo-python
+#: code:addons/pb_attendance_flow/models/attendance_import_batch.py:0
+msgid "%(days)s and %(n)s more days"
+msgstr "%(days)s và %(n)s ngày khác"
+
+#. module: pb_attendance_flow
+#. odoo-python
+#: code:addons/pb_attendance_flow/models/attendance_import_batch.py:0
+msgid "Removed 1 clock record."
+msgstr "Đã xoá 1 bản ghi chấm công."
+
+#. module: pb_attendance_flow
+#. odoo-python
+#: code:addons/pb_attendance_flow/models/attendance_import_batch.py:0
+msgid "Removed %s clock records."
+msgstr "Đã xoá %s bản ghi chấm công."
+
+#. module: pb_attendance_flow
+#. odoo-python
+#: code:addons/pb_attendance_flow/models/attendance_import_batch.py:0
+msgid "Put 1 back as it was."
+msgstr "Đã trả 1 bản ghi về như cũ."
+
+#. module: pb_attendance_flow
+#. odoo-python
+#: code:addons/pb_attendance_flow/models/attendance_import_batch.py:0
+msgid "Put %s back as they were."
+msgstr "Đã trả %s bản ghi về như cũ."
+
+#. module: pb_attendance_flow
+#. odoo-python
+#: code:addons/pb_attendance_flow/models/attendance_import_batch.py:0
+msgid "Removes 1 clock record."
+msgstr "Sẽ xoá 1 bản ghi chấm công."
+
+#. module: pb_attendance_flow
+#. odoo-python
+#: code:addons/pb_attendance_flow/models/attendance_import_batch.py:0
+msgid "Removes %s clock records."
+msgstr "Sẽ xoá %s bản ghi chấm công."
+
+#. module: pb_attendance_flow
+#. odoo-python
+#: code:addons/pb_attendance_flow/models/attendance_import_batch.py:0
+msgid "Puts 1 back as it was."
+msgstr "Sẽ trả 1 bản ghi về như cũ."
+
+#. module: pb_attendance_flow
+#. odoo-python
+#: code:addons/pb_attendance_flow/models/attendance_import_batch.py:0
+msgid "Puts %s back as they were."
+msgstr "Sẽ trả %s bản ghi về như cũ."
+
+#. module: pb_attendance_flow
+#. odoo-python
+#: code:addons/pb_attendance_flow/models/attendance_import_batch.py:0
+msgid "Leaves 1 as it is: someone changed it after the import."
+msgstr "Giữ nguyên 1 bản ghi: đã có người sửa nó sau khi nhập."
+
+#. module: pb_attendance_flow
+#. odoo-python
+#: code:addons/pb_attendance_flow/models/attendance_import_batch.py:0
+msgid "Leaves %s as they are: someone changed them after the import."
+msgstr "Giữ nguyên %s bản ghi: đã có người sửa chúng sau khi nhập."
+
+#. module: pb_attendance_flow
+#. odoo-python
+#: code:addons/pb_attendance_flow/models/attendance_import_batch.py:0
+msgid "Leaves 1 as it is: a fix, approved overtime or an approved week depends on it."
+msgstr "Giữ nguyên 1 bản ghi: có bản sửa, giờ làm thêm đã duyệt hoặc tuần đã duyệt dựa vào nó."
+
+#. module: pb_attendance_flow
+#. odoo-python
+#: code:addons/pb_attendance_flow/models/attendance_import_batch.py:0
+msgid "Leaves %s as they are: a fix, approved overtime or an approved week depends on them."
+msgstr "Giữ nguyên %s bản ghi: có bản sửa, giờ làm thêm đã duyệt hoặc tuần đã duyệt dựa vào chúng."
+
+#. module: pb_attendance_flow
+#. odoo-python
+#: code:addons/pb_attendance_flow/models/attendance_import_batch.py:0
+msgid "There is nothing left to undo: every record of this import was changed or removed since."
+msgstr "Không còn gì để hoàn tác: mọi bản ghi của lần nhập này đã được sửa hoặc xoá từ đó đến nay."
+
+#. module: pb_attendance_flow
+#. odoo-python
+#: code:addons/pb_attendance_flow/models/attendance_import_batch.py:0
+msgid "This import cannot be undone: %s"
+msgstr "Không hoàn tác được lần nhập này: %s"
+
+#. module: pb_attendance_flow
+#. odoo-python
+#: code:addons/pb_attendance_flow/models/attendance_import_batch.py:0
+msgid "Import undone by %(who)s. %(what)s"
+msgstr "%(who)s đã hoàn tác lần nhập. %(what)s"
+
+#. module: pb_attendance_flow
+#. odoo-python
+#: code:addons/pb_attendance_flow/models/attendance_import_batch.py:0
+msgid "Import undone."
+msgstr "Đã hoàn tác lần nhập."
+
+#. module: pb_attendance_flow
+#. odoo-python
+#: code:addons/pb_attendance_flow/models/attendance_import_batch.py:0
+msgid "File without a name"
+msgstr "Tệp không có tên"
+
+#. module: pb_attendance_flow
+#. odoo-python
+#: code:addons/pb_attendance_flow/models/attendance_cockpit.py:0
+msgid "This import no longer exists."
+msgstr "Lần nhập này không còn nữa."
+
+#. module: pb_attendance_flow
+#. odoo-javascript
+#: code:addons/pb_attendance_flow/static/src/js/pb_attendance_flow.js:0
+msgid "1 punch"
+msgstr "1 lượt chấm"
+
+#. module: pb_attendance_flow
+#. odoo-javascript
+#: code:addons/pb_attendance_flow/static/src/js/pb_attendance_flow.js:0
+msgid "%s punches"
+msgstr "%s lượt chấm"
+
+#. module: pb_attendance_flow
+#. odoo-javascript
+#: code:addons/pb_attendance_flow/static/src/js/pb_attendance_flow.js:0
+msgid "1 clock record"
+msgstr "1 bản ghi chấm công"
+
+#. module: pb_attendance_flow
+#. odoo-javascript
+#: code:addons/pb_attendance_flow/static/src/js/pb_attendance_flow.js:0
+msgid "%s clock records"
+msgstr "%s bản ghi chấm công"
+
+#. module: pb_attendance_flow
+#. odoo-javascript
+#: code:addons/pb_attendance_flow/static/src/js/pb_attendance_flow.js:0
+msgid "%s added"
+msgstr "%s thêm mới"
+
+#. module: pb_attendance_flow
+#. odoo-javascript
+#: code:addons/pb_attendance_flow/static/src/js/pb_attendance_flow.js:0
+msgid "%s changed"
+msgstr "%s đã đổi"
+
+#. module: pb_attendance_flow
+#. odoo-javascript
+#: code:addons/pb_attendance_flow/static/src/js/pb_attendance_flow.js:0
+msgid "1 row"
+msgstr "1 dòng"
+
+#. module: pb_attendance_flow
+#. odoo-javascript
+#: code:addons/pb_attendance_flow/static/src/js/pb_attendance_flow.js:0
+msgid "%s rows"
+msgstr "%s dòng"
+
+#. module: pb_attendance_flow
+#. odoo-javascript
+#: code:addons/pb_attendance_flow/static/src/js/pb_attendance_flow.js:0
+msgid "Nothing added"
+msgstr "Không thêm gì"
+
+#. module: pb_attendance_flow
+#. odoo-javascript
+#: code:addons/pb_attendance_flow/static/src/js/pb_attendance_flow.js:0
+msgid "%s skipped"
+msgstr "%s bỏ qua"
+
+#. module: pb_attendance_flow
+#. odoo-javascript
+#: code:addons/pb_attendance_flow/static/src/js/pb_attendance_flow.js:0
+msgid "Undone by %(who)s on %(when)s"
+msgstr "%(who)s đã hoàn tác lúc %(when)s"
+
+#. module: pb_attendance_flow
+#. odoo-javascript
+#: code:addons/pb_attendance_flow/static/src/xml/pb_attendance_flow.xml:0
+msgid "Recent imports"
+msgstr "Các lần nhập gần đây"
+
+#. module: pb_attendance_flow
+#. odoo-javascript
+#: code:addons/pb_attendance_flow/static/src/xml/pb_attendance_flow.xml:0
+msgid "The imports could not be listed."
+msgstr "Không tải được danh sách lần nhập."
+
+#. module: pb_attendance_flow
+#. odoo-javascript
+#: code:addons/pb_attendance_flow/static/src/xml/pb_attendance_flow.xml:0
+msgid "No imports yet."
+msgstr "Chưa có lần nhập nào."
+
+#. module: pb_attendance_flow
+#. odoo-javascript
+#: code:addons/pb_attendance_flow/static/src/xml/pb_attendance_flow.xml:0
+msgid "Saved"
+msgstr "Đã lưu"
+
+#. module: pb_attendance_flow
+#. odoo-javascript
+#: code:addons/pb_attendance_flow/static/src/xml/pb_attendance_flow.xml:0
+msgid "Added"
+msgstr "Đã thêm"
+
+#. module: pb_attendance_flow
+#. odoo-javascript
+#: code:addons/pb_attendance_flow/static/src/xml/pb_attendance_flow.xml:0
+msgid "Clock records"
+msgstr "Bản ghi chấm công"
+
+#. module: pb_attendance_flow
+#. odoo-javascript
+#: code:addons/pb_attendance_flow/static/src/xml/pb_attendance_flow.xml:0
+msgid "Days"
+msgstr "Ngày"
+
+#. module: pb_attendance_flow
+#. odoo-javascript
+#: code:addons/pb_attendance_flow/static/src/xml/pb_attendance_flow.xml:0
+msgid "Skipped"
+msgstr "Bỏ qua"
+
+#. module: pb_attendance_flow
+#. odoo-javascript
+#: code:addons/pb_attendance_flow/static/src/xml/pb_attendance_flow.xml:0
+msgid "Undo this import"
+msgstr "Hoàn tác lần nhập này"
+
+#. module: pb_attendance_flow
+#. odoo-javascript
+#: code:addons/pb_attendance_flow/static/src/xml/pb_attendance_flow.xml:0
+msgid "Undo this import?"
+msgstr "Hoàn tác lần nhập này?"
+
+#. module: pb_attendance_flow
+#. odoo-javascript
+#: code:addons/pb_attendance_flow/static/src/xml/pb_attendance_flow.xml:0
+msgid "Keep it"
+msgstr "Giữ lại"
+
+#. module: pb_attendance_flow
+#. odoo-javascript
+#: code:addons/pb_attendance_flow/static/src/xml/pb_attendance_flow.xml:0
+msgid "Yes, undo it"
+msgstr "Có, hoàn tác"
+
+#. module: pb_attendance_flow
+#. odoo-javascript
+#: code:addons/pb_attendance_flow/static/src/xml/pb_attendance_flow.xml:0
+msgid "OK"
+msgstr "Đồng ý"
+
+#. module: pb_attendance_flow
+#. odoo-javascript
+#: code:addons/pb_attendance_flow/static/src/xml/pb_attendance_flow.xml:0
+msgid "This import was undone"
+msgstr "Lần nhập này đã được hoàn tác"
+
+#. module: pb_attendance_flow
+#. odoo-javascript
+#: code:addons/pb_attendance_flow/static/src/js/pb_attendance_flow.js:0
+msgid "Only the first %(n)s people are shown. %(m)s more to fix are not in this list. Pick a department to see the rest."
+msgstr "Chỉ hiện %(n)s người đầu tiên. Còn %(m)s mục cần sửa không có trong danh sách này. Hãy chọn một phòng ban để xem những người còn lại."
+
+#. module: pb_attendance_flow
+#. odoo-javascript
+#: code:addons/pb_attendance_flow/static/src/xml/pb_attendance_flow.xml:0
+msgid "Imports from before this list began cannot be undone."
+msgstr "Các lần nhập trước khi có danh sách này không hoàn tác được."
+
+#. module: pb_attendance_flow
+#. odoo-javascript
+#: code:addons/pb_attendance_flow/static/src/xml/pb_attendance_flow.xml:0
+msgid "clock records added"
+msgstr "bản ghi chấm công đã được thêm"
+
+#. module: pb_attendance_flow
+#. odoo-python
+#: code:addons/pb_attendance_flow/models/attendance_import_batch.py:0
+msgid "Pay for %(days)s is already confirmed or paid. This import cannot be undone here."
+msgstr "Lương của %(days)s đã được xác nhận hoặc đã trả. Không thể hoàn tác lần nhập này ở đây."
+
+#. module: pb_attendance_flow
+#. odoo-python
+#: code:addons/pb_attendance_flow/models/attendance_import_batch.py:0
+msgid "This import cannot be undone: %(days)s is closed. Reopen it on the Close screen first."
+msgstr "Không hoàn tác được lần nhập này: %(days)s đã chốt. Hãy mở lại ngày đó ở màn hình Chốt kỳ trước."
+
+#. module: pb_attendance_flow
+#. odoo-python
+#: code:addons/pb_attendance_flow/models/attendance_import_batch.py:0
+msgid "This import cannot be undone: the clock record of %(name)s on %(day)s cannot be put back, because that day has changed since."
+msgstr "Không hoàn tác được lần nhập này: không thể trả lại bản ghi chấm công của %(name)s ngày %(day)s, vì ngày đó đã thay đổi từ sau lần nhập."
+
+#. module: pb_attendance_flow
+#. odoo-python
+#: code:addons/pb_attendance_flow/models/attendance_import_batch.py:0
+msgid "a person"
+msgstr "một người"
+
+#. module: pb_attendance_flow
+#. odoo-python
+#: code:addons/pb_attendance_flow/models/attendance_import_batch.py:0
+msgid "%(first)s and %(last)s"
+msgstr "%(first)s và %(last)s"
+
+#. module: pb_attendance_flow
+#. odoo-python
+#: code:addons/pb_attendance_flow/models/attendance_import_batch.py:0
+msgid "1 was deleted since and stays deleted."
+msgstr "1 bản ghi đã bị xoá từ sau lần nhập và vẫn bị xoá."
+
+#. module: pb_attendance_flow
+#. odoo-python
+#: code:addons/pb_attendance_flow/models/attendance_import_batch.py:0
+msgid "%s were deleted since and stay deleted."
+msgstr "%s bản ghi đã bị xoá từ sau lần nhập và vẫn bị xoá."
+
+#. module: pb_attendance_flow
+#. odoo-python
+#: code:addons/pb_attendance_flow/models/attendance_import_batch.py:0
+msgid "Pay for %s must be calculated again."
+msgstr "Lương của %s phải được tính lại."

@@ -1,0 +1,811 @@
+<meta charset="utf-8">
+<title>Settings In Place</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Manrope:wght@600;700;800&display=swap">
+<style>
+/* Layout: dark bar to pick which Settings page; ONE guided studio frame (steps | one decision | where it shows); short notes under it. */
+:root{
+  --bg:#F5F4FA; --bg2:#FAF9FD; --card:#FFFFFF; --ink:#1C1A2E; --muted:#5F5B78; --faint:#8E8AA6; --line:#E4E1F2;
+  --p:#5A4BB0; --p-dark:#43378A; --p-soft:#EEEBFA; --on-p:#FFFFFF;
+  --ok:#1F7A4D; --ok-soft:#E5F4EC; --warn:#B4541A; --warn-soft:#FDEFE4; --off:#77738F; --off-soft:#EFEEF5;
+  --bar:#211D3A; --bar-ink:#E9E6F7; --bar-muted:#A9A4C8;
+  --night:#211D3A; --night2:#2F2A52; --night-ink:#ECEAF6; --night-muted:#B3AED2;
+  --shadow:0 18px 44px rgba(40,30,90,.16);
+  --body:"Inter",system-ui,-apple-system,"Segoe UI",sans-serif; --head:"Manrope","Inter",system-ui,sans-serif;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#14121F; --bg2:#191627; --card:#1E1B2E; --ink:#ECEAF6; --muted:#B1ADC9; --faint:#8783A1; --line:#34304A;
+  --p:#9D8FF0; --p-dark:#C3B9FA; --p-soft:#2C2748; --on-p:#16132A;
+  --ok:#6FD3A0; --ok-soft:#16301F; --warn:#F0A070; --warn-soft:#3A2416; --off:#9A96B4; --off-soft:#27243A;
+  --bar:#0E0C18; --bar-ink:#E9E6F7; --bar-muted:#9A95B8;
+  --night:#0E0C18; --night2:#262140; --night-ink:#ECEAF6; --night-muted:#A9A4C8;
+  --shadow:0 18px 44px rgba(0,0,0,.55); color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#14121F; --bg2:#191627; --card:#1E1B2E; --ink:#ECEAF6; --muted:#B1ADC9; --faint:#8783A1; --line:#34304A;
+  --p:#9D8FF0; --p-dark:#C3B9FA; --p-soft:#2C2748; --on-p:#16132A;
+  --ok:#6FD3A0; --ok-soft:#16301F; --warn:#F0A070; --warn-soft:#3A2416; --off:#9A96B4; --off-soft:#27243A;
+  --bar:#0E0C18; --bar-ink:#E9E6F7; --bar-muted:#9A95B8;
+  --night:#0E0C18; --night2:#262140; --night-ink:#ECEAF6; --night-muted:#A9A4C8;
+  --shadow:0 18px 44px rgba(0,0,0,.55); color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font:14px/1.5 var(--body)}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;padding:0;text-align:left}
+input{font:inherit;color:inherit}
+button:focus-visible,input:focus-visible{outline:2px solid var(--p);outline-offset:2px}
+.ic{width:16px;height:16px;flex:none;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+h1,h2,h3,h4{font-family:var(--head);margin:0;text-wrap:balance}
+p{margin:0}
+small{font-size:12.5px;color:var(--muted)}
+.wrap{max-width:1240px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+
+.bar{background:var(--bar);color:var(--bar-ink);position:sticky;top:env(safe-area-inset-top,0px);z-index:30}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:40;background:var(--bar)}
+.bar .wrap{display:flex;gap:14px;align-items:center;padding-block:10px;flex-wrap:wrap}
+.bar h1{font-size:15px;font-weight:700;margin-right:auto;white-space:nowrap}
+.tabs{display:flex;gap:4px;overflow-x:auto;max-width:100%}
+.tabs button{padding:7px 12px;border-radius:99px;font-size:13px;font-weight:500;color:var(--bar-muted);white-space:nowrap}
+.tabs button:hover{color:var(--bar-ink)}
+.tabs button.on{background:#5A4BB0;color:#fff}
+.tabs .sep{width:1px;background:#3D3768;margin:4px 6px}
+
+.intro{padding-block:20px 14px;display:flex;gap:16px;align-items:flex-end;flex-wrap:wrap}
+.intro>div{flex:1 1 460px;min-width:0}
+.intro h2{font-size:25px;font-weight:800;letter-spacing:-.01em}
+.intro p{margin-top:6px;color:var(--muted);max-width:70ch;font-size:15px}
+.try{display:inline-flex;gap:8px;align-items:center;margin-top:10px;padding:7px 12px;border-radius:10px;background:var(--p-soft);color:var(--p-dark);font-size:13px;font-weight:500}
+
+.eyebrow{font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--p)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px}
+.btn{display:inline-flex;align-items:center;gap:8px;padding:9px 14px;border-radius:10px;font-weight:600;font-size:13.5px;white-space:nowrap}
+.btn.solid{background:var(--p);color:var(--on-p)}
+.btn.solid:hover{background:var(--p-dark)}
+.btn.solid[disabled]{opacity:.45;cursor:not-allowed}
+.btn.ghost{border:1px solid var(--line);color:var(--p-dark);background:var(--card)}
+.btn.ghost:hover{background:var(--p-soft)}
+.btn.sm{padding:5px 10px;font-size:12.5px}
+.badge{display:grid;place-items:center;width:34px;height:34px;border-radius:10px;background:var(--p-soft);color:var(--p);flex:none}
+.pill{display:inline-flex;align-items:center;gap:6px;padding:2px 9px;border-radius:99px;font-size:11.5px;font-weight:700;white-space:nowrap}
+.pill::before{content:"";width:7px;height:7px;border-radius:50%;background:currentColor}
+.pill.ok{background:var(--ok-soft);color:var(--ok)}
+.pill.warn,.pill.need{background:var(--warn-soft);color:var(--warn)}
+.pill.def{background:var(--off-soft);color:var(--off)}
+
+.frame{border:1px solid var(--line);border-radius:16px;background:var(--bg2);overflow:hidden;box-shadow:var(--shadow)}
+.ftop{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:10px 16px;background:var(--card);border-bottom:1px solid var(--line)}
+.crumb{color:var(--muted);font-size:13px;margin-right:auto;display:flex;gap:6px;align-items:center}
+.crumb b{color:var(--ink)}
+.seg{display:flex;padding:3px;border-radius:10px;background:var(--off-soft)}
+.seg button{padding:6px 12px;border-radius:8px;font-size:13px;font-weight:600;color:var(--muted);white-space:nowrap}
+.seg button.on{background:var(--card);color:var(--p-dark);box-shadow:0 1px 4px rgba(40,30,90,.14)}
+.prog{display:flex;align-items:center;gap:10px;font-size:13px;font-weight:600;white-space:nowrap}
+.pbar{display:block;width:110px;height:6px;border-radius:9px;background:var(--line);overflow:hidden}
+.pbar i{display:block;height:100%;background:var(--p);border-radius:9px;transition:width .35s}
+
+.studio{display:grid;grid-template-columns:240px minmax(0,1fr) 300px;gap:20px;padding:20px 16px;min-height:640px}
+.rail{display:flex;flex-direction:column;gap:2px;min-width:0}
+.find{display:flex;align-items:center;gap:8px;padding:7px 10px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--muted);margin-bottom:8px}
+.find input{border:0;background:none;flex:1;min-width:0;outline:0;font-size:13px}
+.find:focus-within{border-color:var(--p);box-shadow:0 0 0 3px var(--p-soft)}
+.rg{font-size:10.5px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--faint);margin:12px 8px 4px;display:flex;justify-content:space-between;gap:8px}
+.rg:first-of-type{margin-top:2px}
+.step{display:flex;gap:10px;align-items:center;padding:7px 8px;border-radius:12px;width:100%}
+.step:hover{background:var(--p-soft)}
+.step.cur{background:var(--card);box-shadow:0 2px 10px rgba(40,30,90,.10)}
+.step .num{display:grid;place-items:center;width:24px;height:24px;border-radius:50%;background:var(--off-soft);color:var(--muted);font-size:11.5px;font-weight:700;font-style:normal;flex:none}
+.step .num .ic{width:13px;height:13px}
+.step.cur .num{background:var(--p);color:var(--on-p)}
+.step.done .num{background:var(--ok-soft);color:var(--ok)}
+.step.warn .num{background:var(--warn-soft);color:var(--warn)}
+.step span{display:flex;flex-direction:column;min-width:0}
+.step b{font-size:13.5px;font-weight:600}
+.step small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.step.need small,.step.warn small{color:var(--warn)}
+.step.done small{color:var(--ok)}
+.more{font-size:12.5px;font-weight:600;color:var(--p);padding:6px 8px}
+.nohit{padding:8px;color:var(--muted);font-size:13px}
+
+.mid{min-width:0;display:flex;flex-direction:column;gap:10px}
+.mid h3{font-size:24px;font-weight:800;letter-spacing:-.01em}
+.mid .lead{color:var(--muted);max-width:58ch}
+.panel{padding:18px;margin-top:6px;display:flex;flex-direction:column;gap:16px}
+.navrow{display:flex;justify-content:flex-end;align-items:center;gap:10px;margin-top:6px;flex-wrap:wrap}
+.navrow small{margin-right:auto}
+.saved{display:inline-flex;gap:6px;align-items:center;color:var(--ok);font-size:12.5px;font-weight:600;opacity:0;transition:opacity .2s}
+.saved.on{opacity:1}
+
+.fld{display:flex;flex-direction:column;gap:6px;min-width:0}
+.fld>span{font-size:12.5px;font-weight:600;color:var(--muted)}
+.fld input{padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--card);width:100%}
+.picks{display:flex;gap:8px;flex-wrap:wrap}
+.pick{padding:9px 12px;border:1px solid var(--line);border-radius:10px;background:var(--card);font-weight:500;font-size:13.5px}
+.pick:hover{border-color:var(--p)}
+.pick.on{border-color:var(--p);background:var(--p-soft);color:var(--p-dark);font-weight:600}
+.pick em{font-style:normal;font-size:10.5px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--ok);margin-left:6px}
+.fld.sw{flex-direction:row;align-items:center;justify-content:space-between;gap:12px}
+.fld.sw>span{display:flex;flex-direction:column;color:var(--ink);font-size:13.5px}
+.fld.sw small{font-weight:400}
+.switch{width:40px;height:23px;border-radius:99px;background:var(--line);position:relative;flex:none;transition:background .2s}
+.switch::after{content:"";position:absolute;top:3px;left:3px;width:17px;height:17px;border-radius:50%;background:var(--card);transition:transform .2s;box-shadow:0 1px 3px rgba(0,0,0,.25)}
+.switch.on{background:var(--p)}
+.switch.on::after{transform:translateX(17px)}
+.testrow{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.testout{font-size:12.5px;color:var(--muted);min-width:0}
+.problem{display:flex;gap:8px;padding:10px 12px;border-radius:10px;background:var(--warn-soft);color:var(--warn);font-size:13px;font-weight:500}
+
+/* a step that is its own full screen */
+.facts{display:flex;flex-direction:column}
+.fact{display:flex;justify-content:space-between;gap:12px;padding:10px 0;border-top:1px solid var(--line);font-size:13.5px}
+.fact:first-child{border-top:0;padding-top:0}
+.fact span{color:var(--muted)}
+.fact b{text-align:right;overflow-wrap:anywhere}
+.opens{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.opens small{flex:1 1 200px}
+
+/* overview + finish */
+.glance{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.gl{padding:14px;display:flex;flex-direction:column;gap:2px}
+.gl b{font-family:var(--head);font-size:24px;font-variant-numeric:tabular-nums}
+.gl.w b{color:var(--warn)}
+.areas{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:10px}
+.area{display:flex;gap:10px;align-items:center;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:var(--card)}
+.area:hover{border-color:var(--p)}
+.area span{display:flex;flex-direction:column;min-width:0}
+.area b{font-size:13.5px}
+.mini{width:34px;height:34px;flex:none}
+.checks .chk{display:flex;align-items:center;gap:12px;padding:10px 14px;border-top:1px solid var(--line)}
+.checks .chk:first-child{border-top:0}
+.chk>div{display:flex;flex-direction:column;min-width:0;flex:1}
+.link{color:var(--p);font-weight:600;font-size:13px}
+.livecard{padding:26px;display:flex;flex-direction:column;gap:12px;align-items:flex-start}
+.livecard>.badge{background:var(--ok-soft);color:var(--ok)}
+
+/* right column */
+.side{display:flex;flex-direction:column;gap:14px;min-width:0}
+.sofar{padding:16px;display:flex;flex-direction:column;gap:12px}
+.sf-top{display:flex;gap:12px;align-items:center}
+.sf-top div{display:flex;flex-direction:column;min-width:0}
+.sf-top b{font-family:var(--head);font-size:16px;overflow-wrap:anywhere}
+.ring{width:48px;height:48px;flex:none}
+.ring .rt{fill:none;stroke:var(--line);stroke-width:5}
+.ring .rv{fill:none;stroke:var(--ok);stroke-width:5;stroke-linecap:round;transition:stroke-dasharray .4s}
+.ready{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:7px;font-size:13px}
+.ready li{display:flex;gap:8px;align-items:center;color:var(--muted)}
+.ready li.y{color:var(--ink)}
+.ready li.y .ic{color:var(--ok)}
+.ready li.w{color:var(--warn)}
+.night{background:var(--night);color:var(--night-ink);border-radius:14px;padding:16px;display:flex;flex-direction:column;gap:10px}
+.night .eyebrow{color:var(--night-muted)}
+.night p,.night small{color:var(--night-muted);font-size:12.5px}
+.used{display:flex;gap:6px;flex-wrap:wrap}
+.used span{padding:3px 9px;border-radius:99px;background:var(--night2);color:var(--night-ink);font-size:12px}
+.pv{background:var(--night2);border-radius:10px;padding:12px;display:flex;gap:10px;align-items:center;min-width:0}
+.pv.col{flex-direction:column;align-items:flex-start;gap:5px}
+.pv b{overflow-wrap:anywhere}
+.pv .logo{display:grid;place-items:center;width:36px;height:36px;border-radius:9px;background:#5A4BB0;color:#fff;font-weight:700;font-style:normal;flex:none}
+.pv .big{font-family:var(--head);font-size:22px;font-weight:800;font-variant-numeric:tabular-nums}
+.pv .q,.pv .a{padding:7px 10px;border-radius:10px;font-size:12.5px;max-width:92%}
+.pv .q{background:#5A4BB0;color:#fff;align-self:flex-end}
+.pv .a{background:var(--night);color:var(--night-ink)}
+.pv .row{display:flex;justify-content:space-between;gap:10px;width:100%;font-size:12.5px}
+.pv .row i{font-style:normal;color:#F0A070;font-weight:700}
+.pv .chip{padding:3px 8px;border-radius:7px;background:#5A4BB0;color:#fff;font-size:12px;font-weight:600}
+.pv .chip.off{background:var(--night);color:var(--night-muted)}
+
+/* decisions page */
+.dec{padding-block:4px 48px;display:flex;flex-direction:column;gap:16px}
+.tblwrap{overflow-x:auto;border-radius:14px;border:1px solid var(--line);background:var(--card)}
+table{border-collapse:collapse;width:100%;min-width:620px;font-size:13.5px}
+th,td{padding:10px 14px;text-align:left;border-top:1px solid var(--line);vertical-align:top}
+thead th{border-top:0;font-family:var(--head);font-size:13px}
+td .pill{margin-right:4px}
+.dec h3{font-size:17px;margin-top:6px}
+.plain{padding:16px}
+.plain ul,.plain ol{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:6px;max-width:80ch}
+.notes{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px;padding-block:18px 40px}
+.note{padding:14px}
+.note h4{font-size:13px;color:var(--p-dark);margin-bottom:4px}
+.note p{color:var(--muted);font-size:13.5px}
+
+.toast{position:fixed;left:50%;bottom:calc(18px + env(safe-area-inset-bottom,0px));transform:translate(-50%,20px);padding:9px 14px;border-radius:99px;background:var(--night);color:var(--night-ink);font-weight:600;font-size:13px;display:flex;gap:8px;align-items:center;opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;z-index:50;max-width:calc(100% - 32px)}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+.toast .ic{color:#6FD3A0}
+
+@media (max-width:1040px){
+  .studio{grid-template-columns:1fr}
+  .rail{flex-direction:row;overflow-x:auto;padding-bottom:4px;gap:4px}
+  .rg,.find,.more{display:none}
+  .step{width:auto;flex:none}
+  .step small{display:none}
+}
+@media (max-width:560px){.intro h2{font-size:21px}.mid h3{font-size:20px}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+/* ===== in place (2026-12-07) ===== */
+.newstrip{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:12px;padding:10px 12px;border-radius:12px;background:var(--p-soft);color:var(--p-dark);font-size:13px;font-weight:600}
+.newstrip .jump{padding:5px 10px;border-radius:99px;border:1px solid var(--p);background:var(--card);color:var(--p-dark);font-weight:600;font-size:12.5px}
+.newstrip .jump:hover{background:var(--p);color:var(--on-p)}
+.tag{display:inline-block;margin-left:6px;padding:1px 7px;border-radius:99px;background:var(--ok-soft);color:var(--ok);font-size:10.5px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;vertical-align:1px}
+.lst{display:flex;flex-direction:column;overflow-x:auto}
+.lh,.lr{display:grid;grid-template-columns:var(--cols);gap:12px;align-items:center;min-width:520px}
+.lh{padding:0 4px 8px;font-size:11.5px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--faint)}
+.lr{padding:8px 4px;border-top:1px solid var(--line)}
+.lr.off .cell-text input{color:var(--faint)}
+.lr input[type=text],.lr input[type=number],.lr select{width:100%;padding:7px 9px;border:1px solid transparent;border-radius:8px;background:transparent;font:inherit;color:var(--ink)}
+.lr input:hover,.lr select:hover{border-color:var(--line)}
+.lr input:focus,.lr select:focus{border-color:var(--p);background:var(--card);outline:none;box-shadow:0 0 0 3px var(--p-soft)}
+.lr .static{color:var(--muted);font-variant-numeric:tabular-nums;padding-left:9px}
+.lr input[type=number]{font-variant-numeric:tabular-nums;max-width:90px}
+.ladd{display:flex;gap:8px;padding:10px 4px 0;border-top:1px dashed var(--line);min-width:520px}
+.ladd input{flex:1;padding:8px 10px;border:1px dashed var(--line);border-radius:8px;background:var(--bg2);font:inherit;color:var(--ink)}
+.ladd input:focus{border-style:solid;border-color:var(--p);outline:none}
+.studio.wide{grid-template-columns:56px minmax(0,1fr)}
+.studio.wide.pinned{grid-template-columns:240px minmax(0,1fr)}
+.studio.wide:not(.pinned) .rail{position:relative;z-index:6;width:56px;align-self:start;border-radius:14px;transition:width .18s,box-shadow .18s}
+.studio.wide:not(.pinned) .rail:hover,.studio.wide:not(.pinned) .rail:focus-within{width:260px;background:var(--card);box-shadow:var(--shadow);padding:8px}
+.studio.wide:not(.pinned) .rail:not(:hover):not(:focus-within) :is(.step>span,.rg,.find,.more,.nohit){display:none}
+.studio.wide:not(.pinned) .rail:not(:hover):not(:focus-within) .step{justify-content:center;padding:8px 0}
+.pinrow{display:flex;justify-content:flex-end}
+.studio.wide:not(.pinned) .rail:not(:hover):not(:focus-within) .pinrow{justify-content:center}
+.pin{display:inline-flex;align-items:center;gap:6px;padding:5px 8px;border-radius:8px;color:var(--p-dark);font-size:12px;font-weight:600}
+.pin:hover{background:var(--p-soft)}
+.studio.wide:not(.pinned) .rail:not(:hover):not(:focus-within) .pin span{display:none}
+.studio:not(.wide) .pinrow{display:none}
+.widthnote{display:inline-flex;gap:6px;align-items:center;font-size:12px;color:var(--muted)}
+/* approval matrix inside the page */
+.amtbl{width:100%;border-collapse:collapse;min-width:620px;font-size:13.5px}
+.amtbl th{text-align:left;font-size:11.5px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--faint);padding:0 10px 8px}
+.amtbl td{padding:10px;border-top:1px solid var(--line);vertical-align:middle}
+.amtbl tr.row-btn{cursor:pointer}
+.amtbl tr.row-btn:hover td{background:var(--bg2)}
+.amtbl td.num{font-variant-numeric:tabular-nums;color:var(--muted)}
+.amwrap{overflow-x:auto;padding:12px}
+.ambuild{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:14px;align-items:start}
+.chain{display:flex;flex-direction:column;gap:10px;padding:14px}
+.link2{display:inline-flex;align-items:center;gap:6px;color:var(--p-dark);font-weight:600;font-size:13px;padding:4px 0}
+.cstep{display:grid;grid-template-columns:34px minmax(0,1fr) auto;gap:12px;align-items:center;padding:12px;border:1px solid var(--line);border-radius:12px;text-align:left;background:var(--card);width:100%}
+.cstep .n{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:var(--p-soft);color:var(--p-dark);font-weight:800;font-size:13px}
+.cstep b{display:block;font-size:13.5px}
+.cstep small{color:var(--muted);font-size:12.5px}
+.cstep.on{border-color:var(--p);box-shadow:0 0 0 3px var(--p-soft)}
+.cstep .cond{font-size:11.5px;font-weight:700;padding:2px 8px;border-radius:99px;background:var(--off-soft);color:var(--off);white-space:nowrap}
+.joiner{width:2px;height:12px;background:var(--line);margin-left:27px}
+.addstep{border:1px dashed var(--line);border-radius:12px;padding:10px;color:var(--p-dark);font-weight:600;font-size:13px;text-align:left}
+.addstep:hover{background:var(--p-soft)}
+.sidep{padding:14px;display:flex;flex-direction:column;gap:14px}
+.sidep h5{font-size:11.5px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--faint);margin:0}
+.sidep select,.sidep input{width:100%;padding:9px 11px;border:1px solid var(--line);border-radius:10px;background:var(--card);font:inherit;color:var(--ink)}
+@media (max-width:1240px){.ambuild{grid-template-columns:minmax(0,1fr)}}
+.studio.wide .side{display:none}
+.embed{display:flex;flex-direction:column;gap:12px}
+.ebar{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:baseline;justify-content:space-between}
+.ebar small{color:var(--muted)}
+.egrid{display:grid;grid-template-columns:200px minmax(0,1fr) 250px;gap:14px;align-items:start}
+.ecol{padding:12px;display:flex;flex-direction:column;gap:6px;min-width:0}
+.ecol h5{font-size:11.5px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--faint);margin:0 0 4px}
+.sch{display:flex;flex-direction:column;align-items:flex-start;gap:1px;text-align:left;padding:8px 10px;border-radius:10px;border:1px solid transparent;font-size:13.5px}
+.sch small{color:var(--muted);font-size:12px}
+.sch:hover{background:var(--bg2)}
+.sch.on{background:var(--p-soft);border-color:var(--p);color:var(--p-dark);font-weight:600}
+.rule{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 10px;padding:9px 10px;border-radius:10px;border:1px solid var(--line);text-align:left;background:var(--card)}
+.rule b{font-size:13.5px}
+.rule code{grid-column:1/-1;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12px;color:var(--muted);overflow-wrap:anywhere}
+.rule .amt{font-variant-numeric:tabular-nums;font-weight:700;font-size:13px}
+.rule.on{border-color:var(--p);box-shadow:0 0 0 3px var(--p-soft)}
+.redit{display:flex;flex-direction:column;gap:8px;padding:10px;border-radius:10px;background:var(--bg2);border:1px solid var(--line)}
+.redit label{font-size:12px;font-weight:600;color:var(--muted)}
+.redit input{width:100%;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--card);font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12.5px;color:var(--ink)}
+.slip{background:var(--night);color:var(--night-ink);border-radius:14px;padding:14px;display:flex;flex-direction:column;gap:6px;font-size:13px}
+.slip h5{color:var(--night-muted);font-size:11px;letter-spacing:.06em;text-transform:uppercase;margin:0}
+.slip .ln{display:flex;justify-content:space-between;gap:8px;font-variant-numeric:tabular-nums}
+.slip .ln span{color:var(--night-muted)}
+.slip .ln.hl{color:var(--night-ink);background:var(--night2);margin:0 -6px;padding:2px 6px;border-radius:6px}
+.slip .net{border-top:1px solid var(--night2);padding-top:8px;margin-top:4px;font-weight:800;font-size:15px}
+.slip small{color:var(--night-muted)}
+@media (max-width:1240px){.egrid{grid-template-columns:minmax(0,1fr)}.egrid .ecol.schemes{flex-direction:row;flex-wrap:wrap}}
+@media (max-width:1040px){.studio.wide{grid-template-columns:1fr}}
+</style>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<symbol id="i-building" viewBox="0 0 24 24"><path d="M6 22V4a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v18Z"/><path d="M6 12H4a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h2"/><path d="M18 9h2a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-2"/><path d="M10 6h4M10 10h4M10 14h4M10 18h4"/></symbol>
+<symbol id="i-calc" viewBox="0 0 24 24"><rect width="16" height="20" x="4" y="2" rx="2"/><path d="M8 6h8M16 14v4M16 10h.01M12 10h.01M8 10h.01M12 14h.01M8 14h.01M12 18h.01M8 18h.01"/></symbol>
+<symbol id="i-key" viewBox="0 0 24 24"><path d="M2 18v3c0 .6.4 1 1 1h4v-3h3v-3h2l1.4-1.4a6.5 6.5 0 1 0-4-4Z"/><circle cx="16.5" cy="7.5" r=".5"/></symbol>
+<symbol id="i-mail" viewBox="0 0 24 24"><rect width="20" height="16" x="2" y="4" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></symbol>
+<symbol id="i-sparkles" viewBox="0 0 24 24"><path d="M9.937 15.5A2 2 0 0 0 8.5 14.063l-6.135-1.582a.5.5 0 0 1 0-.962L8.5 9.936A2 2 0 0 0 9.937 8.5l1.582-6.135a.5.5 0 0 1 .963 0L14.063 8.5A2 2 0 0 0 15.5 9.937l6.135 1.581a.5.5 0 0 1 0 .964L15.5 14.063a2 2 0 0 0-1.437 1.437l-1.582 6.135a.5.5 0 0 1-.963 0z"/><path d="M20 3v4M22 5h-4"/></symbol>
+<symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></symbol>
+<symbol id="i-shield" viewBox="0 0 24 24"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/><path d="m9 12 2 2 4-4"/></symbol>
+<symbol id="i-plug" viewBox="0 0 24 24"><path d="M12 22v-5M9 8V2M15 8V2"/><path d="M18 8v5a4 4 0 0 1-4 4h-4a4 4 0 0 1-4-4V8Z"/></symbol>
+<symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></symbol>
+<symbol id="i-check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></symbol>
+<symbol id="i-alert" viewBox="0 0 24 24"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"/><path d="M12 9v4M12 17h.01"/></symbol>
+<symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></symbol>
+<symbol id="i-ext" viewBox="0 0 24 24"><path d="M15 3h6v6"/><path d="M10 14 21 3"/><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/></symbol>
+<symbol id="i-users" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></symbol>
+<symbol id="i-play" viewBox="0 0 24 24"><polygon points="6 3 20 12 6 21 6 3"/></symbol>
+<symbol id="i-hand" viewBox="0 0 24 24"><path d="M18 11V6a2 2 0 0 0-4 0v5"/><path d="M14 10V4a2 2 0 0 0-4 0v6"/><path d="M10 10.5V6a2 2 0 0 0-4 0v8"/><path d="M18 8a2 2 0 1 1 4 0v6a8 8 0 0 1-8 8h-2c-2.8 0-4.5-.86-5.99-2.34l-3.6-3.6a2 2 0 0 1 2.83-2.82L7 15"/></symbol>
+<symbol id="i-grid" viewBox="0 0 24 24"><rect width="7" height="7" x="3" y="3" rx="1"/><rect width="7" height="7" x="14" y="3" rx="1"/><rect width="7" height="7" x="14" y="14" rx="1"/><rect width="7" height="7" x="3" y="14" rx="1"/></symbol>
+<symbol id="i-flag" viewBox="0 0 24 24"><path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/><path d="M4 22v-7"/></symbol>
+<symbol id="i-file" viewBox="0 0 24 24"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4M10 9H8M16 13H8M16 17H8"/></symbol>
+<symbol id="i-workflow" viewBox="0 0 24 24"><rect width="8" height="8" x="3" y="3" rx="2"/><path d="M7 11v4a2 2 0 0 0 2 2h4"/><rect width="8" height="8" x="13" y="13" rx="2"/></symbol>
+<symbol id="i-briefcase" viewBox="0 0 24 24"><path d="M16 20V4a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/><rect width="20" height="14" x="2" y="6" rx="2"/></symbol>
+<symbol id="i-calendar" viewBox="0 0 24 24"><rect width="18" height="18" x="3" y="4" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></symbol>
+<symbol id="i-bank" viewBox="0 0 24 24"><path d="M3 22h18M6 18v-7M10 18v-7M14 18v-7M18 18v-7M12 2l9 5H3z"/></symbol>
+<symbol id="i-book" viewBox="0 0 24 24"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/></symbol>
+<symbol id="i-megaphone" viewBox="0 0 24 24"><path d="m3 11 18-5v12L3 14v-3z"/><path d="M11.6 16.8a3 3 0 1 1-5.8-1.6"/></symbol>
+<symbol id="i-target" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></symbol>
+<symbol id="i-msg" viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></symbol>
+</defs></svg>
+
+<div class="bar"><div class="wrap">
+  <h1>Settings in place</h1>
+  <div class="tabs" role="tablist" aria-label="Which settings page" id="tabs"></div>
+</div></div>
+
+<div class="wrap intro" id="intro"></div>
+
+<div class="wrap" id="studioWrap"><div class="frame">
+  <div class="ftop">
+    <span class="crumb" id="crumb"></span>
+    <div class="seg" role="group" aria-label="Moment">
+      <button type="button" data-mode="first">First time</button>
+      <button type="button" data-mode="later">Later on</button>
+    </div>
+    <span class="prog"><span id="pcount"></span><i class="pbar"><i id="pbar"></i></i></span>
+  </div>
+  <div class="studio">
+    <nav class="rail" id="rail" aria-label="Settings steps"></nav>
+    <div class="mid" id="mid"></div>
+    <aside class="side" id="side"></aside>
+  </div>
+</div></div>
+
+<div class="wrap notes" id="notes">
+  <div class="card note"><h4>First time</h4><p>Only the "needed first" steps are in the way. Everything else already works on a safe default and is folded away.</p></div>
+  <div class="card note"><h4>Later on</h4><p>Same screen, every step ticked, grouped by area. Type in "Find a setting" to jump. Changes save as you go.</p></div>
+  <div class="card note"><h4>Nothing opens elsewhere</h4><p>Small settings are fields. Lists are edited as rows. Big builders, like Formula Studio, open inside this page with the settings list still on the left.</p></div>
+  <div class="card note"><h4>One home for each setting</h4><p>A setting lives in one place only. The main Settings links to each area's own Settings instead of copying its cards.</p></div>
+</div>
+
+<section class="wrap dec" id="decisions" hidden></section>
+
+<div class="toast" id="toast" role="status"><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg><span id="toastTxt">Saved</span></div>
+
+<script>
+const $=(s,r=document)=>r.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const ic=n=>`<svg class="ic" aria-hidden="true"><use href="#i-${n}"/></svg>`;
+const T=(l,v)=>({t:'text',l,v}),P=(l,o,v=0,usual=-1)=>({t:'pick',l,o,v,usual}),W=(l,v,d)=>({t:'sw',l,v,d});
+/* step kinds: inline fields (f) or a full screen of its own (open + facts) */
+const S=(k,n,ic,o)=>({k,n,ic,...o});
+
+/* ===== Sample data only (Lotus Trading Co.). Areas and cards follow the owner's 2026-12-06 decisions. ===== */
+const PAGES={
+ main:{name:'Settings',crumb:'Settings',title:'Main Settings',
+  lead:'Only what affects the whole workspace. Each area keeps its own settings in its own menu.',
+  groups:[
+   ['Company',[
+    S('company','Your company','building',{req:1,q:'What is your company called?',lead:'Heads every payslip, letter and the sign-in page.',used:['Payslips','Letters','Sign-in page'],
+      f:[T('Company name','Lotus Trading Co.'),T('Tax number','0312 456 789'),P('Logo',['Use our initials','Upload a logo'])]}),
+    S('group','Group and exchange rates','grid',{q:'Your companies and their money',lead:'Only needed when you run more than one company.',used:['Insights','Group totals'],
+      facts:[['Companies','2'],['Group currency','USD'],['Rates last updated','1 Dec 2026']],open:['Open Your group','Open Exchange rates']}),
+    S('tenants','Companies and tenants','building',{q:'Companies on this platform',lead:'For platform administrators only.',used:['Sign-in page'],admin:1,
+      facts:[['Companies','2'],['Tenants','1']],open:['Open Companies']})]],
+   ['Access',[
+    S('access','Who can do what','key',{req:1,q:'Who runs this workspace?',lead:'One main administrator is enough to begin.',used:['Every menu','Access'],
+      facts:[['Main administrator','Linh Tran'],['Roles in use','6'],['Covering for someone','1 active']],open:['Open Access and delegation']}),
+    S('leftmenu','The left menu','grid',{q:'What the left menu shows',lead:'Who sees each entry, and in what order.',used:['Left menu'],facts:[['Entries shown','14'],['Hidden for staff','5']],open:['Open The left menu']}),
+    S('vendors','Vendors','briefcase',{q:'Your agencies and suppliers',lead:'Who you use and who here looks after them.',used:['Hiring','Learning'],facts:[['Vendors','7'],['Without an owner','1']],open:['Open Vendors']})]],
+   ['Payroll',[
+    S('formula','Pay schemes','calc',{req:1,inplace:'builder',embed:'formula',q:'How is pay worked out?',lead:'Your pay schemes. Pick one, then change any line. A live payslip shows the result as you type.',used:['Pay runs','Payslips','Add employee'],
+      facts:[['Active schemes','3'],['Countries','Vietnam, Indonesia'],['Last changed','2 Dec by Minh Pham']]}),
+    S('review','Pay run review','flag',{q:'When should a payslip be checked?',lead:'A payslip is marked "Need review" when take-home pay moves this much.',used:['Pay run review step','Pay run › Payslips'],
+      f:[P('Mark for review when take-home pay changes by more than',['10%','20%','30%','50%','Never'],2,2)]}),
+    S('attappr','Attendance approvals','calendar',{q:'Which hours does pay read?',lead:'Hours, worked days and overtime for each pay run.',used:['Pay runs','Timesheets'],
+      f:[W('Pay reads approved weeks only',true,'Unapproved weeks are left out'),W('Stop a pay run while weeks wait',false,'The run cannot start until every week is approved')]})]],
+   ['Workflows',[
+    S('matrix','Approval matrix','shield',{req:1,inplace:'builder',embed:'matrix',q:'Who signs off what?',lead:'Pick a process, then change who approves each step. One approver per process is the usual start.',used:['Pay run board','Leave','Updates'],
+      facts:[['Processes with sign-off','9'],['Pay run approver','Linh Tran']]}),
+    S('wfstudio','Workflow Studio','workflow',{q:'Your own processes',lead:'Build, try and run steps, forms and tasks.',used:['My tasks'],facts:[['Live workflows','3'],['Drafts','1']],open:['Open Workflow Studio']})]],
+   ['Connect',[
+    S('integ','Integrations','plug',{q:'Bring data from another system',lead:'All optional. Add any time.',used:['Import','People'],facts:[['Connected','Zoho People'],['Last pull','2 hours ago']],open:['Open Integrations']}),
+    S('mapping','Mapping','workflow',{q:'Where incoming data lands',lead:'Wires each source onto your pay schemes.',used:['Pay runs'],facts:[['Fields mapped','48'],['Not mapped','3']],open:['Open Mapping']}),
+    S('sso','Zoho single sign-on','key',{q:'Sign in with Zoho?',lead:'People use their Zoho account instead of a password.',used:['Sign-in page'],
+      f:[W('Zoho sign-in is on',false,'Adds a "Sign in with Zoho" button'),T('Client ID','')]})]],
+   ['System',[
+    S('email','Outgoing email','mail',{q:'Which address sends your emails?',lead:'Works already. Change it to use your own address.',used:['Welcome links','Payslip emails','Password resets'],test:'Send a test email',warn:'Last email failed yesterday',
+      f:[P('Send with',["Payobook's mail",'Our own mail server'],1,0),T('Emails come from','hr@lotustrading.example')]}),
+    S('payai','PayAI','sparkles',{q:'What may PayAI do for people?',lead:'People ask in words. PayAI answers and can act.',used:['Ask PayAI button','Field help'],test:'Ask a test question',
+      f:[W('PayAI is on',true,'Shows the Ask PayAI button on every screen'),P('PayAI may',['Only look','Look and prepare','Look, prepare and decide'],1,1)]}),
+    S('newcfg','Build a pay scheme','sparkles',{q:'Start a pay scheme step by step',lead:'Six steps with a live view of one person\'s pay.',used:['Formula Studio'],facts:[['Half-finished','1 draft']],open:['Start a new pay scheme']}),
+    S('branding','Branding','layers',{inplace:'fields',q:'How should the product look?',lead:'Name and colour on every screen.',used:['Every screen','Sign-in page'],admin:1,
+      f:[T('Product name','Payobook'),P('Main colour',['Indigo','Teal','Slate'])]}),
+    S('forms','Form builder','file',{q:'Your own fields',lead:'Extra fields on record screens, and the staff profile page.',used:['Employee record','My Payobook'],facts:[['Custom fields','11'],['Profile sections','5']],open:['Open Form builder','Open My Payobook page']}),
+    S('demo','Demo data','grid',{q:'Show example people?',lead:'Five demo people to try things on. Remove any time.',used:['Every menu'],f:[W('Demo people are in',false,'Marked DEMO everywhere')]}),
+    S('about','About Payobook','book',{q:'Your plan and release',lead:'What is new, what you pay, and support access.',used:['Billing'],facts:[['Plan','Growth, up to 100 people'],['Support access','Off']],open:["Open What's new",'Open Plan and usage','Open Support access']})]]
+  ]},
+ people:{name:'People',crumb:'People › Settings',title:'People › Settings',lead:'Records, letters, jobs and pay ranges.',
+  groups:[['Jobs and pay',[
+    S('jobs','Job structure','briefcase',{req:1,inplace:'list',q:'Which jobs and levels exist?',lead:'Every person and every role points at one. Rename, re-level or add a job right here.',used:['Add employee','Hiring roles','Org chart'],facts:[['Jobs','6'],['Levels','5']],
+      list:{cols:[{l:'Job',k:'n',t:'text'},{l:'Level',k:'lv',t:'sel',o:['L1 Staff','L2 Senior','L3 Lead','L4 Manager','L5 Director']},{l:'People',k:'pp',t:'static'},{l:'Hiring now',k:'on',t:'sw'}],
+        rows:[{n:'Sales associate',lv:0,pp:86,on:true},{n:'Store manager',lv:3,pp:12,on:false},{n:'Payroll specialist',lv:1,pp:3,on:false},{n:'HR officer',lv:1,pp:4,on:true},{n:'Accountant',lv:1,pp:5,on:false},{n:'Operations director',lv:4,pp:1,on:false}],
+        add:'Add a job, for example "Warehouse lead"',blank:{lv:0,pp:0,on:false},line:r=>r.length+' jobs · 5 levels'}}),
+    S('scales','Pay scales','layers',{q:'Grades and steps',lead:'Only if you pay by grade.',used:['Contracts'],facts:[['Scales','1'],['Grades','6']],open:['Open Pay scales']}),
+    S('bands','Pay bands','bank',{q:'Salary ranges by level',lead:'Shows when an offer is outside the range.',used:['Offers','Contracts'],facts:[['Bands','5']],open:['Open Pay bands']})]],
+   ['Employee lifecycle',[
+    S('docs','Documents','file',{req:1,q:'Your letters and certificates',lead:'Wording, languages and page design.',used:['Offers','Contracts','Exits'],facts:[['Letters','9'],['Languages','English, Vietnamese']],open:['Open Documents']}),
+    S('checklists','Journey checklists','flag',{q:'Joiner, mover and leaver steps',lead:'The list each journey starts with.',used:['Joiners','Exits'],facts:[['Checklists','4']],open:['Open Journey checklists']}),
+    S('journeys','Journeys','flag',{q:'Joining, leaving and probation steps',lead:'Each person\'s steps, with a date and a name on each.',used:['People','Joiners','Exits'],isNew:1,facts:[['Running now','12'],['Late steps','2']],open:['Open Journeys']}),
+    S('askhr','Ask HR','msg',{q:'Who answers staff questions?',lead:'New questions from staff go here first.',used:['My Payobook › Ask HR','HR queue'],isNew:1,
+      f:[P('New questions go to',['The HR team queue','One named person'],0,0),T('Named person (if chosen)','')]})]]]},
+ hiring:{name:'Hiring',crumb:'Hiring › Settings',title:'Hiring › Settings',lead:'Everything a role, a candidate and a panel needs.',
+  groups:[['Recruitment',[
+    S('hsetup','Hiring set-up','briefcase',{req:1,q:'How do you hire?',lead:'Stages, emails and switches for every role.',used:['Roles','Applicants board'],facts:[['Stages','6'],['Candidate emails','On']],open:['Open Hiring set-up']}),
+    S('hforms','Application forms','file',{q:'What candidates answer',lead:'Per role, in three languages.',used:['Job boards','Apply page'],facts:[['Forms','3']],open:['Open Application forms']}),
+    S('hcountries','Countries','grid',{req:1,q:'Who looks after hiring where?',lead:'One owner per country.',used:['Roles','Offers'],facts:[['Vietnam','Linh Tran'],['Indonesia','Not set']],open:['Open Countries']})]],
+   ['Assessment and offers',[
+    S('hscore','What a panel scores on','target',{q:'What interviewers score',lead:'Five lines, one to five each.',used:['Interviews'],facts:[['Lines','5']],open:['Open the scoring lines']}),
+    S('hbgv','What a background check covers','shield',{q:'Checks before an offer',lead:'Each must be answered before an offer is drafted.',used:['Offers'],facts:[['Checks','4']],open:['Open the checks']}),
+    S('hdocs','What a joiner is asked for','file',{q:'Papers a joiner sends',lead:'Shown on the candidate\'s own page.',used:['Joining page'],facts:[['Items','7']],open:['Open the list']})]]]},
+ payroll:{name:'Payroll',crumb:'Payroll › Settings',title:'Payroll › Settings',lead:'How pay leaves the company and what the law takes.',
+  groups:[['Payment and statutory rules',[
+    S('banks','Bank layouts','bank',{req:1,q:'Which bank pays your people?',lead:'The payment file your bank takes.',used:['Pay run › Pay','Bank files'],facts:[['Layouts in use','Vietcombank'],['Own copies','1']],open:['Open Bank layouts']}),
+    S('statutory','Insurance and tax','shield',{req:1,q:'Insurance and tax tables',lead:'Ready-made for each country. Check the rates.',used:['Payslips','Statutory reports'],facts:[['Vietnam','2026 rates'],['Indonesia','2026 rates']],open:['Open Insurance and tax']})]]]},
+ workforce:{name:'Workforce',crumb:'Workforce › Settings',title:'Workforce › Settings',lead:'Weeks, shifts, leave and time clocks.',
+  groups:[['Guided setup',[
+    S('wfsetup','Workforce setup','calendar',{req:1,q:'Shifts and working weeks',lead:'Seven steps, in order.',used:['Schedules','Pay runs'],facts:[['Shifts','3'],['Steps done','7 of 7']],open:['Open Workforce setup']})]],
+   ['Leave and devices',[
+    S('leave','Kinds of leave','calendar',{req:1,inplace:'list',q:'Which kinds of leave?',lead:'Vietnam\'s kinds are ready-made. Switch one off, change its days, or add your own.',used:['Leave requests','Payslips'],facts:[['Kinds on','6']],
+      list:{cols:[{l:'Kind',k:'n',t:'text'},{l:'Days a year',k:'d',t:'num'},{l:'Paid',k:'p',t:'sw'},{l:'On',k:'on',t:'sw'}],
+        rows:[{n:'Annual leave',d:'12',p:true,on:true},{n:'Sick leave',d:'30',p:true,on:true},{n:'Wedding leave',d:'3',p:true,on:true},{n:'Bereavement leave',d:'3',p:true,on:true},{n:'Maternity leave',d:'180',p:true,on:true},{n:'Unpaid leave',d:'',p:false,on:true},{n:'Birthday day off',d:'1',p:true,on:false}],
+        add:'Add a kind, for example "Study leave"',blank:{d:'',p:true,on:true},line:r=>r.filter(x=>x.on).length+' kinds on'}}),
+    S('clocks','Attendance connectors','clock',{q:'Office time clocks',lead:'Connect an office PC to upload clock-ins.',used:['Attendance'],facts:[['Connected','None']],open:['Open Attendance connectors']}),
+    S('ess','Employee self-service','users',{q:'What can staff do from their own page?',lead:'Both are per company.',used:['My Payobook','Attendance'],isNew:1,
+      f:[W('Clock in and out',true,'From phone or computer'),W('Record project time',false,'Hours against projects each week')]})]],
+   ['Overtime rules',[
+    S('ot','Overtime ceilings','clock',{q:'How much overtime is allowed?',lead:'The law sets a cap. You can set a lower one.',used:['Schedules','Pay runs'],
+      f:[P('Most overtime in a month',['20 hours','30 hours','40 hours (legal cap)'],2,2),P('Most in a year',['200 hours','300 hours (legal cap)'],1,1)]})]]]},
+ talent:{name:'Talent',crumb:'Talent › Settings',title:'Talent › Settings',lead:'Goals, reviews and surveys.',
+  groups:[['Performance',[
+    S('goalyears','Goal years','calendar',{req:1,q:'When does a goal year run?',lead:'Most companies use the calendar year.',used:['Goals','Reviews'],facts:[['Current','2026']],open:['Open Goal years']}),
+    S('goaltpl','Goal templates','target',{q:'Starting goals',lead:'New goal sheets start with these.',used:['Goals'],facts:[['Templates','3']],open:['Open Goal templates']}),
+    S('reviews','Review forms','file',{q:'What the year-end review asks',lead:'Goals score, a few skills, and how the result is worked out.',used:['Reviews'],facts:[['Forms','1']],open:['Open Review forms']})]],
+   ['Employee voice',[
+    S('voicelib','Survey question library','msg',{q:'Ready-made survey questions',lead:'Switch off, reword or add your own.',used:['Surveys'],facts:[['Questions on','42']],open:['Open Question library']})]]]},
+ learning:{name:'Learning',crumb:'Learning › Settings',title:'Learning › Settings',lead:'Packs, reminders and day one.',
+  groups:[['Course administration',[
+    S('packs','Country packs','grid',{req:1,q:'Which country courses?',lead:'Required courses for each country.',used:['Courses','Required'],facts:[['Packs on','Vietnam']],open:['Open Country packs']}),
+    S('dayone','Day one','flag',{q:'What a joiner learns first',lead:'Courses a new person gets on day one.',used:['Joiners','My learning'],facts:[['Courses','3']],open:['Open Day one']})]],
+   ['Communications',[
+    S('reminders','Reminders','clock',{q:'Who is reminded, and when',lead:'For courses and certificates.',used:['My learning'],facts:[['Reminder','7 days before']],open:['Open Reminders']}),
+    S('feedback','Feedback','msg',{q:'Asking how a course was',lead:'And asking the manager whether it worked.',used:['Courses'],facts:[['Asked','After every course']],open:['Open Feedback']}),
+    S('reportpack','Report pack','mail',{q:'Training numbers by email',lead:'Weekly or monthly, to whoever you choose.',used:['Insights'],facts:[['Sent','Monthly']],open:['Open Report pack']})]]]},
+ home:{name:'Home',crumb:'Home › Settings',title:'Home › Settings',lead:'Announcements and who looks after them.',
+  groups:[['Announcements',[
+    S('anntpl','Templates','megaphone',{q:'Announcements written once',lead:'Town hall, holiday notice and others, copied when needed.',used:['Announcements'],facts:[['Templates','6']],open:['Open Templates']}),
+    S('annowner','Who looks after them','users',{q:'Who writes announcements?',lead:'The HR lead of each company, unless you name someone.',used:['Announcements'],facts:[['Lotus Trading Co.','Linh Tran']],open:['Open Who looks after them']})]]]}
+};
+const ORDER=['main','people','hiring','payroll','workforce','talent','learning','home'];
+for(const k of ORDER){const pg=PAGES[k];pg.steps=pg.groups.flatMap(([g,s])=>s.map(x=>(x.g=g,x)));pg.done=new Set();pg.cur=0;pg.live=false;pg.showOpt=false}
+/* a little head-start so the first-time view is realistic */
+PAGES.main.done.add('company');PAGES.hiring.done.add('hsetup');PAGES.people.done.add('jobs');PAGES.workforce.done.add('wfsetup');
+
+let page='main',mode='first',query='';const ALL={};ORDER.forEach(k=>PAGES[k].steps.forEach(s=>ALL[k+':'+s.k]=s));
+const P_=()=>PAGES[page];
+const val=f=>f.t==='text'?(f.v||'Not set'):f.t==='pick'?f.o[f.v]:(f.v?'On':'Off');
+const co=()=>PAGES.main.steps[0].f[0].v.trim()||'Your company';
+const initials=()=>co().split(/\s+/).slice(0,2).map(w=>w[0]).join('').toUpperCase();
+const ring=(p,cls='ring')=>`<svg class="${cls}" viewBox="0 0 44 44" role="img" aria-label="${Math.round(p*100)} percent"><circle class="rt" cx="22" cy="22" r="18"/><circle class="rv" cx="22" cy="22" r="18" stroke-dasharray="${(113.1*p).toFixed(1)} 113.1" transform="rotate(-90 22 22)"/></svg>`;
+
+/* status of one step: [pill class, short line] */
+function st(pg,s){
+  if(mode==='first'){if(pg.done.has(s.k)||pg.live)return['ok','Done'];return s.req?['need','Needed first']:['def','Default is ready']}
+  if(s.warn)return['warn',s.warn];
+  if(s.list)return['ok',s.list.line(s.list.rows)];
+  if(s.embed==='formula')return['ok',FS.schemes.filter(x=>x.active).length+' active schemes'];
+  if(s.embed==='matrix')return['ok',AM.procs.length+' processes with sign-off'];
+  if(s.f)return['ok',s.f.slice(0,2).map(val).filter(v=>v!=='Not set').join(' · ')||'Set'];
+  return['ok',s.facts.slice(0,1).map(f=>f[1]).join('')];
+}
+function counts(pg){const req=pg.steps.filter(s=>s.req);return{req,doneReq:req.filter(s=>pg.done.has(s.k)).length}}
+function pageProgress(k){const pg=PAGES[k];if(pg.live)return 1;const{req,doneReq}=counts(pg);return req.length?doneReq/req.length:1}
+
+/* ===== fields ===== */
+function fieldsHTML(s){
+  return s.f.map((f,i)=>{
+    const id=`f-${s.k}-${i}`,d=`data-s="${s.k}" data-i="${i}"`;
+    if(f.t==='text')return `<label class="fld" for="${id}"><span>${f.l}</span><input id="${id}" type="text" ${d} value="${esc(f.v)}" autocomplete="off"></label>`;
+    if(f.t==='pick')return `<div class="fld"><span>${f.l}</span><div class="picks" role="radiogroup" aria-label="${f.l}">${f.o.map((o,j)=>`<button type="button" role="radio" aria-checked="${f.v===j}" class="pick${f.v===j?' on':''}" ${d} data-j="${j}">${o}${f.usual===j?'<em>Usual</em>':''}</button>`).join('')}</div></div>`;
+    return `<div class="fld sw"><span>${f.l}<small>${f.d}</small></span><button type="button" role="switch" aria-checked="${f.v}" aria-label="${f.l}" class="switch${f.v?' on':''}" ${d}></button></div>`;
+  }).join('')+(s.test?`<div class="testrow"><button type="button" class="btn ghost sm" data-test="${s.k}">${ic('play')}${s.test}</button><span class="testout" role="status">${esc(s.out||'')}</span></div>`:'');
+}
+
+/* ===== lists edited as rows ===== */
+function listHTML(s){
+  const L=s.list,cols=L.cols.map(c=>c.t==='text'?'minmax(140px,2fr)':c.t==='sel'?'minmax(120px,1.2fr)':c.t==='num'?'110px':c.t==='static'?'70px':'64px').join(' ');
+  const cell=(r,ri,c,ci)=>{const d=`data-ls="${s.k}" data-r="${ri}" data-c="${ci}"`,id=`l-${s.k}-${ri}-${ci}`,lab=`${c.l}: ${esc(r.n||'new row')}`;
+    if(c.t==='text')return `<span class="cell-text"><input id="${id}" type="text" ${d} value="${esc(r[c.k])}" aria-label="${c.l}" autocomplete="off"></span>`;
+    if(c.t==='num')return `<input id="${id}" type="number" min="0" ${d} value="${esc(r[c.k])}" placeholder="Any" aria-label="${lab}">`;
+    if(c.t==='sel')return `<select id="${id}" ${d} aria-label="${lab}">${c.o.map((o,j)=>`<option value="${j}"${r[c.k]===j?' selected':''}>${o}</option>`).join('')}</select>`;
+    if(c.t==='static')return `<span class="static">${esc(r[c.k])}</span>`;
+    return `<button type="button" role="switch" aria-checked="${!!r[c.k]}" aria-label="${lab}" class="switch${r[c.k]?' on':''}" ${d}></button>`};
+  return `<div class="lst" style="--cols:${cols}" role="table" aria-label="${esc(s.n)}"><div class="lh" role="row">${L.cols.map(c=>`<span role="columnheader">${c.l}</span>`).join('')}</div>
+  ${L.rows.map((r,ri)=>`<div class="lr${r.on===false?' off':''}" role="row">${L.cols.map((c,ci)=>cell(r,ri,c,ci)).join('')}</div>`).join('')}
+  <div class="ladd"><input id="add-${s.k}" type="text" placeholder="${esc(L.add)}" data-add="${s.k}" aria-label="${esc(L.add)}" autocomplete="off"><button type="button" class="btn ghost sm" data-addbtn="${s.k}">Add</button></div></div>`;
+}
+
+/* ===== a big builder, opened inside the page: Formula Studio ===== */
+const FS={cur:0,rule:2,schemes:[
+  {n:'Vietnam office staff',c:'VN · 42 people',active:true,rules:[
+    ['Basic salary','CONTRACT_WAGE',18000000],['Lunch allowance','730000',730000],['Overtime','OT_HOURS * HOURLY_RATE * 1.5',1290000],
+    ['Social insurance (8%)','min(INSURED_WAGE, 46800000) * 0.08',-1440000],['Health and unemployment (2.5%)','min(INSURED_WAGE, 46800000) * 0.025',-450000],['Personal income tax','PIT_BRACKETS(TAXABLE)',-1086000]]},
+  {n:'Vietnam store staff',c:'VN · 98 people',active:true,rules:[['Basic salary','CONTRACT_WAGE',7600000],['Shift allowance','NIGHT_SHIFTS * 120000',480000],['Social insurance (8%)','INSURED_WAGE * 0.08',-608000]]},
+  {n:'Indonesia office staff',c:'ID · 14 people',active:true,rules:[['Gaji pokok','CONTRACT_WAGE',9500000],['BPJS Kesehatan (1%)','min(WAGE, 12000000) * 0.01',-95000]]},
+  {n:'Vietnam interns',c:'Draft · not used yet',active:false,rules:[['Monthly stipend','4000000',4000000]]}]};
+const vnd=n=>(n<0?'−':'')+Math.abs(n).toLocaleString('en-US');
+function embedHTML(){
+  const sc=FS.schemes[FS.cur],net=sc.rules.reduce((a,r)=>a+r[2],0),r=sc.rules[FS.rule]||sc.rules[0];
+  return `<div class="embed">
+   <div class="ebar"><span class="eyebrow">Formula Studio · open inside Settings</span><small class="widthnote">${ic('grid')}The settings list shrinks to icons while a builder is open. Point at it to see the full list.</small></div>
+   <div class="egrid">
+    <div class="card ecol schemes"><h5>Schemes</h5>${FS.schemes.map((x,i)=>`<button type="button" class="sch${i===FS.cur?' on':''}" data-sch="${i}"><span>${esc(x.n)}</span><small>${esc(x.c)}</small></button>`).join('')}<button type="button" class="btn ghost sm" data-newsch>New scheme</button></div>
+    <div class="card ecol"><h5>${esc(sc.n)} · pay lines</h5>
+     ${sc.rules.map((x,i)=>`<button type="button" class="rule${i===FS.rule?' on':''}" data-rule="${i}"><b>${esc(x[0])}</b><span class="amt">${vnd(x[2])}</span><code>${esc(x[1])}</code></button>
+       ${i===FS.rule?`<div class="redit"><label for="ef">How "${esc(x[0])}" is worked out</label><input id="ef" type="text" value="${esc(x[1])}" data-ef="1" autocomplete="off"><small style="color:var(--muted)">Change the line and the payslip on the right updates. Saved as a draft until you press Use this.</small><div class="navrow" style="margin:0"><button type="button" class="btn solid sm" data-usefs>Use this</button></div></div>`:''}`).join('')}
+    </div>
+    <div class="slip"><h5>Live payslip · November</h5><b>Nguyen Van An</b><small>Example person on this scheme</small>
+     ${sc.rules.map((x,i)=>`<div class="ln${i===FS.rule?' hl':''}"><span>${esc(x[0])}</span><b>${vnd(x[2])}</b></div>`).join('')}
+     <div class="ln net"><span>Take-home</span><b>${vnd(net)} ₫</b></div></div>
+   </div></div>`;
+}
+function fsAmount(code,old){
+  const m=code.match(/\*\s*([0-9.]+)\s*$/),base=code.match(/^\s*([0-9]+)\s*$/);
+  if(base)return +base[1];
+  if(m&&old){const mo=(FS.schemes[FS.cur].rules[FS.rule][1].match(/\*\s*([0-9.]+)\s*$/)||[])[1];if(mo&&+mo)return Math.round(old/ +mo * +m[1])}
+  return old;
+}
+
+/* ===== a big builder, opened inside the page: Approval matrix ===== */
+let railPinned=false;
+const WHO=['Line manager','HR lead (Linh Tran)','Finance director (Quang Le)','Chief executive (An Vu)','Named person'];
+const AM={view:'list',cur:0,step:0,procs:[
+  {n:'Pay run',who:[1,2],cond:['',''],days:[2,2],changed:'2 Dec'},
+  {n:'Leave request',who:[0],cond:[''],days:[2],changed:'18 Nov'},
+  {n:'Overtime',who:[0,1],cond:['','Over 20 hours a month'],days:[1,2],changed:'18 Nov'},
+  {n:'Expense claim',who:[0,2],cond:['','Over 5,000,000 ₫'],days:[3,3],changed:'4 Nov'},
+  {n:'Contract change',who:[1,3],cond:['','Pay rise over 15%'],days:[2,5],changed:'30 Oct'},
+  {n:'Offer letter',who:[0,1,3],cond:['','','Director roles'],days:[2,2,5],changed:'30 Oct'},
+  {n:'Employee record update',who:[1],cond:[''],days:[2],changed:'21 Oct'},
+  {n:'Payslip correction',who:[1,2],cond:['',''],days:[1,2],changed:'21 Oct'},
+  {n:'Resignation',who:[0,1],cond:['',''],days:[2,3],changed:'14 Oct'}]};
+function matrixHTML(){
+  const bar=(extra)=>`<div class="ebar"><span class="eyebrow">Approval matrix · open inside Settings</span><small class="widthnote">${ic('grid')}The settings list shrinks to icons while a builder is open. Point at it to see the full list.</small></div>${extra||''}`;
+  if(AM.view==='list'){
+    return `<div class="embed">${bar()}<div class="card amwrap"><table class="amtbl"><thead><tr><th>Process</th><th>Steps</th><th>Who approves</th><th>Last changed</th></tr></thead><tbody>
+    ${AM.procs.map((x,i)=>`<tr class="row-btn" data-amrow="${i}" tabindex="0"><td><b>${esc(x.n)}</b></td><td class="num">${x.who.length}</td><td>${x.who.map(w=>esc(WHO[w].replace(/ \(.*\)/,''))).join(' → ')}</td><td class="num">${x.changed}</td></tr>`).join('')}
+    </tbody></table></div></div>`;
+  }
+  const pr=AM.procs[AM.cur],k=Math.min(AM.step,pr.who.length-1);
+  return `<div class="embed">${bar()}<div class="ambuild">
+   <div class="card chain"><button type="button" class="link2" data-amback>← All processes</button><h4 style="margin:0;font-size:17px">${esc(pr.n)}</h4><small style="color:var(--muted)">Each step must say yes before the next one is asked.</small>
+    ${pr.who.map((w,i)=>`${i?'<i class="joiner"></i>':''}<button type="button" class="cstep${i===k?' on':''}" data-amstep="${i}"><span class="n">${i+1}</span><span><b>${esc(WHO[w])}</b><small>Answers within ${pr.days[i]} working day${pr.days[i]===1?'':'s'}</small></span>${pr.cond[i]?`<span class="cond">${esc(pr.cond[i])}</span>`:''}</button>`).join('')}
+    <button type="button" class="addstep" data-amadd>+ Add a step</button></div>
+   <div class="card sidep"><h5>Step ${k+1} · who approves</h5>
+    <label class="fld" for="am-who"><span>Approver</span><select id="am-who" data-amwho>${WHO.map((o,j)=>`<option value="${j}"${pr.who[k]===j?' selected':''}>${o}</option>`).join('')}</select></label>
+    <label class="fld" for="am-cond"><span>Only when (leave empty for always)</span><input id="am-cond" type="text" data-amcond value="${esc(pr.cond[k]||'')}" placeholder="For example: over 5,000,000 ₫" autocomplete="off"></label>
+    <div class="fld"><span>Time to answer</span><div class="picks" role="radiogroup" aria-label="Time to answer">${[1,2,3,5].map(d=>`<button type="button" role="radio" aria-checked="${pr.days[k]===d}" class="pick${pr.days[k]===d?' on':''}" data-amdays="${d}">${d} day${d===1?'':'s'}</button>`).join('')}</div></div>
+    <small style="color:var(--muted)">If nobody answers in time, the request goes to the next person up. Changes save as you go.</small>
+    ${pr.who.length>1?`<button type="button" class="btn ghost sm" data-amdel>Remove step ${k+1}</button>`:''}
+   </div></div></div>`;
+}
+
+/* ===== where this shows (right column) ===== */
+const PREV={
+ company:()=>`<div class="pv"><i class="logo">${esc(initials())}</i><div><b>${esc(co())}</b><br><small>Payslip · November 2026</small></div></div>`,
+ review:s=>{const pc=[10,20,30,50,0][s.f[0].v];const n={10:9,20:5,30:3,50:1,0:0}[pc];return `<div class="pv col"><span class="big">${n} payslip${n===1?'':'s'}</span><small>${pc?`need review in November: take-home pay moved more than ${pc}%`:'No payslip is marked for a change in pay'}</small></div>`},
+ attappr:s=>`<div class="pv col"><div class="row"><span>Weeks approved</span><b>38 of 41</b></div><div class="row"><span>Pay run</span>${s.f[1].v?'<i>Waiting for 3 weeks</i>':'<b>Can start</b>'}</div><small>${s.f[0].v?'3 unapproved weeks are left out of pay':'Pay reads every recorded hour'}</small></div>`,
+ ess:s=>`<div class="pv col"><b>My Payobook</b><div class="row"><span class="chip${s.f[0].v?'':' off'}">Clock in</span><span class="chip${s.f[1].v?'':' off'}">Project time</span></div><small>${s.f[0].v||s.f[1].v?'Buttons staff see on their own page':'Staff see neither button'}</small></div>`,
+ email:s=>`<div class="pv col"><small>From</small><b>${esc(s.f[1].v)}</b><small>Subject</small><b>Welcome to ${esc(co())}</b></div>`,
+ payai:s=>s.f[0].v?`<div class="pv col"><span class="q">Book Friday off for me</span><span class="a">${['You have 9 days left. Book it from Time.','I have prepared the request. Send it?','Booked and sent to your manager.'][s.f[1].v]}</span></div>`:`<div class="pv"><b>PayAI is off. The button is hidden.</b></div>`,
+ askhr:s=>`<div class="pv col"><span class="q">When is my contract renewed?</span><small>Goes to ${s.f[0].v?esc(s.f[1].v||'the named person'):'the HR team queue'}</small></div>`,
+ sso:s=>`<div class="pv col"><b>Sign in to ${esc(co())}</b><div class="row"><span class="chip">Email and password</span>${s.f[0].v?'<span class="chip">Sign in with Zoho</span>':''}</div></div>`,
+ branding:s=>`<div class="pv"><i class="logo" style="background:${['#5A4BB0','#0F766E','#475569'][s.f[1].v]}">${esc((s.f[0].v||'P')[0])}</i><b>${esc(s.f[0].v||'Payobook')}</b></div>`,
+ ot:s=>`<div class="pv col"><span class="big">${s.f[0].o[s.f[0].v].split(' ')[0]} h</span><small>Most overtime a person can be rostered in a month</small></div>`,
+ demo:s=>`<div class="pv"><b>${s.f[0].v?'5 DEMO people on every list':'No demo people'}</b></div>`,
+ leave:s=>`<div class="pv col"><b>Request time off</b><small>Kind of leave</small><div class="row" style="flex-wrap:wrap;gap:6px">${s.list.rows.filter(r=>r.on&&r.n).slice(0,6).map(r=>`<span class="chip">${esc(r.n)}</span>`).join('')}</div><small>What staff can choose today</small></div>`,
+ jobs:s=>`<div class="pv col"><b>Add employee · Job</b>${s.list.rows.filter(r=>r.n).slice(0,4).map(r=>`<div class="row"><span>${esc(r.n)}</span><b>${s.list.cols[1].o[r.lv].split(' ')[0]}</b></div>`).join('')}<small>${s.list.rows.filter(r=>r.on).length} jobs show on Hiring roles</small></div>`
+};
+
+/* ===== render ===== */
+function renderTabs(){
+  $('#tabs').innerHTML=ORDER.map((k,i)=>`${i===1?'<span class="sep"></span>':''}<button type="button" role="tab" data-page="${k}" class="${page===k?'on':''}" aria-selected="${page===k}">${PAGES[k].title}</button>`).join('')+`<span class="sep"></span><button type="button" role="tab" data-page="decisions" class="${page==='decisions'?'on':''}" aria-selected="${page==='decisions'}">What moved</button>`;
+}
+function newStrip(){
+  return `<div class="newstrip">${ic('sparkles')}<span>New: every setting changes right here. Five examples:</span>
+   <button type="button" class="jump" data-jump="main:branding">Branding · fields</button><button type="button" class="jump" data-jump="workforce:leave">Kinds of leave · a list</button><button type="button" class="jump" data-jump="people:jobs">Job structure · a list</button><button type="button" class="jump" data-jump="main:formula">Formula Studio · inside the page</button><button type="button" class="jump" data-jump="main:matrix">Approval matrix · inside the page</button></div>`;
+}
+function renderIntro(){
+  if(page==='decisions'){$('#intro').innerHTML=`<div><h2>What moved, and what stayed</h2><p>Your decisions of 6 December, and the open items.</p></div>`;return}
+  const pg=P_();
+  $('#intro').innerHTML=`<div><h2>${pg.title}</h2><p>${pg.lead}</p>${newStrip()}<span class="try">${ic('hand')}${page==='main'?'Try: press Next through the "needed first" steps, then switch to Later on and type "email".':'Try: switch between First time and Later on. Every menu uses the same screen.'}</span></div>`;
+}
+function renderRail(){
+  const pg=P_(),rows=[];
+  const btn=(s,i)=>{const[c,t]=st(pg,s);const cur=pg.cur===i&&!pg.live;const done=c==='ok'&&mode==='first';
+    return `<button type="button" class="step${cur?' cur':''}${done?' done':''}${c==='need'?' need':''}${c==='warn'?' warn':''}" data-step="${i}"${cur?' aria-current="step"':''}><i class="num">${done?ic('check'):c==='warn'?ic('alert'):ic(s.ic)}</i><span><b>${s.n}</b><small>${esc(t)}</small></span></button>`};
+  if(mode==='first'){
+    const req=pg.steps.map((s,i)=>[s,i]).filter(([s])=>s.req),opt=pg.steps.map((s,i)=>[s,i]).filter(([s])=>!s.req);
+    rows.push(`<div class="rg"><span>Needed first</span><span>${counts(pg).doneReq} of ${req.length}</span></div>`);
+    req.forEach(([s,i])=>rows.push(btn(s,i)));
+    if(opt.length){
+      rows.push(`<div class="rg"><span>Ready with defaults</span><span>${opt.length}</span></div>`);
+      const shown=pg.showOpt?opt:opt.filter(([,i])=>i===pg.cur);
+      shown.forEach(([s,i])=>rows.push(btn(s,i)));
+      rows.push(`<button type="button" class="more" data-showopt>${pg.showOpt?'Fold away':`Show ${opt.length} more`}</button>`);
+    }
+    rows.push(`<div class="rg"><span>Finish</span></div><button type="button" class="step${pg.cur===-1||pg.live?' cur':''}${pg.live?' done':''}" data-step="-1"><i class="num">${pg.live?ic('check'):ic('flag')}</i><span><b>${page==='main'?'Check and go live':'Check and finish'}</b><small>${pg.live?'Done':'Last step'}</small></span></button>`);
+  }else{
+    rows.push(`<label class="find">${ic('search')}<input id="q" type="text" placeholder="Find a setting" aria-label="Find a setting" value="${esc(query)}" autocomplete="off"></label>`);
+    if(page==='main')rows.push(`<button type="button" class="step${pg.cur===-2?' cur':''}" data-step="-2"><i class="num">${ic('grid')}</i><span><b>At a glance</b><small>${PAGES.main.steps.filter(s=>s.warn).length?'1 needs you':'All working'}</small></span></button>`);
+    const q=query.trim().toLowerCase();let any=false;
+    for(const[g,ss]of pg.groups){
+      const hits=ss.filter(s=>!q||(s.n+' '+s.q+' '+s.lead+' '+(s.f||[]).map(f=>f.l).join(' ')).toLowerCase().includes(q));
+      if(!hits.length)continue;any=true;
+      rows.push(`<div class="rg"><span>${g}</span></div>`);
+      hits.forEach(s=>rows.push(btn(s,pg.steps.indexOf(s))));
+    }
+    if(!any)rows.push(`<div class="nohit">Nothing called "${esc(query)}" here. Try "email", "leave" or "approver".</div>`);
+  }
+  const cs=pg.cur>=0?pg.steps[pg.cur]:null;
+  if(cs&&cs.embed&&!pg.live)rows.unshift(`<div class="pinrow"><button type="button" class="pin" data-pinrail aria-pressed="${railPinned}" title="${railPinned?'Shrink the list to icons':'Keep the full list open'}">${ic(railPinned?'arrow':'grid')}<span>${railPinned?'Shrink list':'Keep list open'}</span></button></div>`);
+  $('#rail').innerHTML=rows.join('');
+}
+function renderMid(){
+  const pg=P_(),mid=$('#mid');
+  if(mode==='first'&&pg.live){
+    mid.innerHTML=`<div class="card livecard"><i class="badge">${ic('check')}</i><h3>${page==='main'?esc(co())+' is live':pg.name+' is set up'}</h3><p class="lead">${page==='main'?'People can sign in now. Each area\'s own settings are next, whenever you are ready.':'Change anything later from this same screen.'}</p>${page==='main'?areasHTML():''}<button type="button" class="btn ghost" data-mode="later">See every setting</button></div>`;return;
+  }
+  if(pg.cur===-2&&page==='main'){
+    const w=PAGES.main.steps.filter(s=>s.warn);
+    mid.innerHTML=`<p class="eyebrow">Settings</p><h3>At a glance</h3><p class="lead">What works, what needs you, and each area's own settings.</p>
+    <div class="glance"><div class="card gl"><b>${PAGES.main.steps.length-w.length}</b><small>working</small></div><div class="card gl${w.length?' w':''}"><b>${w.length}</b><small>need${w.length===1?'s':''} you</small></div><div class="card gl"><b>${ORDER.length-1}</b><small>areas with their own settings</small></div></div>
+    ${w.map(s=>`<div class="problem">${ic('alert')}<span>${s.n}: ${s.warn}.</span><button type="button" class="link" data-step="${PAGES.main.steps.indexOf(s)}">Fix it</button></div>`).join('')}
+    <p class="eyebrow" style="margin-top:8px">Each area's own settings</p>${areasHTML()}`;return;
+  }
+  if(pg.cur===-1){
+    const miss=pg.steps.filter(s=>s.req&&!pg.done.has(s.k));
+    mid.innerHTML=`<p class="eyebrow">Finish</p><h3>${page==='main'?'Check and go live':'Check and finish'}</h3><p class="lead">${miss.length?'Still needed: '+miss.map(s=>s.n).join(', ')+'.':'Everything needed is in. The rest works on defaults.'}</p>
+    <div class="card checks">${pg.steps.map((s,i)=>{const[c,t]=st(pg,s);return `<div class="chk"><i class="badge">${ic(s.ic)}</i><div><b>${s.n}</b><small>${esc(s.f?s.f.slice(0,2).map(val).join(' · '):s.facts[0].join(': '))}</small></div><span class="pill ${c}">${c==='ok'?'Done':c==='need'?'To do':'Default'}</span><button type="button" class="link" data-step="${i}">Change</button></div>`}).join('')}</div>
+    <div class="navrow"><button type="button" class="btn ghost" data-back>Back</button><button type="button" class="btn solid" data-finish${miss.length?' disabled':''}>${page==='main'?'Go live':'Finish'}</button></div>`;return;
+  }
+  const s=pg.steps[pg.cur],[c]=st(pg,s);
+  const vis=mode==='first'?pg.steps.map((x,i)=>i).filter(i=>pg.steps[i].req||pg.showOpt||i===pg.cur):pg.steps.map((x,i)=>i);
+  const pos=vis.indexOf(pg.cur),nextI=vis[pos+1];
+  const label=mode==='first'?`${s.req?'Needed first':'Ready with a default'} · ${pg.name}`:`${s.g} · ${pg.name}`;
+  const body=s.list?`<div class="card panel">${listHTML(s)}</div>`:s.embed==='matrix'?matrixHTML():s.embed?embedHTML():s.f?`<div class="card panel">${s.warn&&mode==='later'?`<div class="problem">${ic('alert')}<span>${s.warn}: the mail server refused the password. Re-enter it or switch to Payobook's mail, then send a test.</span></div>`:''}${fieldsHTML(s)}</div>`
+    :`<div class="card panel"><div class="facts">${s.facts.map(([a,b])=>`<div class="fact"><span>${a}</span><b>${esc(b)}</b></div>`).join('')}</div><div class="opens">${s.open.map((o,j)=>`<button type="button" class="btn ${j?'ghost':'solid'}" data-open="${s.k}" data-oi="${j}">${o}${ic('ext')}</button>`).join('')}<small>Opens its full screen. Back brings you here.</small></div></div>`;
+  mid.innerHTML=`<p class="eyebrow">${label}${s.admin?' · platform admins':''}${s.isNew?' · new home':''}${s.inplace?'<span class="tag">Changes here</span>':''}</p><h3>${s.q}</h3><p class="lead">${s.lead}</p>${body}
+  <div class="navrow"><span class="saved" id="saved">${ic('check')}Saved</span>${mode==='first'?`${pos>0?'<button type="button" class="btn ghost" data-back>Back</button>':''}<button type="button" class="btn solid" data-next>${nextI!==undefined?'Next: '+pg.steps[nextI].n.toLowerCase():'Next: check and finish'}${ic('arrow')}</button>`:''}</div>`;
+}
+function areasHTML(){
+  return `<div class="areas">${ORDER.slice(1).map(k=>{const p=pageProgress(k),pg=PAGES[k];return `<button type="button" class="area" data-page="${k}">${ring(p,'mini ring')}<span><b>${pg.name}</b><small>${pg.live?'Set up':counts(pg).doneReq+' of '+counts(pg).req.length+' needed done'}</small></span></button>`}).join('')}</div>`;
+}
+function renderSide(){
+  const pg=P_();
+  let readiness;
+  if(page==='main'){
+    const d=k=>PAGES.main.done.has(k)||PAGES.main.live;
+    readiness=[[d('company')&&d('access'),'People can sign in'],[d('formula'),'Pay can be run'],[d('matrix'),'Sign-offs have an owner'],[mode==='later'?!PAGES.main.steps.find(s=>s.k==='email').warn:true,mode==='later'&&PAGES.main.steps.find(s=>s.k==='email').warn?'Email is failing':'Emails can be sent']];
+  }else{
+    const{req,doneReq}=counts(pg);readiness=[[doneReq===req.length||pg.live,`${pg.name} is ready to use`],[true,`${pg.steps.length-req.length} more on safe defaults`]];
+  }
+  const p=mode==='later'?1:pageProgress(page);
+  const s=pg.cur>=0?pg.steps[pg.cur]:null;
+  const where=s?`<div class="night"><span class="eyebrow">Where this shows</span>${PREV[s.k]?PREV[s.k](s):''}<div class="used">${s.used.map(u=>`<span>${u}</span>`).join('')}</div><small>${mode==='later'?'Last changed 2 Dec by Linh Tran':'You can change this any time'}</small></div>`
+    :`<div class="night"><span class="eyebrow">How this page works</span><p>One setting lives in one place. ${page==='main'?'Area settings are opened from here, never copied here.':'The main Settings links here instead of copying these cards.'}</p></div>`;
+  $('#side').innerHTML=`<div class="card sofar"><div class="sf-top">${ring(p)}<div><span class="eyebrow">${page==='main'?'Workspace':'This area'}</span><b>${page==='main'?esc(co()):pg.name}</b><small>${mode==='later'?'Everything set':counts(pg).doneReq+' of '+counts(pg).req.length+' needed done'}</small></div></div><ul class="ready">${readiness.map(([y,t])=>`<li class="${y?'y':t.includes('failing')?'w':''}">${ic(y?'check':t.includes('failing')?'alert':'clock')}${t}</li>`).join('')}</ul></div>${where}`;
+  const pg2=P_();const tot=mode==='later'?1:pageProgress(page);
+  $('#pcount').textContent=mode==='later'?'All set':`${counts(pg2).doneReq} of ${counts(pg2).req.length} needed`;$('#pbar').style.width=(tot*100)+'%';
+  $('#crumb').innerHTML=pg.crumb.split(' › ').map((x,i,a)=>i===a.length-1?`<b>${x}</b>`:x+' ›').join(' ');
+  document.querySelectorAll('[data-mode]').forEach(b=>{if(b.closest('.seg')){b.classList.toggle('on',b.dataset.mode===mode);b.setAttribute('aria-pressed',b.dataset.mode===mode)}});
+}
+function renderDecisions(){
+  const rows=[
+   ['Hiring set-up, Application forms, Countries, Panel scoring, Background checks, Joiner papers','Main and Hiring','Hiring › Settings only','ok','Agreed'],
+   ['Documents','Main and People','People › Settings only','ok','Agreed'],
+   ['Workforce setup, Kinds of leave, Attendance connectors','Main and Workforce','Workforce › Settings only','ok','Agreed'],
+   ['Announcement templates, Who looks after them','Main and Home','Home › Settings only','ok','Agreed'],
+   ['Review forms, Survey question library','Main and Talent','Talent › Settings only','ok','Agreed'],
+   ['Learning: Report pack, Reminders, Feedback, Country packs, Day one','Main and Learning','Learning › Settings only','ok','Agreed'],
+   ['Bank layouts','Main and Payroll','Payroll › Settings only','ok','Agreed'],
+   ['Insurance and tax','Main, Payroll and Compliance','Payroll › Settings only','ok','Agreed'],
+   ['Calendar providers','Main and Calendar','Calendar › Settings only','ok','Agreed'],
+   ['Formula Studio, Pay run review, Attendance approvals, Mapping, Build a pay scheme','Main','Stay in main Settings','ok','Agreed'],
+   ['Salary structures','Main','Card removed. Old records kept.','ok','Agreed'],
+   ['Payroll settings (2 old switches)','Main','Card removed. Switches stay off.','ok','Agreed'],
+   ['Ask HR','Main','People › Settings, new premium step','ok','Agreed'],
+   ['Survey action plans','Main','Beside each survey in Talent','ok','Agreed'],
+   ['Employee self-service','Main','Workforce › Settings','ok','Agreed'],
+   ['Journeys','Main','People › Settings, beside Journey checklists','ok','Agreed'],
+   ['Approvals inbox','Main','Off Settings. It is a to-do list, not a setting.','ok','Agreed']];
+  $('#decisions').innerHTML=`<div class="tblwrap"><table><thead><tr><th>Setting</th><th>Shown today in</th><th>Its one home</th><th>Status</th></tr></thead><tbody>${rows.map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td><td>${r[2]}</td><td><span class="pill ${r[3]}">${r[4]}</span></td></tr>`).join('')}</tbody></table></div>
+  <h3>Main Settings after the change</h3><div class="card plain"><p>From about 47 cards to 21, in 6 groups: Company, Access, Payroll, Workflows, Connect, System. The HR group empties out completely. Each group is a set of steps on the left, as in this page.</p></div>`;
+}
+function render(){
+  renderTabs();renderIntro();
+  const dec=page==='decisions';$('#studioWrap').hidden=dec;$('#notes').hidden=dec;$('#decisions').hidden=!dec;
+  if(dec){renderDecisions();return}
+  renderRail();renderMid();renderSide();
+  const cs=P_().cur>=0?P_().steps[P_().cur]:null;$('.studio').classList.toggle('wide',!!(cs&&cs.embed&&!P_().live));$('.studio').classList.toggle('pinned',railPinned);
+}
+
+/* ===== events ===== */
+let toastT,savedT;
+function toast(t){$('#toastTxt').textContent=t;const e=$('#toast');e.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>e.classList.remove('on'),1800)}
+function saved(){const e=$('#saved');if(!e)return;e.classList.add('on');clearTimeout(savedT);savedT=setTimeout(()=>e.classList.remove('on'),1200)}
+function stepByKey(k){return P_().steps.find(s=>s.k===k)}
+function keepFocus(fn){
+  const a=document.activeElement;let sel=null;
+  if(a&&a.dataset&&a.dataset.s!==undefined)sel=`[data-s="${a.dataset.s}"][data-i="${a.dataset.i}"]`+(a.dataset.j!==undefined?`[data-j="${a.dataset.j}"]`:'');
+  else if(a&&a.dataset&&a.dataset.ls!==undefined)sel=`[data-ls="${a.dataset.ls}"][data-r="${a.dataset.r}"][data-c="${a.dataset.c}"]`;
+  else if(a&&a.id==='am-who')sel='#am-who';
+  else if(a&&a.dataset&&a.dataset.amdays)sel=`[data-amdays="${a.dataset.amdays}"]`;
+  else if(a&&a.dataset&&a.dataset.sch!==undefined)sel=`[data-sch="${a.dataset.sch}"]`;
+  else if(a&&a.id==='q')sel='#q';
+  fn();if(sel){const t=$(sel);if(t){t.focus({preventScroll:true});if(sel==='#q')t.setSelectionRange(t.value.length,t.value.length)}}
+}
+document.addEventListener('click',e=>{
+  const tr=e.target.closest('tr[data-amrow]');if(tr){AM.view='build';AM.cur=+tr.dataset.amrow;AM.step=0;return render()}
+  const t=e.target.closest('button');if(!t)return;const d=t.dataset,pg=P_();
+  if(d.page){page=d.page;if(page!=='decisions'&&mode==='later'&&page==='main'&&PAGES.main.cur>=0)PAGES.main.cur=-2;window.scrollTo({top:0});return render()}
+  if(d.mode){mode=d.mode;query='';PAGES[page].cur=mode==='later'?(page==='main'?-2:0):Math.max(0,PAGES[page].steps.findIndex(s=>s.req&&!PAGES[page].done.has(s.k)));if(PAGES[page].cur<0&&mode==='first')PAGES[page].cur=-1;return render()}
+  if(d.showopt!==undefined){pg.showOpt=!pg.showOpt;return render()}
+  if(d.step!==undefined){pg.cur=+d.step;pg.live=false;if(mode==='first'&&pg.cur>=0&&!pg.steps[pg.cur].req)pg.showOpt=pg.showOpt||false;return render()}
+  if(d.next!==undefined){
+    pg.done.add(pg.steps[pg.cur].k);
+    const vis=pg.steps.map((x,i)=>i).filter(i=>pg.steps[i].req||pg.showOpt||i===pg.cur);const n=vis[vis.indexOf(pg.cur)+1];
+    pg.cur=n===undefined?-1:n;return render();
+  }
+  if(d.back!==undefined){
+    if(pg.cur===-1){const vis=pg.steps.map((x,i)=>i).filter(i=>pg.steps[i].req||pg.showOpt);pg.cur=vis[vis.length-1];return render()}
+    const vis=pg.steps.map((x,i)=>i).filter(i=>pg.steps[i].req||pg.showOpt||i===pg.cur);pg.cur=vis[Math.max(0,vis.indexOf(pg.cur)-1)];return render();
+  }
+  if(d.finish!==undefined){pg.live=true;toast(page==='main'?co()+' is live':pg.name+' is set up');return render()}
+  if(d.open){const s=stepByKey(d.open);if(mode==='first')pg.done.add(s.k);toast(`${s.open[+d.oi].replace(/^Open |^Start /,'')} would open full screen. Back returns here.`);return render()}
+  if(d.test){
+    const s=stepByKey(d.test);s.out='Testing…';keepFocus(render);
+    setTimeout(()=>{if(s.k==='email'){s.warn='';s.out='Delivered to '+(s.f[1].v||'your address')+'.'}else s.out=s.f[0].v?'Working. PayAI answered in 1.2 seconds.':'PayAI is off. Turn it on, then test again.';keepFocus(render)},900);return;
+  }
+  if(d.jump){const[pk,sk]=d.jump.split(':');page=pk;mode='later';query='';const pg2=PAGES[pk];pg2.live=false;pg2.cur=pg2.steps.findIndex(x=>x.k===sk);window.scrollTo({top:0});return render()}
+  if(d.pinrail!==undefined){railPinned=!railPinned;return render()}
+  if(d.amrow!==undefined){AM.view='build';AM.cur=+d.amrow;AM.step=0;return render()}
+  if(d.amback!==undefined){AM.view='list';return render()}
+  if(d.amstep!==undefined){AM.step=+d.amstep;return render()}
+  if(d.amdays){AM.procs[AM.cur].days[AM.step]=+d.amdays;AM.procs[AM.cur].changed='Today';keepFocus(render);saved();return}
+  if(d.amadd!==undefined){const pr=AM.procs[AM.cur];pr.who.push(4);pr.cond.push('');pr.days.push(2);AM.step=pr.who.length-1;pr.changed='Today';toast('Step added');return render()}
+  if(d.amdel!==undefined){const pr=AM.procs[AM.cur];pr.who.splice(AM.step,1);pr.cond.splice(AM.step,1);pr.days.splice(AM.step,1);AM.step=Math.max(0,AM.step-1);pr.changed='Today';toast('Step removed');return render()}
+  if(d.ls!==undefined){const s=stepByKey(d.ls),r=s.list.rows[+d.r],c=s.list.cols[+d.c];r[c.k]=!r[c.k];keepFocus(render);saved();return}
+  if(d.addbtn){return addRow(d.addbtn)}
+  if(d.sch!==undefined){FS.cur=+d.sch;FS.rule=0;return keepFocus(render)}
+  if(d.rule!==undefined){FS.rule=+d.rule;render();const e=$('#ef');if(e)e.focus({preventScroll:true});return}
+  if(d.newsch!==undefined){FS.schemes.push({n:'New scheme',c:'Draft · not used yet',active:false,rules:[['Basic salary','CONTRACT_WAGE',10000000]]});FS.cur=FS.schemes.length-1;FS.rule=0;toast('New scheme started as a draft');return render()}
+  if(d.usefs!==undefined){if(mode==='first')pg.done.add('formula');toast('Saved. Pay runs from now on use this line.');return render()}
+  if(d.s!==undefined){const s=stepByKey(d.s),f=s.f[+d.i];f.v=f.t==='pick'?+d.j:!f.v;if(s.k==='email'&&f.t==='pick'&&f.v===0){s.warn='';s.out=''}keepFocus(render);saved();return}
+});
+document.addEventListener('input',e=>{
+  const t=e.target;
+  if(t.id==='q'){query=t.value;keepFocus(renderRail);return}
+  if(t.dataset.s!==undefined){stepByKey(t.dataset.s).f[+t.dataset.i].v=t.value;renderSide();saved()}
+  if(t.dataset.ls!==undefined){const s=stepByKey(t.dataset.ls),c=s.list.cols[+t.dataset.c];s.list.rows[+t.dataset.r][c.k]=c.t==='sel'?+t.value:t.value;renderSide();keepFocus(renderRail);saved()}
+  if(t.dataset.amcond!==undefined){const pr=AM.procs[AM.cur];pr.cond[AM.step]=t.value;pr.changed='Today';const c=$(`.cstep[data-amstep="${AM.step}"]`);if(c){let b=c.querySelector('.cond');if(t.value){if(!b){b=document.createElement('span');b.className='cond';c.appendChild(b)}b.textContent=t.value}else if(b)b.remove()}saved();return}
+  if(t.dataset.ef){const sc=FS.schemes[FS.cur],ru=sc.rules[FS.rule];const amt=fsAmount(t.value,ru[2]);ru[1]=t.value;ru[2]=amt;
+    const slip=$('.slip');if(slip){const tmp=document.createElement('div');tmp.innerHTML=embedHTML();slip.replaceWith(tmp.querySelector('.slip'))}
+    const rb=$(`.rule[data-rule="${FS.rule}"]`);if(rb){rb.querySelector('code').textContent=t.value;rb.querySelector('.amt').textContent=vnd(amt)}}
+});
+document.addEventListener('change',e=>{const t=e.target;
+  if(t.dataset&&t.dataset.amwho!==undefined){const pr=AM.procs[AM.cur];pr.who[AM.step]=+t.value;pr.changed='Today';keepFocus(render);saved();return}if(t.tagName==='SELECT'&&t.dataset.ls!==undefined){const s=stepByKey(t.dataset.ls),c=s.list.cols[+t.dataset.c];s.list.rows[+t.dataset.r][c.k]=+t.value;renderSide();saved()}});
+function addRow(k){const s=stepByKey(k),inp=$('#add-'+k),v=(inp&&inp.value||'').trim();if(!v){inp&&inp.focus();return}
+  s.list.rows.push({n:v,...s.list.blank});render();const n=$('#add-'+k);if(n)n.focus({preventScroll:true});saved();toast('"'+v+'" added')}
+document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.dataset&&e.target.dataset.add){e.preventDefault();return addRow(e.target.dataset.add)}
+  if((e.key==='Enter'||e.key===' ')&&e.target.dataset&&e.target.dataset.amrow!==undefined){e.preventDefault();AM.view='build';AM.cur=+e.target.dataset.amrow;AM.step=0;return render()}if(e.key==='Enter'&&e.target.id==='q'){const b=$('#rail .step[data-step]:not([data-step="-2"])');if(b)b.click()}});
+mode='first';ORDER.forEach(k=>{const pg=PAGES[k];pg.cur=Math.max(0,pg.steps.findIndex(s=>s.req&&!pg.done.has(s.k)))});
+mode='later';page='main';PAGES.main.cur=PAGES.main.steps.findIndex(s=>s.k==='matrix');AM.view='build';AM.cur=0;AM.step=1;render();
+</script>

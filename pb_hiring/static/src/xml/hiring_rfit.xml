@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- RFIT F1 — "How did the interview go?" (REC-019, RF-D1). Drawn by the
+     board (and so by both registers, which are tabs of it). -->
+<templates xml:space="preserve">
+  <t t-name="pb_hiring.RF1Overlays">
+    <div t-if="state.rfLock" class="pbim-modal-scrim pbhr-scrim pbhr-rf-scrim" t-on-click="rfCancelLock">
+      <div class="pbim-modal pbhr-dialog pbhr-rf-lock" role="dialog" aria-modal="true" aria-labelledby="pbhr-rf-lock-h" t-on-click.stop="() =&gt; {}">
+        <div class="pbim-modal__head">
+          <div>
+            <div class="pbhr-drawer-title" id="pbhr-rf-lock-h"><t t-out="ic('calendarClock',18)"/> How did the interview go?</div>
+            <div class="pbhr-drawer-sub">Answer and they move on straight away.</div>
+          </div>
+          <button class="pbim-btn ghost" title="Close (Esc)" aria-label="Close" t-on-click="rfCancelLock"><t t-out="ic('x',16)"/></button>
+        </div>
+        <div class="pbim-modal__body pbhr-rf-rows">
+          <div t-foreach="state.rfLock.rows" t-as="rw" t-key="rw.interview_id" class="pbhr-rf-row" t-att-class="{ 'is-focus': rw_index === state.rfLock.focus and !rw.answer, 'is-done': rw.answer }" t-on-click="() =&gt; this.rfFocus(rw_index)">
+            <div class="pbhr-rf-who">
+              <span class="pbhr-rf-av" aria-hidden="true" t-esc="rfInitials(rw.name)"/>
+              <div class="pbhr-rf-tx">
+                <b t-esc="rw.name"/>
+                <small><t t-esc="rw.round"/> · <t t-esc="rw.when"/></small>
+              </div>
+            </div>
+            <div t-if="!rw.answer" class="pbhr-rf-acts">
+              <button type="button" class="pbim-btn ghost pbhr-rf-a is-ok" t-att-disabled="rw.busy" t-on-click.stop="() =&gt; this.rfAnswer(rw, 'attended')">
+                <kbd>1</kbd> <t t-out="ic('checkCheck',14)"/> Attended
+              </button>
+              <button type="button" class="pbim-btn ghost pbhr-rf-a" t-att-disabled="rw.busy" t-on-click.stop="() =&gt; this.rfAnswer(rw, 'candidate')">
+                <kbd>2</kbd> <t t-out="ic('userX',14)"/> Candidate didn't come
+              </button>
+              <button type="button" class="pbim-btn ghost pbhr-rf-a" t-att-disabled="rw.busy" t-on-click.stop="() =&gt; this.rfAnswer(rw, 'interviewer')">
+                <kbd>3</kbd> <t t-out="ic('userX',14)"/> Interviewer didn't come
+              </button>
+            </div>
+            <div t-else="" class="pbhr-rf-done" role="status">
+              <t t-out="ic('check',14)"/> <t t-esc="rfAnswerWords(rw.answer)"/>
+            </div>
+          </div>
+        </div>
+        <div class="pbim-modal__foot">
+          <span class="pbhr-rf-hint">Press 1, 2 or 3 for the highlighted row. Esc leaves them where they are.</span>
+          <button type="button" class="pbim-btn ghost" t-on-click="rfCancelLock">Cancel</button>
+        </div>
+      </div>
+    </div>
+  </t>
+</templates>

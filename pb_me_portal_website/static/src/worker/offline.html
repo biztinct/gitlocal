@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <meta name="theme-color" content="#5A4BB0">
+    <title>No internet</title>
+    <style>
+        [hidden] { display: none !important; }
+        body { margin: 0; background: #F5F6FA; color: #1B1733; text-align: center;
+               font: 16px/1.5 Inter, system-ui, sans-serif; padding-bottom: env(safe-area-inset-bottom); }
+        header { background: white; padding-top: env(safe-area-inset-top); }
+        h1 { margin: 0; padding: 14px 16px; font-size: 18px; overflow-wrap: anywhere; }
+        #pbme-signal { background: #1B1733; color: white; padding: 8px 16px; font-weight: 600; font-size: 14px; }
+        main { max-width: 420px; margin: auto; padding: 16px; }
+        section { padding: 20px; background: white; border-radius: 18px; margin-bottom: 14px; }
+        p { margin: 8px 0; color: #5B6678; }
+        #saved { text-align: start; overflow-wrap: anywhere; }
+        #saved-at { font-size: 14px; }
+        button { min-height: 50px; width: 100%; border-radius: 14px; border: 0; background: #5A4BB0;
+                 color: white; font: inherit; font-weight: 700; cursor: pointer; }
+        button:hover { background: #4A3D96; }
+        button:focus { outline: 3px solid #1B1733; outline-offset: 2px; }
+        button:disabled { background: #E2E8F0; color: #1B1733; }
+        #retry { background: white; color: #4A3D96; border: 1px solid #5A4BB0; }
+        #retry:hover { background: #EDEAF8; }
+        .pbme-waiting { display: inline-block; border-radius: 24px; padding: 6px 12px; background: #FEF3C7;
+                        color: #1B1733; font-size: 14px; font-weight: 600; margin: 0 0 14px; }
+        .pbme-queued-clock button[data-action="in"]:enabled { border-radius: 50%; width: 148px; height: 148px;
+            margin: 12px auto; display: block; box-shadow: 0 0 0 10px #EDEAF8; font-size: 18px; }
+        .pbme-queued-clock button[data-action="out"]:enabled { background: #1B1733; }
+        #pbme-clock-result { white-space: pre-line; font-weight: 600; margin-bottom: 16px; }
+    </style>
+</head>
+<body data-pbme-offline>
+    <header>
+        <h1 id="brand" hidden></h1>
+        <div id="pbme-signal" role="status">No internet. Some things will not load.</div>
+    </header>
+    <main>
+        <div id="pbme-clock-result" role="status" hidden></div>
+        <section id="clock" hidden></section>
+        <section id="saved" hidden>
+            <strong id="first"></strong>
+            <p id="saved-at"></p>
+            <p id="shift" hidden></p>
+            <p id="annual" hidden></p>
+        </section>
+        <button id="retry" type="button">Try again</button>
+    </main>
+    <script src="/pb_me_portal_website/static/src/worker/offline_clock.js"></script>
+</body>
+</html>

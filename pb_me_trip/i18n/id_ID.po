@@ -1,0 +1,1091 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: Payobook 19.0\n"
+"Language: id_ID\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=1; plural=0;\n"
+
+#. module: pb_me_trip
+#: model_terms:ir.ui.view,arch_db:pb_me_trip.portal_my_trips
+#: model_terms:ir.ui.view,arch_db:pb_me_trip.portal_breadcrumbs_trips
+#: model_terms:ir.ui.view,arch_db:pb_me_trip.portal_my_home_trips
+msgid "Business trips"
+msgstr "Perjalanan dinas"
+
+#. module: pb_me_trip
+#: model_terms:ir.ui.view,arch_db:pb_me_trip.portal_trip_form
+msgid "Business trips: ask for a trip"
+msgstr "Ajukan perjalanan dinas"
+
+#. module: pb_me_trip
+#: model_terms:ir.ui.view,arch_db:pb_me_trip.portal_trip_page
+msgid "Business trips: one trip"
+msgstr "Rincian perjalanan dinas"
+
+#. module: pb_me_trip
+#: model_terms:ir.ui.view,arch_db:pb_me_trip.portal_trip_missing
+msgid "Business trips: not found"
+msgstr "Perjalanan dinas tidak ditemukan"
+
+#. module: pb_me_trip
+#. odoo-python
+#: code:addons/pb_me_trip/models/pb_me_home.py:0
+msgid "%s trip requests refused — fix and resend"
+msgstr "Permintaan perjalanan %s ditolak — perbaiki dan kirim ulang"
+
+#. module: pb_me_trip
+#. odoo-python
+#: code:addons/pb_me_trip/models/pb_me_home.py:0
+msgid "%s trip requests sent back — fix and resend"
+msgstr "Permintaan perjalanan %s dikirim kembali — perbaiki dan kirim ulang"
+
+#. module: pb_me_trip
+#. odoo-python
+#: code:addons/pb_me_trip/models/pb_me_home.py:0
+msgid "%s trip requests were refused. Fix them and send them again."
+msgstr "Permintaan perjalanan %s ditolak. Perbaiki dan kirim lagi."
+
+#. module: pb_me_trip
+#. odoo-python
+#: code:addons/pb_me_trip/models/pb_me_home.py:0
+msgid "%s trip requests were sent back to you. Fix them and send them again."
+msgstr "Permintaan perjalanan %s dikirimkan kembali kepada Anda. Perbaiki dan kirim lagi."
+
+#. module: pb_me_trip
+#: model_terms:ir.ui.view,arch_db:pb_me_trip.portal_trip_page
+msgid "). The trip can still go ahead; HR sorts out the overlap."
+msgstr "). Perjalanan masih bisa dilanjutkan; HR memilah tumpang tindih tersebut."
+
+#. module: pb_me_trip
+#: model_terms:ir.ui.view,arch_db:pb_me_trip.portal_trip_form
+msgid ". Enter them again in"
+msgstr ". Masukkan kembali dalam"
+
+#. module: pb_me_trip
+#: model_terms:ir.ui.view,arch_db:pb_me_trip.portal_trip_form
+msgid ". Your daily allowance is added for you."
+msgstr ". Uang harian ditambahkan secara otomatis."
+
+#. module: pb_me_trip
+#. odoo-python
+#: code:addons/pb_me_trip/models/pb_me_home.py:0
+msgid "1 trip request refused — fix and resend"
+msgstr "1 permintaan perjalanan ditolak — perbaiki dan kirim ulang"
+
+#. module: pb_me_trip
+#. odoo-python
+#: code:addons/pb_me_trip/models/pb_me_home.py:0
+msgid "1 trip request sent back — fix and resend"
+msgstr "1 permintaan perjalanan dikirim kembali — perbaiki dan kirim ulang"
+
+#. module: pb_me_trip
+#: model_terms:ir.ui.view,arch_db:pb_me_trip.portal_trip_page
+msgid "<b>Authorised. Have a good trip.</b>"
+msgstr "<b>Resmi. Semoga perjalananmu menyenangkan.</b>"
+
+#. module: pb_me_trip
+#: model_terms:ir.ui.view,arch_db:pb_me_trip.portal_trip_form
+msgid "<b>It is a major city</b><small>The biggest cities have a higher daily allowance.</small>"
+msgstr "<b>Ini adalah kota besar</b><small>Kota-kota terbesar mempunyai tunjangan harian yang lebih tinggi.</small>"
+
+#. module: pb_me_trip
+#: model_terms:ir.ui.view,arch_db:pb_me_trip.portal_trip_page
+msgid "<b>Nobody is set up to approve this yet.</b> HR can fix the route."
+msgstr "<b>Belum ada yang siap untuk menyetujui hal ini.</b> HR bisa memperbaiki rutenya."
+
+#. module: pb_me_trip
+#: model_terms:ir.ui.view,arch_db:pb_me_trip.portal_trip_page
+msgid "<b>Not sent yet.</b> Send your trip to start the approval process."
+msgstr "<b>Belum dikirim.</b> Kirim perjalanan Anda untuk memulai proses persetujuan."
+
+#. module: pb_me_trip
+#: model_terms:ir.ui.view,arch_db:pb_me_trip.portal_trip_page
+msgid "<b>Taken back from Approvals.</b> Nobody is deciding it any more."
+msgstr "<b>Diambil kembali dari Persetujuan.</b> Tidak ada lagi yang memutuskannya."
+
+#. module: pb_me_trip
+#: model_terms:ir.ui.view,arch_db:pb_me_trip.pbtr_alert
+msgid "<b>That did not go through.</b>"
+msgstr "<b>Belum berhasil.</b>"
+
+#. module: pb_me_trip
+#: model_terms:ir.ui.view,arch_db:pb_me_trip.portal_trip_form
+msgid "<b>Travel budget</b>"
+msgstr "<b>Anggaran perjalanan</b>"
+
+#. module: pb_me_trip
+#: model_terms:ir.ui.view,arch_db:pb_me_trip.portal_trip_page
+msgid "<b>Waiting for approval.</b>"
+msgstr "<b>Menunggu persetujuan.</b>"
+
+#. module: pb_me_trip
+#: model_terms:ir.ui.view,arch_db:pb_me_trip.portal_trip_page
+msgid "<b>You took this trip back.</b> Nothing more happens with it."
+msgstr "<b>Anda melakukan perjalanan ini kembali.</b> Tidak ada lagi yang terjadi dengannya."
+
+#. module: pb_me_trip
+#: model_terms:ir.ui.view,arch_db:pb_me_trip.portal_trip_form
+msgid "<small data-pbtr-out=\"budget_fx\"/>\n                  <small data-pbtr-show=\"no_fx\">No exchange rate is available. Ask HR to check it.</small>"
+msgstr "<small data-pbtr-out=\"budget_fx\"/>\n                  <small data-pbtr-show=\"no_fx\">Tidak ada nilai tukar yang tersedia. Minta HR untuk memeriksanya.</small>"
+
+#. module: pb_me_trip
+#: model_terms:ir.ui.view,arch_db:pb_me_trip.portal_trip_form
+msgid "<span class=\"pbtr-kbd\">Ctrl + Enter sends</span>"
+msgstr "<span class=\"pbtr-kbd\">Ctrl + Enter mengirim</span>"
+
+#. module: pb_me_trip
+#: model_terms:ir.ui.view,arch_db:pb_me_trip.portal_trip_form
+msgid "<span class=\"pbtr-label\">City</span>"
+msgstr "<span class=\"pbtr-label\">Kota</span>"
+
+#. module: pb_me_trip
+#: model_terms:ir.ui.view,arch_db:pb_me_trip.portal_trip_form
+msgid "<span class=\"pbtr-label\">Country</span>"
+msgstr "<span class=\"pbtr-label\">Negara</span>"
+
+#. module: pb_me_trip
+#: model_terms:ir.ui.view,arch_db:pb_me_trip.portal_trip_form
+msgid "<span class=\"pbtr-label\">First day</span>"
+msgstr "<span class=\"pbtr-label\">Hari pertama</span>"
+
+#. module: pb_me_trip
+#: model_terms:ir.ui.view,arch_db:pb_me_trip.portal_trip_form
+msgid "<span class=\"pbtr-label\">Last day</span>"
+msgstr "<span class=\"pbtr-label\">Hari terakhir</span>"
+
+#. module: pb_me_trip
+#: model_terms:ir.ui.view,arch_db:pb_me_trip.portal_my_trips
+msgid "<span class=\"pbtr-next-eyebrow\">Your next trip</span>"
+msgstr "<span class=\"pbtr-next-eyebrow\">Perjalanan Anda berikutnya</span>"
+
+#. module: pb_me_trip
+#: model_terms:ir.ui.view,arch_db:pb_me_trip.portal_trip_form
+msgid "<span class=\"pbtr-sec-n\">1</span>Where are you going?"
+msgstr "<span class=\"pbtr-sec-n\">1</span>Ke mana Anda akan pergi?"
+
+#. module: pb_me_trip
+#: model_terms:ir.ui.view,arch_db:pb_me_trip.portal_trip_form
+msgid "<span class=\"pbtr-sec-n\">2</span>When?"
+msgstr "<span class=\"pbtr-sec-n\">2</span>Kapan?"
+
+#. module: pb_me_trip
+#: model_terms:ir.ui.view,arch_db:pb_me_trip.portal_trip_form
+msgid "<span class=\"pbtr-sec-n\">3</span>Why are you going?"
+msgstr "<span class=\"pbtr-sec-n\">3</span>Apa tujuan perjalanan Anda?"
+
+#. module: pb_me_trip
+#: model_terms:ir.ui.view,arch_db:pb_me_trip.portal_trip_form
+msgid "<span class=\"pbtr-sec-n\">4</span>What will it cost? <span class=\"pbtr-opt\">optional</span>"
+msgstr "<span class=\"pbtr-sec-n\">4</span>Berapa biayanya? <span class=\"pbtr-opt\">opsional</span>"
+
+#. module: pb_me_trip
+#: model_terms:ir.ui.view,arch_db:pb_me_trip.portal_trip_form
+msgid "<span class=\"pbtr-sec-n\">5</span>Do you need cash before you go? <span class=\"pbtr-opt\">optional</span>"
+msgstr "<span class=\"pbtr-sec-n\">5</span>Apakah Anda perlu uang muka sebelum berangkat? <span class=\"pbtr-opt\">opsional</span>"
+
+#. module: pb_me_trip
+#: model_terms:ir.ui.view,arch_db:pb_me_trip.pbtr_row
+#: model_terms:ir.ui.view,arch_db:pb_me_trip.portal_trip_page
+msgid "<span class=\"visually-hidden\">Amount</span>"
+msgstr "<span class=\"visually-hidden\">Jumlah</span>"
+
+#. module: pb_me_trip
+#: model_terms:ir.ui.view,arch_db:pb_me_trip.portal_trip_form
+msgid "<span class=\"visually-hidden\">Cash advance</span>"
+msgstr "<span class=\"visually-hidden\">Uang muka</span>"
+
+#. module: pb_me_trip
+#: model_terms:ir.ui.view,arch_db:pb_me_trip.portal_trip_page
+msgid "<span class=\"visually-hidden\">Kind of cost</span>"
+msgstr "<span class=\"visually-hidden\">Jenis biaya</span>"
+
+#. module: pb_me_trip
+#: model_terms:ir.ui.view,arch_db:pb_me_trip.portal_trip_form
+msgid "<span class=\"visually-hidden\">Purpose of the trip</span>"
+msgstr "<span class=\"visually-hidden\">Tujuan perjalanan</span>"
+
+#. module: pb_me_trip
+#: model_terms:ir.ui.view,arch_db:pb_me_trip.portal_trip_page
+msgid "<span class=\"visually-hidden\">Remove this cost</span>"
+msgstr "<span class=\"visually-hidden\">Hapus biaya ini</span>"
+
+#. module: pb_me_trip
+#: model_terms:ir.ui.view,arch_db:pb_me_trip.pbtr_row
+msgid "<span class=\"visually-hidden\">Remove this line</span>"
+msgstr "<span class=\"visually-hidden\">Hapus baris ini</span>"
+
+#. module: pb_me_trip
+#: model_terms:ir.ui.view,arch_db:pb_me_trip.pbtr_row
+#: model_terms:ir.ui.view,arch_db:pb_me_trip.portal_trip_page
+msgid "<span class=\"visually-hidden\">What it is for</span>"
+msgstr "<span class=\"visually-hidden\">Untuk keperluan</span>"
+
+#. module: pb_me_trip
+#: model_terms:ir.ui.view,arch_db:pb_me_trip.pbtr_card
+msgid "<span>Your attendance is marked automatically while you are away.</span>"
+msgstr "<span>Kehadiran Anda dicatat otomatis selama perjalanan dinas.</span>"
+
+#. module: pb_me_trip
+#. odoo-python
+#: code:addons/pb_me_trip/models/me_trip.py:0
+msgid "A cost cannot be below zero."
+msgstr "Biaya tidak boleh di bawah nol."
+
+#. module: pb_me_trip
+#. odoo-python
+#: code:addons/pb_me_trip/models/me_trip.py:0
+msgid "A trip can have up to %s cost lines."
+msgstr "Sebuah perjalanan dapat memiliki hingga jalur biaya %s."
+
+#. module: pb_me_trip
+#: model_terms:ir.ui.view,arch_db:pb_me_trip.portal_my_trips
+msgid "A trip that needs your answer, or one you have not sent yet, shows here first."
+msgstr "Perjalanan yang membutuhkan jawaban Anda, atau yang belum Anda kirim, akan ditampilkan terlebih dahulu di sini."
+
+#. module: pb_me_trip
+#: model_terms:ir.ui.view,arch_db:pb_me_trip.portal_my_trips
+msgid "A trip you send stays here until it is authorised."
+msgstr "Perjalanan yang Anda kirimkan akan tetap berada di sini hingga diotorisasi."
+
+#. module: pb_me_trip
+#: model_terms:ir.ui.view,arch_db:pb_me_trip.portal_trip_page
+msgid "Add a cost"
+msgstr "Tambahkan biaya"
+
+#. module: pb_me_trip
+#: model_terms:ir.ui.view,arch_db:pb_me_trip.portal_trip_form
+msgid "Add a line"
+msgstr "Tambah baris"
+
+#. module: pb_me_trip
+#. odoo-python
+#: code:addons/pb_me_trip/models/me_trip.py:0
+msgid "Add the city you are going to."
+msgstr "Tambahkan kota yang akan Anda tuju."
+
+#. module: pb_me_trip
+#: model_terms:ir.ui.view,arch_db:pb_me_trip.portal_my_trips
+msgid "All"
+msgstr "Semua"
+
+#. module: pb_me_trip
+#: model_terms:ir.ui.view,arch_db:pb_me_trip.portal_trip_form
+msgid "All countries"
+msgstr "Semua negara"
+
+#. module: pb_me_trip
+#: model_terms:ir.ui.view,arch_db:pb_me_trip.portal_trip_page
+msgid "All my trips"
+msgstr "Semua perjalanan saya"
+
+#. module: pb_me_trip
+#: model_terms:ir.ui.view,arch_db:pb_me_trip.pbtr_row
+#: model_terms:ir.ui.view,arch_db:pb_me_trip.portal_trip_form
+#: model_terms:ir.ui.view,arch_db:pb_me_trip.portal_trip_page
+msgid "Amount"
+msgstr "Jumlah"
+
+#. module: pb_me_trip
+#. odoo-python
+#: code:addons/pb_me_trip/models/me_trip.py:0
+msgid "Amounts are numbers only, for example 250000."
+msgstr "Jumlahnya hanya angka saja, misal 250000."
+
+#. module: pb_me_trip
+#. odoo-python
+#: code:addons/pb_me_trip/models/me_trip.py:0
+msgid "An authorised trip cannot be taken back here. Ask HR to cancel it."
+msgstr "Perjalanan resmi tidak dapat dilakukan kembali ke sini. Minta HR untuk membatalkannya."
+
+#. module: pb_me_trip
+#: model_terms:ir.ui.view,arch_db:pb_me_trip.portal_my_trips
+msgid "An authorised trip, or one you took back, moves here."
+msgstr "Perjalanan resmi, atau perjalanan yang Anda lakukan kembali, dipindahkan ke sini."
+
+#. module: pb_me_trip
+#. odoo-python
+#: code:addons/pb_me_trip/models/me_trip.py:0
+msgid "Approved"
+msgstr "Disetujui"
+
+#. module: pb_me_trip
+#: model_terms:ir.ui.view,arch_db:pb_me_trip.portal_trip_page
+msgid "Ask HR"
+msgstr "Tanya HR"
+
+#. module: pb_me_trip
+#: model_terms:ir.ui.view,arch_db:pb_me_trip.portal_trip_page
+msgid "Ask HR to cancel an authorised trip"
+msgstr "Minta HR untuk membatalkan perjalanan resmi"
+
+#. module: pb_me_trip
+#: model_terms:ir.ui.view,arch_db:pb_me_trip.portal_trip_page
+msgid "Ask HR to cancel an authorised trip."
+msgstr "Minta HR untuk membatalkan perjalanan resmi."
+
+#. module: pb_me_trip
+#: model_terms:ir.ui.view,arch_db:pb_me_trip.portal_trip_form
+msgid "Ask HR to set your country of work so we can check your trip type."
+msgstr "Minta HR untuk mengatur negara tempat Anda bekerja sehingga kami dapat memeriksa jenis perjalanan Anda."
+
+#. module: pb_me_trip
+#: model_terms:ir.ui.view,arch_db:pb_me_trip.portal_trip_page
+msgid "Ask again with these details"
+msgstr "Tanyakan lagi dengan detail ini"
+
+#. module: pb_me_trip
+#: model_terms:ir.ui.view,arch_db:pb_me_trip.portal_trip_form
+msgid "Ask for a business trip"
+msgstr "Ajukan perjalanan dinas"
+
+#. module: pb_me_trip
+#: model_terms:ir.ui.view,arch_db:pb_me_trip.portal_my_trips
+msgid "Ask for a trip"
+msgstr "Ajukan perjalanan dinas"
+
+#. module: pb_me_trip
+#: model_terms:ir.ui.view,arch_db:pb_me_trip.portal_my_trips
+msgid "Ask for a trip, follow its approval, and see what it pays."
+msgstr "Mintalah perjalanan, ikuti persetujuannya, dan lihat bayarannya."
+
+#. module: pb_me_trip
+#: model_terms:ir.ui.view,arch_db:pb_me_trip.pbme_card_next_trip
+msgid "Attendance is marked automatically"
+msgstr "Kehadiran ditandai secara otomatis"
+
+#. module: pb_me_trip
+#. odoo-python
+#: code:addons/pb_me_trip/models/me_trip.py:0
+msgid "Authorised"
+msgstr "Resmi"
+
+#. module: pb_me_trip
+#: model_terms:ir.ui.view,arch_db:pb_me_trip.pbtr_toast
+msgid "Back to draft. Fix what is needed, then send it again."
+msgstr "Kembali ke draf. Perbaiki apa yang diperlukan, lalu kirimkan lagi."
+
+#. module: pb_me_trip
+#: model_terms:ir.ui.view,arch_db:pb_me_trip.portal_trip_missing
+msgid "Back to my trips"
+msgstr "Kembali ke perjalanan saya"
+
+#. module: pb_me_trip
+#. odoo-python
+#: code:addons/pb_me_trip/models/pb_me_home.py:0
+#: model_terms:ir.ui.view,arch_db:pb_me_trip.portal_trip_form
+msgid "Business trip"
+msgstr "Perjalanan dinas"
+
+#. module: pb_me_trip
+#: model_terms:ir.ui.view,arch_db:pb_me_trip.portal_trip_form
+msgid "Cancel"
+msgstr "Batal"
+
+#. module: pb_me_trip
+#: model_terms:ir.ui.view,arch_db:pb_me_trip.pbtr_card
+msgid "Cash advance"
+msgstr "Uang muka"
+
+#. module: pb_me_trip
+#: model_terms:ir.ui.view,arch_db:pb_me_trip.portal_breadcrumbs_trips
+msgid "Change"
+msgstr "Ubah"
+
+#. module: pb_me_trip
+#: model_terms:ir.ui.view,arch_db:pb_me_trip.portal_trip_page
+msgid "Change the details"
+msgstr "Ubah detailnya"
+
+#. module: pb_me_trip
+#: model_terms:ir.ui.view,arch_db:pb_me_trip.portal_trip_form
+msgid "Change your trip"
+msgstr "Ubah perjalanan Anda"
+
+#. module: pb_me_trip
+#: model_terms:ir.ui.view,arch_db:pb_me_trip.portal_trip_form
+msgid "Choose a country"
+msgstr "Pilih negara"
+
+#. module: pb_me_trip
+#. odoo-python
+#: code:addons/pb_me_trip/models/me_trip.py:0
+msgid "Choose the country you are going to."
+msgstr "Pilih negara yang akan Anda tuju."
+
+#. module: pb_me_trip
+#: model_terms:ir.ui.view,arch_db:pb_me_trip.portal_trip_page
+msgid "Claim receipts for this trip"
+msgstr "Klaim tanda terima untuk perjalanan ini"
+
+#. module: pb_me_trip
+#: model_terms:ir.ui.view,arch_db:pb_me_trip.pbtr_toast
+msgid "Cost added."
+msgstr "Biaya ditambahkan."
+
+#. module: pb_me_trip
+#: model_terms:ir.ui.view,arch_db:pb_me_trip.pbtr_toast
+msgid "Cost removed."
+msgstr "Biaya dihapuskan."
+
+#. module: pb_me_trip
+#: model_terms:ir.ui.view,arch_db:pb_me_trip.portal_trip_page
+msgid "Costs"
+msgstr "Biaya"
+
+#. module: pb_me_trip
+#: model_terms:ir.ui.view,arch_db:pb_me_trip.portal_trip_form
+msgid "Country of work ·"
+msgstr "Negara tempat kerja ·"
+
+#. module: pb_me_trip
+#: model_terms:ir.ui.view,arch_db:pb_me_trip.pbtr_card
+msgid "Daily allowance"
+msgstr "Tunjangan harian"
+
+#. module: pb_me_trip
+#. odoo-python
+#: code:addons/pb_me_trip/models/me_trip.py:0
+msgid "Domestic"
+msgstr "Domestik"
+
+#. module: pb_me_trip
+#: model_terms:ir.ui.view,arch_db:pb_me_trip.pbtr_steps
+#: model_terms:ir.ui.view,arch_db:pb_me_trip.portal_my_trips
+msgid "Done"
+msgstr "Selesai"
+
+#. module: pb_me_trip
+#. odoo-python
+#: code:addons/pb_me_trip/models/me_trip.py:0
+msgid "Draft"
+msgstr "Draf"
+
+#. module: pb_me_trip
+#. odoo-python
+#: code:addons/pb_me_trip/models/me_trip.py:0
+msgid "Each cost line needs an amount. Add one, or remove the line."
+msgstr "Setiap baris biaya memerlukan suatu jumlah. Tambahkan satu, atau hapus baris tersebut."
+
+#. module: pb_me_trip
+#: model_terms:ir.ui.view,arch_db:pb_me_trip.portal_trip_form
+msgid "Enter costs in"
+msgstr "Masukkan biaya dalam"
+
+#. module: pb_me_trip
+#: model_terms:ir.ui.view,arch_db:pb_me_trip.portal_trip_form
+msgid "Enter in a line adds the next one"
+msgstr "Tekan Enter di baris ini untuk menambahkan baris berikutnya"
+
+#. module: pb_me_trip
+#: model_terms:ir.ui.view,arch_db:pb_me_trip.pbtr_card
+msgid "Estimated total"
+msgstr "Perkiraan jumlah"
+
+#. module: pb_me_trip
+#: model_terms:ir.ui.view,arch_db:pb_me_trip.portal_trip_form
+msgid "Five quick questions. Your trip card fills itself in as you type."
+msgstr "Lima pertanyaan singkat. Kartu perjalanan Anda terisi sendiri saat Anda mengetik."
+
+#. module: pb_me_trip
+#: model_terms:ir.ui.view,arch_db:pb_me_trip.portal_trip_page
+msgid "Fix and resend"
+msgstr "Perbaiki dan kirim ulang"
+
+#. module: pb_me_trip
+#: model_terms:ir.ui.view,arch_db:pb_me_trip.portal_trip_page
+msgid "Fix it and send it again when you are ready."
+msgstr "Perbaiki dan kirimkan lagi saat Anda siap."
+
+#. module: pb_me_trip
+#: model_terms:ir.ui.view,arch_db:pb_me_trip.portal_trip_page
+msgid "Fix what is needed and send it again."
+msgstr "Perbaiki apa yang diperlukan dan kirimkan lagi."
+
+#. module: pb_me_trip
+#: model_terms:ir.ui.view,arch_db:pb_me_trip.portal_trip_form
+msgid "For example: meet the client team and run the quarterly review."
+msgstr "Misalnya: temui tim klien dan jalankan tinjauan triwulanan."
+
+#. module: pb_me_trip
+#: model_terms:ir.ui.view,arch_db:pb_me_trip.portal_trip_form
+msgid "For example: Đà Nẵng"
+msgstr "Misalnya: Đà Nẵng"
+
+#. module: pb_me_trip
+#: model_terms:ir.ui.view,arch_db:pb_me_trip.portal_trip_form
+msgid "Hotel costs are a limit. Claim only what you paid."
+msgstr "Biaya hotel yang ditampilkan adalah batas maksimum. Ajukan hanya jumlah yang Anda bayar."
+
+#. module: pb_me_trip
+#: model_terms:ir.ui.view,arch_db:pb_me_trip.portal_trip_form
+msgid "Hotel per night · <strong data-pbtr-out=\"hotel_limit\"/>"
+msgstr "Hotel per malam · <strong data-pbtr-out=\"hotel_limit\"/>"
+
+#. module: pb_me_trip
+#. odoo-python
+#: code:addons/pb_me_trip/models/me_trip.py:0
+msgid "International"
+msgstr "Internasional"
+
+#. module: pb_me_trip
+#: model_terms:ir.ui.view,arch_db:pb_me_trip.portal_trip_missing
+msgid "It may have been removed, or the link belongs to somebody else."
+msgstr "Mungkin klaim ini sudah dihapus, atau tautannya milik orang lain."
+
+#. module: pb_me_trip
+#: model_terms:ir.ui.view,arch_db:pb_me_trip.portal_trip_page
+msgid "It stops waiting for approval and nobody decides it."
+msgstr "Itu berhenti menunggu persetujuan dan tidak ada yang memutuskannya."
+
+#. module: pb_me_trip
+#: model_terms:ir.ui.view,arch_db:pb_me_trip.pbtr_row
+msgid "Kind of cost"
+msgstr "Jenis biaya"
+
+#. module: pb_me_trip
+#. odoo-python
+#: code:addons/pb_me_trip/models/me_trip.py:0
+msgid "Leave"
+msgstr "Cuti"
+
+#. module: pb_me_trip
+#: model_terms:ir.ui.view,arch_db:pb_me_trip.portal_trip_form
+msgid "Leave blank if you do not need money up front."
+msgstr "Biarkan kosong jika Anda tidak membutuhkan uang di muka."
+
+#. module: pb_me_trip
+#: model_terms:ir.ui.view,arch_db:pb_me_trip.portal_trip_form
+msgid "Maximum for these dates · <strong data-pbtr-out=\"budget_total\"/>"
+msgstr "Maksimum untuk tanggal-tanggal ini · <strong data-pbtr-out=\"budget_total\"/>"
+
+#. module: pb_me_trip
+#: model_terms:ir.ui.view,arch_db:pb_me_trip.portal_trip_form
+msgid "Meals per day · <strong data-pbtr-out=\"meal_limit\"/>"
+msgstr "Uang makan per hari · <strong data-pbtr-out=\"meal_limit\"/>"
+
+#. module: pb_me_trip
+#: model_terms:ir.ui.view,arch_db:pb_me_trip.portal_trip_form
+msgid "Most used"
+msgstr "Paling banyak digunakan"
+
+#. module: pb_me_trip
+#: model_terms:ir.ui.view,arch_db:pb_me_trip.portal_breadcrumbs_trips
+#: model_terms:ir.ui.view,arch_db:pb_me_trip.portal_my_trips
+msgid "New trip"
+msgstr "Perjalanan baru"
+
+#. module: pb_me_trip
+#: model_terms:ir.ui.view,arch_db:pb_me_trip.pbtr_card
+msgid "No daily allowance is set for this place"
+msgstr "Tidak ada tunjangan harian yang ditetapkan untuk tempat ini"
+
+#. module: pb_me_trip
+#: model_terms:ir.ui.view,arch_db:pb_me_trip.portal_trip_page
+msgid "No other costs. The daily allowance is worked out for you."
+msgstr "Tidak ada biaya lain. Tunjangan harian dihitung untuk Anda."
+
+#. module: pb_me_trip
+#: model_terms:ir.ui.view,arch_db:pb_me_trip.portal_my_trips
+msgid "No trips yet"
+msgstr "Belum ada perjalanan"
+
+#. module: pb_me_trip
+#. odoo-python
+#: code:addons/pb_me_trip/models/me_trip.py:0
+msgid "Nobody to approve yet"
+msgstr "Belum ada yang menyetujuinya"
+
+#. module: pb_me_trip
+#: model_terms:ir.ui.view,arch_db:pb_me_trip.pbtr_steps
+msgid "Nobody to decide this step"
+msgstr "Tidak ada yang memutuskan langkah ini"
+
+#. module: pb_me_trip
+#: model_terms:ir.ui.view,arch_db:pb_me_trip.pbtr_steps
+msgid "Not yet"
+msgstr "Belum"
+
+#. module: pb_me_trip
+#: model_terms:ir.ui.view,arch_db:pb_me_trip.portal_my_trips
+msgid "Nothing finished yet"
+msgstr "Belum ada yang selesai"
+
+#. module: pb_me_trip
+#: model_terms:ir.ui.view,arch_db:pb_me_trip.portal_my_trips
+msgid "Nothing is waiting on you"
+msgstr "Tidak ada yang menunggu tindakan Anda"
+
+#. module: pb_me_trip
+#: model_terms:ir.ui.view,arch_db:pb_me_trip.portal_my_trips
+msgid "Nothing is with anyone right now"
+msgstr "Tidak ada yang menunggu pihak lain"
+
+#. module: pb_me_trip
+#. odoo-python
+#: code:addons/pb_me_trip/models/me_trip.py:0
+msgid "One of the costs is too large. Check the number."
+msgstr "Salah satu biayanya terlalu besar. Periksa nomornya."
+
+#. module: pb_me_trip
+#. odoo-python
+#: code:addons/pb_me_trip/models/me_trip.py:0
+msgid "Only a refused trip can be fixed and sent again."
+msgstr "Hanya perjalanan yang ditolak yang dapat diperbaiki dan dikirim kembali."
+
+#. module: pb_me_trip
+#: model_terms:ir.ui.view,arch_db:pb_me_trip.pbme_card_next_trip
+msgid "Open the trip"
+msgstr "Buka perjalanan"
+
+#. module: pb_me_trip
+#: model_terms:ir.ui.view,arch_db:pb_me_trip.pbtr_card
+msgid "Other costs, estimated"
+msgstr "Biaya lainnya, perkiraan"
+
+#. module: pb_me_trip
+#: model_terms:ir.ui.view,arch_db:pb_me_trip.pbtr_card
+msgid "Paid separately through expenses"
+msgstr "Dibayar secara terpisah melalui biaya"
+
+#. module: pb_me_trip
+#: model_terms:ir.ui.view,arch_db:pb_me_trip.pbtr_card
+msgid "Paid to you before you go"
+msgstr "Dibayarkan kepada Anda sebelum Anda pergi"
+
+#. module: pb_me_trip
+#: model_terms:ir.ui.view,arch_db:pb_me_trip.pbtr_card
+msgid "Paid with your salary"
+msgstr "Dibayar dengan gaji Anda"
+
+#. module: pb_me_trip
+#. odoo-python
+#: code:addons/pb_me_trip/models/me_trip.py:0
+msgid "Pick the first and the last day of the trip."
+msgstr "Pilih hari pertama dan terakhir perjalanan."
+
+#. module: pb_me_trip
+#: model_terms:ir.ui.view,arch_db:pb_me_trip.portal_trip_form
+msgid "Pick the first and the last day; the number of days counts itself."
+msgstr "Pilih hari pertama dan terakhir; jumlah hari dihitung dengan sendirinya."
+
+#. module: pb_me_trip
+#: model_terms:ir.ui.view,arch_db:pb_me_trip.pbtr_card
+msgid "Pick your dates"
+msgstr "Pilih tanggal perjalanan"
+
+#. module: pb_me_trip
+#: model_terms:ir.ui.view,arch_db:pb_me_trip.portal_trip_page
+msgid "Plans changed? An authorised trip cannot be cancelled here."
+msgstr "Rencana berubah? Perjalanan resmi tidak dapat dibatalkan di sini."
+
+#. module: pb_me_trip
+#: model_terms:ir.ui.view,arch_db:pb_me_trip.portal_trip_page
+msgid "Refused"
+msgstr "Ditolak"
+
+#. module: pb_me_trip
+#. odoo-python
+#: code:addons/pb_me_trip/models/me_trip.py:0
+msgid "Refused — your turn"
+msgstr "Ditolak — giliran Anda"
+
+#. module: pb_me_trip
+#: model_terms:ir.ui.view,arch_db:pb_me_trip.portal_trip_page
+msgid "Remove this cost"
+msgstr "Hapus biaya ini"
+
+#. module: pb_me_trip
+#: model_terms:ir.ui.view,arch_db:pb_me_trip.pbtr_row
+msgid "Remove this line"
+msgstr "Hapus baris ini"
+
+#. module: pb_me_trip
+#: model_terms:ir.ui.view,arch_db:pb_me_trip.portal_my_trips
+msgid "Request a business trip here and follow its approval progress."
+msgstr "Minta perjalanan bisnis di sini dan ikuti kemajuan persetujuannya."
+
+#. module: pb_me_trip
+#: model_terms:ir.ui.view,arch_db:pb_me_trip.portal_my_home_trips
+msgid "Request a trip and follow its approval"
+msgstr "Ajukan perjalanan dinas dan pantau persetujuannya"
+
+#. module: pb_me_trip
+#: model_terms:ir.ui.view,arch_db:pb_me_trip.portal_trip_form
+msgid "Save as draft"
+msgstr "Simpan sebagai draf"
+
+#. module: pb_me_trip
+#: model_terms:ir.ui.view,arch_db:pb_me_trip.pbtr_toast
+msgid "Saved as a draft. Send it when you are ready."
+msgstr "Disimpan sebagai draf. Kirimkan ketika Anda siap."
+
+#. module: pb_me_trip
+#. odoo-python
+#: code:addons/pb_me_trip/models/me_trip.py:0
+msgid "Say why you are travelling, in a sentence or two."
+msgstr "Sampaikan alasan Anda bepergian, dalam satu atau dua kalimat."
+
+#. module: pb_me_trip
+#: model_terms:ir.ui.view,arch_db:pb_me_trip.portal_trip_form
+#: model_terms:ir.ui.view,arch_db:pb_me_trip.portal_trip_page
+msgid "Send for approval"
+msgstr "Kirim untuk persetujuan"
+
+#. module: pb_me_trip
+#: model_terms:ir.ui.view,arch_db:pb_me_trip.portal_trip_page
+msgid "Sent back to you"
+msgstr "Dikembalikan kepada Anda"
+
+#. module: pb_me_trip
+#. odoo-python
+#: code:addons/pb_me_trip/models/me_trip.py:0
+msgid "Sent back — your turn"
+msgstr "Dikembalikan — giliran Anda"
+
+#. module: pb_me_trip
+#. odoo-python
+#: code:addons/pb_me_trip/models/me_trip.py:0
+msgid "Sent in"
+msgstr "Sudah diajukan"
+
+#. module: pb_me_trip
+#: model_terms:ir.ui.view,arch_db:pb_me_trip.portal_my_trips
+msgid "Show"
+msgstr "Tampilkan"
+
+#. module: pb_me_trip
+#: model_terms:ir.ui.view,arch_db:pb_me_trip.portal_my_trips
+msgid "Show all trips"
+msgstr "Tampilkan semua perjalanan"
+
+#. module: pb_me_trip
+#: model_terms:ir.ui.view,arch_db:pb_me_trip.pbtr_steps
+msgid "Stopped here"
+msgstr "Berhenti di sini"
+
+#. module: pb_me_trip
+#: model_terms:ir.ui.view,arch_db:pb_me_trip.portal_trip_page
+msgid "Take it back"
+msgstr "Tarik pengajuan"
+
+#. module: pb_me_trip
+#. odoo-python
+#: code:addons/pb_me_trip/models/me_trip.py:0
+msgid "Taken back"
+msgstr "Ditarik"
+
+#. module: pb_me_trip
+#. odoo-python
+#: code:addons/pb_me_trip/models/me_trip.py:0
+msgid "Taken back from Approvals"
+msgstr "Diambil kembali dari Persetujuan"
+
+#. module: pb_me_trip
+#: model_terms:ir.ui.view,arch_db:pb_me_trip.pbtr_toast
+msgid "Taken back. It is no longer waiting for approval."
+msgstr "Diambil kembali. Tidak lagi menunggu persetujuan."
+
+#. module: pb_me_trip
+#. odoo-python
+#: code:addons/pb_me_trip/models/me_trip.py:0
+msgid "That cash advance is too large. Check the number."
+msgstr "Uang muka itu terlalu besar. Periksa nomornya."
+
+#. module: pb_me_trip
+#. odoo-python
+#: code:addons/pb_me_trip/models/me_trip.py:0
+msgid "That is not your record."
+msgstr "Ini bukan data Anda."
+
+#. module: pb_me_trip
+#. odoo-python
+#: code:addons/pb_me_trip/models/me_trip.py:0
+msgid "That is not your trip."
+msgstr "Itu bukan perjalananmu."
+
+#. module: pb_me_trip
+#. odoo-python
+#: code:addons/pb_me_trip/models/me_trip.py:0
+msgid "The cash advance cannot be below zero."
+msgstr "Uang muka tidak boleh di bawah nol."
+
+#. module: pb_me_trip
+#. odoo-python
+#: code:addons/pb_me_trip/models/me_trip.py:0
+msgid "The daily allowance changed. Open the trip and save it again to check the new amount."
+msgstr "Tunjangan harian berubah. Buka perjalanan dan simpan lagi untuk memeriksa jumlah baru."
+
+#. module: pb_me_trip
+#: model_terms:ir.ui.view,arch_db:pb_me_trip.portal_trip_form
+msgid "The saved costs are in"
+msgstr "Biaya tersimpan dalam"
+
+#. module: pb_me_trip
+#. odoo-python
+#: code:addons/pb_me_trip/models/me_trip.py:0
+msgid "The trip cannot end before it starts. Check the two dates."
+msgstr "Perjalanan tidak bisa berakhir sebelum dimulai. Periksa kedua tanggalnya."
+
+#. module: pb_me_trip
+#. odoo-python
+#: code:addons/pb_me_trip/controllers/portal.py:0
+#: code:addons/pb_me_trip/models/me_trip.py:0
+msgid "The trip currency changed. Check the currency and enter the costs again."
+msgstr "Mata uang perjalanan berubah. Periksa mata uangnya dan masukkan biayanya lagi."
+
+#. module: pb_me_trip
+#: model_terms:ir.ui.view,arch_db:pb_me_trip.portal_trip_page
+msgid "These days overlap your approved leave ("
+msgstr "Hari-hari ini tumpang tindih dengan cuti Anda yang disetujui ("
+
+#. module: pb_me_trip
+#. odoo-python
+#: code:addons/pb_me_trip/models/me_trip.py:0
+msgid "This trip has already been sent."
+msgstr "Perjalanan ini telah dikirim."
+
+#. module: pb_me_trip
+#. odoo-python
+#: code:addons/pb_me_trip/models/me_trip.py:0
+msgid "This trip has been sent, so it cannot be changed here. Take it back first, then change it."
+msgstr "Perjalanan ini telah dikirim, jadi tidak dapat diubah di sini. Ambil kembali dulu, lalu ubah."
+
+#. module: pb_me_trip
+#. odoo-python
+#: code:addons/pb_me_trip/models/me_trip.py:0
+msgid "This trip has been sent, so its costs cannot be changed here."
+msgstr "Perjalanan ini sudah terkirim, jadi biayanya tidak dapat diubah di sini."
+
+#. module: pb_me_trip
+#. odoo-python
+#: code:addons/pb_me_trip/models/me_trip.py:0
+msgid "This trip is not waiting for approval, so there is nothing to take back."
+msgstr "Perjalanan ini tidak menunggu persetujuan, jadi tidak ada yang bisa diambil kembali."
+
+#. module: pb_me_trip
+#: model_terms:ir.ui.view,arch_db:pb_me_trip.portal_my_trips
+msgid "Tip: use the arrow keys to move between trips, and Enter to open one."
+msgstr "Tip: gunakan tombol panah untuk berpindah antar perjalanan, dan Enter untuk membukanya."
+
+#. module: pb_me_trip
+#: model_terms:ir.ui.view,arch_db:pb_me_trip.pbtr_toast
+msgid "Trip sent for approval."
+msgstr "Perjalanan dikirim untuk persetujuan."
+
+#. module: pb_me_trip
+#. odoo-python
+#: code:addons/pb_me_trip/models/pb_me_home.py:0
+msgid "Trip · %(where)s · %(when)s"
+msgstr "Perjalanan · %(where)s · %(when)s"
+
+#. module: pb_me_trip
+#: model_terms:ir.ui.view,arch_db:pb_me_trip.portal_trip_form
+msgid "Update the card"
+msgstr "Perbarui kartu perjalanan"
+
+#. module: pb_me_trip
+#. odoo-python
+#: code:addons/pb_me_trip/models/me_trip.py:0
+msgid "Waiting approval"
+msgstr "Menunggu persetujuan"
+
+#. module: pb_me_trip
+#: model_terms:ir.ui.view,arch_db:pb_me_trip.portal_trip_page
+msgid "Waiting at"
+msgstr "Menunggu di"
+
+#. module: pb_me_trip
+#: model_terms:ir.ui.view,arch_db:pb_me_trip.portal_trip_page
+msgid "Waiting for"
+msgstr "Menunggu"
+
+#. module: pb_me_trip
+#: model_terms:ir.ui.view,arch_db:pb_me_trip.pbtr_steps
+msgid "Waiting here now"
+msgstr "Menunggu di sini sekarang"
+
+#. module: pb_me_trip
+#: model_terms:ir.ui.view,arch_db:pb_me_trip.portal_my_trips
+msgid "Waiting on you"
+msgstr "Menunggu Anda"
+
+#. module: pb_me_trip
+#: model_terms:ir.ui.view,arch_db:pb_me_trip.portal_trip_missing
+msgid "We could not find that trip"
+msgstr "Kami tidak dapat menemukan perjalanan itu"
+
+#. module: pb_me_trip
+#: model_terms:ir.ui.view,arch_db:pb_me_trip.portal_trip_page
+msgid "What for"
+msgstr "Untuk apa"
+
+#. module: pb_me_trip
+#: model_terms:ir.ui.view,arch_db:pb_me_trip.pbtr_row
+msgid "What for, for example: hotel, 2 nights"
+msgstr "Misalnya : hotel, 2 malam"
+
+#. module: pb_me_trip
+#: model_terms:ir.ui.view,arch_db:pb_me_trip.portal_trip_page
+msgid "Where it is"
+msgstr "Posisi klaim"
+
+#. module: pb_me_trip
+#: model_terms:ir.ui.view,arch_db:pb_me_trip.pbtr_card
+msgid "Where to?"
+msgstr "Kemana?"
+
+#. module: pb_me_trip
+#: model_terms:ir.ui.view,arch_db:pb_me_trip.portal_trip_form
+#: model_terms:ir.ui.view,arch_db:pb_me_trip.portal_trip_page
+msgid "Who approves it"
+msgstr "Siapa yang menyetujui"
+
+#. module: pb_me_trip
+#: model_terms:ir.ui.view,arch_db:pb_me_trip.portal_trip_page
+msgid "Why"
+msgstr "Alasan"
+
+#. module: pb_me_trip
+#. odoo-python
+#: code:addons/pb_me_trip/models/me_trip.py:0
+msgid "With HR"
+msgstr "Di bagian SDM"
+
+#. module: pb_me_trip
+#. odoo-python
+#: code:addons/pb_me_trip/models/me_trip.py:0
+msgid "With finance"
+msgstr "Di bagian keuangan"
+
+#. module: pb_me_trip
+#: model_terms:ir.ui.view,arch_db:pb_me_trip.portal_my_trips
+msgid "With someone"
+msgstr "Menunggu pihak lain"
+
+#. module: pb_me_trip
+#: model_terms:ir.ui.view,arch_db:pb_me_trip.portal_trip_page
+msgid "Yes, take it back"
+msgstr "Ya, tarik pengajuan"
+
+#. module: pb_me_trip
+#. odoo-python
+#: code:addons/pb_me_trip/models/me_trip.py:0
+msgid "You already have a trip waiting for approval on some of these days: %(where)s, %(when)s. Pick other dates, or take that trip back first."
+msgstr "Anda sudah memiliki perjalanan yang menunggu persetujuan pada beberapa hari ini: %(where)s, %(when)s. Pilih tanggal lain, atau lakukan perjalanan kembali dulu."
+
+#. module: pb_me_trip
+#. odoo-python
+#: code:addons/pb_me_trip/models/me_trip.py:0
+msgid "You already have an authorised trip on some of these days: %(where)s, %(when)s. Pick other dates, or ask HR to cancel that trip."
+msgstr "Anda sudah memiliki perjalanan resmi pada beberapa hari ini: %(where)s, %(when)s. Pilih tanggal lain, atau minta HR untuk membatalkan perjalanan itu."
+
+#. module: pb_me_trip
+#: model_terms:ir.ui.view,arch_db:pb_me_trip.portal_trip_page
+msgid "You can take it back until it is authorised."
+msgstr "Anda dapat mengambilnya kembali sampai diotorisasi."
+
+#. module: pb_me_trip
+#. odoo-python
+#: code:addons/pb_me_trip/models/me_trip.py:0
+#: model_terms:ir.ui.view,arch_db:pb_me_trip.portal_my_trips
+msgid "Your attendance is marked automatically for every trip day."
+msgstr "Kehadiran Anda ditandai secara otomatis untuk setiap hari perjalanan."
+
+#. module: pb_me_trip
+#: model_terms:ir.ui.view,arch_db:pb_me_trip.pbme_card_next_trip
+msgid "Your next trip"
+msgstr "Perjalanan Anda berikutnya"
+
+#. module: pb_me_trip
+#: model_terms:ir.ui.view,arch_db:pb_me_trip.pbtr_card
+msgid "Your trip"
+msgstr "Perjalanan Anda"
+
+#. module: pb_me_trip
+#: model_terms:ir.ui.view,arch_db:pb_me_trip.portal_trip_form
+msgid "Your trip card"
+msgstr "Kartu perjalanan Anda"
+
+#. module: pb_me_trip
+#. odoo-python
+#: code:addons/pb_me_trip/models/pb_me_home.py:0
+msgid "Your trip request was refused. Fix it and send it again."
+msgstr "Permintaan perjalanan Anda ditolak. Perbaiki dan kirimkan lagi."
+
+#. module: pb_me_trip
+#. odoo-python
+#: code:addons/pb_me_trip/models/pb_me_home.py:0
+msgid "Your trip request was sent back to you. Fix it and send it again."
+msgstr "Permintaan perjalanan Anda telah dikirimkan kembali kepada Anda. Perbaiki dan kirimkan lagi."
+
+#. module: pb_me_trip
+#: model_terms:ir.ui.view,arch_db:pb_me_trip.portal_trip_form
+msgid "before saving."
+msgstr "sebelum menyimpan."
+
+#. module: pb_me_trip
+#: model_terms:ir.ui.view,arch_db:pb_me_trip.portal_trip_page
+msgid "by"
+msgstr "oleh"
+
+#. module: pb_me_trip
+#: model_terms:ir.ui.view,arch_db:pb_me_trip.pbme_card_next_trip
+#: model_terms:ir.ui.view,arch_db:pb_me_trip.pbtr_card
+#: model_terms:ir.ui.view,arch_db:pb_me_trip.portal_my_trips
+msgid "day"
+msgstr "hari"
+
+#. module: pb_me_trip
+#: model_terms:ir.ui.view,arch_db:pb_me_trip.portal_trip_form
+msgid "day away, counting both ends"
+msgstr "hari lagi, menghitung kedua ujungnya"
+
+#. module: pb_me_trip
+#: model_terms:ir.ui.view,arch_db:pb_me_trip.pbme_card_next_trip
+#: model_terms:ir.ui.view,arch_db:pb_me_trip.pbtr_card
+#: model_terms:ir.ui.view,arch_db:pb_me_trip.pbtr_when
+#: model_terms:ir.ui.view,arch_db:pb_me_trip.portal_my_trips
+msgid "days"
+msgstr "hari"
+
+#. module: pb_me_trip
+#: model_terms:ir.ui.view,arch_db:pb_me_trip.portal_trip_form
+msgid "days away, counting both ends"
+msgstr "beberapa hari lagi, menghitung kedua ujungnya"
+
+#. module: pb_me_trip
+#: model_terms:ir.ui.view,arch_db:pb_me_trip.pbtr_when
+msgid "in"
+msgstr "masuk"
+
+#. module: pb_me_trip
+#: model_terms:ir.ui.view,arch_db:pb_me_trip.portal_my_trips
+msgid "next trip"
+msgstr "perjalanan berikutnya"
+
+#. module: pb_me_trip
+#: model_terms:ir.ui.view,arch_db:pb_me_trip.pbtr_when
+msgid "today"
+msgstr "hari ini"
+
+#. module: pb_me_trip
+#: model_terms:ir.ui.view,arch_db:pb_me_trip.pbtr_when
+msgid "tomorrow"
+msgstr "besok"
+
+#. module: pb_me_trip
+#: model_terms:ir.ui.view,arch_db:pb_me_trip.pbtr_when
+msgid "under way, until"
+msgstr "sedang berlangsung, sampai"
+
+#. module: pb_me_trip
+#: model_terms:ir.ui.view,arch_db:pb_me_trip.portal_my_trips
+msgid "waiting on you"
+msgstr "menunggu Anda"
+
+#. module: pb_me_trip
+#: model_terms:ir.ui.view,arch_db:pb_me_trip.portal_my_trips
+msgid "with someone"
+msgstr "menunggu pihak lain"

@@ -1,0 +1,196 @@
+// More uses the same section bodies and live portal counters at every width.
+.pbme-home.pbme-more {
+    max-width: 720px; margin: auto;
+    [hidden] { display: none !important; }
+    .pbme-more-title { color: var(--pbim-ink); font-size: 22px; font-weight: 800; margin: 0 0 14px; }
+    .pbme-search {
+        position: relative;
+        > svg { position: absolute; top: 14px; left: 14px; color: #5B6678; }
+        input {
+            width: 100%; min-height: 48px; font: inherit; font-size: 16px; padding: 10px 12px 10px 42px;
+            border: 1px solid var(--pbim-line); border-radius: var(--pbim-r);
+            color: var(--pbim-ink); background: var(--pbim-surface);
+            &::placeholder { color: #5B6678; opacity: 1; }
+        }
+    }
+    .pbme-sec, .pbme-app-links { margin-top: 18px; }
+    .pbme-sec-h { font-size: 12px; color: #5B6678; margin-bottom: 8px; }
+    .pbme-sec-body {
+        display: block; background: var(--pbim-surface); padding: 4px 12px;
+        border-radius: var(--pbim-r-lg); box-shadow: var(--pbim-sh);
+        > a, .o_portal_index_card > a {
+            display: flex; align-items: center; gap: 12px; min-height: 54px;
+            padding: 8px 4px !important; border-bottom: 1px solid var(--pbim-line);
+            border-radius: 0 !important; color: var(--pbim-text); font-size: 14.5px;
+            font-weight: 600; text-decoration: none; overflow-wrap: anywhere;
+            .fs-5 { font-size: 14.5px !important; font-weight: 600 !important; margin: 0 !important; }
+            .opacity-75 { display: none; }
+            .pbme-badge { width: 38px; height: 38px; border-radius: 12px; }
+            > svg { flex: none; margin-left: auto; color: #5B6678; }
+            &:hover { background: var(--pbim-bg) !important; box-shadow: none; }
+        }
+        > a:last-child, .o_portal_index_card:last-child > a { border-bottom: 0; }
+    }
+    .pbme-no-pages { text-align: center; color: #5B6678; padding: 24px; }
+    a:focus-visible, input:focus-visible { outline: 3px solid var(--pbim-ink); outline-offset: 1px; }
+}
+
+.pbme-phone-clock, .pbme-all-pages, .pbme-punch-result { display: none; }
+
+@media (max-width: 767.98px) {
+    .pbme-home:not(.pbme-more) {
+        --pbim-muted: #5B6678;
+        .pbme-sec, .pbme-b-me, .o_portal_docs, .pbme-clock, .pbme-clock-locations,
+        .pbme-eyebrow, .pbme-line, .pborg-home-link, .pbme-who-txt { display: none !important; }
+        .pbwh-nav { order: 1; }
+        .pbwh-nav a { display: inline-flex; align-items: center; min-height: 44px; }
+        .pbme-top { align-items: center; flex-wrap: nowrap; gap: 10px; padding: 0 0 12px; }
+        .pbme-greet { font-size: 19px; margin: 0; line-height: 1.25; overflow-wrap: anywhere; }
+        .pbme-who { order: -1; flex: none; padding: 0; border: 0; background: transparent; box-shadow: none; }
+        .pbme-who-av { width: 38px; height: 38px; }
+        a.pbme-who { min-width: 44px; min-height: 44px; }
+        .pbme-all-pages {
+            display: flex; align-items: center; gap: 12px; min-height: 54px; padding: 8px 16px;
+            margin-top: 12px; border-radius: var(--pbim-r); font-size: 15px; font-weight: 600;
+            background: var(--pbim-surface); color: var(--pbim-primary); text-decoration: none;
+            svg:last-child { margin-left: auto; }
+            &:hover { background: var(--pbim-soft); }
+        }
+        // Notices may apply inline masonry coordinates. Use one phone grid for both layouts.
+        .pbme-bento, .pbme-social {
+            display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+            gap: 12px !important; grid-auto-rows: auto !important; align-items: stretch;
+            .pbme-social-main, .pbme-social-side { display: contents; }
+            .pbme-b {
+                grid-column: 1 / -1 !important; grid-row: auto !important; align-self: stretch !important;
+                order: 5; padding: 14px; border-radius: var(--pbim-r-lg); overflow-wrap: anywhere;
+            }
+            .pbme-b-needs { order: 1; }
+            .pbme-b-pay, .pbme-b-leave {
+                grid-column: span 1 !important; padding: 12px; display: flex;
+                gap: 0; align-items: stretch; background: var(--pbim-surface); border-color: var(--pbim-line);
+            }
+            .pbme-b-pay { order: 2; }
+            &:not(:has(.pbme-b-leave)) .pbme-b-pay { grid-column: 1 / -1 !important; }
+            .pbme-b-leave { order: 3; }
+            .pbme-b-week { order: 4 !important; }
+        }
+        .pbme-pay-big, .pbme-pay-big .oe_currency_value {
+            font-size: clamp(15px, 4.4vw, 21px); white-space: normal; line-height: 1.2;
+        }
+        .pbme-b-pay .pbme-lab-row { flex-direction: column; align-items: flex-start; gap: 0; }
+        .pbme-lab { flex-wrap: wrap; letter-spacing: .04em; }
+        .pbme-lab-link, .pbme-btn {
+            display: inline-flex; align-items: center; min-height: 44px; white-space: normal;
+        }
+        .pbme-pay-foot, .pbme-pay-act { gap: 6px; flex-direction: column; align-items: stretch; }
+        .pbme-pay-act { margin-left: 0; }
+        .pbme-pay-act .pbme-btn, .pbme-leave-go { padding: 8px 5px; }
+        .pbme-bars, .pbme-bars-x { display: none; }
+        .pbme-ring.is-low .pbme-num, .pbme-pill--amber, .pbme-count,
+        .pbme-day.is-pending .pbme-day-s { color: #9A4A06; }
+        .pbme-day.is-leave .pbme-day-s { color: #245E3C; }
+        .pbme-day.is-off .pbme-day-s { opacity: 1; }
+        .pbme-week-foot { flex-wrap: wrap; }
+        a:focus-visible, button:focus-visible { outline: 3px solid var(--pbim-ink); outline-offset: 2px; }
+    }
+    .pbme-punch-result {
+        display: block; margin-bottom: 12px; padding: 12px 16px; border-radius: var(--pbim-r);
+        color: var(--pbim-ink); background: var(--pbim-green-soft); font-size: 14px; font-weight: 600;
+        &[role="alert"] { background: var(--pbim-rose-soft); }
+    }
+    .pbme-phone-clock, .pbme-confirm {
+        button {
+            border: 0; border-radius: var(--pbim-r); width: 100%; min-height: 50px;
+            background: var(--pbim-ink); color: white; font: inherit; font-size: 15.5px; font-weight: 700;
+            &:focus { outline: 3px solid var(--pbim-ink); outline-offset: 2px; }
+            &:hover { background: var(--pbim-primary-dark); }
+            &.is-pressing { background: var(--pbim-primary-dark); cursor: wait; }
+        }
+    }
+    .pbme-phone-clock {
+        display: block; padding: 18px 16px 16px; margin-bottom: 12px; text-align: center;
+        background: linear-gradient(160deg, var(--pbim-surface), #F3F0FD);
+        color: var(--pbim-muted); font-size: 13px; font-weight: 600;
+        border-radius: var(--pbim-r-lg); box-shadow: var(--pbim-sh);
+        form { margin: 0; }
+        p { font-size: 12px; margin: 10px 0 0; font-weight: 400; }
+        .pbme-clock-in {
+            display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px;
+            width: 148px; height: 148px; border-radius: 50%; margin: 18px auto;
+            background: var(--pbim-primary); box-shadow: 0 0 0 10px var(--pbim-ring), 0 10px 24px var(--pbim-ring);
+            font-size: 18px; font-weight: 800;
+            &:hover { background: var(--pbim-primary-hover); }
+        }
+        .pbme-live-time {
+            font-size: 44px; font-weight: 800; line-height: 1.1; letter-spacing: -.03em;
+            font-variant-numeric: tabular-nums; color: var(--pbim-ink); margin: 3px 0 14px;
+            &[data-pbew-worked] { font-size: 36px; }
+        }
+        .pbme-punch-chip {
+            display: inline-flex; align-items: center; gap: 5px; margin: 10px 0 14px; padding: 5px 10px;
+            border-radius: var(--pbim-pill); color: #245E3C; background: var(--pbim-green-soft);
+        }
+    }
+    body.pbme-confirm-open { overflow: hidden; }
+    .pbme-confirm-backdrop {
+        @include pbim-root-vars;
+        position: fixed; top: 0; right: 0; bottom: 0; left: 0; z-index: 1060;
+        display: flex; align-items: flex-end; background: rgba($pbim-ink, .45);
+        font-family: "Inter", sans-serif;
+        &[hidden] { display: none !important; }
+    }
+    .pbme-confirm {
+        width: 100%; max-height: 100%; overflow: auto; border-radius: 22px 22px 0 0;
+        padding: 22px 18px calc(18px + env(safe-area-inset-bottom, 0px));
+        background: var(--pbim-surface); color: var(--pbim-ink); text-align: left;
+        h2 { font-size: 19px; font-weight: 800; color: inherit; margin: 0 0 18px; }
+        > div { display: flex; gap: 10px; }
+        [data-pbew-cancel] {
+            color: var(--pbim-ink); background: var(--pbim-surface); border: 1px solid var(--pbim-line);
+            &:hover { background: var(--pbim-soft); }
+        }
+    }
+}
+
+// The toggle is opt-in on narrow screens; the normal values remain usable
+// before the interaction starts and when scripts are unavailable.
+[data-pbme-pay-page] {
+    .pbme-amount-toggle[hidden],
+    .pbme-amount-toggle [hidden],
+    [data-pbme-amount] > [hidden] {
+        display: none !important;
+    }
+    .pbme-amount-toggle {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        min-height: 44px;
+        min-width: 44px;
+        max-width: 100%;
+        margin: 8px 0;
+        padding: 8px 12px;
+        border: 1px solid var(--pbim-line);
+        border-radius: var(--pbim-r-sm);
+        background: var(--pbim-surface);
+        color: var(--pbim-primary-strong);
+        font: inherit;
+        font-size: 13px;
+        font-weight: 700;
+        cursor: pointer;
+        > span { display: inline-flex; align-items: center; gap: 6px; }
+        &:hover { background: var(--pbim-bg); }
+        &:focus-visible { outline: 2px solid var(--pbim-primary); outline-offset: 2px; }
+    }
+    &.pbme-amounts-hidden {
+        .pbme-bars, .pbme-bars-x { visibility: hidden; }
+    }
+}
+
+// Before the interaction starts on a phone (set by a small script in the page).
+.pbme-pay-wait [data-pbme-pay-page] {
+    [data-pbme-amount] > .pbme-amount-real { display: none; }
+    [data-pbme-amount] > .pbme-amount-mask[hidden] { display: inline !important; }
+    .pbme-bars, .pbme-bars-x { visibility: hidden; }
+    &:has([data-pbme-amount]) .pbme-amount-toggle[hidden] { display: inline-flex !important; }
+}

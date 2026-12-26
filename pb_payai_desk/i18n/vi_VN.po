@@ -1,0 +1,1548 @@
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: Payobook\n"
+"Language: vi_VN\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+
+#. module: pb_payai_desk
+#. odoo-python
+#: code:addons/pb_payai_desk/desk/checks_approvals.py:0
+msgid "%(who)s's record: %(box)s"
+msgstr "Hồ sơ của %(who)s: %(box)s"
+
+#. module: pb_payai_desk
+#. odoo-python
+#: code:addons/pb_payai_desk/desk/checks_approvals.py:0
+msgid "Approvals: this request"
+msgstr "Phê duyệt: yêu cầu này"
+
+#. module: pb_payai_desk
+#. odoo-python
+#: code:addons/pb_payai_desk/desk/checks_approvals.py:0
+msgid "Open the request and press “Try again now it is set up”. If nobody does, it is tried again every hour."
+msgstr "Mở yêu cầu và bấm “Thử lại, giờ đã thiết lập xong”. Nếu không ai bấm, hệ thống tự thử lại mỗi giờ."
+
+#. module: pb_payai_desk
+#. odoo-python
+#: code:addons/pb_payai_desk/desk/checks_approvals.py:0
+msgid "Read this request"
+msgstr "Đã đọc yêu cầu này"
+
+#. module: pb_payai_desk
+#. odoo-python
+#: code:addons/pb_payai_desk/desk/checks_approvals.py:0
+msgid "Why is this stuck?"
+msgstr "Vì sao yêu cầu này bị kẹt?"
+
+#. module: pb_payai_desk
+#. odoo-python
+#: code:addons/pb_payai_desk/desk/checks_approvals.py:0
+msgid "Checked if it is stuck"
+msgstr "Đã kiểm tra yêu cầu có bị kẹt không"
+
+#. module: pb_payai_desk
+#. odoo-python
+#: code:addons/pb_payai_desk/desk/checks_approvals.py:0
+msgid "Why was the manager not asked?"
+msgstr "Vì sao quản lý không được hỏi?"
+
+#. module: pb_payai_desk
+#. odoo-python
+#: code:addons/pb_payai_desk/desk/checks_approvals.py:0
+msgid "To move this request now, open it and press “Move it to somebody else”. New requests go to the manager once this is set."
+msgstr "Để chuyển yêu cầu này ngay, hãy mở yêu cầu và bấm “Chuyển cho người khác”. Khi đã thiết lập xong, các yêu cầu mới sẽ đến quản lý."
+
+#. module: pb_payai_desk
+#. odoo-python
+#: code:addons/pb_payai_desk/desk/checks_approvals.py:0
+msgid "Read who is asked"
+msgstr "Đã xem ai được hỏi"
+
+#. module: pb_payai_desk
+#. odoo-python
+#: code:addons/pb_payai_desk/desk/checks_approvals.py:0
+msgid "Why is somebody else asked?"
+msgstr "Vì sao người khác được hỏi?"
+
+#. module: pb_payai_desk
+#. odoo-python
+#: code:addons/pb_payai_desk/desk/checks_approvals.py:0
+msgid "Checked who is standing in"
+msgstr "Đã kiểm tra ai đang làm thay"
+
+#. module: pb_payai_desk
+#. odoo-python
+#: code:addons/pb_payai_desk/desk/checks_approvals.py:0
+msgid "Read the approval steps it follows"
+msgstr "Đã đọc các bước duyệt mà yêu cầu đi theo"
+
+#. module: pb_payai_desk
+#. odoo-python
+#: code:addons/pb_payai_desk/desk/checks_approvals.py:0
+msgid "Why can I not approve this?"
+msgstr "Vì sao tôi không duyệt được yêu cầu này?"
+
+#. module: pb_payai_desk
+#. odoo-python
+#: code:addons/pb_payai_desk/desk/checks_approvals.py:0
+msgid "Checked what you are allowed to do"
+msgstr "Đã kiểm tra bạn được phép làm gì"
+
+#. module: pb_payai_desk
+#. odoo-python
+#: code:addons/pb_payai_desk/desk/checks_approvals.py:0
+msgid "Checked how long it has waited"
+msgstr "Đã kiểm tra yêu cầu chờ bao lâu"
+
+#. module: pb_payai_desk
+#. odoo-python
+#: code:addons/pb_payai_desk/desk/checks_approvals.py:0
+msgid "Read this leave request"
+msgstr "Đã đọc đơn nghỉ này"
+
+#. module: pb_payai_desk
+#. odoo-python
+#: code:addons/pb_payai_desk/desk/checks_approvals.py:0
+msgid "Time Off Approver"
+msgstr "Người phê duyệt ngày nghỉ"
+
+#. module: pb_payai_desk
+#. odoo-python
+#: code:addons/pb_payai_desk/desk/checks_approvals.py:0
+msgid "Manager"
+msgstr "Quản lý"
+
+#. module: pb_payai_desk
+#. odoo-python
+#: code:addons/pb_payai_desk/desk/checks_approvals.py:0
+msgid "Approval path"
+msgstr "Luồng duyệt"
+
+#. module: pb_payai_desk
+#. odoo-python
+#: code:addons/pb_payai_desk/desk/checks_approvals.py:0
+msgid "Approvals: the approval path"
+msgstr "Phê duyệt: luồng duyệt"
+
+#. module: pb_payai_desk
+#. odoo-python
+#: code:addons/pb_payai_desk/desk/checks_approvals.py:0
+msgid "%(boss)s (%(box)s of %(who)s) could not be asked when this was sent in, but can be asked now."
+msgstr "Khi yêu cầu được gửi, chưa thể hỏi %(boss)s (%(box)s của %(who)s), nhưng bây giờ thì được."
+
+#. module: pb_payai_desk
+#. odoo-python
+#: code:addons/pb_payai_desk/desk/checks_approvals.py:0
+msgid "The manager step was skipped, but the records the person may open do not show why."
+msgstr "Bước quản lý bị bỏ qua, nhưng các hồ sơ mà người hỏi mở được không cho thấy lý do."
+
+#. module: pb_payai_desk
+#. odoo-python
+#: code:addons/pb_payai_desk/desk/checks_approvals.py:0
+msgid "Open the request and press “Use published v%s”."
+msgstr "Mở yêu cầu và bấm “Use published v%s”."
+
+#. module: pb_payai_desk
+#. odoo-python
+#: code:addons/pb_payai_desk/desk/checks_approvals.py:0
+msgid "To use the new path, the request has to be withdrawn and sent in again."
+msgstr "Để dùng luồng duyệt mới, phải thu hồi yêu cầu này rồi gửi lại."
+
+#. module: pb_payai_desk
+#. odoo-python
+#: code:addons/pb_payai_desk/desk/checks_approvals.py:0
+msgid "Waiting for %s"
+msgstr "Đang chờ %s"
+
+#. module: pb_payai_desk
+#. odoo-python
+#: code:addons/pb_payai_desk/desk/checks_approvals.py:0
+msgid "%(box)s on %(who)s's record"
+msgstr "%(box)s trên hồ sơ của %(who)s"
+
+#. module: pb_payai_desk
+#. odoo-python
+#: code:addons/pb_payai_desk/desk/checks_approvals.py:0 model:ir.model.fields,field_description:pb_payai_desk.field_payai_desk_case__state:0
+msgid "Status"
+msgstr "Trạng thái"
+
+#. module: pb_payai_desk
+#. odoo-python
+#: code:addons/pb_payai_desk/desk/checks_approvals.py:0
+msgid "Who is this waiting for?"
+msgstr "Yêu cầu này đang chờ ai?"
+
+#. module: pb_payai_desk
+#. odoo-python
+#: code:addons/pb_payai_desk/desk/checks_approvals.py:0
+msgid "This request is waiting for %s."
+msgstr "Yêu cầu này đang chờ %s."
+
+#. module: pb_payai_desk
+#. odoo-python
+#: code:addons/pb_payai_desk/desk/checks_approvals.py:0
+msgid "What stopped it"
+msgstr "Lý do bị dừng"
+
+#. module: pb_payai_desk
+#. odoo-python
+#: code:addons/pb_payai_desk/desk/checks_approvals.py:0
+msgid "This is stuck because there is nobody to ask yet."
+msgstr "Yêu cầu này bị kẹt vì chưa có ai để hỏi."
+
+#. module: pb_payai_desk
+#. odoo-python
+#: code:addons/pb_payai_desk/desk/checks_approvals.py:0
+msgid "This is stuck because the manager cannot approve yet."
+msgstr "Yêu cầu này bị kẹt vì quản lý chưa thể duyệt."
+
+#. module: pb_payai_desk
+#. odoo-python
+#: code:addons/pb_payai_desk/desk/checks_approvals.py:0
+msgid "This is stuck because nobody can decide the next step yet."
+msgstr "Yêu cầu này bị kẹt vì chưa ai quyết định được bước tiếp theo."
+
+#. module: pb_payai_desk
+#. odoo-python
+#: code:addons/pb_payai_desk/desk/checks_approvals.py:0
+msgid "This went to somebody else because the manager cannot approve yet."
+msgstr "Yêu cầu này đã đến người khác vì quản lý chưa thể duyệt."
+
+#. module: pb_payai_desk
+#. odoo-python
+#: code:addons/pb_payai_desk/desk/checks_approvals.py:0
+msgid "The manager could not be asked when this was sent in."
+msgstr "Khi yêu cầu này được gửi, chưa thể hỏi quản lý."
+
+#. module: pb_payai_desk
+#. odoo-python
+#: code:addons/pb_payai_desk/desk/checks_approvals.py:0
+msgid "Why does this not follow the new steps?"
+msgstr "Vì sao yêu cầu này không theo các bước mới?"
+
+#. module: pb_payai_desk
+#. odoo-python
+#: code:addons/pb_payai_desk/desk/checks_approvals.py:0
+msgid "This was sent in before the approval steps changed, so it follows the earlier ones."
+msgstr "Yêu cầu này được gửi trước khi các bước duyệt thay đổi, nên vẫn theo các bước cũ."
+
+#. module: pb_payai_desk
+#. odoo-python
+#: code:addons/pb_payai_desk/desk/checks_approvals.py:0
+msgid "The request runs on an older version of its approval path."
+msgstr "Yêu cầu đang chạy trên phiên bản cũ của luồng duyệt."
+
+#. module: pb_payai_desk
+#. odoo-python
+#: code:addons/pb_payai_desk/desk/checks_approvals.py:0
+msgid "Somebody else has to approve this."
+msgstr "Người khác phải duyệt yêu cầu này."
+
+#. module: pb_payai_desk
+#. odoo-python
+#: code:addons/pb_payai_desk/desk/checks_approvals.py:0
+msgid "This request is waiting for %s. Only the person it is waiting for can approve it."
+msgstr "Yêu cầu này đang chờ %s. Chỉ người đang được chờ mới duyệt được."
+
+#. module: pb_payai_desk
+#. odoo-python
+#: code:addons/pb_payai_desk/desk/checks_approvals.py:0
+msgid "Waiting since"
+msgstr "Chờ từ"
+
+#. module: pb_payai_desk
+#. odoo-python
+#: code:addons/pb_payai_desk/desk/checks_approvals.py:0
+msgid "Weekdays waited"
+msgstr "Số ngày làm việc đã chờ"
+
+#. module: pb_payai_desk
+#. odoo-python
+#: code:addons/pb_payai_desk/desk/checks_approvals.py:0
+msgid "This is waiting because the person it went to cannot approve yet."
+msgstr "Yêu cầu này đang chờ vì người được giao chưa thể duyệt."
+
+#. module: pb_payai_desk
+#. odoo-python
+#: code:addons/pb_payai_desk/desk/checks_approvals.py:0
+msgid "The person asked cannot approve yet."
+msgstr "Người được hỏi chưa thể duyệt."
+
+#. module: pb_payai_desk
+#. odoo-python
+#: code:addons/pb_payai_desk/desk/checks_approvals.py:0
+msgid "The login of %s is switched off, so this step cannot be decided."
+msgstr "Tài khoản đăng nhập của %s đang tắt, nên không thể quyết định bước này."
+
+#. module: pb_payai_desk
+#. odoo-python
+#: code:addons/pb_payai_desk/desk/checks_approvals.py:0
+msgid "Nobody with a login holds this step, so it cannot be decided."
+msgstr "Không có ai có tài khoản đăng nhập giữ bước này, nên không thể quyết định."
+
+#. module: pb_payai_desk
+#. odoo-python
+#: code:addons/pb_payai_desk/desk/checks_approvals.py:0
+msgid "If they should still approve, switch the login of %s on. If not, do the next steps."
+msgstr "Nếu họ vẫn cần duyệt, hãy bật tài khoản đăng nhập của %s. Nếu không, hãy làm các bước tiếp theo."
+
+#. module: pb_payai_desk
+#. odoo-python
+#: code:addons/pb_payai_desk/desk/checks_approvals.py:0
+msgid "Choose somebody else for this step on the approval path too, so new requests do not stop here."
+msgstr "Đồng thời chọn người khác cho bước này trên luồng duyệt, để các yêu cầu mới không dừng ở đây."
+
+#. module: pb_payai_desk
+#. odoo-python
+#: code:addons/pb_payai_desk/desk/checks_approvals.py:0
+msgid "Why is this still waiting?"
+msgstr "Vì sao yêu cầu này vẫn đang chờ?"
+
+#. module: pb_payai_desk
+#. odoo-python
+#: code:addons/pb_payai_desk/desk/checks_approvals.py:0
+msgid "Where is this request now?"
+msgstr "Yêu cầu này đang ở đâu?"
+
+#. module: pb_payai_desk
+#. odoo-python
+#: code:addons/pb_payai_desk/desk/checks_approvals.py:0
+msgid "The status is “%s”. This request did not go through the Approvals screen."
+msgstr "Trạng thái là “%s”. Đơn này không đi qua màn hình Phê duyệt."
+
+#. module: pb_payai_desk
+#. odoo-python
+#: code:addons/pb_payai_desk/desk/checks_approvals.py:0
+msgid "Stuck. Something needs setting up."
+msgstr "Bị kẹt. Có mục cần thiết lập."
+
+#. module: pb_payai_desk
+#. odoo-python
+#: code:addons/pb_payai_desk/desk/checks_approvals.py:0
+msgid "Waiting for %s weekdays."
+msgstr "Đã chờ %s ngày làm việc."
+
+#. module: pb_payai_desk
+#. odoo-python
+#: code:addons/pb_payai_desk/desk/checks_approvals.py:0
+msgid "The manager was not asked."
+msgstr "Quản lý không được hỏi."
+
+#. module: pb_payai_desk
+#. odoo-python
+#: code:addons/pb_payai_desk/desk/checks_approvals.py:0
+msgid "Empty"
+msgstr "Trống"
+
+#. module: pb_payai_desk
+#. odoo-python
+#: code:addons/pb_payai_desk/desk/checks_approvals.py:0
+msgid "None"
+msgstr "Không có"
+
+#. module: pb_payai_desk
+#. odoo-python
+#: code:addons/pb_payai_desk/desk/checks_approvals.py:0
+msgid "Switched off"
+msgstr "Đã tắt"
+
+#. module: pb_payai_desk
+#. odoo-python
+#: code:addons/pb_payai_desk/desk/checks_approvals.py:0
+msgid "Ready"
+msgstr "Sẵn sàng"
+
+#. module: pb_payai_desk
+#. odoo-python
+#: code:addons/pb_payai_desk/desk/checks_approvals.py:0
+msgid "%s's login"
+msgstr "Tài khoản đăng nhập của %s"
+
+#. module: pb_payai_desk
+#. odoo-python
+#: code:addons/pb_payai_desk/desk/checks_approvals.py:0
+msgid "Sent in by"
+msgstr "Người gửi"
+
+#. module: pb_payai_desk
+#. odoo-python
+#: code:addons/pb_payai_desk/desk/checks_approvals.py:0
+msgid "Sent in"
+msgstr "Ngày gửi"
+
+#. module: pb_payai_desk
+#. odoo-python
+#: code:addons/pb_payai_desk/desk/checks_approvals.py:0
+msgid "Waiting for"
+msgstr "Đang chờ"
+
+#. module: pb_payai_desk
+#. odoo-python
+#: code:addons/pb_payai_desk/desk/checks_approvals.py:0
+msgid "This was approved, but the change could not be made."
+msgstr "Yêu cầu này đã được duyệt, nhưng chưa thực hiện được thay đổi."
+
+#. module: pb_payai_desk
+#. odoo-python
+#: code:addons/pb_payai_desk/desk/checks_approvals.py:0
+msgid "Approved, but it could not be carried out: %s"
+msgstr "Đã duyệt, nhưng chưa thực hiện được: %s"
+
+#. module: pb_payai_desk
+#. odoo-python
+#: code:addons/pb_payai_desk/desk/checks_approvals.py:0
+msgid "This is stuck because the manager could not be asked at first."
+msgstr "Yêu cầu này bị kẹt vì lúc đầu chưa thể hỏi quản lý."
+
+#. module: pb_payai_desk
+#. odoo-python
+#: code:addons/pb_payai_desk/desk/checks_approvals.py:0
+msgid "%(boss)s can be asked now (%(box)s of %(who)s). The request has not been tried again since."
+msgstr "Bây giờ đã có thể hỏi %(boss)s (%(box)s của %(who)s). Yêu cầu chưa được thử lại từ lúc đó."
+
+#. module: pb_payai_desk
+#. odoo-python
+#: code:addons/pb_payai_desk/desk/checks_approvals.py:0
+msgid "Nobody could be found to decide the next step."
+msgstr "Không tìm được ai để quyết định bước tiếp theo."
+
+#. module: pb_payai_desk
+#. odoo-python
+#: code:addons/pb_payai_desk/desk/checks_approvals.py:0
+msgid "Set what the reason says is missing."
+msgstr "Thiết lập phần còn thiếu mà lý do nêu ra."
+
+#. module: pb_payai_desk
+#. odoo-python
+#: code:addons/pb_payai_desk/desk/checks_approvals.py:0
+msgid "This kind of request does not go to the manager at the moment."
+msgstr "Hiện tại loại yêu cầu này không gửi đến quản lý."
+
+#. module: pb_payai_desk
+#. odoo-python
+#: code:addons/pb_payai_desk/desk/checks_approvals.py:0
+msgid "The approval path of this request has no step for the manager."
+msgstr "Luồng duyệt của yêu cầu này không có bước cho quản lý."
+
+#. module: pb_payai_desk
+#. odoo-python
+#: code:addons/pb_payai_desk/desk/checks_approvals.py:0
+msgid "Manager step"
+msgstr "Bước quản lý"
+
+#. module: pb_payai_desk
+#. odoo-python
+#: code:addons/pb_payai_desk/desk/checks_approvals.py:0
+msgid "Skipped"
+msgstr "Bỏ qua"
+
+#. module: pb_payai_desk
+#. odoo-python
+#: code:addons/pb_payai_desk/desk/checks_approvals.py:0
+msgid "This request did not have to go to the manager."
+msgstr "Yêu cầu này không cần gửi đến quản lý."
+
+#. module: pb_payai_desk
+#. odoo-python
+#: code:addons/pb_payai_desk/desk/checks_approvals.py:0
+msgid "The manager step has a condition, and this request did not meet it."
+msgstr "Bước quản lý có một điều kiện và yêu cầu này không đáp ứng điều kiện đó."
+
+#. module: pb_payai_desk
+#. odoo-python
+#: code:addons/pb_payai_desk/desk/checks_approvals.py:0
+msgid "The manager is already asked on another step of this request."
+msgstr "Quản lý đã được hỏi ở một bước khác của yêu cầu này."
+
+#. module: pb_payai_desk
+#. odoo-python
+#: code:addons/pb_payai_desk/desk/checks_approvals.py:0
+msgid "Check who is set as the manager for this request."
+msgstr "Kiểm tra ai đang được đặt làm quản lý cho yêu cầu này."
+
+#. module: pb_payai_desk
+#. odoo-python
+#: code:addons/pb_payai_desk/desk/checks_approvals.py:0
+msgid "Moved on"
+msgstr "Ngày chuyển"
+
+#. module: pb_payai_desk
+#. odoo-python
+#: code:addons/pb_payai_desk/desk/checks_approvals.py:0
+msgid "This step was moved to somebody else on %s."
+msgstr "Bước này đã được chuyển cho người khác vào %s."
+
+#. module: pb_payai_desk
+#. odoo-python
+#: code:addons/pb_payai_desk/desk/checks_approvals.py:0
+msgid "The person first named is part of this request, so somebody else decides."
+msgstr "Người được chọn ban đầu có liên quan đến yêu cầu này, nên người khác quyết định."
+
+#. module: pb_payai_desk
+#. odoo-python
+#: code:addons/pb_payai_desk/desk/checks_approvals.py:0
+msgid "Path used"
+msgstr "Luồng duyệt đã dùng"
+
+#. module: pb_payai_desk
+#. odoo-python
+#: code:addons/pb_payai_desk/desk/checks_approvals.py:0
+msgid "Path in use now"
+msgstr "Luồng duyệt đang dùng"
+
+#. module: pb_payai_desk
+#. odoo-python
+#: code:addons/pb_payai_desk/desk/checks_approvals.py:0
+msgid "Path changed on"
+msgstr "Ngày đổi luồng duyệt"
+
+#. module: pb_payai_desk
+#. odoo-python
+#: code:addons/pb_payai_desk/desk/checks_approvals.py:0
+msgid "The person who asked holds this step, but took part in the request. Nobody may approve their own request."
+msgstr "Người hỏi giữ bước này nhưng có tham gia vào yêu cầu. Không ai được duyệt yêu cầu của chính mình."
+
+#. module: pb_payai_desk
+#. odoo-python
+#: code:addons/pb_payai_desk/desk/checks_approvals.py:0
+msgid "%(who)s has not decided yet. It has waited %(days)s weekdays."
+msgstr "%(who)s chưa quyết định. Yêu cầu đã chờ %(days)s ngày làm việc."
+
+#. module: pb_payai_desk
+#. odoo-python
+#: code:addons/pb_payai_desk/desk/checks_approvals.py:0
+msgid "Nobody has decided yet. It has waited %s weekdays."
+msgstr "Chưa ai quyết định. Yêu cầu đã chờ %s ngày làm việc."
+
+#. module: pb_payai_desk
+#. odoo-python
+#: code:addons/pb_payai_desk/desk/checks_approvals.py:0
+msgid "First day"
+msgstr "Ngày đầu"
+
+#. module: pb_payai_desk
+#. odoo-python
+#: code:addons/pb_payai_desk/desk/checks_approvals.py:0
+msgid "Last day"
+msgstr "Ngày cuối"
+
+#. module: pb_payai_desk
+#. odoo-python
+#: code:addons/pb_payai_desk/desk/checks_approvals.py:0
+msgid "Nobody is set as the manager of %s, so nobody can be asked."
+msgstr "Chưa có ai được đặt làm quản lý của %s, nên không hỏi được ai."
+
+#. module: pb_payai_desk
+#. odoo-python
+#: code:addons/pb_payai_desk/desk/checks_approvals.py:0
+msgid "Choose a manager on %s's record."
+msgstr "Chọn quản lý trên hồ sơ của %s."
+
+#. module: pb_payai_desk
+#. odoo-python
+#: code:addons/pb_payai_desk/desk/checks_approvals.py:0
+msgid "%(boss)s (%(box)s of %(who)s) has no login. Somebody without a login cannot approve."
+msgstr "%(boss)s (%(box)s của %(who)s) chưa có tài khoản đăng nhập. Người không có tài khoản thì không duyệt được."
+
+#. module: pb_payai_desk
+#. odoo-python
+#: code:addons/pb_payai_desk/desk/checks_approvals.py:0
+msgid "Give %(boss)s a login, or choose somebody else as %(box)s on %(who)s's record."
+msgstr "Tạo tài khoản đăng nhập cho %(boss)s, hoặc chọn người khác làm %(box)s trên hồ sơ của %(who)s."
+
+#. module: pb_payai_desk
+#. odoo-python
+#: code:addons/pb_payai_desk/desk/checks_approvals.py:0
+msgid "The login of %(boss)s (%(box)s of %(who)s) is switched off."
+msgstr "Tài khoản đăng nhập của %(boss)s (%(box)s của %(who)s) đang tắt."
+
+#. module: pb_payai_desk
+#. odoo-python
+#: code:addons/pb_payai_desk/desk/checks_approvals.py:0
+msgid "Switch the login of %(boss)s on, or choose somebody else as %(box)s on %(who)s's record."
+msgstr "Bật tài khoản đăng nhập của %(boss)s, hoặc chọn người khác làm %(box)s trên hồ sơ của %(who)s."
+
+#. module: pb_payai_desk
+#. odoo-python
+#: code:addons/pb_payai_desk/desk/checks_approvals.py:0
+msgid "%(boss)s (%(box)s of %(who)s) does not work in the company of this request."
+msgstr "%(boss)s (%(box)s của %(who)s) không làm việc trong công ty của yêu cầu này."
+
+#. module: pb_payai_desk
+#. odoo-python
+#: code:addons/pb_payai_desk/desk/checks_approvals.py:0
+msgid "Give %(boss)s access to that company, or choose somebody else as %(box)s on %(who)s's record."
+msgstr "Cho %(boss)s quyền vào công ty đó, hoặc chọn người khác làm %(box)s trên hồ sơ của %(who)s."
+
+#. module: pb_payai_desk
+#. odoo-python
+#: code:addons/pb_payai_desk/desk/checks_approvals.py:0
+msgid "%(boss)s (%(box)s of %(who)s) sent this in, or it is about them. Nobody can approve their own request."
+msgstr "%(boss)s (%(box)s của %(who)s) đã gửi yêu cầu này, hoặc yêu cầu nói về họ. Không ai được duyệt yêu cầu của chính mình."
+
+#. module: pb_payai_desk
+#. odoo-python
+#: code:addons/pb_payai_desk/desk/checks_approvals.py:0
+msgid "Choose somebody else as %(box)s on %(who)s's record, or leave it with the person who has it now."
+msgstr "Chọn người khác làm %(box)s trên hồ sơ của %(who)s, hoặc để người đang giữ yêu cầu quyết định."
+
+#. module: pb_payai_desk
+#. odoo-python
+#: code:addons/pb_payai_desk/desk/checks_approvals.py:0
+msgid "Who decided this, and when?"
+msgstr "Ai đã quyết định, và khi nào?"
+
+#. module: pb_payai_desk
+#. odoo-python
+#: code:addons/pb_payai_desk/desk/checks_approvals.py:0
+msgid "Fix what the reason says."
+msgstr "Sửa điều mà lý do nêu ra."
+
+#. module: pb_payai_desk
+#. odoo-python
+#: code:addons/pb_payai_desk/desk/checks_approvals.py:0
+msgid "Then open the request and try it again."
+msgstr "Sau đó mở yêu cầu và thử lại."
+
+#. module: pb_payai_desk
+#. odoo-python
+#: code:addons/pb_payai_desk/desk/checks_approvals.py:0
+msgid "Why can nobody approve this?"
+msgstr "Vì sao không ai duyệt được yêu cầu này?"
+
+#. module: pb_payai_desk
+#. odoo-python
+#: code:addons/pb_payai_desk/desk/checks_approvals.py:0
+msgid "Everybody who could approve this is part of the request."
+msgstr "Tất cả những người có thể duyệt đều có liên quan đến yêu cầu này."
+
+#. module: pb_payai_desk
+#. odoo-python
+#: code:addons/pb_payai_desk/desk/checks_approvals.py:0
+msgid "Everybody on this step took part in the request, so nobody on it may approve."
+msgstr "Mọi người ở bước này đều tham gia vào yêu cầu, nên không ai ở bước này được duyệt."
+
+#. module: pb_payai_desk
+#. odoo-python
+#: code:addons/pb_payai_desk/desk/checks_approvals.py:0
+msgid "If the manager should be asked, add a manager step to the path. It counts for new requests."
+msgstr "Nếu cần hỏi quản lý, hãy thêm bước quản lý vào luồng duyệt. Thay đổi áp dụng cho các yêu cầu mới."
+
+#. module: pb_payai_desk
+#. odoo-python
+#: code:addons/pb_payai_desk/desk/checks_approvals.py:0
+msgid "Check the condition on the manager step of the path."
+msgstr "Kiểm tra điều kiện ở bước quản lý của luồng duyệt."
+
+#. module: pb_payai_desk
+#. odoo-python
+#: code:addons/pb_payai_desk/desk/checks_approvals.py:0
+msgid "Reason given"
+msgstr "Lý do đã ghi"
+
+#. module: pb_payai_desk
+#. odoo-python
+#: code:addons/pb_payai_desk/desk/checks_approvals.py:0
+msgid "You sent this in, so somebody else has to approve it."
+msgstr "Bạn đã gửi yêu cầu này, nên người khác phải duyệt."
+
+#. module: pb_payai_desk
+#. odoo-python
+#: code:addons/pb_payai_desk/desk/checks_approvals.py:0
+msgid "You prepared this, so somebody else has to approve it."
+msgstr "Bạn đã chuẩn bị yêu cầu này, nên người khác phải duyệt."
+
+#. module: pb_payai_desk
+#. odoo-python
+#: code:addons/pb_payai_desk/desk/checks_approvals.py:0
+msgid "This is about you, so somebody else has to approve it."
+msgstr "Yêu cầu này là về bạn, nên người khác phải duyệt."
+
+#. module: pb_payai_desk
+#. odoo-python
+#: code:addons/pb_payai_desk/desk/checks_approvals.py:0
+msgid "Their part in it"
+msgstr "Phần của họ trong yêu cầu"
+
+#. module: pb_payai_desk
+#. odoo-python
+#: code:addons/pb_payai_desk/desk/checks_approvals.py:0
+msgid "Open the request and press “Move it to somebody else”."
+msgstr "Mở yêu cầu và bấm “Chuyển cho người khác”."
+
+#. module: pb_payai_desk
+#. odoo-python
+#: code:addons/pb_payai_desk/desk/checks_approvals.py:0
+msgid "%s's record: login"
+msgstr "Hồ sơ của %s: tài khoản đăng nhập"
+
+#. module: pb_payai_desk
+#. odoo-python
+#: code:addons/pb_payai_desk/desk/checks_approvals.py:0
+msgid "Decided by"
+msgstr "Người quyết định"
+
+#. module: pb_payai_desk
+#. odoo-python
+#: code:addons/pb_payai_desk/desk/checks_approvals.py:0
+msgid "Decided"
+msgstr "Ngày quyết định"
+
+#. module: pb_payai_desk
+#. odoo-python
+#: code:addons/pb_payai_desk/desk/checks_approvals.py:0
+msgid "%(who)s approved this on %(when)s."
+msgstr "%(who)s đã duyệt vào %(when)s."
+
+#. module: pb_payai_desk
+#. odoo-python
+#: code:addons/pb_payai_desk/desk/checks_approvals.py:0
+msgid "%(who)s turned this down on %(when)s."
+msgstr "%(who)s đã từ chối vào %(when)s."
+
+#. module: pb_payai_desk
+#. odoo-python
+#: code:addons/pb_payai_desk/desk/checks_approvals.py:0
+msgid "%(who)s sent this back on %(when)s."
+msgstr "%(who)s đã trả lại vào %(when)s."
+
+#. module: pb_payai_desk
+#. odoo-python
+#: code:addons/pb_payai_desk/desk/checks_approvals.py:0
+msgid "%(who)s withdrew this on %(when)s."
+msgstr "%(who)s đã thu hồi vào %(when)s."
+
+#. module: pb_payai_desk
+#. odoo-python
+#: code:addons/pb_payai_desk/desk/checks_approvals.py:0
+msgid "Nobody had to approve this."
+msgstr "Yêu cầu này không cần ai duyệt."
+
+#. module: pb_payai_desk
+#. odoo-python
+#: code:addons/pb_payai_desk/desk/checks_approvals.py:0
+msgid "What the app says"
+msgstr "Ứng dụng cho biết"
+
+#. module: pb_payai_desk
+#. odoo-python
+#: code:addons/pb_payai_desk/desk/checks_approvals.py:0
+msgid "Name one more person for this step on the approval path, or move this request to somebody else."
+msgstr "Thêm một người cho bước này trong luồng duyệt, hoặc chuyển yêu cầu này cho người khác."
+
+#. module: pb_payai_desk
+#. odoo-python
+#: code:addons/pb_payai_desk/desk/checks_approvals.py:0
+msgid "Steps on the path"
+msgstr "Các bước trong luồng duyệt"
+
+#. module: pb_payai_desk
+#. odoo-python
+#: code:addons/pb_payai_desk/desk/checks_approvals.py:0
+msgid "This went to somebody else because there was no manager to ask."
+msgstr "Yêu cầu này đã đến người khác vì không có quản lý để hỏi."
+
+#. module: pb_payai_desk
+#. odoo-python
+#: code:addons/pb_payai_desk/desk/checks_approvals.py:0
+msgid "The manager is part of this request, so somebody else has to approve it."
+msgstr "Quản lý có liên quan đến yêu cầu này, nên người khác phải duyệt."
+
+#. module: pb_payai_desk
+#. odoo-python
+#: code:addons/pb_payai_desk/desk/checks_approvals.py:0
+msgid "%(who)s is standing in for %(whose)s, so %(who)s is asked."
+msgstr "%(who)s đang làm thay %(whose)s, nên %(who)s được hỏi."
+
+#. module: pb_payai_desk
+#. odoo-python
+#: code:addons/pb_payai_desk/desk/checks_approvals.py:0
+msgid "Whose step"
+msgstr "Bước của ai"
+
+#. module: pb_payai_desk
+#. odoo-python
+#: code:addons/pb_payai_desk/desk/checks_approvals.py:0
+msgid "Who decides now"
+msgstr "Ai quyết định lúc này"
+
+#. module: pb_payai_desk
+#. odoo-python
+#: code:addons/pb_payai_desk/desk/registry.py:0
+msgid "This check only runs with your own access."
+msgstr "Phần kiểm tra này chỉ chạy với quyền của chính bạn."
+
+#. module: pb_payai_desk
+#. odoo-python
+#: code:addons/pb_payai_desk/models/payai_desk.py:0
+msgid "I can only explain approvals you can see on the Approvals screen."
+msgstr "Tôi chỉ giải thích được các phê duyệt mà bạn xem được trên màn hình Phê duyệt."
+
+#. module: pb_payai_desk
+#. odoo-python
+#: code:addons/pb_payai_desk/models/payai_desk.py:0
+msgid "PayAI cannot explain this kind of record yet."
+msgstr "PayAI chưa giải thích được loại hồ sơ này."
+
+#. module: pb_payai_desk
+#. odoo-python
+#: code:addons/pb_payai_desk/models/payai_desk.py:0
+msgid "PayAI Desk is for office staff only."
+msgstr "PayAI Desk chỉ dành cho nhân viên văn phòng."
+
+#. module: pb_payai_desk
+#. odoo-python
+#: code:addons/pb_payai_desk/models/payai_desk.py:0
+msgid "PayAI Desk is switched off."
+msgstr "PayAI Desk đang tắt."
+
+#. module: pb_payai_desk
+#. odoo-python
+#: code:addons/pb_payai_desk/models/payai_desk.py:0
+msgid "This is not one of your questions."
+msgstr "Đây không phải câu hỏi của bạn."
+
+#. module: pb_payai_desk
+#. odoo-python
+#: code:addons/pb_payai_desk/models/payai_desk.py:0
+msgid "You cannot open this record, so PayAI cannot explain it."
+msgstr "Bạn không mở được hồ sơ này, nên PayAI không thể giải thích."
+
+#. module: pb_payai_desk
+#. odoo-python
+#: code:addons/pb_payai_desk/models/payai_desk.py:0
+msgid "This record is no longer there."
+msgstr "Hồ sơ này không còn nữa."
+
+#. module: pb_payai_desk
+#. odoo-python
+#: code:addons/pb_payai_desk/models/payai_desk.py:0
+msgid "I am not sure."
+msgstr "Tôi chưa chắc."
+
+#. module: pb_payai_desk
+#: model:ir.model,name:pb_payai_desk.model_payai_desk:0
+msgid "PayAI Desk"
+msgstr "PayAI Desk"
+
+#. module: pb_payai_desk
+#: model:ir.model,name:pb_payai_desk.model_payai_desk_case:0
+msgid "PayAI Desk case"
+msgstr "Lượt hỏi PayAI Desk"
+
+#. module: pb_payai_desk
+#: model:ir.model.fields,field_description:pb_payai_desk.field_payai_desk_case__user_id:0
+msgid "Asked by"
+msgstr "Người hỏi"
+
+#. module: pb_payai_desk
+#: model:ir.model.fields,field_description:pb_payai_desk.field_payai_desk_case__company_id:0 model:ir.model.fields,field_description:pb_payai_desk.field_payai_desk_usage__company_id:0
+msgid "Company"
+msgstr "Công ty"
+
+#. module: pb_payai_desk
+#: model:ir.model.fields,field_description:pb_payai_desk.field_payai_desk_case__res_model:0
+msgid "Kind of record"
+msgstr "Loại hồ sơ"
+
+#. module: pb_payai_desk
+#: model:ir.model.fields,field_description:pb_payai_desk.field_payai_desk_case__res_id:0
+msgid "Record number"
+msgstr "Số hồ sơ"
+
+#. module: pb_payai_desk
+#: model:ir.model.fields,field_description:pb_payai_desk.field_payai_desk_case__subject_title:0
+msgid "Record"
+msgstr "Hồ sơ"
+
+#. module: pb_payai_desk
+#: model:ir.model.fields,field_description:pb_payai_desk.field_payai_desk_case__question:0
+msgid "Question"
+msgstr "Câu hỏi"
+
+#. module: pb_payai_desk
+#: model:ir.model.fields.selection,name:pb_payai_desk.selection__payai_desk_case__state__looking:0
+msgid "Looking"
+msgstr "Đang xem"
+
+#. module: pb_payai_desk
+#: model:ir.model.fields.selection,name:pb_payai_desk.selection__payai_desk_case__state__answered:0
+msgid "Answered"
+msgstr "Đã trả lời"
+
+#. module: pb_payai_desk
+#: model:ir.model.fields.selection,name:pb_payai_desk.selection__payai_desk_case__state__setup:0
+msgid "Needs a set-up change"
+msgstr "Cần thay đổi thiết lập"
+
+#. module: pb_payai_desk
+#: model:ir.model.fields.selection,name:pb_payai_desk.selection__payai_desk_case__state__other:0
+msgid "Passed to PayAI"
+msgstr "Đã chuyển cho PayAI"
+
+#. module: pb_payai_desk
+#: model:ir.model.fields.selection,name:pb_payai_desk.selection__payai_desk_case__state__unsure:0
+msgid "Not sure"
+msgstr "Chưa chắc"
+
+#. module: pb_payai_desk
+#: model:ir.model.fields.selection,name:pb_payai_desk.selection__payai_desk_case__state__solved:0
+msgid "Solved"
+msgstr "Đã giải quyết"
+
+#. module: pb_payai_desk
+#: model:ir.model.fields.selection,name:pb_payai_desk.selection__payai_desk_case__state__unsolved:0
+msgid "Not solved"
+msgstr "Chưa giải quyết"
+
+#. module: pb_payai_desk
+#: model:ir.model.fields.selection,name:pb_payai_desk.selection__payai_desk_case__state__ticket:0
+msgid "Ticket added"
+msgstr "Đã tạo yêu cầu hỗ trợ"
+
+#. module: pb_payai_desk
+#: model:ir.model.fields,field_description:pb_payai_desk.field_payai_desk_case__answer_json:0
+msgid "Answer"
+msgstr "Câu trả lời"
+
+#. module: pb_payai_desk
+#: model:ir.model.fields,field_description:pb_payai_desk.field_payai_desk_case__tried_json:0
+msgid "Already tried"
+msgstr "Đã thử"
+
+#. module: pb_payai_desk
+#: model:ir.model.fields,field_description:pb_payai_desk.field_payai_desk_case__support_json:0
+msgid "Support note"
+msgstr "Ghi chú cho bộ phận hỗ trợ"
+
+#. module: pb_payai_desk
+#: model:ir.model.fields,field_description:pb_payai_desk.field_payai_desk_case__model_used:0
+msgid "AI model"
+msgstr "Mô hình AI"
+
+#. module: pb_payai_desk
+#: model:ir.model.fields,field_description:pb_payai_desk.field_payai_desk_case__ai_calls:0 model:ir.model.fields,field_description:pb_payai_desk.field_payai_desk_usage__used:0
+msgid "AI questions"
+msgstr "Câu hỏi AI"
+
+#. module: pb_payai_desk
+#: model:ir.model.fields,field_description:pb_payai_desk.field_payai_desk_case__tokens_in:0
+msgid "AI words read"
+msgstr "Số từ AI đã đọc"
+
+#. module: pb_payai_desk
+#: model:ir.model.fields,field_description:pb_payai_desk.field_payai_desk_case__tokens_out:0
+msgid "AI words written"
+msgstr "Số từ AI đã viết"
+
+#. module: pb_payai_desk
+#: model:ir.model.fields,field_description:pb_payai_desk.field_payai_desk_case__ticket_ref:0
+msgid "Ticket"
+msgstr "Yêu cầu hỗ trợ"
+
+#. module: pb_payai_desk
+#: model:ir.model,name:pb_payai_desk.model_payai_desk_usage:0
+msgid "PayAI Desk monthly count"
+msgstr "Số lượt PayAI Desk hằng tháng"
+
+#. module: pb_payai_desk
+#: model:ir.model.fields,field_description:pb_payai_desk.field_payai_desk_usage__user_id:0
+msgid "Person"
+msgstr "Người dùng"
+
+#. module: pb_payai_desk
+#. odoo-python
+#: code:addons/pb_payai_desk/desk/checks_people.py:0
+#: model:ir.model.fields,field_description:pb_payai_desk.field_payai_desk_usage__month:0
+msgid "Month"
+msgstr "Tháng"
+
+#. module: pb_payai_desk
+#: model:ir.model,name:pb_payai_desk.model_pb_desk
+msgid "Help desk service"
+msgstr "Dịch vụ hỗ trợ"
+
+#. module: pb_payai_desk
+#. odoo-python
+#: code:addons/pb_payai_desk/desk/checks_people.py:0
+msgid "Read this person's record"
+msgstr "Đã đọc hồ sơ của người này"
+
+#. module: pb_payai_desk
+#. odoo-python
+#: code:addons/pb_payai_desk/desk/checks_people.py:0
+msgid "Why is this person missing from this month's pay run?"
+msgstr "Vì sao người này không có trong đợt lương tháng này?"
+
+#. module: pb_payai_desk
+#. odoo-python
+#: code:addons/pb_payai_desk/desk/checks_people.py:0
+msgid "Looked for a contract this month"
+msgstr "Đã tìm hợp đồng trong tháng này"
+
+#. module: pb_payai_desk
+#. odoo-python
+#: code:addons/pb_payai_desk/desk/checks_people.py:0
+msgid "Looked for a change that did not go through"
+msgstr "Đã tìm thay đổi chưa thực hiện được"
+
+#. module: pb_payai_desk
+#. odoo-python
+#: code:addons/pb_payai_desk/desk/checks_people.py:0
+msgid "Looked for a pay scheme"
+msgstr "Đã tìm chương trình lương"
+
+#. module: pb_payai_desk
+#. odoo-python
+#: code:addons/pb_payai_desk/desk/checks_people.py:0
+msgid "Why can this person not be paid by bank?"
+msgstr "Vì sao không thể trả lương cho người này qua ngân hàng?"
+
+#. module: pb_payai_desk
+#. odoo-python
+#: code:addons/pb_payai_desk/desk/checks_people.py:0
+msgid "Looked for a bank account"
+msgstr "Đã tìm tài khoản ngân hàng"
+
+#. module: pb_payai_desk
+#. odoo-python
+#: code:addons/pb_payai_desk/desk/checks_people.py:0
+msgid "Why can this person not sign in?"
+msgstr "Vì sao người này không đăng nhập được?"
+
+#. module: pb_payai_desk
+#. odoo-python
+#: code:addons/pb_payai_desk/desk/checks_people.py:0
+msgid "Checked the login"
+msgstr "Đã kiểm tra tài khoản đăng nhập"
+
+#. module: pb_payai_desk
+#. odoo-python
+#: code:addons/pb_payai_desk/desk/checks_people.py:0
+msgid "Looked for a manager"
+msgstr "Đã tìm người quản lý"
+
+#. module: pb_payai_desk
+#. odoo-python
+#: code:addons/pb_payai_desk/desk/checks_people.py:0
+msgid "Looked for a change that is waiting"
+msgstr "Đã tìm thay đổi đang chờ"
+
+#. module: pb_payai_desk
+#. odoo-python
+#: code:addons/pb_payai_desk/desk/checks_people.py:0
+msgid "Looked for a change that starts later"
+msgstr "Đã tìm thay đổi sẽ bắt đầu sau"
+
+#. module: pb_payai_desk
+#. odoo-python
+#: code:addons/pb_payai_desk/desk/checks_people.py:0
+msgid "Looked for another contract on the same dates"
+msgstr "Đã tìm hợp đồng khác trùng ngày"
+
+#. module: pb_payai_desk
+#. odoo-python
+#: code:addons/pb_payai_desk/desk/checks_people.py:0
+msgid "Checked that the contract is complete"
+msgstr "Đã kiểm tra hợp đồng có đủ thông tin không"
+
+#. module: pb_payai_desk
+#. odoo-python
+#: code:addons/pb_payai_desk/desk/checks_people.py:0
+msgid "Why is this contract not running?"
+msgstr "Vì sao hợp đồng này không có hiệu lực?"
+
+#. module: pb_payai_desk
+#. odoo-python
+#: code:addons/pb_payai_desk/desk/checks_people.py:0
+msgid "Read this contract"
+msgstr "Đã đọc hợp đồng này"
+
+#. module: pb_payai_desk
+#. odoo-python
+#: code:addons/pb_payai_desk/desk/checks_people.py:0
+msgid "Checked the end date"
+msgstr "Đã kiểm tra ngày kết thúc"
+
+#. module: pb_payai_desk
+#. odoo-python
+#: code:addons/pb_payai_desk/desk/checks_people.py:0
+msgid "Job change"
+msgstr "Thay đổi công việc"
+
+#. module: pb_payai_desk
+#. odoo-python
+#: code:addons/pb_payai_desk/desk/checks_people.py:0
+msgid "Pay change"
+msgstr "Thay đổi lương"
+
+#. module: pb_payai_desk
+#. odoo-python
+#: code:addons/pb_payai_desk/desk/checks_people.py:0
+msgid "Bank account change"
+msgstr "Thay đổi tài khoản ngân hàng"
+
+#. module: pb_payai_desk
+#. odoo-python
+#: code:addons/pb_payai_desk/desk/checks_people.py:0
+msgid "Personal details change"
+msgstr "Thay đổi thông tin cá nhân"
+
+#. module: pb_payai_desk
+#. odoo-python
+#: code:addons/pb_payai_desk/desk/checks_people.py:0
+msgid "Contract extension"
+msgstr "Gia hạn hợp đồng"
+
+#. module: pb_payai_desk
+#. odoo-python
+#: code:addons/pb_payai_desk/desk/checks_people.py:0
+msgid "Contract change"
+msgstr "Thay đổi hợp đồng"
+
+#. module: pb_payai_desk
+#. odoo-python
+#: code:addons/pb_payai_desk/desk/checks_people.py:0
+msgid "Contract"
+msgstr "Hợp đồng"
+
+#. module: pb_payai_desk
+#. odoo-python
+#: code:addons/pb_payai_desk/desk/checks_people.py:0
+msgid "%(start)s to %(end)s"
+msgstr "%(start)s đến %(end)s"
+
+#. module: pb_payai_desk
+#. odoo-python
+#: code:addons/pb_payai_desk/desk/checks_people.py:0
+msgid "From %s"
+msgstr "Từ %s"
+
+#. module: pb_payai_desk
+#. odoo-python
+#: code:addons/pb_payai_desk/desk/checks_people.py:0
+msgid "Made on"
+msgstr "Tạo lúc"
+
+#. module: pb_payai_desk
+#. odoo-python
+#: code:addons/pb_payai_desk/desk/checks_people.py:0
+msgid "This person's contract with %(company)s has not started yet. It starts on %(day)s."
+msgstr "Hợp đồng của người này với %(company)s chưa bắt đầu. Hợp đồng bắt đầu vào %(day)s."
+
+#. module: pb_payai_desk
+#. odoo-python
+#: code:addons/pb_payai_desk/desk/checks_people.py:0
+msgid "A change could not be made."
+msgstr "Có một thay đổi chưa thực hiện được."
+
+#. module: pb_payai_desk
+#. odoo-python
+#: code:addons/pb_payai_desk/desk/checks_people.py:0
+msgid "Starts on"
+msgstr "Bắt đầu vào"
+
+#. module: pb_payai_desk
+#. odoo-python
+#: code:addons/pb_payai_desk/desk/checks_people.py:0
+msgid "Is a change waiting for approval?"
+msgstr "Có thay đổi nào đang chờ duyệt không?"
+
+#. module: pb_payai_desk
+#. odoo-python
+#: code:addons/pb_payai_desk/desk/checks_people.py:0
+msgid "Yes. A change is waiting for approval. It does not count until it is approved."
+msgstr "Có. Một thay đổi đang chờ duyệt. Thay đổi này chỉ có hiệu lực sau khi được duyệt."
+
+#. module: pb_payai_desk
+#. odoo-python
+#: code:addons/pb_payai_desk/desk/checks_people.py:0
+msgid "Why was the change not made?"
+msgstr "Vì sao thay đổi chưa được thực hiện?"
+
+#. module: pb_payai_desk
+#. odoo-python
+#: code:addons/pb_payai_desk/desk/checks_people.py:0
+msgid "%(kind)s %(ref)s could not be carried out: %(note)s"
+msgstr "%(kind)s %(ref)s chưa thực hiện được: %(note)s"
+
+#. module: pb_payai_desk
+#. odoo-python
+#: code:addons/pb_payai_desk/desk/checks_people.py:0
+msgid "Archived"
+msgstr "Đã lưu trữ"
+
+#. module: pb_payai_desk
+#. odoo-python
+#: code:addons/pb_payai_desk/desk/checks_people.py:0
+msgid "Why is this person not in the list?"
+msgstr "Vì sao người này không có trong danh sách?"
+
+#. module: pb_payai_desk
+#. odoo-python
+#: code:addons/pb_payai_desk/desk/checks_people.py:0
+msgid "This person's record is archived. The normal lists only show people whose record is active."
+msgstr "Hồ sơ của người này đã được lưu trữ. Danh sách thông thường chỉ hiện những người có hồ sơ đang hoạt động."
+
+#. module: pb_payai_desk
+#. odoo-python
+#: code:addons/pb_payai_desk/desk/checks_people.py:0
+msgid "This person's contract with %(company)s is still a draft. It is not running, so a pay run for %(month)s leaves them out."
+msgstr "Hợp đồng của người này với %(company)s vẫn là bản nháp. Hợp đồng chưa có hiệu lực, nên đợt lương %(month)s không có người này."
+
+#. module: pb_payai_desk
+#. odoo-python
+#: code:addons/pb_payai_desk/desk/checks_people.py:0
+msgid "Which pay scheme does this person have?"
+msgstr "Người này thuộc chương trình lương nào?"
+
+#. module: pb_payai_desk
+#. odoo-python
+#: code:addons/pb_payai_desk/desk/checks_people.py:0
+msgid "No pay scheme covers this person. A pay scheme says how somebody's pay is worked out."
+msgstr "Chưa có chương trình lương nào áp dụng cho người này. Chương trình lương cho biết cách tính lương của một người."
+
+#. module: pb_payai_desk
+#. odoo-python
+#: code:addons/pb_payai_desk/desk/checks_people.py:0
+msgid "This person has no bank account saved."
+msgstr "Người này chưa có tài khoản ngân hàng nào được lưu."
+
+#. module: pb_payai_desk
+#. odoo-python
+#: code:addons/pb_payai_desk/desk/checks_people.py:0
+msgid "The login of this person is switched off."
+msgstr "Tài khoản đăng nhập của người này đang tắt."
+
+#. module: pb_payai_desk
+#. odoo-python
+#: code:addons/pb_payai_desk/desk/checks_people.py:0
+msgid "Who approves for this person?"
+msgstr "Ai duyệt cho người này?"
+
+#. module: pb_payai_desk
+#. odoo-python
+#: code:addons/pb_payai_desk/desk/checks_people.py:0
+msgid "This person has no manager saved."
+msgstr "Hồ sơ của người này chưa có người quản lý."
+
+#. module: pb_payai_desk
+#. odoo-python
+#: code:addons/pb_payai_desk/desk/checks_people.py:0
+msgid "When does the approved change start?"
+msgstr "Thay đổi đã duyệt bắt đầu khi nào?"
+
+#. module: pb_payai_desk
+#. odoo-python
+#: code:addons/pb_payai_desk/desk/checks_people.py:0
+msgid "A change is approved. It starts on %s."
+msgstr "Một thay đổi đã được duyệt. Thay đổi bắt đầu vào %s."
+
+#. module: pb_payai_desk
+#. odoo-python
+#: code:addons/pb_payai_desk/desk/checks_people.py:0
+msgid "Why can this contract not start?"
+msgstr "Vì sao hợp đồng này không thể bắt đầu?"
+
+#. module: pb_payai_desk
+#. odoo-python
+#: code:addons/pb_payai_desk/desk/checks_people.py:0
+msgid "This person has another contract for the same dates. Two contracts cannot run at the same time."
+msgstr "Người này có hợp đồng khác trong cùng thời gian. Hai hợp đồng không thể cùng có hiệu lực."
+
+#. module: pb_payai_desk
+#. odoo-python
+#: code:addons/pb_payai_desk/desk/checks_people.py:0
+msgid "working hours"
+msgstr "giờ làm việc"
+
+#. module: pb_payai_desk
+#. odoo-python
+#: code:addons/pb_payai_desk/desk/checks_people.py:0
+msgid "employee category"
+msgstr "loại nhân viên"
+
+#. module: pb_payai_desk
+#. odoo-python
+#: code:addons/pb_payai_desk/desk/checks_people.py:0
+msgid "pay amount"
+msgstr "mức lương"
+
+#. module: pb_payai_desk
+#. odoo-python
+#: code:addons/pb_payai_desk/desk/checks_people.py:0
+msgid "What is missing on this contract?"
+msgstr "Hợp đồng này còn thiếu gì?"
+
+#. module: pb_payai_desk
+#. odoo-python
+#: code:addons/pb_payai_desk/desk/checks_people.py:0
+msgid "Missing on this contract: %s."
+msgstr "Hợp đồng này còn thiếu: %s."
+
+#. module: pb_payai_desk
+#. odoo-python
+#: code:addons/pb_payai_desk/desk/checks_people.py:0
+msgid "Contract starts"
+msgstr "Hợp đồng bắt đầu"
+
+#. module: pb_payai_desk
+#. odoo-python
+#: code:addons/pb_payai_desk/desk/checks_people.py:0
+msgid "This contract has not started yet. It starts on %s."
+msgstr "Hợp đồng này chưa bắt đầu. Hợp đồng bắt đầu vào %s."
+
+#. module: pb_payai_desk
+#. odoo-python
+#: code:addons/pb_payai_desk/desk/checks_people.py:0
+msgid "When does this contract end?"
+msgstr "Hợp đồng này kết thúc khi nào?"
+
+#. module: pb_payai_desk
+#. odoo-python
+#: code:addons/pb_payai_desk/desk/checks_people.py:0
+msgid "This contract ends soon, on %s."
+msgstr "Hợp đồng này sắp kết thúc, vào %s."
+
+#. module: pb_payai_desk
+#. odoo-python
+#: code:addons/pb_payai_desk/desk/checks_people.py:0
+msgid "Why can I not change this contract?"
+msgstr "Vì sao tôi không thể sửa hợp đồng này?"
+
+#. module: pb_payai_desk
+#. odoo-python
+#: code:addons/pb_payai_desk/desk/checks_people.py:0
+msgid "You can read this contract, but you cannot change it."
+msgstr "Bạn có thể xem hợp đồng này nhưng không thể sửa."
+
+#. module: pb_payai_desk
+#. odoo-python
+#: code:addons/pb_payai_desk/desk/checks_people.py:0
+msgid "The person who asked does not hold the role that may change contracts."
+msgstr "Người hỏi không có vai trò được phép sửa hợp đồng."
+
+#. module: pb_payai_desk
+#. odoo-python
+#: code:addons/pb_payai_desk/desk/checks_people.py:0
+msgid "Another contract covers the same dates."
+msgstr "Có hợp đồng khác trùng ngày."
+
+#. module: pb_payai_desk
+#. odoo-python
+#: code:addons/pb_payai_desk/desk/checks_people.py:0
+msgid "Change"
+msgstr "Thay đổi"
+
+#. module: pb_payai_desk
+#. odoo-python
+#: code:addons/pb_payai_desk/desk/checks_people.py:0
+msgid "Reference"
+msgstr "Mã tham chiếu"
+
+#. module: pb_payai_desk
+#. odoo-python
+#: code:addons/pb_payai_desk/desk/checks_people.py:0
+msgid "A change to this contract could not be made yet."
+msgstr "Một thay đổi của hợp đồng này chưa thực hiện được."
+
+#. module: pb_payai_desk
+#. odoo-python
+#: code:addons/pb_payai_desk/desk/checks_people.py:0
+msgid "A change for this person could not be made yet."
+msgstr "Một thay đổi của người này chưa thực hiện được."
+
+#. module: pb_payai_desk
+#. odoo-python
+#: code:addons/pb_payai_desk/desk/checks_people.py:0
+msgid "Open the change and put right what the reason says."
+msgstr "Mở thay đổi và sửa đúng điều mà lý do đã nêu."
+
+#. module: pb_payai_desk
+#. odoo-python
+#: code:addons/pb_payai_desk/desk/checks_people.py:0
+msgid "Then send it in again."
+msgstr "Sau đó gửi lại."
+
+#. module: pb_payai_desk
+#. odoo-python
+#: code:addons/pb_payai_desk/desk/checks_people.py:0
+msgid "An approved change could not be carried out."
+msgstr "Một thay đổi đã duyệt chưa thực hiện được."
+
+#. module: pb_payai_desk
+#. odoo-python
+#: code:addons/pb_payai_desk/desk/checks_people.py:0
+msgid "This person has no contract with %(company)s. A pay run needs a contract that runs in %(month)s."
+msgstr "Người này không có hợp đồng với %(company)s. Đợt lương cần một hợp đồng có hiệu lực trong %(month)s."
+
+#. module: pb_payai_desk
+#. odoo-python
+#: code:addons/pb_payai_desk/desk/checks_people.py:0
+msgid "This person's last contract with %(company)s ended on %(day)s. No contract runs in %(month)s."
+msgstr "Hợp đồng gần nhất của người này với %(company)s đã kết thúc vào %(day)s. Không có hợp đồng nào có hiệu lực trong %(month)s."
+
+#. module: pb_payai_desk
+#. odoo-python
+#: code:addons/pb_payai_desk/desk/checks_people.py:0
+msgid "This person's contract with %(company)s is not running, so a pay run for %(month)s leaves them out."
+msgstr "Hợp đồng của người này với %(company)s không có hiệu lực, nên đợt lương %(month)s không có người này."
+
+#. module: pb_payai_desk
+#. odoo-python
+#: code:addons/pb_payai_desk/desk/checks_people.py:0
+msgid "Contract ends"
+msgstr "Hợp đồng kết thúc"
+
+#. module: pb_payai_desk
+#. odoo-python
+#: code:addons/pb_payai_desk/desk/checks_people.py:0
+msgid "No login is linked to this person."
+msgstr "Chưa có tài khoản đăng nhập nào được gắn với người này."
+
+#. module: pb_payai_desk
+#. odoo-python
+#: code:addons/pb_payai_desk/desk/checks_people.py:0
+msgid "Approves time off"
+msgstr "Người duyệt nghỉ phép"
+
+#. module: pb_payai_desk
+#. odoo-python
+#: code:addons/pb_payai_desk/desk/checks_people.py:0
+msgid "The other contract"
+msgstr "Hợp đồng kia"
+
+#. module: pb_payai_desk
+#. odoo-python
+#: code:addons/pb_payai_desk/desk/checks_people.py:0
+msgid "Its first day"
+msgstr "Ngày đầu của hợp đồng kia"
+
+#. module: pb_payai_desk
+#. odoo-python
+#: code:addons/pb_payai_desk/desk/checks_people.py:0
+msgid "Its last day"
+msgstr "Ngày cuối của hợp đồng kia"
+
+#. module: pb_payai_desk
+#. odoo-python
+#: code:addons/pb_payai_desk/desk/checks_people.py:0
+msgid "pay scheme"
+msgstr "chương trình lương"
+
+#. module: pb_payai_desk
+#. odoo-python
+#: code:addons/pb_payai_desk/desk/checks_people.py:0
+msgid "This contract is still a draft. It has not been started."
+msgstr "Hợp đồng này vẫn là bản nháp và chưa được kích hoạt."
+
+#. module: pb_payai_desk
+#. odoo-python
+#: code:addons/pb_payai_desk/desk/checks_people.py:0
+msgid "Days left"
+msgstr "Số ngày còn lại"
+
+#. module: pb_payai_desk
+#. odoo-python
+#: code:addons/pb_payai_desk/desk/checks_people.py:0
+msgid "If they should change contracts, give them the contract manager role."
+msgstr "Nếu người này cần sửa hợp đồng, hãy cấp vai trò quản lý hợp đồng cho họ."
+
+#. module: pb_payai_desk
+#. odoo-python
+#: code:addons/pb_payai_desk/desk/checks_people.py:0
+msgid "The role of the person who asked"
+msgstr "Vai trò của người hỏi"
+
+#. module: pb_payai_desk
+#. odoo-python
+#: code:addons/pb_payai_desk/desk/checks_people.py:0
+msgid "No contract with %s runs this month."
+msgstr "Tháng này không có hợp đồng nào với %s có hiệu lực."
+
+#. module: pb_payai_desk
+#. odoo-python
+#: code:addons/pb_payai_desk/desk/checks_people.py:0
+msgid "Job changes: %s"
+msgstr "Thay đổi công việc: %s"
+
+#. module: pb_payai_desk
+#. odoo-python
+#: code:addons/pb_payai_desk/desk/checks_people.py:0
+msgid "Approvals: %s"
+msgstr "Phê duyệt: %s"
+
+#. module: pb_payai_desk
+#. odoo-python
+#: code:addons/pb_payai_desk/desk/checks_people.py:0
+msgid "This person has no contract."
+msgstr "Người này không có hợp đồng."
+
+#. module: pb_payai_desk
+#. odoo-python
+#: code:addons/pb_payai_desk/desk/checks_people.py:0
+msgid "This person has no approved bank account yet. A bank account is waiting for approval."
+msgstr "Người này chưa có tài khoản ngân hàng được duyệt. Một tài khoản ngân hàng đang chờ duyệt."
+
+#. module: pb_payai_desk
+#. odoo-python
+#: code:addons/pb_payai_desk/desk/checks_people.py:0
+msgid "No end date"
+msgstr "Không có ngày kết thúc"
+
+#. module: pb_payai_desk
+#. odoo-python
+#: code:addons/pb_payai_desk/desk/checks_people.py:0
+msgid "This contract was cancelled."
+msgstr "Hợp đồng này đã bị hủy."
+
+#. module: pb_payai_desk
+#. odoo-python
+#: code:addons/pb_payai_desk/desk/checks_people.py:0
+msgid "This contract ended on %s."
+msgstr "Hợp đồng này đã kết thúc vào %s."
+
+#. module: pb_payai_desk
+#. odoo-python
+#: code:addons/pb_payai_desk/desk/checks_people.py:0
+msgid "This contract is closed."
+msgstr "Hợp đồng này đã đóng."
+
+#. module: pb_payai_desk
+#. odoo-python
+#: code:addons/pb_payai_desk/desk/checks_people.py:0
+msgid "The approval holds the reason."
+msgstr "Lý do nằm trong phần phê duyệt."
+
+#. module: pb_payai_desk
+#. odoo-python
+#: code:addons/pb_payai_desk/desk/checks_people.py:0
+msgid "The reason has a number in it, so it is left out here. Read it on the request %s."
+msgstr "Lý do có chứa con số nên không ghi ở đây. Hãy đọc lý do trong yêu cầu %s."
+
+#. module: pb_payai_desk
+#. odoo-python
+#: code:addons/pb_payai_desk/desk/checks_people.py:0
+msgid "Put right what the reason says."
+msgstr "Sửa điều mà lý do nêu ra."
+
+#. module: pb_payai_desk
+#. odoo-python
+#: code:addons/pb_payai_desk/desk/checks_people.py:0
+msgid "Nobody has to send the change in again: it is tried again by itself. If it fails on three days, it is sent back and has to be prepared again."
+msgstr "Không ai cần gửi lại thay đổi: hệ thống tự thử lại. Nếu ba ngày đều không được, thay đổi bị trả lại và phải lập lại."
+
+#. module: pb_payai_desk
+#. odoo-python
+#: code:addons/pb_payai_desk/desk/checks_people.py:0
+msgid "Open the approval and put right what the reason says."
+msgstr "Mở phần phê duyệt và sửa điều mà lý do nêu ra."
+
+#. module: pb_payai_desk
+#. odoo-python
+#: code:addons/pb_payai_desk/desk/checks_people.py:0
+msgid "Then try it again from the approval. If something else was changed in the meantime, cancel this change and prepare a new one."
+msgstr "Sau đó thử lại từ phần phê duyệt. Nếu trong lúc chờ đã có điều khác thay đổi, hãy hủy thay đổi này và lập thay đổi mới."

@@ -1,0 +1,1698 @@
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: Payobook 19.0\n"
+"Report-Msgid-Bugs-To: \n"
+"PO-Revision-Date: 2026-09-23 10:00+1000\n"
+"Last-Translator: Payobook Translation Automation\n"
+"Language-Team: Vietnamese\n"
+"Language: vi_VN\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: \n"
+"Plural-Forms: nplurals=1; plural=0;\n"
+
+# ===================================================================
+#  Quiet board (2026-09-23): numbers line, numbered steps, showing line.
+# ===================================================================
+
+#. module: pb_rnr
+#. odoo-javascript
+#: code:addons/pb_rnr/static/src/js/rnr_board.js:0
+msgid "%s not this time"
+msgstr "%s không được chọn lần này"
+
+#. module: pb_rnr
+#. odoo-javascript
+#: code:addons/pb_rnr/static/src/js/rnr_board.js:0
+msgid "%s stories"
+msgstr "%s câu chuyện"
+
+#. module: pb_rnr
+#. odoo-javascript
+#: code:addons/pb_rnr/static/src/js/rnr_board.js:0
+msgid "1 story"
+msgstr "1 câu chuyện"
+
+#. module: pb_rnr
+#. odoo-javascript
+#. odoo-python
+#: code:addons/pb_rnr/models/pb_rnr.py:0
+#: code:addons/pb_rnr/static/src/js/rnr_board.js:0
+#: model:ir.model.fields.selection,name:pb_rnr.selection__pb_rnr_nomination__state__draft
+msgid "Being written"
+msgstr "Đang viết"
+
+#. module: pb_rnr
+#. odoo-javascript
+#. odoo-python
+#: code:addons/pb_rnr/models/pb_rnr.py:0
+#: code:addons/pb_rnr/static/src/js/rnr_board.js:0
+#: model:ir.model.fields.selection,name:pb_rnr.selection__pb_rnr_nomination__state__done
+msgid "Decided"
+msgstr "Đã quyết định"
+
+#. module: pb_rnr
+#. odoo-javascript
+#. odoo-python
+#: code:addons/pb_rnr/models/pb_rnr.py:0
+#: code:addons/pb_rnr/static/src/js/rnr_board.js:0
+msgid "Given money this quarter"
+msgstr "Được thưởng tiền quý này"
+
+#. module: pb_rnr
+#. odoo-javascript
+#: code:addons/pb_rnr/static/src/js/rnr_board.js:0
+msgid "No stories yet"
+msgstr "Chưa có câu chuyện nào"
+
+#. module: pb_rnr
+#. odoo-javascript
+#. odoo-python
+#: code:addons/pb_rnr/models/pb_rnr.py:0
+#: code:addons/pb_rnr/static/src/js/rnr_board.js:0
+#: code:addons/pb_rnr/static/src/xml/rnr_board.xml:0
+#: model:ir.model.fields.selection,name:pb_rnr.selection__pb_rnr_nomination__outcome__declined
+#: model:ir.model.fields.selection,name:pb_rnr.selection__pb_rnr_nomination__state__refused
+#: model_terms:ir.ui.view,arch_db:pb_rnr.portal_my_recognition
+#: model_terms:ir.ui.view,arch_db:pb_rnr.view_pb_rnr_nomination_form
+msgid "Not this time"
+msgstr "Không phải lần này"
+
+#. module: pb_rnr
+#. odoo-javascript
+#: code:addons/pb_rnr/static/src/js/rnr_board.js:0
+msgid "Showing %s of %s stories at %s"
+msgstr "Đang hiển thị %s trên %s câu chuyện ở bước %s"
+
+#. module: pb_rnr
+#. odoo-javascript
+#: code:addons/pb_rnr/static/src/js/rnr_board.js:0
+msgid "Showing %s of %s stories"
+msgstr "Đang hiển thị %s trên %s câu chuyện"
+
+#. module: pb_rnr
+#. odoo-javascript
+#: code:addons/pb_rnr/static/src/js/rnr_board.js:0
+msgid "Showing all %s stories · press a step or a number to narrow it"
+msgstr "Đang hiển thị tất cả %s câu chuyện · bấm một bước hoặc một con số để thu hẹp"
+
+#. module: pb_rnr
+#. odoo-javascript
+#: code:addons/pb_rnr/static/src/js/rnr_board.js:0
+msgid "Showing the 1 story · press a step or a number to narrow it"
+msgstr "Đang hiển thị 1 câu chuyện · bấm một bước hoặc một con số để thu hẹp"
+
+#. module: pb_rnr
+#. odoo-javascript
+#. odoo-python
+#: code:addons/pb_rnr/models/pb_rnr.py:0
+#: code:addons/pb_rnr/static/src/js/rnr_board.js:0
+#: model_terms:ir.ui.view,arch_db:pb_rnr.view_pb_rnr_nomination_search
+msgid "Waiting on HR"
+msgstr "Đang chờ nhân sự"
+
+#. module: pb_rnr
+#. odoo-javascript
+#. odoo-python
+#: code:addons/pb_rnr/models/pb_rnr.py:0
+#: code:addons/pb_rnr/static/src/js/rnr_board.js:0
+#: model_terms:ir.ui.view,arch_db:pb_rnr.view_pb_rnr_nomination_search
+msgid "Waiting on a manager"
+msgstr "Đang chờ quản lý"
+
+#. module: pb_rnr
+#. odoo-javascript
+#. odoo-python
+#: code:addons/pb_rnr/models/pb_rnr.py:0
+#: code:addons/pb_rnr/static/src/js/rnr_board.js:0
+#: model:ir.model.fields.selection,name:pb_rnr.selection__pb_rnr_nomination__state__manager
+msgid "With HR"
+msgstr "Ở bộ phận nhân sự"
+
+#. module: pb_rnr
+#. odoo-javascript
+#. odoo-python
+#: code:addons/pb_rnr/models/pb_rnr.py:0
+#: code:addons/pb_rnr/static/src/js/rnr_board.js:0
+#: model:ir.model.fields.selection,name:pb_rnr.selection__pb_rnr_nomination__state__submitted
+msgid "With their manager"
+msgstr "Ở quản lý của họ"
+
+#. module: pb_rnr
+#. odoo-javascript
+#: code:addons/pb_rnr/static/src/js/rnr_board.js:0
+msgid "Written this month"
+msgstr "Viết trong tháng này"
+
+#. module: pb_rnr
+#. odoo-javascript
+#: code:addons/pb_rnr/static/src/xml/rnr_board.xml:0
+msgid "Show all"
+msgstr "Hiện tất cả"
+
+#. module: pb_rnr
+#. odoo-javascript
+#: code:addons/pb_rnr/static/src/js/rnr_palette.js:0
+msgid "Wall"
+msgstr "Bảng vinh danh"
+
+#. module: pb_rnr
+#. odoo-javascript
+#. odoo-python
+#: code:addons/pb_rnr/models/nomination.py:0
+#: code:addons/pb_rnr/static/src/js/rnr_palette.js:0
+#: code:addons/pb_rnr/static/src/xml/rnr_board.xml:0
+#: model:ir.actions.act_window,name:pb_rnr.action_pb_rnr_nomination
+#: model:ir.actions.client,name:pb_rnr.action_pb_rnr_board
+#: model:ir.model,name:pb_rnr.model_pb_rnr_nomination
+#: model_terms:ir.ui.view,arch_db:pb_rnr.view_pb_rnr_nomination_form
+#: model_terms:ir.ui.view,arch_db:pb_rnr.view_pb_rnr_nomination_list
+#: model_terms:ir.ui.view,arch_db:pb_rnr.view_pb_rnr_nomination_search
+msgid "Praise"
+msgstr "Khen ngợi"
+
+#. module: pb_rnr
+#. odoo-javascript
+#: code:addons/pb_rnr/static/src/js/rnr_palette.js:0
+msgid "The recognition wall"
+msgstr "Bảng ghi nhận"
+
+#. module: pb_rnr
+#. odoo-javascript
+#: code:addons/pb_rnr/static/src/js/rnr_palette.js:0
+msgid "Company values"
+msgstr "Giá trị công ty"
+
+#. module: pb_rnr
+#. odoo-javascript
+#: code:addons/pb_rnr/static/src/js/rnr_palette.js:0
+#: model_terms:ir.ui.view,arch_db:pb_rnr.portal_my_recognition
+#: model_terms:ir.ui.view,arch_db:pb_rnr.portal_breadcrumbs_recognition
+#: model_terms:ir.ui.view,arch_db:pb_rnr.portal_my_home_recognition
+msgid "Recognition"
+msgstr "Ghi nhận"
+
+#. module: pb_rnr
+#. odoo-javascript
+#: code:addons/pb_rnr/static/src/js/rnr_palette.js:0
+msgid "Recognition quarters"
+msgstr "Các quý ghi nhận"
+
+#. module: pb_rnr
+#. odoo-javascript
+#: code:addons/pb_rnr/static/src/js/rnr_palette.js:0
+msgid "My praise"
+msgstr "Lời khen của tôi"
+
+#. module: pb_rnr
+#. odoo-javascript
+#: code:addons/pb_rnr/static/src/js/rnr_palette.js:0
+msgid "Talent"
+msgstr "Nhân tài"
+
+# ===================================================================
+#  FILTER wave 4 (2026-10-31): the shared filter panel.
+# ===================================================================
+
+#. module: pb_rnr
+#. odoo-javascript
+#. odoo-python
+#: code:addons/pb_rnr/models/pb_rnr.py:0 code:addons/pb_rnr/static/src/xml/rnr_board.xml:0
+msgid "All praise"
+msgstr "Tất cả lời khen"
+
+#. module: pb_rnr
+#. odoo-python
+#: code:addons/pb_rnr/models/pb_rnr.py:0
+msgid "Award"
+msgstr "Tiền thưởng"
+
+#. module: pb_rnr
+#. odoo-python
+#: code:addons/pb_rnr/models/pb_rnr.py:0
+msgid "Biggest award first"
+msgstr "Thưởng lớn nhất trước"
+
+#. module: pb_rnr
+#. odoo-python
+#: code:addons/pb_rnr/models/pb_rnr.py:0 model:ir.model.fields,field_description:pb_rnr.field_pb_rnr_nomination__is_winner
+msgid "Chosen for the quarter"
+msgstr "Được chọn cho quý"
+
+#. module: pb_rnr
+#. odoo-javascript
+#: code:addons/pb_rnr/static/src/xml/rnr_board.xml:0
+msgid "Find a person or something they did"
+msgstr "Tìm người hoặc việc họ đã làm"
+
+#. module: pb_rnr
+#. odoo-javascript
+#. odoo-python
+#: code:addons/pb_rnr/models/pb_rnr.py:0 code:addons/pb_rnr/static/src/xml/rnr_board.xml:0
+msgid "Kept private"
+msgstr "Giữ riêng tư"
+
+#. module: pb_rnr
+#. odoo-javascript
+#: code:addons/pb_rnr/static/src/xml/rnr_board.xml:0
+msgid "Loading stories"
+msgstr "Đang tải câu chuyện"
+
+#. module: pb_rnr
+#. odoo-javascript
+#: code:addons/pb_rnr/static/src/xml/rnr_board.xml:0
+msgid "Loading…"
+msgstr "Đang tải…"
+
+#. module: pb_rnr
+#. odoo-python
+#: code:addons/pb_rnr/models/pb_rnr.py:0
+msgid "Most recently decided"
+msgstr "Quyết định gần đây nhất"
+
+#. module: pb_rnr
+#. odoo-python
+#: code:addons/pb_rnr/models/pb_rnr.py:0
+msgid "Newest first"
+msgstr "Mới nhất trước"
+
+#. module: pb_rnr
+#. odoo-python
+#: code:addons/pb_rnr/models/pb_rnr.py:0
+msgid "No department"
+msgstr "Chưa có phòng ban"
+
+#. module: pb_rnr
+#. odoo-python
+#: code:addons/pb_rnr/models/pb_rnr.py:0
+msgid "No quarter"
+msgstr "Chưa thuộc quý nào"
+
+#. module: pb_rnr
+#. odoo-javascript
+#: code:addons/pb_rnr/static/src/xml/rnr_board.xml:0
+msgid "No story matches these filters"
+msgstr "Không có câu chuyện nào khớp với các bộ lọc này"
+
+#. module: pb_rnr
+#. odoo-javascript
+#: code:addons/pb_rnr/static/src/xml/rnr_board.xml:0 model_terms:ir.actions.act_window,help:pb_rnr.action_pb_rnr_nomination
+msgid "Nobody has been thanked yet"
+msgstr "Chưa có ai được cảm ơn"
+
+#. module: pb_rnr
+#. odoo-python
+#: code:addons/pb_rnr/models/pb_rnr.py:0
+msgid "Not chosen"
+msgstr "Không được chọn"
+
+#. module: pb_rnr
+#. odoo-python
+#: code:addons/pb_rnr/models/pb_rnr.py:0
+msgid "Not decided yet"
+msgstr "Chưa quyết định"
+
+#. module: pb_rnr
+#. odoo-python
+#: code:addons/pb_rnr/models/pb_rnr.py:0
+msgid "Not sent yet"
+msgstr "Chưa gửi"
+
+#. module: pb_rnr
+#. odoo-python
+#: code:addons/pb_rnr/models/pb_rnr.py:0
+msgid "Not set"
+msgstr "Chưa đặt"
+
+#. module: pb_rnr
+#. odoo-javascript
+#: code:addons/pb_rnr/static/src/xml/rnr_board.xml:0
+msgid "Nothing matches “"
+msgstr "Không có gì khớp với “"
+
+#. module: pb_rnr
+#. odoo-python
+#: code:addons/pb_rnr/models/pb_rnr.py:0
+msgid "Oldest first"
+msgstr "Cũ nhất trước"
+
+#. module: pb_rnr
+#. odoo-python
+#: code:addons/pb_rnr/models/cycle.py:0 code:addons/pb_rnr/models/nomination_approval.py:0 code:addons/pb_rnr/models/pb_rnr.py:0 model:ir.model.fields,field_description:pb_rnr.field_pb_rnr_nomination__cycle_id model_terms:ir.ui.view,arch_db:pb_rnr.view_pb_rnr_nomination_search
+msgid "Quarter"
+msgstr "Quý"
+
+#. module: pb_rnr
+#. odoo-javascript
+#. odoo-python
+#: code:addons/pb_rnr/models/pb_rnr.py:0 code:addons/pb_rnr/static/src/xml/rnr_board.xml:0 code:addons/pb_rnr/static/src/xml/rnr_wall.xml:0 model_terms:ir.ui.view,arch_db:pb_rnr.portal_my_recognition
+msgid "Quarter winner"
+msgstr "Người thắng quý"
+
+#. module: pb_rnr
+#. odoo-python
+#: code:addons/pb_rnr/models/pb_rnr.py:0
+msgid "Quarter winners"
+msgstr "Người thắng quý"
+
+#. module: pb_rnr
+#. odoo-javascript
+#: code:addons/pb_rnr/static/src/xml/rnr_board.xml:0
+msgid "Read and decide"
+msgstr "Đọc và quyết định"
+
+#. module: pb_rnr
+#. odoo-javascript
+#: code:addons/pb_rnr/static/src/xml/rnr_board.xml:0
+msgid "Read it"
+msgstr "Đọc"
+
+#. module: pb_rnr
+#. odoo-javascript
+#: code:addons/pb_rnr/static/src/xml/rnr_board.xml:0
+msgid "Remove a filter above, or start again from every story."
+msgstr "Bỏ bớt một bộ lọc ở trên, hoặc bắt đầu lại từ tất cả câu chuyện."
+
+#. module: pb_rnr
+#. odoo-javascript
+#: code:addons/pb_rnr/static/src/xml/rnr_board.xml:0 code:addons/pb_rnr/static/src/xml/rnr_wall.xml:0
+msgid "Say thank you"
+msgstr "Gửi lời cảm ơn"
+
+#. module: pb_rnr
+#. odoo-python
+#: code:addons/pb_rnr/models/pb_rnr.py:0
+msgid "Shared with the company"
+msgstr "Chia sẻ với cả công ty"
+
+#. module: pb_rnr
+#. odoo-javascript
+#: code:addons/pb_rnr/static/src/xml/rnr_board.xml:0
+msgid "Show"
+msgstr "Hiện thêm"
+
+#. module: pb_rnr
+#. odoo-javascript
+#: code:addons/pb_rnr/static/src/xml/rnr_board.xml:0
+msgid "Show all praise"
+msgstr "Hiện tất cả lời khen"
+
+#. module: pb_rnr
+#. odoo-javascript
+#: code:addons/pb_rnr/static/src/xml/rnr_board.xml:0
+msgid "Showing"
+msgstr "Đang hiện"
+
+#. module: pb_rnr
+#. odoo-javascript
+#: code:addons/pb_rnr/static/src/xml/rnr_wall.xml:0
+msgid ""
+"Somebody near you has almost certainly done something worth\n"
+"                saying out loud this week. Yours could be the first one on it."
+msgstr "Gần như chắc chắn có ai đó quanh bạn đã làm điều đáng được nói ra trong tuần này. Hãy viết lời khen đầu tiên — lời khen sẽ đến quản lý của họ, rồi đến bộ phận nhân sự, rồi đến cả công ty."
+
+#. module: pb_rnr
+#. odoo-javascript
+#: code:addons/pb_rnr/static/src/xml/rnr_board.xml:0
+msgid ""
+"Somebody near you has almost certainly done something worth saying\n"
+"                  out loud this week. Write the first one — it goes to their manager,\n"
+"                  then to HR, and then to the whole company."
+msgstr "Gần như chắc chắn có ai đó quanh bạn đã làm điều đáng được nói ra trong tuần này. Hãy viết lời khen đầu tiên — lời khen sẽ đến quản lý của họ, rồi đến bộ phận nhân sự, rồi đến cả công ty."
+
+#. module: pb_rnr
+#. odoo-javascript
+#: code:addons/pb_rnr/static/src/xml/rnr_board.xml:0
+msgid ""
+"Somebody near you has almost certainly done something worth saying\n"
+"              out loud this week. Write the first one — it goes to their manager,\n"
+"              then to HR, and then to the whole company."
+msgstr "Gần như chắc chắn có ai đó quanh bạn đã làm điều đáng được nói ra trong tuần này. Hãy viết lời khen đầu tiên — lời khen sẽ đến quản lý của họ, rồi đến bộ phận nhân sự, rồi đến cả công ty."
+
+#. module: pb_rnr
+#: model_terms:ir.ui.view,arch_db:pb_rnr.portal_my_recognition
+msgid ""
+"Somebody near you has almost certainly done something worth saying\n"
+"              out loud this week. Yours could be the first one on it."
+msgstr "Gần như chắc chắn có ai đó quanh bạn đã làm điều đáng được nói ra trong tuần này. Hãy viết lời khen đầu tiên — lời khen sẽ đến quản lý của họ, rồi đến bộ phận nhân sự, rồi đến cả công ty."
+
+#. module: pb_rnr
+#. odoo-javascript
+#: code:addons/pb_rnr/static/src/js/rnr_board.js:0
+msgid "The stories could not be listed. Try again in a moment."
+msgstr "Không thể hiển thị danh sách câu chuyện. Vui lòng thử lại sau giây lát."
+
+#. module: pb_rnr
+#. odoo-python
+#: code:addons/pb_rnr/models/pb_rnr.py:0
+msgid "Their department"
+msgstr "Phòng ban của họ"
+
+#. module: pb_rnr
+#. odoo-python
+#: code:addons/pb_rnr/models/company_value.py:0 code:addons/pb_rnr/models/nomination_approval.py:0 code:addons/pb_rnr/models/pb_rnr.py:0 model:ir.model.fields,field_description:pb_rnr.field_pb_company_value__name model_terms:ir.ui.view,arch_db:pb_rnr.view_pb_rnr_nomination_search
+msgid "Value"
+msgstr "Giá trị"
+
+#. module: pb_rnr
+#. odoo-python
+#: code:addons/pb_rnr/models/pb_rnr.py:0 model:ir.model.fields,field_description:pb_rnr.field_pb_rnr_nomination__outcome
+msgid "What was decided"
+msgstr "Kết quả quyết định"
+
+#. module: pb_rnr
+#. odoo-python
+#: code:addons/pb_rnr/models/pb_rnr.py:0 model:ir.model.fields,field_description:pb_rnr.field_pb_rnr_cycle__state
+msgid "Where it is"
+msgstr "Đang ở bước nào"
+
+#. module: pb_rnr
+#. odoo-python
+#: code:addons/pb_rnr/models/pb_rnr.py:0
+msgid "Who can see it"
+msgstr "Ai được xem"
+
+#. module: pb_rnr
+#. odoo-python
+#: code:addons/pb_rnr/models/pb_rnr.py:0
+msgid "Who it is about"
+msgstr "Người được khen"
+
+#. module: pb_rnr
+#. odoo-python
+#: code:addons/pb_rnr/models/pb_rnr.py:0
+msgid "Who wrote it"
+msgstr "Người viết"
+
+#. module: pb_rnr
+#. odoo-python
+#: code:addons/pb_rnr/models/pb_rnr.py:0
+msgid "Written"
+msgstr "Ngày viết"
+
+#. module: pb_rnr
+#. odoo-javascript
+#: code:addons/pb_rnr/static/src/xml/rnr_board.xml:0
+msgid "more"
+msgstr "mục"
+
+#. module: pb_rnr
+#. odoo-javascript
+#: code:addons/pb_rnr/static/src/xml/rnr_board.xml:0
+msgid "of"
+msgstr "trên"
+
+#. module: pb_rnr
+#. odoo-javascript
+#: code:addons/pb_rnr/static/src/xml/rnr_board.xml:0 code:addons/pb_rnr/static/src/xml/rnr_wall.xml:0 model_terms:ir.ui.view,arch_db:pb_rnr.mail_digest model_terms:ir.ui.view,arch_db:pb_rnr.portal_my_recognition
+msgid "said by"
+msgstr "do"
+
+#. module: pb_rnr
+#. odoo-javascript
+#: code:addons/pb_rnr/static/src/js/rnr_board.js:0
+msgid "stories"
+msgstr "câu chuyện"
+
+#. module: pb_rnr
+#. odoo-javascript
+#: code:addons/pb_rnr/static/src/xml/rnr_board.xml:0
+msgid "”. Check the spelling, or search by who wrote it."
+msgstr "”. Hãy kiểm tra chính tả, hoặc tìm theo người viết."
+
+#. module: pb_rnr
+#. odoo-python
+#: code:addons/pb_rnr/models/cycle.py:0
+msgid "%(w)s chosen for %(name)s. %(a)s raised, and none of it is paid until the pay team approves it and puts it into a run."
+msgstr "%(w)s được chọn cho %(name)s. %(a)s đã được huy động và không có khoản nào được thanh toán cho đến khi nhóm thanh toán phê duyệt và đưa nó vào hoạt động."
+
+#. module: pb_rnr
+#. odoo-javascript
+#: code:addons/pb_rnr/static/src/js/rnr_board.js:0
+msgid "%(who)s will be recorded as chosen for this quarter, and %(money)s %(cur)s of awards will be raised. Nothing is paid until the pay team approves each award and puts it into a pay run by hand."
+msgstr "%(who)s sẽ được ghi nhận là đã được chọn cho quý này và giải thưởng %(money)s %(cur)s sẽ được nâng lên. Không có gì được trả cho đến khi nhóm trả lương phê duyệt từng giải thưởng và đưa nó vào một cuộc trả lương thủ công."
+
+#. module: pb_rnr
+#. odoo-javascript
+#: code:addons/pb_rnr/static/src/js/rnr_board.js:0
+msgid "%s birthdays and work anniversaries in the next two weeks"
+msgstr "Sinh nhật và ngày kỷ niệm làm việc của %s trong hai tuần tới"
+
+#. module: pb_rnr
+#. odoo-javascript
+#: code:addons/pb_rnr/static/src/js/rnr_board.js:0
+msgid "%s congratulated today."
+msgstr "%s đã chúc mừng ngày hôm nay."
+
+#. module: pb_rnr
+#. odoo-javascript
+#: code:addons/pb_rnr/static/src/js/rnr_board.js:0
+msgid "%s people"
+msgstr "%s người"
+
+#. module: pb_rnr
+#. odoo-javascript
+#: code:addons/pb_rnr/static/src/js/rnr_wall.js:0
+msgid "%s pieces of praise"
+msgstr "%s lời khen ngợi"
+
+#. module: pb_rnr
+#. odoo-javascript
+#: code:addons/pb_rnr/static/src/js/rnr_board.js:0
+msgid "%s will be recorded as chosen for this quarter. No money is involved."
+msgstr "%s sẽ được ghi nhận là đã chọn cho quý này. Không có tiền liên quan."
+
+#. module: pb_rnr
+#. odoo-python
+#: code:addons/pb_rnr/models/celebration.py:0
+msgid "%s years with us today"
+msgstr "%s năm đồng hành cùng chúng tôi hôm nay"
+
+#. module: pb_rnr
+#. odoo-javascript
+#: code:addons/pb_rnr/static/src/js/rnr_board.js:0
+msgid "1 birthday or work anniversary in the next two weeks"
+msgstr "1 sinh nhật hoặc ngày kỷ niệm làm việc trong hai tuần tới"
+
+#. module: pb_rnr
+#. odoo-javascript
+#: code:addons/pb_rnr/static/src/js/rnr_board.js:0
+msgid "1 person"
+msgstr "1 người"
+
+#. module: pb_rnr
+#. odoo-javascript
+#: code:addons/pb_rnr/static/src/js/rnr_wall.js:0
+msgid "1 piece of praise"
+msgstr "1 lời khen ngợi"
+
+#. module: pb_rnr
+#: model_terms:ir.ui.view,arch_db:pb_rnr.mail_anniversary
+#: model_terms:ir.ui.view,arch_db:pb_rnr.mail_birthday
+msgid "<br/>\n      Everyone at work<br/>"
+msgstr "<br/>\n      Mọi người ở nơi làm việc<br/>"
+
+#. module: pb_rnr
+#: model_terms:ir.ui.view,arch_db:pb_rnr.mail_manager_week
+msgid "<br/>\n      The recognition team<br/>"
+msgstr "<br/>\n      Nhóm công nhận<br/>"
+
+#. module: pb_rnr
+#: model_terms:ir.ui.view,arch_db:pb_rnr.portal_my_recognition
+msgid "<option value=\"\">Pick a colleague</option>"
+msgstr "<option value=\"\">Chọn đồng nghiệp</option>"
+
+#. module: pb_rnr
+#: model_terms:ir.ui.view,arch_db:pb_rnr.portal_my_recognition
+msgid "<span class=\"pbrn-sec-n\">\n              This is the number worth being proud of.\n            </span>"
+msgstr "<span class=\"pbrn-sec-n\">\n              Đây là con số đáng tự hào.\n            </span>"
+
+#. module: pb_rnr
+#: model_terms:ir.ui.view,arch_db:pb_rnr.portal_my_recognition
+msgid "<span class=\"pbrn-sec-n\">\n              Your team has been nominated. You are the person who knows whether\n              the story is true.\n            </span>"
+msgstr "<span class=\"pbrn-sec-n\">\n              Nhóm của bạn đã được đề cử. Bạn là người biết câu chuyện đó có thật hay không.\n            </span>"
+
+#. module: pb_rnr
+#: model_terms:ir.ui.view,arch_db:pb_rnr.portal_my_recognition
+msgid "<span>Send it</span>"
+msgstr "<span>Gửi</span>"
+
+#. module: pb_rnr
+#: model_terms:ir.ui.view,arch_db:pb_rnr.portal_my_recognition
+msgid "<span>Show it on the recognition wall once it is agreed. Untick to\n                  keep it between them, their manager and HR.</span>"
+msgstr "<span>Hiển thị nó trên bảng tin công nhận sau khi nó được đồng ý. Bỏ chọn để giữ bí mật giữa họ, người quản lý và bộ phận nhân sự của họ.</span>"
+
+#. module: pb_rnr
+#: model_terms:ir.ui.view,arch_db:pb_rnr.mail_anniversary
+msgid "A lot of what a company is turns out to be the people who stayed and\n        kept it going. Today is a good day to say so."
+msgstr "Phần lớn bản chất của một công ty hóa ra lại là những người đã ở lại và duy trì nó. Hôm nay là một ngày tốt để nói như vậy."
+
+#. module: pb_rnr
+#. odoo-python
+#: code:addons/pb_rnr/models/cycle.py:0
+msgid "A quarter cannot end before it starts."
+msgstr "Một phần tư không thể kết thúc trước khi nó bắt đầu."
+
+#. module: pb_rnr
+#. odoo-javascript
+#: code:addons/pb_rnr/static/src/xml/rnr_board.xml:0
+#: model_terms:ir.ui.view,arch_db:pb_rnr.portal_my_recognition
+msgid "Agree, send it to HR"
+msgstr "Đồng ý, gửi cho HR"
+
+#. module: pb_rnr
+#. odoo-javascript
+#. odoo-python
+#: code:addons/pb_rnr/controllers/portal.py:0
+#: code:addons/pb_rnr/static/src/js/rnr_board.js:0
+msgid "Agreed. It has gone to HR."
+msgstr "Đồng ý. Nó đã đi đến phòng nhân sự."
+
+#. module: pb_rnr
+#. odoo-javascript
+#: code:addons/pb_rnr/static/src/xml/rnr_board.xml:0
+msgid "An amount raises an award for the pay team. It is approved\n                    and paid exactly like any other — nothing moves until\n                    somebody puts it into a pay run by hand."
+msgstr "Một số tiền sẽ nâng cao giải thưởng cho nhóm trả lương. Nó được phê duyệt và thanh toán giống hệt như bất kỳ khoản nào khác - không có gì thay đổi cho đến khi ai đó đưa nó vào một cuộc thanh toán thủ công."
+
+#. module: pb_rnr
+#. odoo-python
+#: code:addons/pb_rnr/models/nomination.py:0
+msgid "An award cannot be a negative amount."
+msgstr "Giải thưởng không thể là số tiền âm."
+
+#. module: pb_rnr
+#. odoo-python
+#: code:addons/pb_rnr/models/nomination.py:0
+msgid "An award of %(amount)s was raised. It still has to be approved by the pay team and put into a pay run by hand — nothing has been paid yet."
+msgstr "Giải thưởng %(amount)s đã được trao. Nó vẫn phải được nhóm thanh toán phê duyệt và đưa vào một đợt thanh toán thủ công - chưa có khoản nào được thanh toán."
+
+#. module: pb_rnr
+#: model_terms:ir.ui.view,arch_db:pb_rnr.mail_digest
+msgid "Anyone can write one. It goes to that person's manager\n                    first, so nothing appears here that somebody has not\n                    stood behind."
+msgstr "Bất cứ ai cũng có thể viết một. Nó đến tay người quản lý của người đó trước nên không có gì xuất hiện ở đây mà không có người đứng đằng sau."
+
+#. module: pb_rnr
+#. odoo-javascript
+#: code:addons/pb_rnr/static/src/xml/rnr_board.xml:0
+msgid "Anything to add"
+msgstr "Bất cứ điều gì để thêm"
+
+#. module: pb_rnr
+#: model_terms:ir.ui.view,arch_db:pb_rnr.portal_my_recognition
+msgid "Anything to add (optional)"
+msgstr "Bất cứ điều gì cần thêm (tùy chọn)"
+
+#. module: pb_rnr
+#. odoo-javascript
+#: code:addons/pb_rnr/static/src/xml/rnr_board.xml:0
+msgid "Before this is written down"
+msgstr "Trước khi điều này được viết ra"
+
+#. module: pb_rnr
+#. odoo-python
+#: code:addons/pb_rnr/models/celebration.py:0
+msgid "Birthday"
+msgstr "Sinh nhật"
+
+#. module: pb_rnr
+#. odoo-javascript
+#: code:addons/pb_rnr/static/src/xml/rnr_board.xml:0
+msgid "Birthday and anniversary emails are switched off."
+msgstr "Email sinh nhật và ngày kỷ niệm bị tắt."
+
+#. module: pb_rnr
+#. odoo-javascript
+#: code:addons/pb_rnr/static/src/xml/rnr_board.xml:0
+msgid "Birthdays and work anniversaries are congratulated on the day."
+msgstr "Sinh nhật và ngày kỷ niệm công việc được chúc mừng trong ngày."
+
+#. module: pb_rnr
+#. odoo-python
+#: code:addons/pb_rnr/models/nomination_approval.py:0
+msgid "Can be shown on the wall"
+msgstr "Có thể được hiển thị trên bảng tin"
+
+#. module: pb_rnr
+#. odoo-javascript
+#: code:addons/pb_rnr/static/src/xml/rnr_board.xml:0
+#: code:addons/pb_rnr/static/src/xml/rnr_wall.xml:0
+msgid "Cancel"
+msgstr "Huỷ"
+
+#. module: pb_rnr
+#. odoo-javascript
+#: code:addons/pb_rnr/static/src/xml/rnr_board.xml:0
+msgid "Cash with it"
+msgstr "Tiền mặt với nó"
+
+#. module: pb_rnr
+#. odoo-javascript
+#: code:addons/pb_rnr/static/src/xml/rnr_board.xml:0
+msgid "Cash with it (leave empty for praise on its own)"
+msgstr "Tiền mặt với nó (để trống để khen ngợi)"
+
+#. module: pb_rnr
+#: model_terms:ir.ui.view,arch_db:pb_rnr.mail_digest
+msgid "Celebrating in"
+msgstr "Ăn mừng ở"
+
+#. module: pb_rnr
+#. odoo-javascript
+#: code:addons/pb_rnr/static/src/xml/rnr_board.xml:0
+msgid "Choose these"
+msgstr "Chọn những thứ này"
+
+#. module: pb_rnr
+#. odoo-javascript
+#: code:addons/pb_rnr/static/src/xml/rnr_board.xml:0
+msgid "Close"
+msgstr "Đóng"
+
+#. module: pb_rnr
+#. odoo-javascript
+#: code:addons/pb_rnr/static/src/xml/rnr_wall.xml:0
+#: model_terms:ir.ui.view,arch_db:pb_rnr.portal_my_recognition
+msgid "Coming up"
+msgstr "Sắp diễn ra"
+
+#. module: pb_rnr
+#. odoo-javascript
+#: code:addons/pb_rnr/static/src/js/rnr_board.js:0
+msgid "Congratulations are switched off. %s would have been sent today."
+msgstr "Xin chúc mừng đã tắt. %s lẽ ra đã được gửi vào hôm nay."
+
+#. module: pb_rnr
+#. odoo-javascript
+#: code:addons/pb_rnr/static/src/xml/rnr_wall.xml:0
+msgid "Days only. Nobody's date of birth is shown here."
+msgstr "Chỉ ngày. Ngày sinh của không ai được hiển thị ở đây."
+
+#. module: pb_rnr
+#. odoo-python
+#: code:addons/pb_rnr/models/pb_rnr.py:0
+msgid "Deciding a piece of praise — and any money with it — is done by the people who run recognition."
+msgstr "Việc quyết định lời khen - và bất kỳ khoản tiền nào đi kèm với nó - đều do những người thực hiện việc công nhận thực hiện."
+
+#. module: pb_rnr
+#. odoo-javascript
+#: code:addons/pb_rnr/static/src/js/rnr_board.js:0
+msgid "Done."
+msgstr "Xong."
+
+#. module: pb_rnr
+#. odoo-javascript
+#: code:addons/pb_rnr/static/src/xml/rnr_wall.xml:0
+msgid "Every one of these was written by a colleague, agreed by a manager\n              and recognised by HR."
+msgstr "Mỗi một trong số này đều được viết bởi một đồng nghiệp, được người quản lý đồng ý và được bộ phận nhân sự công nhận."
+
+#. module: pb_rnr
+#: model_terms:ir.ui.view,arch_db:pb_rnr.portal_my_recognition
+msgid "Everybody else"
+msgstr "Tất cả những người khác"
+
+#. module: pb_rnr
+#. odoo-javascript
+#: code:addons/pb_rnr/static/src/xml/rnr_board.xml:0
+msgid "For what"
+msgstr "Để làm gì"
+
+#. module: pb_rnr
+#. odoo-javascript
+#: code:addons/pb_rnr/static/src/xml/rnr_board.xml:0
+msgid "Go back"
+msgstr "Quay lại"
+
+#. module: pb_rnr
+#. odoo-python
+#: code:addons/pb_rnr/models/nomination_approval.py:0
+msgid "HR lead"
+msgstr "Trưởng bộ phận nhân sự"
+
+#. module: pb_rnr
+#. odoo-python
+#: code:addons/pb_rnr/models/celebration.py:0
+msgid "Happy birthday"
+msgstr "Chúc mừng sinh nhật"
+
+#. module: pb_rnr
+#: model_terms:ir.ui.view,arch_db:pb_rnr.mail_birthday
+msgid "Happy birthday from all of us."
+msgstr "Chúc mừng sinh nhật từ tất cả chúng ta."
+
+#. module: pb_rnr
+#: model_terms:ir.ui.view,arch_db:pb_rnr.mail_anniversary
+#: model_terms:ir.ui.view,arch_db:pb_rnr.mail_birthday
+#: model_terms:ir.ui.view,arch_db:pb_rnr.mail_manager_week
+msgid "Hello"
+msgstr "Xin chào"
+
+#. module: pb_rnr
+#. odoo-javascript
+#: code:addons/pb_rnr/static/src/js/rnr_palette.js:0
+msgid "Home"
+msgstr "Trang chủ"
+
+#. module: pb_rnr
+#. odoo-javascript
+#: code:addons/pb_rnr/static/src/xml/rnr_board.xml:0
+msgid "Mood board"
+msgstr "Bảng tâm trạng"
+
+#. module: pb_rnr
+#. odoo-python
+#: code:addons/pb_rnr/models/pb_rnr.py:0
+msgid "Nobody has been recognised in this quarter yet. Once praise starts being agreed it is ranked here, and the winners are picked from the table rather than from memory."
+msgstr "Chưa có ai được công nhận trong quý này. Sau khi những lời khen ngợi bắt đầu được đồng ý, nó sẽ được xếp hạng ở đây và những người chiến thắng được chọn từ bảng chứ không phải từ trí nhớ."
+
+#. module: pb_rnr
+#. odoo-javascript
+#: code:addons/pb_rnr/static/src/xml/rnr_wall.xml:0
+msgid "Nobody is celebrating in the next three weeks."
+msgstr "Không có ai ăn mừng trong ba tuần tới."
+
+#. module: pb_rnr
+#. odoo-javascript
+#: code:addons/pb_rnr/static/src/js/rnr_board.js:0
+msgid "Nobody is celebrating in the next two weeks."
+msgstr "Không có ai ăn mừng trong hai tuần tới."
+
+#. module: pb_rnr
+#. odoo-python
+#: code:addons/pb_rnr/models/cycle.py:0
+msgid "Nobody was picked, so nothing was changed."
+msgstr "Không ai được chọn nên không có gì thay đổi."
+
+#. module: pb_rnr
+#: model_terms:ir.ui.view,arch_db:pb_rnr.mail_manager_week
+msgid "Nobody's date of birth is shown here, and nobody else has been told."
+msgstr "Ngày sinh của không ai được hiển thị ở đây và không ai khác được cho biết."
+
+#. module: pb_rnr
+#. odoo-python
+#: code:addons/pb_rnr/models/nomination_approval.py:0
+msgid "Nominated by"
+msgstr "Đề cử bởi"
+
+#. module: pb_rnr
+#. odoo-javascript
+#: code:addons/pb_rnr/static/src/js/rnr_board.js:0
+msgid "Noted. It is not shown anywhere."
+msgstr "Đã lưu ý. Nó không được hiển thị ở bất cứ đâu."
+
+#. module: pb_rnr
+#. odoo-python
+#: code:addons/pb_rnr/controllers/portal.py:0
+msgid "Noted. Nothing about it will be shown to anybody."
+msgstr "Đã lưu ý. Không có gì về nó sẽ được hiển thị cho bất cứ ai."
+
+#. module: pb_rnr
+#. odoo-javascript
+#: code:addons/pb_rnr/static/src/js/rnr_board.js:0
+msgid "Nothing could be read."
+msgstr "Không đọc được gì."
+
+#. module: pb_rnr
+#. odoo-javascript
+#: code:addons/pb_rnr/static/src/xml/rnr_wall.xml:0
+msgid "Nothing under that value yet"
+msgstr "Chưa có gì dưới giá trị đó"
+
+#. module: pb_rnr
+#: model_terms:ir.ui.view,arch_db:pb_rnr.mail_digest
+msgid "Nothing was recognised this month. That is worth knowing too\n                    — somebody near you has almost certainly done something that\n                    deserved saying out loud."
+msgstr "Không có gì được công nhận trong tháng này. Điều đó cũng đáng để biết - ai đó ở gần bạn gần như chắc chắn đã làm điều gì đó đáng được nói ra."
+
+#. module: pb_rnr
+#. odoo-javascript
+#: code:addons/pb_rnr/static/src/js/rnr_board.js:0
+msgid "Nothing was recorded."
+msgstr "Không có gì được ghi lại."
+
+#. module: pb_rnr
+#. odoo-javascript
+#: code:addons/pb_rnr/static/src/js/rnr_board.js:0
+msgid "Nothing was sent."
+msgstr "Không có gì được gửi đi."
+
+#. module: pb_rnr
+#. odoo-javascript
+#: code:addons/pb_rnr/static/src/xml/rnr_board.xml:0
+#: code:addons/pb_rnr/static/src/xml/rnr_wall.xml:0
+#: model_terms:ir.ui.view,arch_db:pb_rnr.portal_my_recognition
+msgid "One real example. What happened, and why it mattered."
+msgstr "Một ví dụ thực tế. Điều gì đã xảy ra và tại sao nó lại quan trọng."
+
+#. module: pb_rnr
+#. odoo-javascript
+#: code:addons/pb_rnr/static/src/xml/rnr_board.xml:0
+msgid "Optional — it is kept with the record"
+msgstr "Tùy chọn - nó được lưu giữ trong hồ sơ"
+
+#. module: pb_rnr
+#. odoo-javascript
+#: code:addons/pb_rnr/static/src/xml/rnr_wall.xml:0
+msgid "Pick another value, or write the first one."
+msgstr "Chọn một giá trị khác hoặc viết giá trị đầu tiên."
+
+#. module: pb_rnr
+#. odoo-javascript
+#: code:addons/pb_rnr/static/src/js/rnr_board.js:0
+msgid "Pick at least one person first."
+msgstr "Chọn ít nhất một người trước."
+
+#. module: pb_rnr
+#. odoo-javascript
+#. odoo-python
+#: code:addons/pb_rnr/models/pb_rnr.py:0
+#: code:addons/pb_rnr/static/src/js/rnr_board.js:0
+#: code:addons/pb_rnr/static/src/js/rnr_wall.js:0
+msgid "Pick the colleague you want to thank."
+msgstr "Chọn đồng nghiệp mà bạn muốn cảm ơn."
+
+#. module: pb_rnr
+#. odoo-python
+#: code:addons/pb_rnr/models/pb_rnr.py:0
+msgid "Pick the value this is an example of — it is what turns a thank-you into something the whole company can learn from."
+msgstr "Chọn giá trị mà đây là một ví dụ - nó biến lời cảm ơn thành điều mà cả công ty có thể học hỏi."
+
+#. module: pb_rnr
+#. odoo-javascript
+#: code:addons/pb_rnr/static/src/js/rnr_board.js:0
+#: code:addons/pb_rnr/static/src/js/rnr_wall.js:0
+msgid "Pick the value this is an example of."
+msgstr "Chọn giá trị mà đây là một ví dụ."
+
+#. module: pb_rnr
+#. odoo-python
+#: code:addons/pb_rnr/models/nomination.py:0
+#: code:addons/pb_rnr/models/pb_rnr.py:0
+msgid "Praise goes to somebody else. Pick the colleague you want to say thank you to."
+msgstr "Lời khen ngợi sẽ thuộc về người khác. Chọn đồng nghiệp mà bạn muốn nói lời cảm ơn."
+
+#. module: pb_rnr
+#. odoo-python
+#: code:addons/pb_rnr/models/nomination_approval.py:0
+msgid "Prize asked for"
+msgstr "Giải thưởng được yêu cầu"
+
+#. module: pb_rnr
+#. odoo-javascript
+#: code:addons/pb_rnr/static/src/xml/rnr_board.xml:0
+msgid "Ranking the quarter…"
+msgstr "Xếp hạng quý…"
+
+#. module: pb_rnr
+#. odoo-javascript
+#: code:addons/pb_rnr/static/src/xml/rnr_board.xml:0
+msgid "Read the board again"
+msgstr "Tải lại bảng"
+
+#. module: pb_rnr
+#. odoo-javascript
+#: code:addons/pb_rnr/static/src/xml/rnr_wall.xml:0
+msgid "Read the wall again"
+msgstr "Đọc lại bảng tin"
+
+#. module: pb_rnr
+#. odoo-javascript
+#: code:addons/pb_rnr/static/src/xml/rnr_wall.xml:0
+msgid "Reading the wall…"
+msgstr "Đọc bảng tin…"
+
+#. module: pb_rnr
+#. odoo-javascript
+#: code:addons/pb_rnr/static/src/xml/rnr_board.xml:0
+msgid "Reading what people have said…"
+msgstr "Đọc những gì người ta nói…"
+
+#. module: pb_rnr
+#. odoo-javascript
+#: code:addons/pb_rnr/static/src/xml/rnr_board.xml:0
+msgid "Recognise it"
+msgstr "Nhận ra nó"
+
+#. module: pb_rnr
+#. odoo-python
+#: code:addons/pb_rnr/models/nomination.py:0
+msgid "Recognised for %(value)s, nominated by %(who)s. %(story)s"
+msgstr "Được công nhận cho %(value)s, được đề cử bởi %(who)s. %(story)s"
+
+#. module: pb_rnr
+#. odoo-javascript
+#: code:addons/pb_rnr/static/src/js/rnr_board.js:0
+msgid "Recognised, and an award has been raised. It still has to be approved by the pay team and put into a pay run by hand."
+msgstr "Được công nhận và giải thưởng đã được nâng lên. Nó vẫn phải được nhóm thanh toán phê duyệt và đưa vào đợt thanh toán thủ công."
+
+#. module: pb_rnr
+#. odoo-javascript
+#: code:addons/pb_rnr/static/src/js/rnr_board.js:0
+msgid "Recognised. It is on the wall."
+msgstr "Được công nhận. Nó ở trên bảng tin."
+
+#. module: pb_rnr
+#. odoo-python
+#: code:addons/pb_rnr/models/nomination.py:0
+msgid "Recognised. The award could not be raised just now — it can be raised again from this record."
+msgstr "Được công nhận. Giải thưởng không thể được nâng lên ngay bây giờ - nó có thể được nâng lên một lần nữa từ kỷ lục này."
+
+#. module: pb_rnr
+#. odoo-python
+#: code:addons/pb_rnr/models/pb_rnr.py:0
+msgid "Recognition is looked after by the people who run it. This screen is not part of the general HR permissions — somebody has to add you to it by name."
+msgstr "Sự công nhận được chăm sóc bởi những người điều hành nó. Màn hình này không nằm trong các quyền chung của nhân sự — ai đó phải thêm bạn vào màn hình đó theo tên."
+
+#. module: pb_rnr
+#. odoo-python
+#: code:addons/pb_rnr/models/nomination_approval.py:0
+msgid "Recognition · %s"
+msgstr "Sự công nhận · %s"
+
+#. module: pb_rnr
+#. odoo-javascript
+#: code:addons/pb_rnr/static/src/xml/rnr_board.xml:0
+msgid "Roll up the quarter"
+msgstr "Cuộn lên quý"
+
+#. module: pb_rnr
+#. odoo-javascript
+#: code:addons/pb_rnr/static/src/xml/rnr_board.xml:0
+msgid "Run the daily job now"
+msgstr "Chạy công việc hàng ngày ngay bây giờ"
+
+#. module: pb_rnr
+#: model_terms:ir.ui.view,arch_db:pb_rnr.portal_my_home_recognition
+msgid "Say thank you to a colleague, and read what people have said about each other"
+msgstr "Nói lời cảm ơn đến đồng nghiệp và đọc những gì mọi người đã nói về nhau"
+
+#. module: pb_rnr
+#: model_terms:ir.ui.view,arch_db:pb_rnr.mail_digest
+#: model_terms:ir.ui.view,arch_db:pb_rnr.portal_my_recognition
+msgid "Say thank you to somebody"
+msgstr "Nói lời cảm ơn với ai đó"
+
+#. module: pb_rnr
+#. odoo-javascript
+#: code:addons/pb_rnr/static/src/xml/rnr_board.xml:0
+#: code:addons/pb_rnr/static/src/xml/rnr_wall.xml:0
+msgid "Send it"
+msgstr "Gửi"
+
+#. module: pb_rnr
+#. odoo-javascript
+#: code:addons/pb_rnr/static/src/xml/rnr_board.xml:0
+msgid "Send it now"
+msgstr "Gửi nó ngay bây giờ"
+
+#. module: pb_rnr
+#. odoo-javascript
+#: code:addons/pb_rnr/static/src/js/rnr_board.js:0
+msgid "Sent. It has gone to their manager."
+msgstr "Đã gửi. Nó đã đi đến người quản lý của họ."
+
+#. module: pb_rnr
+#. odoo-javascript
+#: code:addons/pb_rnr/static/src/xml/rnr_board.xml:0
+msgid "Show it on the recognition wall once it is agreed.\n                        Untick to keep it between them, their manager and HR."
+msgstr "Hiển thị nó trên bảng tin công nhận sau khi nó được đồng ý. Bỏ chọn để giữ bí mật giữa họ, người quản lý và bộ phận nhân sự của họ."
+
+#. module: pb_rnr
+#. odoo-javascript
+#: code:addons/pb_rnr/static/src/xml/rnr_wall.xml:0
+msgid "Show it on this wall once it is agreed. Untick to keep it\n                      between them, their manager and HR."
+msgstr "Hiển thị nó trên bảng tin này sau khi nó được đồng ý. Bỏ chọn để giữ bí mật giữa họ, người quản lý và bộ phận nhân sự của họ."
+
+#. module: pb_rnr
+#. odoo-javascript
+#: code:addons/pb_rnr/static/src/xml/rnr_board.xml:0
+#: code:addons/pb_rnr/static/src/xml/rnr_wall.xml:0
+msgid "Start typing a name"
+msgstr "Bắt đầu gõ một cái tên"
+
+#. module: pb_rnr
+#. odoo-python
+#: code:addons/pb_rnr/controllers/portal.py:0
+msgid "Thank you — that has gone to their manager."
+msgstr "Cảm ơn bạn - điều đó đã được chuyển đến người quản lý của họ."
+
+#. module: pb_rnr
+#. odoo-javascript
+#: code:addons/pb_rnr/static/src/js/rnr_wall.js:0
+msgid "Thank you — that has gone to their manager. It appears here once they and HR have both agreed it."
+msgstr "Cảm ơn bạn - điều đó đã được chuyển đến người quản lý của họ. Nó xuất hiện ở đây khi họ và bộ phận nhân sự đều đồng ý."
+
+#. module: pb_rnr
+#. odoo-python
+#: code:addons/pb_rnr/models/pb_rnr.py:0
+msgid "That colleague could not be found."
+msgstr "Đồng nghiệp đó không thể được tìm thấy."
+
+#. module: pb_rnr
+#. odoo-javascript
+#: code:addons/pb_rnr/static/src/js/rnr_board.js:0
+msgid "That could not be done."
+msgstr "Không thực hiện được."
+
+#. module: pb_rnr
+#. odoo-javascript
+#: code:addons/pb_rnr/static/src/js/rnr_board.js:0
+msgid "That could not be run."
+msgstr "Điều đó không thể chạy được."
+
+#. module: pb_rnr
+#. odoo-python
+#: code:addons/pb_rnr/controllers/portal.py:0
+msgid "That could not be saved just now. Try again in a moment."
+msgstr "Điều đó không thể được cứu ngay bây giờ. Hãy thử lại sau giây lát."
+
+#. module: pb_rnr
+#. odoo-javascript
+#: code:addons/pb_rnr/static/src/js/rnr_board.js:0
+#: code:addons/pb_rnr/static/src/js/rnr_wall.js:0
+msgid "That could not be sent."
+msgstr "Không gửi được."
+
+#. module: pb_rnr
+#. odoo-python
+#: code:addons/pb_rnr/models/pb_rnr.py:0
+msgid "That quarter no longer exists."
+msgstr "Quý đó không còn tồn tại nữa."
+
+#. module: pb_rnr
+#. odoo-javascript
+#: code:addons/pb_rnr/static/src/xml/rnr_board.xml:0
+msgid "The"
+msgstr "Đã chọn"
+
+#. module: pb_rnr
+#. odoo-python
+#: code:addons/pb_rnr/models/digest.py:0
+msgid "The %(month)s mood board was sent to %(to)s, and to nobody else."
+msgstr "Bảng tâm trạng %(month)s đã được gửi tới %(to)s chứ không phải ai khác."
+
+#. module: pb_rnr
+#. odoo-python
+#: code:addons/pb_rnr/models/digest.py:0
+msgid "The %(month)s mood board went to %(n)s."
+msgstr "Bảng tâm trạng %(month)s đã chuyển sang %(n)s."
+
+#. module: pb_rnr
+#. odoo-python
+#: code:addons/pb_rnr/models/digest.py:0
+msgid "The %s mood board"
+msgstr "Bảng tâm trạng %s"
+
+#. module: pb_rnr
+#. odoo-python
+#: code:addons/pb_rnr/models/digest.py:0
+msgid "The %s mood board has already gone out this month."
+msgstr "Bảng tâm trạng %s đã ra mắt trong tháng này."
+
+#. module: pb_rnr
+#. odoo-python
+#: code:addons/pb_rnr/models/pb_rnr.py:0
+msgid "The colleague who wrote this asked for it to stay private. Ask them if they would like it on the wall."
+msgstr "Đồng nghiệp viết bài này đã yêu cầu giữ kín. Hỏi họ xem họ có thích nó trên bảng tin không."
+
+#. module: pb_rnr
+#. odoo-javascript
+#: code:addons/pb_rnr/static/src/js/rnr_board.js:0
+msgid "The monthly email could not be built."
+msgstr "Không thể xây dựng email hàng tháng."
+
+#. module: pb_rnr
+#. odoo-javascript
+#: code:addons/pb_rnr/static/src/js/rnr_board.js:0
+msgid "The monthly email goes to everybody."
+msgstr "Email hàng tháng sẽ được gửi đến tất cả mọi người."
+
+#. module: pb_rnr
+#. odoo-javascript
+#: code:addons/pb_rnr/static/src/js/rnr_board.js:0
+msgid "The monthly email is going to %s and to nobody else."
+msgstr "Email hàng tháng sẽ được gửi tới %s và không ai khác."
+
+#. module: pb_rnr
+#. odoo-javascript
+#: code:addons/pb_rnr/static/src/js/rnr_board.js:0
+msgid "The monthly email is switched off — nothing is sent to anybody."
+msgstr "Email hàng tháng bị tắt - không có gì được gửi cho bất kỳ ai."
+
+#. module: pb_rnr
+#. odoo-python
+#: code:addons/pb_rnr/models/digest.py:0
+msgid "The monthly email is switched off. %(n)s would have received the %(month)s mood board."
+msgstr "Email hàng tháng bị tắt. %(n)s sẽ nhận được bảng tâm trạng %(month)s."
+
+#. module: pb_rnr
+#: model_terms:ir.ui.view,arch_db:pb_rnr.mail_digest
+msgid "The mood board"
+msgstr "Bảng tâm trạng"
+
+#. module: pb_rnr
+#: model_terms:ir.ui.view,arch_db:pb_rnr.mail_digest
+msgid "The people of"
+msgstr "Người dân của"
+
+#. module: pb_rnr
+#. odoo-python
+#: code:addons/pb_rnr/models/pb_rnr_wall.py:0
+msgid "The people of %s"
+msgstr "Người dân %s"
+
+#. module: pb_rnr
+#. odoo-javascript
+#: code:addons/pb_rnr/static/src/xml/rnr_board.xml:0
+msgid "The quarter"
+msgstr "quý"
+
+#. module: pb_rnr
+#. odoo-javascript
+#: code:addons/pb_rnr/static/src/js/rnr_board.js:0
+msgid "The recognition board could not be read just now."
+msgstr "Bảng công nhận hiện không thể đọc được."
+
+#. module: pb_rnr
+#. odoo-python
+#: code:addons/pb_rnr/models/nomination_approval.py:0
+msgid "The story"
+msgstr "câu chuyện"
+
+#. module: pb_rnr
+#. odoo-javascript
+#: code:addons/pb_rnr/static/src/xml/rnr_wall.xml:0
+#: model_terms:ir.ui.view,arch_db:pb_rnr.portal_my_recognition
+msgid "The wall is empty, for now"
+msgstr "Bảng tin hiện tại trống rỗng"
+
+#. module: pb_rnr
+#. odoo-python
+#: code:addons/pb_rnr/models/nomination_approval.py:0
+msgid "Their manager"
+msgstr "Quản lý trực tiếp"
+
+#. module: pb_rnr
+#: model_terms:ir.ui.view,arch_db:pb_rnr.mail_manager_week
+msgid "There"
+msgstr "Ở đó"
+
+#. module: pb_rnr
+#. odoo-javascript
+#: code:addons/pb_rnr/static/src/xml/rnr_board.xml:0
+msgid "This is the first time."
+msgstr "Đây là lần đầu tiên."
+
+#. module: pb_rnr
+#. odoo-javascript
+#: code:addons/pb_rnr/static/src/xml/rnr_board.xml:0
+msgid "This one is deliberately locked"
+msgstr "Mục này được khóa có chủ ý"
+
+#. module: pb_rnr
+#. odoo-python
+#: code:addons/pb_rnr/models/cycle.py:0
+msgid "This quarter is closed. Open it again if the winners need to change."
+msgstr "Quý này đã đóng cửa. Mở lại nếu người chiến thắng cần thay đổi."
+
+#. module: pb_rnr
+#. odoo-javascript
+#: code:addons/pb_rnr/static/src/xml/rnr_board.xml:0
+msgid "Times named"
+msgstr "Thời gian được đặt tên"
+
+#. module: pb_rnr
+#. odoo-javascript
+#: code:addons/pb_rnr/static/src/xml/rnr_board.xml:0
+msgid "Values"
+msgstr "Số giá trị"
+
+#. module: pb_rnr
+#: model_terms:ir.ui.view,arch_db:pb_rnr.portal_my_recognition
+msgid "Waiting for you"
+msgstr "Đang chờ bạn"
+
+#. module: pb_rnr
+#. odoo-python
+#: code:addons/pb_rnr/models/pb_rnr.py:0
+msgid "We could not work out which employee record is yours, so there is nobody to put on the praise. Ask HR to link your login to your employee record."
+msgstr "Chúng tôi không thể tìm ra hồ sơ nhân viên nào là của bạn, vì vậy không có ai để khen ngợi cả. Yêu cầu bộ phận nhân sự liên kết thông tin đăng nhập của bạn với hồ sơ nhân viên của bạn."
+
+#. module: pb_rnr
+#: model_terms:ir.ui.view,arch_db:pb_rnr.mail_birthday
+msgid "We hope the day is a good one, and that somebody makes you put your\n        laptop down for an hour of it."
+msgstr "Chúng tôi hy vọng một ngày tốt lành và có ai đó bắt bạn đặt máy tính xách tay xuống trong một giờ."
+
+#. module: pb_rnr
+#. odoo-javascript
+#: code:addons/pb_rnr/static/src/xml/rnr_board.xml:0
+msgid "What colleagues said about each other, who\n                 agreed it, and what the company did about it."
+msgstr "Đồng nghiệp nói gì về nhau, ai đồng ý với điều đó và công ty đã làm gì với điều đó."
+
+#. module: pb_rnr
+#. odoo-javascript
+#: code:addons/pb_rnr/static/src/xml/rnr_board.xml:0
+msgid "What else they have been thanked for"
+msgstr "Họ còn được cảm ơn vì điều gì nữa"
+
+#. module: pb_rnr
+#: model_terms:ir.ui.view,arch_db:pb_rnr.portal_my_recognition
+msgid "What people have said"
+msgstr "Những gì mọi người đã nói"
+
+#. module: pb_rnr
+#: model_terms:ir.ui.view,arch_db:pb_rnr.portal_my_recognition
+msgid "What people have said about you"
+msgstr "Mọi người đã nói gì về bạn"
+
+#. module: pb_rnr
+#: model_terms:ir.ui.view,arch_db:pb_rnr.mail_digest
+msgid "What people noticed"
+msgstr "Điều mọi người chú ý"
+
+#. module: pb_rnr
+#. odoo-javascript
+#: code:addons/pb_rnr/static/src/xml/rnr_wall.xml:0
+msgid "What people said about each other"
+msgstr "Người ta nói gì về nhau"
+
+#. module: pb_rnr
+#: model_terms:ir.ui.view,arch_db:pb_rnr.mail_digest
+msgid "What people said about each other this month, who joined us,\n                    and who is celebrating next."
+msgstr "Mọi người đã nói gì về nhau trong tháng này, ai đã tham gia cùng chúng tôi và ai sẽ tổ chức lễ kỷ niệm tiếp theo."
+
+#. module: pb_rnr
+#. odoo-javascript
+#: code:addons/pb_rnr/static/src/xml/rnr_board.xml:0
+#: code:addons/pb_rnr/static/src/xml/rnr_wall.xml:0
+#: model_terms:ir.ui.view,arch_db:pb_rnr.portal_my_recognition
+msgid "What they did"
+msgstr "Họ đã làm gì"
+
+#. module: pb_rnr
+#: model_terms:ir.ui.view,arch_db:pb_rnr.portal_my_recognition
+msgid "What you have said about other people"
+msgstr "Những gì bạn đã nói về người khác"
+
+#. module: pb_rnr
+#. odoo-javascript
+#: code:addons/pb_rnr/static/src/xml/rnr_board.xml:0
+#: code:addons/pb_rnr/static/src/xml/rnr_wall.xml:0
+#: model_terms:ir.ui.view,arch_db:pb_rnr.portal_my_recognition
+msgid "Which value"
+msgstr "Giá trị nào"
+
+#. module: pb_rnr
+#. odoo-python
+#: code:addons/pb_rnr/models/nomination_approval.py:0
+msgid "Which value it shows"
+msgstr "Giá trị nào nó hiển thị"
+
+#. module: pb_rnr
+#. odoo-javascript
+#: code:addons/pb_rnr/static/src/xml/rnr_board.xml:0
+msgid "Who"
+msgstr "Ai"
+
+#. module: pb_rnr
+#. odoo-javascript
+#: code:addons/pb_rnr/static/src/xml/rnr_board.xml:0
+#: code:addons/pb_rnr/static/src/xml/rnr_wall.xml:0
+#: model_terms:ir.ui.view,arch_db:pb_rnr.portal_my_recognition
+msgid "Who deserves it"
+msgstr "Ai xứng đáng với nó"
+
+#. module: pb_rnr
+#: model_terms:ir.ui.view,arch_db:pb_rnr.mail_digest
+msgid "Who joined us in"
+msgstr "Ai đã tham gia cùng chúng tôi"
+
+#. module: pb_rnr
+#. odoo-javascript
+#: code:addons/pb_rnr/static/src/xml/rnr_board.xml:0
+msgid "Who was noticed in"
+msgstr "Ai được chú ý trong"
+
+#. module: pb_rnr
+#: model_terms:ir.ui.view,arch_db:pb_rnr.mail_digest
+msgid "With an award"
+msgstr "Với một giải thưởng"
+
+#. module: pb_rnr
+#: model_terms:ir.ui.view,arch_db:pb_rnr.portal_my_recognition
+msgid "Write down one thing a colleague actually did. It goes to their\n              manager first, then to HR — and once they have both agreed, the\n              whole company can read it."
+msgstr "Viết ra một điều mà một đồng nghiệp thực sự đã làm. Nó được chuyển đến người quản lý của họ trước tiên, sau đó đến bộ phận nhân sự - và khi cả hai đều đồng ý, toàn bộ công ty có thể đọc nó."
+
+#. module: pb_rnr
+#. odoo-python
+#: code:addons/pb_rnr/models/nomination.py:0
+msgid "Write the story first — what actually happened. That is the part everybody reads."
+msgstr "Trước tiên hãy viết câu chuyện - điều gì thực sự đã xảy ra. Đó là phần mọi người đều đọc."
+
+#. module: pb_rnr
+#. odoo-javascript
+#: code:addons/pb_rnr/static/src/js/rnr_board.js:0
+#: code:addons/pb_rnr/static/src/js/rnr_wall.js:0
+msgid "Write what actually happened."
+msgstr "Viết những gì thực sự đã xảy ra."
+
+#. module: pb_rnr
+#. odoo-python
+#: code:addons/pb_rnr/models/pb_rnr.py:0
+msgid "Write what actually happened. One real example is worth three adjectives, and it is the part everybody else will read."
+msgstr "Viết những gì thực sự đã xảy ra. Một ví dụ thực tế có giá trị bằng ba tính từ và đó là phần mà mọi người khác sẽ đọc."
+
+#. module: pb_rnr
+#. odoo-javascript
+#: code:addons/pb_rnr/static/src/xml/rnr_board.xml:0
+msgid "Yes, choose them"
+msgstr "Có, hãy chọn chúng"
+
+#. module: pb_rnr
+#. odoo-python
+#: code:addons/pb_rnr/models/pb_rnr.py:0
+msgid "You can only thank a colleague in your own company."
+msgstr "Bạn chỉ có thể cảm ơn một đồng nghiệp trong công ty của bạn."
+
+#. module: pb_rnr
+#. odoo-javascript
+#: code:addons/pb_rnr/static/src/js/rnr_wall.js:0
+msgid "You have been thanked %s times. You have not written one yet."
+msgstr "Bạn đã được cảm ơn %s lần. Bạn chưa viết một cái nào cả."
+
+#. module: pb_rnr
+#. odoo-javascript
+#: code:addons/pb_rnr/static/src/js/rnr_wall.js:0
+msgid "You have not thanked anybody yet. It takes a minute."
+msgstr "Bạn chưa cảm ơn ai cả. Phải mất một phút."
+
+#. module: pb_rnr
+#. odoo-javascript
+#: code:addons/pb_rnr/static/src/js/rnr_wall.js:0
+msgid "You have written %(given)s and been thanked %(got)s times."
+msgstr "Bạn đã viết %(given)s và được cảm ơn %(got)s lần."
+
+#. module: pb_rnr
+#. odoo-javascript
+#: code:addons/pb_rnr/static/src/js/rnr_palette.js:0
+msgid "Your own page"
+msgstr "Trang của riêng bạn"
+
+#. module: pb_rnr
+#: model_terms:ir.ui.view,arch_db:pb_rnr.portal_my_recognition
+msgid "Your team"
+msgstr "Nhóm của bạn"
+
+#. module: pb_rnr
+#. odoo-python
+#: code:addons/pb_rnr/models/celebration.py:0
+msgid "Your team's week ahead"
+msgstr "Tuần tới của nhóm bạn"
+
+#. module: pb_rnr
+#. odoo-python
+#: code:addons/pb_rnr/models/nomination.py:0
+msgid "a colleague"
+msgstr "một đồng nghiệp"
+
+#. module: pb_rnr
+#: model_terms:ir.ui.view,arch_db:pb_rnr.mail_manager_week
+msgid "are"
+msgstr "được"
+
+#. module: pb_rnr
+#. odoo-python
+#: code:addons/pb_rnr/models/cycle.py:0
+msgid "award was"
+msgstr "giải thưởng là"
+
+#. module: pb_rnr
+#. odoo-python
+#: code:addons/pb_rnr/models/cycle.py:0
+msgid "awards were"
+msgstr "giải thưởng đã được"
+
+#. module: pb_rnr
+#. odoo-python
+#: code:addons/pb_rnr/models/celebration.py:0
+msgid "celebration"
+msgstr "lễ kỷ niệm"
+
+#. module: pb_rnr
+#. odoo-python
+#: code:addons/pb_rnr/models/celebration.py:0
+msgid "celebrations"
+msgstr "lễ kỷ niệm"
+
+#. module: pb_rnr
+#: model_terms:ir.ui.view,arch_db:pb_rnr.mail_manager_week
+msgid "in your team over the next week. A message from\n        you on the day is worth more than anything this system can send."
+msgstr "trong nhóm của bạn trong tuần tới. Một tin nhắn từ bạn trong ngày có giá trị hơn bất cứ thứ gì hệ thống này có thể gửi."
+
+#. module: pb_rnr
+#: model_terms:ir.ui.view,arch_db:pb_rnr.mail_manager_week
+msgid "is"
+msgstr "là"
+
+#. module: pb_rnr
+#. odoo-javascript
+#: code:addons/pb_rnr/static/src/xml/rnr_board.xml:0
+msgid "mood board"
+msgstr "bảng tâm trạng"
+
+#. module: pb_rnr
+#. odoo-javascript
+#: code:addons/pb_rnr/static/src/xml/rnr_board.xml:0
+msgid "no money"
+msgstr "không có tiền"
+
+#. module: pb_rnr
+#. odoo-python
+#: code:addons/pb_rnr/models/digest.py:0
+msgid "people"
+msgstr "người"
+
+#. module: pb_rnr
+#. odoo-python
+#: code:addons/pb_rnr/models/digest.py:0
+msgid "person"
+msgstr "người"
+
+#. module: pb_rnr
+#. odoo-python
+#: code:addons/pb_rnr/models/rnr_common.py:0
+msgid "there"
+msgstr "ở đó"
+
+#. module: pb_rnr
+#. odoo-python
+#: code:addons/pb_rnr/models/cycle.py:0
+msgid "winner"
+msgstr "người chiến thắng"
+
+#. module: pb_rnr
+#. odoo-python
+#: code:addons/pb_rnr/models/cycle.py:0
+msgid "winners"
+msgstr "người chiến thắng"
+
+#. module: pb_rnr
+#: model_terms:ir.ui.view,arch_db:pb_rnr.mail_anniversary
+msgid "with us today. Thank you."
+msgstr "với chúng tôi ngày hôm nay. Cảm ơn."
+
+#. module: pb_rnr
+#: model_terms:ir.ui.view,arch_db:pb_rnr.mail_anniversary
+msgid "year"
+msgstr "năm"
+
+#. module: pb_rnr
+#. odoo-python
+#: code:addons/pb_rnr/models/celebration.py:0
+msgid "year with us"
+msgstr "năm gắn bó"
+
+#. module: pb_rnr
+#: model_terms:ir.ui.view,arch_db:pb_rnr.mail_anniversary
+msgid "years"
+msgstr "năm"
+
+#. module: pb_rnr
+#. odoo-python
+#: code:addons/pb_rnr/models/celebration.py:0
+msgid "years with us"
+msgstr "năm gắn bó"
+
+#. module: pb_rnr
+#: model:pb.company.value,name:pb_rnr.value_ownership
+msgid "Ownership"
+msgstr "Tinh thần trách nhiệm"
+
+#. module: pb_rnr
+#: model:pb.company.value,motto:pb_rnr.value_ownership
+msgid "You saw it, so you picked it up — and you saw it through."
+msgstr "Bạn chủ động nhận việc khi thấy cần và làm đến cùng."
+
+#. module: pb_rnr
+#: model:pb.company.value,description:pb_rnr.value_ownership
+msgid ""
+"Nobody had to ask. The thing that needed doing got done, by the person who "
+"noticed it, and it stayed done."
+msgstr ""
+"Bạn tự nhận ra việc cần làm và giải quyết dứt điểm mà không cần ai nhắc."
+
+#. module: pb_rnr
+#: model:pb.company.value,name:pb_rnr.value_care
+msgid "Care"
+msgstr "Sự quan tâm"
+
+#. module: pb_rnr
+#: model:pb.company.value,motto:pb_rnr.value_care
+msgid "You looked after somebody when it was not your job to."
+msgstr ""
+"Bạn quan tâm và giúp đỡ người khác dù đó không phải là trách nhiệm của bạn."
+
+#. module: pb_rnr
+#: model:pb.company.value,description:pb_rnr.value_care
+msgid ""
+"For the colleague who stayed late with a new starter, the person who noticed"
+" somebody was struggling, the small kindness nobody was watching for."
+msgstr ""
+"Dành cho người ở lại giúp đồng nghiệp mới hoặc âm thầm giúp người đang gặp "
+"khó khăn."
+
+#. module: pb_rnr
+#: model:pb.company.value,name:pb_rnr.value_candour
+msgid "Candour"
+msgstr "Sự thẳng thắn"
+
+#. module: pb_rnr
+#: model:pb.company.value,motto:pb_rnr.value_candour
+msgid "You said the difficult thing, early, and kindly."
+msgstr "Bạn sớm nói ra điều khó nói một cách chân thành và tế nhị."
+
+#. module: pb_rnr
+#: model:pb.company.value,description:pb_rnr.value_candour
+msgid ""
+"Bad news that travels fast is worth more than good news that travels at all."
+" This is for the person who put their hand up first."
+msgstr ""
+"Dành cho người đầu tiên lên tiếng để mọi người biết sớm và cùng giải quyết "
+"vấn đề."
+
+#. module: pb_rnr
+#: model:pb.company.value,name:pb_rnr.value_excellence
+msgid "Excellence"
+msgstr "Chất lượng vượt trội"
+
+#. module: pb_rnr
+#: model:pb.company.value,motto:pb_rnr.value_excellence
+msgid "You did it properly when nobody would have checked."
+msgstr "Bạn làm việc cẩn thận ngay cả khi không ai kiểm tra."
+
+#. module: pb_rnr
+#: model:pb.company.value,description:pb_rnr.value_excellence
+msgid ""
+"The work that holds up a year later. Not the heroic all-nighter — the "
+"careful thing that meant nobody ever needed one."
+msgstr ""
+"Sự cẩn thận của bạn giúp kết quả bền lâu và cả nhóm không phải thức đêm sửa "
+"lỗi."
+
+#. module: pb_rnr
+#: model:pb.company.value,name:pb_rnr.value_one_team
+msgid "One team"
+msgstr "Cùng một đội"
+
+#. module: pb_rnr
+#: model:pb.company.value,motto:pb_rnr.value_one_team
+msgid "You made somebody else's week easier and said nothing about it."
+msgstr "Bạn âm thầm giúp một đồng nghiệp có một tuần làm việc nhẹ nhàng hơn."
+
+#. module: pb_rnr
+#: model:pb.company.value,description:pb_rnr.value_one_team
+msgid ""
+"Crossing a team boundary to help, covering for somebody, handing over work "
+"so well that the next person did not have to ask a single question."
+msgstr ""
+"Bạn hỗ trợ nhóm khác, làm thay đồng nghiệp khi cần hoặc bàn giao rõ ràng để "
+"người tiếp nhận có thể làm ngay."

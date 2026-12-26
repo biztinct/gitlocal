@@ -1,0 +1,21 @@
+<odoo>
+    <function model="pb.me.alert" name="_set_alert_start"/>
+    <data noupdate="1">
+        <record id="cron_scan_alerts" model="ir.cron">
+            <field name="name">Employee alerts</field>
+            <field name="model_id" ref="model_pb_me_alert"/>
+            <field name="state">code</field>
+            <field name="code">model._cron_scan()</field>
+            <field name="interval_number">5</field>
+            <field name="interval_type">minutes</field>
+        </record>
+        <record id="cron_send_alerts" model="ir.cron">
+            <field name="name">Send employee alerts</field>
+            <field name="model_id" ref="model_pb_me_alert"/>
+            <field name="state">code</field>
+            <field name="code">model._cron_send_push()</field>
+            <field name="interval_number">1</field>
+            <field name="interval_type">minutes</field>
+        </record>
+    </data>
+</odoo>

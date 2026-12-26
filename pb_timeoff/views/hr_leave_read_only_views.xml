@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- TIMEOFF2 P5 (ruling A21): Calendar › Leave calendar opens a request
+         to READ it. The standard request form opened in a window is in edit
+         mode and shows Save / Discard; this copy of it says it cannot be
+         edited (edit="0"), so the window shows the request and nothing to
+         save. Opened only by the Calendar area (pb_hiring's open_record),
+         which looks it up by name and falls back to the standard form when
+         this module is not there. Never the default form (priority 99). -->
+    <record id="hr_leave_view_form_read_only" model="ir.ui.view">
+        <field name="name">hr.leave.form.read.only (Calendar)</field>
+        <field name="model">hr.leave</field>
+        <field name="inherit_id" ref="hr_holidays.hr_leave_view_form_manager"/>
+        <field name="mode">primary</field>
+        <field name="priority">99</field>
+        <field name="arch" type="xml">
+            <xpath expr="/form" position="attributes">
+                <attribute name="edit">0</attribute>
+                <attribute name="create">0</attribute>
+                <attribute name="delete">0</attribute>
+            </xpath>
+        </field>
+    </record>
+</odoo>

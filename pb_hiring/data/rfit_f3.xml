@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- RFIT F3 (REC-032): every company has every staff email as a row of
+         the email catalogue, in English, Vietnamese and Bahasa Indonesia
+         (only where the product's English is untouched). Idempotent; runs on
+         every upgrade and install; never overwrites a row somebody edited. -->
+    <function model="pb.hiring" name="_seed_f3"/>
+</odoo>

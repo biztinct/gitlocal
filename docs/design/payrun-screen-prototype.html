@@ -1,0 +1,798 @@
+<title>Pay Run Screen</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap">
+<style>
+/* Layout: live Payobook frame (dark rail) around ONE pay run.
+   Top: title + one next-step button. Journey strip. Money story + checks side by side.
+   People table with a team filter column; payslip quick look slides in from the right.
+   Single light look on purpose: the product is light-only. */
+:root{
+  --bg:#F4F5FB; --card:#FFFFFF; --ink:#1E1B2E; --ink2:#3F3B57; --muted:#6F6B86; --faint:#9D99B4;
+  --line:#E4E5F1; --line2:#D6D7E8;
+  --p:#5A4BB0; --p600:#4A3D96; --p-deep:#241F52; --p-soft:#EDEAF8; --p-soft2:#DDD6F2; --p-wash:#F6F4FC; --p-ring:rgba(90,75,176,.22);
+  --amber:#B45309; --amber-soft:#FEF3C7; --amber-line:#FCD34D; --amber-bar:#E7A33E;
+  --green:#0F7B4F; --green-soft:#D9F2E4; --green-line:#A3DBBE;
+  --rose:#DC2655; --rose-soft:#FFE4E8; --rose-line:#FDA4B4;
+  --slate:#64748B; --slate-soft:#EDF0F4; --slate-bar:#A7B0C2;
+  --navy:#0E1133; --navy2:#1B1F47; --navy-ink:#C9CCE6;
+  --sh-1:0 1px 2px rgba(30,27,46,.06),0 1px 1px rgba(30,27,46,.03);
+  --sh-2:0 12px 30px rgba(60,50,130,.12),0 2px 6px rgba(30,27,46,.05);
+  --sh-3:0 24px 60px rgba(36,31,82,.24),0 4px 12px rgba(30,27,46,.08);
+  --r:16px; --r-sm:10px;
+  --font:"Inter",-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+  color-scheme:light;
+}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.45 var(--font);-webkit-font-smoothing:antialiased}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
+input{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--p);outline-offset:2px;border-radius:6px}
+.num{font-variant-numeric:tabular-nums}
+.ic{display:inline-flex;width:1em;height:1em;flex:none}
+.ic svg{width:100%;height:100%}
+
+/* ---------- frame ---------- */
+.app{display:grid;grid-template-columns:232px minmax(0,1fr);min-height:100%}
+.rail{background:var(--navy);color:var(--navy-ink);padding:18px 12px;display:flex;flex-direction:column;gap:4px;position:sticky;top:0;height:100vh}
+.brand{display:flex;align-items:center;gap:10px;padding:4px 8px 18px;border-bottom:1px solid rgba(255,255,255,.07);margin-bottom:10px}
+.brand b{width:34px;height:34px;border-radius:10px;background:var(--p);color:#fff;display:grid;place-items:center;font-weight:800}
+.brand strong{color:#fff;display:block;font-size:15px}
+.brand small{font-size:11.5px;opacity:.7}
+.rail .sec{font-size:10.5px;letter-spacing:.09em;font-weight:700;opacity:.55;padding:12px 10px 4px}
+.rail a{display:flex;align-items:center;gap:11px;padding:8px 10px;border-radius:9px;font-size:14px;color:var(--navy-ink);text-decoration:none}
+.rail a .ic{font-size:17px}
+.rail a.on{background:var(--navy2);color:#fff;box-shadow:inset 0 0 0 1px rgba(255,255,255,.07)}
+.main{min-width:0;padding-block:20px 120px;padding-left:max(28px, env(safe-area-inset-left,0px));padding-right:max(28px, env(safe-area-inset-right,0px))}
+.wrap{max-width:1320px;margin:0 auto;display:flex;flex-direction:column;gap:18px}
+
+/* ---------- head ---------- */
+.crumb{display:inline-flex;align-items:center;gap:6px;color:var(--p);font-weight:600;font-size:13px}
+.crumb .ic{font-size:15px}
+.head{display:flex;align-items:flex-end;justify-content:space-between;gap:20px;flex-wrap:wrap}
+.head h1{margin:6px 0 10px;font-size:26px;letter-spacing:-.02em;line-height:1.15;text-wrap:balance}
+.chips{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.chip{display:inline-flex;align-items:center;gap:6px;height:28px;padding:0 11px;border-radius:999px;background:var(--card);border:1px solid var(--line);font-size:12.5px;color:var(--ink2);font-weight:500}
+.chip .ic{font-size:14px;color:var(--muted)}
+.pill{display:inline-flex;align-items:center;gap:6px;height:28px;padding:0 12px;border-radius:999px;font-size:12.5px;font-weight:700}
+.pill i{width:7px;height:7px;border-radius:50%;background:currentColor}
+.pill.slate{background:var(--slate-soft);color:var(--slate)}
+.pill.amber{background:var(--amber-soft);color:var(--amber)}
+.pill.p{background:var(--p-soft);color:var(--p600)}
+.pill.green{background:var(--green-soft);color:var(--green)}
+.pill.rose{background:var(--rose-soft);color:var(--rose)}
+.actions{display:flex;gap:8px;align-items:center;position:relative}
+.btn{display:inline-flex;align-items:center;gap:8px;height:40px;padding:0 15px;border-radius:var(--r-sm);font-weight:600;font-size:13.5px;white-space:nowrap;transition:background .15s,box-shadow .15s,transform .1s}
+.btn:active{transform:translateY(1px)}
+.btn .ic{font-size:16px}
+.btn.primary{background:var(--p);color:#fff;box-shadow:0 6px 16px rgba(90,75,176,.28)}
+.btn.primary:hover{background:var(--p600)}
+.btn.outline{background:var(--card);border:1px solid var(--line2);color:var(--ink2)}
+.btn.outline:hover{border-color:var(--p);color:var(--p)}
+.btn.ghost{color:var(--p)}
+.btn.ghost:hover{background:var(--p-soft)}
+.btn.sm{height:32px;padding:0 11px;font-size:12.5px}
+.btn .badge{background:rgba(255,255,255,.22);border-radius:999px;padding:1px 7px;font-size:11.5px}
+.kbd{font:600 11px var(--font);border:1px solid var(--line2);border-bottom-width:2px;border-radius:5px;padding:1px 5px;color:var(--muted);background:var(--card)}
+.menu{position:absolute;top:46px;right:0;z-index:30;background:var(--card);border:1px solid var(--line);border-radius:14px;box-shadow:var(--sh-3);padding:6px;min-width:300px;animation:pop .14s ease-out}
+.menu h6{margin:6px 10px 4px;font-size:10.5px;letter-spacing:.08em;color:var(--faint);text-transform:uppercase}
+.menu button{display:flex;gap:11px;align-items:flex-start;width:100%;text-align:left;padding:9px 10px;border-radius:9px}
+.menu button:hover{background:var(--p-wash)}
+.menu button .ic{font-size:17px;color:var(--p);margin-top:1px}
+.menu button b{display:block;font-size:13.5px;font-weight:600}
+.menu button small{color:var(--muted);font-size:12px}
+.menu button.danger .ic,.menu button.danger b{color:var(--rose)}
+.menu hr{border:0;border-top:1px solid var(--line);margin:5px 4px}
+@keyframes pop{from{opacity:0;transform:translateY(-4px) scale(.98)}to{opacity:1;transform:none}}
+
+/* ---------- banner ---------- */
+.banner{display:flex;gap:14px;align-items:flex-start;padding:14px 18px;border-radius:14px;border:1px solid}
+.banner .ic{font-size:20px;margin-top:1px}
+.banner b{display:block}
+.banner.amber{background:var(--amber-soft);border-color:var(--amber-line);color:#7A3A06}
+.banner.rose{background:var(--rose-soft);border-color:var(--rose-line);color:#8C1235}
+.banner .grow{flex:1;min-width:0}
+
+/* ---------- journey ---------- */
+.journey{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));background:var(--card);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--sh-1);overflow:hidden}
+.jstep{position:relative;padding:14px 18px 14px 56px;min-height:72px;display:flex;flex-direction:column;justify-content:center;border-right:1px solid var(--line)}
+.jstep:last-child{border-right:0}
+.jstep .dot{position:absolute;left:16px;top:50%;transform:translateY(-50%);width:28px;height:28px;border-radius:50%;display:grid;place-items:center;font-weight:700;font-size:12.5px;background:var(--slate-soft);color:var(--slate)}
+.jstep .dot .ic{font-size:15px}
+.jstep b{font-size:13.5px}
+.jstep small{color:var(--muted);font-size:12px}
+.jstep.done .dot{background:var(--green);color:#fff}
+.jstep.now{background:var(--p-wash)}
+.jstep.now::after{content:"";position:absolute;left:0;right:0;bottom:0;height:3px;background:var(--p)}
+.jstep.now .dot{background:var(--p);color:#fff;box-shadow:0 0 0 5px var(--p-ring)}
+.jstep.warn .dot{background:var(--amber);color:#fff;box-shadow:0 0 0 5px rgba(180,83,9,.18)}
+.jstep.later b{color:var(--muted)}
+
+/* ---------- money + checks ---------- */
+.top{display:grid;grid-template-columns:minmax(0,1.65fr) minmax(0,1fr);gap:18px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--sh-1)}
+.card-h{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:16px 20px 0}
+.card-h h2{margin:0;font-size:15px;letter-spacing:-.01em;display:flex;align-items:center;gap:8px}
+.card-h h2 .ic{color:var(--p);font-size:18px}
+.money{padding:22px 24px 22px;display:flex;flex-direction:column;gap:20px;background:linear-gradient(var(--p-wash),var(--card) 55%)}
+.money .eyebrow{font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--p600)}
+.big{font-size:44px;font-weight:800;letter-spacing:-.03em;line-height:1;color:var(--p-deep);margin-top:8px}
+.big .cur{font-size:26px;vertical-align:.45em;margin-right:3px;color:var(--p);font-weight:700}
+.sentence{color:var(--ink2);font-size:15px;margin-top:10px;max-width:62ch}
+.sentence strong{color:var(--ink)}
+.cmp{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;font-weight:600;padding:4px 10px;border-radius:999px;background:var(--slate-soft);color:var(--slate);margin-top:12px}
+.cmp.up{background:var(--green-soft);color:var(--green)}
+.flow{display:flex;flex-direction:column;gap:10px}
+.flow-bar{display:flex;height:16px;border-radius:999px;overflow:hidden;background:var(--slate-soft)}
+.flow-bar span{height:100%;transform-origin:left;animation:grow .9s cubic-bezier(.2,.8,.2,1) both}
+.flow-bar span+span{border-left:2px solid var(--card)}
+@keyframes grow{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+.legend{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.lg{padding:10px 12px;border-radius:12px;border:1px solid var(--line);background:var(--card);min-width:0}
+.lg .k{display:flex;align-items:center;gap:7px;font-size:12px;color:var(--muted);font-weight:600}
+.lg .k i{width:9px;height:9px;border-radius:3px}
+.lg .v{font-size:16px;font-weight:700;margin-top:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lg .s{font-size:11.5px;color:var(--faint)}
+.lg.total{background:var(--p-wash);border-color:var(--p-soft2)}
+
+.checks{display:flex;flex-direction:column}
+.checks .verdict{display:flex;gap:14px;align-items:center;padding:18px 20px;border-bottom:1px solid var(--line)}
+.verdict .shield{width:46px;height:46px;border-radius:14px;display:grid;place-items:center;font-size:24px;flex:none}
+.verdict.ok .shield{background:var(--green-soft);color:var(--green)}
+.verdict.bad .shield{background:var(--rose-soft);color:var(--rose)}
+.verdict.wait .shield{background:var(--p-soft);color:var(--p)}
+.verdict b{font-size:16px;display:block}
+.verdict small{color:var(--muted)}
+.check{display:flex;gap:12px;padding:12px 20px;align-items:flex-start;border-bottom:1px solid var(--line);animation:fadeup .35s ease-out both}
+.check:last-child{border-bottom:0}
+.check .tick{width:22px;height:22px;border-radius:50%;display:grid;place-items:center;font-size:13px;flex:none;margin-top:1px}
+.check.ok .tick{background:var(--green-soft);color:var(--green)}
+.check.bad .tick{background:var(--rose-soft);color:var(--rose)}
+.check.info .tick{background:var(--p-soft);color:var(--p)}
+.check .grow{flex:1;min-width:0}
+.check b{font-weight:600;font-size:13.5px;display:block}
+.check small{color:var(--muted);font-size:12.5px}
+.check .btn{margin-top:8px}
+@keyframes fadeup{from{opacity:.25;transform:translateY(3px)}to{opacity:1;transform:none}}
+
+/* ---------- approval + delivery ---------- */
+.route{display:flex;align-items:center;gap:0;padding:18px 20px 20px;overflow-x:auto}
+.seat{display:flex;align-items:center;gap:11px;min-width:0;flex:none}
+.av{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;font-weight:700;font-size:12.5px;flex:none;background:var(--p-soft);color:var(--p600);border:2px solid var(--card);box-shadow:0 0 0 1px var(--line)}
+.seat b{display:block;font-size:13.5px}
+.seat small{color:var(--muted);font-size:12px;white-space:nowrap}
+.seat.done .av{background:var(--green);color:#fff}
+.seat.now .av{background:var(--p);color:#fff;box-shadow:0 0 0 4px var(--p-ring)}
+.seat.later{opacity:.6}
+.link{flex:1;min-width:40px;height:2px;margin:0 16px;background:var(--line2);border-radius:2px}
+.link.done{background:var(--green)}
+.route-note{padding:0 20px 18px;color:var(--ink2);font-size:13.5px}
+
+/* ---------- people ---------- */
+.people{display:grid;grid-template-columns:250px minmax(0,1fr);gap:0}
+.teams{border-right:1px solid var(--line);padding:14px 12px 16px}
+.teams h3,.side-h{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--faint);margin:4px 8px 10px;font-weight:700}
+.team{display:block;width:100%;text-align:left;padding:8px 10px;border-radius:10px;margin-bottom:2px}
+.team:hover{background:var(--p-wash)}
+.team.on{background:var(--p-soft)}
+.team .row{display:flex;justify-content:space-between;gap:8px;font-size:13px}
+.team .row b{font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.team .row span{color:var(--muted);font-size:12px;flex:none}
+.team .bar{height:5px;border-radius:5px;background:var(--slate-soft);margin-top:6px;overflow:hidden}
+.team .bar i{display:block;height:100%;background:var(--p);opacity:.75;border-radius:5px}
+.tbl-zone{min-width:0;display:flex;flex-direction:column}
+.toolbar{display:flex;gap:10px;align-items:center;padding:14px 16px;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.search{display:flex;align-items:center;gap:8px;height:36px;padding:0 12px;border:1px solid var(--line2);border-radius:10px;background:var(--card);flex:1;min-width:180px;max-width:320px}
+.search .ic{color:var(--faint);font-size:16px}
+.search input{border:0;outline:0;flex:1;min-width:0;background:none}
+.seg{display:inline-flex;background:var(--slate-soft);padding:3px;border-radius:10px;gap:2px}
+.seg button{height:30px;padding:0 11px;border-radius:8px;font-size:12.5px;font-weight:600;color:var(--muted);display:inline-flex;gap:6px;align-items:center}
+.seg button.on{background:var(--card);color:var(--ink);box-shadow:var(--sh-1)}
+.seg button em{font-style:normal;font-size:11px;background:var(--line);border-radius:999px;padding:0 6px;color:var(--ink2)}
+.seg button.on em.rose{background:var(--rose-soft);color:var(--rose)}
+.tbl-scroll{overflow-x:auto}
+table{width:100%;border-collapse:collapse;min-width:760px}
+th{font-size:11px;letter-spacing:.07em;text-transform:uppercase;color:var(--faint);font-weight:700;text-align:left;padding:10px 14px;border-bottom:1px solid var(--line);white-space:nowrap;background:var(--card);position:sticky;top:0}
+th.r,td.r{text-align:right}
+th button{font:inherit;color:inherit;letter-spacing:inherit;text-transform:inherit;display:inline-flex;gap:4px;align-items:center}
+th button.on{color:var(--p)}
+td{padding:10px 14px;border-bottom:1px solid var(--line);vertical-align:middle}
+tbody tr{cursor:pointer;transition:background .12s}
+tbody tr:hover{background:var(--p-wash)}
+tbody tr.sel{background:var(--p-soft)}
+tbody tr.open{box-shadow:inset 3px 0 0 var(--p)}
+.who{display:flex;align-items:center;gap:10px;min-width:0}
+.who .av{width:30px;height:30px;font-size:11px}
+.who b{font-weight:600;display:block;white-space:nowrap}
+.who small{color:var(--muted);font-size:12px}
+.netcell{display:flex;flex-direction:column;align-items:flex-end;gap:4px}
+.netcell b{font-weight:700}
+.netcell i{display:block;height:4px;border-radius:4px;background:var(--p);opacity:.55}
+.flag{display:inline-flex;align-items:center;gap:5px;font-size:12px;font-weight:600;border-radius:999px;padding:3px 9px}
+.flag .ic{font-size:13px}
+.flag.ok{color:var(--green);background:var(--green-soft)}
+.flag.rose{color:var(--rose);background:var(--rose-soft)}
+.flag.amber{color:var(--amber);background:var(--amber-soft)}
+.flag.p{color:var(--p600);background:var(--p-soft)}
+.cbx{width:17px;height:17px;border-radius:5px;border:1.5px solid var(--line2);display:grid;place-items:center;background:var(--card);color:#fff;font-size:12px}
+.cbx.on{background:var(--p);border-color:var(--p)}
+.tfoot{display:flex;justify-content:space-between;align-items:center;padding:12px 16px;color:var(--muted);font-size:12.5px;gap:10px;flex-wrap:wrap}
+.empty-row td{text-align:center;color:var(--muted);padding:40px}
+
+/* ---------- lower ---------- */
+.lower{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:18px}
+.tl{padding:14px 20px 18px;display:flex;flex-direction:column}
+.ev{display:flex;gap:12px;position:relative;padding-bottom:14px}
+.ev:last-child{padding-bottom:0}
+.ev::before{content:"";position:absolute;left:5px;top:16px;bottom:-2px;width:2px;background:var(--line)}
+.ev:last-child::before{display:none}
+.ev i{width:12px;height:12px;border-radius:50%;background:var(--card);border:2px solid var(--p);margin-top:4px;flex:none}
+.ev.wait i{border-color:var(--amber);background:var(--amber-soft)}
+.ev b{font-weight:600;font-size:13.5px;display:block}
+.ev small{color:var(--muted);font-size:12px}
+.settings{padding:6px 20px 16px}
+.set{display:flex;justify-content:space-between;align-items:center;gap:14px;padding:12px 0;border-bottom:1px solid var(--line)}
+.set:last-child{border-bottom:0}
+.set b{font-weight:600;font-size:13.5px;display:block}
+.set small{color:var(--muted);font-size:12px;display:block;max-width:46ch}
+.set .val{font-weight:600;font-size:13.5px;display:inline-flex;align-items:center;gap:8px;white-space:nowrap}
+.field{height:34px;border:1px solid var(--line2);border-radius:9px;padding:0 10px;background:var(--card);min-width:0;width:100px;text-align:right}
+.switch{width:38px;height:22px;border-radius:999px;background:var(--line2);position:relative;flex:none;transition:background .15s}
+.switch::after{content:"";position:absolute;top:3px;left:3px;width:16px;height:16px;border-radius:50%;background:#fff;box-shadow:var(--sh-1);transition:left .15s}
+.switch.on{background:var(--p)}.switch.on::after{left:19px}
+
+/* ---------- delivery rail (approved) ---------- */
+.deliver{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;padding:16px 20px 20px}
+.dl{border:1px solid var(--line);border-radius:12px;padding:12px;display:flex;flex-direction:column;gap:6px;min-width:0}
+.dl .ic{font-size:18px;color:var(--muted)}
+.dl b{font-size:13px}
+.dl small{color:var(--muted);font-size:12px}
+.dl.done{background:var(--green-soft);border-color:var(--green-line)}
+.dl.done .ic{color:var(--green)}
+.dl.next{border-color:var(--p);box-shadow:0 0 0 3px var(--p-ring)}
+.dl.next .ic{color:var(--p)}
+
+/* ---------- empty ---------- */
+.empty{padding:46px 24px;display:flex;flex-direction:column;align-items:center;text-align:center;gap:14px}
+.empty .art{width:76px;height:76px;border-radius:22px;background:var(--p-soft);color:var(--p);display:grid;place-items:center;font-size:36px}
+.empty h2{margin:0;font-size:22px;letter-spacing:-.02em}
+.empty p{margin:0;color:var(--ink2);max-width:56ch}
+.empty .facts{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
+
+/* ---------- quick look ---------- */
+.scrim{position:fixed;inset:0;background:rgba(14,17,51,.22);z-index:40;animation:fade .15s}
+@keyframes fade{from{opacity:0}}
+.panel{position:fixed;top:0;right:0;bottom:0;width:min(460px,100%);background:var(--card);z-index:41;box-shadow:var(--sh-3);display:flex;flex-direction:column;animation:slide .22s cubic-bezier(.2,.8,.2,1);padding-right:env(safe-area-inset-right,0px)}
+@keyframes slide{from{transform:translateX(30px);opacity:.4}}
+.panel-h{padding:20px 22px 16px;border-bottom:1px solid var(--line);display:flex;gap:14px;align-items:flex-start}
+.panel-h .av{width:46px;height:46px;font-size:15px}
+.panel-h h3{margin:0;font-size:18px}
+.panel-h small{color:var(--muted)}
+.panel-b{padding:18px 22px;overflow:auto;flex:1;display:flex;flex-direction:column;gap:18px}
+.panel-f{padding:14px 22px calc(14px + env(safe-area-inset-bottom,0px));border-top:1px solid var(--line);display:flex;gap:8px;justify-content:space-between;align-items:center}
+.netbox{border-radius:14px;background:var(--p-wash);border:1px solid var(--p-soft2);padding:14px 16px;display:flex;justify-content:space-between;align-items:center}
+.netbox span{font-size:12px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:var(--p600)}
+.netbox b{font-size:24px;letter-spacing:-.02em;color:var(--p-deep)}
+.lines h4{margin:0 0 6px;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--faint)}
+.ln{display:flex;justify-content:space-between;gap:10px;padding:7px 0;border-bottom:1px dashed var(--line);font-size:13.5px}
+.ln:last-child{border-bottom:0}
+.ln span{color:var(--ink2)}
+.ln.tot{border-top:1px solid var(--line2);border-bottom:0;font-weight:700;margin-top:2px}
+.x{width:34px;height:34px;border-radius:9px;display:grid;place-items:center;color:var(--muted);margin-left:auto;flex:none}
+.x:hover{background:var(--slate-soft)}
+
+/* ---------- bulk bar / confirm / toast ---------- */
+.bulk{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(22px + env(safe-area-inset-bottom,0px));z-index:35;background:var(--p-deep);color:#fff;border-radius:14px;padding:8px 8px 8px 16px;display:flex;align-items:center;gap:8px;box-shadow:var(--sh-3);animation:rise .18s ease-out;max-width:calc(100% - 32px);flex-wrap:wrap}
+@keyframes rise{from{opacity:0;transform:translate(-50%,10px)}}
+.bulk b{margin-right:8px}
+.bulk .btn{height:34px;color:#fff}
+.bulk .btn:hover{background:rgba(255,255,255,.1)}
+.bulk .btn.danger{color:#FFB3C3}
+.modal{position:fixed;inset:0;z-index:60;display:grid;place-items:center;background:rgba(14,17,51,.32);padding:16px;animation:fade .15s}
+.dlg{background:var(--card);border-radius:18px;box-shadow:var(--sh-3);width:min(470px,100%);padding:22px;display:flex;flex-direction:column;gap:12px;animation:pop .16s ease-out}
+.dlg .ico{width:42px;height:42px;border-radius:12px;display:grid;place-items:center;font-size:21px;background:var(--p-soft);color:var(--p)}
+.dlg.danger .ico{background:var(--rose-soft);color:var(--rose)}
+.dlg h3{margin:0;font-size:18px}
+.dlg p{margin:0;color:var(--ink2)}
+.dlg .row{display:flex;gap:8px;justify-content:flex-end;margin-top:6px}
+.btn.rose{background:var(--rose);color:#fff}
+.toast{position:fixed;left:50%;transform:translateX(-50%);top:calc(18px + env(safe-area-inset-top,0px));z-index:70;background:var(--ink);color:#fff;padding:10px 16px;border-radius:12px;box-shadow:var(--sh-3);display:flex;gap:10px;align-items:center;font-weight:500;animation:rise .2s ease-out}
+.toast .ic{color:#7EE2B0;font-size:18px}
+
+/* ---------- prototype control ---------- */
+.proto{position:fixed;left:calc(16px + env(safe-area-inset-left,0px));bottom:calc(16px + env(safe-area-inset-bottom,0px));z-index:80;background:var(--card);border:1px solid var(--line2);border-radius:14px;box-shadow:var(--sh-2);padding:10px;width:250px}
+.proto h6{margin:0 4px 6px;font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--faint);display:flex;justify-content:space-between}
+.proto button.s{display:block;width:100%;text-align:left;padding:7px 9px;border-radius:8px;font-size:12.5px;color:var(--ink2)}
+.proto button.s:hover{background:var(--p-wash)}
+.proto button.s.on{background:var(--p);color:#fff;font-weight:600}
+.proto.min{width:auto}
+.proto.min .list{display:none}
+.note{font-size:11.5px;color:var(--muted);padding:6px 4px 0;line-height:1.35}
+
+@media (max-width:1180px){
+  .top,.lower{grid-template-columns:minmax(0,1fr)}
+  .legend{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media (max-width:900px){
+  .app{grid-template-columns:minmax(0,1fr)}
+  .rail{display:none}
+  .people{grid-template-columns:minmax(0,1fr)}
+  .teams{border-right:0;border-bottom:1px solid var(--line);display:flex;gap:6px;overflow-x:auto;padding:12px}
+  .teams h3{display:none}
+  .team{flex:none;width:auto;min-width:150px}
+  .journey{grid-template-columns:minmax(0,1fr)}
+  .jstep{border-right:0;border-bottom:1px solid var(--line)}
+  .deliver{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .main{padding-left:max(16px, env(safe-area-inset-left,0px));padding-right:max(16px, env(safe-area-inset-right,0px))}
+  .big{font-size:34px}
+  .proto{width:200px}
+}
+@media (max-width:520px){
+  .legend{grid-template-columns:minmax(0,1fr)}
+  .actions{flex-wrap:wrap}
+  .menu{right:auto;left:0;min-width:0;width:min(300px,calc(100vw - 32px))}
+}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+
+<div class="app">
+  <nav class="rail" aria-label="Main">
+    <div class="brand"><b>R</b><div><strong>Rize</strong><small>Payroll Suite</small></div></div>
+    <a href="#" data-ic="home">Home</a>
+    <a href="#" data-ic="calendar">Calendar</a>
+    <div class="sec">OPERATE</div>
+    <a href="#" class="on" data-ic="zap">Payroll</a>
+    <a href="#" data-ic="users">People</a>
+    <a href="#" data-ic="usercheck">Hiring</a>
+    <a href="#" data-ic="compass">Workforce</a>
+    <a href="#" data-ic="receipt">Expenses</a>
+    <div class="sec">UNDERSTAND</div>
+    <a href="#" data-ic="trending">Insights</a>
+    <a href="#" data-ic="shield">Compliance</a>
+  </nav>
+  <main class="main"><div class="wrap" id="root"></div></main>
+</div>
+<div id="layer"></div>
+<div class="proto" id="proto"></div>
+
+<script>
+/* Lucide paths, copied from the approved Pay Run board mock-up */
+const P = {
+  zap:'<path d="M4 14a1 1 0 0 1-.78-1.63l9.9-10.2a.5.5 0 0 1 .86.46l-1.92 6.02A1 1 0 0 0 13 10h7a1 1 0 0 1 .78 1.63l-9.9 10.2a.5.5 0 0 1-.86-.46l1.92-6.02A1 1 0 0 0 11 14z"/>',
+  calendar:'<path d="M8 2v4"/><path d="M16 2v4"/><rect width="18" height="18" x="3" y="4" rx="2"/><path d="M3 10h18"/>',
+  search:'<circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/>',
+  home:'<path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/>',
+  users:'<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/>',
+  refresh:'<path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"/><path d="M8 16H3v5"/>',
+  compass:'<circle cx="12" cy="12" r="10"/><polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"/>',
+  trending:'<polyline points="22 7 13.5 15.5 8.5 10.5 2 17"/><polyline points="16 7 22 7 22 13"/>',
+  shield:'<path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/>',
+  shieldok:'<path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/><path d="m9 12 2 2 4-4"/>',
+  receipt:'<path d="M4 2v20l2-1 2 1 2-1 2 1 2-1 2 1 2-1 2 1V2l-2 1-2-1-2 1-2-1-2 1-2-1-2 1Z"/><path d="M16 8h-6a2 2 0 1 0 0 4h4a2 2 0 1 1 0 4H8"/><path d="M12 17.5v-11"/>',
+  download:'<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" x2="12" y1="15" y2="3"/>',
+  send:'<path d="M14.536 21.686a.5.5 0 0 0 .937-.024l6.5-19a.496.496 0 0 0-.635-.635l-19 6.5a.5.5 0 0 0-.024.937l7.93 3.18a2 2 0 0 1 1.112 1.11z"/><path d="m21.854 2.147-10.94 10.939"/>',
+  file:'<path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/>',
+  sheet:'<path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="M8 13h2"/><path d="M14 13h2"/><path d="M8 17h2"/><path d="M14 17h2"/>',
+  chart:'<path d="M3 3v16a2 2 0 0 0 2 2h16"/><path d="M18 17V9"/><path d="M13 17V5"/><path d="M8 17v-3"/>',
+  printer:'<path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><path d="M6 9V3a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v6"/><rect x="6" y="14" width="12" height="8" rx="1"/>',
+  journal:'<path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/>',
+  banknote:'<rect width="20" height="12" x="2" y="6" rx="2"/><circle cx="12" cy="12" r="2"/><path d="M6 12h.01M18 12h.01"/>',
+  bank:'<path d="M3 21h18"/><path d="M5 21V10"/><path d="M19 21V10"/><path d="M9 21V10"/><path d="M15 21V10"/><path d="M12 3 3 8h18z"/>',
+  mail:'<rect width="20" height="16" x="2" y="4" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/>',
+  check:'<path d="M20 6 9 17l-5-5"/>',
+  clock:'<circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/>',
+  alert:'<path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"/><path d="M12 9v4"/><path d="M12 17h.01"/>',
+  more:'<circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/><circle cx="5" cy="12" r="1"/>',
+  x:'<path d="M18 6 6 18"/><path d="m6 6 12 12"/>',
+  arrowl:'<path d="m12 19-7-7 7-7"/><path d="M19 12H5"/>',
+  arrowr:'<path d="M5 12h14"/><path d="m12 5 7 7-7 7"/>',
+  chevd:'<path d="m6 9 6 6 6-6"/>',
+  chevu:'<path d="m18 15-6-6-6 6"/>',
+  rotate:'<path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/>',
+  usercheck:'<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><polyline points="16 11 18 13 22 9"/>',
+  sparkles:'<path d="M9.94 14.06 4 20"/><path d="m12 3 1.5 4.5L18 9l-4.5 1.5L12 15l-1.5-4.5L6 9l4.5-1.5z"/><path d="M19 15v4"/><path d="M17 17h4"/>',
+  plus:'<path d="M5 12h14"/><path d="M12 5v14"/>',
+  split:'<path d="M16 3h5v5"/><path d="M8 3H3v5"/><path d="M12 22v-8.3a4 4 0 0 0-1.172-2.872L3 3"/><path d="m15 9 6-6"/>',
+  trash:'<path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/>',
+  ban:'<circle cx="12" cy="12" r="10"/><path d="m4.9 4.9 14.2 14.2"/>',
+  git:'<circle cx="18" cy="18" r="3"/><circle cx="6" cy="6" r="3"/><path d="M6 21V9a9 9 0 0 0 9 9"/>',
+  diff:'<path d="M12 3v14"/><path d="M5 10h14"/><path d="M5 21h14"/>',
+  settings:'<path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/>',
+  history:'<path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l4 2"/>',
+  info:'<circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/>',
+  wallet:'<path d="M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1"/><path d="M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4"/>',
+  layers:'<path d="m12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83Z"/><path d="m22 17.65-9.17 4.16a2 2 0 0 1-1.66 0L2 17.65"/><path d="m22 12.65-9.17 4.16a2 2 0 0 1-1.66 0L2 12.65"/>',
+};
+const I = (n, s) => `<span class="ic"${s?` style="font-size:${s}px"`:''}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${P[n]||''}</svg></span>`;
+document.querySelectorAll('.rail a').forEach(a => a.insertAdjacentHTML('afterbegin', I(a.dataset.ic)));
+
+/* ---------- money ---------- */
+const vnd = n => '₫' + Math.round(n).toLocaleString('en-US');
+const words = n => n >= 1e9 ? '₫' + (n/1e9).toFixed(2) + ' billion' : n >= 1e6 ? '₫' + (n/1e6).toFixed(1) + ' million' : vnd(n);
+const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+
+/* ---------- example people (not real Rize staff) ----------
+   Team sizes and run totals match the live run; people and pay are invented. */
+const RUN = {gross:1902671626, ded:279052176, emp:261641646};
+const TEAMS = [['Agronomists',31],['Operations',15],['Finance, Strategy & Partnership',7],['Carbon & Innovation',4],['OpsX',2],['HR',2],['Product & Technology',1],['Legal',1]];
+const FAM = ['Nguyễn','Trần','Lê','Phạm','Hoàng','Võ','Đặng','Bùi','Đỗ','Huỳnh','Phan','Trương','Ngô','Dương','Lý'];
+const MID = ['Văn','Thị','Minh','Thanh','Ngọc','Quốc','Hữu','Đức','Thu','Gia','Bảo','Kim'];
+const GIV = ['An','Bình','Châu','Dũng','Giang','Hà','Hải','Hạnh','Hiếu','Hùng','Khánh','Khoa','Lan','Linh','Long','Mai','Nam','Ngân','Nhi','Phát','Phong','Phúc','Quang','Quyên','Sơn','Tâm','Thảo','Thắng','Thư','Tiến','Trâm','Trí','Trung','Tú','Tuấn','Uyên','Vân','Việt','Vinh','Vy','Xuân','Yến','Đạt','Hậu','Kiên','Lộc','Mỹ','Nghĩa','Oanh','Phương','Quân','Sang','Tài','Thịnh','Toàn','Trang','Tùng','Vũ','Hằng','Duy','Hoà','Nhân','Thuỷ'];
+let seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+const ROLE = {'Agronomists':['Field agronomist','Senior agronomist'],'Operations':['Operations officer','Logistics lead'],'Finance, Strategy & Partnership':['Accountant','Partnership manager'],'Carbon & Innovation':['Carbon analyst','Programme lead'],'OpsX':['Process analyst'],'HR':['HR officer'],'Product & Technology':['Product manager'],'Legal':['Legal counsel']};
+const PEOPLE = [];
+let gi = 0;
+TEAMS.forEach(([t, n]) => { for (let k = 0; k < n; k++) {
+  const name = `${FAM[Math.floor(rnd()*FAM.length)]} ${MID[Math.floor(rnd()*MID.length)]} ${GIV[gi++ % GIV.length]}`;
+  const base = t === 'Agronomists' ? 18 : t === 'Operations' ? 22 : 34;
+  const w = base * (0.7 + rnd() * 0.9) * (rnd() < .08 ? 1.9 : 1);
+  PEOPLE.push({id: PEOPLE.length + 1, name, team: t, role: ROLE[t][Math.floor(rnd()*ROLE[t].length)], w, dw: 0.6 + rnd()*0.9, chg: rnd()});
+}});
+(function scale() {
+  const sw = PEOPLE.reduce((a, p) => a + p.w, 0);
+  let g = 0, d = 0, e = 0;
+  PEOPLE.forEach((p, i) => {
+    p.gross = Math.round(RUN.gross * p.w / sw / 1000) * 1000;
+    p.ded = Math.round(p.gross * 0.147 * p.dw / 1000) * 1000;
+    p.emp = Math.round(p.gross * 0.1375 / 1000) * 1000;
+    g += p.gross; d += p.ded; e += p.emp;
+  });
+  const sd = d; d = 0;
+  PEOPLE.forEach(p => { p.ded = Math.round(p.ded * RUN.ded / sd / 1000) * 1000; d += p.ded; });
+  const last = PEOPLE[0];
+  last.gross += RUN.gross - g; last.ded += RUN.ded - d; last.emp += RUN.emp - e;
+  PEOPLE.forEach(p => { p.net = p.gross - p.ded; p.ini = p.name.split(' ').slice(-1)[0][0] + p.name.split(' ')[0][0]; });
+})();
+const PREV = {net: 1585240000, people: 61};
+const MAXNET = Math.max(...PEOPLE.map(p => p.net));
+
+/* ---------- scenarios ---------- */
+const SCN = {
+  ready:   {label:'Draft · everything checks out', state:'draft'},
+  fix:     {label:'Draft · two things to fix', state:'draft', unsourced:[12, 40], gap:1250000},
+  sentback:{label:'Draft · sent back by Finance', state:'draft', sentback:true},
+  pending: {label:'Waiting for approval', state:'pending'},
+  done:    {label:'Approved · not paid yet', state:'done'},
+  empty:   {label:'Just created · no payslips yet', state:'draft', empty:true},
+};
+const S = {scn:'ready', q:'', team:null, view:'all', sort:'net', dir:-1, sel:new Set(), panel:null, menu:null, dlg:null, toast:null, protoMin:false};
+try { const v = localStorage.getItem('pr-scn'); if (v && SCN[v]) S.scn = v; } catch(e) {}
+const sc = () => SCN[S.scn];
+
+/* journey: Prepare, Check, Approve, Pay, Send payslips */
+function journey() {
+  const s = sc();
+  if (s.empty) return [['now','Prepare','No payslips yet'],['later','Check','Waits for payslips'],['later','Approve','—'],['later','Pay','—'],['later','Send payslips','—']];
+  if (s.state === 'draft') {
+    const bad = s.unsourced ? 2 : 0;
+    return [['done','Prepare','63 payslips made'], [bad ? 'warn' : (s.sentback ? 'warn' : 'done'), 'Check', bad ? '2 things to fix' : s.sentback ? 'Sent back — fix and resend' : 'All 4 checks pass'], [bad || s.sentback ? 'later' : 'now', 'Approve', 'Not sent yet'], ['later','Pay','After approval'], ['later','Send payslips','After payment']];
+  }
+  if (s.state === 'pending') return [['done','Prepare','63 payslips made'],['done','Check','All 4 checks pass'],['now','Approve','With Lan Nguyễn · step 2 of 2'],['later','Pay','After approval'],['later','Send payslips','After payment']];
+  return [['done','Prepare','63 payslips made'],['done','Check','All 4 checks pass'],['done','Approve','Approved 3 Nov'],['now','Pay','Bank file not made yet'],['later','Send payslips','After payment']];
+}
+
+/* the ONE next step */
+function primary() {
+  const s = sc();
+  if (s.empty) return {label:'Make payslips', icon:'plus', act:'make'};
+  if (s.state === 'draft') return {label: s.sentback ? 'Send again' : 'Send for approval', icon:'send', act:'submit', warn: s.unsourced ? 2 : 0};
+  if (s.state === 'pending') return {label:'Open in Approvals', icon:'usercheck', act:'approvals'};
+  return {label:'Pay & deliver', icon:'banknote', act:'pay'};
+}
+
+function render() {
+  const s = sc(), pr = primary();
+  const pill = s.state === 'draft' ? (s.sentback ? '<span class="pill amber"><i></i>Sent back</span>' : '<span class="pill slate"><i></i>Draft</span>')
+    : s.state === 'pending' ? '<span class="pill p"><i></i>Waiting for approval</span>' : '<span class="pill green"><i></i>Approved</span>';
+  let h = `
+  <div class="head">
+    <div>
+      <a class="crumb" href="#" onclick="return false">${I('arrowl')}Pay runs</a>
+      <h1>Rize Vietnam Payroll · October 2026</h1>
+      <div class="chips">
+        ${pill}
+        <span class="chip">${I('calendar')}Work dates 1 – 30 Sep 2026</span>
+        <span class="chip">${I('layers')}Rize Vietnam Payroll scheme</span>
+        <span class="chip">${I('users')}${s.empty ? '0' : '63'} people</span>
+        <span class="chip">${I('wallet')}Paid in VND (₫)</span>
+      </div>
+    </div>
+    <div class="actions">
+      ${s.empty ? '' : `<button class="btn outline" data-menu="dl">${I('download')}Downloads${I('chevd')}</button>`}
+      <button class="btn outline" data-menu="more" aria-label="More actions">${I('more')}More</button>
+      <button class="btn primary" data-act="${pr.act}" title="Ctrl/⌘ + Enter">${I(pr.icon)}${pr.label}${pr.warn ? `<span class="badge">${pr.warn} to check</span>` : ''}</button>
+      ${S.menu ? menuHtml() : ''}
+    </div>
+  </div>`;
+
+  if (s.sentback) h += `<div class="banner amber">${I('rotate')}<div class="grow"><b>Sent back by Phạm Minh Anh (Finance) on 2 Nov</b>“Overtime for Operations looks doubled for Sep. Please check the attendance import and send it again.”</div><button class="btn sm outline" data-panel-team="Operations">Show Operations</button></div>`;
+
+  h += `<div class="journey">${journey().map((j, i) => `<div class="jstep ${j[0]}"><span class="dot">${j[0] === 'done' ? I('check') : j[0] === 'warn' ? I('alert') : i + 1}</span><b>${j[1]}</b><small>${j[2]}</small></div>`).join('')}</div>`;
+
+  if (s.empty) { h += emptyHtml(); document.getElementById('root').innerHTML = h; return; }
+
+  h += `<div class="top">${moneyHtml()}${checksHtml()}</div>`;
+  if (s.state === 'done') h += deliverHtml(); else h += routeHtml();
+  h += peopleHtml();
+  h += `<div class="lower">${historyHtml()}${settingsHtml()}</div>`;
+  document.getElementById('root').innerHTML = h;
+}
+
+function moneyHtml() {
+  const s = sc(), total = RUN.gross + RUN.emp, net = RUN.gross - RUN.ded;
+  const pct = n => (n / total * 100);
+  const diff = (net - PREV.net) / PREV.net * 100;
+  return `<section class="card money" aria-label="Money">
+    <div>
+      <div class="eyebrow">Take-home pay this run</div>
+      <div class="big num"><span class="cur">₫</span>${Math.round(net).toLocaleString('en-US')}</div>
+      <div class="sentence"><strong>63 people</strong> take home <strong>${words(net)}</strong>. With the company's own contributions, this run costs <strong>${words(total)}</strong> in all.</div>
+      <span class="cmp up">${I('trending')}${diff.toFixed(1)}% more take-home than August (61 people then)</span>
+    </div>
+    <div class="flow">
+      <div class="flow-bar" role="img" aria-label="Where the money goes">
+        <span style="width:${pct(net)}%;background:var(--p)"></span>
+        <span style="width:${pct(RUN.ded)}%;background:var(--amber-bar);animation-delay:.12s"></span>
+        <span style="width:${pct(RUN.emp)}%;background:var(--slate-bar);animation-delay:.24s"></span>
+      </div>
+      <div class="legend">
+        <div class="lg"><div class="k"><i style="background:var(--p)"></i>Take-home</div><div class="v num">${vnd(net)}</div><div class="s">${pct(net).toFixed(0)}% of total cost</div></div>
+        <div class="lg"><div class="k"><i style="background:var(--amber-bar)"></i>Deductions</div><div class="v num">${vnd(RUN.ded)}</div><div class="s">tax and employee insurance</div></div>
+        <div class="lg"><div class="k"><i style="background:var(--slate-bar)"></i>Company contributions</div><div class="v num">${vnd(RUN.emp)}</div><div class="s">insurance the company pays on top</div></div>
+        <div class="lg total"><div class="k">${I('wallet')}Total cost</div><div class="v num">${vnd(total)}</div><div class="s">gross pay ${vnd(RUN.gross)} + company share</div></div>
+      </div>
+    </div>
+  </section>`;
+}
+
+function checksHtml() {
+  const s = sc();
+  const bad = !!s.unsourced;
+  const items = bad ? [
+    ['bad','2 payslips have no data for this period','Đỗ Thanh Long and Võ Kim Hà were calculated from scheme defaults only. Their figures are not real pay.','Show the 2 people','flagged'],
+    ['bad','The figures do not add up','Gross pay less deductions is ' + vnd(1250000) + ' away from take-home. Usually one pay item is set to the wrong kind.','Where the numbers come from','atlas'],
+    ['ok','All 63 payslips are calculated','Last calculated today at 09:42.'],
+    ['ok','Approval route is set','Finance, then the CEO. 2 people sign off.'],
+  ] : [
+    ['ok','Every payslip has this period\'s data','All 63 came from the September pay data file.'],
+    ['ok','The figures add up','Gross pay less deductions equals take-home, to the last đồng.'],
+    ['ok','All 63 payslips are calculated','Last calculated today at 09:42.'],
+    ['ok','Approval route is set','Finance, then the CEO. 2 people sign off.'],
+  ];
+  const v = s.state === 'pending' ? ['wait','shieldok','Checked and sent in','Nothing has changed since it was sent.']
+    : bad ? ['bad','alert','2 things to fix before sending','You can still send it. The approver will see these too.']
+    : ['ok','shieldok','Everything checks out','Ready to send for approval.'];
+  if (s.state === 'done') { v[0] = 'ok'; v[2] = 'Checked and approved'; v[3] = 'Figures are locked.'; }
+  return `<section class="card checks" aria-label="Checks">
+    <div class="verdict ${v[0]}"><span class="shield">${I(v[1])}</span><div><b>${v[2]}</b><small>${v[3]}</small></div></div>
+    ${items.map((c, i) => `<div class="check ${c[0]}" style="animation-delay:${i * 90}ms"><span class="tick">${I(c[0] === 'ok' ? 'check' : 'alert')}</span><div class="grow"><b>${c[1]}</b><small>${c[2]}</small>${c[3] ? `<div><button class="btn sm outline" data-act="${c[4]}">${c[3]}${I('arrowr')}</button></div>` : ''}</div></div>`).join('')}
+  </section>`;
+}
+
+function routeHtml() {
+  const s = sc();
+  const seats = s.state === 'pending'
+    ? [['done','MA','Phạm Minh Anh','Finance · signed off 2 Nov'],['now','LN','Lan Nguyễn','CEO · has it now, 1 day']]
+    : [['later','MA','Phạm Minh Anh','Finance · step 1'],['later','LN','Lan Nguyễn','CEO · step 2']];
+  const note = s.state === 'pending' ? 'Lan Nguyễn has had it for 1 day. You will be told the moment it is approved or sent back.'
+    : 'When you send it, it goes to Phạm Minh Anh first, then to Lan Nguyễn. This route is set for the Rize Vietnam Payroll scheme.';
+  return `<section class="card" aria-label="Who signs off">
+    <div class="card-h"><h2>${I('usercheck')}Who signs it off</h2>${s.state === 'pending' ? '<button class="btn sm ghost" data-act="remind">' + I('mail') + 'Send a reminder</button>' : ''}</div>
+    <div class="route">
+      <div class="seat done"><span class="av">TH</span><div><b>Trần Thu Hà</b><small>Prepared it · you</small></div></div>
+      ${seats.map(x => `<span class="link ${x[0] === 'done' || x[0] === 'now' ? 'done' : ''}"></span><div class="seat ${x[0]}"><span class="av">${x[0] === 'done' ? I('check', 16) : x[1]}</span><div><b>${x[2]}</b><small>${x[3]}</small></div></div>`).join('')}
+      <span class="link"></span><div class="seat later"><span class="av">${I('banknote', 16)}</span><div><b>Ready to pay</b><small>after the last sign-off</small></div></div>
+    </div>
+    <div class="route-note">${note}</div>
+  </section>`;
+}
+
+function deliverHtml() {
+  const d = [['done','check','Approved','3 Nov by Lan Nguyễn'],['next','bank','Make the bank file','63 transfers · ' + words(RUN.gross - RUN.ded)],['','banknote','Mark as paid','after the bank confirms'],['','mail','Send payslips','63 people by email'],['','journal','Post to the books','salary journal']];
+  return `<section class="card" aria-label="Pay and deliver">
+    <div class="card-h"><h2>${I('banknote')}Pay and deliver</h2><small style="color:var(--muted)">Step 1 of 4 left</small></div>
+    <div class="deliver">${d.map(x => `<div class="dl ${x[0]}">${I(x[1])}<b>${x[2]}</b><small>${x[3]}</small></div>`).join('')}</div>
+  </section>`;
+}
+
+function rows() {
+  const s = sc();
+  let r = PEOPLE.slice();
+  if (S.team) r = r.filter(p => p.team === S.team);
+  if (S.view === 'flagged') r = r.filter(p => flag(p).k !== 'ok');
+  if (S.view === 'changed') r = r.filter(p => p.chg > .82);
+  if (S.q) { const q = S.q.toLowerCase(); r = r.filter(p => (p.name + ' ' + p.team + ' ' + p.role).toLowerCase().includes(q)); }
+  const k = S.sort; r.sort((a, b) => (k === 'name' ? a.name.localeCompare(b.name) : a[k] - b[k]) * S.dir);
+  return r;
+}
+function flag(p) {
+  const s = sc();
+  if (s.unsourced && s.unsourced.includes(p.id)) return {k:'rose', t:'No data this period', i:'alert'};
+  if (s.sentback && p.team === 'Operations' && p.chg > .55) return {k:'amber', t:'Overtime doubled', i:'alert'};
+  if (p.chg > .82) return {k:'p', t: (p.chg > .93 ? 'New this month' : '+' + Math.round((p.chg - .8) * 120) + '% vs Aug'), i:'trending'};
+  return {k:'ok', t: s.state === 'done' ? 'Approved' : 'Calculated', i:'check'};
+}
+if (SCN.fix.unsourced) { PEOPLE[11].name = 'Đỗ Thanh Long'; PEOPLE[39].name = 'Võ Kim Hà'; PEOPLE[11].ini='LĐ'; PEOPLE[39].ini='HV'; }
+
+function peopleHtml() {
+  const r = rows(), all = PEOPLE.length;
+  const flagged = PEOPLE.filter(p => flag(p).k === 'rose' || flag(p).k === 'amber').length;
+  const changed = PEOPLE.filter(p => p.chg > .82).length;
+  const teamNet = TEAMS.map(([t]) => [t, PEOPLE.filter(p => p.team === t)]);
+  const maxT = Math.max(...teamNet.map(([, ps]) => ps.reduce((a, p) => a + p.net, 0)));
+  const th = (k, l, cls = '') => `<th class="${cls}"><button data-sort="${k}" class="${S.sort === k ? 'on' : ''}">${l}${S.sort === k ? I(S.dir < 0 ? 'chevd' : 'chevu') : ''}</button></th>`;
+  const allSel = r.length && r.every(p => S.sel.has(p.id));
+  return `<section class="card" aria-label="People on this run">
+    <div class="card-h" style="padding-bottom:4px"><h2>${I('users')}People on this run</h2><span style="color:var(--muted);font-size:12.5px">Click anyone to see their payslip · <span class="kbd">/</span> to search</span></div>
+    <div class="people">
+      <div class="teams">
+        <h3>By team · take-home</h3>
+        <button class="team ${!S.team ? 'on' : ''}" data-team=""><div class="row"><b>Everyone</b><span>${all}</span></div></button>
+        ${teamNet.map(([t, ps]) => { const n = ps.reduce((a, p) => a + p.net, 0); return `<button class="team ${S.team === t ? 'on' : ''}" data-team="${esc(t)}"><div class="row"><b title="${esc(t)}">${esc(t)}</b><span>${ps.length} · ${words(n).replace(' million', 'm').replace(' billion', 'bn')}</span></div><div class="bar"><i style="width:${n / maxT * 100}%"></i></div></button>`; }).join('')}
+      </div>
+      <div class="tbl-zone">
+        <div class="toolbar">
+          <label class="search">${I('search')}<input id="q" placeholder="Search a name, team or job" value="${esc(S.q)}" aria-label="Search people"></label>
+          <div class="seg" role="tablist">
+            <button class="${S.view === 'all' ? 'on' : ''}" data-view="all">Everyone <em>${all}</em></button>
+            <button class="${S.view === 'flagged' ? 'on' : ''}" data-view="flagged">Needs a look <em class="${flagged ? 'rose' : ''}">${flagged}</em></button>
+            <button class="${S.view === 'changed' ? 'on' : ''}" data-view="changed">Changed since August <em>${changed}</em></button>
+          </div>
+        </div>
+        <div class="tbl-scroll"><table>
+          <thead><tr><th style="width:40px"><button data-selall aria-label="Select all shown"><span class="cbx ${allSel ? 'on' : ''}">${allSel ? I('check') : ''}</span></button></th>${th('name','Person')}${th('gross','Gross pay','r')}${th('ded','Deductions','r')}${th('net','Take-home','r')}<th>Status</th></tr></thead>
+          <tbody>${r.length ? r.map(p => { const f = flag(p), on = S.sel.has(p.id); return `<tr data-row="${p.id}" class="${on ? 'sel' : ''} ${S.panel === p.id ? 'open' : ''}">
+            <td><button data-sel="${p.id}" aria-label="Select ${esc(p.name)}"><span class="cbx ${on ? 'on' : ''}">${on ? I('check') : ''}</span></button></td>
+            <td><div class="who"><span class="av">${esc(p.ini)}</span><div><b>${esc(p.name)}</b><small>${esc(p.role)} · ${esc(p.team)}</small></div></div></td>
+            <td class="r num">${vnd(p.gross)}</td>
+            <td class="r num" style="color:var(--amber)">−${vnd(p.ded).slice(1)}</td>
+            <td class="r num"><div class="netcell"><b>${vnd(p.net)}</b><i style="width:${Math.max(8, p.net / MAXNET * 90)}px"></i></div></td>
+            <td><span class="flag ${f.k}">${I(f.i)}${f.t}</span></td></tr>`; }).join('')
+            : `<tr class="empty-row"><td colspan="6">Nobody matches${S.q ? ` “${esc(S.q)}”` : ''}. <button class="btn sm ghost" data-clear>Show everyone</button></td></tr>`}</tbody>
+        </table></div>
+        <div class="tfoot"><span>${r.length} of ${all} shown${S.team ? ' · ' + esc(S.team) : ''}</span><span class="num">Take-home shown: <b style="color:var(--ink)">${vnd(r.reduce((a, p) => a + p.net, 0))}</b></span></div>
+      </div>
+    </div>
+  </section>`;
+}
+
+function historyHtml() {
+  const s = sc();
+  const ev = [['Prepared by Trần Thu Hà from the September pay data file','1 Nov, 16:05'],['Payslips calculated for 63 people','3 Nov, 09:42']];
+  if (s.sentback) ev.splice(1, 0, ['Sent for approval','1 Nov, 17:20'], ['Sent back by Phạm Minh Anh: overtime for Operations','2 Nov, 10:11']);
+  if (s.state === 'pending') ev.push(['Sent for approval','3 Nov, 09:50'], ['Finance · signed off by Phạm Minh Anh','3 Nov, 11:02'], ['CEO · waiting for Lan Nguyễn','', 'wait']);
+  if (s.state === 'done') ev.push(['Sent for approval','3 Nov, 09:50'], ['Finance · signed off by Phạm Minh Anh','3 Nov, 11:02'], ['Approved by Lan Nguyễn','3 Nov, 14:30'], ['Bank file not made yet','', 'wait']);
+  return `<section class="card"><div class="card-h"><h2>${I('history')}What happened</h2></div><div class="tl">${ev.map(e => `<div class="ev ${e[2] || ''}"><i></i><div><b>${e[0]}</b><small>${e[1] || 'now'}</small></div></div>`).join('')}</div></section>`;
+}
+
+function settingsHtml() {
+  const locked = sc().state !== 'draft';
+  return `<section class="card"><div class="card-h"><h2>${I('settings')}Run settings</h2>${locked ? '<span class="pill slate">Locked after sending</span>' : ''}</div>
+    <div class="settings">
+      <div class="set"><div><b>Full month in working days</b><small>Used to work out pay for anyone who joined or left part-way through September.</small></div><span class="val">${locked ? '22 days' : '<input class="field num" id="days" value="22" aria-label="Working days"> days'}</span></div>
+      <div class="set"><div><b>Books it is posted to</b><small>Where the salary costs land when this run is posted.</small></div><span class="val">Salary journal ${locked ? '' : I('chevd')}</span></div>
+      <div class="set"><div><b>Reverses an earlier run</b><small>Turn on only to cancel out a run that was paid by mistake.</small></div><span class="switch" role="switch" aria-checked="false"></span></div>
+    </div></section>`;
+}
+
+function emptyHtml() {
+  return `<section class="card empty">
+    <span class="art">${I('sparkles')}</span>
+    <h2>No payslips on this run yet</h2>
+    <p>Press <b>Make payslips</b> and one is made for each of the 63 people on the Rize Vietnam Payroll scheme, for work dates 1 – 30 Sep 2026. It takes about 20 seconds. Nothing is sent to anyone.</p>
+    <div class="facts"><span class="chip">${I('users')}63 people on the scheme</span><span class="chip">${I('sheet')}September pay data file found</span><span class="chip">${I('usercheck')}Sign-off: Finance, then CEO</span></div>
+    <button class="btn primary" data-act="make">${I('plus')}Make payslips</button>
+  </section>`;
+}
+
+function menuHtml() {
+  const s = sc(), draft = s.state === 'draft' && !s.empty;
+  if (S.menu === 'dl') return `<div class="menu" role="menu" style="right:auto;left:0">
+    <button data-act="xlsx">${I('sheet')}<span><b>Excel workbook</b><small>Every payslip, one row per person</small></span></button>
+    <button data-act="report">${I('chart')}<span><b>Payroll report</b><small>Totals by team and pay item</small></span></button>
+    <button data-act="pdf">${I('printer')}<span><b>Payslips as PDF</b><small>${s.state === 'done' ? 'Final payslips' : 'Marked DRAFT until approved'}</small></span></button>
+  </div>`;
+  return `<div class="menu" role="menu">
+    <h6>Look closer</h6>
+    ${s.empty ? '' : `<button data-act="atlas">${I('git')}<span><b>Where the numbers come from</b><small>Trace any figure back to its file or record</small></span></button>
+    <button data-act="changes">${I('diff')}<span><b>What changed since August</b><small>Pay data that is new or different this month</small></span></button>`}
+    ${draft || s.empty ? `<h6>Change this run</h6>` : ''}
+    ${draft ? `<button data-act="recalc">${I('refresh')}<span><b>Recalculate everyone</b><small>After you fix a pay item or the pay data</small></span></button>
+    <button data-act="split">${I('split')}<span><b>Split into review groups</b><small>One run per scheme and part of the business</small></span></button>` : ''}
+    ${draft || s.empty ? `<hr><button class="danger" data-act="cleardraft">${I('trash')}<span><b>Delete draft payslips</b><small>Keeps the run, so you can make them again</small></span></button>
+    <button class="danger" data-act="reject">${I('ban')}<span><b>Reject this run</b><small>Asks why first. A rejected run cannot come back.</small></span></button>` : ''}
+    ${s.state === 'pending' ? `<hr><button class="danger" data-act="reject">${I('ban')}<span><b>Reject this run</b><small>Asks why first. A rejected run cannot come back.</small></span></button>` : ''}
+  </div>`;
+}
+
+function panelHtml(p) {
+  const f = flag(p);
+  const basic = Math.round(p.gross * .82 / 1000) * 1000, lunch = 730000, ot = p.gross - basic - lunch;
+  const si = Math.round(Math.min(basic, 46800000) * .105 / 1000) * 1000, pit = p.ded - si;
+  const r = rows(), idx = r.findIndex(x => x.id === p.id);
+  return `<div class="scrim" data-close></div><aside class="panel" role="dialog" aria-label="Payslip for ${esc(p.name)}">
+    <div class="panel-h"><span class="av">${esc(p.ini)}</span><div><h3>${esc(p.name)}</h3><small>${esc(p.role)} · ${esc(p.team)}</small><div style="margin-top:8px"><span class="flag ${f.k}">${I(f.i)}${f.t}</span></div></div><button class="x" data-close aria-label="Close">${I('x')}</button></div>
+    <div class="panel-b">
+      <div class="netbox"><span>Take-home</span><b class="num">${vnd(p.net)}</b></div>
+      <div class="lines"><h4>Pay</h4>
+        <div class="ln"><span>Basic salary</span><b class="num">${vnd(basic)}</b></div>
+        <div class="ln"><span>Lunch allowance</span><b class="num">${vnd(lunch)}</b></div>
+        <div class="ln"><span>Overtime and other pay</span><b class="num">${vnd(Math.max(0, ot))}</b></div>
+        <div class="ln tot"><span>Gross pay</span><span class="num">${vnd(p.gross)}</span></div></div>
+      <div class="lines"><h4>Deductions</h4>
+        <div class="ln"><span>Social, health and job insurance (10.5%)</span><b class="num">−${vnd(si).slice(1)}</b></div>
+        <div class="ln"><span>Personal income tax</span><b class="num">−${vnd(Math.max(0, pit)).slice(1)}</b></div>
+        <div class="ln tot"><span>Total deductions</span><span class="num">−${vnd(p.ded).slice(1)}</span></div></div>
+      <div class="lines"><h4>Company pays on top</h4>
+        <div class="ln"><span>Company insurance share</span><b class="num">${vnd(p.emp)}</b></div></div>
+    </div>
+    <div class="panel-f"><span style="color:var(--muted);font-size:12.5px">${idx + 1} of ${r.length} · <span class="kbd">↑</span> <span class="kbd">↓</span> to move</span><div style="display:flex;gap:8px"><button class="btn sm outline" data-act="atlas">${I('git')}Trace</button><button class="btn sm primary" data-act="openslip">Open full payslip</button></div></div>
+  </aside>`;
+}
+
+const DLG = {
+  submit: () => sc().unsourced ? ['danger','alert','Send it with 2 problems?','2 payslips have no data for this period and the figures are ' + vnd(1250000) + ' out. Phạm Minh Anh will see both. Most people fix them first.','Send anyway','Fix first']
+        : ['', 'send', 'Send for approval?', 'It goes to Phạm Minh Anh (Finance) first, then Lan Nguyễn (CEO). You can still see it, but not change it, while it is with them.', sc().sentback ? 'Send again' : 'Send for approval', 'Not yet'],
+  cleardraft: () => ['danger','trash','Delete all 63 draft payslips?','The run stays, so you can make them again. Nothing approved is touched.','Delete payslips','Keep them'],
+  reject: () => ['danger','ban','Reject this run?','You will be asked why. A rejected run cannot be sent again; you would start a new one.','Reject','Keep it'],
+  split: () => ['', 'split', 'Split into review groups?', 'Makes one pay run per pay scheme and part of the business, and moves each payslip into the right one. This run is removed once it is empty.', 'Split it', 'Not now'],
+  make: () => ['', 'plus', 'Make 63 payslips?', 'One for each person on the Rize Vietnam Payroll scheme, from the September pay data file.', 'Make payslips', 'Not yet'],
+};
+const TOAST = {submit:'Sent to Phạm Minh Anh', make:'63 payslips made', cleardraft:'Draft payslips deleted', reject:'Rejected', split:'Split into 3 runs', recalc:'Recalculated 63 payslips · nothing changed', xlsx:'Excel workbook is downloading', report:'Payroll report opened', pdf:'Payslips PDF is downloading', atlas:'Opens Where the numbers come from', changes:'Opens What changed since August', approvals:'Opens Approvals', pay:'Opens Pay & deliver', remind:'Reminder sent to Lan Nguyễn', openslip:'Opens the full payslip', flagged:''};
+
+function layer() {
+  let h = '';
+  if (S.panel) { const p = PEOPLE.find(x => x.id === S.panel); if (p) h += panelHtml(p); }
+  if (S.sel.size && !S.panel) h += `<div class="bulk"><b>${S.sel.size} selected</b>${sc().state === 'draft' ? `<button class="btn sm" data-act="recalc">${I('refresh')}Recalculate</button>` : ''}<button class="btn sm" data-act="pdf">${I('printer')}Payslips PDF</button><button class="btn sm" data-act="xlsx">${I('sheet')}Excel</button>${sc().state === 'draft' ? `<button class="btn sm danger" data-act="remove">${I('trash')}Take off this run</button>` : ''}<button class="btn sm" data-unsel aria-label="Clear selection">${I('x')}</button></div>`;
+  if (S.dlg) { const d = DLG[S.dlg](); h += `<div class="modal" data-dlgclose><div class="dlg ${d[0]}" role="alertdialog"><span class="ico">${I(d[1])}</span><h3>${d[2]}</h3><p>${d[3]}</p><div class="row"><button class="btn outline" data-dlgclose>${d[5]}</button><button class="btn ${d[0] === 'danger' ? 'rose' : 'primary'}" data-dlgok>${d[4]}</button></div></div></div>`; }
+  if (S.toast) h += `<div class="toast">${I('check')}${esc(S.toast)}</div>`;
+  document.getElementById('layer').innerHTML = h;
+}
+function proto() {
+  document.getElementById('proto').className = 'proto' + (S.protoMin ? ' min' : '');
+  document.getElementById('proto').innerHTML = `<h6><span>Mock-up · pick a moment</span><button data-protomin aria-label="Fold">${I(S.protoMin ? 'chevu' : 'chevd')}</button></h6><div class="list">${Object.entries(SCN).map(([k, v]) => `<button class="s ${S.scn === k ? 'on' : ''}" data-scn="${k}">${v.label}</button>`).join('')}<div class="note">Example people, not real Rize staff. Run totals and team sizes match the live October run.</div></div>`;
+}
+function all() { render(); layer(); proto(); }
+let tt;
+function toast(t) { if (!t) return; S.toast = t; layer(); clearTimeout(tt); tt = setTimeout(() => { S.toast = null; layer(); }, 2200); }
+
+function act(a) {
+  S.menu = null;
+  if (a === 'flagged') { S.view = 'flagged'; all(); document.querySelector('[aria-label="People on this run"]').scrollIntoView({behavior:'smooth'}); return; }
+  if (a === 'remove') { const n = S.sel.size; S.sel.clear(); all(); toast(`${n} taken off this run`); return; }
+  if (DLG[a]) { S.dlg = a; all(); return; }
+  all(); toast(TOAST[a]);
+}
+
+document.addEventListener('click', e => {
+  const t = e.target.closest('button,[data-close],[data-dlgclose],tr[data-row]');
+  if (!t) { if (S.menu) { S.menu = null; render(); } return; }
+  const d = t.dataset;
+  if (d.scn) { S.scn = d.scn; S.sel.clear(); S.panel = null; S.view = 'all'; S.team = null; try { localStorage.setItem('pr-scn', d.scn); } catch(e) {} all(); return; }
+  if ('protomin' in d) { S.protoMin = !S.protoMin; proto(); return; }
+  if (d.menu) { S.menu = S.menu === d.menu ? null : d.menu; render(); return; }
+  if (d.act) { act(d.act); return; }
+  if ('dlgok' in d) { const a = S.dlg; S.dlg = null; if (a === 'submit' && sc().unsourced) { S.scn = 'pending'; } else if (a === 'submit') S.scn = 'pending'; else if (a === 'make') S.scn = 'ready'; all(); toast(TOAST[a]); return; }
+  if ('dlgclose' in d) { if (e.target === t) { S.dlg = null; layer(); } return; }
+  if ('close' in d) { S.panel = null; all(); return; }
+  if (d.team !== undefined) { S.team = d.team || null; render(); return; }
+  if (d.panelTeam) { S.team = d.panelTeam; S.view = 'all'; render(); document.querySelector('[aria-label="People on this run"]').scrollIntoView({behavior:'smooth'}); return; }
+  if (d.view) { S.view = d.view; render(); return; }
+  if (d.sort) { if (S.sort === d.sort) S.dir *= -1; else { S.sort = d.sort; S.dir = d.sort === 'name' ? 1 : -1; } render(); return; }
+  if (d.sel) { e.stopPropagation(); const id = +d.sel; S.sel.has(id) ? S.sel.delete(id) : S.sel.add(id); render(); layer(); return; }
+  if ('selall' in d) { const r = rows(); const on = r.every(p => S.sel.has(p.id)); r.forEach(p => on ? S.sel.delete(p.id) : S.sel.add(p.id)); render(); layer(); return; }
+  if ('unsel' in d) { S.sel.clear(); render(); layer(); return; }
+  if ('clear' in d) { S.q = ''; S.team = null; S.view = 'all'; render(); return; }
+  if (d.row) { S.panel = +d.row; all(); return; }
+});
+document.addEventListener('input', e => {
+  if (e.target.id === 'q') { S.q = e.target.value; const pos = e.target.selectionStart; render(); const q = document.getElementById('q'); q.focus(); q.setSelectionRange(pos, pos); }
+});
+document.addEventListener('keydown', e => {
+  if (e.key === '/' && document.activeElement?.tagName !== 'INPUT') { e.preventDefault(); document.getElementById('q')?.focus(); }
+  if (e.key === 'Escape') { if (S.dlg) S.dlg = null; else if (S.panel) S.panel = null; else if (S.menu) S.menu = null; all(); }
+  if ((e.metaKey || e.ctrlKey) && e.key === 'Enter') act(primary().act);
+  if (S.panel && (e.key === 'ArrowDown' || e.key === 'ArrowUp')) { e.preventDefault(); const r = rows(), i = r.findIndex(p => p.id === S.panel); const n = r[Math.min(r.length - 1, Math.max(0, i + (e.key === 'ArrowDown' ? 1 : -1)))]; if (n) { S.panel = n.id; all(); } }
+});
+all();
+</script>

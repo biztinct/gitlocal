@@ -1,0 +1,102 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- TIMEOFF2 P7: "Fix this" — why a holiday cannot be added yet, and the
+     three choices (each sentence its own block, ledger G19). -->
+<templates xml:space="preserve">
+
+  <t t-name="pb_timeoff.HolidayFix">
+    <div class="pbtofx" t-on-click="close">
+      <div class="fx-modal" role="dialog" aria-modal="true" aria-labelledby="pbtofx-t" t-on-click="(ev) => ev.stopPropagation()">
+        <div class="fx-h">
+          <div class="fx-ht">
+            <div class="fx-t" id="pbtofx-t" t-esc="title"/>
+            <div class="fx-s" t-esc="sub"/>
+          </div>
+          <button type="button" class="fx-x" aria-label="Close" title="Close" t-on-click="close"><span t-out="ic('x', 16)"/></button>
+        </div>
+
+        <div class="fx-b" aria-live="polite">
+          <div t-if="state.loading and !state.data" class="fx-load" aria-busy="true">
+            <span class="fx-spin"/>
+            <span>Reading what blocks this holiday…</span>
+          </div>
+          <div t-elif="state.error and !state.data" class="fx-err">
+            <span class="i" t-out="ic('alert', 18)"/>
+            <div class="tx">
+              <div class="t">This could not be read</div>
+              <div class="s" t-esc="state.error"/>
+            </div>
+            <button type="button" class="fx-btn ghost" t-on-click="() => this.load()"><span t-out="ic('refresh', 14)"/><span>Try again</span></button>
+          </div>
+
+          <!-- nothing blocks it any more -->
+          <div t-elif="done" class="fx-done" role="status">
+            <span class="i" t-out="ic('checkCircle', 30)"/>
+            <div class="t" t-esc="d.done_line"/>
+            <div class="s" t-esc="doneHint"/>
+          </div>
+
+          <t t-else="">
+            <div t-if="state.error" class="fx-hint warn"><span t-out="ic('alert', 14)"/><span t-esc="state.error"/></div>
+            <div t-if="d.none_named" class="fx-hint warn"><span t-out="ic('alert', 14)"/><span t-esc="d.none_named"/></div>
+            <section t-foreach="blockers" t-as="b" t-key="b.leave_id" t-attf-class="fx-card {{ state.loading ? 'is-busy' : '' }}">
+              <div class="fx-who">
+                <span class="av" aria-hidden="true" t-esc="initial(b.employee)"/>
+                <div class="nm">
+                  <b t-esc="b.employee"/>
+                  <div class="sub"><t t-esc="b.kind"/> · <t t-esc="b.dates"/> · <t t-esc="b.state_label"/></div>
+                </div>
+              </div>
+              <p class="fx-say" t-esc="b.sentence"/>
+              <p class="fx-why" t-esc="b.recount_line"/>
+
+              <!-- 1. add the days -->
+              <div class="fx-choice">
+                <t t-if="b.can_add_days">
+                  <label class="fx-lab" t-att-for="'fxr' + b.leave_id">Reason (kept in the leave record)</label>
+                  <input type="text" class="fx-in" t-att-id="'fxr' + b.leave_id" t-att-value="state.reasons[groupKey(b)]"
+                         t-on-input="(ev) => this.onReason(b, ev)"/>
+                  <button type="button" class="fx-btn primary" t-att-disabled="state.busy"
+                          t-on-click="() => this.addDays(b)">
+                    <span t-out="ic('plus', 14)"/>
+                    <span t-if="state.busy === b.leave_id">Adding…</span><span t-else="" t-esc="b.add_label"/>
+                  </button>
+                </t>
+                <div t-else="" class="fx-hint"><span t-out="ic('info', 14)"/><span t-esc="b.add_days_refusal"/></div>
+              </div>
+
+              <!-- 2. the request itself -->
+              <div class="fx-req">
+                <button type="button" class="fx-btn ghost" t-att-aria-expanded="state.open[b.leave_id] ? 'true' : 'false'"
+                        t-on-click="() => this.toggleOpen(b)">
+                  <span t-out="ic('inbox', 14)"/><span>Open the request</span>
+                </button>
+                <div t-if="state.open[b.leave_id]" class="fx-req-b">
+                  <div class="fx-kv"><span>Kind of leave</span><b t-esc="b.kind"/></div>
+                  <div class="fx-kv"><span>Dates</span><b t-esc="b.dates"/></div>
+                  <div class="fx-kv"><span>Status</span><b t-esc="b.state_label"/></div>
+                  <div t-if="b.note" class="fx-kv"><span>Note</span><b t-esc="b.note"/></div>
+                  <div t-if="b.waiting_for" class="fx-hint"><span t-out="ic('clock', 14)"/><span t-esc="b.waiting_for"/></div>
+                  <t t-elif="b.can_refuse">
+                    <label class="fx-lab" t-att-for="'fxn' + b.leave_id">Reason for refusing</label>
+                    <textarea class="fx-in" rows="2" t-att-id="'fxn' + b.leave_id" t-on-input="(ev) => this.onNote(b, ev)"><t t-esc="state.notes[b.leave_id] or ''"/></textarea>
+                    <button type="button" class="fx-btn bad" t-att-disabled="state.busy" t-on-click="() => this.refuse(b)">
+                      <span t-out="ic('x', 14)"/>
+                      <span t-if="state.busy === b.leave_id">Refusing…</span><span t-else="">Refuse the request</span>
+                    </button>
+                  </t>
+                  <div t-else="" class="fx-hint"><span t-out="ic('info', 14)"/><span>You cannot refuse this request.</span></div>
+                </div>
+              </div>
+            </section>
+          </t>
+        </div>
+
+        <div class="fx-f">
+          <button t-if="done" type="button" class="fx-btn primary" t-on-click="close">Done</button>
+          <button t-else="" type="button" class="fx-btn ghost" t-on-click="close">Leave it for now</button>
+        </div>
+      </div>
+    </div>
+  </t>
+
+</templates>

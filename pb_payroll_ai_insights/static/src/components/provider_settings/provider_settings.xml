@@ -1,0 +1,180 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+    <t t-name="pb_payroll_ai_insights.ProviderSettings">
+        <Dialog title="props.title" size="'md'" footer="false" bodyClass="'payai-provider-settings'">
+            <ProviderConnections purpose="props.purpose"/>
+        </Dialog>
+    </t>
+
+    <t t-name="pb_payroll_ai_insights.ProviderConnections">
+        <div class="payai-provider-body">
+            <p t-if="state.loading" role="status">Loading connections…</p>
+            <div t-elif="state.error" role="alert">
+                <p t-esc="state.error"/>
+                <button class="btn btn-secondary" t-on-click="load">Try again</button>
+            </div>
+            <t t-else="">
+                <p t-if="!state.rows.length and !state.edit" role="status">No connections set up yet.</p>
+                <section t-foreach="state.rows" t-as="row" t-key="row.id" class="payai-provider-card">
+                    <div class="payai-provider-heading">
+                        <strong t-esc="row.name"/>
+                        <span class="payai-provider-state" t-att-class="{'enabled': row.enabled}">
+                            <t t-if="row.enabled">Enabled</t><t t-else="">Disabled</t>
+                        </span>
+                    </div>
+                    <p><t t-esc="row.company"/><t t-if="row.model and row.name !== 'Tesseract'"> · <t t-esc="row.model"/></t></p>
+                    <p t-if="row.onboarding_model">Client onboarding · <t t-esc="row.onboarding_model"/></p>
+                    <t t-if="state.edit?.id === row.id" t-call="pb_payroll_ai_insights.ProviderEditor"/>
+                    <t t-else="">
+                        <p t-if="row.provider and row.provider !== 'ollama'">
+                            <t t-if="row.ready">API key saved</t><t t-else="">API key needed</t>
+                        </p>
+                        <div class="payai-provider-actions">
+                            <button t-if="row.provider" class="payai-provider-toggle" t-att-disabled="state.busy !== null or state.edit"
+                                    t-on-click="() => this.edit(row)">
+                                <t t-if="row.ready">Edit settings</t><t t-else="">Set up</t>
+                            </button>
+                            <button t-if="row.enabled or row.ready" t-att-disabled="state.busy !== null or state.edit" t-on-click="() => this.update(row, false)">
+                                <t t-if="row.enabled">Disable</t><t t-else="">Enable</t>
+                            </button>
+                            <button t-if="row.enabled and row.ready" t-att-disabled="state.busy !== null or state.edit" t-on-click="() => this.update(row, true)">Test connection</button>
+                        </div>
+                        <div role="status" aria-live="polite"><span t-if="state.busy === row.id">Working…</span><span t-else="" t-esc="state.feedback[row.id]"/></div>
+                    </t>
+                </section>
+                <section t-if="state.edit?.id === 0" class="payai-provider-card">
+                    <strong t-esc="state.edit.name"/>
+                    <p t-esc="state.company"/>
+                    <t t-set="row" t-value="state.edit"/>
+                    <t t-call="pb_payroll_ai_insights.ProviderEditor"/>
+                </section>
+                <div t-if="!state.edit and state.available.length" class="payai-provider-actions payai-add">
+                    <button t-foreach="state.available" t-as="provider" t-key="provider" t-att-disabled="state.busy !== null"
+                            t-on-click="() => this.add(provider)">Add <t t-esc="providerName(provider)"/></button>
+                </div>
+                <p class="payai-provider-help">Chat can also use a document provider. To pause external AI, disable all external connections in both sections.</p>
+            </t>
+        </div>
+    </t>
+
+    <t t-name="pb_payroll_ai_insights.ProviderEditor">
+        <form class="payai-edit" t-on-submit.prevent="save" autocomplete="off">
+            <p t-if="row.custom">This connection uses a custom address. You can change the model and limits here.</p>
+            <label t-elif="row.provider !== 'ollama'">
+                <span>API key</span>
+                <input type="password" name="key" aria-label="API key" autocomplete="new-password" maxlength="4096"
+                       t-att-required="!row.ready and props.purpose !== 'insights'" pattern="[!-~]+" title="Paste the key without spaces."/>
+                <small t-if="row.ready">Leave blank to keep the saved key. Enter a new key to replace it.</small>
+                <small t-else="">Paste your provider’s key. It stays hidden after saving.</small>
+                <small t-if="!row.ready and props.purpose === 'insights'">You can save without a key. PayAI Desk still works, but without AI.</small>
+            </label>
+            <t t-if="row.provider === 'openai' and props.purpose === 'insights'">
+                <label>
+                    <span>General questions model</span>
+                    <select name="model" aria-label="General questions model" t-model="state.general" required="required">
+                        <option t-foreach="models" t-as="opt" t-key="opt[0]" t-att-value="opt[0]" t-esc="opt[1]"/>
+                        <option value="custom">Another model</option>
+                    </select>
+                    <small>Used for PayAI chat and payroll questions. Luna is the lowest-cost GPT-6 choice here.</small>
+                </label>
+                <label t-if="state.general === 'custom'">
+                    <span>Other general model name</span>
+                    <input name="custom_general" required="required" maxlength="200" spellcheck="false"
+                           pattern="[^ ]+" t-att-value="row.model"/>
+                </label>
+                <label>
+                    <span>Client onboarding model</span>
+                    <select name="onboarding_model" aria-label="Client onboarding model" t-model="state.onboarding">
+                        <option value="">Use the general model</option>
+                        <option t-foreach="models" t-as="opt" t-key="opt[0]" t-att-value="opt[0]" t-esc="opt[1]"/>
+                        <option value="custom">Another model</option>
+                    </select>
+                    <small>Reads files, notes and answers in Client set-up using the same API key. Sol and Astra may cost more.</small>
+                </label>
+                <label t-if="state.onboarding === 'custom'">
+                    <span>Other onboarding model name</span>
+                    <input name="custom_model" required="required" maxlength="200" spellcheck="false"
+                           pattern="[^ ]+" t-att-value="row.onboarding_model || ''"/>
+                </label>
+            </t>
+            <t t-else="">
+                <label>
+                    <span t-if="props.purpose === 'insights'">General questions model</span>
+                    <span t-else="">Model name</span>
+                    <input name="model" t-att-value="row.model" required="required" maxlength="200" spellcheck="false"/>
+                    <small>Use the exact name from your provider.</small>
+                </label>
+                <label t-if="props.purpose === 'insights'">
+                    <span>Client onboarding model</span>
+                    <input name="onboarding_model" maxlength="200" spellcheck="false"
+                           placeholder="Use the general model" t-att-value="row.onboarding_model || ''"/>
+                    <small>For reading files, notes and answers in Client set-up. Uses the same API key.</small>
+                </label>
+            </t>
+            <fieldset t-if="props.purpose === 'insights'" class="payai-desk-group">
+                <legend>PayAI Desk</legend>
+                <label class="payai-desk-switch">
+                    <input type="checkbox" role="switch" name="desk_enabled" t-model="state.desk.enabled"/>
+                    <span>Use PayAI Desk</span>
+                    <small>Staff can point at a record and ask why.</small>
+                </label>
+                <t t-if="state.desk.enabled">
+                    <small>PayAI Desk uses this company’s AI connection. Without one it still answers from its ready-made checks.</small>
+                    <label>
+                        <span>Everyday model</span>
+                        <select t-if="row.provider === 'openai'" name="desk_model" t-model="state.desk.model">
+                            <option t-if="!row.desk.model" value="">Use the general model</option>
+                            <option t-foreach="deskModels(row.desk.model)" t-as="opt" t-key="opt[0]" t-att-value="opt[0]" t-esc="opt[1]"/>
+                        </select>
+                        <input t-else="" name="desk_model" maxlength="200" spellcheck="false"
+                               placeholder="Use the general model" t-model="state.desk.model"/>
+                        <small>Answers most questions. A low-cost model is enough.</small>
+                    </label>
+                    <label>
+                        <span>Model for hard questions</span>
+                        <select t-if="row.provider === 'openai'" name="desk_hard_model" t-model="state.desk.hard_model">
+                            <option value="">None</option>
+                            <option t-foreach="deskModels(row.desk.hard_model)" t-as="opt" t-key="opt[0]" t-att-value="opt[0]" t-esc="opt[1]"/>
+                        </select>
+                        <input t-else="" name="desk_hard_model" maxlength="200" spellcheck="false"
+                               placeholder="None" t-model="state.desk.hard_model"/>
+                        <small>Used only when the everyday model is not sure. It may cost more.</small>
+                    </label>
+                    <label>
+                        <span>Questions per person per month</span>
+                        <input type="number" name="desk_monthly_limit" min="0" max="100000" step="1"
+                               required="required" t-model="state.desk.limit"/>
+                        <small>0 means no limit. After the limit, PayAI Desk still works without AI.</small>
+                    </label>
+                </t>
+            </fieldset>
+            <details>
+                <summary>Limits and response style</summary>
+                <div class="payai-limits">
+                    <label>
+                        <span>Max tokens</span>
+                        <input type="number" name="tokens" aria-label="Max tokens" t-att-value="row.max_tokens" min="1" max="1000000" required="required"/>
+                        <small>Reply length</small>
+                    </label>
+                    <label>
+                        <span>Timeout (seconds)</span>
+                        <input type="number" name="timeout" aria-label="Timeout (seconds)" t-att-value="row.timeout" min="1" max="3600" required="required"/>
+                        <small>How long to wait</small>
+                    </label>
+                    <label>
+                        <span>Temperature</span>
+                        <input type="number" name="temperature" aria-label="Temperature" t-att-value="row.temperature" min="0" max="1" step="any" required="required"/>
+                        <small>GPT-6 ignores this setting. Other models may use it for more varied replies.</small>
+                    </label>
+                </div>
+            </details>
+            <p t-if="state.saveError" role="alert" t-esc="state.saveError"/>
+            <div class="payai-provider-actions">
+                <button type="submit" class="payai-provider-toggle" t-att-disabled="state.busy !== null">
+                    <t t-if="state.busy !== null">Saving…</t><t t-else="">Save settings</t>
+                </button>
+                <button type="button" t-on-click="() => this.edit(null)" t-att-disabled="state.busy !== null">Cancel</button>
+            </div>
+        </form>
+    </t>
+</templates>

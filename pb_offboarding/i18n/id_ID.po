@@ -1,0 +1,412 @@
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: Payobook 19.0\n"
+"Report-Msgid-Bugs-To: \n"
+"PO-Revision-Date: 2026-11-12 22:00+1100\n"
+"Last-Translator: Payobook Translation Automation\n"
+"Language-Team: Indonesian\n"
+"Language: id_ID\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: \n"
+"Plural-Forms: nplurals=1; plural=0;\n"
+
+# ===================================================================
+#  WORKFLOW-2 P5b — Indonesian
+# ===================================================================
+#. module: pb_offboarding
+#: model:mail.template,name:pb_offboarding.mail_template_resignation_returned
+msgid "Offboarding: resignation sent back"
+msgstr "Pengunduran diri: surat pengunduran diri dikembalikan"
+
+#. module: pb_offboarding
+#: model:mail.template,subject:pb_offboarding.mail_template_resignation_returned
+msgid "Your resignation was sent back to you"
+msgstr "Surat pengunduran diri Anda dikembalikan kepada Anda"
+
+#. module: pb_offboarding
+#: model:mail.template,body_html:pb_offboarding.mail_template_resignation_returned
+msgid ""
+"<div style=\"margin:0; padding:0; font-family:Inter,Helvetica,Arial,sans-serif; color:#1B1733;\">\n"
+"                <p>Hello <t t-out=\"object.greeting() or ''\"/>,</p>\n"
+"                <p>\n"
+"                    Your resignation was sent back to you before a decision,\n"
+"                    so nothing has been changed on your record yet.\n"
+"                </p>\n"
+"                <div style=\"border-left:3px solid #5A4BB0; padding:8px 14px; margin:14px 0; background:#F4F2FB;\">\n"
+"                    <t t-out=\"object._pb_sent_back_note() or 'No reason was given.'\"/>\n"
+"                </div>\n"
+"                <p>\n"
+"                    Change what is asked and send it again from your own page\n"
+"                    under <strong>My resignation</strong>.\n"
+"                </p>\n"
+"                <p>\n"
+"                    <a t-attf-href=\"/my/resignation\" style=\"display:inline-block; padding:10px 18px; background:#5A4BB0; color:#ffffff; border-radius:8px; text-decoration:none;\">\n"
+"                        Open my resignation\n"
+"                    </a>\n"
+"                </p>\n"
+"                <br/>\n"
+"                The HR team<br/>\n"
+"            </div>\n"
+"        "
+msgstr ""
+"<div style=\"margin:0; padding:0; font-family:Inter,Helvetica,Arial,sans-serif; color:#1B1733;\">\n"
+"                <p>Halo <t t-out=\"object.greeting() or ''\"/>,</p>\n"
+"                <p>\n"
+"                    Pengunduran diri Anda dikembalikan sebelum ada keputusan,\n"
+"                    jadi belum ada yang diubah pada catatan Anda.\n"
+"                </p>\n"
+"                <div style=\"border-left:3px solid #5A4BB0; padding:8px 14px; margin:14px 0; background:#F4F2FB;\">\n"
+"                    <t t-out=\"object._pb_sent_back_note() or 'Tidak ada alasan yang diberikan.'\"/>\n"
+"                </div>\n"
+"                <p>\n"
+"                    Ubah sesuai yang diminta lalu kirim lagi dari halaman Anda\n"
+"                    di bagian <strong>Pengunduran diri saya</strong>.\n"
+"                </p>\n"
+"                <p>\n"
+"                    <a t-attf-href=\"/my/resignation\" style=\"display:inline-block; padding:10px 18px; background:#5A4BB0; color:#ffffff; border-radius:8px; text-decoration:none;\">\n"
+"                        Buka pengunduran diri saya\n"
+"                    </a>\n"
+"                </p>\n"
+"                <br/>\n"
+"                Tim HR<br/>\n"
+"            </div>\n"
+"        "
+
+#. module: pb_offboarding
+#: model_terms:ir.ui.view,arch_db:pb_offboarding.portal_my_resignation
+#: model_terms:ir.ui.view,arch_db:pb_offboarding.portal_breadcrumbs_offboarding
+#: model_terms:ir.ui.view,arch_db:pb_offboarding.portal_my_home_offboarding
+msgid "My Resignation"
+msgstr "Pengunduran diri saya"
+
+#. module: pb_offboarding
+#: model_terms:ir.ui.view,arch_db:pb_offboarding.portal_my_resignation
+msgid ".\n                  Here is what is left between now and then."
+msgstr ". Inilah yang tersisa antara sekarang dan nanti."
+
+#. module: pb_offboarding
+#: model_terms:ir.ui.view,arch_db:pb_offboarding.portal_my_resignation
+msgid ".\n              Nothing was changed on your record."
+msgstr ". Tidak ada yang berubah pada catatan Anda."
+
+#. module: pb_offboarding
+#: model_terms:ir.ui.view,arch_db:pb_offboarding.portal_my_resignation
+msgid "<b>days' notice</b>"
+msgstr "<b>pemberitahuan hari</b>"
+
+#. module: pb_offboarding
+#: model_terms:ir.ui.view,arch_db:pb_offboarding.portal_my_resignation
+msgid "<span class=\"pbme-muted\">\n                You can do this right up until HR agrees it. Nothing has been\n                changed on your record, so there is nothing to undo.\n              </span>"
+msgstr "<span class=\"pbme-muted\">\n                Anda dapat melakukan ini sampai HR menyetujuinya. Tidak ada yang diubah pada catatan Anda, jadi tidak ada yang perlu diurungkan.\n              </span>"
+
+#. module: pb_offboarding
+#: model_terms:ir.ui.view,arch_db:pb_offboarding.portal_my_resignation
+msgid "<span class=\"pbof-fact-l\">Agreed</span>"
+msgstr "<span class=\"pbof-fact-l\">Setuju</span>"
+
+#. module: pb_offboarding
+#: model_terms:ir.ui.view,arch_db:pb_offboarding.portal_my_resignation
+msgid "<span class=\"pbof-fact-l\">Handed in</span>"
+msgstr "<span class=\"pbof-fact-l\">Diserahkan</span>"
+
+#. module: pb_offboarding
+#: model_terms:ir.ui.view,arch_db:pb_offboarding.portal_my_resignation
+msgid "<span class=\"pbof-fact-l\">You asked for</span>"
+msgstr "<span class=\"pbof-fact-l\">Anda meminta</span>"
+
+#. module: pb_offboarding
+#: model_terms:ir.ui.view,arch_db:pb_offboarding.portal_my_resignation
+msgid "A few lines is plenty. Only your manager and HR see this."
+msgstr "Beberapa baris sudah cukup. Hanya manajer dan HR Anda yang melihat ini."
+
+#. module: pb_offboarding
+#: model_terms:ir.ui.view,arch_db:pb_offboarding.portal_my_resignation
+msgid "A few questions about how it has been. It takes two minutes, it\n                needs no sign-in, and the link keeps working after you have\n                left."
+msgstr "Beberapa pertanyaan tentang bagaimana keadaannya. Dibutuhkan waktu dua menit, tidak perlu masuk, dan tautan tetap berfungsi setelah Anda keluar."
+
+#. module: pb_offboarding
+#. odoo-python
+#: code:addons/pb_offboarding/controllers/portal.py:0
+msgid "Agreed"
+msgstr "Setuju"
+
+#. module: pb_offboarding
+#: model_terms:ir.ui.view,arch_db:pb_offboarding.portal_my_resignation
+msgid "Agreed for"
+msgstr "Setuju untuk"
+
+#. module: pb_offboarding
+#: model_terms:ir.ui.view,arch_db:pb_offboarding.portal_my_resignation
+msgid "Answer the questions"
+msgstr "Jawab pertanyaannya"
+
+#. module: pb_offboarding
+#: model_terms:ir.ui.view,arch_db:pb_offboarding.portal_my_resignation
+msgid "Before your last day"
+msgstr "Sebelum hari terakhirmu"
+
+#. module: pb_offboarding
+#: model_terms:ir.ui.view,arch_db:pb_offboarding.portal_my_resignation
+msgid "Download anything you want to keep before your account closes —\n                your payslips and the documents filed against your record are\n                both still open to you. Your experience letter and your final\n                settlement are emailed to you once everything is signed off."
+msgstr "Unduh apa pun yang ingin Anda simpan sebelum akun Anda ditutup — slip gaji dan dokumen yang disimpan dalam catatan Anda masih terbuka untuk Anda. Surat pengalaman Anda dan penyelesaian akhir Anda akan dikirim melalui email kepada Anda setelah semuanya ditandatangani."
+
+#. module: pb_offboarding
+#: model_terms:ir.ui.view,arch_db:pb_offboarding.portal_my_resignation
+msgid "Hand in my notice"
+msgstr "Serahkan pemberitahuanku"
+
+#. module: pb_offboarding
+#: model_terms:ir.ui.view,arch_db:pb_offboarding.portal_my_home_offboarding
+msgid "Hand in your notice, and see what is left before your last day"
+msgstr "Serahkan pemberitahuan Anda, dan lihat apa yang tersisa sebelum hari terakhir Anda"
+
+#. module: pb_offboarding
+#: model_terms:ir.ui.view,arch_db:pb_offboarding.portal_my_resignation
+msgid "Handing in your notice"
+msgstr "Menyerahkan pemberitahuan Anda"
+
+#. module: pb_offboarding
+#: model_terms:ir.ui.view,arch_db:pb_offboarding.portal_my_resignation
+msgid "If you decide to move on, this is where you tell us."
+msgstr "Jika Anda memutuskan untuk melanjutkan, di sinilah Anda memberi tahu kami."
+
+#. module: pb_offboarding
+#: model_terms:ir.ui.view,arch_db:pb_offboarding.portal_my_resignation
+msgid "It has not been sent yet."
+msgstr "Itu belum dikirim."
+
+#. module: pb_offboarding
+#: model_terms:ir.ui.view,arch_db:pb_offboarding.portal_my_resignation
+msgid "My documents"
+msgstr "Dokumen saya"
+
+#. module: pb_offboarding
+#: model_terms:ir.ui.view,arch_db:pb_offboarding.portal_my_resignation
+msgid "My payslips"
+msgstr "Slip gaji saya"
+
+#. module: pb_offboarding
+#: model_terms:ir.ui.view,arch_db:pb_offboarding.portal_my_resignation
+msgid "Nothing changes on your record when you send this. Your manager\n              reads it first, then HR — and the last working day is agreed\n              between you before anything else happens."
+msgstr "Tidak ada perubahan pada catatan Anda saat Anda mengirimkan ini. Manajer Anda membacanya terlebih dahulu, lalu HR — dan hari kerja terakhir disepakati di antara Anda sebelum hal lain terjadi."
+
+#. module: pb_offboarding
+#: model_terms:ir.ui.view,arch_db:pb_offboarding.portal_my_resignation
+msgid "So"
+msgstr "Jadi"
+
+#. module: pb_offboarding
+#: model_terms:ir.ui.view,arch_db:pb_offboarding.portal_my_resignation
+msgid "Take it back"
+msgstr "Tarik pengajuan"
+
+#. module: pb_offboarding
+#: model_terms:ir.ui.view,arch_db:pb_offboarding.portal_my_resignation
+msgid "Take your papers with you"
+msgstr "Bawalah surat-suratmu"
+
+#. module: pb_offboarding
+#: model_terms:ir.ui.view,arch_db:pb_offboarding.portal_my_resignation
+msgid "Telling us how it was"
+msgstr "Memberitahu kami bagaimana keadaannya"
+
+#. module: pb_offboarding
+#: model_terms:ir.ui.view,arch_db:pb_offboarding.portal_my_resignation
+msgid "Thank you for everything"
+msgstr "Terima kasih untuk semuanya"
+
+#. module: pb_offboarding
+#. odoo-python
+#: code:addons/pb_offboarding/controllers/portal.py:0
+msgid "That could not be done. Speak to HR and they will sort it out."
+msgstr "Hal itu tidak dapat dilakukan. Bicaralah dengan HR dan mereka akan menyelesaikannya."
+
+#. module: pb_offboarding
+#. odoo-python
+#: code:addons/pb_offboarding/controllers/portal.py:0
+msgid "That could not be saved. Try again in a moment, or speak to HR."
+msgstr "Itu tidak dapat diselamatkan. Coba lagi sebentar lagi, atau bicaralah dengan HR."
+
+#. module: pb_offboarding
+#. odoo-python
+#: code:addons/pb_offboarding/controllers/portal.py:0
+msgid "That is done — thank you."
+msgstr "Selesai — terima kasih."
+
+#. module: pb_offboarding
+#: model_terms:ir.ui.view,arch_db:pb_offboarding.portal_my_resignation
+msgid "The"
+msgstr "Itu"
+
+#. module: pb_offboarding
+#: model_terms:ir.ui.view,arch_db:pb_offboarding.portal_my_resignation
+msgid "The last working day you would like"
+msgstr "Hari kerja terakhir yang Anda inginkan"
+
+#. module: pb_offboarding
+#: model_terms:ir.ui.view,arch_db:pb_offboarding.portal_my_resignation
+msgid "The ones marked <strong>yours</strong> are for you. The rest are\n              here so you know what is happening."
+msgstr "Yang ditandai <strong>milikmu</strong> adalah untukmu. Sisanya ada di sini sehingga Anda tahu apa yang terjadi."
+
+#. module: pb_offboarding
+#: model_terms:ir.ui.view,arch_db:pb_offboarding.portal_my_resignation
+msgid "These have to come back before your final settlement can be paid.\n              Hand them to your manager or to IT and they will sign them off."
+msgstr "Ini harus dikembalikan sebelum penyelesaian akhir Anda dapat dibayar. Serahkan kepada manajer Anda atau ke TI dan mereka akan menandatanganinya."
+
+#. module: pb_offboarding
+#: model_terms:ir.ui.view,arch_db:pb_offboarding.portal_my_resignation
+msgid "Things of ours you still have"
+msgstr "Barang milik kami masih kamu miliki"
+
+#. module: pb_offboarding
+#: model_terms:ir.ui.view,arch_db:pb_offboarding.portal_my_resignation
+msgid "This has been agreed, so it can no longer be taken back here.\n              If something has changed, speak to HR."
+msgstr "Ini sudah disepakati, jadi tidak bisa dibawa kembali ke sini. Jika ada sesuatu yang berubah, bicaralah dengan HR."
+
+#. module: pb_offboarding
+#: model_terms:ir.ui.view,arch_db:pb_offboarding.portal_my_resignation
+msgid "Today is your last day"
+msgstr "Hari ini adalah hari terakhirmu"
+
+#. module: pb_offboarding
+#: model_terms:ir.ui.view,arch_db:pb_offboarding.portal_my_resignation
+msgid "Tomorrow is your last day"
+msgstr "Besok adalah hari terakhirmu"
+
+#. module: pb_offboarding
+#: model_terms:ir.ui.view,arch_db:pb_offboarding.portal_my_resignation
+msgid "What happened last time"
+msgstr "Apa yang terjadi terakhir kali"
+
+#. module: pb_offboarding
+#: model_terms:ir.ui.view,arch_db:pb_offboarding.portal_my_resignation
+msgid "Where it is up to"
+msgstr "Dimana terserah"
+
+#. module: pb_offboarding
+#: model_terms:ir.ui.view,arch_db:pb_offboarding.portal_my_resignation
+msgid "Why you are leaving"
+msgstr "Mengapa kamu pergi"
+
+#. module: pb_offboarding
+#. odoo-python
+#: code:addons/pb_offboarding/controllers/portal.py:0
+msgid "With HR"
+msgstr "Di bagian SDM"
+
+#. module: pb_offboarding
+#. odoo-python
+#: code:addons/pb_offboarding/controllers/portal.py:0
+msgid "With your manager"
+msgstr "Menunggu manajer Anda"
+
+#. module: pb_offboarding
+#. odoo-python
+#: code:addons/pb_offboarding/controllers/portal.py:0
+msgid "Write a line about why you are leaving — your manager and HR will read it."
+msgstr "Tuliskan alasan Anda keluar — manajer dan HR Anda akan membacanya."
+
+#. module: pb_offboarding
+#. odoo-python
+#: code:addons/pb_offboarding/controllers/portal.py:0
+msgid "Written"
+msgstr "Dicatat"
+
+#. module: pb_offboarding
+#. odoo-python
+#: code:addons/pb_offboarding/controllers/portal.py:0
+msgid "You already have a resignation on file. Take that one back first if you want to change it."
+msgstr "Anda sudah memiliki berkas pengunduran diri. Ambil kembali yang itu dulu jika Anda ingin mengubahnya."
+
+#. module: pb_offboarding
+#: model_terms:ir.ui.view,arch_db:pb_offboarding.portal_my_resignation
+msgid "You handed in a resignation"
+msgstr "Anda menyerahkan pengunduran diri"
+
+#. module: pb_offboarding
+#: model_terms:ir.ui.view,arch_db:pb_offboarding.portal_my_resignation
+msgid "You have answered it — thank you. It is read, and it does change\n                things."
+msgstr "Anda telah menjawabnya — terima kasih. Itu dibaca, dan itu mengubah banyak hal."
+
+#. module: pb_offboarding
+#: model_terms:ir.ui.view,arch_db:pb_offboarding.portal_my_resignation
+msgid "Your last day is in"
+msgstr "Hari terakhirmu telah tiba"
+
+#. module: pb_offboarding
+#. odoo-python
+#: code:addons/pb_offboarding/controllers/portal.py:0
+msgid "Your last working day has to be in the future. Pick a later date."
+msgstr "Hari kerja terakhir Anda harus di masa depan. Pilih tanggal berikutnya."
+
+#. module: pb_offboarding
+#: model_terms:ir.ui.view,arch_db:pb_offboarding.portal_my_resignation
+msgid "Your manager and HR are emailed as soon as you send this. You\n                can take it back at any point until HR agrees it."
+msgstr "Manajer dan SDM Anda akan dikirimi email segera setelah Anda mengirimkan ini. Anda dapat mengambilnya kembali kapan saja sampai HR menyetujuinya."
+
+#. module: pb_offboarding
+#: model_terms:ir.ui.view,arch_db:pb_offboarding.portal_my_resignation
+msgid "Your manager has it. Nothing has changed on your record yet."
+msgstr "Manajer Anda memilikinya. Belum ada yang berubah pada catatan Anda."
+
+#. module: pb_offboarding
+#: model_terms:ir.ui.view,arch_db:pb_offboarding.portal_my_resignation
+msgid "Your manager has seen it and HR is looking at it now.\n                  Nothing has changed on your record yet."
+msgstr "Manajer Anda telah melihatnya dan HR sedang melihatnya sekarang. Belum ada yang berubah pada catatan Anda."
+
+#. module: pb_offboarding
+#: model_terms:ir.ui.view,arch_db:pb_offboarding.portal_my_resignation
+msgid "Your notice is with us"
+msgstr "Pemberitahuan Anda ada pada kami"
+
+#. module: pb_offboarding
+#: model_terms:ir.ui.view,arch_db:pb_offboarding.portal_my_resignation
+msgid "and it is now"
+msgstr "dan sekarang"
+
+#. module: pb_offboarding
+#: model_terms:ir.ui.view,arch_db:pb_offboarding.portal_my_resignation
+msgid "by"
+msgstr "oleh"
+
+#. module: pb_offboarding
+#: model_terms:ir.ui.view,arch_db:pb_offboarding.portal_my_resignation
+msgid "days"
+msgstr "hari"
+
+#. module: pb_offboarding
+#: model_terms:ir.ui.view,arch_db:pb_offboarding.portal_my_resignation
+msgid "not accepted"
+msgstr "tidak diterima"
+
+#. module: pb_offboarding
+#: model_terms:ir.ui.view,arch_db:pb_offboarding.portal_my_resignation
+msgid "on"
+msgstr "pada"
+
+#. module: pb_offboarding
+#: model_terms:ir.ui.view,arch_db:pb_offboarding.portal_my_resignation
+msgid "policy applies to you,\n                    so"
+msgstr "kebijakan berlaku untuk Anda, jadi"
+
+#. module: pb_offboarding
+#: model_terms:ir.ui.view,arch_db:pb_offboarding.portal_my_resignation
+msgid "taken back"
+msgstr "diambil kembali"
+
+#. module: pb_offboarding
+#: model_terms:ir.ui.view,arch_db:pb_offboarding.portal_my_resignation
+msgid "the earliest last working day is"
+msgstr "hari kerja terakhir yang paling awal adalah"
+
+#. module: pb_offboarding
+#: model_terms:ir.ui.view,arch_db:pb_offboarding.portal_my_resignation
+msgid "yours"
+msgstr "milikmu"
+
+#. module: pb_offboarding
+#: model:pb.notice.policy,name:pb_offboarding.notice_policy_default
+msgid "Everywhere else"
+msgstr "Wilayah lainnya"

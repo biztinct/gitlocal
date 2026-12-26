@@ -1,0 +1,627 @@
+# Payobook translations
+msgid ""
+msgstr ""
+"Project-Id-Version: Payobook 19.0\n"
+"Language: vi_VN\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=1; plural=0;\n"
+
+#. module: pb_me_attendance_review
+#. odoo-python
+#: code:addons/pb_me_attendance_review/review.py:0
+msgid "%s already has leave at this time."
+msgstr "%s đã có đơn nghỉ vào thời gian này."
+
+#. module: pb_me_attendance_review
+#. odoo-python
+#: code:addons/pb_me_attendance_review/review.py:0
+msgid "%s already has leave on this day."
+msgstr "%s đã có đơn nghỉ vào ngày này."
+
+#. module: pb_me_attendance_review
+#. odoo-python
+#: code:addons/pb_me_attendance_review/review.py:0
+msgid "%s does not have enough hours of this kind left. Choose less time or another kind."
+msgstr "%s không còn đủ giờ nghỉ loại này. Hãy chọn ít thời gian hơn hoặc loại khác."
+
+#. module: pb_me_attendance_review
+#. odoo-python
+#: code:addons/pb_me_attendance_review/review.py:0
+msgid "%s does not have enough leave of this kind left. Choose less time or another kind."
+msgstr "%s không còn đủ ngày nghỉ loại này. Hãy chọn ít thời gian hơn hoặc loại khác."
+
+#. module: pb_me_attendance_review
+#. odoo-python
+#: code:addons/pb_me_attendance_review/review.py:0
+msgid "%s has no hours left of this kind. Choose another kind."
+msgstr "%s đã hết giờ nghỉ loại này. Hãy chọn loại khác."
+
+#. module: pb_me_attendance_review
+#. odoo-python
+#: code:addons/pb_me_attendance_review/review.py:0
+msgid "%s has no days left of this kind. Choose another kind."
+msgstr "%s đã hết ngày nghỉ loại này. Hãy chọn loại khác."
+
+#. module: pb_me_attendance_review
+#. odoo-python
+#: code:addons/pb_me_attendance_review/review.py:0
+msgid "%s is not due to work at this time in their work calendar, so no leave can be counted. Ask HR."
+msgstr "Theo lịch làm việc, %s không phải làm vào thời gian này, nên không thể tính ngày nghỉ. Hãy hỏi bộ phận nhân sự."
+
+#. module: pb_me_attendance_review
+#. odoo-python
+#: code:addons/pb_me_attendance_review/review.py:0
+msgid "%s is not due to work on this day in their work calendar, so no leave can be counted. Ask HR."
+msgstr "Theo lịch làm việc, %s không phải làm vào ngày này, nên không thể tính ngày nghỉ. Hãy hỏi bộ phận nhân sự."
+
+#. module: pb_me_attendance_review
+#. odoo-python
+#: code:addons/pb_me_attendance_review/day_changes.py:0
+msgid "A clock change affects this shift."
+msgstr "Việc đổi giờ theo múi giờ ảnh hưởng đến ca này."
+
+#. module: pb_me_attendance_review
+#. odoo-python
+#: code:addons/pb_me_attendance_review/review.py:0
+msgid "A clock change affects this time. Check the roster."
+msgstr "Việc đổi giờ theo múi giờ ảnh hưởng đến mốc giờ này. Hãy kiểm tra lịch làm việc."
+
+#. module: pb_me_attendance_review
+#. odoo-python
+#: code:addons/pb_me_attendance_review/review.py:0
+msgid "A different reviewer must check the original correction."
+msgstr "Một người đánh giá khác phải kiểm tra bản sửa lỗi ban đầu."
+
+#. module: pb_me_attendance_review
+#. odoo-python
+#: code:addons/pb_me_attendance_review/review.py:0
+msgid "A leave request for this day is already waiting for a decision."
+msgstr "Đơn nghỉ cho ngày này đang chờ quyết định."
+
+#. module: pb_me_attendance_review
+#. odoo-python
+#: code:addons/pb_me_attendance_review/review.py:0
+msgid "A time correction is waiting for this day."
+msgstr "Đang có một yêu cầu sửa giờ chờ duyệt cho ngày này."
+
+#. module: pb_me_attendance_review
+#. odoo-python
+#: code:addons/pb_me_attendance_review/review.py:0
+msgid "Activate work rules before changing overtime."
+msgstr "Kích hoạt nội quy làm việc trước khi thay đổi giờ làm thêm."
+
+#. module: pb_me_attendance_review
+#. odoo-python
+#: code:addons/pb_me_attendance_review/review.py:0
+msgid "Add a short reason before continuing."
+msgstr "Thêm một lý do ngắn trước khi tiếp tục."
+
+#. module: pb_me_attendance_review
+#. odoo-python
+#: code:addons/pb_me_attendance_review/review.py:0
+msgid "Add a short reason."
+msgstr "Thêm một lý do ngắn gọn."
+
+#. module: pb_me_attendance_review
+#. odoo-python
+#: code:addons/pb_me_attendance_review/day_changes.py:0
+msgid "Already assigned"
+msgstr "Đã được chỉ định"
+
+#. module: pb_me_attendance_review
+#. odoo-python
+#: code:addons/pb_me_attendance_review/review.py:0
+msgid "Already sent for review."
+msgstr "Đã gửi để xem xét."
+
+#. module: pb_me_attendance_review
+#. odoo-python
+#: code:addons/pb_me_attendance_review/day_changes.py:0
+msgid "An attendance manager must check this request."
+msgstr "Người quản lý chấm công phải kiểm tra yêu cầu này."
+
+#. module: pb_me_attendance_review
+#. odoo-python
+#: code:addons/pb_me_attendance_review/review.py:0
+msgid "Another correction exists for this day."
+msgstr "Một sự điều chỉnh khác tồn tại cho ngày này."
+
+#. module: pb_me_attendance_review
+#. odoo-python
+#: code:addons/pb_me_attendance_review/review.py:0
+msgid "Ask your administrator for team access."
+msgstr "Yêu cầu quản trị viên của bạn cấp quyền truy cập vào nhóm."
+
+#. module: pb_me_attendance_review
+#. odoo-python
+#: code:addons/pb_me_attendance_review/day_changes.py:0
+msgid "Assign and publish a shift first"
+msgstr "Hãy xếp và công bố ca trước"
+
+#. module: pb_me_attendance_review
+#: model_terms:ir.ui.view,arch_db:pb_me_attendance_review.admin_link
+#: model_terms:ir.ui.view,arch_db:pb_me_attendance_review.team_link
+msgid "Attendance review"
+msgstr "Duyệt chấm công"
+
+#. module: pb_me_attendance_review
+#. odoo-python
+#: code:addons/pb_me_attendance_review/day_changes.py:0
+msgid "Before joining"
+msgstr "Trước khi tham gia"
+
+#. module: pb_me_attendance_review
+#. odoo-python
+#: code:addons/pb_me_attendance_review/review.py:0
+msgid "Check both times. They must fit this shift and finish before the next shift."
+msgstr "Kiểm tra cả hai mốc giờ. Giờ làm phải phù hợp với ca này và kết thúc trước ca tiếp theo."
+
+#. module: pb_me_attendance_review
+#. odoo-python
+#: code:addons/pb_me_attendance_review/day_changes.py:0
+msgid "Check leave first"
+msgstr "Kiểm tra nghỉ phép trước"
+
+#. module: pb_me_attendance_review
+#. odoo-python
+#: code:addons/pb_me_attendance_review/day_changes.py:0
+msgid "Check overtime first"
+msgstr "Kiểm tra làm thêm giờ trước"
+
+#. module: pb_me_attendance_review
+#. odoo-python
+#: code:addons/pb_me_attendance_review/review.py:0
+msgid "Check that the shift has finished."
+msgstr "Kiểm tra xem ca làm việc đã kết thúc chưa."
+
+#. module: pb_me_attendance_review
+#. odoo-python
+#: code:addons/pb_me_attendance_review/review.py:0
+msgid "Check the agreed overtime before sending."
+msgstr "Kiểm tra thời gian làm thêm đã thỏa thuận trước khi gửi."
+
+#. module: pb_me_attendance_review
+#. odoo-python
+#: code:addons/pb_me_attendance_review/day_changes.py:0
+msgid "Check the attendance rules"
+msgstr "Kiểm tra quy định chấm công"
+
+#. module: pb_me_attendance_review
+#. odoo-python
+#: code:addons/pb_me_attendance_review/day_changes.py:0
+msgid "Check the date."
+msgstr "Kiểm tra ngày."
+
+#. module: pb_me_attendance_review
+#. odoo-python
+#: code:addons/pb_me_attendance_review/portal.py:0
+msgid "Check the dates, shift and times, then try again."
+msgstr "Hãy kiểm tra ngày, ca và thời gian, sau đó thử lại."
+
+#. module: pb_me_attendance_review
+#. odoo-python
+#: code:addons/pb_me_attendance_review/day_changes.py:0
+msgid "Check the existing correction"
+msgstr "Kiểm tra sự điều chỉnh hiện có"
+
+#. module: pb_me_attendance_review
+#. odoo-python
+#: code:addons/pb_me_attendance_review/day_changes.py:0
+msgid "Check the finish time and next day option."
+msgstr "Kiểm tra thời gian kết thúc và tùy chọn ngày hôm sau."
+
+#. module: pb_me_attendance_review
+#. odoo-python
+#: code:addons/pb_me_attendance_review/review.py:0
+msgid "Check the overtime minutes and enter the agreed amount."
+msgstr "Kiểm tra số phút làm thêm và nhập số tiền đã thỏa thuận."
+
+#. module: pb_me_attendance_review
+#. odoo-python
+#: code:addons/pb_me_attendance_review/day_changes.py:0
+msgid "Check the pending request first"
+msgstr "Trước tiên hãy kiểm tra yêu cầu đang chờ xử lý"
+
+#. module: pb_me_attendance_review
+#. odoo-python
+#: code:addons/pb_me_attendance_review/review.py:0
+msgid "Check the punches before continuing."
+msgstr "Kiểm tra các lượt chấm công trước khi tiếp tục."
+
+#. module: pb_me_attendance_review
+#. odoo-python
+#: code:addons/pb_me_attendance_review/review.py:0
+msgid "Check the selected action."
+msgstr "Kiểm tra hành động đã chọn."
+
+#. module: pb_me_attendance_review
+#. odoo-python
+#: code:addons/pb_me_attendance_review/review.py:0
+msgid "Choose a kind of leave."
+msgstr "Chọn một loại nghỉ."
+
+#. module: pb_me_attendance_review
+#. odoo-python
+#: code:addons/pb_me_attendance_review/review.py:0
+msgid "Choose a shift covered by the attendance rules."
+msgstr "Chọn một ca làm việc tuân theo các quy tắc chấm công."
+
+#. module: pb_me_attendance_review
+#. odoo-python
+#: code:addons/pb_me_attendance_review/day_changes.py:0
+msgid "Choose a shift from this person’s attendance rules."
+msgstr "Chọn ca theo quy định chấm công của nhân viên này."
+
+#. module: pb_me_attendance_review
+#. odoo-python
+#: code:addons/pb_me_attendance_review/review.py:0
+msgid "Choose a start time and an end time. The end must be after the start."
+msgstr "Chọn giờ bắt đầu và giờ kết thúc. Giờ kết thúc phải sau giờ bắt đầu."
+
+#. module: pb_me_attendance_review
+#. odoo-python
+#: code:addons/pb_me_attendance_review/day_changes.py:0
+msgid "Choose someone on your team."
+msgstr "Chọn một người nào đó trong nhóm của bạn."
+
+#. module: pb_me_attendance_review
+#. odoo-python
+#: code:addons/pb_me_attendance_review/review.py:0
+msgid "Choose times inside the planned shift."
+msgstr "Chọn giờ nằm trong ca đã xếp."
+
+#. module: pb_me_attendance_review
+#. odoo-python
+#: code:addons/pb_me_attendance_review/day_changes.py:0
+msgid "Choose today or a future day to change automatic shifts."
+msgstr "Chọn hôm nay hoặc một ngày trong tương lai để thay đổi ca tự động."
+
+#. module: pb_me_attendance_review
+#. odoo-python
+#: code:addons/pb_me_attendance_review/review.py:0
+msgid "Choose up to 20 shifts."
+msgstr "Chọn tối đa 20 ca."
+
+#. module: pb_me_attendance_review
+#. odoo-python
+#: code:addons/pb_me_attendance_review/day_changes.py:0
+msgid "Choose up to 93 days."
+msgstr "Chọn tối đa 93 ngày."
+
+#. module: pb_me_attendance_review
+#. odoo-python
+#: code:addons/pb_me_attendance_review/day_changes.py:0
+msgid "Choose which part of the day is leave."
+msgstr "Chọn phần nào trong ngày được nghỉ phép."
+
+#. module: pb_me_attendance_review
+#. odoo-python
+#: code:addons/pb_me_attendance_review/review.py:0
+msgid "Choose which part of the day."
+msgstr "Chọn phần nào trong ngày."
+
+#. module: pb_me_attendance_review
+#. odoo-python
+#: code:addons/pb_me_attendance_review/day_changes.py:0
+msgid "Clock records or hours exist"
+msgstr "Đã có dữ liệu chấm công hoặc giờ làm"
+
+#. module: pb_me_attendance_review
+#. odoo-python
+#: code:addons/pb_me_attendance_review/day_changes.py:0
+msgid "Completed or more than one shift"
+msgstr "Đã hoàn thành hoặc nhiều hơn một ca"
+
+#. module: pb_me_attendance_review
+#. odoo-python
+#: code:addons/pb_me_attendance_review/day_changes.py:0
+#: code:addons/pb_me_attendance_review/review.py:0
+msgid "Enter a reason in 500 characters or fewer."
+msgstr "Nhập lý do có độ dài 500 ký tự trở xuống."
+
+#. module: pb_me_attendance_review
+#. odoo-python
+#: code:addons/pb_me_attendance_review/review.py:0
+msgid "Enter overtime in minutes."
+msgstr "Nhập thời gian làm thêm tính bằng phút."
+
+#. module: pb_me_attendance_review
+#. odoo-python
+#: code:addons/pb_me_attendance_review/day_changes.py:0
+msgid "Existing hours could not be updated. Check this shift separately."
+msgstr "Không thể cập nhật giờ hiện tại. Kiểm tra ca này một cách riêng biệt."
+
+#. module: pb_me_attendance_review
+#. odoo-python
+#: code:addons/pb_me_attendance_review/day_changes.py:0
+msgid "Follow the approval process first."
+msgstr "Thực hiện theo quá trình phê duyệt đầu tiên."
+
+#. module: pb_me_attendance_review
+#. odoo-python
+#: code:addons/pb_me_attendance_review/review.py:0
+msgid "Keep the note to 300 characters or fewer."
+msgstr "Ghi chú tối đa 300 ký tự."
+
+#. module: pb_me_attendance_review
+#: model_terms:ir.ui.view,arch_db:pb_me_attendance_review.review
+msgid "Loading attendance…"
+msgstr "Đang tải dữ liệu chấm công…"
+
+#. module: pb_me_attendance_review
+#. odoo-python
+#: code:addons/pb_me_attendance_review/review.py:0
+msgid "Marked as leave by %s from Attendance review."
+msgstr "Được %s đánh dấu là nghỉ phép từ đánh giá Chấm công."
+
+#. module: pb_me_attendance_review
+#. odoo-python
+#: code:addons/pb_me_attendance_review/review.py:0
+msgid "Marked as leave from Attendance review. This counts as the manager approval."
+msgstr "Được đánh dấu là nghỉ phép từ đánh giá Chấm công. Điều này được coi là sự chấp thuận của người quản lý."
+
+#. module: pb_me_attendance_review
+#. odoo-python
+#: code:addons/pb_me_attendance_review/review.py:0
+msgid "New information arrived. Return this correction and check the times again."
+msgstr "Thông tin mới đã đến. Trả lại sự điều chỉnh này và kiểm tra lại thời gian."
+
+#. module: pb_me_attendance_review
+#. odoo-python
+#: code:addons/pb_me_attendance_review/day_changes.py:0
+msgid "No automatic shift"
+msgstr "Không có ca tự động"
+
+#. module: pb_me_attendance_review
+#. odoo-python
+#: code:addons/pb_me_attendance_review/day_changes.py:0
+msgid "No days can change. Check the reason shown in the preview."
+msgstr "Không có ngày nào có thể thay đổi. Kiểm tra lý do hiển thị trong bản xem trước."
+
+#. module: pb_me_attendance_review
+#. odoo-python
+#: code:addons/pb_me_attendance_review/day_changes.py:0
+msgid "No shift"
+msgstr "Không có ca"
+
+#. module: pb_me_attendance_review
+#. odoo-python
+#: code:addons/pb_me_attendance_review/review.py:0
+msgid "Nobody is set up to approve this leave yet. Ask the person who looks after approvals to fix it."
+msgstr "Chưa có ai được cài đặt để duyệt đơn nghỉ này. Hãy nhờ người phụ trách phê duyệt sửa lại."
+
+#. module: pb_me_attendance_review
+#. odoo-python
+#: code:addons/pb_me_attendance_review/review.py:0
+msgid "Only team managers can review attendance."
+msgstr "Chỉ quản lý nhóm mới có thể duyệt chấm công."
+
+#. module: pb_me_attendance_review
+#. odoo-python
+#: code:addons/pb_me_attendance_review/day_changes.py:0
+msgid "Overlaps another shift"
+msgstr "Trùng với ca khác"
+
+#. module: pb_me_attendance_review
+#. odoo-python
+#: code:addons/pb_me_attendance_review/review.py:0
+msgid "Overtime cannot exceed the extra time worked."
+msgstr "Làm thêm giờ không được vượt quá thời gian làm thêm."
+
+#. module: pb_me_attendance_review
+#. odoo-python
+#: code:addons/pb_me_attendance_review/review.py:0
+msgid "Overtime is already with an approver or approved. Return it to draft first."
+msgstr "Làm thêm giờ đã có người phê duyệt hoặc phê duyệt. Đưa nó về bản nháp trước."
+
+#. module: pb_me_attendance_review
+#. odoo-python
+#: code:addons/pb_me_attendance_review/day_changes.py:0
+msgid "Overtime is waiting for approval or approved."
+msgstr "Làm thêm giờ đang chờ phê duyệt hoặc phê duyệt."
+
+#. module: pb_me_attendance_review
+#. odoo-python
+#: code:addons/pb_me_attendance_review/review.py:0
+msgid "Publish the roster first."
+msgstr "Hãy công bố lịch làm việc trước."
+
+#. module: pb_me_attendance_review
+#. odoo-python
+#: code:addons/pb_me_attendance_review/review.py:0
+msgid "Reopen the reviewed day first."
+msgstr "Mở lại ngày xem xét đầu tiên."
+
+#. module: pb_me_attendance_review
+#. odoo-python
+#: code:addons/pb_me_attendance_review/review.py:0
+msgid "Requested overtime (minutes)"
+msgstr "Yêu cầu làm thêm giờ (phút)"
+
+#. module: pb_me_attendance_review
+#. odoo-python
+#: code:addons/pb_me_attendance_review/day_changes.py:0
+msgid "Rest day, holiday or manually assigned shift"
+msgstr "Ngày nghỉ, ngày lễ hoặc ca được phân công thủ công"
+
+#. module: pb_me_attendance_review
+#. odoo-python
+#: code:addons/pb_me_attendance_review/review.py:0
+msgid "Return the suggestion and check the latest times first."
+msgstr "Trả lại đề xuất và kiểm tra thời gian mới nhất trước tiên."
+
+#. module: pb_me_attendance_review
+#. odoo-python
+#: code:addons/pb_me_attendance_review/review.py:0
+msgid "Return this correction and check the original times."
+msgstr "Trả lại sự điều chỉnh này và kiểm tra thời gian ban đầu."
+
+#. module: pb_me_attendance_review
+#. odoo-python
+#: code:addons/pb_me_attendance_review/review.py:0
+msgid "Review changes to times or shifts one day at a time."
+msgstr "Xem lại các thay đổi về thời gian hoặc ca làm việc mỗi ngày một lần."
+
+#. module: pb_me_attendance_review
+#. odoo-python
+#: code:addons/pb_me_attendance_review/review.py:0
+msgid "Review this day on its own."
+msgstr "Hãy tự mình xem xét lại ngày này."
+
+#. module: pb_me_attendance_review
+#. odoo-python
+#: code:addons/pb_me_attendance_review/day_changes.py:0
+msgid "Set up the working calendar first"
+msgstr "Thiết lập lịch làm việc trước"
+
+#. module: pb_me_attendance_review
+#. odoo-python
+#: code:addons/pb_me_attendance_review/review.py:0
+msgid "The clock records changed. Return this request from Approvals."
+msgstr "Dữ liệu chấm công đã thay đổi. Hãy trả lại yêu cầu này trong mục Phê duyệt."
+
+#. module: pb_me_attendance_review
+#. odoo-python
+#: code:addons/pb_me_attendance_review/day_changes.py:0
+msgid "The day changed. Check the latest times and preview again."
+msgstr "Ngày đã thay đổi. Kiểm tra thời gian mới nhất và xem trước một lần nữa."
+
+#. module: pb_me_attendance_review
+#. odoo-python
+#: code:addons/pb_me_attendance_review/day_changes.py:0
+msgid "The roster changed. Open the day again."
+msgstr "Lịch làm việc đã thay đổi. Hãy mở lại ngày này."
+
+#. module: pb_me_attendance_review
+#. odoo-python
+#: code:addons/pb_me_attendance_review/review.py:0
+msgid "These hours fall on two dates on the clock %s works by. Ask HR to enter this leave."
+msgstr "Các giờ này rơi vào hai ngày theo múi giờ làm việc của %s. Hãy nhờ bộ phận nhân sự nhập đơn nghỉ này."
+
+#. module: pb_me_attendance_review
+#. odoo-python
+#: code:addons/pb_me_attendance_review/day_changes.py:0
+msgid "These times already match the punches."
+msgstr "Các mốc giờ này đã khớp với giờ chấm công."
+
+#. module: pb_me_attendance_review
+#. odoo-python
+#: code:addons/pb_me_attendance_review/day_changes.py:0
+msgid "This day already has hours. Wait for the shift to finish."
+msgstr "Ngày này đã có giờ rồi. Đợi ca làm việc kết thúc."
+
+#. module: pb_me_attendance_review
+#. odoo-python
+#: code:addons/pb_me_attendance_review/review.py:0
+msgid "This day changed. Refresh the list and check again."
+msgstr "Ngày này đã thay đổi. Hãy tải lại danh sách và kiểm tra lại."
+
+#. module: pb_me_attendance_review
+#. odoo-python
+#: code:addons/pb_me_attendance_review/review.py:0
+msgid "This day has clock records, so it cannot be marked as leave."
+msgstr "Ngày này có giờ chấm công, nên không thể đánh dấu nghỉ."
+
+#. module: pb_me_attendance_review
+#. odoo-python
+#: code:addons/pb_me_attendance_review/review.py:0
+msgid "This day is already reviewed. Reopen it first."
+msgstr "Ngày này đã được xem. Hãy mở lại trước."
+
+#. module: pb_me_attendance_review
+#. odoo-python
+#: code:addons/pb_me_attendance_review/review.py:0
+msgid "This day is already waiting for a decision."
+msgstr "Ngày này đang chờ quyết định."
+
+#. module: pb_me_attendance_review
+#. odoo-python
+#: code:addons/pb_me_attendance_review/review.py:0
+msgid "This day is before %s joined, so it cannot be marked as leave."
+msgstr "Ngày này là trước khi %s vào làm, nên không thể đánh dấu nghỉ."
+
+#. module: pb_me_attendance_review
+#. odoo-python
+#: code:addons/pb_me_attendance_review/review.py:0
+msgid "This day is closed or its attendance rules are inactive."
+msgstr "Ngày này đã chốt hoặc quy định chấm công không còn hiệu lực."
+
+#. module: pb_me_attendance_review
+#. odoo-python
+#: code:addons/pb_me_attendance_review/review.py:0
+msgid "This day is closed or locked, so it cannot be marked as leave here."
+msgstr "Ngày này đã đóng hoặc đã khóa, nên không thể đánh dấu nghỉ ở đây."
+
+#. module: pb_me_attendance_review
+#. odoo-python
+#: code:addons/pb_me_attendance_review/review.py:0
+msgid "This day is outside your team."
+msgstr "Ngày này nằm ngoài nhóm của bạn."
+
+#. module: pb_me_attendance_review
+#. odoo-python
+#: code:addons/pb_me_attendance_review/review.py:0
+msgid "This day no longer needs review. Refresh your list."
+msgstr "Ngày này không còn cần phải xem xét. Làm mới danh sách của bạn."
+
+#. module: pb_me_attendance_review
+#. odoo-python
+#: code:addons/pb_me_attendance_review/review.py:0
+msgid "This kind of leave is counted in hours. Choose the start and end time."
+msgstr "Loại nghỉ này tính theo giờ. Hãy chọn giờ bắt đầu và giờ kết thúc."
+
+#. module: pb_me_attendance_review
+#. odoo-python
+#: code:addons/pb_me_attendance_review/review.py:0
+msgid "This kind of leave is for a whole day, a morning or an afternoon."
+msgstr "Loại nghỉ này dành cho cả ngày, buổi sáng hoặc buổi chiều."
+
+#. module: pb_me_attendance_review
+#. odoo-python
+#: code:addons/pb_me_attendance_review/review.py:0
+msgid "This kind of leave is for whole days only."
+msgstr "Loại nghỉ này chỉ dành cho cả ngày."
+
+#. module: pb_me_attendance_review
+#. odoo-python
+#: code:addons/pb_me_attendance_review/review.py:0
+msgid "This leave request could not be made. Ask HR to enter it."
+msgstr "Không thể tạo đơn nghỉ này. Hãy nhờ bộ phận nhân sự nhập."
+
+#. module: pb_me_attendance_review
+#. odoo-python
+#: code:addons/pb_me_attendance_review/review.py:0
+msgid "This proposal has changed."
+msgstr "Đề xuất này đã thay đổi."
+
+#. module: pb_me_attendance_review
+#. odoo-python
+#: code:addons/pb_me_attendance_review/day_changes.py:0
+msgid "This request has changed. Open the day again."
+msgstr "Yêu cầu này đã thay đổi. Mở ngày lại."
+
+#. module: pb_me_attendance_review
+#. odoo-python
+#: code:addons/pb_me_attendance_review/review.py:0
+msgid "This shift passes midnight. Only the hours before midnight can be sent from here. Ask HR for the rest."
+msgstr "Ca này qua nửa đêm. Ở đây chỉ gửi được các giờ trước nửa đêm. Hãy hỏi bộ phận nhân sự cho phần còn lại."
+
+#. module: pb_me_attendance_review
+#. odoo-python
+#: code:addons/pb_me_attendance_review/review.py:0
+msgid "Use quarter hours, for example 13:00 or 13:15."
+msgstr "Hãy dùng mốc 15 phút, ví dụ 13:00 hoặc 13:15."
+
+#. module: pb_me_attendance_review
+#. odoo-python
+#: code:addons/pb_me_attendance_review/portal.py:0
+msgid "You cannot review this day. Refresh your list."
+msgstr "Bạn không thể xem lại ngày này. Làm mới danh sách của bạn."
+
+#. module: pb_me_attendance_review
+#. odoo-python
+#: code:addons/pb_me_attendance_review/review.py:0
+msgid "Your approval rules do not let you approve leave that you send, and nobody else can approve this step. Ask the person who looks after approvals to add another approver."
+msgstr "Quy định phê duyệt không cho bạn tự duyệt đơn nghỉ do chính bạn gửi, và không có ai khác duyệt được bước này. Hãy nhờ người phụ trách phê duyệt thêm một người duyệt khác."

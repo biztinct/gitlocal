@@ -1,0 +1,2065 @@
+# Translation of Payobook.
+# This file contains the translation of the following modules:
+# 	* pb_attendance_policy
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: Payobook 19.0\n"
+"Report-Msgid-Bugs-To: \n"
+"Last-Translator: \n"
+"Language-Team: \n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: \n"
+"Language: vi_VN\n"
+"Plural-Forms: \n"
+
+#. module: pb_attendance_policy
+#. odoo-python
+#: code:addons/pb_attendance_policy/models/clock_payroll.py:0
+msgid "Clock hours outside a shift"
+msgstr "Giờ chấm công ngoài ca"
+
+#. module: pb_attendance_policy
+#. odoo-python
+#: code:addons/pb_attendance_policy/models/clock_payroll.py:0
+msgid "Clock number shared with someone else"
+msgstr "Mã chấm công trùng với người khác"
+
+#. module: pb_attendance_policy
+#. odoo-python
+#: code:addons/pb_attendance_policy/models/clock_payroll.py:0
+msgid "Night overtime has no pay column"
+msgstr "Làm thêm ban đêm chưa có cột lương"
+
+#. module: pb_attendance_policy
+#. odoo-python
+#: code:addons/pb_attendance_policy/models/clock_payroll.py:0
+msgid "No clock number"
+msgstr "Chưa có mã chấm công"
+
+#. module: pb_attendance_policy
+#. odoo-python
+#: code:addons/pb_attendance_policy/models/clock_payroll.py:0
+msgid "No shifts this month"
+msgstr "Không có ca trong tháng này"
+
+#. module: pb_attendance_policy
+#. odoo-python
+#: code:addons/pb_attendance_policy/models/clock_payroll.py:0
+msgid "Only one clock-in on a shift"
+msgstr "Ca chỉ có một lần chấm công"
+
+#. module: pb_attendance_policy
+#. odoo-python
+#: code:addons/pb_attendance_policy/models/clock_payroll.py:0
+msgid "Overtime waiting for a decision"
+msgstr "Giờ làm thêm đang chờ quyết định"
+
+#. module: pb_attendance_policy
+#. odoo-python
+#: code:addons/pb_attendance_policy/models/clock_payroll.py:0
+msgid "Overtime without a rate"
+msgstr "Giờ làm thêm chưa có mức trả"
+
+#. module: pb_attendance_policy
+#. odoo-python
+#: code:addons/pb_attendance_policy/models/clock_payroll.py:0
+msgid "Punches on a day with no shift"
+msgstr "Có chấm công vào ngày không có ca"
+
+#. module: pb_attendance_policy
+#. odoo-python
+#: code:addons/pb_attendance_policy/models/clock_payroll.py:0
+msgid "Shift changed since it was worked out"
+msgstr "Ca đã thay đổi sau khi được tính"
+
+#. module: pb_attendance_policy
+#. odoo-python
+#: code:addons/pb_attendance_policy/models/clock_payroll.py:0
+msgid "Shift not over yet"
+msgstr "Ca chưa kết thúc"
+
+#. module: pb_attendance_policy
+#. odoo-python
+#: code:addons/pb_attendance_policy/models/clock_payroll.py:0
+msgid "Shift not under confirmed late rules"
+msgstr "Ca chưa áp dụng quy tắc đi muộn đã xác nhận"
+
+#. module: pb_attendance_policy
+#. odoo-python
+#: code:addons/pb_attendance_policy/models/clock_payroll.py:0
+msgid "Shift not worked out yet"
+msgstr "Ca chưa được tính"
+
+#. module: pb_attendance_policy
+#. odoo-python
+#: code:addons/pb_attendance_policy/models/clock_payrun.py:0
+msgid "This pay period starts before and ends after the clock start date (%(day)s). Split it at that date."
+msgstr "Kỳ lương này bắt đầu trước và kết thúc sau ngày bắt đầu lấy giờ từ máy chấm công (%(day)s). Hãy tách kỳ tại ngày đó."
+
+#. module: pb_attendance_policy
+#. odoo-python
+#: code:addons/pb_attendance_policy/models/clock_payroll.py:0
+msgid "This pay run can't be worked out yet — %(n)s people need attention: %(what)s."
+msgstr "Chưa thể tính đợt trả lương này — %(n)s người cần xem lại: %(what)s."
+
+#. module: pb_attendance_policy
+#. odoo-python
+#: code:addons/pb_attendance_policy/models/clock_payroll.py:0
+msgid "Time off on a day with clock-ins"
+msgstr "Nghỉ phép vào ngày có chấm công"
+
+#. module: pb_attendance_policy
+#. odoo-python
+#: code:addons/pb_attendance_policy/models/clock_payroll.py:0
+msgid "Time off type not set as paid or unpaid"
+msgstr "Loại nghỉ phép chưa chọn có lương hay không lương"
+
+#. module: pb_attendance_policy
+#. odoo-python
+#: code:addons/pb_attendance_policy/models/clock_payroll.py:0
+msgid "Time off waiting for approval"
+msgstr "Nghỉ phép đang chờ duyệt"
+
+#. module: pb_attendance_policy
+#. odoo-python
+#: code:addons/pb_attendance_policy/models/policy.py:0
+msgid ""
+"Approved time off covers all the normal hours of this shift. Check the clock "
+"times."
+msgstr ""
+"Nghỉ phép đã duyệt chiếm hết giờ làm bình thường của ca này. Hãy kiểm tra "
+"giờ chấm công."
+
+#. module: pb_attendance_policy
+#. odoo-python
+#: code:addons/pb_attendance_policy/models/clock_payroll.py:0
+msgid "Leave changed after this day was closed"
+msgstr "Nghỉ phép thay đổi sau khi ngày này đã khóa"
+
+#. module: pb_attendance_policy
+#. odoo-python
+#: code:addons/pb_attendance_policy/models/clock_payroll.py:0
+msgid "Leave hours do not match the work calendar. Check this leave"
+msgstr "Số giờ nghỉ phép không khớp với lịch làm việc. Hãy kiểm tra đơn nghỉ này"
+
+#. module: pb_attendance_policy
+#. odoo-python
+#: code:addons/pb_attendance_policy/models/clock_payroll.py:0
+msgid "Leave is outside the shift worked. Check the shift for this day"
+msgstr "Nghỉ phép nằm ngoài ca đã làm. Hãy kiểm tra ca của ngày này"
+
+#. module: pb_attendance_policy
+#. odoo-javascript
+#: code:addons/pb_attendance_policy/static/src/xml/work_rules.xml:0
+msgid ". Past roster days are checked in the background."
+msgstr ". Những ngày trong lịch làm việc trước đây được kiểm tra ở chế độ nền."
+
+#. module: pb_attendance_policy
+#. odoo-javascript
+#: code:addons/pb_attendance_policy/static/src/xml/work_rules.xml:0
+msgid "0 means no minimum."
+msgstr "0 có nghĩa là không có mức tối thiểu."
+
+#. module: pb_attendance_policy
+#. odoo-python
+#: code:addons/pb_attendance_policy/models/work_rules.py:0
+msgid "A clock-change time needs HR review."
+msgstr "Thời gian thay đổi đồng hồ cần được nhân sự xem xét."
+
+#. module: pb_attendance_policy
+#. odoo-python
+#: code:addons/pb_attendance_policy/models/policy.py:0
+msgid "A draft policy with shift rules is required."
+msgstr "Cần có chính sách dự thảo với các quy tắc ca làm việc."
+
+#. module: pb_attendance_policy
+#. odoo-python
+#: code:addons/pb_attendance_policy/models/work_recalculation.py:0
+msgid "A newer rule version applies to this day."
+msgstr "Phiên bản quy tắc mới hơn sẽ được áp dụng cho ngày này."
+
+#. module: pb_attendance_policy
+#. odoo-python
+#: code:addons/pb_attendance_policy/models/work_recalculation.py:0
+msgid "A record needed for this day is missing or unavailable. Ask your administrator to check it, then try again."
+msgstr "Bản ghi cần thiết cho ngày này bị thiếu hoặc không có. Hãy yêu cầu quản trị viên của bạn kiểm tra rồi thử lại."
+
+#. module: pb_attendance_policy
+#. odoo-python
+#: code:addons/pb_attendance_policy/models/policy.py:0
+msgid "A roster with generated attendance must be retained for audit."
+msgstr "Một lịch làm việc có chấm công được tạo ra phải được giữ lại để kiểm tra."
+
+#. module: pb_attendance_policy
+#. odoo-python
+#: code:addons/pb_attendance_policy/models/policy.py:0
+msgid "A shift calculation changed or needs review. Recalculate it before approval."
+msgstr "Tính toán ca đã thay đổi hoặc cần xem lại. Tính toán lại trước khi phê duyệt."
+
+#. module: pb_attendance_policy
+#. odoo-python
+#: code:addons/pb_attendance_policy/models/work_recalculation.py:0
+msgid "Activate the attendance policy for this roster day, then try again."
+msgstr "Kích hoạt chính sách chấm công cho ngày trong lịch làm việc này, sau đó thử lại."
+
+#. module: pb_attendance_policy
+#. odoo-javascript
+#: code:addons/pb_attendance_policy/static/src/xml/work_rules.xml:0
+msgid "Actual early work only, up to this amount. Approval is still needed."
+msgstr "Chỉ làm việc sớm thực tế, tối đa số tiền này. Sự chấp thuận vẫn cần thiết."
+
+#. module: pb_attendance_policy
+#. odoo-javascript
+#: code:addons/pb_attendance_policy/static/src/xml/work_rules.xml:0
+msgid "Actual holiday work is paid separately at the configured overtime rate."
+msgstr "Công việc thực tế trong kỳ nghỉ được trả lương riêng theo mức lương làm thêm giờ đã định sẵn."
+
+#. module: pb_attendance_policy
+#. odoo-javascript
+#: code:addons/pb_attendance_policy/static/src/xml/work_rules.xml:0
+msgid "Actual hours in a full day"
+msgstr "Số giờ thực tế trong cả ngày"
+
+#. module: pb_attendance_policy
+#. odoo-javascript
+#: code:addons/pb_attendance_policy/static/src/xml/work_rules.xml:0
+msgid "Actual hours needed"
+msgstr "Số giờ thực tế cần thiết"
+
+#. module: pb_attendance_policy
+#. odoo-python
+#: code:addons/pb_attendance_policy/models/work_rules.py:0
+msgid "Add a short reason for the employee change."
+msgstr "Thêm một lý do ngắn gọn cho việc thay đổi nhân viên."
+
+#. module: pb_attendance_policy
+#. odoo-javascript
+#: code:addons/pb_attendance_policy/static/src/xml/work_rules.xml:0
+msgid "Add arrangement"
+msgstr "Thêm sự sắp xếp"
+
+#. module: pb_attendance_policy
+#. odoo-python
+#: code:addons/pb_attendance_policy/models/work_rules.py:0
+msgid "Add between one and 30 staff groups."
+msgstr "Thêm từ một đến 30 nhóm nhân viên."
+
+#. module: pb_attendance_policy
+#. odoo-javascript
+#: code:addons/pb_attendance_policy/static/src/xml/work_rules.xml:0
+msgid "Add breaks that may fall after normal hours. Only time inside the recorded attendance is deducted. A break already on the shift is counted once."
+msgstr "Thêm thời gian nghỉ có thể rơi vào sau giờ làm việc bình thường. Chỉ có thời gian trong số lần chấm công được ghi lại mới được khấu trừ. Thời gian nghỉ trong ca được tính một lần."
+
+#. module: pb_attendance_policy
+#. odoo-javascript
+#: code:addons/pb_attendance_policy/static/src/xml/work_rules.xml:0
+msgid "Add finish time"
+msgstr "Thêm thời gian kết thúc"
+
+#. module: pb_attendance_policy
+#. odoo-javascript
+#: code:addons/pb_attendance_policy/static/src/xml/work_rules.xml:0
+msgid "Add group"
+msgstr "Thêm nhóm điều kiện"
+
+#. module: pb_attendance_policy
+#. odoo-javascript
+#: code:addons/pb_attendance_policy/static/src/xml/work_rules.xml:0
+msgid "Add overtime break"
+msgstr "Thêm giờ nghỉ làm thêm"
+
+#. module: pb_attendance_policy
+#. odoo-javascript
+#: code:addons/pb_attendance_policy/static/src/js/work_rules.js:0
+msgid "After a daily total"
+msgstr "Sau tổng số hàng ngày"
+
+#. module: pb_attendance_policy
+#. odoo-javascript
+#: code:addons/pb_attendance_policy/static/src/js/work_rules.js:0
+msgid "After a weekly total"
+msgstr "Sau tổng số hàng tuần"
+
+#. module: pb_attendance_policy
+#. odoo-javascript
+#: code:addons/pb_attendance_policy/static/src/xml/work_rules.xml:0
+msgid "After the minimum is reached"
+msgstr "Sau khi đạt đến mức tối thiểu"
+
+#. module: pb_attendance_policy
+#. odoo-javascript
+#: code:addons/pb_attendance_policy/static/src/js/work_rules.js:0
+msgid "After the shift ends"
+msgstr "Sau khi ca làm việc kết thúc"
+
+#. module: pb_attendance_policy
+#. odoo-javascript
+#: code:addons/pb_attendance_policy/static/src/xml/work_rules.xml:0
+msgid "All selected shifts use this row"
+msgstr "Tất cả các ca đã chọn đều sử dụng hàng này"
+
+#. module: pb_attendance_policy
+#. odoo-javascript
+#: code:addons/pb_attendance_policy/static/src/xml/work_rules.xml:0
+msgid "Allow this many minutes short"
+msgstr "Cho phép điều này ngắn ngủi nhiều phút"
+
+#. module: pb_attendance_policy
+#. odoo-python
+#: code:addons/pb_attendance_policy/models/work_rules.py:0
+msgid "An earlier punch needs review. Check the previous night and the start of this shift."
+msgstr "Một lượt chấm công trước đó cần được xem xét lại. Kiểm tra đêm hôm trước và thời điểm bắt đầu ca này."
+
+#. module: pb_attendance_policy
+#. odoo-python
+#: code:addons/pb_attendance_policy/models/work_rules.py:0
+msgid "An overtime change covers one day, with zero to 24 hours."
+msgstr "Thay đổi làm thêm giờ bao gồm một ngày, từ 0 đến 24 giờ."
+
+#. module: pb_attendance_policy
+#. odoo-javascript
+#: code:addons/pb_attendance_policy/static/src/js/work_rules.js:0
+msgid "Approved afternoon"
+msgstr "Chiều phê duyệt"
+
+#. module: pb_attendance_policy
+#. odoo-javascript
+#: code:addons/pb_attendance_policy/static/src/js/work_rules.js:0
+msgid "Ask HR before payroll"
+msgstr "Hỏi nhân sự trước khi tính lương"
+
+#. module: pb_attendance_policy
+#. odoo-javascript
+#: code:addons/pb_attendance_policy/static/src/xml/work_rules.xml:0
+msgid "Ask HR when two matches are this close"
+msgstr "Hỏi HR khi hai trận đấu gần nhau thế này"
+
+#. module: pb_attendance_policy
+#. odoo-python
+#: code:addons/pb_attendance_policy/models/work_rules.py:0
+msgid "Attendance access is required."
+msgstr "Cần có quyền chấm công."
+
+#. module: pb_attendance_policy
+#. odoo-javascript
+#: code:addons/pb_attendance_policy/static/src/xml/work_rules.xml:0
+msgid "Attendance allowance after a late arrival"
+msgstr "Trợ cấp chấm công sau khi đến muộn"
+
+#. module: pb_attendance_policy
+#. odoo-javascript
+#: code:addons/pb_attendance_policy/static/src/xml/work_rules.xml:0
+msgid "Attendance allowance after unpaid absence"
+msgstr "Trợ cấp chấm công sau khi vắng mặt không lương"
+
+#. module: pb_attendance_policy
+#. odoo-javascript
+#: code:addons/pb_attendance_policy/static/src/js/settings.js:0
+msgid "Attendance calculation"
+msgstr "Tính chấm công"
+
+#. module: pb_attendance_policy
+#. odoo-javascript
+#: code:addons/pb_attendance_policy/static/src/xml/work_rules.xml:0
+msgid "Attendance checks completed"
+msgstr "Kiểm tra chấm công đã hoàn tất"
+
+#. module: pb_attendance_policy
+#. odoo-python
+#: code:addons/pb_attendance_policy/models/work_rules.py:0
+msgid "Attendance is already updating. Wait for it to finish."
+msgstr "Chấm công đã được cập nhật. Đợi nó kết thúc."
+
+#. module: pb_attendance_policy
+#. odoo-python
+#: code:addons/pb_attendance_policy/models/work_rules.py:0
+msgid "Attendance manager access is required to change these settings."
+msgstr "Cần có quyền truy cập của người quản lý chấm công để thay đổi các cài đặt này."
+
+#. module: pb_attendance_policy
+#. odoo-python
+#: code:addons/pb_attendance_policy/models/policy.py:0
+msgid "Attendance managers configure calculation policies."
+msgstr "Người quản lý chấm công cấu hình chính sách tính toán."
+
+#. module: pb_attendance_policy
+#. odoo-javascript
+#: code:addons/pb_attendance_policy/static/src/xml/work_rules.xml:0
+msgid "Attendance updates"
+msgstr "Cập nhật chấm công"
+
+#. module: pb_attendance_policy
+#. odoo-python
+#: code:addons/pb_attendance_policy/models/work_rules.py:0
+msgid "Automatic shift matches are set by attendance calculation."
+msgstr "Trận đấu ca tự động được thiết lập bằng tính toán chấm công."
+
+#. module: pb_attendance_policy
+#. odoo-javascript
+#: code:addons/pb_attendance_policy/static/src/xml/work_rules.xml:0
+msgid "Before"
+msgstr "Trước"
+
+#. module: pb_attendance_policy
+#. odoo-python
+#: code:addons/pb_attendance_policy/models/policy.py:0
+msgid "Break and shift hours must be finite numbers."
+msgstr "Số giờ giải lao và ca phải là số hữu hạn."
+
+#. module: pb_attendance_policy
+#. odoo-javascript
+#: code:addons/pb_attendance_policy/static/src/xml/work_rules.xml:0
+msgid "Break starts at"
+msgstr "Giờ nghỉ bắt đầu lúc"
+
+#. module: pb_attendance_policy
+#. odoo-python
+#: code:addons/pb_attendance_policy/models/policy.py:0
+msgid "Calculated attendance is created by the policy workflow."
+msgstr "Chấm công được tính toán được tạo ra bởi quy trình làm việc chính sách."
+
+#. module: pb_attendance_policy
+#. odoo-python
+#: code:addons/pb_attendance_policy/models/policy.py:0
+msgid "Calculated attendance is protected. Review the source roster and recalculate before approval."
+msgstr "Chấm công được tính toán được bảo vệ. Xem lại lịch làm việc nguồn và tính toán lại trước khi phê duyệt."
+
+#. module: pb_attendance_policy
+#. odoo-python
+#: code:addons/pb_attendance_policy/models/policy.py:0
+msgid "Calculated fields are filled by the calculation workflow."
+msgstr "Các trường tính toán được lấp đầy bởi quy trình tính toán."
+
+#. module: pb_attendance_policy
+#. odoo-python
+#: code:addons/pb_attendance_policy/models/policy.py:0
+msgid "Calculated from the roster. Use an attendance correction or recalculate the shift."
+msgstr "Tính từ lịch làm việc. Sử dụng hiệu chỉnh chấm công hoặc tính toán lại ca làm việc."
+
+#. module: pb_attendance_policy
+#. odoo-javascript
+#: code:addons/pb_attendance_policy/static/src/js/settings.js:0
+msgid "Calculation policies"
+msgstr "Chính sách tính toán"
+
+#. module: pb_attendance_policy
+#. odoo-javascript
+#: code:addons/pb_attendance_policy/static/src/xml/work_rules.xml:0
+msgid "Cancel"
+msgstr "Huỷ"
+
+#. module: pb_attendance_policy
+#. odoo-python
+#: code:addons/pb_attendance_policy/models/policy.py:0
+msgid "Capture windows must be between zero and six hours."
+msgstr "Cửa sổ chụp phải nằm trong khoảng từ 0 đến 6 giờ."
+
+#. module: pb_attendance_policy
+#. odoo-javascript
+#: code:addons/pb_attendance_policy/static/src/xml/work_rules.xml:0
+msgid "Check again after fixes (all dates)"
+msgstr "Kiểm tra lại sau khi sửa lỗi (tất cả các ngày)"
+
+#. module: pb_attendance_policy
+#. odoo-javascript
+#: code:addons/pb_attendance_policy/static/src/xml/work_rules.xml:0
+msgid "Check and recalculate open attendance"
+msgstr "Kiểm tra và tính toán lại lượng người chấm công mở"
+
+#. module: pb_attendance_policy
+#. odoo-javascript
+#: code:addons/pb_attendance_policy/static/src/xml/work_rules.xml:0
+msgid "Check changes of shift"
+msgstr "Kiểm tra ca làm việc của ca"
+
+#. module: pb_attendance_policy
+#. odoo-python
+#: code:addons/pb_attendance_policy/models/work_rules.py:0
+msgid "Check the company and the start and end dates."
+msgstr "Kiểm tra công ty và ngày bắt đầu và ngày kết thúc."
+
+#. module: pb_attendance_policy
+#. odoo-javascript
+#: code:addons/pb_attendance_policy/static/src/xml/work_rules.xml:0
+msgid "Check the example before activating. Open attendance from the start date will update in the background."
+msgstr "Kiểm tra ví dụ trước khi kích hoạt. Chấm công mở từ ngày bắt đầu sẽ cập nhật ở chế độ nền."
+
+#. module: pb_attendance_policy
+#. odoo-python
+#: code:addons/pb_attendance_policy/models/work_rules.py:0
+msgid "Check the working hours and probation days."
+msgstr "Kiểm tra giờ làm việc và ngày thử việc."
+
+#. module: pb_attendance_policy
+#. odoo-python
+#: code:addons/pb_attendance_policy/models/work_recalculation.py:0
+msgid "Check this attendance before trying again."
+msgstr "Hãy kiểm tra sự tham gia này trước khi thử lại."
+
+#. module: pb_attendance_policy
+#. odoo-javascript
+#: code:addons/pb_attendance_policy/static/src/xml/work_rules.xml:0
+msgid "Checking attendance…"
+msgstr "Đang kiểm tra chấm công…"
+
+#. module: pb_attendance_policy
+#. odoo-javascript
+#: code:addons/pb_attendance_policy/static/src/xml/work_rules.xml:0
+msgid "Checks finished. Review the days below before using their hours."
+msgstr "Kiểm tra xong. Xem lại những ngày dưới đây trước khi sử dụng giờ của họ."
+
+#. module: pb_attendance_policy
+#. odoo-javascript
+#: code:addons/pb_attendance_policy/static/src/xml/work_rules.xml:0
+msgid "Checks finished. Updated hours are available in Timesheets."
+msgstr "Kiểm tra xong. Giờ cập nhật có sẵn trong Bảng chấm công."
+
+#. module: pb_attendance_policy
+#. odoo-javascript
+#: code:addons/pb_attendance_policy/static/src/js/settings.js:0
+msgid "Choose Worker or Manager / supervisor and assign a policy."
+msgstr "Chọn Công nhân hoặc Người quản lý/người giám sát và chỉ định chính sách."
+
+#. module: pb_attendance_policy
+#. odoo-python
+#: code:addons/pb_attendance_policy/models/work_rules.py:0
+msgid "Choose a period of up to 63 days."
+msgstr "Chọn khoảng thời gian lên tới 63 ngày."
+
+#. module: pb_attendance_policy
+#. odoo-javascript
+#: code:addons/pb_attendance_policy/static/src/xml/work_rules.xml:0
+msgid "Choose a shift"
+msgstr "Chọn ca"
+
+#. module: pb_attendance_policy
+#. odoo-python
+#: code:addons/pb_attendance_policy/models/work_rules.py:0
+msgid "Choose a shift covered by this employee’s attendance rules."
+msgstr "Chọn một ca làm việc tuân theo quy tắc chấm công của nhân viên này."
+
+#. module: pb_attendance_policy
+#. odoo-javascript
+#: code:addons/pb_attendance_policy/static/src/js/work_rules.js:0
+msgid "Choose a shift to try its hours."
+msgstr "Chọn một ca để thử giờ của ca đó."
+
+#. module: pb_attendance_policy
+#. odoo-javascript
+#: code:addons/pb_attendance_policy/static/src/js/work_rules.js:0
+msgid "Choose a shift with confirmed attendance rules."
+msgstr "Chọn một ca có quy tắc chấm công đã được xác nhận."
+
+#. module: pb_attendance_policy
+#. odoo-python
+#: code:addons/pb_attendance_policy/models/work_rules.py:0
+msgid "Choose a start and end date, up to 63 days apart including both dates."
+msgstr "Chọn ngày bắt đầu và ngày kết thúc, cách nhau tối đa 63 ngày, bao gồm cả hai ngày."
+
+#. module: pb_attendance_policy
+#. odoo-javascript
+#: code:addons/pb_attendance_policy/static/src/js/work_rules.js:0
+msgid "Choose a week for each person"
+msgstr "Chọn một tuần cho mỗi người"
+
+#. module: pb_attendance_policy
+#. odoo-python
+#: code:addons/pb_attendance_policy/models/default_week.py:0
+msgid "Choose a working week and up to 93 days."
+msgstr "Chọn một tuần làm việc và tối đa 93 ngày."
+
+#. module: pb_attendance_policy
+#. odoo-python
+#: code:addons/pb_attendance_policy/models/default_week.py:0
+msgid "Choose a working week in this company."
+msgstr "Chọn một tuần làm việc ở công ty này."
+
+#. module: pb_attendance_policy
+#. odoo-javascript
+#: code:addons/pb_attendance_policy/static/src/js/work_rules.js:0
+msgid "Choose an employee"
+msgstr "Chọn một nhân viên"
+
+#. module: pb_attendance_policy
+#. odoo-python
+#: code:addons/pb_attendance_policy/models/work_rules.py:0
+msgid "Choose an overtime staff group."
+msgstr "Chọn nhóm nhân viên làm thêm giờ."
+
+#. module: pb_attendance_policy
+#. odoo-python
+#: code:addons/pb_attendance_policy/models/work_rules.py:0
+msgid "Choose dates before today."
+msgstr "Chọn ngày trước ngày hôm nay."
+
+#. module: pb_attendance_policy
+#. odoo-python
+#: code:addons/pb_attendance_policy/models/work_rules.py:0
+msgid "Choose dates covered by this active version of the rules."
+msgstr "Chọn những ngày áp dụng cho phiên bản quy tắc đang hoạt động này."
+
+#. module: pb_attendance_policy
+#. odoo-javascript
+#: code:addons/pb_attendance_policy/static/src/xml/work_rules.xml:0
+msgid "Choose different rows for day and night shifts. Leave all unticked to use this row for every shift selected above."
+msgstr "Chọn các hàng khác nhau cho ca ngày và ca đêm. Bỏ chọn tất cả để sử dụng hàng này cho mỗi ca đã chọn ở trên."
+
+#. module: pb_attendance_policy
+#. odoo-python
+#: code:addons/pb_attendance_policy/models/work_rules.py:0
+msgid "Choose employees in the current company."
+msgstr "Chọn nhân viên trong công ty hiện tại."
+
+#. module: pb_attendance_policy
+#. odoo-javascript
+#: code:addons/pb_attendance_policy/static/src/js/settings.js:0
+msgid "Choose how hours are counted for each staff group."
+msgstr "Chọn cách tính số giờ cho từng nhóm nhân viên."
+
+#. module: pb_attendance_policy
+#. odoo-python
+#: code:addons/pb_attendance_policy/models/work_rules.py:0
+msgid "Choose the last approved afternoon. For one day, use the same date twice."
+msgstr "Chọn buổi chiều được phê duyệt cuối cùng. Trong một ngày, hãy sử dụng cùng một ngày hai lần."
+
+#. module: pb_attendance_policy
+#. odoo-javascript
+#: code:addons/pb_attendance_policy/static/src/xml/work_rules.xml:0
+msgid "Choose the shift"
+msgstr "Chọn ca"
+
+#. module: pb_attendance_policy
+#. odoo-javascript
+#: code:addons/pb_attendance_policy/static/src/xml/work_rules.xml:0
+msgid "Clear the employee search to check all employees."
+msgstr "Xóa tìm kiếm nhân viên để kiểm tra tất cả nhân viên."
+
+#. module: pb_attendance_policy
+#. odoo-javascript
+#: code:addons/pb_attendance_policy/static/src/xml/work_rules.xml:0
+msgid "Clock-in can be this many minutes from the start"
+msgstr "Thời gian bắt đầu có thể kéo dài nhiều phút như vậy kể từ khi bắt đầu"
+
+#. module: pb_attendance_policy
+#. odoo-javascript
+#: code:addons/pb_attendance_policy/static/src/xml/work_rules.xml:0
+msgid "Clock-out is the next day"
+msgstr "Hết giờ là ngày hôm sau"
+
+#. module: pb_attendance_policy
+#. odoo-javascript
+#: code:addons/pb_attendance_policy/static/src/xml/work_rules.xml:0
+msgid "Compare staff groups. Try an example before saving."
+msgstr "So sánh các nhóm nhân viên Hãy thử một ví dụ trước khi lưu."
+
+#. module: pb_attendance_policy
+#. odoo-javascript
+#: code:addons/pb_attendance_policy/static/src/xml/work_rules.xml:0
+msgid "Configured unpaid breaks are deducted."
+msgstr "Các lần nghỉ giải lao chưa thanh toán đã định cấu hình sẽ được khấu trừ."
+
+#. module: pb_attendance_policy
+#. odoo-python
+#: code:addons/pb_attendance_policy/models/policy.py:0
+msgid "Confirm every lateness band for both employee groups first."
+msgstr "Trước tiên, hãy xác nhận mọi khoảng thời gian trễ cho cả hai nhóm nhân viên."
+
+#. module: pb_attendance_policy
+#. odoo-javascript
+#: code:addons/pb_attendance_policy/static/src/xml/work_rules.xml:0
+msgid "Connect the allowance factor to the chosen allowance in the payroll scheme. Other allowances stay unchanged."
+msgstr "Kết nối hệ số phụ cấp với phụ cấp đã chọn trong sơ đồ trả lương. Các khoản phụ cấp khác không thay đổi."
+
+#. module: pb_attendance_policy
+#. odoo-javascript
+#: code:addons/pb_attendance_policy/static/src/js/work_rules.js:0
+msgid "Could not finish. Check your connection and try again."
+msgstr "Không thể hoàn thành. Hãy kiểm tra kết nối của bạn và thử lại."
+
+#. module: pb_attendance_policy
+#. odoo-python
+#: code:addons/pb_attendance_policy/models/work_recalculation.py:0
+msgid "Could not update this day. Try again or ask your administrator for help."
+msgstr "Không thể cập nhật ngày này. Hãy thử lại hoặc yêu cầu quản trị viên của bạn trợ giúp."
+
+#. module: pb_attendance_policy
+#. odoo-javascript
+#: code:addons/pb_attendance_policy/static/src/js/work_rules.js:0
+msgid "Count all the time once reached"
+msgstr "Đếm tất cả thời gian một lần đạt được"
+
+#. module: pb_attendance_policy
+#. odoo-javascript
+#: code:addons/pb_attendance_policy/static/src/js/work_rules.js:0
+msgid "Count each minute"
+msgstr "Đếm từng phút"
+
+#. module: pb_attendance_policy
+#. odoo-javascript
+#: code:addons/pb_attendance_policy/static/src/js/work_rules.js:0
+msgid "Count full blocks"
+msgstr "Đếm toàn bộ khối"
+
+#. module: pb_attendance_policy
+#. odoo-javascript
+#: code:addons/pb_attendance_policy/static/src/js/work_rules.js:0
+msgid "Count only time above the minimum"
+msgstr "Chỉ tính thời gian trên mức tối thiểu"
+
+#. module: pb_attendance_policy
+#. odoo-javascript
+#: code:addons/pb_attendance_policy/static/src/xml/work_rules.xml:0
+msgid "Count until"
+msgstr "Đếm cho đến khi"
+
+#. module: pb_attendance_policy
+#. odoo-python
+#: code:addons/pb_attendance_policy/models/work_rules.py:0
+msgid "Create a draft for the current company first."
+msgstr "Trước tiên, hãy tạo một bản nháp cho công ty hiện tại."
+
+#. module: pb_attendance_policy
+#. odoo-python
+#: code:addons/pb_attendance_policy/models/policy.py:0
+msgid "Create a draft policy first."
+msgstr "Tạo một chính sách dự thảo trước tiên."
+
+#. module: pb_attendance_policy
+#. odoo-javascript
+#: code:addons/pb_attendance_policy/static/src/xml/work_rules.xml:0
+msgid "Days needing review ("
+msgstr "Ngày cần xem xét ("
+
+#. module: pb_attendance_policy
+#. odoo-javascript
+#: code:addons/pb_attendance_policy/static/src/xml/work_rules.xml:0
+msgid "Days used to divide the monthly allowance"
+msgstr "Ngày dùng để chia trợ cấp hàng tháng"
+
+#. module: pb_attendance_policy
+#. odoo-python
+#: code:addons/pb_attendance_policy/models/default_week.py:0
+msgid "Default week"
+msgstr "Tuần mặc định"
+
+#. module: pb_attendance_policy
+#. odoo-javascript
+#: code:addons/pb_attendance_policy/static/src/xml/work_rules.xml:0
+msgid "Default working week"
+msgstr "Tuần làm việc mặc định"
+
+#. module: pb_attendance_policy
+#. odoo-javascript
+#: code:addons/pb_attendance_policy/static/src/xml/work_rules.xml:0
+msgid "Difference in minutes between the two start-time matches."
+msgstr "Sự khác biệt về số phút giữa hai trận đấu bắt đầu."
+
+#. module: pb_attendance_policy
+#. odoo-python
+#: code:addons/pb_attendance_policy/models/work_rules.py:0
+msgid "Different shift. Planned %s. Check the suggested shift %s."
+msgstr "Ca làm việc khác nhau. Đã lên kế hoạch %s. Kiểm tra ca được đề xuất %s."
+
+#. module: pb_attendance_policy
+#. odoo-javascript
+#: code:addons/pb_attendance_policy/static/src/js/work_rules.js:0
+msgid "Draft saved. Current calculations are unchanged."
+msgstr "Đã lưu bản nháp. Tính toán hiện tại không thay đổi."
+
+#. module: pb_attendance_policy
+#. odoo-python
+#: code:addons/pb_attendance_policy/models/policy.py:0
+msgid "Duplicate an active policy to change its rules. Existing calculations keep their original policy."
+msgstr "Sao chép một chính sách đang hoạt động để thay đổi các quy tắc của nó. Các tính toán hiện tại giữ nguyên chính sách ban đầu của chúng."
+
+#. module: pb_attendance_policy
+#. odoo-javascript
+#: code:addons/pb_attendance_policy/static/src/xml/work_rules.xml:0
+msgid "Early leaving and who qualifies"
+msgstr "Về sớm và điều kiện áp dụng"
+
+#. module: pb_attendance_policy
+#. odoo-javascript
+#: code:addons/pb_attendance_policy/static/src/js/work_rules.js:0
+msgid "Early work"
+msgstr "Làm việc sớm"
+
+#. module: pb_attendance_policy
+#. odoo-javascript
+#: code:addons/pb_attendance_policy/static/src/xml/work_rules.xml:0
+msgid "Edit"
+msgstr "Sửa"
+
+#. module: pb_attendance_policy
+#. odoo-javascript
+#: code:addons/pb_attendance_policy/static/src/xml/work_rules.xml:0
+msgid "Employee"
+msgstr "Nhân viên"
+
+#. module: pb_attendance_policy
+#. odoo-javascript
+#: code:addons/pb_attendance_policy/static/src/xml/work_rules.xml:0
+msgid "Employee arrangement"
+msgstr "Sắp xếp nhân viên"
+
+#. module: pb_attendance_policy
+#. odoo-javascript
+#: code:addons/pb_attendance_policy/static/src/js/settings.js:0
+msgid "Employee attendance settings"
+msgstr "Cài đặt chấm công của nhân viên"
+
+#. module: pb_attendance_policy
+#. odoo-javascript
+#: code:addons/pb_attendance_policy/static/src/xml/work_rules.xml:0
+msgid "Employee groups and dated arrangements"
+msgstr "Nhóm nhân viên và sắp xếp ngày tháng"
+
+#. module: pb_attendance_policy
+#. odoo-javascript
+#: code:addons/pb_attendance_policy/static/src/xml/work_rules.xml:0
+msgid "Employee name or code"
+msgstr "Tên hoặc mã nhân viên"
+
+#. module: pb_attendance_policy
+#. odoo-javascript
+#: code:addons/pb_attendance_policy/static/src/js/work_rules.js:0
+msgid "Employee setting saved. Recalculate affected open attendance before payroll."
+msgstr "Đã lưu cài đặt nhân viên. Tính toán lại việc chấm công mở bị ảnh hưởng trước khi tính lương."
+
+#. module: pb_attendance_policy
+#. odoo-python
+#: code:addons/pb_attendance_policy/models/policy.py:0
+msgid "Employee, shift and policy must belong to the same company."
+msgstr "Nhân viên, ca làm việc và chính sách phải thuộc cùng một công ty."
+
+#. module: pb_attendance_policy
+#. odoo-python
+#: code:addons/pb_attendance_policy/models/policy.py:0
+msgid "Enter a positive interval and a deduction between zero and 24 hours."
+msgstr "Nhập khoảng dương và khoản khấu trừ từ 0 đến 24 giờ."
+
+#. module: pb_attendance_policy
+#. odoo-python
+#: code:addons/pb_attendance_policy/models/policy.py:0
+msgid "Enter distinct night start/end hours between zero and 24."
+msgstr "Nhập giờ bắt đầu/kết thúc ban đêm riêng biệt từ 0 đến 24."
+
+#. module: pb_attendance_policy
+#. odoo-python
+#: code:addons/pb_attendance_policy/models/policy.py:0
+msgid "Existing attendance overlaps this shift. Review it before calculating."
+msgstr "Chấm công hiện tại chồng chéo lên ca làm việc này. Xem lại nó trước khi tính toán."
+
+#. module: pb_attendance_policy
+#. odoo-javascript
+#: code:addons/pb_attendance_policy/static/src/xml/work_rules.xml:0
+msgid "Find an employee"
+msgstr "Tìm nhân viên"
+
+#. module: pb_attendance_policy
+#. odoo-javascript
+#: code:addons/pb_attendance_policy/static/src/xml/work_rules.xml:0
+msgid "Finish times"
+msgstr "Thời gian kết thúc"
+
+#. module: pb_attendance_policy
+#. odoo-javascript
+#: code:addons/pb_attendance_policy/static/src/xml/work_rules.xml:0
+msgid "Finished"
+msgstr "Đã hoàn tất"
+
+#. module: pb_attendance_policy
+#. odoo-javascript
+#: code:addons/pb_attendance_policy/static/src/xml/work_rules.xml:0
+msgid "First clock-in"
+msgstr "Bấm giờ đầu tiên"
+
+#. module: pb_attendance_policy
+#. odoo-javascript
+#: code:addons/pb_attendance_policy/static/src/xml/work_rules.xml:0
+msgid "Fix the issue in the roster, attendance or approval screen. Then choose Check again. Protected days will stay unchanged."
+msgstr "Khắc phục sự cố trong màn hình lịch làm việc, chấm công hoặc phê duyệt. Sau đó chọn Kiểm tra lại. Những ngày được bảo vệ sẽ không thay đổi."
+
+#. module: pb_attendance_policy
+#. odoo-javascript
+#: code:addons/pb_attendance_policy/static/src/xml/work_rules.xml:0
+msgid "For a full block or finish-time rule. 0 means no allowance."
+msgstr "Đối với quy tắc khối đầy đủ hoặc thời gian kết thúc. 0 có nghĩa là không có trợ cấp."
+
+#. module: pb_attendance_policy
+#. odoo-javascript
+#: code:addons/pb_attendance_policy/static/src/xml/work_rules.xml:0
+msgid "For automatic shift matching. 0 keeps the existing clock settings. The next day's arrival window is excluded."
+msgstr "Để khớp ca tự động. 0 giữ các cài đặt đồng hồ hiện có. Khoảng thời gian đến vào ngày hôm sau được loại trừ."
+
+#. module: pb_attendance_policy
+#. odoo-javascript
+#: code:addons/pb_attendance_policy/static/src/xml/work_rules.xml:0
+msgid "For published working dates, match the punches to one of these shifts. Unclear matches go to Review roster."
+msgstr "Đối với ngày làm việc đã công bố, hãy khớp các điểm đột xuất với một trong các ca này. Các trận đấu không rõ ràng sẽ chuyển đến Xem lại lịch làm việc."
+
+#. module: pb_attendance_policy
+#. odoo-javascript
+#: code:addons/pb_attendance_policy/static/src/xml/work_rules.xml:0
+msgid "From"
+msgstr "Từ"
+
+#. module: pb_attendance_policy
+#. odoo-javascript
+#: code:addons/pb_attendance_policy/static/src/xml/work_rules.xml:0
+msgid "Give new employees a working week when you add them. You can change their week later in Workforce setup."
+msgstr "Cung cấp cho nhân viên mới một tuần làm việc khi bạn thêm họ. Bạn có thể thay đổi tuần sau của họ trong phần thiết lập Lực lượng lao động."
+
+#. module: pb_attendance_policy
+#. odoo-javascript
+#: code:addons/pb_attendance_policy/static/src/xml/work_rules.xml:0
+msgid "Group name"
+msgstr "Tên tập đoàn"
+
+#. module: pb_attendance_policy
+#. odoo-javascript
+#: code:addons/pb_attendance_policy/static/src/xml/work_rules.xml:0
+msgid "HR review"
+msgstr "Nhân sự duyệt"
+
+#. module: pb_attendance_policy
+#. odoo-javascript
+#: code:addons/pb_attendance_policy/static/src/xml/work_rules.xml:0
+msgid "Half a working day counts as 0.5. Overtime does not shorten probation."
+msgstr "Nửa ngày làm việc được tính là 0,5. Làm thêm giờ không rút ngắn thời gian thử việc."
+
+#. module: pb_attendance_policy
+#. odoo-python
+#: code:addons/pb_attendance_policy/models/clock_payroll.py:0
+msgid "Holiday work is not marked as a holiday shift"
+msgstr "Công việc trong ngày lễ không được đánh dấu là ca làm việc trong ngày lễ"
+
+#. module: pb_attendance_policy
+#. odoo-javascript
+#: code:addons/pb_attendance_policy/static/src/xml/work_rules.xml:0
+msgid "Holidays, absences and attendance allowance"
+msgstr "Ngày nghỉ lễ, vắng mặt và trợ cấp chuyên cần"
+
+#. module: pb_attendance_policy
+#. odoo-javascript
+#: code:addons/pb_attendance_policy/static/src/xml/work_rules.xml:0
+msgid "Hours worked earlier this week"
+msgstr "Số giờ làm việc vào đầu tuần này"
+
+#. module: pb_attendance_policy
+#. odoo-javascript
+#: code:addons/pb_attendance_policy/static/src/xml/work_rules.xml:0
+msgid "How much time counts?"
+msgstr "Bao nhiêu thời gian được tính?"
+
+#. module: pb_attendance_policy
+#. odoo-javascript
+#: code:addons/pb_attendance_policy/static/src/xml/work_rules.xml:0
+msgid "How should extra hours count?"
+msgstr "Số giờ làm thêm nên được tính như thế nào?"
+
+#. module: pb_attendance_policy
+#. odoo-javascript
+#: code:addons/pb_attendance_policy/static/src/xml/work_rules.xml:0
+msgid "If the punches fit a different shift, show both shifts for review before counting hours."
+msgstr "Nếu lượt chấm công phù hợp với một ca khác, hãy hiển thị cả hai ca để xem xét trước khi tính giờ."
+
+#. module: pb_attendance_policy
+#. odoo-javascript
+#: code:addons/pb_attendance_policy/static/src/xml/work_rules.xml:0
+msgid "Include employees who have no working week"
+msgstr "Bao gồm những nhân viên không có tuần làm việc"
+
+#. module: pb_attendance_policy
+#. odoo-python
+#: code:addons/pb_attendance_policy/models/work_rules.py:0
+msgid "Keep active versions for the calculation history."
+msgstr "Giữ các phiên bản hoạt động cho lịch sử tính toán."
+
+#. module: pb_attendance_policy
+#. odoo-javascript
+#: code:addons/pb_attendance_policy/static/src/xml/work_rules.xml:0
+msgid "Keep holiday base pay when someone works"
+msgstr "Giữ mức lương cơ bản trong kỳ nghỉ khi ai đó làm việc"
+
+#. module: pb_attendance_policy
+#. odoo-javascript
+#: code:addons/pb_attendance_policy/static/src/js/work_rules.js:0
+msgid "Keep the allowance"
+msgstr "Giữ trợ cấp"
+
+#. module: pb_attendance_policy
+#. odoo-javascript
+#: code:addons/pb_attendance_policy/static/src/xml/work_rules.xml:0
+msgid "Last clock-out"
+msgstr "Hết giờ cuối cùng"
+
+#. module: pb_attendance_policy
+#. odoo-javascript
+#: code:addons/pb_attendance_policy/static/src/xml/work_rules.xml:0
+msgid "Last day"
+msgstr "Ngày làm cuối"
+
+#. module: pb_attendance_policy
+#. odoo-javascript
+#: code:addons/pb_attendance_policy/static/src/xml/work_rules.xml:0
+msgid "Late arrivals can receive overtime"
+msgstr "Đến muộn có thể được làm thêm giờ"
+
+#. module: pb_attendance_policy
+#. odoo-python
+#: code:addons/pb_attendance_policy/models/policy.py:0
+msgid "Lateness bands must cover zero minutes upward without gaps or overlaps."
+msgstr "Dải độ trễ phải bao phủ từ 0 phút trở lên mà không có khoảng trống hoặc chồng chéo."
+
+#. module: pb_attendance_policy
+#. odoo-javascript
+#: code:addons/pb_attendance_policy/static/src/xml/work_rules.xml:0
+msgid "Leave all unticked to use them for every shift. Other shifts go to HR for review."
+msgstr "Bỏ chọn tất cả để sử dụng chúng cho mỗi ca làm việc. Các ca khác được chuyển đến bộ phận nhân sự để xem xét."
+
+#. module: pb_attendance_policy
+#. odoo-javascript
+#: code:addons/pb_attendance_policy/static/src/xml/work_rules.xml:0
+msgid "Loading working weeks…"
+msgstr "Đang tải tuần làm việc…"
+
+#. module: pb_attendance_policy
+#. odoo-javascript
+#: code:addons/pb_attendance_policy/static/src/xml/work_rules.xml:0
+msgid "Loading your work rules…"
+msgstr "Đang tải quy tắc làm việc của bạn…"
+
+#. module: pb_attendance_policy
+#. odoo-javascript
+#: code:addons/pb_attendance_policy/static/src/xml/work_rules.xml:0
+msgid "Long shifts and unpaid overtime breaks"
+msgstr "Ca làm việc dài và nghỉ làm thêm giờ không được trả lương"
+
+#. module: pb_attendance_policy
+#. odoo-javascript
+#: code:addons/pb_attendance_policy/static/src/xml/work_rules.xml:0
+msgid "Look for a late clock-out for this many hours after the shift"
+msgstr "Hãy tìm trường hợp về muộn nhiều giờ sau ca làm việc"
+
+#. module: pb_attendance_policy
+#. odoo-javascript
+#: code:addons/pb_attendance_policy/static/src/xml/work_rules.xml:0
+msgid "Make drafts for the dates below. Existing shifts stay as they are. Review the drafts on the roster board before publishing."
+msgstr "Hãy soạn thảo cho những ngày dưới đây. Những ca làm việc hiện tại vẫn giữ nguyên như cũ. Xem lại bản nháp trên bảng phân công trước khi xuất bản."
+
+#. module: pb_attendance_policy
+#. odoo-javascript
+#: code:addons/pb_attendance_policy/static/src/xml/work_rules.xml:0
+msgid "Make drafts through"
+msgstr "Lập dự thảo thông qua"
+
+#. module: pb_attendance_policy
+#. odoo-javascript
+#: code:addons/pb_attendance_policy/static/src/js/work_rules.js:0
+msgid "Match the shift from punches"
+msgstr "Phù hợp với ca làm việc từ lượt chấm công"
+
+#. module: pb_attendance_policy
+#. odoo-javascript
+#: code:addons/pb_attendance_policy/static/src/xml/work_rules.xml:0
+msgid "Maximum early hours"
+msgstr "Giờ sớm tối đa"
+
+#. module: pb_attendance_policy
+#. odoo-javascript
+#: code:addons/pb_attendance_policy/static/src/xml/work_rules.xml:0
+msgid "Minimum extra minutes"
+msgstr "Số phút thêm tối thiểu"
+
+#. module: pb_attendance_policy
+#. odoo-javascript
+#: code:addons/pb_attendance_policy/static/src/xml/work_rules.xml:0
+msgid "Minutes after the normal shift ends. For 16:30, 120 means 18:30. “Before” excludes that minute."
+msgstr "Vài phút sau khi ca làm việc bình thường kết thúc. Đối với 16:30, 120 có nghĩa là 18:30. “Trước” không bao gồm phút đó."
+
+#. module: pb_attendance_policy
+#. odoo-javascript
+#: code:addons/pb_attendance_policy/static/src/xml/work_rules.xml:0
+msgid "Minutes in each full block"
+msgstr "Số phút trong mỗi khối đầy đủ"
+
+#. module: pb_attendance_policy
+#. odoo-python
+#: code:addons/pb_attendance_policy/models/work_rules.py:0
+msgid "More than one shift could fit. Choose the shift in Review roster."
+msgstr "Nhiều hơn một ca có thể phù hợp. Chọn ca trong Bảng phân công đánh giá."
+
+#. module: pb_attendance_policy
+#. odoo-python
+#: code:addons/pb_attendance_policy/models/policy.py:0
+msgid "Multiple generated overtime rows exist. Review this day."
+msgstr "Tồn tại nhiều hàng làm thêm giờ được tạo. Xem lại ngày này."
+
+#. module: pb_attendance_policy
+#. odoo-python
+#: code:addons/pb_attendance_policy/models/policy.py:0
+msgid "Multiple night premium entries exist. Review this day."
+msgstr "Có nhiều mục trả phí ban đêm. Xem lại ngày này."
+
+#. module: pb_attendance_policy
+#. odoo-javascript
+#: code:addons/pb_attendance_policy/static/src/xml/work_rules.xml:0
+msgid "Name"
+msgstr "Tên"
+
+#. module: pb_attendance_policy
+#. odoo-javascript
+#: code:addons/pb_attendance_policy/static/src/xml/work_rules.xml:0
+msgid "Name or employee code"
+msgstr "Tên hoặc mã nhân viên"
+
+#. module: pb_attendance_policy
+#. odoo-javascript
+#: code:addons/pb_attendance_policy/static/src/xml/work_rules.xml:0
+msgid "Needs review"
+msgstr "Cần xem lại"
+
+#. module: pb_attendance_policy
+#. odoo-javascript
+#: code:addons/pb_attendance_policy/static/src/js/work_rules.js:0
+msgid "New staff group"
+msgstr "Nhóm nhân viên mới"
+
+#. module: pb_attendance_policy
+#. odoo-javascript
+#: code:addons/pb_attendance_policy/static/src/xml/work_rules.xml:0
+msgid "Newer rules apply"
+msgstr "Áp dụng quy định mới hơn"
+
+#. module: pb_attendance_policy
+#. odoo-javascript
+#: code:addons/pb_attendance_policy/static/src/xml/work_rules.xml:0
+msgid "Next"
+msgstr "Tiếp"
+
+#. module: pb_attendance_policy
+#. odoo-javascript
+#: code:addons/pb_attendance_policy/static/src/xml/work_rules.xml:0
+msgid "No arrangements for these employees. Add one to get started."
+msgstr "Không có sự sắp xếp nào cho những nhân viên này. Thêm một để bắt đầu."
+
+#. module: pb_attendance_policy
+#. odoo-python
+#: code:addons/pb_attendance_policy/models/work_rules.py:0
+msgid "No clear shift match. Check the punches and choose the shift in Review roster."
+msgstr "Không có ca làm việc rõ ràng. Kiểm tra lượt chấm công và chọn ca trong bảng phân công."
+
+#. module: pb_attendance_policy
+#. odoo-javascript
+#: code:addons/pb_attendance_policy/static/src/xml/work_rules.xml:0
+msgid "No finished, published shifts for these dates."
+msgstr "Không có ca làm việc đã hoàn thành, được công bố cho những ngày này."
+
+#. module: pb_attendance_policy
+#. odoo-javascript
+#: code:addons/pb_attendance_policy/static/src/xml/work_rules.xml:0
+msgid "No past roster days need updating for this version. Future shifts will use the rules when they are calculated."
+msgstr "Không có ngày nào trong lịch làm việc trước đây cần cập nhật cho phiên bản này. Những ca làm việc trong tương lai sẽ sử dụng các quy tắc khi chúng được tính toán."
+
+#. module: pb_attendance_policy
+#. odoo-javascript
+#: code:addons/pb_attendance_policy/static/src/xml/work_rules.xml:0
+msgid "No punches and no approved leave"
+msgstr "Không lượt chấm công và không được phép nghỉ phép"
+
+#. module: pb_attendance_policy
+#. odoo-javascript
+#: code:addons/pb_attendance_policy/static/src/xml/work_rules.xml:0
+msgid "No saved versions yet."
+msgstr "Chưa có phiên bản nào được lưu."
+
+#. module: pb_attendance_policy
+#. odoo-javascript
+#: code:addons/pb_attendance_policy/static/src/xml/work_rules.xml:0
+msgid "No update run has been started for this version. Save and activate a new version to update existing attendance."
+msgstr "Không có bản cập nhật nào được bắt đầu cho phiên bản này. Lưu và kích hoạt phiên bản mới để cập nhật chấm công hiện có."
+
+#. module: pb_attendance_policy
+#. odoo-javascript
+#: code:addons/pb_attendance_policy/static/src/xml/work_rules.xml:0
+msgid "Normal hours"
+msgstr "Giờ thường"
+
+#. module: pb_attendance_policy
+#. odoo-python
+#: code:addons/pb_attendance_policy/models/policy.py:0
+msgid "Normal hours and the unpaid break must fit inside the shift."
+msgstr "Giờ bình thường và thời gian nghỉ không lương phải phù hợp với ca làm việc."
+
+#. module: pb_attendance_policy
+#. odoo-javascript
+#: code:addons/pb_attendance_policy/static/src/xml/work_rules.xml:0
+msgid "Normal hours before overtime"
+msgstr "Giờ bình thường trước khi làm thêm giờ"
+
+#. module: pb_attendance_policy
+#. odoo-javascript
+#: code:addons/pb_attendance_policy/static/src/xml/work_rules.xml:0
+msgid "Normal hours needed first"
+msgstr "Giờ bình thường cần thiết trước tiên"
+
+#. module: pb_attendance_policy
+#. odoo-javascript
+#: code:addons/pb_attendance_policy/static/src/js/settings.js:0
+msgid "Normal working calendars"
+msgstr "Lịch làm việc bình thường"
+
+#. module: pb_attendance_policy
+#. odoo-javascript
+#: code:addons/pb_attendance_policy/static/src/xml/work_rules.xml:0
+msgid "Normal:"
+msgstr "Bình thường:"
+
+#. module: pb_attendance_policy
+#. odoo-python
+#: code:addons/pb_attendance_policy/models/work_rules.py:0
+msgid "Not calculated"
+msgstr "Không được tính toán"
+
+#. module: pb_attendance_policy
+#. odoo-javascript
+#: code:addons/pb_attendance_policy/static/src/xml/work_rules.xml:0
+msgid "On a working day. 0 means no minimum."
+msgstr "Vào một ngày làm việc. 0 có nghĩa là không có mức tối thiểu."
+
+#. module: pb_attendance_policy
+#. odoo-javascript
+#: code:addons/pb_attendance_policy/static/src/xml/work_rules.xml:0
+msgid "Only actual work counts towards the target. Paid late minutes do not count."
+msgstr "Chỉ có công việc thực tế mới được tính vào mục tiêu. Số phút trả muộn không được tính."
+
+#. module: pb_attendance_policy
+#. odoo-javascript
+#: code:addons/pb_attendance_policy/static/src/xml/work_rules.xml:0
+msgid "Open hours and draft overtime may change. Closed days and submitted or approved overtime stay protected."
+msgstr "Giờ mở cửa và dự thảo làm thêm giờ có thể thay đổi. Những ngày nghỉ và đã nộp hoặc phê duyệt thời gian làm thêm giờ được bảo vệ."
+
+#. module: pb_attendance_policy
+#. odoo-javascript
+#: code:addons/pb_attendance_policy/static/src/js/work_rules.js:0
+msgid "Overtime change for one day"
+msgstr "Thay đổi giờ làm thêm trong một ngày"
+
+#. module: pb_attendance_policy
+#. odoo-python
+#: code:addons/pb_attendance_policy/models/clock_payroll.py:0
+msgid "Overtime finish time needs HR review"
+msgstr "Thời gian kết thúc làm thêm giờ cần được nhân sự xem xét"
+
+#. module: pb_attendance_policy
+#. odoo-python
+#: code:addons/pb_attendance_policy/models/policy.py:0
+msgid "Overtime for this day has already been entered or submitted. Review it before recalculating."
+msgstr "Làm thêm giờ cho ngày này đã được nhập hoặc gửi. Hãy xem lại trước khi tính toán lại."
+
+#. module: pb_attendance_policy
+#. odoo-javascript
+#: code:addons/pb_attendance_policy/static/src/js/work_rules.js:0
+#: code:addons/pb_attendance_policy/static/src/xml/work_rules.xml:0
+msgid "Overtime group"
+msgstr "Nhóm làm thêm giờ"
+
+#. module: pb_attendance_policy
+#. odoo-python
+#: code:addons/pb_attendance_policy/models/work_recalculation.py:0
+msgid "Overtime has been submitted or approved. Return it to draft before updating this day."
+msgstr "Làm thêm giờ đã được nộp hoặc phê duyệt. Hãy đưa nó về bản nháp trước khi cập nhật vào ngày này."
+
+#. module: pb_attendance_policy
+#. odoo-javascript
+#: code:addons/pb_attendance_policy/static/src/xml/work_rules.xml:0
+msgid "Overtime hours to request"
+msgstr "Số giờ làm thêm theo yêu cầu"
+
+#. module: pb_attendance_policy
+#. odoo-javascript
+#: code:addons/pb_attendance_policy/static/src/js/settings.js:0
+#: code:addons/pb_attendance_policy/static/src/xml/work_rules.xml:0
+msgid "Overtime rules"
+msgstr "Quy định tăng ca"
+
+#. module: pb_attendance_policy
+#. odoo-javascript
+#: code:addons/pb_attendance_policy/static/src/xml/work_rules.xml:0
+msgid "Overtime to request"
+msgstr "Làm thêm giờ để yêu cầu"
+
+#. module: pb_attendance_policy
+#. odoo-javascript
+#: code:addons/pb_attendance_policy/static/src/xml/work_rules.xml:0
+msgid "Pay these normal hours"
+msgstr "Trả những giờ bình thường này"
+
+#. module: pb_attendance_policy
+#. odoo-python
+#: code:addons/pb_attendance_policy/models/policy.py:0
+msgid "Policy overtime is created by the calculation workflow."
+msgstr "Làm thêm giờ chính sách được tạo bởi quy trình tính toán."
+
+#. module: pb_attendance_policy
+#. odoo-javascript
+#: code:addons/pb_attendance_policy/static/src/xml/work_rules.xml:0
+msgid "Preview all employees"
+msgstr "Xem trước tất cả nhân viên"
+
+#. module: pb_attendance_policy
+#. odoo-javascript
+#: code:addons/pb_attendance_policy/static/src/xml/work_rules.xml:0
+msgid "Preview only. Approval and overtime ceilings still apply."
+msgstr "Chỉ xem trước. Mức trần phê duyệt và làm thêm giờ vẫn được áp dụng."
+
+#. module: pb_attendance_policy
+#. odoo-javascript
+#: code:addons/pb_attendance_policy/static/src/xml/work_rules.xml:0
+msgid "Previous"
+msgstr "Trước"
+
+#. module: pb_attendance_policy
+#. odoo-javascript
+#: code:addons/pb_attendance_policy/static/src/js/work_rules.js:0
+msgid "Probation worked days"
+msgstr "Ngày làm việc thử việc"
+
+#. module: pb_attendance_policy
+#. odoo-python
+#: code:addons/pb_attendance_policy/models/policy.py:0
+msgid "Publish the roster and activate its confirmed policy before sending hours to timesheets."
+msgstr "Xuất bản bảng phân công và kích hoạt chính sách đã được xác nhận trước khi gửi giờ tới bảng chấm công."
+
+#. module: pb_attendance_policy
+#. odoo-python
+#: code:addons/pb_attendance_policy/models/work_recalculation.py:0
+msgid "Publish this roster day, then try again."
+msgstr "Xuất bản ngày lịch làm việc này rồi thử lại."
+
+#. module: pb_attendance_policy
+#. odoo-javascript
+#: code:addons/pb_attendance_policy/static/src/xml/work_rules.xml:0
+msgid "Published shifts to check for all employees ·"
+msgstr "Xuất bản ca để kiểm tra tất cả nhân viên ·"
+
+#. module: pb_attendance_policy
+#. odoo-javascript
+#: code:addons/pb_attendance_policy/static/src/xml/work_rules.xml:0
+msgid "Reason"
+msgstr "Lý do"
+
+#. module: pb_attendance_policy
+#. odoo-javascript
+#: code:addons/pb_attendance_policy/static/src/xml/work_rules.xml:0
+msgid "Recalculate"
+msgstr "Tính lại"
+
+#. module: pb_attendance_policy
+#. odoo-javascript
+#: code:addons/pb_attendance_policy/static/src/xml/work_rules.xml:0
+msgid "Recalculate by date"
+msgstr "Tính lại theo ngày"
+
+#. module: pb_attendance_policy
+#. odoo-python
+#: code:addons/pb_attendance_policy/models/policy.py:0
+msgid "Recalculate the source shift to change generated overtime hours."
+msgstr "Tính toán lại ca làm việc nguồn để thay đổi số giờ làm thêm được tạo ra."
+
+#. module: pb_attendance_policy
+#. odoo-javascript
+#: code:addons/pb_attendance_policy/static/src/xml/work_rules.xml:0
+msgid "Recalculate these dates"
+msgstr "Tính toán lại những ngày này"
+
+#. module: pb_attendance_policy
+#. odoo-javascript
+#: code:addons/pb_attendance_policy/static/src/js/settings.js:0
+msgid "Recurring shift patterns"
+msgstr "Mô hình ca làm việc định kỳ"
+
+#. module: pb_attendance_policy
+#. odoo-python
+#: code:addons/pb_attendance_policy/models/work_rules.py:0
+msgid "Reload the employee settings before saving."
+msgstr "Tải lại cài đặt nhân viên trước khi lưu."
+
+#. module: pb_attendance_policy
+#. odoo-javascript
+#: code:addons/pb_attendance_policy/static/src/xml/work_rules.xml:0
+msgid "Remove break"
+msgstr "Xóa giờ nghỉ"
+
+#. module: pb_attendance_policy
+#. odoo-javascript
+#: code:addons/pb_attendance_policy/static/src/js/work_rules.js:0
+msgid "Remove one day for each affected day"
+msgstr "Xóa một ngày cho mỗi ngày bị ảnh hưởng"
+
+#. module: pb_attendance_policy
+#. odoo-javascript
+#: code:addons/pb_attendance_policy/static/src/js/work_rules.js:0
+msgid "Remove the monthly allowance once"
+msgstr "Xóa trợ cấp hàng tháng một lần"
+
+#. module: pb_attendance_policy
+#. odoo-javascript
+#: code:addons/pb_attendance_policy/static/src/xml/work_rules.xml:0
+msgid "Remove this finish-time row"
+msgstr "Xóa hàng thời gian kết thúc này"
+
+#. module: pb_attendance_policy
+#. odoo-python
+#: code:addons/pb_attendance_policy/models/policy.py:0
+msgid "Reopen the closed day before applying this correction."
+msgstr "Mở lại ngày đóng cửa trước khi áp dụng hiệu chỉnh này."
+
+#. module: pb_attendance_policy
+#. odoo-javascript
+#: code:addons/pb_attendance_policy/static/src/xml/work_rules.xml:0
+msgid "Repeated clock-outs (minutes)"
+msgstr "Bấm giờ nhiều lần (phút)"
+
+#. module: pb_attendance_policy
+#. odoo-python
+#: code:addons/pb_attendance_policy/models/policy.py:0
+msgid "Retain active and retired policies for audit."
+msgstr "Giữ lại các chính sách đang hoạt động và đã ngừng hoạt động để kiểm toán."
+
+#. module: pb_attendance_policy
+#. odoo-python
+#: code:addons/pb_attendance_policy/models/policy.py:0
+msgid "Return generated overtime to draft before removing this attendance."
+msgstr "Trả lại thời gian làm thêm được tạo cho bản nháp trước khi xóa sự chấm công này."
+
+#. module: pb_attendance_policy
+#. odoo-python
+#: code:addons/pb_attendance_policy/models/policy.py:0
+msgid "Return or reopen the weekly timesheet before applying this correction."
+msgstr "Trả lại hoặc mở lại bảng chấm công hàng tuần trước khi áp dụng sửa đổi này."
+
+#. module: pb_attendance_policy
+#. odoo-python
+#: code:addons/pb_attendance_policy/models/work_rules.py:0
+msgid "Return the overtime for this day to draft before changing its hours."
+msgstr "Đưa thời gian làm thêm của ngày này vào bản nháp trước khi thay đổi giờ của ngày đó."
+
+#. module: pb_attendance_policy
+#. odoo-python
+#: code:addons/pb_attendance_policy/models/work_rules.py:0
+msgid "Return this day’s overtime to draft before changing the shift."
+msgstr "Đưa số giờ làm thêm của ngày này vào bản nháp trước khi đổi ca."
+
+#. module: pb_attendance_policy
+#. odoo-javascript
+#: code:addons/pb_attendance_policy/static/src/js/settings.js:0
+msgid "Review rosters and hours"
+msgstr "Xem lại lịch làm việc và giờ"
+
+#. module: pb_attendance_policy
+#. odoo-javascript
+#: code:addons/pb_attendance_policy/static/src/js/settings.js:0
+msgid "Review suggested shifts, preview payable hours, then publish confirmed schedules."
+msgstr "Xem xét các ca được đề xuất, xem trước số giờ phải trả, sau đó xuất bản lịch trình đã được xác nhận."
+
+#. module: pb_attendance_policy
+#. odoo-python
+#: code:addons/pb_attendance_policy/models/policy.py:0
+msgid "Review this shift calculation."
+msgstr "Xem lại tính toán ca này."
+
+#. module: pb_attendance_policy
+#. odoo-javascript
+#: code:addons/pb_attendance_policy/static/src/js/work_rules.js:0
+msgid "Rules activated. Attendance updates will run in the background."
+msgstr "Quy tắc được kích hoạt. Cập nhật chấm công sẽ chạy ở chế độ nền."
+
+#. module: pb_attendance_policy
+#. odoo-python
+#: code:addons/pb_attendance_policy/models/policy.py:0
+msgid "Rules of an active or retired policy cannot be changed. Duplicate the policy."
+msgstr "Không thể thay đổi các quy tắc của chính sách đang hoạt động hoặc đã ngừng hoạt động. Nhân đôi chính sách."
+
+#. module: pb_attendance_policy
+#. odoo-javascript
+#: code:addons/pb_attendance_policy/static/src/xml/work_rules.xml:0
+msgid "Rules start on"
+msgstr "Quy tắc bắt đầu vào"
+
+#. module: pb_attendance_policy
+#. odoo-python
+#: code:addons/pb_attendance_policy/models/work_rules.py:0
+msgid "Save a new version to change active rules. Earlier versions remain in the history."
+msgstr "Lưu phiên bản mới để thay đổi quy tắc hoạt động. Các phiên bản trước đó vẫn còn trong lịch sử."
+
+#. module: pb_attendance_policy
+#. odoo-javascript
+#: code:addons/pb_attendance_policy/static/src/xml/work_rules.xml:0
+msgid "Save draft"
+msgstr "Lưu bản nháp"
+
+#. module: pb_attendance_policy
+#. odoo-javascript
+#: code:addons/pb_attendance_policy/static/src/xml/work_rules.xml:0
+msgid "Save employee setting"
+msgstr "Lưu cài đặt nhân viên"
+
+#. module: pb_attendance_policy
+#. odoo-javascript
+#: code:addons/pb_attendance_policy/static/src/xml/work_rules.xml:0
+msgid "Save or discard your rule changes first."
+msgstr "Lưu hoặc loại bỏ các thay đổi quy tắc của bạn trước tiên."
+
+#. module: pb_attendance_policy
+#. odoo-javascript
+#: code:addons/pb_attendance_policy/static/src/xml/work_rules.xml:0
+msgid "Saving creates a new version. Closed payroll is not recalculated."
+msgstr "Việc lưu sẽ tạo một phiên bản mới. nhân sự đóng không được tính toán lại."
+
+#. module: pb_attendance_policy
+#. odoo-javascript
+#: code:addons/pb_attendance_policy/static/src/xml/work_rules.xml:0
+msgid "Search"
+msgstr "Tìm"
+
+#. module: pb_attendance_policy
+#. odoo-javascript
+#: code:addons/pb_attendance_policy/static/src/xml/work_rules.xml:0
+msgid "Selected dates"
+msgstr "Ngày đã chọn"
+
+#. module: pb_attendance_policy
+#. odoo-javascript
+#: code:addons/pb_attendance_policy/static/src/xml/work_rules.xml:0
+msgid "Set a group, shorter paid day, early work or probation dates for a person."
+msgstr "Đặt một nhóm, ngày trả lương ngắn hơn, ngày làm việc sớm hoặc ngày thử việc cho một người."
+
+#. module: pb_attendance_policy
+#. odoo-python
+#: code:addons/pb_attendance_policy/models/work_rules.py:0
+msgid "Set a unique clock number before matching shifts."
+msgstr "Đặt số đồng hồ duy nhất trước khi khớp ca."
+
+#. module: pb_attendance_policy
+#. odoo-python
+#: code:addons/pb_attendance_policy/models/work_rules.py:0
+msgid "Set an end date instead of deleting an employee arrangement."
+msgstr "Đặt ngày kết thúc thay vì xóa sắp xếp nhân viên."
+
+#. module: pb_attendance_policy
+#. odoo-javascript
+#: code:addons/pb_attendance_policy/static/src/js/settings.js:0
+msgid "Set normal hours, breaks and lateness rules. Review employee groups and schedules before activation."
+msgstr "Đặt quy tắc giờ bình thường, giờ nghỉ và độ trễ. Xem lại các nhóm nhân viên và lịch trình trước khi kích hoạt."
+
+#. module: pb_attendance_policy
+#. odoo-javascript
+#: code:addons/pb_attendance_policy/static/src/xml/work_rules.xml:0
+msgid "Shift"
+msgstr "Ca làm việc"
+
+#. module: pb_attendance_policy
+#. odoo-javascript
+#: code:addons/pb_attendance_policy/static/src/js/settings.js:0
+msgid "Shift boundaries, unpaid breaks and additional lateness deductions."
+msgstr "Ca làm việc ranh giới, nghỉ giải lao không lương và các khoản khấu trừ độ trễ bổ sung."
+
+#. module: pb_attendance_policy
+#. odoo-javascript
+#: code:addons/pb_attendance_policy/static/src/js/work_rules.js:0
+msgid "Shorter paid day"
+msgstr "Ngày trả lương ngắn hơn"
+
+#. module: pb_attendance_policy
+#. odoo-javascript
+#: code:addons/pb_attendance_policy/static/src/xml/work_rules.xml:0
+msgid "Show attendance"
+msgstr "Hiển thị chấm công"
+
+#. module: pb_attendance_policy
+#. odoo-javascript
+#: code:addons/pb_attendance_policy/static/src/xml/work_rules.xml:0
+msgid "Showing the first"
+msgstr "Hiển thị đầu tiên"
+
+#. module: pb_attendance_policy
+#. odoo-python
+#: code:addons/pb_attendance_policy/models/work_rules.py:0
+msgid "Some settings are not recognised. Reload the page."
+msgstr "Một số cài đặt không được nhận dạng. Tải lại trang."
+
+#. module: pb_attendance_policy
+#. odoo-python
+#: code:addons/pb_attendance_policy/models/work_rules.py:0
+msgid "Someone else changed these rules. Reload before saving."
+msgstr "Ai đó đã thay đổi những quy tắc này. Tải lại trước khi lưu."
+
+#. module: pb_attendance_policy
+#. odoo-javascript
+#: code:addons/pb_attendance_policy/static/src/xml/work_rules.xml:0
+msgid "Staff groups"
+msgstr "Nhóm nhân viên"
+
+#. module: pb_attendance_policy
+#. odoo-javascript
+#: code:addons/pb_attendance_policy/static/src/js/settings.js:0
+msgid "Standard payroll days and paid holidays. Keep these aligned with reviewed normal shift hours."
+msgstr "Ngày trả lương tiêu chuẩn và ngày nghỉ được trả lương. Giữ những điều này phù hợp với số giờ làm việc bình thường đã được xem xét."
+
+#. module: pb_attendance_policy
+#. odoo-javascript
+#: code:addons/pb_attendance_policy/static/src/xml/work_rules.xml:0
+msgid "Start on"
+msgstr "Bắt đầu vào"
+
+#. module: pb_attendance_policy
+#. odoo-javascript
+#: code:addons/pb_attendance_policy/static/src/xml/work_rules.xml:0
+msgid "Submitted overtime, approved overtime and closed attendance are not changed automatically."
+msgstr "Đã nộp giờ làm thêm, làm thêm giờ đã được phê duyệt và chấm công kín không được tự động thay đổi."
+
+#. module: pb_attendance_policy
+#. odoo-python
+#: code:addons/pb_attendance_policy/models/default_week.py:0
+msgid "Switch to this company and try again."
+msgstr "Chuyển sang công ty này và thử lại."
+
+#. module: pb_attendance_policy
+#. odoo-python
+#: code:addons/pb_attendance_policy/models/work_rules.py:0
+msgid "Switch to this company before changing its rules."
+msgstr "Chuyển sang công ty này trước khi thay đổi quy tắc của nó."
+
+#. module: pb_attendance_policy
+#. odoo-python
+#: code:addons/pb_attendance_policy/models/work_rules.py:0
+msgid "Switch to this company first."
+msgstr "Chuyển sang công ty này trước."
+
+#. module: pb_attendance_policy
+#. odoo-python
+#: code:addons/pb_attendance_policy/models/work_rules.py:0
+msgid "The company cannot be changed."
+msgstr "Công ty không thể thay đổi được."
+
+#. module: pb_attendance_policy
+#. odoo-python
+#: code:addons/pb_attendance_policy/models/work_rules.py:0
+msgid "The company changed. Reload before saving."
+msgstr "Công ty đã thay đổi. Tải lại trước khi lưu."
+
+#. module: pb_attendance_policy
+#. odoo-python
+#: code:addons/pb_attendance_policy/models/default_week.py:0
+msgid "The default changed. Reload this page."
+msgstr "Mặc định đã thay đổi. Tải lại trang này."
+
+#. module: pb_attendance_policy
+#. odoo-python
+#: code:addons/pb_attendance_policy/models/policy.py:0
+msgid "The final lateness band must have no upper limit."
+msgstr "Dải độ trễ cuối cùng không được có giới hạn trên."
+
+#. module: pb_attendance_policy
+#. odoo-python
+#: code:addons/pb_attendance_policy/models/work_rules.py:0
+msgid "The list changed. Preview these dates again."
+msgstr "Danh sách đã thay đổi. Xem trước những ngày này một lần nữa."
+
+#. module: pb_attendance_policy
+#. odoo-python
+#: code:addons/pb_attendance_policy/models/default_week.py:0
+msgid "The people or shifts changed. Check the preview again."
+msgstr "Những người hoặc ca làm việc đã thay đổi. Kiểm tra bản xem trước một lần nữa."
+
+#. module: pb_attendance_policy
+#. odoo-python
+#: code:addons/pb_attendance_policy/models/work_recalculation.py:0
+msgid "The shift moved after the preview. Check the roster."
+msgstr "Ca làm việc được di chuyển sau khi xem trước. Kiểm tra lịch làm việc."
+
+#. module: pb_attendance_policy
+#. odoo-python
+#: code:addons/pb_attendance_policy/models/work_rules.py:0
+msgid "These dates overlap another arrangement of the same kind. Update its end date first."
+msgstr "Những ngày này trùng lặp với một sự sắp xếp khác cùng loại. Trước tiên hãy cập nhật ngày kết thúc của nó."
+
+#. module: pb_attendance_policy
+#. odoo-javascript
+#: code:addons/pb_attendance_policy/static/src/xml/work_rules.xml:0
+msgid "These totals cover all dates for this rule. See the selected dates under Check and recalculate open attendance."
+msgstr "Tổng số này bao gồm tất cả các ngày cho quy tắc này. Xem các ngày đã chọn trong Kiểm tra và tính toán lại việc chấm công mở."
+
+#. module: pb_attendance_policy
+#. odoo-python
+#: code:addons/pb_attendance_policy/models/work_rules.py:0
+msgid "This arrangement is not available in this company."
+msgstr "Sự sắp xếp này không có sẵn trong công ty này."
+
+#. module: pb_attendance_policy
+#. odoo-javascript
+#: code:addons/pb_attendance_policy/static/src/xml/work_rules.xml:0
+msgid "This changes the request, not its approval. Recalculate this day's attendance next."
+msgstr "Điều này thay đổi yêu cầu, không phải sự chấp thuận của nó. Tính lại số điểm chấm công của ngày này tiếp theo."
+
+#. module: pb_attendance_policy
+#. odoo-python
+#: code:addons/pb_attendance_policy/models/work_recalculation.py:0
+msgid "This day is protected. Review its attendance or payroll approval before reopening it."
+msgstr "Ngày này được bảo vệ. Xem lại việc chấm công hoặc phê duyệt bảng lương trước khi mở lại."
+
+#. module: pb_attendance_policy
+#. odoo-python
+#: code:addons/pb_attendance_policy/models/work_recalculation.py:0
+msgid "This roster day is completed. Reopen it before updating its attendance."
+msgstr "Ngày lịch làm việc này đã hoàn thành. Mở lại nó trước khi cập nhật chấm công của nó."
+
+#. module: pb_attendance_policy
+#. odoo-python
+#: code:addons/pb_attendance_policy/models/policy.py:0
+msgid "This roster has generated attendance. Use an attendance correction; do not move its source shift."
+msgstr "Lịch làm việc này đã tạo ra chấm công. Sử dụng tính năng điều chỉnh chấm công; không di chuyển ca làm việc nguồn của nó."
+
+#. module: pb_attendance_policy
+#. odoo-javascript
+#: code:addons/pb_attendance_policy/static/src/xml/work_rules.xml:0
+msgid "This saves the working week separately. It does not publish shifts."
+msgstr "Điều này tiết kiệm tuần làm việc riêng biệt. Nó không công bố ca làm việc."
+
+#. module: pb_attendance_policy
+#. odoo-python
+#: code:addons/pb_attendance_policy/models/policy.py:0
+msgid "This shift is before the employee joined. Check the shift date or the joining date."
+msgstr "Ca làm việc này diễn ra trước khi nhân viên gia nhập. Kiểm tra ngày làm ca hoặc ngày gia nhập."
+
+#. module: pb_attendance_policy
+#. odoo-javascript
+#: code:addons/pb_attendance_policy/static/src/xml/work_rules.xml:0
+msgid "This uses the active rules. Payroll will not run."
+msgstr "Điều này sử dụng các quy tắc hoạt động. Bảng lương sẽ không chạy."
+
+#. module: pb_attendance_policy
+#. odoo-javascript
+#: code:addons/pb_attendance_policy/static/src/xml/work_rules.xml:0
+msgid "Times not covered by a row go to HR for review."
+msgstr "Những thời điểm không liên tiếp sẽ được chuyển đến bộ phận nhân sự để xem xét."
+
+#. module: pb_attendance_policy
+#. odoo-javascript
+#: code:addons/pb_attendance_policy/static/src/xml/work_rules.xml:0
+msgid "To"
+msgstr "Đến"
+
+#. module: pb_attendance_policy
+#. odoo-javascript
+#: code:addons/pb_attendance_policy/static/src/xml/work_rules.xml:0
+msgid "Try a shift"
+msgstr "Hãy thử một ca"
+
+#. module: pb_attendance_policy
+#. odoo-javascript
+#: code:addons/pb_attendance_policy/static/src/xml/work_rules.xml:0
+msgid "Try again"
+msgstr "Thử lại"
+
+#. module: pb_attendance_policy
+#. odoo-python
+#: code:addons/pb_attendance_policy/models/clock_payroll.py:0
+msgid "Unpaid absence needs HR review"
+msgstr "Vắng mặt không lương cần xem xét nhân sự"
+
+#. module: pb_attendance_policy
+#. odoo-python
+#: code:addons/pb_attendance_policy/models/policy.py:0
+msgid "Unpaid breaks must fit inside the shift and must not overlap."
+msgstr "Thời gian nghỉ giải lao không được trả lương phải phù hợp với ca làm việc và không được chồng chéo."
+
+#. module: pb_attendance_policy
+#. odoo-javascript
+#: code:addons/pb_attendance_policy/static/src/xml/work_rules.xml:0
+msgid "Unpaid minutes"
+msgstr "Số phút chưa thanh toán"
+
+#. module: pb_attendance_policy
+#. odoo-javascript
+#: code:addons/pb_attendance_policy/static/src/js/work_rules.js:0
+msgid "Unpaid until corrected"
+msgstr "Chưa thanh toán cho đến khi sửa"
+
+#. module: pb_attendance_policy
+#. odoo-javascript
+#: code:addons/pb_attendance_policy/static/src/xml/work_rules.xml:0
+msgid "Updated"
+msgstr "Đã cập nhật"
+
+#. module: pb_attendance_policy
+#. odoo-javascript
+#: code:addons/pb_attendance_policy/static/src/xml/work_rules.xml:0
+msgid "Updating"
+msgstr "Đang cập nhật"
+
+#. module: pb_attendance_policy
+#. odoo-javascript
+#: code:addons/pb_attendance_policy/static/src/xml/work_rules.xml:0
+msgid "Use 24-hour time, for example 23:30."
+msgstr "Sử dụng thời gian 24 giờ, ví dụ 23:30."
+
+#. module: pb_attendance_policy
+#. odoo-python
+#: code:addons/pb_attendance_policy/models/work_rules.py:0
+msgid "Use Activate to put the rules into use."
+msgstr "Sử dụng Kích hoạt để đưa các quy tắc vào sử dụng."
+
+#. module: pb_attendance_policy
+#. odoo-python
+#: code:addons/pb_attendance_policy/models/policy.py:0
+msgid "Use Preview or Recalculate to update calculated hours."
+msgstr "Sử dụng Xem trước hoặc Tính toán lại để cập nhật số giờ đã tính."
+
+#. module: pb_attendance_policy
+#. odoo-python
+#: code:addons/pb_attendance_policy/models/policy.py:0
+msgid "Use Recalculate for a shift already sent to timesheets."
+msgstr "Sử dụng Tính toán lại cho một ca đã được gửi tới bảng chấm công."
+
+#. module: pb_attendance_policy
+#. odoo-python
+#: code:addons/pb_attendance_policy/models/policy.py:0
+msgid "Use an approved attendance correction to remove calculated attendance."
+msgstr "Sử dụng sự điều chỉnh chấm công đã được phê duyệt để loại bỏ việc chấm công đã tính toán."
+
+#. module: pb_attendance_policy
+#. odoo-python
+#: code:addons/pb_attendance_policy/models/work_rules.py:0
+msgid "Use at most eight breaks in an example."
+msgstr "Sử dụng tối đa tám dấu ngắt trong một ví dụ."
+
+#. module: pb_attendance_policy
+#. odoo-javascript
+#: code:addons/pb_attendance_policy/static/src/js/work_rules.js:0
+msgid "Use finish times"
+msgstr "Sử dụng thời gian kết thúc"
+
+#. module: pb_attendance_policy
+#. odoo-javascript
+#: code:addons/pb_attendance_policy/static/src/xml/work_rules.xml:0
+msgid "Use from"
+msgstr "Sử dụng từ"
+
+#. module: pb_attendance_policy
+#. odoo-python
+#: code:addons/pb_attendance_policy/models/policy.py:0
+msgid "Use the Activate or Retire button."
+msgstr "Sử dụng nút Kích hoạt hoặc Hủy bỏ."
+
+#. module: pb_attendance_policy
+#. odoo-javascript
+#: code:addons/pb_attendance_policy/static/src/xml/work_rules.xml:0
+msgid "Use the last exit if the same person taps twice at the end of a shift. Enter 0 to keep the usual clock setting, or up to 10 minutes."
+msgstr "Dùng lần chấm công ra cuối cùng nếu một người chấm công hai lần khi hết ca. Nhập 0 để giữ thiết lập thông thường hoặc nhập tối đa 10 phút."
+
+#. module: pb_attendance_policy
+#. odoo-python
+#: code:addons/pb_attendance_policy/models/policy.py:0
+msgid "Use the local shift start date and a positive shift duration of at most 24 hours."
+msgstr "Sử dụng ngày bắt đầu ca địa phương và thời gian ca dương tối đa là 24 giờ."
+
+#. module: pb_attendance_policy
+#. odoo-javascript
+#: code:addons/pb_attendance_policy/static/src/js/work_rules.js:0
+msgid "Use the published roster"
+msgstr "Sử dụng lịch làm việc đã xuất bản"
+
+#. module: pb_attendance_policy
+#. odoo-javascript
+#: code:addons/pb_attendance_policy/static/src/xml/work_rules.xml:0
+msgid "Use the roster start date, including for night shifts. Only finished, published shifts are checked. Choose up to 63 days before today."
+msgstr "Sử dụng ngày bắt đầu phân công, bao gồm cả ca đêm. Chỉ những ca đã hoàn thành, đã xuất bản mới được kiểm tra. Chọn tối đa 63 ngày trước ngày hôm nay."
+
+#. module: pb_attendance_policy
+#. odoo-javascript
+#: code:addons/pb_attendance_policy/static/src/xml/work_rules.xml:0
+msgid "Use this after the morning off is approved. Work starts when the lunch break ends. For one afternoon, choose the same start and end date. Recalculate the day after saving."
+msgstr "Sử dụng điều này sau khi nghỉ buổi sáng được chấp thuận. Công việc bắt đầu khi giờ nghỉ trưa kết thúc. Trong một buổi chiều, hãy chọn cùng ngày bắt đầu và ngày kết thúc. Tính lại ngày sau khi tiết kiệm."
+
+#. module: pb_attendance_policy
+#. odoo-javascript
+#: code:addons/pb_attendance_policy/static/src/xml/work_rules.xml:0
+msgid "Use this shift and calculate"
+msgstr "Sử dụng ca làm việc này và tính toán"
+
+#. module: pb_attendance_policy
+#. odoo-javascript
+#: code:addons/pb_attendance_policy/static/src/xml/work_rules.xml:0
+msgid "Version history"
+msgstr "Lịch sử phiên bản"
+
+#. module: pb_attendance_policy
+#. odoo-javascript
+#: code:addons/pb_attendance_policy/static/src/xml/work_rules.xml:0
+msgid "WORKFORCE SETTINGS"
+msgstr "CÀI ĐẶT LỰC LƯỢNG LAO ĐỘNG"
+
+#. module: pb_attendance_policy
+#. odoo-javascript
+#: code:addons/pb_attendance_policy/static/src/xml/work_rules.xml:0
+msgid "Wait for the current update to finish."
+msgstr "Đợi bản cập nhật hiện tại kết thúc."
+
+#. module: pb_attendance_policy
+#. odoo-javascript
+#: code:addons/pb_attendance_policy/static/src/xml/work_rules.xml:0
+msgid "Waiting"
+msgstr "Đang chờ"
+
+#. module: pb_attendance_policy
+#. odoo-javascript
+#: code:addons/pb_attendance_policy/static/src/xml/work_rules.xml:0
+msgid "What changes?"
+msgstr "Những thay đổi gì?"
+
+#. module: pb_attendance_policy
+#. odoo-javascript
+#: code:addons/pb_attendance_policy/static/src/xml/work_rules.xml:0
+msgid "When does overtime start?"
+msgstr "Khi nào thì làm thêm giờ bắt đầu?"
+
+#. module: pb_attendance_policy
+#. odoo-javascript
+#: code:addons/pb_attendance_policy/static/src/xml/work_rules.xml:0
+msgid "Which shift should be used?"
+msgstr "Nên sử dụng ca nào?"
+
+#. module: pb_attendance_policy
+#. odoo-javascript
+#: code:addons/pb_attendance_policy/static/src/xml/work_rules.xml:0
+msgid "Which shifts use these finish times?"
+msgstr "Những ca nào sử dụng thời gian kết thúc này?"
+
+#. module: pb_attendance_policy
+#. odoo-python
+#: code:addons/pb_attendance_policy/models/work_rules.py:0
+msgid "Work and overtime rules"
+msgstr "Nội quy làm việc và làm thêm giờ"
+
+#. module: pb_attendance_policy
+#. odoo-javascript
+#: code:addons/pb_attendance_policy/static/src/xml/work_rules.xml:0
+msgid "Worked days to complete"
+msgstr "Ngày làm việc để hoàn thành"
+
+#. module: pb_attendance_policy
+#. odoo-javascript
+#: code:addons/pb_attendance_policy/static/src/js/settings.js:0
+msgid "Working days, rest days and recurring roster drafts."
+msgstr "Ngày làm việc, ngày nghỉ và dự thảo lịch làm việc định kỳ."
+
+#. module: pb_attendance_policy
+#. odoo-javascript
+#: code:addons/pb_attendance_policy/static/src/xml/work_rules.xml:0
+msgid "Working week for new employees"
+msgstr "Tuần làm việc cho nhân viên mới"
+
+#. module: pb_attendance_policy
+#. odoo-javascript
+#: code:addons/pb_attendance_policy/static/src/js/work_rules.js:0
+msgid "Working week saved. People added: %s. Draft shifts: %s."
+msgstr "Đã lưu tuần làm việc. Người đã thêm: %s. Ca nháp: %s."
+
+#. module: pb_attendance_policy
+#. odoo-javascript
+#: code:addons/pb_attendance_policy/static/src/xml/work_rules.xml:0
+msgid "You can leave this page. Updates continue in the background. This status refreshes every 10 seconds."
+msgstr "Bạn có thể rời khỏi trang này. Cập nhật tiếp tục trong nền. Trạng thái này được làm mới sau mỗi 10 giây."
+
+#. module: pb_attendance_policy
+#. odoo-javascript
+#: code:addons/pb_attendance_policy/static/src/xml/work_rules.xml:0
+msgid "days needing review."
+msgstr "ngày cần xem xét."
+
+#. module: pb_attendance_policy
+#. odoo-javascript
+#: code:addons/pb_attendance_policy/static/src/xml/work_rules.xml:0
+msgid "days skipped after calendar and roster checks."
+msgstr "ngày bị bỏ qua sau khi kiểm tra lịch và lịch làm việc."
+
+#. module: pb_attendance_policy
+#. odoo-javascript
+#: code:addons/pb_attendance_policy/static/src/xml/work_rules.xml:0
+msgid "draft shifts."
+msgstr "ca dự thảo."
+
+#. module: pb_attendance_policy
+#. odoo-javascript
+#: code:addons/pb_attendance_policy/static/src/xml/work_rules.xml:0
+msgid "employees"
+msgstr "nhân viên"
+
+#. module: pb_attendance_policy
+#. odoo-javascript
+#: code:addons/pb_attendance_policy/static/src/xml/work_rules.xml:0
+msgid "h · Overtime to request:"
+msgstr "h · Làm thêm giờ yêu cầu:"
+
+#. module: pb_attendance_policy
+#. odoo-javascript
+#: code:addons/pb_attendance_policy/static/src/xml/work_rules.xml:0
+msgid "of"
+msgstr "trên"
+
+#. module: pb_attendance_policy
+#. odoo-javascript
+#: code:addons/pb_attendance_policy/static/src/xml/work_rules.xml:0
+msgid "people have no joining date. Their week starts on the date you chose."
+msgstr "mọi người không có ngày tham gia. Tuần của họ bắt đầu vào ngày bạn đã chọn."
+
+#. module: pb_attendance_policy
+#. odoo-javascript
+#: code:addons/pb_attendance_policy/static/src/xml/work_rules.xml:0
+msgid "people will get this week."
+msgstr "mọi người sẽ nhận được trong tuần này."
+
+#. module: pb_attendance_policy
+#. odoo-javascript
+#: code:addons/pb_attendance_policy/static/src/xml/work_rules.xml:0
+msgid "published shifts. Closed days and submitted overtime must be reopened before changes."
+msgstr "ca làm việc được công bố. Những ngày đóng cửa và làm thêm giờ đã nộp phải được mở lại trước khi có thay đổi."
+
+#. module: pb_attendance_policy
+#. odoo-javascript
+#: code:addons/pb_attendance_policy/static/src/xml/work_rules.xml:0
+msgid "shifts use this row"
+msgstr "ca sử dụng hàng này"
+
+#. module: pb_attendance_policy
+#. odoo-javascript
+#: code:addons/pb_attendance_policy/static/src/xml/work_rules.xml:0
+msgid "worked days ·"
+msgstr "ngày làm việc ·"
+
+#. module: pb_attendance_policy
+#. odoo-javascript
+#: code:addons/pb_attendance_policy/static/src/xml/work_rules.xml:0
+msgid "· Needs review"
+msgstr "· Cần xem xét lại"
+
+#. module: pb_attendance_policy
+#. odoo-javascript
+#: code:addons/pb_attendance_policy/static/src/xml/work_rules.xml:0
+msgid "· Waiting"
+msgstr "· Đang chờ"
+
+#. module: pb_attendance_policy
+#: model:ir.model.fields,field_description:pb_attendance_policy.field_hr_employee__pb_attendance_category
+msgid "Attendance deduction group"
+msgstr "Nhóm khấu trừ theo chấm công"
+
+#. module: pb_attendance_policy
+#: model:ir.model.fields,field_description:pb_attendance_policy.field_hr_employee__pb_attendance_policy_id
+msgid "Attendance calculation policy"
+msgstr "Chính sách tính công"

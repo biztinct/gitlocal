@@ -1,0 +1,137 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Part of Payobook. See LICENSE file for full copyright and licensing details.
+
+     The employee pages (`/my…`) are a workplace, not the public website
+     (owner ask 2026-11-04). On them the website header — its menu (Home, Jobs,
+     Contact us), search, phone number and call-to-action — and the whole
+     website footer are not rendered. A slim top bar takes the header's place:
+     the tenant's own logo (linking back to /my), the language switch and the
+     account menu.
+
+     `no_header` / `no_footer` are web.frontend_layout's own switches (its
+     `<header t-if="not no_header">` and `<footer t-if="not no_footer">`), so
+     this holds for every header template a tenant picks, desktop and mobile.
+     Set BEFORE the header node, in the same template, so both see it.
+     website._pbme_bare_page() is exception-safe: the page cannot 500 on it. -->
+<odoo>
+    <template id="pbme_chrome" inherit_id="website.layout" priority="60"
+              name="Employee pages: own top bar, no website header or footer">
+        <!-- No xpath on the stock apple-touch-icon link: only newer base versions have one in
+             website.layout (the server's does not), so an xpath on it stops the upgrade there.
+             phone_app.js drops any extra touch icon instead. -->
+        <!-- Capture the page's own title before website.layout fills a missing title
+             with the technical view name. The interaction can use a visible heading. -->
+        <xpath expr="//t[@t-if='not title'][t[@t-set='default_title']]" position="before">
+            <t t-set="pbme_page_title" t-value="pbme_page_title or additional_title"/>
+        </xpath>
+        <xpath expr="//meta[@name='viewport']" position="before">
+            <t t-set="pbme_bare" t-value="website and website._pbme_bare_page()"/>
+        </xpath>
+        <xpath expr="//meta[@name='viewport']" position="attributes">
+            <attribute name="content"/>
+            <attribute name="t-attf-content">width=device-width, initial-scale=1#{', viewport-fit=cover' if pbme_bare else ''}</attribute>
+        </xpath>
+        <xpath expr="//meta[@name='viewport']" position="after">
+            <t t-set="pbme_alerts" t-value="pbme_bare and env['pb.me.home'].alert_state()"/>
+            <t t-set="pbme_app" t-value="pbme_bare and website._pbme_app_page()"/>
+            <t t-if="pbme_app" t-call="pb_me_portal_website.app_head"/>
+        </xpath>
+        <xpath expr="//div[@id='wrapwrap']" position="attributes">
+            <attribute name="t-att-data-pbme-user">request.session.uid or None</attribute>
+            <attribute name="t-att-data-pbme-app">pbme_app and pbme_app['name']</attribute>
+            <attribute name="t-att-data-pbme-unread">pbme_alerts and str(pbme_alerts['unread'])</attribute>
+            <attribute name="t-att-data-pbme-scope">pbme_app and pbme_app['scope']</attribute>
+            <attribute name="t-att-data-pbme-shell">pbme_bare and '1'</attribute>
+        </xpath>
+        <xpath expr="//header" position="before">
+            <t t-if="pbme_bare" t-set="pbme_shell" t-value="pbme_shell or env['pb.me.home'].shell_data()"/>
+            <t t-set="no_header" t-value="no_header or pbme_bare"/>
+            <t t-set="no_footer" t-value="no_footer or pbme_bare"/>
+            <t t-if="pbme_bare" t-call="pb_me_portal_website.pbme_topbar"/>
+        </xpath>
+        <xpath expr="//div[@id='wrapwrap']" position="inside">
+            <t t-if="pbme_bare and pbme_shell and pbme_shell['tabs']" t-call="pb_me_portal_website.pbme_appbar"/>
+            <t t-if="pbme_app and (pbme_app['home'] or pbme_more or pbme_alert_page)" t-call="pb_me_portal_website.install_guide"/>
+        </xpath>
+    </template>
+
+    <template id="pbme_appbar" name="Employee navigation">
+        <nav class="o_pbme_appbar" aria-label="Main">
+            <t t-set="waiting_label">%s waiting</t>
+            <a t-foreach="pbme_shell['tabs']" t-as="tab" t-att-href="tab['url']"
+               t-att-data-tab="tab['key']" t-att-aria-current="'page' if tab['active'] else None">
+                <span class="o_pbme_pill">
+                    <t t-call="pb_me_portal.ess_icon"><t t-set="icon" t-value="tab['icon']"/><t t-set="isz" t-value="22"/></t>
+                    <span t-if="tab['count']" class="o_pbme_count" role="img"
+                          t-att-aria-label="waiting_label % tab['count']" t-out="tab['count']"/>
+                </span>
+                <span t-out="tab['label']"/>
+            </a>
+        </nav>
+    </template>
+
+    <template id="pbme_security_title" inherit_id="portal.portal_my_security" name="Phone security heading">
+        <!-- A direct child of the t-call, or the layout never sees it (the stock
+             additional_title sits inside a div and is lost for the same reason). -->
+        <xpath expr="//t[@t-call='portal.portal_layout']" position="inside">
+            <t t-set="pbme_page_title">Sign-in and security</t>
+        </xpath>
+        <xpath expr="//section[@name='portal_change_password']//label[@for='current']" position="replace">
+            <label for="current">Current password</label>
+        </xpath>
+        <xpath expr="//section[@name='portal_change_password']//label[@for='new']" position="replace">
+            <label for="new">New password</label>
+        </xpath>
+        <xpath expr="//section[@name='portal_change_password']//label[@for='new2']" position="replace">
+            <label for="new2">Confirm new password</label>
+        </xpath>
+        <xpath expr="//button[@id='portal_revoke_all_sessions_popup']" position="replace">
+            <button type="button" class="btn btn-light" id="portal_revoke_all_sessions_popup">Sign out on all devices</button>
+        </xpath>
+        <xpath expr="//a[@href='/my/'][hasclass('btn-light')]" position="attributes">
+            <attribute name="class" add="pbme-security-back" separator=" "/>
+        </xpath>
+    </template>
+
+    <template id="pbme_topbar" name="Employee pages: top bar">
+        <t t-set="pbme_logo" t-value="website._pbme_logo_url()"/>
+        <t t-set="pbme_company" t-value="website.company_id.sudo()"/>
+        <header class="o_pbme_topbar">
+            <div class="container o_pbme_topbar_in">
+                <a t-if="pbme_shell and pbme_shell['back']" class="o_pbme_back"
+                   t-att-href="pbme_shell['back']" aria-label="Back">
+                    <t t-call="pb_me_portal.ess_icon"><t t-set="icon" t-value="'chevron-left'"/><t t-set="isz" t-value="24"/></t>
+                </a>
+                <span t-if="pbme_shell and pbme_shell['back']" class="o_pbme_page_title"
+                      t-out="pbme_page_title or ''"/>
+                <a href="/my" t-attf-class="o_pbme_brand#{' d-none d-md-inline-flex' if pbme_alert_page and not pbme_logo else ''}"
+                   t-att-title="pbme_company.name">
+                    <img t-if="pbme_logo" t-att-src="pbme_logo" t-att-alt="pbme_company.name"/>
+                    <span t-else="" class="o_pbme_brand_name" t-esc="pbme_company.name"/>
+                </a>
+                <ul class="navbar-nav flex-row align-items-center gap-2">
+                    <li t-if="pbme_alerts and not pbme_alerts.get('off')">
+                        <a href="/my/alerts" class="o_pbme_bell">
+                            <span class="visually-hidden"><t>Alerts</t></span>
+                            <t t-call="pb_me_portal.ess_icon"><t t-set="icon" t-value="'bell'"/><t t-set="isz" t-value="22"/></t>
+                            <span t-if="pbme_alerts['unread']" t-out="pbme_alerts['unread']"/>
+                        </a>
+                    </li>
+                    <t t-call="website.placeholder_header_language_selector"
+                        _btn_class="'nav-link'"
+                        _dropdown_menu_class.f="dropdown-menu-end"/>
+                    <t t-call="portal.user_dropdown"
+                        _user_name="True"
+                        _user_name_class.f="d-none d-sm-inline"
+                        _icon="True"
+                        _icon_wrap_class.f="d-inline d-sm-none"
+                        _item_class.f="dropdown"
+                        _link_class.f="nav-link border-0"
+                        _dropdown_menu_class.f="dropdown-menu-end"/>
+                </ul>
+            </div>
+            <div id="pbme-signal" role="status" hidden="hidden">No internet. Some things will not load.</div>
+            <div id="pbme-clock-result" role="status" hidden="hidden"/>
+        </header>
+    </template>
+</odoo>

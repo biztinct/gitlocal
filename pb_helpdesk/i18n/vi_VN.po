@@ -1,0 +1,58 @@
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: Payobook\n"
+"Language: vi_VN\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+
+#. module: pb_helpdesk
+#. odoo-javascript
+#: model_terms:ir.ui.view,arch_db:pb_helpdesk.links
+#: code:addons/pb_helpdesk/static/src/launcher.js:0
+msgid "Add Ticket"
+msgstr "Thêm yêu cầu"
+
+#. module: pb_helpdesk
+#. odoo-javascript
+#: model_terms:ir.ui.view,arch_db:pb_helpdesk.links
+#: code:addons/pb_helpdesk/static/src/launcher.js:0
+msgid "Support inbox"
+msgstr "Hộp thư hỗ trợ"
+
+#. module: pb_helpdesk
+#. odoo-javascript
+#: model_terms:ir.ui.view,arch_db:pb_helpdesk.links
+#: code:addons/pb_helpdesk/static/src/launcher.js:0
+msgid "Ticket access"
+msgstr "Quyền dùng yêu cầu hỗ trợ"
+
+#. module: pb_helpdesk
+#. odoo-javascript
+#: model_terms:ir.ui.view,arch_db:pb_helpdesk.links
+#: code:addons/pb_helpdesk/static/src/launcher.js:0
+msgid "Tickets"
+msgstr "Yêu cầu"
+
+#. module: pb_helpdesk
+#. odoo-javascript
+#: code:addons/pb_helpdesk/static/src/launcher.js:0
+msgid "Contract"
+msgstr "Hợp đồng"
+
+#. module: pb_helpdesk
+#. odoo-javascript
+#: code:addons/pb_helpdesk/static/src/launcher.js:0
+msgid "Could not open Add Ticket. Check your access or sign in again."
+msgstr "Không mở được Thêm yêu cầu. Hãy kiểm tra quyền của bạn hoặc đăng nhập lại."
+
+#. module: pb_helpdesk
+#: model:ir.model.constraint,message:pb_helpdesk.constraint_pb_desk_policy_one
+msgid "This company already has ticket settings."
+msgstr "Công ty này đã có thiết lập yêu cầu hỗ trợ."
+
+#. module: pb_helpdesk
+#: model:ir.model.constraint,message:pb_helpdesk.constraint_pb_desk_ticket_once
+msgid "This ticket was already received."
+msgstr "Yêu cầu này đã được nhận."

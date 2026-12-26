@@ -1,0 +1,234 @@
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: Payobook 19.0\n"
+"Report-Msgid-Bugs-To: \n"
+"PO-Revision-Date: 2026-11-14 12:00+1100\n"
+"Last-Translator: Payobook Translation Automation\n"
+"Language-Team: Indonesian\n"
+"Language: id_ID\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: \n"
+"Plural-Forms: nplurals=1; plural=0;\n"
+
+# ===================================================================
+#  WORKFLOW-2 P6a
+# ===================================================================
+#. module: pb_assets
+#: model:mail.template,name:pb_assets.mail_template_asset_request_returned
+msgid "Equipment: request sent back (to the employee)"
+msgstr "Perangkat: permintaan dikembalikan (ke karyawan)"
+
+#. module: pb_assets
+#: model:mail.template,subject:pb_assets.mail_template_asset_request_returned
+msgid "Your equipment request was sent back"
+msgstr "Permintaan perangkat Anda dikembalikan"
+
+#. module: pb_assets
+#: model:mail.template,body_html:pb_assets.mail_template_asset_request_returned
+msgid ""
+"<div style=\"margin:0;padding:24px 0;font-family:-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;color:#1f2430;font-size:15px;line-height:1.55;\">\n"
+"          <div style=\"max-width:520px;margin:0 auto;\">\n"
+"            <p style=\"margin:0 0 6px;font-size:13px;color:#6b6f80;\" t-out=\"object.category_id.name or ''\">Laptop</p>\n"
+"            <h2 style=\"margin:0 0 16px;font-size:20px;font-weight:600;color:#1f2430;\">Your request was sent back</h2>\n"
+"            <p style=\"margin:0 0 12px;\">Hello <t t-out=\"object.employee_id.name or ''\">Lan</t>,</p>\n"
+"            <p style=\"margin:0 0 12px;\">\n"
+"              Your request for <strong t-out=\"object.category_id.name or ''\">Laptop</strong>\n"
+"              was sent back to you.\n"
+"            </p>\n"
+"            <div style=\"margin:4px 0 16px;padding:12px 14px;border-left:3px solid #5A4BB0;background:#f4f2fb;border-radius:6px;\">\n"
+"              <div style=\"font-size:12px;color:#6b6f80;margin-bottom:2px;\">The reason given</div>\n"
+"              <div t-out=\"object._pb_sent_back_note() or 'No reason was given.'\">A spare one is available, please ask for that.</div>\n"
+"            </div>\n"
+"            <p style=\"margin:0 0 12px;\">Change what is needed, then send it again.</p>\n"
+"            <p style=\"margin:20px 0 8px;\">\n"
+"              <a t-att-href=\"object._pb_sent_back_url()\" style=\"display:inline-block;background:#5A4BB0;color:#ffffff;text-decoration:none;padding:10px 18px;border-radius:8px;font-weight:600;\">Open your requests</a>\n"
+"            </p>\n"
+"          </div>\n"
+"        </div>\n"
+"      "
+msgstr ""
+"<div style=\"margin:0;padding:24px 0;font-family:-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;color:#1f2430;font-size:15px;line-height:1.55;\">\n"
+"          <div style=\"max-width:520px;margin:0 auto;\">\n"
+"            <p style=\"margin:0 0 6px;font-size:13px;color:#6b6f80;\" t-out=\"object.category_id.name or ''\">Laptop</p>\n"
+"            <h2 style=\"margin:0 0 16px;font-size:20px;font-weight:600;color:#1f2430;\">Permintaan Anda dikembalikan</h2>\n"
+"            <p style=\"margin:0 0 12px;\">Halo <t t-out=\"object.employee_id.name or ''\">Lan</t>,</p>\n"
+"            <p style=\"margin:0 0 12px;\">\n"
+"              Permintaan Anda untuk <strong t-out=\"object.category_id.name or ''\">Laptop</strong>\n"
+"              telah dikembalikan kepada Anda.\n"
+"            </p>\n"
+"            <div style=\"margin:4px 0 16px;padding:12px 14px;border-left:3px solid #5A4BB0;background:#f4f2fb;border-radius:6px;\">\n"
+"              <div style=\"font-size:12px;color:#6b6f80;margin-bottom:2px;\">Alasan yang diberikan</div>\n"
+"              <div t-out=\"object._pb_sent_back_note() or 'Tidak ada alasan yang diberikan.'\">A spare one is available, please ask for that.</div>\n"
+"            </div>\n"
+"            <p style=\"margin:0 0 12px;\">Ubah yang diperlukan, lalu kirim lagi.</p>\n"
+"            <p style=\"margin:20px 0 8px;\">\n"
+"              <a t-att-href=\"object._pb_sent_back_url()\" style=\"display:inline-block;background:#5A4BB0;color:#ffffff;text-decoration:none;padding:10px 18px;border-radius:8px;font-weight:600;\">Buka permintaan Anda</a>\n"
+"            </p>\n"
+"          </div>\n"
+"        </div>\n"
+"      "
+
+# ===================================================================
+#  NEWHIRE P6 (2026-11-25): shipped joining-checklist / equipment names.
+#  Written onto stored rows by migrations/<version>/post-migrate.py
+#  (pb_lifecycle.models.seed_translations) where the English is unchanged.
+# ===================================================================
+#. module: pb_assets
+#: model:pb.asset.category,name:pb_assets.cat_laptop
+msgid "Laptop"
+msgstr "Laptop"
+
+#. module: pb_assets
+#: model:pb.asset.category,name:pb_assets.cat_phone
+msgid "Phone"
+msgstr "Telepon"
+
+#. module: pb_assets
+#: model:pb.asset.category,name:pb_assets.cat_sim
+msgid "SIM card"
+msgstr "Kartu SIM"
+
+#. module: pb_assets
+#: model:pb.asset.category,name:pb_assets.cat_idcard
+msgid "ID card"
+msgstr "Kartu ID karyawan"
+
+#. module: pb_assets
+#: model:pb.asset.category,name:pb_assets.cat_credit_card
+msgid "Company card"
+msgstr "Kartu perusahaan"
+
+#. module: pb_assets
+#: model:pb.asset.category,name:pb_assets.cat_monitor
+msgid "Monitor"
+msgstr "Monitor"
+
+#. module: pb_assets
+#: model:pb.asset.category,name:pb_assets.cat_email
+msgid "Email account"
+msgstr "Akun email"
+
+#. module: pb_assets
+#: model:pb.asset.category,name:pb_assets.cat_login
+msgid "System login"
+msgstr "Akun masuk sistem"
+
+#. module: pb_assets
+#: model:pb.asset.category,name:pb_assets.cat_software
+msgid "Software licence"
+msgstr "Lisensi perangkat lunak"
+
+#. module: pb_assets
+#: model:pb.asset.category,name:pb_assets.cat_phone_number
+msgid "Phone number"
+msgstr "Nomor telepon"
+
+#. module: pb_assets
+#: model_terms:ir.ui.view,arch_db:pb_assets.portal_my_assets
+#: model_terms:ir.ui.view,arch_db:pb_assets.portal_my_home_assets
+#: model_terms:ir.ui.view,arch_db:pb_assets.portal_my_home_menu_assets
+msgid "My Things"
+msgstr "Barang saya"
+
+#. module: pb_assets
+#: model_terms:ir.ui.view,arch_db:pb_assets.portal_my_assets
+msgid "<span class=\"pbme-badge pbme-badge--approved\">Active</span>"
+msgstr "<span class=\"pbme-badge pbme-badge--approved\">Aktif</span>"
+
+#. module: pb_assets
+#: model_terms:ir.ui.view,arch_db:pb_assets.portal_my_assets
+msgid "<span>Address</span>"
+msgstr "<span>Alamat</span>"
+
+#. module: pb_assets
+#: model_terms:ir.ui.view,arch_db:pb_assets.portal_my_assets
+msgid "<span>Condition when given</span>"
+msgstr "<span>Kondisi saat diberikan</span>"
+
+#. module: pb_assets
+#: model_terms:ir.ui.view,arch_db:pb_assets.portal_my_assets
+msgid "<span>Make and model</span>"
+msgstr "<span>Membuat dan membuat model</span>"
+
+#. module: pb_assets
+#: model_terms:ir.ui.view,arch_db:pb_assets.portal_my_assets
+msgid "<span>Serial / address</span>"
+msgstr "<span>Seri/alamat</span>"
+
+#. module: pb_assets
+#: model_terms:ir.ui.view,arch_db:pb_assets.portal_my_assets
+msgid "<span>Tap “Yes, I have it” so the record matches what is actually on\n            your desk. If something on this list is not with you, tell HR.</span>"
+msgstr "<span>Ketuk “Ya, saya memilikinya” agar catatannya sesuai dengan apa yang sebenarnya ada di meja Anda. Jika ada sesuatu dalam daftar ini yang tidak Anda miliki, beri tahu HR.</span>"
+
+#. module: pb_assets
+#: model_terms:ir.ui.view,arch_db:pb_assets.portal_my_assets
+msgid "<span>You have had it since</span>"
+msgstr "<span>Anda sudah memilikinya sejak itu</span>"
+
+#. module: pb_assets
+#: model_terms:ir.ui.view,arch_db:pb_assets.portal_my_assets
+msgid "Already back"
+msgstr "Sudah kembali"
+
+#. module: pb_assets
+#: model_terms:ir.ui.view,arch_db:pb_assets.portal_my_assets
+msgid "Confirmed"
+msgstr "Dikonfirmasi"
+
+#. module: pb_assets
+#: model_terms:ir.ui.view,arch_db:pb_assets.portal_my_assets
+msgid "Everything the company has given you — and what is\n            already back."
+msgstr "Segala sesuatu yang telah diberikan perusahaan kepada Anda — dan apa yang telah diberikan kembali."
+
+#. module: pb_assets
+#: model_terms:ir.ui.view,arch_db:pb_assets.portal_my_assets
+msgid "Nothing is out with you"
+msgstr "Tidak ada yang keluar denganmu"
+
+#. module: pb_assets
+#: model_terms:ir.ui.view,arch_db:pb_assets.portal_my_assets
+msgid "Please check"
+msgstr "Silakan periksa"
+
+#. module: pb_assets
+#. odoo-python
+#: code:addons/pb_assets/controllers/portal.py:0
+msgid "Thank you — that is noted."
+msgstr "Terima kasih - itu perlu diperhatikan."
+
+#. module: pb_assets
+#: model_terms:ir.ui.view,arch_db:pb_assets.portal_my_home_assets
+msgid "The laptop, phone and accounts you have been given"
+msgstr "Laptop, telepon, dan akun yang telah diberikan kepada Anda"
+
+#. module: pb_assets
+#: model_terms:ir.ui.view,arch_db:pb_assets.portal_my_assets
+msgid "When the company gives you a laptop, a phone or an account, it\n               appears here with the date you got it."
+msgstr "Ketika perusahaan memberi Anda laptop, telepon, atau akun, itu akan muncul di sini dengan tanggal Anda mendapatkannya."
+
+#. module: pb_assets
+#: model_terms:ir.ui.view,arch_db:pb_assets.portal_my_assets
+msgid "Yes, I have it"
+msgstr "Ya, saya memilikinya"
+
+#. module: pb_assets
+#: model_terms:ir.ui.view,arch_db:pb_assets.portal_my_assets
+msgid "of these."
+msgstr "dari ini."
+
+#. module: pb_assets
+#: model_terms:ir.ui.view,arch_db:pb_assets.portal_my_assets
+msgid "to"
+msgstr "sampai"
+
+#. module: pb_assets
+#: model_terms:ir.ui.view,arch_db:pb_assets.portal_my_assets
+msgid "· came back:"
+msgstr "· kembali:"
+
+#. module: pb_assets
+#: model_terms:ir.ui.view,arch_db:pb_assets.portal_my_assets
+msgid "· from"
+msgstr "· dari"

@@ -1,0 +1,1895 @@
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: Payobook 19.0\n"
+"Report-Msgid-Bugs-To: \n"
+"PO-Revision-Date: 2026-09-23 10:00+1000\n"
+"Last-Translator: Payobook Translation Automation\n"
+"Language-Team: Vietnamese\n"
+"Language: vi_VN\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: \n"
+"Plural-Forms: nplurals=1; plural=0;\n"
+
+# ===================================================================
+#  Quiet board (2026-09-23): numbers line, numbered steps, showing line.
+# ===================================================================
+#. module: pb_contract_lifecycle
+#. odoo-javascript
+#: code:addons/pb_contract_lifecycle/static/src/js/contractlife_board.js:0
+msgid "%s contracts"
+msgstr "%s hợp đồng"
+
+#. module: pb_contract_lifecycle
+#. odoo-javascript
+#: code:addons/pb_contract_lifecycle/static/src/js/contractlife_board.js:0
+msgid "%s ended with nothing decided"
+msgstr "%s đã kết thúc mà chưa quyết định"
+
+#. module: pb_contract_lifecycle
+#. odoo-javascript
+#: code:addons/pb_contract_lifecycle/static/src/js/contractlife_board.js:0
+msgid "%s need a decision"
+msgstr "%s cần quyết định"
+
+#. module: pb_contract_lifecycle
+#. odoo-javascript
+#: code:addons/pb_contract_lifecycle/static/src/js/contractlife_board.js:0
+msgid "%s waiting for a sign-off"
+msgstr "%s đang chờ phê duyệt"
+
+#. module: pb_contract_lifecycle
+#. odoo-javascript
+#: code:addons/pb_contract_lifecycle/static/src/js/contractlife_board.js:0
+msgid "1 contract"
+msgstr "1 hợp đồng"
+
+#. module: pb_contract_lifecycle
+#. odoo-javascript
+#: code:addons/pb_contract_lifecycle/static/src/js/contractlife_board.js:0
+msgid "1 ended with nothing decided"
+msgstr "1 đã kết thúc mà chưa quyết định"
+
+#. module: pb_contract_lifecycle
+#. odoo-javascript
+#: code:addons/pb_contract_lifecycle/static/src/js/contractlife_board.js:0
+msgid "1 needs a decision"
+msgstr "1 cần quyết định"
+
+#. module: pb_contract_lifecycle
+#. odoo-javascript
+#: code:addons/pb_contract_lifecycle/static/src/js/contractlife_board.js:0
+msgid "1 waiting for a sign-off"
+msgstr "1 đang chờ phê duyệt"
+
+#. module: pb_contract_lifecycle
+#. odoo-javascript
+#: code:addons/pb_contract_lifecycle/static/src/js/contractlife_board.js:0
+msgid "An extension to agree, or an evaluation running"
+msgstr "Gia hạn chờ đồng ý, hoặc đánh giá đang chạy"
+
+#. module: pb_contract_lifecycle
+#. odoo-javascript
+#. odoo-python
+#: code:addons/pb_contract_lifecycle/static/src/js/contractlife_board.js:0
+#: code:addons/pb_contract_lifecycle/models/pb_contractlife.py:0
+msgid "Being agreed"
+msgstr "Đang chờ đồng ý"
+
+#. module: pb_contract_lifecycle
+#. odoo-javascript
+#: code:addons/pb_contract_lifecycle/static/src/js/contractlife_board.js:0
+msgid "Being evaluated"
+msgstr "Đang được đánh giá"
+
+#. module: pb_contract_lifecycle
+#. odoo-javascript
+#. odoo-python
+#: code:addons/pb_contract_lifecycle/static/src/js/contractlife_board.js:0
+#: code:addons/pb_contract_lifecycle/models/pb_contractlife.py:0
+msgid "Decided"
+msgstr "Đã quyết định"
+
+#. module: pb_contract_lifecycle
+#. odoo-javascript
+#: code:addons/pb_contract_lifecycle/static/src/js/contractlife_board.js:0
+msgid "Decided, or ended with nothing decided"
+msgstr "Đã quyết định, hoặc đã kết thúc mà chưa quyết định"
+
+#. module: pb_contract_lifecycle
+#. odoo-javascript
+#. odoo-python
+#: code:addons/pb_contract_lifecycle/static/src/js/contractlife_board.js:0
+#: code:addons/pb_contract_lifecycle/models/pb_contractlife.py:0
+msgid "Decision needed"
+msgstr "Cần quyết định"
+
+#. module: pb_contract_lifecycle
+#. odoo-javascript
+#: code:addons/pb_contract_lifecycle/static/src/js/contractlife_board.js:0
+msgid "End it, extend it or make it permanent"
+msgstr "Kết thúc, gia hạn hoặc chuyển thành chính thức"
+
+#. module: pb_contract_lifecycle
+#. odoo-javascript
+#. odoo-python
+#: code:addons/pb_contract_lifecycle/static/src/js/contractlife_board.js:0
+#: code:addons/pb_contract_lifecycle/models/pb_contractlife.py:0
+msgid "Ending within %s days"
+msgstr "Kết thúc trong vòng %s ngày"
+
+#. module: pb_contract_lifecycle
+#. odoo-javascript
+#: code:addons/pb_contract_lifecycle/static/src/js/contractlife_board.js:0
+msgid "Made permanent this year"
+msgstr "Chuyển chính thức trong năm nay"
+
+#. module: pb_contract_lifecycle
+#. odoo-javascript
+#: code:addons/pb_contract_lifecycle/static/src/js/contractlife_board.js:0
+msgid "No decision raised yet"
+msgstr "Chưa đưa ra quyết định nào"
+
+#. module: pb_contract_lifecycle
+#. odoo-javascript
+#. odoo-python
+#: code:addons/pb_contract_lifecycle/static/src/js/contractlife_board.js:0
+#: code:addons/pb_contract_lifecycle/models/pb_contractlife.py:0
+msgid "Nobody has decided"
+msgstr "Chưa ai quyết định"
+
+#. module: pb_contract_lifecycle
+#. odoo-javascript
+#. odoo-python
+#: code:addons/pb_contract_lifecycle/static/src/js/contractlife_board.js:0
+#: code:addons/pb_contract_lifecycle/models/pb_contractlife.py:0
+msgid "Running"
+msgstr "Đang hiệu lực"
+
+#. module: pb_contract_lifecycle
+#. odoo-javascript
+#: code:addons/pb_contract_lifecycle/static/src/js/contractlife_board.js:0
+msgid "Showing %s of %s contracts"
+msgstr "Đang hiển thị %s trên %s hợp đồng"
+
+#. module: pb_contract_lifecycle
+#. odoo-javascript
+#: code:addons/pb_contract_lifecycle/static/src/js/contractlife_board.js:0
+msgid "Showing %s of %s contracts at %s"
+msgstr "Đang hiển thị %s trên %s hợp đồng ở bước %s"
+
+#. module: pb_contract_lifecycle
+#. odoo-javascript
+#: code:addons/pb_contract_lifecycle/static/src/js/contractlife_board.js:0
+msgid "Showing all %s contracts · press a step or a number to narrow it"
+msgstr ""
+"Đang hiển thị tất cả %s hợp đồng · bấm một bước hoặc một con số để thu hẹp"
+
+#. module: pb_contract_lifecycle
+#. odoo-javascript
+#: code:addons/pb_contract_lifecycle/static/src/js/contractlife_board.js:0
+msgid "Showing all 1 contract · press a step or a number to narrow it"
+msgstr "Đang hiển thị 1 hợp đồng · bấm một bước hoặc một con số để thu hẹp"
+
+#. module: pb_contract_lifecycle
+#. odoo-javascript
+#: code:addons/pb_contract_lifecycle/static/src/js/contractlife_board.js:0
+msgid "Showing no contracts yet"
+msgstr "Chưa có hợp đồng nào"
+
+#. module: pb_contract_lifecycle
+#. odoo-javascript
+#: code:addons/pb_contract_lifecycle/static/src/js/contractlife_board.js:0
+msgid "Step %s of %s"
+msgstr "Bước %s / %s"
+
+#. module: pb_contract_lifecycle
+#. odoo-javascript
+#. odoo-python
+#: code:addons/pb_contract_lifecycle/static/src/js/contractlife_board.js:0
+#: code:addons/pb_contract_lifecycle/models/pb_contractlife.py:0
+msgid "Waiting to be agreed"
+msgstr "Đang chờ đồng ý"
+
+#. module: pb_contract_lifecycle
+#. odoo-javascript
+#: code:addons/pb_contract_lifecycle/static/src/xml/contractlife_board.xml:0
+msgid "Show all"
+msgstr "Hiện tất cả"
+
+# ===================================================================
+#  Quiet board (2026-09-23): numbers line, numbered steps, showing line.
+# ===================================================================
+# ===================================================================
+#  Quiet board (2026-09-23): numbers line, numbered steps, showing line.
+# ===================================================================
+#. module: pb_contract_lifecycle
+#. odoo-javascript
+#: code:addons/pb_contract_lifecycle/static/src/xml/contractlife_board.xml:0
+msgid "The decision"
+msgstr "Quyết định"
+
+#. module: pb_contract_lifecycle
+#. odoo-javascript
+#: code:addons/pb_contract_lifecycle/static/src/xml/contractlife_board.xml:0
+msgid "Open this contract"
+msgstr "Mở hợp đồng này"
+
+#. module: pb_contract_lifecycle
+#. odoo-javascript
+#: code:addons/pb_contract_lifecycle/static/src/xml/contractlife_board.xml:0
+msgid "The contract record"
+msgstr "Hồ sơ hợp đồng"
+
+#. module: pb_contract_lifecycle
+#. odoo-javascript
+#. odoo-python
+#: code:addons/pb_contract_lifecycle/static/src/js/contractlife_palette.js:0
+#: code:addons/pb_contract_lifecycle/models/pb_contractlife.py:0
+msgid "Contracts"
+msgstr "Hợp đồng"
+
+#. module: pb_contract_lifecycle
+#. odoo-javascript
+#: code:addons/pb_contract_lifecycle/static/src/xml/contractlife_board.xml:67
+msgid "Run today's steps"
+msgstr "Chạy các bước hôm nay"
+
+#. module: pb_contract_lifecycle
+#. odoo-javascript
+#: code:addons/pb_contract_lifecycle/static/src/xml/contractlife_board.xml:284
+#: code:addons/pb_contract_lifecycle/static/src/xml/contractlife_board.xml:444
+msgid "Raise the decision"
+msgstr "Nêu quyết định"
+
+#. module: pb_contract_lifecycle
+#. odoo-javascript
+#: code:addons/pb_contract_lifecycle/static/src/js/contractlife_board.js:50
+msgid "Make it permanent"
+msgstr "Chuyển chính thức"
+
+#. module: pb_contract_lifecycle
+#. odoo-javascript
+#: code:addons/pb_contract_lifecycle/static/src/js/contractlife_board.js:51
+msgid "Extend it"
+msgstr "Gia hạn"
+
+#. module: pb_contract_lifecycle
+#. odoo-javascript
+#: code:addons/pb_contract_lifecycle/static/src/js/contractlife_board.js:52
+msgid "Let it end"
+msgstr "Để hết hạn"
+
+#. module: pb_contract_lifecycle
+#. odoo-javascript
+#: code:addons/pb_contract_lifecycle/static/src/xml/contractlife_board.xml:58
+msgid "All decisions"
+msgstr "Mọi quyết định"
+
+#. module: pb_contract_lifecycle
+#. odoo-javascript
+#: code:addons/pb_contract_lifecycle/static/src/xml/contractlife_board.xml:62
+msgid "Extensions"
+msgstr "Gia hạn hợp đồng"
+
+#. module: pb_contract_lifecycle
+#. odoo-javascript
+#: code:addons/pb_contract_lifecycle/static/src/js/contractlife_palette.js:0
+msgid "Contracts ending soon"
+msgstr "Hợp đồng sắp hết hạn"
+
+#. module: pb_contract_lifecycle
+#. odoo-javascript
+#: code:addons/pb_contract_lifecycle/static/src/js/contractlife_palette.js:0
+msgid "Decisions needed"
+msgstr "Cần quyết định"
+
+#. module: pb_contract_lifecycle
+#. odoo-javascript
+#: code:addons/pb_contract_lifecycle/static/src/js/contractlife_palette.js:0
+msgid "Extension requests"
+msgstr "Yêu cầu gia hạn hợp đồng"
+
+#. module: pb_contract_lifecycle
+#. odoo-javascript
+#: code:addons/pb_contract_lifecycle/static/src/js/contractlife_palette.js:0
+#: code:addons/pb_contract_lifecycle/static/src/js/contractlife_board.js:0
+msgid "People"
+msgstr "Con người"
+
+#. module: pb_contract_lifecycle
+#. odoo-javascript
+#. odoo-python
+#: code:addons/pb_contract_lifecycle/static/src/xml/contractlife_board.xml:0
+#: code:addons/pb_contract_lifecycle/models/pb_contractlife.py:0
+msgid "All contracts"
+msgstr "Tất cả hợp đồng"
+
+#. module: pb_contract_lifecycle
+#. odoo-python
+#: code:addons/pb_contract_lifecycle/models/pb_contractlife.py:0
+msgid "All"
+msgstr "Tất cả"
+
+#. module: pb_contract_lifecycle
+#. odoo-python
+#: code:addons/pb_probation/models/pb_probation.py:0
+#: model:ir.model.fields,field_description:pb_contract_lifecycle.field_pb_contract_extension__company_id
+#: model:ir.model.fields,field_description:pb_contract_lifecycle.field_pb_contract_review__company_id
+#: model:ir.model.fields,field_description:pb_offboarding.field_pb_exit_clearance__company_id
+#: model:ir.model.fields,field_description:pb_offboarding.field_pb_kt_item__company_id
+#: model:ir.model.fields,field_description:pb_offboarding.field_pb_notice_policy__company_id
+#: model:ir.model.fields,field_description:pb_offboarding.field_pb_resignation__company_id
+#: model:ir.model.fields,field_description:pb_probation.field_pb_probation_policy__company_id
+#: model:ir.model.fields,field_description:pb_probation.field_pb_probation_review__company_id
+#: model:ir.model.fields,field_description:pb_probation.field_pb_training_item__company_id
+#: model:ir.model.fields,field_description:pb_probation.field_pb_training_status__company_id
+#: model:ir.model.fields,field_description:pb_probation.field_pb_training_track__company_id
+#: model:ir.model.fields,field_description:pb_probation.field_pb_verdict_proposal__company_id
+msgid "Company"
+msgstr "Công ty"
+
+#. module: pb_contract_lifecycle
+#. odoo-python
+#: code:addons/pb_contract_lifecycle/models/pb_contractlife.py:0
+msgid "Contract category"
+msgstr "Loại hợp đồng"
+
+#. module: pb_contract_lifecycle
+#. odoo-python
+#: code:addons/pb_contract_lifecycle/models/contract_extension_approval.py:0
+#: code:addons/pb_contract_lifecycle/models/pb_contractlife.py:0
+msgid "Contract ends"
+msgstr "Hợp đồng kết thúc"
+
+#. module: pb_contract_lifecycle
+#. odoo-python
+#: code:addons/pb_contract_lifecycle/models/pb_contractlife.py:0
+msgid "Contract status"
+msgstr "Trạng thái hợp đồng"
+
+#. module: pb_contract_lifecycle
+#. odoo-python
+#: code:addons/pb_contract_lifecycle/models/pb_contractlife.py:0
+msgid "Contractor"
+msgstr "Nhà thầu"
+
+#. module: pb_contract_lifecycle
+#. odoo-python
+#: code:addons/pb_contract_lifecycle/models/pb_contractlife.py:0
+msgid "Contracts are looked after by the HR team."
+msgstr "Hợp đồng do bộ phận nhân sự phụ trách."
+
+#. module: pb_contract_lifecycle
+#. odoo-python
+#: code:addons/pb_contract_lifecycle/models/pb_contractlife.py:0
+msgid "Contracts somebody has to act on before the date."
+msgstr "Những hợp đồng cần có người xử lý trước ngày kết thúc."
+
+#. module: pb_contract_lifecycle
+#. odoo-python
+#: code:addons/pb_contract_lifecycle/models/pb_contractlife.py:0
+msgid "Decision"
+msgstr "Quyết định"
+
+#. module: pb_contract_lifecycle
+#. odoo-python
+#: code:addons/pb_contract_lifecycle/models/pb_contractlife.py:0
+msgid "Department"
+msgstr "Phòng ban"
+
+#. module: pb_contract_lifecycle
+#. odoo-python
+#: code:addons/pb_contract_lifecycle/models/pb_contractlife.py:0
+msgid "Employment type"
+msgstr "Loại hình làm việc"
+
+#. module: pb_contract_lifecycle
+#. odoo-javascript
+#. odoo-python
+#: code:addons/pb_contract_lifecycle/models/pb_contractlife.py:0
+#: code:addons/pb_contract_lifecycle/static/src/xml/contractlife_board.xml:0
+msgid "Ended with nothing decided"
+msgstr "Đã kết thúc mà chưa quyết định"
+
+#. module: pb_contract_lifecycle
+#. odoo-python
+#: code:addons/pb_contract_lifecycle/models/pb_contractlife.py:0
+msgid "Ending latest first"
+msgstr "Kết thúc muộn nhất trước"
+
+#. module: pb_contract_lifecycle
+#. odoo-python
+#: code:addons/pb_contract_lifecycle/models/pb_contractlife.py:0
+msgid "Ending soonest first"
+msgstr "Sắp kết thúc trước"
+
+#. module: pb_contract_lifecycle
+#. odoo-python
+#: code:addons/pb_contract_lifecycle/models/pb_contractlife.py:0
+msgid "Ends within %s days"
+msgstr "Kết thúc trong vòng %s ngày"
+
+#. module: pb_contract_lifecycle
+#. odoo-python
+#: code:addons/pb_contract_lifecycle/models/pb_contractlife.py:0
+msgid "Evaluation running"
+msgstr "Đang đánh giá"
+
+#. module: pb_contract_lifecycle
+#. odoo-python
+#: code:addons/pb_contract_lifecycle/models/pb_contractlife.py:0
+msgid "Extension requested"
+msgstr "Đã đề nghị gia hạn"
+
+#. module: pb_contract_lifecycle
+#. odoo-python
+#: code:addons/pb_contract_lifecycle/models/pb_contractlife.py:0
+msgid "Freelancer"
+msgstr "Cộng tác viên tự do"
+
+#. module: pb_contract_lifecycle
+#. odoo-python
+#: code:addons/pb_contract_lifecycle/models/pb_contractlife.py:0
+msgid "Intern"
+msgstr "Thực tập sinh"
+
+#. module: pb_contract_lifecycle
+#. odoo-python
+#: code:addons/pb_contract_lifecycle/models/pb_contractlife.py:0
+msgid "Intern or contractor with no end date"
+msgstr "Thực tập sinh hoặc nhà thầu không có ngày kết thúc"
+
+#. module: pb_contract_lifecycle
+#. odoo-python
+#: code:addons/pb_contract_lifecycle/models/pb_contractlife.py:0
+msgid "Interns and contractors"
+msgstr "Thực tập sinh và nhà thầu"
+
+#. module: pb_contract_lifecycle
+#. odoo-javascript
+#: code:addons/pb_contract_lifecycle/static/src/xml/contractlife_board.xml:0
+msgid "Loading…"
+msgstr "Đang tải…"
+
+#. module: pb_contract_lifecycle
+#. odoo-javascript
+#. odoo-python
+#: code:addons/pb_contract_lifecycle/models/pb_contractlife.py:0
+#: code:addons/pb_contract_lifecycle/static/src/xml/contractlife_board.xml:0
+msgid "Manager"
+msgstr "Quản lý"
+
+#. module: pb_contract_lifecycle
+#. odoo-python
+#: code:addons/pb_contract_lifecycle/models/pb_contractlife.py:0
+msgid "Name, A to Z"
+msgstr "Tên, từ A đến Z"
+
+#. module: pb_contract_lifecycle
+#. odoo-javascript
+#. odoo-python
+#: code:addons/pb_contract_lifecycle/models/pb_contractlife.py:0
+#: code:addons/pb_contract_lifecycle/static/src/xml/contractlife_board.xml:0
+msgid "Needs somebody"
+msgstr "Cần người xử lý"
+
+#. module: pb_contract_lifecycle
+#. odoo-python
+#: code:addons/pb_contract_lifecycle/models/pb_contractlife.py:0
+msgid "No category"
+msgstr "Chưa có loại"
+
+#. module: pb_contract_lifecycle
+#. odoo-javascript
+#: code:addons/pb_contract_lifecycle/static/src/xml/contractlife_board.xml:0
+msgid "No contract matches these filters"
+msgstr "Không có hợp đồng nào khớp với các bộ lọc này"
+
+#. module: pb_contract_lifecycle
+#. odoo-javascript
+#. odoo-python
+#: code:addons/pb_contract_lifecycle/static/src/xml/contractlife_board.xml:0
+#: code:addons/pb_contract_lifecycle/models/pb_contractlife.py:0
+msgid "No end date"
+msgstr "Không có ngày kết thúc"
+
+#. module: pb_contract_lifecycle
+#. odoo-python
+#: code:addons/pb_contract_lifecycle/models/pb_contractlife.py:0
+msgid "No start date"
+msgstr "Không có ngày bắt đầu"
+
+#. module: pb_contract_lifecycle
+#. odoo-python
+#: code:addons/pb_contract_lifecycle/models/pb_contractlife.py:0
+msgid "No team"
+msgstr "Chưa có nhóm"
+
+#. module: pb_contract_lifecycle
+#. odoo-javascript
+#: code:addons/pb_contract_lifecycle/static/src/js/contractlife_board.js:0
+msgid ""
+"Nobody matches “%s”. Check the spelling, or search by job, team or contract."
+msgstr ""
+"Không có ai khớp với “%s”. Hãy kiểm tra chính tả, hoặc tìm theo công việc, "
+"nhóm hay hợp đồng."
+
+#. module: pb_contract_lifecycle
+#. odoo-javascript
+#. odoo-python
+#: code:addons/pb_contract_lifecycle/models/pb_contractlife.py:0
+#: code:addons/pb_contract_lifecycle/static/src/xml/contractlife_board.xml:0
+msgid "Nobody named"
+msgstr "Chưa chỉ định ai"
+
+#. module: pb_contract_lifecycle
+#. odoo-python
+#: code:addons/pb_contract_lifecycle/models/pb_contractlife.py:0
+msgid "Not raised yet"
+msgstr "Chưa nêu"
+
+#. module: pb_contract_lifecycle
+#. odoo-javascript
+#: code:addons/pb_contract_lifecycle/static/src/js/contractlife_board.js:0
+msgid "Nothing could be listed just now. Show all contracts to start again."
+msgstr ""
+"Hiện chưa liệt kê được gì. Hãy hiển thị tất cả hợp đồng để bắt đầu lại."
+
+#. module: pb_contract_lifecycle
+#. odoo-python
+#: code:addons/pb_contract_lifecycle/models/pb_contractlife.py:0
+msgid "Nothing needed"
+msgstr "Không cần làm gì"
+
+#. module: pb_contract_lifecycle
+#. odoo-python
+#: code:addons/pb_contract_lifecycle/models/pb_contractlife.py:0
+msgid "Opened, nobody asked yet"
+msgstr "Đã mở, chưa hỏi ai"
+
+#. module: pb_contract_lifecycle
+#. odoo-python
+#: code:addons/pb_contract_lifecycle/models/pb_contractlife.py:0
+msgid "Permanent"
+msgstr "Chính thức"
+
+#. module: pb_contract_lifecycle
+#. odoo-javascript
+#: code:addons/pb_contract_lifecycle/static/src/xml/contractlife_board.xml:0
+msgid "Show"
+msgstr "Hiển thị"
+
+#. module: pb_contract_lifecycle
+#. odoo-javascript
+#: code:addons/pb_contract_lifecycle/static/src/xml/contractlife_board.xml:0
+msgid "Show all contracts"
+msgstr "Hiển thị tất cả hợp đồng"
+
+#. module: pb_contract_lifecycle
+#. odoo-javascript
+#: code:addons/pb_contract_lifecycle/static/src/xml/contractlife_board.xml:0
+msgid "Showing"
+msgstr "Đang hiển thị"
+
+#. module: pb_contract_lifecycle
+#. odoo-javascript
+#. odoo-python
+#: code:addons/pb_contract_lifecycle/models/pb_contractlife.py:0
+#: code:addons/pb_contract_lifecycle/static/src/xml/contractlife_board.xml:0
+msgid "Started"
+msgstr "Ngày bắt đầu"
+
+#. module: pb_contract_lifecycle
+#. odoo-python
+#: code:addons/pb_contract_lifecycle/models/pb_contractlife.py:0
+msgid "Started most recently"
+msgstr "Bắt đầu gần đây nhất"
+
+#. module: pb_contract_lifecycle
+#. odoo-python
+#: code:addons/pb_contract_lifecycle/models/pb_contractlife.py:0
+msgid "Student"
+msgstr "Sinh viên"
+
+#. module: pb_contract_lifecycle
+#. odoo-javascript
+#: code:addons/pb_contract_lifecycle/static/src/js/contractlife_board.js:0
+msgid "The contracts could not be loaded. Try again in a moment."
+msgstr "Không tải được danh sách hợp đồng. Vui lòng thử lại sau giây lát."
+
+#. module: pb_contract_lifecycle
+#. odoo-javascript
+#: code:addons/pb_contract_lifecycle/static/src/js/contractlife_board.js:0
+msgid ""
+"There are %s contracts on this board, but none of them fits every filter you"
+" have set. Remove a filter above, or start again from all of them."
+msgstr ""
+"Bảng có %s hợp đồng, nhưng không hợp đồng nào khớp với tất cả bộ lọc bạn đã "
+"chọn. Hãy bỏ bớt một bộ lọc ở trên, hoặc bắt đầu lại với tất cả."
+
+#. module: pb_contract_lifecycle
+#. odoo-python
+#: code:addons/pb_contract_lifecycle/models/pb_contractlife.py:0
+msgid "Trainee"
+msgstr "Học việc"
+
+#. module: pb_contract_lifecycle
+#. odoo-javascript
+#. odoo-python
+#: code:addons/pb_contract_lifecycle/models/pb_contractlife.py:0
+#: code:addons/pb_contract_lifecycle/static/src/xml/contractlife_board.xml:0
+msgid "Where it stands"
+msgstr "Đang ở bước nào"
+
+#. module: pb_contract_lifecycle
+#. odoo-python
+#: code:addons/pb_contract_lifecycle/models/pb_contractlife.py:0
+msgid "Where the decision about this contract stands."
+msgstr "Quyết định về hợp đồng này đang ở bước nào."
+
+#. module: pb_contract_lifecycle
+#. odoo-python
+#: code:addons/pb_contract_lifecycle/models/pb_contractlife.py:0
+msgid "Worker"
+msgstr "Công nhân"
+
+#. module: pb_contract_lifecycle
+#. odoo-javascript
+#: code:addons/pb_contract_lifecycle/static/src/js/contractlife_board.js:0
+msgid "contracts"
+msgstr "hợp đồng"
+
+#. module: pb_contract_lifecycle
+#. odoo-javascript
+#: code:addons/pb_contract_lifecycle/static/src/xml/contractlife_board.xml:0
+msgid "more"
+msgstr "nữa"
+
+#. module: pb_contract_lifecycle
+#. odoo-javascript
+#: code:addons/pb_contract_lifecycle/static/src/xml/contractlife_board.xml:0
+msgid "of"
+msgstr "trên"
+
+# ===================================================================
+#  CONTRACTLIFE SCOPE (2026-11-04): With an end date / Open-ended / All contracts.
+# ===================================================================
+#. module: pb_contract_lifecycle
+#. odoo-python
+#: code:addons/pb_contract_lifecycle/models/pb_contractlife.py:0
+msgid "With an end date"
+msgstr "Có ngày kết thúc"
+
+#. module: pb_contract_lifecycle
+#. odoo-javascript
+#. odoo-python
+#: code:addons/pb_contract_lifecycle/static/src/js/contractlife_board.js:0
+#: code:addons/pb_contract_lifecycle/models/pb_contractlife.py:0
+msgid "Open-ended"
+msgstr "Không thời hạn"
+
+#. module: pb_contract_lifecycle
+#. odoo-python
+#: code:addons/pb_contract_lifecycle/models/pb_contractlife.py:0
+msgid "Nothing to decide"
+msgstr "Không có gì cần quyết định"
+
+#. module: pb_contract_lifecycle
+#. odoo-javascript
+#: code:addons/pb_contract_lifecycle/static/src/js/contractlife_board.js:0
+msgid "nothing to decide"
+msgstr "không cần quyết định"
+
+#. module: pb_contract_lifecycle
+#. odoo-javascript
+#: code:addons/pb_contract_lifecycle/static/src/js/contractlife_board.js:0
+msgid "1 open-ended contract has nothing to decide —"
+msgstr "1 hợp đồng không thời hạn không cần quyết định gì —"
+
+#. module: pb_contract_lifecycle
+#. odoo-javascript
+#: code:addons/pb_contract_lifecycle/static/src/js/contractlife_board.js:0
+msgid "%s open-ended contracts have nothing to decide —"
+msgstr "%s hợp đồng không thời hạn không cần quyết định gì —"
+
+#. module: pb_contract_lifecycle
+#. odoo-javascript
+#: code:addons/pb_contract_lifecycle/static/src/xml/contractlife_board.xml:0
+msgid "Open-ended · nothing to decide"
+msgstr "Không thời hạn · không cần quyết định"
+
+#. module: pb_contract_lifecycle
+#. odoo-javascript
+#: code:addons/pb_contract_lifecycle/static/src/xml/contractlife_board.xml:0
+msgid "see Open-ended"
+msgstr "xem Không thời hạn"
+
+#. module: pb_contract_lifecycle
+#. odoo-javascript
+#: code:addons/pb_contract_lifecycle/static/src/xml/contractlife_board.xml:0
+msgid "Everybody here is on an open-ended contract, so nothing is running out and there is nothing to decide. They are all under Open-ended."
+msgstr "Mọi người ở đây đều có hợp đồng không thời hạn, nên không có gì sắp hết hạn và không có gì cần quyết định. Tất cả nằm trong mục Không thời hạn."
+
+#. module: pb_contract_lifecycle
+#. odoo-javascript
+#: code:addons/pb_contract_lifecycle/static/src/xml/contractlife_board.xml:0
+msgid "See Open-ended"
+msgstr "Xem Không thời hạn"
+
+#. module: pb_contract_lifecycle
+#. odoo-javascript
+#: code:addons/pb_contract_lifecycle/static/src/xml/contractlife_board.xml:0
+msgid "No contract has an end date on it"
+msgstr "Không có hợp đồng nào có ngày kết thúc"
+
+# ===================================================================
+#  WORKFLOW-2 P5b — Vietnamese
+# ===================================================================
+#. module: pb_contract_lifecycle
+#. odoo-python
+#: code:addons/pb_contract_lifecycle/models/workflow_timetable.py:0
+msgid ""
+"%s days before a contract ends, its manager is asked to decide what happens next."
+msgstr ""
+"%s ngày trước khi hợp đồng kết thúc, quản lý của hợp đồng sẽ được hỏi để quyết định bước tiếp theo."
+
+#. module: pb_contract_lifecycle
+#. odoo-python
+#: code:addons/pb_contract_lifecycle/models/workflow_timetable.py:0
+msgid ""
+"%s days before a contract ends, its manager can be asked to decide what happens next (raising these by itself is switched off here)."
+msgstr ""
+"%s ngày trước khi hợp đồng kết thúc, quản lý của hợp đồng có thể được hỏi để quyết định bước tiếp theo (việc tự tạo các câu hỏi này đang tắt ở đây)."
+
+#. module: pb_contract_lifecycle
+#. odoo-python
+#: code:addons/pb_contract_lifecycle/models/workflow_timetable.py:0
+msgid ""
+"While a contract decision is still open, HR is told halfway to the end date, and every day in the last %s days."
+msgstr ""
+"Khi quyết định về hợp đồng vẫn chưa xong, nhân sự sẽ được báo khi đi được nửa chặng đến ngày kết thúc, và mỗi ngày trong %s ngày cuối."
+
+#. module: pb_contract_lifecycle
+#. odoo-javascript
+#: code:addons/pb_contract_lifecycle/static/src/js/contractlife_board.js:0
+msgid "%(raised)s raised, %(nudges)s nudged, %(lapsed)s marked as ended undecided."
+msgstr "%(raised)s được nâng lên, %(nudges)s được di chuyển, %(lapsed)s được đánh dấu là đã kết thúc và chưa quyết định."
+
+#. module: pb_contract_lifecycle
+#. odoo-python
+#: code:addons/pb_contract_lifecycle/models/contract_review.py:0
+msgid "%(who)s is evaluated the same way a probation period is: their manager names three to five colleagues, each gets a private link, and the answers come back together."
+msgstr "%(who)s được đánh giá giống như thời gian thử việc: người quản lý của họ nêu tên ba đến năm đồng nghiệp, mỗi người nhận được một liên kết riêng tư và các câu trả lời sẽ được đưa ra cùng nhau."
+
+#. module: pb_contract_lifecycle
+#. odoo-python
+#: code:addons/pb_contract_lifecycle/models/contract_extension.py:0
+msgid "%(who)s — %(span)s more"
+msgstr "%(who)s — %(span)s thêm"
+
+#. module: pb_contract_lifecycle
+#. odoo-python
+#: code:addons/pb_contract_lifecycle/models/contract_review.py:0
+msgid "%(who)s — contract ends %(when)s"
+msgstr "%(who)s — kết thúc hợp đồng %(when)s"
+
+#. module: pb_contract_lifecycle
+#. odoo-python
+#: code:addons/pb_contract_lifecycle/models/contract_review.py:0
+msgid "%(who)s — from %(when)s"
+msgstr "%(who)s — từ %(when)s"
+
+#. module: pb_contract_lifecycle
+#. odoo-python
+#: code:addons/pb_contract_lifecycle/models/contract_automation.py:0
+msgid "%(who)s's contract ends on %(when)s and nobody has chosen yet. Let it end, extend it, or make it permanent."
+msgstr "Hợp đồng của %(who)s kết thúc vào %(when)s và chưa có ai chọn. Hãy để nó kết thúc, mở rộng nó hoặc biến nó thành vĩnh viễn."
+
+#. module: pb_contract_lifecycle
+#. odoo-python
+#: code:addons/pb_contract_lifecycle/models/contract_extension.py:0
+msgid "%(who)s's contract ends on %(when)s. The reason given is: %(why)s"
+msgstr "Hợp đồng của %(who)s kết thúc vào %(when)s. Lý do được đưa ra là: %(why)s"
+
+#. module: pb_contract_lifecycle
+#. odoo-python
+#: code:addons/pb_contract_lifecycle/models/contract_review.py:0
+msgid "%(who)s's contract runs to %(when)s and then stops. Nothing about it is changed."
+msgstr "Hợp đồng của %(who)s chạy đến %(when)s rồi dừng lại. Không có gì về nó được thay đổi."
+
+#. module: pb_contract_lifecycle
+#. odoo-python
+#: code:addons/pb_contract_lifecycle/models/contract_review.py:0
+msgid "%(who)s's contract was already decided on %(when)s — %(what)s. If something has changed, the contract to look at is the one that followed it."
+msgstr "Hợp đồng của %(who)s đã được quyết định về %(when)s — %(what)s. Nếu có điều gì đó đã thay đổi thì hợp đồng cần xem xét là hợp đồng theo sau nó."
+
+#. module: pb_contract_lifecycle
+#. odoo-python
+#: code:addons/pb_contract_lifecycle/models/pb_contractlife.py:0
+msgid "%s days ago"
+msgstr "%s ngày trước"
+
+#. module: pb_contract_lifecycle
+#. odoo-python
+#: code:addons/pb_contract_lifecycle/models/contract_review.py:0
+msgid "%s has no end date, so there is nothing to decide. A contract with no end date is already permanent."
+msgstr "%s không có ngày kết thúc nên chưa có gì để quyết định. Một hợp đồng không có ngày kết thúc đã là hợp đồng vĩnh viễn."
+
+#. module: pb_contract_lifecycle
+#. odoo-python
+#: code:addons/pb_contract_lifecycle/models/pb_contractlife.py:0
+msgid "About the contract ending %s."
+msgstr "Về việc kết thúc hợp đồng %s."
+
+#. module: pb_contract_lifecycle
+#. odoo-javascript
+#: code:addons/pb_contract_lifecycle/static/src/xml/contractlife_board.xml:0
+msgid "Agree it"
+msgstr "Đồng ý"
+
+#. module: pb_contract_lifecycle
+#. odoo-python
+#: code:addons/pb_contract_lifecycle/models/contract_extension.py:0
+msgid "Agree the contract extension for %s"
+msgstr "Đồng ý gia hạn hợp đồng cho %s"
+
+#. module: pb_contract_lifecycle
+#. odoo-python
+#: code:addons/pb_contract_lifecycle/models/contract_extension.py:0
+msgid "Agreed"
+msgstr "Đã đồng ý"
+
+#. module: pb_contract_lifecycle
+#. odoo-javascript
+#: code:addons/pb_contract_lifecycle/static/src/js/contractlife_board.js:0
+msgid "Agreed. A new contract has been prepared on the same terms, starting the day after this one ends."
+msgstr "Đồng ý. Một hợp đồng mới đã được soạn thảo với các điều khoản tương tự, bắt đầu từ ngày sau khi hợp đồng này kết thúc."
+
+#. module: pb_contract_lifecycle
+#. odoo-python
+#: code:addons/pb_contract_lifecycle/models/contract_extension_approval.py:0
+msgid "Already chased"
+msgstr "Đã nhắc"
+
+#. module: pb_contract_lifecycle
+#. odoo-python
+#: code:addons/pb_contract_lifecycle/models/contract_review.py:0
+msgid "An evaluation has been opened. Their manager has been asked to name three to five colleagues."
+msgstr "Một cuộc đánh giá đã được mở. Người quản lý của họ đã được yêu cầu nêu tên từ ba đến năm đồng nghiệp."
+
+#. module: pb_contract_lifecycle
+#. odoo-python
+#: code:addons/pb_contract_lifecycle/models/contract_review.py:0
+msgid "An evaluation is already running for %s."
+msgstr "Một đánh giá đang chạy cho %s."
+
+#. module: pb_contract_lifecycle
+#. odoo-javascript
+#: code:addons/pb_contract_lifecycle/static/src/xml/contractlife_board.xml:0
+msgid "An extension is waiting to be agreed"
+msgstr "Một phần mở rộng đang chờ được đồng ý"
+
+#. module: pb_contract_lifecycle
+#. odoo-python
+#: code:addons/pb_contract_lifecycle/models/contract_review.py:0
+msgid "An extension of %(span)s has been asked for. %(who)s has until %(when)s to agree it."
+msgstr "Một phần mở rộng của %(span)s đã được yêu cầu. %(who)s có thời hạn đến %(when)s để đồng ý."
+
+#. module: pb_contract_lifecycle
+#. odoo-python
+#: code:addons/pb_contract_lifecycle/models/contract_extension.py:0
+msgid "Asked. %(who)s has until %(when)s to agree it."
+msgstr "Đã hỏi. %(who)s có thời hạn đến %(when)s để đồng ý."
+
+#. module: pb_contract_lifecycle
+#. odoo-javascript
+#: code:addons/pb_contract_lifecycle/static/src/js/contractlife_board.js:0
+msgid "Asked. Their manager has until %s to agree it."
+msgstr "Yêu cầu. Người quản lý của họ có thời hạn đến %s để đồng ý."
+
+#. module: pb_contract_lifecycle
+#. odoo-javascript
+#: code:addons/pb_contract_lifecycle/static/src/xml/contractlife_board.xml:0
+msgid "Cancel"
+msgstr "Huỷ"
+
+#. module: pb_contract_lifecycle
+#. odoo-javascript
+#: code:addons/pb_contract_lifecycle/static/src/xml/contractlife_board.xml:0
+msgid "Category"
+msgstr "Danh mục"
+
+#. module: pb_contract_lifecycle
+#. odoo-javascript
+#: code:addons/pb_contract_lifecycle/static/src/xml/contractlife_board.xml:0
+msgid "Change"
+msgstr "Thay đổi"
+
+#. module: pb_contract_lifecycle
+#. odoo-python
+#: code:addons/pb_contract_lifecycle/models/contract_review.py:0
+msgid "Contract decision"
+msgstr "Quyết định hợp đồng"
+
+#. module: pb_contract_lifecycle
+#. odoo-python
+#: code:addons/pb_contract_lifecycle/models/contract_automation.py:0
+msgid "Contract ends in %(days)s days: %(who)s"
+msgstr "Hợp đồng kết thúc sau %(days)s ngày: %(who)s"
+
+#. module: pb_contract_lifecycle
+#. odoo-javascript
+#: code:addons/pb_contract_lifecycle/static/src/xml/contractlife_board.xml:0
+msgid "Contracts are looked after by the HR team"
+msgstr "Hợp đồng được chăm sóc bởi đội ngũ nhân sự"
+
+#. module: pb_contract_lifecycle
+#. odoo-javascript
+#: code:addons/pb_contract_lifecycle/static/src/xml/contractlife_board.xml:0
+msgid "Contracts are not being raised by themselves yet"
+msgstr "Hợp đồng vẫn chưa tự nâng lên"
+
+#. module: pb_contract_lifecycle
+#. odoo-python
+#: code:addons/pb_contract_lifecycle/models/contract_review.py:0
+msgid "Decision: %s."
+msgstr "Quyết định: %s."
+
+#. module: pb_contract_lifecycle
+#. odoo-python
+#: code:addons/pb_contract_lifecycle/models/contract_extension.py:0
+#: code:addons/pb_contract_lifecycle/models/contract_review.py:0
+msgid "Employee"
+msgstr "Nhân viên"
+
+#. module: pb_contract_lifecycle
+#. odoo-javascript
+#: code:addons/pb_contract_lifecycle/static/src/xml/contractlife_board.xml:0
+msgid "Employment"
+msgstr "Hồ sơ làm việc"
+
+#. module: pb_contract_lifecycle
+#. odoo-javascript
+#: code:addons/pb_contract_lifecycle/static/src/xml/contractlife_board.xml:0
+msgid "Every agreement with an end date on it, and\n                 every intern and contractor — with the decision that has to be\n                 made before the date arrives."
+msgstr "Mọi thỏa thuận đều có ngày kết thúc, mọi thực tập sinh và nhà thầu - đều phải đưa ra quyết định trước ngày đó."
+
+#. module: pb_contract_lifecycle
+#. odoo-javascript
+#: code:addons/pb_contract_lifecycle/static/src/xml/contractlife_board.xml:0
+msgid "Every contract, current and past"
+msgstr "Mỗi hợp đồng, hiện tại và quá khứ"
+
+#. module: pb_contract_lifecycle
+#. odoo-javascript
+#: code:addons/pb_contract_lifecycle/static/src/xml/contractlife_board.xml:0
+msgid "Everybody here is on an open-ended agreement, so there is nothing\n               running out. The moment somebody is given a fixed-term contract —\n               or is recorded as an intern or a contractor — they appear here,\n               and two months before the date Payobook puts the decision in\n               front of their manager: let it end, extend it, or make it\n               permanent."
+msgstr "Mọi người ở đây đều có một thỏa thuận mở nên không có gì hết. Thời điểm ai đó được giao một hợp đồng có thời hạn cố định — hoặc được ghi nhận là thực tập sinh hoặc nhà thầu — họ xuất hiện ở đây và hai tháng trước ngày Payobook đưa ra quyết định trước người quản lý của họ: hãy để nó kết thúc, gia hạn hoặc biến nó thành vĩnh viễn."
+
+#. module: pb_contract_lifecycle
+#. odoo-python
+#: code:addons/pb_contract_lifecycle/models/contract_extension.py:0
+msgid "Extension request"
+msgstr "Yêu cầu gia hạn"
+
+#. module: pb_contract_lifecycle
+#. odoo-javascript
+#: code:addons/pb_contract_lifecycle/static/src/xml/contractlife_board.xml:0
+msgid "For how many months"
+msgstr "Trong bao nhiêu tháng"
+
+#. module: pb_contract_lifecycle
+#. odoo-javascript
+#: code:addons/pb_contract_lifecycle/static/src/js/contractlife_board.js:0
+msgid "Good. Their manager reads this before agreeing."
+msgstr "Tốt. Người quản lý của họ đọc điều này trước khi đồng ý."
+
+#. module: pb_contract_lifecycle
+#. odoo-python
+#: code:addons/pb_contract_lifecycle/models/contract_extension_approval.py:0
+msgid "HR lifecycle team"
+msgstr "Nhóm vòng đời nhân sự"
+
+#. module: pb_contract_lifecycle
+#. odoo-python
+#: code:addons/pb_contract_lifecycle/models/contract_automation.py:0
+msgid "Halfway to the date and still undecided — the HR team has been told. %s left."
+msgstr "Đã đến nửa chặng đường và vẫn chưa quyết định - nhóm nhân sự đã được thông báo. %s còn lại."
+
+#. module: pb_contract_lifecycle
+#. odoo-python
+#: code:addons/pb_contract_lifecycle/models/contract_extension_approval.py:0
+msgid "How many months"
+msgstr "Số tháng"
+
+#. module: pb_contract_lifecycle
+#. odoo-python
+#: code:addons/pb_contract_lifecycle/models/contract_review.py:0
+msgid "If it is not, this comes back here and you choose again. Nothing is created and nobody is told they failed."
+msgstr "Nếu không, cái này sẽ quay lại đây và bạn chọn lại. Không có gì được tạo ra và không ai được thông báo rằng họ đã thất bại."
+
+#. module: pb_contract_lifecycle
+#. odoo-python
+#: code:addons/pb_contract_lifecycle/models/contract_review.py:0
+msgid "If the evaluation is passed, a NEW contract with NO end date is prepared and they are recorded as permanent."
+msgstr "Nếu việc đánh giá được thông qua, một hợp đồng MỚI KHÔNG có ngày kết thúc sẽ được chuẩn bị và chúng được ghi là vĩnh viễn."
+
+#. module: pb_contract_lifecycle
+#. odoo-python
+#: code:addons/pb_contract_lifecycle/models/contract_extension_approval.py:0
+msgid "Keep %(who)s on for %(months)s month(s)"
+msgstr "Bật %(who)s trong %(months)s tháng"
+
+#. module: pb_contract_lifecycle
+#. odoo-javascript
+#: code:addons/pb_contract_lifecycle/static/src/xml/contractlife_board.xml:0
+msgid "Loading the contracts"
+msgstr "Đang tải hợp đồng"
+
+#. module: pb_contract_lifecycle
+#. odoo-javascript
+#: code:addons/pb_contract_lifecycle/static/src/xml/contractlife_board.xml:0
+msgid "Loading the contracts…"
+msgstr "Đang tải hợp đồng…"
+
+#. module: pb_contract_lifecycle
+#. odoo-python
+#: code:addons/pb_contract_lifecycle/models/contract_review.py:0
+msgid "Made permanent on %s, after a conversion evaluation."
+msgstr "Được tạo vĩnh viễn trên %s sau khi đánh giá chuyển đổi."
+
+#. module: pb_contract_lifecycle
+#. odoo-python
+#: code:addons/pb_contract_lifecycle/models/contract_extension_approval.py:0
+msgid "New end date"
+msgstr "Ngày kết thúc mới"
+
+#. module: pb_contract_lifecycle
+#. odoo-javascript
+#: code:addons/pb_contract_lifecycle/static/src/xml/contractlife_board.xml:0
+msgid "No decision has been raised on this contract yet. Raising it puts\n               the three choices in front of this person's manager and the HR\n               team, by email and on this board."
+msgstr "Hiện vẫn chưa có quyết định nào được đưa ra về hợp đồng này. Việc nâng cao nó đặt ra ba lựa chọn trước mặt người quản lý của người này và nhóm nhân sự, qua email và trên bảng này."
+
+#. module: pb_contract_lifecycle
+#. odoo-python
+#: code:addons/pb_contract_lifecycle/models/contract_review.py:0
+msgid "No email goes to them from here. Their manager and the HR team are told, and somebody speaks to them."
+msgstr "Không có email nào được gửi tới họ từ đây. Người quản lý của họ và nhóm nhân sự được thông báo và có người nói chuyện với họ."
+
+#. module: pb_contract_lifecycle
+#. odoo-javascript
+#: code:addons/pb_contract_lifecycle/static/src/xml/contractlife_board.xml:0
+msgid "No end date on the paperwork"
+msgstr "Không có ngày kết thúc trên giấy tờ"
+
+#. module: pb_contract_lifecycle
+#. odoo-python
+#: code:addons/pb_contract_lifecycle/models/contract_extension.py:0
+msgid "Nobody had agreed this by %(when)s, so the HR team has been told. It is still waiting on %(who)s."
+msgstr "Không ai đồng ý với điều này bởi %(when)s, vì vậy nhóm nhân sự đã được thông báo. Nó vẫn đang chờ trên %(who)s."
+
+#. module: pb_contract_lifecycle
+#. odoo-python
+#: code:addons/pb_contract_lifecycle/models/pb_contractlife.py:0
+msgid "Nobody on it"
+msgstr "Không có ai trên đó"
+
+#. module: pb_contract_lifecycle
+#. odoo-python
+#: code:addons/pb_contract_lifecycle/models/hr_typing.py:0
+msgid "None set"
+msgstr "Không có gì được đặt"
+
+#. module: pb_contract_lifecycle
+#. odoo-python
+#: code:addons/pb_contract_lifecycle/models/pb_contractlife.py:0
+msgid "Not raised"
+msgstr "Không nâng lên"
+
+#. module: pb_contract_lifecycle
+#. odoo-python
+#: code:addons/pb_contract_lifecycle/models/pb_contractlife.py:0
+msgid "Not set"
+msgstr "Chưa đặt"
+
+#. module: pb_contract_lifecycle
+#. odoo-python
+#: code:addons/pb_contract_lifecycle/models/contract_automation.py:0
+msgid "Only the HR team can run the contract steps by hand."
+msgstr "Chỉ đội ngũ nhân sự mới có thể thực hiện các bước hợp đồng bằng tay."
+
+#. module: pb_contract_lifecycle
+#. odoo-python
+#: code:addons/pb_contract_lifecycle/models/contract_review.py:0
+msgid "Only the HR team or this person's own manager can decide what happens to their contract."
+msgstr "Chỉ nhóm nhân sự hoặc người quản lý riêng của người này mới có thể quyết định điều gì sẽ xảy ra với hợp đồng của họ."
+
+#. module: pb_contract_lifecycle
+#. odoo-javascript
+#: code:addons/pb_contract_lifecycle/static/src/xml/contractlife_board.xml:0
+msgid "Open the evaluation"
+msgstr "Mở đánh giá"
+
+#. module: pb_contract_lifecycle
+#. odoo-javascript
+#: code:addons/pb_contract_lifecycle/static/src/xml/contractlife_board.xml:0
+msgid "Open the record"
+msgstr "Mở hồ sơ"
+
+#. module: pb_contract_lifecycle
+#. odoo-python
+#: code:addons/pb_contract_lifecycle/models/contract_review.py:0
+msgid "Opened because %(who)s's contract is ending on %(when)s and was not extended."
+msgstr "Đã mở vì hợp đồng của %(who)s sắp kết thúc vào %(when)s và không được gia hạn."
+
+#. module: pb_contract_lifecycle
+#. odoo-python
+#: code:addons/pb_contract_lifecycle/models/contract_review.py:0
+msgid "Opened to decide whether %(who)s's fixed-term contract becomes permanent. It ends on %(when)s."
+msgstr "Được mở để quyết định xem hợp đồng có thời hạn cố định của %(who)s có trở thành vĩnh viễn hay không. Nó kết thúc vào %(when)s."
+
+#. module: pb_contract_lifecycle
+#. odoo-javascript
+#: code:addons/pb_contract_lifecycle/static/src/xml/contractlife_board.xml:0
+msgid "Pay"
+msgstr "Lương"
+
+#. module: pb_contract_lifecycle
+#. odoo-python
+#: code:addons/pb_contract_lifecycle/models/contract_review.py:0
+msgid "Pick the contract this decision is about first."
+msgstr "Chọn hợp đồng mà quyết định này đưa ra đầu tiên."
+
+#. module: pb_contract_lifecycle
+#. odoo-python
+#: code:addons/pb_contract_lifecycle/models/contract_review.py:0
+msgid "Picked up again after the contract had already ended."
+msgstr "Nhận lại sau khi hợp đồng đã kết thúc."
+
+#. module: pb_contract_lifecycle
+#. odoo-python
+#: code:addons/pb_contract_lifecycle/models/contract_review.py:0
+msgid "Prepared from %(old)s, which ends on %(when)s. The terms are the same; only the dates are new."
+msgstr "Được chuẩn bị từ %(old)s, kết thúc vào %(when)s. Các điều khoản đều giống nhau; chỉ có ngày là mới."
+
+#. module: pb_contract_lifecycle
+#. odoo-javascript
+#: code:addons/pb_contract_lifecycle/static/src/xml/contractlife_board.xml:0
+msgid "Raise the decisions that are due, send today's reminders, escalate anything nobody has agreed and mark anything that ran out"
+msgstr "Đưa ra các quyết định đến hạn, gửi lời nhắc hôm nay, báo cáo bất cứ điều gì chưa ai đồng ý và đánh dấu bất cứ điều gì đã hết"
+
+#. module: pb_contract_lifecycle
+#. odoo-python
+#: code:addons/pb_contract_lifecycle/models/contract_review.py:0
+msgid "Raised because this contract ends on %(when)s. Somebody has to choose from %(due)s — that is %(lead)s beforehand."
+msgstr "Tăng lên vì hợp đồng này kết thúc vào %(when)s. Ai đó phải chọn từ %(due)s - đó là %(lead)s trước đó."
+
+#. module: pb_contract_lifecycle
+#. odoo-javascript
+#: code:addons/pb_contract_lifecycle/static/src/js/contractlife_board.js:0
+msgid "Raised. Their manager and the HR team have been asked to choose."
+msgstr "Nâng lên. Người quản lý của họ và đội ngũ nhân sự đã được yêu cầu lựa chọn."
+
+#. module: pb_contract_lifecycle
+#. odoo-javascript
+#: code:addons/pb_contract_lifecycle/static/src/xml/contractlife_board.xml:0
+msgid "Read the board again"
+msgstr "Tải lại bảng"
+
+#. module: pb_contract_lifecycle
+#. odoo-python
+#: code:addons/pb_contract_lifecycle/models/pb_contractlife.py:0
+msgid "Recorded as %(what)s by %(who)s."
+msgstr "Được ghi là %(what)s bởi %(who)s."
+
+#. module: pb_contract_lifecycle
+#. odoo-python
+#: code:addons/pb_contract_lifecycle/models/hr_typing.py:0
+msgid "Recorded as %s, so a probation period does not apply."
+msgstr "Được ghi là %s nên không áp dụng thời gian thử việc."
+
+#. module: pb_contract_lifecycle
+#. odoo-javascript
+#: code:addons/pb_contract_lifecycle/static/src/js/contractlife_board.js:0
+msgid "Recorded as %s."
+msgstr "Được ghi là %s."
+
+#. module: pb_contract_lifecycle
+#. odoo-javascript
+#: code:addons/pb_contract_lifecycle/static/src/js/contractlife_board.js:0
+msgid "Recorded. Their leaving checklist is open, dated the last day of the contract."
+msgstr "Đã ghi nhận. Danh sách việc cần làm khi nghỉ việc đã mở, lấy ngày cuối cùng của hợp đồng làm ngày nghỉ."
+
+#. module: pb_contract_lifecycle
+#. odoo-javascript
+#: code:addons/pb_contract_lifecycle/static/src/xml/contractlife_board.xml:0
+msgid "Reference"
+msgstr "Mã tham chiếu"
+
+#. module: pb_contract_lifecycle
+#. odoo-python
+#: code:addons/pb_contract_lifecycle/models/hr_typing.py:0
+msgid "Restricted"
+msgstr "Bị giới hạn"
+
+#. module: pb_contract_lifecycle
+#. odoo-javascript
+#: code:addons/pb_contract_lifecycle/static/src/xml/contractlife_board.xml:0
+msgid "Runs from"
+msgstr "Từ ngày"
+
+#. module: pb_contract_lifecycle
+#. odoo-javascript
+#: code:addons/pb_contract_lifecycle/static/src/xml/contractlife_board.xml:0
+msgid "Runs to"
+msgstr "Đến ngày"
+
+#. module: pb_contract_lifecycle
+#. odoo-javascript
+#: code:addons/pb_contract_lifecycle/static/src/xml/contractlife_board.xml:0
+msgid "Salary structure"
+msgstr "Cấu trúc lương"
+
+#. module: pb_contract_lifecycle
+#. odoo-javascript
+#: code:addons/pb_contract_lifecycle/static/src/xml/contractlife_board.xml:0
+msgid "Save it"
+msgstr "Lưu nó"
+
+#. module: pb_contract_lifecycle
+#. odoo-javascript
+#: code:addons/pb_contract_lifecycle/static/src/xml/contractlife_board.xml:0
+msgid "Somebody has to choose"
+msgstr "Ai đó phải lựa chọn"
+
+#. module: pb_contract_lifecycle
+#. odoo-python
+#: code:addons/pb_contract_lifecycle/models/contract_extension_approval.py:0
+msgid "Somebody is named on it"
+msgstr "Ai đó được nêu tên trên đó"
+
+#. module: pb_contract_lifecycle
+#. odoo-python
+#: code:addons/pb_contract_lifecycle/models/contract_review.py:0
+msgid "That contract"
+msgstr "Hợp đồng đó"
+
+#. module: pb_contract_lifecycle
+#. odoo-python
+#: code:addons/pb_contract_lifecycle/models/pb_contractlife.py:0
+msgid "That contract could not be found."
+msgstr "Hợp đồng đó không thể được tìm thấy."
+
+#. module: pb_contract_lifecycle
+#. odoo-python
+#: code:addons/pb_contract_lifecycle/models/pb_contractlife.py:0
+msgid "That contract decision could not be found."
+msgstr "Quyết định hợp đồng đó không thể được tìm thấy."
+
+#. module: pb_contract_lifecycle
+#. odoo-javascript
+#: code:addons/pb_contract_lifecycle/static/src/js/contractlife_board.js:0
+msgid "That did not work. Try again in a moment."
+msgstr "Thao tác chưa thành công. Vui lòng thử lại sau giây lát."
+
+#. module: pb_contract_lifecycle
+#. odoo-python
+#: code:addons/pb_contract_lifecycle/models/pb_contractlife.py:0
+msgid "That extension request could not be found."
+msgstr "Không thể tìm thấy yêu cầu mở rộng đó."
+
+#. module: pb_contract_lifecycle
+#. odoo-python
+#: code:addons/pb_contract_lifecycle/models/pb_contractlife.py:0
+msgid "That is not an employment type this build knows."
+msgstr "Đó không phải là loại việc làm mà công trình này biết."
+
+#. module: pb_contract_lifecycle
+#. odoo-python
+#: code:addons/pb_contract_lifecycle/models/pb_contractlife.py:0
+msgid "That letter could not be found."
+msgstr "Bức thư đó không thể được tìm thấy."
+
+#. module: pb_contract_lifecycle
+#. odoo-python
+#: code:addons/pb_contract_lifecycle/models/pb_contractlife.py:0
+msgid "That person could not be found."
+msgstr "Không tìm thấy người này."
+
+#. module: pb_contract_lifecycle
+#. odoo-python
+#: code:addons/pb_contract_lifecycle/models/contract_extension.py:0
+msgid "The HR team"
+msgstr "Bộ phận nhân sự"
+
+#. module: pb_contract_lifecycle
+#. odoo-javascript
+#: code:addons/pb_contract_lifecycle/static/src/xml/contractlife_board.xml:0
+msgid "The agreement"
+msgstr "Thỏa thuận"
+
+#. module: pb_contract_lifecycle
+#. odoo-python
+#: code:addons/pb_contract_lifecycle/models/contract_automation.py:0
+msgid "The contract ended on %s while this was still being worked on. It has not been closed — finish it, and date the new contract from the day after the old one ended."
+msgstr "Hợp đồng đã kết thúc vào %s trong khi việc này vẫn đang được thực hiện. Nó vẫn chưa bị đóng - hãy hoàn thành nó và ghi ngày tháng vào hợp đồng mới kể từ ngày hợp đồng cũ kết thúc."
+
+#. module: pb_contract_lifecycle
+#. odoo-python
+#: code:addons/pb_contract_lifecycle/models/contract_review.py:0
+msgid "The contract running now is not touched either way."
+msgstr "Hợp đồng đang chạy bây giờ không được chạm vào một trong hai cách."
+
+#. module: pb_contract_lifecycle
+#. odoo-python
+#: code:addons/pb_contract_lifecycle/models/contract_review.py:0
+msgid "The contract running now is not touched. It ends on %s, as it always would have."
+msgstr "Hợp đồng đang chạy bây giờ không được chạm vào. Nó kết thúc vào %s, như mọi khi."
+
+#. module: pb_contract_lifecycle
+#. odoo-javascript
+#: code:addons/pb_contract_lifecycle/static/src/js/contractlife_board.js:0
+msgid "The contract runs to its date and stops. Their leaving checklist opens."
+msgstr "Hợp đồng kết thúc khi hết hạn. Danh sách việc cần làm khi nghỉ việc sẽ mở."
+
+#. module: pb_contract_lifecycle
+#. odoo-python
+#: code:addons/pb_contract_lifecycle/models/contract_review.py:0
+msgid "The decision is due. %(who)s and the HR team have been asked to choose: let it end, extend it, or make it permanent."
+msgstr "Quyết định này là do. %(who)s và nhóm nhân sự đã được yêu cầu lựa chọn: kết thúc, kéo dài hoặc biến nó thành vĩnh viễn."
+
+#. module: pb_contract_lifecycle
+#. odoo-javascript
+#: code:addons/pb_contract_lifecycle/static/src/xml/contractlife_board.xml:0
+msgid "The evaluation"
+msgstr "Việc đánh giá"
+
+#. module: pb_contract_lifecycle
+#. odoo-python
+#: code:addons/pb_contract_lifecycle/models/contract_review.py:0
+msgid "The evaluation finished without a pass, so nothing has been created. The choice is back here: let the contract end, extend it, or evaluate again."
+msgstr "Quá trình đánh giá kết thúc mà không đạt yêu cầu nên chưa có gì được tạo. Sự lựa chọn quay lại ở đây: để hợp đồng kết thúc, gia hạn hoặc đánh giá lại."
+
+#. module: pb_contract_lifecycle
+#. odoo-javascript
+#: code:addons/pb_contract_lifecycle/static/src/js/contractlife_board.js:0
+msgid "The evaluation is open and their manager has been asked to name three to five colleagues."
+msgstr "Cuộc đánh giá đang diễn ra và người quản lý của họ đã được yêu cầu nêu tên từ 3 đến 5 đồng nghiệp."
+
+#. module: pb_contract_lifecycle
+#. odoo-python
+#: code:addons/pb_contract_lifecycle/models/contract_extension_approval.py:0
+msgid "The extension"
+msgstr "Phần mở rộng"
+
+#. module: pb_contract_lifecycle
+#. odoo-python
+#: code:addons/pb_contract_lifecycle/models/contract_extension.py:0
+msgid "The extension was turned down, so the choice is back here: let the contract end, or evaluate for a permanent one."
+msgstr "Tiện ích mở rộng đã bị từ chối, vì vậy lựa chọn quay lại ở đây: để hợp đồng kết thúc hoặc đánh giá một hợp đồng lâu dài."
+
+#. module: pb_contract_lifecycle
+#. odoo-javascript
+#: code:addons/pb_contract_lifecycle/static/src/xml/contractlife_board.xml:0
+msgid "The leaving checklist"
+msgstr "Danh sách việc cần làm khi nghỉ việc"
+
+#. module: pb_contract_lifecycle
+#. odoo-python
+#: code:addons/pb_contract_lifecycle/models/contract_review.py:0
+msgid "The leaving checklist is open — %s."
+msgstr "Danh sách việc cần làm khi nghỉ việc đã mở — %s."
+
+#. module: pb_contract_lifecycle
+#. odoo-javascript
+#: code:addons/pb_contract_lifecycle/static/src/xml/contractlife_board.xml:0
+msgid "The letter"
+msgstr "Thư"
+
+#. module: pb_contract_lifecycle
+#. odoo-python
+#: code:addons/pb_contract_lifecycle/models/contract_review.py:0
+msgid "The manager"
+msgstr "Quản lý"
+
+#. module: pb_contract_lifecycle
+#. odoo-javascript
+#: code:addons/pb_contract_lifecycle/static/src/xml/contractlife_board.xml:0
+msgid "The new contract"
+msgstr "Hợp đồng mới"
+
+#. module: pb_contract_lifecycle
+#. odoo-python
+#: code:addons/pb_contract_lifecycle/models/contract_review.py:0
+msgid "The new contract could not be prepared: %s. Nothing has been changed on the contract that is running."
+msgstr "Không thể chuẩn bị hợp đồng mới: %s. Không có gì thay đổi trên hợp đồng đang chạy."
+
+#. module: pb_contract_lifecycle
+#. odoo-python
+#: code:addons/pb_contract_lifecycle/models/contract_review.py:0
+msgid "The new contract is prepared as a draft, so somebody reads it before it starts."
+msgstr "Hợp đồng mới được chuẩn bị dưới dạng bản nháp nên sẽ có người đọc nó trước khi bắt đầu."
+
+#. module: pb_contract_lifecycle
+#. odoo-python
+#: code:addons/pb_contract_lifecycle/models/contract_review.py:0
+msgid "The new contract keeps the category \"%s\" — this database has no permanent category to move it to. Change it by hand if that matters."
+msgstr "Hợp đồng mới giữ danh mục \"%s\" — cơ sở dữ liệu này không có danh mục cố định để chuyển nó sang. Thay đổi nó bằng tay nếu điều đó quan trọng."
+
+#. module: pb_contract_lifecycle
+#. odoo-javascript
+#: code:addons/pb_contract_lifecycle/static/src/xml/contractlife_board.xml:0
+msgid "The terms it copies, unchanged"
+msgstr "Các điều khoản nó sao chép, không thay đổi"
+
+#. module: pb_contract_lifecycle
+#. odoo-javascript
+#: code:addons/pb_contract_lifecycle/static/src/js/contractlife_board.js:0
+msgid "Their colleagues are asked, and if that goes well a contract with no end date is prepared."
+msgstr "Các đồng nghiệp của họ được hỏi và nếu mọi việc suôn sẻ thì một hợp đồng không có ngày kết thúc sẽ được chuẩn bị."
+
+#. module: pb_contract_lifecycle
+#. odoo-python
+#: code:addons/pb_contract_lifecycle/models/contract_review.py:0
+msgid "Their leaving checklist opens, dated %s — the clearances, the handover and the exit questionnaire."
+msgstr "Danh sách việc cần làm khi nghỉ việc sẽ mở với ngày nghỉ là %s, gồm các mục cần xác nhận, bàn giao và khảo sát khi nghỉ việc."
+
+#. module: pb_contract_lifecycle
+#. odoo-python
+#: code:addons/pb_contract_lifecycle/models/contract_extension_approval.py:0
+msgid "Their manager"
+msgstr "Quản lý trực tiếp"
+
+#. module: pb_contract_lifecycle
+#. odoo-javascript
+#: code:addons/pb_contract_lifecycle/static/src/xml/contractlife_board.xml:0
+msgid "Their record"
+msgstr "Hồ sơ của họ"
+
+#. module: pb_contract_lifecycle
+#. odoo-python
+#: code:addons/pb_contract_lifecycle/models/contract_review.py:0
+msgid "There is already an extension waiting for %s to agree it."
+msgstr "Đã có tiện ích mở rộng đang chờ %s đồng ý."
+
+#. module: pb_contract_lifecycle
+#. odoo-javascript
+#: code:addons/pb_contract_lifecycle/static/src/xml/contractlife_board.xml:0
+msgid "This cannot be done yet"
+msgstr "Điều này chưa thể thực hiện được"
+
+#. module: pb_contract_lifecycle
+#. odoo-python
+#: code:addons/pb_contract_lifecycle/models/contract_automation.py:0
+msgid "This contract ended on %s and nobody chose. It is recorded as ended undecided — somebody has to speak to them, and to payroll."
+msgstr "Hợp đồng này đã kết thúc vào %s và không có ai chọn. Nó được ghi là chưa quyết định - ai đó phải nói chuyện với họ và trả lương."
+
+#. module: pb_contract_lifecycle
+#. odoo-python
+#: code:addons/pb_contract_lifecycle/models/contract_review.py:0
+msgid "This contract has already been decided."
+msgstr "Hợp đồng này đã được quyết định rồi."
+
+#. module: pb_contract_lifecycle
+#. odoo-python
+#: code:addons/pb_contract_lifecycle/models/contract_review.py:0
+msgid "This contract has nobody on it."
+msgstr "Hợp đồng này không có ai trong đó."
+
+#. module: pb_contract_lifecycle
+#. odoo-python
+#: code:addons/pb_contract_lifecycle/models/contract_review.py:0
+msgid "This contract was already decided on %(when)s."
+msgstr "Hợp đồng này đã được quyết định trên %(when)s."
+
+#. module: pb_contract_lifecycle
+#. odoo-python
+#: code:addons/pb_contract_lifecycle/models/pb_contractlife.py:0
+msgid "This is looked after by the HR team."
+msgstr "Việc này do đội ngũ nhân sự đảm trách."
+
+#. module: pb_contract_lifecycle
+#. odoo-javascript
+#: code:addons/pb_contract_lifecycle/static/src/xml/contractlife_board.xml:0
+msgid "This is what the headcount reports read, what the\n             probation rules read, and what decides whether somebody appears\n             on this board at all. It is worth being right."
+msgstr "Đây là những gì các báo cáo về số lượng nhân viên đọc, những gì các quy tắc thử việc đọc và những gì quyết định liệu ai đó có xuất hiện trên diễn đàn này hay không. Nó đáng giá."
+
+#. module: pb_contract_lifecycle
+#. odoo-javascript
+#: code:addons/pb_contract_lifecycle/static/src/xml/contractlife_board.xml:0
+msgid "This is where every agreement with an end date on it is tracked —\n             when it runs out, who has to decide, and what was decided. Ask\n             your HR administrator to add you to the lifecycle team and this\n             screen fills in."
+msgstr "Đây là nơi mọi thỏa thuận có ngày kết thúc được theo dõi - khi hết hạn, ai phải quyết định và điều gì đã được quyết định. Hãy yêu cầu quản trị viên nhân sự thêm bạn vào nhóm vòng đời và màn hình này sẽ hiển thị."
+
+#. module: pb_contract_lifecycle
+#. odoo-python
+#: code:addons/pb_contract_lifecycle/models/contract_review.py:0
+msgid "This person"
+msgstr "Người này"
+
+#. module: pb_contract_lifecycle
+#. odoo-python
+#: code:addons/pb_contract_lifecycle/models/contract_extension.py:0
+msgid "This request has already been settled."
+msgstr "Yêu cầu này đã được giải quyết."
+
+#. module: pb_contract_lifecycle
+#. odoo-python
+#: code:addons/pb_contract_lifecycle/models/contract_extension.py:0
+msgid "This request is %s, so there is nothing to agree."
+msgstr "Yêu cầu này là %s nên không có gì để đồng ý."
+
+#. module: pb_contract_lifecycle
+#. odoo-python
+#: code:addons/pb_contract_lifecycle/models/contract_extension.py:0
+msgid "This was agreed, but the new contract could not be prepared. Nothing has been changed on the contract that is running. Try again from the decision, or write the new contract by hand."
+msgstr "Điều này đã được thỏa thuận, nhưng hợp đồng mới không thể chuẩn bị được. Không có gì thay đổi trên hợp đồng đang chạy. Hãy thử lại từ quyết định hoặc viết hợp đồng mới bằng tay."
+
+#. module: pb_contract_lifecycle
+#. odoo-javascript
+#: code:addons/pb_contract_lifecycle/static/src/xml/contractlife_board.xml:0
+msgid "Turn it down"
+msgstr "Từ chối"
+
+#. module: pb_contract_lifecycle
+#. odoo-javascript
+#: code:addons/pb_contract_lifecycle/static/src/js/contractlife_board.js:0
+msgid "Turned down. Nothing was created and the choice is back on this contract."
+msgstr "Bị từ chối. Không có gì được tạo ra và sự lựa chọn lại quay trở lại với hợp đồng này."
+
+#. module: pb_contract_lifecycle
+#. odoo-python
+#: code:addons/pb_contract_lifecycle/models/contract_extension_approval.py:0
+msgid "Wanted by"
+msgstr "Cần trước ngày"
+
+#. module: pb_contract_lifecycle
+#. odoo-javascript
+#: code:addons/pb_contract_lifecycle/static/src/xml/contractlife_board.xml:0
+msgid "What happens to this contract"
+msgstr "Điều gì xảy ra với hợp đồng này"
+
+#. module: pb_contract_lifecycle
+#. odoo-javascript
+#: code:addons/pb_contract_lifecycle/static/src/xml/contractlife_board.xml:0
+msgid "What has been decided before"
+msgstr "Điều gì đã được quyết định trước đó"
+
+#. module: pb_contract_lifecycle
+#. odoo-javascript
+#: code:addons/pb_contract_lifecycle/static/src/xml/contractlife_board.xml:0
+msgid "What kind of employment is"
+msgstr "Loại việc làm là gì"
+
+#. module: pb_contract_lifecycle
+#. odoo-javascript
+#: code:addons/pb_contract_lifecycle/static/src/xml/contractlife_board.xml:0
+msgid "What pressing the button does"
+msgstr "Nhấn nút làm gì"
+
+#. module: pb_contract_lifecycle
+#. odoo-javascript
+#: code:addons/pb_contract_lifecycle/static/src/xml/contractlife_board.xml:0
+msgid "What the work is, and why it is not finished…"
+msgstr "Công việc là gì và tại sao nó vẫn chưa hoàn thành…"
+
+#. module: pb_contract_lifecycle
+#. odoo-python
+#: code:addons/pb_contract_lifecycle/models/contract_review.py:0
+msgid "When they agree, a NEW contract is prepared: %(start)s to %(end)s, on exactly the terms of the one running now."
+msgstr "Khi họ đồng ý, một hợp đồng MỚI sẽ được chuẩn bị: %(start)s đến %(end)s, theo chính xác các điều khoản của hợp đồng đang chạy."
+
+#. module: pb_contract_lifecycle
+#. odoo-javascript
+#: code:addons/pb_contract_lifecycle/static/src/xml/contractlife_board.xml:0
+msgid "Why this contract should run for longer"
+msgstr "Tại sao hợp đồng này nên có hiệu lực lâu hơn"
+
+#. module: pb_contract_lifecycle
+#. odoo-python
+#: code:addons/pb_contract_lifecycle/models/contract_extension.py:0
+msgid "With the manager"
+msgstr "Đang ở quản lý"
+
+#. module: pb_contract_lifecycle
+#. odoo-javascript
+#: code:addons/pb_contract_lifecycle/static/src/xml/contractlife_board.xml:0
+msgid "Working out what this will do…"
+msgstr "Tìm hiểu xem điều này sẽ làm gì…"
+
+#. module: pb_contract_lifecycle
+#. odoo-javascript
+#: code:addons/pb_contract_lifecycle/static/src/xml/contractlife_board.xml:0
+msgid "Working schedule"
+msgstr "Lịch làm việc"
+
+#. module: pb_contract_lifecycle
+#. odoo-javascript
+#: code:addons/pb_contract_lifecycle/static/src/js/contractlife_board.js:0
+msgid "Write down why before you can ask. In a year somebody will read this before agreeing the next one."
+msgstr "Viết ra lý do trước khi bạn có thể hỏi. Trong một năm sẽ có người đọc cái này trước khi đồng ý cái tiếp theo."
+
+#. module: pb_contract_lifecycle
+#. odoo-python
+#: code:addons/pb_contract_lifecycle/models/contract_review.py:0
+msgid "Write down why the contract is being extended. In a year somebody will read this before agreeing the next one."
+msgstr "Viết ra lý do tại sao hợp đồng được gia hạn. Trong một năm sẽ có người đọc cái này trước khi đồng ý cái tiếp theo."
+
+#. module: pb_contract_lifecycle
+#. odoo-javascript
+#: code:addons/pb_contract_lifecycle/static/src/js/contractlife_board.js:0
+msgid "Write down why, their manager agrees it, and a new contract on the same terms is prepared."
+msgstr "Viết ra lý do tại sao, người quản lý của họ đồng ý và một hợp đồng mới với các điều khoản tương tự sẽ được chuẩn bị."
+
+#. module: pb_contract_lifecycle
+#. odoo-python
+#: code:addons/pb_contract_lifecycle/models/contract_extension.py:0
+msgid "Written"
+msgstr "Đã ghi"
+
+#. module: pb_contract_lifecycle
+#. odoo-python
+#: code:addons/pb_contract_lifecycle/models/pb_contractlife.py:0
+msgid "You can look at which contracts are ending, but deciding what happens to one is for the HR team. Ask them to make the change."
+msgstr "Bạn có thể xem hợp đồng nào sắp kết thúc, nhưng việc quyết định điều gì xảy ra với hợp đồng đó là việc của đội ngũ nhân sự. Yêu cầu họ thực hiện thay đổi."
+
+#. module: pb_contract_lifecycle
+#. odoo-python
+#: code:addons/pb_contract_lifecycle/models/contract_review.py:0
+msgid "You write down why, and %(who)s's manager is asked to agree it."
+msgstr "Bạn viết ra lý do và người quản lý của %(who)s được yêu cầu đồng ý."
+
+#. module: pb_contract_lifecycle
+#. odoo-python
+#: code:addons/pb_contract_lifecycle/models/contract_review.py:0
+msgid "a date nobody has set"
+msgstr "một ngày chưa ai định trước"
+
+#. module: pb_contract_lifecycle
+#. odoo-python
+#: code:addons/pb_contract_lifecycle/models/contract_review.py:0
+msgid "a decision was recorded"
+msgstr "một quyết định đã được ghi lại"
+
+#. module: pb_contract_lifecycle
+#. odoo-python
+#: code:addons/pb_contract_lifecycle/models/contract_extension.py:0
+#: code:addons/pb_contract_lifecycle/models/contract_review.py:0
+msgid "a manager"
+msgstr "một người quản lý"
+
+#. module: pb_contract_lifecycle
+#. odoo-python
+#: code:addons/pb_contract_lifecycle/models/contract_review.py:0
+msgid "an earlier date"
+msgstr "một ngày sớm hơn"
+
+#. module: pb_contract_lifecycle
+#. odoo-javascript
+#: code:addons/pb_contract_lifecycle/static/src/js/contractlife_board.js:0
+msgid "contract"
+msgstr "hợp đồng"
+
+#. module: pb_contract_lifecycle
+#. odoo-python
+#: code:addons/pb_contract_lifecycle/models/pb_contractlife.py:0
+msgid "contractor"
+msgstr "nhà thầu"
+
+#. module: pb_contract_lifecycle
+#. odoo-python
+#: code:addons/pb_contract_lifecycle/models/contract_automation.py:0
+#: code:addons/pb_contract_lifecycle/models/contract_review.py:0
+msgid "day"
+msgstr "ngày"
+
+#. module: pb_contract_lifecycle
+#. odoo-python
+#: code:addons/pb_contract_lifecycle/models/contract_automation.py:0
+#: code:addons/pb_contract_lifecycle/models/contract_review.py:0
+msgid "days"
+msgstr "ngày"
+
+#. module: pb_contract_lifecycle
+#. odoo-javascript
+#: code:addons/pb_contract_lifecycle/static/src/js/contractlife_board.js:0
+msgid "decision"
+msgstr "quyết định"
+
+#. module: pb_contract_lifecycle
+#. odoo-javascript
+#: code:addons/pb_contract_lifecycle/static/src/js/contractlife_board.js:0
+msgid "decisions"
+msgstr "quyết định"
+
+#. module: pb_contract_lifecycle
+#. odoo-python
+#: code:addons/pb_contract_lifecycle/models/pb_contractlife.py:0
+msgid "ended yesterday"
+msgstr "đã kết thúc ngày hôm qua"
+
+#. module: pb_contract_lifecycle
+#. odoo-python
+#: code:addons/pb_contract_lifecycle/models/pb_contractlife.py:0
+msgid "ends today"
+msgstr "kết thúc hôm nay"
+
+#. module: pb_contract_lifecycle
+#. odoo-python
+#: code:addons/pb_contract_lifecycle/models/pb_contractlife.py:0
+msgid "ends tomorrow"
+msgstr "kết thúc vào ngày mai"
+
+#. module: pb_contract_lifecycle
+#. odoo-python
+#: code:addons/pb_contract_lifecycle/models/pb_contractlife.py:0
+msgid "freelance"
+msgstr "người làm việc tự do"
+
+#. module: pb_contract_lifecycle
+#. odoo-python
+#: code:addons/pb_contract_lifecycle/models/pb_contractlife.py:0
+msgid "in %s days"
+msgstr "sau %s ngày nữa"
+
+#. module: pb_contract_lifecycle
+#. odoo-python
+#: code:addons/pb_contract_lifecycle/models/pb_contractlife.py:0
+msgid "intern"
+msgstr "thực tập sinh"
+
+#. module: pb_contract_lifecycle
+#. odoo-python
+#: code:addons/pb_contract_lifecycle/models/contract_extension.py:0
+#: code:addons/pb_contract_lifecycle/models/contract_review.py:0
+msgid "month"
+msgstr "tháng"
+
+#. module: pb_contract_lifecycle
+#. odoo-javascript
+#. odoo-python
+#: code:addons/pb_contract_lifecycle/models/contract_extension.py:0
+#: code:addons/pb_contract_lifecycle/models/contract_extension_approval.py:0
+#: code:addons/pb_contract_lifecycle/models/contract_review.py:0
+#: code:addons/pb_contract_lifecycle/static/src/xml/contractlife_board.xml:0
+msgid "months"
+msgstr "tháng"
+
+#. module: pb_contract_lifecycle
+#. odoo-javascript
+#: code:addons/pb_contract_lifecycle/static/src/xml/contractlife_board.xml:0
+msgid "more months —"
+msgstr "thêm tháng nữa -"
+
+#. module: pb_contract_lifecycle
+#. odoo-python
+#: code:addons/pb_contract_lifecycle/models/pb_contractlife.py:0
+msgid "no end date"
+msgstr "không có ngày kết thúc"
+
+#. module: pb_contract_lifecycle
+#. odoo-python
+#: code:addons/pb_contract_lifecycle/models/contract_review.py:0
+msgid "on a date nobody has set"
+msgstr "vào một ngày chưa ai định trước"
+
+#. module: pb_contract_lifecycle
+#. odoo-python
+#: code:addons/pb_contract_lifecycle/models/pb_contractlife.py:0
+msgid "on no particular date"
+msgstr "không có ngày cụ thể"
+
+#. module: pb_contract_lifecycle
+#. odoo-javascript
+#: code:addons/pb_contract_lifecycle/static/src/xml/contractlife_board.xml:0
+msgid "on?"
+msgstr "trên?"
+
+#. module: pb_contract_lifecycle
+#. odoo-javascript
+#: code:addons/pb_contract_lifecycle/static/src/js/contractlife_board.js:0
+msgid "reminder"
+msgstr "nhắc nhở"
+
+#. module: pb_contract_lifecycle
+#. odoo-javascript
+#: code:addons/pb_contract_lifecycle/static/src/js/contractlife_board.js:0
+msgid "reminders"
+msgstr "lời nhắc nhở"
+
+#. module: pb_contract_lifecycle
+#. odoo-python
+#: code:addons/pb_contract_lifecycle/models/contract_review.py:0
+msgid "step"
+msgstr "bước"
+
+#. module: pb_contract_lifecycle
+#. odoo-python
+#: code:addons/pb_contract_lifecycle/models/contract_review.py:0
+msgid "steps"
+msgstr "bước"
+
+#. module: pb_contract_lifecycle
+#. odoo-python
+#: code:addons/pb_contract_lifecycle/models/pb_contractlife.py:0
+msgid "student"
+msgstr "sinh viên"
+
+#. module: pb_contract_lifecycle
+#. odoo-python
+#: code:addons/pb_contract_lifecycle/models/contract_review.py:0
+msgid "the contract before it"
+msgstr "hợp đồng trước đó"
+
+#. module: pb_contract_lifecycle
+#. odoo-python
+#: code:addons/pb_contract_lifecycle/models/contract_review.py:0
+msgid "this person"
+msgstr "người này"
+
+#. module: pb_contract_lifecycle
+#. odoo-javascript
+#: code:addons/pb_contract_lifecycle/static/src/xml/contractlife_board.xml:0
+msgid "to"
+msgstr "đến"
+
+#. module: pb_contract_lifecycle
+#. odoo-python
+#: code:addons/pb_contract_lifecycle/models/pb_contractlife.py:0
+msgid "trainee"
+msgstr "thực tập sinh"
+
+#. module: pb_contract_lifecycle
+#. odoo-python
+#: code:addons/pb_contract_lifecycle/models/contract_review.py:0
+msgid "unknown reason"
+msgstr "lý do không rõ"
+
+#. module: pb_contract_lifecycle
+#. odoo-python
+#: code:addons/pb_contract_lifecycle/models/pb_contractlife.py:0
+msgid "worker"
+msgstr "công nhân"
+
+#. module: pb_contract_lifecycle
+#. odoo-javascript
+#: code:addons/pb_contract_lifecycle/static/src/xml/contractlife_board.xml:0
+msgid "Search by name, job, team or contract…"
+msgstr "Tìm theo tên, vị trí, nhóm hoặc hợp đồng…"
+
+#. module: pb_contract_lifecycle
+#. odoo-javascript
+#: code:addons/pb_contract_lifecycle/static/src/xml/contractlife_board.xml:0
+msgid "No contract is due for review in the next two months."
+msgstr "Không có hợp đồng nào cần xem xét trong hai tháng tới."
+
+#. module: pb_contract_lifecycle
+#. odoo-javascript
+#: code:addons/pb_contract_lifecycle/static/src/xml/contractlife_board.xml:0
+msgid "One contract is due for review in the next two months."
+msgstr "Có một hợp đồng cần xem xét trong hai tháng tới."
+
+#. module: pb_contract_lifecycle
+#. odoo-javascript
+#: code:addons/pb_contract_lifecycle/static/src/xml/contractlife_board.xml:0
+msgid "contracts are due for review in the next two months."
+msgstr "hợp đồng cần xem xét trong hai tháng tới."
+
+#. module: pb_contract_lifecycle
+#. odoo-javascript
+#: code:addons/pb_contract_lifecycle/static/src/xml/contractlife_board.xml:0
+msgid ""
+"This list covers fixed-term contracts, interns and contractors. An "
+"administrator can turn on nightly reviews. Until then, run today's steps or "
+"start a review from a card."
+msgstr ""
+"Danh sách này gồm hợp đồng có thời hạn, thực tập sinh và nhà thầu. Quản trị "
+"viên có thể bật chế độ rà soát hằng đêm. Trong lúc chờ, hãy chạy các bước "
+"hôm nay hoặc bắt đầu xem xét từ thẻ hợp đồng."
+
+#. module: pb_contract_lifecycle
+#. odoo-javascript
+#: code:addons/pb_contract_lifecycle/static/src/xml/contractlife_board.xml:0
+msgid "Where every contract is"
+msgstr "Trạng thái của từng hợp đồng"

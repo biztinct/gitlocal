@@ -1,0 +1,679 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PayAI helper — three calmer designs (mock-up)</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Manrope:wght@600;700;800&display=swap">
+<style>
+/* Mock-up only. One page: a fake Payobook screen on the left, the helper on top of it.
+   The dark strip at the very top switches between Today and the three options; it is not part of the product.
+   Single light look on purpose: the product only has a light theme. */
+:root{
+  --ink:#1E1B2E; --muted:#64748B; --faint:#94A0B4; --line:#E2E8F0; --line2:#EEF0F6;
+  --canvas:#F4F5FB; --card:#fff; --soft:#FAFAFD;
+  --p:#5A4BB0; --p-h:#4A3D96; --p-soft:#EDEAF8; --p-light:#CBC2EE; --p-dark:#241F52;
+  --ok:#2E7D4F; --ok-soft:#E4F3EA; --warn:#B45309; --warn-soft:#FDF1DD; --err:#DC2668; --err-soft:#FCE7EF;
+  --display:'Manrope','Inter',system-ui,sans-serif; --body:'Inter',system-ui,-apple-system,'Segoe UI',sans-serif;
+  --shadow:0 1px 2px rgba(30,27,46,.05),0 12px 32px rgba(30,27,46,.10);
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--canvas);color:var(--ink);font:14px/1.5 var(--body);-webkit-font-smoothing:antialiased}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer;background:none;border:0;padding:0}
+:focus-visible{outline:2px solid var(--p);outline-offset:2px;border-radius:6px}
+h1,h2,h3{font-family:var(--display);margin:0;letter-spacing:-.02em}
+p{margin:0}
+[hidden]{display:none!important}
+.ic{width:18px;height:18px;flex:none;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.num{font-variant-numeric:tabular-nums}
+.wrap{max-width:1280px;margin:0 auto;padding:0 20px}
+
+/* ---------- mock-up switcher ---------- */
+.proto{position:sticky;top:0;z-index:50;background:var(--p-dark);color:#D8D3F2;font-size:12.5px}
+.proto .wrap{display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding-block:9px}
+.proto b{color:#fff;font-weight:600;margin-right:6px}
+.proto button{border:1px solid rgba(255,255,255,.22);color:#fff;border-radius:99px;padding:4px 12px;font-size:12.5px;font-weight:600}
+.proto button.on{background:#fff;color:var(--p-dark);border-color:#fff}
+.proto .rec{background:#F6C453;color:#3a2a00;border-radius:99px;padding:0 6px;font-size:10.5px;margin-left:6px}
+.proto a{color:#D8D3F2;margin-left:auto}
+
+.intro{padding:22px 0 14px}
+.intro h1{font-size:24px}
+.intro p{color:var(--muted);max-width:760px;margin-top:4px}
+.try{display:inline-flex;gap:8px;align-items:center;margin-top:10px;background:var(--p-soft);color:var(--p-dark);border-radius:10px;padding:6px 12px;font-size:13px}
+
+/* ---------- the stage: fake product screen ---------- */
+.stage{position:relative;height:720px;border:1px solid var(--line);border-radius:16px;overflow:hidden;background:var(--canvas);box-shadow:var(--shadow)}
+.app{display:flex;height:100%}
+.rail{width:74px;background:var(--p-dark);display:flex;flex-direction:column;align-items:center;gap:6px;padding:14px 0;flex:none}
+.rail .logo{width:34px;height:34px;border-radius:10px;background:#fff;color:var(--p);display:grid;place-items:center;font:800 15px var(--display);margin-bottom:10px}
+.rail button{width:62px;border-radius:10px;padding:8px 0;color:#B9B2E0;font-size:10.5px;font-weight:600;display:grid;justify-items:center;gap:3px}
+.rail button:hover{background:rgba(255,255,255,.08);color:#fff}
+.rail button.on{background:var(--p);color:#fff}
+.main{flex:1;min-width:0;display:flex;flex-direction:column;transition:margin .3s}
+.stage:not([data-view=o2]) .main{margin-right:420px}
+.topbar{height:52px;background:#fff;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:10px;padding:0 20px;color:var(--muted);font-size:13px;flex:none}
+.topbar b{color:var(--ink)}
+.scr{padding:20px;overflow:auto;flex:1}
+.scr h2{font-size:20px;display:flex;gap:10px;align-items:center}
+.pill{font:600 11.5px var(--body);border-radius:99px;padding:2px 10px;background:var(--warn-soft);color:var(--warn);letter-spacing:0}
+.pill.wait{background:var(--p-soft);color:var(--p)}
+.tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:14px 0}
+.tile{background:#fff;border:1px solid var(--line);border-radius:14px;padding:12px 14px;position:relative}
+.tile b{font:700 20px var(--display);display:block}
+.tile span{color:var(--muted);font-size:12.5px}
+.box{background:#fff;border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:12px}
+.frow{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.f{position:relative;border-radius:10px;padding:4px}
+.f label{display:block;font-size:11.5px;color:var(--muted);font-weight:600}
+.f div{border:1px solid var(--line);border-radius:9px;padding:7px 10px;margin-top:3px;background:var(--soft)}
+.btn{display:inline-flex;align-items:center;gap:7px;border-radius:10px;border:1px solid var(--line);background:#fff;padding:7px 13px;font-weight:600;font-size:13px;white-space:nowrap;position:relative;transition:background .15s,border-color .15s}
+.btn:hover{border-color:var(--p-light);background:var(--p-soft)}
+.btn.pri{background:var(--p);border-color:var(--p);color:#fff}
+.btn.pri:hover{background:var(--p-h)}
+.btn.sm{padding:5px 10px;font-size:12.5px;border-radius:9px}
+table{width:100%;border-collapse:collapse;font-size:13px}
+td,th{text-align:left;padding:7px 8px;border-bottom:1px solid var(--line2)}
+th{font-size:11.5px;color:var(--muted);font-weight:600}
+td:last-child,th:last-child{text-align:right}
+/* PayAI pointing at the real screen */
+.spot{outline:3px solid var(--p);outline-offset:2px;border-radius:12px;box-shadow:0 0 0 9px rgba(90,75,176,.16);z-index:5;animation:pulse 1.1s ease-in-out infinite}
+.spot::after{content:attr(data-tip);position:absolute;left:0;top:calc(100% + 10px);background:var(--p-dark);color:#fff;font:600 12px var(--body);padding:5px 10px;border-radius:8px;white-space:nowrap;z-index:6}
+@keyframes pulse{50%{box-shadow:0 0 0 14px rgba(90,75,176,.07)}}
+
+/* ---------- shared helper pieces ---------- */
+.drawer{position:absolute;top:0;right:0;bottom:0;width:420px;background:#fff;border-left:1px solid var(--line);box-shadow:-12px 0 32px rgba(30,27,46,.08);display:flex;flex-direction:column;animation:slide .3s ease}
+@keyframes slide{from{transform:translateX(30px);opacity:0}}
+.dh{height:56px;display:flex;align-items:center;gap:10px;padding:0 12px 0 14px;border-bottom:1px solid var(--line2);flex:none;position:relative}
+.mark{width:30px;height:30px;border-radius:9px;background:var(--p);color:#fff;display:grid;place-items:center;flex:none}
+.mark .ic{width:16px;height:16px}
+.dh .nm{font:700 15px var(--display)}
+.ctx{display:inline-flex;align-items:center;gap:5px;font-size:12px;color:var(--muted);background:var(--canvas);border-radius:99px;padding:3px 10px;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ctx .ic{width:13px;height:13px}
+.ctx b{color:var(--ink);font-weight:600}
+.dh .sp{flex:1}
+.gbtn{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--p-light);color:var(--p);background:var(--p-soft);border-radius:99px;padding:5px 11px;font-size:12.5px;font-weight:600;white-space:nowrap;flex:none}
+.gbtn:hover{background:var(--p);color:#fff}.gbtn .ic{width:14px;height:14px}
+.ib{width:32px;height:32px;border-radius:9px;display:grid;place-items:center;color:var(--muted)}
+.ib:hover{background:var(--p-soft);color:var(--p)}
+.menu{position:absolute;right:12px;top:50px;width:240px;background:#fff;border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow);padding:6px;z-index:20}
+.menu button{display:flex;width:100%;gap:10px;align-items:center;padding:8px 10px;border-radius:9px;font-size:13px;text-align:left}
+.menu button:hover{background:var(--p-soft)}
+.menu .ic{width:16px;height:16px;color:var(--muted)}
+.menu .seg{display:flex;gap:4px;padding:4px 6px 8px;border-bottom:1px solid var(--line2);margin-bottom:4px}
+.menu .seg button{justify-content:center;border:1px solid var(--line);font-weight:600;font-size:12.5px;padding:5px}
+.menu .seg button.on{background:var(--p);color:#fff;border-color:var(--p)}
+
+.thread{flex:1;overflow:auto;padding:16px 14px;display:flex;flex-direction:column;gap:12px;position:relative;scroll-behavior:smooth}
+.me{align-self:flex-end;max-width:82%;background:var(--p);color:#fff;border-radius:16px 16px 4px 16px;padding:8px 13px;animation:rise .25s ease}
+.ai{align-self:stretch;animation:rise .3s ease}
+@keyframes rise{from{transform:translateY(8px);opacity:0}}
+.dots{display:flex;gap:5px;padding:8px 4px}
+.dots i{width:7px;height:7px;border-radius:50%;background:var(--p-light);animation:blink 1s infinite}
+.dots i:nth-child(2){animation-delay:.15s}.dots i:nth-child(3){animation-delay:.3s}
+@keyframes blink{50%{opacity:.3;transform:translateY(-2px)}}
+.txt{padding:2px 2px}
+.card{border:1px solid var(--line);border-radius:16px;padding:14px;background:#fff;display:grid;gap:10px}
+.ch{display:flex;align-items:center;gap:8px}
+.ch .bd{width:28px;height:28px;border-radius:9px;background:var(--p-soft);color:var(--p);display:grid;place-items:center;flex:none}
+.ch .bd .ic{width:15px;height:15px}
+.ch b{font:700 14.5px var(--display)}
+.ch>span:not(.bd){color:var(--muted);font-size:12px;margin-left:auto}
+.steps{list-style:none;margin:0;padding:0;display:grid;gap:6px;counter-reset:s}
+.steps li{display:flex;gap:9px;align-items:center;counter-increment:s}
+.steps li::before{content:counter(s);width:22px;height:22px;border-radius:50%;background:var(--p-soft);color:var(--p);font:700 12px var(--body);display:grid;place-items:center;flex:none}
+.eg{display:flex;gap:9px;background:#FFF9EC;border:1px solid #F5E3B8;border-radius:12px;padding:9px 11px;font-size:13px}
+.eg .ic{color:var(--warn);margin-top:1px;width:16px;height:16px}
+.eg b{display:block;font-size:11.5px;color:var(--warn);letter-spacing:.04em;text-transform:uppercase}
+.acts{display:flex;gap:8px;flex-wrap:wrap}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.stats div{background:var(--soft);border:1px solid var(--line2);border-radius:12px;padding:8px 10px}
+.stats b{display:block;font:700 16px var(--display)}
+.stats span{font-size:11.5px;color:var(--muted)}
+.note{display:flex;gap:8px;align-items:flex-start;border-radius:11px;padding:8px 10px;font-size:13px;background:var(--warn-soft);color:#7a3d06}
+.note.ok{background:var(--ok-soft);color:#1d5a37}
+.note.no{background:var(--err-soft);color:#8f1543}
+.note .ic{width:16px;height:16px;margin-top:1px}
+.rows{display:grid;gap:0;border:1px solid var(--line2);border-radius:12px;overflow:hidden}
+.rows div{display:flex;justify-content:space-between;gap:10px;padding:7px 11px;font-size:13px;border-bottom:1px solid var(--line2)}
+.rows div:last-child{border:0}
+.rows span{color:var(--muted)}
+.rows b{font-weight:600;text-align:right}
+.meter{height:5px;border-radius:9px;background:var(--line2);overflow:hidden}.meter i{display:block;height:100%;background:var(--p);border-radius:9px;transition:width .3s}
+.src{font:500 10.5px var(--body);font-style:normal;color:var(--p);background:var(--p-soft);border-radius:99px;padding:1px 7px;margin-left:6px}
+.tiny{display:flex;gap:6px;align-items:center;color:var(--faint);font-size:11.5px}
+.tiny .ic{width:13px;height:13px}
+.link{color:var(--p);font-weight:600;font-size:12.5px;display:inline-flex;gap:5px;align-items:center}
+.link:hover{text-decoration:underline}
+details.fld{border:1px solid var(--line2);border-radius:12px;padding:0 11px}
+details.fld summary{list-style:none;display:flex;gap:8px;align-items:center;padding:9px 0;cursor:pointer;font-weight:600}
+details.fld summary::-webkit-details-marker{display:none}
+details.fld summary span{font-weight:400;color:var(--muted);font-size:12.5px;margin-left:auto;text-align:right}
+details.fld summary .ic{width:15px;height:15px;color:var(--faint);transition:transform .2s}
+details.fld[open] summary .ic{transform:rotate(90deg)}
+details.fld .in{display:grid;gap:8px;padding:0 0 11px}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.chip{border:1px solid var(--line);border-radius:99px;padding:5px 11px;font-size:12.5px;font-weight:500;background:#fff;transition:.15s}
+.chip:hover{border-color:var(--p);color:var(--p);background:var(--p-soft)}
+[data-chips]{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}[data-chips] .chip{white-space:nowrap;flex:none}
+.divider{display:flex;align-items:center;gap:8px;color:var(--faint);font-size:11.5px;font-weight:600}
+.divider::before,.divider::after{content:"";flex:1;height:1px;background:var(--line2)}
+
+.comp{padding:10px 12px 12px;border-top:1px solid var(--line2);flex:none;display:grid;gap:8px;background:#fff}
+.inp{display:flex;align-items:center;gap:6px;border:1.5px solid var(--line);border-radius:16px;padding:6px 6px 6px 14px;transition:.15s;background:#fff}
+.inp:focus-within{border-color:var(--p);box-shadow:0 0 0 4px rgba(90,75,176,.12)}
+.inp input{flex:1;border:0;outline:0;min-width:0;background:none;padding:7px 0}
+.inp input::placeholder{color:var(--faint)}
+.inp .send{width:36px;height:36px;border-radius:12px;background:var(--p);color:#fff;display:grid;place-items:center}
+.inp .send:hover{background:var(--p-h)}
+.inp .mic.on{background:var(--err-soft);color:var(--err);animation:blink 1s infinite}
+
+/* ---------- Option 1: one calm thread ---------- */
+.hello{display:grid;gap:12px}
+.hello h3{font-size:19px;line-height:1.3}
+.hello h3 em{font-style:normal;color:var(--p)}
+.nowstrip{display:flex;gap:10px;align-items:center;background:var(--warn-soft);border-radius:14px;padding:10px 12px}
+.nowstrip .ic{color:var(--warn)}
+.nowstrip p{flex:1;font-size:13px;color:#7a3d06}
+.nowstrip p b{display:block;color:var(--ink)}
+.big{display:grid;gap:8px}
+.big button{display:flex;gap:11px;align-items:center;text-align:left;border:1px solid var(--line);border-radius:14px;padding:11px 12px;transition:.15s;background:#fff}
+.big button:hover{border-color:var(--p);background:var(--p-soft);transform:translateY(-1px)}
+.big .bd{width:34px;height:34px;border-radius:10px;display:grid;place-items:center;flex:none;background:var(--p-soft);color:var(--p)}
+.big b{display:block;font-size:14px}
+.big span{color:var(--muted);font-size:12.5px}
+.big .go{margin-left:auto;color:var(--faint)}
+.earlier{align-self:center;color:var(--muted);font-size:12px;font-weight:600;display:inline-flex;gap:6px;align-items:center;border-radius:99px;padding:4px 12px;background:var(--canvas)}
+.earlier:hover{color:var(--p)}
+.old{display:grid;gap:4px}
+.old button{display:flex;gap:8px;align-items:center;text-align:left;padding:6px 10px;border-radius:9px;font-size:12.5px;color:var(--muted)}
+.old button:hover{background:var(--canvas);color:var(--ink)}
+.old button i{margin-left:auto;font-style:normal;color:var(--faint);font-size:11.5px}
+
+/* ---------- Option 2: ask bar ---------- */
+.askbar{position:absolute;left:74px;right:0;bottom:22px;display:grid;justify-items:center;pointer-events:none}
+.askbar>*{pointer-events:auto;width:min(620px,calc(100% - 40px))}
+.bar{display:flex;align-items:center;gap:8px;background:#fff;border:1.5px solid var(--p-light);border-radius:18px;padding:7px 8px 7px 12px;box-shadow:0 14px 40px rgba(36,31,82,.22)}
+.bar:focus-within{border-color:var(--p)}
+.bar input{flex:1;border:0;outline:0;padding:8px 0;min-width:0}
+.bar kbd{font:600 11px var(--body);color:var(--muted);border:1px solid var(--line);border-radius:6px;padding:1px 6px;background:var(--canvas)}
+.pop{background:#fff;border:1px solid var(--line);border-radius:18px;box-shadow:0 14px 40px rgba(36,31,82,.18);margin-bottom:10px;animation:rise .25s ease;overflow:hidden}
+.sugg{padding:8px;display:none}
+.askbar.focus:not(.open) .sugg{display:block}
+.sugg h4{margin:6px 10px 4px;font:600 11px var(--body);color:var(--faint);letter-spacing:.06em;text-transform:uppercase}
+.sugg button{display:flex;gap:10px;align-items:center;width:100%;text-align:left;padding:8px 10px;border-radius:10px;font-size:13.5px}
+.sugg button:hover{background:var(--p-soft);color:var(--p-dark)}
+.sugg .ic{color:var(--p);width:16px;height:16px}
+.ans{display:none;flex-direction:column;max-height:480px}
+.askbar.open .ans{display:flex}
+.anshead{display:flex;align-items:center;gap:8px;padding:8px 8px 8px 14px;border-bottom:1px solid var(--line2);font-size:12.5px;color:var(--muted)}
+.anshead .sp{flex:1}
+.ans .thread{padding:12px}
+
+/* ---------- Option 3: guide first, chat slides over ---------- */
+.o3 .body{flex:1;position:relative;overflow:hidden;min-height:0}
+.home{position:absolute;inset:0;overflow:auto;padding:16px 14px;display:grid;gap:10px;align-content:start}
+.home .lead{font:700 18px/1.3 var(--display)}
+.home .sub{color:var(--muted);font-size:13px;margin-top:-4px}
+details.sec{border:1px solid var(--line);border-radius:14px;background:#fff}
+details.sec summary{list-style:none;display:flex;gap:10px;align-items:center;padding:11px 12px;cursor:pointer}
+details.sec summary::-webkit-details-marker{display:none}
+details.sec summary .bd{width:30px;height:30px;border-radius:9px;background:var(--p-soft);color:var(--p);display:grid;place-items:center;flex:none}
+details.sec summary b{font-size:14px}
+details.sec summary>span:not(.bd){color:var(--muted);font-size:12.5px;margin-left:auto}
+details.sec summary .cv{color:var(--faint);transition:transform .2s;width:16px;height:16px}
+details.sec[open] summary .cv{transform:rotate(180deg)}
+details.sec .in{padding:0 12px 12px;display:grid;gap:10px}
+.fl{display:grid;gap:4px}
+.fl button{display:flex;gap:8px;align-items:center;text-align:left;padding:8px 10px;border-radius:10px;border:1px solid var(--line2)}
+.fl button:hover{border-color:var(--p);background:var(--p-soft)}
+.fl button span{color:var(--muted);font-size:12.5px;margin-left:auto}
+.sheet{position:absolute;inset:0;background:#fff;display:flex;flex-direction:column;transform:translateY(102%);transition:transform .35s cubic-bezier(.2,.8,.2,1);box-shadow:0 -10px 30px rgba(30,27,46,.10)}
+.o3.chat .sheet{transform:none}
+.back{display:flex;gap:6px;align-items:center;padding:9px 14px;font-weight:600;font-size:13px;color:var(--p);border-bottom:1px solid var(--line2);flex:none}
+.back:hover{background:var(--p-soft)}
+.resume{display:none;justify-content:center;gap:6px;align-items:center;font-size:12.5px;font-weight:600;color:var(--p);padding:2px}
+.o3.has:not(.chat) .resume{display:flex}
+
+/* ---------- Today (what is live now), with numbered pins ---------- */
+.today .tscroll{flex:0 0 52%;overflow:auto;padding:10px;display:grid;gap:8px;align-content:start;border-bottom:1px solid var(--line)}
+.tc{border:1px solid var(--p-light);border-radius:12px;padding:10px;position:relative;font-size:13px}
+.tc h5{margin:0 0 6px;font:700 13px var(--display);display:flex;gap:8px;align-items:center}
+.tc .mu{color:var(--muted)}
+.today .tchat{flex:1;overflow:auto;padding:8px 10px;display:grid;gap:8px;align-content:start;position:relative}
+.trow{border:1px solid var(--line);border-radius:12px;padding:8px 10px;font-size:12.5px;position:relative}
+.tlabel{font:700 11px var(--body);letter-spacing:.06em;color:var(--muted);padding:6px 12px;position:relative}
+.pin{position:absolute;right:-6px;top:-8px;width:22px;height:22px;border-radius:50%;background:var(--err);color:#fff;font:700 12px var(--body);display:grid;place-items:center;font-style:normal;box-shadow:0 2px 6px rgba(220,38,104,.4);z-index:3}
+.pin.in{position:static;display:inline-grid;margin-right:8px;flex:none}
+.jump{position:absolute;left:50%;transform:translateX(-50%);bottom:60px;background:#fff;border:1px solid var(--line);border-radius:99px;padding:4px 12px;font-size:12px;font-weight:600;box-shadow:var(--shadow)}
+
+/* ---------- notes + compare ---------- */
+.notes{display:grid;grid-template-columns:1.1fr 1fr 1fr;gap:14px;margin:16px 0}
+.nb{background:#fff;border:1px solid var(--line);border-radius:16px;padding:16px}
+.nb h3{font-size:15px;margin-bottom:8px;display:flex;gap:8px;align-items:center}
+.nb ul{margin:0;padding-left:18px;display:grid;gap:5px}
+.nb p{color:var(--muted)}
+.nb.full{grid-column:1/-1}
+.finds{list-style:none;padding:0!important;display:grid;grid-template-columns:1fr 1fr;gap:8px 20px!important}
+.finds li{display:flex;align-items:flex-start}
+.finds b{display:block}
+.finds span{color:var(--muted);font-size:13px}
+.cmp{background:#fff;border:1px solid var(--line);border-radius:16px;padding:18px;margin-bottom:16px}
+.cmp h2{font-size:18px;margin-bottom:10px}
+.cmp td,.cmp th{padding:9px 10px;text-align:left!important;font-size:13.5px}
+.cmp th.r{background:var(--p-soft);color:var(--p-dark);border-radius:10px 10px 0 0}
+.cmp td.r{background:#F7F5FD;font-weight:600}
+.dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:6px}
+.g{background:var(--ok)}.a{background:#E0A019}.rd{background:var(--err)}
+.reco{background:var(--p-dark);color:#E9E6FA;border-radius:16px;padding:20px;margin-bottom:40px;display:grid;gap:8px}
+.reco h2{color:#fff;font-size:19px}
+.reco ul{margin:0;padding-left:18px;display:grid;gap:4px}
+.reco b{color:#fff}
+@media (max-width:1000px){.notes{grid-template-columns:1fr}.finds{grid-template-columns:1fr}.stage:not([data-view=o2]) .main{margin-right:0}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+
+<svg style="display:none" xmlns="http://www.w3.org/2000/svg">
+<symbol id="i-spark" viewBox="0 0 24 24"><path d="M9.9 15.5a2 2 0 0 0-1.4-1.4l-6.1-1.6a.5.5 0 0 1 0-1l6.1-1.6a2 2 0 0 0 1.4-1.4l1.6-6.1a.5.5 0 0 1 1 0l1.6 6.1a2 2 0 0 0 1.4 1.4l6.1 1.6a.5.5 0 0 1 0 1l-6.1 1.6a2 2 0 0 0-1.4 1.4l-1.6 6.1a.5.5 0 0 1-1 0z"/></symbol>
+<symbol id="i-x" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></symbol>
+<symbol id="i-send" viewBox="0 0 24 24"><path d="M12 19V5M5 12l7-7 7 7"/></symbol>
+<symbol id="i-mic" viewBox="0 0 24 24"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2M12 19v3"/></symbol>
+<symbol id="i-more" viewBox="0 0 24 24"><circle cx="5" cy="12" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/></symbol>
+<symbol id="i-pin" viewBox="0 0 24 24"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></symbol>
+<symbol id="i-zap" viewBox="0 0 24 24"><path d="M13 2 3 14h9l-1 8 10-12h-9l1-8z"/></symbol>
+<symbol id="i-list" viewBox="0 0 24 24"><path d="m3 17 2 2 4-4M3 7l2 2 4-4M13 6h8M13 12h8M13 18h8"/></symbol>
+<symbol id="i-book" viewBox="0 0 24 24"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2zM22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></symbol>
+<symbol id="i-right" viewBox="0 0 24 24"><path d="M5 12h14M12 5l7 7-7 7"/></symbol>
+<symbol id="i-check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></symbol>
+<symbol id="i-warn" viewBox="0 0 24 24"><path d="m21.7 18-8-14a2 2 0 0 0-3.4 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.7-3ZM12 9v4M12 17h.01"/></symbol>
+<symbol id="i-undo" viewBox="0 0 24 24"><path d="M3 7v6h6"/><path d="M21 17a9 9 0 0 0-9-9 9 9 0 0 0-6 2.3L3 13"/></symbol>
+<symbol id="i-down" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+<symbol id="i-left" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></symbol>
+<symbol id="i-cr" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></symbol>
+<symbol id="i-hist" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 9-9 9.7 9.7 0 0 0-6.7 2.7L3 8"/><path d="M3 3v5h5M12 7v5l4 2"/></symbol>
+<symbol id="i-aim" viewBox="0 0 24 24"><circle cx="12" cy="12" r="7"/><path d="M2 12h3M19 12h3M12 2v3M12 19v3"/></symbol>
+<symbol id="i-users" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8"/></symbol>
+<symbol id="i-bulb" viewBox="0 0 24 24"><path d="M15 14c.2-1 .7-1.7 1.5-2.5 1-.9 1.5-2.2 1.5-3.5A6 6 0 0 0 6 8c0 1 .2 2.2 1.5 3.5.7.7 1.3 1.5 1.5 2.5M9 18h6M10 22h4"/></symbol>
+<symbol id="i-shield" viewBox="0 0 24 24"><path d="M20 13c0 5-3.5 7.5-7.7 9a1 1 0 0 1-.6 0C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.2-2.7a1.2 1.2 0 0 1 1.6 0C14.5 3.8 17 5 19 5a1 1 0 0 1 1 1z"/></symbol>
+<symbol id="i-file" viewBox="0 0 24 24"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v5h6M9 15l2 2 4-4"/></symbol>
+<symbol id="i-play" viewBox="0 0 24 24"><path d="M6 3l14 9-14 9z"/></symbol>
+<symbol id="i-side" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M15 3v18"/></symbol>
+<symbol id="i-vol" viewBox="0 0 24 24"><path d="M11 4.7a.7.7 0 0 0-1.2-.5L6.4 7.6a1.4 1.4 0 0 1-1 .4H3a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h2.4a1.4 1.4 0 0 1 1 .4l3.4 3.4a.7.7 0 0 0 1.2-.5z"/><path d="M16 9a5 5 0 0 1 0 6"/></symbol>
+<symbol id="i-max" viewBox="0 0 24 24"><path d="M8 3H5a2 2 0 0 0-2 2v3M21 8V5a2 2 0 0 0-2-2h-3M3 16v3a2 2 0 0 0 2 2h3M16 21h3a2 2 0 0 0 2-2v-3"/></symbol>
+<symbol id="i-home" viewBox="0 0 24 24"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></symbol>
+<symbol id="i-wallet" viewBox="0 0 24 24"><path d="M19 7V5a2 2 0 0 0-2-2H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3v2a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5"/></symbol>
+<symbol id="i-trash" viewBox="0 0 24 24"><path d="M3 6h18M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></symbol>
+</svg>
+
+<div class="proto"><div class="wrap">
+  <b>PayAI mock-up</b>
+  <button data-view="today">Today</button>
+  <button data-view="o1" class="on">1 · One calm chat<span class="rec">Recommended</span></button>
+  <button data-view="o2">2 · Ask bar</button>
+  <button data-view="o3">3 · Guide first, chat on top</button>
+  <a href="#compare">Compare and recommendation</a>
+</div></div>
+
+<div class="wrap">
+<div class="intro">
+  <h1>PayAI: same power, far less noise</h1>
+  <p>Every option keeps what PayAI can do today: explain a screen, explain a field with an example, point at things, answer pay questions, do a step for you, undo it, voice, and Vietnamese. Only the layout changes.</p>
+  <div class="try"><svg class="ic"><use href="#i-play"/></svg><span>This is clickable. Press the suggestions, type a question, press <b>Send it</b>, and click <b>People</b> in the left menu to watch PayAI follow you.</span></div>
+</div>
+
+<div class="stage" id="stage" data-view="o1">
+  <div class="app">
+    <nav class="rail">
+      <div class="logo">P</div>
+      <button><svg class="ic"><use href="#i-home"/></svg>Home</button>
+      <button data-go="loc"><svg class="ic"><use href="#i-users"/></svg>People</button>
+      <button data-go="run" class="on"><svg class="ic"><use href="#i-wallet"/></svg>Payroll</button>
+    </nav>
+    <div class="main">
+      <div class="topbar"><span id="crumb"></span></div>
+      <div class="scr" data-scr="run">
+        <h2>October · India <span class="pill" data-stage>Draft</span></h2>
+        <div class="tiles">
+          <div class="tile" data-s="people" data-tip="16 people are paid in this run"><b class="num">16</b><span>people</span></div>
+          <div class="tile" data-s="net" data-tip="What lands in their bank accounts"><b class="num">₹6.1 m</b><span>net pay</span></div>
+          <div class="tile" data-s="stage" data-tip="Where this run is right now"><b data-stage>Draft</b><span>stage</span></div>
+        </div>
+        <div class="box">
+          <div class="frow">
+            <div class="f" data-s="period" data-tip="The dates this pay covers"><label>Pay period</label><div>1–31 Oct 2026</div></div>
+            <div class="f" data-s="scheme" data-tip="The set of pay rules used"><label>Pay scheme</label><div>India Monthly</div></div>
+            <div class="f" data-s="comp" data-tip="How each pay item is handled"><label>Component treatment</label><div>Standard</div></div>
+          </div>
+        </div>
+        <div class="box">
+          <table>
+            <tr><th>Person</th><th>Role</th><th>Net pay</th></tr>
+            <tr><td>Anika Rao</td><td>Engineer</td><td class="num">₹4,12,300</td></tr>
+            <tr><td>Dev Malhotra</td><td>Designer</td><td class="num">₹3,48,900</td></tr>
+            <tr><td>Farah Khan</td><td>Analyst</td><td class="num">₹2,95,100</td></tr>
+            <tr><td>Kiran Joshi</td><td>Support</td><td class="num">₹2,10,750</td></tr>
+          </table>
+        </div>
+        <button class="btn pri" data-s="send" data-tip="Press this when the numbers look right" data-ask="send">Send for approval</button>
+      </div>
+      <div class="scr" data-scr="loc" hidden>
+        <h2>Location</h2>
+        <div class="box" style="margin-top:14px">
+          <table>
+            <tr><th data-s="lname" data-tip="The name people will see">Location name</th><th data-s="cal" data-tip="Which public holidays apply">Holiday calendar</th><th>People</th></tr>
+            <tr><td>Pune office</td><td>India</td><td class="num">16</td></tr>
+            <tr><td>Hanoi office</td><td>Vietnam</td><td class="num">212</td></tr>
+            <tr><td>Jakarta office</td><td>Indonesia</td><td class="num">3</td></tr>
+          </table>
+        </div>
+        <button class="btn" data-s="add" data-tip="Start here to add a new place">Add a location</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- TODAY -->
+  <aside class="drawer today" data-pane="today" hidden>
+    <div class="dh"><div class="mark"><svg class="ic"><use href="#i-spark"/></svg></div>
+      <div class="nm" style="font-size:12.5px;line-height:1.25;position:relative;white-space:nowrap">Guide · The rest of<br>People, Home and…<i class="pin" style="top:-2px;right:-14px">4</i></div><div class="sp"></div>
+      <span style="position:relative;display:flex"><span class="ib"><svg class="ic"><use href="#i-list"/></svg></span><span class="ib"><svg class="ic"><use href="#i-side"/></svg></span><i class="pin" style="top:-4px">5</i></span>
+      <span class="chip" style="white-space:nowrap;padding:4px 8px">Tiếng Việt</span><span class="ib"><svg class="ic"><use href="#i-more"/></svg></span><span class="ib"><svg class="ic"><use href="#i-x"/></svg></span></div>
+    <div class="tscroll">
+      <div class="tc"><i class="pin">2</i><h5><svg class="ic"><use href="#i-pin"/></svg>This screen</h5>The Wall and Announce on Home, People's smaller tabs, and Goals and Praise on Talent.<div class="mu" style="margin-top:6px;font-size:11px;font-weight:700">YOU ARE HERE</div><div class="chips" style="margin-top:4px"><span class="chip">People</span><span class="chip" style="background:var(--p);color:#fff">Location</span></div></div>
+      <div class="tc"><i class="pin">3</i><h5><svg class="ic"><use href="#i-zap"/></svg>Right now</h5><span class="mu">Nothing live for this screen yet. Say thank you on the Wall, or open the tab for what you came to do. A tab you cannot see is not in your company.</span></div>
+      <div class="tc"><h5><svg class="ic"><use href="#i-list"/></svg>Fields on this screen</h5><span class="mu">No field cards for this screen yet.</span></div>
+    </div>
+    <div class="tlabel">ASK<i class="pin" style="right:auto;left:52px;top:2px">1</i></div>
+    <div class="tchat">
+      <div class="trow"><div class="stats"><div><b>16</b><span>people</span></div><div><b>₹6.1 m</b><span>net pay</span></div><div><b>Draft</b><span>stage</span></div></div>
+        <div class="note" style="margin:8px 0">Still a draft. Nobody has sent it for approval yet.</div><span class="btn pri sm">Open the run</span>
+        <div class="tiny" style="margin-top:8px;position:relative">Recorded: done for Ash Sohani, 16 Oct 2026 14:25.<i class="pin" style="top:-4px">7</i></div></div>
+      <div class="trow">From the guide: Can I approve this run? <span class="chip">Show again</span></div>
+      <div class="trow"><i class="pin">6</i>Explain this screen: Component treatment <span class="chip">Show again</span></div>
+      <div class="trow">Explain this screen: Component treatment <span class="chip">Show again</span></div>
+      <span class="jump">Jump to latest <i class="pin" style="top:-10px">8</i></span>
+    </div>
+    <div class="comp" style="position:relative"><i class="pin" style="right:8px">9</i><div class="inp"><input disabled placeholder="Ask a question, or tell me what to do..."><span class="send" style="opacity:.4"><svg class="ic"><use href="#i-send"/></svg></span></div></div>
+  </aside>
+
+  <!-- OPTION 1 -->
+  <aside class="drawer o1" data-opt="o1" data-pane="o1">
+    <div class="dh"><div class="mark"><svg class="ic"><use href="#i-spark"/></svg></div><div class="nm">PayAI</div>
+      <span class="ctx"><svg class="ic"><use href="#i-pin"/></svg>On <b data-ctx></b></span><div class="sp"></div>
+      <button class="gbtn" data-ask="explain"><svg class="ic"><use href="#i-book"/></svg>Screen guide</button>
+      <button class="ib" data-act="more" aria-label="More"><svg class="ic"><use href="#i-more"/></svg></button>
+      <button class="ib" aria-label="Close"><svg class="ic"><use href="#i-x"/></svg></button></div>
+    <div class="thread"></div>
+    <div class="comp">
+      <div class="chips" data-chips></div>
+      <div class="inp"><input placeholder="Ask anything, or tell me what to do" aria-label="Ask PayAI"><button class="ib mic" data-act="mic" aria-label="Speak"><svg class="ic"><use href="#i-mic"/></svg></button><button class="send" data-act="go" aria-label="Send"><svg class="ic"><use href="#i-send"/></svg></button></div>
+    </div>
+  </aside>
+
+  <!-- OPTION 2 -->
+  <div class="askbar" data-opt="o2" data-pane="o2" hidden>
+    <div class="pop ans">
+      <div class="anshead"><div class="mark" style="width:22px;height:22px;border-radius:7px"><svg class="ic" style="width:12px;height:12px"><use href="#i-spark"/></svg></div><b style="color:var(--ink)">PayAI</b><span class="ctx"><svg class="ic"><use href="#i-pin"/></svg>On <b data-ctx></b></span><div class="sp"></div>
+        <button class="link" data-act="pinside"><svg class="ic" style="width:14px;height:14px"><use href="#i-side"/></svg>Keep at the side</button>
+        <button class="ib" data-act="closebar" aria-label="Close"><svg class="ic"><use href="#i-x"/></svg></button></div>
+      <div class="thread"></div>
+    </div>
+    <div class="pop sugg" data-sugg></div>
+    <div class="bar"><div class="mark"><svg class="ic"><use href="#i-spark"/></svg></div><input placeholder="Ask PayAI about this screen, or tell it what to do" aria-label="Ask PayAI"><kbd>Ctrl K</kbd><button class="ib mic" data-act="mic" aria-label="Speak"><svg class="ic"><use href="#i-mic"/></svg></button><button class="inp send" style="border:0;padding:0;width:36px;height:36px;border-radius:12px;background:var(--p);color:#fff;display:grid;place-items:center" data-act="go" aria-label="Send"><svg class="ic"><use href="#i-send"/></svg></button></div>
+  </div>
+
+  <!-- OPTION 3 -->
+  <aside class="drawer o3" data-opt="o3" data-pane="o3" hidden>
+    <div class="dh"><div class="mark"><svg class="ic"><use href="#i-spark"/></svg></div><div class="nm">PayAI</div>
+      <span class="ctx"><svg class="ic"><use href="#i-pin"/></svg>On <b data-ctx></b></span><div class="sp"></div>
+      <button class="ib" data-act="more" aria-label="More"><svg class="ic"><use href="#i-more"/></svg></button>
+      <button class="ib" aria-label="Close"><svg class="ic"><use href="#i-x"/></svg></button></div>
+    <div class="body">
+      <div class="home" data-home></div>
+      <div class="sheet"><button class="back" data-act="home"><svg class="ic"><use href="#i-down"/></svg>Back to the screen guide</button><div class="thread"></div></div>
+    </div>
+    <div class="comp">
+      <button class="resume" data-act="chat"><svg class="ic" style="width:14px;height:14px"><use href="#i-hist"/></svg>Back to your chat</button>
+      <div class="inp"><input placeholder="Ask anything, or tell me what to do" aria-label="Ask PayAI"><button class="ib mic" data-act="mic" aria-label="Speak"><svg class="ic"><use href="#i-mic"/></svg></button><button class="send" data-act="go" aria-label="Send"><svg class="ic"><use href="#i-send"/></svg></button></div>
+    </div>
+  </aside>
+</div>
+
+<!-- notes under the stage -->
+<div class="notes" data-notes="today" hidden>
+  <div class="nb full"><h3>What makes today's helper feel chaotic</h3>
+    <ul class="finds">
+      <li><i class="pin in">1</i><div><b>Two windows in one</b><span>The guide sits on top and the chat below. Each scrolls on its own and each gets only half the height.</span></div></li>
+      <li><i class="pin in">2</i><div><b>The top and the bottom disagree</b><span>The top talks about People › Location. The chat below is about a pay run.</span></div></li>
+      <li><i class="pin in">3</i><div><b>Empty boxes take the best space</b><span>"Nothing live yet" and "No field cards yet" are shown open, above the real answers.</span></div></li>
+      <li><i class="pin in">4</i><div><b>The title is cut off, and the name changes</b><span>It says "Guide" here and "PayAI" elsewhere, with a long title that does not fit.</span></div></li>
+      <li><i class="pin in">5</i><div><b>Buttons with no words</b><span>Six controls in the top bar. Three are small pictures a new person has to guess.</span></div></li>
+      <li><i class="pin in">6</i><div><b>Old answers pile up</b><span>Every past answer stays as a "Show again" row, even the same one twice.</span></div></li>
+      <li><i class="pin in">7</i><div><b>Record-keeping words shown to everyone</b><span>"Recorded: done for…" matters to an auditor, not to the person reading the answer.</span></div></li>
+      <li><i class="pin in">8</i><div><b>A floating button covers the text</b><span>"Jump to latest" sits over the list because the chat area is so short.</span></div></li>
+      <li><i class="pin in">9</i><div><b>The best feature is hidden</b><span>PayAI can do steps for you, but nothing on the screen says so. The ask box is the smallest thing here.</span></div></li>
+    </ul></div>
+</div>
+<div class="notes" data-notes="o1">
+  <div class="nb"><h3>The idea</h3><p>One conversation, top to bottom. Nothing else. PayAI opens with one sentence about where you are, the one thing that needs you, and three big choices. Explanations, field help and actions all arrive as tidy cards in the same chat.</p></div>
+  <div class="nb"><h3>Why it is calm</h3><ul><li>One place to look, one scroll.</li><li>Empty boxes never show. "Right now" appears only when something needs you.</li><li>One worded button in the top bar (Screen guide). The rest is under the three dots.</li><li>Old answers fold into one "Earlier" line.</li><li>When you change screen, the chat says so and offers new choices.</li></ul></div>
+  <div class="nb"><h3>What you give up</h3><ul><li>The screen guide is not open all the time. One tap on <b>Screen guide</b> (top of the helper, always there) puts it into the chat.</li><li>The helper still covers the right side of the screen.</li></ul><p style="margin-top:8px">Inspired by ChatGPT, Notion AI and Intercom, plus our own plan cards and pointing.</p></div>
+</div>
+<div class="notes" data-notes="o2" hidden>
+  <div class="nb"><h3>The idea</h3><p>No side panel. A slim bar floats at the bottom of every screen. Click it and it suggests things. The answer opens as one card just above the bar, and the whole screen stays visible, so PayAI can point at the exact field while you read.</p></div>
+  <div class="nb"><h3>Why it is calm</h3><ul><li>Smallest footprint. Nothing is covered until you ask.</li><li>Only the latest answer is shown. No pile of history.</li><li>Pointing at the screen works best here.</li><li>"Keep at the side" turns it into the full chat when you want a longer talk.</li></ul></div>
+  <div class="nb"><h3>What you give up</h3><ul><li>Long back-and-forth chats feel cramped.</li><li>A bar on every screen can sit over the bottom of long tables.</li><li>The biggest change from today, so the most work and the most re-teaching.</li></ul><p style="margin-top:8px">Inspired by Apple Spotlight, Raycast and Linear.</p></div>
+</div>
+<div class="notes" data-notes="o3" hidden>
+  <div class="nb"><h3>The idea</h3><p>Keep today's two parts, but never show both at once. The helper opens as a short guide to the screen with three folded sections. The ask box is always at the bottom. When you ask, the chat slides up over the guide and takes the full height.</p></div>
+  <div class="nb"><h3>Why it is calm</h3><ul><li>Closest to today, so people who know the helper are at home.</li><li>Only one section open at a time.</li><li>The chat gets the full height when you use it.</li><li>Good for learners who want to read about the screen first.</li></ul></div>
+  <div class="nb"><h3>What you give up</h3><ul><li>Still two places: the guide and the chat. People must learn to go back and forth.</li><li>The guide opens even when you came with a question.</li><li>"Do it for me" is less visible than in Option 1.</li></ul><p style="margin-top:8px">Inspired by the Intercom Messenger home and Shopify Sidekick.</p></div>
+</div>
+
+<div class="cmp" id="compare">
+  <h2>Side by side</h2>
+  <table>
+    <tr><th></th><th>Today</th><th class="r">1 · One calm chat</th><th>2 · Ask bar</th><th>3 · Guide first</th></tr>
+    <tr><td>Calm when it first opens</td><td><i class="dot rd"></i>No</td><td class="r"><i class="dot g"></i>Yes</td><td><i class="dot g"></i>Yes</td><td><i class="dot a"></i>Mostly</td></tr>
+    <tr><td>Room to read the answer</td><td><i class="dot rd"></i>Half the panel</td><td class="r"><i class="dot g"></i>Full panel</td><td><i class="dot a"></i>One card</td><td><i class="dot g"></i>Full panel</td></tr>
+    <tr><td>Easy for a first-time user</td><td><i class="dot rd"></i>No</td><td class="r"><i class="dot g"></i>Yes</td><td><i class="dot a"></i>Needs a hint</td><td><i class="dot a"></i>Two places to learn</td></tr>
+    <tr><td>Shows that PayAI can do things for you</td><td><i class="dot rd"></i>Hidden</td><td class="r"><i class="dot g"></i>Up front</td><td><i class="dot g"></i>Up front</td><td><i class="dot a"></i>Less visible</td></tr>
+    <tr><td>Your screen stays visible</td><td><i class="dot a"></i>Partly</td><td class="r"><i class="dot a"></i>Partly</td><td><i class="dot g"></i>Fully</td><td><i class="dot a"></i>Partly</td></tr>
+    <tr><td>Good for a long chat</td><td><i class="dot rd"></i>No</td><td class="r"><i class="dot g"></i>Yes</td><td><i class="dot rd"></i>No</td><td><i class="dot g"></i>Yes</td></tr>
+    <tr><td>Keeps every feature</td><td>—</td><td class="r"><i class="dot g"></i>Yes</td><td><i class="dot g"></i>Yes</td><td><i class="dot g"></i>Yes</td></tr>
+    <tr><td>Work to build</td><td>—</td><td class="r">Medium</td><td>Large</td><td>Small to medium</td></tr>
+  </table>
+</div>
+<div class="cmp">
+  <h2>Nothing is lost: where today's pieces go in Option 1</h2>
+  <table>
+    <tr><th>Today</th><th>In Option 1</th></tr>
+    <tr><td>"This screen" box and "You are here" trail</td><td>One line in the top bar ("On October · India"), and the Screen guide card when you ask for it</td></tr>
+    <tr><td>"Right now" box</td><td>One amber strip, shown only when something needs you</td></tr>
+    <tr><td>"Fields on this screen" box</td><td>"What do the fields mean?" opens the list in the chat, each with an example and "Show me where"</td></tr>
+    <tr><td>Walkthroughs, lessons and practice</td><td>Three buttons on the Screen guide card: Show me round, Practise safely, 2-minute lesson</td></tr>
+    <tr><td>Explain, Dock and Language buttons in the top bar</td><td>"Screen guide" stays in the top bar, with its name written out. Dock, language, read aloud and clear chat are under the three dots</td></tr>
+    <tr><td>Plans, "Do it", typed word to approve, Undo for 10 minutes</td><td>Same cards, same safety rules, cleaner look</td></tr>
+    <tr><td>"Recorded: done for…" line</td><td>Kept, as a small grey line at the foot of the card</td></tr>
+    <tr><td>"Show again" rows</td><td>Folded into one "Earlier today" line at the top</td></tr>
+    <tr><td>Voice, Vietnamese, the ? key</td><td>Unchanged</td></tr>
+  </table>
+</div>
+<div class="reco">
+  <h2>My recommendation: Option 1, One calm chat</h2>
+  <p>It fixes the main problem at the root: there is only one place to look. It also matches your earlier ruling that people should never have to choose where to type.</p>
+  <ul>
+    <li><b>Take from Option 2:</b> pointing at the real screen ("Show me where"), which is already in all three, and later the bar as a quick keyboard shortcut.</li>
+    <li><b>Take from Option 3:</b> nothing extra. "Explain this screen" in Option 1 already gives the same guide, inside the chat.</li>
+    <li><b>Next:</b> once the layout is chosen, the lesson and coaching words get the same treatment: short, plain, with an example on every card, as shown in the yellow "Example" boxes here.</li>
+  </ul>
+</div>
+</div>
+
+<script>
+const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelectorAll(s)];
+const ic=n=>`<svg class="ic"><use href="#i-${n}"/></svg>`;
+const esc=t=>t.replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+const stageEl=$('#stage');
+let cur='run', runStage='Draft', lang='en';
+
+const SC={
+ run:{name:'October · India',kind:'Pay run',crumb:'Payroll › Pay runs › <b>October · India</b>',
+  what:'This is one month of pay for one group of people. You check it here, then send it to be approved.',
+  steps:[['Check the people','people'],['Check the numbers','net'],['Send for approval','send']],
+  eg:'Rize India pays 16 people for October. All 16 payslips sit in this one run.',
+  fields:[
+   {k:'period',n:'Pay period',s:'The dates this pay covers',l:'Work done between these two dates is paid in this run.',eg:'1–31 Oct 2026 means October\'s work, paid at the end of the month.'},
+   {k:'scheme',n:'Pay scheme',s:'The set of pay rules used',l:'A pay scheme is the recipe. It says which earnings, deductions and taxes apply.',eg:'"India Monthly" adds basic pay and house rent allowance, then takes off provident fund and tax.'},
+   {k:'comp',n:'Component treatment',s:'How each pay item is handled',l:'Each item on a payslip can be taxed, left tax-free, or only shown for information.',eg:'A ₹2,000 meal allowance set to "Tax-free" is paid in full. No tax is taken from it.'}],
+  chips:[['status','How is October going?'],['send','Send it for approval'],['f:comp','What is Component treatment?']]},
+ loc:{name:'Location',kind:'People',crumb:'People › <b>Location</b>',
+  what:'A list of the places your people work. Each person belongs to one place.',
+  steps:[['Add a place','add'],['Pick its holiday calendar','cal'],['Link people to it','lname']],
+  eg:'Rize has a Pune office and a Hanoi office. Pune follows Indian public holidays. Hanoi follows Vietnamese ones.',
+  fields:[
+   {k:'lname',n:'Location name',s:'The name people will see',l:'A short name for the place. It shows on employee records and reports.',eg:'"Pune office" is clearer than "Location 2".'},
+   {k:'cal',n:'Holiday calendar',s:'Which public holidays apply',l:'People at this place get these public holidays off.',eg:'With the Vietnam calendar, 2 September is a day off for everyone in Hanoi.'}],
+  chips:[['fields','What do the fields mean?'],['status','How is October payroll going?']]}
+};
+const LABEL={explain:'Show me the screen guide',lesson:'Start the lesson',fields:'What do the fields mean?',status:'How is October going?',send:'Send October · India for approval',practise:'Let me practise this',blocked:'Can you pay everyone now?',help:'What can you do?'};
+
+/* ----- answer cards ----- */
+const head=(i,t,r='')=>`<div class="ch"><span class="bd">${ic(i)}</span><b>${t}</b><span>${r}</span></div>`;
+const eg=t=>`<div class="eg">${ic('bulb')}<div><b>Example</b>${t}</div></div>`;
+function fieldBody(f){return `<p>${f.l}</p>${eg(f.eg)}<div class="acts"><button class="btn sm" data-spot="${f.k}">${ic('aim')}Show me where</button></div>`}
+const CARD={
+ explain(){const s=SC[cur];return `<div class="card">${head('book',s.name,'Screen guide')}<p>${s.what}</p>
+   <ol class="steps">${s.steps.map(x=>`<li>${x[0]}</li>`).join('')}</ol>${eg(s.eg)}
+   <div class="acts"><button class="btn pri sm" data-act="tour">${ic('aim')}Show me round</button><button class="btn sm" data-ask="practise">${ic('play')}Practise safely</button><button class="btn sm" data-ask="lesson">${ic('book')}2-minute lesson</button></div></div>`},
+ lesson(n=0){const s=SC[cur],st=s.steps[n],last=n===s.steps.length-1;setTimeout(()=>spot(st[1],2600),80);
+   return `<div class="card" data-lesson>${head('book','Lesson · '+s.name,'Step '+(n+1)+' of '+s.steps.length)}
+   <div class="meter"><i style="width:${(n+1)/s.steps.length*100}%"></i></div><h3 style="font-size:16px">${st[0]}</h3>
+   <div class="rows"><div><span>Look at</span><b>The part glowing on your screen</b></div><div><span>It means</span><b>${$(`[data-s="${st[1]}"]`).dataset.tip}</b></div></div>
+   <div class="acts">${n?`<button class="btn sm" data-act="lstep" data-n="${n-1}">Back</button>`:''}${last?`<button class="btn pri sm" data-act="ldone">${ic('check')}Finish</button>`:`<button class="btn pri sm" data-act="lstep" data-n="${n+1}">Next</button>`}</div></div>`},
+ fields(){const s=SC[cur];return `<div class="card">${head('list','Fields on this screen',s.fields.length+' fields')}
+   ${s.fields.map(f=>`<details class="fld"><summary>${ic('cr')}${f.n}<span>${f.s}</span></summary><div class="in">${fieldBody(f)}</div></details>`).join('')}</div>`},
+ field(k){const f=[...SC.run.fields,...SC.loc.fields].find(x=>x.k===k);return `<div class="card">${head('list',f.n,f.s)}${fieldBody(f)}</div>`},
+ status(){const d=runStage==='Draft';return `<div class="card">${head('wallet','October · India','Pay run')}
+   <div class="stats"><div><b class="num">16</b><span>people</span></div><div><b class="num">₹6.1 m</b><span>net pay</span></div><div><b>${d?'Draft':'Waiting'}</b><span>stage</span></div></div>
+   ${d?`<div class="note">${ic('warn')}<span>Still a draft. Nobody has sent it for approval yet.</span></div>
+   <div class="acts"><button class="btn pri sm" data-ask="send">Send for approval</button><button class="btn sm" data-go="run">Open the run</button></div>`
+   :`<div class="note ok">${ic('check')}<span>Sent. Waiting for Priya Nair to approve.</span></div><div class="acts"><button class="btn sm" data-go="run">Open the run</button></div>`}</div>`},
+ send(){if(runStage!=='Draft')return `<div class="card"><div class="note ok">${ic('check')}<span>This run is already with Priya Nair for approval. Nothing more to do.</span></div></div>`;
+   return `<div class="card">${head('zap','Here is what I will do','Check, then confirm')}
+   <div class="rows"><div><span>Step</span><b>Send for approval</b></div><div><span>Pay run</span><b>October · India<i class="src">you said</i></b></div><div><span>People</span><b class="num">16</b></div><div><span>Net pay</span><b class="num">₹6.1 m</b></div><div><span>Goes to</span><b>Priya Nair<i class="src">approval rules</i></b></div></div>
+   <div class="tiny">${ic('shield')}Nothing changes until you press Send it.</div>
+   <div class="acts"><button class="btn pri sm" data-act="confirm">${ic('check')}Send it</button><button class="btn sm" data-go="run">Open the screen instead</button><button class="btn sm" data-act="cancel">Cancel</button></div></div>`},
+ done(){return `<div class="card"><div class="note ok">${ic('check')}<span><b>Done.</b> October · India is now with Priya Nair for approval.</span></div>
+   <div class="acts"><button class="btn sm" data-act="undo">${ic('undo')}Undo <span style="color:var(--muted);font-weight:500">(10 minutes)</span></button></div>
+   <div class="tiny">${ic('file')}Saved to the record · Ash Sohani · today 09:58</div></div>`},
+ practise(){return `<div class="card">${head('play','Practice mode','Safe copy')}<p>You get a copy of this screen with made-up people. Nothing you do there changes real pay.</p>${eg('Send the practice run for approval and see what the approver sees. Then try it for real.')}<div class="acts"><button class="btn pri sm" data-act="noop">Start practice</button></div></div>`},
+ blocked(){return `<div class="card"><div class="note no">${ic('shield')}<span><b>I cannot pay money.</b> Paying people always stays with a person, on the Payments screen.</span></div><p>I can get the run ready for you instead.</p><div class="acts"><button class="btn sm" data-ask="status">Check October first</button></div></div>`},
+ help(){return `<div class="txt">I did not catch that. Here is what I can help with:</div><div class="chips" style="margin-top:8px">${[['explain','Explain this screen'],['fields','What a field means'],['status','Check a pay run'],['send','Do a step for you']].map(c=>`<button class="chip" data-ask="${c[0]}">${c[1]}</button>`).join('')}</div>`}
+};
+function render(intent){return intent.startsWith('f:')?CARD.field(intent.slice(2)):CARD[intent]()}
+function guess(t){t=t.toLowerCase();
+ if(/pay (everyone|people|them|all)|transfer|bank/.test(t))return'blocked';
+ if(/send|approv/.test(t))return'send';
+ if(/component|treatment/.test(t))return'f:comp';
+ if(/scheme/.test(t))return'f:scheme';
+ if(/field|mean/.test(t))return'fields';
+ if(/practi[cs]e/.test(t))return'practise';
+ if(/explain|screen|what is this|show me/.test(t))return'explain';
+ if(/october|run|going|status|payroll/.test(t))return'status';
+ return'help'}
+
+/* ----- chat engine (shared by all three options) ----- */
+function add(th,html){const d=document.createElement('div');d.innerHTML=html.trim();const el=d.firstElementChild;th.appendChild(el);return el}
+function ask(root,intent,text){
+  const th=$('.thread',root),o=root.dataset.opt;
+  if(o==='o3')root.classList.add('chat','has');
+  if(o==='o2'){th.innerHTML='';root.classList.add('open');root.classList.remove('focus')}
+  if(o==='o1')$('.big',th)?.remove();
+  const label=text||(intent.startsWith('f:')?'What is '+[...SC.run.fields,...SC.loc.fields].find(x=>x.k===intent.slice(2)).n+'?':LABEL[intent]);
+  const me=add(th,`<div class="me">${esc(label)}</div>`);
+  const dots=add(th,`<div class="ai dots"><i></i><i></i><i></i></div>`);
+  th.scrollTop=th.scrollHeight;
+  setTimeout(()=>{dots.remove();add(th,`<div class="ai">${render(intent)}</div>`);th.scrollTop=Math.max(0,me.offsetTop-12)},520);
+}
+function setRunStage(s){runStage=s;$$('[data-stage]').forEach(e=>{e.textContent=s==='Draft'?'Draft':'Waiting for approval';e.classList.toggle('wait',s!=='Draft')});
+  $('[data-s=send]').hidden=s!=='Draft';paint()}
+function spot(k,ms=2200){const el=$(`.scr:not([hidden]) [data-s="${k}"]`);if(!el||el.hidden)return;
+  if(getComputedStyle(el).position==='static')el.style.position='relative';
+  el.classList.add('spot');el.scrollIntoView({block:'nearest'});setTimeout(()=>el.classList.remove('spot'),ms)}
+function tour(){SC[cur].steps.forEach((s,i)=>setTimeout(()=>spot(s[1],1500),i*1700))}
+
+/* ----- screen-aware pieces ----- */
+function nowHTML(){return cur==='run'&&runStage==='Draft'?`<div class="nowstrip">${ic('zap')}<p><b>One thing needs you</b>This run is still a draft.</p><button class="btn pri sm" data-ask="send">Send for approval</button></div>`:''}
+function bigHTML(){return `<div class="big">
+  <button data-ask="explain"><span class="bd">${ic('book')}</span><div><b>Screen guide</b><span>What this screen is for, the steps, and an example</span></div>${ic('cr').replace('class="ic"','class="ic go"')}</button>
+  <button data-ask="fields"><span class="bd">${ic('list')}</span><div><b>What do the fields mean?</b><span>${SC[cur].fields.length} fields, each with an example</span></div>${ic('cr').replace('class="ic"','class="ic go"')}</button>
+  <button data-ask="status"><span class="bd">${ic('wallet')}</span><div><b>How is October payroll going?</b><span>People, net pay and stage at a glance</span></div>${ic('cr').replace('class="ic"','class="ic go"')}</button></div>`}
+function helloHTML(){const s=SC[cur];const hi=lang==='vi'?`Chào Ash. Bạn đang ở <em>${s.name}</em>.`:`Hi Ash. You are on <em>${s.name}</em>.`;
+  return `<button class="earlier" data-act="earlier">${ic('hist').replace('class="ic"','class="ic" style="width:13px;height:13px"')}Earlier today · 3 answers</button>
+  <div class="old" hidden><button data-ask="status">Show the October India run<i>08:40</i></button><button data-ask="f:comp">What is Component treatment?<i>08:31</i></button><button data-ask="explain">Explain this screen<i>08:30</i></button></div>
+  <div class="hello"><h3>${hi}<br>${lang==='vi'?'Tôi giúp gì được?':'How can I help?'}</h3>${nowHTML()}</div>${bigHTML()}`}
+function homeHTML(){const s=SC[cur],n=nowHTML();return `<div class="lead">${s.name}</div><div class="sub">${s.what}</div>
+  <details class="sec" name="g" open><summary><span class="bd">${ic('book')}</span><b>How this screen works</b><span></span>${ic('down').replace('class="ic"','class="ic cv"')}</summary><div class="in"><ol class="steps">${s.steps.map(x=>`<li>${x[0]}</li>`).join('')}</ol>${eg(s.eg)}<div class="acts"><button class="btn pri sm" data-act="tour">${ic('aim')}Show me round</button><button class="btn sm" data-ask="practise">${ic('play')}Practise safely</button></div></div></details>
+  ${n?`<details class="sec" name="g"><summary><span class="bd" style="background:var(--warn-soft);color:var(--warn)">${ic('zap')}</span><b>Right now</b><span>1 thing needs you</span>${ic('down').replace('class="ic"','class="ic cv"')}</summary><div class="in">${n}</div></details>`:''}
+  <details class="sec" name="g"><summary><span class="bd">${ic('list')}</span><b>Fields here</b><span>${s.fields.length}</span>${ic('down').replace('class="ic"','class="ic cv"')}</summary><div class="in"><div class="fl">${s.fields.map(f=>`<button data-ask="f:${f.k}"><b>${f.n}</b><span>${f.s}</span></button>`).join('')}</div></div></details>`}
+function suggHTML(){const s=SC[cur];return `<h4>About this screen</h4><button data-ask="explain">${ic('book')}Explain this screen</button><button data-ask="fields">${ic('list')}What do the fields mean?</button>
+  <h4>Do it for me</h4>${runStage==='Draft'?`<button data-ask="send">${ic('zap')}Send October · India for approval</button>`:''}<button data-ask="status">${ic('wallet')}How is October payroll going?</button>`}
+function paint(first){const s=SC[cur];
+  $('#crumb').innerHTML=s.crumb;$$('[data-ctx]').forEach(e=>e.textContent=s.name);
+  $$('[data-scr]').forEach(e=>e.hidden=e.dataset.scr!==cur);
+  $$('.rail [data-go]').forEach(b=>b.classList.toggle('on',b.dataset.go===cur));
+  $('[data-chips]').innerHTML=s.chips.filter(c=>!(c[0]==='send'&&runStage!=='Draft')).map(c=>`<button class="chip" data-ask="${c[0]}">${c[1]}</button>`).join('');
+  $('[data-home]').innerHTML=homeHTML();$('[data-sugg]').innerHTML=suggHTML();
+  const t1=$('.o1 .thread');
+  if(first||!$('.me',t1))t1.innerHTML=helloHTML(); else {const n=$('.nowstrip',t1);if(n&&!nowHTML())n.remove()}
+}
+function go(scr){if(scr===cur)return;cur=scr;const t1=$('.o1 .thread'),talked=!!$('.me',t1);paint();
+  if(talked){add(t1,`<div class="divider">You moved to ${SC[cur].name}</div>`);add(t1,`<div class="ai">${bigHTML()}</div>`);t1.scrollTop=t1.scrollHeight}
+  $('.o3').classList.remove('chat')}
+
+/* ----- clicks ----- */
+document.addEventListener('click',e=>{
+  const v=e.target.closest('.proto [data-view]');if(v){show(v.dataset.view);return}
+  const g=e.target.closest('[data-go]');if(g){go(g.dataset.go);return}
+  const sp=e.target.closest('[data-spot]');if(sp){spot(sp.dataset.spot);return}
+  const a=e.target.closest('[data-ask]');
+  if(a){const root=a.closest('[data-opt]')||$(`[data-opt="${stageEl.dataset.view}"]`)||$('.o1');ask(root,a.dataset.ask);return}
+  const b=e.target.closest('[data-act]');
+  if(!b){if(!e.target.closest('.menu'))$$('.menu').forEach(m=>m.remove());if(!e.target.closest('.askbar'))$('.askbar').classList.remove('focus');return}
+  const root=b.closest('[data-opt]'),act=b.dataset.act,card=b.closest('.card');
+  if(act==='go'){send(root)}
+  else if(act==='confirm'){$('.acts',card).outerHTML=`<div class="tiny" style="color:var(--ok)">${ic('check')}You confirmed</div>`;setRunStage('Waiting');const th=$('.thread',root);add(th,`<div class="ai">${CARD.done()}</div>`);th.scrollTop=th.scrollHeight;spot('stage',2600)}
+  else if(act==='cancel'){$('.acts',card).outerHTML=`<div class="tiny">Cancelled. Nothing was changed.</div>`}
+  else if(act==='undo'){setRunStage('Draft');$('.acts',card).outerHTML=`<div class="tiny">${ic('undo')}Undone. The run is a draft again.</div>`;spot('stage',2600)}
+  else if(act==='tour'){tour()}
+  else if(act==='lstep'){card.outerHTML=CARD.lesson(+b.dataset.n)}
+  else if(act==='ldone'){card.outerHTML=`<div class="card"><div class="note ok">${ic('check')}<span><b>Lesson done.</b> Your progress is saved.</span></div><div class="acts"><button class="btn sm" data-ask="practise">${ic('play')}Now practise it safely</button></div></div>`}
+  else if(act==='earlier'){const o=b.nextElementSibling;o.hidden=!o.hidden}
+  else if(act==='home'){root.classList.remove('chat')}
+  else if(act==='chat'){root.classList.add('chat')}
+  else if(act==='closebar'){root.classList.remove('open')}
+  else if(act==='pinside'){show('o1')}
+  else if(act==='mic'){mic(root,b)}
+  else if(act==='more'){menu(root)}
+  else if(act==='lang'){lang=b.dataset.l;$$('.inp input,.bar input').forEach(i=>i.placeholder=lang==='vi'?'Hỏi bất cứ điều gì, hoặc bảo tôi làm giúp':'Ask anything, or tell me what to do');$$('.menu').forEach(m=>m.remove());if(!$('.o1 .thread .me'))paint(true)}
+  else if(act==='clear'){$$('.menu').forEach(m=>m.remove());$('.thread',root).innerHTML='';root.classList.remove('chat','has');paint(true)}
+  else if(act==='noop'){b.textContent='Opens the practice copy';b.disabled=true}
+});
+function send(root){const i=$('input',root),t=i.value.trim();if(!t)return i.focus();i.value='';ask(root,guess(t),t)}
+document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.matches('[data-opt] input'))send(e.target.closest('[data-opt]'));
+  if(e.key==='Escape'){$('.askbar').classList.remove('focus','open');$$('.menu').forEach(m=>m.remove())}});
+$('.askbar input').addEventListener('focus',()=>$('.askbar').classList.add('focus'));
+$('.askbar input').addEventListener('input',e=>$('.askbar').classList.toggle('focus',!e.target.value));
+function mic(root,b){const i=$('input',root),ph=i.placeholder;b.classList.add('on');i.placeholder='Listening… speak now';i.value='';
+  setTimeout(()=>{b.classList.remove('on');i.placeholder=ph;i.value='How is October payroll going?';i.focus()},1700)}
+function menu(root){const open=$('.menu',root);$$('.menu').forEach(m=>m.remove());if(open)return;
+  add($('.dh',root),`<div class="menu"><div class="seg"><button data-act="lang" data-l="en" class="${lang==='en'?'on':''}">English</button><button data-act="lang" data-l="vi" class="${lang==='vi'?'on':''}">Tiếng Việt</button></div>
+  <button>${ic('vol')}Read answers aloud</button><button>${ic('mic')}Use my voice</button><button>${ic('side')}Float over the screen</button><button data-ask="practise">${ic('play')}Open practice mode</button><button data-act="clear">${ic('trash')}Clear this chat</button></div>`)}
+function show(v){stageEl.dataset.view=v;$$('[data-pane]').forEach(p=>p.hidden=p.dataset.pane!==v);$$('[data-notes]').forEach(p=>p.hidden=p.dataset.notes!==v);
+  $$('.proto [data-view]').forEach(b=>b.classList.toggle('on',b.dataset.view===v));
+  if(v==='today'){show.was=1;go('loc')} else if(show.was){show.was=0;go('run')}
+  if(v==='o2')$('.askbar').classList.add('focus')}
+paint(true);
+</script>
+</html>

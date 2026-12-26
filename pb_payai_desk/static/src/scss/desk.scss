@@ -1,0 +1,441 @@
+/* =============================================================================
+   PAYAI DESK P3 — the switch, the row buttons, the cards and the chip.
+   Solid colours only. No Sass min()/max() (Bootstrap's Sass takes the bundle
+   down with it: coach.scss).
+   ========================================================================== */
+$pdesk-p: #5A4BB0;
+$pdesk-dark: #241F52;
+$pdesk-soft: #EDEAF8;
+$pdesk-line: #E4E1F2;
+$pdesk-muted: #5B6172;
+
+@mixin pdesk-ring($colour) {
+    content: "";
+    display: block;
+    width: 14px;
+    height: 14px;
+    border: 2px solid $colour;
+    border-right-color: transparent;
+    border-radius: 50%;
+    animation: pdesk-turn .8s linear infinite;
+}
+
+/* ------------------------------------------------------------- the top bar */
+.pdesk-sw { position: relative; display: flex; align-items: center; margin-inline: 4px; }
+.pdesk-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 5px 7px 5px 10px;
+    border: 1px solid $pdesk-line;
+    border-radius: 999px;
+    background: #fff;
+    color: #1E1B2E;
+    font: 560 13px Inter, sans-serif;
+    white-space: nowrap;
+    transition: background .16s, border-color .16s;
+
+    .lrn-ic { width: 17px; height: 17px; flex: none; color: $pdesk-p; }
+    &:hover { border-color: $pdesk-p; }
+    &:focus-visible { outline: 3px solid #8262EB; outline-offset: 2px; }
+    &[aria-checked="true"] { background: $pdesk-soft; border-color: $pdesk-p; color: #3F338A; }
+}
+.pdesk-track {
+    position: relative;
+    flex: none;
+    width: 30px;
+    height: 18px;
+    border-radius: 999px;
+    background: #747C8F;
+    transition: background .16s;
+
+    &::after {
+        content: "";
+        position: absolute;
+        top: 2px;
+        left: 2px;
+        width: 14px;
+        height: 14px;
+        border-radius: 50%;
+        background: #fff;
+        transition: transform .16s;
+    }
+    [aria-checked="true"] > & { background: $pdesk-p; }
+    [aria-checked="true"] > &::after { transform: translateX(12px); }
+}
+.pdesk-hint {
+    position: absolute;
+    top: calc(100% + 10px);
+    right: 0;
+    z-index: 1060;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 9px 8px 9px 14px;
+    border-radius: 10px;
+    background: $pdesk-dark;
+    color: #fff;
+    font: 560 13px Inter, sans-serif;
+    white-space: nowrap;
+    box-shadow: 0 10px 28px rgba(16, 12, 40, .24);
+    animation: pdesk-in .2s ease-out;
+
+    &::before {
+        content: "";
+        position: absolute;
+        top: -5px;
+        right: 26px;
+        width: 10px;
+        height: 10px;
+        background: $pdesk-dark;
+        transform: rotate(45deg);
+    }
+    button {
+        display: grid;
+        place-items: center;
+        width: 26px;
+        height: 26px;
+        border: 0;
+        border-radius: 8px;
+        background: transparent;
+        color: #fff;
+        &:hover { background: rgba(255, 255, 255, .16); }
+        &:focus-visible { outline: 2px solid #fff; }
+    }
+    .pdesk-raise {
+        flex: none;
+        width: auto;
+        height: 30px;
+        margin-inline-start: 8px;
+        padding: 0 12px;
+        background: #fff;
+        color: #3F338A;
+        font-weight: 650;
+        &:hover { background: $pdesk-soft; }
+        &:focus-visible { outline-offset: 2px; }
+        &:disabled { cursor: default; }
+    }
+    .lrn-ic { width: 15px; height: 15px; }
+}
+@media (max-width: 800px) {
+    .pdesk-pill { padding: 5px 7px; }
+    .pdesk-pilltx, .pdesk-track { display: none; }
+    .pdesk-pill[aria-checked="true"] { background: $pdesk-p; .lrn-ic { color: #fff; } }
+}
+@media (max-width: 480px) {
+    .pdesk-hint { position: fixed; top: 54px; right: 10px; left: 10px; white-space: normal; flex-wrap: wrap; &::before { display: none; }
+        > span { flex: 1 1 200px; } .pdesk-raise { order: 3; margin-inline-start: 0; } }
+    /* These headers have no room for one more thing beside the name: under it. */
+    .pbc-head-side[data-desk-slot], .ppl-d-state[data-desk-slot] { position: relative;
+        > .pdesk-inline { position: absolute; top: calc(100% + 10px); right: 0; } }
+    /* Here it is the last thing in line: when the line is full, it goes under the X, not the X. */
+    .pev-head-side[data-desk-slot] > .pdesk-inline { order: 9; }
+}
+
+/* ---------------------------------------------------------------- the rows
+   Out of the flow, half over the row's right-hand edge: the inner half takes the
+   row's own empty margin (16px), so nothing is moved, wrapped or covered. */
+.pdesk-host { position: relative; }
+.pdesk-spot {
+    position: absolute;
+    top: 50%;
+    right: -17px;
+    z-index: 2;
+    display: block;
+    width: 32px;
+    height: 32px;
+    margin-top: -16px;
+    border-radius: 50%;
+    box-shadow: 0 0 0 2px #fff;
+
+    td > & { right: 0; box-shadow: none; }
+}
+/* In the header of a page or a drawer: one of the header's own things, in line
+   with them. It takes its own place there, so it is never over the X. */
+.pdesk-spot.pdesk-inline {
+    position: relative;
+    top: auto;
+    right: auto;
+    flex: none;
+    display: inline-block;
+    margin: 0;
+    vertical-align: middle;
+    .ppl-d-state > & { margin-inline-end: 12px; }
+}
+/* PayAI just above the drawer it is asked about, and only then (desk_layers.js).
+   Its round button would lie on that drawer: PayAI is open, so it is not needed. */
+.lrn-coachhost[data-desk-over="page"] { z-index: 1042; }
+.lrn-coachhost[data-desk-over="overlay"] { z-index: 1056; }
+.lrn-coachhost[data-desk-over="high"] { z-index: 1401; }
+.lrn-coachhost[data-desk-over] .lrn-fab { visibility: hidden; }
+/* PayAI docked: the drawer stands beside it, so both can be read. */
+@media (min-width: 1280px) {
+    body.pdesk-on.lrn-docked {
+        .pev-drawer, .pbc-drawer { right: var(--lrn-dock-w, 420px); }
+        /* Expanded, it takes the whole place left of PayAI and no more. (`!important`: so do
+           the widths it replaces, pb_form_studio/record_form.scss.) */
+        .pev-drawer.pb-workspace-expanded, .pbc-drawer.pb-workspace-expanded {
+            width: calc(100vw - var(--lrn-dock-w, 420px)) !important;
+        }
+        .ctl-scrim, .prb-scrim { padding-right: var(--lrn-dock-w, 420px); }
+    }
+}
+/* Half over the edge needs a margin beside the row. With the drawer docked, or on
+   a small screen, there is none: the button moves inside and the row makes room. */
+@mixin pdesk-inside {
+    .o_action_manager .pdesk-host:not(td) { padding-right: 44px; }
+    .o_action_manager .pdesk-host:not(td) > .pdesk-spot { right: 6px; }
+}
+body.lrn-docked { @include pdesk-inside; }
+@media (max-width: 1279px) { @include pdesk-inside; }
+/* A person's or a contract's card never gives way: on a narrow one its dates and its
+   pay run on under the button. With the button there, what does not fit goes on a
+   second line, and the room beside the button stays free. */
+.o_action_manager .ppl-card.pdesk-host {
+    flex-wrap: wrap;
+    row-gap: 8px;
+    > .ppl-id { flex: 1 1 140px; }
+    > .ppl-wage { margin-left: auto; }
+    > .ppl-meta { flex-shrink: 1; flex-wrap: wrap; }
+    > .pdesk-spot { top: 35px; }        /* the middle of the first line: beside the name */
+}
+@media (min-width: 1280px) {
+    body:not(.lrn-docked) .o_action_manager .ppl-card.pdesk-host { padding-right: 24px; }
+}
+@media (max-width: 480px) { .o_action_manager .ppl-card.pdesk-host > .ct-fill { margin-left: 0; > .ct-fill-ans { flex-basis: 100%; } } }
+/* A list's last cell is its empty tool cell. Where a list has none, the last
+   value moves over to make room. */
+.o_data_row > td.o_data_cell.pdesk-host { padding-right: 38px; }
+/* A list wider than its place (drawer docked, small screen): the cell with the
+   button stays at the edge that is on show. The list paints a row's colours on
+   its cells with an inset shadow, so a plain background under it is enough. */
+.o_data_row > td.pdesk-host { position: sticky; right: 0; z-index: 1; background-color: #fff; }
+/* PayAI's own button is only its round part while the Desk is on, and steps out of
+   the column of the row buttons (desk_rows.js says where that is). */
+body.pdesk-on.lrn-one-helper .lrn-fab {
+    width: 52px;
+    min-width: 52px;
+    padding: 0;
+    .lrn-fablabel, .lrn-fabkey { display: none; }
+}
+body.pdesk-on.pdesk-aside .lrn-fab, body.pdesk-on.pdesk-aside.lrn-one-helper .lrn-fab { right: var(--pdesk-fab); }
+.pdesk-btn {
+    display: grid;
+    place-items: center;
+    width: 32px;
+    height: 32px;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background: $pdesk-dark;
+    color: #fff;
+    cursor: pointer;
+    transition: background .14s;
+
+    .lrn-ic { width: 17px; height: 17px; }
+    &:hover { background: $pdesk-p; }
+    &:focus-visible { outline: 3px solid #8262EB; outline-offset: 2px; }
+    &[aria-busy="true"] {
+        .lrn-ic { display: none; }
+        &::after { @include pdesk-ring(#fff); }
+    }
+}
+.pdesk-dot {
+    position: absolute;
+    top: -2px;
+    right: -2px;
+    width: 12px;
+    height: 12px;
+    border: 2px solid #fff;
+    border-radius: 50%;
+    background: #D97706;
+}
+.pdesk-tip {
+    position: fixed;
+    z-index: 1410;                  /* above every drawer with a button in it */
+    max-width: 280px;
+    padding: 5px 10px;
+    border-radius: 8px;
+    background: $pdesk-dark;
+    color: #fff;
+    font: 600 12px Inter, sans-serif;
+    pointer-events: none;
+
+    small { display: block; margin-top: 2px; font-size: 11.5px; font-weight: 500; color: #E4E1F2; }
+}
+[data-desk-picked] { box-shadow: inset 3px 0 0 $pdesk-p !important; }
+
+/* --------------------------------------------------------------- the cards */
+.lrn-turn.pdesk, .lrn-turn.pdesk-none { padding: 0; border: 0; background: transparent; }
+.lrn-turn.pdesk { display: grid; gap: 10px; }
+.payai-embed-msg.ai[data-kind="desk"] { padding: 0; border: 0; background: transparent; }
+.payai-embed-msg[data-desk-empty="1"], .lrn-turn.pdesk-none { display: none; }
+
+.pdesk-card {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 10px;
+    padding: 14px;
+    border: 1px solid $pdesk-line;
+    border-radius: 16px;
+    background: var(--vuf-surface, #fff);
+    color: var(--vuf-ink, #1E1B2E);
+    overflow-wrap: anywhere;
+
+    p { margin: 0; }
+}
+.pdesk-cap {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 12px;
+    font-weight: 700;
+    color: $pdesk-p;
+    .lrn-ic { width: 14px; height: 14px; }
+}
+.pdesk-pic {
+    display: block;
+    width: 100%;
+    max-height: 120px;
+    object-fit: contain;
+    object-position: left top;
+    border: 1px solid $pdesk-line;
+    border-radius: 10px;
+}
+.pdesk-head { font-size: 14px; font-weight: 650; line-height: 1.45; }
+.pdesk-card > .pdesk-sub { font-size: 12.5px; color: $pdesk-muted; }
+.pdesk-cap + .pdesk-pic + .pdesk-head + .pdesk-sub, .pdesk-head + .pdesk-sub { margin-top: -4px; }
+.pdesk-qs { display: grid; gap: 6px; .lrn-cq { margin: 0; font-weight: 600; } .lrn-cq:disabled { opacity: .55; cursor: default; } }
+
+.pdesk-checks {
+    display: grid;
+    gap: 5px;
+    padding: 10px 12px;
+    border-radius: 12px;
+    background: #F7F6FC;
+    font-size: 12.5px;
+    color: var(--vuf-ink, #1E1B2E);
+
+    p { display: flex; align-items: flex-start; gap: 8px; margin: 0; }
+    .lrn-ic { width: 14px; height: 14px; margin-top: 2px; flex: none; color: #0B7A53; }
+}
+.pdesk-spin { margin-top: 2px; flex: none; &::after { @include pdesk-ring($pdesk-p); } }
+
+.pdesk-go { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; }
+.pdesk-link {
+    padding: 4px 6px;
+    border: 0;
+    border-radius: 6px;
+    background: transparent;
+    font: inherit;
+    font-size: 12.5px;
+    font-weight: 600;
+    color: $pdesk-p;
+    cursor: pointer;
+
+    &:hover { text-decoration: underline; }
+    &:focus-visible { outline: 2px solid $pdesk-p; }
+}
+.pdesk-ask {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+    padding-top: 10px;
+    border-top: 1px solid $pdesk-line;
+    font-size: 12.5px;
+    color: $pdesk-muted;
+    > span { margin-right: 4px; }
+}
+.pdesk-still { display: flex; flex-wrap: wrap; align-items: center; gap: 2px; margin: 0; font-size: 12.5px; color: $pdesk-muted; }
+.pdesk-quiet { display: flex; align-items: center; gap: 6px; margin: 0; font-size: 12px; color: $pdesk-muted; .lrn-ic { width: 13px; height: 13px; flex: none; } }
+.pdesk-glad { display: flex; align-items: center; gap: 7px; font-weight: 650; color: #0B6B49; .lrn-ic { width: 16px; height: 16px; } }
+.pdesk-raised { display: grid; gap: 6px; font-size: 13px; }
+.pdesk-done {
+    border-color: #BFE3D2;
+    background: #F1FAF6;
+    .pdesk-head { display: flex; gap: 8px; .lrn-ic { width: 17px; height: 17px; margin-top: 2px; flex: none; color: #0B7A53; } }
+}
+.pdesk-fold {
+    display: inline-flex;
+    align-items: center;
+    justify-self: start;
+    gap: 6px;
+    padding: 4px 6px 4px 0;
+    border: 0;
+    border-radius: 6px;
+    background: transparent;
+    font: inherit;
+    font-size: 12.5px;
+    font-weight: 600;
+    color: $pdesk-p;
+    cursor: pointer;
+
+    .lrn-ic { width: 14px; height: 14px; transition: transform .16s; }
+    &[aria-expanded="true"] .lrn-ic:last-child { transform: rotate(180deg); }
+    &:focus-visible { outline: 2px solid $pdesk-p; outline-offset: 2px; }
+}
+.pdesk-facts {
+    display: grid;
+    gap: 7px;
+    margin: 0;
+    font-size: 12.5px;
+
+    &[hidden] { display: none; }
+    div { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); gap: 10px; }
+    dt { font-weight: 500; color: $pdesk-muted; }
+    dd { margin: 0; font-weight: 600; }
+}
+
+/* -------------------------------------------------- around the typing box */
+.pdesk-chiprow { display: flex; flex-wrap: wrap; gap: 6px; padding: 8px 12px 0; border-top: 1px solid $pdesk-line; }
+.pdesk-chiprow + .payai-embed-input, .pdesk-chiprow + .lrn-dask { border-top: 0; }
+.pdesk-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    min-width: 0;
+    max-width: 100%;
+    padding: 3px 4px 3px 9px;
+    border-radius: 999px;
+    background: $pdesk-soft;
+    color: #3F338A;
+    font-size: 12px;
+
+    .lrn-ic { width: 13px; height: 13px; flex: none; }
+    .pdesk-chiptx { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    button {
+        display: grid;
+        place-items: center;
+        flex: none;
+        width: 24px;
+        height: 24px;
+        border: 0;
+        border-radius: 50%;
+        background: transparent;
+        color: inherit;
+        cursor: pointer;
+        &:hover { background: #DAD4F2; }
+        &:focus-visible { outline: 2px solid $pdesk-p; }
+    }
+}
+.pdesk-chipped .payai-jump { bottom: 130px; }
+.pdesk-form { padding: 6px 12px; border: 1px solid $pdesk-p; font-weight: 650; cursor: pointer; &:hover { background: #DAD4F2; } &:disabled { cursor: default; text-align: start; } }
+.pdesk-meter { margin: -4px 12px 9px; text-align: center; font-size: 11.5px; color: $pdesk-muted; }
+
+/* The camera library first measures a little <boundtest> it adds to the page. The
+   page is a flex column, which squeezes it; the library then thinks this browser
+   cannot measure text and does it the slow way: 24 seconds a picture, not 2.
+   (Helps the Helpdesk's own camera on these screens as well.) */
+boundtest { flex: none !important; }
+
+.pdesk-card button:focus-visible, .pdesk-form:focus-visible { outline: 2px solid $pdesk-p !important; outline-offset: 2px; }
+
+.pdesk-in { animation: pdesk-in .2s ease-out; }
+@keyframes pdesk-in { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: none; } }
+@keyframes pdesk-turn { to { transform: rotate(360deg); } }
+.lrn-still { .pdesk-in, .pdesk-spin::after { animation: none; } }
+@media (prefers-reduced-motion: reduce) {
+    .pdesk-in, .pdesk-hint, .pdesk-spin::after, .pdesk-btn[aria-busy="true"]::after { animation: none; }
+    .pdesk-track, .pdesk-track::after, .pdesk-pill, .pdesk-btn, .pdesk-fold .lrn-ic { transition: none; }
+}

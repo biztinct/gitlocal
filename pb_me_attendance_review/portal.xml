@@ -1,0 +1,35 @@
+<odoo>
+  <template id="team_link" inherit_id="pb_me_team.portal_my_team">
+    <xpath expr="//t[@t-set='hero_actions']" position="inside">
+      <a href="/my/team/attendance" class="pbme-btn">Attendance review</a>
+    </xpath>
+  </template>
+  <template id="admin_link" inherit_id="portal.portal_my_home" priority="95">
+    <xpath expr="//div[hasclass('o_portal_docs')]" position="before">
+      <div class="pbme my-3" groups="hr_attendance.group_hr_attendance_manager,base.group_system">
+        <a href="/my/team/attendance" class="pbme-btn pbme-btn--pri">Attendance review</a>
+      </div>
+    </xpath>
+  </template>
+  <template id="review" name="Attendance review">
+    <html t-att-lang="request.env.lang">
+      <head>
+        <meta charset="utf-8"/>
+        <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"/>
+        <meta name="robots" content="noindex"/>
+        <title>Attendance review · My Payobook</title>
+        <link rel="stylesheet" href="/pb_me_attendance_review/static/src/review.css?v=10"/>
+        <script defer="defer" src="/pb_me_attendance_review/static/src/review.js?v=18"></script>
+        <link rel="stylesheet" href="/pb_me_attendance_review/static/src/days.css?v=1"/>
+        <script defer="defer" src="/pb_me_attendance_review/static/src/days.js?v=2"></script>
+      </head>
+      <body t-att-data-token="request.csrf_token()">
+        <header id="header"></header>
+        <main id="main" class="shell"><p role="status">Loading attendance…</p></main>
+        <div id="drawer" hidden="hidden"></div>
+        <dialog id="modal" aria-labelledby="dialogtitle"></dialog>
+        <div id="toast" role="status" class="snack"></div>
+      </body>
+    </html>
+  </template>
+</odoo>

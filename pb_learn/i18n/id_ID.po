@@ -1,0 +1,2641 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: Payobook 19.0\n"
+"Language: id_ID\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=1; plural=0;\n"
+
+#. module: pb_learn
+#. odoo-javascript
+#: code:addons/pb_learn/static/src/engine/runtime.js:0
+msgid ". Ask your administrator, or try this lesson in the practice company."
+msgstr ". Hubungi administrator atau coba pelajaran ini di perusahaan latihan."
+
+#. module: pb_learn
+#. odoo-javascript
+#: code:addons/pb_learn/static/src/engine/runtime.js:0
+msgid "A candidate gets each email in the language they applied in."
+msgstr "Seorang kandidat mendapatkan setiap email dalam bahasa yang mereka lamar."
+
+#. module: pb_learn
+#. odoo-javascript
+#: code:addons/pb_learn/static/src/engine/runtime.js:0
+msgid "A card says where the role is, where its hiring request is, and the one move that takes it on."
+msgstr "Kartu menunjukkan tahap posisi, status permintaan rekrutmen, dan tindakan berikutnya."
+
+#. module: pb_learn
+#. odoo-javascript
+#: code:addons/pb_learn/static/src/engine/runtime.js:0
+msgid "A card, to go to that part."
+msgstr "Sebuah kartu, untuk menuju ke bagian itu."
+
+#. module: pb_learn
+#. odoo-javascript
+#: code:addons/pb_learn/static/src/engine/runtime.js:0
+msgid "A column is a stage of this role. Point at a column's name to read what being there means."
+msgstr "Kolom adalah tahapan posisi ini. Tunjuk nama kolom untuk membaca arti berada di sana."
+
+#. module: pb_learn
+#. odoo-javascript
+#: code:addons/pb_learn/static/src/engine/runtime.js:0
+msgid "A column per stage, a card per person"
+msgstr "Satu kolom per tahap, satu kartu per kandidat"
+
+#. module: pb_learn
+#. odoo-javascript
+#: code:addons/pb_learn/static/src/engine/runtime.js:0
+msgid "A job site is not connected to Payobook. Paste the advert there with its link, then press Mark as posted."
+msgstr "Situs pekerjaan tidak terhubung ke Payobook. Tempelkan iklan di sana beserta tautannya, lalu tekan Tandai sebagai diposting."
+
+#. module: pb_learn
+#. odoo-javascript
+#: code:addons/pb_learn/static/src/engine/runtime.js:0
+msgid "A manager sees only the name, the stage and the interview dates, until you share more."
+msgstr "Seorang manajer hanya melihat nama, tahap, dan tanggal wawancara, hingga Anda membagikan lebih banyak."
+
+#. module: pb_learn
+#. odoo-javascript
+#: code:addons/pb_learn/static/src/engine/runtime.js:0
+msgid "A manager sees only the parts a recruiter ticked for them."
+msgstr "Manajer hanya melihat bagian yang dipilih perekrut untuknya."
+
+#. module: pb_learn
+#. odoo-javascript
+#: code:addons/pb_learn/static/src/engine/runtime.js:0
+msgid "A manager she is not shared with sees only her name, stage and interview dates."
+msgstr "Manajer yang belum diberi akses hanya dapat melihat nama kandidat, tahap, dan tanggal wawancara."
+
+#. module: pb_learn
+#. odoo-javascript
+#: code:addons/pb_learn/static/src/engine/runtime.js:0
+msgid "A name to rename it everywhere, or drag the handle to reorder."
+msgstr "Nama untuk mengganti namanya di mana saja, atau seret pegangan untuk menyusun ulang."
+
+#. module: pb_learn
+#. odoo-javascript
+#: code:addons/pb_learn/static/src/engine/runtime.js:0
+msgid "A new hire is a year of salary. The board lets recruiting start today, and still makes sure nobody gets an offer nobody agreed to."
+msgstr "Seorang karyawan baru adalah satu tahun gaji. Dewan mengizinkan rekrutmen dimulai hari ini, dan tetap memastikan tidak ada yang mendapat tawaran yang tidak disetujui oleh siapa pun."
+
+#. module: pb_learn
+#. odoo-javascript
+#: code:addons/pb_learn/static/src/engine/runtime.js:0
+msgid "A new name shows on every board. The meaning is what people read when they point at that column."
+msgstr "Nama baru muncul di setiap papan. Maknanya adalah apa yang dibaca orang ketika menunjuk pada kolom tersebut."
+
+#. module: pb_learn
+#. odoo-javascript
+#: code:addons/pb_learn/static/src/engine/runtime.js:0
+msgid "A role comes first. Its request is asked for on the way."
+msgstr "Buka posisi terlebih dahulu. Permintaan rekrutmen diajukan dalam prosesnya."
+
+#. module: pb_learn
+#. odoo-javascript
+#: code:addons/pb_learn/static/src/engine/runtime.js:0
+msgid "A role opens as a page of its own."
+msgstr "Setiap posisi memiliki halaman sendiri."
+
+#. module: pb_learn
+#. odoo-javascript
+#: code:addons/pb_learn/static/src/engine/runtime.js:0
+msgid "A role's board"
+msgstr "Papan posisi"
+
+#. module: pb_learn
+#. odoo-javascript
+#: code:addons/pb_learn/static/src/engine/runtime.js:0
+msgid "A role's card opens as this page. The labels say at a glance where the role stands."
+msgstr "Kartu posisi terbuka di halaman ini. Sekilas label menunjukkan di mana posisi tersebut berada."
+
+#. module: pb_learn
+#. odoo-javascript
+#: code:addons/pb_learn/static/src/engine/runtime.js:0
+msgid "A signed offer moves the person to Post-offer. They stay a candidate until you confirm the day they started."
+msgstr "Penawaran yang ditandatangani memindahkan orang tersebut ke Pasca-penawaran. Mereka tetap menjadi kandidat sampai Anda mengonfirmasi hari dimulainya."
+
+#. module: pb_learn
+#. odoo-javascript
+#: code:addons/pb_learn/static/src/engine/runtime.js:0
+msgid "A step to see only its roles, then Show all to see everything again."
+msgstr "Pilih tahap untuk melihat posisi di tahap itu saja. Pilih Tampilkan semua untuk kembali."
+
+#. module: pb_learn
+#. odoo-javascript
+#: code:addons/pb_learn/static/src/engine/runtime.js:0
+msgid "Add a template, to make one for another kind of role."
+msgstr "Tambahkan templat, untuk membuat templat untuk jenis posisi lain."
+
+#. module: pb_learn
+#. odoo-javascript
+#: code:addons/pb_learn/static/src/engine/runtime.js:0
+msgid "Affects roles opened from now on. Reversible: yes — change the template back. Verify first: existing roles keep their own columns, so nothing on an open board moves."
+msgstr "Mempengaruhi posisi yang dibuka mulai sekarang. Dapat dibalik: ya — ubah kembali templatnya. Verifikasi terlebih dahulu: posisi yang ada tetap memiliki kolomnya sendiri, sehingga tidak ada apa pun di papan terbuka yang bergerak."
+
+#. module: pb_learn
+#. odoo-javascript
+#: code:addons/pb_learn/static/src/engine/runtime.js:0
+msgid "Affects this one person on this role. Reversible: yes — press the line and drag them back. Verify first: the box that sends the not-this-time email, before you close."
+msgstr "Mempengaruhi orang yang satu ini pada posisi ini. Dapat dibalik: ya — tekan garis dan seret kembali. Verifikasi dulu: kotak yang mengirimkan email bukan kali ini, sebelum Anda tutup."
+
+#. module: pb_learn
+#. odoo-javascript
+#: code:addons/pb_learn/static/src/engine/runtime.js:0
+msgid "Affects this person: a candidate becomes a colleague. Reversible: no, not from here. Verify first: the day they really started — if they did not come, press Did not join instead."
+msgstr "Mempengaruhi orang ini: seorang kandidat menjadi rekan kerja. Reversibel: tidak, bukan dari sini. Verifikasi dulu: hari mereka benar-benar memulai — jika mereka tidak datang, tekan Tidak bergabung saja."
+
+#. module: pb_learn
+#. odoo-javascript
+#: code:addons/pb_learn/static/src/engine/runtime.js:0
+msgid "After each conversation, every interviewer fills in a scorecard and decides: Yes, Maybe, No or Hold."
+msgstr "Setelah setiap percakapan, setiap pewawancara mengisi kartu skor dan memutuskan: Ya, Mungkin, Tidak, atau Ditahan."
+
+#. module: pb_learn
+#. odoo-javascript
+#: code:addons/pb_learn/static/src/engine/runtime.js:0
+msgid "After the three, Open with the usual set-up opens the role at once."
+msgstr "Setelah tiga langkah, tekan Buka dengan pengaturan standar untuk langsung membuka posisi."
+
+#. module: pb_learn
+#. odoo-javascript
+#: code:addons/pb_learn/static/src/engine/runtime.js:0
+msgid "After the yes"
+msgstr "Setelah ya"
+
+#. module: pb_learn
+#. odoo-javascript
+#: code:addons/pb_learn/static/src/engine/runtime.js:0
+msgid "All roles, top left, to go back to the board of every role."
+msgstr "Semua posisi, kiri atas, untuk kembali ke papan setiap posisi."
+
+#. module: pb_learn
+#. odoo-javascript
+#: code:addons/pb_learn/static/src/engine/runtime.js:0
+msgid "Already agreed waits for the talent lead to press Confirm the sign-off on the role's page."
+msgstr "Sudah sepakat menunggu kepala rekrutmen menekan Konfirmasi persetujuan di halaman posisi."
+
+#. module: pb_learn
+#. odoo-javascript
+#: code:addons/pb_learn/static/src/engine/runtime.js:0
+msgid "An automation is written as a sentence. Press Try on a real candidate first: nothing is sent and nothing changes."
+msgstr "Otomatisasi ditulis sebagai sebuah kalimat. Tekan Coba pada kandidat asli terlebih dahulu: tidak ada yang terkirim dan tidak ada perubahan."
+
+#. module: pb_learn
+#. odoo-javascript
+#: code:addons/pb_learn/static/src/engine/runtime.js:0
+msgid "An opinion that reached you another way? Enter it for them; the record says you typed it."
+msgstr "Pendapat yang sampai kepada Anda dengan cara lain? Masukkan untuk mereka; catatan mengatakan Anda mengetiknya."
+
+#. module: pb_learn
+#. odoo-javascript
+#: code:addons/pb_learn/static/src/engine/runtime.js:0
+msgid "Answer The role, Budget and sign-off and Hiring team, then press Open with the usual set-up or check the rest."
+msgstr "Jawab Posisi, Anggaran dan persetujuan dan tim Rekrutmen, lalu tekan Buka dengan pengaturan biasa atau centang sisanya."
+
+#. module: pb_learn
+#. odoo-javascript
+#: code:addons/pb_learn/static/src/engine/runtime.js:0
+msgid "Applicants"
+msgstr "Pelamar"
+
+#. module: pb_learn
+#. odoo-javascript
+#: code:addons/pb_learn/static/src/engine/runtime.js:0
+msgid "As soon as a team needs someone new, or someone is leaving and must be replaced."
+msgstr "Begitu sebuah tim membutuhkan pemain baru, atau ada yang keluar dan harus diganti."
+
+#. module: pb_learn
+#. odoo-javascript
+#: code:addons/pb_learn/static/src/engine/runtime.js:0
+msgid "Ask the manager sends them a short page to fill in when you open the role. No sign-off needed is only for a replacement."
+msgstr "Minta manajer mengirimi mereka halaman pendek untuk diisi saat Anda membuka posisi tersebut. Tidak perlu sign-off hanya untuk penggantian."
+
+#. module: pb_learn
+#. odoo-javascript
+#: code:addons/pb_learn/static/src/engine/runtime.js:0
+msgid "Ask the manager sends them a short page when you open the role."
+msgstr "Jika Anda memilih Tanya manajer, manajer akan menerima formulir singkat saat Anda membuka posisi."
+
+#. module: pb_learn
+#. odoo-javascript
+#: code:addons/pb_learn/static/src/engine/runtime.js:0
+msgid "Back"
+msgstr "Kembali"
+
+#. module: pb_learn
+#. odoo-javascript
+#: code:addons/pb_learn/static/src/engine/runtime.js:0
+msgid "Before the first role, and whenever a stage name, a form or an email no longer fits."
+msgstr "Sebelum posisi pertama, dan kapan pun nama tahap, formulir atau email tidak lagi cocok."
+
+#. module: pb_learn
+#. odoo-javascript
+#: code:addons/pb_learn/static/src/engine/runtime.js:0
+msgid "Budget and sign-off"
+msgstr "Anggaran dan persetujuan"
+
+#. module: pb_learn
+#. odoo-javascript
+#: code:addons/pb_learn/static/src/engine/runtime.js:0
+msgid "Candidates in columns, one person's story, sharing, and the day they start."
+msgstr "Kolom kandidat, riwayat kandidat, cara berbagi informasi, dan hari pertama bekerja."
+
+#. module: pb_learn
+#. odoo-javascript
+#: code:addons/pb_learn/static/src/engine/runtime.js:0
+msgid "Careers page"
+msgstr "Halaman karier"
+
+#. module: pb_learn
+#. odoo-javascript
+#: code:addons/pb_learn/static/src/engine/runtime.js:0
+msgid "Change it later"
+msgstr "Ubah nanti"
+
+#. module: pb_learn
+#. odoo-javascript
+#: code:addons/pb_learn/static/src/engine/runtime.js:0
+msgid "Change only what this role needs. The line under each step says what it holds now."
+msgstr "Ubah hanya apa yang dibutuhkan posisi ini. Garis di bawah setiap langkah menunjukkan apa yang ada sekarang."
+
+#. module: pb_learn
+#. odoo-javascript
+#: code:addons/pb_learn/static/src/engine/runtime.js:0
+msgid "Changing a column preset and expecting open roles to change. A preset fills in new roles; existing roles keep their own columns."
+msgstr "Mengubah preset kolom dan mengharapkan posisi terbuka berubah. Sebuah preset mengisi posisi baru; posisi yang ada mempertahankan kolomnya sendiri."
+
+#. module: pb_learn
+#. odoo-javascript
+#: code:addons/pb_learn/static/src/engine/runtime.js:0
+msgid "Check Currency before entering the yearly cost. An amount marked “about” uses a dated rate. The original cost stays as you typed it."
+msgstr "Periksa Mata Uang sebelum memasukkan biaya tahunan. Jumlah yang ditandai “tentang” menggunakan tarif bertanggal. Biaya aslinya tetap sama saat Anda mengetiknya."
+
+#. module: pb_learn
+#. odoo-javascript
+#: code:addons/pb_learn/static/src/engine/runtime.js:0
+msgid "Check open roles and who is hiring."
+msgstr "Periksa posisi yang terbuka dan siapa yang merekrut."
+
+#. module: pb_learn
+#. odoo-javascript
+#: code:addons/pb_learn/static/src/engine/runtime.js:0
+msgid "Check the job description in Details. Open a candidate to compare applications and check sent emails."
+msgstr "Periksa deskripsi pekerjaan di Detail. Buka kandidat untuk membandingkan lamaran dan memeriksa email yang dikirim."
+
+#. module: pb_learn
+#. odoo-javascript
+#: code:addons/pb_learn/static/src/engine/runtime.js:0
+msgid "Choose Anywhere for a worldwide search. The country team you pick still handles the role."
+msgstr "Pilih Di Mana Saja untuk pencarian di seluruh dunia. Tim negara yang Anda pilih masih menangani posisi tersebut."
+
+#. module: pb_learn
+#. odoo-javascript
+#: code:addons/pb_learn/static/src/engine/runtime.js:0
+msgid "Choose what visitors see on the careers page for all your roles."
+msgstr "Pilih apa yang dilihat pengunjung di halaman karier untuk semua posisi Anda."
+
+#. module: pb_learn
+#. odoo-javascript
+#: code:addons/pb_learn/static/src/engine/runtime.js:0
+msgid "Close"
+msgstr "Tutup"
+
+#. module: pb_learn
+#. odoo-javascript
+#: code:addons/pb_learn/static/src/engine/runtime.js:0
+msgid "Closed is a list, not a dead end"
+msgstr "Tertutup adalah sebuah daftar, bukan jalan buntu"
+
+#. module: pb_learn
+#. odoo-javascript
+#: code:addons/pb_learn/static/src/engine/runtime.js:0
+msgid "Closed: five ways a person leaves the board"
+msgstr "Ditutup. Lima alasan kandidat keluar dari papan"
+
+#. module: pb_learn
+#. odoo-javascript
+#: code:addons/pb_learn/static/src/engine/runtime.js:0
+msgid "Columns: add a preset for a department or a country"
+msgstr "Kolom: menambahkan preset untuk departemen atau negara"
+
+#. module: pb_learn
+#. odoo-javascript
+#: code:addons/pb_learn/static/src/engine/runtime.js:0
+msgid "Compare finalists puts them side by side: Choose, Keep warm, or Not this time."
+msgstr "Bandingkan finalis dengan menempatkannya berdampingan: Pilih, Tetap hangat, atau Tidak kali ini."
+
+#. module: pb_learn
+#. odoo-javascript
+#: code:addons/pb_learn/static/src/engine/runtime.js:0
+msgid "Confirm they joined"
+msgstr "Konfirmasi sudah bergabung"
+
+#. module: pb_learn
+#. odoo-javascript
+#: code:addons/pb_learn/static/src/engine/runtime.js:0
+msgid "Confirm they joined makes their employee record, a contract and their sign-in, and starts the welcome checklist under People › Joiners."
+msgstr "Konfirmasikan bahwa mereka bergabung membuat catatan karyawan, kontrak, dan login mereka, dan memulai daftar periksa selamat datang di bawah Orang › Penggabung."
+
+#. module: pb_learn
+#. odoo-javascript
+#: code:addons/pb_learn/static/src/engine/runtime.js:0
+msgid "Did my email reach the candidate?"
+msgstr "Apakah email saya sampai ke kandidat?"
+
+#. module: pb_learn
+#. odoo-javascript
+#: code:addons/pb_learn/static/src/engine/runtime.js:0
+msgid "Do it live"
+msgstr "Gunakan data asli"
+
+#. module: pb_learn
+#. odoo-javascript
+#: code:addons/pb_learn/static/src/engine/runtime.js:0
+msgid "Do it on the screen. I check every few seconds and move on when it is done."
+msgstr "Lakukan di layar. Saya akan memeriksa setiap beberapa detik dan lanjut setelah selesai."
+
+#. module: pb_learn
+#. odoo-javascript
+#: code:addons/pb_learn/static/src/engine/runtime.js:0
+msgid "Done. Moving on."
+msgstr "Selesai. Lanjut ke langkah berikutnya."
+
+#. module: pb_learn
+#. odoo-javascript
+#: code:addons/pb_learn/static/src/engine/runtime.js:0
+msgid "Dragging a card moves that person, to any column, either way. Undo stays for five seconds."
+msgstr "Menyeret kartu akan memindahkan orang tersebut ke kolom mana pun. Undo tetap selama lima detik."
+
+#. module: pb_learn
+#. odoo-javascript
+#: code:addons/pb_learn/static/src/engine/runtime.js:0
+msgid "Drop a card here and choose the outcome."
+msgstr "Letakkan kartu di sini lalu pilih hasilnya."
+
+#. module: pb_learn
+#. odoo-javascript
+#: code:addons/pb_learn/static/src/engine/runtime.js:0
+msgid "Drop a card here and choose the outcome. A reason is welcome, never required."
+msgstr "Jatuhkan kartu di sini dan pilih hasilnya. Sebuah alasan diterima, tidak pernah diperlukan."
+
+#. module: pb_learn
+#. odoo-javascript
+#: code:addons/pb_learn/static/src/engine/runtime.js:0
+msgid "Each card"
+msgstr "Setiap kartu"
+
+#. module: pb_learn
+#. odoo-javascript
+#: code:addons/pb_learn/static/src/engine/runtime.js:0
+msgid "Each card is one part of hiring, with a line saying how it is set today."
+msgstr "Setiap kartu adalah salah satu bagian dari rekrutmen, dengan garis yang menyatakan bagaimana pengaturannya saat ini."
+
+#. module: pb_learn
+#. odoo-javascript
+#: code:addons/pb_learn/static/src/engine/runtime.js:0
+msgid "Each card: its step, its request, and Next"
+msgstr "Tahap, permintaan, dan langkah berikutnya pada setiap kartu"
+
+#. module: pb_learn
+#. odoo-javascript
+#: code:addons/pb_learn/static/src/engine/runtime.js:0
+msgid "Each column is a stage of this role. Each card is one person."
+msgstr "Setiap kolom mewakili satu tahap untuk posisi ini. Setiap kartu mewakili satu kandidat."
+
+#. module: pb_learn
+#. odoo-javascript
+#: code:addons/pb_learn/static/src/engine/runtime.js:0
+msgid "Each number counts roles or interviews that need someone. A number turns colour only when someone has to act."
+msgstr "Setiap nomor menghitung posisi atau wawancara yang membutuhkan seseorang. Sebuah angka berubah warna hanya ketika seseorang harus bertindak."
+
+#. module: pb_learn
+#. odoo-javascript
+#: code:addons/pb_learn/static/src/engine/runtime.js:0
+msgid "Each one counts roles or interviews that need someone. Grey means nothing is waiting."
+msgstr "Setiap angka menunjukkan jumlah posisi atau wawancara yang perlu ditindaklanjuti. Warna abu-abu berarti tidak ada yang menunggu."
+
+#. module: pb_learn
+#. odoo-javascript
+#: code:addons/pb_learn/static/src/engine/runtime.js:0
+msgid "Each one turns a single behaviour on or off for every role in the company."
+msgstr "Masing-masing mengaktifkan atau menonaktifkan satu perilaku untuk setiap posisi di perusahaan."
+
+#. module: pb_learn
+#. odoo-javascript
+#: code:addons/pb_learn/static/src/engine/runtime.js:0
+msgid "Each part has a download button, and Download everything gives one Excel file."
+msgstr "Setiap bagian memiliki tombol unduh, dan Unduh semuanya menghasilkan satu file Excel."
+
+#. module: pb_learn
+#. odoo-javascript
+#: code:addons/pb_learn/static/src/engine/runtime.js:0
+msgid "Each place has its own link, so every application is counted where it came from."
+msgstr "Setiap tempat mempunyai linknya masing-masing, jadi setiap lamaran dihitung dari mana asalnya."
+
+#. module: pb_learn
+#. odoo-javascript
+#: code:addons/pb_learn/static/src/engine/runtime.js:0
+msgid "Each role stands on exactly one step. The pill on a step counts its roles."
+msgstr "Setiap posisi berada di satu tahap saja. Angka di tiap tahap menunjukkan jumlah posisi."
+
+#. module: pb_learn
+#. odoo-javascript
+#: code:addons/pb_learn/static/src/engine/runtime.js:0
+msgid "Edit the set-up, on the same screen"
+msgstr "Edit pengaturannya, di layar yang sama"
+
+#. module: pb_learn
+#. odoo-javascript
+#: code:addons/pb_learn/static/src/engine/runtime.js:0
+msgid "End of the walkthrough"
+msgstr "Akhir panduan"
+
+#. module: pb_learn
+#. odoo-javascript
+#: code:addons/pb_learn/static/src/engine/runtime.js:0
+msgid "Every company hires a little differently. The talent lead changes the words and the rules here, with nobody else involved."
+msgstr "Setiap perusahaan mempekerjakan sedikit berbeda. Kepala rekrutmen mengubah kata-kata dan aturan di sini, tanpa ada orang lain yang terlibat."
+
+#. module: pb_learn
+#. odoo-javascript
+#: code:addons/pb_learn/static/src/engine/runtime.js:0
+msgid "Every day a role is open, and again on the day the new person starts."
+msgstr "Setiap hari sebuah posisi terbuka, dan sekali lagi pada hari orang baru tersebut dimulai."
+
+#. module: pb_learn
+#. odoo-javascript
+#: code:addons/pb_learn/static/src/engine/runtime.js:0
+msgid "Every figure below follows the dates and the Narrow to choices above it."
+msgstr "Setiap gambar di bawah mengikuti tanggal dan pilihan Sempit di atasnya."
+
+#. module: pb_learn
+#. odoo-javascript
+#: code:addons/pb_learn/static/src/engine/runtime.js:0
+msgid "Every interview that is arranged, and the opinions still to come in."
+msgstr "Setiap wawancara yang diatur, dan opini masih masuk."
+
+#. module: pb_learn
+#. odoo-javascript
+#: code:addons/pb_learn/static/src/engine/runtime.js:0
+msgid "Every offer, its papers, its check and its joining date."
+msgstr "Setiap penawaran, surat-suratnya, ceknya dan tanggal bergabungnya."
+
+#. module: pb_learn
+#. odoo-javascript
+#: code:addons/pb_learn/static/src/engine/runtime.js:0
+msgid "Every role stands on exactly one of them."
+msgstr "Setiap posisi berada di satu tahap saja."
+
+#. module: pb_learn
+#. odoo-javascript
+#: code:addons/pb_learn/static/src/engine/runtime.js:0
+msgid "Every role walks the same four steps"
+msgstr "Setiap posisi menjalani empat langkah yang sama"
+
+#. module: pb_learn
+#. odoo-javascript
+#: code:addons/pb_learn/static/src/engine/runtime.js:0
+msgid "Every role you are filling, on one board"
+msgstr "Setiap posisi yang Anda isi, di satu papan"
+
+#. module: pb_learn
+#. odoo-javascript
+#: code:addons/pb_learn/static/src/engine/runtime.js:0
+msgid "Everyone still in play on an open role, by days since their last move."
+msgstr "Semua orang masih memainkan posisi terbuka, berdasarkan hari sejak langkah terakhir mereka."
+
+#. module: pb_learn
+#. odoo-javascript
+#: code:addons/pb_learn/static/src/engine/runtime.js:0
+msgid "Everything a talent lead changes without a ticket"
+msgstr "Segala sesuatu yang diubah oleh kepala rekrutmen tanpa tiket"
+
+#. module: pb_learn
+#. odoo-javascript
+#: code:addons/pb_learn/static/src/engine/runtime.js:0
+msgid "Expected"
+msgstr "Hasil yang diharapkan"
+
+#. module: pb_learn
+#. odoo-javascript
+#: code:addons/pb_learn/static/src/engine/runtime.js:0
+msgid "Expected pay is money: tick it only when the manager needs it."
+msgstr "Gaji yang diharapkan adalah uang: centang hanya ketika manajer memerlukannya."
+
+#. module: pb_learn
+#. odoo-javascript
+#: code:addons/pb_learn/static/src/engine/runtime.js:0
+msgid "Expecting a manager to see a CV you never shared. A candidate is private to the hiring team until you share them."
+msgstr "Mengharapkan manajer melihat CV yang tidak pernah Anda bagikan. Seorang kandidat bersifat pribadi bagi tim rekrutmen sampai Anda membagikannya."
+
+#. module: pb_learn
+#. odoo-javascript
+#: code:addons/pb_learn/static/src/engine/runtime.js:0
+msgid "Find people"
+msgstr "Temukan orang"
+
+#. module: pb_learn
+#. odoo-javascript
+#: code:addons/pb_learn/static/src/engine/runtime.js:0
+msgid "Finish"
+msgstr "Selesai"
+
+#. module: pb_learn
+#. odoo-javascript
+#: code:addons/pb_learn/static/src/engine/runtime.js:0
+msgid "For a worldwide search choose Anywhere. Choose which country’s team handles it too. For a shortlist, choose Several countries and add each one."
+msgstr "Untuk pencarian di seluruh dunia pilih Di Mana Saja. Pilih tim negara mana yang menanganinya juga. Untuk daftar pendek, pilih Beberapa negara dan tambahkan masing-masing negara."
+
+#. module: pb_learn
+#. odoo-javascript
+#: code:addons/pb_learn/static/src/engine/runtime.js:0
+msgid "Forgetting the request until offer day. The chip on the card says where it is; remind the manager early."
+msgstr "Melupakan permintaan sampai hari penawaran. Chip pada kartu menunjukkan di mana letaknya; ingatkan manajer lebih awal."
+
+#. module: pb_learn
+#. odoo-javascript
+#: code:addons/pb_learn/static/src/engine/runtime.js:0
+msgid "Forms, scorecards, emails and rules each have a card"
+msgstr "Formulir, kartu skor, email, dan peraturan masing-masing memiliki kartu"
+
+#. module: pb_learn
+#. odoo-javascript
+#: code:addons/pb_learn/static/src/engine/runtime.js:0
+msgid "Forms, scorecards, emails, rules"
+msgstr "Formulir, kartu skor, email, aturan"
+
+#. module: pb_learn
+#. odoo-javascript
+#: code:addons/pb_learn/static/src/engine/runtime.js:0
+msgid "Four choices: Ask the manager, I have the figures, Already agreed, No sign-off needed."
+msgstr "Ada empat pilihan, yaitu Tanya manajer, Saya punya angkanya, Sudah disetujui, dan Tidak perlu persetujuan."
+
+#. module: pb_learn
+#. odoo-javascript
+#: code:addons/pb_learn/static/src/engine/runtime.js:0
+msgid "Four steps"
+msgstr "Empat langkah"
+
+#. module: pb_learn
+#. odoo-javascript
+#: code:addons/pb_learn/static/src/engine/runtime.js:0
+msgid "Four steps for every role"
+msgstr "Empat tahap untuk setiap posisi"
+
+#. module: pb_learn
+#. odoo-javascript
+#: code:addons/pb_learn/static/src/engine/runtime.js:0
+msgid "Four ways its cost is agreed"
+msgstr "Empat cara biayanya disepakati"
+
+#. module: pb_learn
+#. odoo-javascript
+#: code:addons/pb_learn/static/src/engine/runtime.js:0
+msgid "Fourteen days without a move counts as stalled. Those are the people to chase first."
+msgstr "Empat belas hari tanpa bergerak dianggap terhenti. Merekalah orang-orang yang harus dikejar terlebih dahulu."
+
+#. module: pb_learn
+#. odoo-javascript
+#: code:addons/pb_learn/static/src/engine/runtime.js:0
+msgid "From this screen's own guide"
+msgstr "Dari panduan layar ini"
+
+#. module: pb_learn
+#. odoo-javascript
+#: code:addons/pb_learn/static/src/engine/runtime.js:0
+msgid "Go back to this step"
+msgstr "Kembali ke langkah ini"
+
+#. module: pb_learn
+#. odoo-javascript
+#: code:addons/pb_learn/static/src/engine/runtime.js:0
+msgid "Good people take other jobs while a board stands still. One look shows who is waiting, on whom, and for how long."
+msgstr "Orang baik mengambil pekerjaan lain sementara dewan masih berdiri. Sekali pandang menunjukkan siapa yang menunggu, pada siapa, dan berapa lama."
+
+#. module: pb_learn
+#. odoo-javascript
+#: code:addons/pb_learn/static/src/engine/runtime.js:0
+msgid "Here, in the practice company, it changes nothing."
+msgstr "Di perusahaan latihan, data tidak berubah."
+
+#. module: pb_learn
+#. odoo-javascript
+#: code:addons/pb_learn/static/src/engine/runtime.js:0
+msgid "Here, in the practice company, it saves nothing."
+msgstr "Di perusahaan latihan, data tidak akan disimpan."
+
+#. module: pb_learn
+#. odoo-javascript
+#: code:addons/pb_learn/static/src/engine/runtime.js:0
+msgid "Hiring"
+msgstr "Rekrutmen"
+
+#. module: pb_learn
+#. odoo-javascript
+#: code:addons/pb_learn/static/src/engine/runtime.js:0
+msgid "Hiring access. The tab shows only to the people the hiring screen itself lets in."
+msgstr "Akses rekrutmen. Tab ini hanya menunjukkan kepada orang-orang yang diizinkan masuk oleh layar rekrutmen itu sendiri."
+
+#. module: pb_learn
+#. odoo-javascript
+#: code:addons/pb_learn/static/src/engine/runtime.js:0
+msgid "Hiring numbers"
+msgstr "Statistik rekrutmen"
+
+#. module: pb_learn
+#. odoo-javascript
+#: code:addons/pb_learn/static/src/engine/runtime.js:0
+msgid "Hiring request"
+msgstr "Permintaan rekrutmen"
+
+#. module: pb_learn
+#. odoo-javascript
+#: code:addons/pb_learn/static/src/engine/runtime.js:0
+msgid "Hiring set-up and numbers"
+msgstr "Pengaturan dan nomor rekrutmen"
+
+#. module: pb_learn
+#. odoo-javascript
+#: code:addons/pb_learn/static/src/engine/runtime.js:0
+msgid "Hiring — Open a role, and ask for its request"
+msgstr "Rekrutmen — Membuka posisi dan mengajukan permintaan"
+
+#. module: pb_learn
+#. odoo-javascript
+#: code:addons/pb_learn/static/src/engine/runtime.js:0
+msgid "Hiring › Overview"
+msgstr "Rekrutmen › Ringkasan"
+
+#. module: pb_learn
+#. odoo-javascript
+#: code:addons/pb_learn/static/src/engine/runtime.js:0
+msgid "Hiring › Overview, then a role's card. A column per stage, a card per person, a Closed list, and a panel for one candidate."
+msgstr "Rekrutmen › Ringkasan, lalu kartu posisi. Kolom per tahapan, satu kartu per orang, daftar tertutup, dan panel untuk satu kandidat."
+
+#. module: pb_learn
+#. odoo-javascript
+#: code:addons/pb_learn/static/src/engine/runtime.js:0
+msgid "Hiring › Overview. Quiet numbers on top, a four-step strip, and a card per role with its request chip and what is next. Hiring › Applicants puts everyone who applied, for every role, on one board. Hiring › Offers lists every offer with its papers, its check and its joining date."
+msgstr "Rekrutmen › Ringkasan. Nomor diam di atas, strip empat langkah, dan kartu per posisi dengan chip permintaannya dan selanjutnya. Rekrutmen › Pelamar menempatkan semua orang yang melamar, untuk setiap posisi, dalam satu papan. Rekrutmen › Penawaran mencantumkan setiap penawaran beserta kertasnya, ceknya, dan tanggal bergabungnya."
+
+#. module: pb_learn
+#. odoo-javascript
+#: code:addons/pb_learn/static/src/engine/runtime.js:0
+msgid "Hiring › Settings › <b>Hiring set-up</b>, or <b>Set up hiring</b> on the board. The talent lead changes it without asking anyone."
+msgstr "Rekrutmen › Pengaturan › <b>Pengaturan rekrutmen</b>, atau <b>Atur rekrutmen</b> di papan. Kepala rekrutmen dapat mengubahnya langsung."
+
+#. module: pb_learn
+#. odoo-javascript
+#: code:addons/pb_learn/static/src/engine/runtime.js:0
+msgid "Hiring › Settings › Hiring set-up."
+msgstr "Rekrutmen › Pengaturan › Pengaturan rekrutmen."
+
+#. module: pb_learn
+#. odoo-javascript
+#: code:addons/pb_learn/static/src/engine/runtime.js:0
+msgid "Hiring › Settings › Hiring set-up: cards for every part of hiring. Insights › Hiring: the numbers, with one sentence on top."
+msgstr "Rekrutmen › Pengaturan › Pengaturan rekrutmen: kartu untuk setiap bagian rekrutmen. Wawasan › Rekrutmen: angka, dengan satu kalimat di atas."
+
+#. module: pb_learn
+#. odoo-javascript
+#: code:addons/pb_learn/static/src/engine/runtime.js:0
+msgid "Hiring: every open role, its candidates and their interviews, from the first request to the day someone joins."
+msgstr "Rekrutmen: setiap posisi yang terbuka, kandidatnya dan wawancara mereka, dari permintaan pertama hingga hari seseorang bergabung."
+
+#. module: pb_learn
+#. odoo-javascript
+#: code:addons/pb_learn/static/src/engine/runtime.js:0
+msgid "How do I add a section to the careers page?"
+msgstr "Bagaimana cara menambahkan bagian ke halaman karier?"
+
+#. module: pb_learn
+#. odoo-javascript
+#: code:addons/pb_learn/static/src/engine/runtime.js:0
+msgid "How do I change the careers page?"
+msgstr "Bagaimana cara mengubah halaman karier?"
+
+#. module: pb_learn
+#. odoo-javascript
+#: code:addons/pb_learn/static/src/engine/runtime.js:0
+msgid "How do I change the stages or the application form?"
+msgstr "Bagaimana cara mengubah tahapan atau formulir pendaftaran?"
+
+#. module: pb_learn
+#. odoo-javascript
+#: code:addons/pb_learn/static/src/engine/runtime.js:0
+msgid "How do I give one section its own colour?"
+msgstr "Bagaimana cara memberi warna tersendiri pada satu bagian?"
+
+#. module: pb_learn
+#. odoo-javascript
+#: code:addons/pb_learn/static/src/engine/runtime.js:0
+msgid "How do I merge the same person?"
+msgstr "Bagaimana cara menggabungkan orang yang sama?"
+
+#. module: pb_learn
+#. odoo-javascript
+#: code:addons/pb_learn/static/src/engine/runtime.js:0
+msgid "How do I move a candidate on?"
+msgstr "Bagaimana cara memindahkan kandidat?"
+
+#. module: pb_learn
+#. odoo-javascript
+#: code:addons/pb_learn/static/src/engine/runtime.js:0
+msgid "How do I open a role for any country?"
+msgstr "Bagaimana cara membuka posisi untuk negara mana pun?"
+
+#. module: pb_learn
+#. odoo-javascript
+#: code:addons/pb_learn/static/src/engine/runtime.js:0
+msgid "How do I set exchange rates?"
+msgstr "Bagaimana cara menetapkan nilai tukar?"
+
+#. module: pb_learn
+#. odoo-javascript
+#: code:addons/pb_learn/static/src/engine/runtime.js:0
+msgid "How do I start hiring for a new role?"
+msgstr "Bagaimana cara saya mulai merekrut untuk posisi baru?"
+
+#. module: pb_learn
+#. odoo-javascript
+#: code:addons/pb_learn/static/src/engine/runtime.js:0
+msgid "How does a manager see a candidate's CV?"
+msgstr "Bagaimana cara manajer melihat CV kandidat?"
+
+#. module: pb_learn
+#. odoo-javascript
+#: code:addons/pb_learn/static/src/engine/runtime.js:0
+msgid "How long does hiring take us?"
+msgstr "Berapa lama waktu yang dibutuhkan untuk rekrutmen?"
+
+#. module: pb_learn
+#. odoo-javascript
+#: code:addons/pb_learn/static/src/engine/runtime.js:0
+msgid "I drive. Real screens, and I stop at anything that writes."
+msgstr "Saya akan memandu Anda di layar sebenarnya dan berhenti sebelum data berubah."
+
+#. module: pb_learn
+#. odoo-javascript
+#: code:addons/pb_learn/static/src/engine/runtime.js:0
+msgid "I only read. Nothing is opened or sent by this walkthrough."
+msgstr "Panduan ini hanya menampilkan informasi. Tidak ada posisi yang dibuka atau pesan yang dikirim."
+
+#. module: pb_learn
+#. odoo-javascript
+#: code:addons/pb_learn/static/src/engine/runtime.js:0
+msgid "In Emails, Sent does not prove delivery. In Applications, check for duplicates. Choose Merge into one only when you are sure it is the same person."
+msgstr "Di Email, Terkirim tidak membuktikan pengiriman. Di Aplikasi, periksa duplikat. Pilih Gabung menjadi satu hanya jika Anda yakin itu adalah orang yang sama."
+
+#. module: pb_learn
+#. odoo-javascript
+#: code:addons/pb_learn/static/src/engine/runtime.js:0
+msgid "In Joined — the signature finishes the hiring"
+msgstr "Dalam Bergabung — tanda tangan menyelesaikan rekrutmen"
+
+#. module: pb_learn
+#. odoo-javascript
+#: code:addons/pb_learn/static/src/engine/runtime.js:0
+msgid "In Post-offer on the role's board, still a candidate"
+msgstr "Dalam Pasca-penawaran di dewan posisi, masih menjadi kandidat"
+
+#. module: pb_learn
+#. odoo-javascript
+#: code:addons/pb_learn/static/src/engine/runtime.js:0
+msgid "Insights › <b>Hiring</b>. One sentence on top, then the figures: days to fill, days to an offer, offers accepted."
+msgstr "Wawasan › <b>Rekrutmen</b>. Di bagian atas ada ringkasan, lalu jumlah hari hingga posisi terisi, hari hingga penawaran, dan penawaran yang diterima."
+
+#. module: pb_learn
+#. odoo-javascript
+#: code:addons/pb_learn/static/src/engine/runtime.js:0
+msgid "Insights › Hiring."
+msgstr "Wawasan › Rekrutmen."
+
+#. module: pb_learn
+#. odoo-javascript
+#: code:addons/pb_learn/static/src/engine/runtime.js:0
+msgid "Insights › Hiring: one sentence first"
+msgstr "Wawasan › Rekrutmen: satu kalimat terlebih dahulu"
+
+#. module: pb_learn
+#. odoo-javascript
+#: code:addons/pb_learn/static/src/engine/runtime.js:0
+msgid "Interviews"
+msgstr "Wawancara"
+
+#. module: pb_learn
+#. odoo-javascript
+#: code:addons/pb_learn/static/src/engine/runtime.js:0
+msgid "It is one person's whole story: when they applied and from where, their answers, every interview and each move."
+msgstr "Ini adalah keseluruhan cerita seseorang: kapan mereka melamar dan dari mana, jawaban mereka, setiap wawancara dan setiap gerakan."
+
+#. module: pb_learn
+#. odoo-javascript
+#: code:addons/pb_learn/static/src/engine/runtime.js:0
+msgid "It lists every place the role can go: the careers page, job sites, referrals, an agency."
+msgstr "Ini mencantumkan setiap tempat yang dapat dituju oleh posisi tersebut: halaman karier, situs pekerjaan, referensi, agensi."
+
+#. module: pb_learn
+#. odoo-javascript
+#: code:addons/pb_learn/static/src/engine/runtime.js:0
+msgid "It lists what opening the role will do, with real names. Nothing has happened yet."
+msgstr "Ini mencantumkan apa yang akan dilakukan pembukaan posisi tersebut, dengan nama asli. Belum ada yang terjadi."
+
+#. module: pb_learn
+#. odoo-javascript
+#: code:addons/pb_learn/static/src/engine/runtime.js:0
+msgid "It names the one move that takes this role forward. Here, 9 candidates to look at."
+msgstr "Ini menyebutkan satu langkah yang membawa posisi ini ke depan. Di sini, 9 kandidat untuk dilihat."
+
+#. module: pb_learn
+#. odoo-javascript
+#: code:addons/pb_learn/static/src/engine/runtime.js:0
+msgid "It names the one thing to do for this person. Here, two opinions from Discussion 1 are late."
+msgstr "Ini menyebutkan satu hal yang harus dilakukan untuk orang ini. Di sini, dua pendapat dari Diskusi 1 terlambat."
+
+#. module: pb_learn
+#. odoo-javascript
+#: code:addons/pb_learn/static/src/engine/runtime.js:0
+msgid "It opens a guided set-up of nine steps. For a team's manager the button reads Raise a hiring request."
+msgstr "Tombol ini membuka panduan penyiapan dengan sembilan langkah. Untuk manajer tim, tombol ini bertuliskan Ajukan permintaan rekrutmen."
+
+#. module: pb_learn
+#. odoo-javascript
+#: code:addons/pb_learn/static/src/engine/runtime.js:0
+msgid "It opens the guided set-up. Nothing is saved until you leave step 1."
+msgstr "Panduan penyiapan akan terbuka. Data baru disimpan saat Anda keluar dari langkah pertama."
+
+#. module: pb_learn
+#. odoo-javascript
+#: code:addons/pb_learn/static/src/engine/runtime.js:0
+msgid "It opens the guided set-up: nine steps in three groups, one question at a time."
+msgstr "Ini membuka pengaturan terpandu: sembilan langkah dalam tiga kelompok, satu pertanyaan dalam satu waktu."
+
+#. module: pb_learn
+#. odoo-javascript
+#: code:addons/pb_learn/static/src/engine/runtime.js:0
+msgid "It opens the same guided set-up. On an open role a change applies straight away; a locked answer says why."
+msgstr "Ini membuka pengaturan terpandu yang sama. Pada posisi terbuka, perubahan langsung berlaku; jawaban yang terkunci menjelaskan alasannya."
+
+#. module: pb_learn
+#. odoo-javascript
+#: code:addons/pb_learn/static/src/engine/runtime.js:0
+msgid "It says how long a role takes to fill and how often an offer is accepted."
+msgstr "Ini menyatakan berapa lama waktu yang dibutuhkan untuk mengisi suatu posisi dan seberapa sering tawaran diterima."
+
+#. module: pb_learn
+#. odoo-javascript
+#: code:addons/pb_learn/static/src/engine/runtime.js:0
+msgid "It says what opening the role will do. Nothing has happened yet."
+msgstr "Kartu ini menjelaskan apa yang akan terjadi saat posisi dibuka. Belum ada tindakan yang dilakukan."
+
+#. module: pb_learn
+#. odoo-javascript
+#: code:addons/pb_learn/static/src/engine/runtime.js:0
+msgid "It says where the role's hiring request is. A role never waits for it."
+msgstr "Dikatakan di mana permintaan rekrutmen posisi tersebut. Sebuah posisi tidak pernah menunggu untuk itu."
+
+#. module: pb_learn
+#. odoo-javascript
+#: code:addons/pb_learn/static/src/engine/runtime.js:0
+msgid "Its button does that one thing, so the person is not left waiting."
+msgstr "Tombolnya melakukan satu hal, sehingga orang tersebut tidak perlu menunggu."
+
+#. module: pb_learn
+#. odoo-javascript
+#: code:addons/pb_learn/static/src/engine/runtime.js:0
+msgid "Its last line is the one rule: an offer cannot be sent until the request is agreed."
+msgstr "Baris terakhirnya adalah satu aturan: penawaran tidak dapat dikirim sampai permintaan disetujui."
+
+#. module: pb_learn
+#. odoo-javascript
+#: code:addons/pb_learn/static/src/engine/runtime.js:0
+msgid "Its last step is Summary. There the talent lead can Close this role, or Open it again."
+msgstr "Langkah terakhirnya adalah Ringkasan. Di sana kepala rekrutmen dapat Menutup posisi ini, atau Membukanya lagi."
+
+#. module: pb_learn
+#. odoo-javascript
+#: code:addons/pb_learn/static/src/engine/runtime.js:0
+msgid "Joining"
+msgstr "Bergabung"
+
+#. module: pb_learn
+#. odoo-javascript
+#: code:addons/pb_learn/static/src/engine/runtime.js:0
+msgid "Later"
+msgstr "Nanti"
+
+#. module: pb_learn
+#. odoo-javascript
+#: code:addons/pb_learn/static/src/engine/runtime.js:0
+msgid "Leave"
+msgstr "Keluar"
+
+#. module: pb_learn
+#. odoo-javascript
+#: code:addons/pb_learn/static/src/engine/runtime.js:0
+msgid "Leave half-way and nothing is lost. Continue set-up on its card brings you back."
+msgstr "Tinggalkan setengah jalan dan tidak ada yang hilang. Lanjutkan penyiapan pada kartunya akan membawa Anda kembali."
+
+#. module: pb_learn
+#. odoo-javascript
+#: code:addons/pb_learn/static/src/engine/runtime.js:0
+msgid "Leaving step 1 saves the role. The board shows it as Being set up."
+msgstr "Saat Anda keluar dari langkah pertama, posisi disimpan dan muncul di papan dengan status Sedang disiapkan."
+
+#. module: pb_learn
+#. odoo-javascript
+#: code:addons/pb_learn/static/src/engine/runtime.js:0
+msgid "Let's rethink that. A template only chooses columns. It never moves a candidate."
+msgstr "Mari kita pikirkan kembali hal itu. Templat hanya memilih kolom. Itu tidak pernah menggerakkan seorang kandidat."
+
+#. module: pb_learn
+#. odoo-javascript
+#: code:addons/pb_learn/static/src/engine/runtime.js:0
+msgid "Let's rethink that. An open board never moves under the people working on it."
+msgstr "Mari kita pikirkan kembali hal itu. Papan terbuka tidak pernah bergerak di bawah orang yang mengerjakannya."
+
+#. module: pb_learn
+#. odoo-javascript
+#: code:addons/pb_learn/static/src/engine/runtime.js:0
+msgid "Let's rethink that. His employee record is made by Confirm they joined, on day one."
+msgstr "Mari kita pikirkan kembali hal itu. Catatan karyawannya dibuat dengan Konfirmasi mereka bergabung, pada hari pertama."
+
+#. module: pb_learn
+#. odoo-javascript
+#: code:addons/pb_learn/static/src/engine/runtime.js:0
+msgid "Let's rethink that. People sign and then do not come. Joined means they started on the confirmed date."
+msgstr "Mari kita pikirkan kembali hal itu. Orang-orang menandatangani dan kemudian tidak datang. Bergabung berarti mereka memulai pada tanggal yang dikonfirmasi."
+
+#. module: pb_learn
+#. odoo-javascript
+#: code:addons/pb_learn/static/src/engine/runtime.js:0
+msgid "Let's rethink that. Publishing, candidates and interviews all work without it. Only sending an offer waits."
+msgstr "Mari kita pikirkan kembali hal itu. Penerbitan, kandidat, dan wawancara semuanya berjalan lancar tanpanya. Hanya mengirimkan penawaran yang menunggu."
+
+#. module: pb_learn
+#. odoo-javascript
+#: code:addons/pb_learn/static/src/engine/runtime.js:0
+msgid "Let's rethink that. This is the one rule: no offer until the label reads Request agreed."
+msgstr "Mari kita pikirkan kembali hal itu. Ini adalah satu-satunya aturan: tidak ada penawaran sampai labelnya bertuliskan Permintaan disetujui."
+
+#. module: pb_learn
+#. odoo-javascript
+#: code:addons/pb_learn/static/src/engine/runtime.js:0
+msgid "Move candidates between stages, close and bring back, share one with a manager, read the scorecards, and confirm the day the new person starts."
+msgstr "Pindahkan kandidat antar tahapan, tutup dan bawa kembali, bagikan kandidat dengan manajer, baca kartu skor, dan konfirmasikan hari dimulainya orang baru."
+
+#. module: pb_learn
+#. odoo-javascript
+#: code:addons/pb_learn/static/src/engine/runtime.js:0
+msgid "Moving on in a moment."
+msgstr "Sebentar lagi kita lanjut."
+
+#. module: pb_learn
+#. odoo-javascript
+#: code:addons/pb_learn/static/src/engine/runtime.js:0
+msgid "Nam signed his offer on Monday. He starts on 1 August. Where is he until then?"
+msgstr "Nam menandatangani tawarannya pada hari Senin. Dia mulai pada 1 Agustus. Dimana dia sampai saat itu?"
+
+#. module: pb_learn
+#. odoo-javascript
+#: code:addons/pb_learn/static/src/engine/runtime.js:0
+msgid "Nam signed. He stays a candidate in Post-offer until he starts."
+msgstr "Nam sudah menandatangani penawaran. Ia tetap menjadi kandidat di tahap Setelah penawaran sampai mulai bekerja."
+
+#. module: pb_learn
+#. odoo-javascript
+#: code:addons/pb_learn/static/src/engine/runtime.js:0
+msgid "Nam's Joining panel, with its Before they join list."
+msgstr "Panel Bergabung milik Nam dengan daftar Sebelum bergabung."
+
+#. module: pb_learn
+#. odoo-javascript
+#: code:addons/pb_learn/static/src/engine/runtime.js:0
+msgid "Narrow it by department, country or recruiter. Each part downloads as Excel."
+msgstr "Persempit berdasarkan departemen, negara, atau perekrut. Setiap bagian diunduh sebagai Excel."
+
+#. module: pb_learn
+#. odoo-javascript
+#: code:addons/pb_learn/static/src/engine/runtime.js:0
+msgid "New roles start from it. Existing roles keep their own columns."
+msgstr "Posisi baru dimulai dari situ. Posisi yang ada memiliki kolomnya sendiri."
+
+#. module: pb_learn
+#. odoo-javascript
+#: code:addons/pb_learn/static/src/engine/runtime.js:0
+msgid "Next"
+msgstr "Berikutnya"
+
+#. module: pb_learn
+#. odoo-javascript
+#: code:addons/pb_learn/static/src/engine/runtime.js:0
+msgid "Nine steps, in three groups"
+msgstr "Sembilan langkah, dalam tiga kelompok"
+
+#. module: pb_learn
+#. odoo-javascript
+#: code:addons/pb_learn/static/src/engine/runtime.js:0
+msgid "Nine steps, three groups"
+msgstr "Sembilan langkah dalam tiga kelompok"
+
+#. module: pb_learn
+#. odoo-javascript
+#: code:addons/pb_learn/static/src/engine/runtime.js:0
+msgid "No sign-off needed is only for a replacement. A new seat always needs sign-off."
+msgstr "Hanya posisi pengganti yang bisa dibuka tanpa persetujuan. Penambahan karyawan selalu memerlukan persetujuan."
+
+#. module: pb_learn
+#. odoo-javascript
+#: code:addons/pb_learn/static/src/engine/runtime.js:0
+msgid "Nobody is lost. Anyone can be dragged back."
+msgstr "Data kandidat tetap tersimpan. Anda bisa menyeret kartunya kembali."
+
+#. module: pb_learn
+#. odoo-javascript
+#: code:addons/pb_learn/static/src/engine/runtime.js:0
+msgid "Not that one — try the glowing control."
+msgstr "Coba tekan bagian yang disorot."
+
+#. module: pb_learn
+#. odoo-javascript
+#: code:addons/pb_learn/static/src/engine/runtime.js:0
+msgid "Nothing is made until somebody presses it. I will not press it."
+msgstr "Posisi baru dibuat saat tombol ditekan. Saya tidak akan menekannya."
+
+#. module: pb_learn
+#. odoo-javascript
+#: code:addons/pb_learn/static/src/engine/runtime.js:0
+msgid "Nothing is made until you leave step 1. Nobody is emailed until you open the role."
+msgstr "Tidak ada yang dibuat sampai Anda keluar dari langkah 1. Tidak ada yang dikirimi email sampai Anda membuka posisi tersebut."
+
+#. module: pb_learn
+#. odoo-javascript
+#: code:addons/pb_learn/static/src/engine/runtime.js:0
+msgid "Nothing — the role is locked until the request is agreed"
+msgstr "Tidak ada — posisi dikunci hingga permintaan disetujui"
+
+#. module: pb_learn
+#. odoo-javascript
+#: code:addons/pb_learn/static/src/engine/runtime.js:0
+msgid "Nothing — they keep their own columns; only new roles use the template"
+msgstr "Tidak ada apa-apa — mereka mempunyai kolom sendiri; hanya posisi baru yang menggunakan templat tersebut"
+
+#. module: pb_learn
+#. odoo-javascript
+#: code:addons/pb_learn/static/src/engine/runtime.js:0
+msgid "Off the board — he is in the employee list already"
+msgstr "Di luar papan — dia sudah ada dalam daftar karyawan"
+
+#. module: pb_learn
+#. odoo-javascript
+#: code:addons/pb_learn/static/src/engine/runtime.js:0
+msgid "Offers"
+msgstr "Penawaran"
+
+#. module: pb_learn
+#. odoo-javascript
+#: code:addons/pb_learn/static/src/engine/runtime.js:0
+msgid "On The role, name the job and department. Choose where the person can work, how many people you need and why."
+msgstr "Pada Posisi, beri nama pekerjaan dan departemen. Pilih di mana orang tersebut dapat bekerja, berapa banyak orang yang Anda butuhkan dan mengapa."
+
+#. module: pb_learn
+#. odoo-javascript
+#: code:addons/pb_learn/static/src/engine/runtime.js:0
+msgid "On your own Payobook, dragging a card moves someone, and Undo stays for five seconds."
+msgstr "Di Payobook Anda, menyeret kartu akan memindahkan kandidat. Anda punya waktu lima detik untuk mengurungkannya."
+
+#. module: pb_learn
+#. odoo-javascript
+#: code:addons/pb_learn/static/src/engine/runtime.js:0
+msgid "On your own Payobook, it saves the role as Being set up and goes to step 2. Nobody is emailed yet."
+msgstr "Di Payobook Anda, tombol ini menyimpan posisi dengan status Sedang disiapkan dan membuka langkah kedua. Belum ada email yang dikirim."
+
+#. module: pb_learn
+#. odoo-javascript
+#: code:addons/pb_learn/static/src/engine/runtime.js:0
+msgid "On your own Payobook, pressing it on day one makes the employee record."
+msgstr "Di Payobook Anda, menekan tombol ini pada hari kerja pertama akan membuat data karyawan."
+
+#. module: pb_learn
+#. odoo-javascript
+#: code:addons/pb_learn/static/src/engine/runtime.js:0
+msgid "Once the three required steps are answered, Open with the usual set-up opens the role straight away."
+msgstr "Setelah tiga langkah yang diperlukan terjawab, Buka dengan pengaturan biasa akan langsung membuka posisi."
+
+#. module: pb_learn
+#. odoo-javascript
+#: code:addons/pb_learn/static/src/engine/runtime.js:0
+msgid "One list of stages, for every role"
+msgstr "Satu daftar tahapan, untuk setiap posisi"
+
+#. module: pb_learn
+#. odoo-javascript
+#: code:addons/pb_learn/static/src/engine/runtime.js:0
+msgid "One person"
+msgstr "Satu orang"
+
+#. module: pb_learn
+#. odoo-javascript
+#: code:addons/pb_learn/static/src/engine/runtime.js:0
+msgid "One person's whole story"
+msgstr "Riwayat lengkap seorang kandidat"
+
+#. module: pb_learn
+#. odoo-javascript
+#: code:addons/pb_learn/static/src/engine/runtime.js:0
+msgid "One pipeline across every role: everyone who applied, and where they are now."
+msgstr "Satu saluran untuk setiap posisi: semua orang yang melamar, dan di mana mereka berada sekarang."
+
+#. module: pb_learn
+#. odoo-javascript
+#: code:addons/pb_learn/static/src/engine/runtime.js:0
+msgid "One role, its candidates in columns: move them, share them, read the scorecards, and confirm the day the new person starts."
+msgstr "Satu posisi, kandidatnya dalam kolom: pindahkan, bagikan, baca kartu skor, dan konfirmasikan hari dimulainya orang baru."
+
+#. module: pb_learn
+#. odoo-javascript
+#: code:addons/pb_learn/static/src/engine/runtime.js:0
+msgid "One role, on its own page"
+msgstr "Satu posisi, di halamannya sendiri"
+
+#. module: pb_learn
+#. odoo-javascript
+#: code:addons/pb_learn/static/src/engine/runtime.js:0
+msgid "One task, three ways. Watch it happen. Try it where nothing can matter. Or do it for real, with me waiting beside you."
+msgstr "Anda bisa menonton, berlatih tanpa mengubah data asli, atau melakukannya sendiri dengan panduan saya."
+
+#. module: pb_learn
+#. odoo-javascript
+#: code:addons/pb_learn/static/src/engine/runtime.js:0
+msgid "Only recruiters and the talent lead move candidates. A line manager sees the board, opens anyone and leaves a note."
+msgstr "Hanya perekrut dan kepala rekrutmen yang memindahkan kandidat. Manajer lini melihat papan, membukanya, dan meninggalkan catatan."
+
+#. module: pb_learn
+#. odoo-javascript
+#: code:addons/pb_learn/static/src/engine/runtime.js:0
+msgid "Only recruiters and the talent lead move candidates. Line managers see their own roles and leave notes."
+msgstr "Hanya perekrut dan kepala rekrutmen yang memindahkan kandidat. Manajer lini melihat posisi mereka sendiri dan meninggalkan catatan."
+
+#. module: pb_learn
+#. odoo-javascript
+#: code:addons/pb_learn/static/src/engine/runtime.js:0
+msgid "Only the offer waits for the request. Everything else on the role carries on."
+msgstr "Hanya penawaran yang perlu menunggu persetujuan permintaan. Proses lainnya tetap berjalan."
+
+#. module: pb_learn
+#. odoo-javascript
+#: code:addons/pb_learn/static/src/engine/runtime.js:0
+msgid "Only the talent lead makes or changes templates. A recruiter shapes their own role's stages in its set-up."
+msgstr "Hanya kepala rekrutmen yang membuat atau mengubah templat. Seorang perekrut membentuk tahapan posisi mereka sendiri dalam pengaturannya."
+
+#. module: pb_learn
+#. odoo-javascript
+#: code:addons/pb_learn/static/src/engine/runtime.js:0
+msgid "Open Currency and rates. Check the date, enter what one unit buys and press Save rates. Open Careers page. In Sections, add Why join us. Use Style to choose colours. Save draft and check Desktop and Phone before you press Put it live."
+msgstr "Mata Uang Terbuka dan tarif. Periksa tanggalnya, masukkan satu unit yang dibeli dan tekan Simpan tarif. Buka halaman Karir. Di Bagian, tambahkan Mengapa bergabung dengan kami. Gunakan Gaya untuk memilih warna. Simpan draf dan periksa Desktop dan Ponsel sebelum Anda menekan Tayangkan."
+
+#. module: pb_learn
+#. odoo-javascript
+#: code:addons/pb_learn/static/src/engine/runtime.js:0
+msgid "Open a card to read their whole story"
+msgstr "Buka kartu untuk membaca keseluruhan cerita mereka"
+
+#. module: pb_learn
+#. odoo-javascript
+#: code:addons/pb_learn/static/src/engine/runtime.js:0
+msgid "Open a role and ask for its request"
+msgstr "Buka posisi dan ajukan permintaan rekrutmen"
+
+#. module: pb_learn
+#. odoo-javascript
+#: code:addons/pb_learn/static/src/engine/runtime.js:0
+msgid "Open a role for a new hire"
+msgstr "Buka posisi untuk karyawan baru"
+
+#. module: pb_learn
+#. odoo-javascript
+#: code:addons/pb_learn/static/src/engine/runtime.js:0
+msgid "Open a role in the guided set-up, choose how its cost is agreed, and follow every role on one board, four steps each."
+msgstr "Buka posisi dalam pengaturan terpandu, pilih bagaimana biayanya disepakati, dan ikuti setiap posisi dalam satu papan, masing-masing empat langkah."
+
+#. module: pb_learn
+#. odoo-javascript
+#: code:addons/pb_learn/static/src/engine/runtime.js:0
+msgid "Open a role in the guided set-up: nine steps, three of them required."
+msgstr "Buka posisi dalam pengaturan terpandu: sembilan langkah, diperlukan tiga langkah."
+
+#. module: pb_learn
+#. odoo-javascript
+#: code:addons/pb_learn/static/src/engine/runtime.js:0
+msgid "Open a role, and get its request agreed"
+msgstr "Buka posisi, dan minta persetujuan permintaannya"
+
+#. module: pb_learn
+#. odoo-javascript
+#: code:addons/pb_learn/static/src/engine/runtime.js:0
+msgid "Open a role, ask its manager for the request, and move candidates from applied to joined."
+msgstr "Buka posisi, tanyakan permintaannya kepada manajernya, dan pindahkan kandidat dari melamar ke bergabung."
+
+#. module: pb_learn
+#. odoo-javascript
+#: code:addons/pb_learn/static/src/engine/runtime.js:0
+msgid "Open a role."
+msgstr "Buka posisi."
+
+#. module: pb_learn
+#. odoo-javascript
+#: code:addons/pb_learn/static/src/engine/runtime.js:0
+msgid "Open a section to edit it. Check the preview on Desktop and Phone, then press Save draft."
+msgstr "Buka bagian untuk mengeditnya. Periksa pratinjau di Desktop dan Ponsel, lalu tekan Simpan draf."
+
+#. module: pb_learn
+#. odoo-javascript
+#: code:addons/pb_learn/static/src/engine/runtime.js:0
+msgid "Open the card with a coloured edge first — its Next box says the one thing to do. Share a candidate before you ask a manager about them."
+msgstr "Buka kartu dengan tepi berwarna terlebih dahulu — kotak Berikutnya menyatakan satu hal yang harus dilakukan. Bagikan kandidat sebelum Anda bertanya kepada manajer tentang mereka."
+
+#. module: pb_learn
+#. odoo-javascript
+#: code:addons/pb_learn/static/src/engine/runtime.js:0
+msgid "Opening it changes nothing. All roles brings you back."
+msgstr "Membuka kartu tidak mengubah data. Pilih Semua posisi untuk kembali."
+
+#. module: pb_learn
+#. odoo-javascript
+#: code:addons/pb_learn/static/src/engine/runtime.js:0
+msgid "Opening it changes nothing. Arrow keys move to the next person."
+msgstr "Membukanya tidak mengubah apa pun. Tombol panah berpindah ke orang berikutnya."
+
+#. module: pb_learn
+#. odoo-javascript
+#: code:addons/pb_learn/static/src/engine/runtime.js:0
+msgid "Overview"
+msgstr "Ringkasan"
+
+#. module: pb_learn
+#. odoo-javascript
+#: code:addons/pb_learn/static/src/engine/runtime.js:0
+msgid "People who applied before, kept for the next role. Only the hiring team sees it."
+msgstr "Orang yang melamar sebelumnya, tetap bertahan untuk posisi berikutnya. Hanya tim rekrutmen yang melihatnya."
+
+#. module: pb_learn
+#. odoo-javascript
+#: code:addons/pb_learn/static/src/engine/runtime.js:0
+msgid "Practice company"
+msgstr "Perusahaan latihan"
+
+#. module: pb_learn
+#. odoo-javascript
+#: code:addons/pb_learn/static/src/engine/runtime.js:0
+msgid "Practise"
+msgstr "Latihan"
+
+#. module: pb_learn
+#. odoo-javascript
+#: code:addons/pb_learn/static/src/engine/runtime.js:0
+msgid "Press Open a role"
+msgstr "Tekan Buka posisi"
+
+#. module: pb_learn
+#. odoo-javascript
+#: code:addons/pb_learn/static/src/engine/runtime.js:0
+msgid "Press the control I am pointing at."
+msgstr "Tekan bagian yang saya tunjuk."
+
+#. module: pb_learn
+#. odoo-javascript
+#: code:addons/pb_learn/static/src/engine/runtime.js:0
+msgid "Press the role's card"
+msgstr "Tekan kartu posisi"
+
+#. module: pb_learn
+#. odoo-javascript
+#: code:addons/pb_learn/static/src/engine/runtime.js:0
+msgid "Pressing a label opens the part of the role behind it."
+msgstr "Menekan label akan membuka bagian posisi di baliknya."
+
+#. module: pb_learn
+#. odoo-javascript
+#: code:addons/pb_learn/static/src/engine/runtime.js:0
+msgid "Pressing a number narrows the board to those roles. Nothing on a role changes."
+msgstr "Tekan angka untuk menampilkan posisi terkait saja. Data posisi tidak berubah."
+
+#. module: pb_learn
+#. odoo-javascript
+#: code:addons/pb_learn/static/src/engine/runtime.js:0
+msgid "Pressing a step shows only the roles standing on it."
+msgstr "Tekan salah satu tahap untuk menampilkan posisi pada tahap tersebut."
+
+#. module: pb_learn
+#. odoo-javascript
+#: code:addons/pb_learn/static/src/engine/runtime.js:0
+msgid "Pressing one narrows the cards below. Nothing on a role changes."
+msgstr "Menekan satu akan mempersempit kartu di bawahnya. Tidak ada perubahan posisi."
+
+#. module: pb_learn
+#. odoo-javascript
+#: code:addons/pb_learn/static/src/engine/runtime.js:0
+msgid "Privacy"
+msgstr "Privasi"
+
+#. module: pb_learn
+#. odoo-javascript
+#: code:addons/pb_learn/static/src/engine/runtime.js:0
+msgid "Private to hiring, until you share"
+msgstr "Pribadi untuk rekrutmen, hingga Anda berbagi"
+
+#. module: pb_learn
+#. odoo-javascript
+#: code:addons/pb_learn/static/src/engine/runtime.js:0
+msgid "Private until shared"
+msgstr "Informasi pribadi hingga dibagikan"
+
+#. module: pb_learn
+#. odoo-javascript
+#: code:addons/pb_learn/static/src/engine/runtime.js:0
+msgid "Publish the role and meet candidates — only the offer waits"
+msgstr "Publikasikan posisi tersebut dan temui kandidat — hanya tawaran yang menunggu"
+
+#. module: pb_learn
+#. odoo-javascript
+#: code:addons/pb_learn/static/src/engine/runtime.js:0
+msgid "Publish to… — one link for each place"
+msgstr "Publikasikan ke… — satu tautan untuk setiap tempat"
+
+#. module: pb_learn
+#. odoo-javascript
+#: code:addons/pb_learn/static/src/engine/runtime.js:0
+msgid "Publish to…, to see every place and its link."
+msgstr "Publikasikan ke…, untuk melihat setiap tempat dan tautannya."
+
+#. module: pb_learn
+#. odoo-javascript
+#: code:addons/pb_learn/static/src/engine/runtime.js:0
+msgid "Read each card's Next line — it is the one thing that moves that role on. No agreed request yet? Ask the manager now; only the offer waits for it."
+msgstr "Baca baris Berikutnya setiap kartu — itulah satu-satunya hal yang menggerakkan posisi itu. Belum ada permintaan yang disetujui? Tanyakan kepada manajer sekarang; hanya tawaran yang menunggunya."
+
+#. module: pb_learn
+#. odoo-javascript
+#: code:addons/pb_learn/static/src/engine/runtime.js:0
+msgid "Read the Hiring board, open a role in the guided set-up, choose how its cost is agreed, and know the one thing that waits for the request."
+msgstr "Baca papan Rekrutmen, buka posisi dalam pengaturan terpandu, pilih bagaimana biayanya disepakati, dan ketahui satu hal yang menunggu permintaan."
+
+#. module: pb_learn
+#. odoo-javascript
+#: code:addons/pb_learn/static/src/engine/runtime.js:0
+msgid "Read the full job description under Details. Before entering pay on Offers, check Country that employs them and the salary currency."
+msgstr "Baca deskripsi pekerjaan lengkap di bawah Detail. Sebelum memasukkan pembayaran pada Penawaran, periksa Negara yang mempekerjakannya dan mata uang gaji."
+
+#. module: pb_learn
+#. odoo-javascript
+#: code:addons/pb_learn/static/src/engine/runtime.js:0
+msgid "Read the sentence on top, then Who has been waiting longest. Anyone stalled there needs a move today."
+msgstr "Baca kalimat di atas, lalu Siapa yang paling lama menunggu. Siapa pun yang terhenti di sana perlu bergerak hari ini."
+
+#. module: pb_learn
+#. odoo-javascript
+#: code:addons/pb_learn/static/src/engine/runtime.js:0
+msgid "Read the stage names as a candidate's manager would. Rename what is unclear; it changes on every board at once."
+msgstr "Bacalah nama tahap seperti yang dilakukan manajer kandidat. Ganti nama yang tidak jelas; itu berubah di setiap papan sekaligus."
+
+#. module: pb_learn
+#. odoo-javascript
+#: code:addons/pb_learn/static/src/engine/runtime.js:0
+msgid "Reading it changes nothing."
+msgstr "Membaca informasi tidak mengubah data."
+
+#. module: pb_learn
+#. odoo-javascript
+#: code:addons/pb_learn/static/src/engine/runtime.js:0
+msgid "Real screens"
+msgstr "Layar sebenarnya"
+
+#. module: pb_learn
+#. odoo-javascript
+#: code:addons/pb_learn/static/src/engine/runtime.js:0
+msgid "Remind chases the interviewers whose opinions are late."
+msgstr "Tombol Ingatkan mengirim pengingat kepada pewawancara yang terlambat memberikan penilaian."
+
+#. module: pb_learn
+#. odoo-javascript
+#: code:addons/pb_learn/static/src/engine/runtime.js:0
+msgid "Remind, to chase the late opinions."
+msgstr "Ingatkan, untuk mengejar pendapat yang terlambat."
+
+#. module: pb_learn
+#. odoo-javascript
+#: code:addons/pb_learn/static/src/engine/runtime.js:0
+msgid "Rename a stage, shape the stage templates new roles start from, know what each set-up card is for, and read how long hiring takes."
+msgstr "Ganti nama tahap, bentuk templat tahap untuk memulai posisi baru, ketahui kegunaan setiap kartu pengaturan, dan baca berapa lama waktu yang dibutuhkan untuk rekrutmen."
+
+#. module: pb_learn
+#. odoo-javascript
+#: code:addons/pb_learn/static/src/engine/runtime.js:0
+msgid "Review candidates, to open the role's board on its candidates."
+msgstr "Tinjau kandidat, untuk membuka papan posisi pada kandidatnya."
+
+#. module: pb_learn
+#. odoo-javascript
+#: code:addons/pb_learn/static/src/engine/runtime.js:0
+msgid "Role name, Department, Country, How many people, Why is it needed? and What kind of role is it?"
+msgstr "Isi nama posisi, departemen, negara, jumlah orang, alasan membuka posisi, dan jenis posisi."
+
+#. module: pb_learn
+#. odoo-javascript
+#: code:addons/pb_learn/static/src/engine/runtime.js:0
+msgid "Roles"
+msgstr "Posisi"
+
+#. module: pb_learn
+#. odoo-javascript
+#: code:addons/pb_learn/static/src/engine/runtime.js:0
+msgid "Run a team but are not on the hiring team? Your button reads Raise a hiring request: the same screen in four steps. Send the request also sends it in for sign-off — one press."
+msgstr "Jalankan tim tetapi tidak termasuk dalam tim rekrutmen? Tombol Anda bertuliskan Ajukan permintaan rekrutmen: layar yang sama dalam empat langkah. Kirim permintaan juga mengirimkannya untuk sign-off — satu tekan."
+
+#. module: pb_learn
+#. odoo-javascript
+#: code:addons/pb_learn/static/src/engine/runtime.js:0
+msgid "Save and continue"
+msgstr "Simpan dan lanjutkan"
+
+#. module: pb_learn
+#. odoo-javascript
+#: code:addons/pb_learn/static/src/engine/runtime.js:0
+msgid "Save and continue saves the role. It shows on the board as Being set up, with Continue set-up."
+msgstr "Simpan dan lanjutkan menyimpan posisi. Ini ditampilkan di papan sebagai Sedang disiapkan, dengan Lanjutkan pengaturan."
+
+#. module: pb_learn
+#. odoo-javascript
+#: code:addons/pb_learn/static/src/engine/runtime.js:0
+msgid "Saying no"
+msgstr "Mengatakan tidak"
+
+#. module: pb_learn
+#. odoo-javascript
+#: code:addons/pb_learn/static/src/engine/runtime.js:0
+msgid "Scorecards, and Compare finalists"
+msgstr "Kartu Skor, dan Bandingkan finalis"
+
+#. module: pb_learn
+#. odoo-javascript
+#: code:addons/pb_learn/static/src/engine/runtime.js:0
+msgid "Screen guide"
+msgstr "Panduan layar"
+
+#. module: pb_learn
+#. odoo-javascript
+#: code:addons/pb_learn/static/src/engine/runtime.js:0
+msgid "See who is getting ready to start work and which details they have sent."
+msgstr "Lihat siapa yang bersiap untuk mulai bekerja dan detail apa yang telah mereka kirimkan."
+
+#. module: pb_learn
+#. odoo-javascript
+#: code:addons/pb_learn/static/src/engine/runtime.js:0
+msgid "See who is interviewing this week"
+msgstr "Lihat siapa yang diwawancarai minggu ini"
+
+#. module: pb_learn
+#. odoo-javascript
+#: code:addons/pb_learn/static/src/engine/runtime.js:0
+msgid "Send an offer now and get the request afterwards"
+msgstr "Kirim penawaran sekarang dan dapatkan permintaan setelahnya"
+
+#. module: pb_learn
+#. odoo-javascript
+#: code:addons/pb_learn/static/src/engine/runtime.js:0
+msgid "Set exchange rates and edit the careers page."
+msgstr "Tetapkan nilai tukar dan edit halaman karier."
+
+#. module: pb_learn
+#. odoo-javascript
+#: code:addons/pb_learn/static/src/engine/runtime.js:0
+msgid "Set hiring rates and prepare your careers page. Save a draft before putting the page live."
+msgstr "Tetapkan tarif rekrutmen dan persiapkan halaman karier Anda. Simpan draf sebelum menayangkan halaman."
+
+#. module: pb_learn
+#. odoo-javascript
+#: code:addons/pb_learn/static/src/engine/runtime.js:0
+msgid "Set hiring up your way, and read its numbers"
+msgstr "Atur rekrutmen sesuai keinginan Anda, dan baca angka-angkanya"
+
+#. module: pb_learn
+#. odoo-javascript
+#: code:addons/pb_learn/static/src/engine/runtime.js:0
+msgid "Set-up"
+msgstr "Pengaturan"
+
+#. module: pb_learn
+#. odoo-javascript
+#: code:addons/pb_learn/static/src/engine/runtime.js:0
+msgid "Setting a new company up? Switch Email candidates from here off until you are ready."
+msgstr "Mendirikan perusahaan baru? Matikan kandidat Email dari sini hingga Anda siap."
+
+#. module: pb_learn
+#. odoo-javascript
+#: code:addons/pb_learn/static/src/engine/runtime.js:0
+msgid "Shape hiring without a ticket: stages, columns, forms, scorecards, emails and rules. Then read how long hiring really takes."
+msgstr "Bentuk rekrutmen tanpa tiket: tahapan, kolom, formulir, kartu skor, email, dan aturan. Kemudian baca berapa lama waktu yang dibutuhkan untuk rekrutmen."
+
+#. module: pb_learn
+#. odoo-javascript
+#: code:addons/pb_learn/static/src/engine/runtime.js:0
+msgid "Share with… adds only the parts you tick, such as the CV, the answers or the expected pay."
+msgstr "Bagikan dengan… hanya menambahkan bagian yang Anda centang, seperti CV, jawaban, atau gaji yang diharapkan."
+
+#. module: pb_learn
+#. odoo-javascript
+#: code:addons/pb_learn/static/src/engine/runtime.js:0
+msgid "Share with…, then tick only what the manager needs."
+msgstr "Bagikan dengan…, lalu centang hanya yang dibutuhkan pengelola."
+
+#. module: pb_learn
+#. odoo-javascript
+#: code:addons/pb_learn/static/src/engine/runtime.js:0
+msgid "Show me how"
+msgstr "Tunjukkan caranya"
+
+#. module: pb_learn
+#. odoo-javascript
+#: code:addons/pb_learn/static/src/engine/runtime.js:0
+msgid "Sign-off"
+msgstr "Persetujuan"
+
+#. module: pb_learn
+#. odoo-javascript
+#: code:addons/pb_learn/static/src/engine/runtime.js:0
+msgid "Sign-offs record and tell. Nothing waits for them."
+msgstr "Sign-off mencatat dan menceritakan. Tidak ada yang menunggu mereka."
+
+#. module: pb_learn
+#. odoo-javascript
+#: code:addons/pb_learn/static/src/engine/runtime.js:0
+msgid "Signed is not joined"
+msgstr "Menandatangani penawaran belum berarti mulai bekerja"
+
+#. module: pb_learn
+#. odoo-javascript
+#: code:addons/pb_learn/static/src/engine/runtime.js:0
+msgid "Skip"
+msgstr "Lewati"
+
+#. module: pb_learn
+#. odoo-javascript
+#: code:addons/pb_learn/static/src/engine/runtime.js:0
+msgid "Skip this step"
+msgstr "Lewati langkah ini"
+
+#. module: pb_learn
+#. odoo-javascript
+#: code:addons/pb_learn/static/src/engine/runtime.js:0
+msgid "Stage templates for new roles"
+msgstr "Templat tahap untuk posisi baru"
+
+#. module: pb_learn
+#. odoo-javascript
+#: code:addons/pb_learn/static/src/engine/runtime.js:0
+msgid "Stages"
+msgstr "Tahapan"
+
+#. module: pb_learn
+#. odoo-javascript
+#: code:addons/pb_learn/static/src/engine/runtime.js:0
+msgid "Stages: click a name to rename it everywhere"
+msgstr "Tahapan: klik nama untuk mengganti namanya di mana saja"
+
+#. module: pb_learn
+#. odoo-javascript
+#: code:addons/pb_learn/static/src/engine/runtime.js:0
+msgid "Standard is the fallback. Each other template is for a kind of role, and carries its interview format, length and scorecard."
+msgstr "Standar adalah cadangannya. Setiap templat lainnya diperuntukkan bagi jenis posisi, dan memiliki format wawancara, durasi, dan kartu skornya sendiri."
+
+#. module: pb_learn
+#. odoo-javascript
+#: code:addons/pb_learn/static/src/engine/runtime.js:0
+msgid "Start"
+msgstr "Mulai"
+
+#. module: pb_learn
+#. odoo-javascript
+#: code:addons/pb_learn/static/src/engine/runtime.js:0
+msgid "Start on Overview. Each role's card says the one thing that moves it on."
+msgstr "Mulai dari Ringkasan. Kartu setiap posisi menyatakan satu hal yang menggerakkannya."
+
+#. module: pb_learn
+#. odoo-javascript
+#: code:addons/pb_learn/static/src/engine/runtime.js:0
+msgid "Step"
+msgstr "Langkah"
+
+#. module: pb_learn
+#. odoo-javascript
+#: code:addons/pb_learn/static/src/engine/runtime.js:0
+msgid "Step 1"
+msgstr "Langkah 1"
+
+#. module: pb_learn
+#. odoo-javascript
+#: code:addons/pb_learn/static/src/engine/runtime.js:0
+msgid "Step 1: What role are you opening?"
+msgstr "Langkah 1. Posisi apa yang ingin Anda buka?"
+
+#. module: pb_learn
+#. odoo-javascript
+#: code:addons/pb_learn/static/src/engine/runtime.js:0
+msgid "Step 2, Budget and sign-off: Ask the manager, I have the figures, Already agreed, No sign-off needed."
+msgstr "Langkah 2, Anggaran dan persetujuan: Tanyakan kepada manajer, saya punya angkanya, Sudah setuju, Tidak perlu persetujuan."
+
+#. module: pb_learn
+#. odoo-javascript
+#: code:addons/pb_learn/static/src/engine/runtime.js:0
+msgid "Step X of 4, and one Next line"
+msgstr "Langkah X dari 4, dan satu baris berikutnya"
+
+#. module: pb_learn
+#. odoo-javascript
+#: code:addons/pb_learn/static/src/engine/runtime.js:0
+msgid "Still loading"
+msgstr "Masih memuat"
+
+#. module: pb_learn
+#. odoo-javascript
+#: code:addons/pb_learn/static/src/engine/runtime.js:0
+msgid "Still to do:"
+msgstr "Masih perlu dilakukan:"
+
+#. module: pb_learn
+#. odoo-javascript
+#: code:addons/pb_learn/static/src/engine/runtime.js:0
+msgid "Switch mode"
+msgstr "Ganti mode"
+
+#. module: pb_learn
+#. odoo-javascript
+#: code:addons/pb_learn/static/src/engine/runtime.js:0
+msgid "Switches"
+msgstr "Opsi"
+
+#. module: pb_learn
+#. odoo-javascript
+#: code:addons/pb_learn/static/src/engine/runtime.js:0
+msgid "Switching a rule on untried. Try it on a real candidate first: nothing is sent and nothing changes."
+msgstr "Mengalihkan aturan ke belum dicoba. Cobalah terlebih dahulu pada kandidat asli: tidak ada yang terkirim dan tidak ada perubahan."
+
+#. module: pb_learn
+#. odoo-javascript
+#: code:addons/pb_learn/static/src/engine/runtime.js:0
+msgid "Talent pool"
+msgstr "Bank CV"
+
+#. module: pb_learn
+#. odoo-javascript
+#: code:addons/pb_learn/static/src/engine/runtime.js:0
+msgid "Templates"
+msgstr "Templat"
+
+#. module: pb_learn
+#. odoo-javascript
+#: code:addons/pb_learn/static/src/engine/runtime.js:0
+msgid "That control is not on this screen right now. So here is what it does, rather than an arrow pointing at nothing."
+msgstr "Kontrol tersebut sedang tidak ditampilkan. Berikut penjelasan fungsinya."
+
+#. module: pb_learn
+#. odoo-javascript
+#: code:addons/pb_learn/static/src/engine/runtime.js:0
+msgid "That is not the value yet. Read the card and type it again."
+msgstr "Nilai belum sesuai. Baca petunjuk pada kartu lalu ketik lagi."
+
+#. module: pb_learn
+#. odoo-javascript
+#: code:addons/pb_learn/static/src/engine/runtime.js:0
+msgid "That is the whole story. Take it again another way whenever you like. The steps are the same — only who presses changes."
+msgstr "Panduan sudah selesai. Anda bisa mengulanginya kapan saja dengan cara lain. Langkahnya tetap sama, yang berbeda hanya siapa yang menekan tombol."
+
+#. module: pb_learn
+#. odoo-javascript
+#: code:addons/pb_learn/static/src/engine/runtime.js:0
+msgid "The Closed column: CV reject, Interview reject, Drop-out, On hold, Offer drop."
+msgstr "Kolom Ditutup berisi CV ditolak, Tidak lolos wawancara, Mengundurkan diri, Ditunda, dan Penawaran batal."
+
+#. module: pb_learn
+#. odoo-javascript
+#: code:addons/pb_learn/static/src/engine/runtime.js:0
+msgid "The Confirm they joined button in Nam's panel."
+msgstr "Tombol Konfirmasi sudah bergabung di panel Nam."
+
+#. module: pb_learn
+#. odoo-javascript
+#: code:addons/pb_learn/static/src/engine/runtime.js:0
+msgid "The Decision of each interviewer for Discussion 1. Two are not in yet."
+msgstr "Keputusan masing-masing pewawancara untuk Diskusi 1. Dua orang belum masuk."
+
+#. module: pb_learn
+#. odoo-javascript
+#: code:addons/pb_learn/static/src/engine/runtime.js:0
+msgid "The Edit the set-up button, top right of an open role."
+msgstr "Tombol Edit pengaturan, kanan atas posisi terbuka."
+
+#. module: pb_learn
+#. odoo-javascript
+#: code:addons/pb_learn/static/src/engine/runtime.js:0
+msgid "The Every department, Every country or Every recruiter list, to narrow it."
+msgstr "Daftar Setiap departemen, Setiap negara, atau Setiap perekrut, untuk mempersempitnya."
+
+#. module: pb_learn
+#. odoo-javascript
+#: code:addons/pb_learn/static/src/engine/runtime.js:0
+msgid "The Hiring board, a role in the guided set-up, and how its cost is agreed."
+msgstr "Papan Rekrutmen, panduan pembukaan posisi, dan cara menyetujui biayanya."
+
+#. module: pb_learn
+#. odoo-javascript
+#: code:addons/pb_learn/static/src/engine/runtime.js:0
+msgid "The Joining panel: its Before they join list, and Confirm they joined."
+msgstr "Panel Bergabung: ini adalah daftar Sebelum mereka bergabung, dan Konfirmasikan mereka bergabung."
+
+#. module: pb_learn
+#. odoo-javascript
+#: code:addons/pb_learn/static/src/engine/runtime.js:0
+msgid "The Next box"
+msgstr "Kotak Berikutnya"
+
+#. module: pb_learn
+#. odoo-javascript
+#: code:addons/pb_learn/static/src/engine/runtime.js:0
+msgid "The Next box in her panel, with its Remind button."
+msgstr "Kotak Berikutnya di panel kandidat dengan tombol Ingatkan."
+
+#. module: pb_learn
+#. odoo-javascript
+#: code:addons/pb_learn/static/src/engine/runtime.js:0
+msgid "The Next box in the person's panel, with its button."
+msgstr "Kotak Berikutnya di panel orang tersebut, dengan tombolnya."
+
+#. module: pb_learn
+#. odoo-javascript
+#: code:addons/pb_learn/static/src/engine/runtime.js:0
+msgid "The Next box says the one thing to do"
+msgstr "Kotak Berikutnya menyatakan satu hal yang harus dilakukan"
+
+#. module: pb_learn
+#. odoo-javascript
+#: code:addons/pb_learn/static/src/engine/runtime.js:0
+msgid "The Next: line on a role's card, with its one button."
+msgstr "Berikutnya: baris pada kartu posisi, dengan satu tombolnya."
+
+#. module: pb_learn
+#. odoo-javascript
+#: code:addons/pb_learn/static/src/engine/runtime.js:0
+msgid "The Open a role button, top right."
+msgstr "Tombol Buka posisi di kanan atas."
+
+#. module: pb_learn
+#. odoo-javascript
+#: code:addons/pb_learn/static/src/engine/runtime.js:0
+msgid "The Publish to… button, top right."
+msgstr "Tombol Publikasikan ke…, kanan atas."
+
+#. module: pb_learn
+#. odoo-javascript
+#: code:addons/pb_learn/static/src/engine/runtime.js:0
+msgid "The Save and continue button, at the foot of step 1."
+msgstr "Tombol Simpan dan lanjutkan di bagian bawah langkah pertama."
+
+#. module: pb_learn
+#. odoo-javascript
+#: code:addons/pb_learn/static/src/engine/runtime.js:0
+msgid "The Stages list, each name with its one-sentence meaning beside it."
+msgstr "Daftar Tahapan, setiap nama dengan arti satu kalimat di sampingnya."
+
+#. module: pb_learn
+#. odoo-javascript
+#: code:addons/pb_learn/static/src/engine/runtime.js:0
+msgid "The board"
+msgstr "Papan"
+
+#. module: pb_learn
+#. odoo-javascript
+#: code:addons/pb_learn/static/src/engine/runtime.js:0
+msgid "The button opens exactly the place where that move is made."
+msgstr "Tombolnya terbuka tepat di tempat gerakan itu dilakukan."
+
+#. module: pb_learn
+#. odoo-javascript
+#: code:addons/pb_learn/static/src/engine/runtime.js:0
+msgid "The card When you open it, with real names."
+msgstr "Kartu Saat Anda membuka posisi menampilkan nama pihak yang terlibat."
+
+#. module: pb_learn
+#. odoo-javascript
+#: code:addons/pb_learn/static/src/engine/runtime.js:0
+msgid "The card When you open it: who is asked, where the role opens, and what waits."
+msgstr "Kartu Saat dibuka: siapa yang ditanya, di mana posisi dibuka, dan apa yang menunggu."
+
+#. module: pb_learn
+#. odoo-javascript
+#: code:addons/pb_learn/static/src/engine/runtime.js:0
+msgid "The cards Application forms, Scorecards, Emails and languages, and Automations."
+msgstr "Kartu Formulir Aplikasi, Kartu Skor, Email dan bahasa, dan Otomatisasi."
+
+#. module: pb_learn
+#. odoo-javascript
+#: code:addons/pb_learn/static/src/engine/runtime.js:0
+msgid "The cards at the top of Hiring set-up. Set up hiring on the board opens this page."
+msgstr "Kartu di bagian atas pengaturan Rekrutmen. Mengatur rekrutmen di papan akan membuka halaman ini."
+
+#. module: pb_learn
+#. odoo-javascript
+#: code:addons/pb_learn/static/src/engine/runtime.js:0
+msgid "The careers-page form, the lines interviewers score, every candidate email, and things that happen by themselves."
+msgstr "Formulir halaman karier, skor pewawancara, email setiap kandidat, dan hal-hal yang terjadi sendiri."
+
+#. module: pb_learn
+#. odoo-javascript
+#: code:addons/pb_learn/static/src/engine/runtime.js:0
+msgid "The columns, from Applications received to Post-offer, one card per person."
+msgstr "Kolom, dari Aplikasi diterima hingga Pasca-penawaran, satu kartu per orang."
+
+#. module: pb_learn
+#. odoo-javascript
+#: code:addons/pb_learn/static/src/engine/runtime.js:0
+msgid "The columns, from Applications received to Post-offer."
+msgstr "Kolom dari Lamaran diterima hingga Setelah penawaran."
+
+#. module: pb_learn
+#. odoo-javascript
+#: code:addons/pb_learn/static/src/engine/runtime.js:0
+msgid "The counts add up to every role on the board."
+msgstr "Jumlahnya bertambah untuk setiap posisi di papan."
+
+#. module: pb_learn
+#. odoo-javascript
+#: code:addons/pb_learn/static/src/engine/runtime.js:0
+msgid "The first role's card on the Hiring board."
+msgstr "Kartu posisi pertama di papan Rekrutmen."
+
+#. module: pb_learn
+#. odoo-javascript
+#: code:addons/pb_learn/static/src/engine/runtime.js:0
+msgid "The four steps: Set up, Prepare & publish, Meet your candidates, Welcome aboard."
+msgstr "Empat tahapnya adalah Penyiapan, Persiapan dan publikasi, Bertemu kandidat, dan Selamat bergabung."
+
+#. module: pb_learn
+#. odoo-javascript
+#: code:addons/pb_learn/static/src/engine/runtime.js:0
+msgid "The hiring numbers: how long a role takes to fill, where candidates wait, and how many offers are accepted."
+msgstr "Jumlah rekrutmen: berapa lama waktu yang dibutuhkan untuk mengisi suatu posisi, di mana kandidat menunggu, dan berapa banyak tawaran yang diterima."
+
+#. module: pb_learn
+#. odoo-javascript
+#: code:addons/pb_learn/static/src/engine/runtime.js:0
+msgid "The hiring request is a label on the card"
+msgstr "Permintaan rekrutmen adalah label pada kartu"
+
+#. module: pb_learn
+#. odoo-javascript
+#: code:addons/pb_learn/static/src/engine/runtime.js:0
+msgid "The kind of role fills in the usual stages, interviews, advert and form for the steps after it."
+msgstr "Jenis posisi tersebut mengisi tahapan-tahapan biasa, wawancara, iklan dan formulir untuk langkah-langkah setelahnya."
+
+#. module: pb_learn
+#. odoo-javascript
+#: code:addons/pb_learn/static/src/engine/runtime.js:0
+msgid "The kind of role fills in the usual stages, interviews, advert and form."
+msgstr "Jenis posisi menentukan tahapan, wawancara, iklan, dan formulir bawaan."
+
+#. module: pb_learn
+#. odoo-javascript
+#: code:addons/pb_learn/static/src/engine/runtime.js:0
+msgid "The labels under the role's name: its department, its seats, its request and where it is published."
+msgstr "Label di bawah nama posisi: departemennya, kedudukannya, permintaannya, dan tempat publikasinya."
+
+#. module: pb_learn
+#. odoo-javascript
+#: code:addons/pb_learn/static/src/engine/runtime.js:0
+msgid "The list shows what to prepare before his first day."
+msgstr "Daftar ini menunjukkan apa yang harus disiapkan sebelum hari kerja pertama."
+
+#. module: pb_learn
+#. odoo-javascript
+#: code:addons/pb_learn/static/src/engine/runtime.js:0
+msgid "The main button, top right. For the hiring team it reads Open a role."
+msgstr "Tombol utama di kanan atas bertuliskan Buka posisi untuk tim rekrutmen."
+
+#. module: pb_learn
+#. odoo-javascript
+#: code:addons/pb_learn/static/src/engine/runtime.js:0
+msgid "The manager's written case for a new person: the role, the pay and the budget. A role can start without it. An offer cannot be sent until it is agreed."
+msgstr "Kasus tertulis manajer untuk orang baru: posisi, gaji, dan anggaran. Sebuah posisi bisa dimulai tanpanya. Penawaran tidak dapat dikirim sampai disetujui."
+
+#. module: pb_learn
+#. odoo-javascript
+#: code:addons/pb_learn/static/src/engine/runtime.js:0
+msgid "The numbers"
+msgstr "Angka-angka"
+
+#. module: pb_learn
+#. odoo-javascript
+#: code:addons/pb_learn/static/src/engine/runtime.js:0
+msgid "The one rule"
+msgstr "Aturan yang satu"
+
+#. module: pb_learn
+#. odoo-javascript
+#: code:addons/pb_learn/static/src/engine/runtime.js:0
+msgid "The one thing to do for this person. Here, two opinions are late."
+msgstr "Tindakan berikutnya untuk kandidat ini. Di sini, dua penilaian terlambat."
+
+#. module: pb_learn
+#. odoo-javascript
+#: code:addons/pb_learn/static/src/engine/runtime.js:0
+msgid "The other cards"
+msgstr "Kartu lainnya"
+
+#. module: pb_learn
+#. odoo-javascript
+#: code:addons/pb_learn/static/src/engine/runtime.js:0
+msgid "The panel open on Vũ Thị Hoa, beside the board."
+msgstr "Panel Vũ Thị Hoa di samping papan."
+
+#. module: pb_learn
+#. odoo-javascript
+#: code:addons/pb_learn/static/src/engine/runtime.js:0
+msgid "The panel that opens beside the board, with Applied, Answers, Documents and Timeline."
+msgstr "Panel yang terbuka di samping papan, dengan Terapan, Jawaban, Dokumen, dan Garis Waktu."
+
+#. module: pb_learn
+#. odoo-javascript
+#: code:addons/pb_learn/static/src/engine/runtime.js:0
+msgid "The people named get an email and a to-do. Only sending an offer waits for the agreed request."
+msgstr "Orang yang disebutkan namanya mendapatkan email dan tugas. Hanya mengirimkan penawaran menunggu permintaan disetujui."
+
+#. module: pb_learn
+#. odoo-javascript
+#: code:addons/pb_learn/static/src/engine/runtime.js:0
+msgid "The person leaves the working columns. Press a line to see who is in it, and drag anyone back."
+msgstr "Orang tersebut meninggalkan kolom kerja. Tekan satu garis untuk melihat siapa yang ada di dalamnya, dan seret siapa pun kembali."
+
+#. module: pb_learn
+#. odoo-javascript
+#: code:addons/pb_learn/static/src/engine/runtime.js:0
+msgid "The request"
+msgstr "Permintaan"
+
+#. module: pb_learn
+#. odoo-javascript
+#: code:addons/pb_learn/static/src/engine/runtime.js:0
+msgid "The request label on the card: No request yet, Waiting on with a manager's name, or Request agreed."
+msgstr "Label permintaan pada kartu: Belum ada permintaan, Menunggu dengan nama manajer, atau Permintaan disetujui."
+
+#. module: pb_learn
+#. odoo-javascript
+#: code:addons/pb_learn/static/src/engine/runtime.js:0
+msgid "The role cards, each with its step, its request label and its Next: line."
+msgstr "Setiap kartu posisi menampilkan tahap, status permintaan, dan langkah berikutnya."
+
+#. module: pb_learn
+#. odoo-javascript
+#: code:addons/pb_learn/static/src/engine/runtime.js:0
+msgid "The role's card."
+msgstr "Kartu posisi."
+
+#. module: pb_learn
+#. odoo-javascript
+#: code:addons/pb_learn/static/src/engine/runtime.js:0
+msgid "The role, Budget and sign-off and Hiring team are yours to answer. Stages to Where it goes come filled in from the kind of role."
+msgstr "Posisi, Anggaran dan persetujuan serta tim Rekrutmen ada di tangan Anda. Tahapan Menuju Ke Mana Perginya diisi dari jenis posisi."
+
+#. module: pb_learn
+#. odoo-javascript
+#: code:addons/pb_learn/static/src/engine/runtime.js:0
+msgid "The row of small numbers under the title: Requests to agree, Waiting on you, Over budget, Opinions late."
+msgstr "Deretan angka kecil di bawah judul: Permintaan untuk menyetujui, Menunggu Anda, Melebihi anggaran, Pendapat terlambat."
+
+#. module: pb_learn
+#. odoo-javascript
+#: code:addons/pb_learn/static/src/engine/runtime.js:0
+msgid "The screen is still loading. Retry, or leave and come back to it later."
+msgstr "Layar masih dimuat. Coba lagi atau kembali nanti."
+
+#. module: pb_learn
+#. odoo-javascript
+#: code:addons/pb_learn/static/src/engine/runtime.js:0
+msgid "The screen says:"
+msgstr "Pesan di layar:"
+
+#. module: pb_learn
+#. odoo-javascript
+#: code:addons/pb_learn/static/src/engine/runtime.js:0
+msgid "The sentence at the top of the hiring numbers."
+msgstr "Kalimat di atas nomor rekrutmen."
+
+#. module: pb_learn
+#. odoo-javascript
+#: code:addons/pb_learn/static/src/engine/runtime.js:0
+msgid "The sharing line in her panel: who she is shared with, and which parts."
+msgstr "Baris berbagi di panel menunjukkan siapa yang mendapat akses dan bagian mana yang dibagikan."
+
+#. module: pb_learn
+#. odoo-javascript
+#: code:addons/pb_learn/static/src/engine/runtime.js:0
+msgid "The sharing line in the panel: Private to hiring, or Shared with and a name."
+msgstr "Baris berbagi di panel: Pribadi untuk rekrutmen, atau Dibagikan dengan dan nama."
+
+#. module: pb_learn
+#. odoo-javascript
+#: code:addons/pb_learn/static/src/engine/runtime.js:0
+msgid "The small numbers: Requests to agree, Waiting on you, Over budget, Interviews this week, Opinions late."
+msgstr "Angka kecil menunjukkan permintaan yang perlu disetujui, yang menunggu Anda, yang melebihi anggaran, wawancara minggu ini, dan penilaian yang terlambat."
+
+#. module: pb_learn
+#. odoo-javascript
+#: code:addons/pb_learn/static/src/engine/runtime.js:0
+msgid "The steps"
+msgstr "Langkah-langkahnya"
+
+#. module: pb_learn
+#. odoo-javascript
+#: code:addons/pb_learn/static/src/engine/runtime.js:0
+msgid "The steps on the left, under Required, From the kind of role, and Finish."
+msgstr "Langkah-langkahnya di sebelah kiri, di bawah Wajib, Dari jenis posisi, dan Selesai."
+
+#. module: pb_learn
+#. odoo-javascript
+#: code:addons/pb_learn/static/src/engine/runtime.js:0
+msgid "The steps on the left: Required, From the kind of role, and Finish."
+msgstr "Langkah di sebelah kiri dikelompokkan menjadi Wajib, Berdasarkan jenis posisi, dan Selesai."
+
+#. module: pb_learn
+#. odoo-javascript
+#: code:addons/pb_learn/static/src/engine/runtime.js:0
+msgid "The tabs are Board, Interviews, Offers, Details and Activity. Offers holds the offer work; Activity keeps every move and note."
+msgstr "Tabnya adalah Papan, Wawancara, Penawaran, Detail, dan Aktivitas. Penawaran memegang tawaran pekerjaan; Aktivitas menjaga setiap gerakan dan catatan."
+
+#. module: pb_learn
+#. odoo-javascript
+#: code:addons/pb_learn/static/src/engine/runtime.js:0
+msgid "The talent lead and the head of hiring change this page. Others on the hiring team can read it."
+msgstr "Pimpinan talenta dan kepala rekrutmen mengubah halaman ini. Orang lain di tim rekrutmen dapat membacanya."
+
+#. module: pb_learn
+#. odoo-javascript
+#: code:addons/pb_learn/static/src/engine/runtime.js:0
+msgid "The talent lead changes the Field and operations roles template. What happens to the field roles already open?"
+msgstr "Pimpinan talenta mengubah templat posisi Lapangan dan operasi. Apa yang terjadi dengan posisi lapangan yang sudah terbuka?"
+
+#. module: pb_learn
+#. odoo-javascript
+#: code:addons/pb_learn/static/src/engine/runtime.js:0
+msgid "The three Switches: Let line managers move candidates on their own roles, Email candidates from here, Tell colleagues when a role opens to referrals."
+msgstr "Tiga Peralihan: Biarkan manajer lini memindahkan kandidat berdasarkan posisi mereka masing-masing, Kirimkan email kepada kandidat dari sini, Beritahu kolega ketika suatu posisi terbuka untuk rujukan."
+
+#. module: pb_learn
+#. odoo-javascript
+#: code:addons/pb_learn/static/src/engine/runtime.js:0
+msgid "Their boards change at once"
+msgstr "Papan mereka berubah seketika"
+
+#. module: pb_learn
+#. odoo-javascript
+#: code:addons/pb_learn/static/src/engine/runtime.js:0
+msgid "Their candidates go back to Applications received"
+msgstr "Kandidat mereka kembali ke Lamaran yang diterima"
+
+#. module: pb_learn
+#. odoo-javascript
+#: code:addons/pb_learn/static/src/engine/runtime.js:0
+msgid "They signed the offer — what now?"
+msgstr "Mereka menandatangani tawaran – bagaimana sekarang?"
+
+#. module: pb_learn
+#. odoo-javascript
+#: code:addons/pb_learn/static/src/engine/runtime.js:0
+msgid "This button writes something real. I will not press it for you. I will not move on by myself either."
+msgstr "Tombol ini akan mengubah data asli. Saya tidak akan menekannya untuk Anda atau melanjutkan secara otomatis."
+
+#. module: pb_learn
+#. odoo-javascript
+#: code:addons/pb_learn/static/src/engine/runtime.js:0
+msgid "This one can be watched, not practised."
+msgstr "Anda hanya bisa menonton panduan ini."
+
+#. module: pb_learn
+#. odoo-javascript
+#: code:addons/pb_learn/static/src/engine/runtime.js:0
+msgid "This one list, in this order, is the columns every board can show."
+msgstr "Daftar yang satu ini, dalam urutan ini, adalah kolom yang dapat ditampilkan oleh setiap papan."
+
+#. module: pb_learn
+#. odoo-javascript
+#: code:addons/pb_learn/static/src/engine/runtime.js:0
+msgid "Three steps are yours to answer. The rest come filled in from the kind of role."
+msgstr "Anda perlu mengisi tiga langkah. Sisanya terisi otomatis sesuai jenis posisi."
+
+#. module: pb_learn
+#. odoo-javascript
+#: code:addons/pb_learn/static/src/engine/runtime.js:0
+msgid "Three switches for the whole company"
+msgstr "Tiga saklar untuk seluruh perusahaan"
+
+#. module: pb_learn
+#. odoo-javascript
+#: code:addons/pb_learn/static/src/engine/runtime.js:0
+msgid "Treating a signed offer as a new employee. They stay a candidate in Post-offer until you confirm the day they started."
+msgstr "Memperlakukan tawaran yang ditandatangani sebagai karyawan baru. Mereka tetap menjadi kandidat di Pasca-penawaran sampai Anda mengonfirmasi hari dimulainya."
+
+#. module: pb_learn
+#. odoo-javascript
+#: code:addons/pb_learn/static/src/engine/runtime.js:0
+msgid "Try"
+msgstr "Coba"
+
+#. module: pb_learn
+#. odoo-javascript
+#: code:addons/pb_learn/static/src/engine/runtime.js:0
+msgid "Try in practice"
+msgstr "Coba dalam latihan"
+
+#. module: pb_learn
+#. odoo-javascript
+#: code:addons/pb_learn/static/src/engine/runtime.js:0
+msgid "Try · demo company"
+msgstr "Coba · perusahaan demo"
+
+#. module: pb_learn
+#. odoo-javascript
+#: code:addons/pb_learn/static/src/engine/runtime.js:0
+msgid "Type it in the field I am pointing at, then press Enter."
+msgstr "Ketik di kolom yang saya tunjuk, lalu tekan Enter."
+
+#. module: pb_learn
+#. odoo-javascript
+#: code:addons/pb_learn/static/src/engine/runtime.js:0
+msgid "Typing"
+msgstr "Mengetik"
+
+#. module: pb_learn
+#. odoo-javascript
+#: code:addons/pb_learn/static/src/engine/runtime.js:0
+msgid "Waiting for the request before you start. A role can be published and meet candidates at once; only the offer waits."
+msgstr "Menunggu permintaan sebelum Anda mulai. Sebuah posisi dapat dipublikasikan dan bertemu kandidat sekaligus; hanya tawaran yang menunggu."
+
+#. module: pb_learn
+#. odoo-javascript
+#: code:addons/pb_learn/static/src/engine/runtime.js:0
+msgid "Waiting on you, to see only the roles that wait for you."
+msgstr "Menunggu Anda, untuk melihat hanya posisi yang menunggu Anda."
+
+#. module: pb_learn
+#. odoo-javascript
+#: code:addons/pb_learn/static/src/engine/runtime.js:0
+msgid "Want a 2-minute look around first? I will show you the screens you use most."
+msgstr "Mau melihat panduan singkat selama dua menit? Saya akan menunjukkan layar yang paling sering Anda gunakan."
+
+#. module: pb_learn
+#. odoo-javascript
+#: code:addons/pb_learn/static/src/engine/runtime.js:0
+msgid "Want a 2-minute look at Hiring first? I will show you the board you will use most."
+msgstr "Mau melihat panduan Rekrutmen selama dua menit? Saya akan menunjukkan papan yang paling sering Anda gunakan."
+
+#. module: pb_learn
+#. odoo-javascript
+#: code:addons/pb_learn/static/src/engine/runtime.js:0
+msgid "Watch"
+msgstr "Tonton"
+
+#. module: pb_learn
+#. odoo-javascript
+#: code:addons/pb_learn/static/src/engine/runtime.js:0
+msgid "Watch the Hiring tour"
+msgstr "Tonton panduan Rekrutmen"
+
+#. module: pb_learn
+#. odoo-javascript
+#: code:addons/pb_learn/static/src/engine/runtime.js:0
+msgid "Watch the tour"
+msgstr "Tonton panduan"
+
+#. module: pb_learn
+#. odoo-javascript
+#: code:addons/pb_learn/static/src/engine/runtime.js:0
+msgid "Welcome to Payobook"
+msgstr "Selamat datang di Payobook"
+
+#. module: pb_learn
+#. odoo-javascript
+#: code:addons/pb_learn/static/src/engine/runtime.js:0
+msgid "What & why"
+msgstr "Apa & mengapa"
+
+#. module: pb_learn
+#. odoo-javascript
+#: code:addons/pb_learn/static/src/engine/runtime.js:0
+msgid "What is this screen for?"
+msgstr "Untuk apa layar ini?"
+
+#. module: pb_learn
+#. odoo-javascript
+#: code:addons/pb_learn/static/src/engine/runtime.js:0
+msgid "What needs you"
+msgstr "Yang perlu Anda tangani"
+
+#. module: pb_learn
+#. odoo-javascript
+#: code:addons/pb_learn/static/src/engine/runtime.js:0
+msgid "What now"
+msgstr "Bagaimana sekarang?"
+
+#. module: pb_learn
+#. odoo-javascript
+#: code:addons/pb_learn/static/src/engine/runtime.js:0
+msgid "What role are you opening?"
+msgstr "Posisi apa yang ingin Anda buka?"
+
+#. module: pb_learn
+#. odoo-javascript
+#: code:addons/pb_learn/static/src/engine/runtime.js:0
+msgid "What should I do next here?"
+msgstr "Apa yang harus saya lakukan selanjutnya di sini?"
+
+#. module: pb_learn
+#. odoo-javascript
+#: code:addons/pb_learn/static/src/engine/runtime.js:0
+msgid "What this screen is for, and how to use it"
+msgstr "Fungsi layar ini dan cara menggunakannya"
+
+#. module: pb_learn
+#. odoo-javascript
+#: code:addons/pb_learn/static/src/engine/runtime.js:0
+msgid "What this touches"
+msgstr "Bagian yang terdampak"
+
+#. module: pb_learn
+#. odoo-javascript
+#: code:addons/pb_learn/static/src/engine/runtime.js:0
+msgid "What this would do"
+msgstr "Fungsi tombol ini"
+
+#. module: pb_learn
+#. odoo-javascript
+#: code:addons/pb_learn/static/src/engine/runtime.js:0
+msgid "What you set here applies to hiring across the whole company."
+msgstr "Apa yang Anda tetapkan di sini berlaku untuk rekrutmen di seluruh perusahaan."
+
+#. module: pb_learn
+#. odoo-javascript
+#: code:addons/pb_learn/static/src/engine/runtime.js:0
+msgid "When she applied, her answers, every interview and each move, on its Timeline."
+msgstr "Lini masa menunjukkan kapan ia melamar, jawabannya, setiap wawancara, dan perubahan tahap."
+
+#. module: pb_learn
+#. odoo-javascript
+#: code:addons/pb_learn/static/src/engine/runtime.js:0
+msgid "When the next move belongs to somebody else, the line names them."
+msgstr "Ketika langkah selanjutnya menjadi milik orang lain, baris tersebut akan menamainya."
+
+#. module: pb_learn
+#. odoo-javascript
+#: code:addons/pb_learn/static/src/engine/runtime.js:0
+msgid "When you open it"
+msgstr "Saat Anda membuka posisi"
+
+#. module: pb_learn
+#. odoo-javascript
+#: code:addons/pb_learn/static/src/engine/runtime.js:0
+msgid "When you open it, one thing waits"
+msgstr "Saat Anda membukanya, ada satu hal yang menunggu"
+
+#. module: pb_learn
+#. odoo-javascript
+#: code:addons/pb_learn/static/src/engine/runtime.js:0
+msgid "Where a role starts"
+msgstr "Cara memulai pembukaan posisi"
+
+#. module: pb_learn
+#. odoo-javascript
+#: code:addons/pb_learn/static/src/engine/runtime.js:0
+msgid "Where it sticks"
+msgstr "Dimana itu menempel"
+
+#. module: pb_learn
+#. odoo-javascript
+#: code:addons/pb_learn/static/src/engine/runtime.js:0
+msgid "Which columns a new role shows: one row per template, a tick per column."
+msgstr "Kolom mana yang diperlihatkan posisi baru: satu baris per templat, satu tanda centang per kolom."
+
+#. module: pb_learn
+#. odoo-javascript
+#: code:addons/pb_learn/static/src/engine/runtime.js:0
+msgid "Who does what"
+msgstr "Pembagian tugas"
+
+#. module: pb_learn
+#. odoo-javascript
+#: code:addons/pb_learn/static/src/engine/runtime.js:0
+msgid "Who does what: Who is told when a request is over budget, and A second person who agrees every hiring request."
+msgstr "Siapa yang melakukan apa: Siapa yang diberitahu ketika suatu permintaan melebihi anggaran, dan Orang kedua yang menyetujui setiap permintaan rekrutmen."
+
+#. module: pb_learn
+#. odoo-javascript
+#: code:addons/pb_learn/static/src/engine/runtime.js:0
+msgid "Who has been waiting longest"
+msgstr "Siapa yang paling lama menunggu"
+
+#. module: pb_learn
+#. odoo-javascript
+#: code:addons/pb_learn/static/src/engine/runtime.js:0
+msgid "Who has been waiting longest, with each person's stage and days."
+msgstr "Yang paling lama menunggu, dengan tahapan dan hari masing-masing."
+
+#. module: pb_learn
+#. odoo-javascript
+#: code:addons/pb_learn/static/src/engine/runtime.js:0
+msgid "Who is told, and who agrees"
+msgstr "Siapa yang diberitahu, dan siapa yang setuju"
+
+#. module: pb_learn
+#. odoo-javascript
+#: code:addons/pb_learn/static/src/engine/runtime.js:0
+msgid "Why can't I send the offer?"
+msgstr "Mengapa saya tidak bisa mengirimkan penawarannya?"
+
+#. module: pb_learn
+#. odoo-javascript
+#: code:addons/pb_learn/static/src/engine/runtime.js:0
+msgid "With Email candidates from here off, nothing is sent to a candidate from the board."
+msgstr "Dengan tidak adanya email kandidat dari sini, tidak ada yang dikirim ke kandidat dari dewan."
+
+#. module: pb_learn
+#. odoo-javascript
+#: code:addons/pb_learn/static/src/engine/runtime.js:0
+msgid "With no role yet, this space reads No roles yet and offers the first one."
+msgstr "Jika belum ada posisi, bagian ini menampilkan pesan Belum ada posisi dan tombol untuk membuka posisi pertama."
+
+#. module: pb_learn
+#. odoo-javascript
+#: code:addons/pb_learn/static/src/engine/runtime.js:0
+msgid "With the careers page ready, the last step's button reads Open and publish."
+msgstr "Dengan halaman karir yang sudah siap, tombol langkah terakhir bertuliskan Buka dan publikasikan."
+
+#. module: pb_learn
+#. odoo-javascript
+#: code:addons/pb_learn/static/src/engine/runtime.js:0
+msgid "Work a role's board"
+msgstr "Kelola papan kandidat untuk suatu posisi"
+
+#. module: pb_learn
+#. odoo-javascript
+#: code:addons/pb_learn/static/src/engine/runtime.js:0
+msgid "Work a role's board, from applied to joined"
+msgstr "Kerjakan papan posisi, mulai dari melamar hingga bergabung"
+
+#. module: pb_learn
+#. odoo-javascript
+#: code:addons/pb_learn/static/src/engine/runtime.js:0
+msgid "Yes. A role never waits for its request. Remind the manager, and carry on."
+msgstr "Ya. Sebuah posisi tidak pernah menunggu permintaannya. Ingatkan manajer, dan lanjutkan."
+
+#. module: pb_learn
+#. odoo-javascript
+#: code:addons/pb_learn/static/src/engine/runtime.js:0
+msgid "Yes. A template fills in new roles. Change an open role's stages with Edit the set-up on that role."
+msgstr "Ya. Templat mengisi posisi baru. Ubah tahapan posisi terbuka dengan Edit pengaturan posisi tersebut."
+
+#. module: pb_learn
+#. odoo-javascript
+#: code:addons/pb_learn/static/src/engine/runtime.js:0
+msgid "Yes. He becomes an employee only when the recruiter confirms the day he started."
+msgstr "Ya. Dia menjadi karyawan hanya ketika perekrut mengkonfirmasi hari dia mulai bekerja."
+
+#. module: pb_learn
+#. odoo-javascript
+#: code:addons/pb_learn/static/src/engine/runtime.js:0
+msgid "You can publish the role and meet candidates today. Only the offer waits for Request agreed."
+msgstr "Anda dapat mempublikasikan posisi tersebut dan bertemu kandidat hari ini. Hanya penawaran yang menunggu Permintaan disetujui."
+
+#. module: pb_learn
+#. odoo-javascript
+#: code:addons/pb_learn/static/src/engine/runtime.js:0
+msgid "You can't open this screen"
+msgstr "Anda tidak dapat membuka layar ini"
+
+#. module: pb_learn
+#. odoo-javascript
+#: code:addons/pb_learn/static/src/engine/runtime.js:0
+msgid "You don't have access to"
+msgstr "Anda tidak memiliki akses ke"
+
+#. module: pb_learn
+#. odoo-javascript
+#: code:addons/pb_learn/static/src/engine/runtime.js:0
+msgid "You drive, on the practice company."
+msgstr "Anda memegang kendali di perusahaan latihan."
+
+#. module: pb_learn
+#. odoo-javascript
+#: code:addons/pb_learn/static/src/engine/runtime.js:0
+msgid "You drive, on your own data. I never press anything for you."
+msgstr "Anda memegang kendali dengan data Anda sendiri. Saya tidak akan menekan tombol apa pun untuk Anda."
+
+#. module: pb_learn
+#. odoo-javascript
+#: code:addons/pb_learn/static/src/engine/runtime.js:0
+msgid "You opened a role yesterday. Its manager has not sent the hiring request in. What can you do today?"
+msgstr "Anda membuka posisi kemarin. Manajernya belum mengirimkan permintaan rekrutmen. Apa yang dapat Anda lakukan hari ini?"
+
+#. module: pb_learn
+#. odoo-javascript
+#: code:addons/pb_learn/static/src/engine/runtime.js:0
+msgid "You press it — I'll wait."
+msgstr "Silakan tekan. Saya akan menunggu."
+
+#. module: pb_learn
+#. odoo-javascript
+#: code:addons/pb_learn/static/src/engine/runtime.js:0
+msgid "Your turn"
+msgstr "Giliran Anda"
+
+#. module: pb_learn
+#. odoo-javascript
+#: code:addons/pb_learn/static/src/engine/runtime.js:0
+msgid "candidates, move a candidate, stage, shortlist, share a candidate, scorecard, compare finalists, publish a role, post-offer, confirm joined"
+msgstr "kandidat, pindahkan kandidat, tahapan, daftar pendek, bagikan kandidat, kartu skor, bandingkan finalis, publikasikan posisi, pasca penawaran, konfirmasi bergabung"
+
+#. module: pb_learn
+#. odoo-javascript
+#: code:addons/pb_learn/static/src/engine/runtime.js:0
+msgid "hiring set-up, stages, columns, application form, scorecards, candidate emails, automations, agencies, channels, hiring numbers, days to fill"
+msgstr "pengaturan rekrutmen, tahapan, kolom, formulir lamaran, kartu skor, email kandidat, otomatisasi, agensi, saluran, nomor rekrutmen, hari pengisian"
+
+#. module: pb_learn
+#. odoo-javascript
+#: code:addons/pb_learn/static/src/engine/runtime.js:0
+msgid "hiring, open a role, hiring request, ask a manager, new job, request agreed, sign-off, set up a role"
+msgstr "rekrutmen, membuka posisi, permintaan rekrutmen, bertanya kepada manajer, pekerjaan baru, permintaan disetujui, persetujuan, menyiapkan posisi"
+
+#. module: pb_learn
+#. odoo-javascript
+#: code:addons/pb_learn/static/src/engine/runtime.js:0
+msgid "Was this helpful?"
+msgstr "Apakah ini membantu?"
+
+#. module: pb_learn
+#. odoo-javascript
+#: code:addons/pb_learn/static/src/engine/runtime.js:0
+msgid "No, this did not help"
+msgstr "Tidak, ini tidak membantu"
+
+#. module: pb_learn
+#. odoo-javascript
+#: code:addons/pb_learn/static/src/engine/runtime.js:0
+msgid "Yes, this helped"
+msgstr "Ya, ini membantu"
+
+#. module: pb_learn
+#. odoo-javascript
+#: code:addons/pb_learn/static/src/engine/runtime.js:0
+msgid "It affects"
+msgstr "Dampaknya"
+
+#. module: pb_learn
+#. odoo-javascript
+#: code:addons/pb_learn/static/src/engine/runtime.js:0
+msgid "Back to the real screen"
+msgstr "Kembali ke layar sebenarnya"
+
+#. module: pb_learn
+#. odoo-javascript
+#: code:addons/pb_learn/static/src/engine/runtime.js:0
+msgid "Lesson done"
+msgstr "Pelajaran selesai"
+
+#. module: pb_learn
+#. odoo-javascript
+#: code:addons/pb_learn/static/src/engine/runtime.js:0
+msgid "Your progress is saved in Help."
+msgstr "Kemajuan Anda disimpan di Bantuan."
+
+#. module: pb_learn
+#. odoo-javascript
+#: code:addons/pb_learn/static/src/engine/runtime.js:0
+msgid "Lesson"
+msgstr "Pelajaran"
+
+#. module: pb_learn
+#. odoo-javascript
+#: code:addons/pb_learn/static/src/engine/runtime.js:0
+msgid "The screen is still loading."
+msgstr "Layar masih dimuat."
+
+#. module: pb_learn
+#. odoo-javascript
+#: code:addons/pb_learn/static/src/engine/runtime.js:0
+msgid "Look at"
+msgstr "Perhatikan"
+
+#. module: pb_learn
+#. odoo-javascript
+#: code:addons/pb_learn/static/src/engine/runtime.js:0
+msgid "It means"
+msgstr "Artinya"
+
+#. module: pb_learn
+#. odoo-javascript
+#: code:addons/pb_learn/static/src/engine/runtime.js:0
+msgid "That control is not on this screen right now. The lines above say what it does."
+msgstr "Kontrol tersebut sedang tidak ditampilkan. Penjelasan di atas menerangkan fungsinya."
+
+#. module: pb_learn
+#. odoo-javascript
+#: code:addons/pb_learn/static/src/engine/runtime.js:0
+msgid "Open the practice copy"
+msgstr "Buka versi latihan"
+
+#. module: pb_learn
+#. odoo-javascript
+#: code:addons/pb_learn/static/src/engine/runtime.js:0
+msgid "This step shows the practice copy."
+msgstr "Langkah ini menggunakan versi latihan."
+
+#. module: pb_learn
+#. odoo-javascript
+#: code:addons/pb_learn/static/src/engine/runtime.js:0
+msgid "Press"
+msgstr "Tekan"
+
+#. module: pb_learn
+#. odoo-javascript
+#: code:addons/pb_learn/static/src/engine/runtime.js:0
+msgid "Start the lesson"
+msgstr "Mulai pelajaran"
+
+#. module: pb_learn
+#. odoo-javascript
+#: code:addons/pb_learn/static/src/engine/runtime.js:0
+msgid "You can't open this screen, so this step plays on the practice copy."
+msgstr "Anda tidak dapat membuka layar ini. Langkah ini akan ditampilkan di versi latihan."
+
+#. module: pb_learn
+#. odoo-javascript
+#: code:addons/pb_learn/static/src/engine/runtime.js:0
+msgid "Opening practice: {name} — on the practice company, nothing real changes."
+msgstr "Membuka latihan {name}. Tindakan di perusahaan latihan tidak mengubah data asli."
+
+#. module: pb_learn
+#. odoo-javascript
+#: code:addons/pb_learn/static/src/engine/runtime.js:0
+msgid "Opening the walkthrough: {name}. You watch; nothing is pressed."
+msgstr "Membuka panduan {name}. Anda hanya menonton dan tidak ada tombol yang ditekan."
+
+#. module: pb_learn
+#. odoo-javascript
+#: code:addons/pb_learn/static/src/engine/runtime.js:0
+msgid "Play this step again"
+msgstr "Putar ulang langkah ini"
+
+#. module: pb_learn
+#. odoo-javascript
+#: code:addons/pb_learn/static/src/engine/runtime.js:0
+msgid "Retry"
+msgstr "Coba lagi"
+
+#. module: pb_learn
+#. odoo-javascript
+#: code:addons/pb_learn/static/src/engine/runtime.js:0
+msgid "Try again"
+msgstr "Coba lagi"
+
+#. module: pb_learn
+#. odoo-javascript
+#: code:addons/pb_learn/static/src/engine/runtime.js:0
+msgid "First time on {screen}?"
+msgstr "Baru pertama kali membuka {screen}?"
+
+#. module: pb_learn
+#. odoo-javascript
+#: code:addons/pb_learn/static/src/engine/runtime.js:0
+msgid "Explain this screen"
+msgstr "Jelaskan halaman ini"
+
+#. module: pb_learn
+#. odoo-javascript
+#: code:addons/pb_learn/static/src/engine/runtime.js:0
+msgid "Ask PayAI"
+msgstr "Tanya PayAI"
+
+#. module: pb_learn
+#. odoo-javascript
+#: code:addons/pb_learn/static/src/engine/runtime.js:0
+msgid "PayAI: help for this screen. Press ? on any screen."
+msgstr "PayAI membantu Anda di halaman ini. Tekan ? di halaman mana pun."
+
+#. module: pb_learn
+#: model:pb.sidebar.item,name:pb_learn.item_learn_journey
+msgid "Help"
+msgstr "Bantuan"
+
+#. module: pb_learn
+#. odoo-javascript
+#: code:addons/pb_learn/static/src/engine/runtime.js:0
+msgid "First time on"
+msgstr "Baru pertama kali membuka"
