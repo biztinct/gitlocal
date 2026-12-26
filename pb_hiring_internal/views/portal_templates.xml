@@ -90,6 +90,7 @@
   <!-- ============================================================= -->
   <template id="portal_my_jobs" name="Jobs inside the company">
     <t t-call="portal.portal_layout">
+      <t t-set="additional_title">Jobs inside the company</t>
       <div class="pbme pbhi">
         <t t-call="pb_hiring_internal.pbhi_toast"/>
         <t t-call="pb_me_portal.ess_hero">
@@ -246,6 +247,7 @@
   <!-- ============================================================= -->
   <template id="portal_my_team_moves" name="Moves in your team">
     <t t-call="portal.portal_layout">
+      <t t-set="additional_title">Moves in your team</t>
       <div class="pbme pbhi">
         <t t-call="pb_me_portal.ess_hero">
           <t t-set="hero_title">Moves in your team</t>

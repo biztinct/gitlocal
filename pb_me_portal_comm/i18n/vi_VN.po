@@ -1254,6 +1254,7 @@ msgstr "Câu trả lời đó không có sẵn."
 #. module: pb_me_portal_comm
 #. odoo-javascript
 #: code:addons/pb_me_portal_comm/static/src/wall/wall.js:0
+#: model_terms:ir.ui.view,arch_db:pb_me_portal_comm.employee_wall
 msgid "The wall"
 msgstr "Bảng tin"
 

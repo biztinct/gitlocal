@@ -419,3 +419,137 @@ msgstr "Kolom pribadi Anda"
 #: code:addons/pb_filter_kit/static/src/js/list_table.js:0
 msgid "Your own columns are gone: you now see the company's columns."
 msgstr "Kolom pribadi Anda dihapus: sekarang Anda melihat kolom perusahaan."
+
+#. module: pb_filter_kit
+#. odoo-javascript
+#: code:addons/pb_filter_kit/static/src/xml/filter_kit.xml:0
+msgid "Find a filter or a value…"
+msgstr "Cari filter atau nilai…"
+
+#. module: pb_filter_kit
+#. odoo-javascript
+#: code:addons/pb_filter_kit/static/src/xml/filter_kit.xml:0
+msgid "Find a filter or a value"
+msgstr "Cari filter atau nilai"
+
+#. module: pb_filter_kit
+#. odoo-javascript
+#: code:addons/pb_filter_kit/static/src/xml/filter_kit.xml:0
+msgid "Copy a link to this list"
+msgstr "Salin tautan ke daftar ini"
+
+#. module: pb_filter_kit
+#. odoo-javascript
+#: code:addons/pb_filter_kit/static/src/xml/filter_kit.xml:0
+msgid "Copies a link that opens this list filtered exactly like this"
+msgstr "Salin tautan untuk membuka daftar ini dengan filter yang sama"
+
+#. module: pb_filter_kit
+#. odoo-javascript
+#: code:addons/pb_filter_kit/static/src/xml/filter_kit.xml:0
+msgid "” here"
+msgstr "” di sini"
+
+#. module: pb_filter_kit
+#. odoo-javascript
+#: code:addons/pb_filter_kit/static/src/xml/filter_kit.xml:0
+msgid "Nothing matches “"
+msgstr "Tidak ada yang cocok dengan “"
+
+#. module: pb_filter_kit
+#. odoo-javascript
+#: code:addons/pb_filter_kit/static/src/xml/filter_kit.xml:0
+msgid "Try the name of a filter, like"
+msgstr "Coba nama filter, misalnya"
+
+#. module: pb_filter_kit
+#. odoo-javascript
+#: code:addons/pb_filter_kit/static/src/xml/filter_kit.xml:0
+msgid ", or a value such as a department."
+msgstr ", atau nilai seperti nama departemen."
+
+#. module: pb_filter_kit
+#. odoo-javascript
+#: code:addons/pb_filter_kit/static/src/xml/filter_kit.xml:0
+msgid ""
+"It may exist outside the filters that are on. Try the name of a filter, like"
+msgstr ""
+"Hasil mungkin tidak terlihat karena filter aktif. Coba nama filter, misalnya"
+
+#. module: pb_filter_kit
+#. odoo-javascript
+#: code:addons/pb_filter_kit/static/src/xml/filter_kit.xml:0
+msgid ", or clear some filters."
+msgstr ", atau hapus beberapa filter."
+
+#. module: pb_filter_kit
+#. odoo-javascript
+#: code:addons/pb_filter_kit/static/src/xml/filter_kit.xml:0
+msgid "Change the order"
+msgstr "Ubah urutan"
+
+#. module: pb_filter_kit
+#. odoo-javascript
+#: code:addons/pb_filter_kit/static/src/xml/filter_kit.xml:0
+msgid "Press / to search"
+msgstr "Tekan / untuk mencari"
+
+#. module: pb_filter_kit
+#. odoo-javascript
+#: code:addons/pb_filter_kit/static/src/xml/filter_kit.xml:0
+msgid "Search the list"
+msgstr "Cari dalam daftar"
+
+#. module: pb_filter_kit
+#. odoo-javascript
+#: code:addons/pb_filter_kit/static/src/xml/filter_kit.xml:0
+msgid "No match here."
+msgstr "Tidak ada yang cocok di sini."
+
+#. module: pb_filter_kit
+#. odoo-javascript
+#: code:addons/pb_filter_kit/static/src/js/filter_components.js:0
+msgid "More filters"
+msgstr "Filter lainnya"
+
+#. module: pb_filter_kit
+#. odoo-javascript
+#: code:addons/pb_filter_kit/static/src/js/filter_components.js:0
+msgid "All filters"
+msgstr "Semua filter"
+
+#. module: pb_filter_kit
+#. odoo-javascript
+#: code:addons/pb_filter_kit/static/src/js/filter_components.js:0
+msgid "Unpin: move it under More filters"
+msgstr "Lepas sematan dan pindahkan ke Filter lainnya"
+
+#. module: pb_filter_kit
+#. odoo-javascript
+#: code:addons/pb_filter_kit/static/src/js/filter_components.js:0
+msgid "Pin it to the top"
+msgstr "Sematkan di bagian atas"
+
+#. module: pb_filter_kit
+#. odoo-javascript
+#: code:addons/pb_filter_kit/static/src/js/filter_components.js:0
+msgid "Give the list the full width"
+msgstr "Tampilkan daftar selebar layar"
+
+#. module: pb_filter_kit
+#. odoo-javascript
+#: code:addons/pb_filter_kit/static/src/js/filter_components.js:0
+msgid "Show the filters"
+msgstr "Tampilkan filter"
+
+#. module: pb_filter_kit
+#. odoo-javascript
+#: code:addons/pb_filter_kit/static/src/js/filter_components.js:0
+msgid "Find in %s…"
+msgstr "Cari di %s…"
+
+#. module: pb_filter_kit
+#. odoo-javascript
+#: code:addons/pb_filter_kit/static/src/js/filter_components.js:0
+msgid "Remove %s"
+msgstr "Hapus %s"

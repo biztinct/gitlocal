@@ -41,4 +41,8 @@ class AttendanceReview(http.Controller):
             result = {'error': str(exc), 'code': getattr(exc, 'pb_code', '') or ''}
         except (TypeError, KeyError, ValueError, OverflowError):
             result = {'error': request.env._('Check the dates, shift and times, then try again.')}
+        if result.get('light'):
+            # Thousands of short lists: the space after every comma adds up.
+            return request.make_response(json.dumps(result, ensure_ascii=False, separators=(',', ':')), headers=[
+                ('Content-Type', 'application/json; charset=utf-8'), *PRIVATE.items()])
         return request.make_json_response(result, headers=PRIVATE)

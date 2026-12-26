@@ -3507,6 +3507,7 @@ msgstr ""
 #. odoo-javascript
 #: code:addons/pb_decision_room/static/src/js/decision_engine.js:0
 #: model:ir.model.fields,field_description:pb_decision_room.field_pb_decision_assumptions__revenue_target
+#: code:addons/pb_decision_room/static/src/xml/decision_room.xml:0
 msgid "Revenue target for the year"
 msgstr ""
 
@@ -5680,4 +5681,22 @@ msgstr ""
 #. odoo-javascript
 #: code:addons/pb_decision_room/static/src/xml/decision_room.xml:0
 msgid "·\n                roster read at"
+msgstr ""
+
+#. module: pb_decision_room
+#. odoo-javascript
+#: code:addons/pb_decision_room/static/src/js/decision_room.js:0
+msgid "Keep this plan for everyone"
+msgstr ""
+
+#. module: pb_decision_room
+#. odoo-javascript
+#: code:addons/pb_decision_room/static/src/js/decision_room.js:0
+msgid "Opens a printable page in a new tab"
+msgstr ""
+
+#. module: pb_decision_room
+#. odoo-javascript
+#: code:addons/pb_decision_room/static/src/js/decision_room.js:0
+msgid "Each square represents about %s people"
 msgstr ""

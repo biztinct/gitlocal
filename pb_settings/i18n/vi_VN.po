@@ -532,7 +532,7 @@ msgstr "Hỏi Payobook"
 #. odoo-javascript
 #: code:addons/pb_settings/static/src/js/workspace_settings.js:0
 msgid "Assessment and offers"
-msgstr "Đánh giá và thư mời"
+msgstr "Đánh giá và mời nhận việc"
 
 #. module: pb_settings
 #. odoo-javascript

@@ -144,8 +144,9 @@ class AccessStudio(models.AbstractModel):
             for row in self._studio_person_json(user, due_memberships, extra)['assignments']]
         requests = self.env['pb.access.studio.request'].sudo().search(domain + ([] if manage else [('requested_by', '=', self.env.uid)]), limit=100)
         history = self.env['pb.access.event'].sudo().search(domain + ([] if manage else [('user_id', '=', self.env.uid)]), limit=100)
-        return {'workspace': workspace, 'workspaces': [{'key': k, 'label': v} for k, v in WORKSPACES],
-            'focuses': [{'key': key, 'workspace': spec[1], 'label': spec[2], 'description': spec[4]}
+        return {'workspace': workspace, 'workspaces': [{'key': k, 'label': self.env._(v)} for k, v in WORKSPACES],
+            'focuses': [{'key': key, 'workspace': spec[1], 'label': self.env._(spec[2]),
+                         'description': self.env._(spec[4])}
                         for key, spec in FOCUSES.items() if focus and spec[0] == FOCUSES[focus][0]],
             'can_manage': manage, 'central_owner': self.can_manage(), 'company': self.env.company.name,
             'profiles': [self._studio_profile_json(p) for p in profiles], 'people': people, 'people_more': len(users) > 200,

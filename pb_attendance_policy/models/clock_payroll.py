@@ -219,6 +219,30 @@ class ClockPayroll(models.AbstractModel):
         end = pytz.utc.localize(shift.end_datetime).astimezone(tz)
         return start - timedelta(hours=before), end + timedelta(hours=after), end
 
+    @api.model
+    def _leave_after_midnight(self, shifts, last):
+        """Approved hours off after midnight of the last night shift. They are
+        asked for on the date after the period, and only say whether the
+        result of that shift still fits."""
+        nights = shifts.filtered(lambda s: s.date == last and s._pb_last_day() > last)
+        Leave = self.env['hr.leave'].sudo()
+        return Leave.search([
+            ('employee_id', 'in', nights.employee_id.ids), ('state', '=', 'validate'),
+            ('request_unit_hours', '=', True),
+            ('request_date_from', '=', last + timedelta(days=1))], order='id') if nights else Leave.browse()
+
+    @api.model
+    def _leave_misfit(self, shift, proof, leaves):
+        """The blocker of a saved result whose lateness does not know the leave
+        as it is approved now, or False. An open day is calculated again soon
+        ('stale'); a closed one keeps its result, so it must be reopened before
+        it can be paid ('leave_closed')."""
+        saved = shift._pb_leave_saved(proof)
+        near = any(saved) or any(lv.state == 'validate' and shift._pb_leave_on_shift(lv) for lv in leaves)
+        if not near or shift._pb_leave_now(proof.get('first')) == saved:
+            return False
+        return 'leave_closed' if shift._pb_day_closed() else 'stale'
+
     # ================================================================ facts
     @api.model
     def facts_many(self, employees, date_from, date_to, live=False):
@@ -258,6 +282,9 @@ class ClockPayroll(models.AbstractModel):
         leaves_by_emp = defaultdict(lambda: Leave.browse())
         for lv in leaves:
             leaves_by_emp[lv.employee_id.id] |= lv
+        after_midnight = defaultdict(lambda: Leave.browse())
+        for lv in self._leave_after_midnight(all_shifts, last):
+            after_midnight[lv.employee_id.id] |= lv
 
         Att = self.env['hr.attendance'].sudo()
         # TIMESHEETS S2: days HR marked as absent on the Exceptions tab. The
@@ -302,14 +329,12 @@ class ClockPayroll(models.AbstractModel):
                     proof = att._pb_policy_values() or {}
                     on_leave = any(lv.state == 'validate' and lv.request_date_from <= s.date <= lv.request_date_to
                                    for lv in leaves_by_emp.get(emp.id) or Leave.browse())
-                    if (on_leave or proof.get('leave_start')) and s._pb_leave_start_now() != proof.get('leave_start'):
-                        # The stored lateness does not know this leave. An open
-                        # day is calculated again soon; a closed one keeps its
-                        # result, so it must be reopened before it can be paid.
-                        if not s._pb_day_closed():
-                            blockers['stale'].add(s.date)
-                            continue
-                        blockers['leave_closed'].add(s.date)
+                    misfit = self._leave_misfit(s, proof, (leaves_by_emp.get(emp.id) or Leave.browse())
+                                                | (after_midnight.get(emp.id) or Leave.browse()))
+                    if misfit:
+                        blockers[misfit].add(s.date)
+                    if misfit == 'stale':
+                        continue
                     if on_leave:
                         day_used[s.date] += s._pb_day_used(proof)
                     if proof.get('overtime_review'):
@@ -582,6 +607,17 @@ class ClockPayroll(models.AbstractModel):
             shares = [(lv.id, str(day), self._half_day_share(lv, day)) for lv, day in whole if day in due]
             if shares:
                 data['half_day_shares'] = shares
+        # V5-B: a result that no longer fits the approved leave stops the pay
+        # figures. The leave behind it may be on the date after the period, so
+        # the stop itself is part of the fingerprint. Added only when there is one.
+        kept = shifts.filtered(lambda s: s.state == 'published' and first <= s.date <= last
+                               and s.pb_policy_id.state in ('active', 'retired') and s.pb_attendance_id.pb_policy_proof
+                               and s.pb_attendance_id.pb_policy_proof == s.pb_calculation_json)
+        near = leaves | self._leave_after_midnight(shifts.filtered(lambda s: s.state != 'cancelled'), last)
+        misfits = [(s.id, code) for s in kept
+                   for code in [self._leave_misfit(s, s.pb_attendance_id._pb_policy_values() or {}, near)] if code]
+        if misfits:
+            data['leave_misfits'] = misfits
         # TIMESHEETS S2: days HR marked as absent answer the "absence needs HR
         # review" question. Added only when there are some, so every existing
         # fingerprint stays exactly as it was.

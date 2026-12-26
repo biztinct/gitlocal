@@ -45,6 +45,7 @@
 
   <template id="portal_my_letters" name="Letters from HR">
     <t t-call="portal.portal_layout">
+      <t t-set="additional_title">Letters from HR</t>
       <div class="pbme pbc">
         <t t-call="pb_me_portal.ess_hero">
           <t t-set="hero_title">Letters from HR</t>

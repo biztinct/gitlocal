@@ -158,9 +158,21 @@ class PbMeExpense(models.AbstractModel):
     @api.model
     def categories(self, emp):
         """The chips of the new-claim form (D7): ``[{id, name, code, icon}]``."""
+        # Translate only the original product labels. Keep company edits.
+        def label(product):
+            name = product.name
+            if (name == "Travel Expense" and product == self.env.ref(
+                    "pb_trip_expense_bridge.product_travel_expense", raise_if_not_found=False)):
+                return self.env._("Travel expense")
+            if (name in ("Travel & Accommodation", "Travel & akomodasi") and
+                    product == self.env.ref("hr_expense.expense_product_travel_accommodation",
+                                             raise_if_not_found=False)):
+                return self.env._("Travel and accommodation")
+            return name
+
         return [{
             'id': p.id,
-            'name': p.name,
+            'name': label(p),
             'code': p.default_code or '',
             'icon': CATEGORY_ICONS.get((p.default_code or '').upper(), 'receipt'),
         } for p in self._category_products(emp)]

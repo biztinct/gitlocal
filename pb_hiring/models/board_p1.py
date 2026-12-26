@@ -680,6 +680,10 @@ class PbHiringBoardP1(models.AbstractModel):
         return format_datetime(self.env, value, tz=self.env.context.get('tz'), dt_format=pattern)
 
     def _source_label(self, source):
+        if source == 'Referral':
+            return _('Referral')
+        if source == 'Agency':
+            return _('Agency')
         if source == 'Careers page':
             return _('Careers page')
         return _('Manual entry / import') if source == 'Manual entry / import' else source
@@ -1167,14 +1171,14 @@ class PbHiringBoardP1(models.AbstractModel):
             box = {'text': _("Every opinion from round %s is in. Decide: the next round, or not this time.",
                              done[0].round_no or 1)}
             if can_recruit:
-                box.update({'verb': 'advance', 'label': _('Advance'),
+                box.update({'verb': 'advance', 'label': _('Advance to next stage'),
                             'payload': {'applicant_id': app.id}})
             return box
         box = {'text': _("Nothing is arranged yet. Arrange the next conversation, or advance them.")}
         if can_recruit:
             box.update({'verb': 'schedule_open', 'label': _('Arrange an interview'),
                         'payload': {'applicant_id': app.id},
-                        'secondary': {'verb': 'advance', 'label': _('Advance'),
+                        'secondary': {'verb': 'advance', 'label': _('Advance to next stage'),
                                       'payload': {'applicant_id': app.id}}})
         return box
 

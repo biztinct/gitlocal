@@ -35,6 +35,7 @@
   <!-- ============================================================= -->
   <template id="portal_my_tax" name="Tax details">
     <t t-call="portal.portal_layout">
+      <t t-set="additional_title">Tax details</t>
       <div class="pbme pbmd pbtx">
         <t t-call="pb_me_details.pbmd_toast"/>
         <t t-call="pb_me_portal.ess_hero">

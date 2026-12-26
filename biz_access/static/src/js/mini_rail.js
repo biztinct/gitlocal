@@ -106,6 +106,11 @@ export class PbMiniRail extends Component {
     railIcon(name, s = 14) { return railIcon(name, s); }
 
     /** ONE expression per sentence, so the spaces survive (R34). */
+    menuLabel(label) {
+        // Translate stock labels in the preview, keeping custom menu names intact.
+        return _t(label || "");
+    }
+
     title(item) {
         if (item.state === "on") { return _t("They can open this."); }
         if (item.state === "locked") {

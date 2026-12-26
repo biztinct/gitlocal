@@ -337,7 +337,7 @@ msgstr "Người mới vào làm trước"
 #. odoo-python
 #: code:addons/pb_people/models/pb_people.py:0
 msgid "No contract"
-msgstr "Không có hợp đồng"
+msgstr "Chưa có hợp đồng"
 
 #. module: pb_people
 #. odoo-python
@@ -514,7 +514,7 @@ msgstr "Bỏ một bộ lọc phía trên, hoặc bắt đầu lại từ tất 
 #. odoo-python
 #: code:addons/pb_people/models/pb_people.py:0
 msgid "Running"
-msgstr "Đang chạy"
+msgstr "Đang hiệu lực"
 
 #. module: pb_people
 #. odoo-javascript
@@ -659,3 +659,45 @@ msgstr "Thoát khỏi lựa chọn"
 #: code:addons/pb_people/static/src/xml/people.xml:0
 msgid "Select"
 msgstr "Chọn"
+
+#. module: pb_people
+#. odoo-python
+#: code:addons/pb_people/models/pb_people.py:0
+msgid "New"
+msgstr "Mới"
+
+#. module: pb_people
+#. odoo-python
+#: code:addons/pb_people/models/pb_people.py:0
+msgid "Draft"
+msgstr "Nháp"
+
+#. module: pb_people
+#. odoo-python
+#: code:addons/pb_people/models/pb_people.py:0
+msgid "Expired"
+msgstr "Đã hết hạn"
+
+#. module: pb_people
+#. odoo-python
+#: code:addons/pb_people/models/pb_people.py:0
+msgid "Unassigned"
+msgstr "Chưa phân bổ"
+
+#. module: pb_people
+#. odoo-javascript
+#: code:addons/pb_people/static/src/xml/people.xml:0
+msgid "Search name, job, department, email…"
+msgstr "Tìm theo tên, vị trí, phòng ban hoặc email…"
+
+#. module: pb_people
+#. odoo-javascript
+#: code:addons/pb_people/static/src/js/people.js:0
+msgid "No running contract"
+msgstr "Chưa có hợp đồng còn hiệu lực"
+
+#. module: pb_people
+#. odoo-javascript
+#: code:addons/pb_people/static/src/js/people.js:0
+msgid "No bank details"
+msgstr "Chưa có thông tin ngân hàng"

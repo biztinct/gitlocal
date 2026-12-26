@@ -123,6 +123,21 @@ class HrEmployee(models.Model):
                 'domain': domain, 'context': {'create': False},
                 'target': 'current'}
 
+    def _translate_workspace_labels(self, arch):
+        # The projected form includes buttons and labels from standard addons.
+        # Preserve custom wording and translations already provided by the view.
+        labels = {
+            'Monthly Hours', 'Contract Overview', 'Contract', 'Contracts',
+            'Payslip', 'Read a badge', 'RFID/Badge Number', 'Overtime Ruleset',
+            'There are no badges for this employee.',
+        }
+        for node in arch.iter('span', 'p', 'field', 'label', 'button'):
+            if node.get('string') in labels:
+                node.set('string', self.env._(node.get('string')))
+            text = (node.text or '').strip()
+            if text in labels:
+                node.text = node.text.replace(text, self.env._(text))
+
     @api.model
     def get_view(self, view_id=None, view_type='form', **options):
         result = super().get_view(view_id, view_type, **options)
@@ -144,6 +159,10 @@ class HrEmployee(models.Model):
                 excluded={name for name, field in self._fields.items()
                           if field.type in ('one2many', 'many2many')
                           and not self.env[field.comodel_name].has_access('read')})
+            if section in ('job', 'settings', 'resume'):
+                arch = etree.fromstring(result['arch'])
+                self._translate_workspace_labels(arch)
+                result['arch'] = etree.tostring(arch, encoding='unicode')
             if section == 'job':
                 arch = etree.fromstring(result['arch'])
                 for field in arch.xpath(".//section//field[@name='child_ids'][@widget='hr_org_chart']"):

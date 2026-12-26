@@ -1346,8 +1346,8 @@ class PbHiringForms(models.AbstractModel):
     @api.model
     def _answers(self, app, can_recruit):
         """Every question of the form they answered, in its order, with the
-        English label a recruiter reads."""
-        form = app.pb_form_id.sudo().with_context(lang='en_US', active_test=False)
+        reader's language. Free text and stored answers stay as submitted."""
+        form = app.pb_form_id.sudo().with_context(active_test=False)
         answers = app.pb_form_answers if isinstance(app.pb_form_answers, dict) else {}
         if not form and not answers:
             return []
@@ -1359,7 +1359,17 @@ class PbHiringForms(models.AbstractModel):
             by_key.setdefault(d['pb_form_key'], []).append(
                 {'id': d['id'], 'name': d['name'] or '', 'url': '/web/content/%s' % d['id']})
         out, seen = [], set()
-        rows = [(f.key, f.label, f.widget, f.kind) for f in form.field_ids.sorted('sequence')]
+        fields = form.field_ids.sorted('sequence')
+        rows = [(f.key, f.label, f.widget, f.kind) for f in fields]
+        # Choice values are saved in English. Match the form's option positions,
+        # just as the public form does. Keep unknown or retired values intact.
+        choices = {}
+        if self.env.lang != 'en_US':
+            for field in fields.filtered(lambda f: f.widget in ('choice', 'multi')):
+                original = (field.with_context(lang='en_US').options or '').splitlines()
+                local = (field.options or '').splitlines()
+                if len(original) == len(local) and all(s.strip() for s in original + local):
+                    choices[field.key] = dict(zip(original, local))
         rows += [(k, k.replace('q_', '').replace('_', ' ').capitalize(), '', '')
                  for k in answers if k not in {r[0] for r in rows}]
         for key, label, widget, kind in rows:
@@ -1379,12 +1389,15 @@ class PbHiringForms(models.AbstractModel):
                 if not can_recruit and val.get('files'):
                     item['value'] = _('A file was sent (recruiters can open it)')
             elif isinstance(val, list):
-                item['value'] = ', '.join(str(v) for v in val)
+                options = choices.get(key, {})
+                item['value'] = ', '.join(options.get(str(v), str(v)) for v in val)
+            elif widget == 'choice' and isinstance(val, str):
+                item['value'] = choices.get(key, {}).get(val, val)
             elif kind == 'country' or widget == 'country':
                 item['value'] = self.env['res.country'].sudo().browse(as_id(val)).exists().name or ''
             elif val is True:
                 item['value'] = _('Yes')
-            elif val in ('yes', 'no'):
+            elif widget == 'yes_no' and val in ('yes', 'no'):
                 item['value'] = _('Yes') if val == 'yes' else _('No')
             elif isinstance(val, float):
                 item['value'] = ('%g' % val)

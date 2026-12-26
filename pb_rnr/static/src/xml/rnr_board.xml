@@ -103,7 +103,7 @@
           <!-- ================= the shared filter panel =================
                pb_filter_kit: views, search, the left panel with counts,
                chips. The stories are its slot, one page at a time. -->
-          <PbFilterLayout kit="kit" searchPlaceholder="'Find a person or something they did'">
+          <PbFilterLayout kit="kit" searchPlaceholder.translate="Find a person or something they did">
             <div t-if="visibleRows.length" class="rnr-list">
               <div t-foreach="visibleRows" t-as="pr" t-key="pr.id"
                    t-attf-class="rnr-row rnr-row--{{pr.color}}">

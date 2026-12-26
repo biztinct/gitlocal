@@ -84,11 +84,10 @@
             <div>
               <b>Contracts are not being raised by themselves yet</b>
               <p>
-                <t t-esc="state.wouldRaise === 0
-                          ? 'No contract is inside its two-month window tonight, so nothing would be raised. This screen tracks contracts with an end date, plus interns and contractors. An administrator can switch the nightly step on whenever it suits.'
-                          : (state.wouldRaise === 1
-                             ? 'One contract is inside its two-month window. This screen tracks contracts with an end date, plus interns and contractors. Nothing happens automatically until an administrator switches the nightly step on — until then, press Run today\'s steps or raise it from a card below.'
-                             : state.wouldRaise + ' contracts are inside their two-month window. This screen tracks contracts with an end date, plus interns and contractors. Nothing happens automatically until an administrator switches the nightly step on — until then, press Run today\'s steps or raise them from the cards below.')"/>
+                <t t-if="state.wouldRaise === 0">No contract is due for review in the next two months.</t>
+                <t t-elif="state.wouldRaise === 1">One contract is due for review in the next two months.</t>
+                <t t-else=""><t t-esc="state.wouldRaise"/> <span>contracts are due for review in the next two months.</span></t>
+                <span>This list covers fixed-term contracts, interns and contractors. An administrator can turn on nightly reviews. Until then, run today's steps or start a review from a card.</span>
               </p>
             </div>
           </div>
@@ -110,7 +109,7 @@
           <div data-coach="cl-steps">
           <t t-call="pb_import_kit.QuietSteps">
             <t t-set="qSteps" t-value="steps"/>
-            <t t-set="qStepsLabel" t-value="'Where every contract is'"/>
+            <t t-set="qStepsLabel">Where every contract is</t>
             <t t-set="qStepPick" t-value="(k) =&gt; this.pickStep(k)"/>
           </t>
           </div>
@@ -141,7 +140,7 @@
                the applied filters as chips. The cards are its slot, a page at
                a time from the server. -->
           <PbFilterLayout t-else="" kit="kit" coach="'cl-filters'"
-                          searchPlaceholder="'Search by name, job, team or contract…'">
+                          searchPlaceholder.translate="Search by name, job, team or contract…">
 
           <!-- ======================= the contracts ======================= -->
           <div t-if="state.rows.length" class="ctl-grid" data-coach="cl-list">

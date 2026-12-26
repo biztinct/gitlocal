@@ -27,6 +27,7 @@
 
   <template id="portal_company_form" name="My details: change company details">
     <t t-call="portal.portal_layout">
+      <t t-set="additional_title">Change company details</t>
       <div class="pbme pbmd">
         <t t-call="pb_me_portal.ess_hero">
           <t t-set="hero_title">Change company details</t>

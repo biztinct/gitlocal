@@ -36,7 +36,7 @@
     <span class="pbtr-fixcount" title="The same list as the Exceptions tab" t-att-aria-busy="state.data.fix === null ? 'true' : 'false'"><b t-esc="state.data.fix === null ? '…' : (state.data.fix === false ? '–' : state.data.fix)"/> to fix</span>
     <span t-if="state.data.ot_wait" class="pbtr-warning"><b t-esc="state.data.ot_wait"/> <t t-if="state.data.ot_wait === 1">day with overtime to approve</t><t t-else="">days with overtime to approve</t></span>
   </div>
-  <PbFilterLayout kit="kit" searchPlaceholder="'Search name, employee code or department…'">
+  <PbFilterLayout kit="kit" searchPlaceholder.translate="Search name, employee code or department…">
     <t t-set-slot="toolbar">
       <select class="pbtr-select" aria-label="Attendance view" t-att-value="state.focus" t-on-change="setFocus"><option value="all">All employees</option><option value="entries">With entries</option><option value="review">Needs review</option><option value="excess">Over the limit (estimate)</option></select>
     </t>

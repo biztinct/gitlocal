@@ -23,8 +23,20 @@ msgstr "%s sudah cuti pada hari ini."
 #. module: pb_me_attendance_review
 #. odoo-python
 #: code:addons/pb_me_attendance_review/review.py:0
+msgid "%s does not have enough hours of this kind left. Choose less time or another kind."
+msgstr "Sisa jam cuti jenis ini untuk %s tidak cukup. Pilih waktu yang lebih singkat atau jenis lain."
+
+#. module: pb_me_attendance_review
+#. odoo-python
+#: code:addons/pb_me_attendance_review/review.py:0
 msgid "%s does not have enough leave of this kind left. Choose less time or another kind."
 msgstr "%s tidak memiliki sisa cuti yang cukup. Pilih waktu yang lebih sedikit atau jenis yang lain."
+
+#. module: pb_me_attendance_review
+#. odoo-python
+#: code:addons/pb_me_attendance_review/review.py:0
+msgid "%s has no hours left of this kind. Choose another kind."
+msgstr "%s tidak punya sisa jam untuk jenis cuti ini. Pilih jenis lain."
 
 #. module: pb_me_attendance_review
 #. odoo-python

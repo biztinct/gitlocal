@@ -264,7 +264,7 @@
                 <button class="pboc-btn outline sm icon" title="Collapse to the top two levels (C)" t-on-click="() => this.collapseAll()"><t t-out="icon('shrink')"/></button>
                 <span class="pboc-cw" data-coach="oc-time">
                   <button t-att-class="'pboc-btn outline sm pboc-timebtn' + (state.asOf ? ' on' : '')" t-att-disabled="state.plan ? 'disabled' : false"
-                          t-att-title="state.plan ? 'Leave planning mode to use the time machine' : 'See the chart as at another date'"
+                          t-att-title="dateHint"
                           t-on-click="() => this.toggleTime()">
                     <span t-if="state.timeBusy" class="pboc-mini-spin"/><t t-else="" t-out="icon('history', 15)"/> <t t-esc="timeLabel"/>
                   </button>

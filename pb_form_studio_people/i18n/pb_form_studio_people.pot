@@ -412,6 +412,7 @@ msgstr ""
 #. module: pb_form_studio_people
 #. odoo-python
 #: code:addons/pb_form_studio_people/models/form_studio.py:0
+#: code:addons/pb_form_studio_people/models/premium_section.py:0
 msgid "Profile"
 msgstr ""
 
@@ -846,4 +847,448 @@ msgstr ""
 #. odoo-python
 #: code:addons/pb_form_studio_people/models/standard_fields.py:0
 msgid "Its old section was replaced by the insurance and tax summary Vietnam staff see, so it would not be drawn. The insurance details the files read are on the side panel."
+msgstr ""
+
+#. module: pb_form_studio_people
+#. odoo-python
+#: code:addons/pb_form_studio_people/models/premium_section.py:0
+msgid "Role & organisation"
+msgstr ""
+
+#. module: pb_form_studio_people
+#. odoo-python
+#: code:addons/pb_form_studio_people/models/premium_section.py:0
+msgid "Reporting & workplace"
+msgstr ""
+
+#. module: pb_form_studio_people
+#. odoo-python
+#: code:addons/pb_form_studio_people/models/premium_section.py:0
+msgid "Work contacts"
+msgstr ""
+
+#. module: pb_form_studio_people
+#. odoo-python
+#: code:addons/pb_form_studio_people/models/premium_section.py:0
+msgid "Hours & leave"
+msgstr ""
+
+#. module: pb_form_studio_people
+#. odoo-python
+#: code:addons/pb_form_studio_people/models/premium_section.py:0
+msgid "Attendance policy"
+msgstr ""
+
+#. module: pb_form_studio_people
+#. odoo-python
+#: code:addons/pb_form_studio_people/models/premium_section.py:0
+msgid "Usual work location"
+msgstr ""
+
+#. module: pb_form_studio_people
+#. odoo-python
+#: code:addons/pb_form_studio_people/models/premium_section.py:0
+msgid "Key dates"
+msgstr ""
+
+#. module: pb_form_studio_people
+#. odoo-python
+#: code:addons/pb_form_studio_people/models/premium_section.py:0
+msgid "Approvers"
+msgstr ""
+
+#. module: pb_form_studio_people
+#. odoo-python
+#: code:addons/pb_form_studio_people/models/premium_section.py:0
+msgid "Work eligibility"
+msgstr ""
+
+#. module: pb_form_studio_people
+#. odoo-python
+#: code:addons/pb_form_studio_people/models/premium_section.py:0
+msgid "Departure"
+msgstr ""
+
+#. module: pb_form_studio_people
+#. odoo-python
+#: code:addons/pb_form_studio_people/models/premium_section.py:0
+msgid "Notes"
+msgstr ""
+
+#. module: pb_form_studio_people
+#. odoo-python
+#: code:addons/pb_form_studio_people/models/premium_section.py:0
+msgid "Identity"
+msgstr ""
+
+#. module: pb_form_studio_people
+#. odoo-python
+#: code:addons/pb_form_studio_people/models/premium_section.py:0
+msgid "Personal contact"
+msgstr ""
+
+#. module: pb_form_studio_people
+#. odoo-python
+#: code:addons/pb_form_studio_people/models/premium_section.py:0
+msgid "ID papers & work permits"
+msgstr ""
+
+#. module: pb_form_studio_people
+#. odoo-python
+#: code:addons/pb_form_studio_people/models/premium_section.py:0
+msgid "Family"
+msgstr ""
+
+#. module: pb_form_studio_people
+#. odoo-python
+#: code:addons/pb_form_studio_people/models/premium_section.py:0
+msgid "Emergency contact"
+msgstr ""
+
+#. module: pb_form_studio_people
+#. odoo-python
+#: code:addons/pb_form_studio_people/models/premium_section.py:0
+msgid "Education"
+msgstr ""
+
+#. module: pb_form_studio_people
+#. odoo-python
+#: code:addons/pb_form_studio_people/models/premium_section.py:0
+msgid "Pay setup"
+msgstr ""
+
+#. module: pb_form_studio_people
+#. odoo-python
+#: code:addons/pb_form_studio_people/models/premium_section.py:0
+msgid "Payroll settings"
+msgstr ""
+
+#. module: pb_form_studio_people
+#. odoo-python
+#: code:addons/pb_form_studio_people/models/premium_section.py:0
+msgid "Indonesia tax & insurance"
+msgstr ""
+
+#. module: pb_form_studio_people
+#. odoo-python
+#: code:addons/pb_form_studio_people/models/premium_section.py:0
+msgid "India tax & insurance"
+msgstr ""
+
+#. module: pb_form_studio_people
+#. odoo-python
+#: code:addons/pb_form_studio_people/models/premium_section.py:0
+msgid "Singapore tax"
+msgstr ""
+
+#. module: pb_form_studio_people
+#. odoo-python
+#: code:addons/pb_form_studio_people/models/premium_section.py:0
+msgid "Vietnam insurance policy"
+msgstr ""
+
+#. module: pb_form_studio_people
+#. odoo-python
+#: code:addons/pb_form_studio_people/models/premium_section.py:0
+msgid "Current payroll settings"
+msgstr ""
+
+#. module: pb_form_studio_people
+#. odoo-python
+#: code:addons/pb_form_studio_people/models/premium_section.py:0
+msgid "Vietnam insurance contributions"
+msgstr ""
+
+#. module: pb_form_studio_people
+#. odoo-python
+#: code:addons/pb_form_studio_people/models/premium_section.py:0
+msgid "Vietnam tax"
+msgstr ""
+
+#. module: pb_form_studio_people
+#. odoo-python
+#: code:addons/pb_form_studio_people/models/premium_section.py:0
+msgid "Payroll facts"
+msgstr ""
+
+#. module: pb_form_studio_people
+#. odoo-python
+#: code:addons/pb_form_studio_people/models/premium_section.py:0
+msgid "ID & licence files"
+msgstr ""
+
+#. module: pb_form_studio_people
+#. odoo-python
+#: code:addons/pb_form_studio_people/models/premium_section.py:0
+msgid "Access & attendance"
+msgstr ""
+
+#. module: pb_form_studio_people
+#. odoo-python
+#: code:addons/pb_form_studio_people/models/premium_section.py:0
+msgid "Presence"
+msgstr ""
+
+#. module: pb_form_studio_people
+#. odoo-python
+#: code:addons/pb_form_studio_people/models/premium_section.py:0
+msgid "Organisation chart"
+msgstr ""
+
+#. module: pb_form_studio_people
+#. odoo-python
+#: code:addons/pb_form_studio_people/models/premium_section.py:0
+msgid "Experience"
+msgstr ""
+
+#. module: pb_form_studio_people
+#. odoo-python
+#: code:addons/pb_form_studio_people/models/premium_section.py:0
+msgid "Skills"
+msgstr ""
+
+#. module: pb_form_studio_people
+#. odoo-python
+#: code:addons/pb_form_studio_people/models/premium_section.py:0
+msgid "Certifications"
+msgstr ""
+
+#. module: pb_form_studio_people
+#. odoo-python
+#: code:addons/pb_form_studio_people/models/premium_section.py:0
+msgid "Badges"
+msgstr ""
+
+#. module: pb_form_studio_people
+#. odoo-python
+#: code:addons/pb_form_studio_people/models/premium_section.py:0
+msgid "Résumé file"
+msgstr ""
+
+#. module: pb_form_studio_people
+#. odoo-python
+#: code:addons/pb_form_studio_people/models/premium_section.py:0
+msgid "Bank accounts"
+msgstr ""
+
+#. module: pb_form_studio_people
+#. odoo-python
+#: code:addons/pb_form_studio_people/models/premium_section.py:0
+msgid "Account holder notice"
+msgstr ""
+
+#. module: pb_form_studio_people
+#. odoo-python
+#: code:addons/pb_form_studio_people/models/premium_section.py:0
+msgid "Tax dependants"
+msgstr ""
+
+#. module: pb_form_studio_people
+#. odoo-python
+#: code:addons/pb_form_studio_people/models/premium_section.py:0
+msgid "Tax requests"
+msgstr ""
+
+#. module: pb_form_studio_people
+#. odoo-python
+#: code:addons/pb_form_studio_people/models/premium_section.py:0
+msgid "Employment records"
+msgstr ""
+
+#. module: pb_form_studio_people
+#. odoo-python
+#: code:addons/pb_form_studio_people/models/premium_section.py:0
+msgid "History & reports"
+msgstr ""
+
+#. module: pb_form_studio_people
+#. odoo-python
+#: code:addons/pb_form_studio_people/models/premium_section.py:0
+msgid "Attendance badge"
+msgstr ""
+
+#. module: pb_form_studio_people
+#. odoo-python
+#: code:addons/pb_form_studio_people/models/premium_section.py:0
+msgid "Employment templates"
+msgstr ""
+
+#. module: pb_form_studio_people
+#. odoo-python
+#: code:addons/pb_form_studio_people/models/premium_section.py:0
+msgid ""
+"This only changes who can be chosen. Access and existing assignments stay "
+"the same."
+msgstr ""
+
+#. module: pb_form_studio_people
+#. odoo-javascript
+#: code:addons/pb_form_studio_people/static/src/xml/employee_workspace.xml:0
+msgid "Job & organisation"
+msgstr ""
+
+#. module: pb_form_studio_people
+#. odoo-javascript
+#: code:addons/pb_form_studio_people/static/src/xml/employee_workspace.xml:0
+msgid "Personal details"
+msgstr ""
+
+#. module: pb_form_studio_people
+#. odoo-javascript
+#: code:addons/pb_form_studio_people/static/src/xml/employee_workspace.xml:0
+msgid "Pay & tax details"
+msgstr ""
+
+#. module: pb_form_studio_people
+#. odoo-javascript
+#: code:addons/pb_form_studio_people/static/src/xml/employee_workspace.xml:0
+msgid "Experience & skills"
+msgstr ""
+
+#. module: pb_form_studio_people
+#. odoo-javascript
+#: code:addons/pb_form_studio_people/static/src/xml/employee_workspace.xml:0
+msgid "Employee settings"
+msgstr ""
+
+#. module: pb_form_studio_people
+#. odoo-javascript
+#: code:addons/pb_form_studio_people/static/src/xml/employee_workspace.xml:0
+msgid "Additional document files"
+msgstr ""
+
+#. module: pb_form_studio_people
+#. odoo-javascript
+#: code:addons/pb_form_studio_people/static/src/xml/employee_workspace.xml:0
+msgid "Employee workspace"
+msgstr ""
+
+#. module: pb_form_studio_people
+#. odoo-javascript
+#: code:addons/pb_form_studio_people/static/src/xml/employee_workspace.xml:0
+msgid "Open in org chart"
+msgstr ""
+
+#. module: pb_form_studio_people
+#. odoo-javascript
+#: code:addons/pb_form_studio_people/static/src/xml/employee_workspace.xml:0
+msgid "There are no resume lines on this employee."
+msgstr ""
+
+#. module: pb_form_studio_people
+#. odoo-javascript
+#. odoo-python
+#: code:addons/pb_form_studio_people/static/src/xml/employee_workspace.xml:0
+#: code:addons/pb_form_studio_people/models/premium_section.py:0
+msgid "There are no badges for this employee."
+msgstr ""
+
+#. module: pb_form_studio_people
+#. odoo-javascript
+#: code:addons/pb_form_studio_people/static/src/xml/employee_workspace.xml:0
+msgid "Skills & Certifications"
+msgstr ""
+
+#. module: pb_form_studio_people
+#. odoo-javascript
+#. odoo-python
+#: code:addons/pb_form_studio_people/static/src/xml/employee_workspace.xml:0
+#: code:addons/pb_form_studio_people/models/premium_section.py:0
+msgid "Read a badge"
+msgstr ""
+
+#. module: pb_form_studio_people
+#. odoo-javascript
+#. odoo-python
+#: code:addons/pb_form_studio_people/static/src/xml/employee_workspace.xml:0
+#: code:addons/pb_form_studio_people/models/premium_section.py:0
+msgid "Monthly Hours"
+msgstr ""
+
+#. module: pb_form_studio_people
+#. odoo-javascript
+#. odoo-python
+#: code:addons/pb_form_studio_people/static/src/xml/employee_workspace.xml:0
+#: code:addons/pb_form_studio_people/models/premium_section.py:0
+msgid "Payslip"
+msgstr ""
+
+#. module: pb_form_studio_people
+#. odoo-javascript
+#. odoo-python
+#: code:addons/pb_form_studio_people/static/src/xml/employee_workspace.xml:0
+#: code:addons/pb_form_studio_people/models/premium_section.py:0
+msgid "Contracts"
+msgstr ""
+
+#. module: pb_form_studio_people
+#. odoo-javascript
+#: code:addons/pb_form_studio_people/static/src/xml/employee_workspace.xml:0
+msgid "Reporting line"
+msgstr ""
+
+#. module: pb_form_studio_people
+#. odoo-javascript
+#: code:addons/pb_form_studio_people/static/src/xml/premium_org_chart.xml:0
+msgid "This employee"
+msgstr ""
+
+#. module: pb_form_studio_people
+#. odoo-javascript
+#: code:addons/pb_form_studio_people/static/src/xml/premium_org_chart.xml:0
+msgid "No manager or direct reports recorded."
+msgstr ""
+
+#. module: pb_form_studio_people
+#. odoo-javascript
+#: code:addons/pb_form_studio_people/static/src/xml/premium_org_chart.xml:0
+msgid "Direct and indirect reports"
+msgstr ""
+
+#. module: pb_form_studio_people
+#. odoo-javascript
+#: code:addons/pb_form_studio_people/static/src/xml/premium_org_chart.xml:0
+msgid "Browse direct reports"
+msgstr ""
+
+#. module: pb_form_studio_people
+#. odoo-javascript
+#: code:addons/pb_form_studio_people/static/src/xml/premium_org_chart.xml:0
+msgid "Previous"
+msgstr ""
+
+#. module: pb_form_studio_people
+#. odoo-javascript
+#: code:addons/pb_form_studio_people/static/src/xml/premium_org_chart.xml:0
+msgid "Next"
+msgstr ""
+
+#. module: pb_form_studio_people
+#. odoo-python
+#: code:addons/pb_form_studio_people/models/premium_section.py:0
+msgid "Record actions"
+msgstr ""
+
+#. module: pb_form_studio_people
+#. odoo-python
+#: code:addons/pb_form_studio_people/models/premium_section.py:0
+msgid "Contract Overview"
+msgstr ""
+
+#. module: pb_form_studio_people
+#. odoo-python
+#: code:addons/pb_form_studio_people/models/premium_section.py:0
+msgid "Contract"
+msgstr ""
+
+#. module: pb_form_studio_people
+#. odoo-python
+#: code:addons/pb_form_studio_people/models/premium_section.py:0
+msgid "RFID/Badge Number"
+msgstr ""
+
+#. module: pb_form_studio_people
+#. odoo-python
+#: code:addons/pb_form_studio_people/models/premium_section.py:0
+msgid "Overtime Ruleset"
 msgstr ""

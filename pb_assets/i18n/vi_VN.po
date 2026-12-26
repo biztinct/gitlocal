@@ -382,7 +382,7 @@ msgstr "Bỏ bớt một bộ lọc ở trên, hoặc bắt đầu lại từ to
 #. odoo-javascript
 #: code:addons/pb_assets/static/src/xml/assets_board.xml:0
 msgid "Search by code, name, serial or person…"
-msgstr "Tìm theo mã, tên, số sê-ri hoặc người giữ…"
+msgstr "Tìm theo mã, tên, số sê-ri hoặc người sử dụng…"
 
 #. module: pb_assets
 #. odoo-javascript
@@ -1856,3 +1856,15 @@ msgstr "“%s” sẽ không hoạt động như một mã danh mục. Sử dụ
 #: code:addons/pb_assets/static/src/xml/assets_board.xml:0
 msgid "→ today"
 msgstr "→ hôm nay"
+
+#. module: pb_assets
+#. odoo-javascript
+#: code:addons/pb_assets/static/src/js/assets_board.js:0
+msgid "The items this list shows, every page of them, as a spreadsheet"
+msgstr "Tải bảng tính gồm tất cả các trang của danh sách này"
+
+#. module: pb_assets
+#. odoo-javascript
+#: code:addons/pb_assets/static/src/js/assets_board.js:0
+msgid "Everything on the register, as a spreadsheet"
+msgstr "Tải bảng tính gồm toàn bộ tài sản"

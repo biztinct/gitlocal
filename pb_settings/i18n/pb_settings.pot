@@ -6112,6 +6112,7 @@ msgstr ""
 #. module: pb_settings
 #. odoo-javascript
 #: code:addons/pb_settings/static/src/xml/settings_inplace.xml:0
+#: code:addons/pb_settings/static/src/js/settings_studio.js:0
 msgid "Full screen"
 msgstr ""
 

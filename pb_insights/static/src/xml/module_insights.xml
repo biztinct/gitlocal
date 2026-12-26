@@ -25,7 +25,7 @@
                 t-att-class="{ 'is-on': state.tab === tab }"
                 t-att-aria-current="state.tab === tab ? 'page' : false"
                 t-on-click="() => this.selectTab(tab)"
-                t-esc="tab.charAt(0).toUpperCase() + tab.slice(1)"/>
+                t-esc="tabLabel(tab)"/>
         <button t-foreach="subTabs" t-as="sub" t-key="sub.key"
                 t-att-class="{ 'is-on': state.tab === sub.key }"
                 t-att-aria-current="state.tab === sub.key ? 'page' : false"
@@ -71,7 +71,7 @@
             </label>
             <label>By
               <select aria-label="Break down by" t-on-change="(ev) => this.changeDimension(ev)" t-att-value="state.dimension">
-                <option t-foreach="dimensions" t-as="dim" t-key="dim" t-att-value="dim" t-esc="dim.charAt(0).toUpperCase() + dim.slice(1)"/>
+                <option t-foreach="dimensions" t-as="dim" t-key="dim" t-att-value="dim" t-esc="dimensionLabel(dim)"/>
               </select>
             </label>
             <label t-if="selectedMeasure and selectedMeasure.has_time">Over
@@ -125,7 +125,7 @@
           <button t-foreach="visibleReports" t-as="report" t-key="report.area + ':' + report.xmlid"
                   class="pbmi-report" t-on-click="() => this.openReport(report)">
             <span class="pbmi-report__icon"><t t-out="icon('fileText', 18)"/></span>
-            <span><b t-esc="report.label"/><small t-if="isCatalogue" t-esc="report.area.charAt(0).toUpperCase() + report.area.slice(1)"/></span>
+            <span><b t-esc="report.label"/><small t-if="isCatalogue" t-esc="areaLabel(report.area)"/></span>
             <t t-out="icon('arrowRight', 15)"/>
           </button>
         </div>

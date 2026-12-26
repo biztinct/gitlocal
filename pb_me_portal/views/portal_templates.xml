@@ -26,6 +26,7 @@
     </xpath>
     <xpath expr="//t[@t-set='my_details']" position="after">
       <t t-set="no_breadcrumbs" t-value="no_breadcrumbs or bool(pbme_home or pbme_admin)"/>
+      <t t-set="additional_title">My Portal</t>
     </xpath>
     <xpath expr="//div[hasclass('o_portal_my_home')]" position="attributes">
       <attribute name="t-att-class">' '.join(c for c in ('o_portal_my_home', (pbme_home or pbme_admin or pbme_more) and 'pbme-home', pbme_more and 'pbme-more', pbme_admin and not pbme_more and 'pbme-admin', pbme_employee_only and 'pbme-employee') if c)</attribute>

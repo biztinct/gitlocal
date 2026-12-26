@@ -94,3 +94,67 @@ msgstr "berakhir besok"
 #: model_terms:ir.ui.view,arch_db:pb_probation.portal_journey_probation_card
 msgid "no date set"
 msgstr "tidak ada tanggal yang ditetapkan"
+
+#. module: pb_probation
+#. odoo-python
+#: code:addons/pb_probation/models/hr_employee.py:0
+msgid "In probation"
+msgstr "Dalam masa percobaan"
+
+#. module: pb_probation
+#. odoo-python
+#: code:addons/pb_probation/models/hr_employee.py:0
+msgid "Passed"
+msgstr "Lulus masa percobaan"
+
+#. module: pb_probation
+#. odoo-python
+#: code:addons/pb_probation/models/hr_employee.py:0
+msgid "Extended"
+msgstr "Masa percobaan diperpanjang"
+
+#. module: pb_probation
+#. odoo-python
+#: code:addons/pb_probation/models/hr_employee.py:0
+msgid "Not passed"
+msgstr "Tidak lulus masa percobaan"
+
+#. module: pb_probation
+#. odoo-python
+#: code:addons/pb_probation/models/hr_employee.py:0
+msgid "Not applicable"
+msgstr "Tidak berlaku"
+
+#. module: pb_probation
+#. odoo-python
+#: code:addons/pb_probation/controllers/portal.py:0
+msgid ""
+"Near the end, your manager will ask a few colleagues how it has gone, and "
+"then sit down with you. Nothing is decided before that conversation."
+msgstr ""
+"Menjelang akhir masa percobaan, atasan akan meminta masukan beberapa rekan "
+"lalu berdiskusi dengan Anda sebelum mengambil keputusan."
+
+#. module: pb_probation
+#. odoo-python
+#: code:addons/pb_probation/controllers/portal.py:0
+msgid ""
+"Your probation period was extended so that you have a fair run at the things"
+" your manager talked to you about. There will be another review before the "
+"new date."
+msgstr ""
+"Masa percobaan Anda diperpanjang agar Anda punya waktu untuk memperbaiki hal"
+" yang dibahas dengan atasan. Ada penilaian lagi sebelum tanggal akhir yang "
+"baru."
+
+#. module: pb_probation
+#. odoo-python
+#: code:addons/pb_probation/controllers/portal.py:0
+msgid "Nothing more to do — your employment is confirmed."
+msgstr "Anda telah resmi diterima. Tidak ada lagi yang perlu Anda lakukan."
+
+#. module: pb_probation
+#. odoo-python
+#: code:addons/pb_probation/controllers/portal.py:0
+msgid "Your HR contact will go through what happens next with you."
+msgstr "Tim HR akan menjelaskan langkah selanjutnya kepada Anda."

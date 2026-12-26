@@ -1190,9 +1190,11 @@ msgstr "Payobook · Đồng bộ hóa"
 
 #. module: pb_import_advanced
 #. odoo-javascript
+#. odoo-python
 #: code:addons/pb_import_advanced/static/src/xml/formula_wizard.xml:0
+#: code:addons/pb_import_advanced/models/formula_wizard.py:0
 msgid "Payroll structure"
-msgstr "Cơ cấu tiền lương"
+msgstr "Cơ cấu lương"
 
 #. module: pb_import_advanced
 #. odoo-javascript
@@ -2501,3 +2503,21 @@ msgstr "Đang lấy dữ liệu tháng trước…"
 #: code:addons/pb_import_advanced/static/src/js/connector_cockpit.js:0
 msgid "Updating records…"
 msgstr "Đang cập nhật hồ sơ…"
+
+#. module: pb_import_advanced
+#. odoo-python
+#: code:addons/pb_import_advanced/models/formula_wizard.py:0
+msgid "Salary rules"
+msgstr "Quy tắc lương"
+
+#. module: pb_import_advanced
+#. odoo-python
+#: code:addons/pb_import_advanced/models/formula_wizard.py:0
+msgid "JSON file"
+msgstr "Tệp JSON"
+
+#. module: pb_import_advanced
+#. odoo-python
+#: code:addons/pb_import_advanced/models/formula_wizard.py:0
+msgid "Excel file"
+msgstr "Tệp Excel"
