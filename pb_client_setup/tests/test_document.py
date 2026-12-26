@@ -277,6 +277,9 @@ class TestDocument(TransactionCase):
         self.assertEqual(review[0]['kind'], 'draft')
         self.assertEqual(self.doc()['lines'][0]['proof'][0]['quote'], text)
         self.assertEqual(self.doc()['lines'][0]['number'], preview['number'])
+        # An accepted document proposal is not a confirmed calendar answer.
+        dates = self.env.ref('pb_client_setup.q_py_04').with_company(self.company)._pack()
+        self.assertNotIn('PY-02', dates._answers(self.company))
         with self.assertRaises(AccessError):
             self.client._decide_proposal(result['ids'][0], 1, 'accept')
 
@@ -518,26 +521,42 @@ class TestDocument(TransactionCase):
             self.client._save_answer(question.id, 0, 'save', value)
         self.assertNotIn(question, self.plan._question_scope(self.main))
 
+    def test_payday_clarification_stays_local(self):
+        question = self.env.ref('pb_client_setup.q_py_02')
+        answer = self.client._save_answer(question.id, 0, 'clarify', {'words': 'We pay monthly.'})
+        with self._reader([]) as provider:
+            with self.assertRaisesRegex(UserError, 'Add a file, message or note first'):
+                self.client._read_collection(question.id, answer.revision)
+            provider.assert_not_called()
+        plan, contact = self.client._document_actor()
+        self.assertIn('w%s' % answer.id, plan._inventory(contact, question, lookup=True))
+
     def test_guided_clarification_to_draft_or_todo(self):
-        q = self.env.ref('pb_client_setup.q_py_02')
-        answer = self.client._save_answer(q.id, 0, 'clarify', {'words': 'We pay monthly.'})
+        # Use a question that accepts document suggestions from its own notes.
+        q = self.env.ref('pb_client_setup.q_wf_01')
+        if q._pack().model not in self.env:
+            self.skipTest('Workforce setup is optional.')
+        self.plan.area_ids.filtered(lambda row: row.area_id == q.area_id).write(
+            {'enabled': True, 'owner_id': self.main.id})
+        answer = self.client._save_answer(q.id, 0, 'clarify', {'words': 'We have a night shift.'})
         source = 'w%s' % answer.id
-        proposal = dict(source=source, quote='We pay monthly.', topic='pay_day',
-                        statement='Which day?', kind='ask', target='PY-02')
+        proposal = dict(source=source, quote='We have a night shift.', topic='night_shift',
+                        statement='What time does it start?', kind='ask', target='WF-01')
         with self._reader([proposal]) as provider:
             self.client._read_collection(q.id, answer.revision)
             self.assertIn('"focus"', provider.call_args.args[-1][-1]['content'])
-        self.assertTrue(any(r['statement'] == 'Which day?' for r in self.doc()['asks']))
-        text = 'We pay monthly. Last working day. Also deliver paper slips by courier.'
+        self.assertTrue(any(r['statement'] == 'What time does it start?' for r in self.doc()['asks']))
+        shift = 'Night runs from 20:00 to 04:00 with 30 minutes unpaid.'
+        text = shift + ' Also print the roster for the canteen.'
         answer = self.client._save_answer(q.id, answer.revision, 'clarify', {'words': text})
         with self.assertRaises(UserError):
             self.client._read_collection(q.id, 1)
         with self.assertRaises(AccessError):
             self.guest._read_collection(q.id, answer.revision)
-        proposal.update(quote='Last working day.', statement='Last working day.', kind='set',
-                        payload={'choice': 'last_working'})
-        extra = dict(source=source, quote='deliver paper slips by courier', topic='courier',
-                     statement='Deliver paper slips by courier.', kind='todo')
+        payload = dict(rows=[dict(name='Night', start='20:00', end='04:00', break_minutes=30)])
+        proposal.update(quote=shift, statement=shift, kind='set', payload=payload)
+        extra = dict(source=source, quote='print the roster for the canteen', topic='print_roster',
+                     statement='Print the roster for the canteen.', kind='todo')
         with self._reader([proposal, extra]):
             result = self.client._read_collection(q.id, answer.revision)
         lines = self.env['pb.cs.line'].browse(result['ids'])
@@ -548,8 +567,8 @@ class TestDocument(TransactionCase):
         self.assertEqual(draft.target_id, q)
         self.assertFalse(answer.value)
         self.client._decide_proposal(draft.id, draft.revision, 'accept')
-        self.assertEqual(answer.value, {'rule': 'last_working'})
-        self.assertEqual([r['kind'] for r in self.admin.review_settings()['rows']], ['draft', 'todo'])
+        self.assertEqual(answer.value, payload)
+        self.assertCountEqual([r['kind'] for r in self.admin.review_settings()['rows']], ['draft', 'todo'])
 
     def test_department_names_only_from_scoped_workbook(self):
         from openpyxl import Workbook

@@ -93,3 +93,24 @@ class TestPaycalMonths(TransactionCase):
                 with self.assertRaisesRegex(UserError, 'pay run'):
                     self.service.remove_month(ident)
                 self.assertTrue(cal.exists())
+
+    def test_remove_month_checks_standalone_payslips_across_month_boundaries(self):
+        ids = self.service.build_year(15, 25, '2048-01-01', months=5)['ids']
+        for company, start, end, assigned in [
+                (self.company, '2048-01-31', '2048-02-02', True),
+                (self.other, '2048-03-01', '2048-03-31', True),
+                (self.company, '2048-04-01', '2048-04-30', False)]:
+            employee = self.env['hr.employee'].with_company(company).create(dict(
+                name='Calendar test', company_id=company.id))
+            slip = self.env['hr.payslip'].with_company(company).create(dict(
+                employee_id=employee.id, name='Individual pay', date_from=start, date_to=end,
+                company_id=company.id, payslip_run_id=False))
+            if not assigned:
+                slip.company_id = False
+            self.assertFalse(slip.payslip_run_id)
+        for ident in (ids[0], ids[1], ids[3]):
+            with self.assertRaisesRegex(UserError, 'payslip'):
+                self.service.remove_month(ident)
+            self.assertTrue(self.calendar.browse(ident).exists())
+        for ident in (ids[2], ids[4]):
+            self.assertTrue(self.service.remove_month(ident))

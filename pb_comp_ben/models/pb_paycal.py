@@ -191,6 +191,13 @@ class PbPaycal(models.AbstractModel):
         if runs.search_count([('date_start', '<', cal.month + relativedelta(months=1)),
                               ('date_end', '>=', cal.month)] + scope, limit=1):
             return _("This month already has a pay run. Keep it in the calendar.")
+        # A payslip can be made on its own. Check only for existence, including
+        # unassigned slips, without disclosing employees or pay amounts.
+        if self.env['hr.payslip'].sudo().with_context(active_test=False).search_count([
+                ('payslip_run_id', '=', False), ('company_id', 'in', [False, cal.company_id.id]),
+                ('date_from', '<', cal.month + relativedelta(months=1)),
+                ('date_to', '>=', cal.month)], limit=1):
+            return _("This month already has a payslip. Keep it in the calendar.")
         return False
 
     @api.model

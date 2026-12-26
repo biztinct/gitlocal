@@ -477,6 +477,28 @@ class TestPayPacks(TimePackCase, TransactionCase):
             self.change(answer, 'undo')
         self.assertEqual(pack.current(self.company, value), value)
 
+    def test_calendar_prerequisites_do_not_grant_payroll_or_document_access(self):
+        dates = self.pay_table('py_04')
+        scheme = self.scheme().config_id
+        self.enable_days(scheme)
+        user = self.env['res.users'].with_context(no_reset_password=True).create(dict(
+            name='Setup administrator', login='calendar-setup@example.invalid', company_id=self.company.id,
+            company_ids=[Command.set(self.company.ids)], group_ids=[Command.set(self.env.ref('base.group_system').ids)]))
+        plan = self.plan.with_user(user).with_context(allowed_company_ids=self.company.ids)
+        self.assertFalse(plan.env.su)
+        self.assertNotIn(dates.question, plan._question_scope(False))
+        pay = self.pack('py_02')
+        answer = self.submit(pay, dict(rule='fixed', day=15))
+        self.assertIn(dates.question, plan._check_inputs(pay.question.area_id)[0])
+        self.assertIn(dates.question, self.client._answer_for(dates.question.id)[2])
+        self.assertEqual(dates._answers(self.company)['PY-02'], answer)
+        self.assertFalse(dates._answers(self.company)['PY-02'].env.su)
+        for model in ('hr.formula.config', 'pb.cs.line'):
+            with self.assertRaises(AccessError):
+                plan.env[model].search_count([])
+        with self.assertRaises(AccessError):
+            self.service.env['pb.cs.line'].search_count([])
+
     def test_pay_tables_history_private_reader_and_analyst(self):
         tax, days, dates = (self.pay_table(key) for key in ('py_19', 'at_06', 'py_04'))
         scheme = self.scheme().config_id
@@ -626,6 +648,26 @@ class TestPayPacks(TimePackCase, TransactionCase):
                 for pack, label in [(days, 'Normal days'), (dates, 'Changes close on')]:
                     self.assertIn(label, next(row['text'] for row in review if row.get('pack') == pack.name))
 
+    def test_calendar_matches_stay_readable_after_activation(self):
+        pay, close = self.pack('py_02'), self.pack('py_03')
+        blueprint = self.scheme()
+        answers = [self.submit(pack, pack.current(self.company)) for pack in (pay, close)]
+        self.service.review_settings()
+        for answer in answers:
+            decision = self.plan.env['pb.cs.requirement'].search([('answer_id', '=', answer.id)])
+            self.assertTrue(decision.before['already'])
+        self.activate(blueprint.config_id)
+        self.scheme('IN')
+        plan, contact = self.client._document_actor()
+        for answer in answers:
+            row = next(r for r in self.service.review_settings()['rows'] if r['id'] == answer.id)
+            self.assertTrue(row['already'])
+            self.assertFalse(row['blocked'] or row.get('undo_blocked') or row['can_undo'] or row['link']['action'])
+            self.assertTrue(row['matched_at_review'])
+            self.assertEqual(row['text'], 'Already set this way')
+            self.assertEqual(plan._pack_client_view(answer.question_id, answer)['status'], 'Already set this way')
+            self.assertIn('Monthly VN', str(row['current_lines']))
+
     def test_saved_calendar_identity_and_undo_after_activation_or_payslips(self):
         pay, close = self.pack('py_02'), self.pack('py_03')
         first = self.scheme()
@@ -730,6 +772,31 @@ class TestPayPacks(TimePackCase, TransactionCase):
         self.assertEqual(next(row['kind'] for row in self.service.review_settings()['rows']
                               if row['id'] == result.id), 'updated')
         self.assertIn('15', str(self.client._document(plan, contact)['lines']))
+
+    def test_calendar_examples_checks_and_past_pay_use_the_same_month(self):
+        dates, pay = self.pay_table('py_04'), self.pack('py_02')
+        blueprint = self.scheme()
+        value = dict(rule='fixed', day=15)
+        answer = self.submit(pay, value)
+        self.assertTrue(self.change(answer)['can_undo'])
+        saved = self.plan._check_inputs(pay.question.area_id)[1]
+        studio = self.service.env[pay.model]
+        target = type(studio)._target_month
+
+        def january(service, record, month=None):
+            return target(service, record, month) if month else (2028, 1)
+
+        with patch.object(type(studio), '_target_month', january), patch.object(
+                type(studio), '_company_calendar', return_value=(set(range(7)), set(), 'Every day', True)):
+            preview = studio.bp_calendar_data(blueprint.config_id.id)['preview']
+            self.assertEqual(preview['date'], '2028-02-15')
+            example = pay.example(value, self.company, {})
+            self.assertIn('January pay closes on 20 Jan 2028 and is paid on 15 Feb 2028.', example)
+            self.assertIn('15 Feb 2028, 15 Mar 2028, 15 Apr 2028', example)
+            self.assertEqual(dates.suggestions(self.company, blueprint.config_id.id)[0]['pay_date'], preview['date'])
+            self.assertEqual(self.plan._cases_payroll(saved, 0)[0]['outcome'], preview['long'])
+            result = self.plan._past_compare('payroll', saved, ['January pay', '2028-01', '2028-02-15'])
+            self.assertEqual(result[0], preview['date'])
 
     def test_payday_rolls_with_next_month_holidays_and_keeps_relative_closing(self):
         pack = self.pay_table('py_04')

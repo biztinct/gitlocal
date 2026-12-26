@@ -1,5 +1,5 @@
 """Pay answers own only the calendar fields or setting named by their question."""
-from odoo import _, fields
+from odoo import _
 from odoo.exceptions import AccessError, UserError
 
 from .packs import SchemeCalendar, _integer, _keys, _step
@@ -125,7 +125,6 @@ class PayClosingDay(SchemeCalendar):
         return [dict(code='team_date', message=_('This is a date for your team. It does not lock payroll.'))]
 
     def example(self, payload, company, inputs):
-        from .pay_rows import month_preview
         value = self.clean(payload)
         reason = self.blocked(company)
         if reason:
@@ -133,11 +132,9 @@ class PayClosingDay(SchemeCalendar):
         studio = self.env[self.model]
         scheme = self._schemes(company)
         prefs = studio._calendar_prefs(scheme)[0]
-        today = fields.Date.context_today(studio)
-        month = max(today, scheme.effective_from or today)
         prefs.update({self.calendar_fields[key]: item for key, item in value.items()})
-        preview = month_preview(studio, scheme.config_id, scheme, prefs, month.strftime('%Y-%m'))
-        if not preview:
+        preview = studio._payday_preview(scheme.config_id, scheme, prefs)
+        if not preview or not preview['cutoff']:
             return _('Check the working days in the company calendar.')
         payday, closing = preview['date'], preview['cutoff']['date']
         return _('With the current payday of %(pay)s, changes close on %(close)s.',

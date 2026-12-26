@@ -427,7 +427,7 @@ class Review(models.Model):
                        saved_at=self._review_datetime(requirement.write_date))
             return
         if saved and snapshot.get('already'):
-            row.update(already=info['already'], undo_available=False, issue='',
+            row.update(matched_at_review=True, already=info['already'], undo_available=False, issue='',
                        saved_at=self._review_datetime(requirement.write_date))
             if info['already']:
                 row['text'] = self.env._('Already set this way')

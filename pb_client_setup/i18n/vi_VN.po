@@ -981,6 +981,7 @@ msgstr "· Đã gửi thư mời"
 
 #. module: pb_client_setup
 #. odoo-javascript
+#. odoo-python
 #: code:addons/pb_client_setup/static/src/plan.xml:0
 #: code:addons/pb_client_setup/models/plan.py:0
 msgid "This company is already live. You can read its plan."
@@ -25082,22 +25083,26 @@ msgid "Add details"
 msgstr "Thêm chi tiết"
 
 #. module: pb_client_setup
-#: models/question_editor.py
+#. odoo-python
+#: code:addons/pb_client_setup/models/question_editor.py:0
 msgid "The column “%(column)s” is no longer used. Reopen this question and check the row."
 msgstr "Cột “%(column)s” không còn được sử dụng. Hãy mở lại câu hỏi này và kiểm tra dòng đó."
 
 #. module: pb_client_setup
-#: models/packs.py
+#. odoo-python
+#: code:addons/pb_client_setup/models/packs.py:0
 msgid "You cannot undo this change because the saved pay scheme is no longer available."
 msgstr "Bạn không thể hoàn tác thay đổi này vì chế độ lương đã lưu không còn khả dụng."
 
 #. module: pb_client_setup
-#: models/packs.py
+#. odoo-python
+#: code:addons/pb_client_setup/models/packs.py:0
 msgid "You cannot undo this change because the saved pay scheme is no longer a draft."
 msgstr "Bạn không thể hoàn tác thay đổi này vì chế độ lương đã lưu không còn là bản nháp."
 
 #. module: pb_client_setup
-#: models/packs.py
+#. odoo-python
+#: code:addons/pb_client_setup/models/packs.py:0
 msgid "You cannot undo this change because the saved pay scheme has payslips."
 msgstr "Bạn không thể hoàn tác thay đổi này vì chế độ lương đã lưu đã có phiếu lương."
 
@@ -25164,6 +25169,7 @@ msgstr "Trước khi bạn trả lời câu hỏi về ngày chốt, chúng tôi
 #. module: pb_client_setup
 #. odoo-python
 #: code:addons/pb_client_setup/models/pay_rows.py:0
+#: code:addons/pb_client_setup/models/packs.py:0
 msgid "%(month)s pay closes on %(close)s and is paid on %(pay)s."
 msgstr "Lương %(month)s được chốt vào %(close)s và trả vào %(pay)s."
 
@@ -25184,3 +25190,9 @@ msgstr "Chọn ngày trả lương trong tháng này, tháng trước hoặc th�
 #: code:addons/pb_client_setup/models/pay_rows.py:0
 msgid "A fixed number of days"
 msgstr "Số ngày cố định"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/packs.py:0
+msgid "The saved pay scheme is no longer available."
+msgstr "Chế độ lương đã lưu không còn khả dụng."

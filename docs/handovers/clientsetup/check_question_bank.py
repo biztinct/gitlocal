@@ -17,6 +17,19 @@ IDS = {row[0].strip() for row in QUESTIONS}
 
 
 class QuestionBankCoverage(unittest.TestCase):
+    def test_translation_occurrences(self):
+        # The importer ignores bare file paths even when msgfmt accepts them.
+        for path in (ROOT / 'pb_client_setup' / 'i18n').glob('*.po'):
+            for entry in path.read_text(encoding='utf-8').split('\n\n'):
+                for refs in re.findall(r'^#: (.+)$', entry, re.M):
+                    for ref in refs.split():
+                        if ref.startswith(('model:', 'model_terms:')):
+                            continue
+                        with self.subTest(file=path.name, reference=ref):
+                            self.assertRegex(ref, r'^code:addons/pb_client_setup/[^:]+:0$')
+                            marker = 'odoo-python' if ref.endswith('.py:0') else 'odoo-javascript'
+                            self.assertIn('#. ' + marker, entry.splitlines())
+
     def test_rows(self):
         self.assertEqual(len(QUESTIONS), len(IDS))
         for row in QUESTIONS:

@@ -408,26 +408,31 @@ msgid "Open requests above the overtime limit"
 msgstr "Buka pengajuan yang melebihi batas lembur"
 
 #. module: pb_insights
-#: models/pb_insights.py
+#. odoo-python
+#: code:addons/pb_insights/models/pb_insights.py:0
 msgid "Approved overtime %(a)s to %(b)s against a monthly limit of %(cap)s hours."
 msgstr "Lembur yang disetujui dari %(a)s hingga %(b)s dibandingkan dengan batas %(cap)s jam per bulan."
 
 #. module: pb_insights
-#: models/pb_insights.py
+#. odoo-python
+#: code:addons/pb_insights/models/pb_insights.py:0
 msgid "Monthly limit"
 msgstr "Batas bulanan"
 
 #. module: pb_insights
-#: models/pb_insights.py
+#. odoo-python
+#: code:addons/pb_insights/models/pb_insights.py:0
 msgid "Of limit"
 msgstr "Dari batas"
 
 #. module: pb_insights
-#: models/pb_insights.py
+#. odoo-python
+#: code:addons/pb_insights/models/pb_insights.py:0
 msgid "Nobody is near the monthly overtime limit."
 msgstr "Belum ada yang mendekati batas lembur bulanan."
 
 #. module: pb_insights
-#: models/pb_insights.py
+#. odoo-python
+#: code:addons/pb_insights/models/pb_insights.py:0
 msgid "Near the overtime limit"
 msgstr "Mendekati batas lembur"

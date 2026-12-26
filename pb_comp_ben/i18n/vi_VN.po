@@ -2455,3 +2455,9 @@ msgstr "Chỉ có thể xóa tháng lương chưa chốt của công ty này."
 #: code:addons/pb_comp_ben/models/pb_paycal.py:0
 msgid "This month already has a pay run. Keep it in the calendar."
 msgstr "Tháng này đã có kỳ tính lương. Hãy giữ tháng này trên lịch."
+
+#. module: pb_comp_ben
+#. odoo-python
+#: code:addons/pb_comp_ben/models/pb_paycal.py:0
+msgid "This month already has a payslip. Keep it in the calendar."
+msgstr "Tháng này đã có phiếu lương. Hãy giữ tháng này trong lịch."

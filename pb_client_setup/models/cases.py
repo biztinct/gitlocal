@@ -5,7 +5,6 @@ from math import ceil
 from odoo import models
 from odoo.tools import format_date
 
-from .pay_rows import month_preview
 from .setting_adapters import approval_name
 from .approval_route import display_number, example_context, limit_facts, limit_samples
 
@@ -122,8 +121,8 @@ class Cases(models.Model):
                 prefs = studio._calendar_prefs(scheme)[0]
                 for m in range(1, 4 + extra):
                     month = '%04d-%02d' % (2028 + (m-1)//12, 1 + (m-1)%12)
-                    data = month_preview(studio, scheme.config_id, scheme, prefs, month)
-                    if data:
+                    data = studio._payday_preview(scheme.config_id, scheme, prefs, month)
+                    if data and data.get('cutoff'):
                         rows.append(self._case('PY-02', data['month_label'] + ' ' + str(data['year']),
                             self.env._('Pay day'), data['long'],
                             self.env._('Changes close on %(day)s.', day=data['cutoff']['long'])))

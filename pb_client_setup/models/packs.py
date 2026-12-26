@@ -441,11 +441,13 @@ class SchemeHistory:
     # replacement answers always start with a new instance.
     saved_records = None
     saved_schemes = ()
+    saved_match = False
 
     def bind_history(self, requirement):
         if requirement.decision == 'updated':
             self.saved_records = requirement.records or []
             self.saved_schemes = (requirement.before or {}).get('schemes', [])
+            self.saved_match = bool((requirement.before or {}).get('already'))
         return self
 
 
@@ -490,7 +492,7 @@ class SchemeCalendar(SchemeHistory, TimeChecks, Pack):
 
     def link(self):
         link = super().link()
-        if self.saved_records is not None and self.blocked(self.env.company):
+        if self.saved_records is not None and self._edit_problem(self.env.company):
             link['action'] = False
         elif self.can_open(self.env.company):
             schemes = self._schemes(self.env.company)
@@ -499,7 +501,16 @@ class SchemeCalendar(SchemeHistory, TimeChecks, Pack):
         return link
 
     def blocked(self, company, payload=None):
-        reason = super().blocked(company, payload)
+        # A recorded match never wrote settings. Keep comparing its original
+        # scheme after activation without offering an edit or an undo.
+        if self.saved_match and self.model in self.env:
+            if len(self._schemes(company)) == 1:
+                return False
+            return _('The saved pay scheme is no longer available.')
+        return self._edit_problem(company)
+
+    def _edit_problem(self, company):
+        reason = super().blocked(company)
         if reason:
             return reason
         schemes = self._schemes(company)
@@ -707,7 +718,6 @@ class Payday(SchemeCalendar):
         return rows
 
     def example(self, payload, company, inputs):
-        from odoo.addons.pb_blueprint.models.payday import payday_for
         from .time_packs import _date_text
         payload = self.clean(payload)
         reason = self.blocked(company)
@@ -715,17 +725,25 @@ class Payday(SchemeCalendar):
             return reason
         studio = self.env[self.model]
         scheme = self._schemes(company)
-        today = fields.Date.context_today(studio)
-        month = max(today, scheme.effective_from or today).replace(day=1)
+        prefs = studio._calendar_prefs(scheme)[0]
+        prefs.update({self.calendar_fields[key]: value for key, value in payload.items()})
+        year, number = studio._target_month(scheme)
+        first = datetime(year, number, 1)
         dates = []
-        for offset in range(5):
-            target = month + relativedelta(months=offset)
-            workdays, holidays, *_calendar_details = studio._company_calendar(scheme.config_id, target.year, target.month)
-            when, *_date_details = payday_for(payload['rule'], payload.get('day'), target.year, target.month, workdays, holidays)
-            if when and when >= today:
-                dates.append(_date_text(self.env, when))
-            if len(dates) == 3:
-                return _('Next three pay dates — %(dates)s', dates=', '.join(dates))
+        note = ''
+        for offset in range(3):
+            month = (first + relativedelta(months=offset)).strftime('%Y-%m')
+            preview = studio._payday_preview(scheme.config_id, scheme, prefs, month)
+            if not preview:
+                break
+            dates.append(_date_text(self.env, preview['date']))
+            if not note and preview.get('cutoff') and preview['date'][:7] > month:
+                note = _('%(month)s pay closes on %(close)s and is paid on %(pay)s.',
+                         month=preview['month_label'], close=_date_text(self.env, preview['cutoff']['date']),
+                         pay=dates[-1])
+        if len(dates) == 3:
+            summary = _('Next three pay dates — %(dates)s', dates=', '.join(dates))
+            return ' '.join(filter(None, [note, summary]))
         return _('Check the working days in the company calendar.')
 
 

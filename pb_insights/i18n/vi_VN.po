@@ -16,84 +16,72 @@ msgstr ""
 #. module: pb_insights
 #. odoo-javascript
 #: code:addons/pb_insights/static/src/js/insights.js:0
-#: code:addons/pb_insights/static/src/js/insights.js:200
 msgid "%s %s vs %s %s"
 msgstr "%s %s so với %s %s"
 
 #. module: pb_insights
 #. odoo-javascript
 #: code:addons/pb_insights/static/src/js/insights.js:0
-#: code:addons/pb_insights/static/src/js/insights.js:260
 msgid "%s alert(s)"
 msgstr "%s cảnh báo"
 
 #. module: pb_insights
 #. odoo-javascript
 #: code:addons/pb_insights/static/src/js/insights.js:0
-#: code:addons/pb_insights/static/src/js/insights.js:239
 msgid "%s early leave"
 msgstr "%s về sớm"
 
 #. module: pb_insights
 #. odoo-javascript
 #: code:addons/pb_insights/static/src/js/insights.js:0
-#: code:addons/pb_insights/static/src/js/insights.js:259
 msgid "%s employees"
 msgstr "%s nhân viên"
 
 #. module: pb_insights
 #. odoo-javascript
 #: code:addons/pb_insights/static/src/js/insights.js:0
-#: code:addons/pb_insights/static/src/js/insights.js:197
 msgid "%s employees paid"
 msgstr "%s nhân viên đã được chi trả"
 
 #. module: pb_insights
 #. odoo-javascript
 #: code:addons/pb_insights/static/src/js/insights.js:0
-#: code:addons/pb_insights/static/src/js/insights.js:238
 msgid "%s late"
 msgstr "%s đi muộn"
 
 #. module: pb_insights
 #. odoo-javascript
 #: code:addons/pb_insights/static/src/js/insights.js:0
-#: code:addons/pb_insights/static/src/js/insights.js:237
 msgid "%s missing punch"
 msgstr "%s thiếu chấm công"
 
 #. module: pb_insights
 #. odoo-javascript
 #: code:addons/pb_insights/static/src/js/insights.js:0
-#: code:addons/pb_insights/static/src/js/insights.js:240
 msgid "%s open punch"
 msgstr "%s lượt chấm công chưa đóng"
 
 #. module: pb_insights
 #. odoo-javascript
 #: code:addons/pb_insights/static/src/js/insights.js:0
-#: code:addons/pb_insights/static/src/js/insights.js:214
 msgid "%s runs · net and gross per pay run"
 msgstr "%s đợt · thực lãnh và tổng thu nhập theo từng đợt"
 
 #. module: pb_insights
 #. odoo-javascript
 #: code:addons/pb_insights/static/src/js/insights.js:0
-#: code:addons/pb_insights/static/src/js/insights.js:223
 msgid "%s slips · %s"
 msgstr "%s phiếu lương · %s"
 
 #. module: pb_insights
 #. odoo-javascript
 #: code:addons/pb_insights/static/src/js/insights.js:0
-#: code:addons/pb_insights/static/src/js/insights.js:212
 msgid "%s-run trend"
 msgstr "xu hướng %s đợt"
 
 #. module: pb_insights
 #. odoo-javascript
 #: code:addons/pb_insights/static/src/js/insights.js:0
-#: code:addons/pb_insights/static/src/js/insights.js:231
 msgid "+%s more departments"
 msgstr "thêm %s phòng ban"
 
@@ -118,7 +106,6 @@ msgstr "Đã phê duyệt"
 #. module: pb_insights
 #. odoo-javascript
 #: code:addons/pb_insights/static/src/js/insights.js:0
-#: code:addons/pb_insights/static/src/js/insights.js:227
 msgid "Approximated from running contracts — no approved run yet"
 msgstr "Ước tính từ hợp đồng đang hiệu lực — chưa có đợt lương được duyệt"
 
@@ -149,14 +136,12 @@ msgstr "ban nhạc"
 #. module: pb_insights
 #. odoo-javascript
 #: code:addons/pb_insights/static/src/js/insights.js:0
-#: code:addons/pb_insights/static/src/js/insights.js:265
 msgid "Board built in %s ms"
 msgstr "Bảng dựng trong %s ms"
 
 #. module: pb_insights
 #. odoo-javascript
 #: code:addons/pb_insights/static/src/js/insights.js:0
-#: code:addons/pb_insights/static/src/js/insights.js:264
 msgid "Board built in %s ms · %s companies"
 msgstr "Bảng dựng trong %s ms · %s công ty"
 
@@ -207,21 +192,18 @@ msgstr "Diễn biến chi phí"
 #. module: pb_insights
 #. odoo-javascript
 #: code:addons/pb_insights/static/src/js/insights.js:0
-#: code:addons/pb_insights/static/src/js/insights.js:566
 msgid "Could not load that list."
 msgstr "Không thể tải danh sách đó."
 
 #. module: pb_insights
 #. odoo-javascript
 #: code:addons/pb_insights/static/src/js/insights.js:0
-#: code:addons/pb_insights/static/src/js/insights.js:638
 msgid "Could not load this person's detail."
 msgstr "Không thể tải thông tin chi tiết của người này."
 
 #. module: pb_insights
 #. odoo-javascript
 #: code:addons/pb_insights/static/src/js/insights.js:0
-#: code:addons/pb_insights/static/src/js/insights.js:366
 msgid "Could not open the Explorer."
 msgstr "Không thể mở Explorer."
 
@@ -326,7 +308,6 @@ msgstr "Thuế TNCN đã khấu trừ"
 #: code:addons/pb_insights/static/src/js/insights.js:0
 #: code:addons/pb_insights/static/src/xml/insights.xml:0
 #: model:ir.actions.client,name:pb_insights.action_pb_insights
-#: code:addons/pb_insights/static/src/js/insights.js:502
 #: code:addons/pb_insights/static/src/js/module_insights.js:0
 #: code:addons/pb_insights/static/src/xml/module_insights.xml:0
 msgid "Insights"
@@ -335,7 +316,6 @@ msgstr "Phân tích"
 #. module: pb_insights
 #. odoo-javascript
 #: code:addons/pb_insights/static/src/js/insights.js:0
-#: code:addons/pb_insights/static/src/js/insights.js:76
 msgid "Insights could not be loaded."
 msgstr "Không tải được bảng phân tích."
 
@@ -372,7 +352,6 @@ msgstr "Quản lý"
 #. module: pb_insights
 #. odoo-javascript
 #: code:addons/pb_insights/static/src/js/insights.js:0
-#: code:addons/pb_insights/static/src/js/insights.js:154
 msgid "Month over month, all pay runs in the month"
 msgstr "So sánh theo tháng, gồm mọi đợt lương trong tháng"
 
@@ -397,7 +376,6 @@ msgstr "Đã chi thực lãnh"
 #. module: pb_insights
 #. odoo-javascript
 #: code:addons/pb_insights/static/src/js/insights.js:0
-#: code:addons/pb_insights/static/src/js/insights.js:228
 msgid "Net paid · %s"
 msgstr "Đã chi thực lãnh · %s"
 
@@ -424,7 +402,6 @@ msgstr ""
 #. module: pb_insights
 #. odoo-javascript
 #: code:addons/pb_insights/static/src/js/insights.js:0
-#: code:addons/pb_insights/static/src/js/insights.js:233
 msgid "No run yet"
 msgstr "Chưa có đợt lương"
 
@@ -516,7 +493,6 @@ msgstr "Xem cuộc chạy này được làm từ gì"
 #. module: pb_insights
 #. odoo-javascript
 #: code:addons/pb_insights/static/src/js/insights.js:0
-#: code:addons/pb_insights/static/src/js/insights.js:619
 msgid "Showing %(shown)s of %(total)s"
 msgstr "Đang hiển thị %(shown)s của %(total)s"
 
@@ -545,14 +521,12 @@ msgstr "Nhân viên đó không còn tồn tại nữa."
 #. module: pb_insights
 #. odoo-javascript
 #: code:addons/pb_insights/static/src/js/insights.js:0
-#: code:addons/pb_insights/static/src/js/insights.js:358
 msgid "The Analytics Explorer is not installed on this database."
 msgstr "Analytics Explorer chưa được cài đặt trên cơ sở dữ liệu này."
 
 #. module: pb_insights
 #. odoo-javascript
 #: code:addons/pb_insights/static/src/js/insights.js:0
-#: code:addons/pb_insights/static/src/js/insights.js:476
 msgid "This snapshot is not linked to a pay run, so there is nothing to open."
 msgstr "Ảnh chụp nhanh này không được liên kết với một kỳ lương nên không có gì để mở."
 
@@ -621,14 +595,12 @@ msgstr "ban nhạc"
 #. module: pb_insights
 #. odoo-javascript
 #: code:addons/pb_insights/static/src/js/insights.js:0
-#: code:addons/pb_insights/static/src/js/insights.js:134
 msgid "contributions"
 msgstr "khoản đóng"
 
 #. module: pb_insights
 #. odoo-javascript
 #: code:addons/pb_insights/static/src/js/insights.js:0
-#: code:addons/pb_insights/static/src/js/insights.js:132
 msgid "employee share"
 msgstr "chia sẻ của nhân viên"
 
@@ -641,7 +613,6 @@ msgstr "đóng góp của doanh nghiệp"
 #. module: pb_insights
 #. odoo-javascript
 #: code:addons/pb_insights/static/src/js/insights.js:0
-#: code:addons/pb_insights/static/src/js/insights.js:133
 msgid "employer share"
 msgstr "chia sẻ của nhà tuyển dụng"
 
@@ -660,7 +631,6 @@ msgstr "lương thực chi"
 #. module: pb_insights
 #. odoo-javascript
 #: code:addons/pb_insights/static/src/js/insights.js:0
-#: code:addons/pb_insights/static/src/js/insights.js:218
 msgid "newest %s of %s runs in this window"
 msgstr "%s đợt mới nhất trong tổng số %s đợt của khoảng này"
 
@@ -673,7 +643,6 @@ msgstr "14 ngày tới"
 #. module: pb_insights
 #. odoo-javascript
 #: code:addons/pb_insights/static/src/js/insights.js:0
-#: code:addons/pb_insights/static/src/js/insights.js:247
 msgid "out today · %s awaiting approval"
 msgstr "nghỉ hôm nay · %s chờ duyệt"
 
@@ -692,14 +661,12 @@ msgstr "tuần này · từ đầu tháng"
 #. module: pb_insights
 #. odoo-javascript
 #: code:addons/pb_insights/static/src/js/insights.js:0
-#: code:addons/pb_insights/static/src/js/insights.js:244
 msgid "week of %s"
 msgstr "tuần từ %s"
 
 #. module: pb_insights
 #. odoo-javascript
 #: code:addons/pb_insights/static/src/js/insights.js:0
-#: code:addons/pb_insights/static/src/js/insights.js:196
 msgid "· latest run %s"
 msgstr "· đợt gần nhất %s"
 
@@ -711,7 +678,7 @@ msgstr "· lấy mẫu"
 
 #. module: pb_insights
 #. odoo-javascript
-#: code:addons/pb_insights/static/src/js/insights.js:615
+#: code:addons/pb_insights/static/src/js/insights.js:0
 msgid "Showing %(shown)s of %(total)s · the first %(loaded)s are"
 msgstr "Hiển thị %(shown)s của %(total)s · %(loaded)s đầu tiên là"
 
@@ -1503,26 +1470,31 @@ msgid "Open requests above the overtime limit"
 msgstr "Mở các đơn vượt giới hạn làm thêm giờ"
 
 #. module: pb_insights
-#: models/pb_insights.py
+#. odoo-python
+#: code:addons/pb_insights/models/pb_insights.py:0
 msgid "Approved overtime %(a)s to %(b)s against a monthly limit of %(cap)s hours."
 msgstr "Giờ làm thêm đã duyệt từ %(a)s đến %(b)s so với giới hạn %(cap)s giờ mỗi tháng."
 
 #. module: pb_insights
-#: models/pb_insights.py
+#. odoo-python
+#: code:addons/pb_insights/models/pb_insights.py:0
 msgid "Monthly limit"
 msgstr "Giới hạn tháng"
 
 #. module: pb_insights
-#: models/pb_insights.py
+#. odoo-python
+#: code:addons/pb_insights/models/pb_insights.py:0
 msgid "Of limit"
 msgstr "So với giới hạn"
 
 #. module: pb_insights
-#: models/pb_insights.py
+#. odoo-python
+#: code:addons/pb_insights/models/pb_insights.py:0
 msgid "Nobody is near the monthly overtime limit."
 msgstr "Chưa ai sắp đạt giới hạn làm thêm giờ trong tháng."
 
 #. module: pb_insights
-#: models/pb_insights.py
+#. odoo-python
+#: code:addons/pb_insights/models/pb_insights.py:0
 msgid "Near the overtime limit"
 msgstr "Sắp đạt giới hạn làm thêm giờ"

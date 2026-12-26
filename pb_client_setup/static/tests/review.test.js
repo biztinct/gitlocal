@@ -109,6 +109,14 @@ test("legacy leave has a titled comparison and only quotes current client words"
     expect(".cs-draft-check").toHaveText(/What the client said.*The manager approves\./s);
 });
 
+test("a recorded match has no undo notice even if the setting later changes", async () => {
+    await openReview([draft(1, {kind: "updated", pack: "payday", matched_at_review: true,
+        already: false, can_undo: false, undo_available: false, current_lines: [["Payday", "Last working day"]]})]);
+    await contains("button:contains('View saved answer')").click();
+    expect(".cs-draft-check").toHaveText(/Last working day/);
+    expect(".cs-draft-check").not.toHaveText(/undo|undone/i);
+});
+
 test("an undo refusal is shown and focused beside its controls", async () => {
     const ui = await openReview([draft(1, { kind: "updated", can_undo: true, undo_available: true })]);
     await contains("button:contains('View saved answer')").click();

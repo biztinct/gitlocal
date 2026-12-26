@@ -32,6 +32,12 @@ class PayTable(SchemeHistory, TimeAnswer, TimeChecks, Pack):
             return []
         return self.env[CONFIG].search(self._domain(company), order='id')
 
+    def _has_eligible_scheme(self, company):
+        # The plan and welcome page only need a yes/no prerequisite. Their
+        # readers do not necessarily have access to payroll configuration.
+        return CONFIG in self.env and bool(self.env[CONFIG].sudo().search_count(
+            self._domain(company), limit=1))
+
     def _scheme_info(self, scheme):
         return dict(id=scheme.id, name=scheme.name, country=scheme.country_id.name or scheme.country_code,
                     currency=scheme.currency_id.name, status=_('Live') if scheme.state == 'active' else _('Draft'))
@@ -170,7 +176,7 @@ class SchemeRows(PayTable):
         return link
 
     def later(self, company):
-        if not self._schemes(company):
+        if not self._has_eligible_scheme(company):
             return _later(_('We will ask this after your pay set-up has started.'))
         return False
 
@@ -343,7 +349,7 @@ class NormalDays(SchemeRows):
         return super()._domain(company) + [('application_data_enabled', '=', True)]
 
     def later(self, company):
-        if not self._schemes(company):
+        if not self._has_eligible_scheme(company):
             return _later(_('We will ask this when a pay scheme uses staff requests, such as leave requests, to work out pay.'))
         return False
 
@@ -439,27 +445,6 @@ class NormalDays(SchemeRows):
             self._put(scheme, row, index, hidden[index])
 
 
-def month_preview(studio, scheme, blueprint, prefs, month):
-    """Keep the closing month. Recompute a rolled payday with its own holidays."""
-    preview = studio._payday_preview(scheme, blueprint, prefs, month)
-    closing = (preview or {}).get('cutoff')
-    if not closing:
-        return None
-    # A relative cut-off was counted back from this exact payday. Zero
-    # working days deliberately means the two dates coincide.
-    if prefs['cutoff_rule'] != 'before_payday' and preview['date'] <= closing['date']:
-        following = date.fromisoformat(month + '-01') + relativedelta(months=1)
-        later = studio._payday_preview(scheme, blueprint, prefs, str(following)[:7])
-        if not later or later['date'] < closing['date']:
-            return None
-        # Keep the period label and closing date but all payday details
-        # (including the weekday and skipped holidays) come from the new month.
-        gap = date.fromisoformat(later['date']) - date.fromisoformat(closing['date'])
-        preview = dict(later, month_label=preview['month_label'], year=preview['year'],
-                       cutoff=dict(closing, days_to_payday=gap.days))
-    return preview
-
-
 class PayMonthDates(PayTable):
     """One shared list of company dates. The scheme only supplies suggestions."""
     name = 'pay_month_dates'
@@ -485,11 +470,14 @@ class PayMonthDates(PayTable):
         answers = self.env['pb.cs.answer'].search([
             ('plan_id.company_id', '=', company.id), ('state', '=', 'answered'),
             ('question_id.bank_key', 'in', ['PY-02', 'PY-03'])])
+        # Written requirements are private even to setup administrators.
+        # Only the confirmation predicate may check for an accepted document
+        # line. The answers and packs keep the caller's access throughout.
         return {a.question_id.bank_key: a for a in answers
-                if a.plan_id._pack_confirmed(a, a.question_id._pack())}
+                if a.plan_id.sudo()._pack_confirmed(a, a.question_id._pack())}
 
     def later(self, company):
-        if not self._schemes(company):
+        if not self._has_eligible_scheme(company):
             return _later(_('We will ask this after your pay set-up has started.'))
         if 'PY-02' not in self._answers(company):
             return _later(_('Answer the payday question first so we can suggest the monthly dates.'))
@@ -549,8 +537,8 @@ class PayMonthDates(PayTable):
                 rows.append(self._row(key, cal))
                 continue
             # Use the scheme calendar's own holiday and working-day calculation.
-            preview = month_preview(studio, scheme, blueprint, prefs, key[:7])
-            if not preview:
+            preview = studio._payday_preview(scheme, blueprint, prefs, key[:7])
+            if not preview or not preview['cutoff']:
                 raise _box_error('rows', _('Check the working days in the company calendar.'))
             rows.append(dict(month=key, cutoff_date=preview['cutoff']['date'], pay_date=preview['date'],
                              reminder_offset_days=self._row(key, cal).get('reminder_offset_days') or '5,2,0'))

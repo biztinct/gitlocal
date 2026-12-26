@@ -9,6 +9,7 @@ a Sunday.
 """
 import json
 from datetime import date
+from unittest.mock import patch
 
 from odoo.tests import TransactionCase, tagged
 
@@ -361,6 +362,26 @@ class TestCalendarTab(TransactionCase):
         self.assertIn('between 1 and 28', res['reason'])
         res = self.Studio.bp_calendar_save(config.id, {'late_inputs': 'whenever'})
         self.assertFalse(res['ok'])
+
+    def test_calendar_preview_rolls_payday_but_keeps_the_closing_month(self):
+        config, blueprint = self._draft('b3-next-payday')
+
+        def calendar(service, scheme, year, month):
+            holidays = {date(2027, 2, 15)} if month == 2 else set()
+            return set(range(5)), holidays, 'Weekdays', True
+
+        with patch.object(type(self.Studio), '_company_calendar', calendar):
+            preview = self.Studio.bp_calendar_preview(config.id, '2027-01', 'fixed', 15)['preview']
+            self.assertEqual(preview['cutoff']['date'], '2027-01-20')
+            self.assertEqual(preview['date'], '2027-02-12')
+            self.assertEqual(preview['skipped_holidays'], 1)
+            self.assertEqual(preview['cutoff']['days_to_payday'], 23)
+            equal = self.Studio.bp_calendar_preview(config.id, '2027-12', 'fixed', 20)['preview']
+            self.assertEqual(equal['date'], '2028-01-20')
+            relative = self.Studio.bp_calendar_preview(config.id, '2027-01', 'fixed', 15, {
+                'cutoff_rule': 'before_payday', 'cutoff_days_before': 0})['preview']
+            self.assertEqual(relative['date'], '2027-01-15')
+            self.assertEqual(relative['cutoff']['date'], relative['date'])
 
     def test_the_preview_answers_before_anything_is_saved(self):
         config, blueprint = self._draft('b3-cal-prev')

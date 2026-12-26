@@ -186,6 +186,18 @@ class PbBlueprintCalendar(models.AbstractModel):
             calendar['cutoff_rule'], calendar['cutoff_day'],
             calendar['cutoff_days_before'], when, year, month_no,
             workdays, holidays)
+        # Like the Payroll calendar, keep the closing month and move a
+        # payday on or before an independent closing date to the next month.
+        # A relative deadline is already tied to this payday (zero is valid).
+        if closes and calendar['cutoff_rule'] != 'before_payday' and when <= closes:
+            pay_year, pay_month = next_month(year, month_no)
+            workdays, holidays, calendar_name, has_calendar = self._company_calendar(
+                config, pay_year, pay_month)
+            when, weekends, holiday_count = payday_for(
+                calendar['payday_rule'], calendar['payday_day'], pay_year, pay_month,
+                workdays, holidays)
+            if not when or when < closes:
+                return None
         return {
             'date': str(when),
             'weekday': self._weekday_name(when),

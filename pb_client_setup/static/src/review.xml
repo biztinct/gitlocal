@@ -242,8 +242,8 @@
         </div>
       </div>
       <t t-set="rateNote" t-value="!state.asIs and !row.undo_available and row.change_notes?.length and ['rule_night', 'rule_rates'].includes(row.pack)"/>
-      <p t-if="row.kind === 'draft' and row.undo_available === false and !row.blocked and !rateNote" class="pbgs-hint pbgs-hint--warn">You cannot undo this change here.</p>
-      <p t-if="row.kind === 'updated' and !row.already and !row.can_undo and state.data.admin and !state.data.live and !row.blocked and (!rateNote || row.undo_blocked)" class="pbgs-hint">
+      <p t-if="row.kind === 'draft' and !row.matched_at_review and row.undo_available === false and !row.blocked and !rateNote" class="pbgs-hint pbgs-hint--warn">You cannot undo this change here.</p>
+      <p t-if="row.kind === 'updated' and !row.matched_at_review and !row.already and !row.can_undo and state.data.admin and !state.data.live and !row.blocked and (!rateNote || row.undo_blocked)" class="pbgs-hint">
         <t t-if="row.undo_blocked" t-esc="row.undo_blocked"/>
         <t t-elif="row.undo_available">This setting has been changed since. Open it in settings to change it.</t>
         <t t-else="">This change cannot be undone here. Open it in settings to make changes.</t>

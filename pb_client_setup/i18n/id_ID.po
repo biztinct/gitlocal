@@ -982,6 +982,7 @@ msgstr "· Undangan terkirim"
 
 #. module: pb_client_setup
 #. odoo-javascript
+#. odoo-python
 #: code:addons/pb_client_setup/static/src/plan.xml:0
 #: code:addons/pb_client_setup/models/plan.py:0
 msgid "This company is already live. You can read its plan."
@@ -25410,22 +25411,26 @@ msgid "Add details"
 msgstr "Tambahkan detail"
 
 #. module: pb_client_setup
-#: models/question_editor.py
+#. odoo-python
+#: code:addons/pb_client_setup/models/question_editor.py:0
 msgid "The column “%(column)s” is no longer used. Reopen this question and check the row."
 msgstr "Kolom “%(column)s” tidak digunakan lagi. Buka kembali pertanyaan ini dan periksa baris tersebut."
 
 #. module: pb_client_setup
-#: models/packs.py
+#. odoo-python
+#: code:addons/pb_client_setup/models/packs.py:0
 msgid "You cannot undo this change because the saved pay scheme is no longer available."
 msgstr "Anda tidak dapat mengurungkan perubahan ini karena skema gaji yang tersimpan sudah tidak tersedia."
 
 #. module: pb_client_setup
-#: models/packs.py
+#. odoo-python
+#: code:addons/pb_client_setup/models/packs.py:0
 msgid "You cannot undo this change because the saved pay scheme is no longer a draft."
 msgstr "Anda tidak dapat mengurungkan perubahan ini karena skema gaji yang tersimpan sudah bukan draf."
 
 #. module: pb_client_setup
-#: models/packs.py
+#. odoo-python
+#: code:addons/pb_client_setup/models/packs.py:0
 msgid "You cannot undo this change because the saved pay scheme has payslips."
 msgstr "Anda tidak dapat mengurungkan perubahan ini karena skema gaji yang tersimpan sudah memiliki slip gaji."
 
@@ -25492,6 +25497,7 @@ msgstr "Sampai Anda menjawab pertanyaan tentang tanggal penutupan, kami mengguna
 #. module: pb_client_setup
 #. odoo-python
 #: code:addons/pb_client_setup/models/pay_rows.py:0
+#: code:addons/pb_client_setup/models/packs.py:0
 msgid "%(month)s pay closes on %(close)s and is paid on %(pay)s."
 msgstr "Gaji bulan %(month)s ditutup pada %(close)s dan dibayarkan pada %(pay)s."
 
@@ -25512,3 +25518,9 @@ msgstr "Pilih tanggal pembayaran gaji pada bulan ini, bulan sebelumnya, atau bul
 #: code:addons/pb_client_setup/models/pay_rows.py:0
 msgid "A fixed number of days"
 msgstr "Jumlah hari tetap"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/packs.py:0
+msgid "The saved pay scheme is no longer available."
+msgstr "Skema gaji yang disimpan sudah tidak tersedia."
