@@ -28,6 +28,10 @@ QUIET = dict(mail_create_nolog=True, mail_create_nosubscribe=True, mail_notrack=
 CLOSER = ['employee_id', 'company_id', 'date', 'state', 'shift_template_id', 'start_datetime', 'end_datetime',
           'pb_policy_id', 'pb_attendance_id', 'pb_corrected_in', 'pb_corrected_out', 'pb_calculation_status']
 
+#: Calculation notes that ask nothing of a reviewer.
+CALM = ['Paid holiday without punches', 'In timesheets; attendance and overtime approval required',
+        'This shift capture window has not finished yet.']
+
 HISTORY = ['roster_id', 'employee_id', 'day', 'action', 'correction_id', 'leave_id']
 
 
@@ -164,22 +168,40 @@ class DayReview(models.Model):
         return dict(admin=admin, departments=departments, company=company.name, user=self.env.user.name, days=days,
                     tz=self.env.user.tz or 'UTC', today=str(fields.Date.context_today(self)))
 
-    def _flags(self, team, within=None, excused=None):
+    @staticmethod
+    def _of_rows(field, rows, days=None):
+        """Domain for the records whose `field` is one of these roster rows.
+        Thousands of numbers cost more to send and compare than the answer is
+        worth, so a long period is asked for by its dates instead: the caller
+        must then leave out what is not in `rows` (another team, a cancelled
+        shift). `days` when the caller already knows the rows' dates."""
+        if len(rows) <= 1000:
+            return [(field, 'in', rows.ids)]
+        days = days or rows.mapped('date')
+        return [(field + '.date', '>=', min(days)), (field + '.date', '<=', max(days))]
+
+    def _flags(self, team, within=None, excused=None, noted=None, days=None):
         """Flagged days. `within` (roster rows) bounds every lookup to those
         rows only; each row's result depends on its own history, queue job
         and evidence, so a bounded call returns exactly the unbounded result
         restricted to `within`. `excused` may be passed when the caller has
-        already computed it for a superset of `within`."""
+        already computed it for a superset of `within`, and `noted`: the ids
+        of the `within` rows whose calculation left a note that is not CALM.
+        `days`: the dates of `within`."""
         # Both the nightly sweep and rule activation can flag a day. A later
         # successful sweep supersedes old matching warnings. Keep real locks.
         company = self.env.company
         if within is not None and not within:
             return []
-        bound = [('roster_id', 'in', within.ids)] if within is not None else []
+        bound, ours = [], None
+        if within is not None:
+            bound, ours = self._of_rows('roster_id', within, days), set(within.ids)
         rules = self.env['pb.work.rules'].sudo().search([
             ('company_id', '=', company.id), ('state', '=', 'active')])
         history = self.sudo().search_fetch(field_names=HISTORY, domain=[('company_id', '=', company.id)] +
             ([('employee_id', 'in', team)] if team else []) + bound)
+        if ours is not None:
+            history = history.filtered(lambda h: h.roster_id.id in ours)
         latest = {(h.roster_id.id, h.employee_id.id, h.day): h for h in reversed(history)
                   if not h.leave_part}
         newest = {h.roster_id.id: h.id for h in reversed(history)}
@@ -188,14 +210,18 @@ class DayReview(models.Model):
             ('company_id', '=', company.id), ('state', '=', 'review')] +
             ([('roster_id.employee_id', 'in', team)] if team else []) + bound)
         queue.fetch(['roster_id', 'rule_id', 'note'])
+        if ours is not None:
+            queue = queue.filtered(lambda j: j.roster_id.id in ours)
         notes = {(j.roster_id.id, j.rule_id.id): j.note for j in queue}
         ids = history.roster_id.ids + queue.roster_id.ids
-        rows = self.env['hr.shift.planning'].sudo().search_fetch(self._domain(team) + (
-            [('id', 'in', within.ids)] if within is not None else []) + [
-            '|', ('id', 'in', ids), '&', ('pb_calculation_status', '!=', False),
-            ('pb_calculation_status', 'not in', ['Paid holiday without punches',
-             'In timesheets; attendance and overtime approval required',
-             'This shift capture window has not finished yet.'])], CLOSER, order='date desc,employee_id,id')
+        noticed = ['|', ('id', 'in', ids), '&', ('pb_calculation_status', '!=', False),
+                   ('pb_calculation_status', 'not in', CALM)]
+        if noted is not None:
+            noticed = [('id', 'in', list({*ids, *noted}))]
+        elif within is not None:
+            noticed = [('id', 'in', within.ids)] + noticed
+        rows = self.env['hr.shift.planning'].sudo().search_fetch(
+            self._domain(team) + noticed, CLOSER, order='date desc,employee_id,id' if within is None else 'id')
         days = []
         if excused is None:
             excused = rows._pb_excused_dates()

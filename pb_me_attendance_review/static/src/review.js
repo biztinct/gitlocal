@@ -1396,8 +1396,18 @@ async function drawDetail() {
     t("Getting clock records…", "Đang tải giờ chấm công…", "Mendapatkan catatan absensi…") +
     "</div>";
   try {
-    const f = await api("detail", { id });
+    const row = drawerOpen ? rowName(id) : null,
+      wanted = maySuggest(row);
+    // The full day only adds suggested times: the drawer opens without it,
+    // and a second try still asks for the suggestion.
+    if (wanted) row.owed = true;
+    const [f] = await Promise.all([api("detail", { id }), wanted && fullDay(id).catch(() => null)]);
     if (seq !== daySequence) return;
+    const now = rowName(id);
+    if (wanted && now && !now.light) {
+      suggestionFor = suggestionOf(now);
+      now.owed = false;
+    }
     facts = f;
     edit = makeEdit(r, f);
     edit.reason = f.proposal ? f.log[0].reason : "";
@@ -2096,7 +2106,8 @@ let sheetAll = [],
   sheetMode = "all",
   sheetView = "cal",
   sheetLimit = 50,
-  sheetSeq = 0;
+  sheetSeq = 0,
+  sheetPolicies = new Set(); // the rule sets of the days on screen
 const statusNames = () => ({
   all: t("All days", "Tất cả", "Sepanjang hari"),
   ready: t("Ready", "Sẵn sàng", "Siap"),
@@ -2185,6 +2196,61 @@ function shownDays() {
 const readyDays = () => shownDays().filter((r) => r.state === "ready");
 const sheetSum = (rows, k) => dur(rows.reduce((s, r) => s + (r[k] || 0), 0));
 const rowName = (key) => sheetAll.find((x) => x.id === key);
+/* A long period arrives light (sheet.py `_team_sheet`, light): one short list per
+   day with what the board, the filters and Confirm use. Each list becomes the
+   same kind of row as a full answer, marked `light`. What only an open day
+   shows (all clock records, approved overtime, a suggestion, who confirmed) is
+   asked for when the day is opened: `fullDay`. */
+const LONG_PERIOD = 7;
+const isLong = () => plus(from, LONG_PERIOD) <= to;
+const dayClock = (m) => (m == null ? "" : pad(Math.floor(m / 60)) + ":" + pad(m % 60));
+function openLight(res) {
+  const days = [];
+  for (let k = res.first, i = 0; i < res.length; k = plus(k, 1), i++) days.push(k);
+  const rows = res.rows.map(
+    ([id, person, day, state, k, flags, shift, first, last, normal, ot, breaks, late, ded, seal, leave, taps]) => {
+      const [name, code, dep] = res.staff[person];
+      return {
+        id, person, name, code, dep, light: true, date: days[day], state: res.states[state], k: res.kinds[k],
+        night: !!(flags & 1), next: !!(flags & 2), live: !!(flags & 4), mine: !!(flags & 8),
+        shift: res.shifts[shift], first: dayClock(first), last: dayClock(last),
+        normal: normal ?? null, ot: ot ?? null, breaks: breaks ?? null, late: late ?? null, ded: ded ?? null,
+        seal: seal || "", leave: leave || "", taps: taps || [],
+      };
+    },
+  );
+  return rows.concat(res.gaps);
+}
+// The day's version, exactly as a full row has it (a light row carries the
+// same 32 bytes in a shorter spelling).
+const rowVersion = (r) =>
+  r.version ||
+  Array.from(atob(r.seal), (c) => c.charCodeAt(0).toString(16).padStart(2, "0")).join("");
+// Everything about one day. A light row is filled in place; a full one is
+// ready as it is. Returns null when the day is no longer on the list.
+async function fullDay(key) {
+  const r = rowName(key);
+  if (!r?.light) return r || null;
+  const was = r.state,
+    before = shownText(r),
+    res = await api("timesheet_days", { ids: [key] });
+  if (rowName(key) !== r) return rowName(key) ? fullDay(key) : null; // the list was loaded again meanwhile
+  if (r.state !== was) return fullDay(key); // confirmed or undone meanwhile: ask again
+  if (!res.rows.length) {
+    sheetDirty = true;
+    return null;
+  }
+  Object.assign(ruleBook, res.rules || {});
+  Object.assign(r, res.rows[0], { light: false });
+  if (shownText(r) !== before) {
+    // The day changed after the list was loaded: show it as it is now.
+    forgetShown();
+    if (!drawerOpen) drawBoard();
+  }
+  return r;
+}
+const shownText = (r) =>
+  JSON.stringify([r.state, r.k, r.first, r.last, r.next, r.normal, r.ot, r.breaks, r.late, r.ded, r.leave, r.live, r.mine, r.shift]);
 function resetSheet() {
   repeatKey = "";
   selectedDays.clear();
@@ -2235,13 +2301,14 @@ async function loadSheet() {
       t("Getting timesheets…", "Đang tải bảng công…", "Mendapatkan lembar waktu…") +
       "</div>";
   try {
-    const res = await api("timesheets", { from, to });
+    const res = await api("timesheets", { from, to, light: isLong() });
     if (seq !== sheetSeq) return;
-    sheetAll = res.rows;
+    sheetAll = res.light ? openLight(res) : res.rows;
     dayPeople = res.people || [];
     sheetLeave = new Set((res.leave || []).map(([p, d]) => p + "|" + d));
     indexPeople();
     Object.assign(ruleBook, res.rules || {});
+    sheetPolicies = new Set(Object.keys(res.rules || {}));
     sheetKey = key;
     sheetDirty = false;
     drawBoard();
@@ -2601,7 +2668,7 @@ function markDays(ids, state) {
 const dayText = (r) => r.name + " · " + date(r.date);
 async function sendConfirm(rows) {
   await api("confirm_days", {
-    items: rows.map((r) => ({ id: r.id, version: r.version })),
+    items: rows.map((r) => ({ id: r.id, version: rowVersion(r) })),
   });
   markDays(
     rows.map((r) => r.id),
@@ -2718,8 +2785,7 @@ function bandEffect(b) {
 }
 const at = (start, offset) => time(Math.round((start + offset) * 60) % 1440);
 function showRules() {
-  const shown = new Set(sheetAll.map((r) => String(r.pol)));
-  const book = Object.entries(ruleBook).filter(([k]) => shown.has(k));
+  const book = Object.entries(ruleBook).filter(([k]) => sheetPolicies.has(k));
   const groups = [
     ["worker", t("Arriving late · workers", "Đến muộn · công nhân", "Datang terlambat · pekerja")],
     ["manager", t("Arriving late · managers and supervisors", "Đến muộn · quản lý và tổ trưởng", "Datang terlambat · manajer dan penyelia")],
@@ -2769,6 +2835,11 @@ const drawerQueue = () =>
     (r) => (r.state === "check" && byId.has(r.id)) || r.id === id,
   );
 const navList = () => (drawerOpen ? drawerQueue() : list());
+const suggestionOf = (row) =>
+  row && row.state === "check" && row.suggest ? { key: row.id, ...row.suggest } : null;
+// Only these kinds of day can come with suggested times (sheet.py).
+const maySuggest = (row) =>
+  (row?.light || row?.owed) && row.state === "check" && ["shift", "night", "missing"].includes(row.k);
 function openDrawer(key) {
   if (!byId.has(key)) {
     seeDay(key);
@@ -2785,8 +2856,7 @@ function openDrawer(key) {
   drawerOpen = true;
   id = key;
   resetEdit();
-  suggestionFor =
-    row && row.state === "check" && row.suggest ? { key, ...row.suggest } : null;
+  suggestionFor = suggestionOf(row);
   $("#main").inert = $("#header").inert = true;
   el.hidden = false;
   el.innerHTML = `<div class="scrim" onclick="closeDrawer()"></div><aside class="drawer" role="dialog" aria-modal="true" aria-labelledby="drawertitle" tabindex="-1"><section id="detail" class="dpane"></section></aside>`;
@@ -3266,9 +3336,33 @@ function rowRules(r) {
     step: steps.findIndex((b) => r.late >= b.min && (b.max == null || r.late < b.max)),
   };
 }
+let seeSequence = 0;
+async function seeLightDay(r) {
+  const seq = ++seeSequence,
+    head = `<p>${esc(r.code)} · ${esc(r.dep)} · ${date(r.date, true)}</p>`,
+    waiting = () => seq === seeSequence && $("#modal").open && $("#daywait");
+  dialog(
+    esc(r.name),
+    `<div class="day-notes" id="daywait">${head}<p role="status">${t("Getting clock records…", "Đang tải giờ chấm công…", "Mendapatkan catatan absensi…")}</p></div>`,
+  );
+  try {
+    const full = await fullDay(r.id);
+    if (!waiting()) return;
+    if (full) return seeDay(r.id);
+    waiting().innerHTML =
+      head +
+      msg(t("This day changed. Refresh the list to see it.", "Ngày này đã thay đổi. Hãy tải lại danh sách để xem.", "Hari ini berubah. Segarkan daftar untuk melihatnya.")) +
+      btn(t("Refresh the list", "Tải lại danh sách", "Segarkan daftarnya"), "closeD();refreshBoard()", "btn primary full", "refresh");
+  } catch (e) {
+    if (waiting())
+      waiting().innerHTML =
+        head + msg(e.message) + btn(t("Try again", "Thử lại", "Coba lagi"), "seeDay(" + r.id + ")", "btn primary full");
+  }
+}
 function seeDay(key) {
   const r = sheetAll.find((x) => x.id === key);
   if (!r) return;
+  if (r.light) return seeLightDay(r);
   const item = (l, v) =>
     `<div class="dayline"><span>${l}</span><b>${v}</b></div>`;
   const x = r.state === "check",
