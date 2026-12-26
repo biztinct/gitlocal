@@ -43,7 +43,6 @@ async function run(kit, { lang }) {
   const panel = row.locator('details:has(form[data-pbew-docform])');
   const open = panel.locator('summary');
   const picker = panel.locator('label:has(input[name="doc"])');
-  const input = picker.locator('input[name="doc"]');
   const selected = panel.locator('[data-pbew-docnames]').filter({ hasText: name });
   const save = panel.locator('button[type="submit"]');
   const saved = row.locator('.pbew-lv-files a[href*="access_token="] .pbew-doc-n').filter({ hasText: name });
@@ -53,6 +52,7 @@ async function run(kit, { lang }) {
     vi: 'Chạm Nghỉ phép ở cuối màn hình.',
     id: 'Ketuk Cuti di bagian bawah.',
   });
+  await kit.scrollTo(leave);
   await kit.tap(leave);
 
   await kit.step({
@@ -60,6 +60,7 @@ async function run(kit, { lang }) {
     vi: 'Tìm đơn trong Đơn của tôi. Chạm Thêm giấy tờ.',
     id: 'Cari permintaan di Pengajuan saya. Ketuk Tambahkan dokumen.',
   });
+  await kit.scrollTo(open);
   await kit.tap(open);
   const requestId = await row.getAttribute('data-pbew-leave');
 
@@ -68,8 +69,12 @@ async function run(kit, { lang }) {
     vi: 'Chạm Chọn tệp rồi chọn giấy nghỉ ốm.',
     id: 'Ketuk Pilih file lalu pilih surat sakit Anda.',
   });
-  await kit.highlight(picker);
-  await input.setInputFiles({ name, mimeType: 'application/pdf', buffer: samplePdf });
+  await kit.scrollTo(picker);
+  const [chooser] = await Promise.all([
+    page.waitForEvent('filechooser', { timeout: 8000 }),
+    kit.tap(picker),
+  ]);
+  await chooser.setFiles({ name, mimeType: 'application/pdf', buffer: samplePdf });
   if (!await kit.check('The chosen file name is shown before saving', async () => {
     await kit.scrollTo(selected);
     return selected.isVisible();
@@ -80,6 +85,7 @@ async function run(kit, { lang }) {
     vi: 'Chạm Thêm để lưu tệp vào đơn.',
     id: 'Ketuk Tambahkan untuk menyimpan file pada permintaan Anda.',
   });
+  await kit.scrollTo(save);
   // pb_ess_workforce/controllers/portal.py:263–270.
   await Promise.all([
     page.waitForURL(url => url.pathname.endsWith('/my/work/leave')

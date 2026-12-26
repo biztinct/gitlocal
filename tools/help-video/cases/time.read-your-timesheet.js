@@ -20,10 +20,12 @@ async function run(kit) {
   const timesheet = page.locator('[data-pbme-group] a[href$="/my/work/timesheet"]');
   // pb_ess_workforce/views/portal_templates.xml:269–296.
   const previous = page.locator(`.pbew-weeknav a[href$="/my/work/timesheet?week=${week}"]`);
-  const totals = page.locator('.pbew .pbme-tiles .pbme-tile-v');
+  const cards = page.locator('.pbew .pbme-tiles');
+  const totals = cards.locator('.pbme-tile-v');
   const monday = page.locator('.pbew-wk tbody tr').first().locator('td.pbme-num');
 
   await kit.step({ en: 'Tap More.', vi: 'Chạm Khác.', id: 'Ketuk Lainnya.' });
+  await kit.scrollTo(more);
   await kit.tap(more);
 
   await kit.step({
@@ -31,6 +33,7 @@ async function run(kit) {
     vi: 'Mở Bảng chấm công của tôi.',
     id: 'Buka Catatan waktu saya.',
   });
+  await kit.scrollTo(timesheet);
   await kit.tap(timesheet);
 
   await kit.step({
@@ -38,12 +41,14 @@ async function run(kit) {
     vi: 'Chạm Tuần trước để xem giờ làm của tuần trước.',
     id: 'Ketuk Minggu sebelumnya untuk melihat jam kerja minggu lalu.',
   });
+  await kit.scrollTo(previous);
   await kit.tap(previous);
 
+  // pb_ess_workforce/i18n/{vi_VN,id_ID}.po: Scheduled, Worked, Difference.
   await kit.step({
-    en: 'The cards show the hours on your schedule, the hours from your clock times and the difference.',
-    vi: 'Các ô cho biết số giờ theo lịch, số giờ từ giờ chấm công và phần chênh lệch.',
-    id: 'Kotak di atas menunjukkan jam sesuai jadwal, jam dari catatan absen, dan selisihnya.',
+    en: 'Compare Scheduled, Worked and Difference.',
+    vi: 'Xem ba ô Theo lịch, Đã làm và Chênh lệch.',
+    id: 'Lihat tiga kotak Terjadwal, Bekerja, dan Selisih.',
   });
   if (!await kit.check('Previous week totals match the practice roster and punches', async () => {
     await page.waitForURL(url => url.searchParams.get('week') === week);
@@ -52,7 +57,7 @@ async function run(kit) {
     const expected = [40, worked, worked - 40];
     const actual = (await totals.allInnerTexts()).map(text => Number((text.match(/-?\d+(?:[.,]\d+)?/) || ['NaN'])[0].replace(',', '.')))  // the unit word differs by language;
     if (String(actual) !== String(expected)) throw new Error(`Expected ${expected}, saw ${actual}`);
-    await kit.scrollTo(totals.first());
+    await kit.highlight(cards, 1800);
     return true;
   })) return;
 

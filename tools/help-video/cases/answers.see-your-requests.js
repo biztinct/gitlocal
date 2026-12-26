@@ -45,6 +45,7 @@ async function run(kit, { t }) {
     vi: 'Chạm Yêu cầu ở cuối màn hình.',
     id: 'Ketuk Permintaan di bagian bawah layar.',
   });
+  await kit.scrollTo(requests);
   await kit.tap(requests);
 
   await kit.step({
@@ -63,6 +64,7 @@ async function run(kit, { t }) {
     vi: 'Chạm Đã xong để xem những yêu cầu đã có kết quả.',
     id: 'Ketuk Selesai untuk melihat permintaan yang sudah diputuskan.',
   });
+  await kit.scrollTo(done);
   await kit.tap(done);
 
   await kit.step({

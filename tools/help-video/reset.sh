@@ -1,11 +1,13 @@
 #!/bin/sh
 # Put the practice database back to its seeded state before a recording.
-# Fixed names, local socket only: it cannot reach any other database or server.
+# Fixed names on the private loopback engine only.
 set -e
 unset PGHOSTADDR PGSERVICE PGDATABASE PGUSER
-# The practice databases live in their own small Postgres (seed/README: "Private database engine"),
-# so a reset never waits on the shared one. Loopback and port 5544 only.
 export PGHOST=127.0.0.1 PGPORT=5544
+psql postgres -Atc "select 1 from pg_database where datname='hv_seeded'" | grep -q 1 || {
+  echo 'Missing private hv_seeded on 127.0.0.1:5544. Leaving hv_demo unchanged.' >&2
+  exit 1
+}
 dropdb --force --if-exists hv_demo
 createdb -S file_copy -T hv_seeded hv_demo
 # The running local app loses its connections on the drop. Wake it before the recorder signs in:

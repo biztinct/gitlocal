@@ -47,6 +47,10 @@ async function run(kit, { t }) {
     if (!/\b1\b/.test(summary)) throw new Error(`Expected one missing day, saw "${summary}"`);
     return true;
   })) return;
+  // Keep the Home row in view while the narrator explains where to tap.
+  await kit.scrollTo(need);
+  await kit.highlight(need, 2500);
+  await kit.endStep();
   await kit.tap(need);
   await form.waitFor({ timeout: 4000 });
 
@@ -57,6 +61,7 @@ async function run(kit, { t }) {
       vi: 'Để sửa giờ chấm công thứ Sáu tuần trước, chạm Tuần trước.',
       id: 'Untuk memperbaiki jam absen Jumat lalu, ketuk Minggu sebelumnya.',
     });
+    await kit.scrollTo(previous);
     await kit.tap(previous);
   }
   // pb_ess_workforce/views/portal_templates.xml:320–322. Wait for the selected week before reading its rows.
@@ -64,7 +69,7 @@ async function run(kit, { t }) {
 
   await kit.step({
     en: 'This is your timesheet. One day has no clock time.',
-    vi: 'Đây là Bảng chấm công của tôi. Có một ngày thiếu giờ chấm công.',
+    vi: 'Đây là bảng chấm công của bạn.',
     id: 'Ini halaman Catatan waktu saya. Ada satu hari tanpa jam absen.',
   });
   if (!await kit.check('The seeded day has scheduled hours and no worked hours', async () => {
@@ -84,21 +89,21 @@ async function run(kit, { t }) {
     id: 'Buka bagian Minta perbaikan, lalu pilih hari itu.',
   });
   const day = form.locator('select[name="day"]');
-  await kit.highlight(day);
   await day.selectOption(missing);
+  await kit.scrollTo(day);
 
   await kit.step({
     en: 'Choose the time you started and the time you finished.',
     vi: 'Chọn giờ bạn bắt đầu và giờ bạn kết thúc.',
     id: 'Pilih jam Anda mulai dan selesai bekerja.',
   });
-  // portal_templates.xml:336–350. Select by value in all three languages.
+  // pb_ess_workforce/views/portal_templates.xml:333–351. Show each complete time together.
   for (const [punch, hour, period] of [['check_in', '8', 'AM'], ['check_out', '5', 'PM']]) {
+    const group = form.locator(`.pbew-tpick:has(select[name="${punch}_h"])`);
     for (const [part, value] of [['h', hour], ['m', '00'], ['ap', period]]) {
-      const field = form.locator(`select[name="${punch}_${part}"]`);
-      await kit.highlight(field, 450);
-      await field.selectOption(value);
+      await group.locator(`select[name="${punch}_${part}"]`).selectOption(value);
     }
+    await kit.highlight(group, 1600);
   }
 
   await kit.step({
@@ -124,6 +129,7 @@ async function run(kit, { t }) {
     if (actual !== expected) throw new Error(`Expected "${expected}", saw "${actual}"`);
     return true;
   })) return;
+  await kit.scrollTo(submit);
   if (!await kit.check('The fix form submits without a server error', async () => {
     const [posted] = await Promise.all([
       page.waitForResponse(response => response.request().method() === 'POST'
@@ -139,9 +145,9 @@ async function run(kit, { t }) {
   })) return;
 
   await kit.step({
-    en: 'Done. Your manager checks it. The day is fixed when it is approved.',
-    vi: 'Xong. Quản lý sẽ xem yêu cầu. Ngày công sẽ được sửa khi yêu cầu được duyệt.',
-    id: 'Selesai. Atasan Anda akan memeriksanya. Jam absen diperbaiki setelah disetujui.',
+    en: 'Your manager will check the request. Your times change once approved.',
+    vi: 'Quản lý sẽ xem yêu cầu. Giờ chấm công sẽ được sửa khi yêu cầu được duyệt.',
+    id: 'Atasan Anda akan memeriksa permintaan ini. Jam absen diperbaiki setelah disetujui.',
   });
   // portal_templates.xml:129–131, 299–300. The flash text comes from
   // pb_ess_workforce/controllers/portal.py:66 and i18n/{vi_VN,id_ID}.po.

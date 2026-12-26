@@ -15,12 +15,12 @@ const meta = {
   pages: ['/my/more', '/my/holidays', '/my/leave-calendar'], login: people.employee.login,
 };
 
-async function run(kit) {
+async function run(kit, { lang }) {
   const page = kit.page;
   const awayDay = nextWeekday(1, 3);
   const holiday = nextWeekday(3, 3);
   const year = holiday.slice(0, 4);
-  const month = awayDay.slice(0, 7);
+  const awayMonth = awayDay.slice(0, 7);
   // pb_me_portal_website/views/pbme_chrome.xml:59–62; tab URL in pb_me_portal/models/pb_me_home.py:275.
   const more = tabs(page).more;
   // pb_timeoff/views/portal_holidays.xml:60–68, 101–105, 138–146.
@@ -29,38 +29,62 @@ async function run(kit) {
   const holidayRow = page.locator('.pbhp-row').filter({
     has: page.locator('.pbhp-n').filter({ hasText: 'Sample company holiday' }),
   });
-  const holidayDate = holidayRow.locator('.pbhp-d');
-  // pb_timeoff/views/portal_leave_calendar.xml:55–59, 115–123, 158–169, 177–191.
+  const activeYear = page.locator('.pbhp-years a.is-on');
+  const holidayDay = holidayRow.locator('.pbhp-d');
+  const holidayMonth = holidayRow.locator('.pbhp-m');
+  // pb_timeoff/views/portal_leave_calendar.xml:55–59, 115–123, 158–169, 177–194.
   // Link query and anchor are set in pb_timeoff/models/leave_calendar_mine.py:251–258, 384–395.
   const calendar = page.locator('a[href$="/my/leave-calendar"]:visible');
-  const monthLink = page.locator(`.pblc-nav a[href*="month=${month}"]`);
-  const shownMonth = page.locator('.pblc-search input[name="month"]');
+  const monthLink = page.locator(`.pblc-nav a[href*="month=${awayMonth}"]`);
+  const calendarMonth = page.locator('.pblc-search input[name="month"]');
   const dayLink = page.locator(`.pblc-strip a[href*="day=${awayDay}"]`);
-  const colleague = page.locator('#pblc-day .pblc-name').filter({ hasText: people.colleague.name });
+  const colleagueRow = page.locator('#pblc-day .pblc-li').filter({
+    has: page.locator('.pblc-name').filter({ hasText: people.colleague.name }),
+  });
+  const awayDates = colleagueRow.locator('.pblc-sub');
 
   await kit.step({
     en: 'Tap More at the bottom.',
     vi: 'Chạm Khác ở cuối màn hình.',
     id: 'Ketuk Lainnya di bagian bawah.',
   });
+  await kit.scrollTo(more);
   await kit.tap(more);
 
+  // pb_timeoff/i18n/id_ID.po:2944–2950 translates the office label only.
+  // Both the employee menu and the page heading still say Public holidays.
   await kit.step({
     en: 'Open Public holidays. Pick the year you want to see.',
     vi: 'Mở Ngày lễ. Chọn năm bạn muốn xem.',
-    id: 'Buka Hari libur nasional. Pilih tahun yang ingin Anda lihat.',
+    id: 'Buka Public holidays. Pilih tahun yang ingin Anda lihat.',
   });
+  await kit.scrollTo(holidays);
   await kit.tap(holidays);
-  if (!await yearLink.evaluate(link => link.classList.contains('is-on'))) await kit.tap(yearLink);
+  if (!await yearLink.evaluate(link => link.classList.contains('is-on'))) {
+    await kit.scrollTo(yearLink);
+    await kit.tap(yearLink);
+  }
 
   await kit.step({
     en: 'Each holiday has a name and a date.',
     vi: 'Mỗi ngày lễ có tên và ngày cụ thể.',
     id: 'Setiap hari libur punya nama dan tanggal.',
   });
-  if (!await kit.check('The public holiday list shows the practice holiday on its seeded day', async () => {
+  if (!await kit.check('The practice holiday shows the seeded year, month and day', async () => {
     await kit.scrollTo(holidayRow);
-    return Number(await kit.text(holidayDate)) === Number(holiday.slice(-2));
+    // pb_timeoff/models/pb_holidays.py:351–363 uses MMM. Include the day
+    // when formatting so Vietnamese gives the date form "thg 1" for January.
+    const date = new Date(holiday);
+    const format = new Intl.DateTimeFormat(lang, { timeZone: 'UTC', month: 'short', day: 'numeric' });
+    const expectedMonth = format.formatToParts(date).find(part => part.type === 'month').value;
+    const shownYear = await kit.text(activeYear);
+    const shownMonth = await kit.text(holidayMonth);
+    const shownDay = await kit.text(holidayDay);
+    if (shownYear !== year || shownMonth.toLowerCase() !== expectedMonth.toLowerCase()
+      || Number(shownDay) !== date.getUTCDate()) {
+      throw new Error(`Expected holiday on ${holiday}, saw ${shownDay} ${shownMonth} ${shownYear}`);
+    }
+    return true;
   })) return;
 
   await kit.step({
@@ -68,6 +92,7 @@ async function run(kit) {
     vi: 'Chạm lại Khác.',
     id: 'Ketuk Lainnya lagi.',
   });
+  await kit.scrollTo(more);
   await kit.tap(more);
 
   await kit.step({
@@ -75,6 +100,7 @@ async function run(kit) {
     vi: 'Mở Lịch nghỉ phép.',
     id: 'Buka Kalender cuti.',
   });
+  await kit.scrollTo(calendar);
   await kit.tap(calendar);
 
   await kit.step({
@@ -82,7 +108,11 @@ async function run(kit) {
     vi: 'Đến tháng bạn muốn xem rồi chạm một ngày để biết ai đang nghỉ.',
     id: 'Buka bulan yang Anda inginkan lalu ketuk tanggal untuk melihat siapa yang cuti.',
   });
-  if (await shownMonth.inputValue() !== month) await kit.tap(monthLink);
+  if (await calendarMonth.inputValue() !== awayMonth) {
+    await kit.scrollTo(monthLink);
+    await kit.tap(monthLink);
+  }
+  await kit.scrollTo(dayLink);
   await kit.tap(dayLink);
 
   await kit.step({
@@ -91,8 +121,8 @@ async function run(kit) {
     id: 'Di sini Anda bisa melihat siapa yang cuti pada hari itu.',
   });
   await kit.check('The selected calendar day lists Mai Le', async () => {
-    await kit.scrollTo(colleague);
-    return new URL(page.url()).searchParams.get('day') === awayDay && await colleague.isVisible();
+    await kit.scrollTo(colleagueRow);
+    return new URL(page.url()).searchParams.get('day') === awayDay && await awayDates.isVisible();
   });
 }
 

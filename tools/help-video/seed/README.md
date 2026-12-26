@@ -3,15 +3,37 @@
 Use only the local, neutralised `hv_demo` copy with outgoing mail and scheduled jobs disabled. Enable `pb_ask_hr` and `pb_me_payai` there before seeding. The original P1 copy lacks `pb_me_payai`. No AI account is needed.
 Export `HV_PASSWORD` privately for the three practice logins. Keep it out of files and shell history.
 
+The shared Postgres copy of `hv_seeded` is stale and unused. Run these commands from the repository root
+with the practice app stopped. Use the private engine on 127.0.0.1 port 5544 for every step.
+
 ```sh
-~/odoo19/venv/bin/python ~/odoo19/odoo/odoo-bin shell -c ~/odoo19/odoo-local.conf \
+unset PGHOSTADDR PGSERVICE PGDATABASE PGUSER
+PGHOST=127.0.0.1 PGPORT=5544 ~/odoo19/venv/bin/python ~/odoo19/odoo/odoo-bin shell -c ~/odoo19/odoo-local.conf \
+  --db_host=127.0.0.1 --db_port=5544 --db_user="$USER" \
   --addons-path="$HOME/odoo19/odoo/addons,$HOME/odoo19/odoo/odoo/addons,$PWD" \
-  -d hv_demo --no-http < tools/help-video/seed/seed.py
+  -d hv_demo --db-filter='^hv_demo$' --max-cron-threads=0 --no-http < tools/help-video/seed/seed.py
 ```
 
 Run twice before recording and compare the final `HV SEED OK` JSON lines. The script checks the employee pages’ data before committing. Errors roll back the transaction. Keep the same Vietnam date for seeding and filming. On Mondays start at 07:00 Vietnam time or later because the time hub compares dates in UTC.
 
 Save the verified copy as `hv_seeded`. Restore it before each case and language. A rerun updates dates and resets the login language and time zone. It does not undo actions taken during filming. Start alerts in a fresh browser context.
+
+Refresh the snapshot with the practice app still stopped.
+
+```sh
+PGHOST=127.0.0.1 PGPORT=5544 dropdb hv_seeded &&
+  PGHOST=127.0.0.1 PGPORT=5544 createdb -T hv_demo hv_seeded
+```
+
+After the snapshot succeeds, start the practice app.
+
+```sh
+PGHOST=127.0.0.1 PGPORT=5544 ~/odoo19/venv/bin/python ~/odoo19/odoo/odoo-bin -c ~/odoo19/odoo-local.conf \
+  --db_host=127.0.0.1 --db_port=5544 --db_user="$USER" \
+  --addons-path="$HOME/odoo19/odoo/addons,$HOME/odoo19/odoo/odoo/addons,$PWD" \
+  -d hv_demo --db-filter='^hv_demo$' --max-cron-threads=0 \
+  --http-interface=127.0.0.1 --http-port=8169 --gevent-port=8170
+```
 
 ## What the cases share
 

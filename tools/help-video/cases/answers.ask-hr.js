@@ -29,6 +29,8 @@ async function run(kit, { t }) {
   const subject = form.locator('[name="subject"]');
   const details = form.locator('textarea[name="text"]');
   const send = form.locator('[data-pbah-submit]');
+  // pb_ask_hr/views/portal_templates.xml:67–70, 279–280.
+  const confirmation = page.locator('.pbah-page .pbah-toast');
   // pb_ask_hr/views/portal_templates.xml:46–53, 260–270, 281–299, 362.
   const sentTitle = page.locator('.pbah-head .pbah-h1');
   const sentState = page.locator('.pbah-head .pbah-pill--new, .pbah-head .pbah-pill--with_hr');
@@ -47,29 +49,48 @@ async function run(kit, { t }) {
     vi: 'Chạm Khác, rồi mở Hỏi Nhân sự.',
     id: 'Ketuk Lainnya, lalu buka Tanya HR.',
   });
+  await kit.scrollTo(more);
   await kit.tap(more);
+  await kit.scrollTo(tile);
   await kit.tap(tile);
+  await newQuestion.waitFor({ state: 'visible' });
 
   await kit.step({
     en: 'Tap Ask HR at the top. Enter a subject and your question.',
     vi: 'Chạm Hỏi Nhân sự ở trên. Nhập tiêu đề và câu hỏi.',
     id: 'Ketuk Tanya HR di atas. Tulis subjek dan pertanyaan Anda.',
   });
+  await kit.scrollTo(newQuestion);
   await kit.tap(newQuestion);
   await kit.fill(subject, questionTitle);
   await kit.fill(details, questionBody);
+  if (!await kit.check('Both fields show the complete question before sending', async () =>
+    await kit.value(subject) === questionTitle && await kit.value(details) === questionBody)) return;
+  await kit.hold(700);
 
   await kit.step({
-    en: 'Tap Send to HR, then All my questions.',
-    vi: 'Chạm Gửi cho Nhân sự, rồi chạm Tất cả câu hỏi của tôi.',
-    id: 'Ketuk Kirim ke HR, lalu Semua pertanyaan saya.',
+    en: 'Tap Send to HR. You can check your question here.',
+    vi: 'Chạm Gửi cho Nhân sự. Bạn có thể xem lại câu hỏi ở đây.',
+    id: 'Ketuk Kirim ke HR. Anda bisa memeriksa pertanyaan Anda di sini.',
   });
+  await kit.scrollTo(send);
   await kit.tap(send);
   if (!await kit.check('The sent question keeps its subject and details and is with HR', async () => {
     await sentState.waitFor({ state: 'visible' });
     return await kit.text(sentTitle) === questionTitle && await kit.text(question) === questionBody;
   })) return;
+  // The confirmation covers the link until its exit animation ends.
+  await confirmation.waitFor({ state: 'hidden' });
+  await kit.scrollTo(allQuestions);
+  await kit.step({
+    en: 'Tap All my questions to return to the list.',
+    vi: 'Chạm Tất cả câu hỏi của tôi để về danh sách.',
+    id: 'Ketuk Semua pertanyaan saya untuk kembali ke daftar.',
+  });
   await kit.tap(allQuestions);
+  await answeredRow.waitFor({ state: 'visible' });
+  await page.waitForLoadState('load');
+  await kit.scrollTo(answeredRow);
 
   await kit.step({
     en: 'Open an earlier question to read the reply from HR.',
@@ -83,6 +104,7 @@ async function run(kit, { t }) {
       await kit.text(answer) === 'Tap the pay icon at the bottom of the screen.';
   })) {
     await kit.scrollTo(answer);
+    await kit.hold(1200);
   }
 }
 

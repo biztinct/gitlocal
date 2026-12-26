@@ -11,7 +11,7 @@ const meta = {
   pages: ['/my/work/leave'], login: people.employee.login,
 };
 
-async function run(kit) {
+async function run(kit, { t }) {
   const page = kit.page;
   const upcoming = nextWeekday(4, 2);
   const past = nextWeekday(1, -8);
@@ -26,12 +26,16 @@ async function run(kit) {
   const approved = rows.filter({
     has: page.locator('.pbew-lv-when > span:first-child').filter({ hasText: past }),
   }).locator('.pbme-badge--validate');
+  // pb_ess_workforce/i18n/{vi_VN,id_ID}.po. The badge style capitalizes words.
+  const waitingLabel = t('Waiting approval', 'Chờ duyệt', 'Menunggu persetujuan');
+  const approvedLabel = t('Approved', 'Đã duyệt', 'Disetujui');
 
   await kit.step({
     en: 'Tap Leave at the bottom.',
     vi: 'Chạm Nghỉ phép ở cuối màn hình.',
     id: 'Ketuk Cuti di bagian bawah.',
   });
+  await kit.scrollTo(leave);
   await kit.tap(leave);
 
   await kit.step({
@@ -43,12 +47,12 @@ async function run(kit) {
 
   await kit.step({
     en: 'The label beside this request says it is still waiting.',
-    vi: 'Dòng bên cạnh đơn này cho biết đơn vẫn đang chờ duyệt.',
-    id: 'Label di samping permintaan ini menunjukkan bahwa persetujuan masih ditunggu.',
+    vi: 'Nhãn bên cạnh đơn cho biết đơn đang chờ duyệt.',
+    id: 'Label di samping permintaan ini berarti masih menunggu persetujuan.',
   });
   if (!await kit.check('Future sick leave request shows Waiting approval', async () => {
     await kit.scrollTo(waiting);
-    return waiting.isVisible();
+    return await waiting.isVisible() && (await kit.text(waiting)).toLowerCase() === waitingLabel.toLowerCase();
   })) return;
 
   await kit.step({
@@ -58,7 +62,7 @@ async function run(kit) {
   });
   await kit.check('Earlier annual leave request shows Approved', async () => {
     await kit.scrollTo(approved);
-    return approved.isVisible();
+    return await approved.isVisible() && (await kit.text(approved)).toLowerCase() === approvedLabel.toLowerCase();
   });
 }
 

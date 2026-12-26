@@ -19,9 +19,11 @@ async function run(kit, { t }) {
   const tax = page.locator('[data-pbme-group] a[href$="/my/taxsheet"]');
 
   await kit.step({ en: 'Tap More.', vi: 'Chạm Khác.', id: 'Ketuk Lainnya.' });
+  await kit.scrollTo(more);
   await kit.tap(more);
 
   await kit.step({ en: 'Open Tax Sheet.', vi: 'Mở Bảng thuế.', id: 'Buka Lembar pajak.' });
+  await kit.scrollTo(tax);
   await kit.tap(tax);
 
   // pb_me_portal/views/portal_templates.xml:1127–1156.
@@ -37,10 +39,13 @@ async function run(kit, { t }) {
   let column;
 
   await kit.step({
-    en: 'Each row shows one pay period. Look across the row to see the tax taken out.',
-    vi: 'Mỗi dòng là một kỳ lương. Nhìn sang bên để xem số thuế đã trừ.',
-    id: 'Setiap baris berisi satu periode gaji. Lihat ke samping untuk melihat pajak yang dipotong.',
+    en: 'Each row shows one pay period. Find the month on the left.',
+    vi: 'Mỗi dòng là một kỳ lương. Tìm tháng ở cột bên trái.',
+    id: 'Setiap baris menunjukkan satu periode gaji. Cari bulannya di kolom kiri.',
   });
+  // pb_me_portal/views/portal_templates.xml:1138–1153. Start at the period before moving across the same row.
+  const firstRow = rows.first().locator('td');
+  await kit.scrollTo(firstRow.first());
   if (!await kit.check('Three pay periods each show the seeded tax deduction', async () => {
     // pb_me_portal/views/portal_templates.xml:1142–1143 exposes only the line name.
     // Read the original text before CSS uppercases it. See seed/seed.py:41,54 (PIT).
@@ -57,14 +62,23 @@ async function run(kit, { t }) {
         throw new Error(`Unexpected tax row for ${label}: ${await kit.text(rows.nth(index))}`);
       }
     }
-    await kit.scrollTo(rows.first().locator('td').nth(column));
     return true;
   })) return;
 
   await kit.step({
-    en: 'The total above adds up the tax shown for the year.',
-    vi: 'Số tổng ở trên cộng các khoản thuế trong năm đang xem.',
-    id: 'Jumlah di atas menjumlahkan pajak yang ditampilkan untuk tahun itu.',
+    en: 'Follow the row across to see the tax taken out.',
+    vi: 'Xem tiếp dòng đó sang bên phải để biết số thuế đã trừ.',
+    id: 'Geser ke kiri untuk melihat pajak yang dipotong pada baris itu.',
+  });
+  const taxCell = firstRow.nth(column);
+  await taxCell.evaluate(cell => cell.scrollIntoView({ block: 'nearest', inline: 'center', behavior: 'smooth' }));
+  await kit.hold(650);
+  await kit.highlight(taxCell, 1800);
+
+  await kit.step({
+    en: 'The amount above is the total tax for that year.',
+    vi: 'Số ở trên là tổng thuế của năm đang xem.',
+    id: 'Angka di atas adalah total pajak tahun itu.',
   });
   await kit.check('The year total includes only periods from the newest tax year', async () => {
     const year = periods[0].getUTCFullYear();

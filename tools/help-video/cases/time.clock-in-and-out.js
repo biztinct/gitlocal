@@ -21,6 +21,8 @@ async function run(kit) {
   const live = page.locator('[data-pbew-live]');
   const form = live.locator('form[data-pbew-clock-form]');
   const button = form.locator('button[type="submit"]');
+  // pb_ess_workforce/views/portal_templates.xml:812. The small Clock out control sits below the timer.
+  const clockOut = button.locator('.pbew-clockbtn__cta');
   const action = form.locator('[name="action"]');
   const attendance = form.locator('[name="attendance_id"]');
   const timer = live.locator('[data-pbew-elapsed]');
@@ -28,13 +30,15 @@ async function run(kit) {
   const punches = live.locator('.pbew-today__sub b');
 
   await kit.step({ en: 'Tap More.', vi: 'Chạm Khác.', id: 'Ketuk Lainnya.' });
+  await kit.scrollTo(more);
   await kit.tap(more);
 
   await kit.step({
-    en: 'Open the page where you record when you start and finish work.',
-    vi: 'Mở trang để ghi giờ bắt đầu và kết thúc làm việc.',
-    id: 'Buka halaman untuk mencatat jam mulai dan selesai bekerja.',
+    en: 'Open Clock in / out.',
+    vi: 'Mở Vào ca / Ra ca.',
+    id: 'Buka Absen masuk / pulang.',
   });
+  await kit.scrollTo(clock);
   await kit.tap(clock);
   const previous = await kit.value(attendance);
 
@@ -44,6 +48,7 @@ async function run(kit) {
     id: 'Saat mulai bekerja, ketuk Absen masuk.',
   });
   if (await kit.value(action) !== 'in') throw new Error('Expected Lan to start clocked out');
+  await kit.scrollTo(button);
   await kit.tap(button);
 
   await kit.step({
@@ -64,7 +69,8 @@ async function run(kit) {
     vi: 'Khi làm việc xong, chạm Ra ca.',
     id: 'Saat selesai bekerja, ketuk Absen pulang.',
   });
-  await kit.tap(button);
+  await kit.scrollTo(clockOut);
+  await kit.tap(clockOut);
 
   await kit.step({
     en: 'Check your start and finish times for today.',

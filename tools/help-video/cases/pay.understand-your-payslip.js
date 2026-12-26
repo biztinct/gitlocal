@@ -25,7 +25,9 @@ async function run(kit) {
   // pb_me_portal_website/views/pbme_chrome.xml:59–63, tab from pb_me_portal/models/pb_me_home.py:260.
   const payslips = tabs(page).payslips;
   // pb_me_portal/views/portal_templates.xml:344–346, 782–813.
-  const show = page.locator('[data-pbme-pay-page] .pbme-amount-toggle');
+  const show = page.locator('[data-pbme-pay-page] button.pbme-amount-toggle').filter({
+    has: page.locator('.pbme-amount-show:visible'),
+  });
   const view = page.locator('.pbme-pay-card').first().locator('a[href*="/my/payslips/"]:not([href*="report_type="])');
 
   await kit.step({
@@ -33,6 +35,7 @@ async function run(kit) {
     vi: 'Chạm Phiếu lương ở cuối màn hình.',
     id: 'Ketuk Slip gaji di bagian bawah layar.',
   });
+  await kit.scrollTo(payslips);
   await kit.tap(payslips);
 
   await kit.step({
@@ -40,6 +43,7 @@ async function run(kit) {
     vi: 'Chạm Hiện số tiền để xem các khoản trên phiếu lương.',
     id: 'Ketuk Tampilkan jumlah untuk melihat angka pada slip gaji.',
   });
+  await kit.scrollTo(show);
   await kit.tap(show);
 
   await kit.step({
@@ -47,6 +51,7 @@ async function run(kit) {
     vi: 'Chạm Chế độ xem trên phiếu lương mới nhất.',
     id: 'Ketuk Tampilan pada slip gaji terbaru.',
   });
+  await kit.scrollTo(view);
   await kit.tap(view);
 
   // pb_me_portal/views/portal_templates.xml:845–861. The seed names the basic row and its category alike.
@@ -55,11 +60,11 @@ async function run(kit) {
   const net = page.locator('.pbme-netcard-v .pbme-amount-real');
 
   await kit.step({
-    en: 'Start with your base salary. Extra payments like meal money are listed here too.',
-    vi: 'Xem lương cơ bản trước. Các khoản trả thêm như tiền ăn cũng có ở đây.',
-    id: 'Lihat dulu gaji pokok. Tambahan seperti uang makan juga tercantum di sini.',
+    en: 'Start with Basic salary. You can also see extra payments like Lunch allowance.',
+    vi: 'Xem lương cơ bản trước. Ở đây còn có các khoản như phụ cấp ăn trưa.',
+    id: 'Lihat dulu gaji pokok. Di sini juga ada tunjangan makan siang.',
   });
-  if (!await kit.check('Base salary is eighteen million dong', () => showAmount(kit, basic, '18000000'))) return;
+  if (!await kit.check('Basic salary is eighteen million dong', () => showAmount(kit, basic, '18000000'))) return;
 
   await kit.step({
     en: 'Amounts with a minus sign are taken out of your pay. Tax and insurance are examples.',
