@@ -145,8 +145,11 @@ class PbTimeLate(models.Model):
         if found:
             found._check_changeable()
             # a different decision for a held row lets the payslip go: the
-            # next recalculation reads the new decision
-            if found.pay_state == 'held':
+            # next recalculation reads the new decision. The same decision for
+            # the same minutes (asked once more after time off was approved)
+            # keeps its payslip, so no second payslip can take the minutes.
+            if found.pay_state == 'held' and (
+                    found.state != decision or found.minutes != vals['minutes']):
                 vals['payslip_id'] = False
             found.write(vals)
             return found

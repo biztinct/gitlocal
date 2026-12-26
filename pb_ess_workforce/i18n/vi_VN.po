@@ -2125,3 +2125,8 @@ msgstr "Nghỉ hưởng lương"
 #: code:addons/pb_ess_workforce/models/ess_workforce.py:0
 msgid "Unpaid"
 msgstr "Nghỉ không lương"
+
+#. module: pb_ess_workforce
+#: model_terms:ir.ui.view,arch_db:pb_ess_workforce.portal_my_work_timesheet
+msgid "AM or PM"
+msgstr "Sáng hoặc chiều"

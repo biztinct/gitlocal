@@ -6527,8 +6527,8 @@
       "blocks": [
         {
           "body": {
-            "en": "Use <b>PayAI Desk</b>. You point at one record, such as a request in your Inbox, and ask why. PayAI reads only what you are allowed to see. It changes nothing.",
-            "vi": "Hãy dùng <b>PayAI Desk</b>. Bạn chỉ vào một hồ sơ, ví dụ một yêu cầu trong Hộp thư, và hỏi vì sao. PayAI chỉ đọc những gì bạn được phép xem. PayAI không thay đổi gì cả."
+            "en": "Use <b>PayAI Desk</b>. You point at one record and ask why. It can be a request in your Inbox, an employee or a contract. PayAI reads only what you are allowed to see. It changes nothing.",
+            "vi": "Hãy dùng <b>PayAI Desk</b>. Bạn chỉ vào một hồ sơ và hỏi vì sao. Đó có thể là một yêu cầu trong Hộp thư, một nhân viên hoặc một hợp đồng. PayAI chỉ đọc những gì bạn được phép xem. PayAI không thay đổi gì cả."
           },
           "capability": "any",
           "kind": "p",
@@ -6551,8 +6551,8 @@
             {
               "anchor": "desk-row",
               "text": {
-                "en": "Press the round button at the end of a row",
-                "vi": "Bấm nút tròn ở cuối một dòng"
+                "en": "Press the round button on the record. It is on the right of a row, or at the top of an open employee or contract",
+                "vi": "Bấm nút tròn trên hồ sơ. Nút nằm bên phải của một dòng, hoặc ở phía trên khi bạn đang mở một nhân viên hay hợp đồng"
               }
             },
             {
@@ -6614,6 +6614,16 @@
         },
         {
           "body": {
+            "en": "Hoa opens an employee and presses the round button at the top. She presses Why can this person not be paid by bank? PayAI answers: This person has no bank account saved.",
+            "vi": "Hoa mở một nhân viên và bấm nút tròn ở phía trên. Hoa bấm Vì sao không thể trả lương cho người này qua ngân hàng? PayAI trả lời: Người này chưa có tài khoản ngân hàng nào được lưu."
+          },
+          "capability": "any",
+          "kind": "eg",
+          "live_fallback": "",
+          "steps": []
+        },
+        {
+          "body": {
             "en": "Set-up changes are made by the support team. PayAI tells you the reason and offers a ticket. You do not have to find or change anything yourself.",
             "vi": "Việc thay đổi phần thiết lập do đội hỗ trợ làm. PayAI cho bạn biết lý do và đề nghị gửi yêu cầu hỗ trợ. Bạn không phải tự tìm hay tự thay đổi gì."
           },
@@ -6661,6 +6671,9 @@
         "what is the round button",
         "round button on a row",
         "raise a ticket from payai",
+        "ask payai about an employee",
+        "ask payai about a contract",
+        "ask why about an employee",
         "hỏi payai về hồ sơ",
         "hoi payai ve ho so",
         "payai desk là gì",
@@ -6669,11 +6682,15 @@
         "cach dung payai desk",
         "nút tròn trên dòng",
         "nut tron tren dong",
+        "hỏi payai về nhân viên",
+        "hoi payai ve nhan vien",
+        "hỏi payai về hợp đồng",
+        "hoi payai ve hop dong",
         "How do I ask PayAI about one record?",
         "Làm sao để hỏi PayAI về một hồ sơ?"
       ],
       "practice_key": "",
-      "screens": "approvals,wftimeoff,hub_home,hub_workforce",
+      "screens": "approvals,wftimeoff,hub_home,hub_workforce,employees,contracts,contractends,probation,hub_people",
       "show_me": [
         "desk-switch",
         "desk-row"
@@ -47610,5 +47627,5 @@
       }
     }
   ],
-  "version": "095f6b04c4dd"
+  "version": "39ce1069120b"
 }

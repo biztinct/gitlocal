@@ -6483,3 +6483,9 @@ msgstr ""
 #: code:addons/pb_approval_config/static/src/xml/people.xml:0
 msgid "Horizontal table position"
 msgstr ""
+
+#. module: pb_approval_config
+#. odoo-javascript
+#: code:addons/pb_approval_config/static/src/xml/inbox.xml:0
+msgid "Search what it is, who sent it in or the kind of request"
+msgstr ""

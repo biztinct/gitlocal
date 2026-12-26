@@ -5,6 +5,7 @@ from datetime import date, datetime, timedelta
 
 import pytz
 
+from odoo.tools import format_date
 from odoo import api, fields, models, _
 from odoo.exceptions import AccessError
 
@@ -75,8 +76,8 @@ class ShiftPlanningGrid(models.TransientModel):
             d = week_start + timedelta(days=i)
             days.append({
                 'date': d.isoformat(),
-                'label': d.strftime('%a'),
-                'full_label': d.strftime('%a %d %b'),
+                'label': format_date(self.env, d, date_format='EEE'),
+                'full_label': format_date(self.env, d, date_format='EEE dd MMM'),
                 'is_today': d == date.today(),
                 'is_weekend': d.weekday() >= 5,
             })

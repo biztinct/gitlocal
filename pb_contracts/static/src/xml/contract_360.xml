@@ -183,7 +183,7 @@
   <t t-name="pb_contracts.Contract360Drawer">
     <div class="pbc pbim">
       <div class="pbc-scrim" t-att-class="{ 'shown': state.shown }" t-on-click="close"/>
-      <aside class="pbc-drawer" t-att-class="{ 'shown': state.shown }" t-on-click.stop="">
+      <aside class="pbc-drawer" data-desk-whole="drawer" t-att-class="{ 'shown': state.shown }" t-on-click.stop="">
 
         <!-- ==================== loading / gone ==================== -->
         <div t-if="!state.loaded" class="pbc-busy"><div class="pbc-spin"/><span>Opening the contract…</span></div>
@@ -200,7 +200,7 @@
 
         <t t-else="">
           <!-- ==================== header ==================== -->
-          <div class="pbc-head">
+          <div class="pbc-head" data-desk-model="hr.contract" t-att-data-desk-id="props.contractId">
             <div class="pbc-head-id">
               <div class="pbc-ava" t-att-style="header.avatar ? ('background-image:url(' + header.avatar + ')') : ''">
                 <span t-if="!header.avatar" t-esc="header.initials || '?'"/>
@@ -231,7 +231,7 @@
                 </div>
               </div>
             </div>
-            <div class="pbc-head-side">
+            <div class="pbc-head-side" data-desk-slot="1">
               <div class="pbc-wage">
                 <span class="l">Monthly wage</span>
                 <span class="v" t-att-class="{ 'masked': header.wage_masked, 'staged': wageStaged }"

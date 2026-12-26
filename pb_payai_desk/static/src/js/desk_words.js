@@ -10,7 +10,7 @@
 export const WORDS = {
     desk: { en: "PayAI Desk", vi: "PayAI Desk" },
     switchTitle: { en: "Ask why about a record", vi: "Hỏi vì sao về một hồ sơ" },
-    hintRow: { en: "Press the round button on a row to ask why.", vi: "Bấm nút tròn trên một dòng để hỏi vì sao." },
+    hintRow: { en: "Press the round button on a record to ask why.", vi: "Bấm nút tròn trên một hồ sơ để hỏi vì sao." },
     hintForm: { en: "Open PayAI to ask about this record.", vi: "Mở PayAI để hỏi về hồ sơ này." },
     hintNone: { en: "PayAI has no answers for this screen yet.",
                 vi: "PayAI chưa có câu trả lời cho màn hình này." },
@@ -50,7 +50,7 @@ export const WORDS = {
     noAccess: { en: "You are not allowed to see this record.", vi: "Bạn không được phép xem hồ sơ này." },
     gone: { en: "This record is no longer there.", vi: "Hồ sơ này không còn nữa." },
     unknown: { en: "PayAI cannot explain this kind of record yet.", vi: "PayAI chưa giải thích được loại hồ sơ này." },
-    wayOn: { en: "Pick another row, or type any question below.", vi: "Hãy chọn dòng khác, hoặc nhập câu hỏi bất kỳ ở bên dưới." },
+    wayOn: { en: "Pick another record, or type any question below.", vi: "Hãy chọn hồ sơ khác, hoặc nhập câu hỏi bất kỳ ở bên dưới." },
     failed: { en: "That did not work. Try again.", vi: "Chưa thực hiện được. Hãy thử lại." },
     retry: { en: "Try again", vi: "Thử lại" },
     stopped: { en: "You stopped this question.", vi: "Bạn đã dừng câu hỏi này." },

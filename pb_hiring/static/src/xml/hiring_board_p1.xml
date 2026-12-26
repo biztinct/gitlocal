@@ -428,7 +428,7 @@
           <!-- the actions -->
           <div t-if="!cand.merged" class="pbhr-cd-acts" data-coach="hb-cacts">
             <t t-if="cand.can_move and cand.family === 'open'">
-              <button type="button" class="pbim-btn primary" t-on-click="() =&gt; this.advance(this.candCard())"><t t-out="ic('arrowRight',14)"/> Advance</button>
+              <button type="button" class="pbim-btn primary" t-on-click="() =&gt; this.advance(this.candCard())"><t t-out="ic('arrowRight',14)"/> Advance to next stage</button>
             </t>
             <button t-if="cand.can_move" type="button" class="pbim-btn ghost" t-on-click="() =&gt; this.openMoveMenu([cand.id])"><t t-out="ic('layers',14)"/> Move to</button>
             <button t-if="cand.can_recruit and cand.share" type="button" class="pbim-btn ghost" t-on-click="() =&gt; this.openShare([cand.id])"><t t-out="ic('share2',14)"/> Share with…</button>

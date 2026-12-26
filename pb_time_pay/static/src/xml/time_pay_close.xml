@@ -245,7 +245,7 @@
                 <td><span class="pbtp-chip" t-esc="row.kind_label"/></td>
                 <td class="pbmc-t__num">
                   <b t-esc="row.minutes"/>
-                  <span class="pbtp-was" t-if="row.changed" t-esc="wasLabel(row)"/>
+                  <span class="pbtp-was" t-if="row.changed and row.minutes !== row.decided_minutes" t-esc="wasLabel(row)"/>
                 </td>
                 <td class="pbtp-why">
                   <t t-if="row.expected"><t t-esc="row.expected"/> · <t t-esc="row.actual"/></t>

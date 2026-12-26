@@ -6,7 +6,7 @@ import unittest
 from pathlib import Path
 from xml.etree import ElementTree
 
-from render_question_bank import GUIDE, HISTORY_ONLY, OVERTIME_HISTORY, PROTOTYPE, questions, render, update_prototype
+from render_question_bank import GUIDE, HISTORY_ONLY, OVERTIME_HISTORY, ROSTER_HISTORY, PROTOTYPE, questions, render, update_prototype
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[2]
@@ -113,18 +113,28 @@ class QuestionBankCoverage(unittest.TestCase):
     def test_time_questions(self):
         records = ElementTree.parse(ROOT / "pb_client_setup/data/questions.xml")
         for topic, key, name, example, detail in questions(BANK):
-            if key in ("WF-12", "WF-13", "WF-20", "WF-23"):
+            if key.startswith("WF-") or key in ("AT-01", "AT-07", "AT-08", "OP-13", "OP-15", "NS-06"):
                 record = records.find(f"record[@id='q_{key.lower().replace('-', '_')}']")
                 self.assertEqual([name, example, detail],
                                  [record.findtext(f"field[@name='{k}']") for k in ("name", "example", "detail")])
         self.assertEqual(records.find("record[@id='q_op_14']/field[@name='retired_into']").get("ref"), "q_wf_23")
         self.assertNotIn('<article id="OP-14"', GUIDE.read_text())
 
+        for key in ROSTER_HISTORY:
+            record = records.find(f"record[@id='q_{key.lower().replace('-', '_')}']")
+            if key == "WF-25":
+                self.assertEqual(record.find("field[@name='retired_into']").get("ref"), "q_ap_09")
+            else:
+                self.assertEqual(record.find("field[@name='hidden_from_client']").get("eval"), "True")
+            self.assertNotIn(f'<article id="{key}"', GUIDE.read_text())
         for key in OVERTIME_HISTORY:
             record = records.find(f"record[@id='q_{key.lower().replace('-', '_')}']")
             self.assertEqual(record.find("field[@name='retired_into']").get("ref"), "q_wf_13")
             self.assertNotIn(f'<article id="{key}"', GUIDE.read_text())
         self.assertIn('<article id="WF-13"', GUIDE.read_text())
+        prototype = PROTOTYPE.read_text()
+        for key in OVERTIME_HISTORY | ROSTER_HISTORY | {"OP-14"}:
+            self.assertNotIn(f'"{key}"', prototype)
 
     def test_known_limits(self):
         overtime = next(row for row in QUESTIONS if row[0].strip() == "WF-13")

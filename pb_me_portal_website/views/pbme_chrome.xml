@@ -76,6 +76,18 @@
         <xpath expr="//t[@t-call='portal.portal_layout']" position="inside">
             <t t-set="pbme_page_title">Sign-in and security</t>
         </xpath>
+        <xpath expr="//section[@name='portal_change_password']//label[@for='current']" position="replace">
+            <label for="current">Current password</label>
+        </xpath>
+        <xpath expr="//section[@name='portal_change_password']//label[@for='new']" position="replace">
+            <label for="new">New password</label>
+        </xpath>
+        <xpath expr="//section[@name='portal_change_password']//label[@for='new2']" position="replace">
+            <label for="new2">Confirm new password</label>
+        </xpath>
+        <xpath expr="//button[@id='portal_revoke_all_sessions_popup']" position="replace">
+            <button type="button" class="btn btn-light" id="portal_revoke_all_sessions_popup">Sign out on all devices</button>
+        </xpath>
         <xpath expr="//a[@href='/my/'][hasclass('btn-light')]" position="attributes">
             <attribute name="class" add="pbme-security-back" separator=" "/>
         </xpath>

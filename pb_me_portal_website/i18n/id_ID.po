@@ -294,3 +294,23 @@ msgstr "Masuk dan keamanan"
 #: code:addons/pb_me_portal_website/models/res_company.py:0
 msgid "The employee website is not available."
 msgstr "Situs karyawan tidak tersedia."
+
+#. module: pb_me_portal_website
+#: model_terms:ir.ui.view,arch_db:pb_me_portal_website.pbme_security_title
+msgid "Current password"
+msgstr "Kata sandi saat ini"
+
+#. module: pb_me_portal_website
+#: model_terms:ir.ui.view,arch_db:pb_me_portal_website.pbme_security_title
+msgid "New password"
+msgstr "Kata sandi baru"
+
+#. module: pb_me_portal_website
+#: model_terms:ir.ui.view,arch_db:pb_me_portal_website.pbme_security_title
+msgid "Confirm new password"
+msgstr "Ulangi kata sandi baru"
+
+#. module: pb_me_portal_website
+#: model_terms:ir.ui.view,arch_db:pb_me_portal_website.pbme_security_title
+msgid "Sign out on all devices"
+msgstr "Keluar dari semua perangkat"

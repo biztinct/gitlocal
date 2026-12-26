@@ -8,3 +8,4 @@ from . import test_leave_packs
 from . import test_approval_route
 from . import test_approval_people
 from . import test_time_packs
+from . import test_roster_packs

@@ -620,7 +620,7 @@ msgstr "lần"
 #. odoo-javascript
 #: code:addons/pb_hub/static/src/xml/hub_shell.xml:0
 msgid "· Stage"
-msgstr "· Sân khấu"
+msgstr "· Bước"
 
 #. module: pb_hub
 #. odoo-javascript
@@ -780,3 +780,9 @@ msgstr "Vị trí không gian làm việc"
 #: code:addons/pb_hub/static/src/js/navigation.js:0
 msgid "previous page"
 msgstr "trang trước"
+
+#. module: pb_hub
+#. odoo-javascript
+#: code:addons/pb_hub/static/src/js/hub_shell.js:0
+msgid "Views in %s"
+msgstr "Các màn hình trong %s"

@@ -580,3 +580,69 @@ msgstr "Đã nhờ PayAI: %(what)s — %(state)s"
 #: code:addons/pb_audit/static/src/js/pb_audit.js:0
 msgid "PayAI"
 msgstr "PayAI"
+
+#. module: pb_audit
+#. odoo-python
+#: code:addons/pb_audit/models/pb_audit_console.py:0
+msgid "Field change"
+msgstr "Thay đổi trường dữ liệu"
+
+#. module: pb_audit
+#. odoo-python
+#: code:addons/pb_audit/models/pb_audit_console.py:0
+msgid "Approval"
+msgstr "Phê duyệt"
+
+#. module: pb_audit
+#. odoo-python
+#: code:addons/pb_audit/models/pb_audit_console.py:0
+msgid "Approval workflow"
+msgstr "Quy trình phê duyệt"
+
+#. module: pb_audit
+#. odoo-python
+#: code:addons/pb_audit/models/pb_audit_console.py:0
+msgid "Bank master"
+msgstr "Danh mục ngân hàng"
+
+#. module: pb_audit
+#. odoo-python
+#: code:addons/pb_audit/models/pb_audit_console.py:0
+msgid "Bank export"
+msgstr "Xuất tệp ngân hàng"
+
+#. module: pb_audit
+#. odoo-python
+#: code:addons/pb_audit/models/pb_audit_console.py:0
+msgid "Payslip sent"
+msgstr "Đã gửi phiếu lương"
+
+#. module: pb_audit
+#. odoo-python
+#: code:addons/pb_audit/models/pb_audit_console.py:0
+msgid "Login"
+msgstr "Đăng nhập"
+
+#. module: pb_audit
+#. odoo-python
+#: code:addons/pb_audit/models/pb_audit_console.py:0
+msgid "PayAI request"
+msgstr "Yêu cầu PayAI"
+
+#. module: pb_audit
+#. odoo-python
+#: code:addons/pb_audit/models/pb_audit_console.py:0
+msgid "Workflow published"
+msgstr "Đã công bố quy trình"
+
+#. module: pb_audit
+#. odoo-python
+#: code:addons/pb_audit/models/pb_audit_console.py:0
+msgid "Scheduled"
+msgstr "Đã lên lịch"
+
+#. module: pb_audit
+#. odoo-python
+#: code:addons/pb_audit/models/pb_audit_console.py:0
+msgid "Sent"
+msgstr "Đã gửi"

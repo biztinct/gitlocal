@@ -96,7 +96,7 @@
               <span t-out="ic('rotate', 14)"/> Reset
             </button>
             <button class="pbim-btn primary" t-att-disabled="state.preview"
-                    t-att-title="state.preview ? previewNote : 'Keep this plan for everyone'"
+                    t-att-title="saveHint"
                     t-on-click="() => this.openSave()">
               <span t-out="ic('save', 14)"/> Save plan
             </button>
@@ -166,7 +166,7 @@
               <div class="dr-target" t-att-class="{ 'dr-target--empty': !hasTarget }">
                 <label for="dr-target">What do you plan to earn this year?</label>
                 <DrMoneyInput value="planState.target" api="moneyApi"
-                              label="'Revenue target for the year'"
+                              label.translate="Revenue target for the year"
                               inputId="'dr-target'" min="0" tone="'big'"
                               onCommit.bind="setTarget"/>
                 <p class="dr-hint" t-if="!hasTarget">
@@ -590,7 +590,7 @@
                     <span class="dr-card-go" t-out="ic('arrowUpRight', 12)"/>
                   </div>
                   <div class="dr-dots" aria-hidden="true"
-                       t-attf-title="Each square is about {{dotScale}} people">
+                       t-att-title="squareHint">
                     <i t-foreach="peopleDots" t-as="d" t-key="d.id"
                        t-att-class="'dr-dotm ' + d.cls"/>
                   </div>
@@ -1066,7 +1066,7 @@
                 </p>
                 <button class="pbim-btn" data-coach="dr-brief"
                         t-att-disabled="state.preview or state.briefBusy"
-                        t-att-title="state.preview ? previewNote : 'Opens a printable page in a new tab'"
+                        t-att-title="printHint"
                         t-on-click="() => this.exportBrief()">
                   <span t-out="ic('printer', 14)"/>
                   <t t-if="state.briefBusy">Building the brief…</t>

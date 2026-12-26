@@ -246,6 +246,7 @@ export class HubShell extends Component {
 
     // --------------------------------------------------------------- config
     get config() { return this.props.config; }
+    get navigationLabel() { return _t("Views in %s", this.brand.label); }
     get brand() { return this.config.brand || { label: "", icon: "compass" }; }
     get tracker() { return this.config.tracker || null; }
     get back() { return this.arrival.back; }

@@ -137,3 +137,23 @@ msgstr "Pemberi persetujuan keuangan"
 #: code:addons/pb_business_trip/models/pb_business_trip_approval.py:0
 msgid "HR lead"
 msgstr "Kepala HR"
+
+#. module: pb_business_trip
+#: model:pb.trip.expense.category,name:pb_business_trip.cat_lodging
+msgid "Lodging"
+msgstr "Penginapan"
+
+#. module: pb_business_trip
+#: model:pb.trip.expense.category,name:pb_business_trip.cat_transport
+msgid "Transport"
+msgstr "Transportasi"
+
+#. module: pb_business_trip
+#: model:pb.trip.expense.category,name:pb_business_trip.cat_meals
+msgid "Meals"
+msgstr "Makan"
+
+#. module: pb_business_trip
+#: model:pb.trip.expense.category,name:pb_business_trip.cat_other
+msgid "Other"
+msgstr "Lainnya"

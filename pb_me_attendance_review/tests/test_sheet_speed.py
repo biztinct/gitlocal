@@ -2,17 +2,45 @@
 many days it holds, and must answer exactly what the row-by-row reading did."""
 import hashlib
 import json
+from base64 import b64decode
 from datetime import datetime, timedelta
 
 import pytz
 
 from odoo import Command, fields
+from odoo.exceptions import AccessError, UserError
 from odoo.tests.common import TransactionCase, tagged
 from odoo.addons.pb_attendance_policy.models.work_rules import defaults
 from odoo.addons.pb_me_attendance_review import sheet
 from odoo.addons.pb_me_attendance_review.review import local
 
 ZONE = 'Asia/Ho_Chi_Minh'
+
+
+def opened(answer):
+    """A light answer turned back into rows, the way the page does it (`openLight` in review.js)."""
+    first = fields.Date.to_date(answer['first'])
+    rows = []
+    for record in answer['rows']:
+        (number, person, day, state, kind, flags, shift, came, left, normal, ot, breaks, late, ded, seal, leave,
+         taps) = record + [None] * (17 - len(record))
+        name, code, dep = answer['staff'][person]
+        came, left = ('' if m is None else '%02d:%02d' % divmod(m, 60) for m in (came, left))
+        rows.append(dict(
+            id=number, person=person, name=name, code=code, dep=dep, date=str(first + timedelta(days=day)),
+            state=answer['states'][state], k=answer['kinds'][kind], night=bool(flags & 1), next=bool(flags & 2),
+            live=bool(flags & 4), mine=bool(flags & 8), shift=answer['shifts'][shift], first=came, last=left,
+            normal=normal, ot=ot, breaks=breaks, late=late, ded=ded, leave=leave or '',
+            version=b64decode(seal).hex() if seal else None, taps=taps or []))
+    return rows
+
+
+def lightened(row):
+    """What a light row must say about a full one."""
+    kept = {k: v for k, v in row.items() if k not in ('suggest', 'approved', 'pol', 'cat', 'by')}
+    kept['version'] = row['version'] if row['state'] in ('ready', 'yes') else None
+    kept['taps'] = [] if row['first'] or row['last'] else [t[:5] for t in row['taps'] if not t.endswith('+1')]
+    return kept
 
 
 @tagged('post_install', '-at_install')
@@ -106,22 +134,116 @@ class TestSheetSpeed(TransactionCase):
         env.invalidate_all()
         return rows
 
-    def month(self):
+    def ask(self, days=31, service=None, **extra):
         self.env.flush_all()
         self.env.invalidate_all()
+        service = self.review if service is None else service  # an empty recordset is falsy
+        return service._handle(dict({'op': 'timesheets', 'from': str(self.first),
+                                     'to': str(self.first + timedelta(days=days - 1))}, **extra))
+
+    def month(self, **extra):
+        self.env.flush_all()
         before = self.env.cr.sql_log_count
-        result = self.review._handle({'op': 'timesheets', 'from': str(self.first),
-                                      'to': str(self.first + timedelta(days=30))})
+        result = self.ask(**extra)
         return result['rows'], self.env.cr.sql_log_count - before
+
+    def team_manager(self, people):
+        """A portal login whose team is exactly `people`."""
+        user = self.env['res.users'].with_context(no_reset_password=True).create(dict(
+            name='Speed supervisor', login='speed-supervisor-qa', company_id=self.company.id,
+            company_ids=[Command.set([self.company.id])], group_ids=[Command.set([self.env.ref('base.group_portal').id])]))
+        boss = self.env['hr.employee'].create(dict(name='Speed supervisor', user_id=user.id, company_id=self.company.id))
+        people.write(dict(parent_id=boss.id, **({'leave_manager_id': False} if 'leave_manager_id' in people._fields else {})))
+        return self.review.with_user(user).with_company(self.company)
 
     def test_queries_do_not_grow_with_rows(self):
         self.staff(4)
         self.month()  # fill the caches that live longer than a request
         few, asked_few = self.month()
         self.staff(8)
+        _new, asked_new = self.month()  # days not seen before: one query more, for all of them
         many, asked_many = self.month()
+        self.assertLessEqual(asked_new, asked_few + 1)
         self.assertEqual((len(few), len(many)), (4 * self.DAYS, 12 * self.DAYS))
         self.assertEqual(asked_many, asked_few, 'The month list asks more questions when it holds more days.')
+
+    def test_light_queries_do_not_grow_with_rows(self):
+        self.staff(4)
+        self.month(light=True)
+        few, asked_few = self.month(light=True)
+        self.staff(8)
+        self.month(light=True)
+        many, asked_many = self.month(light=True)
+        self.assertEqual((len(few), len(many)), (4 * self.DAYS, 12 * self.DAYS))
+        self.assertEqual(asked_many, asked_few)
+
+    def test_light_month_says_the_same(self):
+        """Every light day equals the full one, for a manager of attendance
+        and for a team manager, with confirmed days and a loose clock record."""
+        rows = self.staff(3)
+        people = rows.employee_id
+        team = self.team_manager(people[:2])
+        ready = [r for r in self.ask()['rows'] if r['state'] == 'ready']
+        items = [{'id': r['id'], 'version': r['version']} for r in ready]
+        own = set(people[:2].ids)
+        mine = next(i for i, r in zip(items, ready) if r['person'] in own)
+        team._handle({'op': 'confirm_days', 'items': [mine]})
+        self.review._handle({'op': 'confirm_days', 'items': [next(i for i in items if i != mine)]})
+        device = self.env['pb.clock.device'].sudo().create(dict(name='Speed clock', serial='SPEED-1', company_id=self.company.id))
+        loose = datetime.combine(self.first + timedelta(days=10), datetime.min.time()).replace(hour=8)
+        self.env['pb.clock.punch'].sudo().create(dict(
+            device_id=device.id, company_id=self.company.id, user_code=people[0].barcode, punch_local=loose,
+            employee_id=people[0].id, state='matched'))
+        for service in (self.review, team):
+            full, light = self.ask(service=service), self.ask(service=service, light=True)
+            planned = [r for r in full['rows'] if r['k'] != 'unassigned']
+            self.assertEqual({r['state'] for r in planned}, {'ready', 'yes', 'check', 'wait'})
+            self.assertEqual(opened(light), [lightened(r) for r in planned])
+            self.assertEqual(light['gaps'], [r for r in full['rows'] if r['k'] == 'unassigned'])
+            self.assertEqual(len(light['gaps']), 1)
+            for key in ('people', 'leave', 'rules'):
+                self.assertEqual(light[key], full[key])
+        self.assertEqual({r['person'] for r in opened(light)}, own)
+        self.assertEqual([r['mine'] for r in opened(light) if r['state'] == 'yes'].count(True), 1)
+
+    def test_light_only_when_asked_for_a_long_period(self):
+        self.staff(1)
+        self.assertNotIn('light', self.ask())
+        self.assertNotIn('light', self.ask(days=1, light=True))
+        self.assertNotIn('light', self.ask(days=7, light=True))
+        self.assertEqual(self.ask(days=7, light=True), self.ask(days=7))
+        self.assertTrue(self.ask(days=8, light=True)['light'])
+
+    def test_light_day_can_be_confirmed(self):
+        """The version of a light day is the real one, checked as always."""
+        rows = self.staff(1)
+        day = next(r for r in opened(self.ask(light=True)) if r['id'] == rows[0].id)
+        rows[3].sudo().pb_attendance_id.check_out += timedelta(minutes=5)
+        old = next(r for r in opened(self.ask(light=True)) if r['id'] == rows[3].id)
+        rows[3].sudo().pb_attendance_id.check_out += timedelta(minutes=5)
+        self.env.flush_all()
+        with self.assertRaises(UserError):
+            self.review._handle({'op': 'confirm_days', 'items': [{'id': old['id'], 'version': old['version']}]})
+        self.review._handle({'op': 'confirm_days', 'items': [{'id': day['id'], 'version': day['version']}]})
+        self.assertEqual(next(r['state'] for r in opened(self.ask(light=True)) if r['id'] == day['id']), 'yes')
+
+    def test_open_days(self):
+        """One day, or a few, in full: exactly the rows of the full month, and
+        never somebody else's team."""
+        people = self.staff(3).employee_id
+        team = self.team_manager(people[:2])
+        month = self.ask()
+        numbers = [r['id'] for r in month['rows']]
+        answer = self.review._handle({'op': 'timesheet_days', 'ids': numbers})
+        self.assertEqual(answer, {'rows': month['rows'], 'rules': month['rules']})
+        for row in month['rows']:
+            self.assertEqual(self.review._handle({'op': 'timesheet_days', 'ids': [row['id']]})['rows'], [row])
+        ours = [r['id'] for r in month['rows'] if r['person'] in people[:2].ids]
+        other = [r['id'] for r in month['rows'] if r['person'] not in people[:2].ids]
+        self.assertEqual([r['id'] for r in team._handle({'op': 'timesheet_days', 'ids': ours})['rows']], ours)
+        for ids in (other[:1], ours + other[:1], [0], [], [True], [str(ours[0])], 'all', list(range(1, 202))):
+            with self.assertRaises(AccessError):
+                team._handle({'op': 'timesheet_days', 'ids': ids})
 
     def test_queries_past_the_prefetch_limit(self):
         """More days than the ORM reads ahead in one go (1,000 rows)."""
@@ -136,9 +258,12 @@ class TestSheetSpeed(TransactionCase):
         columns = ', '.join('"%s"' % c for c, in self.env.cr.fetchall())
         self.env.cr.execute(f"INSERT INTO hr_shift_planning ({columns}) SELECT {columns} FROM hr_shift_planning, "
                             f"generate_series(1, 260) WHERE id IN %s", [tuple(rows.ids)])
-        many, asked_many = self.month()
-        self.assertEqual(len(many), 9 * 261)
-        self.assertEqual(asked_many, asked_few)
+        for extra in ({}, {'light': True}):
+            _new, asked_new = self.month(**extra)
+            many, asked_many = self.month(**extra)
+            self.assertEqual(len(many), 9 * 261)
+            self.assertLessEqual(asked_many, asked_few)
+            self.assertLessEqual(asked_new, asked_few + 1)
 
     def test_answer_and_signature(self):
         rows = self.staff(1)
@@ -173,6 +298,48 @@ class TestSheetSpeed(TransactionCase):
                      row.pb_normal_hours, row.pb_overtime_hours, requests, taps]
             self.assertEqual(days[number]['version'], hashlib.sha256(
                 json.dumps(facts, default=str, sort_keys=True).encode()).hexdigest(), 'day %s' % number)
+
+    def test_kept_days_are_never_stale(self):
+        """Days read before are kept in memory: any write to the shift or its
+        attendance, also straight into the database, must be seen."""
+        row = self.staff(1)[0]
+        cr = self.env.cr
+
+        def day(light=False):
+            answer = self.ask(light=light)
+            return next(r for r in (opened(answer) if light else answer['rows']) if r['id'] == row.id)
+
+        def late(minutes):
+            self.env.flush_all()
+            cr.execute("UPDATE hr_shift_planning SET pb_calculation_json=(pb_calculation_json::jsonb || "
+                       "jsonb_build_object('late_minutes', %s))::text WHERE id=%s", [minutes, row.id])
+
+        first = day()
+        self.assertEqual(day(), first)
+        seen = {first['version']}
+        for minutes in (11, 12):
+            late(minutes)
+            self.assertEqual((day()['late'], day(light=True)['late']), (minutes, minutes))
+            seen.add(day()['version'])
+        kept = day()
+        try:
+            with cr.savepoint():
+                late(50)
+                self.assertEqual(day()['late'], 50)
+                raise ValueError
+        except ValueError:
+            pass
+        self.assertEqual(day(), kept)
+        cr.execute("UPDATE hr_attendance SET check_out=check_out + interval '3 minutes' WHERE id=%s", [row.pb_attendance_id.id])
+        self.assertEqual(day()['last'], '16:53')
+        seen.add(day()['version'])
+        # Another set of work rules: the same stored day, another version.
+        self.env['pb.work.rules'].create(dict(
+            name='Newer rules', date_from=self.first, company_id=self.company.id, values=defaults())).action_activate()
+        seen.add(day()['version'])
+        self.assertEqual(len(seen), 5)
+        sheet._DAYS.clear()
+        self.assertIn(day()['version'], seen)
 
     def test_usual_time_is_suggested(self):
         """One clock record: the missing time comes from the person's own days."""

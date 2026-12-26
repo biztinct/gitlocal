@@ -1,5 +1,6 @@
 /** @odoo-module **/
 import { Component, onWillStart, onWillUnmount, useState } from '@odoo/owl';
+import { deserializeDate, formatDate } from '@web/core/l10n/dates';
 import { registry } from '@web/core/registry';
 import { useService } from '@web/core/utils/hooks';
 import { _t } from '@web/core/l10n/translation';
@@ -14,6 +15,9 @@ export class WorkRules extends Component {
     static components = { GsField, GsSwitchRow, GsExample };
     static props = ['*'];
     icon = gsIcon;
+    displayDate(value) {
+        return value ? formatDate(deserializeDate(value), {format: "d LLL yyyy"}) : "";
+    }
     setup() {
         this.orm = useService('orm');
         this.notification = useService('notification');

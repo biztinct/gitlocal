@@ -847,8 +847,9 @@ msgstr "Vị trí công việc"
 #. module: pb_employee_vault
 #. odoo-python
 #: code:addons/pb_employee_vault/models/employee_details.py:0
+#: model:ir.model.fields,field_description:pb_employee_vault.field_hr_employee__pb_job_level
 msgid "Job level"
-msgstr "Cấp bậc"
+msgstr "Cấp bậc công việc"
 
 #. module: pb_employee_vault
 #. odoo-python
@@ -1943,3 +1944,70 @@ msgstr "(các) tập tin"
 #: code:addons/pb_employee_vault/static/src/xml/employee_360.xml:0
 msgid "· Empty categories are places to upload, not missing files."
 msgstr "· Danh mục trống là nơi upload, không thiếu file."
+
+#. module: pb_employee_vault
+#: model:ir.model.fields,field_description:pb_employee_vault.field_hr_employee__pb_family_card_number
+msgid "Indonesia family card number"
+msgstr "Số thẻ gia đình tại Indonesia"
+
+#. module: pb_employee_vault
+#: model:ir.model.fields,field_description:pb_employee_vault.field_hr_employee__pb_npwp_number
+msgid "Indonesia NPWP number"
+msgstr "Mã số thuế NPWP tại Indonesia"
+
+#. module: pb_employee_vault
+#: model:ir.model.fields,field_description:pb_employee_vault.field_hr_employee__pb_bpjs_employment_number
+msgid "BPJS employment member number"
+msgstr "Mã số bảo hiểm lao động BPJS"
+
+#. module: pb_employee_vault
+#: model:ir.model.fields,field_description:pb_employee_vault.field_hr_employee__pb_bpjs_health_number
+msgid "BPJS health member number"
+msgstr "Mã số bảo hiểm y tế BPJS"
+
+#. module: pb_employee_vault
+#: model:ir.model.fields,field_description:pb_employee_vault.field_hr_employee__pb_emergency_relationship
+msgid "Emergency contact relationship"
+msgstr "Quan hệ với người liên hệ khẩn cấp"
+
+#. module: pb_employee_vault
+#: model:ir.model.fields,field_description:pb_employee_vault.field_hr_employee__pb_visa_status
+msgid "Visa status"
+msgstr "Tình trạng thị thực"
+
+#. module: pb_employee_vault
+#: model:ir.model.fields,field_description:pb_employee_vault.field_hr_contract__pb_trial_date_start
+msgid "Probation start date"
+msgstr "Ngày bắt đầu thử việc"
+
+#. module: pb_employee_vault
+#: model:ir.model.fields,field_description:pb_employee_vault.field_hr_contract__pb_salary_basis
+msgid "Salary denomination"
+msgstr "Cơ sở thỏa thuận lương"
+
+#. module: pb_employee_vault
+#: model:ir.model.fields,field_description:pb_employee_vault.field_hr_contract__pb_payroll_contract_type
+msgid "Vietnam payroll contract treatment"
+msgstr "Loại hợp đồng khi tính lương tại Việt Nam"
+
+#. module: pb_employee_vault
+#: model:ir.model.fields,field_description:pb_employee_vault.field_hr_contract__pb_payroll_nationality_status
+msgid "Vietnam payroll nationality treatment"
+msgstr "Nhóm quốc tịch khi tính lương tại Việt Nam"
+
+#. module: pb_employee_vault
+#. odoo-javascript
+#: code:addons/pb_employee_vault/static/src/xml/employee_360.xml:0
+msgid "Bank details on file"
+msgstr "Đã có thông tin ngân hàng"
+
+#. module: pb_employee_vault
+#. odoo-javascript
+#: code:addons/pb_employee_vault/static/src/xml/employee_360.xml:0
+msgid "Bank details missing"
+msgstr "Thiếu thông tin ngân hàng"
+
+#. module: pb_employee_vault
+#: model:pb.employee.document.category,name:pb_employee_vault.cat_offer_letter
+msgid "Offer Letter"
+msgstr "Thư mời nhận việc"

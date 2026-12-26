@@ -265,6 +265,10 @@ export function selectLoaded(state) {
 // ---------------------------------------------------------------------------
 export class RecordsGrid extends Component {
     static template = "pb_records.RecordsGrid";
+
+    columnActions(label) {
+        return _t("Column actions: %s", label);
+    }
     static components = { RdCellEditor };
     static props = {
         state: { type: Object },

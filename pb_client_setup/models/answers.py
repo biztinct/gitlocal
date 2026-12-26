@@ -163,7 +163,20 @@ class SetupAnswers(models.Model):
             raise AccessError(self.env._('Your analyst is filling in this plan.'))
         if changing and answer.delegated_to and answer.delegated_to != person:
             raise UserError(self.env._('Your colleague is answering this question.'))
+        if changing and plan._saved_week_readonly(answer):
+            raise UserError(self.env._('This working week has already been saved. Ask your administrator to change it.'))
         return plan, person, questions, question, answer
+
+    def _saved_week_readonly(self, answer):
+        if not answer or answer.state != 'answered' or answer.question_id.adapter_key != 'week_people':
+            return False
+        pack = answer.question_id._pack()
+        if not pack or not self._saved_roster_answer(answer, pack):
+            return False
+        if pack.model not in self.env:
+            return True
+        today = str(pack.service(self.company_id)._today())
+        return any(row.get('date_from') and row['date_from'] < today for row in answer.value.get('rows', []))
 
     @api.model
     def _save_answer(self, key, revision, action, payload=None, *, locked_scope=None):
@@ -216,6 +229,13 @@ class SetupAnswers(models.Model):
                 plan._record_match(answer, plan.env['pb.cs.requirement'], pack, value)
         return answer
 
+    def _saved_roster_answer(self, answer, pack):
+        from .roster_packs import RosterTable
+        return isinstance(pack, RosterTable) and answer.state == 'answered' and not pack.previous_text(answer.value) and bool(
+            self.env['pb.cs.requirement'].search_count([
+                ('answer_id', '=', answer.id), ('revision', '=', answer.revision),
+                ('decision', '=', 'updated')], limit=1))
+
     def _pack_confirmed(self, answer, pack):
         if answer.state != 'answered':
             return False
@@ -225,7 +245,7 @@ class SetupAnswers(models.Model):
                 pack.confirmed_cover(value)
             except UserError:
                 return False
-        elif pack.validate(value):
+        elif not self._saved_roster_answer(answer, pack) and pack.validate(value):
             return False
         return bool(not (answer.sheet_revision and answer.sheet_revision == answer.revision)
                     and not self.env['pb.cs.line'].search_count([
@@ -244,17 +264,20 @@ class SetupAnswers(models.Model):
         self.ensure_one()
         pack = question._pack()
         confirmed = self._pack_confirmed(answer, pack)
-        edit = self._pack_pending_edit(answer) if include_edit and confirmed else False
+        readonly = self._saved_week_readonly(answer)
+        edit = self._pack_pending_edit(answer) if include_edit and confirmed and not readonly else False
         source = edit or answer
         value = pack.read_answer(source.value or {})
         company = self.company_id
         historical_cover = confirmed and not edit and pack.name == 'approval_cover'
-        complete = historical_cover or not pack.validate(value)
+        # Start dates and archived choices constrain new drafts, not saved revisions.
+        saved_roster = confirmed and not edit and self._saved_roster_answer(answer, pack)
+        complete = historical_cover or saved_roster or not pack.validate(value)
         steps = pack.client_steps(value)
-        next_step = None if historical_cover else pack.client_next_step(value)
+        next_step = None if historical_cover or saved_roster else pack.client_next_step(value)
         step = next((item for item in steps if next_step and item['id'] == next_step['id']), None)
         # Prefill the control, but require the client to submit it themselves.
-        initial = pack.prefill(company) if not source.value else {}
+        initial = pack.prefill(company) if not source.value or (pack.name == 'overtime_rules' and not value) else {}
         guided = source.guided_input or {}
         added = pack.added_bands(source.value or {}, value, guided.get('auto_bands'))
         steering = guided.get('steering')
@@ -263,22 +286,30 @@ class SetupAnswers(models.Model):
             step = next((item for item in steps if item['id'] == editing_step), step or steps[0])
         can_steer = bool(steering and step and step['control'] in ('one', 'several', 'ordered', 'leave_table', 'leave_starters'))
         sent = bool(guided.get('sent') or (answer and answer.state == 'open' and answer._pack_request_sent()))
-        parts = pack.client_parts(value)
+        parts = [] if saved_roster else pack.client_parts(value)
         for part in parts:
             part['summary_lines'] = pack.client_part_lines(part, value, added)
-        result = dict(value=value, initial=initial, step=step, steps=steps,
-                      parts=parts, words=guided.get('words', '') if can_steer else '',
+        from .reading import _LOCAL_TIME
+        from .roster_packs import NamedRows
+        from .time_packs import TimeAnswer
+        if pack.name == 'clock_handling' and pack.can_open(company):
+            current = dict(pack.lines(pack.current(company) or {}, company))
+            for item in steps:
+                item['current'] = current.get(item['question'])
+        result = dict(time_page=isinstance(pack, TimeAnswer), local_only=pack.name in _LOCAL_TIME, readonly=readonly,
+                      value=value, initial=initial, step=step, steps=steps,
+                      parts=parts, words=guided.get('words', '') if steering else '',
                       draft_words=guided.get('draft_words', ''), steering=can_steer,
                       failed_read=bool(steering), sent=sent,
                       confirmed=confirmed and not edit, editing=bool(edit),
                       edit_id=edit.id if edit else False, edit_revision=edit.revision if edit else False,
                       complete=complete, lines=[], example=pack.client_help()[1], status='',
-                      request_option=pack.client_request_option())
+                      request_option=pack.client_request_option() or bool(steering))
         if not complete and source.value:
             previous = pack.previous_text(source.value) if not value else ''
             result['lines'] = [('', previous)] if previous else pack.client_partial_lines(value)
         if complete:
-            payload = pack.confirmed_cover(value) if historical_cover else pack.from_answer(value)
+            payload = pack.confirmed_cover(value) if historical_cover else value if saved_roster else pack.from_answer(value)
             result['lines'] = pack.client_lines(payload, company, added)
             try:
                 result['example'] = pack.client_example(payload, company)
@@ -288,7 +319,8 @@ class SetupAnswers(models.Model):
                 result.update(status=self.env._('No change'), saved=True, before_lines=[], after_lines=result['lines'])
             elif result['confirmed']:
                 before = pack.current(company, payload) if pack.model in self.env else None
-                matches = pack.equal(before, payload) and not pack.blocked(company, payload)
+                same = pack.equal(before, payload)
+                matches = same and not pack.blocked(company, payload)
                 decision = self.env['pb.cs.requirement'].search([
                     ('answer_id', '=', answer.id), ('revision', '=', answer.revision)], limit=1)
                 snapshot = decision.before or {}
@@ -300,14 +332,27 @@ class SetupAnswers(models.Model):
                     not_set = snapshot.get('before_not_set', False)
                     after = decision.reviewed or payload
                 # The client never receives the administrator's reasons or warnings.
-                render_before = pack.client_lines if pack.name in ('approval_holders', 'approval_cover') else pack.lines
+                private = ('approval_holders', 'approval_cover', 'week_people', 'late_groups')
+                render_before = pack.client_lines if pack.name in private else pack.lines
                 before_lines = (render_before(before, company) if before is not None else
                                 [('', self.env._('Not set yet'))] if not_set else [])
+                if isinstance(pack, NamedRows) and before is not None:
+                    before_lines = pack.before_lines(company, payload, before)
                 already = matches and (not saved or snapshot.get('already'))
-                result.update(status=self.env._('Already set this way') if already else (
+                changed = saved and pack.name == 'overtime_rules' and not same
+                result.update(status=self.env._('Changed since this answer') if changed else
+                              self.env._('Already set this way') if already else (
                     self.env._('Saved in settings') if saved else self.env._('Draft for your administrator')),
                     saved=bool(saved or already), before_lines=before_lines,
                     after_lines=pack.client_lines(after, company, added) + pack.client_extra_lines(company, after, snapshot))
+        if (not complete and not edit and value and pack.name == 'overtime_rules'
+                and answer.state == 'answered' and self.env['pb.cs.requirement'].search_count([
+                    ('answer_id', '=', answer.id), ('revision', '=', answer.revision),
+                    ('decision', '=', 'updated')], limit=1)):
+            # A moved finish can make a once valid clock range impossible.
+            # Keep the saved answer visible without validating it as a new draft.
+            result.update(status=self.env._('Changed since this answer'), saved=True,
+                          lines=pack.client_lines(value, company, added))
         if not result['status'] and answer.value:
             result['status'] = self.env._('Draft for your administrator')
         return result
@@ -378,7 +423,10 @@ class SetupAnswers(models.Model):
             requested = data.get('step') or guided.get('steering')
             active = next((step for step in steps if step['id'] == requested), None)
             active = active or pack.client_next_step(value) or steps[0]
-            value, understood = plan._read_pack_words(question, pack, value, words, focus=active['id'])
+            from .reading import _LOCAL_ANSWERS
+            understood = False
+            if pack.name not in _LOCAL_ANSWERS:
+                value, understood = plan._read_pack_words(question, pack, value, words, focus=active['id'])
             clarification = words
             guided = {} if understood else {'steering': active['id'], 'words': words}
         elif action in ('pack_edit', 'pack_submit'):
@@ -411,15 +459,20 @@ class SetupAnswers(models.Model):
                 if clear_limit or field in {item['id'] for item in pack.client_steps(value)}:
                     value = pack.edit(value, {field: changes[field]})
             if action == 'pack_submit_many':
-                if pack.name in ('approval_holders', 'approval_cover'):
+                from .time_packs import TimeAnswer
+                if (pack.name in ('approval_holders', 'approval_cover') or
+                        (isinstance(pack, TimeAnswer) and pack.fields == ('rows',))):
                     pack.clean(value)  # Preserve the submitted row and field on a refusal.
                 errors = pack.validate(value)
                 next_step = pack.client_next_step(value)
                 if errors and (not next_step or next_step['id'] in changes or next_step.get('row') is not None):
+                    if isinstance(pack, TimeAnswer):
+                        pack.clean(value)  # Keep the field location on a rejected submission.
                     raise UserError(errors[0])
                 guided = {}
             else:
-                guided = {key: item for key, item in guided.items() if key not in ('steering', 'words', 'draft_words', 'step')}
+                if not guided.get('steering'):
+                    guided = {key: item for key, item in guided.items() if key not in ('draft_words', 'step')}
         elif action == 'pack_suggestion':
             available = plan._pack_document_suggestions(question, person)
             suggestion = next((item for item in available if item['id'] == data.get('id')
@@ -464,10 +517,13 @@ class SetupAnswers(models.Model):
                         'guided_input': guided, 'revision': edit.revision + 1})
             row = answer
         else:
-            if (edit and pack.equal(pack.clean(value), pack.from_answer(answer.value))
-                    and (not clarification or clarification == answer.clarification)):
-                edit.unlink()
-                return answer
+            if edit and (not clarification or clarification == answer.clarification):
+                # Saved roster rows were cleaned at confirmation. Their shifts or
+                # departments may no longer be available for a new submission.
+                previous = answer.value if plan._saved_roster_answer(answer, pack) else pack.from_answer(answer.value)
+                if pack.equal(pack.clean(value), previous):
+                    edit.unlink()
+                    return answer
             row = self._save_answer(key, revision, 'confirm' if action == 'pack_confirm' else 'save', value,
                                     locked_scope=locked_scope)
             row.write({'clarification': clarification, 'clarification_revision': row.revision if clarification else 0,

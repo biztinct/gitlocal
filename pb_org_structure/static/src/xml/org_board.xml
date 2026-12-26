@@ -29,7 +29,7 @@
 
         <t t-call="pb_import_kit.QuietSteps">
           <t t-set="qSteps" t-value="steps"/>
-          <t t-set="qStepsLabel" t-value="'Jobs, levels, cost centres and hiring pause'"/>
+          <t t-set="qStepsLabel">Jobs, levels, cost centres and hiring pause</t>
           <!-- bound here: inside a t-call a bare method name loses `this` -->
           <t t-set="qStepPick" t-value="(key) => this.qStepPick(key)"/>
         </t>

@@ -3,6 +3,7 @@ import calendar
 import logging
 from datetime import date, timedelta
 
+from odoo.tools import format_date
 from odoo import api, fields, models
 from odoo.addons.pb_hr_payroll_formula.models import pay_period
 
@@ -76,11 +77,11 @@ class PbImportWizard(models.AbstractModel):
         return {
             'today': today.isoformat(),
             'company': self.env.company.name,
-            'name': 'Import %s' % today.strftime('%d %b %Y'),
-            'sources': SOURCES,
+            'name': self.env._('Import %s', format_date(self.env, today, date_format='dd MMM y')),
+            'sources': [dict(item, label=self.env._(item['label'])) for item in SOURCES],
             'configs': configs,
             'connectors': connectors,
-            'periods': _period_presets(),
+            'periods': [dict(item, label=self.env._(item['label'])) for item in _period_presets()],
         }
 
     # ---------------- summary ----------------

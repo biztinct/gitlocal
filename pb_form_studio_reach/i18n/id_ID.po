@@ -61,7 +61,7 @@ msgstr "Batalkan"
 #. module: pb_form_studio_reach
 #: model_terms:ir.ui.view,arch_db:pb_form_studio_reach.portal_company_form
 msgid "Change company details"
-msgstr "Ubah detail perusahaan"
+msgstr "Ubah data perusahaan"
 
 #. module: pb_form_studio_reach
 #: model_terms:ir.ui.view,arch_db:pb_form_studio_reach.portal_my_details_form_builder

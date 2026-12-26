@@ -20,6 +20,565 @@ export function limitHelp(template, raw, spec, language) {
     return template.replace("%(limit)s", () => amount(value)).replace("%(next)s", () => amount(value + 10 ** -digits));
 }
 
+function guidedFields(labels) {
+    function element(tag, text, className) {
+        const node = document.createElement(tag);
+        if (text !== undefined) node.textContent = text;
+        if (className) node.className = className;
+        return node;
+    }
+    function button(text, callback) {
+        const node = element("button", text, "cs-link");
+        node.type = "button";
+        node.addEventListener("click", callback);
+        return node;
+    }
+    function optionText(label) {
+        return typeof label === "object" ? label.label : label;
+    }
+    function labelField(text, field) {
+        const label = element("label", text);
+        label.append(field);
+        return label;
+    }
+    function input(column, value) {
+        const field = element("input");
+        field.type = column.type;
+        for (const key of ["min", "max", "step"]) {
+            if (column[key] != null) field.setAttribute(key, column[key]);
+        }
+        if (column.type === "checkbox") field.checked = value === true;
+        else field.value = value ?? "";
+        return field;
+    }
+    function entries(choices, alphabetical) {
+        const items = Object.entries(choices);
+        if (alphabetical) {
+            const locale = document.documentElement.lang.replace("_", "-") || undefined;
+            const collator = new Intl.Collator(locale, {sensitivity: "base", numeric: true});
+            items.sort((a, b) => collator.compare(optionText(a[1]), optionText(b[1])));
+        }
+        return items;
+    }
+    function select(choices, selected, alphabetical = false) {
+        const field = element("select");
+        field.append(new Option(labels.pick, ""));
+        for (const [key, label] of entries(choices, alphabetical)) {
+            field.append(new Option(optionText(label), key, false, key === String(selected)));
+        }
+        return field;
+    }
+    function kindTable(target, headings, widths) {
+        const table = element("div", undefined, "cs-leave-table");
+        const header = element("div", undefined, "cs-leave-header");
+        const minimum = widths.reduce((total, width) => total + width, 0) + 8 * (widths.length - 1) + 22;
+        table.style.setProperty("--cs-leave-grid", widths.map(width => `minmax(${width}px, ${width}fr)`).join(" "));
+        const resize = () => table.classList.toggle("cs-leave-stacked", table.clientWidth < minimum ||
+            (table.classList.contains("cs-time-table") && table.clientWidth <= 386));
+        table.resizeObserver = new ResizeObserver(resize);
+        table.resizeObserver.observe(table);
+        for (const title of headings) header.append(element("strong", title));
+        table.append(header);
+        target.append(table);
+        return table;
+    }
+    function picker(field) {
+        const wrapper = element("span", undefined, "cs-leave-select");
+        const chosen = element("span", undefined, "cs-leave-selected");
+        chosen.setAttribute("aria-hidden", "true");
+        const update = () => { chosen.textContent = field.selectedOptions[0]?.textContent || labels.pick; };
+        update();
+        field.addEventListener("input", update);
+        field.addEventListener("change", update);
+        wrapper.append(chosen, field);
+        return wrapper;
+    }
+    return {element, button, optionText, labelField, input, select, kindTable, picker, entries};
+}
+
+const timeTables = new Set(["table", "overtime_rules", "work_weeks", "repeating_roster", "days_off",
+    "shift_cover", "schedule_budget", "week_people", "late_groups"]);
+
+// Use the same grid, native pickers and labels as leave and approvals. Keep
+// incomplete edits local to this control until the existing draft reader runs.
+export function timeControl(target, step, initial, labels, markControl) {
+    const {element, input, select, labelField, button, kindTable, picker, entries} = guidedFields(labels);
+    const columnsForRows = new WeakSet();
+    const {control} = step;
+    const c = {...step.choices};
+    if (c.shift_times) {
+        c.shifts = Object.fromEntries(Object.entries(c.shifts).map(([key, name]) =>
+            [key, c.shift_times[key] ? name + " · " + c.shift_times[key] : name]));
+    }
+    const copy = value => JSON.parse(JSON.stringify(value));
+    const grid = parent => {
+        const box = element("div", undefined, "cs-time-grid");
+        parent.append(box);
+        return box;
+    };
+    function action(text, callback, remove = false) {
+        const node = button(text, callback);
+        const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+        const path = document.createElementNS(svg.namespaceURI, "path");
+        // Lucide plus / minus.
+        svg.setAttribute("viewBox", "0 0 24 24");
+        svg.setAttribute("aria-hidden", "true");
+        path.setAttribute("d", remove ? "M5 12h14" : "M5 12h14M12 5v14");
+        svg.append(path);
+        node.prepend(svg);
+        return node;
+    }
+    function section(parent, text, folded = false) {
+        const box = element(folded ? "details" : "section", undefined, "cs-time-section");
+        box.append(element(folded ? "summary" : "h3", text));
+        parent.append(box);
+        return box;
+    }
+    function field(parent, obj, key, title, type, spec = {}) {
+        const isPick = typeof type === "object";
+        const node = isPick ? select(type, obj[key], spec.id || spec.sort) : input({type, ...spec}, obj[key]);
+        if (isPick && spec.id && obj[key] && !Object.hasOwn(type, obj[key])) {
+            // Preserve the stale selection until the client explicitly replaces it.
+            const missing = new Option(labels.missingChoice, String(obj[key]), true, true);
+            missing.disabled = true;
+            node.append(missing);
+            node.setAttribute("aria-invalid", "true");
+            node.addEventListener("input", () => {
+                missing.remove();
+                node.removeAttribute("aria-invalid");
+            }, {once: true});
+        }
+        if (isPick && spec.blank) node.options[0].textContent = spec.blank;
+        node.dataset.box = key;
+        const label = labelField("", isPick ? picker(node) : node);
+        const column = spec.column || parent.classList.contains("cs-time-columns");
+        label.prepend(element("span", title, column ? "cs-leave-cell-label" : ""));
+        if (type === "checkbox") {
+            label.className = "cs-time-check";
+            label.prepend(node);
+        }
+        parent.append(label);
+        node.addEventListener("input", () => {
+            if (type === "checkbox") obj[key] = node.checked;
+            else if (spec.id) obj[key] = node.value ? Number(node.value) : false;
+            else if (type === "number" && node.value !== "") obj[key] = Number(node.value);
+            else obj[key] = node.value;
+        });
+        return node;
+    }
+    function checklist(parent, row, key, options, title) {
+        const list = element("fieldset", undefined, "cs-time-list");
+        list.append(element("legend", title));
+        parent.append(list);
+        const available = entries(options, true);
+        for (const id of row[key] || []) {
+            if (!Object.hasOwn(options, id)) available.push([id, labels.removeMissing]);
+        }
+        for (const [id, name] of available) {
+            const checked = (row[key] || []).map(Number).includes(Number(id));
+            const node = field(list, {chosen: checked}, "chosen", name, "checkbox");
+            node.dataset.box = key;
+            node.addEventListener("input", () => {
+                const ids = new Set((row[key] || []).map(Number));
+                if (node.checked) ids.add(Number(id));
+                else ids.delete(Number(id));
+                row[key] = [...ids];
+            });
+        }
+        return list;
+    }
+    // Rebuild just the changed list. The surrounding controls retain their state.
+    function repeat(parent, rows, addText, blank, renderRow, {max = Infinity, min = 0, fixed = false} = {}) {
+        const body = element("div", undefined, "cs-time-rows");
+        const add = action(addText, () => {
+            rows.push(blank());
+            draw();
+            markControl();
+            body.lastElementChild.querySelector("input,select,textarea")?.focus();
+        });
+        function draw() {
+            for (const table of body.querySelectorAll(".cs-leave-table")) table.resizeObserver?.disconnect();
+            body.replaceChildren();
+            rows.forEach((row, i) => {
+                const card = element("div", undefined, "cs-leave-row");
+                if (columnsForRows.has(parent)) card.dataset.timeRow = i;
+                renderRow(card, row, i);
+                if (!fixed && rows.length > min) {
+                    const remove = action(labels.remove, () => {
+                        rows.splice(i, 1);
+                        draw();
+                        markControl();
+                        (body.children[i]?.querySelector("input,select,textarea") || add).focus();
+                    }, true);
+                    remove.classList.add("cs-time-remove");
+                    remove.setAttribute("aria-label", labels.remove_row.replace("%s", i + 1));
+                    card.append(remove);
+                }
+                body.append(card);
+            });
+            add.hidden = fixed || rows.length >= max;
+        }
+        parent.append(body, add);
+        draw();
+    }
+    function table(parent, titles, widths) {
+        const node = kindTable(parent, titles, widths);
+        node.classList.add("cs-time-table");
+        return node;
+    }
+    target.classList.add("cs-time");
+    if (control === "table") {
+        const rows = [];
+        const keys = Object.keys(c.columns);
+        const list = table(target, [labels.shift, ...Object.values(c.columns)], [135, ...keys.map(() => 118)]);
+        for (const shift of c.rows) {
+            const card = element("div", undefined, "cs-leave-row");
+            const name = element("div", undefined, "cs-leave-name");
+            name.append(element("strong", shift.name), element("span", shift.start + " – " + shift.end),
+                element("span", labels.breakTotal + " · " + shift.minutes));
+            card.append(name);
+            list.append(card);
+            if (shift.fixed) {
+                card.append(element("p", shift.fixed, "cs-leave-reason"));
+                continue;
+            }
+            const row = {shift_id: shift.shift_id, overtime_from: shift.end, break_minutes: shift.minutes,
+                second_break_minutes: 0, ...initial?.find(r => Number(r.shift_id) === shift.shift_id)};
+            card.dataset.timeRow = rows.length;
+            rows.push(row);
+            for (const key of keys) {
+                const minutes = key.endsWith("minutes");
+                const cell = field(card, row, key, c.columns[key], minutes ? "number" : "time",
+                    minutes ? {column: true, min: 0, max: shift.minutes} : {column: true});
+                cell.setAttribute("aria-label", shift.name + " · " + c.columns[key]);
+            }
+        }
+        return () => copy(rows);
+    }
+    if (control === "overtime_rules") {
+        if (!c?.sections?.length) {
+            target.append(element("p", labels.rulesUnavailable, "pbgs-hint pbgs-hint--warn"));
+            return () => undefined;
+        }
+        const page = copy(initial || {});
+        const titles = Object.fromEntries(c.sections.map(s => [s.key, s.label]));
+        const shifts = Object.fromEntries(c.shifts.map(s => [s.id, s.time ? s.name + " · " + s.time : s.name]));
+        const l = c.labels;
+        const blankGroup = () => ({name: "", basis: "shift", threshold: 8, method: "exact", minimum: 0,
+            minimum_mode: "all", grace: 0, block: 30, required_normal: 0, allow_late: true, bands: []});
+        page.date_from ??= c.suggested_date;
+        page.groups ??= [blankGroup()];
+        page.overtime_breaks ??= [];
+        function number(parent, obj, key, column = false) {
+            const [min, max] = c.limits[key];
+            return field(parent, obj, key, l[key], "number",
+                {min, max, step: ["threshold", "required_normal"].includes(key) ? "any" : 1, column});
+        }
+        field(grid(target), page, "date_from", l.date_from, "date", {min: c.date_limits[0], max: c.date_limits[1]});
+        const groups = table(section(target, titles.groups), [l.name, l.basis, l.minimum, l.method], [140, 150, 112, 155]);
+        repeat(groups, page.groups, labels.addGroup, blankGroup, (card, group, index) => {
+            card.dataset.timeGroup = index;
+            const col = {column: true};
+            const name = field(card, group, "name", l.name, "text", col);
+            name.maxLength = 150;
+            if (group.key === "standard" && group.name === "Standard" && c.standard_label) {
+                // Localize only the built-in display name. Saving an untouched
+                // form must not rename the group for everyone else.
+                name.value = c.standard_label;
+            }
+            const basis = field(card, group, "basis", l.basis, c.options.basis, col);
+            const minimum = number(card, group, "minimum", true);
+            const method = field(card, group, "method", l.method, c.options.method, col);
+            const bandsHint = element("p", c.bands_later || "", "pbgs-hint");
+            card.append(bandsHint);
+            const extra = grid(card);
+            const threshold = number(extra, group, "threshold");
+            const block = number(extra, group, "block");
+            const mode = field(extra, group, "minimum_mode", l.minimum_mode, c.options.minimum_mode);
+            const more = grid(section(card, labels.moreRules, true));
+            number(more, group, "required_normal");
+            field(more, group, "allow_late", l.allow_late, "checkbox");
+            const grace = number(more, group, "grace");
+            const finish = section(card, titles.bands);
+            group.bands ??= [];
+            if (group.band_templates?.length) checklist(finish, group, "band_templates", shifts, l.shift_id);
+            repeat(finish, group.bands, labels.addBand, () => ({}), (row, band, index) => {
+                row.dataset.timeBand = index;
+                const cells = grid(row);
+                const shift = field(cells, band, "shift_id", l.shift_id, shifts, {id: true});
+                const hint = element("p");
+                shift.closest("label").append(hint);
+                function displayFinish() {
+                    const minutes = c.shifts.find(s => s.id === Number(shift.value))?.normal_end;
+                    const pad = n => String(n).padStart(2, "0");
+                    hint.textContent = minutes == null ? "" : labels.finish + " · " +
+                        pad(Math.floor(minutes / 60) % 24) + ":" + pad(minutes % 60) +
+                        (minutes >= 1440 ? " · " + c.next_day : "");
+                }
+                shift.addEventListener("input", displayFinish);
+                displayFinish();
+                for (const [key, title] of Object.entries(c.times)) {
+                    const pair = element("div", undefined, "cs-time-pair");
+                    cells.append(pair);
+                    field(pair, band, key, title, "time");
+                    const day = key + "_day";
+                    if (band.next_day) band[day] ??= 1;
+                    const dayLabel = labels.dayForTime?.replace("%s", () => title) || title;
+                    const dayPick = field(pair, band, day, dayLabel, {0: labels.sameDay, 1: c.next_day,
+                        2: labels.laterDays.replace("%s", 2), 3: labels.laterDays.replace("%s", 3)},
+                        {blank: labels.autoDay, column: true});
+                    dayPick.setAttribute("aria-label", dayLabel);
+                    dayPick.addEventListener("input", () => {
+                        if (dayPick.value === "") delete band[day];
+                        else band[day] = Number(dayPick.value);
+                    });
+                }
+                delete band.next_day;
+            });
+            function update() {
+                const byShift = basis.value === "shift";
+                method.querySelector('[value="bands"]').disabled = !byShift;
+                bandsHint.hidden = byShift || !c.bands_later;
+                if (!byShift && method.value === "bands") {
+                    method.value = group.method = "exact";
+                    method.dispatchEvent(new Event("change"));
+                }
+                threshold.closest("label").hidden = byShift;
+                block.closest("label").hidden = method.value !== "blocks";
+                mode.closest("label").hidden = !(Number(minimum.value) > 0);
+                extra.hidden = byShift && method.value !== "blocks" && !(Number(minimum.value) > 0);
+                grace.closest("label").hidden = method.value === "exact";
+                finish.hidden = method.value !== "bands" || !byShift;
+            }
+            for (const node of [basis, minimum, method]) node.addEventListener("input", update);
+            update();
+        }, {max: c.maximum_groups, min: 1});
+        const breaks = section(target, titles.overtime_breaks, true);
+        repeat(breaks, page.overtime_breaks, labels.addBreak, () => ({}), (card, row, index) => {
+            card.dataset.timePause = index;
+            const cells = grid(card);
+            field(cells, row, "start", l.start, "time");
+            number(cells, row, "minutes");
+        }, {max: c.maximum_breaks});
+        const other = section(target, titles.other, true);
+        const choices = grid(other);
+        const shift = field(choices, page, "shift_choice", l.shift_choice, c.options.shift_choice);
+        field(choices, page, "absence", l.absence, c.options.absence);
+        if (c.auto_later) {
+            shift.querySelector('[value="auto"]').disabled = true;
+            other.append(element("p", c.auto_later));
+        }
+        const auto = element("div");
+        other.append(auto);
+        checklist(auto, page, "match_templates", Object.fromEntries(c.shifts.filter(s => s.has_rules)
+            .map(s => [s.id, shifts[s.id]])), l.match_templates);
+        const match = grid(auto);
+        number(match, page, "match_minutes");
+        number(match, page, "tie_minutes");
+        const showMatch = () => { auto.hidden = shift.value !== "auto"; };
+        shift.addEventListener("input", showMatch);
+        showMatch();
+        if (c.allowance_later) other.append(element("p", c.allowance_later));
+        else {
+            const allowance = grid(other);
+            for (const key of ["allowance_late", "allowance_absence"]) field(allowance, page, key, l[key], c.options[key]);
+            number(allowance, page, "allowance_days");
+        }
+        field(other, page, "holiday_base_when_worked", l.holiday_base_when_worked, "checkbox");
+        return () => {
+            const value = copy(page);
+            // An omitted inactive setting inherits its current value on the server.
+            // Keep empty visible boxes intact so the usual validation still applies.
+            if (value.shift_choice !== "auto") {
+                for (const key of ["match_minutes", "tie_minutes"]) {
+                    if (value[key] === "") delete value[key];
+                }
+            }
+            for (const group of value.groups) {
+                if (group.basis === "shift" && group.threshold === "") delete group.threshold;
+                if (group.method !== "blocks" && group.block === "") delete group.block;
+                if (group.method === "exact" && group.grace === "") delete group.grace;
+                if (group.method !== "bands") {
+                    group.bands = [];
+                    if (group.band_templates) group.band_templates = [];
+                }
+            }
+            return value;
+        };
+    }
+    const blank = () => {
+        if (control === "work_weeks") return {weeks: [Array(7).fill(false)]};
+        if (control === "repeating_roster") return {days: [false], teams: [{offset: 0}], work_on_holidays: false};
+        if (control === "week_people") return {start_week: 1, mode: "replace"};
+        return {};
+    };
+    const rows = initial?.length ? copy(initial) : [blank()];
+    const department = (parent, row) => field(parent, row, "department_id", labels.department,
+        c.departments, {id: true, blank: labels.allDepartments});
+    function people(card, row) {
+        const cells = grid(card);
+        cells.classList.add("cs-time-columns");
+        const audience = field(cells, row, "audience", labels.who, c.audience);
+        if (control === "late_groups") field(cells, row, "group", labels.lateGroup, c.groups);
+        else {
+            const weeks = Object.fromEntries(Object.entries(c.weeks).map(([id, week]) => [id, week.name]));
+            const week = field(cells, row, "week_id", labels.week, weeks, {id: true});
+            field(cells, row, "date_from", labels.start, "date");
+            const start = field(cells, row, "start_week", labels.startsOn, "number", {min: 1});
+            function bound() {
+                start.max = c.weeks[week.value]?.count || 1;
+                start.readOnly = start.max === "1";
+            }
+            week.addEventListener("input", () => { row.start_week = 1; start.value = 1; bound(); });
+            bound();
+            field(cells, row, "mode", labels.mode, c.modes);
+        }
+        const departments = checklist(card, row, "departments", c.departments, c.audience.departments);
+        const names = element("textarea");
+        names.dataset.box = "people";
+        names.rows = 3;
+        names.value = (row.people || []).join("\n");
+        names.addEventListener("input", () => {
+            row.people = names.value.split(/\r?\n/).map(name => name.trim()).filter(Boolean);
+        });
+        const list = labelField(labels.names, names);
+        list.className = "cs-leave-reason";
+        card.append(list);
+        function show() {
+            departments.hidden = audience.value !== "departments";
+            list.hidden = audience.value !== "names";
+        }
+        audience.addEventListener("input", show);
+        show();
+    }
+    function pattern(card, row) {
+        const existing = (c.rows || []).find(r => r.name === row.name);
+        const form = element("div", undefined, "cs-time-form");
+        if (c.rows?.length) {
+            const pick = field(card, {selection: existing?.name}, "selection", labels.savedPattern,
+                Object.fromEntries(c.rows.map(r => [r.name, r.name])), {blank: labels.newPattern, sort: true});
+            pick.addEventListener("input", () => {
+                const replacement = c.rows.find(r => r.name === pick.value);
+                for (const key of Object.keys(row)) delete row[key];
+                Object.assign(row, replacement ? copy(replacement) : blank());
+                renderPattern(!!replacement);
+            });
+        }
+        card.append(form);
+        function renderPattern(saved) {
+            form.replaceChildren();
+            const cells = grid(form);
+            field(cells, row, "name", labels.name, "text").readOnly = saved;
+            if (control === "work_weeks") {
+                const weekdays = new Intl.DateTimeFormat(document.documentElement.lang.replace("_", "-") || undefined, {weekday: "long"});
+                repeat(form, row.weeks, labels.addWeek, () => Array(7).fill(false), (line, week, i) => {
+                    line.append(element("strong", labels.weekNumber.replace("%s", i + 1)));
+                    const days = grid(line);
+                    for (let d = 0; d < 7; d++) {
+                        field(days, week, d, weekdays.format(new Date(2024, 0, d + 1)), c.shifts,
+                            {id: true, blank: labels.dayOff});
+                    }
+                }, {min: 1, max: c.maximum});
+                return;
+            }
+            field(cells, row, "start_date", labels.first, "date");
+            department(cells, row);
+            field(cells, row, "work_on_holidays", labels.holidays, "checkbox");
+            const days = element("div", undefined, "cs-time-days");
+            days.dataset.box = "days";
+            form.append(days);
+            repeat(days, row.days, labels.addDay, () => false, (line, day, i) => {
+                field(line, row.days, i, labels.dayNumber.replace("%s", i + 1), c.shifts, {id: true, blank: labels.dayOff});
+            }, {min: 1, max: c.maximum});
+            repeat(form, row.teams, labels.addTeam, () => ({offset: 0}), (line, team) => {
+                const boxes = grid(line);
+                field(boxes, team, "name", labels.team, "text").readOnly = saved;
+                const start = field(boxes, {day: team.offset === "" ? "" : Number(team.offset) + 1},
+                    "day", labels.teamDay, "number", {min: 1, max: c.maximum});
+                start.addEventListener("input", () => { team.offset = start.value === "" ? "" : Number(start.value) - 1; });
+            }, {min: 1, max: c.maximum_teams, fixed: saved});
+        }
+        renderPattern(!!existing);
+    }
+    if (c.current_lines?.length) {
+        const current = section(target, labels.currentSettings, true);
+        for (const [name, value] of c.current_lines) current.append(element("p", name + " · " + value));
+    }
+    if (c.country) target.append(element("strong", c.country));
+    if (c.range_help) target.append(element("p", c.range_help, "pbgs-hint"));
+    const budget = c.currency ? labels.budget + " · " + c.currency : labels.budget;
+    const columns = {
+        days_off: [labels.name, labels.kind, labels.first, labels.last],
+        schedule_budget: [labels.department, labels.weekStart, budget],
+        shift_cover: [labels.department, labels.shift, labels.when, labels.weekday + " / " + labels.date, labels.headcount],
+        week_people: [labels.who, labels.week, labels.start, labels.startsOn, labels.mode],
+        late_groups: [labels.who, labels.lateGroup],
+    }[control];
+    const list = columns ? table(target, columns, columns.map(() => 148)) : target;
+    columnsForRows.add(list);
+    repeat(list, rows, labels.add, blank, (card, row) => {
+        if (c.audience) return people(card, row);
+        if (control === "work_weeks" || control === "repeating_roster") return pattern(card, row);
+        const cells = grid(card);
+        cells.classList.add("cs-time-columns");
+        if (control === "days_off") {
+            field(cells, row, "name", labels.name, "text");
+            field(cells, row, "kind", labels.kind, c.kinds);
+            const first = field(cells, row, "date", labels.first, "date", {min: "2000-01-01", max: "2200-12-31"});
+            const last = field(cells, row, "date_to", labels.last, "date");
+            function limitRange() {
+                last.min = first.value || "2000-01-01";
+                const end = first.valueAsNumber + 30 * 86400000;
+                last.max = Number.isFinite(end) && end < Date.UTC(2200, 11, 31)
+                    ? new Date(end).toISOString().slice(0, 10) : "2200-12-31";
+            }
+            first.addEventListener("input", limitRange);
+            limitRange();
+        } else if (control === "schedule_budget") {
+            department(cells, row);
+            field(cells, row, "week_start", labels.weekStart, "date");
+            const amount = field(cells, row, "amount", budget, "number",
+                {min: 0, step: 10 ** -c.decimals});
+            const formatted = element("small", "", "cs-time-amount");
+            amount.after(formatted);
+            const format = new Intl.NumberFormat(document.documentElement.lang.replace("_", "-") || undefined,
+                {maximumFractionDigits: c.decimals});
+            const show = () => { formatted.textContent = amount.value ? c.currency + " " + format.format(amount.valueAsNumber) : ""; };
+            amount.addEventListener("input", show);
+            show();
+        } else {
+            department(cells, row);
+            field(cells, row, "template_id", labels.shift, c.shifts, {id: true, blank: labels.anyShift});
+            // A blank date with the weekday cleared is still a pending Date choice.
+            const byDate = row.date || (row.date === "" && row.weekday === false);
+            const mode = field(cells, {when: byDate ? "date" : "weekday"}, "when", labels.when,
+                {weekday: labels.weekday, date: labels.date});
+            mode.options[0].disabled = true;
+            const weekday = field(cells, row, "weekday", labels.weekday, c.weekdays);
+            const date = field(cells, row, "date", labels.date, "date");
+            function showDay() {
+                date.closest("label").hidden = mode.value !== "date";
+                weekday.closest("label").hidden = mode.value !== "weekday";
+            }
+            function chooseDay() {
+                showDay();
+                row.date = mode.value === "date" && date.value;
+                row.weekday = mode.value === "weekday" && weekday.value;
+            }
+            mode.addEventListener("input", chooseDay);
+            showDay();
+            field(cells, row, "required_headcount", labels.headcount, "number", {min: 0});
+        }
+    }, {min: 1});
+    return () => copy(rows).map(row => {
+        if (!c.audience) return row;
+        const {audience, group, week_id, date_from, start_week, mode} = row;
+        const setting = control === "late_groups" ? {group} : {week_id, date_from, start_week, mode};
+        return {audience, ...setting, departments: audience === "departments" ? row.departments || [] : [],
+            people: audience === "names" ? row.people || [] : []};
+    });
+}
+
 (() => {
     "use strict";
     const page = document.querySelector(".cs-answers");
@@ -94,10 +653,22 @@ export function limitHelp(template, raw, spec, language) {
     let changed = 0;
     let retry;
     const networkMessage = find("[data-network-message]").textContent;
+    function revealMessage(message) {
+        message.tabIndex = -1;
+        message.setAttribute("aria-live", "assertive");
+        requestAnimationFrame(() => {
+            if (!message.isConnected || message.hidden) return;
+            message.focus({preventScroll: true});
+            message.scrollIntoView({block: "center"});
+        });
+    }
     function notice(message, callback) {
         const box = find("[data-error]");
         find("[data-error-message]").textContent = message || "";
         box.hidden = !message;
+        if (message) revealMessage(box);
+        const button = find("[data-retry]");
+        if (button) button.hidden = !callback;
         retry = callback;
     }
     function saving(active) {
@@ -116,12 +687,28 @@ export function limitHelp(template, raw, spec, language) {
         return {};
     }
     function showBoxError({box, error}) {
-        const card = find(box.route ? `[data-route-id="${box.route}"]` : `[data-people-row="${box.row}"]`);
-        const target = card?.querySelector(`[data-approval-field="${box.field}"]`);
+        let card;
+        if (!box.time) {
+            card = find(box.route ? `[data-route-id="${box.route}"]` : `[data-people-row="${box.row}"]`);
+        } else if (box.group != null) {
+            card = find(`[data-time-group="${box.group}"]`);
+            if (box.band != null) card = card?.querySelector(`[data-time-band="${box.band}"]`);
+        } else if (box.pause != null) {
+            card = find(`[data-time-pause="${box.pause}"]`);
+        } else if (box.row != null) {
+            card = find(`[data-time-row="${box.row}"]`);
+        } else {
+            card = find(`[data-time-step="${box.field}"]`) || find('[data-time-step="rules"]');
+            if (!card && all("[data-time-step]").length === 1) card = find("[data-time-step]");
+        }
+        const target = box.time ? card?.querySelector('[aria-invalid="true"]:not([aria-errormessage])') || card?.querySelector(`[data-box="${box.field}"]`) ||
+            card?.querySelector("input:invalid,select:invalid,textarea:invalid,input,select,textarea") :
+            card?.querySelector(`[data-approval-field="${box.field}"]`);
         if (!target) return false;
         notice("");
         card.dispatchEvent(new Event("reveal"));
-        const field = target.querySelector('input[type="text"]') || target.querySelector("summary,select,textarea,input") || target;
+        for (let details = target.closest("details"); details; details = details.parentElement.closest("details")) details.open = true;
+        const field = box.time ? target : target.querySelector('input[type="text"]') || target.querySelector("summary,select,textarea,input") || target;
         const message = document.createElement("p");
         message.setAttribute("role", "alert");
         message.className = "cs-route-error cs-box-error";
@@ -134,13 +721,18 @@ export function limitHelp(template, raw, spec, language) {
         message.id = "cs-box-error";
         field.setAttribute("aria-errormessage", message.id);
         field.setAttribute("aria-invalid", "true");
-        field.closest("label,details")?.after(message);
+        if (box.time && card.closest(".cs-leave-table")) card.prepend(message);
+        else field.closest("label,details")?.after(message);
         if (!message.isConnected) target.after(message);
         card.addEventListener("input", () => {
             message.remove();
             field.removeAttribute("aria-invalid");
             field.removeAttribute("aria-errormessage");
         }, {once: true});
+        if (box.time) {
+            revealMessage(message);
+            return true;
+        }
         requestAnimationFrame(() => {
             field.focus({preventScroll: true});
             message.scrollIntoView({block: "center"});
@@ -157,7 +749,10 @@ export function limitHelp(template, raw, spec, language) {
             const response = await fetch(path, { method: "POST", body: data, credentials: "same-origin", signal: controller.signal });
             const result = await response.json();
             if (result.box && showBoxError(result)) return false;
-            if (!response.ok || result.error) throw new Error(result.error || networkMessage);
+            if (!response.ok || result.error) {
+                notice(result.error || networkMessage, response.status >= 500 ? onRetry : undefined);
+                return false;
+            }
             revision = result.revision;
             if (result.gap && find("[data-gap]")) {
                 find("[data-gap]").hidden = !result.gap.text;
@@ -263,18 +858,7 @@ export function limitHelp(template, raw, spec, language) {
         let draftTimer;
         let queue = Promise.resolve(true);
 
-        function element(tag, text, className) {
-            const node = document.createElement(tag);
-            if (text !== undefined) node.textContent = text;
-            if (className) node.className = className;
-            return node;
-        }
-        function button(text, callback) {
-            const node = element("button", text, "cs-link");
-            node.type = "button";
-            node.addEventListener("click", callback);
-            return node;
-        }
+        const {element, button, optionText, labelField, input, select, kindTable, picker} = guidedFields(labels);
         function heading(text) {
             const node = element("h2", text);
             node.tabIndex = -1;
@@ -290,32 +874,6 @@ export function limitHelp(template, raw, spec, language) {
                 list.append(row);
             }
             target.append(list);
-        }
-        function optionText(label) {
-            return typeof label === "object" ? label.label : label;
-        }
-        function labelField(text, field) {
-            const label = element("label", text);
-            label.append(field);
-            return label;
-        }
-        function input(column, value) {
-            const field = element("input");
-            field.type = column.type;
-            for (const key of ["min", "max", "step"]) {
-                if (column[key] !== undefined) field.setAttribute(key, column[key]);
-            }
-            if (column.type === "checkbox") field.checked = value === true;
-            else field.value = value ?? "";
-            return field;
-        }
-        function select(choices, selected) {
-            const field = element("select");
-            field.append(new Option(labels.pick, ""));
-            for (const [key, label] of Object.entries(choices)) {
-                field.append(new Option(optionText(label), key, false, key === String(selected)));
-            }
-            return field;
         }
         function rowEditor(target, columns, rows, initial, maxRows = 600, kindName = "") {
             const entries = element("div", undefined, "cs-pack-rows");
@@ -363,30 +921,6 @@ export function limitHelp(template, raw, spec, language) {
         }
         // All per-kind controls share the same sticky columns, card layout and
         // native picker. Use a wrapping label for long translated choices.
-        function kindTable(target, headings, widths) {
-            const table = element("div", undefined, "cs-leave-table");
-            const header = element("div", undefined, "cs-leave-header");
-            const minimum = widths.reduce((total, width) => total + width, 0) + 8 * (widths.length - 1) + 22;
-            table.style.setProperty("--cs-leave-grid", widths.map(width => `minmax(${width}px, ${width}fr)`).join(" "));
-            const resize = () => table.classList.toggle("cs-leave-stacked", table.clientWidth < minimum);
-            table.resizeObserver = new ResizeObserver(resize);
-            table.resizeObserver.observe(table);
-            for (const title of headings) header.append(element("strong", title));
-            table.append(header);
-            target.append(table);
-            return table;
-        }
-        function picker(field) {
-            const wrapper = element("span", undefined, "cs-leave-select");
-            const chosen = element("span", undefined, "cs-leave-selected");
-            chosen.setAttribute("aria-hidden", "true");
-            const update = () => { chosen.textContent = field.selectedOptions[0]?.textContent || labels.pick; };
-            update();
-            field.addEventListener("input", update);
-            field.addEventListener("change", update);
-            wrapper.append(chosen, field);
-            return wrapper;
-        }
         function personInput(person, names, update) {
             const name = names[person] || person || "";
             const field = input({type: "text"}, name);
@@ -1214,12 +1748,19 @@ export function limitHelp(template, raw, spec, language) {
         function describe(step, value) {
             if (value === undefined) return "";
             const choices = step.choices;
-            if (step.control === "one") return optionText(choices[value]) || "";
+            if (step.control === "one") {
+                const key = choices.yes && typeof value === "boolean" ? (value ? "yes" : "no") : value;
+                return optionText(choices[key]) || "";
+            }
             if (step.control === "several") return value === "all" ? choices.all :
                 (Array.isArray(value) ? value.map(key => choices[key]).filter(Boolean).join(", ") : "");
             if (step.control === "ordered") return value.length ? value.map(row => choices.kinds[row.kind]).filter(Boolean).join(" → ") : choices.empty;
             if (step.control === "optional_number") return value === false ? choices.off : String(value);
-            if (step.control === "number") return String(value);
+            if (step.control === "number" && view.time_page && value !== "" && Number.isFinite(Number(value))) {
+                return Number(value).toLocaleString(document.documentElement.lang.replace("_", "-") || undefined,
+                    {useGrouping: false, maximumFractionDigits: 20});
+            }
+            if (["number", "time"].includes(step.control)) return String(value);
             if (step.control === "rows" && Array.isArray(value)) {
                 return value.map(row => choices.columns.filter(column => row[column.key] !== undefined && row[column.key] !== "").map(column => `${column.label}: ${row[column.key]}`).join(" · ")).join("\n");
             }
@@ -1234,8 +1775,24 @@ export function limitHelp(template, raw, spec, language) {
             return "";
         }
         function control(step, target) {
+            target.dataset.timeStep = step.id;
             const choices = step.choices;
-            const value = view.value[step.id] ?? view.initial[step.id];
+            const raw = view.value[step.id] ?? view.initial[step.id];
+            const value = step.control === "one" && choices.yes && typeof raw === "boolean" ? (raw ? "yes" : "no") : raw;
+            if (timeTables.has(step.control)) {
+                return timeControl(target, step, value, labels, markControl);
+            }
+            if (step.control === "time" || step.control === "number") {
+                const field = input({type: step.control, step: choices.whole === false ? "any" : undefined, ...choices}, value);
+                field.dataset.box = step.id;
+                if (step.control === "time" || Object.hasOwn(choices, "whole")) {
+                    field.setAttribute("aria-label", step.question);
+                    target.append(field);
+                } else {
+                    target.append(labelField(step.question, field));
+                }
+                return () => field.value;
+            }
             if (["approval_holders", "approval_cover"].includes(step.control)) {
                 return peopleTable(target, choices, value, step.control === "approval_holders");
             }
@@ -1251,6 +1808,7 @@ export function limitHelp(template, raw, spec, language) {
                     const field = element("input");
                     field.type = multiple ? "checkbox" : "radio";
                     field.name = "guided-choice-" + step.id;
+                    field.dataset.box = step.id;
                     field.value = key;
                     field.checked = Array.isArray(value) ? value.map(String).includes(key) : String(value) === key;
                     const line = labelField(optionText(label), field);
@@ -1269,11 +1827,6 @@ export function limitHelp(template, raw, spec, language) {
                     const picked = inputs.filter(field => field.checked).map(field => field.value);
                     return multiple ? (picked.includes("all") ? "all" : picked.map(Number)) : picked[0] || "";
                 };
-            }
-            if (step.control === "number") {
-                const field = input({type: "number", ...choices}, value);
-                target.append(labelField(step.question, field));
-                return () => field.value;
             }
             if (step.control === "optional_number") {
                 const mode = select({off: choices.off, extra: choices.extra}, value === false ? "off" : (value ? "extra" : ""));
@@ -1333,7 +1886,9 @@ export function limitHelp(template, raw, spec, language) {
             for (const table of content.querySelectorAll(".cs-leave-table")) table.resizeObserver?.disconnect();
             content.replaceChildren();
             changedControl = changedWords = false;
-            words.value = view.draft_words || "";
+            const retained = view.failed_read && !view.steering && !view.confirmed;
+            words.value = view.draft_words || (retained ? view.words : "") || "";
+            none.textContent = retained ? labels.reviewRequest : labels.none;
             readControl = null;
             allControls = [];
             keep.hidden = !view.editing;
@@ -1341,7 +1896,22 @@ export function limitHelp(template, raw, spec, language) {
             submit.hidden = view.confirmed && !editing;
             change.hidden = view.editing ? !reviewingEdit && !askingPerson : !view.confirmed && !askingPerson && !view.complete;
             none.hidden = askingPerson || (view.confirmed && !editing) || !view.request_option;
-            find("[data-pack-words-box]").hidden = view.confirmed || (view.complete && !active && !askingPerson && (!view.editing || reviewingEdit));
+            find("[data-pack-words-box]").hidden = view.confirmed ||
+                (view.complete && !active && !askingPerson && (!view.editing || reviewingEdit));
+            if (retained && !askingPerson) {
+                const hint = element("p", view.local_only && timeTables.has(view.step?.control)
+                    ? labels.tableWords : labels.readFailed, "pbgs-hint pbgs-hint--warn");
+                hint.setAttribute("role", "status");
+                content.append(hint);
+                if (focus) revealMessage(hint);
+            }
+            const unavailable = view.steps.some(step => step.control === "overtime_rules" && !step.choices?.sections?.length);
+            if (unavailable && !askingPerson) {
+                submit.hidden = true;
+                change.hidden = true;
+                content.append(element("p", labels.rulesUnavailable, "pbgs-hint pbgs-hint--warn"));
+                return;
+            }
             const suggestions = find("[data-pack-suggestions]");
             suggestions.replaceChildren();
             suggestions.hidden = !view.suggestions?.length;
@@ -1392,7 +1962,9 @@ export function limitHelp(template, raw, spec, language) {
                     if (view.steering && step.id === view.step?.id) {
                         section.append(element("p", labels.steer.replace("%s", () => view.words)));
                         none.hidden = false;
-                    } else section.append(element("p", step.hint || labels.lead));
+                    } else if (step.current) {
+                        section.append(element("p", labels.currentSettings + " · " + step.current, "cs-copy"));
+                    } else if (step.hint || !view.time_page) section.append(element("p", step.hint || labels.lead));
                     const read = control(step, section);
                     allControls.push([step, read]);
                     section.addEventListener("focusin", () => { active = step; });
@@ -1400,14 +1972,15 @@ export function limitHelp(template, raw, spec, language) {
                     content.append(section);
                 }
             } else {
-                for (const part of reviewingEdit ? [] : view.parts) {
+                const timePage = view.time_page || timeTables.has(view.steps[0]?.control);
+                for (const part of reviewingEdit || (timePage && view.complete && !active) ? [] : view.parts) {
                     if (["approval_holders", "approval_cover"].includes(part.control)) continue;
                     if (part.id === active?.id) continue;
                     const row = element("div", undefined, "cs-pack-part");
                     const info = element("div");
                     info.append(element("strong", part.question));
                     if (part.summary_lines?.length) lines(part.summary_lines, info);
-                    else info.append(element("p", describe(part, view.value[part.id])));
+                    else if (!timeTables.has(part.control)) info.append(element("p", describe(part, view.value[part.id])));
                     row.append(info, button(labels.edit, async () => {
                         if (!await flush()) return;
                         active = part;
@@ -1437,18 +2010,20 @@ export function limitHelp(template, raw, spec, language) {
                     if (canSteer) {
                         content.append(element("p", labels.steer.replace("%s", () => view.words)));
                         none.hidden = false;
-                    } else content.append(element("p", active.hint || labels.lead));
+                    } else if (active.current) {
+                        content.append(element("p", labels.currentSettings + " · " + active.current, "cs-copy"));
+                    } else if (active.hint || !timePage) content.append(element("p", active.hint || labels.lead));
                     const fields = element("div", undefined, "cs-pack-fields");
                     readControl = control(active, fields);
                     fields.addEventListener("input", markControl);
                     content.append(fields);
                 }
             }
-            if (focus) (content.querySelector("h2") || find(".pbgs-q h1")).focus();
+            if (focus && (!retained || askingPerson)) (content.querySelector("h2") || find(".pbgs-q h1")).focus();
         }
         function markControl() {
             changedControl = true;
-            if (words.value) {
+            if (words.value && !(view.failed_read && words.value === view.words)) {
                 words.value = "";
                 changedWords = true;
             }
@@ -1542,7 +2117,7 @@ export function limitHelp(template, raw, spec, language) {
             if (askingPerson) {
                 action = "pack_request";
                 data = {words: words.value};
-            } else if (words.value.trim()) {
+            } else if (words.value.trim() && !(view.failed_read && words.value === view.words)) {
                 action = "pack_read";
                 data = {words: words.value, step: active?.id};
             } else if (allControls.length) {
@@ -1556,11 +2131,14 @@ export function limitHelp(template, raw, spec, language) {
                 action = "pack_confirm";
                 data = {};
             }
+            const pendingTable = changedControl && active && timeTables.has(active.control) && readControl;
             changedControl = changedWords = false;
             const disabled = [...root.querySelectorAll("input,select,textarea,button")].filter(field => !field.disabled);
             disabled.forEach(field => field.disabled = true);
             try {
                 if (action === "pack_read" && allControls.length && !await send("pack_edit_many", {changes: readAll()})) return;
+                if (action === "pack_read" && pendingTable &&
+                    !await send("pack_edit", {changes: stepChanges(active, readControl())})) return;
                 await send(action, data, afterSubmit);
             } finally {
                 disabled.forEach(field => field.disabled = false);

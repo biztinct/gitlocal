@@ -3816,3 +3816,15 @@ msgstr "Số ô quản lý để trống"
 #: model:ir.model.fields,help:pb_hr_payroll_formula.field_hr_payroll_import_batch__one_time
 msgid "The file feeds this pay run only. Nothing is saved to employee, contract or bank records, and no new employees or contracts are created — except each person's manager, when the file has a manager column."
 msgstr "Tệp chỉ dùng cho đợt lương này. Không lưu gì vào hồ sơ nhân viên, hợp đồng hay tài khoản ngân hàng, và không tạo nhân viên hay hợp đồng mới — trừ người quản lý của từng người, khi tệp có cột người quản lý."
+
+#. module: pb_orgchart
+#. odoo-javascript
+#: code:addons/pb_orgchart/static/src/js/orgchart.js:0
+msgid "Leave planning mode to use the time machine"
+msgstr "Thoát chế độ lập kế hoạch để xem theo ngày"
+
+#. module: pb_orgchart
+#. odoo-javascript
+#: code:addons/pb_orgchart/static/src/js/orgchart.js:0
+msgid "See the chart as at another date"
+msgstr "Xem sơ đồ tại một ngày khác"

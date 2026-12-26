@@ -23,12 +23,14 @@ same, and its overtime is public-holiday overtime.
 
 WHEN PART OF THE DAY IS APPROVED TIME OFF (ATTREVIEW V4-A)
 ---------------------------------------------------------
-There is no lateness row, except when the time off covers the start of the
-shift: lateness is then the one the attendance rules saved with the shift, the
-figure the clock pay facts use, counted from the end of that time off
-(`_saved_late`). It is read, never worked out here. The saved result must still
-fit the approved time off, and a day of a week that is signed off or locked
-gains no row, unless it was decided while the week was open.
+Lateness is the one the attendance rules saved with the shift, the figure the
+clock pay facts use, without the time off in it (`_saved_late`, V5-B). It is
+read, never worked out here, wherever the time off lies on the day. The saved
+result must still fit the approved time off; without one there is no lateness
+row. A day of a week that is signed off or locked gains no row, unless it was
+decided from the saved result while the week was open. For that reason a
+decision made before the time off was approved is asked for once more, even
+when the minutes are the same.
 
 WHICH PUNCHES COUNT
 -------------------
@@ -291,21 +293,23 @@ class PbTimePay(models.AbstractModel):
     @api.model
     def _saved_late(self, windows, leave_parts):
         """{(emp_id, local date): {'minutes', 'due', 'arrived'}} — the saved
-        lateness of the days whose start was moved by approved part-day time
-        off (ATTREVIEW V4-A).
+        lateness of the days with approved part-day time off (ATTREVIEW
+        V4-A, V5-B).
 
         Only a result that fits the time off as it is approved NOW counts: the
-        end of the leave it saved must be the one the leave gives today, by
-        the attendance rules' own helpers. Time off that does not move the
-        start gives no row: the gap before the clock-in may be the time off. A day of a signed-off or locked week
-        is left as it was, unless its minutes were decided from the saved
-        result while it was open. Everything is read in batches: the number of
-        queries does not depend on the number of days."""
+        times of the leave it saved must be the ones the leave gives today, by
+        the attendance rules' own helpers. A day of a signed-off or locked
+        week is left as it was, unless its minutes were decided from the saved
+        result while it was open. Everything is read in batches: the number of queries does not
+        depend on the number of days."""
         if 'pb_policy_proof' not in self.env['hr.attendance']._fields:
             return {}
         shifts = self.env['hr.shift.planning'].sudo().union(*[
             w['shifts'] for (emp_id, day), w in windows.items()
-            if (emp_id, day.isoformat()) in leave_parts])
+            if (emp_id, day.isoformat()) in leave_parts
+            # hours off after midnight of a night shift are on the next date
+            or (emp_id, (day + timedelta(days=1)).isoformat()) in leave_parts
+            and any(s._pb_last_day() > day for s in w['shifts'])])
         shifts = shifts.filtered(
             lambda s: s.pb_attendance_id.pb_policy_proof
             and s.pb_attendance_id.pb_policy_proof == s.pb_calculation_json)
@@ -314,6 +318,7 @@ class PbTimePay(models.AbstractModel):
             return {}
         emps = shifts.employee_id
         first, last = min(shifts.mapped('date')), max(shifts.mapped('date'))
+        last += timedelta(days=1)       # a night shift ends on the next date
         holidays = self.env['pb.clock.payroll'].sudo()._holidays(emps, first, last)
         leaves = self.env['hr.leave'].sudo().with_context(
             pb_time_pay_hours=_HoursMemo()).search([
@@ -330,7 +335,8 @@ class PbTimePay(models.AbstractModel):
                 continue        # the day's lateness is its first shift's
             seen.add(key)
             mine = by_emp.get(key[0], leaves.browse()).filtered(
-                lambda lv, d=shift.date: lv.request_date_from <= d <= lv.request_date_to)
+                lambda lv, s=shift, off=holidays.get(key[0], ()): s._pb_leave_on_shift(lv)
+                and (lv.request_date_from <= s.date or lv.request_date_from not in off))
             # A public holiday, or a whole day off: a clash, not lateness.
             if shift.date in holidays.get(key[0], ()) \
                     or shift._pb_leave_covers(mine, shift) \
@@ -349,9 +355,9 @@ class PbTimePay(models.AbstractModel):
 
     @api.model
     def _leave_fits(self, shift, leaves, saved, work_rules):
-        """(did this time off move the start, exactly as the saved result has
-        it, the moment the person was due in naive UTC).
-        `hr.shift.planning._pb_leave_start_now` with the leaves and the work
+        """(does the saved lateness fit this time off exactly as it is approved
+        now, the moment the person was due in naive UTC).
+        `hr.shift.planning._pb_leave_now` with the leaves and the work
         rules of the day already read."""
         from odoo.addons.pb_attendance_policy.work_rules_engine import extra_breaks
         policy = shift.pb_policy_id
@@ -371,11 +377,12 @@ class PbTimePay(models.AbstractModel):
         if saved.get('afternoon_start'):
             start = datetime.fromisoformat(saved['afternoon_start'])
         due = shift._pb_leave_end(start, end, windows, breaks)
-        if due <= start or due.isoformat() != saved.get('leave_start'):
-            return False, False
-        # More time off between the moment due and the clock-in is not lateness.
-        arrived = datetime.fromisoformat(saved['first'])
-        if any(low < arrived and high > due for low, high in windows):
+        due = max(start, due)
+        now = (due.isoformat() if due > start else None,
+               shift._pb_leave_away(windows, breaks, due, datetime.fromisoformat(saved['first'])) or None)
+        # Time off asked for on the next date counts when it is on this shift.
+        mine = windows or any(lv.request_date_from <= shift.date for lv in leaves)
+        if not mine or now != shift._pb_leave_saved(saved):
             return False, False
         return True, due.astimezone(pytz.UTC).replace(tzinfo=None)
 
@@ -571,11 +578,11 @@ class PbTimePay(models.AbstractModel):
                                        dict(window, start=saved['due']),
                                        saved['arrived']),
                         from_day_result=True))
-                if window and not holiday \
+                if window and not holiday and atts \
                         and (emp.id, iso) not in leave_parts:
                     first_in = min(a.check_in for a in atts if a.check_in)
                     mins = (first_in - window['start']).total_seconds() / 60.0
-                    if mins > g_in:
+                    if mins > g_in and not saved:
                         late.append(self._late_row(
                             emp, cur, 'late', int(mins), window,
                             first_in))
@@ -849,7 +856,10 @@ class PbTimePay(models.AbstractModel):
             day = fields.Date.to_date(r['date'] if r else row.date)
             minutes_live = r['minutes'] if r else 0
             state = row.state if row else 'open'
-            changed = bool(row) and row.minutes != minutes_live
+            # Decided from the clock-in alone, before the time off was approved:
+            # asked once more, so the decision stands when the week is closed.
+            changed = bool(row) and (row.minutes != minutes_live or bool(
+                r and r.get('from_day_result') and not row.from_day_result))
             tz = pytz.timezone(emp.tz or 'UTC') if emp.tz else pytz.UTC
             late_rows.append(dict(
                 self._person(emp, day),

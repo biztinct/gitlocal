@@ -72,12 +72,13 @@
   <!-- ============================== the page ============================= -->
   <template id="portal_my_holidays" name="My public holidays">
     <t t-call="portal.portal_layout">
+      <t t-set="additional_title">My public holidays</t>
       <div class="pbme pbhp">
 
         <div class="pbme-hero">
           <div class="pbme-eyebrow">
             <t t-call="pb_timeoff.hp_icon"><t t-set="icon" t-value="'sun'"/></t>
-            <span>Time off</span>
+            <span t-esc="time_off_title"/>
           </div>
           <h1 class="pbme-h1">Public holidays</h1>
           <!-- THE YEAR RUNS OUT BEFORE THE QUESTION DOES. Vietnam has
@@ -132,7 +133,7 @@
                      about one is a small lie they would act on. -->
                 <div t-if="not col['has_calendar']">This company has no working hours set
                   up yet, so it cannot hold a holiday calendar.</div>
-                <div t-else="">No days on this calendar for <t t-esc="hol['year']"/> yet.</div>
+                <div t-else="" t-esc="empty_calendar"/>
               </div>
 
               <ul t-else="" class="pbhp-list">

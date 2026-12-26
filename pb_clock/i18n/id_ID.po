@@ -71,3 +71,33 @@ msgstr "Hanya PC yang dinonaktifkan yang dapat diaktifkan."
 #: code:addons/pb_clock/static/src/xml/clock_lens.xml:0
 msgid "Same number for two people"
 msgstr "Nomor sama untuk dua orang"
+
+#. module: pb_clock
+#. odoo-python
+#: code:addons/pb_clock/models/clock_lens.py:0
+msgid "Only attendance managers can change these settings."
+msgstr "Hanya manajer kehadiran yang dapat mengubah pengaturan ini."
+
+#. module: pb_clock
+#. odoo-python
+#: code:addons/pb_clock/models/clock_lens.py:0
+msgid "Use numbers for the hours and the minutes."
+msgstr "Masukkan angka untuk jam dan menit."
+
+#. module: pb_clock
+#. odoo-python
+#: code:addons/pb_clock/models/clock_lens.py:0
+msgid "The longest work day must be between 8 and 36 hours."
+msgstr "Batas lama kerja per hari harus antara 8 dan 36 jam."
+
+#. module: pb_clock
+#. odoo-python
+#: code:addons/pb_clock/models/clock_lens.py:0
+msgid "The double-tap window must be between 0 and 30 minutes."
+msgstr "Jeda untuk mendeteksi dua kali tap harus antara 0 dan 30 menit."
+
+#. module: pb_clock
+#. odoo-python
+#: code:addons/pb_clock/models/clock_lens.py:0
+msgid "Saved. Re-pair this week to apply it to punches already paired."
+msgstr "Tersimpan. Pasangkan ulang catatan absensi minggu ini agar perubahan berlaku pada catatan yang sudah dipasangkan."

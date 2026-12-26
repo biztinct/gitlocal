@@ -48,7 +48,12 @@ export class Employee360Drawer extends Component {
         onMounted(() => { this.state.shown = true; });
         // ESC closes (capture phase — the roster does not consume Escape, but
         // capture is the safe C3 pattern for a non-focus-stealing overlay).
-        useExternalListener(window, "keydown", (ev) => this.onKey(ev), { capture: true });
+        useExternalListener(window, "keydown", (ev) => {
+            // PayAI is open on top of this drawer (its Desk says so on its host):
+            // Escape closes PayAI alone. Asked here, before any patched `onKey`.
+            if (ev.key === "Escape" && document.querySelector(".lrn-coachhost[data-desk-over]")) { return; }
+            this.onKey(ev);
+        }, { capture: true });
     }
 
     ic(n, s = 16) { return ic(n, s); }

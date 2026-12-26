@@ -39,7 +39,7 @@
 
         <!-- The shared filter panel (pb_filter_kit, FILTER program): views,
              search, the left panel with counts, chips. The roster is its slot. -->
-        <PbFilterLayout kit="kit" coach="'pe-filters'" searchPlaceholder="'Search name, job, department, email…'">
+        <PbFilterLayout kit="kit" coach="'pe-filters'" searchPlaceholder.translate="Search name, job, department, email…">
           <t t-set-slot="afterFilterToggle">
             <button type="button" class="pbf-toggle ppl-select-toggle"
                     t-att-class="{ on: state.selectMode }"
@@ -69,7 +69,7 @@
             </div>
           </t>
           <div t-if="filteredPeople.length" class="ppl-roster" data-coach="pe-roster">
-            <div t-foreach="filteredPeople" t-as="p" t-key="p.id" t-attf-class="ppl-card {{ state.selectMode and isSelected(p.id) ? 'sel' : '' }}" t-on-click="() => this.onCard(p)">
+            <div t-foreach="filteredPeople" t-as="p" t-key="p.id" data-desk-model="hr.employee" t-att-data-desk-id="p.id" t-attf-class="ppl-card {{ state.selectMode and isSelected(p.id) ? 'sel' : '' }}" t-on-click="() => this.onCard(p)">
               <input t-if="state.selectMode" type="checkbox" class="ppl-cb" t-att-checked="isSelected(p.id)" t-on-click.stop="() => this.toggleSelect(p.id)"/>
               <div class="ppl-av" t-attf-style="background-image:url({{ p.avatar }})"><span t-if="!p.avatar" t-esc="p.initials"/></div>
               <div class="ppl-id">
@@ -86,7 +86,7 @@
               </div>
               <div class="ppl-ready">
                 <span t-if="p.ready" class="ok" title="Payroll ready"><t t-out="ic('checkCircle',18)"/></span>
-                <span t-else="" class="no" t-att-title="p.bank ? 'No running contract' : 'No bank details'"><t t-out="ic('alert',18)"/></span>
+                <span t-else="" class="no" t-att-title="bankHint(p)"><t t-out="ic('alert',18)"/></span>
               </div>
               <button t-if="state.canContracts and p.contract_id and !state.selectMode"
                       class="pbim-btn ghost pbim-btn-sm ppl-contract" data-coach="pe-rowcontract" title="Open their contract"

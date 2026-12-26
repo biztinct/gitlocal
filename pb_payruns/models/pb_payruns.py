@@ -313,7 +313,7 @@ class PbPayruns(models.AbstractModel):
             'currency_name': cur.name or '',
             'company': company.name,
             'can_submit': built['may_write'],
-            'columns': [{'key': s, 'label': STAGE_LABEL[s]} for s in STAGE_ORDER],
+            'columns': [{'key': s, 'label': self.env._(STAGE_LABEL[s])} for s in STAGE_ORDER],
             'month_batches': built['batches'],
             'period': self._period_block(built['batches'], company),
         }
@@ -423,7 +423,7 @@ class PbPayruns(models.AbstractModel):
         may_write = built['may_write']
 
         drawn = [s for s in STAGE_ORDER]
-        columns = [{'key': s, 'label': STAGE_LABEL[s], 'count': stage_counts.get(s, 0)}
+        columns = [{'key': s, 'label': self.env._(STAGE_LABEL[s]), 'count': stage_counts.get(s, 0)}
                    for s in drawn]
         divisions, _division_name = self._divisions()
 
@@ -556,7 +556,7 @@ class PbPayruns(models.AbstractModel):
                 'id': run.id,
                 'name': run.name or '—',
                 'state': state,
-                'stage_label': STAGE_LABEL.get(state, state),
+                'stage_label': self.env._(STAGE_LABEL[state]) if state in STAGE_LABEL else state,
                 'date_start': str(run.date_start or ''),
                 'date_end': str(run.date_end or ''),
                 'period': self._fmt_period(run.date_start, run.date_end),
@@ -2789,8 +2789,8 @@ class PbPayruns(models.AbstractModel):
         if not d1 and not d2:
             return ''
         try:
-            a = d1.strftime('%d %b') if d1 else '?'
-            b = d2.strftime('%d %b %Y') if d2 else '?'
+            a = format_date(self.env, d1, date_format='dd MMM') if d1 else '?'
+            b = format_date(self.env, d2, date_format='dd MMM y') if d2 else '?'
             return '%s – %s' % (a, b)
         except Exception:
             return '%s – %s' % (d1 or '?', d2 or '?')

@@ -331,9 +331,7 @@ export class AttendanceWeekGrid extends Component {
             warnings.push({
                 tone: "warn",
                 text: _t(
-                    "%(h)s h past the monthly ceiling of %(cap)s h. The excess is "
-                    + "recorded as bonus hours, not overtime pay — you can still "
-                    + "enter it.", { h: over, cap: cap }),
+                    "%(h)s h over the monthly limit of %(cap)s h. You can still enter these hours. The extra hours count as bonus hours.", { h: over, cap: cap }),
             });
         }
         const capY = base.cap_year || 0;
@@ -341,7 +339,7 @@ export class AttendanceWeekGrid extends Component {
         if (capY && usedY > capY) {
             warnings.push({
                 tone: "bad",
-                text: _t("Also past this employee's annual ceiling of %s h.", capY),
+                text: _t("Also past this employee's annual limit of %s h.", capY),
             });
         }
         return {
@@ -445,7 +443,7 @@ export class AttendanceWeekGrid extends Component {
     _confirm(message) {
         return new Promise((resolve) => {
             this.dialog.add(ConfirmationDialog, {
-                title: _t("Overtime ceiling exceeded"),
+                title: _t("Overtime limit exceeded"),
                 body: message,
                 confirmLabel: _t("Submit anyway"),
                 cancelLabel: _t("Cancel"),

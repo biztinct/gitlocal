@@ -16,3 +16,15 @@ msgstr ""
 #: code:addons/pb_tenancy/static/src/js/tenancy_settings.js:0
 msgid "About Payobook"
 msgstr "Về Payobook"
+
+#. module: pb_tenancy
+#. odoo-javascript
+#: code:addons/pb_tenancy/static/src/js/tenancy_service.js:0
+msgid "Payobook was updated to release %(name)s."
+msgstr "Payobook đã cập nhật lên phiên bản %(name)s."
+
+#. module: pb_tenancy
+#. odoo-javascript
+#: code:addons/pb_tenancy/static/src/js/tenancy_service.js:0
+msgid "See what's new"
+msgstr "Xem điểm mới"

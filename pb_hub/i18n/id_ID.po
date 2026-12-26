@@ -24,3 +24,9 @@ msgstr "Cari layar dan tindakan"
 #: code:addons/pb_hub/static/src/xml/hub_shell.xml:0
 msgid "Search screens and actions…"
 msgstr "Cari layar dan tindakan…"
+
+#. module: pb_hub
+#. odoo-javascript
+#: code:addons/pb_hub/static/src/js/hub_shell.js:0
+msgid "Views in %s"
+msgstr "Tampilan di %s"

@@ -201,7 +201,7 @@
           <t t-esc="exportLabel"/>
         </button>
         <button type="button" class="pbim-btn ghost rd-export-more"
-                t-att-title="'More ways to export'"
+                title="More ways to export"
                 t-on-click.stop="toggle">
           <t t-out="ic('chevronDown',13)"/>
         </button>
@@ -352,7 +352,7 @@
                 <span t-if="!col.builtin and !col.editable" class="lk" t-att-title="col.hint and col.hint.title">
                   <t t-out="ic('lock',12)"/>
                 </span>
-                <button type="button" class="rd-kebab" t-att-title="'Column actions: ' + col.label"
+                <button type="button" class="rd-kebab" t-att-title="columnActions(col.label)"
                         t-on-click.stop="() => this.toggleMenu(col.id)">
                   <t t-out="ic('moreVertical',14)"/>
                 </button>
@@ -571,7 +571,7 @@
                list's own sections, plus the pay feed's employment status),
                the applied filters as chips; the WHAT strip and the grid are
                its slot. data-coach="rd-who" is drawn on the panel's bar. -->
-          <PbFilterLayout kit="kit" coach="'rd-who'" searchPlaceholder="'Name, code or email…'">
+          <PbFilterLayout kit="kit" coach="'rd-who'" searchPlaceholder.translate="Name, code or email…">
           <div class="rd-main">
 
             <!-- WHAT -->

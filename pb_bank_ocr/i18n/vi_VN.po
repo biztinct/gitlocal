@@ -2021,3 +2021,9 @@ msgstr ""
 "Thông tin ngân hàng này thuộc quốc gia nào: các mã cần nhập và độ dài số tài"
 " khoản đi theo quốc gia đó. Để trống ở các thay đổi cũ, vốn giữ cách kiểm "
 "tra cũ."
+
+#. module: pb_bank_ocr
+#. odoo-javascript
+#: code:addons/pb_bank_ocr/static/src/xml/pb_bank_ocr.xml:0
+msgid "Drop a bank confirmation letter / statement / passbook"
+msgstr "Thả giấy xác nhận của ngân hàng, sao kê hoặc sổ tài khoản vào đây"

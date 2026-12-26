@@ -62,6 +62,7 @@ from datetime import datetime, time, timedelta
 
 import pytz
 
+from odoo.tools import format_date
 from odoo import _, api, fields, models
 from odoo.exceptions import AccessError, UserError, ValidationError
 
@@ -290,8 +291,8 @@ class PbClose(models.AbstractModel):
             'department_id': int(department_id) if department_id else False,
             'days': [{
                 'iso': d.isoformat(),
-                'label': d.strftime('%a'),
-                'sublabel': d.strftime('%b %d'),
+                'label': format_date(self.env, d, date_format='EEE'),
+                'sublabel': format_date(self.env, d, date_format='d MMM'),
                 'locked': d in locked_days,
                 'is_future': d > today,
             } for d in days],
@@ -518,7 +519,7 @@ class PbClose(models.AbstractModel):
                     'dept': emp.department_id.name if emp.department_id else '',
                     'avatar_url': '/web/image/hr.employee/%s/avatar_128' % emp.id,
                     'date': iso,
-                    'day_label': d.strftime('%a %b %d'),
+                    'day_label': format_date(self.env, d, date_format='EEE d MMM'),
                     'sched': sched,
                     'actual': actual,
                     'delta': delta,
@@ -552,7 +553,7 @@ class PbClose(models.AbstractModel):
                     'dept': emp.department_id.name if emp.department_id else '',
                     'avatar_url': '/web/image/hr.employee/%s/avatar_128' % emp.id,
                     'date': worst[1].isoformat(),
-                    'day_label': worst[1].strftime('%a %b %d'),
+                    'day_label': format_date(self.env, worst[1], date_format='EEE d MMM'),
                     'sched': 0.0,
                     'actual': 0.0,
                     'delta': round(week_dev, 2),

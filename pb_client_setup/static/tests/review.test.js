@@ -3,7 +3,7 @@ import { describe, expect, test } from "@odoo/hoot";
 import { animationFrame } from "@odoo/hoot-mock";
 import { contains, mountWithCleanup, onRpc } from "@web/../tests/web_test_helpers";
 import { defineMailModels } from "@mail/../tests/mail_test_helpers";
-import { approvalChoice, limitHelp } from "@pb_client_setup/answers_page";
+import { approvalChoice, limitHelp, timeControl } from "@pb_client_setup/answers_page";
 import { SetupReview } from "@pb_client_setup/review";
 
 describe.current.tags("desktop");
@@ -346,4 +346,386 @@ test("cover drafts have no example", async () => {
     await openReview([draft(1, {pack: "approval_cover"})]);
     await check();
     expect(".cs-example-review").toHaveCount(0);
+});
+
+test("time review compares repeated group lines, previews and waits for the warning", async () => {
+    const row = draft(1, {pack: "overtime_rules", value: {rules: {}},
+        before_lines: [["Workshop", "Each minute"], ["Workshop", "30 minutes"]],
+        after_lines: [["Workshop", "Each minute"], ["Workshop", "15 minutes"]],
+        example_fields: [{key: "extra", type: "number", label: "Extra minutes", default: 45}],
+        confirmations: [{code: "past", message: "Check finished shifts again."}]});
+    const ui = await openReview([row]);
+    await check();
+    expect(".cs-time-review .cs-leave-row").toHaveCount(2);
+    expect(".cs-time-review .cs-draft-changed").toHaveText(/30 minutes.*15 minutes/s);
+    await control("As it is now").click();
+    expect(".cs-time-review").not.toHaveText(/15 minutes/);
+    await control("With the draft").click();
+    ui.orm = {call: async (_model, method, args) => {
+        expect(method).toBe("review_example");
+        expect(args[2]).toEqual({extra: 45});
+        return {text: "45 minutes of overtime"};
+    }};
+    await control("Run it").click();
+    expect(".cs-example-review [role=status]").toHaveText("45 minutes of overtime");
+    const save = ".cs-draft-check button:contains('Confirm and save to settings')";
+    expect(save).toBeDisabled();
+    expect(".cs-tick-help").toHaveText("Tick the box above first.");
+    await contains(".cs-ack input").click();
+    expect(save).toBeEnabled();
+    expect(".cs-tick-help").toHaveCount(0);
+});
+
+test("working weeks match employees instead of asking for approvers", async () => {
+    await openReview([draft(1, {pack: "week_people", blocked: "Check the names.",
+        people_to_choose: [{index: 0, name: "Alex"}],
+        person_choices: [{id: 31, name: "Alex", title: "Packing"}]})]);
+    await check();
+    expect(".cs-match").toHaveText(/Which employee do you mean\?/);
+    expect(".cs-match").not.toHaveText(/Who should approve/);
+    expect(".cs-match option[value='31']").toHaveText("Alex · Packing");
+    expect(".cs-draft-check button:contains('Confirm and save to settings')").toHaveCount(0);
+});
+
+test("a restricted roster row explains access and cannot be selected or sent back", async () => {
+    await openReview([draft(1, {pack: "days_off", read_only: true, blocked: "Ask an attendance manager."})]);
+    expect(".cs-draft-row input").toHaveCount(0);
+    await check();
+    expect(".cs-draft-check").toHaveText(/Ask an attendance manager/);
+    expect(".cs-draft-check").toHaveText(/Sample summary/);
+    expect(".cs-time-review").toHaveCount(0);
+    expect(".cs-draft-check button:contains('Send back')").toHaveCount(0);
+});
+
+test("a matched employee can be picked again before save", async () => {
+    onRpc("pb.cs.plan", "change_review", ({args}) => {
+        expect(args.slice(1)).toEqual(["rematch_people", 1, null]);
+        return review([draft(1, {pack: "week_people", blocked: "Check the names.",
+            people_to_choose: [{index: 0, name: "Alex"}]})]);
+    });
+    await openReview([draft(1, {pack: "week_people", can_rematch: true})]);
+    await check();
+    await control("Choose the people again").click();
+    expect(".cs-match").toHaveText(/Choose one employee for each name first/);
+    expect(".cs-match button:contains('Use these people')").toBeDisabled();
+});
+
+test("time notes are outside the settings comparison", async () => {
+    const limits = [["Daily limit", "3"]];
+    await openReview([draft(1, {pack: "ot_limits", before_lines: [["Daily limit", "2"]],
+        after_lines: [...limits, ["", "Undo restores the limits."]], comparison_after_lines: limits,
+        change_notes: [["", "Undo restores the limits."]]})]);
+    await check();
+    expect(".cs-review-notes").toHaveText("Undo restores the limits.");
+    expect(".cs-draft-check .cs-leave-row").toHaveCount(1);
+    expect(".cs-draft-check .cs-leave-name strong").toHaveText("Daily limit");
+});
+
+test("the night panel shows its specific undo warning once", async () => {
+    const warning = "You cannot undo this change here. A new company rate cannot be removed here.";
+    await openReview([draft(1, {pack: "rule_night", summary: warning, undo_available: false,
+        change_notes: [["", warning]]})]);
+    await check();
+    expect(".cs-review-notes").toHaveText(warning);
+    expect(".cs-draft-check .pbgs-hint--warn:contains('You cannot undo')").toHaveCount(0);
+    expect(".cs-draft-row > div > p:contains('You cannot undo')").toHaveCount(0);
+});
+
+test("settings links open the correct studio and settings sections", async () => {
+    const ui = await openReview([]);
+    const actions = [];
+    ui.hasWorkforceSettings = () => true;
+    ui.action = {doAction: async (action, options) => actions.push([action, options?.additionalContext])};
+    for (const pack of ["overtime_rules", "self_service_time", "hours_for_pay", "workforce_menu"]) {
+        await ui.open(draft(1, {pack}));
+    }
+    expect(actions[0][0].tag).toBe("pb_work_rules");
+    expect(actions.slice(1)).toEqual([
+        ["pb_mission.action_pb_workforce", {pb_shell_lens: "workspace_settings",
+            pb_settings_step: "employee_self_service/employee_self_service"}],
+        ["pb_settings.action_pb_settings_hub", {pb_lens: "attendance_approvals"}],
+        ["pb_workforce_setup.action_setup_studio", {pb_wfs_menu: true}],
+    ]);
+});
+
+test("self-service stays in main Settings without the Workforce menu", async () => {
+    const ui = await openReview([]);
+    ui.hasWorkforceSettings = () => false;
+    const actions = [];
+    ui.action = {doAction: async (action, options) => actions.push([action, options.additionalContext])};
+    await ui.open(draft(1, {pack: "self_service_time"}));
+    expect(actions).toEqual([["pb_settings.action_pb_settings_hub", {pb_lens: "employee_self_service"}]]);
+});
+
+test("missing settings targets show a plain error in the open review", async () => {
+    const ui = await openReview([draft()]);
+    await check();
+    ui.hasWorkforceSettings = () => true;
+    const missing = async () => { throw new Error("missing action"); };
+    ui.action = {loadAction: missing, doAction: missing};
+    for (const pack of ["self_service_time", "overtime_rules", "hours_for_pay", "workforce_menu", "ot_limits"]) {
+        ui.state.checkError = "";
+        await ui.open(draft(1, {pack}));
+        expect(ui.state.checkError).toBe("We could not open that page. Check your access in Settings.");
+    }
+    await animationFrame();
+    expect(".cs-draft-check > [role=alert]").toBeFocused();
+});
+
+test("saving and undoing focus the result even when the row moves", async () => {
+    onRpc("pb.cs.plan", "change_review", ({args}) => review([draft(1, args[1] === "apply" ?
+        {kind: "updated", can_undo: true} : {undone: "This change was undone.", issue: "This change was undone."})]));
+    const ui = await openReview([draft()]);
+    await check();
+    for (const action of ["apply", "undo"]) {
+        await ui.load(action, 1);
+        await animationFrame();
+        expect(".cs-review-result").toBeFocused();
+    }
+    expect(".cs-review-result .pbgs-hint").toHaveText("This change was undone.");
+});
+
+test("a blocked holiday without comparable values has no empty headings", async () => {
+    await openReview([draft(1, {pack: "days_off", blocked: "Check the dates.", before_lines: [], after_lines: []})]);
+    await check();
+    expect(".cs-time-review").toHaveCount(0);
+    expect(".cs-example-review").toHaveCount(0);
+});
+
+test("people with the same name keep their own earlier values and exact names come first", async () => {
+    const ui = await openReview([]);
+    const row = draft(1, {pack: "late_groups", comparison_before_lines: [["Alex", "Worker"], ["Alex", "Manager"]],
+        comparison_after_lines: [["Alex", "Manager"], ["Alex", "Worker"]],
+        person_choices: [{name: "Alex Aaron"}, {name: "Alex"}]});
+    expect(ui.comparison(row).map(item => [item.before, item.after])).toEqual([["Worker", "Manager"], ["Manager", "Worker"]]);
+    expect(ui.matchesFor(row, {index: 0, name: "alex"})[0].name).toBe("Alex");
+});
+
+test("choosing again keeps each still active match selected", async () => {
+    onRpc("pb.cs.plan", "change_review", () => review([draft(1, {pack: "week_people", blocked: "Check the names.",
+        people_to_choose: [{index: 0, name: "Alex", selected: 31}, {index: 1, name: "Kim"}],
+        person_choices: [{id: 31, name: "Alex"}]})]));
+    await openReview([draft(1, {pack: "week_people", can_rematch: true})]);
+    await check();
+    await control("Choose the people again").click();
+    expect(".cs-match select:first").toHaveValue("31");
+    expect(".cs-match button:contains('Use these people')").toBeDisabled();
+});
+
+function timeForm(control, choices, initial, extra = {}) {
+    const target = document.createElement("div");
+    const labels = {pick: "Choose", remove: "Remove", remove_row: "Remove row %s", add: "Add",
+        dayOff: "Day off", dayNumber: "Day %s", weekNumber: "Week %s", dayForTime: "Day for %s",
+        savedPattern: "Edit a saved pattern", currentSettings: "Current settings", missingChoice: "Choose again",
+        removeMissing: "Untick this box", rulesUnavailable: "Rules unavailable", ...extra};
+    const read = timeControl(target, {control, choices}, initial, labels, () => {});
+    const box = key => target.querySelector(`[data-box="${key}"]`);
+    const set = (key, value) => {
+        const field = box(key);
+        field.value = value;
+        field.dispatchEvent(new Event("input", {bubbles: true}));
+    };
+    return {target, read, box, set};
+}
+
+test("shift table excludes shared shifts and preserves two separate breaks", () => {
+    const choices = {rows: [{shift_id: 3, name: "Morning", start: "08:00", end: "16:00", minutes: 30},
+        {shift_id: 4, name: "Shared", fixed: "Shared with another company."}],
+    columns: {overtime_from: "Finish", break_start: "First", break_minutes: "Minutes",
+        second_break_start: "Second", second_break_minutes: "Minutes"}};
+    const {target, read, set} = timeForm("table", choices, []);
+    expect(target.querySelector("[data-box=break_start]").getAttribute("aria-label")).toBe("Morning · First");
+    set("break_start", "11:00");
+    set("break_minutes", "20");
+    set("second_break_start", "14:00");
+    set("second_break_minutes", "10");
+    expect(read()).toEqual([{shift_id: 3, overtime_from: "16:00", break_start: "11:00", break_minutes: 20,
+        second_break_start: "14:00", second_break_minutes: 10}]);
+    expect(target.querySelectorAll(".cs-leave-row").length).toBe(2);
+    target.querySelector(".cs-leave-table").resizeObserver.disconnect();
+});
+
+test("each staff audience submits just its own list, without employee IDs", () => {
+    const choices = {audience: {everyone: "Everyone", departments: "Departments", names: "Named people"},
+        departments: {23: "Packing"}, groups: {worker: "Worker", manager: "Manager"}};
+    const {target, read, set} = timeForm("late_groups", choices, [{group: "worker", audience: "names",
+        people: ["Alex"], employee_ids: [19]}]);
+    const names = target.querySelector("textarea");
+    names.value = "Alex\n  Sam  \n";
+    names.dispatchEvent(new Event("input"));
+    expect(read()).toEqual([{group: "worker", audience: "names", people: ["Alex", "Sam"], departments: []}]);
+    set("audience", "departments");
+    const department = target.querySelector("input[type=checkbox]");
+    department.checked = true;
+    department.dispatchEvent(new Event("input"));
+    expect(read()).toEqual([{group: "worker", audience: "departments", people: [], departments: [23]}]);
+    set("audience", "everyone");
+    expect(read()).toEqual([{group: "worker", audience: "everyone", people: [], departments: []}]);
+});
+
+test("saved rotations keep every team in order and show one-based start days", () => {
+    const pattern = {name: "Early", days: [11, false, 11, false], start_date: "2027-01-04",
+        teams: [{name: "A", offset: 0}, {name: "B", offset: 2}], department_id: false, work_on_holidays: false};
+    const {set, read, target} = timeForm("repeating_roster", {rows: [pattern], maximum: 56,
+        maximum_teams: 8, shifts: {11: "Morning"}, departments: {}}, []);
+    set("selection", "Early");
+    expect([...target.querySelectorAll('[data-box="day"]')].map(el => el.value)).toEqual(["1", "3"]);
+    set("day", "2");
+    expect(read()[0].teams).toEqual([{name: "A", offset: 1}, {name: "B", offset: 2}]);
+    expect(pattern.teams[0].offset).toBe(0);
+});
+
+test("a day off permits 31 inclusive days across month boundaries", () => {
+    const {box, set} = timeForm("days_off", {kinds: {company: "Day off"}}, []);
+    set("date", "2028-02-01");
+    expect(box("date_to").min).toBe("2028-02-01");
+    expect(box("date_to").max).toBe("2028-03-02");
+});
+
+test("archived shifts stay visibly unresolved and shift names are alphabetical", () => {
+    const week = {name: "Office", weeks: [[99, 4, false, false, false, false, false]]};
+    const {box, read, set} = timeForm("work_weeks", {rows: [week], maximum: 8,
+        shifts: {4: "Zulu", 30: "Early"}}, []);
+    expect(box("selection").closest("label").firstChild.textContent).toBe("Edit a saved pattern");
+    set("selection", "Office");
+    expect(box("0").selectedOptions[0].textContent).toBe("Choose again");
+    expect(box("0").getAttribute("aria-invalid")).toBe("true");
+    expect(box("0").options[1].textContent).toBe("Early");
+    expect(read()[0].weeks[0][0]).toBe(99);
+    set("0", "");
+    expect(read()[0].weeks[0][0]).toBe(false);
+    expect(box("0").hasAttribute("aria-invalid")).toBe(false);
+});
+
+test("cover retains a pending Date choice and flags an unavailable department", () => {
+    const choices = {departments: {4: "Zulu", 30: "Accounts"}, shifts: {}, weekdays: {0: "Monday"}};
+    const {target, box, read, set} = timeForm("shift_cover", choices,
+        [{department_id: 99, weekday: "0", required_headcount: 1}]);
+    expect(box("department_id").selectedOptions[0].textContent).toBe("Choose again");
+    expect(box("department_id").options[1].textContent).toBe("Accounts");
+    set("department_id", "30");
+    set("when", "date");
+    target.querySelector(".cs-time-table > button").click();
+    expect(read().length).toBe(2);
+    expect(box("when").value).toBe("date");
+    expect(box("date").closest("label").hidden).toBe(false);
+    expect(read()[0].department_id).toBe(30);
+    expect(read()[0].weekday).toBe(false);
+});
+
+test("people pickers sort weeks and departments by name and retain removed departments", () => {
+    const choices = {audience: {departments: "Departments"}, departments: {4: "Zulu", 30: "Accounts"},
+        weeks: {4: {name: "Night", count: 1}, 30: {name: "Early", count: 1}}, modes: {replace: "Move"}};
+    const {target, box, read} = timeForm("week_people", choices,
+        [{audience: "departments", departments: [99], week_id: 4, start_week: 1, mode: "replace"}]);
+    expect(box("week_id").options[1].textContent).toBe("Early");
+    const labels = [...target.querySelectorAll("fieldset label")].map(label => label.textContent);
+    expect(labels).toEqual(["Accounts", "Zulu", "Untick this box"]);
+    expect(read()[0].departments).toEqual([99]);
+    const removed = target.querySelector("fieldset label:last-child input");
+    removed.checked = false;
+    removed.dispatchEvent(new Event("input", {bubbles: true}));
+    expect(read()[0].departments).toEqual([]);
+});
+
+test("unavailable overtime does not throw or manufacture an answer", () => {
+    const {target, read} = timeForm("overtime_rules", {}, {});
+    expect(target.textContent).toBe("Rules unavailable");
+    expect(read()).toBe(undefined);
+});
+
+test("existing schedule amounts are readable without becoming new answers", () => {
+    const choices = {departments: {}, decimals: 2, current_lines: [["Office", "USD 100"]]};
+    const {target, read} = timeForm("schedule_budget", choices, []);
+    expect(target.querySelector("details p").textContent).toBe("Office · USD 100");
+    expect(read()).toEqual([{}]);
+});
+
+test("named rows reopen, including Monday, zero headcount and an exact budget", () => {
+    const shifts = {11: "Morning"};
+    for (const [control, choices, row] of [
+        ["work_weeks", {shifts, maximum: 8}, {name: "Week", weeks: [[11, 11, 11, 11, 11, false, false]]}],
+        ["days_off", {kinds: {company: "Company day off"}}, {name: "Day", date: "2027-01-02", kind: "company"}],
+        ["schedule_budget", {departments: {}, currency: "USD", decimals: 2}, {week_start: "2027-01-04", amount: 240.25}],
+        ["shift_cover", {shifts, departments: {}, weekdays: {0: "Monday"}}, {weekday: "0", required_headcount: 0}],
+    ]) {
+        const {read, box} = timeForm(control, choices, [row]);
+        expect(read()).toEqual([row]);
+        if (control === "shift_cover") {
+            expect(box("weekday").value).toBe("0");
+            expect(box("required_headcount").value).toBe("0");
+        }
+    }
+});
+
+test("overtime keeps one date, clock times and breaks, and limits finishing times to shift groups", () => {
+    const choices = {
+        suggested_date: "2027-01-01", date_limits: ["2026-01-01", "2027-12-31"],
+        sections: ["groups", "bands", "overtime_breaks", "other"].map(key => ({key, label: key})),
+        labels: {name: "Group", date_from: "Start date", method: "How to count", shift_id: "Shift"},
+        times: {from: "From", to: "Before", count: "Count up to"}, next_day: "Next day",
+        shifts: [{id: 9, name: "Evening", normal_end: 1380, has_rules: true}],
+        options: {basis: {shift: "After shift", weekly: "Weekly"}, method: {bands: "Finishing times", exact: "Minutes", blocks: "Full blocks"},
+            minimum_mode: {all: "All"}, shift_choice: {roster: "Rota", auto: "Closest"}, absence: {review: "Check"}},
+        limits: {minimum: [0, 1440], threshold: [0, 168], block: [1, 1440], required_normal: [0, 24],
+            grace: [0, 60], minutes: [1, 360], match_minutes: [1, 360], tie_minutes: [1, 120]},
+        allowance_later: "Set up an allowance first.", maximum_groups: 30, maximum_breaks: 8,
+    };
+    const initial = {groups: [{key: "evening", name: "Evening", basis: "shift", method: "bands",
+        bands: [{shift_id: 9, from: "23:30", to: "01:00", to_day: 1, count: "00:00", count_day: 1}]}],
+    overtime_breaks: [{start: "23:30", minutes: 10}], shift_choice: "roster", absence: "review"};
+    const {target, box, set, read} = timeForm("overtime_rules", choices, initial, {
+        sameDay: "Same day", laterDays: "%s days later", autoDay: "Use shift times", finish: "Finish",
+    });
+    expect(target.querySelectorAll("[data-box=date_from]").length).toBe(1);
+    expect(target.querySelector('[data-time-group="0"] [data-box=name]')).toBe(box("name"));
+    expect(target.querySelector('[data-time-pause="0"] [data-box=start]')).toBe(box("start"));
+    expect(box("date_from").value).toBe(choices.suggested_date);
+    expect(box("to_day").value).toBe("1");
+    expect(box("to_day").getAttribute("aria-label")).toBe("Day for Before");
+    expect(box("absence").closest("details").open).toBe(false);
+    set("count", "00:30");
+    set("minutes", "15");
+    expect(read().groups[0].bands[0].count).toBe("00:30");
+    expect(read().overtime_breaks).toEqual([{start: "23:30", minutes: 15}]);
+    set("basis", "weekly");
+    expect(box("method").querySelector('[value="bands"]').disabled).toBe(true);
+    expect(read().groups[0].method).toBe("exact");
+    expect(read().groups[0].bands).toEqual([]);
+    expect(initial.groups[0].bands[0].count).toBe("00:00");
+    set("threshold", "");
+    expect(read().groups[0].threshold).toBe("");
+    set("basis", "shift");
+    set("method", "blocks");
+    set("block", "");
+    set("grace", "");
+    expect(read().groups[0].block).toBe("");
+    set("method", "exact");
+    set("shift_choice", "auto");
+    set("match_minutes", "");
+    set("tie_minutes", "");
+    expect(read().match_minutes).toBe("");
+    set("shift_choice", "roster");
+    const page = read();
+    for (const key of ["block", "threshold", "grace"]) expect(Object.hasOwn(page.groups[0], key)).toBe(false);
+    for (const key of ["match_minutes", "tie_minutes"]) expect(Object.hasOwn(page, key)).toBe(false);
+    target.querySelector(".cs-leave-table").resizeObserver.disconnect();
+});
+
+test("week rows show shift times and keep the shift selection", () => {
+    const {box, read} = timeForm("work_weeks", {maximum: 8, shifts: {4: "Early"},
+        shift_times: {4: "08:00–16:00"}}, [{name: "Week", weeks: [[4, false, false, false, false, false, false]]}]);
+    expect(box("0").selectedOptions[0].textContent).toBe("Early · 08:00–16:00");
+    expect(box("0").closest("[data-time-row]").dataset.timeRow).toBe("0");
+    expect(read()[0].weeks[0][0]).toBe(4);
+});
+
+test("the budget shows grouped currency while the submitted amount stays numeric", () => {
+    const {target, read, set} = timeForm("schedule_budget", {currency: "VND", decimals: 0, departments: {}},
+        [{week_start: "2027-01-04", amount: 25000000}], {budget: "Budget"});
+    const format = new Intl.NumberFormat(document.documentElement.lang.replace("_", "-") || undefined);
+    expect(target.querySelector(".cs-time-amount").textContent).toBe("VND " + format.format(25000000));
+    set("amount", "1234567");
+    expect(target.querySelector(".cs-time-amount").textContent).toBe("VND " + format.format(1234567));
+    expect(Number(read()[0].amount)).toBe(1234567);
 });

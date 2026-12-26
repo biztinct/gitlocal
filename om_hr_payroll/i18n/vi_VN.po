@@ -1104,6 +1104,7 @@ msgstr "Ngày làm việc trên Phiếu lương"
 #: model_terms:ir.ui.view,arch_db:om_hr_payroll.payroll_hr_employee_view_form
 #: model_terms:ir.ui.view,arch_db:om_hr_payroll.view_hr_payslip_filter
 #: model_terms:ir.ui.view,arch_db:om_hr_payroll.view_hr_payslip_tree
+#: model_terms:ir.ui.view,arch_db:om_hr_payroll.portal_my_home_menu_payslip
 msgid "Payslips"
 msgstr "Phiếu lương"
 
@@ -1549,3 +1550,8 @@ msgstr "kết quả sẽ bị ảnh hưởng tới một biến số"
 #: code:addons/om_hr_payroll/models/hr_payslip.py:0
 msgid "Payslips are emailed once the pay run is approved. This one is not approved yet."
 msgstr "Phiếu lương chỉ được gửi email khi đợt lương đã duyệt. Đợt này chưa được duyệt."
+
+#. module: om_hr_payroll
+#: model:ir.model.fields,field_description:om_hr_payroll.field_hr_contract__shuipart
+msgid "SHUI Participation"
+msgstr "Tham gia bảo hiểm bắt buộc"

@@ -2,6 +2,7 @@
 import { Component, useState, onWillStart, onMounted, onWillUnmount, useExternalListener } from "@odoo/owl";
 import { registry } from "@web/core/registry";
 import { useService } from "@web/core/utils/hooks";
+import { user } from "@web/core/user";
 import { useFullCalendar } from "@web/views/calendar/hooks/full_calendar_hook";
 import { rpc } from "@web/core/network/rpc";
 import { patch } from "@web/core/utils/patch";
@@ -22,6 +23,8 @@ class CalendarGrid extends Component {
     static props = { "*": true };
     setup() {
         this.fc = useFullCalendar("calendar", {
+            locale: user.lang.replace("_", "-"),
+            allDayText: _t("All day"),
             initialView: { day: "timeGridDay", week: "timeGridWeek", month: "dayGridMonth" }[this.props.view],
             initialDate: this.props.date, timeZone: this.props.zone, firstDay: 1,
             headerToolbar: false, height: 650, fixedWeekCount: false, weekends: true,

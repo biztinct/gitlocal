@@ -132,7 +132,8 @@ class HrEmployee(models.Model):
     # -------------------------------------------------------------- helpers
     def pb_probation_label(self):
         self.ensure_one()
-        return PROBATION_STATE_LABEL.get(self.pb_probation_state or '', '')
+        label = PROBATION_STATE_LABEL.get(self.pb_probation_state or '')
+        return self.env._(label) if label else ''
 
     def _pb_in_probation(self):
         """Is this person still being looked at? The one place that decides."""

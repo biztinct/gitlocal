@@ -9,6 +9,7 @@ GUIDE = HERE / "CLIENTSETUP_QUESTIONS.html"
 PROTOTYPE = HERE.parents[1] / "design/client-onboarding-poc.html"
 # Keep historical answers in the catalogue only.
 HISTORY_ONLY = {"AR-01", "AR-02", "AP-06", "AP-10", "AP-20", "AP-21", "AP-26", "AP-47", "AP-49", "AP-57"}
+ROSTER_HISTORY = {"WF-25", "NS-01", "NS-04", "NS-05", "NS-06", "NS-07", "NS-08", "NS-25"}
 OVERTIME_HISTORY = {"WF-14", "WF-15", "WF-16", "WF-17", "AT-01", "AT-02", "AT-03", "AT-04"}
 HELP = re.compile(r"([^<]+)\?<br><details><summary>Example</summary>([^<]+)</details>"
                   r"<details><summary>Details</summary>([^<]+)</details>")
@@ -33,7 +34,7 @@ def render(markdown):
     nav = []
     options = []
     for topic, key, question, example, detail in questions(markdown):
-        if key in HISTORY_ONLY or key in OVERTIME_HISTORY or key == "OP-14":
+        if key in HISTORY_ONLY or key in OVERTIME_HISTORY or key in ROSTER_HISTORY or key == "OP-14":
             continue
         slug = "topic-" + key.split("-")[0].lower()
         if topic not in sections:

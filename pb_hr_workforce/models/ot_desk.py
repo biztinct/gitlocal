@@ -347,12 +347,12 @@ class PbOtDesk(models.AbstractModel):
             # Bonus hours are the restricted slice (payroll-manager tier): an
             # approver-only manager never gets a filter that reads them.
             spec[5:5] = [
-                {'key': 'overflow', 'label': _('Beyond the ceiling'), 'icon': 'coins',
+                {'key': 'overflow', 'label': _('Beyond the limit'), 'icon': 'coins',
                  'group': 'pay', 'type': 'choice',
                  'options': [
                      {'value': 'yes', 'label': _('Has bonus hours'), 'tone': 'amber',
                       'domain': [('bonus_hours', '>', 0)]},
-                     {'value': 'no', 'label': _('Within the ceiling'), 'tone': 'green',
+                     {'value': 'no', 'label': _('Within the limit'), 'tone': 'green',
                       'domain': ['|', ('bonus_hours', '=', False), ('bonus_hours', '<=', 0)]},
                  ]},
                 {'key': 'bonus', 'label': _('Bonus hours'), 'icon': 'coins',
@@ -508,7 +508,7 @@ class PbOtDesk(models.AbstractModel):
                 'rate': c.rate_display or '',
                 'rate_multiplier': c.rate_multiplier,
                 'days': c.applicable_days_display or '',
-                'window': c.time_display or '',
+                'window': _('All hours') if c.time_display == 'All hours' else c.time_display or '',
                 'threshold': c.threshold_hours,
                 'requires_approval': c.requires_approval,
                 'day_dots': [bool(getattr(c, f)) for f in (

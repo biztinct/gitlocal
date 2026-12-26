@@ -50,6 +50,7 @@ import pytz
 
 from odoo import _, api, fields, models
 from odoo.exceptions import AccessError, UserError
+from odoo.tools import format_date
 
 from odoo.addons.pb_time_hub.models.time_format import clock_label, day_label
 
@@ -203,9 +204,9 @@ class PbEssWorkforce(models.AbstractModel):
                 pending += sum(1 for c in cards if c['can_ack'])
                 days.append({
                     'date': iso,
-                    'label': d.strftime('%a'),
+                    'label': format_date(self.env, d, date_format='EEE'),
                     'day_num': d.day,
-                    'month': d.strftime('%b'),
+                    'month': format_date(self.env, d, date_format='MMM'),
                     'is_today': d == today,
                     'is_past': d < today,
                     'is_weekend': d.weekday() >= 5,
@@ -1370,7 +1371,7 @@ class PbEssWorkforce(models.AbstractModel):
             d = first + timedelta(days=i)
             cell = days.get(d) or {}
             week.append({
-                'day': d.strftime('%a'),
+                'day': format_date(self.env, d, date_format='EEE'),
                 'iso': d.isoformat(),
                 'minutes': cell.get('minutes', 0),
                 'first_in': self._hhmm(cell['first_in'], tzinfo)

@@ -21,7 +21,7 @@
            aria-label="A miniature of the left menu, showing which entries this opens">
         <t t-foreach="props.sections" t-as="ms" t-key="ms.key or ms.label">
           <div t-if="ms.show_label !== false" class="pbmr-sec">
-            <span t-esc="ms.label"/>
+            <span t-esc="menuLabel(ms.label)"/>
             <!-- A WHOLE SECTION CAN BE A TEASER, not just an entry. It is
                  drawn where it is true and silent where it is not, so the
                  miniature never invents a lock nobody set. -->
@@ -38,7 +38,7 @@
                     t-att-aria-expanded="isOpen(mi) ? 'true' : 'false'"
                     t-on-click="() => this.toggle(mi)">
               <span class="pbmr-it-ic"><t t-out="railIcon(mi.icon, 14)"/></span>
-              <span class="pbmr-it-n" t-esc="mi.label"/>
+              <span class="pbmr-it-n" t-esc="menuLabel(mi.label)"/>
               <span class="pbmr-it-count" t-esc="childSummary(mi)"/>
               <span class="pbmr-it-st"><t t-out="stateIcon(mi)"/></span>
               <span t-attf-class="pbmr-chevron {{ isOpen(mi) ? 'is-open' : '' }}">
@@ -49,13 +49,13 @@
                  t-attf-class="pbmr-it is-{{mi.state}} {{ mi.newly_lit ? 'is-new' : '' }}"
                  t-att-title="title(mi)">
               <span class="pbmr-it-ic"><t t-out="railIcon(mi.icon, 14)"/></span>
-              <span class="pbmr-it-n" t-esc="mi.label"/>
+              <span class="pbmr-it-n" t-esc="menuLabel(mi.label)"/>
               <span class="pbmr-it-st"><t t-out="stateIcon(mi)"/></span>
             </div>
             <div t-if="isOpen(mi)" t-foreach="mi.children or []" t-as="mk" t-key="mk.id"
                  t-attf-class="pbmr-it pbmr-it--sub is-{{mk.state}} {{ mk.newly_lit ? 'is-new' : '' }}"
                  t-att-title="title(mk)">
-              <span class="pbmr-it-n" t-esc="mk.label"/>
+              <span class="pbmr-it-n" t-esc="menuLabel(mk.label)"/>
               <span class="pbmr-it-st"><t t-out="stateIcon(mk)"/></span>
             </div>
           </t>

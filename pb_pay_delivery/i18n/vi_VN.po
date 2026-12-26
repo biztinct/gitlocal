@@ -1918,7 +1918,9 @@ msgstr "Bổ sung: những người chưa được trả"
 
 #. module: pb_pay_delivery
 #. odoo-python
+#. odoo-javascript
 #: code:addons/pb_pay_delivery/models/bank_file.py:0
+#: code:addons/pb_pay_delivery/static/src/xml/bank_layouts.xml:0
 msgid "Kind of file"
 msgstr "Loại tệp"
 
@@ -2529,14 +2531,16 @@ msgstr "Số tài khoản"
 #. module: pb_pay_delivery
 #. odoo-python
 #: code:addons/pb_pay_delivery/models/payment_list.py:0
+#: model:ir.model.fields.selection,name:pb_pay_delivery.selection__pb_bank_file_column__source__currency
 msgid "Currency"
 msgstr "Tiền tệ"
 
 #. module: pb_pay_delivery
 #. odoo-python
 #: code:addons/pb_pay_delivery/models/payment_list.py:0
+#: model:ir.model.fields.selection,name:pb_pay_delivery.selection__pb_bank_file_column__source__reference
 msgid "Payment reference"
-msgstr "Nội dung thanh toán"
+msgstr "Nội dung chuyển khoản"
 
 #. module: pb_pay_delivery
 #. odoo-python
@@ -2730,8 +2734,9 @@ msgstr "%s người bị bỏ ra có tài khoản đã được duyệt và có 
 #. odoo-javascript
 #: code:addons/pb_pay_delivery/static/src/xml/pb_pay_delivery.xml:0
 #: code:addons/pb_pay_delivery/models/payment_list.py:0
+#: model:ir.model.fields.selection,name:pb_pay_delivery.selection__pb_bank_file_layout__target__payment_list
 msgid "Payment list (any bank)"
-msgstr "Danh sách chuyển khoản (mọi ngân hàng)"
+msgstr "Danh sách thanh toán (mọi ngân hàng)"
 
 #. module: pb_pay_delivery
 #. odoo-javascript
@@ -4046,3 +4051,22 @@ msgstr "Tài khoản ngân hàng này đứng tên người khác: %s"
 #: model_terms:ir.ui.view,arch_db:pb_pay_delivery.view_employee_form_pb_other_name
 msgid "<span>This bank account is in another person's name:</span>"
 msgstr "<span>Tài khoản ngân hàng này đứng tên người khác:</span>"
+
+#. module: pb_pay_delivery
+#. odoo-python
+#: code:addons/pb_pay_delivery/models/bank_layout_studio.py:0
+msgid ""
+"General layout, not a bank's own: the fields Indonesian banks ask for in a "
+"bulk transfer (3-digit bank code, account number, account holder, amount, "
+"reference). Bank codes come from the account, the bank record, or the bank "
+"directory (public bank-code lists). NOT CONFIRMED BY ANY BANK — BCA, "
+"Mandiri, BNI and BRI give their upload templates to their own customers "
+"only. Copy this layout and shape it to your bank's template. Check with your"
+" bank before the first upload."
+msgstr ""
+"Mẫu chung dùng để chuyển tiền hàng loạt tại Indonesia, gồm mã ngân hàng 3 "
+"chữ số, số tài khoản, tên chủ tài khoản, số tiền và nội dung chuyển khoản. "
+"Mã lấy từ tài khoản, hồ sơ ngân hàng hoặc danh bạ mã ngân hàng công khai. "
+"Chưa có ngân hàng nào xác nhận mẫu này. BCA, Mandiri, BNI và BRI chỉ cấp mẫu"
+" cho khách hàng của mình. Hãy sao chép và chỉnh theo mẫu của ngân hàng bạn "
+"dùng. Xác nhận với ngân hàng trước lần tải lên đầu tiên."

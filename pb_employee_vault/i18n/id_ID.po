@@ -100,3 +100,8 @@ msgstr "Cek"
 #: code:addons/pb_employee_vault/models/employee_details.py:0
 msgid "ESI number"
 msgstr "Nomor ESI"
+
+#. module: pb_employee_vault
+#: model:pb.employee.document.category,name:pb_employee_vault.cat_id_document
+msgid "ID Document"
+msgstr "Dokumen identitas"

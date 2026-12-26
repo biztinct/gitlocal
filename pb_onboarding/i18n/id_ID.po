@@ -581,3 +581,191 @@ msgstr "· bergabung"
 #: model_terms:ir.ui.view,arch_db:pb_onboarding.portal_my_orgchart
 msgid "← My workspace"
 msgstr "← Ruang kerja saya"
+
+#. module: pb_onboarding
+#. odoo-javascript
+#: code:addons/pb_onboarding/static/src/interactions/orgchart.js:0
+msgid ""
+"Organisation chart. Drag to move, scroll to zoom, or use arrow keys to "
+"explore."
+msgstr ""
+"Bagan organisasi. Seret untuk menggeser, gulir untuk memperbesar atau "
+"memperkecil, atau gunakan tombol panah."
+
+#. module: pb_onboarding
+#. odoo-javascript
+#: code:addons/pb_onboarding/static/src/interactions/orgchart.js:0
+msgid "Drag to move · Scroll to zoom · Double-click to focus a team"
+msgstr ""
+"Seret untuk menggeser · Gulir untuk memperbesar atau memperkecil · Klik dua "
+"kali untuk melihat tim"
+
+#. module: pb_onboarding
+#. odoo-javascript
+#: code:addons/pb_onboarding/static/src/interactions/orgchart.js:0
+msgid "No department"
+msgstr "Belum ada departemen"
+
+#. module: pb_onboarding
+#. odoo-javascript
+#: code:addons/pb_onboarding/static/src/interactions/orgchart.js:0
+msgid "%s matches. Select a person to reveal their reporting line."
+msgstr "Ada %s hasil. Pilih seseorang untuk melihat jalur pelaporannya."
+
+#. module: pb_onboarding
+#. odoo-javascript
+#: code:addons/pb_onboarding/static/src/interactions/orgchart.js:0
+msgid "Colleague"
+msgstr "Rekan kerja"
+
+#. module: pb_onboarding
+#. odoo-javascript
+#: code:addons/pb_onboarding/static/src/interactions/orgchart.js:0
+msgid "Showing the first 30. Refine your search to find someone else."
+msgstr ""
+"Menampilkan 30 hasil pertama. Persempit pencarian untuk menemukan orang "
+"lain."
+
+#. module: pb_onboarding
+#. odoo-javascript
+#: code:addons/pb_onboarding/static/src/interactions/orgchart.js:0
+msgid "%s, %s. Show details"
+msgstr "%s, %s. Lihat rincian"
+
+#. module: pb_onboarding
+#. odoo-javascript
+#: code:addons/pb_onboarding/static/src/interactions/orgchart.js:0
+msgid "%s · %s direct reports · %s people in team"
+msgstr "%s · %s bawahan langsung · %s anggota tim"
+
+#. module: pb_onboarding
+#. odoo-javascript
+#: code:addons/pb_onboarding/static/src/interactions/orgchart.js:0
+msgid "Role not listed"
+msgstr "Jabatan belum diisi"
+
+#. module: pb_onboarding
+#. odoo-javascript
+#: code:addons/pb_onboarding/static/src/interactions/orgchart.js:0
+msgid "You · Level %s"
+msgstr "Anda · Tingkat %s"
+
+#. module: pb_onboarding
+#. odoo-javascript
+#: code:addons/pb_onboarding/static/src/interactions/orgchart.js:0
+msgid "Level %s"
+msgstr "Tingkat %s"
+
+#. module: pb_onboarding
+#. odoo-javascript
+#: code:addons/pb_onboarding/static/src/interactions/orgchart.js:0
+msgid "%s reports"
+msgstr "%s bawahan"
+
+#. module: pb_onboarding
+#. odoo-javascript
+#: code:addons/pb_onboarding/static/src/interactions/orgchart.js:0
+msgid "Collapse %s's reports"
+msgstr "Sembunyikan bawahan %s"
+
+#. module: pb_onboarding
+#. odoo-javascript
+#: code:addons/pb_onboarding/static/src/interactions/orgchart.js:0
+msgid "Expand %s's reports"
+msgstr "Tampilkan bawahan %s"
+
+#. module: pb_onboarding
+#. odoo-javascript
+#: code:addons/pb_onboarding/static/src/interactions/orgchart.js:0
+msgid "No reports"
+msgstr "Tidak ada bawahan"
+
+#. module: pb_onboarding
+#. odoo-javascript
+#: code:addons/pb_onboarding/static/src/interactions/orgchart.js:0
+msgid "No people in this view. Try All teams or Organisation."
+msgstr "Tidak ada orang dalam tampilan ini. Pilih Semua tim atau Organisasi."
+
+#. module: pb_onboarding
+#. odoo-javascript
+#: code:addons/pb_onboarding/static/src/interactions/orgchart.js:0
+msgid "Show more people (showing %s)"
+msgstr "Tampilkan lebih banyak (saat ini %s orang)"
+
+#. module: pb_onboarding
+#. odoo-javascript
+#: code:addons/pb_onboarding/static/src/interactions/orgchart.js:0
+msgid "%s shown · %s people in company"
+msgstr "Menampilkan %s dari %s orang di perusahaan"
+
+#. module: pb_onboarding
+#. odoo-javascript
+#: code:addons/pb_onboarding/static/src/interactions/orgchart.js:0
+msgid "PERSON DETAILS"
+msgstr "RINCIAN KARYAWAN"
+
+#. module: pb_onboarding
+#. odoo-javascript
+#: code:addons/pb_onboarding/static/src/interactions/orgchart.js:0
+msgid "That's you"
+msgstr "Ini Anda"
+
+#. module: pb_onboarding
+#. odoo-javascript
+#: code:addons/pb_onboarding/static/src/interactions/orgchart.js:0
+msgid "Direct reports"
+msgstr "Bawahan langsung"
+
+#. module: pb_onboarding
+#. odoo-javascript
+#: code:addons/pb_onboarding/static/src/interactions/orgchart.js:0
+msgid "Entire team"
+msgstr "Seluruh tim"
+
+#. module: pb_onboarding
+#. odoo-javascript
+#: code:addons/pb_onboarding/static/src/interactions/orgchart.js:0
+msgid "Reports to"
+msgstr "Atasan langsung"
+
+#. module: pb_onboarding
+#. odoo-javascript
+#: code:addons/pb_onboarding/static/src/interactions/orgchart.js:0
+msgid "No manager listed in this company"
+msgstr "Belum ada atasan di perusahaan ini"
+
+#. module: pb_onboarding
+#. odoo-javascript
+#: code:addons/pb_onboarding/static/src/interactions/orgchart.js:0
+msgid "Reporting line unavailable. This person is shown separately."
+msgstr "Jalur pelaporan belum tersedia. Orang ini ditampilkan terpisah."
+
+#. module: pb_onboarding
+#. odoo-javascript
+#: code:addons/pb_onboarding/static/src/interactions/orgchart.js:0
+msgid "Work email"
+msgstr "Email kantor"
+
+#. module: pb_onboarding
+#. odoo-javascript
+#: code:addons/pb_onboarding/static/src/interactions/orgchart.js:0
+msgid "Focus team"
+msgstr "Lihat tim"
+
+#. module: pb_onboarding
+#. odoo-javascript
+#: code:addons/pb_onboarding/static/src/interactions/orgchart.js:0
+msgid "Show in organisation"
+msgstr "Lihat di bagan"
+
+#. module: pb_onboarding
+#. odoo-javascript
+#: code:addons/pb_onboarding/static/src/interactions/orgchart.js:0
+msgid "Same manager · %s"
+msgstr "Atasan yang sama · %s"
+
+#. module: pb_onboarding
+#. odoo-javascript
+#: code:addons/pb_onboarding/static/src/interactions/orgchart.js:0
+msgid "See all teammates"
+msgstr "Lihat semua anggota tim"

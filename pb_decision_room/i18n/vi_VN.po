@@ -3673,6 +3673,7 @@ msgstr "Doanh thu thực hiện"
 #. odoo-javascript
 #: code:addons/pb_decision_room/static/src/js/decision_engine.js:0
 #: model:ir.model.fields,field_description:pb_decision_room.field_pb_decision_assumptions__revenue_target
+#: code:addons/pb_decision_room/static/src/xml/decision_room.xml:0
 msgid "Revenue target for the year"
 msgstr "Mục tiêu doanh thu cả năm"
 
@@ -5968,3 +5969,21 @@ msgstr "Bạn dự định %(what)s."
 #: code:addons/pb_decision_room/static/src/xml/decision_room.xml:0
 msgid "·\n                roster read at"
 msgstr "· lịch làm việc đọc tại"
+
+#. module: pb_decision_room
+#. odoo-javascript
+#: code:addons/pb_decision_room/static/src/js/decision_room.js:0
+msgid "Keep this plan for everyone"
+msgstr "Lưu kế hoạch này cho mọi người"
+
+#. module: pb_decision_room
+#. odoo-javascript
+#: code:addons/pb_decision_room/static/src/js/decision_room.js:0
+msgid "Opens a printable page in a new tab"
+msgstr "Mở trang để in trong thẻ mới"
+
+#. module: pb_decision_room
+#. odoo-javascript
+#: code:addons/pb_decision_room/static/src/js/decision_room.js:0
+msgid "Each square represents about %s people"
+msgstr "Mỗi ô tương ứng với khoảng %s người"

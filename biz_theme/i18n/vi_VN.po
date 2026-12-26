@@ -11,7 +11,7 @@ msgstr ""
 #. odoo-javascript
 #: code:addons/biz_theme/static/src/js/required_fields.js:0
 msgid "Complete the required fields"
-msgstr "Điền đầy đủ các trường bắt buộc"
+msgstr "Điền các mục bắt buộc"
 
 #. module: biz_theme
 #. odoo-javascript
@@ -23,16 +23,18 @@ msgstr "Trường bắt buộc"
 #. odoo-javascript
 #: code:addons/biz_theme/static/src/xml/required_fields.xml:0
 msgid "Complete these fields before continuing. Your changes have been kept."
-msgstr "Điền đầy đủ các trường này trước khi tiếp tục. Các thay đổi của bạn vẫn được giữ lại."
+msgstr ""
+"Hãy điền các mục sau trước khi tiếp tục. Nội dung bạn đã nhập vẫn được giữ "
+"lại."
 
 #. module: biz_theme
 #. odoo-javascript
 #: code:addons/biz_theme/static/src/xml/required_fields.xml:0
 msgid "You will return to the first required field."
-msgstr "Bạn sẽ quay lại trường bắt buộc đầu tiên."
+msgstr "Bạn sẽ quay lại mục bắt buộc đầu tiên."
 
 #. module: biz_theme
 #. odoo-javascript
 #: code:addons/biz_theme/static/src/xml/required_fields.xml:0
 msgid "Go to first field"
-msgstr "Đến trường đầu tiên"
+msgstr "Đến mục đầu tiên"

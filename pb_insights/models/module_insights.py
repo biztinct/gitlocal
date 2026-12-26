@@ -244,7 +244,7 @@ class PbModuleInsights(models.AbstractModel):
                         'pb_hr_payroll_base.group_payroll_base_officer',
                         'pb_demo.group_payobook_demo')):
                         continue
-                result.append({'area': key, 'label': label,
+                result.append({'area': key, 'label': self.env._(label),
                                'xmlid': xmlid, 'lens': lens or ''})
         return result
 
@@ -254,7 +254,7 @@ class PbModuleInsights(models.AbstractModel):
         if area == 'payroll':
             return {'measures': [], 'payroll': True}
         return {'measures': [
-            {'key': key, 'label': spec['label'], 'note': spec['note'],
+            {'key': key, 'label': self.env._(spec['label']), 'note': self.env._(spec['note']),
              'dimensions': list(spec['dimensions']), 'has_time': bool(spec['date']),
              'kind': spec.get('kind', 'count')}
             for key, spec in MEASURES[area].items()], 'payroll': False}
@@ -430,8 +430,8 @@ class PbModuleInsights(models.AbstractModel):
                   for key, value, count in values
                   for val in [buckets.get(key, {}) if kind != 'rate' else den.get(key, {})]]
         result.sort(key=lambda row: (row['period_key'], -row['value'], row['label']))
-        return {'area': area, 'measure': measure, 'label': spec['label'],
-                'note': spec['note'], 'kind': kind, 'dimension': dimension,
+        return {'area': area, 'measure': measure, 'label': self.env._(spec['label']),
+                'note': self.env._(spec['note']), 'kind': kind, 'dimension': dimension,
                 'over': over, 'months': months, 'currency': currency,
                 'total': round(total, 2), 'rows': result,
                 'record_count': sum(row['records'] for row in result)}
@@ -449,7 +449,7 @@ class PbModuleInsights(models.AbstractModel):
                               'kind': data['kind'], 'currency': data['currency'],
                               'note': data['note']})
             except UserError as error:
-                tiles.append({'key': key, 'label': spec['label'], 'value': None,
+                tiles.append({'key': key, 'label': self.env._(spec['label']), 'value': None,
                               'kind': spec.get('kind', 'count'), 'currency': '',
                               'note': str(error)})
         return {'tiles': tiles}

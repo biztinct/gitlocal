@@ -15,3 +15,4 @@ from . import zoho_pipeline_ext
 from . import pb_onboarding
 
 from . import orgchart
+from . import ir_http

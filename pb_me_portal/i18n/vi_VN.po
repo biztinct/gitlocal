@@ -2491,3 +2491,8 @@ msgstr "Điện thoại cơ quan"
 #: model_terms:ir.ui.view,arch_db:pb_me_portal.portal_docs_entry_pbme
 msgid "Company holidays by country"
 msgstr "Ngày nghỉ lễ theo quốc gia"
+
+#. module: pb_me_portal
+#: model_terms:ir.ui.view,arch_db:pb_me_portal.portal_my_home_ess
+msgid "My Portal"
+msgstr "Cổng thông tin của tôi"

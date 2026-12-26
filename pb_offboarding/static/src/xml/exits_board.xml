@@ -81,7 +81,7 @@
           <div data-coach="ex2-steps">
           <t t-call="pb_import_kit.QuietSteps">
             <t t-set="qSteps" t-value="steps"/>
-            <t t-set="qStepsLabel" t-value="'Where every leaver is'"/>
+            <t t-set="qStepsLabel">Where every leaver is</t>
             <t t-set="qStepPick" t-value="(k) =&gt; this.pickStep(k)"/>
           </t>
           </div>

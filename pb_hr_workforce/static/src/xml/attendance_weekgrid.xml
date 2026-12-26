@@ -10,11 +10,11 @@
       <div class="wfg-toolbar wfg-toolbar--slim" t-if="props.embedded">
         <div class="wfg-tb__spacer"/>
         <button class="wfg-railtoggle" t-att-class="{ 'is-on': state.railOpen }"
-                t-on-click="() => this.toggleRail()" title="Toggle overtime ceilings">
+                t-on-click="() => this.toggleRail()" title="Show or hide overtime limits">
           <svg class="wfg-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
             <path d="M3 3v18h18"/><path d="M18 17V9"/><path d="M13 17V5"/><path d="M8 17v-3"/>
           </svg>
-          Ceilings
+          Limits
         </button>
       </div>
 
@@ -38,11 +38,11 @@
 
         <div class="wfg-tb__right">
           <button class="wfg-railtoggle" t-att-class="{ 'is-on': state.railOpen }"
-                  t-on-click="() => this.toggleRail()" title="Toggle overtime ceilings">
+                  t-on-click="() => this.toggleRail()" title="Show or hide overtime limits">
             <svg class="wfg-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
               <path d="M3 3v18h18"/><path d="M18 17V9"/><path d="M13 17V5"/><path d="M8 17v-3"/>
             </svg>
-            Ceilings
+            Limits
           </button>
         </div>
       </div>
@@ -96,7 +96,7 @@
 
         <div class="wfg-rail" t-if="state.railOpen">
           <div class="wfg-rail__head">
-            <span>Overtime ceilings</span>
+            <span>Overtime limits</span>
           </div>
 
           <!-- selected employee bars -->
@@ -130,7 +130,7 @@
                  the exceptions queue where it can actually be dealt with. -->
             <button class="wfg-escalate" t-if="props.onEscalate and (isOverCap(focusCeiling.mtd, focusCeiling.cap_month) or isOverCap(focusCeiling.ytd, focusCeiling.cap_year))"
                     t-on-click="() => this.escalate(state.focusEmp)">
-              Over the ceiling — review exceptions →
+              Over the limit — review exceptions →
             </button>
           </div>
           <div class="wfg-focus wfg-focus--empty" t-else="">

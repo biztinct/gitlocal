@@ -129,9 +129,17 @@ class Review(models.Model):
         if not missing:
             return []
         prior = defaultdict(list)
-        for r in Shift.search(
+        # Only the people with a loose record, and only what is read below: a
+        # month holds thousands of shifts with a long calculation each.
+        for r in Shift.search_fetch(
             base
-            + [('date', '>=', first - DAY), ('date', '<', last), ('state', 'in', ['published', 'completed'])]
+            + [
+                ('employee_id', 'in', list({person for person, _day in missing})),
+                ('date', '>=', first - DAY),
+                ('date', '<', last),
+                ('state', 'in', ['published', 'completed']),
+            ],
+            ['employee_id', 'date', 'end_datetime'],
         ):
             prior[r.employee_id.id, r.date + DAY].append(r.end_datetime)
         gaps = []

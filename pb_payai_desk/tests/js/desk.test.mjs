@@ -13,7 +13,9 @@
  *   D10 owner decision D10: with a record open ordinary PayAI is never asked and
  *       nothing is saved; `other` is a checked lesson or the one quiet card;
  *   D11 one solid "Raise a ticket"; the server says which ticket a record has;
- *   D12 the drawer's own stream, for people without PayAI's chat.
+ *   D12 the drawer's own stream, for people without PayAI's chat;
+ *   D13 a page and a drawer (P7): one button in the header, the picture of the
+ *       whole drawer, and PayAI above it only while the Desk is on and PayAI open.
  *
  * Run: node pb_payai_desk/tests/js/desk.test.mjs
  */
@@ -69,7 +71,7 @@ function make(replies = {}, over = {}) {
         },
         lang: () => "en",
         store: { get: (k) => (k in memory ? memory[k] : null), set: (k, v) => { memory[k] = v; } },
-        take: async () => [{ key: "picRecord", blob: "R" }, { key: "picScreen", blob: "S" }],
+        take: async () => [{ key: "picRecord", blob: "R", small: "R" }, { key: "picScreen", blob: "S" }],
         path: () => ["Payobook", "Approvals"], words: (key) => say(key, "en"),
         rights: async () => ({ raiseTicket: true, company: 1 }),
         openForm: (args) => { forms.push(args); return true; },
@@ -177,6 +179,23 @@ for (const state of ["no_access", "gone", "unknown"]) {
 }
 it = await opened({ rpc_look: new Error("net") });
 check(keys(it.html(it.shown[0])).join() === "look-again", "a failure: Try again");
+
+console.log("D2b the small picture on the card");
+const { cardBox } = await load("@pb_payai_desk/js/desk_pictures", REAL);
+const area = (left, top, width, height) => ({ left, top, right: left + width, bottom: top + height });
+const small = (rect, view = 1440) => { const b = cardBox(rect, view, 900); return b && [b.x, b.y, b.width, b.height].join(); };
+check(small(area(0, 0, 1020, 96)) === "0,0,460,96", "an expanded drawer: the start of its header, at a size that can be read");
+check(small(area(16, 120, 358, 260), 390) === "16,120,358,150", "a page on a phone: the header's own width");
+check([area(0, -40, 1020, 96), area(-60, 10, 800, 96), area(0, 880, 1020, 96), area(0, 950, 1020, 96)].every((r) => small(r) === null),
+      "a header that is scrolled away, or cut: no small picture");
+const strip = (r) => cardBox(r, 390, 900, 8);
+check(strip(area(86, 886, 278, 119)) === null && strip(area(86, 700, 278, 119)).height === 119 && strip(area(86, 700, 278, 36)).height === 36,
+      "a card that is mostly under the edge: no small picture; a whole card, or a low list row: yes");
+it = await opened({}, { take: async () => [{ key: "picRecord", blob: "WHOLE", small: "HEAD" }, { key: "picScreen", blob: "S" }] });
+check(it.shown[0].picture === "blob:HEAD" && it.desk._pictures(it.desk.pictures, []).map((p) => p.blob).join() === "WHOLE,S",
+      "the card shows the small one, the ticket gets the whole ones");
+it = await opened({}, { take: async () => [{ key: "picRecord", blob: "WHOLE", small: null }] });
+check(it.shown[0].picture === "" && !it.html(it.shown[0]).includes("pdesk-pic") && it.desk.pictures.length === 1, "none that can be read: no small picture, and the ticket still has the whole one");
 
 console.log("D3 the answers");
 it = await asked();
@@ -412,10 +431,14 @@ await t.one.desk.openTicket(t.one.desk.card(t.last.card));
 const sent = t.one.forms[0].prefill;
 check(sent.text === "What about this?" && sent.payai.conversation.map((l) => l.text).join("|") === `What about this?|${say("onlyThis", "en")}`,
       "… and a ticket carries the question and what they saw", JSON.stringify(sent.payai));
-check(sent.payai.found === say("onlyThis", "en"), "… nothing else was said, so that is what it shows");
+check(sent.payai.found === "", "… nothing was found for it, and the ticket says so");
 t.one.given.rpc_case.lines.unshift({ question: "Why?", headline: SETUP.headline, state: "setup" });
 await t.one.desk.openTicket(t.one.desk.card(t.last.card));
-check(t.one.forms[1].prefill.payai.found === SETUP.headline && t.one.forms[1].prefill.payai.conversation.length === 4, "… after a real answer about the record, that answer is what was found");
+check(t.one.forms[1].prefill.payai.found === "" && t.one.forms[1].prefill.payai.conversation.length === 4,
+      "… after an earlier answer about the record: that answer is in the conversation, never what was found for this question");
+t.one.given.rpc_case.lines.push({ question: "And now?", headline: SETUP.headline, state: "setup" });
+await t.one.desk.openTicket(t.one.desk.card(t.last.card));
+check(t.one.forms[2].prefill.payai.found === SETUP.headline, "… and once a real answer is the last one, it is what was found again");
 t.chat._makeApi().deskToPayai("What about this?");
 check(!t.one.desk.state.case && t.chat.state.inputText === "What about this?" && !t.log.length && t.one.desk.state.on, "Close the Desk and ask PayAI: the case ends, the words are in the box, not sent");
 await t.chat.submitComposer();
@@ -473,7 +496,7 @@ check(judge(lesson("approve", { try: "sc_matrix", watch: "sc_access", show_me: [
 const own = judge(lesson("askdesk")).turn.answer;
 const steps = own.blocks.find((b) => b.kind === "steps").steps;
 check(steps.length === 7 && steps[0].anchor === "desk-switch" && steps[1].anchor === "desk-row" && steps[6].anchor === "helpdesk-menu"
-      && own.show_me.join() === "desk-switch,desk-row" && own.blocks.map((b) => b.kind).join() === "p,steps,p,eg,warn,source",
+      && own.show_me.join() === "desk-switch,desk-row" && own.blocks.map((b) => b.kind).join() === "p,steps,p,eg,eg,warn,source",
       "the Desk's own lesson: every step and Show me stays, only the line that names set-up goes", own.blocks.map((b) => b.kind).join());
 check(lesson("askdesk").answer.blocks.some((b) => b.kind === "ok" && b.body.en.startsWith("Set-up changes are made by the support team.") && b.body.vi.includes("đội hỗ trợ làm")),
       "… and with no record open it says who makes set-up changes");
@@ -588,6 +611,104 @@ check(!scss.includes(":has("), "no :has() in the styles");
     busy = false;
     await going;
     check(!before && late.desk.state.case && late.desk.state.case.id, "a record opens only after PayAI's own answer has landed");
+}
+
+console.log("D13 pages and drawers");
+{
+    const { DRAWER } = await load("@pb_payai_desk/js/desk_rows", REAL);
+    const { levelOf, settleLayers } = await load("@pb_payai_desk/js/desk_layers", [...REAL, "@pb_payai_desk/js/desk_rows"]);
+    const plain = { on: true, helper: true, dialog: false, drawers: [{ overlay: false, z: 1041 }] };
+    check(levelOf(plain) === "page" && levelOf({ ...plain, drawers: [{ overlay: true, z: 1041 }] }) === "overlay"
+          && levelOf({ ...plain, drawers: [{ overlay: false, z: 1400 }] }) === "high", "PayAI goes just above the drawer that is open");
+    check(!levelOf({ ...plain, on: false }) && !levelOf({ ...plain, helper: false }) && !levelOf({ ...plain, drawers: [] }),
+          "Desk off, PayAI shut or no drawer: nothing is lifted");
+    check(!levelOf({ ...plain, dialog: true }), "a dialog on top stays on top");
+
+    // the mark on PayAI's host, written and taken away
+    const host = { dataset: {} };
+    const drawer = { closest: () => null, parentElement: null };
+    let open = [drawer];
+    let modal = null;
+    document.querySelector = (what) => (what === ".lrn-coachhost" ? host : what.includes("o_dialog") ? modal : null);
+    document.querySelectorAll = (what) => (what === DRAWER ? open : []);
+    globalThis.getComputedStyle = () => ({ zIndex: "1041" });
+    settleLayers({ on: true, helper: true });
+    const lifted = host.dataset.deskOver;
+    modal = {};
+    settleLayers({ on: true, helper: true });
+    const under = "deskOver" in host.dataset;
+    modal = null;
+    settleLayers({ on: true, helper: true });
+    settleLayers({ on: false, helper: true });
+    const off = "deskOver" in host.dataset;
+    open = [];
+    settleLayers({ on: true, helper: true });
+    check(lifted === "page" && !under && !off && !("deskOver" in host.dataset), "the mark comes and goes with the drawer, a dialog and the switch");
+    document.querySelector = query;
+    document.querySelectorAll = () => [];
+
+    // the button: in a header it is one of the header's things, before the last one
+    const node = (over = {}) => {
+        const it = {
+            dataset: {}, classes: [], kids: [], on: {}, style: {},
+            classList: { add: (c) => it.classes.push(c) }, setAttribute: (k, v) => { it[k] = v; },
+            addEventListener: (name, fn) => { it.on[name] = fn; }, append: (kid) => it.kids.push(kid),
+            insertBefore: (kid, before) => it.kids.splice(it.kids.indexOf(before), 0, kid),
+            get firstElementChild() { return (it.button = it.button || node()); },
+            get lastElementChild() { return it.kids[it.kids.length - 1]; },
+            matches: () => false, querySelector: () => null, closest: () => null, ...over,
+        };
+        return it;
+    };
+    document.createElement = () => node();
+    const pressed = [];
+    const placer = new DeskRows({ words: (key) => key, press: (...args) => pressed.push(args) });
+    const whole = node();
+    const cross = node();
+    const slot = node();
+    slot.kids = [node(), cross];
+    const head = node({ dataset: { deskModel: "hr.contract", deskId: "9" },
+                        querySelector: (what) => (what === "[data-desk-slot]" ? slot : null), closest: () => whole });
+    placer._place(head);
+    const spot = slot.kids[1];
+    check(slot.kids.length === 3 && slot.kids[2] === cross && spot.className === "pdesk-spot pdesk-inline" && !slot.classes.length && !head.kids.length,
+          "a header: one button, in line, before the X");
+    const click = { stopPropagation() {}, preventDefault() {} };
+    spot.button.on.click(click);
+    check(pressed[0].slice(0, 2).join() === "hr.contract,9" && pressed[0][2] === whole && spot.button["aria-label"] === "askRecord",
+          "pressed in a drawer: the picture is of the whole drawer, and the label says record");
+    const card = node({ dataset: { deskModel: "hr.employee", deskId: "4" }, closest: () => whole });
+    placer._place(card);
+    card.kids[0].button.on.click(click);
+    check(card.kids[0].className === "pdesk-spot" && card.classes.join() === "pdesk-host" && pressed[1][2] === card, "a card: as before, its own picture");
+
+    // what is watched: rows on the page, and only marked drawers in the overlay container
+    const row = (inOverlay, inDrawer) => ({ dataset: { deskModel: "m", deskId: "1" },
+        closest: (what) => (what === DRAWER ? inDrawer : what === ".o-overlay-container" ? inOverlay : null) });
+    const finder = new DeskRows({ asks: () => true });
+    finder.roots = [{ querySelectorAll: () => [row(false, false), row(false, true)] }, { querySelectorAll: () => [row(true, true), row(true, false)] }];
+    check(finder.count() === 3, "a drawer from the overlay container is seen, a list in a pop-up is not");
+    delete document.createElement;
+
+    // the templates: every place names its record, and a header says where the button goes
+    const read = (...at) => fs.readFileSync(path.join(ROOT, ...at), "utf-8");
+    const places = [
+        ["pb_people", "people", "hr.employee", 'data-desk-id="p.id"', 0], ["pb_people", "employee_detail", "hr.employee", 'data-desk-id="d.id"', 1],
+        ["pb_employee_vault", "employee_360", "hr.employee", 'data-desk-id="props.empId"', 1],
+        ["pb_contracts", "contracts", "hr.contract", 'data-desk-id="c.id"', 0], ["pb_contracts", "contract_detail", "hr.contract", 'data-desk-id="d.id"', 1],
+        ["pb_contracts", "contract_360", "hr.contract", 'data-desk-id="props.contractId"', 1],
+        ["pb_contract_lifecycle", "contractlife_board", "hr.contract", 'data-desk-id="row.id"', 1],
+        ["pb_probation", "probation_board", "hr.employee", 'data-desk-id="row.id"', 1],
+    ];
+    const wrong = places.filter(([module, file, model, id, slots]) => {
+        const text = read(module, "static", "src", "xml", `${file}.xml`);
+        return !text.includes(`data-desk-model="${model}"`) || !text.includes(id)
+            || (text.match(/data-desk-slot=/g) || []).length !== slots || (text.match(/data-desk-whole=/g) || []).length !== slots;
+    });
+    check(!wrong.length, "every screen of the pack is bound, one button to a header", wrong.map((w) => w[1]).join());
+    check(["pb_employee_vault/static/src/js/employee_360.js", "pb_contracts/static/src/js/contract_360.js"]
+        .every((file) => read(...file.split("/")).includes(".lrn-coachhost[data-desk-over]")), "Escape: a drawer under PayAI stands aside");
+    check(!/\brow\b/.test(WORDS.hintRow.en) && !WORDS.hintRow.vi.includes("dòng"), "the first tip is true for a page and a drawer too");
 }
 
 summary();

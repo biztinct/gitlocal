@@ -142,6 +142,7 @@
 
   <template id="portal_my_policies" name="Policies">
     <t t-call="portal.portal_layout">
+      <t t-set="additional_title">Policies</t>
       <div class="pbme pbpo">
         <t t-call="pb_me_portal.ess_hero">
           <t t-set="hero_title">Policies</t>

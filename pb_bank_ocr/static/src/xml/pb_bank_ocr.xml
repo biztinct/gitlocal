@@ -59,7 +59,7 @@
 
             <div class="pbbk-upload" data-coach="cp-bank-new">
               <div class="pbbk-upload__hd">New bank-change request</div>
-              <DocDrop onFile.bind="onUpload" label="'Drop a bank confirmation letter / statement / passbook'"/>
+              <DocDrop onFile.bind="onUpload" label.translate="Drop a bank confirmation letter / statement / passbook"/>
               <div class="pbbk-busy" t-if="state.busy"><span class="pbbk-spin" t-out="ic('loader', 14)"/> Working…</div>
             </div>
 

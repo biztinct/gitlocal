@@ -18220,3 +18220,28 @@ msgstr "“%(what)s” trên “%(scheme)s” được phê duyệt trước khi
 #: code:addons/pb_hr_payroll_formula/models/integration_cron.py:0
 msgid "“%s” is not set to fetch automatically. Tick “Fetch last month automatically” first, so that what you test here is what the schedule will do."
 msgstr "“%s” không được đặt để tìm nạp tự động. Trước tiên hãy đánh dấu vào “Tìm nạp tháng trước tự động” để những gì bạn kiểm tra ở đây chính là những gì lịch trình sẽ thực hiện."
+
+#. module: pb_hr_payroll_formula
+#: model:ir.model.fields,field_description:pb_hr_payroll_formula.field_hr_employee__pb_work_timezone_note
+msgid "Timezone source"
+msgstr "Nguồn múi giờ"
+
+#. module: pb_hr_payroll_formula
+#. odoo-python
+#: code:addons/pb_hr_payroll_formula/models/employee_work_timezone.py:0
+msgid ""
+"Set Work timezone on the employee’s work location. No country-wide timezone "
+"is assumed."
+msgstr ""
+"Đặt múi giờ tại nơi làm việc của nhân viên. Hệ thống không tự chọn múi giờ "
+"chung cho cả nước."
+
+#. module: pb_hr_payroll_formula
+#. odoo-python
+#: code:addons/pb_hr_payroll_formula/models/employee_work_timezone.py:0
+msgid ""
+"Location/country suggests %s. Review the employee timezone and work calendar"
+" if this difference is not intentional."
+msgstr ""
+"Múi giờ gợi ý theo địa điểm hoặc quốc gia là %s. Nếu múi giờ này khác dự "
+"kiến, hãy kiểm tra múi giờ và lịch làm việc của nhân viên."

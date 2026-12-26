@@ -349,12 +349,15 @@ class Pack(SettingAdapter):
                     after_lines=self.lines(payload, company) + self.extra_lines(company, payload),
                     blocked=reason, already=self.equal(before, payload))
 
+    def _clean_for_save(self, payload):
+        return self.clean(payload)
+
     def apply(self, payload, company, *, snapshot=None):
         if company != self.env.company or self.env.user.share or not self.env.user.has_group('base.group_system'):
             raise AccessError(_('Only a platform administrator can update settings.'))
         if self.env['pb.cs.plan']._is_live():
             raise UserError(_('This company is already live. Make changes in Settings.'))
-        value = self.clean(payload)
+        value = self._clean_for_save(payload)
         reason = self.blocked(company, value) or self.save_access(company, value)
         if reason:
             raise UserError(reason)
@@ -998,6 +1001,56 @@ class RuleSetPack(TimeChecks, WorkforcePack):
                        _('%s people without a group will be treated as Worker.', people['no_group']))
             ticks.append(dict(code='worker', message=message))
         return ticks
+
+    def _ungrouped(self, company):
+        employees = self.env['hr.employee'].sudo().search([
+            ('company_id', '=', company.id), ('active', '=', True), ('pb_attendance_category', '=', False)])
+        return {str(e.id): e.pb_attendance_policy_id.id or False for e in employees}
+
+    def _save_reviewed(self, value, snapshot):
+        if snapshot is not None:
+            snapshot['ungrouped'] = self._ungrouped(self.env.company)
+        return super()._save_reviewed(value, snapshot)
+
+    def undo_issue(self, company, snapshot):
+        ids = [int(key) for key in snapshot.get('ungrouped', {})]
+        if ids and self.env['hr.employee'].sudo().search_count([
+                ('id', 'in', ids), ('company_id', '=', company.id), ('active', '=', True),
+                ('pb_attendance_category', '=', 'worker'),
+                ('pb_attendance_policy_id', '=', self.studio._rules_state()[1].id)]) != len(ids):
+            return _('The staff list or their rules have changed. Check their groups in Workforce before undoing.')
+        return super().undo_issue(company, snapshot)
+
+    def undo_confirmation(self, snapshot, company):
+        ticks = super().undo_confirmation(snapshot, company)
+        for tick in ticks:
+            if tick['code'] == 'people':
+                total = self.studio.rules()['people']['total']
+                tick['message'] = (_('Undo restores the earlier rules for one person from today.') if total == 1 else
+                                   _('Undo restores the earlier rules for %s people from today.', total))
+        count = len(snapshot.get('ungrouped', {}))
+        if count:
+            message = (_('One person will go back to having no group.') if count == 1 else
+                       _('%s people will go back to having no group.', count))
+            ticks.append(dict(code='restore_groups', message=message))
+        return ticks
+
+    def restore_rules(self, company, saved, records, snapshot):
+        # Confirming the replacement version also assigns Worker to anyone
+        # added since the save. Preserve their original group as well.
+        for tick in self.undo_confirmation(snapshot, company):
+            if tick['code'] not in self.confirmations:
+                raise UserError(tick['message'])
+        original = {**self._ungrouped(company), **snapshot.get('ungrouped', {})}
+        self.restore_snapshot(company, saved, records, snapshot)
+        if not original:
+            return
+        policy = self.studio._rules_state()[1]
+        self.studio._undo_late(dict(rows=[
+            dict(id=int(key), cat=False, pol=policy.id if previous else False,
+                 new_cat='worker', new_pol=policy.id) for key, previous in original.items()]))
+        if not original.keys() <= self._ungrouped(company).keys():
+            raise UserError(_('The earlier staff groups could not be restored. Nothing was changed.'))
 
     def _save(self, payload):
         if self.studio._rules_state()[0] == 'active':

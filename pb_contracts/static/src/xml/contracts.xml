@@ -61,6 +61,7 @@
             </button>
           </div>
           <div t-foreach="state.contracts" t-as="c" t-key="c.id" class="ppl-card"
+               data-desk-model="hr.contract" t-att-data-desk-id="c.id"
                t-att-class="{ 'ct-has-fill': fillinView and fillinCount(c) }"
                t-on-click="() => this.openContract(c.id)">
             <div class="ppl-av" t-attf-style="background-image:url({{ c.avatar }})"/>

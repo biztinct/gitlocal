@@ -532,7 +532,7 @@ msgstr "Hỏi Payobook"
 #. odoo-javascript
 #: code:addons/pb_settings/static/src/js/workspace_settings.js:0
 msgid "Assessment and offers"
-msgstr "Đánh giá và thư mời"
+msgstr "Đánh giá và mời nhận việc"
 
 #. module: pb_settings
 #. odoo-javascript
@@ -1507,12 +1507,6 @@ msgstr "Email gửi đi"
 #: model_terms:ir.ui.view,arch_db:pb_settings.view_company_mail_settings
 msgid "Outgoing email server"
 msgstr "Máy chủ email gửi đi"
-
-#. module: pb_settings
-#. odoo-javascript
-#: code:addons/pb_settings/static/src/js/workspace_settings.js:0
-msgid "Overtime Ceilings"
-msgstr "Trần tăng ca"
 
 #. module: pb_settings
 #. odoo-javascript
@@ -3803,14 +3797,15 @@ msgstr "Tăng ca được phép"
 #. module: pb_settings
 #. odoo-python
 #: code:addons/pb_settings/models/inplace_settings.py:0
-msgid "Overtime ceilings are not installed here."
-msgstr "Giới hạn tăng ca chưa được cài ở đây."
+msgid "Overtime limits are not installed here."
+msgstr "Chức năng giới hạn làm thêm giờ chưa được cài đặt ở đây."
 
 #. module: pb_settings
 #. odoo-python
 #: code:addons/pb_settings/models/inplace_settings.py:0
-msgid "Overtime ceilings · %s"
-msgstr "Giới hạn tăng ca · %s"
+#, python-format
+msgid "Overtime limits · %s"
+msgstr "Giới hạn làm thêm giờ · %s"
 
 #. module: pb_settings
 #. odoo-javascript
@@ -3996,8 +3991,8 @@ msgstr "Trường này không thuộc cài đặt email gửi đi."
 #. module: pb_settings
 #. odoo-python
 #: code:addons/pb_settings/models/inplace_settings.py:0
-msgid "This field does not belong to the overtime ceilings."
-msgstr "Trường này không thuộc giới hạn tăng ca."
+msgid "This field does not belong to the overtime limits."
+msgstr "Trường này không thuộc mục giới hạn làm thêm giờ."
 
 #. module: pb_settings
 #. odoo-python
@@ -6782,3 +6777,15 @@ msgstr "quyền truy cập"
 msgid ""
 "That does not look like an email address. It needs an @ in it and no spaces."
 msgstr "Địa chỉ email phải có ký tự @ và không được có khoảng trắng."
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/company_profile.js:0
+msgid "Email"
+msgstr "Email"
+
+#. module: pb_settings
+#. odoo-python
+#: code:addons/pb_settings/models/business_mail.py:0
+msgid "Check each email address. For example, name@example.com."
+msgstr "Kiểm tra từng địa chỉ email. Ví dụ, name@example.com."

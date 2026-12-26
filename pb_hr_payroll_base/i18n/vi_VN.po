@@ -3569,7 +3569,7 @@ msgstr "Thuế Exemption Số tiền"
 #. module: pb_hr_payroll_base
 #: model:ir.model.fields,field_description:pb_hr_payroll_base.field_hr_contract__tax_identification_number
 msgid "Tax Identification Number"
-msgstr "Thuế Identification Số"
+msgstr "Mã số thuế"
 
 #. module: pb_hr_payroll_base
 #: model_terms:ir.ui.view,arch_db:pb_hr_payroll_base.view_hr_payroll_structure_form_base

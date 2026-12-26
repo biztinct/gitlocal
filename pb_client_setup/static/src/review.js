@@ -15,6 +15,23 @@ export class SetupReview extends Component {
         this.title = useService("title");
         onMounted(() => queueMicrotask(() => this.title.setParts({ action: _t("Settings from the set-up") })));
         this.state = useState({ data: null, checked: [], count: 40, todos: 40, busy: false, error: "", selected: null, edit: null, asIs: false, acknowledged: [], shared: {}, people: {}, matches: {}, queries: {}, checkError: "", errorArea: "", example: {}, result: "", employees: [], search: "", searched: false });
+        const result = useRef("resultStatus");
+        useEffect(() => {
+            if (!this.state.focusResult || !result.el) return;
+            result.el.focus({preventScroll: true});
+            result.el.scrollIntoView({block: "center"});
+            this.state.focusResult = false;
+        }, () => [this.state.focusResult]);
+        const bar = useRef("pageBar");
+        useEffect(() => {
+            const header = bar.el;
+            const measure = () => header.parentElement.style.setProperty("--cs-answer-top",
+                getComputedStyle(header).position === "sticky" ? header.getBoundingClientRect().height + "px" : "0px");
+            const observer = new ResizeObserver(measure);
+            observer.observe(header);
+            measure();
+            return () => observer.disconnect();
+        }, () => []);
         this.exampleError = useRef("exampleError");
         this.searchError = useRef("searchError");
         this.actionError = useRef("actionError");
@@ -53,7 +70,7 @@ export class SetupReview extends Component {
         return (this.state.data.later || []).filter(item => !item.kept_route);
     }
     get selectable() {
-        return [...this.rows("set"), ...this.packDrafts];
+        return [...this.rows("set"), ...this.packDrafts].filter(row => !row.read_only);
     }
     get canStartChecks() {
         const ready = this.selectable.some(row => !row.blocked && !row.confirmations?.length);
@@ -84,20 +101,51 @@ export class SetupReview extends Component {
         this.state.edit.rows.push(Object.fromEntries(row.fields.map(
             field => [field.key, field.options?.[0].key || ""])));
     }
-    async openTarget(xmlid, context) {
-        // The new tab restores the original action. Include the destination
-        // step in that action before the action service serializes it.
+    async openTarget(action, context, current = false) {
         try {
-            const target = await this.action.loadAction(xmlid, context);
+            if (current) {
+                return await this.action.doAction(action, context ? {additionalContext: context} : {});
+            }
+            // A new tab needs the destination step before the action is serialized.
+            const target = await this.action.loadAction(action, context);
             return await this.action.doAction(target, { newWindow: true });
         } catch {
-            this.state.error = _t("We could not open that page. Check your access in Settings.");
+            const message = _t("We could not open that page. Check your access in Settings.");
+            if (this.state.data?.rows.some(row => row.id === this.state.selected && row.pack)) {
+                this.showCheckError(message, "action");
+            } else {
+                this.state.error = message;
+            }
         }
     }
     openRequest(id) {
         return this.openTarget("pb_approval_config.action_pb_approval_inbox", { pb_focus: "request:" + id });
     }
+    hasWorkforceSettings() {
+        return registry.category("actions").contains("pb_workforce") &&
+            registry.category("pb_mission_lens").contains("workspace_settings");
+    }
     open(row) {
+        // Keep the destination and its menu together in the current window.
+        const name = row.link.label;
+        if (row.pack === "overtime_rules") {
+            return this.openTarget({type: "ir.actions.client", tag: "pb_work_rules", name}, null, true);
+        }
+        if (row.pack === "self_service_time") {
+            // Without the Workforce settings menu this card stays in the main Settings hub.
+            if (!this.hasWorkforceSettings()) {
+                return this.openTarget("pb_settings.action_pb_settings_hub", {pb_lens: "employee_self_service"}, true);
+            }
+            return this.openTarget("pb_mission.action_pb_workforce", {
+                pb_shell_lens: "workspace_settings", pb_settings_step: "employee_self_service/employee_self_service",
+            }, true);
+        }
+        if (row.pack === "hours_for_pay") {
+            return this.openTarget("pb_settings.action_pb_settings_hub", {pb_lens: "attendance_approvals"}, true);
+        }
+        if (row.pack === "workforce_menu") {
+            return this.openTarget("pb_workforce_setup.action_setup_studio", {pb_wfs_menu: true}, true);
+        }
         return this.openTarget(row.link.action, row.link.context);
     }
     async checkDraft(row) {
@@ -115,12 +163,22 @@ export class SetupReview extends Component {
             this.state.busy = false;
         }
     }
+    timePack(row) {
+        return ["rule_shifts", "rule_clock_window", "rule_night", "rule_rates", "overtime_rules", "ot_limits",
+            "clock_extra_hours", "clock_handling", "self_service_time", "workforce_menu", "hours_for_pay",
+            "work_weeks", "repeating_roster", "days_off", "shift_cover", "schedule_budget",
+            "week_people", "late_groups"].includes(row.pack);
+    }
     comparison(row) {
         const before = row.comparison_before_lines || row.before_lines || [];
         const current = row.comparison_current_lines || row.current_lines;
         const after = (row.kind === "updated" ? current : null) || row.comparison_after_lines || row.after_lines || [];
         if (row.kind === "updated" && row.already) return after.map(([label, text]) => ({label, after: text}));
         if (this.state.asIs && row.kind !== "updated") return (current || before).map(([label, text]) => ({label, before: text}));
+        if (["week_people", "late_groups"].includes(row.pack) && row.comparison_before_lines) {
+            return after.map(([label, text], i) => ({label, before: before[i]?.[1], after: text,
+                changed: before[i]?.[1] !== text}));
+        }
         const remaining = before.map(([label, text]) => ({label, before: text}));
         const rows = after.map(([label, text]) => {
             const index = remaining.findIndex(item => item.label === label && item.before === text);
@@ -171,6 +229,13 @@ export class SetupReview extends Component {
         this.state.error = "";
         this.state.errorArea = area;
         this.state.checkError = message;
+    }
+    matchesFor(row, person) {
+        const results = this.state.matches[person.index];
+        if (results || !this.timePack(row)) return results || row.person_choices || [];
+        const name = person.name.trim().toLocaleLowerCase();
+        const exact = item => item.name.toLocaleLowerCase() === name;
+        return [...(row.person_choices || [])].sort((a, b) => Number(exact(b)) - Number(exact(a)));
     }
     async findPerson(row, index) {
         if (this.locked) return;
@@ -243,6 +308,7 @@ export class SetupReview extends Component {
         return this.load(action, row.id, codes.length ? {confirm: codes} : null);
     }
     select(row) {
+        this.state.focusResult = false;
         this.state.selected = row?.id || null;
         this.state.edit = null;
         this.state.asIs = false;
@@ -267,7 +333,7 @@ export class SetupReview extends Component {
         this.state.busy = true;
         this.state.error = "";
         this.state.checkError = "";
-        const checkAction = this.state.selected === id && ["apply", "undo", "send_back", "resolve_people"].includes(action);
+        const checkAction = this.state.selected === id && ["apply", "undo", "send_back", "resolve_people", "rematch_people"].includes(action);
         try {
             const args = action ? [this.state.data.token, action, id, value] : [];
             this.state.data = await this.orm.call("pb.cs.plan", action ? "change_review" : "review_settings", args);
@@ -277,7 +343,16 @@ export class SetupReview extends Component {
                 if (!draft || this.warningKey(draft) !== this.state.shared[key]) delete this.state.shared[key];
             }
             const row = this.state.data.rows.find(item => item.id === id);
-            this.select(row?.pack && ["apply", "undo", "resolve_people"].includes(action) ? row : null);
+            this.select(row?.pack && ["apply", "undo", "resolve_people", "rematch_people"].includes(action) ? row : null);
+            if (row?.pack && !row.save_failed && ((action === "apply" && row.kind === "updated") ||
+                (action === "undo" && row.undone))) {
+                this.state.focusResult = true;
+            }
+            if (["rematch_people", "undo"].includes(action) && row?.people_to_choose) {
+                for (const person of row.people_to_choose) {
+                    if (person.selected) this.state.people[person.index] = String(person.selected);
+                }
+            }
             if (action === "apply" && row?.save_failed) {
                 this.showCheckError(row.issue || row.blocked, "action");
             }

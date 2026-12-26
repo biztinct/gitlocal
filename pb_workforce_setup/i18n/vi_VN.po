@@ -5147,3 +5147,9 @@ msgstr "phút) bắt đầu lúc"
 #: code:addons/pb_workforce_setup/static/src/xml/setup_studio.xml:0
 msgid "minutes (0 = none)."
 msgstr "phút (0 = không)."
+
+#. module: pb_workforce_setup
+#. odoo-python
+#: code:addons/pb_workforce_setup/models/holidays.py:0
+msgid "This change would refuse booked leave. Check leave balances first."
+msgstr "Thay đổi này sẽ khiến đơn nghỉ đã đăng ký bị từ chối. Hãy kiểm tra số ngày phép còn lại trước."

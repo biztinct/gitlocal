@@ -36,6 +36,14 @@ export class PbOtDesk extends Component {
     };
     static defaultProps = { embedded: false, pbCmd: { name: "", nonce: 0 } };
 
+    get capPeriods() {
+        return [
+            { k: "daily", l: _t("Daily") }, { k: "weekly", l: _t("Weekly") },
+            { k: "biweekly", l: _t("Bi-weekly") }, { k: "monthly", l: _t("Monthly") },
+            { k: "annual", l: _t("Annual") }, { k: "annual_special", l: _t("Annual (special)") },
+        ];
+    }
+
     get stages() {
         const values = this.kpis.stages || {};
         return [
@@ -230,7 +238,7 @@ export class PbOtDesk extends Component {
               run: live ? () => this.kit.toggleFilters({status:["verify"]}) : null },
             { key: "attention", n: k.attention || 0, label: _t("need attention"), tone: "rose",
               run: live ? () => this.kit.toggleFilters({status:["attention"]}) : null },
-            { key: "ceiling", n: k.over_ceiling || 0, label: _t("near or over the ceiling"), tone: k.over_ceiling > 0 ? "rose" : "", run: null },
+            { key: "ceiling", n: k.over_ceiling || 0, label: _t("near or over the limit"), tone: k.over_ceiling > 0 ? "rose" : "", run: null },
         ];
         if (this.state.data && this.state.data.can_view_bonus) {
             rows.push({ key: "bonus", n: this.fmt(k.bonus_month || 0), label: _t("bonus hours this month"), tone: "", run: () => this.openBonus() });

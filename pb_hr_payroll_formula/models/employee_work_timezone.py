@@ -105,9 +105,9 @@ class Employee(models.Model):
         for employee in self:
             expected = employee._pb_default_work_timezone()
             if not expected:
-                employee.pb_work_timezone_note = 'Set Work timezone on the employee’s work location. No country-wide timezone is assumed.'
+                employee.pb_work_timezone_note = self.env._('Set Work timezone on the employee’s work location. No country-wide timezone is assumed.')
             elif employee.tz != expected or (employee.resource_calendar_id and employee.resource_calendar_id.tz != expected):
-                employee.pb_work_timezone_note = 'Location/country suggests %s. Review the employee timezone and work calendar if this difference is not intentional.' % expected
+                employee.pb_work_timezone_note = self.env._('Location/country suggests %s. Review the employee timezone and work calendar if this difference is not intentional.') % expected
             else:
                 source = 'Work location' if employee.work_location_id.pb_work_timezone else 'Payroll Country' if employee.payroll_country else 'Work address country'
                 employee.pb_work_timezone_note = '%s: %s' % (source, expected)

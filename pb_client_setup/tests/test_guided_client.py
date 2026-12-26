@@ -1,5 +1,6 @@
 """Client route checks for the guided answers, including evidence and revisions."""
 import json
+from datetime import timedelta
 from secrets import token_urlsafe
 from unittest.mock import patch
 
@@ -81,7 +82,10 @@ class TestGuidedClient(HttpCase):
             self.assertTrue(any(payday.name in item.text_content() and 'Later' in item.text_content()
                                 and 'after your pay set-up has started' in item.text_content() for item in entries))
         self.assertFalse(doc.xpath('//a[@href=$url]', url=url))
-        self.assertEqual(self.url_open(url).status_code, 403)
+        deferred = self.url_open(url)
+        self.assertEqual(deferred.status_code, 403)
+        self.assertIn('Back to questions', deferred.text)
+        self.assertIn('after your pay set-up has started', deferred.text)
         for action in ('confirm', 'pack_submit'):
             response = self.url_open('/client-setup/answers/save', data={
                 'csrf_token': self.csrf, 'question': payday.id, 'revision': 0, 'action': action,
@@ -328,7 +332,9 @@ class TestGuidedClient(HttpCase):
             self.assertEqual(view['step']['id'], 'day')
             self.assertTrue(view['failed_read'])
             self.assertFalse(view['steering'])
-            self.assertFalse(view['words'])
+            self.assertEqual(view['words'], 'Change it somehow.')
+            self.assertTrue(view['request_option'])
+            self.assertEqual(self.reopen()['words'], view['words'])
             self.assertEqual(self.reopen()['step']['id'], 'day')
             view = self.change('pack_read', words='We need another rule.')
             self.assertEqual(view['step']['id'], 'day')
@@ -481,12 +487,20 @@ class TestGuidedClient(HttpCase):
                 ('vi_VN', 'Gửi', 'Từ tài liệu của bạn'),
                 ('id_ID', 'Kirim', 'Dari dokumen Anda')):
             self.env['res.lang']._activate_lang(lang)
+            self.env['ir.module.module']._load_module_terms(['pb_client_setup'], [lang])
             response = self.url_open('/client-setup/language', data={
                 'csrf_token': self.csrf, 'lang': lang, 'stage': 'answers', 'question': self.q.id})
             doc = html.fromstring(response.content)
             labels = json.loads(doc.xpath('//*[@data-pack-labels]/@data-labels')[0])
             self.assertEqual(labels['submit'], submit)
             self.assertEqual(labels['documents'], documents)
+            self.assertEqual(doc.xpath('string(//*[@data-saved])'), 'Đã lưu' if lang == 'vi_VN' else 'Tersimpan')
+            self.assertEqual(doc.xpath('string(//*[@data-saving])'), 'Đang lưu…' if lang == 'vi_VN' else 'Menyimpan…')
+            journey = doc.xpath('//*[contains(@class, "cs-journey")]')[0].text_content()
+            self.assertIn('Tiếp theo →' if lang == 'vi_VN' else 'Berikutnya →', journey)
+            self.assertNotIn('Your answers save here.', doc.text_content())
+            self.assertEqual(labels['addGroup'], 'Thêm nhóm nhân viên' if lang == 'vi_VN' else 'Tambah kelompok karyawan')
+            self.assertIn('%s', labels['weekNumber'])
             self.csrf = doc.xpath('//input[@name="csrf_token"]/@value')[0]
 
     def test_browser_retry_redraw_and_group_names(self):
@@ -630,6 +644,293 @@ class TestGuidedClient(HttpCase):
             self.assertTrue(row.xpath('./div/dl/div/dd/text()'))
             self.assertEqual(row.xpath('./a/text()'), ['Edit'])
             self.assertTrue(row.xpath('./a/@href')[0].endswith(row.get('data-answer-id') + '#cs-edit-answer'))
+
+    def time_week(self):
+        if 'pb.workforce.setup' not in self.env:
+            self.skipTest('Workforce setup is optional.')
+        studio = self.env['pb.workforce.setup'].with_company(self.plan.company_id)
+        shift = studio.save_shift(dict(name='Morning', start='08:00', end='16:00', break_minutes=30))['id']
+        week = studio.save_week(dict(name='Week', weeks=[[shift] * 7]))['id']
+        return studio, shift, week
+
+    def test_time_client_shift_and_night_drafts(self):
+        studio, shift, _week = self.time_week()
+        before = studio._rules_state()[0]
+        self.q = self.env.ref('pb_client_setup.q_wf_06')
+        step = self.open_question()['step']
+        self.assertEqual(step['control'], 'table')
+        self.assertEqual([r['shift_id'] for r in step['choices']['rows'] if not r['fixed']], [shift])
+        line = dict(shift_id=shift, overtime_from='15:30', break_start='11:00', break_minutes=20,
+                    second_break_start='14:00', second_break_minutes=10)
+        self.change('pack_edit', changes={'rows': [dict(line, break_start='')]})
+        self.assertEqual(self.reopen()['value']['rows'][0]['break_start'], '')
+        self.assertTrue(self.change('pack_submit', changes={'rows': [line]})['complete'])
+        self.assertTrue(self.change('pack_confirm')['confirmed'])
+        self.assertEqual(self.reopen()['value']['rows'], [line])
+        self.change('pack_change')
+        response = self.url_open('/client-setup/answers/save', data={
+            'csrf_token': self.csrf, 'question': self.q.id, 'revision': self.revision,
+            'action': 'pack_submit_many', 'value': json.dumps(dict(
+                self.edit_token, changes={'rows': [dict(line, break_start='')]}))})
+        self.assertEqual(response.status_code, 409)
+        self.assertEqual(response.json()['box'], dict(time=True, row=0, field='break_start'))
+        self.assertEqual(self.reopen()['value']['rows'], [line])
+        self.q = self.env.ref('pb_client_setup.q_wf_10')
+        view = self.open_question()
+        for key, control, value in [('on', 'one', 'yes'), ('from', 'time', '21:00'),
+                                    ('to', 'time', '05:00'), ('extra', 'number', 25)]:
+            self.assertEqual((view['step']['id'], view['step']['control']), (key, control))
+            if key == 'to':
+                response = self.url_open('/client-setup/answers/save', data={
+                    'csrf_token': self.csrf, 'question': self.q.id, 'revision': self.revision,
+                    'action': 'pack_submit', 'value': json.dumps({'changes': {'to': '21:00'}})})
+                self.assertEqual(response.status_code, 409)
+                self.assertEqual(response.json()['box'], dict(time=True, field='to'))
+            if key == 'from':
+                failed = self.change('pack_read', words='Start after sunset.', step=key)
+                self.assertTrue(failed['failed_read'])
+                self.assertTrue(failed['request_option'])
+                self.assertEqual(self.reopen()['words'], 'Start after sunset.')
+            view = self.change('pack_submit', changes={key: value})
+        self.assertTrue(view['complete'])
+        self.change('pack_confirm')
+        self.assertEqual(self.reopen()['value'], {'on': True, 'from': '21:00', 'to': '05:00', 'extra': 25})
+        self.assertEqual(studio._rules_state()[0], before)
+
+    def test_time_client_working_weeks_and_audiences(self):
+        studio, shift, week = self.time_week()
+        company = self.plan.company_id
+        department = self.env['hr.department'].create(dict(name='Packing', company_id=company.id))
+        employee = self.env['hr.employee'].create(dict(name='Alex Lake', company_id=company.id, department_id=department.id))
+        self.q = self.env.ref('pb_client_setup.q_wf_02')
+        view = self.open_question()
+        self.assertEqual(view['step']['choices']['shifts'][str(shift)], 'Morning')
+        doc = html.fromstring(self.url_open(self.page_url).content)
+        labels = json.loads(doc.xpath('//*[@data-pack-labels]/@data-labels')[0])
+        self.assertEqual(labels['savedPattern'], 'Edit a saved pattern')
+        self.assertEqual(labels['existing'], 'You already changed this line.')
+        rows = [dict(name='Week', weeks=[[shift] * 5 + [False, False]])]
+        self.change('pack_submit', changes={'rows': rows})
+        self.change('pack_confirm')
+        self.assertEqual(self.reopen()['value']['rows'], rows)
+        self.assertEqual(studio._week_rows([week])[0]['weeks'], [[shift] * 7])
+        self.q = self.env.ref('pb_client_setup.q_wf_04')
+        view = self.open_question()
+        self.assertTrue(view['local_only'])
+        step = view['step']
+        self.assertIn('sub-departments', step['choices']['audience']['departments'])
+        self.assertEqual(step['control'], 'week_people')
+        self.assertEqual(set(step['choices']['audience']), {'everyone', 'departments', 'names'})
+        self.assertNotIn('employee_ids', step['choices'])
+        for audience, departments, names in [('everyone', [], []), ('departments', [department.id], []),
+                                             ('names', [], [employee.name])]:
+            row = dict(week_id=week, date_from=str(studio._today()), start_week=1, mode='replace',
+                       audience=audience, departments=departments, people=names)
+            self.change('pack_edit', changes={'rows': [row]})
+            self.assertEqual(self.reopen()['value']['rows'], [row])
+        self.change('pack_submit', changes={'rows': [row]})
+        self.change('pack_confirm')
+        self.assertEqual(self.reopen()['value']['rows'], [row])
+
+    def test_client_schedule_shows_existing_values_without_prefilling_new_rows(self):
+        if 'pb.schedule.budget' not in self.env:
+            self.skipTest('Schedule is optional.')
+        studio, shift, week = self.time_week()
+        company = self.plan.company_id
+        department = self.env['hr.department'].create(dict(name='Packing', company_id=company.id))
+        grid = self.env['hr.shift.planning.grid'].with_company(company)
+        grid.set_budget(str(studio._monday()), department.id, 320)
+        grid.save_coverage_requirement(dict(department_id=department.id, weekday='0', template_id=shift,
+                                            required_headcount=4))
+        for key, expected in [('wf_26', 'People needed'), ('op_13', '320')]:
+            self.q = self.env.ref('pb_client_setup.q_' + key)
+            view = self.open_question()
+            self.assertFalse(view['value'])
+            lines = view['step']['choices']['current_lines']
+            self.assertTrue(any('Packing' in label and expected in value for label, value in lines), lines)
+
+    def test_table_words_stay_local_until_the_client_sends_them(self):
+        self.time_week()
+        company = self.plan.company_id
+        self.env['hr.employee'].create(dict(name='Alex', company_id=company.id))
+        self.q = self.env.ref('pb_client_setup.q_wf_04')
+        self.open_question()
+        text = 'Alex follows the early week from April.'
+        with patch.object(type(self.plan), '_read_pack_words') as reader, \
+                patch.object(type(self.plan), '_request_reading') as send:
+            view = self.change('pack_read', words=text)
+            self.assertTrue(view['local_only'] and view['failed_read'] and view['request_option'])
+            self.assertEqual(view['words'], text)
+            self.assertEqual(self.reopen()['words'], text)
+            self.assertFalse(view['sent'])
+            self.assertTrue(self.change('pack_request', words=view['words'])['sent'])
+            reader.assert_not_called()
+            send.assert_not_called()
+        requests = self.env['pb.cs.line'].search([('plan_id', '=', self.plan.id),
+            ('from_question_id', '=', self.q.id), ('kind', '=', 'todo')])
+        self.assertEqual(requests.mapped('quote'), [text])
+
+    def test_saved_week_after_start_has_no_client_editor(self):
+        studio, shift, week = self.time_week()
+        self.env['hr.employee'].create(dict(name='Alex', company_id=self.plan.company_id.id))
+        self.q = self.env.ref('pb_client_setup.q_wf_04')
+        self.open_question()
+        day = studio._today()
+        rows = [dict(audience='everyone', week_id=week, date_from=str(day), start_week=1, mode='replace')]
+        self.change('pack_submit', changes={'rows': rows})
+        self.change('pack_confirm')
+        answer = self.env['pb.cs.answer'].search([('plan_id', '=', self.plan.id), ('question_id', '=', self.q.id)])
+        decision = self.env['pb.cs.requirement'].create(dict(answer_id=answer.id, revision=self.revision,
+            decision='updated', reviewed=answer.value))
+        with patch.object(type(studio), '_today', return_value=day + timedelta(days=1)):
+            doc = html.fromstring(self.url_open(self.page_url).content)
+            self.assertIn('Saved in settings', doc.text_content())
+            self.assertFalse(doc.xpath('//*[@data-pack-view or @data-pack-submit or @data-pack-change]'))
+            for action in ('pack_edit', 'pack_change', 'save'):
+                response = self.url_open('/client-setup/answers/save', data={
+                    'csrf_token': self.csrf, 'question': self.q.id, 'revision': self.revision,
+                    'action': action, 'value': json.dumps({'changes': {'rows': rows}})})
+                self.assertIn('already been saved', response.text)
+        self.assertEqual(answer.revision, decision.revision)
+        self.assertEqual(decision.decision, 'updated')
+
+    def test_legacy_overtime_page_uses_current_groups_and_holiday_pay(self):
+        if 'pb.work.rules' not in self.env:
+            self.skipTest('Overtime rules are optional.')
+        self.time_week()
+        self.q = self.env.ref('pb_client_setup.q_wf_13')
+        service = self.env['pb.work.rules'].with_company(self.plan.company_id)
+        data = service.load_settings()
+        groups = [dict(data['values']['groups'][0], key=k, name=k.title()) for k in ('day', 'evening')]
+        service.save_settings(self.plan.company_id.id, data['revision'], dict(name='Working hours',
+            date_from=data['date_from'], values=dict(data['values'], groups=groups, holiday_base_when_worked=True)),
+            activate=True)
+        old = {'rules': {'groups': [{'bands': [{'from': 0, 'to': 30, 'count': 15}]}]}}
+        self.env['pb.cs.answer'].create(dict(plan_id=self.plan.id, question_id=self.q.id,
+                                             state='open', value=old, revision=1))
+        view = self.open_question()
+        self.assertFalse(view['value'])
+        page = view['initial']['rules']
+        self.assertTrue(page['holiday_base_when_worked'])
+        self.assertEqual([g['name'] for g in page['groups']], ['Day', 'Evening'])
+        self.assertEqual(self.change('pack_submit', changes={'rules': page})['value']['rules'], page)
+
+    def test_time_client_one_overtime_page(self):
+        if 'pb.work.rules' not in self.env:
+            self.skipTest('Overtime rules are optional.')
+        self.time_week()
+        self.q = self.env.ref('pb_client_setup.q_wf_13')
+        service = self.env['pb.work.rules'].with_company(self.plan.company_id)
+        before = service.load_settings()
+        view = self.open_question()
+        self.assertEqual([s['control'] for s in view['steps']], ['overtime_rules'])
+        self.assertEqual([s['key'] for s in view['step']['choices']['sections']],
+                         ['groups', 'bands', 'overtime_breaks', 'other'])
+        page = view['initial']['rules']
+        self.assertTrue(page['date_from'].endswith('-01'))
+        invalid = dict(page, groups=[page['groups'][0], {'name': ''}])
+        response = self.url_open('/client-setup/answers/save', data={
+            'csrf_token': self.csrf, 'question': self.q.id, 'revision': self.revision,
+            'action': 'pack_submit', 'value': json.dumps({'changes': {'rules': invalid}})})
+        self.assertEqual(response.status_code, 409)
+        self.assertIn('Staff group 2.', response.json()['error'])
+        self.assertEqual(response.json()['box']['group'], 1)
+        self.assertEqual(response.json()['box']['field'], 'name')
+        page['groups'][0].update(method='blocks', block=15)
+        page.update(overtime_breaks=[dict(start='18:00', minutes=20)], absence='review')
+        self.change('pack_edit', changes={'rules': page})
+        self.assertEqual(self.reopen()['value']['rules'], page)
+        self.assertTrue(self.change('pack_submit', changes={'rules': page})['complete'])
+        self.assertTrue(self.change('pack_confirm')['confirmed'])
+        self.assertEqual(self.reopen()['value']['rules']['overtime_breaks'], page['overtime_breaks'])
+        self.assertEqual(service.load_settings()['revision'], before['revision'])
+
+    def test_table_submit_reveals_error_and_retained_words(self):
+        self.time_week()
+        self.q = self.env.ref('pb_client_setup.q_wf_06')
+        self.open_question()
+        cookie = [item.value for item in self.opener.cookies if item.name == 'session_id'][-1]
+        self.browser_js(self.page_url, """
+            (async () => {
+                const find = selector => document.querySelector(selector);
+                const submit = find('[data-pack-submit]');
+                const waitFor = async selector => {
+                    for (let i = 0; i < 250; i++) {
+                        const target = find(selector);
+                        if (target && target === document.activeElement) {
+                            const box = target.getBoundingClientRect();
+                            if (box.top >= 0 && box.bottom <= innerHeight) return;
+                        }
+                        await new Promise(resolve => setTimeout(resolve, 40));
+                    }
+                    throw Error("Submit message was not visible and focused");
+                };
+                const start = find('[data-box="break_start"]');
+                start.value = "";
+                start.dispatchEvent(new Event("input", {bubbles: true}));
+                submit.scrollIntoView();
+                submit.click();
+                await waitFor('.cs-box-error[aria-live]');
+                if (start.getAttribute('aria-invalid') !== 'true') throw Error("Missing field error");
+                if (!find("[data-retry]").hidden) throw Error("Validation should not offer a retry");
+                const words = find('[data-pack-words]');
+                words.value = "Take a short break at noon";
+                words.dispatchEvent(new Event("input", {bubbles: true}));
+                submit.click();
+                await waitFor('.cs-pack [role=status][aria-live]');
+                console.log("test successful");
+            })();
+        """, cookies={'session_id': cookie})
+
+    def test_time_client_browser_shift_and_overtime_layout(self):
+        if 'pb.work.rules' not in self.env:
+            self.skipTest('Overtime rules are optional.')
+        self.time_week()
+        self.q = self.env.ref('pb_client_setup.q_wf_06')
+        self.open_question()
+        shifts = self.page_url
+        self.q = self.env.ref('pb_client_setup.q_wf_13')
+        self.open_question()
+        cookie = [item.value for item in self.opener.cookies if item.name == 'session_id'][-1]
+        self.browser_js(self.page_url, """
+            (async () => {
+                const check = (ok, msg) => { if (!ok) throw Error(msg); };
+                for (const width of [1440, 1200, 768, 386]) {
+                    for (const url of %s) {
+                        const frame = document.createElement("iframe");
+                        frame.style.cssText = `width:${width}px;height:900px;position:fixed;inset:0;border:0`;
+                        frame.src = url;
+                        const loaded = new Promise(resolve => frame.onload = resolve);
+                        document.body.append(frame);
+                        await loaded;
+                        const doc = frame.contentDocument;
+                        const win = frame.contentWindow;
+                        const table = doc.querySelector(".cs-time-table");
+                        check(table, "Missing time table");
+                        for (const box of doc.querySelectorAll(".cs-time details")) box.open = true;
+                        await new Promise(resolve => win.requestAnimationFrame(() => win.requestAnimationFrame(resolve)));
+                        if (width === 386) check(table.classList.contains("cs-leave-stacked"), "Expected cards");
+                        for (const box of [doc.documentElement, table, ...doc.querySelectorAll(".cs-time .cs-leave-row")]) {
+                            check(box.scrollWidth <= box.clientWidth + 1, "Time page overflow at " + width);
+                        }
+                        const head = table.querySelector(".cs-leave-header");
+                        if (head.getClientRects().length) {
+                            const bar = doc.querySelector(".pbgs-top");
+                            check(win.getComputedStyle(head).position === "sticky", "Missing sticky heading");
+                            const offset = win.getComputedStyle(bar).position === "sticky" ? bar.getBoundingClientRect().height : 0;
+                            check(Math.abs(parseFloat(win.getComputedStyle(head).top) - offset) < 2, "Wrong sticky offset");
+                        }
+                        if (doc.querySelector("[data-pack-name=overtime_rules]")) {
+                            check(doc.querySelectorAll("[data-box=date_from]").length === 1, "One start date");
+                            check(doc.querySelector("[data-box=absence]").getClientRects().length, "Missing absence choice");
+                            check(!doc.querySelector("[data-box=threshold]").getClientRects().length, "Hidden threshold");
+                        }
+                        frame.remove();
+                    }
+                }
+                console.log("test successful");
+            })();
+        """ % json.dumps([shifts, self.page_url]), cookies={'session_id': cookie})
 
     def test_browser_guided_layout_at_three_widths(self):
         self.open_question()

@@ -60,7 +60,7 @@ msgstr "Hủy bỏ"
 #. module: pb_form_studio_reach
 #: model_terms:ir.ui.view,arch_db:pb_form_studio_reach.portal_company_form
 msgid "Change company details"
-msgstr "Thay đổi thông tin công ty"
+msgstr "Đổi thông tin công ty"
 
 #. module: pb_form_studio_reach
 #: model_terms:ir.ui.view,arch_db:pb_form_studio_reach.portal_my_details_form_builder

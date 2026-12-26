@@ -1387,3 +1387,15 @@ msgstr "Tiền ăn mỗi ngày ·"
 #: model_terms:ir.ui.view,arch_db:pb_me_expense.portal_expense_new
 msgid "No exchange rate is available. Ask HR to check it."
 msgstr "Không có tỷ giá hối đoái có sẵn. Hãy yêu cầu HR kiểm tra."
+
+#. module: pb_me_expense
+#. odoo-python
+#: code:addons/pb_me_expense/models/me_expense.py:0
+msgid "Travel expense"
+msgstr "Chi phí đi lại"
+
+#. module: pb_me_expense
+#. odoo-python
+#: code:addons/pb_me_expense/models/me_expense.py:0
+msgid "Travel and accommodation"
+msgstr "Đi lại và lưu trú"

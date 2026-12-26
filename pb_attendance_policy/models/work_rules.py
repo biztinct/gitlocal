@@ -507,17 +507,20 @@ class WorkRoster(models.Model):
 
     def _pb_planned_after_leave(self, rules, rule, leaves, start, expected, end, inside, cluster):
         """The planned shift as a match candidate for somebody who comes in
-        after approved leave over its start, or None. Any other shift, and any
-        day without such leave, is matched by the punches alone."""
+        after approved leave, over its start or later on, or None. Any other
+        shift, and any day without such leave, is matched by the punches alone."""
         if len(inside) < 2 or cluster[inside[0]] == cluster[inside[-1]] or inside[-1]-start > timedelta(hours=24):
             return None
         breaks = self._policy_breaks(rule, start)
         windows = self._pb_leave_windows(leaves, start, start+timedelta(hours=rule.normal_end_offset), end, breaks)
         leave_end = self._pb_leave_end(expected, end, windows, breaks)
         tolerance = timedelta(minutes=rules.values['match_minutes'])
-        if leave_end <= expected or not expected-tolerance <= inside[0] <= leave_end+tolerance:
+        away = self._pb_leave_away(windows, breaks, max(expected, leave_end), inside[0])
+        # the arrival without the leave taken before it
+        arrived = inside[0]-sum((datetime.fromisoformat(b)-datetime.fromisoformat(a) for a, b in away), timedelta())
+        if (leave_end <= expected and not away) or not expected-tolerance <= arrived <= leave_end+tolerance:
             return None
-        score = min(abs((inside[0]-at).total_seconds())/60 for at in (expected, leave_end))
+        score = min(abs((arrived-at).total_seconds())/60 for at in (expected, leave_end))
         finish = abs((inside[-1]-end).total_seconds())/60
         return (score, finish, rule.template_id.id, start, max(end, inside[-1]), inside[0], inside[-1])
 

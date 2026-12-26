@@ -340,9 +340,11 @@ msgstr "So sánh"
 
 #. module: pb_explorer
 #. odoo-javascript
+#. odoo-python
 #: code:addons/pb_explorer/static/src/js/explorer_palette.js:0
+#: code:addons/pb_explorer/models/pb_explorer.py:0
 msgid "Compare schemes"
-msgstr "So sánh các phương án lương"
+msgstr "So sánh phương án lương"
 
 #. module: pb_explorer
 #. odoo-javascript
@@ -2817,3 +2819,130 @@ msgstr "Bản xem này được chia hoặc lọc theo “%s”, trường này 
 #: code:addons/pb_explorer/static/src/js/explorer.js:0
 msgid "Save this view first"
 msgstr "Hãy lưu dạng xem này trước"
+
+#. module: pb_explorer
+#. odoo-python
+#: code:addons/pb_explorer/models/pb_explorer.py:0
+msgid "Cost Explorer"
+msgstr "Phân tích chi phí"
+
+#. module: pb_explorer
+#. odoo-python
+#: code:addons/pb_explorer/models/pb_explorer.py:0
+msgid "Total cost of employment by department, month by month"
+msgstr "Tổng chi phí nhân sự theo từng phòng ban mỗi tháng"
+
+#. module: pb_explorer
+#. odoo-python
+#: code:addons/pb_explorer/models/pb_explorer.py:0
+msgid "Statutory Ledger"
+msgstr "Sổ các khoản bắt buộc"
+
+#. module: pb_explorer
+#. odoo-python
+#: code:addons/pb_explorer/models/pb_explorer.py:0
+msgid "Employee contributions, employer contributions and tax withheld"
+msgstr ""
+"Các khoản đóng góp của người lao động và doanh nghiệp cùng thuế đã khấu trừ"
+
+#. module: pb_explorer
+#. odoo-python
+#: code:addons/pb_explorer/models/pb_explorer.py:0
+msgid "Workforce Movement"
+msgstr "Biến động nhân sự"
+
+#. module: pb_explorer
+#. odoo-python
+#: code:addons/pb_explorer/models/pb_explorer.py:0
+msgid "Headcount on a payroll basis — who was actually paid, by period"
+msgstr "Số người thực nhận lương theo từng kỳ"
+
+#. module: pb_explorer
+#. odoo-python
+#: code:addons/pb_explorer/models/pb_explorer.py:0
+msgid "Benefits & Allowances"
+msgstr "Phúc lợi và phụ cấp"
+
+#. module: pb_explorer
+#. odoo-python
+#: code:addons/pb_explorer/models/pb_explorer.py:0
+msgid "What the allowance budget is actually spent on"
+msgstr "Các khoản chi thực tế từ ngân sách phụ cấp"
+
+#. module: pb_explorer
+#. odoo-python
+#: code:addons/pb_explorer/models/pb_explorer.py:0
+msgid "Cost per Head"
+msgstr "Chi phí mỗi nhân viên"
+
+#. module: pb_explorer
+#. odoo-python
+#: code:addons/pb_explorer/models/pb_explorer.py:0
+msgid "Cost per employee by department — the fairest cross-team compare"
+msgstr "So sánh chi phí bình quân mỗi nhân viên giữa các phòng ban"
+
+#. module: pb_explorer
+#. odoo-python
+#: code:addons/pb_explorer/models/pb_explorer.py:0
+msgid "Year on Year"
+msgstr "So sánh theo năm"
+
+#. module: pb_explorer
+#. odoo-python
+#: code:addons/pb_explorer/models/pb_explorer.py:0
+msgid "Total cost of employment across years, by division"
+msgstr "Tổng chi phí nhân sự qua các năm theo khối"
+
+#. module: pb_explorer
+#. odoo-python
+#: code:addons/pb_explorer/models/pb_explorer.py:0
+msgid "Structure Mix"
+msgstr "Cơ cấu lương"
+
+#. module: pb_explorer
+#. odoo-python
+#: code:addons/pb_explorer/models/pb_explorer.py:0
+msgid "How gross pay is composed — basic versus everything else"
+msgstr "Tỷ trọng lương cơ bản và các khoản khác trong tổng lương"
+
+#. module: pb_explorer
+#. odoo-python
+#: code:addons/pb_explorer/models/pb_explorer.py:0
+msgid "Tax & Deductions"
+msgstr "Thuế và khấu trừ"
+
+#. module: pb_explorer
+#. odoo-python
+#: code:addons/pb_explorer/models/pb_explorer.py:0
+msgid "What is withheld, by department and period"
+msgstr "Các khoản khấu trừ theo phòng ban và kỳ lương"
+
+#. module: pb_explorer
+#. odoo-python
+#: code:addons/pb_explorer/models/pb_explorer.py:0
+msgid "Every payroll scheme side by side, month by month"
+msgstr "So sánh các phương án lương theo từng tháng"
+
+#. module: pb_explorer
+#. odoo-python
+#: code:addons/pb_explorer/models/pb_explorer.py:0
+msgid "Across the group"
+msgstr "Toàn tập đoàn"
+
+#. module: pb_explorer
+#. odoo-python
+#: code:addons/pb_explorer/models/pb_explorer.py:0
+msgid "Cost by division, across every company in the group"
+msgstr "Chi phí theo khối tại tất cả công ty trong tập đoàn"
+
+#. module: pb_explorer
+#. odoo-python
+#: code:addons/pb_explorer/models/pb_explorer.py:0
+msgid "Component Explorer"
+msgstr "Phân tích khoản lương"
+
+#. module: pb_explorer
+#. odoo-python
+#: code:addons/pb_explorer/models/pb_explorer.py:0
+msgid "Every pay component, ranked — the payslip-line pivot, live"
+msgstr "Xếp hạng từng khoản lương theo dữ liệu phiếu lương mới nhất"

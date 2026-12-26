@@ -30,6 +30,55 @@ class ClientAnswers(http.Controller):
 
     def _pack_labels(self):
         return {
+            'shift': request.env._('Shift'),
+            'breakTotal': request.env._('Total unpaid minutes'),
+            'name': request.env._('Name'),
+            'dayOff': request.env._('Day off'),
+            'allDepartments': request.env._('All departments'),
+            'anyShift': request.env._('Any shift'),
+            'department': request.env._('Department'),
+            'date': request.env._('Date'),
+            'weekday': request.env._('Weekday'),
+            'when': request.env._('When?'),
+            'headcount': request.env._('People needed'),
+            'weekStart': request.env._('Week starting'),
+            'budget': request.env._('Budget'),
+            'week': request.env._('Working week'),
+            'start': request.env._('Start date'),
+            'startsOn': request.env._('Start in week'),
+            'mode': request.env._('Other working weeks'),
+            'who': request.env._('Who?'),
+            'lateGroup': request.env._('Late group'),
+            'names': request.env._('Enter one full name per line.'),
+            'first': request.env._('First day'),
+            'last': request.env._('Last day'),
+            'kind': request.env._('Kind of day off'),
+            'weekNumber': request.env._('Week %s'),
+            'addWeek': request.env._('Add a week'),
+            'dayNumber': request.env._('Day %s'),
+            'addDay': request.env._('Add a day'),
+            'holidays': request.env._('Work on public holidays?'),
+            'team': request.env._('Team'),
+            'teamDay': request.env._('Start on day'),
+            'addTeam': request.env._('Add a team'),
+            'savedPattern': request.env._('Edit a saved pattern'),
+            'currentSettings': request.env._('Current settings'),
+            'missingChoice': request.env._('No longer available. Choose again.'),
+            'removeMissing': request.env._('No longer available. Untick this box.'),
+            'dayForTime': request.env._('Day for %s'),
+            'readFailed': request.env._('We could not fill in the answer from your words. Complete the fields or send your words to our administrator.'),
+            'tableWords': request.env._('We kept your words. Complete the table or send your words to our administrator.'),
+            'reviewRequest': request.env._('Review my message'),
+            'rulesUnavailable': request.env._('Overtime rules are unavailable. Ask your administrator to set them up.'),
+            'newPattern': request.env._('New pattern'),
+            'moreRules': request.env._('Hours, late arrivals and early finishes'),
+            'addGroup': request.env._('Add a staff group'),
+            'addBreak': request.env._('Add a break'),
+            'addBand': request.env._('Add a finishing time'),
+            'finish': request.env._('Normal finishing time'),
+            'sameDay': request.env._('Day the shift starts'),
+            'laterDays': request.env._('%s days later'),
+            'autoDay': request.env._('Use the shift times'),
             'attention': request.env._('Choose an answer again'),
             'restore': request.env._('Put it back'),
             'incomplete': request.env._('Finish this request before you submit: %s'),
@@ -139,14 +188,15 @@ class ClientAnswers(http.Controller):
         if pack:
             value = pack.read_answer(row.value or {})
             added = pack.added_bands(row.value or {}, value, (row.guided_input or {}).get('auto_bands'))
-            complete = (pack.name == 'approval_cover' and plan._pack_confirmed(row, pack)) or not pack.validate(value)
+            complete = plan._pack_confirmed(row, pack) or not pack.validate(value)
             lines = (pack.client_lines(value, plan.company_id, added) if complete
                      else pack.client_partial_lines(value) if row.value else [])
         else:
             lines = [('', line) for line in (question._summary(row.value or {}) or '').splitlines() if line]
         if not lines and row.clarification and row.clarification_revision == row.revision:
             lines = [('', row.clarification)]
-        editable = (not plan._is_live() and not (person and plan.mode == 'analyst' and row.delegated_to != person)
+        editable = (not plan._is_live() and not plan._saved_week_readonly(row)
+                    and not (person and plan.mode == 'analyst' and row.delegated_to != person)
                     and not (row.delegated_to and row.delegated_to != person))
         href = '/client-setup/answers?question=%s' % question.id
         if editable and pack:
@@ -163,6 +213,17 @@ class ClientAnswers(http.Controller):
         try:
             plan, person, questions, current, answer = service._answer_for(self._integer(question))
         except AccessError:
+            # Keep inaccessible questions private. Only an assigned, deferred
+            # question has a reason the client may see.
+            try:
+                plan, person = service._answer_actor()
+            except AccessError:
+                raise Forbidden() from None
+            assigned = plan._assigned_questions(person).filtered(lambda q: q.id == self._integer(question))
+            reason = plan._later_questions(assigned).get(assigned.id) if assigned else None
+            if reason:
+                return request.render('pb_client_setup.deferred_answer', dict(
+                    lang=request.env.lang, title=assigned.name, reason=reason['client']), status=403)
             raise Forbidden() from None
         rows = plan.env['pb.cs.answer'].search([('plan_id', '=', plan.id), ('question_id', 'in', questions.ids)])
         by_question = {row.question_id.id: row for row in rows}
@@ -248,7 +309,7 @@ class ClientAnswers(http.Controller):
                 'help_keys': ','.join(str(q.id) for q in questions if q not in paths or q == anchor), 'reader_id': request.env.uid,
                 'understood': [self._answer_summary(row, plan, person) for row in rows.sorted(lambda row: row.question_id.sequence)
                                if row.state in ('answered', 'talk') and row.question_id not in paths],
-                'files': answer.file_ids if answer else [], 'pack': False, 'pack_view': False, 'pack_readonly': False, 'choices': [], 'columns': [], 'rows': [],
+                'files': answer.file_ids if answer else [], 'pack': False, 'pack_view': False, 'local_only': False, 'pack_readonly': False, 'choices': [], 'columns': [], 'rows': [],
                 'outcomes': [(k, request.env._(v)) for k, v in LATE],
                 'steps': [(k, request.env._(v)) for k, v in APPROVERS]}
         if done:
@@ -309,9 +370,10 @@ class ClientAnswers(http.Controller):
                     if view['confirmed']:
                         data['gap'] = {}
                     view['question_ids'] = questions.ids
-                    if data['locked']:
+                    if data['locked'] or view.get('readonly'):
                         data['pack_readonly'] = view
                     else:
+                        data['local_only'] = view.get('local_only')
                         view['suggestions'] = plan._pack_document_suggestions(current, person)
                         data['pack_view'] = json.dumps(view, ensure_ascii=False)
         if progress and current:
@@ -403,6 +465,8 @@ class ClientAnswers(http.Controller):
         except AccessError:
             raise Forbidden() from None
         except UserError as error:
+            if hasattr(error, 'time_box'):
+                return self._response({'error': str(error), 'box': error.time_box}, 409)
             if hasattr(error, 'approval_box'):
                 return self._response({'error': str(error), 'box': error.approval_box}, 409)
             return self._response({'error': str(error)}, 409)

@@ -23,8 +23,20 @@ msgstr "%s đã có đơn nghỉ vào ngày này."
 #. module: pb_me_attendance_review
 #. odoo-python
 #: code:addons/pb_me_attendance_review/review.py:0
+msgid "%s does not have enough hours of this kind left. Choose less time or another kind."
+msgstr "%s không còn đủ giờ nghỉ loại này. Hãy chọn ít thời gian hơn hoặc loại khác."
+
+#. module: pb_me_attendance_review
+#. odoo-python
+#: code:addons/pb_me_attendance_review/review.py:0
 msgid "%s does not have enough leave of this kind left. Choose less time or another kind."
 msgstr "%s không còn đủ ngày nghỉ loại này. Hãy chọn ít thời gian hơn hoặc loại khác."
+
+#. module: pb_me_attendance_review
+#. odoo-python
+#: code:addons/pb_me_attendance_review/review.py:0
+msgid "%s has no hours left of this kind. Choose another kind."
+msgstr "%s đã hết giờ nghỉ loại này. Hãy chọn loại khác."
 
 #. module: pb_me_attendance_review
 #. odoo-python

@@ -657,7 +657,7 @@
                 <div class="pbva-pass-rail">
                   <p class="pbva-colhead">
                     <t t-out="ic('layers',13)"/>
-                    <t t-esc="'The menu, as ' + callName(ph.name) + ' sees it'"/>
+                    <t t-esc="menuPreviewTitle(ph.name)"/>
                   </p>
 
                   <PbMiniRail t-if="passport.rail.length"

@@ -16,12 +16,9 @@ msgstr ""
 #. module: pb_hr_workforce
 #. odoo-javascript
 #: code:addons/pb_hr_workforce/static/src/js/attendance_weekgrid.js:0
-msgid ""
-"%(h)s h past the monthly ceiling of %(cap)s h. The excess is recorded as bonus hours, "
-"not overtime pay — you can still enter it."
-msgstr ""
-"%(h)s h đã vượt mức trần hàng tháng của %(cap)s h. Phần vượt quá được ghi là số giờ "
-"thưởng chứ không phải tiền làm thêm giờ - bạn vẫn có thể nhập số tiền đó."
+#, python-format
+msgid "%(h)s h over the monthly limit of %(cap)s h. You can still enter these hours. The extra hours count as bonus hours."
+msgstr "Vượt %(h)s giờ so với giới hạn %(cap)s giờ mỗi tháng. Bạn vẫn có thể nhập các giờ này. Số giờ vượt giới hạn được tính là giờ thưởng."
 
 #. module: pb_hr_workforce
 #. odoo-javascript
@@ -224,9 +221,9 @@ msgstr "Đã gửi hoặc phê duyệt — đã khóa."
 #. module: pb_hr_workforce
 #. odoo-javascript
 #: code:addons/pb_hr_workforce/static/src/js/attendance_weekgrid.js:0
-#: code:addons/pb_hr_workforce/static/src/js/attendance_weekgrid.js:341
-msgid "Also past this employee's annual ceiling of %s h."
-msgstr "Đồng thời, nhân viên này cũng đã vượt qua mức trần hàng năm %s h."
+#, python-format
+msgid "Also past this employee's annual limit of %s h."
+msgstr "Cũng đã vượt giới hạn %s giờ mỗi năm của nhân viên này."
 
 #. module: pb_hr_workforce
 #: model:ir.model.fields,field_description:pb_hr_workforce.field_pb_ot_ceiling__annual_cap
@@ -240,11 +237,8 @@ msgstr "Giới hạn OT hàng năm — Lĩnh vực đặc biệt (h)"
 
 #. module: pb_hr_workforce
 #: model:ir.model.fields,help:pb_hr_workforce.field_pb_ot_ceiling__annual_cap_special
-msgid ""
-"Annual cap applied to employees flagged as special-sector (higher statutory ceiling)."
-msgstr ""
-"Giới hạn hàng năm áp dụng cho nhân viên được gắn cờ là lĩnh vực đặc biệt (mức trần "
-"theo luật định cao hơn)."
+msgid "Annual cap applied to employees flagged as special-sector (higher statutory limit)."
+msgstr "Giới hạn hằng năm dành cho nhân viên thuộc ngành đặc thù (giới hạn theo luật cao hơn)."
 
 #. module: pb_hr_workforce
 #: model:ir.model.fields,field_description:pb_hr_workforce.field_hr_overtime_config__applicable_days_display
@@ -417,8 +411,8 @@ msgstr "Đã hủy"
 #. module: pb_hr_workforce
 #. odoo-javascript
 #: code:addons/pb_hr_workforce/static/src/xml/attendance_weekgrid.xml:0
-msgid "Ceilings"
-msgstr "Mức trần"
+msgid "Limits"
+msgstr "Giới hạn"
 
 #. module: pb_hr_workforce
 #: model:ir.model.fields,field_description:pb_hr_workforce.field_hr_workforce_dashboard__chart_data
@@ -1152,7 +1146,7 @@ msgstr "Không có OT tràn nào phù hợp với các bộ lọc này."
 #. odoo-javascript
 #: code:addons/pb_hr_workforce/static/src/xml/pb_ot_desk.xml:0
 msgid "No overtime requests are waiting for approval."
-msgstr "Không có yêu cầu làm thêm giờ đang chờ phê duyệt."
+msgstr "Không có yêu cầu tăng ca nào đang chờ duyệt."
 
 #. module: pb_hr_workforce
 #. odoo-javascript
@@ -1218,12 +1212,8 @@ msgstr "Loại OT"
 
 #. module: pb_hr_workforce
 #: model:ir.model.fields,help:pb_hr_workforce.field_hr_overtime_request__bonus_hours
-msgid ""
-"OT hours beyond the ceiling allowance. Paid via the BONHRS input if the config uses "
-"it; outside the OT caps by definition."
-msgstr ""
-"Số giờ OT vượt quá mức phụ cấp trần. Được thanh toán qua đầu vào BONHRS nếu cấu hình "
-"sử dụng nó; ngoài giới hạn OT theo định nghĩa."
+msgid "Hours above the overtime limit. If bonus pay is set up, these hours are paid as a bonus. They do not count towards overtime limits."
+msgstr "Số giờ vượt giới hạn làm thêm giờ. Nếu đã thiết lập tiền thưởng, số giờ này sẽ được trả dưới dạng tiền thưởng và không tính vào giới hạn làm thêm giờ."
 
 #. module: pb_hr_workforce
 #. odoo-javascript
@@ -1260,12 +1250,6 @@ msgstr ""
 "nháp."
 
 #. module: pb_hr_workforce
-#. odoo-javascript
-#: code:addons/pb_hr_workforce/static/src/xml/pb_ot_desk.xml:0
-msgid "Org-wide queue · ceiling context · bonus-hours overflow"
-msgstr "Hàng đợi trên toàn tổ chức · bối cảnh trần · tràn giờ thưởng"
-
-#. module: pb_hr_workforce
 #: model:ir.model.fields,field_description:pb_hr_workforce.field_hr_workforce_dashboard__ot_hours_month
 msgid "Ot Hours Month"
 msgstr "Giờ làm việc Tháng"
@@ -1273,8 +1257,8 @@ msgstr "Giờ làm việc Tháng"
 #. module: pb_hr_workforce
 #. odoo-javascript
 #: code:addons/pb_hr_workforce/static/src/xml/attendance_weekgrid.xml:0
-msgid "Over the ceiling — review exceptions →"
-msgstr "Trên trần — xem xét các trường hợp ngoại lệ →"
+msgid "Over the limit — review exceptions →"
+msgstr "Vượt giới hạn — xem các trường hợp ngoại lệ →"
 
 #. module: pb_hr_workforce
 #: model:ir.model.fields,field_description:pb_hr_workforce.field_hr_shift_template__is_overnight
@@ -1306,15 +1290,15 @@ msgid "Overtime Caps (hours) — 0 = not enforced"
 msgstr "Giới hạn làm thêm giờ (giờ) - 0 = không được thực thi"
 
 #. module: pb_hr_workforce
+#. odoo-javascript
+#. odoo-python
+#: code:addons/pb_hr_workforce/static/src/xml/attendance_weekgrid.xml:0
+#: code:addons/pb_hr_workforce/models/ot_ceiling.py:0
 #: model:ir.model,name:pb_hr_workforce.model_pb_ot_ceiling
-msgid "Overtime Ceiling Configuration"
-msgstr "Cấu hình trần làm thêm giờ"
-
-#. module: pb_hr_workforce
 #: model:ir.actions.act_window,name:pb_hr_workforce.action_pb_ot_ceiling
 #: model:ir.ui.menu,name:pb_hr_workforce.menu_ot_ceiling_config
-msgid "Overtime Ceilings"
-msgstr "Mức trần làm thêm giờ"
+msgid "Overtime limits"
+msgstr "Giới hạn làm thêm giờ"
 
 #. module: pb_hr_workforce
 #: model:ir.model,name:pb_hr_workforce.model_pb_ot_desk
@@ -1354,7 +1338,7 @@ msgstr "Yêu cầu làm thêm giờ"
 #. odoo-javascript
 #: code:addons/pb_hr_workforce/static/src/xml/pb_ot_desk.xml:0
 msgid "Overtime requests"
-msgstr "Yêu cầu làm thêm giờ"
+msgstr "Yêu cầu tăng ca"
 
 #. module: pb_hr_workforce
 #: model_terms:ir.ui.view,arch_db:pb_hr_workforce.view_overtime_config_form
@@ -1376,27 +1360,20 @@ msgstr "Loại làm thêm giờ"
 #. module: pb_hr_workforce
 #. odoo-javascript
 #: code:addons/pb_hr_workforce/static/src/xml/pb_ot_desk.xml:0
-msgid "Overtime beyond the ceilings — payroll-manager view"
-msgstr "Làm thêm vượt trần — chế độ xem cho quản lý bảng lương"
+msgid "Overtime above the limits — payroll-manager view"
+msgstr "Giờ làm thêm vượt giới hạn — dành cho quản lý tiền lương"
 
 #. module: pb_hr_workforce
 #. odoo-javascript
 #: code:addons/pb_hr_workforce/static/src/js/attendance_weekgrid.js:0
-#: code:addons/pb_hr_workforce/static/src/js/attendance_weekgrid.js:445
-msgid "Overtime ceiling exceeded"
-msgstr "Vượt mức trần làm thêm giờ"
-
-#. module: pb_hr_workforce
-#. odoo-javascript
-#: code:addons/pb_hr_workforce/static/src/xml/attendance_weekgrid.xml:0
-msgid "Overtime ceilings"
-msgstr "Mức trần làm thêm giờ"
+msgid "Overtime limit exceeded"
+msgstr "Đã vượt giới hạn làm thêm giờ"
 
 #. module: pb_hr_workforce
 #. odoo-javascript
 #: code:addons/pb_hr_workforce/static/src/xml/pb_ot_desk.xml:0
-msgid "Overtime rules & ceilings"
-msgstr "Quy định và mức trần làm thêm giờ"
+msgid "Overtime rules & limits"
+msgstr "Quy định và giới hạn làm thêm giờ"
 
 #. module: pb_hr_workforce
 #. odoo-python
@@ -1545,6 +1522,8 @@ msgid "Ratings"
 msgstr "Đánh giá"
 
 #. module: pb_hr_workforce
+#. odoo-javascript
+#: code:addons/pb_hr_workforce/static/src/xml/pb_ot_desk.xml:0
 #: model:ir.model.fields,field_description:pb_hr_workforce.field_hr_overtime_request__reason
 #: model_terms:ir.ui.view,arch_db:pb_hr_workforce.view_overtime_request_form
 msgid "Reason"
@@ -1790,8 +1769,8 @@ msgstr "Đang hiển thị 200 nhân viên đầu tiên. Lọc theo phòng ban �
 
 #. module: pb_hr_workforce
 #: model:ir.model.fields,field_description:pb_hr_workforce.field_hr_employee__pb_ot_special_sector
-msgid "Special-Sector OT Ceiling"
-msgstr "Trần OT dành cho ngành đặc biệt"
+msgid "Special-sector overtime limit"
+msgstr "Giới hạn làm thêm giờ cho ngành đặc thù"
 
 #. module: pb_hr_workforce
 #: model:ir.model.fields.selection,name:pb_hr_workforce.selection__hr_shift_template__shift_type__split
@@ -1971,8 +1950,8 @@ msgstr "Hôm nay"
 #. module: pb_hr_workforce
 #. odoo-javascript
 #: code:addons/pb_hr_workforce/static/src/xml/attendance_weekgrid.xml:0
-msgid "Toggle overtime ceilings"
-msgstr "Bật/tắt mức trần làm thêm giờ"
+msgid "Show or hide overtime limits"
+msgstr "Hiện hoặc ẩn giới hạn làm thêm giờ"
 
 #. module: pb_hr_workforce
 #: model:ir.model.fields,field_description:pb_hr_workforce.field_hr_workforce_dashboard__total_employees
@@ -2245,12 +2224,6 @@ msgstr "tên…"
 
 #. module: pb_hr_workforce
 #. odoo-javascript
-#: code:addons/pb_hr_workforce/static/src/xml/pb_ot_desk.xml:0
-msgid "near/over ceiling"
-msgstr "gần/vượt trần"
-
-#. module: pb_hr_workforce
-#. odoo-javascript
 #: code:addons/pb_hr_workforce/static/src/js/attendance_weekgrid.js:0
 #: code:addons/pb_hr_workforce/static/src/js/attendance_weekgrid.js:428
 msgid "overtime request(s) approved."
@@ -2326,12 +2299,6 @@ msgstr "Tổng số giờ vượt giới hạn"
 msgid "— narrow filters"
 msgstr "- bộ lọc hẹp"
 
-#. module: pb_hr_workforce
-#. odoo-javascript
-#: code:addons/pb_hr_workforce/static/src/js/attendance_weekgrid.js:330
-msgid "%(h)s h past the monthly ceiling of %(cap)s h. The excess is"
-msgstr "%(h)s h đã vượt mức trần hàng tháng của %(cap)s h. Phần dư thừa là"
-
 # =====================================================================
 #  Approval Matrix phase 6 — overtime on the one engine.
 # =====================================================================
@@ -2364,8 +2331,8 @@ msgstr "Giờ tăng ca"
 #. module: pb_hr_workforce
 #. odoo-javascript
 #: code:addons/pb_hr_workforce/static/src/js/pb_ot_desk.js:0
-msgid "near or over the ceiling"
-msgstr "gần hoặc vượt mức trần"
+msgid "near or over the limit"
+msgstr "gần hoặc vượt giới hạn"
 
 #. module: pb_hr_workforce
 #. odoo-javascript
@@ -2586,8 +2553,8 @@ msgstr "Đang chuẩn bị"
 #. module: pb_hr_workforce
 #. odoo-python
 #: code:addons/pb_hr_workforce/models/ot_desk.py:0
-msgid "Beyond the ceiling"
-msgstr "Vượt mức trần"
+msgid "Beyond the limit"
+msgstr "Vượt giới hạn"
 
 #. module: pb_hr_workforce
 #. odoo-python
@@ -2624,7 +2591,9 @@ msgstr "Bỏ chọn"
 
 #. module: pb_hr_workforce
 #. odoo-python
+#. odoo-javascript
 #: code:addons/pb_hr_workforce/models/ot_desk.py:0
+#: code:addons/pb_hr_workforce/static/src/xml/pb_ot_desk.xml:0
 msgid "Day worked"
 msgstr "Ngày làm việc"
 
@@ -2776,7 +2745,7 @@ msgstr "Đợt này chưa có phiếu lương"
 #. odoo-javascript
 #: code:addons/pb_hr_workforce/static/src/xml/pb_ot_desk.xml:0
 msgid "No request matches these filters"
-msgstr "Không có yêu cầu nào khớp với các bộ lọc này"
+msgstr "Không có yêu cầu nào phù hợp"
 
 #. module: pb_hr_workforce
 #. odoo-python
@@ -2875,8 +2844,7 @@ msgstr "Người"
 #: code:addons/pb_hr_workforce/static/src/xml/pb_ot_desk.xml:0
 msgid ""
 "Remove a filter above, or go back to the requests waiting for a decision."
-msgstr ""
-"Bỏ bớt một bộ lọc ở trên, hoặc quay lại các yêu cầu đang chờ quyết định."
+msgstr "Bỏ bớt bộ lọc hoặc quay lại các yêu cầu đang chờ duyệt."
 
 #. module: pb_hr_workforce
 #. odoo-javascript
@@ -2988,6 +2956,8 @@ msgstr "Tổng của %s phiếu lương mà bộ lọc đang hiển thị."
 
 #. module: pb_hr_workforce
 #. odoo-python
+#. odoo-javascript
+#: code:addons/pb_hr_workforce/static/src/js/pb_ot_desk.js:0
 #: code:addons/pb_hr_workforce/models/ot_desk.py:0
 msgid "Waiting for a decision"
 msgstr "Đang chờ quyết định"
@@ -3019,11 +2989,157 @@ msgstr "Có giờ thưởng"
 #. module: pb_hr_workforce
 #. odoo-python
 #: code:addons/pb_hr_workforce/models/ot_desk.py:0
-msgid "Within the ceiling"
-msgstr "Trong mức trần"
+msgid "Within the limit"
+msgstr "Trong giới hạn"
 
 #. module: pb_hr_workforce
 #. odoo-javascript
 #: code:addons/pb_hr_workforce/static/src/js/payroll_report.js:0
 msgid "payslips"
 msgstr "phiếu lương"
+
+#. module: pb_hr_workforce
+#. odoo-javascript
+#: code:addons/pb_hr_workforce/static/src/xml/pb_ot_desk.xml:0
+msgid "Hours above the limit are paid as a bonus if bonus pay is set up."
+msgstr "Nếu đã thiết lập tiền thưởng, số giờ vượt giới hạn sẽ được trả dưới dạng tiền thưởng."
+
+#. module: pb_hr_workforce
+#. odoo-python
+#: code:addons/pb_hr_workforce/models/overtime_request_approval.py:0
+msgid "Past the limit"
+msgstr "Vượt giới hạn"
+
+#. module: pb_hr_workforce
+#. odoo-javascript
+#: code:addons/pb_hr_workforce/static/src/js/pb_ot_desk.js:0
+msgid "Daily"
+msgstr "Hằng ngày"
+
+#. module: pb_hr_workforce
+#. odoo-javascript
+#: code:addons/pb_hr_workforce/static/src/js/pb_ot_desk.js:0
+msgid "Weekly"
+msgstr "Hằng tuần"
+
+#. module: pb_hr_workforce
+#. odoo-javascript
+#: code:addons/pb_hr_workforce/static/src/js/pb_ot_desk.js:0
+msgid "Bi-weekly"
+msgstr "Hai tuần một lần"
+
+#. module: pb_hr_workforce
+#. odoo-javascript
+#: code:addons/pb_hr_workforce/static/src/js/pb_ot_desk.js:0
+msgid "Monthly"
+msgstr "Hằng tháng"
+
+#. module: pb_hr_workforce
+#. odoo-javascript
+#: code:addons/pb_hr_workforce/static/src/js/pb_ot_desk.js:0
+msgid "Annual"
+msgstr "Hằng năm"
+
+#. module: pb_hr_workforce
+#. odoo-javascript
+#: code:addons/pb_hr_workforce/static/src/js/pb_ot_desk.js:0
+msgid "Annual (special)"
+msgstr "Hằng năm (đặc biệt)"
+
+#. module: pb_hr_workforce
+#. odoo-javascript
+#: code:addons/pb_hr_workforce/static/src/js/pb_ot_desk.js:0
+msgid "Approved · Check hours"
+msgstr "Đã duyệt · Kiểm tra số giờ"
+
+#. module: pb_hr_workforce
+#. odoo-javascript
+#: code:addons/pb_hr_workforce/static/src/js/pb_ot_desk.js:0
+msgid "Verification"
+msgstr "Xác minh"
+
+#. module: pb_hr_workforce
+#. odoo-javascript
+#: code:addons/pb_hr_workforce/static/src/js/pb_ot_desk.js:0
+msgid "Pay or time off"
+msgstr "Trả lương hoặc nghỉ bù"
+
+#. module: pb_hr_workforce
+#. odoo-python
+#. odoo-javascript
+#: code:addons/pb_hr_workforce/models/ot_desk.py:0
+#: code:addons/pb_hr_workforce/static/src/js/pb_ot_desk.js:0
+msgid "Processed"
+msgstr "Đã xử lý"
+
+#. module: pb_hr_workforce
+#. odoo-python
+#. odoo-javascript
+#: code:addons/pb_hr_workforce/models/ot_desk.py:0
+#: code:addons/pb_hr_workforce/static/src/js/pb_ot_desk.js:0
+msgid "Needs attention"
+msgstr "Cần xem xét"
+
+#. module: pb_hr_workforce
+#. odoo-javascript
+#: code:addons/pb_hr_workforce/static/src/js/pb_ot_desk.js:0
+msgid "Overtime submitted."
+msgstr "Đã gửi yêu cầu tăng ca."
+
+#. module: pb_hr_workforce
+#. odoo-javascript
+#: code:addons/pb_hr_workforce/static/src/xml/pb_ot_desk.xml:0
+msgid "Review requests and check approved hours before payroll."
+msgstr ""
+"Xem xét yêu cầu và kiểm tra số giờ tăng ca đã duyệt trước khi tính lương."
+
+#. module: pb_hr_workforce
+#. odoo-javascript
+#: code:addons/pb_hr_workforce/static/src/xml/pb_ot_desk.xml:0
+msgid "+ New request"
+msgstr "+ Tạo yêu cầu"
+
+#. module: pb_hr_workforce
+#. odoo-javascript
+#: code:addons/pb_hr_workforce/static/src/xml/pb_ot_desk.xml:0
+msgid "Hours requested"
+msgstr "Số giờ đăng ký"
+
+#. module: pb_hr_workforce
+#. odoo-javascript
+#: code:addons/pb_hr_workforce/static/src/xml/pb_ot_desk.xml:0
+msgid "Download this page"
+msgstr "Tải trang này xuống"
+
+#. module: pb_hr_workforce
+#. odoo-python
+#. odoo-javascript
+#: code:addons/pb_hr_workforce/models/ot_desk.py:0
+#: code:addons/pb_hr_workforce/static/src/xml/pb_ot_desk.xml:0
+msgid "Verify hours"
+msgstr "Xác minh số giờ"
+
+#. module: pb_hr_workforce
+#. odoo-javascript
+#: code:addons/pb_hr_workforce/static/src/xml/pb_ot_desk.xml:0
+msgid "Review issue"
+msgstr "Xem vấn đề"
+
+#. module: pb_hr_workforce
+#. odoo-python
+#: code:addons/pb_hr_workforce/models/ot_desk.py:0
+msgid "All requests"
+msgstr "Tất cả yêu cầu"
+
+#. module: pb_hr_workforce
+#. odoo-python
+#: code:addons/pb_hr_workforce/models/ot_desk.py:0
+msgid "Declined"
+msgstr "Đã từ chối"
+
+#. module: pb_hr_workforce
+#. odoo-python
+#: code:addons/pb_hr_workforce/models/ot_desk.py:0
+msgid "All hours"
+msgstr "Tất cả các giờ"
+

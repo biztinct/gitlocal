@@ -25,6 +25,7 @@ import json
 import logging
 
 from odoo import http, _
+from odoo.tools import format_date
 from odoo.exceptions import AccessError, MissingError, UserError, ValidationError
 from odoo.fields import Domain
 from odoo.http import request
@@ -527,7 +528,7 @@ class PbMePortal(CustomerPortal):
             rows.append({
                 'id': slip.id,
                 'name': slip.name,
-                'period': slip.date_to.strftime('%b %Y') if slip.date_to else slip.name,
+                'period': format_date(request.env, slip.date_to, date_format='MMM y') if slip.date_to else slip.name,
                 'year': year,
                 'cells': {c: data.get(c, {}).get('amount') for c in codes},
                 'url': slip.get_portal_url() if hasattr(slip, 'get_portal_url') else '/my/payslips/%s' % slip.id,
@@ -596,10 +597,10 @@ class PbMePortal(CustomerPortal):
                 # that is not the month's regular one (an Extra run, a top-up),
                 # so two payslips for one month can be told apart.
                 'run': self._ess_run_label(slip),
-                'period': slip.date_to.strftime('%B %Y') if slip.date_to else slip.name,
+                'period': format_date(request.env, slip.date_to, date_format='MMMM y') if slip.date_to else slip.name,
                 'range': '%s → %s' % (
-                    slip.date_from.strftime('%d %b') if slip.date_from else '',
-                    slip.date_to.strftime('%d %b') if slip.date_to else ''),
+                    format_date(request.env, slip.date_from, date_format='dd MMM') if slip.date_from else '',
+                    format_date(request.env, slip.date_to, date_format='dd MMM') if slip.date_to else ''),
                 'net': net,
                 'state': slip.state,
                 'url': slip.get_portal_url(),
@@ -702,7 +703,7 @@ class PbMePortal(CustomerPortal):
             'run': self._ess_run_label(payslip_sudo),       # WDGAP PR-D
             'net': net,
             'lines': lines,
-            'period': payslip_sudo.date_to.strftime('%B %Y') if payslip_sudo.date_to else payslip_sudo.name,
+            'period': format_date(request.env, payslip_sudo.date_to, date_format='MMMM y') if payslip_sudo.date_to else payslip_sudo.name,
             'pdf_url': payslip_sudo.get_portal_url(report_type='pdf', download=True),
         }
         return request.render('pb_me_portal.portal_payslip_page', values)

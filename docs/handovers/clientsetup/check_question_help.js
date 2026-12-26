@@ -9,6 +9,7 @@ async function checkQuestionHelp() {
         const details = document.querySelector("#details");
         const rows = [...document.querySelectorAll("article")];
         const history = ["WF-14", "WF-15", "WF-16", "WF-17", "AT-01", "AT-02", "AT-03", "AT-04",
+            "WF-25", "NS-01", "NS-04", "NS-05", "NS-06", "NS-07", "NS-08", "NS-25",
             "OP-14", "AR-01", "AR-02", "AP-06", "AP-10", "AP-20", "AP-21", "AP-26", "AP-47", "AP-49", "AP-57"];
         check(document.getElementById("AP-66") && document.getElementById("WF-13")
             && history.every(key => !document.getElementById(key)), "Current questions");

@@ -167,3 +167,112 @@ msgstr "Tim Anda"
 #: model_terms:ir.ui.view,arch_db:pb_rnr.portal_my_recognition
 msgid "said by"
 msgstr "dikatakan oleh"
+
+#. module: pb_rnr
+#: model:pb.company.value,name:pb_rnr.value_ownership
+msgid "Ownership"
+msgstr "Tanggung jawab"
+
+#. module: pb_rnr
+#: model:pb.company.value,motto:pb_rnr.value_ownership
+msgid "You saw it, so you picked it up — and you saw it through."
+msgstr ""
+"Anda melihat yang perlu dikerjakan, mengambil tanggung jawab dan "
+"menuntaskannya."
+
+#. module: pb_rnr
+#: model:pb.company.value,description:pb_rnr.value_ownership
+msgid ""
+"Nobody had to ask. The thing that needed doing got done, by the person who "
+"noticed it, and it stayed done."
+msgstr ""
+"Tanpa diminta, Anda melihat apa yang perlu dilakukan dan menyelesaikannya "
+"hingga tuntas."
+
+#. module: pb_rnr
+#: model:pb.company.value,name:pb_rnr.value_care
+msgid "Care"
+msgstr "Kepedulian"
+
+#. module: pb_rnr
+#: model:pb.company.value,motto:pb_rnr.value_care
+msgid "You looked after somebody when it was not your job to."
+msgstr "Anda membantu orang lain meski itu bukan tugas Anda."
+
+#. module: pb_rnr
+#: model:pb.company.value,description:pb_rnr.value_care
+msgid ""
+"For the colleague who stayed late with a new starter, the person who noticed"
+" somebody was struggling, the small kindness nobody was watching for."
+msgstr ""
+"Untuk rekan yang menemani karyawan baru sampai larut atau diam-diam membantu"
+" orang yang kesulitan."
+
+#. module: pb_rnr
+#: model:pb.company.value,name:pb_rnr.value_candour
+msgid "Candour"
+msgstr "Keterbukaan"
+
+#. module: pb_rnr
+#: model:pb.company.value,motto:pb_rnr.value_candour
+msgid "You said the difficult thing, early, and kindly."
+msgstr "Anda menyampaikan hal yang sulit sejak awal dengan cara yang baik."
+
+#. module: pb_rnr
+#: model:pb.company.value,description:pb_rnr.value_candour
+msgid ""
+"Bad news that travels fast is worth more than good news that travels at all."
+" This is for the person who put their hand up first."
+msgstr ""
+"Untuk orang yang pertama kali menyampaikan masalah agar tim bisa segera "
+"menanganinya."
+
+#. module: pb_rnr
+#: model:pb.company.value,name:pb_rnr.value_excellence
+msgid "Excellence"
+msgstr "Keunggulan"
+
+#. module: pb_rnr
+#: model:pb.company.value,motto:pb_rnr.value_excellence
+msgid "You did it properly when nobody would have checked."
+msgstr "Anda tetap bekerja dengan teliti meski tidak ada yang memeriksa."
+
+#. module: pb_rnr
+#: model:pb.company.value,description:pb_rnr.value_excellence
+msgid ""
+"The work that holds up a year later. Not the heroic all-nighter — the "
+"careful thing that meant nobody ever needed one."
+msgstr ""
+"Ketelitian Anda membuat hasil kerja bertahan lama dan membantu tim "
+"menghindari lembur."
+
+#. module: pb_rnr
+#: model:pb.company.value,name:pb_rnr.value_one_team
+msgid "One team"
+msgstr "Satu tim"
+
+#. module: pb_rnr
+#: model:pb.company.value,motto:pb_rnr.value_one_team
+msgid "You made somebody else's week easier and said nothing about it."
+msgstr "Anda meringankan pekerjaan seorang rekan tanpa mengharapkan pujian."
+
+#. module: pb_rnr
+#: model:pb.company.value,description:pb_rnr.value_one_team
+msgid ""
+"Crossing a team boundary to help, covering for somebody, handing over work "
+"so well that the next person did not have to ask a single question."
+msgstr ""
+"Anda membantu tim lain, menggantikan rekan atau menyerahkan pekerjaan dengan"
+" jelas sehingga dapat langsung dilanjutkan."
+
+#. module: pb_rnr
+#. odoo-python
+#: code:addons/pb_rnr/models/celebration.py:0
+msgid "year with us"
+msgstr "tahun bersama kami"
+
+#. module: pb_rnr
+#. odoo-python
+#: code:addons/pb_rnr/models/celebration.py:0
+msgid "years with us"
+msgstr "tahun bersama kami"

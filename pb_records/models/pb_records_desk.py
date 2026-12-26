@@ -338,8 +338,8 @@ class PbRecordsDesk(models.AbstractModel):
             card = {
                 'id': card_id,
                 'group': 'employee' if model_name == EMP else 'contract',
-                'label': (mapping.target_field_id.field_description
-                          or field.string or fname),
+                'label': self.env._(mapping.target_field_id.field_description
+                                     or field.string or fname),
                 'sub': sub,
                 'ttype': field.type,
                 'selection': (self._selection_pairs(field)

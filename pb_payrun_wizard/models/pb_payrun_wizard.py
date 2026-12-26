@@ -699,7 +699,7 @@ class PbPayrunWizard(models.AbstractModel):
             (s['currency'] for s in schemes if s['id'] == preselected),
             self._scheme_currency())
         return {
-            'name': 'Payroll %s' % start.strftime('%B %Y'),
+            'name': _('Payroll %s', self._month_words(start)),
             'date_start': start.isoformat(),
             'date_end': end.isoformat(),
             'company': self.env.company.name,
@@ -1003,7 +1003,7 @@ class PbPayrunWizard(models.AbstractModel):
             day = fields.Date.to_date(day) if day else date.today()
         except Exception:       # noqa: BLE001
             day = date.today()
-        return day.strftime('%B %Y')
+        return format_date(self.env, day, date_format='MMMM y')
 
     @api.model
     def _extra_run_people(self, vals, config, ds, de, payable=None):

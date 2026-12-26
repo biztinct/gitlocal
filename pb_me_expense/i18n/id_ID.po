@@ -1151,3 +1151,15 @@ msgstr "Tulis alasan penolakannya terlebih dahulu. Karyawan melihatnya di klaim 
 #: code:addons/pb_me_expense/models/expense_claim.py:0
 msgid "a receipt is more than 30 days old"
 msgstr "tanda terima berumur lebih dari 30 hari"
+
+#. module: pb_me_expense
+#. odoo-python
+#: code:addons/pb_me_expense/models/me_expense.py:0
+msgid "Travel expense"
+msgstr "Biaya perjalanan"
+
+#. module: pb_me_expense
+#. odoo-python
+#: code:addons/pb_me_expense/models/me_expense.py:0
+msgid "Travel and accommodation"
+msgstr "Perjalanan dan akomodasi"

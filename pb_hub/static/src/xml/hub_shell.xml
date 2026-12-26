@@ -87,7 +87,7 @@
 
         <!-- ========================= lens rail ========================= -->
         <nav class="pbhub-rail" t-att-class="{ 'is-open': state.moreOpen }"
-             t-attf-aria-label="{{ brand.label }} lenses"
+             t-att-aria-label="navigationLabel"
              t-on-keydown="(ev) => this.onRailKeydown(ev)">
           <!-- The sub-menu is always visible: an 80px rail, an icon above a short
                capital label, the selected item a soft pill, no hover widening

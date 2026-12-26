@@ -631,7 +631,7 @@
             </t>
             <t t-call="pb_import_kit.QuietSteps">
               <t t-set="qSteps" t-value="claimSteps"/>
-              <t t-set="qStepsLabel" t-value="'Where every claim is'"/>
+              <t t-set="qStepsLabel">Where every claim is</t>
               <t t-set="qStepPick" t-value="(k) =&gt; this.setClaimFilter(k)"/>
             </t>
             <div class="pbim-showing">

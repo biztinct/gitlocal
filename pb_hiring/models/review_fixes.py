@@ -27,6 +27,12 @@ class HiringAccessDirectory(models.AbstractModel):
 class HiringSession(models.AbstractModel):
     _inherit = 'ir.http'
 
+    @classmethod
+    def _get_translation_frontend_modules_name(cls):
+        # Register after http_routing, which provides the base website list.
+        # Public applications also use the shared required-fields dialog.
+        return [*super()._get_translation_frontend_modules_name(), 'biz_theme']
+
     def session_info(self):
         info = super().session_info()
         info['pb_hiring_only'] = bool(info.get('uid') and hiring_only(self.env.user))

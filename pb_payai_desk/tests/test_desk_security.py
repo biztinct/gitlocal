@@ -143,11 +143,12 @@ class TestDeskSecurity(DeskCase):
 
     def test_s4_only_listed_subjects(self):
         desk = self.desk(self.hr)
-        for model in ('res.users', 'hr.employee', 'biz.approval.request.seat', 'ir.model',
-                      'no.such.model', '', None, 7, ['hr.leave']):
+        for model in ('res.users', 'hr.department', 'pb.job.change',
+                      'biz.approval.request.seat', 'ir.model', 'no.such.model', '', None, 7, ['hr.leave']):
             self.assertEqual(desk.rpc_look(model, 1)['state'], 'unknown')
             self.assertEqual(desk.rpc_spot(model, [1]), {})
-        self.assertEqual(sorted(desk.rpc_status()['subjects']), [REQUEST, 'hr.leave'])
+        self.assertEqual(sorted(desk.rpc_status()['subjects']),
+                         [REQUEST, 'hr.contract', 'hr.employee', 'hr.leave'])
 
     def test_s5_nothing_about_access_requests(self):
         """A request about somebody's role or access is not explained at all."""

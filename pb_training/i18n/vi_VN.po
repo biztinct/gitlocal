@@ -15914,3 +15914,9 @@ msgstr "lượt làm bài còn lại."
 #: model_terms:ir.ui.view,arch_db:pb_training.portal_training_course
 msgid "goes left."
 msgstr "lượt làm bài còn lại."
+
+#. module: pb_training
+#. odoo-javascript
+#: code:addons/pb_training/static/src/xml/training_board.xml:0
+msgid "Where every claim is"
+msgstr "Tiến độ của từng yêu cầu hoàn phí"

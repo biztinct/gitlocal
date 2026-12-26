@@ -1304,6 +1304,10 @@ export class PbAccessBoard extends Component {
      * system are the first kind, and getting somebody's name wrong on a screen
      * about them is not a small thing.
      */
+    menuPreviewTitle(name) {
+        return _t("The menu, as %s sees it", this.callName(name));
+    }
+
     callName(name) {
         // Anything in brackets is a note about the account, not part of what
         // anybody calls them — "Ash (temporary)" is Ash.

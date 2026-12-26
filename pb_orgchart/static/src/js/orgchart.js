@@ -73,6 +73,10 @@ export class PbOcCard extends Component {
 
 export class PbOrgChart extends Component {
     static template = "pb_orgchart.PbOrgChart";
+
+    get dateHint() {
+        return this.state.plan ? _t("Leave planning mode to use the time machine") : _t("See the chart as at another date");
+    }
     static components = { HubBackChip, PbOcCard, PbOcDialog };
     static props = { embedded: { type: Boolean, optional: true }, "*": true };
 

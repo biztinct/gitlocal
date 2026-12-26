@@ -539,7 +539,7 @@
 
     // ---------------------------------------------------------- narrow
     @media (max-width: 720px) {
-        .prb-grid { grid-template-columns: 1fr; }
+        .prb-grid { grid-template-columns: minmax(0, 1fr); }
         .prb-facts { grid-template-columns: 1fr; }
         .prb-drawer { width: 100%; }
         .prb-verdicts { grid-template-columns: 1fr; }

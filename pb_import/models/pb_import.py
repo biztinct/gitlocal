@@ -336,7 +336,8 @@ class PbImport(models.AbstractModel):
                 continue
             try:
                 if self.env.ref(xmlid, raise_if_not_found=False):
-                    launches.append({'xmlid': xmlid, 'label': label, 'desc': desc,
+                    launches.append({'xmlid': xmlid, 'label': self.env._(label),
+                                     'desc': self.env._(desc),
                                      'icon': icon, 'primary': primary})
             except Exception:
                 continue

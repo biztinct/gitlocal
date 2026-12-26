@@ -100,7 +100,7 @@
           <div data-coach="pr-steps">
           <t t-call="pb_import_kit.QuietSteps">
             <t t-set="qSteps" t-value="steps"/>
-            <t t-set="qStepsLabel" t-value="'How a probation review runs'"/>
+            <t t-set="qStepsLabel">How a probation review runs</t>
             <t t-set="qStepPick" t-value="(k) =&gt; this.pickStep(k)"/>
           </t>
           </div>
@@ -128,7 +128,8 @@
 
           <!-- ======================= the people ======================= -->
           <div t-if="state.rows.length" class="prb-grid" data-coach="pr-list">
-            <div t-foreach="state.rows" t-as="row" t-key="row.id" class="pbim-panel prb-card" t-att-class="{ 'is-urgent': row.urgent, 'is-late': row.feedback_late }">
+            <div t-foreach="state.rows" t-as="row" t-key="row.id" class="pbim-panel prb-card"
+                 data-desk-model="hr.employee" t-att-data-desk-id="row.id" t-att-class="{ 'is-urgent': row.urgent, 'is-late': row.feedback_late }">
 
               <div class="prb-card-top" t-on-click="() =&gt; this.openPerson(row.id)">
                 <img class="prb-av" t-att-src="row.avatar" t-att-alt="row.employee"/>
@@ -260,8 +261,9 @@
            THE DRAWER: one trial period, whole.
            ================================================================== -->
       <div t-if="state.drawer" class="prb-scrim" t-on-click="closeDrawer">
-        <div class="prb-drawer" data-coach="pr-drawer" t-on-click.stop="">
-          <div class="prb-drawer-head">
+        <div class="prb-drawer" data-desk-whole="drawer" data-coach="pr-drawer" t-on-click.stop="">
+          <div class="prb-drawer-head" data-desk-slot="1"
+               data-desk-model="hr.employee" t-att-data-desk-id="state.drawer.row.id">
             <img class="prb-av prb-av--lg" t-att-src="state.drawer.row.avatar" t-att-alt="state.drawer.row.employee"/>
             <div>
               <h2 t-esc="state.drawer.row.employee"/>

@@ -45,6 +45,7 @@ import pytz
 
 from odoo import _, api, fields, models
 from odoo.exceptions import UserError
+from odoo.tools import format_date
 
 # Shared row budget (§2.6) — mirrored from pb_wf_kit's WF_ROW_CAP export.
 # pb_schedule/tests/test_static.py asserts the two still agree.
@@ -201,9 +202,9 @@ class ShiftPlanningGrid(models.TransientModel):
             d = week_start + timedelta(days=i)
             days.append({
                 'date': d.isoformat(),
-                'label': d.strftime('%a'),
+                'label': format_date(self.env, d, date_format='EEE'),
                 'day_num': d.day,
-                'month': d.strftime('%b'),
+                'month': format_date(self.env, d, date_format='MMM'),
                 'dow': d.weekday(),
                 'is_today': d == today,
                 'is_past': d < today,

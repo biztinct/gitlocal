@@ -51,8 +51,8 @@ MANIFESTS = {
                 'key': 'limit',
                 'derived': True,
                 'column': {
-                    'en': 'near or over the ceiling',
-                    'vi': "gần hoặc vượt mức trần",
+                    'en': 'near or over the limit',
+                    'vi': "gần hoặc vượt giới hạn",
                 },
                 'target': ':root .pbim-glance .pbim-gl:nth-child(2) .pbim-gl-l',
                 'anchor': 'wf-overtime',
@@ -115,8 +115,8 @@ MANIFESTS = {
                 'key': 'rules',
                 'derived': True,
                 'column': {
-                    'en': 'Overtime rules & ceilings',
-                    'vi': 'Quy định và mức trần làm thêm giờ',
+                    'en': 'Overtime rules & limits',
+                    'vi': 'Quy định và giới hạn làm thêm giờ',
                 },
                 'target': ':root [data-coach=wf-ot-rules] .panel-h .ttl',
                 'anchor': 'wf-overtime',

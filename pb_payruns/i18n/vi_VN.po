@@ -781,7 +781,7 @@ msgstr "Tài chính phê duyệt"
 #: model:ir.model.fields.selection,name:pb_payruns.selection__hr_payslip_run__state__approval_pending
 #: model_terms:ir.ui.view,arch_db:pb_payruns.view_hr_payslip_run_kanban_pb
 msgid "Waiting for approval"
-msgstr "Đang chờ phê duyệt"
+msgstr "Chờ phê duyệt"
 
 #. module: pb_payruns
 #. odoo-javascript

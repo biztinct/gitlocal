@@ -294,3 +294,23 @@ msgstr "Đăng nhập và bảo mật"
 #: code:addons/pb_me_portal_website/models/res_company.py:0
 msgid "The employee website is not available."
 msgstr "Trang web nhân viên hiện không dùng được."
+
+#. module: pb_me_portal_website
+#: model_terms:ir.ui.view,arch_db:pb_me_portal_website.pbme_security_title
+msgid "Current password"
+msgstr "Mật khẩu hiện tại"
+
+#. module: pb_me_portal_website
+#: model_terms:ir.ui.view,arch_db:pb_me_portal_website.pbme_security_title
+msgid "New password"
+msgstr "Mật khẩu mới"
+
+#. module: pb_me_portal_website
+#: model_terms:ir.ui.view,arch_db:pb_me_portal_website.pbme_security_title
+msgid "Confirm new password"
+msgstr "Nhập lại mật khẩu mới"
+
+#. module: pb_me_portal_website
+#: model_terms:ir.ui.view,arch_db:pb_me_portal_website.pbme_security_title
+msgid "Sign out on all devices"
+msgstr "Đăng xuất trên mọi thiết bị"

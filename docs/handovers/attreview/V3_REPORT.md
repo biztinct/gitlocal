@@ -56,3 +56,26 @@ TestAttendanceFlow 07/08 fail. Server clone 23 Dec 13:08: four modules, 40 s, 0 
 Known and accepted: an afternoon work arrangement added after calculation shows the late row until recalculation.
 Still open: hours leave that starts AFTER the shift start does not move the start (day result counts lateness from
 the shift start; old behaviour) — fix before any client uses hourly leave.
+
+## V5 (26 Dec 2026): light month view, leave never late, extra-hours kinds
+
+Route Fable + Claude. Branch `attreview-v5` (joins `attreview-v5-leave`). Briefs/reports: `V5_SPEED_*`, `V5_LEAVE_*`.
+
+| Step | Who | Result |
+|---|---|---|
+| V5-A build: month answers light day records, `timesheet_days` on demand | Opus high | 450 staff month 7.29 MB → 1.21 MB; server 5.5 s → 2.1 s on a busy laptop (1.5 s target not shown) |
+| V5-A check | Opus high (new) | FAIL: drawer retry lost suggested times; extra lookup blocked the drawer. Scope by reading: no hole. Fixed by Fable, Node check passes |
+| V5-B build: leave after shift start is never late time (`leave_times`), extra-hours kinds show hours | Opus high | 151 people old vs new identical without such leave |
+| V5-B check | Opus high (new) | FAIL: float rounding at band edge (fixed by Fable, whole seconds). Notes: Close disagreed for clock-in before leave; signature blind to a leave stop |
+| V5-B round 2 | same builder | Close follows the saved day result on every part-day-leave day; leave stop in `signature()` |
+| Joined check | Opus high (new) | PASS WITH NOTES. 104 approved person-weeks row-identical; 400,000 engine cases 0 wrong. Note fixed by Fable: re-confirming unchanged minutes no longer releases a draft payslip |
+| Server clone | Fable | 3 modules upgraded in 28 s, 0 ERROR/CRITICAL, page and script 200, clone removed by hand |
+
+Open after V5:
+- Month speed on a real large site not measured (p0clone has no shift rows since November); measure on live after release.
+- No real-browser walk of the joined build (Chrome profile was locked); the save-from-drawer-in-month path ran in jsdom only.
+- Old behaviour, unchanged: leave approved after a week is approved shows the Close row as 0 "Changed"; pressing Confirm deletes the confirmed minutes (`late_entry.py`, zero-minutes branch).
+- A closed day with pre-existing leave between shift start and clock-in is stopped ("Leave changed after this day was closed") until reopened; live count of approved hourly leave on 26 Dec: 0 on five sites, 1 on p0clone.
+- Employee's own leave page (`pb_ess_workforce`) still words extra-hours kinds in days (module held with MOBILEAPP).
+- Today / My team / Timesheets late marks still count from the shift start.
+- Extra known base failures on a database with `pb_leave_setup`: `TestDayActions.test_17`, `TimesheetPacketCase.test_s02`.

@@ -227,6 +227,14 @@ class PbHiringAutomationRule(models.Model):
     last_run_at = fields.Datetime(string='Last ran', readonly=True, copy=False)
     name = fields.Char(string='Rule', compute='_compute_name')
 
+    def _todo_label(self):
+        # Only the two shipped suggestions have translations.
+        if self.todo_text == 'Name a buddy':
+            return _('Name a buddy')
+        if self.todo_text == 'Give them a first look':
+            return _('Give them a first look')
+        return self.todo_text
+
     @api.depends('event', 'stage_id', 'days', 'action', 'template_key', 'recipient',
                  'todo_text', 'target_stage_id', 'tag_id', 'delay_hours',
                  'department_ids', 'country_ids', 'custom_emails')
@@ -265,7 +273,7 @@ class PbHiringAutomationRule(models.Model):
         elif self.action == 'send_email':
             then = _('email %s', who)
         elif self.action == 'todo':
-            then = _('give %(who)s a to-do: “%(t)s”', who=who, t=self.todo_text or '…')
+            then = _('give %(who)s a to-do: “%(t)s”', who=who, t=self._todo_label() or '…')
         elif self.action == 'move_stage':
             then = _('move them to %s', self.target_stage_id.name or '…')
         elif self.action == 'tag':

@@ -2604,3 +2604,38 @@ msgstr "Coba lagi"
 #: code:addons/pb_learn/static/src/engine/runtime.js:0
 msgid "Try again"
 msgstr "Coba lagi"
+
+#. module: pb_learn
+#. odoo-javascript
+#: code:addons/pb_learn/static/src/engine/runtime.js:0
+msgid "First time on {screen}?"
+msgstr "Baru pertama kali membuka {screen}?"
+
+#. module: pb_learn
+#. odoo-javascript
+#: code:addons/pb_learn/static/src/engine/runtime.js:0
+msgid "Explain this screen"
+msgstr "Jelaskan halaman ini"
+
+#. module: pb_learn
+#. odoo-javascript
+#: code:addons/pb_learn/static/src/engine/runtime.js:0
+msgid "Ask PayAI"
+msgstr "Tanya PayAI"
+
+#. module: pb_learn
+#. odoo-javascript
+#: code:addons/pb_learn/static/src/engine/runtime.js:0
+msgid "PayAI: help for this screen. Press ? on any screen."
+msgstr "PayAI membantu Anda di halaman ini. Tekan ? di halaman mana pun."
+
+#. module: pb_learn
+#: model:pb.sidebar.item,name:pb_learn.item_learn_journey
+msgid "Help"
+msgstr "Bantuan"
+
+#. module: pb_learn
+#. odoo-javascript
+#: code:addons/pb_learn/static/src/engine/runtime.js:0
+msgid "First time on"
+msgstr "Baru pertama kali membuka"
