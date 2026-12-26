@@ -383,6 +383,13 @@ class TestTimePacks(TimePackCase, TransactionCase):
         with self.assertRaises(UserError) as caught:
             pack.clean(dict(caps, weekly_cap=169))
         self.assertEqual(caught.exception.time_box, dict(time=True, field='weekly_cap'))
+        for field, maximum in [('monthly_cap', 744), ('annual_cap', 8784), ('annual_cap_special', 8784)]:
+            self.assertEqual(pack.clean(dict(caps, **{field: maximum}))[field], maximum)
+            for invalid in (maximum + 1, 99999):
+                with self.assertRaises(UserError) as caught:
+                    pack.clean(dict(caps, **{field: invalid}))
+                self.assertEqual(caught.exception.time_box, dict(time=True, field=field))
+                self.assertIn(pack.choices(self.company)[field]['label'], str(caught.exception))
         self.round_trip(pack, caps, dict(caps, weekly_cap=169))
         self.assertTrue(pack.hidden(self.company, caps)['own'])
 
@@ -578,7 +585,9 @@ class TestTimePacks(TimePackCase, TransactionCase):
                 open_ended=True, hours=0, confirmed=True)) for c in ('worker', 'manager')]))
         policy.action_activate()
         for key, value, bad in self.rule_cases():
-            self.assertIn('more than one', self.pack(key).blocked(self.company, value))
+            blocked = self.pack(key).compare(self.company, value)
+            self.assertIn('more than one', blocked['blocked'])
+            self.assertNotIn(('', blocked['blocked']), blocked['before_lines'])
 
     def test_short_answers_and_history(self):
         self.week()
@@ -602,6 +611,25 @@ class TestTimePacks(TimePackCase, TransactionCase):
     def test_workforce_menu(self):
         pack = self.pack('wf_30')
         self.round_trip(pack, dict(on=not self.company.pb_workforce_workspace_enabled), dict(on='sometimes'))
+
+    def test_overtime_menu_upgrade_keeps_custom_titles(self):
+        from odoo.modules.module import get_module_path
+        keys = ('pb_hr_workforce.action_pb_ot_ceiling', 'pb_hr_workforce.menu_ot_ceiling_config')
+        if not all(self.env.ref(key, False) for key in keys):
+            self.skipTest('Overtime limits are optional.')
+        self.env['res.lang']._activate_lang('vi_VN')
+        path = Path(get_module_path('pb_hr_workforce')) / 'migrations/19.0.4.27.6/post-migrate.py'
+        spec = spec_from_file_location('overtime_menu_migration', path)
+        migration = module_from_spec(spec)
+        spec.loader.exec_module(migration)
+        for key in keys:
+            record = self.env.ref(key).with_context(lang='vi_VN')
+            record.update_field_translations('name', {'vi_VN': 'Mức trần làm thêm giờ'})
+            migration.migrate(self.env.cr, '19.0.4.27.5')
+            self.assertEqual(record.name, 'Giới hạn làm thêm giờ')
+            record.update_field_translations('name', {'vi_VN': 'Local title'})
+            migration.migrate(self.env.cr, '19.0.4.27.5')
+            self.assertEqual(record.name, 'Local title')
 
     def test_upgrade_only_replaces_old_stock_titles(self):
         for version in ('19.0.14.3.4', '19.0.14.3.5'):

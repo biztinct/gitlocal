@@ -184,7 +184,7 @@ class ClientAnswers(http.Controller):
         if row.state not in ('answered', 'talk'):
             return False
         question = row.question_id
-        pack = question._pack()
+        pack = row._answer_pack()
         if pack:
             value = pack.read_answer(row.value or {})
             added = pack.added_bands(row.value or {}, value, (row.guided_input or {}).get('auto_bands'))
@@ -317,7 +317,7 @@ class ClientAnswers(http.Controller):
                 lines=[('', request.env._('Done'))], edit_label=request.env._('View answer'),
                 href='/client-setup/answers?question=%s' % anchor.id))
         prior = answer.prior_answer_id if answer and answer.passed_by.id == request.env.uid else None
-        data['prior_text'] = current._summary(prior.value or {}) if prior else ''
+        data['prior_text'] = prior._answer_text() if prior else ''
         data['prior_files'] = prior.file_ids if prior else []
         if current and not data['live']:
             data.update(plan._read_status(person))
@@ -392,9 +392,7 @@ class ClientAnswers(http.Controller):
             candidates = [i for i in ids if i != current.id and progress[i]['status'] in (
                 'open', 'configured', 'changed', 'due')]
             payload = answer.value or {}
-            original = current._summary(payload)
-            if payload.get('rows') and current.shape != 'path':
-                original = current._row_summary(payload)
+            original = answer._answer_text(rows=payload.get('rows') and current.shape != 'path') if answer else ''
             data.update(info=info, events=plan._event_labels(), live_error=error, draft=draft or {},
                         next_open=next((i for i in candidates if ids.index(i) > at), candidates[0] if candidates else False),
                         original=original,
@@ -432,7 +430,7 @@ class ClientAnswers(http.Controller):
             return labels[answer.state]
         if question.adapter_key == 'approval_cover' and answer.state == 'answered':
             return request.env._('Answered')
-        words = question._summary(answer.value or {})
+        words = answer._answer_text()
         return words if words and len(words) <= 48 else request.env._('Answered')
 
     @http.route('/client-setup/answers/save', type='http', auth='user', methods=['POST'], sitemap=False)
@@ -467,10 +465,10 @@ class ClientAnswers(http.Controller):
                     view['suggestions'] = plan._pack_document_suggestions(q, person)
                     return self._response({'revision': row.revision, 'status': self._status(q, row),
                                            'state': row.state, 'pack_view': view,
-                                           'summary': q._summary(row.value) if row.state == 'answered' else '',
+                                           'summary': row._answer_text() if row.state == 'answered' else '',
                                            'summary_item': self._answer_summary(row, plan, person)})
                 return self._response({'revision': row.revision, 'gap': q._next_detail(row.value or {}), 'status': self._status(q, row), 'state': row.state,
-                                       'summary': (q._summary(row.value or {}) or q.name) if row.state in ('answered', 'talk') else '',
+                                       'summary': (row._answer_text() or q.name) if row.state in ('answered', 'talk') else '',
                                        'summary_item': self._answer_summary(row, plan, person), 'worked': plan._worked_example(q, {r.question_id.id: r for r in visible})})
         except AccessError:
             raise Forbidden() from None

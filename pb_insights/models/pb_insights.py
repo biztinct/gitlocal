@@ -1154,7 +1154,7 @@ class PbInsights(models.AbstractModel):
         'att_missing_checkout': ('missing_checkout', 'Missing check-out'),
         'att_late': ('late', 'Late arrival'),
         'att_early_leave': ('early_leave', 'Early leave'),
-        'ot_near_cap': (None, 'Near the overtime ceiling'),
+        'ot_near_cap': (None, 'Near the overtime limit'),
     }
 
     def _facets(self, rows, spec):
@@ -1260,16 +1260,16 @@ class PbInsights(models.AbstractModel):
         rows.sort(key=lambda r: -hours.get(r['id'], 0.0))
         return {
             'kind': 'ot_near_cap',
-            'title': _("Near the overtime ceiling"),
+            'title': _("Near the overtime limit"),
             'subtitle': _("Approved overtime %(a)s to %(b)s against a monthly "
-                          "ceiling of %(cap)s hours.",
+                          "limit of %(cap)s hours.",
                           a=pulse.get('date_from') or '',
                           b=pulse.get('date_to') or '', cap=cap or 0),
             'search_ph': _("Search name or department…"),
-            'empty': _("Nobody is near the monthly overtime ceiling."),
+            'empty': _("Nobody is near the monthly overtime limit."),
             'columns': [{'label': _("Employee"), 'wide': True},
                         {'label': _("Department")}, {'label': _("Approved")},
-                        {'label': _("Of ceiling")}],
+                        {'label': _("Of limit")}],
             'facets': self._facets(rows, [('department', _("Department")),
                                           ('band', _("Band"))]),
             'rows': rows, 'total': len(rows), 'shown': len(rows), 'overflow': 0,
@@ -1299,7 +1299,7 @@ class PbInsights(models.AbstractModel):
         ]
         if kind == 'ot_near_cap':
             pulse = self.sudo()._safe(self._pulse_ot, None) or {}
-            facts.append({'label': _("Monthly ceiling"),
+            facts.append({'label': _("Monthly limit"),
                           'value': '%s h' % (pulse.get('cap') or 0)})
         return {
             'id': su.id,

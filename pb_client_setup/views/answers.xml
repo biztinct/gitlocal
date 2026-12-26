@@ -294,7 +294,7 @@
                 </article>
 
                 <details t-att-open="bool(found or clarification or current.shape == 'words' or value.get('choice') == 'other')" data-assist="">
-                  <summary t-if="local_pay">Save details only</summary>
+                  <summary t-if="local_pay">Add details</summary>
                   <summary t-else="">Check with PayAI</summary>
                   <label>Add details or answer a follow-up
                     <textarea rows="2" maxlength="12000" data-clarification="" t-out="clarification"/>

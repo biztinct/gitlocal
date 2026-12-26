@@ -37,16 +37,25 @@ def local_pay_answer(question):
 # Only date phrases may leave the payday editor. Free descriptions and files
 # stay with the team, even if the sender includes an unknown name or bank ID.
 _PAYDAY_WORDS = frozenset((
-    'we pay on a the fixed day last working second of month each every payday is paid are people staff '
-    'ngày trả lương cố định làm việc cuối tháng vào hàng thứ hai áp chót '
+    'we pay on a the fixed day last working second of month each every payday is paid monthly '
+    'ngày trả lương cố định làm việc cuối cùng của tháng vào hàng thứ hai áp chót '
     'tanggal gajian gaji dibayar pada setiap bulan hari kerja terakhir kedua tetap'
 ).split())
 
 
 def _payday_phrase(words):
-    parts = words.casefold().strip().rstrip('.').split()
+    parts = words.casefold().strip().rstrip('.').replace(',', ' ').split()
     numbers = [part for part in parts if part not in _PAYDAY_WORDS]
-    return bool(parts) and (not numbers or len(numbers) == 1 and numbers[0] in {str(n) for n in range(1, 32)})
+    if not numbers:
+        return bool(parts)
+    if len(numbers) != 1:
+        return False
+    match = re.fullmatch(r'([1-9]|[12][0-9]|3[01])(st|nd|rd|th)?', numbers[0])
+    if not match or not match[2]:
+        return bool(match)
+    day = int(match[1])
+    suffix = 'th' if 11 <= day <= 13 else {1: 'st', 2: 'nd', 3: 'rd'}.get(day % 10, 'th')
+    return match[2] == suffix
 
 
 class Config(models.Model):
@@ -157,16 +166,23 @@ class ReadService(models.Model):
                 records['s%s' % entry.id] = (entry, entry.kind, entry.revision)
         for item in self._topic_files(person):
             topic = item.answer_id.question_id
-            if topic.adapter_key in _LOCAL_ANSWERS or local_pay_answer(topic):
+            if local_pay_answer(topic):
+                if not lookup:
+                    continue
+            elif topic.adapter_key in _LOCAL_ANSWERS:
                 continue
             if not question or item.answer_id.question_id == question:
                 records['f%s' % item.id] = (item, 'files', item.answer_id.revision)
         questions = question or self._question_scope(person)
         words = questions if question or lookup else questions.filtered(lambda q: q.bank_key == 'IN-16')
         for answer in self.env['pb.cs.answer'].search([('plan_id', '=', self.id), ('question_id', 'in', words.ids),
-                                                       ('state', 'in', ['answered', 'talk'] if question or lookup else ['answered'])]):
-            if (answer.question_id.adapter_key not in _LOCAL_ANSWERS
-                    and not local_pay_answer(answer.question_id) and answer._explanation()):
+                                                       ('state', 'in', ['answered', 'talk', 'open'] if lookup else
+                                                        ['answered', 'talk'] if question else ['answered'])]):
+            # A lookup only checks the evidence revision. Never prepare pay text for a prompt.
+            if lookup and local_pay_answer(answer.question_id):
+                records['w%s' % answer.id] = (answer, 'own', answer.revision)
+            elif (answer.state != 'open' and answer.question_id.adapter_key not in _LOCAL_ANSWERS
+                  and not local_pay_answer(answer.question_id) and answer._explanation()):
                 records['w%s' % answer.id] = (answer, 'own', answer.revision)
         return records
 

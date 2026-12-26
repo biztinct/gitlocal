@@ -657,7 +657,10 @@ class OvertimeLimits(CompanyValues):
         labels = dict(daily_cap=_('Hours a day'), weekly_cap=_('Hours a week'),
                       biweekly_cap=_('Hours in two weeks'), monthly_cap=_('Hours a month'),
                       annual_cap=_('Hours a year'), annual_cap_special=_('Hours a year for special sectors'))
-        return {k: _number(labels.get(k, k.replace('_', ' ').capitalize()), (0, OT_MAX.get(k))) for k in self.fields}
+        # Allow a 31-day month and a leap year, even when planning ahead.
+        limits = dict(monthly_cap=31 * 24, annual_cap=366 * 24, annual_cap_special=366 * 24)
+        limits.update(OT_MAX)
+        return {key: _number(labels[key], (0, limits[key])) for key in self.fields}
 
     def can_open(self, company, payload=None):
         return 'pb.ot.ceiling' in self.env and self._has_access(self.env['pb.ot.ceiling'], 'read')

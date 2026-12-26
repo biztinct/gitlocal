@@ -96,7 +96,10 @@ class QuestionEditor(models.Model):
             keys = {col['key'] for col in self.with_context(lang='en_US')._columns()}
         clean = []
         for index, row in enumerate(rows):
-            if not isinstance(row, dict) or set(row) - keys:
+            if not isinstance(row, dict):
+                raise bad
+            if set(row) - keys:
+                self._check_retired_columns(row, index)
                 raise bad
             item = {key: text(val, 1500) for key, val in row.items()}
             self._check_account_nickname(item.get('0', ''), index)
@@ -108,6 +111,21 @@ class QuestionEditor(models.Model):
             if any(row.get('outcome') not in dict(LATE) or row.get('who') not in self._audiences() for row in clean):
                 raise bad
         return {'rows': clean} if clean else {}
+
+    def _check_retired_columns(self, row, index):
+        from ..question_wording import stock_wording
+        from .time_packs import _row_error
+        key = 'q_' + self.bank_key.lower().replace('-', '_')
+        hints = stock_wording().get(key, {}).get('answer_hint', {})
+        if not hints:
+            return
+        current = len(self.with_context(lang='en_US')._columns())
+        for hint in hints.get(self.env.lang, hints.get('en_US', []))[:-1]:
+            for pos, label in enumerate(hint.splitlines()):
+                if pos >= current and str(pos) in row:
+                    raise _row_error(index, str(pos), self.env._(
+                        'The column “%(column)s” is no longer used. Reopen this question and check the row.',
+                        column=label))
 
     def _check_account_nickname(self, text, index=0):
         if self.bank_key == 'PY-16' and any(ch.isdigit() for ch in text):
@@ -176,7 +194,7 @@ class QuestionEditor(models.Model):
             columns = self._columns()
             keys = {col['key'] for col in columns}
             if (self.bank_key in ('WF-03', 'WF-09', 'WF-11', 'WF-17', 'WF-26', 'NS-06', 'OP-13',
-                                   'AT-06', 'PY-03', 'PY-04', 'PY-16', 'PY-19', 'PY-27')
+                                   'PY-03', 'PY-19')
                     or any(k.isdecimal() and k not in keys for row in rows for k in row)):
                 return ' · '.join(', '.join(str(row[k]) for k in sorted(row, key=lambda k: (len(k), k))
                                              if k.isdecimal() and row[k]) for row in rows)

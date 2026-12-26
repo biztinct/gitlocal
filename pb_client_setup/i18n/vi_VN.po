@@ -7725,16 +7725,6 @@ msgstr ""
 "Chưa có mục nào. Các yêu cầu chưa có cài đặt phù hợp sẽ được liệt kê ở đây."
 
 #. module: pb_client_setup
-#. odoo-javascript
-#: model:ir.actions.client,name:pb_client_setup.action_review
-#: model_terms:ir.ui.view,arch_db:pb_client_setup.answers
-#: code:addons/pb_client_setup/static/src/plan.xml:0
-#: model_terms:ir.ui.view,arch_db:pb_client_setup.requirements
-#: model_terms:ir.ui.view,arch_db:pb_client_setup.checks
-msgid "Into the system"
-msgstr "Đưa vào hệ thống"
-
-#. module: pb_client_setup
 #. odoo-python
 #: code:addons/pb_client_setup/models/review.py:0
 msgid "Step"
@@ -25073,6 +25063,7 @@ msgstr "Chọn một chế độ lương của công ty này."
 #. module: pb_client_setup
 #. odoo-python
 #: code:addons/pb_client_setup/models/review.py:0
+#: code:addons/pb_client_setup/models/pay_rows.py:0
 msgid "Normal days"
 msgstr "Ngày công bình thường"
 
@@ -25081,3 +25072,33 @@ msgstr "Ngày công bình thường"
 #: code:addons/pb_client_setup/models/review.py:0
 msgid "Tax year start"
 msgstr "Tháng bắt đầu năm tính thuế"
+
+#. module: pb_client_setup
+#: model:ir.actions.client,name:pb_client_setup.action_review
+msgid "Settings review"
+msgstr "Xem lại cài đặt"
+
+#. module: pb_client_setup
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.answers
+msgid "Add details"
+msgstr "Thêm chi tiết"
+
+#. module: pb_client_setup
+#: models/question_editor.py
+msgid "The column “%(column)s” is no longer used. Reopen this question and check the row."
+msgstr "Cột “%(column)s” không còn được sử dụng. Hãy mở lại câu hỏi này và kiểm tra dòng đó."
+
+#. module: pb_client_setup
+#: models/packs.py
+msgid "You cannot undo this change because the saved pay scheme is no longer available."
+msgstr "Bạn không thể hoàn tác thay đổi này vì chế độ lương đã lưu không còn khả dụng."
+
+#. module: pb_client_setup
+#: models/packs.py
+msgid "You cannot undo this change because the saved pay scheme is no longer a draft."
+msgstr "Bạn không thể hoàn tác thay đổi này vì chế độ lương đã lưu không còn là bản nháp."
+
+#. module: pb_client_setup
+#: models/packs.py
+msgid "You cannot undo this change because the saved pay scheme has payslips."
+msgstr "Bạn không thể hoàn tác thay đổi này vì chế độ lương đã lưu đã có phiếu lương."

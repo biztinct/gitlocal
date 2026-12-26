@@ -382,3 +382,52 @@ msgstr "baris lainnya ada di tabel."
 #: code:addons/pb_insights/static/src/xml/module_insights.xml:0
 msgid "Explore"
 msgstr "Lihat detail"
+
+#. module: pb_insights
+#. odoo-javascript
+#: code:addons/pb_insights/static/src/js/insights.js:0
+msgid "Show employees near their overtime limit"
+msgstr "Tampilkan karyawan yang mendekati batas lembur"
+
+#. module: pb_insights
+#. odoo-javascript
+#: code:addons/pb_insights/static/src/js/insights.js:0
+msgid "%s employee(s) at 90%% of the %s monthly limit"
+msgstr "%s karyawan mencapai 90%% dari batas %s per bulan"
+
+#. module: pb_insights
+#. odoo-javascript
+#: code:addons/pb_insights/static/src/js/insights.js:0
+msgid "above the overtime limit on %s request(s)"
+msgstr "melebihi batas lembur pada %s pengajuan"
+
+#. module: pb_insights
+#. odoo-javascript
+#: code:addons/pb_insights/static/src/xml/insights.xml:0
+msgid "Open requests above the overtime limit"
+msgstr "Buka pengajuan yang melebihi batas lembur"
+
+#. module: pb_insights
+#: models/pb_insights.py
+msgid "Approved overtime %(a)s to %(b)s against a monthly limit of %(cap)s hours."
+msgstr "Lembur yang disetujui dari %(a)s hingga %(b)s dibandingkan dengan batas %(cap)s jam per bulan."
+
+#. module: pb_insights
+#: models/pb_insights.py
+msgid "Monthly limit"
+msgstr "Batas bulanan"
+
+#. module: pb_insights
+#: models/pb_insights.py
+msgid "Of limit"
+msgstr "Dari batas"
+
+#. module: pb_insights
+#: models/pb_insights.py
+msgid "Nobody is near the monthly overtime limit."
+msgstr "Belum ada yang mendekati batas lembur bulanan."
+
+#. module: pb_insights
+#: models/pb_insights.py
+msgid "Near the overtime limit"
+msgstr "Mendekati batas lembur"

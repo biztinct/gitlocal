@@ -703,7 +703,7 @@ export function timeControl(target, step, initial, labels, markControl) {
             card = find(`[data-time-step="${box.field}"]`) || find('[data-time-step="rules"]');
             if (!card && all("[data-time-step]").length === 1) card = find("[data-time-step]");
         }
-        const target = box.time ? card?.querySelector('[aria-invalid="true"]:not([aria-errormessage])') || card?.querySelector(`[data-box="${box.field}"]`) ||
+        const target = box.time ? card?.querySelector('[aria-invalid="true"]:not([aria-errormessage])') || card?.querySelector(`[data-box="${box.field}"], [data-key="${box.field}"]`) ||
             card?.querySelector("input:invalid,select:invalid,textarea:invalid,input,select,textarea") :
             card?.querySelector(`[data-approval-field="${box.field}"]`);
         if (!target) return false;

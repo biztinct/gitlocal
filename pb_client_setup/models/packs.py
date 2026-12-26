@@ -316,6 +316,19 @@ class Pack(SettingAdapter):
     def equal(self, a, b):
         return a is not None and b is not None and a == b
 
+    def comparison_value(self, stored):
+        # Convert old workbook cells and choices only. A structured revision
+        # may refer to archived records and must never be validated again.
+        legacy = ('choice' in stored or ('rows' in stored and 'rows' not in self.fields)
+                  or any(isinstance(row, dict) and ('0' in row or (self.name == 'shifts' and 'break' in row))
+                         for row in stored.get('rows') or []))
+        if legacy:
+            try:
+                return self.from_answer(stored)
+            except UserError:
+                pass
+        return stored
+
     def prefill(self, company):
         return {}
 
@@ -344,8 +357,11 @@ class Pack(SettingAdapter):
     def compare(self, company, payload):
         reason = self.blocked(company, payload)
         before = self.current(company, payload) if self.model in self.env else None
-        return dict(before=before, before_lines=self.lines(before, company) if before is not None
-                    else self.unreadable(company, payload),
+        lines = self.lines(before, company) if before is not None else self.unreadable(company, payload)
+        # The review already shows the blocking message below the comparison.
+        if reason and lines == [('', reason)]:
+            lines = []
+        return dict(before=before, before_lines=lines,
                     after_lines=self.lines(payload, company) + self.extra_lines(company, payload),
                     blocked=reason, already=self.equal(before, payload))
 
@@ -420,7 +436,20 @@ class TimeChecks:
         return self._save(value)
 
 
-class SchemeCalendar(TimeChecks, Pack):
+class SchemeHistory:
+    # Only bind the per-request presenter for a saved revision. Drafts and
+    # replacement answers always start with a new instance.
+    saved_records = None
+    saved_schemes = ()
+
+    def bind_history(self, requirement):
+        if requirement.decision == 'updated':
+            self.saved_records = requirement.records or []
+            self.saved_schemes = (requirement.before or {}).get('schemes', [])
+        return self
+
+
+class SchemeCalendar(SchemeHistory, TimeChecks, Pack):
     """One draft, with independent snapshots for the two calendar answers."""
     model = 'pb.blueprint.studio'
     ref = 'guided_setup'
@@ -441,13 +470,29 @@ class SchemeCalendar(TimeChecks, Pack):
                         workbook=_('We left out the payday answer because pay set-up has not started.'))
         return False
 
+    def scheme_snapshot(self, company, payload):
+        scheme = self._schemes(company)
+        return [dict(id=scheme.config_id.id, name=scheme.config_id.name, blueprint=scheme.id)]
+
     def _schemes(self, company):
-        return self.env['pb.formula.blueprint'].sudo().search([
-            ('company_id', '=', company.id), ('config_id.state', '=', 'draft')], limit=2)
+        domain = [('company_id', '=', company.id)]
+        if self.saved_records is None:
+            domain.append(('config_id.state', '=', 'draft'))
+        else:
+            domain.append(('id', 'in', self.saved_records))
+            if self.saved_schemes:
+                saved = self.saved_schemes[0]
+                domain.extend([('config_id', '=', saved['id']), ('id', '=', saved['blueprint'])])
+        return self.env['pb.formula.blueprint'].sudo().search(domain, limit=2)
+
+    def undo_issue(self, company, snapshot):
+        return self.blocked(company)
 
     def link(self):
         link = super().link()
-        if self.can_open(self.env.company):
+        if self.saved_records is not None and self.blocked(self.env.company):
+            link['action'] = False
+        elif self.can_open(self.env.company):
             schemes = self._schemes(self.env.company)
             if len(schemes) == 1:
                 link['context'] = dict(config_id=schemes.config_id.id, mode='edit', step='rules', rules_tab='calendar')
@@ -458,11 +503,21 @@ class SchemeCalendar(TimeChecks, Pack):
         if reason:
             return reason
         schemes = self._schemes(company)
+        if self.saved_records is not None:
+            if len(schemes) != 1:
+                return _('You cannot undo this change because the saved pay scheme is no longer available.')
+            if schemes.config_id.state != 'draft':
+                return _('You cannot undo this change because the saved pay scheme is no longer a draft.')
         if not schemes:
             return self._blocked_at(_('There is no draft pay scheme.'))
-        if len(schemes) > 1:
+        if len(schemes) > 1 or (self.saved_records is not None and
+                self.env['pb.formula.blueprint'].sudo().search_count([
+                    ('company_id', '=', company.id), ('config_id.state', '=', 'draft'),
+                    ('id', '!=', schemes.id)], limit=1)):
             return self._blocked_at(_('There is more than one draft pay scheme. Keep just one draft.'))
         if self.env[self.model].sudo()._has_payslips(schemes.config_id):
+            if self.saved_records is not None:
+                return _('You cannot undo this change because the saved pay scheme has payslips.')
             return self._blocked_at(_('This scheme already has payslips. Choose a draft without payslips.'))
         return False
 
@@ -520,8 +575,13 @@ class SchemeCalendar(TimeChecks, Pack):
 
     def scheme_lines(self, company):
         schemes = self._schemes(company) if self.model in self.env else None
-        if schemes and len(schemes) == 1 and (self.env.su or self.can_open(company)):
-            return [(_('Pay scheme'), schemes.config_id.name)]
+        if self.env.su or self.can_open(company):
+            if self.saved_schemes:
+                return [(_('Pay scheme'), self.saved_schemes[0]['name'])]
+            if schemes and len(schemes) == 1:
+                return [(_('Pay scheme'), schemes.config_id.name)]
+            if self.saved_records is not None:
+                return [(_('Pay scheme'), _('Earlier pay scheme'))]
         return []
 
     def client_steps(self, payload):

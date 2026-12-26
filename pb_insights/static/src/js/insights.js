@@ -267,13 +267,16 @@ export class PbInsights extends Component {
     }
     // the type label itself comes from the server (already translated there)
     otTypeLabel(row) { return `${this.hours(row.hours)} ${row.label}`; }
+    get overtimeLimitHint() {
+        return _t("Show employees near their overtime limit");
+    }
     get otCeilingLabel() {
         const ot = this.pulse.ot || {};
-        return _t("%s employee(s) at 90%% of the %s monthly ceiling",
+        return _t("%s employee(s) at 90%% of the %s monthly limit",
                   ot.near_cap || 0, this.hours(ot.cap));
     }
     get bonusLabel() {
-        return _t("over the ceiling on %s request(s)", (this.pulse.bonus || {}).requests || 0);
+        return _t("above the overtime limit on %s request(s)", (this.pulse.bonus || {}).requests || 0);
     }
     snapEmployeesLabel(snap) { return _t("%s employees", this.num(snap.employees)); }
     snapAlertsLabel(snap) { return _t("%s alert(s)", snap.anomalies); }

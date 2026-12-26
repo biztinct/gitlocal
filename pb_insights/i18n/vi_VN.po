@@ -37,13 +37,6 @@ msgstr "%s về sớm"
 #. module: pb_insights
 #. odoo-javascript
 #: code:addons/pb_insights/static/src/js/insights.js:0
-#: code:addons/pb_insights/static/src/js/insights.js:253
-msgid "%s employee(s) at 90%% of the %s monthly ceiling"
-msgstr "%s nhân viên ở mức 90%% trần hàng tháng của %s"
-
-#. module: pb_insights
-#. odoo-javascript
-#: code:addons/pb_insights/static/src/js/insights.js:0
 #: code:addons/pb_insights/static/src/js/insights.js:259
 msgid "%s employees"
 msgstr "%s nhân viên"
@@ -121,13 +114,6 @@ msgstr "Ảnh chụp phân tích"
 #: code:addons/pb_insights/models/pb_insights.py:0
 msgid "Approved"
 msgstr "Đã phê duyệt"
-
-#. module: pb_insights
-#. odoo-python
-#: code:addons/pb_insights/models/pb_insights.py:0
-msgid "Approved overtime %(a)s to %(b)s against a monthly ceiling of %(cap)s hours."
-msgstr ""
-"Đã phê duyệt làm thêm giờ từ %(a)s đến %(b)s với mức trần hàng tháng là %(cap)s giờ."
 
 #. module: pb_insights
 #. odoo-javascript
@@ -393,20 +379,8 @@ msgstr "So sánh theo tháng, gồm mọi đợt lương trong tháng"
 #. module: pb_insights
 #. odoo-python
 #: code:addons/pb_insights/models/pb_insights.py:0
-msgid "Monthly ceiling"
-msgstr "Trần hàng tháng"
-
-#. module: pb_insights
-#. odoo-python
-#: code:addons/pb_insights/models/pb_insights.py:0
 msgid "Near the cap"
 msgstr "Gần nắp"
-
-#. module: pb_insights
-#. odoo-python
-#: code:addons/pb_insights/models/pb_insights.py:0
-msgid "Near the overtime ceiling"
-msgstr "Gần mức trần làm thêm giờ"
 
 #. module: pb_insights
 #. odoo-javascript
@@ -461,18 +435,6 @@ msgid "No statutory components on the latest run."
 msgstr "Đợt lương gần nhất không có khoản đóng bắt buộc."
 
 #. module: pb_insights
-#. odoo-python
-#: code:addons/pb_insights/models/pb_insights.py:0
-msgid "Nobody is near the monthly overtime ceiling."
-msgstr "Không ai ở gần mức trần làm thêm giờ hàng tháng."
-
-#. module: pb_insights
-#. odoo-python
-#: code:addons/pb_insights/models/pb_insights.py:0
-msgid "Of ceiling"
-msgstr "Trần nhà"
-
-#. module: pb_insights
 #. odoo-javascript
 #: code:addons/pb_insights/static/src/xml/insights.xml:0
 msgid "Open approved overtime for this month"
@@ -489,12 +451,6 @@ msgstr "Mở kỳ lương"
 #: code:addons/pb_insights/static/src/xml/insights.xml:0
 msgid "Open the approval queue"
 msgstr "Mở hàng đợi phê duyệt"
-
-#. module: pb_insights
-#. odoo-javascript
-#: code:addons/pb_insights/static/src/xml/insights.xml:0
-msgid "Open the requests that overflowed the ceiling"
-msgstr "Mở các yêu cầu tràn trần"
 
 #. module: pb_insights
 #. odoo-python
@@ -720,13 +676,6 @@ msgstr "14 ngày tới"
 #: code:addons/pb_insights/static/src/js/insights.js:247
 msgid "out today · %s awaiting approval"
 msgstr "nghỉ hôm nay · %s chờ duyệt"
-
-#. module: pb_insights
-#. odoo-javascript
-#: code:addons/pb_insights/static/src/js/insights.js:0
-#: code:addons/pb_insights/static/src/js/insights.js:257
-msgid "over the ceiling on %s request(s)"
-msgstr "vượt trần ở %s đề nghị"
 
 #. module: pb_insights
 #. odoo-javascript
@@ -1528,3 +1477,52 @@ msgstr "Sẵn sàng phê duyệt"
 #: code:addons/pb_insights/models/pb_insights.py:0
 msgid "Exported"
 msgstr "Đã xuất"
+
+#. module: pb_insights
+#. odoo-javascript
+#: code:addons/pb_insights/static/src/js/insights.js:0
+msgid "Show employees near their overtime limit"
+msgstr "Hiện nhân viên sắp đạt giới hạn làm thêm giờ"
+
+#. module: pb_insights
+#. odoo-javascript
+#: code:addons/pb_insights/static/src/js/insights.js:0
+msgid "%s employee(s) at 90%% of the %s monthly limit"
+msgstr "%s nhân viên đạt 90%% giới hạn %s mỗi tháng"
+
+#. module: pb_insights
+#. odoo-javascript
+#: code:addons/pb_insights/static/src/js/insights.js:0
+msgid "above the overtime limit on %s request(s)"
+msgstr "vượt giới hạn làm thêm giờ trong %s đơn"
+
+#. module: pb_insights
+#. odoo-javascript
+#: code:addons/pb_insights/static/src/xml/insights.xml:0
+msgid "Open requests above the overtime limit"
+msgstr "Mở các đơn vượt giới hạn làm thêm giờ"
+
+#. module: pb_insights
+#: models/pb_insights.py
+msgid "Approved overtime %(a)s to %(b)s against a monthly limit of %(cap)s hours."
+msgstr "Giờ làm thêm đã duyệt từ %(a)s đến %(b)s so với giới hạn %(cap)s giờ mỗi tháng."
+
+#. module: pb_insights
+#: models/pb_insights.py
+msgid "Monthly limit"
+msgstr "Giới hạn tháng"
+
+#. module: pb_insights
+#: models/pb_insights.py
+msgid "Of limit"
+msgstr "So với giới hạn"
+
+#. module: pb_insights
+#: models/pb_insights.py
+msgid "Nobody is near the monthly overtime limit."
+msgstr "Chưa ai sắp đạt giới hạn làm thêm giờ trong tháng."
+
+#. module: pb_insights
+#: models/pb_insights.py
+msgid "Near the overtime limit"
+msgstr "Sắp đạt giới hạn làm thêm giờ"

@@ -127,7 +127,7 @@ class Document(models.Model):
                 kind = 'set'
             own = q.bank_key == 'IN-16'
             value = answer.value or {}
-            quote = value.get('words') or q._row_summary(value)
+            quote = value.get('words') or answer._answer_text(rows=True)
             if answer.file_ids:
                 quote = '\n'.join(filter(None, [quote, ', '.join(answer.file_ids.mapped('name'))]))
             target = row['link']

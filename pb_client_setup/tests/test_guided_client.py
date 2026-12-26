@@ -312,6 +312,27 @@ class TestGuidedClient(HttpCase):
         self.assertEqual(view['value']['scope'], 'all')
         self.assertEqual(view['value']['long_days'], 5)
 
+    def test_payday_phrases_and_private_text(self):
+        from ..models.reading import _payday_phrase
+        self.open_question()
+        service = type(self.env['pb.cs.plan'])
+        config = self.env['payroll.ai.config'].create({
+            'company_id': self.plan.company_id.id, 'provider_type': 'ollama',
+            'purpose': 'client_setup', 'is_active': True})
+        for words in ('We pay on the 25th', 'We pay on the 25th of each month', 'Pay monthly on the 25th',
+                      'Last working day, every month', 'trả lương vào ngày làm việc cuối cùng của tháng',
+                      'on the 1st', 'on the 22nd', 'on the 23rd', 'on the 11th'):
+            self.assertTrue(_payday_phrase(words), words)
+        for words in ('5 people are paid each month', 'on the 21th', 'on the 32nd', 'Pay on 5, 25',
+                      'Pay Alex on the 25th', 'Pay on 25, account 123456'):
+            self.assertFalse(_payday_phrase(words), words)
+        words = 'We pay on the 25th'
+        value = dict(rule='fixed', day=25)
+        with patch.object(service, '_connection', return_value=config), patch.object(
+                service, '_request_reading', return_value=self.proposal(words, value)):
+            view = self.change('pack_read', words=words)
+        self.assertEqual(view['value'], value)
+
     def test_typed_correction_and_failed_read_stay_on_edit(self):
         self.open_question()
         self.change('pack_submit', changes={'rule': 'fixed'})

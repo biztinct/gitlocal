@@ -10,7 +10,7 @@ from odoo import api, fields, models
 from odoo.exceptions import AccessError, UserError
 from odoo.tools import format_datetime
 
-from .packs import Pack, RuleSetPack, SchemeCalendar, TimeChecks, _text
+from .packs import Pack, RuleSetPack, SchemeCalendar, SchemeHistory, TimeChecks, _text
 from .pay_rows import PayTable
 from .question_editor import APPROVERS, LATE
 from .roster_packs import RosterTable
@@ -515,15 +515,24 @@ class Review(models.Model):
             if (prior and not isinstance(adapter, Pack) and requirement.decision != 'rejected'
                     and prior.fingerprint == self._fingerprint(answer, payload)):
                 requirement = prior
+            if isinstance(adapter, SchemeHistory):
+                adapter.bind_history(requirement)
             status = self._review_kind(answer, requirement, adapter, payload)
             if answer.id in proposed and status == 'set' and not requirement.decision:
                 status = 'draft'
             submitted = []
-            if isinstance(adapter, TimeAnswer) and adapter.review_access(self.env.company):
+            if isinstance(adapter, SchemeCalendar) and requirement.decision == 'updated' and self.env.user.share:
+                # A client can see the scheme recorded on this scoped answer,
+                # without gaining payroll access or a settings link.
+                sentence = adapter_for(plan.env, q).bind_history(requirement).preview(payload)
+            elif isinstance(adapter, TimeAnswer) and adapter.review_access(self.env.company):
                 # The plan already permits the reviewer to see the client's
                 # answer. Do not load a comparison or any resolved identities.
                 try:
-                    submitted = adapter_for(plan.env, q).submitted_lines(answer.value or {}, plan.company_id)
+                    presenter = adapter_for(plan.env, q)
+                    if isinstance(presenter, SchemeHistory):
+                        presenter.bind_history(requirement)
+                    submitted = presenter.submitted_lines(answer.value or {}, plan.company_id)
                 except (UserError, KeyError, TypeError, ValueError, AttributeError):
                     submitted = []
                 sentence = _text(submitted) or adapter.previous_text(answer.value or {}) or q.name
@@ -953,8 +962,11 @@ class Review(models.Model):
     def _record_match(self, answer, requirement, pack, payload):
         # Check uses the same target IDs as a real save. No settings write,
         # fabricated source or undo snapshot for an existing rule.
+        snapshot = {'already': True}
+        if isinstance(pack, SchemeHistory):
+            snapshot['schemes'] = pack.scheme_snapshot(self.env.company, payload)
         return self._save_review(answer, requirement, {
-            'decision': 'updated', 'before': {'already': True}, 'reviewed': payload,
+            'decision': 'updated', 'before': snapshot, 'reviewed': payload,
             'records': pack.target_ids(self.env.company, payload),
             'fingerprint': self._fingerprint(answer, payload), 'problem': False})
 
@@ -980,6 +992,8 @@ class Review(models.Model):
         records = pack.apply(payload, company, snapshot=snapshot)
         actual = pack.verify(company, payload, payload)
         snapshot['saved_hidden'] = pack.hidden(company, payload)
+        if isinstance(pack, SchemeHistory):
+            snapshot['schemes'] = pack.scheme_snapshot(company, actual)
         saved = self._save_review(answer, requirement, {
             'decision': 'updated', 'before': snapshot, 'reviewed': actual,
             'records': records, 'fingerprint': self._fingerprint(answer, actual), 'problem': False})
@@ -990,6 +1004,8 @@ class Review(models.Model):
         company = self.env.company
         saved = requirement.reviewed
         snapshot = requirement.before or {}
+        if isinstance(pack, SchemeHistory):
+            pack.bind_history(requirement)
         before = snapshot.get('value')
         issue = pack.undo_issue(company, snapshot)
         if issue:

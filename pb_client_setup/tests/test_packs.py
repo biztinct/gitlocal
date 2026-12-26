@@ -1209,7 +1209,8 @@ class TestQuestionPacks(TransactionCase):
             for name in ('payday', 'late', 'leave_approval'):
                 row = rows[name]
                 self.assertTrue(row['blocked'], row)
-                self.assertEqual(row['before_lines'], [('', row['blocked'])])
+                self.assertEqual(row['issue'], row['blocked'])
+                self.assertNotIn(('', row['blocked']), row['before_lines'])
             self.assertIn('no draft pay scheme', rows['payday']['blocked'])
             self.assertIn('more than one set of rules', rows['late']['blocked'])
             self.assertIn(self.env.ref('pb_approval_config.action_pb_approval_matrix').name, rows['leave_approval']['blocked'])

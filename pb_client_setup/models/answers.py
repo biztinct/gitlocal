@@ -27,11 +27,27 @@ class SetupAnswer(models.Model):
             ('plan_id', '=', self.plan_id.id), ('subject', '=', 'guided-request-%s' % self.id),
             ('dropped', '=', False), ('quote', '=', self.clarification or '')]))
 
+    def _answer_pack(self):
+        from .packs import SchemeHistory
+        pack = self.question_id._pack()
+        if isinstance(pack, SchemeHistory) and self.state == 'answered':
+            pack.bind_history(self.env['pb.cs.requirement'].search([
+                ('answer_id', '=', self.id), ('revision', '=', self.revision)], limit=1))
+        return pack
+
+    def _answer_text(self, rows=False):
+        from .packs import SchemeHistory
+        pack = self._answer_pack()
+        value = self.value or {}
+        if isinstance(pack, SchemeHistory) and value:
+            return pack.preview(value)
+        return self.question_id._row_summary(value) if rows else self.question_id._summary(value)
+
     def _explanation(self):
         self.ensure_one()
         value = self.value or {}
         q = self.question_id
-        words = value.get('words') if q.shape == 'words' or value.get('choice') == 'other' else q._row_summary(value)
+        words = value.get('words') if q.shape == 'words' or value.get('choice') == 'other' else self._answer_text(rows=True)
         if q.editor in ('late', 'shifts') and value.get('rows'):
             from .setting_adapters import adapter_for
             adapter = adapter_for(self.env, q)
@@ -271,6 +287,8 @@ class SetupAnswers(models.Model):
         readonly = self._saved_week_readonly(answer)
         edit = self._pack_pending_edit(answer) if include_edit and confirmed and not readonly else False
         source = edit or answer
+        if confirmed and not edit:
+            pack = answer._answer_pack()
         value = pack.read_answer(source.value or {})
         company = self.company_id
         historical_cover = confirmed and not edit and pack.name == 'approval_cover'
@@ -526,7 +544,7 @@ class SetupAnswers(models.Model):
         else:
             if edit and (not clarification or clarification == answer.clarification):
                 # Compare against the stored revision. Its records may now be archived.
-                previous = answer.value
+                previous = pack.comparison_value(answer.value or {})
                 if pack.equal(pack.clean(value), previous):
                     edit.unlink()
                     return answer
@@ -633,7 +651,7 @@ class SetupAnswers(models.Model):
     def _worked_example(self, question, by_question):
         if question.editor not in ('shifts', 'late'):
             answer = by_question.get(question.id)
-            text = question._summary(answer.value or {}) if answer else ''
+            text = answer._answer_text() if answer else ''
             title = self.env._('How it will run') if question.shape == 'path' else self.env._('What it means')
             return {'title': title, 'text': text or self.env._('Add your answer to see it here.')}
         from datetime import date, datetime, time, timedelta, timezone

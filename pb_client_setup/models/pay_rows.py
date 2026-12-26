@@ -8,7 +8,7 @@ from dateutil.relativedelta import relativedelta
 from odoo import _
 from odoo.exceptions import AccessError, UserError
 
-from .packs import Pack, TimeChecks, _integer, _keys, _step, _text
+from .packs import Pack, SchemeHistory, TimeChecks, _integer, _keys, _step, _text
 from .roster_packs import _day, _later, _revision
 from .time_packs import TimeAnswer, _box_error, _date_text, _display, _row_error
 
@@ -17,7 +17,7 @@ CONFIG = 'hr.formula.config'
 CALENDAR = 'pb.payroll.calendar'
 
 
-class PayTable(TimeAnswer, TimeChecks, Pack):
+class PayTable(SchemeHistory, TimeAnswer, TimeChecks, Pack):
     fields = ('rows',)
     ref = 'guided_setup'
 
@@ -35,6 +35,24 @@ class PayTable(TimeAnswer, TimeChecks, Pack):
     def _scheme_info(self, scheme):
         return dict(id=scheme.id, name=scheme.name, country=scheme.country_id.name or scheme.country_code,
                     currency=scheme.currency_id.name, status=_('Live') if scheme.state == 'active' else _('Draft'))
+
+    def scheme_snapshot(self, company, payload):
+        return [dict(id=s.id, name=s.name, country=s.country_id.id, code=s.country_code,
+                     currency=s.currency_id.name, live=s.state == 'active')
+                for s in self._schemes(company) if not payload.get('scheme_id') or s.id == payload['scheme_id']]
+
+    def saved_payload(self, company, value, reviewed):
+        return reviewed or super().saved_payload(company, value, reviewed)
+
+    def _names(self, company):
+        if not self.saved_schemes:
+            return {s.id: self._label(s) for s in self._schemes(company)}
+        names = {}
+        for item in self.saved_schemes:
+            country = self.env['res.country'].browse(item['country']).exists()
+            names[item['id']] = ' · '.join(filter(None, (item['name'], country.name or item['code'],
+                                                        item['currency'], _('Live') if item['live'] else _('Draft'))))
+        return names
 
     def _label(self, scheme):
         info = self._scheme_info(scheme)
@@ -64,7 +82,13 @@ class PayTable(TimeAnswer, TimeChecks, Pack):
             raise _box_error('rows', _('Add at least one row.'))
         if not self._available():
             raise UserError(_('This setting is not available. Ask your administrator to set it up first.'))
+        self._check_columns(rows)
         return rows
+
+    def _check_columns(self, rows):
+        for index, row in enumerate(rows):
+            if any(str(key).isdecimal() for key in row):
+                self.question._check_retired_columns(row, index)
 
     def _row_keys(self, row, allowed, index, field):
         if row.keys() - set(allowed):
@@ -94,6 +118,7 @@ class PayTable(TimeAnswer, TimeChecks, Pack):
         if 'rows' in value and (not isinstance(value['rows'], list)
                                 or any(not isinstance(row, dict) for row in value['rows'])):
             raise _box_error('rows', _('Check the fields in this row.'))
+        self._check_columns(value.get('rows', []))
         return value
 
     def preview(self, payload):
@@ -112,6 +137,11 @@ class PayTable(TimeAnswer, TimeChecks, Pack):
         return _text(self.lines(payload, company))
 
     def compare(self, company, payload):
+        if self.saved_records is not None:
+            reason = self.blocked(company, payload)
+            if reason:
+                return dict(before=None, before_lines=[], after_lines=self.lines(payload, company),
+                            blocked=reason, already=False)
         result = super().compare(company, payload)
         result['revision_key'] = _revision([self.hidden(company, payload), self.choices(company)['schemes']])
         return result
@@ -125,6 +155,13 @@ class PayTable(TimeAnswer, TimeChecks, Pack):
 class SchemeRows(PayTable):
     """One answer per eligible scheme. Write only rows that actually changed."""
     action = 'pb_formula_studio.action_pb_formula_studio'
+
+    def link(self):
+        link = super().link()
+        if self.saved_records is not None and (not self.can_open(self.env.company)
+                                               or self.saved_records != self.target_ids(self.env.company, None)):
+            link['action'] = False
+        return link
 
     def later(self, company):
         if not self._schemes(company):
@@ -161,7 +198,7 @@ class SchemeRows(PayTable):
         return dict(rows=[dict(scheme_id=s.id, **self._value(s)) for s in self._schemes(company)])
 
     def lines(self, payload, company):
-        names = {s.id: self._label(s) for s in self._schemes(company)}
+        names = self._names(company)
         return [(names.get(row['scheme_id'], _('Earlier pay scheme')), self._description(row))
                 for row in payload['rows']]
 
@@ -273,7 +310,7 @@ class TaxYearStart(SchemeRows):
 
     def link(self):
         link = super().link()
-        if self.can_open(self.env.company):
+        if link['action'] and self.can_open(self.env.company):
             schemes = self._schemes(self.env.company)
             if len(schemes) == 1:
                 link['context'] = dict(config_id=schemes.id)
@@ -314,7 +351,7 @@ class NormalDays(SchemeRows):
         link = super().link()
         company = self.env.company
         link['direct'] = False
-        if self.can_open(company):
+        if link['action'] and self.can_open(company):
             schemes = self._schemes(company) or self.env[CONFIG].search(super()._domain(company), limit=2)
             if len(schemes) == 1 and self.env.ref(self.action, False):
                 link['direct'] = schemes.action_application_source_settings()
@@ -351,8 +388,10 @@ class NormalDays(SchemeRows):
 
     def _description(self, row):
         if row['standard_day_basis'] == 'calendar':
-            return _('Use each person’s work calendar')
-        return _('%(days)s days each month', days=_display(row['fixed_standard_days'], self.env.lang))
+            detail = _('Use each person’s work calendar')
+        else:
+            detail = _('%(days)s days each month', days=_display(row['fixed_standard_days'], self.env.lang))
+        return ' · '.join((_('Normal days'), detail))
 
     def _editable(self, scheme):
         return scheme.application_source_workspace()['can_edit']
@@ -614,8 +653,7 @@ class PayMonthDates(PayTable):
                 and records == self.target_ids(company, saved))
 
     def lines(self, payload, company):
-        scheme = next((s for s in self._schemes(company) if s.id == payload['scheme_id']), None)
-        result = [(_('Pay scheme'), self._label(scheme) if scheme else _('Earlier pay scheme'))]
+        result = [(_('Pay scheme'), self._names(company).get(payload['scheme_id'], _('Earlier pay scheme')))]
         for row in payload['rows']:
             label = format_date(date.fromisoformat(row['month']), 'MMMM y', locale=self.env.lang or 'en_US')
             if 'pay_date' not in row:

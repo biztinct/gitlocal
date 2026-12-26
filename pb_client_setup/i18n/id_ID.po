@@ -7848,16 +7848,6 @@ msgstr ""
 "Belum ada. Kebutuhan tanpa pengaturan yang sesuai akan muncul di sini."
 
 #. module: pb_client_setup
-#. odoo-javascript
-#: model:ir.actions.client,name:pb_client_setup.action_review
-#: model_terms:ir.ui.view,arch_db:pb_client_setup.answers
-#: code:addons/pb_client_setup/static/src/plan.xml:0
-#: model_terms:ir.ui.view,arch_db:pb_client_setup.requirements
-#: model_terms:ir.ui.view,arch_db:pb_client_setup.checks
-msgid "Into the system"
-msgstr "Terapkan ke sistem"
-
-#. module: pb_client_setup
 #. odoo-python
 #: code:addons/pb_client_setup/models/review.py:0
 msgid "Step"
@@ -25402,6 +25392,7 @@ msgstr "Pilih skema gaji dari perusahaan ini."
 #. module: pb_client_setup
 #. odoo-python
 #: code:addons/pb_client_setup/models/review.py:0
+#: code:addons/pb_client_setup/models/pay_rows.py:0
 msgid "Normal days"
 msgstr "Hari kerja normal"
 
@@ -25410,3 +25401,33 @@ msgstr "Hari kerja normal"
 #: code:addons/pb_client_setup/models/review.py:0
 msgid "Tax year start"
 msgstr "Awal tahun pajak"
+
+#. module: pb_client_setup
+#: model:ir.actions.client,name:pb_client_setup.action_review
+msgid "Settings review"
+msgstr "Tinjauan pengaturan"
+
+#. module: pb_client_setup
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.answers
+msgid "Add details"
+msgstr "Tambahkan detail"
+
+#. module: pb_client_setup
+#: models/question_editor.py
+msgid "The column “%(column)s” is no longer used. Reopen this question and check the row."
+msgstr "Kolom “%(column)s” tidak digunakan lagi. Buka kembali pertanyaan ini dan periksa baris tersebut."
+
+#. module: pb_client_setup
+#: models/packs.py
+msgid "You cannot undo this change because the saved pay scheme is no longer available."
+msgstr "Anda tidak dapat mengurungkan perubahan ini karena skema gaji yang tersimpan sudah tidak tersedia."
+
+#. module: pb_client_setup
+#: models/packs.py
+msgid "You cannot undo this change because the saved pay scheme is no longer a draft."
+msgstr "Anda tidak dapat mengurungkan perubahan ini karena skema gaji yang tersimpan sudah bukan draf."
+
+#. module: pb_client_setup
+#: models/packs.py
+msgid "You cannot undo this change because the saved pay scheme has payslips."
+msgstr "Anda tidak dapat mengurungkan perubahan ini karena skema gaji yang tersimpan sudah memiliki slip gaji."

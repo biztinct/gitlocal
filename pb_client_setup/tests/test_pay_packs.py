@@ -1,4 +1,5 @@
 """Calendar and pay policy changes through the client and the administrator's review."""
+from contextlib import closing
 from datetime import date
 from importlib.util import module_from_spec, spec_from_file_location
 from pathlib import Path
@@ -397,6 +398,9 @@ class TestPayPacks(TimePackCase, TransactionCase):
         answer = self.submit(pack, original)
         self.assertTrue(self.change(answer)['can_undo'])
         self.activate(first).action_archive()
+        archived = next(row for row in self.service.review_settings()['rows'] if row['id'] == answer.id)
+        self.assertIn('Monthly VN', str(archived['read_back']))
+        self.assertIn('changed', archived['blocked'])
         with self.assertRaises(UserError):
             self.change(answer, 'undo')
         self.client._change_pack_answer(pack.question.id, answer.revision, 'pack_change', {})
@@ -550,3 +554,173 @@ class TestPayPacks(TimePackCase, TransactionCase):
         with self.assertRaisesRegex(UserError, 'open'):
             self.change(answer, 'undo')
         self.assertEqual(pack.target_ids(self.company, answer.value), [first, second])
+
+    def test_upgraded_pay_questions_in_both_client_languages(self):
+        from ..question_wording import stock_wording
+        stock = stock_wording()
+        questions = ('q_py_03', 'q_py_04', 'q_py_05', 'q_at_06', 'q_py_16', 'q_py_19', 'q_py_27', 'q_wf_03')
+        for lang in ('vi_VN', 'id_ID'):
+            self.env['res.lang']._activate_lang(lang)
+            for key in questions:
+                question = self.env.ref('pb_client_setup.' + key)
+                for field, translations in stock[key].items():
+                    if lang in translations:
+                        question.update_field_translations(field, {lang: translations[lang][0]})
+            self.env.ref('pb_client_setup.q_py_10').update_field_translations('name', {lang: 'Local title'})
+            self.env.ref('pb_client_setup.q_py_10').update_field_translations('detail', {lang: 'Local instructions'})
+        action = self.env.ref('pb_client_setup.action_review')
+        action.update_field_translations('name', {'vi_VN': 'Đưa vào hệ thống', 'id_ID': 'Terapkan ke sistem'})
+        for version in ('19.0.15.0.0', '19.0.15.1.1'):
+            path = Path(__file__).parents[1] / 'migrations' / version / 'post-migrate.py'
+            spec = spec_from_file_location('pay_wording', path)
+            migration = module_from_spec(spec)
+            spec.loader.exec_module(migration)
+            for attempt in range(2):
+                migration.migrate(self.env.cr, '19.0.14.3.7')
+                for lang in ('vi_VN', 'id_ID'):
+                    custom = self.env.ref('pb_client_setup.q_py_10').with_context(lang=lang)
+                    self.assertEqual((custom.name, custom.detail), ('Local title', 'Local instructions'))
+                    for key in questions:
+                        question = self.env.ref('pb_client_setup.' + key).with_context(lang=lang)
+                        for field, translations in stock[key].items():
+                            if lang in translations:
+                                self.assertEqual(question[field], translations[lang][-1], (lang, key, field))
+
+        self.assertEqual(action.with_context(lang='vi_VN').name, 'Xem lại cài đặt')
+        self.assertEqual(action.with_context(lang='id_ID').name, 'Tinjauan pengaturan')
+        for lang in ('vi_VN', 'id_ID'):
+            with self.subTest(language=lang), closing(self.env.cr.savepoint()), patch.object(
+                    self, 'client', self.client.with_context(lang=lang)):
+                dates, days = self.pay_table('py_04'), self.pay_table('at_06')
+                scheme = self.scheme().config_id
+                self.enable_days(scheme)
+                self.submit(self.pack('py_02'), dict(rule='fixed', day=25))
+                for key, count in [('q_py_16', 1), ('q_py_27', 1), ('q_at_06', 3), ('q_py_04', 4)]:
+                    question = self.env.ref('pb_client_setup.' + key).with_context(lang=lang)
+                    self.assertEqual(len(question._columns()), count)
+                    old = stock[key]['answer_hint'][lang][0].splitlines()
+                    stale = dict(rows=[{str(i): 'Example' for i in range(len(old))}])
+                    with self.assertRaises(UserError) as error:
+                        question._clean_answer(stale)
+                    self.assertIn(old[count], str(error.exception))
+                    self.assertEqual(error.exception.time_box, dict(time=True, row=0, field=str(count)))
+                    if count == 1:
+                        answer = self.client._save_answer(question.id, 0, 'save', dict(rows=[{'0': 'Example'}]))
+                        self.assertIn(question._columns()[0]['label'], answer._answer_text())
+                self.submit(days, dict(rows=[dict(scheme_id=scheme.id, standard_day_basis='fixed',
+                                                 fixed_standard_days=20)]))
+                self.submit(dates, dict(scheme_id=scheme.id, rows=dates.suggestions(
+                    self.company, scheme.id, '2045-03-01', 1)))
+                plan, contact = self.client._document_actor()
+                document = self.client._document(plan, contact)
+                for key in ('q_py_16', 'q_py_27', 'q_at_06', 'q_py_04'):
+                    self.assertIn(self.env.ref('pb_client_setup.' + key).id,
+                                  [line['question'] for line in document['lines']])
+                review = self.service.review_settings()['rows']
+                for pack, label in [(days, 'Normal days'), (dates, 'Changes close on')]:
+                    self.assertIn(label, next(row['text'] for row in review if row.get('pack') == pack.name))
+
+    def test_saved_calendar_identity_and_undo_after_activation_or_payslips(self):
+        pay, close = self.pack('py_02'), self.pack('py_03')
+        first = self.scheme()
+        answers = [self.submit(pay, dict(rule='fixed', day=28)),
+                   self.submit(close, dict(rule='fixed', day=19, late_inputs='off_cycle'))]
+        for answer in answers:
+            self.assertTrue(self.change(answer)['can_undo'])
+            saved = self.plan.env['pb.cs.requirement'].search([('answer_id', '=', answer.id)])
+            self.assertEqual(saved.before['schemes'], [dict(id=first.config_id.id, name='Monthly VN',
+                                                            blueprint=first.id)])
+        with patch.object(type(self.service.env[pay.model]), '_has_payslips', return_value=True):
+            for answer in answers:
+                with self.assertRaisesRegex(UserError, 'payslips'):
+                    self.change(answer, 'undo')
+        self.activate(first.config_id)
+        second = self.scheme('IN')
+        original = second.calendar_json
+        plan, contact = self.client._document_actor()
+        document = self.client._document(plan, contact)
+        for answer in answers:
+            row = next(item for item in self.service.review_settings()['rows'] if item['id'] == answer.id)
+            self.assertFalse(row['can_undo'] or row['link']['action'])
+            self.assertIn('no longer a draft', row['undo_blocked'])
+            line = next(item for item in document['lines'] if item['question'] == answer.question_id.id)
+            view = plan._pack_client_view(answer.question_id, answer)
+            for text in (line['statement'], line['quote'], row['text'], str(row['read_back']), str(view['lines'])):
+                self.assertIn('Monthly VN', text)
+                self.assertNotIn('Monthly IN', text)
+            with self.assertRaisesRegex(UserError, 'no longer a draft'):
+                self.change(answer, 'undo')
+        self.assertEqual(second.calendar_json, original)
+        # Pre-upgrade decisions only recorded the blueprint, never a label.
+        for answer in answers:
+            decision = plan.env['pb.cs.requirement'].search([('answer_id', '=', answer.id)])
+            decision.before = {key: value for key, value in decision.before.items() if key != 'schemes'}
+            row = next(item for item in self.service.review_settings()['rows'] if item['id'] == answer.id)
+            self.assertIn('Monthly VN', str(row['read_back']))
+            self.assertNotIn('Monthly IN', str(row['read_back']))
+
+    def test_calendar_write_needs_payroll_rights_and_unused_scheme(self):
+        pay, close = self.pack('py_02'), self.pack('py_03')
+        scheme = self.scheme()
+        original = scheme.calendar_json
+        admin = self.env['res.users'].with_context(no_reset_password=True).create(dict(
+            name='Settings administrator', login='settings-only@example.invalid', company_id=self.company.id,
+            company_ids=[Command.set(self.company.ids)], group_ids=[Command.set(self.env.ref('base.group_system').ids)]))
+        for pack, value in [(pay, dict(rule='fixed', day=28)),
+                            (close, dict(rule='fixed', day=19, late_inputs='off_cycle'))]:
+            answer = self.submit(pack, value)
+            restricted_service = self.service.with_user(admin).with_context(allowed_company_ids=self.company.ids)
+            review = restricted_service.review_settings()
+            with self.assertRaisesRegex(UserError, 'Payroll configuration manager'):
+                restricted_service.change_review(review['token'], 'apply', answer.id)
+            restricted = pack.question.with_env(restricted_service.env)._pack()
+            restricted.confirmations = pack.confirmations = ('team_date',)
+            with self.assertRaisesRegex(UserError, 'Payroll configuration manager'):
+                restricted.apply(value, self.company)
+            with patch.object(type(self.service.env[pack.model]), '_has_payslips', return_value=True):
+                with self.assertRaisesRegex(UserError, 'payslips'):
+                    pack.apply(value, self.company)
+        self.assertEqual(scheme.calendar_json, original)
+
+    def test_pay_evidence_is_visible_only_for_lookup(self):
+        topic = self.env.ref('pb_client_setup.q_py_06')
+        answer = self.client._attach_answer_file(topic.id, 0, 'rules.txt', b'Check monthly pay.')
+        text = self.client._save_answer(self.env.ref('pb_client_setup.q_py_16').id, 0, 'save',
+                                        dict(rows=[{'0': 'Main salary'}]))
+        plan, contact = self.client._document_actor()
+        for key, source, record, quote in [('f%s' % answer.file_ids.id, 'files', answer, 'Check monthly pay.'),
+                                            ('w%s' % text.id, 'own', text, 'Main salary')]:
+            entry = plan.env['pb.cs.line'].create(dict(
+                plan_id=plan.id, area_id=record.question_id.area_id.id, author_id=self.client.env.uid,
+                statement=quote, quote=quote, source=source, kind='manual', from_question_id=record.question_id.id,
+                evidence=[dict(key=key, revision=record.revision, quote=quote)]))
+            self.assertNotIn(key, plan._inventory(contact))
+            self.assertNotIn(key, plan._inventory(contact, record.question_id))
+            self.assertIn(key, plan._inventory(contact, lookup=True))
+            line = next(row for row in self.client._document(plan, contact)['lines'] if row['entry'] == entry.id)
+            self.assertEqual(line['proof'][0]['quote'], quote)
+            self.assertIn(-entry.id, [row['id'] for row in self.service.review_settings()['rows']])
+        self.client._save_answer(text.question_id.id, text.revision, 'save', dict(rows=[{'0': 'New account'}]))
+        self.assertNotIn(entry, plan._written(contact))
+
+    def test_unchanged_workbook_percentage_keeps_the_saved_decision(self):
+        pack = self.pack('py_12')
+        if not pack.can_open(self.company):
+            self.skipTest('Pay run review is optional.')
+        answer = self.submit(pack, dict(pb_review_change_pct=15))
+        row = next(item for item in self.service.review_settings()['rows'] if item['id'] == answer.id)
+        if row['kind'] == 'draft':
+            self.change(answer)
+        # Simulate the stored workbook representation before this upgrade.
+        answer.write(dict(value={'rows': [{'0': '15%'}]}))
+        revision = answer.revision
+        self.client._change_pack_answer(pack.question.id, revision, 'pack_change', {})
+        plan, contact = self.client._document_actor()
+        edit = plan._pack_pending_edit(answer)
+        result = self.client._change_pack_answer(pack.question.id, revision, 'pack_confirm',
+                                                  dict(edit_id=edit.id, edit_revision=edit.revision))
+        self.assertEqual(result.revision, revision)
+        self.assertFalse(plan._pack_pending_edit(result))
+        self.assertEqual(next(row['kind'] for row in self.service.review_settings()['rows']
+                              if row['id'] == result.id), 'updated')
+        self.assertIn('15', str(self.client._document(plan, contact)['lines']))

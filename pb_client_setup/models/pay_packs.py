@@ -176,6 +176,11 @@ class PayChangeAlert(SettingsSwitches):
             value = dict(pb_review_change_pct=rows[0].get('0'))
         return self.clean(value)
 
+    def comparison_value(self, stored):
+        if isinstance(stored.get('pb_review_change_pct'), str):
+            return self.read_answer(stored)
+        return super().comparison_value(stored)
+
     def read_answer(self, value):
         if 'rows' in value:
             try:
