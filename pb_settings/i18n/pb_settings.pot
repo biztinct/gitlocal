@@ -6694,3 +6694,9 @@ msgstr ""
 #: code:addons/pb_settings/static/src/xml/settings_inplace.xml:0
 msgid "· Only for trips to"
 msgstr ""
+
+#. module: pb_settings
+#. odoo-python
+#: code:addons/pb_settings/models/business_mail.py:0
+msgid "Check each email address. For example, name@example.com."
+msgstr ""

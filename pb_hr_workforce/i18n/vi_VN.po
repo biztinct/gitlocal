@@ -1250,12 +1250,6 @@ msgstr ""
 "nháp."
 
 #. module: pb_hr_workforce
-#. odoo-javascript
-#: code:addons/pb_hr_workforce/static/src/xml/pb_ot_desk.xml:0
-msgid "Org-wide queue · ceiling context · bonus-hours overflow"
-msgstr "Hàng đợi trên toàn tổ chức · bối cảnh trần · tràn giờ thưởng"
-
-#. module: pb_hr_workforce
 #: model:ir.model.fields,field_description:pb_hr_workforce.field_hr_workforce_dashboard__ot_hours_month
 msgid "Ot Hours Month"
 msgstr "Giờ làm việc Tháng"
@@ -1528,6 +1522,8 @@ msgid "Ratings"
 msgstr "Đánh giá"
 
 #. module: pb_hr_workforce
+#. odoo-javascript
+#: code:addons/pb_hr_workforce/static/src/xml/pb_ot_desk.xml:0
 #: model:ir.model.fields,field_description:pb_hr_workforce.field_hr_overtime_request__reason
 #: model_terms:ir.ui.view,arch_db:pb_hr_workforce.view_overtime_request_form
 msgid "Reason"
@@ -2225,12 +2221,6 @@ msgstr "tháng OT theo loại (h)"
 #: code:addons/pb_hr_workforce/static/src/xml/pb_ot_desk.xml:0
 msgid "name…"
 msgstr "tên…"
-
-#. module: pb_hr_workforce
-#. odoo-javascript
-#: code:addons/pb_hr_workforce/static/src/xml/pb_ot_desk.xml:0
-msgid "near/over ceiling"
-msgstr "gần/vượt trần"
 
 #. module: pb_hr_workforce
 #. odoo-javascript
@@ -2966,6 +2956,8 @@ msgstr "Tổng của %s phiếu lương mà bộ lọc đang hiển thị."
 
 #. module: pb_hr_workforce
 #. odoo-python
+#. odoo-javascript
+#: code:addons/pb_hr_workforce/static/src/js/pb_ot_desk.js:0
 #: code:addons/pb_hr_workforce/models/ot_desk.py:0
 msgid "Waiting for a decision"
 msgstr "Đang chờ quyết định"

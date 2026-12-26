@@ -2063,3 +2063,9 @@ msgstr "Nhóm khấu trừ theo chấm công"
 #: model:ir.model.fields,field_description:pb_attendance_policy.field_hr_employee__pb_attendance_policy_id
 msgid "Attendance calculation policy"
 msgstr "Chính sách tính công"
+
+#. module: pb_attendance_policy
+#. odoo-javascript
+#: code:addons/pb_attendance_policy/static/src/xml/work_rules.xml:0
+msgid "h"
+msgstr "giờ"

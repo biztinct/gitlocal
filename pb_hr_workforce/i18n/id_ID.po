@@ -112,3 +112,187 @@ msgstr "Batas lembur sektor khusus"
 #: model:ir.model.fields,help:pb_hr_workforce.field_hr_overtime_request__bonus_hours
 msgid "Hours above the overtime limit. If bonus pay is set up, these hours are paid as a bonus. They do not count towards overtime limits."
 msgstr "Jam di atas batas lembur. Jika pembayaran bonus sudah diatur, jam ini dibayar sebagai bonus dan tidak dihitung dalam batas lembur."
+
+#. module: pb_hr_workforce
+#. odoo-javascript
+#: code:addons/pb_hr_workforce/static/src/xml/pb_ot_desk.xml:0
+msgid "No overtime requests are waiting for approval."
+msgstr "Tidak ada permintaan lembur yang menunggu persetujuan."
+
+#. module: pb_hr_workforce
+#. odoo-javascript
+#: code:addons/pb_hr_workforce/static/src/xml/pb_ot_desk.xml:0
+msgid "Overtime requests"
+msgstr "Permintaan lembur"
+
+#. module: pb_hr_workforce
+#. odoo-python
+#. odoo-javascript
+#: code:addons/pb_hr_workforce/models/ot_desk.py:0
+#: code:addons/pb_hr_workforce/static/src/xml/pb_ot_desk.xml:0
+msgid "Day worked"
+msgstr "Tanggal kerja"
+
+#. module: pb_hr_workforce
+#. odoo-javascript
+#: code:addons/pb_hr_workforce/static/src/xml/pb_ot_desk.xml:0
+msgid "No request matches these filters"
+msgstr "Tidak ada permintaan yang sesuai dengan filter ini"
+
+#. module: pb_hr_workforce
+#. odoo-javascript
+#: code:addons/pb_hr_workforce/static/src/xml/pb_ot_desk.xml:0
+msgid ""
+"Remove a filter above, or go back to the requests waiting for a decision."
+msgstr ""
+"Hapus salah satu filter di atas atau kembali ke permintaan yang menunggu "
+"keputusan."
+
+#. module: pb_hr_workforce
+#. odoo-javascript
+#: code:addons/pb_hr_workforce/static/src/js/pb_ot_desk.js:0
+msgid "Daily"
+msgstr "Harian"
+
+#. module: pb_hr_workforce
+#. odoo-javascript
+#: code:addons/pb_hr_workforce/static/src/js/pb_ot_desk.js:0
+msgid "Weekly"
+msgstr "Mingguan"
+
+#. module: pb_hr_workforce
+#. odoo-javascript
+#: code:addons/pb_hr_workforce/static/src/js/pb_ot_desk.js:0
+msgid "Bi-weekly"
+msgstr "Dua mingguan"
+
+#. module: pb_hr_workforce
+#. odoo-javascript
+#: code:addons/pb_hr_workforce/static/src/js/pb_ot_desk.js:0
+msgid "Monthly"
+msgstr "Bulanan"
+
+#. module: pb_hr_workforce
+#. odoo-javascript
+#: code:addons/pb_hr_workforce/static/src/js/pb_ot_desk.js:0
+msgid "Annual"
+msgstr "Tahunan"
+
+#. module: pb_hr_workforce
+#. odoo-javascript
+#: code:addons/pb_hr_workforce/static/src/js/pb_ot_desk.js:0
+msgid "Annual (special)"
+msgstr "Tahunan (khusus)"
+
+#. module: pb_hr_workforce
+#. odoo-javascript
+#: code:addons/pb_hr_workforce/static/src/js/pb_ot_desk.js:0
+msgid "Approved · Check hours"
+msgstr "Disetujui · Periksa jam"
+
+#. module: pb_hr_workforce
+#. odoo-javascript
+#: code:addons/pb_hr_workforce/static/src/js/pb_ot_desk.js:0
+msgid "Verification"
+msgstr "Verifikasi"
+
+#. module: pb_hr_workforce
+#. odoo-javascript
+#: code:addons/pb_hr_workforce/static/src/js/pb_ot_desk.js:0
+msgid "Pay or time off"
+msgstr "Bayaran atau cuti pengganti"
+
+#. module: pb_hr_workforce
+#. odoo-python
+#. odoo-javascript
+#: code:addons/pb_hr_workforce/models/ot_desk.py:0
+#: code:addons/pb_hr_workforce/static/src/js/pb_ot_desk.js:0
+msgid "Processed"
+msgstr "Sudah diproses"
+
+#. module: pb_hr_workforce
+#. odoo-python
+#. odoo-javascript
+#: code:addons/pb_hr_workforce/models/ot_desk.py:0
+#: code:addons/pb_hr_workforce/static/src/js/pb_ot_desk.js:0
+msgid "Needs attention"
+msgstr "Perlu perhatian"
+
+#. module: pb_hr_workforce
+#. odoo-javascript
+#: code:addons/pb_hr_workforce/static/src/js/pb_ot_desk.js:0
+msgid "Overtime submitted."
+msgstr "Permintaan lembur telah diajukan."
+
+#. module: pb_hr_workforce
+#. odoo-javascript
+#: code:addons/pb_hr_workforce/static/src/xml/pb_ot_desk.xml:0
+msgid "Review requests and check approved hours before payroll."
+msgstr ""
+"Tinjau permintaan dan periksa jam yang disetujui sebelum menghitung gaji."
+
+#. module: pb_hr_workforce
+#. odoo-javascript
+#: code:addons/pb_hr_workforce/static/src/xml/pb_ot_desk.xml:0
+msgid "+ New request"
+msgstr "+ Permintaan baru"
+
+#. module: pb_hr_workforce
+#. odoo-javascript
+#: code:addons/pb_hr_workforce/static/src/xml/pb_ot_desk.xml:0
+msgid "Hours requested"
+msgstr "Jam yang diminta"
+
+#. module: pb_hr_workforce
+#. odoo-javascript
+#: code:addons/pb_hr_workforce/static/src/xml/pb_ot_desk.xml:0
+msgid "Download this page"
+msgstr "Unduh halaman ini"
+
+#. module: pb_hr_workforce
+#. odoo-python
+#. odoo-javascript
+#: code:addons/pb_hr_workforce/models/ot_desk.py:0
+#: code:addons/pb_hr_workforce/static/src/xml/pb_ot_desk.xml:0
+msgid "Verify hours"
+msgstr "Verifikasi jam"
+
+#. module: pb_hr_workforce
+#. odoo-javascript
+#: code:addons/pb_hr_workforce/static/src/xml/pb_ot_desk.xml:0
+msgid "Review issue"
+msgstr "Tinjau masalah"
+
+#. module: pb_hr_workforce
+#. odoo-python
+#: code:addons/pb_hr_workforce/models/ot_desk.py:0
+msgid "All requests"
+msgstr "Semua permintaan"
+
+#. module: pb_hr_workforce
+#. odoo-python
+#: code:addons/pb_hr_workforce/models/ot_desk.py:0
+msgid "Declined"
+msgstr "Ditolak"
+
+#. module: pb_hr_workforce
+#. odoo-python
+#: code:addons/pb_hr_workforce/models/ot_desk.py:0
+msgid "All hours"
+msgstr "Semua jam"
+
+#. module: pb_hr_workforce
+#. odoo-python
+#. odoo-javascript
+#: code:addons/pb_hr_workforce/static/src/js/pb_ot_desk.js:0
+#: code:addons/pb_hr_workforce/models/ot_desk.py:0
+msgid "Waiting for a decision"
+msgstr "Menunggu keputusan"
+
+#. module: pb_hr_workforce
+#. odoo-javascript
+#: code:addons/pb_hr_workforce/static/src/xml/pb_ot_desk.xml:0
+#: model:ir.model.fields,field_description:pb_hr_workforce.field_hr_overtime_request__reason
+#: model_terms:ir.ui.view,arch_db:pb_hr_workforce.view_overtime_request_form
+msgid "Reason"
+msgstr "Alasan"

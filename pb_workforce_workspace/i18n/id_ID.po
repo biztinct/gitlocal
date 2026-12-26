@@ -987,3 +987,281 @@ msgstr "Wawasan"
 #: code:addons/pb_workforce_workspace/models/ceilings.py:0
 msgid "This company has more than one active set of overtime limits. Keep only one active set before changing the limits."
 msgstr "Perusahaan ini memiliki beberapa set batas lembur yang aktif. Sisakan satu set aktif sebelum mengubah batas."
+
+#. module: pb_workforce_workspace
+#. odoo-python
+#: code:addons/pb_workforce_workspace/models/ceilings.py:0
+msgid "Your company has changed. Reload the screen before saving."
+msgstr "Perusahaan Anda telah berubah. Muat ulang halaman sebelum menyimpan."
+
+#. module: pb_workforce_workspace
+#. odoo-python
+#: code:addons/pb_workforce_workspace/models/ceilings.py:0
+msgid "Send the name and all six overtime limits."
+msgstr "Kirim nama dan keenam batas lembur."
+
+#. module: pb_workforce_workspace
+#. odoo-python
+#: code:addons/pb_workforce_workspace/models/ceilings.py:0
+msgid "Give these overtime limits a name."
+msgstr "Beri nama untuk batas lembur ini."
+
+#. module: pb_workforce_workspace
+#. odoo-python
+#: code:addons/pb_workforce_workspace/models/ceilings.py:0
+msgid "Each limit must be a number of hours greater than or equal to zero."
+msgstr "Masukkan jumlah jam nol atau lebih untuk setiap batas."
+
+#. module: pb_workforce_workspace
+#. odoo-python
+#: code:addons/pb_workforce_workspace/models/ceilings.py:0
+msgid ""
+"These limits changed while you were editing. Close the drawer and refresh "
+"before trying again."
+msgstr ""
+"Batas ini berubah saat Anda mengeditnya. Tutup panel dan muat ulang halaman "
+"sebelum mencoba lagi."
+
+#. module: pb_workforce_workspace
+#. odoo-javascript
+#: code:addons/pb_workforce_workspace/static/src/ceilings.js:0
+msgid "Daily"
+msgstr "Harian"
+
+#. module: pb_workforce_workspace
+#. odoo-javascript
+#: code:addons/pb_workforce_workspace/static/src/ceilings.js:0
+msgid "Each working date"
+msgstr "Setiap hari kerja"
+
+#. module: pb_workforce_workspace
+#. odoo-javascript
+#: code:addons/pb_workforce_workspace/static/src/ceilings.js:0
+msgid "Weekly"
+msgstr "Mingguan"
+
+#. module: pb_workforce_workspace
+#. odoo-javascript
+#: code:addons/pb_workforce_workspace/static/src/ceilings.js:0
+msgid "Monday to Sunday"
+msgstr "Senin hingga Minggu"
+
+#. module: pb_workforce_workspace
+#. odoo-javascript
+#: code:addons/pb_workforce_workspace/static/src/ceilings.js:0
+msgid "Fortnightly"
+msgstr "Dua mingguan"
+
+#. module: pb_workforce_workspace
+#. odoo-javascript
+#: code:addons/pb_workforce_workspace/static/src/ceilings.js:0
+msgid "ISO week pairs: 1–2, 3–4 and so on"
+msgstr "Pasangan minggu ISO 1–2, 3–4, dan seterusnya"
+
+#. module: pb_workforce_workspace
+#. odoo-javascript
+#: code:addons/pb_workforce_workspace/static/src/ceilings.js:0
+msgid "Monthly"
+msgstr "Bulanan"
+
+#. module: pb_workforce_workspace
+#. odoo-javascript
+#: code:addons/pb_workforce_workspace/static/src/ceilings.js:0
+msgid "Each calendar month"
+msgstr "Setiap bulan kalender"
+
+#. module: pb_workforce_workspace
+#. odoo-javascript
+#: code:addons/pb_workforce_workspace/static/src/ceilings.js:0
+msgid "Annual"
+msgstr "Tahunan"
+
+#. module: pb_workforce_workspace
+#. odoo-javascript
+#: code:addons/pb_workforce_workspace/static/src/ceilings.js:0
+msgid "Each calendar year"
+msgstr "Setiap tahun kalender"
+
+#. module: pb_workforce_workspace
+#. odoo-javascript
+#: code:addons/pb_workforce_workspace/static/src/ceilings.js:0
+msgid "Annual · special sector"
+msgstr "Tahunan · sektor khusus"
+
+#. module: pb_workforce_workspace
+#. odoo-javascript
+#: code:addons/pb_workforce_workspace/static/src/ceilings.js:0
+msgid "Replaces the annual limit for flagged employees"
+msgstr "Menggantikan batas tahunan untuk karyawan yang ditandai"
+
+#. module: pb_workforce_workspace
+#. odoo-javascript
+#: code:addons/pb_workforce_workspace/static/src/ceilings.js:0
+msgid "Company limits"
+msgstr "Batas perusahaan"
+
+#. module: pb_workforce_workspace
+#. odoo-javascript
+#: code:addons/pb_workforce_workspace/static/src/ceilings.js:0
+msgid "Using default limits"
+msgstr "Menggunakan batas bawaan"
+
+#. module: pb_workforce_workspace
+#. odoo-javascript
+#: code:addons/pb_workforce_workspace/static/src/ceilings.js:0
+msgid "These limits apply to %s."
+msgstr "Batas ini berlaku untuk %s."
+
+#. module: pb_workforce_workspace
+#. odoo-javascript
+#: code:addons/pb_workforce_workspace/static/src/ceilings.js:0
+msgid ""
+"These are the defaults currently used by %s. Saving creates limits for this "
+"company only."
+msgstr ""
+"Saat ini %s menggunakan batas bawaan ini. Jika Anda menyimpannya, batas ini "
+"hanya berlaku untuk perusahaan ini."
+
+#. module: pb_workforce_workspace
+#. odoo-javascript
+#: code:addons/pb_workforce_workspace/static/src/ceilings.js:0
+msgid "Your overtime limits have not been saved. Discard these changes?"
+msgstr "Batas lembur belum disimpan. Buang perubahan ini?"
+
+#. module: pb_workforce_workspace
+#. odoo-javascript
+#: code:addons/pb_workforce_workspace/static/src/ceilings.js:0
+msgid "Discard changes"
+msgstr "Buang perubahan"
+
+#. module: pb_workforce_workspace
+#. odoo-javascript
+#: code:addons/pb_workforce_workspace/static/src/ceilings.js:0
+msgid ""
+"Enter a name and a number of hours for every limit. Use zero for no limit."
+msgstr ""
+"Masukkan nama dan jumlah jam untuk setiap batas. Gunakan nol jika tidak ada "
+"batas."
+
+#. module: pb_workforce_workspace
+#. odoo-javascript
+#: code:addons/pb_workforce_workspace/static/src/ceilings.js:0
+msgid "Overtime limits saved for %s."
+msgstr "Batas lembur untuk %s telah disimpan."
+
+#. module: pb_workforce_workspace
+#. odoo-javascript
+#: code:addons/pb_workforce_workspace/static/src/ceilings.xml:0
+msgid "WORKFORCE SETTINGS"
+msgstr "PENGATURAN TENAGA KERJA"
+
+#. module: pb_workforce_workspace
+#. odoo-javascript
+#: code:addons/pb_workforce_workspace/static/src/ceilings.xml:0
+msgid "Clear limits for overtime. Every extra hour stays visible."
+msgstr "Batas lembur jelas. Setiap jam tambahan tetap terlihat."
+
+#. module: pb_workforce_workspace
+#. odoo-javascript
+#: code:addons/pb_workforce_workspace/static/src/ceilings.xml:0
+msgid "Edit limits"
+msgstr "Edit batas"
+
+#. module: pb_workforce_workspace
+#. odoo-javascript
+#: code:addons/pb_workforce_workspace/static/src/ceilings.xml:0
+msgid "Loading overtime limits…"
+msgstr "Memuat batas lembur…"
+
+#. module: pb_workforce_workspace
+#. odoo-javascript
+#: code:addons/pb_workforce_workspace/static/src/ceilings.xml:0
+msgid ""
+"Multiple active configurations exist for this company. The limits below are "
+"the ones currently selected by the overtime engine. Resolve the conflict "
+"before editing."
+msgstr ""
+"Ada beberapa pengaturan aktif untuk perusahaan ini. Batas di bawah ini "
+"digunakan untuk menghitung lembur saat ini. Selesaikan konflik pengaturan "
+"sebelum mengedit."
+
+#. module: pb_workforce_workspace
+#. odoo-javascript
+#: code:addons/pb_workforce_workspace/static/src/ceilings.xml:0
+msgid "hours"
+msgstr "jam"
+
+#. module: pb_workforce_workspace
+#. odoo-javascript
+#: code:addons/pb_workforce_workspace/static/src/ceilings.xml:0
+msgid "No limit"
+msgstr "Tanpa batas"
+
+#. module: pb_workforce_workspace
+#. odoo-javascript
+#: code:addons/pb_workforce_workspace/static/src/ceilings.xml:0
+msgid "A zero limit means that period is not enforced."
+msgstr ""
+"Jika batasnya nol, tidak ada batas yang berlaku untuk periode tersebut."
+
+#. module: pb_workforce_workspace
+#. odoo-javascript
+#: code:addons/pb_workforce_workspace/static/src/ceilings.xml:0
+msgid ""
+"Saved limits apply to this company only. Existing approvals stay unchanged."
+msgstr ""
+"Batas yang disimpan hanya berlaku untuk perusahaan ini. Persetujuan yang "
+"sudah ada tetap berlaku."
+
+#. module: pb_workforce_workspace
+#. odoo-javascript
+#: code:addons/pb_workforce_workspace/static/src/ceilings.xml:0
+msgid "Configuration name"
+msgstr "Nama pengaturan"
+
+#. module: pb_workforce_workspace
+#. odoo-javascript
+#: code:addons/pb_workforce_workspace/static/src/ceilings.xml:0
+msgid ""
+"Use 0 when you do not want to enforce a limit for that period. Fortnightly "
+"periods follow ISO week pairs; ISO week 53 stands alone."
+msgstr ""
+"Masukkan 0 jika Anda tidak ingin membatasi jam lembur untuk periode "
+"tersebut. Periode dua mingguan mengikuti pasangan minggu ISO. Minggu ISO "
+"ke-53 dihitung terpisah."
+
+#. module: pb_workforce_workspace
+#. odoo-javascript
+#: code:addons/pb_workforce_workspace/static/src/ceilings.xml:0
+msgid "Cancel"
+msgstr "Batal"
+
+#. module: pb_workforce_workspace
+#. odoo-javascript
+#: code:addons/pb_workforce_workspace/static/src/ceilings.xml:0
+msgid "Saving…"
+msgstr "Menyimpan…"
+
+#. module: pb_workforce_workspace
+#. odoo-javascript
+#: code:addons/pb_workforce_workspace/static/src/ceilings.xml:0
+msgid "Save limits"
+msgstr "Simpan batas"
+
+#. module: pb_workforce_workspace
+#. odoo-javascript
+#: code:addons/pb_workforce_workspace/static/src/workspace.js:0
+msgid "Settings"
+msgstr "Pengaturan"
+
+#. module: pb_workforce_workspace
+#. odoo-javascript
+#: code:addons/pb_workforce_workspace/static/src/workspace.js:0
+msgid "Access"
+msgstr "Akses"
+
+#. module: pb_workforce_workspace
+#. odoo-javascript
+#: code:addons/pb_workforce_workspace/static/src/workspace.xml:0
+msgid "Workforce section"
+msgstr "Bagian tenaga kerja"

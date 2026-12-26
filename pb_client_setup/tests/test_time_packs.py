@@ -256,12 +256,14 @@ class TestTimePacks(TimePackCase, TransactionCase):
     def test_ungrouped_example_is_local_and_shows_late_minutes(self):
         studio = self.week()
         self.pack('wf_07').apply(dict(mode='none'), self.company)
-        person = self.env['hr.employee'].create(dict(name='Example', company_id=self.company.id,
-                                                    pb_attendance_category=False))
+        person = self.env['hr.employee'].create(dict(name='Example', company_id=self.company.id))
         studio.assign_week(person.ids, self.week_id, fields.Date.to_string(studio._today()))
+        # Joining the active policy assigns Worker automatically on creation.
+        person.pb_attendance_category = False
+        self.assertFalse(person.pb_attendance_category)
         result = self.pack('wf_09').example(dict(before=1, after=4), self.company,
                                             dict(employee_id=person.id, in_minutes=5))
-        self.assertIn('uses Worker', result)
+        self.assertIn('This example uses Worker because no group is set.', result)
         self.assertIn('Arrived 5 minutes late.', result)
         self.assertNotRegex(result, r'\d+\.\d{3,}')
         self.assertFalse(person.pb_attendance_category)

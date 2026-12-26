@@ -301,3 +301,41 @@ msgstr "Rekrutmen"
 msgid "Assessment and offers"
 msgstr "Penilaian dan penawaran"
 
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_studio.js:0
+#: code:addons/pb_settings/static/src/js/workspace_settings.js:0
+msgid "Overtime checks and limits"
+msgstr "Pemeriksaan dan batas lembur"
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/workspace_settings.js:0
+msgid "Set daily, weekly, fortnightly, monthly and annual overtime limits."
+msgstr ""
+"Tetapkan batas lembur harian, mingguan, dua mingguan, bulanan, dan tahunan."
+
+#. module: pb_settings
+#. odoo-python
+#: code:addons/pb_settings/models/inplace_settings.py:0
+msgid "Type a number of hours, 0 or more."
+msgstr "Masukkan jumlah jam nol atau lebih."
+
+#. module: pb_settings
+#. odoo-python
+#: code:addons/pb_settings/models/inplace_settings.py:0
+msgid "That is more hours than the period has (%s at most)."
+msgstr "Jumlah jam melebihi durasi periode ini (maksimal %s jam)."
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/company_profile.js:0
+msgid "Email"
+msgstr "Email"
+
+#. module: pb_settings
+#. odoo-python
+#: code:addons/pb_settings/models/business_mail.py:0
+msgid "Check each email address. For example, name@example.com."
+msgstr "Periksa setiap alamat email. Contohnya, name@example.com."

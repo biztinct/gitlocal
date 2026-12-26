@@ -6777,3 +6777,15 @@ msgstr "quyền truy cập"
 msgid ""
 "That does not look like an email address. It needs an @ in it and no spaces."
 msgstr "Địa chỉ email phải có ký tự @ và không được có khoảng trắng."
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/company_profile.js:0
+msgid "Email"
+msgstr "Email"
+
+#. module: pb_settings
+#. odoo-python
+#: code:addons/pb_settings/models/business_mail.py:0
+msgid "Check each email address. For example, name@example.com."
+msgstr "Kiểm tra từng địa chỉ email. Ví dụ, name@example.com."

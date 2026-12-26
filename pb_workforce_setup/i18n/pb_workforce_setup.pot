@@ -5140,3 +5140,15 @@ msgstr ""
 #: code:addons/pb_workforce_setup/models/holidays.py:0
 msgid "This change would refuse booked leave. Check leave balances first."
 msgstr ""
+
+#. module: pb_workforce_setup
+#. odoo-python
+#: code:addons/pb_workforce_setup/models/holidays.py:0
+msgid "1 leave request over these dates was re-counted."
+msgstr ""
+
+#. module: pb_workforce_setup
+#. odoo-python
+#: code:addons/pb_workforce_setup/models/holidays.py:0
+msgid "%s leave requests over these dates were re-counted."
+msgstr ""

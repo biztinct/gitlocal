@@ -22210,12 +22210,6 @@ msgstr "Các ca không có trong câu trả lời này"
 #. module: pb_client_setup
 #. odoo-python
 #: code:addons/pb_client_setup/models/time_packs.py:0
-msgid "Workforce › Overtime ceilings"
-msgstr "Nhân lực › Giới hạn làm thêm"
-
-#. module: pb_client_setup
-#. odoo-python
-#: code:addons/pb_client_setup/models/time_packs.py:0
 msgid "Hours a day"
 msgstr "Số giờ mỗi ngày"
 
@@ -24566,3 +24560,147 @@ msgstr "<option value=\"\">Chọn một người</option>"
 #: code:addons/pb_client_setup/static/src/plan.xml:0
 msgid "<span class=\"pbgs-eyebrow\">Prefer a spreadsheet?</span>"
 msgstr "<span class=\"pbgs-eyebrow\">Bạn muốn dùng bảng tính?</span>"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/question_editor.py:0
+msgid "What should happen instead?"
+msgstr "Thay vào đó, bạn muốn xử lý thế nào?"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/question_editor.py:0
+msgid "How many minutes late does this rule start at?"
+msgstr "Đi muộn bao nhiêu phút thì bắt đầu áp dụng quy định này?"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/question_editor.py:0
+msgid "What do you call this shift?"
+msgstr "Bạn gọi ca làm việc này là gì?"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/question_editor.py:0
+msgid "What time does this shift start?"
+msgstr "Ca này bắt đầu lúc mấy giờ?"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/question_editor.py:0
+msgid "What time does this shift finish?"
+msgstr "Ca này kết thúc lúc mấy giờ?"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/question_editor.py:0
+msgid "Who should approve this step? Enter their name or role."
+msgstr "Ai sẽ duyệt bước này? Nhập tên hoặc vai trò của người đó."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/question_editor.py:0
+msgid "Is this for a workday, rest day or public holiday?"
+msgstr "Quy định này áp dụng cho ngày làm việc, ngày nghỉ hay ngày lễ?"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/question_editor.py:0
+msgid ""
+"What percentage of normal pay applies? For example, enter 150% for time and "
+"a half."
+msgstr ""
+"Mức lương bằng bao nhiêu phần trăm lương bình thường? Ví dụ, nhập 150% nếu "
+"trả gấp rưỡi."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/question_editor.py:0
+msgid "Row %(number)s · %(text)s"
+msgstr "Dòng %(number)s · %(text)s"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/question_editor.py:0
+msgid "Above what amount is this approval needed?"
+msgstr "Cần phê duyệt khi số tiền vượt quá bao nhiêu?"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/question_editor.py:0
+msgid "Which currency is that amount in?"
+msgstr "Số tiền đó dùng loại tiền tệ nào?"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/reading.py:0
+msgid "Open the department question again."
+msgstr "Mở lại câu hỏi về phòng ban."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/reading.py:0
+msgid "Choose an available workbook."
+msgstr "Chọn một tệp bảng tính có sẵn."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/reading.py:0
+msgid ""
+"No department names found. Use a column headed Department or add names by "
+"hand."
+msgstr ""
+"Không tìm thấy tên phòng ban. Hãy dùng cột có tiêu đề Department hoặc nhập "
+"tên thủ công."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/reading.py:0
+msgid "Included"
+msgstr "Đã bao gồm"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/reading.py:0
+msgid "Try a smaller workbook with just the Department column."
+msgstr "Thử dùng tệp bảng tính nhỏ hơn chỉ có cột Department."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/reading.py:0
+msgid ""
+"The workbook is too large. Try a smaller extract or paste the rules in "
+"Notepad."
+msgstr ""
+"Tệp bảng tính quá lớn. Hãy trích một phần nhỏ hơn hoặc dán các quy định vào "
+"Sổ tay."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/reading.py:0
+msgid "Changed since last read"
+msgstr "Đã thay đổi từ lần đọc trước"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/reading.py:0
+msgid "Not included"
+msgstr "Không bao gồm"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/reading.py:0
+msgid "Skipped · text limit"
+msgstr "Đã bỏ qua · vượt giới hạn văn bản"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/reading.py:0
+msgid "Skipped · split this workbook into smaller files"
+msgstr "Đã bỏ qua · hãy chia bảng tính thành các tệp nhỏ hơn"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/reading.py:0
+msgid "Skipped · no readable text"
+msgstr "Đã bỏ qua · không có văn bản đọc được"

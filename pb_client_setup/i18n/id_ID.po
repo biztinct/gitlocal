@@ -22526,12 +22526,6 @@ msgstr "Sif yang tidak disertakan dalam jawaban ini"
 #. module: pb_client_setup
 #. odoo-python
 #: code:addons/pb_client_setup/models/time_packs.py:0
-msgid "Workforce › Overtime ceilings"
-msgstr "Tenaga kerja › Batas lembur"
-
-#. module: pb_client_setup
-#. odoo-python
-#: code:addons/pb_client_setup/models/time_packs.py:0
 msgid "Hours a day"
 msgstr "Jam per hari"
 
@@ -24882,3 +24876,151 @@ msgstr "<option value=\"\">Pilih seseorang</option>"
 #: code:addons/pb_client_setup/static/src/plan.xml:0
 msgid "<span class=\"pbgs-eyebrow\">Prefer a spreadsheet?</span>"
 msgstr "<span class=\"pbgs-eyebrow\">Lebih suka lembar kerja?</span>"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/question_editor.py:0
+msgid "What should happen instead?"
+msgstr "Apa yang seharusnya terjadi sebagai gantinya?"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/question_editor.py:0
+msgid "How many minutes late does this rule start at?"
+msgstr "Mulai berapa menit keterlambatan aturan ini berlaku?"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/question_editor.py:0
+msgid "What do you call this shift?"
+msgstr "Apa nama sif ini?"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/question_editor.py:0
+msgid "What time does this shift start?"
+msgstr "Pukul berapa sif ini dimulai?"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/question_editor.py:0
+msgid "What time does this shift finish?"
+msgstr "Pukul berapa sif ini berakhir?"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/question_editor.py:0
+msgid "Who should approve this step? Enter their name or role."
+msgstr "Siapa yang harus menyetujui langkah ini? Masukkan nama atau perannya."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/question_editor.py:0
+msgid "Is this for a workday, rest day or public holiday?"
+msgstr ""
+"Apakah ini berlaku untuk hari kerja, hari istirahat, atau hari libur "
+"nasional?"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/question_editor.py:0
+msgid ""
+"What percentage of normal pay applies? For example, enter 150% for time and "
+"a half."
+msgstr ""
+"Berapa persen dari upah normal yang berlaku? Misalnya, masukkan 150% untuk "
+"satu setengah kali upah normal."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/question_editor.py:0
+msgid "Row %(number)s · %(text)s"
+msgstr "Baris %(number)s · %(text)s"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/question_editor.py:0
+msgid "Above what amount is this approval needed?"
+msgstr "Jika jumlahnya melebihi berapa, persetujuan ini diperlukan?"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/question_editor.py:0
+msgid "Which currency is that amount in?"
+msgstr "Mata uang apa yang digunakan untuk jumlah tersebut?"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/reading.py:0
+msgid "Open the department question again."
+msgstr "Buka kembali pertanyaan tentang departemen."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/reading.py:0
+msgid "Choose an available workbook."
+msgstr "Pilih buku kerja yang tersedia."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/reading.py:0
+msgid ""
+"No department names found. Use a column headed Department or add names by "
+"hand."
+msgstr ""
+"Nama departemen tidak ditemukan. Gunakan kolom berjudul Department atau "
+"tambahkan nama secara manual."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/reading.py:0
+msgid "Included"
+msgstr "Disertakan"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/reading.py:0
+msgid "Try a smaller workbook with just the Department column."
+msgstr ""
+"Coba gunakan buku kerja yang lebih kecil dengan kolom Department saja."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/reading.py:0
+msgid ""
+"The workbook is too large. Try a smaller extract or paste the rules in "
+"Notepad."
+msgstr ""
+"Buku kerja terlalu besar. Coba gunakan bagian yang lebih kecil atau tempel "
+"aturan di Buku catatan."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/reading.py:0
+msgid "Changed since last read"
+msgstr "Berubah sejak terakhir dibaca"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/reading.py:0
+msgid "Not included"
+msgstr "Tidak disertakan"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/reading.py:0
+msgid "Skipped · text limit"
+msgstr "Dilewati · batas teks tercapai"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/reading.py:0
+msgid "Skipped · split this workbook into smaller files"
+msgstr ""
+"Dilewati · pisahkan buku kerja ini menjadi beberapa berkas yang lebih kecil"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/reading.py:0
+msgid "Skipped · no readable text"
+msgstr "Dilewati · tidak ada teks yang dapat dibaca"
