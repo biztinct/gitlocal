@@ -17,15 +17,19 @@ function numbers(text) {
   return values.map(value => Number(value.replace(',', '.')));
 }
 
-async function run(kit) {
+async function run(kit, { t }) {
   const page = kit.page;
   // pb_me_portal_website/views/pbme_chrome.xml:59–62; tab URL in pb_me_portal/models/pb_me_home.py:266.
   const leave = tabs(page).leave;
-  // pb_ess_workforce/views/portal_templates.xml:390–399. Only sick leave has
-  // a separate pending line in seed/seed.py:668–675. Card order varies by language.
+  // seed/seed.py:72–74 supplies these names. The card headings render in capitals.
+  const annualName = t(/^Annual leave$/iu, /^Nghỉ phép năm$/iu, /^Cuti tahunan$/iu);
+  const sickName = t(/^Sick leave$/iu, /^Nghỉ ốm$/iu, /^Cuti sakit$/iu);
+  // pb_ess_workforce/views/portal_templates.xml:390–399.
   const tiles = page.locator('.pbme-tiles');
-  const annual = tiles.locator('.pbme-tile:not(:has(.pbew-tile-wait))');
-  const sick = tiles.locator('.pbme-tile:has(.pbew-tile-wait)');
+  const cards = tiles.locator('.pbme-tile');
+  const heading = page.locator('.pbme-tile-l');
+  const annual = cards.filter({ has: heading.filter({ hasText: annualName }) });
+  const sick = cards.filter({ has: heading.filter({ hasText: sickName }) });
   const annualLeft = annual.locator('.pbme-tile-v');
   const sickLeft = sick.locator('.pbme-tile-v');
   const sickWaiting = sick.locator('.pbew-tile-wait > span');
@@ -36,6 +40,7 @@ async function run(kit) {
     vi: 'Chạm Nghỉ phép ở cuối màn hình.',
     id: 'Ketuk Cuti di bagian bawah.',
   });
+  await kit.scrollTo(leave);
   await kit.tap(leave);
 
   await kit.step({
@@ -51,6 +56,8 @@ async function run(kit) {
     id: 'Angka besar menunjukkan sisa hari cuti.',
   });
   if (!await kit.check('Annual and sick leave show nine and thirty days left', async () => {
+    assert.equal(await annual.count(), 1, 'Expected one annual leave card');
+    assert.equal(await sick.count(), 1, 'Expected one sick leave card');
     assert.deepEqual(numbers(await kit.text(annualLeft)), [9], 'Annual days left');
     assert.deepEqual(numbers(await kit.text(sickLeft)), [30], 'Sick days left');
     assert.deepEqual(numbers(await kit.text(sickWaiting)), [1], 'Sick days waiting for approval');

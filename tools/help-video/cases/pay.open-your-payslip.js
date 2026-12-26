@@ -44,6 +44,7 @@ async function run(kit) {
     vi: 'Chạm Phiếu lương ở cuối màn hình.',
     id: 'Ketuk Slip gaji di bagian bawah layar.',
   });
+  await kit.scrollTo(payslips);
   await kit.tap(payslips);
   if (!await kit.check('Three payslips in the list', async () => {
     await newest.waitFor({ timeout: 4000 });
@@ -62,6 +63,9 @@ async function run(kit) {
     await show.waitFor({ timeout: 4000 });
     return !await netAmount.isVisible();
   })) return;
+  await kit.scrollTo(show);
+  // The second sentence names the button while amounts are still hidden.
+  await kit.highlight(show, 1500);
   await kit.tap(show);
   if (!await kit.check('Newest payslip shows the seeded net pay', async () => {
     await checkAmount(kit, netAmount, '16718500');
@@ -74,6 +78,7 @@ async function run(kit) {
     vi: 'Chạm Chế độ xem ở tháng bạn muốn mở.',
     id: 'Ketuk Tampilan pada bulan yang ingin Anda buka.',
   });
+  await kit.scrollTo(view);
   await kit.tap(view);
 
   await kit.step({
@@ -97,11 +102,11 @@ async function run(kit) {
     vi: 'Chạm Tải xuống bản PDF để lưu một bản.',
     id: 'Ketuk Unduh PDF untuk menyimpan salinannya.',
   });
-  // portal_templates.xml:857, 863. Show the control and fetch its URL in
+  // pb_me_portal/views/portal_templates.xml:858, 864. Show the control and fetch its URL in
   // the signed-in session so the recording stays on the payslip.
   const pdf = page.locator('.pbme-detail-side a[href*="report_type=pdf"]');
-  await pdf.waitFor({ timeout: 4000 });
-  await kit.highlight(pdf);
+  await kit.scrollTo(pdf);
+  await kit.highlight(pdf, 2000);
   const pdfLabel = 'Payslip PDF responds with HTTP 200 and PDF content';
   const url = new URL(await pdf.getAttribute('href'), page.url());
   const response = await page.request.get(url.href, { timeout: 12000 });

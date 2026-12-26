@@ -35,7 +35,9 @@ async function run(kit) {
     vi: 'Chạm Khác ở cuối màn hình.',
     id: 'Ketuk Lainnya di bagian bawah layar.',
   });
+  await kit.scrollTo(more);
   await kit.tap(more);
+  await kit.scrollTo(policies);
 
   await kit.step({
     en: 'Open Policies to find the rules your company has shared.',
@@ -62,30 +64,28 @@ async function run(kit) {
   })) return;
   await kit.scrollTo(card);
 
+  await kit.scrollTo(read);
   await kit.step({
-    en: 'Tap Read on the guide you want to open.',
-    vi: 'Chạm Đọc trên hướng dẫn bạn muốn mở.',
-    id: 'Ketuk Baca pada panduan yang ingin Anda buka.',
+    en: 'Tap Read to open the guide.',
+    vi: 'Chạm Đọc để mở hướng dẫn.',
+    id: 'Ketuk Baca untuk membuka panduan.',
   });
-  const filePath = new URL(await read.getAttribute('href'), page.url()).pathname;
-  const response = page.context().waitForEvent('response', {
-    predicate: result => new URL(result.url()).pathname.endsWith(filePath) && ![301, 302, 303, 307, 308].includes(result.status()),
-    timeout: 6000,
-  }).catch(() => null);
-  const popup = page.waitForEvent('popup', { timeout: 6000 }).catch(() => null);
-  await kit.tap(read);
-
-  await kit.step({
-    en: 'The full guide opens in a new tab.',
-    vi: 'Toàn bộ hướng dẫn sẽ mở trong một thẻ mới.',
-    id: 'Panduan lengkap terbuka di tab baru.',
+  // Check the actual link with Lan's session while the recording stays on the card.
+  await kit.check('Read returns the inline handbook PDF', async () => {
+    const url = new URL(await read.getAttribute('href'), page.url());
+    const file = await page.request.get(url.href);
+    try {
+      const headers = file.headers();
+      if (file.status() !== 200 || !/^application\/pdf(?:;|$)/i.test(headers['content-type'] || '') ||
+          !/^inline\b/i.test(headers['content-disposition'] || '')) {
+        throw new Error(`Expected an inline PDF, saw HTTP ${file.status()} ${headers['content-type']} ${headers['content-disposition']}`);
+      }
+      return (await file.body()).subarray(0, 5).toString() === '%PDF-';
+    } finally {
+      await file.dispose();
+    }
   });
-  await kit.check('Read opens a new tab and gets the inline handbook PDF', async () => {
-    const [file, tab] = await Promise.all([response, popup]);
-    return Boolean(tab && file?.status() === 200 &&
-      /^application\/pdf(?:;|$)/i.test(file.headers()['content-type'] || '') &&
-      /^inline\b/i.test(file.headers()['content-disposition'] || ''));
-  });
+  await kit.highlight(read, 2500);
 }
 
 module.exports = { meta, run };

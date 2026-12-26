@@ -15,6 +15,7 @@ from urllib.parse import urlsplit
 
 import pytz
 from PIL import Image, ImageDraw, ImageFont
+from odoo import models
 from odoo.fields import Command
 from odoo.exceptions import AccessDenied
 from odoo.tools import html2plaintext
@@ -31,23 +32,30 @@ PEOPLE = {
     'mai': ('Mai Le', 'Sales representative'),
     'hoa': ('Hoa Pham', 'HR officer'),
 }
-LINES = (
+EARNINGS = (
     ('BASIC', 'Basic salary', 'BASIC', 18_000_000),
     ('LUNCH', 'Lunch allowance', 'ALW', 730_000),
     ('PHONE', 'Phone allowance', 'ALW', 300_000),
+)
+GROSS = sum(line[3] for line in EARNINGS)
+LINES = (
+    *EARNINGS,
+    ('GROSS', 'Gross', 'GROSS', GROSS),
     ('SIEMP', 'Social insurance', 'DED', -1_440_000),
     ('HIEMP', 'Health insurance', 'DED', -270_000),
     ('UIEMP', 'Unemployment insurance', 'DED', -180_000),
     ('PIT', 'Personal income tax', 'DED', -421_500),
     ('NET', 'Net', 'NET', 16_718_500),
 )
-CATEGORIES = {'BASIC': 'Basic salary', 'ALW': 'Allowances', 'DED': 'Deductions', 'NET': 'Net'}
+CATEGORIES = {'BASIC': 'Basic salary', 'ALW': 'Allowances', 'GROSS': 'Gross',
+              'DED': 'Deductions', 'NET': 'Net'}
 # hr.payslip.line inherits the translated name of hr.salary.rule. The tax
 # sheet uses this very same name as its column heading.
 PAY_NAMES = {
     'BASIC': ('Lương cơ bản', 'Gaji pokok'),
     'LUNCH': ('Phụ cấp ăn trưa', 'Tunjangan makan siang'),
     'PHONE': ('Phụ cấp điện thoại', 'Tunjangan telepon'),
+    'GROSS': ('Tổng thu nhập', 'Gaji bruto'),
     'SIEMP': ('Bảo hiểm xã hội', 'Jaminan sosial'),
     'HIEMP': ('Bảo hiểm y tế', 'Jaminan kesehatan'),
     'UIEMP': ('Bảo hiểm thất nghiệp', 'Jaminan kehilangan pekerjaan'),
@@ -58,6 +66,7 @@ PAY_NAMES = {
 }
 WAITING_NOTE = 'HV waiting sick leave'
 HOLIDAY = 'Sample company holiday'
+BASE_DEMO_COMPANIES = ('DEMO Farms', 'DEMO P6 One Calendar')
 HANDBOOK_RULE = 'Tell your manager before you swap a shift.'
 HR_ANSWER = 'Tap the pay icon at the bottom of the screen.'
 LEAVE_NAMES = {
@@ -362,7 +371,27 @@ def seed_routes(db):
         expect('active ' + key + ' approval binding for ' + COMPANY, True, bool(bound))
 
 
+def retire_test_holidays(db):
+    # pb_holidays.py:97-107,298-332,676-703: my_year replaces only the
+    # reader's own column. Every other company's public rows still show,
+    # including company-wide holidays with no calendar. Changing Lan's
+    # company access or Vietnam calendar cannot filter those columns.
+    rows = db['resource.calendar.leaves'].search([
+        ('company_id.name', 'in', BASE_DEMO_COMPANIES),
+        ('company_id', '!=', db.company.id),
+        ('resource_id', '=', False), ('holiday_id', '=', False),
+        ('time_type', '=', 'leave'), ('name', '=like', 'DEMO %'),
+    ])
+    if rows:
+        # Keep these fixtures and their dates. Use the base ORM for this
+        # one flag: hr_holidays/models/resource.py:56-94,150-154 otherwise
+        # reopens and can even refuse unrelated employees' leave requests
+        # in the other demo companies. Their historical requests stay intact.
+        models.Model.write(rows, {'time_type': 'other'})
+
+
 def seed_holiday(db, day):
+    retire_test_holidays(db)
     holidays = db['pb.holidays']
     calendar = db.company.resource_calendar_id
     row = find(db['resource.calendar.leaves'], company_id=db.company.id, calendar_id=calendar.id,
@@ -373,6 +402,7 @@ def seed_holiday(db, day):
         start, end = holidays._bounds(day, day, ZONE)
         row.write({'date_from': start, 'date_to': end})
     expect('holiday dates', (day, day), holidays._row_days(row))
+    # Stock resource.calendar.leaves.name is a single-language Char.
     translate_name(row, 'Ngày nghỉ mẫu của công ty', 'Contoh hari libur perusahaan')
 
 
@@ -514,31 +544,44 @@ def seed_pay(db, lan, today):
         expired.unlink()
     for start, end in months:
         key = dict(employee_id=lan.id, company_id=company.id, note='HV', date_from=start, date_to=end)
-        if find(slips, **key):
-            continue
-        title = 'Salary slip, ' + start.strftime('%B %Y')
-        slip_values = dict(key, name=title, number=title, contract_id=contract.id)
-        if 'journal_id' in slips._fields:
-            # The accounting addon's default searches all companies under sudo.
-            journal = ensure(db['account.journal'], dict(company_id=company.id, code='HV'),
-                             name='Practice salaries', type='general')
-            slip_values['journal_id'] = journal.id
-        slip = slips.create(slip_values)
+        slip = find(slips, **key)
+        if not slip:
+            title = 'Salary slip, ' + start.strftime('%B %Y')
+            slip_values = dict(key, name=title, number=title, contract_id=contract.id)
+            if 'journal_id' in slips._fields:
+                # The accounting addon's default searches all companies under sudo.
+                journal = ensure(db['account.journal'], dict(company_id=company.id, code='HV'),
+                                 name='Practice salaries', type='general')
+                slip_values['journal_id'] = journal.id
+            slip = slips.create(slip_values)
+
+        # Upgrade the existing eight-line examples in place. The tax sheet
+        # reads the first GROSS line by code, never a sum of earning lines
+        # (pb_me_portal/models/hr_payslip_ess.py:54-65).
         for sequence, (code, name, band, amount) in enumerate(LINES, start=1):
             category = ensure(db['hr.salary.rule.category'], dict(company_id=company.id, code=band,
                                                                    note='HV'), name=CATEGORIES[band])
             values = dict(name=name, sequence=sequence, category_id=category.id)
             rule = ensure(db['hr.salary.rule'], dict(company_id=company.id, code=code, note='HV'),
                           **values)
+            if rule.sequence != sequence:
+                rule.sequence = sequence
+            # Basic and the allowances already count as earnings. The
+            # subtotal is information only (om_hr_payroll/pay_bands.py:31-79).
             if 'pay_role' in db['hr.payslip.line']._fields:
-                values['pay_role'] = 'net' if code == 'NET' else 'deduction' if amount < 0 else 'earning'
-            db['hr.payslip.line'].create(dict(
-                values, slip_id=slip.id, salary_rule_id=rule.id, company_id=company.id,
-                employee_id=lan.id, contract_id=contract.id, code=code, note='HV',
-                quantity=1, rate=100, amount=amount))
+                values['pay_role'] = {'GROSS': 'info', 'NET': 'net'}.get(
+                    code, 'deduction' if amount < 0 else 'earning')
+            line = ensure(db['hr.payslip.line'],
+                          dict(slip_id=slip.id, company_id=company.id, employee_id=lan.id,
+                               code=code, note='HV'),
+                          salary_rule_id=rule.id, contract_id=contract.id,
+                          quantity=1, rate=100, amount=amount, **values)
+            if line.sequence != sequence:
+                line.sequence = sequence
         # Fixed sample amounts. The normal finish action starts payroll approval
         # at level1. Do not launch payroll or create pay runs for this history.
-        slip.write({'state': 'done'})
+        if slip.state == 'draft':
+            slip.write({'state': 'done'})
 
     # Include existing P1 slips. Never translate shared payroll records.
     for slip in slips.search([('employee_id', '=', lan.id), ('company_id', '=', company.id),
@@ -597,7 +640,9 @@ def seed_answers(db, people):
             for m in ticket._portal_messages()])
 
     # pb_me_payai/models/policy_document.py:180-245 extracts sections on
-    # upload. These titles, the ticket and mail message are single-language.
+    # upload. The preview uses pb.policy.section.body, not a separate
+    # summary. Neither it nor the title, ticket subject/description or
+    # mail.message.body supports translations in this schema.
     docs = db['pb.policy.document'].with_context(active_test=False, bin_size=False)
     data = handbook_pdf()
     doc = ensure(docs, dict(company_id=db.company.id, filename='staff-handbook.pdf'),
@@ -723,9 +768,18 @@ def check_answers(session, lan, ticket_id, doc_id):
 def check_calendar(session, lan, mai, today):
     away = monday(today) + 3 * WEEK
     holiday = away + 2 * DAY
-    rows = session['pb.holidays']._own_column(holiday.year)['rows']
-    expect('holiday on Lan’s calendar', [str(holiday)],
-           [r['date'] for r in rows if r['name'] == HOLIDAY])
+    # Check the initial page and the year selected in the case, including
+    # foreign columns that an _own_column-only check would miss.
+    holidays = session['pb.holidays']
+    for year in sorted({holidays._today().year, holiday.year}):
+        columns = holidays.my_year(year)['companies']
+        expect('other demo holidays on the portal in %s' % year, [],
+               [r['name'] for col in columns if col['company_id'] != lan.company_id.id
+                for r in col['rows'] if r['name'].startswith('DEMO ')])
+        if year == holiday.year:
+            expect('holiday on Lan’s calendar', [str(holiday)],
+                   [r['date'] for col in columns if col.get('mine')
+                    for r in col['rows'] if r['name'] == HOLIDAY])
     calendar = session['pb.leave.calendar.mine'].page(lan, month=away.strftime('%Y-%m'), day=str(away))
     expect('Mai away', True, mai.id in [p['id'] for p in calendar['day']['people']])
 
@@ -742,7 +796,7 @@ def check_pay(session, today):
     expect('visible payslips', 3, len(slips))
     expect('pay periods', list(periods(today)), [(s.date_from, s.date_to) for s in slips])
     codes = slips._ess_tax_codes()
-    expect('PIT in shared pb_me_portal.tax_codes', True, 'PIT' in codes)
+    expect('missing pb_me_portal.tax_codes', [], sorted({'GROSS', 'PIT'} - set(codes)))
     expect('tax year starts in January', 1, portal.PbMePortal()._ess_tax_year(slips[:1])[0])
     for slip in slips:
         expect(slip.name + ' status', ('done', False), (slip.state, getattr(slip, 'pb_pay_hold', False)))
@@ -750,7 +804,12 @@ def check_pay(session, today):
         expect(slip.name + ' net', 16_718_500, net.total if net else None)
         expect(slip.name + ' lines', [(c, n, a) for c, n, _, a in LINES],
                [(line.code, line.name, line.total) for line in slip.line_ids.sorted('sequence')])
-        expect(slip.name + ' tax', -421_500, slip._ess_tax_rows(codes)['PIT']['amount'])
+        cells = slip._ess_tax_rows(codes)
+        expect(slip.name + ' gross and tax', (19_030_000, -421_500),
+               (cells['GROSS']['amount'], cells['PIT']['amount']))
+        totals = slip.line_ids.pb_pay_totals()
+        expect(slip.name + ' payroll totals', (19_030_000, 2_311_500, 16_718_500),
+               (totals['gross'], totals['deductions'], totals['net']))
         for index, lang in enumerate(('vi_VN', 'id_ID')):
             lines = slip.with_context(lang=lang).line_ids
             expect(slip.name + ' ' + lang, {c: PAY_NAMES[c][index] for c, *_ in LINES},
@@ -824,6 +883,8 @@ def seed(shell):
     db.invalidate_all()
     session = portal_session(db, lan)
     lan = session['hr.employee'].sudo().browse(lan.id)
+    for lang, name in [('vi_VN', 'Kinh doanh'), ('id_ID', 'Penjualan')]:
+        expect(lang + ' department', name, lan.department_id.with_context(lang=lang).name)
     waiting_id = check_leave(session, lan, types, today)
     check_answers(session, lan, ticket_id, doc_id)
     check_calendar(session, lan, people['mai'], today)

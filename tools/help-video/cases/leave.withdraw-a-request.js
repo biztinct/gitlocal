@@ -11,7 +11,7 @@ const meta = {
   pages: ['/my/work/leave'], login: people.employee.login,
 };
 
-async function run(kit) {
+async function run(kit, { t }) {
   const page = kit.page;
   const day = nextWeekday(4, 2);
   // pb_me_portal_website/views/pbme_chrome.xml:59–62; tab URL in pb_me_portal/models/pb_me_home.py:266.
@@ -23,12 +23,16 @@ async function run(kit) {
   const waiting = row.locator('.pbme-badge--confirm');
   const cancelled = row.locator('.pbme-badge--cancel');
   const withdraw = row.locator('form[action$="/withdraw"] button[type="submit"]');
+  // pb_ess_workforce/i18n/{vi_VN,id_ID}.po. The badge style capitalizes words.
+  const waitingLabel = t('Waiting approval', 'Chờ duyệt', 'Menunggu persetujuan');
+  const cancelledLabel = t('Cancelled', 'Đã hủy', 'Dibatalkan');
 
   await kit.step({
     en: 'Tap Leave at the bottom.',
     vi: 'Chạm Nghỉ phép ở cuối màn hình.',
     id: 'Ketuk Cuti di bagian bawah.',
   });
+  await kit.scrollTo(leave);
   await kit.tap(leave);
 
   await kit.step({
@@ -38,7 +42,7 @@ async function run(kit) {
   });
   if (!await kit.check('The request is waiting before withdrawal', async () => {
     await kit.scrollTo(row);
-    return waiting.isVisible();
+    return await waiting.isVisible() && (await kit.text(waiting)).toLowerCase() === waitingLabel.toLowerCase();
   })) return;
   const id = await row.getAttribute('data-pbew-leave');
 
@@ -47,6 +51,7 @@ async function run(kit) {
     vi: 'Chạm Rút lại trên đơn đó.',
     id: 'Ketuk Tarik pada permintaan itu.',
   });
+  await kit.scrollTo(withdraw);
   // pb_ess_workforce/controllers/portal.py:245–252.
   await Promise.all([
     page.waitForURL(url => url.pathname.endsWith('/my/work/leave')
@@ -61,7 +66,8 @@ async function run(kit) {
   });
   await kit.check('The same request is now Cancelled', async () => {
     await kit.scrollTo(row);
-    return await row.getAttribute('data-pbew-leave') === id && await cancelled.isVisible();
+    return await row.getAttribute('data-pbew-leave') === id && await cancelled.isVisible()
+      && (await kit.text(cancelled)).toLowerCase() === cancelledLabel.toLowerCase();
   });
 }
 

@@ -13,12 +13,19 @@ const meta = {
     id: ['bagaimana cara masuk', 'apa yang ada di beranda'],
   },
   pages: ['/my/home'], login: people.employee.login,
-  // The caller must pass this to Kit.start to film sign-in before run().
   recordSignIn: true,
+  intro: {
+    en: 'Sign in with your email and password.',
+    vi: 'Đăng nhập bằng email và mật khẩu của bạn.',
+    id: 'Masuk dengan email dan kata sandi Anda.',
+  },
 };
 
-async function run(kit) {
+async function run(kit, { lang }) {
   const page = kit.page;
+  // The seed names her Lan Nguyen. The Vietnamese greeting uses the last
+  // word of her name (pb_me_portal/models/pb_me_home.py:467–486).
+  const expectedName = lang === 'vi' ? 'Nguyen' : 'Lan';
   // pb_me_portal/views/portal_templates.xml:219–222.
   const greeting = page.locator('.pbme-greet > em');
   // pb_me_portal/views/portal_templates.xml:276–283, 616–618.
@@ -26,17 +33,22 @@ async function run(kit) {
   const shift = page.locator('[data-pbme-slot="needs"] a[href$="/my/work/schedule"]');
   const shiftCount = shift.locator('.pbme-need-body > b');
   // pb_me_portal/views/portal_templates.xml:432–438.
-  const balance = page.locator('[data-pbme-slot="leave"] .pbme-ring-in b');
+  const leaveRing = page.locator('[data-pbme-slot="leave"] .pbme-ring');
+  const balance = leaveRing.locator('.pbme-ring-in b');
   // pb_me_portal_website/views/pbme_chrome.xml:59–68.
-  const bar = page.locator('nav.o_pbme_appbar');
+  const moreIcon = page.locator('nav.o_pbme_appbar [data-tab="more"] .o_pbme_pill');
 
   await kit.step({
-    en: 'Sign in with your email and password. You land on Home.',
-    vi: 'Đăng nhập bằng email và mật khẩu. Bạn sẽ vào Trang chủ.',
-    id: 'Masuk dengan email dan kata sandi. Anda akan tiba di Beranda.',
+    en: 'This is Home. Check your name at the top.',
+    vi: 'Đây là Trang chủ. Kiểm tra tên của bạn ở trên cùng.',
+    id: 'Ini Beranda. Periksa nama Anda di bagian atas.',
   });
-  if (!await kit.check('Home greets the signed-in employee', async () =>
-    await greeting.isVisible() && people.employee.name.split(' ').includes(await kit.text(greeting)))) return;
+  if (!await kit.check('Home greets the signed-in employee', async () => {
+    await greeting.waitFor({ state: 'visible' });
+    const actual = await kit.text(greeting);
+    if (actual !== expectedName) throw new Error(`Expected "${expectedName}" in the greeting, saw "${actual}"`);
+    return true;
+  })) return;
   await kit.scrollTo(greeting);
 
   await kit.step({
@@ -48,6 +60,8 @@ async function run(kit) {
     /\b5\b/.test(await kit.text(shiftCount)))) return;
   await kit.scrollTo(shift);
 
+  await kit.endStep();
+  await kit.scrollTo(leaveRing);
   await kit.step({
     en: 'You can also see how many days off you have left.',
     vi: 'Bạn cũng có thể xem mình còn bao nhiêu ngày nghỉ.',
@@ -55,14 +69,14 @@ async function run(kit) {
   });
   if (!await kit.check('Home shows 39 days across both leave types', async () =>
     await kit.text(balance) === '39')) return;
-  await kit.scrollTo(balance);
+  await kit.highlight(leaveRing, 1300);
 
   await kit.step({
-    en: 'Use the buttons along the bottom to open your other pages.',
-    vi: 'Dùng các nút ở cuối màn hình để mở những trang khác.',
-    id: 'Gunakan tombol di bagian bawah untuk membuka halaman lain.',
+    en: 'You can find other pages under More at the bottom.',
+    vi: 'Bạn có thể tìm các trang khác trong mục Khác ở cuối màn hình.',
+    id: 'Temukan halaman lain di menu Lainnya di bagian bawah.',
   });
-  await kit.highlight(bar);
+  await kit.scrollTo(moreIcon);
 }
 
 module.exports = { meta, run };

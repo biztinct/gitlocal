@@ -28,8 +28,12 @@ async function run(kit, { t }) {
   const pending = page.locator('.pbew .pbme-tiles .pbme-tile-v').nth(1);
   const rows = page.locator('.pbew-wk tbody tr');
   const request = rows.filter({ has: page.locator('td:first-child b').filter({ hasText: new RegExp(`^${day}$`) }) });
+  // pb_ess_workforce/views/portal_templates.xml:703–715. The date and status are at opposite ends of the row.
+  const requestDate = request.locator('td:first-child');
+  const state = request.locator('.pbme-badge--submitted');
 
   await kit.step({ en: 'Tap More.', vi: 'Chạm Khác.', id: 'Ketuk Lainnya.' });
+  await kit.scrollTo(more);
   await kit.tap(more);
 
   await kit.step({
@@ -37,17 +41,25 @@ async function run(kit, { t }) {
     vi: 'Mở Tăng ca của tôi.',
     id: 'Buka Lembur saya.',
   });
+  await kit.scrollTo(overtime);
   await kit.tap(overtime);
 
   await kit.step({
-    en: 'Choose the day, enter how many extra hours you need and choose the kind of overtime.',
-    vi: 'Chọn ngày, nhập số giờ cần làm thêm và chọn loại tăng ca.',
-    id: 'Pilih tanggal, isi jumlah jam tambahan, lalu pilih jenis lembur.',
+    en: 'Choose the day you plan to work overtime.',
+    vi: 'Chọn ngày bạn muốn làm thêm giờ.',
+    id: 'Pilih tanggal Anda akan lembur.',
   });
   await kit.setDate(date, day);
-  await kit.fill(hours, '2');
-  await kit.highlight(kind);
+
+  await kit.step({
+    en: 'Enter the extra hours you need. Then choose the kind of overtime.',
+    vi: 'Nhập số giờ cần làm thêm. Sau đó chọn loại tăng ca.',
+    id: 'Isi jumlah jam tambahan. Lalu pilih jenis lembur.',
+  });
+  await hours.fill('2');
+  await kit.highlight(hours, 1500);
   await kind.selectOption('weekday');
+  await kit.scrollTo(kind);
 
   await kit.step({
     en: 'Write a short reason for the extra hours.',
@@ -61,22 +73,36 @@ async function run(kit, { t }) {
     vi: 'Chạm Gửi duyệt.',
     id: 'Ketuk Kirim untuk persetujuan.',
   });
+  await kit.scrollTo(submit);
   await kit.tap(submit);
-
-  await kit.step({
-    en: 'Your request now shows two hours. It is waiting for approval.',
-    vi: 'Bạn thấy yêu cầu làm thêm hai giờ. Yêu cầu đang chờ duyệt.',
-    id: 'Permintaan dua jam lembur sudah muncul dan sedang menunggu persetujuan.',
-  });
   if (!await kit.check('The planned overtime is two hours on the requested day', async () => {
     await request.waitFor();
     const planned = request.locator('td.pbme-num').first();
     return Number((await kit.text(planned)).replace(',', '.')) === 2;
   })) return;
-  await kit.check('Exactly one request is awaiting approval after reload', async () => {
-    await page.reload({ waitUntil: 'domcontentloaded' });
-    const state = request.locator('.pbme-badge--submitted');
-    await kit.scrollTo(state);
+  await page.reload({ waitUntil: 'domcontentloaded' });
+  await requestDate.waitFor();
+
+  await kit.step({
+    en: 'Your request was sent. Find the row with your date.',
+    vi: 'Yêu cầu đã được gửi. Tìm dòng có ngày bạn đã chọn.',
+    id: 'Permintaan Anda sudah terkirim. Cari baris dengan tanggal yang Anda pilih.',
+  });
+  await kit.highlight(requestDate, 1800);
+
+  await kit.step({
+    en: 'Look for Submitted at the end of the row.',
+    vi: 'Tìm chữ Submitted ở cuối dòng.',
+    id: 'Cari tulisan Submitted di ujung baris.',
+  });
+  await kit.check('The saved request shows Submitted after reload', async () => {
+    // Scroll the padded cell into view so the outline around the badge fits inside the table.
+    await request.locator('td:last-child').evaluate(cell =>
+      cell.scrollIntoView({ block: 'nearest', inline: 'end', behavior: 'smooth' }));
+    await kit.hold(650);
+    await kit.highlight(state, 1800);
+    const status = await kit.text(state);
+    if (status !== 'Submitted') throw new Error(`Expected Submitted, saw "${status}"`);
     return await kit.text(pending) === '1' && await rows.count() === 1;
   });
 }

@@ -5,7 +5,7 @@ Pin the app to `hv_demo` with its database filter. Keep practice logins and pass
 
 ## Before a recording session (read this)
 
-- **Seed and snapshot on the same day you record.** The cases calculate dates from today. Run `seed/seed.py`, stop the local server, run `dropdb hv_seeded && createdb -T hv_demo hv_seeded`, then start the server.
+- **Seed and snapshot on the same day you record.** Follow the private database commands below. The shared Postgres copy of `hv_seeded` is stale and unused.
 - The default `resetCmd` runs `reset.sh` before each case and language. It restores `hv_demo` from `hv_seeded` without reseeding. Allow several minutes on a busy Mac.
 - Use `--no-reset` only for a quick retry when the starting data is still correct. A previous run can change records, language and time zone.
 - `time.fix-a-clock-time` cannot be recorded on a Monday in Vietnam. Home counts only this week and the missing day is last Friday.
@@ -15,21 +15,22 @@ Pin the app to `hv_demo` with its database filter. Keep practice logins and pass
 ## Commands
 
 ```sh
-node run.js leave.ask-for-days-off --lang id
-node run.js pay.open-your-payslip --lang vi --no-reset --out ./out
-node run.js all --lang all
+PGHOST=127.0.0.1 PGPORT=5544 node run.js leave.ask-for-days-off --lang id
+PGHOST=127.0.0.1 PGPORT=5544 node run.js pay.open-your-payslip --lang vi --no-reset --out ./out
+PGHOST=127.0.0.1 PGPORT=5544 node run.js all --lang all
 node catalog.js
 node test/captions.js && node test/errors.js
 ```
 
 Use a case key or `all` with `--lang en` (default), `vi`, `id` or `all`. Batches continue after failures, print a table and exit 1 if any run fails.
+Set `meta.parked` to a reason to skip a case in full batches. A named run still works. Full batches list parked cases and refresh the catalog in the output folder.
 
 ## Cases
 
 Export `{meta, run}` from `cases/<key>.js`. Include key, group, set, role, title, ask, pages and login.
 Provide titles, search phrases and step captions in all three languages.
 The runner signs in at `/web/login`, opens Home under the language prefix (none, `/vi` or `/id`) and checks the HTML language.
-Use `meta.recordSignIn = true` to include sign-in. Otherwise recording starts on Home.
+To film sign-in, set `meta.recordSignIn = true` and supply `meta.intro = {en, vi, id}`. Its subtitles and speech start at zero while the kit types the login and masked password. Otherwise recording starts on Home.
 Use `ctx.lang`, `ctx.t(en, vi, id)`, `kit.page` and the helpers in `cases/common.js`. Older two-value calls use English for Indonesian.
 Await `kit.step({en, vi, id})` before each action. Use `tap`, `fill`, `choose`, `setDate`, `scrollTo`, `highlight` and `hold(ms)`.
 Read with `text` and `value`. In `check(label, async () => ...)` return true or throw with expected and actual values.
@@ -40,7 +41,8 @@ Each step uses the longest of 2.5 seconds, subtitle reading time at 15 character
 In `out/<key>/<lang>/`, `<key>.<lang>.mp4` has speech. The original is `<key>.<lang>.silent.mp4`.
 Without `say`, the runner warns once and both files are silent. Verify `run.json` has a voice name before publishing.
 Each run records the voice name, rate and overruns. Any line more than 0.15 seconds over its slot fails the run.
-HTTP 500 or higher on a document, XHR or fetch, and uncaught page errors fail “No server or page errors”. It lists the first three. No URLs are ignored by default.
+The error check covers every tab and popup. It reports the first three uncaught page errors, HTTP 5xx document or API responses, or same-origin XHR/fetch JSON errors returned with HTTP 200.
+Check results such as `PASS (1 unchecked)` before publishing. The catalog keeps each case’s parking reason in `parked`.
 Failed checks save `failed-<n>.png`. A failed recording prefixes the main MP4 with `FAILED-`.
 `node catalog.js` reads the default output root and writes `out/catalog.json`. Check each language’s
 `passed`, `unchecked`, `voice` and filenames. A null result means unrecorded. Older runs have no voice metadata.
@@ -61,8 +63,38 @@ Failed checks save `failed-<n>.png`. A failed recording prefixes the main MP4 wi
 
 ## Private database engine
 
-`sh hvpg.sh` makes (once) and starts a small Postgres just for the practice data in `~/odoo19/hv-pg`, on
-127.0.0.1:5544 with durability switched off, copies `hv_seeded` into it from the shared local Postgres if it is not
-there yet, and restores `hv_demo`. A reset then takes seconds even when other work is loading the shared Postgres
-(there a drop or create waits minutes for a checkpoint). Start the local app against it with `--db_host=127.0.0.1
---db_port=5544 --db_user=$USER`; run the seed the same way. Stop it with `pg_ctl -D ~/odoo19/hv-pg stop`.
+Use only the private practice engine in `~/odoo19/hv-pg`. It has durability switched off.
+From the repository root, stop the practice app and export `HV_PASSWORD` privately. The first command below
+starts the engine and replaces `hv_demo` from the existing private snapshot. If that snapshot is missing,
+restore a current neutralised practice snapshot on port 5544 first.
+
+```sh
+unset PGHOSTADDR PGSERVICE PGDATABASE PGUSER
+PGHOST=127.0.0.1 PGPORT=5544 sh tools/help-video/hvpg.sh
+```
+
+Run the seed twice and compare the two `HV SEED OK` summaries before refreshing the snapshot.
+
+```sh
+PGHOST=127.0.0.1 PGPORT=5544 ~/odoo19/venv/bin/python ~/odoo19/odoo/odoo-bin shell -c ~/odoo19/odoo-local.conf \
+  --db_host=127.0.0.1 --db_port=5544 --db_user="$USER" \
+  --addons-path="$HOME/odoo19/odoo/addons,$HOME/odoo19/odoo/odoo/addons,$PWD" \
+  -d hv_demo --db-filter='^hv_demo$' --max-cron-threads=0 --no-http < tools/help-video/seed/seed.py
+```
+
+With the app still stopped, replace the private snapshot. Start the practice app only after creation succeeds.
+
+```sh
+PGHOST=127.0.0.1 PGPORT=5544 dropdb hv_seeded &&
+  PGHOST=127.0.0.1 PGPORT=5544 createdb -T hv_demo hv_seeded
+```
+
+```sh
+PGHOST=127.0.0.1 PGPORT=5544 ~/odoo19/venv/bin/python ~/odoo19/odoo/odoo-bin -c ~/odoo19/odoo-local.conf \
+  --db_host=127.0.0.1 --db_port=5544 --db_user="$USER" \
+  --addons-path="$HOME/odoo19/odoo/addons,$HOME/odoo19/odoo/odoo/addons,$PWD" \
+  -d hv_demo --db-filter='^hv_demo$' --max-cron-threads=0 \
+  --http-interface=127.0.0.1 --http-port=8169 --gevent-port=8170
+```
+
+After stopping the practice app, stop the engine with `PGHOST=127.0.0.1 PGPORT=5544 pg_ctl -D ~/odoo19/hv-pg stop`.

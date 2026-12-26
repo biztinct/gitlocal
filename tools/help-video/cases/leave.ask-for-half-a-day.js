@@ -11,7 +11,7 @@ const meta = {
   pages: ['/my/work/leave'], login: people.employee.login,
 };
 
-async function run(kit) {
+async function run(kit, { t }) {
   const page = kit.page;
   const day = nextWeekday(2, 2);
   // pb_me_portal_website/views/pbme_chrome.xml:59–62; tab URL in pb_me_portal/models/pb_me_home.py:266.
@@ -30,12 +30,15 @@ async function run(kit) {
   });
   const savedPart = row.locator('.pbew-lv-part');
   const waiting = row.locator('.pbme-badge--confirm');
+  // pb_ess_workforce/i18n/{vi_VN,id_ID}.po. The badge style capitalizes words.
+  const waitingLabel = t('Waiting approval', 'Chờ duyệt', 'Menunggu persetujuan');
 
   await kit.step({
     en: 'Tap Leave at the bottom.',
     vi: 'Chạm Nghỉ phép ở cuối màn hình.',
     id: 'Ketuk Cuti di bagian bawah.',
   });
+  await kit.scrollTo(leave);
   await kit.tap(leave);
 
   await kit.step({
@@ -43,6 +46,7 @@ async function run(kit) {
     vi: 'Trong mục Xin nghỉ phép, chọn loại cho phép nghỉ nửa ngày.',
     id: 'Di Ajukan cuti, pilih jenis cuti yang bisa diambil setengah hari.',
   });
+  await kit.scrollTo(kind);
   await kit.tap(kind);
 
   await kit.step({
@@ -58,8 +62,8 @@ async function run(kit) {
     vi: 'Chọn Buổi chiều để nghỉ vào nửa ngày sau.',
     id: 'Pilih Siang untuk cuti pada paruh kedua hari itu.',
   });
-  await kit.highlight(part);
   await part.selectOption('pm');
+  await kit.highlight(part, 1200);
   // portal_templates.xml:545–548. The saved period includes the selected
   // option in a longer phrase (pb_timeoff/models/hr_leave_approval.py:409–423).
   const afternoon = (await part.locator('option[value="pm"]').textContent()).trim();
@@ -81,6 +85,7 @@ async function run(kit) {
     vi: 'Chạm Gửi duyệt.',
     id: 'Ketuk Kirim untuk persetujuan.',
   });
+  await kit.scrollTo(send);
   // pb_ess_workforce/controllers/portal.py:204–228.
   await Promise.all([
     page.waitForURL(url => url.pathname.endsWith('/my/work/leave')
@@ -96,8 +101,8 @@ async function run(kit) {
   await kit.check('Saved row shows a half-day afternoon request awaiting approval', async () => {
     await kit.scrollTo(row);
     const period = await kit.text(savedPart);
-    return await waiting.isVisible() && afternoon.length > 0
-      && period.toLowerCase().includes(afternoon.toLowerCase());
+    return await waiting.isVisible() && (await kit.text(waiting)).toLowerCase() === waitingLabel.toLowerCase()
+      && afternoon.length > 0 && period.toLowerCase().includes(afternoon.toLowerCase());
   });
 }
 

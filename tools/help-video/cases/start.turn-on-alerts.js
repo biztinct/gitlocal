@@ -3,6 +3,7 @@ const { people } = require('./common');
 const meta = {
   browser: { userAgent: 'Mozilla/5.0 (Linux; Android 14; Pixel 8) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Mobile Safari/537.36', permissions: ['notifications'], channel: 'chromium' },
   key: 'start.turn-on-alerts', group: 'Start here', set: 1, role: 'employee',
+  parked: 'needs a real push service; the practice copy has none',
   title: {
     en: 'Turn on alerts',
     vi: 'Bật thông báo',
@@ -38,6 +39,7 @@ async function run(kit, { t }) {
     vi: 'Chạm vào hình chuông ở trên để xem thông báo.',
     id: 'Ketuk ikon lonceng di bagian atas untuk melihat pemberitahuan.',
   });
+  await kit.scrollTo(bell);
   await kit.tap(bell);
   await enable.waitFor({ state: 'visible' });
 
@@ -46,6 +48,7 @@ async function run(kit, { t }) {
     vi: 'Chạm Bật. Nếu điện thoại hỏi quyền gửi thông báo, hãy cho phép.',
     id: 'Ketuk Aktifkan. Jika ponsel meminta izin, izinkan.',
   });
+  await kit.scrollTo(enable);
   await kit.tap(enable);
   if (!await kit.check('The phone shows that alerts are on', async () => {
     await state.waitFor({ state: 'visible' });
@@ -58,6 +61,7 @@ async function run(kit, { t }) {
     vi: 'Bạn có thể kiểm tra lại trong mục Khác.',
     id: 'Anda bisa memeriksanya lagi di Lainnya.',
   });
+  await kit.scrollTo(more);
   await kit.tap(more);
 
   await kit.step({

@@ -31,36 +31,49 @@ class Kit {
     this.chapters = [];
     this.brandHits = [];
     this.errors = [];
+    this.pendingResponses = new Set();
     this.failures = 0;
   }
 
-  _watchErrors(page) {
+  _watchErrors(source) {
+    const origin = new URL(cfg.base).origin;
     const report = message => {
       console.error(message);
       if (this.errors.length < 3) this.errors.push(message);
     };
-    page.on('pageerror', error => report(`Page error: ${error.message}`));
-    page.on('response', async response => {
-      const url = response.url();
-      const route = new URL(url).pathname;
-      if (response.status() >= 500 && ['document', 'xhr', 'fetch'].includes(response.request().resourceType())
-          && !cfg.ignoreErrors.some(pattern => pattern.test(url))) {
-        report(`HTTP ${response.status()} ${route}`);
+    const pageError = error => report(`Page error: ${error.message}`);
+    // Context events include the first response and script errors of a new popup.
+    if (source.pages) source.on('weberror', event => pageError(event.error()));
+    else source.on('pageerror', pageError);
+    source.on('response', response => {
+      const url = new URL(response.url());
+      const type = response.request().resourceType();
+      const api = type === 'xhr' || type === 'fetch';
+      if (response.status() >= 500 && (type === 'document' || api)
+          && !cfg.ignoreErrors.some(pattern => pattern.test(url.href))) {
+        report(`HTTP ${response.status()} ${url.pathname}`);
       }
-      if (!response.headers()['content-type']?.includes('json')) return;
-      const data = await response.json().catch(() => null);
-      if (data?.error) console.error('RPC error', route, data.error.data?.message || data.error.message || 'unknown error');
+      if (!api || response.status() !== 200 || url.origin !== origin) return;
+      const pending = response.json().then(body => {
+        if (!body || !Object.hasOwn(body, 'error')) return;
+        const error = body.error;
+        report(`RPC error ${url.pathname}: ${error?.data?.message || error?.message || 'error in response'}`);
+      }, () => {}); // Non-JSON responses and cancelled requests have no JSON body to inspect.
+      this.pendingResponses.add(pending);
+      pending.finally(() => this.pendingResponses.delete(pending));
     });
   }
 
   async checkErrors() {
+    // The response event fires on headers, before the JSON body is available.
+    while (this.pendingResponses.size) await Promise.all(this.pendingResponses);
     await this.check('No server or page errors', async () => {
       if (this.errors.length) throw new Error(this.errors.join('\n'));
       return true;
     });
   }
 
-  async start({ recordSignIn = false } = {}) {
+  async start({ recordSignIn = this.meta.recordSignIn === true } = {}) {
     const base = new URL(cfg.base);
     if (!['127.0.0.1', 'localhost', '[::1]'].includes(base.hostname) ||
         !['http:', 'https:'].includes(base.protocol) || base.href !== base.origin + '/') {
@@ -78,32 +91,35 @@ class Kit {
       ...(this.meta.browser?.userAgent ? { userAgent: this.meta.browser.userAgent } : {}),
       permissions: this.meta.browser?.permissions || [],
     });
+    this._watchErrors(context);
     if (!this.profile.isMobile) await context.addInitScript(desktopPointer);
     const page = this.page = await context.newPage();
     page.setDefaultTimeout(20000); // a busy machine needs it; real faults still fail
     page.setDefaultNavigationTimeout(45000); // the first page after a database reset is slow on a busy machine
-    this._watchErrors(page);
     const home = this.language.prefix + '/my/home';
     const login = new URL('/web/login', base);
     login.searchParams.set('db', 'hv_demo');
     login.searchParams.set('redirect', home);
     await page.goto(login.href);
     const user = page.locator('#login');
-    const secret = page.locator('#password');
+    const secret = page.locator('#password[type="password"]');
     const submit = page.locator('form:has(#login) button.btn-primary[type="submit"]');
     await user.waitFor();
     if (new URL(page.url()).origin !== base.origin || await secret.getAttribute('type') !== 'password') {
       throw new Error('Expected a masked local login form, saw a different origin or field type');
     }
     if (recordSignIn) {
+      if (!this.meta.intro) throw new Error('Expected meta.intro captions when recording sign-in');
+      await page.evaluate(() => document.fonts.ready.then(() => true));
       await this._record(context);
-      await this.brandCheck('sign-in');
+      await this.step(this.meta.intro, { signIn: true });
       await this.fill(user, this.meta.login);
-      await this.highlight(secret);
+      await this.fill(secret, password).catch(() => { throw new Error('Could not type into the masked password field'); });
+      await this.endStep();
     } else {
       await user.fill(this.meta.login);
+      await secret.fill(password).catch(() => { throw new Error('Expected an editable #password, fill failed'); });
     }
-    await secret.fill(password).catch(() => { throw new Error('Expected an editable #password, fill failed'); });
     const signedIn = page.waitForEvent('framenavigated', frame => frame === page.mainFrame()).catch(() => null);
     if (recordSignIn) await this.tap(submit);
     else await submit.click();
@@ -159,19 +175,20 @@ class Kit {
   async text(locator) { return (await locator.innerText()).replace(/\s+/g, ' ').trim(); }
   value(locator) { return locator.inputValue(); }
 
-  async step(title) {
+  async step(title, { signIn = false } = {}) {
     await this.endStep();
     const label = `step ${this.chapters.length + 1}`;
     if (this._guard(label + ' captions', JSON.stringify(title))) {
       throw new Error(`Cannot speak or display a forbidden brand in ${label}`);
     }
-    const now = Date.now();
+    const now = signIn ? this.started : Date.now();
     const spokenMs = await this.narration.measure(title[this.lang]);
     const minimum = minimumMs(title, this.lang, spokenMs);
     this.chapters.push({ start: (now - this.started) / 1000, title });
     this.until = now + minimum;
     await this.brandCheck(label);
-    await this._screenLanguage();
+    // The plain sign-in page need not have the language of the employee pages.
+    if (!signIn) await this._screenLanguage();
   }
 
   async endStep() {
@@ -190,35 +207,53 @@ class Kit {
     this._guard(where, await this.page.locator('body').innerText());
   }
 
-  async highlight(locator, ms = 900) {
+  async highlight(locator, ms = 900, markTap = false) {
     await locator.waitFor({ state: 'visible' });
     await locator.evaluate(el => el.scrollIntoView({ block: 'center', inline: 'nearest', behavior: 'instant' }));
     const box = await locator.boundingBox();
     if (!box) throw new Error(`Expected visible ${locator}, saw no bounding box`);
     const point = { x: box.x + box.width / 2, y: box.y + box.height / 2 };
     if (!this.profile.isMobile) await this.page.mouse.move(point.x, point.y, { steps: 12 });
-    await locator.evaluate((el, duration) => {
+    await locator.evaluate(async (el, { duration, markTap }) => {
+      let ring;
+      if (markTap) {
+        // Give transient notices time to move away before the visible countdown.
+        const visibleBox = () => {
+          const b = el.getBoundingClientRect();
+          if (b.left < 0 || b.top < 0 || b.right > innerWidth || b.bottom > innerHeight) return null;
+          const x = b.left + b.width / 2, y = b.top + b.height / 2;
+          const points = [[x, y], [x, b.top + 2], [x, b.bottom - 2], [b.left + 2, y], [b.right - 2, y]];
+          return points.every(([px, py]) => el.contains(document.elementFromPoint(px, py))) ? { x, y } : null;
+        };
+        const deadline = performance.now() + 5000;
+        let center = visibleBox();
+        while (!center && performance.now() < deadline) {
+          await new Promise(resolve => setTimeout(resolve, 100));
+          center = visibleBox();
+        }
+        if (!center) throw new Error('Expected a fully visible tap target, but it is clipped or covered');
+        ring = document.createElement('div');
+        ring.style.cssText = 'position:fixed;pointer-events:none;z-index:2147483647;width:32px;height:32px;' +
+          'border-radius:50%;border:3px solid #E8590C;box-sizing:border-box;margin:-16px';
+        ring.style.left = center.x + 'px';
+        ring.style.top = center.y + 'px';
+        document.body.appendChild(ring);
+        ring.animate([{ transform: 'scale(.6)' }, { transform: 'scale(1)' }], 200);
+      }
       const outline = { outline: '3px solid #E8590C', outlineOffset: '2px' };
-      return el.animate([outline, outline], duration).finished;
-    }, ms);
+      try {
+        await el.animate([outline, outline], duration).finished;
+      } finally {
+        ring?.remove();
+      }
+    }, { duration: ms, markTap });
     return point;
   }
 
   scrollTo(locator) { return this.highlight(locator); }
 
   async tap(locator) {
-    const point = await this.highlight(locator);
-    await this.page.evaluate(({ x, y }) => {
-      const ring = document.createElement('div');
-      ring.style.cssText = 'position:fixed;pointer-events:none;z-index:2147483647;width:32px;height:32px;' +
-        'border-radius:50%;border:3px solid #E8590C;box-sizing:border-box;margin:-16px';
-      ring.style.left = x + 'px';
-      ring.style.top = y + 'px';
-      document.body.appendChild(ring);
-      ring.animate([{ transform: 'scale(.45)', opacity: 1 }, { transform: 'scale(1.7)', opacity: 0 }],
-        { duration: 600, easing: 'ease-out' }).onfinish = () => ring.remove();
-    }, point);
-    await this.hold(160); // let the ring reach the screencast before a page change
+    await this.highlight(locator, 1100, true);
     if (this.profile.hasTouch) await locator.tap();
     else await locator.click();
     await this.hold(500);
