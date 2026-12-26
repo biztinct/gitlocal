@@ -412,12 +412,15 @@ class DayReview(models.Model):
         W = self.env['pb.ess.workforce']
         hours = {k.id: (W._allocation_row(k, emp, row.date) or {}).get('virtual_remaining_leaves')
                  for k in kinds if k.request_unit == 'hour' and k.requires_allocation}
+        # Extra hours worked and not used yet: no allowance, but still a limit.
+        hours.update({k.id: self._leave_extra_hours(emp) for k in kinds if self._leave_from_extra(k)})
 
         def card(kind):
             n = nums.get((emp.id, kind.id)) or {}
-            counted = bool(kind.requires_allocation)
+            counted = bool(kind.requires_allocation) or kind.id in hours
             left = hours[kind.id] if kind.id in hours else n.get('left')
             return dict(counted=counted, left=round(left or 0.0, 2) if counted else None,
+                        left_unit='hour' if kind.id in hours else 'day',
                         waiting=round(n.get('waiting') or 0.0, 2))
         out = []
         for kind in W._pb_kind_order(kinds, card):
@@ -426,6 +429,18 @@ class DayReview(models.Model):
         # Nothing is chosen for the manager: the kind is always their pick.
         return dict(kinds=out, whole=whole, partly=there, times=self._leave_times(row, facts),
                     problem=problem, problem_code=getattr(problem, 'code', ''))
+
+    @staticmethod
+    def _leave_from_extra(kind):
+        """Is this kind paid for with extra hours worked? Such a kind asks for
+        no allowance, but the leave rules refuse it when the hours run out."""
+        return bool('overtime_deductible' in kind._fields and kind.overtime_deductible
+                    and not kind.requires_allocation)
+
+    def _leave_extra_hours(self, emp):
+        """The extra hours the leave rules still let this person take off;
+        requests that are waiting are already taken out."""
+        return self.env['hr.leave'].sudo()._get_deductible_employee_overtime(emp.sudo())[emp.sudo()]
 
     def _leave_ask(self, row, facts, kind, data):
         """The checked part of the day: (part, arguments for the shared
@@ -474,7 +489,7 @@ class DayReview(models.Model):
                                               'enter this leave.', emp.name)))
         return dict(hour_from=clock_text(begin), hour_to=clock_text(end))
 
-    def _leave_plain(self, exc, emp, part=False):
+    def _leave_plain(self, exc, emp, kind, part=False):
         """One plain sentence for a refusal from the leave rules."""
         text = str((exc.args and exc.args[0]) or exc or '')
         if getattr(exc, 'pb_code', ''):
@@ -484,7 +499,8 @@ class DayReview(models.Model):
             return Said('overlap_part', _('%s already has leave at this time.', emp.name)) if part else \
                 Said('overlap', _('%s already has leave on this day.', emp.name))
         if 'allocation' in low or 'balance' in low or 'enough' in low:
-            return self._no_days(emp)
+            left = self._leave_extra_hours(emp) if self._leave_from_extra(kind) else 0
+            return self._not_enough(emp, kind) if left > 0 else self._no_days(emp, kind)
         if 'approver' in low:
             return self._nobody()
         first = ' '.join(text.replace('\t', ' ').split('\n')[0].split())
@@ -501,9 +517,21 @@ class DayReview(models.Model):
     def _cannot():
         return Said('cannot', _('This leave request could not be made. Ask HR to enter it.'))
 
-    @staticmethod
-    def _no_days(emp):
+    def _leave_in_hours(self, kind):
+        return kind.request_unit == 'hour' or self._leave_from_extra(kind)
+
+    def _no_days(self, emp, kind):
+        """Nothing left, said in the unit the kind is counted in."""
+        if self._leave_in_hours(kind):
+            return Said('no_hours', _('%s has no hours left of this kind. Choose another kind.', emp.name))
         return Said('no_days', _('%s has no days left of this kind. Choose another kind.', emp.name))
+
+    def _not_enough(self, emp, kind):
+        if self._leave_in_hours(kind):
+            return Said('not_enough_hours', _('%s does not have enough hours of this kind left. Choose less time or '
+                                              'another kind.', emp.name))
+        return Said('not_enough', _('%s does not have enough leave of this kind left. Choose less time '
+                                    'or another kind.', emp.name))
 
     @staticmethod
     def _own_entry():
@@ -602,15 +630,25 @@ class DayReview(models.Model):
                          else Said('choose_kind', _('Choose a kind of leave.')))
         if count.get('blocked'):
             if (count.get('left_before') or 0) > 0:
-                raise refuse(Said('not_enough', _('%s does not have enough leave of this kind left. Choose less time '
-                                                  'or another kind.', emp.name)))
-            raise refuse(self._no_days(emp))
+                raise refuse(self._not_enough(emp, kind))
+            raise refuse(self._no_days(emp, kind))
         if not count.get('amount') and part != 'full':
             raise refuse(Said('not_working_part', _('%s is not due to work at this time in their work calendar, so no '
                                                     'leave can be counted. Ask HR.', emp.name)))
         if not count.get('amount'):
             raise refuse(Said('not_working', _('%s is not due to work on this day in their work calendar, so no '
                                                'leave can be counted. Ask HR.', emp.name)))
+        if self._leave_from_extra(kind):
+            # The leave rules say the same when the request is made; here the
+            # answer is known before, with what would be left.
+            left = self._leave_extra_hours(emp)
+            taken = self.env['hr.leave'].sudo().new(vals).number_of_hours or 0.0
+            if left <= 0:
+                raise refuse(self._no_days(emp, kind))
+            if left < taken:
+                raise refuse(self._not_enough(emp, kind))
+            if count.get('unit') == 'hour':
+                count = dict(count, counted=True, after=round(left - taken, 2))
         Leave = self.env['hr.leave'].sudo()
         # D2: past days are allowed from here; the request is still marked as
         # entered late, and HR is told unless an officer entered it.
@@ -637,7 +675,7 @@ class DayReview(models.Model):
         except _Rollback:
             return result
         except (UserError, ValidationError) as exc:
-            raise refuse(self._leave_plain(exc, emp, part != 'full')) from None
+            raise refuse(self._leave_plain(exc, emp, kind, part != 'full')) from None
         except AccessError:
             _logger.info('attendance review: leave for roster %s refused', row.id, exc_info=True)
             raise refuse(self._cannot()) from None

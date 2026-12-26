@@ -1,10 +1,11 @@
 """ATTREVIEW V3-D — part-day leave decided after a day was calculated.
 
 Approved leave over the start of a shift moves the time lateness counts from,
-so approving, refusing, cancelling or changing it must bring the day back to
-the calculation. Nothing is calculated here. The day joins the queue every
-other late change uses, with its checks for closed days, corrections and
-decided overtime:
+and leave between the start and the first clock-in is never late time. So
+approving, refusing, cancelling or changing it must bring the day back to the
+calculation. Nothing is calculated here. The day joins the queue every other
+late change uses, with its checks for closed days, corrections and decided
+overtime:
 
 * days the routine check still looks at (35 days): marked as not checked, the
   way new work and late punches go first, and the check is asked to run;
@@ -44,11 +45,13 @@ class LeaveRecalculation(models.Model):
     def _pb_recalculate_days(self, keys):
         Roster = self.env['hr.shift.planning'].sudo()
         rows = Roster.browse()
-        for employee_id, first, last, *_part in keys:
+        for employee_id, first, last, *part in keys:
+            # hours off after midnight belong to the night shift of the day before
+            since = first if isinstance(part[0], str) else first - timedelta(days=1)
             rows |= Roster.search([
-                ('employee_id', '=', employee_id), ('date', '>=', first), ('date', '<=', last),
+                ('employee_id', '=', employee_id), ('date', '>=', since), ('date', '<=', last),
                 ('state', '=', 'published'), ('pb_policy_id.state', '=', 'active'),
-                ('end_datetime', '<', fields.Datetime.now())])
+                ('end_datetime', '<', fields.Datetime.now())]).filtered(lambda r, day=first: r._pb_last_day() >= day)
         rows = rows.filtered(lambda r: not r._pb_day_closed())
         if not rows:
             return
