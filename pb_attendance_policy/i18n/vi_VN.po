@@ -1281,10 +1281,10 @@ msgstr "Số giờ làm thêm theo yêu cầu"
 
 #. module: pb_attendance_policy
 #. odoo-javascript
-#: code:addons/pb_attendance_policy/static/src/js/settings.js:0
 #: code:addons/pb_attendance_policy/static/src/xml/work_rules.xml:0
+#: code:addons/pb_attendance_policy/static/src/js/settings.js:0
 msgid "Overtime rules"
-msgstr "Quy định tăng ca"
+msgstr "Quy tắc làm thêm giờ"
 
 #. module: pb_attendance_policy
 #. odoo-javascript
@@ -1313,8 +1313,8 @@ msgstr "Xem trước tất cả nhân viên"
 #. module: pb_attendance_policy
 #. odoo-javascript
 #: code:addons/pb_attendance_policy/static/src/xml/work_rules.xml:0
-msgid "Preview only. Approval and overtime ceilings still apply."
-msgstr "Chỉ xem trước. Mức trần phê duyệt và làm thêm giờ vẫn được áp dụng."
+msgid "Preview only. Approval and overtime limits still apply."
+msgstr "Đây chỉ là bản xem trước. Vẫn áp dụng các giới hạn phê duyệt và làm thêm giờ."
 
 #. module: pb_attendance_policy
 #. odoo-javascript

@@ -2623,12 +2623,6 @@ msgstr ""
 
 #. module: pb_settings
 #. odoo-javascript
-#: code:addons/pb_settings/static/src/js/workspace_settings.js:0
-msgid "Overtime Ceilings"
-msgstr ""
-
-#. module: pb_settings
-#. odoo-javascript
 #: code:addons/pb_settings/static/src/xml/settings_inplace.xml:0
 msgid "Overtime allowed"
 msgstr ""
@@ -2636,13 +2630,14 @@ msgstr ""
 #. module: pb_settings
 #. odoo-python
 #: code:addons/pb_settings/models/inplace_settings.py:0
-msgid "Overtime ceilings are not installed here."
+msgid "Overtime limits are not installed here."
 msgstr ""
 
 #. module: pb_settings
 #. odoo-python
 #: code:addons/pb_settings/models/inplace_settings.py:0
-msgid "Overtime ceilings · %s"
+#, python-format
+msgid "Overtime limits · %s"
 msgstr ""
 
 #. module: pb_settings
@@ -3982,7 +3977,7 @@ msgstr ""
 #. module: pb_settings
 #. odoo-python
 #: code:addons/pb_settings/models/inplace_settings.py:0
-msgid "This field does not belong to the overtime ceilings."
+msgid "This field does not belong to the overtime limits."
 msgstr ""
 
 #. module: pb_settings

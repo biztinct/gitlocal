@@ -434,6 +434,7 @@ test("the night panel shows its specific undo warning once", async () => {
 test("settings links open the correct studio and settings sections", async () => {
     const ui = await openReview([]);
     const actions = [];
+    ui.hasWorkforceSettings = () => true;
     ui.action = {doAction: async (action, options) => actions.push([action, options?.additionalContext])};
     for (const pack of ["overtime_rules", "self_service_time", "hours_for_pay", "workforce_menu"]) {
         await ui.open(draft(1, {pack}));
@@ -445,6 +446,30 @@ test("settings links open the correct studio and settings sections", async () =>
         ["pb_settings.action_pb_settings_hub", {pb_lens: "attendance_approvals"}],
         ["pb_workforce_setup.action_setup_studio", {pb_wfs_menu: true}],
     ]);
+});
+
+test("self-service stays in main Settings without the Workforce menu", async () => {
+    const ui = await openReview([]);
+    ui.hasWorkforceSettings = () => false;
+    const actions = [];
+    ui.action = {doAction: async (action, options) => actions.push([action, options.additionalContext])};
+    await ui.open(draft(1, {pack: "self_service_time"}));
+    expect(actions).toEqual([["pb_settings.action_pb_settings_hub", {pb_lens: "employee_self_service"}]]);
+});
+
+test("missing settings targets show a plain error in the open review", async () => {
+    const ui = await openReview([draft()]);
+    await check();
+    ui.hasWorkforceSettings = () => true;
+    const missing = async () => { throw new Error("missing action"); };
+    ui.action = {loadAction: missing, doAction: missing};
+    for (const pack of ["self_service_time", "overtime_rules", "hours_for_pay", "workforce_menu", "ot_limits"]) {
+        ui.state.checkError = "";
+        await ui.open(draft(1, {pack}));
+        expect(ui.state.checkError).toBe("We could not open that page. Check your access in Settings.");
+    }
+    await animationFrame();
+    expect(".cs-draft-check > [role=alert]").toBeFocused();
 });
 
 test("saving and undoing focus the result even when the row moves", async () => {

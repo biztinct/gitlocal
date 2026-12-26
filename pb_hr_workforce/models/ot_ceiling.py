@@ -26,10 +26,10 @@ class PbOtCeiling(models.Model):
     period (``_allowance`` below); hours beyond it overflow to bonus_hours.
     """
     _name = 'pb.ot.ceiling'
-    _description = 'Overtime Ceiling Configuration'
+    _description = 'Overtime limits'
     _order = 'company_id'
 
-    name = fields.Char(string='Name', default='Overtime Ceilings')
+    name = fields.Char(string='Name', default=lambda self: self.env._('Overtime limits'))
     company_id = fields.Many2one(
         'res.company', string='Company',
         help='Leave blank for a global fallback cap set.')
@@ -49,7 +49,7 @@ class PbOtCeiling(models.Model):
     annual_cap_special = fields.Float(
         string='Annual OT Cap — Special Sector (h)', default=300.0,
         help='Annual cap applied to employees flagged as special-sector '
-             '(higher statutory ceiling).')
+             '(higher statutory limit).')
     active = fields.Boolean(default=True)
 
     # ------------------------------------------------------------ periods
@@ -167,7 +167,7 @@ class HrEmployeeOtSector(models.Model):
     _inherit = 'hr.employee'
 
     pb_ot_special_sector = fields.Boolean(
-        string='Special-Sector OT Ceiling',
+        string='Special-sector overtime limit',
         groups='hr.group_hr_user',
         help='When set, this employee is subject to the higher special-sector '
              'annual overtime cap instead of the standard annual cap.')

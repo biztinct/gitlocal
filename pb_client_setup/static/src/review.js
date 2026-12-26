@@ -101,39 +101,50 @@ export class SetupReview extends Component {
         this.state.edit.rows.push(Object.fromEntries(row.fields.map(
             field => [field.key, field.options?.[0].key || ""])));
     }
-    async openTarget(xmlid, context) {
-        // The new tab restores the original action. Include the destination
-        // step in that action before the action service serializes it.
+    async openTarget(action, context, current = false) {
         try {
-            const target = await this.action.loadAction(xmlid, context);
+            if (current) {
+                return await this.action.doAction(action, context ? {additionalContext: context} : {});
+            }
+            // A new tab needs the destination step before the action is serialized.
+            const target = await this.action.loadAction(action, context);
             return await this.action.doAction(target, { newWindow: true });
         } catch {
-            this.state.error = _t("We could not open that page. Check your access in Settings.");
+            const message = _t("We could not open that page. Check your access in Settings.");
+            if (this.state.data?.rows.some(row => row.id === this.state.selected && row.pack)) {
+                this.showCheckError(message, "action");
+            } else {
+                this.state.error = message;
+            }
         }
     }
     openRequest(id) {
         return this.openTarget("pb_approval_config.action_pb_approval_inbox", { pb_focus: "request:" + id });
     }
+    hasWorkforceSettings() {
+        return registry.category("actions").contains("pb_workforce") &&
+            registry.category("pb_mission_lens").contains("workspace_settings");
+    }
     open(row) {
         // Keep the destination and its menu together in the current window.
         const name = row.link.label;
         if (row.pack === "overtime_rules") {
-            return this.action.doAction({type: "ir.actions.client", tag: "pb_work_rules", name});
+            return this.openTarget({type: "ir.actions.client", tag: "pb_work_rules", name}, null, true);
         }
         if (row.pack === "self_service_time") {
-            return this.action.doAction("pb_mission.action_pb_workforce", {additionalContext: {
+            // Without the Workforce settings menu this card stays in the main Settings hub.
+            if (!this.hasWorkforceSettings()) {
+                return this.openTarget("pb_settings.action_pb_settings_hub", {pb_lens: "employee_self_service"}, true);
+            }
+            return this.openTarget("pb_mission.action_pb_workforce", {
                 pb_shell_lens: "workspace_settings", pb_settings_step: "employee_self_service/employee_self_service",
-            }});
+            }, true);
         }
         if (row.pack === "hours_for_pay") {
-            return this.action.doAction("pb_settings.action_pb_settings_hub", {
-                additionalContext: {pb_lens: "attendance_approvals"},
-            });
+            return this.openTarget("pb_settings.action_pb_settings_hub", {pb_lens: "attendance_approvals"}, true);
         }
         if (row.pack === "workforce_menu") {
-            return this.action.doAction("pb_workforce_setup.action_setup_studio", {
-                additionalContext: {pb_wfs_menu: true},
-            });
+            return this.openTarget("pb_workforce_setup.action_setup_studio", {pb_wfs_menu: true}, true);
         }
         return this.openTarget(row.link.action, row.link.context);
     }

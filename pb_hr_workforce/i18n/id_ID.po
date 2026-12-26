@@ -1,0 +1,114 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: Payobook 19.0\n"
+"Language: id_ID\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=1; plural=0;\n"
+
+#. module: pb_hr_workforce
+#. odoo-javascript
+#. odoo-python
+#: code:addons/pb_hr_workforce/static/src/xml/attendance_weekgrid.xml:0
+#: code:addons/pb_hr_workforce/models/ot_ceiling.py:0
+#: model:ir.model,name:pb_hr_workforce.model_pb_ot_ceiling
+#: model:ir.actions.act_window,name:pb_hr_workforce.action_pb_ot_ceiling
+#: model:ir.ui.menu,name:pb_hr_workforce.menu_ot_ceiling_config
+msgid "Overtime limits"
+msgstr "Batas lembur"
+
+#. module: pb_hr_workforce
+#. odoo-javascript
+#: code:addons/pb_hr_workforce/static/src/xml/attendance_weekgrid.xml:0
+msgid "Limits"
+msgstr "Batas"
+
+#. module: pb_hr_workforce
+#. odoo-javascript
+#: code:addons/pb_hr_workforce/static/src/xml/attendance_weekgrid.xml:0
+msgid "Show or hide overtime limits"
+msgstr "Tampilkan atau sembunyikan batas lembur"
+
+#. module: pb_hr_workforce
+#. odoo-javascript
+#: code:addons/pb_hr_workforce/static/src/xml/attendance_weekgrid.xml:0
+msgid "Over the limit — review exceptions →"
+msgstr "Melebihi batas — tinjau pengecualian →"
+
+#. module: pb_hr_workforce
+#. odoo-javascript
+#: code:addons/pb_hr_workforce/static/src/xml/pb_ot_desk.xml:0
+msgid "Overtime rules & limits"
+msgstr "Aturan dan batas lembur"
+
+#. module: pb_hr_workforce
+#. odoo-javascript
+#: code:addons/pb_hr_workforce/static/src/xml/pb_ot_desk.xml:0
+msgid "Overtime above the limits — payroll-manager view"
+msgstr "Lembur di atas batas — tampilan manajer penggajian"
+
+#. module: pb_hr_workforce
+#. odoo-javascript
+#: code:addons/pb_hr_workforce/static/src/xml/pb_ot_desk.xml:0
+msgid "Hours above the limit are paid as a bonus if bonus pay is set up."
+msgstr "Jam di atas batas dibayar sebagai bonus jika pembayaran bonus sudah diatur."
+
+#. module: pb_hr_workforce
+#. odoo-javascript
+#: code:addons/pb_hr_workforce/static/src/js/pb_ot_desk.js:0
+msgid "near or over the limit"
+msgstr "mendekati atau melebihi batas"
+
+#. module: pb_hr_workforce
+#. odoo-javascript
+#: code:addons/pb_hr_workforce/static/src/js/attendance_weekgrid.js:0
+msgid "Overtime limit exceeded"
+msgstr "Batas lembur terlampaui"
+
+#. module: pb_hr_workforce
+#. odoo-javascript
+#: code:addons/pb_hr_workforce/static/src/js/attendance_weekgrid.js:0
+#, python-format
+msgid "Also past this employee's annual limit of %s h."
+msgstr "Batas tahunan karyawan ini sebesar %s jam juga terlampaui."
+
+#. module: pb_hr_workforce
+#. odoo-javascript
+#: code:addons/pb_hr_workforce/static/src/js/attendance_weekgrid.js:0
+#, python-format
+msgid "%(h)s h over the monthly limit of %(cap)s h. You can still enter these hours. The extra hours count as bonus hours."
+msgstr "Melebihi batas bulanan %(cap)s jam sebanyak %(h)s jam. Anda tetap dapat memasukkan jam ini. Kelebihannya dihitung sebagai jam bonus."
+
+#. module: pb_hr_workforce
+#. odoo-python
+#: code:addons/pb_hr_workforce/models/overtime_request_approval.py:0
+msgid "Past the limit"
+msgstr "Melebihi batas"
+
+#. module: pb_hr_workforce
+#. odoo-python
+#: code:addons/pb_hr_workforce/models/ot_desk.py:0
+msgid "Beyond the limit"
+msgstr "Melebihi batas"
+
+#. module: pb_hr_workforce
+#. odoo-python
+#: code:addons/pb_hr_workforce/models/ot_desk.py:0
+msgid "Within the limit"
+msgstr "Dalam batas"
+
+#. module: pb_hr_workforce
+#: model:ir.model.fields,help:pb_hr_workforce.field_pb_ot_ceiling__annual_cap_special
+msgid "Annual cap applied to employees flagged as special-sector (higher statutory limit)."
+msgstr "Batas tahunan bagi karyawan sektor khusus yang memiliki batas lebih tinggi menurut undang-undang."
+
+#. module: pb_hr_workforce
+#: model:ir.model.fields,field_description:pb_hr_workforce.field_hr_employee__pb_ot_special_sector
+msgid "Special-sector overtime limit"
+msgstr "Batas lembur sektor khusus"
+
+#. module: pb_hr_workforce
+#: model:ir.model.fields,help:pb_hr_workforce.field_hr_overtime_request__bonus_hours
+msgid "Hours above the overtime limit. If bonus pay is set up, these hours are paid as a bonus. They do not count towards overtime limits."
+msgstr "Jam di atas batas lembur. Jika pembayaran bonus sudah diatur, jam ini dibayar sebagai bonus dan tidak dihitung dalam batas lembur."

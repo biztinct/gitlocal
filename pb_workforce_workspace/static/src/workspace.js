@@ -29,8 +29,14 @@ function workforceBack(lens) {
         label: lens === "workspace_settings" ? menuSettingsLabel(_t("Workforce")) : _t("Workforce")};
 }
 class WorkforceSettings extends WorkspaceSettings {
+    setup() {
+        super.setup();
+        const workspace = this.env.pbWorkforce;
+        this.requestedStep = workspace?.settingsStep;
+        if (this.requestedStep) workspace.settingsStep = null;
+    }
     get firstStep() {
-        const asked = this.env.pbWorkforce?.settingsStep;
+        const asked = this.requestedStep;
         return asked && this.steps.some(step => step.key === asked) ? asked : super.firstStep;
     }
 }
@@ -81,7 +87,7 @@ function copy(){return {
     people:[_t("The right schedule for every person."),_t("Review workplace, working calendar, attendance group and calculation policy. Use recurring patterns to assign repeating shifts.")],
     policies:[_t("Clear rules. Explainable hours."),_t("Review shift boundaries, unpaid breaks and additional lateness deductions. Draft policies do not calculate attendance.")],
     rates:[_t("Define how overtime is paid."),_t("Rates and eligibility belong here. Actual overtime is reviewed and approved under Timesheets.")],
-    ceilings:[_t("Keep overtime within the agreed limits."),_t("These are the existing ceiling settings used by overtime approval. Zero means a limit is not enforced.")],
+    ceilings:[_t("Keep overtime within the agreed limits."),_t("These limits apply when approving overtime. Zero means no limit.")],
     calendars:[_t("Working days, rest days and holidays."),_t("Maintain the working calendars assigned to employees. Keep their normal hours aligned with shift calculation rules.")],
     connectors:[_t("Attendance, connected."),_t("Invite IT and check each source. Collection continues while record issues are reviewed in Payobook.")],
     rosters:[_t("Review the planned work."),_t("Suggested shifts remain drafts until reviewed and published. Open a row for its policy, evidence and calculation preview.")],

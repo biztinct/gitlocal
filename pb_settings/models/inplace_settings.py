@@ -177,7 +177,7 @@ class PbSettingsInPlace(models.AbstractModel):
     # ------------------------------------------------------------ Overtime ceilings
     def _ot_model(self):
         if 'pb.ot.ceiling' not in self.env:
-            raise UserError(self.env._("Overtime ceilings are not installed here."))
+            raise UserError(self.env._("Overtime limits are not installed here."))
         return self.env['pb.ot.ceiling']
 
     def _ot_rows(self, Ceiling, company):
@@ -252,7 +252,7 @@ class PbSettingsInPlace(models.AbstractModel):
         """
         Ceiling = self._ot_model()
         if not isinstance(changes, dict) or not changes or not set(changes) <= set(OT_FIELDS):
-            raise ValidationError(self.env._("This field does not belong to the overtime ceilings."))
+            raise ValidationError(self.env._("This field does not belong to the overtime limits."))
         clean = {}
         for name, value in changes.items():
             try:
@@ -274,7 +274,7 @@ class PbSettingsInPlace(models.AbstractModel):
             start = {name: (shared[name] if shared else defaults.get(name)) or 0.0 for name in OT_FIELDS}
             start.update(clean)
             Ceiling.create(dict(start, company_id=company.id,
-                                name=self.env._("Overtime ceilings · %s", company.name)))
+                                name=self.env._("Overtime limits · %s", company.name)))
         return self.ot_ceiling()
 
     # ------------------------------------------------------------ P7a: Companies & Tenants › Companies

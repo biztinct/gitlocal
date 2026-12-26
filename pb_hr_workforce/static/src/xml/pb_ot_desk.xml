@@ -120,7 +120,7 @@
                 <span class="planned"><t t-esc="fmt(q.planned)"/>h</span>
                 <span class="arw" t-out="ic('arrowRight',14)"/>
                 <span class="ap"><t t-esc="fmt(q.split.approved)"/>h</span>
-                <span t-if="q.split.bonus > 0" class="bn" t-attf-title="Overflow beyond the ceiling — paid via BONHRS if configured">
+                <span t-if="q.split.bonus > 0" class="bn" title="Hours above the limit are paid as a bonus if bonus pay is set up.">
                   + <t t-esc="fmt(q.split.bonus)"/>b
                 </span>
               </div>
@@ -169,7 +169,7 @@
         <!-- config gallery -->
         <section class="pbot-panel" data-coach="wf-ot-rules">
           <div class="panel-h">
-            <div class="ttl"><span t-out="ic('sliders',18)"/> Overtime rules &amp; ceilings</div>
+            <div class="ttl"><span t-out="ic('sliders',18)"/> Overtime rules &amp; limits</div>
           </div>
           <div class="pbot-caps">
             <t t-foreach="[
@@ -209,7 +209,7 @@
           <button class="pbot-back" t-on-click="backToBoard"><span t-out="ic('chevron',18)" style="transform:rotate(180deg)"/></button>
           <div>
             <h1>Bonus Hours review</h1>
-            <div class="sub">Overtime beyond the ceilings — payroll-manager view</div>
+            <div class="sub">Overtime above the limits — payroll-manager view</div>
           </div>
           <button class="pbot-btn ghost" t-on-click="exportBonus">
             <span t-out="ic('download',16)"/><span>Export CSV</span>

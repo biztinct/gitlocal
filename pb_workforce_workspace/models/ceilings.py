@@ -54,7 +54,7 @@ class WorkspaceCeilings(models.AbstractModel):
         if revision != current['revision']:
             raise ValidationError(_('These limits changed while you were editing. Close the drawer and refresh before trying again.'))
         if current['active_company_rules'] > 1:
-            raise ValidationError(_('More than one active ceiling configuration exists for this company. Resolve the conflicting configurations before changing limits.'))
+            raise ValidationError(_('This company has more than one active set of overtime limits. Keep only one active set before changing the limits.'))
         record = model._for_company(self.env.company)
         if record.company_id:
             record.write(clean)

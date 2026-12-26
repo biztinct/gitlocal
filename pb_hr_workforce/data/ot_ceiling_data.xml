@@ -5,7 +5,7 @@
          blank = fallback for every company; a company-specific record can be
          added to override. Engine reads these — no cap constants in code. -->
     <record id="ot_ceiling_default" model="pb.ot.ceiling">
-        <field name="name">Overtime Ceilings (VN default)</field>
+        <field name="name">Overtime limits (VN default)</field>
         <field name="company_id" eval="False"/>
         <field name="daily_cap">4.0</field>
         <field name="weekly_cap">0.0</field>

@@ -228,3 +228,28 @@ msgstr "Gambar terlalu besar. Gunakan gambar di bawah 4 MB."
 #: code:addons/pb_settings/models/pb_company_profile.py:0
 msgid "The logo has to be a picture file."
 msgstr "Logo harus berupa berkas gambar."
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/xml/settings_inplace.xml:0
+msgid "Overtime limits"
+msgstr "Batas lembur"
+
+#. module: pb_settings
+#. odoo-python
+#: code:addons/pb_settings/models/inplace_settings.py:0
+msgid "Overtime limits are not installed here."
+msgstr "Fitur batas lembur belum dipasang di sini."
+
+#. module: pb_settings
+#. odoo-python
+#: code:addons/pb_settings/models/inplace_settings.py:0
+msgid "This field does not belong to the overtime limits."
+msgstr "Kolom ini bukan bagian dari pengaturan batas lembur."
+
+#. module: pb_settings
+#. odoo-python
+#: code:addons/pb_settings/models/inplace_settings.py:0
+#, python-format
+msgid "Overtime limits · %s"
+msgstr "Batas lembur · %s"
