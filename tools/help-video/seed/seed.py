@@ -213,8 +213,11 @@ def brand_recording_site(db):
     expect('recording website title', 'Payobook', site.name)
     expect('stored website PNG', True, site.logo == logo)
     expect('employee header logo', site.image_url(site, 'logo'), site._pbme_logo_url())
-    # The install guide belongs to the host website, which may be owned by
-    # another demo company. Do not rename or reassign that company.
+    # The install guide takes its name from the host website's company, which may be
+    # another demo company. Do not rename or reassign that company: set only its
+    # app-name field, so the guide says "Put Payobook on your home screen".
+    if site.company_id.pbme_app_name != 'Payobook':
+        site.company_id.write({'pbme_app_name': 'Payobook'})
     return site._pbme_app_name()
 
 

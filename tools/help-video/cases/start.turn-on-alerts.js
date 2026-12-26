@@ -1,7 +1,7 @@
 const { people } = require('./common');
 
 const meta = {
-  browser: { userAgent: 'Mozilla/5.0 (Linux; Android 14; Pixel 8) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Mobile Safari/537.36', permissions: ['notifications'] },
+  browser: { userAgent: 'Mozilla/5.0 (Linux; Android 14; Pixel 8) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Mobile Safari/537.36', permissions: ['notifications'], channel: 'chromium' },
   key: 'start.turn-on-alerts', group: 'Start here', set: 1, role: 'employee',
   title: {
     en: 'Turn on alerts',
@@ -28,6 +28,10 @@ async function run(kit, { t }) {
   const more = page.locator('nav.o_pbme_appbar [data-tab="more"]');
   // pb_me_portal_website/views/phone_app.xml:27–34.
   const on = page.locator('[data-alert-status] [data-on]');
+
+  // The install guide opens by itself on a phone and covers Home (phone_app.xml). Close it off camera first.
+  const later = page.locator('[data-later]');
+  await later.waitFor({ state: 'visible', timeout: 4000 }).then(() => later.click(), () => {});
 
   await kit.step({
     en: 'Tap the bell at the top to see your alerts.',

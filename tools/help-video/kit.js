@@ -69,7 +69,9 @@ class Kit {
     const password = pw(this.meta.login);
     fs.mkdirSync(this.outDir, { recursive: true });
     for (const name of fs.readdirSync(this.outDir)) if (/^failed-\d+\.png$/.test(name)) fs.rmSync(path.join(this.outDir, name));
-    this.browser = await chromium.launch();
+    // The default headless shell reports notifications as blocked. A case that needs them asks for full Chromium
+    // in its new headless mode: meta.browser.channel = 'chromium'.
+    this.browser = await chromium.launch(this.meta.browser?.channel ? { channel: this.meta.browser.channel } : {});
     const context = await this.browser.newContext({
       ...this.profile, locale: this.language.locale, timezoneId: cfg.timezone,
       // A case may ask for a phone type or a browser permission: meta.browser = { userAgent, permissions }.
