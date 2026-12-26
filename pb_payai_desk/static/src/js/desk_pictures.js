@@ -96,8 +96,9 @@ const CARD = { width: 460, height: 150, least: 40 };     // the card's own shape
 /** The part of a header that can be read on PayAI's card, or null. */
 export function cardBox(rect, width, height, least = CARD.least) {
     const box = onScreen(rect, width, height);
-    if (!box || box.height < least || box.y > rect.top + 1 || box.x > rect.left + 1) {
-        return null;                    // scrolled away, or half of it is
+    const wanted = Math.min(rect.bottom - rect.top, CARD.height) * 0.8;
+    if (!box || box.height < Math.max(least, wanted) || box.y > rect.top + 1 || box.x > rect.left + 1) {
+        return null;                    // scrolled away, or part of it is
     }
     return Object.assign(box, { width: Math.min(box.width, CARD.width), height: Math.min(box.height, CARD.height) });
 }

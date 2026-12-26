@@ -188,6 +188,9 @@ check(small(area(0, 0, 1020, 96)) === "0,0,460,96", "an expanded drawer: the sta
 check(small(area(16, 120, 358, 260), 390) === "16,120,358,150", "a page on a phone: the header's own width");
 check([area(0, -40, 1020, 96), area(-60, 10, 800, 96), area(0, 880, 1020, 96), area(0, 950, 1020, 96)].every((r) => small(r) === null),
       "a header that is scrolled away, or cut: no small picture");
+const strip = (r) => cardBox(r, 390, 900, 8);
+check(strip(area(86, 886, 278, 119)) === null && strip(area(86, 700, 278, 119)).height === 119 && strip(area(86, 700, 278, 36)).height === 36,
+      "a card that is mostly under the edge: no small picture; a whole card, or a low list row: yes");
 it = await opened({}, { take: async () => [{ key: "picRecord", blob: "WHOLE", small: "HEAD" }, { key: "picScreen", blob: "S" }] });
 check(it.shown[0].picture === "blob:HEAD" && it.desk._pictures(it.desk.pictures, []).map((p) => p.blob).join() === "WHOLE,S",
       "the card shows the small one, the ticket gets the whole ones");
