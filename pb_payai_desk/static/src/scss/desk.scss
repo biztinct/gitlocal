@@ -125,6 +125,11 @@ $pdesk-muted: #5B6172;
 @media (max-width: 480px) {
     .pdesk-hint { position: fixed; top: 54px; right: 10px; left: 10px; white-space: normal; flex-wrap: wrap; &::before { display: none; }
         > span { flex: 1 1 200px; } .pdesk-raise { order: 3; margin-inline-start: 0; } }
+    /* These headers have no room for one more thing beside the name: under it. */
+    .pbc-head-side[data-desk-slot], .ppl-d-state[data-desk-slot] { position: relative;
+        > .pdesk-inline { position: absolute; top: calc(100% + 10px); right: 0; } }
+    /* Here it is the last thing in line: when the line is full, it goes under the X, not the X. */
+    .pev-head-side[data-desk-slot] > .pdesk-inline { order: 9; }
 }
 
 /* ---------------------------------------------------------------- the rows
@@ -145,6 +150,36 @@ $pdesk-muted: #5B6172;
 
     td > & { right: 0; box-shadow: none; }
 }
+/* In the header of a page or a drawer: one of the header's own things, in line
+   with them. It takes its own place there, so it is never over the X. */
+.pdesk-spot.pdesk-inline {
+    position: relative;
+    top: auto;
+    right: auto;
+    flex: none;
+    display: inline-block;
+    margin: 0;
+    vertical-align: middle;
+    .ppl-d-state > & { margin-inline-end: 12px; }
+}
+/* PayAI just above the drawer it is asked about, and only then (desk_layers.js).
+   Its round button would lie on that drawer: PayAI is open, so it is not needed. */
+.lrn-coachhost[data-desk-over="page"] { z-index: 1042; }
+.lrn-coachhost[data-desk-over="overlay"] { z-index: 1056; }
+.lrn-coachhost[data-desk-over="high"] { z-index: 1401; }
+.lrn-coachhost[data-desk-over] .lrn-fab { visibility: hidden; }
+/* PayAI docked: the drawer stands beside it, so both can be read. */
+@media (min-width: 1280px) {
+    body.pdesk-on.lrn-docked {
+        .pev-drawer, .pbc-drawer { right: var(--lrn-dock-w, 420px); }
+        /* Expanded, it takes the whole place left of PayAI and no more. (`!important`: so do
+           the widths it replaces, pb_form_studio/record_form.scss.) */
+        .pev-drawer.pb-workspace-expanded, .pbc-drawer.pb-workspace-expanded {
+            width: calc(100vw - var(--lrn-dock-w, 420px)) !important;
+        }
+        .ctl-scrim, .prb-scrim { padding-right: var(--lrn-dock-w, 420px); }
+    }
+}
 /* Half over the edge needs a margin beside the row. With the drawer docked, or on
    a small screen, there is none: the button moves inside and the row makes room. */
 @mixin pdesk-inside {
@@ -153,6 +188,21 @@ $pdesk-muted: #5B6172;
 }
 body.lrn-docked { @include pdesk-inside; }
 @media (max-width: 1279px) { @include pdesk-inside; }
+/* A person's or a contract's card never gives way: on a narrow one its dates and its
+   pay run on under the button. With the button there, what does not fit goes on a
+   second line, and the room beside the button stays free. */
+.o_action_manager .ppl-card.pdesk-host {
+    flex-wrap: wrap;
+    row-gap: 8px;
+    > .ppl-id { flex: 1 1 140px; }
+    > .ppl-wage { margin-left: auto; }
+    > .ppl-meta { flex-shrink: 1; flex-wrap: wrap; }
+    > .pdesk-spot { top: 35px; }        /* the middle of the first line: beside the name */
+}
+@media (min-width: 1280px) {
+    body:not(.lrn-docked) .o_action_manager .ppl-card.pdesk-host { padding-right: 24px; }
+}
+@media (max-width: 480px) { .o_action_manager .ppl-card.pdesk-host > .ct-fill { margin-left: 0; > .ct-fill-ans { flex-basis: 100%; } } }
 /* A list's last cell is its empty tool cell. Where a list has none, the last
    value moves over to make room. */
 .o_data_row > td.o_data_cell.pdesk-host { padding-right: 38px; }
@@ -202,7 +252,7 @@ body.pdesk-on.pdesk-aside .lrn-fab, body.pdesk-on.pdesk-aside.lrn-one-helper .lr
 }
 .pdesk-tip {
     position: fixed;
-    z-index: 1100;
+    z-index: 1410;                  /* above every drawer with a button in it */
     max-width: 280px;
     padding: 5px 10px;
     border-radius: 8px;
@@ -247,7 +297,7 @@ body.pdesk-on.pdesk-aside .lrn-fab, body.pdesk-on.pdesk-aside.lrn-one-helper .lr
     display: block;
     width: 100%;
     max-height: 120px;
-    object-fit: cover;
+    object-fit: contain;
     object-position: left top;
     border: 1px solid $pdesk-line;
     border-radius: 10px;

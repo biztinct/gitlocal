@@ -3,6 +3,7 @@
 import { Component, useState, onWillStart, markup } from "@odoo/owl";
 import { registry } from "@web/core/registry";
 import { useService } from "@web/core/utils/hooks";
+import { user } from "@web/core/user";
 import { _t } from "@web/core/l10n/translation";
 import { ConfirmationDialog } from "@web/core/confirmation_dialog/confirmation_dialog";
 import { Dialog } from "@web/core/dialog/dialog";
@@ -728,7 +729,7 @@ export class PayrunWizard extends Component {
         if (this.state.defaults.is_demo) {
             this.state.form.name = this._demoName();
         } else {
-            this.state.form.name = `Payroll ${di.name} ${this._periodLabel()}`;
+            this.state.form.name = _t("Payroll %s %s", di.name, this._periodLabel());
         }
     }
     _demoName() {
@@ -742,7 +743,7 @@ export class PayrunWizard extends Component {
         const d = this.state.form.date_start;
         if (!d) return "";
         const dt = new Date(d + "T00:00:00");
-        return dt.toLocaleString("en-US", { month: "long", year: "numeric" });
+        return dt.toLocaleString(user.lang.replace("_", "-"), { month: "long", year: "numeric" });
     }
     get divInfo() {
         const ds = (this.state.defaults && this.state.defaults.divisions) || [];

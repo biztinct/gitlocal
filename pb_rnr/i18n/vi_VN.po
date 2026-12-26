@@ -244,7 +244,7 @@ msgstr "Được chọn cho quý"
 #. odoo-javascript
 #: code:addons/pb_rnr/static/src/xml/rnr_board.xml:0
 msgid "Find a person or something they did"
-msgstr "Tìm một người hoặc việc họ đã làm"
+msgstr "Tìm người hoặc việc họ đã làm"
 
 #. module: pb_rnr
 #. odoo-javascript
@@ -1589,7 +1589,7 @@ msgstr "năm"
 #. odoo-python
 #: code:addons/pb_rnr/models/celebration.py:0
 msgid "year with us"
-msgstr "năm với chúng tôi"
+msgstr "năm gắn bó"
 
 #. module: pb_rnr
 #: model_terms:ir.ui.view,arch_db:pb_rnr.mail_anniversary
@@ -1600,4 +1600,99 @@ msgstr "năm"
 #. odoo-python
 #: code:addons/pb_rnr/models/celebration.py:0
 msgid "years with us"
-msgstr "năm với chúng tôi"
+msgstr "năm gắn bó"
+
+#. module: pb_rnr
+#: model:pb.company.value,name:pb_rnr.value_ownership
+msgid "Ownership"
+msgstr "Tinh thần trách nhiệm"
+
+#. module: pb_rnr
+#: model:pb.company.value,motto:pb_rnr.value_ownership
+msgid "You saw it, so you picked it up — and you saw it through."
+msgstr "Bạn chủ động nhận việc khi thấy cần và làm đến cùng."
+
+#. module: pb_rnr
+#: model:pb.company.value,description:pb_rnr.value_ownership
+msgid ""
+"Nobody had to ask. The thing that needed doing got done, by the person who "
+"noticed it, and it stayed done."
+msgstr ""
+"Bạn tự nhận ra việc cần làm và giải quyết dứt điểm mà không cần ai nhắc."
+
+#. module: pb_rnr
+#: model:pb.company.value,name:pb_rnr.value_care
+msgid "Care"
+msgstr "Sự quan tâm"
+
+#. module: pb_rnr
+#: model:pb.company.value,motto:pb_rnr.value_care
+msgid "You looked after somebody when it was not your job to."
+msgstr ""
+"Bạn quan tâm và giúp đỡ người khác dù đó không phải là trách nhiệm của bạn."
+
+#. module: pb_rnr
+#: model:pb.company.value,description:pb_rnr.value_care
+msgid ""
+"For the colleague who stayed late with a new starter, the person who noticed"
+" somebody was struggling, the small kindness nobody was watching for."
+msgstr ""
+"Dành cho người ở lại giúp đồng nghiệp mới hoặc âm thầm giúp người đang gặp "
+"khó khăn."
+
+#. module: pb_rnr
+#: model:pb.company.value,name:pb_rnr.value_candour
+msgid "Candour"
+msgstr "Sự thẳng thắn"
+
+#. module: pb_rnr
+#: model:pb.company.value,motto:pb_rnr.value_candour
+msgid "You said the difficult thing, early, and kindly."
+msgstr "Bạn sớm nói ra điều khó nói một cách chân thành và tế nhị."
+
+#. module: pb_rnr
+#: model:pb.company.value,description:pb_rnr.value_candour
+msgid ""
+"Bad news that travels fast is worth more than good news that travels at all."
+" This is for the person who put their hand up first."
+msgstr ""
+"Dành cho người đầu tiên lên tiếng để mọi người biết sớm và cùng giải quyết "
+"vấn đề."
+
+#. module: pb_rnr
+#: model:pb.company.value,name:pb_rnr.value_excellence
+msgid "Excellence"
+msgstr "Chất lượng vượt trội"
+
+#. module: pb_rnr
+#: model:pb.company.value,motto:pb_rnr.value_excellence
+msgid "You did it properly when nobody would have checked."
+msgstr "Bạn làm việc cẩn thận ngay cả khi không ai kiểm tra."
+
+#. module: pb_rnr
+#: model:pb.company.value,description:pb_rnr.value_excellence
+msgid ""
+"The work that holds up a year later. Not the heroic all-nighter — the "
+"careful thing that meant nobody ever needed one."
+msgstr ""
+"Sự cẩn thận của bạn giúp kết quả bền lâu và cả nhóm không phải thức đêm sửa "
+"lỗi."
+
+#. module: pb_rnr
+#: model:pb.company.value,name:pb_rnr.value_one_team
+msgid "One team"
+msgstr "Cùng một đội"
+
+#. module: pb_rnr
+#: model:pb.company.value,motto:pb_rnr.value_one_team
+msgid "You made somebody else's week easier and said nothing about it."
+msgstr "Bạn âm thầm giúp một đồng nghiệp có một tuần làm việc nhẹ nhàng hơn."
+
+#. module: pb_rnr
+#: model:pb.company.value,description:pb_rnr.value_one_team
+msgid ""
+"Crossing a team boundary to help, covering for somebody, handing over work "
+"so well that the next person did not have to ask a single question."
+msgstr ""
+"Bạn hỗ trợ nhóm khác, làm thay đồng nghiệp khi cần hoặc bàn giao rõ ràng để "
+"người tiếp nhận có thể làm ngay."

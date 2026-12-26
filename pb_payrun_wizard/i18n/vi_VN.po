@@ -2583,3 +2583,15 @@ msgstr "— những số liệu này có thể là từ lần đồng bộ hóa 
 #: code:addons/pb_payrun_wizard/static/src/xml/payroll_review.xml:0
 msgid "”. Employee names stay visible."
 msgstr "”. Tên nhân viên vẫn hiển thị."
+
+#. module: pb_payrun_wizard
+#. odoo-python
+#: code:addons/pb_payrun_wizard/models/pb_payrun_wizard.py:0
+msgid "Payroll %s"
+msgstr "Bảng lương %s"
+
+#. module: pb_payrun_wizard
+#. odoo-javascript
+#: code:addons/pb_payrun_wizard/static/src/js/payrun_wizard.js:0
+msgid "Payroll %s %s"
+msgstr "Bảng lương %s %s"

@@ -11,7 +11,7 @@
     # PAYAI DESK P3 (2026-12-23): the screen half. A switch in the top bar, a
     # round button on each row that can be asked about, the cards in the one
     # PayAI drawer, and the way into Add Ticket with everything filled in.
-    'version': '19.0.1.1.0',
+    'version': '19.0.1.2.0',
     'category': 'Human Resources/Payroll',
     'summary': 'Point at a record, ask why, get a plain answer or raise a ticket',
     'author': 'Payobook',
@@ -23,6 +23,10 @@
         'pb_helpdesk',           # pb.desk: the ticket carries the support note
         'pb_learn',              # the one drawer the cards are drawn in
         'pb_hub',                # which hub and tab the person was on
+        # PAYAI DESK P7 (2026-12-26): employees and contracts. Their screens
+        # decide who may open them, so the Desk asks those screens' own rules.
+        'pb_employee_vault',     # pb.people._vault_is_hr
+        'pb_contracts',          # pb.contracts._cd_may_read, _cd_may_write
     ],
     'data': [
         'security/payai_desk_security.xml',

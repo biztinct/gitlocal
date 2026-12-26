@@ -2327,3 +2327,14 @@ msgstr "năm"
 #: model_terms:ir.ui.view,arch_db:pb_offboarding.portal_my_resignation
 msgid "yours"
 msgstr "của bạn"
+
+#. module: pb_offboarding
+#: model:pb.notice.policy,name:pb_offboarding.notice_policy_default
+msgid "Everywhere else"
+msgstr "Các khu vực khác"
+
+#. module: pb_offboarding
+#. odoo-javascript
+#: code:addons/pb_offboarding/static/src/xml/exits_board.xml:0
+msgid "Where every leaver is"
+msgstr "Tiến độ bàn giao của từng người nghỉ việc"

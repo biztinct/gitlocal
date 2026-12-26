@@ -31,6 +31,8 @@ Agents never commit, push, deploy or start other agents.
   the ticket, not to the client company's HR lead or administrator.
 - D9 **Same for everyone**: even a user who is allowed to make the change gets the reason and the ticket, never
   the fix on screen.
+- D11 (owner, 26 Dec 2026): an everyday detail missing on a person's own record (bank account, pay scheme, contract…)
+  is NAMED on screen, without how or where to fix it. Real settings and access rights keep D7. Details in `P7_HANDOVER.md`.
 - Standing: ONECHAT (one place to type), PAYAI DOES IT safety (plan first, user's yes before any change, no back
   door into Settings › Access, never by sudo), PAYAI CALM decisions D1–D5, concise screens, Lucide icons only, no
   emoji, no gradients, `#5A4BB0` primary with ONE solid primary button in view, plain very easy English.

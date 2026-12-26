@@ -36,6 +36,14 @@ export class PbOtDesk extends Component {
     };
     static defaultProps = { embedded: false, pbCmd: { name: "", nonce: 0 } };
 
+    get capPeriods() {
+        return [
+            { k: "daily", l: _t("Daily") }, { k: "weekly", l: _t("Weekly") },
+            { k: "biweekly", l: _t("Bi-weekly") }, { k: "monthly", l: _t("Monthly") },
+            { k: "annual", l: _t("Annual") }, { k: "annual_special", l: _t("Annual (special)") },
+        ];
+    }
+
     get stages() {
         const values = this.kpis.stages || {};
         return [

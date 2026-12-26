@@ -45,10 +45,11 @@ value is also blank".
 import logging
 
 from odoo import _, api, fields, models
+from odoo.tools import format_date
 
 from .rnr_common import (
     CELEBRATION_KINDS, MAIL_CAP, P_ANNIV_MAIL, P_MANAGER_MAIL, counted,
-    day_label, flag, initials,
+    flag, initials,
 )
 
 _logger = logging.getLogger(__name__)
@@ -133,7 +134,7 @@ class PbRnrCelebration(models.AbstractModel):
                 # what every screen prints, and for a birthday it carries the
                 # day and the month and nothing else.
                 'day': fields.Date.to_string(row['day']),
-                'day_label': day_label(row['day']),
+                'day_label': format_date(self.env, row['day'], date_format='d MMMM'),
                 'years': row['years'],
                 # R46 — "1 years with us" is how a screen announces it was
                 # written by a programme. The sentence is built ONCE here so the

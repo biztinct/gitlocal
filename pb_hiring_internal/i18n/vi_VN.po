@@ -477,7 +477,7 @@ msgstr ""
 #: model_terms:ir.ui.view,arch_db:pb_hiring_internal.portal_my_home_pbhi
 #: model_terms:ir.ui.view,arch_db:pb_hiring_internal.portal_my_jobs
 msgid "Jobs inside the company"
-msgstr "Việc làm trong công ty"
+msgstr "Việc làm nội bộ"
 
 #. module: pb_hiring_internal
 #. odoo-python
@@ -527,7 +527,7 @@ msgstr "Chuyển sang %(role)s qua ứng tuyển nội bộ."
 #: model_terms:ir.ui.view,arch_db:pb_hiring_internal.portal_breadcrumbs_pbhi
 #: model_terms:ir.ui.view,arch_db:pb_hiring_internal.portal_my_team_moves
 msgid "Moves in your team"
-msgstr "Thay đổi vị trí trong nhóm của bạn"
+msgstr "Điều chuyển trong nhóm"
 
 #. module: pb_hiring_internal
 #. odoo-python

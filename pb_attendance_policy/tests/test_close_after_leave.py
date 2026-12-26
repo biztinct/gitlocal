@@ -5,12 +5,14 @@ Shift 08:00-17:00, break 12:00-13:00. The company allows 15 minutes on the
 Close. The tests live here because the Close (`pb_time_pay`) does not need the
 attendance rules to be installed.
 """
+import json
 import logging
 from datetime import timedelta
 from unittest.mock import patch
 
 from odoo.tests.common import tagged
 
+from ..models.policy import _CALC_TOKEN
 from .test_part_day_leave import PartDayLeaveCase
 
 _logger = logging.getLogger(__name__)
@@ -79,25 +81,122 @@ class TestCloseAfterLeave(PartDayLeaveCase):
         self.assertEqual(self._saved(row), 10)
         self.assertEqual((self._close(), self._close(self.other), self._open()), ([], [], 0))
 
-    def test_time_off_that_does_not_move_the_start_shows_nothing(self):
-        # Approved time off must never be counted as lateness; an afternoon off
-        # shows nothing either, as before.
-        cases = [((9., 12.), '13:00', 300), ((8 + 5 / 60, 12.), '13:00', 300), ((10., 12.), '13:20', 320),
-                 ('pm', '08:20', 20), ((15., 17.), '08:20', 20)]
+    def test_time_off_between_the_start_and_the_clock_in(self):
+        # V5-B: the saved minutes no longer hold the time off, so the Close
+        # shows them. Five minutes are within the minutes allowed.
+        cases = [((9., 12.), '13:00', 60), ((8 + 5 / 60, 12.), '13:00', 5), ((10., 12.), '13:20', 140),
+                 ((9., 11.), '11:10', 70)]
         for n, (part, arrived, saved) in enumerate(cases):
             day = self.day + timedelta(days=n)
             self._leave(part, day=day)
-            row = self._clocked(arrived, '12:00' if part == 'pm' else '15:00' if saved == 20 else '17:00', day=day)
-            self.assertEqual((self._saved(row), row.pb_attendance_id._pb_policy_values().get('leave_start')),
-                             (saved, None), part)
-        self.assertEqual((self._close(), self._open()), ([], 0))
+            self.assertAlmostEqual(self._saved(self._clocked(arrived, '17:00', day=day)), saved, msg=part)
+        self.assertEqual((self._close(), self._open()), ([
+            ('late', 60, '08:00', '13:00', 'open'), ('late', 140, '08:00', '13:20', 'open'),
+            ('late', 70, '08:00', '11:10', 'open')], 3))
+
+    def test_time_off_between_is_confirmed_and_paid_once(self):
+        self._leave((9., 11.))
+        row = self._clocked('11:10', '17:00')
+        self.assertEqual((self._confirm(), self._confirm()), (1, 1))
+        for close in (lambda: None, self._close_week):
+            close()
+            self.assertEqual(self._close(), [('late', 70, '08:00', '11:10', 'confirmed')])
+            self.assertFalse(self.payload['late'][0]['changed'])
+        slip = self.env['hr.payslip'].new({'employee_id': self.employee.id, 'date_from': self.day,
+                                           'date_to': self.day + timedelta(days=6)})
+        self.assertEqual(slip._pb_tp_late_rows({'late'}).mapped('minutes'), [self._saved(row)])
+
+    def test_result_from_before_the_time_off_was_taken_out(self):
+        self._leave((9., 11.))
+        row = self._clocked('11:10', '17:00')
+        proof = row.pb_attendance_id._pb_policy_values()
+        proof.pop('leave_times')
+        raw = json.dumps(dict(proof, late_minutes=190), sort_keys=True, ensure_ascii=False)
+        row.with_context(_attendance_calc=_CALC_TOKEN).write({'pb_calculation_json': raw})
+        row.pb_attendance_id.with_context(_attendance_calc=_CALC_TOKEN).write({'pb_policy_proof': raw})
+        self.assertEqual((self._saved(row), self._close()), (190, []))
+        self._cron()
+        self.assertEqual(self._close(), [('late', 70, '08:00', '11:10', 'open')])
+
+    def test_time_off_after_midnight_of_a_night_shift(self):
+        night = self._evening(True, 22., 6., (4., 1.), 8., 'night')
+        tomorrow = self.day + timedelta(days=1)
+        leave = self._leave((.01, 1.), day=tomorrow)
+        row = self._on(night, '22:00', '+06:00')
+        self._tap('01:20', day=tomorrow)
+        self._tap('06:00', day=tomorrow)
+        row.action_recalculate()
+        self.assertAlmostEqual(self._saved(row), 140)
+        self.assertEqual(self._close(), [('late', 140, '22:00', '01:20', 'open')])
+        self._decide(leave, 'refuse')
+        self.assertNotIn(('late', 140, '22:00', '01:20', 'open'), self._close())
+
+    AFTER = [('pm', '08:20', '12:00', 20), ((15., 17.), '08:20', '15:00', 20), ((9., 11.), '08:50', '17:00', 50),
+             ((9., 11.), '08:59', '17:00', 59), ((9., 11.), '09:01', '17:00', 60)]
+
+    def _after(self, employee=None, approve=True):
+        leaves = self.env['hr.leave']
+        for n, (part, first, last, saved) in enumerate(self.AFTER):
+            day = self.day + timedelta(days=n)
+            leaves |= self._leave(part, employee, day, approve=approve)
+            row = self._clocked(first, last, employee, day)
+            if approve:
+                self.assertEqual(self._saved(row), saved, part)
+        return leaves
+
+    def test_time_off_after_the_clock_in_shows_the_minutes_of_the_day(self):
+        self._after()
+        self.assertEqual([r[1:4] for r in self._close() if r[0] == 'late'],
+                         [(saved, '08:00', first) for _p, first, _l, saved in self.AFTER])
+        self.assertEqual(self._open(), 5)
+        self.assertFalse([r for r in self.payload['late'] if r['kind'] == 'early'], 'as before')
+
+    def test_approved_week_gains_no_row_for_time_off_after_the_clock_in(self):
+        self._after()
+        packet = self._close_week()
+        self.assertEqual((self._close(), self._open(), self._confirm()), ([], 0, 0))
+        self._reopen(packet)
+        self.assertEqual((len(self._close()), self._open()), (5, 5))
+
+    def test_time_off_after_the_clock_in_that_is_not_approved(self):
+        leaves = self._after(approve=False)
+        first = [r[1:4] for r in self._close() if r[0] == 'late']
+        self.assertEqual(first, [(m, '08:00', at) for m, at in ((20, '08:20'), (20, '08:20'), (50, '08:50'),
+                                                                 (59, '08:59'), (61, '09:01'))])
+        self.assertFalse([r for r in self.payload['late'] if 'from_day_result' in r])
+        for leave in leaves:
+            self._decide(leave, 'refuse')
+        self.assertEqual([r[1:4] for r in self._close() if r[0] == 'late'], first)
+
+    def test_time_off_after_the_clock_in_is_paid_once(self):
+        self._leave((9., 11.))
+        self._clocked('08:59', '17:00')
+        self.assertEqual((self._confirm(), self._confirm(), self._confirmed_minutes()), (1, 1, 59))
+        self._close_week()
+        self.assertEqual(self._close(), [('late', 59, '08:00', '08:59', 'confirmed')])
+        slip = self.env['hr.payslip'].new({'employee_id': self.employee.id, 'date_from': self.day,
+                                           'date_to': self.day + timedelta(days=6)})
+        self.assertEqual(slip._pb_tp_late_rows({'late'}).mapped('minutes'), [59])
+
+    def test_night_shift_with_leave_after_midnight_and_the_clock_in(self):
+        # The leave is on the next date; both rows of the evening stay.
+        night = self._evening(True, 22., 6., (4., 1.), 8., 'night')
+        tomorrow = self.day + timedelta(days=1)
+        row = self._on(night, '22:00', '+06:00')
+        self._tap('22:20')
+        self._tap('05:00', day=tomorrow)
+        row.action_recalculate()
+        rows = [('early', 60, '06:00', '05:00', 'open'), ('late', 20, '22:00', '22:20', 'open')]
+        self.assertEqual(self._close(), rows)
+        self._leave((.01, 1.), day=tomorrow)
+        self.assertEqual(self._close(), rows)
 
     def test_second_time_off_before_the_clock_in_is_not_lateness(self):
         self._leave((8., 9.))
         self._leave((10., 12.))
         row = self._clocked('13:00', '17:00')
-        self.assertEqual(self._saved(row), 240)
-        self.assertEqual((self._close(), self._open()), ([], 0))
+        self.assertEqual(self._saved(row), 60)
+        self.assertEqual((self._close(), self._open()), ([('late', 60, '09:00', '13:00', 'open')], 1))
 
     def test_second_time_off_after_the_clock_in_changes_nothing(self):
         self._leave((8., 9.))
@@ -105,17 +204,33 @@ class TestCloseAfterLeave(PartDayLeaveCase):
         self.assertEqual(self._saved(self._clocked('09:20', '15:00')), 20)
         self.assertEqual(self._close(), [('late', 20, '09:00', '09:20', 'open')])
 
+    def _late(self):
+        rows = [r for r in self._close() if r[0] == 'late']
+        return rows, [r['changed'] for r in self.payload['late'] if r['kind'] == 'late']
+
     def test_minutes_confirmed_before_the_leave_was_approved(self):
-        # As before this change: an afternoon off approved later leaves the
-        # decision "changed"; the open week behaves the same as the approved one.
+        # Asked once more, though the minutes are the same: the decision then
+        # stands when the week is approved.
         self._clocked('08:20', '12:00')
         self._confirm()
         self._leave('pm')
         self._cron()
+        row = [('late', 20, '08:00', '08:20', 'confirmed')]
+        self.assertEqual(self._late(), (row, [True]))
+        self._confirm()
         for close in (lambda: None, self._close_week):
             close()
-            self.assertEqual([r for r in self._close() if r[0] == 'late'], [('late', 0, '', '', 'confirmed')])
-            self.assertTrue([r for r in self.payload['late'] if r['kind'] == 'late'][0]['changed'])
+            self.assertEqual(self._late(), (row, [False]))
+
+    def test_minutes_confirmed_before_the_leave_and_never_again(self):
+        # An approved week reads as it did before this change.
+        self._clocked('08:20', '12:00')
+        self._confirm()
+        self._leave('pm')
+        self._cron()
+        self._close_week()
+        self.assertEqual(self._late(), ([('late', 0, '', '', 'confirmed')], [True]))
+        self.assertEqual(self._confirmed_minutes(), 20)
 
     def test_day_without_leave_stays_as_it_was(self):
         self._clocked('08:20', '16:40')
@@ -157,6 +272,14 @@ class TestCloseAfterLeave(PartDayLeaveCase):
         self.assertEqual(self._close(), [])
 
     # -------------------------------------------- 1. signed-off or locked
+    def test_approved_week_gains_no_row_for_time_off_after_the_start(self):
+        self._leave((9., 11.))
+        self._clocked('11:10', '17:00')
+        packet = self._close_week()
+        self.assertEqual((self._close(), self._open(), self._confirm()), ([], 0, 0))
+        self._reopen(packet)
+        self.assertEqual(self._close(), [('late', 70, '08:00', '11:10', 'open')])
+
     def _closed_day_gains_nothing(self, close, reopen):
         self._leave('am')
         self.assertEqual(self._saved(self._clocked('13:20', '17:00')), 20)
@@ -257,8 +380,7 @@ class TestCloseAfterLeave(PartDayLeaveCase):
         _logger.info('Close queries by days with part-day leave: %s', counts)
 
     def test_same_answer_as_the_attendance_rules(self):
-        """The batched check gives what `_pb_leave_start_now` gives per day,
-        and only a start moved by the leave counts."""
+        """The batched check gives what `_pb_leave_now` gives per day."""
         # a second break 13:00-13:30 from the work rules moves the due time
         self._rules(capture_after_hours=2, overtime_breaks=[{'start': '13:00', 'minutes': 30}])
         TP, seen = type(self.env['pb.time.pay']), []
@@ -267,8 +389,8 @@ class TestCloseAfterLeave(PartDayLeaveCase):
         def spy(model, shift, leaves, saved, rules):
             answer = fits(model, shift, leaves, saved, rules)
             self.assertEqual(len(rules), 1)
-            now = shift._pb_leave_start_now()
-            self.assertEqual(answer[0], bool(now) and now == saved.get('leave_start'))
+            now = shift._pb_leave_now(saved['first'])
+            self.assertEqual(answer[0], now == shift._pb_leave_saved(saved))
             seen.append(answer[0])
             return answer
         parts = ('am', 'pm', (8., 10.), (10., 12.), (8., 12.))
@@ -283,5 +405,6 @@ class TestCloseAfterLeave(PartDayLeaveCase):
                     self._decide(leave)
         with patch.object(TP, '_leave_fits', spy):
             self._close()
-        # fits: am, 8-10 and 8-12, approved before the calculation
-        self.assertEqual((len(seen), seen.count(True), seen.count(False)), (10, 3, 7))
+        # fits, approved before the calculation: am, pm (the clock-in is after
+        # the break, inside the afternoon off), 8-10, 10-12 and 8-12
+        self.assertEqual((len(seen), seen.count(True), seen.count(False)), (10, 5, 5))

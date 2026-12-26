@@ -157,6 +157,27 @@ class TestDeskCase(DeskCase):
         for bad in (0, None, True, 'x', str(self.preparer.id)):
             self.assertEqual(self.desk(self.preparer)._support_note(case_id, bad), {})
 
+    def test_no_note_with_an_unrelated_question(self):
+        """The ticket is about the last question; the note belongs to an earlier one."""
+        request = self.stuck()
+        look = self.look(self.preparer, request)
+        desk, helpdesk = self.desk(self.preparer), self.env['pb.desk'].with_user(self.preparer)
+
+        def ask(pick, state):
+            with self.ai(FakeProvider({'pick': pick, 'sure': True})):
+                said = desk.rpc_ask(look['case_id'], 'Something typed')
+            self.assertEqual(said['state'], state)
+            return helpdesk._desk_support_note(look['case_id'], self.preparer.id)
+        note = ask('stuck_none', 'setup')
+        self.assertTrue(note['reason'] and note['fix_steps'])
+        desk.rpc_step(look['case_id'], 'unsolved', '')
+        self.assertEqual(self.note(self.preparer, look['case_id']), note)
+        self.assertEqual(ask('none', 'other'), {})
+        desk.rpc_step(look['case_id'], 'unsolved', '')
+        self.assertEqual(self.note(self.preparer, look['case_id']), {})
+        # the next real answer about the record brings its own again
+        self.assertEqual(ask('stuck_none', 'setup'), note)
+
     def test_the_helpdesk_gets_it_on_the_server(self):
         case_id = self.answered(self.preparer, self.stuck())
         helpdesk = self.env['pb.desk'].with_user(self.preparer)

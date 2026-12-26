@@ -172,10 +172,7 @@
             <div class="ttl"><span t-out="ic('sliders',18)"/> Overtime rules &amp; limits</div>
           </div>
           <div class="pbot-caps">
-            <t t-foreach="[
-                {k:'daily',l:'Daily'},{k:'weekly',l:'Weekly'},{k:'biweekly',l:'Bi-weekly'},
-                {k:'monthly',l:'Monthly'},{k:'annual',l:'Annual'},{k:'annual_special',l:'Annual (special)'}]"
-               t-as="cap" t-key="cap.k">
+            <t t-foreach="capPeriods" t-as="cap" t-key="cap.k">
               <div t-attf-class="capcard {{ (configs.caps[cap.k] or 0) > 0 ? 'on' : 'off' }}">
                 <div class="cl" t-esc="cap.l"/>
                 <div class="cv"><t t-if="(configs.caps[cap.k] or 0) > 0"><t t-esc="fmt(configs.caps[cap.k])"/>h</t><t t-else="">—</t></div>

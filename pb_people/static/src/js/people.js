@@ -21,6 +21,10 @@ const GLANCE_FILTERS = {
 
 export class PbPeople extends Component {
     static template = "pb_people.PbPeople";
+
+    bankHint(person) {
+        return person.bank ? _t("No running contract") : _t("No bank details");
+    }
     static components = { PbFilterLayout };
     static props = ["*"];
 

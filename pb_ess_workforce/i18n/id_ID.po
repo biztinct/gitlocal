@@ -1717,3 +1717,8 @@ msgstr "menit"
 #: code:addons/pb_ess_workforce/models/ess_workforce.py:0
 msgid "%(hours)s h"
 msgstr "%(hours)s jam"
+
+#. module: pb_ess_workforce
+#: model_terms:ir.ui.view,arch_db:pb_ess_workforce.portal_my_work_timesheet
+msgid "AM or PM"
+msgstr "Pagi atau sore"

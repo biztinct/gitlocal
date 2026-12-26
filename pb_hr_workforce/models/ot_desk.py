@@ -508,7 +508,7 @@ class PbOtDesk(models.AbstractModel):
                 'rate': c.rate_display or '',
                 'rate_multiplier': c.rate_multiplier,
                 'days': c.applicable_days_display or '',
-                'window': c.time_display or '',
+                'window': _('All hours') if c.time_display == 'All hours' else c.time_display or '',
                 'threshold': c.threshold_hours,
                 'requires_approval': c.requires_approval,
                 'day_dots': [bool(getattr(c, f)) for f in (

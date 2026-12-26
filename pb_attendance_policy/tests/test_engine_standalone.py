@@ -57,4 +57,25 @@ class EngineTest(unittest.TestCase):
   self.assertEqual((result['normal_hours'],result['overtime_hours'],result['break_hours']),(8,10.5,2))
   partial=engine.calculate([start,start+timedelta(hours=16.5)],start,start+timedelta(hours=9),end,breaks,BANDS,'worker')
   self.assertEqual((partial['normal_hours'],partial['overtime_hours'],partial['break_hours']),(8,7,1.5))
+ def test_leave_before_the_first_punch_is_never_late(self):
+  start=datetime(2026,11,18,8,tzinfo=TZ);end=start+timedelta(hours=9);first=start+timedelta(minutes=190)
+  leave=[(start+timedelta(hours=1),start+timedelta(hours=3))];breaks=[(start+timedelta(hours=4),start+timedelta(hours=5))]
+  for paid,normal in [(False,5-1/6),(True,6)]:
+   bands=[dict(category='worker',minimum=0,maximum=None,hours=0,confirmed=True,pay_late_minutes=paid)]
+   result=engine.calculate([first,end],start,end,end,breaks,bands,'worker',leave=leave)
+   self.assertAlmostEqual(result['late_minutes'],70)
+   self.assertAlmostEqual(result['worked_hours'],5-1/6)
+   self.assertAlmostEqual(result['normal_hours'],normal)
+   self.assertEqual(result['break_hours'],1)
+   plain=engine.calculate([first,end],start,end,end,breaks,bands,'worker')
+   self.assertEqual(plain,engine.calculate([first,end],start,end,end,breaks,bands,'worker',leave=[]))
+   self.assertAlmostEqual(plain['late_minutes'],190)
+ def test_seconds_on_a_band_edge_after_leave(self):
+  start=datetime(2026,11,18,8,tzinfo=TZ);end=start+timedelta(hours=9);breaks=[(start+timedelta(hours=4),start+timedelta(hours=5))]
+  bands=[dict(category='worker',minimum=0,maximum=30,hours=0,confirmed=True),dict(category='worker',minimum=30,maximum=None,hours=4,confirmed=True)]
+  # leave from 08:30, clocked in during it: every arrival is exactly 30 minutes late
+  for seconds in range(1801,7200):
+   first=start+timedelta(seconds=seconds)
+   result=engine.calculate([first,end],start,end,end,breaks,bands,'worker',leave=[(start+timedelta(minutes=30),first)])
+   self.assertEqual((result['late_minutes'],result['requested_penalty_hours']),(30.0,4),first.time())
 if __name__=='__main__':unittest.main()

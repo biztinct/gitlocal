@@ -219,18 +219,22 @@ class PayaiDesk(models.AbstractModel):
 
     @api.model
     def rpc_case(self, case_id):
-        """What the person SAW, for the ticket. Own cases; administrators any.
+        """What the person SAW, for the ticket. Own cases; administrators any, except
+        what somebody else asked about the administrator's own record (E4).
         The record is opened again first: no access now, no old answer."""
         self._caller()
         case = self.env['payai.desk.case']._own(case_id)
-        if not case and self.env.user.has_group('base.group_system'):
+        theirs = not case
+        if theirs and self.env.user.has_group('base.group_system'):
             # as the administrator, with the access line and rule of the model
             case = self.env['payai.desk.case'].browse(R._to_id(case_id)).exists()
         if not case:
             return {'ok': False, 'text': self.env._("This is not one of your questions.")}
-        state, _ctx, refusal = self._open(case.res_model, case.res_id)
+        state, ctx, refusal = self._open(case.res_model, case.res_id)
         if state != 'ok':
             return {'ok': False, 'text': refusal}
+        if theirs and R.is_private(ctx):
+            return {'ok': False, 'text': self._refusal('no_access')}
         lines = case._load('answer_json', [])
         return {
             'ok': True, 'case_id': case.id, 'state': case.state,
@@ -251,10 +255,14 @@ class PayaiDesk(models.AbstractModel):
 
         NOT AN RPC: the leading underscore keeps the browser out. The Helpdesk
         calls it on the server while a ticket is made (`helpdesk.py`). A person's
-        environment may only ask for that same person."""
+        environment may only ask for that same person. A ticket is about the last
+        question: when that one was not about the record, no note belongs to it."""
         if type(uid) is not int or uid <= 0 or not (self.env.su or uid == self.env.uid):
             return {}
         case = self.env['payai.desk.case']._own(case_id, uid)
+        lines = case._load('answer_json', []) if case else []
+        if lines and lines[-1].get('state') == 'other':
+            return {}
         note = case._load('support_json', {}) if case else {}
         return {key: note[key] for key in ('reason', 'facts', 'fix_steps', 'where')
                 if key in note}
@@ -298,7 +306,7 @@ class PayaiDesk(models.AbstractModel):
                 limit_hit = True
             except Exception as error:                  # noqa: BLE001
                 self._ai_failed(error)
-        return A.without_ai(findings, question), 'other', '', limit_hit
+        return A.without_ai(findings, question, R.may_guess(ctx)), 'other', '', limit_hit
 
     @api.model
     def _ai_failed(self, error):
