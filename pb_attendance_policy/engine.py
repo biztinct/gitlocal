@@ -8,7 +8,9 @@ from datetime import timedelta
 
 
 def calculate(punches, start, normal_end, end, breaks, bands, category,
-              day_kind='weekday', night_intervals=()):
+              day_kind='weekday', night_intervals=(), leave=()):
+    """`leave`: approved time off between the start and the first punch, as
+    intervals that do not overlap. It is never late time, and never paid here."""
     punches = sorted(set(punches))
     if len(punches) < 2:
         return {'error': 'A first and last punch are required.'}
@@ -17,7 +19,9 @@ def calculate(punches, start, normal_end, end, breaks, bands, category,
     first, last = punches[0], punches[-1]
     if last <= first:
         return {'error': 'Check-out must follow check-in.'}
-    late = max(0., (first - start).total_seconds() / 60)
+    # Whole seconds first, then minutes: two divided figures taken from each
+    # other can land a hair under a band edge.
+    late = max(0., ((first - start).total_seconds() - sum((b - a).total_seconds() for a, b in leave)) / 60)
     matching = [b for b in bands if b['category'] == category
                 and b['minimum'] <= late and (b['maximum'] is None or late < b['maximum'])]
     if late > 0 and len(matching) != 1:
@@ -33,6 +37,7 @@ def calculate(punches, start, normal_end, end, breaks, bands, category,
     boundaries = sorted({low, high, *[p for a, b in breaks for p in (a, b) if low < p < high],
                          *([first] if low < first < high else []),
                          *[p for a, b in night_intervals for p in (a, b) if low < p < high],
+                         *[p for a, b in leave for p in (a, b) if low < p < high],
                          *([normal_end] if low < normal_end < high else [])})
     normal = overtime = night = unpaid = worked = 0.
     remaining_penalty = penalty
@@ -40,6 +45,8 @@ def calculate(punches, start, normal_end, end, breaks, bands, category,
     segments = []
     for a, b in zip(boundaries, boundaries[1:]):
         hours = (b - a).total_seconds() / 3600
+        if any(x <= a and b <= y for x, y in leave):
+            continue
         if any(x <= a and b <= y for x, y in breaks):
             unpaid += hours
             continue

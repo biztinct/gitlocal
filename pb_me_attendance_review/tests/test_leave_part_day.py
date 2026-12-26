@@ -255,6 +255,79 @@ class TestLeavePartDay(PartDayWorld):
         preview = self.ask('leave_preview', kind, part='hours', hour_from=13, hour_to=15)
         self.assertEqual((preview['amount'], preview['after'], preview['unit']), (2, left - 2, 'hour'))
 
+    def extra(self, hours, unit='hour'):
+        """A kind paid for with extra hours worked, and that many approved
+        extra hours for the person."""
+        Kind = self.env['hr.leave.type']
+        if 'overtime_deductible' not in Kind._fields:
+            self.skipTest('Extra hours as time off need hr_holidays_attendance.')
+        if hours:
+            self.worked(hours)
+        return Kind.create(dict(name='Review extra ' + unit, requires_allocation=False, request_unit=unit,
+            leave_validation_type='both', company_id=self.env.company.id, overtime_deductible=True))
+
+    def worked(self, hours):
+        self.env['hr.attendance.overtime.line'].sudo().create(dict(employee_id=self.employee.id, date=self.day,
+            duration=hours, manual_duration=hours, status='approved', compensable_as_leave=True))
+
+    def card(self, kind):
+        return next(k for k in self.options()['kinds'] if k['id'] == kind.id)
+
+    def test_extra_hours_kind_with_nothing_left(self):
+        # The card used to say "Not counted" and the preview "no days left".
+        self.world()
+        kind = self.extra(0)
+        card = self.card(kind)
+        self.assertEqual((card['counted'], card['left'], card['left_unit'], card['unit']), (True, 0, 'hour', 'hour'))
+        self.refused('no_hours', kind, part='hours', hour_from=13, hour_to=15)
+
+    def test_extra_hours_kind_with_some_left(self):
+        self.world()
+        kind = self.extra(3)
+        self.assertEqual((self.card(kind)['counted'], self.card(kind)['left']), (True, 3))
+        self.refused('not_enough_hours', kind, part='hours', hour_from=13, hour_to=17)
+        preview = self.ask('leave_preview', kind, part='hours', hour_from=13, hour_to=15)
+        self.assertEqual((preview['amount'], preview['counted'], preview['after'], preview['unit']),
+                         (2, True, 1, 'hour'))
+        self.ask('leave', kind, part='hours', hour_from=13, hour_to=15)
+        self.assertEqual(self.the_leave().number_of_hours, 2)
+        self.assertEqual(self.card(kind)['left'], 1, 'a waiting request is already taken out')
+
+    def test_extra_hours_kind_in_days_speaks_in_hours(self):
+        self.world()
+        kind = self.extra(5, 'day')
+        card = self.card(kind)
+        self.assertEqual((card['counted'], card['left'], card['left_unit'], card['unit']), (True, 5, 'hour', 'day'))
+        self.refused('not_enough_hours', kind)
+        self.worked(3)
+        self.assertEqual(self.ask('leave_preview', kind)['amount'], 1)
+
+    def test_refusal_of_the_leave_rules_themselves(self):
+        # Should the rules refuse although hours were seen just before.
+        self.world()
+        kind = self.extra(3)
+        refusal = UserError('The employee does not have enough extra hours to request this leave.')
+        for kind, code in ((kind, 'not_enough_hours'), (self.hours, 'no_hours'), (self.whole, 'no_days')):
+            self.assertEqual(self.review._leave_plain(refusal, self.employee, kind).code, code)
+
+    def test_other_kinds_keep_their_card(self):
+        self.world()
+        cards = {k['id']: (k['counted'], k['left']) for k in self.options()['kinds']}
+        self.assertEqual([cards[k.id] for k in (self.kind, self.hours, self.whole)], [(False, None)] * 3)
+
+    def test_hour_allowance_used_up_is_said_in_hours(self):
+        self.world()
+        kind = self.env['hr.leave.type'].create(dict(name='Counted hours', requires_allocation=True,
+            request_unit='hour', leave_validation_type='both', company_id=self.env.company.id))
+        self.env['hr.leave.allocation'].create(dict(name='One hour', holiday_status_id=kind.id,
+            employee_id=self.employee.id, number_of_days=.125, date_from=self.day.replace(month=1, day=1),
+            )).action_approve()
+        self.refused('not_enough_hours', kind, part='hours', hour_from=13, hour_to=15)
+        self.ask('leave', kind, part='hours', hour_from=13, hour_to=14)
+        with self.assertRaises(UserError) as caught:
+            self.ask('leave_preview', kind, part='hours', hour_from=15, hour_to=16)
+        self.assertEqual(caught.exception.pb_code, 'no_hours')
+
     def test_out_of_scope_employee(self):
         self.world()
         other = self.employee.copy({'name': 'Another worker', 'barcode': '88123477', 'parent_id': False})

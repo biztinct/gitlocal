@@ -2999,6 +2999,8 @@ function said(code, text) {
     has_clock: ["This day has clock records, so it cannot be marked as leave.", "Ngày này có giờ chấm công, nên không thể đánh dấu nghỉ."],
     overlap: [`${who} already has leave on this day.`, `${who} đã có đơn nghỉ vào ngày này.`],
     no_days: [`${who} has no days left of this kind. Choose another kind.`, `${who} đã hết ngày nghỉ loại này. Hãy chọn loại khác.`],
+    no_hours: [`${who} has no hours left of this kind. Choose another kind.`, `${who} đã hết giờ nghỉ loại này. Hãy chọn loại khác.`],
+    not_enough_hours: [`${who} does not have enough hours of this kind left. Choose less time or another kind.`, `${who} không còn đủ giờ nghỉ loại này. Hãy chọn ít thời gian hơn hoặc loại khác.`],
     not_working: [`${who} is not due to work on this day in their work calendar, so no leave can be counted. Ask HR.`, `Theo lịch làm việc, ${who} không phải làm vào ngày này, nên không thể tính ngày nghỉ. Hãy hỏi bộ phận nhân sự.`],
     nobody: ["Nobody is set up to approve this leave yet. Ask the person who looks after approvals to fix it.", "Chưa có ai được cài đặt để duyệt đơn nghỉ này. Hãy nhờ người phụ trách phê duyệt sửa lại."],
     own_entry: ["Your approval rules do not let you approve leave that you send, and nobody else can approve this step. Ask the person who looks after approvals to add another approver.", "Quy định phê duyệt không cho bạn tự duyệt đơn nghỉ do chính bạn gửi, và không có ai khác duyệt được bước này. Hãy nhờ người phụ trách phê duyệt thêm một người duyệt khác."],
@@ -3123,10 +3125,10 @@ function leaveKinds() {
           on = edit.ltype === k.id;
         const sub = k.counted
           ? none
-            ? k.unit === "hour"
+            ? k.left_unit === "hour"
               ? t("No hours left", "Hết giờ nghỉ", "Tidak ada jam tersisa")
               : t("No days left", "Hết ngày nghỉ", "Tidak ada hari lagi")
-            : k.unit === "hour"
+            : k.left_unit === "hour"
               ? hoursLeft(k.left)
               : daysLeft(k.left)
           : k.unpaid
