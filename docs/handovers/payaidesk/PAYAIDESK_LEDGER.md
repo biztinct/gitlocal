@@ -306,3 +306,8 @@ decisions for each item. Then: short re-check by a new agent, Sonnet Chrome walk
 Trap: an approval that fails to apply rolls back `block_note`; the reason lives on the request (`approved` + `block_reason`).
 Fix round 1 confirmed by a new checker (P7_CHECK2.md): B1, S1–S7, P1 fixed; new C1 (digits in the block reason) and C2
 (pay change "starts on"). Chrome walk (P7_WALK.md): answers right, layout faults. Fix round 2 sent to the same builder.
+
+**P7 ready, 26 Dec 2026 17:37 Sydney.** Fix round 2 and a second walk done; the orchestrator fixed the last phone faults
+(Probation cards 399 px wide in a 278 px column, drawer X, small picture). Merged with main (24 commits, no conflict).
+Server clone at 72c163965 together with Codex's translations: 34 modules, 0 errors. Clone and local copies removed.
+Trap: `platform.recovery` on the clone has no HR role: People then shows a headcount and an empty list. Give it the roles.
