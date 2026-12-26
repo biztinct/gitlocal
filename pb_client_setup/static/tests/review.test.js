@@ -392,6 +392,8 @@ test("a restricted roster row explains access and cannot be selected or sent bac
     expect(".cs-draft-row input").toHaveCount(0);
     await check();
     expect(".cs-draft-check").toHaveText(/Ask an attendance manager/);
+    expect(".cs-draft-check").toHaveText(/Sample summary/);
+    expect(".cs-time-review").toHaveCount(0);
     expect(".cs-draft-check button:contains('Send back')").toHaveCount(0);
 });
 
@@ -417,6 +419,46 @@ test("time notes are outside the settings comparison", async () => {
     expect(".cs-review-notes").toHaveText("Undo restores the limits.");
     expect(".cs-draft-check .cs-leave-row").toHaveCount(1);
     expect(".cs-draft-check .cs-leave-name strong").toHaveText("Daily limit");
+});
+
+test("settings links open the correct studio and settings sections", async () => {
+    const ui = await openReview([]);
+    const actions = [];
+    ui.action = {doAction: async action => actions.push(action)};
+    for (const pack of ["overtime_rules", "self_service_time", "hours_for_pay"]) {
+        await ui.open(draft(1, {pack}));
+    }
+    expect(actions[0].tag).toBe("pb_work_rules");
+    expect(actions.slice(1).map(action => action.res_model)).toEqual(["res.config.settings", "res.config.settings"]);
+    expect(actions.slice(1).map(action => action.context.pb_settings_section))
+        .toEqual(["employee_self_service", "attendance_approvals"]);
+});
+
+test("a blocked holiday without comparable values has no empty headings", async () => {
+    await openReview([draft(1, {pack: "days_off", blocked: "Check the dates.", before_lines: [], after_lines: []})]);
+    await check();
+    expect(".cs-time-review").toHaveCount(0);
+    expect(".cs-example-review").toHaveCount(0);
+});
+
+test("people with the same name keep their own earlier values and exact names come first", async () => {
+    const ui = await openReview([]);
+    const row = draft(1, {pack: "late_groups", comparison_before_lines: [["Alex", "Worker"], ["Alex", "Manager"]],
+        comparison_after_lines: [["Alex", "Manager"], ["Alex", "Worker"]],
+        person_choices: [{name: "Alex Aaron"}, {name: "Alex"}]});
+    expect(ui.comparison(row).map(item => [item.before, item.after])).toEqual([["Worker", "Manager"], ["Manager", "Worker"]]);
+    expect(ui.matchesFor(row, {index: 0, name: "alex"})[0].name).toBe("Alex");
+});
+
+test("choosing again keeps each still active match selected", async () => {
+    onRpc("pb.cs.plan", "change_review", () => review([draft(1, {pack: "week_people", blocked: "Check the names.",
+        people_to_choose: [{index: 0, name: "Alex", selected: 31}, {index: 1, name: "Kim"}],
+        person_choices: [{id: 31, name: "Alex"}]})]));
+    await openReview([draft(1, {pack: "week_people", can_rematch: true})]);
+    await check();
+    await control("Choose the people again").click();
+    expect(".cs-match select:first").toHaveValue("31");
+    expect(".cs-match button:contains('Use these people')").toBeDisabled();
 });
 
 function timeForm(control, choices, initial, extra = {}) {
@@ -615,4 +657,22 @@ test("overtime keeps one date, clock times and breaks, and limits finishing time
     for (const key of ["block", "threshold", "grace"]) expect(Object.hasOwn(page.groups[0], key)).toBe(false);
     for (const key of ["match_minutes", "tie_minutes"]) expect(Object.hasOwn(page, key)).toBe(false);
     target.querySelector(".cs-leave-table").resizeObserver.disconnect();
+});
+
+test("week rows show shift times and keep the shift selection", () => {
+    const {box, read} = timeForm("work_weeks", {maximum: 8, shifts: {4: "Early"},
+        shift_times: {4: "08:00–16:00"}}, [{name: "Week", weeks: [[4, false, false, false, false, false, false]]}]);
+    expect(box("0").selectedOptions[0].textContent).toBe("Early · 08:00–16:00");
+    expect(box("0").closest("[data-time-row]").dataset.timeRow).toBe("0");
+    expect(read()[0].weeks[0][0]).toBe(4);
+});
+
+test("the budget shows grouped currency while the submitted amount stays numeric", () => {
+    const {target, read, set} = timeForm("schedule_budget", {currency: "VND", decimals: 0, departments: {}},
+        [{week_start: "2027-01-04", amount: 25000000}], {budget: "Budget"});
+    const format = new Intl.NumberFormat(document.documentElement.lang.replace("_", "-") || undefined);
+    expect(target.querySelector(".cs-time-amount").textContent).toBe("VND " + format.format(25000000));
+    set("amount", "1234567");
+    expect(target.querySelector(".cs-time-amount").textContent).toBe("VND " + format.format(1234567));
+    expect(Number(read()[0].amount)).toBe(1234567);
 });

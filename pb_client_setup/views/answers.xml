@@ -24,11 +24,24 @@
     <div class="cs-later"><b t-out="entry['name']"/> · <span t-out="entry['status']"/>
       <small t-out="entry['later']"/><p t-if="entry.get('history')" class="cs-sentence" t-out="entry['history']"/></div>
   </template>
+  <template id="deferred_answer">
+    <html t-att-lang="lang.replace('_', '-')">
+      <head><meta charset="utf-8"/><meta name="viewport" content="width=device-width, initial-scale=1"/>
+        <title t-out="title"/><t t-call-assets="pb_client_setup.assets_welcome" t-js="false"/>
+      </head>
+      <body class="pbim pbgs cs-welcome cs-answers">
+        <main class="pbgs-card pbgs-pad pbgs-col cs-deferred">
+          <h1 t-out="title"/><p t-out="reason"/>
+          <a class="pbgs-btn pbgs-btn--pri" href="/client-setup/answers">Back to questions</a>
+        </main>
+      </body>
+    </html>
+  </template>
   <template id="answers" name="Answer your questions">
     <html t-att-lang="lang.replace('_','-')">
       <head><meta charset="utf-8"/><meta name="viewport" content="width=device-width, initial-scale=1"/>
         <title t-out="page_title"/><t t-call-assets="pb_client_setup.assets_welcome" t-js="false"/>
-        <script type="module" src="/pb_client_setup/static/src/answers_page.js?v=14.3.2"></script>
+        <script type="module" src="/pb_client_setup/static/src/answers_page.js?v=14.3.4"></script>
       </head>
       <body class="pbim pbgs cs-welcome cs-answers" t-att-data-reader="reader_id" t-att-data-plan="plan.id"
             t-att-data-question="current.id or ''" t-att-data-help-keys="help_keys"
@@ -168,7 +181,7 @@
               </details>
               <ul t-if="files"><li t-foreach="files" t-as="file" t-out="file.name"/></ul>
             </section>
-            <div role="alert" data-error="" hidden="hidden"><span data-error-message=""/><button data-retry="" class="pbgs-btn">Try again</button></div>
+            <div role="alert" aria-live="assertive" tabindex="-1" data-error="" hidden="hidden"><span data-error-message=""/><button data-retry="" class="pbgs-btn">Try again</button></div>
             <p class="pbgs-sub" data-network-message="" hidden="hidden">We could not save this answer. Check your connection and try again.</p>
             <div t-if="live" hidden="hidden"/><div t-elif="not route_table and answer.state == 'skipped'" class="pbgs-card pbgs-pad"><b>Marked as not relevant</b><p>No settings are made for this topic. Your Payobook contact can see it was skipped.</p><button class="cs-link" data-action="restore" t-att-disabled="locked">Put it back</button></div>
             <t t-elif="pack_view">

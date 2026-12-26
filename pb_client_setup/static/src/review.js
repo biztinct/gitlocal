@@ -108,6 +108,19 @@ export class SetupReview extends Component {
         return this.openTarget("pb_approval_config.action_pb_approval_inbox", { pb_focus: "request:" + id });
     }
     open(row) {
+        // These three screens are embedded cards. Opening the hub action in
+        // a new window loses the card, so use the card's actual action here.
+        const name = row.link.label;
+        if (row.pack === "overtime_rules") {
+            return this.action.doAction({type: "ir.actions.client", tag: "pb_work_rules", name});
+        }
+        const section = {self_service_time: "employee_self_service", hours_for_pay: "attendance_approvals"}[row.pack];
+        if (section) {
+            return this.action.doAction({type: "ir.actions.act_window", name, res_model: "res.config.settings",
+                views: [[false, "form"]], target: "current", context: {
+                    form_view_ref: "base.res_config_settings_view_form", pb_settings_section: section,
+                }});
+        }
         return this.openTarget(row.link.action, row.link.context);
     }
     async checkDraft(row) {
@@ -137,6 +150,10 @@ export class SetupReview extends Component {
         const after = (row.kind === "updated" ? current : null) || row.comparison_after_lines || row.after_lines || [];
         if (row.kind === "updated" && row.already) return after.map(([label, text]) => ({label, after: text}));
         if (this.state.asIs && row.kind !== "updated") return (current || before).map(([label, text]) => ({label, before: text}));
+        if (["week_people", "late_groups"].includes(row.pack) && row.comparison_before_lines) {
+            return after.map(([label, text], i) => ({label, before: before[i]?.[1], after: text,
+                changed: before[i]?.[1] !== text}));
+        }
         const remaining = before.map(([label, text]) => ({label, before: text}));
         const rows = after.map(([label, text]) => {
             const index = remaining.findIndex(item => item.label === label && item.before === text);
@@ -187,6 +204,13 @@ export class SetupReview extends Component {
         this.state.error = "";
         this.state.errorArea = area;
         this.state.checkError = message;
+    }
+    matchesFor(row, person) {
+        const results = this.state.matches[person.index];
+        if (results || !this.timePack(row)) return results || row.person_choices || [];
+        const name = person.name.trim().toLocaleLowerCase();
+        const exact = item => item.name.toLocaleLowerCase() === name;
+        return [...(row.person_choices || [])].sort((a, b) => Number(exact(b)) - Number(exact(a)));
     }
     async findPerson(row, index) {
         if (this.locked) return;
@@ -294,6 +318,11 @@ export class SetupReview extends Component {
             }
             const row = this.state.data.rows.find(item => item.id === id);
             this.select(row?.pack && ["apply", "undo", "resolve_people", "rematch_people"].includes(action) ? row : null);
+            if (["rematch_people", "undo"].includes(action) && row?.people_to_choose) {
+                for (const person of row.people_to_choose) {
+                    if (person.selected) this.state.people[person.index] = String(person.selected);
+                }
+            }
             if (action === "apply" && row?.save_failed) {
                 this.showCheckError(row.issue || row.blocked, "action");
             }

@@ -1002,6 +1002,51 @@ class RuleSetPack(TimeChecks, WorkforcePack):
             ticks.append(dict(code='worker', message=message))
         return ticks
 
+    def _ungrouped(self, company):
+        employees = self.env['hr.employee'].sudo().search([
+            ('company_id', '=', company.id), ('active', '=', True), ('pb_attendance_category', '=', False)])
+        return {str(e.id): e.pb_attendance_policy_id.id or False for e in employees}
+
+    def _save_reviewed(self, value, snapshot):
+        if snapshot is not None:
+            snapshot['ungrouped'] = self._ungrouped(self.env.company)
+        return super()._save_reviewed(value, snapshot)
+
+    def undo_issue(self, company, snapshot):
+        ids = [int(key) for key in snapshot.get('ungrouped', {})]
+        if ids and self.env['hr.employee'].sudo().search_count([
+                ('id', 'in', ids), ('company_id', '=', company.id), ('active', '=', True),
+                ('pb_attendance_category', '=', 'worker'),
+                ('pb_attendance_policy_id', '=', self.studio._rules_state()[1].id)]) != len(ids):
+            return _('The staff list or their rules have changed. Check their groups in Workforce before undoing.')
+        return super().undo_issue(company, snapshot)
+
+    def undo_confirmation(self, snapshot, company):
+        ticks = super().undo_confirmation(snapshot, company)
+        count = len(snapshot.get('ungrouped', {}))
+        if count:
+            message = (_('One person will go back to having no group.') if count == 1 else
+                       _('%s people will go back to having no group.', count))
+            ticks.append(dict(code='restore_groups', message=message))
+        return ticks
+
+    def restore_rules(self, company, saved, records, snapshot):
+        # Confirming the replacement version also assigns Worker to anyone
+        # added since the save. Preserve their original group as well.
+        for tick in self.undo_confirmation(snapshot, company):
+            if tick['code'] not in self.confirmations:
+                raise UserError(tick['message'])
+        original = {**self._ungrouped(company), **snapshot.get('ungrouped', {})}
+        self.restore_snapshot(company, saved, records, snapshot)
+        if not original:
+            return
+        policy = self.studio._rules_state()[1]
+        self.studio._undo_late(dict(rows=[
+            dict(id=int(key), cat=False, pol=policy.id if previous else False,
+                 new_cat='worker', new_pol=policy.id) for key, previous in original.items()]))
+        if not original.keys() <= self._ungrouped(company).keys():
+            raise UserError(_('The earlier staff groups could not be restored. Nothing was changed.'))
+
     def _save(self, payload):
         if self.studio._rules_state()[0] == 'active':
             self._checked(self.studio.change_rules())

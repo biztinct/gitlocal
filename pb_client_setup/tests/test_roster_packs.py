@@ -10,6 +10,7 @@ from odoo.exceptions import UserError
 from odoo.tests import TransactionCase, tagged
 
 from .test_time_packs import TimePackCase
+from ..models.time_packs import _date_text
 
 
 @tagged('post_install', '-at_install')
@@ -59,6 +60,57 @@ class TestRosterPacks(TimePackCase, TransactionCase):
     def undo_checked(self, pack, answer, original, value):
         self.assertEqual(self.change(answer, 'undo')['kind'], 'draft')
         self.assertEqual(pack.hidden(self.company, value), original)
+
+    def test_row_locations_dates_and_money_in_client_and_review(self):
+        self.week()
+        week, days = self.pack('wf_02'), self.pack('wf_05')
+        with self.assertRaisesRegex(UserError, 'at least one shift'):
+            week.clean(dict(rows=[dict(name='Closed', weeks=[[False] * 7])]))
+        self.assertIn('08:00', week.choices(self.company)['shift_times'][self.shift])
+        self.assertEqual(week._day_names([self.shift] * 5 + [False] * 2, {self.shift: 'Day'}), 'Mon–Fri Day · Sat–Sun Off')
+        first = dict(name='Holiday', date='2027-02-01', date_to='2027-02-02', kind='company')
+        for bad, field in [(dict(name=''), 'name'), (dict(date=''), 'date'), (dict(date_to='2027-01-31'), 'date_to')]:
+            with self.assertRaisesRegex(UserError, 'Row 2') as caught:
+                days.clean(dict(rows=[first, dict(first, **bad)]))
+            self.assertEqual(caught.exception.time_box, dict(time=True, row=1, field=field))
+        self.assertIn('1–2 Feb 2027', days.lines(dict(rows=[first]), self.company)[0][1])
+        self.assertNotIn('2027-02-01', days.preview(dict(rows=[first])))
+        budget = self.pack('op_13')
+        row = dict(week_start='2027-01-04', department_id=False, amount=25000000)
+        for lang, expected in [('en_US', '25,000,000'), ('id_ID', '25.000.000'), ('vi_VN', '25.000.000')]:
+            with patch.object(budget, 'env', SimpleNamespace(lang=lang)):
+                with patch.object(budget, '_departments', return_value={}):
+                    label, amount = budget.lines(dict(rows=[row]), self.company)[0]
+                    self.assertNotIn(row['week_start'], label)
+                    self.assertEqual(amount, self.company.currency_id.name + ' ' + expected)
+
+    def test_review_matches_each_person_and_department_to_their_previous_week(self):
+        studio = self.week()
+        dept = self.env['hr.department'].create(dict(company_id=self.company.id, name='Warehouse'))
+        self.employee('Team member', department=dept)
+        self.employee('Alex Aaron')
+        alex = self.employee('Alex')
+        pack = self.pack('wf_04')
+        self.assertEqual(pack.person_choices('Alex')[0]['id'], alex.id)
+        base = dict(week_id=self.week_id, date_from=str(studio._today()))
+        answer = self.confirm(pack, dict(rows=[dict(base, audience='names', people=['Alex']),
+            dict(base, audience='departments', departments=dept.ids)]))
+        draft = self.review(answer)
+        self.assertFalse(draft['before_lines'])
+        self.assertTrue(draft['blocked'])
+        self.service.change_review(self.service.review_settings()['token'], 'resolve_people', answer.id, alex.ids)
+        draft = self.review(answer)
+        self.assertNotIn('Alex · Alex', draft['summary'])
+        for key in ('comparison_before_lines', 'comparison_after_lines'):
+            self.assertEqual([name for name, text in draft[key]], ['Alex', 'Warehouse'])
+        self.assertEqual(draft['comparison_before_lines'][0][1], 'No working week')
+        saved = self.change(answer)
+        self.assertEqual(saved['comparison_before_lines'], draft['comparison_before_lines'])
+        self.assertEqual(saved['comparison_current_lines'], draft['comparison_after_lines'])
+        undone = self.change(answer, 'undo')
+        self.assertEqual(undone['people_to_choose'][0]['selected'], alex.id)
+        self.assertTrue(undone['blocked'])
+        self.assertIn('undone', undone['undone'])
 
     def test_confirm_replacement_after_saved_shift_archived(self):
         studio = self.week()
@@ -245,18 +297,20 @@ class TestRosterPacks(TimePackCase, TransactionCase):
     def test_personal_answers_and_files_never_reach_the_reader(self):
         self.week()
         name = 'Alex'
-        person = self.plan.main_contact_id
+        plan, person = self.service._document_actor()
+        self.assertEqual(plan, self.plan)
         for key in ('wf_04', 'wf_08'):
             pack = self.pack(key)
             value = dict(rows=[dict(audience='names', people=[name])])
-            answer = self.env['pb.cs.answer'].create(dict(plan_id=self.plan.id, question_id=pack.question.id,
+            answer = self.env['pb.cs.answer'].create(dict(plan_id=plan.id, question_id=pack.question.id,
                 value=value, state='answered', revision=1, clarification=name, clarification_revision=1))
-            with patch.object(type(self.plan), '_connection') as connection, \
-                    patch.object(type(self.plan), '_request_reading') as send, \
-                    patch.object(type(self.plan), '_topic_files', return_value=[SimpleNamespace(answer_id=answer, id=91)]):
-                self.assertEqual(self.plan._read_pack_words(pack.question, pack, value, 'Alex follows the late week'), (value, False))
-                self.assertFalse(self.plan._inventory(person, pack.question))
-                inventory = self.plan._inventory(person, lookup=True)
+            self.assertIn(pack.question, plan._question_scope(person))
+            with patch.object(type(plan), '_connection') as connection, \
+                    patch.object(type(plan), '_request_reading') as send, \
+                    patch.object(type(plan), '_topic_files', return_value=[SimpleNamespace(answer_id=answer, id=91)]):
+                self.assertEqual(plan._read_pack_words(pack.question, pack, value, 'Alex follows the late week'), (value, False))
+                self.assertFalse(plan._inventory(person, pack.question))
+                inventory = plan._inventory(person, lookup=True)
                 self.assertNotIn('w%s' % answer.id, inventory)
                 self.assertNotIn('f91', inventory)
                 connection.assert_not_called()
@@ -264,11 +318,15 @@ class TestRosterPacks(TimePackCase, TransactionCase):
 
     def test_settings_only_review_and_seven_pack_batch(self):
         studio = self.week()
-        self.employee()
+        employee = self.employee()
         self.env['hr.department'].create(dict(company_id=self.company.id, name='Office'))
         line = dict(hours=0, pay_late_minutes=False, **{'from': 1, 'to': None})
-        self.pack('wf_07').apply(dict(mode='bands', groups=dict(
-            worker=[line], manager=[dict(line, pay_late_minutes=True)])), self.company)
+        late = self.pack('wf_07')
+        rules = dict(mode='bands', groups=dict(worker=[line], manager=[dict(line, pay_late_minutes=True)]))
+        late.confirmations = tuple(tick['code'] for tick in late.confirmation(rules, self.company))
+        self.assertIn('people', late.confirmations)
+        late.apply(rules, self.company)
+        original_group = employee.pb_attendance_category
         day = str(studio._monday() + timedelta(days=28))
         cases = dict(wf_02=dict(name='Extra', weeks=[[self.shift] * 7]),
                      wf_03=dict(name='Cycle', days=[self.shift, False], start_date=day),
@@ -286,6 +344,8 @@ class TestRosterPacks(TimePackCase, TransactionCase):
         for key in ('wf_02', 'wf_03', 'wf_04', 'wf_05'):
             row = next(r for r in review['rows'] if r['id'] == answers[key].id)
             self.assertTrue(row['read_only'] and row['blocked'], row)
+            self.assertNotEqual(row['summary'], row['question_name'])
+            self.assertNotIn('employee_ids', row['summary'])
             self.assertFalse(row['can_undo'] or row['link']['action'])
             with self.assertRaises(UserError):
                 service.change_review(review['token'], 'apply', row['id'])
@@ -293,8 +353,13 @@ class TestRosterPacks(TimePackCase, TransactionCase):
                                            value=[a.id for a in answers.values()])
         # Late groups require explicit confirmation, never a batch tick.
         self.assertEqual(batch['batch_summary'], dict(saved=6, not_saved=1), batch['rows'])
-        self.assertEqual(self.review(answers['wf_08'])['kind'], 'draft')
+        skipped = next(row for row in batch['rows'] if row['id'] == answers['wf_08'].id)
+        self.assertEqual(skipped['kind'], 'draft')
+        self.assertEqual([tick['code'] for tick in skipped['confirmations']], ['now'])
+        self.assertEqual(skipped['batch_reason'], skipped['confirmations'][0]['message'])
+        self.assertEqual(employee.pb_attendance_category, original_group)
         self.assertTrue(self.change(answers['wf_08'])['can_undo'])
+        self.assertEqual(employee.pb_attendance_category, 'manager')
 
     def test_everyone_keep_existing_and_start_in_week_two(self):
         studio = self.week()
@@ -391,12 +456,12 @@ class TestRosterPacks(TimePackCase, TransactionCase):
         day = studio._monday() + timedelta(days=30)
         old = dict(name='Existing', date=str(day - timedelta(days=10)), kind='public')
         row = dict(name='Day off', date=str(day), date_to=str(day + timedelta(days=1)), kind='collective')
-        with self.assertRaisesRegex(UserError, str(day)):
+        with self.assertRaisesRegex(UserError, _date_text(self.env, day)):
             pack.clean(dict(rows=[row, row]))
         with self.assertRaisesRegex(UserError, '31'):
             pack.clean(dict(rows=[dict(row, date_to=str(day + timedelta(days=31)))]))
         kept = studio.add_day_off(old['date'], old['name'], old['kind'])['ids']
-        with self.assertRaisesRegex(UserError, old['date'] + '.*Existing'):
+        with self.assertRaisesRegex(UserError, _date_text(self.env, old['date']) + '.*Existing'):
             pack.hidden(self.company, pack.clean(dict(rows=[dict(old, name='Clash')])))
         other = pack.service(self.other).add_day_off(row['date'], 'Other')['ids']
         for bad in [dict(site='North'), dict(country_id=1), dict(kind='site'), dict(date_to=old['date'])]:
@@ -472,7 +537,7 @@ class TestRosterPacks(TimePackCase, TransactionCase):
         self.assertIn('Earlier department', label)
         whole = dict(unavailable, department_id=False, template_id=False)
         label = cover.lines({'rows': [whole]}, self.company)[0][0]
-        self.assertIn('Whole company', label)
+        self.assertIn('All departments', label)
         self.assertIn('Whole day', label)
         other = budget._grid(self.other)
         other.set_budget(monday, False, 99)
@@ -532,6 +597,8 @@ class TestRosterPacks(TimePackCase, TransactionCase):
                 self.service.change_review(review['token'], 'resolve_people', answer.id, ids)
         matched = self.service.change_review(review['token'], 'resolve_people', answer.id, [two.id, one.id])
         reset = self.service.change_review(matched['token'], 'rematch_people', answer.id)
+        suggested = next(item for item in reset['rows'] if item['id'] == answer.id)
+        self.assertEqual([person['selected'] for person in suggested['people_to_choose']], [two.id, one.id])
         self.assertIn('Named people', self.review(answer)['blocked'])
         self.service.change_review(reset['token'], 'resolve_people', answer.id, [one.id, two.id])
         self.assertNotIn('employee_ids', answer.value['rows'][0])
@@ -539,7 +606,9 @@ class TestRosterPacks(TimePackCase, TransactionCase):
         self.env['pb.workforce.setup.undo'].search([('company_id', '=', self.company.id)]).unlink()
         revision = answer.revision
         with patch.object(type(studio), '_today', return_value=day + timedelta(days=1)):
-            view = self.plan._pack_client_view(answer.question_id, answer)
+            plan, _person, _questions, question, current = self.service._answer_for(answer.question_id.id)
+            self.assertEqual((plan, current), (self.plan, answer))
+            view = plan._pack_client_view(question, current)
             self.assertTrue(view['confirmed'] and view['saved'] and view['complete'], view)
             self.assertEqual(view['status'], 'Saved in settings')
             self.assertTrue(view['readonly'])
@@ -583,7 +652,11 @@ class TestRosterPacks(TimePackCase, TransactionCase):
                 pack.clean(dict(rows=[dict(row, **bad)]))
         before = (two.pb_attendance_category, foreign.pb_attendance_category)
         answer = self.confirm(pack, dict(rows=[row]))
+        aligned = self.review(answer)
+        self.assertEqual(aligned['comparison_before_lines'][0][0], dept.name)
+        self.assertEqual(aligned['comparison_after_lines'][0], (dept.name, 'Manager'))
         prior, value = self.save_checked(pack, answer, ['now'])
+        self.assertIn('undo', self.review(answer)['confirmations'][0]['message'])
         self.assertEqual(one.pb_attendance_category, 'manager')
         self.env['pb.workforce.setup.undo'].search([('company_id', '=', self.company.id)]).unlink()
         self.undo_checked(pack, answer, prior, value)

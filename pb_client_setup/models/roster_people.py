@@ -7,6 +7,7 @@ from odoo import _
 from odoo.exceptions import AccessError, UserError
 
 from .packs import _integer, _keys
+from .time_packs import _date_text, _row_error
 from .roster_packs import RosterTable, _day, _later, _name
 
 
@@ -42,21 +43,38 @@ class EmployeeRows(RosterTable):
     def clean(self, payload):
         options = self.choices(self.env.company)
         result = []
-        for row in self._rows(payload):
+        for index, row in enumerate(self._rows(payload)):
             _keys(row, ('audience', 'departments', 'people', *self.columns))
             audience = row.get('audience')
             if not isinstance(audience, str) or audience not in options['audience']:
-                raise UserError(_('Who — choose everyone, departments or named people.'))
+                raise _row_error(index, 'audience', _('Who — choose everyone, departments or named people.'))
             depts, people = row.get('departments', []), row.get('people', [])
+            if audience == 'departments' and not depts:
+                raise _row_error(index, 'departments', _('Choose at least one department.'))
             if not isinstance(depts, list) or bool(depts) != (audience == 'departments'):
-                raise UserError(_('Departments — choose departments only for a department answer.'))
+                raise _row_error(index, 'departments', _('Departments — choose departments only for a department answer.'))
             if not isinstance(people, list) or bool(people) != (audience == 'names'):
-                raise UserError(_('Named people — enter one full name per person.'))
-            ids = [self._department(i, options['departments']) for i in depts]
+                raise _row_error(index, 'people', _('Named people — enter one full name per person.'))
+            try:
+                ids = [self._department(i, options['departments']) for i in depts]
+            except UserError as exc:
+                raise _row_error(index, 'departments', exc) from None
             if False in ids or len(set(ids)) != len(ids):
-                raise UserError(_('Departments — choose each department once.'))
-            names = [_name(n, _('Named people')) for n in people]
-            result.append(dict(audience=audience, departments=ids, people=names, **self._setting(row, options)))
+                raise _row_error(index, 'departments', _('Departments — choose each department once.'))
+            try:
+                names = [_name(n, _('Named people')) for n in people]
+            except UserError as exc:
+                raise _row_error(index, 'people', exc) from None
+            try:
+                setting = self._setting(row, options)
+            except UserError as exc:
+                field = 'group'
+                if self.name == 'week_people':
+                    field = 'week_id' if str(row.get('week_id')) not in map(str, options['weeks']) else 'start_week'
+                    if field != 'week_id' and (not row.get('date_from') or str(row['date_from']) < str(self.service(self.env.company)._today())):
+                        field = 'date_from'
+                raise _row_error(index, field, exc) from None
+            result.append(dict(audience=audience, departments=ids, people=names, **setting))
         self._check_departments(result, options['departments'])
         return dict(rows=result)
 
@@ -66,7 +84,7 @@ class EmployeeRows(RosterTable):
         for index, row in enumerate(rows):
             for ident in row['departments']:
                 if ident in selected:
-                    raise UserError(_('Choose %s in only one row.', names[ident]))
+                    raise _row_error(index, 'departments', _('Choose %s in only one row.', names[ident]))
                 selected[ident] = index
         if len(set(selected.values())) < 2:
             return
@@ -74,7 +92,7 @@ class EmployeeRows(RosterTable):
         for child in departments:
             for parent in map(int, child.parent_path.strip('/').split('/')[:-1]):
                 if parent in selected and selected[parent] != selected[child.id]:
-                    raise UserError(_('%(parent)s already includes %(child)s. Choose them in one row only.',
+                    raise _row_error(selected[child.id], 'departments', _('%(parent)s already includes %(child)s. Choose them in one row only.',
                                       parent=names[parent], child=names[child.id]))
 
     def _client(self, value):
@@ -84,13 +102,21 @@ class EmployeeRows(RosterTable):
         names = [n for r in payload['rows'] if not r.get('employee_ids') for n in r['people']]
         return [dict(index=i, name=n) for i, n in enumerate(names)]
 
-    def person_choices(self, term):
+    def person_choices(self, term, names=(), include=()):
         company = self.env.company
         if not self.can_open(company):
             raise AccessError(_('Ask an administrator to match staff names.'))
+        query = term.strip()
+        people = self._employees(company, [('name', 'ilike', query)], limit=50)
+        if query:
+            exact = self._employees(company, [('name', '=ilike', query)], limit=50)
+            people = (exact | people)[:50]
+        elif names:
+            people |= self._employees(company, [('name', 'in', list(names))], limit=50)
+        if include:
+            people |= self._employees(company, [('id', 'in', list(include))])
         return [dict(id=e.id, name=e.name, title=' · '.join(filter(None, [
-                    e.department_id.name, e.job_title, e.work_email])))
-                for e in self._employees(company, [('name', 'ilike', term.strip())], limit=50)]
+                    e.department_id.name, e.job_title, e.work_email]))) for e in people]
 
     def resolve_people(self, payload, selections):
         if not self.can_open(self.env.company):
@@ -238,6 +264,41 @@ class EmployeeRows(RosterTable):
             return super().preview(self._client(payload))
         return super().preview(payload)
 
+    def align_review(self, review, company, payload, previous, current):
+        # Use the same ordered identities on both sides. A department stays
+        # one row even if its members previously followed different weeks.
+        if self.unresolved(payload):
+            review['before_lines'] = []
+            review['before'] = ''
+            return
+        options = self.choices(company)
+        names = {e.id: e.name for e in self._employees(company, [('id', 'in', self.target_ids(company, payload))])}
+
+        def lines(value):
+            result = []
+            state = (value or {}).get('previous')
+            for row in payload['rows']:
+                ids = row['employee_ids']
+                after = self._description(row, options)
+                if row['people']:
+                    for ident, typed in zip(ids, row['people']):
+                        result.append((names.get(ident, typed), self._prior(state[str(ident)], options) if state else after))
+                else:
+                    label = options['audience'][row['audience']]
+                    if row['departments']:
+                        label = ', '.join(options['departments'].get(i, _('Earlier department')) for i in row['departments'])
+                    text = after
+                    if state:
+                        counts = Counter(self._prior(state[str(ident)], options) for ident in ids)
+                        text = ' · '.join('%s × %s' % (count, title) for title, count in counts.items())
+                    result.append((label, text))
+            return result
+
+        review['comparison_before_lines'] = lines(previous) if previous is not None else []
+        review['comparison_after_lines'] = lines(payload)
+        if review['kind'] == 'updated':
+            review['comparison_current_lines'] = lines(current)
+
     def before_lines(self, company, payload, before):
         lines = self.lines(before, company)
         if 'previous' in before and any(r['audience'] == 'everyone' for r in payload['rows']):
@@ -262,8 +323,11 @@ class EmployeeRows(RosterTable):
                 who = ', '.join(row['people'])
             if row.get('employee_ids') and self.can_open(company):
                 people = self._employees(company, [('id', 'in', row['employee_ids'])])
-                who = ' · '.join([who, ', '.join(people.mapped('name')) if row['people'] else
-                                  _('%s people', len(people))])
+                by_id = {person.id: person.name for person in people}
+                matched = (', '.join(by_id[i] for i in row['employee_ids'] if i in by_id)
+                           if row['people'] else _('%s people', len(people)))
+                if who != matched:
+                    who = ' · '.join([who, matched])
             result.append((who, self._description(row, options)))
         return result
 
@@ -299,7 +363,7 @@ class WeekPeople(EmployeeRows):
         mode = row.get('mode', 'replace')
         if not isinstance(mode, str) or mode not in options['modes']:
             raise UserError(_('Choose whether to keep or replace other weeks.'))
-        start = _integer(row.get('start_week', 1), _('First week — choose a week in this rotation.'),
+        start = _integer(row.get('start_week', 1), _('Start in week — choose a week in this rotation.'),
                          1, options['weeks'][week]['count'])
         return dict(week_id=week, date_from=str(day), start_week=start, mode=mode)
 
@@ -346,8 +410,8 @@ class WeekPeople(EmployeeRows):
             info = self._preview(self.service(company), row)
             if row['mode'] == 'replace' and info['keep_theirs']:
                 count = info['keep_theirs']
-                message = (_('One person moves from another week on %s.', row['date_from']) if count == 1 else
-                           _('%(count)s people move from another week on %(day)s.', count=count, day=row['date_from']))
+                message = (_('One person moves from another week on %s.', _date_text(self.env, row['date_from'])) if count == 1 else
+                           _('%(count)s people move from another week on %(day)s.', count=count, day=_date_text(self.env, row['date_from'])))
                 ticks.append(dict(code='move%s' % i, message=message))
         return ticks
 
@@ -381,12 +445,15 @@ class WeekPeople(EmployeeRows):
         week = options['weeks'].get(row['week_id'], {})
         start = (_('Repeats every %s days', week['days']) if week.get('days', 7) % 7 else
                  _('Week %s', row['start_week']))
-        return ' · '.join([week.get('name') or _('Earlier week'), row['date_from'], start, options['modes'][row['mode']]])
+        return ' · '.join([week.get('name') or _('Earlier week'), _date_text(self.env, row['date_from']), start, options['modes'][row['mode']]])
+
+    def _prior(self, items, options):
+        return ' · '.join(options['weeks'].get(m['week'], {}).get('name', _('Earlier rotation'))
+                          for m in items) or _('No working week')
 
     def _previous(self, company, state, options):
         employees = self._employees(company, [('id', 'in', [int(i) for i in state])])
-        return [(e.name, ' · '.join(options['weeks'].get(m['week'], {}).get('name', _('Earlier rotation'))
-                    for m in state[str(e.id)]) or _('No working week')) for e in employees]
+        return [(e.name, self._prior(state[str(e.id)], options)) for e in employees]
 
 
 class LateGroups(EmployeeRows):
@@ -434,7 +501,7 @@ class LateGroups(EmployeeRows):
         return [dict(code='now', message=_('This takes effect as soon as you save the change.'))]
 
     def undo_confirmation(self, snapshot, company):
-        return self._now()
+        return [dict(code='now', message=_('The earlier late groups will apply as soon as you undo this change.'))]
 
     def _restore_people(self, studio, data):
         studio._undo_late(data)
@@ -442,6 +509,9 @@ class LateGroups(EmployeeRows):
     def _description(self, row, options):
         return options['groups'][row['group']]
 
+    def _prior(self, item, options):
+        return options['groups'].get(item['group'], _('No late group'))
+
     def _previous(self, company, state, options):
         employees = self._employees(company, [('id', 'in', [int(i) for i in state])])
-        return [(e.name, options['groups'].get(state[str(e.id)]['group'], _('No late group'))) for e in employees]
+        return [(e.name, self._prior(state[str(e.id)], options)) for e in employees]

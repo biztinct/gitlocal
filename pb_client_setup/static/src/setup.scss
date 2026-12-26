@@ -614,7 +614,7 @@
 .cs-leave-table .cs-leave-fixed select:disabled { opacity: 1; color: var(--pbgs-ink); background: var(--pbgs-canvas); }
 .cs-leave-table .cs-leave-select select:disabled { opacity: 0; cursor: default; }
 
-/* Guided approvals 14.3.2 — the same per-kind grid as leave. */
+/* Guided approvals 14.3.4 — the same per-kind grid as leave. */
 .pbim.pbgs.cs-answers, .pbim.pbgs.cs-review {
     --pbgs-muted: #50566f;
     --pbgs-display: 'Inter', system-ui, sans-serif;
@@ -754,7 +754,7 @@
     .cs-route-editor [role="status"] > .cs-link { margin-inline-end: 16px; }
 }
 
-/* Guided time and attendance 14.3.2 */
+/* Guided time and attendance 14.3.4 */
 .pbim.pbgs.cs-answers .cs-time, .pbim.pbgs.cs-review .cs-time-review {
     --pbgs-p: var(--pbim-primary, #5A4BB0);
     font-family: Inter, var(--pbgs-font, sans-serif);
@@ -835,3 +835,21 @@
     opacity: 1; color: #50566f; background: #eef0f5; border-color: #c9ccda;
     cursor: not-allowed; box-shadow: none;
 }
+
+.cs-pack .cs-box-error, [data-error][role="alert"]:not([hidden]) {
+    color: #922536;
+    background: #fff1f2;
+    padding: 12px 16px;
+    border-left: 3px solid #b4233c;
+    border-radius: 8px;
+    overflow-wrap: anywhere;
+    scroll-margin-top: 96px;
+}
+.cs-pack [aria-errormessage="cs-box-error"] { outline: 2px solid #b4233c; outline-offset: 2px; }
+.cs-pack [role="status"]:focus, .cs-pack .cs-box-error:focus, [data-error]:focus {
+    outline: 2px solid #5A4BB0;
+    outline-offset: 3px;
+}
+.cs-time-amount { display: block; overflow-wrap: anywhere; color: #50566f; }
+.cs-pack .cs-copy { white-space: pre-line; }
+.cs-answers .cs-deferred { max-width: 38rem; margin: 8vh auto; overflow-wrap: anywhere; }

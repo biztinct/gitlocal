@@ -82,7 +82,10 @@ class TestGuidedClient(HttpCase):
             self.assertTrue(any(payday.name in item.text_content() and 'Later' in item.text_content()
                                 and 'after your pay set-up has started' in item.text_content() for item in entries))
         self.assertFalse(doc.xpath('//a[@href=$url]', url=url))
-        self.assertEqual(self.url_open(url).status_code, 403)
+        deferred = self.url_open(url)
+        self.assertEqual(deferred.status_code, 403)
+        self.assertIn('Back to questions', deferred.text)
+        self.assertIn('after your pay set-up has started', deferred.text)
         for action in ('confirm', 'pack_submit'):
             response = self.url_open('/client-setup/answers/save', data={
                 'csrf_token': self.csrf, 'question': payday.id, 'revision': 0, 'action': action,
@@ -658,6 +661,14 @@ class TestGuidedClient(HttpCase):
         self.assertTrue(self.change('pack_submit', changes={'rows': [line]})['complete'])
         self.assertTrue(self.change('pack_confirm')['confirmed'])
         self.assertEqual(self.reopen()['value']['rows'], [line])
+        self.change('pack_change')
+        response = self.url_open('/client-setup/answers/save', data={
+            'csrf_token': self.csrf, 'question': self.q.id, 'revision': self.revision,
+            'action': 'pack_submit_many', 'value': json.dumps(dict(
+                self.edit_token, changes={'rows': [dict(line, break_start='')]}))})
+        self.assertEqual(response.status_code, 409)
+        self.assertEqual(response.json()['box'], dict(time=True, row=0, field='break_start'))
+        self.assertEqual(self.reopen()['value']['rows'], [line])
         self.q = self.env.ref('pb_client_setup.q_wf_10')
         view = self.open_question()
         for key, control, value in [('on', 'one', 'yes'), ('from', 'time', '21:00'),
@@ -813,6 +824,42 @@ class TestGuidedClient(HttpCase):
         self.assertTrue(self.change('pack_confirm')['confirmed'])
         self.assertEqual(self.reopen()['value']['rules']['overtime_breaks'], page['overtime_breaks'])
         self.assertEqual(service.load_settings()['revision'], before['revision'])
+
+    def test_table_submit_reveals_error_and_retained_words(self):
+        self.time_week()
+        self.q = self.env.ref('pb_client_setup.q_wf_06')
+        self.open_question()
+        cookie = [item.value for item in self.opener.cookies if item.name == 'session_id'][-1]
+        self.browser_js(self.page_url, """
+            (async () => {
+                const find = selector => document.querySelector(selector);
+                const submit = find('[data-pack-submit]');
+                const waitFor = async selector => {
+                    for (let i = 0; i < 250; i++) {
+                        const target = find(selector);
+                        if (target && target === document.activeElement) {
+                            const box = target.getBoundingClientRect();
+                            if (box.top >= 0 && box.bottom <= innerHeight) return;
+                        }
+                        await new Promise(resolve => setTimeout(resolve, 40));
+                    }
+                    throw Error("Submit message was not visible and focused");
+                };
+                const start = find('[data-box="break_start"]');
+                start.value = "";
+                start.dispatchEvent(new Event("input", {bubbles: true}));
+                submit.scrollIntoView();
+                submit.click();
+                await waitFor('.cs-box-error[aria-live]');
+                if (start.getAttribute('aria-invalid') !== 'true') throw Error("Missing field error");
+                const words = find('[data-pack-words]');
+                words.value = "Take a short break at noon";
+                words.dispatchEvent(new Event("input", {bubbles: true}));
+                submit.click();
+                await waitFor('.cs-pack [role=status][aria-live]');
+                console.log("test successful");
+            })();
+        """, cookies={'session_id': cookie})
 
     def test_time_client_browser_shift_and_overtime_layout(self):
         if 'pb.work.rules' not in self.env:

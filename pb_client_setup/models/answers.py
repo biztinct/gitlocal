@@ -291,7 +291,12 @@ class SetupAnswers(models.Model):
             part['summary_lines'] = pack.client_part_lines(part, value, added)
         from .reading import _LOCAL_TIME
         from .roster_packs import NamedRows
-        result = dict(local_only=pack.name in _LOCAL_TIME, readonly=readonly,
+        from .time_packs import TimeAnswer
+        if pack.name == 'clock_handling' and pack.can_open(company):
+            current = dict(pack.lines(pack.current(company) or {}, company))
+            for item in steps:
+                item['current'] = current.get(item['question'])
+        result = dict(time_page=isinstance(pack, TimeAnswer), local_only=pack.name in _LOCAL_TIME, readonly=readonly,
                       value=value, initial=initial, step=step, steps=steps,
                       parts=parts, words=guided.get('words', '') if steering else '',
                       draft_words=guided.get('draft_words', ''), steering=can_steer,
@@ -454,7 +459,9 @@ class SetupAnswers(models.Model):
                 if clear_limit or field in {item['id'] for item in pack.client_steps(value)}:
                     value = pack.edit(value, {field: changes[field]})
             if action == 'pack_submit_many':
-                if pack.name in ('approval_holders', 'approval_cover'):
+                from .time_packs import TimeAnswer
+                if (pack.name in ('approval_holders', 'approval_cover') or
+                        (isinstance(pack, TimeAnswer) and pack.fields == ('rows',))):
                     pack.clean(value)  # Preserve the submitted row and field on a refusal.
                 errors = pack.validate(value)
                 next_step = pack.client_next_step(value)

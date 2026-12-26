@@ -10,7 +10,7 @@ from odoo import _, fields
 from odoo.exceptions import AccessError, UserError
 
 from .packs import Pack, TimeChecks, _integer, _keys, _step, _text
-from .time_packs import TimeAnswer, _cell, _display, _number
+from .time_packs import TimeAnswer, _cell, _date_text, _number, _row_error
 
 
 def _day(raw, box):
@@ -85,13 +85,21 @@ class RosterTable(TimeAnswer, TimeChecks, Pack):
             ('company_id', '=', company.id)], order='name, id')}
 
     def _department_label(self, departments, ident):
-        return departments.get(ident, _('Earlier department')) if ident else _('Whole company')
+        return departments.get(ident, _('Earlier department')) if ident else _('All departments')
 
     def _shifts(self, company):
         if 'hr.shift.template' not in self.env:
             return {}
         return {t.id: t.name for t in self.env['hr.shift.template'].sudo().search([
             ('company_id', 'in', [False, company.id]), ('active', '=', True)], order='name, id')}
+
+    def _shift_times(self, company):
+        if 'hr.shift.template' not in self.env:
+            return {}
+        def clock(hours):
+            return '%02d:%02d' % divmod(round(hours * 60) % 1440, 60)
+        return {t.id: clock(t.start_hour) + '–' + clock(t.end_hour)
+                for t in self.env['hr.shift.template'].sudo().browse(list(self._shifts(company)))}
 
     def _shift(self, raw, shifts):
         if raw is False:
@@ -131,16 +139,55 @@ class NamedRows(RosterTable):
     def clean(self, payload):
         rows = self._rows(payload)
         options = self.choices(self.env.company)
-        cleaned = [self._clean(r, options) for r in rows]
+        cleaned = []
         seen = set()
-        for row in cleaned:
+        for index, raw in enumerate(rows):
+            try:
+                row = self._clean(raw, options)
+            except UserError as exc:
+                raise _row_error(index, self._invalid_field(raw, options), exc) from None
+            cleaned.append(row)
             key = self._key(row)
             if key in seen:
                 if self.name == 'days_off':
-                    raise UserError(_('%s appears twice. List each day once.', key))
-                raise UserError(_('Use a separate row for each setting. Remove the repeated row.'))
+                    raise _row_error(index, 'date', _('%s appears twice. List each day once.', _date_text(self.env, key)))
+                raise _row_error(index, 'name' if 'name' in row else 'department_id', _('Use a separate row for each setting. Remove the repeated row.'))
             seen.add(key)
         return dict(rows=cleaned)
+
+    def _invalid_field(self, row, options):
+        for field, choices in [('department_id', 'departments'), ('template_id', 'shifts')]:
+            if row.get(field) and str(row[field]) not in map(str, options.get(choices, {})):
+                return field
+        if self.name == 'shift_cover':
+            if not row.get('date') and not row.get('weekday'):
+                return 'date' if row.get('weekday') is False else 'weekday'
+            return 'required_headcount'
+        if self.name == 'schedule_budget':
+            try:
+                return 'amount' if not _day(row.get('week_start'), _('Week starting')).weekday() else 'week_start'
+            except UserError:
+                return 'week_start'
+        if self.name == 'days_off':
+            try:
+                first = _day(row.get('date'), _('First day'))
+            except UserError:
+                return 'date'
+            if not 2000 <= first.year <= 2200:
+                return 'date'
+            try:
+                last = _day(row.get('date_to') or row.get('date'), _('Last day'))
+            except UserError:
+                return 'date_to'
+            if not 0 <= (last - first).days < 31 or last.year > 2200:
+                return 'date_to'
+            if not isinstance(row.get('kind'), str) or row['kind'] not in options['kinds']:
+                return 'kind'
+        if self.name == 'work_weeks' and row.get('name'):
+            return '0'
+        if self.name == 'repeating_roster' and row.get('name') and not row.get('start_date'):
+            return 'start_date'
+        return 'name'
 
     def before_lines(self, company, payload, before):
         previous = {self._key(r): r for r in before['rows']}
@@ -249,7 +296,19 @@ class PatternRows(NamedRows):
         return [slots[i].id if i in slots else False for i in range(rec.cycle_days)]
 
     def _day_names(self, days, shifts):
-        return ' · '.join(shifts.get(i, _('Earlier shift')) if i else _('Off') for i in days)
+        names = [shifts.get(i, _('Earlier shift')) if i else _('Off') for i in days]
+        if len(days) != 7:
+            return ' · '.join(names)
+        from babel.dates import get_day_names
+        labels = get_day_names('abbreviated', locale=self.env.lang or 'en_US')
+        runs = []
+        first = 0
+        for last, name in enumerate(names):
+            if last == 6 or name != names[last + 1]:
+                span = labels[first] if first == last else labels[first] + '–' + labels[last]
+                runs.append(span + ' ' + name)
+                first = last + 1
+        return ' · '.join(runs)
 
     def undo_issue(self, company, snapshot):
         for old, now in zip(snapshot.get('hidden', []), snapshot.get('saved_hidden', [])):
@@ -290,7 +349,7 @@ class WorkWeeks(PatternRows):
 
     def choices(self, company):
         rows = self.service(company)._week_rows() if self.can_open(company) else []
-        return dict(shifts=self._shifts(company), maximum=8, rows=[
+        return dict(shifts=self._shifts(company), shift_times=self._shift_times(company), maximum=8, rows=[
             dict(name=r['name'], weeks=r['weeks']) for r in rows if r['editable']])
 
     def _clean(self, row, options):
@@ -300,7 +359,9 @@ class WorkWeeks(PatternRows):
             raise UserError(_('Working weeks — add one to eight whole weeks.'))
         if any(not isinstance(w, list) or len(w) != 7 for w in weeks):
             raise UserError(_('Choose a shift or a day off for all seven days of each week.'))
-        return dict(name=_name(row.get('name'), _('Working week')),
+        if not any(shift for week in weeks for shift in week):
+            raise UserError(_('Choose at least one shift in this working week.'))
+        return dict(name=_name(row.get('name'), _('Name')),
                     weeks=[[self._shift(i, options['shifts']) for i in w] for w in weeks])
 
     def _value(self, rec):
@@ -345,16 +406,18 @@ class RepeatingRoster(PatternRows):
         return False
 
     def choices(self, company):
-        return dict(shifts=self._shifts(company), departments=self._departments(company),
+        return dict(shifts=self._shifts(company), shift_times=self._shift_times(company), departments=self._departments(company),
                     maximum=56, maximum_teams=8, rows=[self._value(r) for r in self._patterns(company)
                     if r.cycle_days % 7] if self.can_open(company) else [])
 
     def _clean(self, row, options):
         _keys(row, ('name', 'days', 'start_date', 'teams', 'work_on_holidays', 'department_id'))
         days = row.get('days')
-        if not isinstance(days, list) or not 1 <= len(days) <= options['maximum'] or len(days) % 7 == 0:
-            raise UserError(_('Choose one to 56 days. For whole weeks, use Working weeks.'))
-        name = _name(row.get('name'), _('Rotation'))
+        if not isinstance(days, list) or not 1 <= len(days) <= options['maximum']:
+            raise UserError(_('Choose between 1 and 56 days.'))
+        if len(days) % 7 == 0:
+            raise UserError(_('This pattern covers whole weeks. Enter it under Working weeks.'))
+        name = _name(row.get('name'), _('Name'))
         previous = next((r for r in options['rows'] if self._key(r) == name.casefold()), {})
         teams = row.get('teams', previous.get('teams', [dict(name=_('Team A'), offset=0)]))
         if not isinstance(teams, list) or not 1 <= len(teams) <= options['maximum_teams']:
@@ -399,7 +462,7 @@ class RepeatingRoster(PatternRows):
 
     def lines(self, payload, company):
         shifts, depts = self._shifts(company), self._departments(company)
-        return [(r['name'], ' · '.join([r['start_date'], self._department_label(depts, r['department_id']),
+        return [(r['name'], ' · '.join([_date_text(self.env, r['start_date']), self._department_label(depts, r['department_id']),
                 self._day_names(r['days'], shifts), _('Work on holidays') if r['work_on_holidays'] else _('Holidays off')]
                 + [_('%(name)s starts on day %(day)s', name=t['name'], day=t['offset'] + 1) for t in r['teams']]))
                 for r in payload['rows']]
@@ -464,7 +527,7 @@ class ShiftCover(ScheduleRows):
     measure = 'required_headcount'
 
     def choices(self, company):
-        return dict(departments=self._departments(company), shifts=self._shifts(company),
+        return dict(departments=self._departments(company), shifts=self._shifts(company), shift_times=self._shift_times(company),
                     weekdays=dict(self.service(company)._fields['weekday']._description_selection(self.env))
                     if self.model in self.env else {})
 
@@ -488,7 +551,7 @@ class ShiftCover(ScheduleRows):
     def lines(self, payload, company):
         options = self.choices(company)
         return [(' · '.join([self._department_label(options['departments'], r['department_id']),
-                             r['date'] or options['weekdays'].get(r['weekday'], _('Weekday')),
+                             _date_text(self.env, r['date']) if r['date'] else options['weekdays'].get(r['weekday'], _('Weekday')),
                              options['shifts'].get(r['template_id'], _('Earlier shift')) if r['template_id'] else _('Whole day')]),
                  _('People needed — %s', r[self.measure])) for r in payload['rows']]
 
@@ -525,9 +588,13 @@ class ScheduleBudget(ScheduleRows):
         self._checked(self._grid(company).clear_budget(row['week_start'], row['department_id']))
 
     def lines(self, payload, company):
+        from babel.numbers import format_decimal
+
         depts = self._departments(company)
-        return [(' · '.join([self._department_label(depts, r['department_id']), r['week_start']]),
-                 '%s %s' % (company.currency_id.name, _display(r['amount']))) for r in payload['rows']]
+        locale = self.env.lang or 'en_US'
+        return [(' · '.join([self._department_label(depts, r['department_id']), _date_text(self.env, r['week_start'])]),
+                 '%s %s' % (company.currency_id.name, format_decimal(r['amount'], locale=locale, decimal_quantization=False)))
+                for r in payload['rows']]
 
 
 class DaysOff(NamedRows):
@@ -555,20 +622,22 @@ class DaysOff(NamedRows):
             raise UserError(_('Days off apply to the whole company in its own country. Leave out sites and other countries.'))
         first = _day(row.get('date'), _('First day'))
         last = _day(row.get('date_to') or row.get('date'), _('Last day'))
-        if last < first or first.year < 2000 or last.year > 2200:
-            raise UserError(_('Choose dates in order, from 2000 to 2200.'))
+        if last < first:
+            raise UserError(_('The last day must be on or after the first day.'))
+        if first.year < 2000 or last.year > 2200:
+            raise UserError(_('Choose dates between 2000 and 2200.'))
         if (last - first).days >= 31:
             raise UserError(_('Choose up to 31 days in each row.'))
         if not isinstance(row.get('kind'), str) or row['kind'] not in options['kinds']:
             raise UserError(_('Choose a public holiday, a company day off or collective leave.'))
-        return dict(name=_name(row.get('name'), _('Day off')), date=str(first), date_to=str(last), kind=row['kind'])
+        return dict(name=_name(row.get('name'), _('Name')), date=str(first), date_to=str(last), kind=row['kind'])
 
     def clean(self, payload):
         value = super().clean(payload)
         rows = sorted(value['rows'], key=self._key)
         for a, b in zip(rows, rows[1:]):
             if a['date_to'] >= b['date']:
-                raise UserError(_('%s appears twice. List each day once.', b['date']))
+                raise _row_error(value['rows'].index(b), 'date', _('%s appears twice. List each day once.', _date_text(self.env, b['date'])))
         return value
 
     def _target(self, company):
@@ -594,13 +663,13 @@ class DaysOff(NamedRows):
             if start <= last and end >= first:
                 if (start, end, leave.name, leave.pb_holiday_kind or 'public') != (first, last, row['name'], row['kind']):
                     raise UserError(_('%(day)s is already covered by %(name)s. Check Holidays first.',
-                                      day=str(max(start, first)), name=leave.name or _('Day off')))
+                                      day=_date_text(self.env, max(start, first)), name=leave.name or _('Day off')))
                 hits.append(leave)
         if not hits:
             return False
         if not (len(hits) == 1 and not hits[0].calendar_id) and (
                 {r.calendar_id.id for r in hits} != set(cals.ids) or len(hits) != len(cals)):
-            raise UserError(_('%s differs between working calendars. Check Holidays first.', row['date']))
+            raise UserError(_('%s differs between working calendars. Check Holidays first.', _date_text(self.env, row['date'])))
         return dict(ids=[r.id for r in hits], value=row, calendars=[r.calendar_id.id for r in hits],
                     times=[[str(r.date_from), str(r.date_to)] for r in hits])
 
@@ -665,5 +734,5 @@ class DaysOff(NamedRows):
 
     def lines(self, payload, company):
         kinds = self.choices(company)['kinds']
-        return [(r['name'], ' · '.join([kinds[r['kind']], r['date']] + (
-            [r['date_to']] if r['date_to'] != r['date'] else []))) for r in payload['rows']]
+        return [(r['name'], ' · '.join([kinds[r['kind']], _date_text(self.env, r['date'], r['date_to'])]))
+                for r in payload['rows']]

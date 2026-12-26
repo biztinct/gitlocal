@@ -103,7 +103,13 @@ const timeTables = new Set(["table", "overtime_rules", "work_weeks", "repeating_
 // incomplete edits local to this control until the existing draft reader runs.
 export function timeControl(target, step, initial, labels, markControl) {
     const {element, input, select, labelField, button, kindTable, picker, entries} = guidedFields(labels);
-    const {choices: c, control} = step;
+    const columnsForRows = new WeakSet();
+    const {control} = step;
+    const c = {...step.choices};
+    if (c.shift_times) {
+        c.shifts = Object.fromEntries(Object.entries(c.shifts).map(([key, name]) =>
+            [key, c.shift_times[key] ? name + " · " + c.shift_times[key] : name]));
+    }
     const copy = value => JSON.parse(JSON.stringify(value));
     const grid = parent => {
         const box = element("div", undefined, "cs-time-grid");
@@ -171,6 +177,7 @@ export function timeControl(target, step, initial, labels, markControl) {
         for (const [id, name] of available) {
             const checked = (row[key] || []).map(Number).includes(Number(id));
             const node = field(list, {chosen: checked}, "chosen", name, "checkbox");
+            node.dataset.box = key;
             node.addEventListener("input", () => {
                 const ids = new Set((row[key] || []).map(Number));
                 if (node.checked) ids.add(Number(id));
@@ -194,6 +201,7 @@ export function timeControl(target, step, initial, labels, markControl) {
             body.replaceChildren();
             rows.forEach((row, i) => {
                 const card = element("div", undefined, "cs-leave-row");
+                if (columnsForRows.has(parent)) card.dataset.timeRow = i;
                 renderRow(card, row, i);
                 if (!fixed && rows.length > min) {
                     const remove = action(labels.remove, () => {
@@ -236,6 +244,7 @@ export function timeControl(target, step, initial, labels, markControl) {
             }
             const row = {shift_id: shift.shift_id, overtime_from: shift.end, break_minutes: shift.minutes,
                 second_break_minutes: 0, ...initial?.find(r => Number(r.shift_id) === shift.shift_id)};
+            card.dataset.timeRow = rows.length;
             rows.push(row);
             for (const key of keys) {
                 const minutes = key.endsWith("minutes");
@@ -253,7 +262,7 @@ export function timeControl(target, step, initial, labels, markControl) {
         }
         const page = copy(initial || {});
         const titles = Object.fromEntries(c.sections.map(s => [s.key, s.label]));
-        const shifts = Object.fromEntries(c.shifts.map(s => [s.id, s.name]));
+        const shifts = Object.fromEntries(c.shifts.map(s => [s.id, s.time ? s.name + " · " + s.time : s.name]));
         const l = c.labels;
         const blankGroup = () => ({name: "", basis: "shift", threshold: 8, method: "exact", minimum: 0,
             minimum_mode: "all", grace: 0, block: 30, required_normal: 0, allow_late: true, bands: []});
@@ -269,7 +278,13 @@ export function timeControl(target, step, initial, labels, markControl) {
         const groups = table(section(target, titles.groups), [l.name, l.basis, l.minimum, l.method], [140, 150, 112, 155]);
         repeat(groups, page.groups, labels.addGroup, blankGroup, (card, group) => {
             const col = {column: true};
-            field(card, group, "name", l.name, "text", col).maxLength = 150;
+            const name = field(card, group, "name", l.name, "text", col);
+            name.maxLength = 150;
+            if (group.key === "standard" && group.name === "Standard" && c.standard_label) {
+                // Localize only the built-in display name. Saving an untouched
+                // form must not rename the group for everyone else.
+                name.value = c.standard_label;
+            }
             const basis = field(card, group, "basis", l.basis, c.options.basis, col);
             const minimum = number(card, group, "minimum", true);
             const method = field(card, group, "method", l.method, c.options.method, col);
@@ -353,7 +368,7 @@ export function timeControl(target, step, initial, labels, markControl) {
         const auto = element("div");
         other.append(auto);
         checklist(auto, page, "match_templates", Object.fromEntries(c.shifts.filter(s => s.has_rules)
-            .map(s => [s.id, s.name])), l.match_templates);
+            .map(s => [s.id, shifts[s.id]])), l.match_templates);
         const match = grid(auto);
         number(match, page, "match_minutes");
         number(match, page, "tie_minutes");
@@ -417,6 +432,7 @@ export function timeControl(target, step, initial, labels, markControl) {
         }
         const departments = checklist(card, row, "departments", c.departments, c.audience.departments);
         const names = element("textarea");
+        names.dataset.box = "people";
         names.rows = 3;
         names.value = (row.people || []).join("\n");
         names.addEventListener("input", () => {
@@ -495,6 +511,7 @@ export function timeControl(target, step, initial, labels, markControl) {
         late_groups: [labels.who, labels.lateGroup],
     }[control];
     const list = columns ? table(target, columns, columns.map(() => 148)) : target;
+    columnsForRows.add(list);
     repeat(list, rows, labels.add, blank, (card, row) => {
         if (c.audience) return people(card, row);
         if (control === "work_weeks" || control === "repeating_roster") return pattern(card, row);
@@ -516,8 +533,15 @@ export function timeControl(target, step, initial, labels, markControl) {
         } else if (control === "schedule_budget") {
             department(cells, row);
             field(cells, row, "week_start", labels.weekStart, "date");
-            field(cells, row, "amount", budget, "number",
+            const amount = field(cells, row, "amount", budget, "number",
                 {min: 0, step: 10 ** -c.decimals});
+            const formatted = element("small", "", "cs-time-amount");
+            amount.after(formatted);
+            const format = new Intl.NumberFormat(document.documentElement.lang.replace("_", "-") || undefined,
+                {maximumFractionDigits: c.decimals});
+            const show = () => { formatted.textContent = amount.value ? c.currency + " " + format.format(amount.valueAsNumber) : ""; };
+            amount.addEventListener("input", show);
+            show();
         } else {
             department(cells, row);
             field(cells, row, "template_id", labels.shift, c.shifts, {id: true, blank: labels.anyShift});
@@ -625,10 +649,20 @@ export function timeControl(target, step, initial, labels, markControl) {
     let changed = 0;
     let retry;
     const networkMessage = find("[data-network-message]").textContent;
+    function revealMessage(message) {
+        message.tabIndex = -1;
+        message.setAttribute("aria-live", "assertive");
+        requestAnimationFrame(() => {
+            if (!message.isConnected || message.hidden) return;
+            message.focus({preventScroll: true});
+            message.scrollIntoView({block: "center"});
+        });
+    }
     function notice(message, callback) {
         const box = find("[data-error]");
         find("[data-error-message]").textContent = message || "";
         box.hidden = !message;
+        if (message) revealMessage(box);
         retry = callback;
     }
     function saving(active) {
@@ -647,12 +681,15 @@ export function timeControl(target, step, initial, labels, markControl) {
         return {};
     }
     function showBoxError({box, error}) {
-        const card = find(box.route ? `[data-route-id="${box.route}"]` : `[data-people-row="${box.row}"]`);
-        const target = card?.querySelector(`[data-approval-field="${box.field}"]`);
+        const card = box.time ? find(`[data-time-row="${box.row}"]`) : find(box.route ? `[data-route-id="${box.route}"]` : `[data-people-row="${box.row}"]`);
+        const target = box.time ? card?.querySelector('[aria-invalid="true"]:not([aria-errormessage])') || card?.querySelector(`[data-box="${box.field}"]`) ||
+            card?.querySelector("input:invalid,select:invalid,textarea:invalid,input,select,textarea") :
+            card?.querySelector(`[data-approval-field="${box.field}"]`);
         if (!target) return false;
         notice("");
         card.dispatchEvent(new Event("reveal"));
-        const field = target.querySelector('input[type="text"]') || target.querySelector("summary,select,textarea,input") || target;
+        for (const details of card.querySelectorAll("details")) if (details.contains(target)) details.open = true;
+        const field = box.time ? target : target.querySelector('input[type="text"]') || target.querySelector("summary,select,textarea,input") || target;
         const message = document.createElement("p");
         message.setAttribute("role", "alert");
         message.className = "cs-route-error cs-box-error";
@@ -665,13 +702,18 @@ export function timeControl(target, step, initial, labels, markControl) {
         message.id = "cs-box-error";
         field.setAttribute("aria-errormessage", message.id);
         field.setAttribute("aria-invalid", "true");
-        field.closest("label,details")?.after(message);
+        if (box.time && card.closest(".cs-leave-table")) card.prepend(message);
+        else field.closest("label,details")?.after(message);
         if (!message.isConnected) target.after(message);
         card.addEventListener("input", () => {
             message.remove();
             field.removeAttribute("aria-invalid");
             field.removeAttribute("aria-errormessage");
         }, {once: true});
+        if (box.time) {
+            revealMessage(message);
+            return true;
+        }
         requestAnimationFrame(() => {
             field.focus({preventScroll: true});
             message.scrollIntoView({block: "center"});
@@ -1832,6 +1874,7 @@ export function timeControl(target, step, initial, labels, markControl) {
                     ? labels.tableWords : labels.readFailed, "pbgs-hint pbgs-hint--warn");
                 hint.setAttribute("role", "status");
                 content.append(hint);
+                if (focus) revealMessage(hint);
             }
             const unavailable = view.steps.some(step => step.control === "overtime_rules" && !step.choices?.sections?.length);
             if (unavailable && !askingPerson) {
@@ -1890,7 +1933,9 @@ export function timeControl(target, step, initial, labels, markControl) {
                     if (view.steering && step.id === view.step?.id) {
                         section.append(element("p", labels.steer.replace("%s", () => view.words)));
                         none.hidden = false;
-                    } else section.append(element("p", step.hint || labels.lead));
+                    } else if (step.current) {
+                        section.append(element("p", labels.currentSettings + " · " + step.current, "cs-copy"));
+                    } else if (step.hint || !view.time_page) section.append(element("p", step.hint || labels.lead));
                     const read = control(step, section);
                     allControls.push([step, read]);
                     section.addEventListener("focusin", () => { active = step; });
@@ -1898,7 +1943,8 @@ export function timeControl(target, step, initial, labels, markControl) {
                     content.append(section);
                 }
             } else {
-                for (const part of reviewingEdit ? [] : view.parts) {
+                const timePage = view.time_page || timeTables.has(view.steps[0]?.control);
+                for (const part of reviewingEdit || (timePage && view.complete && !active) ? [] : view.parts) {
                     if (["approval_holders", "approval_cover"].includes(part.control)) continue;
                     if (part.id === active?.id) continue;
                     const row = element("div", undefined, "cs-pack-part");
@@ -1935,14 +1981,16 @@ export function timeControl(target, step, initial, labels, markControl) {
                     if (canSteer) {
                         content.append(element("p", labels.steer.replace("%s", () => view.words)));
                         none.hidden = false;
-                    } else content.append(element("p", active.hint || labels.lead));
+                    } else if (active.current) {
+                        content.append(element("p", labels.currentSettings + " · " + active.current, "cs-copy"));
+                    } else if (active.hint || !timePage) content.append(element("p", active.hint || labels.lead));
                     const fields = element("div", undefined, "cs-pack-fields");
                     readControl = control(active, fields);
                     fields.addEventListener("input", markControl);
                     content.append(fields);
                 }
             }
-            if (focus) (content.querySelector("h2") || find(".pbgs-q h1")).focus();
+            if (focus && (!retained || askingPerson)) (content.querySelector("h2") || find(".pbgs-q h1")).focus();
         }
         function markControl() {
             changedControl = true;

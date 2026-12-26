@@ -13,6 +13,7 @@ from odoo.tools import format_datetime
 from .packs import Pack, RuleSetPack, TimeChecks, _text
 from .question_editor import APPROVERS, LATE
 from .roster_packs import RosterTable
+from .time_packs import TimeAnswer
 from .setting_adapters import ShiftPolicy, adapter_for
 
 _logger = logging.getLogger(__name__)
@@ -260,8 +261,9 @@ class Review(models.Model):
         row['link'] = dict(row['link'], action=False)
         reason = pack.review_access(company)
         if reason:
-            row.update(blocked=reason, read_only=isinstance(pack, RosterTable), undo_available=False, needs_confirmation=False,
-                       after_lines=[('', row['text'])], summary=row['text'])
+            submitted = row.pop('submitted_lines', [])
+            row.update(blocked=reason, read_only=isinstance(pack, TimeAnswer), undo_available=False, needs_confirmation=False,
+                       after_lines=submitted or [('', row['text'])], summary=row['text'])
             return
         saved = requirement.decision == 'updated'
         if (not saved and pack.name in ('week_people', 'late_groups') and requirement.reviewed
@@ -392,6 +394,8 @@ class Review(models.Model):
                     row['comparison_' + key] = row[key][:-len(notes)]
                     if key == 'after_lines':
                         row['change_notes'] = notes
+        if pack.name in ('week_people', 'late_groups'):
+            pack.align_review(row, company, payload, display_before, before)
         if row['can_undo']:
             row['confirmations'] = pack.undo_confirmation(snapshot, company)
         elif row['kind'] == 'draft' and not row['blocked']:
@@ -436,8 +440,15 @@ class Review(models.Model):
             status = self._review_kind(answer, requirement, adapter, payload)
             if answer.id in proposed and status == 'set' and not requirement.decision:
                 status = 'draft'
-            if isinstance(adapter, RosterTable) and adapter.review_access(self.env.company):
-                sentence = q.name
+            submitted = []
+            if isinstance(adapter, TimeAnswer) and adapter.review_access(self.env.company):
+                # The plan already permits the reviewer to see the client's
+                # answer. Do not load a comparison or any resolved identities.
+                try:
+                    submitted = adapter_for(plan.env, q).submitted_lines(answer.value or {}, plan.company_id)
+                except (UserError, KeyError, TypeError, ValueError, AttributeError):
+                    submitted = []
+                sentence = _text(submitted) or adapter.previous_text(answer.value or {}) or q.name
             else:
                 sentence = adapter.preview(payload) if adapter else q._summary(payload)
             if answer.clarification and answer.clarification_revision == answer.revision:
@@ -464,6 +475,10 @@ class Review(models.Model):
                       'issue': requirement.problem or '', 'save_failed': requirement.save_failed,
                       'todo': requirement.todo or 'new',
                       'suggestion': self._suggestion(q), 'fields': [], 'choices': []}
+            if submitted:
+                review['submitted_lines'] = submitted
+            if requirement.problem == 'This change was undone.':
+                review['issue'] = review['undone'] = self.env._('This change was undone.')
             if answer.sheet_revision and answer.sheet_revision == answer.revision:
                 review['source'] = self.env._('Excel')
             if answer.id in proposed:
@@ -586,7 +601,11 @@ class Review(models.Model):
             for row, answer, requirement, pack in lines:
                 if row['id'] == check_id and isinstance(pack, Pack) and row.get('value'):
                     if row.get('people_to_choose') and isinstance(person_search, str):
-                        row['person_choices'] = pack.person_choices(person_search[:150])
+                        if pack.name in ('week_people', 'late_groups'):
+                            names = [person['name'] for person in row['people_to_choose']]
+                            row['person_choices'] = pack.person_choices(person_search[:150], names=names)
+                        else:
+                            row['person_choices'] = pack.person_choices(person_search[:150])
                     row['warnings'] = pack.warnings(row['value'], self.env.company)
                     if not row['blocked'] and row['kind'] in ('draft', 'updated'):
                         row['example_fields'] = pack.example_fields(row['value'], self.env.company)
@@ -597,10 +616,28 @@ class Review(models.Model):
                 'rows': [line[0] for line in lines], 'token': self._review_token(plan, lines)}
 
     @api.model
-    def _review_after_change(self, check_id=False):
-        # Return the same persisted state that a subsequent request will read.
+    def _review_after_change(self, check_id=False, previous_matches=None):
         self.env.invalidate_all()
-        return self.review_settings(check_id=check_id)
+        result = self.review_settings(check_id=check_id)
+        if previous_matches:
+            # Suggestions for this response only. The draft still needs an
+            # explicit match and the normal active employee and company checks.
+            pack, previous = previous_matches
+            for draft in result['rows']:
+                if draft['id'] != check_id or not draft.get('people_to_choose'):
+                    continue
+                people = draft['people_to_choose']
+                names = [person['name'] for person in people]
+                if [name for name, ident in previous] != names:
+                    break
+                choices = pack.person_choices('', names=names, include=[ident for name, ident in previous])
+                draft['person_choices'] = choices
+                active = {choice['id'] for choice in choices}
+                for person, (name, ident) in zip(people, previous):
+                    if ident in active:
+                        person['selected'] = ident
+                break
+        return result
 
     @api.model
     def review_example(self, token, answer_id, inputs):
@@ -697,9 +734,14 @@ class Review(models.Model):
                 continue
             if row.get('read_only'):
                 raise UserError(row['blocked'])
+            matches = None
+            if (action in ('rematch_people', 'undo') and row.get('pack') in ('week_people', 'late_groups')
+                    and requirement.reviewed and requirement.revision == answer.revision):
+                matches = (adapter, [(name, ident) for item in requirement.reviewed.get('rows', [])
+                                     for name, ident in zip(item.get('people', []), item.get('employee_ids', []))])
             if action == 'rematch_people' and row['kind'] == 'draft' and row.get('can_rematch'):
                 self._save_review(answer, requirement, {'reviewed': False, 'problem': False})
-                return self._review_after_change(check_id=answer_id)
+                return self._review_after_change(check_id=answer_id, previous_matches=matches)
             if (action == 'resolve_people' and isinstance(adapter, Pack) and adapter.resolve_people
                     and row['kind'] == 'draft' and row.get('people_to_choose') and not row.get('needs_confirmation')):
                 # Resolve only the names the client supplied. This is still a
@@ -741,7 +783,7 @@ class Review(models.Model):
                     raise UserError(row['blocked'])
                 else:
                     break
-                return self._review_after_change(check_id=answer_id)
+                return self._review_after_change(check_id=answer_id, previous_matches=matches)
             if row['kind'] == 'todo' and action == 'todo' and value in ('new', 'planned', 'done'):
                 changes = {'todo': value}
             elif (row['kind'] == 'draft' or row['issue']) and action == 'reject':
@@ -884,7 +926,8 @@ class Review(models.Model):
         if reason:
             raise UserError(reason)
         with self._setting_savepoint(pack):
-            restored = pack.restore_snapshot(company, saved, requirement.records, snapshot)
+            restore = pack.restore_rules if isinstance(pack, RuleSetPack) else pack.restore_snapshot
+            restored = restore(company, saved, requirement.records, snapshot)
             self.env['pb.settings.source'].sudo().create({
                 'company_id': company.id, 'step_ref': pack.ref, 'origin': 'manual',
                 'restored_overtime_id': restored if pack.name == 'overtime_rules' else False,
@@ -892,7 +935,7 @@ class Review(models.Model):
                 'answered_on': fields.Date.today(), 'requirement_id': requirement.id,
                 'reader_group_id': self.env.ref('base.group_system').id})
             requirement.write(dict(decision=False, fingerprint=False, reviewed=False, records=False,
-                                   before=False, save_failed=False, problem=self.env._('This change was undone.')))
+                                   before=False, save_failed=False, problem='This change was undone.'))
 
     @api.model
     def _review_source(self, saved, adapter, payload):

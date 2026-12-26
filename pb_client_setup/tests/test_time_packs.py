@@ -274,6 +274,43 @@ class TestTimePacks(TimePackCase, TransactionCase):
         self.assertEqual(window.current(self.company), before)
         self.assertEqual(night.current(self.company), value)
 
+    def test_undo_restores_only_originally_ungrouped_people(self):
+        studio = self.week()
+        self.pack('wf_07').apply(dict(mode='none'), self.company)
+        people = self.env['hr.employee'].create([dict(name=name, company_id=self.company.id)
+                                                  for name in ('One', 'Two', 'Three')])
+        people[:2].pb_attendance_category = False
+        people[2].pb_attendance_category = 'manager'
+        pack = self.pack('wf_09')
+        answer = self.confirm(pack, dict(before=1, after=4))
+        saved = self.change(answer)
+        self.assertTrue(saved['can_undo'], saved)
+        self.assertTrue(any('2 people will go back' in t['message'] for t in saved['confirmations']))
+        self.assertEqual(people.mapped('pb_attendance_category'), ['worker', 'worker', 'manager'])
+        with self.assertRaises(UserError):
+            self.change(answer, 'undo', omit='restore_groups')
+        with closing(self.env.cr.savepoint()):
+            people[0].pb_attendance_category = 'manager'
+            with self.assertRaisesRegex(UserError, 'staff list'):
+                self.change(answer, 'undo')
+        self.change(answer, 'undo')
+        self.assertEqual(people.mapped('pb_attendance_category'), [False, False, 'manager'])
+        self.assertLessEqual(studio._rules_state()[1].name.count('(revision)'), 1)
+
+    def test_night_times_and_missing_break_have_specific_errors(self):
+        self.week()
+        night = self.pack('wf_10')
+        with self.assertRaisesRegex(UserError, 'different times'):
+            night.validate_client_step({'to': '22:00'}, {'on': True, 'from': '22:00', 'to': '22:00'})
+        shift = self.pack('wf_06')
+        row = dict(shift_id=self.shift, overtime_from='16:00', break_minutes=30, break_start='')
+        with self.assertRaisesRegex(UserError, 'Row 1.*Day.*First break starts') as caught:
+            shift.clean(dict(rows=[row]))
+        self.assertEqual(caught.exception.time_box['field'], 'break_start')
+        worker = self.env['hr.employee'].create(dict(name='Alex', company_id=self.company.id))
+        with self.assertRaisesRegex(UserError, 'Alex.*working week.*Workforce'):
+            self.pack('wf_09').example(dict(before=1, after=3), self.company, dict(employee_id=worker.id))
+
     def test_platform_administrator_cannot_borrow_attendance_rights(self):
         self.week()
         self.pack('wf_07').apply(dict(mode='none'), self.company)
@@ -284,7 +321,9 @@ class TestTimePacks(TimePackCase, TransactionCase):
             'group_ids': [Command.set(self.env.ref('base.group_system').ids)]})
         service = self.service.with_user(restricted).with_context(allowed_company_ids=self.company.ids)
         review = service.review_settings()
-        self.assertTrue(review['rows'][0]['blocked'])
+        self.assertIn('attendance manager', review['rows'][0]['blocked'])
+        self.assertIn('Hours before each shift', review['rows'][0]['summary'])
+        self.assertTrue(review['rows'][0]['read_only'])
         with self.assertRaises(UserError):
             service.change_review(review['token'], 'apply', answer.id)
 
@@ -346,6 +385,8 @@ class TestTimePacks(TimePackCase, TransactionCase):
         self.assertTrue(pack.later(self.company))
         device.allowed_at = fields.Datetime.now()
         self.assertFalse(pack.later(self.company))
+        view = self.plan._pack_client_view(pack.question, self.env['pb.cs.answer'])
+        self.assertTrue(view['step']['current'])
         device.state = 'blocked'
         self.assertTrue(pack.later(self.company))
         self.env['pb.clock.connector'].create(dict(name='Office', company_id=self.company.id,
@@ -485,6 +526,7 @@ class TestTimePacks(TimePackCase, TransactionCase):
         value = pack.clean(dict(rows=[dict(shift_id=ident, overtime_from='12:00', break_minutes=0)]))
         self.assertIsNone(pack.current(self.company, value))
         self.assertIn('Day', pack.preview(value))
+        self.assertEqual([label for label, text in pack.submitted_lines(value, self.company)], ['Short'])
         answer = self.confirm(pack, value)
         self.assertEqual(self.service.review_settings()['rows'][0]['kind'], 'draft')
         self.assertFalse(self.change(answer)['can_undo'])
@@ -535,6 +577,23 @@ class TestTimePacks(TimePackCase, TransactionCase):
         pack = self.pack('wf_30')
         self.round_trip(pack, dict(on=not self.company.pb_workforce_workspace_enabled), dict(on='sometimes'))
 
+    def test_upgrade_only_replaces_old_stock_titles(self):
+        path = Path(__file__).parents[1] / 'migrations/19.0.14.3.4/post-migrate.py'
+        spec = spec_from_file_location('time_titles_migration', path)
+        migration = module_from_spec(spec)
+        spec.loader.exec_module(migration)
+        for lang in ('vi_VN', 'id_ID'):
+            self.env['res.lang']._activate_lang(lang)
+            for key, titles in migration.TITLES.items():
+                question = self.env.ref('pb_client_setup.' + key).with_context(lang=lang)
+                old, current = titles[lang]
+                question.update_field_translations('name', {lang: old})
+                migration.migrate(self.env.cr, '19.0.14.3.3')
+                self.assertEqual(question.name, current)
+                question.update_field_translations('name', {lang: 'Local title'})
+                migration.migrate(self.env.cr, '19.0.14.3.3')
+                self.assertEqual(question.name, 'Local title')
+
     def test_migration_keeps_clock_history_and_reopens_old_drafts_once(self):
         old = self.env.ref('pb_client_setup.q_op_14')
         owner = self.env.ref('pb_client_setup.q_wf_23')
@@ -576,6 +635,11 @@ class TestTimePacks(TimePackCase, TransactionCase):
             values=dict(prior['values'], tie_minutes=25)), activate=True)
         self.assertEqual(len(pack.steps({})), 1)
         self.assertEqual(page['date_from'], pack._suggested())
+        first = pack.compare(self.company, dict(rules=page))
+        self.assertTrue(all(label for label, value in first['before_lines']))
+        self.assertIn(('Start date', 'Default rules'), first['before_lines'])
+        self.assertIn('Example for a shift', pack.client_example(dict(rules=page), self.company))
+        self.assertEqual(pack.choices(self.company)['times']['to'], 'Earlier than')
         self.assertTrue(page['date_from'].endswith('-01'))
         self.assertGreater(page['date_from'], str(pack._today()))
         self.assertTrue(pack.choices(self.company)['auto_later'])
@@ -768,11 +832,16 @@ class TestTimePacks(TimePackCase, TransactionCase):
 
     def test_missing_rules_app_is_deferred_even_when_shifts_exist(self):
         from ..models.overtime_rules import WorkRulesPack
-        pack = WorkRulesPack({'hr.shift.template': object()},
-                             self.env.ref('pb_client_setup.q_wf_13'))
-        self.assertTrue(pack.later(self.company)['client'])
-        self.assertTrue(pack.review_access(self.company))
-        self.assertEqual(pack.choices(self.company), {})
+        if 'hr.shift.template' in self.env:
+            self.env['hr.shift.template'].create(dict(name='Day', code='OT', company_id=self.company.id,
+                start_hour=8, end_hour=16, break_duration=0))
+        pack = WorkRulesPack(self.service.env, self.service.env.ref('pb_client_setup.q_wf_13'))
+        # Simulate only the missing model. Translations need the caller's real environment.
+        with patch.object(pack, 'model', 'pb.work.rules.unavailable'):
+            reason = pack.later(self.company)
+            self.assertIn('Overtime rules are unavailable', reason['client'])
+            self.assertEqual(pack.review_access(self.company), reason['admin'])
+            self.assertEqual(pack.choices(self.company), {})
 
     def test_overtime_midnight_hint_break_fields_and_review_notes(self):
         pack, service, page = self.overtime()

@@ -10,7 +10,7 @@ from odoo import _, fields
 from odoo.exceptions import UserError, ValidationError
 
 from .packs import Pack, TimeChecks, _integer, _keys, _step, _text
-from .time_packs import TimeAnswer, _cell, _display, _number, _time
+from .time_packs import TimeAnswer, _cell, _date_text, _display, _number, _time
 
 
 class WorkRulesPack(TimeAnswer, TimeChecks, Pack):
@@ -167,6 +167,9 @@ class WorkRulesPack(TimeAnswer, TimeChecks, Pack):
             group['bands'] = bands
         return value
 
+    def _group_name(self, group):
+        return _('Standard') if group.get('key') == 'standard' and group['name'] == 'Standard' else group['name']
+
     def _options(self):
         allowance = dict(unchanged=_('Keep the allowance'), day=_('Lose one day'), month=_('Lose one month'))
         return dict(basis=dict(shift=_('After the shift'), daily=_('After daily hours'), weekly=_('After weekly hours')),
@@ -180,7 +183,8 @@ class WorkRulesPack(TimeAnswer, TimeChecks, Pack):
         if not self.can_open(company):
             return {}
         data = self._load(company)
-        templates = [dict(id=t['id'], name=t['name'], normal_end=t['normal_end'], has_rules=t['has_rules'])
+        templates = [dict(id=t['id'], name=t['name'], normal_end=t['normal_end'], has_rules=t['has_rules'],
+                          time=self._clock(t['start']) + '–' + self._clock(t['end']))
                      for t in data['templates']]
         return dict(options=self._options(), shifts=templates, suggested_date=self._suggested(),
                     labels=dict(date_from=_('Start date for all groups'), name=_('Staff group'),
@@ -196,8 +200,8 @@ class WorkRulesPack(TimeAnswer, TimeChecks, Pack):
                                 absence=_('What if nobody clocks in?'), allowance_late=_('Allowance for late arrivals'),
                                 allowance_absence=_('Allowance for absences'), allowance_days=_('Allowance days per month'),
                                 holiday_base_when_worked=_('Keep basic holiday pay when working?')),
-                    times={'from': _('From'), 'to': _('Before'), 'count': _('Count up to')},
-                    groups=[dict(key=g['key'], name=g['name']) for g in data['values']['groups']],
+                    times={'from': _('From'), 'to': _('Earlier than'), 'count': _('Count up to')},
+                    standard_label=_('Standard'), groups=[dict(key=g['key'], name=self._group_name(g)) for g in data['values']['groups']],
                     next_day=_('Next day'), date_limits=[str(d) for d in self._bounds()],
                     maximum_groups=30, maximum_breaks=8, sections=[
                         dict(key='groups', label=_('Staff groups'), control='table'),
@@ -235,7 +239,7 @@ class WorkRulesPack(TimeAnswer, TimeChecks, Pack):
         try:
             return _cell(self.env, _number('', (0, high)), value)
         except UserError as exc:
-            raise UserError(_('%(box)s — %(reason)s', box=box, reason=str(exc))) from None
+            raise UserError(_('%(box)s — %(reason)s', box=box, reason=str(exc)[:1].lower() + str(exc)[1:])) from None
 
     def _ids(self, values, shifts):
         message = _('Choose each shift once from this company’s active shifts.')
@@ -258,7 +262,7 @@ class WorkRulesPack(TimeAnswer, TimeChecks, Pack):
         return clock
 
     def _band(self, row, shifts):
-        boxes = {'from': _('From'), 'to': _('Before'), 'count': _('Count up to')}
+        boxes = {'from': _('From'), 'to': _('Earlier than'), 'count': _('Count up to')}
         _keys(row, ('shift_id', *boxes, 'from_day', 'to_day', 'count_day', 'next_day'))
         ident = self._ids([row.get('shift_id')], shifts)[0]
         shift = shifts[ident]
@@ -291,7 +295,7 @@ class WorkRulesPack(TimeAnswer, TimeChecks, Pack):
             if day:
                 clocks[key + '_day'] = day
         if values['to'] <= values['from']:
-            raise UserError(_('Before — choose a later time than the start of the range.'))
+            raise UserError(_('Earlier than — choose a later time than the start of the range.'))
         return clocks, dict(values, templates=[ident])
 
     def _service_values(self, page, data):
@@ -364,7 +368,7 @@ class WorkRulesPack(TimeAnswer, TimeChecks, Pack):
         first, last = self._bounds()
         if not first <= day <= last:
             raise UserError(_('Start date — choose a date from %(first)s to %(last)s. For older dates, open Overtime rules.',
-                              first=first, last=last))
+                              first=_date_text(self.env, first), last=_date_text(self.env, last)))
         if not self.can_open(self.env.company):
             raise UserError(_('Ask an attendance manager to check the overtime rules.'))
         data = self._load(self.env.company, str(day))
@@ -439,11 +443,11 @@ class WorkRulesPack(TimeAnswer, TimeChecks, Pack):
         first, last = self._bounds()
         if not first <= self._date(page['date_from']) <= last:
             return _('Start date — choose a date from %(first)s to %(last)s. For older dates, open Overtime rules.',
-                     first=first, last=last)
+                     first=_date_text(self.env, first), last=_date_text(self.env, last))
         if data['id'] and data['state'] == 'draft':
             return _('Finish the current overtime draft first.')
         if data['id'] and data['date_from'] > page['date_from']:
-            return _('Choose a start date on or after %s.', data['date_from'])
+            return _('Choose a start date on or after %s.', _date_text(self.env, data['date_from']))
         shifts = {t['id'] for t in data['templates']}
         selected = set(page['match_templates'])
         for group in page['groups']:
@@ -545,16 +549,16 @@ class WorkRulesPack(TimeAnswer, TimeChecks, Pack):
         ticks = []
         future = self._load(company, str(day)).get('future')
         if day > self._today() + relativedelta(months=2):
-            ticks.append(dict(code='scheduled', message=_('These rules will only start on %s. Check the date before saving.', day)))
+            ticks.append(dict(code='scheduled', message=_('These rules will only start on %s. Check the date before saving.', _date_text(self.env, day))))
         if future:
-            ticks.append(dict(code='future', message=_('The later rules starting on %s will still take effect on that date.', future)))
+            ticks.append(dict(code='future', message=_('The later rules starting on %s will still take effect on that date.', _date_text(self.env, future))))
         count = self.env['hr.shift.planning'].sudo().search_count([
             ('company_id', '=', company.id), ('date', '>=', day), ('state', '!=', 'cancelled'),
             ('end_datetime', '<', fields.Datetime.now())])
         if day < self._today() or count:
             ticks.append(dict(code='past', message=_(
                 'Finished shifts to check again from %(day)s — %(count)s. Closed days and submitted or approved overtime stay as they are.',
-                day=day, count=count)))
+                day=_date_text(self.env, day), count=count)))
         if len(page['groups']) > 1:
             count = self._missing_groups(company, day)
             if count:
@@ -586,7 +590,7 @@ class WorkRulesPack(TimeAnswer, TimeChecks, Pack):
         data = self._load(company, payload['rules']['date_from'])
         before = self._scope(data)
         reason = (self.later(company) or {}).get('admin') or self._issue(company, payload['rules'], data)
-        lines = self.lines(before, company, data) if data['id'] else [('', _('No overtime version has been saved yet.'))]
+        lines = self.lines(before, company, data)
         finishes = [(t['id'], t['normal_end']) for t in data['templates']]
         return dict(before=before, before_lines=lines, revision_key=[data['revision'], finishes],
                     after_lines=self.lines(payload, company, data) + self._undo_note(not data['id']),
@@ -666,7 +670,7 @@ class WorkRulesPack(TimeAnswer, TimeChecks, Pack):
         if data is None and self.can_open(company):
             data = self._load(company)
         shifts = {t['id']: t for t in data['templates']} if data else {}
-        result = [(_('Start date'), page.get('date_from') or _('Default rules'))]
+        result = [(_('Start date'), _date_text(self.env, page['date_from']) if page.get('date_from') else _('Default rules'))]
         for group in page['groups']:
             basis = group.get('basis', 'shift')
             method = group.get('method', 'exact')
@@ -685,17 +689,17 @@ class WorkRulesPack(TimeAnswer, TimeChecks, Pack):
                 parts.append(_('%s minutes per block', group.get('block', 30)))
             if method != 'exact' and group.get('grace'):
                 parts.append(_('Allow up to %s minutes early', group['grace']))
-            result.append((group['name'], ' · '.join(parts)))
+            result.append((self._group_name(group), ' · '.join(parts)))
             if method == 'bands':
                 for band in group.get('bands', []):
                     shift = shifts.get(band.get('shift_id'))
                     if not data and isinstance(band.get('from'), str):
-                        result.append((group['name'], ' · '.join(self._when(
+                        result.append((self._group_name(group), ' · '.join(self._when(
                             int(band[k][:2]) * 60 + int(band[k][3:]) + band.get(k + '_day', 0) * 1440)
                             for k in ('from', 'to', 'count'))))
                         continue
                     if not shift or 'from' not in band:
-                        result.append((group['name'], _('Check the earlier shift in overtime rules.')))
+                        result.append((self._group_name(group), _('Check the earlier shift in overtime rules.')))
                         continue
                     finish = shift['normal_end']
                     try:
@@ -704,13 +708,13 @@ class WorkRulesPack(TimeAnswer, TimeChecks, Pack):
                         result.append((shift['name'], str(exc)))
                         continue
                     result.append((shift['name'], _(
-                        'Normal time ends at %(finish)s. From %(start)s to before %(end)s is %(low)s to %(high)s minutes after. Count up to %(count)s.',
+                        'Normal time ends at %(finish)s. If work ends at or after %(start)s but before %(end)s, count overtime up to %(count)s. This covers finishes %(low)s to %(high)s minutes after normal time.',
                         finish=self._when(finish), start=self._when(finish + offset['from']),
-                        end=self._when(finish + offset['to']), low=offset['from'], high=offset['to'],
-                        count=self._when(finish + offset['count']))))
+                        end=self._when(finish + offset['to']),
+                        count=self._when(finish + offset['count']), low=offset['from'], high=offset['to'])))
         for row in page['overtime_breaks']:
-            result.append((_('Unpaid break'), _('%(minutes)s minutes at %(start)s',
-                                                    minutes=row['minutes'], start=row['start'])))
+            result.append((_('Unpaid breaks during overtime'), _('%(minutes)s minutes at %(start)s',
+                                                    minutes=row['minutes'], start=self._when(int(row['start'][:2]) * 60 + int(row['start'][3:])))))
         if not page['overtime_breaks']:
             result.append((_('Unpaid breaks during overtime'), _('None')))
         result.append((_('Matching clock times'), options['shift_choice'][page['shift_choice']]))
@@ -765,11 +769,11 @@ class WorkRulesPack(TimeAnswer, TimeChecks, Pack):
         lines = []
         for group, row in zip(page['groups'], results):
             if row.get('error') or row.get('overtime_review'):
-                text = _('Check the finishing times for this shift.')
+                text = _('A manager needs to check this finishing time.')
             else:
                 text = _('%s minutes of overtime', _display(round(row['overtime_hours'] * 60, 4)))
-            lines.append((group['name'], text))
+            lines.append((self._group_name(group), text))
         return _text(lines)
 
     def client_example(self, payload, company):
-        return self.example(payload, company, {})
+        return _('Example for a shift ending 45 minutes late') + '\n' + self.example(payload, company, {})

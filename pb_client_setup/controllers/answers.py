@@ -213,6 +213,17 @@ class ClientAnswers(http.Controller):
         try:
             plan, person, questions, current, answer = service._answer_for(self._integer(question))
         except AccessError:
+            # Keep inaccessible questions private. Only an assigned, deferred
+            # question has a reason the client may see.
+            try:
+                plan, person = service._answer_actor()
+            except AccessError:
+                raise Forbidden() from None
+            assigned = plan._assigned_questions(person).filtered(lambda q: q.id == self._integer(question))
+            reason = plan._later_questions(assigned).get(assigned.id) if assigned else None
+            if reason:
+                return request.render('pb_client_setup.deferred_answer', dict(
+                    lang=request.env.lang, title=assigned.name, reason=reason['client']), status=403)
             raise Forbidden() from None
         rows = plan.env['pb.cs.answer'].search([('plan_id', '=', plan.id), ('question_id', 'in', questions.ids)])
         by_question = {row.question_id.id: row for row in rows}
@@ -454,6 +465,8 @@ class ClientAnswers(http.Controller):
         except AccessError:
             raise Forbidden() from None
         except UserError as error:
+            if hasattr(error, 'time_box'):
+                return self._response({'error': str(error), 'box': error.time_box}, 409)
             if hasattr(error, 'approval_box'):
                 return self._response({'error': str(error), 'box': error.approval_box}, 409)
             return self._response({'error': str(error)}, 409)

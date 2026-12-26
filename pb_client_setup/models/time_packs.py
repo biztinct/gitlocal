@@ -10,6 +10,33 @@ from odoo.exceptions import UserError
 from .packs import Pack, QuotedNumbers, RuleSetPack, TimeChecks, _integer, _keys, _step, _text
 
 
+def _date_text(env, value, end=None):
+    from datetime import date
+    from babel.dates import format_date
+
+    def parse(day):
+        return date.fromisoformat(day) if isinstance(day, str) else day
+
+    first = parse(value)
+    last = parse(end) if end else first
+    locale = env.lang or 'en_US'
+    pattern = "d MMM y" if not locale.startswith('vi') else "d MMM, y"
+
+    def display(day, fmt):
+        return format_date(day, format=fmt, locale=locale)
+
+    if first == last:
+        return display(first, pattern)
+    left = pattern if first.year != last.year else 'd MMM' if first.month != last.month else 'd'
+    return display(first, left) + '–' + display(last, pattern)
+
+
+def _row_error(index, field, reason):
+    error = UserError(_('Row %(row)s. %(reason)s', row=index + 1, reason=str(reason)))
+    error.time_box = dict(time=True, row=index, field=field)
+    return error
+
+
 def _switch(env, label):
     return dict(label=label, type='one', choices={'yes': env._('Yes'), 'no': env._('No')})
 
@@ -35,14 +62,14 @@ def _cell(env, spec, value):
         return _time(env, value)
     low, high = spec['min'], spec['max']
     if spec['whole']:
-        return _integer(value, env._('Enter a whole number from %(low)s to %(high)s.', low=low, high=high), low, high)
+        return _integer(value, env._('Enter a whole number from %(low)s to %(high)s.', low=_display(low), high=_display(high)), low, high)
     if isinstance(value, str) and re.fullmatch(r'[0-9]{1,12}(?:\.[0-9]+)?', value):
         value = float(value)
     if (type(value) not in (int, float) or value < low or value > 1e308 or not math.isfinite(value)
             or (high is not None and value > high)):
         if high is None:
             raise UserError(env._('Enter zero or more hours.'))
-        raise UserError(env._('Enter a number from %(low)s to %(high)s.', low=low, high=high))
+        raise UserError(env._('Enter a number from %(low)s to %(high)s.', low=_display(low), high=_display(high)))
     return float(value)
 
 
@@ -59,6 +86,9 @@ class TimeAnswer:
         return after_lines[-1:] if self.name in (
             'overtime_rules', 'ot_limits', 'clock_extra_hours', 'clock_handling') else []
 
+    def submitted_lines(self, payload, company):
+        return self.client_lines(payload, company)
+
     def client_request_option(self):
         return True
 
@@ -73,7 +103,15 @@ class TimeAnswer:
 
     def review_access(self, company):
         if self.model in self.env and not self.can_open(company):
-            return _('You need permission to open this setting before you can check it.')
+            if isinstance(self, RuleSetPack) or self.name == 'overtime_rules':
+                return _('Ask an attendance manager to check these rules.')
+            if self.name in ('self_service_time', 'hours_for_pay'):
+                return _('Ask a Settings administrator to check this answer.')
+            if self.name in ('shift_cover', 'schedule_budget'):
+                return _('Ask an attendance or payroll manager to check the schedule.')
+            if self.name in ('workforce_menu', 'clock_extra_hours', 'clock_handling'):
+                return _('Ask an attendance officer to check this answer.')
+            return _('Ask an attendance manager to check this answer.')
         return False
 
     def previous_text(self, value):
@@ -124,7 +162,7 @@ class Values(TimeAnswer):
             try:
                 clean[key] = _cell(self.env, spec, payload.get(key))
             except UserError as exc:
-                raise UserError(_('%(label)s — %(reason)s', label=spec['label'], reason=str(exc))) from None
+                raise UserError(_('%(label)s — %(reason)s', label=spec['label'], reason=str(exc)[:1].lower() + str(exc)[1:])) from None
         return clean
 
     def lines(self, payload, company):
@@ -176,9 +214,16 @@ class RuleAnswer(RuleSetPack):
             sample[key].update(values)
         result = self.studio.pay_example(employee, inputs.get('in_minutes', 0), inputs.get('out_minutes', 30),
                                          rules=sample, day_kind=inputs.get('day_kind', 'weekday'))
+        if result.get('error') and result.get('fix') == 'people':
+            if not any(day.get('shift_id') for day in (self.studio.person_week(employee) or {}).get('days', [])):
+                raise UserError(_('%s has no working week yet. Assign one in Workforce under Who works what.', result['name']))
+            raise UserError(_('Choose Worker or Manager for %s in Workforce under Who works what.', result['name']))
         self._checked(result)
         summary = _('Normal hours %(normal)s. Overtime %(extra)s hours at %(rate)s%%.',
                     normal=result['normal_hours'], extra=result['overtime_hours'], rate=result['rate_percent'])
+        if result.get('taken_off_hours'):
+            summary = _('%(summary)s Late arrival reduced paid time by %(hours)s hours.',
+                        summary=summary, hours=_display(result['taken_off_hours']))
         if result['night_on']:
             return _('%(summary)s Night work %(hours)s hours at %(rate)s%% extra.',
                      summary=summary, hours=result['night_hours'], rate=result['night_percent'])
@@ -384,10 +429,9 @@ class RuleNight(ConditionalValues, RateAnswer):
                 'extra': _number(_('Extra pay as a percentage'), NIGHT_EXTRA, True)}
 
     def clean(self, payload):
-        value = super().clean(payload)
-        if value['on'] and value['from'] == value['to']:
+        if (not self._off(payload) and payload.get('from') and payload.get('from') == payload.get('to')):
             raise UserError(_('Choose different times for the start and end of the night.'))
-        return value
+        return super().clean(payload)
 
     def _answered(self, key, payload):
         if key == 'to' and payload.get('from') == payload.get('to'):
@@ -463,35 +507,51 @@ class RuleShifts(TimeAnswer, RuleAnswer):
         if not isinstance(rows, list) or not rows or len(rows) > len(shifts):
             raise UserError(_('Choose a shift in a working week.'))
         result = {}
-        for row in rows:
+        for index, row in enumerate(rows):
             _keys(row, self.columns)
             ident = _integer(row.get('shift_id'), _('Choose a shift in a working week.'))
             shift = shifts.get(ident)
             if not shift or shift.company_id != self.env.company or ident in result:
                 raise UserError(_('Choose each shift once. Use only this company’s shifts in a working week.'))
-            problem = _('Match the unpaid minutes in Shifts. Change the total there first if needed.')
-            first = _integer(row.get('break_minutes'), problem, 0, 1440)
-            second = _integer(row.get('second_break_minutes', 0), problem, 0, 1440)
-            if first + second != round(shift.break_duration * 60):
-                raise UserError(problem)
+            total = round(shift.break_duration * 60)
+            problem = _('%(shift)s — the two breaks must add up to %(total)s minutes. To change the total, open Shifts.',
+                        shift=shift.name, total=total)
+            def duration(key, default=None):
+                try:
+                    return _integer(row.get(key, default), problem, 0, 1440)
+                except UserError as exc:
+                    raise _row_error(index, key, exc) from None
+
+            first = duration('break_minutes')
+            second = duration('second_break_minutes', 0)
+            if first + second != total:
+                raise _row_error(index, 'second_break_minutes' if second else 'break_minutes', problem)
             start = self.studio._hhmm(shift.start_hour)
-            line = dict(shift_id=ident, overtime_from=_time(self.env, row.get('overtime_from')),
-                        break_minutes=first, second_break_minutes=second,
-                        break_start=_time(self.env, row.get('break_start')) if first else start,
-                        second_break_start=_time(self.env, row.get('second_break_start')) if second else '')
+            line = dict(shift_id=ident, break_minutes=first, second_break_minutes=second,
+                        break_start=start, second_break_start='')
+            for key, label, needed in [('overtime_from', _('Normal finishing time'), True),
+                                       ('break_start', _('First break starts'), first),
+                                       ('second_break_start', _('Second break starts'), second)]:
+                if needed:
+                    try:
+                        line[key] = _time(self.env, row.get(key))
+                    except UserError:
+                        raise _row_error(index, key, _('%(shift)s — %(box)s — enter a time like 08:30.',
+                                                     shift=shift.name, box=label)) from None
             span = self.studio._span_minutes(shift)
 
             def offset(field):
                 return round(self.studio._offset_of(shift, line[field]) * 60)
 
             if not 0 < offset('overtime_from') <= span:
-                raise UserError(_('Normal time must end after the shift starts and by the time it finishes.'))
+                raise _row_error(index, 'overtime_from', shift.name + ' — ' + _('Normal time must end after the shift starts and by the time it finishes.'))
             breaks = [(offset(k), offset(k) + n) for k, n in (
                 ('break_start', first), ('second_break_start', second)) if n]
-            if any(end > span for begin, end in breaks):
-                raise UserError(_('Keep each break inside the shift.'))
+            for key, minutes in [('break_start', first), ('second_break_start', second)]:
+                if minutes and offset(key) + minutes > span:
+                    raise _row_error(index, key, shift.name + ' — ' + _('Keep each break inside the shift.'))
             if len(breaks) == 2 and max(b[0] for b in breaks) < min(b[1] for b in breaks):
-                raise UserError(_('The two breaks must not overlap.'))
+                raise _row_error(index, 'second_break_start', shift.name + ' — ' + _('The two breaks must not overlap.'))
             self.studio._clean_shift_line(shift, line)
             result[ident] = line
         return dict(rows=[result[k] for k in sorted(result)])
@@ -514,7 +574,10 @@ class RuleShifts(TimeAnswer, RuleAnswer):
     def _changes(self, payload):
         return dict(shifts=[dict(row, touched=True) for row in payload['rows']])
 
-    def lines(self, payload, company):
+    def submitted_lines(self, payload, company):
+        return self.lines(payload, company, include_omitted=False)
+
+    def lines(self, payload, company, include_omitted=True):
         shifts = self._shifts(company)
         lines = []
         for row in payload['rows']:
@@ -526,7 +589,7 @@ class RuleShifts(TimeAnswer, RuleAnswer):
                                    time=row[prefix + 'break_start'], minutes=row[prefix + 'break_minutes']))
             lines.append((shift.name if shift else _('Earlier shift'), ' '.join(parts)))
         omitted = set(shifts) - {r['shift_id'] for r in payload['rows']}
-        if omitted:
+        if include_omitted and omitted:
             lines.append((_('Shifts left out of this answer'), ', '.join(shifts[i].name for i in sorted(omitted))))
         return lines
 
@@ -559,7 +622,7 @@ class OvertimeLimits(CompanyValues):
 
     @property
     def label(self):
-        return _('Workforce › Overtime ceilings')
+        return _('Workforce › Overtime limits')
 
     @property
     def fields(self):

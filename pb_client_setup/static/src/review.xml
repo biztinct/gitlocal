@@ -173,11 +173,16 @@
       <span t-elif="row.kind === 'draft'" class="pbgs-chip pbgs-chip--warn">Draft · not in the settings yet</span>
       <span t-elif="row.already" class="pbgs-chip pbgs-chip--ok">Already set this way</span>
       <span t-else="" class="pbgs-chip pbgs-chip--ok">Saved in settings</span>
-      <div t-if="row.before_lines and row.kind !== 'updated'" class="cs-controls" role="group" aria-label="What to show">
+      <p t-if="row.undone and row.blocked" role="status" class="pbgs-hint" t-esc="row.undone"/>
+      <div t-if="row.before_lines?.length and row.kind !== 'updated'" class="cs-controls" role="group" aria-label="What to show">
         <button type="button" class="pbgs-btn" t-att-aria-pressed="state.asIs ? 'false' : 'true'" t-on-click="() => state.asIs = false">With the draft</button>
         <button type="button" class="pbgs-btn" t-att-aria-pressed="state.asIs ? 'true' : 'false'" t-on-click="() => state.asIs = true">As it is now</button>
       </div>
-      <t t-if="row.kind === 'draft' and row.change_cells?.length and !state.asIs">
+      <section t-if="timePack(row) and row.read_only" class="pbgs-card pbgs-pad pbgs-col">
+        <h3>What the client said</h3>
+        <p class="cs-sentence" t-esc="row.summary"/>
+      </section>
+      <t t-elif="row.kind === 'draft' and row.change_cells?.length and !state.asIs">
         <section t-foreach="row.change_cells" t-as="kind" t-key="kind.id" class="cs-draft-line cs-draft-changed">
           <b t-esc="kind.name"/>
           <div t-foreach="kind.cells" t-as="cell" t-key="cell_index" class="cs-leave-review-cell">
@@ -187,7 +192,7 @@
           </div>
         </section>
       </t>
-      <div t-elif="timePack(row)" class="cs-leave-table cs-time-review">
+      <div t-elif="timePack(row) and comparison(row).length" class="cs-leave-table cs-time-review">
         <t t-set="currentOnly" t-value="row.kind === 'updated' ? row.already : state.asIs"/>
         <div t-if="!currentOnly" class="cs-leave-header" aria-hidden="true">
           <strong>Setting</strong>
@@ -239,7 +244,7 @@
         <t t-else="">This change cannot be undone here. Open it in settings to make changes.</t>
       </p>
       <p t-foreach="row.warnings || []" t-as="warning" t-key="warning_index" class="pbgs-hint pbgs-hint--warn" t-esc="warning"/>
-      <div t-if="row.words" class="pbgs-card pbgs-pad pbgs-col">
+      <div t-if="row.words and !(timePack(row) and row.read_only)" class="pbgs-card pbgs-pad pbgs-col">
         <h3>What the client said</h3>
         <p class="cs-sentence" t-esc="row.words"/>
       </div>
@@ -254,11 +259,11 @@
             <label>Find a person<input type="search" t-model="state.queries[person.index]" maxlength="150"/></label>
             <button class="pbgs-btn" t-att-disabled="locked" t-on-click="() => this.findPerson(row, person.index)">Find people</button>
           </div>
-          <t t-set="matches" t-value="state.matches[person.index] || row.person_choices || []"/>
+          <t t-set="matches" t-value="matchesFor(row, person)"/>
           <label t-if="matches.length">
             <t t-if="timePack(row)">Which employee do you mean?</t><t t-else="">Who should approve?</t>
             <select t-model="state.people[person.index]"><option value="">Choose one</option>
-              <option t-foreach="matches" t-as="match" t-key="match.id" t-att-value="match.id" t-esc="match.title ? match.name + ' · ' + match.title : match.name"/>
+              <option t-foreach="matches" t-as="match" t-key="match.id" t-att-value="'' + match.id" t-esc="match.title ? match.name + ' · ' + match.title : match.name"/>
             </select>
           </label>
           <p t-elif="state.matches[person.index]" role="status">No people found. Try another name.</p>
@@ -269,7 +274,7 @@
         <p class="pbgs-hint" t-if="row.people_to_choose.some(p => !state.people[p.index])">Choose one employee for each name first.</p>
         <button class="pbgs-btn" t-att-disabled="locked || row.people_to_choose.some(p => !state.people[p.index])" t-on-click="() => this.resolvePeople(row)">Use these people in the draft</button>
       </div>
-      <div t-if="row.value and !row.blocked and !['approval_holders', 'approval_cover'].includes(row.pack)" class="pbgs-card pbgs-pad pbgs-col cs-example-review">
+      <div t-if="row.value and !row.blocked and (!timePack(row) || row.example_fields?.length) and !['approval_holders', 'approval_cover'].includes(row.pack)" class="pbgs-card pbgs-pad pbgs-col cs-example-review">
         <h3>Try an example</h3>
         <p>This example saves nothing.</p>
         <t t-foreach="row.example_fields || []" t-as="field" t-key="field.key">

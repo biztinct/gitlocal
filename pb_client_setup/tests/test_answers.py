@@ -261,6 +261,12 @@ class TestSetupAnswers(TransactionCase):
         for lang in ('vi_VN', 'id_ID'):
             with file_open('pb_client_setup/i18n/%s.po' % lang, mode='r') as source:
                 translations = polib.pofile(source.read())
+            for label in ('Previous question', 'Next question'):
+                entry = translations.find(label)
+                self.assertTrue(entry and entry.msgstr)
+                self.assertIn(('model_terms:ir.ui.view,arch_db:pb_client_setup.answers', ''), entry.occurrences)
+            self.assertNotEqual(translations.find('Before').msgstr, translations.find('Earlier than').msgstr)
+            self.assertTrue(translations.find('Standard').msgstr)
             approval = translations.find('Who should approve?')
             self.assertTrue(approval and approval.msgstr)
             self.assertIn('odoo-javascript', approval.comment)
