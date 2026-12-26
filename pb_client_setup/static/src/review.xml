@@ -323,6 +323,9 @@
           <t t-else="">Tick the box above first.</t>
         </span>
         <button t-if="row.kind === 'draft' and !readOnly and !row.read_only" class="pbgs-btn" t-att-disabled="state.busy" t-on-click="() => this.load('send_back', row.id)">Send back to the client</button>
+        <button t-if="row.implementer_link?.action" class="cs-link" t-on-click="() => this.openTarget(row.implementer_link.action, row.implementer_link.context, true)">
+          <t t-esc="row.implementer_link.label"/> <t t-out="icon('arrow', 14)"/>
+        </button>
         <button t-if="row.link.action" class="cs-link" t-on-click="() => this.open(row)">Open in settings <t t-out="icon('arrow', 14)"/></button>
       </div>
       <p t-if="state.checkError and state.errorArea === 'action'" t-ref="actionError" tabindex="-1" role="alert" class="pbgs-hint pbgs-hint--warn" t-esc="state.checkError"/>

@@ -906,6 +906,140 @@ class TestGuidedClient(HttpCase):
             })();
         """, cookies={'session_id': cookie})
 
+    def _pay_questions(self):
+        company = self.plan.company_id
+        questions = {key: self.env.ref('pb_client_setup.q_' + key).with_company(company)
+                     for key in ('py_03', 'py_04', 'at_06', 'py_19', 'py_12', 'op_16')}
+        if any(question._pack().model not in self.env for question in [self.q, *questions.values()]):
+            self.skipTest('Pay settings are optional.')
+        self.open_question()
+        later = self.plan._later_questions(self.plan.env['pb.cs.question'].browse(
+            [question.id for question in questions.values()]))
+        self.assertEqual(set(later), {questions['py_04'].id, questions['at_06'].id})
+        self.assertIn('payday', later[questions['py_04'].id]['client'])
+        self.assertIn('staff requests', later[questions['at_06'].id]['client'])
+        page = html.fromstring(self.url_open(self.page_url).content)
+        entries = page.xpath('//nav//*[@class="cs-later"]')
+        review = self.plan.review_settings()['later']
+        for ident, reason in later.items():
+            self.assertTrue(any(reason['client'] in entry.text_content() for entry in entries))
+            self.assertTrue(any(item['id'] == ident and item['reason'] == reason['admin'] for item in review))
+        self.assertEqual(self.url_open('/client-setup/answers?question=%s' % questions['py_04'].id).status_code, 403)
+        self.change('pack_submit', changes={'rule': 'fixed'})
+        self.change('pack_submit', changes={'day': 15})
+        self.assertTrue(self.change('pack_confirm')['confirmed'])
+        scheme = questions['py_19']._pack()._schemes(company)
+        workspace = scheme.application_source_workspace()
+        scheme.application_save_sources(workspace['stamp'], dict(
+            application_data_enabled=True, application_effective_from='2026-01-01', fixed_standard_days=0), [])
+        return questions, scheme
+
+    def test_pay_client_dates_and_settings(self):
+        questions, scheme = self._pay_questions()
+        self.q = questions['py_04']
+        view = self.open_question()
+        self.assertEqual(view['step']['control'], 'pay_month_dates')
+        self.assertIn('closing rule', view['step']['hint'])
+        self.assertIn('is paid on', view['step']['hint'])
+        rows = view['step']['choices']['suggested']
+        self.assertEqual(len(rows), 12)
+        self.assertTrue(all(row['pay_date'] >= row['cutoff_date'] for row in rows))
+        rows[2]['reminder_offset_days'] = '3,0'
+        self.change('pack_edit', changes={'rows': rows})
+        self.assertEqual(self.reopen()['value']['rows'], rows)
+        self.assertTrue(self.change('pack_submit', changes={'rows': rows})['complete'])
+        self.assertTrue(self.change('pack_confirm')['confirmed'])
+        self.change('pack_change')
+        bad = [dict(row) for row in rows]
+        bad[2]['pay_date'] = '2072-01-10'
+        response = self.url_open('/client-setup/answers/save', data={
+            'csrf_token': self.csrf, 'question': self.q.id, 'revision': self.revision,
+            'action': 'pack_submit_many', 'value': json.dumps(dict(self.edit_token, changes={'rows': bad}))})
+        self.assertEqual(response.status_code, 409)
+        self.assertEqual(response.json()['box'], dict(time=True, row=2, field='pay_date'))
+        self.assertIn('Row 3', response.json()['error'])
+        self.assertEqual(self.reopen()['value']['rows'], rows)
+        for key, controls in [
+                ('py_03', [('rule', 'one', 'before_payday'), ('days_before', 'number', 2),
+                           ('late_inputs', 'one', 'off_cycle')]),
+                ('py_12', [('pb_review_change_pct', 'number', 15)]),
+                ('op_16', [('policy', 'one', 'pay')]),
+                ('py_19', [('rows', 'tax_year_start', [dict(scheme_id=scheme.id, month='4')])]),
+                ('at_06', [('rows', 'normal_days', [dict(scheme_id=scheme.id, standard_day_basis='fixed',
+                                                         fixed_standard_days=21.5)])])]:
+            self.q = questions[key]
+            view = self.open_question()
+            for field, control, value in controls:
+                self.assertEqual((view['step']['id'], view['step']['control']), (field, control))
+                view = self.change('pack_submit', changes={field: value})
+            self.assertTrue(view['complete'])
+            self.assertTrue(self.change('pack_confirm')['confirmed'])
+            saved = self.reopen()
+            self.assertTrue(saved['confirmed'] and saved['lines'])
+            self.assertEqual(saved['value'][field], value)
+        document = self.url_open('/client-setup/requirements?view=document')
+        self.assertEqual(document.status_code, 200)
+        self.assertIn(scheme.name, html.fromstring(document.content).text_content())
+        self.assertEqual(scheme.tax_year_start_month, '1')
+        self.assertFalse(questions['py_04']._pack()._months(self.plan.company_id, [r['month'] for r in rows]))
+
+    def test_pay_client_switching_scheme_discards_the_old_months(self):
+        questions, first = self._pay_questions()
+        self.q = questions['py_04']
+        rows = self.open_question()['step']['choices']['suggested']
+        rows[0]['reminder_offset_days'] = '8,0'
+        self.change('pack_submit', changes={'rows': rows})
+        self.assertEqual(self.change('pack_confirm')['value']['scheme_id'], first.id)
+        studio = self.env['pb.blueprint.studio'].with_company(self.plan.company_id)
+        second = studio.bp_start(dict(name='Weekly team', country_code='IN', cycle_type='regular',
+                                      template_key='blank', situations={}), 'guided-second')
+        self.assertTrue(second.get('ok'), second)
+        edit = self.change('pack_change')
+        self.assertEqual(edit['steps'][0]['id'], 'scheme_id')
+        self.assertEqual(len(edit['steps'][0]['choices']), 2)
+        # A fast submit can still carry the previous table along with the new selection.
+        view = self.change('pack_submit_many', changes={'scheme_id': str(second['config_id']), 'rows': rows})
+        self.assertFalse(view['complete'])
+        self.assertNotIn('rows', view['value'])
+        self.assertEqual(view['step']['control'], 'pay_month_dates')
+        replacement = self.reopen()['step']['choices']['suggested']
+        self.assertEqual(replacement[0]['reminder_offset_days'], '5,2,0')
+        self.change('pack_submit_many', changes={'scheme_id': str(second['config_id']), 'rows': replacement})
+        self.assertTrue(self.change('pack_confirm')['confirmed'])
+        self.assertEqual(self.reopen()['value'], dict(scheme_id=second['config_id'], rows=replacement))
+
+    def test_pay_client_browser_table_layout(self):
+        questions = self._pay_questions()[0]
+        urls = []
+        for key in ('py_19', 'at_06', 'py_04'):
+            self.q = questions[key]
+            self.open_question()
+            urls.append(self.page_url)
+        self._check_table_widths(urls)
+        cookie = [item.value for item in self.opener.cookies if item.name == 'session_id'][-1]
+        self.browser_js(self.page_url, """
+            (async () => {
+                const payday = document.querySelector('[data-time-row="2"] [data-box=pay_date]');
+                payday.value = "2072-01-10";
+                payday.dispatchEvent(new Event("input", {bubbles: true}));
+                const submit = document.querySelector("[data-pack-submit]");
+                submit.scrollIntoView();
+                submit.click();
+                for (let i = 0; i < 250; i++) {
+                    const error = document.querySelector(".cs-box-error[aria-live]");
+                    if (error && error === document.activeElement && error.getBoundingClientRect().top >= 0 &&
+                        error.getBoundingClientRect().bottom <= innerHeight) {
+                        if (!error.textContent.includes("Row 3") || payday.getAttribute("aria-invalid") !== "true" ||
+                            payday.getAttribute("aria-errormessage") !== error.id) throw Error("Wrong row or field");
+                        console.log("test successful");
+                        return;
+                    }
+                    await new Promise(resolve => setTimeout(resolve, 40));
+                }
+                throw Error("Missing visible payday error");
+            })();
+        """, cookies={'session_id': cookie})
+
     def test_time_client_browser_shift_and_overtime_layout(self):
         if 'pb.work.rules' not in self.env:
             self.skipTest('Overtime rules are optional.')
@@ -915,6 +1049,9 @@ class TestGuidedClient(HttpCase):
         shifts = self.page_url
         self.q = self.env.ref('pb_client_setup.q_wf_13')
         self.open_question()
+        self._check_table_widths([shifts, self.page_url])
+
+    def _check_table_widths(self, urls):
         cookie = [item.value for item in self.opener.cookies if item.name == 'session_id'][-1]
         self.browser_js(self.page_url, """
             (async () => {
@@ -949,12 +1086,18 @@ class TestGuidedClient(HttpCase):
                             check(doc.querySelector("[data-box=absence]").getClientRects().length, "Missing absence choice");
                             check(!doc.querySelector("[data-box=threshold]").getClientRects().length, "Hidden threshold");
                         }
+                        if (doc.querySelector("[data-pack-name=pay_month_dates]")) {
+                            const dates = doc.querySelectorAll("[data-box=pay_date]");
+                            check(dates.length === 12, "Missing pay dates");
+                            dates[11].scrollIntoView({block: "center"});
+                            check(dates[11].getBoundingClientRect().bottom <= win.innerHeight, "Last month unreachable");
+                        }
                         frame.remove();
                     }
                 }
                 console.log("test successful");
             })();
-        """ % json.dumps([shifts, self.page_url]), cookies={'session_id': cookie})
+        """ % json.dumps(urls), cookies={'session_id': cookie})
 
     def test_browser_guided_layout_at_three_widths(self):
         self.open_question()

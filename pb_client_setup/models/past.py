@@ -9,6 +9,8 @@ from openpyxl import load_workbook
 from odoo import fields, models
 from odoo.exceptions import UserError
 
+from .pay_rows import month_preview
+
 
 class PastFile(models.Model):
     _name = 'pb.cs.past'
@@ -134,7 +136,8 @@ class PastExamples(models.Model):
         if key == 'payroll':
             proof = saved.get('PY-02') or saved['PY-03']
             scheme = self.env['pb.formula.blueprint'].search([
-                ('company_id', '=', self.company_id.id), ('id', 'in', proof.records or [])])
+                ('company_id', '=', self.company_id.id), ('config_id.parent_branch_id', '=', False),
+                ('id', 'in', proof.records or [])])
             scheme.ensure_one()
             if len(inputs[0]) not in (7, 10):
                 raise ValueError()
@@ -143,8 +146,8 @@ class PastExamples(models.Model):
             period = self._past_day(inputs[0][:7] + '-01')
             self._past_day(old)
             studio = self.env['pb.blueprint.studio']
-            prefs, _ = studio._calendar_prefs(scheme)
-            result = studio._payday_preview(scheme.config_id, scheme, prefs, period.strftime('%Y-%m'))
+            prefs = studio._calendar_prefs(scheme)[0]
+            result = month_preview(studio, scheme.config_id, scheme, prefs, period.strftime('%Y-%m'))
             if not result or not result.get('date'):
                 raise ValueError()
             return result['date'], 'PY-02', self.env._('Pay day') + ' · ' + inputs[0][:7]

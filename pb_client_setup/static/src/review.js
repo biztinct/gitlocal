@@ -171,7 +171,8 @@ export class SetupReview extends Component {
         return ["rule_shifts", "rule_clock_window", "rule_night", "rule_rates", "overtime_rules", "ot_limits",
             "clock_extra_hours", "clock_handling", "self_service_time", "workforce_menu", "hours_for_pay",
             "work_weeks", "repeating_roster", "days_off", "shift_cover", "schedule_budget",
-            "week_people", "late_groups"].includes(row.pack);
+            "week_people", "late_groups", "tax_year_start", "normal_days", "pay_month_dates",
+            "pay_change_alert", "other_name_account"].includes(row.pack);
     }
     comparison(row) {
         const before = row.comparison_before_lines || row.before_lines || [];

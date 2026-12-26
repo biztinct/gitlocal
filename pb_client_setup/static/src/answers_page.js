@@ -97,7 +97,7 @@ function guidedFields(labels) {
 }
 
 const timeTables = new Set(["table", "overtime_rules", "work_weeks", "repeating_roster", "days_off",
-    "shift_cover", "schedule_budget", "week_people", "late_groups"]);
+    "shift_cover", "schedule_budget", "week_people", "late_groups", "tax_year_start", "normal_days", "pay_month_dates"]);
 
 // Use the same grid, native pickers and labels as leave and approvals. Keep
 // incomplete edits local to this control until the existing draft reader runs.
@@ -227,6 +227,88 @@ export function timeControl(target, step, initial, labels, markControl) {
         return node;
     }
     target.classList.add("cs-time");
+    if (control === "tax_year_start" || control === "normal_days") {
+        const tax = control === "tax_year_start";
+        const headings = tax ? [labels.payScheme, labels.taxMonth] : [labels.payScheme, labels.dayBasis, labels.fixedDays];
+        const list = table(target, headings, tax ? [200, 175] : [175, 165, 127]);
+        const rows = [];
+        for (const scheme of c.schemes) {
+            const card = element("div", undefined, "cs-leave-row");
+            card.dataset.timeRow = rows.length;
+            const name = element("div", undefined, "cs-leave-name");
+            name.append(element("strong", scheme.name),
+                element("span", [scheme.country, scheme.currency, scheme.status].filter(Boolean).join(" · ")));
+            card.append(name);
+            list.append(card);
+            const prior = initial?.find(item => Number(item.scheme_id) === scheme.id);
+            const row = {scheme_id: scheme.id};
+            rows.push(row);
+            if (tax) {
+                row.month = prior?.month ?? "";
+                field(card, row, "month", labels.taxMonth, c.options, {column: true})
+                    .setAttribute("aria-label", scheme.name + " · " + labels.taxMonth);
+                continue;
+            }
+            row.standard_day_basis = prior?.standard_day_basis ?? "";
+            const basis = field(card, row, "standard_day_basis", labels.dayBasis, c.options, {column: true});
+            basis.setAttribute("aria-label", scheme.name + " · " + labels.dayBasis);
+            const amount = field(card, row, "fixed_standard_days", labels.fixedDays, "number",
+                {column: true, min: 0.0001, step: 0.0001});
+            amount.setAttribute("aria-label", scheme.name + " · " + labels.fixedDays);
+            amount.value = prior?.fixed_standard_days ?? "";
+            const show = () => {
+                amount.closest("label").hidden = basis.value !== "fixed";
+                if (basis.value === "fixed") row.fixed_standard_days = amount.value === "" ? "" : Number(amount.value);
+                else delete row.fixed_standard_days;
+            };
+            basis.addEventListener("input", show);
+            show();
+        }
+        return () => copy(rows);
+    }
+    if (control === "pay_month_dates") {
+        // A month may have closed since this draft was first edited.
+        const rows = copy((initial || c.suggested || []).map(row => c.closed?.[row.month] || row));
+        const language = document.documentElement.lang.replace("_", "-");
+        const locale = !language || language.startsWith("en") ? "en-GB" : language;
+        const months = new Intl.DateTimeFormat(locale, {month: "long", year: "numeric", timeZone: "UTC"});
+        const dates = new Intl.DateTimeFormat(locale, {day: "numeric", month: "short", year: "numeric", timeZone: "UTC"});
+        target.append(element("strong", c.scheme), element("p", labels.reminderHelp, "pbgs-hint"));
+        const list = table(target, [labels.month, labels.closeDate, labels.payday, labels.reminders], [120, 155, 155, 120]);
+        rows.forEach((row, index) => {
+            const card = element("div", undefined, "cs-leave-row");
+            card.dataset.timeRow = index;
+            list.append(card);
+            const start = new Date(row.month);
+            const month = Number.isNaN(start.valueOf()) ? labels.missingChoice : months.format(start);
+            const name = element("div", undefined, "cs-leave-name");
+            name.append(element("strong", month));
+            card.append(name);
+            const closed = c.closed?.[row.month];
+            if (closed) name.append(element("span", labels.closed, "pbgs-chip"));
+            for (const [key, title] of [["cutoff_date", labels.closeDate], ["pay_date", labels.payday],
+                ["reminder_offset_days", labels.reminders]]) {
+                const isDate = key !== "reminder_offset_days";
+                if (closed) {
+                    const cell = element("div", undefined, "cs-leave-cell");
+                    cell.append(element("span", title, "cs-leave-cell-label"),
+                        element("span", isDate ? dates.format(new Date(row[key])) : row[key].split(",").join(", ")));
+                    card.append(cell);
+                    continue;
+                }
+                const node = field(card, row, key, title, isDate ? "date" : "text", {column: true});
+                node.setAttribute("aria-label", month + " · " + title);
+                if (isDate) {
+                    const display = element("small", "", "cs-time-amount");
+                    node.after(display);
+                    const show = () => { display.textContent = node.value ? dates.format(node.valueAsDate) : ""; };
+                    node.addEventListener("input", show);
+                    show();
+                }
+            }
+        });
+        return () => copy(rows);
+    }
     if (control === "table") {
         const rows = [];
         const keys = Object.keys(c.columns);
@@ -704,7 +786,8 @@ export function timeControl(target, step, initial, labels, markControl) {
             if (!card && all("[data-time-step]").length === 1) card = find("[data-time-step]");
         }
         const target = box.time ? card?.querySelector('[aria-invalid="true"]:not([aria-errormessage])') || card?.querySelector(`[data-box="${box.field}"], [data-key="${box.field}"]`) ||
-            card?.querySelector("input:invalid,select:invalid,textarea:invalid,input,select,textarea") :
+            card?.querySelector("input:invalid,select:invalid,textarea:invalid,input,select,textarea") ||
+            card?.querySelector(".cs-leave-name") :
             card?.querySelector(`[data-approval-field="${box.field}"]`);
         if (!target) return false;
         notice("");
@@ -1907,6 +1990,18 @@ export function timeControl(target, step, initial, labels, markControl) {
                 content.append(hint);
                 if (focus) revealMessage(hint);
             }
+            const payProblem = view.steps.find(step => step.id === "rows")?.choices?.payProblem;
+            if (payProblem && !askingPerson && !view.confirmed) {
+                submit.hidden = true;
+                const message = element("p", payProblem, "pbgs-hint pbgs-hint--warn");
+                message.setAttribute("role", "alert");
+                content.append(message);
+                if (focus) revealMessage(message);
+                // Keep the scheme picker usable if this calendar cannot suggest dates.
+                if (view.steps[0].id !== "scheme_id") return;
+                active = view.steps[0];
+                submit.hidden = false;
+            }
             const unavailable = view.steps.some(step => step.control === "overtime_rules" && !step.choices?.sections?.length);
             if (unavailable && !askingPerson) {
                 submit.hidden = true;
@@ -1953,8 +2048,8 @@ export function timeControl(target, step, initial, labels, markControl) {
                     content.append(details);
                 }
             } else if (view.editing && !reviewingEdit) {
-                active = view.step || view.steps[0];
-                for (const step of view.steps.filter(step => step.row === undefined)) {
+                active = payProblem ? view.steps[0] : view.step || view.steps[0];
+                for (const step of view.steps.filter(step => step.row === undefined && !step.choices?.payProblem)) {
                     const section = element("section", undefined, "cs-pack-fields cs-pack-group");
                     if (step.question !== find(".pbgs-q h1").textContent) {
                         const title = element("h2", step.question);
@@ -2023,7 +2118,11 @@ export function timeControl(target, step, initial, labels, markControl) {
             }
             if (focus && (!retained || askingPerson)) (content.querySelector("h2") || find(".pbgs-q h1")).focus();
         }
-        function markControl() {
+        function markControl(event) {
+            if (event?.target?.dataset.box === "scheme_id" && view.editing) {
+                const table = content.querySelector('[data-time-step="rows"]');
+                if (table) table.hidden = event.target.value !== String(view.value.scheme_id);
+            }
             changedControl = true;
             if (words.value && !(view.failed_read && words.value === view.words)) {
                 words.value = "";
@@ -2067,6 +2166,9 @@ export function timeControl(target, step, initial, labels, markControl) {
             const changes = Object.assign({}, ...allControls.map(([step, read]) => stepChanges(step, read())));
             const starter = allControls.some(([step]) => step.control === "leave_starters");
             if (starter && changes.country !== view.value.country) delete changes.keys;
+            if ("scheme_id" in changes && String(changes.scheme_id) !== String(view.value.scheme_id)) {
+                delete changes.rows;
+            }
             return changes;
         }
         function stepsChanged() {
@@ -2078,13 +2180,14 @@ export function timeControl(target, step, initial, labels, markControl) {
             if (changedControl && allControls.length && !askingPerson) {
                 const changes = readAll();
                 const countryChanged = Object.hasOwn(changes, "country") && changes.country !== view.value.country;
+                const schemeChanged = "scheme_id" in changes && String(changes.scheme_id) !== String(view.value.scheme_id);
                 changedControl = false;
                 if (!await send("pack_edit_many", {changes})) {
                     changedControl = true;
                     return false;
                 }
                 if (!words.value && changedWords) changedWords = false;
-                if ((stepsChanged() || countryChanged) && !changedControl && !changedWords) render(false);
+                if ((stepsChanged() || countryChanged || schemeChanged) && !changedControl && !changedWords) render(false);
             } else if (changedControl && readControl && active && !askingPerson) {
                 const value = readControl();
                 changedControl = false;

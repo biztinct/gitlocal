@@ -729,3 +729,75 @@ test("the budget shows grouped currency while the submitted amount stays numeric
     expect(target.querySelector(".cs-time-amount").textContent).toBe("VND " + format.format(1234567));
     expect(Number(read()[0].amount)).toBe(1234567);
 });
+
+const payLabels = {payScheme: "Pay scheme", taxMonth: "First month", dayBasis: "Working days",
+    fixedDays: "Days per month", month: "Month", closeDate: "Closing date", payday: "Payday",
+    reminders: "Days before closing", reminderHelp: "Use commas", closed: "Closed"};
+const paySchemes = [
+    {id: 17, name: "Workshop", country: "Vietnam", currency: "VND", status: "Live"},
+    {id: 42, name: "Office", country: "India", currency: "INR", status: "Draft"},
+];
+
+test("tax months follow the scheme, not the submitted row order", () => {
+    const form = timeForm("tax_year_start", {schemes: paySchemes, options: {1: "January", 4: "April"}},
+        [{scheme_id: 42, month: "4"}, {scheme_id: 17, month: "1"}], payLabels);
+    expect(form.target.textContent.includes("Vietnam · VND · Live")).toBe(true);
+    expect(form.target.textContent.includes("India · INR · Draft")).toBe(true);
+    expect(form.box("month").value).toBe("1");
+    form.set("month", "4");
+    expect(form.read()).toEqual([{scheme_id: 17, month: "4"}, {scheme_id: 42, month: "4"}]);
+    expect(form.target.querySelectorAll("button").length).toBe(0);
+});
+
+test("only fixed days send a number, and switching back restores the typed amount", () => {
+    const form = timeForm("normal_days", {schemes: paySchemes.slice(0, 1), options: {calendar: "Calendar", fixed: "Fixed"}},
+        [{scheme_id: 17, standard_day_basis: "calendar"}], payLabels);
+    const amount = form.box("fixed_standard_days");
+    expect(amount.closest("label").hidden).toBe(true);
+    form.set("standard_day_basis", "fixed");
+    expect(amount.closest("label").hidden).toBe(false);
+    form.set("fixed_standard_days", "21.5");
+    expect(form.read()[0].fixed_standard_days).toBe(21.5);
+    form.set("standard_day_basis", "calendar");
+    expect(form.read()).toEqual([{scheme_id: 17, standard_day_basis: "calendar"}]);
+    form.set("standard_day_basis", "fixed");
+    expect(amount.value).toBe("21.5");
+});
+
+test("pay dates preserve closed history, edit the right row and keep suggestions unchanged", () => {
+    const suggested = [
+        {month: "2027-03-01", cutoff_date: "2027-03-20", pay_date: "2027-03-15", reminder_offset_days: "2,0"},
+        {month: "2027-04-01", cutoff_date: "2027-04-20", pay_date: "2027-05-14", reminder_offset_days: "5,2,0"},
+    ];
+    const form = timeForm("pay_month_dates", {scheme: "Office · INR", suggested, closed: {"2027-03-01": suggested[0]}}, null, payLabels);
+    expect(form.target.textContent.includes("Office · INR")).toBe(true);
+    const first = form.target.querySelector('[data-time-row="0"]');
+    expect(first.textContent.includes("Closed")).toBe(true);
+    expect(first.querySelector("input")).toBe(null);
+    expect(first.textContent.includes("2027-03-15")).toBe(false);
+    const stale = timeForm("pay_month_dates", {scheme: "Office", closed: {"2027-03-01": suggested[0]}},
+        [{...suggested[0], pay_date: "2027-03-25"}], payLabels);
+    expect(stale.read()).toEqual([suggested[0]]);
+    expect(form.box("pay_date").closest("[data-time-row]").dataset.timeRow).toBe("1");
+    form.set("pay_date", "2027-05-17");
+    form.set("reminder_offset_days", "3,0");
+    expect(form.read()).toEqual([suggested[0], {...suggested[1], pay_date: "2027-05-17", reminder_offset_days: "3,0"}]);
+    expect(suggested[1].pay_date).toBe("2027-05-14");
+});
+
+test("tax years compare each scheme and open the separate statutory screen only when installed", async () => {
+    const row = draft(1, {pack: "tax_year_start", before_lines: [["Office · INR", "January"]],
+        after_lines: [["Office · INR", "April"]], confirmations: [{code: "scheme_42", message: "This scheme is in use."}],
+        implementer_link: {label: "Tax tables and funds", action: "pb_statutory.action_pb_statutory", context: {}}});
+    const ui = await openReview([row]);
+    await check();
+    expect(".cs-time-review").toHaveText(/Office · INR.*January.*April/s);
+    expect(".cs-draft-check button:contains('Confirm and save')").toBeDisabled();
+    let opened;
+    ui.action = {doAction: async action => { opened = action; }};
+    await control("Tax tables and funds").click();
+    expect(opened).toBe("pb_statutory.action_pb_statutory");
+    ui.state.data.rows[0].implementer_link.action = false;
+    await animationFrame();
+    expect(".cs-draft-check button:contains('Tax tables and funds')").toHaveCount(0);
+});

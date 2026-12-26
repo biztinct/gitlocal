@@ -187,7 +187,7 @@ class PbPaycal(models.AbstractModel):
             fallback = ['&', *fallback, '|', ('pb_formula_config_id', '=', False),
                         '|', ('pb_formula_config_id.company_id', '=', False),
                         ('pb_formula_config_id.company_id', '=', cal.company_id.id)]
-        scope = ['|', ('slip_ids', 'any', live + [('company_id', '=', cal.company_id.id)]), *fallback]
+        scope = ['|', ('slip_ids', 'any', live + [('company_id', 'in', [False, cal.company_id.id])]), *fallback]
         if runs.search_count([('date_start', '<', cal.month + relativedelta(months=1)),
                               ('date_end', '>=', cal.month)] + scope, limit=1):
             return _("This month already has a pay run. Keep it in the calendar.")

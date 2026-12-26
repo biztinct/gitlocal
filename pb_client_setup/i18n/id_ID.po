@@ -15581,6 +15581,7 @@ msgstr "Tahap persetujuan sebelumnya"
 #. odoo-python
 #: code:addons/pb_client_setup/models/past.py:0
 #: code:addons/pb_client_setup/models/pay_rows.py:0
+#: code:addons/pb_client_setup/controllers/answers.py:0
 msgid "Month"
 msgstr "Bulan"
 
@@ -16873,6 +16874,7 @@ msgstr "Bayar menit keterlambatan dan simpan catatan keterlambatan"
 #. odoo-python
 #: code:addons/pb_client_setup/models/packs.py:0
 #: code:addons/pb_client_setup/models/pay_rows.py:0
+#: code:addons/pb_client_setup/controllers/answers.py:0
 msgid "Payday"
 msgstr "Hari gajian"
 
@@ -23365,6 +23367,7 @@ msgstr "Perubahan berlaku segera setelah Anda menyimpannya."
 #. odoo-python
 #: code:addons/pb_client_setup/models/review.py:0
 #: code:addons/pb_client_setup/models/pay_rows.py:0
+#: code:addons/pb_client_setup/controllers/answers.py:0
 msgid "Pay scheme"
 msgstr "Skema penggajian"
 
@@ -25219,13 +25222,6 @@ msgstr "Tanggal dari skema gaji mana yang ingin digunakan?"
 #. module: pb_client_setup
 #. odoo-python
 #: code:addons/pb_client_setup/models/pay_rows.py:0
-msgid "We will ask this when a pay scheme uses application records."
-msgstr ""
-"Pertanyaan ini akan muncul saat ada skema gaji yang memakai data aplikasi."
-
-#. module: pb_client_setup
-#. odoo-python
-#: code:addons/pb_client_setup/models/pay_rows.py:0
 msgid "Choose between 1 and 24 months."
 msgstr "Pilih antara 1 dan 24 bulan."
 
@@ -25380,6 +25376,7 @@ msgstr "Bulan ini sudah ditutup. Pertahankan tanggal dan pengingatnya."
 #. module: pb_client_setup
 #. odoo-python
 #: code:addons/pb_client_setup/models/pay_rows.py:0
+#: code:addons/pb_client_setup/controllers/answers.py:0
 msgid "Closing date"
 msgstr "Tanggal penutupan"
 
@@ -25431,3 +25428,87 @@ msgstr "Anda tidak dapat mengurungkan perubahan ini karena skema gaji yang tersi
 #: models/packs.py
 msgid "You cannot undo this change because the saved pay scheme has payslips."
 msgstr "Anda tidak dapat mengurungkan perubahan ini karena skema gaji yang tersimpan sudah memiliki slip gaji."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/controllers/answers.py:0
+msgid "First month of the tax year"
+msgstr "Bulan pertama tahun pajak"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/controllers/answers.py:0
+msgid "How to count working days"
+msgstr "Cara menghitung hari kerja"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/controllers/answers.py:0
+msgid "Days per month"
+msgstr "Jumlah hari per bulan"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/controllers/answers.py:0
+msgid "Days before closing"
+msgstr "Jumlah hari sebelum penutupan"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/controllers/answers.py:0
+msgid "For reminders, enter days separated by commas. For example, 5, 2, 0 means five days before, two days before and on the closing date."
+msgstr "Untuk pengingat, masukkan jumlah hari dan pisahkan dengan koma. Misalnya, 5, 2, 0 berarti lima hari sebelum, dua hari sebelum, dan tepat pada tanggal penutupan."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/controllers/answers.py:0
+msgid "Closed"
+msgstr "Sudah ditutup"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/pay_rows.py:0
+msgid "We will ask this when a pay scheme uses staff requests, such as leave requests, to work out pay."
+msgstr "Kami akan menanyakan hal ini saat ada skema gaji yang menggunakan pengajuan karyawan, seperti permohonan cuti, untuk menghitung gaji."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/pay_rows.py:0
+msgid "We left out %(names)s because these schemes do not use staff requests to work out pay."
+msgstr "Kami melewatkan %(names)s karena skema tersebut tidak menggunakan pengajuan karyawan untuk menghitung gaji."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/pay_rows.py:0
+msgid "Choose a month from 2000 to 2200."
+msgstr "Pilih bulan antara tahun 2000 dan 2200."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/pay_rows.py:0
+msgid "Until you answer the closing day question, we use the pay scheme’s closing rule."
+msgstr "Sampai Anda menjawab pertanyaan tentang tanggal penutupan, kami menggunakan aturan penutupan skema gaji."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/pay_rows.py:0
+msgid "%(month)s pay closes on %(close)s and is paid on %(pay)s."
+msgstr "Gaji bulan %(month)s ditutup pada %(close)s dan dibayarkan pada %(pay)s."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/pay_rows.py:0
+msgid "Choose a closing date in this month or up to 62 days before it starts."
+msgstr "Pilih tanggal penutupan dalam bulan ini atau paling lama 62 hari sebelum awal bulan ini."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/pay_rows.py:0
+msgid "Choose a payday in this month, the previous month or the following month."
+msgstr "Pilih tanggal pembayaran gaji pada bulan ini, bulan sebelumnya, atau bulan berikutnya."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/pay_rows.py:0
+msgid "A fixed number of days"
+msgstr "Jumlah hari tetap"

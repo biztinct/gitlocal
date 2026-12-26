@@ -25,7 +25,7 @@ class PayTable(SchemeHistory, TimeAnswer, TimeChecks, Pack):
         return self.env[self.model].with_context(allowed_company_ids=company.ids)
 
     def _domain(self, company):
-        return [('company_id', '=', company.id), ('state', '!=', 'archived')]
+        return [('company_id', '=', company.id), ('state', '!=', 'archived'), ('parent_branch_id', '=', False)]
 
     def _schemes(self, company):
         if CONFIG not in self.env:
@@ -68,6 +68,12 @@ class PayTable(SchemeHistory, TimeAnswer, TimeChecks, Pack):
         if not self.can_open(company) or not self.env.user.has_group('base.group_system'):
             return _('Ask a payroll administrator to review these dates and settings.')
         return False
+
+    def client_steps(self, payload):
+        steps = self.steps(payload)
+        if not self._available() and steps[-1]['id'] == 'rows':
+            steps[-1]['choices']['payProblem'] = _('This setting is not available. Ask your administrator to set it up first.')
+        return steps
 
     def supported(self, raw, quote):
         return False
@@ -278,7 +284,9 @@ class TaxYearStart(SchemeRows):
     def _options(self):
         if not self._available():
             return {}
-        return dict(self.env[CONFIG]._fields['tax_year_start_month']._description_selection(self.env))
+        choices = self.env[CONFIG]._fields['tax_year_start_month']._description_selection(self.env)
+        return {key: format_date(date(2000, int(key), 1), 'MMMM', locale=self.env.lang or 'en_US')
+                for key, label in choices}
 
     def _clean(self, row, options, index):
         self._row_keys(row, ('scheme_id', 'month'), index, 'month')
@@ -297,7 +305,8 @@ class TaxYearStart(SchemeRows):
         return self.service(self.env.company)._tax_year_payload(scheme)['can_edit']
 
     def _warning(self, scheme, row):
-        return scheme._pb_tax_year_change_warning(row['month']) or super()._warning(scheme, row)
+        return ' '.join(filter(None, (super()._warning(scheme, row),
+                                      scheme._pb_tax_year_change_warning(row['month']))))
 
     def _put(self, scheme, row, index):
         service = self.service(self.env.company)
@@ -335,8 +344,18 @@ class NormalDays(SchemeRows):
 
     def later(self, company):
         if not self._schemes(company):
-            return _later(_('We will ask this when a pay scheme uses application records.'))
+            return _later(_('We will ask this when a pay scheme uses staff requests, such as leave requests, to work out pay.'))
         return False
+
+    def steps(self, payload):
+        steps = super().steps(payload)
+        company = self.env.company
+        if self._available():
+            omitted = self.env[CONFIG].search(super()._domain(company) + [('application_data_enabled', '=', False)])
+            if omitted:
+                steps[0]['hint'] = _('We left out %(names)s because these schemes do not use staff requests to work out pay.',
+                                     names=', '.join(omitted.mapped('name')))
+        return steps
 
     def can_open(self, company, payload=None):
         if not super().can_open(company, payload):
@@ -361,7 +380,9 @@ class NormalDays(SchemeRows):
     def _options(self):
         if not self._available():
             return {}
-        return dict(self.env[CONFIG]._fields['standard_day_basis']._description_selection(self.env))
+        choices = self.env[CONFIG]._fields['standard_day_basis']._description_selection(self.env)
+        labels = dict(calendar=_('Use each person’s work calendar'), fixed=_('A fixed number of days'))
+        return {key: labels[key] for key, label in choices if key in labels}
 
     def _clean(self, row, options, index):
         self._row_keys(row, ('scheme_id', 'standard_day_basis', 'fixed_standard_days'), index, 'standard_day_basis')
@@ -418,6 +439,27 @@ class NormalDays(SchemeRows):
             self._put(scheme, row, index, hidden[index])
 
 
+def month_preview(studio, scheme, blueprint, prefs, month):
+    """Keep the closing month. Recompute a rolled payday with its own holidays."""
+    preview = studio._payday_preview(scheme, blueprint, prefs, month)
+    closing = (preview or {}).get('cutoff')
+    if not closing:
+        return None
+    # A relative cut-off was counted back from this exact payday. Zero
+    # working days deliberately means the two dates coincide.
+    if prefs['cutoff_rule'] != 'before_payday' and preview['date'] <= closing['date']:
+        following = date.fromisoformat(month + '-01') + relativedelta(months=1)
+        later = studio._payday_preview(scheme, blueprint, prefs, str(following)[:7])
+        if not later or later['date'] < closing['date']:
+            return None
+        # Keep the period label and closing date but all payday details
+        # (including the weekday and skipped holidays) come from the new month.
+        gap = date.fromisoformat(later['date']) - date.fromisoformat(closing['date'])
+        preview = dict(later, month_label=preview['month_label'], year=preview['year'],
+                       cutoff=dict(closing, days_to_payday=gap.days))
+    return preview
+
+
 class PayMonthDates(PayTable):
     """One shared list of company dates. The scheme only supplies suggestions."""
     name = 'pay_month_dates'
@@ -447,7 +489,9 @@ class PayMonthDates(PayTable):
                 if a.plan_id._pack_confirmed(a, a.question_id._pack())}
 
     def later(self, company):
-        if not self._schemes(company) or 'PY-02' not in self._answers(company):
+        if not self._schemes(company):
+            return _later(_('We will ask this after your pay set-up has started.'))
+        if 'PY-02' not in self._answers(company):
             return _later(_('Answer the payday question first so we can suggest the monthly dates.'))
         return False
 
@@ -494,6 +538,8 @@ class PayMonthDates(PayTable):
             year, number = studio._target_month(blueprint)
             first = date(year, number, 1)
         count = _integer(months, _('Choose between 1 and 24 months.'), 1, 24)
+        if not 2000 <= first.year <= 2200 or (first + relativedelta(months=count - 1)).year > 2200:
+            raise _box_error('month', _('Choose a month from 2000 to 2200.'))
         keys = [str(first + relativedelta(months=i)) for i in range(count)]
         existing = self._months(company, keys)
         rows = []
@@ -503,11 +549,13 @@ class PayMonthDates(PayTable):
                 rows.append(self._row(key, cal))
                 continue
             # Use the scheme calendar's own holiday and working-day calculation.
-            preview = studio._payday_preview(scheme, blueprint, prefs, key[:7])
-            rows.append(dict(month=key, cutoff_date=((preview or {}).get('cutoff') or {}).get('date', ''),
-                             pay_date=(preview or {}).get('date', ''),
-                             reminder_offset_days=(cal.reminder_offset_days if cal else None) or '5,2,0'))
-        return rows
+            preview = month_preview(studio, scheme, blueprint, prefs, key[:7])
+            if not preview:
+                raise _box_error('rows', _('Check the working days in the company calendar.'))
+            rows.append(dict(month=key, cutoff_date=preview['cutoff']['date'], pay_date=preview['date'],
+                             reminder_offset_days=self._row(key, cal).get('reminder_offset_days') or '5,2,0'))
+        # A sparse working week can move a date outside the supported range.
+        return self.clean(dict(scheme_id=scheme.id, rows=rows))['rows']
 
     def choices(self, company):
         return dict(schemes=[self._scheme_info(s) for s in self._schemes(company)])
@@ -521,7 +569,7 @@ class PayMonthDates(PayTable):
         company = self.env.company
         schemes = {str(s.id): self._label(s) for s in self._schemes(company)}
         steps = []
-        if len(schemes) != 1:
+        if len(schemes) != 1 or (payload.get('scheme_id') and str(payload['scheme_id']) not in schemes):
             steps.append(_step('scheme_id', _('Which pay scheme should supply the dates?'), 'one', schemes))
         try:
             selected = self._selected(payload, company)
@@ -531,18 +579,35 @@ class PayMonthDates(PayTable):
         return steps
 
     def client_steps(self, payload):
-        steps = self.steps(payload)
+        steps = super().client_steps(payload)
         if steps[-1]['id'] == 'rows' and self._available():
             company = self.env.company
             # Steps are rebuilt several times while answering. Do not compute
             # a year of previews when displaying an existing table.
             rows = payload.get('rows')
-            suggested = [] if rows else self._initial_rows(company, self._selected(payload, company))
+            try:
+                suggested = [] if rows else self._initial_rows(company, self._selected(payload, company))
+            except UserError as error:
+                steps[-1]['choices']['payProblem'] = str(error)
+                return steps
             rows = rows or suggested
             keys = [r['month'] for r in rows if isinstance(r, dict) and isinstance(r.get('month'), str)
                     and self._valid_month(r['month'])]
-            closed = [key for key, cal in self._months(company, keys).items() if cal.state == 'closed']
+            closed = {key: self._row(key, cal) for key, cal in self._months(company, keys).items()
+                      if cal.state == 'closed'}
             steps[-1]['choices'].update(suggested=suggested, closed=closed)
+            notes = []
+            if 'PY-03' not in self._answers(company):
+                notes.append(_('Until you answer the closing day question, we use the pay scheme’s closing rule.'))
+            for row in rows:
+                if (isinstance(row, dict) and row.get('month') in keys and row['month'] not in closed
+                        and self._valid_date(row.get('pay_date')) and self._valid_date(row.get('cutoff_date'))
+                        and row['pay_date'][:7] > row['month'][:7]):
+                    notes.append(_('%(month)s pay closes on %(close)s and is paid on %(pay)s.',
+                                   month=format_date(date.fromisoformat(row['month']), 'MMMM', locale=self.env.lang or 'en_US'),
+                                   close=_date_text(self.env, row['cutoff_date']), pay=_date_text(self.env, row['pay_date'])))
+                    break
+            steps[-1]['hint'] = ' '.join(notes)
         return steps
 
     def _initial_rows(self, company, selected):
@@ -555,7 +620,10 @@ class PayMonthDates(PayTable):
     def prefill(self, company):
         schemes = self._schemes(company)
         if len(schemes) == 1 and self._available():
-            return dict(scheme_id=schemes.id, rows=self._initial_rows(company, schemes.id))
+            try:
+                return dict(scheme_id=schemes.id, rows=self._initial_rows(company, schemes.id))
+            except UserError:
+                return {}  # client_steps shows the calendar problem in place.
         return {}
 
     def _answered(self, key, payload):
@@ -570,15 +638,29 @@ class PayMonthDates(PayTable):
         value = super().edit(payload, changes)
         if 'scheme_id' in changes and str(payload.get('scheme_id')) != str(changes['scheme_id']):
             value.pop('rows', None)
+        if 'rows' in changes and 'scheme_id' not in value:
+            value['scheme_id'] = self._selected(value, self.env.company)
         return value
+
+    @staticmethod
+    def _valid_date(raw):
+        try:
+            return str(date.fromisoformat(raw)) == raw
+        except (TypeError, ValueError):
+            return False
 
     @staticmethod
     def _valid_month(key):
         try:
             day = date.fromisoformat(key)
-            return day.day == 1 and key == str(day)
+            return 2000 <= day.year <= 2200 and day.day == 1 and key == str(day)
         except (TypeError, ValueError):
             return False
+
+    def _check_columns(self, rows):
+        if len(rows) > 24:
+            raise _row_error(24, 'month', _('Choose between 1 and 24 months.'))
+        super()._check_columns(rows)
 
     def _offsets(self, raw, index):
         if not isinstance(raw, str) or len(raw) > 200:
@@ -599,6 +681,7 @@ class PayMonthDates(PayTable):
         rows = self._rows(payload)
         company = self.env.company
         selected = self._selected(payload, company)
+        existing = self._months(company, [r['month'] for r in rows if self._valid_month(r.get('month'))])
         seen = set()
         clean = []
         for index, row in enumerate(rows):
@@ -607,21 +690,28 @@ class PayMonthDates(PayTable):
             if not self._valid_month(key) or key in seen:
                 raise _row_error(index, 'month', _('Choose a month. Use one row for each month.'))
             seen.add(key)
+            cal = existing.get(key)
+            if cal and cal.state == 'closed':
+                if row != self._row(key, cal):
+                    raise _row_error(index, 'month', _('This month is closed. Keep its dates and reminders as they are.'))
+                clean.append(row.copy())
+                continue
+            month = date.fromisoformat(key)
             dates = {}
             for field, label in [('cutoff_date', _('Closing date')), ('pay_date', _('Payday'))]:
                 try:
                     dates[field] = _day(row.get(field), label)
                 except UserError as error:
                     raise _row_error(index, field, error) from None
+            # Working-day offsets can cross the start of the month.
+            if not month - relativedelta(days=62) <= dates['cutoff_date'] < month + relativedelta(months=1):
+                raise _row_error(index, 'cutoff_date', _('Choose a closing date in this month or up to 62 days before it starts.'))
+            if not month - relativedelta(months=1) <= dates['pay_date'] < month + relativedelta(months=2):
+                raise _row_error(index, 'pay_date', _('Choose a payday in this month, the previous month or the following month.'))
             if dates['pay_date'] < dates['cutoff_date']:
                 raise _row_error(index, 'pay_date', _('Payday must be on or after the closing date.'))
             clean.append(dict(month=key, cutoff_date=str(dates['cutoff_date']), pay_date=str(dates['pay_date']),
                               reminder_offset_days=self._offsets(row.get('reminder_offset_days'), index)))
-        existing = self._months(company, list(seen))
-        for index, row in enumerate(clean):
-            cal = existing.get(row['month'])
-            if cal and cal.state == 'closed' and row != self._row(row['month'], cal):
-                raise _row_error(index, 'month', _('This month is closed. Keep its dates and reminders as they are.'))
         return dict(scheme_id=selected, rows=sorted(clean, key=lambda r: r['month']))
 
     def _existing(self, company, payload):

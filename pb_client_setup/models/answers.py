@@ -476,6 +476,10 @@ class SetupAnswers(models.Model):
             # in the very same edit. Use the pack's field order for this route.
             fields_to_edit = (pack.fields if pack.name in ('approval_route', 'payday', 'pay_closing_day', 'pay_month_dates')
                               else [step['id'] for step in steps])
+            if (pack.name == 'pay_month_dates' and 'scheme_id' in changes
+                    and str(changes['scheme_id']) != str(value.get('scheme_id'))):
+                # The posted table belongs to the previous scheme.
+                changes = {'scheme_id': changes['scheme_id']}
             for field in fields_to_edit:
                 if field not in changes:
                     continue

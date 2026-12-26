@@ -5,6 +5,7 @@ from math import ceil
 from odoo import models
 from odoo.tools import format_date
 
+from .pay_rows import month_preview
 from .setting_adapters import approval_name
 from .approval_route import display_number, example_context, limit_facts, limit_samples
 
@@ -114,13 +115,14 @@ class Cases(models.Model):
         proof = saved.get('PY-02') or saved.get('PY-03')
         if proof and 'pb.formula.blueprint' in self.env:
             scheme = self.env['pb.formula.blueprint'].search([
-                ('company_id', '=', self.company_id.id), ('id', 'in', proof.records or [])])
+                ('company_id', '=', self.company_id.id), ('config_id.parent_branch_id', '=', False),
+                ('id', 'in', proof.records or [])])
             if len(scheme) == 1:
                 studio = self.env['pb.blueprint.studio']
-                prefs, _ = studio._calendar_prefs(scheme)
+                prefs = studio._calendar_prefs(scheme)[0]
                 for m in range(1, 4 + extra):
                     month = '%04d-%02d' % (2028 + (m-1)//12, 1 + (m-1)%12)
-                    data = studio._payday_preview(scheme.config_id, scheme, prefs, month)
+                    data = month_preview(studio, scheme.config_id, scheme, prefs, month)
                     if data:
                         rows.append(self._case('PY-02', data['month_label'] + ' ' + str(data['year']),
                             self.env._('Pay day'), data['long'],

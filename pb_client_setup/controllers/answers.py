@@ -30,6 +30,16 @@ class ClientAnswers(http.Controller):
 
     def _pack_labels(self):
         return {
+            'payScheme': request.env._('Pay scheme'),
+            'taxMonth': request.env._('First month of the tax year'),
+            'dayBasis': request.env._('How to count working days'),
+            'fixedDays': request.env._('Days per month'),
+            'month': request.env._('Month'),
+            'closeDate': request.env._('Closing date'),
+            'payday': request.env._('Payday'),
+            'reminders': request.env._('Days before closing'),
+            'reminderHelp': request.env._('For reminders, enter days separated by commas. For example, 5, 2, 0 means five days before, two days before and on the closing date.'),
+            'closed': request.env._('Closed'),
             'shift': request.env._('Shift'),
             'breakTotal': request.env._('Total unpaid minutes'),
             'name': request.env._('Name'),

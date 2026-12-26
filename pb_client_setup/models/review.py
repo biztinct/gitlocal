@@ -152,12 +152,14 @@ class Review(models.Model):
                    'PY-13', 'PY-14', 'PY-15', 'PY-29', 'NS-12', 'OP-20', 'OP-21', 'OP-22'):
             try:
                 if 'hr.formula.config' in self.env:
-                    domain = [('company_id', '=', self.env.company.id), ('state', '!=', 'archived')]
+                    domain = [('company_id', '=', self.env.company.id), ('state', '!=', 'archived'),
+                              ('parent_branch_id', '=', False)]
                     if key == 'PY-29':
                         domain.append(('cycle_type', '=', 'full_final'))
                     if key in ('PY-06', 'PY-07', 'PY-08', 'PY-09', 'OP-21') and 'pb.formula.blueprint' in self.env:
                         drafts = self.env['pb.formula.blueprint'].search([
-                            ('company_id', '=', self.env.company.id), ('config_id.state', '=', 'draft')], limit=2)
+                            ('company_id', '=', self.env.company.id), ('config_id.state', '=', 'draft'),
+                            ('config_id.parent_branch_id', '=', False)], limit=2)
                         if len(drafts) == 1:
                             action = 'pb_blueprint.action_pb_blueprint'
                             context = dict(config_id=drafts.config_id.id, mode='edit', step='test' if key == 'OP-21' else 'rules')

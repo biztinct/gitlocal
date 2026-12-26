@@ -1253,13 +1253,6 @@ msgstr "Yêu cầu tăng ca"
 #. module: pb_hr_flow
 #. odoo-javascript
 #: code:addons/pb_hr_flow/static/src/js/hr_flow_hover.js:0
-#: code:addons/pb_hr_flow/static/src/js/hr_flow_hover.js:126
-msgid "Requests, ceilings and rate rules"
-msgstr "Yêu cầu, mức trần và quy định về giá"
-
-#. module: pb_hr_flow
-#. odoo-javascript
-#: code:addons/pb_hr_flow/static/src/js/hr_flow_hover.js:0
 #: code:addons/pb_hr_flow/static/src/js/hr_flow_hover.js:89
 msgid "Retro Adjustments"
 msgstr "Điều chỉnh hồi tố"
@@ -1604,3 +1597,9 @@ msgstr "Phạm vi cho từng cấp độ của từng công việc"
 #: code:addons/pb_hr_flow/static/src/js/hr_flow_hover.js:0
 msgid "What hiring, raises and overtime cost"
 msgstr "Chi phí tuyển dụng, tăng lương và làm thêm giờ là gì"
+
+#. module: pb_hr_flow
+#. odoo-javascript
+#: code:addons/pb_hr_flow/static/src/js/hr_flow_hover.js:0
+msgid "Requests, overtime limits and rate rules"
+msgstr "Đơn đăng ký, giới hạn làm thêm giờ và quy tắc tính lương"

@@ -66,3 +66,30 @@ class TestPaycalMonths(TransactionCase):
             with self.assertRaisesRegex(UserError, 'pay run'):
                 self.service.remove_month(ident)
         self.assertTrue(self.service.remove_month(ids[-1]))
+
+    def test_remove_month_distinguishes_foreign_and_unassigned_runs(self):
+        ids = self.service.build_year(15, 25, '2046-01-01', months=4)['ids']
+        for index, ident in enumerate(ids, start=1):
+            cal = self.calendar.browse(ident)
+            company = self.other if index == 1 else self.company
+            run = self.env['hr.payslip.run'].with_company(company).create(dict(
+                name='Monthly run', date_start=cal.month, date_end=cal.pay_date))
+            if index in (1, 2):
+                employee = self.env['hr.employee'].with_company(company).create(dict(name='Pay test', company_id=company.id))
+                slip = self.env['hr.payslip'].with_company(company).create(dict(
+                    name='Monthly pay', payslip_run_id=run.id, employee_id=employee.id, company_id=company.id,
+                    date_from=cal.month, date_to=cal.pay_date))
+                if index == 2:
+                    slip.company_id = False
+                    self.assertFalse(slip.company_id)
+            elif index == 3:
+                run.with_context(pb_reject_note='Duplicate run').action_payslip_run_cancel()
+                self.assertEqual(run.state, 'cancel')
+            else:
+                run.active = False
+            if index == 1:
+                self.assertTrue(self.service.remove_month(ident))
+            else:
+                with self.assertRaisesRegex(UserError, 'pay run'):
+                    self.service.remove_month(ident)
+                self.assertTrue(cal.exists())

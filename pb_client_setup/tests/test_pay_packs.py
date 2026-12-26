@@ -570,12 +570,18 @@ class TestPayPacks(TimePackCase, TransactionCase):
             self.env.ref('pb_client_setup.q_py_10').update_field_translations('detail', {lang: 'Local instructions'})
         action = self.env.ref('pb_client_setup.action_review')
         action.update_field_translations('name', {'vi_VN': 'Đưa vào hệ thống', 'id_ID': 'Terapkan ke sistem'})
-        for version in ('19.0.15.0.0', '19.0.15.1.1'):
+        for lang, start in [('vi_VN', 'Đội Singapore'), ('id_ID', 'Tim Singapura')]:
+            self.assertTrue(stock['q_py_19']['example'][lang][0].startswith(start))
+        for version in ('19.0.15.1.0', '19.0.15.0.0', '19.0.15.1.1'):
             path = Path(__file__).parents[1] / 'migrations' / version / 'post-migrate.py'
             spec = spec_from_file_location('pay_wording', path)
             migration = module_from_spec(spec)
             spec.loader.exec_module(migration)
-            for attempt in range(2):
+            for attempt in range(3):
+                if attempt == 1:
+                    for lang in ('vi_VN', 'id_ID'):
+                        self.env.ref('pb_client_setup.q_py_19').update_field_translations(
+                            'example', {lang: stock['q_py_19']['example'][lang][1]})
                 migration.migrate(self.env.cr, '19.0.14.3.7')
                 for lang in ('vi_VN', 'id_ID'):
                     custom = self.env.ref('pb_client_setup.q_py_10').with_context(lang=lang)
@@ -724,3 +730,115 @@ class TestPayPacks(TimePackCase, TransactionCase):
         self.assertEqual(next(row['kind'] for row in self.service.review_settings()['rows']
                               if row['id'] == result.id), 'updated')
         self.assertIn('15', str(self.client._document(plan, contact)['lines']))
+
+    def test_payday_rolls_with_next_month_holidays_and_keeps_relative_closing(self):
+        pack = self.pay_table('py_04')
+        config = self.scheme().config_id
+        self.submit(self.pack('py_02'), dict(rule='fixed', day=15))
+        studio = self.service.env['pb.blueprint.studio']
+
+        def calendar(service, scheme, year, month):
+            holidays = {date(2027, 4, 15)} if month == 4 else set()
+            return set(range(5)), holidays, 'Weekdays', True
+
+        with patch.object(type(studio), '_company_calendar', calendar):
+            rows = pack.suggestions(self.company, config.id, '2027-01-01')
+            self.assertEqual(len(rows), 12)
+            self.assertEqual(pack.clean(dict(rows=rows))['rows'], rows)
+            self.assertEqual(rows[2]['pay_date'], '2027-04-14')
+            self.assertEqual(rows[-1]['pay_date'], '2028-01-14')
+            self.assertIn('closing rule', pack.client_steps(dict(rows=rows))[-1]['hint'])
+            for rule, day, cutoff in [('fixed', 5, 'fixed'), ('fixed', 25, 'last_working'),
+                                      ('second_last_working', 28, 'last_working'), ('fixed', 20, 'fixed')]:
+                prefs = dict(payday_rule=rule, payday_day=day, cutoff_rule=cutoff, cutoff_day=20,
+                             cutoff_days_before=0)
+                with patch.object(pack, '_rules', return_value=prefs):
+                    proposed = pack.suggestions(self.company, config.id, '2027-01-01')
+                    self.assertEqual(pack.clean(dict(rows=proposed))['rows'], proposed)
+                    self.assertTrue(proposed[0]['pay_date'].startswith('2027-02'))
+            self.submit(self.pack('py_03'), dict(rule='before_payday', days_before=0, late_inputs='next_cycle'))
+            same = pack.suggestions(self.company, config.id, '2027-01-01', 1)[0]
+            self.assertEqual(same['cutoff_date'], same['pay_date'])
+        for field, value in [('pay_date', '2072-01-22'), ('cutoff_date', '2020-01-22'), ('month', '9999-12-01')]:
+            with self.assertRaises(UserError) as caught:
+                pack.clean(dict(rows=[dict(rows[0], **{field: value})]))
+            self.assertEqual(caught.exception.time_box['field'], field)
+        with self.assertRaisesRegex(UserError, '24 months'):
+            pack.clean(dict(rows=rows * 3))
+
+    def test_closed_earlier_payday_and_other_scheme_calendar(self):
+        pack = self.pay_table('py_04')
+        first = self.scheme()
+        answer = self.submit(self.pack('py_02'), dict(rule='fixed', day=15))
+        self.assertTrue(self.change(answer)['can_undo'])
+        self.activate(first.config_id)
+        second = self.scheme('IN')
+        studio = self.service.env['pb.blueprint.studio']
+        self.assertTrue(studio.bp_calendar_save(second.config_id.id, revision=second.revision,
+            calendar=dict(payday_rule='fixed', payday_day=26, cutoff_rule='fixed', cutoff_day=20))['ok'])
+        with patch.object(type(studio), '_company_calendar', return_value=(set(range(7)), set(), 'Every day', True)):
+            for scheme, expected in [(first, '2027-04-15'), (second, '2027-03-26')]:
+                self.assertEqual(pack.suggestions(self.company, scheme.config_id.id, '2027-03-01', 1)[0]['pay_date'], expected)
+        service = pack.service(self.company)
+        ident = service.build_year(20, 25, '2027-03-01', months=1)['ids'][0]
+        service.save_month(ident, {'pay_date': '2027-03-15'})
+        service.set_state(ident, 'closed')
+        rows = pack.suggestions(self.company, second.config_id.id, '2027-03-01', 1)
+        value = dict(scheme_id=second.config_id.id, rows=rows)
+        self.assertEqual(pack.clean(value), value)
+        self.assertEqual(pack.client_steps(value)[-1]['choices']['closed'], {'2027-03-01': rows[0]})
+        with self.assertRaisesRegex(UserError, 'closed'):
+            pack.clean(dict(value, rows=[dict(rows[0], pay_date='2027-03-21')]))
+
+    def test_branch_does_not_add_questions_or_prevent_undo(self):
+        tax, normal, dates = (self.pay_table(key) for key in ('py_19', 'at_06', 'py_04'))
+        main = self.scheme()
+        self.enable_days(main.config_id)
+        answer = self.submit(tax, dict(rows=[dict(scheme_id=main.config_id.id, month='4')]))
+        self.assertTrue(self.change(answer)['can_undo'])
+        branch = tax.service(self.company).branch_create(main.config_id.id, 'Working copy')
+        self.assertTrue(branch['ok'], branch)
+        copy = self.service.env['hr.formula.config'].browse(branch['branch_id'])
+        for state in ('open', 'merged'):
+            if state == 'merged':
+                copy.write({'branch_state': state})
+            for pack in (tax, normal, dates):
+                self.assertEqual(pack._schemes(self.company), main.config_id)
+            self.assertEqual(dates.steps({})[0]['id'], 'rows')
+            for key in ('py_02', 'py_03'):
+                self.assertEqual(self.pack(key)._schemes(self.company), main)
+            self.assertTrue(next(row for row in self.service.review_settings()['rows'] if row['id'] == answer.id)['can_undo'])
+        self.change(answer, 'undo')
+        self.assertEqual(main.config_id.tax_year_start_month, '1')
+
+    def test_live_tax_year_both_warnings_and_manual_rights(self):
+        tax, normal, dates = (self.pay_table(key) for key in ('py_19', 'at_06', 'py_04'))
+        scheme = self.scheme().config_id
+        self.enable_days(scheme)
+        self.submit(self.pack('py_02'), dict(rule='fixed', day=25))
+        self.activate(scheme)
+        value = dict(rows=[dict(scheme_id=scheme.id, month='4')])
+        with patch.object(type(scheme), '_pb_tax_year_change_warning', return_value='Finished payslips'):
+            warning = tax.confirmation(value, self.company)[0]['message']
+            self.assertIn('in use', warning)
+            self.assertIn('Finished payslips', warning)
+        answer = self.submit(tax, value)
+        self.assertTrue(self.change(answer, omit='scheme_%s' % scheme.id)['save_failed'])
+        self.assertTrue(self.change(answer)['can_undo'])
+        self.assertEqual(scheme.tax_year_start_month, '4')
+        self.change(answer, 'undo')
+        excluded = self.scheme('IN').config_id
+        self.assertIn(excluded.name, normal.steps({})[0]['hint'])
+        days = self.submit(normal, dict(rows=[dict(scheme_id=scheme.id, standard_day_basis='fixed', fixed_standard_days=23)]))
+        months = self.submit(dates, dict(scheme_id=scheme.id, rows=dates.suggestions(self.company, scheme.id, '2047-01-01', 1)))
+        user = self.env['res.users'].with_context(no_reset_password=True).create(dict(
+            name='Settings reviewer', login='pay-table-reviewer@example.invalid', company_id=self.company.id,
+            company_ids=[Command.set(self.company.ids)], group_ids=[Command.set(self.env.ref('base.group_system').ids)]))
+        restricted = self.service.with_user(user).with_context(allowed_company_ids=self.company.ids)
+        for item in (days, months):
+            review = restricted.review_settings()
+            row = next(line for line in review['rows'] if line['id'] == item.id)
+            self.assertTrue(row['read_only'] and row['blocked'])
+            with self.assertRaises(UserError):
+                restricted.change_review(review['token'], 'apply', item.id)
+        self.assertFalse(dates.target_ids(self.company, months.value))

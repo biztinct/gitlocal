@@ -123,7 +123,7 @@ const tertiaryData = {
             { label: _t('Time'), icon: 'fa-clock-o', desc: _t('Timeline, exceptions and timecards'), disabled: false, route: 'wf-timecards' },
             { label: _t('Schedule'), icon: 'fa-calendar', desc: _t('Weekly shift roster'), disabled: false, route: 'wf-shift-roster' },
             { label: _t('Payroll Report'), icon: 'fa-bar-chart', desc: _t('Employee pay run comparison'), disabled: false, route: 'wf-payroll-report' },
-            { label: _t('Overtime Desk'), icon: 'fa-balance-scale', desc: _t('Requests, ceilings and rate rules'), disabled: false, route: 'wf-overtime-rules' },
+            { label: _t('Overtime Desk'), icon: 'fa-balance-scale', desc: _t('Requests, overtime limits and rate rules'), disabled: false, route: 'wf-overtime-rules' },
             { label: _t('Shift Templates'), icon: 'fa-clone', desc: _t('Reusable shift patterns'), disabled: false, route: 'wf-shift-templates' },
             { label: _t('Leave Dashboard'), icon: 'fa-leaf', desc: _t('Leave overview'), disabled: false, route: 'leaves-dashboard' },
         ],

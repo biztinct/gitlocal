@@ -125,7 +125,7 @@ class PayClosingDay(SchemeCalendar):
         return [dict(code='team_date', message=_('This is a date for your team. It does not lock payroll.'))]
 
     def example(self, payload, company, inputs):
-        from odoo.addons.pb_blueprint.models.payday import cutoff_for, payday_for
+        from .pay_rows import month_preview
         value = self.clean(payload)
         reason = self.blocked(company)
         if reason:
@@ -135,12 +135,11 @@ class PayClosingDay(SchemeCalendar):
         prefs = studio._calendar_prefs(scheme)[0]
         today = fields.Date.context_today(studio)
         month = max(today, scheme.effective_from or today)
-        workdays, holidays = studio._company_calendar(scheme.config_id, month.year, month.month)[:2]
-        period = month.year, month.month, workdays, holidays
-        payday = payday_for(prefs['payday_rule'], prefs['payday_day'], *period)[0]
-        closing = cutoff_for(value['rule'], value.get('day'), value.get('days_before'), payday, *period)
-        if not closing or not payday:
+        prefs.update({self.calendar_fields[key]: item for key, item in value.items()})
+        preview = month_preview(studio, scheme.config_id, scheme, prefs, month.strftime('%Y-%m'))
+        if not preview:
             return _('Check the working days in the company calendar.')
+        payday, closing = preview['date'], preview['cutoff']['date']
         return _('With the current payday of %(pay)s, changes close on %(close)s.',
                  pay=_date_text(self.env, payday), close=_date_text(self.env, closing))
 
@@ -255,10 +254,10 @@ class OtherNameAccount(CompanyValues):
         return self.review_access(company)
 
     def choices(self, company):
-        if self.model not in self.env:
-            return {}
-        from odoo.addons.pb_pay_delivery.models.other_name import POLICY
         labels = dict(leave_out=_('Leave out of the bank file'), pay=_('Pay by file'))
+        if self.model not in self.env:
+            return labels
+        from odoo.addons.pb_pay_delivery.models.other_name import POLICY
         return {key: labels.get(key, self.env._(label)) for key, label in POLICY}
 
     def sheet_choices(self):

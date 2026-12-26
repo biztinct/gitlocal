@@ -15354,6 +15354,7 @@ msgstr "Các bước duyệt trước đây"
 #. odoo-python
 #: code:addons/pb_client_setup/models/past.py:0
 #: code:addons/pb_client_setup/models/pay_rows.py:0
+#: code:addons/pb_client_setup/controllers/answers.py:0
 msgid "Month"
 msgstr "Tháng"
 
@@ -16636,6 +16637,7 @@ msgstr "Trả lương cho số phút đi muộn và lưu lại việc đi muộn
 #. odoo-python
 #: code:addons/pb_client_setup/models/packs.py:0
 #: code:addons/pb_client_setup/models/pay_rows.py:0
+#: code:addons/pb_client_setup/controllers/answers.py:0
 msgid "Payday"
 msgstr "Ngày trả lương"
 
@@ -23055,6 +23057,7 @@ msgstr "Thay đổi có hiệu lực ngay khi bạn lưu."
 #. odoo-python
 #: code:addons/pb_client_setup/models/review.py:0
 #: code:addons/pb_client_setup/models/pay_rows.py:0
+#: code:addons/pb_client_setup/controllers/answers.py:0
 msgid "Pay scheme"
 msgstr "Chế độ lương"
 
@@ -24893,12 +24896,6 @@ msgstr "Dùng ngày của chế độ lương nào?"
 #. module: pb_client_setup
 #. odoo-python
 #: code:addons/pb_client_setup/models/pay_rows.py:0
-msgid "We will ask this when a pay scheme uses application records."
-msgstr "Chúng tôi sẽ hỏi khi có chế độ lương dùng dữ liệu từ ứng dụng."
-
-#. module: pb_client_setup
-#. odoo-python
-#: code:addons/pb_client_setup/models/pay_rows.py:0
 msgid "Choose between 1 and 24 months."
 msgstr "Chọn từ 1 đến 24 tháng."
 
@@ -25051,6 +25048,7 @@ msgstr "Tháng này đã chốt. Giữ nguyên các ngày và lịch nhắc."
 #. module: pb_client_setup
 #. odoo-python
 #: code:addons/pb_client_setup/models/pay_rows.py:0
+#: code:addons/pb_client_setup/controllers/answers.py:0
 msgid "Closing date"
 msgstr "Ngày chốt"
 
@@ -25102,3 +25100,87 @@ msgstr "Bạn không thể hoàn tác thay đổi này vì chế độ lương �
 #: models/packs.py
 msgid "You cannot undo this change because the saved pay scheme has payslips."
 msgstr "Bạn không thể hoàn tác thay đổi này vì chế độ lương đã lưu đã có phiếu lương."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/controllers/answers.py:0
+msgid "First month of the tax year"
+msgstr "Tháng đầu tiên của năm tính thuế"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/controllers/answers.py:0
+msgid "How to count working days"
+msgstr "Cách tính số ngày làm việc"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/controllers/answers.py:0
+msgid "Days per month"
+msgstr "Số ngày mỗi tháng"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/controllers/answers.py:0
+msgid "Days before closing"
+msgstr "Số ngày trước ngày chốt"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/controllers/answers.py:0
+msgid "For reminders, enter days separated by commas. For example, 5, 2, 0 means five days before, two days before and on the closing date."
+msgstr "Để đặt lời nhắc, hãy nhập số ngày, cách nhau bằng dấu phẩy. Ví dụ, 5, 2, 0 nghĩa là nhắc trước ngày chốt năm ngày, hai ngày và vào ngày chốt."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/controllers/answers.py:0
+msgid "Closed"
+msgstr "Đã chốt"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/pay_rows.py:0
+msgid "We will ask this when a pay scheme uses staff requests, such as leave requests, to work out pay."
+msgstr "Chúng tôi sẽ hỏi khi có chế độ lương dùng đơn của nhân viên, chẳng hạn như đơn xin nghỉ phép, để tính lương."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/pay_rows.py:0
+msgid "We left out %(names)s because these schemes do not use staff requests to work out pay."
+msgstr "Chúng tôi đã bỏ qua %(names)s vì các chế độ này không dùng đơn của nhân viên để tính lương."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/pay_rows.py:0
+msgid "Choose a month from 2000 to 2200."
+msgstr "Chọn một tháng từ năm 2000 đến năm 2200."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/pay_rows.py:0
+msgid "Until you answer the closing day question, we use the pay scheme’s closing rule."
+msgstr "Trước khi bạn trả lời câu hỏi về ngày chốt, chúng tôi dùng quy tắc chốt của chế độ lương."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/pay_rows.py:0
+msgid "%(month)s pay closes on %(close)s and is paid on %(pay)s."
+msgstr "Lương %(month)s được chốt vào %(close)s và trả vào %(pay)s."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/pay_rows.py:0
+msgid "Choose a closing date in this month or up to 62 days before it starts."
+msgstr "Chọn ngày chốt trong tháng này hoặc tối đa 62 ngày trước đầu tháng."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/pay_rows.py:0
+msgid "Choose a payday in this month, the previous month or the following month."
+msgstr "Chọn ngày trả lương trong tháng này, tháng trước hoặc tháng sau."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/pay_rows.py:0
+msgid "A fixed number of days"
+msgstr "Số ngày cố định"

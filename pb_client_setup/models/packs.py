@@ -461,7 +461,7 @@ class SchemeCalendar(SchemeHistory, TimeChecks, Pack):
 
     def _has_scheme(self, company):
         return 'hr.formula.config' in self.env and self.env['hr.formula.config'].sudo().with_context(
-            active_test=False).search_count([('company_id', '=', company.id)], limit=1)
+            active_test=False).search_count([('company_id', '=', company.id), ('parent_branch_id', '=', False)], limit=1)
 
     def later(self, company):
         if not self._has_scheme(company):
@@ -475,7 +475,7 @@ class SchemeCalendar(SchemeHistory, TimeChecks, Pack):
         return [dict(id=scheme.config_id.id, name=scheme.config_id.name, blueprint=scheme.id)]
 
     def _schemes(self, company):
-        domain = [('company_id', '=', company.id)]
+        domain = [('company_id', '=', company.id), ('config_id.parent_branch_id', '=', False)]
         if self.saved_records is None:
             domain.append(('config_id.state', '=', 'draft'))
         else:
@@ -513,7 +513,7 @@ class SchemeCalendar(SchemeHistory, TimeChecks, Pack):
         if len(schemes) > 1 or (self.saved_records is not None and
                 self.env['pb.formula.blueprint'].sudo().search_count([
                     ('company_id', '=', company.id), ('config_id.state', '=', 'draft'),
-                    ('id', '!=', schemes.id)], limit=1)):
+                    ('config_id.parent_branch_id', '=', False), ('id', '!=', schemes.id)], limit=1)):
             return self._blocked_at(_('There is more than one draft pay scheme. Keep just one draft.'))
         if self.env[self.model].sudo()._has_payslips(schemes.config_id):
             if self.saved_records is not None:
