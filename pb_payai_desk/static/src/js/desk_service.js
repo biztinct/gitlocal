@@ -7,6 +7,7 @@ import { user } from "@web/core/user";
 import { RT, reduced } from "@pb_learn/engine/runtime";
 import { DeskCase } from "./desk_case";
 import { DeskRows } from "./desk_rows";
+import { settleLayers } from "./desk_layers";
 import { takePictures } from "./desk_pictures";
 import { openTicketForm, openTickets, screenPath, ticketRights } from "./desk_ticket";
 import { say } from "./desk_words";
@@ -67,7 +68,9 @@ export const payaiDeskService = {
         });
         const state = desk.state;
         const rows = new DeskRows({
-            root: () => document.querySelector(".o_action_manager"),
+            // Drawers opened by another screen live in the overlay container.
+            roots: () => [document.querySelector(".o_action_manager"), document.querySelector(".o-overlay-container")],
+            settled: () => layers(),
             asks: (model) => desk.asks(model),
             press: (model, id, row) => desk.look(model, id, row),
             spot: (model, ids) => call(() => (pageLang() === "vi" ? "vi_VN" : serverLang()))("rpc_spot", [model, ids]),
@@ -75,6 +78,14 @@ export const payaiDeskService = {
             picked: () => (state.case ? `${state.case.model}:${state.case.resId}` : ""),
             looking: () => state.looking,
         });
+        /** PayAI above the drawer it is asked about (desk_layers.js). `helper`: is
+         *  PayAI open? Its host says so (desk_coach.js). */
+        let helper = false;
+        const layers = () => settleLayers({ on: state.on, helper });
+        desk.helperIs = (open) => {
+            helper = open;
+            layers();
+        };
         // Another screen: what the tip said was about the last one.
         env.bus.addEventListener("ACTION_MANAGER:UI-UPDATED", () => {
             if (state.hint === "hintNone") {
@@ -86,7 +97,8 @@ export const payaiDeskService = {
         });
         const follow = () => {
             document.body.classList.toggle("pdesk-on", state.on);
-            return state.on ? rows.start() : rows.stop();
+            state.on ? rows.start() : rows.stop();
+            layers();
         };
 
         // The rows follow the switch and the case; the watcher follows the page.

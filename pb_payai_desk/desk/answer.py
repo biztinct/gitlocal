@@ -59,13 +59,15 @@ def ready_made(findings, question):
                  if f['verdict']['question'].strip().casefold() == asked), None)
 
 
-def without_ai(findings, question):
+def without_ai(findings, question, guess=True):
     """A ready-made question names its own finding. Otherwise the only problem
-    there is, when there is exactly one."""
+    there is, when there is exactly one and the subject allows it (``guess``)."""
     rows = verdicts(findings)
     same = [f for f in rows if f['verdict']['question'].casefold() == question.casefold()]
     problems = [f for f in rows if f['verdict']['problem']]
-    return same[0] if same else problems[0] if len(problems) == 1 else None
+    if same or not guess:
+        return same[0] if same else None
+    return problems[0] if len(problems) == 1 else None
 
 
 def _facts(finding):

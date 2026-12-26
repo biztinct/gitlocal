@@ -11,7 +11,7 @@
           <div style="text-align:center"><button class="pbim-btn ghost" t-on-click="back"><t t-out="ic('back',15)"/> Back to Contracts</button></div></div>
       </div>
 
-      <div t-else="" class="pbim-wrap ppl-d-wrap">
+      <div t-else="" class="pbim-wrap ppl-d-wrap" data-desk-whole="page">
 
         <div class="ppl-d-top">
           <button class="pbim-btn ghost" t-on-click="back"><t t-out="ic('back',15)"/> Contracts</button>
@@ -21,7 +21,7 @@
         </div>
 
         <!-- hero -->
-        <div class="pbim-hero ppl-d-hero">
+        <div class="pbim-hero ppl-d-hero" data-desk-model="hr.contract" t-att-data-desk-id="d.id">
           <div class="pbim-hero-av ppl-d-av" t-attf-style="background-image:url({{ d.avatar }})"><span t-if="!d.avatar" t-esc="initials()"/></div>
           <div class="pbim-hero-id">
             <div class="nm" t-esc="d.employee"/>
@@ -32,7 +32,7 @@
               <span t-if="d.date_start" class="pbim-chip"><t t-out="ic('calendar',13)"/> <t t-esc="d.date_start"/> → <t t-esc="d.date_end or 'indefinite'"/></span>
             </div>
           </div>
-          <div class="ppl-d-state">
+          <div class="ppl-d-state" data-desk-slot="1">
             <span t-attf-class="pbim-badge {{ cCls(d.state) }}"><span class="d"/><t t-esc="d.state_label"/></span>
           </div>
         </div>

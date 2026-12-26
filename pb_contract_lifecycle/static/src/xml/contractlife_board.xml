@@ -147,6 +147,7 @@
           <div t-if="state.rows.length" class="ctl-grid" data-coach="cl-list">
             <div t-foreach="state.rows" t-as="row" t-key="row.id"
                  class="pbim-panel ctl-card"
+                 data-desk-model="hr.contract" t-att-data-desk-id="row.id"
                  t-att-class="{ 'is-urgent': row.urgent,
                                 'is-lapsed': row.review_state === 'lapsed',
                                 'is-open-ended': row.open_ended }">
@@ -300,8 +301,9 @@
            THE DECISION DRAWER: one contract, whole.
            ================================================================== -->
       <div t-if="state.drawer" class="ctl-scrim" t-on-click="closeDrawer">
-        <div class="ctl-drawer" data-coach="cl-drawer" t-on-click.stop="">
-          <div class="ctl-drawer-head">
+        <div class="ctl-drawer" data-desk-whole="drawer" data-coach="cl-drawer" t-on-click.stop="">
+          <div class="ctl-drawer-head" data-desk-slot="1"
+               data-desk-model="hr.contract" t-att-data-desk-id="state.drawer.row.id">
             <img t-if="state.drawer.row.avatar" class="ctl-av ctl-av--lg"
                  t-att-src="state.drawer.row.avatar"
                  t-att-alt="state.drawer.row.employee"/>

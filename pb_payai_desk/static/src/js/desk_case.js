@@ -49,7 +49,7 @@ export function readAnswer(got) {
  *   learn     (method, args) -> promise, on `learn.intent`: the written lessons
  *   lang      () -> the drawer's language
  *   store     {get(key), set(key, value)} — this person's own browser memory
- *   take      (el) -> promise of [{key, blob}]
+ *   take      (el) -> promise of [{key, blob, small}]; `small` is what the card shows of the record, if anything
  *   path      () -> [menu words] of the screen on show
  *   words     (key) -> text, for the labels that travel with a ticket
  *   rights, openForm      the Helpdesk (desk_ticket.js)
@@ -207,7 +207,7 @@ export class DeskCase {
             this.pictures = pictures;
             this.path = path;
             const row = pictures.find((p) => p.key === "picRecord");
-            card.picture = row ? this.deps.links.make(row.blob) : "";
+            card.picture = row && row.small ? this.deps.links.make(row.small) : "";
             this.shown = card;
             this.state.case = { id: got.case_id, model, resId, title: card.title, ticket: ticketNo(got.ticket_ref) };
         } else if (got && REFUSED.includes(got.state)) {
@@ -484,13 +484,7 @@ export class DeskCase {
         const lines = Array.isArray(seen.lines) ? seen.lines : [];
         const talk = [];
         const told = this.deps.words("onlyThis");
-        const said = [];
-        const add = (question, answer) => {
-            talk.push({ who: "user", text: question }, { who: "payai", text: answer });
-            if (answer && answer !== told) {
-                said.push(answer);
-            }
-        };
+        const add = (question, answer) => talk.push({ who: "user", text: question }, { who: "payai", text: answer });
         // The server's lines have no words for a question that was not about the
         // record: the sentence the person saw is put back in its place.
         const refused = this.refused.slice();
@@ -503,13 +497,15 @@ export class DeskCase {
             add(text(got.question), at < 0 ? text(got.headline) : told);
         }
         refused.forEach((question) => add(question, told));
+        const last = lines[lines.length - 1];
         return {
             text: text(seen.question) || this._lastQuestion(caseId) || this.refused[0] || "",
             payai: {
                 case_id: caseId,
                 record: text((seen.subject || {}).title),
-                // A real answer about the record says more than the quiet sentence.
-                found: said.pop() || (this.refused.length ? told : ""),
+                // The ticket is about the last question. When that one was not about the
+                // record, nothing was found for it: an earlier answer is not its answer.
+                found: last && last.state !== "other" ? text(last.headline) : "",
                 tried: [],
                 conversation: talk.filter((line) => line.text),
             },

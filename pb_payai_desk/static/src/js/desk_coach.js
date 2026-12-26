@@ -8,13 +8,14 @@
  * Both streams draw them: PayAI's chat, and the drawer's own for people without
  * it (C3).
  */
-import { useState } from "@odoo/owl";
+import { useEffect, useState } from "@odoo/owl";
 import { patch } from "@web/core/utils/patch";
 import { useBus, useService } from "@web/core/utils/hooks";
 import { RT, esc } from "@pb_learn/engine/runtime";
 import { COACH_ACTIONS, CoachHost } from "@pb_learn/coach/coach";
 import { DeskBar } from "./desk_switch";
 import { deskCardHTML } from "./desk_cards";
+import { DRAWER } from "./desk_rows";
 import { everydayKey, everydayTarget, everydayWalk, judge } from "./desk_guard";
 import { WORDS, say } from "./desk_words";
 
@@ -28,6 +29,8 @@ patch(CoachHost.prototype, {
         this.desk = useService("payai_desk");
         this.deskState = useState(this.desk.state);
         this.desk.view = { show: (card) => this.openHelper({ card: "desk", cardOpts: { id: card.id } }) };
+        // Open or shut: a record's drawer may lie above PayAI (desk_layers.js).
+        useEffect((open) => { this.desk.helperIs(open); }, () => [Boolean(this.state.open)]);
         // The line above the box offers the record of the open form: look again
         // when the screen has settled. Only while there is somebody to see it.
         useBus(this.env.bus, "ACTION_MANAGER:UI-UPDATED", () => {
@@ -167,8 +170,10 @@ patch(CoachHost.prototype, {
             if (now && now !== document.body && !now.closest(".lrn-drawer")) {
                 return;                     // the person is already somewhere else
             }
+            // The same record may be a card and, on top of it, a drawer.
             const row = `[data-desk-model="${used.model}"][data-desk-id="${Number(used.resId)}"] .pdesk-btn`;
-            const back = document.querySelector(row) || document.querySelector(".pdesk-pill");
+            const back = document.querySelector(`${DRAWER} ${row}`) || document.querySelector(`${DRAWER} .pdesk-btn`)
+                || document.querySelector(row) || document.querySelector(".pdesk-pill");
             if (back) {
                 back.focus();
             }

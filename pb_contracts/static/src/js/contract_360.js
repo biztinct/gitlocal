@@ -506,7 +506,12 @@ export class Contract360Drawer extends Component {
         // underneath it — and it is exactly why `onKey` has to stand aside for
         // an open editor: a capture listener on window runs BEFORE the child's
         // own handler, so the child's `stopPropagation` cannot reach it.
-        useExternalListener(window, "keydown", (ev) => this.onKey(ev), { capture: true });
+        useExternalListener(window, "keydown", (ev) => {
+            // PayAI is open on top of this drawer (its Desk says so on its host):
+            // Escape closes PayAI alone. Asked here, before any patched `onKey`.
+            if (ev.key === "Escape" && document.querySelector(".lrn-coachhost[data-desk-over]")) { return; }
+            this.onKey(ev);
+        }, { capture: true });
     }
 
     // ---------------------------------------------------------------- reading

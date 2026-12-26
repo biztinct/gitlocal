@@ -11,7 +11,7 @@
           <div style="text-align:center"><button class="pbim-btn ghost" t-on-click="back"><t t-out="ic('back',15)"/> Back to Employees</button></div></div>
       </div>
 
-      <div t-else="" class="pbim-wrap ppl-d-wrap">
+      <div t-else="" class="pbim-wrap ppl-d-wrap" data-desk-whole="page">
 
         <!-- top bar -->
         <div class="ppl-d-top">
@@ -22,7 +22,7 @@
         </div>
 
         <!-- hero -->
-        <div class="pbim-hero ppl-d-hero">
+        <div class="pbim-hero ppl-d-hero" data-desk-model="hr.employee" t-att-data-desk-id="d.id">
           <div class="pbim-hero-av ppl-d-av" t-attf-style="background-image:url({{ d.avatar }})"><span t-if="!d.avatar" t-esc="d.initials"/></div>
           <div class="pbim-hero-id">
             <div class="nm" t-esc="d.name"/>
@@ -35,7 +35,7 @@
               <span t-if="d.country" class="pbim-chip"><t t-out="ic('briefcase',13)"/> <t t-esc="d.country"/></span>
             </div>
           </div>
-          <div class="ppl-d-state">
+          <div class="ppl-d-state" data-desk-slot="1">
             <span t-attf-class="pbim-badge {{ cCls(d.contract.state) }}"><span class="d"/><t t-esc="d.contract.state_label"/></span>
           </div>
         </div>

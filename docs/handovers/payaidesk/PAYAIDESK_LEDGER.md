@@ -298,3 +298,11 @@ released". Combined risky release pbrel-20261223-193709-30890 at 1b4f45bb3 with 
 six upgrades errors=0, versions verified ×6, sign-in pages 200, 0 server ERROR lines since. Desk is ON by default
 (desk_enabled default True; luna; no hard model; limit 100). Not done: signed-in live walk, real AI, support inbox
 on the server. Left: remove worktrees payaidesk-p2 and payaidesk-p4 (and payaidesk after the owner's first look).
+
+**P7 employees and contracts (26 Dec 2026).** Owner: "Teach PayAI Desk to explain employees and contracts"; D11 chosen on
+a card. Opus (high) built it 08:35–15:09. Orchestrator read `checks_people.py` in full: E1–E6 present. New Opus (high)
+check (P7_CHECK.md): FIX FIRST, B1 + S1–S7, no private value leaked. Fix round 1 sent to the same builder 15:43 with
+decisions for each item. Then: short re-check by a new agent, Sonnet Chrome walk EN + VI, commit, server clone, ask owner.
+Trap: an approval that fails to apply rolls back `block_note`; the reason lives on the request (`approved` + `block_reason`).
+Fix round 1 confirmed by a new checker (P7_CHECK2.md): B1, S1–S7, P1 fixed; new C1 (digits in the block reason) and C2
+(pay change "starts on"). Chrome walk (P7_WALK.md): answers right, layout faults. Fix round 2 sent to the same builder.

@@ -124,15 +124,20 @@ def _own_rights_gate(env, record, ctx):
     return record.has_access('read')
 
 
-def desk_subject(model, title, facts_line, resolve=None, gate=None):
+def desk_subject(model, title, facts_line, resolve=None, gate=None, guess=True, private=None):
     """Register a pointable model.
 
     ``gate(env, record, ctx)`` answers "may this person see it?" (default: the
     ordinary read right). ``resolve(env, record, ctx)`` may name another
     subject, ``(model, id)``, which then has to pass its OWN gate.
+    ``guess``: without the AI, may the ONLY problem there is answer a typed
+    question that names no finding? Right for a narrow subject (an approval).
+    ``private(env, record)``: is the record about the asker themselves, so that what
+    somebody else asked about it is not theirs to read?
     """
     SUBJECTS[model] = {'model': model, 'title': title, 'facts_line': facts_line,
-                       'resolve': resolve, 'gate': gate or _own_rights_gate}
+                       'resolve': resolve, 'gate': gate or _own_rights_gate,
+                       'guess': guess, 'private': private}
 
 
 def desk_check(subject_model, key, label):
@@ -214,6 +219,19 @@ def subject_card(ctx):
     env = ctx.env
     return {'title': subject['title'](env, ctx.record, ctx) or '',
             'facts_line': subject['facts_line'](env, ctx.record, ctx) or ''}
+
+
+def may_guess(ctx):
+    return SUBJECTS[ctx.model]['guess']
+
+
+def is_private(ctx):
+    """True when the record is about the asker, or when that cannot be told."""
+    private = SUBJECTS[ctx.model]['private']
+    try:
+        return bool(private and private(ctx.env, ctx.record))
+    except (AccessError, MissingError):
+        return True
 
 
 # ------------------------------------------------------------------ running
