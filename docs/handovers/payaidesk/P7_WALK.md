@@ -54,3 +54,41 @@ missing logo and favicon on this copy and one component warning, plus the HR-off
 - A leave record row: the standard leave list showed only made-up example rows.
 - Escape on the Lifecycle drawer and at 390; a full Tab order; a real phone; other browsers; a real AI model.
 - Black-out and whole-picture check only for the employee drawer.
+
+## Second walk (26 Dec 2026, after Fix round 2)
+
+**Verdict: FIX FIRST** — one layout fault on phones. The five faults from the first walk are fixed.
+
+`pdesk_p7` (jobs off, mail server off), `pb_payai_desk` upgraded first, 127.0.0.1:8711, Chrome at 1,440, 1,280 and 390. Contract
+Expand was walked on a temporary copy with `pb_form_studio_contracts` installed (copy deleted). No ticket was sent.
+
+### Faults
+| # | Severity | What happens | Numbers |
+|---|---|---|---|
+| M1 | Medium | Probation board at 390: the round button is off the screen on every card. The cards are already too wide with the Desk off; the button sits at their right edge. | screen 390; button at 446–478; card 399 wide in a 278 column (373 with the Desk off); 7 of 7 cards |
+| L1 | Low | Employee drawer at 390: the button pushes the close X down to a second line (contract drawer keeps X on top). | X top 68 with Desk off, 114 with Desk on |
+| L2 | Low | Employee and contract page at 390: the small picture shows the name, but the photo is cut off and the text wraps word by word. | card 278 × 150 |
+| L3 | Low | The small picture for a wide list card (not a drawer or page) is an unreadable thin strip. | 948 px card shown at about 363 px |
+
+### Results
+| Check | Result |
+|---|---|
+| Button over text or control: People (60), Contracts (20, To check 12), Lifecycle (1), Probation (7) at 1,440 and 1,280, docked and not | 0 overlaps; least free space 9 px; no sideways spill |
+| Same at 390 | 0 overlaps on their own cards; **M1** on Probation |
+| Tidiness | One card width and left edge per list (Probation two columns when undocked). Docked, long job lines end in "…" (People). |
+| Desk off | Contracts cards 70 px (docked and not), People 70 px at 390 |
+| Employee and contract drawers, normal and expanded, docked, 1,440 and 1,280 | Left edge 0 or more, right edge at PayAI (1,020 / 860); header buttons and X reachable; nothing cut |
+| Escape | PayAI closes first, drawer stays |
+| Ready question → unrelated typed → ticket | "No clear reason yet." No earlier answer under "found" |
+| Real answer → ticket | Shows "This person has no manager saved." |
+| Card picture: drawers, expanded drawers, pages at 1,440; drawers at 390 | Readable |
+| Vietnamese: one employee, one contract card | No English from this feature |
+| Approvals (60 cards) at 1,440, docked, 390 | 0 overlaps; card and answer work |
+| Console | No script errors. Only 500s for the logo/favicon missing from this copy |
+
+### Seen, not caused by this work
+390: Probation cards wider than the screen; the contract drawer's "History" tab runs past the right edge (also with the Desk off).
+
+### Not tested
+Contract drawer Expand at 390; Lifecycle and Probation drawers; Escape on those; HR-officer sign-in; dark mode; a real phone;
+other browsers; a real AI model; sending a ticket.
