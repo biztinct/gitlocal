@@ -3176,7 +3176,7 @@ msgstr "Báo cáo Bảo hiểm xã hội Việt Nam"
 #: model:ir.model.fields,field_description:pb_hr_payroll_vietnam.field_hr_employee__vietnam_tax_code
 #: model:ir.model.fields,field_description:pb_hr_payroll_vietnam.field_hr_payslip__vietnam_tax_code
 msgid "Vietnam Tax Code"
-msgstr "Vietnam Thuế Mã"
+msgstr "Mã số thuế Việt Nam"
 
 #. module: pb_hr_payroll_vietnam
 #. odoo-python
@@ -3469,3 +3469,8 @@ msgstr "Chọn nguồn bản ghi Nhân viên đã lưu."
 #: code:addons/pb_hr_payroll_vietnam/models/dependent_count_source.py:0
 msgid "Counts all dependent records saved on Employee, including pending verification. Tax eligibility is separate."
 msgstr "Đếm tất cả các hồ sơ phụ thuộc được lưu trên Nhân viên, bao gồm cả việc xác minh đang chờ xử lý. Khả năng hội đủ điều kiện về thuế là riêng biệt."
+
+#. module: pb_hr_payroll_vietnam
+#: model:ir.model.fields,field_description:pb_hr_payroll_vietnam.field_hr_employee__vn_dependent_record_count
+msgid "Dependent records count"
+msgstr "Số hồ sơ người phụ thuộc"

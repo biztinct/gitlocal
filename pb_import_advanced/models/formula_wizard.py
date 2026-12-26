@@ -25,7 +25,7 @@ class PbFormulaWizard(models.AbstractModel):
                       for s in self.env['hr.payroll.structure'].search([], limit=100)]
         default_cfg = config_id or (configs[0]['id'] if configs else False)
         return {
-            'configs': configs, 'structures': structures, 'sources': SOURCES,
+            'configs': configs, 'structures': structures, 'sources': [dict(item, label=self.env._(item['label'])) for item in SOURCES],
             'default_config_id': default_cfg,
         }
 

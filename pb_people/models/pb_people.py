@@ -149,7 +149,7 @@ class PbPeople(models.AbstractModel):
                 dep = g.get('department_id')
                 departments.append({
                     'id': dep[0] if dep else False,
-                    'name': dep[1] if dep else 'Unassigned',
+                    'name': dep[1] if dep else _('Unassigned'),
                     'count': g.get('department_id_count') or g.get('__count') or 0,
                 })
             departments.sort(key=lambda x: -x['count'])
@@ -214,11 +214,11 @@ class PbPeople(models.AbstractModel):
                     'initials': _initials(e.name),
                     'avatar': '/web/image/hr.employee/%s/avatar_128' % e.id,
                     'job': (e.job_title or (e.job_id.name if e.job_id else '') or '—'),
-                    'dept': (e.department_id.name if e.department_id else 'Unassigned'),
+                    'dept': (e.department_id.name if e.department_id else _('Unassigned')),
                     'manager': e.parent_id.name if e.parent_id else '',
                     'email': e.work_email or '',
                     'state': state,
-                    'state_label': STATE_LABEL.get(state, state),
+                    'state_label': self.env._(STATE_LABEL[state]) if state in STATE_LABEL else state,
                     'wage': c.wage if c else 0.0,
                     'date_start': str(c.date_start) if (c and c.date_start) else '',
                     'date_end': str(c.date_end) if (c and c.date_end) else '',
@@ -243,7 +243,7 @@ class PbPeople(models.AbstractModel):
                     'employee': c.employee_id.name if c.employee_id else '—',
                     'employee_id': c.employee_id.id if c.employee_id else False,
                     'state': c.state,
-                    'state_label': STATE_LABEL.get(c.state, c.state),
+                    'state_label': self.env._(STATE_LABEL[c.state]) if c.state in STATE_LABEL else c.state,
                     'wage': c.wage or 0.0,
                     'date_start': str(c.date_start) if c.date_start else '',
                     'date_end': str(c.date_end) if c.date_end else '',
@@ -429,11 +429,11 @@ class PbPeople(models.AbstractModel):
             'initials': _initials(e.name),
             'avatar': '/web/image/hr.employee/%s/avatar_128' % e.id,
             'job': (e.job_title or (e.job_id.name if e.job_id else '') or '—'),
-            'dept': (e.department_id.name if e.department_id else 'Unassigned'),
+            'dept': (e.department_id.name if e.department_id else _('Unassigned')),
             'manager': e.parent_id.name if e.parent_id else '',
             'email': e.work_email or '',
             'state': state,
-            'state_label': STATE_LABEL.get(state, state),
+            'state_label': self.env._(STATE_LABEL[state]) if state in STATE_LABEL else state,
             'wage': c.wage if c else 0.0,
             'date_start': str(c.date_start) if (c and c.date_start) else '',
             'date_end': str(c.date_end) if (c and c.date_end) else '',
@@ -520,7 +520,7 @@ class PbPeople(models.AbstractModel):
                       'cancel': 'expired'}.get(state, 'draft')
         order = ['draft', 'running', 'expired']
         ci = order.index(rail_state) if rail_state in order else 0
-        pipeline = [{'key': s, 'label': s.capitalize(),
+        pipeline = [{'key': s, 'label': self.env._(s.capitalize()),
                      'done': i < ci, 'current': i == ci} for i, s in enumerate(order)]
 
         payslips = self._safe(
@@ -530,7 +530,7 @@ class PbPeople(models.AbstractModel):
             'id': e.id, 'name': e.name or '—', 'initials': _initials(e.name),
             'avatar': '/web/image/hr.employee/%s/avatar_256' % e.id,
             'job': (e.job_title or (e.job_id.name if e.job_id else '') or '—'),
-            'dept': (e.department_id.name if e.department_id else 'Unassigned'),
+            'dept': (e.department_id.name if e.department_id else _('Unassigned')),
             'manager': e.parent_id.name if e.parent_id else '',
             'email': e.work_email or '', 'phone': e.work_phone or e.mobile_phone or '',
             'country': e.country_id.name if e.country_id else '',
@@ -538,7 +538,7 @@ class PbPeople(models.AbstractModel):
             'currency': self._pay_symbol(e),
             'contract': {
                 'id': c.id if c else False,
-                'state': state, 'state_label': STATE_LABEL.get(state, state),
+                'state': state, 'state_label': self.env._(STATE_LABEL[state]) if state in STATE_LABEL else state,
                 'wage': c.wage if c else 0.0,
                 'date_start': str(c.date_start) if (c and c.date_start) else '',
                 'date_end': str(c.date_end) if (c and c.date_end) else '',

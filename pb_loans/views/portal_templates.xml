@@ -59,6 +59,7 @@
   <!-- ============================================================= -->
   <template id="portal_my_loans" name="My loans">
     <t t-call="portal.portal_layout">
+      <t t-set="additional_title">My loans</t>
       <div class="pbme pbl">
         <t t-call="pb_me_portal.ess_hero">
           <t t-set="hero_title">My loans</t>

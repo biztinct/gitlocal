@@ -1152,7 +1152,7 @@ msgstr "Không có OT tràn nào phù hợp với các bộ lọc này."
 #. odoo-javascript
 #: code:addons/pb_hr_workforce/static/src/xml/pb_ot_desk.xml:0
 msgid "No overtime requests are waiting for approval."
-msgstr "Không có yêu cầu làm thêm giờ đang chờ phê duyệt."
+msgstr "Không có yêu cầu tăng ca nào đang chờ duyệt."
 
 #. module: pb_hr_workforce
 #. odoo-javascript
@@ -1354,7 +1354,7 @@ msgstr "Yêu cầu làm thêm giờ"
 #. odoo-javascript
 #: code:addons/pb_hr_workforce/static/src/xml/pb_ot_desk.xml:0
 msgid "Overtime requests"
-msgstr "Yêu cầu làm thêm giờ"
+msgstr "Yêu cầu tăng ca"
 
 #. module: pb_hr_workforce
 #: model_terms:ir.ui.view,arch_db:pb_hr_workforce.view_overtime_config_form
@@ -2624,7 +2624,9 @@ msgstr "Bỏ chọn"
 
 #. module: pb_hr_workforce
 #. odoo-python
+#. odoo-javascript
 #: code:addons/pb_hr_workforce/models/ot_desk.py:0
+#: code:addons/pb_hr_workforce/static/src/xml/pb_ot_desk.xml:0
 msgid "Day worked"
 msgstr "Ngày làm việc"
 
@@ -2776,7 +2778,7 @@ msgstr "Đợt này chưa có phiếu lương"
 #. odoo-javascript
 #: code:addons/pb_hr_workforce/static/src/xml/pb_ot_desk.xml:0
 msgid "No request matches these filters"
-msgstr "Không có yêu cầu nào khớp với các bộ lọc này"
+msgstr "Không có yêu cầu nào phù hợp"
 
 #. module: pb_hr_workforce
 #. odoo-python
@@ -2875,8 +2877,7 @@ msgstr "Người"
 #: code:addons/pb_hr_workforce/static/src/xml/pb_ot_desk.xml:0
 msgid ""
 "Remove a filter above, or go back to the requests waiting for a decision."
-msgstr ""
-"Bỏ bớt một bộ lọc ở trên, hoặc quay lại các yêu cầu đang chờ quyết định."
+msgstr "Bỏ bớt bộ lọc hoặc quay lại các yêu cầu đang chờ duyệt."
 
 #. module: pb_hr_workforce
 #. odoo-javascript
@@ -3027,3 +3028,136 @@ msgstr "Trong mức trần"
 #: code:addons/pb_hr_workforce/static/src/js/payroll_report.js:0
 msgid "payslips"
 msgstr "phiếu lương"
+
+#. module: pb_hr_workforce
+#. odoo-javascript
+#: code:addons/pb_hr_workforce/static/src/js/pb_ot_desk.js:0
+msgid "Daily"
+msgstr "Hằng ngày"
+
+#. module: pb_hr_workforce
+#. odoo-javascript
+#: code:addons/pb_hr_workforce/static/src/js/pb_ot_desk.js:0
+msgid "Weekly"
+msgstr "Hằng tuần"
+
+#. module: pb_hr_workforce
+#. odoo-javascript
+#: code:addons/pb_hr_workforce/static/src/js/pb_ot_desk.js:0
+msgid "Bi-weekly"
+msgstr "Hai tuần một lần"
+
+#. module: pb_hr_workforce
+#. odoo-javascript
+#: code:addons/pb_hr_workforce/static/src/js/pb_ot_desk.js:0
+msgid "Monthly"
+msgstr "Hằng tháng"
+
+#. module: pb_hr_workforce
+#. odoo-javascript
+#: code:addons/pb_hr_workforce/static/src/js/pb_ot_desk.js:0
+msgid "Annual"
+msgstr "Hằng năm"
+
+#. module: pb_hr_workforce
+#. odoo-javascript
+#: code:addons/pb_hr_workforce/static/src/js/pb_ot_desk.js:0
+msgid "Annual (special)"
+msgstr "Hằng năm (đặc biệt)"
+
+#. module: pb_hr_workforce
+#. odoo-javascript
+#: code:addons/pb_hr_workforce/static/src/js/pb_ot_desk.js:0
+msgid "Approved · Check hours"
+msgstr "Đã duyệt · Kiểm tra số giờ"
+
+#. module: pb_hr_workforce
+#. odoo-javascript
+#: code:addons/pb_hr_workforce/static/src/js/pb_ot_desk.js:0
+msgid "Verification"
+msgstr "Xác minh"
+
+#. module: pb_hr_workforce
+#. odoo-javascript
+#: code:addons/pb_hr_workforce/static/src/js/pb_ot_desk.js:0
+msgid "Pay or time off"
+msgstr "Trả lương hoặc nghỉ bù"
+
+#. module: pb_hr_workforce
+#. odoo-python
+#. odoo-javascript
+#: code:addons/pb_hr_workforce/models/ot_desk.py:0
+#: code:addons/pb_hr_workforce/static/src/js/pb_ot_desk.js:0
+msgid "Processed"
+msgstr "Đã xử lý"
+
+#. module: pb_hr_workforce
+#. odoo-python
+#. odoo-javascript
+#: code:addons/pb_hr_workforce/models/ot_desk.py:0
+#: code:addons/pb_hr_workforce/static/src/js/pb_ot_desk.js:0
+msgid "Needs attention"
+msgstr "Cần xem xét"
+
+#. module: pb_hr_workforce
+#. odoo-javascript
+#: code:addons/pb_hr_workforce/static/src/js/pb_ot_desk.js:0
+msgid "Overtime submitted."
+msgstr "Đã gửi yêu cầu tăng ca."
+
+#. module: pb_hr_workforce
+#. odoo-javascript
+#: code:addons/pb_hr_workforce/static/src/xml/pb_ot_desk.xml:0
+msgid "Review requests and check approved hours before payroll."
+msgstr ""
+"Xem xét yêu cầu và kiểm tra số giờ tăng ca đã duyệt trước khi tính lương."
+
+#. module: pb_hr_workforce
+#. odoo-javascript
+#: code:addons/pb_hr_workforce/static/src/xml/pb_ot_desk.xml:0
+msgid "+ New request"
+msgstr "+ Tạo yêu cầu"
+
+#. module: pb_hr_workforce
+#. odoo-javascript
+#: code:addons/pb_hr_workforce/static/src/xml/pb_ot_desk.xml:0
+msgid "Hours requested"
+msgstr "Số giờ đăng ký"
+
+#. module: pb_hr_workforce
+#. odoo-javascript
+#: code:addons/pb_hr_workforce/static/src/xml/pb_ot_desk.xml:0
+msgid "Download this page"
+msgstr "Tải trang này xuống"
+
+#. module: pb_hr_workforce
+#. odoo-python
+#. odoo-javascript
+#: code:addons/pb_hr_workforce/models/ot_desk.py:0
+#: code:addons/pb_hr_workforce/static/src/xml/pb_ot_desk.xml:0
+msgid "Verify hours"
+msgstr "Xác minh số giờ"
+
+#. module: pb_hr_workforce
+#. odoo-javascript
+#: code:addons/pb_hr_workforce/static/src/xml/pb_ot_desk.xml:0
+msgid "Review issue"
+msgstr "Xem vấn đề"
+
+#. module: pb_hr_workforce
+#. odoo-python
+#: code:addons/pb_hr_workforce/models/ot_desk.py:0
+msgid "All requests"
+msgstr "Tất cả yêu cầu"
+
+#. module: pb_hr_workforce
+#. odoo-python
+#: code:addons/pb_hr_workforce/models/ot_desk.py:0
+msgid "Declined"
+msgstr "Đã từ chối"
+
+#. module: pb_hr_workforce
+#. odoo-python
+#: code:addons/pb_hr_workforce/models/ot_desk.py:0
+msgid "All hours"
+msgstr "Tất cả các giờ"

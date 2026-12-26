@@ -2053,3 +2053,13 @@ msgstr "· Cần xem xét lại"
 #: code:addons/pb_attendance_policy/static/src/xml/work_rules.xml:0
 msgid "· Waiting"
 msgstr "· Đang chờ"
+
+#. module: pb_attendance_policy
+#: model:ir.model.fields,field_description:pb_attendance_policy.field_hr_employee__pb_attendance_category
+msgid "Attendance deduction group"
+msgstr "Nhóm khấu trừ theo chấm công"
+
+#. module: pb_attendance_policy
+#: model:ir.model.fields,field_description:pb_attendance_policy.field_hr_employee__pb_attendance_policy_id
+msgid "Attendance calculation policy"
+msgstr "Chính sách tính công"

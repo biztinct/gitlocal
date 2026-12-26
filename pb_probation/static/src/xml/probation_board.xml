@@ -100,7 +100,7 @@
           <div data-coach="pr-steps">
           <t t-call="pb_import_kit.QuietSteps">
             <t t-set="qSteps" t-value="steps"/>
-            <t t-set="qStepsLabel" t-value="'How a probation review runs'"/>
+            <t t-set="qStepsLabel">How a probation review runs</t>
             <t t-set="qStepPick" t-value="(k) =&gt; this.pickStep(k)"/>
           </t>
           </div>

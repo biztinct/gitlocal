@@ -1642,3 +1642,9 @@ msgstr "Ngày đã lên lịch mà không có mặt - kiểm tra nghỉ phép, �
 #: code:addons/pb_time_hub/static/src/xml/time_review.xml:0
 msgid "Shifts ↗"
 msgstr "Ca ↗"
+
+#. module: pb_time_hub
+#. odoo-javascript
+#: code:addons/pb_time_hub/static/src/xml/time_review.xml:0
+msgid "Search name, employee code or department…"
+msgstr "Tìm theo tên, mã nhân viên hoặc phòng ban…"
