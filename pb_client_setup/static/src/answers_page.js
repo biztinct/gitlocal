@@ -276,7 +276,8 @@ export function timeControl(target, step, initial, labels, markControl) {
         }
         field(grid(target), page, "date_from", l.date_from, "date", {min: c.date_limits[0], max: c.date_limits[1]});
         const groups = table(section(target, titles.groups), [l.name, l.basis, l.minimum, l.method], [140, 150, 112, 155]);
-        repeat(groups, page.groups, labels.addGroup, blankGroup, (card, group) => {
+        repeat(groups, page.groups, labels.addGroup, blankGroup, (card, group, index) => {
+            card.dataset.timeGroup = index;
             const col = {column: true};
             const name = field(card, group, "name", l.name, "text", col);
             name.maxLength = 150;
@@ -301,7 +302,8 @@ export function timeControl(target, step, initial, labels, markControl) {
             const finish = section(card, titles.bands);
             group.bands ??= [];
             if (group.band_templates?.length) checklist(finish, group, "band_templates", shifts, l.shift_id);
-            repeat(finish, group.bands, labels.addBand, () => ({}), (row, band) => {
+            repeat(finish, group.bands, labels.addBand, () => ({}), (row, band, index) => {
+                row.dataset.timeBand = index;
                 const cells = grid(row);
                 const shift = field(cells, band, "shift_id", l.shift_id, shifts, {id: true});
                 const hint = element("p");
@@ -352,7 +354,8 @@ export function timeControl(target, step, initial, labels, markControl) {
             update();
         }, {max: c.maximum_groups, min: 1});
         const breaks = section(target, titles.overtime_breaks, true);
-        repeat(breaks, page.overtime_breaks, labels.addBreak, () => ({}), (card, row) => {
+        repeat(breaks, page.overtime_breaks, labels.addBreak, () => ({}), (card, row, index) => {
+            card.dataset.timePause = index;
             const cells = grid(card);
             field(cells, row, "start", l.start, "time");
             number(cells, row, "minutes");
@@ -482,6 +485,7 @@ export function timeControl(target, step, initial, labels, markControl) {
             department(cells, row);
             field(cells, row, "work_on_holidays", labels.holidays, "checkbox");
             const days = element("div", undefined, "cs-time-days");
+            days.dataset.box = "days";
             form.append(days);
             repeat(days, row.days, labels.addDay, () => false, (line, day, i) => {
                 field(line, row.days, i, labels.dayNumber.replace("%s", i + 1), c.shifts, {id: true, blank: labels.dayOff});
@@ -663,6 +667,8 @@ export function timeControl(target, step, initial, labels, markControl) {
         find("[data-error-message]").textContent = message || "";
         box.hidden = !message;
         if (message) revealMessage(box);
+        const button = find("[data-retry]");
+        if (button) button.hidden = !callback;
         retry = callback;
     }
     function saving(active) {
@@ -681,14 +687,27 @@ export function timeControl(target, step, initial, labels, markControl) {
         return {};
     }
     function showBoxError({box, error}) {
-        const card = box.time ? find(`[data-time-row="${box.row}"]`) : find(box.route ? `[data-route-id="${box.route}"]` : `[data-people-row="${box.row}"]`);
+        let card;
+        if (!box.time) {
+            card = find(box.route ? `[data-route-id="${box.route}"]` : `[data-people-row="${box.row}"]`);
+        } else if (box.group != null) {
+            card = find(`[data-time-group="${box.group}"]`);
+            if (box.band != null) card = card?.querySelector(`[data-time-band="${box.band}"]`);
+        } else if (box.pause != null) {
+            card = find(`[data-time-pause="${box.pause}"]`);
+        } else if (box.row != null) {
+            card = find(`[data-time-row="${box.row}"]`);
+        } else {
+            card = find(`[data-time-step="${box.field}"]`) || find('[data-time-step="rules"]');
+            if (!card && all("[data-time-step]").length === 1) card = find("[data-time-step]");
+        }
         const target = box.time ? card?.querySelector('[aria-invalid="true"]:not([aria-errormessage])') || card?.querySelector(`[data-box="${box.field}"]`) ||
             card?.querySelector("input:invalid,select:invalid,textarea:invalid,input,select,textarea") :
             card?.querySelector(`[data-approval-field="${box.field}"]`);
         if (!target) return false;
         notice("");
         card.dispatchEvent(new Event("reveal"));
-        for (const details of card.querySelectorAll("details")) if (details.contains(target)) details.open = true;
+        for (let details = target.closest("details"); details; details = details.parentElement.closest("details")) details.open = true;
         const field = box.time ? target : target.querySelector('input[type="text"]') || target.querySelector("summary,select,textarea,input") || target;
         const message = document.createElement("p");
         message.setAttribute("role", "alert");
@@ -730,7 +749,10 @@ export function timeControl(target, step, initial, labels, markControl) {
             const response = await fetch(path, { method: "POST", body: data, credentials: "same-origin", signal: controller.signal });
             const result = await response.json();
             if (result.box && showBoxError(result)) return false;
-            if (!response.ok || result.error) throw new Error(result.error || networkMessage);
+            if (!response.ok || result.error) {
+                notice(result.error || networkMessage, response.status >= 500 ? onRetry : undefined);
+                return false;
+            }
             revision = result.revision;
             if (result.gap && find("[data-gap]")) {
                 find("[data-gap]").hidden = !result.gap.text;
@@ -1734,6 +1756,10 @@ export function timeControl(target, step, initial, labels, markControl) {
                 (Array.isArray(value) ? value.map(key => choices[key]).filter(Boolean).join(", ") : "");
             if (step.control === "ordered") return value.length ? value.map(row => choices.kinds[row.kind]).filter(Boolean).join(" → ") : choices.empty;
             if (step.control === "optional_number") return value === false ? choices.off : String(value);
+            if (step.control === "number" && view.time_page && value !== "" && Number.isFinite(Number(value))) {
+                return Number(value).toLocaleString(document.documentElement.lang.replace("_", "-") || undefined,
+                    {useGrouping: false, maximumFractionDigits: 20});
+            }
             if (["number", "time"].includes(step.control)) return String(value);
             if (step.control === "rows" && Array.isArray(value)) {
                 return value.map(row => choices.columns.filter(column => row[column.key] !== undefined && row[column.key] !== "").map(column => `${column.label}: ${row[column.key]}`).join(" · ")).join("\n");
@@ -1749,6 +1775,7 @@ export function timeControl(target, step, initial, labels, markControl) {
             return "";
         }
         function control(step, target) {
+            target.dataset.timeStep = step.id;
             const choices = step.choices;
             const raw = view.value[step.id] ?? view.initial[step.id];
             const value = step.control === "one" && choices.yes && typeof raw === "boolean" ? (raw ? "yes" : "no") : raw;
@@ -1757,6 +1784,7 @@ export function timeControl(target, step, initial, labels, markControl) {
             }
             if (step.control === "time" || step.control === "number") {
                 const field = input({type: step.control, step: choices.whole === false ? "any" : undefined, ...choices}, value);
+                field.dataset.box = step.id;
                 if (step.control === "time" || Object.hasOwn(choices, "whole")) {
                     field.setAttribute("aria-label", step.question);
                     target.append(field);
@@ -1780,6 +1808,7 @@ export function timeControl(target, step, initial, labels, markControl) {
                     const field = element("input");
                     field.type = multiple ? "checkbox" : "radio";
                     field.name = "guided-choice-" + step.id;
+                    field.dataset.box = step.id;
                     field.value = key;
                     field.checked = Array.isArray(value) ? value.map(String).includes(key) : String(value) === key;
                     const line = labelField(optionText(label), field);

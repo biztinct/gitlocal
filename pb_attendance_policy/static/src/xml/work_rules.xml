@@ -9,7 +9,7 @@
     <div t-if="state.error" class="pbwr-alert" role="alert" t-esc="state.error"/>
     <section t-if="state.data.state === 'active' &amp;&amp; state.data.recalculation" class="pbwr-card pbwr-progress" aria-label="Attendance updates">
         <t t-set="progress" t-value="state.data.recalculation"/>
-        <div class="pbwr-progress-head"><div><h2>Attendance updates</h2><p>Rules start on <t t-esc="state.data.date_from"/>. Past roster days are checked in the background.</p></div><button class="pbgs-btn" t-att-disabled="state.progressBusy" t-on-click="() => this.refreshProgress()"><t t-esc="state.progressBusy ? 'Checking…' : 'Refresh'"/></button></div>
+        <div class="pbwr-progress-head"><div><h2>Attendance updates</h2><p>Rules start on <t t-esc="displayDate(state.data.date_from)"/>. Past roster days are checked in the background.</p></div><button class="pbgs-btn" t-att-disabled="state.progressBusy" t-on-click="() => this.refreshProgress()"><t t-esc="state.progressBusy ? 'Checking…' : 'Refresh'"/></button></div>
         <p t-if="progress.period">These totals cover all dates for this rule. See the selected dates under Check and recalculate open attendance.</p>
         <div class="pbwr-progress-counts" role="status" aria-live="polite">
             <div><strong t-esc="progress.queued"/><span>Waiting</span></div>
@@ -131,7 +131,7 @@
             <div class="pbwr-actions"><button class="pbgs-btn" t-att-disabled="state.busy" t-on-click="() => { state.selected = null; }">Cancel</button><button class="pbgs-btn pbgs-btn--pri" t-att-disabled="disabled" t-on-click="savePerson">Save employee setting</button></div>
         </div>
         <div t-if="!state.arrangements.length" class="pbwr-empty">No arrangements for these employees. Add one to get started.</div>
-        <div class="pbwr-arrangement" t-foreach="state.arrangements" t-as="r" t-key="r.id"><div><strong t-esc="r.employee_id[1]"/><p><t t-esc="kindName(r.kind)"/> · <t t-esc="r.date_from"/> — <t t-esc="r.date_to || 'Ongoing'"/></p><small t-esc="r.reason"/><p t-if="r.progress"><t t-esc="r.progress.worked_days"/> of <t t-esc="r.probation_days"/> worked days · <t t-esc="r.progress.complete_on || 'Not yet complete'"/></p></div><button class="pbgs-btn" t-att-disabled="disabled" t-on-click="() => this.editArrangement(r)">Edit</button></div>
+        <div class="pbwr-arrangement" t-foreach="state.arrangements" t-as="r" t-key="r.id"><div><strong t-esc="r.employee_id[1]"/><p><t t-esc="kindName(r.kind)"/> · <t t-esc="displayDate(r.date_from)"/> — <t t-esc="displayDate(r.date_to) || 'Ongoing'"/></p><small t-esc="r.reason"/><p t-if="r.progress"><t t-esc="r.progress.worked_days"/> of <t t-esc="r.probation_days"/> worked days · <t t-esc="displayDate(r.progress.complete_on) || 'Not yet complete'"/></p></div><button class="pbgs-btn" t-att-disabled="disabled" t-on-click="() => this.editArrangement(r)">Edit</button></div>
         <div class="pbwr-actions"><span><t t-esc="state.total"/> employees</span><button class="pbgs-btn" t-att-disabled="!state.offset" t-on-click="() => this.page(-50)">Previous</button><button class="pbgs-btn" t-att-disabled="state.offset+50 >= state.total" t-on-click="() => this.page(50)">Next</button></div>
     </details>
     <details class="pbwr-card"><summary>Check and recalculate open attendance</summary>
@@ -176,7 +176,7 @@
         </article>
         <div class="pbwr-actions"><button class="pbgs-btn" t-att-disabled="!state.review.offset || state.review.busy" t-on-click="() => this.reviewPage(-50)">Previous</button><button class="pbgs-btn" t-att-disabled="state.review.offset+50 >= state.review.total || state.review.busy" t-on-click="() => this.reviewPage(50)">Next</button></div>
     </details>
-    <details class="pbwr-card"><summary>Version history</summary><p>Saving creates a new version. Closed payroll is not recalculated.</p><div t-if="!state.data.history.length" class="pbwr-empty">No saved versions yet.</div><div class="pbwr-arrangement" t-foreach="state.data.history" t-as="v" t-key="v.id"><strong t-esc="v.name"/><span><t t-esc="v.date_from"/> · <t t-esc="v.state"/></span></div></details>
+    <details class="pbwr-card"><summary>Version history</summary><p>Saving creates a new version. Closed payroll is not recalculated.</p><div t-if="!state.data.history.length" class="pbwr-empty">No saved versions yet.</div><div class="pbwr-arrangement" t-foreach="state.data.history" t-as="v" t-key="v.id"><strong t-esc="v.name"/><span><t t-esc="displayDate(v.date_from)"/> · <t t-esc="v.state"/></span></div></details>
     <footer class="pbwr-footer"><p>Check the example before activating. Open attendance from the start date will update in the background.</p><div class="pbwr-actions"><button class="pbgs-btn" t-att-disabled="disabled" t-on-click="() => this.save(false)">Save draft</button><button class="pbgs-btn pbgs-btn--pri" t-att-disabled="disabled" t-on-click="() => this.save(true)"><t t-esc="state.busy ? 'Saving…' : 'Save and activate'"/></button></div></footer>
     </main><aside>
     <GsExample title.translate="Try a shift" busy="state.previewBusy" failed="!!state.previewError" onRetry="() => this.example()">

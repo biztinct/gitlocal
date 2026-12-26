@@ -471,6 +471,7 @@ msgid "Let's set up Payobook for"
 msgstr "Hãy cùng thiết lập Payobook cho"
 
 #. module: pb_client_setup
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.collect
 #: model:ir.model.fields.selection,name:pb_client_setup.selection__pb_cs_question__shape__list
 msgid "List"
 msgstr "Danh sách"
@@ -590,6 +591,8 @@ msgid "People who check and agree requests"
 msgstr "Người kiểm tra và duyệt yêu cầu"
 
 #. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/plan.py:0
 #: model:ir.model.fields,field_description:pb_client_setup.field_pb_cs_contact__plan_id
 #: model:ir.model.fields,field_description:pb_client_setup.field_pb_cs_plan_area__plan_id
 #: model:ir.model.fields,field_description:pb_client_setup.field_pb_cs_answer__plan_id
@@ -1128,6 +1131,7 @@ msgid "Answered By"
 msgstr "Người trả lời"
 
 #. module: pb_client_setup
+#: code:addons/pb_client_setup/models/plan.py:0
 #. odoo-python
 #: code:addons/pb_client_setup/controllers/answers.py:0
 #: model_terms:ir.ui.view,arch_db:pb_client_setup.requirements
@@ -1158,6 +1162,8 @@ msgid "Attendance calculations are not available for this company."
 msgstr "Công ty này chưa có chức năng tính giờ công."
 
 #. module: pb_client_setup
+#. odoo-javascript
+#: code:addons/pb_client_setup/static/src/answers_page.js:0
 #: model_terms:ir.ui.view,arch_db:pb_client_setup.answers
 msgid "Back"
 msgstr "Quay lại"
@@ -1267,6 +1273,7 @@ msgid "File for a question"
 msgstr "Tệp cho câu hỏi"
 
 #. module: pb_client_setup
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.document
 #: code:addons/pb_client_setup/models/overtime_rules.py:0
 #. odoo-python
 #: model_terms:ir.ui.view,arch_db:pb_client_setup.answer_row
@@ -1315,6 +1322,8 @@ msgid "Make all the same as Time off"
 msgstr "Dùng cùng các bước duyệt như đơn nghỉ"
 
 #. module: pb_client_setup
+#. odoo-javascript
+#: code:addons/pb_client_setup/static/src/answers_page.js:0
 #: model_terms:ir.ui.view,arch_db:pb_client_setup.answers
 msgid "Next"
 msgstr "Tiếp theo"
@@ -3639,7 +3648,7 @@ msgstr "Mỗi ca cần bao nhiêu người?"
 #. module: pb_client_setup
 #: model:pb.cs.question,name:pb_client_setup.q_wf_23
 msgid "How should clocks send readings and count taps?"
-msgstr "Máy chấm công gửi dữ liệu và đếm số lần chấm công như thế nào?"
+msgstr "Máy chấm công nên gửi dữ liệu và tính các lần chấm công như thế nào?"
 
 #. module: pb_client_setup
 #: model:pb.cs.question,name:pb_client_setup.q_wf_22
@@ -3720,9 +3729,7 @@ msgstr "Chọn xem mọi người có thể chấm công vào và ghi thời gia
 #. module: pb_client_setup
 #: model:pb.cs.question,name:pb_client_setup.q_wf_30
 msgid "Should staff see Workforce as one area in the menu?"
-msgstr ""
-"Có nên gom các mục về ca làm và chấm công vào một mục Quản lý nhân lực "
-"không?"
+msgstr "Nhân viên có nên thấy một mục Nhân lực duy nhất trên trình đơn không?"
 
 #. module: pb_client_setup
 #: model:pb.cs.question,example:pb_client_setup.q_wf_30
@@ -3802,7 +3809,7 @@ msgstr "Khi nào nghỉ không lương trong giờ làm thêm?"
 #. module: pb_client_setup
 #: model:pb.cs.question,name:pb_client_setup.q_wf_13
 msgid "How does your company count overtime?"
-msgstr "Công ty tính giờ làm thêm như thế nào?"
+msgstr "Công ty bạn tính thời gian làm thêm như thế nào?"
 
 #. module: pb_client_setup
 #: model:pb.cs.question,name:pb_client_setup.q_wf_21
@@ -4182,7 +4189,7 @@ msgstr "Khi tính lương, dùng số ngày và số giờ nào làm giờ công
 #. module: pb_client_setup
 #: model:pb.cs.question,name:pb_client_setup.q_op_13
 msgid "What is the staff budget for each week?"
-msgstr "Ngân sách nhân sự từng tuần là bao nhiêu?"
+msgstr "Ngân sách chi phí nhân viên cho mỗi tuần là bao nhiêu?"
 
 #. module: pb_client_setup
 #: model:pb.cs.question,name:pb_client_setup.q_at_02
@@ -7744,6 +7751,7 @@ msgid "From:"
 msgstr "Từ:"
 
 #. module: pb_client_setup
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.document
 #. odoo-javascript
 #: code:addons/pb_client_setup/static/src/review.xml:0
 msgid "Needs you"
@@ -8283,6 +8291,7 @@ msgid "For late changes, enter next pay, extra pay run or reopen."
 msgstr "Đối với thay đổi muộn, hãy nhập kỳ sau, kỳ bổ sung hoặc mở lại."
 
 #. module: pb_client_setup
+#: code:addons/pb_client_setup/models/plan.py:0
 #. odoo-python
 #: code:addons/pb_client_setup/models/collection.py:0
 msgid "Files"
@@ -8357,6 +8366,7 @@ msgid "This company is already live. You can read its document."
 msgstr "Công ty này đã bắt đầu sử dụng hệ thống. Bạn có thể đọc tài liệu."
 
 #. module: pb_client_setup
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.collect
 #. odoo-python
 #: code:addons/pb_client_setup/models/collection.py:0
 msgid "Picture"
@@ -8412,6 +8422,7 @@ msgid "Form"
 msgstr "Biểu mẫu"
 
 #. module: pb_client_setup
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.document
 #. odoo-python
 #: code:addons/pb_client_setup/models/document.py:0
 #: code:addons/pb_client_setup/models/review.py:0
@@ -8437,6 +8448,7 @@ msgid "Please check the requirements document"
 msgstr "Vui lòng kiểm tra tài liệu yêu cầu"
 
 #. module: pb_client_setup
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.document
 #. odoo-python
 #. odoo-javascript
 #: code:addons/pb_client_setup/controllers/requirements.py:0
@@ -8521,6 +8533,7 @@ msgid "There are no new questions to send."
 msgstr "Không có câu hỏi mới để gửi."
 
 #. module: pb_client_setup
+#: code:addons/pb_client_setup/models/plan.py:0
 #. odoo-python
 #. odoo-javascript
 #: model_terms:ir.ui.view,arch_db:pb_client_setup.answers
@@ -9046,6 +9059,7 @@ msgid "We can do this"
 msgstr "Có thể thực hiện"
 
 #. module: pb_client_setup
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.document
 #. odoo-python
 #: code:addons/pb_client_setup/models/document.py:0
 #: code:addons/pb_client_setup/controllers/answers.py:0
@@ -17679,6 +17693,7 @@ msgid "Proposed"
 msgstr "Đề xuất"
 
 #. module: pb_client_setup
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.answers
 #. odoo-javascript
 #: code:addons/pb_client_setup/static/src/review.xml:0
 msgid "Review requirements"
@@ -23827,3 +23842,727 @@ msgstr "Hãy nhờ người quản lý chấm công hoặc tiền lương kiểm
 #: code:addons/pb_client_setup/models/time_packs.py:0
 msgid "Ask an attendance officer to check this answer."
 msgstr "Hãy nhờ nhân viên phụ trách chấm công kiểm tra câu trả lời này."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/overtime_rules.py:0
+#, python-format
+msgid "Staff group %(number)s. %(reason)s"
+msgstr "Nhóm nhân viên %(number)s. %(reason)s"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/overtime_rules.py:0
+msgid "One person has days without a group. To calculate those days, assign a group under Employee groups and dated arrangements in Overtime rules."
+msgstr "Một người có những ngày chưa được xếp nhóm. Để tính giờ cho các ngày đó, hãy vào Quy tắc làm thêm giờ, mục Nhóm nhân viên và sắp xếp ngày tháng để xếp nhóm."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/overtime_rules.py:0
+#, python-format
+msgid "%s people have days without a group. To calculate those days, assign a group under Employee groups and dated arrangements in Overtime rules."
+msgstr "Có %s người chưa được xếp nhóm vào một số ngày. Để tính giờ cho các ngày đó, hãy vào Quy tắc làm thêm giờ, mục Nhóm nhân viên và sắp xếp ngày tháng để xếp nhóm."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/time_packs.py:0
+msgid "This example uses Worker because no group is set."
+msgstr "Ví dụ này dùng nhóm Công nhân vì chưa có nhóm nào được chọn."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/time_packs.py:0
+msgid "Arrived one minute late."
+msgstr "Đến muộn một phút."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/time_packs.py:0
+#, python-format
+msgid "Arrived %s minutes late."
+msgstr "Đến muộn %s phút."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/time_packs.py:0
+msgid "Night rates are saved even when extra pay for night work is off."
+msgstr "Mức phụ cấp làm đêm vẫn được lưu ngay cả khi đã tắt trả thêm cho giờ làm đêm."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/time_packs.py:0
+msgid "Undo restores the earlier limits. Hours above them are still paid as bonus hours."
+msgstr "Hoàn tác sẽ khôi phục các giới hạn trước đây. Số giờ vượt giới hạn vẫn được trả dưới dạng giờ thưởng."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/time_packs.py:0
+msgid "Undo restores the earlier self-service choices for everyone immediately."
+msgstr "Hoàn tác sẽ khôi phục ngay các lựa chọn tự phục vụ trước đây cho mọi người."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/roster_people.py:0
+#, python-format
+msgid "%(people)s · %(setting)s"
+msgstr "%(people)s · %(setting)s"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/packs.py:0
+msgid "Undo restores the earlier rules for one person from today."
+msgstr "Hoàn tác sẽ khôi phục các quy tắc trước đây cho một người từ hôm nay."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/packs.py:0
+#, python-format
+msgid "Undo restores the earlier rules for %s people from today."
+msgstr "Hoàn tác sẽ khôi phục các quy tắc trước đây cho %s người từ hôm nay."
+
+#. module: pb_client_setup
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.answer_row
+msgid "min late,"
+msgstr "phút đi muộn,"
+
+#. module: pb_client_setup
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.answer_row
+msgid "then"
+msgstr "sau đó"
+
+#. module: pb_client_setup
+#. odoo-javascript
+#: code:addons/pb_client_setup/static/src/answers_page.js:0
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.answers
+msgid "Saved"
+msgstr "Đã lưu"
+
+#. module: pb_client_setup
+#. odoo-javascript
+#: code:addons/pb_client_setup/static/src/answers_page.js:0
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.answers
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.collect
+msgid "Saving…"
+msgstr "Đang lưu…"
+
+#. module: pb_client_setup
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.answers
+msgid "Your answers save here. An administrator checks them before changing any settings."
+msgstr "Câu trả lời của bạn được lưu tại đây. Quản trị viên sẽ kiểm tra trước khi thay đổi bất kỳ cài đặt nào."
+
+#. module: pb_client_setup
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.answers
+msgid "Answers save to the plan. An administrator checks them in Configure before any settings change."
+msgstr "Câu trả lời được lưu vào kế hoạch. Quản trị viên sẽ kiểm tra trong mục Cấu hình trước khi thay đổi cài đặt."
+
+#. module: pb_client_setup
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.answers
+msgid "Marked as not relevant"
+msgstr "Đã đánh dấu là không liên quan"
+
+#. module: pb_client_setup
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.answers
+msgid "Invite someone"
+msgstr "Mời người khác"
+
+#. module: pb_client_setup
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.answers
+msgid "Start from your employee list"
+msgstr "Bắt đầu từ danh sách nhân viên của bạn"
+
+#. module: pb_client_setup
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.answers
+msgid "Use up to 600 departments in one answer."
+msgstr "Dùng tối đa 600 phòng ban trong một câu trả lời."
+
+#. module: pb_client_setup
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.answers
+msgid "Excel file"
+msgstr "Tệp Excel"
+
+#. module: pb_client_setup
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.answers
+msgid "Find departments"
+msgstr "Tìm phòng ban"
+
+#. module: pb_client_setup
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.answers
+msgid "These are the departments I found. Are any missing?"
+msgstr "Đây là các phòng ban đã tìm thấy. Có thiếu phòng ban nào không?"
+
+#. module: pb_client_setup
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.answers
+msgid "Add missing names to my answer"
+msgstr "Thêm tên còn thiếu vào câu trả lời của tôi"
+
+#. module: pb_client_setup
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.answers
+msgid "Attach an Excel workbook with a Department column. We’ll show the names here for you to check."
+msgstr "Đính kèm tệp Excel có cột Phòng ban. Tên các phòng ban sẽ hiện ở đây để bạn kiểm tra."
+
+#. module: pb_client_setup
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.answers
+msgid "This check runs in Payobook. Your team will review any new departments."
+msgstr "Payobook thực hiện bước kiểm tra này. Nhóm của bạn sẽ xem xét các phòng ban mới."
+
+#. module: pb_client_setup
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.answers
+msgid "One more detail"
+msgstr "Thêm một chi tiết"
+
+#. module: pb_client_setup
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.answers
+msgid "Fill this in"
+msgstr "Điền vào đây"
+
+#. module: pb_client_setup
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.answers
+msgid "Where this goes"
+msgstr "Câu trả lời được gửi đến đâu"
+
+#. module: pb_client_setup
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.answers
+msgid "Your answer goes on the Requirements to-do list for the team to check."
+msgstr "Câu trả lời của bạn sẽ vào danh sách việc cần làm trong mục Yêu cầu để nhóm kiểm tra."
+
+#. module: pb_client_setup
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.answers
+msgid "Your team will review this in Requirements."
+msgstr "Nhóm của bạn sẽ xem xét nội dung này trong mục Yêu cầu."
+
+#. module: pb_client_setup
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.answers
+msgid "Answer this"
+msgstr "Trả lời câu này"
+
+#. module: pb_client_setup
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.answers
+msgid "Compare this with your answer above. Edit the form to make changes."
+msgstr "So sánh với câu trả lời bên trên. Sửa biểu mẫu nếu cần thay đổi."
+
+#. module: pb_client_setup
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.answers
+msgid "Use in form"
+msgstr "Dùng trong biểu mẫu"
+
+#. module: pb_client_setup
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.answers
+msgid "Keep in requirements"
+msgstr "Giữ trong mục Yêu cầu"
+
+#. module: pb_client_setup
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.answers
+msgid "Check with PayAI"
+msgstr "Kiểm tra với PayAI"
+
+#. module: pb_client_setup
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.answers
+msgid "Add details or answer a follow-up"
+msgstr "Thêm chi tiết hoặc trả lời câu hỏi tiếp theo"
+
+#. module: pb_client_setup
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.answers
+msgid "This sends your answer, extra details and files attached here to the set-up AI service. It uses one read."
+msgstr "Câu trả lời, chi tiết bổ sung và tệp đính kèm tại đây sẽ được gửi đến dịch vụ AI hỗ trợ thiết lập. Thao tác này dùng một lượt đọc."
+
+#. module: pb_client_setup
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.answers
+msgid "Review wording"
+msgstr "Xem lại cách diễn đạt"
+
+#. module: pb_client_setup
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.answers
+msgid "Check my answer"
+msgstr "Kiểm tra câu trả lời của tôi"
+
+#. module: pb_client_setup
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.answers
+msgid "Save details only"
+msgstr "Chỉ lưu chi tiết"
+
+#. module: pb_client_setup
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.answers
+msgid "Checking your answer…"
+msgstr "Đang kiểm tra câu trả lời của bạn…"
+
+#. module: pb_client_setup
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.answers
+msgid "Add a new requirement"
+msgstr "Thêm yêu cầu mới"
+
+#. module: pb_client_setup
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.answers
+msgid "Continue to files"
+msgstr "Tiếp tục đến mục Tệp"
+
+#. module: pb_client_setup
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.checks
+msgid "Check · Payobook"
+msgstr "Kiểm tra · Payobook"
+
+#. module: pb_client_setup
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.checks
+msgid "Check with:"
+msgstr "Kiểm tra với:"
+
+#. module: pb_client_setup
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.checks
+msgid "Choose a column"
+msgstr "Chọn cột"
+
+#. module: pb_client_setup
+#. odoo-javascript
+#: code:addons/pb_client_setup/static/src/plan.xml:0
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.welcome
+msgid "Open questionnaire"
+msgstr "Mở bảng câu hỏi"
+
+#. module: pb_client_setup
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.welcome
+msgid "1 · Answer"
+msgstr "1 · Trả lời"
+
+#. module: pb_client_setup
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.welcome
+msgid "Tap, type, or tell us in your own words."
+msgstr "Nhấn, nhập hoặc diễn đạt bằng lời của bạn."
+
+#. module: pb_client_setup
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.welcome
+msgid "2 · Send what you have"
+msgstr "2 · Gửi những gì bạn có"
+
+#. module: pb_client_setup
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.welcome
+msgid "Handbook, shift table, a payslip, chats."
+msgstr "Sổ tay, bảng ca, phiếu lương, tin nhắn."
+
+#. module: pb_client_setup
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.welcome
+msgid "3 · Check examples"
+msgstr "3 · Kiểm tra ví dụ"
+
+#. module: pb_client_setup
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.welcome
+msgid "See real cases under your rules and confirm them."
+msgstr "Xem các trường hợp thực tế theo quy tắc của bạn và xác nhận."
+
+#. module: pb_client_setup
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.welcome
+msgid "You are answering as an administrator. Your changes save to this company’s plan."
+msgstr "Bạn đang trả lời với tư cách quản trị viên. Các thay đổi sẽ được lưu vào kế hoạch của công ty này."
+
+#. module: pb_client_setup
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.welcome
+msgid "Not sure about something? Skip it or pass it to a colleague."
+msgstr "Chưa chắc về điều gì? Hãy bỏ qua hoặc chuyển cho đồng nghiệp."
+
+#. module: pb_client_setup
+#. odoo-javascript
+#: code:addons/pb_client_setup/static/src/plan.xml:0
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.journey
+msgid "Set-up steps"
+msgstr "Các bước thiết lập"
+
+#. module: pb_client_setup
+#. odoo-javascript
+#: code:addons/pb_client_setup/static/src/answers_page.js:0
+#: code:addons/pb_client_setup/static/src/plan.xml:0
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.journey
+msgid "← Back"
+msgstr "← Quay lại"
+
+#. module: pb_client_setup
+#. odoo-javascript
+#: code:addons/pb_client_setup/static/src/answers_page.js:0
+#: code:addons/pb_client_setup/static/src/plan.xml:0
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.journey
+msgid "Next →"
+msgstr "Tiếp theo →"
+
+#. module: pb_client_setup
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.requirements
+msgid "· Payobook"
+msgstr "· Payobook"
+
+#. module: pb_client_setup
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.read_summary
+msgid "Your last read did not finish. Your answers are safe. Try again or ask your administrator to check the model."
+msgstr "Lượt đọc vừa rồi chưa hoàn tất. Câu trả lời của bạn vẫn an toàn. Hãy thử lại hoặc nhờ quản trị viên kiểm tra mô hình."
+
+#. module: pb_client_setup
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.read_summary
+msgid "Last completed read ·"
+msgstr "Lượt đọc hoàn tất gần nhất ·"
+
+#. module: pb_client_setup
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.read_summary
+msgid "1 requirement matched"
+msgstr "Đã khớp 1 yêu cầu"
+
+#. module: pb_client_setup
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.read_summary
+msgid "requirements matched"
+msgstr "yêu cầu đã khớp"
+
+#. module: pb_client_setup
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.read_summary
+msgid "1 source included"
+msgstr "Đã dùng 1 nguồn"
+
+#. module: pb_client_setup
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.read_summary
+msgid "sources included"
+msgstr "nguồn đã dùng"
+
+#. module: pb_client_setup
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.read_summary
+msgid "skipped"
+msgstr "đã bỏ qua"
+
+#. module: pb_client_setup
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.read_summary
+msgid "PayAI made suggestions but none passed the source checks. Try adding the exact policy text in Notepad."
+msgstr "PayAI đã đưa ra đề xuất nhưng không đề xuất nào vượt qua bước kiểm tra nguồn. Hãy thêm nguyên văn chính sách vào Sổ tay."
+
+#. module: pb_client_setup
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.read_summary
+msgid "No requirements were added. Try adding a clear rule in Notepad or reading again with a different model."
+msgstr "Chưa thêm yêu cầu nào. Hãy thêm quy tắc rõ ràng vào Sổ tay hoặc đọc lại bằng mô hình khác."
+
+#. module: pb_client_setup
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.read_summary
+msgid "Review the matches and their sources before accepting any changes."
+msgstr "Kiểm tra các kết quả khớp và nguồn trước khi chấp nhận thay đổi."
+
+#. module: pb_client_setup
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.read_summary
+msgid "Some text could not be included. Check the file list or paste the important rules in Notepad."
+msgstr "Một số nội dung không thể đưa vào. Hãy kiểm tra danh sách tệp hoặc dán các quy tắc quan trọng vào Sổ tay."
+
+#. module: pb_client_setup
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.read_summary
+msgid "View requirements document"
+msgstr "Xem tài liệu yêu cầu"
+
+#. module: pb_client_setup
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.read_summary
+msgid "Review sources"
+msgstr "Xem lại nguồn"
+
+#. module: pb_client_setup
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.collect
+msgid "Add files"
+msgstr "Thêm tệp"
+
+#. module: pb_client_setup
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.collect
+msgid "Or drop them anywhere on this page."
+msgstr "Hoặc thả tệp vào bất kỳ đâu trên trang này."
+
+#. module: pb_client_setup
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.collect
+msgid "Up to 10 MB each."
+msgstr "Tối đa 10 MB mỗi tệp."
+
+#. module: pb_client_setup
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.collect
+msgid "B"
+msgstr "B"
+
+#. module: pb_client_setup
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.collect
+msgid "Bold"
+msgstr "In đậm"
+
+#. module: pb_client_setup
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.collect
+msgid "Saved as you type."
+msgstr "Tự động lưu khi bạn nhập."
+
+#. module: pb_client_setup
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.collect
+msgid "Ready to read"
+msgstr "Sẵn sàng đọc"
+
+#. module: pb_client_setup
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.collect
+msgid "Model for this read ·"
+msgstr "Mô hình cho lượt đọc này ·"
+
+#. module: pb_client_setup
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.collect
+msgid "Up to 80,000 characters per read. Your edits are kept."
+msgstr "Tối đa 80.000 ký tự mỗi lượt đọc. Các chỉnh sửa của bạn sẽ được giữ lại."
+
+#. module: pb_client_setup
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.collect
+msgid "What PayAI does with it"
+msgstr "PayAI sử dụng nội dung này như thế nào"
+
+#. module: pb_client_setup
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.document
+msgid "Whole document"
+msgstr "Toàn bộ tài liệu"
+
+#. module: pb_client_setup
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.document
+msgid "Show"
+msgstr "Hiện"
+
+#. module: pb_client_setup
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.document
+msgid "What happens next"
+msgstr "Bước tiếp theo"
+
+#. module: pb_client_setup
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.document
+msgid "To-do · new request"
+msgstr "Việc cần làm · yêu cầu mới"
+
+#. module: pb_client_setup
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.document
+msgid "Press a source tag to see the original words. The icons at the end of a line open the setting, edit the line, or drop it."
+msgstr "Nhấn vào thẻ nguồn để xem nguyên văn. Dùng các biểu tượng cuối dòng để mở cài đặt, sửa hoặc bỏ dòng."
+
+#. module: pb_client_setup
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.document
+msgid "At a glance"
+msgstr "Tổng quan"
+
+#. module: pb_client_setup
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.document
+msgid "Questions for the client"
+msgstr "Câu hỏi cho khách hàng"
+
+#. module: pb_client_setup
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.document
+msgid "Share"
+msgstr "Chia sẻ"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/plan.py:0
+msgid "My answers"
+msgstr "Câu trả lời của tôi"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/plan.py:0
+msgid "Review answers"
+msgstr "Xem lại câu trả lời"
+
+#. module: pb_client_setup
+#. odoo-python
+#. odoo-javascript
+#: code:addons/pb_client_setup/models/plan.py:0
+#: code:addons/pb_client_setup/static/src/answers_page.js:0
+#: code:addons/pb_client_setup/static/src/plan.xml:0
+msgid "Configure"
+msgstr "Cấu hình"
+
+#. module: pb_client_setup
+#. odoo-python
+#. odoo-javascript
+#: code:addons/pb_client_setup/models/plan.py:0
+#: code:addons/pb_client_setup/static/src/answers_page.js:0
+msgid "Check examples"
+msgstr "Kiểm tra ví dụ"
+
+#. module: pb_client_setup
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.answers
+msgid "<span data-saved=\"\">Saved</span><span data-saving=\"\" hidden=\"hidden\">Saving…</span>"
+msgstr "<span data-saved=\"\">Đã lưu</span><span data-saving=\"\" hidden=\"hidden\">Đang lưu…</span>"
+
+#. module: pb_client_setup
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.answers
+msgid "<b>Current setting</b>"
+msgstr "<b>Cài đặt hiện tại</b>"
+
+#. module: pb_client_setup
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.answers
+msgid "<small>This may be a default. Please check it.</small>"
+msgstr "<small>Đây có thể là giá trị mặc định. Hãy kiểm tra lại.</small>"
+
+#. module: pb_client_setup
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.answers
+msgid "<b>Original answer</b>"
+msgstr "<b>Câu trả lời ban đầu</b>"
+
+#. module: pb_client_setup
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.answers
+msgid "<b>Start from your employee list</b>\n                <span hidden=\"hidden\" data-too-many=\"\">Use up to 600 departments in one answer.</span>"
+msgstr "<b>Bắt đầu từ danh sách nhân viên của bạn</b>\n                <span hidden=\"hidden\" data-too-many=\"\">Dùng tối đa 600 phòng ban trong một câu trả lời.</span>"
+
+#. module: pb_client_setup
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.answers
+msgid "<small>This check runs in Payobook. Your team will review any new departments.</small>"
+msgstr "<small>Payobook thực hiện bước kiểm tra này. Nhóm của bạn sẽ xem xét các phòng ban mới.</small>"
+
+#. module: pb_client_setup
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.answers
+msgid "<strong>One more detail</strong>"
+msgstr "<strong>Thêm một chi tiết</strong>"
+
+#. module: pb_client_setup
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.answers
+msgid "<b>Where this goes</b>"
+msgstr "<b>Câu trả lời được gửi đến đâu</b>"
+
+#. module: pb_client_setup
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.answers
+msgid "<progress/> Checking your answer…"
+msgstr "<progress/> Đang kiểm tra câu trả lời của bạn…"
+
+#. module: pb_client_setup
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.checks
+msgid "<strong>Ready to go live</strong>"
+msgstr "<strong>Sẵn sàng sử dụng</strong>"
+
+#. module: pb_client_setup
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.collect
+msgid "<small>Up to 80,000 characters per read. Your edits are kept.</small>"
+msgstr "<small>Tối đa 80.000 ký tự mỗi lượt đọc. Các chỉnh sửa của bạn sẽ được giữ lại.</small>"
+
+#. module: pb_client_setup
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.document
+msgid "<select name=\"kind\" aria-label=\"What happens next\"><option value=\"manual\">Needs you</option>\n                <option value=\"ask\">Question for the client</option><option value=\"todo\">To-do · new request</option></select>"
+msgstr "<select name=\"kind\" aria-label=\"Bước tiếp theo\"><option value=\"manual\">Cần bạn xử lý</option>\n                <option value=\"ask\">Câu hỏi cho khách hàng</option><option value=\"todo\">Việc cần làm · yêu cầu mới</option></select>"
+
+#. module: pb_client_setup
+#. odoo-javascript
+#: code:addons/pb_client_setup/static/src/review.xml:0
+msgid "<span>Check the proposed values, then select the settings to update. Drafts need your approval first.</span>"
+msgstr "<span>Kiểm tra các giá trị đề xuất rồi chọn cài đặt cần cập nhật. Bản nháp cần bạn phê duyệt trước.</span>"
+
+#. module: pb_client_setup
+#. odoo-javascript
+#: code:addons/pb_client_setup/static/src/review.xml:0
+msgid "<small>In settings now</small>"
+msgstr "<small>Hiện có trong cài đặt</small>"
+
+#. module: pb_client_setup
+#. odoo-javascript
+#: code:addons/pb_client_setup/static/src/review.xml:0
+msgid "<small>Before this change</small>"
+msgstr "<small>Trước thay đổi này</small>"
+
+#. module: pb_client_setup
+#. odoo-javascript
+#: code:addons/pb_client_setup/static/src/review.xml:0
+msgid "<small>Current</small>"
+msgstr "<small>Hiện tại</small>"
+
+#. module: pb_client_setup
+#. odoo-javascript
+#: code:addons/pb_client_setup/static/src/review.xml:0
+msgid "<span class=\"pbgs-chip pbgs-chip--warn\">Could not save</span>"
+msgstr "<span class=\"pbgs-chip pbgs-chip--warn\">Không thể lưu</span>"
+
+#. module: pb_client_setup
+#. odoo-javascript
+#: code:addons/pb_client_setup/static/src/review.xml:0
+msgid "<span class=\"pbgs-chip\">We can do this: draft ready for checking</span>"
+msgstr "<span class=\"pbgs-chip\">Có thể thực hiện: bản nháp sẵn sàng để kiểm tra</span>"
+
+#. module: pb_client_setup
+#. odoo-javascript
+#: code:addons/pb_client_setup/static/src/review.xml:0
+msgid "<small>Before</small>"
+msgstr "<small>Giá trị trước</small>"
+
+#. module: pb_client_setup
+#. odoo-javascript
+#: code:addons/pb_client_setup/static/src/review.xml:0
+msgid "<small>After</small>"
+msgstr "<small>Sau</small>"
+
+#. module: pb_client_setup
+#. odoo-javascript
+#: code:addons/pb_client_setup/static/src/review.xml:0
+msgid "<strong>Setting</strong>"
+msgstr "<strong>Cài đặt</strong>"
+
+#. module: pb_client_setup
+#. odoo-javascript
+#: code:addons/pb_client_setup/static/src/review.xml:0
+msgid "<b>Saved and read back</b> ·"
+msgstr "<b>Đã lưu và đọc lại để kiểm tra</b> ·"
+
+#. module: pb_client_setup
+#. odoo-javascript
+#: code:addons/pb_client_setup/static/src/review.xml:0
+msgid "<option value=\"\">Choose one</option>"
+msgstr "<option value=\"\">Chọn một mục</option>"
+
+#. module: pb_client_setup
+#. odoo-javascript
+#: code:addons/pb_client_setup/static/src/plan.xml:0
+msgid "<b>Live</b><span>Manage questions here. Change live settings on their own pages.</span>"
+msgstr "<b>Đang sử dụng</b><span>Quản lý câu hỏi tại đây. Thay đổi từng cài đặt đang dùng trên trang tương ứng.</span>"
+
+#. module: pb_client_setup
+#. odoo-javascript
+#: code:addons/pb_client_setup/static/src/plan.xml:0
+msgid "Hide a question to leave it out of the form and review. Its answer is kept."
+msgstr "Ẩn câu hỏi để bỏ qua trong biểu mẫu và khi xem xét. Câu trả lời vẫn được giữ lại."
+
+#. module: pb_client_setup
+#. odoo-javascript
+#: code:addons/pb_client_setup/static/src/plan.xml:0
+msgid "Hidden ·"
+msgstr "Đã ẩn ·"
+
+#. module: pb_client_setup
+#. odoo-javascript
+#: code:addons/pb_client_setup/static/src/plan.xml:0
+msgid "Showing hidden questions across selected topics."
+msgstr "Đang hiện câu hỏi đã ẩn trong các chủ đề đã chọn."
+
+#. module: pb_client_setup
+#. odoo-javascript
+#: code:addons/pb_client_setup/static/src/plan.xml:0
+msgid "No questions to show here."
+msgstr "Không có câu hỏi nào ở đây."
+
+#. module: pb_client_setup
+#. odoo-javascript
+#: code:addons/pb_client_setup/static/src/plan.xml:0
+msgid "Show question"
+msgstr "Hiện câu hỏi"
+
+#. module: pb_client_setup
+#. odoo-javascript
+#: code:addons/pb_client_setup/static/src/plan.xml:0
+msgid "Hide question"
+msgstr "Ẩn câu hỏi"
+
+#. module: pb_client_setup
+#. odoo-javascript
+#: code:addons/pb_client_setup/static/src/plan.xml:0
+msgid "<span class=\"pbgs-eyebrow\">The plan</span>"
+msgstr "<span class=\"pbgs-eyebrow\">Kế hoạch</span>"
+
+#. module: pb_client_setup
+#. odoo-javascript
+#: code:addons/pb_client_setup/static/src/plan.xml:0
+msgid "<span>Who fills it in?</span>"
+msgstr "<span>Ai sẽ điền?</span>"
+
+#. module: pb_client_setup
+#. odoo-javascript
+#: code:addons/pb_client_setup/static/src/plan.xml:0
+msgid "<span>Who approves what</span>"
+msgstr "<span>Ai duyệt việc gì</span>"
+
+#. module: pb_client_setup
+#. odoo-javascript
+#: code:addons/pb_client_setup/static/src/plan.xml:0
+msgid "<option value=\"\">Choose a person</option>"
+msgstr "<option value=\"\">Chọn một người</option>"
+
+#. module: pb_client_setup
+#. odoo-javascript
+#: code:addons/pb_client_setup/static/src/plan.xml:0
+msgid "<span class=\"pbgs-eyebrow\">Prefer a spreadsheet?</span>"
+msgstr "<span class=\"pbgs-eyebrow\">Bạn muốn dùng bảng tính?</span>"

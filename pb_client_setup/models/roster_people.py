@@ -290,7 +290,10 @@ class EmployeeRows(RosterTable):
                     text = after
                     if state:
                         counts = Counter(self._prior(state[str(ident)], options) for ident in ids)
-                        text = ' · '.join('%s × %s' % (count, title) for title, count in counts.items())
+                        text = '\n'.join(
+                            _('%(people)s · %(setting)s', setting=title,
+                              people=_('One person') if count == 1 else _('%s people', count))
+                            for title, count in counts.items())
                     result.append((label, text))
             return result
 

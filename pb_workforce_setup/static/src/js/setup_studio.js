@@ -292,6 +292,9 @@ export class SetupStudio extends Component {
         try {
             const data = await this.orm.call(MODEL, "load", [this.state.personId || false]);
             if (seq === this.seq) {
+                if (!this.state.data && this.props.action?.context?.pb_wfs_menu && data.menu?.can_switch) {
+                    this.state.menuOpen = true;
+                }
                 if (!this.askedStep && !this.state.data) {
                     // land without a move (no scroll, no focus), as before
                     this.studio.state.step = this.state.step = this.landingStep(data);

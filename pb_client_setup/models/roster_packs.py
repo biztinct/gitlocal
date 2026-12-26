@@ -185,8 +185,11 @@ class NamedRows(RosterTable):
                 return 'kind'
         if self.name == 'work_weeks' and row.get('name'):
             return '0'
-        if self.name == 'repeating_roster' and row.get('name') and not row.get('start_date'):
-            return 'start_date'
+        if self.name == 'repeating_roster':
+            if isinstance(row.get('days'), list) and len(row['days']) % 7 == 0:
+                return 'days'
+            if row.get('name') and not row.get('start_date'):
+                return 'start_date'
         return 'name'
 
     def before_lines(self, company, payload, before):

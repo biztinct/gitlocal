@@ -487,12 +487,18 @@ class TestGuidedClient(HttpCase):
                 ('vi_VN', 'Gửi', 'Từ tài liệu của bạn'),
                 ('id_ID', 'Kirim', 'Dari dokumen Anda')):
             self.env['res.lang']._activate_lang(lang)
+            self.env['ir.module.module']._load_module_terms(['pb_client_setup'], [lang])
             response = self.url_open('/client-setup/language', data={
                 'csrf_token': self.csrf, 'lang': lang, 'stage': 'answers', 'question': self.q.id})
             doc = html.fromstring(response.content)
             labels = json.loads(doc.xpath('//*[@data-pack-labels]/@data-labels')[0])
             self.assertEqual(labels['submit'], submit)
             self.assertEqual(labels['documents'], documents)
+            self.assertEqual(doc.xpath('string(//*[@data-saved])'), 'Đã lưu' if lang == 'vi_VN' else 'Tersimpan')
+            self.assertEqual(doc.xpath('string(//*[@data-saving])'), 'Đang lưu…' if lang == 'vi_VN' else 'Menyimpan…')
+            journey = doc.xpath('//*[contains(@class, "cs-journey")]')[0].text_content()
+            self.assertIn('Tiếp theo →' if lang == 'vi_VN' else 'Berikutnya →', journey)
+            self.assertNotIn('Your answers save here.', doc.text_content())
             self.assertEqual(labels['addGroup'], 'Thêm nhóm nhân viên' if lang == 'vi_VN' else 'Tambah kelompok karyawan')
             self.assertIn('%s', labels['weekNumber'])
             self.csrf = doc.xpath('//input[@name="csrf_token"]/@value')[0]
@@ -674,6 +680,12 @@ class TestGuidedClient(HttpCase):
         for key, control, value in [('on', 'one', 'yes'), ('from', 'time', '21:00'),
                                     ('to', 'time', '05:00'), ('extra', 'number', 25)]:
             self.assertEqual((view['step']['id'], view['step']['control']), (key, control))
+            if key == 'to':
+                response = self.url_open('/client-setup/answers/save', data={
+                    'csrf_token': self.csrf, 'question': self.q.id, 'revision': self.revision,
+                    'action': 'pack_submit', 'value': json.dumps({'changes': {'to': '21:00'}})})
+                self.assertEqual(response.status_code, 409)
+                self.assertEqual(response.json()['box'], dict(time=True, field='to'))
             if key == 'from':
                 failed = self.change('pack_read', words='Start after sunset.', step=key)
                 self.assertTrue(failed['failed_read'])
@@ -816,6 +828,14 @@ class TestGuidedClient(HttpCase):
                          ['groups', 'bands', 'overtime_breaks', 'other'])
         page = view['initial']['rules']
         self.assertTrue(page['date_from'].endswith('-01'))
+        invalid = dict(page, groups=[page['groups'][0], {'name': ''}])
+        response = self.url_open('/client-setup/answers/save', data={
+            'csrf_token': self.csrf, 'question': self.q.id, 'revision': self.revision,
+            'action': 'pack_submit', 'value': json.dumps({'changes': {'rules': invalid}})})
+        self.assertEqual(response.status_code, 409)
+        self.assertIn('Staff group 2.', response.json()['error'])
+        self.assertEqual(response.json()['box']['group'], 1)
+        self.assertEqual(response.json()['box']['field'], 'name')
         page['groups'][0].update(method='blocks', block=15)
         page.update(overtime_breaks=[dict(start='18:00', minutes=20)], absence='review')
         self.change('pack_edit', changes={'rules': page})
@@ -852,6 +872,7 @@ class TestGuidedClient(HttpCase):
                 submit.click();
                 await waitFor('.cs-box-error[aria-live]');
                 if (start.getAttribute('aria-invalid') !== 'true') throw Error("Missing field error");
+                if (!find("[data-retry]").hidden) throw Error("Validation should not offer a retry");
                 const words = find('[data-pack-words]');
                 words.value = "Take a short break at noon";
                 words.dispatchEvent(new Event("input", {bubbles: true}));

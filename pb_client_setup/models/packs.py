@@ -1023,6 +1023,11 @@ class RuleSetPack(TimeChecks, WorkforcePack):
 
     def undo_confirmation(self, snapshot, company):
         ticks = super().undo_confirmation(snapshot, company)
+        for tick in ticks:
+            if tick['code'] == 'people':
+                total = self.studio.rules()['people']['total']
+                tick['message'] = (_('Undo restores the earlier rules for one person from today.') if total == 1 else
+                                   _('Undo restores the earlier rules for %s people from today.', total))
         count = len(snapshot.get('ungrouped', {}))
         if count:
             message = (_('One person will go back to having no group.') if count == 1 else

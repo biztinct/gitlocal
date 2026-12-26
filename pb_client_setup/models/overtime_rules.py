@@ -10,7 +10,7 @@ from odoo import _, fields
 from odoo.exceptions import UserError, ValidationError
 
 from .packs import Pack, TimeChecks, _integer, _keys, _step, _text
-from .time_packs import TimeAnswer, _cell, _date_text, _display, _number, _time
+from .time_packs import TimeAnswer, _box_error, _cell, _date_text, _display, _number, _time
 
 
 class WorkRulesPack(TimeAnswer, TimeChecks, Pack):
@@ -223,6 +223,13 @@ class WorkRulesPack(TimeAnswer, TimeChecks, Pack):
     def supported(self, raw, quote):
         return False
 
+    @staticmethod
+    def _checked_box(field, check, *args, **location):
+        try:
+            return check(*args)
+        except UserError as exc:
+            raise _box_error(field, exc, **location) from None
+
     def _date(self, value):
         if isinstance(value, str) and re.fullmatch('[0-9]{4}-[0-9]{2}-[0-9]{2}', value):
             try:
@@ -274,11 +281,11 @@ class WorkRulesPack(TimeAnswer, TimeChecks, Pack):
             try:
                 clock = _time(self.env, row.get(key))
             except UserError:
-                raise UserError(_('%s — enter a time like 16:30.', box)) from None
+                raise _box_error(key, _('%s — enter a time like 16:30.', box)) from None
             h, m = map(int, clock.split(':'))
             minute = h * 60 + m
             default_day = int(row.get('next_day', False) or (shift['end'] >= 1440 and minute < shift['start']))
-            day = self._whole(row.get(key + '_day', default_day), 0, 3, box)
+            day = self._checked_box(key + '_day', self._whole, row.get(key + '_day', default_day), 0, 3, box)
             absolute = day * 1440 + minute
             if absolute < finish:
                 message = _('%(box)s — %(time)s is before normal time ends at %(finish)s.',
@@ -287,15 +294,15 @@ class WorkRulesPack(TimeAnswer, TimeChecks, Pack):
                     message = _('%(message)s Did you mean %(time)s?', message=message, time=self._when(absolute + 720))
                 elif day == 0 and h < 12:
                     message = _('%s If the time is after midnight, choose “Next day”.', message)
-                raise UserError(message)
+                raise _box_error(key, message)
             if absolute - finish > 2880:
-                raise UserError(_('%s — choose a time within two days of the normal finish.', box))
+                raise _box_error(key, _('%s — choose a time within two days of the normal finish.', box))
             values[key] = absolute - finish
             clocks[key] = clock
             if day:
                 clocks[key + '_day'] = day
         if values['to'] <= values['from']:
-            raise UserError(_('Earlier than — choose a later time than the start of the range.'))
+            raise _box_error('to', _('Earlier than — choose a later time than the start of the range.'))
         return clocks, dict(values, templates=[ident])
 
     def _service_values(self, page, data):
@@ -320,54 +327,70 @@ class WorkRulesPack(TimeAnswer, TimeChecks, Pack):
         group['name'] = name.strip()
         for field in ('basis', 'method', 'minimum_mode'):
             if not isinstance(group[field], str) or group[field] not in options[field]:
-                raise UserError(_('Choose when overtime starts and how to count it for each group.'))
+                raise _box_error(field, _('Choose when overtime starts and how to count it for each group.'))
         if type(group['allow_late']) is not bool:
-            raise UserError(_('Choose whether people who arrive late can earn overtime.'))
-        group['threshold'] = self._hours(group['threshold'], 168, _('%s · Normal hours', name))
-        group['required_normal'] = self._hours(group['required_normal'], 24, _('%s · Normal hours needed first', name))
+            raise _box_error('allow_late', _('Choose whether people who arrive late can earn overtime.'))
+        group['threshold'] = self._checked_box(
+            'threshold', self._hours, group['threshold'], 168, _('%s · Normal hours', name))
+        group['required_normal'] = self._checked_box(
+            'required_normal', self._hours, group['required_normal'], 24, _('%s · Normal hours needed first', name))
         if group['basis'] == 'weekly' and not group['threshold']:
-            raise UserError(_('Enter the normal weekly hours.'))
-        group['minimum'] = self._whole(group['minimum'], 0, 1440, _('%s · Minimum extra minutes', name))
-        group['block'] = self._whole(group['block'], int(group['method'] == 'blocks'), 1440, _('%s · Minutes per block', name))
-        group['grace'] = self._whole(group['grace'], 0, 60, _('%s · Minutes someone may leave early', name))
+            raise _box_error('threshold', _('Enter the normal weekly hours.'))
+        group['minimum'] = self._checked_box(
+            'minimum', self._whole, group['minimum'], 0, 1440, _('%s · Minimum extra minutes', name))
+        group['block'] = self._checked_box(
+            'block', self._whole, group['block'], int(group['method'] == 'blocks'), 1440, _('%s · Minutes per block', name))
+        group['grace'] = self._checked_box(
+            'grace', self._whole, group['grace'], 0, 60, _('%s · Minutes someone may leave early', name))
         if not isinstance(group['bands'], list):
             raise UserError(_('Check the finishing times.'))
         if group['method'] == 'bands':
             if group['basis'] != 'shift':
-                raise UserError(_('Finishing times only work when overtime starts after a shift.'))
+                raise _box_error('basis', _('Finishing times only work when overtime starts after a shift.'))
             if not group['bands']:
-                raise UserError(_('Add a finishing time and choose its shift.'))
+                raise _box_error('method', _('Add a finishing time and choose its shift.'))
         elif group['bands'] or group.get('band_templates'):
-            raise UserError(_('Use finishing times or remove the finishing time rows.'))
+            raise _box_error('method', _('Use finishing times or remove the finishing time rows.'))
         pairs = []
-        for band in group['bands']:
+        for index, band in enumerate(group['bands']):
             try:
                 pairs.append(self._band(band, shifts))
             except UserError as exc:
                 ident = band.get('shift_id') if isinstance(band, dict) else None
+                message = str(exc)
                 if type(ident) is int and ident in shifts:
-                    raise UserError(_('%(name)s — %(reason)s', name=shifts[ident]['name'], reason=str(exc))) from None
-                raise
+                    message = _('%(name)s — %(reason)s', name=shifts[ident]['name'], reason=message)
+                field = getattr(exc, 'time_box', {}).get('field', 'shift_id')
+                raise _box_error(field, message, band=index) from None
         group['bands'] = [clock for clock, offset in pairs]
         if 'band_templates' in group:
-            group['band_templates'] = self._ids(group['band_templates'], shifts)
+            group['band_templates'] = self._checked_box('band_templates', self._ids, group['band_templates'], shifts)
             if group['band_templates'] and any(b['shift_id'] not in group['band_templates']
                                                for b in group['bands']):
-                raise UserError(_('Choose a shift that uses these finishing times.'))
+                raise _box_error('band_templates', _('Choose a shift that uses these finishing times.'))
         try:
             validate_group(dict(group, bands=[offset for clock, offset in pairs]))
         except ValueError:
-            raise UserError(_('Keep the ranges separate. Do not count more extra minutes than you allow for leaving early.')) from None
+            # Only locate the bad range after the engine has refused the group.
+            reason = _('Keep the ranges separate. Do not count more extra minutes than you allow for leaving early.')
+            finishes = {}
+            for index, (clock, offset) in sorted(enumerate(pairs), key=lambda item: item[1][1]['from']):
+                if offset['from'] < finishes.get(clock['shift_id'], 0):
+                    raise _box_error('from', reason, band=index) from None
+                if offset['count'] > offset['from'] + group['grace']:
+                    raise _box_error('count', reason, band=index) from None
+                finishes[clock['shift_id']] = offset['to']
+            raise _box_error('method', reason) from None
         return group
 
     def clean(self, payload):
         _keys(payload, self.fields)
         page = payload.get('rules')
         _keys(page, (*self.owned, 'date_from'))
-        day = self._date(page.get('date_from'))
+        day = self._checked_box('date_from', self._date, page.get('date_from'))
         first, last = self._bounds()
         if not first <= day <= last:
-            raise UserError(_('Start date — choose a date from %(first)s to %(last)s. For older dates, open Overtime rules.',
+            raise _box_error('date_from', _('Start date — choose a date from %(first)s to %(last)s. For older dates, open Overtime rules.',
                               first=_date_text(self.env, first), last=_date_text(self.env, last)))
         if not self.can_open(self.env.company):
             raise UserError(_('Ask an attendance manager to check the overtime rules.'))
@@ -384,7 +407,7 @@ class WorkRulesPack(TimeAnswer, TimeChecks, Pack):
                                             if isinstance(r, dict) and isinstance(r.get('key'), str)}
         rows = []
         serial = 1
-        for row in groups:
+        for index, row in enumerate(groups):
             if isinstance(row, dict) and not row.get('key') and isinstance(row.get('name'), str):
                 key = existing.get(row['name'].strip().casefold())
                 if not key:
@@ -400,24 +423,28 @@ class WorkRulesPack(TimeAnswer, TimeChecks, Pack):
             except UserError as exc:
                 name = row.get('name') if isinstance(row, dict) else None
                 if isinstance(name, str) and name.strip() and len(name) <= 150 and '\x00' not in name and not str(exc).startswith(name + ' ·'):
-                    raise UserError(_('%(name)s — %(reason)s', name=name, reason=str(exc))) from None
-                raise
+                    reason = _('%(name)s — %(reason)s', name=name, reason=str(exc))
+                else:
+                    reason = str(exc)
+                box = getattr(exc, 'time_box', {})
+                message = _('Staff group %(number)s. %(reason)s', number=index + 1, reason=reason)
+                raise _box_error(box.get('field', 'name'), message, group=index, band=box.get('band')) from None
             rows.append(group)
         # Preserve choices that are not yet asked. Never take unowned keys from the client.
         values = dict(previous, **page)
         values['groups'] = rows
         for field in ('shift_choice', 'absence', 'allowance_late', 'allowance_absence'):
             if not isinstance(values[field], str) or values[field] not in options[field]:
-                raise UserError(_('Choose an option for each attendance rule.'))
+                raise _box_error(field, _('Choose an option for each attendance rule.'))
         if type(values['holiday_base_when_worked']) is not bool:
-            raise UserError(_('Choose whether to keep basic holiday pay when someone works.'))
+            raise _box_error('holiday_base_when_worked', _('Choose whether to keep basic holiday pay when someone works.'))
         for key, high, box in [('match_minutes', 360, _('Minutes to match a shift')),
                                ('tie_minutes', 120, _('Minutes between close matches')),
                                ('allowance_days', 31, _('Allowance days per month'))]:
-            values[key] = self._whole(values[key], 1, high, box)
-        values['match_templates'] = self._ids(values['match_templates'], shifts)
+            values[key] = self._checked_box(key, self._whole, values[key], 1, high, box)
+        values['match_templates'] = self._checked_box('match_templates', self._ids, values['match_templates'], shifts)
         if values['shift_choice'] == 'auto' and not values['match_templates']:
-            raise UserError(_('Choose at least one shift to match.'))
+            raise _box_error('match_templates', _('Choose at least one shift to match.'))
         breaks = values['overtime_breaks']
         if not isinstance(breaks, list) or len(breaks) > 8:
             raise UserError(_('Add up to eight unpaid breaks during overtime.'))
@@ -428,8 +455,9 @@ class WorkRulesPack(TimeAnswer, TimeChecks, Pack):
             try:
                 start = _time(self.env, row.get('start'))
             except UserError:
-                raise UserError(_('Unpaid break %s — enter a start time like 18:00.', index)) from None
-            minutes = self._whole(row.get('minutes'), 1, 360, _('Unpaid break %s — minutes', index))
+                raise _box_error('start', _('Unpaid break %s — enter a start time like 18:00.', index), pause=index - 1) from None
+            minutes = self._checked_box('minutes', self._whole, row.get('minutes'), 1, 360,
+                                        _('Unpaid break %s — minutes', index), pause=index - 1)
             cleaned.append(dict(start=start, minutes=minutes))
         values['overtime_breaks'] = cleaned
         return dict(rules=values)
@@ -562,8 +590,10 @@ class WorkRulesPack(TimeAnswer, TimeChecks, Pack):
         if len(page['groups']) > 1:
             count = self._missing_groups(company, day)
             if count:
-                message = (_('One person has days without a group. Those days cannot be calculated.') if count == 1 else
-                           _('%s people have days without a group. Those days cannot be calculated.', count))
+                message = (_('One person has days without a group. To calculate those days, '
+                             'assign a group under Employee groups and dated arrangements in Overtime rules.') if count == 1 else
+                           _('%s people have days without a group. To calculate those days, '
+                             'assign a group under Employee groups and dated arrangements in Overtime rules.', count))
                 ticks.append(dict(code='groups', message=message))
         if page['absence'] == 'review':
             ticks.append(dict(code='review', message=_('Pay will wait until each empty day is checked.')))
@@ -676,9 +706,9 @@ class WorkRulesPack(TimeAnswer, TimeChecks, Pack):
             method = group.get('method', 'exact')
             parts = [options['basis'][basis]]
             if basis != 'shift':
-                parts.append(_('%s hours', _display(group.get('threshold', 8))))
+                parts.append(_('%s hours', _display(group.get('threshold', 8), self.env.lang)))
             if group.get('required_normal'):
-                parts.append(_('At least %s normal hours', _display(group['required_normal'])))
+                parts.append(_('At least %s normal hours', _display(group['required_normal'], self.env.lang)))
             if not group.get('allow_late', True):
                 parts.append(_('No overtime for late arrivals'))
             if group.get('minimum'):
@@ -744,7 +774,8 @@ class WorkRulesPack(TimeAnswer, TimeChecks, Pack):
     def example_fields(self, payload, company):
         shifts = self._load(company)['templates']
         return [dict(key='shift', type='choice', label=_('Which shift?'),
-                     choices={str(t['id']): t['name'] for t in shifts}, default=str(shifts[0]['id']) if shifts else ''),
+                     choices={str(t['id']): t['name'] + ' · ' + self._clock(t['start']) + '–' + self._clock(t['end'])
+                              for t in shifts}, default=str(shifts[0]['id']) if shifts else ''),
                 dict(key='extra', type='number', label=_('Minutes after the normal finish'), default=45),
                 dict(key='week', type='number', label=_('Hours earlier in the week'), default=0)]
 
@@ -771,7 +802,7 @@ class WorkRulesPack(TimeAnswer, TimeChecks, Pack):
             if row.get('error') or row.get('overtime_review'):
                 text = _('A manager needs to check this finishing time.')
             else:
-                text = _('%s minutes of overtime', _display(round(row['overtime_hours'] * 60, 4)))
+                text = _('%s minutes of overtime', _display(round(row['overtime_hours'] * 60, 2), self.env.lang))
             lines.append((self._group_name(group), text))
         return _text(lines)
 

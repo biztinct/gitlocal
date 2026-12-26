@@ -31,10 +31,14 @@ def _date_text(env, value, end=None):
     return display(first, left) + '–' + display(last, pattern)
 
 
-def _row_error(index, field, reason):
-    error = UserError(_('Row %(row)s. %(reason)s', row=index + 1, reason=str(reason)))
-    error.time_box = dict(time=True, row=index, field=field)
+def _box_error(field, reason, **location):
+    error = UserError(str(reason))
+    error.time_box = dict(time=True, field=field, **location)
     return error
+
+
+def _row_error(index, field, reason):
+    return _box_error(field, _('Row %(row)s. %(reason)s', row=index + 1, reason=str(reason)), row=index)
 
 
 def _switch(env, label):
@@ -62,14 +66,17 @@ def _cell(env, spec, value):
         return _time(env, value)
     low, high = spec['min'], spec['max']
     if spec['whole']:
-        return _integer(value, env._('Enter a whole number from %(low)s to %(high)s.', low=_display(low), high=_display(high)), low, high)
+        message = env._('Enter a whole number from %(low)s to %(high)s.',
+                        low=_display(low, env.lang), high=_display(high, env.lang))
+        return _integer(value, message, low, high)
     if isinstance(value, str) and re.fullmatch(r'[0-9]{1,12}(?:\.[0-9]+)?', value):
         value = float(value)
     if (type(value) not in (int, float) or value < low or value > 1e308 or not math.isfinite(value)
             or (high is not None and value > high)):
         if high is None:
             raise UserError(env._('Enter zero or more hours.'))
-        raise UserError(env._('Enter a number from %(low)s to %(high)s.', low=_display(low), high=_display(high)))
+        raise UserError(env._('Enter a number from %(low)s to %(high)s.',
+                              low=_display(low, env.lang), high=_display(high, env.lang)))
     return float(value)
 
 
@@ -135,8 +142,11 @@ class TimeAnswer:
                    for key, v in raw.items())
 
 
-def _display(value):
-    return str(int(value)) if isinstance(value, float) and value.is_integer() else str(value)
+def _display(value, language=None):
+    if isinstance(value, float) and not value.is_integer():
+        from babel.numbers import format_decimal
+        return format_decimal(value, locale=language or 'en_US', decimal_quantization=False, group_separator=False)
+    return str(int(value)) if isinstance(value, float) else str(value)
 
 
 class Values(TimeAnswer):
@@ -162,7 +172,8 @@ class Values(TimeAnswer):
             try:
                 clean[key] = _cell(self.env, spec, payload.get(key))
             except UserError as exc:
-                raise UserError(_('%(label)s — %(reason)s', label=spec['label'], reason=str(exc)[:1].lower() + str(exc)[1:])) from None
+                reason = str(exc)[:1].lower() + str(exc)[1:]
+                raise _box_error(key, _('%(label)s — %(reason)s', label=spec['label'], reason=reason)) from None
         return clean
 
     def lines(self, payload, company):
@@ -172,7 +183,7 @@ class Values(TimeAnswer):
                 value = payload[key]
                 if type(value) is bool:
                     value = _('Yes') if value else _('No')
-                result.append((spec['label'], _display(value)))
+                result.append((spec['label'], _display(value, self.env.lang)))
         return result
 
     def client_partial_lines(self, payload):
@@ -212,6 +223,7 @@ class RuleAnswer(RuleSetPack):
             sample['shifts'] = [by_id.get(row['shift_id'], row) for row in sample['shifts']]
         for key, values in changes.items():
             sample[key].update(values)
+        sample['preview_ungrouped_as_worker'] = True
         result = self.studio.pay_example(employee, inputs.get('in_minutes', 0), inputs.get('out_minutes', 30),
                                          rules=sample, day_kind=inputs.get('day_kind', 'weekday'))
         if result.get('error') and result.get('fix') == 'people':
@@ -219,14 +231,23 @@ class RuleAnswer(RuleSetPack):
                 raise UserError(_('%s has no working week yet. Assign one in Workforce under Who works what.', result['name']))
             raise UserError(_('Choose Worker or Manager for %s in Workforce under Who works what.', result['name']))
         self._checked(result)
+
+        def hours(key):
+            return _display(round(result[key], 2), self.env.lang)
+
         summary = _('Normal hours %(normal)s. Overtime %(extra)s hours at %(rate)s%%.',
-                    normal=result['normal_hours'], extra=result['overtime_hours'], rate=result['rate_percent'])
+                    normal=hours('normal_hours'), extra=hours('overtime_hours'), rate=result['rate_percent'])
+        if result.get('assumed_worker'):
+            summary = _('This example uses Worker because no group is set.') + ' ' + summary
+        late = result.get('late_minutes') or self.studio._int(inputs.get('in_minutes'), 0)
+        if late > 0:
+            summary += ' ' + (_('Arrived one minute late.') if late == 1 else _('Arrived %s minutes late.', late))
         if result.get('taken_off_hours'):
             summary = _('%(summary)s Late arrival reduced paid time by %(hours)s hours.',
-                        summary=summary, hours=_display(result['taken_off_hours']))
+                        summary=summary, hours=hours('taken_off_hours'))
         if result['night_on']:
             return _('%(summary)s Night work %(hours)s hours at %(rate)s%% extra.',
-                     summary=summary, hours=result['night_hours'], rate=result['night_percent'])
+                     summary=summary, hours=hours('night_hours'), rate=result['night_percent'])
         return summary
 
 
@@ -365,12 +386,14 @@ class RateAnswer(Values, RuleAnswer):
         different = (snapshot.get('hidden', {}).get('differences') if snapshot else self._differences(payload))
         if different:
             lines = []
+            if 'night' in different:
+                lines.append(('', _('Night rates are saved even when extra pay for night work is off.')))
             for key, picks in different.items():
                 label = self.choices(company)['extra' if key == 'night' else key]['label']
                 for country, rate in picks:
                     group = self.env['res.country'].browse(country).name if country else _('Other nationalities')
                     message = (_('%s had no saved rate.', group) if rate is None else
-                               _('%(group)s previously used %(rate)s%%.', group=group, rate=_display(rate)))
+                               _('%(group)s previously used %(rate)s%%.', group=group, rate=_display(rate, self.env.lang)))
                     lines.append((label, message))
             if any(rate is None for picks in different.values() for country, rate in picks):
                 lines.append(('', _('You cannot undo this change here. A new company rate cannot be removed here.')))
@@ -430,7 +453,7 @@ class RuleNight(ConditionalValues, RateAnswer):
 
     def clean(self, payload):
         if (not self._off(payload) and payload.get('from') and payload.get('from') == payload.get('to')):
-            raise UserError(_('Choose different times for the start and end of the night.'))
+            raise _box_error('to', _('Choose different times for the start and end of the night.'))
         return super().clean(payload)
 
     def _answered(self, key, payload):
@@ -657,11 +680,14 @@ class OvertimeLimits(CompanyValues):
         self.apply(snapshot['value'], company)
         self.verify(company, snapshot['value'], saved)
 
+    def undo_confirmation(self, snapshot, company):
+        return [dict(code='bonus', message=_('Undo restores the earlier limits. Hours above them are still paid as bonus hours.'))]
+
     def confirmation(self, payload, company):
         return [dict(code='bonus', message=_('Hours above the limit are paid as bonus hours. They are not stopped.'))]
 
     def lines(self, payload, company):
-        return [(spec['label'], _('No limit') if payload[key] == 0 else _display(payload[key]))
+        return [(spec['label'], _('No limit') if payload[key] == 0 else _display(payload[key], self.env.lang))
                 for key, spec in self.choices(company).items() if key in payload]
 
     def extra_lines(self, company, payload, snapshot=None):
@@ -868,6 +894,9 @@ class SelfServiceTime(SettingsSwitches):
             raise UserError(_('Choose which tasks staff can do on their own page.'))
         return dict(pb_ess_portal_clock=key in ('clock', 'both'),
                     pb_me_project_time_enabled=key in ('project', 'both'))
+
+    def undo_confirmation(self, snapshot, company):
+        return [dict(code='everyone', message=_('Undo restores the earlier self-service choices for everyone immediately.'))]
 
     def confirmation(self, payload, company):
         return [dict(code='everyone', message=_('This takes effect immediately for everyone in this company.'))]

@@ -421,17 +421,43 @@ test("time notes are outside the settings comparison", async () => {
     expect(".cs-draft-check .cs-leave-name strong").toHaveText("Daily limit");
 });
 
+test("the night panel shows its specific undo warning once", async () => {
+    const warning = "You cannot undo this change here. A new company rate cannot be removed here.";
+    await openReview([draft(1, {pack: "rule_night", summary: warning, undo_available: false,
+        change_notes: [["", warning]]})]);
+    await check();
+    expect(".cs-review-notes").toHaveText(warning);
+    expect(".cs-draft-check .pbgs-hint--warn:contains('You cannot undo')").toHaveCount(0);
+    expect(".cs-draft-row > div > p:contains('You cannot undo')").toHaveCount(0);
+});
+
 test("settings links open the correct studio and settings sections", async () => {
     const ui = await openReview([]);
     const actions = [];
-    ui.action = {doAction: async action => actions.push(action)};
-    for (const pack of ["overtime_rules", "self_service_time", "hours_for_pay"]) {
+    ui.action = {doAction: async (action, options) => actions.push([action, options?.additionalContext])};
+    for (const pack of ["overtime_rules", "self_service_time", "hours_for_pay", "workforce_menu"]) {
         await ui.open(draft(1, {pack}));
     }
-    expect(actions[0].tag).toBe("pb_work_rules");
-    expect(actions.slice(1).map(action => action.res_model)).toEqual(["res.config.settings", "res.config.settings"]);
-    expect(actions.slice(1).map(action => action.context.pb_settings_section))
-        .toEqual(["employee_self_service", "attendance_approvals"]);
+    expect(actions[0][0].tag).toBe("pb_work_rules");
+    expect(actions.slice(1)).toEqual([
+        ["pb_mission.action_pb_workforce", {pb_shell_lens: "workspace_settings",
+            pb_settings_step: "employee_self_service/employee_self_service"}],
+        ["pb_settings.action_pb_settings_hub", {pb_lens: "attendance_approvals"}],
+        ["pb_workforce_setup.action_setup_studio", {pb_wfs_menu: true}],
+    ]);
+});
+
+test("saving and undoing focus the result even when the row moves", async () => {
+    onRpc("pb.cs.plan", "change_review", ({args}) => review([draft(1, args[1] === "apply" ?
+        {kind: "updated", can_undo: true} : {undone: "This change was undone.", issue: "This change was undone."})]));
+    const ui = await openReview([draft()]);
+    await check();
+    for (const action of ["apply", "undo"]) {
+        await ui.load(action, 1);
+        await animationFrame();
+        expect(".cs-review-result").toBeFocused();
+    }
+    expect(".cs-review-result .pbgs-hint").toHaveText("This change was undone.");
 });
 
 test("a blocked holiday without comparable values has no empty headings", async () => {
@@ -627,6 +653,8 @@ test("overtime keeps one date, clock times and breaks, and limits finishing time
         sameDay: "Same day", laterDays: "%s days later", autoDay: "Use shift times", finish: "Finish",
     });
     expect(target.querySelectorAll("[data-box=date_from]").length).toBe(1);
+    expect(target.querySelector('[data-time-group="0"] [data-box=name]')).toBe(box("name"));
+    expect(target.querySelector('[data-time-pause="0"] [data-box=start]')).toBe(box("start"));
     expect(box("date_from").value).toBe(choices.suggested_date);
     expect(box("to_day").value).toBe("1");
     expect(box("to_day").getAttribute("aria-label")).toBe("Day for Before");

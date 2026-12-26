@@ -11,6 +11,7 @@ from odoo.exceptions import AccessError, UserError
 from odoo.tests import TransactionCase, tagged
 
 from ..models.setting_adapters import ShiftPolicy, adapter_for
+from ..models.time_packs import _display
 
 
 class TimePackCase:
@@ -252,6 +253,21 @@ class TestTimePacks(TimePackCase, TransactionCase):
         self.env['hr.overtime.config'].create(dict(name='Night', company_id=self.company.id,
             country_id=False, overtime_type='night', rate_multiplier=1.30))
 
+    def test_ungrouped_example_is_local_and_shows_late_minutes(self):
+        studio = self.week()
+        self.pack('wf_07').apply(dict(mode='none'), self.company)
+        person = self.env['hr.employee'].create(dict(name='Example', company_id=self.company.id,
+                                                    pb_attendance_category=False))
+        studio.assign_week(person.ids, self.week_id, fields.Date.to_string(studio._today()))
+        result = self.pack('wf_09').example(dict(before=1, after=4), self.company,
+                                            dict(employee_id=person.id, in_minutes=5))
+        self.assertIn('uses Worker', result)
+        self.assertIn('Arrived 5 minutes late.', result)
+        self.assertNotRegex(result, r'\d+\.\d{3,}')
+        self.assertFalse(person.pb_attendance_category)
+        for lang in ('vi_VN', 'id_ID'):
+            self.assertEqual(_display(1.5, lang), '1,5')
+
     def test_undo_keeps_later_answers_and_example_is_read_only(self):
         studio = self.week()
         self.night_rate()
@@ -300,8 +316,9 @@ class TestTimePacks(TimePackCase, TransactionCase):
     def test_night_times_and_missing_break_have_specific_errors(self):
         self.week()
         night = self.pack('wf_10')
-        with self.assertRaisesRegex(UserError, 'different times'):
+        with self.assertRaisesRegex(UserError, 'different times') as caught:
             night.validate_client_step({'to': '22:00'}, {'on': True, 'from': '22:00', 'to': '22:00'})
+        self.assertEqual(caught.exception.time_box, dict(time=True, field='to'))
         shift = self.pack('wf_06')
         row = dict(shift_id=self.shift, overtime_from='16:00', break_minutes=30, break_start='')
         with self.assertRaisesRegex(UserError, 'Row 1.*Day.*First break starts') as caught:
@@ -360,6 +377,10 @@ class TestTimePacks(TimePackCase, TransactionCase):
             self.assertEqual(pack.choices(self.company)['weekly_cap']['max'], 140)
         caps = dict(pack.current(self.company), weekly_cap=17, annual_cap_special=280)
         self.assertEqual(pack.confirmation(caps, self.company)[0]['code'], 'bonus')
+        self.assertIn('Undo', pack.undo_confirmation(dict(value=caps), self.company)[0]['message'])
+        with self.assertRaises(UserError) as caught:
+            pack.clean(dict(caps, weekly_cap=169))
+        self.assertEqual(caught.exception.time_box, dict(time=True, field='weekly_cap'))
         self.round_trip(pack, caps, dict(caps, weekly_cap=169))
         self.assertTrue(pack.hidden(self.company, caps)['own'])
 
@@ -397,6 +418,9 @@ class TestTimePacks(TimePackCase, TransactionCase):
             self.assertEqual(pack.choices(self.company)['max_span_h']['min'], 9)
         value = dict(max_span_h=16.5, double_tap_min=3, trust_direction=True, encrypted=False, alert_mail=False)
         self.assertFalse(self.company.pb_clock_allow_plain)
+        with self.assertRaises(UserError) as caught:
+            pack.clean(dict(value, double_tap_min=31))
+        self.assertEqual(caught.exception.time_box, dict(time=True, field='double_tap_min'))
         self.assertEqual(pack.confirmation(value, self.company)[0]['code'], 'plain')
         pack.confirmations = ('plain',)
         with patch.object(type(pack.service(self.company)), 'save_settings', return_value={'error': 'bad_field'}):
@@ -578,7 +602,11 @@ class TestTimePacks(TimePackCase, TransactionCase):
         self.round_trip(pack, dict(on=not self.company.pb_workforce_workspace_enabled), dict(on='sometimes'))
 
     def test_upgrade_only_replaces_old_stock_titles(self):
-        path = Path(__file__).parents[1] / 'migrations/19.0.14.3.4/post-migrate.py'
+        for version in ('19.0.14.3.4', '19.0.14.3.5'):
+            self._check_stock_titles(version)
+
+    def _check_stock_titles(self, version):
+        path = Path(__file__).parents[1] / 'migrations' / version / 'post-migrate.py'
         spec = spec_from_file_location('time_titles_migration', path)
         migration = module_from_spec(spec)
         spec.loader.exec_module(migration)
@@ -586,10 +614,11 @@ class TestTimePacks(TimePackCase, TransactionCase):
             self.env['res.lang']._activate_lang(lang)
             for key, titles in migration.TITLES.items():
                 question = self.env.ref('pb_client_setup.' + key).with_context(lang=lang)
-                old, current = titles[lang]
-                question.update_field_translations('name', {lang: old})
-                migration.migrate(self.env.cr, '19.0.14.3.3')
-                self.assertEqual(question.name, current)
+                *earlier, current = titles[lang]
+                for old in earlier:
+                    question.update_field_translations('name', {lang: old})
+                    migration.migrate(self.env.cr, '19.0.14.3.3')
+                    self.assertEqual(question.name, current)
                 question.update_field_translations('name', {lang: 'Local title'})
                 migration.migrate(self.env.cr, '19.0.14.3.3')
                 self.assertEqual(question.name, 'Local title')
@@ -866,8 +895,11 @@ class TestTimePacks(TimePackCase, TransactionCase):
             pack.clean(dict(rules=dict(page, groups=[group])))
         group.update(basis='shift', method='bands', bands=[dict(shift_id=self.shift, **{
             'from': '10:00', 'to': '18:00', 'count': '18:00'})])
-        with self.assertRaisesRegex(UserError, 'Dispatch.*Day.*From'):
+        with self.assertRaisesRegex(UserError, 'Dispatch.*Day.*From') as caught:
             pack.clean(dict(rules=dict(page, groups=[group])))
+        self.assertEqual(caught.exception.time_box, dict(time=True, field='from', group=0, band=0))
+        choices = pack.example_fields(dict(rules=page), self.company)[0]['choices']
+        self.assertIn('08:00–16:00', choices[str(self.shift)])
 
     def test_overtime_date_limits_distant_version_and_legacy_bands(self):
         pack, service, page = self.overtime()

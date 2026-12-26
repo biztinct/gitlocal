@@ -28,8 +28,14 @@ function workforceBack(lens) {
     return {xmlid: "pb_mission.action_pb_workforce", lensKey: "pb_shell_lens", lens,
         label: lens === "workspace_settings" ? menuSettingsLabel(_t("Workforce")) : _t("Workforce")};
 }
+class WorkforceSettings extends WorkspaceSettings {
+    get firstStep() {
+        const asked = this.env.pbWorkforce?.settingsStep;
+        return asked && this.steps.some(step => step.key === asked) ? asked : super.firstStep;
+    }
+}
 registry.category("pb_mission_lens").add("workspace_settings", {
-    key: "workspace_settings", icon: "settings", label: _t("Settings"), Component: WorkspaceSettings,
+    key: "workspace_settings", icon: "settings", label: _t("Settings"), Component: WorkforceSettings,
     props: {workspace: "workforce", get label(){return _t("Workforce");}, get back(){return workforceBack("workspace_settings");}},
 });
 registry.category("pb_mission_lens").add("workspace_access", {
@@ -66,7 +72,7 @@ export function groupLabel(label){
 }
 export function lensLabels(){return {overview:_t("Factory overview"),today:_t("Today"),schedule:_t("Roster board"),
     rosters:_t("Review roster"),shifts:_t("Shift library"),patterns:_t("Recurring patterns"),people:_t("People & assignments"),
-    policies:_t("Attendance policies"),rates:_t("Overtime definitions"),ceilings:_t("Overtime ceilings"),
+    policies:_t("Attendance policies"),rates:_t("Overtime definitions"),ceilings:_t("Overtime limits"),
     calendars:_t("Working calendars"),time:_t("Attendance & hours"),overtime:_t("Overtime approvals"),
     close:_t("Close & send to payroll"),connectors:_t("Data connectors"),setup:_t("Guided setup")};}
 const COPY_KEYS = ['shifts','people','policies','rates','ceilings','calendars','connectors','rosters'];
@@ -231,7 +237,8 @@ patch(PbMission.prototype,{
         super.setup(...arguments);
         this.workspace=useState({enabled:false,company:'',can_configure:false});
         const owner=this;
-        this.workspaceEnv={get enabled(){return owner.workspace.enabled;},location:null,locationName:'',drafts:false,guard:null,
+        this.workspaceEnv={settingsStep:this.props.action?.context?.pb_settings_step,
+            get enabled(){return owner.workspace.enabled;},location:null,locationName:'',drafts:false,guard:null,
             go:async(key,location=null,drafts=false,recordId=null)=>{
                 if(this.workspaceEnv.guard && !await this.workspaceEnv.guard())return;
                 this.workspaceEnv.location=location;this.workspaceEnv.drafts=drafts;this.workspaceEnv.recordId=recordId;

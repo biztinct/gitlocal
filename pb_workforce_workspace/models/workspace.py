@@ -16,7 +16,7 @@ CATALOGS = {
     'people': ('hr.employee', 'People & assignments', ['name', 'barcode', 'department_id', 'work_location_id', 'resource_calendar_id', 'pb_attendance_category', 'pb_attendance_policy_id']),
     'calendars': ('resource.calendar', 'Working calendars', ['name', 'tz', 'hours_per_day']),
     'rates': ('hr.overtime.config', 'Overtime definitions', ['name', 'overtime_type', 'rate_multiplier', 'threshold_hours', 'requires_approval', 'country_id']),
-    'ceilings': ('pb.ot.ceiling', 'Overtime ceilings', ['name', 'country_id', 'daily_cap', 'weekly_cap', 'monthly_cap', 'annual_cap']),
+    'ceilings': ('pb.ot.ceiling', 'Overtime limits', ['name', 'country_id', 'daily_cap', 'weekly_cap', 'monthly_cap', 'annual_cap']),
     'connectors': ('pb.clock.connector', 'Data connectors', ['name', 'source_group', 'state', 'last_contact', 'last_read', 'pending_rows', 'last_error']),
     'rosters': ('hr.shift.planning', 'Roster review', ['name', 'employee_id', 'date', 'shift_template_id', 'state', 'planned_hours', 'pb_inferred', 'pb_calculation_status']),
 }
@@ -31,7 +31,7 @@ def _catalog_label(key):
         'people': _('People & assignments'),
         'calendars': _('Working calendars'),
         'rates': _('Overtime definitions'),
-        'ceilings': _('Overtime ceilings'),
+        'ceilings': _('Overtime limits'),
         'connectors': _('Data connectors'),
         'rosters': _('Roster review'),
     }.get(key, key)

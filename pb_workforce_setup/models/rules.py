@@ -848,6 +848,9 @@ class WorkforceSetupRules(models.AbstractModel):
                                        'people', **base)
         shift = self.env['hr.shift.template'].sudo().browse(day['shift_id'])
         group = emp.pb_attendance_category
+        if not group and rules and rules.get('preview_ungrouped_as_worker'):
+            group = 'worker'
+            base['assumed_worker'] = True
         if not group:
             return self._example_error(
                 _("%s has no late rule yet. Pick Worker or Manager for them in step 3.", emp.name), 'people', **base)

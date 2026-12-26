@@ -433,6 +433,9 @@ class TestRosterPacks(TimePackCase, TransactionCase):
             slots=[dict(day=0, template_id=self.shift)], teams=[dict(t, key=str(i)) for i, t in enumerate(teams)],
             members=[dict(employee_id=e.id, team_key=str(i), date_from=first) for i, e in enumerate(people)]))
         row = dict(name='Rotation', days=[self.shift, False] * 3, start_date=first, work_on_holidays=True)
+        with self.assertRaisesRegex(UserError, 'whole weeks') as failure:
+            pack.clean(dict(rows=[dict(row, days=[self.shift] * 7)]))
+        self.assertEqual(failure.exception.time_box, dict(time=True, row=0, field='days'))
         for invalid in [dict(teams=teams[:1]), dict(days=[False] * 7), dict(days=[False] * 57),
                         dict(teams=[dict(name='First team', offset=6)]), dict(members=[])]:
             with self.assertRaises(UserError):

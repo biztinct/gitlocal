@@ -466,6 +466,8 @@ class SetupAnswers(models.Model):
                 errors = pack.validate(value)
                 next_step = pack.client_next_step(value)
                 if errors and (not next_step or next_step['id'] in changes or next_step.get('row') is not None):
+                    if isinstance(pack, TimeAnswer):
+                        pack.clean(value)  # Keep the field location on a rejected submission.
                     raise UserError(errors[0])
                 guided = {}
             else:

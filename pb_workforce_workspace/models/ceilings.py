@@ -19,7 +19,7 @@ class WorkspaceCeilings(models.AbstractModel):
         model.check_access('read')
         record = model._for_company(self.env.company)
         values = {key: record[key] for key in CAPS}
-        values['name'] = record.name or _('Overtime ceilings')
+        values['name'] = record.name or _('Overtime limits')
         revision = hashlib.sha256(json.dumps([self.env.company.id, record.id or False,
             str(record.write_date or ''), values], sort_keys=True, default=str).encode()).hexdigest()
         return {'company_id': self.env.company.id, 'company': self.env.company.name,

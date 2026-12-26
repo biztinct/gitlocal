@@ -15,6 +15,13 @@ export class SetupReview extends Component {
         this.title = useService("title");
         onMounted(() => queueMicrotask(() => this.title.setParts({ action: _t("Settings from the set-up") })));
         this.state = useState({ data: null, checked: [], count: 40, todos: 40, busy: false, error: "", selected: null, edit: null, asIs: false, acknowledged: [], shared: {}, people: {}, matches: {}, queries: {}, checkError: "", errorArea: "", example: {}, result: "", employees: [], search: "", searched: false });
+        const result = useRef("resultStatus");
+        useEffect(() => {
+            if (!this.state.focusResult || !result.el) return;
+            result.el.focus({preventScroll: true});
+            result.el.scrollIntoView({block: "center"});
+            this.state.focusResult = false;
+        }, () => [this.state.focusResult]);
         const bar = useRef("pageBar");
         useEffect(() => {
             const header = bar.el;
@@ -108,18 +115,25 @@ export class SetupReview extends Component {
         return this.openTarget("pb_approval_config.action_pb_approval_inbox", { pb_focus: "request:" + id });
     }
     open(row) {
-        // These three screens are embedded cards. Opening the hub action in
-        // a new window loses the card, so use the card's actual action here.
+        // Keep the destination and its menu together in the current window.
         const name = row.link.label;
         if (row.pack === "overtime_rules") {
             return this.action.doAction({type: "ir.actions.client", tag: "pb_work_rules", name});
         }
-        const section = {self_service_time: "employee_self_service", hours_for_pay: "attendance_approvals"}[row.pack];
-        if (section) {
-            return this.action.doAction({type: "ir.actions.act_window", name, res_model: "res.config.settings",
-                views: [[false, "form"]], target: "current", context: {
-                    form_view_ref: "base.res_config_settings_view_form", pb_settings_section: section,
-                }});
+        if (row.pack === "self_service_time") {
+            return this.action.doAction("pb_mission.action_pb_workforce", {additionalContext: {
+                pb_shell_lens: "workspace_settings", pb_settings_step: "employee_self_service/employee_self_service",
+            }});
+        }
+        if (row.pack === "hours_for_pay") {
+            return this.action.doAction("pb_settings.action_pb_settings_hub", {
+                additionalContext: {pb_lens: "attendance_approvals"},
+            });
+        }
+        if (row.pack === "workforce_menu") {
+            return this.action.doAction("pb_workforce_setup.action_setup_studio", {
+                additionalContext: {pb_wfs_menu: true},
+            });
         }
         return this.openTarget(row.link.action, row.link.context);
     }
@@ -283,6 +297,7 @@ export class SetupReview extends Component {
         return this.load(action, row.id, codes.length ? {confirm: codes} : null);
     }
     select(row) {
+        this.state.focusResult = false;
         this.state.selected = row?.id || null;
         this.state.edit = null;
         this.state.asIs = false;
@@ -318,6 +333,10 @@ export class SetupReview extends Component {
             }
             const row = this.state.data.rows.find(item => item.id === id);
             this.select(row?.pack && ["apply", "undo", "resolve_people", "rematch_people"].includes(action) ? row : null);
+            if (row?.pack && !row.save_failed && ((action === "apply" && row.kind === "updated") ||
+                (action === "undo" && row.undone))) {
+                this.state.focusResult = true;
+            }
             if (["rematch_people", "undo"].includes(action) && row?.people_to_choose) {
                 for (const person of row.people_to_choose) {
                     if (person.selected) this.state.people[person.index] = String(person.selected);
