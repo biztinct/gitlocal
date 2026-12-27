@@ -16,6 +16,24 @@ async function record({ meta, run }, lang, options) {
   const outDir = path.resolve(options.out, meta.key, lang);
   const kit = new Kit(meta, { lang, outDir });
   const [program, ...args] = cfg.resetCmd || [];
+  if (meta.shape === 'wide') {
+    if (!program || options['no-reset']) throw new Error('Every office run needs a fresh practice copy');
+    args.push('--office');
+  }
+  try {
+    return await capture(kit, run, program, args, options);
+  } catch (error) {
+    if (kit.wide) kit.failOffice({
+      key: meta.key, lang, shape: meta.shape, role: meta.role, passed: false,
+      checks: [...kit.checks, { label: 'Complete office recording', ok: false, detail: error.message }],
+      chapters: kit.chapters, recordedAt: new Date().toISOString(),
+    });
+    throw error;
+  }
+}
+
+async function capture(kit, run, program, args, options) {
+  const { meta, outDir, lang } = kit;
   if (program && !options['no-reset']) execFileSync(program, args, { cwd: __dirname, stdio: 'inherit' });
   try {
     await kit.start({ recordSignIn: meta.recordSignIn === true });
@@ -28,7 +46,7 @@ async function record({ meta, run }, lang, options) {
     const t = (en, vi, id) => ({ en, vi, id: id ?? en })[lang];
     await run(kit, { lang, t });
   } catch (error) {
-    await kit.check(`Complete case at step ${kit.chapters.length}`, async () => { throw error; });
+    await kit.check(`Complete case at step ${kit.cues.length}`, async () => { throw error; });
   }
   const result = await kit.finish();
   console.log(`${meta.key} ${lang}: ${status(result)} (${result.seconds}s) ${outDir}`);

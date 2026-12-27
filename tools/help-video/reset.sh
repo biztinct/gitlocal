@@ -4,12 +4,18 @@
 set -e
 unset PGHOSTADDR PGSERVICE PGDATABASE PGUSER
 export PGHOST=127.0.0.1 PGPORT=5544
-psql postgres -Atc "select 1 from pg_database where datname='hv_seeded'" | grep -q 1 || {
-  echo 'Missing private hv_seeded on 127.0.0.1:5544. Leaving hv_demo unchanged.' >&2
+snapshot=hv_seeded
+case "${1-}" in
+  --office) snapshot=hv_office_seeded ;;
+  '') ;;
+  *) echo 'Unknown practice snapshot' >&2; exit 1 ;;
+esac
+psql postgres -Atc "select 1 from pg_database where datname='$snapshot'" | grep -q 1 || {
+  echo "Missing private $snapshot on 127.0.0.1:5544. Leaving hv_demo unchanged." >&2
   exit 1
 }
 dropdb --force --if-exists hv_demo
-createdb -S file_copy -T hv_seeded hv_demo
+createdb -S file_copy -T "$snapshot" hv_demo
 # The running local app loses its connections on the drop. Wake it before the recorder signs in:
 # two good answers from the sign-in page, then its style and script files.
 B="${HV_BASE:-http://127.0.0.1:8169}"

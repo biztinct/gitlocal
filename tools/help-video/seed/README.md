@@ -25,7 +25,7 @@ PGHOST=127.0.0.1 PGPORT=5544 dropdb hv_seeded &&
   PGHOST=127.0.0.1 PGPORT=5544 createdb -T hv_demo hv_seeded
 ```
 
-After the snapshot succeeds, start the practice app.
+For office or full batches, prepare the [back office snapshot](#back-office-snapshot) before starting the practice app. For phone-only batches, start it after saving the phone snapshot.
 
 ```sh
 PGHOST=127.0.0.1 PGPORT=5544 ~/odoo19/venv/bin/python ~/odoo19/odoo/odoo-bin -c ~/odoo19/odoo-local.conf \
@@ -34,6 +34,20 @@ PGHOST=127.0.0.1 PGPORT=5544 ~/odoo19/venv/bin/python ~/odoo19/odoo/odoo-bin -c 
   -d hv_demo --db-filter='^hv_demo$' --max-cron-threads=0 \
   --http-interface=127.0.0.1 --http-port=8169 --gevent-port=8170
 ```
+
+## Back office snapshot
+
+Keep the app stopped. Start with today's untouched phone seed in `hv_demo` immediately after saving `hv_seeded`. The phone stories need a missing punch and a request waiting for Minh. The office stories need a complete week and a request waiting for Hoa.
+
+Repeat the seed command above twice, adding `HV_OFFICE=1` before `PGHOST=127.0.0.1` on the command line each time. Compare both `HV SEED OK` lines, including the run, slips, leave, approval, shifts, punches and reviewers. If either fails, stop here. Save the office copy separately on the same private engine.
+
+```sh
+unset PGHOSTADDR PGSERVICE PGDATABASE PGUSER
+PGHOST=127.0.0.1 PGPORT=5544 dropdb --if-exists hv_office_seeded &&
+  PGHOST=127.0.0.1 PGPORT=5544 createdb -T hv_demo hv_office_seeded
+```
+
+Keep `hv_seeded` unchanged. Start the pinned practice app with the command above. Check that the ignored accounts map includes `hoa@sunrise.example`. The runner chooses the snapshot for each case and language. For a later phone seed, restore the phone copy first. Never use a copy changed by filming as a baseline.
 
 ## What the cases share
 

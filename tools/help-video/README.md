@@ -6,8 +6,8 @@ Pin the app to `hv_demo` with its database filter. Keep practice logins and pass
 ## Before a recording session (read this)
 
 - **Seed and snapshot on the same day you record.** Follow the private database commands below. The shared Postgres copy of `hv_seeded` is stale and unused.
-- The default `resetCmd` runs `reset.sh` before each case and language. It restores `hv_demo` from `hv_seeded` without reseeding. Allow several minutes on a busy Mac.
-- Use `--no-reset` only for a quick retry when the starting data is still correct. A previous run can change records, language and time zone.
+- The default `resetCmd` runs `reset.sh` before each case and language. It restores `hv_demo` from `hv_seeded` for phone cases and `hv_office_seeded` for wide cases. [Prepare both snapshots](seed/README.md#back-office-snapshot) before running `all`. Allow several minutes on a busy Mac.
+- Use `--no-reset` only for a quick phone retry when the starting data is still correct. Office runs require a fresh copy.
 - `time.fix-a-clock-time` cannot be recorded on a Monday in Vietnam. Home counts only this week and the missing day is last Friday.
 - `HV_NO_PDF_MAKER=1` lets the payslip case finish after a 422 response without a PDF maker. The PDF check remains **unchecked** in both JSON files. Record again with a PDF maker before publishing.
 - Check `say -v '?'` for Samantha (English), Linh (Vietnamese) and Damayanti (Indonesian). Set each optional `rate` in `config.js` in words per minute. A null rate uses the Mac default.
@@ -19,7 +19,7 @@ PGHOST=127.0.0.1 PGPORT=5544 node run.js leave.ask-for-days-off --lang id
 PGHOST=127.0.0.1 PGPORT=5544 node run.js pay.open-your-payslip --lang vi --no-reset --out ./out
 PGHOST=127.0.0.1 PGPORT=5544 node run.js all --lang all
 node catalog.js
-node test/captions.js && node test/errors.js
+node test/captions.js && node test/errors.js && node test/office.js
 ```
 
 Use a case key or `all` with `--lang en` (default), `vi`, `id` or `all`. Batches continue after failures, print a table and exit 1 if any run fails.
@@ -29,12 +29,14 @@ Set `meta.parked` to a reason to skip a case in full batches. A named run still 
 
 Export `{meta, run}` from `cases/<key>.js`. Include key, group, set, role, title, ask, pages and login.
 Provide titles, search phrases and step captions in all three languages.
-The runner signs in at `/web/login`, opens Home under the language prefix (none, `/vi` or `/id`) and checks the HTML language.
+For phone cases the runner signs in at `/web/login`, opens Home under the language prefix (none, `/vi` or `/id`) and checks the HTML language.
 To film sign-in, set `meta.recordSignIn = true` and supply `meta.intro = {en, vi, id}`. Its subtitles and speech start at zero while the kit types the login and masked password. Otherwise recording starts on Home.
 Use `ctx.lang`, `ctx.t(en, vi, id)`, `kit.page` and the helpers in `cases/common.js`. Older two-value calls use English for Indonesian.
 Await `kit.step({en, vi, id})` before each action. Use `tap`, `fill`, `choose`, `setDate`, `scrollTo`, `highlight` and `hold(ms)`.
 Read with `text` and `value`. In `check(label, async () => ...)` return true or throw with expected and actual values.
 Each step uses the longest of 2.5 seconds, subtitle reading time at 15 characters per second, and speech plus 0.4 seconds. Actions count toward this time.
+
+Office cases use `shape: 'wide'` and `role: 'office'`. The kit signs in off camera, checks Hoa's practice session, sets her language, opens `pages[0]`, follows any `menu` buttons by name, and waits for `ready`. It restores the language on exit. Use `kit.step(captions, { chapter: titles })` at the start of each of 3–6 chapters. Every step still gets speech and subtitles. Wide steps have a 5.5 second minimum and the whole recording must last 60–120 seconds.
 
 ## Output and failures
 
@@ -43,7 +45,7 @@ Without `say`, the runner warns once and both files are silent. Verify `run.json
 Each run records the voice name, rate and overruns. Any line more than 0.15 seconds over its slot fails the run.
 The error check covers every tab and popup. It reports the first three uncaught page errors, HTTP 5xx document or API responses, or same-origin XHR/fetch JSON errors returned with HTTP 200.
 Check results such as `PASS (1 unchecked)` before publishing. The catalog keeps each case’s parking reason in `parked`.
-Failed checks save `failed-<n>.png`. A failed recording prefixes the main MP4 with `FAILED-`.
+Failed checks save `failed-<n>.png`. A failed phone recording prefixes the main MP4 with `FAILED-`. A failed office run leaves diagnostics and removes its playable output and subtitles.
 `node catalog.js` reads the default output root and writes `out/catalog.json`. Check each language’s
 `passed`, `unchecked`, `voice` and filenames. A null result means unrecorded. Older runs have no voice metadata.
 

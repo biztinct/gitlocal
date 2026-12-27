@@ -4,6 +4,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const ffmpeg = require('ffmpeg-static');
 const cfg = require('./config');
+const { Office, officeStorage, installOfficeHelpers, officePointer, pointerRoute } = require('./office');
 const { pw } = require('./cases/common');
 const { minimumMs, vtt } = require('./captions');
 const { Narration } = require('./voice');
@@ -24,7 +25,9 @@ class Kit {
     this.meta = meta;
     this.lang = lang;
     this.language = cfg.langs[lang];
-    this.profile = cfg.profiles[profile];
+    this.wide = meta.shape === 'wide';
+    this.profile = cfg.profiles[this.wide ? 'desktop' : profile];
+    this.cues = [];
     this.outDir = outDir || path.join(cfg.outRoot, meta.key, lang);
     this.frames = [];
     this.checks = [];
@@ -87,16 +90,22 @@ class Kit {
     this.browser = await chromium.launch(this.meta.browser?.channel ? { channel: this.meta.browser.channel } : {});
     const context = await this.browser.newContext({
       ...this.profile, locale: this.language.locale, timezoneId: cfg.timezone,
+      ...(this.wide ? { storageState: officeStorage(base.origin, this.meta.workforceLens) } : {}),
       // A case may ask for a phone type or a browser permission: meta.browser = { userAgent, permissions }.
       ...(this.meta.browser?.userAgent ? { userAgent: this.meta.browser.userAgent } : {}),
       permissions: this.meta.browser?.permissions || [],
     });
     this._watchErrors(context);
-    if (!this.profile.isMobile) await context.addInitScript(desktopPointer);
+    if (this.wide) await installOfficeHelpers(context, base.origin);
+    else if (!this.profile.isMobile) await context.addInitScript(desktopPointer);
     const page = this.page = await context.newPage();
     page.setDefaultTimeout(20000); // a busy machine needs it; real faults still fail
     page.setDefaultNavigationTimeout(45000); // the first page after a database reset is slow on a busy machine
-    const home = this.language.prefix + '/my/home';
+    if (this.wide) {
+      recordSignIn = false;
+      this.office = new Office(page, this.meta, this.language);
+    }
+    const home = this.wide ? '/bizapp' : this.language.prefix + '/my/home';
     const login = new URL('/web/login', base);
     login.searchParams.set('db', 'hv_demo');
     login.searchParams.set('redirect', home);
@@ -129,6 +138,16 @@ class Kit {
       const alert = await page.locator('.alert-danger').allInnerTexts();
       throw new Error(`Expected sign-in to ${home}, still on login page. ${alert.join(' ')}`);
     }
+    if (this.wide) {
+      await this.office.open(this.lang);
+      // Start on the empty part of the top bar, clear of notifications.
+      await this.moveOfficePointer(page.locator('body'), { x: 180, y: 22 });
+      await this._screenLanguage();
+      await this.brandCheck('first screen');
+      if (this.brandHits.length) throw new Error('Unexpected branding on first screen');
+      await this._record(context);
+      return;
+    }
     if (page.url() !== base.origin + home) await page.goto(base.origin + home);
     else await page.waitForLoadState('load');
     const location = new URL(page.url());
@@ -142,6 +161,11 @@ class Kit {
   }
 
   async _screenLanguage() {
+    if (this.wide) {
+      const code = (await this.office.session()).user_context.lang;
+      if (code !== this.language.code) throw new Error(`Unexpected office language: ${code}`);
+      return;
+    }
     const actual = await this.page.locator('html').getAttribute('lang');
     if (actual?.split(/[-_]/)[0] !== this.lang) {
       throw new Error(`Expected ${this.language.code} screen, saw html lang="${actual}" on ${new URL(this.page.url()).pathname}`);
@@ -175,17 +199,31 @@ class Kit {
   async text(locator) { return (await locator.innerText()).replace(/\s+/g, ' ').trim(); }
   value(locator) { return locator.inputValue(); }
 
-  async step(title, { signIn = false } = {}) {
-    await this.endStep();
-    const label = `step ${this.chapters.length + 1}`;
+  async step(title, { signIn = false, chapter } = {}) {
+    if (!this.wide) await this.endStep();
+    const label = `step ${this.cues.length + 1}`;
     if (this._guard(label + ' captions', JSON.stringify(title))) {
       throw new Error(`Cannot speak or display a forbidden brand in ${label}`);
     }
-    const now = signIn ? this.started : Date.now();
-    const spokenMs = await this.narration.measure(title[this.lang]);
+    // Wide cases can prepare the next voice clip during the previous
+    // caption's remaining reading time. Keep each actual cue boundary.
+    const measure = () => this.narration.measure(title[this.lang]);
+    const [now, spokenMs] = this.wide
+      ? await Promise.all([this.endStep().then(() => Date.now()), measure()])
+      : [signIn ? this.started : Date.now(), await measure()];
     const minimum = minimumMs(title, this.lang, spokenMs);
-    this.chapters.push({ start: (now - this.started) / 1000, title });
-    this.until = now + minimum;
+    const start = this.wide && !this.cues.length ? 0 : (now - this.started) / 1000;
+    this.cues.push({ start, title });
+    if (!this.wide) this.chapters.push({ start, title });
+    else if (chapter) {
+      if (this._guard(label + ' chapter', JSON.stringify(chapter))) throw new Error('Unexpected chapter branding');
+      this.chapters.push({ start, title: chapter });
+    }
+    this.until = now + (this.wide ? Math.max(5500, minimum) : minimum);
+    if (this.wide) {
+      await Promise.all([this.office.checkOverlays(label), this.brandCheck(label), this._screenLanguage()]);
+      return;
+    }
     await this.brandCheck(label);
     // The plain sign-in page need not have the language of the employee pages.
     if (!signIn) await this._screenLanguage();
@@ -207,14 +245,26 @@ class Kit {
     this._guard(where, await this.page.locator('body').innerText());
   }
 
-  async highlight(locator, ms = 900, markTap = false) {
+  async moveOfficePointer(target, start) {
+    const plan = await target.evaluate(officePointer, start);
+    for (const { x, y, steps } of pointerRoute(this.lastPoint, plan)) {
+      await this.page.mouse.move(x, y, { steps });
+    }
+    this.lastPoint = plan.point;
+    return plan.position;
+  }
+
+  async highlight(locator, ms = 900, { markTap = false, pointAt = locator } = {}) {
     await locator.waitFor({ state: 'visible' });
     await locator.evaluate(el => el.scrollIntoView({ block: 'center', inline: 'nearest', behavior: 'instant' }));
-    const box = await locator.boundingBox();
+    // A dotted heading can be outlined while the pointer rests beside it.
+    const box = this.wide ? await this.office.settle(pointAt) : await locator.boundingBox();
     if (!box) throw new Error(`Expected visible ${locator}, saw no bounding box`);
     const point = { x: box.x + box.width / 2, y: box.y + box.height / 2 };
-    if (!this.profile.isMobile) await this.page.mouse.move(point.x, point.y, { steps: 12 });
-    await locator.evaluate(async (el, { duration, markTap }) => {
+    if (this.wide) await this.moveOfficePointer(pointAt);
+    else if (!this.profile.isMobile) await this.page.mouse.move(point.x, point.y, { steps: 12 });
+    if (this.wide) await this.office.settle(locator);
+    await locator.evaluate(async (el, { duration, markTap, wide }) => {
       let ring;
       if (markTap) {
         // Give transient notices time to move away before the visible countdown.
@@ -232,13 +282,15 @@ class Kit {
           center = visibleBox();
         }
         if (!center) throw new Error('Expected a fully visible tap target, but it is clipped or covered');
-        ring = document.createElement('div');
-        ring.style.cssText = 'position:fixed;pointer-events:none;z-index:2147483647;width:32px;height:32px;' +
-          'border-radius:50%;border:3px solid #E8590C;box-sizing:border-box;margin:-16px';
-        ring.style.left = center.x + 'px';
-        ring.style.top = center.y + 'px';
-        document.body.appendChild(ring);
-        ring.animate([{ transform: 'scale(.6)' }, { transform: 'scale(1)' }], 200);
+        if (!wide) {
+          ring = document.createElement('div');
+          ring.style.cssText = 'position:fixed;pointer-events:none;z-index:2147483647;width:32px;height:32px;' +
+            'border-radius:50%;border:3px solid #E8590C;box-sizing:border-box;margin:-16px';
+          ring.style.left = center.x + 'px';
+          ring.style.top = center.y + 'px';
+          document.body.appendChild(ring);
+          ring.animate([{ transform: 'scale(.6)' }, { transform: 'scale(1)' }], 200);
+        }
       }
       const outline = { outline: '3px solid #E8590C', outlineOffset: '2px' };
       try {
@@ -246,28 +298,44 @@ class Kit {
       } finally {
         ring?.remove();
       }
-    }, { duration: ms, markTap });
+    }, { duration: ms, markTap, wide: this.wide });
     return point;
   }
 
   scrollTo(locator) { return this.highlight(locator); }
 
   async tap(locator) {
-    await this.highlight(locator, 1100, true);
-    if (this.profile.hasTouch) await locator.tap();
+    await this.highlight(locator, this.wide ? 900 : 1100, { markTap: true });
+    if (this.wide) {
+      await this.office.settle(locator);
+      await this.office.checkOverlays('before click');
+      if (!await locator.isEnabled()) throw new Error(`Disabled office control: ${locator}`);
+      // Recheck after the outline. A default click would move the pointer
+      // back to the centre, which can now be a nested help icon.
+      const position = await this.moveOfficePointer(locator);
+      if (position) await locator.click({ position });
+      else if (await locator.evaluate(el => el.matches('input, textarea, select'))) await locator.focus();
+      else await locator.press('Enter');
+    } else if (this.profile.hasTouch) await locator.tap();
     else await locator.click();
-    await this.hold(500);
+    // Wide actions wait for the next control, state or server response.
+    if (!this.wide) await this.hold(500);
   }
 
   async fill(locator, text) {
     await this.tap(locator);
     await locator.fill('');
-    await locator.pressSequentially(String(text), { delay: 65 });
+    await locator.pressSequentially(String(text), { delay: this.wide ? 50 : 65 });
   }
 
   async choose(locator, label) {
-    await this.highlight(locator);
+    await this.highlight(locator, 900, { markTap: this.wide });
+    if (this.wide) {
+      await this.office.settle(locator);
+      await this.page.evaluate(() => dispatchEvent(new Event('hv-selection')));
+    }
     await locator.selectOption({ label });
+    if (this.wide) await this.office.settle(locator);
   }
 
   async setDate(locator, isoDate) {
@@ -304,10 +372,24 @@ class Kit {
   }
 
   async close() {
-    try { await this.browser?.close(); }
+    try {
+      try { await this.office?.restore(); }
+      finally { await this.browser?.close(); }
+    }
     finally {
       if (this.framesDir) fs.rmSync(this.framesDir, { recursive: true, force: true });
     }
+  }
+
+  failOffice(run) {
+    // Supersede any earlier pass, even on a reset, navigation or encoding error.
+    const stem = `${this.meta.key}.${this.lang}`;
+    fs.mkdirSync(this.outDir, { recursive: true });
+    for (const ext of ['.mp4', '.silent.mp4', ...cfg.subs[this.lang].map(sub => '.' + sub + '.vtt')]) {
+      fs.rmSync(path.join(this.outDir, stem + ext), { force: true });
+    }
+    fs.writeFileSync(path.join(this.outDir, 'run.json'), JSON.stringify(run, null, 2) + '\n');
+    return run;
   }
 
   async finish() {
@@ -321,11 +403,21 @@ class Kit {
       const { lang, checks, brandHits, chapters, outDir } = this;
       const key = this.meta.key;
       const hasCaseCheck = checks.some(check => check.ok === true);
+      if (this.wide) {
+        await this.check('Office duration and chapters', async () =>
+          seconds >= 60 && seconds <= 120 && chapters.length >= 3 && chapters.length <= 6);
+        await this.check('No transient branding', async () => this.page.evaluate(() => window.hvBrandHit === false));
+        await this.check('No help, tour or release overlays', async () => {
+          await this.office.checkOverlays('end');
+          return true;
+        });
+        await this.check('Restore office language', async () => { await this.office.restore(); return true; });
+      }
       await this.checkErrors();
       const video = this._encode(seconds);
       let file, voice;
       try {
-        ({ file, voice } = this.narration.build(video, chapters, lang));
+        ({ file, voice } = this.narration.build(video, this.cues, lang));
       } catch (error) {
         // Keep the silent evidence and supersede any earlier pass even if mixing broke.
         await this.check('Build spoken track', async () => { throw error; });
@@ -338,11 +430,13 @@ class Kit {
         && !brandHits.length && !voice.overruns.length;
       const commit = execFileSync('git', ['rev-parse', '--short', 'HEAD'], { cwd: __dirname, encoding: 'utf8' }).trim();
       const unchecked = checks.filter(check => check.skipped).map(check => check.label);
-      const run = { key, lang, passed, unchecked, seconds, checks, brandHits, chapters, voice,
+      const run = { key, lang, shape: this.meta.shape || 'phone', role: this.meta.role,
+        passed, unchecked, seconds, checks, brandHits, chapters, voice,
         recordedAt: new Date(this.started).toISOString(), commit };
       const stem = `${key}.${lang}`;
+      if (this.wide && !passed) return this.failOffice(run);
       for (const sub of cfg.subs[lang]) {
-        fs.writeFileSync(path.join(outDir, `${stem}.${sub}.vtt`), vtt(chapters, seconds, sub));
+        fs.writeFileSync(path.join(outDir, `${stem}.${sub}.vtt`), vtt(this.cues, seconds, sub));
       }
       const name = passed ? stem : 'FAILED-' + stem;
       const old = passed ? 'FAILED-' + stem : stem;
