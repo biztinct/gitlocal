@@ -1,12 +1,15 @@
 """The payroll calendar facade, using the pay team's real permissions."""
 from datetime import date, datetime
+from unittest.mock import patch
 
 from dateutil.relativedelta import relativedelta
 
-from odoo import Command
-from odoo.addons.pb_hr_payroll_formula.pay_calendar import company_calendar
+from odoo import Command, fields
+from odoo.addons.pb_hr_payroll_formula.pay_calendar import PayCalendar, company_calendar
 from odoo.exceptions import AccessError, UserError
 from odoo.tests import TransactionCase, tagged, new_test_user
+
+from ..models.payroll_calendar import _build_month_dates
 
 
 @tagged('post_install', '-at_install')
@@ -59,6 +62,87 @@ class TestPaycalMonths(TransactionCase):
         leave.write(dict(date_from=start, date_to=end))
         leave.invalidate_recordset(['date_from', 'date_to'])
         self.assertEqual((leave.date_from, leave.date_to), (start, end))
+
+    def test_conflict_default_scope_and_rights(self):
+        self.assertEqual(self.company.pb_payday_conflict, 'close_before')
+        self.assertEqual(self.reader.get_board(2027)['payday_setting']['value'], 'close_before')
+        with self.assertRaises(AccessError):
+            self.reader.save_payday_setting('keep', self.company.id)
+        with self.assertRaises(AccessError):
+            self.reader.build_year(20, 21, '2027-02-01', months=1,
+                                   payday_conflict='keep', company_id=self.company.id)
+        with self.assertRaises(AccessError):
+            self.reader.env.company.write({'pb_payday_conflict': 'keep'})
+        with self.assertRaises(UserError):
+            self.service.save_payday_setting('invalid', self.company.id)
+        with self.assertRaises(UserError):
+            self.service.save_payday_setting('keep', self.other.id)
+        self.assertEqual(self.service.save_payday_setting('pay_after', self.company.id)['value'], 'pay_after')
+        self.company.invalidate_recordset(['pb_payday_conflict'])
+        self.assertEqual(self.service.get_board(2027)['payday_setting']['value'], 'pay_after')
+        self.assertEqual(self.service.with_company(self.other).get_board(2027)['payday_setting']['value'],
+                         'close_before')
+        self.assertFalse(self.calendar.search_count([('company_id', '=', self.company.id)]))
+
+    def test_february_choices_and_existing_month(self):
+        expected = {'close_before': (18, 19), 'same_day': (19, 19), 'pay_after': (20, 22), 'keep': (20, 21)}
+        for policy, (closing, payday) in expected.items():
+            with self.subTest(policy=policy), self.env.cr.savepoint() as attempt:
+                result = self.service.build_year(20, 21, '2027-02-01', months=1,
+                                                 payday_conflict=policy, company_id=self.company.id)
+                row = self.calendar.browse(result['ids'])
+                self.assertEqual((row.cutoff_date, row.pay_date),
+                                 (date(2027, 2, closing), date(2027, 2, payday)))
+                self.assertEqual(self.company.pb_payday_conflict, policy)
+                attempt.rollback()
+        self.service.save_payday_setting('same_day', self.company.id)
+        saved = self._build_month('2027-02-01', 21, close=20)
+        self.service.save_payday_setting('keep', self.company.id)
+        self.assertEqual(self.service.build_year(20, 21, '2027-02-01', months=1)['skipped'], 1)
+        self.assertEqual((saved.cutoff_date, saved.pay_date), (date(2027, 2, 19), date(2027, 2, 19)))
+
+    def test_examples_follow_the_entered_days_without_writing(self):
+        with patch.object(fields.Date, 'context_today', return_value=date(2027, 2, 1)):
+            service = self.service.with_context(lang='en_US')
+            example = service.payday_examples(20, 21)
+            self.assertEqual(example['results'], service.payday_examples()['results'])
+            self.assertEqual(len(set(example['results'].values())), 4)
+            self.assertIn('18 Feb 2027', example['results']['close_before'])
+            self.assertIn('22 Feb 2027', example['results']['pay_after'])
+            self.assertEqual(len(set(service.payday_examples(10, 25)['results'].values())), 1)
+        self.assertFalse(self.calendar.search_count([('company_id', '=', self.company.id)]))
+
+    def test_holiday_crossing_month_and_ten_day_fallback(self):
+        self.company.resource_calendar_id.tz = 'UTC'
+        self._holiday('2027-04-29 00:00:00', '2027-04-29 23:59:59')
+        # The 2nd is Sunday. Payday moves to Friday, and Thursday is closed.
+        row = self._build_month('2027-05-01', 2, close=1)
+        self.assertEqual((row.cutoff_date, row.pay_date), (date(2027, 4, 28), date(2027, 4, 30)))
+        self._holiday('2027-02-09 00:00:00', '2027-02-18 23:59:59')
+        fallback = self._build_month('2027-02-01', 21, close=20)
+        self.assertEqual((fallback.cutoff_date, fallback.pay_date), (date(2027, 2, 20), date(2027, 2, 21)))
+        self.service.save_payday_setting('pay_after', self.company.id)
+        self._holiday('2027-06-21 00:00:00', '2027-06-22 23:59:59')
+        later = self._build_month('2027-06-01', 21, close=20)
+        self.assertEqual((later.cutoff_date, later.pay_date), (date(2027, 6, 20), date(2027, 6, 23)))
+
+        self._holiday('2027-08-23 00:00:00', '2027-09-01 23:59:59')
+        fallback = self._build_month('2027-08-01', 22, close=21)
+        self.assertEqual((fallback.cutoff_date, fallback.pay_date), (date(2027, 8, 21), date(2027, 8, 22)))
+
+    def test_all_fixed_day_pairs_never_pay_before_closing(self):
+        schedule = PayCalendar(lambda y, m: (set(range(5)), set(), '', False))
+        for year in range(2027, 2031):
+            for number in range(1, 13):
+                month = date(year, number, 1)
+                for close in range(1, 29):
+                    for pay in range(1, 29):
+                        for policy in ('close_before', 'same_day', 'pay_after'):
+                            dates = _build_month_dates(month, close, pay, schedule, self.company.id, policy)
+                            self.assertGreaterEqual(dates[1], dates[0], (month, close, pay, policy))
+        for policy in ('close_before', 'same_day', 'pay_after', 'keep'):
+            equal = _build_month_dates(date(2027, 2, 1), 19, 21, schedule, self.company.id, policy)
+            self.assertEqual(equal, (date(2027, 2, 19), date(2027, 2, 19)))
 
     def test_weekend_payday_and_fixed_closing_day(self):
         row = self._build_month('2027-02-01', 27, close=20)

@@ -22,7 +22,7 @@ from datetime import date, timedelta
 
 from odoo import _, api, fields, models
 from odoo.addons.pb_hr_payroll_formula.pay_calendar import (
-    PayCalendar, company_calendar, fixed_payday, planned_payday,
+    MAX_DAYS_BACK, PayCalendar, company_calendar, fixed_payday, planned_payday,
 )
 from odoo.exceptions import AccessError, MissingError, UserError
 
@@ -33,6 +33,23 @@ _logger = logging.getLogger(__name__)
 
 #: How many months "Build the year ahead" makes.
 BUILD_MONTHS = 12
+
+
+class PayrollCalendarCompany(models.Model):
+    _inherit = 'res.company'
+
+    pb_payday_conflict = fields.Selection([
+        ('close_before', 'Move the closing date too'),
+        ('same_day', 'Close and pay on the same day'),
+        ('pay_after', 'Pay on the next working day instead'),
+        ('keep', 'Keep payday on its usual date'),
+    ], string='If the moved payday falls before the closing date',
+        required=True, default='close_before', copy=False)
+
+    def write(self, vals):
+        if 'pb_payday_conflict' in vals:
+            self.env['pb.paycal']._require_write()
+        return super().write(vals)
 
 
 class PbPayrollCalendar(models.Model):
@@ -153,7 +170,8 @@ class PbPayrollCalendar(models.Model):
                                   ('company_id', '=', company.id)]):
                 skipped += 1
                 continue
-            cutoff, pay = _build_month_dates(month, cutoff_day, pay_day, schedule, company.id)
+            cutoff, pay = _build_month_dates(
+                month, cutoff_day, pay_day, schedule, company.id, company.pb_payday_conflict)
             made.append(self.create({
                 'month': month,
                 'cutoff_date': cutoff,
@@ -273,19 +291,31 @@ class PbPayrollCalendar(models.Model):
         return self.search(domain, order='cutoff_date, id', limit=1)
 
 
-def _build_month_dates(month, cutoff_day, pay_day, schedule, company_id):
-    """Decide the closing date and payday together for one new month."""
+def _build_month_dates(month, cutoff_day, pay_day, schedule, company_id, policy):
+    """Resolve the date pair for both a new month and the builder examples."""
     cutoff = month.replace(day=cutoff_day)
-    # Only payday uses working days. A fixed closing date stays put.
+    usual = planned_payday(month.year, month.month, pay_day, cutoff_day)
     try:
         workdays = schedule.month(month.year, month.month)[0]
         pay = fixed_payday(month.year, month.month, pay_day, cutoff_day, workdays, schedule)[0]
+        if pay >= cutoff:
+            return cutoff, pay
+        if policy == 'same_day':
+            return pay, pay
+        if policy in ('close_before', 'pay_after'):
+            # Step from the moved payday for a closing date, or from the
+            # original payday for a later payment. Either can cross months.
+            forward = policy == 'pay_after'
+            for offset in range(1, MAX_DAYS_BACK + 1):
+                day = (usual + timedelta(days=offset) if forward
+                       else pay - timedelta(days=offset))
+                if day.weekday() in schedule.month(day.year, day.month)[0] and day not in schedule:
+                    return (cutoff, day) if forward else (day, pay)
     except (AccessError, MissingError, KeyError, ValueError, OverflowError):
-        # A missing or unreadable calendar entry must not prevent planning.
         _logger.warning('Cannot read working days for company %s in %s. Keeping the planned payday.',
                         company_id, month)
-        pay = planned_payday(month.year, month.month, pay_day, cutoff_day)
-    return cutoff, pay
+    # Explicit keep, an unavailable calendar, or no suitable day within the limit.
+    return cutoff, usual
 
 
 def _add_months(day, n):

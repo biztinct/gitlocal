@@ -16,7 +16,7 @@
  * R2 — JavaScript has no implicit string concatenation; every sentence in this
  * file is one expression.
  */
-import { Component, useState, onWillStart } from "@odoo/owl";
+import { Component, useState, useRef, useEffect, onWillStart, onWillDestroy } from "@odoo/owl";
 import { registry } from "@web/core/registry";
 import { useService } from "@web/core/utils/hooks";
 import { _t } from "@web/core/l10n/translation";
@@ -56,11 +56,33 @@ export class PbPaycalBoard extends Component {
             // Reopening a closed month needs a reason — it is the only
             // account anybody reviewing the payroll will have of why.
             reopenReason: "",
+            setting: null,
+            preview: null,
+            previewError: false,
+            error: "",
+            invalid: "",
             building: false,     // the "build the year" dialog
             build: { cutoff: 25, pay: 1, months: 12, offsets: "5,2,0" },
             busy: false,
         });
 
+        this.builder = useRef("builder");
+        this.previewId = 0;
+        onWillDestroy(() => this.cancelPreview());
+        useEffect(() => {
+            if (!this.builder.el) { return; }
+            const previous = document.activeElement;
+            this.builder.el.querySelector(".pcal-in").focus();
+            return () => previous?.focus();
+        }, () => [this.state.building]);
+        useEffect(() => {
+            if (this.state.error && this.builder.el) {
+                const target = this.builder.el.querySelector('[aria-invalid="true"]')
+                    || this.builder.el.querySelector('[role="alert"]');
+                target?.focus();
+                target?.scrollIntoView({ block: "nearest" });
+            }
+        }, () => [this.state.error, this.state.invalid]);
         onWillStart(async () => { await this.load(); });
     }
 
@@ -74,6 +96,7 @@ export class PbPaycalBoard extends Component {
                 allowed: data.allowed,
                 why: data.why || "",
                 canWrite: data.can_write,
+                setting: data.payday_setting,
                 remindersOn: data.reminders_on,
                 year: data.year || this.state.year,
                 years: data.years || [],
@@ -158,23 +181,114 @@ export class PbPaycalBoard extends Component {
     }
 
     // ------------------------------------------------------- build the year
-    openBuild() {
-        this.state.build = { cutoff: 25, pay: 1, months: 12, offsets: "5,2,0" };
-        this.state.building = true;
+    get savedChoice() {
+        const setting = this.state.setting;
+        return setting.choices.find(([key]) => key === setting.value)?.[1];
     }
 
-    closeBuild() { this.state.building = false; }
+    get policyChanged() {
+        return this.state.build.policy !== this.state.setting.value;
+    }
 
-    onBuildField(field, ev) { this.state.build[field] = ev.target.value; }
+    openBuild() {
+        if (!this.state.canWrite || this.state.busy) { return; }
+        this.state.build = { cutoff: 25, pay: 1, months: 12, offsets: "5,2,0", policy: this.state.setting.value };
+        this.state.error = this.state.invalid = "";
+        this.state.building = true;
+        this.updatePreview(false);
+    }
+
+    onBuildKey(ev) {
+        if (ev.key === "Escape") { this.closeBuild(); }
+        if (ev.key !== "Tab") { return; }
+        const buttons = this.builder.el.querySelectorAll("button:enabled");
+        const first = buttons[0];
+        const last = buttons[buttons.length - 1];
+        if (ev.shiftKey && ev.target === first || !ev.shiftKey && ev.target === last) {
+            ev.preventDefault();
+            (ev.shiftKey ? last : first).focus();
+        }
+    }
+
+    closeBuild() {
+        if (this.state.busy) { return; }
+        this.cancelPreview();
+        this.state.building = false;
+    }
+
+    cancelPreview() {
+        clearTimeout(this.previewTimer);
+        this.previewId++;
+    }
+
+    invalidDay() {
+        return ["cutoff", "pay"].find(key => {
+            const day = Number(this.state.build[key]);
+            return !Number.isInteger(day) || day < 1 || day > 28;
+        });
+    }
+
+    updatePreview(edited) {
+        this.cancelPreview();
+        const request = this.previewId;
+        this.state.preview = null;
+        this.state.previewError = false;
+        if (this.invalidDay()) { return; }
+        const args = edited ? [Number(this.state.build.cutoff), Number(this.state.build.pay)] : [];
+        this.previewTimer = setTimeout(async () => {
+            try {
+                const result = await this.orm.call("pb.paycal", "payday_examples", args);
+                if (request === this.previewId) { this.state.preview = result; }
+            } catch {
+                if (request === this.previewId) { this.state.previewError = true; }
+            }
+        }, edited ? 220 : 0);
+    }
+
+    onBuildField(field, ev) {
+        this.state.build[field] = ev.target.value;
+        this.state.error = this.state.invalid = "";
+        if (field === "cutoff" || field === "pay") { this.updatePreview(true); }
+    }
+
+    async saveSetting() {
+        if (this.state.busy || !this.state.canWrite || !this.policyChanged) { return; }
+        this.state.busy = true;
+        this.state.error = this.state.invalid = "";
+        try {
+            this.state.setting = await this.orm.call("pb.paycal", "save_payday_setting",
+                [this.state.build.policy, this.state.setting.company_id]);
+            this.notif.add(_t("Payday setting saved. No months were changed."), { type: "success" });
+        } catch (error) {
+            this.state.invalid = "policy";
+            this.state.error = error.data?.message || _t("The payday setting could not be saved.");
+        } finally {
+            this.state.busy = false;
+        }
+    }
 
     async confirmBuild() {
+        if (this.state.busy || !this.state.canWrite) { return; }
+        const b = this.state.build;
+        this.state.invalid = this.invalidDay() || "";
+        if (this.state.invalid) {
+            this.state.error = this.state.invalid === "cutoff" ? _t("Enter a closing day from 1 to 28.")
+                : _t("Enter a payday from 1 to 28.");
+            return;
+        }
+        if (!Number.isInteger(Number(b.months)) || Number(b.months) < 1 || Number(b.months) > 24) {
+            this.state.invalid = "months";
+            this.state.error = _t("Enter a number of months from 1 to 24.");
+            return;
+        }
         this.state.busy = true;
+        this.state.error = "";
         try {
-            const b = this.state.build;
             const res = await this.orm.call("pb.paycal", "build_year", [
-                parseInt(b.cutoff, 10), parseInt(b.pay, 10), false,
-                parseInt(b.months, 10), b.offsets,
+                Number(b.cutoff), Number(b.pay), false, Number(b.months), b.offsets,
+                this.policyChanged ? b.policy : null, this.state.setting.company_id,
             ]);
+            this.cancelPreview();
             this.state.building = false;
             await this.load(this.state.year);
             const made = res.created || 0;
@@ -185,9 +299,7 @@ export class PbPaycalBoard extends Component {
                     : _t("%s months added. %s were already there.", made, skipped),
                 { type: "success" });
         } catch (e) {
-            this.notif.add(
-                (e.message && e.message.data && e.message.data.message)
-                || _t("The year could not be built."), { type: "danger" });
+            this.state.error = e.data?.message || _t("The year could not be built.");
         } finally {
             this.state.busy = false;
         }

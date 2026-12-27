@@ -157,3 +157,198 @@ msgstr "Sudah ada slip gaji untuk bulan ini. Pertahankan bulan ini di kalender."
 #: code:addons/pb_comp_ben/static/src/xml/paycal_board.xml:0
 msgid "If payday is on or before the closing day, pay is due the next month. If payday falls on a weekend, public holiday or company day off, it moves to the working day before."
 msgstr "Jika tanggal gajian sama dengan atau lebih awal dari tanggal penutupan, gaji dibayarkan bulan berikutnya. Jika tanggal gajian jatuh pada akhir pekan, hari libur nasional, atau hari libur perusahaan, gaji dibayarkan pada hari kerja sebelumnya."
+
+#. module: pb_comp_ben
+#: model:ir.model.fields,field_description:pb_comp_ben.field_res_company__pb_payday_conflict
+msgid "If the moved payday falls before the closing date"
+msgstr "Jika tanggal gajian yang dimajukan jatuh sebelum tanggal penutupan"
+
+#. module: pb_comp_ben
+#: model:ir.model.fields.selection,name:pb_comp_ben.selection__res_company__pb_payday_conflict__close_before
+msgid "Move the closing date too"
+msgstr "Majukan juga tanggal penutupan"
+
+#. module: pb_comp_ben
+#: model:ir.model.fields.selection,name:pb_comp_ben.selection__res_company__pb_payday_conflict__same_day
+msgid "Close and pay on the same day"
+msgstr "Tutup dan bayar gaji pada hari yang sama"
+
+#. module: pb_comp_ben
+#: model:ir.model.fields.selection,name:pb_comp_ben.selection__res_company__pb_payday_conflict__pay_after
+msgid "Pay on the next working day instead"
+msgstr "Bayar gaji pada hari kerja berikutnya"
+
+#. module: pb_comp_ben
+#: model:ir.model.fields.selection,name:pb_comp_ben.selection__res_company__pb_payday_conflict__keep
+msgid "Keep payday on its usual date"
+msgstr "Pertahankan tanggal gajian seperti biasa"
+
+#. module: pb_comp_ben
+#. odoo-python
+#. odoo-javascript
+#: code:addons/pb_comp_ben/models/pb_paycal.py:0
+#: code:addons/pb_comp_ben/static/src/xml/paycal_board.xml:0
+msgid "Enter a closing day and payday from 1 to 28."
+msgstr "Masukkan tanggal penutupan dan tanggal gajian dari 1 hingga 28."
+
+#. module: pb_comp_ben
+#. odoo-python
+#: code:addons/pb_comp_ben/models/pb_paycal.py:0
+msgid "Example: closing date %(close)s, usual payday %(pay)s."
+msgstr "Contoh: penutupan pada %(close)s, gajian biasanya pada %(pay)s."
+
+#. module: pb_comp_ben
+#. odoo-python
+#: code:addons/pb_comp_ben/models/pb_paycal.py:0
+msgid "Example: closing date 20th, payday 21st. In February 2027 the 21st is a Sunday."
+msgstr "Contoh: penutupan tanggal 20, gajian tanggal 21. Tanggal 21 Februari 2027 jatuh pada hari Minggu."
+
+#. module: pb_comp_ben
+#. odoo-python
+#: code:addons/pb_comp_ben/models/pb_paycal.py:0
+msgid "Closing date %(close)s · Payday %(pay)s"
+msgstr "Penutupan %(close)s · Gajian %(pay)s"
+
+#. module: pb_comp_ben
+#. odoo-python
+#: code:addons/pb_comp_ben/models/pb_paycal.py:0
+msgid "All four choices give the same dates in this example."
+msgstr "Dalam contoh ini, keempat pilihan menghasilkan tanggal yang sama."
+
+#. module: pb_comp_ben
+#. odoo-python
+#: code:addons/pb_comp_ben/models/pb_paycal.py:0
+msgid "The company has changed. Open the payroll calendar again."
+msgstr "Perusahaan telah berganti. Buka kembali kalender penggajian."
+
+#. module: pb_comp_ben
+#. odoo-python
+#: code:addons/pb_comp_ben/models/pb_paycal.py:0
+msgid "Choose what to do if payday moves before the closing date."
+msgstr "Pilih tindakan jika tanggal gajian dimajukan hingga sebelum tanggal penutupan."
+
+#. module: pb_comp_ben
+#. odoo-javascript
+#: code:addons/pb_comp_ben/static/src/js/paycal_board.js:0
+msgid "Payday setting saved. No months were changed."
+msgstr "Pengaturan gajian disimpan. Tidak ada bulan yang diubah."
+
+#. module: pb_comp_ben
+#. odoo-javascript
+#: code:addons/pb_comp_ben/static/src/js/paycal_board.js:0
+msgid "The payday setting could not be saved."
+msgstr "Pengaturan gajian tidak dapat disimpan."
+
+#. module: pb_comp_ben
+#. odoo-javascript
+#: code:addons/pb_comp_ben/static/src/js/paycal_board.js:0
+msgid "Enter a closing day from 1 to 28."
+msgstr "Masukkan tanggal penutupan dari 1 hingga 28."
+
+#. module: pb_comp_ben
+#. odoo-javascript
+#: code:addons/pb_comp_ben/static/src/js/paycal_board.js:0
+msgid "Enter a payday from 1 to 28."
+msgstr "Masukkan tanggal gajian dari 1 hingga 28."
+
+#. module: pb_comp_ben
+#. odoo-javascript
+#: code:addons/pb_comp_ben/static/src/js/paycal_board.js:0
+msgid "Enter a number of months from 1 to 24."
+msgstr "Masukkan jumlah bulan dari 1 hingga 24."
+
+#. module: pb_comp_ben
+#. odoo-javascript
+#: code:addons/pb_comp_ben/static/src/js/paycal_board.js:0
+msgid "The year could not be built."
+msgstr "Jadwal tahunan tidak dapat dibuat."
+
+#. module: pb_comp_ben
+#. odoo-javascript
+#: code:addons/pb_comp_ben/static/src/xml/paycal_board.xml:0
+msgid "Change"
+msgstr "Ubah"
+
+#. module: pb_comp_ben
+#. odoo-javascript
+#: code:addons/pb_comp_ben/static/src/xml/paycal_board.xml:0
+msgid "Close"
+msgstr "Tutup"
+
+#. module: pb_comp_ben
+#. odoo-javascript
+#: code:addons/pb_comp_ben/static/src/xml/paycal_board.xml:0
+msgid "If you move the closing date too, it goes to the working day before the new payday."
+msgstr "Jika tanggal penutupan juga dimajukan, tanggalnya menjadi hari kerja tepat sebelum tanggal gajian yang baru."
+
+#. module: pb_comp_ben
+#. odoo-javascript
+#: code:addons/pb_comp_ben/static/src/xml/paycal_board.xml:0
+msgid "The example could not be loaded."
+msgstr "Contoh tidak dapat dimuat."
+
+#. module: pb_comp_ben
+#. odoo-javascript
+#: code:addons/pb_comp_ben/static/src/xml/paycal_board.xml:0
+msgid "Checking the dates…"
+msgstr "Memeriksa tanggal…"
+
+#. module: pb_comp_ben
+#. odoo-javascript
+#: code:addons/pb_comp_ben/static/src/xml/paycal_board.xml:0
+msgid "Save setting"
+msgstr "Simpan pengaturan"
+
+#. module: pb_comp_ben
+#. odoo-javascript
+#: code:addons/pb_comp_ben/static/src/xml/paycal_board.xml:0
+msgid "Save and build"
+msgstr "Simpan dan buat jadwal"
+
+#. module: pb_comp_ben
+#. odoo-javascript
+#: code:addons/pb_comp_ben/static/src/xml/paycal_board.xml:0
+msgid "Plan the year"
+msgstr "Buat jadwal tahunan"
+
+#. module: pb_comp_ben
+#. odoo-javascript
+#: code:addons/pb_comp_ben/static/src/xml/paycal_board.xml:0
+msgid "Cancel"
+msgstr "Batal"
+
+#. module: pb_comp_ben
+#. odoo-javascript
+#: code:addons/pb_comp_ben/static/src/xml/paycal_board.xml:0
+msgid "Build it"
+msgstr "Buat jadwal"
+
+#. module: pb_comp_ben
+#. odoo-javascript
+#: code:addons/pb_comp_ben/static/src/xml/paycal_board.xml:0
+msgid "Give the two days that repeat every month. Anything already\n                  planned is left exactly as it is."
+msgstr "Masukkan dua tanggal yang sama setiap bulan. Jadwal yang sudah ada tidak akan berubah."
+
+#. module: pb_comp_ben
+#. odoo-javascript
+#: code:addons/pb_comp_ben/static/src/xml/paycal_board.xml:0
+msgid "Changes close on day"
+msgstr "Batas perubahan tanggal"
+
+#. module: pb_comp_ben
+#. odoo-javascript
+#: code:addons/pb_comp_ben/static/src/xml/paycal_board.xml:0
+msgid "People are paid on day"
+msgstr "Gaji dibayar tanggal"
+
+#. module: pb_comp_ben
+#. odoo-javascript
+#: code:addons/pb_comp_ben/static/src/xml/paycal_board.xml:0
+msgid "How many months"
+msgstr "Jumlah bulan"
+
+#. module: pb_comp_ben
+#. odoo-javascript
+#: code:addons/pb_comp_ben/static/src/xml/paycal_board.xml:0
+msgid "Remind this many days before"
+msgstr "Ingatkan beberapa hari sebelumnya"
