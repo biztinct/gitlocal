@@ -845,9 +845,16 @@ class TestPayPacks(TimePackCase, TransactionCase):
         blueprint = self.scheme()
         calendar = self.company.resource_calendar_id
         calendar.tz = 'Asia/Ho_Chi_Minh'
-        self.env['resource.calendar.leaves'].with_company(self.company).create(dict(
+        # Only create applies a second timezone conversion. Write the exact
+        # UTC bounds for 30 April in Vietnam after creating the placeholder.
+        holiday = self.env['resource.calendar.leaves'].with_company(self.company).create(dict(
             name='Public holiday', calendar_id=calendar.id, resource_id=False,
-            date_from='2027-04-29 17:00:00', date_to='2027-04-30 16:59:59'))
+            date_from='2127-04-29 17:00:00', date_to='2127-04-30 16:59:59'))
+        start = fields.Datetime.to_datetime('2027-04-29 17:00:00')
+        end = fields.Datetime.to_datetime('2027-04-30 16:59:59')
+        holiday.write(dict(date_from=start, date_to=end))
+        holiday.invalidate_recordset(['date_from', 'date_to'])
+        self.assertEqual((holiday.date_from, holiday.date_to), (start, end))
         self.submit(self.pack('py_02'), dict(rule='fixed', day=1))
         row = dates.suggestions(self.company, blueprint.config_id.id, '2027-04-01', 1)[0]
         self.assertEqual((row['cutoff_date'], row['pay_date']), ('2027-04-20', '2027-04-29'))

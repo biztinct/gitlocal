@@ -155,5 +155,5 @@ msgstr "Sudah ada slip gaji untuk bulan ini. Pertahankan bulan ini di kalender."
 #. module: pb_comp_ben
 #. odoo-javascript
 #: code:addons/pb_comp_ben/static/src/xml/paycal_board.xml:0
-msgid "If payday is on or before the closing day, pay is due the next month. If payday falls on a weekend or public holiday, it moves to the previous working day."
-msgstr "Jika tanggal gajian sama dengan atau lebih awal dari tanggal penutupan, gaji dibayarkan bulan berikutnya. Jika tanggal gajian jatuh pada akhir pekan atau hari libur nasional, gaji dibayarkan pada hari kerja sebelumnya."
+msgid "If payday is on or before the closing day, pay is due the next month. If payday falls on a weekend, public holiday or company day off, it moves to the working day before."
+msgstr "Jika tanggal gajian sama dengan atau lebih awal dari tanggal penutupan, gaji dibayarkan bulan berikutnya. Jika tanggal gajian jatuh pada akhir pekan, hari libur nasional, atau hari libur perusahaan, gaji dibayarkan pada hari kerja sebelumnya."

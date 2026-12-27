@@ -1,7 +1,10 @@
 """The payroll calendar facade, using the pay team's real permissions."""
-from datetime import date
+from datetime import date, datetime
+
+from dateutil.relativedelta import relativedelta
 
 from odoo import Command
+from odoo.addons.pb_hr_payroll_formula.pay_calendar import company_calendar
 from odoo.exceptions import AccessError, UserError
 from odoo.tests import TransactionCase, tagged, new_test_user
 
@@ -46,14 +49,20 @@ class TestPaycalMonths(TransactionCase):
         return self.calendar.browse(result['ids'])
 
     def _holiday(self, start, end):
-        self.env['resource.calendar.leaves'].with_company(self.company).create(dict(
+        # Creation converts from the acting user's zone. Write the exact UTC
+        # interval afterwards, as the public holiday editor does.
+        start, end = datetime.fromisoformat(start), datetime.fromisoformat(end)
+        far = relativedelta(years=100)
+        leave = self.env['resource.calendar.leaves'].with_company(self.company).create(dict(
             name='Public holiday', calendar_id=self.company.resource_calendar_id.id,
-            resource_id=False, date_from=start, date_to=end))
+            resource_id=False, date_from=start + far, date_to=end + far))
+        leave.write(dict(date_from=start, date_to=end))
+        leave.invalidate_recordset(['date_from', 'date_to'])
+        self.assertEqual((leave.date_from, leave.date_to), (start, end))
 
     def test_weekend_payday_and_fixed_closing_day(self):
-        # Saturday closing and Sunday payday stay in the same pay period.
-        row = self._build_month('2027-02-01', 21, close=20)
-        self.assertEqual((row.cutoff_date, row.pay_date), (date(2027, 2, 20), date(2027, 2, 19)))
+        row = self._build_month('2027-02-01', 27, close=20)
+        self.assertEqual((row.cutoff_date, row.pay_date), (date(2027, 2, 20), date(2027, 2, 26)))
         # Equal numbers roll before checking the working calendar.
         same = self._build_month('2027-03-01', 20, close=20)
         self.assertEqual((same.cutoff_date, same.pay_date), (date(2027, 3, 20), date(2027, 4, 20)))
@@ -68,6 +77,42 @@ class TestPaycalMonths(TransactionCase):
         self._holiday('2027-04-29 17:00:00', '2027-04-30 16:59:59')
         row = self._build_month('2027-04-01', 1, close=25)
         self.assertEqual((row.cutoff_date, row.pay_date), (date(2027, 4, 25), date(2027, 4, 29)))
+
+    def test_midnight_end_does_not_close_the_next_local_day(self):
+        self.company.resource_calendar_id.tz = 'Asia/Ho_Chi_Minh'
+        self._holiday('2027-04-28 17:00:00', '2027-04-29 17:00:00')
+        self.assertEqual(company_calendar(self.company, 2027, 4)[1], {date(2027, 4, 29)})
+        self.assertEqual(self._build_month('2027-04-01', 1, close=25).pay_date, date(2027, 4, 30))
+
+    def test_half_day_stays_but_a_full_working_day_moves(self):
+        self.company.resource_calendar_id.tz = 'UTC'
+        self._holiday('2027-06-15 08:00:00', '2027-06-15 12:00:00')
+        self.assertEqual(self._build_month('2027-06-01', 15).pay_date, date(2027, 6, 15))
+        self._holiday('2027-07-15 08:00:00', '2027-07-15 17:00:00')
+        self.assertEqual(self._build_month('2027-07-01', 15).pay_date, date(2027, 7, 14))
+
+    def test_company_day_off_applies_across_calendars(self):
+        self.company.resource_calendar_id.tz = 'UTC'
+        self.env['resource.calendar.leaves'].with_company(self.company).create(dict(
+            name='Company day off', calendar_id=False, resource_id=False, time_type='leave',
+            date_from='2027-08-25 00:00:00', date_to='2027-08-26 00:00:00'))
+        self.assertEqual(self._build_month('2027-08-01', 25).pay_date, date(2027, 8, 24))
+
+    def test_two_week_calendar_uses_both_weeks_without_headings_or_breaks(self):
+        calendar = self.company.resource_calendar_id
+        calendar.write(dict(two_weeks_calendar=True, attendance_ids=[
+            Command.clear(),
+            Command.create(dict(name='First week', week_type='0', sequence=0, display_type='line_section')),
+            Command.create(dict(name='Break', week_type='0', sequence=1, dayofweek='1',
+                                day_period='lunch', hour_from=12, hour_to=13)),
+            Command.create(dict(name='Wednesday', week_type='0', sequence=2, dayofweek='2',
+                                hour_from=8, hour_to=12)),
+            Command.create(dict(name='Second week', week_type='1', sequence=25, display_type='line_section')),
+            Command.create(dict(name='Friday', week_type='1', sequence=26, dayofweek='4',
+                                hour_from=8, hour_to=12)),
+        ]))
+        self.assertEqual(company_calendar(self.company, 2027, 6)[0], {2, 4})
+        self.assertEqual(self._build_month('2027-06-01', 15).pay_date, date(2027, 6, 11))
 
     def test_existing_month_keeps_its_date_when_holidays_change(self):
         self.company.resource_calendar_id.tz = 'UTC'

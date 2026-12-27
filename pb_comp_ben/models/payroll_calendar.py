@@ -153,16 +153,7 @@ class PbPayrollCalendar(models.Model):
                                   ('company_id', '=', company.id)]):
                 skipped += 1
                 continue
-            cutoff = month.replace(day=cutoff_day)
-            # Only payday uses working days. A fixed closing date stays put.
-            try:
-                workdays = schedule.month(month.year, month.month)[0]
-                pay = fixed_payday(month.year, month.month, pay_day, cutoff_day, workdays, schedule)[0]
-            except (AccessError, MissingError, KeyError, ValueError, OverflowError):
-                # A missing or unreadable calendar entry must not prevent planning.
-                _logger.warning('Cannot read working days for company %s in %s. Keeping the planned payday.',
-                                company.id, month)
-                pay = planned_payday(month.year, month.month, pay_day, cutoff_day)
+            cutoff, pay = _build_month_dates(month, cutoff_day, pay_day, schedule, company.id)
             made.append(self.create({
                 'month': month,
                 'cutoff_date': cutoff,
@@ -280,6 +271,21 @@ class PbPayrollCalendar(models.Model):
         if company_id:
             domain.append(('company_id', '=', int(company_id)))
         return self.search(domain, order='cutoff_date, id', limit=1)
+
+
+def _build_month_dates(month, cutoff_day, pay_day, schedule, company_id):
+    """Decide the closing date and payday together for one new month."""
+    cutoff = month.replace(day=cutoff_day)
+    # Only payday uses working days. A fixed closing date stays put.
+    try:
+        workdays = schedule.month(month.year, month.month)[0]
+        pay = fixed_payday(month.year, month.month, pay_day, cutoff_day, workdays, schedule)[0]
+    except (AccessError, MissingError, KeyError, ValueError, OverflowError):
+        # A missing or unreadable calendar entry must not prevent planning.
+        _logger.warning('Cannot read working days for company %s in %s. Keeping the planned payday.',
+                        company_id, month)
+        pay = planned_payday(month.year, month.month, pay_day, cutoff_day)
+    return cutoff, pay
 
 
 def _add_months(day, n):

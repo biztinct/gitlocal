@@ -48,11 +48,49 @@ def fixed_payday(year, month, day, cutoff_day, workdays, holidays):
     return planned, 0, 0
 
 
+def _closed_dates(leaves, zone, year, month, hours):
+    """A company closure must cover the local day or every scheduled shift."""
+    if not leaves:
+        return set()
+
+    def local(stamp):
+        return pytz.utc.localize(stamp).astimezone(zone).replace(tzinfo=None)
+
+    # Merge touching closures so separate morning and afternoon records can
+    # cover one shift. Ends are exclusive, including midnight of the next day.
+    intervals = []
+    for start, stop in sorted((local(row.date_from), local(row.date_to)) for row in leaves):
+        if intervals and start <= intervals[-1][1]:
+            intervals[-1] = (intervals[-1][0], max(stop, intervals[-1][1]))
+        else:
+            intervals.append((start, stop))
+
+    def covered(start, stop):
+        return any(left <= start and stop <= right for left, right in intervals)
+
+    holidays = set()
+    for number in range(1, monthrange(year, month)[1] + 1):
+        day = datetime(year, month, number)
+        shifts = hours.get(day.weekday())
+        # All-day entries can end at the final stored second (23:59:59).
+        if covered(day, day + timedelta(days=1, seconds=-1)) or (
+                shifts and all(covered(day + start, day + stop) for start, stop in shifts)):
+            holidays.add(day.date())
+    return holidays
+
+
 def company_calendar(company, year, month_no):
     calendar = company.resource_calendar_id
     if not calendar:
         return DEFAULT_WORKDAYS, set(), '', False
-    days = {int(line.dayofweek) for line in calendar.attendance_ids if line.dayofweek}
+    # Take the union of working periods in both weeks. Section headings can
+    # carry a default weekday, and a break alone is not a working period.
+    hours = {}
+    for line in calendar.attendance_ids:
+        if line.display_type or line.day_period == 'lunch' or line.hour_to <= line.hour_from:
+            continue
+        hours.setdefault(int(line.dayofweek), set()).add((
+            timedelta(hours=line.hour_from), timedelta(hours=line.hour_to)))
     # Leave times are stored in UTC. A local Friday holiday can start on
     # Thursday in UTC and must not turn Thursday into a second holiday.
     zone = pytz.timezone(calendar.tz or 'UTC')
@@ -65,13 +103,7 @@ def company_calendar(company, year, month_no):
         ('resource_id', '=', False), ('time_type', '=', 'leave'),
         ('company_id', 'in', [False, company.id]),
         ('calendar_id', 'in', [False, calendar.id]),
-        ('date_from', '<', end), ('date_to', '>=', first),
+        ('date_from', '<', end), ('date_to', '>', first),
     ])
-    holidays = set()
-    for leave in leaves:
-        start = pytz.utc.localize(max(first, leave.date_from)).astimezone(zone).date()
-        stop = pytz.utc.localize(min(end - timedelta(microseconds=1), leave.date_to)).astimezone(zone).date()
-        while start <= stop:
-            holidays.add(start)
-            start += timedelta(days=1)
-    return days or DEFAULT_WORKDAYS, holidays, calendar.name or '', True
+    holidays = _closed_dates(leaves, zone, year, month_no, hours)
+    return set(hours) or DEFAULT_WORKDAYS, holidays, calendar.name or '', True

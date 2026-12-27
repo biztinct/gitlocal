@@ -254,7 +254,7 @@
                          t-on-input="(ev) => this.onBuildField('offsets', ev)"/>
                 </label>
                 <p class="pbim-note">
-                  If payday is on or before the closing day, pay is due the next month. If payday falls on a weekend or public holiday, it moves to the previous working day.
+                  If payday is on or before the closing day, pay is due the next month. If payday falls on a weekend, public holiday or company day off, it moves to the working day before.
                 </p>
               </div>
               <div class="pcal-modal-foot">
