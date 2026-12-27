@@ -21,3 +21,5 @@ from . import test_timeoff2_p5_ess
 # TIMESHEETS S4 fix round 1 (D): night-shift fix, nothing saved on refusal
 from . import test_s4_fix1_portal
 from . import test_offline_clock
+# ATTREVIEW V6: leave paid for with extra hours worked
+from . import test_extra_hours_leave

@@ -5,6 +5,7 @@ from . import hr_attendance
 from . import attendance_rule
 from . import shift_planning
 from . import attendance_exception
+from . import leave_late
 from . import attendance_correction
 from . import attendance_cockpit
 from . import attendance_correction_approval
