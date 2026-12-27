@@ -119,3 +119,39 @@ choices, 65 routes validate, 0 active crons, 0 mail servers; clone removed by ha
 Not seen: Vietnamese/Indonesian screens in a browser; a signed-in walk on the server clone.
 Open: bulk save skips ticked rows by design; AR-05/AR-06 and WF-25 unchanged; pre-existing
 pb_approval_config test failures (8) are not ours.
+
+## Stage 4 — Time and attendance (25–26 Dec 2026)
+
+Route Fable + Codex. Owner instruction 25 Dec: finish every remaining stage, then ask before release.
+Decisions O1–O10 in the S4 handover (study recommendations, to be listed for the owner at the end).
+The owner's laptop slept twice (25 Dec ~10 am – 26 Dec 7 am; 26 Dec 9:30 am – 3:05 pm); nothing ran then.
+
+| Task | Who (model, effort) | Checked by | Sent back |
+|---|---|---|---|
+| Facts study | Claude Opus, high | orchestrator read | – |
+| Task 1: rule-set packs (P1), small values (P3) | Codex gpt-6.3-astra, high (session 01a2a842…) | Opus high; local DB tests | Late confirmation access, rate undo vs shared rates, RuleShifts `stored` |
+| Task 2: one overtime page (P2) | same session | Opus high ×2 | finishing-time drift, silent "next day", 12-month date limit |
+| Task 3: named rows (P4), people (P5) | same session | Opus high ×2 (check + recheck) | names to the outside reader, holiday over booked leave, restricted-admin crash, saved answer back to draft, sub-departments, re-pick, range limit; recheck N1–N5 |
+| Task 4: screens, translations | same session | Opus high (code) ; Chrome walks ×3 (Opus high) ; Opus high on the last diff | duplicate key, own words vanish, 12 should-fix; walk 1: 17 should-fix + 23 polish; walk 2: 4 partly + N1–N3 + 12 polish; last diff: 4 should-fix |
+
+Ten send-backs in all (s4_feedback1–10). Results at `a2b1e7263` (merged with origin/19.1 `b7a13f2a6`,
+three conflicts: pb_attendance_policy version → 19.0.1.8.1 then .2, two .po files joined keeping both sides):
+local `/pb_client_setup:TestGuidedClient` 56/56 alone (the HTTP tests time out at 12 s when a browser walk
+shares the machine — environment); `/pb_client_setup,/pb_workforce_setup,/pb_workforce_workspace,/pb_settings,
+/biz_approval_workflow` 763 tests, 5 failed = five pb_settings static tests that fail identically on
+origin/19.1 `b7a13f2a6` (t10 words/icons, p8b `:has(`, p8c app.js stamp, t4 `work_overtime` words, t4b
+question mark) — not ours. Chrome walk 3: READY TO PARK; all 18 groups render/submit/confirm; rule set,
+overtime page, day off over approved leave and who-works-which-week saved, checked in the database, undone
+and checked; no console errors read; contrast ≥ 5.78; review at 1280/390 px checked on a copy of the page
+content. Server clone 26 Dec 6:45 pm: 12-module upgrade 2 min 11 s, 0 ERROR/CRITICAL in five logs,
+pb_client_setup 19.0.14.3.7, pb_attendance_policy 19.0.1.8.2, pb_hr_workforce 19.0.4.27.5, pb_settings
+19.0.1.22.9, pb_workforce_setup 19.0.1.9.9, pb_workforce_workspace 19.0.1.2.4, pb_clock 19.0.1.7.4,
+pb_payroll_ai_insights 19.0.3.18.1; bundles build; 99 pack rows load and read choices; 65 routes validate;
+0 active crons, 0 mail servers; clone removed by hand.
+Wider than planned: "Overtime ceilings" became "Overtime limits" in user-visible strings of pb_settings,
+pb_hr_workforce, pb_attendance_policy, pb_workforce_workspace and the PayAI help text (strings only;
+stored row names of existing companies untouched).
+Not seen: saving night work (no undo), several answers saved at once, the translated review screen, a
+signed-in walk on the server clone. Carried into stage 5: walk 3 polish D1–D5 (nameless "Changing" row with
+several rule sets, no maximum on overtime limits, back-button sentence, remaining "ceiling" words, title of
+the shifts question in vi/id).
