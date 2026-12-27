@@ -6,7 +6,7 @@ from pathlib import Path
 from unittest.mock import patch
 
 from odoo import Command, fields
-from odoo.exceptions import AccessError, LockError, UserError
+from odoo.exceptions import AccessError, UserError
 from odoo.tests import TransactionCase, tagged
 
 from .test_time_packs import TimePackCase
@@ -608,6 +608,21 @@ class TestPayPacks(TimePackCase, TransactionCase):
         self.assertEqual(pack.implementer_link()['action'],
                          'pb_statutory.action_pb_statutory' if self.env.ref('pb_statutory.action_pb_statutory', False) else False)
 
+    def test_calendar_undo_skips_a_month_already_removed(self):
+        pack = self.pay_table('py_04')
+        scheme = self.scheme().config_id
+        self.submit(self.pack('py_02'), dict(rule='fixed', day=25))
+        service = pack.service(self.company)
+        service.set_reminders(False)
+        rows = pack.suggestions(self.company, scheme.id, '2043-05-01', 2)
+        answer = self.submit(pack, dict(scheme_id=scheme.id, rows=rows))
+        self.assertTrue(self.change(answer)['can_undo'])
+        first, second = pack.target_ids(self.company, answer.value)
+        service.remove_month(first)
+        result = self.change(answer, 'undo')
+        self.assertEqual(result['undone'], 'This change was undone.')
+        self.assertFalse(pack._calendar(self.company).browse([first, second]).exists())
+
     def test_calendar_undo_preserves_later_history(self):
         pack = self.pay_table('py_04')
         scheme = self.scheme().config_id
@@ -618,7 +633,8 @@ class TestPayPacks(TimePackCase, TransactionCase):
         answer = self.submit(pack, dict(scheme_id=scheme.id, rows=rows))
         self.assertTrue(self.change(answer)['can_undo'])
         first, second = pack.target_ids(self.company, answer.value)
-        with patch.object(type(pack._calendar(self.company)), 'lock_for_update', side_effect=LockError('Busy')):
+        with patch.object(type(pack._calendar(self.company)), 'try_lock_for_update',
+                          new=lambda months: months.browse()):
             with self.assertRaisesRegex(UserError, 'Someone else is changing this month'):
                 self.change(answer, 'undo')
         service.save_month(second, dict(notes='Keep this new information'))

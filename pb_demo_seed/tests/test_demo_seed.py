@@ -11,6 +11,7 @@ register row — rather than on what the remove said it did.
 
 import os
 import re
+from unittest.mock import patch
 
 from odoo.exceptions import UserError
 from odoo.modules.module import get_module_path
@@ -125,6 +126,12 @@ class TestDemoSeed(TransactionCase):
                 month.with_context(_pb_demo_month=True).unlink()
             with self.assertRaisesRegex(UserError, reason):
                 service.with_context(_pb_demo_month=[True, month.id]).remove_month(month.id)
+        with patch.object(type(closed), 'try_lock_for_update', new=lambda months: months.browse()):
+            removed, switched_off, blocked = seed.remove_demo()
+        self.assertEqual((removed, switched_off, len(blocked)), (0, 0, 2))
+        for message in blocked:
+            self.assertIn('Someone else is changing this month. Try again in a moment.', message)
+        self.assertEqual(seed.state, 'loaded')
         self.assertEqual(seed.remove_demo(), (2, 0, []))
         self.assertEqual(seed.state, 'empty')
         self.assertFalse((closed | paid).exists())

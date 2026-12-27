@@ -1043,7 +1043,7 @@ class Review(models.Model):
         protected = {}
         if (isinstance(pack, PayMonthDates) and saved and snapshot.get('value')
                 and not pack.undo_blocked(company, saved)):
-            pack._calendar(company).browse(records or []).exists()._lock_months()
+            pack._calendar(company).browse(records or [])._lock_months()
             saved, records, snapshot, protected = pack.undo_scope(company, saved, records, snapshot)
             if not records and protected:
                 raise UserError(pack.month_messages(protected, saved=True))

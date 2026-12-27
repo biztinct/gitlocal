@@ -6,7 +6,7 @@ from dateutil.relativedelta import relativedelta
 
 from odoo import Command, fields
 from odoo.addons.pb_hr_payroll_formula.pay_calendar import PayCalendar, company_calendar
-from odoo.exceptions import AccessError, LockError, UserError
+from odoo.exceptions import AccessError, UserError
 from odoo.tests import TransactionCase, tagged, new_test_user
 
 from ..models.payroll_calendar import _build_month_dates
@@ -276,11 +276,16 @@ class TestPaycalMonths(TransactionCase):
     def test_calendar_lock_contention_has_a_plain_message(self):
         ident = self.service.build_year(10, 20, '2044-01-01', months=1)['ids'][0]
         month = self.calendar.browse(ident)
-        with patch.object(type(month), 'lock_for_update', side_effect=LockError('Busy')):
+        # The registry discovers and caches deletion hooks by attribute.
+        # A generic mock would fabricate an _ondelete attribute and persist.
+        with patch.object(type(month), 'try_lock_for_update', new=lambda months: months.browse()):
             for remove in (month.unlink, lambda: self.service.remove_month(ident)):
                 with self.assertRaisesRegex(UserError, 'Someone else is changing this month'):
                     remove()
         self.assertTrue(month.exists())
+        # A normal deletion must still work once contention ends.
+        self.assertTrue(self.service.remove_month(ident))
+        self.assertFalse(month.exists())
 
     def test_remove_scope_rights_and_closed(self):
         first, second = self.service.build_year(10, 22, '2040-01-01', months=2)['ids']
@@ -304,8 +309,9 @@ class TestPaycalMonths(TransactionCase):
         self.assertTrue(self.service.remove_month(first))
         self.assertFalse(self.calendar.browse(first).exists())
         self.assertTrue(self.calendar.browse(second).exists())
-        with self.assertRaises(UserError):
-            self.service.remove_month(first)
+        self.assertTrue(self.service.remove_month(first))
+        self.assertEqual(self.calendar.browse([first, second])._lock_months().ids, [second])
+        self.assertFalse(self.calendar.browse(first)._lock_months())
 
     def test_overlapping_run_protects_both_months(self):
         ids = self.service.build_year(10, 22, '2041-01-01', months=3)['ids']

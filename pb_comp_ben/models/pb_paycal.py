@@ -334,9 +334,10 @@ class PbPaycal(models.AbstractModel):
         self._require_write()
         if type(calendar_id) is not int or calendar_id <= 0:
             raise UserError(_("Choose a payroll month in this company."))
-        cal = self.env['pb.payroll.calendar'].search([
-            ('id', '=', calendar_id), ('company_id', '=', self.env.company.id)])
+        cal = self.env['pb.payroll.calendar'].search([('id', '=', calendar_id)])
         if not cal:
+            return True  # Already absent from the caller's calendar.
+        if cal.company_id != self.env.company:
             raise UserError(_("Choose a payroll month in this company."))
         return cal.unlink()
 

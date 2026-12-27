@@ -25,7 +25,7 @@ from odoo.addons.base.models.ir_model import MODULE_UNINSTALL_FLAG
 from odoo.addons.pb_hr_payroll_formula.pay_calendar import (
     MAX_DAYS_BACK, PayCalendar, company_calendar, fixed_payday, planned_payday,
 )
-from odoo.exceptions import AccessError, LockError, MissingError, UserError
+from odoo.exceptions import AccessError, MissingError, UserError
 from odoo.tools import format_date
 
 from .month_approval import propose_reopen
@@ -111,10 +111,12 @@ class PbPayrollCalendar(models.Model):
         return super().write(vals)
 
     def _lock_months(self):
-        try:
-            self.lock_for_update()
-        except LockError:
-            raise UserError(_("Someone else is changing this month. Try again in a moment.")) from None
+        # SKIP LOCKED omits both busy rows and IDs that are already gone.
+        # Only a skipped row that still exists needs a retry.
+        locked = self.try_lock_for_update()
+        if (self - locked).exists():
+            raise UserError(_("Someone else is changing this month. Try again in a moment."))
+        return locked
 
     def _unlink_demo_month(self, seed, registration):
         """Only the single month from this seed's register may skip protection."""
@@ -132,11 +134,11 @@ class PbPayrollCalendar(models.Model):
         # Only a real registry rebuild can use it.
         if self.env.context.get(MODULE_UNINSTALL_FLAG) and self.env.su and not self.env.registry.ready:
             return
-        self._lock_months()
+        locked = self._lock_months()
         if len(self) == 1 and self.env.context.get('_pb_demo_month') == (_DEMO_MONTH_REMOVAL, self.id):
             return
         service = self.env['pb.paycal']
-        for cal in self:
+        for cal in locked:
             problem = service._removal_problem(cal)
             if problem:
                 raise UserError(problem)

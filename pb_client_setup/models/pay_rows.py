@@ -914,6 +914,10 @@ class PayMonthDates(PayTable):
         indexes = []
         for index, row in enumerate(saved['rows']):
             key = row['month']
+            if not hidden[index] and records[index] in snapshot.get('created', []):
+                # A month added by this save has already been removed.
+                kept.pop(key, None)
+                continue
             if key in kept or row == before['rows'][index]:
                 continue
             if (before['rows'][index]['month'] != key
