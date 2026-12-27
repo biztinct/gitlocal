@@ -273,3 +273,70 @@ Offline JavaScript syntax, Python compilation, office, caption and error checks 
 With a simulated clock and controls, all three hire cases reached the 93.534-second caption minimum with one **Add** action. This excludes actual speech and Mac delays. The 95–105 second target still needs a recording on a normally loaded Mac.
 
 Start from the untouched phone baseline. Run the office seed twice and compare the summaries before saving the office snapshot. Rerun the twelve recordings because the wide timing changes are shared. Verify **With Bao Do** and the saved pending state, hire durations and the letter switch, and the existing overlay and readability checks. No app, recorder or database was used for these offline checks.
+
+## Product findings from the review
+
+These findings are from the three language reviews and the product code. No product files were changed.
+
+- **Leave queue.** Dates appear in ISO form, for example **2027-01-21**. The duration **1 d** becomes **1 h** in Indonesian, which can read as one hour for a full day. The **Approved this month** tab is cut off. Approve and refuse are icons only.
+- **Close week.** The side panel says **No reports** and **Approvals arrive here when someone reports to you** above an approval that is already waiting. The sticky summary bar cuts off the top of both columns. **Approve as…** is clipped. The Vietnamese wording needs review for **Cú đấm thiếu** (missing punch), **khả năng chịu đựng** (tolerance), **Sửa chữa tất cả đã được quyết định**, **7 ngày đã được mở khóa** and **Tuần này sạch sẽ**. The menu says **Chốt kỳ** while the heading says **Đóng tuần**.
+- **Add employee.** The same flow uses three date styles. Pay line names and **Shuttle route / Uniform size** remain in English. The review includes **no clocking · late rule: Worker**. After Linh is added the progress count still says **5 of 7 steps**.
+- **Pay runs.** Stage labels overlap to the point of being unreadable. **Attendance te…** is cut off. The board says **1 pay runs**. Indonesian **Pada Bao Do** should convey **Menunggu Bao Do**. Both the close-week and pay-run screens are almost entirely in English in an Indonesian session.
+- **All four screens.** The floating **Ask PayAI** button covers text and buttons.
+
+### Why submitting reloads the whole workspace
+
+The English recording shows **Opening your workspace** during the second half of the submit caption. This is a full page reload. In `pb_payruns/static/src/js/payruns.js`, `advance` closes the drawer and `_run` executes the action returned by `action_approval_submit`. The success notification in `pb_payruns/models/hr_payslip_run.py` specifies a second action tagged `reload`. In `web/static/src/webclient/actions/client_actions.js` the notification returns that next action and the reload handler asks the router to reload. In `web/static/src/core/browser/router.js` this calls `browser.location.reload()`. The board also calls its own `reloadAll()`. The full workspace restart is a product finding.
+
+### Why the two cost figures differ
+
+**₫19,030,000 is the full monthly cost for one practice employee. ₫0 is the amount of extra employer charges across this run.** Both values follow their calculations, but the labels can suggest that they measure the same thing.
+
+- Add employee shows **Cost to the company**. In `pb_pay_builder/static/src/js/pay_builder.js` that is the `cost` total. In `pb_pay_builder/models/builder.py` it equals gross pay plus employer charges. The practice lines in `tools/help-video/seed/seed.py` give ₫18,000,000 basic pay, ₫730,000 lunch and ₫300,000 phone. There are no extra employer charges.
+- The board shows **Employer cost**. In `pb_payruns/models/hr_payslip_run.py` the run totals count employer-only lines under `ERCOST` and default to zero when there are none. `pb_payruns/models/pb_payruns.py` passes that total to `peekFigures` in `pb_payruns/static/src/js/payruns.js`. Gross wages are a separate figure. The three practice payslips total ₫57,090,000 gross and the same amount in full company cost. The ₫0 figure would be wrong as a description of that full cost.
+
+## Review fix round
+
+All twelve recordings passed the earlier automated checks. The frame reviews found that a click could replace the screen while its caption was still playing. In the Indonesian payroll recording the name occupied only the left end of the clickable row. The pointer landed on the empty part. The hire review showed the breadcrumb disappearing and a blank band at the bottom.
+
+### Timing, pointer and checks
+
+- `tools/help-video/kit.js`, `office.js` and the new `office-cue.js` wait for the next target and a settled screen before starting its caption. The pointer moves to the control or beside the explanation. The recorder lets hover movement finish, including the pay card's two-pixel lift, and keeps the orange outline around the target for reading. It shows the press on the original control and releases at the caption end. Selection changes at the end too.
+- Each wide caption now has a numbered check at **35% and 85%** of its own duration. The checks cover every outlined target, including paired items. A missing, covered, clipped or detached target, a missing or misplaced orange border, or a missed sample fails the recording. Hire steps also check the top bar at **y = 0** and the sticky breadcrumb at the top of the studio. Saved-result checks remain separate.
+- `captions.js` and `voice.js` respect explicit caption ends. Loading and scrolling remain visible between captions without extending speech slots. WebVTT escapes the lock button's ampersand once. Hire uses a five-second reading floor to allow for transitions. The other office cases keep 5.5 seconds. The longest enabled subtitle, speech plus 400 ms, the 120-second ceiling, overlay checks and phone timing still apply.
+
+### Changes to the four cases
+
+- **Add employee.** Only the studio's own scroll area moves. The wage field releases focus without tabbing to another field. The recorder waits for toasts to clear before starting a caption. It keeps each Next button, the letter switch and label, and **Add Linh** visible through the instruction. It checks deferred sign-in and the switched-off letter, outlines both review rows together and uses the requested approval, Vietnamese access and Indonesian sign-in wording.
+- **Run a pay run.** The dates, headcount, run name and reviewer use the rendered text bounds. The click lands on the name. Indonesian uses **pay run** as shown. The shared practice snapshot needs last week open for weekly close, so the case explains that hours can still change when the board shows open weeks. With that warning, submit is caption 11 and the reviewer is caption 12. Without it they remain 10 and 11. There is no added delay on the loader. The recorder waits for a new document and the same run in the pending lane, with **Bao Do** visible and outlined before the final caption begins. It still checks the actual reviewer and three balanced payslips.
+- **Close the time.** The first caption points to **Chốt kỳ** in Vietnamese, then the arrow moves back one week. The next caption waits for the response, matching week number and all seven rendered day labels. It points to **Đóng tuần** and the days. The remaining captions cover **Fix those first.**, 120 regular hours, separate outlines for overtime and bonus, **Làm thêm giờ**, and the unlocked count alongside the dates.
+- **Approve leave.** Each explanation highlights its own part of Lan's request. In all three languages the instruction points to the green tick and the recorder outlines the button before pressing it.
+
+### Verification
+
+The offline suites in `tools/help-video/test/office.js`, `test/captions.js` and `test/errors.js` passed. They exercise both sample times, late samples, covered controls, lost outlines, hover movement, the hire header and scroll area, toast timing, stale week contents, payroll with and without warnings, the new-document wait, caption gaps, speech overruns and ampersand escaping.
+
+With simulated controls, each language produced 17 hire captions in five chapters and one Add action. The caption minimums were 86.7 seconds in English, 86.5 in Vietnamese and 85.9 in Indonesian. Actual speech, typing, loading and transitions add time.
+
+The existing recordings were used for diagnosis. The updated recordings still need the orchestrator's twelve runs from the date-correct practice snapshot and a frame review. In particular, check the hire header and switch label, the actual week chip titles, the payroll name and submit pulse, and the outlined reviewer after reload in each language. No app, recorder or database was used in this fix round. The seed and product were left unchanged.
+
+## Shorter office recordings after the review run
+
+Nine recordings passed. All three hire runs passed the 17 target checks and saved-result checks but took 149.3 seconds in English, 127.4 in Vietnamese and 130.0 in Indonesian. The Mac was under load. The 120-second limit is unchanged.
+
+| Case | Captions before → now | Chapters now | Changes |
+|---|---|---|---|
+| Add an employee | 17 → 13 | 5 | The first day shares the button instruction. Country and contract type are checked silently. The last caption outlines both the confirmation and the no-sign-in notice. |
+| Approve leave | 11 → 10 | 4 | The instruction to approve only Lan's request now points straight to the green tick on her row. |
+| Close the time | 11 → 10 | 4 | The clean-week message and the summary that nothing needs review appear together. |
+| Run a pay run | 12 → 10 | 4 | Gross and deductions share one caption. The full net amount and the balance check share another. The attendance warning still has its own caption when present. Without it there are nine captions. |
+
+The hire case still enters the name, team, job and wage, checks the review rows, and presses **Add Linh** once. The letter switch needs its own click because the final checks require both letter and sign-in to be deferred. The three Next buttons, the welcome step, the switch and Add still have their own caption and outline before each click. The recorder checks all targets at 35% and 85%, including both items in a paired explanation. The approval, saved records, follow-up actions, locked dates and payroll figures are still checked.
+
+The hire captions now need 65 seconds at the minimum reading speed in each language, down from about 86 seconds. In `office-cue.js`, a fast session gives the viewer more reading time as it goes, aiming for 95 seconds over the 13 hire captions and at least 60 seconds over the shortest other case. Typing, loading and settling count toward that pace. A slow screen uses up the extra time first. Speech plus 400 ms and the full subtitle reading time still take priority.
+
+### Offline checks
+
+- The final hire screenshots show the name and sign-in notice together in all three languages. In the existing recordings, the two payroll pairs and the two weekly close messages also fit on screen together in each language.
+- The office, caption and error suites passed. The office tests now run the shortened cases against simulated controls and check the button targets, paired explanations, saved results, caption counts and timing on fast and slow screens.
+- A simulated clock with 1.1 or 1.65 seconds between captions and extra time for typing and transitions gave about 97 seconds for hire, 68–73 for leave, 68–74 for weekly close and 72–77 for payroll. These estimates use the subtitle lengths. Actual voice lengths, browser response times and the final checks need the orchestrator's twelve recordings. No recording, seed, product file or database was changed.

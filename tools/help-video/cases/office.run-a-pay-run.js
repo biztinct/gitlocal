@@ -28,25 +28,25 @@ async function run(kit) {
   // The stage text opens "Where it is" on hover. Point at its number
   // in the expanded heading, clear of both the text and the folded lane.
   const heading = draft.locator('[data-coach="pk-steps"] .pbr-lh-row');
-  await kit.highlight(heading.locator('.pbr-lh-t'), 900, { pointAt: heading.locator('.pbr-lh-n') });
+  await kit.highlight(heading.locator('.pbr-lh-t'), { pointAt: heading.locator('.pbr-lh-n') });
 
   await say('Check the dates on the card. They should cover the days you want to pay for.',
     'Kiểm tra ngày trên thẻ. Khoảng thời gian này phải đúng với kỳ bạn muốn trả lương.',
     'Periksa tanggal di kartu. Pastikan rentangnya sesuai dengan periode gaji.');
-  await kit.highlight(card.locator('.pbr-pd'));
+  await kit.highlight(card.locator('.pbr-pd'), { text: true });
 
   await say('Check the headcount against your list. We have three people this month.',
     'Đối chiếu số người với danh sách của bạn. Tháng này có ba người.',
     'Cocokkan jumlah orang dengan daftar Anda. Bulan ini ada tiga orang.');
   const count = card.locator('.pbr-card-main > .pbr-sub');
   assert.match(await kit.text(count), /\b3\b/);
-  await kit.highlight(count);
+  await kit.highlight(count, { text: 'count' });
 
   await say('Click the name of the pay run to see the details.',
     'Bấm vào tên đợt lương để xem chi tiết.',
-    'Klik nama proses gaji untuk melihat rinciannya.',
+    'Klik nama pay run untuk melihat rinciannya.',
     words('Open the pay run', 'Mở đợt lương', 'Buka rincian gaji'));
-  await kit.tap(card.locator('.pbr-nm'));
+  await kit.tap(card.locator('.pbr-nm'), { text: true });
 
   await say('The steps at the top show where the run is. It is still a draft.',
     'Các bước ở trên cho biết tiến độ. Đợt lương vẫn là bản nháp.',
@@ -63,28 +63,28 @@ async function run(kit) {
   const grossLabel = await office.labels(gross.locator('.k'), words('Gross', 'Tổng thu nhập', 'Gross'));
   const dedLabel = await office.labels(deductions.locator('.k'), words('Deductions', 'Khấu trừ', 'Potongan'));
   const netLabel = await office.labels(figures.locator('.net .k'), words('Net pay', 'Thực nhận', 'Net pay'));
-  await say(`Check the amounts before you send them. ${grossLabel.en} is pay before deductions.`,
-    `Kiểm tra các khoản trước khi gửi. ${grossLabel.vi} là số tiền trước khi khấu trừ.`,
-    `Periksa jumlahnya sebelum mengirim. ${grossLabel.id} adalah gaji sebelum potongan.`,
+  await say(`Check ${grossLabel.en} and ${dedLabel.en}. Deductions include tax and insurance.`,
+    `Kiểm tra ${grossLabel.vi} và ${dedLabel.vi}, gồm thuế và bảo hiểm.`,
+    `Periksa ${grossLabel.id} dan ${dedLabel.id}. Potongan mencakup pajak dan asuransi.`,
     words('Check the totals', 'Kiểm tra tổng số tiền', 'Periksa total'));
-  await kit.highlight(gross);
+  await kit.highlight(gross, { also: [deductions] });
 
-  await say(`${dedLabel.en} include the amounts taken out for tax and insurance.`,
-    `${dedLabel.vi} gồm các khoản trừ vào lương như thuế và bảo hiểm.`,
-    `${dedLabel.id} mencakup pajak dan iuran asuransi.`);
-  await kit.highlight(deductions);
-
-  await say(`${netLabel.en} is what everyone takes home in total. Check the full amount here.`,
-    `${netLabel.vi} là tổng số tiền mọi người nhận được. Kiểm tra con số đầy đủ ở đây.`,
-    `${netLabel.id} adalah total gaji bersih semua orang. Periksa angka lengkapnya di sini.`);
+  await say(`Check the full ${netLabel.en} amount. Gross minus deductions should match it.`,
+    `Đối chiếu số tiền ${netLabel.vi} với tổng thu nhập trừ các khoản khấu trừ.`,
+    `Periksa jumlah ${netLabel.id}. Hasilnya harus sama dengan gaji kotor dikurangi potongan.`);
   const net = figures.locator('.net .full');
   assert.equal((await kit.text(net)).replace(/\D/g, ''), '50155500');
-  await kit.highlight(net);
+  await kit.highlight(net, { also: [peek.locator('.pbr-chk:not(.bad)')] });
 
-  await say('Check that the figures add up. If anything looks wrong, stop and check the payslips.',
-    'Kiểm tra xem các số có khớp không. Nếu thấy sai, hãy dừng lại và xem từng phiếu lương.',
-    'Pastikan angkanya cocok. Jika ada yang salah, berhenti dan periksa slip gaji.');
-  await kit.highlight(peek.locator('.pbr-chk:not(.bad)'));
+  // The same office snapshot must leave last week open for weekly close.
+  // The board shows this line only when attendance weeks are still open.
+  const weeks = peek.locator('.pbr-pchecks .pbr-pline.wk');
+  if (await weeks.count()) {
+    await say('Hours can still change in open weeks. Check them before you send the run.',
+      'Giờ công ở các tuần chưa chốt có thể thay đổi. Hãy kiểm tra trước khi gửi.',
+      'Jam kerja minggu yang belum ditutup bisa berubah. Periksa sebelum mengirim.');
+    await kit.highlight(weeks);
+  }
 
   const submit = peek.locator('.pf > button.pbr-btn.primary');
   const action = await office.labels(submit, words('Submit for approval', 'Gửi để phê duyệt', 'Submit for approval'));
@@ -92,15 +92,19 @@ async function run(kit) {
     `Khi các số đã đúng, bấm ${action.vi}.`,
     `Jika angkanya sudah benar, klik ${action.id}.`,
     words('Send for approval', 'Gửi để phê duyệt', 'Kirim untuk disetujui'));
+  // The notification's next action reloads the entire application. Ignore
+  // any short-lived card on the old board before that navigation commits.
+  const documentStart = await page.evaluate(() => performance.timeOrigin);
   await kit.tap(submit);
+  await page.waitForFunction(previous => performance.timeOrigin !== previous, documentStart, { timeout: 45000 });
   const pending = page.locator('.pbr-lane.l-approval_pending').locator('[data-card="' + runId + '"]');
-  const reviewer = pending.locator('[data-coach="pk-route"] .who');
-  await reviewer.waitFor();
+  const reviewer = pending.locator('[data-coach="pk-route"] .who').filter({ hasText: 'Bao Do' });
+  await reviewer.waitFor({ state: 'visible', timeout: 45000 });
 
   await say('The card now shows who needs to check it. Payment comes after approval.',
     'Thẻ cho biết ai cần kiểm tra tiếp. Sau khi được duyệt mới đến bước trả lương.',
     'Kartu menunjukkan siapa yang perlu memeriksa. Pembayaran dilakukan setelah disetujui.');
-  await kit.highlight(reviewer);
+  await kit.highlight(reviewer, { text: true, preoutline: true });
   await kit.check('Same monthly run is pending with Bao Do and three balanced payslips', async () => {
     const { lanes } = await office.call('pb.payruns', 'get_board_page', [], { lane: 'approval_pending' });
     const row = lanes.approval_pending.rows.find(r => r.id === runId);

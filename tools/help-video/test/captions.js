@@ -21,6 +21,15 @@ assert.equal(vtt(chapters, 63.125, 'vi'), [
   '00:01:00.000 --> 00:01:03.125 ' + settings, 'A &amp; B &lt; C', '',
 ].join('\n'));
 console.log('PASS WebVTT cue boundaries, final duration, placement, Vietnamese and escaping');
+for (const amp of ['&', '&amp;']) {
+  const cues = [{ start: 0, end: 5, title: { en: 'Lock week ' + amp + ' send to payroll' } },
+    { start: 9, title: { en: 'Week locked' } }];
+  const result = vtt(cues, 14, 'en');
+  assert.match(result, /Lock week &amp; send to payroll/);
+  assert.doesNotMatch(result, /&amp;amp;/);
+  assert.match(result, /00:00:00.000 --> 00:00:05.000/);
+  assert.equal(overruns(cues, [5151, 2000], 14).length, 1, 'loading time cannot cover late speech');
+}
 
 async function pacing() {
   const kit = new Kit({ key: 'dry' }, { lang: 'en' });

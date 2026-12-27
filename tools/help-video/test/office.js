@@ -8,10 +8,11 @@ const vm = require('node:vm');
 const cfg = require('../config');
 const { Kit } = require('../kit');
 const { Office, officeStorage, installOfficeHelpers, officePointer, words } = require('../office');
+const { revealTarget, cueDuration } = require('../office-cue');
 const { caseKeys, loadCase } = require('../scenarios');
-const { isoDate } = require('../cases/common');
+const { isoDate, nextWeekday } = require('../cases/common');
 const { writeCatalog } = require('../catalog');
-const { vtt } = require('../captions');
+const { minimumMs, vtt } = require('../captions');
 
 const keys = caseKeys().filter(key => key.startsWith('office.'));
 assert.equal(keys.length, 4);
@@ -22,44 +23,143 @@ assert.equal(kit.profile.deviceScaleFactor, 1.5);
 assert.ok(!kit.profile.hasTouch && !kit.profile.isMobile);
 assert.equal(new Kit({ key: 'phone' }).profile, cfg.profiles.phone);
 
+function scrolling() {
+  const moves = [];
+  const document = { scrollingElement: { scrollBy() { assert.fail('Moved the document'); } } };
+  const studio = {
+    getBoundingClientRect: () => ({ top: 46, bottom: 720 }),
+    querySelector: () => ({ getBoundingClientRect: () => ({ bottom: 98 }) }),
+    scrollBy: ({ top, behavior }) => { assert.equal(behavior, 'instant'); moves.push(top); },
+  };
+  const reveal = vm.runInNewContext(`(${revealTarget})`, { document, innerHeight: 720 });
+  const field = (top, sticky = false) => ({
+    closest: selector => selector === '.pbim.pbgs' ? studio : sticky,
+    getBoundingClientRect: () => ({ top, bottom: top + 30 }),
+  });
+  reveal(field(900));
+  reveal(field(55));
+  reveal(field(380));
+  reveal(field(710, true));
+  assert.deepEqual(moves, [506, -339], 'only the inner form scrolls, keeping the header and rail in place');
+}
+
 async function timing() {
-  const now = Date.now;
+  const length = (hire, count, gap) => {
+    let elapsed = 0;
+    for (let i = 1; i <= count; i++) {
+      elapsed += gap;
+      elapsed += cueDuration(hire, i, elapsed, 2500);
+    }
+    return elapsed;
+  };
+  assert.equal(length(true, 13, 500), 95000);
+  assert.equal(length(true, 13, 2600), 98800, 'slow screens use only the normal five-second reading time');
+  assert.equal(length(false, 9, 500), 60000);
+  assert.equal(length(false, 10, 1800), 73000);
+  assert.equal(cueDuration(true, 2, 16000, 8200), 8200, 'speech can always take longer');
+  const realNow = Date.now;
+  const title = words('Look here.', 'Xem ở đây.', 'Lihat di sini.');
+  const chapter = words('Check the week', 'Kiểm tra tuần', 'Periksa minggu');
+  let ms = 1000;
+  Date.now = () => ms;
   try {
-    let ms = kit.started = 1000;
-    Date.now = () => ms;
-    kit.hold = async duration => { ms += duration; };
-    kit.narration = { measure: async () => 0 };
-    const guarded = [];
-    kit.office = { checkOverlays: async where => guarded.push(where) };
-    kit.brandCheck = kit._screenLanguage = async () => {};
-    const title = words('Look here.', 'Xem ở đây.', 'Lihat di sini.');
-    const chapter = words('Check the week', 'Kiểm tra tuần', 'Periksa minggu');
-    await kit.step(title, { chapter });
-    await kit.step(title);
-    await kit.step(title, { chapter });
-    await kit.endStep();
-    assert.equal(ms - kit.started, 16500);
-    assert.deepEqual(guarded, ['step 1', 'step 2', 'step 3']);
-    assert.deepEqual(kit.chapters.map(c => c.start), [0, 11]);
-    assert.deepEqual(kit.chapters[0].title, chapter);
-    assert.equal(vtt(kit.cues, 16.5, 'id').match(/Lihat di sini/g).length, 3);
-    // Preparing the next line need not wait for the previous caption to
-    // finish. Moving to that line still must, even for a long spoken cue.
-    let finishReading, measured = false;
-    kit.until = ms + 1700;
-    kit.hold = duration => new Promise(resolve => {
-      finishReading = () => { ms += duration; resolve(); };
-    });
-    kit.narration = { measure: async () => { measured = true; return 6200; } };
-    const next = kit.step(title);
-    assert.equal(measured, true);
-    assert.equal(kit.cues.length, 3);
-    finishReading();
-    await next;
-    assert.equal(kit.cues.at(-1).start, 18.2);
-    assert.equal(kit.until - ms, 6600);
+    const exercise = async (fault, at = 0) => {
+      const desktop = new Kit(loadCase('office.add-an-employee').meta);
+      desktop.started = ms;
+      const log = [];
+      let toast = true, moved = false, occluded = false, bar = 0, lift = 0;
+      const box = (left, top, width, height) => ({ left, top, width, height, right: left + width, bottom: top + height });
+      const header = { getBoundingClientRect: () => box(0, 46, 1280, 52) };
+      const studio = { getBoundingClientRect: () => box(0, 46, 1280, 674), querySelector: () => header };
+      const el = { isConnected: true, getBoundingClientRect: () => box(300, 310, 640, 24),
+        checkVisibility: () => true, contains: hit => hit === el, closest: sel => sel === '.pbim.pbgs' ? studio : null,
+        childNodes: [{ nodeType: 3, data: 'Sunrise · 2026-12' }] };
+      const frames = [];
+      const document = {
+        querySelector: () => ({ getBoundingClientRect: () => box(0, bar, 1280, 46) }),
+        querySelectorAll: () => [], elementFromPoint: () => occluded ? null : el,
+        createRange: () => ({ setStart() {}, setEnd() {}, getBoundingClientRect: () => box(300, 310 - lift, 120, 24) }),
+        body: { appendChild: f => { f.isConnected = true; frames.push(f); log.push(['outline', ms]); } },
+        createElement: () => ({ style: {}, checkVisibility: () => true, remove() { this.isConnected = false; },
+          getBoundingClientRect() {
+            const { left, top, width, height } = this.style;
+            return box(parseFloat(left), parseFloat(top), parseFloat(width), parseFloat(height));
+          } }),
+      };
+      const world = vm.createContext({ document, el, innerWidth: 1280, innerHeight: 720,
+        getComputedStyle: frame => {
+          assert.match(frame.style.cssText, /border:3px solid #E8590C/);
+          log.push(['inspect', ms]);
+          return { borderTopStyle: 'solid', borderTopWidth: '3px', borderTopColor: 'rgb(232, 89, 12)' };
+        } });
+      const evaluate = async (fn, arg) => {
+        world.arg = arg;
+        return vm.runInContext(`(${fn})(el, arg)`, world);
+      };
+      const target = { waitFor: async () => {}, evaluate, isEnabled: async () => true,
+        evaluateHandle: async (fn, arg) => {
+          const handle = await evaluate(fn, arg);
+          return { evaluate: async read => read(handle), dispose: async () => {} };
+        } };
+      desktop.page = {
+        locator: () => ({ first: () => ({ waitFor: async () => { if (toast) ms += 250; toast = false; } }) }),
+        mouse: {
+          move: async (x, y) => { assert.equal(toast, false); moved = true; log.push(['move', ms, x, y]); },
+          down: async () => log.push(['press', ms]), up: async () => log.push(['release', ms]),
+        },
+      };
+      desktop.narration = { measure: async () => 7200 };
+      desktop.brandCheck = desktop._screenLanguage = async () => {};
+      desktop.office = { settle: async (_, options) => {
+        if (options?.afterMove) {
+          assert.ok(moved);
+          lift = 2;
+        }
+      }, checkOverlays: async () => {} };
+      desktop.hold = async duration => {
+        ms += duration;
+        if (fault && log.filter(([event]) => event === 'inspect').length === at) {
+          if (fault === 'cover') occluded = true;
+          if (fault === 'bar') bar = -110;
+          if (fault === 'outline') frames[0].isConnected = false;
+          if (fault === 'late') ms += 500;
+        }
+      };
+      await desktop.step(title, { chapter });
+      assert.equal(desktop.cues.length, 0, 'caption waits for the target');
+      const action = desktop.tap(target, { text: true });
+      if (fault) {
+        await assert.rejects(action, /covered|bar moved|outline is missing|Missed/);
+        assert.equal(desktop.checks[0].ok, false);
+        assert.ok(!log.some(([event]) => event === 'press'));
+        return;
+      }
+      await action;
+      const start = desktop.started + 250;
+      assert.equal(moved, true);
+      assert.equal(frames[0].style.top, '303px', 'outline follows the card after hover');
+      assert.deepEqual(log.slice(0, 4), [['move', start, 360, 322], ['outline', start],
+        ['inspect', start + 2660], ['inspect', start + 6460]]);
+      assert.deepEqual(log.slice(-2), [['press', start + 7120], ['release', start + 7600]]);
+      assert.equal(desktop.cues[0].end, 7.85);
+      assert.ok(desktop.checks[0].ok);
+      assert.equal(frames[0].isConnected, false);
+      ms += 4000; // A real page change must not lengthen the previous caption.
+      await desktop.step(title, { chapter });
+      await desktop.highlight(target, { also: [target], preoutline: true });
+      assert.equal(desktop.cues[1].start, 11.85);
+      assert.deepEqual(desktop.chapters.map(c => c.start), [0, 11.85]);
+      assert.equal(frames.length, 3);
+      assert.ok(frames.every(frame => !frame.isConnected));
+      assert.match(vtt(desktop.cues, 20, 'id'), /00:00:00.250 --> 00:00:07.850/);
+    };
+    await exercise();
+    for (const fault of ['cover', 'bar', 'outline', 'late']) {
+      await exercise(fault, 0);
+      await exercise(fault, 1);
+    }
   } finally {
-    Date.now = now;
+    Date.now = realNow;
   }
 }
 
@@ -219,7 +319,7 @@ async function overlays() {
   }
 }
 
-function pointerTarget(box, icons = [], lines = []) {
+function pointerTarget(box, icons = [], lines = [], neighbour = () => null) {
   const rect = ({ x, y, width, height }) => ({ left: x, top: y, width, height, right: x + width, bottom: y + height });
   const el = { getBoundingClientRect: () => rect(box), clientLeft: 1, clientTop: 1, contains: hit => hit === el };
   const document = {
@@ -229,7 +329,8 @@ function pointerTarget(box, icons = [], lines = []) {
       const nodes = [{ data: 'label', parentElement: { closest: () => null } }];
       return { nextNode: () => nodes.pop() };
     },
-    elementFromPoint: (x, y) => x >= box.x && x < box.x + box.width && y >= box.y && y < box.y + box.height ? el : null,
+    elementFromPoint: (x, y) => x >= box.x && x < box.x + box.width && y >= box.y && y < box.y + box.height
+      ? el : neighbour(x, y),
   };
   const plan = vm.runInNewContext(`(${officePointer})`, {
     document, innerWidth: 1280, innerHeight: 720, NodeFilter: { SHOW_TEXT: 4 },
@@ -277,17 +378,20 @@ async function pointerSafety() {
   const [x, y] = path.at(-1);
   assert.ok(x < 425 || x >= 595 || y < 300 || y >= 318);
 
-  // A centre click would open help. The real click must reuse the safe offset.
+  // A centre click would open help. Return a safe point on the control.
   icon.x = 845;
-  desktop.office = { settle: async () => row, checkOverlays: async () => {} };
-  desktop.highlight = desktop.hold = async () => {};
-  let clicked;
-  await desktop.tap({ ...targetRow, isEnabled: async () => true, click: async options => { clicked = options.position; } });
+  const clicked = await desktop.moveOfficePointer(targetRow);
   assert.ok(clicked && (Math.abs(clicked.x - 114) > 12 || Math.abs(clicked.y - 18) > 12));
+  await desktop.moveOfficePointer(targetRow, { beside: true });
+  assert.ok(desktop.lastPoint.x < row.x || desktop.lastPoint.x > row.x + row.width);
+  const avatar = { closest: selector => selector.includes('img') ? avatar : null };
+  const name = pointerTarget(row, [], [], x => x < row.x ? avatar : null);
+  await desktop.moveOfficePointer(name, { beside: true });
+  assert.ok(desktop.lastPoint.x > row.x + row.width, 'keep the dot off the avatar beside the name');
 }
 
 async function leaveLayout() {
-  const { meta: leave, measureCard } = loadCase('office.approve-leave');
+  const { meta: leave, measureCard, run } = loadCase('office.approve-leave');
   const box = (title, left, width) => ({
     title, scrollWidth: width, clientWidth: width, height: 16,
     contains(hit) { return this === hit; },
@@ -338,60 +442,156 @@ async function leaveLayout() {
     await leave.prepare({ page, settle: async el => assert.equal(el, row) });
     assert.equal(folded, narrow);
   }
+
+  const date = new Date(isoDate());
+  date.setUTCMonth(date.getUTCMonth() + 1, 15);
+  while (date.getUTCDay() !== 4) date.setUTCDate(date.getUTCDate() + 1);
+  const iso = date.toISOString().slice(0, 10);
+  const fields = { '.st': 'Waiting for approval', '.tchip': 'Sick leave', '.r2 .span': iso + ' → ' + iso,
+    '.dur': '1 d', '.pbto-empty > .t': 'Queue clear' };
+  const cues = [], checks = [], clicks = [];
+  const target = selector => ({
+    selector, locator: target, filter() { return this; }, waitFor: async () => {}, count: async () => 0,
+    evaluate: async () => ({ width: 620, problems: [] }),
+  });
+  await run({
+    page: { locator: target, getByText: target },
+    office: { labels: async (_, labels) => labels,
+      action: async (_, method, click) => {
+        assert.equal(method, 'act');
+        await click();
+        return { id: 7, ok: true, state: 'validate' };
+      },
+      call: async () => [{ employee_id: [3, 'Lan Nguyen'], state: 'validate',
+        request_date_from: iso, request_date_to: iso, number_of_days: 1 }] },
+    text: async el => fields[el.selector], highlight: async () => {},
+    step: async (title, { chapter }) => cues.push({ title, chapter }),
+    tap: async el => clicks.push([cues.length, el.selector]),
+    check: async (label, verify) => { checks.push(label); assert.ok(await verify()); return true; },
+  }, { t: en => en });
+  assert.equal(cues.length, 10);
+  assert.equal(cues.filter(c => c.chapter).length, 4);
+  assert.match(cues[8].title.en, /green tick/);
+  assert.deepEqual(clicks, [[9, '.acts > button.primary']]);
+  assert.equal(checks.filter(label => label.startsWith('Readable leave card')).length, 3);
+  assert.match(checks.at(-1), /Approved request belongs to Lan/);
 }
 
-async function payrollPointer() {
-  const pay = loadCase('office.run-a-pay-run');
-  const desktop = new Kit(pay.meta);
-  const moves = [], outlines = [];
-  const target = selector => ({
-    selector, locator: child => target(selector + ' ' + child), filter() { return this; },
-    getAttribute: async () => '42', waitFor: async () => {},
-    evaluate: async (fn, args) => {
-      if (fn === officePointer) return pointerTarget(await desktop.office.settle({ selector })).evaluate(fn, args);
-      if (args?.duration) outlines.push(selector);
-    },
-  });
-  desktop.page = { locator: target, getByText: target, getByRole: target,
-    mouse: { move: async (x, y) => moves.push([x, y]) } };
-  desktop.office = { settle: async el => ({
-    x: el.selector.endsWith('.pbr-lh-row .pbr-lh-n') ? 480 : 520, y: 420, width: 28, height: 20,
-  }) };
-  let cue = 0;
-  desktop.step = async () => { if (++cue === 2) throw new Error('end of first cue'); };
-  await assert.rejects(pay.run(desktop, {}), /end of first cue/);
-  assert.deepEqual(moves, [[494, 430]]);
-  assert.equal(outlines.length, 1);
-  assert.match(outlines[0], /\.pbr-lh-row \.pbr-lh-t$/);
+async function weeklyClose() {
+  const close = loadCase('office.close-the-time');
+  const days = Array.from({ length: 7 }, (_, i) => ({
+    iso: nextWeekday(i + 1, -1), sublabel: (14 + i) + ' Dec', locked: false, is_future: false,
+  }));
+  const checklist = ['overtime', 'corrections', 'exceptions', 'locks'].map(key => ({ key, done: key !== 'locks' }));
+  const week = { days, week_no: 51, can_manage_locks: true, can_lock: true, stats: { clean: 15 },
+    flagged_total: 0, handoff: { regular: 120, overtime: 0, bonus: 0 }, checklist };
+  const exercise = async stale => {
+    const cues = [], targets = [];
+    let loaded = false;
+    const target = selector => ({
+      selector, locator: child => target(selector + ' ' + child), nth: i => target(selector + '#' + i),
+      filter({ hasText }) {
+        assert.match('Đóng tuần 51', hasText);
+        assert.doesNotMatch('Đóng tuần 52', hasText);
+        return this;
+      },
+      async evaluateAll(read) {
+        assert.ok(loaded);
+        return read(days.map(day => ({ title: (stale ? '21 Dec' : day.sublabel) + ' · open' })));
+      },
+      waitFor: async () => {}, isEnabled: async () => true,
+      count: async () => selector.endsWith('.is-locked') ? 7 : 4,
+    });
+    const kit = {
+      page: { locator: target },
+      office: {
+        labels: async (_, labels) => labels,
+        action: async (_, method, click) => {
+          await click();
+          return method === 'lock_days' ? { locked: days.map(d => d.iso) } : week;
+        },
+        settle: async number => { assert.match(number.selector, /pbmc-title/); loaded = true; },
+        call: async () => ({ checklist, days: days.map(d => ({ ...d, locked: true })), all_locked: true }),
+      },
+      step: async title => cues.push(title), tap: async el => targets.push([el.selector]),
+      highlight: async (el, { also = [] } = {}) => targets.push([el, ...also].map(t => t.selector)),
+      text: async el => el.selector.includes('wf-close-locked') ? 'Week locked' : '120.0',
+      check: async (_, check) => assert.ok(await check()),
+    };
+    const run = close.run(kit, { t: en => en });
+    if (stale) {
+      await assert.rejects(run, assert.AssertionError);
+      assert.equal(cues.length, 2, 'old day chips must stop the case before the next caption');
+      return;
+    }
+    await run;
+    assert.equal(cues.length, 10);
+    assert.equal(targets.length, cues.length);
+    assert.match(cues[0].vi, /Chốt kỳ/);
+    assert.match(cues[1].en, /left arrow/);
+    assert.match(cues[2].vi, /Đóng tuần/);
+    assert.match(targets[3][0], /pbmc-empty > b$/);
+    assert.match(targets[3][1], /pbmc-pill--green$/);
+    assert.match(cues[4].en, /120 hours/);
+    assert.match(cues[6].vi, /Làm thêm giờ/);
+    assert.match(cues[7].en, /unlocked/);
+    assert.match(targets[5][0], /pbmc-tot#1$/);
+    assert.match(targets[5][1], /pbmc-tot#2$/);
+    assert.match(targets[7][0], /pbmc-chk#3$/);
+    assert.match(targets[7][1], /wfctx-weeklabel/);
+  };
+  await exercise(false);
+  await exercise(true);
 }
 
 async function payrollLanguages() {
   const pay = loadCase('office.run-a-pay-run');
   const month = isoDate().slice(0, 7);
   const name = 'Sunrise · ' + month;
-  for (const [lang, gross, deductions, net, submit] of [
+  for (const [lang, gross, deductions, net, submit, openWeeks = true] of [
     ['en', 'Gross', 'Deductions', 'Net pay', 'Submit for approval'],
     ['vi', 'Tổng thu nhập', 'Khấu trừ', 'Thực nhận', 'Gửi để phê duyệt'],
     ['id', 'Gross', 'Potongan', 'Net pay', 'Submit for approval'],
-    ['id', 'Gross', 'Deductions', 'Net pay', 'Submit for approval'],
+    ['id', 'Gross', 'Deductions', 'Net pay', 'Submit for approval', false],
   ]) {
     const office = new Office(new EventEmitter(), pay.meta, cfg.langs[lang]);
     office.lang = lang;
     const labels = [gross, deductions, net, submit];
     const taps = [], cues = [], amounts = ['₫57.1M', '₫6.9M'];
     const target = selector => ({
-      selector, waitFor: async () => {}, getAttribute: async () => '42', count: async () => 0,
+      selector, waitFor: async () => {
+        if (selector.endsWith('.who')) assert.ok(navigation, 'must wait for the new document before looking for Bao Do');
+      }, getAttribute: async () => '42', count: async () => selector.endsWith('.wk') && openWeeks ? 1 : 0,
       locator: child => target(selector + ' ' + child), nth: i => target(selector + '#' + i),
-      filter(options) { assert.ok(!options.hasText); return this; },
+      filter(options) { if (options.hasText) assert.equal(options.hasText, 'Bao Do'); return this; },
       textContent: async () => '  ' + labels.shift() + '  ',
     });
     office.call = async () => ({ lanes: { approval_pending: { rows: [{
       id: 42, name, month, state: 'approval_pending', employees: 3, net: 50155500,
       balance_ok: true, approval: { with: 'Bao Do', blocked: false },
     }] } } });
-    const page = { locator: target, getByText: target, getByRole: target };
-    const kit = { page, office, step: async title => cues.push(title), highlight: async () => {},
-      tap: async el => taps.push(el.selector), check: async (_, check) => assert.equal(await check(), true),
+    let navigation = false;
+    const page = { locator: target, getByText: target, getByRole: target,
+      evaluate: async fn => vm.runInNewContext(`(${fn})()`, { performance: { timeOrigin: 123 } }),
+      waitForFunction: async (fn, previous) => {
+        assert.equal(taps.length, 2);
+        for (const timeOrigin of [123, 456]) {
+          navigation = vm.runInNewContext(`(${fn})(previous)`, { previous, performance: { timeOrigin } });
+          assert.equal(navigation, timeOrigin === 456);
+        }
+      } };
+    const kit = { page, office, step: async title => cues.push(title), highlight: async (el, options) => {
+      if (el.selector.endsWith('.pbr-lh-t')) assert.match(options.pointAt.selector, /pbr-lh-n$/);
+      if (el.selector.endsWith('.pbr-pd')) assert.equal(options.text, true);
+      if (el.selector.endsWith('.pbr-sub')) assert.equal(options.text, 'count');
+      if (el.selector.endsWith('#0')) assert.match(options.also[0].selector, /\.f:not\(\.net\)#1$/);
+      if (el.selector.endsWith('.full')) assert.match(options.also[0].selector, /pbr-chk:not\(\.bad\)$/);
+      if (el.selector.endsWith('.who')) assert.ok(navigation && options.preoutline && options.text);
+    },
+      tap: async (el, options) => {
+        if (el.selector.endsWith('.pbr-nm')) assert.equal(options.text, true);
+        taps.push(el.selector);
+      }, check: async (_, check) => assert.equal(await check(), true),
       text: async ({ selector }) => {
         if (selector.endsWith('.v')) return amounts.shift();
         if (selector.endsWith('.full')) return '₫50.155.500 VND';
@@ -400,19 +600,20 @@ async function payrollLanguages() {
       },
     };
     await pay.run(kit);
-    for (const [step, label] of [[6, gross], [7, deductions], [8, net], [10, submit]]) {
+    for (const [step, label] of [[6, gross], [6, deductions], [7, net], [openWeeks ? 9 : 8, submit]]) {
       assert.ok(cues[step - 1][lang].includes(label));
     }
-    if (lang === 'en') assert.match(cues[6].id, /^Potongan /);
+    if (lang === 'en') assert.match(cues[5].id, /Gross dan Potongan/);
     assert.equal(taps.length, 2);
     assert.match(taps[1], /\.pf > button\.pbr-btn\.primary$/);
-    assert.equal(cues.length, 11);
+    assert.equal(cues.length, openWeeks ? 10 : 9);
+    assert.equal(cues[7].en.includes('open weeks'), openWeeks);
     assert.equal(labels.length + amounts.length, 0);
   }
 }
 
 async function hireConfirmation() {
-  const { verifyHire } = loadCase('office.add-an-employee');
+  const { run, verifyHire } = loadCase('office.add-an-employee');
   const notice = 'No welcome link: Linh has no sign-in yet. Once one is made in Access, these are waiting for them on My Payobook.';
   const legs = [{ key: 'asks', ok: true }, { key: 'invite', ok: false, message: notice }];
   const result = { employee_id: 11, contract_id: 42, result: { legs } };
@@ -431,6 +632,59 @@ async function hireConfirmation() {
   } };
   const check = (alerts = [notice]) => verifyHire(office, result, 'Linh Vu', 'Sales', alerts, en => en);
   assert.equal(await check(), true);
+  // Exercise the case as well as the saved records. Each action still gets
+  // its own caption and real target, even when two explanations are combined.
+  const cues = [], chapters = [], targets = [], reads = [];
+  const target = selector => ({
+    selector, locator: child => target(selector + ' ' + child), nth: i => target(selector + '#' + i),
+    filter() { return this; }, and() { return this; }, getByRole: (role, { name }) => target(role + ' ' + name),
+    getAttribute: async attr => { reads.push([selector, attr]); return 'true'; },
+    blur: async () => {}, waitFor: async () => {}, isEnabled: async () => true,
+    allInnerTexts: async () => [notice],
+  });
+  const mark = (el, { also = [] } = {}) => {
+    assert.equal(targets.length + 1, cues.length);
+    targets.push([el, ...also].map(item => item.selector));
+  };
+  let saved = false;
+  await run({
+    page: { locator: target, getByRole: target, getByText: target },
+    office: { ...office, labels: async (_, labels) => labels, settle: async () => {},
+      action: async (model, method, click) => {
+        assert.equal(model + '.' + method, 'pb.new.hire.send');
+        await click();
+        return { ...result, applied: true };
+      } },
+    step: async (title, { chapter }) => { cues.push(title); if (chapter) chapters.push(chapter); },
+    value: async ({ selector }) => {
+      reads.push([selector, 'value']);
+      return selector.endsWith('date_start') ? isoDate() : selector.endsWith('payroll_country') ? 'VN' : '';
+    },
+    text: async ({ selector }) => selector.includes('nh-send') ? 'Add Linh' :
+      selector.endsWith('h1') ? 'Linh Vu is added' : 'Sunrise monthly pay',
+    fill: el => mark(el), choose: el => mark(el), tap: mark, highlight: mark,
+    check: async (_, verify) => { saved = await verify(); return saved; },
+  }, { t: en => en });
+  assert.ok(saved);
+  assert.equal(cues.length, 13);
+  assert.equal(chapters.length, 5);
+  assert.deepEqual(reads.map(([selector]) => selector), ['#pbnh-f-date_start', '#pbnh-f-work_email',
+    '#pbnh-f-payroll_country', 'radio', 'radio Not yet', 'switch Prepare the contract letter']);
+  for (const i of [2, 6, 10]) assert.match(targets[i - 1][0], /pbgs-nav/);
+  assert.match(targets[8][0], /switch Prepare/);
+  assert.match(targets[8][1], /pbnh-row-t/);
+  assert.equal(targets[10].length, 2);
+  assert.match(targets[11][0], /nh-send/);
+  assert.match(targets[12][0], /h1$/);
+  assert.match(targets[12][1], /role="alert"/);
+  assert.match(cues[12].en, /without a sign-in/);
+  assert.match(cues[12].vi, /Quyền truy cập/);
+  assert.match(cues[12].id, /tanpa akun masuk/);
+  assert.ok(!cfg.brandWord.test(JSON.stringify([cues, chapters])));
+  for (const lang of Object.keys(cfg.langs)) {
+    const readingMs = cues.reduce((sum, title) => sum + Math.max(5000, minimumMs(title, lang)), 0);
+    assert.ok(readingMs <= 68000, lang + ' should leave time for typing, speech and screen changes');
+  }
   await assert.rejects(check([]), assert.AssertionError);
   await assert.rejects(check([notice, 'Extra warning']), assert.AssertionError);
   legs.push({ key: 'letter', ok: false, message: 'PDF failed' });
@@ -467,6 +721,9 @@ async function settling() {
     await office.settle(target);
     await office.settle(target);
     assert.equal(ms, before, 'unchanged hover and click need no further quiet periods');
+    await office.settle(target, { afterMove: true });
+    assert.ok(ms >= before + 250, 'allow for a hover animation that starts on the next frame');
+    before = ms;
     target.boundingBox = async () => ({ x: 30 });
     await office.settle(target);
     assert.ok(ms >= before + 250, 'the target moved');
@@ -524,16 +781,17 @@ function catalog() {
 }
 
 async function test() {
+  scrolling();
   await timing();
   await preferences();
   await overlays();
   await pointerSafety();
   await leaveLayout();
-  await payrollPointer();
+  await weeklyClose();
   await payrollLanguages();
   await hireConfirmation();
   await settling();
   catalog();
-  console.log('PASS desktop timing, practice scope, preferences, overlays, pointer, leave layout, hire checks, language recovery, settling and catalog');
+  console.log('PASS desktop timing and scrolling, practice scope, preferences, overlays, pointer, leave layout, weekly close, payroll reload, hire checks, language recovery, settling and catalog');
 }
 test().catch(error => { console.error(error); process.exitCode = 1; });

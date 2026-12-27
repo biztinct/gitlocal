@@ -1,6 +1,7 @@
 const assert = require('node:assert/strict');
 const { people, isoDate } = require('./common');
 const { words } = require('../office');
+const { revealTarget } = require('../office-cue');
 
 const meta = {
   key: 'office.approve-leave', group: 'Back office', set: 5, role: 'office', shape: 'wide',
@@ -57,7 +58,7 @@ async function prepareQueue(office) {
     await queue.locator('button.pbf-toggle[aria-expanded="false"]').waitFor();
   }
   const measure = async () => {
-    await row.evaluate(el => el.scrollIntoView({ block: 'center', behavior: 'instant' }));
+    await row.evaluate(revealTarget);
     await office.settle(row);
     return row.evaluate(measureCard);
   };
@@ -77,8 +78,6 @@ async function run(kit, { t }) {
   const say = (en, vi, id, chapter) => kit.step(words(en, vi, id), { chapter });
   const queue = page.locator('[data-coach="wf-leave-queue"]');
   const row = requestCard(queue, page);
-  // Keep the pointer beside the text so it cannot cover a date or amount.
-  const showDetail = target => kit.highlight(target, 900, { pointAt: row.locator('.av') });
   const readable = async where => {
     const { width, problems } = await row.evaluate(measureCard);
     return kit.check(`Readable leave card at ${where} (${width.toFixed(1)} px)`, async () => {
@@ -102,14 +101,14 @@ async function run(kit, { t }) {
   await say('Check the name first. This request is from Lan Nguyen.',
     'Kiểm tra tên trước. Đây là đơn của Lan Nguyen.',
     'Periksa namanya dulu. Pengajuan ini dari Lan Nguyen.');
-  await showDetail(row.locator('.nm'));
+  await kit.highlight(row.locator('.nm'));
 
   await say('Read the status beside the dates. This request is waiting for approval.',
     'Xem trạng thái cạnh ngày nghỉ. Đơn này Đang chờ duyệt.',
     'Lihat status di samping tanggal. Pengajuan ini Menunggu persetujuan.');
   const state = row.locator('.st');
   assert.equal(await kit.text(state), t('Waiting for approval', 'Đang chờ duyệt', 'Menunggu persetujuan'));
-  await showDetail(state);
+  await kit.highlight(state);
 
   await say('Check the type of leave. Lan has asked for sick leave.',
     'Kiểm tra loại nghỉ. Lan xin Nghỉ ốm.',
@@ -117,45 +116,39 @@ async function run(kit, { t }) {
     words('Check the dates', 'Kiểm tra ngày nghỉ', 'Periksa tanggal'));
   const type = row.locator('.tchip');
   assert.equal(await kit.text(type), t('Sick leave', 'Nghỉ ốm', 'Cuti sakit'));
-  await showDetail(type);
+  await kit.highlight(type);
 
   await say('Compare the first and last dates. Here they are the same day next month.',
     'So sánh ngày bắt đầu và ngày kết thúc. Cả hai đều là cùng một ngày vào tháng sau.',
     'Bandingkan tanggal awal dan akhir. Keduanya jatuh pada hari yang sama bulan depan.');
   const dates = row.locator('.r2 .span');
   assert.equal(await kit.text(dates), date + ' → ' + date);
-  await showDetail(dates);
+  await kit.highlight(dates);
   if (!await readable('dates')) return;
 
   await say('Check how much time Lan wants to take. This is one full day.',
     'Kiểm tra thời gian Lan xin nghỉ. Ở đây là một ngày trọn vẹn.',
     'Periksa lama cuti yang diminta Lan. Di sini satu hari penuh.');
   assert.match(await kit.text(row.locator('.dur')), /^1\s*[dhn]$/);
-  await showDetail(row.locator('.dur'));
+  await kit.highlight(row.locator('.dur'));
 
   await say('Compare the days left now with the days Lan would have after this request.',
     'So sánh số ngày còn lại hiện tại với số ngày Lan sẽ còn sau đơn này.',
     'Bandingkan sisa cuti sekarang dengan sisa cuti Lan setelah pengajuan ini.',
     words('Check the balance and team', 'Xem số ngày còn lại và nhóm', 'Periksa sisa cuti dan tim'));
-  await showDetail(row.locator('.ctx .cx.ok'));
+  await kit.highlight(row.locator('.ctx .cx.ok'));
   if (!await readable('balance')) return;
 
   await say('Check if anyone else on Lan’s team will be away that day.',
     'Xem hôm đó còn ai trong nhóm của Lan nghỉ hay không.',
     'Periksa apakah ada anggota tim Lan yang juga cuti hari itu.');
-  await showDetail(row.locator('.ctx .cx:has(> span)'));
-
-  await say('Use the buttons on this request to decide for Lan alone.',
-    'Dùng các nút trên đơn này để chỉ xử lý đơn của Lan.',
-    'Gunakan tombol di pengajuan ini untuk memutuskan hanya pengajuan Lan.',
-    words('Approve the day off', 'Duyệt ngày nghỉ', 'Setujui cuti'));
-  await kit.highlight(row.locator('.acts'));
+  await kit.highlight(row.locator('.ctx .cx:has(> span)'));
 
   const approve = row.locator('.acts > button.primary');
-  const tick = await office.labels(approve, words('Approve', 'Phê duyệt', 'Setujui'), 'title');
-  await say(`If the day off is fine, click the tick marked ${tick.en}.`,
-    `Nếu đồng ý cho nghỉ, bấm dấu tích ${tick.vi}.`,
-    `Jika Anda menyetujui cutinya, klik tanda centang ${tick.id}.`);
+  await say('To approve only Lan’s request, click the green tick on her row.',
+    'Để chỉ duyệt đơn của Lan, bấm dấu tích màu xanh lá ở dòng của Lan.',
+    'Untuk menyetujui cuti Lan saja, klik tanda centang hijau di baris Lan.',
+    words('Approve the day off', 'Duyệt ngày nghỉ', 'Setujui cuti'));
   if (!await readable('Approve')) return;
   const reply = await office.action('pb.timeoff', 'act', () => kit.tap(approve));
   assert.equal(reply.state, 'validate');

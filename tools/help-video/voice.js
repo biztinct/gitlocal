@@ -10,7 +10,7 @@ let missingSay = false;
 function overruns(chapters, lengthsMs, seconds) {
   const late = [];
   for (const [i, chapter] of chapters.entries()) {
-    const end = chapters[i + 1]?.start ?? seconds;
+    const end = Math.min(chapter.end ?? Infinity, chapters[i + 1]?.start ?? seconds);
     const slot = Math.round(end * 1000) - Math.round(chapter.start * 1000);
     const over = lengthsMs[i] - slot;
     if (over > 150) {

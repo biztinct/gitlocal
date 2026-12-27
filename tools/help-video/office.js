@@ -1,4 +1,5 @@
 const cfg = require('./config');
+const { revealTarget } = require('./office-cue');
 
 // CoachHost checks the current screen after each screen change, including
 // the sign-in redirect and hub entry before a tab publishes its place.
@@ -186,7 +187,7 @@ class Office {
       await this.page.locator('[data-coach="wf-tabs"] button[aria-current="page"]').waitFor();
     }
     await this.page.evaluate(() => document.fonts.ready.then(() => true));
-    await first.scrollIntoViewIfNeeded();
+    await first.evaluate(revealTarget);
     await this.settle(first);
     await this.meta.prepare?.(this);
     await this.checkOverlays('first screen');
@@ -197,7 +198,7 @@ class Office {
   async labels(locator, translations, attribute) {
     await locator.waitFor({ state: 'visible' });
     const raw = attribute ? await locator.getAttribute(attribute) : await locator.textContent();
-    const label = raw?.replace(/\s+/g, ' ').trim();
+    const label = raw?.replaceAll('&amp;', '&').replace(/\s+/g, ' ').trim();
     if (!label) throw new Error(`Missing office label on ${locator}`);
     return { ...translations, [this.lang]: label };
   }
@@ -216,9 +217,10 @@ class Office {
 
   // Recheck the live box and loading state after hover and before a click.
   // Carry the quiet interval forward only for the same unchanged control.
-  async settle(target) {
+  async settle(target, { afterMove = false } = {}) {
     const deadline = Date.now() + 20000;
-    const last = this.lastSettled;
+    // The first frame of a hover animation can still have the old box.
+    const last = afterMove ? null : this.lastSettled;
     this.lastSettled = null;
     let previous = last?.target === target ? last.position : null;
     let since = last?.since;
@@ -268,14 +270,32 @@ function officePointer(el, start) {
     }
   }
   const box = el.getBoundingClientRect();
-  const x = Math.round(start?.x ?? (box.left + box.right) / 2);
-  const y = Math.round(start?.y ?? (box.top + box.bottom) / 2);
+  const area = start?.box || box;
+  const x = Math.round(start?.x ?? (area.left + area.right) / 2);
+  const y = Math.round(start?.y ?? (area.top + area.bottom) / 2);
   const clear = p => p.x >= pad && p.x <= innerWidth - pad &&
     p.y >= pad && p.y <= innerHeight - pad && !blocks.some(r =>
       p.x > r.left && p.x < r.right && p.y > r.top && p.y < r.bottom);
   // Prefer a clear part of the target. A fully dotted heading can still
   // be outlined with the dot just outside it. Never click its neighbour.
-  const onTarget = p => el.contains(document.elementFromPoint(p.x, p.y));
+  if (start?.beside) {
+    const gap = pad + 7;
+    const left = Math.floor(area.left - gap), right = Math.ceil(area.right + gap);
+    const top = Math.floor(area.top - gap), bottom = Math.ceil(area.bottom + gap);
+    const nearby = [{ x: left, y }, { x: right, y }, { x, y: bottom }, { x, y: top },
+      { x: left, y: bottom }, { x: right, y: bottom }, { x: left, y: top }, { x: right, y: top }];
+    const empty = p => {
+      const hit = document.elementFromPoint(p.x, p.y);
+      return !hit?.closest?.('img, svg, input, select, button, a') &&
+        !Array.from(hit?.childNodes || []).some(n => n.nodeType === 3 && n.data.trim());
+    };
+    const point = nearby.find(p => clear(p) && empty(p)) ||
+      nearby.find(p => clear(p) && !document.elementFromPoint(p.x, p.y)?.closest?.('img.av'));
+    if (!point) throw new Error('No clear place beside the explanation');
+    return { point, blocks, width: innerWidth, height: innerHeight };
+  }
+  const onTarget = p => p.x >= area.left && p.x < area.right && p.y >= area.top && p.y < area.bottom &&
+    el.contains(document.elementFromPoint(p.x, p.y));
   let point = { x, y };
   let hit = clear(point) && onTarget(point);
   if (!hit) {

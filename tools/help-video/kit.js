@@ -7,6 +7,7 @@ const cfg = require('./config');
 const { Office, officeStorage, installOfficeHelpers, officePointer, pointerRoute } = require('./office');
 const { pw } = require('./cases/common');
 const { minimumMs, vtt } = require('./captions');
+const { wideCue } = require('./office-cue');
 const { Narration } = require('./voice');
 
 function desktopPointer() {
@@ -205,25 +206,20 @@ class Kit {
     if (this._guard(label + ' captions', JSON.stringify(title))) {
       throw new Error(`Cannot speak or display a forbidden brand in ${label}`);
     }
-    // Wide cases can prepare the next voice clip during the previous
-    // caption's remaining reading time. Keep each actual cue boundary.
-    const measure = () => this.narration.measure(title[this.lang]);
-    const [now, spokenMs] = this.wide
-      ? await Promise.all([this.endStep().then(() => Date.now()), measure()])
-      : [signIn ? this.started : Date.now(), await measure()];
-    const minimum = minimumMs(title, this.lang, spokenMs);
-    const start = this.wide && !this.cues.length ? 0 : (now - this.started) / 1000;
-    this.cues.push({ start, title });
-    if (!this.wide) this.chapters.push({ start, title });
-    else if (chapter) {
-      if (this._guard(label + ' chapter', JSON.stringify(chapter))) throw new Error('Unexpected chapter branding');
-      this.chapters.push({ start, title: chapter });
-    }
-    this.until = now + (this.wide ? Math.max(5500, minimum) : minimum);
     if (this.wide) {
-      await Promise.all([this.office.checkOverlays(label), this.brandCheck(label), this._screenLanguage()]);
+      if (this.pendingCue) throw new Error('The previous caption has no target');
+      if (chapter && this._guard(label + ' chapter', JSON.stringify(chapter))) throw new Error('Unexpected chapter branding');
+      // The target may still need scrolling or a new document. Start the
+      // caption clock only when the case identifies that settled target.
+      this.pendingCue = { title, chapter, label };
       return;
     }
+    const now = signIn ? this.started : Date.now();
+    const spokenMs = await this.narration.measure(title[this.lang]);
+    const start = (now - this.started) / 1000;
+    this.cues.push({ start, title });
+    this.chapters.push({ start, title });
+    this.until = now + minimumMs(title, this.lang, spokenMs);
     await this.brandCheck(label);
     // The plain sign-in page need not have the language of the employee pages.
     if (!signIn) await this._screenLanguage();
@@ -254,17 +250,16 @@ class Kit {
     return plan.position;
   }
 
-  async highlight(locator, ms = 900, { markTap = false, pointAt = locator } = {}) {
+  async highlight(locator, durationOrOptions, { markTap = false } = {}) {
+    if (this.wide) return wideCue(this, locator, durationOrOptions);
+    const ms = durationOrOptions ?? 900;
     await locator.waitFor({ state: 'visible' });
     await locator.evaluate(el => el.scrollIntoView({ block: 'center', inline: 'nearest', behavior: 'instant' }));
-    // A dotted heading can be outlined while the pointer rests beside it.
-    const box = this.wide ? await this.office.settle(pointAt) : await locator.boundingBox();
+    const box = await locator.boundingBox();
     if (!box) throw new Error(`Expected visible ${locator}, saw no bounding box`);
     const point = { x: box.x + box.width / 2, y: box.y + box.height / 2 };
-    if (this.wide) await this.moveOfficePointer(pointAt);
-    else if (!this.profile.isMobile) await this.page.mouse.move(point.x, point.y, { steps: 12 });
-    if (this.wide) await this.office.settle(locator);
-    await locator.evaluate(async (el, { duration, markTap, wide }) => {
+    if (!this.profile.isMobile) await this.page.mouse.move(point.x, point.y, { steps: 12 });
+    await locator.evaluate(async (el, { duration, markTap }) => {
       let ring;
       if (markTap) {
         // Give transient notices time to move away before the visible countdown.
@@ -282,15 +277,13 @@ class Kit {
           center = visibleBox();
         }
         if (!center) throw new Error('Expected a fully visible tap target, but it is clipped or covered');
-        if (!wide) {
-          ring = document.createElement('div');
-          ring.style.cssText = 'position:fixed;pointer-events:none;z-index:2147483647;width:32px;height:32px;' +
-            'border-radius:50%;border:3px solid #E8590C;box-sizing:border-box;margin:-16px';
-          ring.style.left = center.x + 'px';
-          ring.style.top = center.y + 'px';
-          document.body.appendChild(ring);
-          ring.animate([{ transform: 'scale(.6)' }, { transform: 'scale(1)' }], 200);
-        }
+        ring = document.createElement('div');
+        ring.style.cssText = 'position:fixed;pointer-events:none;z-index:2147483647;width:32px;height:32px;' +
+          'border-radius:50%;border:3px solid #E8590C;box-sizing:border-box;margin:-16px';
+        ring.style.left = center.x + 'px';
+        ring.style.top = center.y + 'px';
+        document.body.appendChild(ring);
+        ring.animate([{ transform: 'scale(.6)' }, { transform: 'scale(1)' }], 200);
       }
       const outline = { outline: '3px solid #E8590C', outlineOffset: '2px' };
       try {
@@ -298,28 +291,18 @@ class Kit {
       } finally {
         ring?.remove();
       }
-    }, { duration: ms, markTap, wide: this.wide });
+    }, { duration: ms, markTap });
     return point;
   }
 
   scrollTo(locator) { return this.highlight(locator); }
 
-  async tap(locator) {
-    await this.highlight(locator, this.wide ? 900 : 1100, { markTap: true });
-    if (this.wide) {
-      await this.office.settle(locator);
-      await this.office.checkOverlays('before click');
-      if (!await locator.isEnabled()) throw new Error(`Disabled office control: ${locator}`);
-      // Recheck after the outline. A default click would move the pointer
-      // back to the centre, which can now be a nested help icon.
-      const position = await this.moveOfficePointer(locator);
-      if (position) await locator.click({ position });
-      else if (await locator.evaluate(el => el.matches('input, textarea, select'))) await locator.focus();
-      else await locator.press('Enter');
-    } else if (this.profile.hasTouch) await locator.tap();
+  async tap(locator, options = {}) {
+    if (this.wide) return wideCue(this, locator, { ...options, action: 'click' });
+    await this.highlight(locator, 1100, { markTap: true });
+    if (this.profile.hasTouch) await locator.tap();
     else await locator.click();
-    // Wide actions wait for the next control, state or server response.
-    if (!this.wide) await this.hold(500);
+    await this.hold(500);
   }
 
   async fill(locator, text) {
@@ -329,11 +312,8 @@ class Kit {
   }
 
   async choose(locator, label) {
-    await this.highlight(locator, 900, { markTap: this.wide });
-    if (this.wide) {
-      await this.office.settle(locator);
-      await this.page.evaluate(() => dispatchEvent(new Event('hv-selection')));
-    }
+    if (this.wide) await wideCue(this, locator, { action: 'select' });
+    else await this.highlight(locator);
     await locator.selectOption({ label });
     if (this.wide) await this.office.settle(locator);
   }
@@ -402,8 +382,12 @@ class Kit {
       if (this.frameError) throw this.frameError;
       const { lang, checks, brandHits, chapters, outDir } = this;
       const key = this.meta.key;
-      const hasCaseCheck = checks.some(check => check.ok === true);
+      const hasCaseCheck = checks.some(check => !check.cue && check.ok === true);
       if (this.wide) {
+        await this.check('Every office caption has a checked target', async () =>
+          !this.pendingCue && this.cues.length > 0 && this.cues.every((cue, i) =>
+            checks.some(c => c.cue === i + 1 && c.ok) && cue.end > cue.start &&
+            cue.end <= (this.cues[i + 1]?.start ?? seconds)));
         await this.check('Office duration and chapters', async () =>
           seconds >= 60 && seconds <= 120 && chapters.length >= 3 && chapters.length <= 6);
         await this.check('No transient branding', async () => this.page.evaluate(() => window.hvBrandHit === false));
