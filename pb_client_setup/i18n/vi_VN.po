@@ -1630,7 +1630,7 @@ msgstr "Ai cần duyệt thông tin cá nhân do chính nhân viên sửa?"
 #. module: pb_client_setup
 #: model:pb.cs.question,name:pb_client_setup.q_ap_53
 msgid "Who should sign off on a change to a pay scheme?"
-msgstr "Ai cần duyệt việc thay đổi cách tính lương?"
+msgstr "Ai cần duyệt việc thay đổi chế độ lương?"
 
 #. module: pb_client_setup
 #: model:pb.cs.question,name:pb_client_setup.q_ap_06
@@ -1700,7 +1700,7 @@ msgstr "Ai cần duyệt bảng giờ làm hằng tuần?"
 #. module: pb_client_setup
 #: model:pb.cs.question,name:pb_client_setup.q_ap_54
 msgid "Who should sign off on assigning people to pay schemes?"
-msgstr "Ai cần duyệt việc chọn cách tính lương cho từng nhân viên?"
+msgstr "Ai cần duyệt việc chọn chế độ lương cho từng nhân viên?"
 
 #. module: pb_client_setup
 #: model:pb.cs.question,name:pb_client_setup.q_ap_09
@@ -4137,8 +4137,7 @@ msgstr ""
 #. module: pb_client_setup
 #: model:pb.cs.question,name:pb_client_setup.q_ar_05
 msgid "Which route applies to each pay scheme, company or division?"
-msgstr ""
-"Từng cách tính lương, công ty hoặc bộ phận cần theo trình tự duyệt nào?"
+msgstr "Từng chế độ lương, công ty hoặc bộ phận cần theo trình tự duyệt nào?"
 
 #. module: pb_client_setup
 #: model:pb.cs.question,name:pb_client_setup.q_ar_02
@@ -4980,9 +4979,7 @@ msgstr ""
 msgid ""
 "HR moves a new group of hourly workers onto the weekly scheme. Payroll "
 "verifies the staff list and approves the start date."
-msgstr ""
-"Nhân sự chuyển một nhóm nhân viên tính lương theo giờ sang cách trả lương "
-"hằng tuần. Bộ phận tiền lương kiểm tra danh sách và duyệt ngày bắt đầu."
+msgstr "Nhân sự chuyển một nhóm nhân viên tính lương theo giờ sang chế độ lương hằng tuần. Bộ phận tiền lương kiểm tra danh sách và duyệt ngày bắt đầu."
 
 #. module: pb_client_setup
 #: model:pb.cs.question,example:pb_client_setup.q_ap_52
@@ -5096,9 +5093,7 @@ msgstr ""
 msgid ""
 "The payroll lead proposes a new shift allowance formula. Finance checks "
 "trial payslips before the HR director approves the scheme change."
-msgstr ""
-"Trưởng nhóm tiền lương đề xuất công thức phụ cấp ca mới. Tài chính kiểm tra "
-"phiếu lương thử trước khi giám đốc nhân sự duyệt sửa cách tính."
+msgstr "Trưởng nhóm tiền lương đề xuất công thức phụ cấp ca mới. Tài chính kiểm tra phiếu lương thử trước khi giám đốc nhân sự duyệt thay đổi chế độ lương."
 
 #. module: pb_client_setup
 #: model:pb.cs.question,example:pb_client_setup.q_ap_55
@@ -5123,9 +5118,7 @@ msgstr ""
 msgid ""
 "This decision chooses which existing pay rules a person follows. Say who "
 "checks the people, the scheme and the date of the move."
-msgstr ""
-"Quyết định này chọn quy định lương hiện có để áp dụng cho một người. Ai kiểm"
-" tra danh sách, cách tính và ngày chuyển?"
+msgstr "Quyết định này chọn quy định lương hiện có để áp dụng cho một người. Ai kiểm tra danh sách, chế độ lương và ngày chuyển?"
 
 #. module: pb_client_setup
 #: model:pb.cs.question,detail:pb_client_setup.q_ap_51
@@ -7283,7 +7276,7 @@ msgstr ""
 #. odoo-python
 #: code:addons/pb_client_setup/models/setting_adapters.py:0
 msgid "Choose a single draft pay scheme in Payroll first."
-msgstr "Trước tiên, chọn một phương án trả lương nháp trong phần Tiền lương."
+msgstr "Trước tiên, chọn một bản nháp chế độ lương trong phần Tiền lương."
 
 #. module: pb_client_setup
 #. odoo-python
@@ -9997,9 +9990,7 @@ msgstr ""
 msgid ""
 "A pay scheme is a set of rules for working out pay. List groups whose pay "
 "dates, calculations or benefits differ."
-msgstr ""
-"Nhóm những người có cùng cách tính lương. Nêu nơi làm việc, loại tiền và "
-"ngày bắt đầu của mỗi nhóm."
+msgstr "Chế độ lương là tập hợp các quy tắc tính lương. Hãy liệt kê các nhóm có ngày trả lương, cách tính lương hoặc phúc lợi khác nhau."
 
 #. module: pb_client_setup
 #: model:pb.cs.question,answer_hint:pb_client_setup.q_py_01
@@ -14306,7 +14297,7 @@ msgstr ""
 #. module: pb_client_setup
 #: model:pb.cs.question,name:pb_client_setup.q_op_21
 msgid "Which trial payslips should be used to confirm a scheme?"
-msgstr "Dùng phiếu lương thử nào để xác nhận chế độ?"
+msgstr "Dùng phiếu lương thử nào để xác nhận chế độ lương?"
 
 #. module: pb_client_setup
 #: model:pb.cs.question,example:pb_client_setup.q_op_21
@@ -16874,17 +16865,13 @@ msgstr "Số phút đi muộn không được trả lương."
 msgid ""
 "There is more than one draft pay scheme. Keep just one draft in Set up pay "
 "first."
-msgstr ""
-"Có nhiều hơn một bản nháp phương án lương. Trước tiên chỉ giữ lại một bản "
-"nháp trong Thiết lập lương."
+msgstr "Có nhiều hơn một bản nháp chế độ lương. Trước tiên chỉ giữ lại một bản nháp trong Thiết lập lương."
 
 #. module: pb_client_setup
 #. odoo-python
 #: code:addons/pb_client_setup/models/packs.py:0
 msgid "There is no draft pay scheme. Start one in Set up pay first."
-msgstr ""
-"Chưa có bản nháp phương án lương. Trước tiên hãy tạo một bản trong Thiết lập"
-" lương."
+msgstr "Chưa có bản nháp chế độ lương. Trước tiên hãy tạo một bản trong Thiết lập lương."
 
 #. module: pb_client_setup
 #. odoo-javascript
@@ -16948,9 +16935,7 @@ msgstr "Mục này cần người xem xét"
 msgid ""
 "This scheme already has payslips. Choose a draft without payslips in Set up "
 "pay."
-msgstr ""
-"Phương án này đã có phiếu lương. Chọn bản nháp chưa có phiếu lương trong "
-"Thiết lập lương."
+msgstr "Chế độ lương này đã có phiếu lương. Chọn bản nháp chưa có phiếu lương trong Thiết lập lương."
 
 #. module: pb_client_setup
 #. odoo-javascript
@@ -17421,19 +17406,19 @@ msgstr "%(reason)s Mở %(title)s để khắc phục."
 #. odoo-python
 #: code:addons/pb_client_setup/models/packs.py:0
 msgid "There is no draft pay scheme."
-msgstr "Chưa có bảng lương nháp."
+msgstr "Chưa có bản nháp chế độ lương."
 
 #. module: pb_client_setup
 #. odoo-python
 #: code:addons/pb_client_setup/models/packs.py:0
 msgid "There is more than one draft pay scheme. Keep just one draft."
-msgstr "Có nhiều hơn một bảng lương nháp. Chỉ giữ lại một bản nháp."
+msgstr "Có nhiều hơn một bản nháp chế độ lương. Chỉ giữ lại một bản nháp."
 
 #. module: pb_client_setup
 #. odoo-python
 #: code:addons/pb_client_setup/models/packs.py:0
 msgid "This scheme already has payslips. Choose a draft without payslips."
-msgstr "Bảng lương này đã có phiếu lương. Chọn bản nháp chưa có phiếu lương."
+msgstr "Chế độ lương này đã có phiếu lương. Chọn bản nháp chưa có phiếu lương."
 
 #. module: pb_client_setup
 #. odoo-python
@@ -17558,7 +17543,7 @@ msgstr "Chúng tôi sẽ hỏi câu này sau khi bạn bắt đầu thiết lậ
 #. odoo-python
 #: code:addons/pb_client_setup/models/packs.py:0
 msgid "Not asked yet: there is no draft pay scheme."
-msgstr "Chưa hỏi vì chưa có bản nháp phương án trả lương."
+msgstr "Chưa hỏi vì chưa có bản nháp chế độ lương."
 
 #. module: pb_client_setup
 #. odoo-python
@@ -25154,7 +25139,7 @@ msgstr "Chúng tôi sẽ hỏi khi có chế độ lương dùng đơn của nh�
 #. odoo-python
 #: code:addons/pb_client_setup/models/pay_rows.py:0
 msgid "We left out %(names)s because these schemes do not use staff requests to work out pay."
-msgstr "Chúng tôi đã bỏ qua %(names)s vì các chế độ này không dùng đơn của nhân viên để tính lương."
+msgstr "Chúng tôi đã bỏ qua %(names)s vì các chế độ lương này không dùng đơn của nhân viên để tính lương."
 
 #. module: pb_client_setup
 #. odoo-python
@@ -25233,7 +25218,7 @@ msgstr "%(count)s tháng"
 #. odoo-python
 #: code:addons/pb_client_setup/models/review.py:0
 msgid "%(count)s pay schemes"
-msgstr "%(count)s phương án trả lương"
+msgstr "%(count)s chế độ lương"
 
 #. module: pb_client_setup
 #. odoo-javascript
@@ -25348,3 +25333,21 @@ msgstr "Mở chế độ lương, sau đó mở thẻ Sức khoẻ."
 #: code:addons/pb_client_setup/static/src/plan.xml:0
 msgid "Open Set up pay"
 msgstr "Mở Thiết lập lương"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/pay_rows.py:0
+msgid "These dates started from the payday rule of %(scheme)s."
+msgstr "Các ngày này ban đầu được tính theo quy tắc trả lương của %(scheme)s."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/pay_rows.py:0
+msgid "1 month was changed by hand."
+msgstr "Đã chỉnh sửa thủ công 1 tháng."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/pay_rows.py:0
+msgid "%(count)s months were changed by hand."
+msgstr "Đã chỉnh sửa thủ công %(count)s tháng."

@@ -592,7 +592,7 @@ class Review(models.Model):
                                                self.env._('%(count)s pay schemes', count=count))
                 if adapter.name == 'pay_month_dates' and include_undo:
                     presenter = adapter_for(plan.env, q)
-                    source = presenter.payday_source(plan.company_id, payload.get('scheme_id'))
+                    source = presenter.payday_source(plan.company_id, payload.get('scheme_id'), payload['rows'])
                     if source:
                         review['payday_note'] = source['note']
             if submitted:
@@ -1043,7 +1043,7 @@ class Review(models.Model):
         protected = {}
         if (isinstance(pack, PayMonthDates) and saved and snapshot.get('value')
                 and not pack.undo_blocked(company, saved)):
-            pack._calendar(company).browse(records or []).exists().lock_for_update()
+            pack._calendar(company).browse(records or []).exists()._lock_months()
             saved, records, snapshot, protected = pack.undo_scope(company, saved, records, snapshot)
             if not records and protected:
                 raise UserError(pack.month_messages(protected, saved=True))

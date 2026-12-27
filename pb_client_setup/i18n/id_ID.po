@@ -25676,3 +25676,21 @@ msgstr "Buka skema penggajian, lalu buka tab Health (Kesehatan)."
 #: code:addons/pb_client_setup/static/src/plan.xml:0
 msgid "Open Set up pay"
 msgstr "Buka Pengaturan gaji"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/pay_rows.py:0
+msgid "These dates started from the payday rule of %(scheme)s."
+msgstr "Tanggal ini awalnya mengikuti aturan hari gajian untuk %(scheme)s."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/pay_rows.py:0
+msgid "1 month was changed by hand."
+msgstr "1 bulan diubah secara manual."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/pay_rows.py:0
+msgid "%(count)s months were changed by hand."
+msgstr "%(count)s bulan diubah secara manual."

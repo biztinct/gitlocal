@@ -6,7 +6,7 @@ from pathlib import Path
 from unittest.mock import patch
 
 from odoo import Command, fields
-from odoo.exceptions import AccessError, UserError
+from odoo.exceptions import AccessError, LockError, UserError
 from odoo.tests import TransactionCase, tagged
 
 from .test_time_packs import TimePackCase
@@ -618,6 +618,9 @@ class TestPayPacks(TimePackCase, TransactionCase):
         answer = self.submit(pack, dict(scheme_id=scheme.id, rows=rows))
         self.assertTrue(self.change(answer)['can_undo'])
         first, second = pack.target_ids(self.company, answer.value)
+        with patch.object(type(pack._calendar(self.company)), 'lock_for_update', side_effect=LockError('Busy')):
+            with self.assertRaisesRegex(UserError, 'Someone else is changing this month'):
+                self.change(answer, 'undo')
         service.save_month(second, dict(notes='Keep this new information'))
         row = next(r for r in self.service.review_settings()['rows'] if r['id'] == answer.id)
         self.assertTrue(row['can_undo'])
@@ -962,9 +965,21 @@ class TestPayPacks(TimePackCase, TransactionCase):
         source = pack.client_steps(value)[-1]['choices']['paydaySource']
         self.assertEqual(source['question'], answer.question_id.id)
         self.assertIn(second.config_id.name, source['note'])
-        dates = self.submit(pack, value)
+        self.assertIn('These dates follow', source['note'])
+        march, april = value['rows']
+        reminders = dict(april, reminder_offset_days='7,3')
+        self.assertEqual(pack.payday_source(self.company, second.config_id.id,
+                                            [march, reminders])['note'], source['note'])
+        edited = dict(march, cutoff_date='2027-03-10', pay_date='2027-03-16')
+        changed = dict(value, rows=[edited, reminders])
+        note = pack.client_steps(changed)[-1]['choices']['paydaySource']['note']
+        self.assertIn('These dates started from the payday rule of ' + second.config_id.name, note)
+        self.assertIn('1 month was changed by hand.', note)
+        self.assertIn('2 months were changed by hand.', pack.payday_source(
+            self.company, second.config_id.id, [edited, dict(april, cutoff_date='2027-04-10')])['note'])
+        dates = self.submit(pack, changed)
         review = next(row for row in self.service.review_settings()['rows'] if row['id'] == dates.id)
-        self.assertEqual(review['payday_note'], source['note'])
+        self.assertEqual(review['payday_note'], note)
         self.assertEqual(review['short_summary'], '2 months')
         service = pack.service(self.company)
         ident = service.build_year(20, 25, '2027-03-01', months=1)['ids'][0]

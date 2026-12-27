@@ -100,3 +100,9 @@ msgstr "— tidak dipakai —"
 #: code:addons/pb_blueprint/static/src/js/blueprint.js:0
 msgid "Ask a payroll configuration manager to give you access to Set up pay."
 msgstr "Minta pengelola konfigurasi penggajian untuk memberi Anda akses ke Pengaturan gaji."
+
+#. module: pb_blueprint
+#. odoo-python
+#: code:addons/pb_blueprint/models/blueprint.py:0
+msgid "This setup belongs to another company. Ask someone with access to %s to open it."
+msgstr "Pengaturan ini milik perusahaan lain. Minta seseorang yang memiliki akses ke %s untuk membukanya."

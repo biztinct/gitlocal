@@ -504,7 +504,7 @@ class PayMonthDates(PayTable):
         return self.env['pb.formula.blueprint'].search([
             ('config_id', '=', scheme.id), ('company_id', '=', company.id)], limit=1)
 
-    def payday_source(self, company, selected):
+    def payday_source(self, company, selected, rows=None):
         if not selected or not self._available():
             return None
         schemes = self._schemes(company)
@@ -512,10 +512,33 @@ class PayMonthDates(PayTable):
         if not scheme:
             return None
         answer = self._answers(company).get('PY-02')
-        if answer and self._uses_answer(company, answer, answer.question_id._pack(),
-                                        self._blueprint(company, scheme), len(schemes) > 1):
+        blueprint = self._blueprint(company, scheme)
+        if answer and self._uses_answer(company, answer, answer.question_id._pack(), blueprint, len(schemes) > 1):
             return None
-        return dict(note=_('These dates follow the payday rule of %(scheme)s.', scheme=scheme.name),
+        changed = 0
+        if rows:
+            if (not isinstance(rows, list) or len(rows) > 24 or any(
+                    not isinstance(row, dict) or not self._valid_month(row.get('month')) for row in rows)):
+                return None
+            # Compare only the months in this answer, including gaps. Reminder
+            # offsets are independent of the scheme's closing and payment dates.
+            studio = self.env['pb.blueprint.studio'].with_context(allowed_company_ids=company.ids)
+            try:
+                prefs = self._rules(company, scheme, studio, blueprint)
+                suggested = self._suggested_rows(company, scheme, studio, blueprint, prefs,
+                                                 [row['month'] for row in rows])
+            except UserError:
+                # An old answer can outlive the working calendar that supplied it.
+                return None
+            changed = sum(any(row.get(field) != proposal[field] for field in ('cutoff_date', 'pay_date'))
+                          for row, proposal in zip(rows, suggested, strict=True))
+        if changed:
+            note = _('These dates started from the payday rule of %(scheme)s.', scheme=scheme.name)
+            note += ' ' + (_('1 month was changed by hand.') if changed == 1 else
+                           _('%(count)s months were changed by hand.', count=changed))
+        else:
+            note = _('These dates follow the payday rule of %(scheme)s.', scheme=scheme.name)
+        return dict(note=note,
                     other=_('This answer is not used for these dates.'),
                     question=answer.question_id.id if answer else False)
 
@@ -549,6 +572,11 @@ class PayMonthDates(PayTable):
         if not 2000 <= first.year <= 2200 or (first + relativedelta(months=count - 1)).year > 2200:
             raise _box_error('month', _('Choose a month from 2000 to 2200.'))
         keys = [str(first + relativedelta(months=i)) for i in range(count)]
+        rows = self._suggested_rows(company, scheme, studio, blueprint, prefs, keys)
+        # A sparse working week can move a date outside the supported range.
+        return self.clean(dict(scheme_id=scheme.id, rows=rows))['rows']
+
+    def _suggested_rows(self, company, scheme, studio, blueprint, prefs, keys):
         existing = self._months(company, keys)
         rows = []
         for key in keys:
@@ -562,8 +590,7 @@ class PayMonthDates(PayTable):
                 raise _box_error('rows', _('Check the working days in the company calendar.'))
             rows.append(dict(month=key, cutoff_date=preview['cutoff']['date'], pay_date=preview['date'],
                              reminder_offset_days=self._row(key, cal).get('reminder_offset_days') or '5,2,0'))
-        # A sparse working week can move a date outside the supported range.
-        return self.clean(dict(scheme_id=scheme.id, rows=rows))['rows']
+        return rows
 
     def choices(self, company):
         return dict(schemes=[self._scheme_info(s) for s in self._schemes(company)])
@@ -590,13 +617,11 @@ class PayMonthDates(PayTable):
         steps = super().client_steps(payload)
         if steps[-1]['id'] == 'rows' and self._available():
             company = self.env.company
-            # Steps are rebuilt several times while answering. Do not compute
-            # a year of previews when displaying an existing table.
             rows = payload.get('rows')
             try:
                 selected = self._selected(payload, company)
                 suggested = [] if rows else self._initial_rows(company, selected)
-                steps[-1]['choices']['paydaySource'] = self.payday_source(company, selected)
+                steps[-1]['choices']['paydaySource'] = self.payday_source(company, selected, rows)
             except UserError as error:
                 steps[-1]['choices']['payProblem'] = str(error)
                 return steps

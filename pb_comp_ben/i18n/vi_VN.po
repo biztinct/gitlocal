@@ -2622,3 +2622,15 @@ msgstr "%(month)s đã có phiếu lương. Hãy giữ tháng này trong lịch.
 #: code:addons/pb_comp_ben/models/pb_paycal.py:0
 msgid "%(month)s already has a pay run. Keep it in the calendar."
 msgstr "%(month)s đã có đợt tính lương. Hãy giữ tháng này trong lịch."
+
+#. module: pb_comp_ben
+#. odoo-python
+#: code:addons/pb_comp_ben/models/payroll_calendar.py:0
+msgid "Someone else is changing this month. Try again in a moment."
+msgstr "Người khác đang chỉnh sửa tháng này. Hãy thử lại sau ít phút."
+
+#. module: pb_comp_ben
+#. odoo-python
+#: code:addons/pb_comp_ben/models/payroll_calendar.py:0
+msgid "%(month)s is not part of this demo. It was kept."
+msgstr "%(month)s không thuộc dữ liệu mẫu này nên đã được giữ lại."

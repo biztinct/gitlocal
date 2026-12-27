@@ -6,7 +6,7 @@ from dateutil.relativedelta import relativedelta
 
 from odoo import Command, fields
 from odoo.addons.pb_hr_payroll_formula.pay_calendar import PayCalendar, company_calendar
-from odoo.exceptions import AccessError, UserError
+from odoo.exceptions import AccessError, LockError, UserError
 from odoo.tests import TransactionCase, tagged, new_test_user
 
 from ..models.payroll_calendar import _build_month_dates
@@ -273,6 +273,15 @@ class TestPaycalMonths(TransactionCase):
         self.assertEqual(board['next']['id'], january)
         self.assertEqual(board['next']['days_left'], (self.calendar.browse(january).cutoff_date - today).days)
 
+    def test_calendar_lock_contention_has_a_plain_message(self):
+        ident = self.service.build_year(10, 20, '2044-01-01', months=1)['ids'][0]
+        month = self.calendar.browse(ident)
+        with patch.object(type(month), 'lock_for_update', side_effect=LockError('Busy')):
+            for remove in (month.unlink, lambda: self.service.remove_month(ident)):
+                with self.assertRaisesRegex(UserError, 'Someone else is changing this month'):
+                    remove()
+        self.assertTrue(month.exists())
+
     def test_remove_scope_rights_and_closed(self):
         first, second = self.service.build_year(10, 22, '2040-01-01', months=2)['ids']
         with self.assertRaises(AccessError):
@@ -284,6 +293,8 @@ class TestPaycalMonths(TransactionCase):
         with self.assertRaises(UserError):
             self.service.with_company(self.other).remove_month(first)
         self.service.set_state(second, 'closed')
+        with self.assertRaisesRegex(UserError, 'February 2040 is closed'):
+            self.calendar.browse(second).with_context(_force_unlink=True, _pb_demo_month=True).unlink()
         with self.assertRaisesRegex(UserError, 'February 2040 is closed') as refusal:
             self.service.remove_month(second)
         with self.assertRaises(UserError) as bulk:

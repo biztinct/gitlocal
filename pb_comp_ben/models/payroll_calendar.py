@@ -21,10 +21,12 @@ import logging
 from datetime import date, timedelta
 
 from odoo import _, api, fields, models
+from odoo.addons.base.models.ir_model import MODULE_UNINSTALL_FLAG
 from odoo.addons.pb_hr_payroll_formula.pay_calendar import (
     MAX_DAYS_BACK, PayCalendar, company_calendar, fixed_payday, planned_payday,
 )
-from odoo.exceptions import AccessError, MissingError, UserError
+from odoo.exceptions import AccessError, LockError, MissingError, UserError
+from odoo.tools import format_date
 
 from .month_approval import propose_reopen
 from .comp_common import GROUP_HEAD, GROUP_USER, P_REMINDERS, flag
@@ -33,6 +35,9 @@ _logger = logging.getLogger(__name__)
 
 #: How many months "Build the year ahead" makes.
 BUILD_MONTHS = 12
+
+# An RPC value cannot be this object, even if the caller knows the key.
+_DEMO_MONTH_REMOVAL = object()
 
 
 class PayrollCalendarCompany(models.Model):
@@ -105,10 +110,31 @@ class PbPayrollCalendar(models.Model):
             vals['month'] = fields.Date.to_date(vals['month']).replace(day=1)
         return super().write(vals)
 
-    @api.ondelete(at_uninstall=False)
+    def _lock_months(self):
+        try:
+            self.lock_for_update()
+        except LockError:
+            raise UserError(_("Someone else is changing this month. Try again in a moment.")) from None
+
+    def _unlink_demo_month(self, seed, registration):
+        """Only the single month from this seed's register may skip protection."""
+        self.ensure_one()
+        registration.ensure_one()
+        if (registration._name != 'pb.demo.record' or registration.seed_id != seed
+                or registration.model_name != self._name or registration.res_id != self.id):
+            raise UserError(_("%(month)s is not part of this demo. It was kept.",
+                              month=format_date(self.env, self.month, date_format='MMMM y')))
+        return self.with_context(_pb_demo_month=(_DEMO_MONTH_REMOVAL, self.id)).unlink()
+
+    @api.ondelete(at_uninstall=True)
     def _check_month_removal(self):
-        # The list, the calendar service and guided undo all delete here.
-        self.lock_for_update()
+        # Even the framework's uninstall flag can arrive in an RPC context.
+        # Only a real registry rebuild can use it.
+        if self.env.context.get(MODULE_UNINSTALL_FLAG) and self.env.su and not self.env.registry.ready:
+            return
+        self._lock_months()
+        if len(self) == 1 and self.env.context.get('_pb_demo_month') == (_DEMO_MONTH_REMOVAL, self.id):
+            return
         service = self.env['pb.paycal']
         for cal in self:
             problem = service._removal_problem(cal)

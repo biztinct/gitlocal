@@ -35,6 +35,24 @@ import {
 describe.current.tags("desktop");
 defineMailModels();
 
+test("Keep the company guidance and hide framework access errors", async () => {
+    const message = "This setup belongs to another company. Ask someone with access to the other office to open it.";
+    const data = { name: "odoo.exceptions.AccessError", message, context: { pb_plain_message: true } };
+    const notices = [];
+    const studio = {
+        orm: { async call() { throw { data }; } },
+        notif: { add(text) { notices.push(text); } },
+    };
+    const run = () => PbBlueprint.prototype.rpc.call(studio, "bp_load", [7]);
+    expect((await run()).reason).toBe(message);
+    expect(notices.pop()).toBe(message);
+    data.context = {};
+    data.message = "No read access to hr.formula.config";
+    const generic = "Ask a payroll configuration manager to give you access to Set up pay.";
+    expect((await run()).reason).toBe(generic);
+    expect(notices.pop()).toBe(generic);
+});
+
 test("A settings link opens the requested rules tab and ignores unknown tabs", async () => {
     for (const rules_tab of ["calendar", "components", "unknown", undefined]) {
         const studio = {

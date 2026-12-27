@@ -11,6 +11,7 @@ dependencies of pb_payruns. The tests that need them skip when the model is
 absent, so this file runs on any database pb_payruns installs on.
 """
 from datetime import date, timedelta
+from unittest.mock import patch
 
 from dateutil.relativedelta import relativedelta
 
@@ -44,12 +45,19 @@ class TestReadinessP3b(TransactionCase):
         cls.today = fields.Date.context_today(cls.board)
         cls.first = cls.today.replace(day=1)
         cls.last = cls.first + relativedelta(months=1, days=-1)
-        # A database may already hold a SHARED calendar row for this month
-        # (company empty), which every company reads; start from none.
-        Cal = cls.env.get('pb.payroll.calendar')
-        if Cal is not None:
-            Cal.sudo().search([('month', '=', cls.first),
-                               ('company_id', '=', False)]).unlink()
+        # Exercise the hero in a month with no shared data. Shared months
+        # can be closed or in use by another company's payroll.
+        cls.hero_today = cls.today
+        calendar = cls.env.get('pb.payroll.calendar')
+        if calendar is not None:
+            while calendar.search_count([('month', '=', cls.hero_today.replace(day=1)),
+                                         ('company_id', '=', False)], limit=1):
+                cls.hero_today += relativedelta(months=1)
+        cls.hero_first = cls.hero_today.replace(day=1)
+
+    def _hero_period(self):
+        with patch.object(fields.Date, 'context_today', return_value=self.hero_today):
+            return self.board.get_board_data()['period']
 
     # ------------------------------------------------------------ helpers
     @classmethod
@@ -108,7 +116,7 @@ class TestReadinessP3b(TransactionCase):
 
     # ------------------------------------------------------------ 1. hero dates
     def test_01_period_carries_the_four_deadline_keys_without_a_calendar(self):
-        period = self.board.get_board_data()['period']
+        period = self._hero_period()
         for key in ('cutoff', 'pay_date', 'cutoff_in_days', 'pay_in_days'):
             self.assertIn(key, period)
             self.assertIsNone(period[key], '%s must be None with no row' % key)
@@ -117,11 +125,11 @@ class TestReadinessP3b(TransactionCase):
         Cal = self.env.get('pb.payroll.calendar')
         if Cal is None:
             self.skipTest('pb_comp_ben is not installed')
-        cutoff = self.today + timedelta(days=4)
-        pay = self.today + timedelta(days=10)
-        Cal.create({'month': self.first, 'company_id': self.company.id,
+        cutoff = self.hero_today + timedelta(days=4)
+        pay = self.hero_today + timedelta(days=10)
+        Cal.create({'month': self.hero_first, 'company_id': self.company.id,
                     'cutoff_date': cutoff, 'pay_date': pay})
-        period = self.board.get_board_data()['period']
+        period = self._hero_period()
         self.assertEqual(period['cutoff'], cutoff.isoformat())
         self.assertEqual(period['pay_date'], pay.isoformat())
         self.assertEqual(period['cutoff_in_days'], 4)
@@ -133,15 +141,15 @@ class TestReadinessP3b(TransactionCase):
         Cal = self.env.get('pb.payroll.calendar')
         if Cal is None:
             self.skipTest('pb_comp_ben is not installed')
-        Cal.create({'month': self.first, 'company_id': False,
-                    'cutoff_date': self.today + timedelta(days=20),
-                    'pay_date': self.today + timedelta(days=25)})
-        period = self.board.get_board_data()['period']
+        Cal.create({'month': self.hero_first, 'company_id': False,
+                    'cutoff_date': self.hero_today + timedelta(days=20),
+                    'pay_date': self.hero_today + timedelta(days=25)})
+        period = self._hero_period()
         self.assertEqual(period['cutoff_in_days'], 20, 'the shared row is used')
-        Cal.create({'month': self.first, 'company_id': self.company.id,
-                    'cutoff_date': self.today - timedelta(days=3),
-                    'pay_date': self.today - timedelta(days=1)})
-        period = self.board.get_board_data()['period']
+        Cal.create({'month': self.hero_first, 'company_id': self.company.id,
+                    'cutoff_date': self.hero_today - timedelta(days=3),
+                    'pay_date': self.hero_today - timedelta(days=1)})
+        period = self._hero_period()
         self.assertEqual(period['cutoff_in_days'], -3, 'the company row wins')
         self.assertEqual(period['pay_in_days'], -1)
 

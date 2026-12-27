@@ -640,7 +640,10 @@ class PbDemoSeed(models.Model):
                 record = record.with_user(SUPERUSER_ID)
             try:
                 with self.env.cr.savepoint():
-                    record.unlink()
+                    if row.model_name == 'pb.payroll.calendar':
+                        record._unlink_demo_month(self, row)
+                    else:
+                        record.unlink()
                 removed += 1
             except Exception as exc:              # noqa: BLE001
                 blocked.append('%s — %s' % (
