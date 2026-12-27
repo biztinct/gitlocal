@@ -957,7 +957,7 @@ class TestGuidedClient(HttpCase):
             'action': 'pack_submit_many', 'value': json.dumps(dict(self.edit_token, changes={'rows': bad}))})
         self.assertEqual(response.status_code, 409)
         self.assertEqual(response.json()['box'], dict(time=True, row=2, field='pay_date'))
-        self.assertIn('Row 3', response.json()['error'])
+        self.assertIn('February 2027', response.json()['error'])
         self.assertEqual(self.reopen()['value']['rows'], rows)
         for key, controls in [
                 ('py_03', [('rule', 'one', 'before_payday'), ('days_before', 'number', 2),
