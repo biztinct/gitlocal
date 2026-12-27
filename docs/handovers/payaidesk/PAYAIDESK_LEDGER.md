@@ -323,3 +323,6 @@ on a phone the record picture (card and ticket) could show ANOTHER person. Cause
 a `:has()` rule; the picture leaves the button out, the room goes, the list in the copy slides. Fixed in `desk_pictures.js`
 (`keepPlace`, `twin`, measured in the copy). After two fix rounds the orchestrator fixed the last three sentences itself
 (S1-S3 of P8_CHECK3). Final code: 208 Python tests at 0 failed, 201 node tests. Owed: a real AI model, a signed-in live walk.
+
+**P8 RELEASED 28 Dec 2026, 06:49 Sydney**, six sites OK, 534s down. No ticket had been sent on any site since the Desk went live
+(checked 28 Dec, about 1 am), so no wrong picture reached a ticket. Owed: signed-in live walk, a real AI model.
