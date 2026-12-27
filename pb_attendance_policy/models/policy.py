@@ -382,17 +382,24 @@ class Roster(models.Model):
         when its overtime is decided and it cannot be calculated again."""
         self.ensure_one()
         last = self._pb_last_day()
-        leaves = self.env['hr.leave'].sudo().search([
-            ('employee_id', '=', self.employee_id.id), ('state', '=', 'validate'),
-            ('request_date_from', '<=', last), ('request_date_to', '>=', self.date)])
+        leaves = self._pb_leaves_between(last)
         leaves = leaves.filtered(lambda leave: self._pb_leave_on_shift(leave) and not self._pb_whole_day_leave(leave))
         if leaves:
-            holidays = self.env['pb.clock.payroll'].sudo()._holidays(
-                self.employee_id.sudo(), self.date, last).get(self.employee_id.id, ())
+            holidays = self._pb_holidays_between(last)
             if self.date in holidays:
                 return leaves.browse()
             leaves = leaves.filtered(lambda leave: max(self.date, leave.request_date_from) not in holidays)
         return leaves
+
+    def _pb_leaves_between(self, last):
+        """The person's approved leave from this shift's date to ``last``."""
+        return self.env['hr.leave'].sudo().search([
+            ('employee_id', '=', self.employee_id.id), ('state', '=', 'validate'),
+            ('request_date_from', '<=', last), ('request_date_to', '>=', self.date)])
+
+    def _pb_holidays_between(self, last):
+        return self.env['pb.clock.payroll'].sudo()._holidays(
+            self.employee_id.sudo(), self.date, last).get(self.employee_id.id, ())
 
     def _pb_leave_span(self, leave):
         """(from, to) of a part-day leave on this day, on the shift's clock."""
@@ -486,10 +493,21 @@ class Roster(models.Model):
     def _pb_leave_now(self, first=None):
         """What `_pb_leave_saved` would give for a calculation made today with
         this first clock-in (the text kept in the result)."""
+        read = self._pb_leave_read(first)
+        if not read:
+            return None, None
+        away = [[low.isoformat(), high.isoformat()] for low, high in read['away']]
+        return read['leave_end'].isoformat() if read['leave_end'] > read['start'] else None, away or None
+
+    def _pb_leave_read(self, first=None):
+        """The approved part-day leave as the calculation reads it: the start
+        of the shift, when the leave over it ends, the leave between that and
+        ``first``, and every leave window. None when the rules have no single
+        line for this shift."""
         self.ensure_one()
         rule = self.pb_policy_id.shift_ids.filtered(lambda r: r.template_id == self.shift_template_id)
         if len(rule) != 1:
-            return None, None
+            return None
         zone = pytz.timezone(self.pb_policy_id.tz)
         start = pytz.utc.localize(self.start_datetime).astimezone(zone)
         end = pytz.utc.localize(self.end_datetime).astimezone(zone)
@@ -500,7 +518,8 @@ class Roster(models.Model):
             start = self._afternoon_start(start, boundary, breaks) or start
         leave_end = self._pb_leave_end(start, end, windows, breaks)
         away = self._pb_leave_away(windows, breaks, max(start, leave_end), datetime.fromisoformat(first)) if first else []
-        return leave_end.isoformat() if leave_end > start else None, away or None
+        return {'start': start, 'leave_end': leave_end, 'windows': windows,
+                'away': [tuple(map(datetime.fromisoformat, span)) for span in away]}
 
     def _pb_day_used(self, proof):
         """The part of a day that work has used up: paid hours, hours taken

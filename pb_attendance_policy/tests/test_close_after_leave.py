@@ -222,15 +222,170 @@ class TestCloseAfterLeave(PartDayLeaveCase):
             close()
             self.assertEqual(self._late(), (row, [False]))
 
-    def test_minutes_confirmed_before_the_leave_and_never_again(self):
-        # An approved week reads as it did before this change.
-        self._clocked('08:20', '12:00')
+    def _slip_minutes(self):
+        slip = self.env['hr.payslip'].new({'employee_id': self.employee.id, 'date_from': self.day,
+                                           'date_to': self.day + timedelta(days=6)})
+        return slip._pb_tp_late_rows({'late'}).mapped('minutes')
+
+    def _raw(self):
+        """The stored decisions, as the database holds them."""
+        self.env['pb.time.late'].flush_model()
+        self.env.cr.execute('SELECT * FROM pb_time_late WHERE employee_id=%s ORDER BY id', (self.employee.id,))
+        return self.env.cr.dictfetchall()
+
+    # ATTREVIEW V6: time off approved after the week was closed
+    CONFIRMED = [('late', 20, '08:00', '08:20', 'confirmed')]
+    KINDS = ('open', 'waiting', 'approved', 'locked')
+
+    def _shut(self, kind):
+        if kind == 'locked':
+            return self._lock()
+        if kind == 'open':
+            return None
+        packet = self._close_week()
+        if kind == 'waiting':
+            self.env.cr.execute("UPDATE pb_timesheet_packet SET state='pending' WHERE id=%s", (packet.id,))
+            packet.invalidate_recordset()
+        return packet
+
+    def _each(self, kinds=KINDS):
+        """Every kind of week, each from a clean start."""
+        for kind in kinds:
+            with self.env.cr.savepoint() as point:
+                yield kind
+                point.rollback()
+            self.env.invalidate_all()
+            self.kinds.clear()
+
+    def _stands(self, rows=None):
+        """The row reads as it was decided and is not open."""
+        self.assertEqual((self._late(), self._open()), ((rows or self.CONFIRMED, [False]), 0))
+        self.assertEqual(self.payload['late'][0]['decided_minutes'], (rows or self.CONFIRMED)[0][1])
+
+    def _late_and_confirmed(self):
+        row = self._clocked('08:20', '17:00')
         self._confirm()
-        self._leave('pm')
+        return row
+
+    def test_leave_approved_after_the_week_was_closed(self):
+        for part in ('am', 'pm', 'day', (8., 9.), (8.25, 10.)):
+            for kind in self._each(('waiting', 'approved', 'locked')):
+                self._late_and_confirmed()
+                self._shut(kind)
+                before = self._raw()
+                self._leave(part)
+                self._cron()
+                self._stands()
+                self.assertEqual((self._raw(), self._slip_minutes()), (before, [20]), part)
+
+    def test_open_week_is_asked_once_more(self):
+        self._late_and_confirmed()
+        self._leave('am')
         self._cron()
+        self.assertEqual((self._late()[1], self._open()), ([True], 1))
+        self.assertEqual(self._confirm(), 1)
+        self.assertNotEqual(self._confirmed_minutes(), 20)
+
+    def test_leave_approved_before_the_week_and_read_only_later(self):
+        # The leave is approved while the week is open; nobody answers again.
+        for part in ('am', 'pm'):
+            for kind in self._each(('waiting', 'approved', 'locked')):
+                self._late_and_confirmed()
+                self._leave(part)
+                self._cron()
+                self._shut(kind)
+                self._stands()
+
+    def test_early_leave_and_a_later_afternoon_off(self):
+        self._clocked('08:00', '15:00')
+        self._confirm('%s:%s:early' % (self.employee.id, self.day.isoformat()))
         self._close_week()
-        self.assertEqual(self._late(), ([('late', 0, '', '', 'confirmed')], [True]))
-        self.assertEqual(self._confirmed_minutes(), 20)
+        self._leave('pm')
+        self.assertEqual((self._close(), self._open(), self.payload['late'][0]['changed']),
+                         ([('early', 120, '17:00', '15:00', 'confirmed')], 0, False))
+
+    def test_a_second_leave_after_minutes_decided_with_leave(self):
+        for part in ((13., 13.5), (13., 15.), (15., 17.)):
+            for kind in self._each(('waiting', 'approved', 'locked')):
+                self._leave((8., 12.))
+                self._clocked('13:20', '17:00')
+                self._confirm()
+                self._stands([('late', 20, '13:00', '13:20', 'confirmed')])
+                self._shut(kind)
+                self._leave(part)
+                self._cron()
+                self._stands([('late', 20, '13:00', '13:20', 'confirmed')])
+                self.assertEqual(self._slip_minutes(), [20])
+
+    def _correct(self, row, clock):
+        """The clock time itself was corrected."""
+        attendance = row.pb_attendance_id
+        self.env.cr.execute('UPDATE hr_attendance SET check_in=%s WHERE id=%s',
+                            (self._at(self.day, clock), attendance.id))
+        attendance.invalidate_recordset(['check_in'])
+
+    CORRECTED = {'09:00': ('late', 60, '08:00', '09:00', 'confirmed'), '08:00': ('late', 0, '', '', 'confirmed')}
+
+    def test_a_corrected_clock_time_is_always_asked(self):
+        for clock, seen in self.CORRECTED.items():
+            for kind in self._each():
+                self._correct(self._late_and_confirmed(), clock)
+                self._shut(kind)
+                self.assertEqual((self._late(), self._open()), (([seen], [True]), 1), clock)
+                answered = self._confirm()
+                if kind == 'locked':
+                    self.assertEqual((answered, self._confirmed_minutes()), (0, 20))
+                else:
+                    self.assertEqual((answered, self._confirmed_minutes()), (1, seen[1]), 'the corrected minutes')
+
+    def test_a_corrected_clock_time_and_later_leave_is_asked(self):
+        for clock in self.CORRECTED:
+            for part in ('am', 'pm'):
+                for kind in self._each():
+                    row = self._late_and_confirmed()
+                    self._shut(kind)
+                    self._correct(row, clock)
+                    self._leave(part)
+                    self.assertEqual((self._late()[1], self._open()), ([True], 1), (clock, part))
+
+    def test_a_corrected_clock_time_after_minutes_decided_with_leave(self):
+        for kind in self._each(('waiting', 'approved', 'locked')):
+            self._leave((8., 12.))
+            row = self._clocked('13:20', '17:00')
+            self._confirm()
+            self._shut(kind)
+            self._correct(row, '14:00')
+            self._leave((13., 13.5))
+            self.assertEqual((self._late()[1], self._open()), ([True], 1))
+
+    def test_other_minutes_allowed_and_later_leave_is_asked(self):
+        self._late_and_confirmed()
+        self._close_week()
+        self.env['pb.attendance.rule'].sudo().search([]).grace_in_minutes = 30
+        self._leave('am')
+        self.assertEqual((self._late()[1], self._open()), ([True], 1))
+
+    def test_a_deliberate_answer_in_a_closed_week_is_as_before(self):
+        for leave in (False, True):
+            for kind in self._each(('waiting', 'approved')):
+                self._late_and_confirmed()
+                self._shut(kind)
+                if leave:
+                    self._leave('am')
+                    self._cron()
+                key = '%s:%s:late' % (self.employee.id, self.day.isoformat())
+                for state in ('excused', 'confirmed', 'confirmed'):
+                    done = self.env['pb.time.pay'].decide_late([key], state, False, *self.ctx)
+                    self.assertEqual((done['decided'], [(r['minutes'], r['state']) for r in self._raw()]),
+                                     (1, [(20, state)]), 'never cleared to nothing')
+                    self.assertEqual((self._late()[1], self._open()), ([False], 0))
+
+    def test_undecided_minutes_of_an_approved_week_can_still_be_answered(self):
+        self._clocked('08:20', '17:00')
+        self._close_week()
+        self.assertEqual((self._late(), self._open()), (([('late', 20, '08:00', '08:20', 'open')], [False]), 1))
+        self.assertEqual((self._confirm(), self._confirmed_minutes()), (1, 20))
+        self.assertEqual((self._late(), self._open()), ((self.CONFIRMED, [False]), 0))
 
     def test_day_without_leave_stays_as_it_was(self):
         self._clocked('08:20', '16:40')
@@ -378,6 +533,25 @@ class TestCloseAfterLeave(PartDayLeaveCase):
         self.assertEqual(len({counts[n] for n in range(2, 11)}), 1, counts)
         self.assertLessEqual(counts[10] - counts[1], 1, counts)
         _logger.info('Close queries by days with part-day leave: %s', counts)
+
+    def test_queries_do_not_grow_with_the_held_rows(self):
+        days = [(person, self.day + timedelta(days=n)) for n in range(5) for person in (self.employee, self.other)]
+        for person, day in days:
+            self._clocked('08:20', '17:00', person, day)
+            self._confirm('%s:%s:late' % (person.id, day.isoformat()))
+        for person in (self.employee, self.other):
+            self._close_week(person)
+        counts = {}
+        for number, (person, day) in enumerate(days, 1):
+            self._leave('am', employee=person, day=day)
+            self.env['pb.time.pay']._close_payload(*self.ctx)
+            self.env.flush_all()
+            self.env.invalidate_all()
+            before = self.env.cr.sql_log_count
+            stats = self.env['pb.time.pay']._close_payload(*self.ctx)['late_stats']
+            counts[number] = self.env.cr.sql_log_count - before
+            self.assertEqual((stats['open'], stats['minutes_confirmed']), (0, 200))
+        self.assertEqual(len({counts[n] for n in range(2, 11)}), 1, counts)
 
     def test_same_answer_as_the_attendance_rules(self):
         """The batched check gives what `_pb_leave_now` gives per day."""

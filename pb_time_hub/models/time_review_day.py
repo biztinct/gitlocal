@@ -225,7 +225,8 @@ class TimeReviewDay(models.AbstractModel):
                 ('employee_id', 'in', emp_ids), ('date', '>=', lo), ('date', '<=', hi),
                 ('company_id', 'in', self.env.companies.ids),
                 ('state', 'in', ['published', 'completed'])], order='start_datetime, id')
-            names = ['employee_id', 'date', 'start_datetime', 'end_datetime', 'shift_template_id']
+            names = ['employee_id', 'date', 'start_datetime', 'end_datetime', 'shift_template_id',
+                     'state', 'company_id', 'actual_check_in']
             if 'pb_policy_id' in found._fields:
                 names.append('pb_policy_id')
             found.fetch(names)
@@ -272,6 +273,24 @@ class TimeReviewDay(models.AbstractModel):
             for x in rows:
                 exceptions[x['employee_id'], x['date']].append(x)
 
+        # ATTREVIEW V6: on a day with approved leave for part of it, late means
+        # what the day's own result says. Same days as the Exceptions tab
+        # judges (its list itself stays as it is), same minutes allowed.
+        leave_late = {}
+        firsts = self.env['hr.shift.planning'].sudo().union(*[
+            rows[0] for (emp_id, day), rows in shifts.items()
+            if rows[0].state == 'published' and rows[0].actual_check_in])
+        if firsts:
+            found = self.env['pb.attendance.exception.engine']._leave_late(
+                firsts, {s.id: s.actual_check_in for s in firsts})
+            grace = {}
+            for s in firsts.filtered(lambda s: s.id in found):
+                if s.company_id not in grace:
+                    grace[s.company_id] = self.env['pb.attendance.rule']._grace_for_company(s.company_id)[0]
+                minutes = found[s.id]
+                leave_late[s.employee_id.id, s.date.isoformat()] = \
+                    int(round(minutes)) if minutes > grace[s.company_id] else 0
+
         marks = {}
         if emp_ids and 'pb.attendance.day.mark' in self.env:
             Mark = self.env['pb.attendance.day.mark'].sudo()
@@ -289,6 +308,7 @@ class TimeReviewDay(models.AbstractModel):
 
         return {'shifts': shifts, 'night': policy_night, 'leaves': leaves,
                 'exceptions': exceptions, 'marks': marks, 'holidays': by_day,
+                'leave_late': leave_late,
                 'words': self._state_words()}
 
     def _state_words(self):
@@ -320,6 +340,8 @@ class TimeReviewDay(models.AbstractModel):
         exc = inputs['exceptions'].get((emp_id, iso), [])
         kinds = {x['kind']: x for x in exc}
         late = int(kinds['late']['minutes']) if 'late' in kinds else 0
+        # approved part-day leave is never late time (the day's own figure)
+        late = inputs.get('leave_late', {}).get((emp_id, iso), late)
         early = int(kinds['early_leave']['minutes']) if 'early_leave' in kinds else 0
         missing = 'missing_punch' in kinds or 'missing_checkout' in kinds
 
@@ -358,7 +380,8 @@ class TimeReviewDay(models.AbstractModel):
         elif 'missing_checkout' in kinds:
             status, key = {'tone': 'bad', 'label': W['missing_checkout']}, 'fix'
         elif late:
-            status, key = {'tone': 'warn', 'label': W['late'] % late}, 'fix'
+            # "Fix" is always a row the Exceptions tab lists
+            status, key = {'tone': 'warn', 'label': W['late'] % late}, 'fix' if exc else 'review'
         elif early:
             status, key = {'tone': 'warn', 'label': W['early'] % early}, 'fix'
         elif exc:
@@ -467,7 +490,10 @@ class TimeReviewDay(models.AbstractModel):
                         if e > s:
                             parts.append({'t': 'night', 's': s, 'e': e})
         if shift and late and kind == 'work':
-            parts.append({'t': 'late', 's': shift['s'], 'e': shift['s'] + late})
+            # with leave over the start, the late time is just before the clock-in
+            begin = shift['s'] if (emp_id, iso) not in ctx['leave_late'] or first_in is None \
+                else max(shift['s'], first_in - late)
+            parts.append({'t': 'late', 's': begin, 'e': begin + late})
         if shift and early and kind == 'work':
             parts.append({'t': 'early', 's': shift['e'] - early, 'e': shift['e']})
 

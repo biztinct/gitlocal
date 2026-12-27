@@ -5841,3 +5841,9 @@ msgstr "Hari libur nasional saya"
 #: code:addons/pb_timeoff/controllers/portal.py:0
 msgid "No holidays on this calendar for %s yet."
 msgstr "Belum ada hari libur di kalender ini untuk tahun %s."
+
+#. module: pb_timeoff
+#. odoo-javascript
+#: code:addons/pb_timeoff/static/src/xml/pb_timeoff.xml:0
+msgid "Hours given"
+msgstr "Jam diberikan"

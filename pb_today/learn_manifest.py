@@ -91,8 +91,8 @@ MANIFESTS = {
                 'note_kind': 'know',
                 'from': 'pb_today/models/pb_today.py:_lateness',
                 'plain': {
-                    'en': 'Late compares the arrival with the scheduled shift start and allows the extra minutes set by the company. On the current day it can also include someone whose shift has started but who has no arrival recorded yet.',
-                    'vi': 'Mục Trễ so giờ đến với giờ bắt đầu ca, có tính khoảng thời gian công ty cho phép đến muộn. Trong ngày hiện tại, người đã đến giờ vào ca nhưng chưa có giờ đến cũng có thể được tính.',
+                    'en': 'Late compares the arrival with the scheduled shift start and allows the extra minutes set by the company. On the current day it can also include someone whose shift has started but who has no arrival recorded yet. Approved leave for part of the day is never counted as late.',
+                    'vi': 'Mục Trễ so giờ đến với giờ bắt đầu ca, có tính khoảng thời gian công ty cho phép đến muộn. Trong ngày hiện tại, người đã đến giờ vào ca nhưng chưa có giờ đến cũng có thể được tính. Giờ nghỉ đã duyệt trong ngày không bao giờ bị tính là trễ.',
                 },
                 'example': {
                     'en': 'Mai starts at 08:00 and her company allows five minutes. If her arrival is recorded at 08:09, she appears under Late. She can also appear under On shift.',

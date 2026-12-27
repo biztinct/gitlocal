@@ -359,6 +359,54 @@ class PbMeTeam(models.AbstractModel):
         return min(rows.mapped('hour_from'))
 
     @api.model
+    def _late_by_leave(self, day, leave_of, punches, now, tz):
+        """ATTREVIEW V6: {member id: late minutes} for the members who are
+        clocked in now on a day with APPROVED leave for part of it, from the
+        one rule every screen reads. Everybody else is not in it, nor is
+        somebody whose leave is running: their row stays as it was. Read once
+        for the whole team."""
+        if 'pb.attendance.exception.engine' not in self.env:
+            return {}
+        Engine = self.env['pb.attendance.exception.engine'].sudo()
+        came = {}
+        for member_id, leave in leave_of.items():
+            atts = punches.get(member_id)
+            if atts and not atts[-1].check_out and leave.state == 'validate' \
+                    and day.isoformat() in (Engine._leave_partial_days(leave) or ()) \
+                    and not leave.date_from <= now < leave.date_to:
+                came[leave.employee_id] = atts[0].check_in
+        if not came:
+            return {}
+        first_of = {}
+        for shift in self.env['hr.shift.planning'].sudo().search([
+                ('employee_id', 'in', [m.id for m in came]), ('date', '=', day),
+                ('state', 'in', ('published', 'completed'))], order='start_datetime, id'):
+            first_of.setdefault(shift.employee_id, shift)
+        arrivals = {s.id: s.actual_check_in or came[m] for m, s in first_of.items()}
+        found = Engine._leave_late(
+            self.env['hr.shift.planning'].sudo().union(*first_of.values()), arrivals)
+        out = {m.id: found.get(s.id, max(0.0, (arrivals[s.id] - s.start_datetime).total_seconds() / 60.0))
+               for m, s in first_of.items()}
+
+        def at(hour):
+            local = tz.localize(datetime.combine(day, time.min) + timedelta(hours=hour))
+            return local.astimezone(pytz.utc).replace(tzinfo=None)
+        by_hours = {}
+        for member, first in came.items():
+            if member.id in out:
+                continue
+            hours = member.resource_calendar_id.attendance_ids.filtered(
+                lambda a: a.dayofweek == str(day.weekday()) and not getattr(a, 'display_type', False))
+            if hours:
+                by_hours[member] = (at(min(hours.mapped('hour_from'))), at(max(hours.mapped('hour_to'))), first)
+            else:
+                out[member.id] = 0.0
+        found = Engine._leave_late_hours(day, by_hours)
+        out.update({m.id: found.get(m.id, max(0.0, (first - start).total_seconds() / 60.0))
+                    for m, (start, _end, first) in by_hours.items()})
+        return out
+
+    @api.model
     def _public_holiday(self, emp, day):
         """The holiday on ``day`` for ``emp`` — read from their OWN working
         hours (a row on that calendar, or on every calendar of the company),
@@ -410,12 +458,17 @@ class PbMeTeam(models.AbstractModel):
         hour_now = local_now.hour + local_now.minute / 60.0
         counts = {'in': 0, 'leave': 0, 'late': 0, 'missing': 0, 'off': 0,
                   'out': 0, 'unknown': 0}
+        # at work on a day with approved leave for part of it: late minutes as
+        # the day counts them
+        late_by_leave = self._late_by_leave(day, leave_of, punches, now or fields.Datetime.now(), tz)
         for member in team:
             row = self._person(member)
             lv = leave_of.get(member.id)
             atts = punches.get(member.id) or []
             start = self._planned_start(member, day)
-            if lv:
+            # None = the leave says it all
+            by_leave = late_by_leave.get(member.id)
+            if lv and by_leave is None:
                 row.update(status='leave', leave_type=lv.holiday_status_id.name or '',
                            asked=lv.state in LEAVE_ASKED,
                            until=lv.request_date_to)
@@ -430,8 +483,9 @@ class PbMeTeam(models.AbstractModel):
                         0.0, (now_utc - a.check_in).total_seconds() / 3600.0)
                     for a in atts), 1)
                 if not last.check_out:
-                    late = (start is not None
-                            and first_h > start + LATE_GRACE_MIN / 60.0)
+                    late = by_leave > LATE_GRACE_MIN if by_leave is not None else (
+                        start is not None
+                        and first_h > start + LATE_GRACE_MIN / 60.0)
                     row['status'] = 'late' if late else 'in'
                 else:
                     row['status'] = 'out'

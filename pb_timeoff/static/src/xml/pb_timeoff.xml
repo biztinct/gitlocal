@@ -462,7 +462,7 @@
                           </div>
                           <div class="key"><span><i class="tk" t-attf-style="background: {{ pv.kind.color }}"/>Taken</span><span><i class="bk" t-attf-style="background: {{ pv.kind.color }}"/>Booked</span><span><i class="rq"/>This request</span></div>
                           <div class="steps">
-                            <div><span>Days given</span><b class="num" t-esc="fmtDays(pv.ledger.given)"/></div>
+                            <div><span t-if="pv.unit === 'hour'">Hours given</span><span t-else="">Days given</span><b class="num" t-esc="fmtDays(pv.ledger.given)"/></div>
                             <div><span>Already taken</span><b class="num" t-esc="signed(pv.ledger.taken)"/></div>
                             <div><span>Booked, not yet taken</span><b class="num" t-esc="signed(pv.ledger.booked)"/></div>
                             <div t-if="pv.ledger.corrected"><span>Taken away by HR</span><b class="num" t-esc="signed(pv.ledger.corrected)"/></div>
