@@ -6527,8 +6527,8 @@
       "blocks": [
         {
           "body": {
-            "en": "Use <b>PayAI Desk</b>. You point at one record and ask why. It can be a request in your Inbox, an employee or a contract. PayAI reads only what you are allowed to see. It changes nothing.",
-            "vi": "Hãy dùng <b>PayAI Desk</b>. Bạn chỉ vào một hồ sơ và hỏi vì sao. Đó có thể là một yêu cầu trong Hộp thư, một nhân viên hoặc một hợp đồng. PayAI chỉ đọc những gì bạn được phép xem. PayAI không thay đổi gì cả."
+            "en": "Use <b>PayAI Desk</b>. You point at one record and ask why. It can be a request in your Inbox, an employee or a contract. Nothing has to be wrong: PayAI also answers everyday questions, such as who the manager is or who approves time off. PayAI reads only what you are allowed to see. It changes nothing.",
+            "vi": "Hãy dùng <b>PayAI Desk</b>. Bạn chỉ vào một hồ sơ và hỏi vì sao. Đó có thể là một yêu cầu trong Hộp thư, một nhân viên hoặc một hợp đồng. Không cần phải có vấn đề gì: PayAI cũng trả lời các câu hỏi hằng ngày, như quản lý là ai hay ai duyệt nghỉ phép. PayAI chỉ đọc những gì bạn được phép xem. PayAI không thay đổi gì cả."
           },
           "capability": "any",
           "kind": "p",
@@ -47627,5 +47627,5 @@
       }
     }
   ],
-  "version": "39ce1069120b"
+  "version": "64f2579bc956"
 }

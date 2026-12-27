@@ -13777,8 +13777,8 @@ const QA = [
             "hỏi payai về nhân viên", "hoi payai ve nhan vien", "hỏi payai về hợp đồng", "hoi payai ve hop dong"],
     showMe: ["desk-switch", "desk-row"],
     blocks: [
-      { k: "p", v: B("Use <b>PayAI Desk</b>. You point at one record and ask why. It can be a request in your Inbox, an employee or a contract. PayAI reads only what you are allowed to see. It changes nothing.",
-                     "Hãy dùng <b>PayAI Desk</b>. Bạn chỉ vào một hồ sơ và hỏi vì sao. Đó có thể là một yêu cầu trong Hộp thư, một nhân viên hoặc một hợp đồng. PayAI chỉ đọc những gì bạn được phép xem. PayAI không thay đổi gì cả.") },
+      { k: "p", v: B("Use <b>PayAI Desk</b>. You point at one record and ask why. It can be a request in your Inbox, an employee or a contract. Nothing has to be wrong: PayAI also answers everyday questions, such as who the manager is or who approves time off. PayAI reads only what you are allowed to see. It changes nothing.",
+                     "Hãy dùng <b>PayAI Desk</b>. Bạn chỉ vào một hồ sơ và hỏi vì sao. Đó có thể là một yêu cầu trong Hộp thư, một nhân viên hoặc một hợp đồng. Không cần phải có vấn đề gì: PayAI cũng trả lời các câu hỏi hằng ngày, như quản lý là ai hay ai duyệt nghỉ phép. PayAI chỉ đọc những gì bạn được phép xem. PayAI không thay đổi gì cả.") },
       { k: "steps", v: [
         { t: B("Turn on the PayAI Desk switch in the top bar, next to Helpdesk", "Bật công tắc PayAI Desk trên thanh trên cùng, cạnh Helpdesk"), a: "desk-switch" },
         { t: B("Press the round button on the record. It is on the right of a row, or at the top of an open employee or contract", "Bấm nút tròn trên hồ sơ. Nút nằm bên phải của một dòng, hoặc ở phía trên khi bạn đang mở một nhân viên hay hợp đồng"), a: "desk-row" },

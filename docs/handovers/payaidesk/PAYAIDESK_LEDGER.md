@@ -315,3 +315,11 @@ Trap: `platform.recovery` on the clone has no HR role: People then shows a headc
 **P7 RELEASED 26 Dec 2026, 20:28–20:41 Sydney**, with Codex's translations (pb_training left out: hold on the name). Six sites OK.
 Owed: signed-in live walk, real AI model. Seen, older than P7: one probation review on a live site fails to be put together every night
 (`probation_review.py:581`, an answer stored as a number, not a dictionary).
+
+**P8 everyday answers (27-28 Dec 2026).** Owner, with a live picture: "Whatever question i ask PayAI Desk it gives response as
+I have no answer for that". Cause: only problems had a verdict, so a person with nothing wrong offered nothing and the AI was never
+called. Built by Opus (high), three checks by new agents (P8_CHECK, 2, 3), two walks. The walk found a fault that is LIVE since P7:
+on a phone the record picture (card and ticket) could show ANOTHER person. Cause: the page keeps room for PayAI's round button with
+a `:has()` rule; the picture leaves the button out, the room goes, the list in the copy slides. Fixed in `desk_pictures.js`
+(`keepPlace`, `twin`, measured in the copy). After two fix rounds the orchestrator fixed the last three sentences itself
+(S1-S3 of P8_CHECK3). Final code: 208 Python tests at 0 failed, 201 node tests. Owed: a real AI model, a signed-in live walk.
