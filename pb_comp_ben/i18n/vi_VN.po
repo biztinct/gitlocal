@@ -1089,12 +1089,8 @@ msgstr "Lời nhắc đang bật — nhóm lương được gửi email trước
 #. module: pb_comp_ben
 #. odoo-javascript
 #: code:addons/pb_comp_ben/static/src/xml/paycal_board.xml:0
-msgid ""
-"Reminders are off. The nightly job still counts what it would have\n"
-"                sent, so nothing is a surprise when you switch it on."
-msgstr ""
-"Lời nhắc đang tắt. Tác vụ chạy hằng đêm vẫn đếm số lời nhắc lẽ ra đã gửi,\n"
-"                nên khi bật lên sẽ không có gì bất ngờ."
+msgid "Reminders are off. The nightly job still counts what it would have sent, so nothing is a surprise when you switch it on."
+msgstr "Lời nhắc đang tắt. Tác vụ chạy hằng đêm vẫn đếm số lời nhắc lẽ ra đã gửi, nên khi bật lên sẽ không có gì bất ngờ."
 
 #. module: pb_comp_ben
 #. odoo-javascript
@@ -2634,3 +2630,9 @@ msgstr "Người khác đang chỉnh sửa tháng này. Hãy thử lại sau ít
 #: code:addons/pb_comp_ben/models/payroll_calendar.py:0
 msgid "%(month)s is not part of this demo. It was kept."
 msgstr "%(month)s không thuộc dữ liệu mẫu này nên đã được giữ lại."
+
+#. module: pb_comp_ben
+#. odoo-javascript
+#: code:addons/pb_comp_ben/static/src/js/paycal_board.js:0
+msgid "Show months in %s"
+msgstr "Xem các tháng trong năm %s"

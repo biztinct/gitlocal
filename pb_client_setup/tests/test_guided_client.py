@@ -7,6 +7,7 @@ from unittest.mock import patch
 from lxml import html
 
 from odoo import Command
+from odoo.modules.module import Manifest
 from odoo.tests import HttpCase, tagged
 
 from ..models import approval_currency
@@ -52,6 +53,15 @@ class TestGuidedClient(HttpCase):
         view = json.loads(doc.xpath('//*[@data-pack-view]/@data-pack-view')[0])
         self.edit_token = {key: view[key] for key in ('edit_id', 'edit_revision')}
         return view
+
+    def test_client_scripts_follow_module_version(self):
+        self.open_question()
+        version = Manifest.for_addon('pb_client_setup').version
+        for page, url in [('answers', self.page_url), ('requirements', '/client-setup/requirements?view=document')]:
+            response = self.url_open(url)
+            self.assertEqual(response.status_code, 200)
+            scripts = html.fromstring(response.content).xpath('//script/@src')
+            self.assertIn(f'/pb_client_setup/static/src/{page}_page.js?v={version}', scripts)
 
     def change(self, action, **data):
         response = self.url_open('/client-setup/answers/save', data={

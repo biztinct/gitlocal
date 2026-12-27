@@ -14,7 +14,7 @@
         <meta charset="utf-8"/><meta name="viewport" content="width=device-width, initial-scale=1"/>
         <title><t t-out="title"/> · Payobook</title>
         <t t-call-assets="pb_client_setup.assets_welcome" t-js="false"/>
-        <script defer="defer" src="/pb_client_setup/static/src/requirements_page.js?v=10.0.0"></script>
+        <script defer="defer" t-attf-src="/pb_client_setup/static/src/requirements_page.js?v={{ asset_version }}"></script>
         <t t-if="not document and kind in ('call','note') and not live">
           <script type="text/javascript">var odoo = { __session_info__: {}, csrf_token: "<t t-esc="request.csrf_token()"/>", debug: "" };</script>
           <t t-call-assets="pb_client_setup.assets_editor" t-css="false"/>

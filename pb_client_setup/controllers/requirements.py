@@ -12,7 +12,7 @@ from odoo.exceptions import AccessError, UserError
 from odoo.http import request, content_disposition
 from odoo.tools import format_date, format_datetime
 
-from .answers import ClientAnswers
+from .answers import ClientAnswers, render_client_page
 
 
 def word_document(company, title, document):
@@ -131,9 +131,7 @@ class Requirements(http.Controller):
                 empty=translate('Nothing from %(kind)s yet. Paste the first one below.', kind=types[kind]),
                 paste=translate('Paste the %(kind)s chat here. Several messages at once is fine.', kind=types[kind]),
                 summary=summary)
-        response = request.render('pb_client_setup.requirements', data)
-        response.headers['Cache-Control'] = 'no-store'
-        return response
+        return render_client_page('pb_client_setup.requirements', data)
 
     @http.route('/client-setup/collect', type='http', auth='user', methods=['POST'], sitemap=False,
                 max_content_length=11 * 1024 * 1024)

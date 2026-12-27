@@ -861,13 +861,15 @@ class PayMonthDates(PayTable):
             snapshot['created'] = made
         return ids
 
-    def protected_months(self, company, payload):
+    def protected_months(self, company, payload, *, changes_only=False):
         service = self.service(company)
         existing = self._existing(company, payload)
         protected = {}
         for row in payload['rows']:
             key = row['month']
             cal = existing.get(key)
+            if changes_only and cal and self._row(key, cal) == row:
+                continue
             reason = service._month_protection(date.fromisoformat(key), company, bool(cal and cal.state == 'closed'))
             if reason:
                 protected[key] = reason

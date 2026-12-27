@@ -3,11 +3,20 @@ import json
 from odoo import http
 from odoo.exceptions import AccessError, UserError
 from odoo.http import request
+from odoo.modules.module import Manifest
 from werkzeug.exceptions import BadRequest, Forbidden
 
 from ..models.approval_page import routes
 from ..models.question_editor import APPROVERS, LATE
 from ..models.setting_adapters import adapter_for
+
+
+def render_client_page(template, data):
+    # These standalone scripts do not get the asset bundle's cache key.
+    data['asset_version'] = Manifest.for_addon('pb_client_setup').version
+    response = request.render(template, data)
+    response.headers['Cache-Control'] = 'no-store'
+    return response
 
 
 class ClientAnswers(http.Controller):
@@ -410,9 +419,7 @@ class ClientAnswers(http.Controller):
                             person and plan.mode == 'analyst' and answer.delegated_to != person),
                         can_sign=bool(person and person == plan.main_contact_id and info['status'] == 'done'
                                       and not info['signed'] and not data['with_colleague']))
-        response = request.render('pb_client_setup.answers', data)
-        response.headers['Cache-Control'] = 'no-store'
-        return response
+        return render_client_page('pb_client_setup.answers', data)
 
     @http.route('/client-setup/follow-up', type='http', auth='user', methods=['POST'], sitemap=False)
     def follow_up(self, question, token, kind, text='', reason='', effective='', next_review='', **kw):

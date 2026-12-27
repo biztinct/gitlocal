@@ -44,9 +44,10 @@
             </div>
             <div class="pcal-head-actions">
               <div class="pbim-seg pcal-years">
-                <button t-foreach="state.years" t-as="yr" t-key="yr"
+                <button t-foreach="calendarYears" t-as="yr" t-key="yr"
                         class="pbim-segbtn"
-                        t-att-class="{ 'is-on': yr === state.year }"
+                        t-att-class="{ 'on': yr === state.year }"
+                        t-att-aria-pressed="yr === state.year ? 'true' : 'false'"
                         t-on-click="() => this.pickYear(yr)">
                   <t t-esc="yr"/>
                 </button>
@@ -67,7 +68,7 @@
           </div>
 
           <!-- ================= the countdown hero ================= -->
-          <div class="pcal-hero" data-coach="pc-hero" t-att-class="{ 'is-idle': !state.next }">
+          <div t-if="hasMonths or state.next" class="pcal-hero" data-coach="pc-hero" t-att-class="{ 'is-idle': !state.next }">
             <div class="pcal-hero-ic"><t t-out="ic('clock',26)"/></div>
             <div class="pcal-hero-tx">
               <div class="pcal-hero-n" t-if="state.next">
@@ -87,17 +88,18 @@
           <!-- ================= the reminder banner ================= -->
           <div class="pcal-switch"
                t-att-class="{ 'is-on': state.remindersOn }">
-            <span class="pcal-switch-ic">
-              <t t-out="ic(state.remindersOn ? 'mail' : 'eyeOff',16)"/>
-            </span>
-            <span class="pcal-switch-tx">
-              <t t-if="state.remindersOn">
-                Reminders are on — the pay team is emailed before each closing date.
-              </t>
-              <t t-else="">
-                Reminders are off. The nightly job still counts what it would have
-                sent, so nothing is a surprise when you switch it on.
-              </t>
+            <span class="pcal-switch-message">
+              <span class="pcal-switch-ic">
+                <t t-out="ic(state.remindersOn ? 'mail' : 'eyeOff',16)"/>
+              </span>
+              <span class="pcal-switch-tx">
+                <t t-if="state.remindersOn">
+                  Reminders are on — the pay team is emailed before each closing date.
+                </t>
+                <t t-else="">
+                  Reminders are off. The nightly job still counts what it would have sent, so nothing is a surprise when you switch it on.
+                </t>
+              </span>
             </span>
             <span class="pcal-switch-btns" t-if="state.canWrite">
               <button class="pbim-btn pbim-btn-sm ghost" t-on-click="runReminders"
@@ -123,7 +125,9 @@
           </t>
 
           <!-- ======================= the year strip ==================== -->
-          <div t-if="!hasMonths" class="pbim-empty pcal-empty" data-coach="pc-months">
+          <button t-if="!hasMonths and state.next" class="pbim-btn outline" data-coach="pc-months"
+                  t-on-click="() => this.pickYear(this.nextYear)" t-esc="showNextYearLabel"/>
+          <div t-elif="!hasMonths" class="pbim-empty pcal-empty" data-coach="pc-months">
             <div class="pcal-empty-ic"><t t-out="ic('calendar',30)"/></div>
             <h3>The year is not planned yet</h3>
             <p>Say which day of the month changes stop being accepted and which day

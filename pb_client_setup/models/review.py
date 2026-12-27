@@ -499,7 +499,8 @@ class Review(models.Model):
         elif row['kind'] == 'draft' and not row['blocked']:
             row['confirmations'] = pack.confirmation(payload, company)
             if isinstance(pack, PayMonthDates):
-                row['month_notice'] = pack.month_messages(pack.protected_months(company, payload))
+                protected = pack.protected_months(company, payload, changes_only=bool(row.get('undone')))
+                row['month_notice'] = pack.month_messages(protected)
 
     @api.model
     def _form_lines(self, plan, questions, *, include_undo=False):

@@ -59,6 +59,15 @@ test("pay tables show a count in the row and full dates with their source in the
     expect(ui.batchLabel).toBe("0 saved, 2 not saved · 2 need your tick first.");
 });
 
+test("saved pay dates repeat only when the current dates differ", () => {
+    const saved = [["January 2027", "25 Jan 2027"], ["February 2027", "25 Feb 2027"]];
+    const row = {pack: "pay_month_dates", current_lines: saved, read_back: saved};
+    const lines = () => SetupReview.prototype.readBackLines(row);
+    expect(lines()).toEqual([]);
+    row.current_lines = [saved[0], ["February 2027", "26 Feb 2027"]];
+    expect(lines()).toEqual([saved[1]]);
+});
+
 test("a batch summary and failed row are visible after saving", async () => {
     const rows = [draft(1), draft(2)];
     const ui = await openReview(rows);

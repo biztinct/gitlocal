@@ -59,7 +59,7 @@
                   <small><b t-esc="q.label"/> <t t-if="q.current"> · <t t-esc="q.current"/></t></small>
                   <div class="cs-controls"><a class="cs-link" t-att-href="'/client-setup/answers?question=' + q.id" target="_blank" rel="noopener">Review answer</a>
                   <button t-if="q.link" class="cs-link" t-on-click="() => this.openSetting(q)">
-                    <t t-if="q.link.action === 'pb_blueprint.action_pb_blueprint' and !q.link.context?.config_id">Open Set up pay</t>
+                    <t t-if="q.link.action === 'pb_blueprint.action_pb_blueprint'">Open Set up pay</t>
                     <t t-else="">Open setting · <t t-esc="q.link.label"/></t>
                   </button></div>
                 </div>

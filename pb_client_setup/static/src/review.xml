@@ -241,7 +241,7 @@
       <div t-if="row.read_back" class="pbgs-hint cs-read-back">
         <div class="pbgs-hint-t">
           <div><b>Saved and read back</b> · <t t-esc="row.saved_at"/></div>
-          <p t-foreach="row.comparison_after_lines || row.read_back" t-as="line" t-key="line_index"><b t-esc="line[0]"/> <t t-esc="line[1]"/></p>
+          <p t-foreach="readBackLines(row)" t-as="line" t-key="line_index"><b t-esc="line[0]"/> <t t-esc="line[1]"/></p>
         </div>
       </div>
       <t t-set="rateNote" t-value="!state.asIs and !row.undo_available and row.change_notes?.length and ['rule_night', 'rule_rates'].includes(row.pack)"/>

@@ -525,6 +525,12 @@ class TestPayPacks(TimePackCase, TransactionCase):
         self.assertFalse(pack._calendar(self.company).browse(fourth).exists())
         refreshed = next(r for r in self.service.review_settings()['rows'] if r['id'] == answer.id)
         self.assertEqual(refreshed['undone'], result['undone'])
+        self.assertFalse(result['month_notice'])
+        self.assertFalse(refreshed['month_notice'])
+        service.save_month(first, {'reminder_offset_days': '9,3'})
+        changed = next(r for r in self.service.review_settings()['rows'] if r['id'] == answer.id)
+        self.assertIn('January 2049 already has a payslip.', changed['month_notice'])
+        self.assertNotIn('February 2049', changed['month_notice'])
 
     def test_calendar_prerequisites_do_not_grant_payroll_or_document_access(self):
         dates = self.pay_table('py_04')

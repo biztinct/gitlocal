@@ -184,6 +184,14 @@ export class SetupReview extends Component {
             "week_people", "late_groups", "tax_year_start", "normal_days", "pay_month_dates",
             "pay_change_alert", "other_name_account"].includes(row.pack);
     }
+    readBackLines(row) {
+        const saved = row.comparison_after_lines || row.read_back;
+        const current = row.comparison_current_lines || row.current_lines;
+        // Keep the timestamp and any saved dates that now differ from the table.
+        if (row.pack !== "pay_month_dates" || !current) return saved;
+        return saved.filter(([label, value], index) =>
+            label !== current[index]?.[0] || value !== current[index]?.[1]);
+    }
     comparison(row) {
         if (row.read_only && ["payday", "pay_closing_day"].includes(row.pack) && !row.before_lines?.length) {
             return [{label: row.name || row.question_name, before: _t("You need permission to see this setting."),

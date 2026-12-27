@@ -390,3 +390,57 @@ msgstr "Orang lain sedang mengubah bulan ini. Coba lagi sebentar lagi."
 #: code:addons/pb_comp_ben/models/payroll_calendar.py:0
 msgid "%(month)s is not part of this demo. It was kept."
 msgstr "%(month)s bukan bagian dari demo ini sehingga tetap disimpan."
+
+#. module: pb_comp_ben
+#. odoo-javascript
+#: code:addons/pb_comp_ben/static/src/js/paycal_board.js:0
+msgid "Show months in %s"
+msgstr "Tampilkan bulan pada tahun %s"
+
+#. module: pb_comp_ben
+#. odoo-javascript
+#: code:addons/pb_comp_ben/static/src/xml/paycal_board.xml:0
+msgid "Reminders are off. The nightly job still counts what it would have sent, so nothing is a surprise when you switch it on."
+msgstr "Pengingat nonaktif. Setiap malam, sistem tetap menghitung berapa banyak email yang akan dikirim agar Anda tahu apa yang diharapkan saat mengaktifkannya."
+
+#. module: pb_comp_ben
+#. odoo-javascript
+#: code:addons/pb_comp_ben/static/src/xml/paycal_board.xml:0
+msgid "Reminders are on — the pay team is emailed before each closing date."
+msgstr "Pengingat aktif. Tim penggajian menerima email sebelum setiap tanggal penutupan."
+
+#. module: pb_comp_ben
+#. odoo-javascript
+#: code:addons/pb_comp_ben/static/src/xml/paycal_board.xml:0
+msgid "Run it now"
+msgstr "Jalankan sekarang"
+
+#. module: pb_comp_ben
+#. odoo-javascript
+#: code:addons/pb_comp_ben/static/src/js/paycal_board.js:0
+msgid "Switch on"
+msgstr "Aktifkan"
+
+#. module: pb_comp_ben
+#. odoo-javascript
+#: code:addons/pb_comp_ben/static/src/js/paycal_board.js:0
+msgid "Switch off"
+msgstr "Nonaktifkan"
+
+#. module: pb_comp_ben
+#. odoo-javascript
+#: code:addons/pb_comp_ben/static/src/js/paycal_board.js:0
+msgid "Open"
+msgstr "Terbuka"
+
+#. module: pb_comp_ben
+#. odoo-javascript
+#: code:addons/pb_comp_ben/static/src/js/paycal_board.js:0
+msgid "Closed"
+msgstr "Ditutup"
+
+#. module: pb_comp_ben
+#. odoo-javascript
+#: code:addons/pb_comp_ben/static/src/js/paycal_board.js:0
+msgid "still ahead"
+msgstr "masih akan datang"

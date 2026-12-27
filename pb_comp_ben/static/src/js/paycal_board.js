@@ -124,13 +124,29 @@ export class PbPaycalBoard extends Component {
         await this.load(year);
     }
 
+    get nextYear() {
+        return Number(this.state.next?.month?.slice(0, 4));
+    }
+
+    get showNextYearLabel() {
+        return _t("Show months in %s", this.nextYear);
+    }
+
+    get calendarYears() {
+        const years = new Set([...this.state.years, this.state.year]);
+        if (this.nextYear) years.add(this.nextYear);
+        return [...years].sort((a, b) => a - b);
+    }
+
     // ------------------------------------------------------- the numbers
     /** One quiet line; none of these figures filters anything. */
     get glance() {
         const k = this.state.kpis || {};
+        const ahead = { key: "ahead", n: k.ahead || 0, label: _t("still ahead"), tone: "", run: null };
+        if (!this.hasMonths && this.state.next) return [ahead];
         return [
             { key: "planned", n: k.planned || 0, label: _t("months planned"), tone: "", run: null },
-            { key: "ahead", n: k.ahead || 0, label: _t("still ahead"), tone: "", run: null },
+            ahead,
             { key: "closed", n: k.closed || 0, label: _t("closed"), tone: "", run: null },
             { key: "reminders", n: k.reminders || 0, label: _t("reminders sent"), tone: "", run: null },
         ];

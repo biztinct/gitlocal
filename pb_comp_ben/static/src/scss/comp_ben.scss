@@ -16,7 +16,8 @@
 // ===========================================================================
 
 .pbim.pcal { --pbim-muted: var(--pbim-primary-dark); }
-.pbim.pcal .pbim-btn:focus-visible { outline: 2px solid var(--pbim-primary); outline-offset: 2px; }
+.pbim.pcal .pbim-btn:focus-visible,
+.pbim.pcal .pbim-segbtn:focus-visible { outline: 2px solid var(--pbim-primary); outline-offset: 2px; }
 
 .pbim.pcal,
 .pbim.inc {
@@ -132,6 +133,7 @@
     // --------------------------------------------------- the switch banner
     .pcal-switch {
         display: flex;
+        flex-wrap: wrap;
         align-items: center;
         gap: 10px;
         padding: 10px 14px;
@@ -149,9 +151,23 @@
         }
     }
 
-    .pcal-switch-ic { display: flex; align-items: center; }
-    .pcal-switch-tx { flex: 1 1 auto; }
-    .pcal-switch-btns { display: flex; gap: 6px; flex: 0 0 auto; }
+    .pcal-switch-message {
+        display: flex;
+        flex: 1 1 18rem;
+        align-items: center;
+        gap: 10px;
+        min-width: 0;
+    }
+    .pcal-switch-ic { display: flex; flex: none; }
+    .pcal-switch-tx { overflow-wrap: anywhere; }
+    .pcal-switch-btns {
+        display: flex;
+        gap: 6px;
+        flex-wrap: wrap;
+        max-width: 100%;
+        margin-left: auto;
+        .pbim-btn { white-space: normal; height: auto; }
+    }
 
     // -------------------------------------------------------------- numbers
     // ----------------------------------------------------------- year strip
@@ -179,8 +195,7 @@
             transform: translateY(-1px);
         }
 
-        &.is-past { opacity: .55; }
-
+        &.is-past,
         &.is-closed { background: var(--pbim-bg, #F5F6FA); }
 
         &.is-next {
@@ -216,6 +231,9 @@
         justify-content: space-between;
         margin-top: 8px;
     }
+
+    .pcal-card-foot .pbim-badge.ok { color: #1B6540; }
+    .pcal-card-foot .pbim-badge.muted { color: #475569; }
 
     .pcal-card-rem {
         display: inline-flex;
