@@ -55,8 +55,7 @@ class TestCloseAfterLeave(PartDayLeaveCase):
             ('employee_id', '=', self.employee.id), ('state', '=', 'confirmed')]).mapped('minutes'))
 
     def _reopen(self, packet):
-        self.env.cr.execute("UPDATE pb_timesheet_packet SET state='draft' WHERE id=%s", (packet.id,))
-        packet.invalidate_recordset()
+        packet.write({'state': 'returned'})
 
     MORNING = [('late', 20, '13:00', '13:20', 'open')]
 
@@ -231,7 +230,8 @@ class TestCloseAfterLeave(PartDayLeaveCase):
         """The stored decisions, as the database holds them."""
         self.env['pb.time.late'].flush_model()
         self.env.cr.execute('SELECT * FROM pb_time_late WHERE employee_id=%s ORDER BY id', (self.employee.id,))
-        return self.env.cr.dictfetchall()
+        return [{k: v for k, v in row.items() if k not in ('held_since_frozen', 'write_date', 'write_uid')}
+                for row in self.env.cr.dictfetchall()]
 
     # ATTREVIEW V6: time off approved after the week was closed
     CONFIRMED = [('late', 20, '08:00', '08:20', 'confirmed')]
@@ -244,8 +244,7 @@ class TestCloseAfterLeave(PartDayLeaveCase):
             return None
         packet = self._close_week()
         if kind == 'waiting':
-            self.env.cr.execute("UPDATE pb_timesheet_packet SET state='pending' WHERE id=%s", (packet.id,))
-            packet.invalidate_recordset()
+            packet.write({'state': 'pending'})
         return packet
 
     def _each(self, kinds=KINDS):
@@ -286,15 +285,186 @@ class TestCloseAfterLeave(PartDayLeaveCase):
         self.assertEqual(self._confirm(), 1)
         self.assertNotEqual(self._confirmed_minutes(), 20)
 
-    def test_leave_approved_before_the_week_and_read_only_later(self):
-        # The leave is approved while the week is open; nobody answers again.
-        for part in ('am', 'pm'):
-            for kind in self._each(('waiting', 'approved', 'locked')):
-                self._late_and_confirmed()
-                self._leave(part)
-                self._cron()
+    CLOSED = ('waiting', 'approved', 'locked')
+
+    def _asked(self, msg=None, open_rows=1):
+        """Shown as changed, counted open: the week cannot be locked."""
+        changed = self._late()[1] or [r['changed'] for r in self.payload['late']]
+        self.assertEqual((changed, self._open()), ([True], open_rows), msg)
+
+    def _marked(self):
+        return self.env['pb.time.late'].sudo().search([('employee_id', '=', self.employee.id)]).mapped('held_since_frozen')
+
+    def test_leave_approved_while_the_week_was_open(self):
+        # Nobody answers again and the week is sent in: it still asks.
+        for part in ('am', 'pm', 'day', (8., 9.)):
+            for cron in (True, False):
+                with self.env.cr.savepoint() as point:
+                    self._late_and_confirmed()
+                    self._leave(part)
+                    if cron:
+                        self._cron()
+                    self._asked(part)
+                    packet = self._shut('waiting')
+                    self._asked(part)
+                    packet.write({'state': 'approved'})
+                    self._asked(part)
+                    self._shut('locked')
+                    self._asked(part)
+                    self.assertEqual(self._marked(), [False])
+                    point.rollback()
+                self.env.invalidate_all()
+                self.kinds.clear()
+
+    def test_open_leave_then_another_after_closing(self):
+        # The first one was never answered; the second does not hide that.
+        for kind in self._each(self.CLOSED):
+            self._late_and_confirmed()
+            self._leave((8., 9.))
+            self._shut(kind)
+            self._leave((9., 10.))
+            self._asked()
+            self.assertEqual(self._marked(), [False])
+
+    def test_two_leaves_after_closing(self):
+        for kind in self._each(self.CLOSED):
+            self._late_and_confirmed()
+            self._shut(kind)
+            self._leave((8., 9.))
+            self._leave('pm')
+            self._stands()
+
+    def test_reopened_and_sent_in_again(self):
+        for kind in self._each(('waiting', 'approved')):
+            self._late_and_confirmed()
+            packet = self._shut(kind)
+            self._leave('am')
+            self._stands()
+            packet.write({'state': 'returned'})
+            self._asked('sent back')
+            for state in ('pending', 'approved'):
+                packet.write({'state': state})
+                self._asked(state)
+
+    def test_day_unlocked_and_locked_again(self):
+        self._late_and_confirmed()
+        lock = self._lock()
+        self._leave('am')
+        self._stands()
+        lock.write({'state': 'open'})
+        self._asked('unlocked')
+        lock.write({'state': 'locked'})
+        self._asked('locked again')
+        lock.unlink()
+        self._lock()
+        self._asked('a new lock')
+
+    def test_locked_while_the_week_is_with_somebody(self):
+        # Closed all the time by one or the other: the decision stands.
+        self._late_and_confirmed()
+        packet = self._shut('approved')
+        self._leave('am')
+        lock = self._lock()
+        self._stands()
+        packet.write({'state': 'returned'})
+        self._stands()
+        packet.write({'state': 'approved'})
+        lock.write({'state': 'open'})
+        self._stands()
+        packet.unlink()
+        self._asked('nothing closes the day now')
+
+    def test_leave_refused_after_it_was_held(self):
+        for kind in self._each(self.CLOSED):
+            self._late_and_confirmed()
+            self._shut(kind)
+            leave = self._leave('am')
+            self._stands()
+            self._decide(leave, 'refuse')
+            self._stands()
+        for kind in self._each(self.CLOSED):
+            leave = self._leave((8., 12.))
+            self._clocked('13:20', '17:00')
+            self._confirm()
+            self._shut(kind)
+            self._leave((13., 13.25))
+            self._stands([('late', 20, '13:00', '13:20', 'confirmed')])
+            self._decide(leave, 'refuse')
+            self._asked('the leave it was decided with is gone')
+
+    def test_early_minutes_and_leave_from_an_open_week(self):
+        for when in ('before', 'after'):
+            for kind in self._each(self.CLOSED):
+                self._clocked('08:00', '15:00')
+                self._confirm('%s:%s:early' % (self.employee.id, self.day.isoformat()))
+                if when == 'before':
+                    self._leave('pm')
                 self._shut(kind)
+                if when == 'after':
+                    self._leave('pm')
+                rows = self._close()
+                self.assertEqual((rows[0][:2], self.payload['late'][0]['changed'], self._open()),
+                                 (('early', 0), True, 1) if when == 'before' else (('early', 120), False, 0))
+
+    def test_leave_after_midnight_marks_the_evening_before(self):
+        night = self._evening(True, 22., 6., (4., 1.), 8., 'night')
+        tomorrow = self.day + timedelta(days=1)
+        for kind in self._each(self.CLOSED):
+            row = self._on(night, '22:00', '+06:00')
+            self._tap('22:20')
+            self._tap('06:00', day=tomorrow)
+            row.action_recalculate()
+            self.assertEqual(self._confirm(), 1)
+            before = self._close()
+            self.assertIn(('late', 20, '22:00', '22:20', 'confirmed'), before)
+            self._shut(kind)
+            self._leave((.01, 1.), day=tomorrow)
+            self.assertEqual(self._marked(), [True])
+            self.assertEqual((self._close(), self._late()[1]), (before, [False]))
+
+    def test_leave_approved_as_it_is_created(self):
+        for kind in self._each(('open',) + self.CLOSED):
+            self._late_and_confirmed()
+            self._shut(kind)
+            self.env['hr.leave'].with_context(leave_skip_state_check=True).sudo().create({
+                'employee_id': self.employee.id, 'holiday_status_id': self._kind('half_day').id, 'state': 'validate',
+                'request_date_from': self.day, 'request_date_to': self.day,
+                'request_date_from_period': 'am', 'request_date_to_period': 'am'})
+            self.assertEqual(self._marked(), [kind != 'open'])
+            if kind == 'open':
+                self._asked()
+            else:
                 self._stands()
+
+    def test_leave_that_was_split_is_not_a_new_approval(self):
+        self._late_and_confirmed()
+        first = self.day - timedelta(days=1) if self.day.weekday() else self.day
+        leave = self._leave('day', day=first, last=self.day + timedelta(days=1))
+        self._shut('approved')
+        self._asked()
+        leave._split_leaves(self.day, self.day + timedelta(days=1)) if first < self.day else leave._split_leaves(
+            self.day + timedelta(days=1), self.day + timedelta(days=2))
+        self.assertEqual(self._marked(), [False])
+
+    def test_a_failure_never_stops_the_leave(self):
+        self._late_and_confirmed()
+        self._shut('approved')
+
+        def broken(*_args):
+            raise ValueError('DEMO')
+        with patch.object(type(self.env['pb.time.pay']), '_reads_as_decided', broken), \
+                self.assertLogs('odoo.addons.pb_time_pay.models.leave_hold', 'ERROR'):
+            self.assertEqual(self._leave('am').state, 'validate')
+        self._asked('shown as changed instead')
+
+    def test_paid_minutes_can_be_marked(self):
+        self._late_and_confirmed()
+        self._shut('approved')
+        with patch.object(type(self.env['pb.time.late']), '_compute_pay_state',
+                          lambda rows: rows.update({'pay_state': 'paid'})):
+            self.env.invalidate_all()
+            self._leave('am')
+            self.assertEqual(self._marked(), [True])
 
     def test_early_leave_and_a_later_afternoon_off(self):
         self._clocked('08:00', '15:00')

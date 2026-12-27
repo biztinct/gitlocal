@@ -71,3 +71,29 @@ No growth with leave days or people (tested, Excel included), except My team's p
 - Today lesson file has no Indonesian; left.
 
 **Not checked:** Chrome in round 2; the server; old full suite (used the checker's).
+
+## Round 3
+
+`pb_time_pay` 1.2.4 (one new stored column), `pb_me_team` 1.2.10, tests.
+
+**Weekly Close.** A decided row is held only when leave was approved after the week was sent in or the day locked. `held_since_frozen` is set at that moment, and only if the row still read as decided just before. Reopening the week or day clears it, so a resend shows "Changed". Leave approved in an open week keeps blocking.
+
+**One choice to confirm.** Answering a held row again keeps the mark. Clearing it would reopen the approved week by itself. Any other answer clears it.
+
+**My team.** During a second leave: "leave". Leave over, not in yet: "Late · no clock-in yet" (en/vi/id). Long chips wrap.
+
+**Proof, old against new** (5 random stories, 60 people each)
+- No later leave: 648 rows identical, corrections included.
+- Later leave: 928 rows; 209 held, 719 as old, 0 wrong. After reopening some weeks: 157 held.
+- 83 rows with leave from the open week, never answered: all still "Changed".
+- Confirmed minutes for pay identical in all five.
+
+**Tests:** 1,363 run, 27 failures. 18 are on the known lists; the other 9 also fail on old code (mostly missing languages).
+
+**Chrome:** My team, 390 and 1440 px: no cut chips, no script errors.
+
+**Not checked:** the server; Weekly Close in Chrome; Vietnamese and Indonesian only as rendered text.
+
+**Left**
+- Open-week leave refused, then approved again after closing, counts as later leave.
+- Amber chip contrast is low (2.9), as before.

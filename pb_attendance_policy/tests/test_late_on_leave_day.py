@@ -8,6 +8,8 @@ from unittest.mock import patch
 from freezegun import freeze_time
 
 from odoo.tests.common import tagged
+from odoo.tools.misc import file_path
+from odoo.tools.translate import TranslationImporter
 
 from .test_part_day_leave import PartDayLeaveCase
 
@@ -151,7 +153,9 @@ class TestLateOnLeaveDay(PartDayLeaveCase):
             return row['status'], row.get('since')
         leave = self._leave('am')
         self._shift()
-        self.assertEqual(seen('13:10'), ('leave', None))
+        self.assertEqual([seen(at) for at in ('09:00', '12:30', '13:10')], [('leave', None)] * 3)
+        self.assertEqual(seen('13:30'), ('late', None), 'the leave is over: due, as on Today')
+        self.assertEqual(self._today_row('13:30', leave=leave)['is_late'], True)
         punch = self._in('13:20')
         self.assertEqual(seen('14:00'), ('late', '13:20'))
         punch.check_in = self._at(self.day, '13:05')
@@ -162,6 +166,44 @@ class TestLateOnLeaveDay(PartDayLeaveCase):
         self.assertEqual(seen('16:00'), ('leave', None), 'as before')
         self._decide(leave, 'refuse')
         self.assertEqual(seen('16:00'), ('out', '13:05'))
+
+    def test_my_team_page_with_two_leaves(self):
+        if 'pb.me.team' not in self.env:
+            self.skipTest('The My team page needs pb_me_team.')
+        boss = self._person('DEMO Boss', '0880109')
+        self.employee.parent_id = boss
+        self.env.user.tz = 'Asia/Ho_Chi_Minh'
+        Team, clock = self.env['pb.me.team'].sudo(), [True]
+
+        def seen(now):
+            with patch.object(type(Team), '_clock_in_use', lambda *a, **k: clock[0]):
+                out = Team.today(boss, now=self._at(self.day, now))
+            self.assertEqual(out['counts'][out['rows'][0]['status']], 1)
+            return out['rows'][0]['status']
+        self._leave('am')
+        self._leave((15., 16.))
+        self._shift()
+        # not in yet: due after the first leave, away again in the second
+        self.assertEqual([seen(at) for at in ('10:00', '13:30', '15:30', '16:30')], ['leave', 'late', 'leave', 'late'])
+        clock[0] = False
+        self.assertEqual(seen('13:30'), 'leave', 'no clock-ins here: nobody is late')
+        clock[0] = True
+        self._in('13:05')
+        self.assertEqual([seen(at) for at in ('14:00', '15:30', '16:30')], ['in', 'leave', 'in'])
+
+    def test_my_team_words(self):
+        if 'pb.me.team' not in self.env:
+            self.skipTest('The My team page needs pb_me_team.')
+        for lang, words in (('en_US', 'Late · no clock-in yet'), ('vi_VN', 'Trễ · chưa chấm công'),
+                            ('id_ID', 'Terlambat · belum absen masuk')):
+            if lang != 'en_US':
+                self.env['res.lang']._activate_lang(lang)
+                po = TranslationImporter(self.env.cr)
+                po.load_file(file_path('pb_me_team/i18n/%s.po' % lang), lang)
+                po.save()
+                self.env.invalidate_all()
+            page = self.env['ir.qweb'].with_context(lang=lang)._render('pb_me_team.pbmt_status', {'r': {'status': 'late'}})
+            self.assertIn(words, str(page))
 
     def _sheet(self):
         if 'pb.time.review' not in self.env:

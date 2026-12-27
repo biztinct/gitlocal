@@ -107,7 +107,8 @@
     .pbmt-person-body { flex: 1; min-width: 0; display: flex; flex-direction: column; }
     .pbmt-person-n { font-size: 13.5px; font-weight: 700; color: var(--pbim-ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .pbmt-person-j { font-size: 12px; color: var(--pbim-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    .pbmt-person .pbmt-chip { max-width: 55%; overflow: hidden; text-overflow: ellipsis; }
+    // long words take a second line, never cut
+    .pbmt-person .pbmt-chip { max-width: 55%; white-space: normal; text-align: center; line-height: 1.3; border-radius: 14px; }
 
     // the calendar
     .pbmt-legend {

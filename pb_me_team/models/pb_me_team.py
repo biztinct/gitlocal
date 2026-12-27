@@ -359,34 +359,42 @@ class PbMeTeam(models.AbstractModel):
         return min(rows.mapped('hour_from'))
 
     @api.model
-    def _late_by_leave(self, day, leave_of, punches, now, tz):
-        """ATTREVIEW V6: {member id: late minutes} for the members who are
-        clocked in now on a day with APPROVED leave for part of it, from the
-        one rule every screen reads. Everybody else is not in it, nor is
-        somebody whose leave is running: their row stays as it was. Read once
-        for the whole team."""
+    def _late_by_leave(self, day, leaves_of, punches, now, tz, expect):
+        """ATTREVIEW V6: {member id: late minutes} for the members at work on
+        a day with APPROVED leave for part of it, from the one rule every
+        screen reads: clocked in now, or due on their shift and not in yet
+        (when they are ``expect``ed: then only if late, as on Today). Everybody else
+        is not in it, nor is somebody whose leave is running: their row stays
+        as it was. Read once for the whole team."""
         if 'pb.attendance.exception.engine' not in self.env:
             return {}
         Engine = self.env['pb.attendance.exception.engine'].sudo()
-        came = {}
-        for member_id, leave in leave_of.items():
+        came, awaited = {}, []
+        for member_id, leaves in leaves_of.items():
+            leaves = [lv for lv in leaves if lv.state == 'validate']
+            if not leaves or any(
+                    lv.date_from <= now < lv.date_to
+                    or day.isoformat() not in (Engine._leave_partial_days(lv) or ()) for lv in leaves):
+                continue
             atts = punches.get(member_id)
-            if atts and not atts[-1].check_out and leave.state == 'validate' \
-                    and day.isoformat() in (Engine._leave_partial_days(leave) or ()) \
-                    and not leave.date_from <= now < leave.date_to:
-                came[leave.employee_id] = atts[0].check_in
-        if not came:
+            if not atts and expect:
+                awaited.append(leaves[0].employee_id)
+            elif atts and not atts[-1].check_out:
+                came[leaves[0].employee_id] = atts[0].check_in
+        if not came and not awaited:
             return {}
         first_of = {}
         for shift in self.env['hr.shift.planning'].sudo().search([
-                ('employee_id', 'in', [m.id for m in came]), ('date', '=', day),
+                ('employee_id', 'in', [m.id for m in [*came, *awaited]]), ('date', '=', day),
                 ('state', 'in', ('published', 'completed'))], order='start_datetime, id'):
             first_of.setdefault(shift.employee_id, shift)
-        arrivals = {s.id: s.actual_check_in or came[m] for m, s in first_of.items()}
+        arrivals = {s.id: s.actual_check_in or came.get(m) for m, s in first_of.items()}
         found = Engine._leave_late(
-            self.env['hr.shift.planning'].sudo().union(*first_of.values()), arrivals)
+            self.env['hr.shift.planning'].sudo().union(*first_of.values()), arrivals, now)
         out = {m.id: found.get(s.id, max(0.0, (arrivals[s.id] - s.start_datetime).total_seconds() / 60.0))
-               for m, s in first_of.items()}
+               for m, s in first_of.items() if m in came}
+        out.update({m.id: found[s.id] for m, s in first_of.items()
+                    if m not in came and found.get(s.id, 0.0) > LATE_GRACE_MIN})
 
         def at(hour):
             local = tz.localize(datetime.combine(day, time.min) + timedelta(hours=hour))
@@ -439,8 +447,9 @@ class PbMeTeam(models.AbstractModel):
         leaves = self.env['hr.leave'].sudo().search([
             ('employee_id', 'in', team.ids), ('state', 'in', LEAVE_LIVE),
             ('request_date_from', '<=', day), ('request_date_to', '>=', day)])
-        leave_of = {}
+        leave_of, leaves_of = {}, {}
         for lv in leaves:
+            leaves_of.setdefault(lv.employee_id.id, []).append(lv)
             # an approved leave wins over one still being asked for
             if lv.employee_id.id not in leave_of or lv.state == 'validate':
                 leave_of[lv.employee_id.id] = lv
@@ -458,9 +467,11 @@ class PbMeTeam(models.AbstractModel):
         hour_now = local_now.hour + local_now.minute / 60.0
         counts = {'in': 0, 'leave': 0, 'late': 0, 'missing': 0, 'off': 0,
                   'out': 0, 'unknown': 0}
-        # at work on a day with approved leave for part of it: late minutes as
-        # the day counts them
-        late_by_leave = self._late_by_leave(day, leave_of, punches, now or fields.Datetime.now(), tz)
+        # at work, or due, on a day with approved leave for part of it: late
+        # minutes as the day counts them
+        late_by_leave = self._late_by_leave(
+            day, leaves_of, punches, now or fields.Datetime.now(), tz,
+            clock and out['holiday'] is None)
         for member in team:
             row = self._person(member)
             lv = leave_of.get(member.id)
@@ -491,6 +502,8 @@ class PbMeTeam(models.AbstractModel):
                     row['status'] = 'out'
                     row['left'] = pytz.utc.localize(last.check_out).astimezone(
                         tz).strftime('%H:%M')
+            elif by_leave is not None:
+                row['status'] = 'late'      # the leave is over, not in yet
             elif out['holiday'] is not None or start is None:
                 row['status'] = 'off'
             elif clock and hour_now > start + NO_PUNCH_AFTER_MIN / 60.0:

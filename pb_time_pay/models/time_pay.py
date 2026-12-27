@@ -855,26 +855,9 @@ class PbTimePay(models.AbstractModel):
 
     # ======================================================= Close payload
     @api.model
-    def _close_payload(self, department_id=False, week_start=False,
-                       search=False):
-        """What the Close section draws. PURE (W21/W25)."""
-        self._require_reader()
-        Close = self.env['pb.close']
-        df = Close._monday(week_start)
-        dt = df + timedelta(days=6)
-        today = fields.Date.context_today(self)
-        emps, _truncated = Close._population(department_id, search)
-        suggestions, late = self._week(emps, df, dt, today)
-        names = {e.id: e for e in emps}
-        company = self.env.company
-        locked = self.env['pb.wf.lock']._locked_dates(
-            company, [df + timedelta(days=i) for i in range(7)])
-        own = self._own_employee_ids()
-        if 'biz.approval.engine' in self.env:
-            own = {e.id for e in emps if e.id in own and
-                   self.env['biz.approval.engine']._local_choice(e.company_id, 'time') != 'allow'}
-
-        # ---- suggestions: minus what already has a request or was dismissed
+    def _entered_overtime(self, emps, df, dt):
+        """({(emp_id, date, kind)} already entered or dismissed, {(emp_id,
+        date)} already settled as a public holiday)."""
         existing = set()
         # TIMEOFF2 P6: a day that was a public holiday for everyone before and
         # is not one of this person's own now. If public-holiday overtime was
@@ -904,6 +887,79 @@ class PbTimePay(models.AbstractModel):
                         and r['date'] in moved.get(r['employee_id'][0], ()):
                     settled_holiday.add((r['employee_id'][0],
                                          r['date'].isoformat()))
+        return existing, settled_holiday
+
+    @api.model
+    def _late_read(self, emps, df, dt, today, late, settled_holiday):
+        """({key: decided row}, {key: row of the days as the Close shows it})."""
+        Late = self.env['pb.time.late'].sudo()
+        stored = {}
+        if emps:
+            for row in Late.search([('employee_id', 'in', emps.ids),
+                                    ('date', '>=', df), ('date', '<=', dt)]):
+                stored[row._key()] = row
+        # TIMEOFF2 P6: a day already paid as public-holiday overtime stays a
+        # holiday for lateness too (nobody is late on a holiday).
+        live = {r['key']: r for r in late
+                if (r['employee_id'], r['date']) not in settled_holiday}
+        # ATTREVIEW V6: time off approved after the week was sent in or the day
+        # locked does not reopen it. The row reads as it was decided. Any other
+        # difference is shown and asked, as always.
+        held = Late.browse([
+            row.id for key, row in stored.items()
+            if row.held_since_frozen and self._late_differs(row, live.get(key))
+            and (row.employee_id.id, row.date.isoformat()) not in settled_holiday])
+        for row in self._before_leave(held._pb_closed(), df, dt, today):
+            live[row._key()] = {
+                'employee_id': row.employee_id.id, 'date': row.date.isoformat(),
+                'kind': row.kind, 'minutes': row.minutes, 'basis': row.basis,
+                'expected_at': row.expected_at, 'actual_at': row.actual_at,
+                'from_day_result': row.from_day_result}
+        return stored, live
+
+    @api.model
+    def _late_differs(self, row, r):
+        """Is the decided ``row`` no longer what the days say (``r``)?"""
+        # Decided from the clock-in alone, before the time off was approved:
+        # asked once more, so the decision stands when the week is closed.
+        return bool(row) and (row.minutes != (r['minutes'] if r else 0) or bool(
+            r and r.get('from_day_result') and not row.from_day_result))
+
+    @api.model
+    def _reads_as_decided(self, rows):
+        """Those of the decided ``rows`` the Close does not show as changed."""
+        if not rows:
+            return rows
+        Pay, emps = self.sudo(), rows.employee_id
+        df, dt = min(rows.mapped('date')), max(rows.mapped('date'))
+        today = fields.Date.context_today(self)
+        _stored, live = Pay._late_read(
+            emps, df, dt, today, Pay._week(emps, df, dt, today)[1],
+            Pay._entered_overtime(emps, df, dt)[1])
+        return rows.filtered(lambda row: not self._late_differs(row, live.get(row._key())))
+
+    @api.model
+    def _close_payload(self, department_id=False, week_start=False,
+                       search=False):
+        """What the Close section draws. PURE (W21/W25)."""
+        self._require_reader()
+        Close = self.env['pb.close']
+        df = Close._monday(week_start)
+        dt = df + timedelta(days=6)
+        today = fields.Date.context_today(self)
+        emps, _truncated = Close._population(department_id, search)
+        suggestions, late = self._week(emps, df, dt, today)
+        names = {e.id: e for e in emps}
+        company = self.env.company
+        locked = self.env['pb.wf.lock']._locked_dates(
+            company, [df + timedelta(days=i) for i in range(7)])
+        own = self._own_employee_ids()
+        if 'biz.approval.engine' in self.env:
+            own = {e.id for e in emps if e.id in own and
+                   self.env['biz.approval.engine']._local_choice(e.company_id, 'time') != 'allow'}
+
+        # ---- suggestions: minus what already has a request or was dismissed
+        existing, settled_holiday = self._entered_overtime(emps, df, dt)
         kind_labels = dict(self.env['hr.overtime.request']._fields[
             'overtime_type']._description_selection(self.env))
         basis_labels = self._basis_labels()
@@ -926,37 +982,7 @@ class PbTimePay(models.AbstractModel):
         sugg_hours = round(sum(r['hours'] for r in sugg_rows), 2)
 
         # ---- late and early: live rows merged with the stored decisions
-        Late = self.env['pb.time.late'].sudo()
-        stored = {}
-        if emps:
-            for row in Late.search([('employee_id', 'in', emps.ids),
-                                    ('date', '>=', df), ('date', '<=', dt)]):
-                stored[row._key()] = row
-        # TIMEOFF2 P6: a day already paid as public-holiday overtime stays a
-        # holiday for lateness too (nobody is late on a holiday).
-        live = {r['key']: r for r in late
-                if (r['employee_id'], r['date']) not in settled_holiday}
-
-        def differs(row, r):
-            # Decided from the clock-in alone, before the time off was approved:
-            # asked once more, so the decision stands when the week is closed.
-            return bool(row) and (row.minutes != (r['minutes'] if r else 0) or bool(
-                r and r.get('from_day_result') and not row.from_day_result))
-        # ATTREVIEW V6: time off approved after the decision does not reopen a
-        # week that is approved or waiting, or a locked day. The row reads as
-        # it was decided. Any other difference is shown and asked, as always.
-        moved = Late.browse([row.id for key, row in stored.items() if differs(row, live.get(key))
-                             and (row.employee_id.id, row.date.isoformat()) not in settled_holiday])
-        if moved:
-            frozen = self.env['pb.timesheet.freeze'].sudo().frozen_map(
-                [(row.employee_id.id, row.date) for row in moved])
-            moved = moved.filtered(lambda row: row.date in locked or (row.employee_id.id, row.date) in frozen)
-            for row in self._before_leave(moved, df, dt, today):
-                live[row._key()] = {
-                    'employee_id': row.employee_id.id, 'date': row.date.isoformat(),
-                    'kind': row.kind, 'minutes': row.minutes, 'basis': row.basis,
-                    'expected_at': row.expected_at, 'actual_at': row.actual_at,
-                    'from_day_result': row.from_day_result}
+        stored, live = self._late_read(emps, df, dt, today, late, settled_holiday)
         late_rows = []
         for key in sorted(set(live) | set(stored)):
             r = live.get(key)
@@ -968,7 +994,7 @@ class PbTimePay(models.AbstractModel):
             day = fields.Date.to_date(r['date'] if r else row.date)
             minutes_live = r['minutes'] if r else 0
             state = row.state if row else 'open'
-            changed = differs(row, r)
+            changed = self._late_differs(row, r)
             tz = pytz.timezone(emp.tz or 'UTC') if emp.tz else pytz.UTC
             late_rows.append(dict(
                 self._person(emp, day),
