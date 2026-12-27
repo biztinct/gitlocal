@@ -608,10 +608,20 @@ class TestDeskEveryday(OnThatDay, PeopleCase):
             self.assertIn('CEO', sent['time_off_only']['reason'])
             self.assertIn('leave', sent['time_off_only']['reason'])
 
-    def test_14_without_the_ai_a_typed_question_is_no_guess(self):
+    def test_14_without_the_ai_the_common_ones_are_matched_and_the_rest_is_no_guess(self):
         self.ended()
-        for typed, _code in TYPED_LIVE:
-            said = self.ask_desk(self.payroll, self.person, typed)
+        route = patch.object(P.leave_route, 'outcomes', lambda env, employee, others=None: {
+            1: ((False, (self.line.id,)), (False, (self.payroll.id,)))})
+        with route:
+            found = self.findings(self.payroll, self.person)
+            for typed, code in TYPED_LIVE:
+                said = self.ask_desk(self.payroll, self.person, typed)
+                self.assertEqual(said['headline'], A.shown(found[code])['headline'], typed)
+            # the way to somebody else is a set-up matter: the soft sentence, no fix (D7)
+            said = self.ask_desk(self.payroll, self.person, TYPED_LIVE[1][0])
+            self.assertEqual(said['state'], 'setup')
+            self.assertNothingOf(self.note(self.payroll, said['case_id']), said)
+            said = self.ask_desk(self.payroll, self.person, 'Why was the payslip wrong?')
             self.assertEqual((said['state'], said['headline']), ('other', ''))
 
     # ---------------------------------------------------------------- nothing leaks

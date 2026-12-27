@@ -122,19 +122,19 @@ patch(AiInsightChatEmbedded.prototype, {
             this._readHelper(this._pushHelper({ kind: "guide", answer }), spoken);
             this._pushHelper({ kind: "desk", card: this.desk.newStuck(card.caseId).id });
         } else {
-            this._deskRefuse(card.question, spoken);
+            this._deskRefuse(card.question, spoken, card.answer.miss);
         }
     },
 
     /** The quiet card, for a question or for a pressed button (no question). */
-    _deskRefuse(question = "", spoken = false) {
+    _deskRefuse(question = "", spoken = false, miss = "onlyThis") {
         if (!this.desk.state.case || (!question && this._deskRefusedLast())) {
             return null;
         }
-        const turn = this._pushHelper({ kind: "desk", card: this.desk.refuse(question).id });
+        const turn = this._pushHelper({ kind: "desk", card: this.desk.refuse(question, miss).id });
         this._scrollToBottom(true);         // the person is waiting for this
         if (spoken || (question && this.state.ttsOn)) {
-            this.speak(say("onlyThis", this.props.lang), turn.id);
+            this.speak(say(miss, this.props.lang), turn.id);
         }
         return null;
     },

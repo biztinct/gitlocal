@@ -13796,6 +13796,8 @@ const QA = [
                       "Hoa mở một nhân viên và bấm nút tròn ở phía trên. Hoa bấm Vì sao không thể trả lương cho người này qua ngân hàng? PayAI trả lời: Người này chưa có tài khoản ngân hàng nào được lưu.") },
       { k: "ok", v: B("Set-up changes are made by the support team. PayAI tells you the reason and offers a ticket. You do not have to find or change anything yourself.",
                       "Việc thay đổi phần thiết lập do đội hỗ trợ làm. PayAI cho bạn biết lý do và đề nghị gửi yêu cầu hỗ trợ. Bạn không phải tự tìm hay tự thay đổi gì.") },
+      { k: "ok", v: B("You can type a question in your own words. Without AI, PayAI only understands common ones, such as When did the contract end? PayAI tells you when AI is not switched on for you.",
+                      "Bạn có thể nhập câu hỏi theo cách của mình. Khi không có AI, PayAI chỉ hiểu các câu thường gặp, như Hợp đồng kết thúc khi nào? PayAI sẽ cho bạn biết khi AI chưa được bật cho bạn.") },
       { k: "warn", v: B("Pictures are sent as you see them. If you do not want to send one, press Remove.",
                         "Ảnh được gửi đúng như bạn thấy. Nếu không muốn gửi ảnh nào, hãy bấm Bỏ.") },
       { k: "src", v: B("The PayAI Desk switch, its cards in PayAI, and the Add Ticket form.",

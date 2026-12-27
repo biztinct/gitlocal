@@ -137,7 +137,7 @@ function helpedHTML(card, live, t) {
  *  ways on: a ticket, or the same question to PayAI with the Desk closed. */
 function refusedHTML(card, ui, t) {
     return `<section class="pdesk-card${card.last === "answer" ? SP + "pdesk-in" : ""}" role="status">
-        <p class="pdesk-head">${esc(t("onlyThis"))}</p>${othersHTML(card, ui, t)}${ui.live(card) ? refusedGoHTML(card, ui, t) : ""}</section>`;
+        <p class="pdesk-head">${esc(t(card.miss))}</p>${othersHTML(card, ui, t)}${ui.live(card) ? refusedGoHTML(card, ui, t) : ""}</section>`;
 }
 
 function refusedGoHTML(card, ui, t) {

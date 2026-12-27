@@ -1188,13 +1188,23 @@ def check_login(env, record, ctx):
 
 @desk_check(EMPLOYEE, 'dates', _lt("Read the contract dates"))
 def check_dates(env, record, ctx):
-    """The contract that runs today, as the asker may read it."""
+    """The contract that runs today, as the asker may read it. When none does: the
+    newest one that ended, only for somebody who sees every contract there is."""
     if not record.active or not env[CONTRACT].has_access('read'):
         return None
     today = _today(env)
     now = _contracts(env, record)[record.id].filtered(
         lambda c: c.active and c.company_id == record.company_id and c.state == 'open'
         and c.date_start and c.date_start <= today and (not c.date_end or c.date_end >= today))
+    if not now:
+        ended = (_every_contract(env, record) or now).filtered(
+            lambda c: c.state in ('open', 'close') and c.date_end and c.date_end < today)
+        last = ended.sorted('date_end', reverse=True)[:1]
+        return last and {'facts': [], 'verdict': info(
+            'dates_ended', env._("When did this person's contract end?"),
+            env._("This person's contract with %(company)s ended on %(day)s.",
+                  company=last.company_id.name, day=ctx.day(last.date_end)),
+            ai_reason=env._("The last day of this person's contract."))} or None
     if len(now) != 1:
         return None
     company, start = now.company_id.name, ctx.day(now.date_start)
