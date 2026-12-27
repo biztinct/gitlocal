@@ -1,5 +1,5 @@
 """Team checks are evidence only. No timesheet packet, payroll or OT writes."""
-from base64 import b64encode
+from base64 import b64decode, b64encode
 from collections import defaultdict, Counter
 from datetime import timedelta, datetime, time
 import hashlib
@@ -13,6 +13,8 @@ from odoo import fields, models, _
 from odoo.exceptions import AccessError, UserError
 from odoo.tools import SQL
 
+from . import kept as kept_days
+from .kept import GROUPS
 from .review import CALM, CLOSER, local
 
 _logger = logging.getLogger(__name__)
@@ -139,18 +141,29 @@ class Light:
     def __init__(self, first):
         self.first, self.staff, self.kinds, self.shifts, self.policies = first, {}, {}, {}, set()
 
-    def row(self, number, emp, day, state, kind, night, shift, first, last, hours, live, mine, seal, leave, taps):
-        """`hours`: normal, overtime, break, late and deducted minutes, or None."""
+    @staticmethod
+    def record(number, emp, day, state, kind, night, shift, first, last, hours, seal, leave, taps):
+        """`hours`: normal, overtime, break, late and deducted minutes, or None.
+        The day, the kind and the shift are still what they are here: their
+        places in the answer's own tables are filled in by `row`."""
         record = [
-            number, emp, (day - self.first).days, STATES.index(state), self.kinds.setdefault(kind, len(self.kinds)),
-            night | bool(last and last.date() > day) << 1 | live << 2 | mine << 3,
-            self.shifts.setdefault(shift, len(self.shifts)),
+            number, emp, None, STATES.index(state), kind, night | bool(last and last.date() > day) << 1, shift,
             first.hour * 60 + first.minute if first else None, last.hour * 60 + last.minute if last else None,
             *(hours or (None,) * 5), seal, leave or None,
             # The list guesses the missing side from the day's own records.
             None if first or last else [hm(p) for p in taps if p.date() == day] or None]
         while record[-1] is None:
             record.pop()
+        return record
+
+    def row(self, record, offset, yes, live, mine):
+        """The record as it goes out, `offset` days into the period."""
+        record[2] = offset
+        if yes:
+            record[3] = STATES.index('yes')
+        record[4] = self.kinds.setdefault(record[4], len(self.kinds))
+        record[5] |= live << 2 | mine << 3
+        record[6] = self.shifts.setdefault(record[6], len(self.shifts))
         return record
 
 
@@ -253,13 +266,26 @@ class TeamTimesheets(models.Model):
         return seals
 
     def _team_sheet(self, team, rows, lines=None, leave=None, light=None):
-        """One dict per roster row. Every lookup is one query for the whole
-        range and everything shared by many rows (person, shift, policy, day)
-        is worked out once, so the number of queries does not depend on the
-        number of rows (test_sheet_speed). `lines` are the rows' own values
-        when the caller has just read them. A `leave` list, when given, collects
+        """One dict per roster row. `lines` are the rows' own values when the
+        caller has just read them. A `leave` list, when given, collects
         [person, "YYYY-MM-DD"] for the days approved leave cleared. With a
         `light` (Light) the rows are its short lists: same days, same states."""
+        return self._finish(rows, self._day_records(team, rows, lines, bool(light)), leave, light)
+
+    def _day_records(self, team, rows, lines=None, light=False, crowd=None, owners=None, domain=None):
+        """What there is to say about each roster row, whoever reads it and
+        whenever: (day, [roster id, person, what, more]), in the rows' order.
+        `what` is None for a day that needs no row (`more`: cleared by approved
+        leave), else the row without the confirmation, "at work now" and the
+        times suggested from other days, which `_finish` adds. Plain values
+        only: these lists are also kept as JSON (kept.py), so anything read
+        here must be part of the key made there.
+
+        Every lookup is one query for the whole range and everything shared by
+        many rows (person, shift, policy, day) is worked out once, so the
+        number of queries does not depend on the number of rows
+        (test_sheet_speed). `crowd`: {zone: people} when the rows are part of
+        a longer list; `owners`: see `_pb_day_punches`; `domain`: see `_flags`."""
         if not rows:
             return []
         company = self.env.company
@@ -285,24 +311,21 @@ class TeamTimesheets(models.Model):
                                     f'{hours or 0.0!r}, {bonus or 0.0!r}]')
             if status == 'approved':
                 approved[roster] += hours or 0.0
-        checked = {(roster, signature): by for _id, roster, signature, by in plain(
-            self.env['pb.team.day.confirmation'].sudo(),
-            [('company_id', '=', company.id)] + self._of_rows('roster_id', rows, days),
-            ['roster_id', 'signature', 'create_uid']) if roster in found}
         # Evidence once for the whole range; flags bounded to these rows only
         # (never the whole review history).
         zones, policies = {}, {}
         for policy in rows.env['pb.attendance.policy'].browse({line[7] for line in lines}):
             if policy.tz not in zones:
                 tz = pytz.timezone(policy.tz)
-                zones[policy.tz] = LocalTimes(tz), datetime.now(tz).date()
-            policies[policy.id] = (policy.tz, policy.state, *zones[policy.tz])
+                zones[policy.tz] = LocalTimes(tz)
+            policies[policy.id] = policy.tz, policy.state, zones[policy.tz]
         groups = {}
         for line in lines:
-            seen, who = groups.setdefault((company.id, policies[line[7]][0]), (set(), set()))
+            zone = policies[line[7]][0]
+            seen, who = groups.setdefault((company.id, zone), (set(), set(crowd[zone] if crowd else ())))
             seen.add(line[2])
             who.add(line[1])
-        points = rows._pb_day_punches(groups)
+        points = rows._pb_day_punches(groups, owners)
         # Only a day without attendance can be excused or have a time to suggest;
         # so can one on a different shift.
         closer = rows.browse([line[0] for line in lines
@@ -310,7 +333,7 @@ class TeamTimesheets(models.Model):
         closer.fetch(CLOSER)
         excused = closer._pb_excused_dates(points)
         issues = {r['id']: r for r in self._flags(team, rows, excused, [
-            line[0] for line in lines if line[10] and line[10] not in CALM], days)}
+            line[0] for line in lines if line[10] and line[10] not in CALM], days, domain)}
         versions = self.env['pb.work.rules'].sudo().search([
             ('company_id', '=', company.id), ('state', '=', 'active')], order='date_from desc,id desc')
         rules = {day: versions.filtered(lambda x: x.date_from <= day)[:1] for day in days}
@@ -324,12 +347,10 @@ class TeamTimesheets(models.Model):
                         e.pb_attendance_category or '') for e in rows.env['hr.employee'].browse(people)}
         shifts = {t.id: (t.start_hour, t.end_hour, clock(t.start_hour)+' – '+clock(t.end_hour))
                   for t in rows.env['hr.shift.template'].browse({line[4] for line in lines})}
-        names = {user.id: user.name for user in self.env['res.users'].sudo().browse(set(checked.values()) - {None})}
         ordered = {key: sorted(stamps) for key, stamps in points.items()}
         calendar = {day: (str(day), day+timedelta(days=1), datetime.combine(day+timedelta(days=1), time(9,30)),
                           datetime.combine(day+timedelta(days=1), time(5))) for day in days}
         output = []
-        guesses = []
         seals = self._seals(lines, company, policies, day_rule)
         for (number, emp, day, progress, template, _starts, _ends, policy, _day_kind, group, status, stored,
              normal, overtime, att, owner, check_in, check_out, _written) in lines:
@@ -337,12 +358,11 @@ class TeamTimesheets(models.Model):
             normal, overtime = normal or 0.0, overtime or 0.0
             flag = issues.get(number, {})
             if number in excused or (not att and status == 'Paid holiday without punches' and not flag):
-                if leave is not None and excused.get(number) == 'leave':
-                    leave.append([emp, str(day)])
+                output.append((day, [number, emp, None, excused.get(number) == 'leave']))
                 continue
             name, code, dep, category = staff[emp]
             start_hour, end_hour, label = shifts[template]
-            zone, policy_state, here, now = policies[policy]
+            zone, policy_state, here = policies[policy]
             day_text, next_day, morning, early = calendar[day]
             first = here(check_in) if check_in else None
             last = here(check_out) if check_out else None
@@ -358,9 +378,9 @@ class TeamTimesheets(models.Model):
             kind = flag.get('k', 'shift')
             current = bool(status == CLEAR and first and last and owner == emp and
                            (not day_rule[day] or proof.get('work_rules_id') == day_rule[day]))
-            # live: waiting only because today's shift is not counted yet (not
-            # an approval or a recalculation). The screen says "At work" for it.
-            live = False
+            # open: waiting only because the shift is not counted yet (not an
+            # approval or a recalculation). Today the screen says "At work".
+            still_open = False
             if progress == 'completed' or key in frozen or day in closed or policy_state != 'active':
                 state, kind = 'check', 'locked'
             elif key in pending or flag.get('status') == 1 or number in queued:
@@ -371,13 +391,13 @@ class TeamTimesheets(models.Model):
                 state = 'check'
             elif not current:
                 state = 'wait' if not flag else 'check'
-                live = state == 'wait' and day == now
+                still_open = state == 'wait'
             else:
                 state = 'ready'
             # Hash the evidence again on submission. A new swipe, shift,
             # calculation or OT decision invalidates a previous confirmation.
             # A light day needs it only when it can be confirmed or undone.
-            signature = prior = None
+            signature = None
             if state == 'ready' or not light:
                 sealed = seals[number].copy()
                 # A leave request only when one exists, so older confirmations
@@ -385,9 +405,6 @@ class TeamTimesheets(models.Model):
                 sealed.update((f'[{", ".join(requests.get(number, ()))}], [{", ".join(map(stamp, taps))}]'
                                + (f', "{flag["lv"]}"' if flag.get('lv') else '') + ']').encode())
                 signature = sealed.hexdigest()
-                prior = checked.get((number, signature))
-                if state == 'ready' and (number, signature) in checked:
-                    state = 'yes'
             suggested = guess = None
             if state == 'check' and not taps and kind in ('missing','shift'):
                 kind = 'absent'
@@ -412,14 +429,10 @@ class TeamTimesheets(models.Model):
                     kind = 'unclear'
             worked = (minutes(normal), minutes(overtime), minutes(proof.get('break_hours')),
                       int(proof.get('late_minutes') or 0), minutes(proof.get('penalty_hours'))) if current else None
-            mine = bool(state == 'yes' and prior == self.env.uid)
-            live = live and state == 'wait'
             if light:
-                light.staff[emp] = name, code, dep
-                light.policies.add(policy)
-                output.append(light.row(
-                    number, emp, day, state, kind, night, label, first, last, worked, live, mine,
-                    b64encode(sealed.digest()).decode() if signature else None, flag.get('lv'), taps))
+                output.append((day, [number, emp, Light.record(
+                    number, emp, day, state, kind, night, label, first, last, worked,
+                    b64encode(sealed.digest()).decode() if signature else None, flag.get('lv'), taps), [policy, still_open]]))
                 continue
             line = dict(id=number, person=emp, version=signature, name=name,
                 code=code, dep=dep,
@@ -432,15 +445,163 @@ class TeamTimesheets(models.Model):
                 breaks=worked[2] if worked else None, late=worked[3] if worked else None,
                 ded=worked[4] if worked else None,
                 pol=policy, cat=proof.get('category') or group or category,
-                by=names.get(prior, False) if state == 'yes' else '',
+                by='', mine=False, live=False, leave=flag.get('lv', ''))
+            output.append((day, [number, emp, line, [policy, still_open, guess and [
+                template, str(guess[0]), guess[1], str(guess[2])]]]))
+        return output
+
+    def _finish(self, rows, records, leave=None, light=None):
+        """The rows of a sheet from its days' records (which it uses up): who
+        confirmed them, what is being worked right now, and the times to
+        suggest. All of it is asked again on every call. `rows`: the roster
+        rows of these records, or their ids."""
+        if not records:
+            return []
+        rows = self.env['hr.shift.planning'].browse(rows if isinstance(rows, list) else rows.ids)
+        days = {day for day, _entry in records}
+        checked = defaultdict(dict)
+        for _id, roster, signature, by in plain(
+                self.env['pb.team.day.confirmation'].sudo(),
+                [('company_id', '=', self.env.company.id)] + self._of_rows('roster_id', rows, days),
+                ['roster_id', 'signature', 'create_uid']):
+            checked[roster][signature] = by
+        zones, today = {}, {}
+        for policy in self.env['pb.attendance.policy'].sudo().browse({entry[3][0] for _day, entry in records if entry[2]}):
+            zone = pytz.timezone(policy.tz)
+            zones[policy.id], today[policy.id] = LocalTimes(zone), datetime.now(zone).date()
+        if light:
+            staff = {e.id: (e.name, e.barcode or e.pb_clock_code or '', e.department_id.name or '—')
+                     for e in self.env['hr.employee'].sudo().browse(dict.fromkeys(entry[1] for _day, entry in records if entry[2]))}
+            offsets = {day: (day - light.first).days for day in days}
+        ready, uid = STATES.index('ready'), self.env.uid
+        output, confirmed, guesses = [], [], []
+        for day, (number, emp, row, more) in records:
+            if not row:
+                if more and leave is not None:
+                    leave.append([emp, str(day)])
+                continue
+            policy, still_open = more[:2]
+            live = still_open and day == today[policy]
+            checks = checked.get(number)
+            if light:
+                # The seal is the version in fewer letters.
+                seal = b64decode(row[14]).hex() if checks and row[3] == ready else None
+                yes = bool(seal) and seal in checks
+                light.staff.setdefault(emp, staff[emp])
+                light.policies.add(policy)
+                output.append(light.row(row, offsets[day], yes, live, yes and checks[seal] == uid))
+                continue
+            if live:
+                row['live'] = True
+            if checks and row['state'] == 'ready' and row['version'] in checks:
+                row['state'] = 'yes'
                 # A team manager may only reopen their own confirmations.
-                mine=mine, live=live, leave=flag.get('lv', ''))
-            output.append(line)
-            if guess:
-                guesses.append((line, day, template, here, *guess))
+                row['mine'] = checks[row['version']] == uid
+                confirmed.append((row, checks[row['version']]))
+            output.append(row)
+            if more[2]:
+                template, tap, entry, target = more[2]
+                guesses.append((row, day, template, zones[policy], fields.Datetime.to_datetime(tap), entry,
+                                fields.Datetime.to_datetime(target)))
+        if confirmed:
+            names = {user.id: user.name for user in self.env['res.users'].sudo().browse({by for _row, by in confirmed} - {None})}
+            for row, by in confirmed:
+                row['by'] = names.get(by, False)
         if guesses:
             self._usual_times(guesses)
         return output
+
+    def _period_records(self, team, start, end, light):
+        """`_day_records` for a whole period, taking from the kept days
+        (kept.py) those whose key is still right and working out the rest."""
+        Shift, company = self.env['hr.shift.planning'].sudo(), self.env.company
+        period = [('date', '>=', start), ('date', '<=', end)]
+        domain = self._domain(team)
+
+        def direct():
+            lines = self._sheet_lines(Shift, domain + period)
+            return self._day_records(team, Shift.browse([line[0] for line in lines]), lines, light)
+
+        if not light and (end - start).days >= LONG:
+            # An old page: too much to keep for something nobody asks twice.
+            return direct()
+        self.env.flush_all()
+        # The people this reader may see, as the database says it, and the
+        # rules their shifts follow.
+        query = Shift._search(domain + period)
+        seen = self.env.execute_query(query.select(SQL('DISTINCT %s, %s', *(
+            SQL.identifier(query.table, name) for name in ('employee_id', 'pb_policy_id')))))
+        visible = {person for person, _policy in seen}
+        if not visible:
+            return []
+        if team and len(visible) * kept_days.FEW < self.env['hr.employee'].sudo().search_count([('company_id', '=', company.id)]):
+            return direct()
+        groups = {person % GROUPS for person in visible}
+        staff, owners, unsure = self._staff_book(company)
+        mixed = {person % GROUPS for person in unsure}
+        kind = 'light' if light else 'full'
+        keys = {place: key for place, key in self._day_keys(company, start, end, kind, staff).items() if place[1] in groups}
+        # Yesterday and today change with every clock record: not worth keeping.
+        moment = fields.Datetime.now()
+        fresh = {(moment + timedelta(hours=n)).date() for n in (-36, -24, -12, 0, 14)}
+        fixed = {place: key for place, key in keys.items() if key and place[0] not in fresh and place[1] not in mixed}
+        Kept = self.env['pb.team.day.kept'].sudo()
+        kept = Kept._load(company, kind, fixed) if fixed else {}
+        apart = self._strangers(company, start, end, visible, team) if team else set()
+        records, missing = [], []
+        for place in keys:
+            body = kept.get(place)
+            if body is None:
+                missing.append(place)
+                continue
+            records += [(place[0], entry) for entry in json.loads(body)
+                        if entry[1] in visible and entry[0] not in apart]
+        # A reader of the whole company works out whole pieces, for everybody.
+        # Someone with a team works out only their own people's days.
+        everyone = [part for part in domain if part[0] != 'employee_id.user_id']
+        whole = {place for place in missing if place in fixed} if not team else set()
+        own = [place for place in missing if place not in whole]
+        if whole and own and not mixed:
+            whole, own = whole | set(own), []
+        if whole:
+            found = self._places(Shift, everyone, whole, staff)
+            pieces = {place: [] for place in whole if place in fixed}
+            for day, entry in self._day_records(team, Shift.browse([line[0] for line in found]), found, light,
+                                                owners=owners, domain=everyone):
+                place = day, entry[1] % GROUPS
+                if place in pieces:
+                    pieces[place].append(entry)
+                if entry[1] in visible:
+                    records.append((day, entry))
+            Kept._keep(company, kind, [
+                (*place, fixed[place], json.dumps(entries, ensure_ascii=False, separators=(',', ':')),
+                 [entry[0] for entry in entries])
+                for place, entries in pieces.items()])
+        found = self._places(Shift, domain, own, staff) if own else []
+        if apart:
+            known = {line[0] for line in found}
+            found += [line for line in self._sheet_lines(Shift, domain + period + [('id', 'in', list(apart))]) if line[0] not in known]
+        if found:
+            crowd = defaultdict(set)
+            if mixed:
+                zones = {p.id: p.tz for p in self.env['pb.attendance.policy'].sudo().browse({policy for _p, policy in seen})}
+                for person, policy in seen:
+                    crowd[zones[policy]].add(person)
+            records += self._day_records(team, Shift.browse([line[0] for line in found]), found, light, crowd=crowd,
+                                         owners=None if mixed else owners)
+        order = {person: n for n, person in enumerate(self.env['hr.employee'].sudo().with_context(active_test=False)._search(
+            [('id', 'in', list(visible))], order='name, id'))}
+        records.sort(key=lambda record: (order[record[1][1]], record[0], record[1][0]))
+        return records
+
+    def _places(self, rows, domain, places, staff):
+        """The lines of these (day, group) places."""
+        places = set(places)
+        groups = {group for _day, group in places}
+        lines = self._sheet_lines(rows, domain + [
+            ('date', 'in', sorted({day for day, _group in places})),
+            ('employee_id', 'in', [person for person in staff if person % GROUPS in groups])])
+        return [line for line in lines if (line[2], line[1] % GROUPS) in places]
 
     def _usual_times(self, guesses):
         """Suggest the missing half of a day with one clock record, from the
@@ -498,12 +659,13 @@ class TeamTimesheets(models.Model):
             start, end = (fields.Date.to_date(data[k]) for k in ('from', 'to'))
             if not start or not end or not 0 <= (end-start).days < 62:
                 raise UserError('Choose a period of up to 62 days.')
-            lines = self._sheet_lines(Shift, domain + [('date', '>=', start), ('date', '<=', end)])
             # Only for a page that asks: one opened before this existed still
             # gets the rows it knows.
             light = Light(start) if data.get('light') and (end-start).days >= LONG else None
             leave = []
-            output = self._team_sheet(team, Shift.browse([line[0] for line in lines]), lines, leave=leave, light=light)
+            records = self._period_records(team, start, end, bool(light))
+            lines = [(entry[0], entry[1], day) for day, entry in records]
+            output = self._finish([line[0] for line in lines], records, leave, light)
             people = self._day_people(team)
             gaps = self._gaps(people, start, end, lines)
             occupied = {(line[1], line[2]) for line in lines}

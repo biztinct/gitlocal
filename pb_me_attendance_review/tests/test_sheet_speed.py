@@ -43,8 +43,8 @@ def lightened(row):
     return kept
 
 
-@tagged('post_install', '-at_install')
-class TestSheetSpeed(TransactionCase):
+class SpeedWorld(TransactionCase):
+    """A company with calculated days (no tests of its own)."""
     DAYS = 6
 
     @classmethod
@@ -156,6 +156,10 @@ class TestSheetSpeed(TransactionCase):
         people.write(dict(parent_id=boss.id, **({'leave_manager_id': False} if 'leave_manager_id' in people._fields else {})))
         return self.review.with_user(user).with_company(self.company)
 
+
+@tagged('post_install', '-at_install')
+class TestSheetSpeed(SpeedWorld):
+
     def test_queries_do_not_grow_with_rows(self):
         self.staff(4)
         self.month()  # fill the caches that live longer than a request
@@ -250,7 +254,11 @@ class TestSheetSpeed(TransactionCase):
         self.patch(type(self), 'DAYS', 3)
         self.staff(3)
         self.month()
-        _few, asked_few = self.month()
+        few = {}
+        for light in (False, True):
+            # Days not worked out before (nothing kept), and the same days again.
+            self.env.cr.execute('DELETE FROM pb_team_day_kept')
+            few[light] = [self.month(light=light)[1] for _again in range(2)]
         rows = self.env['hr.shift.planning'].sudo().search([('company_id', '=', self.company.id)])
         # Many copies of the same days, straight in: only the reading counts.
         self.env.cr.execute("SELECT column_name FROM information_schema.columns "
@@ -258,12 +266,12 @@ class TestSheetSpeed(TransactionCase):
         columns = ', '.join('"%s"' % c for c, in self.env.cr.fetchall())
         self.env.cr.execute(f"INSERT INTO hr_shift_planning ({columns}) SELECT {columns} FROM hr_shift_planning, "
                             f"generate_series(1, 260) WHERE id IN %s", [tuple(rows.ids)])
-        for extra in ({}, {'light': True}):
-            _new, asked_new = self.month(**extra)
-            many, asked_many = self.month(**extra)
+        for light in (False, True):
+            _new, asked_new = self.month(light=light)
+            many, asked_many = self.month(light=light)
             self.assertEqual(len(many), 9 * 261)
-            self.assertLessEqual(asked_many, asked_few)
-            self.assertLessEqual(asked_new, asked_few + 1)
+            self.assertLessEqual(asked_many, few[light][1])
+            self.assertLessEqual(asked_new, few[light][0] + 1)
 
     def test_answer_and_signature(self):
         rows = self.staff(1)

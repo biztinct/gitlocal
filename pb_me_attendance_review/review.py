@@ -180,14 +180,15 @@ class DayReview(models.Model):
         days = days or rows.mapped('date')
         return [(field + '.date', '>=', min(days)), (field + '.date', '<=', max(days))]
 
-    def _flags(self, team, within=None, excused=None, noted=None, days=None):
+    def _flags(self, team, within=None, excused=None, noted=None, days=None, domain=None):
         """Flagged days. `within` (roster rows) bounds every lookup to those
         rows only; each row's result depends on its own history, queue job
         and evidence, so a bounded call returns exactly the unbounded result
         restricted to `within`. `excused` may be passed when the caller has
         already computed it for a superset of `within`, and `noted`: the ids
         of the `within` rows whose calculation left a note that is not CALM.
-        `days`: the dates of `within`."""
+        `days`: the dates of `within`. `domain`: which shifts count, when not
+        those this reader may see (days worked out for everybody, sheet.py)."""
         # Both the nightly sweep and rule activation can flag a day. A later
         # successful sweep supersedes old matching warnings. Keep real locks.
         company = self.env.company
@@ -221,7 +222,7 @@ class DayReview(models.Model):
         elif within is not None:
             noticed = [('id', 'in', within.ids)] + noticed
         rows = self.env['hr.shift.planning'].sudo().search_fetch(
-            self._domain(team) + noticed, CLOSER, order='date desc,employee_id,id' if within is None else 'id')
+            (domain or self._domain(team)) + noticed, CLOSER, order='date desc,employee_id,id' if within is None else 'id')
         days = []
         if excused is None:
             excused = rows._pb_excused_dates()
