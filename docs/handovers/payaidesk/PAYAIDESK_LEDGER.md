@@ -311,3 +311,7 @@ Fix round 1 confirmed by a new checker (P7_CHECK2.md): B1, S1–S7, P1 fixed; ne
 (Probation cards 399 px wide in a 278 px column, drawer X, small picture). Merged with main (24 commits, no conflict).
 Server clone at 72c163965 together with Codex's translations: 34 modules, 0 errors. Clone and local copies removed.
 Trap: `platform.recovery` on the clone has no HR role: People then shows a headcount and an empty list. Give it the roles.
+
+**P7 RELEASED 26 Dec 2026, 20:28–20:41 Sydney**, with Codex's translations (pb_training left out: hold on the name). Six sites OK.
+Owed: signed-in live walk, real AI model. Seen, older than P7: one probation review on a live site fails to be put together every night
+(`probation_review.py:581`, an answer stored as a number, not a dictionary).
