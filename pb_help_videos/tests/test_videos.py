@@ -1,0 +1,305 @@
+import json
+import re
+import secrets
+from contextlib import nullcontext
+from pathlib import Path
+from tempfile import TemporaryDirectory
+from types import SimpleNamespace
+from unittest.mock import patch
+from urllib.parse import urlsplit
+
+from lxml import html
+from werkzeug.routing import Map, Rule
+
+from odoo.tests import HttpCase, tagged
+from odoo.tests.common import BaseCase
+from odoo.tools import config
+
+from .. import videos
+
+
+KEY = 'leave.ask-for-days-off'
+MEDIA = '/my/help-videos/media/'
+DATA = b'0123456789'
+
+
+class TestCatalogue(BaseCase):
+    def test_catalogue(self):
+        rows = json.loads((Path(videos.__file__).parent / 'data/catalog.json').read_text('utf-8'))
+        self.assertTrue(rows)
+        self.assertEqual(len(rows), len(videos.catalogue()))
+        self.assertEqual([row['order'] for row in rows], sorted({row['order'] for row in rows}))
+        for row in rows:
+            with self.subTest(key=row['key']):
+                self.assertEqual(set(row), {'key', 'order', 'group', 'role', 'shape', 'pages', 'langs'})
+                self.assertIs(type(row['order']), int)
+                self.assertGreater(row['order'], 0)
+                self.assertRegex(row['key'], r'^[a-z0-9-]+(?:\.[a-z0-9-]+)+$')
+                self.assertEqual(row['role'], 'employee')
+                self.assertEqual(row['shape'], 'tall')
+                self.assertTrue(row['group'].strip())
+                self.assertTrue(row['pages'])
+                for path in row['pages']:
+                    self.assertRegex(path, r'^/my(?:/[a-z0-9_-]+)*$')
+                self.assertEqual(set(row['langs']), {'en', 'vi', 'id'})
+                for text in row['langs'].values():
+                    self.assertTrue(text['title'].strip())
+                    self.assertIs(type(text['seconds']), int)
+                    self.assertGreater(text['seconds'], 0)
+                    self.assertIsInstance(text['phrases'], list)
+                    self.assertTrue(text['phrases'] and all(p.strip() for p in text['phrases']))
+
+    def test_first_guides_and_group_order(self):
+        guides = videos.catalogue()
+        groups = list(dict.fromkeys(row['group'] for row in guides.values()))
+        self.assertEqual(groups, ['Start here', 'Leave', 'Pay', 'Time', 'Get an answer'])
+        for page, first in {
+            '/my/work/leave': KEY, '/my/home': 'start.sign-in-and-home',
+            '/my/more': 'start.sign-in-and-home', '/my/work/timesheet': 'time.read-your-timesheet',
+            '/my/payslips': 'pay.open-your-payslip',
+        }.items():
+            with self.subTest(page=page):
+                self.assertEqual(next(k for k, row in guides.items() if videos.matches(row, page)), first)
+
+    def test_matching(self):
+        row = videos.catalogue()[KEY]
+        for path in ('/my/work/leave', '/vi/my/work/leave/', '/id_ID/my/work/leave'):
+            self.assertTrue(videos.matches(row, path))
+        for path in ('/my/work', '/my/work/leave/new', '/my/work/leave-calendar'):
+            self.assertFalse(videos.matches(row, path))
+        self.assertTrue(videos.matches({'pages': ['/my/home']}, '/my'))
+
+    def test_index_refresh(self):
+        with TemporaryDirectory() as folder, patch.object(videos, 'monotonic', return_value=1) as clock:
+            root = Path(folder)
+            index = videos._index(root)
+            self.assertFalse(index.read(root))
+            (root / KEY).mkdir()
+            (root / KEY / 'en.mp4').write_bytes(DATA)
+            clock.return_value = 60
+            self.assertFalse(index.read(root))
+            clock.return_value = 61
+            self.assertEqual(index.read(root), {(KEY, 'en', 'mp4')})
+
+    def test_private_files(self):
+        with TemporaryDirectory() as folder:
+            root = Path(folder)
+            (root / KEY).mkdir()
+            original = root / KEY / 'en.mp4'
+            original.write_bytes(DATA)
+            self.assertEqual(videos.media_file(root, KEY, 'vi', 'mp4'), original)
+            (root / KEY / 'vi.mp4').write_bytes(b'vi')
+            self.assertEqual(videos.media_file(root, KEY, 'vi', 'mp4'), original)
+            (root / KEY / 'vi.vtt').write_bytes(b'WEBVTT\n\n')
+            for ext in ('mp4', 'vtt'):
+                self.assertEqual(videos.media_file(root, KEY, 'vi', ext), root / KEY / f'vi.{ext}')
+            for key, lang, ext in [('..', 'en', 'mp4'), ('unknown', 'en', 'mp4'),
+                                   (KEY + '%2f..', 'en', 'mp4'), (KEY, 'fr', 'mp4'),
+                                   (KEY, '../en', 'mp4'), (KEY, 'en', 'txt')]:
+                self.assertIsNone(videos.media_file(root, key, lang, ext))
+            (root / KEY / 'en.vtt').symlink_to(original)
+            self.assertIsNone(videos.media_file(root, KEY, 'en', 'vtt'))
+
+    @patch.object(videos, 'is_employee', return_value=True)
+    def test_page_language_and_missing_recordings(self, employee):
+        env = SimpleNamespace(lang='vi_VN')
+        def leave():
+            return videos._available_videos(env, '/my/work/leave')
+
+        with TemporaryDirectory() as folder, patch.object(videos, 'media_root', return_value=Path(folder)):
+            path = Path(folder) / KEY
+            path.mkdir()
+            (path / 'vi.mp4').write_bytes(DATA)
+            self.assertFalse(leave())
+            (path / 'en.mp4').write_bytes(DATA)
+            videos._index(path.parent).expires = 0
+            self.assertEqual(leave()[0]['lang'], 'en')
+            self.assertFalse(leave()[0]['captions'])
+            (path / 'en.vtt').write_bytes(b'WEBVTT\n\n')
+            (path / 'vi.vtt').write_bytes(b'WEBVTT\n\n')
+            (path / 'id.vtt').write_bytes(b'WEBVTT\n\n')
+            videos._index(path.parent).expires = 0
+            for code, language, audio in [('en_US', 'en', 'en'), ('vi_VN', 'vi', 'vi'),
+                                          ('id_ID', 'id', 'en'), ('fr_FR', 'en', 'en')]:
+                env.lang = code
+                row, = leave()
+                translations = videos.catalogue()[KEY]['langs']
+                self.assertEqual(row['title'], translations[language]['title'])
+                self.assertEqual(row['lang'], audio)
+                self.assertTrue(row['captions'])
+                self.assertEqual(row['seconds'], translations[audio]['seconds'])
+            employee.return_value = False
+            self.assertFalse(leave())
+
+    def test_library_requires_a_registered_page(self):
+        class Env(dict):
+            lang = 'en_US'
+
+        routes = Map([Rule('/my/payslips'), Rule('/my/ask-hr/new', methods=['GET']),
+                      Rule('/my/work/leave', methods=['POST']), Rule('/<path:other>')])
+        env = Env({'ir.http': SimpleNamespace(routing_map=lambda: routes)})
+        with TemporaryDirectory() as folder, patch.object(videos, 'is_employee', return_value=True), \
+                patch.object(videos, 'media_root', return_value=Path(folder)):
+            for key in (KEY, 'pay.open-your-payslip', 'answers.ask-hr', 'time.fix-a-clock-time'):
+                (Path(folder) / key).mkdir()
+                (Path(folder) / key / 'en.mp4').write_bytes(DATA)
+            rows = videos._available_videos(env, None)
+            self.assertEqual([row['src'] for row in rows],
+                             [MEDIA + 'pay.open-your-payslip/en', MEDIA + 'answers.ask-hr/en'])
+
+    def test_optional_help_fails_closed(self):
+        cr = SimpleNamespace(savepoint=lambda flush: nullcontext())
+        model = SimpleNamespace(env=SimpleNamespace(cr=cr))
+        with patch.object(videos, '_available_videos', side_effect=ValueError('Invalid catalogue')):
+            for path in (None, '/my/home'):
+                with self.assertLogs(videos.__name__, level='WARNING'):
+                    self.assertEqual(videos.HelpVideos._videos(model, path), [])
+
+
+@tagged('post_install', '-at_install')
+class TestHelpRoutes(HttpCase):
+    @classmethod
+    def setUpClass(cls):
+        super().setUpClass()
+        cls.addClassCleanup(config.__setitem__, 'dbfilter', config['dbfilter'])
+        config['dbfilter'] = '^%s$' % re.escape(cls.env.cr.dbname)
+        cls.password = secrets.token_urlsafe()
+        cls.portal = cls._account('portal')
+        cls.internal = cls._account('internal', group='base.group_user')
+        cls.visitor = cls._account('visitor', linked=False)
+
+    @classmethod
+    def _account(cls, name, group='base.group_portal', linked=True):
+        user = cls.env['res.users'].with_context(no_reset_password=True).create({
+            'login': 'test_employee_guides_' + name, 'name': 'Test guides ' + name,
+            'group_ids': [(6, 0, [cls.env.ref(group).id])],
+            'password': cls.password,
+        })
+        if linked:
+            cls.env['hr.employee'].create({'name': user.name, 'user_id': user.id,
+                                           'company_id': cls.env.company.id})
+        return user
+
+    def setUp(self):
+        super().setUp()
+        folder = TemporaryDirectory()
+        self.addCleanup(folder.cleanup)
+        self.root = Path(folder.name)
+        self.env['ir.config_parameter'].sudo().set_param('pb_help_videos.media_dir', folder.name)
+        self.authenticate(self.portal.login, self.password)
+
+    def _put(self, key=KEY, lang='en'):
+        folder = self.root / key
+        folder.mkdir(exist_ok=True)
+        (folder / f'{lang}.mp4').write_bytes(DATA)
+        (folder / f'{lang}.vtt').write_text('WEBVTT\n\n', encoding='utf-8')
+
+    def _page(self, path):
+        response = self.url_open(path, timeout=60)
+        self.assertEqual(response.status_code, 200, path)
+        self.assertEqual(urlsplit(response.url).path, path)
+        return html.fromstring(response.text)
+
+    def _check_button(self, path, key, lang='en'):
+        doc = self._page(path)
+        button, = doc.xpath('//div[contains(@class,"pbhv-hint")]/button')
+        self.assertEqual(button.get('data-src'), f'{MEDIA}{key}/{lang}')
+        self.assertEqual(button.get('data-lang'), lang)
+        self.assertEqual(button.get('data-captions'), '1')
+        title = videos.catalogue()[key]['langs'][lang]['title']
+        self.assertIn(title, button.text_content())
+        self.assertEqual(button.xpath('.//span[@class="visually-hidden"]/text()'), [title])
+
+    def test_portal_leave_button(self):
+        if 'pb.ess.workforce' not in self.env:
+            self.skipTest('Leave is optional on this database')
+        self._put(KEY)
+        self._put('leave.add-a-document')
+        self._check_button('/my/work/leave', KEY)
+
+    def test_vietnamese_page(self):
+        site = self.env.ref('website.default_website')
+        lang = self.env['res.lang']._activate_lang('vi_VN')
+        site.language_ids |= lang
+        if site.default_lang_id == lang:
+            english = self.env['res.lang']._activate_lang('en_US')
+            site.language_ids |= english
+            site.default_lang_id = english
+        key = 'pay.open-your-payslip'
+        self._put(key)
+        self._put(key, 'vi')
+        self._check_button('/vi/my/payslips', key, 'vi')
+
+    def test_internal_employee(self):
+        key = 'start.sign-in-and-home'
+        self._put(key)
+        self._put('start.put-on-your-phone')
+        self.authenticate(self.internal.login, self.password)
+        self._check_button('/my/home', key)
+        self.assertTrue(self._page('/my/help-videos').xpath('//button[@data-src]'))
+        self.assertEqual(self.url_open(f'{MEDIA}{key}/en.mp4').content, DATA)
+
+    def test_unlinked_visitor(self):
+        key = 'start.sign-in-and-home'
+        self._put(key)
+        self.authenticate(self.visitor.login, self.password)
+        more = self._page('/my/more')
+        self.assertFalse(more.xpath('//div[contains(@class,"pbhv-hint")]'))
+        self.assertFalse(more.xpath('//a[contains(@href,"/my/help-videos")]'))
+        self.assertEqual(self.url_open('/my/help-videos').status_code, 404)
+        self.assertEqual(self.url_open(f'{MEDIA}{key}/en.mp4').status_code, 404)
+
+    def test_media(self):
+        self._put()
+        for lang in ('en', 'vi', 'id'):
+            url = f'{MEDIA}{KEY}/{lang}'
+            response = self.url_open(url + '.mp4', headers={'Range': 'bytes=2-5'})
+            self.assertEqual(response.status_code, 206)
+            self.assertEqual(response.content, DATA[2:6])
+            self.assertEqual(response.headers['Content-Range'], 'bytes 2-5/10')
+            self.assertIn('private', response.headers['Cache-Control'])
+            captions = self.url_open(url + '.vtt')
+            self.assertEqual(captions.content, b'WEBVTT\n\n')
+            self.assertIn('text/vtt', captions.headers['Content-Type'])
+        self.authenticate(None, None)
+        response = self.url_open(f'{MEDIA}{KEY}/en.mp4', allow_redirects=False)
+        self.assertTrue(response.is_redirect)
+        self.assertIn('/web/login', response.headers['Location'])
+
+    def test_missing_local_captions(self):
+        self._put()
+        (self.root / KEY / 'vi.mp4').write_bytes(b'Vietnamese recording')
+        self.assertEqual(self.url_open(f'{MEDIA}{KEY}/vi.mp4').content, DATA)
+        self.assertEqual(self.url_open(f'{MEDIA}{KEY}/vi.vtt?exact=1').status_code, 404)
+
+    def test_refused(self):
+        self._put()
+        for suffix in ('missing/en.mp4', f'{KEY}/en.txt', f'{KEY}/fr.mp4', '../en.mp4',
+                       f'{KEY}%2Fextra/en.mp4', f'{KEY}/..%2Fen.mp4', f'{KEY}%2Fen.mp4'):
+            with self.subTest(path=suffix):
+                response = self.url_open(MEDIA + suffix, allow_redirects=False)
+                # Some cores answer a dot-segment URL with their own error page (500) before any
+                # route runs; what matters is that the file is never served.
+                self.assertNotIn(response.status_code, (200, 206))
+                self.assertNotIn(DATA, response.content)
+
+    def test_empty(self):
+        self.assertFalse(self.env['pb.help.videos']._videos())
+        self.assertEqual(self.url_open('/my/help-videos').status_code, 404)
+        self.assertEqual(self.url_open(f'{MEDIA}{KEY}/en.mp4').status_code, 404)
+        more = self.url_open('/my/more')
+        self.assertEqual(more.status_code, 200)
+        self.assertNotIn('pbhv-hint', more.text)
+        self.assertNotIn('href="/my/help-videos"', more.text)
+
+    def test_more_and_library(self):
+        self._put('answers.ask-hr')
+        self._put('answers.read-policies')
+        self._put(KEY, 'vi')
+        more = html.fromstring(self.url_open('/my/more').content)
+        self.assertTrue(more.xpath('//a[@href="/my/help-videos"]'))
+        self.assertEqual(len(more.xpath('//dialog//button[@data-src]')), 2)
+        library = html.fromstring(self.url_open('/my/help-videos').content)
+        self.assertEqual(len(library.xpath('//button[@data-src]')), 2)
+        self.assertTrue(library.xpath('//video[@controls and @playsinline]/track[@default]'))
+        self.assertTrue(library.xpath('//a[@data-tab="more" and @aria-current="page"]'))

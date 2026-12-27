@@ -1,0 +1,146 @@
+.pbhv {
+    [hidden] { display: none !important; }
+    button:focus-visible, input:focus-visible, video:focus-visible {
+        outline: 3px solid $pbim-primary-dark;
+        outline-offset: -3px;
+    }
+    h2, h3 { margin: 0; color: $pbim-ink; font: 750 17px/1.35 "Inter", sans-serif; }
+    .pbhv-row {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        width: 100%;
+        min-height: 52px;
+        padding: 10px 12px;
+        background: $pbim-surface;
+        color: $pbim-text;
+        border: 0;
+        border-radius: $pbim-r-sm;
+        text-align: start;
+        overflow-wrap: anywhere;
+        font: 600 14px/1.45 "Inter", sans-serif;
+        &:hover { background: $pbim-soft; }
+        &:active { background: $pbim-soft2; }
+    }
+    .pbhv-mark {
+        display: grid;
+        place-items: center;
+        flex: none;
+        width: 32px;
+        height: 32px;
+        border-radius: 50%;
+        background: $pbim-soft;
+        color: $pbim-primary-hover;
+    }
+    .pbhv-duration {
+        margin-inline-start: auto;
+        white-space: nowrap;
+        font-size: 13px;
+        font-variant-numeric: tabular-nums;
+        color: $pbim-primary-hover;
+    }
+    &.pbhv-hint > .pbhv-row {
+        width: fit-content;
+        max-width: 100%;
+        min-height: 44px;
+        padding: 6px 12px 6px 6px;
+        gap: 8px;
+        margin: 6px 0 0 auto;
+        border: 1px solid $pbim-border;
+        border-radius: $pbim-pill;
+        color: $pbim-primary-hover;
+        font-weight: 700;
+    }
+    &.pbhv-library { max-width: 760px; margin: 0 auto 24px; }
+    .pbhv-search {
+        position: relative;
+        display: flex;
+        align-items: center;
+        margin-bottom: 16px;
+        color: $pbim-primary;
+        svg { position: absolute; inset-inline-start: 14px; pointer-events: none; }
+        input {
+            width: 100%;
+            min-width: 0;
+            min-height: 48px;
+            padding: 10px 14px 10px 44px;
+            border-radius: $pbim-r;
+            border: 1px solid $pbim-border;
+            background: $pbim-surface;
+            color: $pbim-ink;
+            font: inherit;
+            font-size: 16px;
+            &::placeholder { color: var(--pbim-muted); opacity: 1; }
+        }
+    }
+    .pbhv-group {
+        padding: 8px;
+        margin-bottom: 14px;
+        h2 { padding: 10px 12px; }
+    }
+    .pbhv-player {
+        position: fixed;
+        inset: 0;
+        margin: auto;
+        padding: 0;
+        width: 460px;
+        max-width: 100%;
+        max-height: 94vh;
+        max-height: 94dvh;
+        color: $pbim-text;
+        background: $pbim-surface;
+        border: 0;
+        border-radius: $pbim-r-lg;
+        box-shadow: $pbim-sh-lg;
+        overflow: hidden;
+        &[open] { display: flex; flex-direction: column; }
+        &::backdrop { background: rgba($pbim-ink, .7); }
+        .pbhv-heading {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 10px 14px;
+            gap: 12px;
+            overflow-wrap: anywhere;
+            flex: none;
+        }
+        .pbhv-close { flex: none; min-height: 44px; min-width: 44px; }
+        video {
+            width: 100%;
+            min-height: 0;
+            height: 75vh;
+            height: 75dvh;
+            object-fit: contain;
+            background: #101020;
+            &:focus-visible { outline-color: white; }
+        }
+        .pbhv-related {
+            flex: none;
+            overflow-y: auto;
+            overscroll-behavior: contain;
+            max-height: 23vh;
+            max-height: 23dvh;
+            padding: 8px;
+            h3 { font-size: 15px; padding: 6px 12px; }
+        }
+        .pbhv-error { margin: 0; padding: 12px 16px; flex: none; }
+        @media (max-width: 767.98px) {
+            width: 100%;
+            max-height: calc(100dvh - env(safe-area-inset-top, 0px) - 8px);
+            margin: auto 0 0;
+            padding-bottom: env(safe-area-inset-bottom, 0px);
+            border-radius: $pbim-r-lg $pbim-r-lg 0 0;
+            @media (prefers-reduced-motion: no-preference) {
+                &[open] { animation: pbhv-rise .2s ease-out; }
+            }
+        }
+    }
+    @media (prefers-reduced-motion: reduce) {
+        .pbme-btn { transition: none; }
+    }
+}
+
+@keyframes pbhv-rise {
+    from { transform: translateY(100%); }
+    to { transform: translateY(0); }
+}
