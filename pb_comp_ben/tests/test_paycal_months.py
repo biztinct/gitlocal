@@ -40,16 +40,60 @@ class TestPaycalMonths(TransactionCase):
             self.service.build_year('bad', 20)
         self.assertFalse(self.service.save_month(0, {}))
 
-    def test_builder_keeps_fixed_dates_on_weekends_and_holidays(self):
-        calendar = self.company.resource_calendar_id
-        calendar.tz = 'Asia/Ho_Chi_Minh'
+    def _build_month(self, start, pay, close=10):
+        result = self.service.build_year(close, pay, start, months=1)
+        self.assertEqual(result['created'], 1)
+        return self.calendar.browse(result['ids'])
+
+    def _holiday(self, start, end):
         self.env['resource.calendar.leaves'].with_company(self.company).create(dict(
-            name='Public holiday', calendar_id=calendar.id, resource_id=False,
-            date_from='2027-04-30 17:00:00', date_to='2027-05-01 16:59:59'))
-        result = self.service.build_year(25, 1, '2027-04-01', months=1)
-        row = self.calendar.browse(result['ids'])
-        # Closing on Sunday and paying the next Saturday are both intentional.
-        self.assertEqual((row.cutoff_date, row.pay_date), (date(2027, 4, 25), date(2027, 5, 1)))
+            name='Public holiday', calendar_id=self.company.resource_calendar_id.id,
+            resource_id=False, date_from=start, date_to=end))
+
+    def test_weekend_payday_and_fixed_closing_day(self):
+        # Saturday closing and Sunday payday stay in the same pay period.
+        row = self._build_month('2027-02-01', 21, close=20)
+        self.assertEqual((row.cutoff_date, row.pay_date), (date(2027, 2, 20), date(2027, 2, 19)))
+        # Equal numbers roll before checking the working calendar.
+        same = self._build_month('2027-03-01', 20, close=20)
+        self.assertEqual((same.cutoff_date, same.pay_date), (date(2027, 3, 20), date(2027, 4, 20)))
+
+    def test_saturday_stays_when_the_company_works_that_day(self):
+        self.company.resource_calendar_id.write({'attendance_ids': [Command.create(dict(
+            name='Saturday shift', dayofweek='5', hour_from=8, hour_to=12))]})
+        self.assertEqual(self._build_month('2027-05-01', 15).pay_date, date(2027, 5, 15))
+
+    def test_rolled_payday_crosses_month_and_local_holiday(self):
+        self.company.resource_calendar_id.tz = 'Asia/Ho_Chi_Minh'
+        self._holiday('2027-04-29 17:00:00', '2027-04-30 16:59:59')
+        row = self._build_month('2027-04-01', 1, close=25)
+        self.assertEqual((row.cutoff_date, row.pay_date), (date(2027, 4, 25), date(2027, 4, 29)))
+
+    def test_existing_month_keeps_its_date_when_holidays_change(self):
+        self.company.resource_calendar_id.tz = 'UTC'
+        existing = self._build_month('2027-06-01', 15)
+        self.assertEqual(existing.pay_date, date(2027, 6, 15))
+        self._holiday('2027-06-15 00:00:00', '2027-06-15 23:59:59')
+        self._holiday('2027-07-15 00:00:00', '2027-07-15 23:59:59')
+        result = self.service.build_year(10, 15, '2027-06-01', months=2)
+        self.assertEqual((result['created'], result['skipped']), (1, 1))
+        existing.invalidate_recordset(['pay_date'])
+        self.assertEqual(existing.pay_date, date(2027, 6, 15))
+        self.assertEqual(self.calendar.browse(result['ids']).pay_date, date(2027, 7, 14))
+
+    def test_no_calendar_uses_weekdays_without_holidays(self):
+        self.company.resource_calendar_id.tz = 'UTC'
+        self._holiday('2027-05-14 00:00:00', '2027-05-14 23:59:59')
+        self.company.resource_calendar_id = False
+        self.assertEqual(self._build_month('2027-05-01', 15).pay_date, date(2027, 5, 14))
+        self.assertEqual(self._build_month('2027-06-01', 15).pay_date, date(2027, 6, 15))
+
+    def test_ten_day_limit_and_plain_date_fallback(self):
+        self.company.resource_calendar_id.tz = 'UTC'
+        self._holiday('2027-06-16 00:00:00', '2027-06-25 23:59:59')
+        self._holiday('2027-07-15 00:00:00', '2027-07-25 23:59:59')
+        self.assertEqual(self._build_month('2027-06-01', 25).pay_date, date(2027, 6, 15))
+        self.assertEqual(self._build_month('2027-07-01', 25).pay_date, date(2027, 7, 25))
 
     def test_remove_scope_rights_and_closed(self):
         first, second = self.service.build_year(10, 22, '2040-01-01', months=2)['ids']

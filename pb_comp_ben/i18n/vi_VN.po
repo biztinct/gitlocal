@@ -1155,14 +1155,8 @@ msgstr "Số tháng"
 #. module: pb_comp_ben
 #. odoo-javascript
 #: code:addons/pb_comp_ben/static/src/xml/paycal_board.xml:0
-msgid ""
-"A pay day earlier in the month than the closing day means the\n"
-"                  month after — paying on the 1st against a close on the 25th is\n"
-"                  the 1st of the next month, which is what everybody means."
-msgstr ""
-"Ngày trả lương sớm hơn ngày chốt trong tháng nghĩa là trả vào\n"
-"                  tháng sau — trả ngày 1 với ngày chốt 25 là ngày 1 của\n"
-"                  tháng kế tiếp, đúng như mọi người vẫn hiểu."
+msgid "If payday is on or before the closing day, pay is due the next month. If payday falls on a weekend or public holiday, it moves to the previous working day."
+msgstr "Nếu ngày trả lương trùng hoặc sớm hơn ngày chốt, lương sẽ được trả vào tháng sau. Nếu ngày trả lương rơi vào cuối tuần hoặc ngày lễ, lương sẽ được trả vào ngày làm việc liền trước."
 
 #. module: pb_comp_ben
 #. odoo-javascript

@@ -21,10 +21,12 @@ import logging
 from datetime import date, timedelta
 
 from odoo import _, api, fields, models
+from odoo.addons.pb_hr_payroll_formula.pay_calendar import (
+    PayCalendar, company_calendar, fixed_payday, planned_payday,
+)
+from odoo.exceptions import AccessError, MissingError, UserError
 
 from .month_approval import propose_reopen
-from odoo.exceptions import UserError
-
 from .comp_common import GROUP_HEAD, GROUP_USER, P_REMINDERS, flag
 
 _logger = logging.getLogger(__name__)
@@ -143,6 +145,7 @@ class PbPayrollCalendar(models.Model):
         first = fields.Date.to_date(start_month) if start_month else \
             fields.Date.context_today(self)
         first = first.replace(day=1)
+        schedule = PayCalendar(lambda y, m: company_calendar(company, y, m))
         made, skipped = [], 0
         for i in range(months):
             month = _add_months(first, i)
@@ -151,13 +154,15 @@ class PbPayrollCalendar(models.Model):
                 skipped += 1
                 continue
             cutoff = month.replace(day=cutoff_day)
-            # The pay day is in the month AFTER the closing date when the
-            # pattern says so — paying on the 1st against a cut-off on the 25th
-            # means the 1st of the NEXT month, which is what everybody means and
-            # nobody writes down.
-            pay = month.replace(day=pay_day)
-            if pay <= cutoff:
-                pay = _add_months(month, 1).replace(day=pay_day)
+            # Only payday uses working days. A fixed closing date stays put.
+            try:
+                workdays = schedule.month(month.year, month.month)[0]
+                pay = fixed_payday(month.year, month.month, pay_day, cutoff_day, workdays, schedule)[0]
+            except (AccessError, MissingError, KeyError, ValueError, OverflowError):
+                # A missing or unreadable calendar entry must not prevent planning.
+                _logger.warning('Cannot read working days for company %s in %s. Keeping the planned payday.',
+                                company.id, month)
+                pay = planned_payday(month.year, month.month, pay_day, cutoff_day)
             made.append(self.create({
                 'month': month,
                 'cutoff_date': cutoff,

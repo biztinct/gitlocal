@@ -19,15 +19,13 @@ conversion at release, not a payroll formula. The bank identifier type is a
 preference the bank layouts read; no account number is ever invented here.
 """
 import json
-from datetime import date, datetime, timedelta
-
-import pytz
+from datetime import date, timedelta
 
 from odoo import _, api, fields, models
+from odoo.addons.pb_hr_payroll_formula.pay_calendar import PayCalendar, company_calendar, next_month
 from odoo.exceptions import AccessError
 
-from .payday import (CUTOFF_RULES, DEFAULT_WORKDAYS, MAX_DAYS_BEFORE,
-                     PAYDAY_RULES, PayCalendar, next_month)
+from .payday import CUTOFF_RULES, MAX_DAYS_BEFORE, PAYDAY_RULES, period_dates
 
 LATE_POLICIES = ('next_cycle', 'off_cycle', 'reopen')
 BANK_ID_TYPES = ('domestic', 'swift')
@@ -205,11 +203,11 @@ class PbBlueprintCalendar(models.AbstractModel):
         return upcoming
 
     def _period_preview(self, schedule, calendar, year, month_no):
-        dates = schedule.dates(calendar, year, month_no)
+        workdays, _holidays, calendar_name, has_calendar = schedule.month(year, month_no)
+        dates = period_dates(calendar, year, month_no, workdays, schedule)
         if not dates:
             return None
         closes, when, weekends, holiday_count = dates
-        calendar_name, has_calendar = schedule.month(year, month_no)[2:]
         return {
             'period': '%04d-%02d' % (year, month_no),
             'date': str(when),
@@ -230,33 +228,7 @@ class PbBlueprintCalendar(models.AbstractModel):
         }
 
     def _company_calendar(self, config, year, month_no):
-        company = config.company_id
-        calendar = company.resource_calendar_id
-        if not calendar:
-            return DEFAULT_WORKDAYS, set(), '', False
-        days = {int(line.dayofweek) for line in calendar.attendance_ids if line.dayofweek}
-        # Leave times are stored in UTC. A local Friday holiday can start on
-        # Thursday in UTC and must not turn Thursday into a second holiday.
-        zone = pytz.timezone(calendar.tz or 'UTC')
-
-        def midnight(y, m):
-            return zone.localize(datetime(y, m, 1)).astimezone(pytz.utc).replace(tzinfo=None)
-
-        first, end = midnight(year, month_no), midnight(*next_month(year, month_no))
-        leaves = calendar.env['resource.calendar.leaves'].sudo().search([
-            ('resource_id', '=', False), ('time_type', '=', 'leave'),
-            ('company_id', 'in', [False, company.id]),
-            ('calendar_id', 'in', [False, calendar.id]),
-            ('date_from', '<', end), ('date_to', '>=', first),
-        ])
-        holidays = set()
-        for leave in leaves:
-            start = pytz.utc.localize(max(first, leave.date_from)).astimezone(zone).date()
-            stop = pytz.utc.localize(min(end - timedelta(microseconds=1), leave.date_to)).astimezone(zone).date()
-            while start <= stop:
-                holidays.add(start)
-                start += timedelta(days=1)
-        return days or DEFAULT_WORKDAYS, holidays, calendar.name or '', True
+        return company_calendar(config.company_id, year, month_no)
 
     @api.model
     def _weekday_name(self, when):

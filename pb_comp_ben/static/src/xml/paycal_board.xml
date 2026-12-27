@@ -254,9 +254,7 @@
                          t-on-input="(ev) => this.onBuildField('offsets', ev)"/>
                 </label>
                 <p class="pbim-note">
-                  A pay day earlier in the month than the closing day means the
-                  month after — paying on the 1st against a close on the 25th is
-                  the 1st of the next month, which is what everybody means.
+                  If payday is on or before the closing day, pay is due the next month. If payday falls on a weekend or public holiday, it moves to the previous working day.
                 </p>
               </div>
               <div class="pcal-modal-foot">
