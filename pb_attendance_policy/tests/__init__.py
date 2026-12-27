@@ -13,3 +13,4 @@ from . import test_whole_day_half_kind
 from . import test_close_after_leave
 # ATTREVIEW V5-B: leave after the start of the shift is never late time
 from . import test_leave_after_start
+from . import test_late_on_leave_day

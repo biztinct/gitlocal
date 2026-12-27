@@ -1722,3 +1722,32 @@ msgstr "%(hours)s jam"
 #: model_terms:ir.ui.view,arch_db:pb_ess_workforce.portal_my_work_timesheet
 msgid "AM or PM"
 msgstr "Pagi atau sore"
+
+#. module: pb_ess_workforce
+#. odoo-python
+#: code:addons/pb_ess_workforce/models/ess_workforce.py:0
+msgid "%(n)s more than you have. Choose less time, or ask HR about unpaid leave."
+msgstr "%(n)s lebih banyak dari yang Anda miliki. Pilih waktu lebih singkat, atau tanyakan HR tentang cuti tidak dibayar."
+
+#. module: pb_ess_workforce
+#. odoo-python
+#: code:addons/pb_ess_workforce/models/ess_workforce.py:0
+msgid "You have no hours of this kind yet, so it cannot be sent. Ask HR about your balance."
+msgstr "Anda belum punya jam untuk jenis ini, jadi tidak bisa dikirim. Tanyakan HR tentang saldo Anda."
+
+#. module: pb_ess_workforce
+#. odoo-python
+#: code:addons/pb_ess_workforce/models/ess_workforce.py:0
+msgid "You have no extra hours left, so this cannot be sent. Choose another kind of leave."
+msgstr "Anda tidak punya sisa jam kerja tambahan, jadi ini tidak bisa dikirim. Pilih jenis cuti lain."
+
+#. module: pb_ess_workforce
+#. odoo-python
+#: code:addons/pb_ess_workforce/models/ess_workforce.py:0
+msgid "You have %s left from extra hours worked. Choose less time or another kind of leave."
+msgstr "Anda punya sisa %s dari jam kerja tambahan. Pilih waktu lebih singkat atau jenis cuti lain."
+
+#. module: pb_ess_workforce
+#: model_terms:ir.ui.view,arch_db:pb_ess_workforce.portal_my_work_leave
+msgid "Hours given"
+msgstr "Jam yang diberikan"

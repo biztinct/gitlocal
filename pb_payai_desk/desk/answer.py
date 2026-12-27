@@ -15,6 +15,8 @@ from odoo.addons.pb_payroll_ai_insights.models.ai_redaction import (
     extend_mapping, redact_text,
 )
 
+from . import common_words
+
 EVERYDAY_TOKENS = 400
 #: The hard model thinks before it writes; its thinking counts as output.
 HARD_TOKENS = 2000
@@ -75,14 +77,18 @@ def ready_made(findings, question):
                  if f['verdict']['question'].strip().casefold() == asked), None)
 
 
-def without_ai(findings, question, guess=True):
-    """A ready-made question names its own finding. Otherwise the only problem
-    there is, when there is exactly one and the subject allows it (``guess``)."""
+def without_ai(findings, question, guess=True, name=''):
+    """A ready-made question names its own finding, a common one is matched by its
+    words. Otherwise the only problem there is, when there is exactly one and the
+    subject allows it (``guess``). ``name``: the title of the record."""
     rows = verdicts(findings)
     same = [f for f in rows if f['verdict']['question'].casefold() == question.casefold()]
     problems = [f for f in rows if f['verdict']['problem']]
-    if same or not guess:
-        return same[0] if same else None
+    if same:
+        return same[0]
+    common = common_words.pick(rows, question, name)
+    if common or not guess:
+        return common
     return problems[0] if len(problems) == 1 else None
 
 

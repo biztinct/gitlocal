@@ -8,13 +8,54 @@ from odoo import models
 from odoo.addons.pb_clock.models import clock_code
 
 
+class ClockLine(models.Model):
+    _inherit = 'pb.clock.connector.event'
+
+    #: A period of a whole company is asked for by its days (ATTREVIEW V6).
+    _pb_company_day_idx = models.Index('(company_id, punch_local)')
+
+
 class DayEvidence(models.Model):
     _inherit = 'hr.shift.planning'
 
-    def _pb_day_punches(self, groups=None):
+    @staticmethod
+    def _pb_own_codes(person):
+        """Every spelling of the number a clock may send for this person."""
+        code = (person.pb_clock_code or person.barcode or '').strip()
+        if not code:
+            return set()
+        return clock_code.variants(code) if code.isdigit() else {code}
+
+    def _pb_code_owners(self, company):
+        """({employee id: sorted clock numbers that are theirs}, unsure ids)
+        for everybody in the company, archived or not.
+
+        Whose number it is depends on the company's staff alone, not on who is
+        asked about, so one answer serves every team and period. The `unsure`
+        are the exceptions, whose records do depend on who else is in the
+        list: a person reached through a number that belongs to somebody else's
+        spellings, or a number saved with a space around it. Read those with
+        `_pb_day_punches()` for the whole list, never through `owners`."""
+        people = self.env['hr.employee'].sudo().with_context(active_test=False).search([('company_id', '=', company.id)])
+        own = {person.id: self._pb_own_codes(person) for person in people}
+        index = self.env['pb.clock.pairing'].sudo()._code_index(company, set().union(*own.values()))
+        owners = {number: sorted(c for c in codes if c in index and index[c].id == number) for number, codes in own.items()}
+        unsure = {person.id for code, person in index.items() if code not in own.get(person.id, ())}
+        spaced = set()
+        for person in people:
+            for value in (person.pb_clock_code, person.barcode, person.identification_id):
+                if value and value != value.strip():
+                    unsure.add(person.id)
+                    spaced.add(clock_code.norm(value))
+        if spaced:
+            unsure.update(number for number, codes in own.items() if any(clock_code.norm(c) in spaced for c in codes))
+        return owners, unsure
+
+    def _pb_day_punches(self, groups=None, owners=None):
         """{(employee id, zone, day): {clock times}}. `groups` may be passed by
         a caller that has already read its rows, as {(company id, zone):
-        (days, employee ids)}; it must describe exactly these rows."""
+        (days, employee ids)}; it must describe exactly these rows. `owners`:
+        the clock numbers of these people (`_pb_code_owners`), when known."""
         points = defaultdict(set)
         if groups is None:
             groups = {}
@@ -31,21 +72,20 @@ class DayEvidence(models.Model):
                 tz = pytz.timezone(zone)
                 start = datetime.combine(min(days), time.min) - timedelta(days=1)
                 stop = datetime.combine(max(days), time.min) + timedelta(days=2)
-                codes = set()
-                for person in people:
-                    code = (person.pb_clock_code or person.barcode or '').strip()
-                    if code:
-                        codes.update(clock_code.variants(code) if code.isdigit() else [code])
-                index = self.env['pb.clock.pairing'].sudo()._code_index(company, codes)
-                if index:
+                if owners is None:
+                    codes = set().union(*map(self._pb_own_codes, people))
+                    index = self.env['pb.clock.pairing'].sudo()._code_index(company, codes)
+                    owner = {code: person.id for code, person in index.items()}
+                else:
+                    owner = {code: number for number in ids for code in owners.get(number, ())}
+                if owner:
                     # Plain values in one query: a month holds two or more
                     # records per person per day.
                     Event = self.env['pb.clock.connector.event'].sudo()
                     query = Event._search([
                         ('company_id', '=', company.id), ('connector_id.tz', '=', zone),
-                        ('user_code', 'in', list(index)), ('state', 'in', ['ready', 'posted', 'duplicate']),
+                        ('user_code', 'in', list(owner)), ('state', 'in', ['ready', 'posted', 'duplicate']),
                         ('punch_local', '>=', start), ('punch_local', '<', stop)])
-                    owner = {code: person.id for code, person in index.items()}
                     for code, stamp in self.env.execute_query(query.select(*(
                             Event._field_to_sql(query.table, name, query) for name in ('user_code', 'punch_local')))):
                         emp = owner[code]

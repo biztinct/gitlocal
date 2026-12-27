@@ -359,6 +359,62 @@ class PbMeTeam(models.AbstractModel):
         return min(rows.mapped('hour_from'))
 
     @api.model
+    def _late_by_leave(self, day, leaves_of, punches, now, tz, expect):
+        """ATTREVIEW V6: {member id: late minutes} for the members at work on
+        a day with APPROVED leave for part of it, from the one rule every
+        screen reads: clocked in now, or due on their shift and not in yet
+        (when they are ``expect``ed: then only if late, as on Today). Everybody else
+        is not in it, nor is somebody whose leave is running: their row stays
+        as it was. Read once for the whole team."""
+        if 'pb.attendance.exception.engine' not in self.env:
+            return {}
+        Engine = self.env['pb.attendance.exception.engine'].sudo()
+        came, awaited = {}, []
+        for member_id, leaves in leaves_of.items():
+            leaves = [lv for lv in leaves if lv.state == 'validate']
+            if not leaves or any(
+                    lv.date_from <= now < lv.date_to
+                    or day.isoformat() not in (Engine._leave_partial_days(lv) or ()) for lv in leaves):
+                continue
+            atts = punches.get(member_id)
+            if not atts and expect:
+                awaited.append(leaves[0].employee_id)
+            elif atts and not atts[-1].check_out:
+                came[leaves[0].employee_id] = atts[0].check_in
+        if not came and not awaited:
+            return {}
+        first_of = {}
+        for shift in self.env['hr.shift.planning'].sudo().search([
+                ('employee_id', 'in', [m.id for m in [*came, *awaited]]), ('date', '=', day),
+                ('state', 'in', ('published', 'completed'))], order='start_datetime, id'):
+            first_of.setdefault(shift.employee_id, shift)
+        arrivals = {s.id: s.actual_check_in or came.get(m) for m, s in first_of.items()}
+        found = Engine._leave_late(
+            self.env['hr.shift.planning'].sudo().union(*first_of.values()), arrivals, now)
+        out = {m.id: found.get(s.id, max(0.0, (arrivals[s.id] - s.start_datetime).total_seconds() / 60.0))
+               for m, s in first_of.items() if m in came}
+        out.update({m.id: found[s.id] for m, s in first_of.items()
+                    if m not in came and found.get(s.id, 0.0) > LATE_GRACE_MIN})
+
+        def at(hour):
+            local = tz.localize(datetime.combine(day, time.min) + timedelta(hours=hour))
+            return local.astimezone(pytz.utc).replace(tzinfo=None)
+        by_hours = {}
+        for member, first in came.items():
+            if member.id in out:
+                continue
+            hours = member.resource_calendar_id.attendance_ids.filtered(
+                lambda a: a.dayofweek == str(day.weekday()) and not getattr(a, 'display_type', False))
+            if hours:
+                by_hours[member] = (at(min(hours.mapped('hour_from'))), at(max(hours.mapped('hour_to'))), first)
+            else:
+                out[member.id] = 0.0
+        found = Engine._leave_late_hours(day, by_hours)
+        out.update({m.id: found.get(m.id, max(0.0, (first - start).total_seconds() / 60.0))
+                    for m, (start, _end, first) in by_hours.items()})
+        return out
+
+    @api.model
     def _public_holiday(self, emp, day):
         """The holiday on ``day`` for ``emp`` — read from their OWN working
         hours (a row on that calendar, or on every calendar of the company),
@@ -391,8 +447,9 @@ class PbMeTeam(models.AbstractModel):
         leaves = self.env['hr.leave'].sudo().search([
             ('employee_id', 'in', team.ids), ('state', 'in', LEAVE_LIVE),
             ('request_date_from', '<=', day), ('request_date_to', '>=', day)])
-        leave_of = {}
+        leave_of, leaves_of = {}, {}
         for lv in leaves:
+            leaves_of.setdefault(lv.employee_id.id, []).append(lv)
             # an approved leave wins over one still being asked for
             if lv.employee_id.id not in leave_of or lv.state == 'validate':
                 leave_of[lv.employee_id.id] = lv
@@ -410,12 +467,19 @@ class PbMeTeam(models.AbstractModel):
         hour_now = local_now.hour + local_now.minute / 60.0
         counts = {'in': 0, 'leave': 0, 'late': 0, 'missing': 0, 'off': 0,
                   'out': 0, 'unknown': 0}
+        # at work, or due, on a day with approved leave for part of it: late
+        # minutes as the day counts them
+        late_by_leave = self._late_by_leave(
+            day, leaves_of, punches, now or fields.Datetime.now(), tz,
+            clock and out['holiday'] is None)
         for member in team:
             row = self._person(member)
             lv = leave_of.get(member.id)
             atts = punches.get(member.id) or []
             start = self._planned_start(member, day)
-            if lv:
+            # None = the leave says it all
+            by_leave = late_by_leave.get(member.id)
+            if lv and by_leave is None:
                 row.update(status='leave', leave_type=lv.holiday_status_id.name or '',
                            asked=lv.state in LEAVE_ASKED,
                            until=lv.request_date_to)
@@ -430,13 +494,16 @@ class PbMeTeam(models.AbstractModel):
                         0.0, (now_utc - a.check_in).total_seconds() / 3600.0)
                     for a in atts), 1)
                 if not last.check_out:
-                    late = (start is not None
-                            and first_h > start + LATE_GRACE_MIN / 60.0)
+                    late = by_leave > LATE_GRACE_MIN if by_leave is not None else (
+                        start is not None
+                        and first_h > start + LATE_GRACE_MIN / 60.0)
                     row['status'] = 'late' if late else 'in'
                 else:
                     row['status'] = 'out'
                     row['left'] = pytz.utc.localize(last.check_out).astimezone(
                         tz).strftime('%H:%M')
+            elif by_leave is not None:
+                row['status'] = 'late'      # the leave is over, not in yet
             elif out['holiday'] is not None or start is None:
                 row['status'] = 'off'
             elif clock and hour_now > start + NO_PUNCH_AFTER_MIN / 60.0:

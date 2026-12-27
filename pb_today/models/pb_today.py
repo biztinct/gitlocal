@@ -211,12 +211,13 @@ class PbToday(models.AbstractModel):
         officer = self._is_officer()
         field_by_emp = self._field_checkins(atts, officer)
 
+        by_leave = self._leave_late(shift_by_emp, att_by_emp, now, is_today)
         for emp in emps:
             row = self._row(emp, shift_by_emp.get(emp.id) or [],
                             att_by_emp.get(emp.id) or [],
                             leave_by_emp.get(emp.id),
                             grace_in(emp.company_id), now, is_today,
-                            field_by_emp.get(emp.id))
+                            field_by_emp.get(emp.id), by_leave)
             if row['leave_type']:
                 row['leave_type'] = self._leave_label(
                     leave_by_emp.get(emp.id), d, emp, row['leave_type'])
@@ -321,7 +322,7 @@ class PbToday(models.AbstractModel):
 
     @api.model
     def _row(self, emp, day_shifts, day_atts, leave, grace_minutes, now,
-             is_today, field=None):
+             is_today, field=None, by_leave=None):
         tzinfo = self._tzinfo(emp)
         shift = day_shifts[0] if day_shifts else None
         # `atts` came back ordered by check_in, so the first is the arrival and
@@ -338,8 +339,15 @@ class PbToday(models.AbstractModel):
         else:
             state = 'not_started'
 
+        # approved leave for part of the day is never late time
+        if by_leave is None:
+            by_leave = self._leave_late({emp.id: day_shifts}, {emp.id: day_atts}, now, is_today)
+        counted = by_leave.get(shift.id) if shift else None
+        if state == 'on_leave' and counted is not None and counted > grace_minutes:
+            # the leave is over (or has not begun) and the person is due
+            state = 'not_started'
         is_late, minutes_late = self._lateness(
-            shift, first, grace_minutes, now, is_today, state)
+            shift, first, grace_minutes, now, is_today, state, counted)
 
         shift_label = ''
         if shift:
@@ -372,10 +380,27 @@ class PbToday(models.AbstractModel):
         }
 
     @api.model
-    def _lateness(self, shift, first_att, grace_minutes, now, is_today, state):
-        """(is_late, minutes_late) — see the grace contract in the docstring."""
+    def _leave_late(self, shift_by_emp, att_by_emp, now, is_today):
+        """{shift id: late minutes} for the people with approved leave for part
+        of the day, from the one rule every screen reads
+        (`pb.attendance.exception.engine._leave_late`). Nobody else is in it."""
+        shifts, arrivals = self.env['hr.shift.planning'], {}
+        for emp_id, rows in shift_by_emp.items():
+            if not rows:
+                continue
+            shifts |= rows[0]
+            atts = att_by_emp.get(emp_id) or []
+            arrivals[rows[0].id] = rows[0].actual_check_in or (atts[0].check_in if atts else False)
+        return self.env['pb.attendance.exception.engine']._leave_late(shifts, arrivals, now if is_today else None)
+
+    @api.model
+    def _lateness(self, shift, first_att, grace_minutes, now, is_today, state, counted=None):
+        """(is_late, minutes_late) — see the grace contract in the docstring.
+        ``counted``: the minutes of a day with approved part-day leave."""
         if state == 'on_leave' or not shift or not shift.start_datetime:
             return (False, 0)
+        if counted is not None:
+            return (True, int(round(counted))) if counted > grace_minutes else (False, 0)
         arrival = shift.actual_check_in or (first_att.check_in if first_att else None)
         if arrival:
             mins = (arrival - shift.start_datetime).total_seconds() / 60.0

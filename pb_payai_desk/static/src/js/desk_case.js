@@ -21,6 +21,8 @@ const TICK_MS = 1200;               // all the check marks together, at most
 const STATES = ["answer", "setup", "other", "unsure", "no_access", "gone"];
 const REFUSED = ["no_access", "gone", "unknown"];
 const READY = 5;                    // ready-made questions on the first card; the server decides how many
+/** Nothing matched: the words that say why. Without a reason, the question itself. */
+const MISS = { off: "aiOff", failed: "aiFailed", limit: "aiLimit" };
 const OTHERS = 3;                   // … and under a question nothing could be matched to
 
 const text = (value) => (typeof value === "string" ? value : "");
@@ -40,6 +42,7 @@ export function readAnswer(got) {
         headline: text(got.headline),
         checks: (Array.isArray(got.checks) ? got.checks : []).map(text).filter(Boolean),
         limitHit: got.limit_hit === true,
+        miss: MISS[got.ai] || "onlyThis",
         facts: facts.map((f) => ({ label: text(f && f.label), value: text(f && f.value) })).filter((f) => f.value),
     };
 }
@@ -388,15 +391,16 @@ export class DeskCase {
         return card;
     }
 
-    /** D10: not about this record. `question` is "" for a pressed button. */
-    refuse(question = "") {
+    /** D10: not about this record. `question` is "" for a pressed button; `miss` the
+     *  words that say why nothing matched. */
+    refuse(question = "", miss = "onlyThis") {
         const caseId = this.state.case.id;
-        const card = this._card({ type: "refused", caseId, question: text(question).trim(), ticket: "" });
+        const card = this._card({ type: "refused", caseId, question: text(question).trim(), miss, ticket: "" });
         card.last = "answer";
         this._others(card);
         this.lastOffer = card.id;           // nothing older stays solid above it
         if (card.question) {
-            this.refused.push(card.question);
+            this.refused.push({ question: card.question, miss });
             this._step(caseId, "unsolved");
         }
         this.bump();
@@ -521,23 +525,20 @@ export class DeskCase {
         const seen = got && got.ok ? got : {};
         const lines = Array.isArray(seen.lines) ? seen.lines : [];
         const talk = [];
-        const told = this.deps.words("onlyThis");
         const add = (question, answer) => talk.push({ who: "user", text: question }, { who: "payai", text: answer });
         // The server's lines have no words for a question that was not about the
         // record: the sentence the person saw is put back in its place.
         const refused = this.refused.slice();
         for (const got of lines) {
             const asked = line(got.question);
-            const at = got.state === "other" && asked ? refused.findIndex((r) => line(r).startsWith(asked)) : -1;
-            if (at >= 0) {
-                refused.splice(at, 1);
-            }
-            add(text(got.question), at < 0 ? text(got.headline) : told);
+            const at = got.state === "other" && asked ? refused.findIndex((r) => line(r.question).startsWith(asked)) : -1;
+            const [mine] = at >= 0 ? refused.splice(at, 1) : [];
+            add(text(got.question), mine ? this.deps.words(mine.miss) : text(got.headline));
         }
-        refused.forEach((question) => add(question, told));
+        refused.forEach((r) => add(r.question, this.deps.words(r.miss)));
         const last = lines[lines.length - 1];
         return {
-            text: text(seen.question) || this._lastQuestion(caseId) || this.refused[0] || "",
+            text: text(seen.question) || this._lastQuestion(caseId) || (this.refused[0] || {}).question || "",
             payai: {
                 case_id: caseId,
                 record: text((seen.subject || {}).title),

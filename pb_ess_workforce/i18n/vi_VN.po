@@ -1353,8 +1353,8 @@ msgid ""
 "This is more than you have left, so it cannot be sent. Ask HR about your "
 "balance."
 msgstr ""
-"Số này nhiều hơn số ngày bạn còn, nên không gửi được. Hãy hỏi phòng nhân sự "
-"về số ngày của bạn."
+"Số này nhiều hơn số bạn còn lại, nên không gửi được. Hãy hỏi phòng nhân sự "
+"về số phép của bạn."
 
 #. module: pb_ess_workforce
 #. odoo-python
@@ -1363,7 +1363,7 @@ msgid ""
 "This is more than you have left. You can still send it; your approver will "
 "see that."
 msgstr ""
-"Số này nhiều hơn số ngày bạn còn. Bạn vẫn có thể gửi; người duyệt sẽ thấy "
+"Số này nhiều hơn số bạn còn lại. Bạn vẫn có thể gửi; người duyệt sẽ thấy "
 "điều đó."
 
 #. module: pb_ess_workforce
@@ -2130,3 +2130,32 @@ msgstr "Nghỉ không lương"
 #: model_terms:ir.ui.view,arch_db:pb_ess_workforce.portal_my_work_timesheet
 msgid "AM or PM"
 msgstr "Sáng hoặc chiều"
+
+#. module: pb_ess_workforce
+#. odoo-python
+#: code:addons/pb_ess_workforce/models/ess_workforce.py:0
+msgid "%(n)s more than you have. Choose less time, or ask HR about unpaid leave."
+msgstr "Nhiều hơn số bạn đang có %(n)s. Hãy chọn ít giờ hơn, hoặc hỏi bộ phận nhân sự về nghỉ không lương."
+
+#. module: pb_ess_workforce
+#. odoo-python
+#: code:addons/pb_ess_workforce/models/ess_workforce.py:0
+msgid "You have no hours of this kind yet, so it cannot be sent. Ask HR about your balance."
+msgstr "Bạn chưa có giờ nghỉ loại này nên không gửi được. Hãy hỏi phòng nhân sự về số giờ của bạn."
+
+#. module: pb_ess_workforce
+#. odoo-python
+#: code:addons/pb_ess_workforce/models/ess_workforce.py:0
+msgid "You have no extra hours left, so this cannot be sent. Choose another kind of leave."
+msgstr "Bạn không còn giờ làm thêm nào nên không gửi được. Hãy chọn loại nghỉ khác."
+
+#. module: pb_ess_workforce
+#. odoo-python
+#: code:addons/pb_ess_workforce/models/ess_workforce.py:0
+msgid "You have %s left from extra hours worked. Choose less time or another kind of leave."
+msgstr "Bạn còn %s từ số giờ đã làm thêm. Hãy chọn ít giờ hơn hoặc loại nghỉ khác."
+
+#. module: pb_ess_workforce
+#: model_terms:ir.ui.view,arch_db:pb_ess_workforce.portal_my_work_leave
+msgid "Hours given"
+msgstr "Số giờ được cấp"

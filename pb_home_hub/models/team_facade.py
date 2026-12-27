@@ -225,7 +225,10 @@ class PbHomeTeam(models.AbstractModel):
 
     # ================================================================ today
     @api.model
-    def _person(self, emp):
+    def _person(self, emp, photo=None):
+        """``photo``: is there a real one, when the caller has looked."""
+        if photo is None:
+            photo = self._safe('a photo', lambda: _has_photo(emp), False)
         return {
             'id': emp.id,
             'name': emp.name or '',
@@ -236,8 +239,7 @@ class PbHomeTeam(models.AbstractModel):
             # person's initials (the generated avatar is one letter, and
             # "D" for every "DEMO …" name says nothing).
             'avatar': ('/web/image/hr.employee.public/%s/avatar_128' % emp.id
-                       if self._safe('a photo', lambda: _has_photo(emp),
-                                     False) else ''),
+                       if photo else ''),
             'job': emp.job_title or (emp.job_id.name if emp.job_id else '')
             or '',
         }
@@ -318,8 +320,14 @@ class PbHomeTeam(models.AbstractModel):
         counts = {'in': 0, 'late': 0, 'not_started': 0, 'on_leave': 0,
                   'off': 0}
         now = st['now']
+        # late minutes on a day with approved part-day leave, read once
+        by_leave = Today.sudo()._leave_late(shifts, punches, now, True) if Today is not None else {}
+        # one read each for everybody's photo and for the days leave ends
+        photos = self._safe('the photos', lambda: {
+            e.id: _has_photo(e) for e in st['reports']}, {})
+        ends = {day: self._day(day) for day in {self._leave_end(lv) for lv in leaves.values()} if day}
         for emp in st['reports']:
-            row = self._person(emp)
+            row = self._person(emp, photos.get(emp.id))
             leave = leaves.get(emp.id)
             state, late, minutes = None, False, 0
             check_in = ''
@@ -332,7 +340,7 @@ class PbHomeTeam(models.AbstractModel):
                         0) if Rule is not None else 0) or 0
                 built = Today.sudo()._row(
                     emp, shifts.get(emp.id) or [], punches.get(emp.id) or [],
-                    leave, grace[cid], now, True, None)
+                    leave, grace[cid], now, True, None, by_leave)
                 state = built['state']
                 late = bool(built['is_late'])
                 minutes = int(built['minutes_late'] or 0)
@@ -343,7 +351,7 @@ class PbHomeTeam(models.AbstractModel):
             if state == 'not_started' and not shifts.get(emp.id) \
                     and not self._works_today(emp, st['today']):
                 state = 'off'
-            row.update(self._status(state, late, minutes, check_in, leave))
+            row.update(self._status(state, late, minutes, check_in, leave, ends))
             rows.append(row)
             # The hero's numbers add up to the strip: every person is in
             # exactly one bucket; "late" is a second look across two of them.
@@ -368,7 +376,11 @@ class PbHomeTeam(models.AbstractModel):
         return 'not_started', ''
 
     @api.model
-    def _status(self, state, late, minutes, check_in, leave):
+    def _leave_end(self, leave):
+        return leave.request_date_to or (leave.date_to and leave.date_to.date())
+
+    @api.model
+    def _status(self, state, late, minutes, check_in, leave, ends=None):
         """The four dots — in (green), late (amber), not yet (grey), on leave
         (blue) — plus off today, and the sentence the tooltip reads."""
         if state in ('on_shift', 'checked_out'):
@@ -380,8 +392,8 @@ class PbHomeTeam(models.AbstractModel):
         status = 'late' if late and bucket in ('in', 'not_started') else bucket
         until = ''
         if leave:
-            end = leave.request_date_to or (leave.date_to and leave.date_to.date())
-            until = self._day(end) if end else ''
+            end = self._leave_end(leave)
+            until = ((ends or {}).get(end) or self._day(end)) if end else ''
         if status == 'late' and bucket == 'not_started':
             words = _('late, not in yet (%(n)s min)', n=minutes)
         elif status == 'late':

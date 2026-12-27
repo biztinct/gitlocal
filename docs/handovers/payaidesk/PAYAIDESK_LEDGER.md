@@ -323,3 +323,13 @@ on a phone the record picture (card and ticket) could show ANOTHER person. Cause
 a `:has()` rule; the picture leaves the button out, the room goes, the list in the copy slides. Fixed in `desk_pictures.js`
 (`keepPlace`, `twin`, measured in the copy). After two fix rounds the orchestrator fixed the last three sentences itself
 (S1-S3 of P8_CHECK3). Final code: 208 Python tests at 0 failed, 201 node tests. Owed: a real AI model, a signed-in live walk.
+
+**P8 RELEASED 28 Dec 2026, 06:49 Sydney**, six sites OK, 534s down. No ticket had been sent on any site since the Desk went live
+(checked 28 Dec, about 1 am), so no wrong picture reached a ticket. Owed: signed-in live walk, a real AI model.
+
+**P9 typed questions without AI (28 Dec 2026).** Owner, live on one site: ready-made questions answer, a typed one never does. Cause: that
+site's connection is off and has no key, so the AI was never asked, and the card blamed the question. Built by the orchestrator:
+`desk/common_words.py` (strict: every word must be known, else nothing; only used without the AI), `dates_ended` (when the last
+contract ended), `rpc_ask` carries `ai` = off / failed / limit, and the card and the ticket say so. Keys stay the owner's own job.
+200 Desk + 14 settings Python tests, 206 node, Learn node suites: 0 failed. Chrome 1440 EN and 390 VI on a local copy with AI off.
+Owed: a real AI model, a signed-in live walk.

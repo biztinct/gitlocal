@@ -413,6 +413,40 @@ class PbTimeoffRequest(models.AbstractModel):
         from .hr_leave_approval import kind_is_unpaid
         return kind_is_unpaid(lt)
 
+    # ATTREVIEW V6: one home for the extra-hours rule. The attendance review
+    # (V5), the employee's own page and HR's drawer all ask here.
+    @api.model
+    def _pb_from_extra(self, lt):
+        """Is this kind paid for with extra hours worked? Such a kind asks for
+        no allowance, but the leave rules refuse it when the hours run out."""
+        return bool('overtime_deductible' in lt._fields and lt.overtime_deductible
+                    and not lt.requires_allocation)
+
+    @api.model
+    def _pb_extra_hours(self, emp):
+        """The extra hours the leave rules still let this person take off;
+        requests that are waiting are already taken out."""
+        emp = emp.sudo()
+        return self.env['hr.leave'].sudo()._get_deductible_employee_overtime(emp)[emp]
+
+    @api.model
+    def _pb_extra_ledger(self, emp, today):
+        """The panel's steps, in hours, for the kinds paid for with extra
+        hours. ``left`` is the leave rules' own figure; a waiting request is
+        already out of it, so it counts as booked here."""
+        left = self._pb_extra_hours(emp)
+        taken = booked = 0.0
+        for lv in self.env['hr.leave'].sudo().search([
+                ('employee_id', '=', emp.id), ('state', 'not in', ['refuse', 'cancel']),
+                ('holiday_status_id.overtime_deductible', '=', True),
+                ('holiday_status_id.requires_allocation', '=', False)]):
+            if lv.state == 'validate' and lv.request_date_from <= today:
+                taken += lv.number_of_hours or 0.0
+            else:
+                booked += lv.number_of_hours or 0.0
+        return {'given': left + taken + booked, 'taken': taken, 'booked': booked, 'waiting': 0.0,
+                'left': left, 'left_if_waiting': left, 'expiring': False}
+
     @api.model
     def get_apply_kinds(self, employee_id):
         """The kind cards of the "Apply for" drawer for one person: the kinds
@@ -441,14 +475,18 @@ class PbTimeoffRequest(models.AbstractModel):
             lambda t: not t.company_id or t.company_id == emp.company_id)
         nums = su._pb_ledger_numbers([emp.id], kinds.ids)
         per_day = su._per_day(emp)[emp.id]
+        extra = su._pb_extra_hours(emp) if any(su._pb_from_extra(t) for t in kinds) else 0.0
         rows = []
         for lt in kinds:
             n = nums.get((emp.id, lt.id)) or {}
-            k = per_day if lt.request_unit == 'hour' else 1.0
-            counted = bool(lt.requires_allocation)
+            from_extra = su._pb_from_extra(lt)
+            if from_extra:
+                n = {'left': extra}
+            k = per_day if lt.request_unit == 'hour' and not from_extra else 1.0
+            counted = bool(lt.requires_allocation) or from_extra
             left = _r((n.get('left') or 0.0) * k, 2) if counted else None
             waiting = _r((n.get('waiting') or 0.0) * k, 2)
-            unit = 'hour' if lt.request_unit == 'hour' else 'day'
+            unit = 'hour' if lt.request_unit == 'hour' or from_extra else 'day'
             if counted:
                 sub = _('hours left') if unit == 'hour' else _('days left')
                 if waiting:
@@ -551,12 +589,14 @@ class PbTimeoffRequest(models.AbstractModel):
         """The numbers every request panel shows (sudo; the caller gated)."""
         today = today or fields.Date.context_today(self)
         count = self._pb_count_days(emp, lt, vals)
-        unit = 'hour' if lt.request_unit == 'hour' else 'day'
-        per_day = self._per_day(emp)[emp.id] if unit == 'hour' else 1.0
+        from_extra = self._pb_from_extra(lt)
+        unit = 'hour' if lt.request_unit == 'hour' or from_extra else 'day'
+        # extra hours are already hours; the ledger is in days
+        per_day = self._per_day(emp)[emp.id] if unit == 'hour' and not from_extra else 1.0
         amount = count['hours'] if unit == 'hour' else count['days']
-        counted_kind = bool(lt.requires_allocation)
-        n = self._pb_ledger_numbers([emp.id], [lt.id], today=today, with_expiry=True).get(
-            (emp.id, lt.id)) or {'given': 0.0, 'taken': 0.0, 'booked': 0.0, 'waiting': 0.0,
+        counted_kind = bool(lt.requires_allocation) or from_extra
+        n = self._pb_extra_ledger(emp, today) if from_extra else self._pb_ledger_numbers(
+            [emp.id], [lt.id], today=today, with_expiry=True).get((emp.id, lt.id)) or {'given': 0.0, 'taken': 0.0, 'booked': 0.0, 'waiting': 0.0,
                                  'left': 0.0, 'left_if_waiting': 0.0, 'expiring': False}
 
         def v(x):

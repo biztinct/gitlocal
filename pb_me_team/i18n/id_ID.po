@@ -428,6 +428,11 @@ msgstr "Terlambat"
 
 #. module: pb_me_team
 #: model_terms:ir.ui.view,arch_db:pb_me_team.pbmt_status
+msgid "<span class=\"pbmt-chip pbmt-chip--amber\">Late · no clock-in yet</span>"
+msgstr "<span class=\"pbmt-chip pbmt-chip--amber\">Terlambat · belum absen masuk</span>"
+
+#. module: pb_me_team
+#: model_terms:ir.ui.view,arch_db:pb_me_team.pbmt_status
 msgid "Late · in at"
 msgstr "Terlambat · masuk pukul"
 
