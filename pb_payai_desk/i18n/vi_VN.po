@@ -2092,3 +2092,15 @@ msgstr "Phần lớn đơn nghỉ của người này được duyệt ngay, kh�
 #: code:addons/pb_payai_desk/desk/checks_people.py:0
 msgid "Most time off for this person is approved at once, and nobody is asked. Some requests still need approval, for example one for days whose pay is already being worked out."
 msgstr "Phần lớn đơn nghỉ của người này được duyệt ngay, không cần hỏi ai. Một số đơn vẫn cần duyệt, ví dụ đơn cho những ngày đang được tính lương."
+
+#. module: pb_payai_desk
+#. odoo-python
+#: code:addons/pb_payai_desk/desk/checks_people.py:0
+msgid "When did this person's contract end?"
+msgstr "Hợp đồng của người này đã kết thúc khi nào?"
+
+#. module: pb_payai_desk
+#. odoo-python
+#: code:addons/pb_payai_desk/desk/checks_people.py:0
+msgid "The last day of this person's contract."
+msgstr "Ngày cuối cùng trong hợp đồng của người này."

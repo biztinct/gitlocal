@@ -338,7 +338,7 @@ check(it.came === "setup" && !it.html(it.card).includes("SECRETFIX") && !it.html
 check(!everything().includes("SECRETFIX"), "not in the state, not in the browser's memory");
 await it.desk.openTicket(it.card);
 check(!JSON.stringify(it.forms[0].prefill).includes("SECRETFIX"), "not in the ticket form");
-check(Object.keys(readAnswer(illegal)).join() === "state,headline,checks,limitHit,facts" && !readAnswer(illegal).facts.length, "only five known keys are kept");
+check(Object.keys(readAnswer(illegal)).join() === "state,headline,checks,limitHit,miss,facts" && !readAnswer(illegal).facts.length, "only six known keys are kept");
 check(readAnswer({ state: "fix", headline: "SECRETFIX" }) === null, "an unknown kind of answer is an error, not a card");
 
 console.log("D5 the ticket");
@@ -531,6 +531,13 @@ t.chat._makeApi().deskToPayai("What about this?");
 check(!t.one.desk.state.case && t.chat.state.inputText === "What about this?" && !t.log.length && t.one.desk.state.on, "Close the Desk and ask PayAI: the case ends, the words are in the box, not sent");
 await t.chat.submitComposer();
 check(t.log.join() === "route:What about this?", "… and Send takes them to PayAI");
+for (const [ai, words] of [["off", "aiOff"], ["failed", "aiFailed"], ["limit", "aiLimit"], ["", "onlyThis"], ["odd", "onlyThis"]]) {
+    const why = await talk({ rpc_ask: { state: "other", headline: "", checks: [], ai }, probe: null }, { words: "What about this?" });
+    why.one.given.rpc_case = { ok: true, subject: { title: "Overtime" }, question: "What about this?", lines: [{ question: "What about this?", headline: "", state: "other" }] };
+    await why.one.desk.openTicket(why.one.desk.card(why.last.card));
+    check(why.html.includes(say(words, "en")) && why.one.forms[0].prefill.payai.conversation[1].text === say(words, "en"),
+          `… why nothing matched (${ai || "no reason"}): the card and the ticket say the same`);
+}
 t = await talk({ ...other, probe: null });
 const asks = () => t.one.calls.filter((c) => c[0] === "rpc_ask").length;
 await t.chat._routeAndDispatch("a suggestion", { spoken: false });
@@ -584,7 +591,7 @@ check(judge(lesson("approve", { try: "sc_matrix", watch: "sc_access", show_me: [
 const own = judge(lesson("askdesk")).turn.answer;
 const steps = own.blocks.find((b) => b.kind === "steps").steps;
 check(steps.length === 7 && steps[0].anchor === "desk-switch" && steps[1].anchor === "desk-row" && steps[6].anchor === "helpdesk-menu"
-      && own.show_me.join() === "desk-switch,desk-row" && own.blocks.map((b) => b.kind).join() === "p,steps,p,eg,eg,warn,source",
+      && own.show_me.join() === "desk-switch,desk-row" && own.blocks.map((b) => b.kind).join() === "p,steps,p,eg,eg,ok,warn,source",
       "the Desk's own lesson: every step and Show me stays, only the line that names set-up goes", own.blocks.map((b) => b.kind).join());
 check(lesson("askdesk").answer.blocks.some((b) => b.kind === "ok" && b.body.en.startsWith("Set-up changes are made by the support team.") && b.body.vi.includes("đội hỗ trợ làm")),
       "… and with no record open it says who makes set-up changes");

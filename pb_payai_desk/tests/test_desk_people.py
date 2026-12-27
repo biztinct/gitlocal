@@ -32,7 +32,7 @@ PAY_CODES = {'no_contract', 'not_running', 'starts_later', 'ended'}
 CHANGE_CODES = {'change_waiting', 'change_failed', 'change_scheduled'}
 #: What is said when nothing is wrong (P8).
 EVERYDAY = {'pay_run', 'time_off_path', 'time_off_only', 'manager', 'scheme', 'dates', 'bank',
-            'login'}
+            'login', 'dates_ended'}
 
 
 class PeopleCase(DeskCase):

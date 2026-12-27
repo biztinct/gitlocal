@@ -6634,6 +6634,16 @@
         },
         {
           "body": {
+            "en": "You can type a question in your own words. Without AI, PayAI only understands common ones, such as When did the contract end? PayAI tells you when AI is not switched on for you.",
+            "vi": "Bạn có thể nhập câu hỏi theo cách của mình. Khi không có AI, PayAI chỉ hiểu các câu thường gặp, như Hợp đồng kết thúc khi nào? PayAI sẽ cho bạn biết khi AI chưa được bật cho bạn."
+          },
+          "capability": "any",
+          "kind": "ok",
+          "live_fallback": "",
+          "steps": []
+        },
+        {
+          "body": {
             "en": "Pictures are sent as you see them. If you do not want to send one, press Remove.",
             "vi": "Ảnh được gửi đúng như bạn thấy. Nếu không muốn gửi ảnh nào, hãy bấm Bỏ."
           },
@@ -47627,5 +47637,5 @@
       }
     }
   ],
-  "version": "64f2579bc956"
+  "version": "e2e644b94062"
 }
