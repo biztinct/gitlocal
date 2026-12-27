@@ -91,9 +91,11 @@ class PbPaycal(models.AbstractModel):
         upcoming = [m for m in months if m['days_left'] is not None
                     and m['days_left'] >= 0 and m['state'] == 'upcoming']
         nxt = upcoming[0] if upcoming else None
+        can_write = self._can_write()
         return {
             'allowed': True,
-            'can_write': self._can_write(),
+            'can_write': can_write,
+            'build_days': self._build_days() if can_write else None,
             'payday_setting': self._payday_setting(),
             'year': year,
             'years': self._years(),
@@ -143,6 +145,17 @@ class PbPaycal(models.AbstractModel):
         field = company.fields_get(['pb_payday_conflict'], attributes=['string', 'selection'])['pb_payday_conflict']
         return dict(company=company.name, company_id=company.id, label=field['string'],
                     choices=field['selection'], value=company.pb_payday_conflict)
+
+    def _build_days(self):
+        try:
+            pattern = self._example_days()
+        except AccessError:
+            pattern = None
+        # A scheme can specify the 29th–31st. The builder only accepts
+        # 1–28, so never silently turn a scheme's payday into the 28th.
+        if not pattern or not all(1 <= day <= 28 for day in pattern):
+            return dict(cutoff=25, pay=1)
+        return dict(cutoff=pattern[0], pay=pattern[1])
 
     def _example_days(self):
         # The builder stores adjusted dates only. Do not infer the original

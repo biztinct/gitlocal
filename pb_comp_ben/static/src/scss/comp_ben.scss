@@ -325,8 +325,8 @@
         small { display: block; margin-top: 2px; font-size: 13px; font-weight: 400; }
     }
 
-    .pcal-build-error { margin: 8px 20px; color: var(--pbim-red, #B42318); font-size: 13px; }
-    [aria-invalid="true"] { outline: 2px solid var(--pbim-red, #B42318); outline-offset: 1px; }
+    .pcal-build-error { margin: 8px 20px; color: var(--pbim-rose); font-size: 13px; }
+    [aria-invalid="true"] { outline: 2px solid var(--pbim-rose); outline-offset: 1px; }
     .pcal-modal-foot {
         display: flex;
         flex-wrap: wrap;

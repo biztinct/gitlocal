@@ -62,7 +62,8 @@ export class PbPaycalBoard extends Component {
             error: "",
             invalid: "",
             building: false,     // the "build the year" dialog
-            build: { cutoff: 25, pay: 1, months: 12, offsets: "5,2,0" },
+            buildDays: null,
+            build: {},
             busy: false,
         });
 
@@ -96,6 +97,7 @@ export class PbPaycalBoard extends Component {
                 allowed: data.allowed,
                 why: data.why || "",
                 canWrite: data.can_write,
+                buildDays: data.build_days,
                 setting: data.payday_setting,
                 remindersOn: data.reminders_on,
                 year: data.year || this.state.year,
@@ -192,7 +194,7 @@ export class PbPaycalBoard extends Component {
 
     openBuild() {
         if (!this.state.canWrite || this.state.busy) { return; }
-        this.state.build = { cutoff: 25, pay: 1, months: 12, offsets: "5,2,0", policy: this.state.setting.value };
+        this.state.build = { ...this.state.buildDays, months: 12, offsets: "5,2,0", policy: this.state.setting.value };
         this.state.error = this.state.invalid = "";
         this.state.building = true;
         this.updatePreview(false);
@@ -234,7 +236,7 @@ export class PbPaycalBoard extends Component {
         this.state.preview = null;
         this.state.previewError = false;
         if (this.invalidDay()) { return; }
-        const args = edited ? [Number(this.state.build.cutoff), Number(this.state.build.pay)] : [];
+        const args = [Number(this.state.build.cutoff), Number(this.state.build.pay)];
         this.previewTimer = setTimeout(async () => {
             try {
                 const result = await this.orm.call("pb.paycal", "payday_examples", args);
@@ -286,7 +288,7 @@ export class PbPaycalBoard extends Component {
         try {
             const res = await this.orm.call("pb.paycal", "build_year", [
                 Number(b.cutoff), Number(b.pay), false, Number(b.months), b.offsets,
-                this.policyChanged ? b.policy : null, this.state.setting.company_id,
+                b.policy, this.state.setting.company_id,
             ]);
             this.cancelPreview();
             this.state.building = false;

@@ -18,6 +18,15 @@ class TestPaycalMonths(TransactionCase):
     def setUpClass(cls):
         super().setUpClass()
         cls.company, cls.other = cls.env['res.company'].create([dict(name='East office'), dict(name='West office')])
+        # The main company's week may include Saturday or alternate weeks.
+        for company in (cls.company, cls.other):
+            company.resource_calendar_id.write(dict(
+                tz='UTC', two_weeks_calendar=False, schedule_type='fully_fixed', duration_based=False,
+                attendance_ids=[Command.clear()] + [
+                    Command.create(dict(name='Weekday', dayofweek=str(day), day_period='full_day',
+                                        hour_from=8, hour_to=17))
+                    for day in range(5)
+                ]))
         head = new_test_user(cls.env, login='calendar-head', groups='pb_comp_ben.group_comp_head',
                              company_id=cls.company.id, company_ids=[Command.set((cls.company | cls.other).ids)])
         member = new_test_user(cls.env, login='calendar-member', groups='pb_comp_ben.group_comp_user',
@@ -100,6 +109,17 @@ class TestPaycalMonths(TransactionCase):
         self.service.save_payday_setting('keep', self.company.id)
         self.assertEqual(self.service.build_year(20, 21, '2027-02-01', months=1)['skipped'], 1)
         self.assertEqual((saved.cutoff_date, saved.pay_date), (date(2027, 2, 19), date(2027, 2, 19)))
+
+    def test_board_prefills_only_an_identifiable_valid_pattern(self):
+        with patch.object(type(self.service), '_example_days', return_value=(20, 21)) as pattern:
+            self.assertEqual(self.service.get_board(2027)['build_days'], dict(cutoff=20, pay=21))
+            self.assertIsNone(self.reader.get_board(2027)['build_days'])
+            pattern.assert_called_once()
+            for days in (None, (20, 31)):
+                pattern.return_value = days
+                self.assertEqual(self.service.get_board(2027)['build_days'], dict(cutoff=25, pay=1))
+            pattern.side_effect = AccessError('Calendar unavailable')
+            self.assertEqual(self.service.get_board(2027)['build_days'], dict(cutoff=25, pay=1))
 
     def test_examples_follow_the_entered_days_without_writing(self):
         with patch.object(fields.Date, 'context_today', return_value=date(2027, 2, 1)):
