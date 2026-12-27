@@ -437,7 +437,9 @@ export class PbBlueprint extends Component {
         try {
             return await this.orm.call("pb.blueprint.studio", method, args || []);
         } catch (e) {
-            const reason = (e && e.data && e.data.message) || (e && e.message) || "";
+            const reason = e?.data?.name === "odoo.exceptions.AccessError"
+                ? _t("Ask a payroll configuration manager to give you access to Set up pay.")
+                : e?.data?.message || e?.message || "";
             this.notif.add(
                 reason || _t("The server could not be reached. Check your connection and try again."),
                 { type: "danger", title: _t("Something did not go through") });

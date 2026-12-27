@@ -492,20 +492,39 @@ class PayMonthDates(PayTable):
         records = self._calendar(company).search([('company_id', '=', company.id), ('month', 'in', keys)])
         return {str(rec.month): rec for rec in records}
 
+    def _uses_answer(self, company, answer, pack, blueprint, multiple):
+        decision = self.env['pb.cs.requirement'].search([
+            ('answer_id', '=', answer.id), ('revision', '=', answer.revision),
+            ('decision', '=', 'updated')], limit=1)
+        if decision.records:
+            return bool(blueprint and decision.records == blueprint.ids)
+        return not multiple or bool(blueprint and pack._schemes(company).ids == blueprint.ids)
+
+    def _blueprint(self, company, scheme):
+        return self.env['pb.formula.blueprint'].search([
+            ('config_id', '=', scheme.id), ('company_id', '=', company.id)], limit=1)
+
+    def payday_source(self, company, selected):
+        if not selected or not self._available():
+            return None
+        schemes = self._schemes(company)
+        scheme = next((item for item in schemes if str(item.id) == str(selected)), None)
+        if not scheme:
+            return None
+        answer = self._answers(company).get('PY-02')
+        if answer and self._uses_answer(company, answer, answer.question_id._pack(),
+                                        self._blueprint(company, scheme), len(schemes) > 1):
+            return None
+        return dict(note=_('These dates follow the payday rule of %(scheme)s.', scheme=scheme.name),
+                    other=_('This answer is not used for these dates.'),
+                    question=answer.question_id.id if answer else False)
+
     def _rules(self, company, scheme, studio, blueprint):
         prefs = studio._calendar_prefs(blueprint)[0]
-        schemes = self._schemes(company)
+        multiple = len(self._schemes(company)) > 1
         for answer in self._answers(company).values():
             pack = answer.question_id._pack()
-            decision = self.env['pb.cs.requirement'].search([
-                ('answer_id', '=', answer.id), ('revision', '=', answer.revision),
-                ('decision', '=', 'updated')], limit=1)
-            # An answer already applied to another scheme is never a template
-            # for this one. With several schemes, use each scheme's own rules.
-            if decision.records:
-                if not blueprint or decision.records != blueprint.ids:
-                    continue
-            elif len(schemes) > 1 and (not blueprint or pack._schemes(company).ids != blueprint.ids):
+            if not self._uses_answer(company, answer, pack, blueprint, multiple):
                 continue
             value = pack.from_answer(answer.value)
             prefs.update({pack.calendar_fields[k]: v for k, v in value.items()})
@@ -517,8 +536,7 @@ class PayMonthDates(PayTable):
         schemes = {s.id: s for s in self._schemes(company)}
         scheme = schemes[self._scheme_id(scheme_id, schemes)]
         studio = self.env['pb.blueprint.studio'].with_context(allowed_company_ids=company.ids)
-        blueprint = self.env['pb.formula.blueprint'].search([
-            ('config_id', '=', scheme.id), ('company_id', '=', company.id)], limit=1)
+        blueprint = self._blueprint(company, scheme)
         prefs = self._rules(company, scheme, studio, blueprint)
         if start_month:
             first = _day(start_month, _('Month')).replace(day=1)
@@ -576,7 +594,9 @@ class PayMonthDates(PayTable):
             # a year of previews when displaying an existing table.
             rows = payload.get('rows')
             try:
-                suggested = [] if rows else self._initial_rows(company, self._selected(payload, company))
+                selected = self._selected(payload, company)
+                suggested = [] if rows else self._initial_rows(company, selected)
+                steps[-1]['choices']['paydaySource'] = self.payday_source(company, selected)
             except UserError as error:
                 steps[-1]['choices']['payProblem'] = str(error)
                 return steps
@@ -652,13 +672,19 @@ class PayMonthDates(PayTable):
             raise _row_error(24, 'month', _('Choose between 1 and 24 months.'))
         super()._check_columns(rows)
 
-    def _offsets(self, raw, index):
+    def _month_error(self, key, index, field, reason):
+        if not self._valid_month(key):
+            return _row_error(index, field, reason)
+        month = format_date(date.fromisoformat(key), 'MMMM y', locale=self.env.lang or 'en_US')
+        return _box_error(field, _('%(month)s: %(reason)s', month=month, reason=str(reason)), row=index)
+
+    def _offsets(self, raw, index, key):
         if not isinstance(raw, str) or len(raw) > 200:
-            raise _row_error(index, 'reminder_offset_days', _('Enter reminder days as whole numbers, like 5, 2, 0.'))
+            raise self._month_error(key, index, 'reminder_offset_days', _('Enter reminder days as whole numbers, like 5, 2, 0.'))
         try:
             numbers = {_integer(piece.strip(), '', 0) for piece in raw.split(',')}
         except UserError:
-            raise _row_error(index, 'reminder_offset_days', _('Enter reminder days as whole numbers, like 5, 2, 0.')) from None
+            raise self._month_error(key, index, 'reminder_offset_days', _('Enter reminder days as whole numbers, like 5, 2, 0.')) from None
         return ','.join(map(str, sorted(numbers, reverse=True)))
 
     def _row(self, key, cal):
@@ -678,12 +704,12 @@ class PayMonthDates(PayTable):
             self._row_keys(row, ('month', *self.date_fields), index, 'month')
             key = row.get('month')
             if not self._valid_month(key) or key in seen:
-                raise _row_error(index, 'month', _('Choose a month. Use one row for each month.'))
+                raise self._month_error(key, index, 'month', _('Choose a month. Use one row for each month.'))
             seen.add(key)
             cal = existing.get(key)
             if cal and cal.state == 'closed':
                 if row != self._row(key, cal):
-                    raise _row_error(index, 'month', _('This month is closed. Keep its dates and reminders as they are.'))
+                    raise self._month_error(key, index, 'month', _('This month is closed. Keep its dates and reminders as they are.'))
                 clean.append(row.copy())
                 continue
             month = date.fromisoformat(key)
@@ -692,16 +718,16 @@ class PayMonthDates(PayTable):
                 try:
                     dates[field] = _day(row.get(field), label)
                 except UserError as error:
-                    raise _row_error(index, field, error) from None
+                    raise self._month_error(key, index, field, error) from None
             # Working-day offsets can cross the start of the month.
             if not month - relativedelta(days=62) <= dates['cutoff_date'] < month + relativedelta(months=1):
-                raise _row_error(index, 'cutoff_date', _('Choose a closing date in this month or up to 62 days before it starts.'))
+                raise self._month_error(key, index, 'cutoff_date', _('Choose a closing date in this month or up to 62 days before it starts.'))
             if not month - relativedelta(months=1) <= dates['pay_date'] < month + relativedelta(months=2):
-                raise _row_error(index, 'pay_date', _('Choose a payday in this month, the previous month or the following month.'))
+                raise self._month_error(key, index, 'pay_date', _('Choose a payday in this month, the previous month or the following month.'))
             if dates['pay_date'] < dates['cutoff_date']:
-                raise _row_error(index, 'pay_date', _('Payday must be on or after the closing date.'))
+                raise self._month_error(key, index, 'pay_date', _('Payday must be on or after the closing date.'))
             clean.append(dict(month=key, cutoff_date=str(dates['cutoff_date']), pay_date=str(dates['pay_date']),
-                              reminder_offset_days=self._offsets(row.get('reminder_offset_days'), index)))
+                              reminder_offset_days=self._offsets(row.get('reminder_offset_days'), index, key)))
         return dict(scheme_id=selected, rows=sorted(clean, key=lambda r: r['month']))
 
     def _existing(self, company, payload):
@@ -789,17 +815,17 @@ class PayMonthDates(PayTable):
                         ids.append(ident)
                         continue
                     if cal.state == 'closed':
-                        raise _row_error(index, 'month', _('This month is closed. Keep its dates and reminders as they are.'))
+                        raise self._month_error(key, index, 'month', _('This month is closed. Keep its dates and reminders as they are.'))
                 else:
                     # The builder clamps days to 28. Use safe placeholders only
                     # inside this transaction, then save the exact dates.
                     result = service.build_year(1, 2, start_month=key, months=1, offsets=row['reminder_offset_days'])
                     if result.get('created') != 1 or len(result.get('ids', [])) != 1:
-                        raise _row_error(index, 'month', _('The settings changed. Check the rows again.'))
+                        raise self._month_error(key, index, 'month', _('The settings changed. Check the rows again.'))
                     ident = result['ids'][0]
                     made.append(ident)
                 if not service.save_month(ident, {key: row[key] for key in self.date_fields}):
-                    raise _row_error(index, 'month', _('The saved rows did not match. Nothing was changed.'))
+                    raise self._month_error(key, index, 'month', _('The saved rows did not match. Nothing was changed.'))
                 ids.append(ident)
             if ids != self.target_ids(company, value):
                 raise UserError(_('The saved rows did not match. Nothing was changed.'))
@@ -827,12 +853,12 @@ class PayMonthDates(PayTable):
                 continue
             if not old:
                 if ident not in snapshot.get('created', []) or not service.remove_month(ident):
-                    raise _row_error(index, 'month', _('The earlier value could not be restored. Nothing was changed.'))
+                    raise self._month_error(row['month'], index, 'month', _('The earlier value could not be restored. Nothing was changed.'))
             else:
                 changes = {key: row[key] for key in self.date_fields}
                 changes['reminder_offset_days'] = old['offsets']
                 if old['id'] != ident or not service.save_month(ident, changes):
-                    raise _row_error(index, 'month', _('The earlier value could not be restored. Nothing was changed.'))
+                    raise self._month_error(row['month'], index, 'month', _('The earlier value could not be restored. Nothing was changed.'))
         self.verify(company, before, saved)
         if self.hidden(company, saved) != snapshot['hidden']:
             raise UserError(_('The earlier value could not be restored. Nothing was changed.'))

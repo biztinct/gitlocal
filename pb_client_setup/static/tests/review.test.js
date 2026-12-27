@@ -34,6 +34,31 @@ async function openReview(rows) {
 const check = () => contains(".cs-draft-row button:contains('Check draft')").click();
 const control = (label) => contains(`.cs-draft-check button:contains('${label}')`);
 
+test("refused pay answers have no group tick and show a labelled comparison", async () => {
+    const rows = ["payday", "pay_closing_day", "other_name_account"].map((pack, index) =>
+        draft(index + 1, {pack, read_only: true, blocked: "Ask a payroll manager.", before_lines: [],
+            after_lines: [["", "Submitted answer"]]}));
+    const ui = await openReview(rows);
+    expect(".cs-draft-row input").toHaveCount(0);
+    expect(ui.selectable.length).toBe(0);
+    await check();
+    expect(".cs-draft-line b").toHaveText(rows[0].name);
+    expect(".cs-draft-line small:first-child").toHaveCount(2);
+    expect(".cs-draft-line").toHaveText(/Before/);
+});
+
+test("pay tables show a count in the row and full dates with their source in the panel", async () => {
+    const ui = await openReview([draft(1, {pack: "pay_month_dates", short_summary: "12 months",
+        summary: "Full list", read_only: true, payday_note: "These dates follow the payday rule of Office."})]);
+    expect(".cs-draft-row p").toHaveText("12 months");
+    await check();
+    expect(".cs-draft-check").toHaveText(/Full list/);
+    expect(".cs-draft-check").toHaveText(/payday rule of Office/);
+    ui.state.data.batch_summary = {saved: 0, not_saved: 2};
+    ui.state.data.rows = [1, 2].map(id => draft(id, {batch_reason: "Confirm first", confirmations: [{message: "Confirm first"}]}));
+    expect(ui.batchLabel).toBe("0 saved, 2 not saved · 2 need your tick first.");
+});
+
 test("a batch summary and failed row are visible after saving", async () => {
     const rows = [draft(1), draft(2)];
     const ui = await openReview(rows);

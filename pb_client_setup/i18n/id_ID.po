@@ -25526,3 +25526,69 @@ msgstr "Jumlah hari tetap"
 #: code:addons/pb_client_setup/models/packs.py:0
 msgid "The saved pay scheme is no longer available."
 msgstr "Skema gaji yang disimpan sudah tidak tersedia."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/pay_packs.py:0
+msgid "Enter a day from 1 to 28."
+msgstr "Masukkan tanggal dari 1 hingga 28."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/pay_packs.py:0
+msgid "Tick to confirm that this applies to every company here."
+msgstr "Centang untuk mengonfirmasi bahwa pengaturan ini berlaku untuk semua perusahaan di sini."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/pay_rows.py:0
+msgid "These dates follow the payday rule of %(scheme)s."
+msgstr "Tanggal ini mengikuti aturan tanggal gajian untuk %(scheme)s."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/pay_rows.py:0
+msgid "%(month)s: %(reason)s"
+msgstr "%(month)s: %(reason)s"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/review.py:0
+msgid "%(count)s months"
+msgstr "%(count)s bulan"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/review.py:0
+msgid "%(count)s pay schemes"
+msgstr "%(count)s skema penggajian"
+
+#. module: pb_client_setup
+#. odoo-javascript
+#: code:addons/pb_client_setup/static/src/plan.js:0
+msgid "You don't have access to this yet"
+msgstr "Anda belum memiliki akses ke bagian ini"
+
+#. module: pb_client_setup
+#. odoo-javascript
+#: code:addons/pb_client_setup/static/src/review.js:0
+msgid "1 needs your tick first."
+msgstr "Anda perlu mencentang 1 pengaturan terlebih dahulu."
+
+#. module: pb_client_setup
+#. odoo-javascript
+#: code:addons/pb_client_setup/static/src/review.js:0
+msgid "%s need your tick first."
+msgstr "Anda perlu mencentang %s pengaturan terlebih dahulu."
+
+#. module: pb_client_setup
+#. odoo-javascript
+#: code:addons/pb_client_setup/static/src/review.js:0
+msgid "You need permission to see this setting."
+msgstr "Anda perlu izin untuk melihat pengaturan ini."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/pay_rows.py:0
+msgid "This answer is not used for these dates."
+msgstr "Jawaban ini tidak digunakan untuk menentukan tanggal ini."

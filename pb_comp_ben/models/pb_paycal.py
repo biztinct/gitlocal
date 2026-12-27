@@ -95,6 +95,7 @@ class PbPaycal(models.AbstractModel):
         return {
             'allowed': True,
             'can_write': can_write,
+            'can_build': can_write and Cal.has_access('create'),
             'build_days': self._build_days() if can_write else None,
             'payday_setting': self._payday_setting(),
             'year': year,
@@ -244,14 +245,19 @@ class PbPaycal(models.AbstractModel):
     def build_year(self, cutoff_day, pay_day, start_month=False, months=12,
                    offsets='5,2,0', payday_conflict=None, company_id=None):
         self._require_write()
+        if not self.env['pb.payroll.calendar'].has_access('create'):
+            raise AccessError(_("Ask the head of the pay team to build payroll months."))
         if company_id is not None and (type(company_id) is not int or company_id != self.env.company.id):
             raise UserError(_("The company has changed. Open the payroll calendar again."))
-        if payday_conflict is not None:
-            self.save_payday_setting(payday_conflict, company_id)
-        # R43 — everything below arrives from the browser as a string.
-        return self.env['pb.payroll.calendar'].build_year(
-            cutoff_day, pay_day, start_month=start_month or False,
-            company_id=self.env.company.id, months=months, offsets=offsets)
+        try:
+            with self.env.cr.savepoint():
+                if payday_conflict is not None:
+                    self.save_payday_setting(payday_conflict, company_id)
+                return self.env['pb.payroll.calendar'].build_year(
+                    cutoff_day, pay_day, start_month=start_month or False,
+                    company_id=self.env.company.id, months=months, offsets=offsets)
+        except AccessError:
+            raise AccessError(_("Ask the head of the pay team to build payroll months.")) from None
 
     @api.model
     def set_state(self, calendar_id, state, reason=''):

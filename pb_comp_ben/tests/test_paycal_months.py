@@ -72,6 +72,20 @@ class TestPaycalMonths(TransactionCase):
         leave.invalidate_recordset(['date_from', 'date_to'])
         self.assertEqual((leave.date_from, leave.date_to), (start, end))
 
+    def test_settings_administrator_can_save_but_cannot_build(self):
+        user = new_test_user(self.env, login='calendar-settings', groups='base.group_system',
+                             company_id=self.company.id, company_ids=[Command.set(self.company.ids)])
+        admin = self.service.with_user(user).with_context(allowed_company_ids=self.company.ids, lang='en_US')
+        board = admin.get_board(2027)
+        self.assertTrue(board['can_write'])
+        self.assertFalse(board['can_build'])
+        self.assertTrue(self.service.get_board(2027)['can_build'])
+        admin.save_payday_setting('keep', self.company.id)
+        with self.assertRaisesRegex(AccessError, 'head of the pay team'):
+            admin.build_year(20, 21, '2027-02-01', months=1, payday_conflict='same_day', company_id=self.company.id)
+        self.assertEqual(self.company.pb_payday_conflict, 'keep')
+        self.assertFalse(self.calendar.search_count([('company_id', '=', self.company.id)]))
+
     def test_conflict_default_scope_and_rights(self):
         self.assertEqual(self.company.pb_payday_conflict, 'close_before')
         self.assertEqual(self.reader.get_board(2027)['payday_setting']['value'], 'close_before')

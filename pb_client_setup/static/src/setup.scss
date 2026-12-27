@@ -474,7 +474,7 @@
     .cs-draft-row > div:first-of-type { grid-column: 2; }
     .cs-draft-row p, .cs-draft-check p { margin: 0; }
     .cs-draft-check { margin-top: 14px; padding: 16px; background: var(--pbgs-soft); border-radius: 12px; }
-    .cs-draft-check .pbgs-chip { align-self: start; }
+    .cs-draft-check .pbgs-chip { align-self: start; justify-self: start; }
     .cs-draft-line { display: grid; gap: 8px; padding: 12px; border: 1px solid var(--pbgs-line); border-radius: 8px; background: var(--pbgs-card); }
     .cs-draft-changed { border-inline-start: 3px solid var(--pbgs-p); }
     .cs-draft-check .cs-controls { flex-wrap: wrap; }

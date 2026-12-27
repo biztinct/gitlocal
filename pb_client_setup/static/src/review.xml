@@ -47,7 +47,7 @@
             <div t-foreach="packDrafts" t-as="row" t-key="row.id" class="cs-draft-item">
               <div class="cs-draft-row">
                 <input t-if="!readOnly and !row.read_only" t-att-disabled="state.busy" type="checkbox" t-att-checked="state.checked.includes(row.id)" t-on-change="ev => this.toggle(row.id, ev.target.checked)" t-att-aria-label="row.question_name"/>
-                <div><b t-esc="row.question_name"/><p t-if="state.selected !== row.id || !row.change_notes?.length" class="cs-sentence" t-esc="row.summary || row.text"/>
+                <div><b t-esc="row.question_name"/><p t-if="state.selected !== row.id || !row.change_notes?.length" class="cs-sentence" t-esc="row.short_summary || row.summary || row.text"/>
                   <p t-if="row.undone and !row.blocked and !row.batch_reason" class="pbgs-hint" t-esc="row.undone"/>
                   <p t-elif="row.blocked || row.batch_reason || row.issue" class="cs-sentence" t-esc="row.blocked || row.batch_reason || row.issue"/></div>
                 <div class="pbgs-col"><span t-if="row.save_failed and !row.blocked" class="pbgs-chip pbgs-chip--warn">Could not save</span>
@@ -65,7 +65,8 @@
                   <tr>
                     <td><label t-if="row.kind === 'set' and !locked"><input type="checkbox" t-att-checked="state.checked.includes(row.id)" t-on-change="ev => this.toggle(row.id, ev.target.checked)" t-att-aria-label="row.name"/> </label><b t-esc="row.name"/><small t-esc="row.area"/></td>
                     <td>
-                      <t t-if="row.pack and row.kind === 'updated' and row.current_text !== undefined">
+                      <span t-if="row.short_summary and row.pack and row.kind === 'updated'" t-esc="row.short_summary"/>
+                      <t t-elif="row.pack and row.kind === 'updated' and row.current_text !== undefined">
                         <small>In settings now</small><span class="cs-sentence" t-esc="row.current_text"/>
                         <t t-if="row.read_back and !row.already and row.before"><small>Before this change</small><span class="cs-sentence" t-esc="row.before"/></t>
                       </t>
@@ -178,6 +179,7 @@
         <span t-else="" class="pbgs-chip pbgs-chip--ok">Saved in settings</span>
         <p t-if="row.undone" class="pbgs-hint" t-esc="row.undone"/>
       </div>
+      <p t-if="row.payday_note" class="pbgs-hint" t-esc="row.payday_note"/>
       <div t-if="row.before_lines?.length and row.kind !== 'updated'" class="cs-controls" role="group" aria-label="What to show">
         <button type="button" class="pbgs-btn" t-att-aria-pressed="state.asIs ? 'false' : 'true'" t-on-click="() => state.asIs = false">With the draft</button>
         <button type="button" class="pbgs-btn" t-att-aria-pressed="state.asIs ? 'true' : 'false'" t-on-click="() => state.asIs = true">As it is now</button>

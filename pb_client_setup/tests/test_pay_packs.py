@@ -219,6 +219,8 @@ class TestPayPacks(TimePackCase, TransactionCase):
         if 'pb.bank.layout.studio' in self.env:
             user.write({'group_ids': [Command.link(self.env.ref('base.group_system').id)]})
             self.assertTrue(reader.env.ref('pb_client_setup.q_op_16')._pack().save_access(self.company, dict(policy='pay')))
+            bank = next(item for item in reader.review_settings()['rows'] if item.get('pack') == 'other_name_account')
+            self.assertTrue(bank['read_only'] and bank['blocked'])
 
     def test_history_privacy_and_links(self):
         q = self.service.env.ref('pb_client_setup.q_py_16')
@@ -433,6 +435,9 @@ class TestPayPacks(TimePackCase, TransactionCase):
             with self.assertRaises(UserError) as error:
                 pack.clean(dict(rows=[dict(rows[0], **{key: bad})]))
             self.assertEqual(error.exception.time_box['field'], key)
+            if key != 'month':
+                self.assertIn('January 2027', str(error.exception))
+                self.assertEqual(error.exception.time_box['row'], 0)
         with self.assertRaises(UserError):
             pack.clean(dict(rows=[rows[0], rows[0]]))
         other = self.scheme('IN')
@@ -907,6 +912,15 @@ class TestPayPacks(TimePackCase, TransactionCase):
         with patch.object(type(studio), '_company_calendar', return_value=(set(range(7)), set(), 'Every day', True)):
             for scheme, expected in [(first, '2027-04-15'), (second, '2027-03-26')]:
                 self.assertEqual(pack.suggestions(self.company, scheme.config_id.id, '2027-03-01', 1)[0]['pay_date'], expected)
+        self.assertFalse(pack.payday_source(self.company, first.config_id.id))
+        value = dict(scheme_id=second.config_id.id, rows=pack.suggestions(self.company, second.config_id.id, '2027-03-01', 2))
+        source = pack.client_steps(value)[-1]['choices']['paydaySource']
+        self.assertEqual(source['question'], answer.question_id.id)
+        self.assertIn(second.config_id.name, source['note'])
+        dates = self.submit(pack, value)
+        review = next(row for row in self.service.review_settings()['rows'] if row['id'] == dates.id)
+        self.assertEqual(review['payday_note'], source['note'])
+        self.assertEqual(review['short_summary'], '2 months')
         service = pack.service(self.company)
         ident = service.build_year(20, 25, '2027-03-01', months=1)['ids'][0]
         service.save_month(ident, {'pay_date': '2027-03-15'})

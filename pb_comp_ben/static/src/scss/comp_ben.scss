@@ -15,6 +15,9 @@
 // none of that here; widths are declared as width/max-width pairs.
 // ===========================================================================
 
+.pbim.pcal { --pbim-muted: var(--pbim-primary-dark); }
+.pbim.pcal .pbim-btn:focus-visible { outline: 2px solid var(--pbim-primary); outline-offset: 2px; }
+
 .pbim.pcal,
 .pbim.inc {
     // ---------------------------------------------------------------- header
@@ -259,6 +262,7 @@
 
     .pcal-modal {
         width: 620px;
+        height: 820px;
         max-width: 94vw;
         max-height: 92vh;
         padding: 0;
@@ -278,6 +282,7 @@
     }
 
     .pcal-modal-body {
+        flex: 1 1 auto;
         min-height: 0;
         overflow-y: auto;
         overscroll-behavior: contain;
@@ -304,7 +309,10 @@
 
         legend { float: none; margin: 0 0 4px; font-size: 14px; font-weight: 600; }
         p { margin: 0; }
-        .pcal-example { margin: 6px 0 10px; }
+        .pcal-example { min-height: 2.9em; margin: 6px 0 10px; }
+        &[aria-busy="true"] {
+            .pcal-example, small { opacity: .8; }
+        }
         label {
             justify-content: flex-start;
             align-items: flex-start;
@@ -322,9 +330,10 @@
             }
         }
         input { margin: 3px 0 0; accent-color: var(--pbim-primary, #5A4BB0); }
-        small { display: block; margin-top: 2px; font-size: 13px; font-weight: 400; }
+        small { display: block; min-height: 1.45em; margin-top: 2px; font-size: 13px; font-weight: 400; }
     }
 
+    .pcal-access { margin: 0 20px 8px; }
     .pcal-build-error { margin: 8px 20px; color: var(--pbim-rose); font-size: 13px; }
     [aria-invalid="true"] { outline: 2px solid var(--pbim-rose); outline-offset: 1px; }
     .pcal-modal-foot {
@@ -344,6 +353,12 @@
         }
     }
 
+    .pcal-in:focus {
+        outline: 2px solid var(--pbim-primary);
+        outline-offset: 1px;
+        border-color: var(--pbim-primary);
+        box-shadow: 0 0 0 3px var(--pbim-ring);
+    }
     .pcal-in {
         width: 150px;
         max-width: 55%;

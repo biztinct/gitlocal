@@ -40,7 +40,8 @@ class PayClosingDay(SchemeCalendar):
         steps = [_step('rule', _('When do changes close?'), 'one', choices['rule'],
                        _('This is a date for your team. It does not lock payroll.'))]
         if payload.get('rule') == 'fixed':
-            steps.append(_step('day', _('Closing day of the month'), 'number', choices['day']))
+            steps.append(_step('day', _('Closing day of the month'), 'number', choices['day'],
+                               _('Enter a day from 1 to 28.')))
         elif payload.get('rule') == 'before_payday':
             steps.append(_step('days_before', _('How many working days before payday?'), 'number',
                                choices['days_before'], _('Enter 0 to close on payday.')))
@@ -205,7 +206,7 @@ class PayChangeAlert(SettingsSwitches):
 
     def confirmation(self, payload, company):
         if self._peer_companies(company):
-            return [dict(code='shared', message=_('This applies to every company here.'))]
+            return [dict(code='shared', message=_('Tick to confirm that this applies to every company here.'))]
         return []
 
     def restore(self, company, before, saved, records, hidden):

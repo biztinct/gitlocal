@@ -1971,6 +1971,22 @@ export function timeControl(target, step, initial, labels, markControl) {
             for (const table of content.querySelectorAll(".cs-leave-table")) table.resizeObserver?.disconnect();
             content.replaceChildren();
             changedControl = changedWords = false;
+            const source = view.steps.find(step => step.control === "pay_month_dates")?.choices.paydaySource;
+            const prior = find("[data-understood] [data-payday-other]");
+            if (prior) {
+                prior.previousElementSibling.hidden = false;
+                prior.remove();
+            }
+            if (source) {
+                content.append(element("p", source.note, "pbgs-hint"));
+                const payday = source.question && find(`[data-understood] [data-answer-id="${source.question}"] dl`);
+                if (payday) {
+                    const other = element("p", source.other);
+                    other.dataset.paydayOther = "true";
+                    payday.hidden = true;
+                    payday.after(other);
+                }
+            }
             const retained = view.failed_read && !view.steering && !view.confirmed;
             words.value = view.draft_words || (retained ? view.words : "") || "";
             none.textContent = retained ? labels.reviewRequest : labels.none;

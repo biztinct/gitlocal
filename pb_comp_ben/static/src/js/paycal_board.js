@@ -58,6 +58,7 @@ export class PbPaycalBoard extends Component {
             reopenReason: "",
             setting: null,
             preview: null,
+            previewLoading: false,
             previewError: false,
             error: "",
             invalid: "",
@@ -97,6 +98,7 @@ export class PbPaycalBoard extends Component {
                 allowed: data.allowed,
                 why: data.why || "",
                 canWrite: data.can_write,
+                canBuild: data.can_build,
                 buildDays: data.build_days,
                 setting: data.payday_setting,
                 remindersOn: data.reminders_on,
@@ -196,6 +198,7 @@ export class PbPaycalBoard extends Component {
         if (!this.state.canWrite || this.state.busy) { return; }
         this.state.build = { ...this.state.buildDays, months: 12, offsets: "5,2,0", policy: this.state.setting.value };
         this.state.error = this.state.invalid = "";
+        this.state.preview = null;
         this.state.building = true;
         this.updatePreview(false);
     }
@@ -233,9 +236,9 @@ export class PbPaycalBoard extends Component {
     updatePreview(edited) {
         this.cancelPreview();
         const request = this.previewId;
-        this.state.preview = null;
         this.state.previewError = false;
-        if (this.invalidDay()) { return; }
+        this.state.previewLoading = !this.invalidDay();
+        if (!this.state.previewLoading) { return; }
         const args = [Number(this.state.build.cutoff), Number(this.state.build.pay)];
         this.previewTimer = setTimeout(async () => {
             try {
@@ -243,6 +246,8 @@ export class PbPaycalBoard extends Component {
                 if (request === this.previewId) { this.state.preview = result; }
             } catch {
                 if (request === this.previewId) { this.state.previewError = true; }
+            } finally {
+                if (request === this.previewId) { this.state.previewLoading = false; }
             }
         }, edited ? 220 : 0);
     }
@@ -270,7 +275,7 @@ export class PbPaycalBoard extends Component {
     }
 
     async confirmBuild() {
-        if (this.state.busy || !this.state.canWrite) { return; }
+        if (this.state.busy || !this.state.canBuild) { return; }
         const b = this.state.build;
         this.state.invalid = this.invalidDay() || "";
         if (this.state.invalid) {

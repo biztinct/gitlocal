@@ -394,7 +394,7 @@ class Review(models.Model):
             blocked = self.env._('Ask the client to confirm this answer first.')
         elif not saved and not info['already'] and not blocked and self.env.user.has_group('base.group_system'):
             blocked = pack.save_access(company, payload)
-            if blocked and isinstance(pack, PayTable):
+            if blocked and (isinstance(pack, PayTable) or pack.name == 'other_name_account'):
                 row['read_only'] = True
 
         def display(lines):
@@ -567,6 +567,17 @@ class Review(models.Model):
                       'issue': requirement.problem or '', 'save_failed': requirement.save_failed,
                       'todo': requirement.todo or 'new',
                       'suggestion': self._suggestion(q), 'fields': [], 'choices': []}
+            if isinstance(adapter, PayTable) and isinstance(payload.get('rows'), list):
+                count = len(payload['rows'])
+                if count > 1:
+                    review['short_summary'] = (self.env._('%(count)s months', count=count)
+                                               if adapter.name == 'pay_month_dates' else
+                                               self.env._('%(count)s pay schemes', count=count))
+                if adapter.name == 'pay_month_dates' and include_undo:
+                    presenter = adapter_for(plan.env, q)
+                    source = presenter.payday_source(plan.company_id, payload.get('scheme_id'))
+                    if source:
+                        review['payday_note'] = source['note']
             if submitted:
                 review['submitted_lines'] = submitted
             if requirement.problem == 'This change was undone.':

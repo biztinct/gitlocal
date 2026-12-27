@@ -78,7 +78,17 @@ export class SetupReview extends Component {
     }
     get batchLabel() {
         const result = this.state.data.batch_summary;
-        return result ? _t("%s saved, %s not saved", result.saved, result.not_saved) : "";
+        if (!result) return "";
+        const messages = [_t("%s saved, %s not saved", result.saved, result.not_saved)];
+        const ticks = this.packDrafts.filter(row => row.batch_reason && !row.blocked && row.confirmations?.length);
+        if (ticks.length) {
+            messages.push(ticks.length === 1 ? _t("1 needs your tick first.") : _t("%s need your tick first.", ticks.length));
+        }
+        const tickReasons = new Set(ticks.map(row => row.batch_reason));
+        for (const item of this.state.data.batch_skipped || []) {
+            if (!tickReasons.has(item.reason) && !messages.includes(item.reason)) messages.push(item.reason);
+        }
+        return messages.join(" · ");
     }
     get stats() {
         return [
@@ -175,6 +185,10 @@ export class SetupReview extends Component {
             "pay_change_alert", "other_name_account"].includes(row.pack);
     }
     comparison(row) {
+        if (row.read_only && ["payday", "pay_closing_day"].includes(row.pack) && !row.before_lines?.length) {
+            return [{label: row.name || row.question_name, before: _t("You need permission to see this setting."),
+                after: row.summary || row.text, changed: true}];
+        }
         const before = row.comparison_before_lines || row.before_lines || [];
         const current = row.comparison_current_lines || row.current_lines;
         const after = (row.kind === "updated" ? current : null) || row.comparison_after_lines || row.after_lines || [];

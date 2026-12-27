@@ -120,6 +120,10 @@ class Ongoing(models.Model):
                 target = link.get('action')
                 if target and target not in targets:
                     targets[target] = bool(self.env.ref(target, raise_if_not_found=False))
+                if (target == 'pb_statutory.action_pb_statutory' and targets.get(target)
+                        and ('hr.payroll.tax.table' not in self.env
+                             or not self.env['hr.payroll.tax.table'].has_access('read'))):
+                    link['denied'] = True
                 item.update(status=progress['status'], label=progress['label'], current=progress['current'],
                             signed=progress['signed'], link=link if targets.get(target) else None,
                             new=bool(q.create_date and q.create_date > self.create_date and not progress['last']

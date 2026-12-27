@@ -25198,3 +25198,69 @@ msgstr "Số ngày cố định"
 #: code:addons/pb_client_setup/models/packs.py:0
 msgid "The saved pay scheme is no longer available."
 msgstr "Chế độ lương đã lưu không còn khả dụng."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/pay_packs.py:0
+msgid "Enter a day from 1 to 28."
+msgstr "Nhập một ngày từ 1 đến 28."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/pay_packs.py:0
+msgid "Tick to confirm that this applies to every company here."
+msgstr "Đánh dấu để xác nhận rằng cài đặt này áp dụng cho tất cả công ty tại đây."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/pay_rows.py:0
+msgid "These dates follow the payday rule of %(scheme)s."
+msgstr "Các ngày này theo quy tắc trả lương của %(scheme)s."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/pay_rows.py:0
+msgid "%(month)s: %(reason)s"
+msgstr "%(month)s: %(reason)s"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/review.py:0
+msgid "%(count)s months"
+msgstr "%(count)s tháng"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/review.py:0
+msgid "%(count)s pay schemes"
+msgstr "%(count)s phương án trả lương"
+
+#. module: pb_client_setup
+#. odoo-javascript
+#: code:addons/pb_client_setup/static/src/plan.js:0
+msgid "You don't have access to this yet"
+msgstr "Bạn chưa có quyền truy cập mục này"
+
+#. module: pb_client_setup
+#. odoo-javascript
+#: code:addons/pb_client_setup/static/src/review.js:0
+msgid "1 needs your tick first."
+msgstr "Bạn cần đánh dấu xác nhận trước cho 1 mục."
+
+#. module: pb_client_setup
+#. odoo-javascript
+#: code:addons/pb_client_setup/static/src/review.js:0
+msgid "%s need your tick first."
+msgstr "Bạn cần đánh dấu xác nhận trước cho %s mục."
+
+#. module: pb_client_setup
+#. odoo-javascript
+#: code:addons/pb_client_setup/static/src/review.js:0
+msgid "You need permission to see this setting."
+msgstr "Bạn cần có quyền để xem cài đặt này."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/pay_rows.py:0
+msgid "This answer is not used for these dates."
+msgstr "Câu trả lời này không dùng để tính các ngày này."

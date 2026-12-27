@@ -59,9 +59,13 @@ export class SetupPlan extends Component {
         this.state.filter = key;
     }
     async openSetting(q) {
+        if (q.link.denied) {
+            this.notify.add(_t("You don't have access to this yet"), {type: "warning"});
+            return;
+        }
         try {
             const target = await this.action.loadAction(q.link.action, q.link.context);
-            await this.action.doAction(target, { newWindow: true });
+            await this.action.doAction(target, { newWindow: true, clearBreadcrumbs: target.tag === "pb_statutory" });
         } catch {
             this.state.error = _t("We could not open that page. Check your access in Settings.");
         }

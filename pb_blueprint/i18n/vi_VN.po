@@ -9818,3 +9818,9 @@ msgstr "tab, bên cạnh trần cứu trợ và bảo hiểm. Thay đổi chúng
 #: code:addons/pb_blueprint/static/src/xml/test.xml:0
 msgid "— the name is left off on purpose. These are\n                  their recorded inputs through the rules as they stand right now."
 msgstr "- cái tên này bị cố ý bỏ đi. Đây là những thông tin đầu vào được ghi lại của họ thông qua các quy tắc hiện tại."
+
+#. module: pb_blueprint
+#. odoo-javascript
+#: code:addons/pb_blueprint/static/src/js/blueprint.js:0
+msgid "Ask a payroll configuration manager to give you access to Set up pay."
+msgstr "Hãy nhờ người quản lý cấu hình lương cấp cho bạn quyền truy cập vào Thiết lập lương."
