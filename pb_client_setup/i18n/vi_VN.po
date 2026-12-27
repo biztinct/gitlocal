@@ -16169,6 +16169,7 @@ msgstr "Kiểm tra các ca làm rồi thử lại."
 #. odoo-python
 #: code:addons/pb_client_setup/models/packs.py:0
 #: code:addons/pb_client_setup/models/pay_packs.py:0
+#: code:addons/pb_client_setup/models/pay_rows.py:0
 msgid "Check the working days in the company calendar."
 msgstr "Kiểm tra ngày làm việc trong lịch công ty."
 
@@ -20518,6 +20519,7 @@ msgstr "Xem AP-64 để biết ai được mở khóa ngày công."
 #. module: pb_client_setup
 #. odoo-python
 #: code:addons/pb_client_setup/models/answers.py:0
+#: code:addons/pb_client_setup/models/review.py:0
 msgid "Changed since this answer"
 msgstr "Đã thay đổi sau câu trả lời này"
 

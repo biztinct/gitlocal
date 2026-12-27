@@ -7,8 +7,6 @@ from contextlib import closing
 from datetime import datetime, timedelta, timezone
 from decimal import Decimal
 
-from dateutil.relativedelta import relativedelta
-
 from odoo import _, fields
 from odoo.exceptions import AccessError, UserError
 from odoo.tools import SQL
@@ -616,9 +614,12 @@ class Payday(SchemeCalendar):
                 _('If a fixed payday is not a working day, pay is on the previous working day.'))
 
     def choices(self, company):
-        from odoo.addons.pb_blueprint.models import payday
         labels = {'last_working': _('Last working day'), 'second_last_working': _('Second last working day'),
                   'fixed': _('A fixed day of the month')}
+        # Saved answers must still be readable when Set up pay is absent.
+        if self.model not in self.env:
+            return dict(rule=labels, day=dict(min=1, max=31))
+        from odoo.addons.pb_blueprint.models import payday
         return {'rule': {key: labels.get(key, key.replace('_', ' ').capitalize()) for key in payday.PAYDAY_RULES},
                 'day': {'min': 1, 'max': 31}}
 
@@ -727,15 +728,10 @@ class Payday(SchemeCalendar):
         scheme = self._schemes(company)
         prefs = studio._calendar_prefs(scheme)[0]
         prefs.update({self.calendar_fields[key]: value for key, value in payload.items()})
-        year, number = studio._target_month(scheme)
-        first = datetime(year, number, 1)
         dates = []
         note = ''
-        for offset in range(3):
-            month = (first + relativedelta(months=offset)).strftime('%Y-%m')
-            preview = studio._payday_preview(scheme.config_id, scheme, prefs, month)
-            if not preview:
-                break
+        for preview in studio._upcoming_paydays(scheme.config_id, scheme, prefs, count=3):
+            month = preview['period']
             dates.append(_date_text(self.env, preview['date']))
             if not note and preview.get('cutoff') and preview['date'][:7] > month:
                 note = _('%(month)s pay closes on %(close)s and is paid on %(pay)s.',

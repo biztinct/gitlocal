@@ -5,7 +5,7 @@ from importlib.util import module_from_spec, spec_from_file_location
 from pathlib import Path
 from unittest.mock import patch
 
-from odoo import Command
+from odoo import Command, fields
 from odoo.exceptions import AccessError, UserError
 from odoo.tests import TransactionCase, tagged
 
@@ -668,6 +668,37 @@ class TestPayPacks(TimePackCase, TransactionCase):
             self.assertEqual(plan._pack_client_view(answer.question_id, answer)['status'], 'Already set this way')
             self.assertIn('Monthly VN', str(row['current_lines']))
 
+    def test_reconfirmed_closing_day_warns_when_the_setting_changes(self):
+        pack = self.pack('py_03')
+        blueprint = self.scheme()
+        value = dict(rule='fixed', day=19, late_inputs='next_cycle')
+        answer = self.submit(pack, value)
+        self.assertTrue(self.change(answer)['can_undo'])
+        plan, contact = self.client._document_actor()
+        revision = answer.revision
+        self.client._change_pack_answer(pack.question.id, revision, 'pack_change', {})
+        edit = plan._pack_pending_edit(answer)
+        # New wording records a new revision with exactly the same settings.
+        for action, data in [('pack_read', dict(words='Close on day 19.')),
+                             ('pack_submit', dict(changes=dict(rule='fixed'))), ('pack_confirm', {})]:
+            answer = self.client._change_pack_answer(pack.question.id, revision, action,
+                dict(data, edit_id=edit.id, edit_revision=edit.revision))
+        self.assertGreater(answer.revision, revision)
+        self.assertEqual(answer.value, value)
+        self.client._document(plan, contact)
+
+        def reviewed():
+            return next(row for row in self.service.review_settings()['rows'] if row['id'] == answer.id)
+
+        self.assertTrue(reviewed()['already'])
+        self.assertTrue(self.service.env[pack.model].bp_calendar_save(
+            blueprint.config_id.id, dict(cutoff_day=18))['ok'])
+        row = reviewed()
+        self.assertTrue(row['matched_at_review'])
+        self.assertFalse(row['already'] or row['can_undo'] or row.get('undo_blocked'))
+        self.assertEqual(row['issue'], 'Changed since this answer')
+        self.assertEqual(plan._pack_client_view(answer.question_id, answer)['status'], row['issue'])
+
     def test_saved_calendar_identity_and_undo_after_activation_or_payslips(self):
         pay, close = self.pack('py_02'), self.pack('py_03')
         first = self.scheme()
@@ -773,6 +804,22 @@ class TestPayPacks(TimePackCase, TransactionCase):
                               if row['id'] == result.id), 'updated')
         self.assertIn('15', str(self.client._document(plan, contact)['lines']))
 
+    def test_next_three_paydays_include_the_current_pay_period(self):
+        blueprint = self.scheme()
+        blueprint.effective_from = '2026-01-01'
+        pay = self.pack('py_02')
+        value = dict(rule='fixed', day=15)
+        studio = self.service.env[pay.model]
+        with patch.object(fields.Date, 'context_today', return_value=date(2026, 12, 27)), patch.object(
+                type(studio), '_company_calendar', return_value=(set(range(7)), set(), 'Every day', True)):
+            self.assertIn('15 Jan 2027, 15 Feb 2027, 15 Mar 2027', pay.example(value, self.company, {}))
+            self.assertTrue(studio.bp_calendar_save(blueprint.config_id.id, dict(
+                payday_rule='fixed', payday_day=15))['ok'])
+            close = self.pack('py_03')
+            self.assertIn('15 Jan 2027', close.example(close.current(self.company), self.company, {}))
+            first = self.pay_table('py_04').suggestions(self.company, blueprint.config_id.id, months=1)[0]
+            self.assertEqual((first['month'], first['pay_date']), ('2026-12-01', '2027-01-15'))
+
     def test_calendar_examples_checks_and_past_pay_use_the_same_month(self):
         dates, pay = self.pay_table('py_04'), self.pack('py_02')
         blueprint = self.scheme()
@@ -781,12 +828,7 @@ class TestPayPacks(TimePackCase, TransactionCase):
         self.assertTrue(self.change(answer)['can_undo'])
         saved = self.plan._check_inputs(pay.question.area_id)[1]
         studio = self.service.env[pay.model]
-        target = type(studio)._target_month
-
-        def january(service, record, month=None):
-            return target(service, record, month) if month else (2028, 1)
-
-        with patch.object(type(studio), '_target_month', january), patch.object(
+        with patch.object(fields.Date, 'context_today', return_value=date(2028, 1, 16)), patch.object(
                 type(studio), '_company_calendar', return_value=(set(range(7)), set(), 'Every day', True)):
             preview = studio.bp_calendar_data(blueprint.config_id.id)['preview']
             self.assertEqual(preview['date'], '2028-02-15')
@@ -797,6 +839,18 @@ class TestPayPacks(TimePackCase, TransactionCase):
             self.assertEqual(self.plan._cases_payroll(saved, 0)[0]['outcome'], preview['long'])
             result = self.plan._past_compare('payroll', saved, ['January pay', '2028-01', '2028-02-15'])
             self.assertEqual(result[0], preview['date'])
+
+    def test_suggested_payday_steps_back_into_the_closing_month(self):
+        dates = self.pay_table('py_04')
+        blueprint = self.scheme()
+        calendar = self.company.resource_calendar_id
+        calendar.tz = 'Asia/Ho_Chi_Minh'
+        self.env['resource.calendar.leaves'].with_company(self.company).create(dict(
+            name='Public holiday', calendar_id=calendar.id, resource_id=False,
+            date_from='2027-04-29 17:00:00', date_to='2027-04-30 16:59:59'))
+        self.submit(self.pack('py_02'), dict(rule='fixed', day=1))
+        row = dates.suggestions(self.company, blueprint.config_id.id, '2027-04-01', 1)[0]
+        self.assertEqual((row['cutoff_date'], row['pay_date']), ('2027-04-20', '2027-04-29'))
 
     def test_payday_rolls_with_next_month_holidays_and_keeps_relative_closing(self):
         pack = self.pay_table('py_04')

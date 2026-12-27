@@ -23,11 +23,14 @@ class PayClosingDay(SchemeCalendar):
         return reason
 
     def choices(self, company):
-        from odoo.addons.pb_blueprint.models import blueprint_calendar, payday
         rules = dict(last_working=_('Last working day'), before_payday=_('Working days before payday'),
                      fixed=_('A fixed day of the month'))
         late = dict(next_cycle=_('Use the next pay run'), off_cycle=_('Arrange an extra pay run'),
                     reopen=_('Reopen the pay run'))
+        # Only the historical answer format is available without Set up pay.
+        if self.model not in self.env:
+            return dict(rule=rules, day=dict(min=1, max=28), days_before=dict(min=0, max=20), late_inputs=late)
+        from odoo.addons.pb_blueprint.models import blueprint_calendar, payday
         return dict(rule={k: rules.get(k, k.replace('_', ' ').capitalize()) for k in payday.CUTOFF_RULES},
                     day=dict(min=1, max=28), days_before=dict(min=0, max=payday.MAX_DAYS_BEFORE),
                     late_inputs={k: late.get(k, k.replace('_', ' ').capitalize()) for k in blueprint_calendar.LATE_POLICIES})

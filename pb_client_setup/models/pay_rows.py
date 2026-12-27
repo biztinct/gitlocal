@@ -523,8 +523,10 @@ class PayMonthDates(PayTable):
         if start_month:
             first = _day(start_month, _('Month')).replace(day=1)
         else:
-            year, number = studio._target_month(blueprint)
-            first = date(year, number, 1)
+            preview = studio._payday_preview(scheme, blueprint, prefs)
+            if not preview:
+                raise _box_error('rows', _('Check the working days in the company calendar.'))
+            first = date.fromisoformat(preview['period'] + '-01')
         count = _integer(months, _('Choose between 1 and 24 months.'), 1, 24)
         if not 2000 <= first.year <= 2200 or (first + relativedelta(months=count - 1)).year > 2200:
             raise _box_error('month', _('Choose a month from 2000 to 2200.'))

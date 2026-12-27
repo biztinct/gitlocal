@@ -111,9 +111,11 @@ test("legacy leave has a titled comparison and only quotes current client words"
 
 test("a recorded match has no undo notice even if the setting later changes", async () => {
     await openReview([draft(1, {kind: "updated", pack: "payday", matched_at_review: true,
-        already: false, can_undo: false, undo_available: false, current_lines: [["Payday", "Last working day"]]})]);
+        calendar_changed: true, issue: "Changed since this answer", already: false, can_undo: false, undo_available: false,
+        current_lines: [["Payday", "Last working day"]]})]);
     await contains("button:contains('View saved answer')").click();
     expect(".cs-draft-check").toHaveText(/Last working day/);
+    expect(".cs-draft-check").toHaveText(/Changed since this answer/);
     expect(".cs-draft-check").not.toHaveText(/undo|undone/i);
 });
 

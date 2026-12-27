@@ -19,16 +19,15 @@ conversion at release, not a payroll formula. The bank identifier type is a
 preference the bank layouts read; no account number is ever invented here.
 """
 import json
-import logging
-from datetime import date, timedelta
+from datetime import date, datetime, timedelta
+
+import pytz
 
 from odoo import _, api, fields, models
 from odoo.exceptions import AccessError
 
 from .payday import (CUTOFF_RULES, DEFAULT_WORKDAYS, MAX_DAYS_BEFORE,
-                     PAYDAY_RULES, cutoff_for, next_month, payday_for)
-
-_logger = logging.getLogger(__name__)
+                     PAYDAY_RULES, PayCalendar, next_month)
 
 LATE_POLICIES = ('next_cycle', 'off_cycle', 'reopen')
 BANK_ID_TYPES = ('domestic', 'swift')
@@ -170,35 +169,49 @@ class PbBlueprintCalendar(models.AbstractModel):
                 'preview': self._payday_preview(config, blueprint, calendar, month)}
 
     def _payday_preview(self, config, blueprint, calendar, month=None):
-        """When the next run pays, and what it stepped over to get there."""
-        year, month_no = self._target_month(blueprint, month)
-        workdays, holidays, calendar_name, has_calendar = self._company_calendar(
-            config, year, month_no)
-        when, weekends, holiday_count = payday_for(
-            calendar['payday_rule'], calendar['payday_day'], year, month_no,
-            workdays, holidays)
-        if not when:
-            return None
-        # The cut-off is worked out FROM the payday that was just found, never
-        # from a second guess at it, so "three working days before payday" and
-        # the payday on screen can never be about different days.
-        closes = cutoff_for(
-            calendar['cutoff_rule'], calendar['cutoff_day'],
-            calendar['cutoff_days_before'], when, year, month_no,
-            workdays, holidays)
-        # Like the Payroll calendar, keep the closing month and move a
-        # payday on or before an independent closing date to the next month.
-        # A relative deadline is already tied to this payday (zero is valid).
-        if closes and calendar['cutoff_rule'] != 'before_payday' and when <= closes:
-            pay_year, pay_month = next_month(year, month_no)
-            workdays, holidays, calendar_name, has_calendar = self._company_calendar(
-                config, pay_year, pay_month)
-            when, weekends, holiday_count = payday_for(
-                calendar['payday_rule'], calendar['payday_day'], pay_year, pay_month,
-                workdays, holidays)
-            if not when or when < closes:
+        """An explicit pay period, or the earliest payday still to come."""
+        if month:
+            try:
+                period = date.fromisoformat(str(month)[:7] + '-01')
+            except ValueError:
                 return None
+            schedule = PayCalendar(lambda y, m: self._company_calendar(config, y, m))
+            return self._period_preview(schedule, calendar, period.year, period.month)
+        upcoming = self._upcoming_paydays(config, blueprint, calendar)
+        return upcoming[0] if upcoming else None
+
+    def _upcoming_paydays(self, config, blueprint, calendar, count=1):
+        today = fields.Date.context_today(self)
+        start = blueprint.effective_from if blueprint else None
+        # Last month's pay can still be due. Never invent a period before
+        # the scheme started, or show a date before its exact start day.
+        first = today.replace(day=1) - timedelta(days=1)
+        if start:
+            first = max(first, start)
+        year, number = first.year, first.month
+        earliest = str(max(today, start or today))
+        schedule = PayCalendar(lambda y, m: self._company_calendar(config, y, m))
+        upcoming = []
+        # Each period pays in order. Two consecutive periods can share a
+        # date when only one rolls forward, so count distinct dates.
+        for _period in range(2 * count + 3):
+            preview = self._period_preview(schedule, calendar, year, number)
+            if preview and preview['date'] >= earliest and (
+                    not upcoming or preview['date'] > upcoming[-1]['date']):
+                upcoming.append(preview)
+                if len(upcoming) == count:
+                    break
+            year, number = next_month(year, number)
+        return upcoming
+
+    def _period_preview(self, schedule, calendar, year, month_no):
+        dates = schedule.dates(calendar, year, month_no)
+        if not dates:
+            return None
+        closes, when, weekends, holiday_count = dates
+        calendar_name, has_calendar = schedule.month(year, month_no)[2:]
         return {
+            'period': '%04d-%02d' % (year, month_no),
             'date': str(when),
             'weekday': self._weekday_name(when),
             'long': self._long_date(when),
@@ -213,81 +226,37 @@ class PbBlueprintCalendar(models.AbstractModel):
                 'weekday': self._weekday_name(closes),
                 'long': self._long_date(closes),
                 'days_to_payday': (when - closes).days,
-            } if closes else None,
+            },
         }
 
-    def _target_month(self, blueprint, month=None):
-        """The month the preview is about.
-
-        The month the configuration is meant to start in, unless that is
-        already behind us — in which case the month after this one, because a
-        payday that has been and gone tells nobody anything.
-        """
-        if month:
-            try:
-                parts = str(month).split('-')
-                return int(parts[0]), int(parts[1])
-            except (ValueError, IndexError):
-                pass
-        today = fields.Date.context_today(self)
-        start = blueprint.effective_from if blueprint else None
-        if start and (start.year, start.month) >= (today.year, today.month):
-            return start.year, start.month
-        return next_month(today.year, today.month)
-
     def _company_calendar(self, config, year, month_no):
-        """``(workdays, holidays, name, has_calendar)`` for one company.
-
-        Working days come from the company's own working calendar; public
-        holidays are the closures on that calendar that belong to nobody in
-        particular (a leave with no person on it is a day the company is shut,
-        which is exactly what a public holiday is).
-        """
         company = config.company_id
-        work_calendar = getattr(company, 'resource_calendar_id', False)
-        if not work_calendar:
-            return set(DEFAULT_WORKDAYS), set(), '', False
-        days = set()
-        for attendance in work_calendar.attendance_ids:
-            try:
-                days.add(int(attendance.dayofweek))
-            except (TypeError, ValueError):
-                continue
-        if not days:
-            days = set(DEFAULT_WORKDAYS)
-        holidays = self._public_holidays(work_calendar, year, month_no)
-        return days, holidays, work_calendar.name or '', True
+        calendar = company.resource_calendar_id
+        if not calendar:
+            return DEFAULT_WORKDAYS, set(), '', False
+        days = {int(line.dayofweek) for line in calendar.attendance_ids if line.dayofweek}
+        # Leave times are stored in UTC. A local Friday holiday can start on
+        # Thursday in UTC and must not turn Thursday into a second holiday.
+        zone = pytz.timezone(calendar.tz or 'UTC')
 
-    def _public_holidays(self, work_calendar, year, month_no):
-        Leave = self.env.get('resource.calendar.leaves')
-        if Leave is None:
-            return set()
-        first = date(year, month_no, 1)
-        last_year, last_month = next_month(year, month_no)
-        last = date(last_year, last_month, 1)
-        try:
-            leaves = Leave.sudo().search([
-                ('resource_id', '=', False),
-                '|', ('calendar_id', '=', work_calendar.id),
-                ('calendar_id', '=', False),
-                ('date_from', '<', fields.Datetime.to_datetime(str(last))),
-                ('date_to', '>=', fields.Datetime.to_datetime(str(first))),
-            ])
-        except Exception as exc:            # pragma: no cover - defensive
-            _logger.info("Guided setup: public holidays unavailable: %s", exc)
-            return set()
-        out = set()
+        def midnight(y, m):
+            return zone.localize(datetime(y, m, 1)).astimezone(pytz.utc).replace(tzinfo=None)
+
+        first, end = midnight(year, month_no), midnight(*next_month(year, month_no))
+        leaves = calendar.env['resource.calendar.leaves'].sudo().search([
+            ('resource_id', '=', False), ('time_type', '=', 'leave'),
+            ('company_id', 'in', [False, company.id]),
+            ('calendar_id', 'in', [False, calendar.id]),
+            ('date_from', '<', end), ('date_to', '>=', first),
+        ])
+        holidays = set()
         for leave in leaves:
-            start = fields.Date.to_date(leave.date_from)
-            end = fields.Date.to_date(leave.date_to)
-            if not start or not end:
-                continue
-            cursor = start
-            while cursor <= end and (cursor - start).days < 40:
-                if cursor.year == year and cursor.month == month_no:
-                    out.add(cursor)
-                cursor += timedelta(days=1)
-        return out
+            start = pytz.utc.localize(max(first, leave.date_from)).astimezone(zone).date()
+            stop = pytz.utc.localize(min(end - timedelta(microseconds=1), leave.date_to)).astimezone(zone).date()
+            while start <= stop:
+                holidays.add(start)
+                start += timedelta(days=1)
+        return days or DEFAULT_WORKDAYS, holidays, calendar.name or '', True
 
     @api.model
     def _weekday_name(self, when):

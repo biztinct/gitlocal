@@ -40,6 +40,17 @@ class TestPaycalMonths(TransactionCase):
             self.service.build_year('bad', 20)
         self.assertFalse(self.service.save_month(0, {}))
 
+    def test_builder_keeps_fixed_dates_on_weekends_and_holidays(self):
+        calendar = self.company.resource_calendar_id
+        calendar.tz = 'Asia/Ho_Chi_Minh'
+        self.env['resource.calendar.leaves'].with_company(self.company).create(dict(
+            name='Public holiday', calendar_id=calendar.id, resource_id=False,
+            date_from='2027-04-30 17:00:00', date_to='2027-05-01 16:59:59'))
+        result = self.service.build_year(25, 1, '2027-04-01', months=1)
+        row = self.calendar.browse(result['ids'])
+        # Closing on Sunday and paying the next Saturday are both intentional.
+        self.assertEqual((row.cutoff_date, row.pay_date), (date(2027, 4, 25), date(2027, 5, 1)))
+
     def test_remove_scope_rights_and_closed(self):
         first, second = self.service.build_year(10, 22, '2040-01-01', months=2)['ids']
         with self.assertRaises(AccessError):
@@ -99,7 +110,8 @@ class TestPaycalMonths(TransactionCase):
         for company, start, end, assigned in [
                 (self.company, '2048-01-31', '2048-02-02', True),
                 (self.other, '2048-03-01', '2048-03-31', True),
-                (self.company, '2048-04-01', '2048-04-30', False)]:
+                (self.company, '2048-04-01', '2048-04-30', False),
+                (self.company, '2048-05-01', '2048-05-31', True)]:
             employee = self.env['hr.employee'].with_company(company).create(dict(
                 name='Calendar test', company_id=company.id))
             slip = self.env['hr.payslip'].with_company(company).create(dict(
@@ -108,6 +120,9 @@ class TestPaycalMonths(TransactionCase):
             if not assigned:
                 slip.company_id = False
             self.assertFalse(slip.payslip_run_id)
+            if start == '2048-05-01':
+                slip.action_payslip_cancel()
+                self.assertEqual(slip.state, 'cancel')
         for ident in (ids[0], ids[1], ids[3]):
             with self.assertRaisesRegex(UserError, 'payslip'):
                 self.service.remove_month(ident)

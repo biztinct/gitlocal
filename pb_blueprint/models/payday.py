@@ -12,6 +12,7 @@ company's own working calendar. ``holidays`` is a set of ``date`` objects.
 """
 import calendar as _calendar
 from datetime import date, timedelta
+from functools import lru_cache
 
 #: The payday rules a configuration can choose between.
 PAYDAY_RULES = ('second_last_working', 'last_working', 'fixed')
@@ -139,3 +140,45 @@ def cutoff_for(rule, day, days_before, payday, year, month,
 def next_month(year, month):
     """The month after this one, as ``(year, month)``."""
     return (year + 1, 1) if month == 12 else (year, month + 1)
+
+
+class PayCalendar:
+    """Look up each date in its own month, caching only for this calculation."""
+
+    def __init__(self, load_month):
+        self.month = lru_cache(maxsize=36)(load_month)
+
+    def __contains__(self, day):
+        return day in self.month(day.year, day.month)[1]
+
+    def dates(self, rules, year, month):
+        workdays = self.month(year, month)[0]
+        return period_dates(rules, year, month, workdays, self)
+
+
+def period_dates(calendar, year, month, workdays, holidays):
+    """Return the closing date and the adjusted payday for one pay period."""
+    def pay(y, m):
+        return payday_for(calendar['payday_rule'], calendar['payday_day'],
+                          y, m, workdays, holidays)
+
+    fixed = calendar['cutoff_rule'] == calendar['payday_rule'] == 'fixed'
+    pay_year, pay_month = year, month
+    # As in build_year, the fixed numbers decide the pay month first. A
+    # weekend can bring two different days back to the same Friday.
+    if fixed and calendar['payday_day'] <= calendar['cutoff_day']:
+        pay_year, pay_month = next_month(year, month)
+    when, weekends, holiday_count = pay(pay_year, pay_month)
+    if not when:
+        return None
+    closes = cutoff_for(calendar['cutoff_rule'], calendar['cutoff_day'],
+                        calendar['cutoff_days_before'], when, year, month,
+                        workdays, holidays)
+    if not closes:
+        return None
+    # A relative deadline is tied to this payday. Zero working days is valid.
+    if not fixed and calendar['cutoff_rule'] != 'before_payday' and when <= closes:
+        when, weekends, holiday_count = pay(*next_month(year, month))
+    if not when or when < closes:
+        return None
+    return closes, when, weekends, holiday_count

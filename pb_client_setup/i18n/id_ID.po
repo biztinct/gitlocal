@@ -16406,6 +16406,7 @@ msgstr "Periksa sif dan coba lagi."
 #. odoo-python
 #: code:addons/pb_client_setup/models/packs.py:0
 #: code:addons/pb_client_setup/models/pay_packs.py:0
+#: code:addons/pb_client_setup/models/pay_rows.py:0
 msgid "Check the working days in the company calendar."
 msgstr "Periksa hari kerja di kalender perusahaan."
 
@@ -20828,6 +20829,7 @@ msgstr "Lihat AP-64 untuk izin membuka kunci hari."
 #. module: pb_client_setup
 #. odoo-python
 #: code:addons/pb_client_setup/models/answers.py:0
+#: code:addons/pb_client_setup/models/review.py:0
 msgid "Changed since this answer"
 msgstr "Berubah sejak jawaban ini"
 

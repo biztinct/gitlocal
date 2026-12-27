@@ -466,6 +466,9 @@ class Review(models.Model):
                        current_lines=info['before_lines'], current_text=display(info['before_lines']))
         elif row['blocked']:
             row['issue'] = row['blocked']
+        if (saved and isinstance(pack, SchemeCalendar) and before is not None
+                and not info['already'] and not blocked):
+            row.update(calendar_changed=True, issue=self.env._('Changed since this answer'))
         display_before = snapshot.get('value') if saved and not snapshot.get('already') else before
         for key, values in (('before_lines', display_before), ('after_lines', row['value']), ('current_lines', before)):
             if values is not None and key in row:

@@ -314,6 +314,7 @@ class SetupAnswers(models.Model):
         for part in parts:
             part['summary_lines'] = pack.client_part_lines(part, value, added)
         from .reading import _LOCAL_TIME, _LOCAL_PAY
+        from .packs import SchemeCalendar
         from .roster_packs import NamedRows
         from .time_packs import TimeAnswer
         if pack.name == 'clock_handling' and pack.can_open(company):
@@ -349,6 +350,10 @@ class SetupAnswers(models.Model):
                     ('answer_id', '=', answer.id), ('revision', '=', answer.revision)], limit=1)
                 snapshot = decision.before or {}
                 saved = decision.decision == 'updated'
+                # Compare the current setting before replacing it with the
+                # historical value. An inaccessible scheme is not evidence of a change.
+                changed = saved and not same and (
+                    pack.name == 'overtime_rules' or (before is not None and isinstance(pack, SchemeCalendar)))
                 not_set = pack.not_set_yet(company) if before is None else False
                 after = payload
                 if saved and snapshot and not snapshot.get('already'):
@@ -363,7 +368,6 @@ class SetupAnswers(models.Model):
                 if isinstance(pack, NamedRows) and before is not None:
                     before_lines = pack.before_lines(company, payload, before)
                 already = matches and (not saved or snapshot.get('already'))
-                changed = saved and pack.name == 'overtime_rules' and not same
                 result.update(status=self.env._('Changed since this answer') if changed else
                               self.env._('Already set this way') if already else (
                     self.env._('Saved in settings') if saved else self.env._('Draft for your administrator')),
