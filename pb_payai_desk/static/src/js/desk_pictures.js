@@ -8,7 +8,7 @@
  *
  * PayAI's card shows a small one (`small`): the start of the row, or of the header of a
  * page or drawer, where the name is. The whole of a wide one would be a grey blur there.
- * No header on screen, or a page on a phone, no small picture. A ticket always gets the whole.
+ * No header on screen, one that something covers, or a page on a phone, no small picture. A ticket always gets the whole.
  */
 import { loadJS } from "@web/core/assets";
 import { DRAWER, ROWS } from "./desk_rows";
@@ -110,6 +110,44 @@ export function cardBox(rect, width, height, least = CARD.least) {
    smudges them into grey bands.) */
 const HOLD_STILL = "*,*::before,*::after{animation:none!important;transition:none!important;box-shadow:none!important}";
 
+const SCROLLER = ".o_action_manager";
+
+/** The page keeps room at its end for PayAI's round button. That button is left out of
+ *  the copy, and its room with it, so a list at its end slid down: the picture of one
+ *  person then showed somebody else. Give the room back. */
+function keepPlace(copy) {
+    const real = document.querySelector(SCROLLER);
+    const same = copy.querySelector(SCROLLER);
+    const missing = real && same ? real.scrollTop - same.scrollTop : 0;
+    if (missing > 0) {
+        const room = parseFloat(copy.defaultView.getComputedStyle(same).paddingBottom) || 0;
+        same.style.setProperty("padding-bottom", `${Math.ceil(room + missing + 1)}px`, "important");
+        same.scrollTop = real.scrollTop;
+    }
+}
+
+/** The PRESSED record ("model:id") in the copy: the same place among those with its mark,
+ *  and still that record, on the page and in the copy: a screen may give the same element
+ *  to another record meanwhile. Else null: no picture is better than the wrong person. */
+export function twin(el, page, copy, pressed) {
+    const mark = el.matches("[data-desk-whole]") ? "[data-desk-whole]" : ROWS;
+    const found = [...copy.querySelectorAll(mark)][[...page.querySelectorAll(mark)].indexOf(el)];
+    const name = (node) => {
+        const own = node && (node.matches(ROWS) ? node : node.querySelector(ROWS));
+        return own ? `${own.dataset.deskModel}:${own.dataset.deskId}` : "";
+    };
+    return pressed && name(el) === pressed && name(found) === pressed ? found : null;
+}
+
+/** Does something else lie over this part of `node`, such as a search bar that stays in
+ *  place? The name could be under it. Asked of the copy, where PayAI itself is not. */
+export function covered(page, node, box) {
+    return [0.05, 0.35, 0.65].some((x) => [0.15, 0.5, 0.85].some((y) => {
+        const top = page.elementFromPoint(box.x + box.width * x, box.y + box.height * y);
+        return Boolean(top) && !node.contains(top) && !top.contains(node);
+    }));
+}
+
 /** Get the copy ready: still, and with the sprite's icons drawn in (an icon that
  *  only points at the sprite is an empty square in a picture). */
 function prepare(copy) {
@@ -129,6 +167,7 @@ function prepare(copy) {
         svg.setAttribute("viewBox", symbol.getAttribute("viewBox") || "0 0 24 24");
         svg.innerHTML = symbol.innerHTML;
     }
+    keepPlace(copy);
     liftDrawer(copy);
 }
 
@@ -172,22 +211,30 @@ function below(node, height) {
     return node.getBoundingClientRect().top > height && !node.querySelector(DRAWER);
 }
 
-async function draw(el) {
+async function draw(el, pressed) {
     const width = window.innerWidth;
     const height = window.innerHeight;
-    const row = el && el.isConnected ? onScreen(el.getBoundingClientRect(), width, height) : null;
-    const whole = Boolean(row && el.matches("[data-desk-whole]"));
+    const whole = Boolean(el && el.matches("[data-desk-whole]"));
     const phonePage = whole && el.dataset.deskWhole !== "drawer" && width <= 480;
-    const head = whole ? el.querySelector(ROWS) : el;
-    const start = row && head && !phonePage
-        ? cardBox(head.getBoundingClientRect(), width, height, whole ? CARD.least : 8) : null;
+    let row = null;
+    let start = null;
     const shoot = await camera();
     const scale = Math.min(window.devicePixelRatio || 1, 2);
     const canvas = await shoot(document.body, {
         backgroundColor: "#ffffff", logging: false, allowTaint: false, useCORS: false,
         width, height, x: window.scrollX, y: window.scrollY, scale,
         ignoreElements: (node) => node.matches(LEAVE_OUT) || below(node, height),
-        onclone: prepare,
+        onclone: (copy) => {
+            const same = el && el.isConnected ? twin(el, document, copy, pressed) : null;
+            prepare(copy);
+            // Measured where it is DRAWN, never where it was on the page.
+            row = same && onScreen(same.getBoundingClientRect(), width, height);
+            const head = row && !phonePage && (whole ? same.querySelector(ROWS) : same);
+            start = head ? cardBox(head.getBoundingClientRect(), width, height, whole ? CARD.least : 8) : null;
+            if (start && covered(copy, head, start)) {
+                start = null;
+            }
+        },
     });
     if (isBlank(canvas)) {
         return [];
@@ -209,11 +256,12 @@ async function draw(el) {
     return out;
 }
 
-/** [{key, blob, small}] — up to two; never throws, never waits longer than 8 seconds. */
-export async function takePictures(el) {
+/** [{key, blob, small}] — up to two; never throws, never waits longer than 8 seconds.
+ *  `el` is the row that was pressed and `model`, `resId` the record it was pressed for. */
+export async function takePictures(el, model, resId) {
     try {
         return await Promise.race([
-            draw(el),
+            draw(el, `${model}:${resId}`),
             new Promise((resolve) => setTimeout(() => resolve([]), TAKE_MS)),
         ]);
     } catch (error) {

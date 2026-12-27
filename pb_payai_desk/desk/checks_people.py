@@ -4,6 +4,11 @@
 Subjects: `hr.employee` and `hr.contract`. Plain read access opens neither: the
 rule of the screen itself is asked first (E2).
 
+PROBLEMS, AND EVERYDAY ANSWERS (P8)
+  A problem comes first. When a check finds nothing wrong it says what is so: the
+  pay run, who approves time off, the manager, the login. These answers never add
+  a dot, and their facts and names never go to the AI (`ai_reason`, `ai=False`).
+
 WHAT IS SAID, AND WHAT NEVER IS
   * An everyday detail missing on the person's own record is NAMED (D11, `info`),
     never with a word on how or where to change it. A role or a change that could
@@ -23,9 +28,17 @@ A MISSING THING IS ONLY CALLED MISSING WHEN THE ASKER WOULD HAVE SEEN IT (E5)
   * a change that did not go through: only when the asker would also have seen a
     LATER change of that kind (`_sees_changes`);
   * the bank account, the login, the manager and the pay scheme are read from the
-    record or from a product helper whose answer does not depend on who asks.
+    record or from a product helper whose answer does not depend on who asks;
+  * a payslip: "none yet" only for somebody who would see every payslip of this
+    person (`_payslip_facts`);
+  * who approves time off: only when the approval engine finds everybody, and the
+    asker may read each name (`leave_route`).
 """
 import re
+from collections import Counter
+from functools import reduce
+
+from dateutil.relativedelta import relativedelta
 
 from odoo import fields
 from odoo.addons.pb_contracts.models.pb_contracts import STATE_LABEL
@@ -34,6 +47,7 @@ from odoo.fields import Domain
 from odoo.tools import date_utils, format_date
 from odoo.tools.translate import LazyTranslate
 
+from . import leave_route
 from .checks_approvals import REQUEST, _dead
 from .registry import (
     desk_check, desk_spot, desk_subject, fact, info, open_subject, setup,
@@ -43,6 +57,14 @@ _lt = LazyTranslate(__name__)
 
 EMPLOYEE = 'hr.employee'
 CONTRACT = 'hr.contract'
+PAYSLIP = 'hr.payslip'
+#: The most names one step of a path is told with, and the most ways that are listed.
+NAMES = 4
+#: Where kinds of time off differ: one label for each way, naming no kind.
+WAYS = (_lt("One way"), _lt("Another way"), _lt("A third way"), _lt("A fourth way"))
+#: A payslip's status in the Desk's own words: not every site has the field's own ones in
+#: Vietnamese. Any other status keeps the field's.
+SLIP_STATUS = {'draft': _lt("Draft"), 'verify': _lt("Waiting"), 'done': _lt("Done")}
 #: "Ends soon" is this many days or fewer.
 ENDING_SOON = 30
 #: E4 — who may be told that a change is on its way.
@@ -145,10 +167,10 @@ def _dates(env, ctx, contract):
 
 # `guess=False`: a person or a contract is a wide subject. The one problem there
 # is does not answer whatever somebody typed.
-desk_subject(EMPLOYEE, gate=_employee_gate, title=_employee_title,
+desk_subject(EMPLOYEE, gate=_employee_gate, title=_employee_title, questions=5,
              facts_line=_employee_facts_line, guess=False,
              private=lambda env, record: bool(_oneself(env, record)))
-desk_subject(CONTRACT, gate=_contract_gate, title=_contract_title, guess=False,
+desk_subject(CONTRACT, gate=_contract_gate, title=_contract_title, guess=False, questions=5,
              private=lambda env, record: bool(_oneself(env, record.employee_id)),
              facts_line=lambda env, record, ctx: ' · '.join(
                  x for x in (_status(env, record), _dates(env, ctx, record)) if x))
@@ -271,6 +293,132 @@ def _left_out(env, employees):
 def _is_ready(contract):
     """A draft somebody marked ready: it starts by itself on its first day."""
     return contract.state == 'draft' and contract.kanban_state == 'done'
+
+
+def _every_contract(env, employee):
+    """This person's contracts, archived ones left out, or None when the asker may
+    not see them all, or one of them is with another company (E5)."""
+    if not employee.active or not employee.company_id or not _would_see(env, employee):
+        return None
+    rows = _contracts(env, employee)[employee.id].filtered('active')
+    if _counts(env, employee).get(employee.id) != len(rows) \
+            or rows.company_id - employee.company_id:
+        return None
+    return rows
+
+
+def _sees_payslips(env, employee):
+    """Would this person see every payslip there could be?"""
+    return PAYSLIP in env and all(_would_read(
+        env, PAYSLIP, ('employee_id', 'company_id'),
+        [{'employee_id': employee.id, 'company_id': employee.company_id.id}]))
+
+
+def _status_word(env, slip):
+    if slip.state in SLIP_STATUS:
+        return env._(SLIP_STATUS[slip.state])
+    return dict(slip._fields['state']._description_selection(env)).get(slip.state) or ''
+
+
+def _extra(slip):
+    """Something on top of the normal month (a top-up, an extra run, an advance): it
+    does not show that the month was paid. None when this person cannot tell."""
+    run = slip.payslip_run_id
+    if run and 'pb_run_kind' in run._fields:
+        if not run.has_access('read'):
+            return None
+        if run.pb_run_kind != 'regular':
+            return True
+    config = slip.formula_config_id if 'formula_config_id' in slip._fields else None
+    if config:
+        return config.cycle_type == 'mid_cycle' if config.has_access('read') else None
+    return False
+
+
+def _payslip_on(env, employee, day):
+    """(can it be told, the normal payslip that covers this day). A refund of that day,
+    or a payslip with another company, and it cannot be told."""
+    none = env[PAYSLIP] if PAYSLIP in env else None
+    if not _sees_payslips(env, employee):
+        return False, none
+    slips = none.search([
+        ('employee_id', '=', employee.id), ('state', '!=', 'cancel'),
+        ('date_from', '<=', day), ('date_to', '>=', day)], order='date_to desc, id desc')
+    if any(slips.mapped('credit_note')) or slips.company_id - employee.company_id:
+        return False, none
+    kinds = {slip.id: _extra(slip) for slip in slips}
+    normal = slips.filtered(lambda slip: kinds[slip.id] is False)[:1]
+    return bool(normal) or None not in kinds.values(), normal
+
+
+def _own_payslips(env, employee, limit):
+    """The newest payslips with their company. A refund is never one of them."""
+    return env[PAYSLIP].search([
+        ('employee_id', '=', employee.id), ('company_id', '=', employee.company_id.id),
+        ('state', '!=', 'cancel'), ('credit_note', '=', False)],
+        order='date_to desc, id desc', limit=limit)
+
+
+def _other_periods(env, employee):
+    """Is this person paid for periods that are not calendar months, such as the 21st to
+    the 20th? Then no sentence may say which month's pay run takes them."""
+    if not _sees_payslips(env, employee):
+        return False
+    normal = _own_payslips(env, employee, 6).filtered(lambda slip: _extra(slip) is False)[:1]
+    return bool(normal) and normal.date_from.replace(day=1) != normal.date_to.replace(day=1)
+
+
+def _slip_period(env, ctx, slip):
+    """The month a payslip is for, or its days when it is not for one whole month."""
+    if (slip.date_from, slip.date_to) == date_utils.get_month(slip.date_to):
+        return _month_name(env, slip.date_to)
+    return env._("%(start)s to %(end)s", start=ctx.day(slip.date_from), end=ctx.day(slip.date_to))
+
+
+def _slip_there(env, ctx, slip):
+    return env._("The payslip for %(month)s is there. Its status is: %(status)s.",
+                 month=_slip_period(env, ctx, slip), status=_status_word(env, slip))
+
+
+def _payslip_facts(env, ctx, employee, start):
+    """The newest payslip: its month or its days, its pay run, its status. Never an amount.
+    Nothing at all unless this person would see every payslip there could be, and no
+    "newest" when a refund or a payslip with another company is as new."""
+    if not _sees_payslips(env, employee):
+        return []
+    slip, facts = _own_payslips(env, employee, 1), []
+    every = [('employee_id', '=', employee.id), ('state', '!=', 'cancel')]
+    if not env[PAYSLIP].search_count(every + [('date_to', '>=', start)], limit=1):
+        facts.append(fact(env._("Payslip for %s", _month_name(env, start)),
+                          env._("No payslip yet"), ai=False))
+    if slip and not env[PAYSLIP].search_count(every + [
+            ('date_to', '>=', slip.date_from), '|', ('credit_note', '=', True),
+            ('company_id', '!=', employee.company_id.id)], limit=1):
+        period = _slip_period(env, ctx, slip)
+        facts += [fact(env._("Newest payslip"),
+                       env._("%s, an extra payslip", period) if _extra(slip) else period, ai=False),
+                  fact(env._("Payslip status"), _status_word(env, slip), ai=False)]
+        run = slip.payslip_run_id
+        if run and run.has_access('read'):
+            facts.append(fact(env._("Pay run"), run.name, ai=False))
+    return facts
+
+
+def _scheme_name(env, employee):
+    """The scheme the "Pay scheme" block of the employee page names, or ''. That
+    block asks its own question about who may read it."""
+    Board = env.get('pb.scheme.board')
+    if Board is None or not hasattr(Board, 'person_scheme') or not employee.active:
+        return ''
+    return ((Board.person_scheme(employee.id).get('main') or {}).get('name') or '').strip()
+
+
+def _scheme_found(env, employee, code):
+    name = _scheme_name(env, employee)
+    return name and {'facts': [], 'verdict': info(
+        code, env._("Which pay scheme does this person have?"),
+        env._("The pay scheme “%s” covers this person.", name),
+        ai_reason=env._("Names the pay scheme of this person."))}
 
 
 def _clash(one, other):
@@ -548,6 +696,33 @@ def check_left(env, record, ctx):
               "record is active."))}
 
 
+def _last_month(env, ctx, employee, ended, start):
+    """What is true of last month's pay run for a contract that ended in it, or ''."""
+    _told, slip = _payslip_on(env, employee, ended.date_end)
+    if slip:
+        return _slip_there(env, ctx, slip)
+    end = date_utils.end_of(start, 'month')
+    if _no_scheme(env, employee) or _other_periods(env, employee) \
+            or _hosted(env, employee, start, end):
+        return ''
+    return env._("A pay run for %(month)s can take this person, up to %(day)s.",
+                 month=_month_name(env, start), day=ctx.day(ended.date_end))
+
+
+def _paid_anyway(env, ctx, employee, start, end):
+    """(is there a payslip in this month, what may be said of it) for somebody no contract
+    takes into the month's pay run. Nothing for who would not see every payslip."""
+    if not _sees_payslips(env, employee):
+        return False, ''
+    slips = env[PAYSLIP].search([
+        ('employee_id', '=', employee.id), ('state', '!=', 'cancel'),
+        ('date_from', '<=', end), ('date_to', '>=', start)], order='date_to desc, id desc')
+    if any(slips.mapped('credit_note')) or slips.company_id - employee.company_id:
+        return True, ''
+    normal = slips.filtered(lambda slip: _extra(slip) is False)[:1]
+    return bool(slips), _slip_there(env, ctx, normal) if normal else ''
+
+
 @desk_check(EMPLOYEE, 'contract', _lt("Looked for a contract this month"))
 def check_pay_run(env, record, ctx):
     rows = _left_out(env, record).get(record.id)
@@ -556,13 +731,16 @@ def check_pay_run(env, record, ctx):
     # Every sentence names the company: another one is another matter.
     (start, end), company = _month(env), record.company_id.name
     month = _month_name(env, start)
-    question = env._("Why is this person missing from this month's pay run?")
+    paid, slip_there = _paid_anyway(env, ctx, record, start, end)
+    question = env._("Is this person in this month's pay run?") if paid \
+        else env._("Why is this person missing from this month's pay run?")
     facts = [fact(env._("Month"), month)]
     if not rows:
         return {'facts': facts, 'verdict': info(
             'no_contract', question,
-            env._("This person has no contract with %(company)s. A pay run needs a contract "
-                  "that runs in %(month)s.", company=company, month=month),
+            ' '.join(x for x in (
+                env._("This person has no contract with %(company)s. A pay run needs a contract "
+                      "that runs in %(month)s.", company=company, month=month), slip_there) if x),
             problem=True,
             ai_reason=env._("This person has no contract."))}
     today = _today(env)
@@ -599,7 +777,20 @@ def check_pay_run(env, record, ctx):
         facts.append(fact(env._("Contract starts"), ctx.day(about.date_start)))
     if about.date_end:
         facts.append(fact(env._("Contract ends"), ctx.day(about.date_end)))
-    return {'facts': facts, 'verdict': info(code, question, reason, problem=True)}
+    before, ai_reason = start - relativedelta(months=1), None
+    if slip_there:
+        reason = '%s %s' % (reason, slip_there)
+    if ended and ended.date_end >= before:
+        if about != ended:
+            reason = '%s %s' % (reason, env._("The contract before that ended on %s.",
+                                              ctx.day(ended.date_end)))
+        # Last month's pay is often made in the first days of this one.
+        reason = ' '.join(x for x in (reason, _last_month(env, ctx, record, ended, before)) if x)
+        facts += _payslip_facts(env, ctx, record, before)
+        ai_reason = env._("This person has no contract that runs this month. Also says what is "
+                          "known of last month's pay run, salary or payslip.")
+    return {'facts': facts, 'verdict': info(code, question, reason, problem=True,
+                                            ai_reason=ai_reason)}
 
 
 @desk_check(EMPLOYEE, 'change_failed', _lt("Looked for a change that did not go through"))
@@ -607,66 +798,309 @@ def check_employee_failed(env, record, ctx):
     return _check_failed(env, ctx, record, record)
 
 
-@desk_check(EMPLOYEE, 'scheme', _lt("Looked for a pay scheme"))
-def check_scheme(env, record, ctx):
-    if not _no_scheme(env, record):
-        return None
-    return {'facts': [], 'verdict': info(
-        'no_scheme', env._("Which pay scheme does this person have?"),
-        env._("No pay scheme covers this person. A pay scheme says how somebody's pay is "
-              "worked out."), problem=True)}
+def _months_out(env, employee, rows, last, follows):
+    """The months after ``last`` in which no contract runs, as (first, last of them),
+    or () when there are none: up to the month the next contract runs in, or just the
+    one month when there is no next contract. None when the pay run may still take them
+    for days worked here from another company."""
+    month = last.replace(day=1) + relativedelta(months=1)
+    until = follows.date_start.replace(day=1) if follows else month + relativedelta(months=1)
+    first, out = month, ()
+    while month < until:
+        end = date_utils.end_of(month, 'month')
+        if any(_runs(c, month, end) for c in rows):
+            break
+        if _hosted(env, employee, month, end):
+            return None
+        out = (first, month)
+        month += relativedelta(months=1)
+    return out
 
 
-@desk_check(EMPLOYEE, 'bank', _lt("Looked for a bank account"))
-def check_bank(env, record, ctx):
-    # `pb_bank_on_record` answers yes or no for both places an approved account
-    # is kept, whoever asks. No number is read here.
-    if not record.active or 'pb_bank_on_record' not in record._fields \
-            or record.pb_bank_on_record:
-        return None
-    # Older boxes and the country boxes hold an account that nobody approved yet
-    # or that nothing pays from. That is not "nothing saved", so nothing is said.
-    if any(record[name] for name, field in record._fields.items()
-           if name.endswith('account_number') and field.type == 'char'):
-        return None
-    question = env._("Why can this person not be paid by bank?")
-    if _may_know(env, record):
-        waiting = _waiting_changes(env, record, ('pb.bank.change.request',))
-        if waiting:
-            return {'facts': [_change_day(ctx, *waiting[0])], 'verdict': info(
-                'no_bank', question,
-                env._("This person has no approved bank account yet. A bank account is waiting "
-                      "for approval."), problem=True)}
-    return {'facts': [], 'verdict': info(
-        'no_bank', question, env._("This person has no bank account saved."), problem=True)}
+def _which_months(env, last, end, problem, schemeless, out):
+    """Which calendar month's pay run can take somebody whose contract ends, and which
+    ones leave them out."""
+    said = []
+    if problem and not schemeless:
+        said.append(env._("A pay run for %s can still take them, up to that day.",
+                          _month_name(env, end)))
+    elif last > end and not schemeless:
+        first = end + relativedelta(days=1)
+        said.append(
+            env._("A pay run for %s can take them, up to that day.", _month_name(env, last))
+            if last.replace(day=1) == first else        # 30 January, and it ends on 1 March
+            env._("Pay runs from %(first)s to %(last)s can take them, up to that day.",
+                  first=_month_name(env, first), last=_month_name(env, last)))
+    if out:
+        said.append(
+            env._("A pay run for %s leaves them out.", _month_name(env, out[0]))
+            if out[0] == out[1] else
+            env._("Pay runs from %(first)s to %(last)s leave them out.",
+                  first=_month_name(env, out[0]), last=_month_name(env, out[1])))
+    return said
 
 
-@desk_check(EMPLOYEE, 'login', _lt("Checked the login"))
-def check_login(env, record, ctx):
-    if not record.active:
+@desk_check(EMPLOYEE, 'pay_run', _lt("Checked this month's pay run"))
+def check_pay_run_now(env, record, ctx):
+    """For somebody a pay run for this month can take (`_runs`); who is not such a
+    person is `check_pay_run`'s. "Can": who is really in it is chosen on the pay
+    run, so why one run left somebody out is never claimed.
+
+    A problem only when the contract has ended, no payslip covers its last day, and the
+    asker would have seen one. Who may not see payslips hears nothing that says or
+    hints that pay was or was not made ("can", never "can still").
+
+    The order: this month, then the end date, then the months after it. A problem
+    begins with the end date: that is the reason asked for."""
+    rows, (start, end), today = _every_contract(env, record), _month(env), _today(env)
+    if rows is None or record.id in _hosted(env, record, start, end):
         return None
-    question = env._("Why can this person not sign in?")
-    login = record.user_id
-    if not login:
-        return {'facts': [], 'verdict': info(
-            'no_login', question, env._("No login is linked to this person."), problem=True)}
-    if login.id == env.uid or not login.has_access('read') or login.active:
+    now = rows.filtered(lambda c: _runs(c, start, end)).sorted('date_start')
+    if not now:
         return None
-    return {'facts': [], 'verdict': info(
-        'login_off', question, env._("The login of this person is switched off."),
-        problem=True)}
+    last = None if any(not c.date_end for c in now) else max(now.mapped('date_end'))
+    follows = rows.filtered(lambda c: c not in now and c.date_start and c.date_start > today
+                            and (c.state == 'open' or _is_ready(c))).sorted('date_start')[:1]
+    # Only a draft that starts after the end can be the next one, never an old unused one.
+    draft = last and rows.filtered(lambda c: c.state == 'draft' and not _is_ready(c)
+                                   and c.date_start and c.date_start > last)[:1]
+    schemeless, company, month = _no_scheme(env, record), record.company_id.name, \
+        _month_name(env, start)
+    told, slip = _payslip_on(env, record, min(last or end, end))
+    odd = _other_periods(env, record)
+    this_month = ''
+    if slip:
+        this_month = _slip_there(env, ctx, slip)
+    # A pay period that is no calendar month: only true for certain with a contract that
+    # runs all month.
+    elif not schemeless and not (odd and (now[0].date_start > start or (last and last < end))):
+        this_month = env._("A pay run for %(month)s can take this person, up to %(day)s.",
+                           month=month, day=ctx.day(last)) if last and last < end \
+            else env._("A pay run for %s can take this person.", month)
+    said, code, problem = [this_month], 'pay_run', False
+    if last and (last - today).days <= ENDING_SOON:
+        out = _months_out(env, record, rows, last, follows)
+        if out is None:
+            return None
+        ends = env._("This person's contract with %(company)s ended on %(day)s.",
+                     company=company, day=ctx.day(last)) if last < today \
+            else env._("This person's contract with %(company)s ends on %(day)s.",
+                       company=company, day=ctx.day(last))
+        said.append(ends)
+        if out:
+            code = 'pay_ended' if last < today else 'pay_ending'
+            problem = bool(last < today and told and not slip)
+        if problem:
+            said = [ends]
+        if odd:
+            if out and not slip and not schemeless:
+                said.append(env._("A pay run can take them only for the days up to that day."))
+        else:
+            said += _which_months(env, last, end, problem, schemeless, out)
+        if follows:
+            said.append(env._("Their next contract starts on %s.", ctx.day(follows.date_start)))
+        elif draft:
+            said.append(env._("Their next contract is still a draft."))
+    if not any(said):
+        return None
+    if len(now) > 1:
+        facts = [fact(env._("Contract"), _dates(env, ctx, c), ai=False) for c in now]
+    else:
+        facts = [fact(env._("Contract starts"), ctx.day(now.date_start), ai=False),
+                 fact(env._("Contract ends"), ctx.day(last) if last else env._("No end date"),
+                      ai=False)]
+    return {'facts': facts + _payslip_facts(env, ctx, record, start), 'verdict': info(
+        code, env._("Why is this person's payroll not made?") if problem
+        else env._("Is this person in this month's pay run?"),
+        ' '.join(x for x in said if x), problem=problem,
+        ai_reason=env._(
+            "This person's contract has ended. Says which pay run can still take them, and why "
+            "their payroll or payslip is not made after that.") if problem else env._(
+            "Says if this month's pay run can take this person. Answers why their payroll, "
+            "salary or payslip is made or not made."))}
+
+
+# ------------------------------------------------------------------ time off
+def _turn(env, ctx, everybody, ids):
+    names = [ctx.person(user.name) for user in env['res.users'].browse(ids)]
+    if len(names) == 1:
+        return names[0]
+    some = ', '.join(names[:NAMES])
+    if len(names) > NAMES:
+        some = env._("%(names)s and %(n)s more", names=some, n=len(names) - NAMES)
+    return env._("all of %s", some) if everybody else env._("one of %s", some)
+
+
+def _time_off(env, record, ctx):
+    """(which kinds: 'all', 'most' or 'differs'; the steps in order, or for 'differs'
+    a few of the ways there are; how many more ways; is any kind approved at once; which
+    requests can go another way), or None when it cannot be told. Worked out once for the
+    two answers that need it.
+
+    No kind of time off is ever named: the list itself can hold one that is private."""
+    if 'time_off' not in ctx.cache:
+        ctx.cache['time_off'] = None
+        if record.active and record.company_id and leave_route.LEAVE in env:
+            others = set()
+            each = list(leave_route.outcomes(env, record, others).values())
+            known = Counter(x for x in each if x is not None)
+
+            def told(steps):
+                return [_turn(env, ctx, *turn) for turn in steps]
+            if known:
+                steps, n = known.most_common(1)[0]
+                at_once = leave_route.AT_ONCE in known
+                if n * 2 > len(each):
+                    ctx.cache['time_off'] = (
+                        'all' if n == len(each) else 'most', told(steps), 0, at_once, others)
+                elif len(known) > 1:
+                    ways = [_in_order(env, told(way)) if way else env._("Approved at once")
+                            for way, _n in known.most_common(len(WAYS))]
+                    ctx.cache['time_off'] = 'differs', ways, \
+                        len(known) - len(ways), at_once, others
+    return ctx.cache['time_off']
+
+
+def _in_order(env, turns):
+    return reduce(lambda one, two: env._("%(one)s, then to %(two)s", one=one, two=two), turns)
+
+
+def _time_off_facts(env, share, turns, more):
+    facts = [fact(env._(WAYS[n - 1]) if share == 'differs' else env._("Step %s", n), turn,
+                  ai=False) for n, turn in enumerate(turns, 1)]
+    return facts + [fact(env._("More ways, not listed here"), more, ai=False)] if more else facts
+
+
+def _another_way(env, others):
+    """Which requests do not go the ordinary way: only what can be true at this company.
+    Somebody can always be away, and hand over to a stand-in."""
+    if {leave_route.LONG, leave_route.PAID} <= others:
+        return env._("Some requests go another way, for example a long one, one for days whose "
+                     "pay is already being worked out, or when somebody is away.")
+    if leave_route.LONG in others:
+        return env._("Some requests go another way, for example a long one, or when somebody is "
+                     "away.")
+    if leave_route.PAID in others:
+        return env._("Some requests go another way, for example one for days whose pay is "
+                     "already being worked out, or when somebody is away.")
+    return env._("A request can go another way when somebody is away.")
+
+
+@desk_check(EMPLOYEE, 'time_off', _lt("Read who approves time off"))
+def check_time_off(env, record, ctx):
+    got = _time_off(env, record, ctx)
+    if not got:
+        return None
+    share, turns, more, _at_once, others = got
+    if share == 'differs':
+        reason = env._("It depends on the kind of time off. Not every kind goes to the same "
+                       "people.")
+    elif not turns and leave_route.LONG in others:
+        reason = env._("Most time off for this person is approved at once, and nobody is asked. "
+                       "Some requests still need approval, for example a long one.")
+    elif not turns and leave_route.PAID in others:
+        reason = env._("Most time off for this person is approved at once, and nobody is asked. "
+                       "Some requests still need approval, for example one for days whose pay is "
+                       "already being worked out.")
+    elif not turns:
+        reason = env._("Time off for this person is approved at once. Nobody is asked.") \
+            if share == 'all' else env._(
+                "Most kinds of time off for this person are approved at once. Nobody is asked.")
+    else:
+        order = _in_order(env, turns)
+        reason = '%s %s' % (
+            env._("Time off for this person goes to %s.", order) if share == 'all'
+            else env._("Most kinds of time off for this person go to %s.", order),
+            _another_way(env, others))
+    return {'facts': _time_off_facts(env, share, turns, more), 'verdict': info(
+        'time_off_path', env._("Who approves this person's time off?"), reason,
+        ai_reason=env._("Names who is asked to approve this person's time off or leave, in "
+                        "order."))}
+
+
+@desk_check(EMPLOYEE, 'time_off_only', _lt("Looked for other approvers"))
+def check_time_off_only(env, record, ctx):
+    got = _time_off(env, record, ctx)
+    if not got:
+        return None
+    share, turns, more, at_once, _others = got
+    if share != 'differs' and not turns:        # approved at once: no steps to tell of
+        return None
+    company = record.company_id
+    paths = 'pb_lp_adopted' in company._fields and company.pb_lp_adopted
+    only = env._("Time off for this person goes only to the people on its approval steps, and to "
+                 "whoever stands in for them.")
+    if at_once:
+        only = env._("Some kinds of time off for this person are approved at once. The kinds "
+                     "that need approval go only to the people on their approval steps, and to "
+                     "whoever stands in for them.")
+    return {'facts': _time_off_facts(env, share, turns, more), 'verdict': setup(
+        'time_off_only',
+        env._("Why does this person's time off not go to somebody else?"),
+        only,
+        env._("The facts show who is asked today, stand-ins included. Who that is differs from "
+              "one kind of time off to another.") if share == 'differs'
+        else env._("The facts show who is asked today, stand-ins included."),
+        [env._("Find out who was meant. If the facts name them, or somebody standing in for "
+               "them, nothing is missing: look at the request itself."),
+         env._("Find out who should be asked, and for which kinds of time off."),
+         env._("Add that person as a step to the approval path these kinds use, and "
+               "publish it."),
+         env._("A request that is already waiting keeps its old steps.")],
+        [env._("Leave set-up: Approvals") if paths
+         else env._("Approvals: the approval path")],
+        ai_reason=env._("Somebody who is not asked to approve this person's time off or "
+                        "leave, for example the CEO, a director or another manager."))}
 
 
 @desk_check(EMPLOYEE, 'manager', _lt("Looked for a manager"))
 def check_manager(env, record, ctx):
-    if not record.active or record.parent_id:
+    if not record.active:
         return None
+    question, boss = env._("Who is this person's manager?"), record.parent_id
+    if boss:
+        if not boss.has_access('read'):
+            return None
+        name = ctx.person(boss.name)
+        return {'facts': [], 'verdict': info(
+            'manager', question,
+            env._("This person's manager is %s.", name) if boss.active
+            else env._("This person's manager is %s. The record of that manager is archived.",
+                       name),
+            ai_reason=env._("Names the manager, the boss, of this person."))}
     facts, approver = [], record.leave_manager_id if 'leave_manager_id' in record._fields else None
     if approver and approver.has_access('read'):
         facts.append(fact(env._("Approves time off"), ctx.person(approver.name)))
     return {'facts': facts, 'verdict': info(
-        'no_manager', env._("Who approves for this person?"),
-        env._("This person has no manager saved."), problem=True)}
+        'no_manager', question, env._("This person has no manager saved."), problem=True)}
+
+
+@desk_check(EMPLOYEE, 'time_off_waiting', _lt("Looked for time off that is waiting"))
+def check_time_off_waiting(env, record, ctx):
+    """Only a request the approvals screen shows this person (S2). The kind of time
+    off and the typed reason are never read. "None waiting" is never said."""
+    if leave_route.LEAVE not in env or not env[leave_route.LEAVE].has_access('read'):
+        return None
+    rows = []
+    for leave in env[leave_route.LEAVE].search(
+            [('employee_id', '=', record.id), ('state', 'in', ('confirm', 'validate1'))],
+            order='request_date_from, id', limit=5):
+        who = _waiting_for(env, ctx, leave)
+        if who:
+            rows.append((leave, who))
+    if not rows:
+        return None
+    facts = []
+    for leave, who in rows:
+        facts += [fact(env._("First day off"), ctx.day(leave.request_date_from), ai=False),
+                  fact(env._("Waiting for"), who, ai=False)]
+    return {'facts': facts, 'verdict': info(
+        'time_off_waiting', env._("Is a time off request waiting for approval?"),
+        env._("Yes. A time off request of this person is waiting for %s.", rows[0][1])
+        if len(rows) == 1 else
+        env._("Yes. Some time off requests of this person are waiting for approval."),
+        ai_reason=env._("A time off request or leave request of this person is waiting for "
+                        "approval, and for whom."))}
 
 
 @desk_check(EMPLOYEE, 'change_waiting', _lt("Looked for a change that is waiting"))
@@ -693,6 +1127,84 @@ def check_employee_scheduled(env, record, ctx):
             'verdict': info(
                 'change_scheduled', env._("When does the approved change start?"),
                 env._("A change is approved. It starts on %s.", ctx.day(day)))}
+
+
+@desk_check(EMPLOYEE, 'scheme', _lt("Looked for a pay scheme"))
+def check_scheme(env, record, ctx):
+    if not _no_scheme(env, record):
+        return _scheme_found(env, record, 'scheme')
+    return {'facts': [], 'verdict': info(
+        'no_scheme', env._("Which pay scheme does this person have?"),
+        env._("No pay scheme covers this person. A pay scheme says how somebody's pay is "
+              "worked out."), problem=True)}
+
+
+@desk_check(EMPLOYEE, 'bank', _lt("Looked for a bank account"))
+def check_bank(env, record, ctx):
+    # `pb_bank_on_record` answers yes or no for both places an approved account
+    # is kept, whoever asks. No number is read here.
+    if not record.active or 'pb_bank_on_record' not in record._fields:
+        return None
+    if record.pb_bank_on_record:
+        return {'facts': [], 'verdict': info(
+            'bank', env._("Does this person have a bank account saved?"),
+            env._("Yes. This person has a bank account saved."))}
+    # Older boxes and the country boxes hold an account that nobody approved yet
+    # or that nothing pays from. That is not "nothing saved", so nothing is said.
+    if any(record[name] for name, field in record._fields.items()
+           if name.endswith('account_number') and field.type == 'char'):
+        return None
+    question = env._("Why can this person not be paid by bank?")
+    if _may_know(env, record):
+        waiting = _waiting_changes(env, record, ('pb.bank.change.request',))
+        if waiting:
+            return {'facts': [_change_day(ctx, *waiting[0])], 'verdict': info(
+                'no_bank', question,
+                env._("This person has no approved bank account yet. A bank account is waiting "
+                      "for approval."), problem=True)}
+    return {'facts': [], 'verdict': info(
+        'no_bank', question, env._("This person has no bank account saved."), problem=True)}
+
+
+@desk_check(EMPLOYEE, 'login', _lt("Checked the login"))
+def check_login(env, record, ctx):
+    if not record.active:
+        return None
+    question = env._("Why can this person not sign in?")
+    login = record.user_id
+    if not login:
+        return {'facts': [], 'verdict': info(
+            'no_login', question, env._("No login is linked to this person."), problem=True)}
+    if not login.has_access('read'):
+        return None
+    if login.active:
+        return {'facts': [], 'verdict': info(
+            'login', env._("Can this person sign in?"),
+            env._("This person has a login, and it is switched on."))}
+    return {'facts': [], 'verdict': info(
+        'login_off', question, env._("The login of this person is switched off."),
+        problem=True)}
+
+
+@desk_check(EMPLOYEE, 'dates', _lt("Read the contract dates"))
+def check_dates(env, record, ctx):
+    """The contract that runs today, as the asker may read it."""
+    if not record.active or not env[CONTRACT].has_access('read'):
+        return None
+    today = _today(env)
+    now = _contracts(env, record)[record.id].filtered(
+        lambda c: c.active and c.company_id == record.company_id and c.state == 'open'
+        and c.date_start and c.date_start <= today and (not c.date_end or c.date_end >= today))
+    if len(now) != 1:
+        return None
+    company, start = now.company_id.name, ctx.day(now.date_start)
+    return {'facts': [], 'verdict': info(
+        'dates', env._("When does this person's contract start and end?"),
+        env._("This person's contract with %(company)s runs from %(start)s to %(end)s.",
+              company=company, start=start, end=ctx.day(now.date_end)) if now.date_end
+        else env._("This person's contract with %(company)s started on %(start)s. It has no end "
+                   "date.", company=company, start=start),
+        ai_reason=env._("The first and last day of this person's contract."))}
 
 
 # ================================================================== contract
@@ -744,12 +1256,15 @@ def check_missing(env, record, ctx):
 @desk_check(CONTRACT, 'state', _lt("Read this contract"))
 def check_contract_state(env, record, ctx):
     today = _today(env)
-    facts = [fact(env._("Status"), _status(env, record)),
-             fact(env._("Contract starts"), ctx.day(record.date_start))]
-    if record.date_end:
-        facts.append(fact(env._("Contract ends"), ctx.day(record.date_end)))
-    question = env._("Why is this contract not running?")
     later = record.date_start and record.date_start > today
+    # The facts of an everyday answer stay here (P8); those of a problem help the AI.
+    runs = record.state == 'open' and not later and not (
+        record.date_end and record.date_end < today)
+    facts = [fact(env._("Status"), _status(env, record), ai=not runs),
+             fact(env._("Contract starts"), ctx.day(record.date_start), ai=not runs)]
+    if record.date_end:
+        facts.append(fact(env._("Contract ends"), ctx.day(record.date_end), ai=not runs))
+    question = env._("Why is this contract not running?")
     if later and (record.state == 'open' or _is_ready(record)):
         got = ('starts_later', env._("This contract has not started yet. It starts on %s.",
                                      ctx.day(record.date_start)))
@@ -761,29 +1276,46 @@ def check_contract_state(env, record, ctx):
         got = ('ended', env._("This contract ended on %s.", ctx.day(record.date_end))
                if record.date_end and record.date_end <= today
                else env._("This contract is closed."))
-    elif record.date_end and record.date_end < today:
-        got = ('ended', env._("This contract ended on %s.", ctx.day(record.date_end)))
+    elif runs:
+        question = env._("Is this contract running?")
+        got = ('running', env._("Yes. This contract is running."))
     else:
-        return {'facts': facts}
+        got = ('ended', env._("This contract ended on %s.", ctx.day(record.date_end)))
     return {'facts': facts, 'verdict': info(got[0], question, got[1])}
 
 
 @desk_check(CONTRACT, 'ending', _lt("Checked the end date"))
 def check_ending(env, record, ctx):
-    if record.state != 'open' or not record.date_end:
+    if record.state != 'open':
         return None
+    question = env._("When does this contract end?")
+    if not record.date_end:
+        return {'facts': [], 'verdict': info(
+            'no_end', question, env._("This contract has no end date."))}
     days = (record.date_end - _today(env)).days
-    if not 0 <= days <= ENDING_SOON:
+    if days < 0:
         return None
+    if days > ENDING_SOON:
+        return {'facts': [], 'verdict': info(
+            'ends', question, env._("This contract ends on %s.", ctx.day(record.date_end)),
+            ai_reason=env._("Says when this contract ends."))}
     return {'facts': [fact(env._("Contract ends"), ctx.day(record.date_end)),
                       fact(env._("Days left"), days)],
-            'verdict': info('ending_soon', env._("When does this contract end?"),
+            'verdict': info('ending_soon', question,
                             env._("This contract ends soon, on %s.", ctx.day(record.date_end)))}
 
 
 @desk_check(CONTRACT, 'change_waiting', _lt("Looked for a change that is waiting"))
 def check_contract_waiting(env, record, ctx):
     return _check_waiting(env, ctx, _person_of(ctx), record)
+
+
+@desk_check(CONTRACT, 'scheme', _lt("Looked for a pay scheme"))
+def check_contract_scheme(env, record, ctx):
+    employee = _person_of(ctx)
+    if record.state != 'open' or not employee or record.company_id != employee.company_id:
+        return None
+    return _scheme_found(env, employee, 'scheme')
 
 
 @desk_check(CONTRACT, 'cannot_edit', _lt("Checked what you are allowed to do"))

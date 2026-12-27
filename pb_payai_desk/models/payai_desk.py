@@ -145,9 +145,13 @@ class PayaiDesk(models.AbstractModel):
             'res_model': res_model, 'res_id': int(res_id),
             'subject_title': card['title'][:200],
         })
+        findings = R.run_checks(ctx)
+        ready = A.questions(findings)[:R.question_limit(ctx)]
+        # `more`: for the card that found no match, so every answer can be reached.
         return dict(desk._meter(settings), ok=True, case_id=case.id,
                     subject=dict(card, model=res_model, id=int(res_id)),
-                    questions=A.questions(R.run_checks(ctx)), ticket_ref=ticket)
+                    questions=ready, more=A.rest(findings, ready),
+                    ticket_ref=ticket)
 
     @api.model
     def rpc_ask(self, case_id, question):

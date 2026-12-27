@@ -2,7 +2,7 @@
  * PAYAI DESK P3 — the Desk's own memory, its cards and its words.
  *
  *   D1  the switch: remembered, off by default, nothing asked when not allowed;
- *   D2  a press: two pictures, at most three questions, one case at a time;
+ *   D2  a press: two pictures, at most five questions, one case at a time;
  *   D3  every state of an answer, and which buttons it carries;
  *   D4  owner rule D7: a `setup` answer that illegally carries a fix loses it;
  *   D5  the ticket: what goes with it, who may say it is made, never twice;
@@ -38,7 +38,7 @@ const { isCreated } = await load("@pb_payai_desk/js/desk_ticket", REAL);
 const { DeskRows, batches, clearOf, rowsByModel } = await load("@pb_payai_desk/js/desk_rows", REAL);
 
 const LOOK = { ok: true, case_id: 7, subject: { title: "Overtime <b>", facts_line: "2 hours" }, used: 3, limit: 100,
-               questions: ["Why is this stuck?", "Who is this waiting for?", "How long?", "A fourth?"] };
+               questions: ["Why is this stuck?", "Who is this waiting for?", "How long?", "A fourth?", "A fifth?", "A sixth?"] };
 const ANSWER = { state: "answer", headline: "It waits for DEMO Lead.", checks: ["Read this request", "Read who is asked"],
                  facts: [{ label: "Waiting for", value: "DEMO Lead" }], used: 4, limit: 100 };
 const SETUP = { state: "setup", headline: "Nobody can decide the next step yet.", checks: ["Read this request"] };
@@ -161,7 +161,7 @@ it = await opened({ rpc_look: () => Object.assign({}, LOOK, { case_id: ++cases }
 let card = it.shown[0];
 let html = it.html(card);
 check(it.desk.pictures.length === 2 && html.includes('src="blob:R"'), "two pictures, the record's on the card");
-check(card.questions.length === 3 && keys(html).filter((k) => k === "ask").length === 3, "at most three questions");
+check(card.questions.length === 5 && keys(html).filter((k) => k === "ask").length === 5, "at most five questions; the server decides how many");
 check(html.includes("Overtime &lt;b&gt;") && !html.includes("Overtime <b>"), "values are escaped");
 check(it.desk.state.case.id === 7 && it.desk.state.used === 3 && it.desk.state.looking === "", "the case is open, the count is read");
 await it.desk.look("biz.approval.request", 6, "row2");
@@ -181,7 +181,7 @@ it = await opened({ rpc_look: new Error("net") });
 check(keys(it.html(it.shown[0])).join() === "look-again", "a failure: Try again");
 
 console.log("D2b the small picture on the card");
-const { cardBox } = await load("@pb_payai_desk/js/desk_pictures", REAL);
+const { cardBox } = await load("@pb_payai_desk/js/desk_pictures", [...REAL, "@pb_payai_desk/js/desk_rows"]);
 const area = (left, top, width, height) => ({ left, top, right: left + width, bottom: top + height });
 const small = (rect, view = 1440) => { const b = cardBox(rect, view, 900); return b && [b.x, b.y, b.width, b.height].join(); };
 check(small(area(0, 0, 1020, 96)) === "0,0,460,96", "an expanded drawer: the start of its header, at a size that can be read");
@@ -197,6 +197,82 @@ check(it.shown[0].picture === "blob:HEAD" && it.desk._pictures(it.desk.pictures,
 it = await opened({}, { take: async () => [{ key: "picRecord", blob: "WHOLE", small: null }] });
 check(it.shown[0].picture === "" && !it.html(it.shown[0]).includes("pdesk-pic") && it.desk.pictures.length === 1, "none that can be read: no small picture, and the ticket still has the whole one");
 
+console.log("D2c the right record in the copy of the page");
+const { twin, covered } = await load("@pb_payai_desk/js/desk_pictures", [...REAL, "@pb_payai_desk/js/desk_rows"]);
+const ROW = "[data-desk-model][data-desk-id]";
+const WHOLE = "[data-desk-whole]";
+/** A mark on the page: a record's row, or a drawer/page around its header. */
+const spot = (model, id, inner = null, own = !inner) => ({
+    dataset: Object.assign({}, own ? { deskModel: model, deskId: String(id) } : {}, inner ? { deskWhole: "drawer" } : {}),
+    matches: (mark) => (mark === WHOLE ? Boolean(inner) : mark === ROW && own),
+    querySelector: (mark) => (mark === ROW ? inner && inner[0] || null : null),
+});
+const sheetOf = (...marks) => ({ querySelectorAll: (mark) => marks.filter((m) => m.matches(mark)) });
+const hana = spot("hr.employee", 1), quinn = spot("hr.employee", 2);
+const hanaToo = spot("hr.employee", 1), quinnToo = spot("hr.employee", 2);
+const HANA = "hr.employee:1", QUINN = "hr.employee:2";
+check(twin(quinn, sheetOf(hana, quinn), sheetOf(hanaToo, quinnToo), QUINN) === quinnToo, "the same place and the same record: that one");
+check(twin(quinn, sheetOf(hana, quinn), sheetOf(quinnToo, hanaToo), QUINN) === null
+      && twin(quinn, sheetOf(hana, quinn), sheetOf(quinnToo), QUINN) === null, "another record there, or the list moved up: none");
+check(twin(spot("hr.contract", 2), sheetOf(hana), sheetOf(hanaToo), "hr.contract:2") === null, "not on the page any more: none");
+check(twin(hana, sheetOf(hana), sheetOf(spot("hr.contract", 1)), HANA) === null, "the same number of another kind of record: none");
+check(twin(quinn, sheetOf(hana, quinn), sheetOf(hanaToo, quinnToo), HANA) === null, "pressed for Hana, and the row is Quinn's by now: none");
+check(twin(hana, sheetOf(hana), sheetOf(quinnToo), HANA) === null
+      && twin(quinn, sheetOf(quinn), sheetOf(hanaToo), HANA) === null, "… changed only in the copy, or only on the page: none");
+check(twin(hana, sheetOf(hana), sheetOf(hanaToo), "") === null && twin(hana, sheetOf(hana), sheetOf(hanaToo)) === null, "no record was pressed: none");
+const drawerOf = (id) => spot("", 0, id ? [spot("hr.employee", id)] : [null]);
+const open2 = drawerOf(2), copy2 = drawerOf(2);
+check(twin(open2, sheetOf(hana, open2), sheetOf(hanaToo, copy2), QUINN) === copy2, "a whole drawer: known by the record in it");
+check(twin(open2, sheetOf(open2), sheetOf(drawerOf(1)), QUINN) === null && twin(drawerOf(0), sheetOf(open2), sheetOf(copy2), QUINN) === null
+      && twin(open2, sheetOf(open2), sheetOf(copy2), HANA) === null, "… with another record in it: none");
+const bare = drawerOf(0);
+check(twin(bare, sheetOf(bare), sheetOf(drawerOf(0)), "") === null && twin(bare, sheetOf(bare), sheetOf(drawerOf(0)), ":") === null,
+      "… with no record in it: none, though both are the same");
+let handed = null;
+it = await opened({}, { take: async (...given) => { handed = given; return []; } });
+check(handed.length === 3 && `${handed[1]}:${handed[2]}` === `${it.shown[0].model}:${it.shown[0].resId}`, "the camera is told which record was pressed", String(handed));
+
+// what lies over a row: `at(y)` says what a finger would touch there
+const inside = {}, around = { contains: () => true }, bar = { contains: () => false };
+const cardRow = { contains: (node) => node === inside || node === cardRow };
+const under = (at) => ({ elementFromPoint: (x, y) => at(y, x) });
+const BOX = { x: 10, y: 100, width: 340, height: 100 };
+check(!covered(under(() => inside), cardRow, BOX) && !covered(under(() => around), cardRow, BOX) && !covered(under(() => cardRow), cardRow, BOX),
+      "nothing over the row, or only what it stands in: not covered");
+check(covered(under((y) => (y < 150 ? bar : inside)), cardRow, BOX), "a search bar over its top half: covered");
+check(covered(under((y) => (y > 180 ? bar : inside)), cardRow, BOX), "… or over its foot");
+check(!covered(under((y) => (y < 100 || y > 200 ? bar : inside)), cardRow, BOX), "a bar just above or below it: not covered");
+
+console.log("D2d what the quiet card offers");
+const MANY = Object.assign({}, LOOK, { questions: ["q1", "q2", "q3", "q4", "q5"], more: ["q6", "q7", ""] });
+it = await opened({ rpc_look: MANY });
+check(it.shown[0].questions.join() === "q1,q2,q3,q4,q5", "the first card keeps its five");
+let quiet = it.desk.refuse("one");
+check(quiet.questions.join() === "q6,q7,q1", "first the ones that card had no room for", quiet.questions.join());
+let newest = it.desk.refuse("two");
+check(newest.questions.join() === "q2,q3,q4" && !quiet.questions.length && !it.html(quiet).includes("I can answer"),
+      "a second one in a row: three others, and the buttons are only on the newest", newest.questions.join());
+check(it.desk.refuse("three").questions.join() === "q5,q1,q6", "then the ones shown longest ago");
+check(it.shown[0].questions.length === 5, "the first card is left as it is");
+for (const q of ["q1", "q2", "q3", "q4", "q5", "q6"]) { it.desk.newAsk(q); }
+check(it.desk.refuse("four").questions.join() === "q7" && !it.shown[0].questions.length, "nearly all pressed: only what is left");
+it.desk.newAsk("q7");
+quiet = it.desk.refuse("five");
+check(quiet.questions.length === 3 && keys(it.html(quiet)).join() === "ask,ask,ask,ticket,ask-payai", "all pressed: they are offered again");
+quiet.was = quiet.questions;
+newest = it.desk.refuse("six");
+check(newest.questions.length === 3 && !newest.questions.some((q) => quiet.was.includes(q)), "… and again not the same three", newest.questions.join());
+it.given.rpc_ask = { state: "unsure", headline: "x", checks: [] };
+card = it.desk.newAsk("maybe?");
+await it.desk.runAsk(card);
+check(card.questions.length === 3 && keys(it.html(card)).join() === "ask,ask,ask,ticket,later" && !newest.questions.length, "an unsure card the same");
+await it.desk.look("biz.approval.request", 9, "row9");
+check(it.desk.ready.length === 7 && it.desk.ready.every((q) => !q.pressed), "another record starts afresh");
+it = await opened({ rpc_look: Object.assign({}, LOOK, { questions: ["only"] }) });
+quiet = it.desk.refuse("a");
+newest = it.desk.refuse("b");
+check(!quiet.questions.length && newest.questions.join() === "only", "one question in all: it stands on the newest card alone");
+
 console.log("D3 the answers");
 it = await asked();
 html = it.html(it.card);
@@ -211,19 +287,31 @@ check(it.came === "setup" && solid(html) === 1 && keys(html).join() === "ticket,
 it.desk.notNow(it.card);
 check(!solid(it.html(it.card)) && keys(it.html(it.card)).join() === "ticket", "Not now: a quiet way stays");
 it = await asked({ rpc_ask: { state: "unsure", headline: "x", checks: [] } });
-check(solid(it.html(it.card)) === 1 && it.html(it.card).includes(say("unsure", "en")), "unsure: says so, offers a ticket");
+html = it.html(it.card);
+check(solid(html) === 1 && html.includes(say("unsure", "en")) && keys(html).join() === "ask,ask,ask,ticket,later", "unsure: says so, three questions it can answer, a ticket", keys(html).join());
 it = await asked({ rpc_ask: { state: "other", headline: "", checks: ["Read this request"] } });
 check(it.came === "other" && it.html(it.card) === "" && it.desk.state.case, "other: this card draws nothing, the case stays");
 html = it.html(it.desk.newStuck(7));
 check(!solid(html) && keys(html).join() === "ticket" && html.includes("Still stuck?"), "… and one quiet line under a lesson");
 card = it.desk.refuse("How do I add a tax rule?");
 html = it.html(card);
-check(!solid(html) && keys(html).join() === "ticket,ask-payai" && html.includes(say("onlyThis", "en")) && !html.includes(say("setup", "en")),
+check(!solid(html) && keys(html).join() === "ask,ask,ask,ticket,ask-payai" && html.includes(say("onlyThis", "en")) && !html.includes(say("setup", "en")),
       "not about the record: one sentence, two quiet ways on, never \"needs a set-up change\"", keys(html).join());
+check(html.includes(say("canAnswer", "en")) && it.html(card, "vi").includes(say("canAnswer", "vi")) && !html.includes("Why is this stuck?")
+      && html.includes("Who is this waiting for?") && !html.includes("A fifth?"), "… never a dead end: up to three questions nobody has asked yet, in both languages");
+it.desk.newAsk(card.questions[1]);
+check(card.questions.length === 2 && !it.html(card).includes("How long?"), "… one that is pressed leaves the card");
+for (const [model, words] of [["hr.employee", "canAnswerPerson"], ["hr.contract", "canAnswerContract"], ["hr.leave", "canAnswer"]]) {
+    it.desk.state.case.model = model;
+    check(it.html(it.desk.refuse("x")).includes(say(words, "en")), `… ${model}: its own words`);
+}
+it.desk.ready = [];
+check(keys(it.html(it.desk.refuse("x"))).join() === "ticket,ask-payai" && !it.html(it.desk.refuse("x")).includes("I can answer"), "… with nothing left to offer: no empty heading");
 it.desk.state.case.ticket = "4";
 html = it.html(card);
 check(!solid(html) && keys(html).join() === "helpdesk,ticket,ask-payai" && html.includes("Ticket #4 raised"), "… a record with a ticket shows it there too");
 it.desk.end();
+check(!it.desk.ready.length, "… after the case: no question is kept");
 check(!keys(it.html(card)).length && it.html(card).includes(say("onlyThis", "en")), "… after the case: the words stay, the buttons go");
 for (const state of ["no_access", "gone"]) {
     it = await asked({ rpc_ask: { state, headline: "Not for you.", checks: [] } });
@@ -419,7 +507,7 @@ for (const [what, replies] of [["a set-up how-to", probe("changeroute", "exact")
     ["a lesson a model wrote", { ...probe("seeslip"), answer_for: lesson("approve", { source_kind: "composed" }).answer }],
     ["nothing on show", { ...probe("seeslip"), answer_for: { matched: false } }]]) {
     t = await talk({ ...other, ...replies }, { words: "What about this?" });
-    check(t.kinds() === "user,desk" && !t.log.length && t.html.includes(say("onlyThis", "en")) && keys(t.html).join() === "ticket,ask-payai" && !solid(t.html)
+    check(t.kinds() === "user,desk" && !t.log.length && t.html.includes(say("onlyThis", "en")) && keys(t.html).join() === "ask,ask,ask,ticket,ask-payai" && !solid(t.html)
           && t.one.desk.state.case && !t.one.desk.state.busy, `${what}: the one quiet card, nothing sent, nothing saved`, t.kinds() + t.log.join());
 }
 t = await talk({ ...other, ...probe("whoapproves") }, { words: "How do I set up an approval route?" });
@@ -562,7 +650,7 @@ const drawer = async (replies, words = "How?") => {
 };
 let d = await drawer({ ...other, ...probe("delegate", "exact") });
 const quietCard = () => d.one.html(d.one.desk.card(d.self.state.turns.at(-1).card));
-check(d.kinds() === "person,desk" && !d.log.length && keys(quietCard()).join() === "ticket,ask-payai", "a set-up how-to: the quiet card, the router is not asked", d.kinds());
+check(d.kinds() === "person,desk" && !d.log.length && keys(quietCard()).join() === "ask,ask,ask,ticket,ask-payai", "a set-up how-to: the quiet card, the router is not asked", d.kinds());
 await d.self.startScenario("sc_matrix", "watch", "");
 await d.self.startScenario("sc_welcome", "watch", "");
 d.self.showMe("am-table");
