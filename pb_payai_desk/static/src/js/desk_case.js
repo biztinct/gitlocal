@@ -20,6 +20,8 @@ import { judge, namesLesson, namesSetup } from "./desk_guard";
 const TICK_MS = 1200;               // all the check marks together, at most
 const STATES = ["answer", "setup", "other", "unsure", "no_access", "gone"];
 const REFUSED = ["no_access", "gone", "unknown"];
+const READY = 5;                    // ready-made questions on the first card; the server decides how many
+const OTHERS = 3;                   // … and under a question nothing could be matched to
 
 const text = (value) => (typeof value === "string" ? value : "");
 const count = (value) => Math.max(0, Number(value) || 0);
@@ -49,7 +51,7 @@ export function readAnswer(got) {
  *   learn     (method, args) -> promise, on `learn.intent`: the written lessons
  *   lang      () -> the drawer's language
  *   store     {get(key), set(key, value)} — this person's own browser memory
- *   take      (el) -> promise of [{key, blob, small}]; `small` is what the card shows of the record, if anything
+ *   take      (el, model, id) -> promise of [{key, blob, small}]; `small` is what the card shows of the record, if anything
  *   path      () -> [menu words] of the screen on show
  *   words     (key) -> text, for the labels that travel with a ticket
  *   rights, openForm      the Helpdesk (desk_ticket.js)
@@ -75,6 +77,7 @@ export class DeskCase {
         this.press = 0;
         this.lastOffer = 0;         // the newest card that offers a ticket: the only solid one
         this.refused = [];          // questions of this case that are not about its record (D10)
+        this.ready = [];            // [{q, seen, pressed}] of this case
         this.used = null;           // {model, resId} the keyboard goes back to
     }
 
@@ -187,7 +190,7 @@ export class DeskCase {
         }
         const path = this.deps.path();
         const [pictures, got] = await Promise.all([
-            this.deps.take(el), this.deps.call("rpc_look", [model, resId]).catch(() => null)]);
+            this.deps.take(el, model, resId), this.deps.call("rpc_look", [model, resId]).catch(() => null)]);
         if (press !== this.press) {
             return null;            // another row was pressed since
         }
@@ -200,9 +203,14 @@ export class DeskCase {
         if (got && got.ok && got.case_id) {
             const subject = got.subject || {};
             this._meter(got);
+            const list = (value) => (Array.isArray(value) ? value : []).map(text).filter(Boolean);
+            const first = list(got.questions).slice(0, READY);
+            // Every ready-made question: `seen` is the last card it stood on, 0 for none yet.
+            this.ready = [...first.map((q) => ({ q, seen: 1, pressed: false })),
+                          ...list(got.more).filter((q) => !first.includes(q)).map((q) => ({ q, seen: 0, pressed: false }))];
             Object.assign(card, {
                 state: "ok", caseId: got.case_id, title: text(subject.title), factsLine: text(subject.facts_line),
-                questions: (Array.isArray(got.questions) ? got.questions : []).map(text).filter(Boolean).slice(0, 3),
+                questions: first,
             });
             this.pictures = pictures;
             this.path = path;
@@ -236,6 +244,7 @@ export class DeskCase {
         }
         this.pictures = [];
         this.refused = [];
+        this.ready = [];
         this.lastOffer = 0;
         this.state.busy = false;
         if (this.state.case) {
@@ -250,10 +259,35 @@ export class DeskCase {
             type: "ask", caseId: this.state.case.id, question: String(question).trim(), stage: "reading",
             ticked: 0, answer: null, open: false, said: "", offer: false, later: false, ticket: "",
         });
-        if (this.shown) {
-            this.shown.questions = this.shown.questions.filter((q) => q !== card.question);
+        for (const one of this.ready.filter((r) => r.q === card.question)) {
+            one.pressed = true;
+        }
+        for (const older of this.cards.values()) {
+            if (older.questions) {              // asked now: it leaves every card
+                older.questions = older.questions.filter((q) => q !== card.question);
+            }
         }
         return card;
+    }
+
+    /** Nothing matched: up to three ready-made questions of this record, so the card is
+     *  never a dead end. Those nobody has pressed, and of these the ones no card has
+     *  shown, then the ones shown longest ago. All pressed: they are offered again. An
+     *  older card of this kind lets its buttons go, so nothing stands there twice. The
+     *  record's kind picks the words. */
+    _others(card) {
+        const model = this.state.case.model;
+        for (const older of this.cards.values()) {
+            if (older.about) {
+                older.questions = [];
+            }
+        }
+        const fresh = this.ready.filter((r) => !r.pressed);
+        const picked = (fresh.length ? fresh : [...this.ready]).sort((a, b) => a.seen - b.seen).slice(0, OTHERS);
+        const now = Math.max(0, ...this.ready.map((r) => r.seen)) + 1;
+        picked.forEach((r) => { r.seen = now; });
+        card.questions = picked.map((r) => r.q);
+        card.about = { "hr.employee": "canAnswerPerson", "hr.contract": "canAnswerContract" }[model] || "canAnswer";
     }
 
     /** Ask, tick the checks, answer. Returns what the card came to: a state of
@@ -311,6 +345,9 @@ export class DeskCase {
             this.lastOffer = card.id;
         }
         if (this.live(card)) {
+            if (answer.state === "unsure") {
+                this._others(card);
+            }
             this.state.busy = false;
             if (REFUSED.includes(answer.state)) {
                 this.end();
@@ -356,6 +393,7 @@ export class DeskCase {
         const caseId = this.state.case.id;
         const card = this._card({ type: "refused", caseId, question: text(question).trim(), ticket: "" });
         card.last = "answer";
+        this._others(card);
         this.lastOffer = card.id;           // nothing older stays solid above it
         if (card.question) {
             this.refused.push(card.question);

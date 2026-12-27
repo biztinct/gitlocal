@@ -124,7 +124,8 @@ def _own_rights_gate(env, record, ctx):
     return record.has_access('read')
 
 
-def desk_subject(model, title, facts_line, resolve=None, gate=None, guess=True, private=None):
+def desk_subject(model, title, facts_line, resolve=None, gate=None, guess=True, private=None,
+                 questions=3):
     """Register a pointable model.
 
     ``gate(env, record, ctx)`` answers "may this person see it?" (default: the
@@ -134,10 +135,11 @@ def desk_subject(model, title, facts_line, resolve=None, gate=None, guess=True, 
     question that names no finding? Right for a narrow subject (an approval).
     ``private(env, record)``: is the record about the asker themselves, so that what
     somebody else asked about it is not theirs to read?
+    ``questions``: the most ready-made questions its card shows.
     """
     SUBJECTS[model] = {'model': model, 'title': title, 'facts_line': facts_line,
                        'resolve': resolve, 'gate': gate or _own_rights_gate,
-                       'guess': guess, 'private': private}
+                       'guess': guess, 'private': private, 'questions': questions}
 
 
 def desk_check(subject_model, key, label):
@@ -219,6 +221,10 @@ def subject_card(ctx):
     env = ctx.env
     return {'title': subject['title'](env, ctx.record, ctx) or '',
             'facts_line': subject['facts_line'](env, ctx.record, ctx) or ''}
+
+
+def question_limit(ctx):
+    return SUBJECTS[ctx.model]['questions']
 
 
 def may_guess(ctx):

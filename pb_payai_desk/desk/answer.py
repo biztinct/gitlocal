@@ -43,13 +43,29 @@ def by_code(findings, code):
     return next((f for f in verdicts(findings) if f['verdict']['code'] == code), None)
 
 
-def questions(findings, limit=3):
+def questions(findings):
+    """Every ready-made question of these findings, the likeliest first."""
     out = []
     for finding in verdicts(findings):
         question = finding['verdict']['question']
         if question not in out:
             out.append(question)
-    return out[:limit]
+    return out
+
+
+#: What people ask most, by the check that answers it: pay, then time off, then the manager.
+LIKELY = {key: rank for rank, keys in enumerate((
+    ('contract', 'pay_run', 'scheme', 'bank'),
+    ('time_off', 'time_off_only', 'time_off_waiting'),
+    ('manager',))) for key in keys}
+
+
+def rest(findings, shown):
+    """The ready-made questions the first card has no room for, the likeliest first."""
+    rank = {}
+    for finding in verdicts(findings):
+        rank.setdefault(finding['verdict']['question'], LIKELY.get(finding['key'], len(LIKELY)))
+    return sorted((q for q in questions(findings) if q not in shown), key=rank.get)
 
 
 def ready_made(findings, question):
