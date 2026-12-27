@@ -48,6 +48,7 @@
               <div class="cs-draft-row">
                 <input t-if="!readOnly and !row.read_only" t-att-disabled="state.busy" type="checkbox" t-att-checked="state.checked.includes(row.id)" t-on-change="ev => this.toggle(row.id, ev.target.checked)" t-att-aria-label="row.question_name"/>
                 <div><b t-esc="row.question_name"/><p t-if="state.selected !== row.id || !row.change_notes?.length" class="cs-sentence" t-esc="row.short_summary || row.summary || row.text"/>
+                  <p t-if="row.month_notice and state.selected !== row.id and !row.undone" class="pbgs-hint pbgs-hint--warn" t-esc="row.month_notice"/>
                   <p t-if="row.undone and !row.blocked and !row.batch_reason" class="pbgs-hint" t-esc="row.undone"/>
                   <p t-elif="row.blocked || row.batch_reason || row.issue" class="cs-sentence" t-esc="row.blocked || row.batch_reason || row.issue"/></div>
                 <div class="pbgs-col"><span t-if="row.save_failed and !row.blocked" class="pbgs-chip pbgs-chip--warn">Could not save</span>
@@ -317,6 +318,8 @@
           <button class="pbgs-btn" t-att-disabled="locked" t-on-click="() => this.shareWarning(row)">Tick the same warning on all rows</button>
         </details>
       </t>
+      <p t-if="row.month_notice" class="pbgs-hint pbgs-hint--warn" t-esc="row.month_notice"/>
+      <p t-if="row.pack === 'tax_year_start' and row.link.action" class="pbgs-hint">Open the pay scheme, then the Health tab.</p>
       <div class="cs-controls">
         <button t-if="row.kind === 'draft' and !row.blocked and !readOnly" class="pbgs-btn pbgs-btn--pri" t-att-disabled="state.busy || confirmationsIncomplete(row)" t-att-aria-disabled="state.busy || confirmationsIncomplete(row) ? 'true' : 'false'" t-on-click="() => this.saveDraft(row, 'apply')">Confirm and save to settings</button>
         <button t-if="row.can_undo and !readOnly" class="pbgs-btn" t-att-disabled="state.busy || confirmationsIncomplete(row)" t-att-aria-disabled="state.busy || confirmationsIncomplete(row) ? 'true' : 'false'" t-on-click="() => this.saveDraft(row, 'undo')">Undo this change</button>

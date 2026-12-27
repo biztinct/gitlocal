@@ -795,6 +795,9 @@ class PayMonthDates(PayTable):
         if not flag(self.env, P_REMINDERS):
             return []
         count = len(self._calendar(company).new({})._recipients())
+        if not count:
+            return [dict(code='reminders', message=_(
+                'Nobody on the pay team will get a reminder email (no one has an email address).'))]
         return [dict(code='reminders', message=_(
             'People on the pay team who will get reminder emails: %(count)s.', count=count))]
 
@@ -833,15 +836,75 @@ class PayMonthDates(PayTable):
             snapshot['created'] = made
         return ids
 
-    def undo_issue(self, company, snapshot):
-        made = snapshot.get('created', [])
-        if made and self._available():
-            service = self.service(company)
-            for cal in self._calendar(company).search([('company_id', '=', company.id), ('id', 'in', made)]):
-                problem = service._removal_problem(cal)
-                if problem:
-                    return problem
-        return False
+    def protected_months(self, company, payload):
+        service = self.service(company)
+        existing = self._existing(company, payload)
+        protected = {}
+        for row in payload['rows']:
+            key = row['month']
+            cal = existing.get(key)
+            reason = service._month_protection(date.fromisoformat(key), company, bool(cal and cal.state == 'closed'))
+            if reason:
+                protected[key] = reason
+        return protected
+
+    def month_messages(self, protected, *, saved=False, undone=False):
+        messages = []
+        for key, reason in sorted(protected.items()):
+            month = format_date(date.fromisoformat(key), 'MMMM y', locale=self.env.lang or 'en_US')
+            if undone:
+                if reason == 'closed':
+                    message = _('%(month)s was kept because it is closed.', month=month)
+                elif reason == 'payslip':
+                    message = _('%(month)s was kept because it already has a payslip.', month=month)
+                elif reason == 'run':
+                    message = _('%(month)s was kept because it already has a pay run.', month=month)
+                else:
+                    message = _('%(month)s was left unchanged because it changed after you saved it.', month=month)
+            elif reason == 'changed':
+                message = _('%(month)s has changed since you saved it. You cannot undo that month.', month=month)
+            elif reason == 'closed':
+                message = _('%(month)s is closed. Its dates will stay as they are.', month=month)
+            else:
+                message = (_('%(month)s already has a payslip.', month=month) if reason == 'payslip' else
+                           _('%(month)s already has a pay run.', month=month))
+                message += ' ' + (_('You cannot undo that month.') if saved else
+                                  _('You can save these dates, but you will not be able to undo that month.'))
+            messages.append(message)
+        if undone:
+            messages.append(_('The other changes were undone.'))
+        return ' '.join(messages)
+
+    def undo_scope(self, company, saved, records, snapshot):
+        # Keep the same indexes in the dates, record IDs and both snapshots.
+        # A replaced record, later note or sent reminder must never be erased.
+        before = snapshot['value']
+        if any(len(items or []) != len(saved['rows']) for items in (
+                records, before.get('rows'), snapshot.get('hidden'), snapshot.get('saved_hidden'))):
+            # Incomplete historical snapshots cannot safely identify a month.
+            return saved, [], snapshot, {row['month']: 'changed' for row in saved['rows']}
+        kept = self.protected_months(company, saved)
+        current = self.current(company, saved)
+        hidden = self.hidden(company, saved)
+        indexes = []
+        for index, row in enumerate(saved['rows']):
+            key = row['month']
+            if key in kept or row == before['rows'][index]:
+                continue
+            if (before['rows'][index]['month'] != key
+                    or current['rows'][index] != row or not hidden[index]
+                    or hidden[index] != snapshot['saved_hidden'][index]
+                    or hidden[index]['id'] != records[index]):
+                kept[key] = 'changed'
+                continue
+            indexes.append(index)
+
+        def selected(items):
+            return [items[i] for i in indexes]
+
+        scoped = dict(snapshot, value=dict(before, rows=selected(before['rows'])),
+                      hidden=selected(snapshot['hidden']), saved_hidden=selected(snapshot['saved_hidden']))
+        return dict(saved, rows=selected(saved['rows'])), selected(records), scoped, kept
 
     def restore_snapshot(self, company, saved, records, snapshot):
         before = snapshot['value']

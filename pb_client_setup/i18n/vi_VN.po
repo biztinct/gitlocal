@@ -25264,3 +25264,87 @@ msgstr "Bạn cần có quyền để xem cài đặt này."
 #: code:addons/pb_client_setup/models/pay_rows.py:0
 msgid "This answer is not used for these dates."
 msgstr "Câu trả lời này không dùng để tính các ngày này."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/pay_rows.py:0
+msgid "Nobody on the pay team will get a reminder email (no one has an email address)."
+msgstr "Không ai trong nhóm tính lương sẽ nhận được email nhắc việc (chưa có ai có địa chỉ email)."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/pay_rows.py:0
+msgid "%(month)s was kept because it is closed."
+msgstr "Đã giữ lại %(month)s vì tháng này đã chốt."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/pay_rows.py:0
+msgid "%(month)s was kept because it already has a payslip."
+msgstr "Đã giữ lại %(month)s vì tháng này đã có phiếu lương."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/pay_rows.py:0
+msgid "%(month)s was kept because it already has a pay run."
+msgstr "Đã giữ lại %(month)s vì tháng này đã có đợt tính lương."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/pay_rows.py:0
+msgid "%(month)s was left unchanged because it changed after you saved it."
+msgstr "Đã giữ nguyên %(month)s vì có thay đổi sau khi bạn lưu."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/pay_rows.py:0
+msgid "%(month)s has changed since you saved it. You cannot undo that month."
+msgstr "%(month)s đã thay đổi sau khi bạn lưu. Bạn không thể hoàn tác tháng này."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/pay_rows.py:0
+msgid "%(month)s is closed. Its dates will stay as they are."
+msgstr "%(month)s đã chốt. Các ngày của tháng này sẽ được giữ nguyên."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/pay_rows.py:0
+msgid "%(month)s already has a payslip."
+msgstr "%(month)s đã có phiếu lương."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/pay_rows.py:0
+msgid "%(month)s already has a pay run."
+msgstr "%(month)s đã có đợt tính lương."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/pay_rows.py:0
+msgid "You cannot undo that month."
+msgstr "Bạn không thể hoàn tác tháng này."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/pay_rows.py:0
+msgid "You can save these dates, but you will not be able to undo that month."
+msgstr "Bạn có thể lưu các ngày này nhưng sẽ không thể hoàn tác tháng này."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/pay_rows.py:0
+msgid "The other changes were undone."
+msgstr "Đã hoàn tác các thay đổi khác."
+
+#. module: pb_client_setup
+#. odoo-javascript
+#: code:addons/pb_client_setup/static/src/review.xml:0
+msgid "Open the pay scheme, then the Health tab."
+msgstr "Mở chế độ lương, sau đó mở thẻ Sức khoẻ."
+
+#. module: pb_client_setup
+#. odoo-javascript
+#: code:addons/pb_client_setup/static/src/plan.xml:0
+msgid "Open Set up pay"
+msgstr "Mở Thiết lập lương"

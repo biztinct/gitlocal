@@ -79,18 +79,18 @@ class PbPaycal(models.AbstractModel):
         if not self._can_read():
             return _refusal()
         Cal = self.env['pb.payroll.calendar']
-        today = date.today()
+        today = fields.Date.context_today(self)
         year = int(year or today.year)
+        scope = ['|', ('company_id', '=', False), ('company_id', 'in', self.env.companies.ids)]
         rows = Cal.search([
             ('month', '>=', date(year, 1, 1)),
             ('month', '<=', date(year, 12, 31)),
-            '|', ('company_id', '=', False),
-            ('company_id', 'in', self.env.companies.ids),
+            *scope,
         ], order='month', limit=BOARD_LIMIT)
         months = [self._month_row(cal, today) for cal in rows]
-        upcoming = [m for m in months if m['days_left'] is not None
-                    and m['days_left'] >= 0 and m['state'] == 'upcoming']
-        nxt = upcoming[0] if upcoming else None
+        upcoming = [('state', '=', 'upcoming'), ('cutoff_date', '>=', today), *scope]
+        next_month = Cal.search(upcoming, order='cutoff_date, id', limit=1)
+        nxt = self._month_row(next_month, today) if next_month else None
         can_write = self._can_write()
         return {
             'allowed': True,
@@ -106,7 +106,7 @@ class PbPaycal(models.AbstractModel):
             'kpis': {
                 'planned': len(months),
                 'closed': len([m for m in months if m['state'] == 'closed']),
-                'ahead': len(upcoming),
+                'ahead': Cal.search_count(upcoming),
                 'reminders': sum(m['reminders'] for m in months),
             },
             'why': '',
@@ -289,31 +289,44 @@ class PbPaycal(models.AbstractModel):
         return True
 
     @api.model
-    def _removal_problem(self, cal):
-        cal.ensure_one()
-        if cal.company_id != self.env.company or cal.state != 'upcoming':
-            return _("Only an open payroll month for this company can be removed.")
-        # Pay runs have no company field. Follow the board: live slips, then
-        # the scheme. An unassigned run must protect the month as well.
-        runs = self.env['hr.payslip.run'].sudo().with_context(active_test=False)
+    def _month_protection(self, month, company, closed=False):
+        """Check the period even before a payroll calendar row exists.
+
+        Only return a reason code. A shared month belongs to all companies.
+        """
+        if closed:
+            return 'closed'
+        end = month + relativedelta(months=1)
         live = [('state', '!=', 'cancel')]
+        companies = [('company_id', 'in', [False, company.id])] if company else []
+        if self.env['hr.payslip'].sudo().with_context(active_test=False).search_count(
+                live + companies + [('date_from', '<', end), ('date_to', '>=', month)], limit=1):
+            return 'payslip'
+        # A run can cover more months than its slips. With no live slips,
+        # use the scheme's company and keep unassigned runs in scope.
+        runs = self.env['hr.payslip.run'].sudo().with_context(active_test=False)
         fallback = [('slip_ids', 'not any', live)]
-        if 'pb_formula_config_id' in runs._fields:
+        if company and 'pb_formula_config_id' in runs._fields:
             fallback = ['&', *fallback, '|', ('pb_formula_config_id', '=', False),
                         '|', ('pb_formula_config_id.company_id', '=', False),
-                        ('pb_formula_config_id.company_id', '=', cal.company_id.id)]
-        scope = ['|', ('slip_ids', 'any', live + [('company_id', 'in', [False, cal.company_id.id])]), *fallback]
-        if runs.search_count([('date_start', '<', cal.month + relativedelta(months=1)),
-                              ('date_end', '>=', cal.month)] + scope, limit=1):
-            return _("This month already has a pay run. Keep it in the calendar.")
-        # A payslip can be made on its own. Check only for existence, including
-        # unassigned slips, without disclosing employees or pay amounts.
-        if self.env['hr.payslip'].sudo().with_context(active_test=False).search_count(live + [
-                ('payslip_run_id', '=', False), ('company_id', 'in', [False, cal.company_id.id]),
-                ('date_from', '<', cal.month + relativedelta(months=1)),
-                ('date_to', '>=', cal.month)], limit=1):
-            return _("This month already has a payslip. Keep it in the calendar.")
+                        ('pb_formula_config_id.company_id', '=', company.id)]
+        scope = ['|', ('slip_ids', 'any', live + companies), *fallback]
+        if runs.search_count([('date_start', '<', end), ('date_end', '>=', month)] + scope, limit=1):
+            return 'run'
         return False
+
+    @api.model
+    def _removal_problem(self, cal):
+        cal.ensure_one()
+        reason = self._month_protection(cal.month, cal.company_id, cal.state != 'upcoming')
+        if not reason:
+            return False
+        month = format_date(self.env, cal.month, date_format='MMMM y')
+        if reason == 'closed':
+            return _("%(month)s is closed. Only open months can be removed.", month=month)
+        if reason == 'payslip':
+            return _("%(month)s already has a payslip. Keep it in the calendar.", month=month)
+        return _("%(month)s already has a pay run. Keep it in the calendar.", month=month)
 
     @api.model
     def remove_month(self, calendar_id):
@@ -325,11 +338,6 @@ class PbPaycal(models.AbstractModel):
             ('id', '=', calendar_id), ('company_id', '=', self.env.company.id)])
         if not cal:
             raise UserError(_("Choose a payroll month in this company."))
-        cal.check_access('unlink')
-        cal.lock_for_update()
-        problem = self._removal_problem(cal)
-        if problem:
-            raise UserError(problem)
         return cal.unlink()
 
     @api.model

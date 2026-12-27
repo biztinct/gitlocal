@@ -258,6 +258,21 @@ class TestPaycalMonths(TransactionCase):
         self.assertEqual(self._build_month('2027-06-01', 25).pay_date, date(2027, 6, 15))
         self.assertEqual(self._build_month('2027-07-01', 25).pay_date, date(2027, 7, 25))
 
+    def test_countdown_includes_next_year_without_changing_the_list(self):
+        service = self.service.with_context(allowed_company_ids=self.company.ids)
+        december = service.build_year(10, 20, '2040-12-01', months=1)['ids'][0]
+        january, february, _march = service.build_year(10, 20, '2041-01-01', months=3)['ids']
+        service.set_state(february, 'closed')
+        self.service.with_company(self.other).build_year(5, 10, '2041-01-01', months=1)
+        today = date(2040, 12, 28)
+        with patch.object(fields.Date, 'context_today', return_value=today):
+            board = service.get_board(2040)
+        self.assertEqual([m['id'] for m in board['months']], [december])
+        self.assertEqual(board['kpis']['planned'], 1)
+        self.assertEqual(board['kpis']['ahead'], 2)
+        self.assertEqual(board['next']['id'], january)
+        self.assertEqual(board['next']['days_left'], (self.calendar.browse(january).cutoff_date - today).days)
+
     def test_remove_scope_rights_and_closed(self):
         first, second = self.service.build_year(10, 22, '2040-01-01', months=2)['ids']
         with self.assertRaises(AccessError):
@@ -269,8 +284,12 @@ class TestPaycalMonths(TransactionCase):
         with self.assertRaises(UserError):
             self.service.with_company(self.other).remove_month(first)
         self.service.set_state(second, 'closed')
-        with self.assertRaisesRegex(UserError, 'open'):
+        with self.assertRaisesRegex(UserError, 'February 2040 is closed') as refusal:
             self.service.remove_month(second)
+        with self.assertRaises(UserError) as bulk:
+            self.calendar.browse([first, second]).unlink()
+        self.assertEqual(str(bulk.exception), str(refusal.exception))
+        self.assertTrue(self.calendar.browse(first).exists())
         self.assertTrue(self.service.remove_month(first))
         self.assertFalse(self.calendar.browse(first).exists())
         self.assertTrue(self.calendar.browse(second).exists())
@@ -308,7 +327,7 @@ class TestPaycalMonths(TransactionCase):
             if index == 1:
                 self.assertTrue(self.service.remove_month(ident))
             else:
-                with self.assertRaisesRegex(UserError, 'pay run'):
+                with self.assertRaisesRegex(UserError, 'payslip' if index == 2 else 'pay run'):
                     self.service.remove_month(ident)
                 self.assertTrue(cal.exists())
 
@@ -330,9 +349,12 @@ class TestPaycalMonths(TransactionCase):
             if start == '2048-05-01':
                 slip.action_payslip_cancel()
                 self.assertEqual(slip.state, 'cancel')
-        for ident in (ids[0], ids[1], ids[3]):
-            with self.assertRaisesRegex(UserError, 'payslip'):
+        for ident, month in [(ids[0], 'January'), (ids[1], 'February'), (ids[3], 'April')]:
+            with self.assertRaisesRegex(UserError, month + ' 2048 already has a payslip') as refusal:
                 self.service.remove_month(ident)
+            with self.assertRaises(UserError) as direct:
+                self.calendar.browse(ident).unlink()
+            self.assertEqual(str(direct.exception), str(refusal.exception))
             self.assertTrue(self.calendar.browse(ident).exists())
-        for ident in (ids[2], ids[4]):
-            self.assertTrue(self.service.remove_month(ident))
+        self.assertTrue(self.service.remove_month(ids[2]))
+        self.assertTrue(self.calendar.browse(ids[4]).unlink())

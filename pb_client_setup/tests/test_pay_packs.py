@@ -471,16 +471,60 @@ class TestPayPacks(TimePackCase, TransactionCase):
             dict(month='2042-02-01', cutoff_date='2042-02-20', pay_date='2042-02-20', reminder_offset_days='2,0')])
         self.assertFalse(pack.confirmation(value, self.company))
         service.set_reminders(True)
-        recipients = pack._calendar(self.company).new({})._recipients()
-        self.assertIn(str(len(recipients)), pack.confirmation(value, self.company)[0]['message'])
+        calendar = type(pack._calendar(self.company))
+        with patch.object(calendar, '_recipients', return_value=[]):
+            self.assertIn('Nobody on the pay team', pack.confirmation(value, self.company)[0]['message'])
+        with patch.object(calendar, '_recipients', return_value=['pay@example.invalid']):
+            self.assertIn('1', pack.confirmation(value, self.company)[0]['message'])
+        original_dates = pack.current(self.company, value)['rows'][0]
         answer = self.round_trip(pack, value, 'reminders')
         self.assertTrue(service.get_board(2042)['reminders_on'])
         self.assertEqual(pack._calendar(self.company).browse(existing).notes, 'Keep this note')
         self.assertEqual(str(pack._calendar(self.other).browse(foreign).pay_date), '2042-02-20')
         self.env['hr.payslip.run'].with_company(self.company).create(dict(name='Pay run', date_start='2042-02-01', date_end='2042-02-28'))
-        with self.assertRaisesRegex(UserError, 'pay run'):
-            self.change(answer, 'undo')
-        self.assertEqual(pack.current(self.company, value), value)
+        result = self.change(answer, 'undo')
+        self.assertIn('February 2042 was kept because it already has a pay run.', result['undone'])
+        january, february = pack.current(self.company, value)['rows']
+        self.assertEqual(january, original_dates)
+        self.assertEqual(february, value['rows'][1])
+        original = pack._calendar(self.company).browse(existing)
+        self.assertEqual(original.reminder_offset_days, '4, 2')
+        self.assertEqual(original.notes, 'Keep this note')
+
+    def test_month_review_warns_before_save_and_undo_keeps_only_protected_months(self):
+        pack = self.pay_table('py_04')
+        scheme = self.scheme().config_id
+        self.submit(self.pack('py_02'), dict(rule='fixed', day=25))
+        service = pack.service(self.company)
+        service.set_reminders(False)
+        closed = service.build_year(10, 20, '2049-02-01', months=1)['ids'][0]
+        service.set_state(closed, 'closed')
+        rows = pack.suggestions(self.company, scheme.id, '2049-01-01', 4)
+        answer = self.submit(pack, dict(scheme_id=scheme.id, rows=rows))
+        token = self.service.review_settings()['token']
+        employee = self.env['hr.employee'].with_company(self.company).create(dict(
+            name='Calendar test', company_id=self.company.id))
+        self.env['hr.payslip'].with_company(self.company).create(dict(
+            employee_id=employee.id, name='Individual pay', company_id=self.company.id,
+            date_from='2049-01-01', date_to='2049-01-31', payslip_run_id=False))
+        with self.assertRaisesRegex(UserError, 'Open the review again'):
+            self.service.change_review(token, 'apply', answer.id)
+        draft = next(r for r in self.service.review_settings()['rows'] if r['id'] == answer.id)
+        self.assertIn('January 2049 already has a payslip.', draft['month_notice'])
+        self.assertIn('February 2049 is closed.', draft['month_notice'])
+        self.assertNotIn('March', draft['month_notice'])
+        self.assertTrue(self.change(answer)['can_undo'])
+        first, second, third, fourth = pack.target_ids(self.company, answer.value)
+        self.assertEqual(second, closed)
+        service.set_state(third, 'closed')
+        result = self.change(answer, 'undo')
+        self.assertIn('January 2049 was kept because it already has a payslip.', result['undone'])
+        for month in ('February', 'March'):
+            self.assertIn(month + ' 2049 was kept because it is closed.', result['undone'])
+        self.assertEqual(pack.target_ids(self.company, answer.value), [first, second, third])
+        self.assertFalse(pack._calendar(self.company).browse(fourth).exists())
+        refreshed = next(r for r in self.service.review_settings()['rows'] if r['id'] == answer.id)
+        self.assertEqual(refreshed['undone'], result['undone'])
 
     def test_calendar_prerequisites_do_not_grant_payroll_or_document_access(self):
         dates = self.pay_table('py_04')
@@ -575,10 +619,11 @@ class TestPayPacks(TimePackCase, TransactionCase):
         self.assertTrue(self.change(answer)['can_undo'])
         first, second = pack.target_ids(self.company, answer.value)
         service.save_month(second, dict(notes='Keep this new information'))
-        with self.assertRaisesRegex(UserError, 'changed since'):
-            self.change(answer, 'undo')
+        row = next(r for r in self.service.review_settings()['rows'] if r['id'] == answer.id)
+        self.assertTrue(row['can_undo'])
+        self.assertIn('April 2043 has changed since', row['month_notice'])
         service.set_state(first, 'closed')
-        with self.assertRaisesRegex(UserError, 'open'):
+        with self.assertRaisesRegex(UserError, 'March 2043 is closed.*April 2043 has changed since'):
             self.change(answer, 'undo')
         self.assertEqual(pack.target_ids(self.company, answer.value), [first, second])
 

@@ -105,6 +105,16 @@ class PbPayrollCalendar(models.Model):
             vals['month'] = fields.Date.to_date(vals['month']).replace(day=1)
         return super().write(vals)
 
+    @api.ondelete(at_uninstall=False)
+    def _check_month_removal(self):
+        # The list, the calendar service and guided undo all delete here.
+        self.lock_for_update()
+        service = self.env['pb.paycal']
+        for cal in self:
+            problem = service._removal_problem(cal)
+            if problem:
+                raise UserError(problem)
+
     # -------------------------------------------------------------- offsets
     def _offsets(self):
         """The reminder offsets, largest first, as clean integers."""

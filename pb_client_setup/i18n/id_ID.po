@@ -25592,3 +25592,87 @@ msgstr "Anda perlu izin untuk melihat pengaturan ini."
 #: code:addons/pb_client_setup/models/pay_rows.py:0
 msgid "This answer is not used for these dates."
 msgstr "Jawaban ini tidak digunakan untuk menentukan tanggal ini."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/pay_rows.py:0
+msgid "Nobody on the pay team will get a reminder email (no one has an email address)."
+msgstr "Tidak ada anggota tim penggajian yang akan menerima email pengingat (belum ada yang memiliki alamat email)."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/pay_rows.py:0
+msgid "%(month)s was kept because it is closed."
+msgstr "%(month)s dipertahankan karena sudah ditutup."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/pay_rows.py:0
+msgid "%(month)s was kept because it already has a payslip."
+msgstr "%(month)s dipertahankan karena sudah memiliki slip gaji."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/pay_rows.py:0
+msgid "%(month)s was kept because it already has a pay run."
+msgstr "%(month)s dipertahankan karena sudah memiliki proses penggajian."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/pay_rows.py:0
+msgid "%(month)s was left unchanged because it changed after you saved it."
+msgstr "%(month)s dibiarkan seperti semula karena ada perubahan setelah Anda menyimpannya."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/pay_rows.py:0
+msgid "%(month)s has changed since you saved it. You cannot undo that month."
+msgstr "%(month)s telah berubah sejak Anda menyimpannya. Anda tidak dapat membatalkan perubahan untuk bulan ini."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/pay_rows.py:0
+msgid "%(month)s is closed. Its dates will stay as they are."
+msgstr "%(month)s sudah ditutup. Tanggal untuk bulan ini akan tetap sama."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/pay_rows.py:0
+msgid "%(month)s already has a payslip."
+msgstr "%(month)s sudah memiliki slip gaji."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/pay_rows.py:0
+msgid "%(month)s already has a pay run."
+msgstr "%(month)s sudah memiliki proses penggajian."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/pay_rows.py:0
+msgid "You cannot undo that month."
+msgstr "Anda tidak dapat membatalkan perubahan untuk bulan ini."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/pay_rows.py:0
+msgid "You can save these dates, but you will not be able to undo that month."
+msgstr "Anda bisa menyimpan tanggal ini, tetapi perubahan untuk bulan ini tidak dapat dibatalkan."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/pay_rows.py:0
+msgid "The other changes were undone."
+msgstr "Perubahan lainnya telah dibatalkan."
+
+#. module: pb_client_setup
+#. odoo-javascript
+#: code:addons/pb_client_setup/static/src/review.xml:0
+msgid "Open the pay scheme, then the Health tab."
+msgstr "Buka skema penggajian, lalu buka tab Health (Kesehatan)."
+
+#. module: pb_client_setup
+#. odoo-javascript
+#: code:addons/pb_client_setup/static/src/plan.xml:0
+msgid "Open Set up pay"
+msgstr "Buka Pengaturan gaji"

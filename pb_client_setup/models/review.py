@@ -11,7 +11,7 @@ from odoo.exceptions import AccessError, UserError
 from odoo.tools import format_datetime
 
 from .packs import Pack, RuleSetPack, SchemeCalendar, SchemeHistory, TimeChecks, _text
-from .pay_rows import PayTable
+from .pay_rows import PayMonthDates, PayTable
 from .question_editor import APPROVERS, LATE
 from .roster_packs import RosterTable
 from .time_packs import TimeAnswer
@@ -348,6 +348,9 @@ class Review(models.Model):
                 and self.env.user.has_group('base.group_system') and not row.get('needs_confirmation')):
             row['can_rematch'] = any(r.get('people') for r in requirement.reviewed.get('rows', []))
         snapshot = requirement.before or {}
+        if (isinstance(pack, PayMonthDates) and not saved and snapshot.get('kept_months')
+                and not requirement.save_failed and requirement.revision == answer.revision):
+            row['undone'] = pack.month_messages(snapshot['kept_months'], undone=True)
         if saved and not snapshot:
             # Historical saves have no safe undo snapshot. Keep their original
             # decision even if the old choice or leave kind is no longer offered.
@@ -433,17 +436,29 @@ class Review(models.Model):
                 row['text'] = self.env._('Already set this way')
         elif saved:
             previous = snapshot.get('value')
+            undo_value, undo_ids, undo_snapshot = requirement.reviewed, requirement.records, snapshot
+            current, hidden_scope = before, payload
             row['undo_blocked'] = pack.undo_issue(company, snapshot)
+            if isinstance(pack, PayMonthDates) and previous and undo_value and not info['blocked']:
+                undo_value, undo_ids, undo_snapshot, kept = pack.undo_scope(company, undo_value, undo_ids, snapshot)
+                hidden_scope = undo_value
+                current = pack.current(company, undo_value)
+                if kept:
+                    message = pack.month_messages(kept, saved=True)
+                    if undo_ids:
+                        row['month_notice'] = message
+                    else:
+                        row['undo_blocked'] = message
             row.update(can_undo=bool(self.env.user.has_group('base.group_system') and not self._is_live()
                                      and pack.can_restore(snapshot) and not row['undo_blocked']
                                      and requirement.reviewed and not info['blocked']
-                                     and pack.equal(before, requirement.reviewed)
-                                     and pack.hidden(company, payload) == snapshot.get('saved_hidden', {})
-                                     and pack.same_target(company, requirement.reviewed, requirement.records)),
+                                     and pack.equal(current, undo_value)
+                                     and pack.hidden(company, hidden_scope) == undo_snapshot.get('saved_hidden', {})
+                                     and pack.same_target(company, undo_value, undo_ids)),
                        saved_at=self._review_datetime(requirement.write_date))
             row['undo_available'] = pack.can_restore(snapshot)
             if row['can_undo']:
-                row['undo_blocked'] = pack.save_access(company, previous, undo=True)
+                row['undo_blocked'] = pack.save_access(company, undo_snapshot.get('value'), undo=True)
                 if row['undo_blocked']:
                     row['can_undo'] = False
             if isinstance(pack, RosterTable) and previous is not None:
@@ -483,6 +498,8 @@ class Review(models.Model):
             row['confirmations'] = pack.undo_confirmation(snapshot, company)
         elif row['kind'] == 'draft' and not row['blocked']:
             row['confirmations'] = pack.confirmation(payload, company)
+            if isinstance(pack, PayMonthDates):
+                row['month_notice'] = pack.month_messages(pack.protected_months(company, payload))
 
     @api.model
     def _form_lines(self, plan, questions, *, include_undo=False):
@@ -639,7 +656,7 @@ class Review(models.Model):
         data = [(r['id'], r['revision'], r['kind'], r['todo'], req.id, r.get('before'),
                  r.get('blocked'), r.get('already'), r.get('value') if r.get('pack') else None,
                  r.get('confirmations'), r.get('save_failed'), r.get('issue'),
-                 r.get('current_lines'), r.get('can_undo'), r.get('revision_key'))
+                 r.get('current_lines'), r.get('can_undo'), r.get('revision_key'), r.get('month_notice'))
                 for r, _, req, _ in lines]
         # JSONB can return object keys in a different order on the next RPC.
         # Hash the values, not their transient in-memory order.
@@ -1022,6 +1039,14 @@ class Review(models.Model):
         snapshot = requirement.before or {}
         if isinstance(pack, SchemeHistory):
             pack.bind_history(requirement)
+        records = requirement.records
+        protected = {}
+        if (isinstance(pack, PayMonthDates) and saved and snapshot.get('value')
+                and not pack.undo_blocked(company, saved)):
+            pack._calendar(company).browse(records or []).exists().lock_for_update()
+            saved, records, snapshot, protected = pack.undo_scope(company, saved, records, snapshot)
+            if not records and protected:
+                raise UserError(pack.month_messages(protected, saved=True))
         before = snapshot.get('value')
         issue = pack.undo_issue(company, snapshot)
         if issue:
@@ -1030,7 +1055,7 @@ class Review(models.Model):
                 and requirement.answer_id == answer and requirement.revision < answer.revision)
         if (requirement.decision != 'updated' or not saved or not pack.can_restore(snapshot)
                 or (requirement.revision != answer.revision and not kept) or pack.undo_blocked(company, saved)
-                or not pack.same_target(company, saved, requirement.records)
+                or not pack.same_target(company, saved, records)
                 or not pack.equal(pack.current(company, saved), saved)
                 or pack.hidden(company, saved) != snapshot.get('saved_hidden', {})):
             raise UserError(self.env._('This setting has been changed since. Open it in settings to change it.'))
@@ -1039,15 +1064,18 @@ class Review(models.Model):
             raise UserError(reason)
         with self._setting_savepoint(pack):
             restore = pack.restore_rules if isinstance(pack, RuleSetPack) else pack.restore_snapshot
-            restored = restore(company, saved, requirement.records, snapshot)
+            restored = restore(company, saved, records, snapshot)
+            message = (pack.month_messages(protected, undone=True) if protected
+                       else self.env._('This change was undone.'))
             self.env['pb.settings.source'].sudo().create({
                 'company_id': company.id, 'step_ref': pack.ref, 'origin': 'manual',
                 'restored_overtime_id': restored if pack.name == 'overtime_rules' else False,
-                'sentence': self.env._('This change was undone.'), 'author_id': self.env.uid,
+                'sentence': message, 'author_id': self.env.uid,
                 'answered_on': fields.Date.today(), 'requirement_id': requirement.id,
                 'reader_group_id': self.env.ref('base.group_system').id})
             requirement.write(dict(decision=False, fingerprint=False, reviewed=False, records=False,
-                                   before=False, save_failed=False, problem='This change was undone.'))
+                                   before={'kept_months': protected} if protected else False, save_failed=False,
+                                   problem=False if protected else 'This change was undone.'))
 
     @api.model
     def _review_source(self, saved, adapter, payload):
