@@ -314,7 +314,7 @@ class SetupAnswers(models.Model):
         parts = [] if historical_table else pack.client_parts(value)
         for part in parts:
             part['summary_lines'] = pack.client_part_lines(part, value, added)
-        from .company_packs import LocalAnswer, LocalValues
+        from .company_packs import CompanyDetails, LocalAnswer, LocalValues
         from .reading import _LOCAL_TIME, _LOCAL_PAY, _LOCAL_COMPANY
         from .packs import SchemeCalendar
         from .roster_packs import NamedRows
@@ -360,7 +360,8 @@ class SetupAnswers(models.Model):
                               saved=saved, before_lines=[], after_lines=[])
             elif result['confirmed']:
                 before = pack.current(company, payload) if pack.model in self.env else None
-                same = pack.equal(before, payload)
+                expected = pack.review_payload(company, payload) if isinstance(pack, CompanyDetails) else payload
+                same = pack.equal(before, expected)
                 matches = same and not pack.blocked(company, payload)
                 decision = self.env['pb.cs.requirement'].search([
                     ('answer_id', '=', answer.id), ('revision', '=', answer.revision)], limit=1)
@@ -384,6 +385,12 @@ class SetupAnswers(models.Model):
                 if isinstance(pack, NamedRows) and before is not None:
                     before_lines = pack.before_lines(company, payload, before)
                 already = matches and (not saved or snapshot.get('already'))
+                if isinstance(pack, CompanyDetails) and saved:
+                    # Stored snapshots contain actual empty fields, never instructions.
+                    after = decision.reviewed or expected
+                    render_after = pack.lines(after, company)
+                else:
+                    render_after = pack.client_lines(after, company, added)
                 result.update(status=self.env._('Changed since this answer') if changed else
                               self.env._('Already set this way') if already else (
                     self.env._('Saved in settings') if saved else self.env._('Draft for your administrator')),

@@ -1,7 +1,6 @@
 """Preserve old submissions as history. Never infer a new instruction from a file."""
 from odoo import SUPERUSER_ID, api
-from odoo.addons.pb_client_setup.question_wording import refresh_wording, stock_wording
-from odoo.addons.pb_client_setup.models.reading import _LOCAL_COMPANY
+from odoo.addons.pb_client_setup.question_wording import refresh_wording, reopen_legacy_company_answers, stock_wording
 
 
 def migrate(cr, version):
@@ -20,14 +19,4 @@ def migrate(cr, version):
                 if custom:
                     question.update_field_translations(field, custom)
         cr.execute("DROP TABLE pg_temp.cs_company_copy")
-    answers = database['pb.cs.answer'].search([
-        ('question_id.adapter_key', 'in', _LOCAL_COMPANY), ('state', '=', 'answered')])
-    decisions = database['pb.cs.requirement'].search([
-        ('answer_id', 'in', answers.ids), ('decision', 'in', ['updated', 'pending', 'rejected'])])
-    decided = {(r.answer_id.id, r.revision) for r in decisions}
-    for answer in answers:
-        value = answer.value or {}
-        if (answer.id, answer.revision) in decided:
-            continue
-        if not value or 'words' in value or any('0' in row for row in value.get('rows', [])):
-            answer.write({'state': 'talk' if answer.file_ids or answer.clarification else 'open'})
+    reopen_legacy_company_answers(database)

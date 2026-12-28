@@ -191,10 +191,12 @@ class ReadService(models.Model):
 
     def _department_files(self, person):
         # Read only the Department column locally, including private staff lists.
-        return {'f%s' % item.id: item.attachment_id for item in self._topic_files(person)
-                if item.attachment_id and item.attachment_id.name.lower().endswith('.xlsx')
-                and not local_pay_answer(item.answer_id.question_id)
-                and item.answer_id.question_id.adapter_key not in _LOCAL_ANSWERS}
+        library = self.env['pb.cs.source'].search(self._library(person) + [('kind', '=', 'files')])
+        files = {'s%s' % item.id: item.attachment_id for item in library}
+        files.update({'f%s' % item.id: item.attachment_id for item in self._topic_files(person)
+                      if not local_pay_answer(item.answer_id.question_id)
+                      and item.answer_id.question_id.adapter_key not in _LOCAL_ANSWERS})
+        return {key: file for key, file in files.items() if file and file.name.lower().endswith('.xlsx')}
 
     @api.model
     def _departments(self, question, revision, source):

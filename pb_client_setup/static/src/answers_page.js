@@ -103,9 +103,13 @@ export function companyControl(target, view, labels, markControl) {
     const fields = new Map();
     const controls = [];
     target.classList.add("cs-company-form", "cs-time");
+    const removable = new Set(view.company_form.removable || []);
+    if (removable.size) target.append(element("p", labels.keepHelp, "cs-company-help"));
     for (const step of view.steps) {
         const {id, choices, question} = step;
-        const value = view.value[id] ?? view.initial[id] ?? "";
+        const raw = view.value[id] ?? view.initial[id] ?? "";
+        const removing = removable.has(id) && raw?.remove === true;
+        const value = removing ? "" : raw;
         const multiline = id === "place" || id === "bring";
         const node = step.control === "one" ? select(choices, value, true) :
             multiline ? element("textarea") : input({type: "text"}, value);
@@ -130,8 +134,25 @@ export function companyControl(target, view, labels, markControl) {
             node.addEventListener("input", paint);
             label.append(swatch);
         }
-        target.append(label);
-        controls.push([step, () => id === "state_id" || id === "country_id" ? Number(node.value) || false : node.value]);
+        if (removable.has(id) && step.control !== "one") {
+            const group = element("div", undefined, "cs-company-field");
+            const remove = input({type: "checkbox"}, removing);
+            remove.setAttribute("aria-label", question + " · " + labels.remove);
+            const choice = element("label", undefined, "cs-time-check");
+            choice.append(remove, labels.remove);
+            node.placeholder = labels.keepValue;
+            node.disabled = removing;
+            remove.addEventListener("input", () => { node.disabled = remove.checked; });
+            group.append(label, choice);
+            target.append(group);
+            controls.push([step, () => remove.checked ? {remove: true} : node.value]);
+        } else {
+            target.append(label);
+            controls.push([step, () => {
+                if (id === "state_id" && node.value === "remove") return {remove: true};
+                return id === "state_id" || id === "country_id" ? Number(node.value) || false : node.value;
+            }]);
+        }
     }
     const country = fields.get("country_id");
     const province = fields.get("state_id");
@@ -139,10 +160,12 @@ export function companyControl(target, view, labels, markControl) {
         function updateProvince(selected) {
             const options = view.company_form.regions[country.value] || {};
             const list = select(options, selected, true);
-            list.options[0].textContent = labels.noProvince;
+            const canRemove = removable.has("state_id");
+            list.options[0].textContent = canRemove ? labels.keepValue : labels.noProvince;
+            if (canRemove) list.append(new Option(labels.remove, "remove"));
             province.replaceChildren(...list.childNodes);
-            province.value = Object.hasOwn(options, selected) ? selected : "";
-            province.disabled = !Object.keys(options).length;
+            province.value = canRemove && selected?.remove ? "remove" : Object.hasOwn(options, selected) ? selected : "";
+            province.disabled = !canRemove && !Object.keys(options).length;
             province.parentElement.querySelector(".cs-leave-selected").textContent = province.selectedOptions[0].textContent;
             province.closest("label").hidden = province.disabled;
         }

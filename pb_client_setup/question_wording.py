@@ -24,3 +24,29 @@ def refresh_wording(database):
                        if lang in languages and question.with_context(lang=lang)[field] in versions[:-1]}
             if changes:
                 question.update_field_translations(field, changes)
+
+
+def _current_company_answer(pack, value):
+    # Compare structure only. No permissions, live settings or translated
+    # choices can turn an earlier, valid submission back into a draft.
+    if not pack or not isinstance(value, dict) or set(value) != set(pack.fields):
+        return False
+    if 'rows' not in value:
+        return True
+    rows = value['rows']
+    return isinstance(rows, list) and bool(rows) and all(
+        isinstance(row, dict) and set(row) == set(pack.columns) for row in rows)
+
+
+def reopen_legacy_company_answers(database):
+    from .models.reading import _LOCAL_COMPANY
+    answers = database['pb.cs.answer'].search([
+        ('question_id.adapter_key', 'in', _LOCAL_COMPANY), ('state', '=', 'answered')])
+    decisions = database['pb.cs.requirement'].search([
+        ('answer_id', 'in', answers.ids), ('decision', 'in', ['updated', 'pending', 'rejected'])])
+    decided = {(r.answer_id.id, r.revision) for r in decisions}
+    for answer in answers:
+        if (answer.id, answer.revision) in decided:
+            continue
+        if not _current_company_answer(answer.question_id._pack(), answer.value):
+            answer.write({'state': 'talk' if answer.file_ids or answer.clarification else 'open'})

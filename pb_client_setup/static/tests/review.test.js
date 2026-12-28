@@ -906,6 +906,64 @@ test("long lists show a count, then one full comparison, with a reason for a ski
     expect(ui.batchLabel).toBe("0 saved, 1 not saved · 1 needs your tick first.");
 });
 
+test("an unsafe country stays read-only with the company settings link", async () => {
+    const reason = "Ask your Payobook team to set the country.";
+    const link = {action: "pb_settings.action_pb_company_profile", label: "Open in settings", context: {}};
+    const ui = await openReview([draft(1, {pack: "company_details", read_only: true, blocked: reason, link,
+        before_lines: [["Country", "Not set yet"]], after_lines: [["Country", "Australia"]]})]);
+    await check();
+    expect(ui.selectable).toEqual([]);
+    expect(".cs-draft-check").toHaveText(/Ask your Payobook team to set the country/);
+    expect(".cs-draft-check button:contains('Confirm')").toHaveCount(0);
+    expect(".cs-draft-check button:contains('Open in settings')").toHaveCount(1);
+});
+
+test("group access undo needs the tick naming the person and company", async () => {
+    const message = "Undo will restore the figures Sam could see for Example office.";
+    await openReview([draft(1, {kind: "updated", pack: "people_scope", can_undo: true,
+        confirmations: [{code: "restore-scope-9", message}]})]);
+    await contains("button:contains('View saved answer')").click();
+    const undo = ".cs-draft-check button:contains('Undo this change')";
+    expect(".cs-ack").toHaveText(message);
+    expect(undo).toBeDisabled();
+    await contains(".cs-ack input").click();
+    expect(undo).toHaveAttribute("aria-disabled", "false");
+});
+
+test("optional details keep blanks, remove explicitly and reopen without showing the instruction as text", () => {
+    const target = document.createElement("div");
+    const labels = {pick: "Choose", keepValue: "Keep as it is", remove: "Remove", keepHelp: "Leave optional boxes blank."};
+    const view = {
+        steps: [
+            {id: "email", question: "Email", control: "text", choices: {}},
+            {id: "country_id", question: "Country", control: "one", choices: {1: "First"}},
+            {id: "state_id", question: "Province", control: "one", choices: {}},
+        ],
+        value: {email: {remove: true}, country_id: 1, state_id: {remove: true}}, initial: {},
+        company_form: {removable: ["email", "state_id"], regions: {}},
+    };
+    const controls = companyControl(target, view, labels, () => {});
+    const values = () => Object.fromEntries(controls.map(([step, read]) => [step.id, read()]));
+    const email = target.querySelector('[data-box="email"]');
+    const remove = target.querySelector('input[type="checkbox"]');
+    expect(values()).toEqual(view.value);
+    expect(email.value).toBe("");
+    expect(email.disabled).toBe(true);
+    expect(remove.getAttribute("aria-label")).toBe("Email · Remove");
+    remove.click();
+    expect(email.disabled).toBe(false);
+    expect(values().email).toBe("");
+    email.value = "desk@example.invalid";
+    remove.click();
+    expect(values().email).toEqual({remove: true});
+    remove.click();
+    expect(values().email).toBe("desk@example.invalid");
+    const province = target.querySelector('[data-box="state_id"]');
+    expect(province.disabled).toBe(false);
+    province.value = "";
+    expect(values().state_id).toBe(false);
+});
+
 test("changing country leaves the street in place and clears the old province", () => {
     const target = document.createElement("div");
     const view = {

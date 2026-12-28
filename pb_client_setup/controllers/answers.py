@@ -47,6 +47,8 @@ class ClientAnswers(http.Controller):
             'limitTo': request.env._('Limit to'),
             'keepLimit': request.env._('This cannot remove an existing limit.'),
             'sharedLevel': request.env._('Shared level. Its name stays the same.'),
+            'keepValue': request.env._('Keep as it is'),
+            'keepHelp': request.env._('Leave optional boxes blank to keep the current details. Select Remove to clear a box.'),
             'noProvince': request.env._('No state or province'),
             'reviewNote': request.env._('Review my note'),
             'saveNote': request.env._('Save my note'),

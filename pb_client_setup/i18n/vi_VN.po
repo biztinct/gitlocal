@@ -16227,6 +16227,7 @@ msgstr "Vui lòng trả lời lại câu hỏi này."
 #. module: pb_client_setup
 #. odoo-python
 #: code:addons/pb_client_setup/controllers/answers.py:0
+#: code:addons/pb_client_setup/models/company_packs.py:0
 msgid "Remove"
 msgstr "Xóa"
 
@@ -24932,12 +24933,6 @@ msgid "%(code)s — %(n)s contracts will be linked to this cost centre."
 msgstr "%(code)s — %(n)s hợp đồng sẽ được liên kết với trung tâm chi phí này."
 
 #. module: pb_client_setup
-#. odoo-python
-#: code:addons/pb_client_setup/models/people_packs.py:0
-msgid "%(name)s will see fewer figures."
-msgstr "%(name)s sẽ xem được ít số liệu hơn."
-
-#. module: pb_client_setup
 #: model:pb.cs.question,example:pb_client_setup.q_co_09
 msgid "A finance manager can see figures for this company only."
 msgstr "Trưởng phòng tài chính chỉ xem số liệu của công ty này."
@@ -25705,3 +25700,85 @@ msgstr "Được xem số liệu nào?"
 #: code:addons/pb_client_setup/models/company_packs.py:0
 msgid "Your Payobook team will set this for you."
 msgstr "Đội ngũ Payobook sẽ thiết lập mục này cho bạn."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/company_packs.py:0
+msgid "Ask your Payobook team to set the country."
+msgstr "Nhờ nhóm Payobook của bạn đặt quốc gia."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/company_packs.py:0
+msgid "Choose a state or province in the new country, or select Remove."
+msgstr "Chọn tiểu bang hoặc tỉnh ở quốc gia mới hoặc chọn Xóa."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/company_packs.py:0
+#: code:addons/pb_client_setup/controllers/answers.py:0
+msgid "Keep as it is"
+msgstr "Giữ nguyên"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/company_packs.py:0
+msgid ""
+"This company shares its contact details with %(company)s. Ask your Payobook "
+"team to separate them first."
+msgstr ""
+"Công ty này dùng chung thông tin liên hệ với %(company)s. Hãy nhờ nhóm "
+"Payobook của bạn tách thông tin trước."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/people_packs.py:0
+msgid "%(name)s will no longer see figures for %(companies)s."
+msgstr "%(name)s sẽ không còn xem được số liệu của %(companies)s."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/people_packs.py:0
+msgid "Access limited for %(name)s in %(companies)s."
+msgstr "Đã giới hạn quyền xem của %(name)s tại %(companies)s."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/people_packs.py:0
+msgid ""
+"Ask an administrator who manages all the companies affected to change what "
+"%(name)s can see."
+msgstr ""
+"Nhờ quản trị viên phụ trách tất cả các công ty bị ảnh hưởng thay đổi những "
+"gì %(name)s có thể xem."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/people_packs.py:0
+msgid "Previous access restored for %(name)s in %(companies)s."
+msgstr "Đã khôi phục quyền xem trước đây của %(name)s tại %(companies)s."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/people_packs.py:0
+msgid "This will limit the figures %(name)s can see for %(companies)s."
+msgstr ""
+"Thay đổi này sẽ giới hạn số liệu mà %(name)s có thể xem của %(companies)s."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/people_packs.py:0
+msgid "Undo will restore the figures %(name)s could see for %(companies)s."
+msgstr ""
+"Nếu hoàn tác, %(name)s sẽ xem lại được các số liệu trước đây của "
+"%(companies)s."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/controllers/answers.py:0
+msgid ""
+"Leave optional boxes blank to keep the current details. Select Remove to "
+"clear a box."
+msgstr ""
+"Để trống các ô không bắt buộc để giữ nguyên thông tin hiện tại. Chọn Xóa để "
+"xóa nội dung một ô."

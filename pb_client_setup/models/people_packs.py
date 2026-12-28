@@ -69,7 +69,7 @@ class PeopleTable(LocalAnswer, TimeAnswer, TimeChecks, Pack):
         reason = self.blocked(self.env.company)
         if reason:
             raise UserError(reason)
-        options = self.choices(self.env.company)
+        options = self._validation_choices(self.env.company)
         result = []
         for index, raw in enumerate(rows):
             try:
@@ -80,6 +80,9 @@ class PeopleTable(LocalAnswer, TimeAnswer, TimeChecks, Pack):
                 raise _row_error(index, getattr(exc, 'column', self.columns[0]), exc) from None
             result.append(row)
         return dict(rows=result)
+
+    def _validation_choices(self, company):
+        return self.choices(company)
 
     def _refuse(self, column, message):
         error = UserError(message)
@@ -147,6 +150,13 @@ class JobLevels(PeopleTable):
     name = 'job_levels'
     columns = ('job', 'level')
 
+    def _records(self, model, company, **kwargs):
+        # Search, compare and snapshot the stored source, including relations.
+        return super()._records(model, company, **kwargs).with_context(lang='en_US')
+
+    def service(self, company):
+        return super().service(company).with_context(lang='en_US')
+
     def choices(self, company):
         if self.model not in self.env:
             return {}
@@ -154,16 +164,34 @@ class JobLevels(PeopleTable):
         return dict(jobs=self._records('hr.job', company).mapped('name'),
                     levels=[dict(name=level.name, fixed=not level.company_id) for level in levels])
 
+    def _validation_choices(self, company):
+        # A typed translation must refer to the same record as a picker choice.
+        # Read whole recordsets per language, never one query per table cell.
+        options = {}
+        languages = {'en_US', *dict(self.env['res.lang'].get_installed())}
+        for key, records in [('job', self._records('hr.job', company, archived=True)),
+                             ('level', self._records('pb.job.level', company, shared=True))]:
+            aliases = options[key] = {}
+            for language in languages:
+                for record, translated in zip(records, records.with_context(lang=language)):
+                    aliases.setdefault(_normal(translated.name), set()).add(record.name)
+        return options
+
+    def _source(self, options, key, text):
+        names = options[key].get(_normal(text), {text})
+        if len(names) != 1:
+            self._refuse(key, _('More than one entry matches %(name)s. Check it in Job structure.', name=text))
+        return next(iter(names))
+
     def _clean(self, raw, options, result):
-        job = self._text_cell(raw, 'job', _('Job title'), 128)
-        level = self._text_cell(raw, 'level', _('Level'))
+        job = self._source(options, 'job', self._text_cell(raw, 'job', _('Job title'), 128))
+        level = self._source(options, 'level', self._text_cell(raw, 'level', _('Level')))
         if any(_normal(r['job']) == _normal(job) for r in result):
             self._refuse('job', _('List each job once.'))
         for prior in result:
             if _normal(prior['level']) == _normal(level):
                 level = prior['level']
-        return dict(job=next((j for j in options['jobs'] if _normal(j) == _normal(job)), job),
-                    level=next((v['name'] for v in options['levels'] if _normal(v['name']) == _normal(level)), level))
+        return dict(job=job, level=level)
 
     def _level(self, company, name):
         return _one(self._records('pb.job.level', company, shared=True), 'name', name)
@@ -339,6 +367,14 @@ class PeopleScope(PeopleTable):
     ref = 'group'
     columns = ('person', 'kind', 'ref')
 
+    def service(self, company):
+        # Visibility is a tracked setting. Keep the change history, without
+        # subscribing the administrator or notifying new followers.
+        return self.env[self.model].with_context({
+            'allowed_company_ids': company.ids, 'active_test': True, 'lang': self.env.lang,
+            'tz': self.env.user.tz or 'UTC', 'mail_create_nosubscribe': True,
+            'mail_auto_subscribe_no_notify': True})
+
     @property
     def label(self):
         return _('Group › Who sees what')
@@ -436,25 +472,131 @@ class PeopleScope(PeopleTable):
         return all(c == company if old['kind'] == 'company' else c.country_id == company.country_id
                    for c in companies if c.id in prior['entitled'])
 
+    def _visible_after(self, row, prior):
+        # Mirror the company intersection in visibility.scope_for. A division
+        # also narrows departments inside each company that stays visible.
+        entitled = set(prior['entitled'])
+        if row['kind'] == 'company':
+            return entitled & {row['ref']}
+        if row['kind'] == 'country':
+            companies = self.env['res.company'].sudo().browse(sorted(entitled)).exists()
+            country = self.env['res.country'].sudo().browse(row['ref'])
+            return {c.id for c in companies if c.country_id == country
+                    or (country.code and c.country_id.code == country.code)}
+        if row['kind'] == 'division':
+            links = self.env['pb.division.link'].sudo().search([('division_id', '=', row['ref'])])
+            return entitled & set(links.company_id.ids)
+        return entitled
+
+    def _affected(self, company, row, prior, visible):
+        if row == prior['value']:
+            return set()
+        affected = set(prior['visible']) ^ visible
+        if row['kind'] == 'division':
+            affected |= visible
+        # A new limit can cover the same companies today. The scope itself
+        # still changes and requires an acknowledgement.
+        return affected or {company.id}
+
+    def _permission_issue(self, company, person, affected):
+        if not affected:
+            return False
+        actor = self.env.user
+        allowed = set(actor.sudo().company_ids.ids)
+        scope = self.env['pb.group.visibility'].sudo().scope_for(actor)
+        if scope['restricted']:
+            allowed.intersection_update(scope['company_ids'])
+        affected = affected | {company.id}
+        if affected <= allowed and not scope['division_ids']:
+            # The review request pins writes to the current company. Check
+            # rights for the other affected companies as the same user.
+            records = self.env['res.company'].with_context(
+                allowed_company_ids=sorted(affected)).browse(sorted(affected))
+            if self.can_open(company) and records.has_access('write'):
+                return False
+        return _('Ask an administrator who manages all the companies affected to change what %(name)s can see.',
+                 name=approval_name(self.env, company, person))
+
     def blocked(self, company, payload=None):
         reason = super().blocked(company, payload)
         if reason or not payload:
             return reason
         for row, prior in zip(payload['rows'], self.hidden(company, payload)):
-            if not prior['eligible'] or not self._narrower(company, row, prior):
+            visible = self._visible_after(row, prior)
+            if (not prior['eligible'] or not self._narrower(company, row, prior)
+                    or visible - set(prior['visible'])):
                 return _('This would give %(name)s more access. Keep their current limit.',
                          name=approval_name(self.env, company, row['person']))
+            issue = self._permission_issue(company, row['person'], self._affected(company, row, prior, visible))
+            if issue:
+                return issue
         return False
 
+    def _warnings(self, company, changes, undo=False):
+        warnings = []
+        for row, prior, visible in changes:
+            affected = self._affected(company, row, prior, visible)
+            if not affected:
+                continue
+            issue = self._permission_issue(company, row['person'], affected)
+            if issue:
+                raise UserError(issue)
+            companies = ', '.join(self.env['res.company'].sudo().browse(sorted(affected)).mapped('name'))
+            name = approval_name(self.env, company, row['person'])
+            if undo:
+                message = _('Undo will restore the figures %(name)s could see for %(companies)s.',
+                            name=name, companies=companies)
+            elif affected.isdisjoint(visible):
+                message = _('%(name)s will no longer see figures for %(companies)s.', name=name, companies=companies)
+            else:
+                message = _('This will limit the figures %(name)s can see for %(companies)s.',
+                            name=name, companies=companies)
+            warnings.append(dict(code=('restore-scope-' if undo else 'scope-') + str(row['person']), message=message))
+        return warnings
+
     def confirmation(self, payload, company):
-        return [dict(code='scope-%s' % row['person'],
-                     message=_('%(name)s will see fewer figures.', name=approval_name(self.env, company, row['person'])))
-                for row, prior in zip(payload['rows'], self.hidden(company, payload)) if row != prior['value']]
+        return self._warnings(company, ((row, prior, self._visible_after(row, prior))
+                                       for row, prior in zip(payload['rows'], self.hidden(company, payload))))
+
+    def _undo_changes(self, snapshot):
+        for prior, saved in zip(snapshot['hidden'], snapshot['saved_hidden']):
+            yield saved['value'], prior, set(saved['visible'])
+
+    def undo_issue(self, company, snapshot):
+        if not snapshot.get('saved_hidden'):
+            return False
+        for row, prior, visible in self._undo_changes(snapshot):
+            issue = self._permission_issue(company, row['person'], self._affected(company, row, prior, visible))
+            if issue:
+                return issue
+        return False
+
+    def undo_confirmation(self, snapshot, company):
+        return self._warnings(company, self._undo_changes(snapshot), undo=True)
+
+    def history(self, snapshot, company, undo=False):
+        # The original limit may have been absent. Removing a new limit also
+        # removes its discussion, so retain the names in the settings history.
+        lines = []
+        for row, prior, visible in self._undo_changes(snapshot):
+            affected = self._affected(company, row, prior, visible)
+            if affected:
+                names = ', '.join(self.env['res.company'].sudo().browse(sorted(affected)).mapped('name'))
+                person = approval_name(self.env, company, row['person'])
+                lines.append(_('Previous access restored for %(name)s in %(companies)s.', name=person, companies=names)
+                             if undo else _('Access limited for %(name)s in %(companies)s.', name=person, companies=names))
+        return '\n'.join(lines)
 
     def _put(self, service, row, state):
+        company = service.env.company
+        visible = self._visible_after(row, state)
+        issue = self._permission_issue(company, row['person'], self._affected(company, row, state, visible))
+        if issue:
+            raise UserError(issue)
         service.set_visibility(row['person'], row['kind'], row['ref'], state['note'])
-        actual = self._lookup(service.env.company, row)
-        if set(actual['visible']) - set(state['visible']):
+        actual = self._lookup(company, row)
+        if (set(actual['visible']) != visible or visible - set(state['visible'])
+                or actual['entitled'] != state['entitled'] or not actual['eligible']):
             raise UserError(_('The saved rows did not match. Nothing was changed.'))
 
     def _restore(self, service, old, now):

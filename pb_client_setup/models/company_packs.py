@@ -6,7 +6,7 @@ from odoo.exceptions import UserError
 from odoo.addons.pb_settings.models.pb_company_profile import _MAX_TEXT, _MAX_URL, _MAX_LOGO_B64
 from odoo.addons.pb_settings.models.native_sections import _HEX
 
-from .packs import _integer, _keys, _step
+from .packs import _integer, _keys, _step, _text
 from .roster_packs import _revision
 from .time_packs import CompanyValues, _box_error
 
@@ -73,9 +73,14 @@ class LocalValues(LocalAnswer, CompanyValues):
     def client_form(self):
         return dict()
 
+    def _remove(self, key, item):
+        return False
+
     def draft(self, value):
         value = super().draft(value)
         for key, item in value.items():
+            if self._remove(key, item):
+                continue
             if (not isinstance(item, str) and not (key in ('state_id', 'country_id') and type(item) in (bool, int))
                     or isinstance(item, str) and ('\x00' in item or len(item) > 12000)):
                 raise _box_error(key, _('Check the answer and try again.'))
@@ -109,6 +114,9 @@ class LocalValues(LocalAnswer, CompanyValues):
         for key, spec in specs.items():
             if key in payload:
                 value = payload[key]
+                if self._remove(key, value):
+                    lines.append((spec['label'], _('Remove')))
+                    continue
                 text = spec.get('choices', {}).get(value) if spec['type'] == 'one' else value
                 if key == 'logo_use' and value == 'keep':
                     text = _('Keep the current logo')
@@ -131,6 +139,85 @@ class CompanyDetails(LocalValues):
     model = 'pb.company.profile'
     action = 'pb_settings.action_pb_company_profile'
     ref = 'company'
+    optional = ('vat', 'company_registry', 'street2', 'city', 'zip', 'state_id', 'phone', 'email', 'website')
+
+    def _remove(self, key, item):
+        return key in self.optional and isinstance(item, dict) and set(item) == {'remove'} and item['remove'] is True
+
+    def review_payload(self, company, value, reviewed=None):
+        # Keep the instruction on the answer. Only the administrator resolves
+        # blank fields against today's profile, so drafts never copy old data.
+        proposed = self.clean(value)
+        before = self.current(company)
+        if before is None:
+            return proposed
+        for key in proposed.keys() & set(self.optional):
+            if self._remove(key, proposed[key]):
+                proposed[key] = False if key == 'state_id' else ''
+            elif not proposed[key]:
+                proposed[key] = before[key]
+        return proposed
+
+    def _clean_for_save(self, payload):
+        return self.review_payload(self.env.company, payload)
+
+    def client_lines(self, payload, company, added=None):
+        lines = self.lines(payload, company)
+        return [(label, _('Keep as it is') if key in self.optional and not payload[key] else text)
+                for key, (label, text) in zip((k for k in self.fields if k in payload), lines)]
+
+    def client_partial_lines(self, payload):
+        return self.client_lines(payload, self.env.company) or super().client_partial_lines(payload)
+
+    def preview(self, payload):
+        try:
+            return _text(self.client_lines(self.from_answer(payload), self.env.company))
+        except UserError:
+            return super().preview(payload)
+
+    def compare(self, company, payload):
+        info = super().compare(company, payload)
+        if info['before']:
+            info['after_lines'] = [
+                (label, _('Remove') if key in self.optional and info['before'][key] and not payload[key] else text)
+                for key, (label, text) in zip(self.fields, info['after_lines'])]
+        return info
+
+    def _country_ready(self, company, country_id):
+        if country_id == company.country_id.id:
+            return True
+        if not company.country_id or not country_id or 'account.chart.template' not in self.env:
+            return False
+        # Use the actual auto-install dependency check on an in-memory record.
+        # Never create a company, load a chart or invoke an installation hook.
+        country = self.env['res.country'].sudo().browse(country_id).exists()
+        if not country:
+            return False
+        probe = self.env['res.company'].sudo().new({'country_id': country.id})
+        if probe.country_id != country or probe.uninstalled_l10n_module_ids:
+            return False
+        charts = self.env['account.chart.template'].sudo()
+        mapping = charts._get_chart_template_mapping()
+        if not mapping:
+            return False
+        guessed = charts._guess_chart_template(country)
+        if mapping.get(guessed, {}).get('country_id') != country.id:
+            # A generic fallback or incomplete mapping cannot prove readiness.
+            return False
+        codes = {guessed}
+        if company.sudo().parent_id.chart_template:
+            codes.add(company.sudo().parent_id.chart_template)
+        for code in codes:
+            template = mapping.get(code, {})
+            if not template.get('installed') or not template.get('module'):
+                return False
+            if not self.env['ir.module.module'].sudo().search_count([
+                    ('name', '=', template['module']), ('state', '=', 'installed')]):
+                return False
+        return True
+
+    def save_access(self, company, payload, undo=False):
+        return self.review_access(company) or self.blocked(company, payload)
 
     @property
     def label(self):
@@ -156,9 +243,19 @@ class CompanyDetails(LocalValues):
             return reason
         if self.env.user.company_id != company:
             return _('Ask an administrator whose main company is this one to update its details.')
+        shared = self._shared_contact(company)
+        if shared:
+            return _('This company shares its contact details with %(company)s. Ask your Payobook team to separate them first.',
+                     company=shared.name)
+        if self.key == 'CO-02' and payload and not self._country_ready(company, payload.get('country_id')):
+            return _('Ask your Payobook team to set the country.')
         if self.key == 'CO-04' and len(self._logo(company)) > _MAX_LOGO_B64:
             return _('Change the logo in Settings › Your company.')
         return False
+
+    def _shared_contact(self, company):
+        return self.env['res.company'].sudo().with_context(active_test=False).search([
+            ('id', '!=', company._origin.id), ('partner_id', '=', company.partner_id.id)], limit=1)
 
     def _labels(self, company):
         return dict(name=_('Legal company name'), vat=company.country_id.vat_label or _('Tax number'),
@@ -188,14 +285,15 @@ class CompanyDetails(LocalValues):
         return result
 
     def client_form(self):
+        form = dict(removable=[key for key in self.fields if key in self.optional])
         if self.key != 'CO-02':
-            return {}
+            return form
         # Change country in place. A slow draft save must not replace the
         # province the client has just picked or move keyboard focus.
         regions = {}
         for state in self.env['res.country.state'].search([], order='name'):
             regions.setdefault(state.country_id.id, {})[state.id] = state.name
-        return dict(regions=regions)
+        return dict(form, regions=regions)
 
     def steps(self, payload):
         if self.key != 'CO-02':
@@ -210,12 +308,16 @@ class CompanyDetails(LocalValues):
     def _field(self, key, value, payload):
         company = self.env.company
         label = self._labels(company)[key]
+        if self._remove(key, value):
+            return {'remove': True}
         if key == 'logo_use':
             if isinstance(value, str) and value in self.choices(company)[key]['choices']:
                 return value
             raise UserError(_('Change the logo in Settings › Your company.'))
         if key in ('country_id', 'state_id'):
             if key == 'state_id' and (value is False or value == ''):
+                if company.state_id and str(company.state_id.country_id.id) != str(payload.get('country_id')):
+                    raise UserError(_('Choose a state or province in the new country, or select Remove.'))
                 return False
             message = _('Choose %(label)s from the list.', label=label)
             ident = _integer(value, message)
@@ -252,13 +354,20 @@ class CompanyDetails(LocalValues):
         return {key: values[key] for key in self.fields}
 
     def _write(self, service, value):
+        reason = self.blocked(service.env.company, value)
+        if reason:
+            raise UserError(reason)
         if self.key == 'CO-04':
             if value['logo_use'] != 'none':
                 raise UserError(_('Change the logo in Settings › Your company.'))
-            value = {'logo': False}
-        service.save(value)
+            return service.save({'logo': False})
+        current = self._read(service)
+        service.save({key: item for key, item in value.items() if current[key] != item})
 
     def restore(self, company, before, saved, records, hidden):
+        reason = self.save_access(company, before, undo=True)
+        if reason:
+            raise UserError(reason)
         if self.key == 'CO-04':
             self._check_confirmations(before)
             self.service(company).save({'logo': hidden['previous']})

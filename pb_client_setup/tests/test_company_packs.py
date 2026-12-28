@@ -45,12 +45,17 @@ class TestCompanyPacks(TransactionCase):
         review = (self.service if service is None else service).review_settings()
         return next(r for r in review['rows'] if r['id'] == answer.id)
 
+    def other_values(self):
+        names = ('name', 'vat', 'company_registry', 'street', 'street2', 'city', 'zip', 'country_id',
+                 'state_id', 'phone', 'email', 'website', 'logo', 'pb_joining_day_place', 'pb_joining_day_bring')
+        return self.other.with_context(bin_size=False).read([k for k in names if k in self.other._fields])[0]
+
     def round_trip(self, pack, raw, ticks=(), repeat=True):
-        value = pack.clean(raw)
+        value = pack.review_payload(self.company, raw)
         before = pack.current(self.company, value)
         hidden = pack.hidden(self.company, value)
         mail = self.env['mail.mail'].sudo().search([]).ids
-        other = self.other.write_date
+        other = self.other_values()
         answer = self.confirm(pack, raw)
         self.assertEqual(pack.current(self.company, value), before)
         row = self.row(answer)
@@ -68,6 +73,7 @@ class TestCompanyPacks(TransactionCase):
         self.assertEqual(pack.current(self.company, value), before)
         self.assertEqual(pack.hidden(self.company, value), hidden)
         saved = self.change(answer)
+        self.assertEqual(self.other_values(), other)
         self.assertTrue(saved['can_undo'], saved)
         self.assertEqual(pack.current(self.company, value), value)
         self.assertEqual(saved['read_back'], pack.lines(value, self.company))
@@ -75,12 +81,13 @@ class TestCompanyPacks(TransactionCase):
             with self.assertRaises(UserError):
                 self.change(answer, 'undo', omit=tick['code'])
         self.assertEqual(self.change(answer, 'undo')['kind'], 'draft')
+        self.assertEqual(self.other_values(), other)
         self.assertEqual(pack.current(self.company, value), before)
         self.assertEqual(pack.hidden(self.company, value), hidden)
         if repeat:
             self.assertTrue(self.change(answer)['can_undo'])
             self.assertTrue(pack.compare(self.company, value)['already'])
-        self.assertEqual(self.other.write_date, other)
+        self.assertEqual(self.other_values(), other)
         self.assertEqual(self.env['mail.mail'].sudo().search([]).ids, mail)
         return answer
 
@@ -120,7 +127,88 @@ class TestCompanyPacks(TransactionCase):
         self.assertTrue(wrong.blocked(self.other))
         with self.assertRaises(UserError):
             wrong.apply(value, self.other)
-        self.round_trip(address, value, ['documents', 'country'])
+        self.assertEqual([w['code'] for w in address.confirmation(value, self.company)], ['documents', 'country'])
+        self.company.country_id = country
+        self.round_trip(address, value, ['documents'])
+
+    def test_country_guard_stops_before_company_write_or_install(self):
+        pack = self.pack('co_02')
+        country = self.env.ref('base.au')
+        self.company.country_id = False
+        value = dict(street='1 Example Street', street2='', city='', zip='', state_id=False, country_id=country.id)
+        modules = type(self.env['ir.module.module'])
+        with (patch.object(modules, 'button_install') as install,
+              patch.object(modules, 'button_immediate_install') as immediate,
+              patch.object(type(self.company), 'install_l10n_modules') as hook,
+              patch.object(type(self.env[pack.model]), 'save') as write):
+            answer = self.confirm(pack, value)
+            row = self.row(answer)
+            self.assertEqual(row['blocked'], 'Ask your Payobook team to set the country.')
+            self.assertTrue(row['read_only'] and row['link']['action'])
+            self.assertFalse(row.get('confirmations'))
+            with self.assertRaises(UserError):
+                self.change(answer)
+            result = self.service.change_review(self.service.review_settings()['token'], 'update', value=[answer.id])
+            self.assertEqual(result['batch_summary'], dict(saved=0, not_saved=1))
+            with self.assertRaisesRegex(UserError, 'set the country'):
+                pack.apply(value, self.company)
+            self.assertFalse(self.company.country_id)
+            self.company.partner_id.country_id = self.env.ref('base.nz')
+            self.assertTrue(pack.save_access(self.company, dict(value, country_id=False), undo=True))
+            charts = type(self.env['account.chart.template'])
+            template = dict(country_id=country.id, installed=False, module='l10n_au')
+            with (patch.object(charts, '_get_chart_template_mapping', return_value={'au': template}),
+                  patch.object(charts, '_guess_chart_template', return_value='au')):
+                self.assertIn('set the country', self.row(answer)['blocked'])
+                with self.assertRaisesRegex(UserError, 'set the country'):
+                    pack.apply(value, self.company)
+            write.assert_not_called()
+            hook.assert_not_called()
+            install.assert_not_called()
+            immediate.assert_not_called()
+
+    def test_shared_contact_stops_confirm_and_undo(self):
+        pack = self.pack('co_03')
+        value = dict(phone='123', email='desk@example.invalid', website='')
+        answer = self.confirm(pack, value)
+        # The unique company name prevents creating this legacy condition by
+        # assigning the same contact to two new companies.
+        probe = self.company.new({'partner_id': self.other.partner_id.id}, origin=self.company)
+        self.assertEqual(pack._shared_contact(probe), self.other)
+        with patch.object(type(pack), '_shared_contact', return_value=self.other):
+            row = self.row(answer)
+            self.assertIn(self.other.name, row['blocked'])
+            self.assertTrue(row['read_only'])
+            with self.assertRaises(UserError):
+                self.change(answer)
+        self.assertTrue(self.change(answer)['can_undo'])
+        with patch.object(type(pack), '_shared_contact', return_value=self.other):
+            self.assertFalse(self.row(answer)['can_undo'])
+            with self.assertRaises(UserError):
+                self.change(answer, 'undo')
+        self.assertEqual(pack.current(self.company), value)
+
+    def test_keep_and_remove_are_separate_instructions(self):
+        contact = self.pack('co_03')
+        self.company.write(dict(phone='555', email='desk@example.invalid', website='https://example.invalid'))
+        before = contact.current(self.company)
+        value = dict(phone='  ', email={'remove': True}, website='')
+        for invalid in ({'remove': 1}, {'remove': False}, {'remove': True, 'text': 'bad'}):
+            with self.assertRaises(UserError):
+                contact.draft(dict(value, phone=invalid))
+        answer = self.confirm(contact, value)
+        self.assertIn('Remove', dict(self.row(answer)['after_lines']).values())
+        self.assertEqual(contact.current(self.company), before)
+        self.assertTrue(self.change(answer)['can_undo'])
+        self.assertEqual(contact.current(self.company), dict(before, email=''))
+        self.change(answer, 'undo')
+        self.assertEqual(contact.current(self.company), before)
+        details = self.pack('co_01')
+        self.company.with_context(no_vat_validation=True).write(dict(vat='12345678', company_registry='AB-12'))
+        name = dict(name='Example workplace', vat='', company_registry='')
+        self.round_trip(details, name, ['documents'])
+        self.assertEqual(self.company.vat, '12345678')
+        self.assertEqual(self.company.company_registry, 'AB-12')
 
     def test_logo_has_no_upload_path(self):
         from odoo.addons.pb_settings.tests.test_company_profile import _PNG
@@ -215,6 +303,30 @@ class TestCompanyPacks(TransactionCase):
         with self.assertRaises(UserError):
             pack.clean(value)
 
+    def test_job_and_level_use_source_names_across_languages(self):
+        pack = self.pack('pe_03')
+        self.env['res.lang']._activate_lang('vi_VN')
+        job = self.env['hr.job'].with_context(lang='en_US').create(dict(name='Pack goods', company_id=self.company.id))
+        level = self.env['pb.job.level'].with_context(lang='en_US').create(dict(name='Starter', company_id=self.company.id))
+        job.update_field_translations('name', {'vi_VN': 'Đóng gói'})
+        level.update_field_translations('name', {'vi_VN': 'Mới bắt đầu'})
+        existing = {model: pack._records(model, self.company, archived=True).ids for model in ('hr.job', 'pb.job.level')}
+        original = self.service
+        self.service = original.with_context(lang='vi_VN')
+        localized = self.pack('pe_03')
+        value = dict(rows=[dict(job='Đóng gói', level='Mới bắt đầu')])
+        self.assertEqual(localized.clean(value)['rows'], [dict(job='Pack goods', level='Starter')])
+        answer = self.confirm(localized, value)
+        self.assertTrue(self.change(answer)['can_undo'])
+        self.assertEqual(job.pb_level_id, level)
+        self.service = original
+        self.assertTrue(self.row(answer)['can_undo'])
+        self.change(answer, 'undo')
+        self.assertFalse(job.pb_level_id)
+        for model, ids in existing.items():
+            self.assertCountEqual(pack._records(model, self.company, archived=True).ids, ids)
+        self.assertEqual(job.with_context(lang='vi_VN').name, 'Đóng gói')
+
     def test_team_cost_centres(self):
         pack = self.pack('pe_04')
         team, other = self.env['hr.department'].create([
@@ -259,6 +371,43 @@ class TestCompanyPacks(TransactionCase):
             pack.apply(all_figures, self.company)
         self.assertEqual(self.env['pb.group.visibility'].scope_for(person)['company_ids'], self.company.ids)
 
+    def test_access_requires_every_affected_company_and_two_named_ticks(self):
+        pack = self.pack('co_09')
+        person = self.staff('Example reader', 'shared-reader', both=True)
+        admin = self.staff('Local administrator', 'local-admin', ['base.group_system'])
+        limited = self.service.with_user(admin).with_context(allowed_company_ids=self.company.ids)
+        answer = self.confirm(pack, dict(rows=[dict(person=person.id, kind='company', ref=self.company.id)]))
+        row = self.row(answer, limited)
+        self.assertTrue(row['read_only'])
+        self.assertIn('all the companies', row['blocked'])
+        self.assertFalse(row.get('confirmations'))
+        with self.assertRaises(UserError):
+            limited.change_review(limited.review_settings()['token'], 'apply', answer.id, {'confirm': ['scope-%s' % person.id]})
+        result = limited.change_review(limited.review_settings()['token'], 'update', value=[answer.id])
+        self.assertEqual(result['batch_summary'], dict(saved=0, not_saved=1))
+        self.assertFalse(pack.service(self.company).env.context.get('tracking_disable'))
+        warning = self.row(answer)['confirmations'][0]
+        saved = self.change(answer)
+        undo = saved['confirmations'][0]
+        self.assertNotEqual(warning['code'], undo['code'])
+        for tick in (warning, undo):
+            self.assertIn(person.name, tick['message'])
+            self.assertIn(self.other.name, tick['message'])
+        self.assertFalse(self.row(answer, limited)['can_undo'])
+        with self.assertRaises(UserError):
+            limited.change_review(limited.review_settings()['token'], 'undo', answer.id, {'confirm': [undo['code']]})
+        with self.assertRaises(UserError):
+            self.change(answer, 'undo', omit=undo['code'])
+        self.assertEqual(self.env['pb.group.visibility'].scope_for(person)['company_ids'], self.company.ids)
+        self.change(answer, 'undo')
+        self.assertCountEqual(self.env['pb.group.visibility'].scope_for(person)['company_ids'], person.company_ids.ids)
+        requirement = self.env['pb.cs.requirement'].search([('answer_id', '=', answer.id)])
+        history = self.env['pb.settings.source'].search([('requirement_id', 'in', requirement.ids)])
+        self.assertCountEqual(history.mapped('origin'), ['form', 'manual'])
+        for entry in history:
+            self.assertIn(person.name, entry.sentence)
+            self.assertIn(self.other.name, entry.sentence)
+
     def test_missing_apps_and_no_change(self):
         for key in ('co_01', 'co_02', 'co_03', 'co_04', 'co_05', 'co_09', 'pe_03', 'pe_04', 'pe_15'):
             pack = self.service.env.ref('pb_client_setup.q_' + key)._pack()
@@ -301,6 +450,15 @@ class TestCompanyPacks(TransactionCase):
         self.assertFalse(pack.read_answer(earlier))
         answer = self.env['pb.cs.answer'].create(dict(plan_id=self.plan.id, question_id=pack.question.id,
                                                        state='answered', value=earlier))
+        contact = self.pack('co_03')
+        legacy = {'rows': [{'1': 'Earlier contact'}]}
+        old = self.env['pb.cs.answer'].create(dict(plan_id=self.plan.id, question_id=contact.question.id,
+                                                   state='answered', value=legacy))
+        current = self.confirm(self.pack('co_02'), dict(street='Example lane', street2='', city='', zip='',
+                                                      country_id=self.env.ref('base.au').id, state_id=False))
+        decided = self.env['pb.cs.answer'].create(dict(plan_id=self.plan.id, question_id=self.pack('co_04').question.id,
+                                                       state='answered', value={'words': 'Earlier decision'}))
+        self.env['pb.cs.requirement'].create(dict(answer_id=decided.id, revision=decided.revision, decision='rejected'))
         stock = stock_wording()['q_co_05']
         question = self.env.ref('pb_client_setup.q_co_05')
         for lang in ('vi_VN', 'id_ID'):
@@ -316,6 +474,10 @@ class TestCompanyPacks(TransactionCase):
             migration.migrate(self.env.cr, '19.0.15.2.8')
             self.assertEqual(answer.state, 'open')
             self.assertEqual(answer.value, earlier)
+            self.assertEqual(old.state, 'open')
+            self.assertEqual(old.value, legacy)
+            self.assertEqual(current.state, 'answered')
+            self.assertEqual(decided.state, 'answered')
             for lang in ('vi_VN', 'id_ID'):
                 for field, translations in stock.items():
                     expected = 'Local wording' if field == 'detail' else translations[lang][-1]

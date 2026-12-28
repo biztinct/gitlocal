@@ -1057,6 +1057,25 @@ class TestGuidedClient(HttpCase):
             self.assertEqual(self.change('pack_keep')['value'], values)
         self.assertEqual((company.name, company.street, company.email, company.logo), initial)
 
+    def test_company_client_keeps_blank_and_reopens_remove(self):
+        self.q = self.env.ref('pb_client_setup.q_co_03')
+        company = self.plan.company_id
+        before = (company.email, company.phone, company.website)
+        view = self.open_question()
+        self.assertCountEqual(view['company_form']['removable'], ['phone', 'email', 'website'])
+        values = dict(phone='', email={'remove': True}, website='')
+        self.change('pack_edit_many', changes=values)
+        self.assertEqual(self.reopen()['value'], values)
+        self.assertTrue(self.change('pack_submit_many', changes=values)['complete'])
+        self.assertTrue(self.change('pack_confirm')['confirmed'])
+        saved = self.reopen()
+        self.assertEqual(saved['value'], values)
+        self.assertCountEqual([line[1] for line in saved['lines']], ['Keep as it is', 'Remove', 'Keep as it is'])
+        self.change('pack_change')
+        self.change('pack_edit_many', changes=dict(values, email=''))
+        self.assertEqual(self.change('pack_keep')['value'], values)
+        self.assertEqual((company.email, company.phone, company.website), before)
+
     def test_company_client_names_the_bad_field(self):
         self.q = self.env.ref('pb_client_setup.q_co_03')
         self.open_question()

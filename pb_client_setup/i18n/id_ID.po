@@ -16466,6 +16466,7 @@ msgstr "Silakan jawab ulang pertanyaan ini."
 #. module: pb_client_setup
 #. odoo-python
 #: code:addons/pb_client_setup/controllers/answers.py:0
+#: code:addons/pb_client_setup/models/company_packs.py:0
 msgid "Remove"
 msgstr "Hapus"
 
@@ -25268,12 +25269,6 @@ msgid "%(code)s — %(n)s contracts will be linked to this cost centre."
 msgstr "%(code)s — %(n)s kontrak akan terhubung ke pusat biaya ini."
 
 #. module: pb_client_setup
-#. odoo-python
-#: code:addons/pb_client_setup/models/people_packs.py:0
-msgid "%(name)s will see fewer figures."
-msgstr "%(name)s akan melihat lebih sedikit data."
-
-#. module: pb_client_setup
 #: model:pb.cs.question,example:pb_client_setup.q_co_09
 msgid "A finance manager can see figures for this company only."
 msgstr "Manajer keuangan hanya dapat melihat angka perusahaan ini."
@@ -26052,3 +26047,86 @@ msgstr "Angka apa yang boleh dilihat?"
 #: code:addons/pb_client_setup/models/company_packs.py:0
 msgid "Your Payobook team will set this for you."
 msgstr "Tim Payobook akan mengatur ini untuk Anda."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/company_packs.py:0
+msgid "Ask your Payobook team to set the country."
+msgstr "Minta tim Payobook Anda mengatur negara."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/company_packs.py:0
+msgid "Choose a state or province in the new country, or select Remove."
+msgstr "Pilih negara bagian atau provinsi di negara baru, atau pilih Hapus."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/company_packs.py:0
+#: code:addons/pb_client_setup/controllers/answers.py:0
+msgid "Keep as it is"
+msgstr "Biarkan seperti sekarang"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/company_packs.py:0
+msgid ""
+"This company shares its contact details with %(company)s. Ask your Payobook "
+"team to separate them first."
+msgstr ""
+"Perusahaan ini memakai data kontak yang sama dengan %(company)s. Minta tim "
+"Payobook Anda memisahkannya terlebih dahulu."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/people_packs.py:0
+msgid "%(name)s will no longer see figures for %(companies)s."
+msgstr "%(name)s tidak akan bisa lagi melihat angka untuk %(companies)s."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/people_packs.py:0
+msgid "Access limited for %(name)s in %(companies)s."
+msgstr "Akses %(name)s di %(companies)s telah dibatasi."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/people_packs.py:0
+msgid ""
+"Ask an administrator who manages all the companies affected to change what "
+"%(name)s can see."
+msgstr ""
+"Minta administrator yang mengelola semua perusahaan terkait untuk mengubah "
+"apa yang dapat dilihat oleh %(name)s."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/people_packs.py:0
+msgid "Previous access restored for %(name)s in %(companies)s."
+msgstr "Akses sebelumnya untuk %(name)s di %(companies)s telah dipulihkan."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/people_packs.py:0
+msgid "This will limit the figures %(name)s can see for %(companies)s."
+msgstr ""
+"Perubahan ini akan membatasi angka yang bisa dilihat %(name)s untuk "
+"%(companies)s."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/people_packs.py:0
+msgid "Undo will restore the figures %(name)s could see for %(companies)s."
+msgstr ""
+"Jika dibatalkan, %(name)s dapat kembali melihat angka yang sebelumnya bisa "
+"dilihat untuk %(companies)s."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/controllers/answers.py:0
+msgid ""
+"Leave optional boxes blank to keep the current details. Select Remove to "
+"clear a box."
+msgstr ""
+"Kosongkan kotak yang tidak wajib diisi untuk mempertahankan data saat ini. "
+"Pilih Hapus untuk menghapus isi kotak."

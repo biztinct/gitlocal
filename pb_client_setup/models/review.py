@@ -12,7 +12,7 @@ from odoo.tools import format_datetime
 
 from .packs import Pack, RuleSetPack, SchemeCalendar, SchemeHistory, TimeChecks, _text
 from .pay_rows import PayMonthDates, PayTable
-from .company_packs import LocalAnswer, SiteBrand
+from .company_packs import CompanyDetails, LocalAnswer, SiteBrand
 from .question_editor import APPROVERS, LATE
 from .roster_packs import RosterTable
 from .time_packs import TimeAnswer
@@ -614,6 +614,8 @@ class Review(models.Model):
                 except (UserError, KeyError, TypeError, ValueError, AttributeError):
                     submitted = []
                 sentence = _text(submitted) or adapter.previous_text(answer.value or {}) or q.name
+            elif isinstance(adapter, CompanyDetails) and requirement.decision == 'updated' and requirement.reviewed:
+                sentence = _text(adapter.lines(requirement.reviewed, plan.company_id))
             else:
                 sentence = adapter.preview(payload) if adapter else q._summary(payload)
             if answer.clarification and answer.clarification_revision == answer.revision:
@@ -1089,7 +1091,10 @@ class Review(models.Model):
         if before is None:
             snapshot['lines'] = pack.unreadable(company, payload)
             snapshot['before_not_set'] = pack.not_set_yet(company)
-        records = pack.apply(payload, company, snapshot=snapshot)
+        # Apply the original keep/remove instructions. Verify the complete
+        # expected profile, including every value that was meant to stay put.
+        instructions = answer.value if isinstance(pack, CompanyDetails) else payload
+        records = pack.apply(instructions, company, snapshot=snapshot)
         actual = pack.verify(company, payload, payload)
         snapshot['saved_hidden'] = pack.hidden(company, payload)
         if isinstance(pack, SchemeHistory):
@@ -1137,7 +1142,8 @@ class Review(models.Model):
             self.env['pb.settings.source'].sudo().create({
                 'company_id': company.id, 'step_ref': pack.ref, 'origin': 'manual',
                 'restored_overtime_id': restored if pack.name == 'overtime_rules' else False,
-                'sentence': message, 'author_id': self.env.uid,
+                'sentence': pack.history(snapshot, company, undo=True) if pack.name == 'people_scope' else message,
+                'author_id': self.env.uid,
                 'answered_on': fields.Date.today(), 'requirement_id': requirement.id,
                 'reader_group_id': self.env.ref('base.group_system').id})
             history = {'kept_months': protected} if protected else False
@@ -1150,11 +1156,16 @@ class Review(models.Model):
     @api.model
     def _review_source(self, saved, adapter, payload):
         answer = saved.answer_id
+        scope = isinstance(adapter, Pack) and adapter.name == 'people_scope'
+        sentence = (adapter.history(saved.before, answer.plan_id.company_id) if scope else
+                    _text(adapter.lines(payload, answer.plan_id.company_id)) if isinstance(adapter, CompanyDetails)
+                    else adapter.preview(payload))
         self.env['pb.settings.source'].sudo().create({
             'company_id': answer.plan_id.company_id.id, 'step_ref': adapter.ref, 'origin': 'form',
-            'sentence': adapter.preview(payload) or answer.question_id.name,
+            'sentence': sentence or answer.question_id.name,
             'author_id': answer.answered_by.id or self.env.uid,
-            'answered_on': fields.Date.to_date(answer.write_date), 'requirement_id': saved.id,
+            'answered_on': fields.Date.to_date(answer.write_date),
+            'requirement_id': saved.id,
             'reader_group_id': self.env.ref('base.group_system').id})
 
 
