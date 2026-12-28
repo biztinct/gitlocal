@@ -722,13 +722,10 @@ Balance on leaving</field>
     <field name="area_id" ref="area_claims" />
     <field name="bank_key">EX-01</field>
     <field name="sequence">148</field>
-    <field name="name">What can a person claim back?</field>
-    <field name="example">Staff may claim work travel, meals on overnight trips and approved office supplies.</field>
-    <field name="detail">List the expense types your company repays. Include any groups, places or purchases that have different rules.</field>
-    <field name="answer_hint">Kind
-Name
-Currency
-Who may claim</field>
+    <field name="name">Which expenses can staff claim?</field>
+    <field name="example">Staff can claim meals, travel and office supplies.</field>
+    <field name="detail">Everyone sees the same list. Your administrator will check your suggestions.</field>
+    <field name="answer_hint">Kind of expense</field>
     <field name="shape">list</field>
     <field name="adapter_key">ex_01</field>
   </record>
@@ -737,38 +734,33 @@ Who may claim</field>
     <field name="bank_key">EX-02</field>
     <field name="sequence">149</field>
     <field name="name">What is the yearly limit for each kind of expense?</field>
-    <field name="example">Books have a yearly limit of SGD 200 per person, starting on 1 January. Work travel has its own limit.</field>
-    <field name="detail">Give a separate amount and currency for each kind of expense. Say when the yearly limit starts again.</field>
+    <field name="example">In 2027 each person can claim up to SGD 1,200 for books.</field>
+    <field name="detail">Choose one year. Receipt dates count from 1 January to 31 December. Enter new limits each year. Individual limits take priority. Trip costs do not count.</field>
     <field name="answer_hint">Year
-Kind
-Person or everyone
-Amount
-Currency
-Reason</field>
+Kind of expense
+Yearly limit
+Currency</field>
     <field name="shape">list</field>
-    <field name="adapter_key">ex_02</field>
+    <field name="adapter_key">claim_year_limits</field>
   </record>
   <record id="q_ex_03" model="pb.cs.question">
     <field name="area_id" ref="area_claims" />
     <field name="bank_key">EX-03</field>
     <field name="sequence">150</field>
-    <field name="name">Can someone claim more than their limit?</field>
-    <field name="example">A claim above the book allowance needs the department head’s written approval.</field>
-    <field name="detail">Tell us whether a person can submit more than the allowance and who decides what happens to the extra amount.</field>
+    <field name="name">Can staff send claims above their yearly limit?</field>
+    <field name="example">Yes. The approver checks the extra amount.</field>
+    <field name="detail">This matters only when a kind of expense has a yearly limit. Choose who approves claims in AP-11.</field>
     <field name="shape">choice</field>
-    <field name="adapter_key">ex_03</field>
+    <field name="adapter_key">claim_over_limit</field>
   </record>
   <record id="q_ex_04" model="pb.cs.question">
     <field name="area_id" ref="area_claims" />
     <field name="bank_key">EX-04</field>
     <field name="sequence">151</field>
-    <field name="name">Above what amount do you require a receipt?</field>
-    <field name="example">A meal over SGD 20 needs a receipt. A meal of exactly SGD 20 does not. Every hotel stay needs a receipt.</field>
-    <field name="detail">Tell us the threshold and exceptions your team uses. Payobook can record this requirement for follow-up because it has no amount-based receipt setting today.</field>
-    <field name="answer_hint">Amount
-Currency
-Kind
-Exceptions</field>
+    <field name="name">Do you need any extra receipt checks?</field>
+    <field name="example">Finance checks the date on every receipt.</field>
+    <field name="detail">Payobook always asks for a receipt, even for small claims. Tell us about any extra checks for your team to do.</field>
+    <field name="answer_hint">Extra check</field>
     <field name="shape">rules</field>
     <field name="adapter_key">ex_04</field>
   </record>
@@ -777,21 +769,21 @@ Exceptions</field>
     <field name="bank_key">EX-05</field>
     <field name="sequence">152</field>
     <field name="name">Which trip costs should people be able to choose?</field>
-    <field name="example">Offer train, taxi, hotel and meals when someone reports business trip costs.</field>
-    <field name="detail">Give the names travellers should see when they choose a cost type. Mention any type that only applies to certain trips.</field>
-    <field name="answer_hint">Category
+    <field name="example">List train fares, taxis, hotels and meals for all trips.</field>
+    <field name="detail">All trips use the same list. Lower numbers appear first. Keep at least one cost switched on.</field>
+    <field name="answer_hint">Trip cost
 Order
 In use</field>
     <field name="shape">list</field>
-    <field name="adapter_key">ex_05</field>
+    <field name="adapter_key">trip_cost_types</field>
   </record>
   <record id="q_ex_06" model="pb.cs.question">
     <field name="area_id" ref="area_claims" />
     <field name="bank_key">EX-06</field>
     <field name="sequence">153</field>
-    <field name="name">How much does a day of travel pay?</field>
-    <field name="example">For an overnight trip we pay a daily meal allowance of 40. For a half day we pay 20.</field>
-    <field name="detail">List the daily amount, currency and whether the destination, length of stay or part days change it.</field>
+    <field name="name">How much do you pay for each day of travel?</field>
+    <field name="example">For a trip to a major city in Singapore, pay SGD 40 a day.</field>
+    <field name="detail">Payobook counts whole days, including the first and last day. Give the destination, daily amount, currency and how to pay. Your administrator will check this note.</field>
     <field name="answer_hint">Country
 City group
 Daily amount
@@ -805,20 +797,21 @@ How to pay</field>
     <field name="bank_key">EX-07</field>
     <field name="sequence">154</field>
     <field name="name">How are approved claims paid back?</field>
-    <field name="example">Pay approved staff claims with the next salary. Urgent travel claims go by separate bank transfer.</field>
-    <field name="detail">Describe how people get their money, when payment happens and which claims follow a different route.</field>
+    <field name="example">Finance pays all approved claims separately from salary.</field>
+    <field name="detail">Choose one way to pay staff back. Claims already approved keep their payment method.</field>
     <field name="shape">choice</field>
-    <field name="adapter_key">ex_07</field>
+    <field name="adapter_key">claim_payment</field>
   </record>
   <record id="q_ex_08" model="pb.cs.question">
     <field name="area_id" ref="area_claims" />
     <field name="bank_key">EX-08</field>
     <field name="sequence">155</field>
-    <field name="name">Who approves trips, advances, expense claims and their settlement?</field>
-    <field name="example">The manager approves the trip, Finance approves the advance and Accounts checks receipts when the traveller returns.</field>
-    <field name="detail">Separate permission to travel, money given before the trip, expenses claimed and the final check of money spent.</field>
+    <field name="name">Who approves trips, claims and the final check of advances?</field>
+    <field name="example">The manager approves the trip and its advance together.</field>
+    <field name="detail">See AP-62 for trips, AP-11 for claims and AP-63 for settling advances.</field>
     <field name="shape">path</field>
     <field name="adapter_key">ex_08</field>
+    <field name="retired_into" ref="q_ap_62" />
   </record>
   <record id="q_hi_02" model="pb.cs.question">
     <field name="area_id" ref="area_hire" />
@@ -1793,27 +1786,28 @@ Days before permit ends</field>
     <field name="area_id" ref="area_claims" />
     <field name="bank_key">NS-09</field>
     <field name="sequence">241</field>
-    <field name="name">May people send claims by email or use a company expense card?</field>
-    <field name="example">Allow receipts by email to claims@orchid.example. Staff with a company card mark the cost as already paid.</field>
-    <field name="detail">Describe the ways people submit purchases and which costs the company has already paid. Mention whether you use receipt scanning.</field>
+    <field name="name">How does Finance collect receipts and track company card payments?</field>
+    <field name="example">Staff mark each receipt paid with a company card.</field>
+    <field name="detail">Receipts sent by email skip claim approvals and yearly limits. Check this with Finance.</field>
     <field name="answer_hint">Claims email
 Read receipts
-Company card
-Pay with salary</field>
+Company card</field>
     <field name="shape">list</field>
     <field name="adapter_key">ns_09</field>
+    <field name="hidden_from_client" eval="True" />
   </record>
   <record id="q_ns_10" model="pb.cs.question">
     <field name="area_id" ref="area_claims" />
     <field name="bank_key">NS-10</field>
     <field name="sequence">242</field>
-    <field name="name">Which journal and payment methods should staff claims use?</field>
-    <field name="example">Record approved claims in our Staff Expenses book. Pay staff by bank transfer.</field>
-    <field name="detail">A journal is the accounting book for these costs. Ask Finance for its name and the ways they pay people back.</field>
-    <field name="answer_hint">Journal
+    <field name="name">How does Finance record costs paid by the company?</field>
+    <field name="example">Finance records company card payments in the expenses book.</field>
+    <field name="detail">Ask Finance which accounting book and payment methods to use for costs the company paid.</field>
+    <field name="answer_hint">Accounting book
 Payment methods</field>
     <field name="shape">list</field>
     <field name="adapter_key">ns_10</field>
+    <field name="hidden_from_client" eval="True" />
   </record>
   <record id="q_ns_11" model="pb.cs.question">
     <field name="area_id" ref="area_hire" />

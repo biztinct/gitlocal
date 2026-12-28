@@ -120,3 +120,41 @@ class TestAllowance(base.ClaimsPayFixture):
         self.assertEqual(action['res_model'], 'pb.expense.allowance')
         with self.assertRaises(AccessError):
             self.Allow.with_user(self.share).search([])
+
+    def test_setup_limits_reuse_and_restore(self):
+        from odoo.exceptions import ValidationError
+        limit = self.limit(100)
+        limit.active = False
+        row = dict(year=self.year, kind=self.meals.id, name=self.meals.name, amount=300,
+                   currency=self.company.currency_id.name)
+        before = self.Allow._setup_state(row)
+        with self.assertRaises(AccessError):
+            self.Allow.with_user(self.share)._setup_save(row, before)
+        for invalid in [dict(currency='USD'), dict(year=1999), dict(amount=-1), dict(amount=float('nan'))]:
+            with self.assertRaises(ValidationError):
+                self.Allow._setup_save(dict(row, **invalid), before)
+        self.assertEqual(self.Allow._setup_save(row, before), limit.id)
+        self.assertTrue(limit.active)
+        saved = self.Allow._setup_state(row)
+        self.assertEqual(saved['amount'], 300)
+        limit.amount = 200
+        with self.assertRaises(ValidationError):
+            self.Allow._setup_undo(before, saved)
+        limit.amount = 300
+        self.Allow._setup_undo(before, saved)
+        self.assertEqual(self.Allow._setup_state(row), before)
+
+    def test_setup_only_counts_people_on_the_company_limit(self):
+        row = dict(year=self.year, kind=self.meals.id, name=self.meals.name, amount=300,
+                   currency=self.company.currency_id.name)
+        self.used(200)
+        self.used(150)
+        self.assertEqual(self.Allow._setup_over_count(row), 1)
+        self.limit(500, self.ann)
+        self.assertEqual(self.Allow._setup_over_count(row), 0)
+        before = self.Allow._setup_state(row)
+        self.assertFalse(before['id'])
+        ident = self.Allow._setup_save(row, before)
+        self.Allow._setup_undo(before, self.Allow._setup_state(row))
+        self.assertFalse(self.Allow.browse(ident).active)
+        self.assertEqual(self.Allow.limit_for(self.ann, self.meals, self.year).amount, 500)

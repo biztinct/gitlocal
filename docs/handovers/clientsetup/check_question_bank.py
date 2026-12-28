@@ -6,7 +6,7 @@ import unittest
 from pathlib import Path
 from xml.etree import ElementTree
 
-from render_question_bank import GUIDE, COMPANY_HISTORY, HISTORY_ONLY, PAY_HISTORY, OVERTIME_HISTORY, ROSTER_HISTORY, PROTOTYPE, questions, render, update_prototype
+from render_question_bank import GUIDE, CLAIM_HISTORY, COMPANY_HISTORY, HISTORY_ONLY, PAY_HISTORY, OVERTIME_HISTORY, ROSTER_HISTORY, PROTOTYPE, questions, render, update_prototype
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[2]
@@ -189,6 +189,26 @@ class QuestionBankCoverage(unittest.TestCase):
                 record.findtext(f"field[@name='{field}']") for field in ("name", "example", "detail")], key)
             self.assertEqual(f'<article id="{key}"' in GUIDE.read_text(), key not in COMPANY_HISTORY)
             if key in COMPANY_HISTORY:
+                self.assertEqual(record.find("field[@name='hidden_from_client']").get("eval"), "True")
+
+    def test_claims_and_travel(self):
+        records = {r.findtext("field[@name='bank_key']"): r for r in
+                   ElementTree.parse(ROOT / "pb_client_setup/data/more_questions.xml").findall("record")}
+        packs = {"EX-02": "claim_year_limits", "EX-03": "claim_over_limit",
+                 "EX-05": "trip_cost_types", "EX-07": "claim_payment"}
+        self.assertEqual(CLAIM_HISTORY, {"EX-08", "NS-09", "NS-10"})
+        for topic, key, name, example, detail in questions(BANK):
+            if not key.startswith("EX-") and key not in CLAIM_HISTORY:
+                continue
+            record = records[key]
+            self.assertEqual([name, example, detail], [
+                record.findtext(f"field[@name='{field}']") for field in ("name", "example", "detail")], key)
+            self.assertEqual(f'<article id="{key}"' in GUIDE.read_text(), key not in CLAIM_HISTORY)
+            if key in packs:
+                self.assertEqual(record.findtext("field[@name='adapter_key']"), packs[key])
+            if key == "EX-08":
+                self.assertEqual(record.find("field[@name='retired_into']").get("ref"), "q_ap_62")
+            elif key in CLAIM_HISTORY:
                 self.assertEqual(record.find("field[@name='hidden_from_client']").get("eval"), "True")
 
     def test_known_limits(self):

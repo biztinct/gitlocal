@@ -11,3 +11,4 @@ from . import test_time_packs
 from . import test_roster_packs
 from . import test_pay_packs
 from . import test_company_packs
+from . import test_claim_packs

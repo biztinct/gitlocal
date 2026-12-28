@@ -101,6 +101,10 @@ class Review(models.Model):
             'CO-05': self.env._('Branding'), 'CO-09': self.env._('Who sees what'),
             'PE-03': self.env._('Jobs and levels'), 'PE-04': self.env._('Cost centres'),
             'PE-15': self.env._('First-day note'),
+            'EX-01': self.env._('Kinds of expense'), 'EX-02': self.env._('Yearly claim limits'),
+            'EX-03': self.env._('Claims above the limit'), 'EX-04': self.env._('Receipts'),
+            'EX-05': self.env._('Trip costs'), 'EX-06': self.env._('Daily travel allowance'),
+            'EX-07': self.env._('How claims are paid'),
             'WF-01': self.env._('Shifts'),
             'WF-02': self.env._('Working weeks'), 'WF-04': self.env._('Who works what'),
             'WF-05': self.env._('Holidays'), 'WF-07': self.env._('Late rules'),
@@ -280,9 +284,24 @@ class Review(models.Model):
             label, context = self.env._('Settings › Overtime rules'), {'pb_lens': 'work_overtime'}
         elif key.startswith(('PE-', 'CO-')) or key in ('NS-02', 'NS-03'):
             return self._company_link(q)
-        elif key.startswith(('HI-', 'EX-', 'TA-', 'LE-')):
+        elif key == 'EX-08':
+            action, label = 'pb_approval_config.action_pb_approval_matrix', self.env._('Settings › Approvals')
+        elif key in ('NS-09', 'NS-10'):
+            action, label = 'hr_expense.action_hr_expense_configuration', self.env._('Expense settings')
+        elif key.startswith('EX-'):
+            action, context = 'pb_expenses_hub.action_pb_expenses_hub', {'pb_lens': 'workspace_settings'}
+            label = self.env._('Expenses › Settings')
+            if key == 'EX-06':
+                label = self.env._('Expenses › Settings › Per-diem policies')
+                if not self.env.user.has_group('hr.group_hr_manager'):
+                    return dict(action=False, label=label, context={}, reason=self.env._(
+                        'Ask an HR manager to check the daily travel allowance.'))
+            elif not self.env.user.has_group('base.group_system'):
+                return dict(action=False, label=label, context={}, reason=self.env._(
+                    'Ask an expense or payroll manager to check this answer.'))
+        elif key.startswith(('HI-', 'TA-', 'LE-')):
             label = q.area_id.name
-            context = {'pb_lens': {'HI': 'hiring', 'EX': 'expenses', 'TA': 'reviews', 'LE': 'learning'}[key[:2]]}
+            context = {'pb_lens': {'HI': 'hiring', 'TA': 'reviews', 'LE': 'learning'}[key[:2]]}
         elif key in ('WS-08', 'WS-09'):
             context = {'pb_lens': 'zoho_sso'}
         elif key in ('WS-10', 'WS-11', 'NS-14'):
@@ -660,6 +679,8 @@ class Review(models.Model):
             if answer.file_ids:
                 sentence = '\n'.join(filter(None, [sentence, ', '.join(answer.file_ids.mapped('name'))]))
             link = adapter.link() if adapter else self._manual_link(q)
+            if getattr(adapter, 'check_saved', False) and not adapter.can_open(self.env.company):
+                link['action'] = False
             target = link.get('action')
             if target and target not in actions:
                 actions[target] = bool(self.env.ref(target, raise_if_not_found=False))
@@ -677,6 +698,8 @@ class Review(models.Model):
                       'issue': requirement.problem or '', 'save_failed': requirement.save_failed,
                       'todo': requirement.todo or 'new',
                       'suggestion': self._suggestion(q), 'fields': [], 'choices': []}
+            if link.get('reason'):
+                review.update(detail=link['reason'], issue=link['reason'])
             if isinstance(adapter, SiteBrand) and status == 'manual':
                 reason = adapter.save_access(self.env.company, payload)
                 if not link['action'] or not adapter.can_open(self.env.company):
@@ -726,7 +749,7 @@ class Review(models.Model):
     @api.model
     def _suggestion(self, question):
         if question.bank_key == 'EX-04':
-            return self.env._('Ask the person checking claims to check the receipt amount by hand.')
+            return self.env._('Payobook always asks for a receipt. Check any extra steps with Finance.')
         if question.bank_key == 'PE-01':
             return self.env._('Ask the people team to check and add missing departments before importing staff.')
         if question.bank_key == 'CO-06':
@@ -801,7 +824,14 @@ class Review(models.Model):
                           if question.retired_into else self.env._('Earlier answer'))
                 if question.bank_key == 'WF-25':
                     reason += ' · ' + self.env._('For permission to unlock a day, see AP-64.')
-                items.append(dict(id=question.id, name=question.name, link=False,
+                link = False
+                if question.bank_key == 'EX-08':
+                    reason += ' · ' + self.env._('See AP-62 for trips, AP-11 for claims and AP-63 for settling advances.')
+                if question.bank_key in ('EX-08', 'NS-09', 'NS-10') and self.env.user.has_group('base.group_system'):
+                    destination = self._manual_link(question)
+                    if self.env.ref(destination['action'], raise_if_not_found=False):
+                        link = destination
+                items.append(dict(id=question.id, name=question.name, link=link,
                                   reason=' · '.join(filter(None, [reason, *history]))))
         for answer in plan.env['pb.cs.answer'].search([
                 ('plan_id', '=', plan.id), ('state', '=', 'answered'),
@@ -1190,7 +1220,7 @@ class Review(models.Model):
                 'answered_on': fields.Date.today(), 'requirement_id': requirement.id,
                 'reader_group_id': self.env.ref('base.group_system').id})
             history = {'kept_months': protected} if protected else False
-            if pack.name in ('job_levels', 'cost_centres'):
+            if pack.name in ('job_levels', 'cost_centres', 'trip_cost_types'):
                 levels = getattr(pack, '_just_archived_levels', [])
                 if restored or levels:
                     history = {'archived': restored, 'archived_levels': levels}

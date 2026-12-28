@@ -541,7 +541,7 @@ const AREAS=[
  {id:'pay',n:'Payroll',d:'Pay day, allowances, payslip',who:'Mr Quan, Finance',icon:'cash',more:6,qs:['Pay day','What makes up pay','Allowances and who gets them','Deductions','Payslip look','Bank file format','Insurance and tax specials','Tet or 13th-month bonus']},
  {id:'time',n:'Shifts and attendance',d:'Shifts, late and overtime rules',who:'Mr Binh, Plant',icon:'clock',more:3,qs:['Shifts and breaks','Working week','Public holidays','Late rules','Overtime rates','How overtime counts','Time clocks','Who approves attendance corrections','Roster rules, such as most days in a row']},
  {id:'leave',n:'Time off',d:'Kinds of leave, days a year',who:'Ms Hoa, HR',icon:'calendar',more:2,qs:['Kinds of leave','Days per year','Carry-over to next year','Extra days for long service','Half days allowed']},
- {id:'claims',n:'Claims and travel',d:'What can be claimed, limits',who:'Mr Quan, Finance',icon:'file',more:1,qs:['What can be claimed','Limit for each kind','Receipt rules','Daily travel amounts','How claims are paid']},
+ {id:'claims',n:'Claims and travel',d:'What can be claimed, limits',who:'Mr Quan, Finance',icon:'file',more:1,qs:['What can be claimed','Limit for each kind','Extra receipt checks','Daily travel amounts','How claims are paid']},
  {id:'hire',n:'Hiring',d:'Stages, forms, offer letter',who:'Ms Hoa, HR',icon:'case',more:4,qs:['Hiring stages','Interview forms','Offer letter wording','Who signs offers']},
  {id:'talent',n:'Reviews and goals',d:'Review cycle, rating scale',who:'Ms Hoa, HR',icon:'target',more:2,qs:['Review cycle','Rating scale','Goal periods','Probation length']},
  {id:'learn',n:'Learning',d:'Must-do courses',who:'Ms Hoa, HR',icon:'grad',more:1,qs:['Must-do courses','Who assigns courses']}];
@@ -761,24 +761,24 @@ const helpCopy = {
     "detail": "List tax and fund rules, not overtime. Give each rate, limit, share, start date and the pay it applies to."
   },
   "EX-01": {
-    "example": "Staff may claim work travel, meals on overnight trips and approved office supplies.",
-    "detail": "List the expense types your company repays. Include any groups, places or purchases that have different rules."
+    "example": "Staff can claim meals, travel and office supplies.",
+    "detail": "Everyone sees the same list. Your administrator will check your suggestions."
   },
   "EX-02": {
-    "example": "Books have a yearly limit of SGD 200 per person, starting on 1 January. Work travel has its own limit.",
-    "detail": "Give a separate amount and currency for each kind of expense. Say when the yearly limit starts again."
+    "example": "In 2027 each person can claim up to SGD 1,200 for books.",
+    "detail": "Choose one year. Receipt dates count from 1 January to 31 December. Enter new limits each year. Individual limits take priority. Trip costs do not count."
   },
   "EX-04": {
-    "example": "A meal over SGD 20 needs a receipt. A meal of exactly SGD 20 does not. Every hotel stay needs a receipt.",
-    "detail": "Tell us the threshold and exceptions your team uses. Payobook can record this requirement for follow-up because it has no amount-based receipt setting today."
+    "example": "Finance checks the date on every receipt.",
+    "detail": "Payobook always asks for a receipt, even for small claims. Tell us about any extra checks for your team to do."
   },
   "EX-06": {
-    "example": "For an overnight trip we pay a daily meal allowance of 40. For a half day we pay 20.",
-    "detail": "List the daily amount, currency and whether the destination, length of stay or part days change it."
+    "example": "For a trip to a major city in Singapore, pay SGD 40 a day.",
+    "detail": "Payobook counts whole days, including the first and last day. Give the destination, daily amount, currency and how to pay. Your administrator will check this note."
   },
   "EX-07": {
-    "example": "Pay approved staff claims with the next salary. Urgent travel claims go by separate bank transfer.",
-    "detail": "Describe how people get their money, when payment happens and which claims follow a different route."
+    "example": "Finance pays all approved claims separately from salary.",
+    "detail": "Choose one way to pay staff back. Claims already approved keep their payment method."
   },
   "HI-02": {
     "example": "For an office role we screen the application, hold a phone interview, run a team interview and then prepare an offer.",
@@ -982,7 +982,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-open],[dat
 const REQS=[
  {id:'R-01',k:'set',area:'Workforce',say:'Overtime is counted in 30-minute blocks.',src:'Employee handbook 2026.pdf, page 14',q:'Overtime of <mark>less than 30 minutes</mark> is not recorded.',link:'Workforce › Settings › Late and overtime rules'},
  {id:'R-02',k:'set',area:'Workforce',say:'Line B runs three shifts: 06:00 to 14:00, 14:00 to 22:00 and 22:00 to 06:00.',src:'Shift table.xlsx, sheet "Line B"',q:'<mark>Ca 1 06:00-14:00</mark> · <mark>Ca 2 14:00-22:00</mark> · <mark>Ca 3 22:00-06:00</mark>',link:'Workforce › Settings › Shifts'},
- {id:'R-03',k:'set',area:'Claims',say:'Claims above 2,000,000 ₫ need a photo of the receipt.',src:'Call notes, page "Kick-off call", 10 Dec',q:'<mark>Claims above 2,000,000 need a receipt photo.</mark>',link:'Payroll › Settings › Claims'},
+ {id:'R-03',k:'todo',area:'Claims',say:'Check any extra receipt checks with Finance.',src:'Call notes, page "Kick-off call", 10 Dec',q:'<mark>Every claim needs a receipt.</mark>',link:'Expenses › Settings'},
  {id:'R-04',k:'set',area:'Payroll',say:'The payslip shows year-to-date totals and the leave balance.',src:'Payslip October.pdf',q:'Columns <mark>"Luỹ kế năm"</mark> and <mark>"Phép còn lại"</mark> on the sample payslip.',link:'Payroll › Settings › Payslip'},
  {id:'R-05',k:'draft',area:'Payroll',say:'Tet bonus is one month of basic pay for people with 12 months or more, and a share of it for the rest.',src:'Zalo, Mr Binh, 9 Dec',q:'<mark>Tet bonus is one month basic</mark> for people with <mark>12 months or more, pro-rata for the rest</mark>.',link:'Payroll › Pay scheme › Pay items'},
  {id:'R-06',k:'ask',area:'Time off',say:'Annual leave: the handbook says 12 days, a chat message says 14. Which is right?',src:'Employee handbook, page 21, and WhatsApp, Ms Hoa, 8 Dec',q:'Handbook: <mark>12 days</mark> of annual leave. Chat: "Everyone gets <mark>14 days</mark> annual leave now".',note:'Until answered, 12 days is used.'},
@@ -995,7 +995,7 @@ const RQ={stage:'collect',view:'collect',src:'zalo',area:'all',dirty:0,txt:{},ed
  files:[['Employee handbook 2026.pdf','38 pages'],['Shift table.xlsx','3 sheets'],['Payslip October.pdf','1 page'],['Notice board photo.jpg','Photo']],
  th:{zalo:[{d:'9 Dec',who:'Mr Binh',t:'Tet bonus is one month basic for people with 12 months or more, pro-rata for the rest.'},{d:'9 Dec',who:'Mr Binh',t:'Peak season allowance Oct to Dec as usual.'}],
      wa:[{d:'8 Dec',who:'Ms Hoa',t:'Everyone gets 14 days annual leave now, please update.'}],mail:[]},
- pg:{call:[{title:'Kick-off call',d:'10 Dec',html:'<h4>Kick-off call</h4><p>With Ms Hoa and Mr Quan.</p><ul><li>Claims above <b>2,000,000</b> need a receipt photo.</li><li>Sewing lines want pay by pieces finished.</li><li>Canteen meals deducted by swipe count.</li></ul><div class="imgph" contenteditable="false">Picture: whiteboard from the call</div><p><br></p>'}],
+ pg:{call:[{title:'Kick-off call',d:'10 Dec',html:'<h4>Kick-off call</h4><p>With Ms Hoa and Mr Quan.</p><ul><li>Every claim needs a receipt.</li><li>Sewing lines want pay by pieces finished.</li><li>Canteen meals deducted by swipe count.</li></ul><div class="imgph" contenteditable="false">Picture: whiteboard from the call</div><p><br></p>'}],
      note:[{title:'Factory visit',d:'11 Dec',html:'<h4>Factory visit</h4><p>Line B runs three shifts. The night shift has its own canteen break.</p><p><br></p>'},{title:'Open points',d:'11 Dec',html:'<ul><li>Ask finance about the bank file.</li></ul><p><br></p>'}]}};
 const rsay=r=>RQ.txt[r.id]||r.say;
 function docEntries(){
@@ -1143,10 +1143,10 @@ const CHK={
   {ex:'Lan, sewing',sub:'Annual leave left',old:'4 days',neu:'4 days',why:'Same'}],
   gen:[['Asks for annual leave with 0 days left','Worker','Request refused. Unpaid leave is offered.','No negative balance'],['11 years of service','Annual leave','14 days a year.','12 days, plus 1 for every 5 years'],['Half day off on a Saturday','Worker','Counts as half a day.','Half days allowed']]},
  exp:{n:'Expenses',lead:'Ten of last month\'s claims run through their limits and approval path.',stats:[['10','Claims tested'],['8','Would pass as before'],['2','Handled differently']],rows:[
-  {id:'e1',ex:'Taxi, Mr Dung',sub:'2,400,000 ₫, no receipt',old:'Paid',neu:'Sent back',why:'Claims above 2,000,000 ₫ need a receipt photo (R-03).'},
+  {id:'e1',ex:'Taxi, Mr Dung',sub:'2,400,000 ₫, no receipt',old:'Paid',neu:'Sent back',why:'Every claim needs a receipt (R-03).'},
   {id:'e2',ex:'Hotel, Ms Hoa',sub:'6,200,000 ₫',old:'Manager only',neu:'Manager, then Finance',why:'Above 5,000,000 ₫ Finance must also approve.'},
   {ex:'Lunch, Mr Binh',sub:'180,000 ₫',old:'Paid',neu:'Paid',why:'Same'}],
-  gen:[['Taxi claim with no receipt','2,400,000 ₫','Sent back for a receipt photo.','Receipt needed above 2,000,000 ₫'],['Hotel claim','6,200,000 ₫','Goes to the manager, then Finance.','Finance approves above 5,000,000 ₫'],['Claim sent in three months late','300,000 ₫','Accepted.','No time limit was given. Do you want one?']]},
+  gen:[['Taxi claim with no receipt','2,400,000 ₫','Sent back for a receipt photo.','Every claim needs a receipt'],['Hotel claim','6,200,000 ₫','Goes to the manager, then Finance.','Finance approves above 5,000,000 ₫'],['Claim sent in three months late','300,000 ₫','Accepted.','No time limit was given. Do you want one?']]},
  apr:{n:'Approvals',lead:'A sample request walked through each approval path.',stats:[['6','Paths walked'],['5','End with the right person'],['1','Needs a look']],rows:[
   {id:'x1',ex:'Pay run',sub:'November',old:'Two people expected',neu:'Mr Quan twice',why:'Mr Quan is both Payroll lead and Finance, so he would approve his own work.'},
   {ex:'Time off, 6 days',sub:'From Lan',old:'Manager, Director',neu:'Mr Binh, then Mrs Lien',why:'Same'}],

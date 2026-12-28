@@ -338,3 +338,36 @@ class TestBusinessTrip(TransactionCase):
         # with only the global row present, the global fallback resolves
         comp.active = False
         self.assertEqual(Policy._match(country, self.company), glob)
+
+    def test_setup_trip_cost_safety(self):
+        service = self.env['pb.trip.expense.category'].with_context(lang='en_US')
+        row = dict(id=0, name='Example airport train', active=True, sequence=7)
+        before = service._setup_state(row)
+        with self.assertRaises(AccessError):
+            service.with_user(self.random_user)._setup_save(row, before)
+        ident = service._setup_save(row, before)
+        saved = service._setup_state(row)
+        self.assertEqual(saved, dict(row, id=ident))
+        with self.assertRaises(ValidationError):
+            service._setup_save(row, before)
+        other = service.create(dict(name='Example airport bus'))
+        with self.assertRaises(ValidationError):
+            service._setup_state(dict(row, id=other.id, name=' Example AIRPORT train '))
+        item = service.browse(ident)
+        item.sequence = 8
+        with self.assertRaises(ValidationError):
+            service._setup_undo(before, saved)
+        item.sequence = 7
+        service._setup_undo(before, saved)
+        self.assertFalse(item.active)
+        self.assertTrue(other.active)
+        self.assertTrue(item.exists())
+
+    def test_setup_keeps_one_trip_cost(self):
+        service = self.env['pb.trip.expense.category'].with_context(lang='en_US')
+        service.search([]).write(dict(active=False))
+        row = dict(id=0, name='Example last trip cost', active=True, sequence=1)
+        before = service._setup_state(row)
+        service._setup_save(row, before)
+        with self.assertRaisesRegex(ValidationError, 'at least one'):
+            service._setup_undo(before, service._setup_state(row))

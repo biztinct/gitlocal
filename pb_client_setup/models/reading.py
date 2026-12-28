@@ -27,7 +27,9 @@ _LOCAL_PAY = ('pay_closing_day', 'pay_change_alert', 'other_name_account',
               'tax_year_start', 'normal_days', 'pay_month_dates')
 _LOCAL_COMPANY = ('company_details', 'joiner_note', 'site_brand', 'people_scope', 'cost_centres', 'job_levels')
 _PRIVATE_FILES = ('PE-05', 'PE-06', 'PE-14')
-_LOCAL_ANSWERS = (*_LOCAL_COMPANY, 'approval_holders', 'approval_cover', *_LOCAL_TIME, *_LOCAL_PAY)
+_LOCAL_CLAIMS = ('claim_payment', 'claim_over_limit', 'trip_cost_types', 'claim_year_limits',
+                 'ex_01', 'ex_04', 'ex_06', 'ex_08', 'ns_09', 'ns_10')
+_LOCAL_ANSWERS = (*_LOCAL_COMPANY, *_LOCAL_CLAIMS, 'approval_holders', 'approval_cover', *_LOCAL_TIME, *_LOCAL_PAY)
 
 
 def local_pay_answer(question):

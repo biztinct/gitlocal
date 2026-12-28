@@ -157,3 +157,39 @@ msgstr "Makan"
 #: model:pb.trip.expense.category,name:pb_business_trip.cat_other
 msgid "Other"
 msgstr "Lainnya"
+
+#. module: pb_business_trip
+#. odoo-python
+#: code:addons/pb_business_trip/models/pb_trip_policy.py:0
+msgid "Enter a trip cost name of up to 200 characters."
+msgstr "Masukkan nama biaya perjalanan hingga 200 karakter."
+
+#. module: pb_business_trip
+#. odoo-python
+#: code:addons/pb_business_trip/models/pb_trip_policy.py:0
+msgid "The trip cost name “%s” is already in use."
+msgstr "Nama biaya perjalanan “%s” sudah digunakan."
+
+#. module: pb_business_trip
+#. odoo-python
+#: code:addons/pb_business_trip/models/pb_trip_policy.py:0
+msgid "Check the trip cost named “%s” again."
+msgstr "Periksa lagi biaya perjalanan bernama “%s”."
+
+#. module: pb_business_trip
+#. odoo-python
+#: code:addons/pb_business_trip/models/pb_trip_policy.py:0
+msgid "Check the order and use of “%s”."
+msgstr "Periksa urutan dan status penggunaan “%s”."
+
+#. module: pb_business_trip
+#. odoo-python
+#: code:addons/pb_business_trip/models/pb_trip_policy.py:0
+msgid "Every company here uses this list. Only add new trip costs."
+msgstr "Semua perusahaan di sini memakai daftar ini. Anda hanya dapat menambah biaya perjalanan baru."
+
+#. module: pb_business_trip
+#. odoo-python
+#: code:addons/pb_business_trip/models/pb_trip_policy.py:0
+msgid "Keep at least one trip cost switched on."
+msgstr "Biarkan setidaknya satu jenis biaya perjalanan aktif."

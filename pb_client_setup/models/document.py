@@ -124,7 +124,8 @@ class Document(models.Model):
             kind = row['kind']
             if kind in ('manual', 'rejected'):
                 kind = 'draft'
-            if (kind == 'updated' and isinstance(adapter, Pack) and adapter.recorded_match(decision)
+            if (kind == 'updated' and isinstance(adapter, Pack)
+                    and (adapter.recorded_match(decision) or getattr(adapter, 'check_saved', False))
                     and not adapter.private_current):
                 # Read with the same scoped plan and scheme binding as the client page.
                 _current, same = answer._answer_pack().client_match(plan.company_id, decision)

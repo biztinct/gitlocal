@@ -2450,3 +2450,42 @@ class TestGuidedClient(HttpCase):
         saved = next(r for r in self.reopen()['routes'] if r['id'] == self.q.id)
         self.assertEqual(saved['value']['limit']['value'], 520)
         self.assertEqual(saved['value']['limit']['currency'], self.plan.company_id.currency_id.name)
+
+    def test_client_rechecks_claim_payment(self):
+        if 'pb.expense.pay.setup' not in self.env:
+            self.skipTest('Claim payments are optional.')
+        company = self.plan.company_id
+        company.pb_claims_paid_by = 'finance'
+        self._record_client_match('ex_07', dict(paid_by='finance'))
+        company.pb_claims_paid_by = 'payrun'
+        self._check_reopened_match()
+
+    def test_client_rechecks_claim_over_limit(self):
+        if 'pb.expense.allowance' not in self.env:
+            self.skipTest('Claim limits are optional.')
+        company = self.plan.company_id
+        company.pb_expense_allow_over = False
+        self._record_client_match('ex_03', dict(allow_over='no'))
+        company.pb_expense_allow_over = True
+        self._check_reopened_match()
+
+    def test_client_rechecks_trip_cost_name(self):
+        if 'pb.trip.expense.category' not in self.env:
+            self.skipTest('Trips are optional.')
+        cost = self.env['pb.trip.expense.category'].create(dict(name='Example tolls'))
+        self._record_client_match('ex_05', dict(rows=[dict(id=cost.id, name=cost.name,
+                                                           sequence=cost.sequence, active=True)]))
+        cost.name = 'New tolls'
+        self._check_reopened_match()
+
+    def test_client_rechecks_year_limit(self):
+        if 'pb.expense.allowance' not in self.env:
+            self.skipTest('Claim limits are optional.')
+        company = self.plan.company_id
+        kind = self.plan.env['product.product'].create(dict(name='Example tickets', company_id=company.id,
+                                                             can_be_expensed=True, standard_price=0))
+        limit = self.plan.env['pb.expense.allowance'].create(dict(product_id=kind.id, year=2028, amount=0))
+        self._record_client_match('ex_02', dict(rows=[dict(kind=kind.id, year=2028, amount=0,
+                                                           currency=company.currency_id.name)]))
+        limit.active = False
+        self._check_reopened_match()

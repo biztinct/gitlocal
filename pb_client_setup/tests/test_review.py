@@ -359,10 +359,7 @@ class TestReview(TransactionCase):
             return {'rows': [{str(i): v for i, v in enumerate(values)}]}
 
         answers = []
-        if 'pb.expense.pay.setup' in self.env:
-            answers.append(self.answer('ex_07', {'choice': 'payrun'}))
-            if 'allow_over' in self.env['pb.expense.pay.setup']._fields:
-                answers.append(self.answer('ex_03', {'choice': 'yes'}))
+        # Claims now require individual ticks. See TestClaimPacks.
         # PY-12 now requires its own guided review. See TestPayPacks.
         if 'pb.training' in self.env:
             answers.append(self.answer('le_11', {'words': '73'}))
@@ -394,8 +391,6 @@ class TestReview(TransactionCase):
         self.assertEqual(self.env['pb.settings.source'].search_count([('company_id', '=', self.company.id)]), len(answers))
         if 'pb.training' in self.env:
             self.assertEqual(self.env['pb.training'].settings_get()['values']['enforce_cap'], 73)
-        if 'pb.expense.pay.setup' in self.env:
-            self.assertEqual(self.company.pb_claims_paid_by, 'payrun')
         if 'pb.review.forms' in self.env:
             self.assertEqual(self.env['pb.review.form'].search([('cycle_id', '=', cycle.id)]).share_goals, 60)
         if 'pb.org.structure' in self.env:

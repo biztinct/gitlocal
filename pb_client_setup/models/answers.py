@@ -258,7 +258,12 @@ class SetupAnswers(models.Model):
             return False
         from .pay_rows import PayTable
         value = pack.read_answer(answer.value or {})
-        if isinstance(pack, PayTable):
+        if getattr(pack, 'check_saved', False):
+            # Check the stored structure, independent of renamed or archived choices.
+            from ..question_wording import _current_company_answer
+            if not _current_company_answer(pack, value):
+                return False
+        elif isinstance(pack, PayTable):
             if not value.get('rows'):
                 return False
         elif pack.name == 'approval_cover':
@@ -296,7 +301,7 @@ class SetupAnswers(models.Model):
         # Start dates and archived choices constrain new drafts, not saved revisions.
         from .pay_rows import PayTable
         historical_table = confirmed and not edit and (
-            isinstance(pack, PayTable) or self._saved_roster_answer(answer, pack))
+            isinstance(pack, PayTable) or getattr(pack, 'check_saved', False) or self._saved_roster_answer(answer, pack))
         complete = historical_cover or historical_table or not pack.validate(value)
         steps = pack.client_steps(value)
         next_step = None if historical_cover or historical_table else pack.client_next_step(value)
@@ -315,7 +320,7 @@ class SetupAnswers(models.Model):
         for part in parts:
             part['summary_lines'] = pack.client_part_lines(part, value, added)
         from .company_packs import OptionalValues, LocalAnswer, LocalValues
-        from .reading import _LOCAL_TIME, _LOCAL_PAY, _LOCAL_COMPANY
+        from .reading import _LOCAL_TIME, _LOCAL_PAY, _LOCAL_COMPANY, _LOCAL_CLAIMS
         from .packs import SchemeCalendar
         from .roster_packs import NamedRows
         from .time_packs import TimeAnswer
@@ -323,7 +328,7 @@ class SetupAnswers(models.Model):
             current = dict(pack.lines(pack.current(company) or {}, company))
             for item in steps:
                 item['current'] = current.get(item['question'])
-        result = dict(time_page=isinstance(pack, TimeAnswer), local_only=pack.name in (*_LOCAL_TIME, *_LOCAL_PAY, *_LOCAL_COMPANY), readonly=readonly,
+        result = dict(time_page=isinstance(pack, TimeAnswer), local_only=pack.name in (*_LOCAL_TIME, *_LOCAL_PAY, *_LOCAL_COMPANY, *_LOCAL_CLAIMS), readonly=readonly,
                       value=value, initial=initial, step=step, steps=steps,
                       parts=parts, words=guided.get('words', '') if steering else '',
                       draft_words=guided.get('draft_words', ''), steering=can_steer,
@@ -365,16 +370,20 @@ class SetupAnswers(models.Model):
                     ('answer_id', '=', answer.id), ('revision', '=', answer.revision)], limit=1)
                 snapshot = decision.before or {}
                 recorded = pack.recorded_match(decision)
-                if recorded:
+                checked_save = (getattr(pack, 'check_saved', False) and decision.decision == 'updated')
+                if recorded or checked_save:
                     before, same = pack.client_match(company, decision)
                     expected = decision.reviewed
                     matches = False  # The recorded decision takes precedence over a fresh suggestion.
                 else:
-                    before = pack.current(company, payload) if pack.model in self.env else None
+                    if getattr(pack, 'check_saved', False):
+                        before = pack.available_current(company, payload)
+                    else:
+                        before = pack.current(company, payload) if pack.model in self.env else None
                     expected = pack.review_payload(company, payload) if isinstance(pack, OptionalValues) else payload
                     same = pack.equal(before, expected)
                     matches = same and not pack.blocked(company, payload)
-                stale_match = recorded and not same
+                stale_match = (recorded or checked_save) and not same
                 saved = decision.decision == 'updated' and not stale_match
                 if stale_match:
                     snapshot = {}

@@ -1673,3 +1673,39 @@ msgstr "đã từ chối"
 #: code:addons/pb_business_trip/models/pb_trips_cockpit.py:0
 msgid "submitted"
 msgstr "đã gửi"
+
+#. module: pb_business_trip
+#. odoo-python
+#: code:addons/pb_business_trip/models/pb_trip_policy.py:0
+msgid "Enter a trip cost name of up to 200 characters."
+msgstr "Nhập tên chi phí công tác dài tối đa 200 ký tự."
+
+#. module: pb_business_trip
+#. odoo-python
+#: code:addons/pb_business_trip/models/pb_trip_policy.py:0
+msgid "The trip cost name “%s” is already in use."
+msgstr "Tên chi phí công tác “%s” đã được dùng."
+
+#. module: pb_business_trip
+#. odoo-python
+#: code:addons/pb_business_trip/models/pb_trip_policy.py:0
+msgid "Check the trip cost named “%s” again."
+msgstr "Kiểm tra lại chi phí công tác tên “%s”."
+
+#. module: pb_business_trip
+#. odoo-python
+#: code:addons/pb_business_trip/models/pb_trip_policy.py:0
+msgid "Check the order and use of “%s”."
+msgstr "Kiểm tra thứ tự và trạng thái sử dụng của “%s”."
+
+#. module: pb_business_trip
+#. odoo-python
+#: code:addons/pb_business_trip/models/pb_trip_policy.py:0
+msgid "Every company here uses this list. Only add new trip costs."
+msgstr "Mọi công ty ở đây dùng chung danh sách này. Chỉ thêm chi phí công tác mới."
+
+#. module: pb_business_trip
+#. odoo-python
+#: code:addons/pb_business_trip/models/pb_trip_policy.py:0
+msgid "Keep at least one trip cost switched on."
+msgstr "Giữ ít nhất một loại chi phí công tác đang bật."

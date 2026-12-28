@@ -188,6 +188,8 @@ class TestSheets(TransactionCase):
             book = load_workbook(BytesIO(base64.b64decode(file['file_b64'])))
             rows = self.rows(book)
             q = local.env.ref('pb_client_setup.q_ex_07')
+            if q._pack().later(local.env.company):
+                q = local.env.ref('pb_client_setup.q_ws_08')
             self.assertIn((q.name, q.example), rows)
             self.assertEqual(rows[q.name, q.example][5].value, q.detail)
             if code != 'en_US':

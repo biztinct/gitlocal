@@ -999,6 +999,424 @@
       ]
     }
   },
+  "q_ex_01": {
+    "answer_hint": {
+      "en_US": [
+        "Kind\nName\nCurrency\nWho may claim",
+        "Kind of expense"
+      ],
+      "id_ID": [
+        "Jenis\nNama\nMata uang\nYang berhak",
+        "Jenis biaya"
+      ],
+      "vi_VN": [
+        "Loại\nTên\nTiền tệ\nAi được yêu cầu",
+        "Loại chi phí"
+      ]
+    },
+    "detail": {
+      "en_US": [
+        "List the expense types your company repays. Include any groups, places or purchases that have different rules.",
+        "Everyone sees the same list. Your administrator will check your suggestions."
+      ],
+      "id_ID": [
+        "Sebutkan jenis biaya, nama yang dikenal, mata uang dan siapa yang boleh meminta penggantian.",
+        "Semua orang melihat daftar yang sama. Administrator akan memeriksa usulan Anda."
+      ],
+      "vi_VN": [
+        "Liệt kê loại chi phí được hoàn, tên thường dùng, loại tiền và ai được yêu cầu hoàn.",
+        "Mọi người đều thấy cùng một danh sách. Quản trị viên sẽ kiểm tra đề xuất của bạn."
+      ]
+    },
+    "example": {
+      "en_US": [
+        "Staff may claim work travel, meals on overnight trips and approved office supplies.",
+        "Staff can claim meals, travel and office supplies."
+      ],
+      "id_ID": [
+        "Karyawan dapat meminta penggantian perjalanan dinas, makan saat menginap dan alat kantor yang disetujui.",
+        "Staf boleh mengajukan biaya makan, perjalanan, dan alat tulis kantor."
+      ],
+      "vi_VN": [
+        "Được hoàn tiền đi công tác, ăn khi đi qua đêm và văn phòng phẩm đã duyệt.",
+        "Nhân viên được đề nghị hoàn tiền ăn, đi lại và văn phòng phẩm."
+      ]
+    },
+    "name": {
+      "en_US": [
+        "What can a person claim back?",
+        "Which expenses can staff claim?"
+      ],
+      "id_ID": [
+        "Biaya apa yang bisa diminta kembali?",
+        "Biaya apa yang boleh diajukan staf?"
+      ],
+      "vi_VN": [
+        "Nhân viên được hoàn những chi phí nào?",
+        "Nhân viên được đề nghị hoàn những khoản nào?"
+      ]
+    }
+  },
+  "q_ex_02": {
+    "answer_hint": {
+      "en_US": [
+        "Year\nKind\nPerson or everyone\nAmount\nCurrency\nReason",
+        "Year\nKind of expense\nYearly limit\nCurrency"
+      ],
+      "id_ID": [
+        "Tahun\nJenis\nOrang atau semua\nJumlah\nMata uang\nAlasan",
+        "Tahun\nJenis biaya\nBatas tahunan\nMata uang"
+      ],
+      "vi_VN": [
+        "Năm\nLoại\nNgười hoặc tất cả\nSố tiền\nTiền tệ\nLý do",
+        "Năm\nLoại chi phí\nHạn mức năm\nTiền tệ"
+      ]
+    },
+    "detail": {
+      "en_US": [
+        "Give a separate amount and currency for each kind of expense. Say when the yearly limit starts again.",
+        "Choose one year. Receipt dates count from 1 January to 31 December. Enter new limits each year. Individual limits take priority. Trip costs do not count."
+      ],
+      "id_ID": [
+        "Tuliskan tahun, penerima dan jumlah maksimum tiap jenis. Jelaskan alasan untuk pengecualian.",
+        "Pilih satu tahun. Tanggal kuitansi dihitung dari 1 Januari hingga 31 Desember. Masukkan batas baru setiap tahun. Batas per orang berlaku lebih dulu. Biaya perjalanan dinas tidak dihitung."
+      ],
+      "vi_VN": [
+        "Ghi năm, nhóm hoặc người được hưởng và số tiền tối đa cho từng loại. Nêu lý do nếu có ngoại lệ.",
+        "Chọn một năm. Ngày trên biên lai được tính từ 1 tháng 1 đến 31 tháng 12. Nhập lại hạn mức mỗi năm. Hạn mức cá nhân được ưu tiên. Không tính chi phí công tác."
+      ]
+    },
+    "example": {
+      "en_US": [
+        "Books have a yearly limit of SGD 200 per person, starting on 1 January. Work travel has its own limit.",
+        "In 2027 each person can claim up to SGD 1,200 for books."
+      ],
+      "id_ID": [
+        "Batas buku 200 SGD per orang per tahun mulai 1 Januari. Perjalanan dinas punya batas sendiri.",
+        "Pada tahun 2027, setiap orang boleh mengajukan biaya buku hingga SGD 1.200."
+      ],
+      "vi_VN": [
+        "Mỗi người được hoàn tối đa 200 SGD tiền sách mỗi năm từ ngày 1 tháng Một. Công tác có hạn mức riêng.",
+        "Năm 2027, mỗi người được đề nghị hoàn tối đa 1.200 SGD tiền sách."
+      ]
+    },
+    "name": {
+      "en_US": [
+        "What is the yearly limit for each kind of expense?"
+      ],
+      "id_ID": [
+        "Berapa batas tahunan tiap jenis biaya?",
+        "Berapa batas tahunan untuk setiap jenis biaya?"
+      ],
+      "vi_VN": [
+        "Hạn mức năm cho từng loại chi phí là bao nhiêu?",
+        "Hạn mức mỗi năm cho từng loại chi phí là bao nhiêu?"
+      ]
+    }
+  },
+  "q_ex_03": {
+    "detail": {
+      "en_US": [
+        "Tell us whether a person can submit more than the allowance and who decides what happens to the extra amount.",
+        "This matters only when a kind of expense has a yearly limit. Choose who approves claims in AP-11."
+      ],
+      "id_ID": [
+        "Jelaskan apakah boleh melebihi batas. Jika perlu izin, sebutkan siapa yang menyetujui dan bukti yang diperlukan.",
+        "Ini hanya berlaku jika jenis biaya memiliki batas tahunan. Pilih pemberi persetujuan di AP-11."
+      ],
+      "vi_VN": [
+        "Cho biết có cho phép vượt không. Nếu phải xin phép, nêu rõ ai duyệt và giấy tờ cần nộp.",
+        "Chỉ áp dụng khi loại chi phí có hạn mức năm. Chọn người duyệt yêu cầu trong AP-11."
+      ]
+    },
+    "example": {
+      "en_US": [
+        "A claim above the book allowance needs the department head’s written approval.",
+        "Yes. The approver checks the extra amount."
+      ],
+      "id_ID": [
+        "Biaya buku di atas batas perlu persetujuan tertulis kepala bagian.",
+        "Ya. Pemberi persetujuan memeriksa kelebihannya."
+      ],
+      "vi_VN": [
+        "Vượt hạn mức mua sách cần trưởng bộ phận duyệt bằng văn bản.",
+        "Có. Người duyệt kiểm tra số tiền vượt hạn mức."
+      ]
+    },
+    "name": {
+      "en_US": [
+        "Can someone claim more than their limit?",
+        "Can staff send claims above their yearly limit?"
+      ],
+      "id_ID": [
+        "Bolehkah meminta penggantian melebihi batas?",
+        "Bolehkah staf mengajukan biaya di atas batas tahunan?"
+      ],
+      "vi_VN": [
+        "Có thể yêu cầu hoàn vượt hạn mức không?",
+        "Nhân viên có thể gửi yêu cầu vượt hạn mức năm không?"
+      ]
+    }
+  },
+  "q_ex_04": {
+    "answer_hint": {
+      "en_US": [
+        "Amount\nCurrency\nKind\nExceptions",
+        "Extra check"
+      ],
+      "id_ID": [
+        "Jumlah\nMata uang\nJenis\nPengecualian",
+        "Pemeriksaan tambahan"
+      ],
+      "vi_VN": [
+        "Số tiền\nTiền tệ\nLoại\nNgoại lệ",
+        "Nội dung cần kiểm tra thêm"
+      ]
+    },
+    "detail": {
+      "en_US": [
+        "Tell us the threshold and exceptions your team uses. Payobook can record this requirement for follow-up because it has no amount-based receipt setting today.",
+        "Payobook always asks for a receipt, even for small claims. Tell us about any extra checks for your team to do."
+      ],
+      "id_ID": [
+        "Sebutkan batas tiap jenis, apakah nilai yang tepat sama termasuk dan pengecualiannya.",
+        "Payobook selalu meminta kuitansi, bahkan untuk klaim kecil. Beri tahu kami apa lagi yang perlu diperiksa oleh tim Anda."
+      ],
+      "vi_VN": [
+        "Nêu mức tiền từng loại, có tính mức bằng đúng ngưỡng không và trường hợp ngoại lệ.",
+        "Payobook luôn yêu cầu biên lai, kể cả với khoản nhỏ. Hãy cho biết những việc nhóm của bạn cần kiểm tra thêm."
+      ]
+    },
+    "example": {
+      "en_US": [
+        "A meal over SGD 20 needs a receipt. A meal of exactly SGD 20 does not. Every hotel stay needs a receipt.",
+        "Finance checks the date on every receipt."
+      ],
+      "id_ID": [
+        "Makan di atas 20 SGD perlu kuitansi. Tepat 20 SGD tidak perlu. Hotel selalu perlu kuitansi.",
+        "Tim keuangan memeriksa tanggal setiap kuitansi."
+      ],
+      "vi_VN": [
+        "Ăn trên 20 SGD cần hóa đơn. Đúng 20 SGD thì không. Khách sạn luôn cần hóa đơn.",
+        "Bộ phận tài chính kiểm tra ngày trên mỗi biên lai."
+      ]
+    },
+    "name": {
+      "en_US": [
+        "Above what amount do you require a receipt?",
+        "Do you need any extra receipt checks?"
+      ],
+      "id_ID": [
+        "Di atas jumlah berapa perlu kuitansi?",
+        "Apakah kuitansi perlu diperiksa lebih lanjut?"
+      ],
+      "vi_VN": [
+        "Trên số tiền nào cần hóa đơn?",
+        "Bạn có cần kiểm tra thêm gì trên biên lai không?"
+      ]
+    }
+  },
+  "q_ex_05": {
+    "answer_hint": {
+      "en_US": [
+        "Category\nOrder\nIn use",
+        "Trip cost\nOrder\nIn use"
+      ],
+      "id_ID": [
+        "Kategori\nUrutan\nDipakai",
+        "Biaya perjalanan\nUrutan\nAktif"
+      ],
+      "vi_VN": [
+        "Loại\nThứ tự\nĐang dùng",
+        "Chi phí công tác\nThứ tự\nĐang dùng"
+      ]
+    },
+    "detail": {
+      "en_US": [
+        "Give the names travellers should see when they choose a cost type. Mention any type that only applies to certain trips.",
+        "All trips use the same list. Lower numbers appear first. Keep at least one cost switched on."
+      ],
+      "id_ID": [
+        "Tulis nama kategori sesuai urutan tampilan dan tandai yang masih digunakan.",
+        "Semua perjalanan dinas memakai daftar yang sama. Nomor kecil muncul lebih dulu. Biarkan setidaknya satu jenis biaya aktif."
+      ],
+      "vi_VN": [
+        "Ghi tên từng mục theo thứ tự hiển thị và cho biết mục nào còn dùng.",
+        "Mọi chuyến công tác dùng chung một danh sách. Số nhỏ hơn được xếp trước. Giữ ít nhất một loại chi phí đang bật."
+      ]
+    },
+    "example": {
+      "en_US": [
+        "Offer train, taxi, hotel and meals when someone reports business trip costs.",
+        "List train fares, taxis, hotels and meals for all trips."
+      ],
+      "id_ID": [
+        "Saat melaporkan perjalanan, pilih kereta, taksi, hotel atau makan.",
+        "Cantumkan biaya kereta, taksi, hotel, dan makan untuk semua perjalanan dinas."
+      ],
+      "vi_VN": [
+        "Khi khai chi phí công tác, có các mục tàu, taxi, khách sạn và ăn uống.",
+        "Liệt kê tiền tàu, taxi, khách sạn và tiền ăn cho mọi chuyến công tác."
+      ]
+    },
+    "name": {
+      "en_US": [
+        "Which trip costs should people be able to choose?"
+      ],
+      "id_ID": [
+        "Biaya perjalanan apa yang dapat dipilih?",
+        "Biaya perjalanan dinas apa yang boleh dipilih?"
+      ],
+      "vi_VN": [
+        "Nhân viên được chọn những khoản công tác phí nào?",
+        "Mọi người có thể chọn những chi phí công tác nào?"
+      ]
+    }
+  },
+  "q_ex_06": {
+    "answer_hint": {
+      "en_US": [
+        "Country\nCity group\nDaily amount\nCurrency\nHow to pay"
+      ],
+      "id_ID": [
+        "Negara\nKelompok kota\nJumlah harian\nMata uang\nCara bayar",
+        "Negara\nKelompok kota\nJumlah harian\nMata uang\nCara membayar"
+      ],
+      "vi_VN": [
+        "Quốc gia\nNhóm thành phố\nMức ngày\nTiền tệ\nCách trả",
+        "Quốc gia\nNhóm thành phố\nSố tiền mỗi ngày\nTiền tệ\nCách trả"
+      ]
+    },
+    "detail": {
+      "en_US": [
+        "List the daily amount, currency and whether the destination, length of stay or part days change it.",
+        "Payobook counts whole days, including the first and last day. Give the destination, daily amount, currency and how to pay. Your administrator will check this note."
+      ],
+      "id_ID": [
+        "Sebutkan jumlah per hari menurut lokasi, mata uang, cara membayar dan tarif setengah hari.",
+        "Payobook menghitung hari penuh, termasuk hari pertama dan terakhir. Tulis tujuan, jumlah harian, mata uang, dan cara membayar. Administrator akan memeriksa catatan ini."
+      ],
+      "vi_VN": [
+        "Ghi mức khoán mỗi ngày theo địa điểm, loại tiền, cách trả và mức cho nửa ngày.",
+        "Payobook tính trọn ngày, kể cả ngày đầu và ngày cuối. Ghi nơi đến, số tiền mỗi ngày, tiền tệ và cách trả. Quản trị viên sẽ kiểm tra ghi chú này."
+      ]
+    },
+    "example": {
+      "en_US": [
+        "For an overnight trip we pay a daily meal allowance of 40. For a half day we pay 20.",
+        "For a trip to a major city in Singapore, pay SGD 40 a day."
+      ],
+      "id_ID": [
+        "Jika menginap, uang makan 40 per hari. Setengah hari mendapat 20.",
+        "Untuk perjalanan ke kota besar di Singapura, bayar SGD 40 per hari."
+      ],
+      "vi_VN": [
+        "Đi qua đêm được 40 tiền ăn mỗi ngày. Nửa ngày được 20.",
+        "Khi đi công tác tại một thành phố lớn ở Singapore, trả 40 SGD mỗi ngày."
+      ]
+    },
+    "name": {
+      "en_US": [
+        "How much does a day of travel pay?",
+        "How much do you pay for each day of travel?"
+      ],
+      "id_ID": [
+        "Berapa uang harian perjalanan dinas?",
+        "Berapa tunjangan per hari perjalanan dinas?"
+      ],
+      "vi_VN": [
+        "Mỗi ngày công tác được trả bao nhiêu?",
+        "Bạn trả bao nhiêu cho mỗi ngày công tác?"
+      ]
+    }
+  },
+  "q_ex_07": {
+    "detail": {
+      "en_US": [
+        "Describe how people get their money, when payment happens and which claims follow a different route.",
+        "Choose one way to pay staff back. Claims already approved keep their payment method."
+      ],
+      "id_ID": [
+        "Pilih bersama gaji atau terpisah. Untuk pengecualian, sebutkan jenis biaya dan kapan berlaku.",
+        "Pilih satu cara untuk mengganti biaya staf. Klaim yang sudah disetujui tetap memakai cara pembayaran semula."
+      ],
+      "vi_VN": [
+        "Chọn trả cùng lương hay trả riêng. Nếu có ngoại lệ, cho biết loại chi phí và khi nào áp dụng.",
+        "Chọn một cách hoàn tiền cho nhân viên. Yêu cầu đã duyệt vẫn được trả theo cách cũ."
+      ]
+    },
+    "example": {
+      "en_US": [
+        "Pay approved staff claims with the next salary. Urgent travel claims go by separate bank transfer.",
+        "Finance pays all approved claims separately from salary."
+      ],
+      "id_ID": [
+        "Bayar bersama gaji berikutnya. Biaya perjalanan mendesak ditransfer terpisah.",
+        "Tim keuangan membayar semua klaim yang disetujui secara terpisah dari gaji."
+      ],
+      "vi_VN": [
+        "Hoàn vào kỳ lương kế tiếp. Công tác phí khẩn cấp được chuyển khoản riêng.",
+        "Bộ phận tài chính hoàn tiền mọi yêu cầu đã duyệt riêng với lương."
+      ]
+    },
+    "name": {
+      "en_US": [
+        "How are approved claims paid back?"
+      ],
+      "id_ID": [
+        "Bagaimana biaya yang disetujui diganti?",
+        "Bagaimana klaim yang disetujui dibayar?"
+      ],
+      "vi_VN": [
+        "Chi phí đã duyệt được hoàn thế nào?",
+        "Các yêu cầu đã duyệt được hoàn tiền thế nào?"
+      ]
+    }
+  },
+  "q_ex_08": {
+    "detail": {
+      "en_US": [
+        "Separate permission to travel, money given before the trip, expenses claimed and the final check of money spent.",
+        "See AP-62 for trips, AP-11 for claims and AP-63 for settling advances."
+      ],
+      "id_ID": [
+        "Urutkan pemeriksa tiap jenis, batas nilai dan penggantinya. Penyelesaian berarti mencocokkan uang muka dengan biaya sebenarnya.",
+        "Lihat AP-62 untuk perjalanan, AP-11 untuk klaim, dan AP-63 untuk penyelesaian uang muka."
+      ],
+      "vi_VN": [
+        "Ghi thứ tự duyệt từng loại, hạn mức và người thay thế. Quyết toán là đối chiếu tiền đã ứng với chi phí thực tế.",
+        "Xem AP-62 về công tác, AP-11 về hoàn tiền và AP-63 về quyết toán tạm ứng."
+      ]
+    },
+    "example": {
+      "en_US": [
+        "The manager approves the trip, Finance approves the advance and Accounts checks receipts when the traveller returns.",
+        "The manager approves the trip and its advance together."
+      ],
+      "id_ID": [
+        "Atasan menyetujui perjalanan, Keuangan menyetujui uang muka dan Akuntansi memeriksa kuitansi saat pulang.",
+        "Manajer menyetujui perjalanan dan uang mukanya sekaligus."
+      ],
+      "vi_VN": [
+        "Quản lý duyệt chuyến đi, Tài chính duyệt tạm ứng và Kế toán kiểm tra hóa đơn khi về.",
+        "Quản lý duyệt chuyến công tác và khoản tạm ứng cùng lúc."
+      ]
+    },
+    "name": {
+      "en_US": [
+        "Who approves trips, advances, expense claims and their settlement?",
+        "Who approves trips, claims and the final check of advances?"
+      ],
+      "id_ID": [
+        "Siapa yang menyetujui perjalanan, uang muka, klaim dan penyelesaiannya?",
+        "Siapa yang menyetujui perjalanan, klaim, dan penyelesaian uang muka?"
+      ],
+      "vi_VN": [
+        "Ai duyệt chuyến đi, tạm ứng, chi phí và quyết toán?",
+        "Ai duyệt chuyến công tác, yêu cầu hoàn tiền và quyết toán tạm ứng?"
+      ]
+    }
+  },
   "q_lv_01": {
     "answer_hint": {
       "en_US": [
@@ -1623,6 +2041,122 @@
       "vi_VN": [
         "Nếu có người quên chấm ra, cho thêm một giờ sau khi hết ca rồi đánh dấu ngày đó để kiểm tra.",
         "Nếu ai đó quên chấm công ra, hãy tự động ghi giờ ra sau giờ tan ca thường lệ một giờ."
+      ]
+    }
+  },
+  "q_ns_09": {
+    "answer_hint": {
+      "en_US": [
+        "Claims email\nRead receipts\nCompany card\nPay with salary",
+        "Claims email\nRead receipts\nCompany card"
+      ],
+      "id_ID": [
+        "Email klaim\nBaca kuitansi\nKartu perusahaan\nBayar bersama gaji",
+        "Email klaim\nBaca kuitansi\nKartu perusahaan"
+      ],
+      "vi_VN": [
+        "Email nhận\nĐọc hóa đơn\nThẻ công ty\nTrả cùng lương",
+        "Email nhận yêu cầu\nĐọc biên lai\nThẻ công ty"
+      ]
+    },
+    "detail": {
+      "en_US": [
+        "Describe the ways people submit purchases and which costs the company has already paid. Mention whether you use receipt scanning.",
+        "Receipts sent by email skip claim approvals and yearly limits. Check this with Finance."
+      ],
+      "id_ID": [
+        "Tulis alamat penerima, apakah kuitansi dibaca otomatis dan cara menangani kartu atau pembayaran bersama gaji.",
+        "Kuitansi yang dikirim lewat email melewati persetujuan klaim dan batas tahunan. Tanyakan hal ini kepada tim keuangan."
+      ],
+      "vi_VN": [
+        "Ghi địa chỉ nhận, có đọc hóa đơn tự động không và cách xử lý chi bằng thẻ hay hoàn qua lương.",
+        "Biên lai gửi qua email bỏ qua bước duyệt hoàn tiền và hạn mức năm. Hãy kiểm tra với bộ phận tài chính."
+      ]
+    },
+    "example": {
+      "en_US": [
+        "Allow receipts by email to claims@orchid.example. Staff with a company card mark the cost as already paid.",
+        "Staff mark each receipt paid with a company card."
+      ],
+      "id_ID": [
+        "Kirim kuitansi ke claims@orchid.example. Pemakai kartu perusahaan menandai biaya sudah dibayar.",
+        "Staf menandai setiap kuitansi yang dibayar dengan kartu perusahaan."
+      ],
+      "vi_VN": [
+        "Gửi hóa đơn đến claims@orchid.example. Người dùng thẻ công ty đánh dấu chi phí đã thanh toán.",
+        "Nhân viên đánh dấu từng biên lai đã trả bằng thẻ công ty."
+      ]
+    },
+    "name": {
+      "en_US": [
+        "May people send claims by email or use a company expense card?",
+        "How does Finance collect receipts and track company card payments?"
+      ],
+      "id_ID": [
+        "Bolehkah mengirim klaim lewat email atau memakai kartu perusahaan?",
+        "Bagaimana tim keuangan mengumpulkan kuitansi dan mencatat pembayaran kartu perusahaan?"
+      ],
+      "vi_VN": [
+        "Có thể gửi yêu cầu hoàn tiền qua email hoặc dùng thẻ công ty không?",
+        "Bộ phận tài chính thu biên lai và theo dõi thanh toán bằng thẻ công ty thế nào?"
+      ]
+    }
+  },
+  "q_ns_10": {
+    "answer_hint": {
+      "en_US": [
+        "Journal\nPayment methods",
+        "Accounting book\nPayment methods"
+      ],
+      "id_ID": [
+        "Jurnal\nMetode pembayaran",
+        "Buku akuntansi\nMetode pembayaran"
+      ],
+      "vi_VN": [
+        "Sổ nhật ký\nCách thanh toán",
+        "Sổ kế toán\nCách thanh toán"
+      ]
+    },
+    "detail": {
+      "en_US": [
+        "A journal is the accounting book for these costs. Ask Finance for its name and the ways they pay people back.",
+        "Ask Finance which accounting book and payment methods to use for costs the company paid."
+      ],
+      "id_ID": [
+        "Tanyakan nama jurnal pencatatan klaim dan cara bayar yang diizinkan kepada akuntansi.",
+        "Tanyakan kepada tim keuangan buku dan metode pembayaran yang dipakai untuk biaya yang dibayar perusahaan."
+      ],
+      "vi_VN": [
+        "Hỏi kế toán tên sổ ghi các khoản hoàn và cách trả được phép.",
+        "Hỏi bộ phận tài chính dùng sổ kế toán và cách thanh toán nào cho khoản công ty đã trả."
+      ]
+    },
+    "example": {
+      "en_US": [
+        "Record approved claims in our Staff Expenses book. Pay staff by bank transfer.",
+        "Finance records company card payments in the expenses book."
+      ],
+      "id_ID": [
+        "Catat klaim yang disetujui di buku Biaya Karyawan. Bayar melalui transfer bank.",
+        "Tim keuangan mencatat pembayaran kartu perusahaan di buku biaya."
+      ],
+      "vi_VN": [
+        "Ghi chi phí đã duyệt vào sổ Chi phí nhân viên. Trả bằng chuyển khoản.",
+        "Bộ phận tài chính ghi khoản trả bằng thẻ công ty vào sổ chi phí."
+      ]
+    },
+    "name": {
+      "en_US": [
+        "Which journal and payment methods should staff claims use?",
+        "How does Finance record costs paid by the company?"
+      ],
+      "id_ID": [
+        "Jurnal dan metode pembayaran apa untuk klaim karyawan?",
+        "Bagaimana tim keuangan mencatat biaya yang dibayar perusahaan?"
+      ],
+      "vi_VN": [
+        "Dùng sổ kế toán và cách thanh toán nào cho hoàn chi phí?",
+        "Bộ phận tài chính ghi nhận chi phí do công ty trả thế nào?"
       ]
     }
   },

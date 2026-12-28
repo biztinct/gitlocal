@@ -1137,3 +1137,67 @@ test("access limits show names, retain a match and drop the previous choice when
     form.set("ref", "3");
     expect(form.read()).toEqual([{person: "New name", kind: "company", ref: 3}]);
 });
+
+test("claim limits keep the year and currency and show fixed rows without names", () => {
+    const form = timeForm("claim_year_limits", {year: 2028, currency: "SGD", digits: 2,
+        kinds: {7: "Meals", 9: "Books"}, titles: ["Kind of expense", "Year", "Yearly limit"],
+        current: "Current limits", personal: "Individual limit", fixed: "Another currency", everyone: "Everyone",
+        add: "Add a limit", limits: [
+            {year: 2028, kind: 7, money: "SGD 1,200", fixed: true, personal: true},
+            {year: 2028, kind: 9, money: "USD 100", fixed: true, personal: false}]}, []);
+    expect(form.target.textContent.includes("Individual limit")).toBe(true);
+    expect(form.target.textContent.includes("USD 100")).toBe(true);
+    expect(form.box("kind").querySelector('[value="9"]').disabled).toBe(true);
+    form.set("kind", "7");
+    form.set("amount", "0");
+    expect(form.read()).toEqual([{year: 2028, currency: "SGD", kind: 7, name: "Meals", amount: "0"}]);
+    form.set("year", "2029");
+    expect(form.box("kind").querySelector('[value="9"]').disabled).toBe(false);
+    form.target.querySelector(".cs-people-add").click();
+    expect(form.read()[1]).toEqual({year: 2029, currency: "SGD"});
+});
+
+test("shared trip costs are fixed and a new cost can be proposed", () => {
+    const choices = {shared: true, shared_note: "Every company here uses this list.",
+        items: [{id: 7, name: "Taxi", active: true, sequence: 4}], titles: ["Trip cost", "Order", "In use"],
+        add: "Add a trip cost", choose: "Change a trip cost", on: "In use", off: "Switched off"};
+    const shared = timeForm("trip_cost_types", choices, []);
+    expect(shared.target.textContent.includes("Taxi")).toBe(true);
+    expect(shared.box("id")).toBe(null);
+    expect(shared.box("active").disabled).toBe(true);
+    shared.set("name", "Train");
+    expect(shared.read()).toEqual([{id: 0, active: true, sequence: 10, name: "Train"}]);
+    const single = timeForm("trip_cost_types", {...choices, shared: false}, []);
+    single.set("id", "7");
+    expect(single.box("name").value).toBe("Taxi");
+    single.box("active").click();
+    expect(single.read()).toEqual([{id: 7, active: false, sequence: 4, name: "Taxi"}]);
+});
+
+test("a yearly claim limit needs its own tick and opens Expense settings", async () => {
+    const link = {label: "Expenses › Settings › Yearly claim limits",
+        action: "pb_expenses_hub.action_pb_expenses_hub", context: {pb_lens: "workspace_settings"}};
+    const row = draft(1, {pack: "claim_year_limits", link,
+        before_lines: [["Meals · 2028", "No limit"]], after_lines: [["Meals · 2028", "SGD 1,200"]],
+        confirmations: [{code: "limits", message: "Staff see this limit at once."}]});
+    const ui = await openReview([row]);
+    await check();
+    expect(".cs-time-review").toHaveText(/SGD 1,200/);
+    expect(".cs-draft-check button:contains('Confirm')").toBeDisabled();
+    let target;
+    ui.action = {doAction: async (action, options) => { target = [action, options.additionalContext]; }};
+    await control("Open in settings").click();
+    expect(target).toEqual([link.action, link.context]);
+});
+
+test("changing the company currency requires a fresh amount", () => {
+    const form = timeForm("claim_year_limits", {year: 2028, currency: "SGD", digits: 2, kinds: {7: "Meals"},
+        titles: ["Kind of expense", "Year", "Yearly limit"], limits: [], fixed: "Another currency",
+        reenter: "Enter a new amount in SGD", add: "Add a limit"},
+        [{year: 2028, currency: "USD", kind: 7, name: "Meals", amount: 100}]);
+    expect(form.box("amount").disabled).toBe(true);
+    expect(form.read()[0].currency).toBe("USD");
+    form.target.querySelector(".cs-leave-row button").click();
+    expect(form.box("amount").disabled).toBe(false);
+    expect(form.read()[0]).toEqual({year: 2028, kind: 7, name: "Meals", currency: "SGD", amount: ""});
+});

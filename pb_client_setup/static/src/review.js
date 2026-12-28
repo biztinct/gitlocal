@@ -195,7 +195,8 @@ export class SetupReview extends Component {
         }
     }
     companyAnswer(row) {
-        return ["company_details", "joiner_note", "job_levels", "cost_centres", "people_scope"].includes(row.pack);
+        return ["company_details", "joiner_note", "job_levels", "cost_centres", "people_scope",
+            "claim_payment", "claim_over_limit", "claim_year_limits", "trip_cost_types"].includes(row.pack);
     }
     timePack(row) {
         return this.companyAnswer(row) || ["rule_shifts", "rule_clock_window", "rule_night", "rule_rates", "overtime_rules", "ot_limits",

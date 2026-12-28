@@ -382,13 +382,13 @@ class ClientAnswers(http.Controller):
                                  for q in path_questions.sorted('sequence') if q != current]
             at = ids.index(current.id)
             value = answer.value or {} if answer else {}
-            from ..models.reading import local_pay_answer
-            data['local_pay'] = local_pay_answer(current)
+            from ..models.reading import _LOCAL_CLAIMS, local_pay_answer
+            data['local_pay'] = local_pay_answer(current) or current.adapter_key in _LOCAL_CLAIMS
             pack = current._pack()
             if current.bank_key == 'PY-05' and value.get('choice') == 'split':
                 data['prior_text'] = '\n'.join(filter(None, (data['prior_text'], current._legacy_summary(value))))
                 value = {}
-            if current.bank_key in ('PY-16', 'PY-27') and any(
+            if current.bank_key in ('PY-16', 'PY-27', 'EX-01', 'EX-04') and any(
                     set(row) - {c['key'] for c in current._columns()} for row in value.get('rows', [])):
                 # A new, shorter form must never prefill a different column from history.
                 data['prior_text'] = '\n'.join(filter(None, (data['prior_text'], current._legacy_summary(value))))

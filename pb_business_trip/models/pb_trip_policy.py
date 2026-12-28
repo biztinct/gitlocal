@@ -144,3 +144,62 @@ class PbTripExpenseCategory(models.Model):
     name = fields.Char(required=True, translate=True)
     sequence = fields.Integer(default=10)
     active = fields.Boolean(default=True)
+
+    # Only the administrator's review calls these private methods. Use one
+    # language for identity even when the two people use different languages.
+    @api.model
+    def _setup_shared(self):
+        return bool(self.env['res.company'].sudo().with_context(active_test=False).search_count(
+            [('id', '!=', self.env.company.id)], limit=1))
+
+    @api.model
+    def _setup_state(self, row):
+        items = self.with_context(active_test=False, lang='en_US').search([])
+        name = row.get('name')
+        if not isinstance(name, str) or not name.strip() or len(name) > 200 or '\x00' in name:
+            raise ValidationError(_('Enter a trip cost name of up to 200 characters.'))
+        key = ' '.join(name.split()).casefold()
+        matches = items.filtered(lambda item: ' '.join(item.name.split()).casefold() == key)
+        item = items.filtered(lambda item: item.id == row['id']) if row['id'] else matches
+        if len(item) > 1 or matches - item:
+            raise ValidationError(_('The trip cost name “%s” is already in use.', name))
+        if row['id'] and not item:
+            raise ValidationError(_('Check the trip cost named “%s” again.', name))
+        return dict(id=item.id or False, name=item.name if item else name,
+                    active=bool(item and item.active), sequence=item.sequence if item else 10)
+
+    @api.model
+    def _setup_save(self, row, before, *, undo=False):
+        self.check_access('write')
+        if before != self._setup_state(row):
+            raise ValidationError(_('Check the trip cost named “%s” again.', row['name']))
+        values = {key: row[key] for key in ('name', 'sequence', 'active')}
+        if (type(values['sequence']) is not int or not 0 <= values['sequence'] <= 2147483647
+                or type(values['active']) is not bool):
+            raise ValidationError(_('Check the order and use of “%s”.', row['name']))
+        if not before['id']:
+            if not values['active'] or undo:
+                raise ValidationError(_('Check the trip cost named “%s” again.', row['name']))
+            return self.with_context(lang='en_US').create(values).id
+        item = self.with_context(lang='en_US').browse(before['id'])
+        changes = {key: value for key, value in values.items() if value != before[key]}
+        if not row['id'] and before['name'] != row['name']:
+            raise ValidationError(_('The trip cost name “%s” is already in use.', row['name']))
+        if changes and self._setup_shared() and not undo and row['id']:
+            raise ValidationError(_('Every company here uses this list. Only add new trip costs.'))
+        if not row['id'] and not undo and before['active']:
+            raise ValidationError(_('The trip cost name “%s” is already in use.', row['name']))
+        if changes.get('active') is False and not self.search_count([
+                ('active', '=', True), ('id', '!=', item.id)], limit=1):
+            raise ValidationError(_('Keep at least one trip cost switched on.'))
+        if changes:
+            item.write(changes)
+        return item.id
+
+    @api.model
+    def _setup_undo(self, before, saved):
+        # A type may already be on a trip. Never delete it.
+        values = before if before['id'] else dict(saved, active=False)
+        if before['id'] and self._setup_shared() and before['active'] and before != saved:
+            raise ValidationError(_('Every company here uses this list. Only add new trip costs.'))
+        return self._setup_save(dict(values, id=saved['id']), saved, undo=True)

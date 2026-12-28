@@ -454,29 +454,6 @@ class Reviewed(SettingAdapter):
         return []
 
 
-class ClaimPayment(Reviewed):
-    ref = 'pb_expense_payroll.action_pb_expense_pay_setup'
-
-    @property
-    def label(self):
-        return self.env._('Expenses › How claims are paid')
-
-    def link(self):
-        return dict(super().link(), context={'pb_lens': 'expenses'})
-
-    def changes(self, payload):
-        choice = payload.get('choice')
-        if self.key == 'EX-03' and choice in ('yes', 'no'):
-            return {'allow_over': choice == 'yes'}
-        if self.key == 'EX-07' and choice in ('finance', 'payrun'):
-            return {'paid_by': choice}
-        raise UserError(self.env._('Choose how to handle claims.'))
-
-    def _save(self, payload):
-        self.env['pb.settings'].claims_pay_save(self.changes(payload))
-        return self.env.company.ids
-
-
 class HiringPeople(Reviewed):
     ref = 'hiring/hiring_rules'
 
@@ -586,7 +563,6 @@ class Learning(Reviewed):
 
 
 MORE = {
-    'EX-03': ('pb.expense.pay.setup', ClaimPayment), 'EX-07': ('pb.expense.pay.setup', ClaimPayment),
     'HI-01': ('pb.hiring', HiringPeople),
     'TA-05': ('pb.review.forms', ReviewWeights),
     'LE-11': ('pb.training', Learning), 'LE-12': ('pb.training', Learning), 'LE-13': ('pb.training', Learning),
@@ -610,7 +586,5 @@ def adapter_for(env, question):
     if question.bank_key in MORE:
         model, adapter = MORE[question.bank_key]
         if model not in env:
-            return None
-        if question.bank_key == 'EX-03' and 'allow_over' not in env[model]._fields:
             return None
     return adapter(env, question) if adapter else None

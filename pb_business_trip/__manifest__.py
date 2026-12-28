@@ -3,7 +3,7 @@
     'name': 'Business Trips',
     'summary': 'Business-trip requests, multi-tier approval, and virtual attendance presence',
     'description': """
-Sudima Phase C — Business Trip Management (#6) + Attendance Integration (#7).
+Business trips and attendance.
 
 Employees (or HR on their behalf) raise a trip request — destination, purpose,
 timeline, estimated costs, cash advance — through a 4-tier approval chain
@@ -21,7 +21,7 @@ without payroll or hr_expense): per-diem/trip-days → formula inputs
 (pb_trip_expense_bridge). Per-diem is paid via payroll XOR expense, never both.
 """,
     'post_init_hook': 'post_init_hook',
-    'version': '19.0.1.7.0',
+    'version': '19.0.1.7.1',
     'category': 'Human Resources',
     'license': 'LGPL-3',
     'author': 'Payobook',

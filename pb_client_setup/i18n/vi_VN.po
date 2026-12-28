@@ -1266,6 +1266,7 @@ msgid "Editor"
 msgstr "Cách nhập câu trả lời"
 
 #. module: pb_client_setup
+#: code:addons/pb_client_setup/models/claim_packs.py:0
 #: code:addons/pb_client_setup/models/roster_people.py:0
 #. odoo-python
 #: code:addons/pb_client_setup/models/question_editor.py:0
@@ -2253,6 +2254,7 @@ msgstr "Kết thúc"
 
 #. module: pb_client_setup
 #. odoo-python
+#: code:addons/pb_client_setup/models/claim_packs.py:0
 #: code:addons/pb_client_setup/models/overtime_rules.py:0
 #: code:addons/pb_client_setup/models/time_packs.py:0
 #: code:addons/pb_client_setup/models/question_editor.py:0
@@ -2267,6 +2269,7 @@ msgstr "Có"
 
 #. module: pb_client_setup
 #. odoo-python
+#: code:addons/pb_client_setup/models/claim_packs.py:0
 #: code:addons/pb_client_setup/models/overtime_rules.py:0
 #: code:addons/pb_client_setup/models/time_packs.py:0
 #: code:addons/pb_client_setup/models/question_editor.py:0
@@ -10231,247 +10234,152 @@ msgstr ""
 
 #. module: pb_client_setup
 #: model:pb.cs.question,name:pb_client_setup.q_ex_01
-msgid "What can a person claim back?"
-msgstr "Nhân viên được hoàn những chi phí nào?"
+msgid "Which expenses can staff claim?"
+msgstr "Nhân viên được đề nghị hoàn những khoản nào?"
 
 #. module: pb_client_setup
 #: model:pb.cs.question,example:pb_client_setup.q_ex_01
-msgid ""
-"Staff may claim work travel, meals on overnight trips and approved office "
-"supplies."
-msgstr ""
-"Được hoàn tiền đi công tác, ăn khi đi qua đêm và văn phòng phẩm đã duyệt."
+msgid "Staff can claim meals, travel and office supplies."
+msgstr "Nhân viên được đề nghị hoàn tiền ăn, đi lại và văn phòng phẩm."
 
 #. module: pb_client_setup
 #: model:pb.cs.question,detail:pb_client_setup.q_ex_01
-msgid ""
-"List the expense types your company repays. Include any groups, places or "
-"purchases that have different rules."
-msgstr ""
-"Liệt kê loại chi phí được hoàn, tên thường dùng, loại tiền và ai được yêu "
-"cầu hoàn."
+msgid "Everyone sees the same list. Your administrator will check your suggestions."
+msgstr "Mọi người đều thấy cùng một danh sách. Quản trị viên sẽ kiểm tra đề xuất của bạn."
 
 #. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/claim_packs.py:0
 #: model:pb.cs.question,answer_hint:pb_client_setup.q_ex_01
-msgid ""
-"Kind\n"
-"Name\n"
-"Currency\n"
-"Who may claim"
-msgstr ""
-"Loại\n"
-"Tên\n"
-"Tiền tệ\n"
-"Ai được yêu cầu"
+msgid "Kind of expense"
+msgstr "Loại chi phí"
 
 #. module: pb_client_setup
 #: model:pb.cs.question,name:pb_client_setup.q_ex_02
 msgid "What is the yearly limit for each kind of expense?"
-msgstr "Hạn mức năm cho từng loại chi phí là bao nhiêu?"
+msgstr "Hạn mức mỗi năm cho từng loại chi phí là bao nhiêu?"
 
 #. module: pb_client_setup
 #: model:pb.cs.question,example:pb_client_setup.q_ex_02
-msgid ""
-"Books have a yearly limit of SGD 200 per person, starting on 1 January. Work"
-" travel has its own limit."
-msgstr ""
-"Mỗi người được hoàn tối đa 200 SGD tiền sách mỗi năm từ ngày 1 tháng Một. "
-"Công tác có hạn mức riêng."
+msgid "In 2027 each person can claim up to SGD 1,200 for books."
+msgstr "Năm 2027, mỗi người được đề nghị hoàn tối đa 1.200 SGD tiền sách."
 
 #. module: pb_client_setup
 #: model:pb.cs.question,detail:pb_client_setup.q_ex_02
-msgid ""
-"Give a separate amount and currency for each kind of expense. Say when the "
-"yearly limit starts again."
-msgstr ""
-"Ghi năm, nhóm hoặc người được hưởng và số tiền tối đa cho từng loại. Nêu lý "
-"do nếu có ngoại lệ."
+msgid "Choose one year. Receipt dates count from 1 January to 31 December. Enter new limits each year. Individual limits take priority. Trip costs do not count."
+msgstr "Chọn một năm. Ngày trên biên lai được tính từ 1 tháng 1 đến 31 tháng 12. Nhập lại hạn mức mỗi năm. Hạn mức cá nhân được ưu tiên. Không tính chi phí công tác."
 
 #. module: pb_client_setup
 #: model:pb.cs.question,answer_hint:pb_client_setup.q_ex_02
-msgid ""
-"Year\n"
-"Kind\n"
-"Person or everyone\n"
-"Amount\n"
-"Currency\n"
-"Reason"
-msgstr ""
-"Năm\n"
-"Loại\n"
-"Người hoặc tất cả\n"
-"Số tiền\n"
-"Tiền tệ\n"
-"Lý do"
+msgid "Year\nKind of expense\nYearly limit\nCurrency"
+msgstr "Năm\nLoại chi phí\nHạn mức năm\nTiền tệ"
 
 #. module: pb_client_setup
 #: model:pb.cs.question,name:pb_client_setup.q_ex_03
-msgid "Can someone claim more than their limit?"
-msgstr "Có thể yêu cầu hoàn vượt hạn mức không?"
+msgid "Can staff send claims above their yearly limit?"
+msgstr "Nhân viên có thể gửi yêu cầu vượt hạn mức năm không?"
 
 #. module: pb_client_setup
 #: model:pb.cs.question,example:pb_client_setup.q_ex_03
-msgid ""
-"A claim above the book allowance needs the department head’s written "
-"approval."
-msgstr "Vượt hạn mức mua sách cần trưởng bộ phận duyệt bằng văn bản."
+msgid "Yes. The approver checks the extra amount."
+msgstr "Có. Người duyệt kiểm tra số tiền vượt hạn mức."
 
 #. module: pb_client_setup
 #: model:pb.cs.question,detail:pb_client_setup.q_ex_03
-msgid ""
-"Tell us whether a person can submit more than the allowance and who decides "
-"what happens to the extra amount."
-msgstr ""
-"Cho biết có cho phép vượt không. Nếu phải xin phép, nêu rõ ai duyệt và giấy "
-"tờ cần nộp."
+msgid "This matters only when a kind of expense has a yearly limit. Choose who approves claims in AP-11."
+msgstr "Chỉ áp dụng khi loại chi phí có hạn mức năm. Chọn người duyệt yêu cầu trong AP-11."
 
 #. module: pb_client_setup
 #: model:pb.cs.question,name:pb_client_setup.q_ex_04
-msgid "Above what amount do you require a receipt?"
-msgstr "Trên số tiền nào cần hóa đơn?"
+msgid "Do you need any extra receipt checks?"
+msgstr "Bạn có cần kiểm tra thêm gì trên biên lai không?"
 
 #. module: pb_client_setup
 #: model:pb.cs.question,example:pb_client_setup.q_ex_04
-msgid ""
-"A meal over SGD 20 needs a receipt. A meal of exactly SGD 20 does not. Every"
-" hotel stay needs a receipt."
-msgstr ""
-"Ăn trên 20 SGD cần hóa đơn. Đúng 20 SGD thì không. Khách sạn luôn cần hóa "
-"đơn."
+msgid "Finance checks the date on every receipt."
+msgstr "Bộ phận tài chính kiểm tra ngày trên mỗi biên lai."
 
 #. module: pb_client_setup
 #: model:pb.cs.question,detail:pb_client_setup.q_ex_04
-msgid ""
-"Tell us the threshold and exceptions your team uses. Payobook can record "
-"this requirement for follow-up because it has no amount-based receipt "
-"setting today."
-msgstr ""
-"Nêu mức tiền từng loại, có tính mức bằng đúng ngưỡng không và trường hợp "
-"ngoại lệ."
+msgid "Payobook always asks for a receipt, even for small claims. Tell us about any extra checks for your team to do."
+msgstr "Payobook luôn yêu cầu biên lai, kể cả với khoản nhỏ. Hãy cho biết những việc nhóm của bạn cần kiểm tra thêm."
 
 #. module: pb_client_setup
 #: model:pb.cs.question,answer_hint:pb_client_setup.q_ex_04
-msgid ""
-"Amount\n"
-"Currency\n"
-"Kind\n"
-"Exceptions"
-msgstr ""
-"Số tiền\n"
-"Tiền tệ\n"
-"Loại\n"
-"Ngoại lệ"
+msgid "Extra check"
+msgstr "Nội dung cần kiểm tra thêm"
 
 #. module: pb_client_setup
 #: model:pb.cs.question,name:pb_client_setup.q_ex_05
 msgid "Which trip costs should people be able to choose?"
-msgstr "Nhân viên được chọn những khoản công tác phí nào?"
+msgstr "Mọi người có thể chọn những chi phí công tác nào?"
 
 #. module: pb_client_setup
 #: model:pb.cs.question,example:pb_client_setup.q_ex_05
-msgid ""
-"Offer train, taxi, hotel and meals when someone reports business trip costs."
-msgstr ""
-"Khi khai chi phí công tác, có các mục tàu, taxi, khách sạn và ăn uống."
+msgid "List train fares, taxis, hotels and meals for all trips."
+msgstr "Liệt kê tiền tàu, taxi, khách sạn và tiền ăn cho mọi chuyến công tác."
 
 #. module: pb_client_setup
 #: model:pb.cs.question,detail:pb_client_setup.q_ex_05
-msgid ""
-"Give the names travellers should see when they choose a cost type. Mention "
-"any type that only applies to certain trips."
-msgstr "Ghi tên từng mục theo thứ tự hiển thị và cho biết mục nào còn dùng."
+msgid "All trips use the same list. Lower numbers appear first. Keep at least one cost switched on."
+msgstr "Mọi chuyến công tác dùng chung một danh sách. Số nhỏ hơn được xếp trước. Giữ ít nhất một loại chi phí đang bật."
 
 #. module: pb_client_setup
 #: model:pb.cs.question,answer_hint:pb_client_setup.q_ex_05
-msgid ""
-"Category\n"
-"Order\n"
-"In use"
-msgstr ""
-"Loại\n"
-"Thứ tự\n"
-"Đang dùng"
+msgid "Trip cost\nOrder\nIn use"
+msgstr "Chi phí công tác\nThứ tự\nĐang dùng"
 
 #. module: pb_client_setup
 #: model:pb.cs.question,name:pb_client_setup.q_ex_06
-msgid "How much does a day of travel pay?"
-msgstr "Mỗi ngày công tác được trả bao nhiêu?"
+msgid "How much do you pay for each day of travel?"
+msgstr "Bạn trả bao nhiêu cho mỗi ngày công tác?"
 
 #. module: pb_client_setup
 #: model:pb.cs.question,example:pb_client_setup.q_ex_06
-msgid ""
-"For an overnight trip we pay a daily meal allowance of 40. For a half day we"
-" pay 20."
-msgstr "Đi qua đêm được 40 tiền ăn mỗi ngày. Nửa ngày được 20."
+msgid "For a trip to a major city in Singapore, pay SGD 40 a day."
+msgstr "Khi đi công tác tại một thành phố lớn ở Singapore, trả 40 SGD mỗi ngày."
 
 #. module: pb_client_setup
 #: model:pb.cs.question,detail:pb_client_setup.q_ex_06
-msgid ""
-"List the daily amount, currency and whether the destination, length of stay "
-"or part days change it."
-msgstr ""
-"Ghi mức khoán mỗi ngày theo địa điểm, loại tiền, cách trả và mức cho nửa "
-"ngày."
+msgid "Payobook counts whole days, including the first and last day. Give the destination, daily amount, currency and how to pay. Your administrator will check this note."
+msgstr "Payobook tính trọn ngày, kể cả ngày đầu và ngày cuối. Ghi nơi đến, số tiền mỗi ngày, tiền tệ và cách trả. Quản trị viên sẽ kiểm tra ghi chú này."
 
 #. module: pb_client_setup
 #: model:pb.cs.question,answer_hint:pb_client_setup.q_ex_06
-msgid ""
-"Country\n"
-"City group\n"
-"Daily amount\n"
-"Currency\n"
-"How to pay"
-msgstr ""
-"Quốc gia\n"
-"Nhóm thành phố\n"
-"Mức ngày\n"
-"Tiền tệ\n"
-"Cách trả"
+msgid "Country\nCity group\nDaily amount\nCurrency\nHow to pay"
+msgstr "Quốc gia\nNhóm thành phố\nSố tiền mỗi ngày\nTiền tệ\nCách trả"
 
 #. module: pb_client_setup
 #: model:pb.cs.question,name:pb_client_setup.q_ex_07
 msgid "How are approved claims paid back?"
-msgstr "Chi phí đã duyệt được hoàn thế nào?"
+msgstr "Các yêu cầu đã duyệt được hoàn tiền thế nào?"
 
 #. module: pb_client_setup
 #: model:pb.cs.question,example:pb_client_setup.q_ex_07
-msgid ""
-"Pay approved staff claims with the next salary. Urgent travel claims go by "
-"separate bank transfer."
-msgstr ""
-"Hoàn vào kỳ lương kế tiếp. Công tác phí khẩn cấp được chuyển khoản riêng."
+msgid "Finance pays all approved claims separately from salary."
+msgstr "Bộ phận tài chính hoàn tiền mọi yêu cầu đã duyệt riêng với lương."
 
 #. module: pb_client_setup
 #: model:pb.cs.question,detail:pb_client_setup.q_ex_07
-msgid ""
-"Describe how people get their money, when payment happens and which claims "
-"follow a different route."
-msgstr ""
-"Chọn trả cùng lương hay trả riêng. Nếu có ngoại lệ, cho biết loại chi phí và"
-" khi nào áp dụng."
+msgid "Choose one way to pay staff back. Claims already approved keep their payment method."
+msgstr "Chọn một cách hoàn tiền cho nhân viên. Yêu cầu đã duyệt vẫn được trả theo cách cũ."
 
 #. module: pb_client_setup
 #: model:pb.cs.question,name:pb_client_setup.q_ex_08
-msgid "Who approves trips, advances, expense claims and their settlement?"
-msgstr "Ai duyệt chuyến đi, tạm ứng, chi phí và quyết toán?"
+msgid "Who approves trips, claims and the final check of advances?"
+msgstr "Ai duyệt chuyến công tác, yêu cầu hoàn tiền và quyết toán tạm ứng?"
 
 #. module: pb_client_setup
 #: model:pb.cs.question,example:pb_client_setup.q_ex_08
-msgid ""
-"The manager approves the trip, Finance approves the advance and Accounts "
-"checks receipts when the traveller returns."
-msgstr ""
-"Quản lý duyệt chuyến đi, Tài chính duyệt tạm ứng và Kế toán kiểm tra hóa đơn"
-" khi về."
+msgid "The manager approves the trip and its advance together."
+msgstr "Quản lý duyệt chuyến công tác và khoản tạm ứng cùng lúc."
 
 #. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/review.py:0
 #: model:pb.cs.question,detail:pb_client_setup.q_ex_08
-msgid ""
-"Separate permission to travel, money given before the trip, expenses claimed"
-" and the final check of money spent."
-msgstr ""
-"Ghi thứ tự duyệt từng loại, hạn mức và người thay thế. Quyết toán là đối "
-"chiếu tiền đã ứng với chi phí thực tế."
+msgid "See AP-62 for trips, AP-11 for claims and AP-63 for settling advances."
+msgstr "Xem AP-62 về công tác, AP-11 về hoàn tiền và AP-63 về quyết toán tạm ứng."
 
 #. module: pb_client_setup
 #: model:pb.cs.question,name:pb_client_setup.q_hi_01
@@ -12896,67 +12804,43 @@ msgstr ""
 
 #. module: pb_client_setup
 #: model:pb.cs.question,name:pb_client_setup.q_ns_09
-msgid "May people send claims by email or use a company expense card?"
-msgstr "Có thể gửi yêu cầu hoàn tiền qua email hoặc dùng thẻ công ty không?"
+msgid "How does Finance collect receipts and track company card payments?"
+msgstr "Bộ phận tài chính thu biên lai và theo dõi thanh toán bằng thẻ công ty thế nào?"
 
 #. module: pb_client_setup
 #: model:pb.cs.question,example:pb_client_setup.q_ns_09
-msgid ""
-"Allow receipts by email to claims@orchid.example. Staff with a company card "
-"mark the cost as already paid."
-msgstr ""
-"Gửi hóa đơn đến claims@orchid.example. Người dùng thẻ công ty đánh dấu chi "
-"phí đã thanh toán."
+msgid "Staff mark each receipt paid with a company card."
+msgstr "Nhân viên đánh dấu từng biên lai đã trả bằng thẻ công ty."
 
 #. module: pb_client_setup
 #: model:pb.cs.question,detail:pb_client_setup.q_ns_09
-msgid ""
-"Describe the ways people submit purchases and which costs the company has "
-"already paid. Mention whether you use receipt scanning."
-msgstr ""
-"Ghi địa chỉ nhận, có đọc hóa đơn tự động không và cách xử lý chi bằng thẻ "
-"hay hoàn qua lương."
+msgid "Receipts sent by email skip claim approvals and yearly limits. Check this with Finance."
+msgstr "Biên lai gửi qua email bỏ qua bước duyệt hoàn tiền và hạn mức năm. Hãy kiểm tra với bộ phận tài chính."
 
 #. module: pb_client_setup
 #: model:pb.cs.question,answer_hint:pb_client_setup.q_ns_09
-msgid ""
-"Claims email\n"
-"Read receipts\n"
-"Company card\n"
-"Pay with salary"
-msgstr ""
-"Email nhận\n"
-"Đọc hóa đơn\n"
-"Thẻ công ty\n"
-"Trả cùng lương"
+msgid "Claims email\nRead receipts\nCompany card"
+msgstr "Email nhận yêu cầu\nĐọc biên lai\nThẻ công ty"
 
 #. module: pb_client_setup
 #: model:pb.cs.question,name:pb_client_setup.q_ns_10
-msgid "Which journal and payment methods should staff claims use?"
-msgstr "Dùng sổ kế toán và cách thanh toán nào cho hoàn chi phí?"
+msgid "How does Finance record costs paid by the company?"
+msgstr "Bộ phận tài chính ghi nhận chi phí do công ty trả thế nào?"
 
 #. module: pb_client_setup
 #: model:pb.cs.question,example:pb_client_setup.q_ns_10
-msgid ""
-"Record approved claims in our Staff Expenses book. Pay staff by bank "
-"transfer."
-msgstr "Ghi chi phí đã duyệt vào sổ Chi phí nhân viên. Trả bằng chuyển khoản."
+msgid "Finance records company card payments in the expenses book."
+msgstr "Bộ phận tài chính ghi khoản trả bằng thẻ công ty vào sổ chi phí."
 
 #. module: pb_client_setup
 #: model:pb.cs.question,detail:pb_client_setup.q_ns_10
-msgid ""
-"A journal is the accounting book for these costs. Ask Finance for its name "
-"and the ways they pay people back."
-msgstr "Hỏi kế toán tên sổ ghi các khoản hoàn và cách trả được phép."
+msgid "Ask Finance which accounting book and payment methods to use for costs the company paid."
+msgstr "Hỏi bộ phận tài chính dùng sổ kế toán và cách thanh toán nào cho khoản công ty đã trả."
 
 #. module: pb_client_setup
 #: model:pb.cs.question,answer_hint:pb_client_setup.q_ns_10
-msgid ""
-"Journal\n"
-"Payment methods"
-msgstr ""
-"Sổ nhật ký\n"
-"Cách thanh toán"
+msgid "Accounting book\nPayment methods"
+msgstr "Sổ kế toán\nCách thanh toán"
 
 #. module: pb_client_setup
 #: model:pb.cs.question,name:pb_client_setup.q_ns_11
@@ -14352,6 +14236,7 @@ msgstr "Câu hỏi cần kiểm tra"
 
 #. module: pb_client_setup
 #. odoo-python
+#: code:addons/pb_client_setup/models/claim_packs.py:0
 #: code:addons/pb_client_setup/models/question_editor.py:0
 #: code:addons/pb_client_setup/models/cases.py:0
 #: code:addons/pb_client_setup/models/ongoing.py:0
@@ -14360,6 +14245,7 @@ msgstr "Trong kỳ lương tới"
 
 #. module: pb_client_setup
 #. odoo-python
+#: code:addons/pb_client_setup/models/claim_packs.py:0
 #: code:addons/pb_client_setup/models/question_editor.py:0
 #: code:addons/pb_client_setup/models/cases.py:0
 #: code:addons/pb_client_setup/models/ongoing.py:0
@@ -14504,6 +14390,7 @@ msgstr "Thanh toán"
 
 #. module: pb_client_setup
 #. odoo-python
+#: code:addons/pb_client_setup/models/review.py:0
 #: code:addons/pb_client_setup/models/cases.py:0
 msgid "How claims are paid"
 msgstr "Cách thanh toán chi phí"
@@ -14516,6 +14403,7 @@ msgstr "Vượt hạn mức năm %(amount)s"
 
 #. module: pb_client_setup
 #. odoo-python
+#: code:addons/pb_client_setup/models/claim_packs.py:0
 #: code:addons/pb_client_setup/models/cases.py:0
 #: code:addons/pb_client_setup/models/past.py:0
 msgid "Yearly limit"
@@ -16408,6 +16296,7 @@ msgstr ""
 
 #. module: pb_client_setup
 #. odoo-python
+#: code:addons/pb_client_setup/models/claim_packs.py:0
 #: code:addons/pb_client_setup/models/roster_packs.py:0
 #: code:addons/pb_client_setup/models/packs.py:0
 #: code:addons/pb_client_setup/models/approval_people.py:0
@@ -16859,6 +16748,7 @@ msgstr "Chưa thiết lập quy định đi muộn."
 
 #. module: pb_client_setup
 #. odoo-python
+#: code:addons/pb_client_setup/models/claim_packs.py:0
 #: code:addons/pb_client_setup/models/roster_packs.py:0
 #: code:addons/pb_client_setup/models/answers.py:0
 #: code:addons/pb_client_setup/models/leave_packs.py:0
@@ -17257,6 +17147,7 @@ msgid "Leave policies"
 msgstr "Chính sách nghỉ phép"
 
 #. module: pb_client_setup
+#: code:addons/pb_client_setup/models/claim_packs.py:0
 #: code:addons/pb_client_setup/models/time_packs.py:0
 #. odoo-python
 #: code:addons/pb_client_setup/models/leave_packs.py:0
@@ -17298,6 +17189,7 @@ msgstr ""
 
 #. module: pb_client_setup
 #. odoo-python
+#: code:addons/pb_client_setup/models/claim_packs.py:0
 #: code:addons/pb_client_setup/models/leave_packs.py:0
 msgid "Switched off"
 msgstr "Đã tắt"
@@ -21595,6 +21487,7 @@ msgstr "Dùng một dòng cho mỗi cài đặt. Xóa dòng trùng."
 
 #. module: pb_client_setup
 #. odoo-python
+#: code:addons/pb_client_setup/models/claim_packs.py:0
 #: code:addons/pb_client_setup/models/roster_packs.py:0
 #: code:addons/pb_client_setup/models/pay_rows.py:0
 #: code:addons/pb_client_setup/models/people_packs.py:0
@@ -24970,6 +24863,7 @@ msgstr "Trả lời câu này trong phần Trả lời. Để trống ô này."
 
 #. module: pb_client_setup
 #. odoo-python
+#: code:addons/pb_client_setup/models/claim_packs.py:0
 #: code:addons/pb_client_setup/models/company_packs.py:0
 msgid "Ask an administrator for this company to check this answer."
 msgstr "Nhờ quản trị viên của công ty này kiểm tra câu trả lời."
@@ -25933,3 +25827,322 @@ msgstr "Bạn không thể hoàn tác thay đổi này vì đã có người ứ
 #: code:addons/pb_client_setup/models/people_packs.py:0
 msgid "You cannot undo this change because a contract uses %(job)s."
 msgstr "Bạn không thể hoàn tác thay đổi này vì một hợp đồng có ghi vị trí %(job)s."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/review.py:0
+msgid "Kinds of expense"
+msgstr "Loại chi phí"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/review.py:0
+msgid "Yearly claim limits"
+msgstr "Hạn mức hoàn tiền hằng năm"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/review.py:0
+msgid "Claims above the limit"
+msgstr "Yêu cầu vượt hạn mức"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/review.py:0
+msgid "Receipts"
+msgstr "Biên lai"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/review.py:0
+msgid "Trip costs"
+msgstr "Chi phí công tác"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/review.py:0
+msgid "Daily travel allowance"
+msgstr "Phụ cấp công tác theo ngày"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/review.py:0
+msgid "Payobook always asks for a receipt. Check any extra steps with Finance."
+msgstr "Payobook luôn yêu cầu biên lai. Hỏi bộ phận tài chính về các bước bổ sung."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/review.py:0
+msgid "Expense settings"
+msgstr "Cài đặt chi phí"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/review.py:0
+msgid "Expenses › Settings"
+msgstr "Chi phí › Cài đặt"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/review.py:0
+msgid "Expenses › Settings › Per-diem policies"
+msgstr "Chi phí › Cài đặt › Chính sách phụ cấp theo ngày"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/review.py:0
+msgid "Ask an HR manager to check the daily travel allowance."
+msgstr "Nhờ quản lý nhân sự kiểm tra phụ cấp công tác theo ngày."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/claim_packs.py:0
+#: code:addons/pb_client_setup/models/review.py:0
+msgid "Ask an expense or payroll manager to check this answer."
+msgstr "Nhờ quản lý chi phí hoặc tiền lương kiểm tra câu trả lời này."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/claim_packs.py:0
+msgid "Expenses › Settings › How claims are paid"
+msgstr "Chi phí › Cài đặt › Cách hoàn tiền"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/claim_packs.py:0
+msgid "Expenses › Settings › Trip expense categories"
+msgstr "Chi phí › Cài đặt › Loại chi phí công tác"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/claim_packs.py:0
+msgid "Expenses › Settings › Yearly claim limits"
+msgstr "Chi phí › Cài đặt › Hạn mức hoàn tiền hằng năm"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/claim_packs.py:0
+msgid "Claims approved before the change keep their payment method, even after Undo."
+msgstr "Các yêu cầu đã duyệt trước khi thay đổi vẫn được trả theo cách cũ, kể cả khi hoàn tác."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/claim_packs.py:0
+msgid "Choose a trip cost."
+msgstr "Chọn một chi phí công tác."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/claim_packs.py:0
+msgid "the trip cost name"
+msgstr "tên chi phí công tác"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/claim_packs.py:0
+msgid "Choose a current kind of expense."
+msgstr "Chọn một loại chi phí đang dùng."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/claim_packs.py:0
+msgid "Ask an HR manager to check the trip costs."
+msgstr "Nhờ quản lý nhân sự kiểm tra các chi phí công tác."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/claim_packs.py:0
+msgid "We will ask this after claim payments are set up."
+msgstr "Chúng tôi sẽ hỏi sau khi thiết lập cách hoàn tiền."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/claim_packs.py:0
+msgid "We will ask this after business trips are set up."
+msgstr "Chúng tôi sẽ hỏi sau khi thiết lập công tác."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/claim_packs.py:0
+msgid "Every company here uses this list. Only add new trip costs."
+msgstr "Mọi công ty ở đây dùng chung danh sách này. Chỉ thêm chi phí công tác mới."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/claim_packs.py:0
+msgid "Add a trip cost"
+msgstr "Thêm chi phí công tác"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/claim_packs.py:0
+msgid "Change a trip cost"
+msgstr "Đổi chi phí công tác"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/claim_packs.py:0
+msgid "In use"
+msgstr "Đang dùng"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/claim_packs.py:0
+msgid "Check the trip cost named “%s” again."
+msgstr "Kiểm tra lại chi phí công tác tên “%s”."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/claim_packs.py:0
+msgid "The trip cost name “%s” is already in use."
+msgstr "Tên chi phí công tác “%s” đã được dùng."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/claim_packs.py:0
+msgid "Enter a whole number for the order."
+msgstr "Nhập số nguyên cho thứ tự."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/claim_packs.py:0
+msgid "Check the order and use of “%s”."
+msgstr "Kiểm tra thứ tự và trạng thái sử dụng của “%s”."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/claim_packs.py:0
+msgid "We will ask this after you have kinds of expense to choose from."
+msgstr "Chúng tôi sẽ hỏi sau khi có loại chi phí để chọn."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/claim_packs.py:0
+msgid "Add a limit"
+msgstr "Thêm hạn mức"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/claim_packs.py:0
+msgid "Individual limit"
+msgstr "Hạn mức cá nhân"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/claim_packs.py:0
+msgid "Another currency"
+msgstr "Tiền tệ khác"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/claim_packs.py:0
+msgid "Current limits"
+msgstr "Hạn mức hiện tại"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/claim_packs.py:0
+msgid "Enter a year from 2000 to 2100."
+msgstr "Nhập năm từ 2000 đến 2100."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/claim_packs.py:0
+msgid "Use one year and list each kind of expense once."
+msgstr "Chỉ chọn một năm và ghi mỗi loại chi phí một lần."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/claim_packs.py:0
+msgid "Use %(currency)s for %(kind)s in %(year)s."
+msgstr "Dùng %(currency)s cho %(kind)s năm %(year)s."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/claim_packs.py:0
+msgid "Check the amount in %(currency)s for %(kind)s in %(year)s."
+msgstr "Kiểm tra số tiền bằng %(currency)s cho %(kind)s năm %(year)s."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/claim_packs.py:0
+msgid "Trip cost"
+msgstr "Chi phí công tác"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/claim_packs.py:0
+msgid "Order"
+msgstr "Thứ tự"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/claim_packs.py:0
+msgid "Keep at least one trip cost switched on."
+msgstr "Giữ ít nhất một loại chi phí công tác đang bật."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/claim_packs.py:0
+msgid "Order %(number)s · %(status)s"
+msgstr "Thứ tự %(number)s · %(status)s"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/claim_packs.py:0
+msgid "Year"
+msgstr "Năm"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/claim_packs.py:0
+msgid "Staff see this limit at once."
+msgstr "Nhân viên thấy hạn mức này ngay."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/claim_packs.py:0
+msgid "People can send claims above their limit. The approver decides."
+msgstr "Nhân viên có thể gửi yêu cầu vượt hạn mức. Người duyệt sẽ quyết định."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/claim_packs.py:0
+msgid "Approved claims are added to the next regular pay with no tax. Finance no longer pays them."
+msgstr "Khoản đã duyệt được cộng vào kỳ lương thường lệ tiếp theo và không chịu thuế. Bộ phận tài chính không trả riêng nữa."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/claim_packs.py:0
+msgid "Every company here uses this list."
+msgstr "Mọi công ty ở đây dùng chung danh sách này."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/claim_packs.py:0
+msgid "Pay schemes using a file or another currency: %(count)s. Check these claims by hand. They are not added automatically."
+msgstr "Có %(count)s chế độ lương dùng tệp hoặc tiền tệ khác. Hãy tự kiểm tra các yêu cầu này vì chúng không được tự động cộng vào lương."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/claim_packs.py:0
+msgid "Nobody can claim this."
+msgstr "Không ai được đề nghị hoàn khoản này."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/claim_packs.py:0
+msgid "People already above this limit, including claims awaiting approval: %s."
+msgstr "Số người đã vượt hạn mức này, kể cả yêu cầu chờ duyệt: %s."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/claim_packs.py:0
+msgid "Check %(kind)s for %(year)s in Yearly claim limits."
+msgstr "Kiểm tra %(kind)s năm %(year)s trong Hạn mức hoàn tiền hằng năm."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/claim_packs.py:0
+msgid "Enter a new amount in %s"
+msgstr "Nhập số tiền mới bằng %s"

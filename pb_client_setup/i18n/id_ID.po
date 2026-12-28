@@ -1272,6 +1272,7 @@ msgid "Editor"
 msgstr "Cara mengisi jawaban"
 
 #. module: pb_client_setup
+#: code:addons/pb_client_setup/models/claim_packs.py:0
 #: code:addons/pb_client_setup/models/roster_people.py:0
 #. odoo-python
 #: code:addons/pb_client_setup/models/question_editor.py:0
@@ -2286,6 +2287,7 @@ msgstr "Selesai"
 
 #. module: pb_client_setup
 #. odoo-python
+#: code:addons/pb_client_setup/models/claim_packs.py:0
 #: code:addons/pb_client_setup/models/overtime_rules.py:0
 #: code:addons/pb_client_setup/models/time_packs.py:0
 #: code:addons/pb_client_setup/models/question_editor.py:0
@@ -2300,6 +2302,7 @@ msgstr "Ya"
 
 #. module: pb_client_setup
 #. odoo-python
+#: code:addons/pb_client_setup/models/claim_packs.py:0
 #: code:addons/pb_client_setup/models/overtime_rules.py:0
 #: code:addons/pb_client_setup/models/time_packs.py:0
 #: code:addons/pb_client_setup/models/question_editor.py:0
@@ -10397,250 +10400,152 @@ msgstr ""
 
 #. module: pb_client_setup
 #: model:pb.cs.question,name:pb_client_setup.q_ex_01
-msgid "What can a person claim back?"
-msgstr "Biaya apa yang bisa diminta kembali?"
+msgid "Which expenses can staff claim?"
+msgstr "Biaya apa yang boleh diajukan staf?"
 
 #. module: pb_client_setup
 #: model:pb.cs.question,example:pb_client_setup.q_ex_01
-msgid ""
-"Staff may claim work travel, meals on overnight trips and approved office "
-"supplies."
-msgstr ""
-"Karyawan dapat meminta penggantian perjalanan dinas, makan saat menginap dan"
-" alat kantor yang disetujui."
+msgid "Staff can claim meals, travel and office supplies."
+msgstr "Staf boleh mengajukan biaya makan, perjalanan, dan alat tulis kantor."
 
 #. module: pb_client_setup
 #: model:pb.cs.question,detail:pb_client_setup.q_ex_01
-msgid ""
-"List the expense types your company repays. Include any groups, places or "
-"purchases that have different rules."
-msgstr ""
-"Sebutkan jenis biaya, nama yang dikenal, mata uang dan siapa yang boleh "
-"meminta penggantian."
+msgid "Everyone sees the same list. Your administrator will check your suggestions."
+msgstr "Semua orang melihat daftar yang sama. Administrator akan memeriksa usulan Anda."
 
 #. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/claim_packs.py:0
 #: model:pb.cs.question,answer_hint:pb_client_setup.q_ex_01
-msgid ""
-"Kind\n"
-"Name\n"
-"Currency\n"
-"Who may claim"
-msgstr ""
-"Jenis\n"
-"Nama\n"
-"Mata uang\n"
-"Yang berhak"
+msgid "Kind of expense"
+msgstr "Jenis biaya"
 
 #. module: pb_client_setup
 #: model:pb.cs.question,name:pb_client_setup.q_ex_02
 msgid "What is the yearly limit for each kind of expense?"
-msgstr "Berapa batas tahunan tiap jenis biaya?"
+msgstr "Berapa batas tahunan untuk setiap jenis biaya?"
 
 #. module: pb_client_setup
 #: model:pb.cs.question,example:pb_client_setup.q_ex_02
-msgid ""
-"Books have a yearly limit of SGD 200 per person, starting on 1 January. Work"
-" travel has its own limit."
-msgstr ""
-"Batas buku 200 SGD per orang per tahun mulai 1 Januari. Perjalanan dinas "
-"punya batas sendiri."
+msgid "In 2027 each person can claim up to SGD 1,200 for books."
+msgstr "Pada tahun 2027, setiap orang boleh mengajukan biaya buku hingga SGD 1.200."
 
 #. module: pb_client_setup
 #: model:pb.cs.question,detail:pb_client_setup.q_ex_02
-msgid ""
-"Give a separate amount and currency for each kind of expense. Say when the "
-"yearly limit starts again."
-msgstr ""
-"Tuliskan tahun, penerima dan jumlah maksimum tiap jenis. Jelaskan alasan "
-"untuk pengecualian."
+msgid "Choose one year. Receipt dates count from 1 January to 31 December. Enter new limits each year. Individual limits take priority. Trip costs do not count."
+msgstr "Pilih satu tahun. Tanggal kuitansi dihitung dari 1 Januari hingga 31 Desember. Masukkan batas baru setiap tahun. Batas per orang berlaku lebih dulu. Biaya perjalanan dinas tidak dihitung."
 
 #. module: pb_client_setup
 #: model:pb.cs.question,answer_hint:pb_client_setup.q_ex_02
-msgid ""
-"Year\n"
-"Kind\n"
-"Person or everyone\n"
-"Amount\n"
-"Currency\n"
-"Reason"
-msgstr ""
-"Tahun\n"
-"Jenis\n"
-"Orang atau semua\n"
-"Jumlah\n"
-"Mata uang\n"
-"Alasan"
+msgid "Year\nKind of expense\nYearly limit\nCurrency"
+msgstr "Tahun\nJenis biaya\nBatas tahunan\nMata uang"
 
 #. module: pb_client_setup
 #: model:pb.cs.question,name:pb_client_setup.q_ex_03
-msgid "Can someone claim more than their limit?"
-msgstr "Bolehkah meminta penggantian melebihi batas?"
+msgid "Can staff send claims above their yearly limit?"
+msgstr "Bolehkah staf mengajukan biaya di atas batas tahunan?"
 
 #. module: pb_client_setup
 #: model:pb.cs.question,example:pb_client_setup.q_ex_03
-msgid ""
-"A claim above the book allowance needs the department head’s written "
-"approval."
-msgstr "Biaya buku di atas batas perlu persetujuan tertulis kepala bagian."
+msgid "Yes. The approver checks the extra amount."
+msgstr "Ya. Pemberi persetujuan memeriksa kelebihannya."
 
 #. module: pb_client_setup
 #: model:pb.cs.question,detail:pb_client_setup.q_ex_03
-msgid ""
-"Tell us whether a person can submit more than the allowance and who decides "
-"what happens to the extra amount."
-msgstr ""
-"Jelaskan apakah boleh melebihi batas. Jika perlu izin, sebutkan siapa yang "
-"menyetujui dan bukti yang diperlukan."
+msgid "This matters only when a kind of expense has a yearly limit. Choose who approves claims in AP-11."
+msgstr "Ini hanya berlaku jika jenis biaya memiliki batas tahunan. Pilih pemberi persetujuan di AP-11."
 
 #. module: pb_client_setup
 #: model:pb.cs.question,name:pb_client_setup.q_ex_04
-msgid "Above what amount do you require a receipt?"
-msgstr "Di atas jumlah berapa perlu kuitansi?"
+msgid "Do you need any extra receipt checks?"
+msgstr "Apakah kuitansi perlu diperiksa lebih lanjut?"
 
 #. module: pb_client_setup
 #: model:pb.cs.question,example:pb_client_setup.q_ex_04
-msgid ""
-"A meal over SGD 20 needs a receipt. A meal of exactly SGD 20 does not. Every"
-" hotel stay needs a receipt."
-msgstr ""
-"Makan di atas 20 SGD perlu kuitansi. Tepat 20 SGD tidak perlu. Hotel selalu "
-"perlu kuitansi."
+msgid "Finance checks the date on every receipt."
+msgstr "Tim keuangan memeriksa tanggal setiap kuitansi."
 
 #. module: pb_client_setup
 #: model:pb.cs.question,detail:pb_client_setup.q_ex_04
-msgid ""
-"Tell us the threshold and exceptions your team uses. Payobook can record "
-"this requirement for follow-up because it has no amount-based receipt "
-"setting today."
-msgstr ""
-"Sebutkan batas tiap jenis, apakah nilai yang tepat sama termasuk dan "
-"pengecualiannya."
+msgid "Payobook always asks for a receipt, even for small claims. Tell us about any extra checks for your team to do."
+msgstr "Payobook selalu meminta kuitansi, bahkan untuk klaim kecil. Beri tahu kami apa lagi yang perlu diperiksa oleh tim Anda."
 
 #. module: pb_client_setup
 #: model:pb.cs.question,answer_hint:pb_client_setup.q_ex_04
-msgid ""
-"Amount\n"
-"Currency\n"
-"Kind\n"
-"Exceptions"
-msgstr ""
-"Jumlah\n"
-"Mata uang\n"
-"Jenis\n"
-"Pengecualian"
+msgid "Extra check"
+msgstr "Pemeriksaan tambahan"
 
 #. module: pb_client_setup
 #: model:pb.cs.question,name:pb_client_setup.q_ex_05
 msgid "Which trip costs should people be able to choose?"
-msgstr "Biaya perjalanan apa yang dapat dipilih?"
+msgstr "Biaya perjalanan dinas apa yang boleh dipilih?"
 
 #. module: pb_client_setup
 #: model:pb.cs.question,example:pb_client_setup.q_ex_05
-msgid ""
-"Offer train, taxi, hotel and meals when someone reports business trip costs."
-msgstr "Saat melaporkan perjalanan, pilih kereta, taksi, hotel atau makan."
+msgid "List train fares, taxis, hotels and meals for all trips."
+msgstr "Cantumkan biaya kereta, taksi, hotel, dan makan untuk semua perjalanan dinas."
 
 #. module: pb_client_setup
 #: model:pb.cs.question,detail:pb_client_setup.q_ex_05
-msgid ""
-"Give the names travellers should see when they choose a cost type. Mention "
-"any type that only applies to certain trips."
-msgstr ""
-"Tulis nama kategori sesuai urutan tampilan dan tandai yang masih digunakan."
+msgid "All trips use the same list. Lower numbers appear first. Keep at least one cost switched on."
+msgstr "Semua perjalanan dinas memakai daftar yang sama. Nomor kecil muncul lebih dulu. Biarkan setidaknya satu jenis biaya aktif."
 
 #. module: pb_client_setup
 #: model:pb.cs.question,answer_hint:pb_client_setup.q_ex_05
-msgid ""
-"Category\n"
-"Order\n"
-"In use"
-msgstr ""
-"Kategori\n"
-"Urutan\n"
-"Dipakai"
+msgid "Trip cost\nOrder\nIn use"
+msgstr "Biaya perjalanan\nUrutan\nAktif"
 
 #. module: pb_client_setup
 #: model:pb.cs.question,name:pb_client_setup.q_ex_06
-msgid "How much does a day of travel pay?"
-msgstr "Berapa uang harian perjalanan dinas?"
+msgid "How much do you pay for each day of travel?"
+msgstr "Berapa tunjangan per hari perjalanan dinas?"
 
 #. module: pb_client_setup
 #: model:pb.cs.question,example:pb_client_setup.q_ex_06
-msgid ""
-"For an overnight trip we pay a daily meal allowance of 40. For a half day we"
-" pay 20."
-msgstr "Jika menginap, uang makan 40 per hari. Setengah hari mendapat 20."
+msgid "For a trip to a major city in Singapore, pay SGD 40 a day."
+msgstr "Untuk perjalanan ke kota besar di Singapura, bayar SGD 40 per hari."
 
 #. module: pb_client_setup
 #: model:pb.cs.question,detail:pb_client_setup.q_ex_06
-msgid ""
-"List the daily amount, currency and whether the destination, length of stay "
-"or part days change it."
-msgstr ""
-"Sebutkan jumlah per hari menurut lokasi, mata uang, cara membayar dan tarif "
-"setengah hari."
+msgid "Payobook counts whole days, including the first and last day. Give the destination, daily amount, currency and how to pay. Your administrator will check this note."
+msgstr "Payobook menghitung hari penuh, termasuk hari pertama dan terakhir. Tulis tujuan, jumlah harian, mata uang, dan cara membayar. Administrator akan memeriksa catatan ini."
 
 #. module: pb_client_setup
 #: model:pb.cs.question,answer_hint:pb_client_setup.q_ex_06
-msgid ""
-"Country\n"
-"City group\n"
-"Daily amount\n"
-"Currency\n"
-"How to pay"
-msgstr ""
-"Negara\n"
-"Kelompok kota\n"
-"Jumlah harian\n"
-"Mata uang\n"
-"Cara bayar"
+msgid "Country\nCity group\nDaily amount\nCurrency\nHow to pay"
+msgstr "Negara\nKelompok kota\nJumlah harian\nMata uang\nCara membayar"
 
 #. module: pb_client_setup
 #: model:pb.cs.question,name:pb_client_setup.q_ex_07
 msgid "How are approved claims paid back?"
-msgstr "Bagaimana biaya yang disetujui diganti?"
+msgstr "Bagaimana klaim yang disetujui dibayar?"
 
 #. module: pb_client_setup
 #: model:pb.cs.question,example:pb_client_setup.q_ex_07
-msgid ""
-"Pay approved staff claims with the next salary. Urgent travel claims go by "
-"separate bank transfer."
-msgstr ""
-"Bayar bersama gaji berikutnya. Biaya perjalanan mendesak ditransfer "
-"terpisah."
+msgid "Finance pays all approved claims separately from salary."
+msgstr "Tim keuangan membayar semua klaim yang disetujui secara terpisah dari gaji."
 
 #. module: pb_client_setup
 #: model:pb.cs.question,detail:pb_client_setup.q_ex_07
-msgid ""
-"Describe how people get their money, when payment happens and which claims "
-"follow a different route."
-msgstr ""
-"Pilih bersama gaji atau terpisah. Untuk pengecualian, sebutkan jenis biaya "
-"dan kapan berlaku."
+msgid "Choose one way to pay staff back. Claims already approved keep their payment method."
+msgstr "Pilih satu cara untuk mengganti biaya staf. Klaim yang sudah disetujui tetap memakai cara pembayaran semula."
 
 #. module: pb_client_setup
 #: model:pb.cs.question,name:pb_client_setup.q_ex_08
-msgid "Who approves trips, advances, expense claims and their settlement?"
-msgstr ""
-"Siapa yang menyetujui perjalanan, uang muka, klaim dan penyelesaiannya?"
+msgid "Who approves trips, claims and the final check of advances?"
+msgstr "Siapa yang menyetujui perjalanan, klaim, dan penyelesaian uang muka?"
 
 #. module: pb_client_setup
 #: model:pb.cs.question,example:pb_client_setup.q_ex_08
-msgid ""
-"The manager approves the trip, Finance approves the advance and Accounts "
-"checks receipts when the traveller returns."
-msgstr ""
-"Atasan menyetujui perjalanan, Keuangan menyetujui uang muka dan Akuntansi "
-"memeriksa kuitansi saat pulang."
+msgid "The manager approves the trip and its advance together."
+msgstr "Manajer menyetujui perjalanan dan uang mukanya sekaligus."
 
 #. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/review.py:0
 #: model:pb.cs.question,detail:pb_client_setup.q_ex_08
-msgid ""
-"Separate permission to travel, money given before the trip, expenses claimed"
-" and the final check of money spent."
-msgstr ""
-"Urutkan pemeriksa tiap jenis, batas nilai dan penggantinya. Penyelesaian "
-"berarti mencocokkan uang muka dengan biaya sebenarnya."
+msgid "See AP-62 for trips, AP-11 for claims and AP-63 for settling advances."
+msgstr "Lihat AP-62 untuk perjalanan, AP-11 untuk klaim, dan AP-63 untuk penyelesaian uang muka."
 
 #. module: pb_client_setup
 #: model:pb.cs.question,name:pb_client_setup.q_hi_01
@@ -13096,71 +13001,43 @@ msgstr ""
 
 #. module: pb_client_setup
 #: model:pb.cs.question,name:pb_client_setup.q_ns_09
-msgid "May people send claims by email or use a company expense card?"
-msgstr "Bolehkah mengirim klaim lewat email atau memakai kartu perusahaan?"
+msgid "How does Finance collect receipts and track company card payments?"
+msgstr "Bagaimana tim keuangan mengumpulkan kuitansi dan mencatat pembayaran kartu perusahaan?"
 
 #. module: pb_client_setup
 #: model:pb.cs.question,example:pb_client_setup.q_ns_09
-msgid ""
-"Allow receipts by email to claims@orchid.example. Staff with a company card "
-"mark the cost as already paid."
-msgstr ""
-"Kirim kuitansi ke claims@orchid.example. Pemakai kartu perusahaan menandai "
-"biaya sudah dibayar."
+msgid "Staff mark each receipt paid with a company card."
+msgstr "Staf menandai setiap kuitansi yang dibayar dengan kartu perusahaan."
 
 #. module: pb_client_setup
 #: model:pb.cs.question,detail:pb_client_setup.q_ns_09
-msgid ""
-"Describe the ways people submit purchases and which costs the company has "
-"already paid. Mention whether you use receipt scanning."
-msgstr ""
-"Tulis alamat penerima, apakah kuitansi dibaca otomatis dan cara menangani "
-"kartu atau pembayaran bersama gaji."
+msgid "Receipts sent by email skip claim approvals and yearly limits. Check this with Finance."
+msgstr "Kuitansi yang dikirim lewat email melewati persetujuan klaim dan batas tahunan. Tanyakan hal ini kepada tim keuangan."
 
 #. module: pb_client_setup
 #: model:pb.cs.question,answer_hint:pb_client_setup.q_ns_09
-msgid ""
-"Claims email\n"
-"Read receipts\n"
-"Company card\n"
-"Pay with salary"
-msgstr ""
-"Email klaim\n"
-"Baca kuitansi\n"
-"Kartu perusahaan\n"
-"Bayar bersama gaji"
+msgid "Claims email\nRead receipts\nCompany card"
+msgstr "Email klaim\nBaca kuitansi\nKartu perusahaan"
 
 #. module: pb_client_setup
 #: model:pb.cs.question,name:pb_client_setup.q_ns_10
-msgid "Which journal and payment methods should staff claims use?"
-msgstr "Jurnal dan metode pembayaran apa untuk klaim karyawan?"
+msgid "How does Finance record costs paid by the company?"
+msgstr "Bagaimana tim keuangan mencatat biaya yang dibayar perusahaan?"
 
 #. module: pb_client_setup
 #: model:pb.cs.question,example:pb_client_setup.q_ns_10
-msgid ""
-"Record approved claims in our Staff Expenses book. Pay staff by bank "
-"transfer."
-msgstr ""
-"Catat klaim yang disetujui di buku Biaya Karyawan. Bayar melalui transfer "
-"bank."
+msgid "Finance records company card payments in the expenses book."
+msgstr "Tim keuangan mencatat pembayaran kartu perusahaan di buku biaya."
 
 #. module: pb_client_setup
 #: model:pb.cs.question,detail:pb_client_setup.q_ns_10
-msgid ""
-"A journal is the accounting book for these costs. Ask Finance for its name "
-"and the ways they pay people back."
-msgstr ""
-"Tanyakan nama jurnal pencatatan klaim dan cara bayar yang diizinkan kepada "
-"akuntansi."
+msgid "Ask Finance which accounting book and payment methods to use for costs the company paid."
+msgstr "Tanyakan kepada tim keuangan buku dan metode pembayaran yang dipakai untuk biaya yang dibayar perusahaan."
 
 #. module: pb_client_setup
 #: model:pb.cs.question,answer_hint:pb_client_setup.q_ns_10
-msgid ""
-"Journal\n"
-"Payment methods"
-msgstr ""
-"Jurnal\n"
-"Metode pembayaran"
+msgid "Accounting book\nPayment methods"
+msgstr "Buku akuntansi\nMetode pembayaran"
 
 #. module: pb_client_setup
 #: model:pb.cs.question,name:pb_client_setup.q_ns_11
@@ -14578,6 +14455,7 @@ msgstr "Pertanyaan untuk diperiksa"
 
 #. module: pb_client_setup
 #. odoo-python
+#: code:addons/pb_client_setup/models/claim_packs.py:0
 #: code:addons/pb_client_setup/models/question_editor.py:0
 #: code:addons/pb_client_setup/models/cases.py:0
 #: code:addons/pb_client_setup/models/ongoing.py:0
@@ -14586,6 +14464,7 @@ msgstr "Dalam penggajian berikutnya"
 
 #. module: pb_client_setup
 #. odoo-python
+#: code:addons/pb_client_setup/models/claim_packs.py:0
 #: code:addons/pb_client_setup/models/question_editor.py:0
 #: code:addons/pb_client_setup/models/cases.py:0
 #: code:addons/pb_client_setup/models/ongoing.py:0
@@ -14730,6 +14609,7 @@ msgstr "Pembayaran"
 
 #. module: pb_client_setup
 #. odoo-python
+#: code:addons/pb_client_setup/models/review.py:0
 #: code:addons/pb_client_setup/models/cases.py:0
 msgid "How claims are paid"
 msgstr "Cara pembayaran klaim"
@@ -14742,6 +14622,7 @@ msgstr "Melebihi batas tahunan sebesar %(amount)s"
 
 #. module: pb_client_setup
 #. odoo-python
+#: code:addons/pb_client_setup/models/claim_packs.py:0
 #: code:addons/pb_client_setup/models/cases.py:0
 #: code:addons/pb_client_setup/models/past.py:0
 msgid "Yearly limit"
@@ -16649,6 +16530,7 @@ msgstr ""
 
 #. module: pb_client_setup
 #. odoo-python
+#: code:addons/pb_client_setup/models/claim_packs.py:0
 #: code:addons/pb_client_setup/models/roster_packs.py:0
 #: code:addons/pb_client_setup/models/packs.py:0
 #: code:addons/pb_client_setup/models/approval_people.py:0
@@ -17114,6 +16996,7 @@ msgstr "Aturan keterlambatan belum diatur."
 
 #. module: pb_client_setup
 #. odoo-python
+#: code:addons/pb_client_setup/models/claim_packs.py:0
 #: code:addons/pb_client_setup/models/roster_packs.py:0
 #: code:addons/pb_client_setup/models/answers.py:0
 #: code:addons/pb_client_setup/models/leave_packs.py:0
@@ -17525,6 +17408,7 @@ msgid "Leave policies"
 msgstr "Kebijakan cuti"
 
 #. module: pb_client_setup
+#: code:addons/pb_client_setup/models/claim_packs.py:0
 #: code:addons/pb_client_setup/models/time_packs.py:0
 #. odoo-python
 #: code:addons/pb_client_setup/models/leave_packs.py:0
@@ -17566,6 +17450,7 @@ msgstr ""
 
 #. module: pb_client_setup
 #. odoo-python
+#: code:addons/pb_client_setup/models/claim_packs.py:0
 #: code:addons/pb_client_setup/models/leave_packs.py:0
 msgid "Switched off"
 msgstr "Dinonaktifkan"
@@ -21913,6 +21798,7 @@ msgstr "Gunakan baris terpisah untuk setiap pengaturan. Hapus baris ganda."
 
 #. module: pb_client_setup
 #. odoo-python
+#: code:addons/pb_client_setup/models/claim_packs.py:0
 #: code:addons/pb_client_setup/models/roster_packs.py:0
 #: code:addons/pb_client_setup/models/pay_rows.py:0
 #: code:addons/pb_client_setup/models/people_packs.py:0
@@ -25307,6 +25193,7 @@ msgstr "Jawab pertanyaan ini di Jawaban. Kosongkan sel ini."
 
 #. module: pb_client_setup
 #. odoo-python
+#: code:addons/pb_client_setup/models/claim_packs.py:0
 #: code:addons/pb_client_setup/models/company_packs.py:0
 msgid "Ask an administrator for this company to check this answer."
 msgstr "Minta administrator perusahaan ini memeriksa jawaban ini."
@@ -26280,3 +26167,322 @@ msgstr "Anda tidak dapat membatalkan perubahan ini karena sudah ada pelamar untu
 #: code:addons/pb_client_setup/models/people_packs.py:0
 msgid "You cannot undo this change because a contract uses %(job)s."
 msgstr "Anda tidak dapat membatalkan perubahan ini karena ada kontrak yang mencantumkan posisi %(job)s."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/review.py:0
+msgid "Kinds of expense"
+msgstr "Jenis biaya"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/review.py:0
+msgid "Yearly claim limits"
+msgstr "Batas klaim tahunan"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/review.py:0
+msgid "Claims above the limit"
+msgstr "Klaim di atas batas"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/review.py:0
+msgid "Receipts"
+msgstr "Kuitansi"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/review.py:0
+msgid "Trip costs"
+msgstr "Biaya perjalanan dinas"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/review.py:0
+msgid "Daily travel allowance"
+msgstr "Tunjangan perjalanan harian"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/review.py:0
+msgid "Payobook always asks for a receipt. Check any extra steps with Finance."
+msgstr "Payobook selalu meminta kuitansi. Tanyakan langkah tambahan kepada tim keuangan."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/review.py:0
+msgid "Expense settings"
+msgstr "Pengaturan biaya"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/review.py:0
+msgid "Expenses › Settings"
+msgstr "Biaya › Pengaturan"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/review.py:0
+msgid "Expenses › Settings › Per-diem policies"
+msgstr "Biaya › Pengaturan › Kebijakan uang harian"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/review.py:0
+msgid "Ask an HR manager to check the daily travel allowance."
+msgstr "Minta manajer SDM memeriksa tunjangan perjalanan harian."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/claim_packs.py:0
+#: code:addons/pb_client_setup/models/review.py:0
+msgid "Ask an expense or payroll manager to check this answer."
+msgstr "Minta manajer biaya atau penggajian memeriksa jawaban ini."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/claim_packs.py:0
+msgid "Expenses › Settings › How claims are paid"
+msgstr "Biaya › Pengaturan › Cara pembayaran klaim"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/claim_packs.py:0
+msgid "Expenses › Settings › Trip expense categories"
+msgstr "Biaya › Pengaturan › Kategori biaya perjalanan dinas"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/claim_packs.py:0
+msgid "Expenses › Settings › Yearly claim limits"
+msgstr "Biaya › Pengaturan › Batas klaim tahunan"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/claim_packs.py:0
+msgid "Claims approved before the change keep their payment method, even after Undo."
+msgstr "Klaim yang disetujui sebelum perubahan tetap memakai cara pembayaran semula, termasuk setelah perubahan dibatalkan."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/claim_packs.py:0
+msgid "Choose a trip cost."
+msgstr "Pilih biaya perjalanan dinas."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/claim_packs.py:0
+msgid "the trip cost name"
+msgstr "nama biaya perjalanan dinas"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/claim_packs.py:0
+msgid "Choose a current kind of expense."
+msgstr "Pilih jenis biaya yang masih digunakan."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/claim_packs.py:0
+msgid "Ask an HR manager to check the trip costs."
+msgstr "Minta manajer SDM memeriksa biaya perjalanan dinas."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/claim_packs.py:0
+msgid "We will ask this after claim payments are set up."
+msgstr "Kami akan menanyakan ini setelah pembayaran klaim diatur."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/claim_packs.py:0
+msgid "We will ask this after business trips are set up."
+msgstr "Kami akan menanyakan ini setelah perjalanan dinas diatur."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/claim_packs.py:0
+msgid "Every company here uses this list. Only add new trip costs."
+msgstr "Semua perusahaan di sini memakai daftar ini. Anda hanya dapat menambah biaya perjalanan baru."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/claim_packs.py:0
+msgid "Add a trip cost"
+msgstr "Tambah biaya perjalanan"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/claim_packs.py:0
+msgid "Change a trip cost"
+msgstr "Ubah biaya perjalanan"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/claim_packs.py:0
+msgid "In use"
+msgstr "Aktif"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/claim_packs.py:0
+msgid "Check the trip cost named “%s” again."
+msgstr "Periksa lagi biaya perjalanan bernama “%s”."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/claim_packs.py:0
+msgid "The trip cost name “%s” is already in use."
+msgstr "Nama biaya perjalanan “%s” sudah digunakan."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/claim_packs.py:0
+msgid "Enter a whole number for the order."
+msgstr "Masukkan bilangan bulat untuk urutan."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/claim_packs.py:0
+msgid "Check the order and use of “%s”."
+msgstr "Periksa urutan dan status penggunaan “%s”."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/claim_packs.py:0
+msgid "We will ask this after you have kinds of expense to choose from."
+msgstr "Kami akan menanyakan ini setelah jenis biaya tersedia."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/claim_packs.py:0
+msgid "Add a limit"
+msgstr "Tambah batas"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/claim_packs.py:0
+msgid "Individual limit"
+msgstr "Batas per orang"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/claim_packs.py:0
+msgid "Another currency"
+msgstr "Mata uang lain"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/claim_packs.py:0
+msgid "Current limits"
+msgstr "Batas saat ini"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/claim_packs.py:0
+msgid "Enter a year from 2000 to 2100."
+msgstr "Masukkan tahun antara 2000 dan 2100."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/claim_packs.py:0
+msgid "Use one year and list each kind of expense once."
+msgstr "Pilih satu tahun dan cantumkan setiap jenis biaya satu kali."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/claim_packs.py:0
+msgid "Use %(currency)s for %(kind)s in %(year)s."
+msgstr "Gunakan %(currency)s untuk %(kind)s pada tahun %(year)s."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/claim_packs.py:0
+msgid "Check the amount in %(currency)s for %(kind)s in %(year)s."
+msgstr "Periksa jumlah dalam %(currency)s untuk %(kind)s pada tahun %(year)s."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/claim_packs.py:0
+msgid "Trip cost"
+msgstr "Biaya perjalanan"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/claim_packs.py:0
+msgid "Order"
+msgstr "Urutan"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/claim_packs.py:0
+msgid "Keep at least one trip cost switched on."
+msgstr "Biarkan setidaknya satu jenis biaya perjalanan aktif."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/claim_packs.py:0
+msgid "Order %(number)s · %(status)s"
+msgstr "Urutan %(number)s · %(status)s"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/claim_packs.py:0
+msgid "Year"
+msgstr "Tahun"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/claim_packs.py:0
+msgid "Staff see this limit at once."
+msgstr "Staf langsung melihat batas ini."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/claim_packs.py:0
+msgid "People can send claims above their limit. The approver decides."
+msgstr "Staf dapat mengirim klaim di atas batas. Pemberi persetujuan yang memutuskan."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/claim_packs.py:0
+msgid "Approved claims are added to the next regular pay with no tax. Finance no longer pays them."
+msgstr "Klaim yang disetujui ditambahkan ke gaji rutin berikutnya tanpa pajak. Tim keuangan tidak lagi membayarnya secara terpisah."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/claim_packs.py:0
+msgid "Every company here uses this list."
+msgstr "Semua perusahaan di sini memakai daftar ini."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/claim_packs.py:0
+msgid "Pay schemes using a file or another currency: %(count)s. Check these claims by hand. They are not added automatically."
+msgstr "Ada %(count)s skema gaji yang memakai berkas atau mata uang lain. Periksa klaim ini secara manual karena tidak ditambahkan otomatis."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/claim_packs.py:0
+msgid "Nobody can claim this."
+msgstr "Tidak ada yang boleh mengajukan biaya ini."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/claim_packs.py:0
+msgid "People already above this limit, including claims awaiting approval: %s."
+msgstr "Jumlah orang yang sudah melebihi batas ini, termasuk klaim yang menunggu persetujuan: %s."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/claim_packs.py:0
+msgid "Check %(kind)s for %(year)s in Yearly claim limits."
+msgstr "Periksa %(kind)s untuk tahun %(year)s di Batas klaim tahunan."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/claim_packs.py:0
+msgid "Enter a new amount in %s"
+msgstr "Masukkan jumlah baru dalam %s"

@@ -176,3 +176,84 @@ class PbExpenseAllowance(models.Model):
                         'left': self.money(facts['left'], facts['currency']),
                         'pct': pct, 'none_left': not facts['left']})
         return out
+
+    @api.model
+    def _setup_kinds(self):
+        company = self.env.company
+        # Match the employee claim form, including the company-specific cost.
+        kinds = self.env['product.product'].sudo().with_company(company).with_context(
+            active_test=True, lang='en_US').search([
+                ('can_be_expensed', '=', True), ('company_id', 'in', [False, company.id])],
+                order='name, id')
+        return kinds.filtered(lambda kind: not kind.standard_price)
+
+    @api.model
+    def _setup_state(self, row):
+        company = self.env.company
+        kind = self._setup_kinds().filtered(lambda product: product.id == row['kind'])
+        if not kind or kind.name != row['name']:
+            raise ValidationError(_('Choose a current kind of expense.'))
+        if type(row['year']) is not int or not 2000 <= row['year'] <= 2100:
+            raise ValidationError(_('Enter a year from 2000 to 2100.'))
+        currency = company.currency_id
+        if row['currency'] != currency.name:
+            raise ValidationError(_('Use %(currency)s for %(kind)s in %(year)s.',
+                                    currency=currency.name, kind=kind.name, year=row['year']))
+        limits = self.with_context(active_test=False).search([
+            ('company_id', '=', company.id), ('year', '=', row['year']),
+            ('product_id', '=', kind.id), ('employee_id', '=', False)], order='active desc, id desc')
+        if len(limits.filtered('active')) > 1 or (limits and limits[0].active and limits[0].currency_id != currency):
+            raise ValidationError(_('Check %(kind)s for %(year)s in Yearly claim limits.',
+                                    kind=kind.name, year=row['year']))
+        limit = limits.filtered(lambda item: item.currency_id == currency)[:1]
+        return dict(id=limit.id or False, year=row['year'], kind=kind.id, name=kind.name,
+                    currency=currency.name, amount=limit.amount if limit else 0,
+                    active=bool(limit and limit.active))
+
+    @api.model
+    def _setup_save(self, row, before, *, active=True):
+        import math
+        self.check_access('write')
+        company = self.env.company
+        currency = company.currency_id
+        if self._setup_state(row) != before:
+            raise ValidationError(_('Check %(kind)s for %(year)s in Yearly claim limits.',
+                                    kind=row['name'], year=row['year']))
+        amount = row['amount']
+        if (type(amount) not in (float, int) or not 0 <= amount < 10**13
+                or not math.isfinite(amount) or currency.round(amount) != amount):
+            raise ValidationError(_('Check the amount in %(currency)s for %(kind)s in %(year)s.',
+                                    currency=currency.name, kind=row['name'], year=row['year']))
+        values = dict(amount=amount, currency_id=currency.id, active=active)
+        if not before['id']:
+            return self.create(dict(values, company_id=company.id, product_id=row['kind'],
+                                    year=row['year'], employee_id=False)).id
+        if before['active'] != active or amount != before['amount']:
+            self.browse(before['id']).write(values)
+        return before['id']
+
+    @api.model
+    def _setup_undo(self, before, saved):
+        if before['id'] and before['id'] != saved['id']:
+            raise ValidationError(_('Check %(kind)s for %(year)s in Yearly claim limits.',
+                                    kind=saved['name'], year=saved['year']))
+        return self._setup_save(before if before['id'] else saved, saved, active=before['active'])
+
+    @api.model
+    def _setup_over_count(self, row):
+        """Count only people governed by this company limit. No names leave here."""
+        self.check_access('write')
+        company = self.env.company
+        year = row['year']
+        individual = self.search([
+            ('company_id', '=', company.id), ('year', '=', year), ('product_id', '=', row['kind']),
+            ('employee_id', '!=', False)]).mapped('employee_id').ids
+        totals = self.env['hr.expense'].sudo()._read_group([
+            ('company_id', '=', company.id), ('employee_id.company_id', '=', company.id),
+            ('employee_id', 'not in', individual), ('product_id', '=', row['kind']),
+            ('currency_id', '=', company.currency_id.id), ('pb_claim_id.company_id', '=', company.id),
+            ('date', '>=', '%s-01-01' % year), ('date', '<=', '%s-12-31' % year),
+            ('pb_claim_id.state', 'in', USED_STATES + WAITING_STATES)],
+            ['employee_id'], ['total_amount_currency:sum'])
+        return sum(company.currency_id.compare_amounts(total, row['amount']) > 0
+                   for person, total in totals)

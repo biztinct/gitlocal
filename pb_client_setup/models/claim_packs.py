@@ -1,0 +1,441 @@
+"""Guided claims and travel. Only Confirm and Undo call the owning services."""
+from decimal import Decimal
+import re
+
+from babel.numbers import format_decimal
+
+from odoo import _, fields
+from odoo.exceptions import UserError
+
+from .company_packs import LocalAnswer
+from .packs import _integer, _keys, _step, _text
+from .people_packs import PeopleTable, _normal
+from .roster_packs import _later
+from .time_packs import CompanyValues, _box_error, _row_error
+
+
+class ExpenseLink:
+    action = 'pb_expenses_hub.action_pb_expenses_hub'
+    check_saved = True
+
+    def available_current(self, company, payload):
+        try:
+            return self.current(company, payload)
+        except (UserError, LookupError, ValueError):
+            return None
+
+    def client_match(self, company, decision):
+        if self.recorded_match(decision):
+            return super().client_match(company, decision)
+        if (decision.decision != 'updated' or not decision.reviewed or not decision.before
+                or decision.answer_id.plan_id.company_id != company or decision.answer_id.question_id != self.question
+                or decision.revision != decision.answer_id.revision):
+            return None, False
+        current = self.available_current(company, decision.reviewed)
+        return current, self.equal(current, decision.reviewed) is True
+
+    def link(self):
+        return dict(action=self.action, context={'pb_lens': 'workspace_settings'}, label=self.label)
+
+    def can_open(self, company, payload=None):
+        return not self.review_access(company)
+
+    def review_access(self, company):
+        if company != self.env.company or not self.env.user.has_group('base.group_system'):
+            return _('Ask an administrator for this company to check this answer.')
+        reason = self.blocked(company)
+        if reason:
+            return reason
+        if not self._allowed(company):
+            return (_('Ask an HR manager to check the trip costs.') if self.name == 'trip_cost_types'
+                    else _('Ask an expense or payroll manager to check this answer.'))
+        return False
+
+    def save_access(self, company, payload, undo=False):
+        return self.review_access(company)
+
+
+class ClaimChoice(ExpenseLink, LocalAnswer, CompanyValues):
+    model = 'pb.expense.pay.setup'
+    ref = 'pb_expense_payroll.action_pb_expense_pay_setup'
+
+    @property
+    def label(self):
+        return _('Expenses › Settings › How claims are paid')
+
+    def later(self, company):
+        if self.model not in self.env or self.field not in self.env[self.model]._fields:
+            return _later(_('We will ask this after claim payments are set up.'))
+        return False
+
+    def _allowed(self, company):
+        setup = self.service(company)
+        return self._has_access(setup, 'create') and setup._pb_can_setup()
+
+    @property
+    def fields(self):
+        return (self.field,)
+
+    def choices(self, company):
+        if self.later(company):
+            return {}
+        if self.field == 'paid_by':
+            return dict(self.env[self.model]._fields[self.field]._description_selection(self.env))
+        return {'yes': _('Yes'), 'no': _('No')}
+
+    def steps(self, payload):
+        return [_step(self.field, self.question.name, 'one', self.choices(self.env.company))]
+
+    def previous_text(self, value):
+        if isinstance(value, dict) and value.get('choice') and not self.choices(self.env.company):
+            # The historical labels remain readable even if the app is gone.
+            labels = ({'finance': _('By finance'), 'payrun': _('In the next pay run')}
+                      if self.field == 'paid_by' else {'yes': _('Yes'), 'no': _('No')})
+            return value.get('words') or labels.get(value['choice'], '')
+        return super().previous_text(value)
+
+    def sheet_choices(self):
+        return [dict(key=key, label=label, usual=False)
+                for key, label in self.choices(self.env.company).items()]
+
+    def sheet_choice(self, key):
+        return self.clean({self.field: key})
+
+    def _answered(self, key, payload):
+        value = payload.get(key)
+        return isinstance(value, str) and value in self.choices(self.env.company)
+
+    def clean(self, payload):
+        _keys(payload, self.fields)
+        if not self._answered(self.field, payload):
+            raise _box_error(self.field, self.question.name)
+        return {self.field: payload[self.field]}
+
+    def lines(self, payload, company):
+        value = payload.get(self.field)
+        label = self.choices(company).get(value) if isinstance(value, str) else None
+        return [(self.question.name, label)] if label else []
+
+    def current(self, company, payload=None):
+        if self.later(company):
+            return None
+        if self.field == 'paid_by':
+            value = company.sudo().pb_claims_paid_by or 'finance'
+        else:
+            value = 'yes' if company.sudo().pb_expense_allow_over else 'no'
+        return {self.field: value} if value in self.choices(company) else None
+
+    def _save(self, value):
+        chosen = value[self.field]
+        self._checked(self.env['pb.settings'].claims_pay_save({
+            self.field: chosen if self.field == 'paid_by' else chosen == 'yes'}))
+        return self.env.company.ids
+
+    def same_target(self, company, saved, records):
+        return records == company.ids
+
+
+class ClaimOverLimit(ClaimChoice):
+    name = 'claim_over_limit'
+    field = 'allow_over'
+
+    def confirmation(self, payload, company):
+        if payload[self.field] == 'yes' and payload != self.current(company):
+            return [dict(code='over', message=_('People can send claims above their limit. The approver decides.'))]
+        return []
+
+
+class ClaimPayment(ClaimChoice):
+    name = 'claim_payment'
+    field = 'paid_by'
+
+    def confirmation(self, payload, company):
+        if payload == self.current(company):
+            return []
+        ticks = []
+        if payload['paid_by'] == 'payrun':
+            ticks.append(dict(code='pay', message=_(
+                'Approved claims are added to the next regular pay with no tax. Finance no longer pays them.')))
+            from odoo.addons.pb_expense_payroll.models.common import scheme_asks_file
+            schemes = self.env['hr.formula.config'].sudo().search([
+                ('company_id', '=', company.id), ('state', '=', 'active'), ('parent_branch_id', '=', False)])
+            count = sum(bool(scheme_asks_file(self.env, scheme) or
+                             (scheme.currency_id or company.currency_id) != company.currency_id)
+                        for scheme in schemes)
+            if count:
+                ticks.append(dict(code='manual', message=_(
+                    'Pay schemes using a file or another currency: %(count)s. Check these claims by hand. '
+                    'They are not added automatically.', count=count)))
+        waiting = self.env['pb.settings'].claims_pay()['waiting_words']
+        if not waiting:
+            # An unsaved form may have no default company yet.
+            waiting = self.service(company).new(dict(company_id=company.id)).waiting_words
+        if waiting:
+            ticks.append(dict(code='waiting', message=waiting))
+        return ticks
+
+    def warnings(self, payload, company):
+        return [_('Claims approved before the change keep their payment method, even after Undo.')]
+
+
+class ExpenseRows(ExpenseLink, PeopleTable):
+    """Use the shared table validator, but keep the owning service's row snapshots."""
+    def draft(self, value):
+        # Money has already been checked when a confirmed row is reopened.
+        rows = value.get('rows') if isinstance(value, dict) else None
+        if self.name == 'claim_year_limits' and isinstance(rows, list):
+            value = dict(value, rows=[dict(row, amount=str(row['amount'])) if isinstance(row, dict)
+                                      and type(row.get('amount')) is float else row for row in rows])
+        return super().draft(value)
+
+    def preview(self, payload):
+        # A saved addition now has the same name as an existing cost. Describe
+        # its stored values without treating it as a second request to add it.
+        rows = payload.get('rows') if isinstance(payload, dict) else None
+        if rows and all(isinstance(r, dict) and set(r) == set(self.columns)
+                        and ('amount' not in r or type(r['amount']) in (int, float)) for r in rows):
+            return _text(self.lines(payload, self.env.company))
+        return super().preview(payload)
+
+    def _allowed(self, company):
+        return self._has_access(self.service(company), 'read', 'write', 'create')
+
+    def _lookup(self, company, row):
+        # Plan readers can see the relevant rows, never the staff behind them.
+        return self.service(company).sudo()._setup_state(row)
+
+    def current(self, company, payload=None):
+        if not payload or self.model not in self.env:
+            return None
+        return dict(rows=[self._visible(row, state) for row, state in
+                          zip(payload['rows'], self.hidden(company, payload))])
+
+    def match_equal(self, current, reviewed):
+        # The rows are already in answer order. A missing limit must never
+        # become equal to a zero limit through the generic empty-value rules.
+        return self.equal(current, reviewed)
+
+    def client_match(self, company, decision):
+        current, same = super().client_match(company, decision)
+        if same and not self.same_target(company, decision.reviewed, decision.records):
+            return current, False
+        return current, same
+
+    def _save_reviewed(self, value, snapshot):
+        company = self.env.company
+        self._check_confirmations(value)
+        old = self.hidden(company, value)
+        if snapshot is not None and old != snapshot['hidden']:
+            raise UserError(_('The settings changed. Check the rows again.'))
+        service = self.service(company)
+        # Turn on replacements before switching off the old choices.
+        for row, state in sorted(zip(value['rows'], old), key=lambda pair: not pair[0].get('active', True)):
+            if self._visible(row, state) != row:
+                service._setup_save(row, state)
+        return self.target_ids(company, value)
+
+    def restore_snapshot(self, company, saved, records, snapshot):
+        for tick in self.undo_confirmation(snapshot, company):
+            if tick['code'] not in self.confirmations:
+                raise UserError(tick['message'])
+        service = self.service(company)
+        pairs = list(zip(snapshot['hidden'], snapshot['saved_hidden']))
+        for old, now in sorted(pairs, key=lambda pair: not pair[0]['active']):
+            if old != now:
+                service._setup_undo(old, now)
+        for old, now in pairs:
+            expected = old if old['id'] else dict(now, active=False)
+            if service._setup_state(expected) != expected:
+                raise UserError(_('The earlier value could not be restored. Nothing was changed.'))
+
+
+class TripCostTypes(ExpenseRows):
+    name = 'trip_cost_types'
+    model = 'pb.trip.expense.category'
+    ref = 'pb_business_trip.action_pb_trip_expense_category'
+    columns = ('name', 'id', 'sequence', 'active')
+
+    @property
+    def label(self):
+        return _('Expenses › Settings › Trip expense categories')
+
+    def later(self, company):
+        if self.model not in self.env:
+            return _later(_('We will ask this after business trips are set up.'))
+        return False
+
+    def choices(self, company):
+        if self.later(company):
+            return {}
+        service = self.service(company).sudo().with_context(active_test=False, lang='en_US')
+        return dict(shared=service._setup_shared(), items=[
+            dict(id=item.id, name=item.name, sequence=item.sequence, active=item.active)
+            for item in service.search([])], titles=[_('Trip cost'), _('Order'), _('In use')],
+            shared_note=_('Every company here uses this list. Only add new trip costs.'),
+            add=_('Add a trip cost'), choose=_('Change a trip cost'), on=_('In use'), off=_('Switched off'))
+
+    def _clean(self, raw, options, result):
+        ident = _integer(raw.get('id', 0), _('Choose a trip cost.'), 0)
+        name = self._text_cell(raw, 'name', _('the trip cost name'), 200)
+        existing = next((item for item in options['items'] if item['id'] == ident), None)
+        if ident and not existing:
+            self._refuse('name', _('Check the trip cost named “%s” again.', name))
+        if any(_normal(row['name']) == _normal(name) or (ident and row['id'] == ident) for row in result):
+            self._refuse('name', _('The trip cost name “%s” is already in use.', name))
+        try:
+            sequence = raw.get('sequence')
+            if sequence in (None, ''):
+                sequence = existing['sequence'] if existing else 10
+            order = _integer(sequence, _('Enter a whole number for the order.'), 0)
+        except UserError as exc:
+            self._refuse('sequence', str(exc))
+        active = raw.get('active', existing['active'] if existing else True)
+        if type(active) is not bool or (not ident and not active):
+            self._refuse('active', _('Check the order and use of “%s”.', name))
+        row = dict(id=ident, name=name, sequence=order, active=active)
+        if existing and options['shared'] and row != existing:
+            self._refuse('name', options['shared_note'])
+        if not ident:
+            match = next((item for item in options['items'] if _normal(item['name']) == _normal(name)), None)
+            if match:
+                record = self.env[self.model].browse(match['id'])
+                if match['active'] or match['name'] != name or not self._can_reuse(self.env.company, record):
+                    self._refuse('name', _('The trip cost name “%s” is already in use.', name))
+        return row
+
+    def clean(self, payload):
+        clean = super().clean(payload)
+        if not any(row['active'] for row in clean['rows']):
+            ids = [row['id'] for row in clean['rows']]
+            if not self.service(self.env.company).sudo().search_count([('id', 'not in', ids)], limit=1):
+                raise _row_error(len(ids) - 1, 'active', _('Keep at least one trip cost switched on.'))
+        return clean
+
+    def compare(self, company, payload):
+        result = super().compare(company, payload)
+        if self.model in self.env and not self.service(company).search_count([], limit=1):
+            # The last active cost must stay on, even if it was just created.
+            result['undo_available'] = False
+        return result
+
+    def undo_issue(self, company, snapshot):
+        if not snapshot.get('saved_hidden') or self.model not in self.env:
+            return False
+        service = self.service(company)
+        pairs = list(zip(snapshot['hidden'], snapshot['saved_hidden']))
+        if service._setup_shared() and any(old['active'] and old != now for old, now in pairs):
+            return _('Every company here uses this list. Only add new trip costs.')
+        if (not any(old['active'] for old, now in pairs)
+                and not service.search_count([('id', 'not in', [now['id'] for old, now in pairs])], limit=1)):
+            return _('Keep at least one trip cost switched on.')
+        return False
+
+    def _visible(self, row, state):
+        return dict(state, id=row['id']) if state['id'] else dict(row, active=False, missing=True)
+
+    def lines(self, payload, company):
+        return [(row['name'], _('Not set yet') if row.get('missing') else
+                 _('Order %(number)s · %(status)s', number=row['sequence'],
+                   status=_('In use') if row['active'] else _('Switched off'))) for row in payload['rows']]
+
+    def confirmation(self, payload, company):
+        if self.service(company)._setup_shared():
+            return [dict(code='shared', message=_('Every company here uses this list.'))]
+        return []
+
+    def undo_confirmation(self, snapshot, company):
+        return self.confirmation(snapshot['value'], company)
+
+    def restore_snapshot(self, company, saved, records, snapshot):
+        super().restore_snapshot(company, saved, records, snapshot)
+        return [now['id'] for old, now in zip(snapshot['hidden'], snapshot['saved_hidden'])
+                if not old['active'] and now['active']]
+
+
+class ClaimYearLimits(ExpenseRows):
+    name = 'claim_year_limits'
+    model = 'pb.expense.allowance'
+    ref = 'pb_expense_allowance.action_pb_expense_allowance'
+    columns = ('kind', 'name', 'year', 'currency', 'amount')
+
+    @property
+    def label(self):
+        return _('Expenses › Settings › Yearly claim limits')
+
+    def later(self, company):
+        if self.model not in self.env or not self.service(company).sudo()._setup_kinds():
+            return _later(_('We will ask this after you have kinds of expense to choose from.'))
+        return False
+
+    def _money(self, amount, currency):
+        return '%s %s' % (currency, format_decimal(amount, locale=self.env.lang or 'en_US', decimal_quantization=False))
+
+    def choices(self, company):
+        if self.model not in self.env:
+            return {}
+        service = self.service(company).sudo()
+        today = fields.Date.context_today(self.question)
+        currency = company.currency_id
+        kinds = {kind.id: kind.name for kind in service._setup_kinds()}
+        limits = []
+        for limit in service.search([('company_id', '=', company.id), ('product_id', 'in', list(kinds))]):
+            personal = bool(limit.employee_id)
+            limits.append(dict(year=limit.year, kind=limit.product_id.id, personal=personal,
+                               fixed=personal or limit.currency_id != currency,
+                               money=self._money(limit.amount, limit.currency_id.name)))
+        return dict(kinds=kinds, currency=currency.name, digits=currency.decimal_places, limits=limits,
+                    year=today.year + int(today.month >= 11), titles=[_('Kind of expense'), _('Year'), _('Yearly limit')],
+                    add=_('Add a limit'), personal=_('Individual limit'), fixed=_('Another currency'),
+                    current=_('Current limits'), everyone=_('Everyone'),
+                    reenter=_('Enter a new amount in %s', currency.name))
+
+    def _clean(self, raw, options, result):
+        kind = _integer(raw.get('kind'), _('Choose a current kind of expense.'))
+        name = options['kinds'].get(kind)
+        if not name or raw.get('name', name) != name:
+            self._refuse('kind', _('Choose a current kind of expense.'))
+        try:
+            year = _integer(raw.get('year'), _('Enter a year from 2000 to 2100.'), 2000, 2100)
+        except UserError as exc:
+            self._refuse('year', str(exc))
+        if any(row['year'] != year or row['kind'] == kind for row in result):
+            self._refuse('year', _('Use one year and list each kind of expense once.'))
+        currency = options['currency']
+        if raw.get('currency') != currency:
+            self._refuse('amount', _('Use %(currency)s for %(kind)s in %(year)s.', currency=currency, kind=name, year=year))
+        if any(item['kind'] == kind and item['year'] == year and item['fixed'] and not item['personal']
+               for item in options['limits']):
+            self._refuse('kind', _('Check %(kind)s for %(year)s in Yearly claim limits.', kind=name, year=year))
+        amount = str(raw.get('amount', ''))
+        if (not re.fullmatch(r'[0-9]{1,13}(?:\.[0-9]{1,12})?', amount)
+                or Decimal(amount) != Decimal(str(self.env.company.currency_id.round(float(amount))))):
+            self._refuse('amount', _('Check the amount in %(currency)s for %(kind)s in %(year)s.',
+                                     currency=currency, kind=name, year=year))
+        return dict(kind=kind, name=name, year=year, currency=currency, amount=float(amount))
+
+    def _visible(self, row, state):
+        return dict(row, amount=state['amount'] if state['active'] else None)
+
+    def lines(self, payload, company):
+        return [('%s · %s' % (row['name'], row['year']), self._money(row['amount'], row['currency'])
+                 if row['amount'] is not None else _('No limit')) for row in payload['rows']]
+
+    def _ticks(self, company, rows):
+        ticks = [dict(code='limits', message=_('Staff see this limit at once.'))]
+        for index, row in enumerate(rows):
+            if row['amount'] is None:
+                continue
+            title = '%s · %s · %s' % (row['name'], row['year'], self._money(row['amount'], row['currency']))
+            if not row['amount']:
+                ticks.append(dict(code='zero%s' % index, message=title + ' · ' + _('Nobody can claim this.')))
+            count = self.service(company)._setup_over_count(row)
+            if count:
+                ticks.append(dict(code='above%s' % index, message=title + ' · ' + _(
+                    'People already above this limit, including claims awaiting approval: %s.', count)))
+        return ticks
+
+    def confirmation(self, payload, company):
+        return self._ticks(company, payload['rows'])
+
+    def undo_confirmation(self, snapshot, company):
+        return self._ticks(company, snapshot['value']['rows'])
