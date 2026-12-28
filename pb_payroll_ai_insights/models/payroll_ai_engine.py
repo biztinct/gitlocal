@@ -98,7 +98,9 @@ CRITICAL RULES FOR DATA QUERIES:
   - "response": Your natural language explanation/narrative
   - "chart": A Chart.js configuration object (if a chart is appropriate)
   - "insights": A list of key insight strings
-  - "follow_up_questions": Suggested follow-up questions
+  - "follow_up_questions": 2-3 next questions, each written the way the PERSON would ask YOU
+    (for example "Which department grew the most this year?"). Never a question addressed to
+    the person ("Would you like …?", "Do you want …?", "Shall I …?").
 
 - For chart configurations, use this EXACT Chart.js v4 format:
   {

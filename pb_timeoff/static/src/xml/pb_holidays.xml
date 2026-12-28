@@ -241,7 +241,7 @@
             <t t-else="">
               <h3 t-esc="form.batch.name"/>
               <p t-esc="form.batch.source"/>
-              <p t-if="form.batch.state === 'published' and canEdit">To change a published holiday, close this window and choose Edit in Compare calendars.</p>
+              <p t-if="form.batch.state === 'published' and canEdit">To change a published holiday, close this window, open Edit calendars and choose Edit beside the holiday.</p>
               <div t-foreach="form.batch.rows" t-as="row" t-key="row.id" class="pbhd-import-row">
                 <div t-if="form.edit and form.edit.id === row.id" class="pbhd-row-editor">
                   <label class="pbhd-import-field">Holiday name

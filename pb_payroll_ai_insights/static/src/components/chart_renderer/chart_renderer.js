@@ -6,6 +6,51 @@ import { rpc } from "@web/core/network/rpc";
 import { Dialog } from "@web/core/dialog/dialog";
 import { _t } from "@web/core/l10n/translation";
 
+// CHARTFIX (owner, 28 Dec 2026): one colour per bar. The same list, in the
+// same order, as PAYAI_COLORS in models/payroll_chart_schema.py.
+export const PAYAI_COLORS = [
+    "#6366f1", "#22c55e", "#f59e0b", "#ef4444", "#06b6d4", "#8b5cf6",
+    "#ec4899", "#f97316", "#14b8a6", "#64748b", "#a78bfa", "#4ade80",
+];
+const PER_LABEL_TYPES = ["bar", "pie", "doughnut", "polarArea"];
+
+/** A chart with ONE set of figures gets a colour per label on the types that
+ *  draw a shape per label (bar, pie, ring, polar) and one colour on the rest
+ *  (line, radar) — also after the type is switched, where a bar chart's single
+ *  colour used to make a one-colour pie. Charts comparing several sets keep
+ *  a colour per set. Changes `config` in place. */
+export function colourByLabel(config) {
+    const sets = config?.data?.datasets;
+    if (!Array.isArray(sets) || sets.length !== 1 || !sets[0] || typeof sets[0] !== "object") {
+        return config;
+    }
+    const set = sets[0];
+    // A set drawn as its own type (a line over a bar config) keeps its look.
+    if (set.type && set.type !== config.type) return config;
+    const count = (config.data.labels || []).length || (set.data || []).length;
+    if (PER_LABEL_TYPES.includes(config.type)) {
+        if (!count) return config;
+        // Colours chosen bar by bar (red for a negative figure) are kept.
+        const own = set.backgroundColor;
+        if (Array.isArray(own) && own.length >= count && new Set(own).size > 1) {
+            return config;
+        }
+        set.backgroundColor = Array.from({ length: count },
+            (_, i) => PAYAI_COLORS[i % PAYAI_COLORS.length]);
+        delete set.borderColor;
+        if (config.type === "bar") {
+            // The legend's one swatch would name a single colour for all bars.
+            config.options = config.options || {};
+            config.options.plugins = config.options.plugins || {};
+            config.options.plugins.legend = { ...(config.options.plugins.legend || {}), display: false };
+        }
+    } else if (Array.isArray(set.backgroundColor) || Array.isArray(set.borderColor)) {
+        set.borderColor = PAYAI_COLORS[0];
+        set.backgroundColor = PAYAI_COLORS[0] + "33";
+    }
+    return config;
+}
+
 /**
  * ChartRenderer — Reusable OWL component that renders a Chart.js chart
  * from a JSON configuration object.
@@ -118,6 +163,8 @@ export class ChartRenderer extends Component {
             if (this.showToolbar && this.state.currentType) {
                 config.type = this.state.currentType;
             }
+
+            colourByLabel(config);
 
             // Ensure responsive options
             if (!config.options) config.options = {};

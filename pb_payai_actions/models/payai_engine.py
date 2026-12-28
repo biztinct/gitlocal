@@ -12,7 +12,7 @@ import logging
 from odoo import api, models
 from odoo.exceptions import AccessError
 
-from ..payai import runner
+from ..payai import registry, runner
 from ..payai.cards import what_can_you_do_chip
 from ..payai.gate import learn_action_denied, tier_on
 from ..payai.i18n import reset_lang, set_lang
@@ -52,6 +52,12 @@ class PayrollAIEngine(models.Model):
         if not self.env.context.get('payai_ask_only') or (context or {}).get('payai_resolve'):
             return False
         if runner.go_ahead_words(message):
+            return False
+        # CHARTFIX: a tapped follow-up is sent as a question, and the
+        # "What can you do?" chip rides among the follow-ups — it still gets
+        # its command list.
+        hit = registry.match(message)
+        if hit and hit[0] == 'what_can_you_do':
             return False
         return runner._open_question(runner.Ctx(self, context)) is None
 

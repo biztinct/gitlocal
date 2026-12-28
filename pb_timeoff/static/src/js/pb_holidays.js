@@ -253,7 +253,7 @@ export class PbHolidays extends Component {
         return [
             { key: "year", label: _t("Year view") },
             { key: "month", label: _t("Monthly calendar") },
-            { key: "compare", label: _t("Compare calendars") },
+            { key: "compare", label: _t("Edit calendars") },
             ...(this.canEdit ? [{ key: "imports", label: _t("Review & publish") }] : []),
             ...(this.canEdit ? [{ key: "policies", label: _t("Leave guide") }] : []),
         ];
