@@ -693,7 +693,7 @@ class TestQuestionPacks(TransactionCase):
     def migrate(self):
         from pathlib import Path
         import runpy
-        script = Path(__file__).parents[1] / 'migrations' / '19.0.17.6.0' / 'end-migrate.py'
+        script = Path(__file__).parents[1] / 'migrations' / '19.0.17.7.0' / 'end-migrate.py'
         runpy.run_path(str(script))['migrate'](self.env.cr, '19.0.10.0.0')
 
     def _released_record(self, key, value):
@@ -888,7 +888,7 @@ class TestQuestionPacks(TransactionCase):
         expected = dict(rows=[shift(minutes=45)])
         answer = self._released_record('wf_01', original)
         decision = self.plan.env['pb.cs.requirement'].create(dict(answer_id=answer.id, revision=1,
-            decision='accepted', reviewed=expected))
+            decision='accepted', reviewed=expected, accepted_correction=expected))
         pack.apply(expected, self.company)
         self.assertTrue(self.service.review_settings()['rows'][0]['already'])
         self.assertTrue(pack.recorded_match(decision))
@@ -898,6 +898,36 @@ class TestQuestionPacks(TransactionCase):
         self.change('apply', answer)
         self.assertEqual(pack.current(self.company, expected), expected)
         self.assertEqual(answer.value, original)
+        self.service._change_pack_answer(pack.question.id, answer.revision, 'pack_change', {})
+        edit = self.plan._pack_pending_edit(answer)
+        for action in ('pack_request', 'pack_confirm'):
+            self.service._change_pack_answer(pack.question.id, answer.revision, action,
+                dict(words='Check in March', edit_id=edit.id, edit_revision=edit.revision))
+        row = self.service.review_settings()['rows'][0]
+        self.assertEqual((row['kind'], row['value']), ('draft', expected))
+
+    def test_file_suggestion_keeps_the_note_on_an_open_question(self):
+        self.pack('wf_01')
+        answer = self._released_record('wf_01', dict(rows=[shift()]))
+        line = self._released_line(answer)
+        answer.write(dict(state='open', value=False, clarification='Night staff only', clarification_revision=1))
+        self.assertFalse(line.from_question_id)
+        self.plan._accept_proposal(line, False)
+        self.assertEqual(line.accepted_id, answer)
+        self.assertEqual(answer.revision, 2)
+        self.assertEqual(answer._client_note(), 'Night staff only')
+
+    def test_confirming_a_reading_needs_review_even_when_settings_match(self):
+        pack = self.pack('wf_01')
+        value = dict(rows=[shift()])
+        pack.apply(value, self.company)
+        answer = self._released_record('wf_01', value)
+        words = 'Except during the holidays'
+        answer.write(dict(state='open', guided_input=dict(source_words=words)))
+        self.service._change_pack_answer(pack.question.id, 1, 'pack_confirm', {})
+        row = self.service.review_settings()['rows'][0]
+        self.assertEqual((row['kind'], row['words']), ('draft', words))
+        self.assertFalse(self.plan.env['pb.cs.requirement'].search_count([('answer_id', '=', answer.id)]))
 
     def test_confirmation_keeps_a_note_and_evidence_in_open_and_talk(self):
         self.pack('wf_01')
@@ -947,6 +977,7 @@ class TestQuestionPacks(TransactionCase):
         answer = self._released_record('ws_16', dict(choice='other', words='Only for managers'))
         decision = self.plan.env['pb.cs.requirement'].create(dict(answer_id=answer.id, revision=1,
             decision='accepted', reviewed=dict(choice='read', words='')))
+        self.migrate()
         for state in ('accepted', 'updated', 'pending'):
             decision.decision = state
             review = self.service.review_settings()
@@ -978,8 +1009,11 @@ class TestQuestionPacks(TransactionCase):
         def edited():
             doc = self.service._document(self.plan, self.plan.env['pb.cs.contact'])
             return next(row['edited'] for row in doc['lines'] if row['question'] == pack.question.id)
+        self.migrate()
         self.assertFalse(edited())
         decision.reviewed = dict(rule='fixed', day=15)
+        self.assertFalse(edited())  # A read-back alone is never a correction.
+        decision.accepted_correction = decision.reviewed
         self.assertTrue(edited())
 
     def test_released_decision_is_not_a_client_edit(self):
@@ -1075,7 +1109,7 @@ class TestQuestionPacks(TransactionCase):
         from ..models.released_upgrade import STAMP
         answer = self._released_record('pe_10', {'rows': [{'0': 'Current heading'}]})
         line = self._released_line(answer)
-        upgrade = Path(__file__).parents[1] / 'migrations/19.0.17.6.0'
+        upgrade = Path(__file__).parents[1] / 'migrations/19.0.17.7.0'
         for step in ('post', 'end'):
             runpy.run_path(str(upgrade / (step + '-migrate.py')))['migrate'](self.env.cr, '19.0.17.3.0')
         self.assertFalse(self.env['ir.config_parameter'].sudo().get_param(STAMP))
@@ -1087,7 +1121,7 @@ class TestQuestionPacks(TransactionCase):
         import runpy
         from ..models import released_upgrade as upgrade
         answer = self._released_record('wf_19', dict(rows=[{'0': 'Original'}]))
-        script = Path(__file__).parents[1] / 'migrations/19.0.17.6.0/post-migrate.py'
+        script = Path(__file__).parents[1] / 'migrations/19.0.17.7.0/post-migrate.py'
         runpy.run_path(str(script))['migrate'](self.env.cr, '19.0.10.0.1')
         params = self.env['ir.config_parameter'].sudo()
         good = self._released_record('pe_10', dict(rows=[{'0': 'Document'}]))

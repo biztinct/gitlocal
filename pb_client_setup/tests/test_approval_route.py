@@ -283,6 +283,7 @@ class TestApprovalRoute(TransactionCase):
             decision='accepted', reviewed=correction))
         convert(self.env, rescan=True)
         self.assertEqual(decision.reviewed, expected)
+        self.assertEqual(decision.accepted_correction, expected)
         review = self.service.review_settings()
         row = next(r for r in review['rows'] if r['id'] == answer.id)
         self.assertFalse(row['blocked'])
@@ -471,7 +472,7 @@ class TestApprovalRoute(TransactionCase):
         with patch.object(type(self.plan), '_check_inputs', side_effect=AssertionError('Too early')):
             runpy.run_path(str(path / 'post-migrate.py'))['migrate'](self.env.cr, '19.0.10.0.1')
         self.assertFalse(signed.comparison_snapshot)
-        upgrade = path.parent / '19.0.17.6.0'
+        upgrade = path.parent / '19.0.17.7.0'
         runpy.run_path(str(upgrade / 'post-migrate.py'))['migrate'](self.env.cr, '19.0.10.0.1')
         finish = runpy.run_path(str(upgrade / 'end-migrate.py'))['migrate']
         finish(self.env.cr, '19.0.10.0.1')
@@ -643,7 +644,9 @@ class TestApprovalRoute(TransactionCase):
         self.service.change_review(token, 'resolve_people', answer.id, [user.id])
         self.assertEqual(answer.value, value)
         self.assertEqual(self.pack.current(self.company), self.initial)
-        self.assertTrue(self.change()['can_undo'])
+        saved = self.change()
+        self.assertTrue(saved['can_undo'])
+        self.assertFalse(saved['corrected'] or saved.get('correction'))
         self.assertEqual(self.workflow.published_version_id.definition['steps'][0]['who']['user_ids'], user.ids)
 
     def test_mismatch_rolls_back_publication(self):

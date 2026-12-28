@@ -31,7 +31,7 @@ get their own tests in their modules, with version bumps.
 
 Housekeeping as in S5. Stop after each task and report in at most 250 words.
 
-## 3. Upgrade and recovery, 19.0.17.6.0
+## 3. Upgrade and recovery, 19.0.17.7.0
 
 Only upgrades from versions below 19.0.11 start the conversion. Later test
 versions already use the new headings. The post step marks the work as needed.
@@ -56,10 +56,16 @@ A completed upgrade does no further work at startup. A change of language
 does not affect a table save. If the English headings change, refresh the page.
 
 Guided forms keep the client's note separate from requests and suggested
-wording. Use Edit note and Save my note to replace or clear it. A changed
-note needs a new review. A saved correction remains the proposed answer
-after Undo or a later change in Settings. Earlier answers show the original
-question and any correction separately, without a settings comparison.
+wording. Existing notes are read-only and stay visible when a file suggestion
+is accepted. Use the request box or Let's talk about this one to add details.
+When the client leaves words, an administrator must check the answer even
+if the settings match.
+
+Record a correction only when an administrator accepts a different answer.
+Keep it through Save, Undo and later changes in Settings. A new client value
+replaces it. Filling blank boxes, matching names and saving only changed
+rows do not count as edits. Earlier answers show the original question and
+any correction separately, without a settings comparison.
 
 **Release note** After a rollback to the released files, converted shift breaks read as 0 until the next upgrade.
 

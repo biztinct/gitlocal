@@ -398,9 +398,9 @@ class Pack(SettingAdapter):
         return self.from_answer(value)
 
     def saved_payload(self, company, value, reviewed):
-        return reviewed or self.review_payload(company, value)
+        return self.review_payload(company, value, reviewed)
 
-    def corrected(self, value, reviewed):
+    def released_correction(self, value, reviewed):
         if not reviewed or reviewed == value:
             return False
         # A released choice and its saved setting can mean exactly the same

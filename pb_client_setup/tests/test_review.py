@@ -176,6 +176,17 @@ class TestReview(TransactionCase):
         self.assertTrue(result['rows'][-1]['blocked'])
         self.assertFalse(self.env['hr.shift.template'].search_count([('company_id', '=', self.company.id)]))
 
+    def test_only_an_actual_change_on_accept_is_a_correction(self):
+        answer = self.answer('ws_16', dict(choice='read', words='Morning team'))
+        for choice in ('read', 'prepare'):
+            answer.revision += 1
+            row = self.change('accept', answer, dict(choice=choice))['rows'][0]
+            self.assertEqual(row['corrected'], choice != 'read')
+            requirement = self.env['pb.cs.requirement'].search([
+                ('answer_id', '=', answer.id), ('revision', '=', answer.revision)])
+            self.assertEqual(requirement.accepted_correction or False,
+                             requirement.reviewed if choice != 'read' else False)
+
     def test_access_routes_and_does_not_repeat(self):
         user = self.env['res.users'].with_context(no_reset_password=True).create({
             'name': 'Meadow Stone', 'login': 'meadow-review@example.invalid',

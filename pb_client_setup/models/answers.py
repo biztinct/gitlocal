@@ -262,7 +262,8 @@ class SetupAnswers(models.Model):
             raise UserError(self.env._('Put this question back before changing its answer.'))
         vals = {'revision': answer.revision + 1, 'answered_by': self.env.uid}
         pack = question._pack()
-        if answer.clarification and answer.clarification_revision == answer.revision:
+        has_words = bool(answer._answer_notes())
+        if answer._client_note():
             vals['clarification_revision'] = vals['revision']
         if pack and action in ('save', 'confirm'):
             if answer.value and not answer.released_value and not pack.read_answer(answer.value):
@@ -312,11 +313,18 @@ class SetupAnswers(models.Model):
                 plan._carry_evidence(answer, vals['revision'])
                 if not answer._converted_title():
                     vals.pop('value')
+            if words_changed and action == 'confirm' and vals['value'] == answer.value:
+                # New request words need review, but do not replace the accepted value.
+                decisions = plan.env['pb.cs.requirement']
+                previous = decisions.search([('answer_id', '=', answer.id), ('revision', '=', revision)])
+                if previous.accepted_correction:
+                    decisions.create(dict(answer_id=answer.id, revision=vals['revision'],
+                                          accepted_correction=previous.accepted_correction))
             answer.write(vals)
         else:
             answer = plan.env['pb.cs.answer'].create(dict(vals, plan_id=plan.id, question_id=question.id,
                                                         current_value_key=value_key(vals.get('value'))))
-        if (not words_changed and pack and action == 'confirm' and not answer._answer_notes()
+        if (not words_changed and pack and action == 'confirm' and not has_words
                 and pack.name != 'site_brand' and not pack.private_current
                 and not pack.no_change(value) and not pack.blocked(plan.company_id, value)):
             if pack.equal(pack.current(plan.company_id, value), value):
@@ -407,7 +415,7 @@ class SetupAnswers(models.Model):
             for item in steps:
                 item['current'] = current.get(item['question'])
         result = dict(time_page=isinstance(pack, TimeAnswer), local_only=pack.name in (*_LOCAL_TIME, *_LOCAL_PAY, *_LOCAL_COMPANY, *_LOCAL_CLAIMS), readonly=readonly,
-                      client_note=answer._client_note(), value=value, initial=initial, step=step, steps=steps,
+                      value=value, initial=initial, step=step, steps=steps,
                       parts=parts, words=guided.get('words', '') if steering else '',
                       draft_words=guided.get('draft_words', ''), steering=can_steer,
                       failed_read=bool(steering), sent=sent,
@@ -452,9 +460,8 @@ class SetupAnswers(models.Model):
                 # The original remains editable. Compare settings using the
                 # administrator's selected value, including renamed shifts.
                 scope = payload
-                if (decision.decision in ('accepted', 'updated') and decision.reviewed
-                        and not decision.released_reviewed and not answer.released_current):
-                    scope = pack.comparison_value(decision.reviewed)
+                if decision.accepted_correction and not decision.released_reviewed and not answer.released_current:
+                    scope = pack.comparison_value(decision.accepted_correction)
                 if recorded or checked_save:
                     before, same = pack.client_match(company, decision)
                     expected = decision.reviewed
@@ -464,8 +471,7 @@ class SetupAnswers(models.Model):
                         before = pack.available_current(company, scope)
                     else:
                         before = pack.current(company, scope) if pack.model in self.env else None
-                    expected = (pack.review_payload(company, scope) if isinstance(pack, OptionalValues)
-                                and not decision.reviewed else scope)
+                    expected = pack.review_payload(company, scope) if isinstance(pack, OptionalValues) else scope
                     same = pack.equal(before, expected)
                     matches = same and not pack.blocked(company, scope)
                 stale_match = (recorded or checked_save) and not same
@@ -565,34 +571,6 @@ class SetupAnswers(models.Model):
             raise UserError(self.env._('Put this question back before changing its answer.'))
         confirmed = plan._pack_confirmed(answer, pack)
         edit = plan._pack_pending_edit(answer) if confirmed else False
-        if action == 'pack_note':
-            if ((edit and (data.get('edit_id'), data.get('edit_revision')) != (edit.id, edit.revision))
-                    or (not edit and data.get('edit_id'))):
-                raise UserError(self.env._('Someone has changed this answer. Open it again to see their changes.'))
-            words = data.get('words')
-            if not isinstance(words, str) or len(words) > 12000 or '\x00' in words:
-                raise UserError(self.env._('Enter up to 12,000 characters.'))
-            question._check_account_nickname(words, index=None)
-            note = words.strip()
-            if answer and note == answer._client_note():
-                return answer
-            if not answer and not note:
-                raise UserError(self.env._('Tell us in your own words first.'))
-            changes = dict(clarification=note, clarification_revision=revision + 1 if note else 0,
-                           revision=revision + 1, answered_by=self.env.uid)
-            if not answer:
-                return plan.env['pb.cs.answer'].create(dict(changes, plan_id=plan.id, question_id=key))
-            if answer.sheet_revision and answer.sheet_revision == revision:
-                changes['sheet_revision'] = revision + 1
-            # Editing a note must not confirm a suggested value.
-            pending = plan.env['pb.cs.line'].search([
-                ('accepted_id', '=', answer.id), ('accepted_revision', '=', revision)])
-            answer.write(changes)
-            if pending:
-                pending.write(dict(accepted_revision=answer.revision))
-            if edit:
-                edit.base_revision = answer.revision
-            return answer
         if confirmed and action == 'pack_change' and not edit and not data.get('edit_id'):
             plan._pack_pending_edit(answer, current=False).unlink()
             # Start from the choices only. The original words still belong

@@ -26572,12 +26572,6 @@ msgid "Enter only the trip cost name. To change an existing cost, use Trip expen
 msgstr "Masukkan hanya nama biaya perjalanan. Untuk mengubah biaya yang sudah ada, buka Kategori biaya perjalanan dinas."
 
 #. module: pb_client_setup
-#. odoo-python
-#: code:addons/pb_client_setup/controllers/answers.py:0
-msgid "Edit note"
-msgstr "Edit catatan"
-
-#. module: pb_client_setup
 #. odoo-javascript
 #: code:addons/pb_client_setup/static/src/review.xml:0
 msgid "Your correction"

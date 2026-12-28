@@ -299,6 +299,7 @@ class TestLeavePacks(TransactionCase):
         self.assertEqual(self.leave.get_kind(self.kind)['state'], 'off')
         row = self.change(answer, codes=['leave_build_up'])
         self.assertTrue(row['can_undo'], row)
+        self.assertFalse(row['corrected'] or row.get('correction'))
         old, created = row['value']['kinds']
         self.assertEqual(old['id'], self.kind)
         self.assertTrue(created['id'])
@@ -376,6 +377,7 @@ class TestLeavePacks(TransactionCase):
         with patch.object(type(self.leave), 'save_kind', autospec=True, side_effect=original) as save:
             saved = self.change(answer, codes=['leave_build_up'])
             self.assertEqual([call.args[1] for call in save.call_args_list], [self.kind])
+        self.assertFalse(saved['corrected'] or saved.get('correction'))
         self.assertEqual(saved['value'], table(self.kind, days_per_year=18))
         self.assertNotIn('Other break', str(saved['read_back']) + str(saved['current_lines']))
         self.assertEqual(answer.value, value)

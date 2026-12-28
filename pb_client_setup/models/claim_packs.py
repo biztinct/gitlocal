@@ -135,7 +135,7 @@ class ClaimChoice(ExpenseLink, LocalAnswer, CompanyValues):
                 and isinstance(answer.value, dict) and 'choice' in answer.value):
             # Earlier saves recorded no previous setting. Recheck the live
             # value, but never manufacture an Undo snapshot.
-            value = self.read_answer(decision.reviewed or answer.value)
+            value = self.read_answer(decision.accepted_correction or answer.value)
             current = self.available_current(company, value)
             return current, bool(value and current == value)
         return super().client_match(company, decision)

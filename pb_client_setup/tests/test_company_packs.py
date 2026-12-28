@@ -212,6 +212,27 @@ class TestCompanyPacks(TransactionCase):
                 self.change(answer, 'undo')
         self.assertEqual(pack.current(self.company), value)
 
+    def test_changed_contact_match_keeps_today_email_and_honours_remove(self):
+        pack = self.pack('co_03')
+        self.company.write(dict(phone='555', email='old@example.invalid', website=False))
+        answer = self.confirm(pack, dict(phone='555', email='', website={'remove': True}))
+        self.assertTrue(self.row(answer)['matched_at_review'])
+        self.company.email = 'new@example.invalid'
+        row = self.row(answer)
+        self.assertTrue(row['already'])
+        self.assertEqual(row['value']['email'], self.company.email)
+        self.company.website = 'https://example.invalid'
+        row = self.row(answer)
+        self.assertFalse(row['already'])
+        self.assertEqual(row['value']['website'], '')
+        saved = self.change(answer)
+        self.assertFalse(saved['corrected'] or saved.get('correction'))
+        self.assertEqual(self.company.email, 'new@example.invalid')
+        self.assertFalse(self.company.website)
+        document = self.service._document(self.plan, self.plan.env['pb.cs.contact'])
+        self.assertFalse(next(r['edited'] for r in document['lines'] if r['question'] == answer.question_id.id))
+        self.assertFalse(self.change(answer, 'undo')['corrected'])
+
     def test_keep_and_remove_are_separate_instructions(self):
         contact = self.pack('co_03')
         self.company.write(dict(phone='555', email='desk@example.invalid', website='https://example.invalid'))

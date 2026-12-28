@@ -1155,10 +1155,10 @@ export function timeControl(target, step, initial, labels, markControl) {
         });
         return true;
     }
-    async function request(path, data, onRetry, route = null) {
+    async function request(path, data, onRetry) {
         data.set("csrf_token", csrf);
-        data.set("question", route ? route.id : question);
-        data.set("revision", route ? route.token[0] : revision);
+        data.set("question", question);
+        data.set("revision", revision);
         const controller = new AbortController();
         const timeout = setTimeout(() => controller.abort(), /^(pack_read|routes_)/.test(data.get("action")) ? 90000 : 25000);
         try {
@@ -1168,13 +1168,6 @@ export function timeControl(target, step, initial, labels, markControl) {
             if (!response.ok || result.error) {
                 notice(result.error || networkMessage, response.status >= 500 ? onRetry : undefined);
                 return false;
-            }
-            if (route) {
-                route.token[0] = result.revision;
-                route.note = result.note;
-                if (String(route.id) === String(question)) revision = result.revision;
-                notice("");
-                return result;
             }
             revision = result.revision;
             if (result.gap && find("[data-gap]")) {
@@ -1519,43 +1512,6 @@ export function timeControl(target, step, initial, labels, markControl) {
             });
         }
 
-        function noteBox(target, text, saveNote) {
-            const heading = element("strong", labels.yourNote);
-            const copy = element("p", text, "cs-sentence");
-            const field = element("textarea");
-            field.maxLength = 12000;
-            field.rows = 3;
-            field.setAttribute("aria-label", labels.yourNote);
-            // A note has its own Save button. Typing here must not autosave a route.
-            field.addEventListener("input", event => event.stopPropagation());
-            const editNote = button(labels.editNote, () => {
-                field.value = copy.textContent;
-                show(true);
-                field.focus();
-            });
-            const saveButton = button(labels.saveNote, async () => {
-                if (busy || saveButton.disabled) return;
-                saveButton.disabled = true;
-                try {
-                    if (await saveNote(field.value)) {
-                        copy.textContent = field.value.trim();
-                        show(false);
-                        editNote.focus();
-                    }
-                } finally {
-                    saveButton.disabled = false;
-                }
-            });
-            saveButton.className = "pbgs-btn pbgs-btn--sm";
-            function show(open) {
-                heading.hidden = !open && !copy.textContent;
-                copy.hidden = open || !copy.textContent;
-                editNote.hidden = open;
-                field.hidden = saveButton.hidden = !open;
-            }
-            target.replaceChildren(heading, copy, editNote, field, saveButton);
-            show(false);
-        }
         function routeTable() {
             const editable = view.routes.filter(line => !line.fixed);
             const dirtyRows = new Set();
@@ -1926,15 +1882,8 @@ export function timeControl(target, step, initial, labels, markControl) {
                 fields.set(line, {card, body, choice, error, copy: copyButton, report});
                 if (line.error) cell.append(element("p", line.error, "cs-route-error"));
                 if (line.earlier) cell.append(element("strong", labels.earlier), element("p", line.earlier));
-                const note = element("div", undefined, "cs-copy");
-                noteBox(note, line.note, async words => {
-                    if (!await flush()) return false;
-                    const form = new FormData();
-                    form.set("action", "pack_note");
-                    form.set("value", JSON.stringify({words, edit_id: line.token[1], edit_revision: line.token[2]}));
-                    return request("/client-setup/answers/save", form, undefined, line);
-                });
-                cell.append(picker(choice), body, error, copyButton, report, note);
+                cell.append(picker(choice), body, error, copyButton, report);
+                if (line.note) cell.append(element("strong", labels.yourNote), element("p", line.note, "cs-sentence"));
                 if (line.options.currency_warning) cell.append(element("small", line.options.currency_warning));
                 card.addEventListener("reveal", () => {
                     if (reviewing) showEditor();
@@ -2649,11 +2598,6 @@ export function timeControl(target, step, initial, labels, markControl) {
             render();
         }
         if (view.routes) return routeTable();
-        const noteTarget = find("[data-pack-note]");
-        if (noteTarget) noteBox(noteTarget, view.client_note || "", async words => {
-            if (!await flush()) return false;
-            return send("pack_note", {words});
-        });
         words.addEventListener("input", () => { if (!askingPerson) { changedWords = true; schedule(); } });
         submit.addEventListener("click", async () => {
             if (busy) return;

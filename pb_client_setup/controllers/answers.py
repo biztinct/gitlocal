@@ -52,7 +52,6 @@ class ClientAnswers(http.Controller):
             'keepValue': request.env._('Keep as it is'),
             'keepHelp': request.env._('Leave optional boxes blank to keep the current details. Select Remove to clear a box.'),
             'noProvince': request.env._('No state or province'),
-            'editNote': request.env._('Edit note'),
             'yourNote': request.env._('Your note'),
             'reviewNote': request.env._('Review my note'),
             'saveNote': request.env._('Save my note'),
@@ -363,11 +362,11 @@ class ClientAnswers(http.Controller):
         prior = answer.prior_answer_id if answer and answer.passed_by.id == request.env.uid else None
         data['prior_text'] = prior._answer_text() if prior else ''
         data['current_words'] = ''
+        data['clarification'] = answer._client_note() if answer and not data['with_colleague'] else ''
         data['prior_files'] = prior.file_ids if prior else []
         if current and not data['live']:
             data.update(plan._read_status(person))
             data['gap'] = {} if table or answer.released_current else current._next_detail(answer.value or {})
-            data['clarification'] = answer.clarification if answer and answer.clarification_revision == answer.revision else ''
             data['workbooks'] = plan._department_files(person) if current.bank_key == 'PE-01' else {}
             data['can_add'] = current.area_id in plan._line_scope(person)
             destination = adapter_for(plan.env, current)
@@ -495,7 +494,7 @@ class ClientAnswers(http.Controller):
                 if action in ('routes_preview', 'routes_confirm', 'routes_draft', 'routes_restore'):
                     return self._response(service._post_approval_page(self._integer(question), action, value))
                 # A stale single-question tab cannot submit a fixed table line.
-                if action in ('confirm', 'save', 'pack_note', 'pack_confirm', 'pack_submit', 'pack_submit_many', 'pack_edit', 'pack_edit_many'):
+                if action in ('confirm', 'save', 'pack_confirm', 'pack_submit', 'pack_submit_many', 'pack_edit', 'pack_edit_many'):
                     q = service.env['pb.cs.question'].sudo().browse(self._integer(question)).exists()
                     if q and q.adapter_key == 'approval_path':
                         plan, person, questions, target, answer = service._answer_for(q.id)
@@ -506,8 +505,6 @@ class ClientAnswers(http.Controller):
                        if action.startswith('pack_') else
                        service._save_answer(self._integer(question), self._integer(revision), action, value,
                                             column_signature=column_signature))
-                if action == 'pack_note' and row.question_id.adapter_key == 'approval_path':
-                    return self._response({'revision': row.revision, 'note': row._client_note()})
                 plan, person, questions, q, current = service._answer_for(row.question_id.id)
                 visible = plan.env['pb.cs.answer'].search([('plan_id', '=', plan.id), ('question_id', 'in', questions.ids)])
                 if action.startswith('pack_'):

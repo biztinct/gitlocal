@@ -86,8 +86,17 @@ def earlier_text(bank, value, lang):
     return ' · '.join(filter(None, parts))
 
 
-def from_released_site(version):
-    return released_upgrade(version)
+def answer_changed(original, accepted):
+    # Earlier choice answers could include a comment beside a fixed choice.
+    # The review form submits just that choice. "Other" needs its actual text.
+    def meaning(value):
+        if value.get('choice') and value['choice'] != 'other':
+            return {k: v for k, v in value.items() if k != 'words'}
+        if isinstance(value.get('rows'), list) and all(isinstance(r, dict) for r in value['rows']):
+            return dict(value, rows=[{k: v for k, v in row.items() if v != ''} for row in value['rows']])
+        return value
+
+    return meaning(original or {}) != meaning(accepted or {})
 
 
 def released_upgrade(version):

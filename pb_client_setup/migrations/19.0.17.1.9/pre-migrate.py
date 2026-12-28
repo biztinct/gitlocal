@@ -11,8 +11,8 @@ def migrate(cr, version):
          WHERE d.module = 'pb_client_setup' AND d.model = 'pb.cs.question'
            AND q.bank_key = 'EX-02'
     """)
-    from odoo.addons.pb_client_setup.released import from_released_site
-    if not from_released_site(version):
+    from odoo.addons.pb_client_setup.released import released_upgrade
+    if not released_upgrade(version):
         return
     # Keep the actual catalogue before the update adds and retires paths.
     # Module loads may commit and switch connections before end-migrate.

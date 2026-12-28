@@ -10,6 +10,7 @@ from odoo import api, fields, models
 from odoo.exceptions import AccessError, UserError
 from odoo.tools import format_datetime
 
+from ..released import answer_changed
 from .packs import Pack, RuleSetPack, SchemeCalendar, SchemeHistory, TimeChecks, _text
 from .pay_rows import PayMonthDates, PayTable
 from .company_packs import LocalAnswer, OptionalValues, SiteBrand
@@ -39,7 +40,8 @@ class Requirement(models.Model):
     revision = fields.Integer(required=True)
     decision = fields.Selection([('accepted', 'Accepted'), ('rejected', 'Rejected'), ('updated', 'Setting updated'),
                                  ('pending', 'Waiting for approval')])
-    reviewed = fields.Json()
+    reviewed = fields.Json()  # May contain a settings read-back or matched people.
+    accepted_correction = fields.Json(copy=False)  # Only the instructions changed at acceptance.
     released_reviewed = fields.Boolean(copy=False)
     before = fields.Json()  # The prior setting cannot be reconstructed from answer history.
     records = fields.Json()
@@ -412,25 +414,11 @@ class Review(models.Model):
 
     @api.model
     def _pack_input(self, answer, requirement, pack):
-        if requirement.reviewed and (requirement.decision == 'accepted' or pack.recorded_match(requirement)):
+        correction = requirement.accepted_correction
+        if correction and pack.name in ('week_people', 'late_groups'):
             # The roster validator takes names and resolved ids separately.
-            if pack.name in ('week_people', 'late_groups'):
-                return pack._client(requirement.reviewed)
-            return requirement.reviewed
-        return answer.value or {}
-
-    @api.model
-    def _accepted_correction(self, answer, requirement, pack):
-        # A settings read-back can be a subset of the instructions originally
-        # accepted. Retain those instructions across a save, match and undo.
-        snapshot = requirement.before or {}
-        if 'accepted_correction' in snapshot:
-            return snapshot['accepted_correction']
-        if (requirement.decision == 'accepted' or pack.recorded_match(requirement)
-                or (answer.released_value and not answer.current_value_key)):
-            if pack.corrected(answer.value, requirement.reviewed):
-                return requirement.reviewed
-        return False
+            return pack._client(correction)
+        return correction or answer.value or {}
 
     @api.model
     def _pack_review(self, row, answer, requirement, pack):
@@ -490,7 +478,7 @@ class Review(models.Model):
                     # Name a leaver before checking dates or previewing a new assignment.
                     pack.hidden(company, payload)
             elif saved:
-                payload = pack.saved_payload(company, answer.value or {}, reviewed)
+                payload = pack.saved_payload(company, self._pack_input(answer, requirement, pack), reviewed)
             else:
                 source = self._pack_input(answer, requirement, pack)
                 payload = pack.review_payload(company, source, reviewed)
@@ -697,7 +685,7 @@ class Review(models.Model):
                 if not include_undo or answer.id not in undoable:
                     continue
                 requirement = undoable[answer.id]
-            payload = requirement.reviewed or answer.value or {}
+            payload = requirement.accepted_correction or answer.value or {}
             prior = latest.get(answer.id)
             if (prior and not isinstance(adapter, Pack) and requirement.decision != 'rejected'
                     and prior.fingerprint == self._fingerprint(answer, payload)):
@@ -708,15 +696,14 @@ class Review(models.Model):
             if answer.id in proposed and status == 'set' and not requirement.decision:
                 status = 'draft'
             submitted = []
-            corrected = (adapter.corrected(answer.value, requirement.reviewed) if isinstance(adapter, Pack)
-                         else bool(requirement.reviewed and requirement.reviewed != answer.value))
+            corrected = bool(requirement.accepted_correction and requirement.revision == answer.revision)
             original_text = ''
             if kept_costs:
                 status, sentence = 'set', self.env._('No change')
             elif requirement.decision == 'updated' and not payload and answer.file_ids:
                 sentence = ''  # The saved logo is the attachment itself.
             elif answer.released_current or requirement.released_reviewed:
-                sentence = answer._earlier_answer(requirement.reviewed) or answer._earlier_answer()
+                sentence = answer._earlier_answer(requirement.accepted_correction) or answer._earlier_answer()
                 original = answer.released_question_id or q
                 original_text = original._legacy_summary(answer.released_value or answer.value)
             elif answer._choice_words() and payload == answer.value:
@@ -739,9 +726,6 @@ class Review(models.Model):
                 except (UserError, AccessError, KeyError, TypeError, ValueError, AttributeError):
                     original_text = original_text or adapter.previous_text(answer.value or {}) or q.name
                     sentence = adapter.previous_text(payload) or q.name
-            elif isinstance(adapter, OptionalValues) and requirement.decision == 'updated' and requirement.reviewed:
-                sentence = (_text(adapter.lines(requirement.reviewed, plan.company_id))
-                            or adapter.previous_text(requirement.reviewed))
             else:
                 sentence = adapter.preview(payload) if adapter else q._summary(payload)
             if getattr(adapter, 'name', '') == 'late' and (answer.guided_input or {}).get('auto_bands'):
@@ -1162,15 +1146,18 @@ class Review(models.Model):
             elif (row['kind'] == 'draft' or row['issue']) and action == 'accept':
                 if isinstance(adapter, Pack) and (value is not None or row.get('blocked')):
                     raise UserError(row.get('blocked') or self.env._('Ask the client to confirm this change first.'))
-                payload = answer.question_id._clean_answer(value) if value is not None else answer.value or {}
-                if adapter.needs_date:
-                    payload['start'] = (value or {}).get('start')
+                payload = (answer.question_id._clean_answer(value) if value is not None
+                           else requirement.accepted_correction or answer.value or {})
+                if adapter.needs_date and value is not None:
+                    payload['start'] = value.get('start')
                 if payload.get('choice') == 'other':
                     raise UserError(self.env._('Choose an available setting before accepting the draft.'))
                 issues = adapter.validate(payload)
                 if issues:
                     raise UserError(issues[0])
                 changes = {'decision': 'accepted', 'reviewed': payload, 'problem': False}
+                if value is not None:
+                    changes['accepted_correction'] = payload if answer_changed(answer.value, payload) else False
             else:
                 break
             self._save_review(answer, requirement, changes)
@@ -1209,11 +1196,11 @@ class Review(models.Model):
                 if isinstance(adapter, Pack):
                     self._apply_pack(answer, requirement, adapter)
                     return
-                payload = requirement.reviewed or answer.value or {}
+                payload = requirement.accepted_correction or answer.value or {}
                 problems = adapter.validate(payload)
                 if problems:
                     raise UserError(problems[0])
-                fingerprint = self._fingerprint(answer, requirement.reviewed or answer.value or {})
+                fingerprint = self._fingerprint(answer, payload)
                 result = adapter.apply(payload)
                 if result['state'] == 'pending':
                     self._save_review(answer, requirement, {
@@ -1246,9 +1233,6 @@ class Review(models.Model):
         if pack.name == 'trip_cost_types':
             pack.service(self.env.company)._setup_lock()
         snapshot = {'already': True}
-        correction = self._accepted_correction(answer, requirement, pack)
-        if correction:
-            snapshot['accepted_correction'] = correction
         if isinstance(pack, SchemeHistory):
             snapshot['schemes'] = pack.scheme_snapshot(self.env.company, payload)
         return self._save_review(answer, requirement, {
@@ -1273,9 +1257,6 @@ class Review(models.Model):
         if reason:
             raise UserError(reason)
         snapshot = {'value': before, 'hidden': pack.hidden(company, payload)}
-        correction = self._accepted_correction(answer, requirement, pack)
-        if correction:
-            snapshot['accepted_correction'] = correction
         if before is None:
             snapshot['lines'] = pack.unreadable(company, payload)
             snapshot['before_not_set'] = pack.not_set_yet(company)
@@ -1339,9 +1320,9 @@ class Review(models.Model):
                 levels = getattr(pack, '_just_archived_levels', [])
                 if restored or levels:
                     history = {'archived': restored, 'archived_levels': levels}
-            correction = self._accepted_correction(answer, requirement, pack) if not kept else False
+            correction = requirement.accepted_correction if not kept else False
             requirement.write(dict(decision='accepted' if correction else False, fingerprint=False,
-                                   reviewed=correction, records=False,
+                                   reviewed=correction, accepted_correction=correction, records=False,
                                    before=history, save_failed=False,
                                    problem=False if protected else 'This change was undone.'))
 
@@ -1383,7 +1364,8 @@ class SetupAccessRequest(models.Model):
         result = super()._approval_apply(request)
         if requirement and self.state == 'applied':
             requirement.write({'decision': 'updated'})
-            plan._review_source(requirement, adapter_for(self.env, answer.question_id), requirement.reviewed)
+            plan._review_source(requirement, adapter_for(self.env, answer.question_id),
+                                requirement.accepted_correction or answer.value)
         return result
 
     def _approval_reject(self, request, reason):

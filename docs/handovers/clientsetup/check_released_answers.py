@@ -37,6 +37,7 @@ class Roles:
 
 
 class Record(SimpleNamespace):
+    before = accepted_correction = False
     current_value_key = current_proposal_key = False
     released_current = released_value = released_proposal = False
     revision = 1
@@ -72,7 +73,7 @@ def registry():
         parts = []
         for part in node.body:
             if isinstance(part, ast.FunctionDef) and (part.name in methods or
-                    (name == 'Pack' and part.name in ('__init_subclass__', 'comparison_value', 'corrected',
+                    (name == 'Pack' and part.name in ('__init_subclass__', 'comparison_value', 'released_correction',
                                                       'match_equal', 'equal', 'review_payload', 'saved_payload')) or
                     (name == 'PayClosingDay' and part.name == 'steps')):
                 if name == 'Payday' and part.name == 'clean':
@@ -192,12 +193,15 @@ class ReleasedAnswers(unittest.TestCase):
         self.assertIn('approval_path', covered)
         self.assertGreaterEqual(len(covered), 51)
 
-    def test_review_uses_the_saved_name_and_compares_meaning(self):
+    def test_ordinary_acceptance_ignores_empty_boxes_and_preserves_other_text(self):
+        changed = HISTORY['answer_changed']
+        self.assertFalse(changed(dict(choice='read', words='In the morning'), dict(choice='read')))
+        self.assertFalse(changed(dict(rows=[{'0': 'A'}]), dict(rows=[{'0': 'A', '1': ''}])))
+        self.assertTrue(changed(dict(choice='other', words='A'), dict(choice='other', words='B')))
+        self.assertTrue(changed(dict(choice='read'), dict(choice='prepare')))
+
+    def test_released_choices_compare_meaning(self):
         packs = registry()
-        shifts = packs['shifts']()
-        original = CASES['BASES']['shifts']
-        saved = dict(rows=[dict(name='Day shift', start='08:00', end='17:00', break_minutes=45)])
-        self.assertEqual(shifts.saved_payload(None, original, saved), saved)
         for key in ('payday', 'claim_payment', 'claim_over_limit'):
             pack = packs[key]()
             pack.env = SimpleNamespace(company=None)
@@ -209,8 +213,8 @@ class ReleasedAnswers(unittest.TestCase):
                 pack.choices = lambda company: {'payrun': 'Pay', 'yes': 'Yes'}
             base = dict(CASES['BASES'][key], words='Extra details')
             current = pack.from_answer(base)
-            self.assertFalse(pack.corrected(base, current), key)
-            self.assertTrue(pack.corrected(base, dict.fromkeys(current, 'different')), key)
+            self.assertFalse(pack.released_correction(base, current), key)
+            self.assertTrue(pack.released_correction(base, dict.fromkeys(current, 'different')), key)
 
     def test_released_labels(self):
         for lang, data in LABELS.items():
@@ -322,6 +326,7 @@ class ReleasedAnswers(unittest.TestCase):
             self.assertEqual((answer.revision, answer.state, answer.clarification), (1, 'answered', 'Seasonal'))
             self.assertEqual(answer.value['rows'][0]['break_minutes'], 60)
             self.assertEqual(decision.decision, 'accepted')
+            self.assertEqual(decision.accepted_correction, decision.reviewed if minutes != '60' else False)
             if minutes == 'Varies':
                 self.assertTrue(decision.released_reviewed)
                 self.assertEqual(decision.reviewed, reviewed)
@@ -423,9 +428,9 @@ class ReleasedAnswers(unittest.TestCase):
 
     def test_only_released_sites_are_scanned(self):
         for version in ('19.0.10.0.1', '19.0.10.0.2', '19.0.10.1.0', '19.0.9.0.0'):
-            self.assertTrue(HISTORY['from_released_site'](version))
+            self.assertTrue(HISTORY['released_upgrade'](version))
         for version in (None, '19.0.11.0.0', '19.0.17.3.0', '19.0.17.4.0'):
-            self.assertFalse(HISTORY['from_released_site'](version))
+            self.assertFalse(HISTORY['released_upgrade'](version))
 
     def test_all_changed_tables(self):
         ns = self.upgrade_functions()

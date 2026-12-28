@@ -26232,12 +26232,6 @@ msgid "Enter only the trip cost name. To change an existing cost, use Trip expen
 msgstr "Chỉ nhập tên khoản chi công tác. Để sửa khoản chi đã có, hãy mở Danh mục chi phí công tác."
 
 #. module: pb_client_setup
-#. odoo-python
-#: code:addons/pb_client_setup/controllers/answers.py:0
-msgid "Edit note"
-msgstr "Sửa ghi chú"
-
-#. module: pb_client_setup
 #. odoo-javascript
 #: code:addons/pb_client_setup/static/src/review.xml:0
 msgid "Your correction"

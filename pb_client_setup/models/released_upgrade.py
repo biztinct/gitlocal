@@ -4,7 +4,7 @@ import logging
 from odoo.exceptions import UserError
 from odoo.tools import SQL
 
-from ..released import labels, numbered, value_key
+from ..released import answer_changed, labels, numbered, value_key
 
 _logger = logging.getLogger(__name__)
 STAMP = 'pb_client_setup.released_answers_10'
@@ -93,6 +93,10 @@ def _answer(answer, decision, live):
         return
     original = answer.question_id.with_context(active_test=True).with_company(answer.plan_id.company_id)
     if not _released(original, raw):
+        # Plain questions can have a correction even when their format stayed the same.
+        if (decision and decision.decision != 'rejected' and not original._pack()
+                and decision.reviewed and not decision.accepted_correction and answer_changed(raw, decision.reviewed)):
+            _upgrade_write(decision, dict(accepted_correction=decision.reviewed))
         # Old files do not know about the marker, even when clearing an answer.
         if answer.released_current:
             _upgrade_write(answer, dict(released_current=False, released_value=False, released_question_id=False))
@@ -116,12 +120,23 @@ def _answer(answer, decision, live):
         added = pack.added_bands(raw, value)
         if added:
             changes['guided_input'] = dict(answer.guided_input or {}, auto_bands=added)
-    if value is not None and decision and decision.reviewed:
-        reviewed = value if decision.reviewed == raw else _convert(pack, decision.reviewed)
-        if reviewed is None:
-            _upgrade_write(decision, dict(released_reviewed=True))
-        elif reviewed != decision.reviewed:
-            _upgrade_write(decision, dict(reviewed=reviewed, released_reviewed=False))
+    if decision and decision.reviewed and not decision.before:
+        # Released decisions stored what the reviewer accepted. A later save
+        # with a settings snapshot can contain resolved data instead.
+        reviewed = decision.reviewed
+        updates = {}
+        if value is not None:
+            converted = value if reviewed == raw else _convert(pack, reviewed)
+            if converted is None:
+                updates['released_reviewed'] = True
+            elif converted != reviewed:
+                reviewed = converted
+                updates.update(reviewed=reviewed, released_reviewed=False)
+        if decision.decision != 'rejected' and (
+                pack.released_correction(value or raw, reviewed) if pack else answer_changed(raw, reviewed)):
+            updates['accepted_correction'] = reviewed
+        if updates:
+            _upgrade_write(decision, updates)
     earlier = value is None and (pack or history or changed_columns(original, raw) or raw.get('choice') == 'split')
     if (earlier or original.bank_key in NARROWED) and not (history or live or decision) and answer.state == 'answered':
         changes['state'] = 'open'

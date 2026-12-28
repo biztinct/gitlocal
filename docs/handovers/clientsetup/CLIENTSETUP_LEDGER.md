@@ -200,6 +200,7 @@ and say what replaced it.
 | CS193 | 2026-12-29 | Client set-up 19.0.17.4.0. | Keep answer revisions unchanged during conversion so evidence, comments and sent marks stay linked. Check table headings on save. Keep old headings until the value changes. Retry failed records separately. Use accepted corrections for both review and save. Database and browser checks are due. |
 | CS194 | 2026-12-29 | Client set-up 19.0.17.5.0. | Keep answers, notes, evidence and document confirmations when the meaning stays the same. Show waiting suggestions on guided forms. Show saved corrections before the client's words. Limit recovery to three failed starts. Only convert from the released version or earlier. |
 | CS195 | 2026-12-29 | Client set-up 19.0.17.6.0. | Separate client notes from reading and request text. Keep accepted corrections through Save, Undo and rechecks. Preserve dates and authors during conversion. Reset stopped recovery at every upgrade. |
+| CS196 | 2026-12-29 | Client set-up 19.0.17.7.0. | Show existing notes as read-only and keep them when accepting a file suggestion. Check client wording before recording a match. Mark an answer as edited only when the administrator accepted a different value. |
 
 ### CS114 — Approval amounts checked against their producers, 24 December 2026
 

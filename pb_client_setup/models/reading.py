@@ -731,10 +731,11 @@ class ReadService(models.Model):
             added = pack.added_bands(entry.released_proposal or entry.proposal or {}, value)
             if added:
                 values['guided_input'] = dict(auto_bands=added)
+        if answer._client_note():
+            values['clarification_revision'] = values['revision']
         if clarification_only:
             # Accepting one of several findings keeps the exact note as evidence
             # for the others. A subsequent human edit still invalidates the note.
-            values['clarification_revision'] = values['revision']
             siblings = self._written(person).filtered(lambda r: r.from_question_id == q and r.evidence)
             for sibling in siblings:
                 refs = [dict(ref, revision=values['revision']) if ref['key'] == 'w%s' % answer.id else ref

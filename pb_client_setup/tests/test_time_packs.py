@@ -477,7 +477,7 @@ class TestTimePacks(TimePackCase, TransactionCase):
         answer = self.plan.env['pb.cs.answer'].create(dict(plan_id=self.plan.id, question_id=pack.question.id,
             state='answered', revision=1, value=dict(pb_review_change_pct=20)))
         self.plan.env['pb.cs.requirement'].create(dict(answer_id=answer.id, revision=1,
-            decision='accepted', reviewed=dict(pb_review_change_pct=10)))
+            decision='accepted', reviewed=dict(pb_review_change_pct=10), accepted_correction=dict(pb_review_change_pct=10)))
         review = self.service.with_user(user).with_context(allowed_company_ids=self.company.ids).review_settings()
         row = next(row for row in review['rows'] if row['id'] == answer.id)
         self.assertTrue(row['read_only'] and row['blocked'])

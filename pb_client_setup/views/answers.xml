@@ -165,8 +165,8 @@
             <details t-if="prior_text or prior_files" class="pbgs-card pbgs-pad"><summary>Your earlier answer and files</summary>
               <p t-if="prior_text" t-out="prior_text"/><ul t-if="prior_files"><li t-foreach="prior_files" t-as="file" t-out="file.name"/></ul>
             </details>
-            <section t-if="pack_readonly and (answer.value or files)" class="pbgs-card pbgs-pad pbgs-col cs-pack">
-              <div t-if="not with_colleague and pack_readonly.get('client_note')" class="cs-copy"><b>Your note</b><p t-out="pack_readonly['client_note']"/></div>
+            <section t-if="pack_readonly and (answer.value or files or clarification)" class="pbgs-card pbgs-pad pbgs-col cs-pack">
+              <div t-if="clarification" class="cs-copy"><b>Your note</b><p t-out="clarification"/></div>
               <h2 t-if="pack_readonly['status']" class="cs-pack-status" t-out="pack_readonly['status']"/>
               <dl class="cs-pack-lines">
                 <div t-foreach="pack_readonly['lines']" t-as="line">
@@ -190,9 +190,7 @@
             <t t-elif="pack_view">
               <section class="pbgs-card pbgs-pad pbgs-col cs-pack" t-att-data-pack-view="pack_view" t-att-data-pack-name="pack">
                 <div data-pack-content=""/>
-                <div t-if="not route_table" data-pack-note="" class="cs-copy">
-                  <div t-if="clarification"><b>Your note</b><p t-out="clarification"/></div>
-                </div>
+                <div t-if="not route_table and clarification" class="cs-copy"><b>Your note</b><p t-out="clarification"/></div>
                 <section data-pack-suggestions="" class="pbgs-card pbgs-pad pbgs-col" hidden="hidden"/>
                 <div t-if="not route_table and current.bank_key not in ('CO-04', 'CO-05')" class="cs-upload">
                   <label class="cs-link"><t t-out="pack_labels['attach']"/><input class="cs-file-input" data-upload="" type="file"/></label>
