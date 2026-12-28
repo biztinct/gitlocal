@@ -18070,6 +18070,8 @@ msgstr "Jawab pertanyaan pembayaran"
 #. odoo-python
 #: code:addons/pb_client_setup/controllers/answers.py:0
 #: code:addons/pb_client_setup/models/review.py:0
+#. odoo-javascript
+#: code:addons/pb_client_setup/static/src/review.xml:0
 msgid "Earlier answer"
 msgstr "Jawaban sebelumnya"
 
@@ -26557,6 +26559,9 @@ msgstr "Halaman ini sudah kedaluwarsa. Muat ulang dan jawab lagi."
 
 #. module: pb_client_setup
 #: model_terms:ir.ui.view,arch_db:pb_client_setup.answers
+#. odoo-python
+#: code:addons/pb_client_setup/controllers/answers.py:0
+#: code:addons/pb_client_setup/models/approval_page.py:0
 msgid "Your note"
 msgstr "Catatan Anda"
 
@@ -26564,4 +26569,16 @@ msgstr "Catatan Anda"
 #. odoo-python
 #: code:addons/pb_client_setup/models/claim_packs.py:0
 msgid "Enter only the trip cost name. To change an existing cost, use Trip expense categories."
-msgstr "Masukkan hanya nama biaya perjalanan. Untuk mengubah biaya yang sudah ada, buka Kategori biaya perjalanan."
+msgstr "Masukkan hanya nama biaya perjalanan. Untuk mengubah biaya yang sudah ada, buka Kategori biaya perjalanan dinas."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/controllers/answers.py:0
+msgid "Edit note"
+msgstr "Edit catatan"
+
+#. module: pb_client_setup
+#. odoo-javascript
+#: code:addons/pb_client_setup/static/src/review.xml:0
+msgid "Your correction"
+msgstr "Koreksi Anda"

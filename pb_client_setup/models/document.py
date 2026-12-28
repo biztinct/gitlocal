@@ -169,7 +169,7 @@ class Document(models.Model):
             rows.append(dict(number=numbers[answer.id], area=q.area_id.id,
                 revision=answer.revision, statement=statement, kind=kind, source='own' if own else 'form',
                 origin=row['source'], quote=quote or q.name, note=note, url=url, question=q.id,
-                edited=bool(not private and decision.reviewed and decision.reviewed != answer.value), entry=0))
+                edited=bool(not private and row.get('corrected')), entry=0))
             if answer.sheet_revision and answer.revision == answer.sheet_revision:
                 rows[-1]['source'] = 'sheet'
             dates.append(answer.write_date)

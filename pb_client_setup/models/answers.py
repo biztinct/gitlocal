@@ -28,6 +28,11 @@ class SetupAnswer(models.Model):
     clarification_revision = fields.Integer()
     guided_input = fields.Json()  # Unsubmitted words or the step needing clarification.
 
+    @api.model
+    def _reset_answer_recovery(self):
+        from .released_upgrade import reset_recovery
+        reset_recovery(self.env)
+
     def _register_hook(self):
         super()._register_hook()
         from .released_upgrade import recover
@@ -55,11 +60,19 @@ class SetupAnswer(models.Model):
             return self.question_id._released_title()
         return ''
 
+    def _client_note(self):
+        return (self.clarification or '') if self.clarification_revision == self.revision else ''
+
+    def _answer_notes(self):
+        # Reading a suggestion never replaces the note typed by the client.
+        source = (self.guided_input or {}).get('source_words')
+        return '\n'.join(dict.fromkeys(filter(None, (self._client_note(), source))))
+
     def _pack_request_sent(self):
         self.ensure_one()
         return bool(self.env['pb.cs.line'].search_count([
             ('plan_id', '=', self.plan_id.id), ('subject', '=', 'guided-request-%s' % self.id),
-            ('dropped', '=', False), ('quote', '=', self.clarification or '')]))
+            ('dropped', '=', False), ('quote', '=', (self.guided_input or {}).get('source_words') or self._client_note())]))
 
     def _answer_pack(self):
         from .packs import SchemeHistory
@@ -96,7 +109,7 @@ class SetupAnswer(models.Model):
             adapter = adapter_for(self.env, q)
             if adapter:
                 words = adapter.preview(value)
-        return '\n'.join(filter(None, (words, self.clarification if self.clarification_revision == self.revision else '')))
+        return '\n'.join(filter(None, (words, self._answer_notes())))
 
     revision = fields.Integer(default=0)
     answered_by = fields.Many2one('res.users', ondelete='restrict')
@@ -237,7 +250,7 @@ class SetupAnswers(models.Model):
         return any(row.get('date_from') and row['date_from'] < today for row in answer.value.get('rows', []))
 
     @api.model
-    def _save_answer(self, key, revision, action, payload=None, *, locked_scope=None, column_signature=None):
+    def _save_answer(self, key, revision, action, payload=None, *, locked_scope=None, column_signature=None, words_changed=False):
         plan, person, questions, question, answer = self._answer_for(key, changing=True, locked_scope=locked_scope)
         if not question:
             raise UserError(self.env._('Choose a question first.'))
@@ -289,25 +302,22 @@ class SetupAnswers(models.Model):
         else:
             raise UserError(self.env._('Choose an action for this question.'))
         if answer:
-            if (action == 'confirm' or (action == 'save' and not pack)) and (
-                    vals['value'] == answer.value and not answer.released_current):
-                # Imported suggestions need a distinct confirmation revision. Carry
-                # evidence for unchanged source text and files through that step.
-                if ((answer.sheet_revision and answer.sheet_revision == revision) or plan.env['pb.cs.line'].search_count([
-                        ('accepted_id', '=', answer.id), ('accepted_revision', '=', revision)])):
-                    plan._carry_evidence(answer, vals['revision'])
-                elif vals['state'] == answer.state:
+            if (not words_changed and (action == 'confirm' or (action == 'save' and not pack))
+                    and vals['value'] == answer.value and not answer.released_current):
+                imported = (answer.sheet_revision and answer.sheet_revision == revision) or plan.env['pb.cs.line'].search_count([
+                    ('accepted_id', '=', answer.id), ('accepted_revision', '=', revision)])
+                if vals['state'] == answer.state and not imported:
                     return answer
-                else:
-                    vals.pop('revision')
-                    vals.pop('clarification_revision', None)
-                    if not answer._converted_title():
-                        vals.pop('value')
+                # A change of state counts, but the unchanged evidence still applies.
+                plan._carry_evidence(answer, vals['revision'])
+                if not answer._converted_title():
+                    vals.pop('value')
             answer.write(vals)
         else:
             answer = plan.env['pb.cs.answer'].create(dict(vals, plan_id=plan.id, question_id=question.id,
                                                         current_value_key=value_key(vals.get('value'))))
-        if (pack and action == 'confirm' and pack.name != 'site_brand' and not pack.private_current
+        if (not words_changed and pack and action == 'confirm' and not answer._answer_notes()
+                and pack.name != 'site_brand' and not pack.private_current
                 and not pack.no_change(value) and not pack.blocked(plan.company_id, value)):
             if pack.equal(pack.current(plan.company_id, value), value):
                 plan._record_match(answer, plan.env['pb.cs.requirement'], pack, value)
@@ -397,7 +407,7 @@ class SetupAnswers(models.Model):
             for item in steps:
                 item['current'] = current.get(item['question'])
         result = dict(time_page=isinstance(pack, TimeAnswer), local_only=pack.name in (*_LOCAL_TIME, *_LOCAL_PAY, *_LOCAL_COMPANY, *_LOCAL_CLAIMS), readonly=readonly,
-                      value=value, initial=initial, step=step, steps=steps,
+                      client_note=answer._client_note(), value=value, initial=initial, step=step, steps=steps,
                       parts=parts, words=guided.get('words', '') if steering else '',
                       draft_words=guided.get('draft_words', ''), steering=can_steer,
                       failed_read=bool(steering), sent=sent,
@@ -439,18 +449,25 @@ class SetupAnswers(models.Model):
                 snapshot = decision.before or {}
                 recorded = pack.recorded_match(decision)
                 checked_save = (getattr(pack, 'check_saved', False) and decision.decision == 'updated')
+                # The original remains editable. Compare settings using the
+                # administrator's selected value, including renamed shifts.
+                scope = payload
+                if (decision.decision in ('accepted', 'updated') and decision.reviewed
+                        and not decision.released_reviewed and not answer.released_current):
+                    scope = pack.comparison_value(decision.reviewed)
                 if recorded or checked_save:
                     before, same = pack.client_match(company, decision)
                     expected = decision.reviewed
                     matches = False  # The recorded decision takes precedence over a fresh suggestion.
                 else:
                     if getattr(pack, 'check_saved', False):
-                        before = pack.available_current(company, payload)
+                        before = pack.available_current(company, scope)
                     else:
-                        before = pack.current(company, payload) if pack.model in self.env else None
-                    expected = pack.review_payload(company, payload) if isinstance(pack, OptionalValues) else payload
+                        before = pack.current(company, scope) if pack.model in self.env else None
+                    expected = (pack.review_payload(company, scope) if isinstance(pack, OptionalValues)
+                                and not decision.reviewed else scope)
                     same = pack.equal(before, expected)
-                    matches = same and not pack.blocked(company, payload)
+                    matches = same and not pack.blocked(company, scope)
                 stale_match = (recorded or checked_save) and not same
                 saved = decision.decision == 'updated' and not stale_match
                 if stale_match:
@@ -460,18 +477,17 @@ class SetupAnswers(models.Model):
                 changed = saved and not recorded and not same and (
                     pack.name == 'overtime_rules' or (before is not None and isinstance(pack, SchemeCalendar)))
                 not_set = pack.not_set_yet(company) if before is None else False
-                after = payload
+                after = scope
                 if saved and snapshot and not snapshot.get('already'):
                     before = snapshot.get('value')
                     not_set = snapshot.get('before_not_set', False)
-                    after = decision.reviewed or payload
                 # The client never receives the administrator's reasons or warnings.
                 private = ('approval_holders', 'approval_cover', 'week_people', 'late_groups')
                 render_before = pack.client_lines if pack.name in private else pack.lines
                 before_lines = (render_before(before, company) if before is not None else
                                 [('', self.env._('Not set yet'))] if not_set else [])
                 if isinstance(pack, NamedRows) and before is not None:
-                    before_lines = pack.before_lines(company, payload, before)
+                    before_lines = pack.before_lines(company, scope, before)
                 already = matches and not saved
                 if isinstance(pack, OptionalValues) and saved:
                     # Stored snapshots contain actual empty fields, never instructions.
@@ -549,6 +565,34 @@ class SetupAnswers(models.Model):
             raise UserError(self.env._('Put this question back before changing its answer.'))
         confirmed = plan._pack_confirmed(answer, pack)
         edit = plan._pack_pending_edit(answer) if confirmed else False
+        if action == 'pack_note':
+            if ((edit and (data.get('edit_id'), data.get('edit_revision')) != (edit.id, edit.revision))
+                    or (not edit and data.get('edit_id'))):
+                raise UserError(self.env._('Someone has changed this answer. Open it again to see their changes.'))
+            words = data.get('words')
+            if not isinstance(words, str) or len(words) > 12000 or '\x00' in words:
+                raise UserError(self.env._('Enter up to 12,000 characters.'))
+            question._check_account_nickname(words, index=None)
+            note = words.strip()
+            if answer and note == answer._client_note():
+                return answer
+            if not answer and not note:
+                raise UserError(self.env._('Tell us in your own words first.'))
+            changes = dict(clarification=note, clarification_revision=revision + 1 if note else 0,
+                           revision=revision + 1, answered_by=self.env.uid)
+            if not answer:
+                return plan.env['pb.cs.answer'].create(dict(changes, plan_id=plan.id, question_id=key))
+            if answer.sheet_revision and answer.sheet_revision == revision:
+                changes['sheet_revision'] = revision + 1
+            # Editing a note must not confirm a suggested value.
+            pending = plan.env['pb.cs.line'].search([
+                ('accepted_id', '=', answer.id), ('accepted_revision', '=', revision)])
+            answer.write(changes)
+            if pending:
+                pending.write(dict(accepted_revision=answer.revision))
+            if edit:
+                edit.base_revision = answer.revision
+            return answer
         if confirmed and action == 'pack_change' and not edit and not data.get('edit_id'):
             plan._pack_pending_edit(answer, current=False).unlink()
             # Start from the choices only. The original words still belong
@@ -578,11 +622,7 @@ class SetupAnswers(models.Model):
         value = pack.read_answer(guided.get('read_value') or source.value or {})
         words = data.get('words', '')
         previous_added = pack.added_bands(source.value or {}, value, guided.get('auto_bands'))
-        clarification = ''
-        if edit or answer.clarification_revision == answer.revision:
-            clarification = source.clarification or ''
-        if action == 'pack_confirm' and not clarification and answer.clarification_revision == answer.revision:
-            clarification = answer.clarification or ''
+        source_words = guided.get('source_words', '')
         prior = value
         if not isinstance(words, str) or len(words) > 12000 or '\x00' in words:
             raise UserError(self.env._('Enter up to 12,000 characters.'))
@@ -597,7 +637,7 @@ class SetupAnswers(models.Model):
             understood = False
             if pack.name not in _LOCAL_ANSWERS:
                 value, understood = plan._read_pack_words(question, pack, value, words, focus=active['id'])
-            clarification = words
+            source_words = words
             guided = {} if understood else {'steering': active['id'], 'words': words}
         elif action in ('pack_edit', 'pack_submit'):
             changes = data.get('changes')
@@ -611,7 +651,7 @@ class SetupAnswers(models.Model):
             if action == 'pack_submit':
                 pack.validate_client_step(changes, value)
                 if answer and answer._pack_request_sent():
-                    clarification = ''
+                    source_words = ''
                 guided = {}
         elif action in ('pack_edit_many', 'pack_submit_many') and (
                 edit or pack.name in ('company_details', 'joiner_note', 'site_brand')):
@@ -659,11 +699,11 @@ class SetupAnswers(models.Model):
             value = pack.read_answer(entry.proposal or entry.guided_proposal or {})
             guided = {}
             previous_added = pack.added_bands(entry.released_proposal or entry.proposal or {}, value)
-            clarification = entry.quote or ''
+            source_words = entry.quote or ''
         elif action == 'pack_request':
             if not words.strip():
                 raise UserError(self.env._('Tell us what should happen instead.'))
-            clarification = words
+            source_words = words
             guided = {'sent': True} if edit else {}
         elif action == 'pack_words':
             requested = data.get('step')
@@ -683,7 +723,7 @@ class SetupAnswers(models.Model):
             # Completing a partial reading can retain its words. Replacing a
             # choice it described cannot, even after an intermediate autosave.
             if any(value.get(key) != item for key, item in prior.items()):
-                clarification = ''
+                source_words = ''
         added = pack.added_bands(value, pack.read_answer(value), previous_added)
         if added:
             guided = dict(guided, auto_bands=added)
@@ -697,14 +737,18 @@ class SetupAnswers(models.Model):
             guided = dict(guided, read_value=pack.draft(value))
         elif action in ('pack_words', 'pack_read') and 'read_value' in (source.guided_input or {}):
             guided = dict(guided, read_value=source.guided_input['read_value'])
+        guided = {k: v for k, v in guided.items() if k != 'source_words'}
+        if source_words:
+            guided['source_words'] = source_words
+        words_changed = source_words != (answer.guided_input or {}).get('source_words', '')
         if edit and action != 'pack_confirm':
-            changes = dict(clarification=clarification, guided_input=guided, revision=edit.revision + 1)
+            changes = dict(guided_input=guided, revision=edit.revision + 1)
             if action != 'pack_read':
                 changes['value'] = pack.draft(value)
             edit.write(changes)
             row = answer
         else:
-            if edit and (not clarification or clarification == answer.clarification):
+            if edit and not words_changed:
                 # Compare against the stored revision. Its records may now be archived.
                 previous = pack.comparison_value(answer.value or {})
                 # A matching cost may have acquired a different spelling in Settings.
@@ -717,15 +761,16 @@ class SetupAnswers(models.Model):
                 # confirmation can replace the answer and its original cells.
                 changes = dict(state='open', answered_by=self.env.uid, revision=answer.revision + 1)
                 row = answer
+                if answer._client_note():
+                    changes['clarification_revision'] = changes['revision']
                 if row:
                     row.write(changes)
                 else:
                     row = plan.env['pb.cs.answer'].create(dict(changes, plan_id=plan.id, question_id=question.id))
             else:
                 row = self._save_answer(key, revision, 'confirm' if action == 'pack_confirm' else 'save', value,
-                                        locked_scope=locked_scope)
-            row.write({'clarification': clarification, 'clarification_revision': row.revision if clarification else 0,
-                       'guided_input': guided})
+                                        locked_scope=locked_scope, words_changed=words_changed)
+            row.write({'guided_input': guided})
             if edit:
                 edit.unlink()
             if action == 'pack_suggestion' and not pack.validate(value):

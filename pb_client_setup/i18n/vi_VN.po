@@ -17798,6 +17798,8 @@ msgstr "Trả lời câu hỏi về lương"
 #. odoo-python
 #: code:addons/pb_client_setup/controllers/answers.py:0
 #: code:addons/pb_client_setup/models/review.py:0
+#. odoo-javascript
+#: code:addons/pb_client_setup/static/src/review.xml:0
 msgid "Earlier answer"
 msgstr "Câu trả lời trước"
 
@@ -26217,6 +26219,9 @@ msgstr "Trang này đã cũ. Hãy tải lại trang và trả lời lại."
 
 #. module: pb_client_setup
 #: model_terms:ir.ui.view,arch_db:pb_client_setup.answers
+#. odoo-python
+#: code:addons/pb_client_setup/controllers/answers.py:0
+#: code:addons/pb_client_setup/models/approval_page.py:0
 msgid "Your note"
 msgstr "Ghi chú của bạn"
 
@@ -26225,3 +26230,15 @@ msgstr "Ghi chú của bạn"
 #: code:addons/pb_client_setup/models/claim_packs.py:0
 msgid "Enter only the trip cost name. To change an existing cost, use Trip expense categories."
 msgstr "Chỉ nhập tên khoản chi công tác. Để sửa khoản chi đã có, hãy mở Danh mục chi phí công tác."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/controllers/answers.py:0
+msgid "Edit note"
+msgstr "Sửa ghi chú"
+
+#. module: pb_client_setup
+#. odoo-javascript
+#: code:addons/pb_client_setup/static/src/review.xml:0
+msgid "Your correction"
+msgstr "Nội dung bạn đã sửa"

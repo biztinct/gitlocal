@@ -28,8 +28,9 @@ DATABASE_BASES = {
 }
 
 # These guided forms have no converter for old rows. Only a new submission
-# against the installed settings can be valid. Check their common guard
-# directly, before any company-specific validator can mask a dropped cell.
+# against the installed settings can be valid. Refusing the base row tells
+# us nothing about extra cells. Prove conversion preserves the entire original
+# answer and marks it as earlier, including the unexpected cell.
 NEW_FORM_ONLY = set('''
 rule_clock_window rule_night rule_rates rule_shifts ot_limits clock_extra_hours
 clock_handling self_service_time hours_for_pay company_details joiner_note site_brand

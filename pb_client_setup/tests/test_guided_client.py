@@ -54,6 +54,30 @@ class TestGuidedClient(HttpCase):
         self.edit_token = {key: view[key] for key in ('edit_id', 'edit_revision')}
         return view
 
+    def test_note_editor_preserves_pending_values_and_changes_the_document(self):
+        self.q = self.plan.env.ref('pb_client_setup.q_wf_01')
+        if self.q._pack().model not in self.env:
+            self.skipTest('Workforce is optional.')
+        value = dict(rows=[dict(name='Day', start='08:00', end='17:00', break_minutes=60)])
+        answer = self.plan.env['pb.cs.answer'].create(dict(plan_id=self.plan.id, question_id=self.q.id,
+            answered_by=self.user.id, state='answered', value=value, revision=1,
+            clarification='Winter only', clarification_revision=1))
+        original = self.plan._document(self.plan, self.contact)['token']
+        self.assertEqual(self.open_question()['client_note'], 'Winter only')
+        self.assertIn('Winter only', self.url_open(self.page_url).text)
+        self.change('pack_change')
+        self.change('pack_edit_many', changes=dict(rows=[dict(value['rows'][0], break_minutes=45)]))
+        self.assertEqual(self.change('pack_note', words='All year')['client_note'], 'All year')
+        self.assertEqual(self.revision, 2)
+        self.assertTrue(self.reopen()['editing'])
+        self.assertEqual(self.change('pack_note', words='All year')['value']['rows'][0]['break_minutes'], 45)
+        self.assertEqual(self.revision, 2)
+        answer.invalidate_recordset()
+        self.assertNotEqual(self.plan._document(self.plan, self.contact)['token'], original)
+        self.assertEqual(self.change('pack_confirm')['client_note'], 'All year')
+        self.assertFalse(self.change('pack_note', words='')['client_note'])
+        self.assertFalse(self.reopen()['client_note'])
+
     def test_administrator_can_return_an_unconverted_accepted_answer(self):
         from ..models.released_upgrade import convert
         self.q = self.plan.env.ref('pb_client_setup.q_co_03')
@@ -64,6 +88,11 @@ class TestGuidedClient(HttpCase):
             decision='accepted', reviewed=raw))
         self.assertTrue(convert(self.env, rescan=True))
         review = self.plan.review_settings()
+        row = next(row for row in review['rows'] if row['id'] == answer.id)
+        self.assertTrue(row['earlier_answer'] and row['earlier_title'])
+        self.assertIn('Old contact', row['client_text'])
+        self.assertNotIn('before_lines', row)
+        self.assertNotIn('current_lines', row)
         with patch.object(type(self.plan), '_send_document') as send:
             self.plan.change_review(review['token'], 'send_back', answer.id, dict(reason='Check the phone number.'))
             send.assert_called_once()
@@ -2101,7 +2130,8 @@ class TestGuidedClient(HttpCase):
         self.env.invalidate_all()
         answer = self.env['pb.cs.answer'].search([('plan_id', '=', self.plan.id), ('question_id', '=', self.q.id)])
         self.assertTrue(answer._pack_request_sent())
-        self.assertEqual(answer.clarification, line['words'])
+        self.assertFalse(answer.clarification)
+        self.assertEqual(answer.guided_input['source_words'], line['words'])
         self.assertNotEqual(answer.state, 'answered')
         self.assertTrue(next(r for r in self.reopen()['routes'] if r['id'] == self.q.id)['sent'])
 
@@ -2206,7 +2236,14 @@ class TestGuidedClient(HttpCase):
             self.csrf = doc.xpath('//input[@name="csrf_token"]/@value')[0]
 
     def test_withdraw_route_words_after_keep_and_before_first_confirmation(self):
-        rows = self.route_answers(self.approval_table())
+        self.approval_table()
+        note = 'Check staff on leave.'
+        response = self.url_open('/client-setup/answers/save', data={
+            'csrf_token': self.csrf, 'question': self.q.id, 'revision': self.revision,
+            'action': 'pack_note', 'value': json.dumps(dict(words=note))})
+        self.assertEqual(response.status_code, 200, response.text)
+        self.assertEqual(response.json()['note'], note)
+        rows = self.route_answers(self.reopen()['routes'])
         for replacement in [dict(mode='keep'), dict(mode='keep'), dict(mode='steps', steps=[dict(who='manager')])]:
             line = next(r for r in rows if r['id'] == self.q.id)
             line.pop('value')
@@ -2226,11 +2263,12 @@ class TestGuidedClient(HttpCase):
             answer = self.env['pb.cs.answer'].search([
                 ('plan_id', '=', self.plan.id), ('question_id', '=', self.q.id)])
             self.assertEqual(answer.value, replacement)
-            self.assertFalse(answer.clarification)
+            self.assertEqual(answer._client_note(), note)
             self.assertFalse(self.env['pb.cs.line'].search(domain))
             view = self.reopen()
             line = next(r for r in view['routes'] if r['id'] == self.q.id)
             self.assertFalse(line['words'] or line['sent'])
+            self.assertEqual(line['note'], note)
             rows = self.route_answers(view['routes'])
 
     def test_replacing_and_retyping_sent_route_words(self):

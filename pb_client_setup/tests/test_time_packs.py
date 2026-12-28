@@ -467,6 +467,25 @@ class TestTimePacks(TimePackCase, TransactionCase):
             self.assertFalse(self.company.pb_timesheet_payroll)
             self.assertEqual(self.company.pb_timesheet_block_run, block)
 
+    def test_reviewer_without_settings_access_sees_both_versions(self):
+        user = self.env['res.users'].with_context(no_reset_password=True).create({
+            'name': 'Review analyst', 'login': 'reviewer@example.invalid', 'company_id': self.company.id,
+            'company_ids': [Command.set(self.company.ids)],
+            'group_ids': [Command.set(self.env.ref('base.group_user').ids)]})
+        self.plan.write(dict(mode='analyst', analyst_id=user.id))
+        pack = self.pack('py_12')
+        answer = self.plan.env['pb.cs.answer'].create(dict(plan_id=self.plan.id, question_id=pack.question.id,
+            state='answered', revision=1, value=dict(pb_review_change_pct=20)))
+        self.plan.env['pb.cs.requirement'].create(dict(answer_id=answer.id, revision=1,
+            decision='accepted', reviewed=dict(pb_review_change_pct=10)))
+        review = self.service.with_user(user).with_context(allowed_company_ids=self.company.ids).review_settings()
+        row = next(row for row in review['rows'] if row['id'] == answer.id)
+        self.assertTrue(row['read_only'] and row['blocked'])
+        self.assertIn('20', row['client_text'])
+        self.assertNotIn('10', row['client_text'])
+        self.assertIn('10', row['correction'])
+        self.assertFalse(row.get('current_lines'))
+
     def test_analyst_can_read_all_time_answers_without_settings_rights(self):
         user = self.env['res.users'].with_context(no_reset_password=True).create({
             'name': 'Time analyst', 'login': 'time-analyst@example.invalid', 'company_id': self.company.id,

@@ -1,6 +1,7 @@
 """Exercise the released answer formats offline, without loading a database."""
 import ast
 from contextlib import nullcontext
+from datetime import date
 from unittest.mock import Mock
 import unicodedata
 import json
@@ -47,7 +48,7 @@ class Record(SimpleNamespace):
 
 def registry():
     # Keep actual converters, validators and inheritance. Supply only external choices.
-    ns = dict(UserError=ValueError, _PACKS={}, role_key=HISTORY['role_key'], numbered=HISTORY['numbered'], _=lambda text, *args, **kw: text,
+    ns = dict(UserError=ValueError, AccessError=PermissionError, date=date, _PACKS={}, role_key=HISTORY['role_key'], numbered=HISTORY['numbered'], _=lambda text, *args, **kw: text,
               _box_error=lambda field, text: ValueError(text), _row_error=lambda index, field, text: ValueError(text),
               money_unit=lambda *args: 'VND')
     nodes = {}
@@ -71,7 +72,8 @@ def registry():
         parts = []
         for part in node.body:
             if isinstance(part, ast.FunctionDef) and (part.name in methods or
-                    (name == 'Pack' and part.name == '__init_subclass__') or
+                    (name == 'Pack' and part.name in ('__init_subclass__', 'comparison_value', 'corrected',
+                                                      'match_equal', 'equal', 'review_payload', 'saved_payload')) or
                     (name == 'PayClosingDay' and part.name == 'steps')):
                 if name == 'Payday' and part.name == 'clean':
                     part.body = [stmt for stmt in part.body if not isinstance(stmt, ast.ImportFrom)]
@@ -98,6 +100,7 @@ class ReleasedAnswers(unittest.TestCase):
         marker = CASES['MARKER']
         covered = set()
         _PACKS = registry()
+        upgrade = self.upgrade_functions()
         for key, cls in _PACKS.items():
             pack = cls()
             pack.model = 'test'
@@ -145,6 +148,16 @@ class ReleasedAnswers(unittest.TestCase):
                     pack.from_answer(extra)
                 if key in CASES['NEW_FORM_ONLY']:
                     pack.clean.assert_not_called()
+                if key in CASES['NEW_FORM_ONLY'] or key == 'approval_cover':
+                    q = SimpleNamespace(bank_key=code, hidden_from_client=False, retired_into=False,
+                        with_context=lambda **kw: q, with_company=lambda company: q, _pack=lambda: pack)
+                    pack._ready = lambda: True
+                    for raw in (base, extra):
+                        saved = json.loads(json.dumps(raw))
+                        answer = Record(value=raw, state='answered', question_id=q, plan_id=SimpleNamespace(company_id=1))
+                        upgrade['_answer'](answer, None, False)
+                        self.assertTrue(answer.released_current)
+                        self.assertEqual((answer.value, answer.released_value), (saved, saved))
             cases = CASES['extra_cells'](key, COLUMNS.get(code))
             for raw in cases:
                 if key == 'approval_holders' and '0' not in raw['rows'][0]:
@@ -179,6 +192,26 @@ class ReleasedAnswers(unittest.TestCase):
         self.assertIn('approval_path', covered)
         self.assertGreaterEqual(len(covered), 51)
 
+    def test_review_uses_the_saved_name_and_compares_meaning(self):
+        packs = registry()
+        shifts = packs['shifts']()
+        original = CASES['BASES']['shifts']
+        saved = dict(rows=[dict(name='Day shift', start='08:00', end='17:00', break_minutes=45)])
+        self.assertEqual(shifts.saved_payload(None, original, saved), saved)
+        for key in ('payday', 'claim_payment', 'claim_over_limit'):
+            pack = packs[key]()
+            pack.env = SimpleNamespace(company=None)
+            if key == 'payday':
+                pack.fields = ('rule', 'day')
+                pack.choices = lambda company: dict(rule={'last_working': 'Last day'})
+            else:
+                pack.fields = (pack.field,)
+                pack.choices = lambda company: {'payrun': 'Pay', 'yes': 'Yes'}
+            base = dict(CASES['BASES'][key], words='Extra details')
+            current = pack.from_answer(base)
+            self.assertFalse(pack.corrected(base, current), key)
+            self.assertTrue(pack.corrected(base, dict.fromkeys(current, 'different')), key)
+
     def test_released_labels(self):
         for lang, data in LABELS.items():
             self.assertEqual(len(data['titles']), 352)
@@ -208,6 +241,7 @@ class ReleasedAnswers(unittest.TestCase):
             if isinstance(node, ast.Assign) and getattr(node.targets[0], 'id', '') == 'NARROWED':
                 ns['NARROWED'] = ast.literal_eval(node.value)
         exec(compile(ast.Module(body, []), str(path), 'exec'), ns)
+        ns['_upgrade_write'] = lambda record, changes: record.write(changes)
         return ns
 
     def test_live_shapes_missing_provider_and_retirement(self):
@@ -367,9 +401,12 @@ class ReleasedAnswers(unittest.TestCase):
         self.assertEqual(state, dict(test='stopped', attempts='3'))
         self.assertEqual(sum('stopped retrying' in call.args[0] for call in ns['_logger'].error.call_args_list), 1)
         ns['_scan'] = scan
-        state['test'] = 'needed'
+        events.clear()
+        ns['reset_recovery'](env)
+        self.assertFalse(state['attempts'])
+        self.assertEqual(state['test'], 'needed')
         ns['recover'](env)
-        self.assertEqual(events, ['scan'])
+        self.assertEqual(events, ['verify', 'scan', 'stamp'])
         self.assertEqual(state['test'], 'done')
         events.clear()
         self.assertTrue(ns['convert'](env, rescan=True))
@@ -385,9 +422,9 @@ class ReleasedAnswers(unittest.TestCase):
             ns['_logger'].error.assert_not_called()
 
     def test_only_released_sites_are_scanned(self):
-        for version in ('19.0.10.0.1', '19.0.9.0.0'):
+        for version in ('19.0.10.0.1', '19.0.10.0.2', '19.0.10.1.0', '19.0.9.0.0'):
             self.assertTrue(HISTORY['from_released_site'](version))
-        for version in (None, '19.0.10.0.2', '19.0.11.0.0', '19.0.17.3.0', '19.0.17.4.0'):
+        for version in (None, '19.0.11.0.0', '19.0.17.3.0', '19.0.17.4.0'):
             self.assertFalse(HISTORY['from_released_site'](version))
 
     def test_all_changed_tables(self):

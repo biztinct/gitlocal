@@ -4,6 +4,7 @@ from unittest.mock import patch
 from odoo import Command
 from odoo.exceptions import AccessError, UserError
 from odoo.tests import TransactionCase, tagged
+from odoo.tools import SQL
 
 from .common import start_pay_scheme
 from ..models.packs import Shifts
@@ -692,7 +693,7 @@ class TestQuestionPacks(TransactionCase):
     def migrate(self):
         from pathlib import Path
         import runpy
-        script = Path(__file__).parents[1] / 'migrations' / '19.0.17.5.0' / 'end-migrate.py'
+        script = Path(__file__).parents[1] / 'migrations' / '19.0.17.6.0' / 'end-migrate.py'
         runpy.run_path(str(script))['migrate'](self.env.cr, '19.0.10.0.0')
 
     def _released_record(self, key, value):
@@ -710,7 +711,8 @@ class TestQuestionPacks(TransactionCase):
         import json
         from ..models.packs import _PACKS
         from ..released import labels
-        from .released_cases import BASES, MARKER, extra_cells, pair
+        from .released_cases import BASES, MARKER, NEW_FORM_ONLY, extra_cells, pair
+        from ..models.released_upgrade import _answer
 
         columns = labels()['en_US']['columns']
         for key, cls in _PACKS.items():
@@ -723,6 +725,15 @@ class TestQuestionPacks(TransactionCase):
                     self.assertTrue(pack.from_answer(base))
                 with self.assertRaises(UserError):
                     pack.from_answer(extra)
+                if key in NEW_FORM_ONLY or key == 'approval_cover':
+                    # The original row is never convertible. A second refusal
+                    # alone cannot prove that conversion saved all its cells.
+                    original = json.loads(json.dumps(extra))
+                    answer = self.plan.env['pb.cs.answer'].create(dict(plan_id=self.plan.id,
+                        question_id=question.id, value=extra, state='answered', revision=1))
+                    _answer(answer, None, False)
+                    self.assertTrue(answer.released_current, key)
+                    self.assertEqual((answer.value, answer.released_value), (original, original))
             for raw in extra_cells(key, columns.get(question.bank_key)):
                 with self.subTest(pack=key, raw=raw):
                     try:
@@ -844,17 +855,49 @@ class TestQuestionPacks(TransactionCase):
         pack = self.pack('wf_01')
         old = dict(name='Day', start='08:00', end='17:00', **{'break': '30'})
         answer = self._released_record('wf_01', dict(rows=[old]))
-        correction = dict(rows=[dict(old, **{'break': '45'})])
-        self.plan.env['pb.cs.requirement'].create(dict(answer_id=answer.id, revision=1,
+        correction = dict(rows=[dict(old, name='Day shift', **{'break': '45'})])
+        decision = self.plan.env['pb.cs.requirement'].create(dict(answer_id=answer.id, revision=1,
             decision='accepted', reviewed=correction))
+        self.env.flush_all()
+        for table in ('pb_cs_answer', 'pb_cs_requirement'):
+            self.env.cr.execute(SQL("UPDATE %s SET write_date = '2026-12-12 10:15:00', write_uid = %s WHERE id = %s",
+                                    SQL.identifier(table), self.env.ref('base.user_admin').id,
+                                    answer.id if table == 'pb_cs_answer' else decision.id))
+        self.env.invalidate_all()
+        audit = [(r.write_date, r.write_uid) for r in (answer, decision)]
         self.migrate()
+        self.env.invalidate_all()
+        self.assertEqual([(r.write_date, r.write_uid) for r in (answer, decision)], audit)
         review = self.service.review_settings()['rows'][0]
         self.assertTrue(review['can_send_back'])
         self.assertFalse(review['blocked'])
         self.assertEqual(review['value']['rows'][0]['break_minutes'], 45)
         self.assertEqual(answer.value['rows'][0]['break_minutes'], 30)
-        self.change('apply', answer)
+        saved = self.change('apply', answer)
+        self.assertTrue(saved['can_undo'], saved)
+        self.assertIn('Day shift', saved['current_text'])
         self.assertEqual(pack.current(self.company, review['value'])['rows'][0]['break_minutes'], 45)
+        draft = self.change('undo', answer)
+        self.assertEqual(decision.decision, 'accepted')
+        self.assertEqual(draft['value'], review['value'])
+        self.assertEqual(self.change('apply', answer)['value'], review['value'])
+
+    def test_changed_match_reapplies_the_accepted_correction(self):
+        pack = self.pack('wf_01')
+        original = dict(rows=[shift(minutes=60)])
+        expected = dict(rows=[shift(minutes=45)])
+        answer = self._released_record('wf_01', original)
+        decision = self.plan.env['pb.cs.requirement'].create(dict(answer_id=answer.id, revision=1,
+            decision='accepted', reviewed=expected))
+        pack.apply(expected, self.company)
+        self.assertTrue(self.service.review_settings()['rows'][0]['already'])
+        self.assertTrue(pack.recorded_match(decision))
+        pack.apply(dict(rows=[shift(minutes=15)]), self.company)
+        row = self.service.review_settings()['rows'][0]
+        self.assertEqual((row['kind'], row['value']), ('draft', expected))
+        self.change('apply', answer)
+        self.assertEqual(pack.current(self.company, expected), expected)
+        self.assertEqual(answer.value, original)
 
     def test_confirmation_keeps_a_note_and_evidence_in_open_and_talk(self):
         self.pack('wf_01')
@@ -862,11 +905,43 @@ class TestQuestionPacks(TransactionCase):
         line = self._released_line(answer)
         line.evidence = [dict(key='w%s' % answer.id, revision=1, quote='Night')]
         for state in ('open', 'talk'):
-            answer.write(dict(state=state, clarification='Peak season only', clarification_revision=1))
-            self.service._change_pack_answer(answer.question_id.id, 1, 'pack_confirm', {})
-            self.assertEqual((answer.state, answer.revision), ('answered', 1))
-            self.assertEqual((answer.clarification, answer.clarification_revision), ('Peak season only', 1))
+            revision = answer.revision
+            answer.write(dict(state=state, clarification='Peak season only', clarification_revision=revision))
+            self.service._change_pack_answer(answer.question_id.id, revision, 'pack_confirm', {})
+            self.assertEqual((answer.state, answer.revision), ('answered', revision + 1))
+            self.assertEqual((answer.clarification, answer.clarification_revision), ('Peak season only', revision + 1))
             self.assertIn(line, self.plan._written(False))
+
+    def test_returned_note_survives_autosave_submit_request_and_confirmation(self):
+        pack = self.pack('wf_01')
+        answer = self._released_record('wf_01', dict(rows=[shift(minutes=60)]))
+        answer.write(dict(state='talk', clarification='Peak season only', clarification_revision=1))
+        for action, data in [('pack_edit', dict(changes=dict(rows=[shift(minutes=45)]))),
+                             ('pack_request', dict(words='Check the break')),
+                             ('pack_submit', dict(changes=dict(rows=[shift(minutes=30)]))),
+                             ('pack_confirm', {})]:
+            self.service._change_pack_answer(pack.question.id, answer.revision, action, data)
+            self.assertEqual(answer._client_note(), 'Peak season only')
+        self.assertEqual(answer.state, 'answered')
+        self.assertEqual(answer.value['rows'][0]['break_minutes'], 30)
+
+    def test_identical_values_with_new_words_invalidate_the_previous_review(self):
+        pack = self.pack('wf_01')
+        answer = self.confirm(pack, dict(rows=[shift()]))
+        self.change('apply', answer)
+        old = answer.revision
+        line = self._released_line(answer)
+        line.evidence = [dict(key='w%s' % answer.id, revision=old, quote='Night')]
+        self.service._change_pack_answer(pack.question.id, old, 'pack_change', {})
+        edit = self.plan._pack_pending_edit(answer)
+        for action in ('pack_request', 'pack_confirm'):
+            self.service._change_pack_answer(pack.question.id, old, action,
+                dict(words='Check in March', edit_id=edit.id, edit_revision=edit.revision))
+        self.assertEqual(answer.revision, old + 1)
+        self.assertNotIn(line, self.plan._written(False))
+        self.assertEqual(answer.guided_input['source_words'], 'Check in March')
+        self.assertFalse(answer.clarification)
+        self.assertEqual(self.service.review_settings()['rows'][0]['kind'], 'draft')
 
     def test_choice_correction_precedes_original_words_in_both_reviews(self):
         answer = self._released_record('ws_16', dict(choice='other', words='Only for managers'))
@@ -894,6 +969,19 @@ class TestQuestionPacks(TransactionCase):
             self.assertIn('Both\nNight staff', text)
             self.assertNotIn('Clock in · Night staff', text)
 
+    def test_old_payday_with_words_compares_the_setting_not_the_format(self):
+        pack = self.pack('py_02')
+        start_pay_scheme(self.plan)
+        answer = self._released_record('py_02', dict(choice='last_working', words='Unless it is a holiday'))
+        decision = self.plan.env['pb.cs.requirement'].create(dict(answer_id=answer.id, revision=1,
+            decision='updated', reviewed=dict(rule='last_working')))
+        def edited():
+            doc = self.service._document(self.plan, self.plan.env['pb.cs.contact'])
+            return next(row['edited'] for row in doc['lines'] if row['question'] == pack.question.id)
+        self.assertFalse(edited())
+        decision.reviewed = dict(rule='fixed', day=15)
+        self.assertTrue(edited())
+
     def test_released_decision_is_not_a_client_edit(self):
         self.pack('wf_01')
         raw = dict(rows=[dict(name='Day', start='08:00', end='17:00', **{'break': '30'})])
@@ -917,6 +1005,10 @@ class TestQuestionPacks(TransactionCase):
         self.assertEqual(decision.reviewed, correction)
         row = self.service.review_settings()['rows'][0]
         self.assertIn('Varies', row['text'])
+        self.assertTrue(row['earlier_answer'])
+        self.assertIn('30', row['client_text'])
+        self.assertNotIn('Varies', row['client_text'])
+        self.assertIn('Varies', row['correction'])
         self.assertTrue(row['blocked'] and row['can_send_back'])
 
     def test_unconverted_accepted_answer_can_be_returned(self):
@@ -954,13 +1046,36 @@ class TestQuestionPacks(TransactionCase):
         self.assertEqual((answer.state, answer.value, answer.revision), ('open', raw, 1))
         self.assertEqual((line.proposal, line.revision), (raw, 2))
 
+    def test_upgrade_rearms_three_failed_starts_and_tries_signed_comparisons(self):
+        from ..models import released_upgrade as upgrade
+        params = self.env['ir.config_parameter'].sudo()
+        params.set_param(upgrade.STAMP, 'needed')
+        params.set_param(upgrade.ATTEMPTS, False)
+        with patch.object(upgrade, '_scan', side_effect=RuntimeError()) as scan, self.assertLogs(
+                upgrade.__name__, level='ERROR') as log:
+            for _ in range(4):
+                upgrade.recover(self.env)
+        self.assertEqual(scan.call_count, 3)
+        self.assertEqual(sum('stopped retrying' in line for line in log.output), 1)
+        self.assertEqual(params.get_param(upgrade.STAMP), 'stopped')
+        self.env['pb.cs.answer']._reset_answer_recovery()
+        self.assertEqual(params.get_param(upgrade.STAMP), 'needed')
+        self.assertFalse(params.get_param(upgrade.ATTEMPTS))
+        check = self.plan
+        with patch.object(upgrade, '_signed_comparisons', return_value=[(check, [])]), patch.object(
+                upgrade, '_stamp_comparison') as stamp:
+            upgrade.recover(self.env)
+            upgrade.recover(self.env)
+            stamp.assert_called_once_with(check, [])
+        self.assertEqual(params.get_param(upgrade.STAMP), 'done')
+
     def test_branch_upgrade_skips_current_numbered_tables(self):
         from pathlib import Path
         import runpy
         from ..models.released_upgrade import STAMP
         answer = self._released_record('pe_10', {'rows': [{'0': 'Current heading'}]})
         line = self._released_line(answer)
-        upgrade = Path(__file__).parents[1] / 'migrations/19.0.17.5.0'
+        upgrade = Path(__file__).parents[1] / 'migrations/19.0.17.6.0'
         for step in ('post', 'end'):
             runpy.run_path(str(upgrade / (step + '-migrate.py')))['migrate'](self.env.cr, '19.0.17.3.0')
         self.assertFalse(self.env['ir.config_parameter'].sudo().get_param(STAMP))
@@ -972,7 +1087,7 @@ class TestQuestionPacks(TransactionCase):
         import runpy
         from ..models import released_upgrade as upgrade
         answer = self._released_record('wf_19', dict(rows=[{'0': 'Original'}]))
-        script = Path(__file__).parents[1] / 'migrations/19.0.17.5.0/post-migrate.py'
+        script = Path(__file__).parents[1] / 'migrations/19.0.17.6.0/post-migrate.py'
         runpy.run_path(str(script))['migrate'](self.env.cr, '19.0.10.0.1')
         params = self.env['ir.config_parameter'].sudo()
         good = self._released_record('pe_10', dict(rows=[{'0': 'Document'}]))

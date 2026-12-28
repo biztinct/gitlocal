@@ -145,6 +145,17 @@ class TestClaimPacks(ClaimCase, TransactionCase):
                 with self.assertRaisesRegex(UserError, reason):
                     service.change_review(service.review_settings()['token'], action, answer.id)
 
+    def test_unchanged_claim_choices_do_not_show_as_edited(self):
+        for key, choice, field in [('ex_03', 'yes', 'allow_over'), ('ex_07', 'payrun', 'paid_by')]:
+            pack = self.pack(key)
+            answer = self.historical_choice(key, choice)
+            decision = self.env['pb.cs.requirement'].search([('answer_id', '=', answer.id)])
+            decision.reviewed = {field: choice}
+            plan, person = self.service._answer_actor()
+            doc = self.service._document(plan, person)
+            line = next(row for row in doc['lines'] if row['question'] == pack.question.id)
+            self.assertFalse(line['edited'])
+
     def test_old_claim_choices_recheck_settings_without_inventing_undo(self):
         self.company.write(dict(pb_claims_paid_by='payrun', pb_expense_allow_over=True))
         for key, choice, field, change in [('ex_03', 'yes', 'allow_over', dict(pb_expense_allow_over=False)),
@@ -185,7 +196,7 @@ class TestClaimPacks(ClaimCase, TransactionCase):
         root = Path(__file__).parents[1] / 'migrations'
         self.env['ir.config_parameter'].sudo().set_param('pb_client_setup.released_answers_10', False)
         # The loader runs every pre step before loading data, then post and end.
-        versions = ['19.0.11.0.0', '19.0.17.0.0', '19.0.17.1.5', '19.0.17.1.8', '19.0.17.1.9', '19.0.17.5.0']
+        versions = ['19.0.11.0.0', '19.0.17.0.0', '19.0.17.1.5', '19.0.17.1.8', '19.0.17.1.9', '19.0.17.6.0']
         for stage in ('pre', 'post', 'end'):
             for version in versions:
                 path = root / version / (stage + '-migrate.py')

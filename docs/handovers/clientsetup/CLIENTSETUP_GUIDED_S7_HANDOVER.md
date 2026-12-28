@@ -31,13 +31,15 @@ get their own tests in their modules, with version bumps.
 
 Housekeeping as in S5. Stop after each task and report in at most 250 words.
 
-## 3. Upgrade and recovery, 19.0.17.5.0
+## 3. Upgrade and recovery, 19.0.17.6.0
 
-Only upgrades from 19.0.10.0.1 or earlier start the conversion. Later test
+Only upgrades from versions below 19.0.11 start the conversion. Later test
 versions already use the new headings. The post step marks the work as needed.
 The end step checks signed comparisons before converting answers and suggestions.
 A stale comparison or a failed sign-again notice does not delay the upgrade.
-Startup never retries these notices.
+If the upgrade is interrupted, startup checks for the saved list of approval
+questions and tries the notices before removing the list. Conversion restores
+the original dates and authors for answers, decisions and suggestions.
 
 Keep the state, revision, note and decision when the answer means the same
 thing. Convert the administrator's saved copy too. Show the correction first
@@ -48,9 +50,16 @@ converted, table columns changed meaning, or the question now covers fewer
 requests. An unavailable app leaves the original answer readable.
 
 Each failed record stays unchanged. After three failed starts, recovery stops
-and logs the problem. Check the failed records before the next upgrade.
+and logs the problem. Every module upgrade resets the count and restarts
+unfinished work. Check the failed records before upgrading.
 A completed upgrade does no further work at startup. A change of language
 does not affect a table save. If the English headings change, refresh the page.
+
+Guided forms keep the client's note separate from requests and suggested
+wording. Use Edit note and Save my note to replace or clear it. A changed
+note needs a new review. A saved correction remains the proposed answer
+after Undo or a later change in Settings. Earlier answers show the original
+question and any correction separately, without a settings comparison.
 
 **Release note** After a rollback to the released files, converted shift breaks read as 0 until the next upgrade.
 

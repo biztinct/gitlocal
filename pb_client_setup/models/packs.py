@@ -398,7 +398,24 @@ class Pack(SettingAdapter):
         return self.from_answer(value)
 
     def saved_payload(self, company, value, reviewed):
-        return self.review_payload(company, value, reviewed)
+        return reviewed or self.review_payload(company, value)
+
+    def corrected(self, value, reviewed):
+        if not reviewed or reviewed == value:
+            return False
+        # A released choice and its saved setting can mean exactly the same
+        # thing. Employee ids added when matching names are not client edits.
+        def meaning(raw):
+            data = self.comparison_value(raw or {})
+            if self.name in ('week_people', 'late_groups') and isinstance(data.get('rows'), list):
+                return self._client(data)
+            return data
+
+        try:
+            original, saved = meaning(value), meaning(reviewed)
+            return original != saved and not self.match_equal(original, saved)
+        except (UserError, AccessError, KeyError, TypeError, ValueError, AttributeError):
+            return reviewed != value
 
     def review_cells(self, company, before, after):
         """Optional, read-only presentation of changed cells grouped by record."""

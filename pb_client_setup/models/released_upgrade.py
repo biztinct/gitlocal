@@ -2,6 +2,7 @@
 import logging
 
 from odoo.exceptions import UserError
+from odoo.tools import SQL
 
 from ..released import labels, numbered, value_key
 
@@ -74,6 +75,18 @@ def _released(question, raw):
     return bool(rows and pack.name in ('late', 'leave_approval', 'approval_route'))
 
 
+def _upgrade_write(record, changes):
+    # Reformatting an answer is neither a client submission nor a new decision.
+    record.flush_recordset()
+    date, author = record.write_date, record.write_uid.id
+    record.write(changes)
+    record.flush_recordset()
+    record.env.cr.execute(SQL(
+        "UPDATE %s SET write_date = %s, write_uid = %s WHERE id = %s",
+        SQL.identifier(record._table), date, author or None, record.id))
+    record.invalidate_recordset(['write_date', 'write_uid'])
+
+
 def _answer(answer, decision, live):
     raw = answer.value or {}
     if raw and answer.current_value_key == value_key(raw):
@@ -82,7 +95,7 @@ def _answer(answer, decision, live):
     if not _released(original, raw):
         # Old files do not know about the marker, even when clearing an answer.
         if answer.released_current:
-            answer.write(dict(released_current=False, released_value=False, released_question_id=False))
+            _upgrade_write(answer, dict(released_current=False, released_value=False, released_question_id=False))
         return
     if answer.released_value == raw and not answer.current_value_key:
         return  # Already handled, including an app that was unavailable.
@@ -106,9 +119,9 @@ def _answer(answer, decision, live):
     if value is not None and decision and decision.reviewed:
         reviewed = value if decision.reviewed == raw else _convert(pack, decision.reviewed)
         if reviewed is None:
-            decision.released_reviewed = True
+            _upgrade_write(decision, dict(released_reviewed=True))
         elif reviewed != decision.reviewed:
-            decision.write(dict(reviewed=reviewed, released_reviewed=False))
+            _upgrade_write(decision, dict(reviewed=reviewed, released_reviewed=False))
     earlier = value is None and (pack or history or changed_columns(original, raw) or raw.get('choice') == 'split')
     if (earlier or original.bank_key in NARROWED) and not (history or live or decision) and answer.state == 'answered':
         changes['state'] = 'open'
@@ -116,7 +129,7 @@ def _answer(answer, decision, live):
     # revision. Changing the representation is not a new client submission.
     changes.update(released_value=raw, released_current=bool(earlier),
                    current_value_key=False)
-    answer.write(changes)
+    _upgrade_write(answer, changes)
 
 
 def _suggestion(line):
@@ -141,9 +154,9 @@ def _suggestion(line):
     else:
         value = _convert(pack, raw) if pack else None
     if value is None:
-        line.write(dict(dropped=True, released_history=True, revision=line.revision + 1))
+        _upgrade_write(line, dict(dropped=True, released_history=True, revision=line.revision + 1))
     else:
-        line.write(dict(target_id=question.id, proposal=value, current_proposal_key=False,
+        _upgrade_write(line, dict(target_id=question.id, proposal=value, current_proposal_key=False,
                         released_proposal=raw, released_target_id=original.id))
 
 
@@ -182,12 +195,13 @@ def convert(env, *, rescan=False):
     try:
         with env.cr.savepoint():
             verified = []
-            if rescan:
-                try:
-                    with env.cr.savepoint():
-                        verified = _signed_comparisons(env)
-                except Exception as exc:
-                    _logger.warning("Skipped past approval notices (%s).", type(exc).__name__)
+            # An interrupted upgrade may reach startup with the catalogue intact.
+            # _signed_comparisons checks for it before reading any comparisons.
+            try:
+                with env.cr.savepoint():
+                    verified = _signed_comparisons(env)
+            except Exception as exc:
+                _logger.warning("Skipped past approval notices (%s).", type(exc).__name__)
             _scan(env, failures)
             for check, canonical in verified:
                 _attempt(env, None, 'approval comparison', check, _stamp_comparison, canonical)
@@ -197,6 +211,13 @@ def convert(env, *, rescan=False):
         _logger.error("Client set-up could not finish the answer upgrade (%s).", type(exc).__name__)
         return False
     return not failures
+
+
+def reset_recovery(env):
+    params = env['ir.config_parameter'].sudo()
+    params.set_param(ATTEMPTS, False)
+    if params.get_param(STAMP) == 'stopped':
+        params.set_param(STAMP, 'needed')
 
 
 def recover(env):

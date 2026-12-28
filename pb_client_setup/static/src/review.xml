@@ -172,6 +172,19 @@
     <section class="cs-draft-check pbgs-col" t-att-aria-label="row.question_name">
       <div class="cs-controls"><span class="pbgs-crumb" t-esc="row.link.label"/><div class="pbgs-sp"/>
         <button class="cs-link" t-on-click="() => this.select(null)">Close</button></div>
+      <section t-if="row.earlier_answer || row.correction" class="pbgs-card pbgs-pad pbgs-col">
+        <t t-if="row.earlier_answer">
+          <h3>Earlier answer</h3>
+          <b t-esc="row.earlier_title"/>
+        </t>
+        <h3>What the client said</h3>
+        <p class="cs-sentence" t-esc="row.client_text"/>
+        <t t-if="row.correction">
+          <h3>Your correction</h3>
+          <p class="cs-sentence" t-esc="row.correction"/>
+        </t>
+      </section>
+      <t t-if="!row.earlier_answer and !(row.read_only and row.correction)">
       <div t-ref="resultStatus" tabindex="-1" role="status" aria-live="polite" class="cs-review-result">
         <span t-if="row.save_failed and !row.blocked" class="pbgs-chip pbgs-chip--warn">Could not save</span>
         <span t-elif="row.kind === 'draft'" class="pbgs-chip pbgs-chip--warn">Draft · not in the settings yet</span>
@@ -184,7 +197,7 @@
         <button type="button" class="pbgs-btn" t-att-aria-pressed="state.asIs ? 'false' : 'true'" t-on-click="() => state.asIs = false">With the draft</button>
         <button type="button" class="pbgs-btn" t-att-aria-pressed="state.asIs ? 'true' : 'false'" t-on-click="() => state.asIs = true">As it is now</button>
       </div>
-      <section t-if="timePack(row) and row.read_only and !companyAnswer(row)" class="pbgs-card pbgs-pad pbgs-col">
+      <section t-if="!row.correction and timePack(row) and row.read_only and !companyAnswer(row)" class="pbgs-card pbgs-pad pbgs-col">
         <h3>What the client said</h3>
         <p class="cs-sentence" t-esc="row.summary"/>
       </section>
@@ -251,7 +264,7 @@
         <t t-else="">This change cannot be undone here. Open it in settings to make changes.</t>
       </p>
       <p t-foreach="row.warnings || []" t-as="warning" t-key="warning_index" class="pbgs-hint pbgs-hint--warn" t-esc="warning"/>
-      <div t-if="row.words and !(timePack(row) and row.read_only)" class="pbgs-card pbgs-pad pbgs-col">
+      <div t-if="!row.correction and row.words and !(timePack(row) and row.read_only)" class="pbgs-card pbgs-pad pbgs-col">
         <h3>What the client said</h3>
         <p class="cs-sentence" t-esc="row.words"/>
       </div>
@@ -300,8 +313,9 @@
         <p t-if="state.checkError and state.errorArea === 'example'" t-ref="exampleError" tabindex="-1" role="alert" class="pbgs-hint pbgs-hint--warn" t-esc="state.checkError"/>
         <p t-if="state.result" role="status" class="cs-sentence" t-esc="state.result"/>
       </div>
+      </t>
       <p t-if="state.busy" role="status" t-att-class="companyAnswer(row) ? 'visually-hidden' : ''">Checking…</p>
-      <p t-if="(row.blocked || row.batch_reason || (row.issue and !row.undone)) and !(state.checkError and state.errorArea === 'action')" role="status" class="pbgs-hint pbgs-hint--warn" t-esc="row.blocked || row.batch_reason || row.issue"/>
+      <p t-if="!row.earlier_answer and (row.blocked || row.batch_reason || (row.issue and !row.undone)) and !(state.checkError and state.errorArea === 'action')" role="status" class="pbgs-hint pbgs-hint--warn" t-esc="row.blocked || row.batch_reason || row.issue"/>
       <t t-if="row.holders_question">
         <button t-if="holderRow(row)" class="cs-link" t-att-disabled="state.busy" t-on-click="() => this.openHolders(row)">Check who holds this responsibility</button>
         <a t-else="" class="cs-link" t-att-href="'/client-setup/answers?question=' + row.holders_question">Open the holders question</a>

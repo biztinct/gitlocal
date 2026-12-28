@@ -141,6 +141,25 @@ test("example and failed-save errors are shown and focused in the check view", a
     expect(".cs-draft-check > [role=alert]").toBeFocused();
 });
 
+test("an earlier answer has its own panel and can be sent back", async () => {
+    await openReview([draft(1, {pack: "company_details", read_only: true, blocked: "Earlier answer",
+        earlier_answer: true, earlier_title: "Original contact", client_text: "Old phone",
+        correction: "New phone", can_send_back: true, before_lines: [], after_lines: []})]);
+    await check();
+    expect(".cs-draft-check").toHaveText(/Original contact.*What the client said.*Old phone.*Your correction.*New phone/s);
+    expect(".cs-draft-line").toHaveCount(0);
+    expect(".cs-draft-check button:contains('Send back to the client')").toHaveCount(1);
+    expect(".cs-draft-check button:contains('Confirm and save')").toHaveCount(0);
+});
+
+test("a restricted reviewer sees who supplied each answer", async () => {
+    await openReview([draft(1, {pack: "pay_change_alert", read_only: true, blocked: "Ask a manager.",
+        client_text: "Over 20%", correction: "Over 10%", summary: "Over 10%"})]);
+    await check();
+    expect(".cs-draft-check").toHaveText(/What the client said.*Over 20%.*Your correction.*Over 10%/s);
+    expect(".cs-draft-check button:contains('Confirm and save')").toHaveCount(0);
+});
+
 test("legacy leave has a titled comparison and only quotes current client words", async () => {
     const row = draft(1, {
         before_lines: [["Approval paths", "Each kind decides."]],

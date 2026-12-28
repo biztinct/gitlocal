@@ -46,7 +46,7 @@ class ApprovalPage(models.Model):
             answer = answers.get(q.id, self.env['pb.cs.answer'])
             if answer.state == 'skipped':
                 continue
-            if (answer.state == 'open' and answer.clarification_revision == answer.revision
+            if (answer.state == 'open'
                     and not (answer.guided_input or {}).get('draft_words') and answer._pack_request_sent()):
                 continue
             pack = q._pack()
@@ -82,9 +82,14 @@ class ApprovalPage(models.Model):
             answer = answers.get(q.id, self.env['pb.cs.answer'])
             options = pack.choices(company)
             item.update(current=options.pop('current'), fixed=self._route_fixed(person, answer, pack, options))
+            can_read = (not answer.delegated_to or answer.delegated_to == person) and not (
+                person and self.mode == 'analyst' and answer.delegated_to != person)
+            if can_read:
+                item['note'] = answer._client_note()
+                if item['note']:
+                    summary.append((item['name'] + ' · ' + self.env._('Your note'), item['note']))
             if item['fixed']:
-                if (answer.state == 'skipped' and not (answer.delegated_to and answer.delegated_to != person)
-                        and not (person and self.mode == 'analyst' and answer.delegated_to != person)):
+                if answer.state == 'skipped' and can_read:
                     item.update(restore=True, token=_token(answer, False))
                 continue
             confirmed = self._pack_confirmed(answer, pack)
@@ -98,9 +103,9 @@ class ApprovalPage(models.Model):
             draft = guided.get('read_value') or source.value
             value = pack.read_answer(draft) if draft else pack.prefill(company)
             sent = bool(not guided.get('draft_words') and ((edit and guided.get('sent')) or (
-                not edit and answer.state == 'open' and answer.clarification_revision == answer.revision
+                not edit and answer.state == 'open'
                 and answer._pack_request_sent())))
-            words = (source.clarification if sent else guided.get('draft_words')) or ''
+            words = (guided.get('source_words', source.clarification) if sent else guided.get('draft_words')) or ''
             # Never reinterpret an old limit in a new currency or silently
             # replace an unreadable earlier answer with keep.
             errors = pack.validate(value)
@@ -144,10 +149,10 @@ class ApprovalPage(models.Model):
             answer, edit = targets[entry.subject]
             if entry.from_question_id != answer.question_id:
                 continue
-            if answer.clarification == entry.quote:
-                answer.write(dict(clarification=False, clarification_revision=0))
-            if edit and edit.clarification == entry.quote:
-                edit.write(dict(clarification=False))
+            for source in (answer, edit):
+                if source and (source.guided_input or {}).get('source_words') == entry.quote:
+                    source.guided_input = {k: v for k, v in source.guided_input.items()
+                                           if k not in ('source_words', 'sent')}
             entry.write({'dropped': True, 'revision': entry.revision + 1})
 
     @api.model
@@ -243,7 +248,7 @@ class ApprovalPage(models.Model):
                 continue
             source = edit or answer
             guided = source.guided_input or {}
-            if (words and source.clarification == words and not guided.get('draft_words')
+            if (words and guided.get('source_words', source.clarification) == words and not guided.get('draft_words')
                     and (guided.get('sent') if edit else answer._pack_request_sent())):
                 continue
             if confirmed and not edit:
