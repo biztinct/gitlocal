@@ -1,6 +1,8 @@
 """Claims and travel through the real review, with three different logins."""
 from datetime import date
 import json
+import runpy
+from unicodedata import normalize
 from pathlib import Path
 from importlib.util import module_from_spec, spec_from_file_location
 from types import SimpleNamespace
@@ -168,6 +170,98 @@ class TestClaimPacks(ClaimCase, TransactionCase):
             self.assertFalse(self.client_view(answer)['saved'])
             self.assertEqual(document_status(), 'draft')
 
+    def _upgrade_released_answer(self, key, value, expected, words):
+        pack = self.pack(key)
+        other = self.service.with_company(self.other)._admin_plan()
+        unanswered, settled = self.env['pb.cs.answer'].create([
+            dict(plan_id=plan.id, question_id=pack.question.id, state='answered', revision=1, value=value)
+            for plan in (self.plan, other)])
+        decision = self.env['pb.cs.requirement'].create(dict(answer_id=settled.id, revision=1, decision='updated'))
+        evidence = [dict(key='s1', quote=words, revision=1)]
+        line = self.env['pb.cs.line'].create(dict(plan_id=self.plan.id, area_id=pack.question.area_id.id,
+            author_id=self.env.uid, statement=words, source='file', quote=words, kind='manual',
+            target_id=pack.question.id, proposal=value, evidence=evidence))
+        self.env.flush_all()
+        root = Path(__file__).parents[1] / 'migrations'
+        # The loader runs every pre step before loading data, then post and end.
+        versions = ['19.0.11.0.0', '19.0.17.0.0', '19.0.17.1.5', '19.0.17.1.8', '19.0.17.1.9']
+        for stage in ('pre', 'post', 'end'):
+            for version in versions:
+                path = root / version / (stage + '-migrate.py')
+                if path.exists():
+                    runpy.run_path(str(path))['migrate'](self.env.cr, '19.0.10.0.1')
+                    self.assertEqual(unanswered.value, value)
+                    self.assertEqual(settled.value, value)
+                    self.assertEqual(line.proposal, value)
+                    if stage == 'post' and version == versions[0]:
+                        self.assertEqual(unanswered.state, 'open')
+                        self.assertEqual(line.dropped, not expected)
+        self.assertEqual(unanswered.state, 'open')
+        self.assertEqual(settled.state, 'answered')
+        self.assertEqual(decision.decision, 'updated')
+        self.assertEqual((line.evidence, line.quote, line.source), (evidence, words, 'file'))
+        self.assertEqual(pack.read_answer(value), expected)
+        self.assertFalse(pack.no_change(value))
+        if expected:
+            self.assertEqual(pack.from_answer(value), expected)
+            self.assertFalse(line.dropped)
+        else:
+            self.assertIn(words, pack.previous_text(value))
+            self.assertEqual(pack.comparison_value(value), value)
+            with self.assertRaises(UserError):
+                pack.from_answer(value)
+            view = self.client_view(unanswered)
+            self.assertFalse(view['complete'])
+            self.assertIn(words, str(view['lines']))
+            self.assertFalse(other._pack_confirmed(settled, pack))
+            with self.assertRaises(UserError):
+                self.service._change_pack_answer(pack.question.id, unanswered.revision, 'pack_confirm', {})
+            self.assertEqual(unanswered.value, value)
+            if key == 'ex_05':
+                for action in ('save', 'confirm'):
+                    for rows in ([], [dict(name='')]):
+                        with self.assertRaises(UserError):
+                            self.service._save_answer(pack.question.id, unanswered.revision, action, dict(rows=rows))
+                        self.assertEqual(unanswered.value, value)
+
+    def test_upgrade_released_trip_costs(self):
+        self._upgrade_released_answer('ex_05', {'rows': [
+            {'0': 'Train', '1': '1', '2': 'Yes'}, {'0': 'Hotel'}]}, {}, 'Train')
+
+    def test_upgrade_released_limits(self):
+        self.kind()
+        self._upgrade_released_answer('ex_02', {'rows': [
+            {'0': '2028', '1': 'Books', '2': 'Everyone', '3': '1200', '4': 'SGD', '5': 'Study'}]}, {}, 'Books')
+
+    def test_upgrade_released_over_limit(self):
+        self._upgrade_released_answer('ex_03', dict(choice='yes', words='Ask first'), dict(allow_over='yes'), 'Ask first')
+
+    def test_upgrade_released_payment(self):
+        self._upgrade_released_answer('ex_07', dict(choice='payrun', words='Monthly'), dict(paid_by='payrun'), 'Monthly')
+
+    def test_unavailable_payment_choices_stay_readable_and_locked(self):
+        for key, value, words in [('ex_07', dict(paid_by='payrun'), 'In the next pay run'),
+                                  ('ex_03', dict(allow_over='yes'), 'Yes')]:
+            pack = self.pack(key)
+            answer = self.confirm(pack, value)
+            with patch.object(type(self.env[pack.model]), '_pb_can_setup', None):
+                self.assertEqual(pack.previous_text(value), words)
+                view = self.client_view(answer)
+                self.assertTrue(view['readonly'])
+                self.assertIn('update Expenses', view['status'])
+                self.assertIn(words, str(view['lines']))
+                self.assertIn(words, self.row(answer, self.service)['text'])
+                with self.assertRaisesRegex(UserError, 'update Expenses'):
+                    self.service._change_pack_answer(pack.question.id, answer.revision, 'pack_change', {})
+                self.assertEqual(answer.value, value)
+
+    def test_claim_note_requires_an_administrator(self):
+        for key in ('ex_01', 'ex_04'):
+            question = self.env.ref('pb_client_setup.q_' + key)
+            link = self.analyst._manual_link(question)
+            self.assertFalse(link['action'])
+            self.assertEqual(link['reason'], 'Ask an administrator for this company to check this answer.')
+
     def test_old_expense_services_ask_for_an_update(self):
         for key, method in [('ex_02', '_setup_kinds'), ('ex_05', '_setup_lock')]:
             pack = self.pack(key)
@@ -273,6 +367,43 @@ class TestClaimPacks(ClaimCase, TransactionCase):
                       lambda: service.search([('name', '=', name)]).write(dict(name='Changed parking')))
         self.assertTrue(item.active)
 
+    def test_trip_cost_unknown_cells_are_history(self):
+        pack = self.pack('ex_05')
+        for row in [{'0': 'Train'}, {'name': 'Train', 'other': 'Unexpected'}, {'old': 'Train'}]:
+            raw = dict(rows=[dict(name='Parking'), row])
+            self.assertEqual(pack.read_answer(raw), {})
+            self.assertIn('Train', pack.previous_text(raw))
+            self.assertFalse(pack.no_change(raw))
+            self.assertEqual(pack.comparison_value(raw), raw)
+            with self.assertRaises(UserError):
+                pack.from_answer(raw)
+
+    def test_trip_cost_no_change_is_visible_in_review_and_document(self):
+        pack = self.pack('ex_05')
+        self.confirm(pack, dict(rows=[]))
+        review = self.service.review_settings()
+        self.assertIn((pack.question.id, 'No change'), [(r['id'], r['reason']) for r in review['later']])
+        plan, person = self.service._answer_actor()
+        document = self.service._document(plan, person)
+        row = next(line for line in document['lines'] if line.get('question') == pack.question.id)
+        self.assertEqual(row['kind'], 'set')
+        self.assertIn('No change', row['statement'])
+
+    def test_trip_match_tracks_cost_and_folds_accents(self):
+        pack = self.pack('ex_05')
+        name = 'Phí đỗ xe'
+        alternative = normalize('NFD', ' PHÍ   ĐỖ XE ')
+        with self.assertRaises(UserError):
+            pack.clean(dict(rows=[dict(name=name), dict(name=alternative)]))
+        item = self.env[pack.model].create(dict(name=name))
+        answer = self.confirm(pack, dict(rows=[dict(name=alternative)]))
+        self.assertTrue(self.client_view(answer)['saved'])
+        item.name = name.upper()
+        self.assertTrue(self.client_view(answer)['saved'])
+        self.assertTrue(self.row(answer, self.service)['already'])
+        item.active = False
+        self.assertFalse(self.client_view(answer)['saved'])
+
     def test_old_edits_and_unchanged_submission(self):
         pack = self.pack('ex_05')
         service = self.env[pack.model]
@@ -340,6 +471,12 @@ class TestClaimPacks(ClaimCase, TransactionCase):
         self.assertEqual(review['undo_blocked'], 'Other companies also use this list. Ask your Payobook team.')
         with self.assertRaisesRegex(UserError, 'Other companies'):
             self.change(answer, 'undo')
+        replacement = self.env['pb.cs.requirement'].create(dict(
+            answer_id=second.id, revision=3, decision='updated', reviewed=dict(rows=[dict(name='Other cost')])))
+        second.write(dict(state='answered', revision=3, value=replacement.reviewed))
+        self.assertTrue(self.row(answer, self.service)['can_undo'])
+        replacement.decision = False
+        self.assertFalse(self.row(answer, self.service)['can_undo'])
         settled.decision = False
         self.assertTrue(self.row(answer, self.service)['can_undo'])
         self.change(answer, 'undo')
@@ -461,6 +598,21 @@ class TestClaimPacks(ClaimCase, TransactionCase):
             canonical = translated.clean(dict(rows=[dict(name=label)]))
             self.assertEqual(canonical['rows'][0]['name'], item.name)
             self.assertEqual(translated.lines(canonical, self.company)[0][0], label)
+            self.assertEqual(translated.steps(canonical)[0]['choices']['names'], {item.name: label})
+
+    def test_limit_keeps_kind_after_rename(self):
+        pack, kind = self.pack('ex_02'), self.kind()
+        answer = self.confirm(pack, dict(rows=[dict(kind=kind.id, year=2028, amount=1200,
+            currency=self.company.currency_id.name)]))
+        kind.product_tmpl_id.name = 'Books and courses'
+        self.assertEqual(pack.clean(answer.value)['rows'][0]['name'], 'Books and courses')
+        self.assertIn('Books and courses', str(self.client_view(answer)['lines']))
+        self.assertTrue(self.change(answer)['can_undo'])
+        kind.product_tmpl_id.name = 'Study materials'
+        self.assertTrue(self.client_view(answer)['saved'])
+        self.assertIn('Study materials', str(self.client_view(answer)['lines']))
+        self.assertTrue(self.row(answer, self.service)['can_undo'])
+        self.assertEqual(self.change(answer, 'undo')['kind'], 'draft')
 
     def test_year_limits(self):
         pack = self.pack('ex_02')

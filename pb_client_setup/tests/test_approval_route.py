@@ -2,6 +2,7 @@
 import csv
 import hashlib
 import json
+import runpy
 from copy import deepcopy
 from importlib.util import module_from_spec, spec_from_file_location
 from io import StringIO
@@ -301,7 +302,7 @@ class TestApprovalRoute(TransactionCase):
         for raw in ('500.125', '12.345'):
             self.assertEqual(self.plan._past_approval_value(raw, 'amount', spec), float(raw))
         self.assertEqual(self.plan._past_approval_value(0.1 + 0.2, 'amount', spec), 0.3)
-        with self.assertRaisesRegex(UserError, 'Type 1000'):
+        with self.assertRaisesRegex(UserError, 'extra zeros'):
             self.plan._past_approval_value('500.000', 'net_total', dict(unit='SGD', digits=2))
 
     def test_mapped_approval_names_before_wording_change(self):
@@ -370,9 +371,9 @@ class TestApprovalRoute(TransactionCase):
             upload(['abc', '500.000', '500.00', '12.500', '1.250', '1.500000'])
         errors = str(caught.exception).splitlines()
         self.assertEqual(len(errors), 5)
-        self.assertEqual(errors[2:], ['Check row %s: Type 1000 or 1000.00.' % row for row in (5, 6, 7)])
+        self.assertEqual(errors[2:], ['Check row %s: Leave out extra zeros after the decimal point. For example, write 12.5 or 12500.' % row for row in (5, 6, 7)])
         self.assertEqual(errors[0], 'Check row 2: Use numbers only, like 500000.')
-        self.assertEqual(errors[1], 'Check row 3: Type 1000 or 1000.00.')
+        self.assertEqual(errors[1], 'Check row 3: Leave out extra zeros after the decimal point. For example, write 12.5 or 12500.')
         self.assertFalse(self.plan._past_file(key).mapping)
         upload(['500.00', '500'])
         result = page()
@@ -399,15 +400,31 @@ class TestApprovalRoute(TransactionCase):
         scope = sorted(catalogue.filtered(lambda q: not q.process_key or (q.process_key in available
                        and (not q.applies_to_id or q.applies_to_id in enabled))).ids)
         self.assertNotEqual(scope, state[3])
+        hidden = self.env.ref('pb_client_setup.q_ar_01')
+        self.assertIn(hidden.id, scope)
+        self.assertNotIn(hidden.id, state[3])
+        earlier = self.env['pb.cs.answer'].create(dict(plan_id=self.plan.id, question_id=hidden.id,
+            value=dict(words='Earlier routing'), revision=1, state='answered'))
+        retired = self.env['pb.cs.requirement'].create(dict(answer_id=earlier.id, revision=1, decision='rejected'))
         state[3] = scope
+        state[4].append((earlier.id, 1, 'answered'))
+        state[5].append((retired.id, 1, 'rejected', retired.fingerprint))
         original = hashlib.sha256(json.dumps([state + [source.id, source.mapping], canonical],
                                              sort_keys=True).encode()).hexdigest()
         signed.write(dict(snapshot=original, comparison_snapshot=False))
-        path = Path(__file__).parents[1] / 'migrations/19.0.17.1.8/post-migrate.py'
-        spec = spec_from_file_location('approval_comparison', path)
-        migration = module_from_spec(spec)
-        spec.loader.exec_module(migration)
-        migration.remember_comparison(signed, self.question.area_id, scope)
+        path = Path(__file__).parents[1] / 'migrations/19.0.17.1.9'
+        added = self.env.ref('pb_client_setup.q_ap_66')
+        added.active = False
+        self.env.flush_all()
+        runpy.run_path(str(path / 'pre-migrate.py'))['migrate'](self.env.cr, '19.0.10.0.1')
+        added.active = True
+        with patch.object(type(self.plan), '_check_inputs', side_effect=AssertionError('Too early')):
+            runpy.run_path(str(path / 'post-migrate.py'))['migrate'](self.env.cr, '19.0.10.0.1')
+        self.assertFalse(signed.comparison_snapshot)
+        finish = runpy.run_path(str(path / 'end-migrate.py'))['migrate']
+        finish(self.env.cr, '19.0.10.0.1')
+        self.assertTrue(signed.comparison_snapshot)
+        finish(self.env.cr, '19.0.10.0.1')
         self.assertEqual(signed.snapshot, original)
         changed = page()
         self.assertFalse(changed['signed'])

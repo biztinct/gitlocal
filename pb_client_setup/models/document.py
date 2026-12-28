@@ -117,7 +117,7 @@ class Document(models.Model):
         rows = []
         # Use the scoped current answers only. Earlier records never contribute
         # a summary, a filename, a comment, or an export row after a referral.
-        form, _skips = self._form_lines(plan, questions)
+        form, _skips = self._form_lines(plan, questions, document=True)
         dates = []
         for row, answer, decision, adapter in form:
             q = answer.question_id

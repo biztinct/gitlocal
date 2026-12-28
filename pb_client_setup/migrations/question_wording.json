@@ -1092,15 +1092,18 @@
     "example": {
       "en_US": [
         "Books have a yearly limit of SGD 200 per person, starting on 1 January. Work travel has its own limit.",
-        "In 2027 each person can claim up to SGD 1,200 for books."
+        "In 2027 each person can claim up to SGD 1,200 for books.",
+        "In 2027 each person can claim up to SGD 1200 for books."
       ],
       "id_ID": [
         "Batas buku 200 SGD per orang per tahun mulai 1 Januari. Perjalanan dinas punya batas sendiri.",
-        "Pada tahun 2027, setiap orang boleh mengajukan biaya buku hingga SGD 1.200."
+        "Pada tahun 2027, setiap orang boleh mengajukan biaya buku hingga SGD 1.200.",
+        "Pada tahun 2027, setiap orang boleh mengajukan biaya buku hingga SGD 1200."
       ],
       "vi_VN": [
         "Mỗi người được hoàn tối đa 200 SGD tiền sách mỗi năm từ ngày 1 tháng Một. Công tác có hạn mức riêng.",
-        "Năm 2027, mỗi người được đề nghị hoàn tối đa 1.200 SGD tiền sách."
+        "Năm 2027, mỗi người được đề nghị hoàn tối đa 1.200 SGD tiền sách.",
+        "Năm 2027, mỗi người được đề nghị hoàn tối đa 1200 SGD tiền sách."
       ]
     },
     "name": {
@@ -4473,6 +4476,64 @@
       "vi_VN": [
         "Có nên gom các mục về ca làm và chấm công vào một mục Quản lý nhân lực không?",
         "Nhân viên có nên thấy một mục Nhân lực duy nhất trên trình đơn không?"
+      ]
+    }
+  },
+  "q_ap_53": {
+    "example": {
+      "vi_VN": [
+        "Trưởng nhóm tiền lương đề xuất công thức phụ cấp ca mới. Tài chính kiểm tra phiếu lương thử trước khi giám đốc nhân sự duyệt sửa cách tính.",
+        "Trưởng nhóm tiền lương đề xuất công thức phụ cấp ca mới. Tài chính kiểm tra phiếu lương thử trước khi giám đốc nhân sự duyệt thay đổi chế độ lương."
+      ]
+    },
+    "name": {
+      "vi_VN": [
+        "Ai cần duyệt việc thay đổi cách tính lương?",
+        "Ai cần duyệt việc thay đổi chế độ lương?"
+      ]
+    }
+  },
+  "q_ap_54": {
+    "detail": {
+      "vi_VN": [
+        "Quyết định này chọn quy định lương hiện có để áp dụng cho một người. Ai kiểm tra danh sách, cách tính và ngày chuyển?",
+        "Quyết định này chọn quy định lương hiện có để áp dụng cho một người. Ai kiểm tra danh sách, chế độ lương và ngày chuyển?"
+      ]
+    },
+    "example": {
+      "vi_VN": [
+        "Nhân sự chuyển một nhóm nhân viên tính lương theo giờ sang cách trả lương hằng tuần. Bộ phận tiền lương kiểm tra danh sách và duyệt ngày bắt đầu.",
+        "Nhân sự chuyển một nhóm nhân viên tính lương theo giờ sang chế độ lương hằng tuần. Bộ phận tiền lương kiểm tra danh sách và duyệt ngày bắt đầu."
+      ]
+    },
+    "name": {
+      "vi_VN": [
+        "Ai cần duyệt việc chọn cách tính lương cho từng nhân viên?",
+        "Ai cần duyệt việc chọn chế độ lương cho từng nhân viên?"
+      ]
+    }
+  },
+  "q_ar_05": {
+    "name": {
+      "vi_VN": [
+        "Từng cách tính lương, công ty hoặc bộ phận cần theo trình tự duyệt nào?",
+        "Từng chế độ lương, công ty hoặc bộ phận cần theo trình tự duyệt nào?"
+      ]
+    }
+  },
+  "q_op_21": {
+    "name": {
+      "vi_VN": [
+        "Dùng phiếu lương thử nào để xác nhận chế độ?",
+        "Dùng phiếu lương thử nào để xác nhận chế độ lương?"
+      ]
+    }
+  },
+  "q_py_01": {
+    "detail": {
+      "vi_VN": [
+        "Nhóm những người có cùng cách tính lương. Nêu nơi làm việc, loại tiền và ngày bắt đầu của mỗi nhóm.",
+        "Chế độ lương là tập hợp các quy tắc tính lương. Hãy liệt kê các nhóm có ngày trả lương, cách tính lương hoặc phúc lợi khác nhau."
       ]
     }
   }

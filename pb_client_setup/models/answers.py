@@ -209,6 +209,12 @@ class SetupAnswers(models.Model):
             vals['clarification_revision'] = vals['revision']
         if pack and action in ('save', 'confirm'):
             vals['guided_input'] = {}
+            if pack.name == 'trip_cost_types' and answer.value and not pack.read_answer(answer.value):
+                # Adding an empty input can trigger an autosave before typing.
+                # A blank form must not discard an earlier numbered list.
+                additions = pack.read_answer(payload).get('rows', [])
+                if not any(row['name'].strip() for row in additions):
+                    raise UserError(self.env._('Please answer this question again.'))
             # Only a confirmation promotes a partial answer to the review queue.
             if action == 'confirm':
                 value = pack.from_answer(answer.value) if payload is None else pack.clean(payload)
@@ -433,6 +439,8 @@ class SetupAnswers(models.Model):
                               lines=pack.client_lines(value, company, added))
         if not result['status'] and answer.value:
             result['status'] = self.env._('Draft for your administrator')
+        if pack.name in ('claim_payment', 'claim_over_limit') and pack.later(company):
+            result.update(readonly=True, saved=False, status=pack.later(company)['client'])
         if pack.name in ('trip_cost_types', 'claim_year_limits') and not pack._ready():
             result.update(readonly=True, saved=False, status=pack.later(company)['client'])
         return result
@@ -456,6 +464,10 @@ class SetupAnswers(models.Model):
         pack = question._pack()
         if not pack or not isinstance(data, dict):
             raise UserError(self.env._('Choose an answer and try again.'))
+        if pack.name in ('claim_payment', 'claim_over_limit'):
+            reason = pack.later(plan.company_id)
+            if reason:
+                raise UserError(reason['client'])
         if pack.name in ('trip_cost_types', 'claim_year_limits'):
             pack._require_service(plan.company_id)
         if revision != (answer.revision or 0):

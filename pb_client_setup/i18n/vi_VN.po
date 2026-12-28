@@ -10261,8 +10261,8 @@ msgstr "Hạn mức mỗi năm cho từng loại chi phí là bao nhiêu?"
 
 #. module: pb_client_setup
 #: model:pb.cs.question,example:pb_client_setup.q_ex_02
-msgid "In 2027 each person can claim up to SGD 1,200 for books."
-msgstr "Năm 2027, mỗi người được đề nghị hoàn tối đa 1.200 SGD tiền sách."
+msgid "In 2027 each person can claim up to SGD 1200 for books."
+msgstr "Năm 2027, mỗi người được đề nghị hoàn tối đa 1200 SGD tiền sách."
 
 #. module: pb_client_setup
 #: model:pb.cs.question,detail:pb_client_setup.q_ex_02
@@ -13879,12 +13879,6 @@ msgstr ""
 #. module: pb_client_setup
 #. odoo-python
 #: code:addons/pb_client_setup/models/setting_adapters.py:0
-msgid "Expenses › How claims are paid"
-msgstr "Chi phí › Cách chi trả"
-
-#. module: pb_client_setup
-#. odoo-python
-#: code:addons/pb_client_setup/models/setting_adapters.py:0
 msgid "Payroll › Changes in take-home pay"
 msgstr "Bảng lương › Thay đổi lương thực nhận"
 
@@ -13917,12 +13911,6 @@ msgstr "Đào tạo › Cài đặt"
 #: code:addons/pb_client_setup/models/setting_adapters.py:0
 msgid "Enter Yes or No."
 msgstr "Nhập Có hoặc Không."
-
-#. module: pb_client_setup
-#. odoo-python
-#: code:addons/pb_client_setup/models/setting_adapters.py:0
-msgid "Choose how to handle claims."
-msgstr "Chọn cách xử lý yêu cầu hoàn chi phí."
 
 #. module: pb_client_setup
 #. odoo-python
@@ -14158,12 +14146,6 @@ msgstr ""
 #: code:addons/pb_client_setup/models/review.py:0
 msgid "Excel"
 msgstr "Excel"
-
-#. module: pb_client_setup
-#. odoo-python
-#: code:addons/pb_client_setup/models/review.py:0
-msgid "Ask the person checking claims to check the receipt amount by hand."
-msgstr "Nhờ người duyệt chi phí kiểm tra thủ công số tiền trên hóa đơn."
 
 #. module: pb_client_setup
 #. odoo-python
@@ -21765,13 +21747,6 @@ msgstr "Ngày đầu tuần — chọn thứ Hai."
 #. module: pb_client_setup
 #. odoo-python
 #: code:addons/pb_client_setup/models/roster_packs.py:0
-#, python-format
-msgid "Budget — enter zero or more in %s. Check the decimal places."
-msgstr "Ngân sách — nhập số tiền từ 0 trở lên theo %s. Kiểm tra số chữ số thập phân."
-
-#. module: pb_client_setup
-#. odoo-python
-#: code:addons/pb_client_setup/models/roster_packs.py:0
 msgid "Choose the company’s working calendar before adding days off."
 msgstr "Chọn lịch làm việc của công ty trước khi thêm ngày nghỉ."
 
@@ -24860,6 +24835,7 @@ msgstr "Trả lời câu này trong phần Trả lời. Để trống ô này."
 #. odoo-python
 #: code:addons/pb_client_setup/models/claim_packs.py:0
 #: code:addons/pb_client_setup/models/company_packs.py:0
+#: code:addons/pb_client_setup/models/review.py:0
 msgid "Ask an administrator for this company to check this answer."
 msgstr "Nhờ quản trị viên của công ty này kiểm tra câu trả lời."
 
@@ -25892,7 +25868,6 @@ msgstr "Nhờ quản lý nhân sự kiểm tra phụ cấp công tác theo ngày
 #. module: pb_client_setup
 #. odoo-python
 #: code:addons/pb_client_setup/models/claim_packs.py:0
-#: code:addons/pb_client_setup/models/review.py:0
 msgid "Ask an expense or payroll manager to check this answer."
 msgstr "Nhờ quản lý chi phí hoặc tiền lương kiểm tra câu trả lời này."
 
@@ -26220,3 +26195,9 @@ msgstr "Để đổi tên hoặc tắt một khoản chi phí, hãy vào"
 #: code:addons/pb_client_setup/models/checks.py:0
 msgid "The questions changed in an update. Please check and sign again."
 msgstr "Các câu hỏi đã thay đổi sau khi cập nhật. Vui lòng kiểm tra và ký lại."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/money.py:0
+msgid "Leave out extra zeros after the decimal point. For example, write 12.5 or 12500."
+msgstr "Bỏ các số 0 thừa sau dấu thập phân. Ví dụ, nhập 12.5 hoặc 12500."

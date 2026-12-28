@@ -9,7 +9,7 @@ from odoo.exceptions import UserError
 from .company_packs import LocalAnswer
 from .money import money_digits, parse_money
 from .packs import _integer, _keys, _step, _text
-from .people_packs import PeopleTable, _normal
+from .people_packs import PeopleTable
 from .roster_packs import _later
 from .time_packs import CompanyValues, _box_error
 
@@ -99,12 +99,16 @@ class ClaimChoice(ExpenseLink, LocalAnswer, CompanyValues):
     def steps(self, payload):
         return [_step(self.field, self.question.name, 'one', self.choices(self.env.company))]
 
+    def _labels(self, company):
+        return self.choices(company) or (
+            {'finance': _('By finance'), 'payrun': _('In the next pay run')}
+            if self.field == 'paid_by' else {'yes': _('Yes'), 'no': _('No')})
+
     def previous_text(self, value):
-        if isinstance(value, dict) and value.get('choice') and not self.choices(self.env.company):
-            # The historical labels remain readable even if the app is gone.
-            labels = ({'finance': _('By finance'), 'payrun': _('In the next pay run')}
-                      if self.field == 'paid_by' else {'yes': _('Yes'), 'no': _('No')})
-            return value.get('words') or labels.get(value['choice'], '')
+        if isinstance(value, dict) and self.later(self.env.company):
+            choice = value.get(self.field, value.get('choice'))
+            if isinstance(choice, str):
+                return value.get('words') or self._labels(self.env.company).get(choice, '')
         return super().previous_text(value)
 
     def read_answer(self, value):
@@ -113,6 +117,8 @@ class ClaimChoice(ExpenseLink, LocalAnswer, CompanyValues):
                 return self.from_answer(value)
             except UserError:
                 return {}
+        if isinstance(value, dict) and set(value) == {self.field}:
+            return value
         return super().read_answer(value)
 
     def from_answer(self, value):
@@ -151,8 +157,8 @@ class ClaimChoice(ExpenseLink, LocalAnswer, CompanyValues):
         return {self.field: payload[self.field]}
 
     def lines(self, payload, company):
-        value = payload.get(self.field)
-        label = self.choices(company).get(value) if isinstance(value, str) else None
+        value = payload.get(self.field, payload.get('choice'))
+        label = self._labels(company).get(value) if isinstance(value, str) else None
         return [(self.question.name, label)] if label else []
 
     def current(self, company, payload=None):
@@ -333,7 +339,7 @@ class TripCostTypes(ExpenseRows):
     model = 'pb.trip.expense.category'
     ref = 'pb_business_trip.action_pb_trip_expense_category'
     columns = ('name',)
-    required_methods = ('_setup_shared', '_setup_lock', '_setup_trip_issue')
+    required_methods = ('_setup_name_key', '_setup_shared', '_setup_lock', '_setup_trip_issue')
 
     @property
     def label(self):
@@ -360,28 +366,56 @@ class TripCostTypes(ExpenseRows):
                     url='/bizapp/action-%s' % hub.id if can_open else False,
                     step=self.ref)
 
+    def steps(self, payload):
+        choices = self.choices(self.env.company)
+        # Only translate names in the draft. Do not send the archived list.
+        if choices and self.env.lang != 'en_US':
+            names = self._names(self.env.company)
+            choices['names'] = {row['name']: names[row['name']] for row in self.read_answer(payload).get('rows', [])
+                                if row['name'] in names}
+        return [_step('rows', self.question.name, self.name, choices)]
+
     def _ready(self):
         return super()._ready() and {'active', 'name', 'sequence'}.issubset(self.env[self.model]._fields)
 
     def _additions(self, value):
-        # Earlier test answers also described edits to existing costs.
-        # Never turn an old rename, switch or reorder into an addition.
-        rows = value.get('rows') if isinstance(value, dict) else None
+        # Only the named rows used in earlier guided forms can describe
+        # obsolete edits. Released spreadsheets used numbered cells instead.
+        _keys(value, self.fields)
+        rows = value.get('rows')
         if not isinstance(rows, list):
-            return value
-        return dict(rows=[dict(name=row['name']) for row in rows if isinstance(row, dict)
-                          and 'name' in row and not row.get('id') and not row.get('rename')
-                          and row.get('active', True)])
+            raise UserError(_('Check the answer and try again.'))
+        additions = []
+        for row in rows:
+            _keys(row, ('id', 'name', 'sequence', 'active', 'rename'))
+            if not isinstance(row.get('name'), str):
+                raise UserError(_('Check the answer and try again.'))
+            if not row.get('id') and not row.get('rename') and row.get('active', True):
+                additions.append(dict(name=row['name']))
+        return dict(rows=additions)
 
     def no_change(self, payload):
-        return (isinstance(payload, dict) and isinstance(payload.get('rows'), list)
-                and not self._additions(payload)['rows'])
+        return self.read_answer(payload) == {'rows': []}
 
     def read_answer(self, value):
-        return self._additions(value) if isinstance(value, dict) else {}
+        try:
+            return self._additions(value)
+        except UserError:
+            return {}
+
+    def previous_text(self, value):
+        if not isinstance(value, dict) or self.read_answer(value):
+            return ''
+        rows = value.get('rows')
+        if not isinstance(rows, list):
+            rows = [value]
+        # Keep unfamiliar cells visible without exposing internal field names.
+        return ' · '.join(', '.join(str(cell) for cell in row.values()
+                                    if type(cell) in (str, int, float) and cell != '')
+                          for row in rows if isinstance(row, dict))
 
     def comparison_value(self, stored):
-        return self._additions(stored)
+        return self.read_answer(stored) or stored
 
     def from_answer(self, value):
         return self.clean(self._additions(value))
@@ -401,12 +435,20 @@ class TripCostTypes(ExpenseRows):
     def _clean(self, raw, options, result):
         name = self._text_cell(raw, 'name', _('the trip cost name'), 200)
         state = self._lookup(self.env.company, dict(name=name))
-        if any(_normal(row['name']) == _normal(state['name']) for row in result):
+        key = self.service(self.env.company)._setup_name_key
+        if any(key(row['name']) == key(state['name']) for row in result):
             self._refuse('name', _('The trip cost name “%s” is already in use.', name))
         return dict(name=state['name'])
 
     def _visible(self, row, state):
         return dict(name=state['name']) if state['active'] else dict(row, missing=True)
+
+    def match_equal(self, current, reviewed):
+        # Only for a recorded match. ExpenseRows.client_match also verifies
+        # each stored record id. Save verification and Undo stay strict.
+        return bool(current and reviewed and current['rows']
+                    and len(current['rows']) == len(reviewed['rows'])
+                    and all(not row.get('missing') for row in current['rows']))
 
     def _names(self, company):
         if not self._ready() or self.env.lang == 'en_US':
@@ -436,7 +478,7 @@ class TripCostTypes(ExpenseRows):
         return ticks
 
     def _used_elsewhere(self, company, now):
-        # A later draft or rejection does not cancel an earlier saved match.
+        # Only a later settled revision supersedes a saved match.
         # Return only a yes/no result, never another company's records.
         self.env['pb.cs.answer'].sudo().flush_model(['plan_id', 'question_id', 'revision', 'value'])
         self.env['pb.cs.plan'].sudo().flush_model(['company_id'])
@@ -447,6 +489,11 @@ class TripCostTypes(ExpenseRows):
                 JOIN pb_cs_answer a ON a.id = r.answer_id
                 JOIN pb_cs_plan p ON p.id = a.plan_id
                 WHERE r.decision IN ('updated', 'accepted') AND a.question_id = %s AND p.company_id <> %s
+                  AND NOT EXISTS (
+                      SELECT 1 FROM pb_cs_requirement newer
+                       WHERE newer.answer_id = r.answer_id AND newer.revision > r.revision
+                         AND newer.decision IN ('updated', 'accepted')
+                  )
                   AND (r.records @> %s::jsonb OR EXISTS (
                       SELECT 1 FROM jsonb_array_elements(COALESCE(
                           r.reviewed->'rows', CASE WHEN r.revision = a.revision THEN a.value->'rows' END
@@ -505,14 +552,19 @@ class ClaimYearLimits(ExpenseRows):
         return False
 
     def _page_names(self, company, payload):
-        # Keep the wording of an earlier answer when a kind has since changed.
-        if not self.env.lang or self.env.lang == 'en_US' or not self._ready():
+        if not self._ready():
             return {}
-        service = self.service(company).sudo()
-        records = service._setup_kinds()
-        sources = {item.id: item.name for item in records.with_context(lang='en_US')}
-        unchanged = {row['kind'] for row in payload['rows'] if row['name'] == sources.get(row['kind'])}
-        return {item.id: item.name for item in records if item.id in unchanged}
+        ids = {row['kind'] for row in payload['rows']}
+        kinds = self.service(company).sudo()._setup_kinds()
+        return {item.id: item.name for item in kinds if item.id in ids}
+
+    def equal(self, a, b):
+        # The current display name can change without changing a limit.
+        def values(payload):
+            if isinstance(payload, dict) and 'rows' in payload:
+                return [dict(row, name=None) for row in payload['rows']]
+            return payload
+        return super().equal(values(a), values(b))
 
     def _money(self, amount, currency):
         return '%s %s' % (currency, format_decimal(amount, locale=self.env.lang or 'en_US', decimal_quantization=False))
@@ -561,7 +613,7 @@ class ClaimYearLimits(ExpenseRows):
     def _clean(self, raw, options, result):
         kind = _integer(raw.get('kind'), _('Choose a current kind of expense.'))
         name = options['sources'].get(kind)
-        if not name or raw.get('name', name) not in (name, options['kinds'][kind]):
+        if not name:
             self._refuse('kind', _('Choose a current kind of expense.'))
         try:
             year = _integer(raw.get('year'), _('Enter a year from 2000 to 2100.'), 2000, 2100)

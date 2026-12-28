@@ -1,5 +1,7 @@
 # Part of Payobook. See LICENSE file for full copyright and licensing details.
 
+from unicodedata import normalize
+
 from odoo import api, fields, models, _
 from odoo.exceptions import ValidationError
 
@@ -171,17 +173,22 @@ class PbTripExpenseCategory(models.Model):
         return False
 
     @api.model
+    def _setup_name_key(self, name):
+        return normalize('NFC', ' '.join(name.split()).casefold())
+
+    @api.model
     def _setup_state(self, row):
         name = row.get('name')
         if not isinstance(name, str) or not name.strip() or len(name) > 200 or '\x00' in name:
             raise ValidationError(_('Enter a trip cost name of up to 200 characters.'))
-        key = ' '.join(name.split()).casefold()
+        name = normalize('NFC', name)
+        key = self._setup_name_key(name)
         items = self.with_context(active_test=False, lang='en_US').search([])
         # A cost already listed in any page language is the same cost.
         matches = self.browse()
         for lang in {'en_US', *dict(self.env['res.lang'].get_installed())}:
             matches |= items.with_context(lang=lang).filtered(
-                lambda item: ' '.join(item.name.split()).casefold() == key)
+                lambda item: self._setup_name_key(item.name) == key)
         if len(matches) > 1:
             raise ValidationError(_('The trip cost name “%s” is already in use.', name))
         item = matches.with_context(lang='en_US')
@@ -197,7 +204,7 @@ class PbTripExpenseCategory(models.Model):
                 self.browse(before['id']).write({'active': True})
             return before['id']
         last = self.with_context(active_test=False).search([], order='sequence desc', limit=1)
-        return self.with_context(lang='en_US').create(dict(name=row['name'], sequence=(last.sequence or 0) + 1)).id
+        return self.with_context(lang='en_US').create(dict(name=before['name'], sequence=(last.sequence or 0) + 1)).id
 
     @api.model
     def _setup_undo(self, before, saved):

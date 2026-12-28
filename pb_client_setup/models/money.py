@@ -36,6 +36,7 @@ AMOUNT_RULES = {
 def money_labels(env):
     return dict(rules=AMOUNT_RULES, ambiguous=env._('Type 1000 or 1000.00.'),
                 ambiguousThree=env._('For three decimal places, type 12.3450. For thousands, type 12345.'),
+                trailingZeros=env._('Leave out extra zeros after the decimal point. For example, write 12.5 or 12500.'),
                 empty=env._('Type an amount.'),
                 invalid=env._('Use numbers only, like 500000.'),
                 negative=env._('The amount cannot be below zero.'),
@@ -86,7 +87,7 @@ def parse_money(env, raw, digits, *, positive=False, history=False):
                 # decimal from an ambiguous group in an old spreadsheet.
                 # The typed three-decimal hint suggests a trailing zero,
                 # which is precisely what an old file cannot use here.
-                raise UserError(messages['ambiguous' if digits else 'noCents'])
+                raise UserError(messages['trailingZeros' if digits else 'noCents'])
             if len(tail) != 3 or digits:
                 return parse_money(env, float(text), digits, history=True, positive=positive)
         if digits and re.fullmatch(AMOUNT_RULES['ambiguous'], text):

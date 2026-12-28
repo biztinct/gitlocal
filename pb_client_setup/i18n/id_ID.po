@@ -10427,8 +10427,8 @@ msgstr "Berapa batas tahunan untuk setiap jenis biaya?"
 
 #. module: pb_client_setup
 #: model:pb.cs.question,example:pb_client_setup.q_ex_02
-msgid "In 2027 each person can claim up to SGD 1,200 for books."
-msgstr "Pada tahun 2027, setiap orang boleh mengajukan biaya buku hingga SGD 1.200."
+msgid "In 2027 each person can claim up to SGD 1200 for books."
+msgstr "Pada tahun 2027, setiap orang boleh mengajukan biaya buku hingga SGD 1200."
 
 #. module: pb_client_setup
 #: model:pb.cs.question,detail:pb_client_setup.q_ex_02
@@ -14097,12 +14097,6 @@ msgstr ""
 #. module: pb_client_setup
 #. odoo-python
 #: code:addons/pb_client_setup/models/setting_adapters.py:0
-msgid "Expenses › How claims are paid"
-msgstr "Pengeluaran › Cara pembayaran klaim"
-
-#. module: pb_client_setup
-#. odoo-python
-#: code:addons/pb_client_setup/models/setting_adapters.py:0
 msgid "Payroll › Changes in take-home pay"
 msgstr "Penggajian › Perubahan gaji bersih"
 
@@ -14135,12 +14129,6 @@ msgstr "Pelatihan › Pengaturan"
 #: code:addons/pb_client_setup/models/setting_adapters.py:0
 msgid "Enter Yes or No."
 msgstr "Masukkan Ya atau Tidak."
-
-#. module: pb_client_setup
-#. odoo-python
-#: code:addons/pb_client_setup/models/setting_adapters.py:0
-msgid "Choose how to handle claims."
-msgstr "Pilih cara menangani klaim."
 
 #. module: pb_client_setup
 #. odoo-python
@@ -14377,12 +14365,6 @@ msgstr ""
 #: code:addons/pb_client_setup/models/review.py:0
 msgid "Excel"
 msgstr "Excel"
-
-#. module: pb_client_setup
-#. odoo-python
-#: code:addons/pb_client_setup/models/review.py:0
-msgid "Ask the person checking claims to check the receipt amount by hand."
-msgstr "Minta pemeriksa klaim mengecek sendiri jumlah pada kuitansi."
 
 #. module: pb_client_setup
 #. odoo-python
@@ -22076,13 +22058,6 @@ msgstr "Awal minggu — pilih hari Senin."
 #. module: pb_client_setup
 #. odoo-python
 #: code:addons/pb_client_setup/models/roster_packs.py:0
-#, python-format
-msgid "Budget — enter zero or more in %s. Check the decimal places."
-msgstr "Anggaran — masukkan nol atau lebih dalam %s. Periksa jumlah angka desimal."
-
-#. module: pb_client_setup
-#. odoo-python
-#: code:addons/pb_client_setup/models/roster_packs.py:0
 msgid "Choose the company’s working calendar before adding days off."
 msgstr "Pilih kalender kerja perusahaan sebelum menambahkan hari libur."
 
@@ -25190,6 +25165,7 @@ msgstr "Jawab pertanyaan ini di Jawaban. Kosongkan sel ini."
 #. odoo-python
 #: code:addons/pb_client_setup/models/claim_packs.py:0
 #: code:addons/pb_client_setup/models/company_packs.py:0
+#: code:addons/pb_client_setup/models/review.py:0
 msgid "Ask an administrator for this company to check this answer."
 msgstr "Minta administrator perusahaan ini memeriksa jawaban ini."
 
@@ -26232,7 +26208,6 @@ msgstr "Minta manajer SDM memeriksa tunjangan perjalanan harian."
 #. module: pb_client_setup
 #. odoo-python
 #: code:addons/pb_client_setup/models/claim_packs.py:0
-#: code:addons/pb_client_setup/models/review.py:0
 msgid "Ask an expense or payroll manager to check this answer."
 msgstr "Minta manajer biaya atau penggajian memeriksa jawaban ini."
 
@@ -26560,3 +26535,9 @@ msgstr "Untuk mengganti nama atau menonaktifkan biaya, buka"
 #: code:addons/pb_client_setup/models/checks.py:0
 msgid "The questions changed in an update. Please check and sign again."
 msgstr "Pertanyaan berubah setelah pembaruan. Silakan periksa dan tanda tangani lagi."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/money.py:0
+msgid "Leave out extra zeros after the decimal point. For example, write 12.5 or 12500."
+msgstr "Hapus nol yang berlebih setelah tanda desimal. Misalnya, tulis 12.5 atau 12500."

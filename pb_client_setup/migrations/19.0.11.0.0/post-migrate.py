@@ -19,7 +19,10 @@ def migrate(cr, version):
         changes = {}
         try:
             value = pack.from_answer(answer.value or {})
-            if value != answer.value:
+            # These choices still read directly. Keep their original words and
+            # the old shape that identifies saves without an Undo snapshot.
+            legacy_choice = pack.name in ('claim_payment', 'claim_over_limit') and 'choice' in (answer.value or {})
+            if value != answer.value and not legacy_choice:
                 changes['value'] = value
             converted = True
         except UserError:
@@ -37,7 +40,8 @@ def migrate(cr, version):
         pack = line.target_id.with_company(line.plan_id.company_id)._pack()
         try:
             proposal = pack.from_answer(line.proposal or {})
-            if proposal != line.proposal:
+            legacy_choice = pack.name in ('claim_payment', 'claim_over_limit') and 'choice' in (line.proposal or {})
+            if proposal != line.proposal and not legacy_choice:
                 line.write({'proposal': proposal, 'revision': line.revision + 1})
         except UserError:
             # Retire the suggestion, retaining its exact source and evidence.

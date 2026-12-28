@@ -77,8 +77,11 @@ class CheckService(models.Model):
                 and (key != 'payroll' or not self._payday_later())
                 and (key != 'leave' or not self._leave_check_later())}
 
-    def _check_inputs(self, area):
-        questions = self._question_scope(False).filtered(lambda q: q.area_id == area)
+    def _check_inputs(self, area, *, scope=None):
+        # An upgrade must verify the signed questions, including answers
+        # whose questions have since been retired or hidden.
+        questions = (self.env['pb.cs.question'].browse(scope) if scope is not None else
+                     self._question_scope(False).filtered(lambda q: q.area_id == area))
         answers = self.env['pb.cs.answer'].search([('plan_id', '=', self.id),
             ('question_id', 'in', questions.ids)], order='id')
         decisions = self.env['pb.cs.requirement'].search([('answer_id', 'in', answers.ids)], order='id')

@@ -607,6 +607,7 @@ test("choosing again keeps each still active match selected", async () => {
 // Sample controller response. The server test checks it against the shared grammar.
 const moneyRules = {"whole": ["([0-9]+|[1-9][0-9]{0,2}(?: [0-9]{3})+)", "([1-9][0-9]{0,2}(?:\\.[0-9]{3}){2,}|[1-9][0-9]{0,2}(?:,[0-9]{3}){2,})", "([1-9][0-9]{0,2}[.,][0-9]{3})"], "decimal": ["([1-9][0-9]?(?:,[0-9]{2})+,[0-9]{3})(?:\\.([0-9]+))?", "([0-9]+|[1-9][0-9]{0,2}(?: [0-9]{3})+)(?:[.,]([0-9]+))?", "([1-9][0-9]{0,2}(?:\\.[0-9]{3}){2,}|[1-9][0-9]{0,2}(?:,[0-9]{3}){2,})", "([1-9][0-9]{0,2}(?:\\.[0-9]{3})+),([0-9]+)", "([1-9][0-9]{0,2}(?:,[0-9]{3})+)\\.([0-9]+)"], "ambiguous": "[1-9][0-9]{0,2}[.,][0-9]{3}", "paddedGroup": "0[0-9]{1,2}[.,][0-9]{3}", "zeroGroup": "0[0-9]{0,2}[ .,][0-9]{3}(?:[ .,][0-9]+)*", "maxLength": 64, "maxDigits": 12};
 const moneyReasons = {
+    "trailingZeros": "Leave out extra zeros after the decimal point. For example, write 12.5 or 12500.",
     "empty": "Type an amount.",
     "invalid": "Use numbers only, like 500000.",
     "negative": "The amount cannot be below zero.",
@@ -622,11 +623,12 @@ const moneyMessages = {rules: moneyRules, ...moneyReasons};
 // Input, then the value or refusal for zero, two and three decimal places.
 // The browser only previews typed amounts. The server also checks stored file text.
 const historyMoneyCases = [
-    ["12.500", "noCents", "ambiguous", "ambiguous"],
-    ["1.250", "noCents", "ambiguous", "ambiguous"],
-    ["1.500000", "noCents", "ambiguous", "ambiguous"],
-    ["0.500", "noCents", "ambiguous", "ambiguous"],
-    ["500.000", 500000, "ambiguous", "ambiguous"],
+    ["1234.500", "noCents", "trailingZeros", "trailingZeros"],
+    ["12.500", "noCents", "trailingZeros", "trailingZeros"],
+    ["1.250", "noCents", "trailingZeros", "trailingZeros"],
+    ["1.500000", "noCents", "trailingZeros", "trailingZeros"],
+    ["0.500", "noCents", "trailingZeros", "trailingZeros"],
+    ["500.000", 500000, "trailingZeros", "trailingZeros"],
     ["500.125", "noCents", 500.125, 500.125],
     ["1.250001", 1.250001, 1.250001, 1.250001],
     ["1.0", 1, 1, 1],
@@ -1416,6 +1418,9 @@ test("trip costs show the current names and submit additions only", () => {
     expect(form.read()).toEqual([{name: "Train"}]);
     form.target.querySelector(".cs-time-remove").click();
     expect(form.read()).toEqual([]);
+    const translated = timeForm("trip_cost_types", {...choices, names: {Taxi: "Xe taxi"}}, [{name: "Taxi"}]);
+    expect(translated.box("name").value).toBe("Xe taxi");
+    expect(translated.read()).toEqual([{name: "Xe taxi"}]);
     const admin = timeForm("trip_cost_types", {...choices, items: [], url: "/bizapp/action-3"}, []);
     expect(admin.target.textContent.includes(choices.empty)).toBe(true);
     expect(admin.target.querySelector("a").textContent).toBe(choices.path);

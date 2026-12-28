@@ -393,7 +393,9 @@ export function timeControl(target, step, initial, labels, markControl) {
     }
     target.classList.add("cs-time");
     if (control === "trip_cost_types") {
-        const rows = (initial || []).map(({name}) => ({name}));
+        const rows = (initial || []).map(({name}) => ({
+            name: Object.hasOwn(c.names || {}, name) ? c.names[name] : name,
+        }));
         const existing = section(target, c.current);
         const list = element("ul", undefined, "cs-time-amount");
         for (const name of c.items) list.append(element("li", name));
@@ -439,6 +441,7 @@ export function timeControl(target, step, initial, labels, markControl) {
         list.classList.add("cs-people-table");
         const add = repeat(list, rows, c.add, () => ({...blank(), year: rows[0].year}),
             (card, row) => {
+                if (Object.hasOwn(c.kinds, row.kind)) row.name = c.sources?.[row.kind] ?? c.kinds[row.kind];
                 const kind = field(card, row, "kind", headings[0], c.kinds, {column: true, id: true});
                 const year = field(card, row, "year", headings[1], "number",
                     {column: true, min: 2000, max: 2100, step: 1});

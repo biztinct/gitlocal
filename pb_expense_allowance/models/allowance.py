@@ -191,7 +191,7 @@ class PbExpenseAllowance(models.Model):
     def _setup_state(self, row):
         company = self.env.company
         kind = self._setup_kinds().with_context(lang='en_US').filtered(lambda product: product.id == row['kind'])
-        if not kind or kind.name != row['name']:
+        if not kind:
             raise ValidationError(_('Choose a current kind of expense.'))
         if type(row['year']) is not int or not 2000 <= row['year'] <= 2100:
             raise ValidationError(_('Enter a year from 2000 to 2100.'))
@@ -206,7 +206,7 @@ class PbExpenseAllowance(models.Model):
             raise ValidationError(_('Check %(kind)s for %(year)s in Yearly claim limits.',
                                     kind=kind.with_env(self.env).name, year=row['year']))
         limit = limits.filtered(lambda item: item.currency_id == currency)[:1]
-        return dict(id=limit.id or False, year=row['year'], kind=kind.id, name=kind.name,
+        return dict(id=limit.id or False, year=row['year'], kind=kind.id, name=row.get('name', kind.name),
                     currency=currency.name, amount=limit.amount if limit else 0,
                     active=bool(limit and limit.active))
 
@@ -247,11 +247,12 @@ class PbExpenseAllowance(models.Model):
         self.check_access('write')
         company = self.env.company
         year = row['year']
-        individual = self.search([
+        individual = [] if include_history else self.search([
             ('company_id', '=', company.id), ('year', '=', year), ('product_id', '=', row['kind']),
             ('employee_id', '!=', False)]).mapped('employee_id').ids
         states = [('pb_claim_id.state', 'in', USED_STATES + WAITING_STATES)]
         if include_history:
+            # A personal limit assigned later cannot erase a past submission.
             # A withdrawn or returned claim can still have been submitted
             # against this limit. Do not count it towards the running total.
             states = ['|', ('pb_claim_id.submitted_on', '!=', False), *states]

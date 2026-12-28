@@ -298,7 +298,7 @@ class Review(models.Model):
                         'Ask an HR manager to check the daily travel allowance.'))
             elif not self.env.user.has_group('base.group_system'):
                 return dict(action=False, label=label, context={}, reason=self.env._(
-                    'Ask an expense or payroll manager to check this answer.'))
+                    'Ask an administrator for this company to check this answer.'))
         elif key.startswith(('HI-', 'TA-', 'LE-')):
             label = q.area_id.name
             context = {'pb_lens': {'HI': 'hiring', 'TA': 'reviews', 'LE': 'learning'}[key[:2]]}
@@ -454,6 +454,8 @@ class Review(models.Model):
             info = pack.compare(company, payload)
             if matched:
                 info['already'] = pack.match_equal(info['before'], payload)
+                if info['already'] and pack.name == 'trip_cost_types':
+                    info['already'] = pack.same_target(company, payload, requirement.records)
             if matched and not info['already']:
                 saved, snapshot = False, {}
                 if isinstance(pack, SchemeHistory):
@@ -611,7 +613,7 @@ class Review(models.Model):
                 row['month_notice'] = pack.month_messages(protected)
 
     @api.model
-    def _form_lines(self, plan, questions, *, include_undo=False):
+    def _form_lines(self, plan, questions, *, include_undo=False, document=False):
         questions = questions.sorted('sequence')
         answers = plan.env['pb.cs.answer'].search([('plan_id', '=', plan.id),
             ('question_id', 'in', questions.ids), ('state', 'in', ['answered', 'talk', 'skipped'])])
@@ -635,7 +637,10 @@ class Review(models.Model):
                 continue
             requirement = by_revision.get((answer.id, answer.revision), plan.env['pb.cs.requirement'])
             adapter = adapter_for(self.env, q)
-            if isinstance(adapter, Pack) and adapter.no_change(answer.value or {}) and answer.state == 'answered':
+            kept = (isinstance(adapter, Pack) and answer.state == 'answered'
+                    and adapter.no_change(answer.value or {}))
+            kept_costs = document and kept and adapter.name == 'trip_cost_types'
+            if kept and not kept_costs:
                 # Keep creates no decision. Only the administrator review can
                 # show the earlier publication, with its original undo snapshot.
                 if not include_undo or answer.id not in undoable:
@@ -652,7 +657,9 @@ class Review(models.Model):
             if answer.id in proposed and status == 'set' and not requirement.decision:
                 status = 'draft'
             submitted = []
-            if isinstance(adapter, SchemeCalendar) and requirement.decision == 'updated' and self.env.user.share:
+            if kept_costs:
+                status, sentence = 'set', self.env._('No change')
+            elif isinstance(adapter, SchemeCalendar) and requirement.decision == 'updated' and self.env.user.share:
                 # A client can see the scheme recorded on this scoped answer,
                 # without gaining payroll access or a settings link.
                 sentence = adapter_for(plan.env, q).bind_history(requirement).preview(payload)
@@ -835,7 +842,7 @@ class Review(models.Model):
         for answer in plan.env['pb.cs.answer'].search([
                 ('plan_id', '=', plan.id), ('state', '=', 'answered'),
                 ('question_id', 'in', questions.filtered(
-                    lambda q: q.process_key or q.adapter_key == 'approval_holders').ids)]):
+                    lambda q: q.process_key or q.adapter_key in ('approval_holders', 'trip_cost_types')).ids)]):
             pack = answer.question_id._pack()
             if pack and pack.no_change(answer.value or {}):
                 items.append(dict(id=answer.question_id.id, name=answer.question_id.name,

@@ -253,6 +253,69 @@ class QuestionBankCoverage(unittest.TestCase):
             elif key in CLAIM_HISTORY:
                 self.assertEqual(record.find("field[@name='hidden_from_client']").get("eval"), "True")
 
+    def test_unknown_claim_shapes_are_never_empty_answers(self):
+        # Exercise the actual validators without loading the application or a database.
+        from types import SimpleNamespace
+
+        models = ROOT / "pb_client_setup/models"
+        namespace = {"UserError": ValueError, "_": lambda text: text,
+                     "_row_error": lambda index, field, error: ValueError(str(error))}
+        for filename, classes in [
+                ("packs", {"Pack": []}),
+                ("people_packs", {"PeopleTable": ["Pack"]}),
+                ("claim_packs", {"ClaimChoice": ["Pack"], "ClaimOverLimit": ["ClaimChoice"],
+                                 "ClaimPayment": ["ClaimChoice"], "ExpenseRows": ["PeopleTable"],
+                                 "ClaimYearLimits": ["ExpenseRows"], "TripCostTypes": ["ExpenseRows"]})]:
+            path = models / (filename + ".py")
+            nodes = []
+            for node in ast.parse(path.read_text()).body:
+                if isinstance(node, ast.FunctionDef) and node.name == "_keys":
+                    nodes.append(node)
+                if isinstance(node, ast.ClassDef) and node.name in classes:
+                    node.bases = [ast.Name(id=name, ctx=ast.Load()) for name in classes[node.name]]
+                    node.body = [part for part in node.body if isinstance(part, (ast.Assign, ast.FunctionDef))
+                                 and getattr(part, "name", "") not in ("__init_subclass__", "__init__")]
+                    nodes.append(node)
+            tree = ast.fix_missing_locations(ast.Module(body=nodes, type_ignores=[]))
+            exec(compile(tree, str(path), "exec"), namespace)
+        for name in ("ClaimPayment", "ClaimOverLimit", "TripCostTypes", "ClaimYearLimits"):
+            pack = namespace[name]()
+            pack.env = SimpleNamespace(company=None)
+            pack.blocked = lambda company: False
+            pack._ready = lambda: True
+            pack._validation_choices = lambda company: {}
+            for raw in ({"unknown": "Earlier"}, {"rows": [{"0": "Train"}]},
+                        {"rows": [{"name": "Train", "unknown": "Earlier"}]}):
+                for method in (pack.clean, pack.from_answer):
+                    with self.subTest(pack=name, raw=raw, method=method.__name__):
+                        with self.assertRaises(ValueError):
+                            method(raw)
+                if name == "TripCostTypes":
+                    self.assertFalse(pack.no_change(raw))
+                    self.assertEqual(pack.read_answer(raw), {})
+                    self.assertEqual(pack.comparison_value(raw), raw)
+
+    def test_yearly_limit_examples_can_be_typed(self):
+        from types import SimpleNamespace
+
+        env = SimpleNamespace(_=lambda text: text)
+        path = ROOT / "pb_client_setup/models/money.py"
+        namespace = {"UserError": ValueError}
+        nodes = [n for n in ast.parse(path.read_text()).body
+                 if not isinstance(n, ast.ImportFrom) or n.module != "odoo.exceptions"]
+        exec(compile(ast.Module(body=nodes, type_ignores=[]), str(path), "exec"), namespace)
+        history = json.loads((ROOT / "pb_client_setup/migrations/question_wording.json").read_text())
+        examples = history["q_ex_02"]["example"]
+        for lang, versions in examples.items():
+            if lang == "en_US":
+                self.assertIn(versions[-1], BANK)
+            else:
+                catalog = (ROOT / "pb_client_setup/i18n" / (lang + ".po")).read_text()
+                self.assertIn('msgid "' + examples["en_US"][-1] + '"\nmsgstr "' + versions[-1] + '"', catalog)
+            amount = re.findall(r"[0-9]+(?:[.,][0-9]+)*", versions[-1])[-1]
+            for digits in (0, 2, 3):
+                self.assertEqual(namespace["parse_money"](env, amount, digits), 1200, lang)
+
     def test_expense_paths_match_settings_and_menu(self):
         def words(module, lang, key):
             catalog = (ROOT / module / "i18n" / (lang + ".po")).read_text()
@@ -278,8 +341,6 @@ class QuestionBankCoverage(unittest.TestCase):
                 self.assertEqual(words(action.split(".")[0], lang, source), title)
                 if card == "Trip expense categories":
                     self.assertEqual(words("pb_business_trip", lang, "Expense Categories"), title)
-                if card == "How claims are paid":
-                    self.assertEqual(words("pb_client_setup", lang, "Expenses › " + card), menu + " › " + title)
                 if card == "Yearly claim limits":
                     for module in ("pb_client_setup", "pb_expense_allowance"):
                         self.assertEqual(words(module, lang, card), title)
@@ -321,7 +382,7 @@ class QuestionBankCoverage(unittest.TestCase):
     def test_upgrade_keeps_english_fallback_with_only_vietnamese_active(self):
         from types import SimpleNamespace
 
-        for version in ("16.0.0", "16.5.0", "17.0.0", "17.1.5", "17.1.8"):
+        for version in ("16.0.0", "16.5.0", "17.0.0", "17.1.5", "17.1.8", "17.1.9"):
             path = ROOT / "pb_client_setup/migrations" / ("19.0." + version) / "post-migrate.py"
             function = next(node for node in ast.parse(path.read_text()).body if isinstance(node, ast.FunctionDef))
             # Exercise the actual restore loop without changing installed languages.

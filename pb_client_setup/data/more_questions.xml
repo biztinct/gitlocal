@@ -734,7 +734,7 @@ Balance on leaving</field>
     <field name="bank_key">EX-02</field>
     <field name="sequence">149</field>
     <field name="name">What is the yearly limit for each kind of expense?</field>
-    <field name="example">In 2027 each person can claim up to SGD 1,200 for books.</field>
+    <field name="example">In 2027 each person can claim up to SGD 1200 for books.</field>
     <field name="detail">Choose one year. Receipt dates count from 1 January to 31 December. Enter new limits each year. Individual limits take priority. Trip costs do not count.</field>
     <field name="answer_hint">Year
 Kind of expense

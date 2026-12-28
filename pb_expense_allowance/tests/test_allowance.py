@@ -165,6 +165,9 @@ class TestAllowance(base.ClaimsPayFixture):
         with self.assertRaisesRegex(ValidationError, '3 claims'):
             self.Allow._setup_undo(before, saved, baseline=baseline)
         self.assertEqual(self.Allow._setup_state(row), saved)
+        self.limit(500, self.ann)
+        with self.assertRaisesRegex(ValidationError, '3 claims'):
+            self.Allow._setup_undo(before, saved, baseline=baseline)
 
     def test_setup_only_counts_people_on_the_company_limit(self):
         row = dict(year=self.year, kind=self.meals.id, name=self.meals.name, amount=300,
@@ -176,7 +179,9 @@ class TestAllowance(base.ClaimsPayFixture):
         self.assertEqual(self.Allow._setup_over_count(row), 0)
         before = self.Allow._setup_state(row)
         self.assertFalse(before['id'])
+        baseline = self.Allow._setup_claims(row)
+        self.assertEqual(len(baseline), 2)
         ident = self.Allow._setup_save(row, before)
-        self.Allow._setup_undo(before, self.Allow._setup_state(row))
+        self.Allow._setup_undo(before, self.Allow._setup_state(row), baseline=baseline)
         self.assertFalse(self.Allow.browse(ident).active)
         self.assertEqual(self.Allow.limit_for(self.ann, self.meals, self.year).amount, 500)
