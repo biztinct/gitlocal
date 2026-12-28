@@ -305,6 +305,30 @@ class TestApprovalRoute(TransactionCase):
         self.change()
         self.assertTrue(self.pack.equal(self.pack.current(self.company), expected))
 
+    def test_correction_still_applies_when_original_approver_is_inactive(self):
+        person = self.person('original-reviewer', 'Original reviewer')
+        role = self.env['biz.approval.role'].create(dict(name='Extra check', key='sample_extra'))
+        holder = self.person('replacement-reviewer', 'Replacement reviewer')
+        self.service.env['pb.approval.matrix'].set_responsibility(self.company.id, role.key, '', holder.id)
+        original = steps(dict(who='person', person=person.id))
+        correction = steps(dict(who='role', role=role.key))
+        answer = self.confirm(original)
+        self.plan.env['pb.cs.requirement'].create(dict(answer_id=answer.id, revision=answer.revision,
+            decision='accepted', reviewed=correction, accepted_correction=correction,
+            correction_base=dict(value=answer.value)))
+        person.active = False
+        with self.assertRaises(UserError):
+            self.pack.clean(original)
+        row = self.review()
+        self.assertTrue(row['corrected'])
+        self.assertIn(role.name, row['correction'])
+        self.assertEqual(row['value'], correction)
+        holders = self.service.env.ref('pb_client_setup.q_ar_03')._pack()
+        self.assertIn(self.question.name, holders._needed(self.company)[role.key])
+        self.assertTrue(self.change()['can_undo'])
+        self.assertEqual(self.workflow.published_version_id.definition['steps'][0]['who']['role'], role.key)
+        self.assertTrue(self.review()['corrected'])
+
     def test_money_limit_keeps_typed_text_until_checked(self):
         for code in ('VND', 'IDR', 'SGD', 'USD'):
             currency = self.env.ref('base.' + code)
@@ -486,7 +510,7 @@ class TestApprovalRoute(TransactionCase):
         with patch.object(type(self.plan), '_check_inputs', side_effect=AssertionError('Too early')):
             runpy.run_path(str(path / 'post-migrate.py'))['migrate'](self.env.cr, '19.0.10.0.1')
         self.assertFalse(signed.comparison_snapshot)
-        upgrade = path.parent / '19.0.17.15.0'
+        upgrade = path.parent / '19.0.17.16.0'
         runpy.run_path(str(upgrade / 'post-migrate.py'))['migrate'](self.env.cr, '19.0.10.0.1')
         finish = runpy.run_path(str(upgrade / 'end-migrate.py'))['migrate']
         finish(self.env.cr, '19.0.10.0.1')

@@ -213,10 +213,7 @@ def _recover_prior(answer, prior, live):
                 base = dict(value=suggestion.proposal)
             elif prior.fingerprint and prior.fingerprint == answer.plan_id._fingerprint(answer, answer.value or {}):
                 base = dict(value=answer.value)
-        # Upgrade only. Two unreadable forms can still be the very same
-        # stored submission. Never compare their empty editable versions.
-        if base and (answer._same_value(answer.value, base=base)
-                     or (answer.value and value_key(base['value']) == value_key(answer.value))):
+        if base and answer._same_value(answer.value, base=base):
             pack = answer.question_id._pack()
             reviewed = prior.accepted_correction or prior.reviewed
             changed = pack.released_correction(answer.value, reviewed) if pack else answer_changed(answer.value, reviewed)

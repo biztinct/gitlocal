@@ -47,6 +47,10 @@ class SetupAnswer(models.Model):
 
     def _same_value(self, value, *, base=None):
         original = self.value if base is None else base.get('value')
+        # An unchanged correction base remains valid even if a person or
+        # choice on the original form is no longer available.
+        if base is not None and value and value_key(value) == value_key(original):
+            return True
         pack = self.question_id._pack()
         if not original or not value:
             return not original and not value
@@ -97,7 +101,8 @@ class SetupAnswer(models.Model):
             return decision.accepted_correction
         return False
 
-    def _write_revision(self, changes, *, draft=False, confirming=False, client_save=False, staff_save=False):
+    def _write_revision(self, changes, *, draft=False, confirming=False, client_save=False, staff_save=False,
+                        keep_refusal=False):
         self.ensure_one()
         if self._client_note():
             changes = dict(changes, clarification_revision=changes['revision'])
@@ -134,11 +139,8 @@ class SetupAnswer(models.Model):
                 lines.write({'accepted_revision': changes['revision']})
             else:
                 changes = dict(changes, staff_entered=False)
-        # Returning from a skipped question or a discussion is not a new
-        # request. Keep a refusal only when the same role is still requested.
-        keep_refusal = (previous.decision == 'rejected' and previous.request_ref
+        keep_refusal = (keep_refusal and previous.decision == 'rejected' and previous.request_ref
                         and previous.revision == self.revision
-                        and (self.state in ('skipped', 'talk') or changes.get('state') in ('skipped', 'talk'))
                         and self._same_value(changes.get('value', self.value)))
         self.write(changes)
         if keep_refusal:
@@ -447,8 +449,10 @@ class SetupAnswers(models.Model):
                 plan._carry_evidence(answer, vals['revision'])
                 if not answer._converted_title() and (not pack or answer._choice_words()):
                     vals.pop('value')
+            # A note or file reopens a refused request even during a discussion.
+            keep_refusal = action in ('talk', 'skip', 'restore') or (action == 'save' and not words_changed)
             if answer._write_revision(vals, draft=action == 'save', confirming=action == 'confirm',
-                                      client_save=not pack and action == 'save' and bool(person),
+                                      keep_refusal=keep_refusal, client_save=not pack and action == 'save' and bool(person),
                                       staff_save=not pack and action == 'save' and not person):
                 return answer  # An administrator must recheck the correction.
         else:

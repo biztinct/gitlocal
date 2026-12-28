@@ -411,7 +411,7 @@ class ReleasedAnswers(unittest.TestCase):
         decisions.create.assert_called_once_with(dict(answer_id=1, revision=4, correction_base=dict(value=original),
             reviewed=correction, accepted_correction=correction, released_reviewed=False))
 
-    def test_recovery_alone_matches_identical_unreadable_contacts(self):
+    def test_identical_unreadable_contacts_match_only_against_a_stored_base(self):
         ns = self.upgrade_functions()
         ns['_logger'] = Mock()
         original = {'rows': [{'0': 'Office', '1': '123'}]}
@@ -427,6 +427,9 @@ class ReleasedAnswers(unittest.TestCase):
                                     state='answered', env={'pb.cs.requirement': decisions, 'pb.cs.line': lines})
         prior = Record(revision=1, decision='accepted', reviewed=correction)
         self.assertFalse(answer._same_value(original))
+        reordered = {'rows': [{'1': '123', '0': 'Office'}]}
+        self.assertTrue(answer._same_value(original, base=dict(value=reordered)))
+        self.assertFalse(answer._same_value(original, base=dict(value=correction)))
         ns['_recover_prior'](answer, prior, False)
         saved = decisions.create.call_args.args[0]
         self.assertTrue(saved['released_reviewed'])

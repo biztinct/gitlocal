@@ -388,7 +388,16 @@ class TestReview(TransactionCase):
     def test_busy_plan_recovers_refusal_without_a_carried_row(self):
         self._check_access_request(imported=True, reject=True, during='busy')
 
-    def _check_access_request(self, *, imported, corrected=False, reject=False, during=None):
+    def test_note_after_refused_discussion_reopens_the_role(self):
+        self._check_access_request(imported=True, corrected=True, reject=True, during='talk', after='note')
+
+    def test_file_after_refused_discussion_reopens_the_role(self):
+        self._check_access_request(imported=True, reject=True, during='talk', after='file')
+
+    def test_note_after_deferred_refusal_reopens_the_role(self):
+        self._check_access_request(imported=True, corrected=True, reject=True, during='busy', after='note')
+
+    def _check_access_request(self, *, imported, corrected=False, reject=False, during=None, after=None):
         user = self.env['res.users'].with_context(no_reset_password=True).create({
             'name': 'Meadow Stone', 'login': 'meadow-review@example.invalid',
             'company_id': self.company.id, 'company_ids': [Command.set(self.company.ids)],
@@ -469,26 +478,47 @@ class TestReview(TransactionCase):
                 self.assertEqual(saved.decision, 'rejected')
                 self.assertNotIn(group, user.all_group_ids)
 
+            def add_information():
+                if after == 'file':
+                    actor._attach_answer_file(row.question_id.id, row.revision, 'reason.txt', b'New duties')
+                else:
+                    actor._save_answer(row.question_id.id, row.revision, 'clarify', dict(words='New duties'))
+
             if during == 'busy':
                 from psycopg2.errors import LockNotAvailable
                 from ..models.review import _logger
                 with patch.object(type(source), '_lock_refusal_plan', side_effect=LockNotAvailable()), \
                         self.assertLogs(_logger, level='WARNING'):
                     refuse()
-                self.assertTrue(saved.refusal_pending)
+                refused_revision = row.revision
+                self.assertEqual(saved.refusal_revision, refused_revision)
+                if after:
+                    add_information()
+                    self.assertGreater(row.revision, refused_revision)
                 self.assertFalse(row._current_requirement().decision)
                 plan, _contact = actor._document_actor()
                 lines, _skipped = plan._form_lines(plan, row.question_id, document=True)
-                self.assertEqual(lines[0][0]['kind'], 'rejected')
+                expected = 'draft' if after else 'rejected'
+                self.assertEqual(lines[0][0]['kind'], expected)
                 self.assertFalse(lines[0][0]['corrected'])
-                self.assertTrue(saved.refusal_pending)
-                self.assertEqual(self.service.review_settings()['rows'][0]['kind'], 'rejected')
-                self.assertFalse(saved.refusal_pending)
+                self.assertEqual(saved.refusal_revision, refused_revision)
+                self.assertEqual(self.service.review_settings()['rows'][0]['kind'], expected)
+                self.assertFalse(saved.refusal_revision)
             else:
                 refuse()
+                if after:
+                    self.assertEqual(row._current_requirement().decision, 'rejected')
+                    add_information()
             later = self.env['pb.cs.requirement'].search([
                 ('answer_id', '=', row.id), ('revision', '>', saved.revision)])
             self.assertFalse(later.filtered(lambda r: r.accepted_correction or r.correction_base))
+            if after:
+                draft = self.service.review_settings()['rows'][0]
+                self.assertEqual((draft['kind'], draft['value']), ('draft', original))
+                self.assertFalse(draft['corrected'] or draft.get('request'))
+                self.assertIn('reason.txt' if after == 'file' else 'New duties', draft['text'])
+                self.assertEqual(self.change('accept', row, accepted)['rows'][0]['kind'], 'set')
+                return
             if during == 'change':
                 draft = self.service.review_settings()['rows'][0]
                 self.assertEqual((draft['kind'], draft['value']), ('draft', different))

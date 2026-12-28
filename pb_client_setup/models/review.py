@@ -48,7 +48,7 @@ class Requirement(models.Model):
     records = fields.Json()
     fingerprint = fields.Char()
     request_ref = fields.Integer(index=True)
-    refusal_pending = fields.Boolean(copy=False)  # A concurrent edit deferred the later revisions.
+    refusal_revision = fields.Integer(copy=False)  # Answer revision when a refusal could not be copied.
     problem = fields.Text()
     save_failed = fields.Boolean()
     todo = fields.Selection([('new', 'Not started'), ('planned', 'Planned'), ('done', 'Done')], default='new')
@@ -76,6 +76,10 @@ class Requirement(models.Model):
         current = later.filtered(lambda row: row.revision == answer.revision)
         if current.accepted_correction and current.accepted_correction != refused:
             return
+        if self.refusal_revision and answer.revision > self.refusal_revision:
+            # Clear the old correction, but leave newer client input as a draft.
+            # Read-only views must also omit the copy until cleanup is saved.
+            return self.browse() if not persist and current.accepted_correction else None
         if ((base and answer._same_value(answer.value, base=base))
                 or (refused and answer._same_value(refused))):
             if not persist:
@@ -87,7 +91,7 @@ class Requirement(models.Model):
     def _finish_refusals(self, plan, by_revision, *, persist):
         # Older refusals can also have left an undecided copy behind.
         refusals = {}
-        pending = self.filtered(lambda row: row.refusal_pending)
+        pending = self.filtered(lambda row: row.refusal_revision)
         for row in self.sorted('revision'):
             key = row.answer_id.id
             if row.decision:
@@ -103,13 +107,13 @@ class Requirement(models.Model):
             plan._lock_for_change()
         for request in pending:
             current = request._apply_refusal_to_revisions(persist=persist)
-            if current:
+            if current is not None:
                 # Documents and read-only reviews must also hide the refused
                 # correction, without changing any stored decisions.
                 answer = request.answer_id
                 by_revision[answer.id, answer.revision] = current
         if persist:
-            pending.write({'refusal_pending': False})
+            pending.write({'refusal_revision': 0})
 
 
 class Review(models.Model):
@@ -1545,17 +1549,18 @@ class SetupAccessRequest(models.Model):
         requirement = self._setup_requirement(request)
         result = super()._approval_reject(request, reason)
         if requirement:
-            deferred = False
+            revision = requirement.answer_id.revision
+            deferred = 0
             try:
                 with self.env.cr.savepoint():
                     self._lock_refusal_plan(requirement.answer_id.plan_id)
                     requirement._apply_refusal_to_revisions()
             except Exception:
-                deferred = True
+                deferred = revision
                 _logger.warning('Deferred set-up refusal for request %s until the next review.', request.id,
                                 exc_info=True)
             requirement.write(dict(decision='rejected', fingerprint=False, accepted_correction=False,
-                                   correction_base=False, refusal_pending=deferred))
+                                   correction_base=False, refusal_revision=deferred))
         return result
 
 
