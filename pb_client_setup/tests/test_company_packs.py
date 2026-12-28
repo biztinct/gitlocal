@@ -125,6 +125,9 @@ class TestCompanyPacks(TransactionCase):
         wrong = self.service.with_context(allowed_company_ids=[self.other.id, self.company.id]).env.ref(
             'pb_client_setup.q_co_02')._pack()
         self.assertTrue(wrong.blocked(self.other))
+        self.assertFalse(wrong.prefill(self.other))
+        self.assertFalse(address.prefill(self.other))
+        self.assertEqual(address.prefill(self.company)['country_id'], self.company.country_id.id)
         with self.assertRaises(UserError):
             wrong.apply(value, self.other)
         self.assertEqual([w['code'] for w in address.confirmation(value, self.company)], ['documents', 'country'])
@@ -231,6 +234,41 @@ class TestCompanyPacks(TransactionCase):
         self.assertEqual(self.company.vat, '12345678')
         self.assertEqual(self.company.company_registry, 'AB-12')
 
+    def test_return_requires_a_contact_before_changing_the_answer(self):
+        pack = self.pack('co_01')
+        answer = self.confirm(pack, dict(name='Example new name', vat='', company_registry=''))
+        revision = answer.revision
+        review = self.service.review_settings()
+        with self.assertRaisesRegex(UserError, 'Invite the main contact first'):
+            self.service.change_review(review['token'], 'send_back', answer.id)
+        self.assertEqual(answer.revision, revision)
+        self.assertEqual(answer.state, 'answered')
+
+    def test_logo_match_becomes_a_draft_when_a_logo_is_added(self):
+        from odoo.addons.pb_settings.tests.test_company_profile import _PNG
+        pack = self.pack('co_04')
+        self.company.logo = False
+        self.assertIn('There is no logo yet.', pack.client_form()['no_logo'])
+        answer = self.confirm(pack, dict(logo_use='none'))
+        self.assertTrue(self.row(answer)['matched_at_review'])
+        self.company.logo = _PNG
+        plan, person = self.service._answer_actor()
+        view = plan._pack_client_view(answer.question_id, answer)
+        self.assertEqual(view['status'], 'Sent for review')
+        self.assertFalse(view['saved'])
+        row = self.row(answer)
+        self.assertEqual(row['kind'], 'draft')
+        self.assertEqual(row['before_lines'][0][1], 'Has a logo')
+        self.assertFalse(row['can_undo'] or row['already'])
+        self.assertTrue(self.change(answer, omit='documents')['save_failed'])
+        self.assertTrue(self.company.logo)
+        saved = self.change(answer)
+        self.assertTrue(saved['can_undo'])
+        self.assertEqual(saved['current_lines'][0][1], 'No logo')
+        self.assertFalse(self.company.logo)
+        self.change(answer, 'undo')
+        self.assertTrue(self.company.logo)
+
     def test_logo_has_no_upload_path(self):
         from odoo.addons.pb_settings.tests.test_company_profile import _PNG
         pack = self.pack('co_04')
@@ -319,6 +357,39 @@ class TestCompanyPacks(TransactionCase):
         self.assertEqual(row['after_lines'][-1][0], 'Example job 7')
         self.assertEqual(self.change(answer)['short_summary'], '8 rows')
 
+    def test_summary_ends_before_the_next_label(self):
+        pack = self.pack('co_01')
+        first = 'Legal name · ' + 'Example ' * 8
+        text = first.rstrip() + '\nRegistration number · 12345'
+        self.assertEqual(pack.short_summary({}, text), first.rstrip() + '…')
+
+    def test_new_job_stays_closed_and_reuses_its_level(self):
+        pack = self.pack('pe_03')
+        value = dict(rows=[dict(job='Workshop planner', level='Workshop grade')])
+        answer = self.confirm(pack, value)
+        self.assertEqual(self.row(answer)['before_lines'][0][1], 'New job')
+        saved = self.change(answer)
+        self.assertTrue(saved['can_undo'], saved)
+        self.assertEqual(saved['before_lines'][0][1], 'New job')
+        job = self.env['hr.job'].browse(pack.target_ids(self.company, value)).ensure_one()
+        level = job.pb_level_id
+        self.assertEqual(job.no_of_recruitment, 0)
+        self.assertTrue(job.pb_hiring_pause_self and job.pb_hiring_paused)
+        if 'is_published' in job._fields:
+            self.assertFalse(job.is_published)
+        job.no_of_recruitment = 1
+        self.assertFalse(self.row(answer)['can_undo'])
+        job.no_of_recruitment = 0
+        self.change(answer, 'undo')
+        self.assertFalse(job.active or level.active)
+        self.assertTrue(self.change(answer)['can_undo'])
+        self.assertTrue(job.active and level.active)
+        self.assertEqual(job.pb_level_id, level)
+        self.assertEqual(self.env['pb.job.level'].with_context(active_test=False).search([
+            ('company_id', '=', self.company.id), ('name', '=', level.name)]), level)
+        self.assertTrue(job.pb_hiring_paused)
+        self.assertEqual(job.no_of_recruitment, 0)
+
     def test_jobs_keep_shared_levels_and_refuse_archived_jobs(self):
         pack = self.pack('pe_03')
         shared = self.env['pb.job.level'].create(dict(name='Example common level', company_id=False))
@@ -389,6 +460,14 @@ class TestCompanyPacks(TransactionCase):
         self.assertIn('2 contracts', pack.confirmation(value, self.company)[0]['message'])
         with self.assertRaises(UserError):
             pack.apply(value, self.company)
+
+    def test_group_choices_use_the_setup_translation(self):
+        self.pack('co_09')
+        self.env['res.lang']._activate_lang('id_ID')
+        question = self.service.with_context(lang='id_ID').env.ref('pb_client_setup.q_co_09')
+        kinds = question._pack().choices(self.company)['kinds']
+        self.assertEqual([kinds[key] for key in ('all', 'country', 'company')],
+                         ['Semua', 'Satu negara', 'Satu perusahaan'])
 
     def test_group_limits_do_not_grant_access(self):
         pack = self.pack('co_09')

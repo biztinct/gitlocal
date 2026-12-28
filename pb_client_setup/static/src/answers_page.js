@@ -107,6 +107,11 @@ export function companyControl(target, view, labels, markControl) {
     if (removable.size) target.append(element("p", labels.keepHelp, "cs-company-help"));
     for (const step of view.steps) {
         const {id, choices, question} = step;
+        if (id === "logo_use" && view.company_form.no_logo) {
+            target.append(element("p", view.company_form.no_logo, "pbgs-hint"));
+            controls.push([step, () => "none"]);
+            continue;
+        }
         const raw = view.value[id] ?? view.initial[id] ?? "";
         const removing = removable.has(id) && raw?.remove === true;
         const value = removing ? "" : raw;
@@ -2145,6 +2150,7 @@ export function timeControl(target, step, initial, labels, markControl) {
                 }
             }
             const companyAnswer = view.company_answer;
+            if (view.return_reason) content.append(element("p", view.return_reason, "pbgs-hint pbgs-hint--warn"));
             if (view.note && !view.confirmed) content.append(element("p", view.note, "pbgs-hint"));
             const retained = view.failed_read && !view.steering && !view.confirmed;
             words.value = view.draft_words || (retained ? view.words : "") || "";
@@ -2154,7 +2160,7 @@ export function timeControl(target, step, initial, labels, markControl) {
             keep.hidden = !view.editing;
             submit.textContent = view.note ? labels.reviewNote : labels.submit;
             submit.hidden = view.confirmed && !editing;
-            change.hidden = view.editing ? !reviewingEdit && !askingPerson : !view.confirmed && !askingPerson && !view.complete;
+            change.hidden = view.editing ? !reviewingEdit && !askingPerson : !view.confirmed && !askingPerson && (Boolean(active) || !view.complete);
             none.hidden = askingPerson || (view.confirmed && !editing) || !view.request_option;
             find("[data-pack-words-box]").hidden = (companyAnswer && !askingPerson && !retained) || view.confirmed ||
                 (view.complete && !active && !askingPerson && (!view.editing || reviewingEdit));

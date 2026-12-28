@@ -316,6 +316,12 @@ class Pack(SettingAdapter):
     def equal(self, a, b):
         return a is not None and b is not None and a == b
 
+    @staticmethod
+    def recorded_match(requirement):
+        # A match has no settings write to preserve. Its status depends on
+        # today's comparison, unlike a confirmed change with an undo snapshot.
+        return requirement.decision == 'updated' and bool((requirement.before or {}).get('already'))
+
     def comparison_value(self, stored):
         # Convert old workbook cells and choices only. A structured revision
         # may refer to archived records and must never be validated again.

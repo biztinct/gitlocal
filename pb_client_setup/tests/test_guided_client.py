@@ -1037,7 +1037,10 @@ class TestGuidedClient(HttpCase):
             view = self.open_question()
             self.assertTrue(view['company_answer'] and view['local_only'])
             self.assertEqual({step['id'] for step in view['steps']}, set(values))
+            if key == 'co_01':
+                self.assertEqual(view['initial'], dict(name=company.name))
             if key == 'co_02':
+                self.assertEqual(view['initial'], dict(street=company.street or '', country_id=company.country_id.id or ''))
                 self.assertIn(str(state.id), view['company_form']['regions'][str(country.id)])
             if key == 'pe_15':
                 self.assertCountEqual(view['company_form']['removable'], ['place', 'bring'])

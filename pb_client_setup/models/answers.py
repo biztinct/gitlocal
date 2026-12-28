@@ -332,6 +332,9 @@ class SetupAnswers(models.Model):
                       edit_id=edit.id if edit else False, edit_revision=edit.revision if edit else False,
                       complete=complete, lines=[], example=pack.client_help()[1], status='',
                       request_option=pack.client_request_option() or bool(steering))
+        if 'return_reason' in guided and not confirmed:
+            result['return_reason'] = guided['return_reason'] or self.env._(
+                'Your Payobook team asked you to check this answer.')
         if isinstance(pack, LocalAnswer):
             result['company_answer'] = True
         if isinstance(pack, LocalValues):
@@ -365,7 +368,10 @@ class SetupAnswers(models.Model):
                 decision = self.env['pb.cs.requirement'].search([
                     ('answer_id', '=', answer.id), ('revision', '=', answer.revision)], limit=1)
                 snapshot = decision.before or {}
-                saved = decision.decision == 'updated'
+                stale_match = pack.recorded_match(decision) and not same
+                saved = decision.decision == 'updated' and not stale_match
+                if stale_match:
+                    snapshot = {}
                 # Compare the current setting before replacing it with the
                 # historical value. An inaccessible scheme is not evidence of a change.
                 changed = saved and not same and (
@@ -390,19 +396,22 @@ class SetupAnswers(models.Model):
                     render_after = pack.lines(after, company)
                 else:
                     render_after = pack.client_lines(after, company, added)
-                result.update(status=self.env._('Changed since this answer') if changed else
+                result.update(status=self.env._('Sent for review') if stale_match else
+                              self.env._('Changed since this answer') if changed else
                               self.env._('Already set this way') if already else (
                     self.env._('Saved in settings') if saved else self.env._('Draft for your administrator')),
                     saved=bool(saved or already), before_lines=before_lines,
                     after_lines=render_after + pack.client_extra_lines(company, after, snapshot))
-        if (not complete and not edit and value and pack.name == 'overtime_rules'
-                and answer.state == 'answered' and self.env['pb.cs.requirement'].search_count([
-                    ('answer_id', '=', answer.id), ('revision', '=', answer.revision),
-                    ('decision', '=', 'updated')], limit=1)):
-            # A moved finish can make a once valid clock range impossible.
-            # Keep the saved answer visible without validating it as a new draft.
-            result.update(status=self.env._('Changed since this answer'), saved=True,
-                          lines=pack.client_lines(value, company, added))
+        if not complete and not edit and value and answer.state == 'answered':
+            decision = self.env['pb.cs.requirement'].search([
+                ('answer_id', '=', answer.id), ('revision', '=', answer.revision),
+                ('decision', '=', 'updated')], limit=1)
+            if pack.recorded_match(decision):
+                result.update(status=self.env._('Sent for review'), saved=False)
+            elif decision and pack.name == 'overtime_rules':
+                # A moved finish can make a once valid clock range impossible.
+                result.update(status=self.env._('Changed since this answer'), saved=True,
+                              lines=pack.client_lines(value, company, added))
         if not result['status'] and answer.value:
             result['status'] = self.env._('Draft for your administrator')
         return result
@@ -568,6 +577,8 @@ class SetupAnswers(models.Model):
             guided = dict(guided, auto_bands=added)
         else:
             guided = {key: item for key, item in guided.items() if key != 'auto_bands'}
+        if action != 'pack_confirm' and 'return_reason' in (source.guided_input or {}):
+            guided = dict(guided, return_reason=source.guided_input['return_reason'])
         if edit and action != 'pack_confirm':
             edit.write({'value': pack.draft(value), 'clarification': clarification,
                         'guided_input': guided, 'revision': edit.revision + 1})

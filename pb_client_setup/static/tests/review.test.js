@@ -922,7 +922,7 @@ test("an unsafe country stays read-only with the company settings link", async (
 test("a blocked access draft can go back for correction without a save or group tick", async () => {
     let action;
     onRpc("pb.cs.plan", "change_review", ({ args }) => {
-        action = args.slice(1, 3);
+        action = args.slice(1);
         return review([]);
     });
     const ui = await openReview([draft(1, {pack: "people_scope", read_only: true, can_send_back: true,
@@ -931,8 +931,19 @@ test("a blocked access draft can go back for correction without a save or group 
     expect(ui.selectable).toEqual([]);
     expect(".cs-draft-item input").toHaveCount(0);
     expect(".cs-draft-check button:contains('Confirm')").toHaveCount(0);
+    await contains(".cs-return-reason textarea").edit("Check the limit.");
     await control("Send back to the client").click();
-    expect(action).toEqual(["send_back", 1]);
+    expect(action).toEqual(["send_back", 1, {reason: "Check the limit."}]);
+});
+
+test("a missing logo has a note and no single-choice picker", () => {
+    const target = document.createElement("div");
+    const view = {steps: [{id: "logo_use", control: "one", choices: {none: "No logo"}}],
+        company_form: {no_logo: "There is no logo yet."}, initial: {}, value: {}};
+    const controls = companyControl(target, view, {}, () => {});
+    expect(target.textContent).toBe(view.company_form.no_logo);
+    expect(target.querySelector("select")).toBe(null);
+    expect(controls[0][1]()).toBe("none");
 });
 
 test("group access undo needs the tick naming the person and company", async () => {

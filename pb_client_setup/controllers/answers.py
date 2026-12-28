@@ -45,7 +45,7 @@ class ClientAnswers(http.Controller):
             'scopeName': request.env._('Full name or work email'),
             'figures': request.env._('Which figures?'),
             'limitTo': request.env._('Limit to'),
-            'keepLimit': request.env._('This cannot remove an existing limit.'),
+            'keepLimit': request.env._('Everything asks for full access. Your Payobook team checks this request.'),
             'sharedLevel': request.env._('Shared level. Its name stays the same.'),
             'keepValue': request.env._('Keep as it is'),
             'keepHelp': request.env._('Leave optional boxes blank to keep the current details. Select Remove to clear a box.'),

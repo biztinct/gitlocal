@@ -433,7 +433,7 @@ Start date</field>
     <field name="sequence">34</field>
     <field name="name">Who may see figures for each company, country or division?</field>
     <field name="example">A finance manager can see figures for this company only.</field>
-    <field name="detail">Enter a full name or work email. You can limit what someone sees. Choosing Everything keeps their existing access.</field>
+    <field name="detail">Enter a full name or work email. Everything asks for full access. Your Payobook team checks this request.</field>
     <field name="shape">list</field>
     <field name="answer_hint">Full name or work email
 Country, company or division</field>

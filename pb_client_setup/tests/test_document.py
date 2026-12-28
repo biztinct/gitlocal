@@ -640,6 +640,9 @@ class TestDocument(TransactionCase):
         self.admin.change_review(review['token'], 'send_back', answer.id)
         self.assertEqual(answer.state, 'talk')
         self.assertEqual(visibility.scope_for(person)['kind'], 'company')
+        plan, contact = self.client._document_actor()
+        self.assertEqual(plan._pack_client_view(answer.question_id, answer)['return_reason'],
+                         'Your Payobook team asked you to check this answer.')
         self.assertTrue(next(line for line in self.doc()['lines'] if line['question'] == question.id)['sent'])
 
     def test_assigned_reviewer_can_return_an_incomplete_company_answer(self):
@@ -676,7 +679,9 @@ class TestDocument(TransactionCase):
                       'clarification_revision': answer.revision})
         review = self.admin.review_settings()
         prior_revision = answer.revision
-        result = self.admin.change_review(review['token'], 'send_back', answer.id)
+        reason = 'Please check the break length.'
+        result = self.admin.change_review(review['token'], 'send_back', answer.id, {'reason': '  ' + reason})
+        self.assertEqual(plan._pack_client_view(answer.question_id, answer)['return_reason'], reason)
         self.assertEqual(answer.revision, prior_revision + 1)
         self.assertEqual(answer.clarification_revision, answer.revision)
         self.assertEqual(answer.state, 'talk')

@@ -14,7 +14,7 @@ export class SetupReview extends Component {
         this.action = useService("action");
         this.title = useService("title");
         onMounted(() => queueMicrotask(() => this.title.setParts({ action: _t("Settings from the set-up") })));
-        this.state = useState({ data: null, checked: [], count: 40, todos: 40, busy: false, error: "", selected: null, edit: null, asIs: false, acknowledged: [], shared: {}, people: {}, matches: {}, queries: {}, checkError: "", errorArea: "", example: {}, result: "", employees: [], search: "", searched: false });
+        this.state = useState({ data: null, checked: [], count: 40, todos: 40, busy: false, error: "", selected: null, edit: null, asIs: false, returnReason: "", acknowledged: [], shared: {}, people: {}, matches: {}, queries: {}, checkError: "", errorArea: "", example: {}, result: "", employees: [], search: "", searched: false });
         const result = useRef("resultStatus");
         useEffect(() => {
             if (!this.state.focusResult || !result.el) return;
@@ -338,6 +338,7 @@ export class SetupReview extends Component {
         return this.load(action, row.id, codes.length ? {confirm: codes} : null);
     }
     select(row) {
+        this.state.returnReason = "";
         this.state.focusResult = false;
         this.state.selected = row?.id || null;
         this.state.edit = null;

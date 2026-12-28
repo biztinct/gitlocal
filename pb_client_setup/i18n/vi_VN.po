@@ -8507,7 +8507,9 @@ msgid "<span>From</span>"
 msgstr "<span>Nguồn</span>"
 
 #. module: pb_client_setup
+#. odoo-python
 #: model_terms:ir.ui.view,arch_db:pb_client_setup.document
+#: code:addons/pb_client_setup/models/people_packs.py:0
 msgid "Everything"
 msgstr "Tất cả"
 
@@ -25131,11 +25133,11 @@ msgstr "Nhập đầy đủ %(label)s, tối đa %(limit)s ký tự."
 #. module: pb_client_setup
 #: model:pb.cs.question,detail:pb_client_setup.q_co_09
 msgid ""
-"Enter a full name or work email. You can limit what someone sees. Choosing "
-"Everything keeps their existing access."
+"Enter a full name or work email. Everything asks for full access. Your "
+"Payobook team checks this request."
 msgstr ""
-"Nhập họ tên hoặc email công việc. Bạn có thể giới hạn số liệu được xem. Chọn"
-" Tất cả để giữ quyền hiện có."
+"Nhập họ tên hoặc email công việc. Chọn Tất cả để yêu cầu quyền xem toàn bộ "
+"dữ liệu. Đội ngũ Payobook sẽ kiểm tra yêu cầu này."
 
 #. module: pb_client_setup
 #. odoo-python
@@ -25183,11 +25185,13 @@ msgstr ""
 #. module: pb_client_setup
 #: model:pb.cs.question,detail:pb_client_setup.q_pe_04
 msgid ""
-"Give a code and name for each team’s cost centre. New contracts use this "
-"choice. Existing contracts keep their wording."
+"Give a code and name for each team’s cost centre. You cannot rename a cost "
+"centre here. New contracts use this choice. Existing contracts keep their "
+"wording."
 msgstr ""
-"Nhập mã và tên trung tâm chi phí của từng nhóm. Hợp đồng mới dùng lựa chọn "
-"này. Nội dung hợp đồng cũ giữ nguyên."
+"Nhập mã và tên trung tâm chi phí của từng nhóm. Bạn không thể đổi tên trung "
+"tâm chi phí ở đây. Hợp đồng mới dùng lựa chọn này. Nội dung hợp đồng cũ giữ "
+"nguyên."
 
 #. module: pb_client_setup
 #: model:pb.cs.question,detail:pb_client_setup.q_co_03
@@ -25686,8 +25690,11 @@ msgstr "Cấp bậc dùng chung. Tên sẽ được giữ nguyên."
 #. module: pb_client_setup
 #. odoo-python
 #: code:addons/pb_client_setup/controllers/answers.py:0
-msgid "This cannot remove an existing limit."
-msgstr "Bạn không thể bỏ giới hạn hiện có ở đây."
+msgid ""
+"Everything asks for full access. Your Payobook team checks this request."
+msgstr ""
+"Chọn Tất cả để yêu cầu quyền xem toàn bộ dữ liệu. Đội ngũ Payobook sẽ kiểm "
+"tra yêu cầu này."
 
 #. module: pb_client_setup
 #. odoo-python
@@ -25789,3 +25796,86 @@ msgstr ""
 #: code:addons/pb_client_setup/models/document.py:0
 msgid "Sent for review"
 msgstr "Đã gửi để xem xét"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/answers.py:0
+msgid "Your Payobook team asked you to check this answer."
+msgstr "Đội ngũ Payobook đề nghị bạn kiểm tra lại câu trả lời này."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/document.py:0
+msgid ""
+"Invite the main contact first, so there is someone to send this back to."
+msgstr "Hãy mời người liên hệ chính trước để có người nhận lại câu hỏi này."
+
+#. module: pb_client_setup
+#. odoo-javascript
+#: code:addons/pb_client_setup/static/src/review.xml:0
+msgid "Reason for sending back (optional)"
+msgstr "Lý do gửi lại (không bắt buộc)"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/company_packs.py:0
+msgid "One answer"
+msgstr "Một câu trả lời"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/company_packs.py:0
+msgid "Has a logo"
+msgstr "Có logo"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/company_packs.py:0
+msgid ""
+"There is no logo yet. Your Payobook team adds it on the Branding screen."
+msgstr ""
+"Hiện chưa có logo. Đội ngũ Payobook sẽ thêm logo trên màn hình Thương hiệu."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/people_packs.py:0
+msgid "One country"
+msgstr "Một quốc gia"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/people_packs.py:0
+msgid "One company"
+msgstr "Một công ty"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/people_packs.py:0
+msgid "One division"
+msgstr "Một bộ phận"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/people_packs.py:0
+msgid "One unit"
+msgstr "Một đơn vị"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/people_packs.py:0
+msgid "New job"
+msgstr "Vị trí mới"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/people_packs.py:0
+msgid "This job was added during company setup."
+msgstr "Vị trí này được thêm khi thiết lập công ty."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/people_packs.py:0
+msgid "Hiring could not be paused for %(job)s. Nothing was saved."
+msgstr ""
+"Không thể tạm dừng tuyển dụng cho vị trí %(job)s. Không có thay đổi nào được"
+" lưu."

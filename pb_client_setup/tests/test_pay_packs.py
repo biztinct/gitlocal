@@ -743,7 +743,7 @@ class TestPayPacks(TimePackCase, TransactionCase):
             self.assertEqual(plan._pack_client_view(answer.question_id, answer)['status'], 'Already set this way')
             self.assertIn('Monthly VN', str(row['current_lines']))
 
-    def test_reconfirmed_closing_day_warns_when_the_setting_changes(self):
+    def test_reconfirmed_closing_day_reopens_when_the_setting_changes(self):
         pack = self.pack('py_03')
         blueprint = self.scheme()
         value = dict(rule='fixed', day=19, late_inputs='next_cycle')
@@ -769,10 +769,13 @@ class TestPayPacks(TimePackCase, TransactionCase):
         self.assertTrue(self.service.env[pack.model].bp_calendar_save(
             blueprint.config_id.id, dict(cutoff_day=18))['ok'])
         row = reviewed()
-        self.assertTrue(row['matched_at_review'])
-        self.assertFalse(row['already'] or row['can_undo'] or row.get('undo_blocked'))
-        self.assertEqual(row['issue'], 'Changed since this answer')
-        self.assertEqual(plan._pack_client_view(answer.question_id, answer)['status'], row['issue'])
+        self.assertEqual(row['kind'], 'draft')
+        self.assertFalse(row.get('matched_at_review') or row['already'] or row['can_undo'] or row['blocked'])
+        self.assertEqual(plan._pack_client_view(answer.question_id, answer)['status'], 'Sent for review')
+        self.assertTrue(self.change(answer)['can_undo'])
+        self.assertEqual(pack.current(self.company)['day'], 19)
+        self.change(answer, 'undo')
+        self.assertEqual(pack.current(self.company)['day'], 18)
 
     def test_saved_calendar_identity_and_undo_after_activation_or_payslips(self):
         pay, close = self.pack('py_02'), self.pack('py_03')

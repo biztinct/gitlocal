@@ -140,8 +140,7 @@
           <p t-if="state.data.skipped.length">Marked not relevant by the client, so no setting is made: <t t-esc="state.data.skipped.join(', ')"/>.</p>
           <p t-if="!state.data.live" class="pbgs-sub">Nothing reaches your people until you go live.</p>
           <details t-if="rows('ask').length"><summary>Waiting on the client</summary>
-            <p t-foreach="rows('ask')" t-as="row" t-key="row.id"><b t-esc="row.name"/> · <t t-esc="row.source"/>
-              <a t-if="row.question" class="cs-link" t-att-href="'/client-setup/answers?question=' + row.question">Open question</a>
+            <p t-foreach="rows('ask')" t-as="row" t-key="row.id"><b t-esc="row.name"/> · <t t-esc="row.source"/> · <a t-if="row.question" class="cs-link" t-att-href="'/client-setup/answers?question=' + row.question">Open question</a>
               <a t-else="" class="cs-link" href="/client-setup/requirements?view=document">Review requirements</a></p>
           </details>
           <div class="cs-controls"><h2>To-do list: asked for, but we can't do it yet</h2><div class="pbgs-sp"/>
@@ -327,7 +326,12 @@
           <t t-if="row.confirmations.length > 1">Tick the boxes above first.</t>
           <t t-else="">Tick the box above first.</t>
         </span>
-        <button t-if="row.kind === 'draft' and !state.data.live and (row.can_send_back || (!readOnly and !row.read_only))" class="pbgs-btn" t-att-disabled="state.busy" t-on-click="() => this.load('send_back', row.id)">Send back to the client</button>
+        <t t-if="row.kind === 'draft' and !state.data.live and (row.can_send_back || (!readOnly and !row.read_only))">
+          <label class="cs-return-reason">Reason for sending back (optional)
+            <textarea rows="2" maxlength="500" t-model="state.returnReason" t-att-disabled="state.busy"/>
+          </label>
+          <button class="pbgs-btn" t-att-disabled="state.busy" t-on-click="() => this.load('send_back', row.id, {reason: state.returnReason})">Send back to the client</button>
+        </t>
         <button t-if="row.implementer_link?.action" class="cs-link" t-on-click="() => this.openTarget(row.implementer_link.action, row.implementer_link.context, true)">
           <t t-esc="row.implementer_link.label"/> <t t-out="icon('arrow', 14)"/>
         </button>

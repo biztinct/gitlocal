@@ -101,14 +101,14 @@ class PeopleTable(LocalAnswer, TimeAnswer, TimeChecks, Pack):
         return [self._lookup(company, row) for row in payload['rows']]
 
     def _can_reuse(self, company, record):
-        # Only undo of this very question can authorise bringing an archive back.
-        if record.id in getattr(self, '_just_archived', ()):
+        # Level IDs and job IDs belong to separate tables.
+        key = 'archived_levels' if record._name == 'pb.job.level' else 'archived'
+        if record.id in getattr(self, '_just_' + key, ()):
             return True
         history = self.env['pb.cs.requirement'].sudo().search([
             ('answer_id.plan_id.company_id', '=', company.id),
-            ('answer_id.question_id', '=', self.question.id), ('decision', '=', False),
-            ('problem', '=', 'This change was undone.')])
-        return any(record.id in (r.before or {}).get('archived', []) for r in history)
+            ('answer_id.question_id', '=', self.question.id), ('decision', '=', False)])
+        return any(record.id in (r.before or {}).get(key, []) for r in history)
 
     def current(self, company, payload=None):
         if self.model not in self.env or not payload:
@@ -215,13 +215,22 @@ class JobLevels(PeopleTable):
             self._refuse('level', _('Choose a level of this company.'))
         return dict(id=job.id, prior=current.id, level=level.id, shared=bool(level and not level.company_id),
                     description=level.description or '', sequence=level.sequence or 0,
+                    hiring=self._hiring(job) if job else {},
                     value=dict(job=job.name or row['job'], level=current.name or ''))
 
     def _put(self, service, row, state):
         company = service.env.company
         level = self._level(company, row['level'])
         if not level:
-            service.save_level(dict(name=row['level'], company_id=company.id))
+            archived = self._records('pb.job.level', company, archived=True).filtered(
+                lambda item: not item.active and _normal(item.name) == _normal(row['level'])
+                and self._can_reuse(company, item))
+            if len(archived) == 1:
+                service.env['pb.job.level'].browse(archived.id).active = True
+            elif archived:
+                raise UserError(_('More than one entry matches %(name)s. Check it in Job structure.', name=row['level']))
+            else:
+                service.save_level(dict(name=row['level'], company_id=company.id))
             level = self._level(company, row['level'])
             if not level or level.company_id != company:
                 raise UserError(_('Choose a level of this company.'))
@@ -232,8 +241,35 @@ class JobLevels(PeopleTable):
             if archived and not archived.active and self._can_reuse(company, archived):
                 service.set_job_active(archived.id, True)
                 service.save_job(archived.id, dict(level_id=level.id))
+                job_id = archived.id
             else:
-                service.add_job(dict(name=row['job'], level_id=level.id))
+                job_id = service.with_context(default_no_of_recruitment=0, default_is_published=False).add_job(
+                    dict(name=row['job'], level_id=level.id))['id']
+            job = service.env['hr.job'].browse(job_id)
+            if job.company_id != company:
+                raise UserError(_('The settings changed. Check the rows again.'))
+            if job.no_of_recruitment:
+                job.no_of_recruitment = 0
+            if 'is_published' in job._fields and job.is_published:
+                job.is_published = False
+            if not job.pb_hiring_pause_self:
+                service.set_pause('role', job.id, True, _('This job was added during company setup.'))
+            if self._hiring(job) != dict(target=0, paused=True, published=False) or not job.pb_hiring_paused:
+                raise UserError(_('Hiring could not be paused for %(job)s. Nothing was saved.', job=job.name))
+
+    def _hiring(self, job):
+        return dict(target=job.no_of_recruitment, paused=bool(job.pb_hiring_pause_self),
+                    published=bool('is_published' in job._fields and job.is_published))
+
+    def before_lines(self, previous, states):
+        return [(row['job'], (row['level'] or _('Not set yet')) if state['id'] else _('New job'))
+                for row, state in zip(previous['rows'], states)]
+
+    def compare(self, company, payload):
+        info = super().compare(company, payload)
+        if info['before']:
+            info['before_lines'] = self.before_lines(info['before'], self.hidden(company, payload))
+        return info
 
     def _restore(self, service, old, now):
         levels = set()
@@ -241,12 +277,16 @@ class JobLevels(PeopleTable):
             if not prior['id']:
                 service.save_job(current['id'], dict(level_id=False))
                 service.set_job_active(current['id'], False)
+                job = service.env['hr.job'].browse(current['id'])
+                if job.active or self._hiring(job) != current['hiring']:
+                    raise UserError(_('The earlier value could not be restored. Nothing was changed.'))
             elif prior['prior'] != current['prior']:
                 service.save_job(current['id'], dict(level_id=prior['prior']))
             if not prior['level'] and not current['shared']:
                 levels.add(current['level'])
         for ident in sorted(levels):
             service.archive_level(ident)
+        self._just_archived_levels = sorted(levels)
 
     def lines(self, payload, company):
         return [(r['job'], r['level'] or _('Not set yet')) for r in payload['rows']]
@@ -409,7 +449,10 @@ class PeopleScope(PeopleTable):
     def choices(self, company):
         if self.model not in self.env:
             return {}
-        return dict(kinds={v['key']: v['label'] for v in self.service(company)._visibility_kinds()},
+        kinds = self.service(company).with_context(lang='en_US')._visibility_kinds()
+        labels = {'all': _('Everything'), 'country': _('One country'), 'company': _('One company'),
+                  'division': _('One unit') if any(v['label'] == 'One unit' for v in kinds) else _('One division')}
+        return dict(kinds={v['key']: labels.get(v['key'], v['label']) for v in kinds},
                     company={company.id: company.name},
                     country={company.country_id.id: company.country_id.name} if company.country_id else {},
                     division={d.id: d.name for d in self._divisions(company)})

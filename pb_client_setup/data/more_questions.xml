@@ -41,7 +41,7 @@ Level</field>
     <field name="sequence">39</field>
     <field name="name">Which cost centre pays for each team?</field>
     <field name="example">Use code PK for Packing costs on new contracts for the Packing team.</field>
-    <field name="detail">Give a code and name for each team’s cost centre. New contracts use this choice. Existing contracts keep their wording.</field>
+    <field name="detail">Give a code and name for each team’s cost centre. You cannot rename a cost centre here. New contracts use this choice. Existing contracts keep their wording.</field>
     <field name="answer_hint">Code
 Name
 Team</field>

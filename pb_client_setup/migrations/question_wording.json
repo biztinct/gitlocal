@@ -959,15 +959,18 @@
     "detail": {
       "en_US": [
         "Say who needs each report and which parts of the business their figures should include.",
-        "Enter a full name or work email. You can limit what someone sees. Choosing Everything keeps their existing access."
+        "Enter a full name or work email. You can limit what someone sees. Choosing Everything keeps their existing access.",
+        "Enter a full name or work email. Everything asks for full access. Your Payobook team checks this request."
       ],
       "id_ID": [
         "Sebutkan siapa yang perlu setiap laporan dan bagian usaha mana yang boleh tercakup dalam angkanya.",
-        "Masukkan nama lengkap atau email kantor. Anda dapat membatasi data yang terlihat. Pilihan Semua mempertahankan akses yang ada."
+        "Masukkan nama lengkap atau email kantor. Anda dapat membatasi data yang terlihat. Pilihan Semua mempertahankan akses yang ada.",
+        "Masukkan nama lengkap atau email kantor. Pilih Semua untuk meminta akses penuh. Tim Payobook Anda akan memeriksa permintaan ini."
       ],
       "vi_VN": [
         "Cho biết ai cần từng báo cáo và số liệu cần bao gồm những phần nào của công ty.",
-        "Nhập họ tên hoặc email công việc. Bạn có thể giới hạn số liệu được xem. Chọn Tất cả để giữ quyền hiện có."
+        "Nhập họ tên hoặc email công việc. Bạn có thể giới hạn số liệu được xem. Chọn Tất cả để giữ quyền hiện có.",
+        "Nhập họ tên hoặc email công việc. Chọn Tất cả để yêu cầu quyền xem toàn bộ dữ liệu. Đội ngũ Payobook sẽ kiểm tra yêu cầu này."
       ]
     },
     "example": {
@@ -1957,15 +1960,18 @@
     "detail": {
       "en_US": [
         "A cost centre is the part of the budget that pays for a team. Give its name or accounting number and the team it covers.",
-        "Give a code and name for each team’s cost centre. New contracts use this choice. Existing contracts keep their wording."
+        "Give a code and name for each team’s cost centre. New contracts use this choice. Existing contracts keep their wording.",
+        "Give a code and name for each team’s cost centre. You cannot rename a cost centre here. New contracts use this choice. Existing contracts keep their wording."
       ],
       "id_ID": [
         "Pusat biaya adalah bagian anggaran yang membiayai tim. Berikan nama atau nomor akuntansi dan tim yang dibiayai.",
-        "Berikan kode dan nama pusat biaya tiap tim. Kontrak baru memakai pilihan ini. Isi kontrak lama tetap sama."
+        "Berikan kode dan nama pusat biaya tiap tim. Kontrak baru memakai pilihan ini. Isi kontrak lama tetap sama.",
+        "Berikan kode dan nama pusat biaya tiap tim. Anda tidak dapat mengganti nama pusat biaya di sini. Kontrak baru memakai pilihan ini. Isi kontrak lama tetap sama."
       ],
       "vi_VN": [
         "Trung tâm chi phí là phần ngân sách chi cho một đội. Ghi tên hoặc mã kế toán và đội sử dụng.",
-        "Nhập mã và tên trung tâm chi phí của từng nhóm. Hợp đồng mới dùng lựa chọn này. Nội dung hợp đồng cũ giữ nguyên."
+        "Nhập mã và tên trung tâm chi phí của từng nhóm. Hợp đồng mới dùng lựa chọn này. Nội dung hợp đồng cũ giữ nguyên.",
+        "Nhập mã và tên trung tâm chi phí của từng nhóm. Bạn không thể đổi tên trung tâm chi phí ở đây. Hợp đồng mới dùng lựa chọn này. Nội dung hợp đồng cũ giữ nguyên."
       ]
     },
     "example": {

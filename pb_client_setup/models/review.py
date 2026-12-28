@@ -418,17 +418,32 @@ class Review(models.Model):
                 row['link'] = link
             row.update(issue='', undo_available=False, saved_at=self._review_datetime(requirement.write_date))
             return
+        # A match recorded no write. Compare it on every visit, retaining
+        # the historical binding for choices which are no longer offered.
+        matched = pack.recorded_match(requirement)
         try:
             reviewed = requirement.reviewed if saved or pack.resolve_people else None
             payload = (pack.saved_payload(company, answer.value or {}, reviewed) if saved else
                        pack.review_payload(company, answer.value or {}, reviewed))
             info = pack.compare(company, payload)
+            if matched and not info['already']:
+                saved, snapshot = False, {}
+                if isinstance(pack, SchemeHistory):
+                    # Keep the original scheme ID, but enforce draft-only saves.
+                    pack.saved_match = False
+                row.update(kind='draft', matched_at_review=False)
+                payload = pack.review_payload(company, answer.value or {}, reviewed if pack.resolve_people else None)
+                info = pack.compare(company, payload)
+                row['text'] = _text(info['after_lines'])
             if saved and (snapshot.get('value') is not None or
                           (pack.name == 'week_people' and snapshot.get('already'))):
                 info['blocked'] = pack.undo_blocked(company, payload)
         except AccessError:
             raise
         except UserError as exc:
+            if matched:
+                saved = False
+                row.update(kind='draft', matched_at_review=False)
             # Rechecking a saved assignment as a new one would hide the
             # staff problem behind the start-date rule.
             if row.get('can_rematch') or (saved and pack.name in ('week_people', 'late_groups')):
@@ -520,7 +535,9 @@ class Review(models.Model):
                 row['undo_blocked'] = pack.save_access(company, undo_snapshot.get('value'), undo=True)
                 if row['undo_blocked']:
                     row['can_undo'] = False
-            if isinstance(pack, RosterTable) and previous is not None:
+            if pack.name == 'job_levels' and previous is not None and snapshot.get('hidden'):
+                row['before_lines'] = pack.before_lines(previous, snapshot['hidden'])
+            elif isinstance(pack, RosterTable) and previous is not None:
                 row['before_lines'] = pack.before_lines(company, payload, previous)
             else:
                 row['before_lines'] = (pack.lines(previous, company) if previous is not None
@@ -951,7 +968,16 @@ class Review(models.Model):
                 self._save_review(answer, requirement, {'reviewed': resolved, 'problem': False})
                 return self._review_after_change(check_id=answer_id)
             if isinstance(adapter, Pack) and action == 'send_back' and row['kind'] == 'draft':
-                changes = {'state': 'talk', 'revision': answer.revision + 1}
+                recipient = answer.delegated_to
+                if not recipient and plan.mode != 'analyst':
+                    recipient = plan.contact_ids.filtered(lambda contact: contact.user_id == answer.answered_by)[:1]
+                if not recipient or answer.question_id not in plan._question_scope(recipient):
+                    recipient = plan.main_contact_id
+                plan._check_document_recipient(recipient, answer.question_id.id)
+                reason = value.get('reason') if isinstance(value, dict) else ''
+                reason = reason.replace('\x00', '').strip()[:500] if isinstance(reason, str) else ''
+                changes = {'state': 'talk', 'revision': answer.revision + 1,
+                           'guided_input': dict(answer.guided_input or {}, return_reason=reason)}
                 if answer.clarification_revision == answer.revision:
                     changes['clarification_revision'] = changes['revision']
                 if plan.mode == 'analyst' and not answer.delegated_to:
@@ -959,10 +985,6 @@ class Review(models.Model):
                 answer.write(changes)
                 document = self._document(plan, plan.env['pb.cs.contact'])
                 number = plan._document_numbers()[answer.id]
-                recipient = answer.delegated_to or plan.contact_ids.filtered(
-                    lambda contact: contact.user_id == answer.answered_by)[:1]
-                if not recipient or answer.question_id not in plan._question_scope(recipient):
-                    recipient = plan.main_contact_id
                 self._change_document('send', document['token'], number=number, review_recipient=recipient)
                 return self._review_after_change()
             if isinstance(adapter, Pack) and action in ('apply', 'undo'):
@@ -1154,8 +1176,10 @@ class Review(models.Model):
                 'answered_on': fields.Date.today(), 'requirement_id': requirement.id,
                 'reader_group_id': self.env.ref('base.group_system').id})
             history = {'kept_months': protected} if protected else False
-            if pack.name in ('job_levels', 'cost_centres') and restored:
-                history = {'archived': restored}
+            if pack.name in ('job_levels', 'cost_centres'):
+                levels = getattr(pack, '_just_archived_levels', [])
+                if restored or levels:
+                    history = {'archived': restored, 'archived_levels': levels}
             requirement.write(dict(decision=False, fingerprint=False, reviewed=False, records=False,
                                    before=history, save_failed=False,
                                    problem=False if protected else 'This change was undone.'))

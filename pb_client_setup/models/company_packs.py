@@ -23,8 +23,17 @@ class LocalAnswer:
         rows = value.get('rows') or []
         if len(rows) > 1:
             return _('%(count)s rows', count=len(rows))
-        compact = ' · '.join((text or '').splitlines())
-        return compact[:89].rstrip() + '…' if len(compact) > 90 else compact
+        lines = (text or '').splitlines()
+        compact = ' · '.join(lines)
+        if len(compact) <= 90:
+            return compact
+        # Keep each label with its value. Only shorten an oversized first line.
+        while len(lines) > 1 and len(' · '.join(lines)) > 89:
+            lines.pop()
+        brief = ' · '.join(lines)
+        if len(brief) > 89:
+            brief = brief[:90].rpartition(' ')[0] or _('One answer')
+        return brief.rstrip(' ·') + '…'
 
     def service(self, company):
         return self.env[self.model].with_context(
@@ -119,7 +128,7 @@ class LocalValues(LocalAnswer, CompanyValues):
                     continue
                 text = spec.get('choices', {}).get(value) if spec['type'] == 'one' else value
                 if key == 'logo_use' and value == 'keep':
-                    text = _('Keep the current logo')
+                    text = _('Has a logo')
                 lines.append((spec['label'], text or _('Not set yet')))
         return lines
 
@@ -189,6 +198,15 @@ class CompanyDetails(OptionalValues):
     action = 'pb_settings.action_pb_company_profile'
     ref = 'company'
     optional = ('vat', 'company_registry', 'street2', 'city', 'zip', 'state_id', 'phone', 'email', 'website')
+
+    def prefill(self, company):
+        if company != self.env.company or company != self.env.user.company_id:
+            return {}
+        if self.key == 'CO-01':
+            return dict(name=company.name)
+        if self.key == 'CO-02':
+            return dict(street=company.street or '', country_id=company.country_id.id or '')
+        return {}
 
     def _country_ready(self, company, country_id):
         if country_id == company.country_id.id:
@@ -299,6 +317,8 @@ class CompanyDetails(OptionalValues):
 
     def client_form(self):
         form = super().client_form()
+        if self.key == 'CO-04' and not self.env.company.logo:
+            form['no_logo'] = _('There is no logo yet. Your Payobook team adds it on the Branding screen.')
         if self.key != 'CO-02':
             return form
         # Change country in place. A slow draft save must not replace the

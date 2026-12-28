@@ -8649,9 +8649,11 @@ msgid "<span>From</span>"
 msgstr "<span>Dari</span>"
 
 #. module: pb_client_setup
+#. odoo-python
 #: model_terms:ir.ui.view,arch_db:pb_client_setup.document
+#: code:addons/pb_client_setup/models/people_packs.py:0
 msgid "Everything"
-msgstr "Semua sumber"
+msgstr "Semua"
 
 #. module: pb_client_setup
 #: model_terms:ir.ui.view,arch_db:pb_client_setup.document
@@ -25470,11 +25472,11 @@ msgstr "Masukkan %(label)s secara lengkap, maksimal %(limit)s karakter."
 #. module: pb_client_setup
 #: model:pb.cs.question,detail:pb_client_setup.q_co_09
 msgid ""
-"Enter a full name or work email. You can limit what someone sees. Choosing "
-"Everything keeps their existing access."
+"Enter a full name or work email. Everything asks for full access. Your "
+"Payobook team checks this request."
 msgstr ""
-"Masukkan nama lengkap atau email kantor. Anda dapat membatasi data yang "
-"terlihat. Pilihan Semua mempertahankan akses yang ada."
+"Masukkan nama lengkap atau email kantor. Pilih Semua untuk meminta akses "
+"penuh. Tim Payobook Anda akan memeriksa permintaan ini."
 
 #. module: pb_client_setup
 #. odoo-python
@@ -25524,11 +25526,13 @@ msgstr ""
 #. module: pb_client_setup
 #: model:pb.cs.question,detail:pb_client_setup.q_pe_04
 msgid ""
-"Give a code and name for each team’s cost centre. New contracts use this "
-"choice. Existing contracts keep their wording."
+"Give a code and name for each team’s cost centre. You cannot rename a cost "
+"centre here. New contracts use this choice. Existing contracts keep their "
+"wording."
 msgstr ""
-"Berikan kode dan nama pusat biaya tiap tim. Kontrak baru memakai pilihan "
-"ini. Isi kontrak lama tetap sama."
+"Berikan kode dan nama pusat biaya tiap tim. Anda tidak dapat mengganti nama "
+"pusat biaya di sini. Kontrak baru memakai pilihan ini. Isi kontrak lama "
+"tetap sama."
 
 #. module: pb_client_setup
 #: model:pb.cs.question,detail:pb_client_setup.q_co_03
@@ -26033,8 +26037,11 @@ msgstr "Jenjang bersama. Namanya tetap sama."
 #. module: pb_client_setup
 #. odoo-python
 #: code:addons/pb_client_setup/controllers/answers.py:0
-msgid "This cannot remove an existing limit."
-msgstr "Batas yang ada tidak dapat dihapus di sini."
+msgid ""
+"Everything asks for full access. Your Payobook team checks this request."
+msgstr ""
+"Pilih Semua untuk meminta akses penuh. Tim Payobook Anda akan memeriksa "
+"permintaan ini."
 
 #. module: pb_client_setup
 #. odoo-python
@@ -26137,3 +26144,84 @@ msgstr ""
 #: code:addons/pb_client_setup/models/document.py:0
 msgid "Sent for review"
 msgstr "Dikirim untuk ditinjau"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/answers.py:0
+msgid "Your Payobook team asked you to check this answer."
+msgstr "Tim Payobook Anda meminta Anda memeriksa kembali jawaban ini."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/document.py:0
+msgid ""
+"Invite the main contact first, so there is someone to send this back to."
+msgstr ""
+"Undang kontak utama terlebih dahulu agar ada yang menerima pertanyaan ini."
+
+#. module: pb_client_setup
+#. odoo-javascript
+#: code:addons/pb_client_setup/static/src/review.xml:0
+msgid "Reason for sending back (optional)"
+msgstr "Alasan mengirim kembali (opsional)"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/company_packs.py:0
+msgid "One answer"
+msgstr "Satu jawaban"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/company_packs.py:0
+msgid "Has a logo"
+msgstr "Ada logo"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/company_packs.py:0
+msgid ""
+"There is no logo yet. Your Payobook team adds it on the Branding screen."
+msgstr "Belum ada logo. Tim Payobook Anda akan menambahkannya di layar Merek."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/people_packs.py:0
+msgid "One country"
+msgstr "Satu negara"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/people_packs.py:0
+msgid "One company"
+msgstr "Satu perusahaan"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/people_packs.py:0
+msgid "One division"
+msgstr "Satu divisi"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/people_packs.py:0
+msgid "One unit"
+msgstr "Satu unit"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/people_packs.py:0
+msgid "New job"
+msgstr "Jabatan baru"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/people_packs.py:0
+msgid "This job was added during company setup."
+msgstr "Jabatan ini ditambahkan saat menyiapkan perusahaan."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/people_packs.py:0
+msgid "Hiring could not be paused for %(job)s. Nothing was saved."
+msgstr "Perekrutan untuk %(job)s tidak dapat dijeda. Tidak ada yang disimpan."

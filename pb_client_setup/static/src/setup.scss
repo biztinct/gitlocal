@@ -896,12 +896,17 @@
     }
     @media (max-width: 480px) {
         .cs-company-form, .cs-people-table {
-            input, textarea, .cs-leave-select { min-height: 44px; font-size: 16px; }
+            input, textarea, select, .cs-leave-select, .cs-leave-selected { font-size: 16px !important; }
+            input, textarea, .cs-leave-select { min-height: 44px; }
         }
         [data-pack-buttons] > button { white-space: normal; max-width: 100%; }
     }
 }
 .pbim.pbgs.cs-review {
+    .cs-return-reason {
+        display: grid; gap: 6px; flex-basis: 100%;
+        textarea { font: inherit; padding: 10px; border: 1px solid var(--pbgs-line); border-radius: 8px; resize: vertical; }
+    }
     .cs-draft-row:not(:has(> input)) {
         grid-template-columns: minmax(0, 1fr) auto;
         > div:first-of-type { grid-column: 1; }

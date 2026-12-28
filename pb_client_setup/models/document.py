@@ -230,10 +230,15 @@ class Document(models.Model):
                 'asks': [r for r in rows if r['kind'] == 'ask'],
                 'unsent': [r for r in rows if r['kind'] == 'ask' and not r['sent']]}
 
+    def _check_document_recipient(self, person, question_id=False):
+        if not person.user_id.active or not person.user_id.share or not person.user_id._has_group('pb_client_setup.group_cs_client'):
+            if question_id:
+                raise UserError(self.env._('Invite the main contact first, so there is someone to send this back to.'))
+            raise UserError(self.env._('Invite the main contact before sending the document.'))
+
     def _send_document(self, questions, recipient=None, question_id=False):
         person = recipient or self.main_contact_id
-        if not person.user_id.active or not person.user_id.share or not person.user_id._has_group('pb_client_setup.group_cs_client'):
-            raise UserError(self.env._('Invite the main contact before sending the document.'))
+        self._check_document_recipient(person, question_id)
         language = self.with_context(lang=person.user_id.lang).env
         title = language._('Questions for you') if questions else language._('Please check the requirements document')
         destination = '/client-setup/answers?question=%s' % question_id if question_id else '/client-setup/requirements?view=document'
