@@ -26522,3 +26522,15 @@ msgstr "Ketik 1000 atau 1000.000."
 #: code:addons/pb_client_setup/models/money.py:0
 msgid "Use up to 12 digits before the decimal mark. Check the decimal places."
 msgstr "Gunakan paling banyak 12 angka sebelum tanda desimal. Periksa angka setelah tanda desimal."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/past.py:0
+msgid "Check row %(line)s: %(reason)s"
+msgstr "Periksa baris %(line)s: %(reason)s"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/cases.py:0
+msgid "We could not read the amount in this approval rule."
+msgstr "Jumlah dalam aturan persetujuan ini tidak dapat dibaca."

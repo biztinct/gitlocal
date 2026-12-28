@@ -3,6 +3,7 @@ from datetime import date, datetime, timedelta, timezone
 from math import ceil
 
 from odoo import models
+from odoo.exceptions import UserError
 from odoo.tools import format_date
 
 from .setting_adapters import approval_name
@@ -193,11 +194,16 @@ class Cases(models.Model):
                 continue
             fact = next(iter(keys), 'amount' if 'amount' in facts else None)
             spec = facts.get(fact)
+            try:
+                thresholds = [self._past_approval_value(c['value'], fact, spec)
+                              if isinstance(c['value'], str) else c['value'] for c in conditions]
+            except (UserError, ValueError, OverflowError):
+                rows.append(self._case(key, q.name, spec['label'],
+                                       self.env._('We could not read the amount in this approval rule.'),
+                                       self.env._('No matching rule')))
+                continue
             values = {1}
-            for condition in conditions:
-                threshold = condition['value']
-                if isinstance(threshold, str):
-                    threshold = self._past_approval_value(threshold, fact, spec)
+            for threshold in thresholds:
                 delta = self.company_id.currency_id.rounding if spec['unit'] == self.company_id.currency_id.name else 1
                 values.add(threshold)
                 values.update(limit_samples(threshold, delta))

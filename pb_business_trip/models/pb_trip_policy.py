@@ -183,6 +183,19 @@ class PbTripExpenseCategory(models.Model):
         return dict(self._fields['name']._get_stored_translations(self))
 
     @api.model
+    def _setup_languages(self, recorded=None):
+        installed = set(dict(self.env['res.lang'].get_installed()))
+        return installed if recorded is None else installed.intersection(recorded)
+
+    @api.model
+    def _setup_matches(self, current, expected, languages):
+        # Include missing translations in the comparison. A later language
+        # import or deactivation is independent of this administrator's edit.
+        def scoped(state):
+            return dict(state, names={code: state['names'].get(code) for code in languages})
+        return scoped(current) == scoped(expected)
+
+    @api.model
     def _setup_state(self, row):
         items = self.with_context(active_test=False, lang='en_US').search([])
         name = row.get('name')
@@ -200,9 +213,11 @@ class PbTripExpenseCategory(models.Model):
                     active=bool(item and item.active), sequence=item.sequence if item else 10)
 
     @api.model
-    def _setup_save(self, row, before, *, undo=False):
+    def _setup_save(self, row, before, *, undo=False, languages=None):
         self.check_access('write')
-        if before != self._setup_state(row):
+        scope = self._setup_languages(languages)
+        current = self._setup_state(row)
+        if not self._setup_matches(current, before, scope):
             raise ValidationError(_('Check the trip cost named “%s” again.', row['name']))
         values = {key: row[key] for key in ('name', 'sequence', 'active')}
         if (type(values['sequence']) is not int or not 0 <= values['sequence'] <= 2147483647
@@ -231,26 +246,26 @@ class PbTripExpenseCategory(models.Model):
         if 'name' in changes:
             name = changes.pop('name')
             if undo:
-                expected = row['names']
                 # False removes an explicit translation and restores fallback.
-                translations = {lang: expected.get(lang, False) for lang in before['names']
-                                if expected.get(lang) != before['names'][lang]}
+                expected = row['names']
+                translations = {lang: expected.get(lang, False) for lang in scope
+                                if expected.get(lang) != current['names'].get(lang)}
             else:
-                installed = {'en_US', *dict(self.env['res.lang'].get_installed())}
-                translations = dict.fromkeys(installed, name)
-                expected = {**before['names'], **translations}
+                expected = translations = dict.fromkeys(scope, name)
             item.update_field_translations('name', translations)
-            if item._setup_names() != expected:
+            actual = item._setup_names()
+            if any(actual.get(lang) != expected.get(lang) for lang in scope):
                 raise ValidationError(_('Check the trip cost named “%s” again.', name))
         if changes:
             item.write(changes)
         return item.id
 
     @api.model
-    def _setup_undo(self, before, saved):
+    def _setup_undo(self, before, saved, *, languages=None):
         # A type may already be on a trip. Never delete it.
         values = before if before['id'] else dict(saved, active=False)
         if before['id'] and self._setup_shared() and before != saved and (
                 before['active'] or before['name'] != saved['name'] or before['sequence'] != saved['sequence']):
             raise ValidationError(_('Every company here uses this list. Only add new trip costs.'))
-        return self._setup_save(dict(values, id=saved['id']), saved, undo=True)
+        return self._setup_save(dict(values, id=saved['id']), saved, undo=True,
+                                languages=languages if languages is not None else saved['names'])

@@ -195,6 +195,9 @@ class Pack(SettingAdapter):
     def saved_hidden(self, company, payload, snapshot):
         return self.hidden(company, payload)
 
+    def matches_saved_hidden(self, company, payload, snapshot):
+        return self.saved_hidden(company, payload, snapshot) == snapshot.get('saved_hidden', {})
+
     def review_snapshot(self, requirement):
         return requirement.before or {}
 

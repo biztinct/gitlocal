@@ -239,6 +239,9 @@ class ExpenseRows(ExpenseLink, PeopleTable):
     def _restore_row(self, service, old, now, _snapshot):
         service._setup_undo(old, now)
 
+    def _matches_row(self, _service, current, expected, _snapshot, _saved):
+        return current == expected
+
     def restore_snapshot(self, company, saved, records, snapshot):
         # Never restore only part of a table from an incomplete snapshot.
         states = snapshot['saved_hidden']
@@ -255,7 +258,7 @@ class ExpenseRows(ExpenseLink, PeopleTable):
                 self._restore_row(service, old, now, snapshot)
         for old, now in pairs:
             expected = old if old['id'] else dict(now, active=False)
-            if service._setup_state(expected) != expected:
+            if not self._matches_row(service, service._setup_state(expected), expected, snapshot, now):
                 raise UserError(_('The earlier value could not be restored. Nothing was changed.'))
 
 
@@ -264,6 +267,27 @@ class TripCostTypes(ExpenseRows):
     model = 'pb.trip.expense.category'
     ref = 'pb_business_trip.action_pb_trip_expense_category'
     columns = ('name', 'id', 'sequence', 'active')
+
+    def _save_reviewed(self, value, snapshot):
+        if snapshot is not None:
+            snapshot['languages'] = sorted(self.service(self.env.company)._setup_languages())
+        return super()._save_reviewed(value, snapshot)
+
+    def _matches_row(self, service, current, expected, snapshot, saved):
+        # Older saves recorded the translated names without a language list.
+        scope = service._setup_languages(snapshot.get('languages', saved['names']))
+        return service._setup_matches(current, expected, scope)
+
+    def matches_saved_hidden(self, company, payload, snapshot):
+        saved = snapshot.get('saved_hidden') or []
+        current = self.saved_hidden(company, payload, snapshot)
+        service = self.service(company)
+        return len(current) == len(saved) and all(
+            self._matches_row(service, row, expected, snapshot, expected)
+            for row, expected in zip(current, saved))
+
+    def _restore_row(self, service, old, now, snapshot):
+        service._setup_undo(old, now, languages=snapshot.get('languages'))
 
     @property
     def label(self):
@@ -375,8 +399,8 @@ class TripCostTypes(ExpenseRows):
 
     def client_match(self, company, decision):
         current, same = super().client_match(company, decision)
-        saved = (decision.before or {}).get('saved_hidden')
-        if same and saved and self.hidden(company, decision.reviewed) != saved:
+        snapshot = decision.before or {}
+        if same and snapshot.get('saved_hidden') and not self.matches_saved_hidden(company, decision.reviewed, snapshot):
             return current, False
         return current, same
 

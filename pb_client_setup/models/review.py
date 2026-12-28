@@ -559,8 +559,7 @@ class Review(models.Model):
                                      and pack.can_restore(snapshot) and not row['undo_blocked']
                                      and requirement.reviewed and not info['blocked']
                                      and pack.equal(current, undo_value)
-                                     and pack.saved_hidden(company, hidden_scope, undo_snapshot)
-                                     == undo_snapshot.get('saved_hidden', {})
+                                     and pack.matches_saved_hidden(company, hidden_scope, undo_snapshot)
                                      and pack.same_target(company, undo_value, undo_ids)),
                        saved_at=self._review_datetime(requirement.write_date))
             row['undo_available'] = pack.can_restore(snapshot)
@@ -1202,7 +1201,7 @@ class Review(models.Model):
                 or (requirement.revision != answer.revision and not kept) or pack.undo_blocked(company, saved)
                 or not pack.same_target(company, saved, records)
                 or not pack.equal(pack.current(company, saved), saved)
-                or pack.saved_hidden(company, saved, snapshot) != snapshot.get('saved_hidden', {})):
+                or not pack.matches_saved_hidden(company, saved, snapshot)):
             raise UserError(self.env._('This setting has been changed since. Open it in settings to change it.'))
         reason = pack.save_access(company, before, undo=True)
         if reason:

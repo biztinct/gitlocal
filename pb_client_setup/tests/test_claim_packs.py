@@ -129,6 +129,44 @@ class TestSingleCompanyTripCosts(ClaimCase, TransactionCase):
         for code in ('vi_VN', 'id_ID', *([later.code] if later else [])):
             self.assertEqual(self.item.with_context(lang=code).name, 'Example new English name')
 
+    def test_undo_keeps_shipped_translation_loaded_after_confirm(self):
+        languages = self.env['res.lang']
+        item = self.env.ref('pb_business_trip.cat_lodging').with_context(lang='en_US')
+        languages._activate_lang('vi_VN')
+        vi = languages.with_context(active_test=False).search([('code', '=', 'vi_VN')])
+        item.update_field_translations('name', {'vi_VN': False})
+        vi.active = False
+        self.assertNotIn('vi_VN', item._setup_languages())
+        self.assertEqual(item.name, 'Lodging')
+        answer = self.confirm(self.costs, dict(rows=[dict(id=item.id, name='Example hotel')]))
+        self.assertTrue(self.change(answer)['can_undo'])
+        self.assertEqual(item.name, 'Example hotel')
+        self.assertNotIn('vi_VN', item._setup_names())
+        languages._activate_lang('vi_VN')
+        self.env['ir.module.module'].search([('name', '=', 'pb_business_trip')])._update_translations(['vi_VN'])
+        self.assertEqual(item._setup_names()['vi_VN'], 'Chỗ ở')
+        self.assertTrue(self.plan._pack_client_view(self.costs.question.sudo(), answer)['saved'])
+        self.assertTrue(self.row(answer, self.service)['can_undo'])
+        self.assertEqual(self.change(answer, 'undo')['kind'], 'draft')
+        self.assertEqual(item.name, 'Lodging')
+        self.assertEqual(item.with_context(lang='vi_VN').name, 'Chỗ ở')
+
+    def test_undo_skips_language_deactivated_after_confirm(self):
+        languages = self.env['res.lang']
+        languages._activate_lang('vi_VN')
+        later = languages.with_context(active_test=False).search([('active', '=', False)], limit=1)
+        self.assertTrue(later)
+        languages._activate_lang(later.code)
+        self.item.update_field_translations('name', {'vi_VN': 'Đi đường bộ', later.code: 'Example road'})
+        answer = self.confirm(self.costs, dict(rows=[dict(id=self.item.id, name='Example cab')]))
+        self.save_cost(answer)
+        later.active = False
+        self.assertTrue(self.row(answer, self.service)['can_undo'])
+        self.assertEqual(self.change(answer, 'undo')['kind'], 'draft')
+        self.assertEqual(self.item.name, 'Example road travel')
+        self.assertEqual(self.item.with_context(lang='vi_VN').name, 'Đi đường bộ')
+        self.assertEqual(self.item._setup_names()[later.code], 'Example cab')
+
     def test_switch_off_protects_drafts_then_undo(self):
         answer = self.confirm(self.costs, dict(rows=[dict(id=self.item.id, name=self.item.name, active=False)]))
         self.assertIn('draft trips', self.row(answer, self.service)['blocked'])
@@ -261,6 +299,24 @@ class TestClaimPacks(ClaimCase, TransactionCase):
                       lambda: service.search([('name', '=', name)]).write(dict(name='Changed parking')))
         self.assertEqual(item.name, 'Example train')
         self.assertTrue(item.active)
+
+    def test_shared_cost_undo_leaves_a_later_translation_in_place(self):
+        pack = self.pack('ex_05')
+        self.assertTrue(pack.choices(self.company)['shared'])
+        self.assertTrue(pack.choices(self.other)['shared'])
+        name = 'Example ferry ticket'
+        answer = self.confirm(pack, dict(rows=[dict(name=name)]))
+        self.assertTrue(self.change(answer)['can_undo'])
+        item = self.env[pack.model].with_company(self.other).search([('name', '=', name)])
+        languages = self.env['res.lang']
+        later = languages.with_context(active_test=False).search([('active', '=', False)], limit=1)
+        self.assertTrue(later)
+        languages._activate_lang(later.code)
+        item.update_field_translations('name', {later.code: 'Example ferry'})
+        self.assertTrue(self.row(answer, self.service)['can_undo'])
+        self.assertEqual(self.change(answer, 'undo')['kind'], 'draft')
+        self.assertFalse(item.active)
+        self.assertEqual(item._setup_names()[later.code], 'Example ferry')
 
     def test_shared_cost_undo_checks_all_companies_privately(self):
         pack = self.pack('ex_05')

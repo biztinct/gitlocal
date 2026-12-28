@@ -26182,3 +26182,15 @@ msgstr "Hãy nhập 1000 hoặc 1000.000."
 #: code:addons/pb_client_setup/models/money.py:0
 msgid "Use up to 12 digits before the decimal mark. Check the decimal places."
 msgstr "Nhập tối đa 12 chữ số trước dấu thập phân. Kiểm tra số chữ số sau dấu thập phân."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/past.py:0
+msgid "Check row %(line)s: %(reason)s"
+msgstr "Kiểm tra dòng %(line)s: %(reason)s"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/cases.py:0
+msgid "We could not read the amount in this approval rule."
+msgstr "Không đọc được số tiền trong quy tắc phê duyệt này."

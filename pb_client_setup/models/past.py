@@ -13,6 +13,10 @@ from .approval_currency import MONEY_FACTS
 from .money import parse_money
 
 
+class PastAmountError(UserError):
+    """Only a plain amount message may be quoted beside a file row."""
+
+
 class PastFile(models.Model):
     _name = 'pb.cs.past'
     _description = 'Past examples for one area'
@@ -98,7 +102,10 @@ class PastExamples(models.Model):
 
     def _past_approval_value(self, raw, fact, spec):
         if fact in MONEY_FACTS:
-            return parse_money(self.env, raw, spec['digits'])
+            try:
+                return parse_money(self.env, raw, spec['digits'])
+            except UserError as exc:
+                raise PastAmountError(str(exc)) from None
         # Hours, percentages and counts do not use currency separators.
         value = float(raw)
         if not math.isfinite(value) or value < 0:
@@ -177,6 +184,7 @@ class PastExamples(models.Model):
 
     def _past_results(self, key, saved, data):
         grouped = {}
+        errors = []
         same = 0
         sample = None
         for number, row in enumerate(data, 2):
@@ -187,10 +195,18 @@ class PastExamples(models.Model):
                     old = self.env._('Yes') if old.casefold() in ('yes', 'có', 'ya') else self.env._('No')
                 if key == 'attendance':
                     old = '%g' % float(old)
+            except PastAmountError as exc:
+                errors.append(self.env._('Check row %(line)s: %(reason)s', line=number, reason=str(exc)))
+                continue
             except (ValueError, KeyError, IndexError, TypeError, OverflowError):
-                raise UserError(self.env._('Check row %(line)s. Make sure the values match the saved rules.',
-                                             line=number)) from None
-            detail = reason if key == 'approvals' else ' · '.join(row[1:-1])
+                message = self.env._('Check row %(line)s. Make sure the values match the saved rules.', line=number)
+                if key != 'approvals':
+                    raise UserError(message) from None
+                errors.append(message)
+                continue
+            # Signed comparisons keep the original cell text in the detail.
+            # The rule still records the interpreted value and its unit.
+            detail = ' · '.join(str(value).strip() for value in row[1:-1])
             case = self._case(topic, row[0], detail, new, reason)
             case.update(before=old, count=0)
             if new.casefold() == old.casefold():
@@ -198,6 +214,8 @@ class PastExamples(models.Model):
                 sample = sample or case
             else:
                 grouped.setdefault((topic, reason, new), case)['count'] += 1
+        if errors:
+            raise UserError('\n'.join(errors))
         return dict(rows=list(grouped.values()), same=same, sample=sample, total=len(data))
 
     def _past_display(self, key, row, language):

@@ -1,8 +1,12 @@
 """Guided approval routes on a new company's seeded Other request."""
+import csv
+import hashlib
 import json
 from copy import deepcopy
 from importlib.util import module_from_spec, spec_from_file_location
+from io import StringIO
 from pathlib import Path
+from types import SimpleNamespace
 from unittest.mock import patch
 
 from odoo import Command, fields
@@ -266,12 +270,92 @@ class TestApprovalRoute(TransactionCase):
             result = self.plan._past_results('approvals', saved, [
                 ['Example', self.question.name, raw, examples[-1]['outcome']]])
             self.assertEqual(result['same'], 1)
-            self.assertIn('500,000 VND', result['sample']['detail'])
+            self.assertIn('500,000 VND', result['sample']['rule'])
+            self.assertEqual(result['sample']['detail'], self.question.name + ' · ' + str(raw))
         with self.assertRaises(UserError):
             self.plan._past_results('approvals', saved, [
                 ['Example', self.question.name, '0.500', examples[-1]['outcome']]])
         with self.assertRaisesRegex(UserError, 'Type 1000'):
             self.plan._past_approval_value('500.000', 'net_total', dict(unit='SGD', digits=2))
+
+    def test_past_approval_upload_mapping_and_signed_detail(self):
+        currency = self.env.ref('base.SGD')
+        currency.active = True
+        self.company.currency_id = currency
+        self.confirm(steps('manager', limit=dict(fact='amount', value=1000, step=dict(who='manager2'))))
+        self.assertTrue(self.change()['can_undo'])
+        user = self.env['res.users'].with_context(no_reset_password=True).create(dict(
+            name='Example contact', login='approval-file@example.invalid', company_id=self.company.id,
+            company_ids=[Command.set(self.company.ids)],
+            group_ids=[Command.set(self.env.ref('pb_client_setup.group_cs_client').ids)]))
+        main = self.env['pb.cs.contact'].create(dict(
+            plan_id=self.plan.id, name=user.name, email=user.login, user_id=user.id))
+        self.plan.main_contact_id = main
+        self.plan.area_ids.filtered('enabled').owner_id = main
+        client = self.env['pb.cs.plan'].with_user(user).with_context(lang='en_US')
+        key = 'approvals'
+        _questions, saved, state = self.plan._check_inputs(self.question.area_id)
+        example = self.plan._cases_approvals(saved, 0, values_override=[500])[0]
+
+        def page():
+            return self.plan._check_page(key, 'past')
+
+        def upload(amounts):
+            stream = StringIO()
+            writer = csv.writer(stream)
+            writer.writerow(['Value', 'Before', 'Question', 'Example'])
+            for index, amount in enumerate(amounts, 1):
+                writer.writerow([amount, example['outcome'], self.question.name, 'Example %s' % index])
+            client._past_import(key, page()['token'], raw=stream.getvalue().encode())
+            self.assertEqual(page()['past']['headings'], ['Value', 'Before', 'Question', 'Example'])
+            client._past_import(key, page()['token'], mapping=[3, 2, 0, 1])
+
+        with self.assertRaises(UserError) as caught:
+            upload(['abc', '500.000', '500.00'])
+        errors = str(caught.exception).splitlines()
+        self.assertEqual(len(errors), 2)
+        self.assertTrue(errors[0].startswith('Check row 2: Use up to 12 digits'))
+        self.assertEqual(errors[1], 'Check row 3: Type 1000 or 1000.00.')
+        self.assertFalse(self.plan._past_file(key).mapping)
+        upload(['500.00', '500'])
+        result = page()
+        self.assertEqual(result['past']['same'], 2)
+        # Rebuild the signed form used before the currency parser was added.
+        source = self.plan._past_file(key)
+        legacy = dict(topic=self.question.bank_key, title='Example 1', detail=self.question.name + ' · 500.00',
+                      outcome=example['outcome'], rule=self.question.name + ' · ' + example['detail'],
+                      before=example['outcome'], count=0)
+        canonical = [[], 2, legacy]
+        digest = hashlib.sha256(json.dumps([state + [source.id, source.mapping], canonical],
+                                           sort_keys=True).encode()).hexdigest()
+        self.assertEqual(result['snapshot'], digest)
+        client._decide_case(key, result['token'], 'sign', mode='past')
+        self.assertTrue(page()['signed'])
+
+    def test_unreadable_published_threshold_only_blocks_its_own_check(self):
+        self.company.currency_id = self.env.ref('base.USD')
+        self.confirm(steps('manager', limit=dict(fact='amount', value=1000, step=dict(who='manager2'))))
+        self.assertTrue(self.change()['can_undo'])
+        saved = self.plan._check_inputs(self.question.area_id)[1]
+        expected = self.plan._cases_approvals(saved, 0)
+        version = self.workflow.published_version_id
+        definition = deepcopy(version.definition)
+        definition['steps'][-1]['condition']['value'] = '500.000'
+        legacy = SimpleNamespace(process_id=self.workflow.process_id,
+                                 published_version_id=SimpleNamespace(id=version.id, definition=definition))
+        # Supply a legacy definition for the first lookup without rewriting a published rule.
+        workflow = type(self.workflow)
+        search = workflow.search
+        first = [legacy]
+
+        def lookup(model, *args, **kwargs):
+            return first.pop() if first else search(model, *args, **kwargs)
+
+        with patch.object(workflow, 'search', lookup):
+            rows = self.plan._cases_approvals({'earlier': saved[self.question.bank_key], **saved}, 0)
+        self.assertEqual(rows[0]['rule'], 'No matching rule')
+        self.assertEqual(rows[0]['outcome'], 'We could not read the amount in this approval rule.')
+        self.assertEqual(rows[1:], expected)
 
     def test_limits_and_preview_use_declared_fact(self):
         real = self.pack.engine._capabilities_of(self.pack.process)
