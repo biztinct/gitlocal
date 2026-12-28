@@ -182,6 +182,12 @@ class SetupAnswer(models.Model):
         value = self.value or {}
         if self.released_current:
             return self._earlier_answer()
+        if self.question_id.retired_into:
+            # Before conversion, a retired answer can still use the original
+            # choices or approval steps even if the question now has columns.
+            earlier = self.question_id._legacy_summary(value)
+            if earlier:
+                return earlier
         if self._choice_words():
             return self.question_id._current_summary(value)
         pack = self._answer_pack()
@@ -449,7 +455,10 @@ class SetupAnswers(models.Model):
                 return False
         elif not self._saved_roster_answer(answer, pack) and pack.validate(value):
             return False
-        return not answer._awaiting_confirmation()
+        # Calendar prerequisites pass a scoped plan but keep the answer and
+        # pack under the payroll user's rights. Only check the confirmation
+        # flag with the plan's access. Never return a written requirement.
+        return not answer.with_env(self.env)._awaiting_confirmation()
 
     def _pack_pending_edit(self, answer, current=True):
         edits = self.env['pb.cs.answer.edit'].sudo()

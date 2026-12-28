@@ -548,6 +548,14 @@ class TestPayPacks(TimePackCase, TransactionCase):
         self.assertIn(dates.question, self.client._answer_for(dates.question.id)[2])
         self.assertEqual(dates._answers(self.company)['PY-02'], answer)
         self.assertFalse(dates._answers(self.company)['PY-02'].env.su)
+        # A pending file suggestion must still exclude this payday. The
+        # calendar can check the flag without reading the private text.
+        line = self.env['pb.cs.line'].create(dict(plan_id=self.plan.id, area_id=pay.question.area_id.id,
+            author_id=self.env.uid, statement='Payday suggestion', quote='Private example', source='files',
+            kind='manual', target_id=pay.question.id, accepted_id=answer.id, accepted_revision=answer.revision))
+        self.assertNotIn('PY-02', dates._answers(self.company))
+        line.accepted_revision = answer.revision - 1
+        self.assertIn('PY-02', dates._answers(self.company))
         for model in ('hr.formula.config', 'pb.cs.line'):
             with self.assertRaises(AccessError):
                 plan.env[model].search_count([])

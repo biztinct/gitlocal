@@ -32,7 +32,7 @@ DATABASE_BASES = {
 # us nothing about extra cells. Prove conversion preserves the entire original
 # answer and marks it as earlier, including the unexpected cell.
 NEW_FORM_ONLY = set('''
-rule_clock_window rule_night rule_rates rule_shifts ot_limits clock_extra_hours
+rule_clock_window rule_night rule_rates rule_shifts ot_limits workforce_menu clock_extra_hours
 clock_handling self_service_time hours_for_pay company_details joiner_note site_brand
 week_people late_groups leave_unit leave_hr_only leave_document leave_past_dates
 leave_limits leave_service_steps leave_pay leave_allowance leave_extra_checks leave_kinds

@@ -62,6 +62,10 @@ def registry():
             if isinstance(node, ast.FunctionDef) and node.name in ('_keys', '_step', '_integer', '_cell') and path.name in ('packs.py', 'time_packs.py'):
                 exec(compile(ast.Module([node], []), str(path), 'exec'), ns)
             if isinstance(node, ast.ClassDef):
+                # The older settings adapter shares its name with the guided
+                # Workforce menu. Keep the pack regardless of file order.
+                if path.name == 'setting_adapters.py' and node.name == 'WorkforceMenu':
+                    continue
                 nodes[node.name] = node
 
     def load(name):
@@ -192,7 +196,8 @@ class ReleasedAnswers(unittest.TestCase):
                     dict(mode='bands', groups={'worker': [first]})), {'worker': 14})
         self.assertEqual(set(_PACKS), covered)
         self.assertIn('approval_path', covered)
-        self.assertGreaterEqual(len(covered), 51)
+        self.assertIn('workforce_menu', covered)
+        self.assertGreaterEqual(len(covered), 52)
 
     def test_ordinary_acceptance_ignores_empty_boxes_and_preserves_other_text(self):
         changed = HISTORY['answer_changed']

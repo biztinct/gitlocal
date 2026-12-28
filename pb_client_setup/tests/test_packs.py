@@ -600,10 +600,16 @@ class TestQuestionPacks(TransactionCase):
         payload = {'rows': [shift()]}
         answer = self.service._save_answer(p.question.id, 0, 'save', payload)
         self.assertFalse(self.service.review_settings()['rows'])
-        self.confirm(p, payload)
+        first = {'rows': [shift(minutes=45)]}
+        self.confirm(p, first)
         stale = self.service.review_settings()['token']
+        revision = answer.revision
+        self.confirm(p, first)
+        self.assertEqual(answer.revision, revision)
+        self.assertEqual(self.service.review_settings()['token'], stale)
         self.confirm(p, payload)
-        with self.assertRaises(UserError):
+        self.assertGreater(answer.revision, revision)
+        with self.assertRaisesRegex(UserError, 'These answers have changed'):
             self.service.change_review(stale, 'apply', answer.id)
         original = Shifts.current
 
@@ -694,7 +700,7 @@ class TestQuestionPacks(TransactionCase):
     def migrate(self):
         from pathlib import Path
         import runpy
-        script = Path(__file__).parents[1] / 'migrations' / '19.0.17.12.0' / 'end-migrate.py'
+        script = Path(__file__).parents[1] / 'migrations' / '19.0.17.13.0' / 'end-migrate.py'
         runpy.run_path(str(script))['migrate'](self.env.cr, '19.0.10.0.0')
 
     def _released_record(self, key, value):
@@ -964,14 +970,13 @@ class TestQuestionPacks(TransactionCase):
                 dict(words='Check in March', edit_id=edit.id, edit_revision=edit.revision))
 
     def test_released_file_only_corrections(self):
-        pack = self.pack('wf_24')
+        self.pack('wf_24')
         cases = [('wf_24', 'both'), ('ws_16', 'prepare')]
         for key, choice in cases:
             answer = self.service._attach_answer_file(self.env.ref('pb_client_setup.q_' + key).id,
                                                       0, 'instructions.txt', b'Please check this choice')
             answer.state = 'answered'
             reviewed = dict(choice=choice, words='')
-            expected = pack.from_answer(reviewed) if key == 'wf_24' else reviewed
             decision = self.plan.env['pb.cs.requirement'].create(dict(answer_id=answer.id, revision=answer.revision,
                 decision='accepted', reviewed=reviewed))
             for state in ('accepted', 'updated'):
@@ -979,11 +984,16 @@ class TestQuestionPacks(TransactionCase):
                                     before=False, records=False, fingerprint=False))
                 self.migrate()
                 self.assertFalse(answer.value)
-                self.assertEqual(decision.accepted_correction, expected)
+                self.assertEqual(decision.accepted_correction, reviewed)
+                self.assertEqual(decision.released_reviewed, key == 'wf_24')
                 row = next(r for r in self.service.review_settings()['rows'] if r['id'] == answer.id)
                 self.assertTrue(row['corrected'])
-                if state == 'accepted' and key == 'wf_24':
-                    self.assertEqual(row['value'], expected)
+                if key == 'wf_24':
+                    # The old choice is preserved as history. It cannot be
+                    # submitted directly to the two new switches.
+                    self.assertTrue(row['earlier_answer'] and row['read_only'])
+                    self.assertIn('Both', row['text'])
+                    self.assertIn('instructions.txt', row['text'])
                 doc = self.service._document(self.plan, self.plan.env['pb.cs.contact'])
                 self.assertTrue(next(r['edited'] for r in doc['lines'] if r['question'] == answer.question_id.id))
 
@@ -1365,7 +1375,7 @@ class TestQuestionPacks(TransactionCase):
         from ..models.released_upgrade import STAMP
         answer = self._released_record('pe_10', {'rows': [{'0': 'Current heading'}]})
         line = self._released_line(answer)
-        upgrade = Path(__file__).parents[1] / 'migrations/19.0.17.12.0'
+        upgrade = Path(__file__).parents[1] / 'migrations/19.0.17.13.0'
         for step in ('post', 'end'):
             runpy.run_path(str(upgrade / (step + '-migrate.py')))['migrate'](self.env.cr, '19.0.17.3.0')
         self.assertFalse(self.env['ir.config_parameter'].sudo().get_param(STAMP))
@@ -1377,7 +1387,7 @@ class TestQuestionPacks(TransactionCase):
         import runpy
         from ..models import released_upgrade as upgrade
         answer = self._released_record('wf_19', dict(rows=[{'0': 'Original'}]))
-        script = Path(__file__).parents[1] / 'migrations/19.0.17.12.0/post-migrate.py'
+        script = Path(__file__).parents[1] / 'migrations/19.0.17.13.0/post-migrate.py'
         runpy.run_path(str(script))['migrate'](self.env.cr, '19.0.10.0.1')
         params = self.env['ir.config_parameter'].sudo()
         good = self._released_record('pe_10', dict(rows=[{'0': 'Document'}]))
