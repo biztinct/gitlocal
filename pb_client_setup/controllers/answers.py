@@ -6,6 +6,7 @@ from odoo.http import request
 from odoo.modules.module import Manifest
 from werkzeug.exceptions import BadRequest, Forbidden
 
+from ..models.money import money_digits, money_labels
 from ..models.approval_page import routes
 from ..models.question_editor import APPROVERS, LATE
 from ..models.setting_adapters import adapter_for
@@ -39,6 +40,7 @@ class ClientAnswers(http.Controller):
 
     def _pack_labels(self):
         return {
+            'money': money_labels(request.env),
             'jobTitle': request.env._('Job title'),
             'level': request.env._('Level'),
             'code': request.env._('Code'),
@@ -402,6 +404,9 @@ class ClientAnswers(http.Controller):
                         audiences=current._audiences(), previous=ids[at - 1] if at else False,
                         following=ids[at + 1] if at + 1 < len(ids) else False, rows=value.get('rows', []),
                         worked=plan._worked_example(current, by_question))
+            if current.shape == 'path' and not pack:
+                currency = plan.company_id.currency_id
+                data['amount_spec'] = json.dumps(dict(money_labels(request.env), unit=currency.name, digits=money_digits(currency)))
             if pack:
                 data['pack'] = pack.name
                 data['pack_help'] = pack.client_help()

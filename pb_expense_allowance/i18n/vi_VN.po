@@ -287,3 +287,15 @@ msgstr "Kiểm tra %(kind)s năm %(year)s trong Hạn mức hoàn tiền hằng 
 #: code:addons/pb_expense_allowance/models/allowance.py:0
 msgid "Check the amount in %(currency)s for %(kind)s in %(year)s."
 msgstr "Kiểm tra số tiền bằng %(currency)s cho %(kind)s năm %(year)s."
+
+#. module: pb_expense_allowance
+#. odoo-python
+#: code:addons/pb_expense_allowance/models/allowance.py:0
+msgid "One claim already uses this limit. Change the limit with a new answer instead."
+msgstr "Một đề nghị thanh toán đã dùng hạn mức này. Hãy gửi câu trả lời mới để đổi hạn mức."
+
+#. module: pb_expense_allowance
+#. odoo-python
+#: code:addons/pb_expense_allowance/models/allowance.py:0
+msgid "%s claims already use this limit. Change the limit with a new answer instead."
+msgstr "Đã có %s đề nghị thanh toán dùng hạn mức này. Hãy gửi câu trả lời mới để đổi hạn mức."

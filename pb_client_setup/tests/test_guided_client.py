@@ -2402,7 +2402,7 @@ class TestGuidedClient(HttpCase):
                     assert(!submit.disabled, "Second approver");
                     enter(source.querySelector("select"), "manager");
                     source.querySelector("input[type=checkbox]").click();
-                    const limit = source.querySelector("input[type=number]");
+                    const limit = source.querySelector("[data-approval-field=limit]");
                     assert(!source.textContent.includes("means"), "Help without a limit");
                     enter(limit, "500");
                     const unit = source.querySelector(".cs-route-pair > span").textContent;
@@ -2424,8 +2424,8 @@ class TestGuidedClient(HttpCase):
                     assert(dest.querySelector("select").value === "keep" && !action("Undo copy"), "Undo failed");
                     copy();
                     action("Copy to ").click();
-                    assert(dest.querySelector("input[type=number]").value === "500", "Copied limit");
-                    const otherField = dest.querySelector("input[type=number]");
+                    assert(dest.querySelector("[data-approval-field=limit]").value === "500", "Copied limit");
+                    const otherField = dest.querySelector("[data-approval-field=limit]");
                     for (let n = 501; n <= 520; n++) enter(limit, String(n));
                     assert(!action("Undo copy"), "Undo survived another edit");
                     assert(cards.every(card => card.isConnected) && otherField.isConnected, "Rebuilt unrelated controls");

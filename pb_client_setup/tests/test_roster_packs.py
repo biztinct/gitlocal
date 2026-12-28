@@ -587,6 +587,17 @@ class TestRosterPacks(TimePackCase, TransactionCase):
             name=row['name'], date_from=start, date_to=end, calendar_id=False, pb_holiday_kind='company'))
         self.assertEqual(pack.target_ids(self.company, value), global_day.ids)
 
+    def test_budget_keeps_typed_grouping(self):
+        budget = self.pack('op_13')
+        for code in ('VND', 'IDR', 'SGD', 'USD'):
+            self.company.currency_id = self.env.ref('base.' + code)
+            raw = dict(rows=[dict(week_start='2027-01-04', amount='500.000')])
+            if code in ('SGD', 'USD'):
+                with self.assertRaisesRegex(UserError, 'Type 1000'):
+                    budget.clean(raw)
+                raw['rows'][0]['amount'] = '500.000,00'
+            self.assertEqual(budget.clean(raw)['rows'][0]['amount'], 500000)
+
     def test_schedule_headcount_and_budget_are_separate(self):
         studio = self.week()
         cover, budget = self.pack('wf_26'), self.pack('op_13')

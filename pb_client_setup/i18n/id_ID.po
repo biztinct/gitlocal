@@ -26486,3 +26486,33 @@ msgstr "Periksa %(kind)s untuk tahun %(year)s di Batas klaim tahunan."
 #: code:addons/pb_client_setup/models/claim_packs.py:0
 msgid "Enter a new amount in %s"
 msgstr "Masukkan jumlah baru dalam %s"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/money.py:0
+msgid "Type 1000 or 1000.00."
+msgstr "Ketik 1000 atau 1000.00."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/money.py:0
+msgid "Check the amount. Use up to 12 digits and check the decimal places."
+msgstr "Periksa jumlahnya. Gunakan paling banyak 12 angka dan periksa angka di belakang tanda desimal."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/money.py:0
+msgid "Enter an amount above zero."
+msgstr "Masukkan jumlah lebih dari nol."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/claim_packs.py:0
+msgid "1 trip already uses “%s”."
+msgstr "1 perjalanan sudah menggunakan “%s”."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/claim_packs.py:0
+msgid "%(count)s trips already use “%(name)s”."
+msgstr "%(count)s perjalanan sudah menggunakan “%(name)s”."

@@ -6,6 +6,8 @@ import math
 from odoo import SUPERUSER_ID
 from odoo.exceptions import UserError
 
+from .money import money_digits, parse_money
+
 
 def _support_logins(env):
     if 'pb.approval.matrix' in env:
@@ -359,8 +361,8 @@ class Approval(SettingAdapter):
         steps = []
         for row in payload['rows']:
             if row['kind'] == 'amount':
-                amount = float(row.get('amount') or 0)
-                if len(steps) < 2 or steps[-1].get('condition') or not math.isfinite(amount) or amount <= 0:
+                amount = parse_money(self.env, row.get('amount'), money_digits(self.env.company.currency_id), positive=True)
+                if len(steps) < 2 or steps[-1].get('condition'):
                     raise UserError(self.env._('Add the extra approver before the amount. Keep the first approval for every request.'))
                 if row.get('currency', '').strip().upper() != self.env.company.currency_id.name:
                     raise UserError(self.env._('Use the company currency for the amount.'))

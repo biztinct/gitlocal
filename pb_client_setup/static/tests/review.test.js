@@ -3,7 +3,7 @@ import { describe, expect, getFixture, test } from "@odoo/hoot";
 import { animationFrame } from "@odoo/hoot-mock";
 import { contains, mountWithCleanup, onRpc } from "@web/../tests/web_test_helpers";
 import { defineMailModels } from "@mail/../tests/mail_test_helpers";
-import { approvalChoice, companyControl, limitHelp, timeControl } from "@pb_client_setup/answers_page";
+import { approvalChoice, companyControl, limitHelp, moneyPreview, timeControl } from "@pb_client_setup/answers_page";
 import { SetupReview } from "@pb_client_setup/review";
 
 describe.current.tags("desktop");
@@ -566,10 +566,61 @@ test("choosing again keeps each still active match selected", async () => {
     expect(".cs-match button:contains('Use these people')").toBeDisabled();
 });
 
+// Sample controller response. The server test checks it against the shared grammar.
+const moneyRules = {"whole": ["([0-9]+|[0-9]{1,3}(?: [0-9]{3})+)", "([0-9]{1,3}(?:\\.[0-9]{3}){2,}|[0-9]{1,3}(?:,[0-9]{3}){2,})", "([0-9]{1,3}[.,][0-9]{3})"], "decimal": ["([0-9]+|[0-9]{1,3}(?: [0-9]{3})+)(?:[.,]([0-9]+))?", "([0-9]{1,3}(?:\\.[0-9]{3}){2,}|[0-9]{1,3}(?:,[0-9]{3}){2,})", "([0-9]{1,3}(?:\\.[0-9]{3})+),([0-9]+)", "([0-9]{1,3}(?:,[0-9]{3})+)\\.([0-9]+)"], "ambiguous": "[0-9]+[.,][0-9]{3}", "maxDigits": 12};
+const moneyMessages = {rules: moneyRules, invalid: "Check the amount.", positive: "Enter an amount above zero.",
+    ambiguous: "Type 1000 or 1000.00."};
+
+test("money previews keep whole currencies and dollar decimals distinct", () => {
+    for (const [unit, digits, language] of [["VND", 0, "vi-VN"], ["IDR", 0, "id-ID"], ["SGD", 2, "en-SG"], ["USD", 2, "en-US"]]) {
+        const parse = (raw, positive) => moneyPreview(raw, {unit, digits}, moneyMessages, language, positive);
+        for (const text of ["500000", "500 000", "500\u00a0000", "500\u202f000", 500000.0]) {
+            expect(parse(text).value).toBe(500000);
+        }
+        expect(parse(500.0).value).toBe(500);
+        expect(parse(0).value).toBe(0);
+        expect(parse("0", true).error).toBe(moneyMessages.positive);
+        for (const bad of ["-1", -1, true, "1e6", "1 00", "1.20.000", "1234567890123", 1e12, Infinity,
+            "0.0001", "1,000.123", 1.234]) {
+            expect(parse(bad).error).toBe(moneyMessages.invalid);
+        }
+        for (const [text, expected] of [["1.000", 1000], ["500.000", 500000], ["500,000", 500000]]) {
+            if (digits) expect(parse(text).error).toBe(moneyMessages.ambiguous);
+            else expect(parse(text).value).toBe(expected);
+        }
+        for (const [text, expected] of [["500.5", 500.5], ["500,5", 500.5], ["1.000,25", 1000.25],
+            ["1,000.25", 1000.25], ["1000.00", 1000], [500.5, 500.5]]) {
+            if (digits) expect(parse(text).value).toBe(expected);
+            else expect(parse(text).error).toBe(moneyMessages.invalid);
+        }
+        expect(parse("500000").text).toBe(unit + (digits ? " 500,000" : " 500.000"));
+    }
+});
+
+test("claim and budget amounts preview as typed and send the original string", () => {
+    for (const control of ["schedule_budget", "claim_year_limits"]) {
+        for (const currency of ["VND", "IDR", "SGD", "USD"]) {
+            const digits = ["VND", "IDR"].includes(currency) ? 0 : 2;
+            const form = timeForm(control, {currency, digits, decimals: digits, year: 2028, departments: {},
+                kinds: {7: "Meals"}, titles: ["Kind of expense", "Year", "Yearly limit"], limits: [], add: "Add"},
+                [control === "schedule_budget" ? {week_start: "2028-01-03", amount: 500} :
+                    {kind: 7, year: 2028, currency, amount: 500}]);
+            const hint = form.target.querySelector(".cs-money-preview");
+            expect(hint.textContent).toBe(currency + " 500");
+            form.set("amount", "500.000");
+            expect(form.read()[0].amount).toBe("500.000");
+            const format = new Intl.NumberFormat(document.documentElement.lang.replace("_", "-") || undefined);
+            expect(hint.textContent).toBe(digits ? moneyMessages.ambiguous : currency + " " + format.format(500000));
+            form.set("amount", "1,000.25");
+            expect(hint.textContent).toBe(digits ? currency + " " + format.format(1000.25) : moneyMessages.invalid);
+        }
+    }
+});
+
 function timeForm(control, choices, initial, extra = {}) {
     const target = document.createElement("div");
     getFixture().append(target);
-    const labels = {pick: "Choose", remove: "Remove", remove_row: "Remove row %s", add: "Add",
+    const labels = {money: moneyMessages, pick: "Choose", remove: "Remove", remove_row: "Remove row %s", add: "Add",
         dayOff: "Day off", dayNumber: "Day %s", weekNumber: "Week %s", dayForTime: "Day for %s",
         savedPattern: "Edit a saved pattern", currentSettings: "Current settings", missingChoice: "Choose again",
         removeMissing: "Untick this box", rulesUnavailable: "Rules unavailable", ...extra};
@@ -775,7 +826,7 @@ test("week rows show shift times and keep the shift selection", () => {
     expect(read()[0].weeks[0][0]).toBe(4);
 });
 
-test("the budget shows grouped currency while the submitted amount stays numeric", () => {
+test("the budget shows grouped currency and keeps typed digits", () => {
     const {target, read, set} = timeForm("schedule_budget", {currency: "VND", decimals: 0, departments: {}},
         [{week_start: "2027-01-04", amount: 25000000}], {budget: "Budget"});
     const format = new Intl.NumberFormat(document.documentElement.lang.replace("_", "-") || undefined);

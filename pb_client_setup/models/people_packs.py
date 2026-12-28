@@ -57,6 +57,9 @@ class PeopleTable(LocalAnswer, TimeAnswer, TimeChecks, Pack):
         for i, row in enumerate(rows):
             _keys(row, self.columns)
             for key, item in row.items():
+                if self.name == 'claim_year_limits' and key == 'amount' and type(item) is float:
+                    # Keep already parsed amounts numeric on reopen.
+                    continue
                 if type(item) not in (str, bool, int) or (isinstance(item, str) and ('\x00' in item or len(item) > 12000)):
                     raise _row_error(i, key, _('Check the answer and try again.'))
         return value

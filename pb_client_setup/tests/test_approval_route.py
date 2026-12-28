@@ -239,6 +239,22 @@ class TestApprovalRoute(TransactionCase):
         self.assertNotIn('2,000,000', str(row['change_notes']))
         self.assertEqual(self.pack.preview(value), after[1])
 
+    def test_money_limit_keeps_typed_text_until_checked(self):
+        for code in ('VND', 'IDR', 'SGD', 'USD'):
+            currency = self.env.ref('base.' + code)
+            currency.active = True
+            self.company.currency_id = currency
+            value = steps('manager', limit=dict(fact='amount', currency=code, value='500.000', step=dict(who='manager2')))
+            old = dict(rows=[dict(kind='manager'), dict(kind='manager2'), dict(kind='amount', amount='500.000', currency=code)])
+            for raw in (value, old):
+                if code in ('SGD', 'USD'):
+                    with self.assertRaisesRegex(UserError, 'Type 1000'):
+                        self.pack.from_answer(raw)
+                else:
+                    self.assertEqual(self.pack.from_answer(raw)['limit']['value'], 500000)
+            value['limit']['value'] = '0'
+            self.assertEqual(self.pack.clean(value)['limit']['value'], 0)
+
     def test_limits_and_preview_use_declared_fact(self):
         real = self.pack.engine._capabilities_of(self.pack.process)
         extra = dict(real, facts={'hours': dict(type='decimal', label='Hours asked for')})
@@ -621,6 +637,7 @@ class TestApprovalRoute(TransactionCase):
             self.assertEqual(once, self.plan._cases_approvals(saved, 4))
 
     def test_large_and_zero_limits_in_examples_and_signed_cases(self):
+        self.company.currency_id = self.env.ref('base.USD')
         currency = self.company.currency_id.name
         old = {'rows': [dict(kind='manager'), dict(kind='manager2'),
                         dict(kind='amount', amount='5000000', currency=self.company.currency_id.name)]}

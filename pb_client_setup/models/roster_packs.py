@@ -9,8 +9,9 @@ import pytz
 from odoo import _, fields
 from odoo.exceptions import AccessError, UserError
 
+from .money import money_digits, parse_money
 from .packs import Pack, TimeChecks, _integer, _keys, _step, _text
-from .time_packs import TimeAnswer, _cell, _date_text, _number, _row_error
+from .time_packs import TimeAnswer, _date_text, _row_error
 
 
 def _day(raw, box):
@@ -567,19 +568,14 @@ class ScheduleBudget(ScheduleRows):
 
     def choices(self, company):
         return dict(departments=self._departments(company), currency=company.currency_id.name,
-                    decimals=company.currency_id.decimal_places)
+                    decimals=money_digits(company.currency_id))
 
     def _clean(self, row, options):
         _keys(row, (*self.dimensions, self.measure))
         monday = _day(row.get('week_start'), _('Week starting'))
         if monday.weekday():
             raise UserError(_('Week starting — choose a Monday.'))
-        try:
-            amount = _cell(self.env, _number('', (0, None)), row.get('amount'))
-            if self.env.company.currency_id.round(amount) != amount:
-                raise ValueError()
-        except (UserError, ValueError, OverflowError):
-            raise UserError(_('Budget — enter zero or more in %s. Check the decimal places.', options['currency'])) from None
+        amount = parse_money(self.env, row.get('amount'), options['decimals'])
         return dict(department_id=self._department(row.get('department_id', False), options['departments']),
                     week_start=str(monday), amount=amount)
 

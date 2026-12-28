@@ -287,3 +287,15 @@ msgstr "Periksa %(kind)s untuk tahun %(year)s di Batas klaim tahunan."
 #: code:addons/pb_expense_allowance/models/allowance.py:0
 msgid "Check the amount in %(currency)s for %(kind)s in %(year)s."
 msgstr "Periksa jumlah dalam %(currency)s untuk %(kind)s pada tahun %(year)s."
+
+#. module: pb_expense_allowance
+#. odoo-python
+#: code:addons/pb_expense_allowance/models/allowance.py:0
+msgid "One claim already uses this limit. Change the limit with a new answer instead."
+msgstr "Satu klaim sudah menggunakan batas ini. Kirim jawaban baru untuk mengubah batasnya."
+
+#. module: pb_expense_allowance
+#. odoo-python
+#: code:addons/pb_expense_allowance/models/allowance.py:0
+msgid "%s claims already use this limit. Change the limit with a new answer instead."
+msgstr "%s klaim sudah menggunakan batas ini. Kirim jawaban baru untuk mengubah batasnya."

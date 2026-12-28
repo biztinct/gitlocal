@@ -1,5 +1,6 @@
 """Claims and travel through the real review, with three different logins."""
 from datetime import date
+import json
 from pathlib import Path
 from importlib.util import module_from_spec, spec_from_file_location
 from unittest.mock import patch
@@ -9,11 +10,12 @@ from odoo.exceptions import AccessError, UserError
 from odoo.tests import TransactionCase, tagged
 
 from .test_time_packs import TimePackCase
+from ..models.money import AMOUNT_RULES, money_digits, parse_money
 from ..question_wording import stock_wording
 
 
-@tagged('post_install', '-at_install')
-class TestClaimPacks(TransactionCase):
+class ClaimCase:
+    single_company = False
     pack = TimePackCase.pack
     confirm = TimePackCase.confirm
     change = TimePackCase.change
@@ -22,9 +24,12 @@ class TestClaimPacks(TransactionCase):
     def setUpClass(cls):
         super().setUpClass()
         cls.env['ir.config_parameter'].sudo().set_param('pb_settings.live', False)
-        cls.company, cls.other = cls.env['res.company'].create([
-            dict(name='Example workshop'), dict(name='Example office')])
-        for company in (cls.company, cls.other):
+        if cls.single_company:
+            cls.company, cls.other = cls.env.company, cls.env['res.company']
+        else:
+            cls.company, cls.other = cls.env['res.company'].create([
+                dict(name='Example workshop'), dict(name='Example office')])
+        for company in (cls.company | cls.other):
             company.resource_calendar_id = cls.env['resource.calendar'].create(dict(
                 name='Example week', company_id=company.id, tz='UTC'))
 
@@ -39,7 +44,7 @@ class TestClaimPacks(TransactionCase):
 
         manager = login('Manager', ['base.group_system', 'hr.group_hr_manager', 'hr_expense.group_hr_expense_manager'])
         cls.service = cls.env['pb.cs.plan'].with_user(manager).with_context(
-            allowed_company_ids=[cls.company.id, cls.other.id], lang='en_US', tz='UTC')
+            allowed_company_ids=(cls.company | cls.other).ids, lang='en_US', tz='UTC')
         cls.settings = cls.service.with_user(login('Settings', ['base.group_system']))
         cls.analyst = cls.service.with_user(login('Analyst', []))
         cls.plan = cls.service._admin_plan()
@@ -49,6 +54,74 @@ class TestClaimPacks(TransactionCase):
     def row(self, answer, service):
         return next(r for r in service.review_settings()['rows'] if r['id'] == answer.id)
 
+
+@tagged('post_install', '-at_install')
+class TestSingleCompanyTripCosts(ClaimCase, TransactionCase):
+    single_company = True
+
+    def setUp(self):
+        super().setUp()
+        self.costs = self.pack('ex_05')
+        service = self.env[self.costs.model]
+        # On a populated multi-company test database, isolate only the company
+        # count. All trip lines, translations, permissions and saves remain real.
+        if service._setup_shared():
+            count = patch.object(type(service), '_setup_shared', return_value=False)
+            count.start()
+            self.addCleanup(count.stop)
+        self.assertFalse(self.costs.choices(self.company)['shared'])
+        self.item = service.create(dict(name='Example road travel'))
+        service.create(dict(name='Example other cost'))
+        employee = self.env['hr.employee'].create(dict(name='Example traveller', company_id=self.company.id,
+            resource_calendar_id=self.company.resource_calendar_id.id))
+        self.trip = self.env['pb.business.trip'].with_context(tracking_disable=True).create(dict(
+            employee_id=employee.id, company_id=self.company.id, date_from='2028-03-06', date_to='2028-03-07',
+            purpose='Example visit', currency_id=self.company.currency_id.id))
+        self.lines = self.env['pb.business.trip.line'].create([
+            dict(trip_id=self.trip.id, category_id=self.item.id, amount=10) for i in range(2)])
+        self.mail = self.env['mail.mail'].sudo().search([]).ids
+
+    def save_cost(self, answer):
+        review = self.row(answer, self.service)
+        self.assertFalse(review['blocked'], review)
+        self.assertTrue(self.row(answer, self.analyst)['read_only'])
+        self.assertTrue(self.row(answer, self.settings)['blocked'].startswith('Ask '))
+        tick, = review['confirmations']
+        self.assertIn('1', tick['message'])
+        self.assertTrue(self.change(answer, omit=tick['code'])['save_failed'])
+        self.assertTrue(self.change(answer)['can_undo'])
+
+    def test_rename_and_undo_every_language(self):
+        for lang, name in [('vi_VN', 'Đi đường bộ'), ('id_ID', 'Perjalanan darat')]:
+            self.env['res.lang']._activate_lang(lang)
+            self.item.update_field_translations('name', {lang: name})
+        before = self.item._setup_names()
+        answer = self.confirm(self.costs, dict(rows=[dict(id=self.item.id, name='Example taxi')]))
+        self.save_cost(answer)
+        self.assertEqual(self.item._setup_names(), dict.fromkeys(before, 'Example taxi'))
+        self.item.update_field_translations('name', {'vi_VN': 'Xe khác'})
+        self.assertFalse(self.row(answer, self.service)['can_undo'])
+        self.assertFalse(self.plan._pack_client_view(self.costs.question.sudo(), answer)['saved'])
+        self.item.update_field_translations('name', {'vi_VN': 'Example taxi'})
+        self.assertEqual(self.change(answer, 'undo')['kind'], 'draft')
+        self.assertEqual(self.item._setup_names(), before)
+        self.assertEqual(self.mail, self.env['mail.mail'].sudo().search([]).ids)
+
+    def test_switch_off_protects_drafts_then_undo(self):
+        answer = self.confirm(self.costs, dict(rows=[dict(id=self.item.id, name=self.item.name, active=False)]))
+        self.assertIn('draft trips', self.row(answer, self.service)['blocked'])
+        self.assertTrue(self.item.active)
+        self.trip.with_context(tracking_disable=True)._chain_state_write('submitted')
+        self.save_cost(answer)
+        self.assertFalse(self.item.active)
+        self.assertEqual(self.lines.mapped('category_id'), self.item)
+        self.assertEqual(self.change(answer, 'undo')['kind'], 'draft')
+        self.assertTrue(self.item.active)
+        self.assertEqual(self.mail, self.env['mail.mail'].sudo().search([]).ids)
+
+
+@tagged('post_install', '-at_install')
+class TestClaimPacks(ClaimCase, TransactionCase):
     def exercise(self, pack, raw, ticks, change_after):
         company = self.company
         value = pack.clean(raw)
@@ -171,6 +244,76 @@ class TestClaimPacks(TransactionCase):
         return self.env['product.product'].with_company(self.company).create(dict(
             name='Example supplies', can_be_expensed=True, standard_price=0, company_id=self.company.id))
 
+    def test_money_grammar_and_precision(self):
+        # The browser receives these rules from the controller. Check that the
+        # isolated browser tests use exactly the same fixture.
+        js = (Path(__file__).parents[1] / 'static/tests/review.test.js').read_text()
+        self.assertEqual(json.loads(js.split('const moneyRules = ', 1)[1].split(';', 1)[0]), AMOUNT_RULES)
+        for code in ('VND', 'IDR', 'SGD', 'USD'):
+            digits = money_digits(self.env.ref('base.' + code))
+            with self.subTest(currency=code):
+                self.assertEqual(digits, 0 if code in ('VND', 'IDR') else 2)
+                for text in ('500000', '500 000', '500\u00a0000', '500\u202f000', 500000.0):
+                    self.assertEqual(parse_money(self.service.env, text, digits), 500000)
+                self.assertEqual(parse_money(self.service.env, 500.0, digits), 500)
+                self.assertEqual(parse_money(self.service.env, 0, digits), 0)
+                with self.assertRaises(UserError):
+                    parse_money(self.service.env, '0', digits, positive=True)
+                for bad in ('-1', -1, True, '1e6', '1 00', '1.20.000', '1234567890123', 10**12, float('inf')):
+                    with self.assertRaises(UserError):
+                        parse_money(self.service.env, bad, digits)
+                for text, expected in [('1.000', 1000), ('500.000', 500000), ('500,000', 500000)]:
+                    if digits:
+                        with self.assertRaisesRegex(UserError, 'Type 1000 or 1000.00'):
+                            parse_money(self.service.env, text, digits)
+                    else:
+                        self.assertEqual(parse_money(self.service.env, text, digits), expected)
+                for text, expected in [('500.5', 500.5), ('500,5', 500.5), ('1.000,25', 1000.25),
+                                       ('1,000.25', 1000.25), ('1000.00', 1000), (500.5, 500.5)]:
+                    if digits:
+                        self.assertEqual(parse_money(self.service.env, text, digits), expected)
+                    else:
+                        with self.assertRaises(UserError):
+                            parse_money(self.service.env, text, digits)
+                for bad in ('0.0001', '1,000.123', 1.234):
+                    with self.assertRaises(UserError):
+                        parse_money(self.service.env, bad, digits)
+
+    def test_visible_amount_and_reopening(self):
+        pack = self.pack('ex_02')
+        kind = self.kind()
+        for code in ('VND', 'IDR', 'SGD', 'USD'):
+            currency = self.env.ref('base.' + code)
+            currency.active = True
+            self.company.currency_id = currency
+            row = dict(kind=kind.id, year=2028, currency=code, amount='500.000')
+            if code in ('USD', 'SGD'):
+                with self.assertRaisesRegex(UserError, 'Type 1000') as caught:
+                    pack.clean(dict(rows=[row]))
+                self.assertEqual(caught.exception.time_box['field'], 'amount')
+                row['amount'] = '500,000.00'
+            value = pack.clean(dict(rows=[row]))
+            self.assertEqual(pack.lines(value, self.company)[0][1], code + ' 500,000')
+            self.assertEqual(pack.clean(pack.draft(value)), value)
+
+    def test_expense_choices_use_page_language(self):
+        limits, costs = self.pack('ex_02'), self.pack('ex_05')
+        kind = self.kind()
+        item = self.env[costs.model].create(dict(name='Example local travel'))
+        for lang, label in [('vi_VN', 'Đi lại'), ('id_ID', 'Perjalanan')]:
+            self.env['res.lang']._activate_lang(lang)
+            kind.product_tmpl_id.update_field_translations('name', {lang: label})
+            item.update_field_translations('name', {lang: label})
+            local = limits.question.with_context(lang=lang)._pack()
+            self.assertEqual(local.choices(self.company)['kinds'][kind.id], label)
+            raw = dict(kind=kind.id, year=2028, currency=self.company.currency_id.name, amount=500, name=label)
+            canonical = local.clean(dict(rows=[raw]))
+            self.assertEqual(limits.clean(canonical), canonical)
+            translated = costs.question.with_context(lang=lang)._pack()
+            choice = next(r for r in translated.choices(self.company)['items'] if r['id'] == item.id)
+            self.assertEqual(choice['name'], label)
+            self.assertEqual(translated.clean(dict(rows=[choice]))['rows'][0]['name'], item.name)
+
     def test_year_limits(self):
         pack = self.pack('ex_02')
         kind = self.kind()
@@ -190,6 +333,37 @@ class TestClaimPacks(TransactionCase):
         self.assertEqual(limit.note, 'Keep this note')
         self.assertTrue(limit.active)
         self.assertFalse(self.env[pack.model].search_count([('company_id', '=', self.other.id)]))
+
+    def test_limit_tick_and_undo_after_submission(self):
+        pack, kind = self.pack('ex_02'), self.kind()
+        company = self.company
+        employee = self.env['hr.employee'].with_company(company).create(dict(
+            name='Example worker', company_id=company.id, resource_calendar_id=company.resource_calendar_id.id))
+
+        def submit():
+            claim = self.env['pb.expense.claim'].with_company(company).with_context(tracking_disable=True).create(
+                dict(employee_id=employee.id, company_id=company.id))
+            self.env['hr.expense'].with_company(company).with_context(tracking_disable=True).create(dict(
+                name='Example supplies', company_id=company.id, currency_id=company.currency_id.id, date='2028-01-05',
+                employee_id=employee.id, product_id=kind.id, total_amount_currency=250, pb_claim_id=claim.id))
+            claim._chain_engine_write('submitted')
+            return claim
+
+        submit()
+        raw = dict(rows=[dict(kind=kind.id, year=2028, currency=company.currency_id.name, amount='100')])
+        answer = self.confirm(pack, raw)
+        row = self.row(answer, self.service)
+        self.assertEqual([t['code'] for t in row['confirmations']], ['limits', 'above0-1'])
+        self.assertTrue(self.change(answer, omit='above0-1')['save_failed'])
+        self.assertTrue(self.change(answer)['can_undo'])
+        submit()
+        review = self.row(answer, self.service)
+        self.assertFalse(review['can_undo'])
+        self.assertIn('One claim', review['undo_blocked'])
+        with self.assertRaisesRegex(UserError, 'One claim'):
+            self.change(answer, 'undo')
+        value = pack.clean(raw)
+        self.assertEqual(pack.current(company, value), value)
 
     def test_currency_changes_and_personal_limits(self):
         pack = self.pack('ex_02')

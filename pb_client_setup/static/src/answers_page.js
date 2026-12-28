@@ -10,8 +10,49 @@ export function approvalChoice(value, options) {
     return mode;
 }
 
+// Preview with the server's grammar. Keep the typed string intact for validation on save.
+export function moneyPreview(raw, spec, messages, language, positive = false) {
+    const {rules, invalid, ambiguous} = messages;
+    const {digits, unit} = spec;
+    const text = String(raw ?? "").trim().replace(/[\u00a0\u202f]/g, " ");
+    const error = message => ({error: message, text: message});
+    if (!text || text.length > 64) return error(invalid);
+    if (typeof raw === "number" && (!Number.isFinite(raw) || raw < 0 ||
+        (text.split(".")[1] || "").length > digits)) return error(invalid);
+    const matches = pattern => new RegExp("^(?:" + pattern + ")$").exec(text);
+    if (digits === 2 && matches(rules.ambiguous)) return error(ambiguous);
+    for (const pattern of rules[digits ? "decimal" : "whole"]) {
+        const match = matches(pattern);
+        if (!match) continue;
+        const whole = match[1].replace(/[^0-9]/g, "");
+        const fraction = match[2] || "";
+        if (fraction.length > digits || whole.length + fraction.length > rules.maxDigits) return error(invalid);
+        const value = Number(whole + "." + fraction);
+        if (positive && !value) return error(messages.positive);
+        const format = new Intl.NumberFormat(language?.replace("_", "-") || undefined, {maximumFractionDigits: digits});
+        return {value, text: unit + " " + format.format(value)};
+    }
+    return error(invalid);
+}
+
+function moneyHint(input) {
+    input.inputMode = "decimal";
+    const hint = document.createElement("strong");
+    hint.className = "cs-time-amount cs-money-preview";
+    hint.setAttribute("aria-live", "polite");
+    input.after(hint);
+    return hint;
+}
+
+function showMoney(input, hint, spec, messages, positive = false) {
+    const preview = moneyPreview(input.value, spec, messages, document.documentElement.lang, positive);
+    hint.textContent = input.value ? preview.text : "";
+    input.setAttribute("aria-invalid", String(Boolean(input.value && preview.error)));
+    return preview.value;
+}
+
 export function limitHelp(template, raw, spec, language) {
-    if (!raw || !spec || !Number.isFinite(Number(raw)) || Number(raw) < 0) return "";
+    if (raw === "" || raw == null || !spec || !Number.isFinite(Number(raw)) || Number(raw) < 0) return "";
     const value = Number(raw);
     if (spec.type === "int" && !Number.isInteger(value)) return "";
     const digits = (String(value).split(".")[1] || "").length;
@@ -350,12 +391,8 @@ export function timeControl(target, step, initial, labels, markControl) {
                     const kind = field(card, row, "kind", headings[0], c.kinds, {column: true, id: true});
                     const year = field(card, row, "year", headings[1], "number",
                         {column: true, min: 2000, max: 2100, step: 1});
-                    const amount = field(card, row, "amount", headings[2], "number",
-                        {column: true, min: 0, step: 10 ** -c.digits});
-                    const hint = element("small", undefined, "cs-time-amount");
-                    amount.after(hint);
-                    const format = new Intl.NumberFormat(document.documentElement.lang.replace("_", "-") || undefined,
-                        {maximumFractionDigits: c.digits});
+                    const amount = field(card, row, "amount", headings[2], "text", {column: true});
+                    const hint = moneyHint(amount);
                     function refresh() {
                         for (const option of kind.options) {
                             if (option.value in c.kinds) option.disabled = c.limits.some(item =>
@@ -363,8 +400,8 @@ export function timeControl(target, step, initial, labels, markControl) {
                         }
                         const blocked = kind.selectedOptions[0]?.disabled || row.currency !== c.currency;
                         amount.disabled = Boolean(blocked);
-                        hint.textContent = blocked ? c.fixed : amount.value === "" ? "" :
-                            row.currency + " " + format.format(amount.valueAsNumber);
+                        if (blocked) hint.textContent = c.fixed;
+                        else showMoney(amount, hint, {unit: c.currency, digits: c.digits}, labels.money);
                     }
                     if (row.currency !== c.currency) {
                         // Never relabel or convert a draft when the company currency changed.
@@ -378,13 +415,15 @@ export function timeControl(target, step, initial, labels, markControl) {
                         });
                         amount.value = "";
                         if (row.amount !== "" && row.amount != null && Number.isFinite(Number(row.amount))) {
-                            reset.textContent = row.currency + " " + format.format(row.amount) + " · " + c.reenter;
+                            reset.textContent = row.currency + " " + new Intl.NumberFormat(
+                                document.documentElement.lang.replace("_", "-") || undefined,
+                                {maximumFractionDigits: 12}).format(row.amount) + " · " + c.reenter;
                         }
                         hint.after(reset);
                     }
-                    kind.addEventListener("input", () => { row.name = c.kinds[row.kind]; refresh(); });
+                    kind.addEventListener("input", () => { row.name = c.sources?.[row.kind] ?? c.kinds[row.kind]; refresh(); });
                     year.addEventListener("input", refresh);
-                    amount.addEventListener("input", () => { row.amount = amount.value; refresh(); });
+                    amount.addEventListener("input", refresh);
                     refresh();
                 } else {
                     const first = element("div", undefined, "cs-time-columns");
@@ -392,12 +431,14 @@ export function timeControl(target, step, initial, labels, markControl) {
                     const source = !c.shared && c.items.length && field(first, row, "id", c.choose, costs,
                         {id: true, blank: c.add});
                     const name = field(first, row, "name", headings[0], "text");
+                    if (row.id && row.name === c.sources?.[row.id]) name.value = costs[row.id];
                     const order = field(card, row, "sequence", headings[1], "number", {column: true, min: 0, step: 1});
                     const active = field(card, row, "active", headings[2], "checkbox", {column: true});
                     active.disabled = !row.id;
                     if (source) source.addEventListener("input", () => {
                         Object.assign(row, c.items.find(item => item.id === row.id) || {...blank(), name: ""});
                         name.value = row.name;
+                        if (row.id && c.sources) row.name = c.sources[row.id];
                         order.value = row.sequence;
                         active.checked = row.active;
                         active.disabled = !row.id;
@@ -875,13 +916,9 @@ export function timeControl(target, step, initial, labels, markControl) {
         } else if (control === "schedule_budget") {
             department(cells, row);
             field(cells, row, "week_start", labels.weekStart, "date");
-            const amount = field(cells, row, "amount", budget, "number",
-                {min: 0, step: 10 ** -c.decimals});
-            const formatted = element("small", "", "cs-time-amount");
-            amount.after(formatted);
-            const format = new Intl.NumberFormat(document.documentElement.lang.replace("_", "-") || undefined,
-                {maximumFractionDigits: c.decimals});
-            const show = () => { formatted.textContent = amount.value ? c.currency + " " + format.format(amount.valueAsNumber) : ""; };
+            const amount = field(cells, row, "amount", budget, "text");
+            const hint = moneyHint(amount);
+            const show = () => showMoney(amount, hint, {unit: c.currency, digits: c.decimals}, labels.money);
             amount.addEventListener("input", show);
             show();
         } else {
@@ -1513,8 +1550,14 @@ export function timeControl(target, step, initial, labels, markControl) {
                 if (line.options.money && new Set(steps.filter(valid).map(key)).size < 2) return labels.second;
                 if (!steps.length || !steps.every(valid)) return labels.pickStep;
                 const allSteps = limit ? [...steps, limit.step] : steps;
-                if (limit && (!valid(limit.step) || !line.options.facts[limit.fact] || limit.value == null ||
-                    limit.value >= 1e15 || limit.value < 0 || (line.options.facts[limit.fact].type === "int" && !Number.isInteger(limit.value)))) return labels.checkLimit;
+                if (limit) {
+                    const spec = line.options.facts[limit.fact];
+                    if (!valid(limit.step) || !spec || limit.value == null) return labels.checkLimit;
+                    const preview = spec.currency && moneyPreview(limit.value, spec, labels.money, document.documentElement.lang);
+                    if (preview?.error) return preview.error;
+                    const value = preview?.value ?? limit.value;
+                    if (value >= 1e15 || value < 0 || (spec.type === "int" && !Number.isInteger(value))) return labels.checkLimit;
+                }
                 if (allSteps.some((s, i) => i && key(s) === key(allSteps[i - 1]))) return labels.different;
                 return "";
             }
@@ -1632,27 +1675,40 @@ export function timeControl(target, step, initial, labels, markControl) {
                         body.append(labelField(labels.addLimit, enable));
                         if (limit) {
                             const fact = select(facts, limit.fact);
-                            const number = input({type: "number", min: 0}, limit.value);
+                            const number = input({type: "text"}, limit.value);
                             number.dataset.approvalField = "limit";
                             const unit = element("span");
                             const help = element("small");
+                            const pair = element("div", undefined, "cs-route-pair");
+                            pair.append(labelField(labels.over, number), unit);
+                            const hint = moneyHint(number);
                             function setUnit() {
                                 const spec = facts[limit.fact];
                                 unit.textContent = spec?.unit || "";
-                                help.textContent = limitHelp(labels.more, number.value, spec, document.documentElement.lang);
-                                help.hidden = !help.textContent;
+                                hint.hidden = !spec?.currency;
+                                number.type = spec?.currency ? "text" : "number";
+                                number.min = "0";
                                 number.step = spec?.type === "int" ? "1" : "any";
+                                const value = spec?.currency ? showMoney(number, hint, spec, labels.money) : number.value;
+                                help.textContent = limitHelp(labels.more, value, spec, document.documentElement.lang.replace("_", "-"));
+                                help.hidden = !help.textContent;
                                 if (spec?.currency) limit.currency = spec.unit;
                                 else delete limit.currency;
                             }
                             setUnit();
-                            fact.addEventListener("input", () => { limit.fact = fact.value; setUnit(); });
-                            number.addEventListener("input", () => {
-                                limit.value = number.value === "" ? null : Number(number.value);
+                            fact.addEventListener("input", () => {
+                                if (facts[limit.fact]?.unit !== facts[fact.value]?.unit) {
+                                    number.value = "";
+                                    limit.value = null;
+                                    number.removeAttribute("aria-invalid");
+                                }
+                                limit.fact = fact.value;
                                 setUnit();
                             });
-                            const pair = element("div", undefined, "cs-route-pair");
-                            pair.append(labelField(labels.over, number), unit);
+                            number.addEventListener("input", () => {
+                                limit.value = number.value === "" ? null : facts[limit.fact]?.currency ? number.value : Number(number.value);
+                                setUnit();
+                            });
                             body.append(labelField(labels.measure, picker(fact)), pair, help,
                                 stepField(line, limit.step, labels.extra, "extra"));
                         }
@@ -1676,7 +1732,7 @@ export function timeControl(target, step, initial, labels, markControl) {
                     if (!reason && limit) {
                         const spec = options.facts[limit.fact];
                         if (!spec || spec.unit !== line.options.facts[limit.fact].unit ||
-                            (spec.type === "int" && !Number.isInteger(limit.value))) reason = labels.noLimit;
+                            (!spec.currency && spec.type === "int" && !Number.isInteger(limit.value))) reason = labels.noLimit;
                     }
                     if (!reason) reason = problem({...target, value: line.value, names: line.names});
                     if (reason) skipped.push(target.name + " — " + reason);
@@ -2598,6 +2654,20 @@ export function timeControl(target, step, initial, labels, markControl) {
     function stepFields(row) {
         const kind = row.querySelector('[data-key="kind"]')?.value;
         if (!kind) return;
+        const amount = row.querySelector("[data-money]");
+        if (kind === "amount" && amount && !row.querySelector(".cs-money-preview")) {
+            const spec = JSON.parse(amount.dataset.money);
+            const hint = moneyHint(amount);
+            const currency = row.querySelector('[data-key="currency"]');
+            if (!currency.value) currency.value = spec.unit;
+            const update = () => {
+                if (currency.value.trim().toUpperCase() === spec.unit) showMoney(amount, hint, spec, spec, true);
+                else hint.textContent = "";
+            };
+            amount.addEventListener("input", update);
+            currency.addEventListener("input", update);
+            update();
+        }
         for (const el of row.querySelectorAll("[data-step-name]")) el.hidden = kind !== "role" && kind !== "person";
         for (const el of row.querySelectorAll("[data-step-amount]")) el.hidden = kind !== "amount";
     }

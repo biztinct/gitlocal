@@ -11,7 +11,7 @@
       <t t-elif="current.shape == 'path'">
         <span class="cs-step-then">then</span><b data-step-label="" t-out="dict(steps).get(row.get('kind'), '')"/><input type="hidden" data-key="kind" t-att-value="row.get('kind', '')"/>
         <label data-step-name="">Name <input data-key="name" t-att-value="row.get('name','')"/></label>
-        <label data-step-amount="">Amount <input data-key="amount" type="number" min="0" step="any" t-att-value="row.get('amount','')"/></label>
+        <label data-step-amount="">Amount <input data-key="amount" type="text" inputmode="decimal" t-att-data-money="amount_spec" t-att-value="row.get('amount','')"/></label>
         <label data-step-amount="">Currency <input data-key="currency" t-att-value="row.get('currency','')"/></label>
       </t>
       <t t-else=""><label t-foreach="columns" t-as="col"><span t-out="col['label']"/>

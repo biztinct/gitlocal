@@ -153,6 +153,25 @@ class PbTripExpenseCategory(models.Model):
             [('id', '!=', self.env.company.id)], limit=1))
 
     @api.model
+    def _setup_usage(self, category_id):
+        # Count distinct trips, even with several receipts for the same cost.
+        self.check_access('write')
+        trips = self.env['pb.business.trip.line'].sudo().search([
+            ('category_id', '=', category_id), ('trip_id.company_id', '=', self.env.company.id)
+        ]).mapped('trip_id')
+        return len(trips), len(trips.filtered(lambda trip: trip.state == 'draft'))
+
+    @api.model
+    def _setup_switch_issue(self, category_id, name):
+        if self._setup_usage(category_id)[1]:
+            return _('Keep “%s” switched on while draft trips use it.', name)
+        return False
+
+    def _setup_names(self):
+        return {code: self.with_context(lang=code).name
+                for code in sorted({'en_US', *dict(self.env['res.lang'].get_installed())})}
+
+    @api.model
     def _setup_state(self, row):
         items = self.with_context(active_test=False, lang='en_US').search([])
         name = row.get('name')
@@ -166,6 +185,7 @@ class PbTripExpenseCategory(models.Model):
         if row['id'] and not item:
             raise ValidationError(_('Check the trip cost named “%s” again.', name))
         return dict(id=item.id or False, name=item.name if item else name,
+                    names=item._setup_names() if item else {},
                     active=bool(item and item.active), sequence=item.sequence if item else 10)
 
     @api.model
@@ -189,9 +209,19 @@ class PbTripExpenseCategory(models.Model):
             raise ValidationError(_('Every company here uses this list. Only add new trip costs.'))
         if not row['id'] and not undo and before['active']:
             raise ValidationError(_('The trip cost name “%s” is already in use.', row['name']))
+        if changes.get('active') is False:
+            issue = self._setup_switch_issue(item.id, before['name'])
+            if issue:
+                raise ValidationError(issue)
         if changes.get('active') is False and not self.search_count([
                 ('active', '=', True), ('id', '!=', item.id)], limit=1):
             raise ValidationError(_('Keep at least one trip cost switched on.'))
+        if 'name' in changes:
+            name = changes.pop('name')
+            names = row['names'] if undo else dict.fromkeys(before['names'], name)
+            item.update_field_translations('name', names)
+            if item._setup_names() != names:
+                raise ValidationError(_('Check the trip cost named “%s” again.', name))
         if changes:
             item.write(changes)
         return item.id

@@ -9,6 +9,7 @@ from odoo.tools.misc import get_lang
 
 from . import approval_words
 from .approval_page import short_name
+from .money import money_digits, parse_money
 from .packs import Pack, QuotedNumbers, _integer, _keys, _step, _text
 from .approval_currency import MONEY_FACTS, money_unit
 from .setting_adapters import Approval, approval_box, approval_name, approval_person, approval_staff, support_account
@@ -72,6 +73,12 @@ def _fact_options(env, capabilities, company, process_key):
         units.update(dict.fromkeys(keys.split(), unit))
     available = {key: dict(label=spec['label'], unit=units[key], type=spec['type'])
                  for key, spec in specs.items() if key in units}
+    money = MONEY_FACTS.intersection(available)
+    if money:
+        currency = env['res.currency'].sudo().with_context(active_test=False).search(
+            [('name', '=', available[next(iter(money))]['unit'])], limit=1)
+        for key in money:
+            available[key]['digits'] = money_digits(currency)
     return available, warning
 
 
@@ -353,6 +360,9 @@ class ApprovalRoute(Pack):
             raise UserError(options['currency_warning'])
         if not isinstance(fact, str) or fact not in options['facts']:
             raise UserError(_('Can you choose a limit this request can use, or leave it out?'))
+        if fact in MONEY_FACTS:
+            with approval_box(self.env, short_name(self.question), _('More than'), 'limit', route=self.question.id):
+                value = parse_money(self.env, value, options['facts'][fact]['digits'])
         if (type(value) not in (int, float) or not 0 <= value < 10**15 or not isfinite(value)
                 or (options['facts'][fact]['type'] == 'int' and int(value) != value)):
             with approval_box(self.env, short_name(self.question), _('More than'), 'limit', route=self.question.id):
@@ -386,11 +396,7 @@ class ApprovalRoute(Pack):
                         or not row.get('currency')
                         or row['currency'] != money_unit(self.env, self.env.company, self.question.process_key)):
                     raise UserError(_('Check the answer and try again.'))
-                try:
-                    amount = float(row.get('amount'))
-                except (ValueError, TypeError, OverflowError):
-                    raise UserError(_('What number must the request be more than?')) from None
-                result['limit'] = dict(fact='amount', value=amount, step=steps.pop())
+                result['limit'] = dict(fact='amount', value=row.get('amount'), step=steps.pop())
                 continue
             if 'limit' in result:
                 raise UserError(_('Check the answer and try again.'))

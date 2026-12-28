@@ -347,7 +347,7 @@ class TestBusinessTrip(TransactionCase):
             service.with_user(self.random_user)._setup_save(row, before)
         ident = service._setup_save(row, before)
         saved = service._setup_state(row)
-        self.assertEqual(saved, dict(row, id=ident))
+        self.assertEqual(saved, dict(row, id=ident, names=service.browse(ident)._setup_names()))
         with self.assertRaises(ValidationError):
             service._setup_save(row, before)
         other = service.create(dict(name='Example airport bus'))

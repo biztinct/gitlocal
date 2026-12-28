@@ -182,7 +182,7 @@ class PbExpenseAllowance(models.Model):
         company = self.env.company
         # Match the employee claim form, including the company-specific cost.
         kinds = self.env['product.product'].sudo().with_company(company).with_context(
-            active_test=True, lang='en_US').search([
+            active_test=True).search([
                 ('can_be_expensed', '=', True), ('company_id', 'in', [False, company.id])],
                 order='name, id')
         return kinds.filtered(lambda kind: not kind.standard_price)
@@ -190,7 +190,7 @@ class PbExpenseAllowance(models.Model):
     @api.model
     def _setup_state(self, row):
         company = self.env.company
-        kind = self._setup_kinds().filtered(lambda product: product.id == row['kind'])
+        kind = self._setup_kinds().with_context(lang='en_US').filtered(lambda product: product.id == row['kind'])
         if not kind or kind.name != row['name']:
             raise ValidationError(_('Choose a current kind of expense.'))
         if type(row['year']) is not int or not 2000 <= row['year'] <= 2100:
@@ -220,7 +220,7 @@ class PbExpenseAllowance(models.Model):
             raise ValidationError(_('Check %(kind)s for %(year)s in Yearly claim limits.',
                                     kind=row['name'], year=row['year']))
         amount = row['amount']
-        if (type(amount) not in (float, int) or not 0 <= amount < 10**13
+        if (type(amount) not in (float, int) or not 0 <= amount < 10**12
                 or not math.isfinite(amount) or currency.round(amount) != amount):
             raise ValidationError(_('Check the amount in %(currency)s for %(kind)s in %(year)s.',
                                     currency=currency.name, kind=row['name'], year=row['year']))
@@ -233,27 +233,54 @@ class PbExpenseAllowance(models.Model):
         return before['id']
 
     @api.model
-    def _setup_undo(self, before, saved):
+    def _setup_undo(self, before, saved, *, baseline=None):
+        issue = self._setup_undo_issue(saved, baseline)
+        if issue:
+            raise ValidationError(issue)
         if before['id'] and before['id'] != saved['id']:
             raise ValidationError(_('Check %(kind)s for %(year)s in Yearly claim limits.',
                                     kind=saved['name'], year=saved['year']))
         return self._setup_save(before if before['id'] else saved, saved, active=before['active'])
 
     @api.model
-    def _setup_over_count(self, row):
-        """Count only people governed by this company limit. No names leave here."""
+    def _setup_domain(self, row, *, include_history=False):
         self.check_access('write')
         company = self.env.company
         year = row['year']
         individual = self.search([
             ('company_id', '=', company.id), ('year', '=', year), ('product_id', '=', row['kind']),
             ('employee_id', '!=', False)]).mapped('employee_id').ids
-        totals = self.env['hr.expense'].sudo()._read_group([
+        states = [('pb_claim_id.state', 'in', USED_STATES + WAITING_STATES)]
+        if include_history:
+            # A withdrawn or returned claim can still have been submitted
+            # against this limit. Do not count it towards the running total.
+            states = ['|', ('pb_claim_id.submitted_on', '!=', False), *states]
+        return [
             ('company_id', '=', company.id), ('employee_id.company_id', '=', company.id),
             ('employee_id', 'not in', individual), ('product_id', '=', row['kind']),
             ('currency_id', '=', company.currency_id.id), ('pb_claim_id.company_id', '=', company.id),
             ('date', '>=', '%s-01-01' % year), ('date', '<=', '%s-12-31' % year),
-            ('pb_claim_id.state', 'in', USED_STATES + WAITING_STATES)],
-            ['employee_id'], ['total_amount_currency:sum'])
+            *states]
+
+    @api.model
+    def _setup_claims(self, row):
+        # One claim may include several receipts. Keep the baseline private.
+        claims = self.env['hr.expense'].sudo().search(self._setup_domain(row, include_history=True)).mapped('pb_claim_id')
+        return {str(claim.id): [str(claim.submitted_on), claim.state in USED_STATES] for claim in claims}
+
+    @api.model
+    def _setup_undo_issue(self, row, baseline=None):
+        prior = baseline or {}
+        count = sum(prior.get(key) != state for key, state in self._setup_claims(row).items())
+        if count == 1:
+            return _('One claim already uses this limit. Change the limit with a new answer instead.')
+        if count:
+            return _('%s claims already use this limit. Change the limit with a new answer instead.', count)
+        return False
+
+    @api.model
+    def _setup_over_count(self, row):
+        totals = self.env['hr.expense'].sudo()._read_group(
+            self._setup_domain(row), ['employee_id'], ['total_amount_currency:sum'])
         return sum(company.currency_id.compare_amounts(total, row['amount']) > 0
                    for person, total in totals)

@@ -144,6 +144,28 @@ class TestAllowance(base.ClaimsPayFixture):
         self.Allow._setup_undo(before, saved)
         self.assertEqual(self.Allow._setup_state(row), before)
 
+    def test_setup_undo_counts_new_claims_once_and_keeps_existing_approvals(self):
+        from odoo.exceptions import ValidationError
+        self.used(50)
+        row = dict(year=self.year, kind=self.meals.id, name=self.meals.name, amount=100000,
+                   currency=self.company.currency_id.name)
+        before = self.Allow._setup_state(row)
+        baseline = self.Allow._setup_claims(row)
+        self.Allow._setup_save(row, before)
+        saved = self.Allow._setup_state(row)
+        self.assertFalse(self.Allow._setup_undo_issue(saved, baseline))
+        waiting = self.claim(day=self.today, amounts=(100, 200), approve=False)
+        self.assertFalse(self.Allow._setup_undo_issue(saved, baseline))
+        waiting.expense_ids.write({'approval_state': 'submitted'})
+        waiting.sudo()._chain_engine_write('submitted')
+        with self.assertRaisesRegex(ValidationError, 'One claim'):
+            self.Allow._setup_undo(before, saved, baseline=baseline)
+        self.used(50)
+        self.used(60)
+        with self.assertRaisesRegex(ValidationError, '3 claims'):
+            self.Allow._setup_undo(before, saved, baseline=baseline)
+        self.assertEqual(self.Allow._setup_state(row), saved)
+
     def test_setup_only_counts_people_on_the_company_limit(self):
         row = dict(year=self.year, kind=self.meals.id, name=self.meals.name, amount=300,
                    currency=self.company.currency_id.name)

@@ -71,6 +71,18 @@ class TestReview(TransactionCase):
         self.assertEqual([s['who']['mode'] for s in steps], ['manager', 'skip'])
         self.assertFalse(condition_holds(steps[-1]['condition'], {'amount': 500}))
         self.assertTrue(condition_holds(steps[-1]['condition'], {'amount': 501}))
+        for code in ('VND', 'SGD'):
+            self.company.currency_id = self.env.ref('base.' + code)
+            amount = dict(kind='amount', amount='500.000', currency=code)
+            raw = dict(rows=[dict(kind='manager'), dict(kind='manager2'), amount])
+            if code == 'VND':
+                self.assertEqual(adapter._steps(raw)[-1]['condition']['value'], 500000)
+            else:
+                with self.assertRaisesRegex(UserError, 'Type 1000'):
+                    adapter._steps(raw)
+            amount['amount'] = '0'
+            with self.assertRaises(UserError):
+                adapter._steps(raw)
 
     def test_t6_published_route_walks_two_amounts(self):
         if 'pb.approval.inbox' not in self.env:

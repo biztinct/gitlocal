@@ -193,3 +193,9 @@ msgstr "Semua perusahaan di sini memakai daftar ini. Anda hanya dapat menambah b
 #: code:addons/pb_business_trip/models/pb_trip_policy.py:0
 msgid "Keep at least one trip cost switched on."
 msgstr "Biarkan setidaknya satu jenis biaya perjalanan aktif."
+
+#. module: pb_business_trip
+#. odoo-python
+#: code:addons/pb_business_trip/models/pb_trip_policy.py:0
+msgid "Keep “%s” switched on while draft trips use it."
+msgstr "Biarkan “%s” tetap aktif selama masih digunakan dalam draf perjalanan."
