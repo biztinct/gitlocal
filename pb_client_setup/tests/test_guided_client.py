@@ -54,6 +54,37 @@ class TestGuidedClient(HttpCase):
         self.edit_token = {key: view[key] for key in ('edit_id', 'edit_revision')}
         return view
 
+    def _return_and_post(self, key, value, correction, field, partial, posted):
+        self.q = self.plan.env.ref('pb_client_setup.q_' + key)
+        if self.q._pack().model not in self.env:
+            self.skipTest('The owning app is optional.')
+        self.open_question()
+        answer = self.plan.env['pb.cs.answer'].create(dict(plan_id=self.plan.id, question_id=self.q.id,
+            answered_by=self.user.id, state='answered', revision=1, value=value))
+        self.plan.env['pb.cs.requirement'].create(dict(answer_id=answer.id, revision=1,
+            reviewed=correction, accepted_correction=correction, correction_base=dict(value=value)))
+        review = self.plan.review_settings()
+        with patch.object(type(self.plan), '_send_document') as send:
+            self.plan.change_review(review['token'], 'send_back', answer.id, dict(reason='Please check.'))
+            send.assert_called_once()
+        self.reopen()
+        self.change('pack_edit', changes={field: partial})
+        self.change('pack_submit', changes={field: posted})
+        self.change('pack_confirm')
+        self.env.invalidate_all()
+        self.assertEqual(answer.value, value)
+        row = next(r for r in self.plan.review_settings()['rows'] if r['id'] == answer.id)
+        self.assertEqual((row['kind'], row['value']), ('draft', correction))
+        self.assertTrue(row['corrected'])
+
+    def test_returned_payday_after_typing_and_restoring_day(self):
+        self._return_and_post('py_02', dict(rule='fixed', day=15), dict(rule='fixed', day=20), 'day', '1', '15')
+
+    def test_returned_yes_after_a_temporary_no(self):
+        value = dict(pb_ess_portal_clock=True, pb_me_project_time_enabled=False)
+        self._return_and_post('wf_24', value, dict(value, pb_ess_portal_clock=False),
+                              'pb_ess_portal_clock', 'no', 'yes')
+
     def test_return_and_confirm_reopens_the_shift_correction(self):
         self.q = self.plan.env.ref('pb_client_setup.q_wf_01')
         if self.q._pack().model not in self.env:
@@ -74,6 +105,34 @@ class TestGuidedClient(HttpCase):
         row = next(r for r in self.plan.review_settings()['rows'] if r['id'] == answer.id)
         self.assertTrue(row['corrected'])
         self.assertEqual((row['kind'], row['value']), ('draft', corrected))
+
+    def test_returned_unreadable_correction_stays_in_history_after_confirmation(self):
+        self.q = self.plan.env.ref('pb_client_setup.q_wf_01')
+        if self.q._pack().model not in self.env:
+            self.skipTest('Workforce is optional.')
+        original = dict(name='Day', start='08:00', end='17:00', break_minutes=60)
+        correction = dict(rows=[{'name': 'Day', 'start': '08:00', 'end': '17:00', 'break': 'Varies'}])
+        answer = self.plan.env['pb.cs.answer'].create(dict(plan_id=self.plan.id, question_id=self.q.id,
+            answered_by=self.user.id, state='answered', revision=1, value=dict(rows=[original])))
+        history = self.plan.env['pb.cs.requirement'].create(dict(answer_id=answer.id, revision=1,
+            decision='accepted', reviewed=correction, accepted_correction=correction, released_reviewed=True))
+        review = self.plan.review_settings()
+        with patch.object(type(self.plan), '_send_document') as send:
+            self.plan.change_review(review['token'], 'send_back', answer.id, dict(reason='Check the break.'))
+            send.assert_called_once()
+        self.open_question()
+        self.change('pack_confirm')
+        self.env.invalidate_all()
+        review = self.plan.review_settings()
+        row = next(r for r in review['rows'] if r['id'] == answer.id)
+        self.assertEqual(row['kind'], 'draft')
+        self.assertFalse(row['blocked'] or row['corrected'])
+        self.assertIn('Varies', row['earlier_correction'])
+        saved = self.plan.change_review(review['token'], 'apply', answer.id)
+        row = next(r for r in saved['rows'] if r['id'] == answer.id)
+        self.assertEqual(row['kind'], 'updated')
+        self.assertFalse(row.get('earlier_correction'))
+        self.assertEqual(history.reviewed, correction)
 
     def test_administrator_can_return_an_unconverted_accepted_answer(self):
         from ..models.released_upgrade import convert

@@ -37,7 +37,7 @@ class Roles:
 
 
 class Record(SimpleNamespace):
-    before = accepted_correction = False
+    before = accepted_correction = correction_base = decision = False
     current_value_key = current_proposal_key = False
     released_current = released_value = released_proposal = False
     revision = 1
@@ -58,7 +58,7 @@ def registry():
     literals = {'name', 'adapter_key', 'legacy_hours', 'fields', 'columns', 'field', 'numbers'}
     for path in (ROOT / 'models').glob('*.py'):
         for node in ast.parse(path.read_text()).body:
-            if isinstance(node, ast.FunctionDef) and node.name in ('_keys', '_step', '_integer') and path.name == 'packs.py':
+            if isinstance(node, ast.FunctionDef) and node.name in ('_keys', '_step', '_integer', '_cell') and path.name in ('packs.py', 'time_packs.py'):
                 exec(compile(ast.Module([node], []), str(path), 'exec'), ns)
             if isinstance(node, ast.ClassDef):
                 nodes[node.name] = node
@@ -74,7 +74,7 @@ def registry():
         for part in node.body:
             if isinstance(part, ast.FunctionDef) and (part.name in methods or
                     (name == 'Pack' and part.name in ('__init_subclass__', 'comparison_value', 'released_correction',
-                                                      'match_equal', 'equal', 'review_payload', 'saved_payload')) or
+                                                      'match_equal', 'equal', 'read_answer', 'review_payload', 'saved_payload')) or
                     (name == 'PayClosingDay' and part.name == 'steps')):
                 if name == 'Payday' and part.name == 'clean':
                     part.body = [stmt for stmt in part.body if not isinstance(stmt, ast.ImportFrom)]
@@ -333,13 +333,76 @@ class ReleasedAnswers(unittest.TestCase):
             else:
                 self.assertEqual(decision.reviewed['rows'][0]['break_minutes'], int(minutes))
 
-    def test_revisions_keep_only_corrections_for_the_same_value(self):
+    @staticmethod
+    def answer_type():
         path = ROOT / 'models/answers.py'
         methods = [n for n in ast.walk(ast.parse(path.read_text())) if isinstance(n, ast.FunctionDef)
                    and n.name in ('_same_value', '_write_revision', '_client_note')]
         ns = dict(HISTORY, UserError=ValueError)
         exec(compile(ast.Module(methods, []), str(path), 'exec'), ns)
-        Answer = type('Answer', (Record,), {method.name: ns[method.name] for method in methods})
+        return type('Answer', (Record,), {method.name: ns[method.name] for method in methods})
+
+    def test_posted_numbers_and_switches_survive_drafts_until_confirmation(self):
+        Answer = self.answer_type()
+        packs = registry()
+        for key, original, field, partial, posted in (
+                ('payday', dict(rule='fixed', day=15), 'day', '1', '15'),
+                ('self_service_time', dict(pb_ess_portal_clock=True, pb_me_project_time_enabled=False),
+                 'pb_ess_portal_clock', 'no', 'yes')):
+            pack = packs[key]()
+            pack.env = SimpleNamespace(company=None)
+            pack.fields = tuple(original)
+            pack.choices = lambda company: (dict(rule={'fixed': 'Fixed'}) if key == 'payday'
+                                            else {k: dict(type='one', label=k) for k in original})
+            decisions = Mock()
+            correction = dict(original, **{field: 20 if key == 'payday' else False})
+            decisions.search.return_value = Record(reviewed=correction, accepted_correction=correction,
+                                                   released_reviewed=False)
+            answer = Answer(ensure_one=lambda: None, value=original, question_id=SimpleNamespace(_pack=lambda: pack),
+                            clarification='', clarification_revision=0, env={'pb.cs.requirement': decisions})
+            restored = dict(original, **{field: posted})
+            self.assertTrue(answer._same_value(restored))
+            changed = dict(original, **{field: partial})
+            for revision, value in enumerate([changed, restored, original, changed, original], 2):
+                confirming = revision >= 4
+                carried = answer._write_revision(dict(revision=revision, value=value),
+                                                  draft=not confirming, confirming=confirming)
+                self.assertEqual(carried, revision <= 4)
+                if carried:
+                    saved = decisions.create.call_args.args[0]
+                    self.assertEqual(saved['correction_base'], dict(value=original))
+                    self.assertEqual(saved['accepted_correction'], correction)
+                if revision != 6:
+                    decisions.search.return_value = Record(**decisions.create.call_args.args[0])
+                decisions.create.reset_mock()
+
+    def test_upgrade_recovers_only_a_known_original_without_crossing_a_rejection(self):
+        ns = self.upgrade_functions()
+        ns['_answer'] = Mock()
+        ns['_logger'] = Mock()
+        Answer = self.answer_type()
+        decisions, lines = Mock(), Mock()
+        lines.search.return_value = False
+        original, correction = dict(choice='read'), dict(choice='prepare')
+        answer = Answer(question_id=SimpleNamespace(_pack=lambda: None), value=original, revision=4,
+                        env={'pb.cs.requirement': decisions, 'pb.cs.line': lines})
+        prior = Record(revision=3, decision='updated', reviewed=correction, fingerprint=False)
+        ns['_recover_prior'](answer, prior, False)
+        ns['_logger'].warning.assert_called_once()
+        lines.search.return_value = Record(proposal=original)
+        prior.decision = 'rejected'
+        ns['_recover_prior'](answer, prior, False)
+        prior.decision = 'updated'
+        answer.value = dict(choice='other')
+        ns['_recover_prior'](answer, prior, False)
+        decisions.create.assert_not_called()
+        answer.value = original
+        ns['_recover_prior'](answer, prior, False)
+        decisions.create.assert_called_once_with(dict(answer_id=1, revision=4, correction_base=dict(value=original),
+            reviewed=correction, accepted_correction=correction, released_reviewed=False))
+
+    def test_revisions_keep_only_corrections_for_the_same_value(self):
+        Answer = self.answer_type()
         packs = registry()
         for key in ('payday', 'claim_payment', 'claim_over_limit', 'shifts', 'plain'):
             pack = packs[key]() if key != 'plain' else None
@@ -370,12 +433,14 @@ class ReleasedAnswers(unittest.TestCase):
             self.assertTrue(answer._write_revision(dict(revision=2, value=equivalent)), key)
             self.assertEqual(answer._client_note(), 'Keep')
             decisions.create.assert_called_once_with(dict(answer_id=1, revision=2, reviewed=correction,
-                accepted_correction=correction, released_reviewed=key == 'shifts'))
+                accepted_correction=correction, correction_base=dict(value=original), released_reviewed=key == 'shifts'))
+            previous = decisions.search.return_value = Record(**decisions.create.call_args.args[0])
             decisions.create.reset_mock()
             self.assertTrue(answer._write_revision(dict(revision=3, state='talk')), key)
+            decisions.search.return_value = Record(**decisions.create.call_args.args[0])
             decisions.create.reset_mock()
             self.assertFalse(answer._write_revision(dict(revision=4, value={'choice': 'different'})), key)
-            decisions.create.assert_not_called()
+            decisions.create.assert_called_once_with(dict(answer_id=1, revision=4))
 
     def test_file_only_decisions_convert_once(self):
         ns = self.upgrade_functions()

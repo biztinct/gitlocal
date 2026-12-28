@@ -26242,3 +26242,9 @@ msgstr "Nội dung bạn đã sửa"
 #: code:addons/pb_client_setup/models/review.py:0
 msgid "The client added a comment. Read it before you confirm."
 msgstr "Khách hàng đã thêm nhận xét. Hãy đọc trước khi xác nhận."
+
+#. module: pb_client_setup
+#. odoo-javascript
+#: code:addons/pb_client_setup/static/src/review.xml:0
+msgid "Earlier correction"
+msgstr "Nội dung đã sửa trước đây"

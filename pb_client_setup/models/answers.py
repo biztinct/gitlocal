@@ -43,36 +43,57 @@ class SetupAnswer(models.Model):
             vals = dict(vals, released_current=False, current_value_key=value_key(vals['value']))
         return super().write(vals)
 
-    def _same_value(self, value):
-        # Files, notes and the representation of a released choice are not
-        # part of the setting the client selected.
+    def _same_value(self, value, *, base=None):
+        original = self.value if base is None else base.get('value')
         pack = self.question_id._pack()
         if not pack:
-            return not answer_changed(self.value, value)
-        if not self.value or not value:
-            return not self.value and not value
+            return not answer_changed(original, value)
+        if not original or not value:
+            return not original and not value
         try:
-            return pack.equal(pack.comparison_value(value), pack.comparison_value(self.value))
+            try:
+                left, right = (pack.clean(pack.read_answer(v)) for v in (value, original))
+            except (UserError, KeyError, TypeError, ValueError, AttributeError):
+                # Archived choices may no longer pass today's validator.
+                left, right = (pack.comparison_value(v) for v in (value, original))
+            return pack.equal(left, right)
         except (UserError, KeyError, TypeError, ValueError, AttributeError):
-            # A partial draft or an unreadable old answer cannot prove a match.
             return False
 
-    def _write_revision(self, changes):
+    def _write_revision(self, changes, *, draft=False, confirming=False):
         self.ensure_one()
         if self._client_note():
             changes = dict(changes, clarification_revision=changes['revision'])
         decisions = self.env['pb.cs.requirement']
-        previous = decisions.search([('answer_id', '=', self.id), ('revision', '=', self.revision)])
-        carry = previous.accepted_correction and ('value' not in changes or self._same_value(changes['value']))
+        previous = decisions.search([('answer_id', '=', self.id), ('revision', '<=', self.revision)],
+                                    order='revision desc', limit=1)
+        # Never jump across a rejection or a later decision. A gap is safe
+        # only if we can verify what the client had originally submitted.
+        base = previous.correction_base
+        carry = previous.accepted_correction and previous.decision != 'rejected'
+        if carry and previous.revision != self.revision:
+            carry = base and self._same_value(self.value, base=base)
+        base = base or dict(value=self.value)
+        retire = carry and confirming and previous.released_reviewed
+        replaced = (carry and not draft and not retire and (confirming or 'value' in changes)
+                    and not self._same_value(changes.get('value', self.value), base=base))
         self.write(changes)
-        if carry:
-            # Start a fresh check. Never copy a prior save, its undo snapshot
-            # or its fingerprint onto a different revision.
-            decisions.create(dict(answer_id=self.id, revision=self.revision,
+        if retire or replaced:
+            # Stop later drafts from picking up a discarded correction, even
+            # if the client eventually goes back to the first value.
+            decisions.create(dict(answer_id=self.id, revision=self.revision))
+        elif carry:
+            decisions.create(dict(answer_id=self.id, revision=self.revision, correction_base=base,
                                   accepted_correction=previous.accepted_correction,
                                   reviewed=previous.reviewed or previous.accepted_correction,
                                   released_reviewed=previous.released_reviewed))
-        return bool(carry)
+        return bool(carry and not replaced)
+
+    def _awaiting_confirmation(self):
+        self.ensure_one()
+        return bool((self.sheet_revision and self.sheet_revision == self.revision)
+                    or self.env['pb.cs.line'].search_count([
+                        ('accepted_id', '=', self.id), ('accepted_revision', '=', self.revision)], limit=1))
 
     def _earlier_answer(self, reviewed=None):
         question = self.released_question_id or self.question_id
@@ -98,6 +119,9 @@ class SetupAnswer(models.Model):
         # Reading a suggestion never replaces the note typed by the client.
         source = (self.guided_input or {}).get('source_words')
         return '\n'.join(dict.fromkeys(filter(None, (self._client_note(), source))))
+
+    def _review_words(self):
+        return '\n'.join(dict.fromkeys(filter(None, (self._answer_notes(), self._choice_words()))))
 
     def _pack_request_sent(self):
         self.ensure_one()
@@ -292,7 +316,7 @@ class SetupAnswers(models.Model):
             raise UserError(self.env._('Put this question back before changing its answer.'))
         vals = {'revision': answer.revision + 1, 'answered_by': self.env.uid}
         pack = question._pack()
-        has_words = bool(answer._answer_notes())
+        has_words = bool(answer._review_words())
         if pack and action in ('save', 'confirm'):
             if answer.value and not answer.released_value and not pack.read_answer(answer.value):
                 vals['released_value'] = answer.value
@@ -333,15 +357,16 @@ class SetupAnswers(models.Model):
         if answer:
             if (not words_changed and (action == 'confirm' or (action == 'save' and not pack))
                     and not answer.released_current and answer._same_value(vals['value'])):
-                imported = (answer.sheet_revision and answer.sheet_revision == revision) or plan.env['pb.cs.line'].search_count([
-                    ('accepted_id', '=', answer.id), ('accepted_revision', '=', revision)])
-                if vals['state'] == answer.state and not imported:
+                if (vals['state'] == answer.state and not answer._awaiting_confirmation()
+                        and not plan.env['pb.cs.requirement'].search_count([
+                            ('answer_id', '=', answer.id), ('revision', '=', revision), ('released_reviewed', '=', True)])):
                     return answer
                 # A change of state counts, but the unchanged evidence still applies.
                 plan._carry_evidence(answer, vals['revision'])
-                if not answer._converted_title():
+                if not answer._converted_title() and (not pack or answer._choice_words()):
                     vals.pop('value')
-            if answer._write_revision(vals):
+            confirming = action == 'confirm' or (not pack and action == 'save')
+            if answer._write_revision(vals, draft=bool(pack and action == 'save'), confirming=confirming):
                 return answer  # An administrator must recheck the correction.
         else:
             answer = plan.env['pb.cs.answer'].create(dict(vals, plan_id=plan.id, question_id=question.id,
@@ -350,7 +375,9 @@ class SetupAnswers(models.Model):
                 and pack.name != 'site_brand' and not pack.private_current
                 and not pack.no_change(value) and not pack.blocked(plan.company_id, value)):
             if pack.equal(pack.current(plan.company_id, value), value):
-                plan._record_match(answer, plan.env['pb.cs.requirement'], pack, value)
+                current = plan.env['pb.cs.requirement'].search([
+                    ('answer_id', '=', answer.id), ('revision', '=', answer.revision)], limit=1)
+                plan._record_match(answer, current, pack, value)
         return answer
 
     def _saved_roster_answer(self, answer, pack):
@@ -380,9 +407,7 @@ class SetupAnswers(models.Model):
                 return False
         elif not self._saved_roster_answer(answer, pack) and pack.validate(value):
             return False
-        return bool(not (answer.sheet_revision and answer.sheet_revision == answer.revision)
-                    and not self.env['pb.cs.line'].search_count([
-                        ('accepted_id', '=', answer.id), ('accepted_revision', '=', answer.revision)]))
+        return not answer._awaiting_confirmation()
 
     def _pack_pending_edit(self, answer, current=True):
         edits = self.env['pb.cs.answer.edit'].sudo()
@@ -516,7 +541,7 @@ class SetupAnswers(models.Model):
                                 [('', self.env._('Not set yet'))] if not_set else [])
                 if isinstance(pack, NamedRows) and before is not None:
                     before_lines = pack.before_lines(company, scope, before)
-                already = matches and not saved and not (answer._answer_notes() or decision.accepted_correction)
+                already = matches and not saved and not (answer._review_words() or decision.accepted_correction)
                 if isinstance(pack, OptionalValues) and saved:
                     # Stored snapshots contain actual empty fields, never instructions.
                     after = decision.reviewed or expected
@@ -748,12 +773,13 @@ class SetupAnswers(models.Model):
             edit.write(changes)
             row = answer
         else:
-            if edit and not words_changed:
+            if edit and not words_changed and not plan.env['pb.cs.requirement'].search_count([
+                    ('answer_id', '=', answer.id), ('revision', '=', revision), ('released_reviewed', '=', True)]):
                 # Compare against the stored revision. Its records may now be archived.
-                previous = pack.comparison_value(answer.value or {})
+                previous_value = pack.comparison_value(answer.value or {})
                 # A matching cost may have acquired a different spelling in Settings.
                 # An untouched submission still belongs to the original revision.
-                if (pack.name == 'trip_cost_types' and value == previous) or pack.equal(pack.clean(value), previous):
+                if (pack.name == 'trip_cost_types' and value == previous_value) or answer._same_value(pack.clean(value)):
                     edit.unlink()
                     return answer
             if action == 'pack_read' or (action in ('pack_request', 'pack_words') and answer and answer.value):
@@ -762,7 +788,7 @@ class SetupAnswers(models.Model):
                 changes = dict(state='open', answered_by=self.env.uid, revision=answer.revision + 1)
                 row = answer
                 if row:
-                    row._write_revision(changes)
+                    row._write_revision(changes, draft=True)
                 else:
                     row = plan.env['pb.cs.answer'].create(dict(changes, plan_id=plan.id, question_id=question.id))
             else:

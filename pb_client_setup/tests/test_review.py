@@ -203,6 +203,43 @@ class TestReview(TransactionCase):
         self.assertFalse(row['corrected'])
         self.assertEqual(row['value'], answer.value)
 
+    def test_plain_suggestion_cannot_be_applied_until_the_client_saves(self):
+        answer = self.answer('ws_16', dict(choice='read', words=''))
+        self.plan.env['pb.cs.line'].create(dict(plan_id=self.plan.id, area_id=answer.question_id.area_id.id,
+            target_id=answer.question_id.id, author_id=self.env.uid, source='files', kind='manual',
+            statement='Read only', quote='Read only', proposal=answer.value,
+            accepted_id=answer.id, accepted_revision=answer.revision))
+        lines, skipped = self.service._review_lines(self.plan)
+        row, source, requirement, adapter = lines[0]
+        self.assertEqual(row['kind'], 'draft')
+        self.assertTrue(row['needs_confirmation'] and row['read_only'])
+        with self.assertRaisesRegex(UserError, 'confirm this answer'):
+            self.service._apply_answer(source, requirement, adapter)
+        with self.assertRaisesRegex(UserError, 'Select settings'):
+            self.change(value=[answer.id])
+        self.service._save_answer(answer.question_id.id, answer.revision, 'save', dict(choice='read'))
+        self.assertFalse(self.service.review_settings()['rows'][0].get('needs_confirmation'))
+
+    def test_rejected_correction_cannot_return_on_another_note(self):
+        answer = self.answer('ws_16', dict(choice='read', words=''))
+        self.change('accept', answer, dict(choice='prepare'))
+        self.service._save_answer(answer.question_id.id, answer.revision, 'clarify', dict(words='Morning team'))
+        self.change('reject', answer)
+        self.service._save_answer(answer.question_id.id, answer.revision, 'clarify', dict(words='Both teams'))
+        row = self.service.review_settings()['rows'][0]
+        self.assertFalse(row['corrected'])
+        self.assertEqual(row['value'], answer.value)
+
+    def test_older_correction_needs_a_matching_original(self):
+        answer = self.answer('ws_16', dict(choice='read', words=''))
+        self.change('accept', answer, dict(choice='prepare'))
+        answer.revision += 1
+        self.service._save_answer(answer.question_id.id, answer.revision, 'clarify', dict(words='Morning team'))
+        self.assertTrue(self.service.review_settings()['rows'][0]['corrected'])
+        answer.write(dict(revision=answer.revision + 1, value=dict(choice='other', words='Ask first')))
+        self.service._save_answer(answer.question_id.id, answer.revision, 'clarify', dict(words='Both teams'))
+        self.assertFalse(self.service.review_settings()['rows'][0]['corrected'])
+
     def test_only_an_actual_change_on_accept_is_a_correction(self):
         answer = self.answer('ws_16', dict(choice='read', words='Morning team'))
         for choice in ('read', 'prepare'):

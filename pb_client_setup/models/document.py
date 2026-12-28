@@ -138,11 +138,11 @@ class Document(models.Model):
             quote = answer._answer_text(rows=True) if 'choice' in value else value.get('words') or answer._answer_text(rows=True)
             if answer.file_ids:
                 quote = '\n'.join(filter(None, [quote, ', '.join(answer.file_ids.mapped('name'))]))
-            target = row['link']
-            label = target['label']
+            link = row['link']
+            label = link['label']
             url = ''
-            if not person and target.get('action') and kind in ('set', 'draft'):
-                action = self.env.ref(target['action'], raise_if_not_found=False)
+            if not person and link.get('action') and kind in ('set', 'draft'):
+                action = self.env.ref(link['action'], raise_if_not_found=False)
                 if action:
                     url = '/bizapp/' + (action.sudo().path or 'action-%s' % action.id)
             note = self.env._('Draft in: %(place)s', place=label) if kind == 'draft' else self.env._('Setting: %(place)s', place=label)

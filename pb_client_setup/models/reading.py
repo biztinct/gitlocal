@@ -521,22 +521,22 @@ class ReadService(models.Model):
         groups = defaultdict(list)
         for proposal in proposals:
             source = proposal['source']
-            target = proposal.get('target')
+            target_key = proposal.get('target')
             topic = proposal['topic']
-            if not isinstance(target, str) or target not in targets:
-                target = ''
+            if not isinstance(target_key, str) or target_key not in targets:
+                target_key = ''
             if proposal['kind'] == 'todo':
                 # A new request must not be merged into a supported setting.
-                target = ''
+                target_key = ''
                 topic = 'todo-' + topic
-            if target and target not in ('WF-07', 'WF-01'):
-                topic = target
+            if target_key and target_key not in ('WF-07', 'WF-01'):
+                topic = target_key
             if current:
                 topic = 'words-%s-%s' % (current.id, topic)
             matches = previous_topics.get((source, proposal['quote']))
             if topic not in old and matches and len(matches) == 1 and (old[next(iter(matches))].kind == 'todo') == (proposal['kind'] == 'todo'):
                 topic = next(iter(matches))
-            groups[topic].append((proposal, target, source))
+            groups[topic].append((proposal, target_key, source))
         result = library
         for topic, entries in groups.items():
             prior = old.get(topic)
@@ -546,7 +546,7 @@ class ReadService(models.Model):
                 continue
             refs = []
             different = set()
-            for proposal, target, key in entries:
+            for proposal, _target_key, key in entries:
                 ref = {'key': key, 'quote': proposal['quote'], 'kind': evidence[key]['kind'],
                        'revision': evidence[key]['revision']}
                 if ref not in refs:
@@ -583,21 +583,21 @@ class ReadService(models.Model):
                         kind = 'ask'
                     else:
                         payload = pack.from_answer(raw) if pack else target._clean_answer(raw)
-                    values = [v for row in payload.get('rows', []) for v in row.values()]
+                    cells = [v for row in payload.get('rows', []) for v in row.values()]
                     if pack:
-                        values = [json.dumps(payload, ensure_ascii=False)]
+                        cells = [json.dumps(payload, ensure_ascii=False)]
                     if payload.get('choice'):
-                        values.append(next((c['label'] for c in target._choices()
+                        cells.append(next((c['label'] for c in target._choices()
                                             if c['key'] == payload['choice']), ''))
                         payload['words'] = ''
                     if pack:
-                        missing = payload and not pack.supported(raw, first['quote'])
+                        missing = bool(payload) and not pack.supported(raw, first['quote'])
                     else:
                         numbers = {int(n) for n in re.findall(r'[0-9]{1,18}', excerpts)}
-                        missing = any(int(n) not in numbers for value in values
+                        missing = any(int(n) not in numbers for value in cells
                                       for n in re.findall(r'[0-9]{1,18}', value))
                     if payload.get('choice') == 'other' or missing or any(
-                            re.search(r'odoo|[<>]|[\x00-\x08\x0b-\x1f]', v, re.I) for v in values):
+                            re.search(r'odoo|[<>]|[\x00-\x08\x0b-\x1f]', v, re.I) for v in cells):
                         payload = {}
                 except (UserError, ValueError, KeyError, TypeError):
                     payload = {}
@@ -715,6 +715,8 @@ class ReadService(models.Model):
                 raise UserError(self.env._('Check this requirement in the form.'))
         else:
             value = q._clean_answer(entry.proposal)
+        if pack and answer and self._pack_confirmed(answer, pack):
+            raise UserError(self.env._('Check the existing answer in the form first.'))
         unchanged = answer.value and answer._same_value(value)
         if answer.value and not unchanged:
             if not pack and (q.editor == 'late' or q.shape == 'path'):
@@ -732,8 +734,9 @@ class ReadService(models.Model):
             added = pack.added_bands(entry.released_proposal or entry.proposal or {}, value)
             # A reading is only a draft. Keep the client's words, but never
             # let the old suggestion override the one they just accepted.
-            words = (answer.guided_input or {}).get('source_words')
-            values['guided_input'] = dict(source_words=words) if words else {}
+            guided = answer.guided_input or {}
+            values['guided_input'] = {key: guided[key] for key in ('source_words', 'draft_words', 'step')
+                                      if guided.get(key) and (key != 'step' or guided.get('draft_words'))}
             if added:
                 values['guided_input']['auto_bands'] = added
         if clarification_only:
@@ -749,7 +752,7 @@ class ReadService(models.Model):
             if unchanged:
                 # Keep any original words alongside a released choice.
                 values.pop('value')
-            answer._write_revision(values)
+            answer._write_revision(values, draft=True)
         else:
             answer = self.env['pb.cs.answer'].create(dict(values, plan_id=self.id, question_id=q.id,
                                                           current_value_key=value_key(value)))

@@ -31,7 +31,7 @@ get their own tests in their modules, with version bumps.
 
 Housekeeping as in S5. Stop after each task and report in at most 250 words.
 
-## 3. Upgrade and recovery, 19.0.17.8.0
+## 3. Upgrade and recovery, 19.0.17.9.0
 
 Only upgrades from versions below 19.0.11 start the conversion. Later test
 versions already use the new headings. The post step marks the work as needed.
@@ -64,9 +64,18 @@ if the settings match.
 Record a correction only when an administrator accepts a different answer.
 Keep it through Save, Undo and later changes in Settings. When a client
 adds details, attaches a file or confirms the same answer again, show the
-correction for a fresh check. A new client value replaces it. Include earlier
-answers where the client attached only a file and the administrator chose
-the value. Accepting a file suggestion replaces any unsaved reading.
+correction for a fresh check. Compare the original answer with the confirmed
+answer after both have been cleaned. Keep the original through draft edits.
+A different confirmed answer or a rejection ends the correction. When an old
+correction cannot be converted, show it as “Earlier correction” on the first
+draft after confirmation. Keep the original in history. If a decision is missing,
+recover an older correction only when its original answer can be verified.
+Check the upgrade log for earlier decisions that need manual review.
+
+Include earlier answers where the client attached only a file and the administrator
+chose the value. Accepting a file suggestion clears the old reading and keeps
+unsent words. A confirmed guided answer cannot be replaced this way.
+Check the source again on every save, including group saves.
 Filling blank boxes, matching names and saving only changed
 rows do not count as edits. Earlier answers show the original question and
 any correction separately, without a settings comparison.
@@ -79,3 +88,34 @@ file suggestions, old titles, sign-again notice and administrator corrections
 in the database and browser. Check Undo with both company and personal limits.
 The expense app records which limit applied when each claim was sent. If an
 older claim lacks reliable evidence, Undo counts it and explains why.
+
+## 4. Local names checked in review round 17
+
+Checked assignments, arguments and loop targets in every function in the five
+files below. Only one change of meaning affected later rows. In
+`review._form_lines`, `proposed` held the file suggestions for all answers.
+The restricted row replaced that lookup with display lines. Those lines now
+use `proposed_lines`.
+
+Other names separated or made consistent during the check
+
+| File | Function | Previous uses |
+| --- | --- | --- |
+| review.py | _form_lines | `original` held a question and text. `source` held an answer and a pay date note. |
+| review.py | _review_later | `history` held records and display items. |
+| answers.py | _change_pack_answer | `previous` held an answer value and a request record. |
+| reading.py | _merge_reading | `target` held a key and a question. `values` held cells and fields to save. `missing` could be an empty answer or a yes/no result. |
+| document.py | _document | `target` held a settings link and a question. |
+| released_upgrade.py | _answer | `history` could hold a question or a yes/no result. |
+
+The following changes of type are intentional. An optional value may be
+empty until a lookup succeeds. Input checks also turn raw input into a
+known type. None replaces a lookup needed by a later row.
+
+| File | Functions and names |
+| --- | --- |
+| review.py | _pay_link `direct` and _review_later `link` are optional links. _pack_review_details `reason`, `blocked`, `current`, _form_lines `reason`, _apply_pack `reason` and change_review `reason` hold optional results. change_review `matches` holds an optional pair and `accepted` converts one confirmation to a list. _undo_pack `history` holds optional details. |
+| answers.py | _write_revision `base` and _pack_client_view `before` are optional values. _change_pack_answer `active` is an optional step. _pass_question `name` becomes text. |
+| reading.py | _read_pack_words `reply` and _read_collection `result` can become empty on failure. _read_collection `current`, _merge_reading `target`, `area` and `guided_question` are optional records. _merge_reading checks `target_key`, `raw` and `suggestion` before use. |
+| document.py | _document `row` can be missing. _change_document `statement` becomes text. |
+| released_upgrade.py | _answer `value`, `converted` and _suggestion `value` are optional answers. _recover_prior `current` and `base` are an optional decision and original value. |

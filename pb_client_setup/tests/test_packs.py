@@ -693,7 +693,7 @@ class TestQuestionPacks(TransactionCase):
     def migrate(self):
         from pathlib import Path
         import runpy
-        script = Path(__file__).parents[1] / 'migrations' / '19.0.17.8.0' / 'end-migrate.py'
+        script = Path(__file__).parents[1] / 'migrations' / '19.0.17.9.0' / 'end-migrate.py'
         runpy.run_path(str(script))['migrate'](self.env.cr, '19.0.10.0.0')
 
     def _released_record(self, key, value):
@@ -923,8 +923,8 @@ class TestQuestionPacks(TransactionCase):
 
         save('confirm')
         check()
-        self.plan._accept_proposal(self._released_line(answer), False)
-        save('confirm')
+        with self.assertRaisesRegex(UserError, 'Check the existing answer'):
+            self.plan._accept_proposal(self._released_line(answer), False)
         check()
         for actions in [('skip', 'restore'), ('talk',)]:
             for action in actions:
@@ -998,10 +998,73 @@ class TestQuestionPacks(TransactionCase):
         self.assertEqual(line.accepted_id, answer)
         self.assertEqual(answer.revision, 2)
         self.assertEqual(answer._client_note(), 'Night staff only')
-        self.assertEqual(answer.guided_input, dict(source_words='Check holidays'))
-        self.assertEqual(self.plan._pack_client_view(answer.question_id, answer)['value'], line.proposal)
+        view = self.plan._pack_client_view(answer.question_id, answer)
+        self.assertEqual((view['value'], view['draft_words']), (line.proposal, 'Old draft'))
+        self.assertEqual(answer.guided_input, dict(source_words='Check holidays', draft_words='Old draft', step='rows'))
+        self.service._change_pack_answer(answer.question_id.id, answer.revision, 'pack_words', dict(words='', step='rows'))
         self.service._change_pack_answer(answer.question_id.id, answer.revision, 'pack_confirm', {})
         self.assertEqual(answer.value, line.proposal)
+
+    def test_equal_file_suggestion_leaves_undo_and_open_edit_intact(self):
+        pack = self.pack('wf_01')
+        answer = self.confirm(pack, dict(rows=[shift()]))
+        line = self._released_line(answer)
+        self.assertTrue(self.change('apply', answer)['can_undo'])
+        revision = answer.revision
+        self.service._change_pack_answer(pack.question.id, revision, 'pack_change', {})
+        edit = self.plan._pack_pending_edit(answer)
+        self.assertTrue(edit)
+        with self.assertRaisesRegex(UserError, 'Check the existing answer'):
+            self.plan._accept_proposal(line, False)
+        self.assertFalse(line.accepted_id)
+        self.assertEqual(answer.revision, revision)
+        self.assertTrue(self.plan._pack_confirmed(answer, pack))
+        self.assertEqual(self.plan._pack_pending_edit(answer), edit)
+        self.assertTrue(self.service.review_settings()['rows'][0]['can_undo'])
+
+    def test_restricted_row_cannot_hide_a_later_unconfirmed_suggestion(self):
+        first = self.pack('co_01')
+        pack = self.pack('wf_01')
+        self.assertLess(first.question.sequence, pack.question.sequence)
+        self._released_record('co_01', dict(name='Test company', vat='', company_registry=''))
+        value = dict(rows=[shift()])
+        answer = self._released_record('wf_01', value)
+        line = self._released_line(answer)
+        line.write(dict(accepted_id=answer.id, accepted_revision=answer.revision))
+        no_decision = self.plan.env['pb.cs.requirement']
+        with patch.object(type(first), 'review_access', return_value='Restricted'):
+            review = self.service.review_settings()
+            earlier, row = review['rows']
+            self.assertTrue(earlier['read_only'])
+            self.assertTrue(row['needs_confirmation'])
+            self.assertIn('confirm this answer', row['blocked'])
+            self.assertEqual(row['source'], self.plan._document_types()[line.source])
+            with self.assertRaisesRegex(UserError, 'confirm this answer'):
+                self.service.change_review(review['token'], 'apply', answer.id)
+            for save in (self.service._apply_pack, self.service._apply_answer):
+                with self.assertRaisesRegex(UserError, 'confirm this answer'):
+                    save(answer, no_decision, pack)
+            batch = self.service.change_review(review['token'], 'update', value=[answer.id])
+            self.assertEqual(batch['batch_summary'], dict(saved=0, not_saved=1))
+        self.assertFalse(pack.equal(pack.current(self.company, value), value))
+        pack.apply(value, self.company)
+        answer.write(dict(clarification='Except in winter', clarification_revision=answer.revision))
+        row = next(r for r in self.service.review_settings()['rows'] if r['id'] == answer.id)
+        self.assertTrue(row['needs_confirmation'])
+        self.assertFalse(row['already'])
+
+    def test_released_choice_comment_stops_an_automatic_match(self):
+        pack = self.pack('py_02')
+        start_pay_scheme(self.plan)
+        answer = self._released_record('py_02', dict(choice='last_working', words='Except on holidays'))
+        self.migrate()
+        with patch.object(type(pack), 'current', return_value=dict(rule='last_working')):
+            row = self.service.review_settings()['rows'][0]
+            self.assertEqual((row['kind'], row['words']), ('draft', 'Except on holidays'))
+            self.assertIn('comment', row['issue'])
+            self.assertFalse(row['already'])
+            self.assertFalse(self.plan._pack_client_view(pack.question, answer)['saved'])
+        self.assertFalse(self.plan.env['pb.cs.requirement'].search_count([('answer_id', '=', answer.id)]))
 
     def test_confirming_a_reading_needs_review_even_when_settings_match(self):
         pack = self.pack('wf_01')
@@ -1126,11 +1189,6 @@ class TestQuestionPacks(TransactionCase):
         self.migrate()
         self.assertTrue(decision.released_reviewed)
         self.assertEqual(decision.reviewed, correction)
-        self._add_request(answer)
-        carried = self.plan.env['pb.cs.requirement'].search([
-            ('answer_id', '=', answer.id), ('revision', '=', answer.revision)])
-        self.assertTrue(carried.released_reviewed)
-        self.assertEqual(carried.reviewed, correction)
         self.assertEqual(self.plan._pack_client_view(answer.question_id, answer)['value'], answer.value)
         row = self.service.review_settings()['rows'][0]
         self.assertIn('Varies', row['text'])
@@ -1139,6 +1197,15 @@ class TestQuestionPacks(TransactionCase):
         self.assertNotIn('Varies', row['client_text'])
         self.assertIn('Varies', row['correction'])
         self.assertTrue(row['blocked'] and row['can_send_back'])
+        self._add_request(answer)
+        row = self.service.review_settings()['rows'][0]
+        self.assertIn('Varies', row['earlier_correction'])
+        self.assertFalse(row.get('earlier_answer') or row['corrected'] or row['blocked'])
+        self.assertEqual(row['value'], answer.value)
+        saved = self.change('apply', answer)
+        self.assertEqual(saved['kind'], 'updated')
+        self.assertFalse(saved.get('earlier_correction'))
+        self.assertTrue(decision.released_reviewed)
 
     def test_unconverted_accepted_answer_can_be_returned(self):
         self.pack('wf_10')
@@ -1204,7 +1271,7 @@ class TestQuestionPacks(TransactionCase):
         from ..models.released_upgrade import STAMP
         answer = self._released_record('pe_10', {'rows': [{'0': 'Current heading'}]})
         line = self._released_line(answer)
-        upgrade = Path(__file__).parents[1] / 'migrations/19.0.17.8.0'
+        upgrade = Path(__file__).parents[1] / 'migrations/19.0.17.9.0'
         for step in ('post', 'end'):
             runpy.run_path(str(upgrade / (step + '-migrate.py')))['migrate'](self.env.cr, '19.0.17.3.0')
         self.assertFalse(self.env['ir.config_parameter'].sudo().get_param(STAMP))
@@ -1216,7 +1283,7 @@ class TestQuestionPacks(TransactionCase):
         import runpy
         from ..models import released_upgrade as upgrade
         answer = self._released_record('wf_19', dict(rows=[{'0': 'Original'}]))
-        script = Path(__file__).parents[1] / 'migrations/19.0.17.8.0/post-migrate.py'
+        script = Path(__file__).parents[1] / 'migrations/19.0.17.9.0/post-migrate.py'
         runpy.run_path(str(script))['migrate'](self.env.cr, '19.0.10.0.1')
         params = self.env['ir.config_parameter'].sudo()
         good = self._released_record('pe_10', dict(rows=[{'0': 'Document'}]))

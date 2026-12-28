@@ -42,6 +42,7 @@ class Requirement(models.Model):
                                  ('pending', 'Waiting for approval')])
     reviewed = fields.Json()  # May contain a settings read-back or matched people.
     accepted_correction = fields.Json(copy=False)  # Only the instructions changed at acceptance.
+    correction_base = fields.Json(copy=False)  # Client value at acceptance, including an empty file-only answer.
     released_reviewed = fields.Boolean(copy=False)
     before = fields.Json()  # The prior setting cannot be reconstructed from answer history.
     records = fields.Json()
@@ -382,7 +383,7 @@ class Review(models.Model):
                 # A setting can start matching after confirmation, for example
                 # when the administrator finishes a missing pay scheme.
                 if (record_matches and row['already'] and not row['blocked'] and not row.get('can_rematch')
-                        and (requirement.decision or not (answer._answer_notes() or requirement.accepted_correction))
+                        and (requirement.decision or not (answer._review_words() or requirement.accepted_correction or row.get('earlier_correction')))
                         and requirement.decision in (False, 'accepted')
                         and self.env.user.has_group('base.group_system') and not plan._is_live()):
                     plan._lock_for_change()
@@ -439,7 +440,7 @@ class Review(models.Model):
             pack.administrator = True
         row.update(pack=pack.name, can_undo=False, already=False, blocked=False,
                    question_name=answer.question_id.name,
-                   words=answer._answer_notes(),
+                   words=answer._review_words(),
                    answered_by=answer.answered_by.name or '',
                    answered_at=self._review_datetime(answer.write_date))
         row['link'] = dict(row['link'], action=False)
@@ -554,6 +555,7 @@ class Review(models.Model):
                    after_lines=info['after_lines'], summary=display(info['after_lines']), blocked=blocked,
                    undo_available=info.get('undo_available', before is not None), already=info['already'] and not saved)
         if row.get('needs_confirmation') and not saved:
+            row['already'] = False
             return
         if pack.name == 'approval_route':
             row['name'] = answer.question_id.name
@@ -627,7 +629,7 @@ class Review(models.Model):
                     row['summary'] = display(row['after_lines'])
             row['read_back'] = row['after_lines'] if requirement.reviewed and snapshot else []
         elif info['already'] and not info['blocked'] and row['kind'] == 'draft' and not row.get('can_rematch'):
-            if not requirement.decision and (row['words'] or requirement.accepted_correction):
+            if not requirement.decision and (row['words'] or requirement.accepted_correction or row.get('earlier_correction')):
                 row['already'] = False
                 if row['words']:
                     row['comment_pending'] = True
@@ -694,14 +696,15 @@ class Review(models.Model):
                 requirement = undoable[answer.id]
             payload = requirement.accepted_correction or answer.value or {}
             prior = latest.get(answer.id)
-            if (prior and not isinstance(adapter, Pack) and not requirement.accepted_correction
+            if (prior and prior.decision != 'rejected' and answer.id not in proposed
+                    and not isinstance(adapter, Pack) and not requirement.accepted_correction
                     and requirement.decision != 'rejected'
                     and prior.fingerprint == self._fingerprint(answer, payload)):
                 requirement = prior
             if isinstance(adapter, SchemeHistory):
                 adapter.bind_history(requirement)
             status = self._review_kind(answer, requirement, adapter, payload)
-            if answer.id in proposed and status == 'set' and not requirement.decision:
+            if answer.id in proposed and status == 'set':
                 status = 'draft'
             submitted = []
             corrected = bool(requirement.accepted_correction and requirement.revision == answer.revision)
@@ -712,8 +715,8 @@ class Review(models.Model):
                 sentence = ''  # The saved logo is the attachment itself.
             elif answer.released_current or requirement.released_reviewed:
                 sentence = answer._earlier_answer(requirement.accepted_correction) or answer._earlier_answer()
-                original = answer.released_question_id or q
-                original_text = original._legacy_summary(answer.released_value or answer.value or {})
+                original_question = answer.released_question_id or q
+                original_text = original_question._legacy_summary(answer.released_value or answer.value or {})
             elif answer._choice_words() and payload == answer.value:
                 sentence = answer._answer_text()
             elif isinstance(adapter, SchemeCalendar) and requirement.decision == 'updated' and self.env.user.share:
@@ -729,8 +732,8 @@ class Review(models.Model):
                         presenter.bind_history(requirement)
                     submitted = presenter.submitted_lines(answer.value or {}, plan.company_id)
                     original_text = _text(submitted) or adapter.previous_text(answer.value or {}) or q.name
-                    proposed = presenter.submitted_lines(payload, plan.company_id) if corrected else submitted
-                    sentence = _text(proposed) or adapter.previous_text(payload) or q.name
+                    proposed_lines = presenter.submitted_lines(payload, plan.company_id) if corrected else submitted
+                    sentence = _text(proposed_lines) or adapter.previous_text(payload) or q.name
                 except (UserError, AccessError, KeyError, TypeError, ValueError, AttributeError):
                     original_text = original_text or adapter.previous_text(answer.value or {}) or q.name
                     sentence = adapter.previous_text(payload) or q.name
@@ -773,6 +776,10 @@ class Review(models.Model):
                       'issue': requirement.problem or '', 'save_failed': requirement.save_failed,
                       'todo': requirement.todo or 'new',
                       'suggestion': self._suggestion(q), 'fields': [], 'choices': []}
+            earlier = by_revision.get((answer.id, answer.revision - 1))
+            if (earlier and earlier.released_reviewed and earlier.accepted_correction and earlier.decision != 'rejected'
+                    and not requirement.decision and not corrected and status == 'draft' and isinstance(adapter, Pack)):
+                review['earlier_correction'] = answer._earlier_answer(earlier.accepted_correction)
             if isinstance(adapter, Pack) and (corrected or original_text or answer.released_current):
                 original = original_text or (answer._answer_text() if answer.value else ', '.join(answer.file_ids.mapped('name')))
                 review['client_text'] = '\n'.join(filter(None, (original, answer._answer_notes())))
@@ -799,9 +806,9 @@ class Review(models.Model):
                                                self.env._('%(count)s pay schemes', count=count))
                 if adapter.name == 'pay_month_dates' and include_undo:
                     presenter = adapter_for(plan.env, q)
-                    source = presenter.payday_source(plan.company_id, payload.get('scheme_id'), payload['rows'])
-                    if source:
-                        review['payday_note'] = source['note']
+                    payday = presenter.payday_source(plan.company_id, payload.get('scheme_id'), payload['rows'])
+                    if payday:
+                        review['payday_note'] = payday['note']
             if submitted:
                 review['submitted_lines'] = submitted
             if requirement.problem == 'This change was undone.':
@@ -810,9 +817,11 @@ class Review(models.Model):
                 review['source'] = self.env._('Excel')
             if answer.id in proposed:
                 review['source'] = plan._document_types().get(proposed[answer.id].source, self.env._('Own words'))
-            if isinstance(adapter, Pack) and (answer.id in proposed or (
-                    answer.sheet_revision and answer.sheet_revision == answer.revision)):
+            if answer.id in proposed or (isinstance(adapter, Pack) and answer.sheet_revision
+                                         and answer.sheet_revision == answer.revision):
                 review['needs_confirmation'] = True
+                if not isinstance(adapter, Pack) and status == 'draft':
+                    review.update(read_only=True, blocked=self.env._('Ask the client to confirm this answer first.'))
             if status == 'pending':
                 review['request'] = requirement.request_ref
             if adapter and not isinstance(adapter, Pack) and (status == 'draft' or requirement.problem):
@@ -894,8 +903,8 @@ class Review(models.Model):
             notes = [source, line.statement, line.quote, *proof, q._legacy_summary(line.proposal or {})]
             items.append(dict(id=q.id, history_key='line-%s' % line.id, name=q._released_title(), link=False,
                               reason=' · '.join(dict.fromkeys(filter(None, notes)))))
-        _saved, history = self._unavailable_approval_answers(plan)
-        for answer in history:
+        _saved, past_answers = self._unavailable_approval_answers(plan)
+        for answer in past_answers:
             q = answer.question_id
             if not (answer.value or answer.clarification or answer.file_ids):
                 continue
@@ -1048,6 +1057,9 @@ class Review(models.Model):
                     lines, key=lambda line: priority.get(line[1].question_id.bank_key, 0)):
                 if row['id'] not in ready:
                     continue
+                if self._confirmation_block(answer, adapter):
+                    skipped_reasons[row['id']] = self.env._('Ask the client to confirm this answer first.')
+                    continue
                 if (isinstance(adapter, RuleSetPack) and not adapter.starts_rules or
                         isinstance(adapter, Pack) and adapter.name == 'overtime_rules'):
                     # A preceding late-arrival save may have activated the rules.
@@ -1149,7 +1161,7 @@ class Review(models.Model):
             if row['kind'] == 'todo' and action == 'todo' and value in ('new', 'planned', 'done'):
                 changes = {'todo': value}
             elif (row['kind'] == 'draft' or row['issue']) and action == 'reject':
-                changes = {'decision': 'rejected', 'problem': False}
+                changes = {'decision': 'rejected', 'problem': False, 'accepted_correction': False, 'correction_base': False}
             elif (row['kind'] == 'draft' or row['issue']) and action == 'accept':
                 if isinstance(adapter, Pack) and (value is not None or row.get('blocked')):
                     raise UserError(row.get('blocked') or self.env._('Ask the client to confirm this change first.'))
@@ -1165,6 +1177,7 @@ class Review(models.Model):
                 changes = {'decision': 'accepted', 'reviewed': payload, 'problem': False}
                 if value is not None:
                     changes['accepted_correction'] = payload if answer_changed(answer.value, payload) else False
+                    changes['correction_base'] = dict(value=answer.value) if changes['accepted_correction'] else False
             else:
                 break
             self._save_review(answer, requirement, changes)
@@ -1197,7 +1210,17 @@ class Review(models.Model):
             raise
 
     @api.model
+    def _confirmation_block(self, answer, adapter):
+        # Read the source records under the plan lock, independently of UI rows.
+        if isinstance(adapter, Pack):
+            return answer.state != 'answered' or answer._awaiting_confirmation()
+        return bool(answer.env['pb.cs.line'].search_count([
+            ('accepted_id', '=', answer.id), ('accepted_revision', '=', answer.revision)], limit=1))
+
+    @api.model
     def _apply_answer(self, answer, requirement, adapter):
+        if self._confirmation_block(answer, adapter):
+            raise UserError(self.env._('Ask the client to confirm this answer first.'))
         try:
             with self._setting_savepoint(adapter):
                 if isinstance(adapter, Pack):
@@ -1249,6 +1272,8 @@ class Review(models.Model):
 
     @api.model
     def _apply_pack(self, answer, requirement, pack):
+        if self._confirmation_block(answer, pack):
+            raise UserError(self.env._('Ask the client to confirm this answer first.'))
         company = self.env.company
         reviewed = requirement.reviewed if pack.resolve_people else None
         source = self._pack_input(answer, requirement, pack)
@@ -1377,7 +1402,8 @@ class SetupAccessRequest(models.Model):
 
     def _approval_reject(self, request, reason):
         result = super()._approval_reject(request, reason)
-        self._setup_requirement(request).write({'decision': 'rejected', 'fingerprint': False})
+        self._setup_requirement(request).write({'decision': 'rejected', 'fingerprint': False,
+                                                 'accepted_correction': False, 'correction_base': False})
         return result
 
 

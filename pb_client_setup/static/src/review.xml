@@ -81,7 +81,7 @@
                     <td><button t-if="row.link.action" class="cs-link" t-on-click="() => this.open(row)"><t t-esc="row.link.label"/> <t t-out="icon('arrow', 14)"/></button>
                       <span t-elif="row.pack !== 'site_brand'" t-esc="row.link.label"/></td>
                     <td>
-                      <span t-if="row.pack and row.already" class="pbgs-chip pbgs-chip--ok">Already set this way</span>
+                      <span t-if="row.pack and row.already and !row.needs_confirmation" class="pbgs-chip pbgs-chip--ok">Already set this way</span>
                       <span t-elif="row.blocked and row.pack !== 'site_brand'" class="pbgs-chip pbgs-chip--warn" t-esc="row.blocked"/>
                       <t t-elif="row.save_failed"><span class="pbgs-chip pbgs-chip--warn">Could not save</span><p class="cs-sentence" t-esc="row.issue"/></t>
                       <span t-elif="row.undone" class="pbgs-hint" t-esc="row.undone"/>
@@ -173,6 +173,10 @@
     <section class="cs-draft-check pbgs-col" t-att-aria-label="row.question_name">
       <div class="cs-controls"><span class="pbgs-crumb" t-esc="row.link.label"/><div class="pbgs-sp"/>
         <button class="cs-link" t-on-click="() => this.select(null)">Close</button></div>
+      <section t-if="row.earlier_correction" class="pbgs-card pbgs-pad pbgs-col">
+        <h3>Earlier correction</h3>
+        <p class="cs-sentence" t-esc="row.earlier_correction"/>
+      </section>
       <section t-if="row.earlier_answer || row.correction" class="pbgs-card pbgs-pad pbgs-col">
         <t t-if="row.earlier_answer">
           <h3>Earlier answer</h3>

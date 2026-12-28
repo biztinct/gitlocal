@@ -102,9 +102,9 @@ def _answer(answer, decision, live):
                 converted = _convert(pack, decision.reviewed) if _available(pack) else None
                 reviewed = converted or decision.reviewed
                 _upgrade_write(decision, dict(reviewed=reviewed, accepted_correction=reviewed,
-                                              released_reviewed=converted is None))
+                                              correction_base=dict(value=raw), released_reviewed=converted is None))
             elif not pack and answer_changed(raw, decision.reviewed):
-                _upgrade_write(decision, dict(accepted_correction=decision.reviewed))
+                _upgrade_write(decision, dict(accepted_correction=decision.reviewed, correction_base=dict(value=raw)))
         # Old files do not know about the marker, even when clearing an answer.
         if answer.released_current:
             _upgrade_write(answer, dict(released_current=False, released_value=False, released_question_id=False))
@@ -113,7 +113,7 @@ def _answer(answer, decision, live):
         return  # Already handled, including an app that was unavailable.
     question = original if live or decision else _destination(original)
     pack = question._pack()
-    history = question.retired_into or question.hidden_from_client
+    history = bool(question.retired_into or question.hidden_from_client)
     value = _convert(pack, raw) if pack and not history and _available(pack) else None
     changes = {}
     if original != question:
@@ -142,7 +142,7 @@ def _answer(answer, decision, live):
                 updates.update(reviewed=reviewed, released_reviewed=False)
         if decision.decision != 'rejected' and (
                 pack.released_correction(value or raw, reviewed) if pack else answer_changed(raw, reviewed)):
-            updates['accepted_correction'] = reviewed
+            updates.update(accepted_correction=reviewed, correction_base=dict(value=value or raw))
         if updates:
             _upgrade_write(decision, updates)
     earlier = value is None and (pack or history or changed_columns(original, raw) or raw.get('choice') == 'split')
@@ -195,16 +195,49 @@ def _attempt(env, failures, kind, record, operation, *args):
             _logger.error("Client set-up could not convert %s %s (%s).", kind, record.id, type(exc).__name__)
 
 
+def _recover_prior(answer, prior, live):
+    # The released fingerprint usually describes the saved setting. Never
+    # assume that setting was the value the client submitted.
+    current = None
+    if prior.decision != 'rejected' and prior.reviewed and (not prior.before or prior.accepted_correction):
+        base = prior.correction_base
+        if not base:
+            suggestion = answer.env['pb.cs.line'].search([
+                ('accepted_id', '=', answer.id), ('accepted_revision', '=', prior.revision),
+                ('proposal', '!=', False)], limit=1)
+            if suggestion:
+                base = dict(value=suggestion.proposal)
+            elif prior.fingerprint and prior.fingerprint == answer.plan_id._fingerprint(answer, answer.value or {}):
+                base = dict(value=answer.value)
+        if base and answer._same_value(answer.value, base=base):
+            pack = answer.question_id._pack()
+            reviewed = prior.accepted_correction or prior.reviewed
+            changed = pack.released_correction(answer.value, reviewed) if pack else answer_changed(answer.value, reviewed)
+            if changed:
+                converted = _convert(pack, reviewed) if pack and _available(pack) else None
+                current = answer.env['pb.cs.requirement'].create(dict(
+                    answer_id=answer.id, revision=answer.revision, correction_base=base,
+                    reviewed=converted or reviewed, accepted_correction=converted or reviewed,
+                    released_reviewed=bool(pack and converted is None)))
+        elif not base and answer_changed(answer.value, prior.reviewed):
+            _logger.warning("Check earlier decision %s manually. The original answer was not recorded.", prior.id)
+    _answer(answer, current, live)
+
+
 def _scan(env, failures):
-    decisions = env['pb.cs.requirement'].search([
-        ('decision', 'in', ['accepted', 'updated', 'rejected', 'pending'])])
-    keep = {(row.answer_id.id, row.revision): row for row in decisions}
+    decisions = env['pb.cs.requirement'].search([], order='revision')
+    latest = {row.answer_id.id: row for row in decisions if row.revision <= row.answer_id.revision}
     reviewed = [row.answer_id.id for row in decisions if row.reviewed and row.decision != 'rejected']
     answers = env['pb.cs.answer'].with_context(active_test=False).search([
         '|', '|', ('value', '!=', False), ('released_current', '=', True), ('id', 'in', reviewed)])
     live = env['pb.cs.plan']._is_live()
     for answer in answers:
-        _attempt(env, failures, 'answer', answer, _answer, keep.get((answer.id, answer.revision)), live)
+        decision = latest.get(answer.id)
+        if decision and decision.revision < answer.revision:
+            _attempt(env, failures, 'answer', answer, _recover_prior, decision, live)
+        else:
+            settled = decision if decision and (decision.decision or decision.accepted_correction) else None
+            _attempt(env, failures, 'answer', answer, _answer, settled, live)
     for line in env['pb.cs.line'].search([
             ('target_id', '!=', False), ('accepted_id', '=', False),
             ('confirmed', '=', False), ('dropped', '=', False)]):

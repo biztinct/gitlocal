@@ -26582,3 +26582,9 @@ msgstr "Koreksi Anda"
 #: code:addons/pb_client_setup/models/review.py:0
 msgid "The client added a comment. Read it before you confirm."
 msgstr "Klien menambahkan komentar. Baca sebelum Anda mengonfirmasi."
+
+#. module: pb_client_setup
+#. odoo-javascript
+#: code:addons/pb_client_setup/static/src/review.xml:0
+msgid "Earlier correction"
+msgstr "Koreksi sebelumnya"
