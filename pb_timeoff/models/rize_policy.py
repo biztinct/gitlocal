@@ -522,6 +522,17 @@ class LeavePolicyEdition(models.Model):
             ('review_reference', '!=', False), ('edition_id.code', '=', self.code),
             ('edition_id.country_id', '=', self.country_id.id)]))
 
+    def _closing_usage(self, employee, leave_type, prior):
+        # Core's ignore_future compares a timestamp with midnight. Use the
+        # requested local date so a shift starting on 31 December counts too.
+        future = self.env['hr.leave'].sudo().search([
+            ('employee_id', '=', employee.id), ('holiday_status_id', '=', leave_type.id),
+            ('request_date_from', '>', prior),
+            ('state', 'in', ['confirm', 'validate1', 'validate'])])
+        usage = employee.sudo().with_context(ignored_leave_ids=future.ids)._get_consumed_leaves(
+            leave_type.sudo(), target_date=prior, ignore_future=False)[0]
+        return usage.get(employee, {}).get(leave_type, {})
+
     def post_rollover(self, employee_id, leave_type_id, year, review_reference, employment_start=None):
         """Expire the managed prior cycle and replace its unused balance once.
 
@@ -561,16 +572,17 @@ class LeavePolicyEdition(models.Model):
             ('state', 'in', ('confirm', 'validate1', 'validate')),
             ('request_date_from', '<=', prior), ('request_date_to', '>=', start)]):
             raise UserError(_('Split and reconcile cross-year requests before rollover.'))
-        consumed = employee._get_consumed_leaves(leave_type, target_date=prior, ignore_future=True)[0]
-        values = consumed.get(employee, {}).get(leave_type, {})
+        values = self._closing_usage(employee, leave_type, prior)
         remaining = sum(max(0, values.get(a, {}).get('remaining_leaves', 0)) for a in allocations)
         service_start = self._carry_start(employee, employment_start)
         if service_start and service_start > start:
             raise ValidationError(_('Service must start on or before the January opening.'))
         limit = self._carry_limit(start.year - service_start.year if service_start else 0)
         carried = min(limit, remaining)
+        plan = self.env['pb.leave.policy.year.opening']._planning(self.company_id, int(year))
+        expiry = fields.Date.to_date(plan['expires']) if plan['enabled'] else date(int(year), 12, 31)
         return self._create_posting(employee, leave_type, int(year), 'carry', key, carried, start,
-                                    date(int(year), 12, 31), source_days=remaining,
+                                    expiry, source_days=remaining,
                                     lapsed_days=remaining - carried, review_reference=review_reference,
                                     source_allocations=allocations, service_start=service_start)
 

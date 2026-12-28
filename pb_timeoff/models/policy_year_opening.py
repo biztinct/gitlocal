@@ -145,11 +145,15 @@ class PolicyYearOpening(models.Model):
                     if job.year != today.year:
                         raise UserError(_('This opening missed its year. HR must reconcile the elapsed period.'))
                     posting_ids = []
+                    settings = job._planning(job.company_id, job.year)
                     # Existing employees need a reconciled prior close; absence
                     # of allocations is never treated as a zero carry balance.
                     if job.employment_start < start:
                         posting_ids += job.edition_id.post_rollover(job.employee_id.id, job.leave_type_id.id,
                             job.year, job.review_reference, job.employment_start).ids
+                    if settings['enabled']:
+                        carry = sum(self.env['pb.leave.policy.posting'].browse(posting_ids).mapped('days'))
+                        job._check_reserved_days(carry, fields.Date.to_date(settings['expires']))
                     posting_ids += job.edition_id.post_annual_credit(job.employee_id.id, job.leave_type_id.id,
                         job.year, job.employment_start, review_reference=job.review_reference).ids
                     grants = self.env['pb.leave.policy.posting'].browse(posting_ids)

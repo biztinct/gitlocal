@@ -599,11 +599,18 @@ class PbTimeoffRequest(models.AbstractModel):
             [emp.id], [lt.id], today=today, with_expiry=True).get((emp.id, lt.id)) or {'given': 0.0, 'taken': 0.0, 'booked': 0.0, 'waiting': 0.0,
                                  'left': 0.0, 'left_if_waiting': 0.0, 'expiring': False}
 
+        projection = self.env['pb.leave.policy.year.opening']._for_dates(
+            emp, lt, fields.Date.to_date(vals['request_date_from']), fields.Date.to_date(vals['request_date_to']))
+        if projection:
+            n = dict(given=projection['left'] + projection['waiting'] + projection['booked'], taken=0,
+                     booked=projection['booked'], waiting=projection['waiting'],
+                     left=projection['left'] + projection['waiting'])
+
         def v(x):
             return None if x is None else _r(x * per_day, 2)
         ledger = None
         left_after = left_if_waiting_after = short = None
-        expiry_note = ''
+        expiry_note = projection['note'] if projection else ''
         if counted_kind:
             ledger = {'given': v(n['given'] or 0.0), 'taken': v(n['taken']), 'booked': v(n['booked']),
                       'waiting': v(n['waiting']), 'left': v(n['left'] or 0.0),
@@ -611,7 +618,7 @@ class PbTimeoffRequest(models.AbstractModel):
                       'corrected': v(n.get('corrected') or 0.0)}
             left_after = _r(ledger['left'] - amount, 2)
             left_if_waiting_after = _r(left_after - ledger['waiting'], 2)
-            short = _r(max(0.0, -left_after), 2)
+            short = _r(max(0.0, -(left_if_waiting_after if projection else left_after)), 2)
             exp = n.get('expiring')
             if exp and left_after > 0:
                 when = fields.Date.to_date(exp['date'])

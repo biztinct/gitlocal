@@ -47,18 +47,36 @@ export class PbLeavePolicies extends Component {
     async review(year, saved = 0) {
         const s = this.state;
         if (s.busy) return;
-        Object.assign(s, {opening:true, busy:true, review:null, error:false, saved, chosen:[], enable:false, ref:"", query:"", country:""});
+        Object.assign(s, {opening:true, busy:true, review:null, planSaved:false, problems:false, error:false, saved, chosen:[], enable:false, ref:"", query:"", country:""});
         try {
             s.review = await this.orm.silent.call(MODEL, "january_review", year ? [year] : []);
+            s.plan = { ...s.review.planning };
         } catch { s.error = _t("Could not load the opening. Check your access and try again."); }
         finally { s.busy = false; }
+    }
+    async savePlanning() {
+        const s = this.state;
+        if (s.busy) return;
+        s.busy = true;
+        s.error = false;
+        s.planSaved = false;
+        try {
+            await this.orm.silent.call(MODEL, "save_planning", [s.review.year, s.plan, s.review.planning]);
+            s.busy = false;
+            await this.review(s.review.year);
+            s.planSaved = !s.error;
+        } catch (e) {
+            s.error = e.data?.message || _t("Check the dates and try again.");
+        } finally {
+            s.busy = false;
+        }
     }
     get countries() {
         return [...new Set(this.state.review.rows.map(r => r.country))].sort();
     }
     get visible() {
         const s = this.state;
-        return s.review.rows.filter(r => (!s.country || r.country === s.country)
+        return s.review.rows.filter(r => (!s.problems || r.needs_review) && (!s.country || r.country === s.country)
             && r.name.toLowerCase().includes(s.query.trim().toLowerCase()));
     }
     get ready() { return this.visible.filter(r => r.ready); }

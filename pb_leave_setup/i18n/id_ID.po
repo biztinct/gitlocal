@@ -7356,6 +7356,7 @@ msgstr "dibawa"
 #. module: pb_leave_setup
 #. odoo-javascript
 #: code:addons/pb_leave_setup/static/src/xml/policy_home.xml:0
+#: model_terms:ir.ui.view,arch_db:pb_leave_setup.portal_my_work_leave_earning
 msgid "new days"
 msgstr "hari baru"
 
@@ -7388,3 +7389,169 @@ msgstr "· 1 Januari"
 #: code:addons/pb_leave_setup/static/src/xml/policy_home.xml:0
 msgid "· Joined"
 msgstr "· Mulai kerja"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/xml/policy_home.xml:0
+msgid "Allow advance annual leave requests for"
+msgstr "Izinkan pengajuan cuti tahunan lebih awal untuk"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/xml/policy_home.xml:0
+msgid "Only people scheduled for January can book ahead. Each request reserves days from next year. People cannot borrow more than their estimate."
+msgstr "Hanya karyawan yang dijadwalkan untuk Januari yang bisa mengajukan cuti lebih awal. Setiap pengajuan mengurangi jatah tahun depan dan tidak boleh melebihi perkiraan saldo."
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/xml/policy_home.xml:0
+msgid "Accept requests from"
+msgstr "Terima pengajuan mulai"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/xml/policy_home.xml:0
+msgid "Include estimated carry from"
+msgstr "Sertakan perkiraan sisa cuti mulai"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/xml/policy_home.xml:0
+msgid "Use carried days by"
+msgstr "Batas penggunaan sisa cuti"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/xml/policy_home.xml:0
+msgid "For example, 20 new days plus 8 carried days gives 28. If the carry drops to 6, the estimate becomes 26. HR checks any shortfall before confirming the balance."
+msgstr "Misalnya, 20 hari baru ditambah 8 hari sisa menjadi 28. Jika sisa turun menjadi 6 hari, perkiraannya menjadi 26. HR memeriksa kekurangan sebelum mengonfirmasi saldo."
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/xml/policy_home.xml:0
+msgid "Save booking dates"
+msgstr "Simpan tanggal pengajuan"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/xml/policy_home.xml:0
+msgid "Booking settings saved"
+msgstr "Pengaturan pengajuan disimpan"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/xml/policy_home.xml:0
+msgid "Only show people who need review"
+msgstr "Hanya tampilkan karyawan yang perlu diperiksa"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/xml/policy_home.xml:0
+msgid "days available"
+msgstr "hari tersedia"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/xml/policy_home.xml:0
+msgid "new"
+msgstr "hari baru"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/xml/policy_home.xml:0
+#: model_terms:ir.ui.view,arch_db:pb_leave_setup.portal_my_work_leave_earning
+msgid "estimated carry"
+msgstr "perkiraan sisa cuti"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/xml/policy_home.xml:0
+#: model_terms:ir.ui.view,arch_db:pb_leave_setup.portal_my_work_leave_earning
+msgid "reserved"
+msgstr "hari dipesan"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/policy_home.js:0
+msgid "Check the dates and try again."
+msgstr "Periksa tanggal dan coba lagi."
+
+#. module: pb_leave_setup
+#. odoo-python
+#: code:addons/pb_leave_setup/models/year_opening.py:0
+msgid "Scheduled. Resolve open or cross-year requests before January."
+msgstr "Sudah dijadwalkan. Selesaikan pengajuan tertunda atau lintas tahun sebelum Januari."
+
+#. module: pb_leave_setup
+#. odoo-python
+#: code:addons/pb_leave_setup/models/year_opening.py:0
+msgid "Check eligibility and existing grants."
+msgstr "Periksa kelayakan dan cuti yang sudah diberikan."
+
+#. module: pb_leave_setup
+#. odoo-python
+#: code:addons/pb_leave_setup/models/year_opening.py:0
+msgid "Next year’s bookings exceed the estimate. Check the requests."
+msgstr "Pengajuan tahun depan melebihi perkiraan. Periksa pengajuan."
+
+#. module: pb_leave_setup
+#. odoo-python
+#: code:addons/pb_leave_setup/models/year_opening.py:0
+msgid "Choose next year to change advance booking."
+msgstr "Pilih tahun depan untuk mengubah pengajuan awal."
+
+#. module: pb_leave_setup
+#. odoo-python
+#: code:addons/pb_leave_setup/models/year_opening.py:0
+msgid "These dates changed. Refresh the page and try again."
+msgstr "Tanggal berubah. Muat ulang halaman dan coba lagi."
+
+#. module: pb_leave_setup
+#. odoo-python
+#: code:addons/pb_leave_setup/models/year_opening.py:0
+msgid "Check the advance booking settings."
+msgstr "Periksa pengaturan pengajuan awal."
+
+#. module: pb_leave_setup
+#. odoo-python
+#: code:addons/pb_leave_setup/models/year_opening.py:0
+msgid "Enter all three dates."
+msgstr "Masukkan ketiga tanggal."
+
+#. module: pb_leave_setup
+#. odoo-python
+#: code:addons/pb_leave_setup/models/year_opening.py:0
+msgid "Start booking this year, show the estimate on or after that date and choose an expiry next year."
+msgstr "Mulai pengajuan tahun ini, tampilkan perkiraan pada atau setelah tanggal itu, dan pilih batas waktu tahun depan."
+
+#. module: pb_leave_setup
+#. odoo-python
+#: code:addons/pb_leave_setup/models/year_opening.py:0
+msgid "There are already bookings for this year. Review them before changing the dates."
+msgstr "Sudah ada pengajuan untuk tahun ini. Periksa dahulu sebelum mengubah tanggal."
+
+#. module: pb_leave_setup
+#. odoo-python
+#: code:addons/pb_leave_setup/models/ess_workforce.py:0
+msgid "Check the available days for next year."
+msgstr "Periksa sisa hari cuti tahun depan."
+
+#. module: pb_leave_setup
+#: model_terms:ir.ui.view,arch_db:pb_leave_setup.portal_my_work_leave_earning
+msgid "Annual leave for"
+msgstr "Cuti tahunan untuk"
+
+#. module: pb_leave_setup
+#: model_terms:ir.ui.view,arch_db:pb_leave_setup.portal_my_work_leave_earning
+msgid "Your bookings exceed the estimate. Please contact HR."
+msgstr "Pengajuan Anda melebihi perkiraan. Hubungi HR."
+
+#. module: pb_leave_setup
+#: model_terms:ir.ui.view,arch_db:pb_leave_setup.portal_my_work_leave_earning
+msgid "days available to book"
+msgstr "hari tersedia untuk diajukan"
+
+#. module: pb_leave_setup
+#: model_terms:ir.ui.view,arch_db:pb_leave_setup.portal_my_work_leave_earning
+msgid "December leave can change this estimate. HR confirms your balance in January."
+msgstr "Cuti bulan Desember dapat mengubah perkiraan ini. HR mengonfirmasi saldo Anda pada bulan Januari."

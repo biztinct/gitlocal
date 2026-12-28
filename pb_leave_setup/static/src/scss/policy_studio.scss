@@ -64,7 +64,10 @@
     :is(button, input, select):focus-visible { outline:3px solid var(--pbgs-p-dark); outline-offset:2px; }
     .pblp-form { border:0; min-width:0; margin:0; padding:0; }
     .pblp-fields { display:grid; gap:16px; grid-template-columns:1fr 2fr 2fr; }
+    .pblp-booking-dates { grid-template-columns:repeat(3, minmax(0, 1fr)); }
+    .pblp-fields label { min-width:0; }
     .pblp-form :is(select,input:not([type=checkbox])) {
+        min-width:0;
         display:block; width:100%; margin-top:5px; color:var(--pbgs-ink); background:var(--pbgs-card);
         border:1px solid var(--pbgs-p-light); border-radius:9px; padding:9px 12px;
         &::placeholder { color:var(--pbgs-muted); opacity:1; }
@@ -80,7 +83,8 @@
     }
     @media (max-width:760px) {
         .pbgs-crumb { display:none; }
-        .pblp-fields { grid-template-columns:1fr 2fr; }
+        .pblp-fields { grid-template-columns:minmax(0, 1fr) minmax(0, 2fr); }
+        .pblp-booking-dates { grid-template-columns:minmax(0, 1fr); }
         .pblp-fields label:last-child { grid-column:1 / -1; }
         .pblp-person { grid-template-columns:20px minmax(0,1fr); gap:6px 10px; }
         .pblp-person > :nth-child(n+3) { grid-column:2; }

@@ -34,9 +34,18 @@ class PbEssWorkforce(models.AbstractModel):
         # that drops them breaks My Leave for everybody
         res = super().get_my_leave(*args, **kwargs)
         balances = res.get('balances') or []
+        emp = self._require_own_employee()
+        year = fields.Date.today().year + 1
+        annual = self._my_appliable_types(emp).filtered(lambda t: t.pb_policy_category == 'annual')
+        planner = self.env['pb.leave.policy.year.opening']
+        for kind in annual:
+            start = fields.Date.today().replace(year=year, month=1, day=1)
+            plan = planner._for_dates(emp.sudo(), kind, start, start)
+            if plan:
+                res['advance'] = plan
+                break
         if not balances:
             return res
-        emp = self._require_own_employee()
         today = fields.Date.context_today(self)
         type_ids = [b['id'] for b in balances]
         TO = self.env['pb.timeoff'].sudo()
@@ -45,9 +54,14 @@ class PbEssWorkforce(models.AbstractModel):
         kinds = self.env['hr.leave.type'].sudo().browse(type_ids)
         by_id = {k.id: k for k in kinds}
         Earn = self.env['pb.leave.earning'].sudo()
+        reserved = TO._pb_next_year_reservations([emp.id], type_ids, today)
         kept = []
         for b in balances:
-            if (emp.id, b['id']) in gone:
+            key = (emp.id, b['id'])
+            if key in reserved:
+                w = max(0, b['pending'] - reserved[key]['waiting'])
+                b.update(pending=w, pending_label=_('%s days waiting for approval', _num(w)) if w else '')
+            if key in gone or key in reserved:
                 n = nums.get((emp.id, b['id'])) or {'allocated': 0.0, 'taken': 0.0, 'balance': 0.0}
                 a, k = round(n['allocated'], 2), round(n['taken'], 2)
                 if not (a or k):
@@ -70,6 +84,23 @@ class PbEssWorkforce(models.AbstractModel):
             kept.append(b)
         res['balances'] = kept
         return res
+
+    @api.model
+    def _preview_leave_core(self, emp, *args, **kwargs):
+        out = super()._preview_leave_core(emp, *args, **kwargs)
+        if not out.get('_vals') or not out.get('ok') or out.get('error'):
+            return out
+        vals = out['_vals']
+        plan = self.env['pb.leave.policy.year.opening']._for_dates(
+            emp.sudo(), out['_type'], fields.Date.to_date(vals['request_date_from']),
+            fields.Date.to_date(vals['request_date_to']))
+        if plan:
+            left = plan['left']
+            over = plan['short'] or out['amount'] > left + 0.00001
+            out.update(self._leave_after(left, out['amount'], out['unit']),
+                       left_before=left, over=over, blocked=over,
+                       warning=_('Check the available days for next year.') if over else '')
+        return out
 
     @api.model
     def _pb_ls_tile_lines(self, Earn, kind, emp, today):
