@@ -226,7 +226,7 @@ class ClientAnswers(http.Controller):
         else:
             lines = [('', line) for line in (question._summary(row.value or {}) or '').splitlines() if line]
         if pack and hasattr(pack, 'short_summary') and lines:
-            summary = pack.short_summary(value, ' · '.join(' · '.join(filter(None, line)) for line in lines))
+            summary = pack.short_summary(value, parts=lines)
             lines = [('', summary)]
         if not lines and row.clarification and row.clarification_revision == row.revision:
             lines = [('', row.clarification)]

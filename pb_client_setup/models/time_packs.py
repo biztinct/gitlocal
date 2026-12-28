@@ -4,7 +4,7 @@ import json
 import math
 import re
 
-from odoo import _
+from odoo import SUPERUSER_ID, _
 from odoo.exceptions import UserError
 
 from .packs import Pack, QuotedNumbers, RuleSetPack, TimeChecks, _integer, _keys, _step, _text
@@ -618,6 +618,20 @@ class RuleShifts(TimeAnswer, RuleAnswer):
 
 
 class CompanyValues(Values, TimeChecks, Pack):
+    def client_match(self, company, decision):
+        # These services check the account's own groups even in a scoped
+        # plan read. Only the equality result may leave this comparison.
+        if (self.name in ('self_service_time', 'hours_for_pay', 'pay_change_alert', 'other_name_account')
+                and self.env.su and self.env.user.share and company == self.env.user.company_id
+                and decision.answer_id.plan_id.company_id == company and decision.answer_id.question_id == self.question
+                and self.recorded_match(decision)):
+            question = self.question.with_user(SUPERUSER_ID).with_context(
+                allowed_company_ids=company.ids, active_test=True)
+            reader = question._pack()
+            current, same = Pack.client_match(reader, company, decision)
+            return None, same if current is not None else None
+        return super().client_match(company, decision)
+
     def service(self, company):
         return self.env[self.model].with_context(allowed_company_ids=company.ids)
 

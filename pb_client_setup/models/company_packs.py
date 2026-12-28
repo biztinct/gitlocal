@@ -19,11 +19,12 @@ def checked_text(value, label, limit, required=True):
 
 
 class LocalAnswer:
-    def short_summary(self, value, text):
+    def short_summary(self, value, text='', *, parts=None):
         rows = value.get('rows') or []
         if len(rows) > 1:
             return _('%(count)s rows', count=len(rows))
-        lines = (text or '').splitlines()
+        lines = ([' · '.join(filter(None, part)) for part in parts]
+                 if parts is not None else (text or '').splitlines())
         compact = ' · '.join(lines)
         if len(compact) <= 90:
             return compact

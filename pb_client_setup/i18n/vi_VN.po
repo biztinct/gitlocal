@@ -16257,6 +16257,7 @@ msgstr "Đã lưu và đọc lại để kiểm tra"
 #: code:addons/pb_client_setup/controllers/answers.py:0
 #: code:addons/pb_client_setup/models/answers.py:0
 #: code:addons/pb_client_setup/static/src/review.xml:0
+#: code:addons/pb_client_setup/models/approval_page.py:0
 msgid "Saved in settings"
 msgstr "Đã lưu trong cài đặt"
 
@@ -25794,6 +25795,7 @@ msgstr ""
 #. odoo-python
 #: code:addons/pb_client_setup/models/answers.py:0
 #: code:addons/pb_client_setup/models/document.py:0
+#: code:addons/pb_client_setup/models/approval_page.py:0
 msgid "Sent for review"
 msgstr "Đã gửi để xem xét"
 
@@ -25879,3 +25881,32 @@ msgid "Hiring could not be paused for %(job)s. Nothing was saved."
 msgstr ""
 "Không thể tạm dừng tuyển dụng cho vị trí %(job)s. Không có thay đổi nào được"
 " lưu."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/people_packs.py:0
+msgid ""
+"Ask someone in HR with Settings access to confirm this answer and restore "
+"the level %(level)s."
+msgstr ""
+"Nhờ nhân viên nhân sự có quyền truy cập Cài đặt xác nhận câu trả lời và khôi"
+" phục cấp bậc %(level)s."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/review.py:0
+msgid ""
+"Check the staff list in Workforce, then ask the client for an updated "
+"answer."
+msgstr ""
+"Kiểm tra danh sách nhân viên trong mục Nhân lực, rồi đề nghị khách hàng cập "
+"nhật câu trả lời."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/packs.py:0
+msgid ""
+"This pay scheme is live. Ask your pay team to change the dates in Payroll."
+msgstr ""
+"Chế độ lương này đang được sử dụng. Hãy nhờ bộ phận tiền lương đổi ngày "
+"trong mục Bảng lương."

@@ -215,16 +215,54 @@ class JobLevels(PeopleTable):
             self._refuse('level', _('Choose a level of this company.'))
         return dict(id=job.id, prior=current.id, level=level.id, shared=bool(level and not level.company_id),
                     description=level.description or '', sequence=level.sequence or 0,
-                    hiring=self._hiring(job) if job else {},
                     value=dict(job=job.name or row['job'], level=current.name or ''))
+
+    def review_snapshot(self, requirement):
+        # Earlier versions included vacancies even on jobs we only relabelled.
+        # Read old snapshots without changing the stored history.
+        snapshot = super().review_snapshot(requirement)
+        old = snapshot.get('hidden')
+        saved = snapshot.get('saved_hidden')
+        if not old or not saved or not any('hiring' in item for item in old):
+            return snapshot
+
+        def without_hiring(item):
+            return {key: value for key, value in item.items() if key != 'hiring'}
+
+        return dict(snapshot, hidden=[without_hiring(item) for item in old],
+                    saved_hidden=[without_hiring(item) if prior['id'] else item
+                                  for prior, item in zip(old, saved)])
+
+    def saved_hidden(self, company, payload, snapshot):
+        states = self.hidden(company, payload)
+        for prior, state in zip(snapshot['hidden'], states):
+            if not prior['id'] and state['id']:
+                job = self.service(company).env['hr.job'].browse(state['id'])
+                state['hiring'] = self._hiring(job)
+        return states
+
+    def _archived_level(self, company, name):
+        return self._records('pb.job.level', company, archived=True).filtered(
+            lambda item: not item.active and _normal(item.name) == _normal(name)
+            and self._can_reuse(company, item))
+
+    def save_access(self, company, payload, undo=False):
+        problem = super().save_access(company, payload, undo=undo)
+        if problem or undo:
+            return problem
+        # The Jobs service creates and archives levels but has no restore action.
+        for row in payload['rows']:
+            if not self._level(company, row['level']):
+                archived = self._archived_level(company, row['level'])
+                if archived and not self._has_access(archived, 'write'):
+                    return _('Ask someone in HR with Settings access to confirm this answer and restore the level %(level)s.', level=row['level'])
+        return False
 
     def _put(self, service, row, state):
         company = service.env.company
         level = self._level(company, row['level'])
         if not level:
-            archived = self._records('pb.job.level', company, archived=True).filtered(
-                lambda item: not item.active and _normal(item.name) == _normal(row['level'])
-                and self._can_reuse(company, item))
+            archived = self._archived_level(company, row['level'])
             if len(archived) == 1:
                 service.env['pb.job.level'].browse(archived.id).active = True
             elif archived:

@@ -149,7 +149,7 @@ class PayTable(SchemeHistory, TimeAnswer, TimeChecks, Pack):
         return _text(self.lines(payload, company))
 
     def compare(self, company, payload):
-        if self.saved_records is not None:
+        if self.saved_records is not None and not self.saved_match:
             reason = self.blocked(company, payload)
             if reason:
                 return dict(before=None, before_lines=[], after_lines=self.lines(payload, company),
@@ -167,6 +167,14 @@ class PayTable(SchemeHistory, TimeAnswer, TimeChecks, Pack):
 class SchemeRows(PayTable):
     """One answer per eligible scheme. Write only rows that actually changed."""
     action = 'pb_formula_studio.action_pb_formula_studio'
+
+    def _schemes(self, company):
+        if self.saved_match and self.saved_records and CONFIG in self.env:
+            # A recorded match concerns these schemes only. New or retired
+            # schemes must not silently replace one in the comparison.
+            return self.env[CONFIG].with_context(active_test=False).search([
+                ('company_id', '=', company.id), ('id', 'in', self.saved_records)], order='id')
+        return super()._schemes(company)
 
     def link(self):
         link = super().link()

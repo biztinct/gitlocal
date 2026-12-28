@@ -406,7 +406,7 @@ class Review(models.Model):
         if (not saved and pack.name in ('week_people', 'late_groups') and requirement.reviewed
                 and self.env.user.has_group('base.group_system') and not row.get('needs_confirmation')):
             row['can_rematch'] = any(r.get('people') for r in requirement.reviewed.get('rows', []))
-        snapshot = requirement.before or {}
+        snapshot = pack.review_snapshot(requirement)
         if (isinstance(pack, PayMonthDates) and not saved and snapshot.get('kept_months')
                 and not requirement.save_failed and requirement.revision == answer.revision):
             row['undone'] = pack.month_messages(snapshot['kept_months'], undone=True)
@@ -423,14 +423,24 @@ class Review(models.Model):
         matched = pack.recorded_match(requirement)
         try:
             reviewed = requirement.reviewed if saved or pack.resolve_people else None
-            payload = (pack.saved_payload(company, answer.value or {}, reviewed) if saved else
-                       pack.review_payload(company, answer.value or {}, reviewed))
+            if matched and reviewed:
+                payload = reviewed
+                if pack.name in ('week_people', 'late_groups'):
+                    # Name a leaver before checking dates or previewing a new assignment.
+                    pack.hidden(company, payload)
+            elif saved:
+                payload = pack.saved_payload(company, answer.value or {}, reviewed)
+            else:
+                payload = pack.review_payload(company, answer.value or {}, reviewed)
             info = pack.compare(company, payload)
+            if matched:
+                info['already'] = pack.match_equal(info['before'], payload)
             if matched and not info['already']:
                 saved, snapshot = False, {}
                 if isinstance(pack, SchemeHistory):
                     # Keep the original scheme ID, but enforce draft-only saves.
                     pack.saved_match = False
+                    pack.reopened_match = True
                 row.update(kind='draft', matched_at_review=False)
                 payload = pack.review_payload(company, answer.value or {}, reviewed if pack.resolve_people else None)
                 info = pack.compare(company, payload)
@@ -446,8 +456,11 @@ class Review(models.Model):
                 row.update(kind='draft', matched_at_review=False)
             # Rechecking a saved assignment as a new one would hide the
             # staff problem behind the start-date rule.
-            if row.get('can_rematch') or (saved and pack.name in ('week_people', 'late_groups')):
-                row.update(blocked=str(exc), undo_available=False)
+            if row.get('can_rematch') or ((saved or matched) and pack.name in ('week_people', 'late_groups')):
+                reason = str(exc)
+                if matched:
+                    reason += ' ' + self.env._('Check the staff list in Workforce, then ask the client for an updated answer.')
+                row.update(blocked=reason, undo_available=False)
                 return
             problem = pack.invalid_review(company, answer.value or {})
             if problem:
@@ -527,7 +540,8 @@ class Review(models.Model):
                                      and pack.can_restore(snapshot) and not row['undo_blocked']
                                      and requirement.reviewed and not info['blocked']
                                      and pack.equal(current, undo_value)
-                                     and pack.hidden(company, hidden_scope) == undo_snapshot.get('saved_hidden', {})
+                                     and pack.saved_hidden(company, hidden_scope, undo_snapshot)
+                                     == undo_snapshot.get('saved_hidden', {})
                                      and pack.same_target(company, undo_value, undo_ids)),
                        saved_at=self._review_datetime(requirement.write_date))
             row['undo_available'] = pack.can_restore(snapshot)
@@ -1125,7 +1139,7 @@ class Review(models.Model):
         instructions = answer.value if isinstance(pack, OptionalValues) else payload
         records = pack.apply(instructions, company, snapshot=snapshot)
         actual = pack.verify(company, payload, payload)
-        snapshot['saved_hidden'] = pack.hidden(company, payload)
+        snapshot['saved_hidden'] = pack.saved_hidden(company, payload, snapshot)
         if isinstance(pack, SchemeHistory):
             snapshot['schemes'] = pack.scheme_snapshot(company, actual)
         saved = self._save_review(answer, requirement, {
@@ -1137,7 +1151,7 @@ class Review(models.Model):
     def _undo_pack(self, answer, requirement, pack):
         company = self.env.company
         saved = requirement.reviewed
-        snapshot = requirement.before or {}
+        snapshot = pack.review_snapshot(requirement)
         if isinstance(pack, SchemeHistory):
             pack.bind_history(requirement)
         records = requirement.records
@@ -1158,7 +1172,7 @@ class Review(models.Model):
                 or (requirement.revision != answer.revision and not kept) or pack.undo_blocked(company, saved)
                 or not pack.same_target(company, saved, records)
                 or not pack.equal(pack.current(company, saved), saved)
-                or pack.hidden(company, saved) != snapshot.get('saved_hidden', {})):
+                or pack.saved_hidden(company, saved, snapshot) != snapshot.get('saved_hidden', {})):
             raise UserError(self.env._('This setting has been changed since. Open it in settings to change it.'))
         reason = pack.save_access(company, before, undo=True)
         if reason:

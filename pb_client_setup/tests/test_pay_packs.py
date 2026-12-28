@@ -740,8 +740,39 @@ class TestPayPacks(TimePackCase, TransactionCase):
             self.assertFalse(row['blocked'] or row.get('undo_blocked') or row['can_undo'] or row['link']['action'])
             self.assertTrue(row['matched_at_review'])
             self.assertEqual(row['text'], 'Already set this way')
-            self.assertEqual(plan._pack_client_view(answer.question_id, answer)['status'], 'Already set this way')
+            self.assertEqual(plan._pack_client_view(answer.question_id, answer)['status'], 'Saved in settings')
             self.assertIn('Monthly VN', str(row['current_lines']))
+
+    def test_recorded_matches_compare_values_not_display_formats(self):
+        from datetime import date
+        pack = self.pay_table('py_04')
+        one = dict(month='2027-01-01', pay_date='2027-01-20', cutoff_date='2027-01-11')
+        two = dict(month='2027-02-01', pay_date='2027-02-20', cutoff_date='2027-02-11')
+        self.assertTrue(pack.match_equal(dict(rows=[one, two]), dict(rows=[
+            two, dict(one, pay_date=date(2027, 1, 20))])))
+        self.assertFalse(pack.match_equal(dict(rows=[one, two]), dict(rows=[one, dict(two, pay_date='2027-02-21')])))
+        days = self.pay_table('at_06')
+        self.assertTrue(days.match_equal(dict(rows=[dict(scheme_id=1, fixed_standard_days=20)]),
+                                         dict(rows=[dict(scheme_id=1, fixed_standard_days=20.0)])))
+        self.assertTrue(pack.match_equal(dict(day=None), dict(day=False)))
+        self.assertFalse(pack.match_equal(dict(steps=[1, 2]), dict(steps=[2, 1])))
+
+    def test_changed_matched_calendar_keeps_live_scheme_and_explains_the_block(self):
+        pack = self.pack('py_03')
+        blueprint = self.scheme()
+        value = pack.current(self.company)
+        answer = self.submit(pack, value)
+        self.service.review_settings()
+        day = 19 if value.get('day') != 19 else 18
+        self.assertTrue(self.service.env[pack.model].bp_calendar_save(
+            blueprint.config_id.id, dict(cutoff_rule='fixed', cutoff_day=day))['ok'])
+        self.activate(blueprint.config_id)
+        self.scheme('IN')
+        row = next(row for row in self.service.review_settings()['rows'] if row['id'] == answer.id)
+        self.assertEqual(row['kind'], 'draft')
+        self.assertIn('pay scheme is live', row['blocked'])
+        self.assertNotIn('undo', row['blocked'].lower())
+        self.assertFalse(row['can_undo'] or row['link']['action'])
 
     def test_reconfirmed_closing_day_reopens_when_the_setting_changes(self):
         pack = self.pack('py_03')

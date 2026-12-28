@@ -9,6 +9,7 @@ from odoo import api, fields, models
 from odoo.exceptions import AccessError, UserError
 from odoo.tools import format_date
 
+from .packs import Pack
 from .setting_adapters import adapter_for
 
 
@@ -123,6 +124,12 @@ class Document(models.Model):
             kind = row['kind']
             if kind in ('manual', 'rejected'):
                 kind = 'draft'
+            if (kind == 'updated' and isinstance(adapter, Pack) and adapter.recorded_match(decision)
+                    and not adapter.private_current):
+                # Read with the same scoped plan and scheme binding as the client page.
+                _current, same = answer._answer_pack().client_match(plan.company_id, decision)
+                if same is False:
+                    kind = 'draft'
             if kind in ('updated', 'pending'):
                 kind = 'set'
             own = q.bank_key == 'IN-16'

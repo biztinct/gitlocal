@@ -1641,6 +1641,7 @@ export function timeControl(target, step, initial, labels, markControl) {
                 const name = element("div", undefined, "cs-leave-name");
                 name.append(element("strong", line.name));
                 if (!line.leave) name.append(element("span", labels.today.replace("%s", () => line.current)));
+                if (line.status) name.append(element("span", line.status));
                 const cell = element("div", undefined, "cs-leave-cell");
                 card.append(name, cell);
                 table.append(card);

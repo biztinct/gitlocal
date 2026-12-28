@@ -182,6 +182,26 @@ class TestRosterPacks(TimePackCase, TransactionCase):
             with self.assertRaisesRegex(UserError, 'Start date'):
                 pack.clean(dict(rows=[row]))
 
+    def test_recorded_match_names_departed_person_after_start(self):
+        studio = self.week()
+        person = self.employee('Alex')
+        self.employee('Another worker')
+        day = studio._today()
+        studio.assign_week(person.ids, self.week_id, str(day))
+        pack = self.pack('wf_04')
+        row = dict(audience='names', people=[person.name], date_from=str(day), week_id=self.week_id)
+        answer = self.confirm(pack, dict(rows=[row]))
+        review = self.service.review_settings(answer.id)
+        self.service.change_review(review['token'], 'resolve_people', answer.id, person.ids)
+        self.assertTrue(self.review(answer)['matched_at_review'])
+        person.active = False
+        with patch.object(type(studio), '_today', return_value=day + timedelta(days=1)):
+            draft = self.review(answer)
+            self.assertEqual(draft['kind'], 'draft')
+            self.assertIn('Alex is no longer on the active staff list', draft['blocked'])
+            self.assertIn('Check the staff list in Workforce', draft['blocked'])
+            self.assertFalse(draft['can_undo'])
+
     def test_saved_assignment_names_departed_person_after_start(self):
         studio = self.week()
         person = self.employee('Alex')

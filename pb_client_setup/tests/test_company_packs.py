@@ -363,6 +363,82 @@ class TestCompanyPacks(TransactionCase):
         text = first.rstrip() + '\nRegistration number · 12345'
         self.assertEqual(pack.short_summary({}, text), first.rstrip() + '…')
 
+    def _without_hr(self):
+        admin = self.staff('Settings only', 'settings-only', ['base.group_system'], both=True)
+        self.service = self.service.with_user(admin)
+        self.assertFalse(self.service.env.user.has_group('hr.group_hr_manager'))
+
+    def test_settings_only_job_reconfirmation_explains_level_access(self):
+        self._without_hr()
+        pack = self.pack('pe_03')
+        value = dict(rows=[dict(job='Workshop assistant', level='Workshop trainee')])
+        answer = self.confirm(pack, value)
+        self.assertTrue(self.change(answer)['can_undo'])
+        job = self.env['hr.job'].browse(pack.target_ids(self.company, value)).ensure_one()
+        level = job.pb_level_id
+        row = self.change(answer, 'undo')
+        self.assertEqual(row['kind'], 'draft')
+        self.assertTrue(row['read_only'])
+        self.assertIn('Ask someone in HR', row['blocked'])
+        self.assertIn(level.name, row['blocked'])
+        with self.assertRaisesRegex(UserError, 'Ask someone in HR'):
+            self.change(answer)
+        self.assertFalse(job.active or level.active)
+        # A person with the right access can finish the same confirmation.
+        self.service = type(self).service
+        self.assertTrue(self.change(answer)['can_undo'])
+        self.assertEqual(job.pb_level_id, level)
+
+    def test_settings_only_company_details(self):
+        from odoo.addons.pb_settings.tests.test_company_profile import _PNG
+        self._without_hr()
+        self.company.country_id = self.env.ref('base.au')
+        self.company.logo = _PNG
+        for key, value in [
+                ('co_01', dict(name='Example workshop office', vat='', company_registry='')),
+                ('co_02', dict(street='2 Example Street', street2='', city='', zip='',
+                               state_id=False, country_id=self.company.country_id.id)),
+                ('co_03', dict(phone='123456', email='', website='')),
+                ('co_04', dict(logo_use='none'))]:
+            with self.subTest(key=key):
+                answer = self.confirm(self.pack(key), value)
+                self.assertTrue(self.change(answer)['can_undo'])
+                self.assertEqual(self.change(answer, 'undo')['kind'], 'draft')
+                self.assertTrue(self.change(answer)['can_undo'])
+        brand = self.confirm(self.pack('co_05'), dict(name='Workshop portal', colour='#123abc'))
+        self.assertEqual(self.row(brand)['kind'], 'manual')
+
+    def test_settings_only_first_day_is_blocked_before_confirm(self):
+        self._without_hr()
+        answer = self.confirm(self.pack('pe_15'), dict(place='Reception', bring='Photo ID'))
+        row = self.row(answer)
+        self.assertTrue(row['read_only'])
+        self.assertIn('Ask someone in HR', row['blocked'])
+        with self.assertRaisesRegex(UserError, 'Ask someone in HR'):
+            self.change(answer)
+
+    def test_settings_only_cost_centres(self):
+        self._without_hr()
+        team = self.env['hr.department'].create(dict(name='Shipping', company_id=self.company.id))
+        self.round_trip(self.pack('pe_04'), dict(rows=[dict(name='Shipping costs', code='SHIP', team=team.id)]))
+
+    def test_settings_only_access_limits(self):
+        self._without_hr()
+        person = self.staff('Example reader', 'settings-reader', both=True)
+        self.round_trip(self.pack('co_09'), dict(rows=[dict(person=person.login, kind='company', ref=self.company.id)]),
+                        ['scope-%s' % person.id])
+
+    def test_vacancies_do_not_prevent_undo_of_an_existing_jobs_level(self):
+        pack = self.pack('pe_03')
+        job = self.env['hr.job'].create(dict(name='Workshop planner', company_id=self.company.id))
+        answer = self.confirm(pack, dict(rows=[dict(job=job.name, level='Workshop grade')]))
+        self.assertTrue(self.change(answer)['can_undo'])
+        job.no_of_recruitment = 3
+        self.assertTrue(self.row(answer)['can_undo'])
+        self.change(answer, 'undo')
+        self.assertFalse(job.pb_level_id)
+        self.assertEqual(job.no_of_recruitment, 3)
+
     def test_new_job_stays_closed_and_reuses_its_level(self):
         pack = self.pack('pe_03')
         value = dict(rows=[dict(job='Workshop planner', level='Workshop grade')])

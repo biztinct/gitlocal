@@ -4,7 +4,7 @@ company, record id or saved snapshot supplied by a review RPC.
 import re
 from collections import Counter
 from contextlib import closing
-from datetime import datetime, timedelta, timezone
+from datetime import date, datetime, timedelta, timezone
 from decimal import Decimal
 
 from odoo import _, fields
@@ -192,6 +192,12 @@ class Pack(SettingAdapter):
         """Values the save service can change even though the control is off."""
         return {}
 
+    def saved_hidden(self, company, payload, snapshot):
+        return self.hidden(company, payload)
+
+    def review_snapshot(self, requirement):
+        return requirement.before or {}
+
     def previous_text(self, value):
         return value.get('words') or self.question._legacy_summary(value)
 
@@ -322,6 +328,50 @@ class Pack(SettingAdapter):
         # today's comparison, unlike a confirmed change with an undo snapshot.
         return requirement.decision == 'updated' and bool((requirement.before or {}).get('already'))
 
+    def match_equal(self, current, reviewed):
+        # Only for a recorded match. Save verification and Undo stay strict.
+        # Keep sequences such as approval steps, weekdays and rotation days in order.
+        def normal(value, key=None):
+            if isinstance(value, dict):
+                return {k: normal(v, k) for k, v in value.items()}
+            if isinstance(value, (list, tuple)):
+                items = [normal(v) for v in value]
+                if key in ('rows', 'kinds', 'keys', 'roles') or (key == 'steps' and self.name == 'leave_service_steps'):
+                    return sorted(items, key=lambda item: repr(sorted(item.items()) if isinstance(item, dict) else item))
+                return items
+            if isinstance(value, date):
+                return str(value)
+            if isinstance(value, float) and value.is_integer():
+                return int(value)
+            return False if value is None else value
+
+        if current is None or not reviewed:
+            return False
+        same = self.equal(current, reviewed)
+        # Workflow definitions have their own normaliser for conditions and step order.
+        if same or self.name == 'approval_route':
+            return same
+        return self.equal(normal(current), normal(reviewed))
+
+    def client_match(self, company, decision):
+        # The scoped plan supplies this revision. Never accept employee IDs,
+        # approval decisions or pay scheme bindings from the browser.
+        if (self.model not in self.env or not decision.reviewed or self.private_current
+                or decision.answer_id.plan_id.company_id != company or decision.answer_id.question_id != self.question
+                or decision.revision != decision.answer_id.revision or not self.recorded_match(decision)):
+            return None, None
+        try:
+            current = self.current(company, decision.reviewed)
+            if current is None and not self.can_open(company):
+                return None, None
+            return current, self.match_equal(current, decision.reviewed)
+        except AccessError:
+            return None, None
+        except UserError:
+            # A departed employee invalidates an assignment. Never pass their
+            # identity or an administrator-only exception to the client.
+            return None, False if self.name in ('week_people', 'late_groups') else None
+
     def comparison_value(self, stored):
         # Convert old workbook cells and choices only. A structured revision
         # may refer to archived records and must never be validated again.
@@ -448,6 +498,7 @@ class SchemeHistory:
     saved_records = None
     saved_schemes = ()
     saved_match = False
+    reopened_match = False
 
     def bind_history(self, requirement):
         if requirement.decision == 'updated':
@@ -522,8 +573,12 @@ class SchemeCalendar(SchemeHistory, TimeChecks, Pack):
         schemes = self._schemes(company)
         if self.saved_records is not None:
             if len(schemes) != 1:
+                if self.reopened_match:
+                    return _('The saved pay scheme is no longer available.')
                 return _('You cannot undo this change because the saved pay scheme is no longer available.')
             if schemes.config_id.state != 'draft':
+                if self.reopened_match:
+                    return _('This pay scheme is live. Ask your pay team to change the dates in Payroll.')
                 return _('You cannot undo this change because the saved pay scheme is no longer a draft.')
         if not schemes:
             return self._blocked_at(_('There is no draft pay scheme.'))
@@ -533,7 +588,7 @@ class SchemeCalendar(SchemeHistory, TimeChecks, Pack):
                     ('config_id.parent_branch_id', '=', False), ('id', '!=', schemes.id)], limit=1)):
             return self._blocked_at(_('There is more than one draft pay scheme. Keep just one draft.'))
         if self.env[self.model].sudo()._has_payslips(schemes.config_id):
-            if self.saved_records is not None:
+            if self.saved_records is not None and not self.reopened_match:
                 return _('You cannot undo this change because the saved pay scheme has payslips.')
             return self._blocked_at(_('This scheme already has payslips. Choose a draft without payslips.'))
         return False

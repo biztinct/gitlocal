@@ -58,6 +58,10 @@ class ApprovalPage(models.Model):
         company = self.company_id
         items, summary = [], []
         selected = routes(questions) | questions.filtered(lambda q: q.adapter_key == 'leave_approval')
+        decisions = self.env['pb.cs.requirement'].search([
+            ('answer_id', 'in', [answers[q.id].id for q in selected if answers.get(q.id)]),
+            ('decision', '=', 'updated')])
+        matches = {(d.answer_id.id, d.revision): d for d in decisions if (d.before or {}).get('already')}
         # The plan maps request types to more specific topics (e.g. Hiring
         # and Learning both belong to People in the approval catalogue).
         areas = {key: self.env.ref('pb_client_setup.area_' + ref) for key, ref in (
@@ -86,6 +90,10 @@ class ApprovalPage(models.Model):
             confirmed = self._pack_confirmed(answer, pack)
             edit = self._pack_pending_edit(answer) if confirmed else False
             source = edit or answer
+            decision = matches.get((answer.id, answer.revision))
+            if decision and confirmed and not edit:
+                _current, same = pack.client_match(company, decision)
+                item['status'] = self.env._('Sent for review') if same is False else self.env._('Saved in settings')
             value = pack.read_answer(source.value or {}) if source.value else pack.prefill(company)
             guided = source.guided_input or {}
             sent = bool(not guided.get('draft_words') and ((edit and guided.get('sent')) or (
@@ -103,7 +111,8 @@ class ApprovalPage(models.Model):
             if words:
                 summary.append((item['name'], words))
             elif value and not errors and not pack.no_change(value):
-                summary.append((item['name'], _text(pack.lines(value, company))))
+                detail = _text(pack.lines(value, company))
+                summary.append((item['name'], ' · '.join(filter(None, [detail, item.get('status')]))))
             # Only label accounts used in this answer.
             names = {}
             if value.get('mode') == 'steps' and not errors:

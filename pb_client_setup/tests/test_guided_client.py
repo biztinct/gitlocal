@@ -6,7 +6,7 @@ from unittest.mock import patch
 
 from lxml import html
 
-from odoo import Command
+from odoo import Command, fields
 from odoo.modules.module import Manifest
 from odoo.tests import HttpCase, tagged
 
@@ -442,6 +442,174 @@ class TestGuidedClient(HttpCase):
         self.change('pack_words', words='More details', step='rule')
         self.assertTrue(self.plan._topic_files(self.contact).filtered(lambda file: file.name == 'sample.txt'))
 
+    def _record_client_match(self, key, value):
+        # Use the client's own submission, then the same comparison and
+        # record-only path as review. No settings write or fabricated IDs.
+        self.q = self.plan.env.ref('pb_client_setup.q_' + key)
+        company = self.plan.company_id
+        client = self.plan.with_user(self.user).with_context(allowed_company_ids=company.ids)
+        answer = client._save_answer(self.q.id, 0, 'confirm', value)
+        # Simple answers can match on submission. People and restricted
+        # settings need the administrator's review before they can match.
+        domain = [('answer_id', '=', answer.id), ('revision', '=', answer.revision)]
+        decision = self.env['pb.cs.requirement'].search(domain)
+        if not decision:
+            self.plan.review_settings()
+            decision = self.env['pb.cs.requirement'].search(domain)
+        self.assertTrue(self.q._pack().recorded_match(decision), key)
+        view = self.open_question()
+        self.assertTrue(view['saved'], view)
+        self.assertEqual(view['status'], 'Saved in settings')
+        self.assertNotIn('employee_ids', json.dumps(view))
+        return answer
+
+    def _check_reopened_match(self):
+        view = self.reopen()
+        self.assertFalse(view['saved'], view)
+        self.assertEqual(view['status'], 'Sent for review')
+        self.assertNotIn('employee_ids', json.dumps(view))
+        client = self.plan.with_user(self.user).with_context(allowed_company_ids=self.plan.company_id.ids)
+        plan, contact = client._document_actor()
+        line = next(row for row in client._document(plan, contact)['lines'] if row['question'] == self.q.id)
+        self.assertEqual(line['kind'], 'draft')
+
+    def test_client_rechecks_leave_cells(self):
+        if 'pb.leave.setup' not in self.env:
+            self.skipTest('Leave set-up is optional.')
+        leave = self.plan.env['pb.leave.setup']
+        kind = leave.save_kind(0, dict(name='Personal leave', counted=True, unit='day',
+                                       pay='paid', funding='employer', hr_only=False))['id']
+        self._record_client_match('lv_03', dict(kinds=[dict(id=kind, hr_only=False)]))
+        leave.save_kind(kind, dict(hr_only=True))
+        self._check_reopened_match()
+
+    def test_client_rechecks_approval_cover(self):
+        pack = self.plan.env.ref('pb_client_setup.q_ar_04')._pack()
+        if pack.model not in self.env:
+            self.skipTest('Approval Matrix is optional.')
+        company = self.plan.company_id
+        first, second = self.env['res.users'].with_context(no_reset_password=True).create([
+            dict(name='Reviewer ' + key, login='cover-' + key + '@example.invalid',
+                 company_id=company.id, company_ids=[Command.set(company.ids)],
+                 group_ids=[Command.set(self.env.ref('base.group_user').ids)]) for key in ('one', 'two')])
+        today = fields.Date.context_today(self.plan)
+        dates = dict(date_from=str(today), date_to=str(today + timedelta(days=5)), reason='Annual leave')
+        matrix = self.plan.env[pack.model]
+        record = matrix.set_delegation(dict(company_id=company.id, principal_user_id=first.id,
+                                            delegate_user_id=second.id, **dates))
+        self._record_client_match('ar_04', dict(rows=[
+            dict(principal=first.id, delegate=second.id, roles='all', **dates)]))
+        matrix.end_delegation(record['id'])
+        self._check_reopened_match()
+
+    def test_client_rechecks_shift_rows(self):
+        studio, shift, week = self.time_week()
+        row = dict(name='Morning', start='08:00', end='16:00', break_minutes=30)
+        self._record_client_match('wf_01', dict(rows=[row]))
+        studio.save_shift(dict(row, break_minutes=45), shift)
+        self._check_reopened_match()
+
+    def test_client_rechecks_roster_rows(self):
+        studio, shift, week = self.time_week()
+        self._record_client_match('wf_02', dict(rows=[dict(name='Week', weeks=[[shift] * 7])]))
+        studio.save_week(dict(name='Week', weeks=[[shift] * 5 + [False, False]]), week)
+        self._check_reopened_match()
+
+    def test_client_rechecks_employee_weeks_after_start(self):
+        studio, shift, week = self.time_week()
+        person = self.env['hr.employee'].create(dict(name='Alex', company_id=self.plan.company_id.id))
+        today = studio._today()
+        studio.assign_week(person.ids, week, str(today))
+        self._record_client_match('wf_04', dict(rows=[
+            dict(audience='everyone', week_id=week, date_from=str(today), start_week=1, mode='replace')]))
+        with patch.object(type(studio), '_today', return_value=today + timedelta(days=1)):
+            page = html.fromstring(self.url_open(self.page_url).content)
+            self.assertIn('Saved in settings', page.text_content())
+            self.assertFalse(page.xpath('//*[@data-pack-change]'))
+        other = studio.save_week(dict(name='Short week', weeks=[[shift] * 4 + [False] * 3]))['id']
+        studio.assign_week(person.ids, other, str(today))
+        self._check_reopened_match()
+
+    def test_client_rechecks_late_groups(self):
+        studio, shift, week = self.time_week()
+        company = self.plan.company_id
+        line = dict(hours=0, pay_late_minutes=False, **{'from': 1, 'to': None})
+        self.plan.env.ref('pb_client_setup.q_wf_07')._pack().apply(dict(
+            mode='bands', groups=dict(worker=[line], manager=[dict(line, pay_late_minutes=True)])), company)
+        person = self.env['hr.employee'].create(dict(name='Alex', company_id=company.id))
+        studio.set_late_rule(person.ids, 'worker')
+        self._record_client_match('wf_08', dict(rows=[dict(audience='everyone', group='worker')]))
+        studio.set_late_rule(person.ids, 'manager')
+        self._check_reopened_match()
+
+    def test_client_rechecks_pay_rows(self):
+        questions, scheme = self._pay_questions()
+        pack = questions['py_19']._pack()
+        value = pack.current(self.plan.company_id)
+        self._record_client_match('py_19', value)
+        month = '4' if value['rows'][0]['month'] != '4' else '5'
+        self.assertTrue(pack.service(self.plan.company_id).save_tax_year_start(scheme.id, month, confirmed=True)['ok'])
+        self._check_reopened_match()
+
+    def test_client_rechecks_pay_alert_without_showing_the_setting(self):
+        pack = self.plan.env.ref('pb_client_setup.q_py_12')._pack()
+        if not pack.can_open(self.plan.company_id):
+            self.skipTest('Pay alerts are optional.')
+        service = pack.service(self.plan.company_id)
+        value = dict(pb_review_change_pct=15)
+        service.pb_save_section(pack.ref, value, in_place=True)
+        self._record_client_match('py_12', value)
+        service.pb_save_section(pack.ref, dict(pb_review_change_pct=20), in_place=True)
+        self._check_reopened_match()
+        self.assertFalse(self.reopen()['before_lines'])
+
+    def test_client_rechecks_calendar_months(self):
+        questions, scheme = self._pay_questions()
+        pack = questions['py_04']._pack()
+        company = self.plan.company_id
+        service = pack.service(company)
+        key = '2027-04-01'
+        ident = service.build_year(11, 21, key, months=1, offsets='3,0')['ids'][0]
+        value = pack.current(company, dict(scheme_id=scheme.id, rows=[dict(month=key)]))
+        self._record_client_match('py_04', value)
+        row = dict(value['rows'][0], reminder_offset_days='5,0')
+        self.assertTrue(service.save_month(ident, {k: row[k] for k in pack.date_fields}))
+        self._check_reopened_match()
+
+    def test_client_summary_keeps_each_label_with_its_value(self):
+        if 'pb.company.profile' not in self.env:
+            self.skipTest('Company details are optional.')
+        self.q = self.env.ref('pb_client_setup.q_co_01')
+        self.open_question()
+        name = ('Example ' * 8).strip()
+        self.change('pack_submit_many', changes=dict(name=name, vat='', company_registry='123456789'))
+        self.change('pack_confirm')
+        page = html.fromstring(self.url_open(self.page_url).content)
+        summary = page.xpath('//*[@data-answer-id="%s"]//dd' % self.q.id)[0].text_content()
+        self.assertIn(name, summary)
+        self.assertTrue(summary.endswith(name + '…'), summary)
+
+    def test_client_rechecks_company_logo(self):
+        if 'pb.company.profile' not in self.env:
+            self.skipTest('Company details are optional.')
+        from odoo.addons.pb_settings.tests.test_company_profile import _PNG
+        self.plan.company_id.logo = False
+        self._record_client_match('co_04', dict(logo_use='none'))
+        self.plan.company_id.logo = _PNG
+        self._check_reopened_match()
+
+    def test_client_rechecks_job_levels(self):
+        if 'pb.org.structure' not in self.env:
+            self.skipTest('Job structure is optional.')
+        company = self.plan.company_id
+        level = self.env['pb.job.level'].create(dict(name='Starter level', company_id=company.id))
+        job = self.env['hr.job'].create(dict(name='Workshop helper', pb_level_id=level.id, company_id=company.id))
+        self._record_client_match('pe_03', dict(rows=[dict(job=job.name, level=level.name)]))
+        job.no_of_recruitment = 4
+        self.assertEqual(self.reopen()['status'], 'Saved in settings')
+        job.pb_level_id = False
+        self._check_reopened_match()
+
     def test_already_and_saved_status(self):
         from ..models.packs import Payday
         self.open_question()
@@ -450,8 +618,8 @@ class TestGuidedClient(HttpCase):
         self.change('pack_submit', changes={'day': 25})
         with patch.object(Payday, 'blocked', return_value=False), patch.object(
                 Payday, 'current', return_value=value), patch.object(Payday, 'target_ids', return_value=[]):
-            self.assertEqual(self.change('pack_confirm')['status'], 'Already set this way')
-            self.assertEqual(self.reopen()['status'], 'Already set this way')
+            self.assertEqual(self.change('pack_confirm')['status'], 'Saved in settings')
+            self.assertEqual(self.reopen()['status'], 'Saved in settings')
             self.change('pack_change')
             self.change('pack_submit', changes={'day': 26})
             self.change('pack_confirm')
@@ -1711,6 +1879,37 @@ class TestGuidedClient(HttpCase):
         if other:
             other._pack().process.model_name = False
             self.assertNotIn(other.id, [r['id'] for r in self.reopen()['routes']])
+
+    def test_approval_table_rechecks_the_published_decision(self):
+        self.approval_table()
+        company = self.plan.company_id
+        if company not in self.env.user.company_ids:
+            self.env.user.write({'company_ids': [Command.link(company.id)]})
+        pack = self.q.with_company(company)._pack()
+        matrix = pack.env[pack.model]
+        original = pack.current(company)
+        value = dict(mode='steps', steps=[dict(who='manager')])
+
+        def publish(definition):
+            draft = matrix.get_workflow(original['workflow'])['draft']
+            saved = matrix.save_draft(draft['version_id'], draft['draft_revision'], definition)
+            self.assertFalse(saved['errors'])
+            warnings = pack.engine.validate_for_publish(draft['version_id'])['warnings']
+            matrix.publish(draft['version_id'], saved['draft_revision'], confirmations=[w['code'] for w in warnings])
+
+        publish(pack._definition(value, original['definition']))
+        rows = self.route_answers(self.reopen()['routes'])
+        next(row for row in rows if row['id'] == self.q.id)['value'] = value
+        self.post_routes(rows)
+        self.env.invalidate_all()
+        self.plan.review_settings()
+        for status in ('Saved in settings', 'Sent for review'):
+            view = self.reopen()
+            line = next(row for row in view['routes'] if row['id'] == self.q.id)
+            self.assertEqual(line['status'], status)
+            self.assertIn(status, str(view['summary']))
+            if status == 'Saved in settings':
+                publish(original['definition'])
 
     def test_table_preview_keep_confirm_edit_and_stale_revision(self):
         rows = self.route_answers(self.approval_table())

@@ -361,20 +361,26 @@ class SetupAnswers(models.Model):
                 result.update(status=self.env._('Sent for review'), private_review=True,
                               saved=False, before_lines=[], after_lines=[], step=None, parts=[])
             elif result['confirmed']:
-                before = pack.current(company, payload) if pack.model in self.env else None
-                expected = pack.review_payload(company, payload) if isinstance(pack, OptionalValues) else payload
-                same = pack.equal(before, expected)
-                matches = same and not pack.blocked(company, payload)
                 decision = self.env['pb.cs.requirement'].search([
                     ('answer_id', '=', answer.id), ('revision', '=', answer.revision)], limit=1)
                 snapshot = decision.before or {}
-                stale_match = pack.recorded_match(decision) and not same
+                recorded = pack.recorded_match(decision)
+                if recorded:
+                    before, same = pack.client_match(company, decision)
+                    expected = decision.reviewed
+                    matches = False  # The recorded decision takes precedence over a fresh suggestion.
+                else:
+                    before = pack.current(company, payload) if pack.model in self.env else None
+                    expected = pack.review_payload(company, payload) if isinstance(pack, OptionalValues) else payload
+                    same = pack.equal(before, expected)
+                    matches = same and not pack.blocked(company, payload)
+                stale_match = recorded and same is False
                 saved = decision.decision == 'updated' and not stale_match
                 if stale_match:
                     snapshot = {}
                 # Compare the current setting before replacing it with the
                 # historical value. An inaccessible scheme is not evidence of a change.
-                changed = saved and not same and (
+                changed = saved and not recorded and not same and (
                     pack.name == 'overtime_rules' or (before is not None and isinstance(pack, SchemeCalendar)))
                 not_set = pack.not_set_yet(company) if before is None else False
                 after = payload
@@ -389,7 +395,7 @@ class SetupAnswers(models.Model):
                                 [('', self.env._('Not set yet'))] if not_set else [])
                 if isinstance(pack, NamedRows) and before is not None:
                     before_lines = pack.before_lines(company, payload, before)
-                already = matches and (not saved or snapshot.get('already'))
+                already = matches and not saved
                 if isinstance(pack, OptionalValues) and saved:
                     # Stored snapshots contain actual empty fields, never instructions.
                     after = decision.reviewed or expected
@@ -406,8 +412,12 @@ class SetupAnswers(models.Model):
             decision = self.env['pb.cs.requirement'].search([
                 ('answer_id', '=', answer.id), ('revision', '=', answer.revision),
                 ('decision', '=', 'updated')], limit=1)
-            if pack.recorded_match(decision):
-                result.update(status=self.env._('Sent for review'), saved=False)
+            if pack.recorded_match(decision) and not pack.private_current:
+                # An archived choice or elapsed start date need not change the setting.
+                bound = answer._answer_pack()
+                _current, same = bound.client_match(company, decision)
+                result.update(status=self.env._('Sent for review') if same is False else self.env._('Saved in settings'),
+                              saved=same is not False, confirmed=True, before_lines=[], after_lines=result['lines'])
             elif decision and pack.name == 'overtime_rules':
                 # A moved finish can make a once valid clock range impossible.
                 result.update(status=self.env._('Changed since this answer'), saved=True,
