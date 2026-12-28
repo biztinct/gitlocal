@@ -17,6 +17,7 @@ from datetime import date
 from xml.etree import ElementTree
 
 from odoo.tests.common import TransactionCase, tagged
+from odoo.tools.translate import PoFileReader
 
 HERE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
@@ -207,6 +208,8 @@ class TestPayHubStatic(TransactionCase):
                 [('action_tag', '=', 'pb_pay_hub')])
             self.assertEqual(len(items), 1, "exactly one rail item opens the hub")
             self.assertTrue(items.active)
+            self.assertIn(self.env.ref('pb_hr_payroll_base.group_payroll_base_officer'),
+                          items.groups_id)
             self.assertEqual(items.section_id.technical_key, 'operate')
             self.assertEqual(items.sequence, 10)
 
@@ -218,7 +221,7 @@ class TestPayHubStatic(TransactionCase):
             keys,
             [('run', 'zap'), ('runs', 'calendar'), ('payslips', 'receipt'),
              ('results', 'table'), ('import', 'download'), ('deliver', 'send'),
-             ('adjust', 'percent'), ('settle', 'file')],
+             ('adjust', 'percent'), ('settle', 'file'), ('insights', 'barChart')],
             "the lens order and icons are the mockup's spec, not a preference")
 
     def test_the_hub_declares_no_local_palette(self):
@@ -396,6 +399,30 @@ class TestRevivedRunsCockpit(TransactionCase):
     def _src(self, *parts):
         with open(os.path.join(self.RUNS, *parts), encoding='utf-8') as fh:
             return fh.read()
+
+    def test_payroll_board_languages(self):
+        for lang, waiting, title in (
+                ('id_ID', 'Menunggu %s', 'Pemeriksaan gaji'),
+                ('vi_VN', 'Đang chờ %s', 'Kiểm tra bảng lương')):
+            def phrases(root, kind):
+                with open(os.path.join(root, 'i18n', lang + '.po'), 'rb') as f:
+                    return {r['src']: r['value'] for r in PoFileReader(f)
+                            if r['type'] == 'code' and 'odoo-' + kind in r['comments']}
+
+            menu = phrases(HERE, 'javascript')
+            for term in ('Payroll', 'Runs', 'Payslips', 'Results', 'Inputs', 'Insights'):
+                self.assertTrue(menu[term])
+                self.assertNotEqual(menu[term], term)
+            stages = phrases(HERE, 'python')
+            self.assertTrue(stages['At least one pay run is waiting for approval.'])
+            board = phrases(self.RUNS, 'javascript')
+            self.assertEqual(board['Waiting for %s'], waiting)
+            self.assertEqual(phrases(self.RUNS, 'python')['Payroll check'], title)
+            for term in ('pay run', 'pay runs', 'Where it is', 'The money', 'Net pay',
+                         'Gross', 'Deductions', 'Company contributions', 'Net per person',
+                         'Open the full run', 'Submit for approval'):
+                self.assertTrue(board[term])
+                self.assertNotEqual(board[term], term)
 
     def test_the_board_no_longer_opens_a_native_dialog(self):
         """Note the OPEN PAREN in each needle: it makes this a gate on the CALL.

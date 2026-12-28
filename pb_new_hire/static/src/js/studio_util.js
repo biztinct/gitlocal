@@ -67,18 +67,10 @@ export function initials(name) {
     return (w[0][0] + (w.length > 1 ? w[w.length - 1][0] : "")).toUpperCase();
 }
 
-/** "Mon 7 Dec" (short) or "Monday 7 December 2026" (long), in the user's language. */
-export function fmtDay(iso, long = false) {
-    if (!iso) {
-        return "";
-    }
-    const d = DateTime.fromISO(iso);
-    if (!d.isValid) {
-        return "";
-    }
-    return long
-        ? d.toLocaleString({ weekday: "long", day: "numeric", month: "long", year: "numeric" })
-        : d.toLocaleString({ weekday: "short", day: "numeric", month: "short", year: d.year === DateTime.now().year ? undefined : "numeric" });
+/** Match the studio's server dates (d MMM y), including the year. */
+export function fmtDay(iso) {
+    const day = iso && DateTime.fromISO(iso);
+    return day?.isValid ? day.setLocale(localization.code.replace("_", "-")).toFormat("d MMM yyyy") : "";
 }
 
 export function isoAfter(a, b) {

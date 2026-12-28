@@ -1211,3 +1211,31 @@ body.lrn-one-helper:has(.pw-root) .lrn-hmoment { bottom: 152px; }
     .lrn-switch, .lrn-switch::after, .lrn-tchip { transition: none; }
 }
 .lrn-still .lrn-turn, .lrn-still .lrn-ctx, .lrn-still .lrn-menu { animation: none; }
+
+/* Keep the launcher in normal layout, clear of sticky actions and drawers.
+   With no top bar, the host takes a row only while it holds the button. */
+body.lrn-one-helper {
+    .lrn-helper-slot { display: flex; align-items: center; flex: none; }
+    .lrn-coachhost:has(> .lrn-fab) {
+        position: relative; inset: auto; flex: none; display: flex;
+        justify-content: flex-end; background: var(--vuf-surface, #fff);
+    }
+    .lrn-helper-slot, .lrn-coachhost {
+        > .lrn-fab {
+            position: static;
+            width: auto; min-width: 36px; height: 36px; margin: 4px;
+            padding: 0 10px; gap: 6px; box-shadow: none;
+            background: var(--vuf-primary, #5A4BB0); color: #fff;
+            font-size: 13px; font-weight: 650;
+            &:hover { background: var(--vuf-primary-deep, #241F52); transform: none; }
+            &:focus-visible { outline: 2px solid #fff; outline-offset: 1px; box-shadow: 0 0 0 4px #241F52; }
+            .lrn-fabcore { width: 20px; height: 20px; background: transparent; }
+            .lrn-fabcore::after, .lrn-fabkey { display: none; }
+            &.open { width: 36px; padding: 0; }
+            @media (max-width: 1100px) {
+                width: 36px; padding: 0;
+                .lrn-fablabel { display: none; }
+            }
+        }
+    }
+}

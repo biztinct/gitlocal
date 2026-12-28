@@ -766,8 +766,10 @@ msgid "HR review"
 msgstr "Nhân sự duyệt"
 
 #. module: pb_payruns
+#. odoo-python
 #. odoo-javascript
 #: code:addons/pb_payruns/static/src/js/pipeline_field.js:12
+#: code:addons/pb_payruns/models/pb_payruns.py:0
 msgid "Finance approval"
 msgstr "Tài chính phê duyệt"
 
@@ -1971,8 +1973,8 @@ msgstr "Trợ giúp này"
 #. module: pb_payruns
 #. odoo-javascript
 #: code:addons/pb_payruns/static/src/js/payruns.js:0
-msgid "With %s"
-msgstr "Đang ở chỗ %s"
+msgid "Waiting for %s"
+msgstr "Đang chờ %s"
 
 #. module: pb_payruns
 #. odoo-javascript
@@ -2220,7 +2222,7 @@ msgstr "Đang được chuẩn bị. Khi số liệu đã đúng, gửi đi và 
 #. odoo-javascript
 #: code:addons/pb_payruns/static/src/xml/payruns.xml:0
 msgid "The money"
-msgstr "Tiền"
+msgstr "Chi tiết tiền lương"
 
 #. module: pb_payruns
 #. odoo-javascript
@@ -2241,7 +2243,7 @@ msgstr "Diễn biến"
 #: code:addons/pb_payruns/static/src/xml/payruns.xml:0
 #: code:addons/pb_payruns/models/pb_payruns.py:0
 msgid "Where it is"
-msgstr "Đang ở đâu"
+msgstr "Giai đoạn hiện tại"
 
 #. module: pb_payruns
 #. odoo-javascript
@@ -4216,6 +4218,7 @@ msgstr "Bấm vào một người để xem phiếu lương ·"
 #. module: pb_payruns
 #. odoo-javascript
 #: code:addons/pb_payruns/static/src/xml/payrun_screen.xml:0
+#: code:addons/pb_payruns/static/src/js/payruns.js:0
 msgid "Company contributions"
 msgstr "Phần công ty đóng"
 
@@ -5020,3 +5023,51 @@ msgstr "“%s” hiện đang chờ phê duyệt."
 #: code:addons/pb_payruns/models/hr_payslip_run.py:0
 msgid "“%s” is waiting for its approval. Reject it, or ask the approver to send it back."
 msgstr "“%s” đang chờ phê duyệt. Từ chối nó hoặc yêu cầu người phê duyệt gửi lại."
+
+#. module: pb_payruns
+#. odoo-javascript
+#: code:addons/pb_payruns/static/src/js/payruns.js:0
+msgid "pay run"
+msgstr "đợt lương"
+
+#. module: pb_payruns
+#. odoo-python
+#: code:addons/pb_payruns/models/pb_payruns.py:0
+msgid "Payroll check"
+msgstr "Kiểm tra bảng lương"
+
+#. module: pb_payruns
+#. odoo-python
+#: code:addons/pb_payruns/models/pb_payruns.py:0
+msgid "HR lead review"
+msgstr "Trưởng bộ phận nhân sự xem xét"
+
+#. module: pb_payruns
+#. odoo-javascript
+#: code:addons/pb_payruns/static/src/js/payruns.js:0
+msgid "%sB"
+msgstr "%s tỷ"
+
+#. module: pb_payruns
+#. odoo-javascript
+#: code:addons/pb_payruns/static/src/js/payruns.js:0
+msgid "%sM"
+msgstr "%s triệu"
+
+#. module: pb_payruns
+#. odoo-javascript
+#: code:addons/pb_payruns/static/src/js/payruns.js:0
+msgid "%sK"
+msgstr "%s nghìn"
+
+#. module: pb_payruns
+#. odoo-javascript
+#: code:addons/pb_payruns/static/src/js/payruns.js:0
+msgid "These runs use different currencies (%s). Only amounts in the same currency are added together."
+msgstr "Các đợt lương này dùng nhiều loại tiền (%s). Chỉ cộng các khoản cùng loại tiền."
+
+#. module: pb_payruns
+#. odoo-python
+#: code:addons/pb_payruns/models/pb_payruns.py:0
+msgid "This run uses different currencies. Check each payslip for its amounts."
+msgstr "Đợt lương này dùng nhiều loại tiền. Xem số tiền trên từng phiếu lương."

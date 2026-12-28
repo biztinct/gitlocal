@@ -5,7 +5,7 @@ The period tracker is the organ Option B of the IA dossier was built around, and
 the dossier's own verdict on it was that "stage tracking must be computed and
 kept honest per period, or the WOW becomes a lie". So this file computes it from
 the states that already exist, states nothing here invents, and says exactly
-what each stage means — see `_STAGE_DOC` and the module README.
+what each stage means — see `_stage_doc` and the module README.
 
 Read-only by construction. There is no `create`, no `write` and no `unlink` in
 this model, and `pb_payhub/tests/test_payhub.py` asserts that: the tracker is
@@ -43,13 +43,15 @@ _RUN_STAGE = {
     'done': 4,          # promoted to 5 when a delivery batch has completed
 }
 
-_STAGE_DOC = {
-    1: 'Not started — no pay run covers this month yet',
-    2: 'Drafting — a run exists and is still being computed / edited',
-    3: 'In approval — a run is waiting on whoever its published route names',
-    4: 'Approved — every run is approved, none has been delivered yet',
-    5: 'Delivered — payslips have been sent for every run of the period',
-}
+
+def _stage_doc(env):
+    return {
+        1: env._("No pay run covers this month yet."),
+        2: env._("At least one pay run is still a draft."),
+        3: env._("At least one pay run is waiting for approval."),
+        4: env._("All runs are approved. Some payslips still need to be sent."),
+        5: env._("Payslips have been sent for all pay runs this month."),
+    }
 
 
 class PbPayHub(models.AbstractModel):
@@ -148,7 +150,7 @@ class PbPayHub(models.AbstractModel):
             'label': format_date(self.env, first, date_format='MMM y'),
             'stage': stage,
             'total': TOTAL_STAGES,
-            'stage_label': _STAGE_DOC[stage],
+            'stage_label': _stage_doc(self.env)[stage],
             # what the chip is counting, so the tooltip can be specific and a
             # future reviewer can tell an empty month from a broken read
             'run_count': len(runs),
@@ -161,5 +163,5 @@ class PbPayHub(models.AbstractModel):
     def stage_documentation(self):
         """The heuristic, as data — read by the tests so the prose and the
         behaviour cannot drift into describing different things."""
-        return {'run_states': dict(_RUN_STAGE), 'stages': dict(_STAGE_DOC),
+        return {'run_states': dict(_RUN_STAGE), 'stages': _stage_doc(self.env),
                 'total': TOTAL_STAGES}
