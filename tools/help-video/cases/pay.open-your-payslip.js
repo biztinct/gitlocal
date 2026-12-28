@@ -40,9 +40,9 @@ async function run(kit) {
   const view = newest.locator('a[href*="/my/payslips/"]:not([href*="report_type="])');
 
   await kit.step({
-    en: 'Tap Payslips at the bottom of the screen.',
-    vi: 'Chạm Phiếu lương ở cuối màn hình.',
-    id: 'Ketuk Slip gaji di bagian bawah layar.',
+    en: 'Tap {ui:Payslips} at the bottom of the screen.',
+    vi: 'Chạm {ui:Phiếu lương} ở cuối màn hình.',
+    id: 'Ketuk {ui:Slip gaji} di bagian bawah layar.',
   });
   await kit.scrollTo(payslips);
   await kit.tap(payslips);
@@ -55,9 +55,9 @@ async function run(kit) {
 
   // pb_me_portal/i18n/{vi_VN,id_ID}.po: Payslips, Show amounts, View, Net pay, Download PDF.
   await kit.step({
-    en: 'On a phone your pay is hidden. Tap Show amounts to see it.',
-    vi: 'Trên điện thoại, số tiền được ẩn. Chạm Hiện số tiền để xem.',
-    id: 'Di ponsel, jumlah gaji disembunyikan. Ketuk Tampilkan jumlah untuk melihatnya.',
+    en: 'On a phone your pay is hidden. Tap {ui:Show amounts} to see it.',
+    vi: 'Trên điện thoại, số tiền được ẩn. Chạm {ui:Hiện số tiền} để xem.',
+    id: 'Di ponsel, jumlah gaji disembunyikan. Ketuk {ui:Tampilkan jumlah} untuk melihatnya.',
   });
   if (!await kit.check('Phone starts with the newest net amount hidden', async () => {
     await show.waitFor({ timeout: 4000 });
@@ -74,9 +74,9 @@ async function run(kit) {
   })) return;
 
   await kit.step({
-    en: 'Tap View to open the payslip for that month.',
-    vi: 'Chạm Chế độ xem ở tháng bạn muốn mở.',
-    id: 'Ketuk Tampilan pada bulan yang ingin Anda buka.',
+    en: 'Tap {ui:View} to open the payslip for that month.',
+    vi: 'Chạm {ui:Chế độ xem} ở tháng bạn muốn mở.',
+    id: 'Ketuk {ui:Tampilan} pada bulan yang ingin Anda buka.',
   });
   await kit.scrollTo(view);
   await kit.tap(view);
@@ -98,9 +98,9 @@ async function run(kit) {
   })) return;
 
   await kit.step({
-    en: 'Tap Download PDF to save a copy.',
-    vi: 'Chạm Tải xuống bản PDF để lưu một bản.',
-    id: 'Ketuk Unduh PDF untuk menyimpan salinannya.',
+    en: 'Tap {ui:Download PDF} to save a copy.',
+    vi: 'Chạm {ui:Tải xuống bản PDF} để lưu một bản.',
+    id: 'Ketuk {ui:Unduh PDF} untuk menyimpan salinannya.',
   });
   // pb_me_portal/views/portal_templates.xml:858, 864. Show the control and fetch its URL in
   // the signed-in session so the recording stays on the payslip.

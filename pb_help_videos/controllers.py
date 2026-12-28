@@ -25,20 +25,20 @@ class HelpVideos(PbMePortal):
         values.update(no_breadcrumbs=True, groups=groups)
         return request.render('pb_help_videos.library', values)
 
-    @http.route('/my/help-videos/media/<string:key>/<string:lang>.<string:ext>',
+    @http.route('/my/help-videos/media/<string:key>/<string:filename>',
                 type='http', auth='user', methods=['GET'], sitemap=False)
-    def help_video_media(self, key, lang, ext, exact=None, **kw):
+    def help_video_media(self, key, filename, exact=None, **kw):
         # Some servers decode an escaped separator before matching the route.
         environ = request.httprequest.environ
         if any('%2f' in environ.get(name, '').partition('?')[0].lower()
                for name in ('REQUEST_URI', 'RAW_URI')):
             return request.not_found()
-        if not is_employee(request.env):
+        parts = filename.split('.')
+        if len(parts) not in (2, 3) or not is_employee(request.env):
             return request.not_found()
-        file = media_file(media_root(request.env), key, lang, ext)
-        # The player's track already has a language label. If the files
-        # changed since the page was rendered, never mislabel the fallback.
-        if not file or (exact and file.stem != lang):
+        screen, language, ext = parts[0], parts[-2], parts[-1]
+        file = media_file(media_root(request.env), key, screen, ext, language, exact=bool(exact))
+        if not file:
             return request.not_found()
         try:
             # Path streaming handles Range, If-Range and HEAD without reading

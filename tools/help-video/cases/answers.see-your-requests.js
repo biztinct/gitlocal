@@ -41,9 +41,9 @@ async function run(kit, { t }) {
   }
 
   await kit.step({
-    en: 'Tap Requests at the bottom of the screen.',
-    vi: 'Chạm Yêu cầu ở cuối màn hình.',
-    id: 'Ketuk Permintaan di bagian bawah layar.',
+    en: 'Tap {ui:Requests} at the bottom of the screen.',
+    vi: 'Chạm {ui:Yêu cầu} ở cuối màn hình.',
+    id: 'Ketuk {ui:Permintaan} di bagian bawah layar.',
   });
   await kit.scrollTo(requests);
   await kit.tap(requests);
@@ -60,9 +60,9 @@ async function run(kit, { t }) {
   await kit.scrollTo(approvedLeave);
 
   await kit.step({
-    en: 'Tap Done to see requests that have already been decided.',
-    vi: 'Chạm Đã xong để xem những yêu cầu đã có kết quả.',
-    id: 'Ketuk Selesai untuk melihat permintaan yang sudah diputuskan.',
+    en: 'Tap {ui:Done} to see requests that have already been decided.',
+    vi: 'Chạm {ui:Đã xong} để xem những yêu cầu đã có kết quả.',
+    id: 'Ketuk {ui:Selesai} untuk melihat permintaan yang sudah diputuskan.',
   });
   await kit.scrollTo(done);
   await kit.tap(done);

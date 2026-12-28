@@ -36,9 +36,9 @@ async function run(kit, { t }) {
   const annualUsed = annual.locator('.pbme-tile-y');
 
   await kit.step({
-    en: 'Tap Leave at the bottom.',
-    vi: 'Chạm Nghỉ phép ở cuối màn hình.',
-    id: 'Ketuk Cuti di bagian bawah.',
+    en: 'Tap {ui:Leave} at the bottom.',
+    vi: 'Chạm {ui:Nghỉ phép} ở cuối màn hình.',
+    id: 'Ketuk {ui:Cuti} di bagian bawah.',
   });
   await kit.scrollTo(leave);
   await kit.tap(leave);

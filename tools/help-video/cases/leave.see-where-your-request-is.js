@@ -31,17 +31,17 @@ async function run(kit, { t }) {
   const approvedLabel = t('Approved', 'Đã duyệt', 'Disetujui');
 
   await kit.step({
-    en: 'Tap Leave at the bottom.',
-    vi: 'Chạm Nghỉ phép ở cuối màn hình.',
-    id: 'Ketuk Cuti di bagian bawah.',
+    en: 'Tap {ui:Leave} at the bottom.',
+    vi: 'Chạm {ui:Nghỉ phép} ở cuối màn hình.',
+    id: 'Ketuk {ui:Cuti} di bagian bawah.',
   });
   await kit.scrollTo(leave);
   await kit.tap(leave);
 
   await kit.step({
-    en: 'Scroll to My requests and look for your dates.',
-    vi: 'Cuộn đến Đơn của tôi và tìm đơn theo ngày nghỉ.',
-    id: 'Gulir ke Pengajuan saya dan cari tanggal cuti Anda.',
+    en: 'Scroll to {ui:My requests} and look for your dates.',
+    vi: 'Cuộn đến {ui:Đơn của tôi} và tìm đơn theo ngày nghỉ.',
+    id: 'Gulir ke {ui:Pengajuan saya} dan cari tanggal cuti Anda.',
   });
   await kit.scrollTo(title);
 

@@ -2,6 +2,7 @@
 import json
 import logging
 import re
+import stat
 from functools import lru_cache
 from pathlib import Path
 from threading import Lock
@@ -35,47 +36,78 @@ def media_root(env):
     return Path(folder) if folder else Path(config['data_dir']) / 'help-videos'
 
 
-def _file(root, key, lang, ext):
-    # The root is administrator-controlled. Refuse links below it, including
-    # links to other recordings. All four components are checked before use.
-    if (ext not in MIMES or lang not in LANGUAGES.values() or
-            not re.fullmatch(r'[a-z0-9-]+(?:\.[a-z0-9-]+)+', key) or
-            lang not in catalogue().get(key, {}).get('langs', {})):
-        return None
-    folder = root / key
-    file = folder / f'{lang}.{ext}'
+def _regular_file(path):
     try:
-        if not folder.is_symlink() and not file.is_symlink() and file.is_file() and file.stat().st_size:
-            return file
+        info = path.lstat()
+        return stat.S_ISREG(info.st_mode) and info.st_size > 0
     except OSError:
-        pass
-    return None
+        return False
 
 
-def media_file(root, key, lang, ext):
-    if lang not in catalogue().get(key, {}).get('langs', {}) or ext not in MIMES:
+def _screen_files(root, key, screen):
+    """Return the playable voices and captions timed to just this picture."""
+    langs = catalogue().get(key, {}).get('langs', {})
+    if (not re.fullmatch(r'[a-z0-9-]+(?:\.[a-z0-9-]+)+', key) or
+            screen not in LANGUAGES.values() or screen not in langs):
+        return {}
+    folder = root / key
+    try:
+        if not stat.S_ISDIR(folder.lstat().st_mode):
+            return {}
+    except OSError:
+        return {}
+    files = {ext: {} for ext in MIMES}
+    for lang in LANGUAGES.values():
+        if lang in langs:
+            for ext in MIMES:
+                file = folder / f'{screen}.{lang}.{ext}'
+                if _regular_file(file):
+                    files[ext][lang] = file
+    # Never mix a new picture with legacy captions, whose timings can differ.
+    if not files['mp4']:
+        video = folder / f'{screen}.mp4'
+        track = folder / f'{screen}.vtt'
+        has_track = _regular_file(track)
+        if not _regular_file(video) or (screen != 'en' and not has_track):
+            return {}
+        files = {'mp4': {screen: video}, 'vtt': {screen: track} if has_track else {}}
+    return files
+
+
+def media_file(root, key, screen, ext, language=None, *, exact=False):
+    """Old URLs omit the last language and request the screen's own track."""
+    if language is None:
+        language = screen
+    langs = catalogue().get(key, {}).get('langs', {})
+    if (ext not in MIMES or screen not in LANGUAGES.values() or screen not in langs or
+            language not in LANGUAGES.values() or language not in langs):
         return None
-    # Resolve the pair together even for a direct request to a single file.
-    if lang != 'en':
-        pair = {kind: _file(root, key, lang, kind) for kind in MIMES}
-        if all(pair.values()):
-            return pair[ext]
-    return _file(root, key, 'en', ext)
+    files = _screen_files(root, key, screen)
+    if not files and screen != 'en' and not exact:
+        screen = 'en'
+        files = _screen_files(root, key, screen)
+    if not files:
+        return None
+    choices = files[ext]
+    if exact:
+        return choices.get(language)
+    return choices.get(language) or choices.get(screen) or choices.get('en')
 
 
 class _Availability:
     def __init__(self):
         self.lock = Lock()
         self.expires = 0
-        self.files = frozenset()
+        self.files = {}
 
     def read(self, root):
         with self.lock:
             if monotonic() >= self.expires:
-                self.files = frozenset(
-                    (key, lang, ext) for key, row in catalogue().items()
-                    for lang in row['langs'] for ext in MIMES if _file(root, key, lang, ext)
-                )
+                self.files = {
+                    (key, screen): files
+                    for key, row in catalogue().items() for screen in row['langs']
+                    if (files := _screen_files(root, key, screen))
+                }
                 self.expires = monotonic() + 60
             return self.files
 
@@ -111,20 +143,21 @@ def _available_videos(env, path):
     lang = LANGUAGES.get(env.lang, 'en')
     videos = []
     for key, row in catalogue().items():
-        if (key, 'en', 'mp4') not in files:
+        if (key, 'en') not in files:
             continue
         if routes is not None:
             if routes.isdisjoint(row['pages']):
                 continue
         elif not matches(row, path):
             continue
-        audio = lang if all((key, lang, ext) in files for ext in MIMES) else 'en'
+        screen = lang if (key, lang) in files else 'en'
+        tracks = files[key, screen]
         text = row['langs'][lang]
         videos.append({
             'group': row['group'], 'title': text['title'], 'phrases': ' '.join(text['phrases']),
-            'seconds': row['langs'][audio]['seconds'], 'lang': audio,
-            'captions': (key, audio, 'vtt') in files,
-            'src': f'/my/help-videos/media/{key}/{audio}',
+            'seconds': row['langs'][screen]['seconds'], 'lang': screen, 'page_lang': lang,
+            'voices': list(tracks['mp4']), 'captions': list(tracks['vtt']),
+            'src': f'/my/help-videos/media/{key}/{screen}',
         })
     return videos
 

@@ -25,9 +25,9 @@ async function run(kit, { t }) {
   const form = page.locator('form[data-pbew-leave-form]');
 
   await kit.step({
-    en: 'Tap Leave at the bottom of the screen.',
-    vi: 'Chạm Nghỉ phép ở cuối màn hình.',
-    id: 'Ketuk Cuti di bagian bawah layar.',
+    en: 'Tap {ui:Leave} at the bottom of the screen.',
+    vi: 'Chạm {ui:Nghỉ phép} ở cuối màn hình.',
+    id: 'Ketuk {ui:Cuti} di bagian bawah layar.',
   });
   await kit.tap(tabs(page).leave);
   await form.waitFor();
@@ -52,9 +52,9 @@ async function run(kit, { t }) {
   await kit.hold(3000);
 
   await kit.step({
-    en: 'Go to Request time off. Choose the type of leave.',
-    vi: 'Đến phần Xin nghỉ phép. Chọn loại nghỉ.',
-    id: 'Buka Ajukan cuti. Pilih jenis cuti.',
+    en: 'Go to {ui:Request time off}. Choose the type of leave.',
+    vi: 'Đến phần {ui:Xin nghỉ phép}. Chọn loại nghỉ.',
+    id: 'Buka {ui:Ajukan cuti}. Pilih jenis cuti.',
   });
   await kit.scrollTo(page.locator('#pbew-ask > .pbme-card-title'));
   const kind = form.locator('label:has(input[name="type_id"])').filter({
@@ -113,9 +113,9 @@ async function run(kit, { t }) {
   await kit.hold(3500);
 
   await kit.step({
-    en: 'Tap Send for approval.',
-    vi: 'Chạm Gửi duyệt.',
-    id: 'Ketuk Kirim untuk persetujuan.',
+    en: 'Tap {ui:Send for approval}.',
+    vi: 'Chạm {ui:Gửi duyệt}.',
+    id: 'Ketuk {ui:Kirim untuk persetujuan}.',
   });
   const sent = page.waitForEvent('framenavigated', frame => frame === page.mainFrame()).catch(() => null);
   await kit.tap(form.locator('[data-pbew-send]'));
@@ -123,9 +123,9 @@ async function run(kit, { t }) {
   await page.waitForLoadState('domcontentloaded');
 
   await kit.step({
-    en: 'Done. Your request is under My requests, waiting for approval.',
-    vi: 'Xong. Đơn của bạn nằm trong Đơn của tôi, đang chờ duyệt.',
-    id: 'Selesai. Pengajuan cuti Anda ada di Pengajuan saya dan menunggu persetujuan.',
+    en: 'Done. Your request is under {ui:My requests}, waiting for approval.',
+    vi: 'Xong. Đơn của bạn nằm trong {ui:Đơn của tôi}, đang chờ duyệt.',
+    id: 'Selesai. Pengajuan cuti Anda ada di {ui:Pengajuan saya} dan menunggu persetujuan.',
   });
   await kit.check('Dates and waiting state in My requests', async () => {
     const rows = page.locator('.pbew-lvlist [data-pbew-leave]');

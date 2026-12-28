@@ -45,9 +45,9 @@ async function run(kit, { t }) {
   const questionBody = t('Where can I see them?', 'Tôi xem ở đâu?', 'Di mana saya bisa melihatnya?');
 
   await kit.step({
-    en: 'Tap More, then open Ask HR.',
-    vi: 'Chạm Khác, rồi mở Hỏi Nhân sự.',
-    id: 'Ketuk Lainnya, lalu buka Tanya HR.',
+    en: 'Tap {ui:More}, then open {ui:Ask HR}.',
+    vi: 'Chạm {ui:Khác}, rồi mở {ui:Hỏi Nhân sự}.',
+    id: 'Ketuk {ui:Lainnya}, lalu buka {ui:Tanya HR}.',
   });
   await kit.scrollTo(more);
   await kit.tap(more);
@@ -56,9 +56,9 @@ async function run(kit, { t }) {
   await newQuestion.waitFor({ state: 'visible' });
 
   await kit.step({
-    en: 'Tap Ask HR at the top. Enter a subject and your question.',
-    vi: 'Chạm Hỏi Nhân sự ở trên. Nhập tiêu đề và câu hỏi.',
-    id: 'Ketuk Tanya HR di atas. Tulis subjek dan pertanyaan Anda.',
+    en: 'Tap {ui:Ask HR} at the top. Enter a subject and your question.',
+    vi: 'Chạm {ui:Hỏi Nhân sự} ở trên. Nhập tiêu đề và câu hỏi.',
+    id: 'Ketuk {ui:Tanya HR} di atas. Tulis subjek dan pertanyaan Anda.',
   });
   await kit.scrollTo(newQuestion);
   await kit.tap(newQuestion);
@@ -69,9 +69,9 @@ async function run(kit, { t }) {
   await kit.hold(700);
 
   await kit.step({
-    en: 'Tap Send to HR. You can check your question here.',
-    vi: 'Chạm Gửi cho Nhân sự. Bạn có thể xem lại câu hỏi ở đây.',
-    id: 'Ketuk Kirim ke HR. Anda bisa memeriksa pertanyaan Anda di sini.',
+    en: 'Tap {ui:Send to HR}. You can check your question here.',
+    vi: 'Chạm {ui:Gửi cho Nhân sự}. Bạn có thể xem lại câu hỏi ở đây.',
+    id: 'Ketuk {ui:Kirim ke HR}. Anda bisa memeriksa pertanyaan Anda di sini.',
   });
   await kit.scrollTo(send);
   await kit.tap(send);
@@ -83,9 +83,9 @@ async function run(kit, { t }) {
   await confirmation.waitFor({ state: 'hidden' });
   await kit.scrollTo(allQuestions);
   await kit.step({
-    en: 'Tap All my questions to return to the list.',
-    vi: 'Chạm Tất cả câu hỏi của tôi để về danh sách.',
-    id: 'Ketuk Semua pertanyaan saya untuk kembali ke daftar.',
+    en: 'Tap {ui:All my questions} to return to the list.',
+    vi: 'Chạm {ui:Tất cả câu hỏi của tôi} để về danh sách.',
+    id: 'Ketuk {ui:Semua pertanyaan saya} untuk kembali ke daftar.',
   });
   await kit.tap(allQuestions);
   await answeredRow.waitFor({ state: 'visible' });

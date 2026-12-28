@@ -16,14 +16,17 @@ Pin the app to `hv_demo` with its database filter. Keep practice logins and pass
 
 ```sh
 PGHOST=127.0.0.1 PGPORT=5544 node run.js leave.ask-for-days-off --lang id
+PGHOST=127.0.0.1 PGPORT=5544 node run.js leave.ask-for-days-off --lang en --voices id --out ./out/quick
 PGHOST=127.0.0.1 PGPORT=5544 node run.js pay.open-your-payslip --lang vi --no-reset --out ./out
 PGHOST=127.0.0.1 PGPORT=5544 node run.js all --lang all
 node catalog.js
-node test/captions.js && node test/errors.js && node test/office.js
+node test/captions.js && node test/errors.js && node test/office.js && node test/voices.js
 ```
 
-Use a case key or `all` with `--lang en` (default), `vi`, `id` or `all`. Batches continue after failures, print a table and exit 1 if any run fails.
-Set `meta.parked` to a reason to skip a case in full batches. A named run still works. Full batches list parked cases and refresh the catalog in the output folder.
+Use a case key or `all`. The `--lang` option chooses the screen language. Use `en` (default), `vi`, `id` or `all`.
+Each screen gets all three voices and all three caption tracks by default. For a quick test, use `--voices id` or a comma-separated list such as `--voices en,vi`. All three caption tracks are still written. Use a separate output folder for tests because a retry replaces all earlier tracks for that case and screen.
+Batches continue after failures, print a table and exit 1 if any run fails.
+Set `meta.parked` to a reason to skip a case in full batches. A named run still works. Full batches list parked cases. Every run refreshes the catalog in the output folder.
 
 ## Cases
 
@@ -34,20 +37,23 @@ To film sign-in, set `meta.recordSignIn = true` and supply `meta.intro = {en, vi
 Use `ctx.lang`, `ctx.t(en, vi, id)`, `kit.page` and the helpers in `cases/common.js`. Older two-value calls use English for Indonesian.
 Await `kit.step({en, vi, id})` before each action. Use `tap`, `fill`, `choose`, `setDate`, `scrollTo`, `highlight` and `hold(ms)`.
 Read with `text` and `value`. In `check(label, async () => ...)` return true or throw with expected and actual values.
-Each step uses the longest of 2.5 seconds, subtitle reading time at 15 characters per second, and speech plus 0.4 seconds. Actions count toward this time.
+Wrap the exact control names in `{ui:…}` in the same order in each sentence. For example, use
+`kit.step({ en: 'Tap {ui:Leave}.', vi: 'Chạm {ui:Nghỉ phép}.', id: 'Ketuk {ui:Cuti}.' })`.
+On English screens the Indonesian voice and captions say “Ketuk Leave.” Other words stay in the chosen language.
+Each step allows at least 2.5 seconds, enough time to read the longest caption at 15 characters per second and enough time for the longest selected voice plus 0.4 seconds. Phone actions count toward this time.
 
-Office cases use `shape: 'wide'` and `role: 'office'`. The kit signs in off camera, checks Hoa's practice session, sets her language, opens `pages[0]`, follows any `menu` buttons by name, and waits for `ready`. It restores the language on exit. Use `kit.step(captions, { chapter: titles })` at the start of each of 3–6 chapters. Every step still gets speech and subtitles. Wide steps have a 5.5 second minimum and the whole recording must last 60–120 seconds.
+Office cases use `shape: 'wide'` and `role: 'office'`. The kit signs in off camera, checks Hoa's practice session, sets her language, opens `pages[0]`, follows any `menu` buttons by name, and waits for `ready`. It restores the language on exit. Use `kit.step(captions, { chapter: titles })` at the start of each of 3–6 chapters. Every step still gets speech and subtitles. Wide steps allow at least 5.5 seconds, or 5 seconds for hire. The whole recording must last 60–120 seconds.
 
 ## Output and failures
 
-In `out/<key>/<lang>/`, `<key>.<lang>.mp4` has speech. The original is `<key>.<lang>.silent.mp4`.
-Without `say`, the runner warns once and both files are silent. Verify `run.json` has a voice name before publishing.
-Each run records the voice name, rate and overruns. Any line more than 0.15 seconds over its slot fails the run.
+Look in `out/<key>/<screen>/` for `<key>.<screen>.silent.mp4`, one `<key>.<screen>.<voice>.mp4` per selected voice, and all three `<key>.<screen>.<caption>.vtt` files.
+Each movie uses the same picture and timing. The run needs the selected Mac voices. Speech generation errors, a changed movie duration or any line more than 0.15 seconds over its slot fail the run.
+`run.json` lists the caption languages in `captions` and each voice's name and overruns in `voices`.
 The error check covers every tab and popup. It reports the first three uncaught page errors, HTTP 5xx document or API responses, or same-origin XHR/fetch JSON errors returned with HTTP 200.
 Check results such as `PASS (1 unchecked)` before publishing. The catalog keeps each case’s parking reason in `parked`.
-Failed checks save `failed-<n>.png`. A failed phone recording prefixes the main MP4 with `FAILED-`. A failed office run leaves diagnostics and removes its playable output and subtitles.
+Failed checks save `failed-<n>.png`. A failed phone recording prefixes its voiced movies with `FAILED-`. A failed office run leaves diagnostics and removes its playable output and subtitles.
 `node catalog.js` reads the default output root and writes `out/catalog.json`. Check each language’s
-`passed`, `unchecked`, `voice` and filenames. A null result means unrecorded. Older runs have no voice metadata.
+`passed`, `unchecked`, `voices` and `captions`. The `files` and `subs` maps give filenames by language. A null result means unrecorded.
 
 ## Rules
 
@@ -56,7 +62,7 @@ Failed checks save `failed-<n>.png`. A failed phone recording prefixes the main 
 - R3 Check each result silently. Report and fix defects before publishing.
 - R4 Use 390 × 844 at 2× for employees and 1280 × 720 at 1.5× for office staff.
 - R5 Show only a tap ring, short highlight and desktop pointer.
-- R6 Each step is a chapter. Write separate WebVTT files for en/vi/id on English screens, vi/en on Vietnamese and id/en on Indonesian.
+- R6 Write separate English, Vietnamese and Indonesian WebVTT files for every screen language.
 - R7 Run one script once per screen language, restoring the same starting data.
 - R8 Use easy words and the product’s labels in each language.
 - R9 Keep the forbidden brand out of everything viewers see or hear.

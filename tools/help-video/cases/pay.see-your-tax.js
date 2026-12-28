@@ -18,11 +18,11 @@ async function run(kit, { t }) {
   // pb_me_portal/views/portal_templates.xml:69–76, 186–198.
   const tax = page.locator('[data-pbme-group] a[href$="/my/taxsheet"]');
 
-  await kit.step({ en: 'Tap More.', vi: 'Chạm Khác.', id: 'Ketuk Lainnya.' });
+  await kit.step({ en: 'Tap {ui:More}.', vi: 'Chạm {ui:Khác}.', id: 'Ketuk {ui:Lainnya}.' });
   await kit.scrollTo(more);
   await kit.tap(more);
 
-  await kit.step({ en: 'Open Tax Sheet.', vi: 'Mở Bảng thuế.', id: 'Buka Lembar pajak.' });
+  await kit.step({ en: 'Open {ui:Tax Sheet}.', vi: 'Mở {ui:Bảng thuế}.', id: 'Buka {ui:Lembar pajak}.' });
   await kit.scrollTo(tax);
   await kit.tap(tax);
 

@@ -36,7 +36,9 @@
         <t t-set="duration">%s s</t>
         <button type="button" t-att-class="'pbhv-row pbme-btn pbme-btn--ghost' if hint else 'pbhv-row'"
                 t-att-data-src="video['src']" t-att-data-lang="video['lang']"
-                t-att-data-captions="'1' if video['captions'] else None"
+                t-att-data-page-lang="video['page_lang']"
+                t-att-data-voices="','.join(video['voices'])"
+                t-att-data-captions="','.join(video['captions'])"
                 t-att-data-title="video['title']" t-att-data-phrases="video['phrases']"
                 t-att-aria-haspopup="None if related else 'dialog'">
             <span class="pbhv-mark"><t t-call="pb_help_videos.play_mark"/></span>
@@ -69,6 +71,14 @@
         </t>
     </template>
 
+    <template id="languages" name="Video languages">
+        <t t-translation="off">
+            <option value="en" lang="en">English</option>
+            <option value="vi" lang="vi">Tiếng Việt</option>
+            <option value="id" lang="id">Bahasa Indonesia</option>
+        </t>
+    </template>
+
     <template id="player" name="Video player">
         <dialog class="pbhv-player" aria-labelledby="pbhv-title">
             <div class="pbhv-heading">
@@ -78,6 +88,26 @@
             <video controls="controls" playsinline="playsinline" preload="metadata" aria-labelledby="pbhv-title">
                 <track kind="captions" default="default"/>
             </video>
+            <div class="pbhv-languages">
+                <label>
+                    <span><t>Voice</t></span>
+                    <select class="pbhv-voice">
+                        <t t-call="pb_help_videos.languages"/>
+                    </select>
+                </label>
+                <label>
+                    <span><t>Captions</t></span>
+                    <select class="pbhv-captions">
+                        <option value="off"><t>Off</t></option>
+                        <t t-call="pb_help_videos.languages"/>
+                    </select>
+                </label>
+            </div>
+            <div class="pbhv-screen" role="status">
+                <p hidden="hidden" data-screen="en">The screens in this video are in English.</p>
+                <p hidden="hidden" data-screen="vi">The screens in this video are in Vietnamese.</p>
+                <p hidden="hidden" data-screen="id">The screens in this video are in Indonesian.</p>
+            </div>
             <p class="pbhv-error" role="alert" hidden="hidden">This video could not play. Please try again.</p>
             <section t-if="page_videos and len(page_videos) &gt; 1" class="pbhv-related">
                 <h3>More for this page</h3>

@@ -14,7 +14,7 @@ function status(result) {
 
 async function record({ meta, run }, lang, options) {
   const outDir = path.resolve(options.out, meta.key, lang);
-  const kit = new Kit(meta, { lang, outDir });
+  const kit = new Kit(meta, { lang, voices: options.voices, outDir });
   const [program, ...args] = cfg.resetCmd || [];
   if (meta.shape === 'wide') {
     if (!program || options['no-reset']) throw new Error('Every office run needs a fresh practice copy');
@@ -53,26 +53,38 @@ async function capture(kit, run, program, args, options) {
   return result;
 }
 
-async function main() {
+function parseOptions(args) {
   const { positionals, values } = parseArgs({
+    args,
     allowPositionals: true,
     options: {
       lang: { type: 'string', default: 'en' },
+      voices: { type: 'string', default: cfg.languages.join(',') },
       out: { type: 'string', default: cfg.outRoot },
       'no-reset': { type: 'boolean' },
     },
   });
   const [key] = positionals;
   const keys = caseKeys();
-  const languages = Object.keys(cfg.langs);
+  const languages = cfg.languages;
+  const voices = values.voices.split(',');
+  if (new Set(voices).size !== voices.length || voices.some(v => !languages.includes(v))) {
+    throw new Error('Choose each voice once with --voices en,vi,id or a subset such as --voices vi');
+  }
   if (positionals.length !== 1 || (key !== 'all' && !keys.includes(key)) ||
       (values.lang !== 'all' && !languages.includes(values.lang))) {
-    throw new Error(`Expected node run.js <case|all> [--lang en|vi|id|all] [--out <dir>] [--no-reset], saw ${process.argv.slice(2).join(' ')}`);
+    throw new Error('Expected node run.js <case|all> [--lang en|vi|id|all] [--voices en,vi,id] [--out <dir>] [--no-reset]');
   }
+  return { key, ...values, voices };
+}
+
+async function main() {
+  const values = parseOptions(process.argv.slice(2));
+  const { key } = values;
   const rows = [];
   const parked = [];
-  for (const name of key === 'all' ? keys : [key]) {
-    for (const lang of values.lang === 'all' ? languages : [values.lang]) {
+  for (const name of key === 'all' ? caseKeys() : [key]) {
+    for (const lang of values.lang === 'all' ? cfg.languages : [values.lang]) {
       let result;
       try {
         const scenario = loadCase(name);
@@ -89,16 +101,17 @@ async function main() {
     }
   }
   if (key === 'all' || values.lang === 'all') console.table(rows);
-  if (key === 'all') {
-    if (parked.length) {
-      console.log('Parked cases skipped');
-      console.table(parked);
-    }
-    writeCatalog(path.resolve(values.out));
+  if (parked.length) {
+    console.log('Parked cases skipped');
+    console.table(parked);
   }
+  // A named retry can change the available voices for an existing screen.
+  writeCatalog(path.resolve(values.out));
 }
 
-main().catch(error => {
+if (require.main === module) main().catch(error => {
   console.error(error.message);
   process.exitCode = 1;
 });
+
+module.exports = { parseOptions };

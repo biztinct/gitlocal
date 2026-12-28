@@ -31,25 +31,25 @@ async function run(kit) {
   const view = page.locator('.pbme-pay-card').first().locator('a[href*="/my/payslips/"]:not([href*="report_type="])');
 
   await kit.step({
-    en: 'Tap Payslips at the bottom of the screen.',
-    vi: 'Chạm Phiếu lương ở cuối màn hình.',
-    id: 'Ketuk Slip gaji di bagian bawah layar.',
+    en: 'Tap {ui:Payslips} at the bottom of the screen.',
+    vi: 'Chạm {ui:Phiếu lương} ở cuối màn hình.',
+    id: 'Ketuk {ui:Slip gaji} di bagian bawah layar.',
   });
   await kit.scrollTo(payslips);
   await kit.tap(payslips);
 
   await kit.step({
-    en: 'Tap Show amounts to see the money on your payslip.',
-    vi: 'Chạm Hiện số tiền để xem các khoản trên phiếu lương.',
-    id: 'Ketuk Tampilkan jumlah untuk melihat angka pada slip gaji.',
+    en: 'Tap {ui:Show amounts} to see the money on your payslip.',
+    vi: 'Chạm {ui:Hiện số tiền} để xem các khoản trên phiếu lương.',
+    id: 'Ketuk {ui:Tampilkan jumlah} untuk melihat angka pada slip gaji.',
   });
   await kit.scrollTo(show);
   await kit.tap(show);
 
   await kit.step({
-    en: 'Tap View on the latest payslip.',
-    vi: 'Chạm Chế độ xem trên phiếu lương mới nhất.',
-    id: 'Ketuk Tampilan pada slip gaji terbaru.',
+    en: 'Tap {ui:View} on the latest payslip.',
+    vi: 'Chạm {ui:Chế độ xem} trên phiếu lương mới nhất.',
+    id: 'Ketuk {ui:Tampilan} pada slip gaji terbaru.',
   });
   await kit.scrollTo(view);
   await kit.tap(view);
@@ -60,9 +60,9 @@ async function run(kit) {
   const net = page.locator('.pbme-netcard-v .pbme-amount-real');
 
   await kit.step({
-    en: 'Start with Basic salary. You can also see extra payments like Lunch allowance.',
-    vi: 'Xem lương cơ bản trước. Ở đây còn có các khoản như phụ cấp ăn trưa.',
-    id: 'Lihat dulu gaji pokok. Di sini juga ada tunjangan makan siang.',
+    en: 'Start with {ui:Basic salary}. You can also see extra payments like {ui:Lunch allowance}.',
+    vi: 'Xem {ui:Lương cơ bản} trước. Ở đây còn có các khoản như {ui:Phụ cấp ăn trưa}.',
+    id: 'Lihat dulu {ui:Gaji pokok}. Di sini juga ada {ui:Tunjangan makan siang}.',
   });
   if (!await kit.check('Basic salary is eighteen million dong', () => showAmount(kit, basic, '18000000'))) return;
 
@@ -81,9 +81,9 @@ async function run(kit) {
   })) return;
 
   await kit.step({
-    en: 'Net pay is what you take home after those deductions.',
-    vi: 'Lương thực nhận là số tiền bạn nhận sau khi trừ các khoản đó.',
-    id: 'Gaji bersih adalah jumlah yang Anda terima setelah potongan.',
+    en: '{ui:Net pay} is what you take home after those deductions.',
+    vi: '{ui:Lương thực nhận} là số tiền bạn nhận sau khi trừ các khoản đó.',
+    id: '{ui:Gaji bersih} adalah jumlah yang Anda terima setelah potongan.',
   });
   await kit.check('Net pay matches the seeded amount', () => showAmount(kit, net, '16718500'));
 }

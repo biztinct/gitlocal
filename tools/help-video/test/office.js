@@ -12,7 +12,7 @@ const { revealTarget, cueDuration } = require('../office-cue');
 const { caseKeys, loadCase } = require('../scenarios');
 const { isoDate, nextWeekday } = require('../cases/common');
 const { writeCatalog } = require('../catalog');
-const { minimumMs, vtt } = require('../captions');
+const { minimumMs, screenWords, vtt } = require('../captions');
 
 const keys = caseKeys().filter(key => key.startsWith('office.'));
 assert.equal(keys.length, 4);
@@ -108,7 +108,10 @@ async function timing() {
           down: async () => log.push(['press', ms]), up: async () => log.push(['release', ms]),
         },
       };
-      desktop.narration = { measure: async () => 7200 };
+      desktop.narration = { measure: async sentences => {
+        assert.deepEqual(sentences, title, 'wide timing must measure the complete set of voice lines');
+        return 7200;
+      } };
       desktop.brandCheck = desktop._screenLanguage = async () => {};
       desktop.office = { settle: async (_, options) => {
         if (options?.afterMove) {
@@ -580,7 +583,7 @@ async function payrollLanguages() {
           assert.equal(navigation, timeOrigin === 456);
         }
       } };
-    const kit = { page, office, step: async title => cues.push(title), highlight: async (el, options) => {
+    const kit = { page, office, step: async title => cues.push(screenWords(title, lang)), highlight: async (el, options) => {
       if (el.selector.endsWith('.pbr-lh-t')) assert.match(options.pointAt.selector, /pbr-lh-n$/);
       if (el.selector.endsWith('.pbr-pd')) assert.equal(options.text, true);
       if (el.selector.endsWith('.pbr-sub')) assert.equal(options.text, 'count');
@@ -601,9 +604,9 @@ async function payrollLanguages() {
     };
     await pay.run(kit);
     for (const [step, label] of [[6, gross], [6, deductions], [7, net], [openWeeks ? 9 : 8, submit]]) {
-      assert.ok(cues[step - 1][lang].includes(label));
+      for (const sentence of Object.values(cues[step - 1])) assert.ok(sentence.includes(label));
     }
-    if (lang === 'en') assert.match(cues[5].id, /Gross dan Potongan/);
+    if (lang === 'en') assert.match(cues[5].id, /Gross dan Deductions/);
     assert.equal(taps.length, 2);
     assert.match(taps[1], /\.pf > button\.pbr-btn\.primary$/);
     assert.equal(cues.length, openWeeks ? 10 : 9);
@@ -682,7 +685,7 @@ async function hireConfirmation() {
   assert.match(cues[12].id, /tanpa akun masuk/);
   assert.ok(!cfg.brandWord.test(JSON.stringify([cues, chapters])));
   for (const lang of Object.keys(cfg.langs)) {
-    const readingMs = cues.reduce((sum, title) => sum + Math.max(5000, minimumMs(title, lang)), 0);
+    const readingMs = cues.reduce((sum, title) => sum + Math.max(5000, minimumMs(screenWords(title, lang), lang)), 0);
     assert.ok(readingMs <= 68000, lang + ' should leave time for typing, speech and screen changes');
   }
   await assert.rejects(check([]), assert.AssertionError);
@@ -749,7 +752,7 @@ function catalog() {
   try {
     const dir = path.join(root, meta.key, 'en');
     fs.mkdirSync(dir, { recursive: true });
-    const previous = ['.mp4', '.silent.mp4', '.en.vtt', '.vi.vtt', '.id.vtt'];
+    const previous = ['.mp4', '.silent.mp4', '.en.vtt', '.vi.vtt', '.id.vtt', '.en.mp4', '.vi.mp4', '.id.mp4'];
     for (const ext of previous) fs.writeFileSync(path.join(dir, meta.key + '.en' + ext), 'stale');
     new Kit(meta, { outDir: dir }).failOffice({
       key: meta.key, lang: 'en', shape: 'wide', role: 'office', passed: false, chapters: kit.chapters,

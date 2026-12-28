@@ -50,6 +50,36 @@ msgid "This video could not play. Please try again."
 msgstr "Video ini tidak dapat diputar. Silakan coba lagi."
 
 #. module: pb_help_videos
+#: model_terms:ir.ui.view,arch_db:pb_help_videos.player
+msgid "Voice"
+msgstr "Suara"
+
+#. module: pb_help_videos
+#: model_terms:ir.ui.view,arch_db:pb_help_videos.player
+msgid "Captions"
+msgstr "Teks video"
+
+#. module: pb_help_videos
+#: model_terms:ir.ui.view,arch_db:pb_help_videos.player
+msgid "Off"
+msgstr "Nonaktif"
+
+#. module: pb_help_videos
+#: model_terms:ir.ui.view,arch_db:pb_help_videos.player
+msgid "The screens in this video are in English."
+msgstr "Tampilan di video ini menggunakan bahasa Inggris."
+
+#. module: pb_help_videos
+#: model_terms:ir.ui.view,arch_db:pb_help_videos.player
+msgid "The screens in this video are in Vietnamese."
+msgstr "Tampilan di video ini menggunakan bahasa Vietnam."
+
+#. module: pb_help_videos
+#: model_terms:ir.ui.view,arch_db:pb_help_videos.player
+msgid "The screens in this video are in Indonesian."
+msgstr "Tampilan di video ini menggunakan bahasa Indonesia."
+
+#. module: pb_help_videos
 #. odoo-python
 #: code:addons/pb_help_videos/controllers.py:0
 msgid "Get an answer"

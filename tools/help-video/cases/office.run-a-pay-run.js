@@ -21,9 +21,9 @@ async function run(kit) {
   const runId = Number(await card.getAttribute('data-card'));
   const peek = page.getByRole('dialog', { name, exact: true });
 
-  await say('In Runs, start with the draft for this month.',
-    'Trong Các đợt lương, tìm bản nháp của tháng này.',
-    'Di Runs, cari draf gaji bulan ini.',
+  await say('In {ui:Runs}, start with the draft for this month.',
+    'Trong {ui:Các đợt lương}, tìm bản nháp của tháng này.',
+    'Di {ui:Runs}, cari draf gaji bulan ini.',
     words('Find the draft', 'Tìm bản nháp', 'Cari draf'));
   // The stage text opens "Where it is" on hover. Point at its number
   // in the expanded heading, clear of both the text and the folded lane.
@@ -63,15 +63,15 @@ async function run(kit) {
   const grossLabel = await office.labels(gross.locator('.k'), words('Gross', 'Tổng thu nhập', 'Gross'));
   const dedLabel = await office.labels(deductions.locator('.k'), words('Deductions', 'Khấu trừ', 'Potongan'));
   const netLabel = await office.labels(figures.locator('.net .k'), words('Net pay', 'Thực nhận', 'Net pay'));
-  await say(`Check ${grossLabel.en} and ${dedLabel.en}. Deductions include tax and insurance.`,
-    `Kiểm tra ${grossLabel.vi} và ${dedLabel.vi}, gồm thuế và bảo hiểm.`,
-    `Periksa ${grossLabel.id} dan ${dedLabel.id}. Potongan mencakup pajak dan asuransi.`,
+  await say(`Check {ui:${grossLabel.en}} and {ui:${dedLabel.en}}. Deductions include tax and insurance.`,
+    `Kiểm tra {ui:${grossLabel.vi}} và {ui:${dedLabel.vi}}, gồm thuế và bảo hiểm.`,
+    `Periksa {ui:${grossLabel.id}} dan {ui:${dedLabel.id}}. Potongan mencakup pajak dan asuransi.`,
     words('Check the totals', 'Kiểm tra tổng số tiền', 'Periksa total'));
   await kit.highlight(gross, { also: [deductions] });
 
-  await say(`Check the full ${netLabel.en} amount. Gross minus deductions should match it.`,
-    `Đối chiếu số tiền ${netLabel.vi} với tổng thu nhập trừ các khoản khấu trừ.`,
-    `Periksa jumlah ${netLabel.id}. Hasilnya harus sama dengan gaji kotor dikurangi potongan.`);
+  await say(`Check the full {ui:${netLabel.en}} amount. Gross minus deductions should match it.`,
+    `Đối chiếu số tiền {ui:${netLabel.vi}} với tổng thu nhập trừ các khoản khấu trừ.`,
+    `Periksa jumlah {ui:${netLabel.id}}. Hasilnya harus sama dengan gaji kotor dikurangi potongan.`);
   const net = figures.locator('.net .full');
   assert.equal((await kit.text(net)).replace(/\D/g, ''), '50155500');
   await kit.highlight(net, { also: [peek.locator('.pbr-chk:not(.bad)')] });
@@ -88,9 +88,9 @@ async function run(kit) {
 
   const submit = peek.locator('.pf > button.pbr-btn.primary');
   const action = await office.labels(submit, words('Submit for approval', 'Gửi để phê duyệt', 'Submit for approval'));
-  await say(`When the figures are right, click ${action.en}.`,
-    `Khi các số đã đúng, bấm ${action.vi}.`,
-    `Jika angkanya sudah benar, klik ${action.id}.`,
+  await say(`When the figures are right, click {ui:${action.en}}.`,
+    `Khi các số đã đúng, bấm {ui:${action.vi}}.`,
+    `Jika angkanya sudah benar, klik {ui:${action.id}}.`,
     words('Send for approval', 'Gửi để phê duyệt', 'Kirim untuk disetujui'));
   // The notification's next action reloads the entire application. Ignore
   // any short-lived card on the old board before that navigation commits.

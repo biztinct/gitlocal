@@ -35,11 +35,11 @@ async function run(kit, { t }) {
   const fixLink = row.locator(`a[href="#fix-${missing}"]`);
   const form = page.locator(`form[action$="${path}/fix"]`);
 
-  // pb_me_portal/i18n/{vi_VN,id_ID}.po: Home, Needs you, Timesheet.
+  // pb_me_portal/i18n/{vi_VN,id_ID}.po: Home, Needs you and the one-day alert.
   await kit.step({
-    en: 'On Home, look under Needs you. Tap the line about your timesheet.',
-    vi: 'Trên Trang chủ, xem mục Đang chờ bạn. Chạm dòng về Bảng công.',
-    id: 'Di Beranda, lihat bagian Perlu tindakan Anda. Ketuk baris tentang lembar waktu Anda.',
+    en: 'On {ui:Home}, look under {ui:Needs you}. Tap {ui:1 day missing on your timesheet}.',
+    vi: 'Trên {ui:Trang chủ}, xem mục {ui:Đang chờ bạn}. Chạm {ui:Bảng công thiếu 1 ngày}.',
+    id: 'Di {ui:Beranda}, lihat {ui:Perlu tindakan Anda}. Ketuk {ui:1 hari hilang di lembar waktu Anda}.',
   });
   if (!await kit.check('Home shows one missing day this week', async () => {
     await need.waitFor({ timeout: 4000 });
@@ -57,9 +57,9 @@ async function run(kit, { t }) {
   // pb_ess_workforce/i18n/{vi_VN,id_ID}.po: Previous week, My Timesheet, Request a fix.
   if (isMonday) {
     await kit.step({
-      en: 'To fix last Friday, tap Previous week.',
-      vi: 'Để sửa giờ chấm công thứ Sáu tuần trước, chạm Tuần trước.',
-      id: 'Untuk memperbaiki jam absen Jumat lalu, ketuk Minggu sebelumnya.',
+      en: 'To fix last Friday, tap {ui:Previous week}.',
+      vi: 'Để sửa giờ chấm công thứ Sáu tuần trước, chạm {ui:Tuần trước}.',
+      id: 'Untuk memperbaiki jam absen Jumat lalu, ketuk {ui:Minggu sebelumnya}.',
     });
     await kit.scrollTo(previous);
     await kit.tap(previous);
@@ -70,7 +70,7 @@ async function run(kit, { t }) {
   await kit.step({
     en: 'This is your timesheet. One day has no clock time.',
     vi: 'Đây là bảng chấm công của bạn.',
-    id: 'Ini halaman Catatan waktu saya. Ada satu hari tanpa jam absen.',
+    id: 'Ini catatan waktu Anda. Ada satu hari tanpa jam absen.',
   });
   if (!await kit.check('The seeded day has scheduled hours and no worked hours', async () => {
     if (!await fixLink.isVisible()) throw new Error(`Expected a fix link for ${missing}`);
@@ -84,9 +84,9 @@ async function run(kit, { t }) {
   })) return;
 
   await kit.step({
-    en: 'Go to Request a fix and choose that day.',
-    vi: 'Đến phần Yêu cầu điều chỉnh và chọn ngày đó.',
-    id: 'Buka bagian Minta perbaikan, lalu pilih hari itu.',
+    en: 'Go to {ui:Request a fix} and choose that day.',
+    vi: 'Đến phần {ui:Yêu cầu điều chỉnh} và chọn ngày đó.',
+    id: 'Buka bagian {ui:Minta perbaikan}, lalu pilih hari itu.',
   });
   const day = form.locator('select[name="day"]');
   await day.selectOption(missing);
@@ -118,9 +118,9 @@ async function run(kit, { t }) {
   // portal_templates.xml:354–358. Lan reports to Minh, who has an active login.
   // pb_ess_workforce/i18n/{vi_VN,id_ID}.po: Send to my manager.
   await kit.step({
-    en: 'Tap Send to my manager.',
-    vi: 'Chạm Gửi cho quản lý.',
-    id: 'Ketuk Kirim ke atasan saya.',
+    en: 'Tap {ui:Send to my manager}.',
+    vi: 'Chạm {ui:Gửi cho quản lý}.',
+    id: 'Ketuk {ui:Kirim ke atasan saya}.',
   });
   const submit = form.locator('button[type="submit"]');
   if (!await kit.check('The submit button names the manager', async () => {

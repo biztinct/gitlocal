@@ -73,9 +73,9 @@ async function run(kit, { t }) {
   await kit.scrollTo(instructionList);
 
   await kit.step({
-    en: 'Tap Not now if you want to do it later.',
-    vi: 'Chạm Để sau nếu bạn muốn làm sau.',
-    id: 'Ketuk Nanti saja jika Anda ingin melakukannya nanti.',
+    en: 'Tap {ui:Not now} if you want to do it later.',
+    vi: 'Chạm {ui:Để sau} nếu bạn muốn làm sau.',
+    id: 'Ketuk {ui:Nanti saja} jika Anda ingin melakukannya nanti.',
   });
   await kit.scrollTo(later);
   await kit.tap(later);
@@ -89,18 +89,18 @@ async function run(kit, { t }) {
   })) return;
 
   await kit.step({
-    en: 'To find the guide again, tap More at the bottom.',
-    vi: 'Để tìm lại hướng dẫn, chạm Khác ở cuối màn hình.',
-    id: 'Untuk menemukan panduan lagi, ketuk Lainnya di bagian bawah.',
+    en: 'To find the guide again, tap {ui:More} at the bottom.',
+    vi: 'Để tìm lại hướng dẫn, chạm {ui:Khác} ở cuối màn hình.',
+    id: 'Untuk menemukan panduan lagi, ketuk {ui:Lainnya} di bagian bawah.',
   });
   await kit.scrollTo(more);
   await kit.tap(more);
   await kit.scrollTo(openGuide);
 
   await kit.step({
-    en: 'Tap Put on home screen to open the guide again.',
-    vi: 'Chạm Thêm vào màn hình chính để mở lại hướng dẫn.',
-    id: 'Ketuk Tambahkan ke layar utama untuk membuka panduan lagi.',
+    en: 'Tap {ui:Put on home screen} to open the guide again.',
+    vi: 'Chạm {ui:Thêm vào màn hình chính} để mở lại hướng dẫn.',
+    id: 'Ketuk {ui:Tambahkan ke layar utama} untuk membuka panduan lagi.',
   });
   await kit.tap(openGuide);
   await kit.check('The same three iPhone instructions are visible again', showsIPhoneSteps);

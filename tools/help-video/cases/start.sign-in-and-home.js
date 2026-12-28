@@ -39,9 +39,9 @@ async function run(kit, { lang }) {
   const moreIcon = page.locator('nav.o_pbme_appbar [data-tab="more"] .o_pbme_pill');
 
   await kit.step({
-    en: 'This is Home. Check your name at the top.',
-    vi: 'Đây là Trang chủ. Kiểm tra tên của bạn ở trên cùng.',
-    id: 'Ini Beranda. Periksa nama Anda di bagian atas.',
+    en: 'This is {ui:Home}. Check your name at the top.',
+    vi: 'Đây là {ui:Trang chủ}. Kiểm tra tên của bạn ở trên cùng.',
+    id: 'Ini {ui:Beranda}. Periksa nama Anda di bagian atas.',
   });
   if (!await kit.check('Home greets the signed-in employee', async () => {
     await greeting.waitFor({ state: 'visible' });
@@ -72,9 +72,9 @@ async function run(kit, { lang }) {
   await kit.highlight(leaveRing, 1300);
 
   await kit.step({
-    en: 'You can find other pages under More at the bottom.',
-    vi: 'Bạn có thể tìm các trang khác trong mục Khác ở cuối màn hình.',
-    id: 'Temukan halaman lain di menu Lainnya di bagian bawah.',
+    en: 'You can find other pages under {ui:More} at the bottom.',
+    vi: 'Bạn có thể tìm các trang khác trong mục {ui:Khác} ở cuối màn hình.',
+    id: 'Temukan halaman lain di menu {ui:Lainnya} di bagian bawah.',
   });
   await kit.scrollTo(moreIcon);
 }

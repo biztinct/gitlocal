@@ -32,14 +32,14 @@ async function run(kit, { t }) {
   const requestDate = request.locator('td:first-child');
   const state = request.locator('.pbme-badge--submitted');
 
-  await kit.step({ en: 'Tap More.', vi: 'Chạm Khác.', id: 'Ketuk Lainnya.' });
+  await kit.step({ en: 'Tap {ui:More}.', vi: 'Chạm {ui:Khác}.', id: 'Ketuk {ui:Lainnya}.' });
   await kit.scrollTo(more);
   await kit.tap(more);
 
   await kit.step({
-    en: 'Open My Overtime.',
-    vi: 'Mở Tăng ca của tôi.',
-    id: 'Buka Lembur saya.',
+    en: 'Open {ui:My Overtime}.',
+    vi: 'Mở {ui:Tăng ca của tôi}.',
+    id: 'Buka {ui:Lembur saya}.',
   });
   await kit.scrollTo(overtime);
   await kit.tap(overtime);
@@ -69,9 +69,9 @@ async function run(kit, { t }) {
   await kit.fill(reason, t('Finish the stock count.', 'Để đếm hàng cho xong.', 'Menyelesaikan penghitungan stok.'));
 
   await kit.step({
-    en: 'Tap Send for approval.',
-    vi: 'Chạm Gửi duyệt.',
-    id: 'Ketuk Kirim untuk persetujuan.',
+    en: 'Tap {ui:Send for approval}.',
+    vi: 'Chạm {ui:Gửi duyệt}.',
+    id: 'Ketuk {ui:Kirim untuk persetujuan}.',
   });
   await kit.scrollTo(submit);
   await kit.tap(submit);
@@ -91,9 +91,9 @@ async function run(kit, { t }) {
   await kit.highlight(requestDate, 1800);
 
   await kit.step({
-    en: 'Look for Submitted at the end of the row.',
-    vi: 'Tìm chữ Submitted ở cuối dòng.',
-    id: 'Cari tulisan Submitted di ujung baris.',
+    en: 'Look for {ui:Submitted} at the end of the row.',
+    vi: 'Tìm chữ {ui:Submitted} ở cuối dòng.',
+    id: 'Cari tulisan {ui:Submitted} di ujung baris.',
   });
   await kit.check('The saved request shows Submitted after reload', async () => {
     // Scroll the padded cell into view so the outline around the badge fits inside the table.

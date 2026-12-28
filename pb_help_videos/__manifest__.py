@@ -1,7 +1,7 @@
 {
     'name': 'Help videos',
     'summary': 'Short guides for employee pages',
-    'version': '19.0.1.0.0',
+    'version': '19.0.1.1.0',
     'category': 'Human Resources',
     'author': 'Payobook',
     'license': 'LGPL-3',

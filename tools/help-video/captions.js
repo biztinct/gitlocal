@@ -1,7 +1,23 @@
-const { subs } = require('./config');
+const { languages } = require('./config');
+
+// Mark only the words a viewer must find on screen, in the same order in
+// all three sentences. Unmarked prose stays in its own language.
+function screenWords(title, screen) {
+  const marker = /\{ui:([^{}]+)\}/g;
+  const labels = Array.from(title[screen]?.matchAll(marker) || [], match => match[1]);
+  return Object.fromEntries(languages.map(lang => {
+    if (!title[lang]?.trim()) throw new Error(`Missing ${lang} caption`);
+    let index = 0;
+    const text = title[lang].replace(marker, () => labels[index++]);
+    if (index !== labels.length || text.includes('{ui:')) {
+      throw new Error(`Mismatched screen words in ${lang} caption on ${screen} screen`);
+    }
+    return [lang, text];
+  }));
+}
 
 function minimumMs(title, lang, spokenMs = 0) {
-  const lengths = subs[lang].map(sub => {
+  const lengths = languages.map(sub => {
     if (typeof title[sub] !== 'string' || !title[sub].trim()) {
       throw new Error(`Expected a ${sub} caption for ${lang}, saw an empty or missing caption`);
     }
@@ -25,4 +41,4 @@ function vtt(chapters, seconds, sub) {
   return 'WEBVTT\n\n' + cues.join('\n');
 }
 
-module.exports = { minimumMs, vtt };
+module.exports = { minimumMs, screenWords, vtt };

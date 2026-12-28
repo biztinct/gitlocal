@@ -31,18 +31,18 @@ async function run(kit) {
   const read = card.locator('a[target="_blank"][href*="/my/policies/"][href$="/file"]');
 
   await kit.step({
-    en: 'Tap More at the bottom of the screen.',
-    vi: 'Chạm Khác ở cuối màn hình.',
-    id: 'Ketuk Lainnya di bagian bawah layar.',
+    en: 'Tap {ui:More} at the bottom of the screen.',
+    vi: 'Chạm {ui:Khác} ở cuối màn hình.',
+    id: 'Ketuk {ui:Lainnya} di bagian bawah layar.',
   });
   await kit.scrollTo(more);
   await kit.tap(more);
   await kit.scrollTo(policies);
 
   await kit.step({
-    en: 'Open Policies to find the rules your company has shared.',
-    vi: 'Mở Chính sách để xem những quy định công ty đã chia sẻ.',
-    id: 'Buka Kebijakan untuk melihat aturan yang dibagikan perusahaan.',
+    en: 'Open {ui:Policies} to find the rules your company has shared.',
+    vi: 'Mở {ui:Chính sách} để xem những quy định công ty đã chia sẻ.',
+    id: 'Buka {ui:Kebijakan} untuk melihat aturan yang dibagikan perusahaan.',
   });
   await kit.tap(policies);
   if (!await kit.check('Lan sees the published staff handbook', async () => {
@@ -66,9 +66,9 @@ async function run(kit) {
 
   await kit.scrollTo(read);
   await kit.step({
-    en: 'Tap Read to open the guide.',
-    vi: 'Chạm Đọc để mở hướng dẫn.',
-    id: 'Ketuk Baca untuk membuka panduan.',
+    en: 'Tap {ui:Read} to open the guide.',
+    vi: 'Chạm {ui:Đọc} để mở hướng dẫn.',
+    id: 'Ketuk {ui:Baca} untuk membuka panduan.',
   });
   // Check the actual link with Lan's session while the recording stays on the card.
   await kit.check('Read returns the inline handbook PDF', async () => {

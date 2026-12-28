@@ -50,6 +50,36 @@ msgid "This video could not play. Please try again."
 msgstr "Không phát được video này. Vui lòng thử lại."
 
 #. module: pb_help_videos
+#: model_terms:ir.ui.view,arch_db:pb_help_videos.player
+msgid "Voice"
+msgstr "Giọng đọc"
+
+#. module: pb_help_videos
+#: model_terms:ir.ui.view,arch_db:pb_help_videos.player
+msgid "Captions"
+msgstr "Phụ đề"
+
+#. module: pb_help_videos
+#: model_terms:ir.ui.view,arch_db:pb_help_videos.player
+msgid "Off"
+msgstr "Tắt"
+
+#. module: pb_help_videos
+#: model_terms:ir.ui.view,arch_db:pb_help_videos.player
+msgid "The screens in this video are in English."
+msgstr "Các màn hình trong video này dùng tiếng Anh."
+
+#. module: pb_help_videos
+#: model_terms:ir.ui.view,arch_db:pb_help_videos.player
+msgid "The screens in this video are in Vietnamese."
+msgstr "Các màn hình trong video này dùng tiếng Việt."
+
+#. module: pb_help_videos
+#: model_terms:ir.ui.view,arch_db:pb_help_videos.player
+msgid "The screens in this video are in Indonesian."
+msgstr "Các màn hình trong video này dùng tiếng Indonesia."
+
+#. module: pb_help_videos
 #. odoo-python
 #: code:addons/pb_help_videos/controllers.py:0
 msgid "Get an answer"

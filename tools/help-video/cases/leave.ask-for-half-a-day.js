@@ -34,17 +34,17 @@ async function run(kit, { t }) {
   const waitingLabel = t('Waiting approval', 'Chờ duyệt', 'Menunggu persetujuan');
 
   await kit.step({
-    en: 'Tap Leave at the bottom.',
-    vi: 'Chạm Nghỉ phép ở cuối màn hình.',
-    id: 'Ketuk Cuti di bagian bawah.',
+    en: 'Tap {ui:Leave} at the bottom.',
+    vi: 'Chạm {ui:Nghỉ phép} ở cuối màn hình.',
+    id: 'Ketuk {ui:Cuti} di bagian bawah.',
   });
   await kit.scrollTo(leave);
   await kit.tap(leave);
 
   await kit.step({
-    en: 'Under Request time off, choose a kind of leave that allows half days.',
-    vi: 'Trong mục Xin nghỉ phép, chọn loại cho phép nghỉ nửa ngày.',
-    id: 'Di Ajukan cuti, pilih jenis cuti yang bisa diambil setengah hari.',
+    en: 'Under {ui:Request time off}, choose a kind of leave that allows half days.',
+    vi: 'Trong mục {ui:Xin nghỉ phép}, chọn loại cho phép nghỉ nửa ngày.',
+    id: 'Di {ui:Ajukan cuti}, pilih jenis cuti yang bisa diambil setengah hari.',
   });
   await kit.scrollTo(kind);
   await kit.tap(kind);
@@ -58,9 +58,9 @@ async function run(kit, { t }) {
   if (await last.inputValue() !== day) await kit.setDate(last, day);
 
   await kit.step({
-    en: 'Choose Afternoon to take the second half of the day off.',
-    vi: 'Chọn Buổi chiều để nghỉ vào nửa ngày sau.',
-    id: 'Pilih Siang untuk cuti pada paruh kedua hari itu.',
+    en: 'Choose {ui:Afternoon} to take the second half of the day off.',
+    vi: 'Chọn {ui:Buổi chiều} để nghỉ vào nửa ngày sau.',
+    id: 'Pilih {ui:Siang} untuk cuti pada paruh kedua hari itu.',
   });
   await part.selectOption('pm');
   await kit.highlight(part, 1200);
@@ -81,9 +81,9 @@ async function run(kit, { t }) {
   })) return;
 
   await kit.step({
-    en: 'Tap Send for approval.',
-    vi: 'Chạm Gửi duyệt.',
-    id: 'Ketuk Kirim untuk persetujuan.',
+    en: 'Tap {ui:Send for approval}.',
+    vi: 'Chạm {ui:Gửi duyệt}.',
+    id: 'Ketuk {ui:Kirim untuk persetujuan}.',
   });
   await kit.scrollTo(send);
   // pb_ess_workforce/controllers/portal.py:204–228.

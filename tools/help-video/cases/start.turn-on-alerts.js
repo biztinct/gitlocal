@@ -44,9 +44,9 @@ async function run(kit, { t }) {
   await enable.waitFor({ state: 'visible' });
 
   await kit.step({
-    en: 'Tap Turn on. If your phone asks for permission, allow it.',
-    vi: 'Chạm Bật. Nếu điện thoại hỏi quyền gửi thông báo, hãy cho phép.',
-    id: 'Ketuk Aktifkan. Jika ponsel meminta izin, izinkan.',
+    en: 'Tap {ui:Turn on}. If your phone asks for permission, allow it.',
+    vi: 'Chạm {ui:Bật}. Nếu điện thoại hỏi quyền gửi thông báo, hãy cho phép.',
+    id: 'Ketuk {ui:Aktifkan}. Jika ponsel meminta izin, izinkan.',
   });
   await kit.scrollTo(enable);
   await kit.tap(enable);
@@ -57,9 +57,9 @@ async function run(kit, { t }) {
   })) return;
 
   await kit.step({
-    en: 'You can check this setting again in More.',
-    vi: 'Bạn có thể kiểm tra lại trong mục Khác.',
-    id: 'Anda bisa memeriksanya lagi di Lainnya.',
+    en: 'You can check this setting again in {ui:More}.',
+    vi: 'Bạn có thể kiểm tra lại trong mục {ui:Khác}.',
+    id: 'Anda bisa memeriksanya lagi di {ui:Lainnya}.',
   });
   await kit.scrollTo(more);
   await kit.tap(more);

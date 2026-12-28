@@ -26,14 +26,14 @@ async function run(kit) {
   const shifts = week.locator('.pbew-shift');
   const confirmed = shifts.and(page.locator('.pbew-shift--acked'));
 
-  await kit.step({ en: 'Tap More.', vi: 'Chạm Khác.', id: 'Ketuk Lainnya.' });
+  await kit.step({ en: 'Tap {ui:More}.', vi: 'Chạm {ui:Khác}.', id: 'Ketuk {ui:Lainnya}.' });
   await kit.scrollTo(more);
   await kit.tap(more);
 
   await kit.step({
-    en: 'Open My Schedule.',
-    vi: 'Mở Lịch làm việc của tôi.',
-    id: 'Buka Jadwal saya.',
+    en: 'Open {ui:My Schedule}.',
+    vi: 'Mở {ui:Lịch làm việc của tôi}.',
+    id: 'Buka {ui:Jadwal saya}.',
   });
   await kit.scrollTo(schedule);
   await kit.tap(schedule);
@@ -56,9 +56,9 @@ async function run(kit) {
 
   // pb_ess_workforce/i18n/{vi_VN,id_ID}.po: Confirm week (%(count)s).
   await kit.step({
-    en: 'Tap Confirm week to confirm all five shifts.',
-    vi: 'Chạm Xác nhận cả tuần để xác nhận cả năm ca.',
-    id: 'Ketuk Konfirmasi minggu untuk mengonfirmasi kelima giliran kerja.',
+    en: 'Tap {ui:Confirm week} to confirm all five shifts.',
+    vi: 'Chạm {ui:Xác nhận cả tuần} để xác nhận cả năm ca.',
+    id: 'Ketuk {ui:Konfirmasi minggu} untuk mengonfirmasi kelima giliran kerja.',
   });
   await kit.scrollTo(confirm);
   await kit.tap(confirm);

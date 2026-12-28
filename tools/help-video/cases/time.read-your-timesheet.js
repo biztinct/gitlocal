@@ -24,31 +24,31 @@ async function run(kit) {
   const totals = cards.locator('.pbme-tile-v');
   const monday = page.locator('.pbew-wk tbody tr').first().locator('td.pbme-num');
 
-  await kit.step({ en: 'Tap More.', vi: 'Chạm Khác.', id: 'Ketuk Lainnya.' });
+  await kit.step({ en: 'Tap {ui:More}.', vi: 'Chạm {ui:Khác}.', id: 'Ketuk {ui:Lainnya}.' });
   await kit.scrollTo(more);
   await kit.tap(more);
 
   await kit.step({
-    en: 'Open My Timesheet.',
-    vi: 'Mở Bảng chấm công của tôi.',
-    id: 'Buka Catatan waktu saya.',
+    en: 'Open {ui:My Timesheet}.',
+    vi: 'Mở {ui:Bảng chấm công của tôi}.',
+    id: 'Buka {ui:Catatan waktu saya}.',
   });
   await kit.scrollTo(timesheet);
   await kit.tap(timesheet);
 
   await kit.step({
-    en: 'Tap Previous week to see last week’s hours.',
-    vi: 'Chạm Tuần trước để xem giờ làm của tuần trước.',
-    id: 'Ketuk Minggu sebelumnya untuk melihat jam kerja minggu lalu.',
+    en: 'Tap {ui:Previous week} to see last week’s hours.',
+    vi: 'Chạm {ui:Tuần trước} để xem giờ làm của tuần trước.',
+    id: 'Ketuk {ui:Minggu sebelumnya} untuk melihat jam kerja minggu lalu.',
   });
   await kit.scrollTo(previous);
   await kit.tap(previous);
 
   // pb_ess_workforce/i18n/{vi_VN,id_ID}.po: Scheduled, Worked, Difference.
   await kit.step({
-    en: 'Compare Scheduled, Worked and Difference.',
-    vi: 'Xem ba ô Theo lịch, Đã làm và Chênh lệch.',
-    id: 'Lihat tiga kotak Terjadwal, Bekerja, dan Selisih.',
+    en: 'Compare {ui:Scheduled}, {ui:Worked} and {ui:Difference}.',
+    vi: 'Xem ba ô {ui:Theo lịch}, {ui:Đã làm} và {ui:Chênh lệch}.',
+    id: 'Lihat tiga kotak {ui:Terjadwal}, {ui:Bekerja}, dan {ui:Selisih}.',
   });
   if (!await kit.check('Previous week totals match the practice roster and punches', async () => {
     await page.waitForURL(url => url.searchParams.get('week') === week);

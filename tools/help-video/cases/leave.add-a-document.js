@@ -48,26 +48,26 @@ async function run(kit, { lang }) {
   const saved = row.locator('.pbew-lv-files a[href*="access_token="] .pbew-doc-n').filter({ hasText: name });
 
   await kit.step({
-    en: 'Tap Leave at the bottom.',
-    vi: 'Chạm Nghỉ phép ở cuối màn hình.',
-    id: 'Ketuk Cuti di bagian bawah.',
+    en: 'Tap {ui:Leave} at the bottom.',
+    vi: 'Chạm {ui:Nghỉ phép} ở cuối màn hình.',
+    id: 'Ketuk {ui:Cuti} di bagian bawah.',
   });
   await kit.scrollTo(leave);
   await kit.tap(leave);
 
   await kit.step({
-    en: 'Find your request in My requests. Tap Add a document.',
-    vi: 'Tìm đơn trong Đơn của tôi. Chạm Thêm giấy tờ.',
-    id: 'Cari permintaan di Pengajuan saya. Ketuk Tambahkan dokumen.',
+    en: 'Find your request in {ui:My requests}. Tap {ui:Add a document}.',
+    vi: 'Tìm đơn trong {ui:Đơn của tôi}. Chạm {ui:Thêm giấy tờ}.',
+    id: 'Cari permintaan di {ui:Pengajuan saya}. Ketuk {ui:Tambahkan dokumen}.',
   });
   await kit.scrollTo(open);
   await kit.tap(open);
   const requestId = await row.getAttribute('data-pbew-leave');
 
   await kit.step({
-    en: 'Tap Choose a file and pick your sick note.',
-    vi: 'Chạm Chọn tệp rồi chọn giấy nghỉ ốm.',
-    id: 'Ketuk Pilih file lalu pilih surat sakit Anda.',
+    en: 'Tap {ui:Choose a file} and pick your sick note.',
+    vi: 'Chạm {ui:Chọn tệp} rồi chọn giấy nghỉ ốm.',
+    id: 'Ketuk {ui:Pilih file} lalu pilih surat sakit Anda.',
   });
   await kit.scrollTo(picker);
   const [chooser] = await Promise.all([
@@ -81,9 +81,9 @@ async function run(kit, { lang }) {
   })) return;
 
   await kit.step({
-    en: 'Tap Add it to save the file with your request.',
-    vi: 'Chạm Thêm để lưu tệp vào đơn.',
-    id: 'Ketuk Tambahkan untuk menyimpan file pada permintaan Anda.',
+    en: 'Tap {ui:Add it} to save the file with your request.',
+    vi: 'Chạm {ui:Thêm} để lưu tệp vào đơn.',
+    id: 'Ketuk {ui:Tambahkan} untuk menyimpan file pada permintaan Anda.',
   });
   await kit.scrollTo(save);
   // pb_ess_workforce/controllers/portal.py:263–270.

@@ -1,5 +1,5 @@
 const assert = require('node:assert/strict');
-const { minimumMs, vtt } = require('../captions');
+const { minimumMs, screenWords, vtt } = require('../captions');
 const { Kit } = require('../kit');
 const { overruns } = require('../voice');
 
@@ -7,10 +7,17 @@ const short = { en: 'Tap Leave.', vi: 'Chạm Nghỉ phép.', id: 'Ketuk Leave.'
 const long = { en: 'A'.repeat(45), vi: 'ế'.repeat(46), id: 'B'.repeat(75) };
 assert.equal(minimumMs(short, 'en'), 2500);
 assert.equal(minimumMs(long, 'en'), 5000);
-assert.equal(minimumMs(long, 'vi'), 3067);
-assert.equal(minimumMs({ en: short.en, id: short.id }, 'id'), 2500);
+assert.equal(minimumMs(long, 'vi'), 5000);
+assert.throws(() => minimumMs({ en: short.en, id: short.id }, 'id'), /vi caption/);
 assert.equal(minimumMs(short, 'id', 3200), 3600);
 assert.equal(minimumMs(long, 'id', 3200), 5000);
+const marked = { en: 'Open {ui:Leave}. Tap {ui:Send for approval}.',
+  vi: 'Mở {ui:Nghỉ phép}. Chạm {ui:Gửi duyệt}.', id: 'Buka {ui:Cuti}. Ketuk {ui:Kirim untuk persetujuan}.' };
+assert.equal(screenWords(marked, 'en').vi, 'Mở Leave. Chạm Send for approval.');
+assert.equal(screenWords(marked, 'vi').id, 'Buka Nghỉ phép. Ketuk Gửi duyệt.');
+assert.equal(screenWords(marked, 'id').en, 'Open Cuti. Tap Kirim untuk persetujuan.');
+assert.deepEqual(screenWords(short, 'vi'), short);
+assert.throws(() => screenWords({ ...marked, vi: 'Mở {ui:Nghỉ phép}.' }, 'en'), /Mismatched/);
 assert.throws(() => minimumMs({ en: 'Missing translations' }, 'vi'), /vi caption/);
 console.log('PASS 2.5 second floor, longest enabled subtitle, rounding up and missing translations');
 
@@ -64,7 +71,7 @@ async function spokenPacing() {
   kit.brandCheck = kit._screenLanguage = async () => {};
   kit.narration = {
     async measure(text) {
-      assert.equal(text, short.id);
+      assert.deepEqual(text, short);
       now += 100;
       return 3600;
     },

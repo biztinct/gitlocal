@@ -92,9 +92,9 @@ async function run(kit, { t }) {
 
   const heading = queue.locator('.panel-h .ttl');
   const title = await office.labels(heading, words('Approval queue', 'Hàng chờ phê duyệt', 'Antrean persetujuan'));
-  await say(`In the ${title.en}, look for requests that still need a decision.`,
-    `Trong ${title.vi}, tìm những đơn cần bạn xem xét.`,
-    `Di ${title.id}, cari pengajuan yang masih perlu diputuskan.`,
+  await say(`In the {ui:${title.en}}, look for requests that still need a decision.`,
+    `Trong {ui:${title.vi}}, tìm những đơn cần bạn xem xét.`,
+    `Di {ui:${title.id}}, cari pengajuan yang masih perlu diputuskan.`,
     words('Find the request', 'Tìm đơn', 'Cari pengajuan'));
   await kit.highlight(heading);
 
@@ -103,16 +103,16 @@ async function run(kit, { t }) {
     'Periksa namanya dulu. Pengajuan ini dari Lan Nguyen.');
   await kit.highlight(row.locator('.nm'));
 
-  await say('Read the status beside the dates. This request is waiting for approval.',
-    'Xem trạng thái cạnh ngày nghỉ. Đơn này Đang chờ duyệt.',
-    'Lihat status di samping tanggal. Pengajuan ini Menunggu persetujuan.');
+  await say('Read the status beside the dates. It says {ui:Waiting for approval}.',
+    'Xem trạng thái cạnh ngày nghỉ. Đơn này {ui:Đang chờ duyệt}.',
+    'Lihat status di samping tanggal. Pengajuan ini {ui:Menunggu persetujuan}.');
   const state = row.locator('.st');
   assert.equal(await kit.text(state), t('Waiting for approval', 'Đang chờ duyệt', 'Menunggu persetujuan'));
   await kit.highlight(state);
 
-  await say('Check the type of leave. Lan has asked for sick leave.',
-    'Kiểm tra loại nghỉ. Lan xin Nghỉ ốm.',
-    'Periksa jenis cutinya. Lan mengajukan Cuti sakit.',
+  await say('Check the type of leave. Lan has asked for {ui:Sick leave}.',
+    'Kiểm tra loại nghỉ. Lan xin {ui:Nghỉ ốm}.',
+    'Periksa jenis cutinya. Lan mengajukan {ui:Cuti sakit}.',
     words('Check the dates', 'Kiểm tra ngày nghỉ', 'Periksa tanggal'));
   const type = row.locator('.tchip');
   assert.equal(await kit.text(type), t('Sick leave', 'Nghỉ ốm', 'Cuti sakit'));

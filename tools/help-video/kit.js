@@ -6,7 +6,7 @@ const ffmpeg = require('ffmpeg-static');
 const cfg = require('./config');
 const { Office, officeStorage, installOfficeHelpers, officePointer, pointerRoute } = require('./office');
 const { pw } = require('./cases/common');
-const { minimumMs, vtt } = require('./captions');
+const { minimumMs, screenWords, vtt } = require('./captions');
 const { wideCue } = require('./office-cue');
 const { Narration } = require('./voice');
 
@@ -22,9 +22,10 @@ function desktopPointer() {
 }
 
 class Kit {
-  constructor(meta, { lang = 'en', profile = 'phone', outDir } = {}) {
+  constructor(meta, { lang = 'en', voices = cfg.languages, profile = 'phone', outDir } = {}) {
     this.meta = meta;
     this.lang = lang;
+    this.voices = voices;
     this.language = cfg.langs[lang];
     this.wide = meta.shape === 'wide';
     this.profile = cfg.profiles[this.wide ? 'desktop' : profile];
@@ -175,7 +176,7 @@ class Kit {
 
   async _record(context) {
     this.framesDir = fs.mkdtempSync(path.join(this.outDir, '.frames-'));
-    this.narration = new Narration(this.language, this.framesDir);
+    this.narration = new Narration(this.voices, this.framesDir);
     const cdp = this.cdp = await context.newCDPSession(this.page);
     cdp.on('Page.screencastFrame', frame => {
       try {
@@ -203,9 +204,11 @@ class Kit {
   async step(title, { signIn = false, chapter } = {}) {
     if (!this.wide) await this.endStep();
     const label = `step ${this.cues.length + 1}`;
-    if (this._guard(label + ' captions', JSON.stringify(title))) {
+    const resolved = screenWords(title, this.lang);
+    if (this._guard(label + ' captions', JSON.stringify([title, resolved]))) {
       throw new Error(`Cannot speak or display a forbidden brand in ${label}`);
     }
+    title = resolved;
     if (this.wide) {
       if (this.pendingCue) throw new Error('The previous caption has no target');
       if (chapter && this._guard(label + ' chapter', JSON.stringify(chapter))) throw new Error('Unexpected chapter branding');
@@ -215,7 +218,7 @@ class Kit {
       return;
     }
     const now = signIn ? this.started : Date.now();
-    const spokenMs = await this.narration.measure(title[this.lang]);
+    const spokenMs = await this.narration.measure(title);
     const start = (now - this.started) / 1000;
     this.cues.push({ start, title });
     this.chapters.push({ start, title });
@@ -361,13 +364,24 @@ class Kit {
     }
   }
 
-  failOffice(run) {
-    // Supersede any earlier pass, even on a reset, navigation or encoding error.
+  clearMedia() {
+    // A single-voice retry must not leave older tracks beside a new picture.
     const stem = `${this.meta.key}.${this.lang}`;
     fs.mkdirSync(this.outDir, { recursive: true });
-    for (const ext of ['.mp4', '.silent.mp4', ...cfg.subs[this.lang].map(sub => '.' + sub + '.vtt')]) {
-      fs.rmSync(path.join(this.outDir, stem + ext), { force: true });
+    const remove = file => fs.rmSync(path.join(this.outDir, file), { force: true });
+    for (const name of [stem, ...cfg.languages.map(lang => `${stem}.${lang}`)]) {
+      remove(name + '.mp4');
+      remove('FAILED-' + name + '.mp4');
     }
+    remove(stem + '.silent.mp4');
+    for (const lang of cfg.languages) remove(`${stem}.${lang}.vtt`);
+  }
+
+  failOffice(run) {
+    // Supersede any earlier pass, even on a reset, navigation or encoding error.
+    this.clearMedia();
+    run.voices ??= {};
+    run.captions = [];
     fs.writeFileSync(path.join(this.outDir, 'run.json'), JSON.stringify(run, null, 2) + '\n');
     return run;
   }
@@ -399,37 +413,35 @@ class Kit {
       }
       await this.checkErrors();
       const video = this._encode(seconds);
-      let file, voice;
+      let files = {}, voices = {};
       try {
-        ({ file, voice } = this.narration.build(video, this.cues, lang));
+        ({ files, voices } = this.narration.build(video, this.cues));
       } catch (error) {
         // Keep the silent evidence and supersede any earlier pass even if mixing broke.
-        await this.check('Build spoken track', async () => { throw error; });
-        voice = { name: null, rate: null, overruns: [] };
+        await this.check('Build spoken tracks', async () => { throw error; });
       }
-      if (voice.overruns.length) {
-        console.error('Speech ran more than 0.15 s past the next caption or end of video', voice.overruns);
+      for (const [language, track] of Object.entries(voices)) {
+        if (track.overruns.length) console.error(`Speech in ${language} ran more than 0.15 s past its slot`, track.overruns);
       }
       const passed = hasCaseCheck && checks.every(check => check.ok === true || check.skipped)
-        && !brandHits.length && !voice.overruns.length;
+        && !brandHits.length && this.voices.length > 0 &&
+        this.voices.every(v => files[v] && voices[v]?.overruns.length === 0);
       const commit = execFileSync('git', ['rev-parse', '--short', 'HEAD'], { cwd: __dirname, encoding: 'utf8' }).trim();
       const unchecked = checks.filter(check => check.skipped).map(check => check.label);
       const run = { key, lang, shape: this.meta.shape || 'phone', role: this.meta.role,
-        passed, unchecked, seconds, checks, brandHits, chapters, voice,
+        passed, unchecked, seconds, checks, brandHits, chapters, voices, captions: cfg.languages,
         recordedAt: new Date(this.started).toISOString(), commit };
       const stem = `${key}.${lang}`;
       if (this.wide && !passed) return this.failOffice(run);
-      for (const sub of cfg.subs[lang]) {
+      this.clearMedia();
+      for (const sub of cfg.languages) {
         fs.writeFileSync(path.join(outDir, `${stem}.${sub}.vtt`), vtt(this.cues, seconds, sub));
       }
       const name = passed ? stem : 'FAILED-' + stem;
-      const old = passed ? 'FAILED-' + stem : stem;
-      fs.rmSync(path.join(outDir, old + '.mp4'), { force: true });
-      const silent = path.join(outDir, stem + '.silent.mp4');
-      const output = path.join(outDir, name + '.mp4');
-      fs.renameSync(video, silent);
-      if (file) fs.renameSync(file, output);
-      else fs.copyFileSync(silent, output);
+      fs.renameSync(video, path.join(outDir, stem + '.silent.mp4'));
+      for (const [voice, file] of Object.entries(files)) {
+        fs.renameSync(file, path.join(outDir, `${name}.${voice}.mp4`));
+      }
       fs.writeFileSync(path.join(outDir, 'run.json'), JSON.stringify(run, null, 2) + '\n');
       return run;
     } finally {

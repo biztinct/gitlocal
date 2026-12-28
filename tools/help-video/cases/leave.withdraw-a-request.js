@@ -28,17 +28,17 @@ async function run(kit, { t }) {
   const cancelledLabel = t('Cancelled', 'Đã hủy', 'Dibatalkan');
 
   await kit.step({
-    en: 'Tap Leave at the bottom.',
-    vi: 'Chạm Nghỉ phép ở cuối màn hình.',
-    id: 'Ketuk Cuti di bagian bawah.',
+    en: 'Tap {ui:Leave} at the bottom.',
+    vi: 'Chạm {ui:Nghỉ phép} ở cuối màn hình.',
+    id: 'Ketuk {ui:Cuti} di bagian bawah.',
   });
   await kit.scrollTo(leave);
   await kit.tap(leave);
 
   await kit.step({
-    en: 'Find the request in My requests. It must still be waiting.',
-    vi: 'Tìm đơn trong Đơn của tôi. Đơn phải còn chờ duyệt.',
-    id: 'Cari permintaan di Pengajuan saya. Permintaan harus masih menunggu persetujuan.',
+    en: 'Find the request in {ui:My requests}. It must still be waiting.',
+    vi: 'Tìm đơn trong {ui:Đơn của tôi}. Đơn phải còn chờ duyệt.',
+    id: 'Cari permintaan di {ui:Pengajuan saya}. Permintaan harus masih menunggu persetujuan.',
   });
   if (!await kit.check('The request is waiting before withdrawal', async () => {
     await kit.scrollTo(row);
@@ -47,9 +47,9 @@ async function run(kit, { t }) {
   const id = await row.getAttribute('data-pbew-leave');
 
   await kit.step({
-    en: 'Tap Withdraw on that request.',
-    vi: 'Chạm Rút lại trên đơn đó.',
-    id: 'Ketuk Tarik pada permintaan itu.',
+    en: 'Tap {ui:Withdraw} on that request.',
+    vi: 'Chạm {ui:Rút lại} trên đơn đó.',
+    id: 'Ketuk {ui:Tarik} pada permintaan itu.',
   });
   await kit.scrollTo(withdraw);
   // pb_ess_workforce/controllers/portal.py:245–252.

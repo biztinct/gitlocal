@@ -11,11 +11,30 @@ function recording(root, key, lang) {
   }
   const failedOffice = run?.shape === 'wide' && !run.passed;
   const stem = `${key}.${lang}`;
+  const prefix = run?.passed === false ? 'FAILED-' : '';
+  const present = name => {
+    if (!run || failedOffice) return false;
+    const stat = fs.statSync(path.join(root, key, lang, name), { throwIfNoEntry: false });
+    return stat?.isFile() && stat.size > 0;
+  };
+  // Only advertise tracks from this recording that still exist on disk.
+  // Older runs have a single, unsuffixed movie and no caption list.
+  const files = {}, subs = {};
+  for (const language of cfg.languages) {
+    const movie = `${prefix}${stem}.${language}.mp4`;
+    const subtitle = `${stem}.${language}.vtt`;
+    if (run?.voices?.[language]?.name && present(movie)) files[language] = movie;
+    if ((!run?.captions || run.captions.includes(language)) && present(subtitle)) subs[language] = subtitle;
+  }
+  const legacy = `${prefix}${stem}.mp4`;
+  if (!run?.voices && run?.voice?.name && present(legacy)) files[lang] = legacy;
+  const voices = Object.keys(files);
+  const preferred = files[lang] ? lang : files.en ? 'en' : voices[0];
   return {
-    file: failedOffice ? null : `${run?.passed === false ? 'FAILED-' : ''}${stem}.mp4`,
-    silent: !failedOffice && run?.voice ? `${stem}.silent.mp4` : null,
-    voice: run?.voice ?? null,
-    subs: failedOffice ? {} : Object.fromEntries(cfg.subs[lang].map(sub => [sub, `${stem}.${sub}.vtt`])),
+    voices, captions: Object.keys(subs), files, subs,
+    file: files[preferred] ?? null,
+    silent: present(`${stem}.silent.mp4`) ? `${stem}.silent.mp4` : null,
+    voice: run?.voices?.[preferred] ?? run?.voice ?? null,
     seconds: run?.seconds ?? null, chapters: run?.chapters ?? [], passed: run?.passed ?? null, unchecked: run?.unchecked ?? [],
     recordedAt: run?.recordedAt ?? null, commit: run?.commit ?? null,
   };

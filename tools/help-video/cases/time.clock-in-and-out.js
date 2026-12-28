@@ -29,23 +29,23 @@ async function run(kit) {
   const last = live.locator('#pbew-clock-status .pbew-clock__last b');
   const punches = live.locator('.pbew-today__sub b');
 
-  await kit.step({ en: 'Tap More.', vi: 'Chạm Khác.', id: 'Ketuk Lainnya.' });
+  await kit.step({ en: 'Tap {ui:More}.', vi: 'Chạm {ui:Khác}.', id: 'Ketuk {ui:Lainnya}.' });
   await kit.scrollTo(more);
   await kit.tap(more);
 
   await kit.step({
-    en: 'Open Clock in / out.',
-    vi: 'Mở Vào ca / Ra ca.',
-    id: 'Buka Absen masuk / pulang.',
+    en: 'Open {ui:Clock in / out}.',
+    vi: 'Mở {ui:Vào ca / Ra ca}.',
+    id: 'Buka {ui:Absen masuk / pulang}.',
   });
   await kit.scrollTo(clock);
   await kit.tap(clock);
   const previous = await kit.value(attendance);
 
   await kit.step({
-    en: 'When you start work, tap Clock in.',
-    vi: 'Khi bắt đầu làm việc, chạm Vào ca.',
-    id: 'Saat mulai bekerja, ketuk Absen masuk.',
+    en: 'When you start work, tap {ui:Clock in}.',
+    vi: 'Khi bắt đầu làm việc, chạm {ui:Vào ca}.',
+    id: 'Saat mulai bekerja, ketuk {ui:Absen masuk}.',
   });
   if (await kit.value(action) !== 'in') throw new Error('Expected Lan to start clocked out');
   await kit.scrollTo(button);
@@ -65,9 +65,9 @@ async function run(kit) {
   })) return;
 
   await kit.step({
-    en: 'When you finish work, tap Clock out.',
-    vi: 'Khi làm việc xong, chạm Ra ca.',
-    id: 'Saat selesai bekerja, ketuk Absen pulang.',
+    en: 'When you finish work, tap {ui:Clock out}.',
+    vi: 'Khi làm việc xong, chạm {ui:Ra ca}.',
+    id: 'Saat selesai bekerja, ketuk {ui:Absen pulang}.',
   });
   await kit.scrollTo(clockOut);
   await kit.tap(clockOut);

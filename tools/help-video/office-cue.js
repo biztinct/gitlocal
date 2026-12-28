@@ -123,7 +123,7 @@ async function wideCue(kit, target, { also = [], pointAt, text, action, preoutli
       }
       await Promise.all([kit.office.checkOverlays(label), kit.brandCheck(label), kit._screenLanguage()]);
     };
-    const [spokenMs] = await Promise.all([kit.narration.measure(title[kit.lang]), prepare()]);
+    const [spokenMs] = await Promise.all([kit.narration.measure(title), prepare()]);
     for (const el of targets) {
       frames.push(await el.evaluateHandle(makeOutline, { hire, text: el === target && text }));
     }

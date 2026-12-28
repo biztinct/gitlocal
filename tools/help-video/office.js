@@ -193,8 +193,8 @@ class Office {
     await this.checkOverlays('first screen');
   }
 
-  // Use the control's actual wording for the recorded language. Other
-  // subtitle tracks use their own translations. CSS may uppercase a label.
+  // The recorder takes every marked label from the screen-language sentence.
+  // Use the live wording there, including partially translated screens.
   async labels(locator, translations, attribute) {
     await locator.waitFor({ state: 'visible' });
     const raw = attribute ? await locator.getAttribute(attribute) : await locator.textContent();

@@ -44,9 +44,9 @@ async function run(kit, { lang }) {
   const awayDates = colleagueRow.locator('.pblc-sub');
 
   await kit.step({
-    en: 'Tap More at the bottom.',
-    vi: 'Chạm Khác ở cuối màn hình.',
-    id: 'Ketuk Lainnya di bagian bawah.',
+    en: 'Tap {ui:More} at the bottom.',
+    vi: 'Chạm {ui:Khác} ở cuối màn hình.',
+    id: 'Ketuk {ui:Lainnya} di bagian bawah.',
   });
   await kit.scrollTo(more);
   await kit.tap(more);
@@ -54,9 +54,9 @@ async function run(kit, { lang }) {
   // pb_timeoff/i18n/id_ID.po:2944–2950 translates the office label only.
   // Both the employee menu and the page heading still say Public holidays.
   await kit.step({
-    en: 'Open Public holidays. Pick the year you want to see.',
-    vi: 'Mở Ngày lễ. Chọn năm bạn muốn xem.',
-    id: 'Buka Public holidays. Pilih tahun yang ingin Anda lihat.',
+    en: 'Open {ui:Public holidays}. Pick the year you want to see.',
+    vi: 'Mở {ui:Ngày lễ}. Chọn năm bạn muốn xem.',
+    id: 'Buka {ui:Public holidays}. Pilih tahun yang ingin Anda lihat.',
   });
   await kit.scrollTo(holidays);
   await kit.tap(holidays);
@@ -88,17 +88,17 @@ async function run(kit, { lang }) {
   })) return;
 
   await kit.step({
-    en: 'Tap More again.',
-    vi: 'Chạm lại Khác.',
-    id: 'Ketuk Lainnya lagi.',
+    en: 'Tap {ui:More} again.',
+    vi: 'Chạm lại {ui:Khác}.',
+    id: 'Ketuk {ui:Lainnya} lagi.',
   });
   await kit.scrollTo(more);
   await kit.tap(more);
 
   await kit.step({
-    en: 'Open Leave calendar.',
-    vi: 'Mở Lịch nghỉ phép.',
-    id: 'Buka Kalender cuti.',
+    en: 'Open {ui:Leave calendar}.',
+    vi: 'Mở {ui:Lịch nghỉ phép}.',
+    id: 'Buka {ui:Kalender cuti}.',
   });
   await kit.scrollTo(calendar);
   await kit.tap(calendar);

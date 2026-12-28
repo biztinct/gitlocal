@@ -48,6 +48,11 @@ class TestCatalogue(BaseCase):
                     self.assertGreater(text['seconds'], 0)
                     self.assertIsInstance(text['phrases'], list)
                     self.assertTrue(text['phrases'] and all(p.strip() for p in text['phrases']))
+                    for kind in ('voices', 'captions'):
+                        choices = text[kind]
+                        self.assertIsInstance(choices, list)
+                        self.assertEqual(len(choices), len(set(choices)))
+                        self.assertTrue(set(choices).issubset(row['langs']))
 
     def test_first_guides_and_group_order(self):
         guides = videos.catalogue()
@@ -79,7 +84,46 @@ class TestCatalogue(BaseCase):
             clock.return_value = 60
             self.assertFalse(index.read(root))
             clock.return_value = 61
-            self.assertEqual(index.read(root), {(KEY, 'en', 'mp4')})
+            self.assertEqual(index.read(root), {
+                (KEY, 'en'): {'mp4': {'en': root / KEY / 'en.mp4'}, 'vtt': {}},
+            })
+
+    def test_screen_and_voice_fallback(self):
+        with TemporaryDirectory() as folder:
+            root = Path(folder)
+            directory = root / KEY
+            directory.mkdir()
+            for name in ('en.en.mp4', 'vi.en.mp4', 'vi.vi.mp4', 'vi.id.mp4', 'vi.en.vtt', 'vi.id.vtt'):
+                (directory / name).write_bytes(DATA)
+            for ext in ('mp4', 'vtt'):
+                self.assertEqual(videos.media_file(root, KEY, 'vi', ext, 'id'), directory / f'vi.id.{ext}')
+            self.assertEqual(videos.media_file(root, KEY, 'vi', 'mp4'), directory / 'vi.vi.mp4')
+            (directory / 'vi.id.mp4').unlink()
+            self.assertEqual(videos.media_file(root, KEY, 'vi', 'mp4', 'id'), directory / 'vi.vi.mp4')
+            (directory / 'vi.vi.mp4').unlink()
+            self.assertEqual(videos.media_file(root, KEY, 'vi', 'mp4', 'id'), directory / 'vi.en.mp4')
+            self.assertIsNone(videos.media_file(root, KEY, 'vi', 'vtt', 'vi', exact=True))
+            self.assertEqual(videos.media_file(root, KEY, 'vi', 'vtt', 'id'), directory / 'vi.id.vtt')
+            for language in ('fr', '', '..', '../en', 'id.en', 'en%2Fvi'):
+                self.assertIsNone(videos.media_file(root, KEY, 'vi', 'mp4', language))
+            (directory / 'vi.id.mp4').symlink_to(directory / 'en.en.mp4')
+            self.assertIsNone(videos.media_file(root, KEY, 'vi', 'mp4', 'id', exact=True))
+
+    @patch.object(videos, 'is_employee', return_value=True)
+    def test_choices_are_for_the_current_screen(self, employee):
+        with TemporaryDirectory() as folder, patch.object(videos, 'media_root', return_value=Path(folder)):
+            directory = Path(folder) / KEY
+            directory.mkdir()
+            for name in ('en.en.mp4', 'en.en.vtt', 'vi.id.mp4', 'vi.en.mp4', 'vi.vi.vtt', 'vi.vtt'):
+                (directory / name).write_bytes(DATA)
+            row, = videos._available_videos(SimpleNamespace(lang='vi_VN'), '/my/work/leave')
+            self.assertEqual(row['lang'], 'vi')
+            self.assertEqual(row['voices'], ['en', 'id'])
+            self.assertEqual(row['captions'], ['vi'])
+            self.assertEqual(row['seconds'], videos.catalogue()[KEY]['langs']['vi']['seconds'])
+            row, = videos._available_videos(SimpleNamespace(lang='id_ID'), '/my/work/leave')
+            self.assertEqual((row['page_lang'], row['lang']), ('id', 'en'))
+            self.assertEqual(row['voices'], ['en'])
 
     def test_private_files(self):
         with TemporaryDirectory() as folder:
@@ -205,7 +249,9 @@ class TestHelpRoutes(HttpCase):
         button, = doc.xpath('//div[contains(@class,"pbhv-hint")]/button')
         self.assertEqual(button.get('data-src'), f'{MEDIA}{key}/{lang}')
         self.assertEqual(button.get('data-lang'), lang)
-        self.assertEqual(button.get('data-captions'), '1')
+        self.assertEqual(button.get('data-voices'), lang)
+        self.assertEqual(button.get('data-captions'), lang)
+        self.assertEqual(button.get('data-page-lang'), lang)
         title = videos.catalogue()[key]['langs'][lang]['title']
         self.assertIn(title, button.text_content())
         self.assertEqual(button.xpath('.//span[@class="visually-hidden"]/text()'), [title])
@@ -272,6 +318,39 @@ class TestHelpRoutes(HttpCase):
         self.assertEqual(self.url_open(f'{MEDIA}{KEY}/vi.mp4').content, DATA)
         self.assertEqual(self.url_open(f'{MEDIA}{KEY}/vi.vtt?exact=1').status_code, 404)
 
+    def test_media_languages_and_aliases(self):
+        folder = self.root / KEY
+        folder.mkdir()
+        for screen in ('en', 'vi', 'id'):
+            for language in ('en', 'vi', 'id'):
+                for ext in ('mp4', 'vtt'):
+                    name = f'{screen}.{language}.{ext}'
+                    (folder / name).write_bytes(name.encode())
+                    result = self.url_open(f'{MEDIA}{KEY}/{name}')
+                    self.assertEqual(result.status_code, 200)
+                    self.assertEqual(result.content, name.encode())
+                    self.assertIn('private', result.headers['Cache-Control'])
+                    if language == screen:
+                        alias = self.url_open(f'{MEDIA}{KEY}/{screen}.{ext}')
+                        self.assertEqual(alias.content, result.content)
+        url = f'{MEDIA}{KEY}/vi.id.mp4'
+        result = self.url_open(url, headers={'Range': 'bytes=0-4'})
+        self.assertEqual((result.status_code, result.content), (206, b'vi.id'))
+        (folder / 'vi.id.mp4').unlink()
+        self.assertEqual(self.url_open(url).content, b'vi.vi.mp4')
+        (folder / 'vi.vi.mp4').unlink()
+        self.assertEqual(self.url_open(url).content, b'vi.en.mp4')
+        self.assertEqual(self.url_open(f'{MEDIA}{KEY}/vi.id.vtt?exact=1').content, b'vi.id.vtt')
+
+    def test_bad_media_languages(self):
+        self._put()
+        for name in ('fr.en.mp4', 'en.fr.vtt', 'en.xx.mp4', 'en.en.vi.mp4',
+                     'en..vtt', 'en.vi.txt', 'en.%2Fvi.mp4'):
+            with self.subTest(name=name):
+                result = self.url_open(f'{MEDIA}{KEY}/{name}', allow_redirects=False)
+                self.assertNotIn(result.status_code, (200, 206))
+                self.assertNotIn(DATA, result.content)
+
     def test_refused(self):
         self._put()
         for suffix in ('missing/en.mp4', f'{KEY}/en.txt', f'{KEY}/fr.mp4', '../en.mp4',
@@ -302,4 +381,8 @@ class TestHelpRoutes(HttpCase):
         library = html.fromstring(self.url_open('/my/help-videos').content)
         self.assertEqual(len(library.xpath('//button[@data-src]')), 2)
         self.assertTrue(library.xpath('//video[@controls and @playsinline]/track[@default]'))
+        self.assertEqual(library.xpath('//dialog//label/select[@class="pbhv-voice"]/option/@value'),
+                         ['en', 'vi', 'id'])
+        self.assertEqual(library.xpath('//dialog//label/select[@class="pbhv-captions"]/option/@value'),
+                         ['off', 'en', 'vi', 'id'])
         self.assertTrue(library.xpath('//a[@data-tab="more" and @aria-current="page"]'))

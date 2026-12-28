@@ -99,3 +99,37 @@ The Home tour ends by showing how to find other pages under More, so the exporte
 **Offline results.** All eight isolated test methods passed. A fresh export matched the saved catalogue exactly and 21 invalid input variants were rejected. Both translation files and the view schema passed validation. The standalone template renderer with a test layout and simulated employee rendered the 20 library rows and the expected first guide and accessible title on five pages in three languages. An unlinked account saw neither entry point. Simulated media requests checked ranges, fallback, wrong-language caption refusal and unlinked access. Player checks with test objects covered removing and restoring captions.
 
 **Still to run on the practice copy.** The orchestrator should upgrade the module, run the nine HTTP tests and check playback and accessibility in Chrome. The Leave HTTP test needs the workforce module. This round did not start the app, access a database, take screenshots, commit, push or deploy.
+
+## P6
+
+Viewers can now choose **Voice** and **Captions** separately under the video. For example, an employee on an English page can listen in Indonesian and read Vietnamese captions. The picture stays in English. Both menus start in the page language and remember explicit choices, including **Off**. If the browser blocks storage, the choices last while that page is open.
+
+Changing the voice keeps the position and whether the video was playing or paused. Changing captions replaces only the caption track. The player shows a short note about the screen language only when the voice is different. Each menu is at least 44 px high.
+
+### Files and compatibility
+
+- `pb_help_videos` is now version `19.0.1.1.0`. The changes cover the manifest, catalogue, file lookup, media route, player template, browser code, styles, both translations and tests. The two exporter scripts are the only recorder files changed for Part P.
+- The current catalogue records the original matching voice and captions for each of the 60 existing recordings. Those recordings still work. Full language choices need the new recordings. The player checks the private folder and disables unavailable choices without losing the viewer’s preference for other videos.
+- The two letters before the first dot identify the language on screen. For example, `/my/help-videos/media/leave.ask-for-days-off/en.id.mp4` has English screens with an Indonesian voice. Pair it with `en.vi.vtt` for Vietnamese captions. The old `en.mp4` and `en.vtt` links still work, including against the old private folder layout.
+- When a voice is missing, the player tries the screen language, then English, without changing the picture. If that screen recording is entirely absent, the earlier English picture fallback remains. The player requests the exact caption language it labels. It never mixes old captions with a newly timed recording.
+- After recording, run `node tools/help-video/export-catalog.js` and `tools/help-video/export-media.sh "/path/to/new/private/folder"`. Both check the recording results and files before writing. Every guide must have all three voices and all three caption files for English screens. The catalogue lists available voices and captions separately for each screen language. A full export has 18 files per guide, with no silent masters.
+
+### New wording
+
+| English | Vietnamese | Indonesian |
+|---|---|---|
+| Voice | Giọng đọc | Suara |
+| Captions | Phụ đề | Teks video |
+| Off | Tắt | Nonaktif |
+| The screens in this video are in English. | Các màn hình trong video này dùng tiếng Anh. | Tampilan di video ini menggunakan bahasa Inggris. |
+| The screens in this video are in Vietnamese. | Các màn hình trong video này dùng tiếng Việt. | Tampilan di video ini menggunakan bahasa Vietnam. |
+| The screens in this video are in Indonesian. | Các màn hình trong video này dùng tiếng Indonesia. | Tampilan di video ini menggunakan bahasa Indonesia. |
+
+The menus always show each language by its own name — English, Tiếng Việt and Bahasa Indonesia.
+
+### Checks
+
+- Ten isolated Python tests and three browser-code tests with simulated controls passed. The checks included rapid voice changes, playing and paused positions, captions without a picture reload, **Off**, blocked storage, incomplete recordings and saved preferences. The existing `test_refused` method is unchanged.
+- Simulated requests passed for 18 new file URLs, six old aliases, partial downloads, both voice fallbacks, missing exact captions, invalid names and an unlinked account. The library and page player rendered offline in three languages. The view schema, styles and both translation files passed their checks.
+- Temporary sample recordings produced 18 matching files for one complete guide. Both exporters rejected incomplete English sets before writing. Partial non-English sets, failed runs, existing output folders and destinations inside the repository were also checked. Temporary files were removed.
+- The orchestrator still needs to run the 11 HTTP tests and Chrome checks on the practice copy with new recordings. On `/my/work/leave`, try **Bahasa Indonesia** for Voice and **Tiếng Việt** for Captions. Pause midway, switch voices, resume, then change captions while playing. Reopen the page to verify both saved choices. Check **Off**, phone and desktop layouts, spoken words, caption timing and seeking. No app, database, commit, push or deployment was used for this work.
