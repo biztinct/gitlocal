@@ -255,6 +255,24 @@ class TestApprovalRoute(TransactionCase):
             value['limit']['value'] = '0'
             self.assertEqual(self.pack.clean(value)['limit']['value'], 0)
 
+    def test_past_approval_uses_published_currency(self):
+        self.company.currency_id = self.env.ref('base.VND')
+        self.confirm(steps('manager', limit=dict(fact='amount', value=1000, step=dict(who='manager2'))))
+        self.assertTrue(self.change()['can_undo'])
+        saved = self.plan._check_inputs(self.question.area_id)[1]
+        examples = self.plan._cases_approvals(saved, 0)
+        self.assertNotEqual(examples[-1]['outcome'], examples[0]['outcome'])
+        for raw in ('500.000', '500 000', 500000.0):
+            result = self.plan._past_results('approvals', saved, [
+                ['Example', self.question.name, raw, examples[-1]['outcome']]])
+            self.assertEqual(result['same'], 1)
+            self.assertIn('500,000 VND', result['sample']['detail'])
+        with self.assertRaises(UserError):
+            self.plan._past_results('approvals', saved, [
+                ['Example', self.question.name, '0.500', examples[-1]['outcome']]])
+        with self.assertRaisesRegex(UserError, 'Type 1000'):
+            self.plan._past_approval_value('500.000', 'net_total', dict(unit='SGD', digits=2))
+
     def test_limits_and_preview_use_declared_fact(self):
         real = self.pack.engine._capabilities_of(self.pack.process)
         extra = dict(real, facts={'hours': dict(type='decimal', label='Hours asked for')})

@@ -26496,12 +26496,6 @@ msgstr "Ketik 1000 atau 1000.00."
 #. module: pb_client_setup
 #. odoo-python
 #: code:addons/pb_client_setup/models/money.py:0
-msgid "Check the amount. Use up to 12 digits and check the decimal places."
-msgstr "Periksa jumlahnya. Gunakan paling banyak 12 angka dan periksa angka di belakang tanda desimal."
-
-#. module: pb_client_setup
-#. odoo-python
-#: code:addons/pb_client_setup/models/money.py:0
 msgid "Enter an amount above zero."
 msgstr "Masukkan jumlah lebih dari nol."
 
@@ -26516,3 +26510,15 @@ msgstr "1 perjalanan sudah menggunakan “%s”."
 #: code:addons/pb_client_setup/models/claim_packs.py:0
 msgid "%(count)s trips already use “%(name)s”."
 msgstr "%(count)s perjalanan sudah menggunakan “%(name)s”."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/money.py:0
+msgid "Type 1000 or 1000.000."
+msgstr "Ketik 1000 atau 1000.000."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/money.py:0
+msgid "Use up to 12 digits before the decimal mark. Check the decimal places."
+msgstr "Gunakan paling banyak 12 angka sebelum tanda desimal. Periksa angka setelah tanda desimal."

@@ -199,3 +199,9 @@ msgstr "Biarkan setidaknya satu jenis biaya perjalanan aktif."
 #: code:addons/pb_business_trip/models/pb_trip_policy.py:0
 msgid "Keep “%s” switched on while draft trips use it."
 msgstr "Biarkan “%s” tetap aktif selama masih digunakan dalam draf perjalanan."
+
+#. module: pb_business_trip
+#. odoo-python
+#: code:addons/pb_business_trip/models/pb_trip_policy.py:0
+msgid "Other companies also use this list. Ask your Payobook team."
+msgstr "Perusahaan lain juga menggunakan daftar ini. Hubungi tim Payobook Anda."

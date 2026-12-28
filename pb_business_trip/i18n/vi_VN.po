@@ -1715,3 +1715,9 @@ msgstr "Giữ ít nhất một loại chi phí công tác đang bật."
 #: code:addons/pb_business_trip/models/pb_trip_policy.py:0
 msgid "Keep “%s” switched on while draft trips use it."
 msgstr "Hãy giữ “%s” ở trạng thái bật khi còn bản nháp chuyến công tác dùng mục này."
+
+#. module: pb_business_trip
+#. odoo-python
+#: code:addons/pb_business_trip/models/pb_trip_policy.py:0
+msgid "Other companies also use this list. Ask your Payobook team."
+msgstr "Các công ty khác cũng dùng danh sách này. Hãy hỏi nhóm Payobook của bạn."

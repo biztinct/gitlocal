@@ -26156,12 +26156,6 @@ msgstr "Hãy nhập 1000 hoặc 1000.00."
 #. module: pb_client_setup
 #. odoo-python
 #: code:addons/pb_client_setup/models/money.py:0
-msgid "Check the amount. Use up to 12 digits and check the decimal places."
-msgstr "Kiểm tra lại số tiền. Nhập tối đa 12 chữ số và kiểm tra số chữ số sau dấu thập phân."
-
-#. module: pb_client_setup
-#. odoo-python
-#: code:addons/pb_client_setup/models/money.py:0
 msgid "Enter an amount above zero."
 msgstr "Nhập số tiền lớn hơn 0."
 
@@ -26176,3 +26170,15 @@ msgstr "1 chuyến công tác đang dùng “%s”."
 #: code:addons/pb_client_setup/models/claim_packs.py:0
 msgid "%(count)s trips already use “%(name)s”."
 msgstr "%(count)s chuyến công tác đang dùng “%(name)s”."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/money.py:0
+msgid "Type 1000 or 1000.000."
+msgstr "Hãy nhập 1000 hoặc 1000.000."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/money.py:0
+msgid "Use up to 12 digits before the decimal mark. Check the decimal places."
+msgstr "Nhập tối đa 12 chữ số trước dấu thập phân. Kiểm tra số chữ số sau dấu thập phân."

@@ -156,7 +156,8 @@ class Excel(models.Model):
         options = self._sheet_options(q)
         rows = []
         for line in text.splitlines():
-            values = [v.strip() for v in line.split('|')]
+            parts = line.split('|')
+            values = [v.strip() for v in parts]
             if not line.strip():
                 continue
             if q.shape == 'path' and len(values) <= len(columns):
@@ -173,6 +174,9 @@ class Excel(models.Model):
             if q.shape == 'path' and ((row['kind'] in ('role', 'person') and not row['name'])
                                      or (row['kind'] == 'amount' and not row['amount'])):
                 return {}
+            if q.shape == 'path' and row['kind'] == 'amount':
+                # Keep the untrimmed cell for the same checks as typed amounts.
+                row['amount'] = parts[2]
             rows.append(row)
         return clean({'rows': rows})
 

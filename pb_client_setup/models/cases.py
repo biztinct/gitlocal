@@ -195,7 +195,9 @@ class Cases(models.Model):
             spec = facts.get(fact)
             values = {1}
             for condition in conditions:
-                threshold = float(condition['value'])
+                threshold = condition['value']
+                if isinstance(threshold, str):
+                    threshold = self._past_approval_value(threshold, fact, spec)
                 delta = self.company_id.currency_id.rounding if spec['unit'] == self.company_id.currency_id.name else 1
                 values.add(threshold)
                 values.update(limit_samples(threshold, delta))
@@ -206,7 +208,11 @@ class Cases(models.Model):
             named = {step['key']: ' + '.join(approval_name(self.env, self.company_id, uid)
                                              for uid in step['who'].get('user_ids', []))
                      for step in version.definition['steps'] if step.get('who', {}).get('mode') == 'people'}
-            for number in sorted(values_override or values):
+            if values_override is not None:
+                # Resolve the published fact first. Its currency may differ from
+                # the company's, for example on a foreign pay scheme.
+                values = {self._past_approval_value(raw, fact, spec) for raw in values_override}
+            for number in sorted(values):
                 ctx = example_context(self.company_id, q.process_key, fact, number, spec and spec['unit'])
                 preview = engine.preview(version.id, ctx)
                 names = [named.get(s['key'], s['title']) for s in preview['steps']

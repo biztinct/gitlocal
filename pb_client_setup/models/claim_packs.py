@@ -236,15 +236,20 @@ class ExpenseRows(ExpenseLink, PeopleTable):
                 service._setup_save(row, state)
         return self.target_ids(company, value)
 
-    def _restore_row(self, service, old, now, snapshot):
+    def _restore_row(self, service, old, now, _snapshot):
         service._setup_undo(old, now)
 
     def restore_snapshot(self, company, saved, records, snapshot):
+        # Never restore only part of a table from an incomplete snapshot.
+        states = snapshot['saved_hidden']
+        if (len(states) != len(saved['rows']) or len(states) != len(snapshot['hidden'])
+                or [row['id'] for row in states] != records):
+            raise UserError(_('The settings changed. Check the rows again.'))
         for tick in self.undo_confirmation(snapshot, company):
             if tick['code'] not in self.confirmations:
                 raise UserError(tick['message'])
         service = self.service(company)
-        pairs = list(zip(snapshot['hidden'], snapshot['saved_hidden']))
+        pairs = list(zip(snapshot['hidden'], states))
         for old, now in sorted(pairs, key=lambda pair: not pair[0]['active']):
             if old != now:
                 self._restore_row(service, old, now, snapshot)
@@ -335,13 +340,16 @@ class TripCostTypes(ExpenseRows):
             return False
         service = self.service(company)
         pairs = list(zip(snapshot['hidden'], snapshot['saved_hidden']))
-        if service._setup_shared() and any(old['active'] and old != now for old, now in pairs):
-            return _('Every company here uses this list. Only add new trip costs.')
+        shared = service._setup_shared()
         for old, now in pairs:
-            if not old['active'] and now['active']:
-                issue = service._setup_switch_issue(now['id'], now['name'])
+            switching_off = not old['active'] and now['active']
+            if switching_off or old['name'] != now['name']:
+                issue = service._setup_change_issue(now['id'], now['name'], switching_off=switching_off)
                 if issue:
                     return issue
+            if shared and old['id'] and old != now and (
+                    old['active'] or old['name'] != now['name'] or old['sequence'] != now['sequence']):
+                return _('Every company here uses this list. Only add new trip costs.')
         if (not any(old['active'] for old, now in pairs)
                 and not service.search_count([('id', 'not in', [now['id'] for old, now in pairs])], limit=1)):
             return _('Keep at least one trip cost switched on.')
@@ -358,8 +366,9 @@ class TripCostTypes(ExpenseRows):
             return reason
         service = self.service(company)
         for row, old in zip(payload['rows'], self.hidden(company, payload)):
-            if old['active'] and not row['active']:
-                issue = service._setup_switch_issue(old['id'], old['name'])
+            switching_off = old['active'] and not row['active']
+            if old['id'] and (switching_off or old['name'] != row['name']):
+                issue = service._setup_change_issue(old['id'], old['name'], switching_off=switching_off)
                 if issue:
                     return issue
         return False
@@ -379,13 +388,15 @@ class TripCostTypes(ExpenseRows):
 
     def _usage_ticks(self, company, pairs):
         service = self.service(company)
-        if service._setup_shared():
-            return [dict(code='shared', message=_('Every company here uses this list.'))]
         ticks = []
+        if service._setup_shared():
+            ticks.append(dict(code='shared', message=_('Every company here uses this list.')))
         for old, new in pairs:
             if not old['id'] or (old['name'] == new['name'] and not (old['active'] and not new['active'])):
                 continue
-            count, _drafts = service._setup_usage(old['id'])
+            count, _drafts, issue = service._setup_usage(old['id'])
+            if issue:
+                raise UserError(issue)
             if count:
                 message = (_('1 trip already uses “%s”.', old['name']) if count == 1 else
                            _('%(count)s trips already use “%(name)s”.', name=old['name'], count=count))

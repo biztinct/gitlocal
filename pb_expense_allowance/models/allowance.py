@@ -282,5 +282,6 @@ class PbExpenseAllowance(models.Model):
     def _setup_over_count(self, row):
         totals = self.env['hr.expense'].sudo()._read_group(
             self._setup_domain(row), ['employee_id'], ['total_amount_currency:sum'])
-        return sum(company.currency_id.compare_amounts(total, row['amount']) > 0
-                   for person, total in totals)
+        currency = self.env.company.currency_id
+        return sum(currency.compare_amounts(total, row['amount']) > 0
+                   for _person, total in totals)

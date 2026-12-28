@@ -154,22 +154,33 @@ class PbTripExpenseCategory(models.Model):
 
     @api.model
     def _setup_usage(self, category_id):
-        # Count distinct trips, even with several receipts for the same cost.
+        # A category has no company. Even an Undo from one company affects
+        # every trip. Never expose totals from outside this user's companies.
         self.check_access('write')
-        trips = self.env['pb.business.trip.line'].sudo().search([
-            ('category_id', '=', category_id), ('trip_id.company_id', '=', self.env.company.id)
-        ]).mapped('trip_id')
-        return len(trips), len(trips.filtered(lambda trip: trip.state == 'draft'))
+        lines = self.env['pb.business.trip.line'].sudo().with_context(active_test=False)
+        domain = [('category_id', '=', category_id)]
+        allowed = self.env.user.with_context(active_test=False).company_ids.ids
+        if lines.search_count(domain + [('trip_id.company_id', 'not in', allowed)], limit=1):
+            return 0, 0, _('Other companies also use this list. Ask your Payobook team.')
+        trips = lines.search(domain).mapped('trip_id')
+        return len(trips), len(trips.filtered(lambda trip: trip.state == 'draft')), False
 
     @api.model
-    def _setup_switch_issue(self, category_id, name):
-        if self._setup_usage(category_id)[1]:
+    def _setup_change_issue(self, category_id, name, *, switching_off):
+        _count, drafts, issue = self._setup_usage(category_id)
+        if issue:
+            return issue
+        if switching_off and drafts:
             return _('Keep “%s” switched on while draft trips use it.', name)
         return False
 
     def _setup_names(self):
-        return {code: self.with_context(lang=code).name
-                for code in sorted({'en_US', *dict(self.env['res.lang'].get_installed())})}
+        # A translated read supplies the English fallback. Snapshot only real
+        # entries so a newly installed language does not invalidate Undo.
+        self.ensure_one()
+        self.check_access('read')
+        self.flush_recordset(['name'])
+        return dict(self._fields['name']._get_stored_translations(self))
 
     @api.model
     def _setup_state(self, row):
@@ -205,22 +216,31 @@ class PbTripExpenseCategory(models.Model):
         changes = {key: value for key, value in values.items() if value != before[key]}
         if not row['id'] and before['name'] != row['name']:
             raise ValidationError(_('The trip cost name “%s” is already in use.', row['name']))
+        switching_off = changes.get('active') is False
+        if 'name' in changes or switching_off:
+            issue = self._setup_change_issue(item.id, before['name'], switching_off=switching_off)
+            if issue:
+                raise ValidationError(issue)
         if changes and self._setup_shared() and not undo and row['id']:
             raise ValidationError(_('Every company here uses this list. Only add new trip costs.'))
         if not row['id'] and not undo and before['active']:
             raise ValidationError(_('The trip cost name “%s” is already in use.', row['name']))
-        if changes.get('active') is False:
-            issue = self._setup_switch_issue(item.id, before['name'])
-            if issue:
-                raise ValidationError(issue)
-        if changes.get('active') is False and not self.search_count([
+        if switching_off and not self.search_count([
                 ('active', '=', True), ('id', '!=', item.id)], limit=1):
             raise ValidationError(_('Keep at least one trip cost switched on.'))
         if 'name' in changes:
             name = changes.pop('name')
-            names = row['names'] if undo else dict.fromkeys(before['names'], name)
-            item.update_field_translations('name', names)
-            if item._setup_names() != names:
+            if undo:
+                expected = row['names']
+                # False removes an explicit translation and restores fallback.
+                translations = {lang: expected.get(lang, False) for lang in before['names']
+                                if expected.get(lang) != before['names'][lang]}
+            else:
+                installed = {'en_US', *dict(self.env['res.lang'].get_installed())}
+                translations = dict.fromkeys(installed, name)
+                expected = {**before['names'], **translations}
+            item.update_field_translations('name', translations)
+            if item._setup_names() != expected:
                 raise ValidationError(_('Check the trip cost named “%s” again.', name))
         if changes:
             item.write(changes)
@@ -230,6 +250,7 @@ class PbTripExpenseCategory(models.Model):
     def _setup_undo(self, before, saved):
         # A type may already be on a trip. Never delete it.
         values = before if before['id'] else dict(saved, active=False)
-        if before['id'] and self._setup_shared() and before['active'] and before != saved:
+        if before['id'] and self._setup_shared() and before != saved and (
+                before['active'] or before['name'] != saved['name'] or before['sequence'] != saved['sequence']):
             raise ValidationError(_('Every company here uses this list. Only add new trip costs.'))
         return self._setup_save(dict(values, id=saved['id']), saved, undo=True)

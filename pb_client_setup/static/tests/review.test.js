@@ -567,34 +567,93 @@ test("choosing again keeps each still active match selected", async () => {
 });
 
 // Sample controller response. The server test checks it against the shared grammar.
-const moneyRules = {"whole": ["([0-9]+|[0-9]{1,3}(?: [0-9]{3})+)", "([0-9]{1,3}(?:\\.[0-9]{3}){2,}|[0-9]{1,3}(?:,[0-9]{3}){2,})", "([0-9]{1,3}[.,][0-9]{3})"], "decimal": ["([0-9]+|[0-9]{1,3}(?: [0-9]{3})+)(?:[.,]([0-9]+))?", "([0-9]{1,3}(?:\\.[0-9]{3}){2,}|[0-9]{1,3}(?:,[0-9]{3}){2,})", "([0-9]{1,3}(?:\\.[0-9]{3})+),([0-9]+)", "([0-9]{1,3}(?:,[0-9]{3})+)\\.([0-9]+)"], "ambiguous": "[0-9]+[.,][0-9]{3}", "maxDigits": 12};
+const moneyRules = {"whole": ["([0-9]+|[1-9][0-9]{0,2}(?: [0-9]{3})+)", "([1-9][0-9]{0,2}(?:\\.[0-9]{3}){2,}|[1-9][0-9]{0,2}(?:,[0-9]{3}){2,})", "([1-9][0-9]{0,2}[.,][0-9]{3})"], "decimal": ["([0-9]+|[1-9][0-9]{0,2}(?: [0-9]{3})+)(?:[.,]([0-9]+))?", "([1-9][0-9]{0,2}(?:\\.[0-9]{3}){2,}|[1-9][0-9]{0,2}(?:,[0-9]{3}){2,})", "([1-9][0-9]{0,2}(?:\\.[0-9]{3})+),([0-9]+)", "([1-9][0-9]{0,2}(?:,[0-9]{3})+)\\.([0-9]+)"], "ambiguous": "[0-9]{1,3}[.,][0-9]{3}", "maxLength": 64, "maxDigits": 12};
 const moneyMessages = {rules: moneyRules, invalid: "Check the amount.", positive: "Enter an amount above zero.",
-    ambiguous: "Type 1000 or 1000.00."};
+    ambiguous: "Type 1000 or 1000.00.", ambiguousThree: "Type 1000 or 1000.000."};
+// Also run by the server test. Columns are input, zero, two and three decimal places.
+const moneyCases = [
+    ["500000", 500000, 500000, 500000],
+    ["500 000", 500000, 500000, 500000],
+    ["500\u00a0000", 500000, 500000, 500000],
+    ["500\u202f000", 500000, 500000, 500000],
+    [500000.0, 500000, 500000, 500000],
+    ["                                                          500000", 500000, 500000, 500000],
+    ["-1", null, null, null],
+    [-1, null, null, null],
+    [true, null, null, null],
+    ["1e6", null, null, null],
+    ["1 00", null, null, null],
+    ["1.20.000", null, null, null],
+    ["1234567890123", null, null, null],
+    [1000000000000, null, null, null],
+    ["0.0001", null, null, null],
+    ["\ufeff500", null, null, null],
+    ["\u200b500", null, null, null],
+    ["\u200c500", null, null, null],
+    ["\u2060500", null, null, null],
+    ["500\u200d", null, null, null],
+    ["                                                           500000", null, null, null],
+    ["0 500", null, null, null],
+    ["01 000", null, null, null],
+    ["000 000", null, null, null],
+    ["01.000.000", null, null, null],
+    ["00,500,000", null, null, null],
+    ["000,000.00", null, null, null],
+    ["1234567890123.00", null, null, null],
+    ["", null, null, null],
+    ["1.000", 1000, "ambiguous", "ambiguousThree"],
+    ["1,000", 1000, "ambiguous", "ambiguousThree"],
+    ["500.000", 500000, "ambiguous", "ambiguousThree"],
+    ["500,000", 500000, "ambiguous", "ambiguousThree"],
+    ["0.500", null, "ambiguous", "ambiguousThree"],
+    ["00.500", null, "ambiguous", "ambiguousThree"],
+    ["001,000", null, "ambiguous", "ambiguousThree"],
+    ["500.5", null, 500.5, 500.5],
+    ["500,5", null, 500.5, 500.5],
+    ["1.000,25", null, 1000.25, 1000.25],
+    ["1,000.25", null, 1000.25, 1000.25],
+    ["1000.00", null, 1000, 1000],
+    [500.5, null, 500.5, 500.5],
+    ["123456789012.00", null, 123456789012, 123456789012],
+    ["123456789012.34", null, 123456789012.34, 123456789012.34],
+    ["1,000.123", null, null, 1000.123],
+    ["1.000,123", null, null, 1000.123],
+    ["1000.000", null, null, 1000],
+    [1.234, null, null, 1.234],
+    ["123456789012.123", null, null, 123456789012.123],
+    [0, 0, 0, 0],
+    ["0", 0, 0, 0],
+    [500.0, 500, 500, 500],
+    ["123456789012", 123456789012, 123456789012, 123456789012],
+    ["1,000,000", 1000000, 1000000, 1000000]
+];
 
-test("money previews keep whole currencies and dollar decimals distinct", () => {
-    for (const [unit, digits, language] of [["VND", 0, "vi-VN"], ["IDR", 0, "id-ID"], ["SGD", 2, "en-SG"], ["USD", 2, "en-US"]]) {
+test("money previews use the same cases as the server", () => {
+    for (const [unit, digits, language] of [["VND", 0, "vi-VN"], ["IDR", 0, "id-ID"], ["SGD", 2, "en-SG"],
+        ["USD", 2, "en-US"], ["KWD", 3, "en-US"], ["BHD", 3, "en-US"]]) {
         const parse = (raw, positive) => moneyPreview(raw, {unit, digits}, moneyMessages, language, positive);
-        for (const text of ["500000", "500 000", "500\u00a0000", "500\u202f000", 500000.0]) {
-            expect(parse(text).value).toBe(500000);
+        for (const [raw, ...expected] of moneyCases) {
+            const result = parse(raw);
+            const wanted = expected[[0, 2, 3].indexOf(digits)];
+            if (typeof wanted === "number") expect(result.value).toBe(wanted);
+            else expect(result.error).toBe(moneyMessages[wanted ?? "invalid"]);
         }
-        expect(parse(500.0).value).toBe(500);
-        expect(parse(0).value).toBe(0);
         expect(parse("0", true).error).toBe(moneyMessages.positive);
-        for (const bad of ["-1", -1, true, "1e6", "1 00", "1.20.000", "1234567890123", 1e12, Infinity,
-            "0.0001", "1,000.123", 1.234]) {
-            expect(parse(bad).error).toBe(moneyMessages.invalid);
-        }
-        for (const [text, expected] of [["1.000", 1000], ["500.000", 500000], ["500,000", 500000]]) {
-            if (digits) expect(parse(text).error).toBe(moneyMessages.ambiguous);
-            else expect(parse(text).value).toBe(expected);
-        }
-        for (const [text, expected] of [["500.5", 500.5], ["500,5", 500.5], ["1.000,25", 1000.25],
-            ["1,000.25", 1000.25], ["1000.00", 1000], [500.5, 500.5]]) {
-            if (digits) expect(parse(text).value).toBe(expected);
-            else expect(parse(text).error).toBe(moneyMessages.invalid);
-        }
+        expect(parse(Infinity).error).toBe(moneyMessages.invalid);
         expect(parse("500000").text).toBe(unit + (digits ? " 500,000" : " 500.000"));
     }
+});
+
+test("a stored three-decimal amount is distinct from ambiguous typed text", () => {
+    const form = timeForm("claim_year_limits", {currency: "KWD", digits: 3, year: 2028,
+        kinds: {7: "Meals"}, titles: ["Kind of expense", "Year", "Yearly limit"], limits: [], add: "Add"},
+        [{kind: 7, year: 2028, currency: "KWD", amount: 1.234}]);
+    const hint = form.target.querySelector(".cs-money-preview");
+    expect(form.read()[0].amount).toBe(1.234);
+    expect(hint.textContent).toBe("KWD " + new Intl.NumberFormat(
+        document.documentElement.lang.replace("_", "-") || undefined).format(1.234));
+    form.set("amount", "1.234");
+    expect(hint.textContent).toBe(moneyMessages.ambiguousThree);
 });
 
 test("claim and budget amounts preview as typed and send the original string", () => {

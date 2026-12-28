@@ -14,23 +14,29 @@ export function approvalChoice(value, options) {
 export function moneyPreview(raw, spec, messages, language, positive = false) {
     const {rules, invalid, ambiguous} = messages;
     const {digits, unit} = spec;
-    const text = String(raw ?? "").trim().replace(/[\u00a0\u202f]/g, " ");
     const error = message => ({error: message, text: message});
-    if (!text || text.length > 64) return error(invalid);
-    if (typeof raw === "number" && (!Number.isFinite(raw) || raw < 0 ||
-        (text.split(".")[1] || "").length > digits)) return error(invalid);
+    const display = value => {
+        if (positive && !value) return error(messages.positive);
+        const format = new Intl.NumberFormat(language?.replace("_", "-") || undefined, {maximumFractionDigits: digits});
+        return {value, text: unit + " " + format.format(value)};
+    };
+    // A saved numeric value has no ambiguous punctuation.
+    if (typeof raw === "number") {
+        if (!Number.isFinite(raw) || raw < 0 || raw >= 10 ** rules.maxDigits ||
+            /e/i.test(String(raw)) || (String(raw).split(".")[1] || "").length > digits) return error(invalid);
+        return display(raw);
+    }
+    if (typeof raw !== "string" || raw.length > rules.maxLength) return error(invalid);
+    const text = raw.replace(/[\u00a0\u202f]/g, " ").replace(/^[ \t\r\n]+|[ \t\r\n]+$/g, "");
     const matches = pattern => new RegExp("^(?:" + pattern + ")$").exec(text);
-    if (digits === 2 && matches(rules.ambiguous)) return error(ambiguous);
+    if (digits && matches(rules.ambiguous)) return error(digits === 3 ? messages.ambiguousThree : ambiguous);
     for (const pattern of rules[digits ? "decimal" : "whole"]) {
         const match = matches(pattern);
         if (!match) continue;
         const whole = match[1].replace(/[^0-9]/g, "");
         const fraction = match[2] || "";
-        if (fraction.length > digits || whole.length + fraction.length > rules.maxDigits) return error(invalid);
-        const value = Number(whole + "." + fraction);
-        if (positive && !value) return error(messages.positive);
-        const format = new Intl.NumberFormat(language?.replace("_", "-") || undefined, {maximumFractionDigits: digits});
-        return {value, text: unit + " " + format.format(value)};
+        if (fraction.length > digits || whole.length > rules.maxDigits) return error(invalid);
+        return display(Number(whole + "." + fraction));
     }
     return error(invalid);
 }
@@ -44,16 +50,18 @@ function moneyHint(input) {
     return hint;
 }
 
-function showMoney(input, hint, spec, messages, positive = false) {
-    const preview = moneyPreview(input.value, spec, messages, document.documentElement.lang, positive);
+function showMoney(input, hint, spec, messages, raw = input.value, positive = false) {
+    const preview = moneyPreview(raw, spec, messages, document.documentElement.lang, positive);
     hint.textContent = input.value ? preview.text : "";
     input.setAttribute("aria-invalid", String(Boolean(input.value && preview.error)));
     return preview.value;
 }
 
 export function limitHelp(template, raw, spec, language) {
-    if (raw === "" || raw == null || !spec || !Number.isFinite(Number(raw)) || Number(raw) < 0) return "";
-    const value = Number(raw);
+    if (raw === "" || raw == null || !spec) return "";
+    // Money reaches the help text only after the shared preview has checked it.
+    const value = spec.currency ? raw : Number(raw);
+    if (!Number.isFinite(value) || value < 0) return "";
     if (spec.type === "int" && !Number.isInteger(value)) return "";
     const digits = (String(value).split(".")[1] || "").length;
     const format = new Intl.NumberFormat(language || undefined, {maximumFractionDigits: Math.min(20, digits)});
@@ -401,7 +409,7 @@ export function timeControl(target, step, initial, labels, markControl) {
                         const blocked = kind.selectedOptions[0]?.disabled || row.currency !== c.currency;
                         amount.disabled = Boolean(blocked);
                         if (blocked) hint.textContent = c.fixed;
-                        else showMoney(amount, hint, {unit: c.currency, digits: c.digits}, labels.money);
+                        else showMoney(amount, hint, {unit: c.currency, digits: c.digits}, labels.money, row.amount);
                     }
                     if (row.currency !== c.currency) {
                         // Never relabel or convert a draft when the company currency changed.
@@ -414,7 +422,7 @@ export function timeControl(target, step, initial, labels, markControl) {
                             amount.focus();
                         });
                         amount.value = "";
-                        if (row.amount !== "" && row.amount != null && Number.isFinite(Number(row.amount))) {
+                        if (Number.isFinite(row.amount)) {
                             reset.textContent = row.currency + " " + new Intl.NumberFormat(
                                 document.documentElement.lang.replace("_", "-") || undefined,
                                 {maximumFractionDigits: 12}).format(row.amount) + " · " + c.reenter;
@@ -918,7 +926,7 @@ export function timeControl(target, step, initial, labels, markControl) {
             field(cells, row, "week_start", labels.weekStart, "date");
             const amount = field(cells, row, "amount", budget, "text");
             const hint = moneyHint(amount);
-            const show = () => showMoney(amount, hint, {unit: c.currency, digits: c.decimals}, labels.money);
+            const show = () => showMoney(amount, hint, {unit: c.currency, digits: c.decimals}, labels.money, row.amount);
             amount.addEventListener("input", show);
             show();
         } else {
@@ -1689,7 +1697,7 @@ export function timeControl(target, step, initial, labels, markControl) {
                                 number.type = spec?.currency ? "text" : "number";
                                 number.min = "0";
                                 number.step = spec?.type === "int" ? "1" : "any";
-                                const value = spec?.currency ? showMoney(number, hint, spec, labels.money) : number.value;
+                                const value = spec?.currency ? showMoney(number, hint, spec, labels.money, limit.value) : number.valueAsNumber;
                                 help.textContent = limitHelp(labels.more, value, spec, document.documentElement.lang.replace("_", "-"));
                                 help.hidden = !help.textContent;
                                 if (spec?.currency) limit.currency = spec.unit;
@@ -2661,7 +2669,7 @@ export function timeControl(target, step, initial, labels, markControl) {
             const currency = row.querySelector('[data-key="currency"]');
             if (!currency.value) currency.value = spec.unit;
             const update = () => {
-                if (currency.value.trim().toUpperCase() === spec.unit) showMoney(amount, hint, spec, spec, true);
+                if (currency.value.trim().toUpperCase() === spec.unit) showMoney(amount, hint, spec, spec, amount.value, true);
                 else hint.textContent = "";
             };
             amount.addEventListener("input", update);

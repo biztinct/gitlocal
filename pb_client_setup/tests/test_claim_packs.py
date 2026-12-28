@@ -98,7 +98,8 @@ class TestSingleCompanyTripCosts(ClaimCase, TransactionCase):
         before = self.item._setup_names()
         answer = self.confirm(self.costs, dict(rows=[dict(id=self.item.id, name='Example taxi')]))
         self.save_cost(answer)
-        self.assertEqual(self.item._setup_names(), dict.fromkeys(before, 'Example taxi'))
+        installed = {'en_US', *dict(self.env['res.lang'].get_installed())}
+        self.assertEqual(self.item._setup_names(), {**before, **dict.fromkeys(installed, 'Example taxi')})
         self.item.update_field_translations('name', {'vi_VN': 'Xe khác'})
         self.assertFalse(self.row(answer, self.service)['can_undo'])
         self.assertFalse(self.plan._pack_client_view(self.costs.question.sudo(), answer)['saved'])
@@ -106,6 +107,27 @@ class TestSingleCompanyTripCosts(ClaimCase, TransactionCase):
         self.assertEqual(self.change(answer, 'undo')['kind'], 'draft')
         self.assertEqual(self.item._setup_names(), before)
         self.assertEqual(self.mail, self.env['mail.mail'].sudo().search([]).ids)
+
+    def test_undo_restores_missing_translations_after_language_install(self):
+        languages = self.env['res.lang']
+        for code in ('vi_VN', 'id_ID'):
+            languages._activate_lang(code)
+        self.item.update_field_translations('name', {'vi_VN': False, 'id_ID': False})
+        before = self.item._setup_names()
+        self.assertFalse({'vi_VN', 'id_ID'}.intersection(before))
+        answer = self.confirm(self.costs, dict(rows=[dict(id=self.item.id, name='Example cab')]))
+        self.save_cost(answer)
+        for code in ('vi_VN', 'id_ID'):
+            self.assertEqual(self.item._setup_names()[code], 'Example cab')
+        later = languages.with_context(active_test=False).search([('active', '=', False)], limit=1)
+        if later:
+            languages._activate_lang(later.code)
+        self.assertTrue(self.row(answer, self.service)['can_undo'])
+        self.assertEqual(self.change(answer, 'undo')['kind'], 'draft')
+        self.assertEqual(self.item._setup_names(), before)
+        self.item.with_context(lang='en_US').name = 'Example new English name'
+        for code in ('vi_VN', 'id_ID', *([later.code] if later else [])):
+            self.assertEqual(self.item.with_context(lang=code).name, 'Example new English name')
 
     def test_switch_off_protects_drafts_then_undo(self):
         answer = self.confirm(self.costs, dict(rows=[dict(id=self.item.id, name=self.item.name, active=False)]))
@@ -240,6 +262,40 @@ class TestClaimPacks(ClaimCase, TransactionCase):
         self.assertEqual(item.name, 'Example train')
         self.assertTrue(item.active)
 
+    def test_shared_cost_undo_checks_all_companies_privately(self):
+        pack = self.pack('ex_05')
+        name = 'Example shuttle tickets'
+        answer = self.confirm(pack, dict(rows=[dict(name=name)]))
+        self.assertTrue(self.change(answer)['can_undo'])
+        item = self.env[pack.model].search([('name', '=', name)])
+        employee = self.env['hr.employee'].with_company(self.other).create(dict(
+            name='Example passenger', company_id=self.other.id, resource_calendar_id=self.other.resource_calendar_id.id))
+        trip = self.env['pb.business.trip'].with_company(self.other).with_context(tracking_disable=True).create(dict(
+            employee_id=employee.id, company_id=self.other.id, date_from='2028-02-07', date_to='2028-02-08',
+            purpose='Example meeting', currency_id=self.other.currency_id.id))
+        self.env['pb.business.trip.line'].with_company(self.other).create([
+            dict(trip_id=trip.id, category_id=item.id, amount=10) for i in range(2)])
+        draft = self.row(answer, self.service)
+        self.assertFalse(draft['can_undo'])
+        self.assertIn('draft trips', draft['undo_blocked'])
+        with self.assertRaisesRegex(UserError, 'draft trips'):
+            self.change(answer, 'undo')
+        trip.with_context(tracking_disable=True)._chain_state_write('submitted')
+        row = self.row(answer, self.service)
+        self.assertTrue(row['can_undo'])
+        self.assertEqual([t['code'] for t in row['confirmations']], ['shared', 'trips-%s-1' % item.id])
+        with self.assertRaises(UserError):
+            self.change(answer, 'undo', omit=row['confirmations'][-1]['code'])
+        self.service.env.user.sudo().write({'company_ids': [Command.set(self.company.ids)]})
+        self.service = self.service.with_context(allowed_company_ids=self.company.ids)
+        blocked = self.row(answer, self.service)
+        self.assertFalse(blocked['can_undo'])
+        self.assertEqual(blocked['undo_blocked'], 'Other companies also use this list. Ask your Payobook team.')
+        self.assertFalse(blocked.get('confirmations'))
+        with self.assertRaisesRegex(UserError, 'Other companies'):
+            self.change(answer, 'undo')
+        self.assertTrue(item.active)
+
     def kind(self):
         return self.env['product.product'].with_company(self.company).create(dict(
             name='Example supplies', can_be_expensed=True, standard_price=0, company_id=self.company.id))
@@ -249,35 +305,24 @@ class TestClaimPacks(ClaimCase, TransactionCase):
         # isolated browser tests use exactly the same fixture.
         js = (Path(__file__).parents[1] / 'static/tests/review.test.js').read_text()
         self.assertEqual(json.loads(js.split('const moneyRules = ', 1)[1].split(';', 1)[0]), AMOUNT_RULES)
-        for code in ('VND', 'IDR', 'SGD', 'USD'):
+        cases = json.loads(js.split('const moneyCases = ', 1)[1].split(';', 1)[0])
+        for code, places in [('VND', 0), ('IDR', 0), ('SGD', 2), ('USD', 2), ('KWD', 3), ('BHD', 3)]:
             digits = money_digits(self.env.ref('base.' + code))
-            with self.subTest(currency=code):
-                self.assertEqual(digits, 0 if code in ('VND', 'IDR') else 2)
-                for text in ('500000', '500 000', '500\u00a0000', '500\u202f000', 500000.0):
-                    self.assertEqual(parse_money(self.service.env, text, digits), 500000)
-                self.assertEqual(parse_money(self.service.env, 500.0, digits), 500)
-                self.assertEqual(parse_money(self.service.env, 0, digits), 0)
-                with self.assertRaises(UserError):
-                    parse_money(self.service.env, '0', digits, positive=True)
-                for bad in ('-1', -1, True, '1e6', '1 00', '1.20.000', '1234567890123', 10**12, float('inf')):
-                    with self.assertRaises(UserError):
-                        parse_money(self.service.env, bad, digits)
-                for text, expected in [('1.000', 1000), ('500.000', 500000), ('500,000', 500000)]:
-                    if digits:
-                        with self.assertRaisesRegex(UserError, 'Type 1000 or 1000.00'):
-                            parse_money(self.service.env, text, digits)
+            self.assertEqual(digits, places)
+            for raw, *expected in cases:
+                with self.subTest(currency=code, raw=raw):
+                    wanted = expected[(0, 2, 3).index(digits)]
+                    if wanted is None or isinstance(wanted, str):
+                        with self.assertRaises(UserError) as refused:
+                            parse_money(self.service.env, raw, digits)
+                        if wanted:
+                            self.assertEqual(str(refused.exception), 'Type 1000 or 1000.' + '0' * digits + '.')
                     else:
-                        self.assertEqual(parse_money(self.service.env, text, digits), expected)
-                for text, expected in [('500.5', 500.5), ('500,5', 500.5), ('1.000,25', 1000.25),
-                                       ('1,000.25', 1000.25), ('1000.00', 1000), (500.5, 500.5)]:
-                    if digits:
-                        self.assertEqual(parse_money(self.service.env, text, digits), expected)
-                    else:
-                        with self.assertRaises(UserError):
-                            parse_money(self.service.env, text, digits)
-                for bad in ('0.0001', '1,000.123', 1.234):
-                    with self.assertRaises(UserError):
-                        parse_money(self.service.env, bad, digits)
+                        self.assertEqual(parse_money(self.service.env, raw, digits), wanted)
+            with self.assertRaises(UserError):
+                parse_money(self.service.env, '0', digits, positive=True)
+            with self.assertRaises(UserError):
+                parse_money(self.service.env, float('inf'), digits)
 
     def test_visible_amount_and_reopening(self):
         pack = self.pack('ex_02')
@@ -349,14 +394,20 @@ class TestClaimPacks(ClaimCase, TransactionCase):
             claim._chain_engine_write('submitted')
             return claim
 
-        submit()
+        previous = submit()
+        self.assertEqual(previous.state, 'submitted')
+        self.assertEqual(previous.expense_ids.product_id, kind)
         raw = dict(rows=[dict(kind=kind.id, year=2028, currency=company.currency_id.name, amount='100')])
         answer = self.confirm(pack, raw)
         row = self.row(answer, self.service)
         self.assertEqual([t['code'] for t in row['confirmations']], ['limits', 'above0-1'])
+        self.assertIn('1', row['confirmations'][1]['message'])
         self.assertTrue(self.change(answer, omit='above0-1')['save_failed'])
+        self.assertIsNone(pack.current(company, pack.clean(raw))['rows'][0]['amount'])
         self.assertTrue(self.change(answer)['can_undo'])
-        submit()
+        self.assertEqual(pack.service(company)._setup_over_count(pack.clean(raw)['rows'][0]), 1)
+        new_claim = submit()
+        self.assertNotEqual(previous, new_claim)
         review = self.row(answer, self.service)
         self.assertFalse(review['can_undo'])
         self.assertIn('One claim', review['undo_blocked'])

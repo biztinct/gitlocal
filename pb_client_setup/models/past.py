@@ -9,6 +9,9 @@ from openpyxl import load_workbook
 from odoo import fields, models
 from odoo.exceptions import UserError
 
+from .approval_currency import MONEY_FACTS
+from .money import parse_money
+
 
 class PastFile(models.Model):
     _name = 'pb.cs.past'
@@ -37,7 +40,7 @@ class PastExamples(models.Model):
             'payroll': [self.env._('Month'), self.env._('Pay date before')],
         }[key]
 
-    def _past_cells(self, raw):
+    def _past_cells(self, raw, *, approvals=False):
         bad = UserError(self.env._('Choose a plain Excel or CSV file with headings and up to 500 examples.'))
         if not raw or len(raw) > 2*1024*1024:
             raise bad
@@ -65,12 +68,22 @@ class PastExamples(models.Model):
                     if len(rows) > 500 or len(row) > 30:
                         raise bad
                     rows.append(row)
-            rows = [[str(v.date() if isinstance(v, datetime) else v if v is not None else '').strip()
-                     for v in row] for row in rows]
-            rows = [r for r in rows if any(r)]
+
+            def cell(value, heading):
+                # Preserve typed punctuation, padding and numeric Excel cells until
+                # the mapped approval column and its actual currency are known.
+                if approvals and not heading and type(value) in (int, float):
+                    if not math.isfinite(value):
+                        raise bad
+                    return value
+                text = str(value.date() if isinstance(value, datetime) else value if value is not None else '')
+                return text if approvals and not heading else text.strip()
+
+            rows = [[cell(v, index == 0) for v in row] for index, row in enumerate(rows)]
+            rows = [r for r in rows if any(str(v).strip() for v in r)]
             if (len(rows) < 2 or not all(rows[0]) or len(set(rows[0])) != len(rows[0]) or
                     any(len(r) != len(rows[0]) for r in rows) or
-                    any(len(v) > 250 or '\x00' in v for r in rows for v in r)):
+                    any(len(str(v)) > 250 or '\x00' in str(v) for r in rows for v in r)):
                 raise bad
             return rows
         except Exception:
@@ -83,9 +96,18 @@ class PastExamples(models.Model):
     def _past_day(self, value):
         return date.fromisoformat(value)
 
+    def _past_approval_value(self, raw, fact, spec):
+        if fact in MONEY_FACTS:
+            return parse_money(self.env, raw, spec['digits'])
+        # Hours, percentages and counts do not use currency separators.
+        value = float(raw)
+        if not math.isfinite(value) or value < 0:
+            raise ValueError()
+        return value
+
     def _past_compare(self, key, saved, row):
         example, *inputs, old = row
-        if not all(row):
+        if any(value in (None, '') for value in row):
             raise ValueError()
         if key == 'expenses':
             if 'pb_expense_allow_over' not in self.company_id._fields:
@@ -124,10 +146,7 @@ class PastExamples(models.Model):
             candidates = [(k, item) for k, item in saved.items() if item.answer_id.question_id.process_key
                           and item.answer_id.question_id.name == inputs[0]]
             (topic, item), = candidates
-            value = float(inputs[1])
-            if not math.isfinite(value) or value < 0:
-                raise ValueError()
-            result = self._cases_approvals({topic: item}, 0, values_override=[value])
+            result = self._cases_approvals({topic: item}, 0, values_override=[inputs[1]])
             if len(result) != 1 or result[0]['rule'] == self.env._('No matching rule'):
                 raise ValueError()
             return result[0]['outcome'], topic, inputs[0] + ' · ' + result[0]['detail']
@@ -171,7 +190,8 @@ class PastExamples(models.Model):
             except (ValueError, KeyError, IndexError, TypeError, OverflowError):
                 raise UserError(self.env._('Check row %(line)s. Make sure the values match the saved rules.',
                                              line=number)) from None
-            case = self._case(topic, row[0], ' · '.join(row[1:-1]), new, reason)
+            detail = reason if key == 'approvals' else ' · '.join(row[1:-1])
+            case = self._case(topic, row[0], detail, new, reason)
             case.update(before=old, count=0)
             if new.casefold() == old.casefold():
                 same += 1
@@ -205,7 +225,7 @@ class PastExamples(models.Model):
             raise UserError(self.env._('These results changed. Open the checks again.'))
         previous = plan._past_file(area)
         if raw is not None:
-            cells = plan._past_cells(raw)
+            cells = plan._past_cells(raw, approvals=area == 'approvals')
             # A new file replaces the evidence used for this area, including generated cases.
             checks = plan.env['pb.cs.check']
             prior = checks.search([('plan_id', '=', plan.id), ('area', '=', area),
@@ -223,6 +243,9 @@ class PastExamples(models.Model):
                 or any(i not in range(len(headings)) for i in mapping)):
             raise UserError(self.env._('Choose a different column for each heading.'))
         cells = [[r[i] for i in mapping] for r in previous.cells[1:]]
-        _, saved, _ = plan._check_inputs(plan._check_areas()[area][0])
+        if area == 'approvals':
+            cells = [[str(example).strip(), str(question).strip(), amount, str(previous_result).strip()]
+                     for example, question, amount, previous_result in cells]
+        _questions, saved, _state = plan._check_inputs(plan._check_areas()[area][0])
         plan._past_results(area, saved, cells)
         previous.write({'mapping': self.env.lang or 'en_US', 'cells': cells})
