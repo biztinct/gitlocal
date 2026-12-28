@@ -213,7 +213,10 @@ def _recover_prior(answer, prior, live):
                 base = dict(value=suggestion.proposal)
             elif prior.fingerprint and prior.fingerprint == answer.plan_id._fingerprint(answer, answer.value or {}):
                 base = dict(value=answer.value)
-        if base and answer._same_value(answer.value, base=base):
+        # Upgrade only. Two unreadable forms can still be the very same
+        # stored submission. Never compare their empty editable versions.
+        if base and (answer._same_value(answer.value, base=base)
+                     or (answer.value and value_key(base['value']) == value_key(answer.value))):
             pack = answer.question_id._pack()
             reviewed = prior.accepted_correction or prior.reviewed
             changed = pack.released_correction(answer.value, reviewed) if pack else answer_changed(answer.value, reviewed)
@@ -223,8 +226,9 @@ def _recover_prior(answer, prior, live):
                     answer_id=answer.id, revision=answer.revision, correction_base=base,
                     reviewed=converted or reviewed, accepted_correction=converted or reviewed,
                     released_reviewed=bool(pack and converted is None)))
-        elif not base and answer_changed(answer.value, prior.reviewed):
-            _logger.warning("Check earlier decision %s manually. The original answer was not recorded.", prior.id)
+        elif prior.accepted_correction or answer_changed(answer.value, prior.reviewed):
+            _logger.warning("Check the earlier correction for %s (decision %s). "
+                            "The original answer could not be verified.", answer.question_id.name, prior.id)
     _answer(answer, current, live)
 
 

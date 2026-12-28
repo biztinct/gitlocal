@@ -170,7 +170,7 @@ class Document(models.Model):
                 revision=answer.revision, statement=statement, kind=kind, source='own' if own else 'form',
                 origin=row['source'], quote=quote or q.name, note=note, url=url, question=q.id,
                 edited=bool(not private and row.get('corrected')), entry=0))
-            if answer.sheet_revision and answer.revision == answer.sheet_revision:
+            if answer.sheet_revision and answer.revision == answer.sheet_revision and not answer.staff_entered:
                 rows[-1]['source'] = 'sheet'
             dates.append(answer.write_date)
         written = plan._written(person)
@@ -179,7 +179,8 @@ class Document(models.Model):
         by_answer = {a.id: row for (_, a, _, _), row in zip(form, rows)}
         by_question = {a.question_id.id: a for _, a, _, _ in form}
         for entry in accepted:
-            if entry.accepted_revision == entry.accepted_id.revision and plan._evidence_current(entry, items):
+            if (not entry.accepted_id.staff_entered and entry.accepted_revision == entry.accepted_id.revision
+                    and plan._evidence_current(entry, items)):
                 row = by_answer[entry.accepted_id.id]
                 proof = plan._proof(entry, items, types)
                 row.update(number=numbers[-entry.id], proof=proof, origin=proof[0]['name'], quote=proof[0]['quote'], source=entry.source)

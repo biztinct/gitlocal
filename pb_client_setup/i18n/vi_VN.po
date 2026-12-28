@@ -26286,3 +26286,9 @@ msgstr "Lưu cài đặt này"
 #: model_terms:ir.ui.view,arch_db:pb_client_setup.answers
 msgid "Already answered this way."
 msgstr "Đã có câu trả lời như vậy."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/review.py:0
+msgid "Entered by staff — the client has not checked this"
+msgstr "Nhân viên đã nhập câu trả lời này — khách hàng chưa kiểm tra"

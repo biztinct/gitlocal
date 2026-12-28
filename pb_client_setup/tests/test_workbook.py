@@ -86,9 +86,15 @@ class TestSheets(TransactionCase):
         self.assertEqual(row['kind'], 'draft')
         with self.assertRaisesRegex(UserError, 'Select settings'):
             self.service.change_review(review['token'], 'update', value=[answer.id])
-        self.service.change_review(review['token'], 'accept', answer.id)
+        accepted = self.service.change_review(review['token'], 'accept', answer.id)
+        self.service.change_review(accepted['token'], 'apply', answer.id)
+        self.service._save_answer(q.id, answer.revision, 'clarify', dict(words='All staff'))
+        saved = self.service.review_settings()['rows'][0]
+        self.assertEqual(saved['kind'], 'updated')
+        self.assertIn('Answers.xlsx', saved['source'])
         self.service._save_answer(q.id, answer.revision, 'save', dict(choice='prepare'))
-        self.assertFalse(answer._awaiting_confirmation())
+        self.assertTrue(answer._awaiting_confirmation())
+        self.assertIn('Entered by staff', self.service.review_settings()['rows'][0]['source'])
 
     def test_first_day_workbook_text_is_kept_for_clarification(self):
         question = self.env.ref('pb_client_setup.q_pe_15')

@@ -54,6 +54,19 @@ class TestGuidedClient(HttpCase):
         self.edit_token = {key: view[key] for key in ('edit_id', 'edit_revision')}
         return view
 
+    def test_only_client_save_clears_plain_file_source(self):
+        q = self.plan.env.ref('pb_client_setup.q_ws_16')
+        answer = self.plan.env['pb.cs.answer'].create(dict(plan_id=self.plan.id, question_id=q.id,
+            answered_by=self.env.uid, state='answered', revision=1, sheet_revision=1,
+            sheet_filename='Access.xlsx', value=dict(choice='read', words='')))
+        self.plan._save_answer(q.id, answer.revision, 'save', dict(choice='prepare'))
+        self.assertTrue(answer.staff_entered and answer._awaiting_confirmation())
+        self.plan.with_user(self.user)._save_answer(q.id, answer.revision, 'save', dict(choice='read'))
+        self.assertFalse(answer.staff_entered or answer._awaiting_confirmation())
+        row = next(r for r in self.plan.review_settings()['rows'] if r['id'] == answer.id)
+        self.assertFalse(row.get('individual_only'))
+        self.assertIn(self.user.name, row['source'])
+
     def _return_and_post(self, key, value, correction, field, partial, posted):
         self.q = self.plan.env.ref('pb_client_setup.q_' + key)
         if self.q._pack().model not in self.env:

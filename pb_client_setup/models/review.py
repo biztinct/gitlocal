@@ -74,8 +74,13 @@ class Review(models.Model):
         return plan
 
     @api.model
-    def _fingerprint(self, answer, payload):
-        data = [answer.question_id.id, payload, answer.file_ids.attachment_id.mapped('checksum')]
+    def _fingerprint(self, answer, payload, *, through_revision=None):
+        files = answer.file_ids
+        if through_revision is not None:
+            # Files added after a decision are supporting notes. Keep checking
+            # every file that was there when the administrator decided.
+            files = files.filtered(lambda f: f.added_revision <= through_revision)
+        data = [answer.question_id.id, payload, files.attachment_id.mapped('checksum')]
         return hashlib.sha256(json.dumps(data, sort_keys=True).encode()).hexdigest()
 
     @api.model
@@ -697,22 +702,26 @@ class Review(models.Model):
             kept = (isinstance(adapter, Pack) and answer.state == 'answered'
                     and adapter.no_change(answer.value or {}))
             kept_costs = document and kept and adapter.name == 'trip_cost_types'
+            earlier = earlier_corrections.get(answer.id)
+            kept_notice = (kept and include_undo and earlier and earlier.revision < answer.revision
+                           and not requirement.decision)
             if kept and not kept_costs:
-                # Keep creates no decision. Only the administrator review can
-                # show the earlier publication, with its original undo snapshot.
-                if not include_undo or answer.id not in undoable:
+                # Keep cannot publish anything. Retain the existing Undo when
+                # available, or show only the earlier correction for reference.
+                if include_undo and answer.id in undoable:
+                    requirement = undoable[answer.id]
+                elif not kept_notice:
                     continue
-                requirement = undoable[answer.id]
             guided = isinstance(adapter, Pack)
             sheet = bool(answer.sheet_revision and answer.sheet_revision == answer.revision)
             imported = sheet or answer.id in proposed
             correction = requirement.accepted_correction if guided else answer._plain_correction(requirement)
             payload = correction or answer.value or {}
             prior = latest.get(answer.id)
-            if (prior and prior.decision != 'rejected' and not imported
-                    and not isinstance(adapter, Pack) and not requirement.accepted_correction
-                    and requirement.decision != 'rejected'
-                    and prior.fingerprint == self._fingerprint(answer, payload)):
+            if (prior and not guided and not correction and not requirement.decision
+                    and prior.decision in ('updated', 'pending')
+                    and prior.fingerprint == self._fingerprint(
+                        answer, payload, through_revision=prior.revision if imported and payload else None)):
                 requirement = prior
             if isinstance(adapter, SchemeHistory):
                 adapter.bind_history(requirement)
@@ -722,7 +731,9 @@ class Review(models.Model):
             submitted = []
             corrected = bool(correction and requirement.revision == answer.revision)
             original_text = ''
-            if kept_costs:
+            if kept_notice and answer.id not in undoable:
+                status, sentence = 'manual', self.env._('No change')
+            elif kept_costs:
                 status, sentence = 'set', self.env._('No change')
             elif requirement.decision == 'updated' and not payload and answer.file_ids:
                 sentence = ''  # The saved logo is the attachment itself.
@@ -789,10 +800,11 @@ class Review(models.Model):
                       'issue': requirement.problem or '', 'save_failed': requirement.save_failed,
                       'todo': requirement.todo or 'new',
                       'suggestion': self._suggestion(q), 'fields': [], 'choices': []}
-            earlier = earlier_corrections.get(answer.id)
-            if (earlier and earlier.revision < answer.revision and not requirement.decision
-                    and not corrected and status == 'draft' and guided):
+            if kept_notice or (earlier and earlier.revision < answer.revision and not requirement.decision
+                               and not corrected and status == 'draft' and guided):
                 review['earlier_correction'] = answer._earlier_answer(earlier.accepted_correction)
+            if kept_notice and status == 'manual':
+                review.update(read_only=True, kept_notice=True, blocked=sentence, link=dict(link, action=False))
             if isinstance(adapter, Pack) and (corrected or original_text or answer.released_current):
                 original = original_text or (answer._answer_text() if answer.value else ', '.join(answer.file_ids.mapped('name')))
                 review['client_text'] = '\n'.join(filter(None, (original, answer._answer_notes())))
@@ -832,6 +844,9 @@ class Review(models.Model):
                                     if entry else self.env._('Excel'))
                 if guided:
                     review['needs_confirmation'] = True
+                elif answer.staff_entered:
+                    review['individual_only'] = True
+                    review['source'] = self.env._('Entered by staff — the client has not checked this')
                 elif not document:
                     # Only the administrator review needs the original file name.
                     # Never put another contact's filename on a delegated form.
@@ -999,9 +1014,11 @@ class Review(models.Model):
                     if not row['blocked'] and row['kind'] in ('draft', 'updated'):
                         row['example_fields'] = pack.example_fields(row['value'], self.env.company)
                     break
+        shown = {row['question'] for row, *_ in lines if row.get('kept_notice')}
         return {'journey': self._journey('configure'), 'company': self.env.company.name, 'live': self._is_live(),
                 'admin': self.env.user.has_group('base.group_system'), 'skipped': skipped,
-                'later': self._review_later(plan),
+                'later': [item for item in self._review_later(plan) if item['id'] not in shown
+                          or not item.get('history_key', '').startswith('kept-')],
                 'rows': [line[0] for line in lines], 'token': self._review_token(plan, lines)}
 
     @api.model
@@ -1428,8 +1445,15 @@ class SetupAccessRequest(models.Model):
             answer = requirement.answer_id
             plan = answer.plan_id
             plan._lock_for_change()
-            if (plan._is_live() or not answer.active or answer.revision != requirement.revision
-                    or answer.state != 'answered' or answer.question_id not in plan._question_scope(plan.main_contact_id)):
+            valid = (not plan._is_live() and answer.active and answer.state == 'answered'
+                     and answer.question_id in plan._question_scope(plan.main_contact_id))
+            if valid and answer.revision != requirement.revision:
+                # Use the same value, source files and decision as the review.
+                # A note must not invalidate an otherwise current request.
+                lines, _skipped = plan._form_lines(plan, answer.question_id, document=True)
+                valid = any(current == requirement and row['kind'] == 'pending'
+                            for row, _answer, current, _adapter in lines)
+            if not valid:
                 raise UserError(self.env._('Set-up has changed or ended. Check the role in Settings.'))
         result = super()._approval_apply(request)
         if requirement and self.state == 'applied':

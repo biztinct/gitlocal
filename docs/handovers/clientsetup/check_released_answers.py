@@ -385,7 +385,8 @@ class ReleasedAnswers(unittest.TestCase):
         decisions, lines = Mock(), Mock()
         lines.search.return_value = False
         original, correction = dict(choice='read'), dict(choice='prepare')
-        answer = Answer(question_id=SimpleNamespace(_pack=lambda: None, _clean_answer=dict), value=original, revision=4,
+        answer = Answer(question_id=SimpleNamespace(_pack=lambda: None, _clean_answer=dict, name='Access'),
+                        value=original, revision=4,
                         env={'pb.cs.requirement': decisions, 'pb.cs.line': lines})
         prior = Record(revision=3, decision='updated', reviewed=correction, fingerprint=False)
         ns['_recover_prior'](answer, prior, False)
@@ -401,6 +402,55 @@ class ReleasedAnswers(unittest.TestCase):
         ns['_recover_prior'](answer, prior, False)
         decisions.create.assert_called_once_with(dict(answer_id=1, revision=4, correction_base=dict(value=original),
             reviewed=correction, accepted_correction=correction, released_reviewed=False))
+
+    def test_recovery_alone_matches_identical_unreadable_contacts(self):
+        ns = self.upgrade_functions()
+        ns['_logger'] = Mock()
+        original = {'rows': [{'0': 'Office', '1': '123'}]}
+        correction = {'rows': [{'0': 'Office', '1': '456'}]}
+        pack = SimpleNamespace(name='contacts', model='profile', env={'profile': True}, read_answer=lambda v: {},
+                               from_answer=Mock(side_effect=ValueError), released_correction=lambda a, b: a != b)
+        q = Record(name='Contact details', bank_key='CO-03', _pack=lambda: pack, retired_into=False,
+                   hidden_from_client=False, with_context=lambda **kw: q, with_company=lambda company: q)
+        decisions, lines = Mock(), Mock()
+        decisions.create.side_effect = lambda values: Record(**values)
+        lines.search.return_value = Record(proposal=original)
+        answer = self.answer_type()(question_id=q, plan_id=Record(company_id=1), value=original, revision=2,
+                                    state='answered', env={'pb.cs.requirement': decisions, 'pb.cs.line': lines})
+        prior = Record(revision=1, decision='accepted', reviewed=correction)
+        self.assertFalse(answer._same_value(original))
+        ns['_recover_prior'](answer, prior, False)
+        saved = decisions.create.call_args.args[0]
+        self.assertTrue(saved['released_reviewed'])
+        self.assertEqual(saved['accepted_correction'], correction)
+        self.assertEqual(saved['correction_base'], dict(value=original))
+        self.assertEqual(answer.state, 'answered')
+        self.assertFalse(answer._same_value(original))
+        ns['_logger'].warning.assert_not_called()
+        lines.search.return_value = Record(proposal={'rows': [{'0': 'Another office'}]})
+        ns['_recover_prior'](answer, prior, False)
+        decisions.create.assert_called_once()
+        ns['_logger'].warning.assert_called_once()
+        self.assertIn(q.name, ns['_logger'].warning.call_args.args)
+
+    def test_staff_edits_keep_the_source_until_a_client_saves(self):
+        decisions, lines = Mock(), Mock()
+        decisions.search.return_value = Record()
+        answer = self.answer_type()(ensure_one=lambda: None, sheet_revision=1,
+            question_id=SimpleNamespace(_pack=lambda: None, _clean_answer=dict),
+            value=dict(choice='read'), clarification='', clarification_revision=0,
+            env={'pb.cs.requirement': decisions, 'pb.cs.line': lines})
+        answer._write_revision(dict(revision=2, value=dict(choice='prepare')), draft=True, staff_save=True)
+        self.assertEqual(answer.sheet_revision, 2)
+        self.assertTrue(answer.staff_entered)
+        answer._write_revision(dict(revision=3, state='answered'))
+        self.assertEqual(answer.sheet_revision, 3)
+        self.assertTrue(answer.staff_entered)
+        lines.search.return_value.write.assert_called_with({'accepted_revision': 3})
+        answer._write_revision(dict(revision=4, value=dict(choice='read')), draft=True, client_save=True)
+        self.assertEqual(answer.sheet_revision, 3)
+        self.assertFalse(answer.staff_entered)
+        self.assertEqual(lines.search.return_value.write.call_count, 2)
 
     def test_plain_file_marks_and_corrections_follow_the_value(self):
         Answer = self.answer_type()

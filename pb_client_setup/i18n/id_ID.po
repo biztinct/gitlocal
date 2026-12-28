@@ -26626,3 +26626,9 @@ msgstr "Simpan pengaturan ini"
 #: model_terms:ir.ui.view,arch_db:pb_client_setup.answers
 msgid "Already answered this way."
 msgstr "Jawaban yang sama sudah diberikan."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/review.py:0
+msgid "Entered by staff — the client has not checked this"
+msgstr "Diisi oleh staf — klien belum memeriksa jawaban ini"

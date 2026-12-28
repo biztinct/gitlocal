@@ -204,6 +204,7 @@ and say what replaced it.
 | CS197 | 2026-12-29 | Client set-up 19.0.17.8.0. | Keep corrections for a fresh check when the client leaves the answer unchanged. Recover choices made for file-only answers. Clear old readings on acceptance and flag comments even when settings match. |
 | CS198 | 2026-12-29 | Client set-up 19.0.17.9.0. | Check file suggestions again before saving. Preserve unsent words and corrections through draft edits. Retire rejected or unreadable corrections and flag older comments for review. |
 | CS199 | 2026-12-29 | Client set-up 19.0.17.10.0. | Show file and workbook sources on plain answers. Accept and save each one separately. Keep corrections through automatic saves. Show earlier corrections until a decision and preserve newer or undated draft words. |
+| CS200 | 2026-12-29 | Client set-up 19.0.17.11.0. | Keep matching saves and approval requests through notes and supporting files. Distinguish staff edits from client checks. Recover identical old answers during upgrade and show earlier corrections on unchanged settings. |
 
 ### CS114 — Approval amounts checked against their producers, 24 December 2026
 

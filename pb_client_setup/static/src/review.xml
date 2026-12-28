@@ -75,13 +75,17 @@
                         <t t-if="row.before"><small>Current</small><span class="cs-sentence" t-esc="row.before"/></t>
                         <small t-if="row.corrected and row.kind === 'draft'">Your correction</small>
                         <small t-elif="row.kind === 'draft' || row.kind === 'set'">Proposed</small>
-                        <span class="cs-sentence" t-esc="row.text"/><small t-if="row.detail" t-esc="row.detail"/>
+                        <span t-if="!row.kept_notice" class="cs-sentence" t-esc="row.text"/><small t-if="row.detail" t-esc="row.detail"/>
+                      </t>
+                      <t t-if="row.earlier_correction">
+                        <small>Earlier correction</small><span class="cs-sentence" t-esc="row.earlier_correction"/>
                       </t>
                       <a t-if="row.question" class="cs-link" t-att-href="'/client-setup/answers?question=' + row.question">Review answer</a><small t-if="row.individual_only" t-esc="row.source"/><small t-else="">From: <t t-esc="row.source"/></small></td>
                     <td><button t-if="row.link.action" class="cs-link" t-on-click="() => this.open(row)"><t t-esc="row.link.label"/> <t t-out="icon('arrow', 14)"/></button>
                       <span t-elif="row.pack !== 'site_brand'" t-esc="row.link.label"/></td>
                     <td>
                       <span t-if="row.pack and row.already and !row.needs_confirmation" class="pbgs-chip pbgs-chip--ok">Already set this way</span>
+                      <span t-elif="row.kept_notice" class="pbgs-chip" t-esc="row.text"/>
                       <span t-elif="row.blocked and row.pack !== 'site_brand'" class="pbgs-chip pbgs-chip--warn" t-esc="row.blocked"/>
                       <t t-elif="row.save_failed"><span class="pbgs-chip pbgs-chip--warn">Could not save</span><p class="cs-sentence" t-esc="row.issue"/></t>
                       <span t-elif="row.undone" class="pbgs-hint" t-esc="row.undone"/>
@@ -155,7 +159,7 @@
                 <tr t-if="!rows('todo').length"><td colspan="4">Nothing yet. Requirements with no matching setting are listed here.</td></tr>
                 <tr t-foreach="rows('todo').slice(0, state.todos)" t-as="row" t-key="row.id">
                   <td class="pbgs-num" t-esc="row.number || row.id"/>
-                  <td><b t-if="row.name !== row.text" t-esc="row.name"/><span class="cs-sentence" t-esc="row.text"/><small>From: <t t-esc="row.source"/></small></td>
+                  <td><b t-if="row.name !== row.text" t-esc="row.name"/><span class="cs-sentence" t-esc="row.text"/><small t-if="row.individual_only" t-esc="row.source"/><small t-else="">From: <t t-esc="row.source"/></small></td>
                   <td t-esc="row.suggestion"/>
                   <td><select t-att-aria-label="row.name" t-att-disabled="locked" t-on-change="ev => this.load('todo', row.id, ev.target.value)">
                     <option value="new" t-att-selected="row.todo === 'new'">Not started</option>

@@ -246,9 +246,44 @@ class TestReview(TransactionCase):
             self.change(value=[answer.id])
         self.assertEqual(self.change()['rows'][0]['kind'], 'set')
         self.assertEqual(self.change('apply', answer)['rows'][0]['kind'], 'updated')
+        def still_saved():
+            row = self.service.review_settings()['rows'][0]
+            self.assertEqual(row['kind'], 'updated')
+            self.assertIn('Policies.pdf', row['source'])
+            self.assertTrue(row['individual_only'])
+            self.assertEqual(line.accepted_revision, answer.revision)
+
+        self.service._save_answer(line.target_id.id, answer.revision, 'clarify', dict(words='All teams'))
+        still_saved()
+        for action in ('skip', 'restore'):
+            self.service._save_answer(line.target_id.id, answer.revision, action)
+        still_saved()
+        self.service._attach_answer_file(line.target_id.id, answer.revision, 'extra.txt', b'All teams')
+        still_saved()
+        self.service._save_answer(line.target_id.id, answer.revision, 'save', dict(choice='read'))
+        still_saved()
         self.service._save_answer(line.target_id.id, answer.revision, 'save', dict(choice='prepare'))
-        self.assertFalse(answer._awaiting_confirmation())
-        self.assertFalse(self.service.review_settings()['rows'][0].get('individual_only'))
+        self.assertTrue(answer._awaiting_confirmation())
+        changed = self.service.review_settings()['rows'][0]
+        self.assertTrue(changed['individual_only'])
+        self.assertEqual(changed['kind'], 'draft')
+        self.assertIn('Entered by staff', changed['source'])
+        self.assertNotIn('Policies.pdf', changed['source'])
+        with self.assertRaisesRegex(UserError, 'Select settings'):
+            self.change(value=[answer.id])
+
+    def test_hidden_correction_does_not_hide_a_matching_save(self):
+        answer = self.answer('ws_16', dict(choice='read', words=''))
+        self.change('accept', answer, dict(choice='prepare'))
+        self.assertEqual(self.change(value=[answer.id])['rows'][0]['kind'], 'updated')
+        self.service._save_answer(answer.question_id.id, answer.revision, 'save', dict(choice='prepare'))
+        row = self.service.review_settings()['rows'][0]
+        self.assertFalse(row['corrected'])
+        self.assertEqual(row['kind'], 'updated')
+        self.service._save_answer(answer.question_id.id, answer.revision, 'save', dict(choice='read'))
+        row = self.service.review_settings()['rows'][0]
+        self.assertTrue(row['corrected'])
+        self.assertEqual(row['kind'], 'draft')
 
     def test_equal_plain_suggestion_keeps_saved_decision(self):
         answer = self.answer('ws_16', dict(choice='prepare', words=''))
@@ -314,6 +349,12 @@ class TestReview(TransactionCase):
                              requirement.reviewed if choice != 'read' else False)
 
     def test_access_routes_and_does_not_repeat(self):
+        self._check_access_request(imported=False)
+
+    def test_imported_role_keeps_the_same_pending_request_after_a_note(self):
+        self._check_access_request(imported=True)
+
+    def _check_access_request(self, *, imported):
         user = self.env['res.users'].with_context(no_reset_password=True).create({
             'name': 'Meadow Stone', 'login': 'meadow-review@example.invalid',
             'company_id': self.company.id, 'company_ids': [Command.set(self.company.ids)],
@@ -326,10 +367,19 @@ class TestReview(TransactionCase):
             'name': 'Training register reader', 'description': 'Training example', 'area': 'system',
             'ability_ids': [Command.set(ability.ids)]})
         row = self.answer('ws_19', {'rows': [{'0': user.name, '1': role.name, '2': self.company.name}]})
+        if imported:
+            row.write(dict(sheet_revision=row.revision, sheet_filename='Roles.xlsx'))
         self.change('accept', row)
         self.service = self.service.with_context(biz_access_engine_apply=True)
-        result = self.change()['rows'][0]
+        result = (self.change('apply', row) if imported else self.change())['rows'][0]
         self.assertEqual(result['kind'], 'pending', result)
+        if imported:
+            self.service._save_answer(row.question_id.id, row.revision, 'clarify', dict(words='Morning staff'))
+            pending = self.service.review_settings()['rows'][0]
+            self.assertEqual((pending['kind'], pending['request']), ('pending', result['request']))
+            self.assertIn('Roles.xlsx', pending['source'])
+            with self.assertRaisesRegex(UserError, 'Choose a current row'):
+                self.change('apply', row)
         self.assertEqual(self.change()['rows'][0]['request'], result['request'])
         request = self.env['biz.approval.request'].browse(result['request'])
         saved = self.env['pb.cs.requirement'].search([('answer_id', '=', row.id)])

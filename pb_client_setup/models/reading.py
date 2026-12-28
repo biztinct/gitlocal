@@ -742,7 +742,7 @@ class ReadService(models.Model):
             # cannot establish that the suggestion was made more recently.
             stamp = guided.get('draft_at')
             keep_words = guided.get('draft_words') and (
-                not stamp or not entry.create_date or datetime.fromisoformat(stamp) > entry.create_date)
+                not stamp or not entry.write_date or datetime.fromisoformat(stamp) > entry.write_date)
             keys = ('source_words', 'draft_words', 'draft_at', 'step') if keep_words else ('source_words',)
             values['guided_input'] = {key: guided[key] for key in keys if guided.get(key)}
             if added:

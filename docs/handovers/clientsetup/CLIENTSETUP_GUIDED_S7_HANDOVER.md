@@ -31,7 +31,7 @@ get their own tests in their modules, with version bumps.
 
 Housekeeping as in S5. Stop after each task and report in at most 250 words.
 
-## 3. Upgrade and recovery, 19.0.17.10.0
+## 3. Upgrade and recovery, 19.0.17.11.0
 
 Only upgrades from versions below 19.0.11 start the conversion. Later test
 versions already use the new headings. The post step marks the work as needed.
@@ -73,16 +73,22 @@ An unreadable old answer can never match a blank form. When either side
 of a corrected answer cannot be converted, show “Earlier correction” until
 the next decision, even after more edits. If a decision is missing,
 recover an older correction only when its original answer can be verified.
-Check the upgrade log for earlier decisions that need manual review.
+During upgrade only, identical stored answers also prove an unchanged
+original when the old format cannot be read. The upgrade log names questions
+that still need a manual check. Keep earlier corrections visible even when
+the client chooses to leave settings unchanged.
 
 Include earlier answers where the client attached only a file and the administrator
 chose the value. Accepting a file suggestion clears the old reading. Keep
-unsent words only if they are newer than the suggestion or have no recorded
-time. Matching suggestions leave saved decisions and revisions untouched.
+unsent words only if they are newer than the last update to the suggestion
+or have no recorded time. Matching suggestions leave saved decisions and revisions untouched.
 
 On plain questions, show the source file or workbook until the client saves
-the answer. A note, attachment, skip or restore keeps that source. An
-administrator uses **Check the draft**, **Accept**, then **Save this setting**.
+the answer. Staff edits keep the warning and name staff as the source
+when the value changes. A note, supporting file, skip or restore preserves
+a matching saved decision or pending approval. Check the original files
+and value before reusing it. A hidden correction does not block a match.
+For an unchecked import, an administrator uses **Check the draft**, **Accept**, then **Save this setting**.
 Exclude these rows from group saves even after acceptance. Older workbooks
 may have no recorded filename. Guided answers still need client confirmation.
 Check the source again on every save, including group saves.

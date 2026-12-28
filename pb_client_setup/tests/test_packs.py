@@ -694,7 +694,7 @@ class TestQuestionPacks(TransactionCase):
     def migrate(self):
         from pathlib import Path
         import runpy
-        script = Path(__file__).parents[1] / 'migrations' / '19.0.17.10.0' / 'end-migrate.py'
+        script = Path(__file__).parents[1] / 'migrations' / '19.0.17.11.0' / 'end-migrate.py'
         runpy.run_path(str(script))['migrate'](self.env.cr, '19.0.10.0.0')
 
     def _released_record(self, key, value):
@@ -1015,7 +1015,7 @@ class TestQuestionPacks(TransactionCase):
                                          dict(words='Newer words', step='rows'))
         self.assertTrue(answer.guided_input['draft_at'])
         for seconds in (1, 0, -1):
-            stamp = (line.create_date + timedelta(seconds=seconds)).isoformat()
+            stamp = (line.write_date + timedelta(seconds=seconds)).isoformat()
             answer.write(dict(state='open', value=False, guided_input=dict(
                 draft_words='Check the break', step='rows', draft_at=stamp, source_words='Night staff')))
             self.plan._accept_proposal(line, False)
@@ -1024,6 +1024,23 @@ class TestQuestionPacks(TransactionCase):
             self.assertEqual(answer.guided_input['source_words'], 'Night staff')
         self.service._change_pack_answer(answer.question_id.id, answer.revision, 'pack_confirm', {})
         self.assertEqual(answer.value, line.proposal)
+
+    def test_reading_updated_after_draft_supersedes_the_words(self):
+        self.pack('wf_01')
+        answer = self._released_record('wf_01', dict(rows=[shift()]))
+        line = self._released_line(answer)
+        line.write(dict(proposal=dict(rows=[shift(minutes=45)]), revision=line.revision + 1))
+        line.flush_recordset()
+        self.env.cr.execute("UPDATE pb_cs_line SET create_date = write_date - interval '2 days' WHERE id = %s",
+                            (line.id,))
+        line.invalidate_recordset(['create_date'])
+        stamp = line.create_date + timedelta(days=1)
+        self.assertLess(stamp, line.write_date)
+        answer.write(dict(state='open', value=False, guided_input=dict(
+            draft_words='Half written', step='rows', draft_at=stamp.isoformat())))
+        self.plan._accept_proposal(line, False)
+        self.assertEqual(answer.value, line.proposal)
+        self.assertFalse((answer.guided_input or {}).get('draft_words'))
 
     def test_equal_file_suggestion_leaves_undo_and_open_edit_intact(self):
         pack = self.pack('wf_01')
@@ -1229,6 +1246,27 @@ class TestQuestionPacks(TransactionCase):
         self.assertFalse(saved.get('earlier_correction'))
         self.assertTrue(decision.released_reviewed)
 
+    def test_upgrade_recovers_unchanged_numbered_contact_after_a_note(self):
+        pack = self.pack('co_03')
+        original = {'rows': [{'0': 'Office', '1': '123'}]}
+        corrected = {'rows': [{'0': 'Office', '1': '456'}]}
+        answer = self._released_record('co_03', original)
+        line = self._released_line(answer)
+        line.write(dict(accepted_id=answer.id, accepted_revision=answer.revision))
+        self.plan.env['pb.cs.requirement'].create(dict(answer_id=answer.id, revision=answer.revision,
+            decision='accepted', reviewed=corrected))
+        answer.write(dict(revision=2, clarification='Office hours', clarification_revision=2))
+        self.assertFalse(answer._same_value(original))
+        self.migrate()
+        self.migrate()
+        recovered = self.plan.env['pb.cs.requirement'].search([
+            ('answer_id', '=', answer.id), ('revision', '=', 2)])
+        self.assertTrue(recovered.released_reviewed)
+        self.assertEqual(recovered.accepted_correction, corrected)
+        self.assertFalse(answer._same_value(original))
+        self.confirm(pack, dict(phone='', email='', website=''))
+        self.assertIn('456', self.service.review_settings()['rows'][0]['earlier_correction'])
+
     def test_unreadable_contact_and_correction_cannot_replace_keep(self):
         pack = self.pack('co_03')
         original = {'rows': [{'0': 'Office', '1': '123'}]}
@@ -1327,7 +1365,7 @@ class TestQuestionPacks(TransactionCase):
         from ..models.released_upgrade import STAMP
         answer = self._released_record('pe_10', {'rows': [{'0': 'Current heading'}]})
         line = self._released_line(answer)
-        upgrade = Path(__file__).parents[1] / 'migrations/19.0.17.10.0'
+        upgrade = Path(__file__).parents[1] / 'migrations/19.0.17.11.0'
         for step in ('post', 'end'):
             runpy.run_path(str(upgrade / (step + '-migrate.py')))['migrate'](self.env.cr, '19.0.17.3.0')
         self.assertFalse(self.env['ir.config_parameter'].sudo().get_param(STAMP))
@@ -1339,7 +1377,7 @@ class TestQuestionPacks(TransactionCase):
         import runpy
         from ..models import released_upgrade as upgrade
         answer = self._released_record('wf_19', dict(rows=[{'0': 'Original'}]))
-        script = Path(__file__).parents[1] / 'migrations/19.0.17.10.0/post-migrate.py'
+        script = Path(__file__).parents[1] / 'migrations/19.0.17.11.0/post-migrate.py'
         runpy.run_path(str(script))['migrate'](self.env.cr, '19.0.10.0.1')
         params = self.env['ir.config_parameter'].sudo()
         good = self._released_record('pe_10', dict(rows=[{'0': 'Document'}]))

@@ -25,6 +25,7 @@ class SetupAnswer(models.Model):
     released_current = fields.Boolean(copy=False)
     # Current and old tables can use the very same numbered cells.
     current_value_key = fields.Char(copy=False)
+    staff_entered = fields.Boolean(copy=False)  # A staff edit of an unchecked plain import.
     clarification = fields.Text()
     clarification_revision = fields.Integer()
     guided_input = fields.Json()  # Unsubmitted words or the step needing clarification.
@@ -70,7 +71,7 @@ class SetupAnswer(models.Model):
             return decision.accepted_correction
         return False
 
-    def _write_revision(self, changes, *, draft=False, confirming=False, client_save=False):
+    def _write_revision(self, changes, *, draft=False, confirming=False, client_save=False, staff_save=False):
         self.ensure_one()
         if self._client_note():
             changes = dict(changes, clarification_revision=changes['revision'])
@@ -92,13 +93,21 @@ class SetupAnswer(models.Model):
                     and not self._same_value(changes.get('value', self.value), base=base))
         # A note, attachment or change of status does not check a plain
         # answer. Keep its source until the client saves the value personally.
-        if (not guided and not client_save and not confirming
-                and ('value' not in changes or self._same_value(changes['value']))):
-            if self.sheet_revision and self.sheet_revision == self.revision:
-                changes = dict(changes, sheet_revision=changes['revision'])
-            self.env['pb.cs.line'].search([
-                ('accepted_id', '=', self.id), ('accepted_revision', '=', self.revision)
-            ]).write({'accepted_revision': changes['revision']})
+        if client_save:
+            changes = dict(changes, staff_entered=False)
+        elif not guided and not confirming:
+            same = 'value' not in changes or self._same_value(changes['value'])
+            if same or staff_save:
+                sheet = self.sheet_revision and self.sheet_revision == self.revision
+                lines = self.env['pb.cs.line'].search([
+                    ('accepted_id', '=', self.id), ('accepted_revision', '=', self.revision)])
+                if sheet:
+                    changes = dict(changes, sheet_revision=changes['revision'])
+                if staff_save and not same and (sheet or lines):
+                    changes = dict(changes, staff_entered=True)
+                lines.write({'accepted_revision': changes['revision']})
+            else:
+                changes = dict(changes, staff_entered=False)
         self.write(changes)
         if retire or replaced:
             # Stop later drafts from picking up a discarded correction, even
@@ -229,6 +238,7 @@ class AnswerFile(models.Model):
     name = fields.Char(required=True)
     attachment_id = fields.Many2one('ir.attachment', required=True, ondelete='restrict')
     added_by = fields.Many2one('res.users', required=True, ondelete='restrict')
+    added_revision = fields.Integer(copy=False)
 
 
 class SetupAnswers(models.Model):
@@ -397,7 +407,8 @@ class SetupAnswers(models.Model):
                 if not answer._converted_title() and (not pack or answer._choice_words()):
                     vals.pop('value')
             if answer._write_revision(vals, draft=action == 'save', confirming=action == 'confirm',
-                                      client_save=not pack and action == 'save'):
+                                      client_save=not pack and action == 'save' and bool(person),
+                                      staff_save=not pack and action == 'save' and not person):
                 return answer  # An administrator must recheck the correction.
         else:
             answer = plan.env['pb.cs.answer'].create(dict(vals, plan_id=plan.id, question_id=question.id,
@@ -916,7 +927,8 @@ class SetupAnswers(models.Model):
                                                         'res_id': answer.id, 'public': False,
                                                         'datas': base64.b64encode(content)})
         plan.env['pb.cs.answer.file'].create({'answer_id': answer.id, 'attachment_id': attachment.id,
-                                              'name': attachment.name, 'added_by': self.env.uid})
+                                              'name': attachment.name, 'added_by': self.env.uid,
+                                              'added_revision': answer.revision + 1})
         pack = question._pack()
         if pack and plan._pack_confirmed(answer, pack):
             return answer

@@ -54,6 +54,14 @@ test("file answers use individual acceptance and saving, never group selection",
     expect(".cs-table").toHaveText(/Setting updated/);
 });
 
+test("settings and tasks show each imported source sentence once", async () => {
+    const source = "From the client's file Answers.xlsx — the client has not checked this";
+    await openReview([draft(1, {pack: false, individual_only: true, source}),
+        draft(2, {kind: "todo", pack: false, individual_only: true, source, todo: "new"})]);
+    const notes = [...getFixture().querySelectorAll(".cs-table small")].filter(el => el.textContent.includes("Answers.xlsx"));
+    expect(notes.map(el => el.textContent)).toEqual([source, source]);
+});
+
 test("a failed accepted answer can still be checked", async () => {
     await openReview([draft(1, {kind: "set", pack: false, issue: "Check the choice.", save_failed: true,
         fields: [], choices: [], value: {}})]);
