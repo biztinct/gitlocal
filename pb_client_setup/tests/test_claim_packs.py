@@ -8,6 +8,8 @@ from unittest.mock import patch
 from odoo import Command, fields
 from odoo.exceptions import AccessError, UserError
 from odoo.tests import TransactionCase, tagged
+from odoo.tools.misc import file_path
+from odoo.tools.translate import TranslationImporter
 
 from .test_time_packs import TimePackCase
 from ..models.money import AMOUNT_RULES, money_digits, parse_money
@@ -53,6 +55,14 @@ class ClaimCase:
 
     def row(self, answer, service):
         return next(r for r in service.review_settings()['rows'] if r['id'] == answer.id)
+
+    def client_view(self, answer):
+        # Resolve the signed-in actor, plan and assigned question just as the
+        # answer page does. The plan editor has no direct access to private lines.
+        self.assertFalse(self.service.env.su)
+        plan, _person, _questions, question, current = self.service._answer_for(answer.question_id.id)
+        self.assertEqual((plan.id, current.id), (self.plan.id, answer.id))
+        return plan._pack_client_view(question, current)
 
 
 @tagged('post_install', '-at_install')
@@ -102,7 +112,7 @@ class TestSingleCompanyTripCosts(ClaimCase, TransactionCase):
         self.assertEqual(self.item._setup_names(), {**before, **dict.fromkeys(installed, 'Example taxi')})
         self.item.update_field_translations('name', {'vi_VN': 'Xe khác'})
         self.assertFalse(self.row(answer, self.service)['can_undo'])
-        self.assertFalse(self.plan._pack_client_view(self.costs.question.sudo(), answer)['saved'])
+        self.assertFalse(self.client_view(answer)['saved'])
         self.item.update_field_translations('name', {'vi_VN': 'Example taxi'})
         self.assertEqual(self.change(answer, 'undo')['kind'], 'draft')
         self.assertEqual(self.item._setup_names(), before)
@@ -130,26 +140,34 @@ class TestSingleCompanyTripCosts(ClaimCase, TransactionCase):
             self.assertEqual(self.item.with_context(lang=code).name, 'Example new English name')
 
     def test_undo_keeps_shipped_translation_loaded_after_confirm(self):
-        languages = self.env['res.lang']
+        languages = self.env['res.lang'].with_context(active_test=False)
         item = self.env.ref('pb_business_trip.cat_lodging').with_context(lang='en_US')
-        languages._activate_lang('vi_VN')
-        vi = languages.with_context(active_test=False).search([('code', '=', 'vi_VN')])
-        item.update_field_translations('name', {'vi_VN': False})
-        vi.active = False
-        self.assertNotIn('vi_VN', item._setup_languages())
+        # Never deactivate a website language. Use Vietnamese if it is new,
+        # otherwise load the same shipped file into an unused test language.
+        unused = languages.search([('active', '=', False), ('code', 'not in', list(item._setup_names()))])
+        later = unused.filtered(lambda lang: lang.code == 'vi_VN') or unused[:1]
+        self.assertTrue(later)
+        self.assertNotIn(later.code, item._setup_languages())
         self.assertEqual(item.name, 'Lodging')
         answer = self.confirm(self.costs, dict(rows=[dict(id=item.id, name='Example hotel')]))
         self.assertTrue(self.change(answer)['can_undo'])
         self.assertEqual(item.name, 'Example hotel')
-        self.assertNotIn('vi_VN', item._setup_names())
-        languages._activate_lang('vi_VN')
-        self.env['ir.module.module'].search([('name', '=', 'pb_business_trip')])._update_translations(['vi_VN'])
-        self.assertEqual(item._setup_names()['vi_VN'], 'Chỗ ở')
-        self.assertTrue(self.plan._pack_client_view(self.costs.question.sudo(), answer)['saved'])
+        self.assertNotIn(later.code, item._setup_names())
+        languages._activate_lang(later.code)
+        if later.code == 'vi_VN':
+            self.env['ir.module.module'].search([('name', '=', 'pb_business_trip')])._update_translations(['vi_VN'])
+        else:
+            self.env.flush_all()
+            importer = TranslationImporter(self.env.cr)
+            importer.load_file(file_path('pb_business_trip/i18n/vi_VN.po'), later.code)
+            importer.save()
+            self.env.invalidate_all()
+        self.assertEqual(item._setup_names()[later.code], 'Chỗ ở')
+        self.assertTrue(self.client_view(answer)['saved'])
         self.assertTrue(self.row(answer, self.service)['can_undo'])
         self.assertEqual(self.change(answer, 'undo')['kind'], 'draft')
         self.assertEqual(item.name, 'Lodging')
-        self.assertEqual(item.with_context(lang='vi_VN').name, 'Chỗ ở')
+        self.assertEqual(item.with_context(lang=later.code).name, 'Chỗ ở')
 
     def test_undo_skips_language_deactivated_after_confirm(self):
         languages = self.env['res.lang']
@@ -211,7 +229,7 @@ class TestClaimPacks(ClaimCase, TransactionCase):
         self.assertTrue(saved['can_undo'], saved)
         self.assertEqual(saved['read_back'], pack.lines(value, company))
         self.assertEqual(pack.current(company, value), value)
-        self.assertTrue(self.plan._pack_client_view(pack.question.sudo(), answer)['saved'])
+        self.assertTrue(self.client_view(answer)['saved'])
         for warning in saved.get('confirmations', []):
             with self.assertRaises(UserError):
                 self.change(answer, 'undo', omit=warning['code'])
@@ -229,7 +247,7 @@ class TestClaimPacks(ClaimCase, TransactionCase):
             self.service = self.settings
         self.assertTrue(self.change(answer)['can_undo'])
         change_after()
-        view = self.plan._pack_client_view(pack.question.sudo(), answer)
+        view = self.client_view(answer)
         self.assertEqual(view['status'], 'Sent for review')
         self.assertFalse(view['saved'])
         self.assertFalse(self.row(answer, self.service)['can_undo'])

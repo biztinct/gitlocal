@@ -15,14 +15,20 @@ export function moneyPreview(raw, spec, messages, language, positive = false) {
     const {rules, invalid, ambiguous} = messages;
     const {digits, unit} = spec;
     const error = message => ({error: message, text: message});
-    const display = value => {
+    const display = (value, precision = {maximumFractionDigits: digits}) => {
         if (positive && !value) return error(messages.positive);
-        const format = new Intl.NumberFormat(language?.replace("_", "-") || undefined, {maximumFractionDigits: digits});
+        const format = new Intl.NumberFormat(language?.replace("_", "-") || undefined, precision);
         return {value, text: unit + " " + format.format(value)};
     };
     // A saved numeric value has no ambiguous punctuation.
     if (typeof raw === "number") {
-        if (!Number.isFinite(raw) || raw < 0 || raw >= 10 ** rules.maxDigits ||
+        if (!Number.isFinite(raw) || raw < 0) return error(invalid);
+        // Approval facts can carry earlier numeric limits. Keep every digit
+        // when reopening one, even in a currency now entered as whole units.
+        if (spec.currency === true) {
+            return raw >= 1e15 ? error(invalid) : display(raw, {maximumSignificantDigits: 17});
+        }
+        if (raw >= 10 ** rules.maxDigits ||
             /e/i.test(String(raw)) || (String(raw).split(".")[1] || "").length > digits) return error(invalid);
         return display(raw);
     }

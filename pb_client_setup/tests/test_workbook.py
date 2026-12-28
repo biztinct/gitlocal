@@ -148,6 +148,10 @@ class TestSheets(TransactionCase):
         self.assertEqual(answer.value, {'words': 'Fern'})
 
     def test_t13_multiple_shifts_and_paths(self):
+        # The fractional example needs a currency that accepts cents.
+        usd = self.env.ref('base.USD')
+        usd.active = True
+        self.company.currency_id = usd
         book = self.export()
         rows = self.rows(book)
         q = self.env.ref('pb_client_setup.q_wf_01')
@@ -172,6 +176,27 @@ class TestSheets(TransactionCase):
                 self.assertTrue(self.service.review_settings()['rows'][-1]['needs_confirmation'])
             else:
                 self.assertEqual(len(answer.value['rows']), 2)
+
+    def test_approval_sheet_distinguishes_typed_and_stored_fractional_limits(self):
+        currency = self.env.ref('base.VND')
+        currency.active = True
+        self.company.currency_id = currency
+        path = self.service.env.ref('pb_client_setup.q_ap_17')
+        route = 'Their manager\nManager’s manager\nOnly above an amount | | 500.25 | VND'
+        with self.assertRaisesRegex(UserError, 'Check the decimal places'):
+            self.service._sheet_value(path, route)
+        pack = path._pack()
+        rows = [dict(kind='manager'), dict(kind='manager2'), dict(kind='amount', amount=500.25, currency='VND')]
+        stored = pack.from_answer(dict(rows=rows))
+        self.assertEqual(stored['limit']['value'], 500.25)
+        self.assertEqual(pack.clean(stored), stored)
+        self.assertIn('500.25 VND', pack.preview(stored))
+        rows[-1]['amount'] = 10**12
+        self.assertEqual(pack.from_answer(dict(rows=rows))['limit']['value'], 10**12)
+        for bad in (True, -1, float('inf'), float('nan'), 10**15, '1000000000000'):
+            rows[-1]['amount'] = bad
+            with self.assertRaises(UserError):
+                pack.from_answer(dict(rows=rows))
 
     def test_t17_t19_catalogue_and_translated_sheet(self):
         questions = self.env['pb.cs.question'].search([])

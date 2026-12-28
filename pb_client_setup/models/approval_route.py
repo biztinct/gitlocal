@@ -360,7 +360,9 @@ class ApprovalRoute(Pack):
             raise UserError(options['currency_warning'])
         if not isinstance(fact, str) or fact not in options['facts']:
             raise UserError(_('Can you choose a limit this request can use, or leave it out?'))
-        if fact in MONEY_FACTS:
+        # Only typed limits need separator and currency precision checks.
+        # Published routes can contain numeric limits from before those rules.
+        if fact in MONEY_FACTS and isinstance(value, str):
             with approval_box(self.env, short_name(self.question), _('More than'), 'limit', route=self.question.id):
                 value = parse_money(self.env, value, options['facts'][fact]['digits'])
         if (type(value) not in (int, float) or not 0 <= value < 10**15 or not isfinite(value)

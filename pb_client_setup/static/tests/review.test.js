@@ -644,6 +644,16 @@ test("money previews use the same cases as the server", () => {
     }
 });
 
+test("a saved approval limit keeps its fraction when new amounts require whole units", () => {
+    const spec = {unit: "VND", digits: 0, currency: true};
+    const preview = raw => moneyPreview(raw, spec, moneyMessages, "en-US");
+    expect(preview(500.25).value).toBe(500.25);
+    expect(preview(500.25).text).toBe("VND 500.25");
+    expect(preview(" 500.25 ").error).toBe(moneyMessages.invalid);
+    expect(preview(1e12).value).toBe(1e12);
+    expect(preview(1e15).error).toBe(moneyMessages.invalid);
+});
+
 test("a stored three-decimal amount is distinct from ambiguous typed text", () => {
     const form = timeForm("claim_year_limits", {currency: "KWD", digits: 3, year: 2028,
         kinds: {7: "Meals"}, titles: ["Kind of expense", "Year", "Yearly limit"], limits: [], add: "Add"},
