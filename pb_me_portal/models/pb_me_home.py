@@ -851,11 +851,18 @@ class PbMeHome(models.AbstractModel):
 
     # ========================================================== my requests
     @api.model
+    def _page_day(self, value):
+        """Use the reader's day for a UTC timestamp. Calendar dates are already local."""
+        if isinstance(value, datetime):
+            return fields.Datetime.context_timestamp(self, value).date()
+        return fields.Date.to_date(value)
+
+    @api.model
     def fmt_date(self, value, weekday=False):
         """Format a calendar day in the page language. Keep form and URL values ISO."""
         if not value:
             return ''
-        return format_date(self.env, fields.Date.to_date(value), lang_code=self.env.lang,
+        return format_date(self.env, self._page_day(value), lang_code=self.env.lang,
                            date_format='EEE d MMM y' if weekday else 'd MMM y')
 
     @api.model
@@ -875,8 +882,8 @@ class PbMeHome(models.AbstractModel):
         has_workforce = 'pb.ess.workforce' in self.env
 
         def leave_title(rec):
-            start = rec.request_date_from or (rec.date_from and rec.date_from.date())
-            end = rec.request_date_to or (rec.date_to and rec.date_to.date())
+            start = rec.request_date_from or self._page_day(rec.date_from)
+            end = rec.request_date_to or self._page_day(rec.date_to)
             when = fmt(start) if start == end else '%s – %s' % (fmt(start), fmt(end))
             return '%s · %s' % (rec.holiday_status_id.name or _('Leave'), when)
 
@@ -1002,8 +1009,6 @@ class PbMeHome(models.AbstractModel):
             if tone not in REQUEST_TONES:
                 tone = 'off'
             when = rec[src['date_field']] or rec.create_date
-            if not isinstance(when, datetime):
-                when = datetime.combine(when, datetime.min.time())
             rows.append({
                 'key': src['key'],
                 'model': src['model'],
@@ -1043,7 +1048,11 @@ class PbMeHome(models.AbstractModel):
                 fields=(src['employee_field'], src['date_field'],
                         src['state_field']))
             rows.extend(got or [])
-        rows.sort(key=lambda r: (r['date'], r['created'] or r['date'], r['id']),
+        # Extension sources can also supply UTC timestamps. Sort and group
+        # all sources by the same local day that the employee sees.
+        for row in rows:
+            row['date'] = self._page_day(row['date'])
+        rows.sort(key=lambda r: (r['date'], r['created'] or datetime.min, r['id']),
                   reverse=True)
         counts = {'act': 0, 'wait': 0, 'done': 0, 'all': len(rows)}
         for row in rows:

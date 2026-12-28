@@ -1214,8 +1214,9 @@ class PbDashboardHome(models.AbstractModel):
                                     'renewed': ends['renewed']}})
 
         Hol = optional('pb.holidays', lambda: env['pb.holidays'])
-        if Hol is not None:
-            nxt = safe(Hol.next_one, None)
+        if Hol is not None and env.user._is_internal():
+            last = today.replace(year=today.year + 1, month=12, day=31)
+            nxt = safe(lambda: Hol._column(env.company, today, last, today)['next'], None)
             if nxt and nxt.get('date'):
                 last_day = nxt.get('date_to') or nxt['date']
                 if last_day >= today.isoformat():

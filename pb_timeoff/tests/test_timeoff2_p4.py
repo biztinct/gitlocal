@@ -384,6 +384,35 @@ class TestTimeoff2P4(TransactionCase):
             'group_ids': [(6, 0, [self.env.ref('base.group_portal').id])]})
         return self._H(user, self.company)
 
+    def test_upcoming_without_employee_and_portal_with_own_calendar(self):
+        if 'pb.dashboard' not in self.env:
+            self.skipTest('Install the dashboard for the Home check')
+        board = self._H()
+        board._create_one_row(self.company, self.cal_vn2, 'Office day', self.mon, self.mon)
+        board._create_one_row(self.company, self.cal_vn, 'My day', self.wed, self.wed)
+        board.add(self.solo.id, 'Outside', self.mon.isoformat())
+        self.assertFalse(board.next_one())
+        home = board.env['pb.dashboard'].get_home_data()
+        self.assertEqual([i['extra']['name'] for i in home['upcoming']
+                          if i['kind'] == 'holiday'], ['Office day'])
+        reader = self._holiday_portal()
+        self.vinh.user_id = reader.env.user
+        self.assertEqual(reader.next_one()['name'], 'My day')
+
+    def test_holiday_portal_only_employee_in_another_company(self):
+        reader = self._holiday_portal()
+        reader.env.user.sudo().write({'company_ids': [(4, self.solo.id)]})
+        self.sol.user_id = reader.env.user
+        board = self._H()
+        board.add(self.company.id, 'Site day', self.mon.isoformat(), country='VN')
+        board.add(self.solo.id, 'Work day', self.wed.isoformat())
+        data = reader.my_year(self.wed.year)
+        self.assertEqual([c['company_id'] for c in data['companies']], [self.solo.id])
+        self.assertNotIn('Site day', str(data))
+        self.assertEqual(reader.next_one()['name'], 'Work day')
+        self.vinh.user_id = reader.env.user
+        self.assertEqual(reader.next_one()['name'], 'Site day')
+
     def test_holiday_portal_uses_current_calendar_and_company_wide_days(self):
         reader = self._holiday_portal()
         self.vinh.user_id = reader.env.user

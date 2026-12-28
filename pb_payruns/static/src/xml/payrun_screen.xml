@@ -314,7 +314,7 @@
                         <tr t-att-data-slip="row.slip_id"
                             t-attf-class="{{state.sel[row.slip_id] ? 'sel' : ''}} {{state.panel === row.slip_id ? 'open' : ''}} {{row.flag.kind === 'muted' ? 'muted' : ''}}"
                             t-on-click="() => this.openPanel(row)">
-                          <td t-if="anyBulk" class="cb"><button type="button" t-att-aria-label="'Select ' + row.name" t-on-click="(ev) => this.toggleRow(row, ev)"><span t-attf-class="cbx {{state.sel[row.slip_id] ? 'on' : ''}}"><t t-if="state.sel[row.slip_id]"><span class="ic" t-out="icon('check', 12)"/></t></span></button></td>
+                          <td t-if="anyBulk" class="cb"><button type="button" t-att-aria-label="selectLabel(row.name)" t-on-click="(ev) => this.toggleRow(row, ev)"><span t-attf-class="cbx {{state.sel[row.slip_id] ? 'on' : ''}}"><t t-if="state.sel[row.slip_id]"><span class="ic" t-out="icon('check', 12)"/></t></span></button></td>
                           <td><div class="who"><span class="av" t-esc="row.initials"/><div><b t-esc="row.name"/><small><t t-esc="row.job"/><t t-if="row.job and row.team"> · </t><t t-esc="row.team"/></small></div></div></td>
                           <td class="r num" t-esc="money(row.gross)"/>
                           <td class="r num ded"><t t-if="row.deductions">−</t><t t-esc="money(row.deductions)"/></td>
@@ -341,7 +341,7 @@
           <t t-if="panelRow">
             <t t-set="pr" t-value="panelRow"/>
             <div class="pb-prs-scrim" t-on-click="closePanel"/>
-            <aside class="pb-prs-panel" role="dialog" t-att-aria-label="'Payslip for ' + pr.name">
+            <aside class="pb-prs-panel" role="dialog" t-att-aria-label="payslipLabel(pr.name)">
               <div class="panel-h">
                 <span class="av" t-esc="pr.initials"/>
                 <div class="grow"><h3 t-esc="pr.name"/><small><t t-esc="pr.job"/><t t-if="pr.job and pr.team"> · </t><t t-esc="pr.team"/></small>

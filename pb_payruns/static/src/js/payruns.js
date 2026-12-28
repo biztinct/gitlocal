@@ -808,7 +808,7 @@ export class PbPayruns extends Component {
             { what: _t("Move between runs"), keys: ["↑", "↓"] },
             { what: _t("Move between steps"), keys: ["←", "→"] },
             { what: _t("Quick look"), keys: ["Enter"] },
-            { what: _t("Select / unselect"), keys: ["Space"] },
+            { what: _t("Select / unselect"), keys: [_t("Space")] },
             { what: _t("Submit a draft"), keys: ["S"] },
             { what: _t("Find a run"), keys: ["/"] },
             { what: _t("Close / clear"), keys: ["Esc"] },

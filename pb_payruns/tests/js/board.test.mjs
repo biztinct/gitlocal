@@ -35,6 +35,8 @@ check(board.route({ approval }).withText === "Waiting for Demo Reviewer" &&
     board.peekRoute({ approval })[0].meta === "Waiting for Demo Reviewer", "card and drawer name the reviewer");
 const { PbPayrunScreen } = await load("@pb_payruns/js/payrun_screen");
 const screen = new PbPayrunScreen();
+check(screen.selectLabel("Sam") === "Select Sam" && screen.payslipLabel("Sam") === "Payslip for Sam",
+    "the selection and payslip labels include the person's name");
 screen.state = { data: { money: { currency_warning: "Multiple currencies" }, header: { symbol: "$" } } };
 check(screen.money(200) === "—", "a mixed run cannot show a total under a single currency symbol");
 screen.state.data.money.currency_warning = "";

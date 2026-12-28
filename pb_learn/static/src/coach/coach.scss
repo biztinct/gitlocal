@@ -1221,7 +1221,8 @@ body.lrn-one-helper {
         justify-content: flex-end; background: var(--vuf-surface, #fff);
     }
     .lrn-helper-slot, .lrn-coachhost {
-        > .lrn-fab {
+        // Both placements must outrank the Desk's later floating-button rules.
+        > button.lrn-fab {
             position: static;
             width: auto; min-width: 36px; height: 36px; margin: 4px;
             padding: 0 10px; gap: 6px; box-shadow: none;
@@ -1230,6 +1231,7 @@ body.lrn-one-helper {
             &:hover { background: var(--vuf-primary-deep, #241F52); transform: none; }
             &:focus-visible { outline: 2px solid #fff; outline-offset: 1px; box-shadow: 0 0 0 4px #241F52; }
             .lrn-fabcore { width: 20px; height: 20px; background: transparent; }
+            .lrn-fablabel { display: inline; }
             .lrn-fabcore::after, .lrn-fabkey { display: none; }
             &.open { width: 36px; padding: 0; }
             @media (max-width: 1100px) {

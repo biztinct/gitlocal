@@ -872,6 +872,7 @@ msgstr "Phê duyệt kỳ lương"
 #. module: pb_payruns
 #. odoo-python
 #: code:addons/pb_payruns/models/hr_payslip_run.py:0
+#: code:addons/pb_payruns/models/pb_payruns.py:0
 msgid "Split into review groups"
 msgstr "Tách thành các nhóm soát xét"
 
@@ -4441,7 +4442,13 @@ msgstr "Lương thực nhận kỳ này"
 #. odoo-javascript
 #: code:addons/pb_payruns/static/src/xml/payrun_screen.xml:0
 msgid "Take-home shown:"
-msgstr "Thực nhận đang hiện:"
+msgstr "Lương thực nhận đang hiển thị:"
+
+#. module: pb_payruns
+#. odoo-javascript
+#: code:addons/pb_payruns/static/src/js/payruns.js:0
+msgid "Space"
+msgstr "Phím cách"
 
 #. module: pb_payruns
 #. odoo-javascript
@@ -5071,3 +5078,21 @@ msgstr "Các đợt lương này dùng nhiều loại tiền (%s). Chỉ cộng 
 #: code:addons/pb_payruns/models/pb_payruns.py:0
 msgid "This run uses different currencies. Check each payslip for its amounts."
 msgstr "Đợt lương này dùng nhiều loại tiền. Xem số tiền trên từng phiếu lương."
+
+#. module: pb_payruns
+#. odoo-javascript
+#: code:addons/pb_payruns/static/src/js/payrun_screen.js:0
+msgid "Select %s"
+msgstr "Chọn %s"
+
+#. module: pb_payruns
+#. odoo-javascript
+#: code:addons/pb_payruns/static/src/js/payrun_screen.js:0
+msgid "Payslip for %s"
+msgstr "Phiếu lương của %s"
+
+#. module: pb_payruns
+#. odoo-javascript
+#: code:addons/pb_payruns/static/src/xml/payrun_screen.xml:0
+msgid "Esc"
+msgstr "Esc"

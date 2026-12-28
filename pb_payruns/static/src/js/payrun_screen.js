@@ -897,6 +897,8 @@ export class PbPayrunScreen extends Component {
     }
 
     // ------------------------------------------------------------- words
+    selectLabel(name) { return _t("Select %s", name); }
+    payslipLabel(name) { return _t("Payslip for %s", name); }
     get t() {
         return {
             journeyAria: _t("Where this pay run is"),
