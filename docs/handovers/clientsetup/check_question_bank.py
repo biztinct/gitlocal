@@ -266,20 +266,62 @@ class QuestionBankCoverage(unittest.TestCase):
             self.assertEqual(words("pb_client_setup", lang, "Expenses"), menu)
             start = menu + " › " + words("pb_settings", lang, "Settings")
             self.assertEqual(words("pb_client_setup", lang, "Expenses › Settings"), start)
-            for card in ("Yearly claim limits", "Trip expense categories", "Per-diem policies", "How claims are paid"):
+            script = (ROOT / "pb_settings/static/src/js/workspace_settings.js").read_text()
+            for card, action, source in [
+                    ("Yearly claim limits", "pb_expense_allowance.action_pb_expense_allowance", "Yearly claim limits"),
+                    ("Trip expense categories", "pb_business_trip.action_pb_trip_expense_category", "Trip Expense Categories"),
+                    ("Per-diem policies", "pb_business_trip.action_pb_trip_policy", "Per-Diem Policies"),
+                    ("How claims are paid", "pb_expense_payroll.action_pb_expense_pay_setup", "How claims are paid")]:
+                self.assertIn(f'actionCard("{action}", _t("{card}")', script)
                 title = words("pb_settings", lang, card)
                 self.assertEqual(words("pb_client_setup", lang, "Expenses › Settings › " + card), start + " › " + title)
+                self.assertEqual(words(action.split(".")[0], lang, source), title)
+                if card == "Trip expense categories":
+                    self.assertEqual(words("pb_business_trip", lang, "Expense Categories"), title)
                 if card == "How claims are paid":
-                    self.assertEqual(words("pb_expense_payroll", lang, card), title)
+                    self.assertEqual(words("pb_client_setup", lang, "Expenses › " + card), menu + " › " + title)
                 if card == "Yearly claim limits":
                     for module in ("pb_client_setup", "pb_expense_allowance"):
                         self.assertEqual(words(module, lang, card), title)
                         self.assertIn(title, words(module, lang, "Check %(kind)s for %(year)s in Yearly claim limits."))
 
+    def test_stored_expense_titles_only_replace_the_old_words(self):
+        from types import SimpleNamespace
+
+        for module, version, lang, old, old_view, new in [
+                ("pb_expense_payroll", "19.0.1.0.2", "vi_VN", "Cách trả yêu cầu hoàn tiền", None, "Cách chi trả"),
+                ("pb_expense_payroll", "19.0.1.0.2", "id_ID", "Cara klaim dibayar", None, "Cara pembayaran klaim"),
+                ("pb_expense_allowance", "19.0.1.0.5", "vi_VN", "Hạn mức hoàn tiền năm", None, "Hạn mức chi trả hằng năm"),
+                ("pb_business_trip", "19.0.1.7.7", "vi_VN", "Hạng mục chi phí chuyến đi",
+                 "Danh mục chi phí", "Danh mục chi phí công tác")]:
+            path = ROOT / module / "migrations" / version / "post-migrate.py"
+            migrate = next(node for node in ast.parse(path.read_text()).body if isinstance(node, ast.FunctionDef))
+            for custom in (False, True):
+                writes = {}
+                record = SimpleNamespace(name="Custom" if custom else old,
+                    arch_db='<form string="%s"/>' % ("Custom" if custom else old_view or old),
+                    with_context=lambda **kwargs: record,
+                    update_field_translations=lambda field, values: writes.update({field: values[lang]}))
+
+                class Database(dict):
+                    def ref(self, key):
+                        return record
+
+                database = Database({"res.lang": SimpleNamespace(get_installed=lambda: [(lang, lang)])})
+                namespace = dict(api=SimpleNamespace(Environment=lambda *args: database),
+                                 SUPERUSER_ID=1, ElementTree=ElementTree)
+                exec(compile(ast.Module(body=[migrate], type_ignores=[]), str(path), "exec"), namespace)
+                namespace["migrate"](None, "previous")
+                if custom:
+                    self.assertFalse(writes)
+                else:
+                    self.assertEqual(writes["name"], new)
+                    self.assertEqual(list(writes["arch_db"].values()), [new])
+
     def test_upgrade_keeps_english_fallback_with_only_vietnamese_active(self):
         from types import SimpleNamespace
 
-        for version in ("16.0.0", "16.5.0", "17.0.0", "17.1.5"):
+        for version in ("16.0.0", "16.5.0", "17.0.0", "17.1.5", "17.1.8"):
             path = ROOT / "pb_client_setup/migrations" / ("19.0." + version) / "post-migrate.py"
             function = next(node for node in ast.parse(path.read_text()).body if isinstance(node, ast.FunctionDef))
             # Exercise the actual restore loop without changing installed languages.

@@ -470,7 +470,7 @@ class SetupAnswers(models.Model):
             # to the confirmed answer until a replacement is confirmed.
             plan.env['pb.cs.answer.edit'].sudo().create({
                 'answer_id': answer.id, 'user_id': self.env.uid, 'base_revision': answer.revision,
-                'value': pack.edit_value(answer) if pack.name == 'trip_cost_types' else answer.value,
+                'value': pack.read_answer(answer.value) if pack.name == 'trip_cost_types' else answer.value,
                 'guided_input': answer.guided_input,
             })
             return answer
@@ -611,7 +611,9 @@ class SetupAnswers(models.Model):
             if edit and (not clarification or clarification == answer.clarification):
                 # Compare against the stored revision. Its records may now be archived.
                 previous = pack.comparison_value(answer.value or {})
-                if pack.equal(pack.clean(value), previous):
+                # A matching cost may have acquired a different spelling in Settings.
+                # An untouched submission still belongs to the original revision.
+                if (pack.name == 'trip_cost_types' and value == previous) or pack.equal(pack.clean(value), previous):
                     edit.unlink()
                     return answer
             row = self._save_answer(key, revision, 'confirm' if action == 'pack_confirm' else 'save', value,

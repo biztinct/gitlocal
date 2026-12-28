@@ -7,6 +7,16 @@ from odoo.exceptions import AccessError, UserError
 from odoo.tools import format_date
 
 
+def check_digest(state, canonical):
+    return hashlib.sha256(json.dumps([state, canonical], sort_keys=True).encode()).hexdigest()
+
+
+def comparison_digest(state, canonical):
+    # Exclude only the list of assigned questions. The contact, revisions,
+    # decisions, file, mapping, review round and results still have to match.
+    return check_digest(state[:3] + state[4:], canonical)
+
+
 class AreaCheck(models.Model):
     _name = 'pb.cs.check'
     _description = 'Client decisions for an area'
@@ -15,6 +25,7 @@ class AreaCheck(models.Model):
     area = fields.Char(required=True)
     mode = fields.Char(default='cases', required=True)
     snapshot = fields.Char(required=True)
+    comparison_snapshot = fields.Char(copy=False)
     extra = fields.Integer()
     choices = fields.Json()
     signer_id = fields.Many2one('res.users', ondelete='restrict')
@@ -112,7 +123,12 @@ class CheckService(models.Model):
         else:
             canonical = self.with_context(lang='en_US')._generated(key, saved, history.extra)
             rows = self._generated(key, saved, history.extra) if self.env.lang != 'en_US' else canonical
-        digest = hashlib.sha256(json.dumps([state, canonical], sort_keys=True).encode()).hexdigest()
+        digest = check_digest(state, canonical)
+        comparison = False
+        if mode == 'past' and key == 'approvals' and source.mapping and not past.get('error'):
+            comparison = comparison_digest(state, canonical)
+            if history.signed_at and history.snapshot != digest and history.comparison_snapshot == comparison:
+                past['notice'] = self.env._('The questions changed in an update. Please check and sign again.')
         if mode == 'past' and source.mapping:
             for row in rows + [past.get('sample')]:
                 self._past_display(key, row, source.mapping)
@@ -132,7 +148,8 @@ class CheckService(models.Model):
                     len(self.with_context(lang='en_US')._generated(key, saved, history.extra + 5)) > len(rows)),
                 'status': status, 'signed': bool(status), 'extra': history.extra or 0,
                 'redo': bool((history and not current) or 'no' in choices.values()),
-                'snapshot': digest, 'token': '%s-%s-%s' % (digest, history.id or 0, history.revision or 0)}
+                'snapshot': digest, 'comparison_snapshot': comparison,
+                'token': '%s-%s-%s' % (digest, history.id or 0, history.revision or 0)}
 
     def _check_summary(self):
         results = []
@@ -166,7 +183,8 @@ class CheckService(models.Model):
         if action == 'sign':
             if page['signed'] or not page['signable'] or page['left']:
                 raise UserError(self.env._('Check every result before signing this area.'))
-            values.update(signer_id=self.env.uid, signed_at=fields.Datetime.now())
+            values.update(signer_id=self.env.uid, signed_at=fields.Datetime.now(),
+                          comparison_snapshot=page['comparison_snapshot'])
         elif action == 'more':
             if not page['can_more']:
                 raise UserError(self.env._('Check the cases already made for this area.'))

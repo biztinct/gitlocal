@@ -81,7 +81,13 @@ def parse_money(env, raw, digits, *, positive=False, history=False):
             if not digits and len(tail) == 3 and tail != '000':
                 # The released file could mean a fraction or a thousands group.
                 raise UserError(messages['noCents'])
-            if (len(tail) != 3 or digits) and (len(tail) <= 2 or tail.strip('0')):
+            if len(tail) >= 3 and tail.endswith('0') and (digits or tail != '000'):
+                # A float would not have kept this padding. Never guess a
+                # decimal from an ambiguous group in an old spreadsheet.
+                # The typed three-decimal hint suggests a trailing zero,
+                # which is precisely what an old file cannot use here.
+                raise UserError(messages['ambiguous' if digits else 'noCents'])
+            if len(tail) != 3 or digits:
                 return parse_money(env, float(text), digits, history=True, positive=positive)
         if digits and re.fullmatch(AMOUNT_RULES['ambiguous'], text):
             raise UserError(messages['ambiguousThree' if digits == 3 else 'ambiguous'])

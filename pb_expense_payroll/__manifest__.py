@@ -29,7 +29,7 @@ The band readers need no change: the claim line is an earning (gross goes up
 by the claim, take-home goes up by the claim, deductions do not move), typed
 the way the payslip's own lines are typed.
 """,
-    'version': '19.0.1.0.1',
+    'version': '19.0.1.0.2',
     'category': 'Human Resources/Expenses',
     'author': 'Payobook',
     'website': 'https://www.payobook.com',

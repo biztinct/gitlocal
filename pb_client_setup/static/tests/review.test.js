@@ -620,7 +620,22 @@ const moneyReasons = {
 };
 const moneyMessages = {rules: moneyRules, ...moneyReasons};
 // Input, then the value or refusal for zero, two and three decimal places.
+// The browser only previews typed amounts. The server also checks stored file text.
+const historyMoneyCases = [
+    ["12.500", "noCents", "ambiguous", "ambiguous"],
+    ["1.250", "noCents", "ambiguous", "ambiguous"],
+    ["1.500000", "noCents", "ambiguous", "ambiguous"],
+    ["0.500", "noCents", "ambiguous", "ambiguous"],
+    ["500.000", 500000, "ambiguous", "ambiguous"],
+    ["500.125", "noCents", 500.125, 500.125],
+    ["1.250001", 1.250001, 1.250001, 1.250001],
+    ["1.0", 1, 1, 1],
+    ["1.5e+2", 150, 150, 150]
+];
 const moneyCases = [
+    ["12.500", 12500, "ambiguous", "ambiguousThree"],
+    ["1.250", 1250, "ambiguous", "ambiguousThree"],
+    ["1.500000", "noCents", "decimals", "decimals"],
     [0.30000000000000004, 0, 0.3, 0.3],
     [3.3000000000000003, 3, 3.3, 3.3],
     [1234.5600000000002, 1235, 1234.56, 1234.56],
@@ -1387,37 +1402,23 @@ test("claim limits keep the year and currency and show fixed rows without names"
     expect(form.read()[1]).toEqual({year: 2029, currency: "SGD"});
 });
 
-test("shared trip costs are fixed and a new cost can be proposed", () => {
-    const choices = {shared: true, shared_note: "Every company here uses this list.",
-        items: [{id: 7, name: "Taxi", active: true, sequence: 4}], titles: ["Trip cost", "Order", "In use"],
-        add: "Add a trip cost", choose: "Change a trip cost", on: "In use", off: "Switched off"};
-    const existing = [{id: 7, active: true, sequence: 4, name: "Taxi", rename: false}];
-    const own = timeForm("trip_cost_types", {...choices, orderable: [7]}, existing);
-    expect(own.box("name").disabled).toBe(true);
-    expect(own.box("active").disabled).toBe(true);
-    expect(own.box("sequence").disabled).toBe(false);
-    own.set("sequence", "12");
-    expect(own.read()[0].sequence).toBe(12);
-    const fixed = timeForm("trip_cost_types", {...choices, orderable: []}, existing);
-    expect(fixed.box("sequence").disabled).toBe(true);
-    const shared = timeForm("trip_cost_types", choices, []);
-    expect(shared.target.textContent.includes("Taxi")).toBe(true);
-    expect(shared.box("id")).toBe(null);
-    expect(shared.box("active").disabled).toBe(true);
-    shared.set("name", "Train");
-    expect(shared.read()).toEqual([{id: 0, active: true, sequence: 10, name: "Train"}]);
-    const translated = timeForm("trip_cost_types", {...choices, shared: false, sources: {7: "Cab"}}, []);
-    translated.set("id", "7");
-    translated.set("name", "New");
-    expect(translated.read()[0].name).toBe("New");
-    translated.set("name", "Taxi");
-    translated.set("sequence", "8");
-    expect(translated.read()[0].name).toBe("Cab");
-    const single = timeForm("trip_cost_types", {...choices, shared: false}, []);
-    single.set("id", "7");
-    expect(single.box("name").value).toBe("Taxi");
-    single.box("active").click();
-    expect(single.read()).toEqual([{id: 7, active: false, sequence: 4, name: "Taxi"}]);
+test("trip costs show the current names and submit additions only", () => {
+    const choices = {items: ["Taxi"], title: "Trip cost", current: "Current trip costs",
+        add: "Add a trip cost", help: "To rename a cost or switch one off, use",
+        path: "Expenses › Settings › Trip expense categories", empty: "No trip costs yet."};
+    const form = timeForm("trip_cost_types", choices, []);
+    expect(form.target.querySelector("li").textContent).toBe("Taxi");
+    expect(form.target.querySelector("input,select,a")).toBe(null);
+    expect(form.read()).toEqual([]);
+    form.target.querySelector(".cs-people-add").click();
+    expect(form.target.querySelectorAll("input,select").length).toBe(1);
+    form.set("name", "Train");
+    expect(form.read()).toEqual([{name: "Train"}]);
+    form.target.querySelector(".cs-time-remove").click();
+    expect(form.read()).toEqual([]);
+    const admin = timeForm("trip_cost_types", {...choices, items: [], url: "/bizapp/action-3"}, []);
+    expect(admin.target.textContent.includes(choices.empty)).toBe(true);
+    expect(admin.target.querySelector("a").textContent).toBe(choices.path);
 });
 
 test("a yearly claim limit needs its own tick and opens Expense settings", async () => {

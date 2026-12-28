@@ -392,102 +392,93 @@ export function timeControl(target, step, initial, labels, markControl) {
         return node;
     }
     target.classList.add("cs-time");
-    if (control === "claim_year_limits" || control === "trip_cost_types") {
-        const limits = control === "claim_year_limits";
-        const blank = () => limits ? {year: c.year, currency: c.currency} : {id: 0, active: true, sequence: 10};
-        const rows = initial?.length ? copy(initial) : [];
-        const fixed = limits ? c.limits : c.items;
-        if (!limits && c.shared) target.append(element("p", c.shared_note, "pbgs-hint"));
-        if (fixed.length) {
-            const existing = section(target, limits ? c.current : labels.currentSettings, fixed.length > 4);
+    if (control === "trip_cost_types") {
+        const rows = (initial || []).map(({name}) => ({name}));
+        const existing = section(target, c.current);
+        const list = element("ul", undefined, "cs-time-amount");
+        for (const name of c.items) list.append(element("li", name));
+        existing.append(c.items.length ? list : element("p", c.empty));
+        const hint = element("p", c.help + " ", "pbgs-hint");
+        if (c.url) {
+            const link = element("a", c.path);
+            link.href = c.url;
+            link.addEventListener("click", () => {
+                try {
+                    window.localStorage.setItem("pbhub.expenses.lens.v1", "workspace_settings");
+                    window.sessionStorage.setItem("pbst.ws.expenses.step", c.step);
+                } catch {
+                    // The path still describes how to find the card without browser storage.
+                }
+            });
+            hint.append(link);
+        } else hint.append(c.path);
+        existing.append(hint);
+        columnsForRows.add(target);
+        const add = repeat(target, rows, c.add, () => ({name: ""}),
+            (card, row) => field(card, row, "name", c.title, "text"));
+        add.className = "pbgs-btn pbgs-btn--sm cs-people-add";
+        return () => copy(rows);
+    }
+    if (control === "claim_year_limits") {
+        const blank = () => ({year: c.year, currency: c.currency});
+        const rows = initial?.length ? copy(initial) : [blank()];
+        if (c.limits.length) {
+            const existing = section(target, c.current, c.limits.length > 4);
             const list = element("ul", undefined, "cs-time-amount");
-            for (const item of fixed) {
-                const text = limits ? (item.personal ? [c.kinds[item.kind], item.year, item.label]
-                    : [c.kinds[item.kind], item.year, item.money, c.everyone, item.fixed ? c.fixed : ""])
-                    : [item.name, item.sequence, item.active ? c.on : c.off];
+            for (const item of c.limits) {
+                const text = item.personal ? [c.kinds[item.kind], item.year, item.label]
+                    : [c.kinds[item.kind], item.year, item.money, c.everyone, item.fixed ? c.fixed : ""];
                 list.append(element("li", text.filter(value => value !== "").join(" · ")));
             }
             existing.append(list);
         }
         const headings = [...c.titles];
-        if (limits) headings[2] += " · " + c.currency;
+        headings[2] += " · " + c.currency;
         const list = table(target, headings, [170, 95, 145]);
         columnsForRows.add(list);
         list.classList.add("cs-people-table");
-        const costs = !limits && Object.fromEntries(c.items.map(item => [item.id, item.name]));
-        if (!rows.length) rows.push(blank());
-        const add = repeat(list, rows, c.add, () => ({...blank(), ...(limits ? {year: rows[0].year} : {})}),
+        const add = repeat(list, rows, c.add, () => ({...blank(), year: rows[0].year}),
             (card, row) => {
-                if (limits) {
-                    const kind = field(card, row, "kind", headings[0], c.kinds, {column: true, id: true});
-                    const year = field(card, row, "year", headings[1], "number",
-                        {column: true, min: 2000, max: 2100, step: 1});
-                    const amount = field(card, row, "amount", headings[2], "text", {column: true});
-                    const hint = moneyHint(amount);
-                    function refresh() {
-                        for (const option of kind.options) {
-                            if (option.value in c.kinds) option.disabled = c.limits.some(item =>
-                                item.fixed && !item.personal && item.year === row.year && item.kind === Number(option.value));
-                        }
-                        const blocked = kind.selectedOptions[0]?.disabled || row.currency !== c.currency;
-                        amount.disabled = Boolean(blocked);
-                        if (blocked) hint.textContent = c.fixed;
-                        else {
-                            const value = showMoney(amount, hint, {unit: c.currency, digits: c.digits, claim: true}, labels.money, row.amount);
-                            if (value === 0 && c.zero && row.year) hint.textContent += " · " + c.zero.replace("%(year)s", row.year);
-                        }
+                const kind = field(card, row, "kind", headings[0], c.kinds, {column: true, id: true});
+                const year = field(card, row, "year", headings[1], "number",
+                    {column: true, min: 2000, max: 2100, step: 1});
+                const amount = field(card, row, "amount", headings[2], "text", {column: true});
+                const hint = moneyHint(amount);
+                function refresh() {
+                    for (const option of kind.options) {
+                        if (option.value in c.kinds) option.disabled = c.limits.some(item =>
+                            item.fixed && !item.personal && item.year === row.year && item.kind === Number(option.value));
                     }
-                    if (row.currency !== c.currency) {
-                        // Never relabel or convert a draft when the company currency changed.
-                        const reset = button(c.reenter, () => {
-                            row.currency = c.currency;
-                            amount.value = row.amount = "";
-                            reset.remove();
-                            refresh();
-                            markControl();
-                            amount.focus();
-                        });
-                        amount.value = "";
-                        if (Number.isFinite(row.amount)) {
-                            reset.textContent = row.currency + " " + new Intl.NumberFormat(
-                                document.documentElement.lang.replace("_", "-") || undefined,
-                                {maximumFractionDigits: 12}).format(row.amount) + " · " + c.reenter;
-                        }
-                        hint.after(reset);
+                    const blocked = kind.selectedOptions[0]?.disabled || row.currency !== c.currency;
+                    amount.disabled = Boolean(blocked);
+                    if (blocked) hint.textContent = c.fixed;
+                    else {
+                        const value = showMoney(amount, hint, {unit: c.currency, digits: c.digits, claim: true}, labels.money, row.amount);
+                        if (value === 0 && c.zero && row.year) hint.textContent += " · " + c.zero.replace("%(year)s", row.year);
                     }
-                    kind.addEventListener("input", () => { row.name = c.sources?.[row.kind] ?? c.kinds[row.kind]; refresh(); });
-                    year.addEventListener("input", refresh);
-                    amount.addEventListener("input", refresh);
-                    refresh();
-                } else {
-                    const first = element("div", undefined, "cs-time-columns");
-                    card.append(first);
-                    const source = !c.shared && c.items.length && field(first, row, "id", c.choose, costs,
-                        {id: true, blank: c.add});
-                    const name = field(first, row, "name", headings[0], "text");
-                    if (row.id && row.name === c.sources?.[row.id]) name.value = costs[row.id];
-                    name.addEventListener("input", () => {
-                        delete row.rename;
-                        if (row.id && c.sources?.[row.id] && name.value.trim() === costs[row.id]) {
-                            row.name = c.sources[row.id];
-                        }
-                    });
-                    const order = field(card, row, "sequence", headings[1], "number", {column: true, min: 0, step: 1});
-                    const active = field(card, row, "active", headings[2], "checkbox", {column: true});
-                    active.disabled = c.shared || !row.id;
-                    name.disabled = Boolean(c.shared && row.id);
-                    order.disabled = Boolean(c.shared && row.id && !c.orderable?.includes(row.id) &&
-                        c.items.some(item => item.id === row.id && item.active));
-                    if (source) source.addEventListener("input", () => {
-                        delete row.rename;
-                        Object.assign(row, c.items.find(item => item.id === row.id) || {...blank(), name: ""});
-                        name.value = row.name;
-                        if (row.id && c.sources) row.name = c.sources[row.id];
-                        order.value = row.sequence;
-                        active.checked = row.active;
-                        active.disabled = !row.id;
-                    });
                 }
+                if (row.currency !== c.currency) {
+                    // Never relabel or convert a draft when the company currency changed.
+                    const reset = button(c.reenter, () => {
+                        row.currency = c.currency;
+                        amount.value = row.amount = "";
+                        reset.remove();
+                        refresh();
+                        markControl();
+                        amount.focus();
+                    });
+                    amount.value = "";
+                    if (Number.isFinite(row.amount)) {
+                        reset.textContent = row.currency + " " + new Intl.NumberFormat(
+                            document.documentElement.lang.replace("_", "-") || undefined,
+                            {maximumFractionDigits: 12}).format(row.amount) + " · " + c.reenter;
+                    }
+                    hint.after(reset);
+                }
+                kind.addEventListener("input", () => { row.name = c.sources?.[row.kind] ?? c.kinds[row.kind]; refresh(); });
+                year.addEventListener("input", refresh);
+                amount.addEventListener("input", refresh);
+                refresh();
             }, {min: 1});
         add.className = "pbgs-btn pbgs-btn--sm cs-people-add";
         return () => copy(rows);

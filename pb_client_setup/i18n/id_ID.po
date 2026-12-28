@@ -10477,23 +10477,18 @@ msgstr "Pemeriksaan tambahan"
 
 #. module: pb_client_setup
 #: model:pb.cs.question,name:pb_client_setup.q_ex_05
-msgid "Which trip costs should people be able to choose?"
-msgstr "Biaya perjalanan dinas apa yang boleh dipilih?"
+msgid "Which trip costs would you like to add?"
+msgstr "Biaya perjalanan dinas apa yang ingin Anda tambahkan?"
 
 #. module: pb_client_setup
 #: model:pb.cs.question,example:pb_client_setup.q_ex_05
-msgid "List train fares, taxis, hotels and meals for all trips."
-msgstr "Cantumkan biaya kereta, taksi, hotel, dan makan untuk semua perjalanan dinas."
+msgid "For example, add train fares and parking."
+msgstr "Misalnya, tambahkan ongkos kereta dan biaya parkir."
 
 #. module: pb_client_setup
 #: model:pb.cs.question,detail:pb_client_setup.q_ex_05
-msgid "All trips use the same list. Lower numbers appear first. Keep at least one cost switched on."
-msgstr "Semua perjalanan dinas memakai daftar yang sama. Nomor kecil muncul lebih dulu. Biarkan setidaknya satu jenis biaya aktif."
-
-#. module: pb_client_setup
-#: model:pb.cs.question,answer_hint:pb_client_setup.q_ex_05
-msgid "Trip cost\nOrder\nIn use"
-msgstr "Biaya perjalanan\nUrutan\nAktif"
+msgid "Check the list first. Add one name at a time. New costs appear at the end. Leave the answer blank to keep the list as it is."
+msgstr "Periksa daftar terlebih dahulu. Tambahkan satu nama setiap kali. Biaya baru muncul di akhir daftar. Kosongkan jawaban jika daftar sudah sesuai."
 
 #. module: pb_client_setup
 #: model:pb.cs.question,name:pb_client_setup.q_ex_06
@@ -17450,7 +17445,6 @@ msgstr ""
 
 #. module: pb_client_setup
 #. odoo-python
-#: code:addons/pb_client_setup/models/claim_packs.py:0
 #: code:addons/pb_client_setup/models/leave_packs.py:0
 msgid "Switched off"
 msgstr "Dinonaktifkan"
@@ -18655,6 +18649,7 @@ msgstr "Belum ada"
 #: code:addons/pb_client_setup/models/review.py:0
 #: code:addons/pb_client_setup/models/answers.py:0
 #: code:addons/pb_client_setup/models/cases.py:0
+#: code:addons/pb_client_setup/models/claim_packs.py:0
 msgid "No change"
 msgstr "Tidak ada perubahan"
 
@@ -26268,12 +26263,6 @@ msgstr "Klaim yang disetujui sebelum perubahan tetap memakai cara pembayaran sem
 #. module: pb_client_setup
 #. odoo-python
 #: code:addons/pb_client_setup/models/claim_packs.py:0
-msgid "Choose a trip cost."
-msgstr "Pilih biaya perjalanan dinas."
-
-#. module: pb_client_setup
-#. odoo-python
-#: code:addons/pb_client_setup/models/claim_packs.py:0
 msgid "the trip cost name"
 msgstr "nama biaya perjalanan dinas"
 
@@ -26304,20 +26293,8 @@ msgstr "Kami akan menanyakan ini setelah perjalanan dinas diatur."
 #. module: pb_client_setup
 #. odoo-python
 #: code:addons/pb_client_setup/models/claim_packs.py:0
-msgid "All companies share this list. Add a new cost or enter a switched-off cost’s name to use it again."
-msgstr "Semua perusahaan memakai daftar ini. Tambahkan biaya baru atau ketik nama biaya yang dinonaktifkan untuk memakainya lagi."
-
-#. module: pb_client_setup
-#. odoo-python
-#: code:addons/pb_client_setup/models/claim_packs.py:0
 msgid "Add a trip cost"
 msgstr "Tambah biaya perjalanan"
-
-#. module: pb_client_setup
-#. odoo-python
-#: code:addons/pb_client_setup/models/claim_packs.py:0
-msgid "Change a trip cost"
-msgstr "Ubah biaya perjalanan"
 
 #. module: pb_client_setup
 #. odoo-python
@@ -26328,26 +26305,8 @@ msgstr "Aktif"
 #. module: pb_client_setup
 #. odoo-python
 #: code:addons/pb_client_setup/models/claim_packs.py:0
-msgid "Check the trip cost named “%s” again."
-msgstr "Periksa lagi biaya perjalanan bernama “%s”."
-
-#. module: pb_client_setup
-#. odoo-python
-#: code:addons/pb_client_setup/models/claim_packs.py:0
 msgid "The trip cost name “%s” is already in use."
 msgstr "Nama biaya perjalanan “%s” sudah digunakan."
-
-#. module: pb_client_setup
-#. odoo-python
-#: code:addons/pb_client_setup/models/claim_packs.py:0
-msgid "Enter a whole number for the order."
-msgstr "Masukkan bilangan bulat untuk urutan."
-
-#. module: pb_client_setup
-#. odoo-python
-#: code:addons/pb_client_setup/models/claim_packs.py:0
-msgid "Check the order and use of “%s”."
-msgstr "Periksa urutan dan status penggunaan “%s”."
 
 #. module: pb_client_setup
 #. odoo-python
@@ -26360,12 +26319,6 @@ msgstr "Kami akan menanyakan ini setelah jenis biaya tersedia."
 #: code:addons/pb_client_setup/models/claim_packs.py:0
 msgid "Add a limit"
 msgstr "Tambah batas"
-
-#. module: pb_client_setup
-#. odoo-python
-#: code:addons/pb_client_setup/models/claim_packs.py:0
-msgid "Individual limit"
-msgstr "Batas per orang"
 
 #. module: pb_client_setup
 #. odoo-python
@@ -26400,32 +26353,9 @@ msgstr "Gunakan %(currency)s untuk %(kind)s pada tahun %(year)s."
 #. module: pb_client_setup
 #. odoo-python
 #: code:addons/pb_client_setup/models/claim_packs.py:0
-msgid "Check the amount in %(currency)s for %(kind)s in %(year)s."
-msgstr "Periksa jumlah dalam %(currency)s untuk %(kind)s pada tahun %(year)s."
-
-#. module: pb_client_setup
-#. odoo-python
-#: code:addons/pb_client_setup/models/claim_packs.py:0
+#: model:pb.cs.question,answer_hint:pb_client_setup.q_ex_05
 msgid "Trip cost"
 msgstr "Biaya perjalanan"
-
-#. module: pb_client_setup
-#. odoo-python
-#: code:addons/pb_client_setup/models/claim_packs.py:0
-msgid "Order"
-msgstr "Urutan"
-
-#. module: pb_client_setup
-#. odoo-python
-#: code:addons/pb_client_setup/models/claim_packs.py:0
-msgid "Keep at least one trip cost switched on."
-msgstr "Biarkan setidaknya satu jenis biaya perjalanan aktif."
-
-#. module: pb_client_setup
-#. odoo-python
-#: code:addons/pb_client_setup/models/claim_packs.py:0
-msgid "Order %(number)s · %(status)s"
-msgstr "Urutan %(number)s · %(status)s"
 
 #. module: pb_client_setup
 #. odoo-python
@@ -26492,18 +26422,6 @@ msgstr "Ketik 1000 atau 1000.00."
 #: code:addons/pb_client_setup/models/money.py:0
 msgid "Enter an amount above zero."
 msgstr "Masukkan jumlah lebih dari nol."
-
-#. module: pb_client_setup
-#. odoo-python
-#: code:addons/pb_client_setup/models/claim_packs.py:0
-msgid "1 trip already uses “%s”."
-msgstr "1 perjalanan sudah menggunakan “%s”."
-
-#. module: pb_client_setup
-#. odoo-python
-#: code:addons/pb_client_setup/models/claim_packs.py:0
-msgid "%(count)s trips already use “%(name)s”."
-msgstr "%(count)s perjalanan sudah menggunakan “%(name)s”."
 
 #. module: pb_client_setup
 #. odoo-python
@@ -26618,3 +26536,27 @@ msgstr "Perusahaan lain juga memakai daftar ini. Hubungi tim Payobook Anda."
 #: code:addons/pb_client_setup/models/review.py:0
 msgid "Check this note in settings."
 msgstr "Periksa catatan ini di pengaturan."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/claim_packs.py:0
+msgid "Current trip costs"
+msgstr "Biaya perjalanan dinas saat ini"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/claim_packs.py:0
+msgid "No trip costs yet."
+msgstr "Belum ada biaya perjalanan dinas."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/claim_packs.py:0
+msgid "To rename a cost or switch one off, use"
+msgstr "Untuk mengganti nama atau menonaktifkan biaya, buka"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/checks.py:0
+msgid "The questions changed in an update. Please check and sign again."
+msgstr "Pertanyaan berubah setelah pembaruan. Silakan periksa dan tanda tangani lagi."

@@ -13,6 +13,7 @@ from odoo import Command, fields
 from odoo.exceptions import AccessError, UserError
 from odoo.tests import TransactionCase, tagged
 
+from ..question_wording import stock_wording
 from ..models import approval_currency
 from ..models.approval_route import ApprovalRoute, limit_facts
 
@@ -297,11 +298,28 @@ class TestApprovalRoute(TransactionCase):
             with self.assertRaisesRegex(UserError, 'Check row 2:'):
                 self.plan._past_results('approvals', saved, [
                     ['Example', self.question.name, raw, examples[-1]['outcome']]])
-        for raw in ('0.500', '500.125', '12.345'):
+        for raw in ('500.125', '12.345'):
             self.assertEqual(self.plan._past_approval_value(raw, 'amount', spec), float(raw))
         self.assertEqual(self.plan._past_approval_value(0.1 + 0.2, 'amount', spec), 0.3)
         with self.assertRaisesRegex(UserError, 'Type 1000'):
             self.plan._past_approval_value('500.000', 'net_total', dict(unit='SGD', digits=2))
+
+    def test_mapped_approval_names_before_wording_change(self):
+        example = dict(rule='Approval', outcome='Manager', detail='500')
+        for lang in ('en_US', 'vi_VN', 'id_ID'):
+            self.env['res.lang']._activate_lang(lang)
+            plan = self.plan.with_context(lang=lang)
+            for number in (26, 35, 45, 48):
+                key = 'q_ap_%s' % number
+                question = plan.env.ref('pb_client_setup.' + key)
+                saved = {question.bank_key: SimpleNamespace(answer_id=SimpleNamespace(question_id=question))}
+                old = stock_wording()[key]['name'][lang][0]
+                cells = [['Example', old, '500.0', 'Manager']]
+                with patch.object(type(plan), '_cases_approvals', return_value=[example]):
+                    result = plan._past_results('approvals', saved, cells)
+                self.assertEqual(result['same'], 1)
+                self.assertEqual(result['sample']['rule'], old)
+                self.assertEqual(result['sample']['topic'], question.bank_key)
 
     def test_released_past_approval_digest(self):
         # Fixed comparison generated with the released _past_compare,
@@ -349,9 +367,10 @@ class TestApprovalRoute(TransactionCase):
             client._past_import(key, page()['token'], mapping=[3, 2, 0, 1])
 
         with self.assertRaises(UserError) as caught:
-            upload(['abc', '500.000', '500.00'])
+            upload(['abc', '500.000', '500.00', '12.500', '1.250', '1.500000'])
         errors = str(caught.exception).splitlines()
-        self.assertEqual(len(errors), 2)
+        self.assertEqual(len(errors), 5)
+        self.assertEqual(errors[2:], ['Check row %s: Type 1000 or 1000.00.' % row for row in (5, 6, 7)])
         self.assertEqual(errors[0], 'Check row 2: Use numbers only, like 500000.')
         self.assertEqual(errors[1], 'Check row 3: Type 1000 or 1000.00.')
         self.assertFalse(self.plan._past_file(key).mapping)
@@ -369,6 +388,37 @@ class TestApprovalRoute(TransactionCase):
         self.assertEqual(result['snapshot'], digest)
         client._decide_case(key, result['token'], 'sign', mode='past')
         self.assertTrue(page()['signed'])
+        signed = self.env['pb.cs.check'].search([('plan_id', '=', self.plan.id), ('area', '=', key),
+            ('mode', '=', 'past')], order='id desc', limit=1)
+        self.assertTrue(signed.comparison_snapshot)
+        # Recreate the released catalogue scope, including hidden and retired questions.
+        available = set(self.env['biz.approval.process'].search([]).mapped('key'))
+        enabled = self.plan.area_ids.filtered('enabled').area_id
+        catalogue = self.env['pb.cs.question'].search([
+            ('area_id', '=', self.question.area_id.id), ('bank_key', '!=', 'AP-66')]) - self.plan.omitted_ids
+        scope = sorted(catalogue.filtered(lambda q: not q.process_key or (q.process_key in available
+                       and (not q.applies_to_id or q.applies_to_id in enabled))).ids)
+        self.assertNotEqual(scope, state[3])
+        state[3] = scope
+        original = hashlib.sha256(json.dumps([state + [source.id, source.mapping], canonical],
+                                             sort_keys=True).encode()).hexdigest()
+        signed.write(dict(snapshot=original, comparison_snapshot=False))
+        path = Path(__file__).parents[1] / 'migrations/19.0.17.1.8/post-migrate.py'
+        spec = spec_from_file_location('approval_comparison', path)
+        migration = module_from_spec(spec)
+        spec.loader.exec_module(migration)
+        migration.remember_comparison(signed, self.question.area_id, scope)
+        self.assertEqual(signed.snapshot, original)
+        changed = page()
+        self.assertFalse(changed['signed'])
+        self.assertNotIn('error', changed['past'])
+        self.assertEqual(changed['past']['notice'],
+                         'The questions changed in an update. Please check and sign again.')
+        client._decide_case(key, changed['token'], 'sign', mode='past')
+        self.assertTrue(page()['signed'])
+        upload(['750.00'])
+        self.assertNotIn('notice', page()['past'])
+        self.assertFalse(page()['signed'])
 
     def test_unreadable_published_threshold_only_blocks_its_own_check(self):
         self.company.currency_id = self.env.ref('base.USD')

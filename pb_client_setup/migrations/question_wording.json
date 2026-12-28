@@ -1226,56 +1226,68 @@
     "answer_hint": {
       "en_US": [
         "Category\nOrder\nIn use",
-        "Trip cost\nOrder\nIn use"
+        "Trip cost\nOrder\nIn use",
+        "Trip cost"
       ],
       "id_ID": [
         "Kategori\nUrutan\nDipakai",
-        "Biaya perjalanan\nUrutan\nAktif"
+        "Biaya perjalanan\nUrutan\nAktif",
+        "Biaya perjalanan"
       ],
       "vi_VN": [
         "Loại\nThứ tự\nĐang dùng",
-        "Chi phí công tác\nThứ tự\nĐang dùng"
+        "Chi phí công tác\nThứ tự\nĐang dùng",
+        "Chi phí công tác"
       ]
     },
     "detail": {
       "en_US": [
         "Give the names travellers should see when they choose a cost type. Mention any type that only applies to certain trips.",
-        "All trips use the same list. Lower numbers appear first. Keep at least one cost switched on."
+        "All trips use the same list. Lower numbers appear first. Keep at least one cost switched on.",
+        "Check the list first. Add one name at a time. New costs appear at the end. Leave the answer blank to keep the list as it is."
       ],
       "id_ID": [
         "Tulis nama kategori sesuai urutan tampilan dan tandai yang masih digunakan.",
-        "Semua perjalanan dinas memakai daftar yang sama. Nomor kecil muncul lebih dulu. Biarkan setidaknya satu jenis biaya aktif."
+        "Semua perjalanan dinas memakai daftar yang sama. Nomor kecil muncul lebih dulu. Biarkan setidaknya satu jenis biaya aktif.",
+        "Periksa daftar terlebih dahulu. Tambahkan satu nama setiap kali. Biaya baru muncul di akhir daftar. Kosongkan jawaban jika daftar sudah sesuai."
       ],
       "vi_VN": [
         "Ghi tên từng mục theo thứ tự hiển thị và cho biết mục nào còn dùng.",
-        "Mọi chuyến công tác dùng chung một danh sách. Số nhỏ hơn được xếp trước. Giữ ít nhất một loại chi phí đang bật."
+        "Mọi chuyến công tác dùng chung một danh sách. Số nhỏ hơn được xếp trước. Giữ ít nhất một loại chi phí đang bật.",
+        "Xem danh sách trước. Mỗi lần thêm một tên. Chi phí mới sẽ xuất hiện ở cuối danh sách. Để trống câu trả lời nếu bạn muốn giữ nguyên danh sách."
       ]
     },
     "example": {
       "en_US": [
         "Offer train, taxi, hotel and meals when someone reports business trip costs.",
-        "List train fares, taxis, hotels and meals for all trips."
+        "List train fares, taxis, hotels and meals for all trips.",
+        "For example, add train fares and parking."
       ],
       "id_ID": [
         "Saat melaporkan perjalanan, pilih kereta, taksi, hotel atau makan.",
-        "Cantumkan biaya kereta, taksi, hotel, dan makan untuk semua perjalanan dinas."
+        "Cantumkan biaya kereta, taksi, hotel, dan makan untuk semua perjalanan dinas.",
+        "Misalnya, tambahkan ongkos kereta dan biaya parkir."
       ],
       "vi_VN": [
         "Khi khai chi phí công tác, có các mục tàu, taxi, khách sạn và ăn uống.",
-        "Liệt kê tiền tàu, taxi, khách sạn và tiền ăn cho mọi chuyến công tác."
+        "Liệt kê tiền tàu, taxi, khách sạn và tiền ăn cho mọi chuyến công tác.",
+        "Ví dụ, thêm tiền vé tàu và phí đỗ xe."
       ]
     },
     "name": {
       "en_US": [
-        "Which trip costs should people be able to choose?"
+        "Which trip costs should people be able to choose?",
+        "Which trip costs would you like to add?"
       ],
       "id_ID": [
         "Biaya perjalanan apa yang dapat dipilih?",
-        "Biaya perjalanan dinas apa yang boleh dipilih?"
+        "Biaya perjalanan dinas apa yang boleh dipilih?",
+        "Biaya perjalanan dinas apa yang ingin Anda tambahkan?"
       ],
       "vi_VN": [
         "Nhân viên được chọn những khoản công tác phí nào?",
-        "Mọi người có thể chọn những chi phí công tác nào?"
+        "Mọi người có thể chọn những chi phí công tác nào?",
+        "Bạn muốn thêm chi phí công tác nào?"
       ]
     }
   },

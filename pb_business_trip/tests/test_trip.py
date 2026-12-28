@@ -342,38 +342,34 @@ class TestBusinessTrip(TransactionCase):
 
     def test_setup_trip_cost_safety(self):
         service = self.env['pb.trip.expense.category'].with_context(lang='en_US')
-        row = dict(id=0, name='Example airport train', active=True, sequence=7)
+        row = dict(name='Example airport train')
         before = service._setup_state(row)
         with self.assertRaises(AccessError):
             service.with_user(self.random_user)._setup_save(row, before)
+        with self.assertRaises(ValidationError):
+            service._setup_save(dict(row, sequence=7), before)
+        last = service.with_context(active_test=False).search([], order='sequence desc', limit=1).sequence
         with patch.object(type(service), '_setup_lock', wraps=service._setup_lock) as lock:
             ident = service._setup_save(row, before)
             lock.assert_called_once_with()
-        with self.assertRaises(ValidationError):
-            service._setup_save(dict(row, name=' EXAMPLE  Airport Train '), before)
-        self.assertEqual(service.search_count([('name', '=ilike', row['name'])]), 1)
-        saved = service._setup_state(row)
-        self.assertEqual(saved, dict(row, id=ident, names=service.browse(ident)._setup_names()))
-        with self.assertRaises(ValidationError):
-            service._setup_save(row, before)
-        other = service.create(dict(name='Example airport bus'))
-        with self.assertRaises(ValidationError):
-            service._setup_state(dict(row, id=other.id, name=' Example AIRPORT train '))
         item = service.browse(ident)
-        item.sequence = 8
+        self.assertEqual(item.sequence, (last or 0) + 1)
+        with self.assertRaises(ValidationError):
+            service._setup_save(dict(name=' EXAMPLE  Airport Train '), before)
+        saved = service._setup_state(row)
+        self.assertEqual(saved, dict(row, id=ident, active=True))
+        self.assertEqual(service._setup_save(row, saved), ident)
+        self.assertEqual(service.search_count([('name', '=ilike', row['name'])]), 1)
+        item.name = 'Example new name'
         with self.assertRaises(ValidationError):
             service._setup_undo(before, saved)
-        item.sequence = 7
+        item.name = row['name']
         service._setup_undo(before, saved)
         self.assertFalse(item.active)
-        self.assertTrue(other.active)
-        self.assertTrue(item.exists())
-
-    def test_setup_keeps_one_trip_cost(self):
-        service = self.env['pb.trip.expense.category'].with_context(lang='en_US')
-        service.search([]).write(dict(active=False))
-        row = dict(id=0, name='Example last trip cost', active=True, sequence=1)
-        before = service._setup_state(row)
-        service._setup_save(row, before)
-        with self.assertRaisesRegex(ValidationError, 'at least one'):
-            service._setup_undo(before, service._setup_state(row))
+        self.assertEqual(service._setup_save(row, service._setup_state(row)), ident)
+        self.assertTrue(item.active)
+        trip = self._trip()
+        self.env['pb.business.trip.line'].create(dict(trip_id=trip.id, category_id=ident, amount=10))
+        with self.assertRaisesRegex(ValidationError, 'A trip already uses this cost'):
+            service._setup_undo(before, saved)
+        self.assertTrue(item.active)

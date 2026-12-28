@@ -10311,23 +10311,18 @@ msgstr "Nội dung cần kiểm tra thêm"
 
 #. module: pb_client_setup
 #: model:pb.cs.question,name:pb_client_setup.q_ex_05
-msgid "Which trip costs should people be able to choose?"
-msgstr "Mọi người có thể chọn những chi phí công tác nào?"
+msgid "Which trip costs would you like to add?"
+msgstr "Bạn muốn thêm chi phí công tác nào?"
 
 #. module: pb_client_setup
 #: model:pb.cs.question,example:pb_client_setup.q_ex_05
-msgid "List train fares, taxis, hotels and meals for all trips."
-msgstr "Liệt kê tiền tàu, taxi, khách sạn và tiền ăn cho mọi chuyến công tác."
+msgid "For example, add train fares and parking."
+msgstr "Ví dụ, thêm tiền vé tàu và phí đỗ xe."
 
 #. module: pb_client_setup
 #: model:pb.cs.question,detail:pb_client_setup.q_ex_05
-msgid "All trips use the same list. Lower numbers appear first. Keep at least one cost switched on."
-msgstr "Mọi chuyến công tác dùng chung một danh sách. Số nhỏ hơn được xếp trước. Giữ ít nhất một loại chi phí đang bật."
-
-#. module: pb_client_setup
-#: model:pb.cs.question,answer_hint:pb_client_setup.q_ex_05
-msgid "Trip cost\nOrder\nIn use"
-msgstr "Chi phí công tác\nThứ tự\nĐang dùng"
+msgid "Check the list first. Add one name at a time. New costs appear at the end. Leave the answer blank to keep the list as it is."
+msgstr "Xem danh sách trước. Mỗi lần thêm một tên. Chi phí mới sẽ xuất hiện ở cuối danh sách. Để trống câu trả lời nếu bạn muốn giữ nguyên danh sách."
 
 #. module: pb_client_setup
 #: model:pb.cs.question,name:pb_client_setup.q_ex_06
@@ -17189,7 +17184,6 @@ msgstr ""
 
 #. module: pb_client_setup
 #. odoo-python
-#: code:addons/pb_client_setup/models/claim_packs.py:0
 #: code:addons/pb_client_setup/models/leave_packs.py:0
 msgid "Switched off"
 msgstr "Đã tắt"
@@ -18363,6 +18357,7 @@ msgstr "Chưa có ai"
 #: code:addons/pb_client_setup/models/review.py:0
 #: code:addons/pb_client_setup/models/answers.py:0
 #: code:addons/pb_client_setup/models/cases.py:0
+#: code:addons/pb_client_setup/models/claim_packs.py:0
 msgid "No change"
 msgstr "Không thay đổi"
 
@@ -25928,12 +25923,6 @@ msgstr "Các yêu cầu đã duyệt trước khi thay đổi vẫn được tr�
 #. module: pb_client_setup
 #. odoo-python
 #: code:addons/pb_client_setup/models/claim_packs.py:0
-msgid "Choose a trip cost."
-msgstr "Chọn một chi phí công tác."
-
-#. module: pb_client_setup
-#. odoo-python
-#: code:addons/pb_client_setup/models/claim_packs.py:0
 msgid "the trip cost name"
 msgstr "tên chi phí công tác"
 
@@ -25964,20 +25953,8 @@ msgstr "Chúng tôi sẽ hỏi sau khi thiết lập công tác."
 #. module: pb_client_setup
 #. odoo-python
 #: code:addons/pb_client_setup/models/claim_packs.py:0
-msgid "All companies share this list. Add a new cost or enter a switched-off cost’s name to use it again."
-msgstr "Mọi công ty đều dùng danh sách này. Thêm khoản mới hoặc nhập tên khoản đã tắt để dùng lại."
-
-#. module: pb_client_setup
-#. odoo-python
-#: code:addons/pb_client_setup/models/claim_packs.py:0
 msgid "Add a trip cost"
 msgstr "Thêm chi phí công tác"
-
-#. module: pb_client_setup
-#. odoo-python
-#: code:addons/pb_client_setup/models/claim_packs.py:0
-msgid "Change a trip cost"
-msgstr "Đổi chi phí công tác"
 
 #. module: pb_client_setup
 #. odoo-python
@@ -25988,26 +25965,8 @@ msgstr "Đang dùng"
 #. module: pb_client_setup
 #. odoo-python
 #: code:addons/pb_client_setup/models/claim_packs.py:0
-msgid "Check the trip cost named “%s” again."
-msgstr "Kiểm tra lại chi phí công tác tên “%s”."
-
-#. module: pb_client_setup
-#. odoo-python
-#: code:addons/pb_client_setup/models/claim_packs.py:0
 msgid "The trip cost name “%s” is already in use."
 msgstr "Tên chi phí công tác “%s” đã được dùng."
-
-#. module: pb_client_setup
-#. odoo-python
-#: code:addons/pb_client_setup/models/claim_packs.py:0
-msgid "Enter a whole number for the order."
-msgstr "Nhập số nguyên cho thứ tự."
-
-#. module: pb_client_setup
-#. odoo-python
-#: code:addons/pb_client_setup/models/claim_packs.py:0
-msgid "Check the order and use of “%s”."
-msgstr "Kiểm tra thứ tự và trạng thái sử dụng của “%s”."
 
 #. module: pb_client_setup
 #. odoo-python
@@ -26020,12 +25979,6 @@ msgstr "Chúng tôi sẽ hỏi sau khi có loại chi phí để chọn."
 #: code:addons/pb_client_setup/models/claim_packs.py:0
 msgid "Add a limit"
 msgstr "Thêm hạn mức"
-
-#. module: pb_client_setup
-#. odoo-python
-#: code:addons/pb_client_setup/models/claim_packs.py:0
-msgid "Individual limit"
-msgstr "Hạn mức cá nhân"
 
 #. module: pb_client_setup
 #. odoo-python
@@ -26060,32 +26013,9 @@ msgstr "Dùng %(currency)s cho %(kind)s năm %(year)s."
 #. module: pb_client_setup
 #. odoo-python
 #: code:addons/pb_client_setup/models/claim_packs.py:0
-msgid "Check the amount in %(currency)s for %(kind)s in %(year)s."
-msgstr "Kiểm tra số tiền bằng %(currency)s cho %(kind)s năm %(year)s."
-
-#. module: pb_client_setup
-#. odoo-python
-#: code:addons/pb_client_setup/models/claim_packs.py:0
+#: model:pb.cs.question,answer_hint:pb_client_setup.q_ex_05
 msgid "Trip cost"
 msgstr "Chi phí công tác"
-
-#. module: pb_client_setup
-#. odoo-python
-#: code:addons/pb_client_setup/models/claim_packs.py:0
-msgid "Order"
-msgstr "Thứ tự"
-
-#. module: pb_client_setup
-#. odoo-python
-#: code:addons/pb_client_setup/models/claim_packs.py:0
-msgid "Keep at least one trip cost switched on."
-msgstr "Giữ ít nhất một loại chi phí công tác đang bật."
-
-#. module: pb_client_setup
-#. odoo-python
-#: code:addons/pb_client_setup/models/claim_packs.py:0
-msgid "Order %(number)s · %(status)s"
-msgstr "Thứ tự %(number)s · %(status)s"
 
 #. module: pb_client_setup
 #. odoo-python
@@ -26152,18 +26082,6 @@ msgstr "Hãy nhập 1000 hoặc 1000.00."
 #: code:addons/pb_client_setup/models/money.py:0
 msgid "Enter an amount above zero."
 msgstr "Nhập số tiền lớn hơn 0."
-
-#. module: pb_client_setup
-#. odoo-python
-#: code:addons/pb_client_setup/models/claim_packs.py:0
-msgid "1 trip already uses “%s”."
-msgstr "1 chuyến công tác đang dùng “%s”."
-
-#. module: pb_client_setup
-#. odoo-python
-#: code:addons/pb_client_setup/models/claim_packs.py:0
-msgid "%(count)s trips already use “%(name)s”."
-msgstr "%(count)s chuyến công tác đang dùng “%(name)s”."
 
 #. module: pb_client_setup
 #. odoo-python
@@ -26278,3 +26196,27 @@ msgstr "Các công ty khác cũng dùng danh sách này. Hãy hỏi đội ngũ 
 #: code:addons/pb_client_setup/models/review.py:0
 msgid "Check this note in settings."
 msgstr "Kiểm tra ghi chú này trong phần cài đặt."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/claim_packs.py:0
+msgid "Current trip costs"
+msgstr "Chi phí công tác hiện có"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/claim_packs.py:0
+msgid "No trip costs yet."
+msgstr "Chưa có chi phí công tác nào."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/claim_packs.py:0
+msgid "To rename a cost or switch one off, use"
+msgstr "Để đổi tên hoặc tắt một khoản chi phí, hãy vào"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/checks.py:0
+msgid "The questions changed in an update. Please check and sign again."
+msgstr "Các câu hỏi đã thay đổi sau khi cập nhật. Vui lòng kiểm tra và ký lại."

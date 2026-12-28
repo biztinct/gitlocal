@@ -768,12 +768,10 @@ Currency</field>
     <field name="area_id" ref="area_claims" />
     <field name="bank_key">EX-05</field>
     <field name="sequence">152</field>
-    <field name="name">Which trip costs should people be able to choose?</field>
-    <field name="example">List train fares, taxis, hotels and meals for all trips.</field>
-    <field name="detail">All trips use the same list. Lower numbers appear first. Keep at least one cost switched on.</field>
-    <field name="answer_hint">Trip cost
-Order
-In use</field>
+    <field name="name">Which trip costs would you like to add?</field>
+    <field name="example">For example, add train fares and parking.</field>
+    <field name="detail">Check the list first. Add one name at a time. New costs appear at the end. Leave the answer blank to keep the list as it is.</field>
+    <field name="answer_hint">Trip cost</field>
     <field name="shape">list</field>
     <field name="adapter_key">trip_cost_types</field>
   </record>

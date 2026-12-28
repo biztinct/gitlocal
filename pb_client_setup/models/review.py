@@ -1223,7 +1223,7 @@ class Review(models.Model):
                 'answered_on': fields.Date.today(), 'requirement_id': requirement.id,
                 'reader_group_id': self.env.ref('base.group_system').id})
             history = {'kept_months': protected} if protected else False
-            if pack.name in ('job_levels', 'cost_centres', 'trip_cost_types'):
+            if pack.name in ('job_levels', 'cost_centres'):
                 levels = getattr(pack, '_just_archived_levels', [])
                 if restored or levels:
                     history = {'archived': restored, 'archived_levels': levels}

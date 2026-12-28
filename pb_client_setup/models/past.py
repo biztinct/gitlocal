@@ -9,6 +9,7 @@ from openpyxl import load_workbook
 from odoo import fields, models
 from odoo.exceptions import UserError
 
+from ..question_wording import stock_wording
 from .approval_currency import MONEY_FACTS
 from .money import parse_money
 
@@ -150,8 +151,18 @@ class PastExamples(models.Model):
             return '%g' % paid, 'WF-07', shift.template_id.name + ' · ' + inputs[1] + ' · ' + self.env._(
                 'Arrives %(minutes)s minutes late', minutes=minutes)
         if key == 'approvals':
-            candidates = [(k, item) for k, item in saved.items() if item.answer_id.question_id.process_key
-                          and item.answer_id.question_id.name == inputs[0]]
+            # Keep the file's original wording in the signed comparison.
+            # Only the lookup uses catalogue aliases, keyed by stable topic.
+            candidates = []
+            for topic, item in saved.items():
+                question = item.answer_id.question_id
+                if not question.process_key:
+                    continue
+                key_name = 'q_' + topic.lower().replace('-', '_')
+                names = stock_wording().get(key_name, {}).get('name', {})
+                if (inputs[0] == question.name or inputs[0] in names.get(self.env.lang, ())
+                        or inputs[0] in names.get('en_US', ())):
+                    candidates.append((topic, item))
             (topic, item), = candidates
             result = self._cases_approvals({topic: item}, 0, values_override=[inputs[1]])
             if len(result) != 1 or result[0]['rule'] == self.env._('No matching rule'):
