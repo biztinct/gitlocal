@@ -63,12 +63,12 @@ async function run(kit, { lang }) {
   await kit.endStep();
   await kit.scrollTo(leaveRing);
   await kit.step({
-    en: 'You can also see how many days off you have left.',
-    vi: 'Bạn cũng có thể xem mình còn bao nhiêu ngày nghỉ.',
-    id: 'Anda juga bisa melihat sisa hari cuti.',
+    en: 'You can also see how many annual leave days you have left.',
+    vi: 'Bạn cũng có thể xem mình còn bao nhiêu ngày nghỉ phép năm.',
+    id: 'Anda juga bisa melihat sisa hari cuti tahunan.',
   });
-  if (!await kit.check('Home shows 39 days across both leave types', async () =>
-    await kit.text(balance) === '39')) return;
+  if (!await kit.check('Home shows 9 annual leave days left', async () =>
+    await kit.text(balance) === '9')) return;
   await kit.highlight(leaveRing, 1300);
 
   await kit.step({

@@ -776,10 +776,9 @@ def check_leave(session, lan, types, today):
         wanted = {kind.id: LEAVE_NAMES[key][lang] for key, kind in types.items()}
         for section in ('types', 'balances'):
             expect(f'{lang} {section}', wanted, {row['id']: row['name'] for row in page[section]})
-    # Home sums both balances, while annual_days is the separate annual figure
-    # (pb_me_portal/models/pb_me_home.py:635-647).
+    # Home shows annual leave as the headline and never adds different kinds together (HVFIX A10).
     card = session['pb.me.home']._pbme_leave(workforce)
-    expect('Home leave types, annual, total left and allocated', (2, 9, 39, 42),
+    expect('Home leave types, annual, total left and allocated', (2, 9, 9, 12),
            (card['types'], card['annual_days'], card['left'], card['allocated']))
     return waiting['id']
 
