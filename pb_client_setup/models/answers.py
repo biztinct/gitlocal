@@ -6,6 +6,8 @@ from odoo import api, fields, models
 from odoo.exceptions import AccessError, UserError
 from odoo.tools import email_normalize
 
+from ..released import value_key
+
 
 class SetupAnswer(models.Model):
     _name = 'pb.cs.answer'
@@ -20,8 +22,8 @@ class SetupAnswer(models.Model):
     released_value = fields.Json(copy=False)
     released_question_id = fields.Many2one('pb.cs.question', copy=False, ondelete='restrict')
     released_current = fields.Boolean(copy=False)
-    released_revision = fields.Integer(copy=False)
-    format_revision = fields.Integer(copy=False)  # Current saves and converted rows only.
+    # Current and old tables can use the very same numbered cells.
+    current_value_key = fields.Char(copy=False)
     clarification = fields.Text()
     clarification_revision = fields.Integer()
     guided_input = fields.Json()  # Unsubmitted words or the step needing clarification.
@@ -32,10 +34,8 @@ class SetupAnswer(models.Model):
         recover(self.env)
 
     def write(self, vals):
-        if 'revision' in vals:
-            vals = dict(vals, format_revision=vals['revision'])
         if 'value' in vals and 'released_current' not in vals:
-            vals = dict(vals, released_current=False)
+            vals = dict(vals, released_current=False, current_value_key=value_key(vals['value']))
         return super().write(vals)
 
     def _earlier_answer(self, reviewed=None):
@@ -44,9 +44,17 @@ class SetupAnswer(models.Model):
         title = question._released_title()
         return '\n'.join([title, text]) if text and title != self.question_id.name else text
 
-    def _released_words(self):
-        value = self.released_value or {}
-        return self.released_revision == self.revision and value.get('choice') and value.get('words')
+    def _choice_words(self):
+        value = self.value or {}
+        return value.get('choice') and value.get('words')
+
+    def _converted_title(self):
+        # These paths used to cover closing as well as reopening a month,
+        # or extending a contract as well as resignation.
+        if (self.released_value and not self.current_value_key and not self.released_current
+                and self.question_id.bank_key in ('AP-35', 'AP-48')):
+            return self.question_id._released_title()
+        return ''
 
     def _pack_request_sent(self):
         self.ensure_one()
@@ -65,8 +73,10 @@ class SetupAnswer(models.Model):
     def _answer_text(self, rows=False):
         from .packs import SchemeHistory
         value = self.value or {}
-        if self.released_current or self._released_words():
+        if self.released_current:
             return self._earlier_answer()
+        if self._choice_words():
+            return self.question_id._current_summary(value)
         pack = self._answer_pack()
         if pack and pack.name == 'late' and (self.guided_input or {}).get('auto_bands'):
             from .packs import _text
@@ -228,10 +238,12 @@ class SetupAnswers(models.Model):
         return any(row.get('date_from') and row['date_from'] < today for row in answer.value.get('rows', []))
 
     @api.model
-    def _save_answer(self, key, revision, action, payload=None, *, locked_scope=None):
+    def _save_answer(self, key, revision, action, payload=None, *, locked_scope=None, column_signature=None):
         plan, person, questions, question, answer = self._answer_for(key, changing=True, locked_scope=locked_scope)
         if not question:
             raise UserError(self.env._('Choose a question first.'))
+        if action == 'save' and column_signature is not None and column_signature != question._column_signature():
+            raise UserError(self.env._('This page is out of date. Refresh and answer again.'))
         if revision != (answer.revision or 0):
             raise UserError(self.env._('Someone has changed this answer. Open it again to see their changes.'))
         if answer.state == 'skipped' and action not in ('skip', 'restore'):
@@ -282,7 +294,7 @@ class SetupAnswers(models.Model):
             answer.write(vals)
         else:
             answer = plan.env['pb.cs.answer'].create(dict(vals, plan_id=plan.id, question_id=question.id,
-                                                        format_revision=vals['revision']))
+                                                        current_value_key=value_key(vals.get('value'))))
         if (pack and action == 'confirm' and pack.name != 'site_brand' and not pack.private_current
                 and not pack.no_change(value) and not pack.blocked(plan.company_id, value)):
             if pack.equal(pack.current(plan.company_id, value), value):

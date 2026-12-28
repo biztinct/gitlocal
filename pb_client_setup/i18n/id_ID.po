@@ -26547,3 +26547,9 @@ msgstr "Hapus nol yang berlebih setelah tanda desimal. Misalnya, tulis 12.5 atau
 #: code:addons/pb_client_setup/controllers/answers.py:0
 msgid "Your earlier answer"
 msgstr "Jawaban Anda sebelumnya"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/answers.py:0
+msgid "This page is out of date. Refresh and answer again."
+msgstr "Halaman ini sudah kedaluwarsa. Muat ulang dan jawab lagi."

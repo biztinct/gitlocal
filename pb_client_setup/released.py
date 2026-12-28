@@ -1,4 +1,5 @@
 """Read answers from 19.0.10.0.1 without using today's editable headings."""
+import hashlib
 import json
 import unicodedata
 from functools import lru_cache
@@ -10,6 +11,11 @@ def labels():
     # Frozen from data/{more_,}questions.xml, question_editor, answers.xml
     # and the two translation catalogues on the released branch.
     return json.loads(Path(__file__).with_name('released_labels.json').read_text(encoding='utf-8'))
+
+
+def value_key(value):
+    """Older files cannot update this mark when replacing a current numbered table."""
+    return hashlib.sha256(json.dumps(value, sort_keys=True).encode()).hexdigest() if value else False
 
 
 def numbered(value):

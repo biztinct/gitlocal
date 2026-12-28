@@ -164,6 +164,17 @@ class TestApprovalPeople(TransactionCase):
         self.assertEqual((self.seat().user_id, self.seat().backup_user_id), (self.third, self.second))
         self.assertEqual((self.seat().date_from, self.seat().note), (start, note))
 
+    def test_earlier_backup_does_not_become_a_group_member(self):
+        roles = self.holders.choices(self.company)['roles']
+        names = ', '.join([self.first.name, self.second.name])
+        row = {'0': self.company.name, '1': '', '2': roles['finance']['label'], '3': names}
+        converted = self.holders.from_answer(rows(row))['rows'][0]
+        self.assertEqual((converted['holder'], converted['backup']), (self.first.id, self.second.id))
+        row['2'] = roles['hr_lead']['label']
+        with self.assertRaises(UserError):
+            self.holders.from_answer(rows(row))
+        self.assertEqual(self.holders.from_sheet(rows(row))['rows'][0]['people'], [self.first.id, self.second.id])
+
     def test_clear_seeded_group_warns_when_old_backup_cannot_be_restored(self):
         role = self.env['biz.approval.role'].search([('key', '=', 'hr_lead')])
         self.env['biz.approval.responsibility'].create(dict(

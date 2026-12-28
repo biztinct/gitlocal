@@ -245,6 +245,18 @@ class TestApprovalRoute(TransactionCase):
         self.assertNotIn('2,000,000', str(row['change_notes']))
         self.assertEqual(self.pack.preview(value), after[1])
 
+    def test_original_scope_stays_visible_on_narrowed_approval_questions(self):
+        from ..models.released_upgrade import convert
+        self.env['ir.config_parameter'].sudo().set_param('pb_settings.live', 'yes')
+        for key in ('ap_35', 'ap_48'):
+            q = self.service.env.ref('pb_client_setup.q_' + key)
+            answer = self.plan.env['pb.cs.answer'].create(dict(plan_id=self.plan.id, question_id=q.id,
+                value=dict(rows=[dict(kind='manager')]), revision=1, state='answered'))
+            convert(self.env, rescan=True)
+            rows, _skipped = self.service._form_lines(self.plan, q)
+            self.assertIn(q._released_title(), rows[0][0]['text'])
+            self.assertEqual(answer.revision, 1)
+
     def test_earlier_route_disappears_after_confirmation(self):
         from ..models.released_upgrade import convert
         answer = self.plan.env['pb.cs.answer'].create(dict(plan_id=self.plan.id, question_id=self.question.id,
@@ -440,11 +452,11 @@ class TestApprovalRoute(TransactionCase):
         with patch.object(type(self.plan), '_check_inputs', side_effect=AssertionError('Too early')):
             runpy.run_path(str(path / 'post-migrate.py'))['migrate'](self.env.cr, '19.0.10.0.1')
         self.assertFalse(signed.comparison_snapshot)
-        upgrade = path.parent / '19.0.17.3.0'
+        upgrade = path.parent / '19.0.17.4.0'
         runpy.run_path(str(upgrade / 'post-migrate.py'))['migrate'](self.env.cr, '19.0.10.0.1')
         finish = runpy.run_path(str(upgrade / 'end-migrate.py'))['migrate']
         finish(self.env.cr, '19.0.10.0.1')
-        self.assertEqual((undecided.state, undecided.revision), ('open', 2))
+        self.assertEqual((undecided.state, undecided.revision), ('open', 1))
         self.assertTrue(signed.comparison_snapshot)
         finish(self.env.cr, '19.0.10.0.1')
         self.assertEqual(signed.snapshot, original)

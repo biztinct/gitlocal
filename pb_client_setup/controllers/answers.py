@@ -220,9 +220,9 @@ class ClientAnswers(http.Controller):
             return False
         question = row.question_id
         pack = row._answer_pack()
-        earlier = row.released_current or row._released_words()
+        earlier = row.released_current or row._choice_words()
         if earlier:
-            lines = [('', row._earlier_answer())]
+            lines = [('', row._answer_text())]
         elif pack:
             value = pack.read_answer(row.value or {})
             added = pack.added_bands(row.value or {}, value, (row.guided_input or {}).get('auto_bands'))
@@ -472,7 +472,7 @@ class ClientAnswers(http.Controller):
         return words if words and len(words) <= 48 else request.env._('Answered')
 
     @http.route('/client-setup/answers/save', type='http', auth='user', methods=['POST'], sitemap=False)
-    def save(self, question, revision, action, value='{}'):
+    def save(self, question, revision, action, value='{}', column_signature=''):
         service = self._start()
         try:
             if len(value) > 1000000:
@@ -494,7 +494,8 @@ class ClientAnswers(http.Controller):
                             raise UserError(reason)
                 row = (service._change_pack_answer(self._integer(question), self._integer(revision), action, value)
                        if action.startswith('pack_') else
-                       service._save_answer(self._integer(question), self._integer(revision), action, value))
+                       service._save_answer(self._integer(question), self._integer(revision), action, value,
+                                            column_signature=column_signature))
                 plan, person, questions, q, current = service._answer_for(row.question_id.id)
                 visible = plan.env['pb.cs.answer'].search([('plan_id', '=', plan.id), ('question_id', 'in', questions.ids)])
                 if action.startswith('pack_'):
@@ -505,7 +506,7 @@ class ClientAnswers(http.Controller):
                                            'state': row.state, 'pack_view': view,
                                            'summary': row._answer_text() if row.state == 'answered' else '',
                                            'summary_item': self._answer_summary(row, plan, person)})
-                return self._response({'revision': row.revision, 'gap': q._next_detail(row.value or {}), 'status': self._status(q, row), 'state': row.state,
+                return self._response({'revision': row.revision, 'gap': {} if row.released_current else q._next_detail(row.value or {}), 'status': self._status(q, row), 'state': row.state,
                                        'summary': (row._answer_text() or q.name) if row.state in ('answered', 'talk') else '',
                                        'summary_item': self._answer_summary(row, plan, person), 'worked': plan._worked_example(q, {r.question_id.id: r for r in visible})})
         except AccessError:

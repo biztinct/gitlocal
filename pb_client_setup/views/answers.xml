@@ -45,6 +45,7 @@
       </head>
       <body class="pbim pbgs cs-welcome cs-answers" t-att-data-reader="reader_id" t-att-data-plan="plan.id"
             t-att-data-question="current.id or ''" t-att-data-help-keys="help_keys"
+            t-att-data-column-signature="current._column_signature() if current else ''"
             t-att-data-revision="str(answer.revision or 0)" t-att-data-locked="'1' if locked else '0'">
         <header class="pbgs-top"><div class="pbgs-crumb"><b t-out="plan.company_id.name"/> · Getting set up</div>
           <span t-if="live">Live</span>

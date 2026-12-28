@@ -342,12 +342,11 @@ class Review(models.Model):
         known = plan._known_values()
         for index, (row, answer, requirement, adapter) in enumerate(rows):
             if isinstance(adapter, Pack) and row['kind'] not in ('ask', 'rejected', 'manual'):
-                if answer.released_current or (answer.released_revision == answer.revision and
-                                               answer.released_value and requirement.decision == 'accepted'):
+                if answer.released_current:
                     row.update(read_only=True, blocked=self.env._('Earlier answer'), can_undo=False,
                                needs_confirmation=False, summary=row['text'], after_lines=[('', row['text'])])
                     continue
-                earlier = row['text'] if answer._released_words() else ''
+                earlier = row['text'] if answer._choice_words() or answer._converted_title() else ''
                 self._pack_review(row, answer, requirement, adapter)
                 if row.get('holders_question') and row['holders_question'] not in questions.ids:
                     row.pop('holders_question')
@@ -357,7 +356,7 @@ class Review(models.Model):
                     # The client question is outside scope, so it has no working link.
                     row.update(question=False, blocked=self.env._('This kind of request is not switched on here.'))
                     continue
-                if isinstance(adapter, LocalAnswer) and row['kind'] == 'draft':
+                if row['kind'] == 'draft' and (isinstance(adapter, LocalAnswer) or requirement.decision == 'accepted'):
                     # Returning a question changes no settings. Reviewers can
                     # ask for a correction even without the specialist role.
                     row['can_send_back'] = not plan._is_live()
@@ -397,6 +396,16 @@ class Review(models.Model):
         if (self.env.lang or '').startswith('en'):
             display = display.replace(' AM', ' am').replace(' PM', ' pm')
         return display
+
+    @api.model
+    def _pack_input(self, answer, requirement, pack):
+        # Check and Apply must use the same accepted correction. Never replace
+        # the client's original submission or rewrite the administrator's copy.
+        if requirement.decision == 'accepted' and requirement.reviewed and answer.released_value:
+            if pack.name == 'shifts':
+                return pack.from_released(requirement.reviewed)
+            return pack.from_answer(requirement.reviewed)
+        return answer.value or {}
 
     @api.model
     def _pack_review(self, row, answer, requirement, pack):
@@ -458,7 +467,8 @@ class Review(models.Model):
             elif saved:
                 payload = pack.saved_payload(company, answer.value or {}, reviewed)
             else:
-                payload = pack.review_payload(company, answer.value or {}, reviewed)
+                source = self._pack_input(answer, requirement, pack)
+                payload = pack.review_payload(company, source, reviewed)
             info = pack.compare(company, payload)
             if matched:
                 info['already'] = pack.match_equal(info['before'], payload)
@@ -676,11 +686,10 @@ class Review(models.Model):
                 status, sentence = 'set', self.env._('No change')
             elif requirement.decision == 'updated' and not payload and answer.file_ids:
                 sentence = ''  # The saved logo is the attachment itself.
-            elif answer.released_value and answer.released_revision == answer.revision and (
-                    answer.released_current or requirement.decision == 'accepted' or answer._released_words()):
+            elif answer.released_current or (answer.released_value and requirement.decision == 'accepted'):
                 sentence = answer._earlier_answer(requirement.reviewed) or answer._earlier_answer()
-                if requirement.reviewed and answer._released_words() and requirement.reviewed != answer.released_value:
-                    sentence = '\n'.join(dict.fromkeys(filter(None, (sentence, answer._earlier_answer()))))
+            elif answer._choice_words():
+                sentence = answer._answer_text()
             elif isinstance(adapter, SchemeCalendar) and requirement.decision == 'updated' and self.env.user.share:
                 # A client can see the scheme recorded on this scoped answer,
                 # without gaining payroll access or a settings link.
@@ -705,6 +714,9 @@ class Review(models.Model):
                 added = adapter.added_bands(payload, payload, answer.guided_input['auto_bands'])
                 if added:
                     sentence = _text(adapter.lines(payload, plan.company_id, added=added))
+            title = answer._converted_title()
+            if title and title not in (sentence or ''):
+                sentence = '\n'.join(filter(None, (title, sentence)))
             if answer.clarification and answer.clarification_revision == answer.revision:
                 sentence = '\n'.join(filter(None, [sentence, answer.clarification]))
                 if status == 'set' and not requirement.decision:
@@ -1202,7 +1214,8 @@ class Review(models.Model):
     def _apply_pack(self, answer, requirement, pack):
         company = self.env.company
         reviewed = requirement.reviewed if pack.resolve_people else None
-        payload = pack.review_payload(company, answer.value or {}, reviewed)
+        source = self._pack_input(answer, requirement, pack)
+        payload = pack.review_payload(company, source, reviewed)
         reason = pack.blocked(company, payload)
         if reason:
             raise UserError(reason)
@@ -1219,7 +1232,7 @@ class Review(models.Model):
             snapshot['before_not_set'] = pack.not_set_yet(company)
         # Apply the original keep/remove instructions. Verify the complete
         # expected profile, including every value that was meant to stay put.
-        instructions = answer.value if isinstance(pack, OptionalValues) else payload
+        instructions = source if isinstance(pack, OptionalValues) else payload
         records = pack.apply(instructions, company, snapshot=snapshot)
         actual = pack.verify(company, payload, payload)
         snapshot['saved_hidden'] = pack.saved_hidden(company, payload, snapshot)

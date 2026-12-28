@@ -11,6 +11,7 @@ from types import SimpleNamespace
 from xml.etree import ElementTree
 
 ROOT = Path(__file__).resolve().parents[3] / 'pb_client_setup'
+CASES = runpy.run_path(str(ROOT / 'tests/released_cases.py'))
 HISTORY = runpy.run_path(str(ROOT / 'released.py'))
 LABELS = HISTORY['labels']()
 COLUMNS = LABELS['en_US']['columns']
@@ -35,31 +36,27 @@ class Roles:
 
 
 class Record(SimpleNamespace):
-    format_revision = 0
+    current_value_key = current_proposal_key = False
+    released_current = released_value = released_proposal = False
     revision = 1
     id = 1
-    env = dict.fromkeys(['pb.cs.line', 'pb.cs.requirement'], Mock())
-    sheet_revision = clarification_revision = 0
-
-    def __getitem__(self, key):
-        return getattr(self, key)
 
     def write(self, values):
         vars(self).update(values)
 
 
 def registry():
-    # Keep the real inheritance and conversion functions. Make the final
-    # settings validator permissive so it cannot mask a lossy conversion.
-    ns = dict(UserError=ValueError, _PACKS={}, role_key=HISTORY['role_key'], numbered=HISTORY['numbered'], _=lambda text: text,
+    # Keep actual converters, validators and inheritance. Supply only external choices.
+    ns = dict(UserError=ValueError, _PACKS={}, role_key=HISTORY['role_key'], numbered=HISTORY['numbered'], _=lambda text, *args, **kw: text,
+              _box_error=lambda field, text: ValueError(text),
               money_unit=lambda *args: 'VND')
     nodes = {}
     methods = {'from_answer', '_keys', '_rename_breaks', 'from_released', '_selection', '_additions',
-               'from_sheet', '_sheet_row', '_by_label', '_rows', 'added_bands'}
-    literals = {'name', 'adapter_key', 'legacy_hours', 'fields', 'columns', 'field'}
+               'clean', '_part', 'sheet_choice', '_answered', 'from_sheet', '_sheet_row', '_by_label', '_rows', 'added_bands'}
+    literals = {'name', 'adapter_key', 'legacy_hours', 'fields', 'columns', 'field', 'numbers'}
     for path in (ROOT / 'models').glob('*.py'):
         for node in ast.parse(path.read_text()).body:
-            if isinstance(node, ast.FunctionDef) and node.name == '_keys':
+            if isinstance(node, ast.FunctionDef) and node.name in ('_keys', '_step', '_integer') and path.name == 'packs.py':
                 exec(compile(ast.Module([node], []), str(path), 'exec'), ns)
             if isinstance(node, ast.ClassDef):
                 nodes[node.name] = node
@@ -74,7 +71,10 @@ def registry():
         parts = []
         for part in node.body:
             if isinstance(part, ast.FunctionDef) and (part.name in methods or
-                    (name == 'Pack' and part.name == '__init_subclass__')):
+                    (name == 'Pack' and part.name == '__init_subclass__') or
+                    (name == 'PayClosingDay' and part.name == 'steps')):
+                if name == 'Payday' and part.name == 'clean':
+                    part.body = [stmt for stmt in part.body if not isinstance(stmt, ast.ImportFrom)]
                 parts.append(part)
             if isinstance(part, ast.Assign) and getattr(part.targets[0], 'id', '') in literals:
                 try:
@@ -95,7 +95,7 @@ def registry():
 
 class ReleasedAnswers(unittest.TestCase):
     def test_every_extra_cell(self):
-        marker = 'unaccounted cell'
+        marker = CASES['MARKER']
         covered = set()
         _PACKS = registry()
         for key, cls in _PACKS.items():
@@ -105,46 +105,37 @@ class ReleasedAnswers(unittest.TestCase):
             pack.env['biz.approval.role'] = Roles()
             pack.env['res.lang'] = SimpleNamespace(get_installed=lambda: [(lang, lang) for lang in Roles.names])
             pack.question = SimpleNamespace(process_key='test')
-            pack.clean = lambda value: value
-            pack.sheet_choice = lambda choice: dict(selected=choice)
             pack.no_change = lambda value: False
             pack.company_matches = lambda company: None
             pack._roles = lambda *a, **kw: {'hr': dict(label='HR lead')}
             pack.choices = lambda company: dict(scopes={}, roles={'hr': dict(label='HR lead', pool=True)})
             code = next(k for k, q in QUESTIONS.items() if q.findtext("field[@name='adapter_key']") == key)
             covered.add(key)
-            if key in ('approval_path', 'leave_approval'):
-                rows = [dict(kind='manager'), dict(kind='manager2'), dict(kind='role', name='HR lead'),
-                        dict(kind='person', name='Ana'), dict(kind='amount', amount='500', currency='VND')]
-                columns = ['kind', 'name', 'amount', 'currency']
-            elif key == 'late':
-                rows = [{'from': '1', 'to': '', 'outcome': 'hour', 'who': 'all'}]
-                columns = list(rows[0])
-            elif key == 'shifts':
-                rows = [{'name': 'Day', 'start': '08:00', 'end': '17:00', 'break': '60'}]
-                columns = [*rows[0], 'break_minutes']
-            elif code in COLUMNS:
-                columns = [str(i) for i in range(len(COLUMNS[code]))]
-                rows = [{'0': '20'}]
-                if key == 'approval_holders':
-                    rows = [{'0': '', '1': '', '2': 'HR lead', '3': 'Ana'}]
-                if key == 'pay_closing_day':
-                    rows = [{'0': '20', '2': 'next pay'}]
-            else:
-                columns, rows = [], []
-            cases = []
-            if code in COLUMNS:
-                # Even a sparse sheet may contain only the last or first cell.
-                cases.extend({'rows': [{column: marker}]} for column in columns)
-            for row in rows:
-                for column in set(columns + ['99', 'extra']) - row.keys():
-                    prefix = [dict(kind='manager'), dict(kind='role', name='HR lead')] if row.get('kind') == 'amount' else []
-                    cases.append(dict(rows=[*prefix, dict(row, **{column: marker})]))
-            if rows:
-                cases.append(dict(rows=rows, extra=marker))
-            else:
-                cases.extend([dict(choice='yes', words='', extra=marker), dict(words='Note', extra=marker)])
+            if cls.from_answer.__qualname__ == 'Pack.from_answer':
+                # Check the first barrier itself, even when clean would also refuse.
+                pack.clean = Mock(wraps=pack.clean)
+                for raw in [dict(rows=[{'0': marker}]), dict(choice='yes'), dict(words=marker)]:
+                    with self.subTest(pack=key, raw=raw), self.assertRaises(ValueError):
+                        pack.from_answer(raw)
+                pack.clean.assert_not_called()
+            if key == 'pay_closing_day':
+                pack.fields = ('rule', 'day', 'days_before', 'late_inputs')
+                pack.choices = lambda company: dict(rule={'fixed': 'Day'}, day=dict(min=1, max=28),
+                                                    days_before=dict(min=0, max=20),
+                                                    late_inputs={'next_cycle': 'Next pay'})
+                self.assertEqual(pack.from_answer({'rows': [{'0': '20', '2': 'next pay'}]})['day'], 20)
+            elif key == 'payday':
+                pack.fields = ('rule', 'day')
+                pack.choices = lambda company: dict(rule={'last_working': 'Last day'})
+            elif key in ('claim_payment', 'claim_over_limit'):
+                pack.fields = (pack.field,)
+                pack.choices = lambda company: {'payrun': 'Pay', 'yes': 'Yes'}
+            cases = CASES['extra_cells'](key, COLUMNS.get(code))
             for raw in cases:
+                if key == 'approval_holders' and '0' not in raw['rows'][0]:
+                    # Resolving these sparse rows needs actual role and staff records.
+                    # The installed suite runs the full set, including these rows.
+                    continue
                 with self.subTest(pack=key, raw=raw):
                     try:
                         result = pack.from_answer(raw)
@@ -152,23 +143,18 @@ class ReleasedAnswers(unittest.TestCase):
                         continue
                     self.assertIn(marker, json.dumps(result))
             if key == 'approval_holders':
-                with self.assertRaises(ValueError):
-                    pack.from_answer(dict(rows=[dict(rows[0], **{'3': 'Ana, Ben'})]))
-                self.assertEqual(pack.from_sheet(dict(rows=[dict(rows[0], **{'3': 'Ana, Ben'})]))['rows'][0]['people'],
-                                 ['Ana', 'Ben'])
-                pack.choices = lambda company: dict(scopes={}, roles={'finance': dict(pool=False)})
-                normal = {'0': '', '1': '', '2': 'PENYETUJU KEUANGAN', '3': 'Ana, Ben'}
-                result = pack.from_answer(dict(rows=[normal]))['rows'][0]
+                normal = {'2': 'PENYETUJU KEUANGAN', '3': 'Ana, Ben'}
+                result = pack._sheet_row(normal, dict(scopes={}, roles={'finance': dict(pool=False)}))
                 self.assertEqual((result['holder'], result['backup']), ('Ana', 'Ben'))
             if key == 'approval_path':
                 label = unicodedata.normalize('NFD', 'TRƯỞNG PHÒNG NHÂN SỰ')
-                raw = dict(rows=[dict(kind='manager', name=' '), dict(kind='role', name=label),
-                                 dict(kind='amount', currency=' vnd ', amount='500', name=' ')])
-                self.assertEqual(pack.from_answer(raw)['limit']['step']['role'], 'hr')
+                self.assertEqual(HISTORY['role_key'](pack.env, ['hr', 'finance'], label), 'hr')
                 pack.env['biz.approval.role'].names = dict(Roles.names, id_ID={'hr': 'Other', 'finance': 'HR lead'})
                 self.assertIsNone(HISTORY['role_key'](pack.env, ['hr', 'finance'], 'hr lead'))
-            if key == 'payday':
-                self.assertEqual(pack.from_answer(dict(choice='last_working', words='25th')), dict(rule='last_working'))
+            if key in ('payday', 'claim_payment', 'claim_over_limit'):
+                choice = dict(payday='last_working', claim_payment='payrun', claim_over_limit='yes')[key]
+                raw = dict(choice=choice, words=marker)
+                self.assertIn(marker, json.dumps(self.upgrade_functions()['_convert'](pack, raw)))
             if key == 'late':
                 pack.validate = lambda value: []
                 first = {'from': 1, 'to': 14, 'hours': 0, 'pay_late_minutes': False}
@@ -211,7 +197,8 @@ class ReleasedAnswers(unittest.TestCase):
         shifts = registry()['shifts']()
         shifts.env = {}
         shifts.model = 'workforce'
-        shifts.clean = lambda value: value
+        shifts.studio = SimpleNamespace(_minutes=lambda time: int(time[:2]) * 60 + int(time[3:]),
+                                        _clean_shift=lambda row: None)
         plan = SimpleNamespace(company_id=1)
         cases = [('WF-01', {'rows': [{'name': 'Day', 'start': '08:00', 'end': '17:00', 'break': '60'}]}),
                  ('IN-16', {'words': 'Every Friday'}), ('IN-07', {'choice': 'no', 'words': 'Except managers'})]
@@ -229,15 +216,15 @@ class ReleasedAnswers(unittest.TestCase):
                 shifts.env['workforce'] = True
                 ns['_answer'](missing, False, True)
                 self.assertEqual(missing.value, raw)
-                self.assertEqual(shifts.from_released(dict(rows=[{}]))['rows'][0]['break_minutes'], 0)
+                self.assertEqual(shifts.from_released(dict(rows=[dict(name='Day', start='08:00', end='17:00')]))['rows'][0]['break_minutes'], 0)
             ns['_answer'](answer, False, True)
             ns['_suggestion'](line)
             self.assertFalse(line.dropped)
             self.assertEqual(answer.state, 'answered')
             self.assertEqual(line.proposal, answer.value)
-            self.assertEqual(getattr(answer, 'released_value', answer.value), raw)
+            self.assertEqual(answer.released_value or answer.value, raw)
             if key == 'WF-01':
-                self.assertEqual(answer.value['rows'][0]['break_minutes'], '60')
+                self.assertEqual(answer.value['rows'][0]['break_minutes'], 60)
             else:
                 self.assertEqual(answer.value, raw)
         question.bank_key = 'WF-15'
@@ -248,6 +235,50 @@ class ReleasedAnswers(unittest.TestCase):
         self.assertEqual((line.quote, line.evidence, line.proposal['rows'][0]['1']),
                          ('File text', [{'quote': 'File text'}], 'Full blocks'))
 
+    def test_rescan_after_old_files_replaced_or_cleared_the_value(self):
+        ns = self.upgrade_functions()
+        q = SimpleNamespace(id=1, bank_key='PY-05', retired_into=False, hidden_from_client=False,
+                            with_context=lambda **kw: q, with_company=lambda company: q, _pack=lambda: None)
+        for replacement in (dict(choice='monthly', words=''), {}):
+            answer = Record(value=dict(choice='split'), state='answered', question_id=q,
+                            plan_id=SimpleNamespace(company_id=1))
+            ns['_answer'](answer, False, True)
+            self.assertTrue(answer.released_current)
+            answer.value = replacement
+            ns['_answer'](answer, False, True)
+            self.assertFalse(answer.released_current or answer.released_value)
+            self.assertEqual(answer.value, replacement)
+            answer.value = dict(choice='split', words='New text')
+            ns['_answer'](answer, False, True)
+            self.assertTrue(answer.released_current)
+            self.assertEqual(answer.released_value, answer.value)
+            self.assertEqual(answer.revision, 1)
+
+    def test_one_bad_record_does_not_stop_the_others(self):
+        ns = self.upgrade_functions()
+        params = Mock()
+        env = type('Env', (dict,), {})()
+        env['ir.config_parameter'] = SimpleNamespace(sudo=lambda: params)
+        env.cr = Mock()
+        env.cr.savepoint.side_effect = nullcontext
+        rows = [Record(id=i) for i in range(3)]
+
+        def save(record):
+            if record.id == 1:
+                raise KeyError('bad field')
+            record.done = True
+
+        def scan(env, failures):
+            for record in rows:
+                ns['_attempt'](env, failures, 'answer', record, save)
+
+        ns.update(STAMP='test', _logger=Mock(), _scan=scan, _signed_comparisons=lambda *args: [])
+        ns['convert'](env, rescan=True)
+        self.assertEqual([getattr(row, 'done', False) for row in rows], [True, False, True])
+        ns['_logger'].error.assert_called_once()
+        self.assertEqual(ns['_logger'].error.call_args[0][1:3], ('answer', 1))
+        params.set_param.assert_called_once_with('test', 'needed')
+
     def test_registry_recovery(self):
         ns = self.upgrade_functions()
         env = type('Env', (dict,), {})()
@@ -256,9 +287,9 @@ class ReleasedAnswers(unittest.TestCase):
         env.cr = Mock()
         env.cr.savepoint.side_effect = nullcontext
         events = []
-        ns.update(STAMP='test', _logger=Mock(), _scan=lambda env: events.append('scan'),
-                  _signed_comparisons=lambda env: events.append('verify'),
-                  _stamp_comparisons=lambda env, verified: events.append('stamp'))
+        ns.update(STAMP='test', _logger=Mock(), _scan=lambda env, failures: events.append('scan'),
+                  _signed_comparisons=lambda env, failures: events.append('verify') or [(Record(), [])],
+                  _stamp_comparison=lambda check, canonical: events.append('stamp'))
         params.get_param.return_value = 'done'
         ns['recover'](env)
         env.cr.execute.assert_not_called()
@@ -298,14 +329,14 @@ class ReleasedAnswers(unittest.TestCase):
                 if key in ('PY-11', 'PY-29'):
                     self.assertEqual((answer.state, answer.revision), ('answered', 1))
                     continue
-                self.assertEqual((answer.state, answer.revision), ('open', 2), key)
+                self.assertEqual((answer.state, answer.revision), ('open', 1), key)
                 ns['_answer'](answer, False, False)
-                self.assertEqual(answer.revision, 2)
+                self.assertEqual(answer.revision, 1)
                 live = Record(value=raw, state='answered', question_id=question, plan_id=answer.plan_id)
                 ns['_answer'](live, False, True)
                 self.assertEqual(live.state, 'answered')
                 self.assertTrue(live.released_current)
-                current = Record(value=raw, state='answered', question_id=question, plan_id=answer.plan_id, format_revision=1)
+                current = Record(value=raw, state='answered', question_id=question, plan_id=answer.plan_id, current_value_key=HISTORY['value_key'](raw))
                 ns['_answer'](current, False, False)
                 self.assertEqual(current.state, 'answered')
                 self.assertTrue(answer.released_current)

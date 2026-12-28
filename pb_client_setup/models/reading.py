@@ -12,6 +12,7 @@ from odoo.addons.pb_payroll_ai_insights.ai_providers.provider_factory import get
 from odoo.addons.pb_payroll_ai_insights.models.ai_redaction import redact_names, restore_deep
 
 from .reader import WorkbookLimit, file_text, prepare, private_provider, validated, workbook_text
+from ..released import value_key
 from .setting_adapters import adapter_for
 
 
@@ -100,7 +101,7 @@ class Proposal(models.Model):
     released_proposal = fields.Json(copy=False)
     released_target_id = fields.Many2one('pb.cs.question', ondelete='restrict', copy=False)
     released_history = fields.Boolean(copy=False)
-    format_revision = fields.Integer(copy=False)
+    current_proposal_key = fields.Char(copy=False)
     target_id = fields.Many2one('pb.cs.question', ondelete='restrict')
     guided_question_id = fields.Many2one('pb.cs.question', ondelete='restrict')
     guided_proposal = fields.Json()  # Valid partial inputs, for the guided form only.
@@ -187,7 +188,8 @@ class ReadService(models.Model):
                                                        ('state', 'in', ['answered', 'talk', 'open'] if lookup else
                                                         ['answered', 'talk'] if question else ['answered'])]):
             # A lookup only checks the evidence revision. Never prepare pay text for a prompt.
-            if lookup and (local_pay_answer(answer.question_id) or answer.question_id.bank_key in _PRIVATE_FILES):
+            if lookup and (answer.released_value or local_pay_answer(answer.question_id)
+                           or answer.question_id.bank_key in _PRIVATE_FILES):
                 records['w%s' % answer.id] = (answer, 'own', answer.revision)
             elif (answer.state != 'open' and answer.question_id.adapter_key not in _LOCAL_ANSWERS
                   and answer.question_id.bank_key not in _PRIVATE_FILES
@@ -632,10 +634,10 @@ class ReadService(models.Model):
                         or prior.target_id.id != values['target_id'] or prior.action_kind != kind
                         or prior.guided_question_id.id != values['guided_question_id']
                         or (prior.guided_proposal or {}) != guided_proposal):
-                    prior.write(dict(values, revision=prior.revision + 1, format_revision=prior.revision + 1))
+                    prior.write(dict(values, revision=prior.revision + 1, current_proposal_key=value_key(payload)))
                 result |= prior
             else:
-                result |= library.create(dict(values, plan_id=self.id, subject=topic, format_revision=1,
+                result |= library.create(dict(values, plan_id=self.id, subject=topic, current_proposal_key=value_key(payload),
                                               author_id=self.env.uid, private_contact_id=owner))
         return result
 
@@ -735,7 +737,7 @@ class ReadService(models.Model):
             answer.write(values)
         else:
             answer = self.env['pb.cs.answer'].create(dict(values, plan_id=self.id, question_id=q.id,
-                                                          format_revision=values['revision']))
+                                                          current_value_key=value_key(value)))
         entry.write({'accepted_id': answer.id, 'accepted_revision': answer.revision})
 
     @api.model

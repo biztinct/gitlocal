@@ -197,6 +197,7 @@ and say what replaced it.
 | CS190 | 2026-12-28 | Client set-up 19.0.17.1.9, Business Trips 19.0.1.7.8 and yearly claim limits 19.0.1.0.6. | Preserve earlier answers and file evidence. Check approval signatures after all apps load. Keep names and limits current after edits, and protect claims when personal limits change. Refresh earlier translations and clarify amount examples. Database and browser checks are due. |
 | CS191 | 2026-12-28 | Client set-up 19.0.17.2.0. | Wait for all apps before converting answers and file suggestions. Retry missing apps without changing newer edits. Show complete earlier answers with the original headings in all three languages. Keep retired evidence and saved decisions visible. Database and browser checks are due. |
 | CS192 | 2026-12-28 | Client set-up 19.0.17.3.0 and yearly claim limits 19.0.1.0.7. | Recover interrupted upgrades. Preserve live answers, accepted corrections and original titles. Read retired suggestions afresh. Keep missing-app answers as history without retries. Check which limit applied when a claim was sent. Database and browser checks are due. |
+| CS193 | 2026-12-29 | Client set-up 19.0.17.4.0. | Keep answer revisions unchanged during conversion so evidence, comments and sent marks stay linked. Check table headings on save. Keep old headings until the value changes. Retry failed records separately. Use accepted corrections for both review and save. Database and browser checks are due. |
 
 ### CS114 — Approval amounts checked against their producers, 24 December 2026
 

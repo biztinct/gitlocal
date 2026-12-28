@@ -31,12 +31,13 @@ get their own tests in their modules, with version bumps.
 
 Housekeeping as in S5. Stop after each task and report in at most 250 words.
 
-## 3. Upgrade and recovery, 19.0.17.3.0
+## 3. Upgrade and recovery, 19.0.17.4.0
 
 The post step records that conversion is needed. The end step checks the old signed
 comparison, converts answers and suggestions, then records the comparison against
-the new revisions. Only a successful run marks the work done. If interrupted,
-one worker can try again at the next start. A failure leaves the work pending.
+the resulting answers. The upgrade keeps answer revisions, links to evidence,
+comments, send history and decisions intact. It handles each record separately.
+A failed record stays unchanged. The next start retries unfinished work.
 An unavailable app leaves the original answer readable. Installing that app
 later does not retry those answers.
 
@@ -44,8 +45,11 @@ For each future version, repeat the post marker and call
 `convert(env, rescan=True)` from the end step after all apps are available.
 This catches older answers written during a files-only rollback. Once the marker
 says done, a restart at the same version does no writes. Answers entered under
-old files after that point wait for the next upgrade scan. The revision marks
-protect new answers and drafts from being converted again.
+old files after that point wait for the next upgrade scan. The saved value identifies
+current answers and suggestions even if someone adds a note or file. A page
+showing old table headings must be refreshed before the user can save it.
+
+**Release note** After a rollback to the released files, converted shift breaks read as 0 until the next upgrade.
 
 Check the live shift example on the isolated copy. A missing break means zero
 minutes. A blank break still needs an answer. Verify the live answers, three

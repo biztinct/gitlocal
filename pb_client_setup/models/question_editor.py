@@ -1,7 +1,7 @@
 from odoo import models
 from odoo.exceptions import UserError
 
-from ..released import earlier_text, labels
+from ..released import earlier_text, labels, value_key
 
 
 # Stored values are stable. Labels come from the same translation system as the questions.
@@ -50,6 +50,11 @@ class QuestionEditor(models.Model):
         hint = self.answer_hint or self.env._('Your answer')
         return [{'key': str(i), 'label': part.strip()[:1].upper() + part.strip()[1:], 'type': 'text'}
                 for i, part in enumerate(hint.splitlines()) if part.strip()]
+
+    def _column_signature(self):
+        if not self or self.shape not in ('list', 'rules', 'path') or self._pack():
+            return ''
+        return value_key([col['label'] for col in self._columns()])[:16]
 
     def _clean_answer(self, value):
         pack = self._pack()
@@ -167,7 +172,10 @@ class QuestionEditor(models.Model):
     def _current_summary(self, value):
         if self.shape == 'choice':
             choice = next((c['label'] for c in self._choices() if c['key'] == value.get('choice')), '')
-            return value.get('words', '') if value.get('choice') == 'other' else choice
+            words = value.get('words')
+            if value.get('choice') == 'other':
+                return words or ''
+            return ' · '.join(filter(None, (choice, words)))
         if self.shape == 'words':
             return value.get('statement') or value.get('words', '')
         columns = self._columns()

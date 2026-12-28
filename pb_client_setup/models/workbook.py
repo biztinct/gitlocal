@@ -13,6 +13,7 @@ from openpyxl.worksheet.datavalidation import DataValidation
 from odoo import api, fields, models, tools
 from odoo.exceptions import UserError
 
+from ..released import value_key
 from .question_editor import APPROVERS, LATE
 
 
@@ -297,6 +298,6 @@ class Excel(models.Model):
                 continue
             if not prior:
                 answers.create(dict(plan_id=plan.id, question_id=q.id, answered_by=self.env.uid,
-                                    state='answered', value=value, revision=1, format_revision=1, sheet_revision=1))
+                                    state='answered', value=value, revision=1, current_value_key=value_key(value), sheet_revision=1))
             result['matched'] += 1
         return result

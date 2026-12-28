@@ -1,9 +1,9 @@
-"""Convert old answer formats once per revision, after all apps have loaded."""
+"""Convert old answer formats without changing the revision, after all apps have loaded."""
 import logging
 
 from odoo.exceptions import UserError
 
-from ..released import labels, numbered
+from ..released import labels, numbered, value_key
 
 _logger = logging.getLogger(__name__)
 STAMP = 'pb_client_setup.released_answers_10'
@@ -46,7 +46,7 @@ def _convert(pack, raw):
         return None
     # Their old shape identifies a save without a snapshot. Keep the
     # accompanying free text even when the selected choice is understood.
-    if pack.name in ('claim_payment', 'claim_over_limit') and 'choice' in raw:
+    if 'choice' in raw and (raw.get('words') or pack.name in ('claim_payment', 'claim_over_limit')):
         return raw
     return value
 
@@ -71,11 +71,16 @@ def _released(question, raw):
 
 def _answer(answer, settled, live):
     raw = answer.value or {}
-    if not raw or (answer.format_revision == answer.revision and (answer.revision or answer.released_value)):
+    if raw and answer.current_value_key == value_key(raw):
         return
     original = answer.question_id.with_context(active_test=True).with_company(answer.plan_id.company_id)
     if not _released(original, raw):
+        # Old files do not know about the marker, even when clearing an answer.
+        if answer.released_current:
+            answer.write(dict(released_current=False, released_value=False, released_question_id=False))
         return
+    if answer.released_value == raw and not answer.current_value_key:
+        return  # Already handled, including an app that was unavailable.
     question = original if live or settled else _destination(original)
     pack = question._pack()
     history = question.retired_into or question.hidden_from_client
@@ -96,22 +101,10 @@ def _answer(answer, settled, live):
     changed = pack or changed_columns(original, raw) or raw.get('choice') == 'split'
     if changed and not history and not live and not settled and answer.state == 'answered':
         changes['state'] = 'talk' if answer.file_ids or answer.clarification else 'open'
-    # Invalidate a tab opened before the change, including sparse tables
-    # whose cell numbers are still valid but now mean something else.
-    revision = answer.revision
-    if changes or (changed and not history and value is None):
-        revision += 1
-        changes['revision'] = revision
-        for field in ('clarification_revision', 'sheet_revision'):
-            if answer[field] and answer[field] == answer.revision:
-                changes[field] = revision
-        answer.env['pb.cs.requirement'].search([
-            ('answer_id', '=', answer.id), ('revision', '=', answer.revision)]).write({'revision': revision})
-        answer.env['pb.cs.line'].search([
-            ('accepted_id', '=', answer.id), ('accepted_revision', '=', answer.revision)]).write(
-                {'accepted_revision': revision})
+    # Evidence, signed checks, comments and decisions refer to the original
+    # revision. Changing the representation is not a new client submission.
     changes.update(released_value=raw, released_current=bool(value is None and (changed or history)),
-                   format_revision=revision, released_revision=revision)
+                   current_value_key=False)
     answer.write(changes)
 
 
@@ -120,7 +113,7 @@ def _suggestion(line):
         return
     original = line.target_id.with_context(active_test=True).with_company(line.plan_id.company_id)
     raw = line.proposal or {}
-    if line.format_revision and line.format_revision == line.revision:
+    if raw and (line.current_proposal_key == value_key(raw) or line.released_proposal == raw):
         return
     if not (original.hidden_from_client or original.retired_into or _released(original, raw)):
         return
@@ -139,36 +132,52 @@ def _suggestion(line):
     if value is None:
         line.write(dict(dropped=True, released_history=True, revision=line.revision + 1))
     else:
-        revision = line.revision + 1
-        line.write(dict(target_id=question.id, proposal=value, revision=revision, format_revision=revision,
+        line.write(dict(target_id=question.id, proposal=value, current_proposal_key=False,
                         released_proposal=raw, released_target_id=original.id))
 
 
-def _scan(env):
-    answers = env['pb.cs.answer'].with_context(active_test=False).search([('value', '!=', False)])
+def _attempt(env, failures, kind, record, operation, *args):
+    try:
+        with env.cr.savepoint():
+            return operation(record, *args)
+    except Exception as exc:
+        failures.append(record.id)
+        _logger.error("Client set-up could not convert %s %s (%s). It will retry on startup.",
+                      kind, record.id, type(exc).__name__)
+
+
+def _scan(env, failures):
+    answers = env['pb.cs.answer'].with_context(active_test=False).search([
+        '|', ('value', '!=', False), ('released_current', '=', True)])
     decisions = env['pb.cs.requirement'].search([
         ('answer_id', 'in', answers.ids), ('decision', 'in', ['accepted', 'updated', 'rejected', 'pending'])])
     keep = {(row.answer_id.id, row.revision) for row in decisions}
     live = env['pb.cs.plan']._is_live()
     for answer in answers:
-        _answer(answer, (answer.id, answer.revision) in keep, live)
+        _attempt(env, failures, 'answer', answer, _answer, (answer.id, answer.revision) in keep, live)
     for line in env['pb.cs.line'].search([
             ('target_id', '!=', False), ('accepted_id', '=', False),
             ('confirmed', '=', False), ('dropped', '=', False)]):
-        _suggestion(line)
+        _attempt(env, failures, 'suggestion', line, _suggestion)
 
 
 def convert(env, *, rescan=False):
     params = env['ir.config_parameter'].sudo()
     if not rescan and params.get_param(STAMP) != 'needed':
         return
-    with env.cr.savepoint():
-        verified = _signed_comparisons(env)
-    with env.cr.savepoint():
-        _scan(env)
-    with env.cr.savepoint():
-        _stamp_comparisons(env, verified)
-        params.set_param(STAMP, 'done')
+    failures = []
+    try:
+        with env.cr.savepoint():
+            verified = _signed_comparisons(env, failures)
+            _scan(env, failures)
+            for check, canonical in verified:
+                _attempt(env, failures, 'approval comparison', check, _stamp_comparison, canonical)
+            if not failures:
+                env.cr.execute("DROP TABLE IF EXISTS pb_cs_upgrade_1719_scope")
+            params.set_param(STAMP, 'needed' if failures else 'done')
+    except Exception as exc:
+        _logger.error("Client set-up could not finish the answer upgrade (%s). It will retry on startup.",
+                      type(exc).__name__)
 
 
 def recover(env):
@@ -185,7 +194,7 @@ def recover(env):
                       type(exc).__name__)
 
 
-def _signed_comparisons(database):
+def _signed_comparisons(database, failures):
     cr = database.cr
     verified = []
     cr.execute("SELECT to_regclass('pb_cs_upgrade_1719_scope')")
@@ -205,32 +214,24 @@ def _signed_comparisons(database):
             seen.add(plan.id)
             if not check.signed_at or check.comparison_snapshot:
                 continue
-            enabled = set(plan.area_ids.filtered('enabled').area_id.ids)
-            omitted = set(plan.omitted_ids.ids)
-            scope = sorted(ident for ident, process, applies in catalogue if ident not in omitted
-                           and (not process or (process in available and (not applies or applies in enabled))))
-            try:
-                with cr.savepoint():
-                    canonical = _verify(check, area, scope)
-            except (AttributeError, KeyError, TypeError, ValueError, IndexError, ArithmeticError):
-                _logger.warning("Skipped an unreadable past approval comparison (check %s).", check.id)
-                continue
+            canonical = _attempt(database, failures, 'signed comparison', check, _verify, area, catalogue, available)
             if canonical is not None:
                 verified.append((check, canonical))
     return verified
 
 
-def _verify(check, area, scope):
+def _verify(check, area, catalogue, available):
     from .checks import check_digest
+    enabled = set(check.plan_id.area_ids.filtered('enabled').area_id.ids)
+    omitted = set(check.plan_id.omitted_ids.ids)
+    scope = sorted(ident for ident, process, applies in catalogue if ident not in omitted
+                   and (not process or (process in available and (not applies or applies in enabled))))
     plan = check.plan_id.with_company(check.plan_id.company_id)
     source = plan._past_file('approvals')
     if not source.mapping:
         return
     _questions, saved, state = plan._check_inputs(area, scope=scope)
-    try:
-        past = plan.with_context(lang=source.mapping)._past_results('approvals', saved, source.cells)
-    except UserError:
-        return
+    past = plan.with_context(lang=source.mapping)._past_results('approvals', saved, source.cells)
     canonical = [past['rows'], past['total'], past['sample']]
     state.extend([source.id, source.mapping])
     if check_digest(state, canonical) != check.snapshot:
@@ -245,12 +246,10 @@ def _verify(check, area, scope):
     return canonical
 
 
-def _stamp_comparisons(env, verified):
+def _stamp_comparison(check, canonical):
     from .checks import comparison_digest
-    for check, canonical in verified:
-        plan = check.plan_id.with_company(check.plan_id.company_id)
-        source = plan._past_file('approvals')
-        _questions, _saved, visible = plan._check_inputs(env.ref('pb_client_setup.area_approvals'))
-        visible.extend([source.id, source.mapping])
-        check.comparison_snapshot = comparison_digest(visible, canonical)
-    env.cr.execute("DROP TABLE IF EXISTS pb_cs_upgrade_1719_scope")
+    plan = check.plan_id.with_company(check.plan_id.company_id)
+    source = plan._past_file('approvals')
+    _questions, _saved, visible = plan._check_inputs(plan.env.ref('pb_client_setup.area_approvals'))
+    visible.extend([source.id, source.mapping])
+    check.comparison_snapshot = comparison_digest(visible, canonical)

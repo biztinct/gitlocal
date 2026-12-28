@@ -1237,6 +1237,7 @@ export function timeControl(target, step, initial, labels, markControl) {
             const data = new FormData();
             data.set("action", action);
             data.set("value", JSON.stringify(snapshot));
+            data.set("column_signature", page.dataset.columnSignature || "");
             const result = await request("/client-setup/answers/save", data, () => save(action));
             if (result && changed === version) dirty = false;
             saving(dirty);
