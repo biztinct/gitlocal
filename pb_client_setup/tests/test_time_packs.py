@@ -476,15 +476,28 @@ class TestTimePacks(TimePackCase, TransactionCase):
         pack = self.pack('py_12')
         answer = self.plan.env['pb.cs.answer'].create(dict(plan_id=self.plan.id, question_id=pack.question.id,
             state='answered', revision=1, value=dict(pb_review_change_pct=20)))
-        self.plan.env['pb.cs.requirement'].create(dict(answer_id=answer.id, revision=1,
+        # Seed the previous decision through the administrator's scoped plan.
+        decisions = self.service._review_plan(changing=True).env['pb.cs.requirement']
+        decisions.create(dict(answer_id=answer.id, revision=1,
             decision='accepted', reviewed=dict(pb_review_change_pct=10), accepted_correction=dict(pb_review_change_pct=10)))
-        review = self.service.with_user(user).with_context(allowed_company_ids=self.company.ids).review_settings()
+        reviewer = self.service.with_user(user).with_context(allowed_company_ids=self.company.ids)
+        with patch.object(type(decisions), 'create', side_effect=AssertionError('Review created a decision')), \
+                patch.object(type(decisions), 'write', side_effect=AssertionError('Review changed a decision')):
+            review = reviewer.review_settings()
         row = next(row for row in review['rows'] if row['id'] == answer.id)
         self.assertTrue(row['read_only'] and row['blocked'])
         self.assertIn('20', row['client_text'])
         self.assertNotIn('10', row['client_text'])
         self.assertIn('10', row['correction'])
         self.assertFalse(row.get('current_lines'))
+
+        # A later answer edit may copy the correction without granting
+        # the editor permission to create decisions or accepting it again.
+        answer._write_revision(dict(revision=2, clarification='Please check.', clarification_revision=2))
+        copy = answer._current_requirement()
+        self.assertEqual(copy.accepted_correction, dict(pb_review_change_pct=10))
+        self.assertFalse(copy.decision)
+        self.assertEqual(copy.create_uid, self.service.env.user)
 
     def test_analyst_can_read_all_time_answers_without_settings_rights(self):
         user = self.env['res.users'].with_context(no_reset_password=True).create({

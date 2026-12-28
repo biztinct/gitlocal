@@ -143,6 +143,9 @@ class SetupAnswer(models.Model):
                         and previous.revision == self.revision
                         and self._same_value(changes.get('value', self.value)))
         self.write(changes)
+        # Only the system may create these copies. Keep the caller's identity
+        # and check the answer write with its original permissions first.
+        decisions = decisions.sudo()
         if keep_refusal:
             decisions.create(dict(answer_id=self.id, revision=self.revision, decision='rejected',
                                   request_ref=previous.request_ref))

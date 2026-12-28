@@ -210,6 +210,7 @@ and say what replaced it.
 | CS203 | 2026-12-29 | Client set-up 19.0.17.14.0. | Use current corrections in calendar dates, examples and related checks. Show a refused role request after a note or file when the request still matches. |
 | CS204 | 2026-12-29 | Client set-up 19.0.17.15.0. | Changed drafts supply their own roles. Keep refusals when returning to the same role. Defer cleanup during a concurrent save and finish it on review. |
 | CS205 | 2026-12-29 | Client set-up 19.0.17.16.0. | Keep corrections for identical stored answers. New notes and files reopen refused roles. Delayed cleanup respects later edits. |
+| CS206 | 2026-12-29 | Client set-up 19.0.17.17.0. | Keep analyst reviews read-only. Copy corrections after an authorised edit. Check new wording before recording a matching closing day. |
 
 ### CS114 — Approval amounts checked against their producers, 24 December 2026
 

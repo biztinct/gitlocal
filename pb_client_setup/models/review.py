@@ -409,8 +409,10 @@ class Review(models.Model):
             return [], []
         disconnected, _history = self._unavailable_approval_answers(plan)
         questions = plan._question_scope(plan.main_contact_id) | disconnected.question_id
-        rows, skipped = self._form_lines(plan, questions, include_undo=True,
-                                         finish_refusals=record_matches and self.env.user.has_group('base.group_system'))
+        # The scoped plan has elevated access. Check the actual reviewer
+        # before allowing any bookkeeping, including delayed refusal cleanup.
+        can_record = record_matches and self.env.user.has_group('base.group_system') and not plan._is_live()
+        rows, skipped = self._form_lines(plan, questions, include_undo=True, finish_refusals=can_record)
         known = plan._known_values()
         for index, (row, answer, requirement, adapter) in enumerate(rows):
             if isinstance(adapter, Pack) and row['kind'] not in ('ask', 'rejected', 'manual'):
@@ -444,16 +446,14 @@ class Review(models.Model):
                     if isinstance(adapter, LocalAnswer):
                         row['read_only'] = True
                     row.update(issue=row['blocked'], save_failed=False)
-                    if (record_matches and not row.get('read_only') and requirement.save_failed
-                            and self.env.user.has_group('base.group_system') and not plan._is_live()):
+                    if can_record and not row.get('read_only') and requirement.save_failed:
                         plan._lock_for_change()
                         self._save_review(answer, requirement, {'problem': False})
                 # A setting can start matching after confirmation, for example
                 # when the administrator finishes a missing pay scheme.
-                if (record_matches and row['already'] and not row['blocked'] and not row.get('can_rematch')
+                if (can_record and row['already'] and not row['blocked'] and not row.get('can_rematch')
                         and (requirement.decision or not (answer._review_words() or requirement.accepted_correction or row.get('earlier_correction')))
-                        and requirement.decision in (False, 'accepted')
-                        and self.env.user.has_group('base.group_system') and not plan._is_live()):
+                        and requirement.decision in (False, 'accepted')):
                     plan._lock_for_change()
                     requirement = self._record_match(answer, requirement, adapter, row['value'])
                     rows[index] = (row, answer, requirement, adapter)

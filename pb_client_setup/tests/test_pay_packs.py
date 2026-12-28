@@ -831,6 +831,13 @@ class TestPayPacks(TimePackCase, TransactionCase):
         def reviewed():
             return next(row for row in self.service.review_settings()['rows'] if row['id'] == answer.id)
 
+        # Even when day 19 matches, the new words need an explicit review.
+        pending = reviewed()
+        self.assertEqual(pending['kind'], 'draft')
+        self.assertEqual(pending['words'], 'Close on day 19.')
+        self.assertTrue(pending['comment_pending'])
+        self.assertFalse(pending['already'])
+        self.assertTrue(self.change(answer)['matched_at_review'])
         self.assertTrue(reviewed()['already'])
         self.assertTrue(self.service.env[pack.model].bp_calendar_save(
             blueprint.config_id.id, dict(cutoff_day=18))['ok'])
