@@ -153,7 +153,9 @@ class TestPhonePolishSource(BaseCase):
                                           ('id_ID', 'Selesai', 'Dibatalkan')):
                 po = polib.pofile(str(ROOT / 'pb_me_portal/i18n' / (lang + '.po')))
                 request.env._.side_effect = lambda source: po.find(source).msgstr
-                portal.PbMePortal.portal_my_payslips(controller)
+                # The route wrapper turns the return value into a Response; call the page method itself.
+                page = portal.PbMePortal.portal_my_payslips
+                getattr(page, '__wrapped__', page)(controller)
                 cards = request.render.call_args.args[1]['cards']
                 self.assertEqual({c['state']: c['state_label'] for c in cards},
                                  {'done': done, 'cancel': cancelled})
