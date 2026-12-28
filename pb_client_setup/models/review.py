@@ -96,7 +96,10 @@ class Review(models.Model):
             'WS-16': self.env._('What PayAI can do'), 'WS-19': self.env._('Staff roles'),
             'CO-01': self.env._('Registered name'), 'CO-02': self.env._('Registered address'),
             'CO-03': self.env._('Contact details'), 'CO-04': self.env._('Company logo'),
-            'CO-05': self.env._('Branding'), 'WF-01': self.env._('Shifts'),
+            'CO-05': self.env._('Branding'), 'CO-09': self.env._('Who sees what'),
+            'PE-03': self.env._('Jobs and levels'), 'PE-04': self.env._('Cost centres'),
+            'PE-15': self.env._('First-day note'),
+            'WF-01': self.env._('Shifts'),
             'WF-02': self.env._('Working weeks'), 'WF-04': self.env._('Who works what'),
             'WF-05': self.env._('Holidays'), 'WF-07': self.env._('Late rules'),
             'WF-12': self.env._('Overtime limits'), 'WF-13': self.env._('Overtime rules'),
@@ -185,6 +188,55 @@ class Review(models.Model):
                     context=context, direct=direct)
 
     @api.model
+    def _company_link(self, question):
+        key = question.bank_key
+        actions = {
+            'CO-07': 'pb_group.action_pb_group', 'CO-09': 'pb_group.action_pb_group',
+            'CO-08': 'pb_group.action_pb_exchange_rates', 'CO-10': 'pb_group.action_pb_grouping_studio',
+            'PE-01': 'pb_updates.action_pb_updates_desk', 'PE-02': 'base.action_res_company_form',
+            'PE-03': 'pb_org_structure.action_pb_org_jobs', 'PE-04': 'pb_org_structure.action_pb_org_jobs',
+            'PE-05': 'pb_orgchart.action_pb_orgchart', 'PE-06': 'pb_updates.action_pb_updates_desk',
+            'PE-07': 'pb_form_studio.action_pb_form_library', 'PE-09': 'pb_form_studio.action_pb_form_library',
+            'PE-08': 'pb_form_studio_portal.action_page_builder', 'PE-10': 'pb_employee_vault.action_document_category',
+            'PE-11': 'pb_doc_studio.action_pb_doc_studio', 'PE-12': 'pb_doc_studio.action_pb_doc_studio',
+            'PE-13': 'pb_lifecycle.action_journey_template', 'PE-14': 'pb_lifecycle.action_journey_template',
+            'PE-16': 'pb_assets.action_pb_asset_category', 'PE-17': 'pb_contracts.action_pb_contracts',
+            'PE-18': 'pb_contract_rules.action_pb_contract_rule', 'PE-19': 'pb_probation.action_pb_probation_policy',
+            'PE-20': 'pb_probation.action_pb_probation_policy', 'PE-21': 'pb_offboarding.action_pb_notice_policy',
+            'PE-22': 'pb_comp_ben.action_pb_benefit_plan', 'PE-23': 'pb_zoho_bridge.action_zoho_event_rule',
+            'PE-24': 'pb_org_structure.action_pb_org_jobs', 'PE-25': 'pb_workseg.action_pb_assignments',
+            'PE-26': 'pb_training.action_pb_training_board', 'NS-03': 'pb_workforce_setup.action_setup_studio',
+            'NS-02': 'base.action_res_company_form',
+        }
+        action = actions.get(key)
+        target = self.env.ref(action, False) if action else False
+        if not target:
+            return dict(action=False, label=self.env._('Note for your team'), context={})
+        model = target.sudo().res_model if target._name == 'ir.actions.act_window' else None
+        allowed = self.env.user.has_group('base.group_system')
+        if allowed and model:
+            allowed = model in self.env and self.env['ir.model.access'].check(model, 'read', raise_exception=False)
+        if allowed:
+            try:
+                if key in ('PE-07', 'PE-09'):
+                    allowed = 'pb.form.studio' in self.env and self.env['pb.form.studio']._pbfs_is_admin()
+                elif key in ('PE-11', 'PE-12'):
+                    allowed = 'pb.letter.template' in self.env and self.env['pb.letter.template'].has_access('write')
+                elif key in ('PE-01', 'PE-06'):
+                    allowed = 'pb.updates.desk' in self.env and self.env['pb.updates.desk']._can_write()
+                elif key == 'PE-25':
+                    allowed = 'pb.assignments' in self.env and self.env['pb.assignments']._can_read()
+            except AccessError:
+                allowed = False
+        if not allowed:
+            return dict(action=False, label=self.env._('Ask someone who can change this setting to check it.'), context={})
+        context = {'NS-03': {'pb_wfs_step': 'holidays'}, 'PE-24': {'pb_focus': 'pause'}}.get(key, {})
+        labels = {'PE-02': self.env._('Companies › Employee location defaults'),
+                  'PE-24': self.env._('Job structure › Hiring pause'),
+                  'NS-03': self.env._('Workforce setup › Holidays')}
+        return dict(action=action, label=labels.get(key) or target.sudo().name, context=context)
+
+    @api.model
     def _manual_link(self, q):
         key = q.bank_key or ''
         action, label, context = 'pb_settings.action_pb_settings_hub', self.env._('Settings'), {}
@@ -224,8 +276,8 @@ class Review(models.Model):
             action, label = 'pb_attendance_flow.action_pb_attendance_rule', self.env._('Attendance Rules')
         elif key.startswith('AT-') or key in ('WF-13', 'WF-14', 'WF-16', 'WF-17', 'WF-18', 'WF-19'):
             label, context = self.env._('Settings › Overtime rules'), {'pb_lens': 'work_overtime'}
-        elif key.startswith('PE-'):
-            action, label = 'pb_org_structure.action_pb_org_jobs', self.env._('People and jobs')
+        elif key.startswith(('PE-', 'CO-')) or key in ('NS-02', 'NS-03'):
+            return self._company_link(q)
         elif key.startswith(('HI-', 'EX-', 'TA-', 'LE-')):
             label = q.area_id.name
             context = {'pb_lens': {'HI': 'hiring', 'EX': 'expenses', 'TA': 'reviews', 'LE': 'learning'}[key[:2]]}
@@ -397,7 +449,7 @@ class Review(models.Model):
             blocked = self.env._('Ask the client to confirm this answer first.')
         elif not saved and not info['already'] and not blocked and self.env.user.has_group('base.group_system'):
             blocked = pack.save_access(company, payload)
-            if blocked and (isinstance(pack, PayTable) or pack.name == 'other_name_account'):
+            if blocked and (isinstance(pack, PayTable) or pack.name in ('other_name_account', 'site_brand')):
                 row['read_only'] = True
 
         def display(lines):
@@ -919,10 +971,9 @@ class Review(models.Model):
                     payload['start'] = (value or {}).get('start')
                 if payload.get('choice') == 'other':
                     raise UserError(self.env._('Choose an available setting before accepting the draft.'))
-                if answer.question_id.bank_key != 'CO-04':
-                    issues = adapter.validate(payload)
-                    if issues:
-                        raise UserError(issues[0])
+                issues = adapter.validate(payload)
+                if issues:
+                    raise UserError(issues[0])
                 changes = {'decision': 'accepted', 'reviewed': payload, 'problem': False}
             else:
                 break
@@ -949,6 +1000,8 @@ class Review(models.Model):
             # savepoint. The record cache reset does not clear this registry cache.
             if getattr(adapter, 'name', None) in ('self_service_time', 'pay_change_alert'):
                 self.env.registry.clear_cache('stable')
+            elif getattr(adapter, 'name', None) == 'people_scope':
+                self.env.registry.clear_cache()
             raise
 
     @api.model
@@ -959,10 +1012,6 @@ class Review(models.Model):
                     self._apply_pack(answer, requirement, adapter)
                     return
                 payload = requirement.reviewed or answer.value or {}
-                if answer.question_id.bank_key == 'CO-04':
-                    if len(answer.file_ids) != 1:
-                        raise UserError(self.env._('Choose one logo file.'))
-                    payload = {'logo': answer.file_ids.attachment_id.datas}
                 problems = adapter.validate(payload)
                 if problems:
                     raise UserError(problems[0])
@@ -1074,8 +1123,11 @@ class Review(models.Model):
                 'sentence': message, 'author_id': self.env.uid,
                 'answered_on': fields.Date.today(), 'requirement_id': requirement.id,
                 'reader_group_id': self.env.ref('base.group_system').id})
+            history = {'kept_months': protected} if protected else False
+            if pack.name in ('job_levels', 'cost_centres') and restored:
+                history = {'archived': restored}
             requirement.write(dict(decision=False, fingerprint=False, reviewed=False, records=False,
-                                   before={'kept_months': protected} if protected else False, save_failed=False,
+                                   before=history, save_failed=False,
                                    problem=False if protected else 'This change was undone.'))
 
     @api.model

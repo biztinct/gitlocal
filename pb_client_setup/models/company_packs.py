@@ -1,0 +1,331 @@
+"""Company answers. Keep the service's inputs separate from the client's draft."""
+import re
+
+from odoo import _
+from odoo.exceptions import UserError
+from odoo.addons.pb_settings.models.pb_company_profile import _MAX_TEXT, _MAX_URL, _MAX_LOGO_B64
+from odoo.addons.pb_settings.models.native_sections import _HEX
+
+from .packs import _integer, _keys, _step
+from .roster_packs import _revision
+from .time_packs import CompanyValues, _box_error
+
+
+def checked_text(value, label, limit, required=True):
+    if (not isinstance(value, str) or '\x00' in value or (required and not value.strip())
+            or re.search(r'\[[^\]]+\]', value) or len(value) > limit):
+        raise UserError(_('Enter %(label)s in full, up to %(limit)s characters.', label=label, limit=limit))
+    return value.strip()
+
+
+class LocalAnswer:
+    def service(self, company):
+        return self.env[self.model].with_context(
+            allowed_company_ids=company.ids, active_test=True, tracking_disable=True,
+            mail_create_nosubscribe=True, mail_notrack=True)
+
+    def read_parts(self, raw, quote, existing=None):
+        return {}
+
+    def supported(self, raw, quote):
+        return False
+
+    def review_access(self, company):
+        if self.model not in self.env:
+            return self.blocked(company)
+        if not self.can_open(company):
+            return _('Ask an administrator for this company to check this answer.')
+        return False
+
+    def can_open(self, company, payload=None):
+        return (company == self.env.company and self.model in self.env
+                and self.env.user.has_group('base.group_system'))
+
+    def save_access(self, company, payload, undo=False):
+        return self.review_access(company)
+
+    def saved_payload(self, company, value, reviewed):
+        return reviewed or self.from_answer(value)
+
+    def compare(self, company, payload):
+        result = super().compare(company, payload)
+        result['revision_key'] = _revision(self.hidden(company, payload))
+        return result
+
+    def invalid_review(self, company, value):
+        if not self.previous_text(value):
+            try:
+                self.clean(value)
+            except UserError as exc:
+                return dict(reason=str(exc), link=self.link())
+        return False
+
+
+class LocalValues(LocalAnswer, CompanyValues):
+    def _answered(self, key, payload):
+        try:
+            self._field(key, payload.get(key), payload)
+            return True
+        except UserError:
+            return False
+
+    def clean(self, payload):
+        _keys(payload, self.fields)
+        result = {}
+        for key in self.fields:
+            try:
+                result[key] = self._field(key, payload.get(key), payload)
+            except UserError as exc:
+                raise _box_error(key, exc) from None
+        return result
+
+    def current(self, company, payload=None):
+        if self.model not in self.env:
+            return None
+        return self._read(self.service(company))
+
+    def lines(self, payload, company):
+        lines = []
+        specs = self.choices(company, payload.get('country_id')) if self.key == 'CO-02' else self.choices(company)
+        for key, spec in specs.items():
+            if key in payload:
+                value = payload[key]
+                text = spec.get('choices', {}).get(value) if spec['type'] == 'one' else value
+                if key == 'logo_use' and value == 'keep':
+                    text = _('Keep the current logo')
+                lines.append((spec['label'], text or _('Not set yet')))
+        return lines
+
+    def _save(self, payload):
+        if self.current(self.env.company, payload) == payload:
+            return self.env.company.ids
+        return super()._save(payload)
+
+    def restore(self, company, before, saved, records, hidden):
+        # Empty fields in an earlier setting need not be valid new answers.
+        self._check_confirmations(before)
+        self._write(self.service(company), before)
+
+
+class CompanyDetails(LocalValues):
+    name = 'company_details'
+    model = 'pb.company.profile'
+    action = 'pb_settings.action_pb_company_profile'
+    ref = 'company'
+
+    @property
+    def label(self):
+        return _('Settings › Your company')
+
+    @property
+    def fields(self):
+        return {'CO-01': ('name', 'vat', 'company_registry'),
+                'CO-02': ('street', 'street2', 'city', 'zip', 'country_id', 'state_id'),
+                'CO-03': ('phone', 'email', 'website'), 'CO-04': ('logo_use',)}[self.key]
+
+    def can_open(self, company, payload=None):
+        return super().can_open(company) and self.env.user.company_id == company
+
+    def review_access(self, company):
+        if self.env.user.company_id != company:
+            return _('Ask an administrator whose main company is this one to update its details.')
+        return super().review_access(company)
+
+    def blocked(self, company, payload=None):
+        reason = super().blocked(company, payload)
+        if reason:
+            return reason
+        if self.env.user.company_id != company:
+            return _('Ask an administrator whose main company is this one to update its details.')
+        if self.key == 'CO-04' and len(self._logo(company)) > _MAX_LOGO_B64:
+            return _('Change the logo in Settings › Your company.')
+        return False
+
+    def _labels(self, company):
+        return dict(name=_('Legal company name'), vat=company.country_id.vat_label or _('Tax number'),
+                    company_registry=_('Registration number'), street=_('Street address'),
+                    street2=_('Second address line'), city=_('City'), zip=_('Postcode'),
+                    country_id=_('Country'), state_id=_('State or province'), phone=_('Phone'),
+                    email=_('Work email'), website=_('Website'), logo_use=_('Company logo'))
+
+    def choices(self, company, country_id=None):
+        labels = self._labels(company)
+        result = {}
+        for key in self.fields:
+            if key in ('country_id', 'state_id'):
+                if key == 'country_id':
+                    records = self.env['res.country'].search([], order='name')
+                else:
+                    records = self.env['res.country.state'].search([
+                        ('country_id', '=', country_id or company.country_id.id)], order='name')
+                result[key] = dict(label=labels[key], type='one', choices={r.id: r.name for r in records})
+            elif key == 'logo_use':
+                options = {'none': _('No logo')}
+                if company.logo:
+                    options['keep'] = _('Keep the current logo')
+                result[key] = dict(label=labels[key], type='one', choices=options)
+            else:
+                result[key] = dict(label=labels[key], type='text', max=_MAX_URL if key == 'website' else _MAX_TEXT)
+        return result
+
+    def steps(self, payload):
+        if self.key != 'CO-02':
+            return super().steps(payload)
+        try:
+            country = self._field('country_id', payload.get('country_id'), payload)
+        except UserError:
+            country = None
+        return [_step(key, spec['label'], spec['type'], spec.get('choices', {'max': spec.get('max')}))
+                for key, spec in self.choices(self.env.company, country).items()]
+
+    def _field(self, key, value, payload):
+        company = self.env.company
+        label = self._labels(company)[key]
+        if key == 'logo_use':
+            if isinstance(value, str) and value in self.choices(company)[key]['choices']:
+                return value
+            raise UserError(_('Change the logo in Settings › Your company.'))
+        if key in ('country_id', 'state_id'):
+            if key == 'state_id' and (value is False or value == ''):
+                return False
+            message = _('Choose %(label)s from the list.', label=label)
+            ident = _integer(value, message)
+            record = self.env['res.country' if key == 'country_id' else 'res.country.state'].browse(ident).exists()
+            if not record or (key == 'state_id' and str(record.country_id.id) != str(payload.get('country_id'))):
+                raise UserError(message)
+            return ident
+        text = checked_text(value, label, _MAX_URL if key == 'website' else _MAX_TEXT, key in ('name', 'street'))
+        if key == 'email' and text and not re.fullmatch(r'[^@\s]+@[^@\s]+', text):
+            raise UserError(_('Enter an email address such as office@example.com.'))
+        return text
+
+    def edit(self, payload, changes):
+        result = super().edit(payload, changes)
+        if 'country_id' in changes and str(changes['country_id']) != str(payload.get('country_id')):
+            result['state_id'] = False
+        return result
+
+    def _logo(self, company):
+        raw = company.with_context(bin_size=False).logo or b''
+        return raw.decode('ascii') if isinstance(raw, bytes) else raw
+
+    def hidden(self, company, payload):
+        # Only the server snapshot can supply a picture for undo.
+        return {'previous': self._logo(company)} if self.key == 'CO-04' else {}
+
+    def _read(self, service):
+        company = service.env.company
+        if company != service.env.user.company_id:
+            return None
+        if self.key == 'CO-04':
+            return dict(logo_use='keep' if company.logo else 'none')
+        values = service._values(company)
+        return {key: values[key] for key in self.fields}
+
+    def _write(self, service, value):
+        if self.key == 'CO-04':
+            if value['logo_use'] != 'none':
+                raise UserError(_('Change the logo in Settings › Your company.'))
+            value = {'logo': False}
+        service.save(value)
+
+    def restore(self, company, before, saved, records, hidden):
+        if self.key == 'CO-04':
+            self._check_confirmations(before)
+            self.service(company).save({'logo': hidden['previous']})
+        else:
+            super().restore(company, before, saved, records, hidden)
+
+    def confirmation(self, payload, company):
+        if self.key == 'CO-03':
+            return []
+        ticks = [dict(code='documents', message=_('This appears on documents for everyone in this company.'))]
+        if self.key == 'CO-02' and payload.get('country_id') != company.country_id.id:
+            ticks.append(dict(code='country', message=_('Changing the country can change leave, holidays and other rules.')))
+        return ticks
+
+
+class JoinerNote(LocalValues):
+    name = 'joiner_note'
+    model = 'pb.joining.board'
+    action = 'pb_people_hub.action_pb_people_hub'
+    ref = 'joining'
+    fields = ('place', 'bring')
+
+    @property
+    def label(self):
+        return _('People › Joining › Papers to sign')
+
+    def link(self):
+        return dict(super().link(), context=dict(pb_hub_lens='joining'))
+
+    def can_open(self, company, payload=None):
+        return super().can_open(company) and self.service(company)._can_manage()
+
+    def review_access(self, company):
+        if self.model in self.env and not self.can_open(company):
+            return _('Ask someone in HR to check the first-day note.')
+        return super().review_access(company)
+
+    def choices(self, company):
+        return dict(place=dict(label=_('Where to go'), type='text', max=500),
+                    bring=dict(label=_('What to bring'), type='text', max=500))
+
+    def _field(self, key, value, payload):
+        return checked_text(value, self.choices(self.env.company)[key]['label'], 500, False)
+
+    def _read(self, service):
+        if self.can_open(service.env.company):
+            settings = service.settings()
+            return {key: settings['pb_joining_day_' + key] for key in self.fields}
+        return {key: service.env.company['pb_joining_day_' + key] or '' for key in self.fields}
+
+    def _write(self, service, value):
+        service.settings({'pb_joining_day_' + key: value[key] for key in self.fields})
+
+    def confirmation(self, payload, company):
+        return [dict(code='joiners', message=_('New joiners will read this.'))]
+
+
+class SiteBrand(LocalValues):
+    name = 'site_brand'
+    model = 'res.config.settings'
+    ref = 'branding'
+    fields = ('name', 'colour')
+    parameters = dict(name='biz_debrand_brand_name', colour='biz_debrand_theme_color')
+
+    @property
+    def label(self):
+        return _('Settings › Branding')
+
+    def choices(self, company):
+        return dict(name=dict(label=_('Name on screen'), type='text', max=256),
+                    colour=dict(label=_('Colour'), type='text', max=7))
+
+    def _field(self, key, value, payload):
+        if key == 'colour':
+            if not isinstance(value, str) or not _HEX.fullmatch(value.strip()):
+                raise UserError(_('Type a colour like #5A4BB0.'))
+            return value.strip()
+        return checked_text(value, _('Name on screen'), 256)
+
+    def _read(self, service):
+        if not self.can_open(service.env.company) or not all(
+                key in service._fields for key in self.parameters.values()):
+            return None
+        section = service.pb_read_section('branding')
+        return {key: section.get(param) or '' for key, param in self.parameters.items()}
+
+    def blocked(self, company, payload=None):
+        reason = super().blocked(company, payload)
+        if reason or not all(key in self.env[self.model]._fields for key in self.parameters.values()):
+            return reason or _('This setting is not available. Ask your administrator to set it up first.')
+        return False
+
+    def confirmation(self, payload, company):
+        return [dict(code='site', message=_('This changes the opening screen for every company on this site.'))]
+
+    def save_access(self, company, payload, undo=False):
+        # The current branding service also writes every company icon, website
+        # and the shared bot. There is no safe two-field operation yet.
+        return _('Ask the site administrator to change the name and colour in Settings › Branding.')

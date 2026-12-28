@@ -631,6 +631,371 @@
       ]
     }
   },
+  "q_co_01": {
+    "answer_hint": {
+      "en_US": [
+        "Legal company name\nTax number\nRegistration number"
+      ],
+      "id_ID": [
+        "Nama resmi perusahaan\nNomor pajak\nNomor pendaftaran"
+      ],
+      "vi_VN": [
+        "Tên pháp lý của công ty\nMã số thuế\nSố đăng ký"
+      ]
+    },
+    "detail": {
+      "en_US": [
+        "Use the name and numbers from the company’s registration papers. List each legal company separately if you run more than one.",
+        "Use the registration papers for this company only. The currency stays the same."
+      ],
+      "id_ID": [
+        "Gunakan nama dan nomor dari dokumen pendaftaran perusahaan. Jika ada beberapa perusahaan berbadan hukum, tuliskan satu per satu.",
+        "Gunakan dokumen pendaftaran perusahaan ini saja. Mata uang tetap sama."
+      ],
+      "vi_VN": [
+        "Dùng tên và số trên giấy đăng ký doanh nghiệp. Nếu có nhiều công ty, hãy ghi riêng từng công ty.",
+        "Chỉ dùng giấy đăng ký của công ty này. Đơn vị tiền tệ không thay đổi."
+      ]
+    },
+    "example": {
+      "en_US": [
+        "Our made-up company is Orchid Works Ltd. On its letters, show registration number ORC-104 and tax number TAX-207."
+      ],
+      "id_ID": [
+        "Perusahaan rekaan kami bernama Orchid Works Ltd. Cantumkan nomor pendaftaran ORC-104 dan nomor pajak TAX-207 pada suratnya."
+      ],
+      "vi_VN": [
+        "Tên công ty giả định của chúng tôi là Orchid Works Ltd. Trên thư, ghi số đăng ký ORC-104 và mã số thuế TAX-207."
+      ]
+    },
+    "name": {
+      "en_US": [
+        "What legal name, tax number and registration number should appear on documents?"
+      ],
+      "id_ID": [
+        "Nama resmi, nomor pajak, dan nomor pendaftaran apa yang harus terlihat pada dokumen?"
+      ],
+      "vi_VN": [
+        "Tên pháp lý, mã số thuế và số đăng ký nào cần xuất hiện trên giấy tờ?"
+      ]
+    }
+  },
+  "q_co_02": {
+    "answer_hint": {
+      "en_US": [
+        "Company\nStreet address\nSecond address line\nCity\nState or province\nPostcode\nCountry",
+        "Street address\nSecond address line\nCity\nPostcode\nCountry\nState or province"
+      ],
+      "id_ID": [
+        "Perusahaan\nAlamat jalan\nBaris alamat kedua\nKota\nNegara bagian atau provinsi\nKode pos\nNegara",
+        "Alamat jalan\nBaris alamat kedua\nKota\nKode pos\nNegara\nNegara bagian atau provinsi"
+      ],
+      "vi_VN": [
+        "Công ty\nĐịa chỉ đường phố\nDòng địa chỉ thứ hai\nThành phố\nBang hoặc tỉnh\nMã bưu chính\nQuốc gia",
+        "Địa chỉ đường phố\nDòng địa chỉ thứ hai\nThành phố\nMã bưu chính\nQuốc gia\nBang hoặc tỉnh"
+      ]
+    },
+    "detail": {
+      "en_US": [
+        "Give the full official mailing address, including postcode and country, for each company that appears on documents.",
+        "Enter one official address. Choose the country before the state or province."
+      ],
+      "id_ID": [
+        "Untuk setiap perusahaan yang namanya muncul pada dokumen, tuliskan alamat surat resmi lengkap dengan kode pos dan negara.",
+        "Masukkan satu alamat resmi. Pilih negara sebelum memilih negara bagian atau provinsi."
+      ],
+      "vi_VN": [
+        "Với mỗi công ty xuất hiện trên giấy tờ, ghi đầy đủ địa chỉ thư tín chính thức, gồm mã bưu chính và quốc gia.",
+        "Nhập một địa chỉ chính thức. Chọn quốc gia trước khi chọn bang hoặc tỉnh."
+      ]
+    },
+    "example": {
+      "en_US": [
+        "Use 12 Fern Lane, Example Town, Victoria 3000, Australia, as our registered address. The workshop has a separate street address.",
+        "Our registered address is 12 Fern Lane, Example Town, Victoria 3000, Australia."
+      ],
+      "id_ID": [
+        "Alamat terdaftar kami adalah 12 Fern Lane, Example Town, Victoria 3000, Australia. Bengkel memiliki alamat tersendiri.",
+        "Alamat terdaftar kami adalah 12 Fern Lane, Example Town, Victoria 3000, Australia."
+      ],
+      "vi_VN": [
+        "Địa chỉ đăng ký của chúng tôi là 12 Fern Lane, Example Town, Victoria 3000, Australia. Xưởng có địa chỉ riêng.",
+        "Địa chỉ đăng ký của chúng tôi là 12 Fern Lane, Example Town, Victoria 3000, Úc."
+      ]
+    },
+    "name": {
+      "en_US": [
+        "What is each company's registered address?",
+        "What is this company’s registered address?"
+      ],
+      "id_ID": [
+        "Apa alamat terdaftar setiap perusahaan?",
+        "Apa alamat terdaftar perusahaan ini?"
+      ],
+      "vi_VN": [
+        "Địa chỉ đăng ký của từng công ty là gì?",
+        "Địa chỉ đăng ký của công ty này là gì?"
+      ]
+    }
+  },
+  "q_co_03": {
+    "answer_hint": {
+      "en_US": [
+        "Company\nPhone\nWork email\nWebsite",
+        "Phone\nWork email\nWebsite"
+      ],
+      "id_ID": [
+        "Perusahaan\nTelepon\nSurel kerja\nSitus web",
+        "Telepon\nEmail kantor\nSitus web"
+      ],
+      "vi_VN": [
+        "Công ty\nĐiện thoại\nEmail công việc\nTrang web",
+        "Điện thoại\nEmail công việc\nTrang web"
+      ]
+    },
+    "detail": {
+      "en_US": [
+        "Use contact details a reader can use. Mention any company or document that needs a different contact.",
+        "Give one set of contact details for this company. The address you use to sign in stays the same."
+      ],
+      "id_ID": [
+        "Berikan kontak yang dapat digunakan pembaca. Sebutkan jika suatu perusahaan atau jenis dokumen memerlukan kontak berbeda.",
+        "Berikan satu set kontak untuk perusahaan ini. Alamat untuk masuk tetap sama."
+      ],
+      "vi_VN": [
+        "Ghi thông tin người đọc có thể dùng để liên hệ. Nêu công ty hoặc loại giấy tờ cần thông tin liên hệ khác.",
+        "Nhập một bộ thông tin liên hệ cho công ty này. Địa chỉ đăng nhập không thay đổi."
+      ]
+    },
+    "example": {
+      "en_US": [
+        "Print our main office number, people@orchid.example and orchid.example on employee letters."
+      ],
+      "id_ID": [
+        "Cetak nomor telepon kantor pusat, people@orchid.example, dan orchid.example pada surat untuk pegawai."
+      ],
+      "vi_VN": [
+        "Trên thư gửi nhân viên, in số điện thoại văn phòng chính, people@orchid.example và orchid.example."
+      ]
+    },
+    "name": {
+      "en_US": [
+        "Which phone, email and website should appear under the company name?"
+      ],
+      "id_ID": [
+        "Nomor telepon, surel, dan situs web mana yang ditampilkan di bawah nama perusahaan?"
+      ],
+      "vi_VN": [
+        "Số điện thoại, email và trang web nào cần xuất hiện dưới tên công ty?"
+      ]
+    }
+  },
+  "q_co_04": {
+    "detail": {
+      "en_US": [
+        "Provide the image your team has approved. Tell us which company and which documents each image belongs to.",
+        "Choose whether to keep or remove the logo. To add a picture, open Settings › Your company."
+      ],
+      "id_ID": [
+        "Berikan gambar yang sudah disetujui tim. Sebutkan perusahaan dan dokumen yang menggunakan masing-masing gambar.",
+        "Pilih untuk mempertahankan atau menghapus logo. Untuk menambah gambar, buka Pengaturan › Perusahaan Anda."
+      ],
+      "vi_VN": [
+        "Cung cấp hình ảnh công ty đã duyệt. Cho biết mỗi hình dành cho công ty nào và loại giấy tờ nào.",
+        "Chọn giữ hoặc xóa logo. Để thêm hình, mở Cài đặt › Công ty của bạn."
+      ]
+    },
+    "example": {
+      "en_US": [
+        "Use our wide blue logo on letters and our square logo on payslips.",
+        "Keep the current logo on company letters."
+      ],
+      "id_ID": [
+        "Gunakan logo biru yang lebar pada surat dan logo persegi pada slip gaji.",
+        "Tetap gunakan logo saat ini pada surat perusahaan."
+      ],
+      "vi_VN": [
+        "Dùng biểu trưng màu xanh dạng ngang cho thư và biểu trưng hình vuông cho phiếu lương.",
+        "Giữ logo hiện tại trên thư của công ty."
+      ]
+    },
+    "name": {
+      "en_US": [
+        "Which logo should appear on your documents?",
+        "Should we keep the company logo on documents?"
+      ],
+      "id_ID": [
+        "Logo mana yang perlu ditampilkan pada dokumen?",
+        "Apakah logo perusahaan tetap ditampilkan pada dokumen?"
+      ],
+      "vi_VN": [
+        "Biểu trưng nào cần xuất hiện trên giấy tờ?",
+        "Có giữ logo công ty trên tài liệu không?"
+      ]
+    }
+  },
+  "q_co_05": {
+    "answer_hint": {
+      "en_US": [
+        "Company name on screen\nProduct name on screen\nColour\nWebsite\nLogo or image address",
+        "Name on screen\nColour code"
+      ],
+      "id_ID": [
+        "Nama perusahaan di layar\nNama produk di layar\nWarna\nSitus web\nLogo atau alamat gambar",
+        "Nama di layar\nKode warna"
+      ],
+      "vi_VN": [
+        "Tên công ty trên màn hình\nTên sản phẩm trên màn hình\nMàu sắc\nTrang web\nBiểu trưng hoặc địa chỉ hình ảnh",
+        "Tên trên màn hình\nMã màu"
+      ]
+    },
+    "detail": {
+      "en_US": [
+        "Describe what people should recognise as they open their workspace. Include the display name, colour, logo file and website if you use one.",
+        "Use a colour code that starts with #. Every company on this site shares this opening screen."
+      ],
+      "id_ID": [
+        "Jelaskan apa yang akan dikenali orang saat membuka ruang kerjanya. Sertakan nama tampilan, warna, berkas logo, dan situs web jika ada.",
+        "Gunakan kode warna yang diawali #. Semua perusahaan di situs ini memakai layar pembuka yang sama."
+      ],
+      "vi_VN": [
+        "Mô tả những gì giúp mọi người nhận ra nơi làm việc của mình. Ghi tên hiển thị, màu sắc, tệp biểu trưng và trang web nếu có.",
+        "Dùng mã màu bắt đầu bằng #. Mọi công ty trên trang này dùng chung màn hình mở đầu."
+      ]
+    },
+    "example": {
+      "en_US": [
+        "Show “Orchid Works” in blue with our square flower logo while the app opens.",
+        "Show “Staff portal” and use the colour #5A4BB0."
+      ],
+      "id_ID": [
+        "Saat aplikasi dibuka, tampilkan “Orchid Works” dalam warna biru bersama logo bunga berbentuk persegi.",
+        "Tampilkan “Portal staf” dan gunakan warna #5A4BB0."
+      ],
+      "vi_VN": [
+        "Khi mở ứng dụng, hiển thị “Orchid Works” màu xanh cùng biểu trưng bông hoa hình vuông.",
+        "Hiển thị “Cổng nhân viên” và dùng màu #5A4BB0."
+      ]
+    },
+    "name": {
+      "en_US": [
+        "What name, colour, website and logo should people see when the app opens?",
+        "What name and colour should people see when the app opens?"
+      ],
+      "id_ID": [
+        "Nama, warna, situs web, dan logo apa yang perlu terlihat saat aplikasi dibuka?",
+        "Nama dan warna apa yang tampil saat aplikasi dibuka?"
+      ],
+      "vi_VN": [
+        "Khi mở ứng dụng, mọi người cần thấy tên, màu sắc, trang web và biểu trưng nào?",
+        "Khi mở ứng dụng, mọi người sẽ thấy tên và màu gì?"
+      ]
+    }
+  },
+  "q_co_08": {
+    "answer_hint": {
+      "en_US": [
+        "From currency\nTo currency\nExchange rate\nCompany\nStart date"
+      ],
+      "id_ID": [
+        "Mata uang asal\nMata uang tujuan\nKurs\nPerusahaan\nTanggal mulai"
+      ],
+      "vi_VN": [
+        "Đổi từ đơn vị tiền\nĐổi sang đơn vị tiền\nTỷ giá\nCông ty\nNgày bắt đầu"
+      ]
+    },
+    "detail": {
+      "en_US": [
+        "An exchange rate tells us how much one currency is worth in another. Give the two currencies, the rate, and when it should start."
+      ],
+      "id_ID": [
+        "Kurs menunjukkan nilai satu mata uang dalam mata uang lain. Sebutkan kedua mata uang, kursnya, dan tanggal mulai berlaku."
+      ],
+      "vi_VN": [
+        "Tỷ giá cho biết một đơn vị tiền đổi được bao nhiêu tiền khác. Ghi hai loại tiền, tỷ giá và ngày bắt đầu áp dụng."
+      ]
+    },
+    "example": {
+      "en_US": [
+        "For our example March report, use 1 Australian dollar = 0.90 Singapore dollars from 1 March. Finance approves the April rate separately.",
+        "From 1 March, use 0.90 Singapore dollars for each Australian dollar."
+      ],
+      "id_ID": [
+        "Untuk contoh laporan Maret, gunakan 1 dolar Australia = 0,90 dolar Singapura sejak 1 Maret. Tim keuangan menyetujui kurs April secara terpisah.",
+        "Mulai 1 Maret, gunakan 0,90 dolar Singapura untuk setiap dolar Australia."
+      ],
+      "vi_VN": [
+        "Trong báo cáo tháng 3 giả định, từ ngày 1 tháng 3 dùng tỷ giá 1 đô la Úc bằng 0,90 đô la Singapore. Bộ phận tài chính duyệt riêng tỷ giá tháng 4.",
+        "Từ ngày 1 tháng 3, dùng 0,90 đô la Singapore cho mỗi đô la Úc."
+      ]
+    },
+    "name": {
+      "en_US": [
+        "Which dated exchange rates should we use?"
+      ],
+      "id_ID": [
+        "Kurs apa yang digunakan dan mulai tanggal berapa?"
+      ],
+      "vi_VN": [
+        "Cần dùng tỷ giá nào và bắt đầu từ ngày nào?"
+      ]
+    }
+  },
+  "q_co_09": {
+    "answer_hint": {
+      "en_US": [
+        "Person\nCompanies, countries or divisions they may see",
+        "Full name or work email\nCountry, company or division"
+      ],
+      "id_ID": [
+        "Orang\nPerusahaan, negara, atau divisi yang boleh dilihat",
+        "Nama lengkap atau email kantor\nNegara, perusahaan, atau divisi"
+      ],
+      "vi_VN": [
+        "Người\nCông ty, quốc gia hoặc bộ phận được xem",
+        "Họ tên hoặc email công việc\nQuốc gia, công ty hoặc khối"
+      ]
+    },
+    "detail": {
+      "en_US": [
+        "Say who needs each report and which parts of the business their figures should include.",
+        "Enter a full name or work email. You can limit what someone sees. Choosing Everything keeps their existing access."
+      ],
+      "id_ID": [
+        "Sebutkan siapa yang perlu setiap laporan dan bagian usaha mana yang boleh tercakup dalam angkanya.",
+        "Masukkan nama lengkap atau email kantor. Anda dapat membatasi data yang terlihat. Pilihan Semua mempertahankan akses yang ada."
+      ],
+      "vi_VN": [
+        "Cho biết ai cần từng báo cáo và số liệu cần bao gồm những phần nào của công ty.",
+        "Nhập họ tên hoặc email công việc. Bạn có thể giới hạn số liệu được xem. Chọn Tất cả để giữ quyền hiện có."
+      ]
+    },
+    "example": {
+      "en_US": [
+        "A site manager may see their own site’s staff costs. Group Finance may see totals for all sites.",
+        "A finance manager can see figures for this company only."
+      ],
+      "id_ID": [
+        "Kepala lokasi boleh melihat biaya pegawai di lokasinya sendiri. Tim keuangan grup boleh melihat total semua lokasi.",
+        "Manajer keuangan hanya dapat melihat angka perusahaan ini."
+      ],
+      "vi_VN": [
+        "Quản lý mỗi cơ sở được xem chi phí nhân sự của cơ sở mình. Bộ phận tài chính của nhóm được xem tổng số của mọi cơ sở.",
+        "Trưởng phòng tài chính chỉ xem số liệu của công ty này."
+      ]
+    },
+    "name": {
+      "en_US": [
+        "Who may see figures for each company, country or division?"
+      ],
+      "id_ID": [
+        "Siapa yang boleh melihat angka untuk setiap perusahaan, negara, atau divisi?"
+      ],
+      "vi_VN": [
+        "Ai được xem số liệu của từng công ty, quốc gia hoặc bộ phận?"
+      ]
+    }
+  },
   "q_lv_01": {
     "answer_hint": {
       "en_US": [
@@ -1159,6 +1524,61 @@
       ]
     }
   },
+  "q_ns_03": {
+    "answer_hint": {
+      "en_US": [
+        "Days\nTimes\nHours\nTime zone and holiday calendar",
+        "Days\nTimes\nHours\nTime zone"
+      ],
+      "id_ID": [
+        "Jumlah hari\nWaktu\nJumlah jam\nZona waktu dan kalender libur",
+        "Hari\nWaktu\nJumlah jam\nZona waktu"
+      ],
+      "vi_VN": [
+        "Số ngày\nCác mốc giờ\nSố giờ\nMúi giờ và lịch ngày lễ",
+        "Ngày\nThời gian\nSố giờ\nMúi giờ"
+      ]
+    },
+    "detail": {
+      "en_US": [
+        "Give the normal working days, hours, time zone and holidays for the company. List any groups that use a different calendar.",
+        "Give the usual days, hours and time zone for this company. We ask about holidays separately."
+      ],
+      "id_ID": [
+        "Sebutkan hari kerja, jam, zona waktu, dan hari libur biasa perusahaan. Cantumkan kelompok yang memakai kalender berbeda.",
+        "Berikan hari, jam kerja biasa, dan zona waktu perusahaan ini. Hari libur ditanyakan terpisah."
+      ],
+      "vi_VN": [
+        "Ghi ngày làm, giờ làm, múi giờ và ngày lễ thông thường. Liệt kê các nhóm dùng lịch khác.",
+        "Cho biết ngày, giờ làm việc thông thường và múi giờ của công ty này. Ngày lễ được hỏi riêng."
+      ]
+    },
+    "example": {
+      "en_US": [
+        "Our usual calendar is Monday to Friday, 9 am to 5 pm, in Singapore time. Workshop staff follow a separate shift calendar.",
+        "Our usual hours are Monday to Friday, 9 am to 5 pm, Singapore time."
+      ],
+      "id_ID": [
+        "Kalender biasa kami adalah Senin sampai Jumat, pukul 09.00–17.00 waktu Singapura. Staf bengkel memakai kalender sif tersendiri.",
+        "Jam kerja biasa kami Senin sampai Jumat, pukul 09.00 hingga 17.00 waktu Singapura."
+      ],
+      "vi_VN": [
+        "Lịch thông thường của chúng tôi là thứ Hai đến thứ Sáu, 9 giờ đến 17 giờ theo giờ Singapore. Nhân viên xưởng dùng lịch ca riêng.",
+        "Giờ làm việc thông thường là từ thứ Hai đến thứ Sáu, 9 giờ đến 17 giờ theo giờ Singapore."
+      ]
+    },
+    "name": {
+      "en_US": [
+        "Which working-hours calendar is the usual one for the company?"
+      ],
+      "id_ID": [
+        "Kalender jam kerja mana yang biasa digunakan perusahaan?"
+      ],
+      "vi_VN": [
+        "Lịch giờ làm mặc định của công ty là lịch nào?"
+      ]
+    }
+  },
   "q_ns_06": {
     "answer_hint": {
       "en_US": [
@@ -1406,6 +1826,533 @@
       "vi_VN": [
         "Có thể chuyển tiền vào tài khoản đứng tên người khác không?",
         "Tệp ngân hàng lập từ danh sách thanh toán có bao gồm tài khoản đứng tên người khác không?"
+      ]
+    }
+  },
+  "q_pe_02": {
+    "answer_hint": {
+      "en_US": [
+        "Team\nWorkplace\nDays\nOther location",
+        "Default workplace for new staff"
+      ],
+      "id_ID": [
+        "Tim\nTempat kerja\nHari\nTempat lain",
+        "Tempat kerja bawaan untuk staf baru"
+      ],
+      "vi_VN": [
+        "Đội\nNơi làm việc\nNgày\nNơi thay thế",
+        "Nơi làm việc mặc định cho nhân viên mới"
+      ]
+    },
+    "detail": {
+      "en_US": [
+        "List the workplaces, the teams that use them and which days people go there. Include home working if it follows a pattern.",
+        "Choose one place for new staff from Monday to Friday. Existing staff keep their current places."
+      ],
+      "id_ID": [
+        "Tulis tempat kerja, tim dan harinya. Sertakan jadwal kerja dari rumah dan tempat pengganti.",
+        "Pilih satu tempat untuk staf baru dari Senin hingga Jumat. Tempat kerja staf lama tetap sama."
+      ],
+      "vi_VN": [
+        "Nêu từng địa điểm, đội làm việc ở đó và ngày họ đến. Ghi cả lịch làm tại nhà và nơi thay thế.",
+        "Chọn một địa điểm cho nhân viên mới từ thứ Hai đến thứ Sáu. Nhân viên hiện tại giữ nguyên địa điểm."
+      ]
+    },
+    "example": {
+      "en_US": [
+        "The office team works at Fern House Monday to Thursday and from home on Friday.",
+        "Use the main office for any empty weekdays."
+      ],
+      "id_ID": [
+        "Tim kantor bekerja di Gedung Fern dari Senin sampai Kamis dan di rumah pada Jumat.",
+        "Gunakan kantor pusat untuk hari kerja yang masih kosong."
+      ],
+      "vi_VN": [
+        "Nhóm văn phòng làm ở tòa nhà Fern từ thứ Hai đến thứ Năm và ở nhà vào thứ Sáu.",
+        "Dùng văn phòng chính cho các ngày trong tuần còn trống."
+      ]
+    },
+    "name": {
+      "en_US": [
+        "Where do people work on each day of the week?",
+        "Which workplace should we use if a new employee has none listed?"
+      ],
+      "id_ID": [
+        "Di mana karyawan bekerja setiap hari dalam seminggu?",
+        "Tempat kerja mana yang digunakan jika tempat kerja karyawan baru belum tercatat?"
+      ],
+      "vi_VN": [
+        "Mỗi ngày trong tuần nhân viên làm việc ở đâu?",
+        "Nếu nhân viên mới chưa có nơi làm việc thì dùng địa điểm nào?"
+      ]
+    }
+  },
+  "q_pe_03": {
+    "answer_hint": {
+      "en_US": [
+        "Job title\nLevel\nOrder\nJob family",
+        "Job title\nLevel"
+      ],
+      "id_ID": [
+        "Jabatan\nTingkat\nUrutan\nKelompok jabatan",
+        "Jabatan\nTingkat"
+      ],
+      "vi_VN": [
+        "Chức danh\nCấp bậc\nThứ tự\nNhóm nghề",
+        "Chức danh\nCấp bậc"
+      ]
+    },
+    "detail": {
+      "en_US": [
+        "A job is the work someone does. A level shows how much responsibility it carries. Give the names your company uses for both.",
+        "List jobs with their levels, starting with the lowest level. Shared levels stay the same."
+      ],
+      "id_ID": [
+        "Jabatan menjelaskan pekerjaan seseorang. Tingkat menunjukkan besarnya tanggung jawab. Gunakan istilah perusahaan Anda.",
+        "Cantumkan jabatan dan tingkatnya mulai dari tingkat terendah. Tingkat bersama tetap sama."
+      ],
+      "vi_VN": [
+        "Chức danh cho biết một người làm việc gì. Cấp bậc cho biết mức trách nhiệm. Dùng tên công ty bạn đang gọi.",
+        "Liệt kê công việc và cấp bậc, bắt đầu từ bậc thấp nhất. Các bậc dùng chung giữ nguyên."
+      ]
+    },
+    "example": {
+      "en_US": [
+        "Packing has three jobs: packer, senior packer and shift lead. A senior packer is one level above a packer."
+      ],
+      "id_ID": [
+        "Di bagian Pengemasan ada pengemas, pengemas senior dan kepala sif. Pengemas senior satu tingkat di atas pengemas."
+      ],
+      "vi_VN": [
+        "Bộ phận Đóng gói có nhân viên, nhân viên cấp cao và trưởng ca. Nhân viên cấp cao hơn nhân viên một bậc."
+      ]
+    },
+    "name": {
+      "en_US": [
+        "Which jobs and levels exist?"
+      ],
+      "id_ID": [
+        "Apa saja jabatan dan tingkatnya?"
+      ],
+      "vi_VN": [
+        "Có những công việc và cấp bậc nào?"
+      ]
+    }
+  },
+  "q_pe_04": {
+    "answer_hint": {
+      "en_US": [
+        "Name\nCode\nCompany\nTeam",
+        "Code\nName\nTeam"
+      ],
+      "id_ID": [
+        "Nama\nKode\nPerusahaan\nTim",
+        "Kode\nNama\nTim"
+      ],
+      "vi_VN": [
+        "Tên\nMã\nCông ty\nĐội",
+        "Mã\nTên\nNhóm"
+      ]
+    },
+    "detail": {
+      "en_US": [
+        "A cost centre is the part of the budget that pays for a team. Give its name or accounting number and the team it covers.",
+        "Give a code and name for each team’s cost centre. New contracts use this choice. Existing contracts keep their wording."
+      ],
+      "id_ID": [
+        "Pusat biaya adalah bagian anggaran yang membiayai tim. Berikan nama atau nomor akuntansi dan tim yang dibiayai.",
+        "Berikan kode dan nama pusat biaya tiap tim. Kontrak baru memakai pilihan ini. Isi kontrak lama tetap sama."
+      ],
+      "vi_VN": [
+        "Trung tâm chi phí là phần ngân sách chi cho một đội. Ghi tên hoặc mã kế toán và đội sử dụng.",
+        "Nhập mã và tên trung tâm chi phí của từng nhóm. Hợp đồng mới dùng lựa chọn này. Nội dung hợp đồng cũ giữ nguyên."
+      ]
+    },
+    "example": {
+      "en_US": [
+        "Packing wages go to “Factory operations”. Delivery wages go to “Distribution”.",
+        "Use code PK for Packing costs on new contracts for the Packing team."
+      ],
+      "id_ID": [
+        "Upah pengemas masuk biaya operasi pabrik. Upah pengantar masuk biaya distribusi.",
+        "Gunakan kode PK untuk biaya pengemasan pada kontrak baru tim Pengemasan."
+      ],
+      "vi_VN": [
+        "Lương đội đóng gói tính vào chi phí nhà máy. Lương đội giao hàng tính vào chi phí phân phối.",
+        "Dùng mã PK cho chi phí đóng gói trên hợp đồng mới của tổ Đóng gói."
+      ]
+    },
+    "name": {
+      "en_US": [
+        "Which cost centre pays for each team?"
+      ],
+      "id_ID": [
+        "Pusat biaya mana yang membayar tiap tim?"
+      ],
+      "vi_VN": [
+        "Ngân sách nào trả lương cho từng đội?"
+      ]
+    }
+  },
+  "q_pe_10": {
+    "answer_hint": {
+      "en_US": [
+        "Document\nProvided by\nExpiry\nReminder",
+        "Document\nExpiry date needed"
+      ],
+      "id_ID": [
+        "Dokumen\nPemberi\nMasa berlaku\nPengingat",
+        "Dokumen\nPerlu tanggal kedaluwarsa"
+      ],
+      "vi_VN": [
+        "Giấy tờ\nNgười cung cấp\nHạn dùng\nLời nhắc",
+        "Giấy tờ\nCần ngày hết hạn"
+      ]
+    },
+    "detail": {
+      "en_US": [
+        "List document types, who supplies them and whether they expire. Say when someone needs a reminder.",
+        "List the documents that need an expiry date. One reminder period applies to all document types on this site."
+      ],
+      "id_ID": [
+        "Sebutkan jenis dokumen, siapa yang menyerahkan, masa berlaku dan kapan perlu pengingat.",
+        "Cantumkan dokumen yang perlu tanggal kedaluwarsa. Satu jangka pengingat berlaku untuk semua jenis dokumen di situs ini."
+      ],
+      "vi_VN": [
+        "Nêu loại giấy tờ, người cung cấp, có hết hạn không và cần nhắc khi nào.",
+        "Liệt kê giấy tờ cần ngày hết hạn. Mọi loại giấy tờ trên trang này dùng chung thời hạn nhắc."
+      ]
+    },
+    "example": {
+      "en_US": [
+        "Keep forklift licences with their expiry dates. HR needs a reminder one month before renewal.",
+        "Keep each forklift licence and record when it expires."
+      ],
+      "id_ID": [
+        "Simpan izin mengemudi forklift dan tanggal kedaluwarsanya. Ingatkan personalia sebulan sebelum perpanjangan.",
+        "Simpan setiap izin mengemudi forklift dan catat tanggal kedaluwarsanya."
+      ],
+      "vi_VN": [
+        "Lưu giấy phép lái xe nâng và ngày hết hạn. Nhắc nhân sự một tháng trước ngày gia hạn.",
+        "Lưu từng giấy phép lái xe nâng và ghi ngày hết hạn."
+      ]
+    },
+    "name": {
+      "en_US": [
+        "Which documents do you keep and when do they expire?"
+      ],
+      "id_ID": [
+        "Dokumen apa yang disimpan dan kapan masa berlakunya habis?"
+      ],
+      "vi_VN": [
+        "Bạn lưu giấy tờ gì và khi nào chúng hết hạn?"
+      ]
+    }
+  },
+  "q_pe_15": {
+    "detail": {
+      "en_US": [
+        "Think about what you would tell someone the evening before their first day. Include time, place, contact and anything to bring.",
+        "Write the place and what to bring. Everyone joining this company will read the same note."
+      ],
+      "id_ID": [
+        "Bayangkan pesan Anda malam sebelum hari pertama. Cantumkan waktu, tempat, orang yang ditemui dan barang bawaan.",
+        "Tuliskan tempat dan barang yang perlu dibawa. Semua karyawan baru perusahaan ini akan membaca pesan yang sama."
+      ],
+      "vi_VN": [
+        "Hãy nghĩ xem tối hôm trước bạn sẽ dặn người mới điều gì. Ghi giờ, nơi đến, người cần gặp và vật cần mang.",
+        "Ghi địa điểm và những thứ cần mang theo. Mọi nhân viên mới của công ty này sẽ đọc cùng một lời nhắn."
+      ]
+    },
+    "example": {
+      "en_US": [
+        "Ask new starters to bring their signed forms to the front desk at 9 am and ask for the shift lead.",
+        "Go to the front desk and bring your signed forms."
+      ],
+      "id_ID": [
+        "Bawa formulir yang sudah ditandatangani ke meja penerima tamu pukul 9 pagi dan temui kepala sif.",
+        "Datang ke meja resepsionis dan bawa formulir yang sudah ditandatangani."
+      ],
+      "vi_VN": [
+        "Mang mẫu đã ký đến quầy lễ tân lúc 9 giờ sáng và gặp trưởng ca.",
+        "Đến quầy lễ tân và mang theo các biểu mẫu đã ký."
+      ]
+    },
+    "name": {
+      "en_US": [
+        "What should new joiners bring, and where should they go on day one?"
+      ],
+      "id_ID": [
+        "Apa yang perlu dibawa karyawan baru dan ke mana mereka pergi pada hari pertama?"
+      ],
+      "vi_VN": [
+        "Ngày đầu tiên người mới cần mang gì và đến đâu?"
+      ]
+    }
+  },
+  "q_pe_16": {
+    "answer_hint": {
+      "en_US": [
+        "Team\nEquipment\nWhen to provide\nCompany\nReturn required",
+        "Equipment for every new employee"
+      ],
+      "id_ID": [
+        "Tim\nPeralatan\nWaktu pemberian\nPerusahaan\nHarus dikembalikan",
+        "Peralatan untuk setiap karyawan baru"
+      ],
+      "vi_VN": [
+        "Đội\nThiết bị\nLúc cấp\nCông ty\nCần trả lại",
+        "Thiết bị cho mọi nhân viên mới"
+      ]
+    },
+    "detail": {
+      "en_US": [
+        "List items by job or team. Say who provides them and whether they must be returned.",
+        "List the items that every new employee gets. Leave out items for specific teams."
+      ],
+      "id_ID": [
+        "Buat daftar per pekerjaan atau tim. Beri tahu siapa yang menyerahkan dan apakah barang harus dikembalikan.",
+        "Cantumkan barang yang diterima semua karyawan baru. Lewati barang khusus tim tertentu."
+      ],
+      "vi_VN": [
+        "Liệt kê theo công việc hoặc đội. Nêu ai cấp và có phải trả lại không.",
+        "Liệt kê những thứ mọi nhân viên mới đều nhận. Bỏ qua những thứ dành riêng cho từng nhóm."
+      ]
+    },
+    "example": {
+      "en_US": [
+        "Office staff receive a laptop and charger on day one. Warehouse staff receive a locker key and work boots.",
+        "Every new employee gets a laptop and a charger."
+      ],
+      "id_ID": [
+        "Staf kantor menerima laptop dan pengisi daya pada hari pertama. Staf gudang mendapat kunci loker dan sepatu kerja.",
+        "Setiap karyawan baru mendapat laptop dan pengisi daya."
+      ],
+      "vi_VN": [
+        "Nhân viên văn phòng nhận máy tính và sạc ngày đầu. Nhân viên kho nhận chìa khóa tủ và giày bảo hộ.",
+        "Mỗi nhân viên mới được nhận máy tính xách tay và bộ sạc."
+      ]
+    },
+    "name": {
+      "en_US": [
+        "Which equipment should a new joiner get?"
+      ],
+      "id_ID": [
+        "Peralatan apa yang diterima karyawan baru?"
+      ],
+      "vi_VN": [
+        "Người mới cần được cấp thiết bị gì?"
+      ]
+    }
+  },
+  "q_pe_18": {
+    "answer_hint": {
+      "en_US": [
+        "Country\nContracts in a row\nMonths each\nTotal months\nTime between contracts"
+      ],
+      "id_ID": [
+        "Negara\nKontrak berturut-turut\nBulan per kontrak\nTotal bulan\nJeda antarkontrak"
+      ],
+      "vi_VN": [
+        "Quốc gia\nSố hợp đồng liên tiếp\nSố tháng mỗi hợp đồng\nTổng số tháng\nKhoảng nghỉ giữa hai hợp đồng"
+      ]
+    },
+    "detail": {
+      "en_US": [
+        "Describe your company’s approved rules for contracts with an end date. Say how long they can last and who checks renewals.",
+        "Give the limits for each country. Going over a limit asks for a reason and still allows the renewal."
+      ],
+      "id_ID": [
+        "Jelaskan aturan perusahaan untuk kontrak yang punya tanggal berakhir, durasi maksimum dan pemeriksa perpanjangan.",
+        "Berikan batas tiap negara. Jika batas terlampaui, Anda diminta memberi alasan dan tetap dapat memperpanjang kontrak."
+      ],
+      "vi_VN": [
+        "Nêu quy định đã duyệt về hợp đồng có ngày kết thúc, thời gian tối đa và người xét gia hạn.",
+        "Cho biết giới hạn của từng quốc gia. Khi vượt giới hạn, bạn cần nêu lý do và vẫn có thể gia hạn."
+      ]
+    },
+    "example": {
+      "en_US": [
+        "Our project contracts run for six months. HR reviews any request to renew before the end date.",
+        "Warn us after two contracts in a row."
+      ],
+      "id_ID": [
+        "Kontrak proyek berlaku enam bulan. Personalia memeriksa permintaan perpanjangan sebelum kontrak berakhir.",
+        "Beri peringatan setelah dua kontrak berturut-turut."
+      ],
+      "vi_VN": [
+        "Hợp đồng dự án kéo dài sáu tháng. Nhân sự xét yêu cầu gia hạn trước ngày hết hạn.",
+        "Nhắc chúng tôi sau hai hợp đồng liên tiếp."
+      ]
+    },
+    "name": {
+      "en_US": [
+        "What limits apply to fixed-term contracts?"
+      ],
+      "id_ID": [
+        "Apa batas untuk kontrak waktu tertentu?"
+      ],
+      "vi_VN": [
+        "Hợp đồng có thời hạn bị giới hạn thế nào?"
+      ]
+    }
+  },
+  "q_pe_20": {
+    "answer_hint": {
+      "en_US": [
+        "Extra days\nExtension in months"
+      ],
+      "id_ID": [
+        "Hari tambahan\nPerpanjangan dalam bulan"
+      ],
+      "vi_VN": [
+        "Số ngày thêm\nSố tháng gia hạn"
+      ]
+    },
+    "detail": {
+      "en_US": [
+        "Say who can extend the probation period, how much extra time they can give and when the next review takes place.",
+        "Give the extra days allowed once per review and the length of the extension in months."
+      ],
+      "id_ID": [
+        "Sebutkan siapa yang boleh memperpanjang, berapa lama tambahannya dan kapan penilaian berikutnya.",
+        "Berikan jumlah hari tambahan yang diizinkan sekali per penilaian dan lama perpanjangan dalam bulan."
+      ],
+      "vi_VN": [
+        "Nêu ai được gia hạn, gia hạn bao lâu và khi nào đánh giá lại.",
+        "Cho biết số ngày được thêm một lần trong mỗi kỳ đánh giá và số tháng gia hạn."
+      ]
+    },
+    "example": {
+      "en_US": [
+        "If the first review is delayed, HR has five days to arrange it. An approved extension lasts one month.",
+        "Allow three extra days once per review and extend probation by one month."
+      ],
+      "id_ID": [
+        "Jika penilaian pertama terlambat, personalia punya lima hari untuk menjadwalkannya. Perpanjangan yang disetujui berlaku satu bulan.",
+        "Izinkan tambahan tiga hari sekali per penilaian dan perpanjang masa percobaan satu bulan."
+      ],
+      "vi_VN": [
+        "Nếu chậm đánh giá lần đầu, nhân sự có năm ngày để sắp xếp. Khi được duyệt, thời gian thử việc kéo dài thêm một tháng.",
+        "Cho thêm ba ngày một lần trong mỗi kỳ đánh giá và kéo dài thử việc một tháng."
+      ]
+    },
+    "name": {
+      "en_US": [
+        "What happens if probation is extended?"
+      ],
+      "id_ID": [
+        "Apa yang terjadi jika masa percobaan diperpanjang?"
+      ],
+      "vi_VN": [
+        "Điều gì xảy ra khi kéo dài thử việc?"
+      ]
+    }
+  },
+  "q_pe_21": {
+    "answer_hint": {
+      "en_US": [
+        "Country\nDays of notice"
+      ],
+      "id_ID": [
+        "Negara\nHari pemberitahuan"
+      ],
+      "vi_VN": [
+        "Quốc gia\nSố ngày báo trước"
+      ]
+    },
+    "detail": {
+      "en_US": [
+        "Notice is the time between saying you will leave and your last day. List the periods your approved policy uses for different groups.",
+        "Give the usual number of days for each country. HR can change the suggested last day."
+      ],
+      "id_ID": [
+        "Hitung dari hari memberi tahu sampai hari kerja terakhir. Sebutkan ketentuan yang berlaku untuk tiap kelompok.",
+        "Berikan jumlah hari biasa per negara. HR dapat mengubah usulan hari kerja terakhir."
+      ],
+      "vi_VN": [
+        "Đây là khoảng từ lúc báo nghỉ đến ngày làm cuối. Ghi thời hạn theo quy định của từng nhóm.",
+        "Cho biết số ngày thông thường của từng quốc gia. Nhân sự có thể thay đổi ngày cuối cùng được đề xuất."
+      ]
+    },
+    "example": {
+      "en_US": [
+        "Our office team follows the notice period in each signed contract. HR checks the last working day with the manager.",
+        "Our example policy gives 30 days of notice in this country."
+      ],
+      "id_ID": [
+        "Tim kantor mengikuti masa pemberitahuan dalam kontrak. Personalia memastikan hari terakhir dengan atasan.",
+        "Contoh kebijakan kami menetapkan pemberitahuan 30 hari di negara ini."
+      ],
+      "vi_VN": [
+        "Đội văn phòng báo trước theo hợp đồng đã ký. Nhân sự xác nhận ngày làm cuối với quản lý.",
+        "Chính sách mẫu quy định báo trước 30 ngày tại quốc gia này."
+      ]
+    },
+    "name": {
+      "en_US": [
+        "How much notice must someone give when leaving?"
+      ],
+      "id_ID": [
+        "Berapa lama sebelumnya karyawan harus memberi tahu jika ingin keluar?"
+      ],
+      "vi_VN": [
+        "Khi nghỉ việc cần báo trước bao lâu?"
+      ]
+    }
+  },
+  "q_pe_24": {
+    "answer_hint": {
+      "en_US": [
+        "Team or job\nReason\nStart date",
+        "Team or job\nReason"
+      ],
+      "id_ID": [
+        "Tim atau jabatan\nAlasan\nTanggal mulai",
+        "Tim atau jabatan\nAlasan"
+      ],
+      "vi_VN": [
+        "Đội hoặc vị trí\nLý do\nNgày bắt đầu",
+        "Nhóm hoặc công việc\nLý do"
+      ]
+    },
+    "detail": {
+      "en_US": [
+        "List the affected teams or jobs, the reason for the pause and who may let hiring start again.",
+        "List the teams or jobs and the reason. A pause starts as soon as a hiring manager saves it in Job structure."
+      ],
+      "id_ID": [
+        "Sebutkan tim atau jabatan, alasannya dan siapa yang boleh memulai perekrutan kembali.",
+        "Cantumkan tim atau jabatan beserta alasannya. Jeda langsung berlaku saat manajer perekrutan menyimpannya di Struktur jabatan."
+      ],
+      "vi_VN": [
+        "Nêu đội hoặc vị trí bị ảnh hưởng, lý do và ai được phép cho tuyển lại.",
+        "Liệt kê nhóm hoặc công việc và lý do. Việc tạm dừng có hiệu lực ngay khi quản lý tuyển dụng lưu trong Cơ cấu công việc."
+      ]
+    },
+    "example": {
+      "en_US": [
+        "Pause recruitment for the evening packing team until the new line opens. The site manager can lift the pause.",
+        "Hiring is paused for the packing team while the workshop is closed."
+      ],
+      "id_ID": [
+        "Tunda perekrutan pengemas malam hingga lini baru dibuka. Kepala lokasi boleh memulai lagi.",
+        "Perekrutan tim pengemasan dihentikan sementara selama bengkel tutup."
+      ],
+      "vi_VN": [
+        "Tạm dừng tuyển đội đóng gói ca tối đến khi mở dây chuyền mới. Quản lý cơ sở có thể cho tuyển lại.",
+        "Tổ đóng gói tạm dừng tuyển dụng khi xưởng đóng cửa."
+      ]
+    },
+    "name": {
+      "en_US": [
+        "Which teams or jobs are paused for hiring and why?"
+      ],
+      "id_ID": [
+        "Tim atau jabatan mana yang sementara berhenti merekrut dan mengapa?"
+      ],
+      "vi_VN": [
+        "Đội hoặc vị trí nào đang ngừng tuyển và vì sao?"
       ]
     }
   },

@@ -6,7 +6,7 @@ import unittest
 from pathlib import Path
 from xml.etree import ElementTree
 
-from render_question_bank import GUIDE, HISTORY_ONLY, PAY_HISTORY, OVERTIME_HISTORY, ROSTER_HISTORY, PROTOTYPE, questions, render, update_prototype
+from render_question_bank import GUIDE, COMPANY_HISTORY, HISTORY_ONLY, PAY_HISTORY, OVERTIME_HISTORY, ROSTER_HISTORY, PROTOTYPE, questions, render, update_prototype
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[2]
@@ -169,6 +169,26 @@ class QuestionBankCoverage(unittest.TestCase):
             if key in history:
                 self.assertEqual(record.find("field[@name='retired_into']").get("ref"), history[key])
             elif key in PAY_HISTORY:
+                self.assertEqual(record.find("field[@name='hidden_from_client']").get("eval"), "True")
+
+    def test_company_and_people(self):
+        records = {r.findtext("field[@name='bank_key']"): r
+                   for path in (ROOT / "pb_client_setup/data").glob("*questions.xml")
+                   for r in ElementTree.parse(path).findall("record")}
+        packs = {**{f"CO-0{i}": "company_details" for i in range(1, 5)},
+                 "CO-05": "site_brand", "CO-09": "people_scope", "PE-03": "job_levels",
+                 "PE-04": "cost_centres", "PE-15": "joiner_note"}
+        self.assertEqual(COMPANY_HISTORY, {"NS-19", "NS-30"})
+        for topic, key, name, example, detail in questions(BANK):
+            if not key.startswith(("CO-", "PE-")) and key not in COMPANY_HISTORY | {"NS-03"}:
+                continue
+            record = records[key]
+            if key in packs:
+                self.assertEqual(record.findtext("field[@name='adapter_key']"), packs[key])
+            self.assertEqual([name, example, detail], [
+                record.findtext(f"field[@name='{field}']") for field in ("name", "example", "detail")], key)
+            self.assertEqual(f'<article id="{key}"' in GUIDE.read_text(), key not in COMPANY_HISTORY)
+            if key in COMPANY_HISTORY:
                 self.assertEqual(record.find("field[@name='hidden_from_client']").get("eval"), "True")
 
     def test_known_limits(self):

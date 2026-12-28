@@ -25,7 +25,9 @@ _LOCAL_TIME = (*_LOCAL_TABLES, 'rule_night', 'workforce_menu', 'clock_extra_hour
                'clock_handling', 'self_service_time', 'hours_for_pay')
 _LOCAL_PAY = ('pay_closing_day', 'pay_change_alert', 'other_name_account',
               'tax_year_start', 'normal_days', 'pay_month_dates')
-_LOCAL_ANSWERS = ('approval_holders', 'approval_cover', *_LOCAL_TIME, *_LOCAL_PAY)
+_LOCAL_COMPANY = ('company_details', 'joiner_note', 'site_brand', 'people_scope', 'cost_centres', 'job_levels')
+_PRIVATE_FILES = ('PE-05', 'PE-06', 'PE-14')
+_LOCAL_ANSWERS = (*_LOCAL_COMPANY, 'approval_holders', 'approval_cover', *_LOCAL_TIME, *_LOCAL_PAY)
 
 
 def local_pay_answer(question):
@@ -166,7 +168,7 @@ class ReadService(models.Model):
                 records['s%s' % entry.id] = (entry, entry.kind, entry.revision)
         for item in self._topic_files(person):
             topic = item.answer_id.question_id
-            if local_pay_answer(topic):
+            if topic.bank_key in _PRIVATE_FILES or local_pay_answer(topic):
                 if not lookup:
                     continue
             elif topic.adapter_key in _LOCAL_ANSWERS:
@@ -179,16 +181,20 @@ class ReadService(models.Model):
                                                        ('state', 'in', ['answered', 'talk', 'open'] if lookup else
                                                         ['answered', 'talk'] if question else ['answered'])]):
             # A lookup only checks the evidence revision. Never prepare pay text for a prompt.
-            if lookup and local_pay_answer(answer.question_id):
+            if lookup and (local_pay_answer(answer.question_id) or answer.question_id.bank_key in _PRIVATE_FILES):
                 records['w%s' % answer.id] = (answer, 'own', answer.revision)
             elif (answer.state != 'open' and answer.question_id.adapter_key not in _LOCAL_ANSWERS
+                  and answer.question_id.bank_key not in _PRIVATE_FILES
                   and not local_pay_answer(answer.question_id) and answer._explanation()):
                 records['w%s' % answer.id] = (answer, 'own', answer.revision)
         return records
 
     def _department_files(self, person):
-        return {key: record.attachment_id for key, (record, kind, _) in self._inventory(person).items()
-                if kind == 'files' and record.attachment_id and record.attachment_id.name.lower().endswith('.xlsx')}
+        # Read only the Department column locally, including private staff lists.
+        return {'f%s' % item.id: item.attachment_id for item in self._topic_files(person)
+                if item.attachment_id and item.attachment_id.name.lower().endswith('.xlsx')
+                and not local_pay_answer(item.answer_id.question_id)
+                and item.answer_id.question_id.adapter_key not in _LOCAL_ANSWERS}
 
     @api.model
     def _departments(self, question, revision, source):
@@ -275,7 +281,7 @@ class ReadService(models.Model):
     def _targets(self, person):
         targets = {}
         for q in self._question_scope(person).with_context(lang='en_US'):
-            if q.adapter_key in _LOCAL_ANSWERS or q.bank_key in ('WS-19', 'CO-04', 'AR-03', 'AR-04') or not adapter_for(self.env, q):
+            if q.adapter_key in _LOCAL_ANSWERS or q.bank_key in ('WS-19', 'CO-01', 'CO-03', 'CO-04', 'CO-09', 'AR-03', 'AR-04') or not adapter_for(self.env, q):
                 continue
             if q.shape in ('file', 'words'):
                 continue

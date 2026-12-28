@@ -194,7 +194,8 @@ class QuestionEditor(models.Model):
             columns = self._columns()
             keys = {col['key'] for col in columns}
             if (self.bank_key in ('WF-03', 'WF-09', 'WF-11', 'WF-17', 'WF-26', 'NS-06', 'OP-13',
-                                   'PY-03', 'PY-19')
+                                   'PY-03', 'PY-19', 'CO-02', 'CO-03', 'CO-05', 'CO-09', 'PE-02',
+                                   'PE-03', 'PE-04', 'PE-10', 'PE-16', 'PE-24', 'NS-03')
                     or any(k.isdecimal() and k not in keys for row in rows for k in row)):
                 return ' · '.join(', '.join(str(row[k]) for k in sorted(row, key=lambda k: (len(k), k))
                                              if k.isdecimal() and row[k]) for row in rows)

@@ -146,52 +146,15 @@ class SettingAdapter:
         return countries
 
 
-class Company(SettingAdapter):
-    action = 'pb_settings.action_pb_company_profile'
-    ref = 'company'
-    review = True
-
-    @property
-    def label(self):
-        return self.env._('Settings › Your company')
-
-    def _save(self, payload):
-        if self.env.user.company_id != self.env.company:
-            raise UserError(self.env._('Ask an administrator whose main company is this one to update its details.'))
-        if self.key == 'CO-04':
-            values = {'logo': payload['logo']}
-        else:
-            if len(payload['rows']) != 1:
-                raise UserError(self.env._('Enter one company at a time.'))
-            row = payload['rows'][0]
-            if self.key != 'CO-01':
-                self.company_matches(row.get('0'))
-            keys = {'CO-01': ['name', 'vat', 'company_registry'],
-                    'CO-02': [None, 'street', 'street2', 'city', None, 'zip'],
-                    'CO-03': [None, 'phone', 'email', 'website']}[self.key]
-            values = {k: row[str(i)].strip() for i, k in enumerate(keys) if k and row.get(str(i), '').strip()}
-            if self.key == 'CO-02':
-                country = self.country(row['6']) if row.get('6') else self.env.company.country_id
-                if row.get('6'):
-                    values['country_id'] = country.id
-                if row.get('4'):
-                    states = country.state_ids.filtered(lambda s: s.name.casefold() == row['4'].strip().casefold())
-                    if len(states) != 1:
-                        raise UserError(self.env._('Check the state or province for this country.'))
-                    values['state_id'] = states.id
-        self.env['pb.company.profile'].save(values)
-        return [self.env.company.id]
-
-
 class Section(SettingAdapter):
     @property
     def ref(self):
-        return {'CO-05': 'branding', 'WF-24': 'employee_self_service',
+        return {'WF-24': 'employee_self_service',
                 'WS-16': 'payai_can_act', 'AT-05': 'attendance_approvals'}[self.key]
 
     @property
     def label(self):
-        return {'CO-05': self.env._('Settings › Branding'), 'WF-24': self.env._('Settings › Self-service'),
+        return {'WF-24': self.env._('Settings › Self-service'),
                 'WS-16': self.env._('Settings › What PayAI can do'),
                 'AT-05': self.env._('Settings › Hours for pay')}[self.key]
 
@@ -199,14 +162,7 @@ class Section(SettingAdapter):
 
     def _save(self, payload):
         choice = payload.get('choice')
-        if self.key == 'CO-05':
-            if len(payload['rows']) != 1:
-                raise UserError(self.env._('Enter one company at a time.'))
-            row = payload['rows'][0]
-            keys = ['biz_debrand_brand_name', 'biz_debrand_product_name', 'biz_debrand_theme_color',
-                    'biz_debrand_brand_website', 'biz_debrand_loader_logo_url']
-            values = {key: row[str(i)].strip() for i, key in enumerate(keys) if row.get(str(i), '').strip()}
-        elif self.key == 'WF-24':
+        if self.key == 'WF-24':
             values = {'pb_ess_portal_clock': choice in ('clock', 'both'),
                       'pb_me_project_time_enabled': choice in ('project', 'both')}
         elif self.key == 'WS-16':
@@ -521,42 +477,6 @@ class ClaimPayment(Reviewed):
         return self.env.company.ids
 
 
-class CostCentres(Reviewed):
-    action = ref = 'pb_org_structure.action_pb_org_jobs'
-
-    @property
-    def label(self):
-        return self.env._('People › Cost centres')
-
-    def changes(self, payload):
-        seen = set()
-        values = []
-        for row in payload.get('rows', []):
-            name, code, company, team = [row.get(str(i), '').strip() for i in range(4)]
-            self.company_matches(company)
-            if not code or not name or code.casefold() in seen:
-                raise UserError(self.env._('Give each cost centre a name and a different code.'))
-            seen.add(code.casefold())
-            values.append(dict(name=name, code=code, company_id=self.env.company.id, note=team))
-        if not values:
-            raise UserError(self.env._('Add an answer before updating this setting.'))
-        return values
-
-    def preview(self, payload):
-        return super().preview(payload) + '\n' + self.env._('The team is a note. Assign people to cost centres separately.')
-
-    def _save(self, payload):
-        ids = []
-        for vals in self.changes(payload):
-            domain = [('company_id', '=', self.env.company.id), ('code', '=', vals['code'])]
-            model = self.env['pb.cost.centre'].with_context(active_test=False)
-            if model.search_count(domain):
-                raise UserError(self.env._('This cost centre already exists. Check it in People.'))
-            self.env['pb.org.structure'].save_cost_centre(vals)
-            ids.extend(model.search(domain).ids)
-        return ids
-
-
 class HiringPeople(Reviewed):
     ref = 'hiring/hiring_rules'
 
@@ -667,7 +587,7 @@ class Learning(Reviewed):
 
 MORE = {
     'EX-03': ('pb.expense.pay.setup', ClaimPayment), 'EX-07': ('pb.expense.pay.setup', ClaimPayment),
-    'PE-04': ('pb.org.structure', CostCentres), 'HI-01': ('pb.hiring', HiringPeople),
+    'HI-01': ('pb.hiring', HiringPeople),
     'TA-05': ('pb.review.forms', ReviewWeights),
     'LE-11': ('pb.training', Learning), 'LE-12': ('pb.training', Learning), 'LE-13': ('pb.training', Learning),
 }
@@ -677,8 +597,7 @@ ADAPTERS = {
     'WF-12': Ceilings,
     'WF-06': ShiftPolicy, 'WF-09': ShiftPolicy, 'WF-10': ShiftPolicy, 'WF-11': ShiftPolicy,
     'WF-30': WorkforceMenu,
-    'CO-01': Company, 'CO-02': Company, 'CO-03': Company, 'CO-04': Company,
-    'WS-19': Access, 'CO-05': Section, 'WF-24': Section, 'WS-16': Section, 'AT-05': Section,
+    'WS-19': Access, 'WF-24': Section, 'WS-16': Section, 'AT-05': Section,
 }
 
 

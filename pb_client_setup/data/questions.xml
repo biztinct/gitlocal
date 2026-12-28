@@ -326,29 +326,28 @@ Destination and whether shown</field>
     <field name="sequence">26</field>
     <field name="name">What legal name, tax number and registration number should appear on documents?</field>
     <field name="example">Our made-up company is Orchid Works Ltd. On its letters, show registration number ORC-104 and tax number TAX-207.</field>
-    <field name="detail">Use the name and numbers from the company’s registration papers. List each legal company separately if you run more than one.</field>
+    <field name="detail">Use the registration papers for this company only. The currency stays the same.</field>
     <field name="shape">list</field>
     <field name="answer_hint">Legal company name
 Tax number
 Registration number</field>
-    <field name="adapter_key">co_01</field>
+    <field name="adapter_key">company_details</field>
   </record>
   <record id="q_co_02" model="pb.cs.question">
     <field name="area_id" ref="area_co" />
     <field name="bank_key">CO-02</field>
     <field name="sequence">27</field>
-    <field name="name">What is each company's registered address?</field>
-    <field name="example">Use 12 Fern Lane, Example Town, Victoria 3000, Australia, as our registered address. The workshop has a separate street address.</field>
-    <field name="detail">Give the full official mailing address, including postcode and country, for each company that appears on documents.</field>
+    <field name="name">What is this company’s registered address?</field>
+    <field name="example">Our registered address is 12 Fern Lane, Example Town, Victoria 3000, Australia.</field>
+    <field name="detail">Enter one official address. Choose the country before the state or province.</field>
     <field name="shape">list</field>
-    <field name="answer_hint">Company
-Street address
+    <field name="answer_hint">Street address
 Second address line
 City
-State or province
 Postcode
-Country</field>
-    <field name="adapter_key">co_02</field>
+Country
+State or province</field>
+    <field name="adapter_key">company_details</field>
   </record>
   <record id="q_co_03" model="pb.cs.question">
     <field name="area_id" ref="area_co" />
@@ -356,39 +355,35 @@ Country</field>
     <field name="sequence">28</field>
     <field name="name">Which phone, email and website should appear under the company name?</field>
     <field name="example">Print our main office number, people@orchid.example and orchid.example on employee letters.</field>
-    <field name="detail">Use contact details a reader can use. Mention any company or document that needs a different contact.</field>
+    <field name="detail">Give one set of contact details for this company. The address you use to sign in stays the same.</field>
     <field name="shape">list</field>
-    <field name="answer_hint">Company
-Phone
+    <field name="answer_hint">Phone
 Work email
 Website</field>
-    <field name="adapter_key">co_03</field>
+    <field name="adapter_key">company_details</field>
   </record>
   <record id="q_co_04" model="pb.cs.question">
     <field name="area_id" ref="area_co" />
     <field name="bank_key">CO-04</field>
     <field name="sequence">29</field>
-    <field name="name">Which logo should appear on your documents?</field>
-    <field name="example">Use our wide blue logo on letters and our square logo on payslips.</field>
-    <field name="detail">Provide the image your team has approved. Tell us which company and which documents each image belongs to.</field>
-    <field name="shape">file</field>
-    <field name="adapter_key">co_04</field>
+    <field name="name">Should we keep the company logo on documents?</field>
+    <field name="example">Keep the current logo on company letters.</field>
+    <field name="detail">Choose whether to keep or remove the logo. To add a picture, open Settings › Your company.</field>
+    <field name="shape">list</field>
+    <field name="adapter_key">company_details</field>
     <field name="answer_hint" eval="False" />
   </record>
   <record id="q_co_05" model="pb.cs.question">
     <field name="area_id" ref="area_co" />
     <field name="bank_key">CO-05</field>
     <field name="sequence">30</field>
-    <field name="name">What name, colour, website and logo should people see when the app opens?</field>
-    <field name="example">Show “Orchid Works” in blue with our square flower logo while the app opens.</field>
-    <field name="detail">Describe what people should recognise as they open their workspace. Include the display name, colour, logo file and website if you use one.</field>
+    <field name="name">What name and colour should people see when the app opens?</field>
+    <field name="example">Show “Staff portal” and use the colour #5A4BB0.</field>
+    <field name="detail">Use a colour code that starts with #. Every company on this site shares this opening screen.</field>
     <field name="shape">list</field>
-    <field name="answer_hint">Company name on screen
-Product name on screen
-Colour
-Website
-Logo or image address</field>
-    <field name="adapter_key">co_05</field>
+    <field name="answer_hint">Name on screen
+Colour code</field>
+    <field name="adapter_key">site_brand</field>
   </record>
   <record id="q_co_06" model="pb.cs.question">
     <field name="area_id" ref="area_co" />
@@ -422,7 +417,7 @@ Split pay</field>
     <field name="bank_key">CO-08</field>
     <field name="sequence">33</field>
     <field name="name">Which dated exchange rates should we use?</field>
-    <field name="example">For our example March report, use 1 Australian dollar = 0.90 Singapore dollars from 1 March. Finance approves the April rate separately.</field>
+    <field name="example">From 1 March, use 0.90 Singapore dollars for each Australian dollar.</field>
     <field name="detail">An exchange rate tells us how much one currency is worth in another. Give the two currencies, the rate, and when it should start.</field>
     <field name="shape">list</field>
     <field name="answer_hint">From currency
@@ -437,12 +432,12 @@ Start date</field>
     <field name="bank_key">CO-09</field>
     <field name="sequence">34</field>
     <field name="name">Who may see figures for each company, country or division?</field>
-    <field name="example">A site manager may see their own site’s staff costs. Group Finance may see totals for all sites.</field>
-    <field name="detail">Say who needs each report and which parts of the business their figures should include.</field>
+    <field name="example">A finance manager can see figures for this company only.</field>
+    <field name="detail">Enter a full name or work email. You can limit what someone sees. Choosing Everything keeps their existing access.</field>
     <field name="shape">list</field>
-    <field name="answer_hint">Person
-Companies, countries or divisions they may see</field>
-    <field name="adapter_key">co_09</field>
+    <field name="answer_hint">Full name or work email
+Country, company or division</field>
+    <field name="adapter_key">people_scope</field>
   </record>
   <record id="q_co_10" model="pb.cs.question">
     <field name="area_id" ref="area_co" />
@@ -1296,13 +1291,13 @@ Permitted office network ranges</field>
     <field name="bank_key">NS-03</field>
     <field name="sequence">235</field>
     <field name="name">Which working-hours calendar is the usual one for the company?</field>
-    <field name="example">Our usual calendar is Monday to Friday, 9 am to 5 pm, in Singapore time. Workshop staff follow a separate shift calendar.</field>
-    <field name="detail">Give the normal working days, hours, time zone and holidays for the company. List any groups that use a different calendar.</field>
+    <field name="example">Our usual hours are Monday to Friday, 9 am to 5 pm, Singapore time.</field>
+    <field name="detail">Give the usual days, hours and time zone for this company. We ask about holidays separately.</field>
     <field name="shape">list</field>
     <field name="answer_hint">Days
 Times
 Hours
-Time zone and holiday calendar</field>
+Time zone</field>
     <field name="adapter_key">ns_03</field>
   </record>
   <record id="q_ns_04" model="pb.cs.question">
@@ -1426,6 +1421,7 @@ Other currencies
 Exchange journals and gain or loss accounts
 Transfer and suspense accounts</field>
     <field name="adapter_key">ns_19</field>
+    <field name="hidden_from_client" eval="True" />
   </record>
   <record id="q_ns_22" model="pb.cs.question">
     <field name="area_id" ref="area_plat" />
@@ -1499,6 +1495,7 @@ Service owner</field>
     <field name="shape">choice</field>
     <field name="adapter_key">ns_30</field>
     <field name="answer_hint" eval="False" />
+    <field name="hidden_from_client" eval="True" />
   </record>
   <record id="q_ns_31" model="pb.cs.question">
     <field name="area_id" ref="area_plat" />

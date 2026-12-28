@@ -1,6 +1,6 @@
 from . import plan, access, answers, question_editor
 from . import packs, time_packs, pay_packs, overtime_rules, roster_packs, pay_rows, roster_people, leave_packs, approval_route, approval_people, approval_page, review, collection, document
-from . import reading
+from . import company_packs, people_packs, reading
 from . import workbook
 from . import cases, checks
 from . import past, ongoing

@@ -1,0 +1,288 @@
+"""Exercise the same confirmation, comparison and undo as the settings review."""
+from importlib.util import module_from_spec, spec_from_file_location
+from pathlib import Path
+from unittest.mock import patch
+
+from odoo import Command
+from odoo.exceptions import AccessError, UserError
+from odoo.tests import TransactionCase, tagged
+
+from .test_time_packs import TimePackCase
+from ..question_wording import stock_wording
+
+
+@tagged('post_install', '-at_install')
+class TestCompanyPacks(TransactionCase):
+    pack = TimePackCase.pack
+    change = TimePackCase.change
+    confirm = TimePackCase.confirm
+
+    @classmethod
+    def setUpClass(cls):
+        super().setUpClass()
+        cls.env['ir.config_parameter'].sudo().set_param('pb_settings.live', False)
+        cls.company, cls.other = cls.env['res.company'].create([
+            dict(name='Example workshop'), dict(name='Example office')])
+        for company in (cls.company, cls.other):
+            company.resource_calendar_id = cls.env['resource.calendar'].create(dict(
+                name='Example week', company_id=company.id, tz='UTC'))
+        admin = cls.staff('Setup administrator', 'company-admin', ['base.group_system', 'hr.group_hr_manager'], both=True)
+        cls.service = cls.env['pb.cs.plan'].with_user(admin).with_context(
+            allowed_company_ids=[cls.company.id, cls.other.id], lang='en_US', tz='UTC')
+        cls.plan = cls.service._admin_plan()
+        cls.plan.area_ids.write({'enabled': True})
+
+    @classmethod
+    def staff(cls, name, login, groups=(), both=False):
+        companies = cls.company | cls.other if both else cls.company
+        account = cls.env['res.users'].with_context(no_reset_password=True).create(dict(
+            name=name, login=login + '@example.invalid', company_id=cls.company.id,
+            company_ids=[Command.set(companies.ids)], group_ids=[Command.set(cls.env.ref('base.group_user').ids)]))
+        account.write(dict(tz='UTC', group_ids=[Command.link(cls.env.ref(g).id) for g in groups]))
+        return account
+
+    def row(self, answer, service=None):
+        review = (self.service if service is None else service).review_settings()
+        return next(r for r in review['rows'] if r['id'] == answer.id)
+
+    def round_trip(self, pack, raw, ticks=(), repeat=True):
+        value = pack.clean(raw)
+        before = pack.current(self.company, value)
+        hidden = pack.hidden(self.company, value)
+        mail = self.env['mail.mail'].sudo().search([]).ids
+        other = self.other.write_date
+        answer = self.confirm(pack, raw)
+        self.assertEqual(pack.current(self.company, value), before)
+        row = self.row(answer)
+        self.assertFalse(row['blocked'], row)
+        self.assertEqual([w['code'] for w in row['confirmations']], list(ticks))
+        if ticks:
+            result = self.service.change_review(self.service.review_settings()['token'], 'update', value=[answer.id])
+            self.assertEqual(result['batch_summary'], dict(saved=0, not_saved=1))
+            for code in ticks:
+                self.assertTrue(self.change(answer, omit=code)['save_failed'])
+                self.assertEqual(pack.current(self.company, value), before)
+        with patch.object(type(pack), 'verify', side_effect=UserError('Nothing was saved.')) as check:
+            self.assertTrue(self.change(answer)['save_failed'])
+            check.assert_called_once()
+        self.assertEqual(pack.current(self.company, value), before)
+        self.assertEqual(pack.hidden(self.company, value), hidden)
+        saved = self.change(answer)
+        self.assertTrue(saved['can_undo'], saved)
+        self.assertEqual(pack.current(self.company, value), value)
+        self.assertEqual(saved['read_back'], pack.lines(value, self.company))
+        for tick in saved['confirmations']:
+            with self.assertRaises(UserError):
+                self.change(answer, 'undo', omit=tick['code'])
+        self.assertEqual(self.change(answer, 'undo')['kind'], 'draft')
+        self.assertEqual(pack.current(self.company, value), before)
+        self.assertEqual(pack.hidden(self.company, value), hidden)
+        if repeat:
+            self.assertTrue(self.change(answer)['can_undo'])
+            self.assertTrue(pack.compare(self.company, value)['already'])
+        self.assertEqual(self.other.write_date, other)
+        self.assertEqual(self.env['mail.mail'].sudo().search([]).ids, mail)
+        return answer
+
+    def test_name_and_contact(self):
+        details = self.pack('co_01')
+        value = dict(name='Example factory', vat='', company_registry='AB-12')
+        for invalid in ('', 'a' * 257, 'Missing [number]'):
+            with self.assertRaises(UserError) as error:
+                details.clean(dict(value, name=invalid))
+            self.assertEqual(error.exception.time_box['field'], 'name')
+        with self.assertRaises(UserError):
+            details.clean(dict(value, currency_id=self.company.currency_id.id))
+        self.round_trip(details, value, ['documents'])
+        contact = self.pack('co_03')
+        address = dict(phone='+61 2 0000 0000', email='desk@example.invalid', website='https://example.invalid')
+        for bad in (dict(email='bad'), dict(phone='[phone]'), dict(website='a' * 513)):
+            with self.assertRaises(UserError):
+                contact.clean(dict(address, **bad))
+        answer = self.round_trip(contact, address)
+        contact.apply(dict(address, phone='12345'), self.company)
+        with self.assertRaises(UserError):
+            self.change(answer, 'undo')
+
+    def test_address_and_wrong_company(self):
+        address = self.pack('co_02')
+        country = self.env.ref('base.au')
+        self.company.country_id = self.env.ref('base.nz')
+        state = country.state_ids[:1]
+        value = dict(street='1 Example Street', street2='', city='Example Town',
+                     zip='3000', state_id=state.id, country_id=country.id)
+        self.assertIn(country.id, address.choices(self.company)['country_id']['choices'])
+        self.assertIn(state.id, address.steps(value)[-1]['choices'])
+        with self.assertRaises(UserError):
+            address.clean(dict(value, country_id=self.company.country_id.id))
+        wrong = self.service.with_context(allowed_company_ids=[self.other.id, self.company.id]).env.ref(
+            'pb_client_setup.q_co_02')._pack()
+        self.assertTrue(wrong.blocked(self.other))
+        with self.assertRaises(UserError):
+            wrong.apply(value, self.other)
+        self.round_trip(address, value, ['documents', 'country'])
+
+    def test_logo_has_no_upload_path(self):
+        from odoo.addons.pb_settings.tests.test_company_profile import _PNG
+        pack = self.pack('co_04')
+        self.company.logo = _PNG
+        with self.assertRaises(UserError):
+            pack.clean(dict(logo=_PNG))
+        with self.assertRaises(UserError):
+            self.service._attach_answer_file(pack.question.id, 0, 'picture.jpg', b'image')
+        self.assertIn('keep', pack.choices(self.company)['logo_use']['choices'])
+        self.round_trip(pack, dict(logo_use='none'), ['documents'], repeat=False)
+        self.assertTrue(self.company.logo)
+
+    def test_joiner_note_and_hr_permissions(self):
+        pack = self.pack('pe_15')
+        value = dict(place='Front desk', bring='Signed forms')
+        for bad in (dict(bring='a' * 501), dict(auto_invite=True)):
+            with self.assertRaises(UserError):
+                pack.clean(dict(value, **bad))
+        before = self.service.env[pack.model].settings()['auto_invite']
+        answer = self.round_trip(pack, value, ['joiners'])
+        self.assertEqual(self.service.env[pack.model].settings()['auto_invite'], before)
+        admin = self.staff('Settings reviewer', 'setup-only', ['base.group_system'])
+        self.assertFalse(self.env[pack.model].with_user(admin)._can_manage())
+        row = self.row(answer, self.service.with_user(admin).with_context(allowed_company_ids=self.company.ids))
+        self.assertIn('Ask someone in HR', row['blocked'])
+        self.assertTrue(row['read_only'])
+        self.assertFalse(row['link']['action'])
+
+    def test_brand_is_a_local_draft_until_the_service_is_safe(self):
+        pack = self.pack('co_05')
+        value = dict(name='Example portal', colour='#123abc')
+        for bad in (dict(colour='blue'), dict(colour='#abcd'), dict(logo='image')):
+            with self.assertRaises(UserError):
+                pack.clean(dict(value, **bad))
+        self.assertEqual(pack.confirmation(value, self.company)[0]['code'], 'site')
+        before = pack.current(self.company)
+        pack.confirmations = ('site',)
+        with self.assertRaises(UserError):
+            pack.apply(value, self.company)
+        self.assertEqual(pack.current(self.company), before)
+        self.assertTrue(self.row(self.confirm(pack, value))['blocked'])
+
+    def test_jobs_keep_shared_levels_and_refuse_archived_jobs(self):
+        pack = self.pack('pe_03')
+        shared = self.env['pb.job.level'].create(dict(name='Example common level', company_id=False))
+        existing = self.env['hr.job'].create(dict(name='Packing lead', company_id=self.company.id))
+        foreign = self.env['hr.job'].create(dict(name='Packing lead', company_id=self.other.id))
+        value = dict(rows=[dict(job='Packing assistant', level=shared.name),
+                           dict(job=existing.name, level='Example senior level')])
+        self.assertIn(dict(name=shared.name, fixed=True), pack.choices(self.company)['levels'])
+        with self.assertRaises(UserError):
+            pack.clean(dict(rows=value['rows'] * 2))
+        self.round_trip(pack, value)
+        self.assertEqual(existing.pb_level_id.company_id, self.company)
+        self.assertFalse(shared.company_id or foreign.pb_level_id)
+        existing.active = False
+        with self.assertRaises(UserError):
+            pack.clean(value)
+
+    def test_team_cost_centres(self):
+        pack = self.pack('pe_04')
+        team, other = self.env['hr.department'].create([
+            dict(name='Packing', company_id=c.id) for c in (self.company, self.other)])
+        self.assertNotIn(other.id, pack.choices(self.company)['teams'])
+        row = dict(name='Packing costs', code='PACK', team=team.id)
+        with self.assertRaises(UserError):
+            pack.clean(dict(rows=[dict(row, team=other.id)]))
+        answer = self.round_trip(pack, dict(rows=[row]))
+        self.assertEqual(team.pb_cost_centre_id.code, 'PACK')
+        self.assertFalse(other.pb_cost_centre_id)
+        team.pb_cost_centre_id = False
+        with self.assertRaises(UserError):
+            self.change(answer, 'undo')
+
+    def test_contract_count_includes_name_and_code(self):
+        pack = self.pack('pe_04')
+        team = self.env['hr.department'].create(dict(name='Packing', company_id=self.company.id))
+        for name in ('PACK', 'Packing costs'):
+            employee = self.env['hr.employee'].with_company(self.company).create(dict(
+                name=name, company_id=self.company.id, department_id=team.id,
+                resource_calendar_id=self.company.resource_calendar_id.id))
+            self.env['hr.contract'].with_company(self.company).create(dict(
+                name=name, employee_id=employee.id, wage=10000, state='open',
+                date_start='2026-01-01', company_id=self.company.id, costcenter=name))
+        value = dict(rows=[dict(name='Packing costs', code='PACK', team=team.id)])
+        self.assertIn('2 contracts', pack.confirmation(value, self.company)[0]['message'])
+        with self.assertRaises(UserError):
+            pack.apply(value, self.company)
+
+    def test_group_limits_do_not_grant_access(self):
+        pack = self.pack('co_09')
+        person = self.staff('Example reader', 'figures', both=True)
+        row = dict(person=person.login, kind='company', ref=self.company.id)
+        for bad in (dict(kind='site'), dict(ref=self.other.id), dict(person='Unknown account')):
+            with self.assertRaises(UserError):
+                pack.clean(dict(rows=[dict(row, **bad)]))
+        self.assertIn('company', pack.choices(self.company)['kinds'])
+        self.round_trip(pack, dict(rows=[row]), ['scope-%s' % person.id])
+        all_figures = dict(rows=[dict(person=person.id, kind='all')])
+        with self.assertRaisesRegex(UserError, 'more access'):
+            pack.apply(all_figures, self.company)
+        self.assertEqual(self.env['pb.group.visibility'].scope_for(person)['company_ids'], self.company.ids)
+
+    def test_missing_apps_and_no_change(self):
+        for key in ('co_01', 'co_02', 'co_03', 'co_04', 'co_05', 'co_09', 'pe_03', 'pe_04', 'pe_15'):
+            pack = self.service.env.ref('pb_client_setup.q_' + key)._pack()
+            with patch.object(pack, 'model', 'missing.optional.service'):
+                self.assertTrue(pack.blocked(self.company))
+                self.assertTrue(pack.review_access(self.company))
+                self.assertIsNone(pack.current(self.company))
+        pack = self.pack('co_01')
+        with patch.object(type(self.env[pack.model]), 'save', side_effect=AssertionError('Unexpected save')):
+            answer = self.confirm(pack, pack.current(self.company))
+            row = self.row(answer)
+            self.assertTrue(row['matched_at_review'])
+            self.assertFalse(row['can_undo'])
+
+    def test_private_answers_and_review(self):
+        pack = self.pack('co_03')
+        answer = self.confirm(pack, dict(phone='123', email='local@example.invalid', website=''))
+        reader = self.staff('Example analyst', 'company-reader')
+        self.plan.write(dict(mode='analyst', analyst_id=reader.id))
+        service = self.service.with_user(reader).with_context(allowed_company_ids=self.company.ids)
+        row = self.row(answer, service)
+        self.assertTrue(row['read_only'])
+        self.assertFalse(row['can_undo'] or row['link']['action'])
+        with self.assertRaises(AccessError):
+            service.change_review(service.review_settings()['token'], 'apply', answer.id)
+        self.assertFalse({'CO-01', 'CO-03', 'CO-09'} & self.plan._targets(False).keys())
+        with patch.object(type(self.plan), '_connection', side_effect=AssertionError('Unexpected connection')):
+            for key in ('co_01', 'co_02', 'co_03', 'co_04', 'co_05', 'co_09', 'pe_03', 'pe_04', 'pe_15'):
+                question = self.env.ref('pb_client_setup.q_' + key)
+                self.assertEqual(self.plan._read_pack_words(question, question._pack(), {}, 'Private text'), ({}, False))
+        for key in ('pe_05', 'pe_06', 'pe_14'):
+            question = self.env.ref('pb_client_setup.q_' + key)
+            item = self.service._attach_answer_file(question.id, 0, 'staff.txt', b'Private text')
+            self.assertNotIn('f%s' % item.file_ids.id, self.plan._inventory(False))
+
+    def test_history_and_repeatable_translation_refresh(self):
+        pack = self.pack('co_01')
+        earlier = {'rows': [{'0': 'Earlier name', '1': 'K1'}]}
+        self.assertIn('Earlier name', pack.preview(earlier))
+        self.assertFalse(pack.read_answer(earlier))
+        answer = self.env['pb.cs.answer'].create(dict(plan_id=self.plan.id, question_id=pack.question.id,
+                                                       state='answered', value=earlier))
+        stock = stock_wording()['q_co_05']
+        question = self.env.ref('pb_client_setup.q_co_05')
+        for lang in ('vi_VN', 'id_ID'):
+            self.env['res.lang']._activate_lang(lang)
+            for field, translations in stock.items():
+                question.update_field_translations(field, {lang: translations[lang][0]})
+            question.update_field_translations('detail', {lang: 'Local wording'})
+        path = Path(__file__).parents[1] / 'migrations/19.0.16.0.0/post-migrate.py'
+        spec = spec_from_file_location('company_words', path)
+        migration = module_from_spec(spec)
+        spec.loader.exec_module(migration)
+        for attempt in range(2):
+            migration.migrate(self.env.cr, '19.0.15.2.8')
+            self.assertEqual(answer.state, 'open')
+            self.assertEqual(answer.value, earlier)
+            for lang in ('vi_VN', 'id_ID'):
+                for field, translations in stock.items():
+                    expected = 'Local wording' if field == 'detail' else translations[lang][-1]
+                    self.assertEqual(question.with_context(lang=lang)[field], expected)

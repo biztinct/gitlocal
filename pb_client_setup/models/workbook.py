@@ -71,6 +71,8 @@ class Excel(models.Model):
         return {}
 
     def _sheet_hint(self, q):
+        if q.adapter_key in ('company_details', 'joiner_note', 'site_brand', 'people_scope', 'cost_centres', 'job_levels'):
+            return self.env._('Answer this question in Answers. Leave this cell blank.')
         if q.adapter_key in ('work_weeks', 'repeating_roster', 'week_people', 'days_off',
                              'late_groups', 'shift_cover', 'schedule_budget',
                              'tax_year_start', 'normal_days', 'pay_month_dates'):

@@ -10,7 +10,7 @@ async function checkQuestionHelp() {
         const rows = [...document.querySelectorAll("article")];
         const history = ["WF-14", "WF-15", "WF-16", "WF-17", "AT-01", "AT-02", "AT-03", "AT-04",
             "WF-25", "NS-01", "NS-04", "NS-05", "NS-06", "NS-07", "NS-08", "NS-25",
-            "OP-14", "PY-23", "NS-12", "NS-20", "OP-17", "OP-19", "OP-23", "AR-01", "AR-02", "AP-06", "AP-10", "AP-20", "AP-21", "AP-26", "AP-47", "AP-49", "AP-57"];
+            "OP-14", "PY-23", "NS-12", "NS-19", "NS-20", "NS-30", "OP-17", "OP-19", "OP-23", "AR-01", "AR-02", "AP-06", "AP-10", "AP-20", "AP-21", "AP-26", "AP-47", "AP-49", "AP-57"];
         check(document.getElementById("AP-66") && document.getElementById("WF-13")
             && history.every(key => !document.getElementById(key)), "Current questions");
         const panels = kind => [...document.querySelectorAll(`details[data-kind="${kind}"]`)];

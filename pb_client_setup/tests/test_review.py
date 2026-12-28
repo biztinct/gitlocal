@@ -139,9 +139,9 @@ class TestReview(TransactionCase):
 
     def test_home_company_mismatch_stops_profile_change(self):
         original = self.env.user.company_id.phone
-        company = self.answer('co_03', {'rows': [{'1': '555 0102'}]})
-        self.change('accept', company)
-        result = self.change()
+        company = self.answer('co_03', dict(phone='555 0102', email='', website=''))
+        result = self.change(value=[company.id])
+        self.assertTrue(result['rows'][0]['read_only'])
         self.assertIn('main company', result['rows'][0]['issue'])
         self.assertEqual(original, self.env.user.company_id.phone)
         self.assertFalse(self.company.phone)
@@ -158,8 +158,7 @@ class TestReview(TransactionCase):
         shifts = self.answer('wf_01', {'rows': [
             {'name': 'Early', 'start': '06:00', 'end': '14:00', 'break': '0'},
             {'name': 'Late', 'start': '10:00', 'end': '10:00', 'break': '0'}]})
-        company = self.answer('co_03', {'rows': [{'1': '555 0102'}]})
-        self.change('accept', company)
+        company = self.answer('co_03', dict(phone='555 0102', email='', website=''))
         result = self.change(value=[company.id, shifts.id])
         self.assertEqual(self.company.phone, '555 0102', result)
         self.assertTrue(result['rows'][-1]['blocked'])
@@ -370,7 +369,9 @@ class TestReview(TransactionCase):
             answers.append(self.answer('le_12', rows('Yes', 'Yes', '30')))
             answers.append(self.answer('le_13', rows('No', 'Monthly', 'training@example.invalid')))
         if 'pb.org.structure' in self.env:
-            answers.append(self.answer('pe_04', rows('Plant', 'PLANT', self.company.name, 'West')))
+            team = self.env['hr.department'].create(dict(name='West', company_id=self.company.id))
+            centre = self.answer('pe_04', dict(rows=[dict(name='Plant', code='PLANT', team=team.id)]))
+            answers.append(centre)
         if 'pb.review.forms' in self.env:
             cycle = self.env['pb.goal.cycle'].create({'name': 'Learning year', 'company_id': self.company.id,
                 'date_start': '2027-01-01', 'date_end': '2027-12-31'})
@@ -385,9 +386,10 @@ class TestReview(TransactionCase):
         self.assertEqual(len(start), len(answers))
         self.assertTrue(all(r['kind'] == 'draft' for r in start), [(r['name'], r['kind']) for r in start])
         for answer in answers:
-            self.change('accept', answer)
+            if answer.question_id.bank_key != 'PE-04':
+                self.change('accept', answer)
         self.assertFalse(self.env['pb.settings.source'].search_count([('company_id', '=', self.company.id)]))
-        result = self.change()['rows']
+        result = self.change(value=[answer.id for answer in answers])['rows'] if answers else []
         self.assertEqual([(r['name'], r['issue']) for r in result if r['kind'] != 'updated'], [])
         self.assertEqual(self.env['pb.settings.source'].search_count([('company_id', '=', self.company.id)]), len(answers))
         if 'pb.training' in self.env:
@@ -436,15 +438,15 @@ class TestReview(TransactionCase):
             'company_id': self.company.id, 'company_ids': [Command.set(self.company.ids)],
             'group_ids': [Command.set([self.env.ref('base.group_system').id])]})
         self.service = self.service.with_user(admin)
-        first = self.answer('co_01', {'rows': [{'0': 'Fern Grove'}]})
-        second = self.answer('co_03', {'rows': [{'1': '555 0110'}]})
-        self.change('accept', first)
-        self.change('accept', second)
+        first = self.answer('co_01', dict(name='Fern Grove', vat='', company_registry=''))
+        second = self.answer('co_03', dict(phone='555 0110', email='', website=''))
         snapshot = self.service.review_settings()
         with self.assertRaises(UserError):
             self.service.change_review(snapshot['token'], 'update', value=[-1])
-        phone = self.company.phone
-        result = self.service.change_review(snapshot['token'], 'update', value=[first.id])
-        self.assertEqual([r['kind'] for r in result['rows']], ['updated', 'set'])
-        self.assertEqual(self.company.phone, phone)
+        name = self.company.name
+        result = self.service.change_review(snapshot['token'], 'update', value=[second.id])
+        self.assertEqual([r['kind'] for r in result['rows']], ['draft', 'updated'])
+        self.assertEqual(self.company.phone, '555 0110')
+        self.assertEqual(self.company.name, name)
+        self.change('apply', first, {'confirm': ['documents']})
         self.assertEqual(self.company.name, 'Fern Grove')

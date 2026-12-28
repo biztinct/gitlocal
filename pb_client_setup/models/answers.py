@@ -47,7 +47,7 @@ class SetupAnswer(models.Model):
         self.ensure_one()
         value = self.value or {}
         q = self.question_id
-        words = value.get('words') if q.shape == 'words' or value.get('choice') == 'other' else self._answer_text(rows=True)
+        words = value.get('words') if (q.shape == 'words' and not q._pack()) or value.get('choice') == 'other' else self._answer_text(rows=True)
         if q.editor in ('late', 'shifts') and value.get('rows'):
             from .setting_adapters import adapter_for
             adapter = adapter_for(self.env, q)
@@ -313,7 +313,7 @@ class SetupAnswers(models.Model):
         parts = [] if historical_table else pack.client_parts(value)
         for part in parts:
             part['summary_lines'] = pack.client_part_lines(part, value, added)
-        from .reading import _LOCAL_TIME, _LOCAL_PAY
+        from .reading import _LOCAL_TIME, _LOCAL_PAY, _LOCAL_COMPANY
         from .packs import SchemeCalendar
         from .roster_packs import NamedRows
         from .time_packs import TimeAnswer
@@ -321,7 +321,7 @@ class SetupAnswers(models.Model):
             current = dict(pack.lines(pack.current(company) or {}, company))
             for item in steps:
                 item['current'] = current.get(item['question'])
-        result = dict(time_page=isinstance(pack, TimeAnswer), local_only=pack.name in (*_LOCAL_TIME, *_LOCAL_PAY), readonly=readonly,
+        result = dict(time_page=isinstance(pack, TimeAnswer), local_only=pack.name in (*_LOCAL_TIME, *_LOCAL_PAY, *_LOCAL_COMPANY), readonly=readonly,
                       value=value, initial=initial, step=step, steps=steps,
                       parts=parts, words=guided.get('words', '') if steering else '',
                       draft_words=guided.get('draft_words', ''), steering=can_steer,
@@ -637,6 +637,8 @@ class SetupAnswers(models.Model):
         plan, person, questions, question, answer = self._answer_for(key, changing=True)
         if not question or revision != (answer.revision or 0):
             raise UserError(self.env._('Open the question again before adding your file.'))
+        if question.bank_key in ('CO-04', 'CO-05'):
+            raise UserError(self.env._('Change the logo in Settings › Your company.'))
         if answer.state == 'skipped':
             raise UserError(self.env._('Put this question back before changing its answer.'))
         if not answer:
