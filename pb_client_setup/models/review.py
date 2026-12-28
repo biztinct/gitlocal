@@ -717,11 +717,13 @@ class Review(models.Model):
             imported = sheet or answer.id in proposed
             correction = requirement.accepted_correction if guided else answer._plain_correction(requirement)
             payload = correction or answer.value or {}
+            # The current answer determines what to show. The matching
+            # decision supplies the saved status or the original request.
+            corrected = bool(correction and requirement.revision == answer.revision)
             prior = latest.get(answer.id)
-            if (prior and not guided and not correction and not requirement.decision
+            if (prior and not guided and not requirement.decision
                     and prior.decision in ('updated', 'pending')
-                    and prior.fingerprint == self._fingerprint(
-                        answer, payload, through_revision=prior.revision if imported and payload else None)):
+                    and prior.fingerprint == self._fingerprint(answer, payload, through_revision=prior.revision)):
                 requirement = prior
             if isinstance(adapter, SchemeHistory):
                 adapter.bind_history(requirement)
@@ -729,10 +731,9 @@ class Review(models.Model):
             if imported and status == 'set' and requirement.decision != 'accepted':
                 status = 'draft'
             submitted = []
-            corrected = bool(correction and requirement.revision == answer.revision)
             original_text = ''
             if kept_notice and answer.id not in undoable:
-                status, sentence = 'manual', self.env._('No change')
+                status, sentence = 'manual', ''
             elif kept_costs:
                 status, sentence = 'set', self.env._('No change')
             elif requirement.decision == 'updated' and not payload and answer.file_ids:
@@ -804,7 +805,10 @@ class Review(models.Model):
                                and not corrected and status == 'draft' and guided):
                 review['earlier_correction'] = answer._earlier_answer(earlier.accepted_correction)
             if kept_notice and status == 'manual':
-                review.update(read_only=True, kept_notice=True, blocked=sentence, link=dict(link, action=False))
+                review.update(read_only=True, kept_notice=True, text=sentence,
+                              blocked=self.env._('No change'), link=dict(link, action=False))
+            if corrected and not guided and status in ('updated', 'pending'):
+                review['value'] = payload
             if isinstance(adapter, Pack) and (corrected or original_text or answer.released_current):
                 original = original_text or (answer._answer_text() if answer.value else ', '.join(answer.file_ids.mapped('name')))
                 review['client_text'] = '\n'.join(filter(None, (original, answer._answer_notes())))
@@ -838,7 +842,7 @@ class Review(models.Model):
                 review['submitted_lines'] = submitted
             if requirement.problem == 'This change was undone.':
                 review['issue'] = review['undone'] = self.env._('This change was undone.')
-            if imported:
+            if imported and not (document and answer.staff_entered):
                 entry = proposed.get(answer.id)
                 review['source'] = (plan._document_types().get(entry.source, self.env._('Own words'))
                                     if entry else self.env._('Excel'))

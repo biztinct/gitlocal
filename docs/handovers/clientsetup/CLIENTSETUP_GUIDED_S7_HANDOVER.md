@@ -31,7 +31,7 @@ get their own tests in their modules, with version bumps.
 
 Housekeeping as in S5. Stop after each task and report in at most 250 words.
 
-## 3. Upgrade and recovery, 19.0.17.11.0
+## 3. Upgrade and recovery, 19.0.17.12.0
 
 Only upgrades from versions below 19.0.11 start the conversion. Later test
 versions already use the new headings. The post step marks the work as needed.
@@ -62,9 +62,9 @@ When the client leaves words, an administrator must check the answer even
 if the settings match.
 
 Record a correction only when an administrator accepts a different answer.
-Keep it through Save, Undo and later changes in Settings. When a client
-adds details, attaches a file or confirms the same answer again, show the
-correction for a fresh check. Compare the original answer with the confirmed
+Keep it through Save, Undo and later changes in Settings. On guided forms,
+when a client adds details, attaches a file or confirms the same answer
+again, show the correction for a fresh check. Compare the original answer with the confirmed
 answer after both have been cleaned. Keep the original through draft edits.
 A different confirmed guided answer or a rejection ends the correction.
 Plain forms save automatically. Hide a correction while that value differs,
@@ -86,8 +86,11 @@ or have no recorded time. Matching suggestions leave saved decisions and revisio
 On plain questions, show the source file or workbook until the client saves
 the answer. Staff edits keep the warning and name staff as the source
 when the value changes. A note, supporting file, skip or restore preserves
-a matching saved decision or pending approval. Check the original files
-and value before reusing it. A hidden correction does not block a match.
+a matching saved decision or pending approval. Compare the value that would
+be saved, including any correction that still applies, and only the files
+present at the time of the decision. This also applies when a client saves
+the same value again. Show staff warnings only to reviewers. The client's
+document and Word download show the form and the person who answered.
 For an unchecked import, an administrator uses **Check the draft**, **Accept**, then **Save this setting**.
 Exclude these rows from group saves even after acceptance. Older workbooks
 may have no recorded filename. Guided answers still need client confirmation.

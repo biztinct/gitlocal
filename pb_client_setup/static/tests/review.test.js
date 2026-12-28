@@ -62,6 +62,22 @@ test("settings and tasks show each imported source sentence once", async () => {
     expect(notes.map(el => el.textContent)).toEqual([source, source]);
 });
 
+test("saved and pending plain corrections keep their labels and cannot be saved again", async () => {
+    await openReview([draft(1, {pack: false, kind: "updated", corrected: true}),
+        draft(2, {pack: false, kind: "pending", corrected: true, request: 12})]);
+    expect(".cs-table small:contains('Your correction')").toHaveCount(2);
+    expect(".cs-table button:contains('Waiting for approval')").toHaveCount(1);
+    expect(".cs-table button:contains('Save this setting')").toHaveCount(0);
+    expect(".cs-table button:contains('Check the draft')").toHaveCount(0);
+});
+
+test("a kept answer puts notes with the earlier correction outside the status", async () => {
+    await openReview([draft(1, {pack: false, kind: "manual", kept_notice: true, read_only: true,
+        text: "Check again next year", blocked: "No change", earlier_correction: "Earlier approver"})]);
+    expect(".cs-table .pbgs-chip").toHaveText("No change");
+    expect(".cs-table td:nth-child(2):contains('Earlier approver')").toHaveText(/Check again next year/);
+});
+
 test("a failed accepted answer can still be checked", async () => {
     await openReview([draft(1, {kind: "set", pack: false, issue: "Check the choice.", save_failed: true,
         fields: [], choices: [], value: {}})]);

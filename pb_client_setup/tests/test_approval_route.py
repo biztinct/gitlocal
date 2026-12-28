@@ -138,6 +138,7 @@ class TestApprovalRoute(TransactionCase):
 
     def test_keep_shows_an_earlier_correction_without_a_save_action(self):
         answer = self.confirm(steps('manager'))
+        answer.write(dict(clarification='Check again next year', clarification_revision=answer.revision))
         old = dict(rows=[dict(kind='role', name='Earlier approver')])
         self.plan.env['pb.cs.requirement'].create(dict(answer_id=answer.id, revision=answer.revision,
             decision='accepted', reviewed=old, released_reviewed=True, accepted_correction=old))
@@ -145,7 +146,8 @@ class TestApprovalRoute(TransactionCase):
         row = self.review()
         self.assertIn('Earlier approver', row['earlier_correction'])
         self.assertTrue(row['read_only'])
-        self.assertEqual(row['text'], 'No change')
+        self.assertEqual(row['blocked'], 'No change')
+        self.assertEqual(row['text'], 'Check again next year')
         self.assertEqual(self.initial, self.pack.current(self.company))
 
     def test_one_decider_ticks_save_read_back_and_undo(self):
@@ -484,7 +486,7 @@ class TestApprovalRoute(TransactionCase):
         with patch.object(type(self.plan), '_check_inputs', side_effect=AssertionError('Too early')):
             runpy.run_path(str(path / 'post-migrate.py'))['migrate'](self.env.cr, '19.0.10.0.1')
         self.assertFalse(signed.comparison_snapshot)
-        upgrade = path.parent / '19.0.17.11.0'
+        upgrade = path.parent / '19.0.17.12.0'
         runpy.run_path(str(upgrade / 'post-migrate.py'))['migrate'](self.env.cr, '19.0.10.0.1')
         finish = runpy.run_path(str(upgrade / 'end-migrate.py'))['migrate']
         finish(self.env.cr, '19.0.10.0.1')

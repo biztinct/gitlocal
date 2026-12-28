@@ -126,6 +126,33 @@ class TestDocument(TransactionCase):
         self.add()
         self.assertFalse(self.doc()['confirmation'])
 
+    def test_staff_warning_is_private_to_review_and_client_resave_keeps_decision(self):
+        q = self.env.ref('pb_client_setup.q_ws_16')
+        self.plan.area_ids.filtered(lambda area: area.area_id == q.area_id).enabled = True
+        answer = self.env['pb.cs.answer'].create(dict(plan_id=self.plan.id, question_id=q.id,
+            answered_by=self.env.uid, state='answered', revision=1, sheet_revision=1,
+            sheet_filename='Access.xlsx', value=dict(choice='read', words='')))
+        self.admin._save_answer(q.id, answer.revision, 'save', dict(choice='prepare'))
+        review = self.admin.review_settings()
+        row = next(r for r in review['rows'] if r['id'] == answer.id)
+        self.assertIn('Entered by staff', row['source'])
+        doc = self.doc()
+        line = next(r for r in doc['lines'] if r['question'] == q.id)
+        self.assertEqual(line['origin'], 'Set-up form, ' + answer.answered_by.name)
+        with ZipFile(BytesIO(word_document(self.company.name, 'Requirements', doc))) as archive:
+            text = ''.join(etree.fromstring(archive.read('word/document.xml')).itertext())
+        self.assertIn(line['origin'], text)
+        self.assertNotIn('the client has not checked this', text)
+        self.assertNotIn('Access.xlsx', text)
+        accepted = self.admin.change_review(review['token'], 'accept', answer.id)
+        self.admin.change_review(accepted['token'], 'apply', answer.id)
+        self.client._attach_answer_file(q.id, answer.revision, 'note.txt', b'Morning staff')
+        self.client._save_answer(q.id, answer.revision, 'save', dict(choice='prepare'))
+        self.assertFalse(answer._awaiting_confirmation())
+        saved = next(r for r in self.admin.review_settings()['rows'] if r['id'] == answer.id)
+        self.assertEqual(saved['kind'], 'updated')
+        self.assertFalse(saved.get('individual_only'))
+
     def test_t12_word_and_long_document(self):
         self.env['pb.cs.line'].create([{'plan_id': self.plan.id, 'source': 'note', 'area_id': self.area,
             'author_id': self.main.user_id.id, 'statement': 'Training <line> & %d' % i,

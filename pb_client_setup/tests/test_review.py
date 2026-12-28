@@ -186,7 +186,7 @@ class TestReview(TransactionCase):
         def check():
             row = self.service.review_settings()['rows'][0]
             self.assertTrue(row['corrected'])
-            self.assertEqual((row['kind'], row['value']), ('draft', correction))
+            self.assertEqual((row['kind'], row['value']), ('updated', correction))
 
         self.service._save_answer(answer.question_id.id, answer.revision, 'clarify', dict(words='Morning team'))
         check()
@@ -283,7 +283,8 @@ class TestReview(TransactionCase):
         self.service._save_answer(answer.question_id.id, answer.revision, 'save', dict(choice='read'))
         row = self.service.review_settings()['rows'][0]
         self.assertTrue(row['corrected'])
-        self.assertEqual(row['kind'], 'draft')
+        self.assertEqual(row['kind'], 'updated')
+        self.assertEqual(row['value']['choice'], 'prepare')
 
     def test_equal_plain_suggestion_keeps_saved_decision(self):
         answer = self.answer('ws_16', dict(choice='prepare', words=''))
@@ -354,7 +355,10 @@ class TestReview(TransactionCase):
     def test_imported_role_keeps_the_same_pending_request_after_a_note(self):
         self._check_access_request(imported=True)
 
-    def _check_access_request(self, *, imported):
+    def test_corrected_role_keeps_one_request_through_client_edits_and_approval(self):
+        self._check_access_request(imported=True, corrected=True)
+
+    def _check_access_request(self, *, imported, corrected=False):
         user = self.env['res.users'].with_context(no_reset_password=True).create({
             'name': 'Meadow Stone', 'login': 'meadow-review@example.invalid',
             'company_id': self.company.id, 'company_ids': [Command.set(self.company.ids)],
@@ -366,27 +370,71 @@ class TestReview(TransactionCase):
         role = self.env['pb.role.profile'].create({
             'name': 'Training register reader', 'description': 'Training example', 'area': 'system',
             'ability_ids': [Command.set(ability.ids)]})
-        row = self.answer('ws_19', {'rows': [{'0': user.name, '1': role.name, '2': self.company.name}]})
+        accepted = {'rows': [{'0': user.name, '1': role.name, '2': self.company.name}]}
+        original = {'rows': [{**accepted['rows'][0], '1': 'Earlier role'}]} if corrected else accepted
+        row = self.answer('ws_19', original)
+        actor = self.service
+        if corrected:
+            users = self.env['res.users'].with_context(no_reset_password=True)
+            contact_user = users.create(dict(name='Fern Lane', login='role-contact@example.invalid',
+                company_id=self.company.id, company_ids=[Command.set(self.company.ids)],
+                group_ids=[Command.set(self.env.ref('pb_client_setup.group_cs_client').ids)]))
+            self.plan.main_contact_id = self.env['pb.cs.contact'].create(dict(plan_id=self.plan.id,
+                name=contact_user.name, email=contact_user.login, user_id=contact_user.id))
+            actor = self.env['pb.cs.plan'].with_user(contact_user)
+            approver = users.create(dict(name='Willow Glen', login='role-checker@example.invalid',
+                company_id=self.company.id, company_ids=[Command.set(self.company.ids)],
+                group_ids=[Command.set(self.env.ref('base.group_user').ids)]))
+            approver.write({'group_ids': [Command.link(self.env.ref('biz_access.group_access_manager').id)]})
+            self.env['pb.access.request']._approval_seed_default(self.company)
+            responsibility = self.env['biz.approval.role'].search([('key', '=', 'approver')], limit=1)
+            holders = self.env['biz.approval.responsibility']
+            holders.search([('company_id', '=', self.company.id),
+                            ('role_id', '=', responsibility.id)]).write({'active': False})
+            holders.create(dict(company_id=self.company.id, role_id=responsibility.id, scope_key='',
+                                scope_label=self.company.name, user_id=approver.id))
         if imported:
             row.write(dict(sheet_revision=row.revision, sheet_filename='Roles.xlsx'))
-        self.change('accept', row)
+        self.change('accept', row, accepted if corrected else None)
         self.service = self.service.with_context(biz_access_engine_apply=True)
         result = (self.change('apply', row) if imported else self.change())['rows'][0]
         self.assertEqual(result['kind'], 'pending', result)
         if imported:
-            self.service._save_answer(row.question_id.id, row.revision, 'clarify', dict(words='Morning staff'))
+            actor._save_answer(row.question_id.id, row.revision, 'clarify', dict(words='Morning staff'))
             pending = self.service.review_settings()['rows'][0]
             self.assertEqual((pending['kind'], pending['request']), ('pending', result['request']))
             self.assertIn('Roles.xlsx', pending['source'])
+            if corrected:
+                self.assertTrue(pending['corrected'])
+                actor._attach_answer_file(row.question_id.id, row.revision, 'hours.txt', b'Morning staff')
+                actor._save_answer(row.question_id.id, row.revision, 'save', original)
+                self.assertFalse(row._awaiting_confirmation())
+                pending = self.service.review_settings()['rows'][0]
+                self.assertEqual((pending['kind'], pending['request']), ('pending', result['request']))
+                self.assertTrue(pending['corrected'])
             with self.assertRaisesRegex(UserError, 'Choose a current row'):
                 self.change('apply', row)
         self.assertEqual(self.change()['rows'][0]['request'], result['request'])
         request = self.env['biz.approval.request'].browse(result['request'])
-        saved = self.env['pb.cs.requirement'].search([('answer_id', '=', row.id)])
+        saved = self.env['pb.cs.requirement'].search([('answer_id', '=', row.id), ('decision', '=', 'pending')])
+        self.assertEqual(len(saved), 1)
         source = self.env['pb.access.request'].browse(saved.records)
         self.assertEqual(source.approval_request_id, request)
         self.assertEqual(len(source), 1)
         self.assertNotIn(group, user.all_group_ids)
+        if corrected:
+            step = request.step_ids.filtered(lambda item: item.status == 'active')
+            self.env['biz.approval.engine'].with_user(approver).with_company(self.company).decide(
+                request.id, step.key, 'approve')
+            self.env.invalidate_all()
+            self.assertEqual(source.state, 'applied')
+            self.assertIn(group, user.all_group_ids)
+            self.assertEqual(self.env['pb.access.request'].search([
+                ('company_id', '=', self.company.id), ('target_user_id', '=', user.id)]), source)
+            updated = self.service.review_settings()['rows'][0]
+            self.assertEqual((updated['kind'], updated['corrected']), ('updated', True))
+            self.assertEqual(updated['value'], accepted)
+            return
         self.env['ir.config_parameter'].sudo().set_param('pb_settings.live', 'yes')
         with self.assertRaisesRegex(UserError, 'Set-up has changed'):
             source._approval_apply(request)

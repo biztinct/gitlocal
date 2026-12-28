@@ -229,7 +229,11 @@ class TestCompanyPacks(TransactionCase):
         self.assertFalse(saved['corrected'] or saved.get('correction'))
         self.assertEqual(self.company.email, 'new@example.invalid')
         self.assertFalse(self.company.website)
-        document = self.service._document(self.plan, self.plan.env['pb.cs.contact'])
+        # As on the Requirements page, resolve the administrator's company
+        # and document scope before reading the private document lines.
+        plan, person = self.service._document_actor()
+        self.assertEqual(plan, self.plan)
+        document = self.service._document(plan, person)
         self.assertFalse(next(r['edited'] for r in document['lines'] if r['question'] == answer.question_id.id))
         self.assertFalse(self.change(answer, 'undo')['corrected'])
 
