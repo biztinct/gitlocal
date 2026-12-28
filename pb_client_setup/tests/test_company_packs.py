@@ -479,10 +479,17 @@ class TestCompanyPacks(TransactionCase):
             for key in ('co_01', 'co_02', 'co_03', 'co_04', 'co_05', 'co_09', 'pe_03', 'pe_04', 'pe_15'):
                 question = self.env.ref('pb_client_setup.q_' + key)
                 self.assertEqual(self.plan._read_pack_words(question, question._pack(), {}, 'Private text'), ({}, False))
+        # The reader resolves the caller and company before listing sources.
+        # The plan editor itself has no direct access to those records.
+        plan, person = self.service._document_actor()
+        self.assertEqual(plan, self.plan)
         for key in ('pe_05', 'pe_06', 'pe_14'):
             question = self.env.ref('pb_client_setup.q_' + key)
             item = self.service._attach_answer_file(question.id, 0, 'staff.txt', b'Private text')
-            self.assertNotIn('f%s' % item.file_ids.id, self.plan._inventory(False))
+            file_key = 'f%s' % item.file_ids.id
+            self.assertIn(file_key, plan._inventory(person, lookup=True))
+            self.assertNotIn(file_key, plan._inventory(person))
+            self.assertNotIn(file_key, plan._inventory(person, question))
 
     def test_history_and_repeatable_translation_refresh(self):
         pack = self.pack('co_01')

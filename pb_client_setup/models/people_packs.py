@@ -76,7 +76,7 @@ class PeopleTable(LocalAnswer, TimeAnswer, TimeChecks, Pack):
                 _keys(raw, self.columns)
                 row = self._clean(raw, options, result)
                 # A client can propose access without looking up the current limit.
-                if self.name != 'people_scope':
+                if not self.private_current:
                     self._lookup(self.env.company, row)
             except UserError as exc:
                 raise _row_error(index, getattr(exc, 'column', self.columns[0]), exc) from None
@@ -364,6 +364,7 @@ class CostCentres(PeopleTable):
 
 class PeopleScope(PeopleTable):
     name = 'people_scope'
+    private_current = True
     model = 'pb.group.room'
     action = 'pb_group.action_pb_group'
     ref = 'group'

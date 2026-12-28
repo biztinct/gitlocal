@@ -9,7 +9,6 @@ from odoo import api, fields, models
 from odoo.exceptions import AccessError, UserError
 from odoo.tools import format_date
 
-from .answers import _PRIVATE_PEOPLE
 from .setting_adapters import adapter_for
 
 
@@ -149,7 +148,7 @@ class Document(models.Model):
                 note = self.env._('The client needs to answer this question.')
             # A decision in the review must not reveal a match in the
             # client's requirements page or its downloaded copy either.
-            private = person and q.adapter_key in _PRIVATE_PEOPLE
+            private = person and getattr(adapter, 'private_current', False)
             if private and kind != 'ask':
                 kind = 'draft'
                 note = self.env._('Sent for review')

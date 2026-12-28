@@ -648,9 +648,8 @@ class TestRosterPacks(TimePackCase, TransactionCase):
             plan, _person, _questions, question, current = self.service._answer_for(answer.question_id.id)
             self.assertEqual((plan, current), (self.plan, answer))
             view = plan._pack_client_view(question, current)
-            self.assertTrue(view['confirmed'] and view['complete'], view)
-            self.assertEqual(view['status'], 'Sent for review')
-            self.assertFalse(view['saved'] or view['before_lines'] or view['after_lines'])
+            self.assertTrue(view['confirmed'] and view['saved'] and view['complete'], view)
+            self.assertEqual(view['status'], 'Saved in settings')
             self.assertTrue(view['readonly'])
             with self.assertRaisesRegex(UserError, 'already been saved'):
                 self.service._change_pack_answer(pack.question.id, revision, 'pack_change', {})

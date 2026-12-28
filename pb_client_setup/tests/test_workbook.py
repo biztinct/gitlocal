@@ -49,7 +49,9 @@ class TestSheets(TransactionCase):
             self.assertEqual(cells[5].value, q.detail)
             self.assertFalse(cells[1].value)
             self.assertFalse(cells[2].value)
-        chosen = questions.filtered(lambda q: q.shape in ('words', 'choice'))[:10]
+        # A free-text cell can only supply an ordinary words answer.
+        # Guided forms such as the two first-day boxes are tested separately.
+        chosen = questions.filtered(lambda q: q.shape == 'choice' or (q.shape == 'words' and not q._pack()))[:10]
         self.assertEqual(len(chosen), 10)
         for q in chosen:
             rows[q.name, q.example][1].value = q._choices()[0]['label'] if q.shape == 'choice' else 'Start on Monday.'
@@ -67,6 +69,24 @@ class TestSheets(TransactionCase):
         self.assertEqual(self.env['pb.cs.line'].search_count([('plan_id', '=', self.plan.id)]), 2)
         self.assertFalse(self.env['pb.cs.requirement'].search([('answer_id', 'in', answers.ids)]))
         self.assertTrue(all(not r[1].value for r in self.rows(self.export()).values()))
+
+    def test_first_day_workbook_text_is_kept_for_clarification(self):
+        question = self.env.ref('pb_client_setup.q_pe_15')
+        book = self.export()
+        cells = self.rows(book)[question.name, question.example]
+        self.assertEqual(cells[3].value, 'Answer this question in Answers. Leave this cell blank.')
+        cells[1].value = 'Start on Monday.'
+        raw = self.encoded(book)
+        for attempt in range(2):
+            self.assertEqual(self.service.import_questions(raw), dict(
+                read=1, matched=0, unclear=1, remarks=0, questions=[question.name]))
+        self.assertFalse(self.env['pb.cs.answer'].search_count([
+            ('plan_id', '=', self.plan.id), ('question_id', '=', question.id)]))
+        lines = self.env['pb.cs.line'].search([
+            ('plan_id', '=', self.plan.id), ('source', '=', 'sheet'), ('kind', '=', 'ask')])
+        self.assertEqual(len(lines), 1)
+        self.assertIn(question.name, lines.quote)
+        self.assertIn(cells[1].value, lines.quote)
 
     def test_t13_t18_bad_file_other_company_and_live(self):
         book = self.export()

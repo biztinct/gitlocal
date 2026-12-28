@@ -7,11 +7,6 @@ from odoo.exceptions import AccessError, UserError
 from odoo.tools import email_normalize
 
 
-# Only an administrator's review may compare staff assignments or access.
-# Even a yes/no match would let someone test guesses about another person.
-_PRIVATE_PEOPLE = frozenset({'people_scope', 'approval_holders', 'approval_cover', 'week_people', 'late_groups'})
-
-
 class SetupAnswer(models.Model):
     _name = 'pb.cs.answer'
     _description = 'Client answer'
@@ -245,7 +240,7 @@ class SetupAnswers(models.Model):
             answer.write(vals)
         else:
             answer = plan.env['pb.cs.answer'].create(dict(vals, plan_id=plan.id, question_id=question.id))
-        if (pack and action == 'confirm' and pack.name != 'site_brand' and pack.name not in _PRIVATE_PEOPLE
+        if (pack and action == 'confirm' and pack.name != 'site_brand' and not pack.private_current
                 and not pack.no_change(value) and not pack.blocked(plan.company_id, value)):
             if pack.equal(pack.current(plan.company_id, value), value):
                 plan._record_match(answer, plan.env['pb.cs.requirement'], pack, value)
@@ -357,14 +352,11 @@ class SetupAnswers(models.Model):
                 result.update(status=result['note'], saved=False, before_lines=[], after_lines=[])
             elif result['confirmed'] and pack.no_change(payload):
                 result.update(status=self.env._('No change'), saved=True, before_lines=[], after_lines=result['lines'])
-            elif result['confirmed'] and pack.name in _PRIVATE_PEOPLE:
+            elif result['confirmed'] and pack.private_current:
                 # Only echo the submitted answer. Do not send comparison data
                 # or a progress indicator even after an administrator reviews it.
                 result.update(status=self.env._('Sent for review'), private_review=True,
                               saved=False, before_lines=[], after_lines=[], step=None, parts=[])
-                if pack.name == 'approval_holders':
-                    for role in steps[0]['choices']['roles'].values():
-                        role.pop('today', None)
             elif result['confirmed']:
                 before = pack.current(company, payload) if pack.model in self.env else None
                 expected = pack.review_payload(company, payload) if isinstance(pack, OptionalValues) else payload
@@ -385,7 +377,9 @@ class SetupAnswers(models.Model):
                     not_set = snapshot.get('before_not_set', False)
                     after = decision.reviewed or payload
                 # The client never receives the administrator's reasons or warnings.
-                before_lines = (pack.lines(before, company) if before is not None else
+                private = ('approval_holders', 'approval_cover', 'week_people', 'late_groups')
+                render_before = pack.client_lines if pack.name in private else pack.lines
+                before_lines = (render_before(before, company) if before is not None else
                                 [('', self.env._('Not set yet'))] if not_set else [])
                 if isinstance(pack, NamedRows) and before is not None:
                     before_lines = pack.before_lines(company, payload, before)

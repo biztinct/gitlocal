@@ -91,6 +91,8 @@ class Pack(SettingAdapter):
     fields = ()
     later_group = None
     resolve_people = None
+    # A match alone can reveal a private setting, even without a comparison.
+    private_current = False
 
     def __init_subclass__(cls, **kwargs):
         super().__init_subclass__(**kwargs)
