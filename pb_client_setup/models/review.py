@@ -12,6 +12,7 @@ from odoo.tools import format_datetime
 
 from .packs import Pack, RuleSetPack, SchemeCalendar, SchemeHistory, TimeChecks, _text
 from .pay_rows import PayMonthDates, PayTable
+from .company_packs import LocalAnswer, SiteBrand
 from .question_editor import APPROVERS, LATE
 from .roster_packs import RosterTable
 from .time_packs import TimeAnswer
@@ -320,7 +321,7 @@ class Review(models.Model):
         rows, skipped = self._form_lines(plan, questions, include_undo=True)
         known = plan._known_values()
         for index, (row, answer, requirement, adapter) in enumerate(rows):
-            if isinstance(adapter, Pack) and row['kind'] not in ('ask', 'rejected'):
+            if isinstance(adapter, Pack) and row['kind'] not in ('ask', 'rejected', 'manual'):
                 self._pack_review(row, answer, requirement, adapter)
                 if row.get('holders_question') and row['holders_question'] not in questions.ids:
                     row.pop('holders_question')
@@ -334,6 +335,8 @@ class Review(models.Model):
                 # Clear the old attempt on an administrator's normal review;
                 # read-only examples must never write to the decision history.
                 if row['blocked']:
+                    if isinstance(adapter, LocalAnswer):
+                        row['read_only'] = True
                     row.update(issue=row['blocked'], save_failed=False)
                     if (record_matches and not row.get('read_only') and requirement.save_failed
                             and self.env.user.has_group('base.group_system') and not plan._is_live()):
@@ -449,7 +452,7 @@ class Review(models.Model):
             blocked = self.env._('Ask the client to confirm this answer first.')
         elif not saved and not info['already'] and not blocked and self.env.user.has_group('base.group_system'):
             blocked = pack.save_access(company, payload)
-            if blocked and (isinstance(pack, PayTable) or pack.name in ('other_name_account', 'site_brand')):
+            if blocked and (isinstance(pack, PayTable) or pack.name == 'other_name_account'):
                 row['read_only'] = True
 
         def display(lines):
@@ -637,6 +640,18 @@ class Review(models.Model):
                       'issue': requirement.problem or '', 'save_failed': requirement.save_failed,
                       'todo': requirement.todo or 'new',
                       'suggestion': self._suggestion(q), 'fields': [], 'choices': []}
+            if isinstance(adapter, SiteBrand) and status == 'manual':
+                reason = adapter.save_access(self.env.company, payload)
+                if not link['action'] or not adapter.can_open(self.env.company):
+                    link['action'] = False
+                    reason = self.env._('Ask a Settings administrator to open Branding for you.')
+                link['label'] = self.env._('Open in settings')
+                review.update(pack=adapter.name, read_only=True, blocked=reason, detail=reason,
+                              issue='', save_failed=False, confirmations=[], can_undo=False, already=False)
+                lines.append((review, answer, requirement, adapter))
+                continue
+            if isinstance(adapter, LocalAnswer):
+                review['short_summary'] = adapter.short_summary(payload, sentence)
             if isinstance(adapter, PayTable) and isinstance(payload.get('rows'), list):
                 count = len(payload['rows'])
                 if count > 1:
@@ -690,6 +705,8 @@ class Review(models.Model):
         q = answer.question_id
         if answer.state == 'talk':
             return 'ask'
+        if isinstance(adapter, SiteBrand):
+            return 'manual'
         if requirement.decision in ('updated', 'rejected', 'pending'):
             return requirement.decision
         if q.bank_key in ('CO-06', 'WF-28', 'PE-01', 'EX-04', 'PY-27'):

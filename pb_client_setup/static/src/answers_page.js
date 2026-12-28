@@ -96,7 +96,64 @@ function guidedFields(labels) {
     return {element, button, optionText, labelField, input, select, kindTable, picker, entries};
 }
 
-const timeTables = new Set(["table", "overtime_rules", "work_weeks", "repeating_roster", "days_off",
+// Render related answers together. All controls read their own current value,
+// so a response to an earlier autosave cannot replace a newer selection.
+export function companyControl(target, view, labels, markControl) {
+    const {element, input, select, picker, labelField} = guidedFields(labels);
+    const fields = new Map();
+    const controls = [];
+    target.classList.add("cs-company-form", "cs-time");
+    for (const step of view.steps) {
+        const {id, choices, question} = step;
+        const value = view.value[id] ?? view.initial[id] ?? "";
+        const multiline = id === "place" || id === "bring";
+        const node = step.control === "one" ? select(choices, value, true) :
+            multiline ? element("textarea") : input({type: "text"}, value);
+        if (multiline) {
+            node.rows = 3;
+            node.value = value;
+        }
+        if (id === "email" || id === "phone" || id === "website") {
+            node.inputMode = {email: "email", phone: "tel", website: "url"}[id];
+        }
+        node.dataset.box = id;
+        fields.set(id, node);
+        const label = labelField(question, step.control === "one" ? picker(node) : node);
+        label.dataset.timeStep = id;
+        if (id === "colour") {
+            const swatch = element("span", undefined, "cs-brand-swatch");
+            swatch.setAttribute("aria-hidden", "true");
+            const paint = () => {
+                swatch.style.backgroundColor = /^#[0-9a-f]{6}$/i.test(node.value.trim()) ? node.value.trim() : "";
+            };
+            paint();
+            node.addEventListener("input", paint);
+            label.append(swatch);
+        }
+        target.append(label);
+        controls.push([step, () => id === "state_id" || id === "country_id" ? Number(node.value) || false : node.value]);
+    }
+    const country = fields.get("country_id");
+    const province = fields.get("state_id");
+    if (country && province) {
+        function updateProvince(selected) {
+            const options = view.company_form.regions[country.value] || {};
+            const list = select(options, selected, true);
+            list.options[0].textContent = labels.noProvince;
+            province.replaceChildren(...list.childNodes);
+            province.value = Object.hasOwn(options, selected) ? selected : "";
+            province.disabled = !Object.keys(options).length;
+            province.parentElement.querySelector(".cs-leave-selected").textContent = province.selectedOptions[0].textContent;
+            province.closest("label").hidden = province.disabled;
+        }
+        updateProvince(view.value.state_id);
+        country.addEventListener("input", () => updateProvince(false));
+    }
+    target.addEventListener("input", markControl);
+    return controls;
+}
+
+const timeTables = new Set(["job_levels", "cost_centres", "people_scope", "table", "overtime_rules", "work_weeks", "repeating_roster", "days_off",
     "shift_cover", "schedule_budget", "week_people", "late_groups", "tax_year_start", "normal_days", "pay_month_dates"]);
 
 // Use the same grid, native pickers and labels as leave and approvals. Keep
@@ -220,6 +277,7 @@ export function timeControl(target, step, initial, labels, markControl) {
         }
         parent.append(body, add);
         draw();
+        return add;
     }
     function table(parent, titles, widths) {
         const node = kindTable(parent, titles, widths);
@@ -227,6 +285,82 @@ export function timeControl(target, step, initial, labels, markControl) {
         return node;
     }
     target.classList.add("cs-time");
+    if (["job_levels", "cost_centres", "people_scope"].includes(control)) {
+        const jobs = control === "job_levels";
+        const centres = control === "cost_centres";
+        const headings = jobs ? [labels.jobTitle, labels.level] : centres ?
+            [labels.code, labels.name, labels.team] : [labels.fullName, labels.figures, labels.limitTo];
+        const rows = initial?.length ? copy(initial) : [{}];
+        const list = table(target, headings, jobs ? [165, 145] : centres ? [96, 150, 150] : [160, 140, 140]);
+        columnsForRows.add(list);
+        list.classList.add("cs-people-table");
+        function suggestions(key, options) {
+            const choices = element("datalist");
+            choices.id = "cs-" + control + "-" + key;
+            for (const item of options) {
+                const option = new Option(item.fixed ? labels.sharedLevel : "", item.name);
+                choices.append(option);
+            }
+            target.append(choices);
+            return choices.id;
+        }
+        const jobList = jobs && suggestions("job", (c.jobs || []).map(name => ({name})));
+        const levels = jobs && suggestions("level", c.levels || []);
+        const codes = centres && suggestions("code", Object.keys(c.centres || {}).map(name => ({name})));
+        const addRow = repeat(list, rows, labels.add, () => ({}), (card, row) => {
+            const cell = (key, title, type = "text", spec = {}) => field(card, row, key, title, type, {column: true, ...spec});
+            if (jobs) {
+                cell("job", labels.jobTitle).setAttribute("list", jobList);
+                const level = cell("level", labels.level);
+                level.setAttribute("list", levels);
+                const fixed = element("small", labels.sharedLevel, "cs-time-amount");
+                level.after(fixed);
+                const showFixed = () => {
+                    fixed.hidden = !(c.levels || []).some(item => item.fixed &&
+                        item.name.toLocaleLowerCase() === level.value.trim().toLocaleLowerCase());
+                };
+                showFixed();
+                level.addEventListener("input", showFixed);
+            } else if (centres) {
+                const code = cell("code", labels.code);
+                code.setAttribute("list", codes);
+                const name = cell("name", labels.name);
+                cell("team", labels.team, c.teams || {}, {id: true});
+                const match = () => Object.keys(c.centres || {}).find(key =>
+                    key.toLocaleLowerCase() === code.value.trim().toLocaleLowerCase());
+                let prior = match();
+                code.addEventListener("input", () => {
+                    const key = match();
+                    if (!name.value || (prior && name.value === c.centres[prior])) {
+                        name.value = row.name = key ? c.centres[key] : "";
+                    }
+                    prior = key;
+                });
+            } else {
+                const person = cell("person", labels.fullName);
+                if (typeof row.person === "number") person.value = c.names?.[row.person] || "";
+                const available = Object.fromEntries(Object.entries(c.kinds || {}).filter(([key]) =>
+                    key === "all" || Object.keys(c[key] || {}).length));
+                const kind = cell("kind", labels.figures, available);
+                const destination = element("div", undefined, "cs-time-columns");
+                card.append(destination);
+                function limits() {
+                    destination.replaceChildren();
+                    if (row.kind === "all") {
+                        row.ref = false;
+                        destination.append(element("small", labels.keepLimit, "cs-time-amount"));
+                        return;
+                    }
+                    const ref = field(destination, row, "ref", labels.limitTo, c[row.kind] || {}, {id: true});
+                    ref.disabled = !row.kind;
+                }
+                kind.addEventListener("input", () => { row.ref = false; limits(); });
+                limits();
+            }
+        }, {min: 1});
+        addRow.className = "pbgs-btn pbgs-btn--sm cs-people-add";
+        return () => copy(rows);
+    }
     if (control === "tax_year_start" || control === "normal_days") {
         const tax = control === "tax_year_start";
         const headings = tax ? [labels.payScheme, labels.taxMonth] : [labels.payScheme, labels.dayBasis, labels.fixedDays];
@@ -785,7 +919,7 @@ export function timeControl(target, step, initial, labels, markControl) {
             card = find(`[data-time-step="${box.field}"]`) || find('[data-time-step="rules"]');
             if (!card && all("[data-time-step]").length === 1) card = find("[data-time-step]");
         }
-        const target = box.time ? card?.querySelector('[aria-invalid="true"]:not([aria-errormessage])') || card?.querySelector(`[data-box="${box.field}"], [data-key="${box.field}"]`) ||
+        const target = box.time ? card?.querySelector(`[data-box="${box.field}"], [data-key="${box.field}"]`) || card?.querySelector('[aria-invalid="true"]:not([aria-errormessage])') ||
             card?.querySelector("input:invalid,select:invalid,textarea:invalid,input,select,textarea") ||
             card?.querySelector(".cs-leave-name") :
             card?.querySelector(`[data-approval-field="${box.field}"]`);
@@ -1987,17 +2121,19 @@ export function timeControl(target, step, initial, labels, markControl) {
                     payday.after(other);
                 }
             }
+            const companyAnswer = view.company_answer;
+            if (view.note && !view.confirmed) content.append(element("p", view.note, "pbgs-hint"));
             const retained = view.failed_read && !view.steering && !view.confirmed;
             words.value = view.draft_words || (retained ? view.words : "") || "";
             none.textContent = retained ? labels.reviewRequest : labels.none;
             readControl = null;
             allControls = [];
             keep.hidden = !view.editing;
-            submit.textContent = labels.submit;
+            submit.textContent = view.note ? labels.reviewNote : labels.submit;
             submit.hidden = view.confirmed && !editing;
             change.hidden = view.editing ? !reviewingEdit && !askingPerson : !view.confirmed && !askingPerson && !view.complete;
             none.hidden = askingPerson || (view.confirmed && !editing) || !view.request_option;
-            find("[data-pack-words-box]").hidden = view.confirmed ||
+            find("[data-pack-words-box]").hidden = (companyAnswer && !askingPerson && !retained) || view.confirmed ||
                 (view.complete && !active && !askingPerson && (!view.editing || reviewingEdit));
             if (retained && !askingPerson) {
                 const hint = element("p", view.local_only && timeTables.has(view.step?.control)
@@ -2048,21 +2184,32 @@ export function timeControl(target, step, initial, labels, markControl) {
                 const status = heading(view.status);
                 status.className = "cs-pack-status";
                 lines(view.lines);
+                if (view.note) {
+                    if (focus) status.focus();
+                    return;
+                }
                 const flow = element("ol", undefined, "cs-pack-flow");
                 for (const text of [labels.confirmed, labels.draft, labels.saved]) flow.append(element("li", text));
                 flow.dataset.saved = String(view.saved);
                 content.append(flow);
                 const details = element("details");
-                details.append(element("summary", labels.see));
+                details.append(element("summary", companyAnswer ? labels.before : labels.see));
                 if (view.before_lines?.length) {
-                    details.append(element("h3", labels.before));
+                    if (!companyAnswer) details.append(element("h3", labels.before));
                     lines(view.before_lines, details);
                 }
-                details.append(element("h3", view.before_lines?.length ? labels.after : labels.your_answer));
-                lines(view.after_lines, details);
-                if (view.before_lines?.length || !["approval_holders", "approval_cover"].includes(view.steps?.[0]?.control)) {
+                if (!companyAnswer) {
+                    details.append(element("h3", view.before_lines?.length ? labels.after : labels.your_answer));
+                    lines(view.after_lines, details);
+                }
+                if (view.before_lines?.length || (!companyAnswer && !["approval_holders", "approval_cover"].includes(view.steps?.[0]?.control))) {
                     content.append(details);
                 }
+            } else if (view.company_form && (active || view.editing) && !reviewingEdit) {
+                const form = element("div", undefined, "cs-pack-fields");
+                allControls = companyControl(form, view, labels, markControl);
+                content.append(form);
+                change.hidden = true;
             } else if (view.editing && !reviewingEdit) {
                 active = payProblem ? view.steps[0] : view.step || view.steps[0];
                 for (const step of view.steps.filter(step => step.row === undefined && !step.choices?.payProblem)) {
@@ -2109,7 +2256,7 @@ export function timeControl(target, step, initial, labels, markControl) {
                     for (const step of view.steps.filter(step => !view.editing && step.optional && view.value[step.id] === undefined)) {
                         content.append(button(step.question, () => { active = step; editing = true; render(); }));
                     }
-                    submit.textContent = labels.confirm;
+                    submit.textContent = view.note ? labels.saveNote : labels.confirm;
                 } else if (active) {
                     const questionHeading = find(".pbgs-q h1");
                     const missingPart = active.question !== questionHeading.textContent;

@@ -859,3 +859,55 @@
     .cs-review-result:focus { outline: 2px solid #5a4bb0; outline-offset: 3px; }
     select { appearance: auto; background-image: none; }
 }
+
+// Company and people use the same tokens, native pickers and table as the other questions.
+.pbim.pbgs.cs-answers .cs-pack {
+    .cs-company-form {
+        align-items: start;
+        label { min-width: 0; overflow-wrap: anywhere; }
+        [data-time-step="colour"] { position: relative; }
+        [data-box="colour"] { padding-inline-end: 44px; }
+        .cs-brand-swatch {
+            position: absolute; inset-inline-end: 10px; bottom: 10px; pointer-events: none;
+            width: 20px; height: 20px; border: 1px solid var(--pbgs-line); border-radius: 5px;
+        }
+    }
+    .cs-people-add {
+        justify-self: start;
+        svg { width: 16px; height: 16px; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
+    }
+    .cs-people-table .cs-box-error { grid-column: 1 / -1; }
+    .cs-people-table .cs-leave-row label { align-content: start; }
+    .cs-people-table .cs-leave-select:has(select:disabled) { background: var(--pbgs-soft); }
+    .cs-people-table .cs-leave-select select:disabled { cursor: default; }
+    .cs-people-table .cs-time-amount { line-height: 1.5; margin: 0; }
+    .cs-company-form, .cs-people-table {
+        input:focus-visible, textarea:focus-visible, .cs-leave-select:focus-within {
+            outline: 2px solid var(--pbgs-p); outline-offset: 3px;
+        }
+        input, textarea, .cs-leave-select { min-height: 42px; }
+    }
+    @media (max-width: 480px) {
+        .cs-company-form, .cs-people-table {
+            input, textarea, .cs-leave-select { min-height: 44px; font-size: 16px; }
+        }
+        [data-pack-buttons] > button { white-space: normal; max-width: 100%; }
+    }
+}
+.pbim.pbgs.cs-review {
+    .cs-draft-row:not(:has(> input)) {
+        grid-template-columns: minmax(0, 1fr) auto;
+        > div:first-of-type { grid-column: 1; }
+        @media (max-width: 600px) {
+            grid-template-columns: minmax(0, 1fr);
+            > div:last-child { grid-column: 1; }
+        }
+    }
+    .cs-draft-row > div, .cs-draft-line, .cs-time-review .cs-leave-row > * {
+        min-width: 0; overflow-wrap: anywhere;
+    }
+    .cs-draft-row .pbgs-btn, .cs-draft-row .pbgs-chip {
+        white-space: normal; max-width: 100%; overflow-wrap: anywhere;
+    }
+    .cs-table :focus-visible { outline: 2px solid var(--pbgs-p); outline-offset: 2px; }
+}

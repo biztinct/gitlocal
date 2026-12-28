@@ -138,7 +138,11 @@ class Document(models.Model):
                 if action:
                     url = '/bizapp/' + (action.sudo().path or 'action-%s' % action.id)
             note = self.env._('Draft in: %(place)s', place=label) if kind == 'draft' else self.env._('Setting: %(place)s', place=label)
-            if kind == 'todo':
+            if row.get('pack') == 'site_brand':
+                # The document has no way to carry the Branding step in a URL.
+                note = adapter.client_note() if person else row['detail']
+                url = ''
+            elif kind == 'todo':
                 note = row['suggestion']
             elif kind == 'ask':
                 note = self.env._('The client needs to answer this question.')

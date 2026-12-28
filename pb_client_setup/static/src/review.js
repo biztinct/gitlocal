@@ -139,7 +139,7 @@ export class SetupReview extends Component {
         // Keep the destination and its menu together in the current window.
         const name = row.link.label;
         if (row.link.direct) return this.openTarget(row.link.direct, null, true);
-        if (row.link.context?.config_id || row.link.context?.pb_config || row.pack === "pay_change_alert") {
+        if (row.link.context?.config_id || row.link.context?.pb_config || row.pack === "pay_change_alert" || row.pack === "site_brand" || this.companyAnswer(row)) {
             return this.openTarget(row.link.action, row.link.context, true);
         }
         if (row.pack === "overtime_rules") {
@@ -177,8 +177,11 @@ export class SetupReview extends Component {
             this.state.busy = false;
         }
     }
+    companyAnswer(row) {
+        return ["company_details", "joiner_note", "job_levels", "cost_centres", "people_scope"].includes(row.pack);
+    }
     timePack(row) {
-        return ["rule_shifts", "rule_clock_window", "rule_night", "rule_rates", "overtime_rules", "ot_limits",
+        return this.companyAnswer(row) || ["rule_shifts", "rule_clock_window", "rule_night", "rule_rates", "overtime_rules", "ot_limits",
             "clock_extra_hours", "clock_handling", "self_service_time", "workforce_menu", "hours_for_pay",
             "work_weeks", "repeating_roster", "days_off", "shift_cover", "schedule_budget",
             "week_people", "late_groups", "tax_year_start", "normal_days", "pay_month_dates",
@@ -187,13 +190,13 @@ export class SetupReview extends Component {
     readBackLines(row) {
         const saved = row.comparison_after_lines || row.read_back;
         const current = row.comparison_current_lines || row.current_lines;
-        // Keep the timestamp and any saved dates that now differ from the table.
-        if (row.pack !== "pay_month_dates" || !current) return saved;
+        // Keep the timestamp and show only saved values that now differ from the table.
+        if (!current || (row.pack !== "pay_month_dates" && !this.companyAnswer(row))) return saved;
         return saved.filter(([label, value], index) =>
             label !== current[index]?.[0] || value !== current[index]?.[1]);
     }
     comparison(row) {
-        if (row.read_only && ["payday", "pay_closing_day"].includes(row.pack) && !row.before_lines?.length) {
+        if (row.read_only && (this.companyAnswer(row) || ["payday", "pay_closing_day"].includes(row.pack)) && !row.before_lines?.length) {
             return [{label: row.name || row.question_name, before: _t("You need permission to see this setting."),
                 after: row.summary || row.text, changed: true}];
         }

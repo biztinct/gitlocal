@@ -1188,6 +1188,8 @@ msgstr "Bạn có thể đổi giờ, đổi tên và thêm đủ các ca làm."
 #: code:addons/pb_client_setup/models/packs.py:0
 #: code:addons/pb_client_setup/models/approval_people.py:0
 #: code:addons/pb_client_setup/models/approval_route.py:0
+#: code:addons/pb_client_setup/models/company_packs.py:0
+#: code:addons/pb_client_setup/models/people_packs.py:0
 msgid "Check the answer and try again."
 msgstr "Kiểm tra câu trả lời rồi thử lại."
 
@@ -16164,7 +16166,9 @@ msgstr "Chỉ một người sẽ duyệt nghỉ phép. Có đúng không?"
 
 #. module: pb_client_setup
 #. odoo-javascript
+#. odoo-python
 #: code:addons/pb_client_setup/static/src/review.xml:0
+#: code:addons/pb_client_setup/models/review.py:0
 msgid "Open in settings"
 msgstr "Mở trong cài đặt"
 
@@ -24979,14 +24983,6 @@ msgstr "Nhờ nhân sự kiểm tra lời nhắn ngày đầu."
 
 #. module: pb_client_setup
 #. odoo-python
-#: code:addons/pb_client_setup/models/company_packs.py:0
-msgid ""
-"Ask the site administrator to change the name and colour in Settings › "
-"Branding."
-msgstr "Nhờ quản trị viên trang đổi tên và màu trong Cài đặt › Thương hiệu."
-
-#. module: pb_client_setup
-#. odoo-python
 #: code:addons/pb_client_setup/models/people_packs.py:0
 msgid "Bring back %(name)s in Job structure first."
 msgstr "Trước tiên, khôi phục %(name)s trong Cơ cấu công việc."
@@ -25065,6 +25061,7 @@ msgstr "Thành phố"
 #. module: pb_client_setup
 #. odoo-python
 #: code:addons/pb_client_setup/models/people_packs.py:0
+#: code:addons/pb_client_setup/controllers/answers.py:0
 msgid "Code"
 msgstr "Mã"
 
@@ -25267,6 +25264,7 @@ msgstr "Cơ cấu công việc › Tạm dừng tuyển dụng"
 #. module: pb_client_setup
 #. odoo-python
 #: code:addons/pb_client_setup/models/people_packs.py:0
+#: code:addons/pb_client_setup/controllers/answers.py:0
 msgid "Job title"
 msgstr "Chức danh"
 
@@ -25310,6 +25308,7 @@ msgstr "Tên pháp lý của công ty"
 #. module: pb_client_setup
 #. odoo-python
 #: code:addons/pb_client_setup/models/people_packs.py:0
+#: code:addons/pb_client_setup/controllers/answers.py:0
 msgid "Level"
 msgstr "Cấp bậc"
 
@@ -25524,12 +25523,6 @@ msgstr "Thông tin này hiện trên tài liệu của mọi người trong côn
 
 #. module: pb_client_setup
 #. odoo-python
-#: code:addons/pb_client_setup/models/company_packs.py:0
-msgid "This changes the opening screen for every company on this site."
-msgstr "Thao tác này thay đổi màn hình mở đầu cho mọi công ty trên trang này."
-
-#. module: pb_client_setup
-#. odoo-python
 #: code:addons/pb_client_setup/models/people_packs.py:0
 msgid "This would give %(name)s more access. Keep their current limit."
 msgstr "Thao tác này sẽ tăng quyền của %(name)s. Hãy giữ giới hạn hiện tại."
@@ -25636,3 +25629,79 @@ msgid ""
 msgstr ""
 "Ghi địa điểm và những thứ cần mang theo. Mọi nhân viên mới của công ty này "
 "sẽ đọc cùng một lời nhắn."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/company_packs.py:0
+msgid "%(count)s rows"
+msgstr "%(count)s dòng"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/review.py:0
+msgid "Ask a Settings administrator to open Branding for you."
+msgstr "Nhờ quản trị viên phần Cài đặt mở mục Thương hiệu cho bạn."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/controllers/answers.py:0
+msgid "Full name or work email"
+msgstr "Họ tên hoặc email công việc"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/controllers/answers.py:0
+msgid "Limit to"
+msgstr "Giới hạn trong"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/controllers/answers.py:0
+msgid "No state or province"
+msgstr "Không có bang hoặc tỉnh"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/controllers/answers.py:0
+msgid "Review my note"
+msgstr "Xem lại ghi chú của tôi"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/controllers/answers.py:0
+msgid "Save my note"
+msgstr "Lưu ghi chú của tôi"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/company_packs.py:0
+msgid ""
+"Set the name and colour on the Branding screen. It changes the opening "
+"screen for every company on this site."
+msgstr ""
+"Đặt tên và màu trên màn hình Thương hiệu. Thay đổi này áp dụng cho màn hình "
+"mở đầu của mọi công ty trên trang này."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/controllers/answers.py:0
+msgid "Shared level. Its name stays the same."
+msgstr "Cấp bậc dùng chung. Tên sẽ được giữ nguyên."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/controllers/answers.py:0
+msgid "This cannot remove an existing limit."
+msgstr "Bạn không thể bỏ giới hạn hiện có ở đây."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/controllers/answers.py:0
+msgid "Which figures?"
+msgstr "Được xem số liệu nào?"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/company_packs.py:0
+msgid "Your Payobook team will set this for you."
+msgstr "Đội ngũ Payobook sẽ thiết lập mục này cho bạn."

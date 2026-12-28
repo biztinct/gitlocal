@@ -3,7 +3,7 @@ import { describe, expect, test } from "@odoo/hoot";
 import { animationFrame } from "@odoo/hoot-mock";
 import { contains, mountWithCleanup, onRpc } from "@web/../tests/web_test_helpers";
 import { defineMailModels } from "@mail/../tests/mail_test_helpers";
-import { approvalChoice, limitHelp, timeControl } from "@pb_client_setup/answers_page";
+import { approvalChoice, companyControl, limitHelp, timeControl } from "@pb_client_setup/answers_page";
 import { SetupReview } from "@pb_client_setup/review";
 
 describe.current.tags("desktop");
@@ -844,4 +844,144 @@ test("tax years compare each scheme and open the separate statutory screen only 
     ui.state.data.rows[0].implementer_link.action = false;
     await animationFrame();
     expect(".cs-draft-check button:contains('Tax tables and funds')").toHaveCount(0);
+});
+
+const peopleLabels = {
+    jobTitle: "Job title", level: "Level", sharedLevel: "Shared level. Its name stays the same.",
+    code: "Code", name: "Name", team: "Team", fullName: "Full name or work email",
+    figures: "Which figures?", limitTo: "Limit to", keepLimit: "This cannot remove an existing limit.",
+};
+
+test("Branding is a note with a single link and no save, tick or undo", async () => {
+    const detail = "Set the name and colour on the Branding screen. It changes the opening screen for every company on this site.";
+    const link = {label: "Open in settings", action: "pb_settings.action_pb_settings_hub", context: {pb_lens: "branding"}};
+    const ui = await openReview([draft(1, {kind: "manual", pack: "site_brand", text: "Example portal · #123abc",
+        detail, blocked: detail, link, read_only: true, can_undo: false})]);
+    expect(ui.selectable).toEqual([]);
+    expect(".cs-draft-item, .cs-review input[type=checkbox]").toHaveCount(0);
+    expect(".cs-table button:contains('Confirm')").toHaveCount(0);
+    expect(".cs-table button:contains('Undo')").toHaveCount(0);
+    expect(".cs-table button:contains('Open in settings')").toHaveCount(1);
+    expect(document.querySelector(".cs-table").textContent.split(detail).length).toBe(2);
+    let target;
+    ui.action = {doAction: async (action, options) => { target = [action, options.additionalContext]; }};
+    await contains(".cs-table button:contains('Open in settings')").click();
+    expect(target).toEqual([link.action, link.context]);
+});
+
+test("Branding shows an instruction instead of an inaccessible link", async () => {
+    const detail = "Ask a Settings administrator to open Branding for you.";
+    await openReview([draft(1, {kind: "manual", pack: "site_brand", detail, blocked: detail, read_only: true,
+        link: {label: "Open in settings", action: false}})]);
+    expect(".cs-table button:contains('Open in settings')").toHaveCount(0);
+    expect(document.querySelector(".cs-table").textContent.includes(detail)).toBe(true);
+});
+
+test("company refusals keep a labelled Before column and have no tick box", async () => {
+    const row = draft(1, {pack: "joiner_note", name: "First-day note", read_only: true,
+        before_lines: [], summary: "Front desk", short_summary: "Front desk", blocked: "Ask someone in HR."});
+    const ui = await openReview([row]);
+    await check();
+    expect(ui.selectable).toEqual([]);
+    expect(".cs-draft-item input").toHaveCount(0);
+    expect(".cs-time-review .cs-leave-name strong").toHaveText("First-day note");
+    expect(".cs-time-review .cs-leave-header").toHaveText(/Before/);
+    expect(".cs-time-review .cs-time-after .cs-sentence").toHaveText("Front desk");
+    expect(".cs-draft-check button:contains('Confirm')").toHaveCount(0);
+});
+
+test("long lists show a count, then one full comparison, with a reason for a skipped save", async () => {
+    const lines = [["Assembly", "A · Labour"], ["Shipping", "B · Freight"]];
+    const row = draft(1, {pack: "cost_centres", short_summary: "2 rows", after_lines: lines,
+        before_lines: [["Assembly", "None"], ["Shipping", "None"]], confirmations: [{code: "links", message: "2 contracts"}]});
+    const ui = await openReview([row]);
+    expect(".cs-draft-row p").toHaveText("2 rows");
+    await check();
+    expect(".cs-time-review .cs-leave-row").toHaveCount(2);
+    expect(document.querySelector(".cs-draft-check").textContent.split("B · Freight").length).toBe(2);
+    expect(ui.readBackLines({...row, read_back: lines, current_lines: lines})).toEqual([]);
+    ui.state.data.batch_summary = {saved: 0, not_saved: 1};
+    ui.state.data.rows[0].batch_reason = "2 contracts";
+    ui.state.data.batch_skipped = [{name: row.name, reason: "2 contracts"}];
+    expect(ui.batchLabel).toBe("0 saved, 1 not saved · 1 needs your tick first.");
+});
+
+test("changing country leaves the street in place and clears the old province", () => {
+    const target = document.createElement("div");
+    const view = {
+        steps: [
+            {id: "street", question: "Street", control: "text", choices: {max: 256}},
+            {id: "country_id", question: "Country", control: "one", choices: {1: "First", 2: "Second", 3: "Third"}},
+            {id: "state_id", question: "Province", control: "one", choices: {5: "North"}},
+        ],
+        value: {street: "Example lane", country_id: 1, state_id: 5}, initial: {},
+        company_form: {regions: {1: {5: "North"}, 2: {6: "West"}}},
+    };
+    const controls = companyControl(target, view, {pick: "Choose", noProvince: "None"}, () => {});
+    const values = () => Object.fromEntries(controls.map(([step, read]) => [step.id, read()]));
+    expect(values()).toEqual(view.value);
+    const [country, province] = target.querySelectorAll("select");
+    const street = target.querySelector("input");
+    street.value = "New lane";
+    country.value = "2";
+    country.dispatchEvent(new Event("input", {bubbles: true}));
+    expect(target.querySelector("input") === street).toBe(true);
+    expect(values()).toEqual({street: "New lane", country_id: 2, state_id: false});
+    expect([...province.options].map(option => option.textContent)).toEqual(["None", "West"]);
+    province.value = "6";
+    expect(values().state_id).toBe(6);
+    country.value = "3";
+    country.dispatchEvent(new Event("input", {bubbles: true}));
+    expect(province.closest("label").hidden).toBe(true);
+    expect(values().state_id).toBe(false);
+});
+
+test("company text stays intact for validation and the first-day note keeps both lines", () => {
+    const target = document.createElement("div");
+    const view = {steps: ["place", "bring"].map(id => ({id, question: id, choices: {max: 500}, control: "text"})),
+        value: {place: "Front desk\nLevel 2", bring: "Photo ID"}, initial: {}, company_form: {}};
+    const controls = companyControl(target, view, {}, () => {});
+    expect(target.querySelectorAll("textarea").length).toBe(2);
+    expect(controls[0][1]()).toBe(view.value.place);
+    target.querySelector("textarea").value = "a".repeat(501);
+    expect(controls[0][1]().length).toBe(501);
+});
+
+test("shared levels are marked and job rows can be added and removed", () => {
+    const form = timeForm("job_levels", {jobs: ["Picker"], levels: [{name: "Starter", fixed: true}]},
+        [{job: "Picker", level: "Starter"}], peopleLabels);
+    expect(form.target.querySelector(".cs-time-amount").hidden).toBe(false);
+    form.set("level", "Senior");
+    expect(form.target.querySelector(".cs-time-amount").hidden).toBe(true);
+    form.target.querySelector(".cs-time-table > button").click();
+    expect(form.read().length).toBe(2);
+    form.target.querySelector('[data-time-row="1"] .cs-time-remove').click();
+    expect(form.read()).toEqual([{job: "Picker", level: "Senior"}]);
+});
+
+test("an existing cost centre fills its name and sends a numeric team", () => {
+    const form = timeForm("cost_centres", {teams: {4: "Dispatch"}, centres: {OPS: "Operations"}}, [], peopleLabels);
+    form.set("code", "OPS");
+    expect(form.box("name").value).toBe("Operations");
+    form.set("team", "4");
+    expect(form.read()).toEqual([{code: "OPS", name: "Operations", team: 4}]);
+    form.set("name", "Another name");
+    form.set("code", "NEW");
+    expect(form.read()[0].name).toBe("Another name");
+});
+
+test("access limits show names, retain a match and drop the previous choice when the limit changes", () => {
+    const form = timeForm("people_scope", {names: {9: "Example person"}, company: {3: "Workshop"}, division: {},
+        kinds: {company: "One company", all: "Everything", division: "One division"}},
+        [{person: 9, kind: "company", ref: 3}], peopleLabels);
+    expect(form.box("person").value).toBe("Example person");
+    expect(form.box("kind").querySelector('[value="division"]')).toBe(null);
+    form.set("kind", "all");
+    expect(form.box("ref")).toBe(null);
+    expect(form.read()).toEqual([{person: 9, kind: "all", ref: false}]);
+    form.set("kind", "company");
+    expect(form.read()[0].ref).toBe(false);
+    form.set("person", "New name");
+    form.set("ref", "3");
+    expect(form.read()).toEqual([{person: "New name", kind: "company", ref: 3}]);
 });

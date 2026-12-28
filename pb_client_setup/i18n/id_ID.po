@@ -1194,6 +1194,8 @@ msgstr "Ubah jam dan nama sif. Tambahkan semua sif yang ada."
 #: code:addons/pb_client_setup/models/packs.py:0
 #: code:addons/pb_client_setup/models/approval_people.py:0
 #: code:addons/pb_client_setup/models/approval_route.py:0
+#: code:addons/pb_client_setup/models/company_packs.py:0
+#: code:addons/pb_client_setup/models/people_packs.py:0
 msgid "Check the answer and try again."
 msgstr "Periksa jawaban Anda lalu coba lagi."
 
@@ -16403,7 +16405,9 @@ msgstr "Hanya satu orang yang akan menyetujui cuti. Apakah benar?"
 
 #. module: pb_client_setup
 #. odoo-javascript
+#. odoo-python
 #: code:addons/pb_client_setup/static/src/review.xml:0
+#: code:addons/pb_client_setup/models/review.py:0
 msgid "Open in settings"
 msgstr "Buka di pengaturan"
 
@@ -25316,15 +25320,6 @@ msgstr "Minta HR memeriksa pesan hari pertama."
 
 #. module: pb_client_setup
 #. odoo-python
-#: code:addons/pb_client_setup/models/company_packs.py:0
-msgid ""
-"Ask the site administrator to change the name and colour in Settings › "
-"Branding."
-msgstr ""
-"Minta administrator situs mengubah nama dan warna di Pengaturan › Merek."
-
-#. module: pb_client_setup
-#. odoo-python
 #: code:addons/pb_client_setup/models/people_packs.py:0
 msgid "Bring back %(name)s in Job structure first."
 msgstr "Pulihkan %(name)s di Struktur jabatan terlebih dahulu."
@@ -25405,6 +25400,7 @@ msgstr "Kota"
 #. module: pb_client_setup
 #. odoo-python
 #: code:addons/pb_client_setup/models/people_packs.py:0
+#: code:addons/pb_client_setup/controllers/answers.py:0
 msgid "Code"
 msgstr "Kode"
 
@@ -25609,6 +25605,7 @@ msgstr "Struktur jabatan › Jeda perekrutan"
 #. module: pb_client_setup
 #. odoo-python
 #: code:addons/pb_client_setup/models/people_packs.py:0
+#: code:addons/pb_client_setup/controllers/answers.py:0
 msgid "Job title"
 msgstr "Jabatan"
 
@@ -25653,6 +25650,7 @@ msgstr "Nama resmi perusahaan"
 #. module: pb_client_setup
 #. odoo-python
 #: code:addons/pb_client_setup/models/people_packs.py:0
+#: code:addons/pb_client_setup/controllers/answers.py:0
 msgid "Level"
 msgstr "Tingkat"
 
@@ -25868,12 +25866,6 @@ msgstr "Ini tampil pada dokumen semua orang di perusahaan ini."
 
 #. module: pb_client_setup
 #. odoo-python
-#: code:addons/pb_client_setup/models/company_packs.py:0
-msgid "This changes the opening screen for every company on this site."
-msgstr "Ini mengubah layar pembuka untuk semua perusahaan di situs ini."
-
-#. module: pb_client_setup
-#. odoo-python
 #: code:addons/pb_client_setup/models/people_packs.py:0
 msgid "This would give %(name)s more access. Keep their current limit."
 msgstr "Ini akan menambah akses %(name)s. Pertahankan batas saat ini."
@@ -25984,3 +25976,79 @@ msgid ""
 msgstr ""
 "Tuliskan tempat dan barang yang perlu dibawa. Semua karyawan baru perusahaan"
 " ini akan membaca pesan yang sama."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/company_packs.py:0
+msgid "%(count)s rows"
+msgstr "%(count)s baris"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/review.py:0
+msgid "Ask a Settings administrator to open Branding for you."
+msgstr "Minta administrator Pengaturan membuka bagian Merek untuk Anda."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/controllers/answers.py:0
+msgid "Full name or work email"
+msgstr "Nama lengkap atau email kantor"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/controllers/answers.py:0
+msgid "Limit to"
+msgstr "Batasi pada"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/controllers/answers.py:0
+msgid "No state or province"
+msgstr "Tanpa negara bagian atau provinsi"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/controllers/answers.py:0
+msgid "Review my note"
+msgstr "Periksa catatan saya"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/controllers/answers.py:0
+msgid "Save my note"
+msgstr "Simpan catatan saya"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/company_packs.py:0
+msgid ""
+"Set the name and colour on the Branding screen. It changes the opening "
+"screen for every company on this site."
+msgstr ""
+"Atur nama dan warna di layar Merek. Perubahan ini berlaku pada layar pembuka"
+" semua perusahaan di situs ini."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/controllers/answers.py:0
+msgid "Shared level. Its name stays the same."
+msgstr "Jenjang bersama. Namanya tetap sama."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/controllers/answers.py:0
+msgid "This cannot remove an existing limit."
+msgstr "Batas yang ada tidak dapat dihapus di sini."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/controllers/answers.py:0
+msgid "Which figures?"
+msgstr "Angka apa yang boleh dilihat?"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/company_packs.py:0
+msgid "Your Payobook team will set this for you."
+msgstr "Tim Payobook akan mengatur ini untuk Anda."

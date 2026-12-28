@@ -171,6 +171,8 @@ and say what replaced it.
 | CS164 | 2026-12-28 | Company details and first-day note. | The client can ask to keep or remove the current logo. Uploads belong in Company profile. The first-day note saves only the two texts. It never sends joining links. |
 | CS165 | 2026-12-28 | PE-03 covers jobs and levels. PE-04 links cost centres to teams. CO-09 can only narrow access. | Keep shared levels fixed and create levels for the current company. Count contract matches by name as well as code. Undo checks the original links and archives new rows. Check each person's current access before making a change. |
 | CS166 | 2026-12-28 | CO-05 stays a draft. Saving needs a separate change to Branding. | The existing save also changes websites, company icons and other shared records. The questionnaire checks the name and colour but blocks changes until Branding can save and undo just these two values. |
+| CS167 | 2026-12-28 | CO-05 is a note only. This replaces CS166. | The client enters the name and colour. The administrator uses Open in settings to go to Branding. No save, tick, group update or undo is offered for this note. People without access see who to ask. The shared Branding service stays unchanged. |
+| CS168 | 2026-12-28 | Client set-up 19.0.16.1.0, Company and people, task 2. | Company details and first-day notes use one form per question. Jobs, team cost centres and access limits use editable rows. The review shows short summaries, full comparisons and reasons for skipped changes. The client cannot inspect a person's existing access. Database and browser checks are still due. |
 
 ### CS114 — Approval amounts checked against their producers, 24 December 2026
 

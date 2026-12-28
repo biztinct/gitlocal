@@ -39,6 +39,17 @@ class ClientAnswers(http.Controller):
 
     def _pack_labels(self):
         return {
+            'jobTitle': request.env._('Job title'),
+            'level': request.env._('Level'),
+            'code': request.env._('Code'),
+            'fullName': request.env._('Full name or work email'),
+            'figures': request.env._('Which figures?'),
+            'limitTo': request.env._('Limit to'),
+            'keepLimit': request.env._('This cannot remove an existing limit.'),
+            'sharedLevel': request.env._('Shared level. Its name stays the same.'),
+            'noProvince': request.env._('No state or province'),
+            'reviewNote': request.env._('Review my note'),
+            'saveNote': request.env._('Save my note'),
             'payScheme': request.env._('Pay scheme'),
             'taxMonth': request.env._('First month of the tax year'),
             'dayBasis': request.env._('How to count working days'),
@@ -212,6 +223,9 @@ class ClientAnswers(http.Controller):
                      else pack.client_partial_lines(value) if row.value else [])
         else:
             lines = [('', line) for line in (question._summary(row.value or {}) or '').splitlines() if line]
+        if pack and hasattr(pack, 'short_summary') and lines:
+            summary = pack.short_summary(value, ' · '.join(' · '.join(filter(None, line)) for line in lines))
+            lines = [('', summary)]
         if not lines and row.clarification and row.clarification_revision == row.revision:
             lines = [('', row.clarification)]
         editable = (not plan._is_live() and not plan._saved_week_readonly(row)

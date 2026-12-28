@@ -1018,6 +1018,117 @@ class TestGuidedClient(HttpCase):
         self.assertTrue(self.change('pack_confirm')['confirmed'])
         self.assertEqual(self.reopen()['value'], dict(scheme_id=second['config_id'], rows=replacement))
 
+    def test_company_client_forms_and_brand_note(self):
+        company = self.plan.company_id
+        initial = (company.name, company.street, company.email, company.logo)
+        country = self.env.ref('base.au')
+        state = country.state_ids[:1]
+        for key, values in [
+                ('co_01', dict(name='Example workplace', vat='', company_registry='A-120')),
+                ('co_02', dict(street='1 Example Lane', street2='', city='Example Town', zip='3000',
+                               country_id=country.id, state_id=state.id)),
+                ('co_03', dict(phone='123456', email='office@example.invalid', website='')),
+                ('co_04', dict(logo_use='none')),
+                ('co_05', dict(name='Example workplace', colour='#123abc')),
+                ('pe_15', dict(place='Front desk', bring='Photo ID'))]:
+            self.q = self.env.ref('pb_client_setup.q_' + key)
+            if self.q._pack().model not in self.env:
+                continue
+            view = self.open_question()
+            self.assertTrue(view['company_answer'] and view['local_only'])
+            self.assertEqual({step['id'] for step in view['steps']}, set(values))
+            if key == 'co_02':
+                self.assertIn(str(state.id), view['company_form']['regions'][str(country.id)])
+            if key in ('co_04', 'co_05'):
+                self.assertFalse(html.fromstring(self.url_open(self.page_url).content).xpath('//*[@data-pack-view]//*[@data-upload]'))
+            if key == 'co_05':
+                self.assertEqual(view['note'], 'Your Payobook team will set this for you.')
+            self.change('pack_edit_many', changes=values)
+            self.assertEqual(self.reopen()['value'], values)
+            self.assertTrue(self.change('pack_submit_many', changes=values)['complete'])
+            self.assertTrue(self.change('pack_confirm')['confirmed'])
+            saved = self.reopen()
+            self.assertTrue(saved['confirmed'] and saved['lines'])
+            if key == 'co_05':
+                self.assertEqual(saved['status'], saved['note'])
+                self.assertFalse(saved['saved'] or saved['before_lines'] or saved['after_lines'])
+            self.change('pack_change')
+            self.change('pack_edit_many', changes=values)
+            self.assertEqual(self.change('pack_keep')['value'], values)
+        self.assertEqual((company.name, company.street, company.email, company.logo), initial)
+
+    def test_company_client_names_the_bad_field(self):
+        self.q = self.env.ref('pb_client_setup.q_co_03')
+        self.open_question()
+        response = self.url_open('/client-setup/answers/save', data={
+            'csrf_token': self.csrf, 'question': self.q.id, 'revision': self.revision,
+            'action': 'pack_submit_many', 'value': json.dumps(dict(changes=dict(phone='', email='bad', website='')))})
+        self.assertEqual(response.status_code, 409)
+        self.assertEqual(response.json()['box'], dict(time=True, field='email'))
+        self.assertIn('email', response.json()['error'])
+
+    def test_people_client_tables_and_later_team(self):
+        if 'pb.org.structure' not in self.env:
+            self.skipTest('Job structure is optional.')
+        company = self.plan.company_id
+        centre = self.env.ref('pb_client_setup.q_pe_04')
+        if not self.env['hr.department'].search_count([('company_id', '=', company.id)]):
+            self.assertIn(centre.id, self.plan._later_questions(centre))
+        team = self.env['hr.department'].create(dict(name='Example team', company_id=company.id))
+        self.assertNotIn(centre.id, self.plan._later_questions(centre))
+        for key, control, rows in [
+                ('pe_03', 'job_levels', [dict(job='Assistant', level='Starter'), dict(job='Lead', level='Senior')]),
+                ('pe_04', 'cost_centres', [dict(code='OPS', name='Operations', team=team.id)])]:
+            self.q = self.env.ref('pb_client_setup.q_' + key)
+            view = self.open_question()
+            self.assertEqual(view['step']['control'], control)
+            if key == 'pe_04':
+                self.assertEqual(view['step']['choices']['teams'][str(team.id)], team.complete_name)
+            self.assertTrue(self.change('pack_submit', changes=dict(rows=rows))['complete'])
+            self.assertTrue(self.change('pack_confirm')['confirmed'])
+            self.assertEqual(self.reopen()['value']['rows'], rows)
+            self.change('pack_change')
+            response = self.url_open('/client-setup/answers/save', data={
+                'csrf_token': self.csrf, 'question': self.q.id, 'revision': self.revision,
+                'action': 'pack_submit_many', 'value': json.dumps(dict(self.edit_token, changes=dict(rows=rows + rows[:1])))})
+            self.assertEqual(response.status_code, 409)
+            self.assertEqual(response.json()['box'], dict(time=True, row=len(rows), field='team' if key == 'pe_04' else 'job'))
+            self.assertIn('Row %s' % (len(rows) + 1), response.json()['error'])
+            self.assertEqual(self.change('pack_keep')['value']['rows'], rows)
+        self.assertFalse(team.pb_cost_centre_id)
+
+    def test_people_client_reopens_the_matched_name_without_access_details(self):
+        if 'pb.group.room' not in self.env:
+            self.skipTest('Group figures are optional.')
+        company = self.plan.company_id
+        person = self.env['res.users'].with_context(no_reset_password=True).create(dict(
+            name='Example coordinator', login='coordinator@example.invalid', company_id=company.id,
+            company_ids=[Command.set(company.ids)], group_ids=[Command.set(self.env.ref('base.group_user').ids)]))
+        person.write({'tz': 'UTC'})
+        self.q = self.env.ref('pb_client_setup.q_co_09')
+        view = self.open_question()
+        self.assertEqual(view['step']['control'], 'people_scope')
+        self.assertEqual(view['step']['choices']['company'], {str(company.id): company.name})
+        rows = [dict(person=person.login, kind='company', ref=company.id)]
+        self.change('pack_submit', changes=dict(rows=rows))
+        self.change('pack_confirm')
+        saved = self.reopen()
+        self.assertFalse(saved['before_lines'])
+        self.assertEqual(saved['lines'][0][0], person.name)
+        edit = self.change('pack_change')
+        self.assertEqual(edit['steps'][0]['choices']['names'], {str(person.id): person.name})
+        self.assertFalse(self.env['pb.group.visibility'].search_count([('user_id', '=', person.id)]))
+
+    def test_company_client_browser_layout(self):
+        self.env['hr.department'].create(dict(name='Example team', company_id=self.plan.company_id.id))
+        urls = []
+        for key in ('co_01', 'co_02', 'co_03', 'co_04', 'co_05', 'pe_15', 'pe_03', 'pe_04', 'co_09'):
+            self.q = self.env.ref('pb_client_setup.q_' + key)
+            if self.q._pack().model in self.env and self.q.id not in self.plan._later_questions(self.q):
+                self.open_question()
+                urls.append(self.page_url)
+        self._check_table_widths(urls)
+
     def test_pay_client_browser_table_layout(self):
         questions = self._pay_questions()[0]
         urls = []
@@ -1066,7 +1177,7 @@ class TestGuidedClient(HttpCase):
         self.browser_js(self.page_url, """
             (async () => {
                 const check = (ok, msg) => { if (!ok) throw Error(msg); };
-                for (const width of [1440, 1200, 768, 386]) {
+                for (const width of [1440, 1200, 768, 390, 386]) {
                     for (const url of %s) {
                         const frame = document.createElement("iframe");
                         frame.style.cssText = `width:${width}px;height:900px;position:fixed;inset:0;border:0`;
@@ -1076,16 +1187,28 @@ class TestGuidedClient(HttpCase):
                         await loaded;
                         const doc = frame.contentDocument;
                         const win = frame.contentWindow;
-                        const table = doc.querySelector(".cs-time-table");
+                        const table = doc.querySelector(".cs-time-table, .cs-company-form");
                         check(table, "Missing time table");
                         for (const box of doc.querySelectorAll(".cs-time details")) box.open = true;
                         await new Promise(resolve => win.requestAnimationFrame(() => win.requestAnimationFrame(resolve)));
-                        if (width === 386) check(table.classList.contains("cs-leave-stacked"), "Expected cards");
+                        if (width <= 390 && table.matches(".cs-time-table")) {
+                            check(table.classList.contains("cs-leave-stacked"), "Expected cards");
+                        }
+                        if (table.matches(".cs-people-table, .cs-company-form")) {
+                            const last = [...table.querySelectorAll("input,textarea,select")].filter(
+                                node => !node.disabled && node.getClientRects().length).pop();
+                            last.focus();
+                            last.scrollIntoView({block: "center"});
+                            check(doc.activeElement === last && last.getBoundingClientRect().bottom <= win.innerHeight,
+                                "Last field unreachable at " + width);
+                            if (last.matches("select")) check(win.getComputedStyle(last.parentElement).outlineWidth !== "0px",
+                                "Missing choice focus");
+                        }
                         for (const box of [doc.documentElement, table, ...doc.querySelectorAll(".cs-time .cs-leave-row")]) {
                             check(box.scrollWidth <= box.clientWidth + 1, "Time page overflow at " + width);
                         }
                         const head = table.querySelector(".cs-leave-header");
-                        if (head.getClientRects().length) {
+                        if (head?.getClientRects().length) {
                             const bar = doc.querySelector(".pbgs-top");
                             check(win.getComputedStyle(head).position === "sticky", "Missing sticky heading");
                             const offset = win.getComputedStyle(bar).position === "sticky" ? bar.getBoundingClientRect().height : 0;

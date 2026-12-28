@@ -170,7 +170,7 @@
                   <dt t-if="line[0]" t-out="line[0]"/><dd t-out="line[1]"/>
                 </div>
               </dl>
-              <details t-if="pack_readonly['confirmed']">
+              <details t-if="pack_readonly['confirmed'] and not pack_readonly.get('company_answer')">
                 <summary t-out="pack_labels['see']"/>
                 <t t-if="pack_readonly.get('before_lines')">
                   <h3 t-out="pack_labels['before']"/>
@@ -188,7 +188,7 @@
               <section class="pbgs-card pbgs-pad pbgs-col cs-pack" t-att-data-pack-view="pack_view" t-att-data-pack-name="pack">
                 <div data-pack-content=""/>
                 <section data-pack-suggestions="" class="pbgs-card pbgs-pad pbgs-col" hidden="hidden"/>
-                <div t-if="not route_table" class="cs-upload">
+                <div t-if="not route_table and current.bank_key not in ('CO-04', 'CO-05')" class="cs-upload">
                   <label class="cs-link"><t t-out="pack_labels['attach']"/><input class="cs-file-input" data-upload="" type="file"/></label>
                   <ul data-files=""><li t-foreach="files" t-as="file" t-out="file.name"/></ul>
                   <button t-if="files and not local_only and not local_pay" type="button" data-pack-read-files="" class="cs-link" t-att-disabled="bool(read_reason)" t-out="pack_labels['read_files']"/>

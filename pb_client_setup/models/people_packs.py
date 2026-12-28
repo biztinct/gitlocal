@@ -49,6 +49,18 @@ class PeopleTable(LocalAnswer, TimeAnswer, TimeChecks, Pack):
         return self.env[model].sudo().with_context(active_test=not archived).search([
             ('company_id', 'in', [company.id, False] if shared else company.ids)])
 
+    def draft(self, value):
+        value = super().draft(value)
+        rows = value.get('rows', [])
+        if not isinstance(rows, list):
+            raise UserError(_('Add at least one row.'))
+        for i, row in enumerate(rows):
+            _keys(row, self.columns)
+            for key, item in row.items():
+                if type(item) not in (str, bool, int) or (isinstance(item, str) and ('\x00' in item or len(item) > 12000)):
+                    raise _row_error(i, key, _('Check the answer and try again.'))
+        return value
+
     def clean(self, payload):
         _keys(payload, self.fields)
         rows = payload.get('rows')
@@ -165,7 +177,10 @@ class JobLevels(PeopleTable):
         current = job.pb_level_id
         if current.company_id and current.company_id != company:
             self._refuse('level', _('Choose a level of this company.'))
-        level = self._level(company, row['level'])
+        try:
+            level = self._level(company, row['level'])
+        except UserError as exc:
+            self._refuse('level', str(exc))
         if current and not current.active:
             self._refuse('level', _('Choose a level of this company.'))
         return dict(id=job.id, prior=current.id, level=level.id, shared=bool(level and not level.company_id),
@@ -330,6 +345,18 @@ class PeopleScope(PeopleTable):
 
     def can_open(self, company, payload=None):
         return super().can_open(company) and self.service(company)._can_write()
+
+    def client_steps(self, payload):
+        steps = self.steps(payload)
+        # Keep the original match until the client edits the name. Do not
+        # send a directory of staff or silently rematch two identical names.
+        names = {}
+        for row in payload.get('rows', []):
+            person = row.get('person')
+            if type(person) is int and 0 < person <= 2147483647:
+                names[person] = approval_name(self.env, self.env.company, person)
+        steps[0]['choices']['names'] = names
+        return steps
 
     def _divisions(self, company):
         return self.env['pb.division.link'].sudo().search([

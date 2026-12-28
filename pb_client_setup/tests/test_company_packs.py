@@ -150,19 +150,53 @@ class TestCompanyPacks(TransactionCase):
         self.assertTrue(row['read_only'])
         self.assertFalse(row['link']['action'])
 
-    def test_brand_is_a_local_draft_until_the_service_is_safe(self):
+    def test_brand_is_only_a_note_even_for_admin_and_matching_values(self):
         pack = self.pack('co_05')
         value = dict(name='Example portal', colour='#123abc')
         for bad in (dict(colour='blue'), dict(colour='#abcd'), dict(logo='image')):
             with self.assertRaises(UserError):
                 pack.clean(dict(value, **bad))
-        self.assertEqual(pack.confirmation(value, self.company)[0]['code'], 'site')
-        before = pack.current(self.company)
-        pack.confirmations = ('site',)
-        with self.assertRaises(UserError):
-            pack.apply(value, self.company)
-        self.assertEqual(pack.current(self.company), before)
-        self.assertTrue(self.row(self.confirm(pack, value))['blocked'])
+        self.assertFalse(pack.confirmation(value, self.company))
+        with patch.object(type(self.env[pack.model]), 'pb_save_section', side_effect=AssertionError('Unexpected save')):
+            with self.assertRaises(UserError):
+                pack.apply(value, self.company)
+            # Even an exact match must not create an automatic saved decision.
+            with patch.object(type(pack), 'current', return_value=value):
+                answer = self.confirm(pack, value)
+                row = self.row(answer)
+            self.assertEqual(row['kind'], 'manual')
+            self.assertTrue(row['read_only'])
+            self.assertFalse(row['confirmations'] or row['can_undo'] or row['already'])
+            self.assertIn('Example portal', row['text'])
+            self.assertIn('#123abc', row['text'])
+            if self.env.ref('biz_debrand.res_config_settings_view_form_biz_debrand', False):
+                self.assertEqual(row['detail'], 'Set the name and colour on the Branding screen. '
+                                 'It changes the opening screen for every company on this site.')
+                self.assertEqual(row['link'], dict(action='pb_settings.action_pb_settings_hub',
+                                                   context={'pb_lens': 'branding'}, label='Open in settings'))
+            for action in ('apply', 'undo', 'accept', 'send_back'):
+                with self.assertRaises(UserError):
+                    self.change(answer, action)
+            with self.assertRaises(UserError):
+                self.service.change_review(self.service.review_settings()['token'], 'update', value=[answer.id])
+            self.assertFalse(self.env['pb.cs.requirement'].search_count([('answer_id', '=', answer.id)]))
+        reader = self.staff('Example reviewer', 'brand-reader')
+        self.plan.write(dict(mode='analyst', analyst_id=reader.id))
+        service = self.service.with_user(reader).with_context(allowed_company_ids=self.company.ids)
+        row = self.row(answer, service)
+        self.assertEqual(row['kind'], 'manual')
+        self.assertFalse(row['link']['action'])
+        self.assertEqual(row['detail'], 'Ask a Settings administrator to open Branding for you.')
+
+    def test_long_people_answer_has_one_short_summary_and_full_comparison(self):
+        pack = self.pack('pe_03')
+        rows = [dict(job='Example job %s' % i, level='Example level') for i in range(8)]
+        answer = self.confirm(pack, dict(rows=rows))
+        row = self.row(answer)
+        self.assertEqual(row['short_summary'], '8 rows')
+        self.assertEqual(len(row['after_lines']), 8)
+        self.assertEqual(row['after_lines'][-1][0], 'Example job 7')
+        self.assertEqual(self.change(answer)['short_summary'], '8 rows')
 
     def test_jobs_keep_shared_levels_and_refuse_archived_jobs(self):
         pack = self.pack('pe_03')

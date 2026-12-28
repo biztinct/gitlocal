@@ -240,7 +240,8 @@ class SetupAnswers(models.Model):
             answer.write(vals)
         else:
             answer = plan.env['pb.cs.answer'].create(dict(vals, plan_id=plan.id, question_id=question.id))
-        if pack and action == 'confirm' and not pack.no_change(value) and not pack.blocked(plan.company_id, value):
+        if (pack and action == 'confirm' and pack.name != 'site_brand'
+                and not pack.no_change(value) and not pack.blocked(plan.company_id, value)):
             if pack.equal(pack.current(plan.company_id, value), value):
                 plan._record_match(answer, plan.env['pb.cs.requirement'], pack, value)
         return answer
@@ -313,6 +314,7 @@ class SetupAnswers(models.Model):
         parts = [] if historical_table else pack.client_parts(value)
         for part in parts:
             part['summary_lines'] = pack.client_part_lines(part, value, added)
+        from .company_packs import LocalAnswer, LocalValues
         from .reading import _LOCAL_TIME, _LOCAL_PAY, _LOCAL_COMPANY
         from .packs import SchemeCalendar
         from .roster_packs import NamedRows
@@ -330,6 +332,12 @@ class SetupAnswers(models.Model):
                       edit_id=edit.id if edit else False, edit_revision=edit.revision if edit else False,
                       complete=complete, lines=[], example=pack.client_help()[1], status='',
                       request_option=pack.client_request_option() or bool(steering))
+        if isinstance(pack, LocalAnswer):
+            result['company_answer'] = True
+        if isinstance(pack, LocalValues):
+            result['company_form'] = pack.client_form()
+        if pack.name == 'site_brand':
+            result['note'] = pack.client_note()
         if not complete and source.value:
             previous = pack.previous_text(source.value) if not value else ''
             result['lines'] = [('', previous)] if previous else pack.client_partial_lines(value)
@@ -340,8 +348,16 @@ class SetupAnswers(models.Model):
                 result['example'] = pack.client_example(payload, company)
             except UserError:
                 pass
-            if result['confirmed'] and pack.no_change(payload):
+            if result.get('note'):
+                result.update(status=result['note'], saved=False, before_lines=[], after_lines=[])
+            elif result['confirmed'] and pack.no_change(payload):
                 result.update(status=self.env._('No change'), saved=True, before_lines=[], after_lines=result['lines'])
+            elif result['confirmed'] and pack.name == 'people_scope':
+                # A client may suggest a limit, but cannot inspect staff access.
+                saved = bool(self.env['pb.cs.requirement'].search_count([
+                    ('answer_id', '=', answer.id), ('revision', '=', answer.revision), ('decision', '=', 'updated')]))
+                result.update(status=self.env._('Saved in settings') if saved else self.env._('Draft for your administrator'),
+                              saved=saved, before_lines=[], after_lines=[])
             elif result['confirmed']:
                 before = pack.current(company, payload) if pack.model in self.env else None
                 same = pack.equal(before, payload)
@@ -471,7 +487,8 @@ class SetupAnswers(models.Model):
                 if answer and answer._pack_request_sent():
                     clarification = ''
                 guided = {}
-        elif edit and action in ('pack_edit_many', 'pack_submit_many'):
+        elif action in ('pack_edit_many', 'pack_submit_many') and (
+                edit or pack.name in ('company_details', 'joiner_note', 'site_brand')):
             changes = data.get('changes')
             steps = pack.client_steps(value)
             if not isinstance(changes, dict) or any(key not in pack.fields for key in changes):

@@ -19,6 +19,13 @@ def checked_text(value, label, limit, required=True):
 
 
 class LocalAnswer:
+    def short_summary(self, value, text):
+        rows = value.get('rows') or []
+        if len(rows) > 1:
+            return _('%(count)s rows', count=len(rows))
+        compact = ' · '.join((text or '').splitlines())
+        return compact[:89].rstrip() + '…' if len(compact) > 90 else compact
+
     def service(self, company):
         return self.env[self.model].with_context(
             allowed_company_ids=company.ids, active_test=True, tracking_disable=True,
@@ -62,6 +69,18 @@ class LocalAnswer:
 
 
 class LocalValues(LocalAnswer, CompanyValues):
+    # The first draft and later edits use the same one-page form.
+    def client_form(self):
+        return dict()
+
+    def draft(self, value):
+        value = super().draft(value)
+        for key, item in value.items():
+            if (not isinstance(item, str) and not (key in ('state_id', 'country_id') and type(item) in (bool, int))
+                    or isinstance(item, str) and ('\x00' in item or len(item) > 12000)):
+                raise _box_error(key, _('Check the answer and try again.'))
+        return value
+
     def _answered(self, key, payload):
         try:
             self._field(key, payload.get(key), payload)
@@ -167,6 +186,16 @@ class CompanyDetails(LocalValues):
             else:
                 result[key] = dict(label=labels[key], type='text', max=_MAX_URL if key == 'website' else _MAX_TEXT)
         return result
+
+    def client_form(self):
+        if self.key != 'CO-02':
+            return {}
+        # Change country in place. A slow draft save must not replace the
+        # province the client has just picked or move keyboard focus.
+        regions = {}
+        for state in self.env['res.country.state'].search([], order='name'):
+            regions.setdefault(state.country_id.id, {})[state.id] = state.name
+        return dict(regions=regions)
 
     def steps(self, payload):
         if self.key != 'CO-02':
@@ -292,7 +321,6 @@ class SiteBrand(LocalValues):
     model = 'res.config.settings'
     ref = 'branding'
     fields = ('name', 'colour')
-    parameters = dict(name='biz_debrand_brand_name', colour='biz_debrand_theme_color')
 
     @property
     def label(self):
@@ -309,23 +337,16 @@ class SiteBrand(LocalValues):
             return value.strip()
         return checked_text(value, _('Name on screen'), 256)
 
+    def client_note(self):
+        return _('Your Payobook team will set this for you.')
+
     def _read(self, service):
-        if not self.can_open(service.env.company) or not all(
-                key in service._fields for key in self.parameters.values()):
-            return None
-        section = service.pb_read_section('branding')
-        return {key: section.get(param) or '' for key, param in self.parameters.items()}
+        # A note is never compared to live site settings, even for a match.
+        return None
 
-    def blocked(self, company, payload=None):
-        reason = super().blocked(company, payload)
-        if reason or not all(key in self.env[self.model]._fields for key in self.parameters.values()):
-            return reason or _('This setting is not available. Ask your administrator to set it up first.')
-        return False
-
-    def confirmation(self, payload, company):
-        return [dict(code='site', message=_('This changes the opening screen for every company on this site.'))]
+    def can_open(self, company, payload=None):
+        return bool(super().can_open(company) and self.env.ref(
+            'biz_debrand.res_config_settings_view_form_biz_debrand', raise_if_not_found=False))
 
     def save_access(self, company, payload, undo=False):
-        # The current branding service also writes every company icon, website
-        # and the shared bot. There is no safe two-field operation yet.
-        return _('Ask the site administrator to change the name and colour in Settings › Branding.')
+        return _('Set the name and colour on the Branding screen. It changes the opening screen for every company on this site.')
