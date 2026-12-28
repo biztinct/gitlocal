@@ -364,7 +364,31 @@ class TestReview(TransactionCase):
     def test_refusal_after_note_and_file_with_correction(self):
         self._check_access_request(imported=True, corrected=True, reject=True)
 
-    def _check_access_request(self, *, imported, corrected=False, reject=False):
+    def test_refusal_while_skipped_survives_restore(self):
+        self._check_access_request(imported=True, reject=True, during='skip')
+
+    def test_corrected_refusal_while_skipped_survives_restore(self):
+        self._check_access_request(imported=True, corrected=True, reject=True, during='skip')
+
+    def test_refusal_while_talking_survives_saving_the_same_role(self):
+        self._check_access_request(imported=True, reject=True, during='talk')
+
+    def test_corrected_refusal_while_talking_survives_saving_the_same_role(self):
+        self._check_access_request(imported=True, corrected=True, reject=True, during='talk')
+
+    def test_refusal_leaves_a_different_role_as_a_draft(self):
+        self._check_access_request(imported=True, reject=True, during='change')
+
+    def test_refusal_clears_hidden_correction_after_a_different_role(self):
+        self._check_access_request(imported=True, corrected=True, reject=True, during='change')
+
+    def test_busy_plan_defers_only_the_later_revisions(self):
+        self._check_access_request(imported=True, corrected=True, reject=True, during='busy')
+
+    def test_busy_plan_recovers_refusal_without_a_carried_row(self):
+        self._check_access_request(imported=True, reject=True, during='busy')
+
+    def _check_access_request(self, *, imported, corrected=False, reject=False, during=None):
         user = self.env['res.users'].with_context(no_reset_password=True).create({
             'name': 'Meadow Stone', 'login': 'meadow-review@example.invalid',
             'company_id': self.company.id, 'company_ids': [Command.set(self.company.ids)],
@@ -430,12 +454,54 @@ class TestReview(TransactionCase):
         self.assertEqual(len(source), 1)
         self.assertNotIn(group, user.all_group_ids)
         if reject:
+            if during in ('skip', 'talk'):
+                actor._save_answer(row.question_id.id, row.revision, during)
+            elif during == 'change':
+                different = {'rows': [{**original['rows'][0], '1': 'Another role'}]}
+                actor._save_answer(row.question_id.id, row.revision, 'save', different)
             step = request.step_ids.filtered(lambda item: item.status == 'active')
-            self.env['biz.approval.engine'].with_user(approver).with_company(self.company).decide(
-                request.id, step.key, 'reject', 'Please check who needs this role.')
-            self.env.invalidate_all()
-            self.assertEqual(source.state, 'rejected')
-            self.assertNotIn(group, user.all_group_ids)
+            engine = self.env['biz.approval.engine'].with_user(approver).with_company(self.company)
+
+            def refuse():
+                engine.decide(request.id, step.key, 'reject', 'Please check who needs this role.')
+                self.env.invalidate_all()
+                self.assertEqual(source.state, 'rejected')
+                self.assertEqual(saved.decision, 'rejected')
+                self.assertNotIn(group, user.all_group_ids)
+
+            if during == 'busy':
+                from psycopg2.errors import LockNotAvailable
+                from ..models.review import _logger
+                with patch.object(type(source), '_lock_refusal_plan', side_effect=LockNotAvailable()), \
+                        self.assertLogs(_logger, level='WARNING'):
+                    refuse()
+                self.assertTrue(saved.refusal_pending)
+                self.assertFalse(row._current_requirement().decision)
+                plan, _contact = actor._document_actor()
+                lines, _skipped = plan._form_lines(plan, row.question_id, document=True)
+                self.assertEqual(lines[0][0]['kind'], 'rejected')
+                self.assertFalse(lines[0][0]['corrected'])
+                self.assertTrue(saved.refusal_pending)
+                self.assertEqual(self.service.review_settings()['rows'][0]['kind'], 'rejected')
+                self.assertFalse(saved.refusal_pending)
+            else:
+                refuse()
+            later = self.env['pb.cs.requirement'].search([
+                ('answer_id', '=', row.id), ('revision', '>', saved.revision)])
+            self.assertFalse(later.filtered(lambda r: r.accepted_correction or r.correction_base))
+            if during == 'change':
+                draft = self.service.review_settings()['rows'][0]
+                self.assertEqual((draft['kind'], draft['value']), ('draft', different))
+                self.assertFalse(draft['corrected'])
+                actor._save_answer(row.question_id.id, row.revision, 'save', original)
+                self.assertFalse(self.service.review_settings()['rows'][0]['corrected'])
+                return
+            if during in ('skip', 'talk'):
+                self.assertEqual(row._current_requirement().decision, 'rejected')
+                if during == 'skip':
+                    actor._save_answer(row.question_id.id, row.revision, 'restore')
+                else:
+                    actor._save_answer(row.question_id.id, row.revision, 'save', original)
             current = row._current_requirement()
             self.assertNotEqual(current, saved)
             for decision in (current, saved):
@@ -446,6 +512,8 @@ class TestReview(TransactionCase):
             self.assertFalse(refused['corrected'] or refused.get('request'))
             with self.assertRaisesRegex(UserError, 'Choose a current row'):
                 self.change('apply', row)
+            if during:
+                return
             actor._save_answer(row.question_id.id, row.revision, 'clarify', dict(words='Confirmed by the team'))
             draft = self.change()['rows'][0]
             self.assertEqual(draft['kind'], 'draft')

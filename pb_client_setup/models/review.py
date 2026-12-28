@@ -48,10 +48,68 @@ class Requirement(models.Model):
     records = fields.Json()
     fingerprint = fields.Char()
     request_ref = fields.Integer(index=True)
+    refusal_pending = fields.Boolean(copy=False)  # A concurrent edit deferred the later revisions.
     problem = fields.Text()
     save_failed = fields.Boolean()
     todo = fields.Selection([('new', 'Not started'), ('planned', 'Planned'), ('done', 'Done')], default='new')
     _one = models.Constraint('unique(answer_id, revision)', 'This answer has already been reviewed.')
+
+    def _apply_refusal_to_revisions(self, *, persist=True):
+        """Only write under the plan lock. Never override a newer decision."""
+        self.ensure_one()
+        answer = self.answer_id
+        refused = self.accepted_correction or self.reviewed
+        base = self.correction_base
+        later = self.search([('answer_id', '=', answer.id), ('revision', '>', self.revision)],
+                            order='revision')
+        for row in later:
+            if row.decision:
+                return
+            if row.accepted_correction and row.accepted_correction == refused:
+                # After a lock conflict the request itself has already been
+                # cleared. A carried copy still has the client's original value.
+                base = base or row.correction_base
+                if persist:
+                    row.write(dict(accepted_correction=False, correction_base=False))
+        if answer.revision <= self.revision:
+            return
+        current = later.filtered(lambda row: row.revision == answer.revision)
+        if current.accepted_correction and current.accepted_correction != refused:
+            return
+        if ((base and answer._same_value(answer.value, base=base))
+                or (refused and answer._same_value(refused))):
+            if not persist:
+                return self
+            return answer.plan_id._save_review(answer, current, dict(
+                decision='rejected', request_ref=self.request_ref, fingerprint=False,
+                accepted_correction=False, correction_base=False))
+
+    def _finish_refusals(self, plan, by_revision, *, persist):
+        # Older refusals can also have left an undecided copy behind.
+        refusals = {}
+        pending = self.filtered(lambda row: row.refusal_pending)
+        for row in self.sorted('revision'):
+            key = row.answer_id.id
+            if row.decision:
+                refusals.pop(key, None)
+                if row.decision == 'rejected' and row.request_ref:
+                    refusals[key] = row
+            elif (row.accepted_correction and key in refusals
+                    and row.accepted_correction == refusals[key].reviewed):
+                pending |= refusals[key]
+        if not pending:
+            return
+        if persist:
+            plan._lock_for_change()
+        for request in pending:
+            current = request._apply_refusal_to_revisions(persist=persist)
+            if current:
+                # Documents and read-only reviews must also hide the refused
+                # correction, without changing any stored decisions.
+                answer = request.answer_id
+                by_revision[answer.id, answer.revision] = current
+        if persist:
+            pending.write({'refusal_pending': False})
 
 
 class Review(models.Model):
@@ -347,7 +405,8 @@ class Review(models.Model):
             return [], []
         disconnected, _history = self._unavailable_approval_answers(plan)
         questions = plan._question_scope(plan.main_contact_id) | disconnected.question_id
-        rows, skipped = self._form_lines(plan, questions, include_undo=True)
+        rows, skipped = self._form_lines(plan, questions, include_undo=True,
+                                         finish_refusals=record_matches and self.env.user.has_group('base.group_system'))
         known = plan._known_values()
         for index, (row, answer, requirement, adapter) in enumerate(rows):
             if isinstance(adapter, Pack) and row['kind'] not in ('ask', 'rejected', 'manual'):
@@ -666,13 +725,15 @@ class Review(models.Model):
                 row['month_notice'] = pack.month_messages(protected)
 
     @api.model
-    def _form_lines(self, plan, questions, *, include_undo=False, document=False):
+    def _form_lines(self, plan, questions, *, include_undo=False, document=False, finish_refusals=False):
         questions = questions.sorted('sequence')
         answers = plan.env['pb.cs.answer'].search([('plan_id', '=', plan.id),
             ('question_id', 'in', questions.ids), ('state', 'in', ['answered', 'talk', 'skipped'])])
         saved = {a.question_id.id: a for a in answers}
         decisions = plan.env['pb.cs.requirement'].search([('answer_id', 'in', answers.ids)])
         by_revision = {(r.answer_id.id, r.revision): r for r in decisions}
+        if any(r.decision == 'rejected' and r.request_ref for r in decisions):
+            decisions._finish_refusals(plan, by_revision, persist=finish_refusals)
         latest, earlier_corrections = {}, {}
         for decision in decisions.sorted('revision'):
             key = decision.answer_id.id
@@ -715,7 +776,9 @@ class Review(models.Model):
             guided = isinstance(adapter, Pack)
             sheet = bool(answer.sheet_revision and answer.sheet_revision == answer.revision)
             imported = sheet or answer.id in proposed
-            correction = requirement.accepted_correction if guided else answer._plain_correction(requirement)
+            # Historical corrections are displayed verbatim, never applied.
+            historical = guided and (answer.released_current or requirement.released_reviewed)
+            correction = requirement.accepted_correction if historical else answer._plain_correction(requirement)
             payload = correction or answer.value or {}
             # The current answer determines what to show. The matching
             # decision supplies the saved status or the original request.
@@ -1219,8 +1282,7 @@ class Review(models.Model):
             elif (row['kind'] == 'draft' or row['issue']) and action == 'accept':
                 if isinstance(adapter, Pack) and (value is not None or row.get('blocked')):
                     raise UserError(row.get('blocked') or self.env._('Ask the client to confirm this change first.'))
-                correction = (requirement.accepted_correction if isinstance(adapter, Pack)
-                              else answer._plain_correction(requirement))
+                correction = answer._plain_correction(requirement)
                 payload = (answer.question_id._clean_answer(value) if value is not None
                            else correction or answer.value or {})
                 if adapter.needs_date and value is not None:
@@ -1473,19 +1535,27 @@ class SetupAccessRequest(models.Model):
                                 answer._plain_correction(requirement) or answer.value)
         return result
 
+    def _lock_refusal_plan(self, plan):
+        # Do not wait for a client save. Once locked, use the usual plan
+        # update so an editor with an older snapshot has to retry.
+        self.env.cr.execute('SELECT id FROM pb_cs_plan WHERE id = %s FOR UPDATE NOWAIT', [plan.id])
+        plan._lock_for_change()
+
     def _approval_reject(self, request, reason):
         requirement = self._setup_requirement(request)
         result = super()._approval_reject(request, reason)
         if requirement:
-            answer = requirement.answer_id
-            plan = answer.plan_id
-            plan._lock_for_change()
-            refusal = dict(decision='rejected', fingerprint=False, accepted_correction=False, correction_base=False)
-            if answer.revision > requirement.revision and self._still_pending(requirement):
-                # A note may have carried a correction or left no row at all.
-                # Record the refusal before clearing the old request's fingerprint.
-                plan._save_review(answer, answer._current_requirement(), refusal)
-            requirement.write(refusal)
+            deferred = False
+            try:
+                with self.env.cr.savepoint():
+                    self._lock_refusal_plan(requirement.answer_id.plan_id)
+                    requirement._apply_refusal_to_revisions()
+            except Exception:
+                deferred = True
+                _logger.warning('Deferred set-up refusal for request %s until the next review.', request.id,
+                                exc_info=True)
+            requirement.write(dict(decision='rejected', fingerprint=False, accepted_correction=False,
+                                   correction_base=False, refusal_pending=deferred))
         return result
 
 

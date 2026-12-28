@@ -343,7 +343,8 @@ class ReleasedAnswers(unittest.TestCase):
     def answer_type():
         path = ROOT / 'models/answers.py'
         methods = [n for n in ast.walk(ast.parse(path.read_text())) if isinstance(n, ast.FunctionDef)
-                   and n.name in ('_same_value', '_write_revision', '_client_note', '_plain_correction', '_matches_plain_suggestion')]
+                   and n.name in ('_same_value', '_write_revision', '_client_note', '_plain_correction',
+                                  '_guided_value', '_matches_plain_suggestion')]
         ns = dict(HISTORY, UserError=ValueError)
         exec(compile(ast.Module(methods, []), str(path), 'exec'), ns)
         return type('Answer', (Record,), {method.name: ns[method.name] for method in methods})
@@ -378,6 +379,8 @@ class ReleasedAnswers(unittest.TestCase):
                     saved = decisions.create.call_args.args[0]
                     self.assertEqual(saved['correction_base'], dict(value=original))
                     self.assertEqual(saved['accepted_correction'], correction)
+                    current = Record(**dict(saved, answer_id=answer))
+                    self.assertEqual(answer._guided_value(current), value if revision == 2 else correction)
                 if revision != 6:
                     decisions.search.return_value = Record(**decisions.create.call_args.args[0])
                 decisions.create.reset_mock()

@@ -84,9 +84,11 @@ class SetupAnswer(models.Model):
         self.ensure_one()
         if decision is None:
             decision = self._current_requirement()
-        if (decision.accepted_correction and decision.answer_id == self and decision.revision == self.revision
-                and decision.decision != 'rejected' and not decision.released_reviewed and not self.released_current):
-            return decision.accepted_correction
+        if (decision.answer_id == self and decision.revision == self.revision
+                and not decision.released_reviewed and not self.released_current):
+            correction = self._plain_correction(decision)
+            if correction:
+                return correction
         return (self.value or {}) if fallback is None else fallback
 
     def _plain_correction(self, decision):
@@ -132,8 +134,17 @@ class SetupAnswer(models.Model):
                 lines.write({'accepted_revision': changes['revision']})
             else:
                 changes = dict(changes, staff_entered=False)
+        # Returning from a skipped question or a discussion is not a new
+        # request. Keep a refusal only when the same role is still requested.
+        keep_refusal = (previous.decision == 'rejected' and previous.request_ref
+                        and previous.revision == self.revision
+                        and (self.state in ('skipped', 'talk') or changes.get('state') in ('skipped', 'talk'))
+                        and self._same_value(changes.get('value', self.value)))
         self.write(changes)
-        if retire or replaced:
+        if keep_refusal:
+            decisions.create(dict(answer_id=self.id, revision=self.revision, decision='rejected',
+                                  request_ref=previous.request_ref))
+        elif retire or replaced:
             # Stop later drafts from picking up a discarded correction, even
             # if the client eventually goes back to the first value.
             decisions.create(dict(answer_id=self.id, revision=self.revision))

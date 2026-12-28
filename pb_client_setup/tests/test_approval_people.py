@@ -115,8 +115,20 @@ class TestApprovalPeople(TransactionCase):
 
     def test_draft_role_removed_before_saving_holders(self):
         role = self.env['biz.approval.role'].create(dict(name='Extra check', key='sample_extra'))
+        prior = self.env['biz.approval.role'].create(dict(name='Earlier check', key='sample_earlier'))
+        correction = dict(mode='steps', steps=[dict(who='role', role=prior.key)])
+        self.service._save_answer(self.route.id, self.draft.revision, 'save', dict(
+            mode='steps', steps=[dict(who='role', role='finance')]))
+        self.env['pb.cs.requirement'].create(dict(answer_id=self.draft.id, revision=self.draft.revision,
+            decision='accepted', reviewed=correction, accepted_correction=correction,
+            correction_base=dict(value=self.draft.value)))
+        self.assertIn(self.route.name, self.holders._needed(self.company)[prior.key])
         self.service._save_answer(self.route.id, self.draft.revision, 'save', dict(
             mode='steps', steps=[dict(who='role', role=role.key)]))
+        self.assertEqual(self.draft._current_requirement().accepted_correction, correction)
+        needed = self.holders._needed(self.company)
+        self.assertNotIn(prior.key, needed)
+        self.assertIn(self.route.name, needed[role.key])
         answer = self.confirm(self.holders, rows(dict(role=role.key, holder=self.first.id)))
         self.service._save_answer(self.route.id, self.draft.revision, 'save', dict(mode='keep'))
         self.assertFalse(self.holders.choices(self.company)['roles'][role.key]['needed_for'])
