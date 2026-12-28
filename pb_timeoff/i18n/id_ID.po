@@ -3555,8 +3555,8 @@ msgstr "Kalender bulanan"
 #. module: pb_timeoff
 #. odoo-javascript
 #: code:addons/pb_timeoff/static/src/js/pb_holidays.js:0
-msgid "Compare calendars"
-msgstr "Bandingkan kalender"
+msgid "Edit calendars"
+msgstr "Edit kalender"
 
 #. module: pb_timeoff
 #. odoo-javascript
@@ -5859,3 +5859,9 @@ msgstr "Lampirkan dokumen pada pengajuan ini atau minta HR memasukkan nomor refe
 #: code:addons/pb_timeoff/models/rize_policy.py:0
 msgid "Enter the expected delivery date."
 msgstr "Masukkan perkiraan tanggal persalinan."
+
+#. module: pb_timeoff
+#. odoo-javascript
+#: code:addons/pb_timeoff/static/src/xml/pb_holidays.xml:0
+msgid "To change a published holiday, close this window, open Edit calendars and choose Edit beside the holiday."
+msgstr "Untuk mengubah hari libur yang sudah diterbitkan, tutup jendela ini, buka Edit kalender, lalu pilih Edit di samping hari libur tersebut."

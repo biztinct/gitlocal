@@ -4204,8 +4204,8 @@ msgstr "Lịch theo tháng"
 #. module: pb_timeoff
 #. odoo-javascript
 #: code:addons/pb_timeoff/static/src/js/pb_holidays.js:0
-msgid "Compare calendars"
-msgstr "So sánh các lịch"
+msgid "Edit calendars"
+msgstr "Chỉnh sửa lịch"
 
 #. module: pb_timeoff
 #. odoo-javascript
@@ -6061,3 +6061,9 @@ msgstr "Đính kèm tài liệu vào đơn này hoặc nhờ phòng nhân sự n
 #: code:addons/pb_timeoff/models/rize_policy.py:0
 msgid "Enter the expected delivery date."
 msgstr "Nhập ngày dự sinh."
+
+#. module: pb_timeoff
+#. odoo-javascript
+#: code:addons/pb_timeoff/static/src/xml/pb_holidays.xml:0
+msgid "To change a published holiday, close this window, open Edit calendars and choose Edit beside the holiday."
+msgstr "Để thay đổi ngày nghỉ đã công bố, hãy đóng cửa sổ này, mở Chỉnh sửa lịch và chọn Chỉnh sửa bên cạnh ngày nghỉ."
