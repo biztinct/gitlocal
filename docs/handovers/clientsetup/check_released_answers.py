@@ -333,6 +333,70 @@ class ReleasedAnswers(unittest.TestCase):
             else:
                 self.assertEqual(decision.reviewed['rows'][0]['break_minutes'], int(minutes))
 
+    def test_revisions_keep_only_corrections_for_the_same_value(self):
+        path = ROOT / 'models/answers.py'
+        methods = [n for n in ast.walk(ast.parse(path.read_text())) if isinstance(n, ast.FunctionDef)
+                   and n.name in ('_same_value', '_write_revision', '_client_note')]
+        ns = dict(HISTORY, UserError=ValueError)
+        exec(compile(ast.Module(methods, []), str(path), 'exec'), ns)
+        Answer = type('Answer', (Record,), {method.name: ns[method.name] for method in methods})
+        packs = registry()
+        for key in ('payday', 'claim_payment', 'claim_over_limit', 'shifts', 'plain'):
+            pack = packs[key]() if key != 'plain' else None
+            if pack:
+                pack.env = SimpleNamespace(company=None)
+                if key == 'payday':
+                    pack.fields = ('rule', 'day')
+                    pack.choices = lambda company: dict(rule={'last_working': 'Last day'})
+                elif key == 'shifts':
+                    pack.model, pack.env = 'workforce', {'workforce': True}
+                    pack.studio = SimpleNamespace(_minutes=lambda t: int(t[:2]) * 60 + int(t[3:]),
+                                                  _clean_shift=lambda row: None)
+                else:
+                    pack.fields = (pack.field,)
+                    pack.choices = lambda company: {'payrun': 'Pay', 'yes': 'Yes'}
+            original = dict(choice='read', words='Morning')
+            if pack:
+                original = dict(CASES['BASES'][key])
+                if 'choice' in original:
+                    original['words'] = 'Morning'
+            equivalent = pack.from_answer(original) if pack else dict(choice='read')
+            decisions = Mock()
+            correction = dict(rows=[{'break': 'Varies'}]) if key == 'shifts' else dict(choice='other')
+            previous = Record(accepted_correction=correction, reviewed=correction, released_reviewed=key == 'shifts')
+            decisions.search.return_value = previous
+            answer = Answer(ensure_one=lambda: None, value=original, question_id=SimpleNamespace(_pack=lambda: pack),
+                            clarification='Keep', clarification_revision=1, env={'pb.cs.requirement': decisions})
+            self.assertTrue(answer._write_revision(dict(revision=2, value=equivalent)), key)
+            self.assertEqual(answer._client_note(), 'Keep')
+            decisions.create.assert_called_once_with(dict(answer_id=1, revision=2, reviewed=correction,
+                accepted_correction=correction, released_reviewed=key == 'shifts'))
+            decisions.create.reset_mock()
+            self.assertTrue(answer._write_revision(dict(revision=3, state='talk')), key)
+            decisions.create.reset_mock()
+            self.assertFalse(answer._write_revision(dict(revision=4, value={'choice': 'different'})), key)
+            decisions.create.assert_not_called()
+
+    def test_file_only_decisions_convert_once(self):
+        ns = self.upgrade_functions()
+        pack = registry()['payday']()
+        pack.model, pack.fields = 'pay', ('rule', 'day')
+        pack.env = type('Env', (dict,), {'company': None})(pay=True)
+        pack.choices = lambda company: dict(rule={'last_working': 'Last day'})
+        for provider, raw, expected, earlier in [
+                (None, dict(choice='prepare'), dict(choice='prepare'), False),
+                (pack, dict(choice='last_working'), dict(rule='last_working'), False),
+                (pack, dict(choice='obsolete'), dict(choice='obsolete'), True)]:
+            q = SimpleNamespace(with_context=lambda **kw: q, with_company=lambda c: q, _pack=lambda: provider)
+            for state in ('accepted', 'updated'):
+                answer = Record(value=False, state='answered', question_id=q, plan_id=SimpleNamespace(company_id=1))
+                decision = Record(decision=state, reviewed=raw, released_reviewed=False)
+                for _ in range(2):
+                    ns['_answer'](answer, decision, False)
+                    self.assertEqual((decision.accepted_correction, decision.reviewed), (expected, expected))
+                    self.assertEqual(decision.released_reviewed, earlier)
+                    self.assertEqual((answer.value, answer.state, answer.revision), (False, 'answered', 1))
+
     def test_rescan_after_old_files_replaced_or_cleared_the_value(self):
         ns = self.upgrade_functions()
         q = SimpleNamespace(id=1, bank_key='PY-05', retired_into=False, hidden_from_client=False,

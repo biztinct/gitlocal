@@ -364,7 +364,8 @@ class Review(models.Model):
                     # The client question is outside scope, so it has no working link.
                     row.update(question=False, blocked=self.env._('This kind of request is not switched on here.'))
                     continue
-                if row['kind'] == 'draft' and (isinstance(adapter, LocalAnswer) or requirement.decision == 'accepted'):
+                if row['kind'] == 'draft' and (isinstance(adapter, LocalAnswer) or requirement.decision == 'accepted'
+                                               or requirement.accepted_correction or row.get('comment_pending')):
                     # Returning a question changes no settings. Reviewers can
                     # ask for a correction even without the specialist role.
                     row['can_send_back'] = not plan._is_live()
@@ -381,7 +382,7 @@ class Review(models.Model):
                 # A setting can start matching after confirmation, for example
                 # when the administrator finishes a missing pay scheme.
                 if (record_matches and row['already'] and not row['blocked'] and not row.get('can_rematch')
-                        and (requirement.decision or not answer._answer_notes())
+                        and (requirement.decision or not (answer._answer_notes() or requirement.accepted_correction))
                         and requirement.decision in (False, 'accepted')
                         and self.env.user.has_group('base.group_system') and not plan._is_live()):
                     plan._lock_for_change()
@@ -626,8 +627,14 @@ class Review(models.Model):
                     row['summary'] = display(row['after_lines'])
             row['read_back'] = row['after_lines'] if requirement.reviewed and snapshot else []
         elif info['already'] and not info['blocked'] and row['kind'] == 'draft' and not row.get('can_rematch'):
-            row.update(kind='updated', text=self.env._('Already set this way'),
-                       current_lines=info['before_lines'], current_text=display(info['before_lines']))
+            if not requirement.decision and (row['words'] or requirement.accepted_correction):
+                row['already'] = False
+                if row['words']:
+                    row['comment_pending'] = True
+                    row['issue'] = self.env._('The client added a comment. Read it before you confirm.')
+            else:
+                row.update(kind='updated', text=self.env._('Already set this way'),
+                           current_lines=info['before_lines'], current_text=display(info['before_lines']))
         elif row['blocked']:
             row['issue'] = row['blocked']
         if (saved and isinstance(pack, SchemeCalendar) and before is not None
@@ -687,7 +694,8 @@ class Review(models.Model):
                 requirement = undoable[answer.id]
             payload = requirement.accepted_correction or answer.value or {}
             prior = latest.get(answer.id)
-            if (prior and not isinstance(adapter, Pack) and requirement.decision != 'rejected'
+            if (prior and not isinstance(adapter, Pack) and not requirement.accepted_correction
+                    and requirement.decision != 'rejected'
                     and prior.fingerprint == self._fingerprint(answer, payload)):
                 requirement = prior
             if isinstance(adapter, SchemeHistory):
@@ -705,7 +713,7 @@ class Review(models.Model):
             elif answer.released_current or requirement.released_reviewed:
                 sentence = answer._earlier_answer(requirement.accepted_correction) or answer._earlier_answer()
                 original = answer.released_question_id or q
-                original_text = original._legacy_summary(answer.released_value or answer.value)
+                original_text = original._legacy_summary(answer.released_value or answer.value or {})
             elif answer._choice_words() and payload == answer.value:
                 sentence = answer._answer_text()
             elif isinstance(adapter, SchemeCalendar) and requirement.decision == 'updated' and self.env.user.share:
@@ -766,7 +774,8 @@ class Review(models.Model):
                       'todo': requirement.todo or 'new',
                       'suggestion': self._suggestion(q), 'fields': [], 'choices': []}
             if isinstance(adapter, Pack) and (corrected or original_text or answer.released_current):
-                review['client_text'] = '\n'.join(filter(None, (original_text or answer._answer_text(), answer._answer_notes())))
+                original = original_text or (answer._answer_text() if answer.value else ', '.join(answer.file_ids.mapped('name')))
+                review['client_text'] = '\n'.join(filter(None, (original, answer._answer_notes())))
                 review['correction'] = correction_text
             if link.get('reason'):
                 review.update(detail=link['reason'], blocked=link['reason'], read_only=True, issue='', save_failed=False)
@@ -847,7 +856,7 @@ class Review(models.Model):
             return 'draft'
         if requirement.decision == 'accepted':
             return 'set'
-        if adapter.review or payload.get('choice') == 'other' or adapter.validate(payload):
+        if requirement.accepted_correction or adapter.review or payload.get('choice') == 'other' or adapter.validate(payload):
             return 'draft'
         return 'set'
 
@@ -1110,11 +1119,9 @@ class Review(models.Model):
                 reason = reason.replace('\x00', '').strip()[:500] if isinstance(reason, str) else ''
                 changes = {'state': 'talk', 'revision': answer.revision + 1,
                            'guided_input': dict(answer.guided_input or {}, return_reason=reason)}
-                if answer.clarification_revision == answer.revision:
-                    changes['clarification_revision'] = changes['revision']
                 if plan.mode == 'analyst' and not answer.delegated_to:
                     changes['delegated_to'] = plan.main_contact_id.id
-                answer.write(changes)
+                answer._write_revision(changes)
                 document = self._document(plan, plan.env['pb.cs.contact'])
                 number = plan._document_numbers()[answer.id]
                 self._change_document('send', document['token'], number=number, review_recipient=recipient)

@@ -31,7 +31,7 @@ get their own tests in their modules, with version bumps.
 
 Housekeeping as in S5. Stop after each task and report in at most 250 words.
 
-## 3. Upgrade and recovery, 19.0.17.7.0
+## 3. Upgrade and recovery, 19.0.17.8.0
 
 Only upgrades from versions below 19.0.11 start the conversion. Later test
 versions already use the new headings. The post step marks the work as needed.
@@ -62,8 +62,12 @@ When the client leaves words, an administrator must check the answer even
 if the settings match.
 
 Record a correction only when an administrator accepts a different answer.
-Keep it through Save, Undo and later changes in Settings. A new client value
-replaces it. Filling blank boxes, matching names and saving only changed
+Keep it through Save, Undo and later changes in Settings. When a client
+adds details, attaches a file or confirms the same answer again, show the
+correction for a fresh check. A new client value replaces it. Include earlier
+answers where the client attached only a file and the administrator chose
+the value. Accepting a file suggestion replaces any unsaved reading.
+Filling blank boxes, matching names and saving only changed
 rows do not count as edits. Earlier answers show the original question and
 any correction separately, without a settings comparison.
 

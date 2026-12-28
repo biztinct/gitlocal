@@ -105,7 +105,7 @@ class ApprovalPage(models.Model):
             sent = bool(not guided.get('draft_words') and ((edit and guided.get('sent')) or (
                 not edit and answer.state == 'open'
                 and answer._pack_request_sent())))
-            words = (guided.get('source_words', source.clarification) if sent else guided.get('draft_words')) or ''
+            words = (guided.get('source_words', '' if edit else answer._client_note()) if sent else guided.get('draft_words')) or ''
             # Never reinterpret an old limit in a new currency or silently
             # replace an unreadable earlier answer with keep.
             errors = pack.validate(value)
@@ -248,7 +248,7 @@ class ApprovalPage(models.Model):
                 continue
             source = edit or answer
             guided = source.guided_input or {}
-            if (words and guided.get('source_words', source.clarification) == words and not guided.get('draft_words')
+            if (words and guided.get('source_words', '' if edit else answer._client_note()) == words and not guided.get('draft_words')
                     and (guided.get('sent') if edit else answer._pack_request_sent())):
                 continue
             if confirmed and not edit:

@@ -93,10 +93,18 @@ def _answer(answer, decision, live):
         return
     original = answer.question_id.with_context(active_test=True).with_company(answer.plan_id.company_id)
     if not _released(original, raw):
-        # Plain questions can have a correction even when their format stayed the same.
-        if (decision and decision.decision != 'rejected' and not original._pack()
-                and decision.reviewed and not decision.accepted_correction and answer_changed(raw, decision.reviewed)):
-            _upgrade_write(decision, dict(accepted_correction=decision.reviewed))
+        # A file alone was an answer on the released form. The administrator
+        # could then supply the first choice, including on today's guided forms.
+        if (decision and decision.decision != 'rejected' and decision.reviewed
+                and not decision.before and not decision.accepted_correction):
+            pack = original._pack()
+            if not raw and pack:
+                converted = _convert(pack, decision.reviewed) if _available(pack) else None
+                reviewed = converted or decision.reviewed
+                _upgrade_write(decision, dict(reviewed=reviewed, accepted_correction=reviewed,
+                                              released_reviewed=converted is None))
+            elif not pack and answer_changed(raw, decision.reviewed):
+                _upgrade_write(decision, dict(accepted_correction=decision.reviewed))
         # Old files do not know about the marker, even when clearing an answer.
         if answer.released_current:
             _upgrade_write(answer, dict(released_current=False, released_value=False, released_question_id=False))
@@ -188,11 +196,12 @@ def _attempt(env, failures, kind, record, operation, *args):
 
 
 def _scan(env, failures):
-    answers = env['pb.cs.answer'].with_context(active_test=False).search([
-        '|', ('value', '!=', False), ('released_current', '=', True)])
     decisions = env['pb.cs.requirement'].search([
-        ('answer_id', 'in', answers.ids), ('decision', 'in', ['accepted', 'updated', 'rejected', 'pending'])])
+        ('decision', 'in', ['accepted', 'updated', 'rejected', 'pending'])])
     keep = {(row.answer_id.id, row.revision): row for row in decisions}
+    reviewed = [row.answer_id.id for row in decisions if row.reviewed and row.decision != 'rejected']
+    answers = env['pb.cs.answer'].with_context(active_test=False).search([
+        '|', '|', ('value', '!=', False), ('released_current', '=', True), ('id', 'in', reviewed)])
     live = env['pb.cs.plan']._is_live()
     for answer in answers:
         _attempt(env, failures, 'answer', answer, _answer, keep.get((answer.id, answer.revision)), live)

@@ -54,6 +54,27 @@ class TestGuidedClient(HttpCase):
         self.edit_token = {key: view[key] for key in ('edit_id', 'edit_revision')}
         return view
 
+    def test_return_and_confirm_reopens_the_shift_correction(self):
+        self.q = self.plan.env.ref('pb_client_setup.q_wf_01')
+        if self.q._pack().model not in self.env:
+            self.skipTest('Workforce is optional.')
+        original = dict(name='Day', start='08:00', end='17:00', break_minutes=60)
+        corrected = dict(rows=[dict(original, break_minutes=45)])
+        answer = self.plan.env['pb.cs.answer'].create(dict(plan_id=self.plan.id, question_id=self.q.id,
+            answered_by=self.user.id, state='answered', revision=1, value=dict(rows=[original])))
+        self.plan.env['pb.cs.requirement'].create(dict(answer_id=answer.id, revision=1,
+            decision='accepted', reviewed=corrected, accepted_correction=corrected))
+        review = self.plan.review_settings()
+        with patch.object(type(self.plan), '_send_document') as send:
+            self.plan.change_review(review['token'], 'send_back', answer.id, dict(reason='Check the break.'))
+            send.assert_called_once()
+        self.assertEqual(self.open_question()['value'], dict(rows=[original]))
+        self.change('pack_confirm')
+        self.env.invalidate_all()
+        row = next(r for r in self.plan.review_settings()['rows'] if r['id'] == answer.id)
+        self.assertTrue(row['corrected'])
+        self.assertEqual((row['kind'], row['value']), ('draft', corrected))
+
     def test_administrator_can_return_an_unconverted_accepted_answer(self):
         from ..models.released_upgrade import convert
         self.q = self.plan.env.ref('pb_client_setup.q_co_03')

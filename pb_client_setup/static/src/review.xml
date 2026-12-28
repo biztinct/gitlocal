@@ -73,7 +73,8 @@
                       </t>
                       <t t-else="">
                         <t t-if="row.before"><small>Current</small><span class="cs-sentence" t-esc="row.before"/></t>
-                        <small t-if="row.kind === 'draft' || row.kind === 'set'">Proposed</small>
+                        <small t-if="row.corrected and row.kind === 'draft'">Your correction</small>
+                        <small t-elif="row.kind === 'draft' || row.kind === 'set'">Proposed</small>
                         <span class="cs-sentence" t-esc="row.text"/><small t-if="row.detail" t-esc="row.detail"/>
                       </t>
                       <a t-if="row.question" class="cs-link" t-att-href="'/client-setup/answers?question=' + row.question">Review answer</a><small>From: <t t-esc="row.source"/></small></td>

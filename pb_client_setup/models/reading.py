@@ -715,7 +715,8 @@ class ReadService(models.Model):
                 raise UserError(self.env._('Check this requirement in the form.'))
         else:
             value = q._clean_answer(entry.proposal)
-        if answer.value:
+        unchanged = answer.value and answer._same_value(value)
+        if answer.value and not unchanged:
             if not pack and (q.editor == 'late' or q.shape == 'path'):
                 current = answer.value.get('rows', [])
                 extra = [r for r in value['rows'] if r not in current]
@@ -729,10 +730,12 @@ class ReadService(models.Model):
         values = dict(value=value, answered_by=self.env.uid, revision=(answer.revision or 0) + 1, state='answered')
         if pack:
             added = pack.added_bands(entry.released_proposal or entry.proposal or {}, value)
+            # A reading is only a draft. Keep the client's words, but never
+            # let the old suggestion override the one they just accepted.
+            words = (answer.guided_input or {}).get('source_words')
+            values['guided_input'] = dict(source_words=words) if words else {}
             if added:
-                values['guided_input'] = dict(auto_bands=added)
-        if answer._client_note():
-            values['clarification_revision'] = values['revision']
+                values['guided_input']['auto_bands'] = added
         if clarification_only:
             # Accepting one of several findings keeps the exact note as evidence
             # for the others. A subsequent human edit still invalidates the note.
@@ -743,7 +746,10 @@ class ReadService(models.Model):
                 if refs != sibling.evidence:
                     sibling.write({'evidence': refs, 'revision': sibling.revision + 1})
         if answer:
-            answer.write(values)
+            if unchanged:
+                # Keep any original words alongside a released choice.
+                values.pop('value')
+            answer._write_revision(values)
         else:
             answer = self.env['pb.cs.answer'].create(dict(values, plan_id=self.id, question_id=q.id,
                                                           current_value_key=value_key(value)))

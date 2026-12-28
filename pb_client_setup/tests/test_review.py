@@ -176,6 +176,33 @@ class TestReview(TransactionCase):
         self.assertTrue(result['rows'][-1]['blocked'])
         self.assertFalse(self.env['hr.shift.template'].search_count([('company_id', '=', self.company.id)]))
 
+    def test_plain_correction_survives_notes_files_and_restore(self):
+        answer = self.answer('ws_16', dict(choice='read', words=''))
+        correction = dict(choice='prepare', words='')
+        self.change('accept', answer, correction)
+        self.change(value=[answer.id])
+        self.assertEqual(self.service.review_settings()['rows'][0]['kind'], 'updated')
+
+        def check():
+            row = self.service.review_settings()['rows'][0]
+            self.assertTrue(row['corrected'])
+            self.assertEqual((row['kind'], row['value']), ('draft', correction))
+
+        self.service._save_answer(answer.question_id.id, answer.revision, 'clarify', dict(words='Morning team'))
+        check()
+        self.service._attach_answer_file(answer.question_id.id, answer.revision, 'team.txt', b'Morning team')
+        check()
+        for action in ('skip', 'restore'):
+            self.service._save_answer(answer.question_id.id, answer.revision, action)
+        check()
+        answer.sheet_revision = answer.revision
+        self.service._save_answer(answer.question_id.id, answer.revision, 'save', dict(choice='read'))
+        check()
+        self.service._save_answer(answer.question_id.id, answer.revision, 'save', dict(choice='other', words='Ask first'))
+        row = self.service.review_settings()['rows'][0]
+        self.assertFalse(row['corrected'])
+        self.assertEqual(row['value'], answer.value)
+
     def test_only_an_actual_change_on_accept_is_a_correction(self):
         answer = self.answer('ws_16', dict(choice='read', words='Morning team'))
         for choice in ('read', 'prepare'):
