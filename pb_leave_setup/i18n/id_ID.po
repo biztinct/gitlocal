@@ -7555,3 +7555,267 @@ msgstr "hari tersedia untuk diajukan"
 #: model_terms:ir.ui.view,arch_db:pb_leave_setup.portal_my_work_leave_earning
 msgid "December leave can change this estimate. HR confirms your balance in January."
 msgstr "Cuti bulan Desember dapat mengubah perkiraan ini. HR mengonfirmasi saldo Anda pada bulan Januari."
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/xml/policy_home.xml:0
+msgid "Import or correct closing balances ·"
+msgstr "Impor atau koreksi saldo akhir ·"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/xml/policy_home.xml:0
+msgid "Enter unused annual days on 31 December. Include all leave taken that year. Use one row per person for an import or a correction."
+msgstr "Masukkan sisa cuti tahunan pada 31 Desember setelah dikurangi semua cuti yang diambil. Gunakan satu baris per orang untuk impor atau koreksi."
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/xml/policy_home.xml:0
+msgid "Work email, employee code, joining date, country code, closing days"
+msgstr "Email kerja, kode karyawan, tanggal masuk, kode negara, sisa hari"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/xml/policy_home.xml:0
+msgid "Or choose a CSV file"
+msgstr "Atau pilih berkas CSV"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/xml/policy_home.xml:0
+msgid "Preview balances"
+msgstr "Pratinjau saldo"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/xml/policy_home.xml:0
+msgid "Before January, this saves the closing figures. Schedule the people below. After opening, only the difference in carry changes the balance."
+msgstr "Sebelum Januari, saldo akhir disimpan. Jadwalkan orang di bawah ini. Setelah pembukaan, hanya selisih cuti yang dibawa yang mengubah saldo."
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/xml/policy_home.xml:0
+msgid "Closing days ·"
+msgstr "Sisa hari ·"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/xml/policy_home.xml:0
+msgid "Carry ·"
+msgstr "Dibawa ·"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/xml/policy_home.xml:0
+msgid "Days lost ·"
+msgstr "Hari hangus ·"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/xml/policy_home.xml:0
+msgid "Opening ·"
+msgstr "Saldo awal ·"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/xml/policy_home.xml:0
+msgid "No change"
+msgstr "Tidak berubah"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/xml/policy_home.xml:0
+msgid "Change in carry ·"
+msgstr "Selisih cuti yang dibawa ·"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/xml/policy_home.xml:0
+msgid "Recent changes"
+msgstr "Perubahan terakhir"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/xml/policy_home.xml:0
+msgid "UTC ·"
+msgstr "UTC ·"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/xml/policy_home.xml:0
+msgid "Reason or approval reference"
+msgstr "Alasan atau referensi persetujuan"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/xml/policy_home.xml:0
+msgid "Selected ·"
+msgstr "Dipilih ·"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/xml/policy_home.xml:0
+msgid "Approve selected balances"
+msgstr "Setujui saldo yang dipilih"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/policy_home.js:0
+msgid "Choose a CSV or text file up to 100 KB."
+msgstr "Pilih berkas CSV atau teks hingga 100 KB."
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/policy_home.js:0
+msgid "Could not read this file. Paste the rows instead."
+msgstr "Berkas tidak dapat dibaca. Tempelkan barisnya."
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/policy_home.js:0
+msgid "Closing balances saved for %s people. Check the January schedule below."
+msgstr "Saldo akhir disimpan untuk %s orang. Periksa jadwal Januari di bawah."
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/policy_home.js:0
+msgid "Check the closing balances and try again."
+msgstr "Periksa saldo akhir lalu coba lagi."
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/xml/policy_studio.xml:0
+msgid "Round earned leave to two decimals at exit"
+msgstr "Bulatkan cuti yang diperoleh menjadi dua desimal saat keluar"
+
+#. module: pb_leave_setup
+#. odoo-python
+#: code:addons/pb_leave_setup/models/closing_review.py:0
+msgid "Check the email and employee code. Use one line per person."
+msgstr "Periksa email dan kode karyawan. Gunakan satu baris per orang."
+
+#. module: pb_leave_setup
+#. odoo-python
+#: code:addons/pb_leave_setup/models/closing_review.py:0
+msgid "The email and code must match the same active employee."
+msgstr "Email dan kode harus cocok dengan satu karyawan aktif yang sama."
+
+#. module: pb_leave_setup
+#. odoo-python
+#: code:addons/pb_leave_setup/models/closing_review.py:0
+msgid "Check the joining date. Use YYYY-MM-DD."
+msgstr "Periksa tanggal masuk. Gunakan YYYY-MM-DD."
+
+#. module: pb_leave_setup
+#. odoo-python
+#: code:addons/pb_leave_setup/models/closing_review.py:0
+msgid "This person left before January. Check their final pay."
+msgstr "Orang ini keluar sebelum Januari. Periksa gaji terakhirnya."
+
+#. module: pb_leave_setup
+#. odoo-python
+#: code:addons/pb_leave_setup/models/closing_review.py:0
+msgid "Confirm the work country, employment eligibility and assigned policy."
+msgstr "Konfirmasi negara kerja, kelayakan dan kebijakan yang berlaku."
+
+#. module: pb_leave_setup
+#. odoo-python
+#: code:addons/pb_leave_setup/models/closing_review.py:0
+msgid "Check the annual leave type and your access."
+msgstr "Periksa jenis cuti tahunan dan akses Anda."
+
+#. module: pb_leave_setup
+#. odoo-python
+#: code:addons/pb_leave_setup/models/closing_review.py:0
+msgid "Check the closing days against the yearly allowance and carry limit."
+msgstr "Periksa sisa hari terhadap jatah tahunan dan batas cuti yang dibawa."
+
+#. module: pb_leave_setup
+#. odoo-python
+#: code:addons/pb_leave_setup/models/closing_review.py:0
+msgid "Check the January schedule against the joining date and policy."
+msgstr "Periksa jadwal Januari dengan tanggal masuk dan kebijakan."
+
+#. module: pb_leave_setup
+#. odoo-python
+#: code:addons/pb_leave_setup/models/closing_review.py:0
+msgid "Resolve open or cross-year requests first."
+msgstr "Selesaikan pengajuan terbuka atau lintas tahun terlebih dahulu."
+
+#. module: pb_leave_setup
+#. odoo-python
+#: code:addons/pb_leave_setup/models/closing_review.py:0
+msgid "Final pay has already been recorded. Review it with payroll."
+msgstr "Gaji terakhir sudah dicatat. Periksa dengan tim penggajian."
+
+#. module: pb_leave_setup
+#. odoo-python
+#: code:addons/pb_leave_setup/models/closing_review.py:0
+msgid "Review existing grants and adjustments before correcting the carry."
+msgstr "Tinjau jatah dan penyesuaian sebelum mengoreksi cuti yang dibawa."
+
+#. module: pb_leave_setup
+#. odoo-python
+#: code:addons/pb_leave_setup/models/closing_review.py:0
+msgid "The carry has expired. Review the balance with payroll."
+msgstr "Cuti yang dibawa telah kedaluwarsa. Periksa saldo dengan tim penggajian."
+
+#. module: pb_leave_setup
+#. odoo-python
+#: code:addons/pb_leave_setup/models/closing_review.py:0
+msgid "This employee already has leave grants. Reconcile them before importing."
+msgstr "Karyawan ini sudah mendapat jatah cuti. Cocokkan sebelum impor."
+
+#. module: pb_leave_setup
+#. odoo-python
+#: code:addons/pb_leave_setup/models/closing_review.py:0
+msgid "No January opening was scheduled. Use a reviewed opening balance."
+msgstr "Pembukaan Januari belum dijadwalkan. Gunakan saldo awal yang telah diperiksa."
+
+#. module: pb_leave_setup
+#. odoo-python
+#: code:addons/pb_leave_setup/models/closing_review.py:0
+msgid "Paste the closing balances or choose a small CSV file."
+msgstr "Tempel saldo akhir atau pilih berkas CSV kecil."
+
+#. module: pb_leave_setup
+#. odoo-python
+#: code:addons/pb_leave_setup/models/closing_review.py:0
+msgid "Check the format of the closing balances."
+msgstr "Periksa format saldo akhir."
+
+#. module: pb_leave_setup
+#. odoo-python
+#: code:addons/pb_leave_setup/models/closing_review.py:0
+msgid "Review between 1 and 300 people at a time."
+msgstr "Periksa 1 hingga 300 orang sekaligus."
+
+#. module: pb_leave_setup
+#. odoo-python
+#: code:addons/pb_leave_setup/models/closing_review.py:0
+msgid "Use five columns in the order shown."
+msgstr "Gunakan lima kolom sesuai urutan."
+
+#. module: pb_leave_setup
+#. odoo-python
+#: code:addons/pb_leave_setup/models/closing_review.py:0
+msgid "Select the people and enter a reason or approval reference."
+msgstr "Pilih orang dan masukkan alasan atau referensi persetujuan."
+
+#. module: pb_leave_setup
+#. odoo-python
+#: code:addons/pb_leave_setup/models/closing_review.py:0
+msgid "The balances changed. Preview them again."
+msgstr "Saldo berubah. Lihat pratinjau lagi."
+
+#. module: pb_leave_setup
+#. odoo-python
+#: code:addons/pb_leave_setup/models/year_opening.py:0
+msgid "Review the imported closing balance"
+msgstr "Periksa saldo akhir yang diimpor"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/policy_home.js:0
+msgid "Closing balance saved. Check the January schedule below."
+msgstr "Saldo akhir disimpan. Periksa jadwal Januari di bawah."

@@ -179,6 +179,13 @@ class LeavePolicyEdition(models.Model):
             return self.annual_days * ((13 - employment_start.month) / 12)
         return None
 
+    round_exit_days = fields.Boolean(string='Round earned leave to two decimals at exit')
+
+    def _exit_days(self, months):
+        from odoo.tools.float_utils import float_round
+        days = months / 12 * self.annual_days
+        return float_round(days, precision_digits=2) if self.round_exit_days else days
+
     def _exit_months(self, start, end):
         """Months earned by a leaver, or None if HR must review a part month."""
         if self.exit_proration == 'half_month':
@@ -549,7 +556,9 @@ class LeavePolicyEdition(models.Model):
         key = '%s:%s:%s:carry' % (employee.id, leave_type.id, year)
         existing = self._lock_posting(key)
         if existing:
-            return existing
+            # A reviewed correction supersedes the original immutable record.
+            return existing.search([('employee_id', '=', employee.id), ('leave_type_id', '=', leave_type.id),
+                                    ('year', '=', int(year)), ('kind', '=', 'carry')], order='id desc', limit=1)
         if self.env['pb.leave.policy.posting'].search_count([
                 ('employee_id', '=', employee.id), ('leave_type_id', '=', leave_type.id),
                 ('year', '=', int(year)), ('kind', '=', 'opening')]):
@@ -563,7 +572,10 @@ class LeavePolicyEdition(models.Model):
             ('employee_id', '=', employee.id), ('holiday_status_id', '=', leave_type.id),
             ('state', '=', 'validate'), ('date_from', '<=', prior),
             '|', ('date_to', '=', False), ('date_to', '>=', prior)])
-        if ((not allocations and not self._has_reviewed_zero_close(employee, leave_type, prior))
+        reviewed = self._reviewed_close(employee, leave_type, int(year))
+        if reviewed and allocations:
+            raise UserError(_('Reconcile the imported closing balance with the existing grants first.'))
+        if ((not allocations and not reviewed and not self._has_reviewed_zero_close(employee, leave_type, prior))
                 or any(not a.pb_policy_posting_id or a.date_to != prior
                        or a.allocation_type != 'regular' for a in allocations)):
             raise UserError(_('Rollover requires reconciled policy-managed allocations ending on 31 December. Import opening balances for legacy records.'))
@@ -578,6 +590,9 @@ class LeavePolicyEdition(models.Model):
         if service_start and service_start > start:
             raise ValidationError(_('Service must start on or before the January opening.'))
         limit = self._carry_limit(start.year - service_start.year if service_start else 0)
+        if reviewed:
+            reviewed._check_source(self, service_start)
+            remaining = reviewed.closing
         carried = min(limit, remaining)
         plan = self.env['pb.leave.policy.year.opening']._planning(self.company_id, int(year))
         expiry = fields.Date.to_date(plan['expires']) if plan['enabled'] else date(int(year), 12, 31)
@@ -636,7 +651,7 @@ class LeavePolicyEdition(models.Model):
                 raise UserError(_('Reconcile leave spanning the opening-balance cutover before settlement.'))
             leaves = leaves.filtered(lambda l: l.request_date_from >= opening.cutover_date)
         taken = sum(leaves.mapped('number_of_days')) + (opening.opening_taken_days if opening else 0)
-        earned = months / 12 * self.annual_days
+        earned = self._exit_days(months)
         unused, excess = max(0, earned + carry - taken), max(0, taken - earned - carry)
         cashout = min(self.exit_cashout_cap, unused)
         balance_data = employee._get_consumed_leaves(leave_type, target_date=end, ignore_future=True)[0]

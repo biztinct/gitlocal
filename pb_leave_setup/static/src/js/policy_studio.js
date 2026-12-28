@@ -456,12 +456,12 @@ export class PbLeavePolicyStudio extends Component {
         const display=(key,val)=>{
             if (choices[key]) return choices[key].find(x=>x.value===val)?.title || _t("Not set");
             if (["paid_fraction","employer_paid_fraction"].includes(key)) return _t("%s%%",Math.round(val*100));
-            if (["overtime_policy_enabled","event_evidence_required"].includes(key)) return val ? _t("On") : _t("Off");
+            if (["overtime_policy_enabled","event_evidence_required","round_exit_days"].includes(key)) return val ? _t("On") : _t("Off");
             return this.words[val] || (val==null || val===false || val==="" ? _t("Not set") : String(val));
         };
-        const label={...this.labels,joiner_proration:_t("New joiner"),exit_proration:_t("The month they leave counts as"),
+        const label={...this.labels,round_exit_days:_t("Round earned leave to two decimals at exit"),joiner_proration:_t("New joiner"),exit_proration:_t("The month they leave counts as"),
             carry_basis:_t("Carried over"),workflow_mode:_t("How people ask")};
-        const keys=["annual_days","joiner_proration","month_cutoff","carry_basis","carry_cap","opening_cap","exit_proration",
+        const keys=["annual_days","joiner_proration","month_cutoff","carry_basis","carry_cap","opening_cap","exit_proration","round_exit_days",
             "exit_divisor","exit_cashout_cap","overtime_policy_enabled","overtime_monthly_limit","overtime_annual_limit",
             "overtime_extended_limit_authority","workflow_mode","workflow_authority_ref","notice_from_days","interpretation_notes"];
         const equal=(a,b)=>a===b || (!a && !b);

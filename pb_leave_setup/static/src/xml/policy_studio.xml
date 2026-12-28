@@ -54,6 +54,7 @@
         </t>
         <t t-elif="studio.current.key === 'exit'">
           <section class="pbgs-card pbgs-pad pbgs-stack"><h3>The month they leave counts as</h3><GsChoiceTiles t-props="choice('exit_proration',exit,'half_month')"/>
+            <label><input type="checkbox" t-att-checked="p.round_exit_days" t-att-disabled="readonly" t-on-change="ev => this.change(p, 'round_exit_days', ev.target.checked)"/> Round earned leave to two decimals at exit</label>
             <button t-if="p.exit_proration === 'half_month'" class="pbgs-btn pbgs-btn--ghost" t-on-click="() => studio.go('yearly')" t-esc="cutoffNote"/>
           </section><section class="pbgs-card pbgs-pad pbgs-grid"><PolicyField t-props="field(p,'exit_divisor',labels.exit_divisor,{type:'number'})"/><PolicyField t-props="field(p,'exit_cashout_cap',labels.exit_cashout_cap,{type:'number'})"/></section>
         </t>
