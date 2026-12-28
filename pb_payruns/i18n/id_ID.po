@@ -16,14 +16,19 @@ msgstr ""
 #  WORKFLOW-2 P5b — Indonesian
 # ===================================================================
 #. module: pb_payruns
+#. odoo-javascript
 #. odoo-python
 #: code:addons/pb_payruns/models/workflow_contract.py:0
+#: code:addons/pb_payruns/static/src/js/payruns.js:0
+#: code:addons/pb_payruns/static/src/xml/payruns.xml:0
 msgid "Pay runs"
-msgstr "Penggajian"
+msgstr "Daftar penggajian"
 
 #. module: pb_payruns
+#. odoo-javascript
 #. odoo-python
 #: code:addons/pb_payruns/models/workflow_contract.py:0
+#: code:addons/pb_payruns/static/src/xml/payruns.xml:0
 msgid "Pay run"
 msgstr "Penggajian"
 
@@ -52,8 +57,10 @@ msgid "Someone sends the pay run for approval"
 msgstr "Seseorang mengirim penggajian untuk disetujui"
 
 #. module: pb_payruns
+#. odoo-javascript
 #. odoo-python
 #: code:addons/pb_payruns/models/workflow_contract.py:0
+#: code:addons/pb_payruns/static/src/js/payruns.js:0
 msgid "done"
 msgstr "selesai"
 
@@ -96,26 +103,35 @@ msgid "Its payslips are cancelled."
 msgstr "Slip gajinya dibatalkan."
 
 #. module: pb_payruns
+#. odoo-javascript
 #. odoo-python
 #: code:addons/pb_payruns/models/workflow_contract.py:0
+#: code:addons/pb_payruns/static/src/js/payruns.js:0
+#: code:addons/pb_payruns/models/pb_payruns.py:0
 msgid "Draft"
 msgstr "Draf"
 
 #. module: pb_payruns
 #. odoo-python
 #: code:addons/pb_payruns/models/workflow_contract.py:0
+#: code:addons/pb_payruns/models/pb_payruns.py:0
 msgid "Waiting for approval"
 msgstr "Menunggu persetujuan"
 
 #. module: pb_payruns
 #. odoo-python
 #: code:addons/pb_payruns/models/workflow_contract.py:0
+#: code:addons/pb_payruns/models/pb_payruns.py:0
 msgid "Done"
 msgstr "Selesai"
 
 #. module: pb_payruns
+#. odoo-javascript
 #. odoo-python
 #: code:addons/pb_payruns/models/workflow_contract.py:0
+#: code:addons/pb_payruns/static/src/js/payruns.js:0
+#: code:addons/pb_payruns/static/src/xml/payruns.xml:0
+#: code:addons/pb_payruns/models/pb_payruns.py:0
 msgid "Rejected"
 msgstr "Ditolak"
 
@@ -145,9 +161,1890 @@ msgstr "Penggajian tambahan tidak punya pembanding."
 #. odoo-javascript
 #: code:addons/pb_payruns/static/src/xml/payruns.xml:0
 msgid "Kind of run: Extra run — only the people picked for it"
-msgstr "Jenis penggajian: Penggajian tambahan — hanya orang-orang yang dipilih untuknya"
+msgstr "Jenis penggajian: Penggajian tambahan — hanya untuk orang yang dipilih"
 
 #. module: pb_payruns
 #: model:ir.model.fields,help:pb_payruns.field_hr_payslip_run__pb_run_kind
 msgid "Top-up: an extra run that pays a few people something on top of their normal month — a bonus, a correction, an award. Top-ups are only compared with other top-ups. Extra run: only the people picked for it — a bonus, a correction or one extra payslip. It never changes another run and is not compared with any."
 msgstr "Top-up: penggajian tambahan yang membayar beberapa orang di luar gaji bulanan biasa — bonus, koreksi, penghargaan. Top-up hanya dibandingkan dengan top-up lain. Penggajian tambahan: hanya orang-orang yang dipilih untuknya — bonus, koreksi, atau satu slip gaji tambahan. Penggajian ini tidak pernah mengubah penggajian lain dan tidak dibandingkan dengan penggajian mana pun."
+
+#. module: pb_payruns
+#. odoo-javascript
+#: code:addons/pb_payruns/static/src/js/payruns.js:0
+#: code:addons/pb_payruns/static/src/xml/payruns.xml:0
+msgid "Submit for approval"
+msgstr "Ajukan untuk disetujui"
+
+#. module: pb_payruns
+#. odoo-javascript
+#: code:addons/pb_payruns/static/src/js/payruns.js:0
+#: code:addons/pb_payruns/static/src/xml/payruns.xml:0
+msgid "Open the approval"
+msgstr "Buka permintaan persetujuan"
+
+#. module: pb_payruns
+#. odoo-javascript
+#: code:addons/pb_payruns/static/src/js/payruns.js:0
+msgid "Pay run sent in for approval."
+msgstr "Penggajian sudah diajukan untuk disetujui."
+
+#. module: pb_payruns
+#. odoo-javascript
+#: code:addons/pb_payruns/static/src/js/payruns.js:0
+msgid "Not started"
+msgstr "Belum dimulai"
+
+#. module: pb_payruns
+#. odoo-javascript
+#: code:addons/pb_payruns/static/src/js/payruns.js:0
+msgid "Drafting"
+msgstr "Draf"
+
+#. module: pb_payruns
+#. odoo-javascript
+#: code:addons/pb_payruns/static/src/js/payruns.js:0
+msgid "In approval"
+msgstr "Menunggu persetujuan"
+
+#. module: pb_payruns
+#. odoo-javascript
+#. odoo-python
+#: code:addons/pb_payruns/static/src/js/payruns.js:0
+#: code:addons/pb_payruns/models/pb_payruns.py:0
+msgid "Approved"
+msgstr "Disetujui"
+
+#. module: pb_payruns
+#. odoo-javascript
+#: code:addons/pb_payruns/static/src/js/payruns.js:0
+msgid "Delivered"
+msgstr "Terkirim"
+
+#. module: pb_payruns
+#. odoo-javascript
+#: code:addons/pb_payruns/static/src/js/payruns.js:0
+msgid "pay run"
+msgstr "penggajian"
+
+#. module: pb_payruns
+#. odoo-javascript
+#: code:addons/pb_payruns/static/src/js/payruns.js:0
+msgid "pay runs"
+msgstr "penggajian"
+
+#. module: pb_payruns
+#. odoo-javascript
+#: code:addons/pb_payruns/static/src/js/payruns.js:0
+msgid "The pay runs could not be loaded. Try again in a moment."
+msgstr "Daftar penggajian tidak dapat dimuat. Coba lagi sebentar lagi."
+
+#. module: pb_payruns
+#. odoo-javascript
+#: code:addons/pb_payruns/static/src/js/payruns.js:0
+msgid "More pay runs could not be loaded. Try again in a moment."
+msgstr "Penggajian lainnya tidak dapat dimuat. Coba lagi sebentar lagi."
+
+#. module: pb_payruns
+#. odoo-javascript
+#: code:addons/pb_payruns/static/src/js/payruns.js:0
+msgid "1 pay run"
+msgstr "1 penggajian"
+
+#. module: pb_payruns
+#. odoo-javascript
+#: code:addons/pb_payruns/static/src/js/payruns.js:0
+msgid "%s pay runs"
+msgstr "%s penggajian"
+
+#. module: pb_payruns
+#. odoo-javascript
+#: code:addons/pb_payruns/static/src/js/payruns.js:0
+msgid "1 person"
+msgstr "1 orang"
+
+#. module: pb_payruns
+#. odoo-javascript
+#: code:addons/pb_payruns/static/src/js/payruns.js:0
+msgid "%s people"
+msgstr "%s orang"
+
+#. module: pb_payruns
+#. odoo-javascript
+#: code:addons/pb_payruns/static/src/js/payruns.js:0
+msgid "Still being prepared. Submit when the figures are right."
+msgstr "Masih disiapkan. Ajukan setelah angkanya benar."
+
+#. module: pb_payruns
+#. odoo-javascript
+#: code:addons/pb_payruns/static/src/js/payruns.js:0
+msgid "With the people on its sign-off route."
+msgstr "Menunggu orang yang perlu menyetujui penggajian ini."
+
+#. module: pb_payruns
+#. odoo-javascript
+#: code:addons/pb_payruns/static/src/js/payruns.js:0
+msgid "Approved. Pay, deliver payslips and post journals from here."
+msgstr "Sudah disetujui. Anda bisa membayar, mengirim slip gaji, dan mencatat jurnal di sini."
+
+#. module: pb_payruns
+#. odoo-javascript
+#: code:addons/pb_payruns/static/src/js/payruns.js:0
+msgid "1 is waiting on you"
+msgstr "1 menunggu Anda"
+
+#. module: pb_payruns
+#. odoo-javascript
+#: code:addons/pb_payruns/static/src/js/payruns.js:0
+msgid "%s are waiting on you"
+msgstr "%s menunggu Anda"
+
+#. module: pb_payruns
+#. odoo-javascript
+#: code:addons/pb_payruns/static/src/js/payruns.js:0
+msgid "1 waiting for a sign-off"
+msgstr "1 menunggu persetujuan"
+
+#. module: pb_payruns
+#. odoo-javascript
+#: code:addons/pb_payruns/static/src/js/payruns.js:0
+msgid "%s waiting for a sign-off"
+msgstr "%s menunggu persetujuan"
+
+#. module: pb_payruns
+#. odoo-javascript
+#: code:addons/pb_payruns/static/src/js/payruns.js:0
+msgid "1 sent back to be fixed"
+msgstr "1 dikembalikan untuk diperbaiki"
+
+#. module: pb_payruns
+#. odoo-javascript
+#: code:addons/pb_payruns/static/src/js/payruns.js:0
+msgid "%s sent back to be fixed"
+msgstr "%s dikembalikan untuk diperbaiki"
+
+#. module: pb_payruns
+#. odoo-javascript
+#: code:addons/pb_payruns/static/src/js/payruns.js:0
+msgid "1 run needs a check before it is sent in"
+msgstr "1 penggajian perlu diperiksa sebelum diajukan"
+
+#. module: pb_payruns
+#. odoo-javascript
+#: code:addons/pb_payruns/static/src/js/payruns.js:0
+msgid "%s runs need a check before they are sent in"
+msgstr "%s penggajian perlu diperiksa sebelum diajukan"
+
+#. module: pb_payruns
+#. odoo-javascript
+#: code:addons/pb_payruns/static/src/js/payruns.js:0
+msgid "1 approved, not paid yet"
+msgstr "1 disetujui, belum dibayar"
+
+#. module: pb_payruns
+#. odoo-javascript
+#: code:addons/pb_payruns/static/src/js/payruns.js:0
+msgid "%s approved, not paid yet"
+msgstr "%s disetujui, belum dibayar"
+
+#. module: pb_payruns
+#. odoo-javascript
+#: code:addons/pb_payruns/static/src/js/payruns.js:0
+msgid "1 run"
+msgstr "1 penggajian"
+
+#. module: pb_payruns
+#. odoo-javascript
+#: code:addons/pb_payruns/static/src/js/payruns.js:0
+msgid "%s runs"
+msgstr "%s penggajian"
+
+#. module: pb_payruns
+#. odoo-javascript
+#: code:addons/pb_payruns/static/src/js/payruns.js:0
+msgid "%(count)s · %(n)s to pay"
+msgstr "%(count)s · %(n)s perlu dibayar"
+
+#. module: pb_payruns
+#. odoo-javascript
+#: code:addons/pb_payruns/static/src/js/payruns.js:0
+msgid "1 is still a draft"
+msgstr "1 masih berupa draf"
+
+#. module: pb_payruns
+#. odoo-javascript
+#: code:addons/pb_payruns/static/src/js/payruns.js:0
+msgid "%s are still drafts"
+msgstr "%s masih berupa draf"
+
+#. module: pb_payruns
+#. odoo-javascript
+#: code:addons/pb_payruns/static/src/js/payruns.js:0
+msgid "1 is waiting for a sign-off"
+msgstr "1 menunggu persetujuan"
+
+#. module: pb_payruns
+#. odoo-javascript
+#: code:addons/pb_payruns/static/src/js/payruns.js:0
+msgid "%s are waiting for a sign-off"
+msgstr "%s menunggu persetujuan"
+
+#. module: pb_payruns
+#. odoo-javascript
+#: code:addons/pb_payruns/static/src/js/payruns.js:0
+msgid "1 is approved and ready to pay"
+msgstr "1 disetujui dan siap dibayar"
+
+#. module: pb_payruns
+#. odoo-javascript
+#: code:addons/pb_payruns/static/src/js/payruns.js:0
+msgid "%s are approved and ready to pay"
+msgstr "%s disetujui dan siap dibayar"
+
+#. module: pb_payruns
+#. odoo-javascript
+#: code:addons/pb_payruns/static/src/js/payruns.js:0
+msgid "1 is paid and delivered"
+msgstr "1 sudah dibayar dan slipnya terkirim"
+
+#. module: pb_payruns
+#. odoo-javascript
+#: code:addons/pb_payruns/static/src/js/payruns.js:0
+msgid "%s are paid and delivered"
+msgstr "%s sudah dibayar dan slipnya terkirim"
+
+#. module: pb_payruns
+#. odoo-javascript
+#: code:addons/pb_payruns/static/src/js/payruns.js:0
+msgid " and "
+msgstr " dan "
+
+#. module: pb_payruns
+#. odoo-javascript
+#: code:addons/pb_payruns/static/src/js/payruns.js:0
+msgid "No pay run covers %s yet."
+msgstr "Belum ada penggajian untuk %s."
+
+#. module: pb_payruns
+#. odoo-javascript
+#: code:addons/pb_payruns/static/src/js/payruns.js:0
+msgid "Start when the month's figures are in."
+msgstr "Mulai setelah data bulan ini lengkap."
+
+#. module: pb_payruns
+#. odoo-javascript
+#: code:addons/pb_payruns/static/src/js/payruns.js:0
+msgid "Run payroll for %s"
+msgstr "Hitung gaji untuk %s"
+
+#. module: pb_payruns
+#. odoo-javascript
+#: code:addons/pb_payruns/static/src/js/payruns.js:0
+msgid "%(runs)s this month across %(n)s divisions."
+msgstr "%(runs)s bulan ini di %(n)s divisi."
+
+#. module: pb_payruns
+#. odoo-javascript
+#: code:addons/pb_payruns/static/src/js/payruns.js:0
+msgid "%s this month."
+msgstr "%s bulan ini."
+
+#. module: pb_payruns
+#. odoo-javascript
+#: code:addons/pb_payruns/static/src/js/payruns.js:0
+msgid "1 pay run is waiting on you."
+msgstr "1 penggajian menunggu Anda."
+
+#. module: pb_payruns
+#. odoo-javascript
+#: code:addons/pb_payruns/static/src/js/payruns.js:0
+msgid "%s pay runs are waiting on you."
+msgstr "%s penggajian menunggu Anda."
+
+#. module: pb_payruns
+#. odoo-javascript
+#: code:addons/pb_payruns/static/src/js/payruns.js:0
+msgid "Open your approvals"
+msgstr "Buka daftar persetujuan Anda"
+
+#. module: pb_payruns
+#. odoo-javascript
+#: code:addons/pb_payruns/static/src/js/payruns.js:0
+msgid "1 pay run was sent back to be fixed."
+msgstr "1 penggajian dikembalikan untuk diperbaiki."
+
+#. module: pb_payruns
+#. odoo-javascript
+#: code:addons/pb_payruns/static/src/js/payruns.js:0
+msgid "%s pay runs were sent back to be fixed."
+msgstr "%s penggajian dikembalikan untuk diperbaiki."
+
+#. module: pb_payruns
+#. odoo-javascript
+#: code:addons/pb_payruns/static/src/js/payruns.js:0
+msgid "See what to fix"
+msgstr "Lihat yang perlu diperbaiki"
+
+#. module: pb_payruns
+#. odoo-javascript
+#: code:addons/pb_payruns/static/src/js/payruns.js:0
+msgid "Nothing is waiting on you."
+msgstr "Tidak ada yang menunggu Anda."
+
+#. module: pb_payruns
+#. odoo-javascript
+#: code:addons/pb_payruns/static/src/js/payruns.js:0
+msgid "Submit the draft"
+msgstr "Ajukan draf"
+
+#. module: pb_payruns
+#. odoo-javascript
+#: code:addons/pb_payruns/static/src/js/payruns.js:0
+msgid "Submit %s drafts for approval"
+msgstr "Ajukan %s draf untuk disetujui"
+
+#. module: pb_payruns
+#. odoo-javascript
+#: code:addons/pb_payruns/static/src/js/payruns.js:0
+msgid "Each goes to its own sign-off route."
+msgstr "Setiap draf mengikuti alur persetujuannya sendiri."
+
+#. module: pb_payruns
+#. odoo-javascript
+#: code:addons/pb_payruns/static/src/js/payruns.js:0
+msgid "See the drafts"
+msgstr "Lihat draf"
+
+#. module: pb_payruns
+#. odoo-javascript
+#: code:addons/pb_payruns/static/src/js/payruns.js:0
+#: code:addons/pb_payruns/static/src/xml/payruns.xml:0
+msgid "Pay & Deliver"
+msgstr "Bayar dan kirim"
+
+#. module: pb_payruns
+#. odoo-javascript
+#: code:addons/pb_payruns/static/src/js/payruns.js:0
+msgid "%s runs are approved and unpaid."
+msgstr "%s penggajian sudah disetujui dan belum dibayar."
+
+#. module: pb_payruns
+#. odoo-javascript
+#: code:addons/pb_payruns/static/src/js/payruns.js:0
+msgid "See who it is with"
+msgstr "Lihat siapa yang perlu menyetujui"
+
+#. module: pb_payruns
+#. odoo-javascript
+#: code:addons/pb_payruns/static/src/js/payruns.js:0
+msgid "%s is complete."
+msgstr "Penggajian %s selesai."
+
+#. module: pb_payruns
+#. odoo-javascript
+#: code:addons/pb_payruns/static/src/js/payruns.js:0
+msgid "1 run was also sent back to be fixed."
+msgstr "1 penggajian juga dikembalikan untuk diperbaiki."
+
+#. module: pb_payruns
+#. odoo-javascript
+#: code:addons/pb_payruns/static/src/js/payruns.js:0
+msgid "%s runs were also sent back to be fixed."
+msgstr "%s penggajian juga dikembalikan untuk diperbaiki."
+
+#. module: pb_payruns
+#. odoo-javascript
+#: code:addons/pb_payruns/static/src/js/payruns.js:0
+msgid "Stage %(i)s of %(n)s · %(label)s"
+msgstr "Tahap %(i)s dari %(n)s · %(label)s"
+
+#. module: pb_payruns
+#. odoo-javascript
+#: code:addons/pb_payruns/static/src/js/payruns.js:0
+msgid "The month moves when its slowest run does."
+msgstr "Tahap bulan ini mengikuti penggajian yang paling lambat."
+
+#. module: pb_payruns
+#. odoo-javascript
+#: code:addons/pb_payruns/static/src/js/payruns.js:0
+msgid "%(people)s · %(runs)s"
+msgstr "%(people)s · %(runs)s"
+
+#. module: pb_payruns
+#. odoo-javascript
+#: code:addons/pb_payruns/static/src/js/payruns.js:0
+msgid "Nothing computed yet"
+msgstr "Belum ada yang dihitung"
+
+#. module: pb_payruns
+#. odoo-javascript
+#: code:addons/pb_payruns/static/src/js/payruns.js:0
+msgid "Paid on %s"
+msgstr "Dibayar pada %s"
+
+#. module: pb_payruns
+#. odoo-javascript
+#: code:addons/pb_payruns/static/src/js/payruns.js:0
+msgid "Pay day was %s"
+msgstr "Tanggal gajian sudah lewat (%s)"
+
+#. module: pb_payruns
+#. odoo-javascript
+#: code:addons/pb_payruns/static/src/js/payruns.js:0
+msgid "Changes closed %s"
+msgstr "Perubahan ditutup pada %s"
+
+#. module: pb_payruns
+#. odoo-javascript
+#: code:addons/pb_payruns/static/src/js/payruns.js:0
+msgid "Changes close today (%s)"
+msgstr "Perubahan ditutup hari ini (%s)"
+
+#. module: pb_payruns
+#. odoo-javascript
+#: code:addons/pb_payruns/static/src/js/payruns.js:0
+msgid "Changes close tomorrow (%s)"
+msgstr "Perubahan ditutup besok (%s)"
+
+#. module: pb_payruns
+#. odoo-javascript
+#: code:addons/pb_payruns/static/src/js/payruns.js:0
+msgid "Changes close in %(n)s days (%(date)s)"
+msgstr "Perubahan ditutup dalam %(n)s hari (%(date)s)"
+
+#. module: pb_payruns
+#. odoo-javascript
+#: code:addons/pb_payruns/static/src/js/payruns.js:0
+msgid "People are paid today (%s)"
+msgstr "Gaji dibayar hari ini (%s)"
+
+#. module: pb_payruns
+#. odoo-javascript
+#: code:addons/pb_payruns/static/src/js/payruns.js:0
+msgid "People are paid on %s"
+msgstr "Gaji dibayar pada %s"
+
+#. module: pb_payruns
+#. odoo-javascript
+#: code:addons/pb_payruns/static/src/js/payruns.js:0
+msgid "Nothing in draft here."
+msgstr "Tidak ada draf di sini."
+
+#. module: pb_payruns
+#. odoo-javascript
+#: code:addons/pb_payruns/static/src/js/payruns.js:0
+msgid "No drafts."
+msgstr "Tidak ada draf."
+
+#. module: pb_payruns
+#. odoo-javascript
+#: code:addons/pb_payruns/static/src/js/payruns.js:0
+msgid "Press Run payroll to start a new pay run."
+msgstr "Tekan Hitung gaji untuk memulai penggajian baru."
+
+#. module: pb_payruns
+#. odoo-javascript
+#: code:addons/pb_payruns/static/src/js/payruns.js:0
+msgid "Nothing waiting here."
+msgstr "Tidak ada yang menunggu di sini."
+
+#. module: pb_payruns
+#. odoo-javascript
+#: code:addons/pb_payruns/static/src/js/payruns.js:0
+msgid "Nothing is waiting."
+msgstr "Tidak ada yang menunggu."
+
+#. module: pb_payruns
+#. odoo-javascript
+#: code:addons/pb_payruns/static/src/js/payruns.js:0
+msgid "A run you submit sits here until everyone on its route has signed it off."
+msgstr "Penggajian yang Anda ajukan tetap di sini sampai semua pihak menyetujuinya."
+
+#. module: pb_payruns
+#. odoo-javascript
+#: code:addons/pb_payruns/static/src/js/payruns.js:0
+msgid "Nothing approved here yet."
+msgstr "Belum ada yang disetujui di sini."
+
+#. module: pb_payruns
+#. odoo-javascript
+#: code:addons/pb_payruns/static/src/js/payruns.js:0
+msgid "Nothing approved yet."
+msgstr "Belum ada yang disetujui."
+
+#. module: pb_payruns
+#. odoo-javascript
+#: code:addons/pb_payruns/static/src/js/payruns.js:0
+msgid "Approved runs land here, ready to pay and deliver."
+msgstr "Penggajian yang disetujui muncul di sini, siap dibayar dan dikirim."
+
+#. module: pb_payruns
+#. odoo-javascript
+#: code:addons/pb_payruns/static/src/js/payruns.js:0
+msgid "Open"
+msgstr "Buka"
+
+#. module: pb_payruns
+#. odoo-javascript
+#: code:addons/pb_payruns/static/src/js/payruns.js:0
+#: code:addons/pb_payruns/static/src/xml/payruns.xml:0
+msgid "refund"
+msgstr "pengembalian"
+
+#. module: pb_payruns
+#. odoo-javascript
+#: code:addons/pb_payruns/static/src/js/payruns.js:0
+msgid "Sign-off %(i)s of %(n)s · %(step)s"
+msgstr "Persetujuan %(i)s dari %(n)s · %(step)s"
+
+#. module: pb_payruns
+#. odoo-javascript
+#: code:addons/pb_payruns/static/src/js/payruns.js:0
+msgid "On its sign-off route"
+msgstr "Dalam proses persetujuan"
+
+#. module: pb_payruns
+#. odoo-javascript
+#: code:addons/pb_payruns/static/src/js/payruns.js:0
+msgid "your turn"
+msgstr "giliran Anda"
+
+#. module: pb_payruns
+#. odoo-javascript
+#: code:addons/pb_payruns/static/src/js/payruns.js:0
+msgid "stuck"
+msgstr "terhambat"
+
+#. module: pb_payruns
+#. odoo-javascript
+#: code:addons/pb_payruns/static/src/js/payruns.js:0
+msgid "in progress"
+msgstr "sedang diproses"
+
+#. module: pb_payruns
+#. odoo-javascript
+#: code:addons/pb_payruns/static/src/js/payruns.js:0
+msgid "Waiting for %s"
+msgstr "Menunggu %s"
+
+#. module: pb_payruns
+#. odoo-javascript
+#: code:addons/pb_payruns/static/src/js/payruns.js:0
+msgid "With nobody yet"
+msgstr "Belum ada pemeriksa"
+
+#. module: pb_payruns
+#. odoo-javascript
+#: code:addons/pb_payruns/static/src/js/payruns.js:0
+msgid "Bank file"
+msgstr "Berkas bank"
+
+#. module: pb_payruns
+#. odoo-javascript
+#. odoo-python
+#: code:addons/pb_payruns/static/src/js/payruns.js:0
+#: code:addons/pb_payruns/models/pb_payruns.py:0
+msgid "Paid"
+msgstr "Dibayar"
+
+#. module: pb_payruns
+#. odoo-javascript
+#: code:addons/pb_payruns/static/src/js/payruns.js:0
+msgid "Payslips"
+msgstr "Slip gaji"
+
+#. module: pb_payruns
+#. odoo-javascript
+#: code:addons/pb_payruns/static/src/js/payruns.js:0
+#: code:addons/pb_payruns/static/src/xml/payruns.xml:0
+msgid "Journals"
+msgstr "Jurnal"
+
+#. module: pb_payruns
+#. odoo-javascript
+#: code:addons/pb_payruns/static/src/js/payruns.js:0
+msgid "Approved %s · not paid yet"
+msgstr "Disetujui %s · belum dibayar"
+
+#. module: pb_payruns
+#. odoo-javascript
+#: code:addons/pb_payruns/static/src/js/payruns.js:0
+msgid "Approved · not paid yet"
+msgstr "Disetujui · belum dibayar"
+
+#. module: pb_payruns
+#. odoo-javascript
+#: code:addons/pb_payruns/static/src/js/payruns.js:0
+msgid "Paid %s · payslips not sent yet"
+msgstr "Dibayar %s · slip gaji belum dikirim"
+
+#. module: pb_payruns
+#. odoo-javascript
+#: code:addons/pb_payruns/static/src/js/payruns.js:0
+msgid "Paid · payslips not sent yet"
+msgstr "Dibayar · slip gaji belum dikirim"
+
+#. module: pb_payruns
+#. odoo-javascript
+#: code:addons/pb_payruns/static/src/js/payruns.js:0
+msgid "Paid %(date)s · %(n)s payslips sent"
+msgstr "Dibayar %(date)s · %(n)s slip gaji terkirim"
+
+#. module: pb_payruns
+#. odoo-javascript
+#: code:addons/pb_payruns/static/src/js/payruns.js:0
+msgid "Paid · %s payslips sent"
+msgstr "Dibayar · %s slip gaji terkirim"
+
+#. module: pb_payruns
+#. odoo-javascript
+#: code:addons/pb_payruns/static/src/js/payruns.js:0
+msgid " · journals posted"
+msgstr " · jurnal sudah dicatat"
+
+#. module: pb_payruns
+#. odoo-javascript
+#: code:addons/pb_payruns/static/src/js/payruns.js:0
+msgid "Advice only. It does not stop the run from being sent in."
+msgstr "Ini hanya saran. Penggajian tetap bisa diajukan."
+
+#. module: pb_payruns
+#. odoo-javascript
+#: code:addons/pb_payruns/static/src/js/payruns.js:0
+msgid "Ready to send in"
+msgstr "Siap diajukan"
+
+#. module: pb_payruns
+#. odoo-javascript
+#: code:addons/pb_payruns/static/src/js/payruns.js:0
+msgid "you"
+msgstr "Anda"
+
+#. module: pb_payruns
+#. odoo-javascript
+#: code:addons/pb_payruns/static/src/js/payruns.js:0
+msgid "%s (you)"
+msgstr "%s (Anda)"
+
+#. module: pb_payruns
+#. odoo-javascript
+#: code:addons/pb_payruns/static/src/js/payruns.js:0
+msgid "Weeks closed: %(n)s of the %(total)s weeks so far"
+msgstr "Minggu yang ditutup sejauh ini: %(n)s dari %(total)s"
+
+#. module: pb_payruns
+#. odoo-javascript
+#: code:addons/pb_payruns/static/src/js/payruns.js:0
+msgid "Payroll"
+msgstr "Penggajian"
+
+#. module: pb_payruns
+#. odoo-javascript
+#: code:addons/pb_payruns/static/src/js/payruns.js:0
+msgid "Workforce is not available on this server."
+msgstr "Menu Tenaga kerja tidak tersedia di sistem ini."
+
+#. module: pb_payruns
+#. odoo-javascript
+#: code:addons/pb_payruns/static/src/js/payruns.js:0
+msgid "1 pay run selected"
+msgstr "1 penggajian dipilih"
+
+#. module: pb_payruns
+#. odoo-javascript
+#: code:addons/pb_payruns/static/src/js/payruns.js:0
+msgid "%s pay runs selected"
+msgstr "%s penggajian dipilih"
+
+#. module: pb_payruns
+#. odoo-javascript
+#: code:addons/pb_payruns/static/src/js/payruns.js:0
+msgid "%s net"
+msgstr "%s bersih"
+
+#. module: pb_payruns
+#. odoo-javascript
+#: code:addons/pb_payruns/static/src/js/payruns.js:0
+msgid "Move between runs"
+msgstr "Pindah antarproses penggajian"
+
+#. module: pb_payruns
+#. odoo-javascript
+#: code:addons/pb_payruns/static/src/js/payruns.js:0
+msgid "Move between steps"
+msgstr "Pindah antartahap"
+
+#. module: pb_payruns
+#. odoo-javascript
+#: code:addons/pb_payruns/static/src/js/payruns.js:0
+#: code:addons/pb_payruns/static/src/xml/payruns.xml:0
+msgid "Quick look"
+msgstr "Lihat ringkasan"
+
+#. module: pb_payruns
+#. odoo-javascript
+#: code:addons/pb_payruns/static/src/js/payruns.js:0
+msgid "Select / unselect"
+msgstr "Pilih atau batalkan pilihan"
+
+#. module: pb_payruns
+#. odoo-javascript
+#: code:addons/pb_payruns/static/src/js/payruns.js:0
+msgid "Submit a draft"
+msgstr "Ajukan draf"
+
+#. module: pb_payruns
+#. odoo-javascript
+#: code:addons/pb_payruns/static/src/js/payruns.js:0
+msgid "Find a run"
+msgstr "Cari penggajian"
+
+#. module: pb_payruns
+#. odoo-javascript
+#: code:addons/pb_payruns/static/src/js/payruns.js:0
+msgid "Close / clear"
+msgstr "Tutup atau hapus pilihan"
+
+#. module: pb_payruns
+#. odoo-javascript
+#: code:addons/pb_payruns/static/src/js/payruns.js:0
+msgid "This help"
+msgstr "Bantuan ini"
+
+#. module: pb_payruns
+#. odoo-javascript
+#: code:addons/pb_payruns/static/src/js/payruns.js:0
+msgid "Signed off by %s"
+msgstr "Disetujui oleh %s"
+
+#. module: pb_payruns
+#. odoo-javascript
+#: code:addons/pb_payruns/static/src/js/payruns.js:0
+msgid "Decided"
+msgstr "Sudah diputuskan"
+
+#. module: pb_payruns
+#. odoo-javascript
+#: code:addons/pb_payruns/static/src/js/payruns.js:0
+#: code:addons/pb_payruns/static/src/xml/payruns.xml:0
+msgid "Waiting on you"
+msgstr "Menunggu Anda"
+
+#. module: pb_payruns
+#. odoo-javascript
+#: code:addons/pb_payruns/static/src/js/payruns.js:0
+msgid "Not needed"
+msgstr "Tidak diperlukan"
+
+#. module: pb_payruns
+#. odoo-javascript
+#: code:addons/pb_payruns/static/src/js/payruns.js:0
+msgid "Later"
+msgstr "Nanti"
+
+#. module: pb_payruns
+#. odoo-javascript
+#. odoo-python
+#: code:addons/pb_payruns/static/src/js/payruns.js:0
+#: code:addons/pb_payruns/models/pb_payruns.py:0
+msgid "Bank file made"
+msgstr "Berkas bank dibuat"
+
+#. module: pb_payruns
+#. odoo-javascript
+#: code:addons/pb_payruns/static/src/js/payruns.js:0
+msgid "Payslips emailed"
+msgstr "Slip gaji dikirim lewat email"
+
+#. module: pb_payruns
+#. odoo-javascript
+#: code:addons/pb_payruns/static/src/js/payruns.js:0
+msgid "%s sent"
+msgstr "%s terkirim"
+
+#. module: pb_payruns
+#. odoo-javascript
+#. odoo-python
+#: code:addons/pb_payruns/static/src/js/payruns.js:0
+#: code:addons/pb_payruns/models/pb_payruns.py:0
+msgid "Journals posted"
+msgstr "Jurnal dicatat"
+
+#. module: pb_payruns
+#. odoo-javascript
+#: code:addons/pb_payruns/static/src/js/payruns.js:0
+msgid "next"
+msgstr "berikutnya"
+
+#. module: pb_payruns
+#. odoo-javascript
+#: code:addons/pb_payruns/static/src/js/payruns.js:0
+msgid "later"
+msgstr "nanti"
+
+#. module: pb_payruns
+#. odoo-javascript
+#: code:addons/pb_payruns/static/src/js/payruns.js:0
+msgid "Show every step"
+msgstr "Tampilkan semua tahap"
+
+#. module: pb_payruns
+#. odoo-javascript
+#: code:addons/pb_payruns/static/src/js/payruns.js:0
+msgid "Show only this step"
+msgstr "Hanya tampilkan tahap ini"
+
+#. module: pb_payruns
+#. odoo-javascript
+#: code:addons/pb_payruns/static/src/js/payruns.js:0
+msgid "Find a pay run"
+msgstr "Cari penggajian"
+
+#. module: pb_payruns
+#. odoo-javascript
+#: code:addons/pb_payruns/static/src/js/payruns.js:0
+msgid "No pay run is called “%s”. Check the spelling, or search by division."
+msgstr "Tidak ada penggajian bernama “%s”. Periksa ejaan atau cari berdasarkan divisi."
+
+#. module: pb_payruns
+#. odoo-javascript
+#: code:addons/pb_payruns/static/src/js/payruns.js:0
+msgid "Remove a filter above, or start again from every pay run."
+msgstr "Hapus salah satu filter di atas atau tampilkan semua penggajian."
+
+#. module: pb_payruns
+#. odoo-javascript
+#: code:addons/pb_payruns/static/src/js/payruns.js:0
+msgid "1 rejected pay run is not shown by these filters."
+msgstr "1 penggajian yang ditolak tidak ditampilkan oleh filter ini."
+
+#. module: pb_payruns
+#. odoo-javascript
+#: code:addons/pb_payruns/static/src/js/payruns.js:0
+msgid "%s rejected pay runs are not shown by these filters."
+msgstr "%s penggajian yang ditolak tidak ditampilkan oleh filter ini."
+
+#. module: pb_payruns
+#. odoo-javascript
+#: code:addons/pb_payruns/static/src/js/payruns.js:0
+msgid "Submit %s for approval?"
+msgstr "Ajukan %s untuk disetujui?"
+
+#. module: pb_payruns
+#. odoo-javascript
+#: code:addons/pb_payruns/static/src/js/payruns.js:0
+msgid "Submit all %s"
+msgstr "Ajukan semua (%s)"
+
+#. module: pb_payruns
+#. odoo-javascript
+#: code:addons/pb_payruns/static/src/js/payruns.js:0
+#: code:addons/pb_payruns/static/src/xml/payruns.xml:0
+msgid "Submit"
+msgstr "Ajukan"
+
+#. module: pb_payruns
+#. odoo-javascript
+#: code:addons/pb_payruns/static/src/js/payruns.js:0
+msgid "%(people)s · gross %(gross)s"
+msgstr "%(people)s · bruto %(gross)s"
+
+#. module: pb_payruns
+#. odoo-javascript
+#: code:addons/pb_payruns/static/src/js/payruns.js:0
+msgid "%s unaccounted for. Open the run to see which component."
+msgstr "Ada selisih %s. Buka penggajian untuk memeriksa rinciannya."
+
+#. module: pb_payruns
+#. odoo-javascript
+#: code:addons/pb_payruns/static/src/js/payruns.js:0
+msgid "Gross − deductions = net. The figures add up."
+msgstr "Gaji bruto − potongan = gaji bersih. Angkanya sesuai."
+
+#. module: pb_payruns
+#. odoo-javascript
+#: code:addons/pb_payruns/static/src/js/payruns.js:0
+msgid "1 payslip was computed with no source data."
+msgstr "1 slip gaji dihitung tanpa data sumber."
+
+#. module: pb_payruns
+#. odoo-javascript
+#: code:addons/pb_payruns/static/src/js/payruns.js:0
+msgid "%s payslips were computed with no source data."
+msgstr "%s slip gaji dihitung tanpa data sumber."
+
+#. module: pb_payruns
+#. odoo-javascript
+#: code:addons/pb_payruns/static/src/js/payruns.js:0
+#: code:addons/pb_payruns/static/src/xml/payruns.xml:0
+msgid "Gross"
+msgstr "Gaji bruto"
+
+#. module: pb_payruns
+#. odoo-javascript
+#: code:addons/pb_payruns/static/src/js/payruns.js:0
+msgid "Deductions"
+msgstr "Potongan"
+
+#. module: pb_payruns
+#. odoo-javascript
+#: code:addons/pb_payruns/static/src/js/payruns.js:0
+msgid "Company contributions"
+msgstr "Iuran perusahaan"
+
+#. module: pb_payruns
+#. odoo-javascript
+#: code:addons/pb_payruns/static/src/js/payruns.js:0
+msgid "Net per person"
+msgstr "Gaji bersih per orang"
+
+#. module: pb_payruns
+#. odoo-javascript
+#. odoo-python
+#: code:addons/pb_payruns/static/src/js/payruns.js:0
+#: code:addons/pb_payruns/models/pb_payruns.py:0
+msgid "Sent back"
+msgstr "Dikembalikan"
+
+#. module: pb_payruns
+#. odoo-javascript
+#: code:addons/pb_payruns/static/src/js/payruns.js:0
+msgid "Paid %s"
+msgstr "Dibayar %s"
+
+#. module: pb_payruns
+#. odoo-javascript
+#: code:addons/pb_payruns/static/src/js/payruns.js:0
+msgid "Approved · to pay"
+msgstr "Disetujui · siap dibayar"
+
+#. module: pb_payruns
+#. odoo-javascript
+#: code:addons/pb_payruns/static/src/js/payruns.js:0
+msgid "That did not work. Try again in a moment."
+msgstr "Proses gagal. Coba lagi sebentar lagi."
+
+#. module: pb_payruns
+#. odoo-javascript
+#: code:addons/pb_payruns/static/src/js/payruns.js:0
+msgid "%s pay runs sent in for approval."
+msgstr "%s penggajian sudah diajukan untuk disetujui."
+
+#. module: pb_payruns
+#. odoo-javascript
+#: code:addons/pb_payruns/static/src/js/payruns.js:0
+msgid "Approvals are not available on this server."
+msgstr "Persetujuan tidak tersedia di sistem ini."
+
+#. module: pb_payruns
+#. odoo-javascript
+#: code:addons/pb_payruns/static/src/js/payruns.js:0
+msgid "Pay run rejected"
+msgstr "Penggajian ditolak"
+
+#. module: pb_payruns
+#. odoo-javascript
+#: code:addons/pb_payruns/static/src/xml/payruns.xml:0
+msgid "Loading pay runs…"
+msgstr "Memuat daftar penggajian…"
+
+#. module: pb_payruns
+#. odoo-javascript
+#: code:addons/pb_payruns/static/src/xml/payruns.xml:0
+msgid "Every pay run from draft to paid. Approve, pay, report and export without leaving this board."
+msgstr "Dari draf hingga pembayaran. Setujui, bayar, lihat laporan, dan ekspor di sini."
+
+#. module: pb_payruns
+#. odoo-javascript
+#: code:addons/pb_payruns/static/src/xml/payruns.xml:0
+msgid "Run payroll"
+msgstr "Hitung gaji"
+
+#. module: pb_payruns
+#. odoo-javascript
+#. odoo-python
+#: code:addons/pb_payruns/static/src/xml/payruns.xml:0
+#: code:addons/pb_payruns/models/pb_payruns.py:0
+msgid "This month"
+msgstr "Bulan ini"
+
+#. module: pb_payruns
+#. odoo-javascript
+#: code:addons/pb_payruns/static/src/xml/payruns.xml:0
+msgid "Net pay this month"
+msgstr "Gaji bersih bulan ini"
+
+#. module: pb_payruns
+#. odoo-javascript
+#: code:addons/pb_payruns/static/src/xml/payruns.xml:0
+msgid "View"
+msgstr "Tampilan"
+
+#. module: pb_payruns
+#. odoo-javascript
+#: code:addons/pb_payruns/static/src/xml/payruns.xml:0
+msgid "Board"
+msgstr "Papan"
+
+#. module: pb_payruns
+#. odoo-javascript
+#: code:addons/pb_payruns/static/src/xml/payruns.xml:0
+msgid "List"
+msgstr "Daftar"
+
+#. module: pb_payruns
+#. odoo-javascript
+#: code:addons/pb_payruns/static/src/xml/payruns.xml:0
+msgid "Keyboard shortcuts"
+msgstr "Pintasan keyboard"
+
+#. module: pb_payruns
+#. odoo-javascript
+#: code:addons/pb_payruns/static/src/xml/payruns.xml:0
+msgid "No pay runs match these filters"
+msgstr "Tidak ada penggajian yang cocok dengan filter ini"
+
+#. module: pb_payruns
+#. odoo-javascript
+#: code:addons/pb_payruns/static/src/xml/payruns.xml:0
+msgid "Show all pay runs"
+msgstr "Tampilkan semua penggajian"
+
+#. module: pb_payruns
+#. odoo-javascript
+#: code:addons/pb_payruns/static/src/xml/payruns.xml:0
+msgid "Loading pay runs"
+msgstr "Memuat daftar penggajian"
+
+#. module: pb_payruns
+#. odoo-javascript
+#: code:addons/pb_payruns/static/src/xml/payruns.xml:0
+msgid "Loading…"
+msgstr "Memuat…"
+
+#. module: pb_payruns
+#. odoo-javascript
+#: code:addons/pb_payruns/static/src/xml/payruns.xml:0
+msgid "Show"
+msgstr "Tampilkan"
+
+#. module: pb_payruns
+#. odoo-javascript
+#: code:addons/pb_payruns/static/src/xml/payruns.xml:0
+msgid "more"
+msgstr "lagi"
+
+#. module: pb_payruns
+#. odoo-javascript
+#: code:addons/pb_payruns/static/src/xml/payruns.xml:0
+msgid "Period"
+msgstr "Periode"
+
+#. module: pb_payruns
+#. odoo-javascript
+#. odoo-python
+#: code:addons/pb_payruns/static/src/xml/payruns.xml:0
+#: code:addons/pb_payruns/models/pb_payruns.py:0
+msgid "Where it is"
+msgstr "Tahap saat ini"
+
+#. module: pb_payruns
+#. odoo-javascript
+#: code:addons/pb_payruns/static/src/xml/payruns.xml:0
+msgid "People"
+msgstr "Orang"
+
+#. module: pb_payruns
+#. odoo-javascript
+#. odoo-python
+#: code:addons/pb_payruns/static/src/xml/payruns.xml:0
+#: code:addons/pb_payruns/models/pb_payruns.py:0
+msgid "Net pay"
+msgstr "Gaji bersih"
+
+#. module: pb_payruns
+#. odoo-javascript
+#: code:addons/pb_payruns/static/src/xml/payruns.xml:0
+msgid "Report"
+msgstr "Laporan"
+
+#. module: pb_payruns
+#. odoo-javascript
+#: code:addons/pb_payruns/static/src/xml/payruns.xml:0
+msgid "No pay runs yet. Press Run payroll to start one."
+msgstr "Belum ada penggajian. Tekan Hitung gaji untuk memulai."
+
+#. module: pb_payruns
+#. odoo-javascript
+#: code:addons/pb_payruns/static/src/xml/payruns.xml:0
+msgid "Showing"
+msgstr "Menampilkan"
+
+#. module: pb_payruns
+#. odoo-javascript
+#: code:addons/pb_payruns/static/src/xml/payruns.xml:0
+msgid "of"
+msgstr "dari"
+
+#. module: pb_payruns
+#. odoo-javascript
+#: code:addons/pb_payruns/static/src/xml/payruns.xml:0
+msgid "Rejected pay runs"
+msgstr "Penggajian yang ditolak"
+
+#. module: pb_payruns
+#. odoo-javascript
+#: code:addons/pb_payruns/static/src/xml/payruns.xml:0
+msgid "Why"
+msgstr "Alasan"
+
+#. module: pb_payruns
+#. odoo-javascript
+#: code:addons/pb_payruns/static/src/xml/payruns.xml:0
+msgid "Show them too"
+msgstr "Tampilkan juga"
+
+#. module: pb_payruns
+#. odoo-javascript
+#: code:addons/pb_payruns/static/src/xml/payruns.xml:0
+msgid "Download Excel"
+msgstr "Unduh Excel"
+
+#. module: pb_payruns
+#. odoo-javascript
+#: code:addons/pb_payruns/static/src/xml/payruns.xml:0
+msgid "Clear"
+msgstr "Hapus pilihan"
+
+#. module: pb_payruns
+#. odoo-javascript
+#: code:addons/pb_payruns/static/src/xml/payruns.xml:0
+msgid "Each one goes to its own sign-off route. You can still reject a run while it waits."
+msgstr "Setiap penggajian mengikuti alur persetujuannya sendiri. Anda masih bisa menolaknya selama menunggu persetujuan."
+
+#. module: pb_payruns
+#. odoo-javascript
+#. odoo-python
+#: code:addons/pb_payruns/static/src/xml/payruns.xml:0
+#: code:addons/pb_payruns/models/pb_payruns.py:0
+msgid "Not now"
+msgstr "Nanti saja"
+
+#. module: pb_payruns
+#. odoo-javascript
+#: code:addons/pb_payruns/static/src/xml/payruns.xml:0
+msgid "Keyboard"
+msgstr "Keyboard"
+
+#. module: pb_payruns
+#. odoo-javascript
+#: code:addons/pb_payruns/static/src/xml/payruns.xml:0
+msgid "Move around the board without the mouse."
+msgstr "Gunakan keyboard untuk berpindah di papan ini."
+
+#. module: pb_payruns
+#. odoo-javascript
+#: code:addons/pb_payruns/static/src/xml/payruns.xml:0
+msgid "Got it"
+msgstr "Mengerti"
+
+#. module: pb_payruns
+#. odoo-javascript
+#: code:addons/pb_payruns/static/src/xml/payruns.xml:0
+msgid "Select"
+msgstr "Pilih"
+
+#. module: pb_payruns
+#. odoo-javascript
+#: code:addons/pb_payruns/static/src/xml/payruns.xml:0
+msgid "Top-up"
+msgstr "Tambahan"
+
+#. module: pb_payruns
+#. odoo-javascript
+#: code:addons/pb_payruns/static/src/xml/payruns.xml:0
+msgid "Before this run can move"
+msgstr "Sebelum penggajian ini dilanjutkan"
+
+#. module: pb_payruns
+#. odoo-javascript
+#: code:addons/pb_payruns/static/src/xml/payruns.xml:0
+msgid "Reject “"
+msgstr "Tolak “"
+
+#. module: pb_payruns
+#. odoo-javascript
+#: code:addons/pb_payruns/static/src/xml/payruns.xml:0
+msgid "”? Every payslip in this batch is cancelled."
+msgstr "”? Semua slip gaji dalam penggajian ini akan dibatalkan."
+
+#. module: pb_payruns
+#. odoo-javascript
+#: code:addons/pb_payruns/static/src/xml/payruns.xml:0
+msgid "Why?"
+msgstr "Apa alasannya?"
+
+#. module: pb_payruns
+#. odoo-javascript
+#: code:addons/pb_payruns/static/src/xml/payruns.xml:0
+msgid "(required)"
+msgstr "(wajib)"
+
+#. module: pb_payruns
+#. odoo-javascript
+#: code:addons/pb_payruns/static/src/xml/payruns.xml:0
+msgid "For example: made twice by mistake"
+msgstr "Contoh: dibuat dua kali tanpa sengaja"
+
+#. module: pb_payruns
+#. odoo-javascript
+#: code:addons/pb_payruns/static/src/xml/payruns.xml:0
+msgid "Keep it"
+msgstr "Pertahankan"
+
+#. module: pb_payruns
+#. odoo-javascript
+#: code:addons/pb_payruns/static/src/xml/payruns.xml:0
+msgid "Reject run"
+msgstr "Tolak penggajian"
+
+#. module: pb_payruns
+#. odoo-javascript
+#: code:addons/pb_payruns/static/src/xml/payruns.xml:0
+msgid "Still being prepared"
+msgstr "Masih disiapkan"
+
+#. module: pb_payruns
+#. odoo-javascript
+#: code:addons/pb_payruns/static/src/xml/payruns.xml:0
+msgid "Reject"
+msgstr "Tolak"
+
+#. module: pb_payruns
+#. odoo-javascript
+#: code:addons/pb_payruns/static/src/xml/payruns.xml:0
+msgid "Excel"
+msgstr "Excel"
+
+#. module: pb_payruns
+#. odoo-javascript
+#: code:addons/pb_payruns/static/src/xml/payruns.xml:0
+msgid "More actions"
+msgstr "Tindakan lain"
+
+#. module: pb_payruns
+#. odoo-javascript
+#: code:addons/pb_payruns/static/src/xml/payruns.xml:0
+msgid "Payroll report"
+msgstr "Laporan penggajian"
+
+#. module: pb_payruns
+#. odoo-javascript
+#: code:addons/pb_payruns/static/src/xml/payruns.xml:0
+msgid "Payments"
+msgstr "Pembayaran"
+
+#. module: pb_payruns
+#. odoo-javascript
+#: code:addons/pb_payruns/static/src/xml/payruns.xml:0
+msgid "Open the full run"
+msgstr "Buka rincian penggajian"
+
+#. module: pb_payruns
+#. odoo-javascript
+#: code:addons/pb_payruns/static/src/xml/payruns.xml:0
+msgid "Reject this run"
+msgstr "Tolak penggajian ini"
+
+#. module: pb_payruns
+#. odoo-javascript
+#: code:addons/pb_payruns/static/src/xml/payruns.xml:0
+msgid "Close"
+msgstr "Tutup"
+
+#. module: pb_payruns
+#. odoo-javascript
+#: code:addons/pb_payruns/static/src/xml/payruns.xml:0
+msgid "Kind of run: Top-up"
+msgstr "Jenis penggajian: Tambahan"
+
+#. module: pb_payruns
+#. odoo-javascript
+#: code:addons/pb_payruns/static/src/xml/payruns.xml:0
+msgid "by"
+msgstr "oleh"
+
+#. module: pb_payruns
+#. odoo-javascript
+#: code:addons/pb_payruns/static/src/xml/payruns.xml:0
+msgid "Still being prepared. When the figures are right, submit it and it goes to its sign-off route."
+msgstr "Masih disiapkan. Setelah angkanya benar, ajukan untuk disetujui."
+
+#. module: pb_payruns
+#. odoo-javascript
+#: code:addons/pb_payruns/static/src/xml/payruns.xml:0
+msgid "Owner"
+msgstr "Penanggung jawab"
+
+#. module: pb_payruns
+#. odoo-javascript
+#: code:addons/pb_payruns/static/src/xml/payruns.xml:0
+msgid "On its sign-off route."
+msgstr "Dalam proses persetujuan."
+
+#. module: pb_payruns
+#. odoo-javascript
+#: code:addons/pb_payruns/static/src/xml/payruns.xml:0
+msgid "The money"
+msgstr "Rincian gaji"
+
+#. module: pb_payruns
+#. odoo-javascript
+#: code:addons/pb_payruns/static/src/xml/payruns.xml:0
+msgid "What happened"
+msgstr "Riwayat"
+
+#. module: pb_payruns
+#. odoo-python
+#: code:addons/pb_payruns/models/hr_payslip_run.py:0
+msgid "“%(name)s” has already been sent in (status: %(state)s)."
+msgstr "“%(name)s” sudah diajukan (status: %(state)s)."
+
+#. module: pb_payruns
+#. odoo-python
+#: code:addons/pb_payruns/models/hr_payslip_run.py:0
+msgid "There are no payslips in this pay run yet, so there is nothing to approve. Generate the payslips first."
+msgstr "Belum ada slip gaji dalam penggajian ini. Buat slip gaji sebelum meminta persetujuan."
+
+#. module: pb_payruns
+#. odoo-python
+#: code:addons/pb_payruns/models/hr_payslip_run.py:0
+msgid "This pay run covers %(n)s different groups of people — different pay schemes, parts of the business or currencies — and each of them can be approved by different people. Split it into one run per group first, using “Split into review groups” on the run."
+msgstr "Ada %(n)s kelompok dengan skema gaji, bagian, atau mata uang yang berbeda. Setiap kelompok bisa memiliki pemberi persetujuan yang berbeda. Buka penggajian dan pilih “Pisahkan menurut kelompok pemeriksaan”."
+
+#. module: pb_payruns
+#. odoo-python
+#: code:addons/pb_payruns/models/hr_payslip_run.py:0
+msgid "There are no payslips in this pay run yet, so there is nothing to approve."
+msgstr "Belum ada slip gaji dalam penggajian ini untuk disetujui."
+
+#. module: pb_payruns
+#. odoo-python
+#: code:addons/pb_payruns/models/hr_payslip_run.py:0
+msgid "Say why the pay run is rejected — the reason is kept on the run for everyone who opens it later."
+msgstr "Tuliskan alasan penolakan agar siapa pun yang membuka penggajian ini dapat membacanya."
+
+#. module: pb_payruns
+#. odoo-python
+#: code:addons/pb_payruns/models/hr_payslip_run.py:0
+msgid "Sent in for approval"
+msgstr "Diajukan untuk disetujui"
+
+#. module: pb_payruns
+#. odoo-python
+#: code:addons/pb_payruns/models/hr_payslip_run.py:0
+msgid "“%(name)s” is already %(state)s — it can no longer be rejected."
+msgstr "Status “%(name)s” sudah %(state)s sehingga tidak bisa ditolak lagi."
+
+#. module: pb_payruns
+#. odoo-python
+#: code:addons/pb_payruns/models/hr_payslip_run.py:0
+msgid "“%s” is finished — nobody had to check it, and that is recorded."
+msgstr "“%s” sudah selesai. Tidak diperlukan pemeriksaan dan hal ini sudah dicatat."
+
+#. module: pb_payruns
+#. odoo-python
+#: code:addons/pb_payruns/models/hr_payslip_run.py:0
+msgid "“%s” is now waiting for its approval."
+msgstr "“%s” sekarang menunggu persetujuan."
+
+#. module: pb_payruns
+#. odoo-python
+#: code:addons/pb_payruns/models/hr_payslip_run.py:0
+msgid "The pay run was rejected."
+msgstr "Penggajian ditolak."
+
+#. module: pb_payruns
+#. odoo-python
+#: code:addons/pb_payruns/models/pb_payruns.py:0
+msgid "Latest period first"
+msgstr "Periode terbaru dahulu"
+
+#. module: pb_payruns
+#. odoo-python
+#: code:addons/pb_payruns/models/pb_payruns.py:0
+msgid "Oldest period first"
+msgstr "Periode terlama dahulu"
+
+#. module: pb_payruns
+#. odoo-python
+#: code:addons/pb_payruns/models/pb_payruns.py:0
+msgid "Name, A to Z"
+msgstr "Nama dari A ke Z"
+
+#. module: pb_payruns
+#. odoo-python
+#: code:addons/pb_payruns/models/pb_payruns.py:0
+msgid "Most people first"
+msgstr "Jumlah orang terbanyak dahulu"
+
+#. module: pb_payruns
+#. odoo-python
+#: code:addons/pb_payruns/models/pb_payruns.py:0
+msgid "Biggest gross first"
+msgstr "Gaji bruto terbesar dahulu"
+
+#. module: pb_payruns
+#. odoo-python
+#: code:addons/pb_payruns/models/pb_payruns.py:0
+msgid "Biggest net pay first"
+msgstr "Gaji bersih terbesar dahulu"
+
+#. module: pb_payruns
+#. odoo-python
+#: code:addons/pb_payruns/models/pb_payruns.py:0
+msgid "No division"
+msgstr "Tanpa divisi"
+
+#. module: pb_payruns
+#. odoo-python
+#: code:addons/pb_payruns/models/pb_payruns.py:0
+msgid "Pay period ends"
+msgstr "Akhir periode gaji"
+
+#. module: pb_payruns
+#. odoo-python
+#: code:addons/pb_payruns/models/pb_payruns.py:0
+msgid "Division"
+msgstr "Divisi"
+
+#. module: pb_payruns
+#. odoo-python
+#: code:addons/pb_payruns/models/pb_payruns.py:0
+msgid "Whose turn"
+msgstr "Giliran siapa"
+
+#. module: pb_payruns
+#. odoo-python
+#: code:addons/pb_payruns/models/pb_payruns.py:0
+msgid "Checks"
+msgstr "Pemeriksaan"
+
+#. module: pb_payruns
+#. odoo-python
+#: code:addons/pb_payruns/models/pb_payruns.py:0
+msgid "A check fails when gross minus deductions is not net pay, or when payslips were worked out with no source data."
+msgstr "Periksa jika gaji bruto dikurangi potongan tidak sama dengan gaji bersih atau slip gaji dihitung tanpa data sumber."
+
+#. module: pb_payruns
+#. odoo-python
+#: code:addons/pb_payruns/models/pb_payruns.py:0
+msgid "Payroll scheme"
+msgstr "Skema gaji"
+
+#. module: pb_payruns
+#. odoo-python
+#: code:addons/pb_payruns/models/pb_payruns.py:0
+msgid "No scheme"
+msgstr "Tanpa skema"
+
+#. module: pb_payruns
+#. odoo-python
+#: code:addons/pb_payruns/models/pb_payruns.py:0
+msgid "Currency"
+msgstr "Mata uang"
+
+#. module: pb_payruns
+#. odoo-python
+#: code:addons/pb_payruns/models/pb_payruns.py:0
+msgid "Not set"
+msgstr "Belum diatur"
+
+#. module: pb_payruns
+#. odoo-python
+#: code:addons/pb_payruns/models/pb_payruns.py:0
+msgid "Prepared by"
+msgstr "Disiapkan oleh"
+
+#. module: pb_payruns
+#. odoo-python
+#: code:addons/pb_payruns/models/pb_payruns.py:0
+msgid "Not recorded"
+msgstr "Tidak tercatat"
+
+#. module: pb_payruns
+#. odoo-python
+#: code:addons/pb_payruns/models/pb_payruns.py:0
+msgid "Kind of run"
+msgstr "Jenis penggajian"
+
+#. module: pb_payruns
+#. odoo-python
+#: code:addons/pb_payruns/models/pb_payruns.py:0
+msgid "People paid"
+msgstr "Penerima gaji"
+
+#. module: pb_payruns
+#. odoo-python
+#: code:addons/pb_payruns/models/pb_payruns.py:0
+msgid "Each run in its own money: a run paid in another currency is compared in that currency."
+msgstr "Setiap penggajian dibandingkan dalam mata uangnya sendiri."
+
+#. module: pb_payruns
+#. odoo-python
+#: code:addons/pb_payruns/models/pb_payruns.py:0
+msgid "All pay runs"
+msgstr "Semua penggajian"
+
+#. module: pb_payruns
+#. odoo-python
+#: code:addons/pb_payruns/models/pb_payruns.py:0
+msgid "Waiting on me"
+msgstr "Menunggu saya"
+
+#. module: pb_payruns
+#. odoo-python
+#: code:addons/pb_payruns/models/pb_payruns.py:0
+msgid "Approved, not paid"
+msgstr "Disetujui, belum dibayar"
+
+#. module: pb_payruns
+#. odoo-python
+#: code:addons/pb_payruns/models/pb_payruns.py:0
+msgid "Sent back by %(who)s: “%(note)s”"
+msgstr "Dikembalikan oleh %(who)s: “%(note)s”"
+
+#. module: pb_payruns
+#. odoo-python
+#: code:addons/pb_payruns/models/pb_payruns.py:0
+msgid "Sent back: “%s”"
+msgstr "Dikembalikan: “%s”"
+
+#. module: pb_payruns
+#. odoo-python
+#: code:addons/pb_payruns/models/pb_payruns.py:0
+msgid "Sent back on %s. Fix what it says, then send it in again."
+msgstr "Dikembalikan pada %s. Perbaiki sesuai catatan, lalu ajukan lagi."
+
+#. module: pb_payruns
+#. odoo-python
+#: code:addons/pb_payruns/models/pb_payruns.py:0
+msgid "Fix what it says, then send it in again."
+msgstr "Perbaiki sesuai catatan, lalu ajukan lagi."
+
+#. module: pb_payruns
+#. odoo-python
+#: code:addons/pb_payruns/models/pb_payruns.py:0
+msgid "Company"
+msgstr "Perusahaan"
+
+#. module: pb_payruns
+#. odoo-python
+#: code:addons/pb_payruns/models/pb_payruns.py:0
+msgid "Payroll check"
+msgstr "Pemeriksaan gaji"
+
+#. module: pb_payruns
+#. odoo-python
+#: code:addons/pb_payruns/models/pb_payruns.py:0
+msgid "HR lead review"
+msgstr "Pemeriksaan kepala SDM"
+
+#. module: pb_payruns
+#. odoo-python
+#: code:addons/pb_payruns/models/pb_payruns.py:0
+msgid "Finance approval"
+msgstr "Persetujuan keuangan"
+
+#. module: pb_payruns
+#. odoo-python
+#: code:addons/pb_payruns/models/pb_payruns.py:0
+msgid "Their figures are scheme defaults, not real pay."
+msgstr "Angka ini berasal dari nilai bawaan skema, bukan gaji sebenarnya."
+
+#. module: pb_payruns
+#. odoo-python
+#: code:addons/pb_payruns/models/pb_payruns.py:0
+msgid "Figures do not add up (gap %s)"
+msgstr "Angkanya tidak sesuai (selisih %s)"
+
+#. module: pb_payruns
+#. odoo-python
+#: code:addons/pb_payruns/models/pb_payruns.py:0
+msgid "%s is unaccounted for between gross, deductions and net."
+msgstr "Ada selisih %s antara gaji bruto, potongan, dan gaji bersih."
+
+#. module: pb_payruns
+#. odoo-python
+#: code:addons/pb_payruns/models/pb_payruns.py:0
+msgid "BPJS and tax settings were filled in from the scheme's usual answers when their contracts were created. Check them once under Contracts › To check; the run can still go ahead."
+msgstr "Pengaturan BPJS dan pajak diisi otomatis sesuai skema saat kontrak dibuat. Periksa di Kontrak › Perlu diperiksa. Penggajian tetap bisa dilanjutkan."
+
+#. module: pb_payruns
+#. odoo-python
+#: code:addons/pb_payruns/models/pb_payruns.py:0
+msgid "Open Workforce › Close"
+msgstr "Buka Tenaga kerja › Tutup"
+
+#. module: pb_payruns
+#. odoo-python
+#: code:addons/pb_payruns/models/pb_payruns.py:0
+msgid "Waiting on someone else"
+msgstr "Menunggu orang lain"
+
+#. module: pb_payruns
+#. odoo-python
+#: code:addons/pb_payruns/models/pb_payruns.py:0
+msgid "Sent back to be fixed"
+msgstr "Dikembalikan untuk diperbaiki"
+
+#. module: pb_payruns
+#. odoo-python
+#: code:addons/pb_payruns/models/pb_payruns.py:0
+msgid "Not sent back"
+msgstr "Tidak dikembalikan"
+
+#. module: pb_payruns
+#. odoo-python
+#: code:addons/pb_payruns/models/pb_payruns.py:0
+msgid "Something needs a check"
+msgstr "Ada yang perlu diperiksa"
+
+#. module: pb_payruns
+#. odoo-python
+#: code:addons/pb_payruns/models/pb_payruns.py:0
+msgid "Every check passes"
+msgstr "Semua pemeriksaan berhasil"
+
+#. module: pb_payruns
+#. odoo-python
+#: code:addons/pb_payruns/models/pb_payruns.py:0
+msgid "Refund runs"
+msgstr "Pengembalian gaji"
+
+#. module: pb_payruns
+#. odoo-python
+#: code:addons/pb_payruns/models/pb_payruns.py:0
+msgid "Regular runs"
+msgstr "Penggajian rutin"
+
+#. module: pb_payruns
+#. odoo-python
+#: code:addons/pb_payruns/models/pb_payruns.py:0
+msgid "Prepared by %s"
+msgstr "Disiapkan oleh %s"
+
+#. module: pb_payruns
+#. odoo-python
+#: code:addons/pb_payruns/models/pb_payruns.py:0
+msgid "Prepared"
+msgstr "Disiapkan"
+
+#. module: pb_payruns
+#. odoo-python
+#: code:addons/pb_payruns/models/pb_payruns.py:0
+msgid "Sent back by %s to be fixed"
+msgstr "Dikembalikan oleh %s untuk diperbaiki"
+
+#. module: pb_payruns
+#. odoo-python
+#: code:addons/pb_payruns/models/pb_payruns.py:0
+msgid "Rejected by %s"
+msgstr "Ditolak oleh %s"
+
+#. module: pb_payruns
+#. odoo-python
+#: code:addons/pb_payruns/models/pb_payruns.py:0
+msgid "Payroll team"
+msgstr "Tim penggajian"
+
+#. module: pb_payruns
+#. odoo-python
+#: code:addons/pb_payruns/models/pb_payruns.py:0
+msgid "1 payslip has no source data"
+msgstr "1 slip gaji tidak memiliki data sumber"
+
+#. module: pb_payruns
+#. odoo-python
+#: code:addons/pb_payruns/models/pb_payruns.py:0
+msgid "%s payslips have no source data"
+msgstr "%s slip gaji tidak memiliki data sumber"
+
+#. module: pb_payruns
+#. odoo-python
+#: code:addons/pb_payruns/models/pb_payruns.py:0
+msgid "1 person has answers Payobook filled in that nobody has checked yet."
+msgstr "Payobook mengisi data 1 orang yang belum diperiksa."
+
+#. module: pb_payruns
+#. odoo-python
+#: code:addons/pb_payruns/models/pb_payruns.py:0
+msgid "%s people have answers Payobook filled in that nobody has checked yet."
+msgstr "Payobook mengisi data %s orang yang belum diperiksa."
+
+#. module: pb_payruns
+#. odoo-python
+#: code:addons/pb_payruns/models/pb_payruns.py:0
+msgid "Open Contracts › To check"
+msgstr "Buka Kontrak › Perlu diperiksa"
+
+#. module: pb_payruns
+#. odoo-python
+#: code:addons/pb_payruns/models/pb_payruns.py:0
+msgid "Attendance team"
+msgstr "Tim kehadiran"
+
+#. module: pb_payruns
+#. odoo-python
+#: code:addons/pb_payruns/models/pb_payruns.py:0
+msgid "+1 more week"
+msgstr "+1 minggu lagi"
+
+#. module: pb_payruns
+#. odoo-python
+#: code:addons/pb_payruns/models/pb_payruns.py:0
+msgid "+%s more weeks"
+msgstr "+%s minggu lagi"
+
+#. module: pb_payruns
+#. odoo-python
+#: code:addons/pb_payruns/models/pb_payruns.py:0
+msgid "Attendance week of %s not closed"
+msgstr "Minggu kerja mulai %s belum ditutup"
+
+#. module: pb_payruns
+#. odoo-python
+#: code:addons/pb_payruns/models/pb_payruns.py:0
+msgid "Advice only: the run can still be sent in. Closing the week locks the attendance behind these payslips."
+msgstr "Ini hanya saran. Penggajian tetap bisa diajukan. Menutup minggu akan mengunci data kehadiran untuk slip gaji ini."
+
+#. module: pb_payruns
+#. odoo-python
+#: code:addons/pb_payruns/models/pb_payruns.py:0
+msgid "Approved, not paid yet"
+msgstr "Disetujui, belum dibayar"
+
+#. module: pb_payruns
+#. odoo-python
+#: code:addons/pb_payruns/models/pb_payruns.py:0
+msgid "Submitted for approval"
+msgstr "Diajukan untuk disetujui"
+
+#. module: pb_payruns
+#. odoo-python
+#: code:addons/pb_payruns/models/pb_payruns.py:0
+msgid "Payslips sent to %s people"
+msgstr "Slip gaji dikirim kepada %s orang"
+
+#. module: pb_payruns
+#. odoo-python
+#: code:addons/pb_payruns/models/pb_payruns.py:0
+msgid "Open the payslips"
+msgstr "Buka slip gaji"
+
+#. module: pb_payruns
+#. odoo-python
+#: code:addons/pb_payruns/models/pb_payruns.py:0
+msgid "Open the run to see which component"
+msgstr "Buka penggajian untuk melihat rinciannya"
+
+#. module: pb_payruns
+#. odoo-python
+#: code:addons/pb_payruns/models/pb_payruns.py:0
+msgid "HR team"
+msgstr "Tim SDM"
+
+#. module: pb_payruns
+#. odoo-python
+#: code:addons/pb_payruns/models/pb_payruns.py:0
+msgid "Contracts"
+msgstr "Kontrak"
+
+#. module: pb_payruns
+#. odoo-python
+#: code:addons/pb_payruns/models/pb_payruns.py:0
+msgid "Send them"
+msgstr "Kirim slip gaji"
+
+#. module: pb_payruns
+#. odoo-python
+#: code:addons/pb_payruns/models/pb_payruns.py:0
+msgid "%(step)s · signed off by %(who)s"
+msgstr "%(step)s · disetujui oleh %(who)s"
+
+#. module: pb_payruns
+#. odoo-python
+#: code:addons/pb_payruns/models/pb_payruns.py:0
+msgid "nobody yet"
+msgstr "belum ada pemeriksa"
+
+#. module: pb_payruns
+#. odoo-python
+#: code:addons/pb_payruns/models/pb_payruns.py:0
+msgid "Each of the %s people gets their own payslip by email."
+msgstr "Setiap orang dari %s penerima mendapat slip gajinya sendiri lewat email."
+
+#. module: pb_payruns
+#. odoo-python
+#: code:addons/pb_payruns/models/pb_payruns.py:0
+msgid "%(step)s · waiting for %(who)s"
+msgstr "%(step)s · menunggu %(who)s"
+
+#. module: pb_payruns
+#. odoo-javascript
+#: code:addons/pb_payruns/static/src/js/payruns.js:0
+msgid "%sB"
+msgstr "%s M"
+
+#. module: pb_payruns
+#. odoo-javascript
+#: code:addons/pb_payruns/static/src/js/payruns.js:0
+msgid "%sM"
+msgstr "%s jt"
+
+#. module: pb_payruns
+#. odoo-javascript
+#: code:addons/pb_payruns/static/src/js/payruns.js:0
+msgid "%sK"
+msgstr "%s rb"
+
+#. module: pb_payruns
+#. odoo-javascript
+#: code:addons/pb_payruns/static/src/js/payruns.js:0
+msgid "These runs use different currencies (%s). Only amounts in the same currency are added together."
+msgstr "Penggajian ini menggunakan beberapa mata uang (%s). Hanya jumlah dalam mata uang yang sama yang dijumlahkan."
+
+#. module: pb_payruns
+#: model:ir.actions.client,name:pb_payruns.action_pb_payruns
+#: model:ir.actions.act_window,name:pb_payruns.action_pb_payruns_kanban
+msgid "Pay Runs"
+msgstr "Daftar penggajian"
+
+#. module: pb_payruns
+#. odoo-python
+#: code:addons/pb_payruns/models/pb_payruns.py:0
+msgid "This run uses different currencies. Check each payslip for its amounts."
+msgstr "Penggajian ini memakai beberapa mata uang. Periksa jumlahnya di setiap slip gaji."
+
+#. module: pb_payruns
+#. odoo-python
+#: code:addons/pb_payruns/models/pb_payruns.py:0
+msgid "Email payslips"
+msgstr "Kirim slip gaji lewat email"
+
+#. module: pb_payruns
+#. odoo-python
+#: code:addons/pb_payruns/models/pb_payruns.py:0
+msgid "Each person gets their own payslip"
+msgstr "Setiap orang menerima slip gajinya sendiri"
+
+#. module: pb_payruns
+#. odoo-python
+#: code:addons/pb_payruns/models/pb_payruns.py:0
+msgid "Email every payslip?"
+msgstr "Kirim semua slip gaji lewat email?"
+
+#. module: pb_payruns
+#. odoo-python
+#: code:addons/pb_payruns/models/pb_payruns.py:0
+msgid "1 person gets their payslip by email."
+msgstr "1 orang menerima slip gaji lewat email."

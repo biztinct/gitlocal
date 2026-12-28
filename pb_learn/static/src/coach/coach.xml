@@ -7,10 +7,25 @@
      behind the drawer stays readable and clickable, because the whole reason
      someone opens this is that they are stuck on that screen.
 
-     The launcher is bottom-right, stacked ABOVE PayAI's pill and (until the
-     deploy-time uninstall) the retired guided-tour module's
-     FAB — see coach.scss. Those two are not modified and not hidden: a demo
-     user gets all three, deliberately. -->
+     The button uses a top bar slot, or a separate row in full screen. -->
+<t t-name="pb_learn.HelperSlot">
+    <div class="lrn-helper-slot"/>
+</t>
+<t t-name="pb_learn.HelperButton">
+        <button class="lrn-fab" t-on-click="toggle" data-coach="helper-orb"
+                t-att-class="{ open: state.open }"
+                t-att-aria-expanded="state.open"
+                aria-haspopup="dialog"
+                t-att-title="state.open ? '' : launcherTitle"
+                t-att-aria-label="state.open ? closeLabel : launcherLabel">
+            <span class="lrn-fabcore" aria-hidden="true">
+                <svg class="lrn-ic"><use t-attf-href="#lrn-i-#{state.open ? 'x' : 'sparkles'}"/></svg>
+            </span>
+            <span class="lrn-fablabel" t-if="!state.open" t-esc="launcherLabel"/>
+            <kbd class="lrn-fabkey" t-if="!state.open" aria-hidden="true">?</kbd>
+        </button>
+</t>
+
 <t t-name="pb_learn.CoachHost">
     <!-- `data-place` is the subscription to tab changes (LEARN REFRESH
          step 1): reading `placeKey` here is what re-renders the helper when
@@ -25,22 +40,10 @@
              with no icon at all. Same symbols, injected wherever it mounts. -->
         <t t-call="pb_learn.IconSprite"/>
 
-        <!-- THE ONE HELPER. The only floating control in the corner: PayAI's
-             pill stands down when this module is installed and its chat is
-             the drawer below (ONECHAT: one chat, called PayAI). `helper-orb`
-             is the tour's last stop. -->
-        <button class="lrn-fab" t-on-click="toggle" data-coach="helper-orb"
-                t-att-class="{ open: state.open }"
-                t-att-aria-expanded="state.open"
-                aria-haspopup="dialog"
-                t-att-title="state.open ? '' : launcherTitle"
-                t-att-aria-label="state.open ? closeLabel : launcherLabel">
-            <span class="lrn-fabcore" aria-hidden="true">
-                <svg class="lrn-ic"><use t-attf-href="#lrn-i-#{state.open ? 'x' : 'sparkles'}"/></svg>
-            </span>
-            <span class="lrn-fablabel" t-if="!state.open" t-esc="launcherLabel"/>
-            <kbd class="lrn-fabkey" t-if="!state.open" aria-hidden="true">?</kbd>
-        </button>
+        <t t-if="launcherPlace.inBar">
+            <t t-portal="'.lrn-helper-slot'"><t t-call="pb_learn.HelperButton"/></t>
+        </t>
+        <t t-else=""><t t-call="pb_learn.HelperButton"/></t>
 
         <!-- LEARN v3 — one moment card above the button: a milestone, the
              month-end nudge, or "first time on this screen". -->

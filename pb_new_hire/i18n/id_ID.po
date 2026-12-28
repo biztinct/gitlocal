@@ -5681,14 +5681,14 @@ msgstr "permintaan laptop"
 #. module: pb_new_hire
 #. odoo-javascript
 #: code:addons/pb_new_hire/static/src/js/step_check.js:0
-msgid "late rule: Manager"
-msgstr "aturan keterlambatan: Atasan"
+msgid "Manager rules apply for lateness and overtime"
+msgstr "Aturan keterlambatan dan lembur untuk manajer berlaku"
 
 #. module: pb_new_hire
 #. odoo-javascript
 #: code:addons/pb_new_hire/static/src/js/step_check.js:0
-msgid "late rule: Worker"
-msgstr "aturan keterlambatan: Pekerja"
+msgid "Worker rules apply for lateness and overtime"
+msgstr "Aturan keterlambatan dan lembur untuk pekerja berlaku"
 
 #. module: pb_new_hire
 #. odoo-javascript
@@ -5716,8 +5716,8 @@ msgstr "tidak ada daftar tugas yang dibuka."
 #. module: pb_new_hire
 #. odoo-javascript
 #: code:addons/pb_new_hire/static/src/js/step_check.js:0
-msgid "no clocking"
-msgstr "tanpa absensi"
+msgid "No need to clock in or out"
+msgstr "Tidak perlu mencatat jam masuk atau pulang"
 
 #. module: pb_new_hire
 #. odoo-javascript
@@ -7011,3 +7011,15 @@ msgstr "Metode perhitungan gaji"
 #: code:addons/pb_new_hire/models/india_offer.py:0
 msgid "Telephone and internet"
 msgstr "Telepon dan internet"
+
+#. module: pb_new_hire
+#. odoo-javascript
+#: code:addons/pb_new_hire/static/src/js/new_hire_studio.js:0
+msgid "Completed"
+msgstr "Selesai"
+
+#. module: pb_new_hire
+#. odoo-javascript
+#: code:addons/pb_new_hire/static/src/js/step_pay.js:0
+msgid "%(scheme)s · %(month)s"
+msgstr "%(scheme)s · %(month)s"

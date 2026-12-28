@@ -282,6 +282,20 @@ function lsSet(key, value) {
     }
 }
 
+// Reserve a real place in the top bar. Full-screen actions unmount the
+// bar, so the same button then occupies its own row below the workspace.
+const launcherPlace = { inBar: false };
+class HelperSlot extends Component {
+    static template = "pb_learn.HelperSlot";
+    static props = {};
+    setup() {
+        const place = useState(launcherPlace);
+        onMounted(() => { place.inBar = true; });
+        onWillUnmount(() => { place.inBar = false; });
+    }
+}
+registry.category("systray").add("pb_learn.helper", { Component: HelperSlot }, { sequence: 31 });
+
 export class CoachHost extends Component {
     static template = "pb_learn.CoachHost";
     static props = {};
@@ -289,6 +303,7 @@ export class CoachHost extends Component {
     setup() {
         this.orm = useService("orm");
         this.action = useService("action");
+        this.launcherPlace = useState(launcherPlace);
         this.sc = useService("learn.scenario");
         // LEARNREV P4 — the running walkthrough, observed: the Tasks row
         // "Playing · step N of M" redraws as it moves.
@@ -534,9 +549,7 @@ export class CoachHost extends Component {
                 window.visualViewport.addEventListener("resize", this._onViewport);
                 this._onViewport();
             }
-            // LEARN v3. The corner holds one button now, so it sits in the
-            // bottom slot. A body class rather than a runtime measurement:
-            // coach.scss places the launcher off it.
+            // The same helper serves the top bar and full-screen actions.
             document.body.classList.add("lrn-one-helper");
             // LEARNREV P3 — the Library's Guide chip, its search's "Ask PayAI"
             // and the ⌘K field rows come in through here (coach/guide_door.js).

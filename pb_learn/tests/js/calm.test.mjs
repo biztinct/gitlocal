@@ -357,6 +357,14 @@ async function t9() {
     const host = new CoachHost({}, { bus: { trigger: noop } });
     host.setup();
     pb.hookCtx.current = null;
+    check(!host.launcherPlace.inBar, "full screen starts with the helper in its own row");
+    const Slot = pb.registry.category("systray").get("pb_learn.helper").Component;
+    const slotHooks = { mounted: [], willStart: [] };
+    pb.hookCtx.current = slotHooks;
+    new Slot().setup();
+    pb.hookCtx.current = null;
+    slotHooks.mounted.forEach(fn => fn());
+    check(host.launcherPlace.inBar, "the helper moves only when its top bar slot is mounted");
     host.place = { tag: "pb_mapping_studio", lens: "treatment", subs: {}, lenses: [], seq: 1, detail: "", ready: true, extra: {} };
     host.bundle = { screens: CONTENT.screens, global_suggest: [], chrome: CONTENT.chrome, stations, guide: true };
     host.state.ready = true;

@@ -165,7 +165,7 @@ class TestPayslipExample(NewHireCommon):
         mid = self.example(date_start='2026-12-07')
         self.assertEqual(mid['notes'][0], "Worked out by DEMO NH Singapore monthly for a full December, "
                                           "from the scheme's usual values.")
-        self.assertIn('DEMO starts on 7 December. Whether the first pay is reduced', mid['notes'][1])
+        self.assertIn('DEMO starts on 7 Dec 2026. Whether the first pay is reduced', mid['notes'][1])
         whole = self.example(date_start='2027-01-01')
         self.assertEqual(whole['month_label'], 'January 2027')
         self.assertFalse(any('starts on' in n for n in whole['notes']), 'a first of the month: no part-month note')

@@ -576,7 +576,7 @@ class PbNewHireWelcome(models.AbstractModel):
             ends = fields.Date.to_date(trial['ends'])
             if ctx['review_auto']:
                 add('trial', ends - timedelta(days=ctx['lead_days']), _("Probation period review opens"),
-                    _("Manager"), _("The probation period ends on %s.", format_date(self.env, ends)), 950)
+                    _("Manager"), _("The probation period ends on %s.", format_date(self.env, ends, date_format='d MMM y')), 950)
             else:
                 add('trial', ends, _("Probation period ends"), _("HR"),
                     _("HR opens the review from Probation."), 950)
