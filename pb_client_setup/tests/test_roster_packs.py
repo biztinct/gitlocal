@@ -193,6 +193,13 @@ class TestRosterPacks(TimePackCase, TransactionCase):
         answer = self.confirm(pack, dict(rows=[row]))
         review = self.service.review_settings(answer.id)
         self.service.change_review(review['token'], 'resolve_people', answer.id, person.ids)
+        # Choosing a name leaves the draft open for corrections until Confirm.
+        draft = self.review(answer)
+        self.assertTrue(draft['can_rematch'] and draft['already'], draft)
+        self.assertEqual(draft['kind'], 'draft')
+        confirmed = self.change(answer)
+        self.assertTrue(confirmed['matched_at_review'], confirmed)
+        self.assertFalse(confirmed['can_undo'])
         self.assertTrue(self.review(answer)['matched_at_review'])
         person.active = False
         with patch.object(type(studio), '_today', return_value=day + timedelta(days=1)):

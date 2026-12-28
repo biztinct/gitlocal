@@ -376,6 +376,10 @@ class TestCompanyPacks(TransactionCase):
         self.assertTrue(self.change(answer)['can_undo'])
         job = self.env['hr.job'].browse(pack.target_ids(self.company, value)).ensure_one()
         level = job.pb_level_id
+        self.assertEqual(job.no_of_recruitment, 0)
+        self.assertTrue(job.pb_hiring_pause_self and job.pb_hiring_paused)
+        if 'is_published' in job._fields:
+            self.assertFalse(job.is_published)
         row = self.change(answer, 'undo')
         self.assertEqual(row['kind'], 'draft')
         self.assertTrue(row['read_only'])
@@ -388,6 +392,21 @@ class TestCompanyPacks(TransactionCase):
         self.service = type(self).service
         self.assertTrue(self.change(answer)['can_undo'])
         self.assertEqual(job.pb_level_id, level)
+
+    def test_refused_vacancy_closure_rolls_back_job_and_level(self):
+        self._without_hr()
+        pack = self.pack('pe_03')
+        row = dict(job='Workshop assistant', level='Workshop trainee')
+        answer = self.confirm(pack, dict(rows=[row]))
+        self.env['ir.default'].set('hr.job', 'no_of_recruitment', 2, company_id=self.company.id)
+        with patch.object(type(self.env['pb.orgchart']), 'close_role', return_value={'error': 'Refused'}) as close:
+            failed = self.change(answer)
+            close.assert_called_once()
+        self.assertTrue(failed['save_failed'], failed)
+        self.assertIn('Hiring could not be paused for Workshop assistant', failed['issue'])
+        for model, name in [('hr.job', row['job']), ('pb.job.level', row['level'])]:
+            self.assertFalse(self.env[model].with_context(active_test=False).search([
+                ('company_id', '=', self.company.id), ('name', '=', name)]))
 
     def test_settings_only_company_details(self):
         from odoo.addons.pb_settings.tests.test_company_profile import _PNG

@@ -281,15 +281,15 @@ class JobLevels(PeopleTable):
                 service.save_job(archived.id, dict(level_id=level.id))
                 job_id = archived.id
             else:
-                job_id = service.with_context(default_no_of_recruitment=0, default_is_published=False).add_job(
-                    dict(name=row['job'], level_id=level.id))['id']
+                job_id = service.add_job(dict(name=row['job'], level_id=level.id))['id']
             job = service.env['hr.job'].browse(job_id)
             if job.company_id != company:
                 raise UserError(_('The settings changed. Check the rows again.'))
-            if job.no_of_recruitment:
-                job.no_of_recruitment = 0
-            if 'is_published' in job._fields and job.is_published:
-                job.is_published = False
+            # add_job switches to sudo, which drops default_* overrides. Recruitment
+            # makes jobs read-only even for HR managers. Close the default vacancy
+            # through the chart as the same administrator, in this company's scope.
+            if job.no_of_recruitment and not service.env['pb.orgchart'].close_role(job.id).get('ok'):
+                raise UserError(_('Hiring could not be paused for %(job)s. Nothing was saved.', job=job.name))
             if not job.pb_hiring_pause_self:
                 service.set_pause('role', job.id, True, _('This job was added during company setup.'))
             if self._hiring(job) != dict(target=0, paused=True, published=False) or not job.pb_hiring_paused:
