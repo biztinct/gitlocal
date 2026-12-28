@@ -806,6 +806,9 @@ class TestAskOnly(unittest.TestCase):
         class _BaseEngine(S.BaseModel):
             _name = 'payroll.ai.engine'
 
+            def _check_payai_role(self):
+                return None
+
             def process_message(self, message, conversation_history=None, context=None):
                 return {'response': 'answer', 'intent': 'payroll_knowledge',
                         'follow_up_questions': []}
@@ -930,8 +933,9 @@ class TestNoteTurn(unittest.TestCase):
     def test_own_session(self):
         AccessError = sys.modules['odoo.exceptions'].AccessError
         self.patch.__exit__(None, None, None)
-        other = R.S.Fake(id=9, user_id='someone else', __bool__=lambda: True)
-        mine = R.S.Fake(id=41, user_id=self.env.user)
+        other = R.S.Fake(id=9, user_id='someone else', __bool__=lambda: True,
+                         _is_owner=lambda: False)
+        mine = R.S.Fake(id=41, user_id=self.env.user, _is_owner=lambda: True)
 
         class Browse:
             def __init__(self, rec):

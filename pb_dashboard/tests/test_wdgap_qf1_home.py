@@ -84,8 +84,9 @@ class TestWdgapQf1Home(TransactionCase):
             'company_id': self.env.company.id,
             'company_ids': [(6, 0, [self.env.company.id])],
             'group_ids': [(6, 0, [self.env.ref('base.group_user').id])]})
-        if self.env['hr.payslip'].with_user(plain).has_access('read'):
-            self.skipTest('every internal user reads payslips on this database')
+        # PAYAIPRIVACY — the card follows the payroll role, so this holds on
+        # every database (it used to be skipped where every internal user
+        # reads their own payslip).
         self.assertIsNone(self.D.with_user(plain).get_home_data()['payai_noticed'])
 
     def test_14d_no_card_and_no_error_without_payai(self):

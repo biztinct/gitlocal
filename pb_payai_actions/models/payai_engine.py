@@ -64,6 +64,10 @@ class PayrollAIEngine(models.Model):
     @api.model
     def process_message(self, message, conversation_history=None, context=None):
         context = context or {}
+        # PAYAIPRIVACY — asked HERE, before the command path: that path
+        # answers on its own and never reaches the same question in the
+        # method this one extends.
+        self._check_payai_role()
         if not tier_on(self.env, 'look'):
             return self._drop_access_learn(
                 super().process_message(message, conversation_history, context))

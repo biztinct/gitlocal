@@ -389,7 +389,11 @@ class PbAuditConsole(models.AbstractModel):
         if 'payai.task' not in self.env:
             return []
         df, dt = self._dt_bounds(filters)
-        dom = []
+        # PAYAIPRIVACY — the reader's own companies (the ones ticked in the
+        # top bar). The table is read as the superuser behind the manager
+        # check, so the company has to be said here: before this, a manager
+        # of one company was shown every company's PayAI requests.
+        dom = [('company_id', 'in', self.env.companies.ids)]
         if df:
             dom.append(('create_date', '>=', df))
         if dt:
@@ -697,9 +701,13 @@ class PbAuditConsole(models.AbstractModel):
             if installed:
                 model, date_field = self._source_date_field(key)
                 Model = self.env[model].sudo()
-                entry['count'] = Model.search_count([])
-                today += Model.search_count([(date_field, '>=', today_start)])
-                week += Model.search_count([(date_field, '>=', week_start)])
+                # PAYAIPRIVACY — PayAI requests are counted for the reader's
+                # own companies, like the list (`_fetch_payai`).
+                own = [('company_id', 'in', self.env.companies.ids)] \
+                    if key == 'payai' else []
+                entry['count'] = Model.search_count(own)
+                today += Model.search_count(own + [(date_field, '>=', today_start)])
+                week += Model.search_count(own + [(date_field, '>=', week_start)])
             sources.append(entry)
         # Top actors over the last 30 days across the actor-bearing sources.
         top = self._top_actors(now - timedelta(days=30))

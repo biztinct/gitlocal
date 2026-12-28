@@ -26,7 +26,16 @@ class TestPayaiDeskSettings(TransactionCase):
     def setUpClass(cls):
         super().setUpClass()
         cls.configs = cls.env['payroll.ai.config'].with_user(cls.env.ref('base.user_admin'))
-        cls.configs.search([]).write({'is_active': False})
+        # as the server: the administrator reads the connections of their own
+        # companies only (PAYAIPRIVACY), and these tests need a clean database
+        cls.configs.sudo().search([]).write({'is_active': False})
+
+    def _beta(self):
+        """A second company the administrator also works in — a connection is
+        created, read and changed only by people of its company."""
+        beta = self.env['res.company'].create({'name': 'DEMO Beta'})
+        self.env.ref('base.user_admin').write({'company_ids': [(4, beta.id)]})
+        return beta
 
     def row(self, **vals):
         return self.configs.create(dict({
@@ -110,7 +119,7 @@ class TestPayaiDeskSettings(TransactionCase):
 
     def two_companies(self):
         self.configs.search([]).unlink()
-        beta = self.env['res.company'].create({'name': 'DEMO Beta'})
+        beta = self._beta()
         return beta, self.row(company_id=beta.id, desk_monthly_limit=900,
                               desk_model='gpt-6-astra', desk_hard_model='gpt-6-sol')
 
@@ -174,7 +183,7 @@ class TestPayaiDeskSettings(TransactionCase):
 
     def test_one_choice_for_all_connections_of_the_company(self):
         self.configs.search([('purpose', '=', 'insights')]).unlink()
-        beta = self.env['res.company'].create({'name': 'DEMO Beta'})
+        beta = self._beta()
         theirs = self.row(company_id=beta.id)
         first, second = self.row(), self.row(provider_type='anthropic', model_name='claude-x')
         self.save(second, {'enabled': False, 'model': '', 'hard_model': '', 'limit': 3})

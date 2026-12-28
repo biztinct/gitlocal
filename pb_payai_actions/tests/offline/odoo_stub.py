@@ -268,7 +268,7 @@ def install():
 
     exceptions = _mk('odoo.exceptions')
     for name in ('UserError', 'AccessError', 'ValidationError', 'MissingError',
-                 'RedirectWarning', 'AccessDenied'):
+                 'RedirectWarning', 'AccessDenied', 'ConcurrencyError'):
         setattr(exceptions, name, type(name, (Exception,), {}))
     odoo.exceptions = exceptions
 

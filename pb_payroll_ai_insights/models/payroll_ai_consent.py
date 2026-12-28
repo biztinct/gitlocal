@@ -23,6 +23,7 @@ redacted; a person's voice saying a colleague's name cannot be. See the
 raw-audio residual in ai_redaction.py.
 """
 from odoo import api, fields, models
+from odoo.exceptions import AccessError
 
 # The tenant's half of the gate. Absent or falsey means off — a feature that
 # posts audio to a third party does not get to default to on.
@@ -58,6 +59,23 @@ class PayrollAIConsent(models.Model):
         return [('unset', self.env._('Not asked yet')),
                 ('granted', self.env._('Recordings may be sent for transcription')),
                 ('declined', self.env._('Recordings must not be sent'))]
+
+    # PAYAIPRIVACY — a consent row is the answer of ONE person and stays
+    # theirs: nobody writes a row in somebody else's name, and nobody hands
+    # their own row (their "yes") to a colleague who said no.
+    @api.model_create_multi
+    def create(self, vals_list):
+        if not self.env.su:
+            for vals in vals_list:
+                if vals.get('user_id') and int(vals['user_id']) != self.env.uid:
+                    raise AccessError(self.env._('This answer belongs to somebody else.'))
+        return super().create(vals_list)
+
+    def write(self, vals):
+        if 'user_id' in vals and not self.env.su and any(
+                row.user_id.id != vals['user_id'] for row in self):
+            raise AccessError(self.env._('This answer belongs to somebody else.'))
+        return super().write(vals)
 
     @api.model
     def _my_row(self):

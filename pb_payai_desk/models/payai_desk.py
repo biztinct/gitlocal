@@ -11,7 +11,11 @@ THE SECURITY SHAPE
     (D7, D8, D9). `_support_note` hands it to the Helpdesk, on the server;
   * the RECORD'S company decides on/off, models, limit, count and AI, never the
     companies ticked in the top bar (`_in`);
-  * `sudo()` is bookkeeping (S7): the caller's own case row.
+  * `sudo()` is bookkeeping (S7): the caller's own case row — and, since
+    PAYAIPRIVACY, the one read in `rpc_case` of a case that is NOT the
+    caller's, for an administrator only. The administrator holds no access
+    line on the table any more; what of the case they may see is decided by
+    the checks that follow that read, as before.
 """
 import json
 import logging
@@ -231,8 +235,10 @@ class PayaiDesk(models.AbstractModel):
         case = self.env['payai.desk.case']._own(case_id)
         theirs = not case
         if theirs and self.env.user.has_group('base.group_system'):
-            # as the administrator, with the access line and rule of the model
-            case = self.env['payai.desk.case'].browse(R._to_id(case_id)).exists()
+            # The administrator holds no access line on the table (see the
+            # security file): the read is the server's, and the checks below
+            # decide what of it the administrator may see.
+            case = self.env['payai.desk.case'].sudo().browse(R._to_id(case_id)).exists()
         if not case:
             return {'ok': False, 'text': self.env._("This is not one of your questions.")}
         state, ctx, refusal = self._open(case.res_model, case.res_id)

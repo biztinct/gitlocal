@@ -32,6 +32,7 @@
               name="Pulse Alerts"
               parent="menu_payai_root"
               action="action_payroll_ai_pulse"
+              groups="om_hr_payroll.group_hr_payroll_manager,pb_hr_payroll_base.group_payroll_base_officer"
               sequence="40"/>
 
     <!-- Generate Report Menu -->

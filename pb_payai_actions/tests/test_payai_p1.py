@@ -353,8 +353,10 @@ class TestPayaiP1(TransactionCase):
         self.assertEqual(done[:1].state, 'done')
         Task = self.env['payai.task']
         self.assertFalse(Task.with_user(self.plain).search([('id', '=', done[:1].id)]))
-        self.assertTrue(Task.with_user(self.manager).search([('id', '=', done[:1].id)]))
-        self.assertTrue(Task.with_user(self.manager).search([('id', '=', refused[:1].id)]))
+        # PAYAIPRIVACY — a payroll manager reads other people's requests in
+        # the Audit console only; the table itself shows them their own.
+        self.assertFalse(Task.with_user(self.manager).search([('id', '=', done[:1].id)]))
+        self.assertFalse(Task.with_user(self.manager).search([('id', '=', refused[:1].id)]))
         # Nobody writes the audit by RPC.
         with self.assertRaises(AccessError):
             Task.with_user(self.officer).create({

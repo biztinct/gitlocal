@@ -1,6 +1,7 @@
 # -*- coding: utf-8 -*-
 
 from odoo import models, fields, api, _
+from odoo.exceptions import AccessError
 from datetime import datetime, timedelta
 from dateutil.relativedelta import relativedelta
 import json
@@ -79,6 +80,17 @@ names for them.
 Write a clear, actionable summary. Include what happened, why it matters, and a recommended action. Keep it concise."""
 
 
+# PAYAIPRIVACY — the roles whose own payslip rule already shows them EVERY
+# payslip (the two "Payroll Manager / Officer" trees, and the demo role on the
+# demo site). They read payroll alerts; nobody else does. A department-limited
+# officer (`om_hr_payroll.group_hr_payroll_user` alone) is deliberately not
+# here: an alert is a company total, and their rule is their own department.
+ALERT_READER_GROUPS = (
+    'om_hr_payroll.group_hr_payroll_manager',
+    'pb_hr_payroll_base.group_payroll_base_officer',
+    'pb_demo.group_payobook_demo',
+)
+
 class PayrollAIPulse(models.Model):
     """
     Proactive Pulse Engine — Detects payroll anomalies and generates AI-powered alerts.
@@ -152,28 +164,72 @@ class PayrollAIPulse(models.Model):
             return abs(vals.get('deviation_pct') or 0.0)
         return abs(vals.get('metric_value') or 0.0)
 
+    # ------------------------------------------- PAYAIPRIVACY: who reads alerts
+    @api.model
+    def _may_read_alerts(self):
+        """An alert is a company's payroll figure in a sentence (and, for
+        joiners and leavers, a list of names). It is for the people whose own
+        role already shows them every payslip of the company — the roles in
+        `ALERT_READER_GROUPS` — and for nobody else.
+
+        The check used to be "may this person read payslips at all", and
+        every employee may: their own. So every employee passed it."""
+        if self.env.su:
+            return True
+        user = self.env.user
+        # Held to a division by "Who sees what" (pb_group): an alert is a
+        # whole-company figure, so none is theirs — said here so the report
+        # and the Home card answer "not for you", never a silent "nothing".
+        if 'pb_vis_kind' in user and user.pb_vis_kind == 'division':
+            return False
+        for xmlid in ALERT_READER_GROUPS:
+            try:
+                if user.has_group(xmlid):
+                    return True
+            except Exception:                                   # noqa: BLE001
+                # a group of a module this database does not have
+                continue
+        return False
+
+    def _put_away(self, vals_for):
+        """Write `vals_for(alert)` on each alert, for a reader of alerts.
+
+        Readers hold no write right on the table (nobody edits an alert's
+        figures or moves it to another company from a browser), so the write
+        itself is the server's — after the role and the company rule have
+        both said this person may see this alert."""
+        if not self._may_read_alerts():
+            raise AccessError(_('Payroll alerts are for the payroll team.'))
+        self.check_access('read')
+        for alert in self.sudo():
+            alert.write(vals_for(alert))
+
     def action_acknowledge(self):
-        for alert in self:
-            alert.write({
-                'state': 'acknowledged',
-                'ack_level': self._badness({
-                    'category': alert.category,
-                    'deviation_pct': alert.deviation_pct,
-                    'metric_value': alert.metric_value}),
-                'ack_severity': alert.severity,
-            })
+        self._put_away(lambda alert: {
+            'state': 'acknowledged',
+            'ack_level': self._badness({
+                'category': alert.category,
+                'deviation_pct': alert.deviation_pct,
+                'metric_value': alert.metric_value}),
+            'ack_severity': alert.severity,
+        })
 
     def action_resolve(self):
-        self.write({'state': 'resolved'})
+        self._put_away(lambda alert: {'state': 'resolved'})
 
     # =========================================================================
     # Anomaly Detection Engine — Called by Cron
     # =========================================================================
 
+    @api.private
     @api.model
     def run_anomaly_detection(self):
         """
         Main entry point for the scheduled cron job.
+
+        PAYAIPRIVACY — server code only (`@api.private`). As a public method
+        any signed-in person could start the scan of every company, and the
+        paid AI calls that follow it, from a browser.
         Detects anomalies across payroll data and creates pulse alerts.
 
         WDGAP QF1 — once PER COMPANY, each detector reading that company's
@@ -520,23 +576,47 @@ class PayrollAIPulse(models.Model):
         detectors list the week's joiners and leavers by name, and the moment
         this call works those names are on a wire.
         """
-        new_alerts = self.search([('state', '=', 'new'), ('summary', '=', False)])
-        if not new_alerts:
-            return
+        # PAYAIPRIVACY — one company at a time, each with the connection its
+        # OWN chat would use. The scan covers every company in one run, and
+        # the connection used to be looked up once, for whichever company the
+        # job happened to run in: every other company's figures went out on
+        # that one account.
+        #   * A company that has an AI connection of its own and switched it
+        #     OFF gets no summary: nothing of it is sent on another company's
+        #     account by an unattended job.
+        #   * A company with NO connection of its own still uses the
+        #     database's shared one, exactly as its chat does today
+        #     (`get_active_config`). Whether that sharing should stay is an
+        #     open owner decision, not settled here.
+        #   * An alert with no company gets no summary.
+        new_alerts = self.sudo().search(
+            [('state', '=', 'new'), ('summary', '=', False), ('company_id', '!=', False)])
+        for company in new_alerts.mapped('company_id'):
+            try:
+                Config = self.env['payroll.ai.config'].sudo()
+                # Its OWN PayAI connections decide first. Only ones that were
+                # really set up count (the starter row every database ships
+                # with has no key and was never anybody's choice). Set up and
+                # all switched off = no summary, whatever else is active —
+                # another company's connection, or its own document reader.
+                own = Config.search([('company_id', '=', company.id),
+                                     ('purpose', '=', 'insights')]).filtered(
+                    lambda row: row._settings_ready())
+                if own and not any(own.mapped('is_active')):
+                    continue
+                config = Config.with_company(company).get_active_config()
+                provider = config.get_provider() if config else None
+            except Exception:
+                _logger.info("PayAI Pulse: no usable provider for alert summaries "
+                             "(company %s)", company.id, exc_info=True)
+                provider = None
+            if provider:
+                self._summarise(new_alerts.filtered(
+                    lambda a, c=company: a.company_id == c), provider)
 
-        try:
-            config = self.env['payroll.ai.config'].get_active_config()
-            if not config:
-                return
-            provider = config.get_provider()
-            if not provider:
-                return
-        except Exception:
-            _logger.info("PayAI Pulse: no usable provider for alert summaries",
-                         exc_info=True)
-            return
-
-        for alert in new_alerts:
+    @api.model
+    def _summarise(self, alerts, provider):
+        for alert in alerts:
             try:
                 details, mapping = redacted_details(alert.details)
                 prompt = pulse_summary_prompt(
@@ -564,10 +644,11 @@ class PayrollAIPulse(models.Model):
         # (it runs from a cron). The READER must not inherit that: an alert
         # is a department's payroll figure in a sentence, and every internal
         # user is a PayAI user. Whoever may not open a payslip gets no alerts.
-        if not self.env['hr.payslip'].has_access('read'):
+        if not self._may_read_alerts():
             return []
         alerts = self.search([
             ('state', 'in', ['new', 'acknowledged']),
+            ('company_id', 'in', self.env.companies.ids),
         ], limit=limit, order='create_date desc')
 
         return [{
@@ -598,7 +679,7 @@ class PayrollAIPulse(models.Model):
         never returned. Whoever may not open a payslip gets nothing — the
         same rule as `rpc_get_active_alerts`.
         """
-        if not self.env['hr.payslip'].has_access('read'):
+        if not self._may_read_alerts():
             return []
         try:
             limit = max(0, min(int(limit or 3), 10))
@@ -628,7 +709,7 @@ class PayrollAIPulse(models.Model):
     @api.model
     def rpc_acknowledge_alert(self, alert_id):
         """Acknowledge an alert."""
-        alert = self.browse(alert_id).exists()
+        alert = self.browse(int(alert_id or 0)).exists()
         if alert:
             alert.action_acknowledge()
         return True
@@ -636,7 +717,7 @@ class PayrollAIPulse(models.Model):
     @api.model
     def rpc_resolve_alert(self, alert_id):
         """Resolve an alert."""
-        alert = self.browse(alert_id).exists()
+        alert = self.browse(int(alert_id or 0)).exists()
         if alert:
             alert.action_resolve()
         return True

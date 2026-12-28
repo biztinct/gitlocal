@@ -35,7 +35,7 @@ it adds no logging. If a wanted event does not yet exist, that is a hand-back
 note, not a write hook here.
 """,
     # 19.0.1.4.0 — PAYAI P1: PayAI requests are a stream source.
-    'version': '19.0.1.4.1',
+    'version': '19.0.1.4.2',
     'category': 'Human Resources',
     'license': 'LGPL-3',
     'author': 'Payobook',
@@ -51,6 +51,7 @@ note, not a write hook here.
     'data': [
         'security/pb_audit_security.xml',
         'security/ir.model.access.csv',
+        'security/pb_audit_rules.xml',
         'views/pb_audit_action.xml',
         'data/pb_sidebar.xml',
     ],

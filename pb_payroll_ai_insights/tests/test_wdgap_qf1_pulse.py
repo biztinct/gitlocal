@@ -118,10 +118,10 @@ class TestWdgapQf1Pulse(TransactionCase):
         got_a = self.Pulse.with_user(self.reader_a).with_context(
             allowed_company_ids=[self.co_a.id]).home_alerts()
         self.assertEqual([a['id'] for a in got_a], [mine.id])
-        # whoever may not open a payslip gets nothing
-        if not self.env['hr.payslip'].with_user(self.plain_a).has_access('read'):
-            self.assertEqual(self.Pulse.with_user(self.plain_a).with_context(
-                allowed_company_ids=[self.co_a.id]).home_alerts(), [])
+        # whoever holds no payroll role gets nothing (PAYAIPRIVACY: this used
+        # to be asked only where the person could not open a payslip at all)
+        self.assertEqual(self.Pulse.with_user(self.plain_a).with_context(
+            allowed_company_ids=[self.co_a.id]).home_alerts(), [])
 
     # ------------------------------------------------------------ case 12
     def test_12_one_open_alert_per_thing(self):

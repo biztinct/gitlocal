@@ -158,6 +158,59 @@ class PayrollDataQuery(models.Model):
             return False
         return True
 
+    # --- PAYAIPRIVACY: every search stays inside the asker's own reach ---
+
+    def _reach(self, company_path='company_id', department_path=None,
+               owner_path=None):
+        """The domain every PayAI search carries: the asker's companies.
+
+        WHY HERE AND NOT ONLY IN A RECORD RULE. The payroll roles' own rules
+        on payslips and payslip lines say "every payslip" with no company
+        term, so a search with no company in it answered for EVERY company in
+        the database — to a person working in one of them. Payslip periods,
+        the forecast, deductions, overtime and cost all did. The contract and
+        employee searches were saved only by the platform's own company rules.
+        Every search in this file now says it for itself.
+
+        * the companies are the ones ticked in the top bar (`env.companies`),
+          the same list the Payroll screens total;
+        * a person held to part of the group by "Who sees what"
+          (`pb.group.visibility`, when that module is installed) is held to it
+          here too: their companies, and for a division limit their
+          departments. PayAI used to ignore the limit altogether;
+        * a row with NO company stays visible to a person with no limit
+          (an applicant not yet placed), and is hidden from a limited person —
+          nobody can say it is inside their limit;
+        * a PAYSLIP with no company is not "everybody's": `owner_path` names
+          where its real company is (the employee's), and it counts only for
+          the people of that company.
+
+        An empty list is an answer, not a fault: `in []` finds nothing."""
+        ids = list(self.env.companies.ids)
+        limited = False
+        departments = None
+        if 'pb.group.visibility' in self.env:
+            Vis = self.env['pb.group.visibility']
+            scope = Vis.scope_for()
+            if scope.get('restricted'):
+                limited = True
+                ids = Vis.narrow_companies(ids)
+                if scope.get('kind') == 'division':
+                    departments = list(scope.get('department_ids') or [])
+        if limited:
+            domain = [(company_path, 'in', ids)]
+        elif owner_path:
+            domain = ['|', (company_path, 'in', ids),
+                      '&', (company_path, '=', False), (owner_path, 'in', ids)]
+        else:
+            domain = [(company_path, 'in', ids + [False])]
+        if departments is not None:
+            if not department_path:
+                # a division limit and nothing to hold it against: nothing
+                return [(company_path, 'in', [])]
+            domain.append((department_path, 'in', departments))
+        return domain
+
     # --- Refusals ---
 
     def _refusal_topic(self, topic):
@@ -361,7 +414,8 @@ class PayrollDataQuery(models.Model):
         today = fields.Date.today()
         date_from = today - timedelta(days=30)
 
-        domain = [('check_in', '>=', date_from)]
+        domain = [('check_in', '>=', date_from)] + self._reach(
+            'employee_id.company_id', 'employee_id.department_id')
         if context.get('department_id'):
             domain.append(('employee_id.department_id', '=', context['department_id']))
 
@@ -407,7 +461,8 @@ class PayrollDataQuery(models.Model):
 
         # Get all leaves from this year
         year_start = fields.Date.today().replace(month=1, day=1)
-        domain = [('date_from', '>=', year_start)]
+        domain = [('date_from', '>=', year_start)] + self._reach(
+            'employee_id.company_id', 'employee_id.department_id')
         if context.get('department_id'):
             domain.append(('employee_id.department_id', '=', context['department_id']))
 
@@ -452,7 +507,7 @@ class PayrollDataQuery(models.Model):
         """Query recruitment pipeline — applicants by stage, department."""
         Applicant = self.env['hr.applicant']
 
-        applicants = Applicant.search([])
+        applicants = Applicant.search(self._reach('company_id', 'department_id'))
 
         # Group by stage
         stage_data = {}
@@ -500,7 +555,7 @@ class PayrollDataQuery(models.Model):
         domain = [
             ('date', '>=', date_from),
             ('project_id', '!=', False),  # Only project timesheets
-        ]
+        ] + self._reach('company_id', 'employee_id.department_id')
         if context.get('department_id'):
             domain.append(('employee_id.department_id', '=', context['department_id']))
 
@@ -659,7 +714,7 @@ class PayrollDataQuery(models.Model):
         """
         Contract = self.env['hr.contract']
 
-        domain = [('state', '=', 'open')]
+        domain = [('state', '=', 'open')] + self._reach('company_id', 'department_id')
         if context.get('department_id'):
             domain.append(('department_id', '=', context['department_id']))
 
@@ -726,7 +781,7 @@ class PayrollDataQuery(models.Model):
 
     @_guarded('headcount')
     def _query_location_headcount(self, context):
-        domain = [('active', '=', True), ('company_id', 'in', self.env.companies.ids)]
+        domain = [('active', '=', True)] + self._reach('company_id', 'department_id')
         if context.get('department_id'):
             domain.append(('department_id', '=', context['department_id']))
         groups = self.env['hr.employee']._read_group(domain, ['work_location_id'], ['__count'])
@@ -744,7 +799,7 @@ class PayrollDataQuery(models.Model):
         """Query headcount data."""
         Employee = self.env['hr.employee']
 
-        domain = [('active', '=', True)]
+        domain = [('active', '=', True)] + self._reach('company_id', 'department_id')
         if context.get('department_id'):
             domain.append(('department_id', '=', context['department_id']))
 
@@ -782,7 +837,8 @@ class PayrollDataQuery(models.Model):
             ('slip_id.state', 'in', ['done', 'paid']),
             ('slip_id.date_from', '>=', first_of_month - relativedelta(months=3)),
             ('category_id.code', 'in', ['OT', 'OVERTIME', 'ALW']),
-        ]
+        ] + self._reach('slip_id.company_id', 'slip_id.employee_id.department_id',
+                        'slip_id.employee_id.company_id')
 
         lines = PayslipLine.search(domain)
 
@@ -826,7 +882,9 @@ class PayrollDataQuery(models.Model):
         domain = [
             ('slip_id.state', 'in', ['done', 'paid']),
             ('slip_id.date_from', '>=', first_of_month),
-        ] + PayslipLine.pb_band_domain('deductions')
+        ] + PayslipLine.pb_band_domain('deductions') + self._reach(
+            'slip_id.company_id', 'slip_id.employee_id.department_id',
+            'slip_id.employee_id.company_id')
 
         lines = PayslipLine.search(domain)
 
@@ -865,7 +923,8 @@ class PayrollDataQuery(models.Model):
         domain = [
             ('state', 'in', ['done', 'paid']),
             ('date_from', '>=', first_of_month - relativedelta(months=6)),
-        ]
+        ] + self._reach('company_id', 'employee_id.department_id',
+                        'employee_id.company_id')
 
         payslips = Payslip.search(domain)
 
@@ -1057,13 +1116,18 @@ class PayrollDataQuery(models.Model):
         Contract = self.env['hr.contract']
 
         # Try to extract employee name from message
-        employees = Employee.search([('active', '=', True)], limit=20)
+        employees = Employee.search(
+            [('active', '=', True)] + self._reach('company_id', 'department_id'), limit=20)
 
         result = []
         for emp in employees:
+            # PAYAIPRIVACY — the wage shown beside a person is the one from
+            # their own company: a second open contract in another company is
+            # not inside the asker's reach just because the person is.
             contract = Contract.search([
                 ('employee_id', '=', emp.id),
                 ('state', '=', 'open'),
+                ('company_id', '=', emp.company_id.id),
             ], limit=1)
 
             if contract:
@@ -1089,7 +1153,9 @@ class PayrollDataQuery(models.Model):
         """Query payroll periods — which months have payslips been generated."""
         Payslip = self.env['hr.payslip']
 
-        payslips = Payslip.search([], order='date_from asc')
+        payslips = Payslip.search(
+            self._reach('company_id', 'employee_id.department_id',
+                        'employee_id.company_id'), order='date_from asc')
 
         # Group by month and state
         month_data = {}
@@ -1131,12 +1197,14 @@ class PayrollDataQuery(models.Model):
         Employee = self.env['hr.employee']
         Contract = self.env['hr.contract']
 
-        active_employees = Employee.search_count([('active', '=', True)])
-        active_contracts = Contract.search_count([('state', '=', 'open')])
+        people = [('active', '=', True)] + self._reach('company_id', 'department_id')
+        open_contracts = [('state', '=', 'open')] + self._reach('company_id', 'department_id')
+        active_employees = Employee.search_count(people)
+        active_contracts = Contract.search_count(open_contracts)
 
         # Get department breakdown
         dept_groups = Employee.read_group(
-            [('active', '=', True)],
+            people,
             ['department_id'], ['department_id']
         )
 
@@ -1149,7 +1217,7 @@ class PayrollDataQuery(models.Model):
         ]
 
         # Get total wage from contracts
-        contracts = Contract.search([('state', '=', 'open')])
+        contracts = Contract.search(open_contracts)
         total_wage = sum(c.wage for c in contracts)
 
         return {
@@ -1187,7 +1255,8 @@ class PayrollDataQuery(models.Model):
         domain = [
             ('state', 'in', ['done', 'paid']),
             ('date_from', '>=', date_from),
-        ]
+        ] + self._reach('company_id', 'employee_id.department_id',
+                        'employee_id.company_id')
         if context.get('department_id'):
             domain.append(('employee_id.department_id', '=', context['department_id']))
 

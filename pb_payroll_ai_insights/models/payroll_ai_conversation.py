@@ -34,11 +34,11 @@ rule) rather than only in a report:
     same state the whole conversation was in before Phase 6. It needs a
     four-hundred-person conversation to happen, and the alternative (an
     unbounded column) is worse, but it is not nothing;
-  * a PayAI MANAGER can read it. `rule_conversation_manager` gives that group
-    every conversation, and the mapping is a column on the conversation, so it
-    rides along — a list of who a colleague discussed with PayAI. That rule
-    predates this phase and widening or narrowing it is a product decision, not
-    a redaction one; it is raised as a ticket rather than changed here;
+  * (closed by PAYAIPRIVACY, 29 Dec 2026) a PayAI MANAGER used to read it:
+    `rule_conversation_manager` gave that group every conversation, and the
+    mapping is a column on the conversation, so it rode along — a list of who
+    a colleague discussed with PayAI. The global owner rule now holds every
+    conversation to the person it belongs to;
   * there is no cron. A mapping with no conversation cannot exist, so a
     sweeper would have nothing to sweep; conversations themselves have never
     had a retention policy in this module and giving one to their side-table
@@ -167,9 +167,51 @@ class PayrollAIConversation(models.Model):
         for rec in self:
             rec.message_count = len(rec.message_ids)
 
+    # ------------------------------------------------ PAYAIPRIVACY: the owner
+    def _is_owner(self):
+        """This conversation is the caller's own (or the server is asking)."""
+        self.ensure_one()
+        # The owner is read as the server: the record rules hide somebody
+        # else's conversation, and reading a field of a hidden record raises
+        # an access error that names the record — where this must simply
+        # answer "not yours".
+        return self.env.su or self.sudo().user_id.id == self.env.uid
+
+    def _check_owner(self):
+        """A chat holds answers about pay. Nobody else opens it, adds to it
+        or clears it — not a PayAI Manager either. The record rules say the
+        same (`rule_payai_conversation_owner`, `rule_payai_message_owner`);
+        this says it again at each door, so a door never depends on a rule
+        alone."""
+        for conv in self:
+            if not conv._is_owner():
+                raise AccessError(_('That conversation belongs to somebody else.'))
+
+    @api.model_create_multi
+    def create(self, vals_list):
+        if not self.env.su:
+            for vals in vals_list:
+                if vals.get('user_id') and int(vals['user_id']) != self.env.uid:
+                    raise AccessError(_('A conversation is started by the person it belongs to.'))
+        return super().create(vals_list)
+
+    def write(self, vals):
+        # Handing a conversation to somebody else would plant a whole chat,
+        # made-up answers included, in that person's PayAI.
+        if 'user_id' in vals and not self.env.su and any(
+                conv.user_id.id != vals['user_id'] for conv in self):
+            raise AccessError(_('A conversation cannot be given to somebody else.'))
+        return super().write(vals)
+
     @api.model
     def get_or_create_session(self, user_id=None):
-        """Get active session for user or create new one."""
+        """Get active session for user or create new one.
+
+        PAYAIPRIVACY — `user_id` is honoured for the server only. A browser
+        that names somebody else gets its own conversation: before this, the
+        call told the caller whether that person had an open chat."""
+        if not self.env.su:
+            user_id = self.env.uid
         user_id = user_id or self.env.user.id
         session = self._active_session(user_id)
         if session:
@@ -186,11 +228,14 @@ class PayrollAIConversation(models.Model):
         # snapshot (REPEATABLE READ) predates that commit and cannot see the
         # winner's row. Look with a fresh cursor; if a conversation is there,
         # have the request retried — the retry finds it in the search above.
-        with self.env.registry.cursor() as cr:
-            cr.execute(
+        # (Named `fresh`, never `cr`: `_()` below looks for a local of that
+        # name to find the reader's language when there is no web request,
+        # and would pick up this one after it has been closed.)
+        with self.env.registry.cursor() as fresh:
+            fresh.execute(
                 "SELECT 1 FROM payroll_ai_conversation "
                 "WHERE user_id = %s AND state = 'active' LIMIT 1", (int(user_id),))
-            taken = cr.fetchone()
+            taken = fresh.fetchone()
         if taken and not self._active_session(user_id):
             raise ConcurrencyError("PayAI conversation created concurrently")
         return self.create({
@@ -213,6 +258,7 @@ class PayrollAIConversation(models.Model):
                     return session
         return sessions[:1]
 
+    @api.private
     def add_message(self, role, content, chart_config=None, insights=None, intent=None,
                     card=None):
         """Add a message to the conversation.
@@ -220,8 +266,13 @@ class PayrollAIConversation(models.Model):
         `card` (PAYAI P1) is the command card an answer carries — its own
         column, never `chart_config`, which feeds the chart renderer and
         pin-to-dashboard.
+
+        PAYAIPRIVACY — server code only (`@api.private`), and only into the
+        caller's own conversation: as a public method it took a conversation
+        id from the browser and wrote an "assistant" row into it.
         """
         self.ensure_one()
+        self._check_owner()
         return self.env['payroll.ai.message'].create({
             'conversation_id': self.id,
             'role': role,
@@ -240,6 +291,7 @@ class PayrollAIConversation(models.Model):
         helper's markers, so a marker never takes the place of a real turn and
         never reaches the model."""
         self.ensure_one()
+        self._check_owner()
         messages = self.message_ids
         if skip_intents:
             messages = messages.filtered(lambda m: (m.intent or '') not in skip_intents)
@@ -265,11 +317,13 @@ class PayrollAIConversation(models.Model):
         mentioned them is gone.
         """
         self.ensure_one()
+        self._check_owner()
         self.message_ids.unlink()
         self.write({'redaction_map': False})
         return True
 
     # ------------------------------------------------ the redaction mapping
+    @api.private
     def load_redaction_map(self):
         """`{placeholder: name}` for this conversation, or `{}`.
 
@@ -277,8 +331,11 @@ class PayrollAIConversation(models.Model):
         alone, but a hand edit or a half-finished migration must degrade to
         "no mapping yet" — which is Phase 5's behaviour — rather than to a
         traceback in the middle of somebody's question.
+
+        PAYAIPRIVACY — server code only: the mapping names real people.
         """
         self.ensure_one()
+        self._check_owner()
         try:
             data = json.loads(self.redaction_map or '{}')
         except (TypeError, ValueError):
@@ -289,11 +346,13 @@ class PayrollAIConversation(models.Model):
                 if isinstance(k, str) and isinstance(v, str)
                 and _PERSON_RE.fullmatch(k)}
 
+    @api.private
     def store_redaction_map(self, mapping):
         """Persist the extended mapping, capped, without a write when nothing
         changed (a knowledge question extends nothing, and a write per turn
         would touch `write_date` on every conversation for no reason)."""
         self.ensure_one()
+        self._check_owner()
         mapping = {k: v for k, v in (mapping or {}).items()
                    if isinstance(k, str) and isinstance(v, str)
                    and _PERSON_RE.fullmatch(k)}
@@ -324,13 +383,11 @@ class PayrollAIConversation(models.Model):
         Returns:
             dict: AI response with chart config
         """
-        # Get or create session
-        if session_id:
-            session = self.browse(session_id).exists()
-            if not session:
-                session = self.get_or_create_session()
-        else:
-            session = self.get_or_create_session()
+        # Get or create session. PAYAIPRIVACY — an id that names nothing (a
+        # stale tab, a cleared chat) OR somebody else's conversation gets the
+        # caller's own: the message is never written into another person's
+        # chat, and the caller is not told whose id it was.
+        session = self._session_or_own(session_id)
 
         # Save user message
         session.add_message('user', message)
@@ -381,21 +438,31 @@ class PayrollAIConversation(models.Model):
     # ONECHAT OC1 — ONE CONVERSATION
     # ------------------------------------------------------------------
     @api.model
+    def _session_or_own(self, session_id=None):
+        """The caller's conversation `session_id`, else their active one."""
+        try:
+            session = self.browse(int(session_id)).exists() if session_id else self.browse()
+        except (TypeError, ValueError):
+            session = self.browse()
+        if not session or not session._is_owner():
+            session = self.get_or_create_session()
+        return session
+
+    @api.model
     def _own_session(self, session_id=None):
         """The caller's OWN conversation, or AccessError.
 
-        `rpc_send_message` relies on the record rules alone, and the
-        managers' read-all rule (`rule_conversation_manager`) would let a
-        PayAI manager name a colleague's conversation. A marker written there
-        would change THAT person's "last thing I showed you" — so this door
-        checks the owner itself. No id → the caller's active conversation."""
+        A marker written on a colleague's conversation would change THAT
+        person's "last thing I showed you" — so this door checks the owner
+        itself, and says no in plain words. No id → the caller's active
+        conversation."""
         if not session_id:
             return self.get_or_create_session()
         try:
             session = self.browse(int(session_id)).exists()
         except (TypeError, ValueError):
             session = self.browse()
-        if not session or session.user_id != self.env.user:
+        if not session or not session._is_owner():
             raise AccessError(_('That conversation belongs to somebody else.'))
         return session
 
@@ -493,14 +560,8 @@ class PayrollAIConversation(models.Model):
 
     @api.model
     def rpc_get_history(self, session_id=None):
-        """RPC endpoint to get chat history."""
-        if session_id:
-            session = self.browse(session_id).exists()
-        else:
-            session = self.get_or_create_session()
-
-        if not session:
-            return {'session_id': None, 'messages': []}
+        """RPC endpoint to get chat history (the caller's own, always)."""
+        session = self._session_or_own(session_id)
 
         return {
             'session_id': session.id,
@@ -509,11 +570,14 @@ class PayrollAIConversation(models.Model):
 
     @api.model
     def rpc_clear_history(self, session_id=None):
-        """RPC endpoint to clear chat history."""
-        if session_id:
-            session = self.browse(session_id).exists()
-            if session:
-                session.action_clear()
+        """RPC endpoint to clear chat history (the caller's own, never
+        somebody else's: a foreign id clears nothing)."""
+        try:
+            session = self.browse(int(session_id)).exists() if session_id else self.browse()
+        except (TypeError, ValueError):
+            session = self.browse()
+        if session and session._is_owner():
+            session.action_clear()
         return True
 
     # ------------------------------------------------------------------
@@ -546,7 +610,10 @@ class PayrollAIConversation(models.Model):
         the consent card instead of the recorder.
         """
         Consent = self.env['payroll.ai.consent']
-        enabled = flag_on(self.env, VOICE_FLAG)
+        # PAYAIPRIVACY — no PayAI role, no microphone (see the engine).
+        role = self.env.su or self.env.user.has_group(
+            'pb_payroll_ai_insights.group_payai_user')
+        enabled = bool(role) and flag_on(self.env, VOICE_FLAG)
         state = Consent.voice_state()
         ready = self._speech_provider() is not None if enabled else False
         available = bool(enabled and ready)
@@ -620,6 +687,9 @@ class PayrollAIConversation(models.Model):
         only the types in VOICE_FILES are accepted, and the file name the
         service sees comes from that table, never from the caller.
         """
+        # PAYAIPRIVACY — a recording goes to the company's speech service on
+        # the company's account: only for a person who holds the PayAI role.
+        self.env['payroll.ai.engine']._check_payai_role()
         Consent = self.env['payroll.ai.consent']
         if not flag_on(self.env, VOICE_FLAG):
             return {'error': _('Voice input is switched off for this database.')}
@@ -721,6 +791,14 @@ class PayrollAIMessage(models.Model):
         string='PayAI card',
         help='JSON card for a PayAI command answer (open, show, refuse, ask).',
     )
+
+    def write(self, vals):
+        # PAYAIPRIVACY — a row stays in the chat it was said in. Moving one
+        # would plant a made-up answer in somebody else's conversation.
+        if 'conversation_id' in vals and not self.env.su and any(
+                msg.conversation_id.id != vals['conversation_id'] for msg in self):
+            raise AccessError(_('A message cannot be moved to another conversation.'))
+        return super().write(vals)
 
     def _card_dict(self):
         self.ensure_one()
