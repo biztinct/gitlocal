@@ -265,21 +265,57 @@ class TestRosterPacks(TimePackCase, TransactionCase):
             leave.with_context(**{ENGINE_APPLY: True}).action_approve()
         self.assertEqual((leave.state, leave.number_of_days), ('validate', 5))
         self.assertTrue(leave.employee_id.work_contact_id)
-        messages = leave.message_ids.ids
-        answer = self.confirm(pack, dict(rows=[dict(name='Midweek break', date=str(day), kind='public')]))
-        self.assertIn('leave', [t['code'] for t in self.review(answer)['confirmations']])
-        # Observe delivery only. The calendar, leave recount, balance checks and
-        # notification policy all run unmodified.
-        with patch.object(type(self.env['mail.thread']), 'message_notify') as notify:
+        # Approval normally finishes in an earlier request. Its status tracking
+        # runs at cursor flush, otherwise the holiday savepoint can trigger it.
+        before_flush = leave.message_ids
+        self.env.cr.flush()
+        for approval in leave.message_ids - before_flush:
+            self.assertEqual(approval.subtype_id, self.env.ref('hr_holidays.mt_leave'))
+            self.assertIn('state', approval.tracking_value_ids.field_id.mapped('name'))
+
+        # Exercise follower delivery too, with a separate manager using the inbox.
+        manager = self.env['res.users'].with_context(no_reset_password=True).create(dict(
+            name='Leave manager', login='leave-manager@example.invalid', notification_type='inbox',
+            company_id=self.company.id, company_ids=[Command.set(self.company.ids)]))
+        person.leave_manager_id = manager
+        followers = person.work_contact_id | manager.partner_id
+        leave.message_subscribe(partner_ids=followers.ids)
+        self.env.cr.flush()
+        self.assertEqual(manager.notification_type, 'inbox')
+        self.assertFalse(followers - leave.message_partner_ids)
+        messages = leave.message_ids
+
+        def observe(model, method):
+            cls = type(self.env[model])
+            return patch.object(cls, method, autospec=True, side_effect=getattr(cls, method))
+
+        def check_recount(days, previous):
+            self.env.cr.flush()
+            self.assertEqual((leave.state, leave.number_of_days), ('validate', days))
+            notify.assert_not_called()
+            mail.assert_not_called()
+            notification.assert_not_called()
+            seen = set()
+            for note in leave.message_ids - previous:
+                self.assertEqual(note.subtype_id, self.env.ref('mail.mt_note'))
+                self.assertFalse(note.partner_ids or note.notification_ids)
+                key = (note.body, tuple(sorted(note.tracking_value_ids.field_id.ids)))
+                self.assertNotIn(key, seen, 'Duplicate leave entry for one recount')
+                seen.add(key)
+            return leave.message_ids
+
+        # Observe creation, including mail that is sent and immediately deleted.
+        with observe('mail.thread', 'message_notify') as notify, \
+                observe('mail.mail', 'create') as mail, observe('mail.notification', 'create') as notification:
+            answer = self.confirm(pack, dict(rows=[dict(name='Midweek break', date=str(day), kind='public')]))
+            ticks = {t['code']: t['message'] for t in self.review(answer)['confirmations']}
+            self.assertIn('One person has leave booked', ticks['leave'])
+            self.assertIn('No message will be sent', ticks['leave'])
             saved = self.change(answer)
             self.assertTrue(saved['can_undo'], saved)
-            self.assertEqual((leave.state, leave.number_of_days), ('validate', 4))
-            self.assertEqual(leave.message_ids.ids, messages)
-            notify.assert_not_called()
+            after_save = check_recount(4, messages)
             self.assertEqual(self.change(answer, 'undo')['kind'], 'draft')
-            self.assertEqual((leave.state, leave.number_of_days), ('validate', 5))
-            self.assertEqual(leave.message_ids.ids, messages)
-            notify.assert_not_called()
+            after_undo = check_recount(5, after_save)
 
             # Reproduce a historical reduction after approval, as in the
             # Time Off holiday-blocker tests. Four days would still exceed two.
@@ -289,10 +325,8 @@ class TestRosterPacks(TimePackCase, TransactionCase):
             failed = self.change(answer)
             self.assertTrue(failed['save_failed'], failed)
             self.assertRegex(failed['issue'], 'balance|allocation|refuse booked leave')
-            self.assertEqual((leave.state, leave.number_of_days), ('validate', 5))
-            self.assertEqual(leave.message_ids.ids, messages)
+            self.assertEqual(check_recount(5, after_undo), after_undo)
             self.assertEqual(pack.hidden(self.company, answer.value), [False])
-            notify.assert_not_called()
 
     def test_personal_answers_and_files_never_reach_the_reader(self):
         self.week()
