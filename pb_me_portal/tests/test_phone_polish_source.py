@@ -1,5 +1,7 @@
 """Source checks for phone pay privacy and employee page titles."""
 from pathlib import Path
+from unittest.mock import MagicMock, patch
+
 from lxml import etree
 import polib
 
@@ -113,7 +115,7 @@ class TestPhonePolishSource(BaseCase):
                 self.assertIn(("model_terms:ir.ui.view,arch_db:pb_me_portal." + template, ""), entry.occurrences)
                 self.assertNotEqual(entry.msgstr, term)
             for po, path, terms in (
-                (portal, "pb_me_portal/controllers/portal.py", ("Done", "Gross")),
+                (portal, "pb_me_portal/controllers/portal.py", ("Done", "Cancelled", "Gross")),
                 (workforce, "pb_ess_workforce/models/ess_workforce.py",
                  ("Draft", "Waiting for approval", "Approved", "Refused", "Status unavailable")),
                 (ask, "pb_ask_hr/controllers/portal.py",
@@ -125,6 +127,36 @@ class TestPhonePolishSource(BaseCase):
                     self.assertIn("odoo-python", entry.comment)
                     self.assertIn(("code:addons/" + path, "0"), entry.occurrences)
                     self.assertTrue(entry.msgstr and entry.msgstr != term)
+
+    def test_payslip_badges_keep_the_key_and_show_the_page_language(self):
+        from ..controllers import portal
+
+        tree = etree.parse(str(ROOT / "pb_me_portal/views/portal_templates.xml"))
+        badge, = tree.xpath("//template[@id='portal_my_payslips']//span[contains(@t-attf-class, 'pbme-badge')]")
+        self.assertIn("c['state']", badge.get("t-attf-class"))
+        self.assertEqual(badge.find("t").get("t-esc"), "c['state_label']")
+
+        styles = (ROOT / "pb_me_portal/static/src/scss/me_portal.scss").read_text()
+        self.assertRegex(styles, r"\.pbme-pay-top \.pbme-badge\s*\{[^}]*text-transform:\s*none")
+
+        slips = MagicMock()
+        slips.ids = [1, 2]
+        slips.__iter__.return_value = [MagicMock(id=i, state=key, date_to=False)
+                                       for i, key in enumerate(portal._PAYSLIP_STATES, 1)]
+        controller = MagicMock()
+        controller._prepare_my_payslips_values.side_effect = lambda *args: {
+            'pager': {}, 'payslips': lambda offset: slips,
+        }
+        with patch.object(portal, 'request', MagicMock()) as request, \
+                patch.object(portal, 'portal_pager', return_value={'offset': 0}):
+            for lang, done, cancelled in (('vi_VN', 'Đã xong', 'Đã hủy'),
+                                          ('id_ID', 'Selesai', 'Dibatalkan')):
+                po = polib.pofile(str(ROOT / 'pb_me_portal/i18n' / (lang + '.po')))
+                request.env._.side_effect = lambda source: po.find(source).msgstr
+                portal.PbMePortal.portal_my_payslips(controller)
+                cards = request.render.call_args.args[1]['cards']
+                self.assertEqual({c['state']: c['state_label'] for c in cards},
+                                 {'done': done, 'cancel': cancelled})
 
     def test_work_tables_have_a_named_scroll_region_and_a_hint(self):
         tree = etree.parse(str(ROOT / "pb_ess_workforce/views/portal_templates.xml"))

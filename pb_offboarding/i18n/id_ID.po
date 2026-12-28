@@ -410,3 +410,8 @@ msgstr "milikmu"
 #: model:pb.notice.policy,name:pb_offboarding.notice_policy_default
 msgid "Everywhere else"
 msgstr "Wilayah lainnya"
+
+#. module: pb_offboarding
+#: model_terms:ir.ui.view,arch_db:pb_offboarding.portal_my_resignation
+msgid "Not yet"
+msgstr "Belum"
