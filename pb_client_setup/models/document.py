@@ -128,7 +128,7 @@ class Document(models.Model):
                     and not adapter.private_current):
                 # Read with the same scoped plan and scheme binding as the client page.
                 _current, same = answer._answer_pack().client_match(plan.company_id, decision)
-                if same is False:
+                if not same:
                     kind = 'draft'
             if kind in ('updated', 'pending'):
                 kind = 'set'

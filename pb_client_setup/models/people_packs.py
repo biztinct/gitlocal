@@ -317,6 +317,24 @@ class JobLevels(PeopleTable):
             info['before_lines'] = self.before_lines(info['before'], self.hidden(company, payload))
         return info
 
+    def undo_issue(self, company, snapshot):
+        # Only jobs added by this answer would be archived. Include earlier
+        # applications and contracts, even if they are no longer active.
+        created = [now['id'] for old, now in zip(snapshot.get('hidden') or [], snapshot.get('saved_hidden') or [])
+                   if not old['id'] and now['id']]
+        if not created:
+            return False
+        domain = [('job_id', 'in', created), ('job_id.company_id', '=', company.id)]
+        for model in ('hr.applicant', 'hr.contract'):
+            if model not in self.env:
+                continue
+            job = self.env[model].sudo().with_context(active_test=False).search(domain, limit=1).job_id
+            if job:
+                if model == 'hr.applicant':
+                    return _('You cannot undo this change because someone has applied for %(job)s.', job=job.name)
+                return _('You cannot undo this change because a contract uses %(job)s.', job=job.name)
+        return False
+
     def _restore(self, service, old, now):
         levels = set()
         for prior, current in zip(old, now):

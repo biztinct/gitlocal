@@ -359,18 +359,15 @@ class Pack(SettingAdapter):
         if (self.model not in self.env or not decision.reviewed or self.private_current
                 or decision.answer_id.plan_id.company_id != company or decision.answer_id.question_id != self.question
                 or decision.revision != decision.answer_id.revision or not self.recorded_match(decision)):
-            return None, None
+            return None, False
         try:
             current = self.current(company, decision.reviewed)
-            if current is None and not self.can_open(company):
-                return None, None
-            return current, self.match_equal(current, decision.reviewed)
-        except AccessError:
-            return None, None
-        except UserError:
-            # A departed employee invalidates an assignment. Never pass their
-            # identity or an administrator-only exception to the client.
-            return None, False if self.name in ('week_people', 'late_groups') else None
+            # Only a completed, positive comparison can keep a recorded match.
+            return current, self.match_equal(current, decision.reviewed) is True
+        except (UserError, LookupError, ValueError, StopIteration):
+            # A record may have gone away, become inaccessible or changed name.
+            # Keep details of the failed lookup off the client page.
+            return None, False
 
     def comparison_value(self, stored):
         # Convert old workbook cells and choices only. A structured revision

@@ -327,7 +327,8 @@ class CompanyDetails(OptionalValues):
                     and profile._may_edit()):
                 action = self.env.ref(self.action, raise_if_not_found=False)
                 if action:
-                    form['logo_settings'] = dict(href='/odoo/action-%s' % action.id, label=_('Open in settings'))
+                    path = action.sudo().path or 'action-%s' % action.id
+                    form['logo_settings'] = dict(href='/bizapp/' + path, label=_('Open in settings'))
         if self.key != 'CO-02':
             return form
         # Change country in place. A slow draft save must not replace the

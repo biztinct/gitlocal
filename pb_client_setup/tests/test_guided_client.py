@@ -509,6 +509,13 @@ class TestGuidedClient(HttpCase):
         studio.save_shift(dict(row, break_minutes=45), shift)
         self._check_reopened_match()
 
+    def test_client_reopens_archived_shift(self):
+        studio, shift, week = self.time_week()
+        row = dict(name='Morning', start='08:00', end='16:00', break_minutes=30)
+        self._record_client_match('wf_01', dict(rows=[row]))
+        self.env['hr.shift.template'].browse(shift).active = False
+        self._check_reopened_match()
+
     def test_client_rechecks_roster_rows(self):
         studio, shift, week = self.time_week()
         self._record_client_match('wf_02', dict(rows=[dict(name='Week', weeks=[[shift] * 7])]))
@@ -559,6 +566,11 @@ class TestGuidedClient(HttpCase):
         value = dict(pb_review_change_pct=15)
         service.pb_save_section(pack.ref, value, in_place=True)
         self._record_client_match('py_12', value)
+        # A private read returns no values to the client even when it succeeds.
+        # Losing the setting itself must also clear the recorded match.
+        with patch.object(type(pack), 'current', return_value=None):
+            self._check_reopened_match()
+        self.assertEqual(self.reopen()['status'], 'Saved in settings')
         service.pb_save_section(pack.ref, dict(pb_review_change_pct=20), in_place=True)
         self._check_reopened_match()
         self.assertFalse(self.reopen()['before_lines'])
@@ -613,6 +625,27 @@ class TestGuidedClient(HttpCase):
         self.assertEqual(result['value'], expected)
         self.assertTrue(self.change('pack_confirm')['confirmed'])
         self.assertEqual(self.reopen()['value'], expected)
+
+    def test_client_reopens_renamed_cost_centre(self):
+        if 'pb.org.structure' not in self.env:
+            self.skipTest('Job structure is optional.')
+        company = self.plan.company_id
+        centre = self.env['pb.cost.centre'].create(dict(name='Packing costs', code='PACK', company_id=company.id))
+        team = self.env['hr.department'].create(dict(name='Packing', company_id=company.id,
+                                                     pb_cost_centre_id=centre.id))
+        self._record_client_match('pe_04', dict(rows=[dict(code=centre.code, name=centre.name, team=team.id)]))
+        centre.name = 'Warehouse costs'
+        self._check_reopened_match()
+
+    def test_client_reopens_archived_job(self):
+        if 'pb.org.structure' not in self.env:
+            self.skipTest('Job structure is optional.')
+        company = self.plan.company_id
+        level = self.env['pb.job.level'].create(dict(name='Starter level', company_id=company.id))
+        job = self.env['hr.job'].create(dict(name='Workshop helper', pb_level_id=level.id, company_id=company.id))
+        self._record_client_match('pe_03', dict(rows=[dict(job=job.name, level=level.name)]))
+        job.active = False
+        self._check_reopened_match()
 
     def test_client_rechecks_job_levels(self):
         if 'pb.org.structure' not in self.env:

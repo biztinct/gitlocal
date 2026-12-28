@@ -374,7 +374,7 @@ class SetupAnswers(models.Model):
                     expected = pack.review_payload(company, payload) if isinstance(pack, OptionalValues) else payload
                     same = pack.equal(before, expected)
                     matches = same and not pack.blocked(company, payload)
-                stale_match = recorded and same is False
+                stale_match = recorded and not same
                 saved = decision.decision == 'updated' and not stale_match
                 if stale_match:
                     snapshot = {}
@@ -416,8 +416,8 @@ class SetupAnswers(models.Model):
                 # An archived choice or elapsed start date need not change the setting.
                 bound = answer._answer_pack()
                 _current, same = bound.client_match(company, decision)
-                result.update(status=self.env._('Sent for review') if same is False else self.env._('Saved in settings'),
-                              saved=same is not False, confirmed=True, before_lines=[], after_lines=result['lines'])
+                result.update(status=self.env._('Saved in settings') if same else self.env._('Sent for review'),
+                              saved=same, confirmed=True, before_lines=[], after_lines=result['lines'])
             elif decision and pack.name == 'overtime_rules':
                 # A moved finish can make a once valid clock range impossible.
                 result.update(status=self.env._('Changed since this answer'), saved=True,

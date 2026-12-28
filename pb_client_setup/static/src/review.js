@@ -15,16 +15,15 @@ export class SetupReview extends Component {
         this.title = useService("title");
         onMounted(() => queueMicrotask(() => this.title.setParts({ action: _t("Settings from the set-up") })));
         this.state = useState({ data: null, checked: [], count: 40, todos: 40, busy: false, error: "", selected: null, edit: null, asIs: false, returnReason: "", acknowledged: [], shared: {}, people: {}, matches: {}, queries: {}, checkError: "", errorArea: "", example: {}, result: "", employees: [], search: "", searched: false });
+        this.pageBar = useRef("pageBar");
         const result = useRef("resultStatus");
         useEffect(() => {
             if (!this.state.focusResult || !result.el) return;
-            result.el.focus({preventScroll: true});
-            result.el.scrollIntoView({block: "center"});
+            this.focusInReview(result.el);
             this.state.focusResult = false;
         }, () => [this.state.focusResult]);
-        const bar = useRef("pageBar");
         useEffect(() => {
-            const header = bar.el;
+            const header = this.pageBar.el;
             const measure = () => header.parentElement.style.setProperty("--cs-answer-top",
                 getComputedStyle(header).position === "sticky" ? header.getBoundingClientRect().height + "px" : "0px");
             const observer = new ResizeObserver(measure);
@@ -38,10 +37,28 @@ export class SetupReview extends Component {
         useEffect(() => {
             if (this.state.checkError) {
                 const target = {example: this.exampleError, search: this.searchError, action: this.actionError}[this.state.errorArea];
-                target?.el?.focus();
+                this.focusInReview(target?.el);
             }
         }, () => [this.state.checkError, this.state.errorArea]);
         onWillStart(() => this.load());
+    }
+
+    // Keep the app shell still. Reveal only the part hidden by the sticky
+    // header or the bottom of the review, with room for the focus outline.
+    focusInReview(target) {
+        const review = this.pageBar.el?.parentElement;
+        if (!target || !review?.contains(target)) return;
+        target.focus({preventScroll: true});
+        const headerHeight = parseFloat(getComputedStyle(review).getPropertyValue("--cs-answer-top")) || 0;
+        const start = review.getBoundingClientRect().top + review.clientTop;
+        const top = start + headerHeight + 8;
+        const bottom = start + review.clientHeight - 8;
+        const rect = target.getBoundingClientRect();
+        if (rect.top < top || rect.height > bottom - top) {
+            review.scrollTop += rect.top - top;
+        } else if (rect.bottom > bottom) {
+            review.scrollTop += rect.bottom - bottom;
+        }
     }
 
     icon = gsIcon;
@@ -297,9 +314,7 @@ export class SetupReview extends Component {
         this.state.count = Math.max(this.state.count, this.settings.indexOf(target) + 1);
         await this.checkDraft(target);
         requestAnimationFrame(() => {
-            const section = document.querySelector(".cs-review .cs-draft-check");
-            section?.scrollIntoView({block: "center"});
-            section?.querySelector("button")?.focus({preventScroll: true});
+            this.focusInReview(this.pageBar.el?.parentElement?.querySelector(".cs-draft-check button"));
         });
     }
     // Only the engine's single-person tick may travel. Bind it to the

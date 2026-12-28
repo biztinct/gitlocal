@@ -251,8 +251,8 @@ class TestCompanyPacks(TransactionCase):
         form = pack.client_form()
         self.assertIn('There is no logo yet.', form['no_logo'])
         self.assertIn('Settings › Your company', form['no_logo'])
-        self.assertEqual(form['logo_settings']['href'], '/odoo/action-%s' % self.env.ref(
-            'pb_settings.action_pb_company_profile').id)
+        action = self.env.ref('pb_settings.action_pb_company_profile')
+        self.assertEqual(form['logo_settings']['href'], '/bizapp/' + (action.path or 'action-%s' % action.id))
         self.assertEqual(pack.link()['action'], 'pb_settings.action_pb_company_profile')
         answer = self.confirm(pack, dict(logo_use='none'))
         self.assertTrue(self.row(answer)['matched_at_review'])
@@ -558,6 +558,45 @@ class TestCompanyPacks(TransactionCase):
         self.change(answer, 'undo')
         self.assertFalse(job.pb_level_id)
         self.assertEqual(job.no_of_recruitment, 3)
+
+    def _new_job_for_undo(self):
+        pack = self.pack('pe_03')
+        value = dict(rows=[dict(job='Workshop planner', level='Workshop grade')])
+        answer = self.confirm(pack, value)
+        self.assertTrue(self.change(answer)['can_undo'])
+        return answer, self.env['hr.job'].browse(pack.target_ids(self.company, value)).ensure_one()
+
+    def _check_job_undo_refused(self, answer, job, reason):
+        level = job.pb_level_id
+        row = self.row(answer)
+        self.assertFalse(row['can_undo'])
+        self.assertIn(reason, row['undo_blocked'])
+        with self.assertRaisesRegex(UserError, reason):
+            self.change(answer, 'undo')
+        self.assertTrue(job.active and level.active)
+        self.assertEqual(job.pb_level_id, level)
+
+    def test_new_job_undo_protects_applications(self):
+        answer, job = self._new_job_for_undo()
+        applicant = self.env['hr.applicant'].with_company(self.company).with_context(tracking_disable=True).create(
+            dict(partner_name='Sample applicant', email_from='applicant@example.invalid',
+                 company_id=self.company.id, job_id=job.id))
+        self._check_job_undo_refused(answer, job, 'someone has applied for Workshop planner')
+        self.assertTrue(applicant.active)
+        applicant.active = False
+        self._check_job_undo_refused(answer, job, 'someone has applied for Workshop planner')
+
+    def test_new_job_undo_protects_contracts_without_a_job_holder(self):
+        answer, job = self._new_job_for_undo()
+        employee = self.env['hr.employee'].with_company(self.company).create(dict(
+            name='Sample worker', company_id=self.company.id, resource_calendar_id=self.company.resource_calendar_id.id))
+        contract = self.env['hr.contract'].with_company(self.company).create(dict(
+            name='Sample contract', employee_id=employee.id, company_id=self.company.id,
+            wage=10000, state='draft', date_start='2026-01-01'))
+        contract.job_id = job
+        self.assertNotEqual(employee.job_id, job)
+        self._check_job_undo_refused(answer, job, 'a contract uses Workshop planner')
+        self.assertEqual(contract.job_id, job)
 
     def test_new_job_stays_closed_and_reuses_its_level(self):
         pack = self.pack('pe_03')

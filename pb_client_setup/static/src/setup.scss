@@ -454,7 +454,7 @@
     .cs-pack-part > .cs-link { flex: none; white-space: nowrap; }
     .cs-pack-lines > div { display: grid; gap: 4px; padding: 9px 0; border-bottom: 1px solid var(--pbgs-line); }
     .cs-pack-lines dt { font-weight: 650; }
-    .cs-pack-lines dt, .cs-pack-lines dd, .cs-pack-part p { min-width: 0; overflow-x: auto; }
+    .cs-pack-lines dt, .cs-pack-lines dd, .cs-pack-part p { min-width: 0; overflow-wrap: anywhere; }
     .cs-pack-lines dd { white-space: pre-line; }
     .cs-pack-status { display: inline-block; color: var(--pbgs-p); background: var(--pbgs-p-soft); border-radius: 10px; padding: 8px 12px; }
     .cs-pack-flow { display: grid; grid-template-columns: repeat(auto-fit, minmax(unquote("min(170px, 100%)"), 1fr)); gap: 8px; padding: 0; margin: 0; list-style: none; counter-reset: cs-pack-flow; }

@@ -521,10 +521,20 @@ test("saving and undoing focus the result even when the row moves", async () => 
         {kind: "updated", can_undo: true} : {undone: "This change was undone.", issue: "This change was undone."})]));
     const ui = await openReview([draft()]);
     await check();
+    const panel = getFixture().querySelector(".cs-review");
+    panel.style.height = "260px";
+    panel.style.overflowY = "auto";
+    const outer = panel.parentElement;
     for (const action of ["apply", "undo"]) {
+        panel.scrollTop = 0;
+        const outside = [outer.scrollTop, window.scrollY];
         await ui.load(action, 1);
         await animationFrame();
         expect(".cs-review-result").toBeFocused();
+        expect([outer.scrollTop, window.scrollY]).toEqual(outside);
+        const result = panel.querySelector(".cs-review-result").getBoundingClientRect();
+        expect(result.top >= panel.querySelector(".pbgs-top").getBoundingClientRect().bottom).toBe(true);
+        expect(result.bottom <= panel.getBoundingClientRect().bottom).toBe(true);
     }
     expect(".cs-review-result .pbgs-hint").toHaveText("This change was undone.");
 });
@@ -957,6 +967,19 @@ test("a blocked access draft can go back for correction without a save or group 
     expect(action).toEqual(["send_back", 1, {reason: "Check the limit."}]);
 });
 
+test("long work emails wrap in the main answer card on a narrow phone", () => {
+    const page = document.createElement("div");
+    page.className = "pbim pbgs cs-answers";
+    page.style.width = "390px";
+    page.innerHTML = '<div class="cs-pack" style="width:328px"><dl class="cs-pack-lines"><div><dt>Work email</dt><dd></dd></div></dl></div>';
+    getFixture().append(page);
+    const value = page.querySelector("dd");
+    value.textContent = "a".repeat(60) + "@example.invalid";
+    expect(getComputedStyle(value).overflowWrap).toBe("anywhere");
+    expect(value.clientWidth > 0 && value.scrollWidth <= value.clientWidth).toBe(true);
+    expect(page.querySelector(".cs-pack").scrollWidth <= 328).toBe(true);
+});
+
 test("a missing logo has a note and no single-choice picker", () => {
     const target = document.createElement("div");
     const view = {steps: [{id: "logo_use", control: "one", choices: {none: "No logo"}}],
@@ -967,9 +990,9 @@ test("a missing logo has a note and no single-choice picker", () => {
     expect(target.querySelector("a")).toBe(null);
     expect(controls[0][1]()).toBe("none");
     const admin = document.createElement("div");
-    view.company_form.logo_settings = {href: "/odoo/action-123", label: "Open in settings"};
+    view.company_form.logo_settings = {href: "/bizapp/action-123", label: "Open in settings"};
     companyControl(admin, view, {}, () => {});
-    expect(admin.querySelector("a").getAttribute("href")).toBe("/odoo/action-123");
+    expect(admin.querySelector("a").getAttribute("href")).toBe("/bizapp/action-123");
     expect(admin.querySelector("a").textContent).toBe("Open in settings");
 });
 

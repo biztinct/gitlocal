@@ -93,7 +93,7 @@ class ApprovalPage(models.Model):
             decision = matches.get((answer.id, answer.revision))
             if decision and confirmed and not edit:
                 _current, same = pack.client_match(company, decision)
-                item['status'] = self.env._('Sent for review') if same is False else self.env._('Saved in settings')
+                item['status'] = self.env._('Saved in settings') if same else self.env._('Sent for review')
             value = pack.read_answer(source.value or {}) if source.value else pack.prefill(company)
             guided = source.guided_input or {}
             sent = bool(not guided.get('draft_words') and ((edit and guided.get('sent')) or (

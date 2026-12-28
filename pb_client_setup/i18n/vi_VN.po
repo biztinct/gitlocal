@@ -25921,3 +25921,15 @@ msgid ""
 msgstr ""
 "Chế độ lương này đang được sử dụng. Hãy nhờ bộ phận tiền lương đổi ngày "
 "trong mục Bảng lương."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/people_packs.py:0
+msgid "You cannot undo this change because someone has applied for %(job)s."
+msgstr "Bạn không thể hoàn tác thay đổi này vì đã có người ứng tuyển vào vị trí %(job)s."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/people_packs.py:0
+msgid "You cannot undo this change because a contract uses %(job)s."
+msgstr "Bạn không thể hoàn tác thay đổi này vì một hợp đồng có ghi vị trí %(job)s."

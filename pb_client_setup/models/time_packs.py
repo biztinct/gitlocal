@@ -628,8 +628,8 @@ class CompanyValues(Values, TimeChecks, Pack):
             question = self.question.with_user(SUPERUSER_ID).with_context(
                 allowed_company_ids=company.ids, active_test=True)
             reader = question._pack()
-            current, same = Pack.client_match(reader, company, decision)
-            return None, same if current is not None else None
+            _current, same = Pack.client_match(reader, company, decision)
+            return None, same
         return super().client_match(company, decision)
 
     def service(self, company):

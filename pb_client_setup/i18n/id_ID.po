@@ -26268,3 +26268,15 @@ msgid ""
 msgstr ""
 "Skema gaji ini sudah aktif. Minta tim penggajian Anda mengubah tanggal di "
 "Penggajian."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/people_packs.py:0
+msgid "You cannot undo this change because someone has applied for %(job)s."
+msgstr "Anda tidak dapat membatalkan perubahan ini karena sudah ada pelamar untuk posisi %(job)s."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/people_packs.py:0
+msgid "You cannot undo this change because a contract uses %(job)s."
+msgstr "Anda tidak dapat membatalkan perubahan ini karena ada kontrak yang mencantumkan posisi %(job)s."
