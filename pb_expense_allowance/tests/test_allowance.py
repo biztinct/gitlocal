@@ -169,6 +169,23 @@ class TestAllowance(base.ClaimsPayFixture):
         with self.assertRaisesRegex(ValidationError, '3 claims'):
             self.Allow._setup_undo(before, saved, baseline=baseline)
 
+    def test_setup_undo_uses_the_limit_at_submission(self):
+        row = dict(year=self.year, kind=self.meals.id, name=self.meals.name, amount=300,
+                   currency=self.company.currency_id.name)
+        self.limit(300)
+        baseline = self.Allow._setup_claims(row)
+        personal = self.limit(500, self.ann)
+        claim = self.facade().send(self.receipt(50)).sudo()
+        self.assertTrue(claim.submitted_limit_scope['%s/%s/%s' % (self.ann.id, self.meals.id, self.year)])
+        personal.active = False
+        self.assertFalse(self.Allow._setup_undo_issue(row, baseline))
+        claim.submitted_limit_scope = False
+        self.assertIn('cannot tell', self.Allow._setup_undo_issue(row, baseline))
+        baseline = self.Allow._setup_claims(row)
+        self.facade().send(self.receipt(60))
+        personal.active = True
+        self.assertIn('already uses', self.Allow._setup_undo_issue(row, baseline))
+
     def test_setup_only_counts_people_on_the_company_limit(self):
         row = dict(year=self.year, kind=self.meals.id, name=self.meals.name, amount=300,
                    currency=self.company.currency_id.name)

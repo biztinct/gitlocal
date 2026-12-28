@@ -983,6 +983,13 @@ class Shifts(WorkforcePack):
     def from_answer(self, value):
         return self.clean(self._rename_breaks(value))
 
+    def from_released(self, value):
+        # An omitted break meant zero on old imports. Blank still needs an answer.
+        normalized = self._rename_breaks(value)
+        for row in normalized.get('rows') or []:
+            row.setdefault('break_minutes', 0)
+        return self.clean(normalized)
+
     def _rename_breaks(self, value):
         _keys(value, self.fields)
         if isinstance(value.get('rows'), list):

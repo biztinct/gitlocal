@@ -114,6 +114,7 @@ class ClientAnswers(http.Controller):
             'laterDays': request.env._('%s days later'),
             'autoDay': request.env._('Use the shift times'),
             'attention': request.env._('Choose an answer again'),
+            'earlier': request.env._('Your earlier answer'),
             'restore': request.env._('Put it back'),
             'incomplete': request.env._('Finish this request before you submit: %s'),
             'showIt': request.env._('Show it'),
@@ -219,7 +220,10 @@ class ClientAnswers(http.Controller):
             return False
         question = row.question_id
         pack = row._answer_pack()
-        if pack:
+        earlier = row.released_current or row._released_words()
+        if earlier:
+            lines = [('', row._earlier_answer())]
+        elif pack:
             value = pack.read_answer(row.value or {})
             added = pack.added_bands(row.value or {}, value, (row.guided_input or {}).get('auto_bands'))
             complete = plan._pack_confirmed(row, pack) or not pack.validate(value)
@@ -227,9 +231,7 @@ class ClientAnswers(http.Controller):
                      else pack.client_partial_lines(value) if row.value else [])
         else:
             lines = [('', line) for line in (question._summary(row.value or {}) or '').splitlines() if line]
-        if row.released_current:
-            lines = [('', row._earlier_answer())]
-        if not row.released_current and pack and hasattr(pack, 'short_summary') and lines:
+        if not earlier and pack and hasattr(pack, 'short_summary') and lines:
             summary = pack.short_summary(value, parts=lines)
             lines = [('', summary)]
         if not lines and row.clarification and row.clarification_revision == row.revision:
@@ -392,14 +394,6 @@ class ClientAnswers(http.Controller):
             if answer.released_value and not table and not data['with_colleague']:
                 data['prior_text'] = '\n'.join(filter(None, (data['prior_text'], answer._earlier_answer())))
             if answer.released_current and not pack:
-                value = {}
-            if current.bank_key == 'PY-05' and value.get('choice') == 'split':
-                data['prior_text'] = '\n'.join(filter(None, (data['prior_text'], current._legacy_summary(value))))
-                value = {}
-            if current.bank_key in ('PY-16', 'PY-27', 'EX-01', 'EX-04') and any(
-                    set(row) - {c['key'] for c in current._columns()} for row in value.get('rows', [])):
-                # A new, shorter form must never prefill a different column from history.
-                data['prior_text'] = '\n'.join(filter(None, (data['prior_text'], current._legacy_summary(value))))
                 value = {}
             if pack and value:
                 editable = pack.read_answer(value)

@@ -1,5 +1,6 @@
 """Read answers from 19.0.10.0.1 without using today's editable headings."""
 import json
+import unicodedata
 from functools import lru_cache
 from pathlib import Path
 
@@ -15,6 +16,20 @@ def numbered(value):
     return isinstance(value, dict) and any(
         isinstance(row, dict) and any(str(k).isdecimal() for k in row)
         for row in value.get('rows') or [])
+
+
+def role_key(env, options, label):
+    """Match a translated role only if all matching names identify one key."""
+    def normal(name):
+        return unicodedata.normalize('NFC', name.strip().casefold()) if isinstance(name, str) else ''
+
+    wanted = normal(label)
+    if not wanted:
+        return None
+    roles = env['biz.approval.role'].sudo().search([('key', 'in', list(options))])
+    matches = {role.key for lang in {'en_US', *dict(env['res.lang'].get_installed())}
+               for role in roles.with_context(lang=lang) if normal(role.name) == wanted}
+    return next(iter(matches)) if len(matches) == 1 else None
 
 
 def earlier_text(bank, value, lang):
@@ -38,6 +53,8 @@ def earlier_text(bank, value, lang):
         cells = []
         if bank == 'WF-01':
             fields = data['shifts']
+            if 'break' not in row and 'break_minutes' not in row:
+                row = dict(row, **{'break': 0})
         elif bank == 'WF-07':
             fields = {'who': '', 'from': names['from'], 'to': names['to'], 'outcome': ''}
         elif 'kind' in row:

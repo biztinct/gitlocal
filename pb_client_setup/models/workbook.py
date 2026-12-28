@@ -297,6 +297,6 @@ class Excel(models.Model):
                 continue
             if not prior:
                 answers.create(dict(plan_id=plan.id, question_id=q.id, answered_by=self.env.uid,
-                                    state='answered', value=value, revision=1, sheet_revision=1))
+                                    state='answered', value=value, revision=1, format_revision=1, sheet_revision=1))
             result['matched'] += 1
         return result

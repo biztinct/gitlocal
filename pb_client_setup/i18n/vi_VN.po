@@ -26201,3 +26201,9 @@ msgstr "Các câu hỏi đã thay đổi sau khi cập nhật. Vui lòng kiểm 
 #: code:addons/pb_client_setup/models/money.py:0
 msgid "Leave out extra zeros after the decimal point. For example, write 12.5 or 12500."
 msgstr "Bỏ các số 0 thừa sau dấu thập phân. Ví dụ, nhập 12.5 hoặc 12500."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/controllers/answers.py:0
+msgid "Your earlier answer"
+msgstr "Câu trả lời trước đây của bạn"

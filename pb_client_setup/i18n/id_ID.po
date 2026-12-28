@@ -26541,3 +26541,9 @@ msgstr "Pertanyaan berubah setelah pembaruan. Silakan periksa dan tanda tangani 
 #: code:addons/pb_client_setup/models/money.py:0
 msgid "Leave out extra zeros after the decimal point. For example, write 12.5 or 12500."
 msgstr "Hapus nol yang berlebih setelah tanda desimal. Misalnya, tulis 12.5 atau 12500."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/controllers/answers.py:0
+msgid "Your earlier answer"
+msgstr "Jawaban Anda sebelumnya"

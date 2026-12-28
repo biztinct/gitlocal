@@ -100,6 +100,7 @@ class Proposal(models.Model):
     released_proposal = fields.Json(copy=False)
     released_target_id = fields.Many2one('pb.cs.question', ondelete='restrict', copy=False)
     released_history = fields.Boolean(copy=False)
+    format_revision = fields.Integer(copy=False)
     target_id = fields.Many2one('pb.cs.question', ondelete='restrict')
     guided_question_id = fields.Many2one('pb.cs.question', ondelete='restrict')
     guided_proposal = fields.Json()  # Valid partial inputs, for the guided form only.
@@ -506,6 +507,7 @@ class ReadService(models.Model):
         library = self.env['pb.cs.line']
         owner = person.id if person and person != self.main_contact_id else False
         previous = library.search([('plan_id', '=', self.id), ('subject', '!=', False),
+                                   ('released_history', '=', False),
                                    ('private_contact_id', '=', owner)])
         old = {r.subject: r for r in previous}
         # Wording and topic names may drift between provider calls. A previous
@@ -630,10 +632,10 @@ class ReadService(models.Model):
                         or prior.target_id.id != values['target_id'] or prior.action_kind != kind
                         or prior.guided_question_id.id != values['guided_question_id']
                         or (prior.guided_proposal or {}) != guided_proposal):
-                    prior.write(dict(values, revision=prior.revision + 1))
+                    prior.write(dict(values, revision=prior.revision + 1, format_revision=prior.revision + 1))
                 result |= prior
             else:
-                result |= library.create(dict(values, plan_id=self.id, subject=topic,
+                result |= library.create(dict(values, plan_id=self.id, subject=topic, format_revision=1,
                                               author_id=self.env.uid, private_contact_id=owner))
         return result
 
@@ -732,7 +734,8 @@ class ReadService(models.Model):
         if answer:
             answer.write(values)
         else:
-            answer = self.env['pb.cs.answer'].create(dict(values, plan_id=self.id, question_id=q.id))
+            answer = self.env['pb.cs.answer'].create(dict(values, plan_id=self.id, question_id=q.id,
+                                                          format_revision=values['revision']))
         entry.write({'accepted_id': answer.id, 'accepted_revision': answer.revision})
 
     @api.model

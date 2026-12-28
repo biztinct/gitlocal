@@ -185,7 +185,7 @@ class TestClaimPacks(ClaimCase, TransactionCase):
         root = Path(__file__).parents[1] / 'migrations'
         self.env['ir.config_parameter'].sudo().set_param('pb_client_setup.released_answers_10', False)
         # The loader runs every pre step before loading data, then post and end.
-        versions = ['19.0.11.0.0', '19.0.17.0.0', '19.0.17.1.5', '19.0.17.1.8', '19.0.17.1.9', '19.0.17.2.0']
+        versions = ['19.0.11.0.0', '19.0.17.0.0', '19.0.17.1.5', '19.0.17.1.8', '19.0.17.1.9', '19.0.17.3.0']
         for stage in ('pre', 'post', 'end'):
             for version in versions:
                 path = root / version / (stage + '-migrate.py')
@@ -413,19 +413,21 @@ class TestClaimPacks(ClaimCase, TransactionCase):
         value = dict(rows=[old, dict(old, rename=False, active=False), dict(old, rename=False)])
         answer = self.env['pb.cs.answer'].create(dict(plan_id=self.plan.id, question_id=pack.question.id,
             value=value, state='answered', revision=1))
-        self.assertEqual(self.client_view(answer)['status'], 'No change')
-        self.assertEqual(pack.from_answer(value), dict(rows=[]))
-        self.assertEqual(pack.read_answer(dict(rows=[old, dict(old, id=0, rename=False)])),
-                         dict(rows=[dict(name=old['name'])]))
-        for revision in (1, 2):
-            if revision == 2:
-                answer = self.confirm(pack, dict(rows=[dict(name='Example ferry')]))
-                self.assertTrue(self.change(answer)['can_undo'])
-            self.service._change_pack_answer(pack.question.id, answer.revision, 'pack_change', {})
-            edit = self.plan._pack_pending_edit(answer)
-            same = self.service._change_pack_answer(pack.question.id, answer.revision, 'pack_confirm',
-                dict(edit_id=edit.id, edit_revision=edit.revision))
-            self.assertEqual(same.revision, revision)
+        self.assertNotEqual(self.client_view(answer)['status'], 'No change')
+        self.assertEqual(pack.read_answer(value), {})
+        self.assertEqual(pack.from_answer(dict(rows=[])), dict(rows=[]))
+        for row in [old, dict(old, id=0, rename=False), *[
+                {'name': old['name'], field: old[field]} for field in ('id', 'rename', 'active', 'sequence')]]:
+            with self.assertRaises(UserError):
+                pack.from_answer(dict(rows=[dict(name='New cost'), row]))
+        answer = self.confirm(pack, dict(rows=[dict(name='Example ferry')]))
+        self.assertTrue(self.change(answer)['can_undo'])
+        revision = answer.revision
+        self.service._change_pack_answer(pack.question.id, revision, 'pack_change', {})
+        edit = self.plan._pack_pending_edit(answer)
+        same = self.service._change_pack_answer(pack.question.id, revision, 'pack_confirm',
+            dict(edit_id=edit.id, edit_revision=edit.revision))
+        self.assertEqual(same.revision, revision)
         self.assertTrue(self.row(answer, self.service)['can_undo'])
         self.assertEqual(item.name, 'Example train')
         self.assertTrue(item.active)

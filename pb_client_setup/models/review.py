@@ -342,6 +342,12 @@ class Review(models.Model):
         known = plan._known_values()
         for index, (row, answer, requirement, adapter) in enumerate(rows):
             if isinstance(adapter, Pack) and row['kind'] not in ('ask', 'rejected', 'manual'):
+                if answer.released_current or (answer.released_revision == answer.revision and
+                                               answer.released_value and requirement.decision == 'accepted'):
+                    row.update(read_only=True, blocked=self.env._('Earlier answer'), can_undo=False,
+                               needs_confirmation=False, summary=row['text'], after_lines=[('', row['text'])])
+                    continue
+                earlier = row['text'] if answer._released_words() else ''
                 self._pack_review(row, answer, requirement, adapter)
                 if row.get('holders_question') and row['holders_question'] not in questions.ids:
                     row.pop('holders_question')
@@ -374,6 +380,8 @@ class Review(models.Model):
                     requirement = self._record_match(answer, requirement, adapter, row['value'])
                     rows[index] = (row, answer, requirement, adapter)
                     self._pack_review(row, answer, requirement, adapter)
+                if earlier:
+                    row['summary'] = row['short_summary'] = row['text'] = earlier
             elif adapter and row['kind'] in ('draft', 'set'):
                 row['before'] = known.get(answer.question_id.bank_key) or ''
         return rows, skipped
@@ -668,8 +676,11 @@ class Review(models.Model):
                 status, sentence = 'set', self.env._('No change')
             elif requirement.decision == 'updated' and not payload and answer.file_ids:
                 sentence = ''  # The saved logo is the attachment itself.
-            elif answer.released_current and not requirement.reviewed and answer.released_value:
-                sentence = answer._earlier_answer()
+            elif answer.released_value and answer.released_revision == answer.revision and (
+                    answer.released_current or requirement.decision == 'accepted' or answer._released_words()):
+                sentence = answer._earlier_answer(requirement.reviewed) or answer._earlier_answer()
+                if requirement.reviewed and answer._released_words() and requirement.reviewed != answer.released_value:
+                    sentence = '\n'.join(dict.fromkeys(filter(None, (sentence, answer._earlier_answer()))))
             elif isinstance(adapter, SchemeCalendar) and requirement.decision == 'updated' and self.env.user.share:
                 # A client can see the scheme recorded on this scoped answer,
                 # without gaining payroll access or a settings link.
@@ -835,7 +846,7 @@ class Review(models.Model):
             source = sources.get(line.source, self.env._('Files'))
             proof = [ref.get('quote') for ref in line.evidence or []]
             notes = [source, line.statement, line.quote, *proof, q._legacy_summary(line.proposal or {})]
-            items.append(dict(id=q.id, name=q.name, link=False,
+            items.append(dict(id=q.id, history_key='line-%s' % line.id, name=q._released_title(), link=False,
                               reason=' · '.join(dict.fromkeys(filter(None, notes)))))
         _saved, history = self._unavailable_approval_answers(plan)
         for answer in history:
@@ -844,7 +855,7 @@ class Review(models.Model):
                 continue
             reason = self.env._('This kind of request is not switched on here.')
             details = [answer._explanation(), *answer.file_ids.mapped('name')]
-            items.append(dict(id=q.id, name=q.name, link=False,
+            items.append(dict(id=q.id, history_key='answer-%s' % answer.id, name=q.name, link=False,
                               reason=' · '.join(filter(None, [reason, *details]))))
         for answer in plan.env['pb.cs.answer'].search([
                 ('plan_id', '=', plan.id), '|', ('question_id.retired_into', '!=', False),
@@ -852,8 +863,12 @@ class Review(models.Model):
             question = answer.question_id
             if question.hidden_from_client and not self.env.user.has_group('base.group_system'):
                 continue
-            history = [answer._explanation(), *answer.file_ids.mapped('name')]
-            if any(history):
+            title = question._released_title() if answer.released_value else question.name
+            explanation = answer._explanation()
+            if answer.released_value and title != question.name:
+                explanation = explanation.removeprefix(title + '\n')
+            history = [explanation, *answer.file_ids.mapped('name')]
+            if answer.value or any(history):
                 reason = (self.env._('Now asked under %(question)s', question=question.retired_into.name)
                           if question.retired_into else self.env._('Earlier answer'))
                 if question.bank_key == 'WF-25':
@@ -861,20 +876,20 @@ class Review(models.Model):
                 link = False
                 if question.bank_key == 'EX-08':
                     reason += ' · ' + self.env._('See the approval questions for business trips, expense claims and trip cash advance settlements.')
-                if question.bank_key in ('EX-08', 'NS-09', 'NS-10') and self.env.user.has_group('base.group_system'):
+                if question.bank_key in ('EX-08', 'NS-09', 'NS-10') and not answer.released_value and self.env.user.has_group('base.group_system'):
                     destination = self._manual_link(question)
                     if self.env.ref(destination['action'], raise_if_not_found=False):
                         link = destination
-                items.append(dict(id=question.id, name=question.name, link=link,
-                                  reason=' · '.join(filter(None, [reason, *history]))))
+                items.append(dict(id=question.id, history_key='answer-%s' % answer.id,
+                                  name=title, link=link, reason=' · '.join(filter(None, [reason, *history]))))
         for answer in plan.env['pb.cs.answer'].search([
                 ('plan_id', '=', plan.id), ('state', '=', 'answered'),
                 ('question_id', 'in', questions.filtered(
                     lambda q: q.process_key or q.adapter_key in ('approval_holders', 'trip_cost_types')).ids)]):
             pack = answer.question_id._pack()
             if pack and pack.no_change(answer.value or {}):
-                items.append(dict(id=answer.question_id.id, name=answer.question_id.name,
-                                  link=False, kept_route=pack.name == 'approval_route', reason=self.env._('No change')))
+                items.append(dict(id=answer.question_id.id, history_key='kept-%s' % answer.id,
+                                  name=answer.question_id.name, link=False, kept_route=pack.name == 'approval_route', reason=self.env._('No change')))
         for question in questions.browse(list(later)):
             pack = adapter_for(self.env, question)
             link = pack.review_link(plan.company_id, None)

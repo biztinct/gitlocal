@@ -272,7 +272,25 @@ class PbExpenseAllowance(models.Model):
     @api.model
     def _setup_undo_issue(self, row, baseline=None):
         prior = baseline or {}
-        count = sum(prior.get(key) != state for key, state in self._setup_claims(row).items())
+        changed = [int(key) for key, state in self._setup_claims(row).items() if prior.get(key) != state]
+        count = 0
+        uncertain = False
+        for claim in self.env['pb.expense.claim'].sudo().browse(changed):
+            key = '%s/%s/%s' % (claim.employee_id.id, row['kind'], row['year'])
+            personal = (claim.submitted_limit_scope or {}).get(key)
+            if personal is None:
+                # Older submissions have no snapshot. A currently active personal
+                # rule last written strictly before submission proves coverage.
+                limit = self.limit_for(claim.employee_id, self.env['product.product'].browse(row['kind']), row['year'])
+                if limit.employee_id and limit.write_date and claim.submitted_on and limit.write_date < claim.submitted_on:
+                    continue
+                uncertain = True
+            if not personal:
+                count += 1
+        if uncertain:
+            if count == 1:
+                return _('One claim may have used this limit. We cannot tell which limit applied when it was sent. Enter a new limit instead.')
+            return _('%s claims may have used this limit. We cannot confirm which limit applied to every claim. Enter a new limit instead.', count)
         if count == 1:
             return _('One claim already uses this limit. Change the limit with a new answer instead.')
         if count:

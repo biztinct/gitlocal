@@ -103,7 +103,7 @@ class ApprovalPage(models.Model):
             # Never reinterpret an old limit in a new currency or silently
             # replace an unreadable earlier answer with keep.
             errors = pack.validate(value)
-            if answer.released_value:
+            if answer.released_value and not confirmed:
                 item['earlier'] = answer._earlier_answer()
             if errors and source.value and not words:
                 item['earlier'] = item.get('earlier') or pack.previous_text(source.value)

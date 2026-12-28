@@ -380,19 +380,17 @@ class TripCostTypes(ExpenseRows):
         return super()._ready() and {'active', 'name', 'sequence'}.issubset(self.env[self.model]._fields)
 
     def _additions(self, value):
-        # Only the named rows used in earlier guided forms can describe
-        # obsolete edits. Released spreadsheets used numbered cells instead.
+        # Earlier edit requests cannot be interpreted as additions or Keep.
         _keys(value, self.fields)
         rows = value.get('rows')
         if not isinstance(rows, list):
             raise UserError(_('Check the answer and try again.'))
         additions = []
         for row in rows:
-            _keys(row, ('id', 'name', 'sequence', 'active', 'rename'))
+            _keys(row, ('name',))
             if not isinstance(row.get('name'), str):
                 raise UserError(_('Check the answer and try again.'))
-            if not row.get('id') and not row.get('rename') and row.get('active', True):
-                additions.append(dict(name=row['name']))
+            additions.append(dict(name=row['name']))
         return dict(rows=additions)
 
     def no_change(self, payload):

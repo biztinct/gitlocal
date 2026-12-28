@@ -299,3 +299,15 @@ msgstr "Một đề nghị thanh toán đã dùng hạn mức này. Hãy gửi c
 #: code:addons/pb_expense_allowance/models/allowance.py:0
 msgid "%s claims already use this limit. Change the limit with a new answer instead."
 msgstr "Đã có %s đề nghị thanh toán dùng hạn mức này. Hãy gửi câu trả lời mới để đổi hạn mức."
+
+#. module: pb_expense_allowance
+#. odoo-python
+#: code:addons/pb_expense_allowance/models/allowance.py:0
+msgid "One claim may have used this limit. We cannot tell which limit applied when it was sent. Enter a new limit instead."
+msgstr "Một đề nghị thanh toán có thể đã dùng hạn mức này. Chúng tôi không biết chắc hạn mức nào áp dụng khi gửi. Hãy nhập hạn mức mới."
+
+#. module: pb_expense_allowance
+#. odoo-python
+#: code:addons/pb_expense_allowance/models/allowance.py:0
+msgid "%s claims may have used this limit. We cannot confirm which limit applied to every claim. Enter a new limit instead."
+msgstr "Có thể %s đề nghị thanh toán đã dùng hạn mức này. Chúng tôi không biết chắc hạn mức nào áp dụng cho từng đề nghị. Hãy nhập hạn mức mới."

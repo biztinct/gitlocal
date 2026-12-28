@@ -7,6 +7,7 @@ from odoo import SUPERUSER_ID, _, fields
 from odoo.exceptions import UserError
 from odoo.tools.misc import get_lang
 
+from ..released import role_key
 from . import approval_words
 from .approval_page import short_name
 from .money import money_digits, parse_money
@@ -393,11 +394,12 @@ class ApprovalRoute(Pack):
         result = dict(mode='steps', steps=steps)
         for row in value['rows']:
             _keys(row, ('kind', 'name', 'amount', 'currency'))
+            row = {key: cell.strip() if isinstance(cell, str) else cell for key, cell in row.items()}
             kind = row.get('kind')
             if kind == 'amount':
                 if (row.get('name') not in ('', None) or len(steps) < 2 or 'limit' in result
-                        or not row.get('currency')
-                        or row['currency'] != money_unit(self.env, self.env.company, self.question.process_key)):
+                        or not isinstance(row.get('currency'), str) or not row['currency']
+                        or row['currency'].upper() != money_unit(self.env, self.env.company, self.question.process_key)):
                     raise UserError(_('Check the answer and try again.'))
                 result['limit'] = dict(fact='amount', value=row.get('amount'), step=steps.pop())
                 continue
@@ -408,10 +410,9 @@ class ApprovalRoute(Pack):
             if kind == 'person':
                 step['person'] = row.get('name')
             if kind == 'role':
-                matches = [k for k, r in self._roles(self.env.company, with_holders=False).items() if r['label'] == row.get('name')]
-                if len(matches) != 1:
+                step['role'] = role_key(self.env, self._roles(self.env.company, with_holders=False), row.get('name'))
+                if not step['role']:
                     raise UserError(_('Which responsibility should check this request?'))
-                step['role'] = matches[0]
             steps.append(step)
         return self.clean(result)
 

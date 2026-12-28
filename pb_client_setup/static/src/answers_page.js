@@ -1879,7 +1879,7 @@ export function timeControl(target, step, initial, labels, markControl) {
                 const copyButton = button(labels.copy, () => copy(line));
                 fields.set(line, {card, body, choice, error, copy: copyButton, report});
                 if (line.error) cell.append(element("p", line.error, "cs-route-error"));
-                if (line.earlier) cell.append(element("p", line.earlier));
+                if (line.earlier) cell.append(element("strong", labels.earlier), element("p", line.earlier));
                 cell.append(picker(choice), body, error, copyButton, report);
                 if (line.options.currency_warning) cell.append(element("small", line.options.currency_warning));
                 card.addEventListener("reveal", () => {

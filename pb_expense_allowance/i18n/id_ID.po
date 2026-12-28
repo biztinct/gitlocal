@@ -299,3 +299,15 @@ msgstr "Satu klaim sudah menggunakan batas ini. Kirim jawaban baru untuk menguba
 #: code:addons/pb_expense_allowance/models/allowance.py:0
 msgid "%s claims already use this limit. Change the limit with a new answer instead."
 msgstr "%s klaim sudah menggunakan batas ini. Kirim jawaban baru untuk mengubah batasnya."
+
+#. module: pb_expense_allowance
+#. odoo-python
+#: code:addons/pb_expense_allowance/models/allowance.py:0
+msgid "One claim may have used this limit. We cannot tell which limit applied when it was sent. Enter a new limit instead."
+msgstr "Satu klaim mungkin memakai batas ini. Kami tidak dapat memastikan batas yang berlaku saat klaim dikirim. Masukkan batas baru."
+
+#. module: pb_expense_allowance
+#. odoo-python
+#: code:addons/pb_expense_allowance/models/allowance.py:0
+msgid "%s claims may have used this limit. We cannot confirm which limit applied to every claim. Enter a new limit instead."
+msgstr "%s klaim mungkin memakai batas ini. Kami tidak dapat memastikan batas yang berlaku untuk setiap klaim. Masukkan batas baru."

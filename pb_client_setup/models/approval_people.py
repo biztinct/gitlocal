@@ -7,7 +7,7 @@ from odoo import _, fields
 from odoo.exceptions import UserError
 from odoo.tools.misc import format_date
 
-from ..released import numbered
+from ..released import numbered, role_key
 from .approval_page import short_name
 from .packs import Pack, _keys, _step, _text
 from .setting_adapters import Approval, approval_box, approval_name, approval_person, support_account
@@ -110,15 +110,12 @@ class ApprovalPeople(Pack):
         return {} if numbered(value) else super().read_answer(value)
 
     def from_answer(self, value):
-        if numbered(value):
-            # Old cover rows reversed the two people and had no reason.
-            # An old holder's backup must never become a permanent group member.
-            if self.name == 'approval_cover' or any(
-                    not isinstance(row, dict) or ',' in str(row.get('3', '')) for row in value['rows']):
-                raise UserError(_('Check the answer and try again.'))
-        return self.from_sheet(value)
+        if numbered(value) and self.name == 'approval_cover':
+            # The old sheet reversed the two people and had no reason.
+            raise UserError(_('Check the answer and try again.'))
+        return self.from_sheet(value, released=True)
 
-    def from_sheet(self, value):
+    def from_sheet(self, value, *, released=False):
         # The workbook uses numbered columns and translated labels. Never
         # treat a blank or unknown label as permission to use a wider scope.
         if self.no_change(value):
@@ -133,12 +130,19 @@ class ApprovalPeople(Pack):
                   else ('0', '1', '2', '3', '4', '5'))
             if any(not isinstance(v, str) for v in row.values()):
                 raise UserError(_('Check the answer and try again.'))
-            converted.append(self._sheet_row({k: v.strip() for k, v in row.items()}, options))
+            item = self._sheet_row({k: v.strip() for k, v in row.items()}, options)
+            if released and len(item.get('people', [])) > 1:
+                # A backup must never become a permanent group member.
+                raise UserError(_('Check the answer and try again.'))
+            converted.append(item)
         return self.clean(dict(rows=converted))
 
-    @staticmethod
-    def _by_label(options, label):
-        matches = [key for key, value in options.items() if value == label]
+    def _by_label(self, options, label, *, role=False):
+        if role:
+            match = role_key(self.env, options, label)
+            matches = [match] if match else []
+        else:
+            matches = [key for key, value in options.items() if value == label]
         if len(matches) != 1:
             raise UserError(_('Choose a responsibility and an area from the list.'))
         return matches[0]
@@ -250,7 +254,7 @@ class ApprovalHolders(ApprovalPeople):
     def _sheet_row(self, row, options):
         self.company_matches(row.get('0'))
         scope = self._by_label(options['scopes'], row['1']) if row.get('1') else ''
-        role = self._by_label({k: r['label'] for k, r in options['roles'].items()}, row.get('2'))
+        role = self._by_label(options['roles'], row.get('2'), role=True)
         people = [name.strip() for name in row.get('3', '').split(',')]
         if options['roles'][role]['pool']:
             return dict(role=role, scope=scope, people=people)
@@ -527,7 +531,7 @@ class ApprovalCover(ApprovalPeople):
 
     def _sheet_row(self, row, options):
         roles = 'all' if row.get('2') == options['all'] else [
-            self._by_label(options['roles'], label.strip()) for label in row.get('2', '').split(',')]
+            self._by_label(options['roles'], label.strip(), role=True) for label in row.get('2', '').split(',')]
         return dict(principal=row.get('0'), delegate=row.get('1'), roles=roles,
                     date_from=row.get('3'), date_to=row.get('4'), reason=row.get('5'))
 

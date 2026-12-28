@@ -38,7 +38,7 @@
             <summary t-esc="keptLabel"/>
             <ul><li t-foreach="keptRoutes" t-as="item" t-key="item.id" t-esc="item.name"/></ul>
           </details>
-          <div t-foreach="notices" t-as="item" t-key="item.id" class="pbgs-card pbgs-pad cs-controls">
+          <div t-foreach="notices" t-as="item" t-key="item.history_key || item.id" class="pbgs-card pbgs-pad cs-controls">
             <div><b t-esc="item.name"/><p t-esc="item.reason"/></div>
             <button t-if="item.link" class="cs-link" t-on-click="() => this.open(item)"><t t-esc="item.link.label"/> <t t-out="icon('arrow', 14)"/></button>
           </div>

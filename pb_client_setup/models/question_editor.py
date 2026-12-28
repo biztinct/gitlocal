@@ -1,7 +1,7 @@
 from odoo import models
 from odoo.exceptions import UserError
 
-from ..released import earlier_text
+from ..released import earlier_text, labels
 
 
 # Stored values are stable. Labels come from the same translation system as the questions.
@@ -74,7 +74,7 @@ class QuestionEditor(models.Model):
                 return {}
             if key not in {'other', *(item['key'] for item in self._choices())}:
                 raise bad
-            return {'choice': key, 'words': text(value.get('words', ''))}
+            return {'choice': key, 'words': text(value.get('words', '')) if key == 'other' else ''}
         if self.shape == 'words':
             words = text(value.get('words', ''))
             result = {'words': words} if words else {}
@@ -157,13 +157,14 @@ class QuestionEditor(models.Model):
             return pack.preview(value)
         return self._current_summary(value)
 
+    def _released_title(self):
+        catalogue = labels()
+        return catalogue.get(self.env.lang, catalogue['en_US'])['titles'].get(self.bank_key, self.name)
+
     def _legacy_summary(self, value):
         return earlier_text(self.bank_key, value, self.env.lang)
 
     def _current_summary(self, value):
-        if (self.retired_into or self.shape == 'path' or value.get('choice') == 'split'
-                or (value.get('choice') and value.get('words') and value['choice'] != 'advance')):
-            return self._legacy_summary(value)
         if self.shape == 'choice':
             choice = next((c['label'] for c in self._choices() if c['key'] == value.get('choice')), '')
             return value.get('words', '') if value.get('choice') == 'other' else choice
@@ -171,8 +172,6 @@ class QuestionEditor(models.Model):
             return value.get('statement') or value.get('words', '')
         columns = self._columns()
         rows = value.get('rows', [])
-        if any(set(row) - {col['key'] for col in columns} for row in rows):
-            return self._legacy_summary(value)
         return ' · '.join(', '.join(self.env._('%(label)s: %(value)s', label=col['label'], value=row[col['key']])
                                     for col in columns if row.get(col['key'])) for row in rows)
 

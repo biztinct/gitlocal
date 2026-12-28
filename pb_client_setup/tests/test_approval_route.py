@@ -245,13 +245,27 @@ class TestApprovalRoute(TransactionCase):
         self.assertNotIn('2,000,000', str(row['change_notes']))
         self.assertEqual(self.pack.preview(value), after[1])
 
+    def test_earlier_route_disappears_after_confirmation(self):
+        from ..models.released_upgrade import convert
+        answer = self.plan.env['pb.cs.answer'].create(dict(plan_id=self.plan.id, question_id=self.question.id,
+            value=dict(rows=[dict(kind='manager')]), revision=1, state='answered'))
+        convert(self.env, rescan=True)
+
+        def item():
+            return self.plan._approval_page(False, self.question, {self.question.id: answer})['routes'][0]
+
+        self.assertTrue(item()['earlier'])
+        self.service._save_answer(self.question.id, answer.revision, 'confirm', steps('manager'))
+        self.assertTrue(item()['confirmed'])
+        self.assertNotIn('earlier', item())
+
     def test_money_limit_keeps_typed_text_until_checked(self):
         for code in ('VND', 'IDR', 'SGD', 'USD'):
             currency = self.env.ref('base.' + code)
             currency.active = True
             self.company.currency_id = currency
             value = steps('manager', limit=dict(fact='amount', currency=code, value='500.000', step=dict(who='manager2')))
-            old = dict(rows=[dict(kind='manager'), dict(kind='manager2'), dict(kind='amount', amount='500.000', currency=code)])
+            old = dict(rows=[dict(kind='manager'), dict(kind='manager2'), dict(kind='amount', amount='500.000', currency=' ' + code.lower() + ' ')])
             for raw in (value, old):
                 if code in ('SGD', 'USD'):
                     with self.assertRaisesRegex(UserError, 'Type 1000'):
@@ -406,8 +420,13 @@ class TestApprovalRoute(TransactionCase):
         earlier = self.env['pb.cs.answer'].create(dict(plan_id=self.plan.id, question_id=hidden.id,
             value=dict(words='Earlier routing'), revision=1, state='answered'))
         retired = self.env['pb.cs.requirement'].create(dict(answer_id=earlier.id, revision=1, decision='rejected'))
+        other = catalogue.filtered(lambda q: q.id in state[3] and q != self.question
+                                   and q.adapter_key == 'approval_path')[:1]
+        self.assertTrue(other)
+        undecided = self.env['pb.cs.answer'].create(dict(plan_id=self.plan.id, question_id=other.id,
+            value=dict(rows=[dict(kind='manager')]), revision=1, state='answered'))
         state[3] = scope
-        state[4].append((earlier.id, 1, 'answered'))
+        state[4].extend([(earlier.id, 1, 'answered'), (undecided.id, 1, 'answered')])
         state[5].append((retired.id, 1, 'rejected', retired.fingerprint))
         original = hashlib.sha256(json.dumps([state + [source.id, source.mapping], canonical],
                                              sort_keys=True).encode()).hexdigest()
@@ -421,8 +440,11 @@ class TestApprovalRoute(TransactionCase):
         with patch.object(type(self.plan), '_check_inputs', side_effect=AssertionError('Too early')):
             runpy.run_path(str(path / 'post-migrate.py'))['migrate'](self.env.cr, '19.0.10.0.1')
         self.assertFalse(signed.comparison_snapshot)
-        finish = runpy.run_path(str(path / 'end-migrate.py'))['migrate']
+        upgrade = path.parent / '19.0.17.3.0'
+        runpy.run_path(str(upgrade / 'post-migrate.py'))['migrate'](self.env.cr, '19.0.10.0.1')
+        finish = runpy.run_path(str(upgrade / 'end-migrate.py'))['migrate']
         finish(self.env.cr, '19.0.10.0.1')
+        self.assertEqual((undecided.state, undecided.revision), ('open', 2))
         self.assertTrue(signed.comparison_snapshot)
         finish(self.env.cr, '19.0.10.0.1')
         self.assertEqual(signed.snapshot, original)

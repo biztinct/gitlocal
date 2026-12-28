@@ -20,23 +20,33 @@ class SetupAnswer(models.Model):
     released_value = fields.Json(copy=False)
     released_question_id = fields.Many2one('pb.cs.question', copy=False, ondelete='restrict')
     released_current = fields.Boolean(copy=False)
+    released_revision = fields.Integer(copy=False)
+    format_revision = fields.Integer(copy=False)  # Current saves and converted rows only.
     clarification = fields.Text()
     clarification_revision = fields.Integer()
     guided_input = fields.Json()  # Unsubmitted words or the step needing clarification.
 
     def _register_hook(self):
         super()._register_hook()
-        # A provider skipped by the end step can be installed independently.
-        from .released_upgrade import convert
-        convert(self.env)
+        from .released_upgrade import recover
+        recover(self.env)
 
     def write(self, vals):
+        if 'revision' in vals:
+            vals = dict(vals, format_revision=vals['revision'])
         if 'value' in vals and 'released_current' not in vals:
             vals = dict(vals, released_current=False)
         return super().write(vals)
 
-    def _earlier_answer(self):
-        return (self.released_question_id or self.question_id)._legacy_summary(self.released_value or {})
+    def _earlier_answer(self, reviewed=None):
+        question = self.released_question_id or self.question_id
+        text = question._legacy_summary(reviewed or self.released_value or {})
+        title = question._released_title()
+        return '\n'.join([title, text]) if text and title != self.question_id.name else text
+
+    def _released_words(self):
+        value = self.released_value or {}
+        return self.released_revision == self.revision and value.get('choice') and value.get('words')
 
     def _pack_request_sent(self):
         self.ensure_one()
@@ -55,16 +65,12 @@ class SetupAnswer(models.Model):
     def _answer_text(self, rows=False):
         from .packs import SchemeHistory
         value = self.value or {}
-        if self.released_current:
+        if self.released_current or self._released_words():
             return self._earlier_answer()
-        if self.question_id.retired_into and ('choice' in value or 'rows' in value):
-            return self.question_id._legacy_summary(value)
         pack = self._answer_pack()
         if pack and pack.name == 'late' and (self.guided_input or {}).get('auto_bands'):
             from .packs import _text
             return _text(pack.lines(value, self.plan_id.company_id, added=self.guided_input['auto_bands']))
-        if 'choice' in value and value.get('words'):
-            return self.question_id._legacy_summary(value)
         if isinstance(pack, SchemeHistory) and value:
             return pack.preview(value)
         return self.question_id._row_summary(value) if rows else self.question_id._summary(value)
@@ -73,8 +79,10 @@ class SetupAnswer(models.Model):
         self.ensure_one()
         value = self.value or {}
         q = self.question_id
-        words = value.get('words') if (q.shape == 'words' and not q._pack()) or value.get('choice') == 'other' else self._answer_text(rows=True)
-        if q.editor in ('late', 'shifts') and value.get('rows') and not (self.guided_input or {}).get('auto_bands'):
+        words = (value.get('words') if q.shape == 'words' and not q._pack()
+                 else self._answer_text(rows=True))
+        if (not self.released_current and q.editor in ('late', 'shifts') and value.get('rows')
+                and not (self.guided_input or {}).get('auto_bands')):
             from .setting_adapters import adapter_for
             adapter = adapter_for(self.env, q)
             if adapter:
@@ -273,7 +281,8 @@ class SetupAnswers(models.Model):
         if answer:
             answer.write(vals)
         else:
-            answer = plan.env['pb.cs.answer'].create(dict(vals, plan_id=plan.id, question_id=question.id))
+            answer = plan.env['pb.cs.answer'].create(dict(vals, plan_id=plan.id, question_id=question.id,
+                                                        format_revision=vals['revision']))
         if (pack and action == 'confirm' and pack.name != 'site_brand' and not pack.private_current
                 and not pack.no_change(value) and not pack.blocked(plan.company_id, value)):
             if pack.equal(pack.current(plan.company_id, value), value):
