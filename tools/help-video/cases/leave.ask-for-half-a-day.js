@@ -1,4 +1,4 @@
-const { people, tabs, nextWeekday } = require('./common');
+const { people, tabs, nextWeekday, leaveRow } = require('./common');
 
 const meta = {
   key: 'leave.ask-for-half-a-day', group: 'Leave', set: 1, role: 'employee',
@@ -11,7 +11,7 @@ const meta = {
   pages: ['/my/work/leave'], login: people.employee.login,
 };
 
-async function run(kit, { t }) {
+async function run(kit, { lang, t }) {
   const page = kit.page;
   const day = nextWeekday(2, 2);
   // pb_me_portal_website/views/pbme_chrome.xml:59–62; tab URL in pb_me_portal/models/pb_me_home.py:266.
@@ -21,13 +21,11 @@ async function run(kit, { t }) {
   const kind = form.locator('label:has(input[name="type_id"][data-unit="half_day"])');
   const first = form.locator('[name="date_from"]');
   const last = form.locator('[name="date_to"]');
-  const part = form.locator('[name="period_from"]');
+  const part = form.locator('[data-pbew-part="half_day"] select[data-pbew-pfrom]');
   const amount = form.locator('[data-pbew-preview]:not(.is-stale) dd[data-pbew-v="amount"]');
   const send = form.locator('[data-pbew-send]');
-  // pb_ess_workforce/views/portal_templates.xml:415–425; dates are ISO in models/ess_workforce.py:609–610.
-  const row = page.locator('[data-pbew-leave]').filter({
-    has: page.locator('.pbew-lv-when > span:first-child').filter({ hasText: day }),
-  });
+  const periodLabel = t('Half day, afternoon', 'Nửa ngày, buổi chiều', 'Setengah hari, siang');
+  const row = leaveRow(page, lang, day, day, periodLabel);
   const savedPart = row.locator('.pbew-lv-part');
   const waiting = row.locator('.pbme-badge--confirm');
   // pb_ess_workforce/i18n/{vi_VN,id_ID}.po. The badge style capitalizes words.
@@ -58,9 +56,9 @@ async function run(kit, { t }) {
   if (await last.inputValue() !== day) await kit.setDate(last, day);
 
   await kit.step({
-    en: 'Choose {ui:Afternoon} to take the second half of the day off.',
-    vi: 'Chọn {ui:Buổi chiều} để nghỉ vào nửa ngày sau.',
-    id: 'Pilih {ui:Siang} untuk cuti pada paruh kedua hari itu.',
+    en: 'Under {ui:Part of the day}, choose {ui:Afternoon}.',
+    vi: 'Trong mục {ui:Buổi nghỉ}, chọn {ui:Buổi chiều}.',
+    id: 'Di bagian {ui:Waktu cuti}, pilih {ui:Siang}.',
   });
   await part.selectOption('pm');
   await kit.highlight(part, 1200);
@@ -102,7 +100,7 @@ async function run(kit, { t }) {
     await kit.scrollTo(row);
     const period = await kit.text(savedPart);
     return await waiting.isVisible() && (await kit.text(waiting)).toLowerCase() === waitingLabel.toLowerCase()
-      && afternoon.length > 0 && period.toLowerCase().includes(afternoon.toLowerCase());
+      && afternoon === t('Afternoon', 'Buổi chiều', 'Siang') && period === periodLabel;
   });
 }
 

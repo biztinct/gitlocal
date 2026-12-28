@@ -1,4 +1,4 @@
-const { nextWeekday, people, tabs } = require('./common');
+const { nextWeekday, people, tabs, printedDay } = require('./common');
 
 const meta = {
   key: 'time.ask-for-overtime', group: 'Time', set: 1, role: 'employee',
@@ -11,7 +11,7 @@ const meta = {
   pages: ['/my/more', '/my/work/overtime'], login: people.employee.login,
 };
 
-async function run(kit, { t }) {
+async function run(kit, { lang, t }) {
   const page = kit.page;
   const day = nextWeekday(2);
   // pb_me_portal_website/views/pbme_chrome.xml:59–63, tab from pb_me_portal/models/pb_me_home.py:275.
@@ -26,8 +26,10 @@ async function run(kit, { t }) {
   const reason = form.locator('[name="reason"]');
   const submit = form.locator('button[type="submit"]');
   const pending = page.locator('.pbew .pbme-tiles .pbme-tile-v').nth(1);
-  const rows = page.locator('.pbew-wk tbody tr');
-  const request = rows.filter({ has: page.locator('td:first-child b').filter({ hasText: new RegExp(`^${day}$`) }) });
+  const rows = page.locator('[role="region"][aria-label] .pbew-wk tbody tr');
+  const request = rows.filter({
+    has: page.locator('td:first-child b').filter({ hasText: new RegExp(`^${printedDay(day, lang)}$`) }),
+  });
   // pb_ess_workforce/views/portal_templates.xml:703–715. The date and status are at opposite ends of the row.
   const requestDate = request.locator('td:first-child');
   const state = request.locator('.pbme-badge--submitted');
@@ -91,18 +93,20 @@ async function run(kit, { t }) {
   await kit.highlight(requestDate, 1800);
 
   await kit.step({
-    en: 'Look for {ui:Submitted} at the end of the row.',
-    vi: 'Tìm chữ {ui:Submitted} ở cuối dòng.',
-    id: 'Cari tulisan {ui:Submitted} di ujung baris.',
+    en: 'Swipe sideways to see {ui:Waiting for approval} at the end of the row.',
+    vi: 'Vuốt ngang để xem trạng thái {ui:Đang chờ duyệt} ở cuối dòng.',
+    id: 'Geser ke samping untuk melihat {ui:Menunggu persetujuan} di ujung baris.',
   });
-  await kit.check('The saved request shows Submitted after reload', async () => {
+  await kit.check('The saved request is waiting for approval after reload', async () => {
     // Scroll the padded cell into view so the outline around the badge fits inside the table.
     await request.locator('td:last-child').evaluate(cell =>
       cell.scrollIntoView({ block: 'nearest', inline: 'end', behavior: 'smooth' }));
     await kit.hold(650);
     await kit.highlight(state, 1800);
-    const status = await kit.text(state);
-    if (status !== 'Submitted') throw new Error(`Expected Submitted, saw "${status}"`);
+    // The badge capitalizes words with CSS. Check the original translated label.
+    const status = (await state.textContent()).trim();
+    const expected = t('Waiting for approval', 'Đang chờ duyệt', 'Menunggu persetujuan');
+    if (status !== expected) throw new Error(`Expected "${expected}", saw "${status}"`);
     return await kit.text(pending) === '1' && await rows.count() === 1;
   });
 }

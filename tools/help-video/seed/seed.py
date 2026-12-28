@@ -1023,6 +1023,25 @@ def office_pay(db, staff, hoa, today, scheme):
     return run
 
 
+def withdraw_phone_fix(db, lan, start):
+    # A phone rehearsal on Monday files last Friday's missing pair. The
+    # office example supplies both punches, so Lan can withdraw that sample.
+    # Leave every other request alone. The board check below will flag it.
+    friday = start + 4 * DAY
+    fixes = portal_session(db, lan)['hr.attendance.correction'].sudo().search([
+        ('company_id', '=', db.company.id), ('employee_id', '=', lan.id),
+        ('create_uid', '=', lan.user_id.id), ('date', '=', friday),
+        ('state', '=', 'submitted'), ('exception_kind', '=', 'ess_portal'),
+        ('correction_type', '=', 'create'), ('new_check_in', '=', utc(friday, 8)),
+        ('new_check_out', '=', utc(friday, 17)),
+        ('reason', 'in', ['I forgot to clock in.', 'Tôi quên chấm công vào ca.', 'Saya lupa absen masuk.']),
+    ])
+    if fixes:
+        fixes.ensure_one()
+        fixes.action_reset_to_draft()
+        expect('phone fix withdrawn', ('draft', False), (fixes.state, bool(fixes._chain_open_request())))
+
+
 def office_time(db, staff, today):
     start = monday(today) - WEEK
     template = ensure(db['hr.shift.template'], dict(company_id=db.company.id, code='HV'),
@@ -1094,6 +1113,7 @@ def seed_office(db, people, types, today, reviewers):
            scope_label=scheme.name, user_id=reviewers['hr_lead'])
     run = office_pay(db, staff, hoa, today, scheme)
     start, shifts, punches = office_time(db, staff, today)
+    withdraw_phone_fix(db, people['lan'], start)
     waiting = find(db['hr.leave'], employee_id=people['lan'].id, state='confirm',
                    holiday_status_id=types['sick'].id)
     db.flush_all()
@@ -1117,6 +1137,8 @@ def seed_office(db, people, types, today, reviewers):
     check_office_route(office, office_run, reviewers)
     expect('pay run still unsubmitted', ('draft', False), (run.state, run.approval_request_id.id))
     board = office['pb.close'].get_close_data(week_start=str(start))
+    expect('weekly checklist (rebuild from the untouched phone seed if requests remain)',
+           ['locks'], [item['key'] for item in board['checklist'] if not item['done']])
     expect('full week ready', (True, True, 15, 0, 0, 120),
            (board['can_manage_locks'], board['can_lock'], board['stats']['clean'],
             board['stats']['flagged'], board['stats']['days_locked'], board['handoff']['regular']))

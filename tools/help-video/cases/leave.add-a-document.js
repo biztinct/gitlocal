@@ -1,4 +1,4 @@
-const { people, tabs, nextWeekday } = require('./common');
+const { people, tabs, nextWeekday, leaveRow } = require('./common');
 
 const meta = {
   key: 'leave.add-a-document', group: 'Leave', set: 1, role: 'employee',
@@ -26,7 +26,7 @@ const samplePdf = Buffer.from(
   'base64',
 );
 
-async function run(kit, { lang }) {
+async function run(kit, { lang, t }) {
   const page = kit.page;
   const day = nextWeekday(4, 2);
   const name = {
@@ -37,9 +37,8 @@ async function run(kit, { lang }) {
   // pb_me_portal_website/views/pbme_chrome.xml:59–62; tab URL in pb_me_portal/models/pb_me_home.py:266.
   const leave = tabs(page).leave;
   // pb_ess_workforce/views/portal_templates.xml:415–424, 443–446, 476–485, 643–654.
-  const row = page.locator('[data-pbew-leave]:has(.pbme-badge--confirm)').filter({
-    has: page.locator('.pbew-lv-when > span:first-child').filter({ hasText: day }),
-  });
+  const row = leaveRow(page, lang, day, day, t('1 day', '1 ngày', '1 hari'))
+    .filter({ has: page.locator('.pbme-badge--confirm') });
   const panel = row.locator('details:has(form[data-pbew-docform])');
   const open = panel.locator('summary');
   const picker = panel.locator('label:has(input[name="doc"])');

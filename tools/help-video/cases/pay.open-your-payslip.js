@@ -24,7 +24,7 @@ async function checkAmount(kit, amount, expected) {
   }
 }
 
-async function run(kit) {
+async function run(kit, { t }) {
   const page = kit.page;
   // pb_me_portal_website/views/pbme_chrome.xml:59–62, tab URL from
   // pb_me_portal/models/pb_me_home.py:260.
@@ -50,10 +50,11 @@ async function run(kit) {
     await newest.waitFor({ timeout: 4000 });
     const count = await cards.count();
     if (count !== 3) throw new Error(`Expected three payslips, saw ${count}`);
-    return true;
+    const badges = await cards.locator('.pbme-pay-top .pbme-badge--done').allInnerTexts();
+    return badges.length === 3 && badges.every(text => text.trim() === t('Done', 'Đã xong', 'Selesai'));
   })) return;
 
-  // pb_me_portal/i18n/{vi_VN,id_ID}.po: Payslips, Show amounts, View, Net pay, Download PDF.
+  // pb_me_portal/i18n/{vi_VN,id_ID}.po: Payslips, Show amounts, View payslip, Net pay, Download PDF.
   await kit.step({
     en: 'On a phone your pay is hidden. Tap {ui:Show amounts} to see it.',
     vi: 'Trên điện thoại, số tiền được ẩn. Chạm {ui:Hiện số tiền} để xem.',
@@ -74,11 +75,13 @@ async function run(kit) {
   })) return;
 
   await kit.step({
-    en: 'Tap {ui:View} to open the payslip for that month.',
-    vi: 'Chạm {ui:Chế độ xem} ở tháng bạn muốn mở.',
-    id: 'Ketuk {ui:Tampilan} pada bulan yang ingin Anda buka.',
+    en: 'Tap {ui:View payslip} to open the payslip for that month.',
+    vi: 'Chạm {ui:Xem} ở tháng bạn muốn mở.',
+    id: 'Ketuk {ui:Lihat} pada bulan yang ingin Anda buka.',
   });
   await kit.scrollTo(view);
+  if (!await kit.check('Latest payslip has the translated View payslip action', async () =>
+    await kit.text(view) === t('View payslip', 'Xem', 'Lihat'))) return;
   await kit.tap(view);
 
   await kit.step({

@@ -39,6 +39,8 @@ PGHOST=127.0.0.1 PGPORT=5544 ~/odoo19/venv/bin/python ~/odoo19/odoo/odoo-bin -c 
 
 Keep the app stopped. Start with today's untouched phone seed in `hv_demo` immediately after saving `hv_seeded`. The phone stories need a missing punch and a request waiting for Minh. The office stories need a complete week and a request waiting for Hoa.
 
+The office seed checks that only the day locks are outstanding. If Lan's exact Friday clock request from the phone example is present, it returns that request to draft and checks that its approval closed. Any other pending correction stops the seed. Rebuild from a clean practice copy if that happens.
+
 Repeat the seed command above twice, adding `HV_OFFICE=1` before `PGHOST=127.0.0.1` on the command line each time. Compare both `HV SEED OK` lines, including the run, slips, leave, approval, shifts, punches and reviewers. If either fails, stop here. Save the office copy separately on the same private engine.
 
 ```sh

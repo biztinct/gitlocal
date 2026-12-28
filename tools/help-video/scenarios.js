@@ -23,4 +23,10 @@ function loadCase(key) {
   return scenario;
 }
 
-module.exports = { caseKeys, loadCase };
+// Screen choice is independent of voice and subtitle choice.
+function screenLanguages(meta, requested = 'all') {
+  const screens = meta.shape === 'wide' ? ['en', 'vi'] : cfg.languages;
+  return screens.filter(lang => requested === 'all' || lang === requested);
+}
+
+module.exports = { caseKeys, loadCase, screenLanguages };

@@ -1,4 +1,4 @@
-const { people, tabs, nextWeekday } = require('./common');
+const { people, tabs, nextWeekday, leaveRow } = require('./common');
 
 const meta = {
   key: 'leave.withdraw-a-request', group: 'Leave', set: 1, role: 'employee',
@@ -11,15 +11,13 @@ const meta = {
   pages: ['/my/work/leave'], login: people.employee.login,
 };
 
-async function run(kit, { t }) {
+async function run(kit, { lang, t }) {
   const page = kit.page;
   const day = nextWeekday(4, 2);
   // pb_me_portal_website/views/pbme_chrome.xml:59–62; tab URL in pb_me_portal/models/pb_me_home.py:266.
   const leave = tabs(page).leave;
   // pb_ess_workforce/views/portal_templates.xml:415–425, 456–461.
-  const row = page.locator('[data-pbew-leave]').filter({
-    has: page.locator('.pbew-lv-when > span:first-child').filter({ hasText: day }),
-  });
+  const row = leaveRow(page, lang, day, day, t('1 day', '1 ngày', '1 hari'));
   const waiting = row.locator('.pbme-badge--confirm');
   const cancelled = row.locator('.pbme-badge--cancel');
   const withdraw = row.locator('form[action$="/withdraw"] button[type="submit"]');

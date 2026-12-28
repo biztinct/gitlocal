@@ -12,7 +12,7 @@ const meta = {
     ['proses gaji bulan ini', 'periksa penggajian', 'ajukan gaji untuk persetujuan']),
 };
 
-async function run(kit) {
+async function run(kit, { t }) {
   const { page, office } = kit;
   const say = (en, vi, id, chapter) => kit.step(words(en, vi, id), { chapter });
   const name = 'Sunrise · ' + isoDate().slice(0, 7);
@@ -23,7 +23,7 @@ async function run(kit) {
 
   await say('In {ui:Runs}, start with the draft for this month.',
     'Trong {ui:Các đợt lương}, tìm bản nháp của tháng này.',
-    'Di {ui:Runs}, cari draf gaji bulan ini.',
+    'Di {ui:Daftar penggajian}, cari draf gaji bulan ini.',
     words('Find the draft', 'Tìm bản nháp', 'Cari draf'));
   // The stage text opens "Where it is" on hover. Point at its number
   // in the expanded heading, clear of both the text and the folded lane.
@@ -53,16 +53,16 @@ async function run(kit) {
     'Langkah di atas menunjukkan tahap saat ini. Gaji masih dalam bentuk draf.');
   await kit.highlight(peek.locator('.pbr-steps3'));
 
-  // peekFigures renders gross, deductions, employer cost and net per person
-  // in that order. Its keys are internal. Verify both amounts before narration.
+  // Gross and deductions come before the optional company contributions.
   const figures = peek.locator('.pbr-fig');
   const rows = figures.locator(':scope > .f:not(.net)');
   const gross = rows.nth(0), deductions = rows.nth(1);
-  assert.equal(await kit.text(gross.locator('.v')), '₫57.1M');
-  assert.equal(await kit.text(deductions.locator('.v')), '₫6.9M');
-  const grossLabel = await office.labels(gross.locator('.k'), words('Gross', 'Tổng thu nhập', 'Gross'));
+  const million = t('M', ' triệu', ' jt');
+  assert.equal(await kit.text(gross.locator('.v')), '₫57.1' + million);
+  assert.equal(await kit.text(deductions.locator('.v')), '₫6.9' + million);
+  const grossLabel = await office.labels(gross.locator('.k'), words('Gross', 'Tổng thu nhập', 'Gaji bruto'));
   const dedLabel = await office.labels(deductions.locator('.k'), words('Deductions', 'Khấu trừ', 'Potongan'));
-  const netLabel = await office.labels(figures.locator('.net .k'), words('Net pay', 'Thực nhận', 'Net pay'));
+  const netLabel = await office.labels(figures.locator('.net .k'), words('Net pay', 'Thực nhận', 'Gaji bersih'));
   await say(`Check {ui:${grossLabel.en}} and {ui:${dedLabel.en}}. Deductions include tax and insurance.`,
     `Kiểm tra {ui:${grossLabel.vi}} và {ui:${dedLabel.vi}}, gồm thuế và bảo hiểm.`,
     `Periksa {ui:${grossLabel.id}} dan {ui:${dedLabel.id}}. Potongan mencakup pajak dan asuransi.`,
@@ -87,16 +87,13 @@ async function run(kit) {
   }
 
   const submit = peek.locator('.pf > button.pbr-btn.primary');
-  const action = await office.labels(submit, words('Submit for approval', 'Gửi để phê duyệt', 'Submit for approval'));
+  const action = await office.labels(submit, words('Submit for approval', 'Gửi để phê duyệt', 'Ajukan untuk disetujui'));
   await say(`When the figures are right, click {ui:${action.en}}.`,
     `Khi các số đã đúng, bấm {ui:${action.vi}}.`,
     `Jika angkanya sudah benar, klik {ui:${action.id}}.`,
     words('Send for approval', 'Gửi để phê duyệt', 'Kirim untuk disetujui'));
-  // The notification's next action reloads the entire application. Ignore
-  // any short-lived card on the old board before that navigation commits.
-  const documentStart = await page.evaluate(() => performance.timeOrigin);
-  await kit.tap(submit);
-  await page.waitForFunction(previous => performance.timeOrigin !== previous, documentStart, { timeout: 45000 });
+  // The board refreshes its lanes in place after the submit response.
+  await office.action('hr.payslip.run', 'action_approval_submit', () => kit.tap(submit));
   const pending = page.locator('.pbr-lane.l-approval_pending').locator('[data-card="' + runId + '"]');
   const reviewer = pending.locator('[data-coach="pk-route"] .who').filter({ hasText: 'Bao Do' });
   await reviewer.waitFor({ state: 'visible', timeout: 45000 });

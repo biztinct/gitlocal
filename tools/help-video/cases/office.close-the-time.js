@@ -13,7 +13,7 @@ const meta = {
     ['tutup minggu', 'periksa jam kerja', 'kunci minggu', 'kirim jam kerja ke penggajian']),
 };
 
-async function run(kit, { t }) {
+async function run(kit, { lang, t }) {
   const { page, office } = kit;
   const say = (en, vi, id, chapter) => kit.step(words(en, vi, id), { chapter });
   const dates = Array.from({ length: 7 }, (_, i) => nextWeekday(i + 1, -1));
@@ -21,9 +21,14 @@ async function run(kit, { t }) {
   const rail = page.locator('[data-coach="wf-close-handoff"]');
   const checks = rail.locator('.pbmc-chk');
   const totals = rail.locator('.pbmc-tot');
+  const label = async (target, expected) => {
+    const actual = await office.labels(target, expected);
+    assert.equal(actual[lang], expected[lang]);
+    return actual;
+  };
 
   const activeTab = page.locator('[data-coach="wf-tabs"] button[aria-current="page"]');
-  const tab = await office.labels(activeTab.locator('.pbms-rail__l'), words('Close', 'Chốt kỳ', 'Tutup'));
+  const tab = await label(activeTab.locator('.pbms-rail__l'), words('Close', 'Chốt kỳ', 'Tutup'));
   await say(`{ui:${tab.en}} opens on this week. Go back to last week to check a full week.`,
     `{ui:${tab.vi}} mở ở tuần này. Quay lại tuần trước để kiểm tra một tuần trọn vẹn.`,
     `{ui:${tab.id}} menampilkan minggu ini. Kembali ke minggu lalu untuk memeriksa satu minggu penuh.`,
@@ -38,16 +43,19 @@ async function run(kit, { t }) {
   assert.deepEqual(week.days.map(day => day.iso), dates);
   assert.ok(week.days.every(day => !day.locked && !day.is_future));
   assert.ok(!week.department_id && week.can_manage_locks);
+  assert.deepEqual(week.checklist.filter(item => !item.done).map(item => item.key), ['locks'],
+    'Only the locks should be outstanding. Rebuild the office snapshot from the untouched phone seed.');
 
   // The picker updates before the response replaces the old week's body.
   const number = head.locator('.pbmc-title').filter({ hasText: new RegExp('\\b' + week.week_no + '$') });
   await office.settle(number);
+  assert.equal(await kit.text(number), t('Close week', 'Chốt tuần', 'Tutup minggu') + ' ' + week.week_no);
   const chips = head.locator('.pbmc-chip.is-open');
   assert.deepEqual(await chips.evaluateAll(els => els.map(el => el.title.split(' · ')[0])),
     week.days.map(day => day.sublabel));
   await say('Check the number beside {ui:Close week}. You will lock all seven days.',
-    'Kiểm tra số tuần ở dòng {ui:Đóng tuần}. Đây là bảy ngày bạn sẽ khóa.',
-    'Periksa nomor di samping {ui:Close week}. Tujuh hari ini akan dikunci bersama.');
+    'Kiểm tra số tuần ở dòng {ui:Chốt tuần}. Đây là bảy ngày bạn sẽ khóa.',
+    'Periksa nomor di samping {ui:Tutup minggu}. Tujuh hari ini akan dikunci bersama.');
   await kit.highlight(number, { also: [head.locator('.pbmc-chips')] });
 
   await say('Missing clock times? Fix those first. This week has nothing left to fix.',
@@ -55,13 +63,16 @@ async function run(kit, { t }) {
     'Ada jam absen yang kurang? Perbaiki dulu. Minggu ini semuanya sudah beres.',
     words('Check the hours', 'Kiểm tra giờ làm', 'Periksa jam kerja'));
   assert.ok(week.can_lock && week.stats.clean === 15 && week.flagged_total === 0);
-  await kit.highlight(page.locator('[data-coach="wf-close-flags"] .pbmc-empty > b'), {
+  const clean = page.locator('[data-coach="wf-close-flags"] .pbmc-empty > b');
+  assert.equal(await kit.text(clean), t('This week is clean.', 'Tuần này không có vấn đề cần xử lý.',
+    'Tidak ada masalah minggu ini.'));
+  await kit.highlight(clean, {
     also: [head.locator('.pbmc-pill--green')],
   });
 
-  const handoff = await office.labels(rail.locator('h6'), words('Payroll handoff', 'Chuyển giao tiền lương', 'Payroll handoff'));
-  const hours = (index, labels) => office.labels(totals.nth(index).locator(':scope > span'), labels);
-  const regular = await hours(0, words('Regular hours', 'Giờ thông thường', 'Regular hours'));
+  const handoff = await label(rail.locator('h6'), words('Payroll handoff', 'Chuyển sang tính lương', 'Data untuk penggajian'));
+  const hours = (index, labels) => label(totals.nth(index).locator(':scope > span'), labels);
+  const regular = await hours(0, words('Regular hours', 'Giờ làm bình thường', 'Jam kerja biasa'));
   await say(`Under {ui:${handoff.en}}, {ui:${regular.en}} shows 120 hours this week.`,
     `Trong {ui:${handoff.vi}}, mục {ui:${regular.vi}} hiển thị 120 giờ trong tuần này.`,
     `Di {ui:${handoff.id}}, {ui:${regular.id}} menunjukkan 120 jam minggu ini.`,
@@ -70,7 +81,7 @@ async function run(kit, { t }) {
   assert.match(await kit.text(totals.nth(0).locator('b')), /^120[.,]0$/);
   await kit.highlight(totals.nth(0));
 
-  const overtime = await hours(1, words('Overtime', 'Tăng ca', 'Lembur'));
+  const overtime = await hours(1, words('Overtime', 'Làm thêm giờ', 'Lembur'));
   const bonus = await hours(2, words('Bonus hours', 'Giờ thưởng', 'Jam bonus'));
   await say(`Check {ui:${overtime.en}} and {ui:${bonus.en}} separately. Both are zero this week.`,
     `Kiểm tra riêng {ui:${overtime.vi}} và {ui:${bonus.vi}}. Tuần này cả hai đều bằng không.`,
@@ -79,10 +90,13 @@ async function run(kit, { t }) {
   assert.equal(week.handoff.bonus, 0);
   await kit.highlight(totals.nth(1), { also: [totals.nth(2)] });
 
-  await say('Check the {ui:Overtime} row and the clock corrections. All need a decision.',
-    'Kiểm tra các yêu cầu {ui:Làm thêm giờ} và sửa giờ chấm công đã được xử lý.',
-    'Pastikan semua permintaan {ui:Overtime} dan koreksi absen sudah diputuskan.');
-  assert.deepEqual(week.checklist.filter(item => !item.done).map(item => item.key), ['locks']);
+  await say('Check that all overtime requests and clock corrections have a decision.',
+    'Kiểm tra xem tất cả yêu cầu làm thêm giờ và sửa giờ chấm công đã được xử lý chưa.',
+    'Pastikan semua pengajuan lembur dan koreksi absensi sudah diproses.');
+  assert.equal(await kit.text(checks.nth(0)), t('Overtime all decided', 'Đã xử lý tất cả yêu cầu làm thêm giờ',
+    'Semua pengajuan lembur sudah diproses'));
+  assert.equal(await kit.text(checks.nth(1)), t('Corrections all decided', 'Đã xử lý tất cả yêu cầu sửa giờ chấm công',
+    'Semua koreksi absensi sudah diproses'));
   const locks = week.checklist.findIndex(item => item.key === 'locks');
   await kit.highlight(checks.nth(0), { also: [checks.nth(1)] });
 
@@ -94,8 +108,8 @@ async function run(kit, { t }) {
 
   // Read the action span without the icon or the nested help button.
   const lock = rail.locator('button[data-coach="wf-close-lock"]');
-  const lockText = await office.labels(lock.locator(':scope > span:nth-child(2)'),
-    words('Lock week & send to payroll', 'Khóa tuần và gửi vào bảng lương', 'Lock week & send to payroll'));
+  const lockText = await label(lock.locator(':scope > span:nth-child(2)'),
+    words('Lock week & send to payroll', 'Khóa tuần và chuyển sang tính lương', 'Kunci minggu dan kirim ke bagian penggajian'));
   await say(`When everything is correct, click {ui:${lockText.en}}.`,
     `Khi mọi thứ đã đúng, bấm {ui:${lockText.vi}}.`,
     `Jika semuanya benar, klik {ui:${lockText.id}}.`);
@@ -105,14 +119,16 @@ async function run(kit, { t }) {
   const locked = rail.locator('[data-coach="wf-close-locked"]');
   await locked.waitFor();
 
-  await say('Look for {ui:Week locked}. You can still read these times, but you cannot edit them.',
-    'Tìm dòng {ui:Tuần bị khóa}. Bạn vẫn xem được giờ làm nhưng không thể sửa.',
-    'Cari {ui:Week locked}. Jam kerja tetap bisa dilihat, tetapi tidak bisa diubah.');
+  const state = await label(locked.locator('b'), words('Week locked', 'Đã khóa tuần', 'Minggu sudah dikunci'));
+  await say(`Look for {ui:${state.en}}. You can still read these times, but you cannot edit them.`,
+    `Tìm dòng {ui:${state.vi}}. Bạn vẫn xem được giờ làm nhưng không thể sửa.`,
+    `Cari {ui:${state.id}}. Jam kerja tetap bisa dilihat, tetapi tidak bisa diubah.`);
   await kit.highlight(locked);
   await kit.check('All seven dates are locked on screen and after reading the week again', async () => {
     const saved = await office.call('pb.close', 'get_close_data', [], { week_start: dates[0] });
     assert.deepEqual(saved.days.map(day => day.iso), dates);
-    assert.equal(await kit.text(locked.locator('b')), t('Week locked', 'Tuần bị khóa', 'Week locked'));
+    assert.equal(await kit.text(locked.locator('b')), state[lang]);
+    assert.ok(saved.checklist.every(item => item.done));
     return saved.all_locked && saved.days.every(day => day.locked) &&
       await head.locator('.pbmc-chip.is-locked').count() === 7 && await checks.count() === saved.checklist.length &&
       await rail.locator('.pbmc-chk.is-done').count() === saved.checklist.length;

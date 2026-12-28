@@ -1,5 +1,5 @@
 const assert = require('node:assert/strict');
-const { people, isoDate } = require('./common');
+const { people, isoDate, printedDay } = require('./common');
 const { words } = require('../office');
 const { revealTarget } = require('../office-cue');
 
@@ -73,7 +73,7 @@ async function prepareQueue(office) {
   assert.deepEqual(layout.problems, [], `Leave card before recording (${layout.width}px): ${layout.problems.join(', ')}`);
 }
 
-async function run(kit, { t }) {
+async function run(kit, { lang, t }) {
   const { page, office } = kit;
   const say = (en, vi, id, chapter) => kit.step(words(en, vi, id), { chapter });
   const queue = page.locator('[data-coach="wf-leave-queue"]');
@@ -103,7 +103,7 @@ async function run(kit, { t }) {
     'Periksa namanya dulu. Pengajuan ini dari Lan Nguyen.');
   await kit.highlight(row.locator('.nm'));
 
-  await say('Read the status beside the dates. It says {ui:Waiting for approval}.',
+  await say('Read the status beside the date. It says {ui:Waiting for approval}.',
     'Xem trạng thái cạnh ngày nghỉ. Đơn này {ui:Đang chờ duyệt}.',
     'Lihat status di samping tanggal. Pengajuan ini {ui:Menunggu persetujuan}.');
   const state = row.locator('.st');
@@ -118,18 +118,18 @@ async function run(kit, { t }) {
   assert.equal(await kit.text(type), t('Sick leave', 'Nghỉ ốm', 'Cuti sakit'));
   await kit.highlight(type);
 
-  await say('Compare the first and last dates. Here they are the same day next month.',
-    'So sánh ngày bắt đầu và ngày kết thúc. Cả hai đều là cùng một ngày vào tháng sau.',
-    'Bandingkan tanggal awal dan akhir. Keduanya jatuh pada hari yang sama bulan depan.');
+  await say('Check the date. Lan wants a day off next month.',
+    'Kiểm tra ngày nghỉ. Lan xin nghỉ một ngày vào tháng sau.',
+    'Periksa tanggalnya. Lan ingin cuti satu hari bulan depan.');
   const dates = row.locator('.r2 .span');
-  assert.equal(await kit.text(dates), date + ' → ' + date);
+  assert.equal(await kit.text(dates), printedDay(date, lang));
   await kit.highlight(dates);
   if (!await readable('dates')) return;
 
   await say('Check how much time Lan wants to take. This is one full day.',
     'Kiểm tra thời gian Lan xin nghỉ. Ở đây là một ngày trọn vẹn.',
     'Periksa lama cuti yang diminta Lan. Di sini satu hari penuh.');
-  assert.match(await kit.text(row.locator('.dur')), /^1\s*[dhn]$/);
+  assert.equal(await kit.text(row.locator('.dur')), t('1 day', '1 ngày', '1 hari'));
   await kit.highlight(row.locator('.dur'));
 
   await say('Compare the days left now with the days Lan would have after this request.',
@@ -145,9 +145,11 @@ async function run(kit, { t }) {
   await kit.highlight(row.locator('.ctx .cx:has(> span)'));
 
   const approve = row.locator('.acts > button.primary');
-  await say('To approve only Lan’s request, click the green tick on her row.',
-    'Để chỉ duyệt đơn của Lan, bấm dấu tích màu xanh lá ở dòng của Lan.',
-    'Untuk menyetujui cuti Lan saja, klik tanda centang hijau di baris Lan.',
+  assert.equal(await kit.text(approve), t('Approve', 'Phê duyệt', 'Setujui'));
+  assert.equal(await kit.text(row.locator('.acts > button.bad')), t('Refuse', 'Từ chối', 'Tolak'));
+  await say('Click {ui:Approve} on Lan’s row to approve just her request.',
+    'Bấm {ui:Phê duyệt} ở dòng của Lan để chỉ duyệt đơn của Lan.',
+    'Klik {ui:Setujui} di baris Lan untuk menyetujui pengajuannya saja.',
     words('Approve the day off', 'Duyệt ngày nghỉ', 'Setujui cuti'));
   if (!await readable('Approve')) return;
   const reply = await office.action('pb.timeoff', 'act', () => kit.tap(approve));

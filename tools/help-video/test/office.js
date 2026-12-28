@@ -9,8 +9,8 @@ const cfg = require('../config');
 const { Kit } = require('../kit');
 const { Office, officeStorage, installOfficeHelpers, officePointer, words } = require('../office');
 const { revealTarget, cueDuration } = require('../office-cue');
-const { caseKeys, loadCase } = require('../scenarios');
-const { isoDate, nextWeekday } = require('../cases/common');
+const { caseKeys, loadCase, screenLanguages } = require('../scenarios');
+const { isoDate, nextWeekday, printedDay } = require('../cases/common');
 const { writeCatalog } = require('../catalog');
 const { minimumMs, screenWords, vtt } = require('../captions');
 
@@ -450,8 +450,8 @@ async function leaveLayout() {
   date.setUTCMonth(date.getUTCMonth() + 1, 15);
   while (date.getUTCDay() !== 4) date.setUTCDate(date.getUTCDate() + 1);
   const iso = date.toISOString().slice(0, 10);
-  const fields = { '.st': 'Waiting for approval', '.tchip': 'Sick leave', '.r2 .span': iso + ' → ' + iso,
-    '.dur': '1 d', '.pbto-empty > .t': 'Queue clear' };
+  const fields = { '.st': 'Waiting for approval', '.tchip': 'Sick leave', '.r2 .span': printedDay(iso, 'en'),
+    '.dur': '1 day', '.acts > button.primary': 'Approve', '.acts > button.bad': 'Refuse', '.pbto-empty > .t': 'Queue clear' };
   const cues = [], checks = [], clicks = [];
   const target = selector => ({
     selector, locator: target, filter() { return this; }, waitFor: async () => {}, count: async () => 0,
@@ -471,10 +471,13 @@ async function leaveLayout() {
     step: async (title, { chapter }) => cues.push({ title, chapter }),
     tap: async el => clicks.push([cues.length, el.selector]),
     check: async (label, verify) => { checks.push(label); assert.ok(await verify()); return true; },
-  }, { t: en => en });
+  }, { lang: 'en', t: en => en });
   assert.equal(cues.length, 10);
   assert.equal(cues.filter(c => c.chapter).length, 4);
-  assert.match(cues[8].title.en, /green tick/);
+  for (const [lang, action] of Object.entries(words('Approve', 'Phê duyệt', 'Setujui'))) {
+    const text = screenWords(cues[8].title, lang);
+    assert.ok(Object.values(text).every(line => line.includes(action)));
+  }
   assert.deepEqual(clicks, [[9, '.acts > button.primary']]);
   assert.equal(checks.filter(label => label.startsWith('Readable leave card')).length, 3);
   assert.match(checks.at(-1), /Approved request belongs to Lan/);
@@ -485,17 +488,18 @@ async function weeklyClose() {
   const days = Array.from({ length: 7 }, (_, i) => ({
     iso: nextWeekday(i + 1, -1), sublabel: (14 + i) + ' Dec', locked: false, is_future: false,
   }));
-  const checklist = ['overtime', 'corrections', 'exceptions', 'locks'].map(key => ({ key, done: key !== 'locks' }));
+  const checklist = ['ot', 'corrections', 'flags', 'locks'].map(key => ({ key, done: key !== 'locks' }));
   const week = { days, week_no: 51, can_manage_locks: true, can_lock: true, stats: { clean: 15 },
     flagged_total: 0, handoff: { regular: 120, overtime: 0, bonus: 0 }, checklist };
-  const exercise = async stale => {
+  const exercise = async (lang, stale = false, outstanding = false) => {
+    const t = (en, vi, id) => words(en, vi, id)[lang];
     const cues = [], targets = [];
     let loaded = false;
     const target = selector => ({
       selector, locator: child => target(selector + ' ' + child), nth: i => target(selector + '#' + i),
       filter({ hasText }) {
-        assert.match('Đóng tuần 51', hasText);
-        assert.doesNotMatch('Đóng tuần 52', hasText);
+        assert.match('Chốt tuần 51', hasText);
+        assert.doesNotMatch('Chốt tuần 52', hasText);
         return this;
       },
       async evaluateAll(read) {
@@ -511,17 +515,37 @@ async function weeklyClose() {
         labels: async (_, labels) => labels,
         action: async (_, method, click) => {
           await click();
-          return method === 'lock_days' ? { locked: days.map(d => d.iso) } : week;
+          if (method === 'lock_days') {
+            assert.ok(!outstanding);
+            return { locked: days.map(d => d.iso) };
+          }
+          return outstanding ? { ...week, checklist: checklist.map(item =>
+            item.key === 'corrections' ? { ...item, done: false } : item) } : week;
         },
         settle: async number => { assert.match(number.selector, /pbmc-title/); loaded = true; },
-        call: async () => ({ checklist, days: days.map(d => ({ ...d, locked: true })), all_locked: true }),
+        call: async () => ({ checklist: checklist.map(item => ({ ...item, done: true })), days: days.map(d => ({ ...d, locked: true })), all_locked: true }),
       },
       step: async title => cues.push(title), tap: async el => targets.push([el.selector]),
       highlight: async (el, { also = [] } = {}) => targets.push([el, ...also].map(t => t.selector)),
-      text: async el => el.selector.includes('wf-close-locked') ? 'Week locked' : '120.0',
+      text: async ({ selector }) => {
+        if (selector.endsWith('pbmc-title')) return t('Close week 51', 'Chốt tuần 51', 'Tutup minggu 51');
+        if (selector.includes('pbmc-empty')) return t('This week is clean.', 'Tuần này không có vấn đề cần xử lý.',
+          'Tidak ada masalah minggu ini.');
+        if (selector.endsWith('pbmc-chk#0')) return t('Overtime all decided', 'Đã xử lý tất cả yêu cầu làm thêm giờ',
+          'Semua pengajuan lembur sudah diproses');
+        if (selector.endsWith('pbmc-chk#1')) return t('Corrections all decided', 'Đã xử lý tất cả yêu cầu sửa giờ chấm công',
+          'Semua koreksi absensi sudah diproses');
+        if (selector.includes('wf-close-locked')) return t('Week locked', 'Đã khóa tuần', 'Minggu sudah dikunci');
+        return '120.0';
+      },
       check: async (_, check) => assert.ok(await check()),
     };
-    const run = close.run(kit, { t: en => en });
+    const run = close.run(kit, { lang, t });
+    if (outstanding) {
+      await assert.rejects(run, /Only the locks/);
+      assert.equal(cues.length, 2);
+      return;
+    }
     if (stale) {
       await assert.rejects(run, assert.AssertionError);
       assert.equal(cues.length, 2, 'old day chips must stop the case before the next caption');
@@ -532,19 +556,22 @@ async function weeklyClose() {
     assert.equal(targets.length, cues.length);
     assert.match(cues[0].vi, /Chốt kỳ/);
     assert.match(cues[1].en, /left arrow/);
-    assert.match(cues[2].vi, /Đóng tuần/);
+    assert.match(cues[2].vi, /Chốt tuần/);
     assert.match(targets[3][0], /pbmc-empty > b$/);
     assert.match(targets[3][1], /pbmc-pill--green$/);
     assert.match(cues[4].en, /120 hours/);
-    assert.match(cues[6].vi, /Làm thêm giờ/);
+    assert.match(cues[6].vi, /làm thêm giờ/);
+    const state = t('Week locked', 'Đã khóa tuần', 'Minggu sudah dikunci');
+    assert.ok(Object.values(screenWords(cues[9], lang)).every(line => line.includes(state)));
     assert.match(cues[7].en, /unlocked/);
     assert.match(targets[5][0], /pbmc-tot#1$/);
     assert.match(targets[5][1], /pbmc-tot#2$/);
     assert.match(targets[7][0], /pbmc-chk#3$/);
     assert.match(targets[7][1], /wfctx-weeklabel/);
   };
-  await exercise(false);
-  await exercise(true);
+  for (const lang of cfg.languages) await exercise(lang);
+  await exercise('en', true);
+  await exercise('vi', false, true);
 }
 
 async function payrollLanguages() {
@@ -554,16 +581,17 @@ async function payrollLanguages() {
   for (const [lang, gross, deductions, net, submit, openWeeks = true] of [
     ['en', 'Gross', 'Deductions', 'Net pay', 'Submit for approval'],
     ['vi', 'Tổng thu nhập', 'Khấu trừ', 'Thực nhận', 'Gửi để phê duyệt'],
-    ['id', 'Gross', 'Potongan', 'Net pay', 'Submit for approval'],
-    ['id', 'Gross', 'Deductions', 'Net pay', 'Submit for approval', false],
+    ['id', 'Gaji bruto', 'Potongan', 'Gaji bersih', 'Ajukan untuk disetujui'],
+    ['en', 'Gross', 'Deductions', 'Net pay', 'Submit for approval', false],
   ]) {
     const office = new Office(new EventEmitter(), pay.meta, cfg.langs[lang]);
     office.lang = lang;
     const labels = [gross, deductions, net, submit];
-    const taps = [], cues = [], amounts = ['₫57.1M', '₫6.9M'];
+    const t = (en, vi, id) => words(en, vi, id)[lang];
+    const taps = [], cues = [], amounts = t(['₫57.1M', '₫6.9M'], ['₫57.1 triệu', '₫6.9 triệu'], ['₫57.1 jt', '₫6.9 jt']);
     const target = selector => ({
       selector, waitFor: async () => {
-        if (selector.endsWith('.who')) assert.ok(navigation, 'must wait for the new document before looking for Bao Do');
+        if (selector.endsWith('.who')) assert.ok(submitted, 'must wait for submission before looking for Bao Do');
       }, getAttribute: async () => '42', count: async () => selector.endsWith('.wk') && openWeeks ? 1 : 0,
       locator: child => target(selector + ' ' + child), nth: i => target(selector + '#' + i),
       filter(options) { if (options.hasText) assert.equal(options.hasText, 'Bao Do'); return this; },
@@ -573,23 +601,22 @@ async function payrollLanguages() {
       id: 42, name, month, state: 'approval_pending', employees: 3, net: 50155500,
       balance_ok: true, approval: { with: 'Bao Do', blocked: false },
     }] } } });
-    let navigation = false;
-    const page = { locator: target, getByText: target, getByRole: target,
-      evaluate: async fn => vm.runInNewContext(`(${fn})()`, { performance: { timeOrigin: 123 } }),
-      waitForFunction: async (fn, previous) => {
-        assert.equal(taps.length, 2);
-        for (const timeOrigin of [123, 456]) {
-          navigation = vm.runInNewContext(`(${fn})(previous)`, { previous, performance: { timeOrigin } });
-          assert.equal(navigation, timeOrigin === 456);
-        }
-      } };
+    let submitted = false;
+    office.action = async (model, method, click) => {
+      assert.equal(model + '.' + method, 'hr.payslip.run.action_approval_submit');
+      await click();
+      assert.equal(taps.length, 2);
+      submitted = true;
+    };
+    // The refreshed board lives in the same document.
+    const page = { locator: target, getByText: target, getByRole: target };
     const kit = { page, office, step: async title => cues.push(screenWords(title, lang)), highlight: async (el, options) => {
       if (el.selector.endsWith('.pbr-lh-t')) assert.match(options.pointAt.selector, /pbr-lh-n$/);
       if (el.selector.endsWith('.pbr-pd')) assert.equal(options.text, true);
       if (el.selector.endsWith('.pbr-sub')) assert.equal(options.text, 'count');
       if (el.selector.endsWith('#0')) assert.match(options.also[0].selector, /\.f:not\(\.net\)#1$/);
       if (el.selector.endsWith('.full')) assert.match(options.also[0].selector, /pbr-chk:not\(\.bad\)$/);
-      if (el.selector.endsWith('.who')) assert.ok(navigation && options.preoutline && options.text);
+      if (el.selector.endsWith('.who')) assert.ok(submitted && options.preoutline && options.text);
     },
       tap: async (el, options) => {
         if (el.selector.endsWith('.pbr-nm')) assert.equal(options.text, true);
@@ -602,7 +629,7 @@ async function payrollLanguages() {
         return '3';
       },
     };
-    await pay.run(kit);
+    await pay.run(kit, { lang, t });
     for (const [step, label] of [[6, gross], [6, deductions], [7, net], [openWeeks ? 9 : 8, submit]]) {
       for (const sentence of Object.values(cues[step - 1])) assert.ok(sentence.includes(label));
     }
@@ -748,6 +775,14 @@ async function settling() {
 }
 
 function catalog() {
+  const active = caseKeys().map(key => loadCase(key).meta).filter(item => !item.parked);
+  assert.equal(active.length, 24);
+  assert.equal(active.flatMap(item => screenLanguages(item)).length, 68);
+  for (const item of active) {
+    const wide = item.shape === 'wide';
+    assert.deepEqual(screenLanguages(item), wide ? ['en', 'vi'] : cfg.languages);
+    assert.deepEqual(screenLanguages(item, 'id'), wide ? [] : ['id']);
+  }
   const root = fs.mkdtempSync(path.join(os.tmpdir(), 'hv-office-'));
   try {
     const dir = path.join(root, meta.key, 'en');
@@ -758,6 +793,19 @@ function catalog() {
       key: meta.key, lang: 'en', shape: 'wide', role: 'office', passed: false, chapters: kit.chapters,
     });
     assert.deepEqual(fs.readdirSync(dir), ['run.json']);
+    const failed = JSON.parse(fs.readFileSync(path.join(dir, 'run.json')));
+    assert.deepEqual(failed.chapters, kit.chapters);
+    assert.equal(failed.passed, false);
+    // Even a complete old Indonesian office recording must be excluded.
+    for (const lang of ['vi', 'id']) {
+      const folder = path.join(root, meta.key, lang);
+      fs.mkdirSync(folder, { recursive: true });
+      const stem = meta.key + '.' + lang;
+      fs.writeFileSync(path.join(folder, 'run.json'), JSON.stringify({
+        key: meta.key, lang, shape: 'wide', passed: true, voices: { id: { name: 'Damayanti' } }, captions: cfg.languages,
+      }));
+      for (const ext of ['.id.mp4', '.en.vtt', '.vi.vtt', '.id.vtt']) fs.writeFileSync(path.join(folder, stem + ext), 'test');
+    }
     writeCatalog(root);
     const entries = JSON.parse(fs.readFileSync(path.join(root, 'catalog.json')));
     for (const entry of entries) {
@@ -771,11 +819,9 @@ function catalog() {
       assert.ok(entry.pages[0].startsWith('/bizapp/'));
       assert.ok(!cfg.brandWord.test(JSON.stringify(entry)));
       if (entry.key === meta.key) {
-        const failed = entry.langs.en;
-        assert.deepEqual(failed.chapters, kit.chapters);
-        assert.equal(failed.file, null);
-        assert.equal(failed.silent, null);
-        assert.deepEqual(failed.subs, {});
+        assert.deepEqual(Object.keys(entry.langs), ['vi']);
+        assert.deepEqual(entry.langs.vi.voices, ['id']);
+        assert.deepEqual(entry.langs.vi.captions, cfg.languages);
       }
     }
   } finally {
@@ -795,6 +841,6 @@ async function test() {
   await hireConfirmation();
   await settling();
   catalog();
-  console.log('PASS desktop timing and scrolling, practice scope, preferences, overlays, pointer, leave layout, weekly close, payroll reload, hire checks, language recovery, settling and catalog');
+  console.log('PASS desktop timing and scrolling, practice scope, preferences, overlays, pointer, leave layout, weekly close, payroll refresh, hire checks, language recovery, settling and catalog');
 }
 test().catch(error => { console.error(error); process.exitCode = 1; });

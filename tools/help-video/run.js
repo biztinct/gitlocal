@@ -3,7 +3,7 @@ const { parseArgs } = require('node:util');
 const path = require('node:path');
 const cfg = require('./config');
 const { Kit } = require('./kit');
-const { caseKeys, loadCase } = require('./scenarios');
+const { caseKeys, loadCase, screenLanguages } = require('./scenarios');
 const { writeCatalog } = require('./catalog');
 
 function status(result) {
@@ -84,14 +84,25 @@ async function main() {
   const rows = [];
   const parked = [];
   for (const name of key === 'all' ? caseKeys() : [key]) {
-    for (const lang of values.lang === 'all' ? cfg.languages : [values.lang]) {
+    let scenario;
+    try {
+      scenario = loadCase(name);
+    } catch (error) {
+      console.error(`${name} could not load. ${error.message}`);
+      process.exitCode = 1;
+      continue;
+    }
+    if (key === 'all' && scenario.meta.parked) {
+      parked.push({ case: name, reason: scenario.meta.parked });
+      continue;
+    }
+    const screens = screenLanguages(scenario.meta, values.lang);
+    if (!screens.length) {
+      console.log(`${name} skips the ${values.lang} screen. Use --lang en --voices id for Indonesian speech.`);
+    }
+    for (const lang of screens) {
       let result;
       try {
-        const scenario = loadCase(name);
-        if (key === 'all' && scenario.meta.parked) {
-          parked.push({ case: name, reason: scenario.meta.parked });
-          break;
-        }
         result = await record(scenario, lang, values);
       } catch (error) {
         console.error(`${name} ${lang}: expected a complete recording, saw ${error.message}`);

@@ -20,7 +20,7 @@ async function showAmount(kit, value, expected) {
   return true;
 }
 
-async function run(kit) {
+async function run(kit, { t }) {
   const page = kit.page;
   // pb_me_portal_website/views/pbme_chrome.xml:59–63, tab from pb_me_portal/models/pb_me_home.py:260.
   const payslips = tabs(page).payslips;
@@ -47,11 +47,13 @@ async function run(kit) {
   await kit.tap(show);
 
   await kit.step({
-    en: 'Tap {ui:View} on the latest payslip.',
-    vi: 'Chạm {ui:Chế độ xem} trên phiếu lương mới nhất.',
-    id: 'Ketuk {ui:Tampilan} pada slip gaji terbaru.',
+    en: 'Tap {ui:View payslip} on the latest payslip.',
+    vi: 'Chạm {ui:Xem} trên phiếu lương mới nhất.',
+    id: 'Ketuk {ui:Lihat} pada slip gaji terbaru.',
   });
   await kit.scrollTo(view);
+  if (!await kit.check('Latest payslip has the translated View payslip action', async () =>
+    await kit.text(view) === t('View payslip', 'Xem', 'Lihat'))) return;
   await kit.tap(view);
 
   // pb_me_portal/views/portal_templates.xml:845–861. The seed names the basic row and its category alike.

@@ -21,11 +21,10 @@ const meta = {
   },
 };
 
-async function run(kit, { lang }) {
+async function run(kit, { lang, t }) {
   const page = kit.page;
-  // The seed names her Lan Nguyen. The Vietnamese greeting uses the last
-  // word of her name (pb_me_portal/models/pb_me_home.py:467–486).
-  const expectedName = lang === 'vi' ? 'Nguyen' : 'Lan';
+  // Vietnamese keeps the full display name. The other greetings use the first name.
+  const expectedName = lang === 'vi' ? people.employee.name : 'Lan';
   // pb_me_portal/views/portal_templates.xml:219–222.
   const greeting = page.locator('.pbme-greet > em');
   // pb_me_portal/views/portal_templates.xml:276–283, 616–618.
@@ -33,7 +32,8 @@ async function run(kit, { lang }) {
   const shift = page.locator('[data-pbme-slot="needs"] a[href$="/my/work/schedule"]');
   const shiftCount = shift.locator('.pbme-need-body > b');
   // pb_me_portal/views/portal_templates.xml:432–438.
-  const leaveRing = page.locator('[data-pbme-slot="leave"] .pbme-ring');
+  const leave = page.locator('[data-pbme-slot="leave"]');
+  const leaveRing = leave.locator('.pbme-ring');
   const balance = leaveRing.locator('.pbme-ring-in b');
   // pb_me_portal_website/views/pbme_chrome.xml:59–68.
   const moreIcon = page.locator('nav.o_pbme_appbar [data-tab="more"] .o_pbme_pill');
@@ -67,8 +67,12 @@ async function run(kit, { lang }) {
     vi: 'Bạn cũng có thể xem mình còn bao nhiêu ngày nghỉ phép năm.',
     id: 'Anda juga bisa melihat sisa hari cuti tahunan.',
   });
-  if (!await kit.check('Home shows 9 annual leave days left', async () =>
-    await kit.text(balance) === '9')) return;
+  if (!await kit.check('Home shows 9 of 12 annual leave days left', async () => {
+    const kind = (await leave.locator('#pbme-leave-h').textContent()).trim();
+    const allocation = await kit.text(leave.locator('.pbme-leave-cap'));
+    return kind === t('Annual leave', 'Nghỉ phép năm', 'Cuti tahunan')
+      && await kit.text(balance) === '9' && /\b12\b/.test(allocation);
+  })) return;
   await kit.highlight(leaveRing, 1300);
 
   await kit.step({

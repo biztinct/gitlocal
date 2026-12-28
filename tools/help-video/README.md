@@ -20,10 +20,11 @@ PGHOST=127.0.0.1 PGPORT=5544 node run.js leave.ask-for-days-off --lang en --voic
 PGHOST=127.0.0.1 PGPORT=5544 node run.js pay.open-your-payslip --lang vi --no-reset --out ./out
 PGHOST=127.0.0.1 PGPORT=5544 node run.js all --lang all
 node catalog.js
-node test/captions.js && node test/errors.js && node test/office.js && node test/voices.js
+node test/captions.js && node test/errors.js && node test/phone.js && node test/office.js && node test/voices.js
 ```
 
 Use a case key or `all`. The `--lang` option chooses the screen language. Use `en` (default), `vi`, `id` or `all`.
+Phone cases use all three screens. Office cases use English and Vietnamese screens and skip `--lang id`. For an office video with Indonesian speech on an English screen, use `--lang en --voices id`.
 Each screen gets all three voices and all three caption tracks by default. For a quick test, use `--voices id` or a comma-separated list such as `--voices en,vi`. All three caption tracks are still written. Use a separate output folder for tests because a retry replaces all earlier tracks for that case and screen.
 Batches continue after failures, print a table and exit 1 if any run fails.
 Set `meta.parked` to a reason to skip a case in full batches. A named run still works. Full batches list parked cases. Every run refreshes the catalog in the output folder.
@@ -53,7 +54,7 @@ The error check covers every tab and popup. It reports the first three uncaught 
 Check results such as `PASS (1 unchecked)` before publishing. The catalog keeps each case’s parking reason in `parked`.
 Failed checks save `failed-<n>.png`. A failed phone recording prefixes its voiced movies with `FAILED-`. A failed office run leaves diagnostics and removes its playable output and subtitles.
 `node catalog.js` reads the default output root and writes `out/catalog.json`. Check each language’s
-`passed`, `unchecked`, `voices` and `captions`. The `files` and `subs` maps give filenames by language. A null result means unrecorded.
+`passed`, `unchecked`, `voices` and `captions`. The `files` and `subs` maps give filenames by language. Only supported screens with a passing run and a playable movie appear in `langs`. See the individual `run.json` files for failed checks.
 
 ## Rules
 

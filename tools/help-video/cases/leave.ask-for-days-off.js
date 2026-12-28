@@ -1,4 +1,4 @@
-const { people, tabs, nextWeekday } = require('./common');
+const { people, tabs, nextWeekday, leaveRow } = require('./common');
 
 const meta = {
   key: 'leave.ask-for-days-off', group: 'Leave', set: 1, role: 'employee',
@@ -15,7 +15,7 @@ const meta = {
   pages: ['/my/work/leave'], login: people.employee.login,
 };
 
-async function run(kit, { t }) {
+async function run(kit, { lang, t }) {
   const page = kit.page;
   const from = nextWeekday(1, 2);
   const to = nextWeekday(3, 2);
@@ -129,7 +129,7 @@ async function run(kit, { t }) {
   });
   await kit.check('Dates and waiting state in My requests', async () => {
     const rows = page.locator('.pbew-lvlist [data-pbew-leave]');
-    const row = rows.filter({ has: page.locator('.pbew-lv-when').filter({ hasText: from }).filter({ hasText: to }) })
+    const row = leaveRow(page, lang, from, to, t('3 days', '3 ngày', '3 hari'))
       .filter({ has: page.locator('.pbew-lv-type').filter({ hasText: annual }) });
     if (await row.count() !== 1 || !await row.locator('.pbme-badge--confirm').isVisible()) {
       throw new Error(`Expected annual leave ${from} to ${to} waiting for approval, saw ${JSON.stringify(await rows.allInnerTexts())}`);

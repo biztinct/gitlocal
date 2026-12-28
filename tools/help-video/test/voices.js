@@ -114,8 +114,11 @@ async function test() {
     assert.deepEqual(en.captions, langs);
     assert.equal(en.files.id, key + '.en.id.mp4');
     assert.equal(en.subs.vi, key + '.en.vi.vtt');
-    assert.deepEqual(vi.voices, []);
-    assert.deepEqual(vi.captions, []);
+    assert.equal(vi, undefined, 'unrecorded screen');
+    const movie = fs.readFileSync(file('en.mp4'));
+    for (const voice of langs) fs.rmSync(file(voice + '.mp4'));
+    assert.equal(catalog(root).en, undefined, 'captions and a silent master alone cannot be played');
+    for (const voice of langs) fs.writeFileSync(file(voice + '.mp4'), movie);
     fs.rmSync(file('vi.mp4'));
     fs.rmSync(file('id.vtt'));
     assert.deepEqual(catalog(root).en.voices, ['en', 'id']);
@@ -148,6 +151,7 @@ async function test() {
     assert.equal(messages.length, 1);
     assert.match(messages[0], /Speech in vi/);
     assert.equal(late.passed, false);
+    assert.equal(catalog(root).en, undefined, 'failed run');
     assert.deepEqual(late.voices.en.overruns, []);
     assert.deepEqual(late.voices.id.overruns, []);
     assert.equal(late.voices.vi.overruns[0].over, 0.151);

@@ -1,4 +1,4 @@
-const { isoDate, people, tabs } = require('./common');
+const { isoDate, people, tabs, printedMonth } = require('./common');
 
 const meta = {
   key: 'pay.see-your-tax', group: 'Pay', set: 1, role: 'employee',
@@ -11,7 +11,7 @@ const meta = {
   pages: ['/my/more', '/my/taxsheet'], login: people.employee.login,
 };
 
-async function run(kit, { t }) {
+async function run(kit, { lang, t }) {
   const page = kit.page;
   // pb_me_portal_website/views/pbme_chrome.xml:59–63, tab from pb_me_portal/models/pb_me_home.py.
   const more = tabs(page).more;
@@ -33,9 +33,7 @@ async function run(kit, { t }) {
   const today = new Date(isoDate());
   const periods = [1, 2, 3].map(offset =>
     new Date(Date.UTC(today.getUTCFullYear(), today.getUTCMonth() - offset, 1)));
-  const labels = periods.map(period => period.toLocaleDateString('en-US', {
-    month: 'short', year: 'numeric', timeZone: 'UTC',
-  }));
+  const labels = periods.map(period => printedMonth(period, lang));
   let column;
 
   await kit.step({

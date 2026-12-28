@@ -31,7 +31,7 @@ async function run(kit, { t }) {
   const need = page.locator(`[data-pbme-slot="needs"] a[href$="${path}"]`);
   // pb_ess_workforce/views/portal_templates.xml:269–271, 286–303, 320–327.
   const previous = page.locator(`.pbew-weeknav a[href$="${path}?week=${week}"]`);
-  const row = page.locator('.pbew-wk tbody tr').nth(fixWeekday - 1);
+  const row = page.locator('[role="region"][aria-label] .pbew-wk tbody tr').nth(fixWeekday - 1);
   const fixLink = row.locator(`a[href="#fix-${missing}"]`);
   const form = page.locator(`form[action$="${path}/fix"]`);
 

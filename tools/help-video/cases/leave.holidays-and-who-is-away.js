@@ -51,12 +51,10 @@ async function run(kit, { lang }) {
   await kit.scrollTo(more);
   await kit.tap(more);
 
-  // pb_timeoff/i18n/id_ID.po:2944–2950 translates the office label only.
-  // Both the employee menu and the page heading still say Public holidays.
   await kit.step({
     en: 'Open {ui:Public holidays}. Pick the year you want to see.',
     vi: 'Mở {ui:Ngày lễ}. Chọn năm bạn muốn xem.',
-    id: 'Buka {ui:Public holidays}. Pilih tahun yang ingin Anda lihat.',
+    id: 'Buka {ui:Hari libur nasional}. Pilih tahun yang ingin Anda lihat.',
   });
   await kit.scrollTo(holidays);
   await kit.tap(holidays);

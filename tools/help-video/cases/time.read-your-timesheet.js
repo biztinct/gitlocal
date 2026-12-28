@@ -22,7 +22,7 @@ async function run(kit) {
   const previous = page.locator(`.pbew-weeknav a[href$="/my/work/timesheet?week=${week}"]`);
   const cards = page.locator('.pbew .pbme-tiles');
   const totals = cards.locator('.pbme-tile-v');
-  const monday = page.locator('.pbew-wk tbody tr').first().locator('td.pbme-num');
+  const monday = page.locator('[role="region"][aria-label] .pbew-wk tbody tr').first().locator('td.pbme-num');
 
   await kit.step({ en: 'Tap {ui:More}.', vi: 'Chạm {ui:Khác}.', id: 'Ketuk {ui:Lainnya}.' });
   await kit.scrollTo(more);
@@ -62,9 +62,9 @@ async function run(kit) {
   })) return;
 
   await kit.step({
-    en: 'Each row shows the same numbers for one day. Look across to see how they compare.',
-    vi: 'Mỗi dòng cho biết các số đó cho một ngày. Nhìn sang bên để so sánh.',
-    id: 'Setiap baris menampilkan angka itu untuk satu hari. Lihat ke samping untuk membandingkannya.',
+    en: 'Each row shows one day. Swipe sideways to compare the hours.',
+    vi: 'Mỗi dòng là một ngày. Vuốt ngang để so sánh số giờ.',
+    id: 'Setiap baris menunjukkan satu hari. Geser ke samping untuk membandingkan jam kerja.',
   });
   await kit.check('Monday has eight scheduled hours, nine clock hours and one hour difference', async () => {
     const hours = (await monday.allInnerTexts()).map(text => Number(text.replace(',', '.')));
