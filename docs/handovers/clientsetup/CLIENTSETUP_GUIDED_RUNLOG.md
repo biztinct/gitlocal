@@ -155,3 +155,47 @@ Not seen: saving night work (no undo), several answers saved at once, the transl
 signed-in walk on the server clone. Carried into stage 5: walk 3 polish D1–D5 (nameless "Changing" row with
 several rule sets, no maximum on overtime limits, back-button sentence, remaining "ceiling" words, title of
 the shifts question in vi/id).
+
+## Stage 5 — Pay (26–28 Dec 2026)
+
+Route Fable + Codex (gpt-6.3-astra, high; session 01a2b11e-727a-7271-aaa0-0a9fa658875d). Tasks 1–3 plus
+fifteen send-backs; six independent Opus checks; three Chrome walks. Branch `clientsetup-guided-s5`,
+parked as `parked/clientsetup-guided-s5`, merged with origin/19.1 d8a3e3fd2-era (ATTREVIEW V6, PAYAIDESK P9).
+
+Built: pay clean-up, pay-change alert, other-name bank accounts, closing day, payday, tax year start month,
+normal working days, pay month dates table (12 suggested months per scheme), scheme choice, statutory link.
+Review warns before Confirm when a month has a payslip; Undo is partial and names what it kept.
+
+Owner decisions taken during the stage (27 Dec 2026):
+- CS160: the Payroll calendar builder moves a payday on a weekend / public holiday / full company day off
+  to the working day before (new months only; closing date keeps its plain day; existing months never change).
+- CS162: per-company setting `res.company.pb_payday_conflict` ("If the moved payday falls before the closing
+  date": close_before default / same_day / pay_after / keep), on Payroll > Calendar > Plan the year.
+Shared payday calculation lives in `pb_hr_payroll_formula/pay_calendar.py` (dependency of both callers).
+
+Wider than planned: guard on deleting pay months with payslips or closed (All months list, remove_month;
+demo remover has its own narrow private path); months-ahead countdown across years; Payobook button styles
+on the Payroll calendar; Hiring shared calendar follows the following-month payday roll; client page script
+stamp now follows the module version; wording polish in pb_insights, pb_hr_flow, pb_workforce_insights.
+
+Checks at the final commits: `/pb_client_setup:TestGuidedClient` 61/61 alone; wide run 2,007 tests, branch
+run 672 tests, post-merge run 944 tests — every failure also fails on origin/19.1 the same day (pb_blueprint
+19, pb_hiring 20, pb_settings 5, pb_payruns TestRunScreen 5, pb_workforce_setup TestP5c, and after V6
+pb_attendance_policy / pb_time_pay 14); TestRosterPacks 21/21 after the V6 merge (holiday over approved
+leave still sends nothing to staff; the extra chatter entry is V6's own approval tracking note).
+Walk 2: payday, closing day, tax year, other-name accounts, normal days, month dates confirmed, verified in
+the settings and the database, undone, verified back; all four payday-conflict choices verified on built
+months (February 2027). Walk 3: 15 of 22 reported items FIXED on screen, 1 fixed afterwards (send-back 14),
+5 need a lower-rights login (S1, P2, P3, P9, P11; confirmed by code check only).
+Server clone 28 Dec 10:45 am: 21-module upgrade 2 min 22 s, 0 ERROR/CRITICAL in five logs, bundles build,
+65 routes validate, 0 crons, 0 mail servers, pb_payday_conflict filled with close_before; removed by hand.
+Versions: pb_client_setup 19.0.15.2.8, pb_comp_ben 19.0.1.8.16, pb_blueprint 19.0.1.11.16, pb_hiring
+19.0.2.50.3, pb_hr_payroll_formula 19.0.1.176.6, pb_demo_seed 19.0.1.4.4, pb_insights 19.0.5.4.6,
+pb_workforce_insights 19.0.1.1.4, pb_hr_flow 19.0.1.3.2, pb_hr_workforce 19.0.4.27.7, pb_attendance_policy
+19.0.1.9.1 (version clash with main resolved), pb_payruns tests only.
+
+Not seen: two people changing one month at once; undo with a closed month; Remove demo people in a browser;
+vi/id on the administrator screens; the five lower-rights items on screen; send-back 14's phone-width
+calendar row in a browser; a signed-in walk on the server clone. Local note: upgrading pb_timeoff alone on
+the local template fails in rize_policy_views.xml (KeyError 542) on main too; fine on the server.
+Open: W2-P2 (settings links open in new tab vs same tab), P6 (US-style date on Settings > Pay run review).
