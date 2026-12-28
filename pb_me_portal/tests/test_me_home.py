@@ -296,6 +296,12 @@ class TestMeHome(TransactionCase):
             home = self.Home.with_context(lang=lang)
             day = date(2027, 1, 7)
             label = home.fmt_date(day)
+            vn = home.with_context(tz='Asia/Ho_Chi_Minh')
+            self.assertEqual(vn.fmt_date(datetime(2027, 1, 7, 23, 30)),
+                             vn.fmt_date(date(2027, 1, 8)))
+            self.assertEqual(vn.fmt_date(day), label)
+            self.assertEqual(home.with_context(tz='America/Los_Angeles').fmt_date(day), label)
+            self.assertEqual(vn._page_day(datetime(2027, 1, 31, 23, 30)), date(2027, 2, 1))
             self.assertEqual(home.fmt_date('2027-01-07'), label)
             self.assertEqual(home.fmt_date(False), '')
             self.assertTrue(label.startswith('7 ') and label.endswith(' 2027'), label)
@@ -306,6 +312,19 @@ class TestMeHome(TransactionCase):
             if lang == 'vi_VN':
                 self.assertNotIn('Jan', label)
                 self.assertNotIn('Thu ', home.fmt_date(day, weekday=True))
+
+    def test_requests_sort_plain_days_and_utc_times_by_local_day(self):
+        home = self.Home.with_user(self.user).with_context(tz='Asia/Ho_Chi_Minh')
+        stamp = datetime(2027, 1, 31, 23, 30)
+        rows = [{'id': i, 'date': day, 'created': stamp, 'bucket': 'wait'}
+                for i, day in enumerate((date(2027, 1, 31), stamp), 1)]
+        source = {'model': 'hr.employee', 'employee_field': 'id',
+                  'date_field': 'create_date', 'state_field': 'active'}
+        with patch.object(type(home), '_my_requests_sources', return_value=[source]), \
+                patch.object(type(home), '_my_requests_rows', return_value=rows):
+            result = home.get_my_requests(self.employee)
+        self.assertEqual([r['date'] for r in result['rows']],
+                         [date(2027, 2, 1), date(2027, 1, 31)])
 
     def test_09_short_name_and_daypart(self):
         Home = self.Home

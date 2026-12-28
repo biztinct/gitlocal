@@ -365,7 +365,7 @@ class PbMePortal(CustomerPortal):
         shown = data['rows'][:page * size]
         months = []
         for row in shown:
-            month = row['date'].date().replace(day=1)
+            month = row['date'].replace(day=1)
             if not months or months[-1]['month'] != month:
                 months.append({'month': month, 'rows': []})
             months[-1]['rows'].append(row)

@@ -25,6 +25,37 @@ test("a blank page must not certify a filtered week", () => {
     assert.equal(board.cleanWeek, false);
 });
 
+test("clearing department, search and chips keeps the week and reloads once", () => {
+    const board = component("pb_close_lens.js", "PbCloseLens");
+    board.state = { data: { flagged_total: 0 }, page: 3 };
+    board.wf = { departmentId: 7, search: "", weekStart: "2027-01-04" };
+    let reads = 0;
+    board.load = () => reads++;
+    board.ctxSvc = { set(patch) {
+        const changed = Object.keys(patch).some(k => patch[k] !== board.wf[k]);
+        Object.assign(board.wf, patch);
+        if (changed) { board.load(); }
+        return changed;
+    } };
+    assert.equal(board.isFiltered, true);
+    assert.equal(board.departmentOnly, true);
+    board.wf.search = "Example";
+    assert.equal(board.departmentOnly, false);
+    board.wf.departmentId = false;
+    assert.equal(board.isFiltered, true);
+    board.wf.departmentId = 7;
+    board.state.filterKind = "missing_punch";
+    board.clearFilters();
+    assert.equal(board.isFiltered, false);
+    assert.equal(board.cleanWeek, true);
+    assert.equal(board.state.page, 1);
+    assert.equal(board.wf.weekStart, "2027-01-04");
+    assert.equal(reads, 1);
+    board.state.filterReviewed = "done";
+    board.clearFilters();
+    assert.equal(reads, 2);
+});
+
 test("lock labels count only past and current open days and keep the server verdict", () => {
     const board = component("pb_close_lens.js", "PbCloseLens");
     const days = [{ locked: true }, { locked: false }, { is_future: true }];

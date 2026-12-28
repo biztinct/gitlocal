@@ -260,6 +260,7 @@ class TestRunScreen(TransactionCase):
         self.assertEqual(card()['employer_cost'], 0)
         self._line(slip, 'ER1', 'COMP', -250, role='employer_cost')
         self._line(slip, 'ER2', 'COMP', 100, role='employer_cost', detail=True)
+        self.assertEqual(card()['employer_cost'], run.pb_total_employer_cost)
         self.assertEqual(card()['employer_cost'], 250)
         other = self.env['hr.formula.config'].create({
             'name': 'Other currency', 'code': 'PRSFOREIGN', 'country_code': 'IN',
@@ -273,6 +274,20 @@ class TestRunScreen(TransactionCase):
         self.assertIsNone(screen['money']['total_cost'])
         second.state = 'cancel'
         self.assertEqual(card()['employer_cost'], 250)
+
+    def test_board_keeps_signed_backpay_contribution(self):
+        if 'pb_backpay_band_amount' not in self.env['hr.payslip.line']._fields:
+            self.skipTest('Install back pay for the signed adjustment check')
+        run = self._run(config=self.viet)
+        slip = self._slip(run, self.emp_a, formula_config_id=self.viet.id)
+        self._line(slip, 'ER', 'COMP', 250, role='employer_cost')
+        correction = self._line(slip, 'ERADJ', 'COMP', -40, role='employer_cost')
+        correction.write({'pb_backpay': True, 'pb_backpay_band_amount': -40})
+        run._compute_pb_totals()
+        self.assertEqual(run.pb_total_employer_cost, 210)
+        card = self.board._board_cards(run)['batches'][0]
+        self.assertEqual(card['employer_cost'], run.pb_total_employer_cost)
+        self.assertEqual(self._screen(run)['money']['employer_cost'], 210)
 
     def test_custom_approval_titles_stay_as_entered(self):
         title = 'Check the northern team'

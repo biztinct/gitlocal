@@ -147,7 +147,8 @@
               <span t-if="!state.data.all_locked">Check the payroll handoff before locking the week.</span>
             </div>
             <div class="pbmc-empty" t-elif="!rows.length">
-              <b>No flags match this selection.</b>
+              <b t-if="departmentOnly">No flags in this department</b>
+              <b t-else="">No flags match this selection.</b>
               <button class="pbmc-b pbmc-b--out" t-if="isFiltered" t-att-disabled="state.busy"
                       t-on-click="() => this.clearFilters()">Clear filters</button>
             </div>

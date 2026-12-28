@@ -690,17 +690,19 @@ class PbHolidays(models.AbstractModel):
 
     @api.model
     def _own_calendar(self):
-        """One active employee for this account in its current allowed company."""
+        """Prefer the current company. Else accept only one active link across all companies."""
         user = self.env.user
         company = self.env.company
         if user._is_public() or not user.active or company not in user.company_ids:
             return None
-        employees = self.env['hr.employee'].sudo().search([
-            ('user_id', '=', self.env.uid), ('active', '=', True),
-            ('company_id', '=', company.id),
-        ], limit=2)
+        Employee = self.env['hr.employee'].sudo()
+        own = [('user_id', '=', self.env.uid), ('active', '=', True)]
+        employees = Employee.search(own + [('company_id', '=', company.id)], limit=2)
+        if not employees:
+            employees = Employee.search(own, limit=2)
         if len(employees) != 1:
             return None
+        company = employees.company_id
         # Never let a version chosen in the request replace today's assignment.
         calendar = employees.current_version_id.resource_calendar_id
         if not calendar or not calendar.active or (calendar.company_id and calendar.company_id != company):

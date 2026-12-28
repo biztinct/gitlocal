@@ -309,7 +309,13 @@ export class PbCloseLens extends Component {
     /** Is the table showing something narrower than the week? The chips row
      *  renders a "clear" affordance only when there is something to clear. */
     get isFiltered() {
-        return !!(this.state.filterKind || this.state.filterReviewed);
+        return !!(this.wf.departmentId || this.wf.search ||
+            this.state.filterKind || this.state.filterReviewed);
+    }
+
+    get departmentOnly() {
+        return !!this.wf.departmentId && !this.wf.search &&
+            !this.state.filterKind && !this.state.filterReviewed;
     }
 
     /** The kind currently filtered to, as its summary row — the bulk button
@@ -424,7 +430,10 @@ export class PbCloseLens extends Component {
         this.state.filterKind = false;
         this.state.filterReviewed = false;
         this.state.page = 1;
-        this.load();
+        // A change to the shared filters already reloads the lens via onChange.
+        if (!this.ctxSvc.set({ departmentId: false, search: "" })) {
+            this.load();
+        }
     }
 
     goPage(delta) {

@@ -581,7 +581,8 @@ class PbPayruns(models.AbstractModel):
                 'net': None if mixed else net or 0.0,
                 'gross': None if mixed else self._safe(lambda r=run: r.pb_total_gross) or 0.0,
                 'deductions': None if mixed else self._safe(lambda r=run: r.pb_total_deductions) or 0.0,
-                'employer_cost': None if mixed else by_currency.get(run_currency['name']),
+                'employer_cost': (run.pb_total_employer_cost
+                                  if not mixed and by_currency.get(run_currency['name']) else None),
                 # The run's own health, already stored beside its totals.
                 'balance_ok': balance_ok,
                 'balance_gap': balance_gap,
@@ -2711,11 +2712,11 @@ class PbPayruns(models.AbstractModel):
 
     @api.model
     def _company_contributions(self, runs):
-        """Extra charges only. No line is different from a line worth zero.
+        """Check for contribution lines per run and currency, including zero lines.
 
         As in _pb_slip_totals, omit cancelled slips and breakdown rows.
-        Group by currency BEFORE summing. Even a second currency without
-        charges makes a single run-wide figure unsafe to show.
+        Even a second currency without charges rules out a run-wide figure.
+        The stored run total already accounts for signed back-pay adjustments.
         """
         if not runs or 'pay_role' not in self.env['hr.payslip.line']._fields:
             return {}
@@ -2723,11 +2724,11 @@ class PbPayruns(models.AbstractModel):
         self.env['hr.payslip'].flush_model(
             ['payslip_run_id', 'state', 'formula_config_id', 'company_id'])
         self.env['hr.payslip.line'].flush_model(
-            ['slip_id', 'pay_role', 'component_detail', 'total'])
+            ['slip_id', 'pay_role', 'component_detail'])
         self.env['hr.formula.config'].flush_model(['currency_id'])
         self.env['res.company'].flush_model(['currency_id'])
         self.env.cr.execute("""
-            SELECT p.payslip_run_id, cur.name, SUM(ABS(l.total))
+            SELECT p.payslip_run_id, cur.name, BOOL_OR(l.id IS NOT NULL)
               FROM hr_payslip p
               JOIN hr_payslip_run r ON r.id = p.payslip_run_id
               JOIN res_company co ON co.id = p.company_id
@@ -2740,8 +2741,8 @@ class PbPayruns(models.AbstractModel):
              GROUP BY p.payslip_run_id, cur.name
         """, (tuple(runs.ids),))
         by_run = {}
-        for rid, currency, amount in self.env.cr.fetchall():
-            by_run.setdefault(rid, {})[currency] = float(amount) if amount is not None else None
+        for rid, currency, has_line in self.env.cr.fetchall():
+            by_run.setdefault(rid, {})[currency] = has_line
         return by_run
 
     @api.model
