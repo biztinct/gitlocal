@@ -199,3 +199,41 @@ vi/id on the administrator screens; the five lower-rights items on screen; send-
 calendar row in a browser; a signed-in walk on the server clone. Local note: upgrading pb_timeoff alone on
 the local template fails in rize_policy_views.xml (KeyError 542) on main too; fine on the server.
 Open: W2-P2 (settings links open in new tab vs same tab), P6 (US-style date on Settings > Pay run review).
+
+## Stage 6 — Company and people (28 Dec 2026)
+
+Route Fable + Codex. Builder: Codex gpt-6.3-astra, high effort, session 01a2ba45-7017-7ee2-bd25-b881ee8d880c
+(brief + send-backs 0–9). Checkers: four new Opus 5.6 agents (report only), three Chrome walks on a local
+copy. Only pb_client_setup changed (19.0.16.10.0): company_packs.py, people_packs.py, migration 19.0.16.0.0,
+match audit CLIENTSETUP_GUIDED_S6_MATCH_AUDIT.md.
+
+Decisions taken while building:
+- CO-05 (site name and colour) is a note with an "Open in settings" link, no Confirm (a direct save would
+  need Branding work).
+- A country change is refused whenever it could start a localisation install ("Ask your Payobook team to
+  set the country").
+- CO-09 (who has access): refused across companies the administrator does not manage; ticks name the
+  companies; Undo needs a tick; the change log names the administrator; the client page never reveals a match.
+- Blank = keep; an explicit "Remove" clears a value.
+- A job created by an answer arrives with 0 to hire, hiring paused, not published (the product's own
+  Close role).
+- Send-back is allowed on blocked rows, with an optional plain-text reason (500 characters).
+- Shared rule for every stage: "Saved in settings" on the client page only for a positive, evaluated
+  equality against the current setting, re-checked on each open.
+
+What the checks found and what was done: country install path, cross-company access, lost workbooks
+(send-back 1); blocked rows could not be sent back, detached HOOT click (2); private-match rule over-applied
+to roster (3); stale "Saved in settings", job arriving open for hiring (4); false "Sent for review" for
+week_people / late_groups, level un-archive needing the HR role (5); four failing new tests (6); an
+administrator without the recruiter role could not save a new job (7); None-vs-False false "Saved", job undo
+with applicants, `/odoo/` link prefix (8); phone wrap and review scroll (9).
+
+Checks at f4ebe86f7 (merged with main 749e3397a): `/pb_client_setup:TestGuidedClient` 86/86 alone; rest of
+`/pb_client_setup` 388/388; 0 failed, 0 ERROR/CRITICAL lines in either log. Walk 3: READY TO PARK.
+Server clone 28 Dec about 5:45 pm: upgrade 2 min 17 s, 0 ERROR/CRITICAL in five logs, bundles build,
+48 packs, 65 routes validate, 0 crons, 0 mail servers; removed by hand, live site 200.
+
+Not seen: a save without the HR role on screen; a forced rollback; an allowed country change; people with
+several companies; the review screen in vi/id; send-backs 8 and 9 in a browser.
+Not built by design: notice and probation per country, usual working week, pausing hiring (no single
+setting to save into).
