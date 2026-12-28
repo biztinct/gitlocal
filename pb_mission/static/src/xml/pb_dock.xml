@@ -17,7 +17,7 @@
       <!-- ==================== collapsed: the 44px badge strip ==================== -->
       <t t-if="state.collapsed">
         <button class="pbms-dock__strip" t-on-click="() => this.toggleCollapsed()"
-                t-attf-title="Needs you · {{ total }}"
+                t-att-title="dockTitle"
                 aria-label="Expand the approvals dock">
           <span class="pbms-dock__stripic" t-out="ic('inbox', 16)"/>
           <span class="pbms-dock__stripn" t-if="total" t-esc="total"/>
@@ -54,7 +54,7 @@
         <!-- WF2 P4b (D20): one line with the workflow task count; it opens
              the Approvals inbox, where the tasks are listed. No new cards. -->
         <button class="pbms-dock__tasks" t-if="taskCount" t-on-click="() => this.openQueue()"
-                t-attf-aria-label="{{ taskCount }} workflow {{ taskCount === 1 ? 'task' : 'tasks' }} for you. Open Approvals.">
+                t-att-aria-label="taskTitle">
           <span class="pbms-dock__tasksic" t-out="ic('checkCircle', 13)"/>
           <span class="pbms-dock__taskst"><b t-esc="taskCount"/> <t t-if="taskCount === 1">workflow task for you</t><t t-else="">workflow tasks for you</t></span>
           <span t-out="ic('chevron', 12)"/>
@@ -73,19 +73,15 @@
 
           <!-- ==== empty state 1: nothing is waiting (the green-check moment) ==== -->
           <div class="pbms-dock__clear"
-               t-if="!state.loading and !state.failed and hasTeam and !items.length">
+               t-if="showEmpty and hasTeam">
             <span class="pbms-dock__clearic" t-out="ic('checkCircle', 26)"/>
-            <b t-if="!taskCount">All clear</b>
-            <!-- WF2 P2b (D25): with workflow tasks on the line above, the
-                 empty list below speaks only for approvals, so both are
-                 true at once. -->
-            <p t-if="taskCount">No approvals are waiting on you.</p>
-            <p t-else="">Nothing is waiting on you right now.</p>
+            <b>All clear</b>
+            <p>Nothing is waiting on you right now.</p>
           </div>
 
           <!-- ==== empty state 2: this user manages nobody ==== -->
           <div class="pbms-dock__clear pbms-dock__clear--noteam"
-               t-if="!state.loading and !state.failed and !hasTeam">
+               t-if="showEmpty and !hasTeam">
             <span class="pbms-dock__clearic" t-out="ic('users', 26)"/>
             <b>No reports</b>
             <p>Approvals arrive here when someone reports to you.</p>
@@ -144,13 +140,13 @@
                 <div class="pbms-dcard__acts">
                   <button class="pbms-dcard__act pbms-dcard__act--ok"
                           t-att-disabled="!it.can_approve or state.busy[key(it)]"
-                          t-attf-title="Approve · {{ it.employee.name }}"
+                          t-att-title="approveTitle(it)" t-att-aria-label="approveTitle(it)"
                           t-on-click="() => this.approve(it)">
                     <span t-out="ic('check', 13)"/>
                   </button>
                   <button class="pbms-dcard__act pbms-dcard__act--no"
                           t-att-disabled="!it.can_refuse or state.busy[key(it)]"
-                          t-attf-title="Refuse · {{ it.employee.name }}"
+                          t-att-title="refuseTitle(it)" t-att-aria-label="refuseTitle(it)"
                           t-on-click="() => this.openRefuse(it)">
                     <span t-out="ic('x', 13)"/>
                   </button>
@@ -175,15 +171,12 @@
                holds trips and leaves would promise something it does not do. -->
           <div class="pbms-dock__clean" t-if="cleanItems.length" data-coach="wf-clean">
             <p class="pbms-dock__cleanp">
-              <b><t t-esc="cleanItems.length"/></b> clean overtime —
-              hours match the grid, under every ceiling, on an open day.
+              <span>Overtime matches the recorded hours, meets the limits and falls on an open day.</span>
             </p>
             <button class="pbms-dock__cleanb" t-att-disabled="state.batching"
                     t-on-click="() => this.approveAllClean()">
               <span t-out="ic('check', 13)"/>
-              <span t-if="!state.batching">
-                Approve all <t t-esc="cleanItems.length"/> clean
-              </span>
+              <span t-if="!state.batching" t-esc="approveOvertimeLabel"/>
               <span t-if="state.batching">Approving…</span>
             </button>
           </div>

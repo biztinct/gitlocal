@@ -296,6 +296,15 @@ class TestLeaveCalendarFacts(LcFixture, TransactionCase):
         self.assertEqual(note(self.sat), 'Today is not a working day.')
         self.assertEqual(note(self.wed), 'Today is a holiday: LC3 Founders Day.')
 
+    def test_holiday_names_need_a_verified_work_calendar(self):
+        with patch.object(leave_calendar_mine.PbLeaveCalendarMine, '_lcm_today',
+                          return_value=self.wed), patch.object(
+                type(self.env['pb.holidays']), '_own_calendar', return_value=None):
+            page = self._page(month=self.month, day=self.wed.isoformat())
+        self.assertNotIn('LC3 Founders Day', repr(page))
+        self.assertFalse(page['day']['holiday'])
+        self.assertTrue(page['has_any'], 'The approved leave list is still available')
+
     def test_14_month_label_and_default_day(self):
         page = self._page(month=self.month)
         self.assertEqual(page['month_label'],
@@ -347,6 +356,27 @@ class TestLeaveCalendarPage(LcFixture, HttpCase):
         self.assertIn('Half day', half.text)
         self.assertIn('You', self.url_open(
             '/my/leave-calendar?month=%s&day=%s' % (self.month, self.fri.isoformat())).text)
+
+    def test_employee_holiday_page_and_home_counter(self):
+        today = date.today()
+        # A date in the current year, before the future leave fixtures.
+        self.env['pb.holidays']._create_one_row(
+            self.company, self.cal, 'My calendar only', today, today)
+        self.env['resource.calendar.leaves'].sudo().with_company(self.other).create({
+            'name': 'Other company only', 'calendar_id': False, 'time_type': 'leave',
+            'date_from': datetime.combine(today, time(1)),
+            'date_to': datetime.combine(today, time(10))})
+
+        for user, expected in ((self.u_me, 1 + int(self.wed.year == today.year)),
+                               (self.u_nobody, 0)):
+            self._login(user)
+            res = self.url_open('/my/holidays?year=%s&company_id=%s' % (today.year, self.other.id))
+            self.assertEqual(res.status_code, 200)
+            self.assertNotIn('Other company only', res.text)
+            self.assertNotIn(self.other.name, res.text)
+            self.assertEqual('My calendar only' in res.text, bool(expected))
+            counts = self.make_jsonrpc_request('/my/counters', {'counters': ['pb_holidays_count']})
+            self.assertEqual(counts['pb_holidays_count'], expected)
 
     def test_21_no_country_and_no_employee(self):
         self._login(self.u_nocountry)

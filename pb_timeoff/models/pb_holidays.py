@@ -1,28 +1,8 @@
 # Part of Payobook. See LICENSE file for full copyright and licensing details.
-"""`pb.holidays` — the public-holiday calendar, for everybody.
+"""Public holidays for the staff board and the signed-in employee.
 
-WHAT WAS TRUE BEFORE. A public holiday is a `resource.calendar.leaves` row
-with no resource on it, buried three clicks inside the working-hours record of
-one company's calendar. Nobody outside the HR team ever saw one, and on this
-database there was exactly ONE row, on the company nobody works in — so a
-Vietnamese employee asking "is the 30th of April a day off?" had nowhere at all
-to look.
-
-WHAT IS TRUE NOW. One screen with every company's year side by side, and the
-same list on the employee's own page. **Everybody may read it**, which is the
-whole requirement: the business runs in several countries and somebody in
-Hanoi planning a call with Singapore needs Singapore's calendar, not just
-their own.
-
-TWO RULES THIS FILE OBEYS.
-
-1. **The read is sudo over PUBLIC rows only.** `resource_id` empty is the
-   whole of the filter and it is written into every search here, never left to
-   a caller: a row WITH a resource is one person's own time off and reading it
-   is not what this screen is for.
-2. **Writing is an officer's.** `_require_officer` is `pb.timeoff`'s own gate,
-   reused rather than restated so the two surfaces can never disagree about
-   who the HR team is.
+Only internal staff can compare companies. Employee reads start with one
+verified calendar, never the board. Both exclude personal time off.
 """
 
 import logging
@@ -32,7 +12,7 @@ import pytz
 from dateutil.relativedelta import relativedelta
 
 from odoo import _, api, fields, models
-from odoo.exceptions import UserError, ValidationError
+from odoo.exceptions import AccessError, UserError, ValidationError
 from odoo.tools.misc import format_date
 
 _logger = logging.getLogger(__name__)
@@ -95,13 +75,7 @@ class PbHolidays(models.AbstractModel):
 
     @api.model
     def _companies(self):
-        """Every company, the reader's own first.
-
-        NOT `env.companies`. The requirement is the one thing that makes this
-        screen worth building: all countries visible to all. Scoping it to the
-        session's allowed companies would give a Vietnamese employee exactly
-        the calendar they already knew about.
-        """
+        """Staff board only. The current company comes first."""
         Company = self.env['res.company'].sudo()
         mine = self.env.company
         rest = Company.search([('id', '!=', mine.id)], order='id')
@@ -220,10 +194,17 @@ class PbHolidays(models.AbstractModel):
 
     # ---------------------------------------------------------------- read
     @api.model
+    def _require_holiday_staff(self):
+        # Same boundary as the read-only Workforce holiday comparison.
+        if not self.env.user.has_group('base.group_user'):
+            raise AccessError(_("Open Public holidays in My Payobook to see your calendar."))
+
+    @api.model
     def year(self, year=False):
         """Every company's public holidays for one year — one column per
         company and country of work (TIMEOFF2 P4; one column per company when
         it works in one country, exactly as before)."""
+        self._require_holiday_staff()
         today = self._today()
         try:
             year = int(year) if year else today.year
@@ -674,71 +655,76 @@ class PbHolidays(models.AbstractModel):
     # ------------------------------------------------------- the own page
     @api.model
     def my_year(self, year=False):
-        """The same answer, for `/my/holidays`. One reader, one set of facts —
-        the page a person walks in a browser is the one the tests walk."""
-        data = self.year(year)
-        data['can_edit'] = False
-        # TIMEOFF2 P4: the reader's OWN calendar first — the holidays their
-        # leave is counted against — in place of their company × country
-        # column (the other countries stay, everybody may read them).
-        own = self._safe(lambda: self._own_column(data['year']), default=None)
-        if own:
-            cols = [c for c in data['companies']
-                    if not (c.get('company_id') == own['company_id']
-                            and c.get('country_code') == own['country_code'])]
-            same = [c for c in data['companies'] if c.get('company_id') == own['company_id']]
-            if len(same) > 1 and own.get('country'):
-                own['name'] = '%s · %s' % (own['company'], own['country'])
-            data['companies'] = [own] + cols
-            # the headline is the reader's OWN next holiday (their country),
-            # not the next one anywhere
-            if own.get('next'):
-                data['next'] = dict(own['next'], company=own['name'])
-                data['next_ahead'] = None
-            else:
-                ahead = self._safe(self.next_one, default=False)
-                data['next'] = None
-                data['next_ahead'] = dict(ahead, company=own['name']) if ahead else None
+        """Employee page and home count. Never build the staff payload here."""
+        today = self._today()
+        try:
+            year = int(year or today.year)
+        except (TypeError, ValueError, OverflowError):
+            year = today.year
+        if not 1 < year < 9999:
+            year = today.year
+        data = {
+            'year': year, 'today': today.isoformat(),
+            'years': [today.year + n for n in range(-_YEAR_SPAN, _YEAR_SPAN + 1)],
+            'companies': [], 'can_edit': False, 'next': None, 'next_ahead': None,
+        }
+        own = self._safe(lambda: self._own_column(
+            date(year, 1, 1), date(year, 12, 31), today))
+        if not own:
+            return data
+        # Keep import details and record identifiers off the employee page.
+        for row in own['rows']:
+            row.pop('source', None)
+            row.pop('id', None)
+            if row['days'] > 1:
+                row['duration_label'] = _("%s days", row['days'])
+        own['mine'] = True
+        data['companies'] = [own]
+        if own['next']:
+            data['next'] = dict(own['next'], company=own['name'])
+        elif year <= today.year:
+            ahead = self.next_one()
+            if ahead and ahead['date'] > date(year, 12, 31).isoformat():
+                data['next_ahead'] = dict(ahead, company=own['name'])
         return data
 
     @api.model
     def _own_calendar(self):
-        """``(company, calendar)`` of the signed-in person: their employee's
-        working hours; with no employee, their company's default calendar."""
-        user = self.env.user.sudo()
-        emp = user.employee_id if 'employee_id' in user._fields else None
-        if emp and emp.company_id:
-            cal = emp.resource_calendar_id or emp.company_id.resource_calendar_id
-            return emp.company_id.sudo(), cal.sudo()
-        # nobody's working hours to go by: the company's own country column
-        return self.env.company.sudo(), self.env['resource.calendar']
+        """One active employee for this account in its current allowed company."""
+        user = self.env.user
+        company = self.env.company
+        if user._is_public() or not user.active or company not in user.company_ids:
+            return None
+        employees = self.env['hr.employee'].sudo().search([
+            ('user_id', '=', self.env.uid), ('active', '=', True),
+            ('company_id', '=', company.id),
+        ], limit=2)
+        if len(employees) != 1:
+            return None
+        # Never let a version chosen in the request replace today's assignment.
+        calendar = employees.current_version_id.resource_calendar_id
+        if not calendar or not calendar.active or (calendar.company_id and calendar.company_id != company):
+            return None
+        return company.sudo(), calendar
 
     @api.model
-    def _own_column(self, year):
-        company, cal = self._own_calendar()
-        if not cal:
+    def _own_column(self, first, last, today):
+        match = self._own_calendar()
+        if not match:
             return None
-        today = self._today()
-        col = self._column(company, date(year, 1, 1), date(year, 12, 31), today, calendar=cal)
-        col['mine'] = True
-        return col
+        company, calendar = match
+        # An empty calendar would make the staff helper select a whole country.
+        if not company or not calendar:
+            return None
+        return self._column(company, first, last, today, calendar=calendar)
 
     @api.model
     def next_one(self):
-        """The next public holiday on the reader's OWN calendar (TIMEOFF2 P4:
-        their working hours, so the holidays of their country of work), for
-        the home card. `False` when the year has none left, which the card
-        says."""
+        """Next holiday for the employee home card, including next year."""
         today = self._today()
-        company, cal = self._own_calendar()
-        column = self._safe(
-            lambda: self._column(company, today, date(today.year + 1, 12, 31), today,
-                                 calendar=cal or None),
-            default=None)
-        nxt = (column or {}).get('next')
-        if not nxt:
-            return False
-        return nxt
+        column = self._safe(lambda: self._own_column(
+            today, date(today.year + 1, 12, 31), today))
+        return (column or {}).get('next') or False
 
 
 def counted(number, one, many):

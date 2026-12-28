@@ -26,7 +26,7 @@ _OFFICER_GROUPS = (
     'hr.group_hr_manager',
     'om_hr_payroll.group_hr_payroll_manager',
 )
-# Odoo palette index → hex, for the leave-type chip (hr.leave.type.color is an
+# Palette index → hex, for the leave-type chip (hr.leave.type.color is an
 # Integer palette index, not a hex string).
 _COLOR_HEX = {
     0: '#6B7280', 1: '#EF4444', 2: '#F59E0B', 3: '#EAB308', 4: '#06B6D4',
@@ -813,7 +813,24 @@ class PbTimeoff(models.AbstractModel):
                 leave.message_post(body=note, subtype_xmlid='mail.mt_note')
             except Exception:
                 pass
-        return {'ok': True, 'id': leave.id, 'state': leave.state}
+        result = {'ok': True, 'id': leave.id, 'state': leave.state}
+        if action == 'approve' and leave.state in _QUEUE_STATES:
+            result['next_step'] = self._next_approval_step(leave)
+        return result
+
+    def _next_approval_step(self, leave):
+        # A route can keep the leave in 'confirm'. Read only what this
+        # officer may see, even after their part of the route has ended.
+        if leave.state == 'validate1':
+            return _('second approval')
+        try:
+            request = leave._leave_open_request()
+            if request:
+                active = request.step_ids.filtered(lambda s: s.status == 'active')
+                return active.sorted('sequence')[:1].title if active else False
+        except (AccessError, UserError):
+            return False
+        return False
 
     @api.model
     def apply_on_behalf(self, employee_id, type_id, date_from, date_to, note=False,

@@ -200,6 +200,48 @@ export class PbCloseLens extends Component {
     get stats() { return this.d.stats || {}; }
     get rows() { return this.d.flagged || []; }
     get handoff() { return this.d.handoff || {}; }
+    // Kind and review filters only trim the page. A department or name
+    // search scopes the server totals too, so never certify the entire week
+    // from one department or a search result.
+    get cleanWeek() {
+        return this.d.flagged_total === 0 && !this.wf.departmentId && !this.wf.search;
+    }
+
+    dayTitle(day) {
+        return day.locked ? _t("%s · locked", day.sublabel) : _t("%s · open", day.sublabel);
+    }
+    personTitle(row) { return _t("Open %s", row.name); }
+
+    kindLabel(item) {
+        switch (item.kind) {
+            case "missing_punch": return _t("Missing punch");
+            case "missing_checkout": return _t("Missing punch-out");
+            case "variance_over": return _t("Outside tolerance");
+            case "unscheduled_day": return _t("Unscheduled day");
+            case "ot_pending": return _t("Overtime undecided");
+            case "week_variance": return _t("Week outside tolerance");
+            default: return item.kind_label || item.label;
+        }
+    }
+
+    checklistLabel(item) {
+        // Preserve the server's counts and its decision about each tick.
+        switch (item.key) {
+            case "ot": return item.done ? _t("Overtime all decided") : item.label;
+            case "corrections": return item.done ? _t("Corrections all decided") : item.label;
+            case "flags": {
+                if (item.done) { return _t("No exceptions open"); }
+                const n = this.stats.flagged;
+                return n === 1 ? _t("1 open exception") : _t("%s open exceptions", n);
+            }
+            case "locks": {
+                if (item.done) { return _t("Every day locked"); }
+                const n = this.days.filter((day) => !day.locked && !day.is_future).length;
+                return n === 1 ? _t("1 day still open") : _t("%s days still open", n);
+            }
+            default: return item.label;
+        }
+    }
     get checklist() { return this.d.checklist || []; }
 
     get weekTitle() {
@@ -249,6 +291,14 @@ export class PbCloseLens extends Component {
         const from = ((this.d.page || 1) - 1) * (this.d.page_size || 25) + 1;
         return _t("Showing %(from)s–%(to)s of %(total)s", {
             from, to: from + shown - 1, total });
+    }
+
+    get pageLimitLabel() {
+        return _t("Only the first %s rows are available. Choose a department or narrow your search.", this.d.max_bulk);
+    }
+
+    get missingRateLabel() {
+        return _t("People left out of the estimate because their pay rate is missing: %s", this.handoff.rate_missing);
     }
 
     get pages() { return this.d.pages || 1; }

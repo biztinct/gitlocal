@@ -18,109 +18,97 @@ msgstr ""
 #: code:addons/pb_mission/static/src/js/pb_dock.js:0
 #: code:addons/pb_mission/static/src/js/pb_dock.js:291
 msgid "%(n)s approved, then stopped: %(why)s"
-msgstr "%(n)s được phê duyệt, sau đó dừng: %(why)s"
+msgstr "Đã duyệt %(n)s yêu cầu rồi dừng vì %(why)s"
 
 #. module: pb_mission
 #. odoo-javascript
 #: code:addons/pb_mission/static/src/js/pb_dock.js:0
 #: code:addons/pb_mission/static/src/js/pb_dock.js:298
 msgid "%s clean overtime requests approved"
-msgstr "Yêu cầu làm thêm giờ sạch sẽ của %s đã được phê duyệt"
+msgstr "Đã duyệt %s yêu cầu làm thêm giờ đủ điều kiện"
 
 #. module: pb_mission
 #. odoo-javascript
 #: code:addons/pb_mission/static/src/js/pb_close_lens.js:0
 #: code:addons/pb_mission/static/src/js/pb_close_lens.js:453
 msgid "%s days locked"
-msgstr "%s ngày bị khóa"
+msgstr "Đã khóa %s ngày"
 
 #. module: pb_mission
 #. odoo-javascript
 #: code:addons/pb_mission/static/src/js/pb_close_lens.js:0
 #: code:addons/pb_mission/static/src/js/pb_close_lens.js:498
 msgid "%s days reopened"
-msgstr "%s ngày mở cửa trở lại"
+msgstr "Đã mở lại %s ngày"
 
 #. module: pb_mission
 #. odoo-javascript
 #: code:addons/pb_mission/static/src/js/pb_close_lens.js:0
 #: code:addons/pb_mission/static/src/js/pb_close_lens.js:203
 msgid "%s flagged remain"
-msgstr "%s vẫn được gắn cờ"
+msgstr "Còn %s mục cần kiểm tra"
 
 #. module: pb_mission
 #. odoo-javascript
 #: code:addons/pb_mission/static/src/js/pb_close_lens.js:0
 #: code:addons/pb_mission/static/src/js/pb_close_lens.js:383
 msgid "%s flags reviewed"
-msgstr "Đã xem xét cờ %s"
+msgstr "Đã kiểm tra %s mục"
 
 #. module: pb_mission
 #. odoo-javascript
 #: code:addons/pb_mission/static/src/js/pb_dock.js:0
 #: code:addons/pb_mission/static/src/js/pb_dock.js:322
 msgid "%sd"
-msgstr "%sd"
-
-#. module: pb_mission
-#. odoo-javascript
-#: code:addons/pb_mission/static/src/xml/pb_close_lens.xml:0
-msgid ""
-".\n"
-"            This records that you looked at it and accepted it — the flag stops\n"
-"            blocking the close but the row stays on the board."
-msgstr ""
-".\n"
-"            Điều này ghi lại rằng bạn đã xem nó và chấp nhận nó - cờ dừng lại\n"
-"            chặn đóng nhưng hàng vẫn ở trên bảng."
+msgstr "%s ngày"
 
 #. module: pb_mission
 #. odoo-javascript
 #: code:addons/pb_mission/static/src/js/pb_dock.js:0
 #: code:addons/pb_mission/static/src/js/pb_dock.js:297
 msgid "1 clean overtime approved"
-msgstr "Đã phê duyệt 1 giờ làm thêm sạch sẽ"
+msgstr "Đã duyệt 1 yêu cầu làm thêm giờ đủ điều kiện"
 
 #. module: pb_mission
 #. odoo-javascript
 #: code:addons/pb_mission/static/src/js/pb_close_lens.js:0
 #: code:addons/pb_mission/static/src/js/pb_close_lens.js:453
 msgid "1 day locked"
-msgstr "bị khóa 1 ngày"
+msgstr "Đã khóa 1 ngày"
 
 #. module: pb_mission
 #. odoo-javascript
 #: code:addons/pb_mission/static/src/js/pb_close_lens.js:0
 #: code:addons/pb_mission/static/src/js/pb_close_lens.js:498
 msgid "1 day reopened"
-msgstr "1 ngày mở cửa trở lại"
+msgstr "Đã mở lại 1 ngày"
 
 #. module: pb_mission
 #. odoo-javascript
 #: code:addons/pb_mission/static/src/js/pb_close_lens.js:0
 #: code:addons/pb_mission/static/src/js/pb_close_lens.js:383
 msgid "1 flag reviewed"
-msgstr "1 lá cờ được xem xét"
+msgstr "Đã kiểm tra 1 mục"
 
 #. module: pb_mission
 #. odoo-javascript
 #: code:addons/pb_mission/static/src/js/pb_close_lens.js:0
 #: code:addons/pb_mission/static/src/js/pb_close_lens.js:203
 msgid "1 flagged remains"
-msgstr "1 phần còn lại được gắn cờ"
+msgstr "Còn 1 mục cần kiểm tra"
 
 #. module: pb_mission
 #. odoo-javascript
 #: code:addons/pb_mission/static/src/xml/pb_dock.xml:0
 msgid "All clear"
-msgstr "Tất cả đều rõ ràng"
+msgstr "Đã xử lý xong"
 
 #. module: pb_mission
 #. odoo-javascript
 #: code:addons/pb_mission/static/src/js/pb_mission.js:0
 #: code:addons/pb_mission/static/src/js/pb_mission.js:85
 msgid "Apply time off on behalf"
-msgstr "Thay mặt xin nghỉ phép"
+msgstr "Xin nghỉ phép thay nhân viên"
 
 #. module: pb_mission
 #. odoo-javascript
@@ -133,38 +121,32 @@ msgstr "Phê duyệt"
 #. odoo-javascript
 #: code:addons/pb_mission/static/src/xml/pb_dock.xml:0
 msgid "Approvals arrive here when someone reports to you."
-msgstr "Phê duyệt đến đây khi ai đó báo cáo cho bạn."
+msgstr "Khi có nhân viên do bạn trực tiếp quản lý, yêu cầu chờ duyệt sẽ hiện ở đây."
 
 #. module: pb_mission
 #. odoo-javascript
 #: code:addons/pb_mission/static/src/xml/pb_dock.xml:0
 msgid "Approvals waiting for you"
-msgstr "Phê duyệt đang chờ bạn"
-
-#. module: pb_mission
-#. odoo-javascript
-#: code:addons/pb_mission/static/src/xml/pb_dock.xml:0
-msgid "Approve all"
-msgstr "Phê duyệt tất cả"
+msgstr "Yêu cầu chờ bạn duyệt"
 
 #. module: pb_mission
 #. odoo-javascript
 #: code:addons/pb_mission/static/src/xml/pb_close_lens.xml:0
 msgid "Approve as-is"
-msgstr "Phê duyệt nguyên trạng"
+msgstr "Duyệt nguyên trạng"
 
 #. module: pb_mission
 #. odoo-javascript
 #: code:addons/pb_mission/static/src/js/pb_dock.js:0
 #: code:addons/pb_mission/static/src/js/pb_dock.js:420
 msgid "Approved"
-msgstr "Đã phê duyệt"
+msgstr "Đã duyệt"
 
 #. module: pb_mission
 #. odoo-javascript
 #: code:addons/pb_mission/static/src/xml/pb_dock.xml:0
 msgid "Approving…"
-msgstr "Đang phê duyệt…"
+msgstr "Đang duyệt…"
 
 #. module: pb_mission
 #. odoo-javascript
@@ -178,7 +160,7 @@ msgstr "Chấm công"
 #: code:addons/pb_mission/static/src/js/pb_close_lens.js:0
 #: code:addons/pb_mission/static/src/js/pb_close_lens.js:198
 msgid "Auto-approved · within %s-min tolerance"
-msgstr "Được phê duyệt tự động · trong phạm vi dung sai %s-min"
+msgstr "Tự động duyệt · trong mức cho phép %s phút"
 
 #. module: pb_mission
 #. odoo-javascript
@@ -191,26 +173,26 @@ msgstr "Giờ thưởng"
 #: code:addons/pb_mission/static/src/js/pb_mission.js:0
 #: code:addons/pb_mission/static/src/js/pb_mission.js:87
 msgid "Bonus hours review"
-msgstr "Đánh giá giờ thưởng"
+msgstr "Kiểm tra giờ thưởng"
 
 #. module: pb_mission
 #. odoo-javascript
 #: code:addons/pb_mission/static/src/xml/pb_close_lens.xml:0
 #: code:addons/pb_mission/static/src/xml/pb_dock.xml:0
 msgid "Cancel"
-msgstr "Hủy bỏ"
+msgstr "Hủy"
 
 #. module: pb_mission
 #. odoo-javascript
 #: code:addons/pb_mission/static/src/xml/pb_close_lens.xml:0
 msgid "Clear"
-msgstr "Làm sạch"
+msgstr "Xóa bộ lọc"
 
 #. module: pb_mission
 #. odoo-javascript
 #: code:addons/pb_mission/static/src/xml/pb_close_lens.xml:0
 msgid "Clear or review every flag first."
-msgstr "Xóa hoặc xem lại mọi lá cờ trước."
+msgstr "Hãy xử lý hoặc kiểm tra tất cả các mục trước."
 
 #. module: pb_mission
 #. odoo-javascript
@@ -231,7 +213,7 @@ msgstr "Chốt kỳ"
 #: code:addons/pb_mission/static/src/js/pb_close_lens.js:0
 #: code:addons/pb_mission/static/src/js/pb_close_lens.js:190
 msgid "Close week %s"
-msgstr "Đóng tuần %s"
+msgstr "Chốt tuần %s"
 
 #. module: pb_mission
 #. odoo-javascript
@@ -243,62 +225,53 @@ msgstr "Thu gọn"
 #. odoo-javascript
 #: code:addons/pb_mission/static/src/xml/pb_dock.xml:0
 msgid "Collapse the approvals dock"
-msgstr "Thu gọn thanh phê duyệt"
+msgstr "Thu gọn bảng phê duyệt"
 
 #. module: pb_mission
 #. odoo-javascript
 #: code:addons/pb_mission/static/src/js/pb_mission.js:0
 #: code:addons/pb_mission/static/src/js/pb_mission.js:74
 msgid "Copy week forward"
-msgstr "Sao chép tuần tới"
+msgstr "Sao chép sang tuần sau"
 
 #. module: pb_mission
 #. odoo-javascript
 #: code:addons/pb_mission/static/src/js/pb_mission.js:0
 #: code:addons/pb_mission/static/src/js/pb_mission.js:540
 msgid "Could not load that person."
-msgstr "Không thể tải người đó."
+msgstr "Không tải được thông tin nhân viên này."
 
 #. module: pb_mission
 #. odoo-javascript
 #: code:addons/pb_mission/static/src/xml/pb_close_lens.xml:0
+#: code:addons/pb_mission/static/src/js/pb_close_lens.js:0
 msgid "Days locked"
-msgstr "Số ngày bị khóa"
+msgstr "Số ngày đã khóa"
 
 #. module: pb_mission
 #. odoo-javascript
 #: code:addons/pb_mission/static/src/xml/pb_close_lens.xml:0
 msgid "Dismiss"
-msgstr "Bỏ qua"
+msgstr "Đóng"
 
 #. module: pb_mission
 #. odoo-javascript
 #: code:addons/pb_mission/static/src/xml/pb_close_lens.xml:0
 msgid "Est. gross"
-msgstr "Tổng thu nhập ước tính"
-
-#. module: pb_mission
-#. odoo-javascript
-#: code:addons/pb_mission/static/src/xml/pb_close_lens.xml:0
-msgid ""
-"Every scheduled day is inside tolerance and every request\n"
-"                    is decided. Lock it and hand it to payroll."
-msgstr ""
-"Mỗi ngày đã lên lịch đều nằm trong khả năng chịu đựng và mọi yêu cầu\n"
-"                    được quyết định. Khóa nó lại và giao cho người trả lương."
+msgstr "Ước tính lương trước khấu trừ"
 
 #. module: pb_mission
 #. odoo-javascript
 #: code:addons/pb_mission/static/src/xml/pb_dock.xml:0
 msgid "Expand the approvals dock"
-msgstr "Mở rộng dock phê duyệt"
+msgstr "Mở rộng bảng phê duyệt"
 
 #. module: pb_mission
 #. odoo-javascript
 #: code:addons/pb_mission/static/src/js/pb_mission.js:0
 #: code:addons/pb_mission/static/src/js/pb_mission.js:81
 msgid "File a correction"
-msgstr "Gửi bản sửa lỗi"
+msgstr "Yêu cầu sửa giờ chấm công"
 
 #. module: pb_mission
 #. odoo-javascript
@@ -309,43 +282,22 @@ msgstr "Điều chỉnh"
 #. module: pb_mission
 #. odoo-javascript
 #: code:addons/pb_mission/static/src/xml/pb_close_lens.xml:0
+#: code:addons/pb_mission/static/src/js/pb_close_lens.js:0
 msgid "Flagged for review"
-msgstr "Được gắn cờ để xem xét"
-
-#. module: pb_mission
-#. odoo-javascript
-#: code:addons/pb_mission/static/src/xml/pb_close_lens.xml:0
-msgid ""
-"Flags on your OWN attendance are refused — that is signing off on\n"
-"            your own payslip inputs — and any that are skipped will be listed\n"
-"            afterwards."
-msgstr ""
-"Cờ về sự tham dự RIÊNG của bạn bị từ chối - nghĩa là đăng xuất\n"
-"            đầu vào phiếu lương của riêng bạn - và bất kỳ thông tin nào bị bỏ qua sẽ được liệt kê\n"
-"            sau đó."
-
-#. module: pb_mission
-#. odoo-javascript
-#: code:addons/pb_mission/static/src/xml/pb_close_lens.xml:0
-msgid ""
-"Handed to payroll. Punches, corrections and overtime for\n"
-"                      these days are read-only."
-msgstr ""
-"Giao cho bảng lương. Cú đấm, sửa chữa và làm thêm giờ cho\n"
-"                      những ngày này là chỉ đọc."
+msgstr "Cần kiểm tra"
 
 #. module: pb_mission
 #. odoo-javascript
 #: code:addons/pb_mission/static/src/js/pb_mission.js:0
 #: code:addons/pb_mission/static/src/js/pb_mission.js:78
 msgid "Import punches"
-msgstr "Cú đấm nhập khẩu"
+msgstr "Nhập dữ liệu chấm công"
 
 #. module: pb_mission
 #. odoo-javascript
 #: code:addons/pb_mission/static/src/xml/pb_close_lens.xml:0
 msgid "Loading the week…"
-msgstr "Đang tải tuần…"
+msgstr "Đang tải dữ liệu tuần…"
 
 #. module: pb_mission
 #. odoo-javascript
@@ -366,31 +318,32 @@ msgstr "Khóa tuần"
 #. odoo-javascript
 #: code:addons/pb_mission/static/src/xml/pb_close_lens.xml:0
 msgid "Lock week & send to payroll"
-msgstr "Khóa tuần và gửi vào bảng lương"
+msgstr "Khóa tuần và chuyển sang tính lương"
 
 #. module: pb_mission
 #. odoo-javascript
 #: code:addons/pb_mission/static/src/xml/pb_close_lens.xml:0
 msgid "Locking a week is an attendance or payroll manager's decision."
-msgstr "Khóa một tuần là quyết định của người quản lý chấm công hoặc tính lương."
+msgstr "Chỉ quản lý chấm công hoặc quản lý tính lương mới được khóa tuần."
 
 #. module: pb_mission
 #. odoo-javascript
 #: code:addons/pb_mission/static/src/xml/pb_close_lens.xml:0
+#: code:addons/pb_mission/static/src/js/pb_close_lens.js:0
 msgid "Missing punches"
-msgstr "Thiếu cú đấm"
+msgstr "Thiếu giờ chấm công"
 
 #. module: pb_mission
 #. odoo-javascript
 #: code:addons/pb_mission/static/src/xml/pb_dock.xml:0
 msgid "My team"
-msgstr "Đội của tôi"
+msgstr "Nhóm của tôi"
 
 #. module: pb_mission
 #. odoo-javascript
 #: code:addons/pb_mission/static/src/xml/pb_dock.xml:0
 msgid "Needs you"
-msgstr "cần bạn"
+msgstr "Chờ bạn xử lý"
 
 #. module: pb_mission
 #. odoo-javascript
@@ -403,13 +356,13 @@ msgstr "Ca mới"
 #. odoo-javascript
 #: code:addons/pb_mission/static/src/xml/pb_close_lens.xml:0
 msgid "Next page"
-msgstr "Trang tiếp"
+msgstr "Trang sau"
 
 #. module: pb_mission
 #. odoo-javascript
 #: code:addons/pb_mission/static/src/xml/pb_dock.xml:0
 msgid "No reports"
-msgstr "Không có báo cáo"
+msgstr "Chưa có nhân viên trực thuộc"
 
 #. module: pb_mission
 #. odoo-javascript
@@ -423,55 +376,49 @@ msgstr "Không được phép"
 #: code:addons/pb_mission/static/src/js/pb_dock.js:0
 #: code:addons/pb_mission/static/src/js/pb_dock.js:497
 msgid "Not applied"
-msgstr "Không áp dụng"
+msgstr "Chưa áp dụng"
 
 #. module: pb_mission
 #. odoo-javascript
 #: code:addons/pb_mission/static/src/xml/pb_close_lens.xml:0
 msgid "Note (optional) — it is kept with the review"
-msgstr "Lưu ý (tùy chọn) - nó được lưu giữ cùng với phần đánh giá"
+msgstr "Ghi chú (không bắt buộc). Ghi chú sẽ được lưu cùng kết quả kiểm tra."
 
 #. module: pb_mission
 #. odoo-javascript
 #: code:addons/pb_mission/static/src/xml/pb_close_lens.xml:0
 msgid "Note (optional) — the same note is kept with every one of them"
-msgstr "Ghi chú (tùy chọn) - cùng một ghi chú được lưu giữ với mỗi người trong số họ"
+msgstr "Ghi chú (không bắt buộc). Mỗi mục sẽ lưu cùng ghi chú này."
 
 #. module: pb_mission
 #. odoo-javascript
 #: code:addons/pb_mission/static/src/xml/pb_dock.xml:0
 msgid "Nothing is waiting on you right now."
-msgstr "Không có gì đang chờ đợi bạn ngay bây giờ."
+msgstr "Hiện không có việc nào chờ bạn xử lý."
 
 #. module: pb_mission
 #. odoo-javascript
 #: code:addons/pb_mission/static/src/xml/pb_close_lens.xml:0
 msgid "Nothing left to review"
-msgstr "Không còn gì để xem xét"
-
-#. module: pb_mission
-#. odoo-javascript
-#: code:addons/pb_mission/static/src/xml/pb_close_lens.xml:0
-msgid "Only the first"
-msgstr "Chỉ có người đầu tiên"
+msgstr "Không còn mục cần kiểm tra"
 
 #. module: pb_mission
 #. odoo-javascript
 #: code:addons/pb_mission/static/src/xml/pb_close_lens.xml:0
 msgid "Open"
-msgstr "Mở"
+msgstr "Chưa xử lý"
 
 #. module: pb_mission
 #. odoo-javascript
 #: code:addons/pb_mission/static/src/xml/pb_dock.xml:0
 msgid "Open full queue"
-msgstr "Mở hàng đợi đầy đủ"
+msgstr "Mở toàn bộ danh sách"
 
 #. module: pb_mission
 #. odoo-javascript
 #: code:addons/pb_mission/static/src/xml/pb_dock.xml:0
 msgid "Open person"
-msgstr "Người mở"
+msgstr "Mở hồ sơ nhân viên"
 
 #. module: pb_mission
 #. odoo-javascript
@@ -484,7 +431,7 @@ msgstr "Mở bản đồ lái xe"
 #. odoo-javascript
 #: code:addons/pb_mission/static/src/xml/pb_dock.xml:0
 msgid "Organisation"
-msgstr "Tổ chức"
+msgstr "Toàn công ty"
 
 #. module: pb_mission
 #. odoo-javascript
@@ -495,7 +442,7 @@ msgstr "Tổ chức"
 #: code:addons/pb_mission/static/src/js/pb_mission.js:87
 #: code:addons/pb_mission/static/src/js/pb_mission.js:428
 msgid "Overtime"
-msgstr "Tăng ca"
+msgstr "Làm thêm giờ"
 
 #. module: pb_mission
 #. odoo-javascript
@@ -508,13 +455,13 @@ msgstr "Đã xong một phần"
 #. odoo-javascript
 #: code:addons/pb_mission/static/src/xml/pb_close_lens.xml:0
 msgid "Payroll handoff"
-msgstr "Chuyển giao tiền lương"
+msgstr "Chuyển sang tính lương"
 
 #. module: pb_mission
 #. odoo-javascript
 #: code:addons/pb_mission/static/src/xml/pb_close_lens.xml:0
 msgid "Person · day"
-msgstr "Người · ngày"
+msgstr "Nhân viên · ngày"
 
 #. module: pb_mission
 #. odoo-javascript
@@ -527,7 +474,7 @@ msgstr "Trang trước"
 #: code:addons/pb_mission/static/src/js/pb_dock.js:0
 #: code:addons/pb_mission/static/src/js/pb_dock.js:459
 msgid "Reason (optional) — this request type does not store it"
-msgstr "Lý do (tùy chọn) - loại yêu cầu này không lưu trữ nó"
+msgstr "Lý do (không bắt buộc). Loại yêu cầu này không lưu lý do."
 
 #. module: pb_mission
 #. odoo-javascript
@@ -549,31 +496,19 @@ msgstr "Đã từ chối"
 #: code:addons/pb_mission/static/src/js/pb_dock.js:278
 #: code:addons/pb_mission/static/src/js/pb_dock.js:496
 msgid "Refused by a server guard · %s"
-msgstr "Bị người bảo vệ máy chủ từ chối · %s"
+msgstr "Hệ thống đã từ chối theo quy định · %s"
 
 #. module: pb_mission
 #. odoo-javascript
 #: code:addons/pb_mission/static/src/xml/pb_close_lens.xml:0
 msgid "Regular hours"
-msgstr "Giờ thông thường"
+msgstr "Giờ làm bình thường"
 
 #. module: pb_mission
 #. odoo-javascript
 #: code:addons/pb_mission/static/src/xml/pb_close_lens.xml:0
 msgid "Reopen"
 msgstr "Mở lại"
-
-#. module: pb_mission
-#. odoo-javascript
-#: code:addons/pb_mission/static/src/xml/pb_close_lens.xml:0
-msgid ""
-"Reopening a closed day is recorded against it — this reason is the\n"
-"            only account anyone reviewing this payroll will have of why the week\n"
-"            was taken back."
-msgstr ""
-"Việc mở lại một ngày đã đóng cửa sẽ được ghi lại - lý do này là\n"
-"            chỉ có tài khoản mà bất kỳ ai xem xét bảng lương này mới có lý do tại sao trong tuần\n"
-"            đã được lấy lại."
 
 #. module: pb_mission
 #. odoo-javascript
@@ -585,20 +520,20 @@ msgstr "Mở lại…"
 #. odoo-javascript
 #: code:addons/pb_mission/static/src/xml/pb_close_lens.xml:0
 msgid "Review all"
-msgstr "Xem lại tất cả"
+msgstr "Kiểm tra tất cả"
 
 #. module: pb_mission
 #. odoo-javascript
 #: code:addons/pb_mission/static/src/xml/pb_close_lens.xml:0
 msgid "Reviewed"
-msgstr "Đã rà soát"
+msgstr "Đã kiểm tra"
 
 #. module: pb_mission
 #. odoo-javascript
 #: code:addons/pb_mission/static/src/js/pb_close_lens.js:0
 #: code:addons/pb_mission/static/src/js/pb_close_lens.js:414
 msgid "Reviewed · %s"
-msgstr "Đã đánh giá · %s"
+msgstr "Đã kiểm tra · %s"
 
 #. module: pb_mission
 #. odoo-javascript
@@ -614,51 +549,51 @@ msgstr "Lịch ca"
 #. odoo-javascript
 #: code:addons/pb_mission/static/src/xml/pb_close_lens.xml:0
 msgid "Scheduled vs actual"
-msgstr "Theo lịch trình so với thực tế"
+msgstr "Theo lịch và thực tế"
 
 #. module: pb_mission
 #. odoo-javascript
 #: code:addons/pb_mission/static/src/xml/pb_mission.xml:0
 msgid "Search people, lenses and actions"
-msgstr "Tìm kiếm người, ống kính và hành động"
+msgstr "Tìm nhân viên, mục và thao tác"
 
 #. module: pb_mission
 #. odoo-javascript
 #: code:addons/pb_mission/static/src/xml/pb_mission.xml:0
 msgid "Search people, lenses, actions…"
-msgstr "Tìm kiếm người, ống kính, hành động…"
+msgstr "Tìm nhân viên, mục, thao tác…"
 
 #. module: pb_mission
 #. odoo-javascript
 #: code:addons/pb_mission/static/src/js/pb_mission.js:0
 #: code:addons/pb_mission/static/src/js/pb_mission.js:76
 msgid "Set labour budget"
-msgstr "Đặt ngân sách lao động"
+msgstr "Đặt ngân sách nhân công"
 
 #. module: pb_mission
 #. odoo-javascript
 #: code:addons/pb_mission/static/src/xml/pb_close_lens.xml:0
 msgid "Show only the flags somebody has already waived"
-msgstr "Chỉ hiển thị những lá cờ mà ai đó đã từ bỏ"
+msgstr "Chỉ hiện các mục đã được duyệt nguyên trạng"
 
 #. module: pb_mission
 #. odoo-javascript
 #: code:addons/pb_mission/static/src/xml/pb_close_lens.xml:0
 msgid "Show only the flags still blocking the close"
-msgstr "Chỉ hiển thị các cờ vẫn chặn đóng"
+msgstr "Chỉ hiện các mục cần xử lý trước khi chốt tuần"
 
 #. module: pb_mission
 #. odoo-javascript
 #: code:addons/pb_mission/static/src/xml/pb_dock.xml:0
 msgid "Show the whole organisation"
-msgstr "Hiển thị toàn bộ tổ chức"
+msgstr "Xem toàn công ty"
 
 #. module: pb_mission
 #. odoo-javascript
 #: code:addons/pb_mission/static/src/js/pb_close_lens.js:0
 #: code:addons/pb_mission/static/src/js/pb_close_lens.js:215
 msgid "Showing %(from)s–%(to)s of %(total)s"
-msgstr "Đang hiển thị %(from)s–%(to)s của %(total)s"
+msgstr "Hiển thị %(from)s–%(to)s trên %(total)s"
 
 #. module: pb_mission
 #. odoo-javascript
@@ -675,20 +610,20 @@ msgstr "Đã xảy ra lỗi."
 #: code:addons/pb_mission/static/src/js/pb_mission.js:0
 #: code:addons/pb_mission/static/src/js/pb_mission.js:532
 msgid "That employee is not available in this company."
-msgstr "Nhân viên đó không có mặt ở công ty này."
+msgstr "Không tìm thấy nhân viên này trong công ty."
 
 #. module: pb_mission
 #. odoo-javascript
 #: code:addons/pb_mission/static/src/js/pb_close_lens.js:0
 #: code:addons/pb_mission/static/src/js/pb_close_lens.js:163
 msgid "The Close board could not be loaded."
-msgstr "Không thể tải bảng Đóng."
+msgstr "Không tải được trang chốt tuần."
 
 #. module: pb_mission
 #. odoo-javascript
 #: code:addons/pb_mission/static/src/xml/pb_dock.xml:0
 msgid "The queue could not load. It will retry in a minute."
-msgstr "Hàng đợi không thể tải. Nó sẽ thử lại sau một phút."
+msgstr "Không tải được danh sách. Hệ thống sẽ thử lại sau một phút."
 
 #. module: pb_mission
 #. odoo-javascript
@@ -696,19 +631,13 @@ msgstr "Hàng đợi không thể tải. Nó sẽ thử lại sau một phút."
 #: code:addons/pb_mission/static/src/js/pb_dock.js:271
 #: code:addons/pb_mission/static/src/js/pb_dock.js:503
 msgid "The request could not be processed."
-msgstr "Yêu cầu không thể được xử lý."
-
-#. module: pb_mission
-#. odoo-javascript
-#: code:addons/pb_mission/static/src/xml/pb_close_lens.xml:0
-msgid "This records that you looked at"
-msgstr "Bản ghi này bạn đã xem"
+msgstr "Không xử lý được yêu cầu này."
 
 #. module: pb_mission
 #. odoo-javascript
 #: code:addons/pb_mission/static/src/xml/pb_close_lens.xml:0
 msgid "This week is clean."
-msgstr "Tuần này sạch sẽ."
+msgstr "Tuần này không có vấn đề cần xử lý."
 
 #. module: pb_mission
 #. odoo-javascript
@@ -756,142 +685,72 @@ msgstr "Công tác"
 #: code:addons/pb_mission/static/src/js/pb_close_lens.js:0
 #: code:addons/pb_mission/static/src/js/pb_close_lens.js:443
 msgid "Week closed and handed to payroll"
-msgstr "Tuần kết thúc và bàn giao cho bảng lương"
+msgstr "Đã chốt tuần và chuyển sang tính lương"
 
 #. module: pb_mission
 #. odoo-javascript
 #: code:addons/pb_mission/static/src/xml/pb_close_lens.xml:0
 msgid "Week locked"
-msgstr "Tuần bị khóa"
+msgstr "Đã khóa tuần"
 
 #. module: pb_mission
 #. odoo-javascript
 #: code:addons/pb_mission/static/src/xml/pb_close_lens.xml:0
 msgid "Why flagged"
-msgstr "Tại sao bị gắn cờ"
+msgstr "Lý do cần kiểm tra"
 
 #. module: pb_mission
 #. odoo-javascript
 #: code:addons/pb_mission/static/src/xml/pb_close_lens.xml:0
 msgid "Why is this being reopened? (required)"
-msgstr "Tại sao điều này được mở lại? (bắt buộc)"
+msgstr "Vì sao bạn mở lại? (bắt buộc)"
 
 #. module: pb_mission
 #. odoo-javascript
 #: code:addons/pb_mission/static/src/js/pb_dock.js:0
 #: code:addons/pb_mission/static/src/js/pb_dock.js:458
 msgid "Why is this refused? (required)"
-msgstr "Tại sao điều này bị từ chối? (bắt buộc)"
+msgstr "Vì sao bạn từ chối? (bắt buộc)"
 
 #. module: pb_mission
 #. odoo-javascript
 #: code:addons/pb_mission/static/src/xml/pb_mission.xml:0
 #: model:ir.actions.client,name:pb_mission.action_pb_workforce
 #: model:pb.sidebar.item,name:pb_mission.item_workforce
+#: code:addons/pb_mission/static/src/js/pb_mission.js:0
 msgid "Workforce"
-msgstr "Lực lượng lao động"
+msgstr "Nhân sự"
 
 #. module: pb_mission
 #. odoo-javascript
 #: code:addons/pb_mission/static/src/xml/pb_mission.xml:0
 msgid "Workforce lenses"
-msgstr "Ống kính lực lượng lao động"
-
-#. module: pb_mission
-#. odoo-javascript
-#: code:addons/pb_mission/static/src/xml/pb_dock.xml:0
-msgid "clean"
-msgstr "sạch sẽ"
-
-#. module: pb_mission
-#. odoo-javascript
-#: code:addons/pb_mission/static/src/xml/pb_dock.xml:0
-msgid ""
-"clean overtime —\n"
-"              hours match the grid, under every ceiling, on an open day."
-msgstr ""
-"làm thêm giờ sạch sẽ -\n"
-"              giờ khớp với lưới, dưới mọi trần nhà, vào một ngày mở cửa."
-
-#. module: pb_mission
-#. odoo-javascript
-#: code:addons/pb_mission/static/src/xml/pb_close_lens.xml:0
-msgid ""
-"could not be\n"
-"                  reviewed by you:"
-msgstr ""
-"không thể được\n"
-"                  được bạn xem xét:"
-
-#. module: pb_mission
-#. odoo-javascript
-#: code:addons/pb_mission/static/src/xml/pb_close_lens.xml:0
-msgid "flag"
-msgstr "cờ"
+msgstr "Các mục quản lý nhân sự"
 
 #. module: pb_mission
 #. odoo-javascript
 #: code:addons/pb_mission/static/src/xml/pb_close_lens.xml:0
 msgid "flags reviewed."
-msgstr "cờ được xem xét"
+msgstr "mục đã được kiểm tra."
 
 #. module: pb_mission
 #. odoo-javascript
 #: code:addons/pb_mission/static/src/xml/pb_dock.xml:0
 msgid "more"
-msgstr "thêm"
+msgstr "mục khác"
 
 #. module: pb_mission
 #. odoo-javascript
 #: code:addons/pb_mission/static/src/xml/pb_close_lens.xml:0
 msgid "of"
-msgstr "của"
+msgstr "trên"
 
 #. module: pb_mission
 #. odoo-javascript
 #: code:addons/pb_mission/static/src/xml/pb_close_lens.xml:0
-msgid "on this board."
-msgstr "trên bảng này."
-
-#. module: pb_mission
-#. odoo-javascript
-#: code:addons/pb_mission/static/src/xml/pb_close_lens.xml:0
-msgid ""
-"on this department and week, and accepted them. They stop blocking\n"
-"            the close; the rows stay on the board with your note."
-msgstr ""
-"về bộ phận này và tuần, và chấp nhận chúng. Họ ngừng chặn\n"
-"            sự đóng cửa; các hàng ở trên bảng với ghi chú của bạn."
-
-#. module: pb_mission
-#. odoo-javascript
-#: code:addons/pb_mission/static/src/xml/pb_close_lens.xml:0
-msgid "open"
-msgstr "mở"
-
-#. module: pb_mission
-#. odoo-javascript
-#: code:addons/pb_mission/static/src/xml/pb_close_lens.xml:0
+#: code:addons/pb_mission/static/src/js/pb_close_lens.js:0
 msgid "reviewed"
-msgstr "đã xem xét"
-
-#. module: pb_mission
-#. odoo-javascript
-#: code:addons/pb_mission/static/src/xml/pb_close_lens.xml:0
-msgid ""
-"rows of\n"
-"                      this selection are reachable — narrow the department or\n"
-"                      the search."
-msgstr ""
-"hàng của\n"
-"                      lựa chọn này có thể truy cập được - thu hẹp bộ phận hoặc\n"
-"                      việc tìm kiếm."
-
-#. module: pb_mission
-#. odoo-javascript
-#: code:addons/pb_mission/static/src/xml/pb_close_lens.xml:0
-msgid "s"
-msgstr "s"
+msgstr "đã kiểm tra"
 
 #. module: pb_mission
 #. odoo-javascript
@@ -910,16 +769,6 @@ msgstr "hôm nay"
 #. module: pb_mission
 #. odoo-javascript
 #: code:addons/pb_mission/static/src/xml/pb_close_lens.xml:0
-msgid ""
-"worked without a resolvable\n"
-"              contract rate and are not in that estimate."
-msgstr ""
-"làm việc mà không thể giải quyết được\n"
-"              giá hợp đồng và không nằm trong ước tính đó."
-
-#. module: pb_mission
-#. odoo-javascript
-#: code:addons/pb_mission/static/src/xml/pb_close_lens.xml:0
 msgid "Δ"
 msgstr "Δ"
 
@@ -934,12 +783,6 @@ msgstr "Δ"
 msgid "Other requests"
 msgstr "Yêu cầu khác"
 
-#. module: pb_mission
-#. odoo-javascript
-#: code:addons/pb_mission/static/src/xml/pb_dock.xml:0
-msgid "No approvals are waiting on you."
-msgstr "Không có phê duyệt nào đang chờ bạn."
-
 # ===================================================================
 #  WORKFLOW-2 P5b — Vietnamese
 # ===================================================================
@@ -947,13 +790,13 @@ msgstr "Không có phê duyệt nào đang chờ bạn."
 #. odoo-javascript
 #: code:addons/pb_mission/static/src/xml/pb_dock.xml:0
 msgid "workflow task for you"
-msgstr "việc theo quy trình dành cho bạn"
+msgstr "việc cần bạn xử lý"
 
 #. module: pb_mission
 #. odoo-javascript
 #: code:addons/pb_mission/static/src/xml/pb_dock.xml:0
 msgid "workflow tasks for you"
-msgstr "việc theo quy trình dành cho bạn"
+msgstr "việc cần bạn xử lý"
 
 #. module: pb_mission
 #. odoo-javascript
@@ -966,3 +809,225 @@ msgstr "Phân tích"
 #: code:addons/pb_mission/static/src/js/pb_mission.js:0
 msgid "Open the field map"
 msgstr "Mở bản đồ hiện trường"
+
+#. module: pb_mission
+#. odoo-javascript
+#: code:addons/pb_mission/static/src/js/pb_close_lens.js:0
+msgid "%s days still open"
+msgstr "Còn %s ngày chưa khóa"
+
+#. module: pb_mission
+#. odoo-javascript
+#: code:addons/pb_mission/static/src/js/pb_close_lens.js:0
+msgid "%s open exceptions"
+msgstr "Còn %s vấn đề cần xử lý"
+
+#. module: pb_mission
+#. odoo-javascript
+#: code:addons/pb_mission/static/src/js/pb_dock.js:0
+msgid "%s tasks for you. Open Approvals."
+msgstr "Bạn có %s việc cần làm. Mở mục Phê duyệt."
+
+#. module: pb_mission
+#. odoo-javascript
+#: code:addons/pb_mission/static/src/js/pb_close_lens.js:0
+msgid "%s · locked"
+msgstr "%s · đã khóa"
+
+#. module: pb_mission
+#. odoo-javascript
+#: code:addons/pb_mission/static/src/js/pb_close_lens.js:0
+msgid "%s · open"
+msgstr "%s · chưa khóa"
+
+#. module: pb_mission
+#. odoo-javascript
+#: code:addons/pb_mission/static/src/js/pb_close_lens.js:0
+msgid "1 day still open"
+msgstr "Còn 1 ngày chưa khóa"
+
+#. module: pb_mission
+#. odoo-javascript
+#: code:addons/pb_mission/static/src/js/pb_close_lens.js:0
+msgid "1 open exception"
+msgstr "Còn 1 vấn đề cần xử lý"
+
+#. module: pb_mission
+#. odoo-javascript
+#: code:addons/pb_mission/static/src/js/pb_dock.js:0
+msgid "1 task for you. Open Approvals."
+msgstr "Bạn có 1 việc cần làm. Mở mục Phê duyệt."
+
+#. module: pb_mission
+#. odoo-javascript
+#: code:addons/pb_mission/static/src/js/pb_dock.js:0
+msgid "Approve %s overtime requests"
+msgstr "Duyệt %s yêu cầu làm thêm giờ"
+
+#. module: pb_mission
+#. odoo-javascript
+#: code:addons/pb_mission/static/src/js/pb_dock.js:0
+msgid "Approve 1 overtime request"
+msgstr "Duyệt 1 yêu cầu làm thêm giờ"
+
+#. module: pb_mission
+#. odoo-javascript
+#: code:addons/pb_mission/static/src/js/pb_dock.js:0
+msgid "Approve · %s"
+msgstr "Duyệt · %s"
+
+#. module: pb_mission
+#. odoo-javascript
+#: code:addons/pb_mission/static/src/xml/pb_close_lens.xml:0
+msgid "Check the payroll handoff before locking the week."
+msgstr "Kiểm tra dữ liệu chuyển sang tính lương trước khi khóa tuần."
+
+#. module: pb_mission
+#. odoo-javascript
+#: code:addons/pb_mission/static/src/xml/pb_close_lens.xml:0
+msgid "Clear filters"
+msgstr "Xóa bộ lọc"
+
+#. module: pb_mission
+#. odoo-javascript
+#: code:addons/pb_mission/static/src/js/pb_close_lens.js:0
+msgid "Corrections all decided"
+msgstr "Đã xử lý tất cả yêu cầu sửa giờ chấm công"
+
+#. module: pb_mission
+#. odoo-javascript
+#: code:addons/pb_mission/static/src/js/pb_close_lens.js:0
+msgid "Every day locked"
+msgstr "Đã khóa tất cả các ngày"
+
+#. module: pb_mission
+#. odoo-javascript
+#: code:addons/pb_mission/static/src/js/pb_close_lens.js:0
+msgid "Missing punch"
+msgstr "Thiếu giờ chấm công"
+
+#. module: pb_mission
+#. odoo-javascript
+#: code:addons/pb_mission/static/src/js/pb_close_lens.js:0
+msgid "Missing punch-out"
+msgstr "Thiếu giờ ra"
+
+#. module: pb_mission
+#. odoo-javascript
+#: code:addons/pb_mission/static/src/js/pb_dock.js:0
+msgid "Needs you · %s"
+msgstr "Chờ bạn xử lý · %s"
+
+#. module: pb_mission
+#. odoo-javascript
+#: code:addons/pb_mission/static/src/js/pb_close_lens.js:0
+msgid "No exceptions open"
+msgstr "Không còn vấn đề cần xử lý"
+
+#. module: pb_mission
+#. odoo-javascript
+#: code:addons/pb_mission/static/src/xml/pb_close_lens.xml:0
+msgid "No flags match this selection."
+msgstr "Không có mục nào khớp với lựa chọn này."
+
+#. module: pb_mission
+#. odoo-javascript
+#: code:addons/pb_mission/static/src/js/pb_close_lens.js:0
+msgid "Only the first %s rows are available. Choose a department or narrow your search."
+msgstr "Chỉ xem được %s dòng đầu tiên. Hãy chọn phòng ban hoặc tìm cụ thể hơn."
+
+#. module: pb_mission
+#. odoo-javascript
+#: code:addons/pb_mission/static/src/js/pb_close_lens.js:0
+msgid "Open %s"
+msgstr "Mở hồ sơ %s"
+
+#. module: pb_mission
+#. odoo-javascript
+#: code:addons/pb_mission/static/src/js/pb_close_lens.js:0
+msgid "Outside tolerance"
+msgstr "Vượt mức cho phép"
+
+#. module: pb_mission
+#. odoo-javascript
+#: code:addons/pb_mission/static/src/js/pb_close_lens.js:0
+msgid "Overtime all decided"
+msgstr "Đã xử lý tất cả yêu cầu làm thêm giờ"
+
+#. module: pb_mission
+#. odoo-javascript
+#: code:addons/pb_mission/static/src/xml/pb_dock.xml:0
+msgid "Overtime matches the recorded hours, meets the limits and falls on an open day."
+msgstr "Giờ làm thêm khớp với giờ chấm công, trong giới hạn và thuộc ngày chưa khóa."
+
+#. module: pb_mission
+#. odoo-javascript
+#: code:addons/pb_mission/static/src/js/pb_close_lens.js:0
+msgid "Overtime undecided"
+msgstr "Làm thêm giờ chờ duyệt"
+
+#. module: pb_mission
+#. odoo-javascript
+#: code:addons/pb_mission/static/src/js/pb_close_lens.js:0
+msgid "People left out of the estimate because their pay rate is missing: %s"
+msgstr "Số người chưa được tính do thiếu mức lương: %s"
+
+#. module: pb_mission
+#. odoo-javascript
+#: code:addons/pb_mission/static/src/js/pb_dock.js:0
+msgid "Refuse · %s"
+msgstr "Từ chối · %s"
+
+#. module: pb_mission
+#. odoo-javascript
+#: code:addons/pb_mission/static/src/xml/pb_close_lens.xml:0
+msgid "Sent to payroll. Clock times, corrections and overtime for these days can no longer be changed."
+msgstr "Đã chuyển sang tính lương. Không thể thay đổi giờ chấm công, yêu cầu điều chỉnh và giờ làm thêm của các ngày này."
+
+#. module: pb_mission
+#. odoo-javascript
+#: code:addons/pb_mission/static/src/js/pb_close_lens.js:0
+msgid "Unscheduled day"
+msgstr "Ngày không có lịch làm"
+
+#. module: pb_mission
+#. odoo-javascript
+#: code:addons/pb_mission/static/src/js/pb_close_lens.js:0
+msgid "Week outside tolerance"
+msgstr "Chênh lệch giờ trong tuần vượt mức cho phép"
+
+#. module: pb_mission
+#. odoo-javascript
+#: code:addons/pb_mission/static/src/xml/pb_close_lens.xml:0
+msgid "You accept all these items for this department and week. They stay on the list with your note and no longer block closing."
+msgstr "Bạn đồng ý giữ nguyên các mục này cho phòng ban và tuần đã chọn. Các mục vẫn có trong danh sách cùng ghi chú của bạn và không ngăn bạn chốt tuần."
+
+#. module: pb_mission
+#. odoo-javascript
+#: code:addons/pb_mission/static/src/xml/pb_close_lens.xml:0
+msgid "You accept this item. It stays on the list and no longer blocks closing."
+msgstr "Bạn đồng ý giữ nguyên mục này. Mục này vẫn có trong danh sách và không ngăn bạn chốt tuần."
+
+#. module: pb_mission
+#. odoo-javascript
+#: code:addons/pb_mission/static/src/xml/pb_close_lens.xml:0
+msgid "You cannot approve your own attendance. You will see a list of any items skipped."
+msgstr "Bạn không thể tự duyệt giờ chấm công của mình. Bạn sẽ thấy danh sách các mục bị bỏ qua."
+
+#. module: pb_mission
+#. odoo-javascript
+#: code:addons/pb_mission/static/src/xml/pb_close_lens.xml:0
+msgid "Your reason will be saved so the payroll team can see why you reopened these days."
+msgstr "Lý do mở lại các ngày này sẽ được lưu để bộ phận tính lương xem."
+
+#. module: pb_mission
+#. odoo-javascript
+#: code:addons/pb_mission/static/src/xml/pb_close_lens.xml:0
+msgid "could not be reviewed."
+msgstr "mục chưa kiểm tra được."
+
+#. module: pb_mission
+#. odoo-javascript
+#: code:addons/pb_mission/static/src/xml/pb_close_lens.xml:0
+msgid "still open"
+msgstr "chưa xử lý"

@@ -258,13 +258,13 @@ class PbLeaveCalendarMine(models.AbstractModel):
         return '/my/leave-calendar?%s%s' % (url_encode(params), anchor)
 
     @api.model
-    def _lcm_today_note(self, emp, today, data):
+    def _lcm_today_note(self, emp, today, data, holiday_place):
         """The true sentence when nobody is away today: a day off for the
         viewer (weekend, holiday) is not "everyone is in"."""
         _ = self.env._
         place = data['places'].get(emp.id)
         if place:
-            hol = (data['holidays'].get(place, {}).get(today) or [])
+            hol = data['holidays'].get(place, {}).get(today) if place == holiday_place else None
             if hol:
                 return _('Today is a holiday: %(name)s.', name=hol[0]['name'])
             working = data['working'].get(place[0], set())
@@ -347,7 +347,17 @@ class PbLeaveCalendarMine(models.AbstractModel):
         my_place = month_data['places'].get(emp.id)
         my_work = month_data['working'].get(my_place[0], set()) if my_place else set()
         every_day = len(my_work) >= (last - first).days + 1
-        my_hol = month_data['holidays'].get(my_place, {}) if my_place else {}
+        # Leave calculations use the team's calendars. Only a verified match
+        # may supply holiday names for the viewer's month, day and today note.
+        holidays = self.env['pb.holidays']
+        match = holidays._safe(holidays._own_calendar)
+        holiday_place = None
+        if match:
+            company, calendar = match
+            if company and calendar:
+                holiday_place = (calendar.id, company.id)
+        my_hol = (month_data['holidays'].get(my_place, {})
+                  if my_place and my_place == holiday_place else {})
 
         # ---- today and the days after (for "Away today")
         ahead_last = today + timedelta(days=LOOKAHEAD_DAYS)
@@ -361,7 +371,7 @@ class PbLeaveCalendarMine(models.AbstractModel):
                                  date=format_date(self.env, back, date_format='EEE d MMM'))
                                if back and not p['part'] else '')
         out['away_today'] = strip
-        out['today_note'] = self._lcm_today_note(emp, today, ahead)
+        out['today_note'] = self._lcm_today_note(emp, today, ahead, holiday_place)
         out['away_today_total'] = strip_total
         more = max(strip_total - len(strip), 0)
         out['away_today_more'] = _('+%(n)s more', n=more) if more else ''

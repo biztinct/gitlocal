@@ -415,6 +415,27 @@ export class PbTimeoff extends Component {
     /** The queue's search hint (a template literal is never translated, F29). */
     get searchHint() { return _t("Find a name, a leave type or a note"); }
 
+    leaveDates(from, to) {
+        const format = (iso) => DateTime.fromISO(iso).setLocale(user.lang.replace("_", "-")).toFormat("d MMM yyyy");
+        if (!from && !to) { return "—"; }
+        if (!from || !to || from === to) { return format(from || to); }
+        return _t("%(start)s – %(end)s", { start: format(from), end: format(to) });
+    }
+
+    leaveDuration(days) {
+        const n = Number(days || 0);
+        return n === 1 ? _t("1 day") : _t("%s days", n.toLocaleString(user.lang.replace("_", "-")));
+    }
+
+    returnTitle(p) {
+        const name = p.name;
+        return p.return_date
+            ? _t("%(name)s · %(type)s · back %(date)s", {
+                name, type: p.type.name, date: this.leaveDates(p.return_date),
+            })
+            : _t("%(name)s · %(type)s", { name, type: p.type.name });
+    }
+
     fmtDays(n) {
         const v = Number(n || 0);
         return Number.isInteger(v) ? String(v) : String(Math.round(v * 100) / 100);
@@ -611,10 +632,12 @@ export class PbTimeoff extends Component {
     async _act(id, action, note) {
         this.state.busy = true;
         try {
-            await this.orm.call(MODEL, "act", [id, action], { note: note || false });
-            this.notif.add(
-                action === "approve" ? _t("Leave approved.") : _t("Leave refused."),
-                { type: "success" });
+            const result = await this.orm.call(MODEL, "act", [id, action], { note: note || false });
+            const message = action === "refuse" ? _t("Leave refused.")
+                : result.state === "validate" ? _t("Leave approved.")
+                : result.next_step ? _t("Approved. Now waiting for %s.", result.next_step)
+                : _t("Approved. Now waiting for the next approval.");
+            this.notif.add(message, { type: "success" });
             // the queue page, the panel's counts and the numbers line; the
             // heatmap and the balances stay as they are (FILTER W7)
             await Promise.all([this.kit.refresh(), this._reloadKpis()]);
