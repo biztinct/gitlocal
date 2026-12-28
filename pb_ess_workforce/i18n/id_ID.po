@@ -87,11 +87,6 @@ msgstr "Mulai permintaan kosong saja"
 
 #. module: pb_ess_workforce
 #: model_terms:ir.ui.view,arch_db:pb_ess_workforce.portal_my_work_leave
-msgid "<span data-pbew-one=\"\">The day</span><span class=\"d-none\" data-pbew-many=\"\">First day</span>"
-msgstr "<span data-pbew-one=\"\">Hari itu</span><span class=\"d-none\" data-pbew-many=\"\">Hari pertama</span>"
-
-#. module: pb_ess_workforce
-#: model_terms:ir.ui.view,arch_db:pb_ess_workforce.portal_my_work_leave
 msgid "<option value=\"full\">Full day</option>"
 msgstr "<option value=\"full\">Sehari penuh</option>"
 
@@ -321,7 +316,7 @@ msgstr "Anda sudah absen masuk."
 #: code:addons/pb_ess_workforce/models/offline_clock.py:0
 #: model_terms:ir.ui.view,arch_db:pb_ess_workforce.portal_my_work_clock
 msgid "You are already clocked out."
-msgstr "Anda sudah absen keluar."
+msgstr "Anda sudah absen pulang."
 
 #. module: pb_ess_workforce
 #. odoo-python
@@ -508,7 +503,7 @@ msgstr "<b>Belum berhasil.</b>"
 #. module: pb_ess_workforce
 #: model_terms:ir.ui.view,arch_db:pb_ess_workforce.portal_my_work_clock
 msgid "<i class=\"pbew-livedot\" aria-hidden=\"true\"/>You are clocked in. The timer keeps going until you clock out."
-msgstr "<i class=\"pbew-livedot\" aria-hidden=\"true\"/>Anda sudah masuk jam masuk. Pengatur waktu terus berjalan sampai Anda keluar jam kerja."
+msgstr "<i class=\"pbew-livedot\" aria-hidden=\"true\"/>Anda sudah absen masuk. Waktu kerja terus dihitung sampai Anda absen pulang."
 
 #. module: pb_ess_workforce
 #: model_terms:ir.ui.view,arch_db:pb_ess_workforce.portal_my_work_clock
@@ -527,13 +522,13 @@ msgstr "<span data-pbew-docopt=\"\">Tambahkan dokumen (opsional)</span>"
 
 #. module: pb_ess_workforce
 #: model_terms:ir.ui.view,arch_db:pb_ess_workforce.portal_my_work_timesheet
-msgid "<span id=\"pbew-fix-in\">Clock in (optional)</span>"
-msgstr "<span id=\"pbew-fix-in\">Jam masuk (opsional)</span>"
+msgid "Clock in (optional)"
+msgstr "Jam masuk (opsional)"
 
 #. module: pb_ess_workforce
 #: model_terms:ir.ui.view,arch_db:pb_ess_workforce.portal_my_work_timesheet
-msgid "<span id=\"pbew-fix-out\">Clock out (optional)</span>"
-msgstr "<span id=\"pbew-fix-out\">Jam keluar (opsional)</span>"
+msgid "Clock out (optional)"
+msgstr "Jam keluar (opsional)"
 
 #. module: pb_ess_workforce
 #: model_terms:ir.ui.view,arch_db:pb_ess_workforce.portal_my_work_leave
@@ -1512,7 +1507,7 @@ msgstr "Anda sudah absen masuk. Selamat bekerja."
 #. module: pb_ess_workforce
 #: model_terms:ir.ui.view,arch_db:pb_ess_workforce.portal_my_work_clock
 msgid "You are clocked out. Your hours are on your timesheet."
-msgstr "Anda kehabisan waktu. Jam kerja Anda ada di lembar waktu Anda."
+msgstr "Anda sudah absen pulang. Jam kerja Anda tercatat di lembar waktu."
 
 #. module: pb_ess_workforce
 #. odoo-python
@@ -1751,3 +1746,42 @@ msgstr "Anda punya sisa %s dari jam kerja tambahan. Pilih waktu lebih singkat at
 #: model_terms:ir.ui.view,arch_db:pb_ess_workforce.portal_my_work_leave
 msgid "Hours given"
 msgstr "Jam yang diberikan"
+
+#. module: pb_ess_workforce
+#. odoo-python
+#: code:addons/pb_ess_workforce/models/ess_workforce.py:0
+msgid "Draft"
+msgstr "Draf"
+
+#. module: pb_ess_workforce
+#. odoo-python
+#: code:addons/pb_ess_workforce/models/ess_workforce.py:0
+msgid "Waiting for approval"
+msgstr "Menunggu persetujuan"
+
+#. module: pb_ess_workforce
+#. odoo-python
+#: code:addons/pb_ess_workforce/models/ess_workforce.py:0
+msgid "Status unavailable"
+msgstr "Status tidak tersedia"
+
+#. module: pb_ess_workforce
+#: model_terms:ir.ui.view,arch_db:pb_ess_workforce.portal_my_work_timesheet
+#: model_terms:ir.ui.view,arch_db:pb_ess_workforce.portal_my_work_overtime
+msgid "Swipe sideways to see all columns."
+msgstr "Geser ke samping untuk melihat semua kolom."
+
+#. module: pb_ess_workforce
+#: model_terms:ir.ui.view,arch_db:pb_ess_workforce.portal_my_work_leave
+msgid "Part of the day"
+msgstr "Waktu cuti"
+
+#. module: pb_ess_workforce
+#: model_terms:ir.ui.view,arch_db:pb_ess_workforce.portal_my_work_leave
+msgid "Start with"
+msgstr "Mulai dengan"
+
+#. module: pb_ess_workforce
+#: model_terms:ir.ui.view,arch_db:pb_ess_workforce.portal_my_work_leave
+msgid "End with"
+msgstr "Akhiri dengan"

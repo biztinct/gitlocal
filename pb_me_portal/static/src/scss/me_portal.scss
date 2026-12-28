@@ -511,7 +511,12 @@
     .pbme-pay-act { display: flex; flex-wrap: wrap; gap: 8px; margin-left: auto; }
 
     // Leave — the ring (the page's one two-tone: a chart, M-R1)
-    .pbme-b-leave { text-align: center; }
+    .pbme-b-leave { text-align: center; overflow-wrap: anywhere; }
+    .pbme-leave-types {
+        grid-column: 1 / -1; margin: 0 0 12px; font-size: 13px;
+        > div { display: flex; gap: 4px 12px; flex-wrap: wrap; justify-content: space-between; }
+        dd { margin: 0; color: var(--pbim-muted); }
+    }
     .pbme-b-leave.is-empty { text-align: left; }
     .pbme-ring {
         --c: var(--pbim-green); --c-soft: var(--pbim-green-soft);

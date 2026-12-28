@@ -431,7 +431,7 @@
   <template id="pbme_card_leave" name="Employee home: leave card">
     <t t-set="pbme_lv" t-value="pbme_home.get('leave')"/>
     <section t-if="pbme_lv" t-att-class="'pbme-b pbme-b-leave' + ('' if pbme_lv['allocated'] &gt; 0 else ' is-empty')" data-pbme-slot="leave" aria-labelledby="pbme-leave-h">
-      <h2 class="pbme-lab" id="pbme-leave-h"><t t-call="pb_me_portal.ess_icon"><t t-set="icon" t-value="'umbrella'"/><t t-set="isz" t-value="15"/></t>Leave</h2>
+      <h2 class="pbme-lab" id="pbme-leave-h"><t t-call="pb_me_portal.ess_icon"><t t-set="icon" t-value="'umbrella'"/><t t-set="isz" t-value="15"/></t><t t-if="pbme_lv.get('name')" t-out="pbme_lv['name']"/><t t-else="">Leave</t></h2>
       <t t-if="pbme_lv['allocated'] &gt; 0">
         <t t-set="pbme_full" t-value="pbme_lv['left'] &gt;= pbme_lv['allocated']"/>
         <t t-set="pbme_pct" t-value="0 if pbme_full else max(0.0, min(100.0, pbme_lv['left'] * 100.0 / pbme_lv['allocated']))"/>
@@ -444,6 +444,14 @@
           <span t-if="pbme_lv['booked_pending'] == 1" class="pbme-leave-wait"><span class="visually-hidden" t-out="' · '"/>1 request waiting</span>
           <span t-elif="pbme_lv['booked_pending']" class="pbme-leave-wait"><span class="visually-hidden" t-out="' · '"/><t t-out="pbme_lv['booked_pending']"/> requests waiting</span>
         </p>
+        <a class="pbme-btn pbme-btn--out pbme-leave-go" t-att-href="pbme_lv['url']">Request time off</a>
+      </t>
+      <t t-elif="pbme_lv.get('by_type')">
+        <dl class="pbme-leave-types">
+          <div t-foreach="pbme_lv['by_type']" t-as="kind">
+            <dt t-out="kind['name']"/><dd t-out="kind['balance_label']"/>
+          </div>
+        </dl>
         <a class="pbme-btn pbme-btn--out pbme-leave-go" t-att-href="pbme_lv['url']">Request time off</a>
       </t>
       <div t-else="" class="pbme-empty-card">
@@ -465,13 +473,14 @@
     <details t-if="clock.get('session')" class="pbme-clock-locations" open="open">
       <summary>Clock-in / out GPS <span>View locations</span></summary>
       <dl>
-        <t t-foreach="[('start', 'Clock-in'), ('end', 'Clock-out')]" t-as="punch">
-          <t t-set="loc" t-value="clock['session'].get(punch[0] + '_location')"/>
-          <dt t-out="punch[1]"/>
+        <t t-foreach="['start', 'end']" t-as="punch">
+          <t t-set="loc" t-value="clock['session'].get(punch + '_location')"/>
+          <dt t-if="punch == 'start'">Clock-in</dt>
+          <dt t-else="">Clock-out</dt>
           <dd>
-            <time t-out="clock['session']['started' if punch[0] == 'start' else 'ended']"/>
-            <a t-if="loc" t-att-href="loc['url']" target="_blank" rel="noopener noreferrer" t-att-aria-label="punch[1] + ' GPS ' + loc['label'] + ', open map'"><t t-out="loc['label']"/> ↗</a>
-            <span t-elif="punch[0] == 'end' and not clock['session']['ended']">Available after clock-out</span>
+            <time t-out="clock['session']['started' if punch == 'start' else 'ended']"/>
+            <a t-if="loc" t-att-href="loc['url']" target="_blank" rel="noopener noreferrer"><span class="visually-hidden"><t>Open map</t></span> <t t-out="loc['label']"/> ↗</a>
+            <span t-elif="punch == 'end' and not clock['session']['ended']">Available after clock-out</span>
             <span t-else="">Not recorded</span>
           </dd>
         </t>
@@ -493,8 +502,10 @@
     <t t-if="pbme_home">
       <t t-set="saved_week" t-value="pbme_home.get('week') or {}"/>
       <t t-set="saved_days" t-value="(pbme_home.get('leave') or {}).get('annual_days')"/>
+      <!-- Keep full display names out of the offline phone cache. -->
+      <t t-set="saved_name" t-value="pbme_home['person'].get('short_name') or ''"/>
       <div hidden="hidden" data-pbme-home=""
-           t-att-data-first="pbme_home['person'].get('short_name')"
+           t-att-data-first="saved_name if len(saved_name.split()) == 1 else None"
            t-att-data-shift-day="saved_week.get('next_day')"
            t-att-data-shift-hours="saved_week.get('next_hours')"
            t-att-data-annual="str(saved_days) if saved_days is not None else None"
@@ -811,7 +822,7 @@
                 <span class="pbme-pay-net-v" data-pbme-amount=""><span class="pbme-amount-real" t-out="c['net']" t-options='{"widget": "monetary", "display_currency": currency}'/><t t-call="pb_me_portal.pbme_amount_mask"/></span>
               </div>
               <div class="pbme-pay-act">
-                <a class="pbme-btn pbme-btn--ghost" t-att-href="c['url']">View</a>
+                <a class="pbme-btn pbme-btn--ghost" t-att-href="c['url']">View payslip</a>
                 <a class="pbme-btn pbme-btn--primary" t-att-href="c['pdf']"><t t-call="pb_me_portal.ess_icon"><t t-set="icon" t-value="'download'"/><t t-set="isz" t-value="15"/></t>PDF</a>
               </div>
             </div>
@@ -1063,7 +1074,7 @@
                       <div class="pbme-doc-name"><t t-esc="d['name']"/></div>
                       <div class="pbme-doc-meta">
                         <span class="pbme-doc-cat"><t t-esc="d['category']"/></span>
-                        <t t-if="d['expiry_date']"><span t-attf-class="pbme-exp pbme-exp--#{d['expiry_state']}">expires <t t-esc="d['expiry_date']"/></span></t>
+                        <t t-if="d['expiry_date']"><span t-attf-class="pbme-exp pbme-exp--#{d['expiry_state']}">expires <t t-out="env['pb.me.home'].fmt_date(d['expiry_date'])"/></span></t>
                       </div>
                     </div>
                     <div class="pbme-doc-side">
@@ -1131,7 +1142,7 @@
               <div class="pbme-tile">
                 <div class="pbme-tile-l"><t t-esc="labels[c_index]"/></div>
                 <div class="pbme-tile-v" t-out="ytd[c]" t-options='{"widget": "monetary", "display_currency": currency}'/>
-                <div class="pbme-tile-y" t-if="ytd_year"><t t-if="ytd_label">Tax year <t t-esc="ytd_label"/></t><t t-else="">YTD <t t-esc="ytd_year"/></t></div>
+                <div class="pbme-tile-y" t-if="ytd_year"><t t-if="ytd_label">Tax year <t t-esc="ytd_label"/></t><t t-else="">Year to date <t t-esc="ytd_year"/></t></div>
               </div>
             </t>
           </div>
@@ -1194,7 +1205,7 @@
             <a t-att-class="'pbme-chip is-on' if bucket == 'all' else 'pbme-chip'" href="/my/requests" t-att-aria-current="'page' if bucket == 'all' else None">All<span class="pbme-chip-n" t-out="counts['all']"/></a>
             <a t-att-class="'pbme-chip is-on' if bucket == 'act' else 'pbme-chip'" href="/my/requests?filter=act" t-att-aria-current="'page' if bucket == 'act' else None">Waiting on you<span class="pbme-chip-n" t-out="counts['act']"/></a>
             <a t-att-class="'pbme-chip is-on' if bucket == 'wait' else 'pbme-chip'" href="/my/requests?filter=wait" t-att-aria-current="'page' if bucket == 'wait' else None">With someone<span class="pbme-chip-n" t-out="counts['wait']"/></a>
-            <a t-att-class="'pbme-chip is-on' if bucket == 'done' else 'pbme-chip'" href="/my/requests?filter=done" t-att-aria-current="'page' if bucket == 'done' else None">Done<span class="pbme-chip-n" t-out="counts['done']"/></a>
+            <a t-att-class="'pbme-chip is-on' if bucket == 'done' else 'pbme-chip'" href="/my/requests?filter=done" t-att-aria-current="'page' if bucket == 'done' else None"><t t-out="done_label"/><span class="pbme-chip-n" t-out="counts['done']"/></a>
           </nav>
         </t>
 
@@ -1223,7 +1234,7 @@
                   <span t-att-class="'pbme-rq-ic is-act' if r['tone'] == 'act' else 'pbme-rq-ic'" aria-hidden="true"><t t-call="pb_me_portal.ess_icon"><t t-set="icon" t-value="r['icon']"/><t t-set="isz" t-value="16"/></t></span>
                   <span class="pbme-rq-body">
                     <b class="pbme-rq-title" t-out="r['title']"/>
-                    <span class="pbme-rq-meta"><span class="pbme-rq-kind" t-out="r['kind']"/><span class="pbme-rq-date" t-out="r['date']" t-options="{'widget': 'date', 'format': 'd MMM'}"/></span>
+                    <span class="pbme-rq-meta"><span class="pbme-rq-kind" t-out="r['kind']"/><span class="pbme-rq-date" t-out="env['pb.me.home'].fmt_date(r['date'])"/></span>
                   </span>
                   <span t-att-class="'pbme-rq-pill pbme-rq-pill--%s' % r['tone']"><i class="pbme-rq-dot" aria-hidden="true"/><t t-out="r['state_label']"/></span>
                   <span t-if="r['url']" class="pbme-rq-go" aria-hidden="true"><t t-call="pb_me_portal.ess_icon"><t t-set="icon" t-value="'chevron-right'"/><t t-set="isz" t-value="16"/></t></span>

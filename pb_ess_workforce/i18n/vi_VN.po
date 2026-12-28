@@ -1295,21 +1295,6 @@ msgid "Half a day"
 msgstr "Nửa ngày"
 
 #. module: pb_ess_workforce
-#: model_terms:ir.ui.view,arch_db:pb_ess_workforce.portal_my_work_leave
-msgid ""
-"Last day\n"
-"                      <select name=\"period_to\" data-pbew-pto=\"\">\n"
-"                        <option value=\"full\">Full day</option>\n"
-"                        <option value=\"am\">Morning only</option>\n"
-"                      </select>"
-msgstr ""
-"Ngày cuối\n"
-"                      <select name=\"period_to\" data-pbew-pto=\"\">\n"
-"                        <option value=\"full\">Cả ngày</option>\n"
-"                        <option value=\"am\">Chỉ buổi sáng</option>\n"
-"                      </select>"
-
-#. module: pb_ess_workforce
 #. odoo-python
 #: code:addons/pb_ess_workforce/controllers/portal.py:0
 msgid "Leave cancelled. Your manager has been told."
@@ -1500,23 +1485,6 @@ msgstr ""
 "loại nghỉ tính theo nửa ngày hoặc theo giờ."
 
 #. module: pb_ess_workforce
-#: model_terms:ir.ui.view,arch_db:pb_ess_workforce.portal_my_work_leave
-msgid ""
-"<span data-pbew-one=\"\">The day</span><span class=\"d-none\" data-pbew-many=\"\">First day</span>\n"
-"                      <select name=\"period_from\" data-pbew-pfrom=\"\">\n"
-"                        <option value=\"full\">Full day</option>\n"
-"                        <option value=\"am\" data-pbew-oneonly=\"\">Morning</option>\n"
-"                        <option value=\"pm\">Afternoon</option>\n"
-"                      </select>"
-msgstr ""
-"<span data-pbew-one=\"\">Ngày nghỉ</span><span class=\"d-none\" data-pbew-many=\"\">Ngày đầu</span>\n"
-"                      <select name=\"period_from\" data-pbew-pfrom=\"\">\n"
-"                        <option value=\"full\">Cả ngày</option>\n"
-"                        <option value=\"am\" data-pbew-oneonly=\"\">Buổi sáng</option>\n"
-"                        <option value=\"pm\">Buổi chiều</option>\n"
-"                      </select>"
-
-#. module: pb_ess_workforce
 #. odoo-python
 #: code:addons/pb_ess_workforce/models/ess_workforce.py:0
 msgid "After this request: %s more than you have"
@@ -1585,11 +1553,6 @@ msgstr "Tài liệu không được sao chép. Hãy thêm lại bên dưới n�
 #: model_terms:ir.ui.view,arch_db:pb_ess_workforce.portal_my_work_leave
 msgid "Start an empty request instead"
 msgstr "Tạo đơn trống thay vào đó"
-
-#. module: pb_ess_workforce
-#: model_terms:ir.ui.view,arch_db:pb_ess_workforce.portal_my_work_leave
-msgid "<span data-pbew-one=\"\">The day</span><span class=\"d-none\" data-pbew-many=\"\">First day</span>"
-msgstr "<span data-pbew-one=\"\">Ngày nghỉ</span><span class=\"d-none\" data-pbew-many=\"\">Ngày đầu</span>"
 
 #. module: pb_ess_workforce
 #: model_terms:ir.ui.view,arch_db:pb_ess_workforce.portal_my_work_leave
@@ -1864,13 +1827,13 @@ msgstr "Đã lưu. Nhân sự sẽ bổ sung giờ và xem xét yêu cầu."
 
 #. module: pb_ess_workforce
 #: model_terms:ir.ui.view,arch_db:pb_ess_workforce.portal_my_work_timesheet
-msgid "<span id=\"pbew-fix-in\">Clock in (optional)</span>"
-msgstr "<span id=\"pbew-fix-in\">Giờ vào (không bắt buộc)</span>"
+msgid "Clock in (optional)"
+msgstr "Giờ vào (không bắt buộc)"
 
 #. module: pb_ess_workforce
 #: model_terms:ir.ui.view,arch_db:pb_ess_workforce.portal_my_work_timesheet
-msgid "<span id=\"pbew-fix-out\">Clock out (optional)</span>"
-msgstr "<span id=\"pbew-fix-out\">Giờ ra (không bắt buộc)</span>"
+msgid "Clock out (optional)"
+msgstr "Giờ ra (không bắt buộc)"
 
 #. module: pb_ess_workforce
 #: model_terms:ir.ui.view,arch_db:pb_ess_workforce.portal_my_work_timesheet
@@ -2159,3 +2122,42 @@ msgstr "Bạn còn %s từ số giờ đã làm thêm. Hãy chọn ít giờ hơ
 #: model_terms:ir.ui.view,arch_db:pb_ess_workforce.portal_my_work_leave
 msgid "Hours given"
 msgstr "Số giờ được cấp"
+
+#. module: pb_ess_workforce
+#. odoo-python
+#: code:addons/pb_ess_workforce/models/ess_workforce.py:0
+msgid "Draft"
+msgstr "Bản nháp"
+
+#. module: pb_ess_workforce
+#. odoo-python
+#: code:addons/pb_ess_workforce/models/ess_workforce.py:0
+msgid "Waiting for approval"
+msgstr "Đang chờ duyệt"
+
+#. module: pb_ess_workforce
+#. odoo-python
+#: code:addons/pb_ess_workforce/models/ess_workforce.py:0
+msgid "Status unavailable"
+msgstr "Chưa có trạng thái"
+
+#. module: pb_ess_workforce
+#: model_terms:ir.ui.view,arch_db:pb_ess_workforce.portal_my_work_timesheet
+#: model_terms:ir.ui.view,arch_db:pb_ess_workforce.portal_my_work_overtime
+msgid "Swipe sideways to see all columns."
+msgstr "Vuốt ngang để xem tất cả các cột."
+
+#. module: pb_ess_workforce
+#: model_terms:ir.ui.view,arch_db:pb_ess_workforce.portal_my_work_leave
+msgid "Part of the day"
+msgstr "Buổi nghỉ"
+
+#. module: pb_ess_workforce
+#: model_terms:ir.ui.view,arch_db:pb_ess_workforce.portal_my_work_leave
+msgid "Start with"
+msgstr "Bắt đầu bằng"
+
+#. module: pb_ess_workforce
+#: model_terms:ir.ui.view,arch_db:pb_ess_workforce.portal_my_work_leave
+msgid "End with"
+msgstr "Kết thúc bằng"

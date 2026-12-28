@@ -38,16 +38,16 @@ export function errorText(error) {
   );
 }
 // Monday first. Initials alone cannot distinguish Tuesday and Thursday.
-export function weekLabels() {
-  const fmt = new Intl.DateTimeFormat(document.documentElement.lang || undefined, {
+export function weekLabels(locale = document.documentElement.lang || undefined) {
+  const fmt = new Intl.DateTimeFormat(locale, {
     weekday: "short", timeZone: "UTC",
   });
   return Array.from({ length: 7 }, (_, i) => fmt.format(Date.UTC(2024, 0, 1 + i)));
 }
-export function dayName(value, options = { day: "numeric", month: "short" }) {
+export function dayName(value, options = { day: "numeric", month: "short" }, locale = document.documentElement.lang || undefined) {
   return value
     ? new Date(value + "T12:00:00").toLocaleDateString(
-        document.documentElement.lang || undefined,
+        locale,
         options,
       )
     : "";
@@ -63,7 +63,10 @@ const blank = () => ({
 });
 export class EmployeeWall extends Component {
   static template = "pb_me_portal_comm.EmployeeWall";
-  static props = { hr: { type: Boolean, optional: true } };
+  static props = {
+    hr: { type: Boolean, optional: true },
+    pageLanguage: { type: String, optional: true },
+  };
   setup() {
     this.words = {
       hrWorkspace: _t("HR workspace"),
@@ -125,9 +128,10 @@ export class EmployeeWall extends Component {
     this.ic = ic;
     this.kinds = kinds;
     this.emoji = reactions;
-    this.dayName = dayName;
+    const locale = this.props.pageLanguage;
+    this.dayName = (value, options) => dayName(value, options, locale);
     this.filters = [["", _t("All")], ...Object.entries(kinds).slice(0, 5)];
-    this.labels = weekLabels();
+    this.labels = weekLabels(locale);
     onMounted(() => this.load());
     onWillDestroy(() => {
       this.alive = false;

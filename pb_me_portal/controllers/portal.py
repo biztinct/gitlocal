@@ -375,6 +375,7 @@ class PbMePortal(CustomerPortal):
                 page + 1, '' if bucket == 'all' else '&filter=%s' % bucket)
         values = {
             'page_name': 'my_requests',
+            'done_label': request.env._('Done'),
             'bucket': bucket,
             'counts': data['counts'],
             'months': months,
@@ -542,7 +543,7 @@ class PbMePortal(CustomerPortal):
         values = {
             'page_name': 'taxsheet',
             'codes': codes,
-            'labels': [labels.get(c, c) for c in codes],
+            'labels': [self._ess_tax_label(c, labels.get(c)) for c in codes],
             'rows': rows,
             'ytd': ytd,
             'ytd_year': current_year,
@@ -553,6 +554,12 @@ class PbMePortal(CustomerPortal):
             'currency': emp.company_id.currency_id,
         }
         return request.render('pb_me_portal.portal_my_taxsheet', values)
+
+    def _ess_tax_label(self, code, label):
+        # Preserve a company's own heading. Only translate the default.
+        if code == 'GROSS' and (label or code).strip().upper() == 'GROSS':
+            return request.env._('Gross')
+        return label or code
 
     def _ess_tax_year(self, slip):
         """`(start month, day -> tax year)` for the employee tax sheet: the
@@ -568,7 +575,7 @@ class PbMePortal(CustomerPortal):
 
     def _ess_tax_year_label(self, start_month, year):
         """"2026–27" for a tax year that does not start in January, else ''
-        (the tile keeps its "YTD 2026" wording)."""
+        (the tile shows the calendar year to date)."""
         if not year or start_month == 1:
             return ''
         Config = request.env['hr.formula.config'] if 'hr.formula.config' in request.env else None
@@ -599,8 +606,8 @@ class PbMePortal(CustomerPortal):
                 'run': self._ess_run_label(slip),
                 'period': format_date(request.env, slip.date_to, date_format='MMMM y') if slip.date_to else slip.name,
                 'range': '%s → %s' % (
-                    format_date(request.env, slip.date_from, date_format='dd MMM') if slip.date_from else '',
-                    format_date(request.env, slip.date_to, date_format='dd MMM') if slip.date_to else ''),
+                    request.env['pb.me.home'].fmt_date(slip.date_from),
+                    request.env['pb.me.home'].fmt_date(slip.date_to)),
                 'net': net,
                 'state': slip.state,
                 'url': slip.get_portal_url(),

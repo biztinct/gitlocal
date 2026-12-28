@@ -141,6 +141,9 @@ class TestWdgapQf3(EssWorkforceCase):
             self.assertEqual(leave.request_date_from_period, 'am')
             self.assertEqual(leave.request_date_to_period, 'am')
             self.assertEqual(leave._pb_day_part_label(), 'Half day, morning')
+            row = next(r for r in self._as(user).get_my_leave()['requests'] if r['id'] == leave.id)
+            self.assertEqual(row['period_label'], 'Half day, morning')
+            self.assertFalse(row['length_label'])
         # afternoon, and several days that start in the afternoon and end in
         # the morning
         pm = self._leave(self._apply(self.user_a, self.t_half,

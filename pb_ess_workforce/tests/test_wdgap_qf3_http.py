@@ -91,6 +91,10 @@ class TestWdgapQf3Http(HttpCase):
         self.assertEqual(atts.mapped('name'), ['certificate.pdf'])
         page = self.url_open('/my/work/leave', timeout=60)
         self.assertIn('Half day, morning', page.text)
+        self.assertNotIn('Half a day', page.text)
+        self.assertEqual(page.text.count('Part of the day'), 1)
+        self.assertIn('Start with', page.text)
+        self.assertIn('End with', page.text)
         self.assertIn('/my/work/leave/%s/withdraw' % leave.id, page.text)
         self.assertIn('access_token=', page.text)
 

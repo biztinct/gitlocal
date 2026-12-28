@@ -101,6 +101,16 @@
     }
 
     // ---------- week / list tables ----------
+    min-width: 0;
+    .pbme-tablewrap {
+        box-sizing: border-box; width: 100%; min-width: 0; max-width: 100%;
+        overflow-x: auto; overscroll-behavior-x: contain;
+        &:focus-visible { outline: 3px solid var(--pbim-ink); outline-offset: 2px; }
+    }
+    .pbew-scroll-hint { display: none; }
+    @media (max-width: 767.98px) {
+        .pbew-scroll-hint { display: block; font-size: 13px; color: var(--pbim-muted); margin: 0 0 8px; }
+    }
     .pbew-wk {
         width: 100%; border-collapse: collapse;
         th { text-align: left; font-size: 11px; text-transform: uppercase; letter-spacing: .04em;
