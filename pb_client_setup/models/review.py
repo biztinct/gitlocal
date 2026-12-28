@@ -421,11 +421,11 @@ class Review(models.Model):
 
     @api.model
     def _pack_input(self, answer, requirement, pack):
-        correction = requirement.accepted_correction
-        if correction and pack.name in ('week_people', 'late_groups'):
+        value = answer._guided_value(requirement)
+        if requirement.accepted_correction and pack.name in ('week_people', 'late_groups'):
             # The roster validator takes names and resolved ids separately.
-            return pack._client(correction)
-        return correction or answer.value or {}
+            return pack._client(value)
+        return value
 
     @api.model
     def _pack_review(self, row, answer, requirement, pack):
@@ -700,7 +700,7 @@ class Review(models.Model):
             requirement = by_revision.get((answer.id, answer.revision), plan.env['pb.cs.requirement'])
             adapter = adapter_for(self.env, q)
             kept = (isinstance(adapter, Pack) and answer.state == 'answered'
-                    and adapter.no_change(answer.value or {}))
+                    and adapter.no_change(answer._guided_value(requirement)))
             kept_costs = document and kept and adapter.name == 'trip_cost_types'
             earlier = earlier_corrections.get(answer.id)
             kept_notice = (kept and include_undo and earlier and earlier.revision < answer.revision
@@ -982,12 +982,14 @@ class Review(models.Model):
                         link = destination
                 items.append(dict(id=question.id, history_key='answer-%s' % answer.id,
                                   name=title, link=link, reason=' · '.join(filter(None, [reason, *history]))))
-        for answer in plan.env['pb.cs.answer'].search([
-                ('plan_id', '=', plan.id), ('state', '=', 'answered'),
-                ('question_id', 'in', questions.filtered(
-                    lambda q: q.process_key or q.adapter_key in ('approval_holders', 'trip_cost_types')).ids)]):
+        answers = plan.env['pb.cs.answer'].search([
+            ('plan_id', '=', plan.id), ('state', '=', 'answered'),
+            ('question_id', 'in', questions.filtered(
+                lambda q: q.process_key or q.adapter_key in ('approval_holders', 'trip_cost_types')).ids)])
+        decisions = answers._requirements_by_answer()
+        for answer in answers:
             pack = answer.question_id._pack()
-            if pack and pack.no_change(answer.value or {}):
+            if pack and pack.no_change(answer._guided_value(decisions[answer.id])):
                 items.append(dict(id=answer.question_id.id, history_key='kept-%s' % answer.id,
                                   name=answer.question_id.name, link=False, kept_route=pack.name == 'approval_route', reason=self.env._('No change')))
         for question in questions.browse(list(later)):
@@ -1443,6 +1445,15 @@ class SetupAccessRequest(models.Model):
             ('request_ref', '=', request.id), ('decision', '=', 'pending'),
             ('answer_id.plan_id.company_id', '=', self.company_id.id)], limit=1)
 
+    def _still_pending(self, requirement):
+        # Reuse the review's decision selection, including corrections, later
+        # attachments and any newer decision that superseded this request.
+        answer = requirement.answer_id
+        plan = answer.plan_id
+        lines, _skipped = plan._form_lines(plan, answer.question_id, document=True)
+        return any(current == requirement and row['kind'] == 'pending'
+                   for row, _answer, current, _adapter in lines)
+
     def _approval_apply(self, request):
         requirement = self._setup_requirement(request)
         if requirement:
@@ -1452,11 +1463,7 @@ class SetupAccessRequest(models.Model):
             valid = (not plan._is_live() and answer.active and answer.state == 'answered'
                      and answer.question_id in plan._question_scope(plan.main_contact_id))
             if valid and answer.revision != requirement.revision:
-                # Use the same value, source files and decision as the review.
-                # A note must not invalidate an otherwise current request.
-                lines, _skipped = plan._form_lines(plan, answer.question_id, document=True)
-                valid = any(current == requirement and row['kind'] == 'pending'
-                            for row, _answer, current, _adapter in lines)
+                valid = self._still_pending(requirement)
             if not valid:
                 raise UserError(self.env._('Set-up has changed or ended. Check the role in Settings.'))
         result = super()._approval_apply(request)
@@ -1467,9 +1474,18 @@ class SetupAccessRequest(models.Model):
         return result
 
     def _approval_reject(self, request, reason):
+        requirement = self._setup_requirement(request)
         result = super()._approval_reject(request, reason)
-        self._setup_requirement(request).write({'decision': 'rejected', 'fingerprint': False,
-                                                 'accepted_correction': False, 'correction_base': False})
+        if requirement:
+            answer = requirement.answer_id
+            plan = answer.plan_id
+            plan._lock_for_change()
+            refusal = dict(decision='rejected', fingerprint=False, accepted_correction=False, correction_base=False)
+            if answer.revision > requirement.revision and self._still_pending(requirement):
+                # A note may have carried a correction or left no row at all.
+                # Record the refusal before clearing the old request's fingerprint.
+                plan._save_review(answer, answer._current_requirement(), refusal)
+            requirement.write(refusal)
         return result
 
 

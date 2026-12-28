@@ -514,11 +514,11 @@ class WorkRulesPack(TimeAnswer, TimeChecks, Pack):
             ('plan_id.company_id', '=', company.id), ('question_id.bank_key', '=', 'WF-06'), ('state', '=', 'answered')])
         ends = {t['id']: self._clock(t['normal_end']) for t in data['templates']}
         for answer in answers:
-            decided = self.env['pb.cs.requirement'].sudo().search_count([
-                ('answer_id', '=', answer.id), ('revision', '=', answer.revision),
-                ('decision', 'in', ['updated', 'rejected', 'pending'])], limit=1)
-            if not decided and any(r.get('shift_id') in affected and r.get('overtime_from') != ends.get(r['shift_id'])
-                                   for r in (answer.value or {}).get('rows', []) if isinstance(r, dict)):
+            decision = answer._current_requirement()
+            if decision.decision in ('updated', 'rejected', 'pending'):
+                continue
+            if any(r.get('shift_id') in affected and r.get('overtime_from') != ends.get(r['shift_id'])
+                   for r in answer._guided_value(decision).get('rows', []) if isinstance(r, dict)):
                 return True
         return False
 

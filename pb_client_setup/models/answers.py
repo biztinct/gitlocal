@@ -65,6 +65,30 @@ class SetupAnswer(models.Model):
         return bool(self and self.state == 'answered' and self.value and entry.target_id == self.question_id
                     and not entry.user_edited and not self.question_id._pack() and self._same_value(entry.proposal))
 
+    def _current_requirement(self):
+        self.ensure_one()
+        return self.env['pb.cs.requirement'].search([
+            ('answer_id', '=', self.id), ('revision', '=', self.revision)], limit=1)
+
+    def _requirements_by_answer(self):
+        # Read all current decisions for a list without a query per question.
+        requirements = self.env['pb.cs.requirement']
+        current = dict.fromkeys(self.ids, requirements)
+        for decision in requirements.search([('answer_id', 'in', self.ids)]):
+            if decision.revision == decision.answer_id.revision:
+                current[decision.answer_id.id] = decision
+        return current
+
+    def _guided_value(self, decision=None, *, fallback=None):
+        """Use the current correction for calculations. Keep the submission for editing."""
+        self.ensure_one()
+        if decision is None:
+            decision = self._current_requirement()
+        if (decision.accepted_correction and decision.answer_id == self and decision.revision == self.revision
+                and decision.decision != 'rejected' and not decision.released_reviewed and not self.released_current):
+            return decision.accepted_correction
+        return (self.value or {}) if fallback is None else fallback
+
     def _plain_correction(self, decision):
         if (decision.accepted_correction and decision.decision != 'rejected'
                 and (not decision.correction_base or self._same_value(self.value, base=decision.correction_base))):
@@ -348,7 +372,7 @@ class SetupAnswers(models.Model):
         if pack.model not in self.env:
             return True
         today = str(pack.service(self.company_id)._today())
-        return any(row.get('date_from') and row['date_from'] < today for row in answer.value.get('rows', []))
+        return any(row.get('date_from') and row['date_from'] < today for row in answer._guided_value().get('rows', []))
 
     @api.model
     def _save_answer(self, key, revision, action, payload=None, *, locked_scope=None, column_signature=None, words_changed=False):
@@ -536,13 +560,18 @@ class SetupAnswers(models.Model):
         if complete:
             payload = pack.confirmed_cover(value) if historical_cover else value if historical_table else pack.from_answer(value)
             result['lines'] = pack.client_lines(payload, company, added)
+            scope = payload
+            if result['confirmed'] and not pack.private_current:
+                decision = answer.with_env(self.env)._current_requirement()
+                if decision.accepted_correction:
+                    scope = pack.comparison_value(answer._guided_value(decision, fallback=payload))
             try:
-                result['example'] = pack.client_example(payload, company)
+                result['example'] = pack.client_example(scope, company)
             except UserError:
                 pass
             if result.get('note'):
                 result.update(status=result['note'], saved=False, before_lines=[], after_lines=[])
-            elif result['confirmed'] and pack.no_change(payload):
+            elif result['confirmed'] and pack.no_change(scope):
                 result.update(status=self.env._('No change'), saved=True, before_lines=[], after_lines=result['lines'])
             elif result['confirmed'] and pack.private_current:
                 # Only echo the submitted answer. Do not send comparison data
@@ -550,16 +579,9 @@ class SetupAnswers(models.Model):
                 result.update(status=self.env._('Sent for review'), private_review=True,
                               saved=False, before_lines=[], after_lines=[], step=None, parts=[])
             elif result['confirmed']:
-                decision = self.env['pb.cs.requirement'].search([
-                    ('answer_id', '=', answer.id), ('revision', '=', answer.revision)], limit=1)
                 snapshot = decision.before or {}
                 recorded = pack.recorded_match(decision)
                 checked_save = (getattr(pack, 'check_saved', False) and decision.decision == 'updated')
-                # The original remains editable. Compare settings using the
-                # administrator's selected value, including renamed shifts.
-                scope = payload
-                if decision.accepted_correction and not decision.released_reviewed and not answer.released_current:
-                    scope = pack.comparison_value(decision.accepted_correction)
                 if recorded or checked_save:
                     before, same = pack.client_match(company, decision)
                     expected = decision.reviewed
@@ -962,16 +984,20 @@ class SetupAnswers(models.Model):
         from odoo.addons.pb_attendance_policy.engine import calculate
 
         editors = {row.question_id.editor: row for row in by_question.values()
-                   if row.value and row.state not in ('skipped', 'passed') and row.question_id.editor}
+                   if row.state not in ('skipped', 'passed') and row.question_id.editor}
         if not editors.get('shifts') or not editors.get('late'):
             return card
         late = editors['late']
+        shifts = editors['shifts']
+        late_value = late._guided_value()
+        shift_value = shifts._guided_value()
+        if not late_value or not shift_value:
+            return card
         try:
-            shifts = editors['shifts']
-            shift = shifts.value['rows'][0]
+            shift = shift_value['rows'][0]
             shift_pack = shifts.question_id._pack()
             if shift_pack and 'break' not in shift:
-                shift = shift_pack.from_answer(shifts.value)['rows'][0]
+                shift = shift_pack.from_answer(shift_value)['rows'][0]
                 length = shift['break_minutes']
             else:
                 length = int(shift.get('break') or 0)
@@ -984,9 +1010,9 @@ class SetupAnswers(models.Model):
             middle = start + (end - start) / 2
             break_end = middle + timedelta(minutes=length / 2)
             break_start = break_end - timedelta(minutes=length)
-            if 'rows' in late.value:
+            if 'rows' in late_value:
                 # Incomplete, pre-upgrade drafts can contain gaps or overlaps.
-                matching = [rule for rule in late.value['rows'] if rule.get('who') in ('all', 'worker')
+                matching = [rule for rule in late_value['rows'] if rule.get('who') in ('all', 'worker')
                             and int(rule.get('from') or 0) <= 12
                             and (not rule.get('to') or 12 <= int(rule['to']))]
                 if not matching:
@@ -1004,13 +1030,13 @@ class SetupAnswers(models.Model):
                           'hours': hours, 'pay_late_minutes': outcome != 'minutes'}]
             else:
                 pack = late.question_id._pack()
-                value = pack.from_answer(late.value)
+                value = pack.from_answer(late_value)
                 bands = pack.calculation_bands(value, 'worker')
         except (UserError, ValueError, KeyError, TypeError, OverflowError, IndexError):
             return card
         result = calculate([start + timedelta(minutes=12), end], start, end, end,
                            [(break_start, break_end)] if length else [], bands, 'worker')
-        if 'error' not in result and 'rows' in late.value:
+        if 'error' not in result and 'rows' in late_value:
             from .question_editor import LATE
             card['text'] = self.env._(
                 'Linh clocks in at %(arrival)s, 12 minutes late, and leaves at %(end)s. '

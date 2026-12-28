@@ -104,6 +104,15 @@ class TestApprovalPeople(TransactionCase):
         result = self.service.change_review(review['token'], action, answer.id, {'confirm': ticks})
         return next(item for item in result['rows'] if item['id'] == answer.id)
 
+    def test_holder_prerequisite_follows_the_corrected_route(self):
+        role = self.env['biz.approval.role'].create(dict(name='Extra check', key='sample_extra'))
+        corrected = dict(mode='steps', steps=[dict(who='role', role=role.key)])
+        decision = self.env['pb.cs.requirement'].create(dict(answer_id=self.draft.id, revision=self.draft.revision,
+            decision='accepted', reviewed=corrected, accepted_correction=corrected))
+        self.assertIn(self.route.name, self.holders._needed(self.company)[role.key])
+        decision.released_reviewed = True
+        self.assertNotIn(role.key, self.holders._needed(self.company))
+
     def test_draft_role_removed_before_saving_holders(self):
         role = self.env['biz.approval.role'].create(dict(name='Extra check', key='sample_extra'))
         self.service._save_answer(self.route.id, self.draft.revision, 'save', dict(

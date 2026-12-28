@@ -417,6 +417,33 @@ class TestPayPacks(TimePackCase, TransactionCase):
         self.assertEqual(changed.value, value)
         self.assertIn('June', str(self.client._document(plan, contact)['lines']))
 
+    def test_calendar_suggestions_follow_both_saved_corrections(self):
+        dates = self.pay_table('py_04')
+        scheme = self.scheme()
+        pay, close = self.pack('py_02'), self.pack('py_03')
+        # Use working days in January and ensure both require an actual save.
+        payday = 22 if pay.current(self.company).get('day') != 22 else 21
+        cutoff = 20 if close.current(self.company).get('day') != 20 else 19
+        for pack, original, day in [
+                (pay, dict(rule='fixed', day=28), payday),
+                (close, dict(rule='fixed', day=25, late_inputs='next_cycle'), cutoff)]:
+            answer = self.env['pb.cs.answer'].create(dict(plan_id=self.plan.id, question_id=pack.question.id,
+                state='answered', revision=1, value=original, answered_by=self.plan.main_contact_id.user_id.id))
+            corrected = dict(original, day=day)
+            decision = self.env['pb.cs.requirement'].create(dict(answer_id=answer.id, revision=1,
+                decision='accepted', reviewed=corrected, accepted_correction=corrected,
+                correction_base=dict(value=original)))
+            self.assertTrue(self.change(answer)['can_undo'])
+            self.assertEqual(decision.records, scheme.ids)
+            self.assertEqual(pack.current(self.company)['day'], day)
+            self.assertEqual(answer.value, original)
+        studio = self.service.env['pb.blueprint.studio']
+        with patch.object(type(studio), '_company_calendar', return_value=(set(range(5)), set(), 'Weekdays', True)):
+            row, = dates.suggestions(self.company, scheme.config_id.id, '2027-01-01', 1)
+        self.assertEqual(row['cutoff_date'], '2027-01-%02d' % cutoff)
+        self.assertEqual(row['pay_date'], '2027-01-%02d' % payday)
+        self.assertFalse(dates.payday_source(self.company, scheme.config_id.id, [row]))
+
     def test_month_dates_from_answers_holiday_and_closed_rows(self):
         pack = self.pay_table('py_04')
         scheme = self.scheme()

@@ -700,7 +700,7 @@ class TestQuestionPacks(TransactionCase):
     def migrate(self):
         from pathlib import Path
         import runpy
-        script = Path(__file__).parents[1] / 'migrations' / '19.0.17.13.0' / 'end-migrate.py'
+        script = Path(__file__).parents[1] / 'migrations' / '19.0.17.14.0' / 'end-migrate.py'
         runpy.run_path(str(script))['migrate'](self.env.cr, '19.0.10.0.0')
 
     def _released_record(self, key, value):
@@ -1375,7 +1375,7 @@ class TestQuestionPacks(TransactionCase):
         from ..models.released_upgrade import STAMP
         answer = self._released_record('pe_10', {'rows': [{'0': 'Current heading'}]})
         line = self._released_line(answer)
-        upgrade = Path(__file__).parents[1] / 'migrations/19.0.17.13.0'
+        upgrade = Path(__file__).parents[1] / 'migrations/19.0.17.14.0'
         for step in ('post', 'end'):
             runpy.run_path(str(upgrade / (step + '-migrate.py')))['migrate'](self.env.cr, '19.0.17.3.0')
         self.assertFalse(self.env['ir.config_parameter'].sudo().get_param(STAMP))
@@ -1387,7 +1387,7 @@ class TestQuestionPacks(TransactionCase):
         import runpy
         from ..models import released_upgrade as upgrade
         answer = self._released_record('wf_19', dict(rows=[{'0': 'Original'}]))
-        script = Path(__file__).parents[1] / 'migrations/19.0.17.13.0/post-migrate.py'
+        script = Path(__file__).parents[1] / 'migrations/19.0.17.14.0/post-migrate.py'
         runpy.run_path(str(script))['migrate'](self.env.cr, '19.0.10.0.1')
         params = self.env['ir.config_parameter'].sudo()
         good = self._released_record('pe_10', dict(rows=[{'0': 'Document'}]))
@@ -1659,6 +1659,22 @@ class TestQuestionPacks(TransactionCase):
         self.assertIn('6.75 hours', self.plan._worked_example(late.question, rows)['text'])
         self.confirm(late, dict(mode='none'))
         self.assertIn('7.5 hours', self.plan._worked_example(shifts.question, rows)['text'])
+
+    def test_worked_example_uses_only_current_corrections(self):
+        shifts, late = self.pack('wf_01'), self.pack('wf_07')
+        original = dict(rows=[shift('Day', '08:00', '16:00')])
+        corrected = dict(rows=[shift('Day', '08:00', '16:00', minutes=60)])
+        answer = self.confirm(shifts, original)
+        rows = {shifts.question.id: answer, late.question.id: self.confirm(late, bands(band(hours=.75)))}
+        decision = self.plan._save_review(answer, answer._current_requirement(), dict(
+            decision='accepted', reviewed=corrected, accepted_correction=corrected))
+        self.assertIn('6.25 hours', self.plan._worked_example(late.question, rows)['text'])
+        self.assertEqual(answer.value, original)
+        decision.released_reviewed = True
+        self.assertIn('6.75 hours', self.plan._worked_example(late.question, rows)['text'])
+        decision.released_reviewed = False
+        answer.released_current = True
+        self.assertEqual(answer._guided_value(), original)
 
     def test_shared_leave_keeps_neighbours_company_route_before_and_after_adoption(self):
         from odoo.addons.biz_approval_workflow.models import definition

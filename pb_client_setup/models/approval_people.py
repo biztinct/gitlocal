@@ -196,11 +196,13 @@ class ApprovalHolders(ApprovalPeople):
             ('plan_id.company_id', '=', company.id), ('question_id.adapter_key', '=', 'approval_path'),
             ('question_id.retired_into', '=', False), ('question_id.hidden_from_client', '=', False),
             ('state', '!=', 'skipped')])
-        decisions = self.env['pb.cs.requirement'].sudo().search([
-            ('answer_id', 'in', answers.ids), ('decision', 'in', ['updated', 'rejected'])])
-        finished = {(r.answer_id.id, r.revision) for r in decisions}
+        decisions = answers._requirements_by_answer()
         edits = self.env['pb.cs.answer.edit'].sudo().search([('answer_id', 'in', answers.ids)])
-        values = [(a, a.value) for a in answers if (a.id, a.revision) not in finished]
+        values = []
+        for answer in answers:
+            decision = decisions[answer.id]
+            if decision.decision not in ('updated', 'rejected'):
+                values.append((answer, answer._guided_value(decision)))
         values.extend((e.answer_id, e.value) for e in edits if e.base_revision == e.answer_id.revision)
         for answer, value in values:
             if not value or value.get('mode') != 'steps':

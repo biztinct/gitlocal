@@ -500,11 +500,8 @@ class PayMonthDates(PayTable):
         records = self._calendar(company).search([('company_id', '=', company.id), ('month', 'in', keys)])
         return {str(rec.month): rec for rec in records}
 
-    def _uses_answer(self, company, answer, pack, blueprint, multiple):
-        decision = self.env['pb.cs.requirement'].search([
-            ('answer_id', '=', answer.id), ('revision', '=', answer.revision),
-            ('decision', '=', 'updated')], limit=1)
-        if decision.records:
+    def _uses_answer(self, company, decision, pack, blueprint, multiple):
+        if decision.decision == 'updated' and decision.records:
             return bool(blueprint and decision.records == blueprint.ids)
         return not multiple or bool(blueprint and pack._schemes(company).ids == blueprint.ids)
 
@@ -521,7 +518,8 @@ class PayMonthDates(PayTable):
             return None
         answer = self._answers(company).get('PY-02')
         blueprint = self._blueprint(company, scheme)
-        if answer and self._uses_answer(company, answer, answer.question_id._pack(), blueprint, len(schemes) > 1):
+        if answer and self._uses_answer(company, answer._current_requirement(), answer.question_id._pack(),
+                                        blueprint, len(schemes) > 1):
             return None
         changed = 0
         if rows:
@@ -555,9 +553,10 @@ class PayMonthDates(PayTable):
         multiple = len(self._schemes(company)) > 1
         for answer in self._answers(company).values():
             pack = answer.question_id._pack()
-            if not self._uses_answer(company, answer, pack, blueprint, multiple):
+            decision = answer._current_requirement()
+            if not self._uses_answer(company, decision, pack, blueprint, multiple):
                 continue
-            value = pack.from_answer(answer.value)
+            value = pack.from_answer(answer._guided_value(decision))
             prefs.update({pack.calendar_fields[k]: v for k, v in value.items()})
         return prefs
 

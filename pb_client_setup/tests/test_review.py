@@ -358,7 +358,13 @@ class TestReview(TransactionCase):
     def test_corrected_role_keeps_one_request_through_client_edits_and_approval(self):
         self._check_access_request(imported=True, corrected=True)
 
-    def _check_access_request(self, *, imported, corrected=False):
+    def test_refusal_after_note_without_correction(self):
+        self._check_access_request(imported=True, reject=True)
+
+    def test_refusal_after_note_and_file_with_correction(self):
+        self._check_access_request(imported=True, corrected=True, reject=True)
+
+    def _check_access_request(self, *, imported, corrected=False, reject=False):
         user = self.env['res.users'].with_context(no_reset_password=True).create({
             'name': 'Meadow Stone', 'login': 'meadow-review@example.invalid',
             'company_id': self.company.id, 'company_ids': [Command.set(self.company.ids)],
@@ -374,7 +380,7 @@ class TestReview(TransactionCase):
         original = {'rows': [{**accepted['rows'][0], '1': 'Earlier role'}]} if corrected else accepted
         row = self.answer('ws_19', original)
         actor = self.service
-        if corrected:
+        if corrected or reject:
             users = self.env['res.users'].with_context(no_reset_password=True)
             contact_user = users.create(dict(name='Fern Lane', login='role-contact@example.invalid',
                 company_id=self.company.id, company_ids=[Command.set(self.company.ids)],
@@ -407,8 +413,9 @@ class TestReview(TransactionCase):
             if corrected:
                 self.assertTrue(pending['corrected'])
                 actor._attach_answer_file(row.question_id.id, row.revision, 'hours.txt', b'Morning staff')
-                actor._save_answer(row.question_id.id, row.revision, 'save', original)
-                self.assertFalse(row._awaiting_confirmation())
+                if not reject:
+                    actor._save_answer(row.question_id.id, row.revision, 'save', original)
+                    self.assertFalse(row._awaiting_confirmation())
                 pending = self.service.review_settings()['rows'][0]
                 self.assertEqual((pending['kind'], pending['request']), ('pending', result['request']))
                 self.assertTrue(pending['corrected'])
@@ -422,6 +429,36 @@ class TestReview(TransactionCase):
         self.assertEqual(source.approval_request_id, request)
         self.assertEqual(len(source), 1)
         self.assertNotIn(group, user.all_group_ids)
+        if reject:
+            step = request.step_ids.filtered(lambda item: item.status == 'active')
+            self.env['biz.approval.engine'].with_user(approver).with_company(self.company).decide(
+                request.id, step.key, 'reject', 'Please check who needs this role.')
+            self.env.invalidate_all()
+            self.assertEqual(source.state, 'rejected')
+            self.assertNotIn(group, user.all_group_ids)
+            current = row._current_requirement()
+            self.assertNotEqual(current, saved)
+            for decision in (current, saved):
+                self.assertEqual(decision.decision, 'rejected')
+                self.assertFalse(decision.accepted_correction or decision.correction_base or decision.fingerprint)
+            refused = self.change()['rows'][0]
+            self.assertEqual(refused['kind'], 'rejected')
+            self.assertFalse(refused['corrected'] or refused.get('request'))
+            with self.assertRaisesRegex(UserError, 'Choose a current row'):
+                self.change('apply', row)
+            actor._save_answer(row.question_id.id, row.revision, 'clarify', dict(words='Confirmed by the team'))
+            draft = self.change()['rows'][0]
+            self.assertEqual(draft['kind'], 'draft')
+            self.assertFalse(draft['corrected'])
+            self.assertEqual(draft['value'], original)
+            self.change('accept', row, accepted)
+            domain = [('company_id', '=', self.company.id), ('target_user_id', '=', user.id)]
+            self.assertEqual(self.env['pb.access.request'].search(domain), source)
+            retry = self.change('apply', row)['rows'][0]
+            self.assertEqual(retry['kind'], 'pending')
+            self.assertNotEqual(retry['request'], request.id)
+            self.assertEqual(self.env['pb.access.request'].search_count(domain), 2)
+            return
         if corrected:
             step = request.step_ids.filtered(lambda item: item.status == 'active')
             self.env['biz.approval.engine'].with_user(approver).with_company(self.company).decide(

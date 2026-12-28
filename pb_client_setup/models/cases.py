@@ -233,8 +233,9 @@ class Cases(models.Model):
             questions = self._question_scope(False).filtered(lambda q: q.adapter_key == 'approval_path')
             answers = self.env['pb.cs.answer'].search([
                 ('plan_id', '=', self.id), ('question_id', 'in', questions.ids), ('state', '=', 'answered')])
-            kept = answers.filtered(lambda a: a.question_id._pack().no_change(a.value or {})).sorted(
-                lambda a: a.question_id.sequence)
+            decisions = answers._requirements_by_answer()
+            kept = answers.filtered(lambda a: a.question_id._pack().no_change(
+                a._guided_value(decisions[a.id]))).sorted(lambda a: a.question_id.sequence)
             if kept:
                 rows.append(self._case(kept[0].question_id.bank_key, self.env._('Who approves what'),
                                        self.env._('Keep what is set now'),

@@ -207,6 +207,7 @@ and say what replaced it.
 | CS200 | 2026-12-29 | Client set-up 19.0.17.11.0. | Keep matching saves and approval requests through notes and supporting files. Distinguish staff edits from client checks. Recover identical old answers during upgrade and show earlier corrections on unchanged settings. |
 | CS201 | 2026-12-29 | Client set-up 19.0.17.12.0. | Keep matching corrected saves and pending role requests through notes and later attachments. Keep staff warnings out of client documents and show notes beside earlier corrections. Use the same document access check in the contact test as on the page. |
 | CS202 | 2026-12-29 | Client set-up 19.0.17.13.0. | The pay calendar checks confirmation without opening private requirements. Retired questions keep the original answers. Check changed shifts, the Workforce menu and earlier file corrections. |
+| CS203 | 2026-12-29 | Client set-up 19.0.17.14.0. | Use current corrections in calendar dates, examples and related checks. Show a refused role request after a note or file when the request still matches. |
 
 ### CS114 — Approval amounts checked against their producers, 24 December 2026
 

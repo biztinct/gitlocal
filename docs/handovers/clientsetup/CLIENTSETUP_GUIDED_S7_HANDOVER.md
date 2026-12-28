@@ -31,7 +31,7 @@ get their own tests in their modules, with version bumps.
 
 Housekeeping as in S5. Stop after each task and report in at most 250 words.
 
-## 3. Upgrade and recovery, 19.0.17.13.0
+## 3. Upgrade and recovery, 19.0.17.14.0
 
 Only upgrades from versions below 19.0.11 start the conversion. Later test
 versions already use the new headings. The post step marks the work as needed.
@@ -60,6 +60,12 @@ wording. Existing notes are read-only and stay visible when a file suggestion
 is accepted. Use the request box or Let's talk about this one to add details.
 When the client leaves words, an administrator must check the answer even
 if the settings match.
+
+Use the current correction for calendar suggestions, worked examples and
+checks that depend on an answer. Keep the client's own entry on the form.
+An earlier answer kept only for reference cannot override today's answer.
+If an approver refuses a role after a note or file was added, show the
+refusal on the current answer when it still has the same pending request.
 
 Record a correction only when an administrator accepts a different answer.
 Keep it through Save, Undo and later changes in Settings. On guided forms,
