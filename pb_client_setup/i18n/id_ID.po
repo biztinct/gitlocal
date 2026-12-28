@@ -2004,6 +2004,7 @@ msgstr "Pendamping Anda sedang mengisi rencana ini."
 #: code:addons/pb_client_setup/models/question_editor.py:0
 #: code:addons/pb_client_setup/static/src/review.xml:0
 #: code:addons/pb_client_setup/controllers/answers.py:0
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.answers
 msgid "Your answer"
 msgstr "Jawaban Anda"
 
@@ -26553,3 +26554,14 @@ msgstr "Jawaban Anda sebelumnya"
 #: code:addons/pb_client_setup/models/answers.py:0
 msgid "This page is out of date. Refresh and answer again."
 msgstr "Halaman ini sudah kedaluwarsa. Muat ulang dan jawab lagi."
+
+#. module: pb_client_setup
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.answers
+msgid "Your note"
+msgstr "Catatan Anda"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/claim_packs.py:0
+msgid "Enter only the trip cost name. To change an existing cost, use Trip expense categories."
+msgstr "Masukkan hanya nama biaya perjalanan. Untuk mengubah biaya yang sudah ada, buka Kategori biaya perjalanan."

@@ -198,6 +198,7 @@ and say what replaced it.
 | CS191 | 2026-12-28 | Client set-up 19.0.17.2.0. | Wait for all apps before converting answers and file suggestions. Retry missing apps without changing newer edits. Show complete earlier answers with the original headings in all three languages. Keep retired evidence and saved decisions visible. Database and browser checks are due. |
 | CS192 | 2026-12-28 | Client set-up 19.0.17.3.0 and yearly claim limits 19.0.1.0.7. | Recover interrupted upgrades. Preserve live answers, accepted corrections and original titles. Read retired suggestions afresh. Keep missing-app answers as history without retries. Check which limit applied when a claim was sent. Database and browser checks are due. |
 | CS193 | 2026-12-29 | Client set-up 19.0.17.4.0. | Keep answer revisions unchanged during conversion so evidence, comments and sent marks stay linked. Check table headings on save. Keep old headings until the value changes. Retry failed records separately. Use accepted corrections for both review and save. Database and browser checks are due. |
+| CS194 | 2026-12-29 | Client set-up 19.0.17.5.0. | Keep answers, notes, evidence and document confirmations when the meaning stays the same. Show waiting suggestions on guided forms. Show saved corrections before the client's words. Limit recovery to three failed starts. Only convert from the released version or earlier. |
 
 ### CS114 — Approval amounts checked against their producers, 24 December 2026
 

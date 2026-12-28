@@ -2765,6 +2765,19 @@ export function timeControl(target, step, initial, labels, markControl) {
         if (await saveDetails()) location.reload();
     });
     for (const button of all("[data-reply]")) button.addEventListener("click", () => {
+        if (packEditor) {
+            const row = button.closest("[data-found]");
+            const field = row.querySelector("[data-reword]");
+            field.value = "";
+            field.hidden = false;
+            row.querySelector("[data-decision=reword]").hidden = true;
+            const submit = row.querySelector("[data-decision=edit]");
+            submit.dataset.decision = "reply";
+            submit.hidden = false;
+            button.hidden = true;
+            field.focus();
+            return;
+        }
         find("[data-assist]").open = true;
         note.focus();
         note.setSelectionRange(note.value.length, note.value.length);
@@ -2824,20 +2837,25 @@ export function timeControl(target, step, initial, labels, markControl) {
             data.set("revision", revision);
             data.set("question", question);
         }
-        editor.disabled = true;
-        find("[data-assist]").open = true;
-        find("[data-working]").hidden = false;
+        const container = row || editor;
+        const working = find("[data-working]");
+        if (row) row.querySelectorAll("button").forEach(control => control.disabled = true);
+        else editor.disabled = true;
+        container.setAttribute("aria-busy", "true");
+        if (working) working.hidden = false;
         try {
             const response = await fetch(row ? "/client-setup/proposal" : "/client-setup/read", {method: "POST", body: data});
             const result = await response.json();
             if (!result.ok || (result.warning && !result.ids?.length)) return notice(result.error || result.warning || networkMessage);
-            history.replaceState(null, "", location.pathname + location.search + "#cs-guide");
+            history.replaceState(null, "", location.pathname + location.search + (row ? "#cs-found" : "#cs-guide"));
             location.reload();
         } catch {
             notice(networkMessage);
         } finally {
-            editor.disabled = false;
-            find("[data-working]").hidden = true;
+            if (row) row.querySelectorAll("button").forEach(control => control.disabled = false);
+            else editor.disabled = false;
+            container.removeAttribute("aria-busy");
+            if (working) working.hidden = true;
         }
     }
     for (const button of all("[data-decision]")) button.addEventListener("click", () => {
@@ -2846,7 +2864,8 @@ export function timeControl(target, step, initial, labels, markControl) {
             const text = row.querySelector("[data-result-text]");
             if (text) text.hidden = true;
             row.querySelector("textarea").hidden = false;
-            row.querySelector("[data-decision=accept]").hidden = true;
+            const primary = row.querySelector("[data-decision=accept], [data-reply]");
+            if (primary) primary.hidden = true;
             button.hidden = true;
             row.querySelector("[data-decision=edit]").hidden = false;
             row.querySelector("textarea").focus();

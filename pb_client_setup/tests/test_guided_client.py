@@ -54,6 +54,73 @@ class TestGuidedClient(HttpCase):
         self.edit_token = {key: view[key] for key in ('edit_id', 'edit_revision')}
         return view
 
+    def test_administrator_can_return_an_unconverted_accepted_answer(self):
+        from ..models.released_upgrade import convert
+        self.q = self.plan.env.ref('pb_client_setup.q_co_03')
+        raw = {'rows': [{'0': 'Old contact', '1': '123'}]}
+        answer = self.plan.env['pb.cs.answer'].create(dict(plan_id=self.plan.id, question_id=self.q.id,
+            answered_by=self.user.id, state='answered', revision=1, value=raw))
+        self.plan.env['pb.cs.requirement'].create(dict(answer_id=answer.id, revision=1,
+            decision='accepted', reviewed=raw))
+        self.assertTrue(convert(self.env, rescan=True))
+        review = self.plan.review_settings()
+        with patch.object(type(self.plan), '_send_document') as send:
+            self.plan.change_review(review['token'], 'send_back', answer.id, dict(reason='Check the phone number.'))
+            send.assert_called_once()
+        self.assertEqual((answer.state, answer.value, answer.released_current), ('talk', raw, True))
+        self.open_question()
+        self.assertIn('Old contact', self.url_open(self.page_url).text)
+
+    def test_three_released_answers_and_waiting_cards_for_both_readers(self):
+        from ..models.released_upgrade import convert
+        self.q = self.plan.env.ref('pb_client_setup.q_wf_01')
+        if self.q._pack().model not in self.env:
+            self.skipTest('Workforce is optional.')
+        self.assertFalse(self.plan._is_live())
+        note = 'Night shifts only run in peak season.'
+        cases = [('wf_01', {'rows': [{'name': 'Day', 'start': '08:00', 'end': '17:00', 'break': '60'}]}),
+                 ('in_16', dict(words='Only after checking.')),
+                 ('in_07', dict(choice='no', words='Only for managers.'))]
+        lines = []
+        for key, value in cases:
+            q = self.plan.env.ref('pb_client_setup.q_' + key)
+            answer = self.plan.env['pb.cs.answer'].create(dict(plan_id=self.plan.id, question_id=q.id,
+                state='answered', revision=1, answered_by=self.user.id, value=value))
+            if q == self.q:
+                shift = answer
+                answer.write(dict(clarification=note, clarification_revision=1))
+            quote = note if q == self.q else value['words']
+            lines.append(self.plan.env['pb.cs.line'].create(dict(plan_id=self.plan.id, area_id=q.area_id.id,
+                from_question_id=q.id, author_id=self.user.id, statement='Please check this rule.', quote=quote,
+                kind='ask' if q == self.q else 'manual', source='own',
+                evidence=[dict(key='w%s' % answer.id, quote=quote, revision=1)])))
+        token = self.plan._document(self.plan, self.contact)['token']
+        check = self.plan._check_inputs(self.q.area_id)[2]
+        self.assertTrue(convert(self.env, rescan=True))
+        self.assertEqual(self.plan._check_inputs(self.q.area_id)[2], check)
+        self.assertEqual((shift.state, shift.revision, shift.clarification), ('answered', 1, note))
+        self.assertEqual(shift.value['rows'][0]['break_minutes'], 60)
+        self.assertTrue(self.open_question()['confirmed'])
+        self.assertTrue(self.change('pack_confirm')['confirmed'])
+        self.assertEqual(self.revision, 1)
+        for person in (self.contact, self.plan.env['pb.cs.contact']):
+            doc = self.plan._document(self.plan, person)
+            self.assertEqual(doc['token'], token)
+            self.assertEqual({r['entry'] for r in doc['lines'] if r['entry']}, {line.id for line in lines})
+        for line in lines:
+            doc = html.fromstring(self.url_open('/client-setup/answers?question=%s' % line.from_question_id.id).content)
+            self.assertEqual(doc.xpath('//*[@data-found]/@data-found'), [str(line.id)])
+            if line == lines[0]:
+                self.assertIn(note, doc.xpath('//*[@data-pack-view]')[0].text_content())
+                self.assertTrue(doc.xpath('//*[@data-found]//*[@data-reply]'))
+            if line == lines[2]:
+                self.assertTrue(doc.xpath('//b[.="Your answer"]/../p[contains(., "Only for managers")]'))
+                self.assertFalse(doc.xpath('//details[summary="Your earlier answer and files"]'))
+        result = self.url_open('/client-setup/proposal', data=dict(csrf_token=self.csrf, item=lines[0].id,
+            revision=lines[0].revision, action='reply', statement='Only in December.'))
+        self.assertTrue(result.json()['ok'])
+        self.assertFalse(html.fromstring(self.url_open(self.page_url).content).xpath('//*[@data-found]'))
+
     def test_client_scripts_follow_module_version(self):
         self.open_question()
         version = Manifest.for_addon('pb_client_setup').version
@@ -342,6 +409,12 @@ class TestGuidedClient(HttpCase):
                 service, '_request_reading', return_value=self.proposal(words, value)):
             view = self.change('pack_read', words=words)
         self.assertEqual(view['value'], value)
+        answer = self.plan.env['pb.cs.answer'].search([('plan_id', '=', self.plan.id), ('question_id', '=', self.q.id)])
+        self.assertFalse(answer.value)
+        self.assertEqual(self.reopen()['value'], value)
+        self.change('pack_confirm')
+        answer.invalidate_recordset()
+        self.assertEqual(answer.value, value)
 
     def test_typed_correction_and_failed_read_stay_on_edit(self):
         self.open_question()
@@ -2473,8 +2546,7 @@ class TestGuidedClient(HttpCase):
         if 'pb.trip.expense.category' not in self.env:
             self.skipTest('Trips are optional.')
         cost = self.env['pb.trip.expense.category'].create(dict(name='Example tolls'))
-        self._record_client_match('ex_05', dict(rows=[dict(id=cost.id, name=cost.name,
-                                                           sequence=cost.sequence, active=True)]))
+        self._record_client_match('ex_05', dict(rows=[dict(name=cost.name)]))
         cost.name = 'New tolls'
         self._check_reopened_match()
 

@@ -7,6 +7,11 @@ from ..released import labels, numbered, value_key
 
 _logger = logging.getLogger(__name__)
 STAMP = 'pb_client_setup.released_answers_10'
+ATTEMPTS = STAMP + '_attempts'
+
+# Closing a pay month and extending a contract are no longer covered by
+# the questions on reopening a month and approving a resignation.
+NARROWED = ('AP-35', 'AP-48')
 
 
 def changed_columns(question, raw):
@@ -69,7 +74,7 @@ def _released(question, raw):
     return bool(rows and pack.name in ('late', 'leave_approval', 'approval_route'))
 
 
-def _answer(answer, settled, live):
+def _answer(answer, decision, live):
     raw = answer.value or {}
     if raw and answer.current_value_key == value_key(raw):
         return
@@ -81,7 +86,7 @@ def _answer(answer, settled, live):
         return
     if answer.released_value == raw and not answer.current_value_key:
         return  # Already handled, including an app that was unavailable.
-    question = original if live or settled else _destination(original)
+    question = original if live or decision else _destination(original)
     pack = question._pack()
     history = question.retired_into or question.hidden_from_client
     value = _convert(pack, raw) if pack and not history and _available(pack) else None
@@ -98,12 +103,18 @@ def _answer(answer, settled, live):
         added = pack.added_bands(raw, value)
         if added:
             changes['guided_input'] = dict(answer.guided_input or {}, auto_bands=added)
-    changed = pack or changed_columns(original, raw) or raw.get('choice') == 'split'
-    if changed and not history and not live and not settled and answer.state == 'answered':
-        changes['state'] = 'talk' if answer.file_ids or answer.clarification else 'open'
+    if value is not None and decision and decision.reviewed:
+        reviewed = value if decision.reviewed == raw else _convert(pack, decision.reviewed)
+        if reviewed is None:
+            decision.released_reviewed = True
+        elif reviewed != decision.reviewed:
+            decision.write(dict(reviewed=reviewed, released_reviewed=False))
+    earlier = value is None and (pack or history or changed_columns(original, raw) or raw.get('choice') == 'split')
+    if (earlier or original.bank_key in NARROWED) and not (history or live or decision) and answer.state == 'answered':
+        changes['state'] = 'open'
     # Evidence, signed checks, comments and decisions refer to the original
     # revision. Changing the representation is not a new client submission.
-    changes.update(released_value=raw, released_current=bool(value is None and (changed or history)),
+    changes.update(released_value=raw, released_current=bool(earlier),
                    current_value_key=False)
     answer.write(changes)
 
@@ -141,9 +152,11 @@ def _attempt(env, failures, kind, record, operation, *args):
         with env.cr.savepoint():
             return operation(record, *args)
     except Exception as exc:
-        failures.append(record.id)
-        _logger.error("Client set-up could not convert %s %s (%s). It will retry on startup.",
-                      kind, record.id, type(exc).__name__)
+        if failures is None:
+            _logger.warning("Skipped the sign-again notice for %s %s (%s).", kind, record.id, type(exc).__name__)
+        else:
+            failures.append(record.id)
+            _logger.error("Client set-up could not convert %s %s (%s).", kind, record.id, type(exc).__name__)
 
 
 def _scan(env, failures):
@@ -151,10 +164,10 @@ def _scan(env, failures):
         '|', ('value', '!=', False), ('released_current', '=', True)])
     decisions = env['pb.cs.requirement'].search([
         ('answer_id', 'in', answers.ids), ('decision', 'in', ['accepted', 'updated', 'rejected', 'pending'])])
-    keep = {(row.answer_id.id, row.revision) for row in decisions}
+    keep = {(row.answer_id.id, row.revision): row for row in decisions}
     live = env['pb.cs.plan']._is_live()
     for answer in answers:
-        _attempt(env, failures, 'answer', answer, _answer, (answer.id, answer.revision) in keep, live)
+        _attempt(env, failures, 'answer', answer, _answer, keep.get((answer.id, answer.revision)), live)
     for line in env['pb.cs.line'].search([
             ('target_id', '!=', False), ('accepted_id', '=', False),
             ('confirmed', '=', False), ('dropped', '=', False)]):
@@ -168,33 +181,46 @@ def convert(env, *, rescan=False):
     failures = []
     try:
         with env.cr.savepoint():
-            verified = _signed_comparisons(env, failures)
+            verified = []
+            if rescan:
+                try:
+                    with env.cr.savepoint():
+                        verified = _signed_comparisons(env)
+                except Exception as exc:
+                    _logger.warning("Skipped past approval notices (%s).", type(exc).__name__)
             _scan(env, failures)
             for check, canonical in verified:
-                _attempt(env, failures, 'approval comparison', check, _stamp_comparison, canonical)
-            if not failures:
-                env.cr.execute("DROP TABLE IF EXISTS pb_cs_upgrade_1719_scope")
+                _attempt(env, None, 'approval comparison', check, _stamp_comparison, canonical)
+            env.cr.execute("DROP TABLE IF EXISTS pb_cs_upgrade_1719_scope")
             params.set_param(STAMP, 'needed' if failures else 'done')
     except Exception as exc:
-        _logger.error("Client set-up could not finish the answer upgrade (%s). It will retry on startup.",
-                      type(exc).__name__)
+        _logger.error("Client set-up could not finish the answer upgrade (%s).", type(exc).__name__)
+        return False
+    return not failures
 
 
 def recover(env):
-    """One cached read on ordinary starts. A failed worker must not block startup."""
+    """One cached read when idle. Only the worker holding the lock counts an attempt."""
     try:
-        if env['ir.config_parameter'].sudo().get_param(STAMP) != 'needed':
+        params = env['ir.config_parameter'].sudo()
+        if params.get_param(STAMP) != 'needed':
             return
         with env.cr.savepoint():
             env.cr.execute("SELECT pg_try_advisory_xact_lock(hashtext(current_database()), hashtext(%s))", [STAMP])
-            if env.cr.fetchone()[0]:
-                convert(env)
+            if not env.cr.fetchone()[0]:
+                return
+            if convert(env) is False:
+                attempts = int(params.get_param(ATTEMPTS, '0')) + 1
+                params.set_param(ATTEMPTS, str(attempts))
+                if attempts >= 3:
+                    params.set_param(STAMP, 'stopped')
+                    _logger.error("Client set-up stopped retrying the answer upgrade after three failed starts "
+                                  "on %s. Check the failed records before the next upgrade.", env.cr.dbname)
     except Exception as exc:
-        _logger.error("Client set-up could not finish the answer upgrade (%s). It will retry on startup.",
-                      type(exc).__name__)
+        _logger.error("Client set-up could not run answer recovery (%s).", type(exc).__name__)
 
 
-def _signed_comparisons(database, failures):
+def _signed_comparisons(database):
     cr = database.cr
     verified = []
     cr.execute("SELECT to_regclass('pb_cs_upgrade_1719_scope')")
@@ -214,7 +240,7 @@ def _signed_comparisons(database, failures):
             seen.add(plan.id)
             if not check.signed_at or check.comparison_snapshot:
                 continue
-            canonical = _attempt(database, failures, 'signed comparison', check, _verify, area, catalogue, available)
+            canonical = _attempt(database, None, 'signed comparison', check, _verify, area, catalogue, available)
             if canonical is not None:
                 verified.append((check, canonical))
     return verified

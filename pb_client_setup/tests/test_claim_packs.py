@@ -185,7 +185,7 @@ class TestClaimPacks(ClaimCase, TransactionCase):
         root = Path(__file__).parents[1] / 'migrations'
         self.env['ir.config_parameter'].sudo().set_param('pb_client_setup.released_answers_10', False)
         # The loader runs every pre step before loading data, then post and end.
-        versions = ['19.0.11.0.0', '19.0.17.0.0', '19.0.17.1.5', '19.0.17.1.8', '19.0.17.1.9', '19.0.17.4.0']
+        versions = ['19.0.11.0.0', '19.0.17.0.0', '19.0.17.1.5', '19.0.17.1.8', '19.0.17.1.9', '19.0.17.5.0']
         for stage in ('pre', 'post', 'end'):
             for version in versions:
                 path = root / version / (stage + '-migrate.py')
@@ -197,7 +197,7 @@ class TestClaimPacks(ClaimCase, TransactionCase):
                     if stage == 'post':
                         self.assertEqual(unanswered.state, 'answered')
                         self.assertFalse(line.dropped)
-        self.assertEqual(unanswered.state, 'open')
+        self.assertEqual(unanswered.state, 'answered' if expected else 'open')
         self.assertEqual(settled.state, 'answered')
         self.assertEqual(decision.decision, 'updated')
         self.assertEqual((line.evidence, line.quote, line.source), (evidence, words, 'file'))
@@ -411,6 +411,9 @@ class TestClaimPacks(ClaimCase, TransactionCase):
         item = service.create(dict(name='Example train'))
         old = dict(id=item.id, name='Example rename', sequence=18, active=True, rename=True)
         value = dict(rows=[old, dict(old, rename=False, active=False), dict(old, rename=False)])
+        for validate in (pack.clean, pack.from_answer):
+            with self.assertRaisesRegex(UserError, 'Row 1. Enter only the trip cost name'):
+                validate(value)
         answer = self.env['pb.cs.answer'].create(dict(plan_id=self.plan.id, question_id=pack.question.id,
             value=value, state='answered', revision=1))
         self.assertNotEqual(self.client_view(answer)['status'], 'No change')

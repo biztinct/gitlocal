@@ -12,7 +12,7 @@ from .money import money_digits, parse_money
 from .packs import _integer, _keys, _step, _text
 from .people_packs import PeopleTable
 from .roster_packs import _later
-from .time_packs import CompanyValues, _box_error
+from .time_packs import CompanyValues, _box_error, _row_error
 
 
 class ExpenseLink:
@@ -379,8 +379,15 @@ class TripCostTypes(ExpenseRows):
     def _ready(self):
         return super()._ready() and {'active', 'name', 'sequence'}.issubset(self.env[self.model]._fields)
 
+    def _check_cost_columns(self, payload):
+        if isinstance(payload, dict) and isinstance(payload.get('rows'), list):
+            for index, row in enumerate(payload['rows']):
+                if isinstance(row, dict) and row.keys() - {'name'}:
+                    raise _row_error(index, 'name', _('Enter only the trip cost name. To change an existing cost, use Trip expense categories.'))
+
     def _additions(self, value):
         # Earlier edit requests cannot be interpreted as additions or Keep.
+        self._check_cost_columns(value)
         _keys(value, self.fields)
         rows = value.get('rows')
         if not isinstance(rows, list):
@@ -428,6 +435,7 @@ class TripCostTypes(ExpenseRows):
         if payload == {'rows': []}:
             self._require_service(self.env.company)
             return payload
+        self._check_cost_columns(payload)
         return super().clean(payload)
 
     def _validation_choices(self, company):

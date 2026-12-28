@@ -641,6 +641,14 @@ class ReadService(models.Model):
                                               author_id=self.env.uid, private_contact_id=owner))
         return result
 
+    def _carry_evidence(self, answer, revision):
+        keys = {'w%s' % answer.id, *('f%s' % file.id for file in answer.file_ids)}
+        for line in self.env['pb.cs.line'].search([('plan_id', '=', self.id), ('evidence', '!=', False)]):
+            refs = [dict(ref, revision=revision) if ref['key'] in keys and ref['revision'] == answer.revision
+                    else ref for ref in line.evidence]
+            if refs != line.evidence:
+                line.write({'evidence': refs})
+
     def _evidence_current(self, row, items):
         for ref in row.evidence or []:
             item = items.get(ref['key'])
@@ -751,14 +759,16 @@ class ReadService(models.Model):
                 plan._accept_proposal(entry, person)
             else:
                 entry.write({'confirmed': True})
-        elif action in ('edit', 'drop'):
-            if action == 'edit' and (not statement.strip() or len(statement) > 6000):
+        elif action in ('edit', 'drop') or (action == 'reply' and entry.kind == 'ask'):
+            if action != 'drop' and (not statement.strip() or len(statement) > 6000):
                 raise UserError(self.env._('Write up to 6,000 characters.'))
             plan.env['pb.cs.document.event'].create(dict(plan_id=plan.id, user_id=self.env.uid,
                 number=plan._document_numbers()[-entry.id], action=action, text=entry.statement, revision=revision))
             changes = {'revision': revision + 1, 'user_edited': True}
-            if action == 'edit':
+            if action != 'drop':
                 changes.update(statement=statement.strip(), proposal=False, target_id=False)
+                if action == 'reply':
+                    changes.update(kind='manual', confirmed=True, guided_question_id=False, guided_proposal=False)
             else:
                 changes.update(dropped=True)
             entry.write(changes)

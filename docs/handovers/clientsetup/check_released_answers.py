@@ -48,10 +48,10 @@ class Record(SimpleNamespace):
 def registry():
     # Keep actual converters, validators and inheritance. Supply only external choices.
     ns = dict(UserError=ValueError, _PACKS={}, role_key=HISTORY['role_key'], numbered=HISTORY['numbered'], _=lambda text, *args, **kw: text,
-              _box_error=lambda field, text: ValueError(text),
+              _box_error=lambda field, text: ValueError(text), _row_error=lambda index, field, text: ValueError(text),
               money_unit=lambda *args: 'VND')
     nodes = {}
-    methods = {'from_answer', '_keys', '_rename_breaks', 'from_released', '_selection', '_additions',
+    methods = {'from_answer', '_keys', '_rename_breaks', 'from_released', '_selection', '_additions', '_check_cost_columns',
                'clean', '_part', 'sheet_choice', '_answered', 'from_sheet', '_sheet_row', '_by_label', '_rows', 'added_bands'}
     literals = {'name', 'adapter_key', 'legacy_hours', 'fields', 'columns', 'field', 'numbers'}
     for path in (ROOT / 'models').glob('*.py'):
@@ -130,6 +130,21 @@ class ReleasedAnswers(unittest.TestCase):
             elif key in ('claim_payment', 'claim_over_limit'):
                 pack.fields = (pack.field,)
                 pack.choices = lambda company: {'payrun': 'Pay', 'yes': 'Yes'}
+            elif key == 'shifts':
+                pack.studio = SimpleNamespace(_minutes=lambda time: int(time[:2]) * 60 + int(time[3:]),
+                                              _clean_shift=lambda row: None)
+            elif key == 'leave_approval':
+                pack.choices = lambda company: dict(steps={'manager': 'Manager'}, max_steps=4)
+            base, extra = CASES['pair'](key)
+            with self.subTest(pack=key):
+                if key in CASES['BASES']:
+                    self.assertTrue(pack.from_answer(base))
+                if key in CASES['NEW_FORM_ONLY']:
+                    self.assertEqual(cls.from_answer.__qualname__, 'Pack.from_answer')
+                with self.assertRaises(ValueError):
+                    pack.from_answer(extra)
+                if key in CASES['NEW_FORM_ONLY']:
+                    pack.clean.assert_not_called()
             cases = CASES['extra_cells'](key, COLUMNS.get(code))
             for raw in cases:
                 if key == 'approval_holders' and '0' not in raw['rows'][0]:
@@ -188,7 +203,10 @@ class ReleasedAnswers(unittest.TestCase):
     def upgrade_functions():
         path = ROOT / 'models/released_upgrade.py'
         body = [n for n in ast.parse(path.read_text()).body if isinstance(n, ast.FunctionDef)]
-        ns = dict(HISTORY, UserError=ValueError)
+        ns = dict(HISTORY, UserError=ValueError, ATTEMPTS='attempts')
+        for node in ast.parse(path.read_text()).body:
+            if isinstance(node, ast.Assign) and getattr(node.targets[0], 'id', '') == 'NARROWED':
+                ns['NARROWED'] = ast.literal_eval(node.value)
         exec(compile(ast.Module(body, []), str(path), 'exec'), ns)
         return ns
 
@@ -217,7 +235,7 @@ class ReleasedAnswers(unittest.TestCase):
                 ns['_answer'](missing, False, True)
                 self.assertEqual(missing.value, raw)
                 self.assertEqual(shifts.from_released(dict(rows=[dict(name='Day', start='08:00', end='17:00')]))['rows'][0]['break_minutes'], 0)
-            ns['_answer'](answer, False, True)
+            ns['_answer'](answer, False, False)
             ns['_suggestion'](line)
             self.assertFalse(line.dropped)
             self.assertEqual(answer.state, 'answered')
@@ -234,6 +252,47 @@ class ReleasedAnswers(unittest.TestCase):
         self.assertTrue(line.dropped and line.released_history)
         self.assertEqual((line.quote, line.evidence, line.proposal['rows'][0]['1']),
                          ('File text', [{'quote': 'File text'}], 'Full blocks'))
+
+    def test_only_narrowed_routes_reopen_after_success(self):
+        ns = self.upgrade_functions()
+        pack = SimpleNamespace(name='approval_route', model='routes',
+                               env={'routes': True, 'biz.approval.engine': True},
+                               question=SimpleNamespace(_unavailable_paths=lambda: False),
+                               from_answer=lambda raw: dict(steps=raw['rows']), added_bands=lambda *args: {})
+        for key in ('AP-17', 'AP-35', 'AP-48'):
+            q = SimpleNamespace(bank_key=key, retired_into=False, hidden_from_client=False,
+                                with_context=lambda **kw: q, with_company=lambda company: q, _pack=lambda: pack)
+            for live in (False, True):
+                answer = Record(value=dict(rows=[dict(kind='manager')]), state='answered', question_id=q,
+                                plan_id=SimpleNamespace(company_id=1), clarification='Check', clarification_revision=1)
+                ns['_answer'](answer, None, live)
+                self.assertEqual(answer.state, 'answered' if live or key == 'AP-17' else 'open')
+                self.assertEqual((answer.revision, answer.clarification), (1, 'Check'))
+
+    def test_faithful_copy_and_failed_correction(self):
+        ns = self.upgrade_functions()
+        pack = registry()['shifts']()
+        pack.env = {'workforce': True}
+        pack.model = 'workforce'
+        pack.studio = SimpleNamespace(_minutes=lambda time: int(time[:2]) * 60 + int(time[3:]),
+                                      _clean_shift=lambda row: None)
+        q = SimpleNamespace(bank_key='WF-01', retired_into=False, hidden_from_client=False,
+                            with_context=lambda **kw: q, with_company=lambda company: q, _pack=lambda: pack)
+        raw = CASES['BASES']['shifts']
+        for minutes in ('60', '45', 'Varies'):
+            answer = Record(value=raw, state='answered', question_id=q, plan_id=SimpleNamespace(company_id=1),
+                            clarification='Seasonal', clarification_revision=1)
+            reviewed = dict(rows=[dict(raw['rows'][0], **{'break': minutes})])
+            decision = Record(decision='accepted', reviewed=reviewed, released_reviewed=False)
+            ns['_answer'](answer, decision, False)
+            self.assertEqual((answer.revision, answer.state, answer.clarification), (1, 'answered', 'Seasonal'))
+            self.assertEqual(answer.value['rows'][0]['break_minutes'], 60)
+            self.assertEqual(decision.decision, 'accepted')
+            if minutes == 'Varies':
+                self.assertTrue(decision.released_reviewed)
+                self.assertEqual(decision.reviewed, reviewed)
+            else:
+                self.assertEqual(decision.reviewed['rows'][0]['break_minutes'], int(minutes))
 
     def test_rescan_after_old_files_replaced_or_cleared_the_value(self):
         ns = self.upgrade_functions()
@@ -288,26 +347,48 @@ class ReleasedAnswers(unittest.TestCase):
         env.cr.savepoint.side_effect = nullcontext
         events = []
         ns.update(STAMP='test', _logger=Mock(), _scan=lambda env, failures: events.append('scan'),
-                  _signed_comparisons=lambda env, failures: events.append('verify') or [(Record(), [])],
+                  _signed_comparisons=lambda env: events.append('verify') or [(Record(), [])],
                   _stamp_comparison=lambda check, canonical: events.append('stamp'))
-        params.get_param.return_value = 'done'
+        state = {'test': 'done'}
+        params.get_param.side_effect = state.get
+        params.set_param.side_effect = state.__setitem__
         ns['recover'](env)
         env.cr.execute.assert_not_called()
-        params.get_param.return_value = 'needed'
+        state['test'] = 'needed'
         env.cr.fetchone.return_value = [False]
         ns['recover'](env)
         self.assertFalse(events)
         env.cr.fetchone.return_value = [True]
         scan = ns['_scan']
         ns['_scan'] = Mock(side_effect=RuntimeError())
-        ns['recover'](env)
-        ns['_logger'].error.assert_called_once()
-        params.set_param.assert_not_called()
+        for _ in range(5):
+            ns['recover'](env)
+        self.assertEqual(ns['_scan'].call_count, 3)
+        self.assertEqual(state, dict(test='stopped', attempts='3'))
+        self.assertEqual(sum('stopped retrying' in call.args[0] for call in ns['_logger'].error.call_args_list), 1)
         ns['_scan'] = scan
-        events.clear()
+        state['test'] = 'needed'
         ns['recover'](env)
+        self.assertEqual(events, ['scan'])
+        self.assertEqual(state['test'], 'done')
+        events.clear()
+        self.assertTrue(ns['convert'](env, rescan=True))
         self.assertEqual(events, ['verify', 'scan', 'stamp'])
-        params.set_param.assert_called_once_with('test', 'done')
+        for stage in ('_stamp_comparison', '_signed_comparisons'):
+            ns[stage] = Mock(side_effect=ValueError('Out of date'))
+            ns['_logger'].reset_mock()
+            self.assertTrue(ns['convert'](env, rescan=True))
+            self.assertEqual(state['test'], 'done')
+            ns['recover'](env)
+            ns[stage].assert_called_once()
+            ns['_logger'].warning.assert_called_once()
+            ns['_logger'].error.assert_not_called()
+
+    def test_only_released_sites_are_scanned(self):
+        for version in ('19.0.10.0.1', '19.0.9.0.0'):
+            self.assertTrue(HISTORY['from_released_site'](version))
+        for version in (None, '19.0.10.0.2', '19.0.11.0.0', '19.0.17.3.0', '19.0.17.4.0'):
+            self.assertFalse(HISTORY['from_released_site'](version))
 
     def test_all_changed_tables(self):
         ns = self.upgrade_functions()

@@ -257,7 +257,7 @@ class TestApprovalRoute(TransactionCase):
             self.assertIn(q._released_title(), rows[0][0]['text'])
             self.assertEqual(answer.revision, 1)
 
-    def test_earlier_route_disappears_after_confirmation(self):
+    def test_faithful_route_stays_confirmed(self):
         from ..models.released_upgrade import convert
         answer = self.plan.env['pb.cs.answer'].create(dict(plan_id=self.plan.id, question_id=self.question.id,
             value=dict(rows=[dict(kind='manager')]), revision=1, state='answered'))
@@ -266,10 +266,29 @@ class TestApprovalRoute(TransactionCase):
         def item():
             return self.plan._approval_page(False, self.question, {self.question.id: answer})['routes'][0]
 
-        self.assertTrue(item()['earlier'])
-        self.service._save_answer(self.question.id, answer.revision, 'confirm', steps('manager'))
+        self.assertEqual((answer.state, answer.revision), ('answered', 1))
         self.assertTrue(item()['confirmed'])
         self.assertNotIn('earlier', item())
+
+    def test_accepted_route_uses_converted_correction(self):
+        from ..models.released_upgrade import convert
+        original = dict(rows=[dict(kind='manager'), dict(kind='manager2')])
+        correction = dict(rows=[dict(kind='manager')])
+        expected = self.pack.from_answer(correction)
+        with self.assertRaises(UserError):
+            self.pack.from_answer(dict(rows=[dict(kind='manager', name='Not a person')]))
+        answer = self.plan.env['pb.cs.answer'].create(dict(plan_id=self.plan.id, question_id=self.question.id,
+            value=original, revision=1, state='answered'))
+        decision = self.plan.env['pb.cs.requirement'].create(dict(answer_id=answer.id, revision=1,
+            decision='accepted', reviewed=correction))
+        convert(self.env, rescan=True)
+        self.assertEqual(decision.reviewed, expected)
+        review = self.service.review_settings()
+        row = next(r for r in review['rows'] if r['id'] == answer.id)
+        self.assertFalse(row['blocked'])
+        self.assertEqual(row['value'], expected)
+        self.change()
+        self.assertTrue(self.pack.equal(self.pack.current(self.company), expected))
 
     def test_money_limit_keeps_typed_text_until_checked(self):
         for code in ('VND', 'IDR', 'SGD', 'USD'):
@@ -452,11 +471,12 @@ class TestApprovalRoute(TransactionCase):
         with patch.object(type(self.plan), '_check_inputs', side_effect=AssertionError('Too early')):
             runpy.run_path(str(path / 'post-migrate.py'))['migrate'](self.env.cr, '19.0.10.0.1')
         self.assertFalse(signed.comparison_snapshot)
-        upgrade = path.parent / '19.0.17.4.0'
+        upgrade = path.parent / '19.0.17.5.0'
         runpy.run_path(str(upgrade / 'post-migrate.py'))['migrate'](self.env.cr, '19.0.10.0.1')
         finish = runpy.run_path(str(upgrade / 'end-migrate.py'))['migrate']
         finish(self.env.cr, '19.0.10.0.1')
-        self.assertEqual((undecided.state, undecided.revision), ('open', 1))
+        expected = 'open' if undecided.released_current or other.bank_key in ('AP-35', 'AP-48') else 'answered'
+        self.assertEqual((undecided.state, undecided.revision), (expected, 1))
         self.assertTrue(signed.comparison_snapshot)
         finish(self.env.cr, '19.0.10.0.1')
         self.assertEqual(signed.snapshot, original)

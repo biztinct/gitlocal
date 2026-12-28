@@ -323,7 +323,8 @@ class ClientAnswers(http.Controller):
                 q = old.question_id
                 entries.append(dict(id=q.id, name=q.name, status=request.env._('Earlier answer'),
                     later=request.env._('Now asked under %(question)s', question=q.retired_into.name),
-                    history="\n".join(filter(None, [old._explanation(), *old.file_ids.mapped('name')]))))
+                    history="\n".join(filter(None, [old._explanation() or q._legacy_summary(old.value or {}),
+                                                     *old.file_ids.mapped('name')]))))
             ready = [entry for entry in entries if not entry.get('later')]
             answered = sum(progress[e['id']]['status'] in ('done', 'answered', 'pending') if progress
                            else e['state'] == 'answered' for e in ready)
@@ -359,6 +360,7 @@ class ClientAnswers(http.Controller):
                 href='/client-setup/answers?question=%s' % anchor.id))
         prior = answer.prior_answer_id if answer and answer.passed_by.id == request.env.uid else None
         data['prior_text'] = prior._answer_text() if prior else ''
+        data['current_words'] = ''
         data['prior_files'] = prior.file_ids if prior else []
         if current and not data['live']:
             data.update(plan._read_status(person))
@@ -392,7 +394,11 @@ class ClientAnswers(http.Controller):
             data['local_pay'] = local_pay_answer(current) or current.adapter_key in _LOCAL_CLAIMS
             pack = current._pack()
             if answer.released_value and not table and not data['with_colleague']:
-                data['prior_text'] = '\n'.join(filter(None, (data['prior_text'], answer._earlier_answer())))
+                if answer._choice_words() and value == answer.released_value and not answer.released_current:
+                    if value['choice'] != 'other' and not data['live']:
+                        data['current_words'] = answer._answer_text()
+                else:
+                    data['prior_text'] = '\n'.join(filter(None, (data['prior_text'], answer._earlier_answer())))
             if answer.released_current and not pack:
                 value = {}
             if pack and value:
@@ -425,6 +431,8 @@ class ClientAnswers(http.Controller):
                     else:
                         data['local_only'] = view.get('local_only')
                         view['suggestions'] = plan._pack_document_suggestions(current, person)
+                        shown = {suggestion['id'] for suggestion in view['suggestions']}
+                        data['found'] = [item for item in data.get('found', []) if item['row'].evidence and item['row'].id not in shown]
                         data['pack_view'] = json.dumps(view, ensure_ascii=False)
         if progress and current:
             info = progress[current.id]

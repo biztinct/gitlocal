@@ -49,10 +49,9 @@ class SetupAnswer(models.Model):
         return value.get('choice') and value.get('words')
 
     def _converted_title(self):
-        # These paths used to cover closing as well as reopening a month,
-        # or extending a contract as well as resignation.
+        from .released_upgrade import NARROWED
         if (self.released_value and not self.current_value_key and not self.released_current
-                and self.question_id.bank_key in ('AP-35', 'AP-48')):
+                and self.question_id.bank_key in NARROWED):
             return self.question_id._released_title()
         return ''
 
@@ -250,8 +249,7 @@ class SetupAnswers(models.Model):
             raise UserError(self.env._('Put this question back before changing its answer.'))
         vals = {'revision': answer.revision + 1, 'answered_by': self.env.uid}
         pack = question._pack()
-        if (answer.clarification and answer.clarification_revision == answer.revision
-                and not (pack and action in ('save', 'confirm'))):
+        if answer.clarification and answer.clarification_revision == answer.revision:
             vals['clarification_revision'] = vals['revision']
         if pack and action in ('save', 'confirm'):
             if answer.value and not answer.released_value and not pack.read_answer(answer.value):
@@ -291,6 +289,20 @@ class SetupAnswers(models.Model):
         else:
             raise UserError(self.env._('Choose an action for this question.'))
         if answer:
+            if (action == 'confirm' or (action == 'save' and not pack)) and (
+                    vals['value'] == answer.value and not answer.released_current):
+                # Imported suggestions need a distinct confirmation revision. Carry
+                # evidence for unchanged source text and files through that step.
+                if ((answer.sheet_revision and answer.sheet_revision == revision) or plan.env['pb.cs.line'].search_count([
+                        ('accepted_id', '=', answer.id), ('accepted_revision', '=', revision)])):
+                    plan._carry_evidence(answer, vals['revision'])
+                elif vals['state'] == answer.state:
+                    return answer
+                else:
+                    vals.pop('revision')
+                    vals.pop('clarification_revision', None)
+                    if not answer._converted_title():
+                        vals.pop('value')
             answer.write(vals)
         else:
             answer = plan.env['pb.cs.answer'].create(dict(vals, plan_id=plan.id, question_id=question.id,
@@ -350,7 +362,8 @@ class SetupAnswers(models.Model):
         source = edit or answer
         if confirmed and not edit:
             pack = answer._answer_pack()
-        value = pack.read_answer(source.value or {})
+        draft = (source.guided_input or {}).get('read_value') or source.value or {}
+        value = pack.read_answer(draft)
         company = self.company_id
         historical_cover = confirmed and not edit and pack.name == 'approval_cover'
         # Start dates and archived choices constrain new drafts, not saved revisions.
@@ -362,7 +375,7 @@ class SetupAnswers(models.Model):
         next_step = None if historical_cover or historical_table else pack.client_next_step(value)
         step = next((item for item in steps if next_step and item['id'] == next_step['id']), None)
         # Prefill the control, but require the client to submit it themselves.
-        initial = pack.prefill(company) if not source.value or (pack.name == 'overtime_rules' and not value) else {}
+        initial = pack.prefill(company) if not draft or (pack.name == 'overtime_rules' and not value) else {}
         guided = source.guided_input or {}
         added = pack.added_bands(source.value or {}, value, guided.get('auto_bands'))
         steering = guided.get('steering')
@@ -401,8 +414,8 @@ class SetupAnswers(models.Model):
             result['company_form'] = pack.client_form()
         if pack.name == 'site_brand':
             result['note'] = pack.client_note()
-        if not complete and source.value:
-            previous = pack.previous_text(source.value) if not value else ''
+        if not complete and draft:
+            previous = pack.previous_text(draft) if not value else ''
             result['lines'] = [('', previous)] if previous else pack.client_partial_lines(value)
         if complete:
             payload = pack.confirmed_cover(value) if historical_cover else value if historical_table else pack.from_answer(value)
@@ -561,13 +574,15 @@ class SetupAnswers(models.Model):
                 return answer
             raise UserError(self.env._('Choose Change my answer first.'))
         source = edit or answer
-        value = pack.read_answer(source.value or {})
-        words = data.get('words', '')
         guided = source.guided_input or {}
+        value = pack.read_answer(guided.get('read_value') or source.value or {})
+        words = data.get('words', '')
         previous_added = pack.added_bands(source.value or {}, value, guided.get('auto_bands'))
         clarification = ''
-        if edit or (answer.state == 'open' and answer.clarification_revision == answer.revision):
+        if edit or answer.clarification_revision == answer.revision:
             clarification = source.clarification or ''
+        if action == 'pack_confirm' and not clarification and answer.clarification_revision == answer.revision:
+            clarification = answer.clarification or ''
         prior = value
         if not isinstance(words, str) or len(words) > 12000 or '\x00' in words:
             raise UserError(self.env._('Enter up to 12,000 characters.'))
@@ -676,9 +691,17 @@ class SetupAnswers(models.Model):
             guided = {key: item for key, item in guided.items() if key != 'auto_bands'}
         if action != 'pack_confirm' and 'return_reason' in (source.guided_input or {}):
             guided = dict(guided, return_reason=source.guided_input['return_reason'])
+        if action not in ('pack_words', 'pack_read') and 'read_value' in guided:
+            guided = {key: item for key, item in guided.items() if key != 'read_value'}
+        if action == 'pack_read' and understood:
+            guided = dict(guided, read_value=pack.draft(value))
+        elif action in ('pack_words', 'pack_read') and 'read_value' in (source.guided_input or {}):
+            guided = dict(guided, read_value=source.guided_input['read_value'])
         if edit and action != 'pack_confirm':
-            edit.write({'value': pack.draft(value), 'clarification': clarification,
-                        'guided_input': guided, 'revision': edit.revision + 1})
+            changes = dict(clarification=clarification, guided_input=guided, revision=edit.revision + 1)
+            if action != 'pack_read':
+                changes['value'] = pack.draft(value)
+            edit.write(changes)
             row = answer
         else:
             if edit and (not clarification or clarification == answer.clarification):
@@ -689,10 +712,15 @@ class SetupAnswers(models.Model):
                 if (pack.name == 'trip_cost_types' and value == previous) or pack.equal(pack.clean(value), previous):
                     edit.unlink()
                     return answer
-            if action in ('pack_request', 'pack_words') and answer and answer.value:
-                # A request for help is not a replacement answer.
+            if action == 'pack_read' or (action in ('pack_request', 'pack_words') and answer and answer.value):
+                # Reading words creates a suggestion. Only a later edit or
+                # confirmation can replace the answer and its original cells.
+                changes = dict(state='open', answered_by=self.env.uid, revision=answer.revision + 1)
                 row = answer
-                row.write(dict(state='open', answered_by=self.env.uid, revision=answer.revision + 1))
+                if row:
+                    row.write(changes)
+                else:
+                    row = plan.env['pb.cs.answer'].create(dict(changes, plan_id=plan.id, question_id=question.id))
             else:
                 row = self._save_answer(key, revision, 'confirm' if action == 'pack_confirm' else 'save', value,
                                         locked_scope=locked_scope)

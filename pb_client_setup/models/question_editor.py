@@ -54,7 +54,8 @@ class QuestionEditor(models.Model):
     def _column_signature(self):
         if not self or self.shape not in ('list', 'rules', 'path') or self._pack():
             return ''
-        return value_key([col['label'] for col in self._columns()])[:16]
+        columns = self.with_context(lang='en_US')._columns()
+        return value_key([self.bank_key, [(col['key'], col['label']) for col in columns]])[:16]
 
     def _clean_answer(self, value):
         pack = self._pack()

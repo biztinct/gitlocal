@@ -170,6 +170,8 @@ class TestApprovalPeople(TransactionCase):
         row = {'0': self.company.name, '1': '', '2': roles['finance']['label'], '3': names}
         converted = self.holders.from_answer(rows(row))['rows'][0]
         self.assertEqual((converted['holder'], converted['backup']), (self.first.id, self.second.id))
+        with self.assertRaises(UserError):
+            self.holders.from_answer(rows(dict(row, **{'4': 'Unexpected'})))
         row['2'] = roles['hr_lead']['label']
         with self.assertRaises(UserError):
             self.holders.from_answer(rows(row))

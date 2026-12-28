@@ -161,6 +161,7 @@
             </section>
             <p t-elif="with_colleague and not route_table" class="pbgs-card pbgs-pad">Your colleague is answering this question.</p>
             <p t-elif="locked and not route_table" class="pbgs-card pbgs-pad">Your analyst is filling in this plan.</p>
+            <div t-if="current_words" class="pbgs-card pbgs-pad"><b>Your answer</b><p t-out="current_words"/></div>
             <details t-if="prior_text or prior_files" class="pbgs-card pbgs-pad"><summary>Your earlier answer and files</summary>
               <p t-if="prior_text" t-out="prior_text"/><ul t-if="prior_files"><li t-foreach="prior_files" t-as="file" t-out="file.name"/></ul>
             </details>
@@ -188,6 +189,7 @@
             <t t-elif="pack_view">
               <section class="pbgs-card pbgs-pad pbgs-col cs-pack" t-att-data-pack-view="pack_view" t-att-data-pack-name="pack">
                 <div data-pack-content=""/>
+                <div t-if="not route_table and clarification" class="cs-copy"><b>Your note</b><p t-out="clarification"/></div>
                 <section data-pack-suggestions="" class="pbgs-card pbgs-pad pbgs-col" hidden="hidden"/>
                 <div t-if="not route_table and current.bank_key not in ('CO-04', 'CO-05')" class="cs-upload">
                   <label class="cs-link"><t t-out="pack_labels['attach']"/><input class="cs-file-input" data-upload="" type="file"/></label>
@@ -276,24 +278,6 @@
                 <div class="cs-controls"><b>Where this goes</b><span t-out="destination"/></div>
                 <p t-if="current.bank_key in ('PE-01','CO-06','WF-28','EX-04')">Your answer goes on the Requirements to-do list for the team to check.</p>
                 <p t-elif="not destination">Your team will review this in Requirements.</p>
-                <article t-foreach="found" t-as="item" class="pbgs-card pbgs-pad pbgs-col"
-                         t-att-data-found="item['row'].id" t-att-data-version="item['row'].revision">
-                  <small class="cs-match" t-out="item['label']"/>
-                  <p data-result-text="" t-if="item['row'].kind == 'ask' or item['row'].statement != item['row'].quote" t-out="item['row'].statement"/>
-                  <small t-if="item['row'].user_edited">Edited by you</small>
-                  <blockquote t-foreach="item['row'].evidence" t-as="ref"><mark t-out="ref['quote']"/></blockquote>
-                  <p t-if="item['preview']" class="cs-copy" t-out="item['preview']"/>
-                  <textarea data-reword="" hidden="hidden" rows="3" t-out="item['row'].statement"/>
-                  <div class="cs-controls">
-                    <button t-if="item['row'].kind == 'ask'" type="button" class="pbgs-btn" data-reply="">Answer this</button>
-                    <span t-elif="item['existing']">Compare this with your answer above. Edit the form to make changes.</span>
-                    <button t-else="" type="button" class="pbgs-btn pbgs-btn--pri" data-decision="accept"><t t-if="item['row'].target_id">Use in form</t><t t-else="">Keep in requirements</t></button>
-                    <button type="button" class="cs-link" data-decision="reword">Edit</button>
-                    <button type="button" class="cs-link" data-decision="drop">Not quite</button>
-                    <button type="button" class="pbgs-btn" data-decision="edit" hidden="hidden">Save</button>
-                  </div>
-                </article>
-
                 <details t-att-open="bool(found or clarification or current.shape == 'words' or value.get('choice') == 'other')" data-assist="">
                   <summary t-if="local_pay">Add details</summary>
                   <summary t-else="">Check with PayAI</summary>
@@ -335,6 +319,26 @@
                 <button class="cs-link" type="button" data-pass-cancel="">Cancel</button>
               </div>
             </fieldset>
+            <section t-if="not live and not locked and not with_colleague and answer.state != 'skipped' and found and not pack_readonly"
+                     class="pbgs-col cs-guide" id="cs-found">
+                <article t-foreach="found" t-as="item" class="pbgs-card pbgs-pad pbgs-col"
+                         t-att-data-found="item['row'].id" t-att-data-version="item['row'].revision">
+                  <small class="cs-match" t-out="item['label']"/>
+                  <p data-result-text="" t-if="item['row'].kind == 'ask' or item['row'].statement != item['row'].quote" t-out="item['row'].statement"/>
+                  <small t-if="item['row'].user_edited">Edited by you</small>
+                  <blockquote t-foreach="item['row'].evidence" t-as="ref"><mark t-out="ref['quote']"/></blockquote>
+                  <p t-if="item['preview']" class="cs-copy" t-out="item['preview']"/>
+                  <textarea data-reword="" hidden="hidden" rows="3" t-out="item['row'].statement"/>
+                  <div class="cs-controls">
+                    <button t-if="item['row'].kind == 'ask'" type="button" class="pbgs-btn" data-reply="">Answer this</button>
+                    <span t-elif="item['existing']">Compare this with your answer above. Edit the form to make changes.</span>
+                    <button t-else="" type="button" class="pbgs-btn pbgs-btn--pri" data-decision="accept"><t t-if="item['row'].target_id">Use in form</t><t t-else="">Keep in requirements</t></button>
+                    <button type="button" class="cs-link" data-decision="reword">Edit</button>
+                    <button type="button" class="cs-link" data-decision="drop">Not quite</button>
+                    <button type="button" class="pbgs-btn" data-decision="edit" hidden="hidden">Save</button>
+                  </div>
+                </article>
+            </section>
             <section t-if="not pack and current.process_key and paths" class="pbgs-card cs-other-paths" aria-labelledby="cs-other-requests">
               <h2 id="cs-other-requests">Other requests</h2>
               <div class="cs-path-list"><div t-foreach="paths" t-as="path" class="cs-path-line">

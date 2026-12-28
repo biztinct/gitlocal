@@ -40,6 +40,7 @@ class Requirement(models.Model):
     decision = fields.Selection([('accepted', 'Accepted'), ('rejected', 'Rejected'), ('updated', 'Setting updated'),
                                  ('pending', 'Waiting for approval')])
     reviewed = fields.Json()
+    released_reviewed = fields.Boolean(copy=False)
     before = fields.Json()  # The prior setting cannot be reconstructed from answer history.
     records = fields.Json()
     fingerprint = fields.Char()
@@ -342,11 +343,13 @@ class Review(models.Model):
         known = plan._known_values()
         for index, (row, answer, requirement, adapter) in enumerate(rows):
             if isinstance(adapter, Pack) and row['kind'] not in ('ask', 'rejected', 'manual'):
-                if answer.released_current:
-                    row.update(read_only=True, blocked=self.env._('Earlier answer'), can_undo=False,
+                if answer.released_current or requirement.released_reviewed:
+                    row.update(pack=adapter.name, question_name=answer.question_id.name,
+                               read_only=True, blocked=self.env._('Earlier answer'), can_undo=False,
+                               can_send_back=row['kind'] == 'draft' and not plan._is_live(),
                                needs_confirmation=False, summary=row['text'], after_lines=[('', row['text'])])
                     continue
-                earlier = row['text'] if answer._choice_words() or answer._converted_title() else ''
+                sentence = row['text']
                 self._pack_review(row, answer, requirement, adapter)
                 if row.get('holders_question') and row['holders_question'] not in questions.ids:
                     row.pop('holders_question')
@@ -379,8 +382,14 @@ class Review(models.Model):
                     requirement = self._record_match(answer, requirement, adapter, row['value'])
                     rows[index] = (row, answer, requirement, adapter)
                     self._pack_review(row, answer, requirement, adapter)
-                if earlier:
-                    row['summary'] = row['short_summary'] = row['text'] = earlier
+                if answer._choice_words() or answer._converted_title():
+                    row['text'] = sentence
+                    for field in ('summary', 'short_summary'):
+                        summary = row.get(field) or sentence
+                        for extra in (answer._converted_title(), answer._choice_words()):
+                            if extra and extra not in summary:
+                                summary += '\n' + extra
+                        row[field] = summary
             elif adapter and row['kind'] in ('draft', 'set'):
                 row['before'] = known.get(answer.question_id.bank_key) or ''
         return rows, skipped
@@ -398,13 +407,9 @@ class Review(models.Model):
         return display
 
     @api.model
-    def _pack_input(self, answer, requirement, pack):
-        # Check and Apply must use the same accepted correction. Never replace
-        # the client's original submission or rewrite the administrator's copy.
-        if requirement.decision == 'accepted' and requirement.reviewed and answer.released_value:
-            if pack.name == 'shifts':
-                return pack.from_released(requirement.reviewed)
-            return pack.from_answer(requirement.reviewed)
+    def _pack_input(self, answer, requirement):
+        if requirement.decision == 'accepted' and requirement.reviewed:
+            return requirement.reviewed
         return answer.value or {}
 
     @api.model
@@ -467,7 +472,7 @@ class Review(models.Model):
             elif saved:
                 payload = pack.saved_payload(company, answer.value or {}, reviewed)
             else:
-                source = self._pack_input(answer, requirement, pack)
+                source = self._pack_input(answer, requirement)
                 payload = pack.review_payload(company, source, reviewed)
             info = pack.compare(company, payload)
             if matched:
@@ -686,9 +691,9 @@ class Review(models.Model):
                 status, sentence = 'set', self.env._('No change')
             elif requirement.decision == 'updated' and not payload and answer.file_ids:
                 sentence = ''  # The saved logo is the attachment itself.
-            elif answer.released_current or (answer.released_value and requirement.decision == 'accepted'):
+            elif answer.released_current or requirement.released_reviewed:
                 sentence = answer._earlier_answer(requirement.reviewed) or answer._earlier_answer()
-            elif answer._choice_words():
+            elif answer._choice_words() and payload == answer.value:
                 sentence = answer._answer_text()
             elif isinstance(adapter, SchemeCalendar) and requirement.decision == 'updated' and self.env.user.share:
                 # A client can see the scheme recorded on this scoped answer,
@@ -701,10 +706,10 @@ class Review(models.Model):
                     presenter = adapter_for(plan.env, q)
                     if isinstance(presenter, SchemeHistory):
                         presenter.bind_history(requirement)
-                    submitted = presenter.submitted_lines(answer.value or {}, plan.company_id)
+                    submitted = presenter.submitted_lines(payload, plan.company_id)
                 except (UserError, KeyError, TypeError, ValueError, AttributeError):
                     submitted = []
-                sentence = _text(submitted) or adapter.previous_text(answer.value or {}) or q.name
+                sentence = _text(submitted) or adapter.previous_text(payload) or q.name
             elif isinstance(adapter, OptionalValues) and requirement.decision == 'updated' and requirement.reviewed:
                 sentence = (_text(adapter.lines(requirement.reviewed, plan.company_id))
                             or adapter.previous_text(requirement.reviewed))
@@ -714,6 +719,9 @@ class Review(models.Model):
                 added = adapter.added_bands(payload, payload, answer.guided_input['auto_bands'])
                 if added:
                     sentence = _text(adapter.lines(payload, plan.company_id, added=added))
+            words = answer._choice_words()
+            if words and payload != answer.value and words not in (sentence or ''):
+                sentence = '\n'.join(filter(None, (sentence, words)))
             title = answer._converted_title()
             if title and title not in (sentence or ''):
                 sentence = '\n'.join(filter(None, (title, sentence)))
@@ -755,7 +763,7 @@ class Review(models.Model):
                               issue='', save_failed=False, confirmations=[], can_undo=False, already=False)
                 lines.append((review, answer, requirement, adapter))
                 continue
-            if isinstance(adapter, LocalAnswer) and not answer.released_current:
+            if isinstance(adapter, LocalAnswer) and not (answer.released_current or requirement.released_reviewed):
                 review['short_summary'] = adapter.short_summary(payload, sentence)
             if isinstance(adapter, PayTable) and isinstance(payload.get('rows'), list):
                 count = len(payload['rows'])
@@ -1140,6 +1148,8 @@ class Review(models.Model):
     def _save_review(self, answer, requirement, changes):
         if 'problem' in changes and not changes['problem']:
             changes = dict(changes, save_failed=False)
+        if 'reviewed' in changes:
+            changes = dict(changes, released_reviewed=False)
         if not requirement:
             return answer.env['pb.cs.requirement'].create(dict(changes, answer_id=answer.id, revision=answer.revision))
         requirement.write(changes)
@@ -1214,7 +1224,7 @@ class Review(models.Model):
     def _apply_pack(self, answer, requirement, pack):
         company = self.env.company
         reviewed = requirement.reviewed if pack.resolve_people else None
-        source = self._pack_input(answer, requirement, pack)
+        source = self._pack_input(answer, requirement)
         payload = pack.review_payload(company, source, reviewed)
         reason = pack.blocked(company, payload)
         if reason:

@@ -31,23 +31,26 @@ get their own tests in their modules, with version bumps.
 
 Housekeeping as in S5. Stop after each task and report in at most 250 words.
 
-## 3. Upgrade and recovery, 19.0.17.4.0
+## 3. Upgrade and recovery, 19.0.17.5.0
 
-The post step records that conversion is needed. The end step checks the old signed
-comparison, converts answers and suggestions, then records the comparison against
-the resulting answers. The upgrade keeps answer revisions, links to evidence,
-comments, send history and decisions intact. It handles each record separately.
-A failed record stays unchanged. The next start retries unfinished work.
-An unavailable app leaves the original answer readable. Installing that app
-later does not retry those answers.
+Only upgrades from 19.0.10.0.1 or earlier start the conversion. Later test
+versions already use the new headings. The post step marks the work as needed.
+The end step checks signed comparisons before converting answers and suggestions.
+A stale comparison or a failed sign-again notice does not delay the upgrade.
+Startup never retries these notices.
 
-For each future version, repeat the post marker and call
-`convert(env, rescan=True)` from the end step after all apps are available.
-This catches older answers written during a files-only rollback. Once the marker
-says done, a restart at the same version does no writes. Answers entered under
-old files after that point wait for the next upgrade scan. The saved value identifies
-current answers and suggestions even if someone adds a note or file. A page
-showing old table headings must be refreshed before the user can save it.
+Keep the state, revision, note and decision when the answer means the same
+thing. Convert the administrator's saved copy too. Show the correction first
+and keep the client's words below it. If the saved copy cannot be converted,
+show it with the original headings and let the administrator send it back.
+Before the company goes live, reopen an undecided answer only if it cannot be
+converted, table columns changed meaning, or the question now covers fewer
+requests. An unavailable app leaves the original answer readable.
+
+Each failed record stays unchanged. After three failed starts, recovery stops
+and logs the problem. Check the failed records before the next upgrade.
+A completed upgrade does no further work at startup. A change of language
+does not affect a table save. If the English headings change, refresh the page.
 
 **Release note** After a rollback to the released files, converted shift breaks read as 0 until the next upgrade.
 

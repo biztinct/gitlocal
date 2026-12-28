@@ -94,8 +94,9 @@ class ApprovalPage(models.Model):
             if decision and confirmed and not edit:
                 _current, same = pack.client_match(company, decision)
                 item['status'] = self.env._('Saved in settings') if same else self.env._('Sent for review')
-            value = pack.read_answer(source.value or {}) if source.value else pack.prefill(company)
             guided = source.guided_input or {}
+            draft = guided.get('read_value') or source.value
+            value = pack.read_answer(draft) if draft else pack.prefill(company)
             sent = bool(not guided.get('draft_words') and ((edit and guided.get('sent')) or (
                 not edit and answer.state == 'open' and answer.clarification_revision == answer.revision
                 and answer._pack_request_sent())))
@@ -105,8 +106,8 @@ class ApprovalPage(models.Model):
             errors = pack.validate(value)
             if answer.released_value and not confirmed:
                 item['earlier'] = answer._earlier_answer()
-            if errors and source.value and not words:
-                item['earlier'] = item.get('earlier') or pack.previous_text(source.value)
+            if errors and draft and not words:
+                item['earlier'] = item.get('earlier') or pack.previous_text(draft)
                 item['error'] = self.env._('Please check this answer. %(reason)s', reason=errors[0])
                 value = dict(mode='attention')
             for key, fact in options['facts'].items():

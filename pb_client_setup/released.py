@@ -86,6 +86,11 @@ def earlier_text(bank, value, lang):
     return ' · '.join(filter(None, parts))
 
 
+def from_released_site(version):
+    # Later test builds already wrote tables using the current headings.
+    return bool(version and tuple(map(int, version.split('.'))) <= (19, 0, 10, 0, 1))
+
+
 def released_upgrade(version):
     # All migration stages receive the version installed before this upgrade.
     return bool(version and tuple(map(int, version.split('.')[:3])) < (19, 0, 11))

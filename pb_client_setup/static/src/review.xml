@@ -66,7 +66,7 @@
                   <tr>
                     <td><label t-if="row.kind === 'set' and !readOnly and !row.read_only"><input type="checkbox" t-att-disabled="state.busy" t-att-checked="state.checked.includes(row.id)" t-on-change="ev => this.toggle(row.id, ev.target.checked)" t-att-aria-label="row.name"/> </label><b t-esc="row.name"/><small t-esc="row.area"/></td>
                     <td>
-                      <span t-if="row.short_summary and row.pack and row.kind === 'updated'" t-esc="row.short_summary"/>
+                      <span t-if="row.short_summary and row.pack and row.kind === 'updated'" class="cs-sentence" t-esc="row.short_summary"/>
                       <t t-elif="row.pack and row.kind === 'updated' and row.current_text !== undefined">
                         <small>In settings now</small><span class="cs-sentence" t-esc="row.current_text"/>
                         <t t-if="row.read_back and !row.already and row.before"><small>Before this change</small><span class="cs-sentence" t-esc="row.before"/></t>
