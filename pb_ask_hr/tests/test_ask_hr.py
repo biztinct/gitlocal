@@ -9,7 +9,7 @@ import os
 import logging
 import re
 from datetime import timedelta
-from unittest.mock import patch
+from unittest.mock import MagicMock, patch
 
 from lxml import html as lxml_html
 
@@ -70,7 +70,7 @@ class TestAskHrModel(_AskHrCommon, TransactionCase):
         cls.env['ir.config_parameter'].sudo().set_param(cls.param, False)
 
     def test_employee_topic_words_use_the_page_language(self):
-        with patch.object(portal, 'request') as req:
+        with patch.object(portal, 'request', new=MagicMock()) as req:
             req.env._.side_effect = lambda text: 'translated ' + text
             controller = portal.PbAskHrPortal()
             topics = controller._ask_hr_categories()

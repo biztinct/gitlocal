@@ -8,7 +8,7 @@ and no workforce rows, and the tests assert on what they seed.
 import base64
 import re
 from datetime import date, datetime, timedelta
-from unittest.mock import patch
+from unittest.mock import MagicMock, patch
 
 from lxml import html as lxml_html
 
@@ -281,7 +281,7 @@ class TestMeHome(TransactionCase):
 
     # ------------------------------------------------------------ test 9
     def test_only_standard_gross_label_is_translated(self):
-        with patch.object(portal, 'request') as req:
+        with patch.object(portal, 'request', new=MagicMock()) as req:
             req.env._.return_value = 'Tổng lương'
             label = portal.PbMePortal()._ess_tax_label
             self.assertEqual(label('GROSS', 'Gross'), 'Tổng lương')
