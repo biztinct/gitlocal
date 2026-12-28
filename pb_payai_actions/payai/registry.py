@@ -570,6 +570,45 @@ def looks_like_question(message):
     return _asks_how_or_why(message) or asks_by_its_end(message)
 
 
+#: CHARTFIX (owner, 28 Dec 2026): "Show headcount by department as a bar
+#: chart" was read as "open the screen called …" because it starts with a
+#: LOOK verb. Words that ask PayAI to DRAW a chart are a question for the
+#: answer path. `runner.handle` uses this ONLY when the phrase table found
+#: no Action or only Open a screen, so an order that happens to mention a
+#: chart ("Send back the June run because the bar chart is wrong") stays an
+#: order and an access refusal stays a refusal. The screens whose NAME
+#: holds the word are still doors: the org chart, the chart of accounts,
+#: the Gantt chart, the pinned charts on the PayAI Dashboard.
+_CHART_DOOR = re.compile(
+    r'\borg(?:ani[sz]ation(?:al)?)?\s+charts?\b|\bcharts?\s+of\s+accounts?\b|'
+    r'\bpinned\s+charts?\b|\bgantt\b|\bsuggest\s+a\s+chart\b|\bso\s+do\s+to\s+chuc\b|\bbieu\s+do\s+to\s+chuc\b',
+    re.I)
+_CHART_KIND = (r'(?:bar|column|line|pie|doughnut|donut|ring|radar|scatter|bubble|polar|area|'
+               r'trend|stacked)')
+_CHART_ASK = re.compile(
+    r'\b' + _CHART_KIND + r'\s+(?:chart|graph)s?\b|'
+    r'\bas\s+an?\s+(?:pie|donut|doughnut)\b|\bhistograms?\b|\bvisuali[sz]e\b|'
+    r'\b(?:as|in|into|on|with)\s+(?:an?\s+)?(?:\w+\s+)?(?:chart|graph)s?\b|'
+    r'\b(?:the|a|an|my|our)\s+(?:\w+\s+){1,3}?(?:chart|graph)s?\b|'
+    r'\b(?:chart|graph)s?\s+(?:of|for|showing|comparing|by|please)\b|'
+    r'^(?:please\s+)?(?:(?:can|could|would)\s+you\s+)?(?:chart|graph|plot)\s+\S|'
+    r'\bbieu\s+do\b', re.I)
+#: "đồ thị" (a graph) is read WITH its marks only: unmarked it is the
+#: middle of a very common name ("Đỗ Thị Lan") and of "đô thị" (urban).
+_CHART_ASK_MARKED = re.compile(r'(?<!\w)đồ\s+thị(?!\w)')
+
+
+def asks_for_chart(message):
+    """True when the words ask PayAI to draw a chart of figures ("… as a bar
+    chart", "pie chart of leave by type", "biểu đồ cột …") and do not name a
+    screen that has "chart" in its own name."""
+    raw = ' '.join(unicodedata.normalize('NFC', message or '').split())[:300]
+    text = strip_marks(raw)
+    if not text or _CHART_DOOR.search(text):
+        return False
+    return bool(_CHART_ASK.search(text) or _CHART_ASK_MARKED.search(raw.lower()))
+
+
 #: Order words whose unmarked spelling is also a name: an unmarked "Huy" /
 #: "huy" is "hủy" (cancel) only when what is cancelled follows it ("huy bảng
 #: lương tháng 6", "huy bỏ …"); before anything else ("Huy chạy lương …")

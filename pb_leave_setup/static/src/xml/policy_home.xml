@@ -15,6 +15,22 @@
         <t t-if="state.review">
           <t t-set="d" t-value="state.review"/>
           <fieldset class="pblp-form pbgs-stack" t-att-disabled="state.busy">
+            <div t-if="d.year > d.current and state.plan" class="pbgs-card pbgs-pad pbgs-stack">
+              <label><input type="checkbox" t-model="state.plan.enabled" t-on-change="() => state.planSaved = false"/> Allow advance annual leave requests for <t t-esc="d.year"/></label>
+              <p class="pbgs-sub">Only people scheduled for January can book ahead. Each request reserves days from next year. People cannot borrow more than their estimate.</p>
+              <t t-if="state.plan.enabled">
+                <div class="pblp-fields pblp-booking-dates" t-on-input="() => state.planSaved = false">
+                  <label>Accept requests from<input type="date" t-model="state.plan.book_from"/></label>
+                  <label>Include estimated carry from<input type="date" t-model="state.plan.show_from"/></label>
+                  <label>Use carried days by<input type="date" t-model="state.plan.expires"/></label>
+                </div>
+                <p class="pbgs-sub">For example, 20 new days plus 8 carried days gives 28. If the carry drops to 6, the estimate becomes 26. HR checks any shortfall before confirming the balance.</p>
+              </t>
+              <div class="pbgs-between">
+                <button type="button" class="pbgs-btn pbgs-btn--out" t-on-click="savePlanning">Save booking dates</button>
+                <span t-if="state.planSaved" role="status">Booking settings saved</span>
+              </div>
+            </div>
             <div class="pbgs-card pbgs-pad pbgs-stack">
               <h2><t t-esc="d.company"/> · 1 January <t t-esc="d.year"/></h2>
               <div class="pblp-fields">
@@ -22,6 +38,7 @@
                 <label>Country<select t-model="state.country" t-on-change="() => this.state.chosen = []"><option value="">All countries</option><option t-foreach="countries" t-as="c" t-key="c" t-esc="c"/></select></label>
                 <label>Employee<input type="search" t-model="state.query" t-on-input="() => this.state.chosen = []" placeholder="Search by name"/></label>
               </div>
+              <label><input type="checkbox" t-model="state.problems" t-on-change="() => state.chosen = []"/> Only show people who need review</label>
               <div class="pbgs-between"><b><t t-esc="ready.length"/> ready out of <t t-esc="visible.length"/></b>
                 <label t-if="ready.length"><input type="checkbox" t-att-checked="picked.length === ready.length" t-on-change="ev => this.state.chosen = ev.target.checked ? this.ready.map(r => r.id) : []"/> Select everyone ready in this list</label>
               </div>
@@ -42,6 +59,9 @@
                 <span t-else=""/>
                 <span><b t-esc="r.name"/><small><t t-esc="r.country"/><t t-if="r.joined"> · Joined <t t-esc="date(r.joined)"/></t></small></span>
                 <span t-if="r.ready"><b><t t-esc="r.days"/> new days</b> + up to <t t-esc="r.cap"/> carried<small t-if="r.wellness"><t t-esc="r.wellness"/> new sick days</small></span>
+                <span t-elif="r.plan"><b><t t-esc="r.plan.left"/> days available</b>
+                  <small><t t-esc="r.plan.new"/> new <t t-if="r.plan.shown">+ <t t-esc="r.plan.carry"/> estimated carry</t> · <t t-esc="r.plan.booked + r.plan.waiting"/> reserved</small>
+                </span>
                 <span t-else="" t-esc="r.detail"/>
                 <b t-esc="r.status"/>
               </label>

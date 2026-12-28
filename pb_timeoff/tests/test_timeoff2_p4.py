@@ -714,7 +714,8 @@ class TestTimeoff2P4(TransactionCase):
             '%s leave requests over these dates will be re-counted; each gets a note saying what changed.',
             '%(n)s people working in %(country)s are missing %(what)s.',
             'Only Time Off administrators can change a calendar\'s country.',
-            'Saved. No holiday was moved.', 'Compare calendars',
+            'Saved. No holiday was moved.', 'Edit calendars',
+            'To change a published holiday, close this window, open Edit calendars and choose Edit beside the holiday.',
         ]
         for word in words:
             for name, cat in catalogs.items():

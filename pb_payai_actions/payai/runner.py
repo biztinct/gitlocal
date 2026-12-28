@@ -1857,6 +1857,12 @@ def go_ahead(ctx, message):
 
 
 # --------------------------------------------------------------- entry
+#: CHARTFIX — the two read-only looks a request for a chart is NOT: opening
+#: a screen and a pay run's status card. Nothing that prepares, decides or
+#: refuses is ever in this set.
+_CHART_GIVES_WAY = frozenset({'open_screen', 'run_status'})
+
+
 def handle(engine, message, context):
     token = set_lang(engine.env.lang or engine.env.user.lang)
     try:
@@ -1883,6 +1889,18 @@ def handle(engine, message, context):
             # the reason, not an order — and the question stays open.
             return None
         hit = registry.match(message)
+        if ((hit is None or hit[0] in _CHART_GIVES_WAY) and registry.asks_for_chart(words)
+                and _open_question(ctx) is None):
+            # CHARTFIX: a chart of figures is drawn by the answer path —
+            # never a screen to open ("Show … as a bar chart"), never a
+            # pay run's status card ("Show payroll cost by department as a
+            # bar chart") and never the model's tool call (it answered a
+            # suggested "… a bar chart of …?" with the command list). Only
+            # when the phrase table found no Action or one of those two
+            # LOOKS: every other order and every refusal keeps its own
+            # answer. An open question keeps its turn too: the words may be
+            # its answer.
+            return None
         if hit is None:
             said = typed_answer(ctx, message)
             if said is not None:

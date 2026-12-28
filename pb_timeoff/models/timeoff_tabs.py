@@ -347,6 +347,9 @@ class PbTimeoffTabs(models.AbstractModel):
 
         future = fold(common + [('state', '=', 'validate'), ('request_date_from', '>', today)])
         waiting = fold(common + [('state', 'in', _QUEUE_STATES)])
+        for key, reserved in self._pb_next_year_reservations(emp_ids, type_ids, today).items():
+            future[key] = future.get(key, 0) - reserved['booked']
+            waiting[key] = waiting.get(key, 0) - reserved['waiting']
         free_taken = {}
         if free_types:
             free_taken = fold([('employee_id', 'in', emp_ids),

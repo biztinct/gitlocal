@@ -1,6 +1,7 @@
 from datetime import timedelta
 
 from odoo import Command, fields
+from odoo.exceptions import AccessError, UserError
 from odoo.tests import TransactionCase, tagged
 from odoo.tests.common import new_test_user
 
@@ -294,3 +295,21 @@ class TestPolicyStudio(TransactionCase):
                 self.assertEqual((result['step'], result['message']), (step, expected))
                 self.assertNotIn(raw, result['message'])
                 self.assertFalse(self.live.effective_to)
+
+    def test_advance_settings_require_time_off_admin_and_validate_dates(self):
+        year = self.today.year + 1
+        jobs = self.env['pb.leave.policy.year.opening']
+        original = jobs._planning(self.env.company, year)
+        with self.assertRaises(AccessError):
+            self.studio.with_user(self.reader).save_planning(year, original, original)
+        with self.assertRaises(UserError):
+            self.studio.save_planning(year, dict(original, expires=original['book_from']), original)
+        with self.assertRaises(UserError):
+            self.studio.save_planning(year, dict(original, show_from='%s-01-01' % (year-1)), original)
+        other = self.env['res.company'].create({'name': 'Demo separate booking dates'})
+        changed = dict(original, enabled=True, expires='%s-09-30' % year)
+        self.studio.save_planning(year, changed, original)
+        self.assertEqual(jobs._planning(self.env.company, year), changed)
+        self.assertFalse(jobs._planning(other, year)['enabled'])
+        with self.assertRaises(UserError):
+            self.studio.save_planning(year, original, original)

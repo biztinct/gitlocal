@@ -530,6 +530,29 @@ class PbTimeoff(models.AbstractModel):
         return self._pb_expired_fold(self._pb_expired_allocs_compute(expired, today))
 
     @api.model
+    def _pb_next_year_reservations(self, emp_ids, type_ids, today=None):
+        """Keep January reservations off the current year's ledger."""
+        year = (today or fields.Date.today()).year + 1
+        jobs = self.env['pb.leave.policy.year.opening'].sudo().search([
+            ('employee_id', 'in', list(emp_ids)), ('leave_type_id', 'in', list(type_ids)),
+            ('year', '=', year), ('state', '=', 'scheduled')])
+        enabled = jobs.company_id.filtered(lambda c: jobs._planning(c, year)['enabled'])
+        jobs = jobs.filtered(lambda j: j.company_id in enabled)
+        if not jobs:
+            return {}
+        pairs = {(j.employee_id.id, j.leave_type_id.id) for j in jobs}
+        out = {}
+        for emp, kind, state, days in self.env['hr.leave'].sudo()._read_group([
+                ('employee_id', 'in', jobs.employee_id.ids), ('holiday_status_id', 'in', jobs.leave_type_id.ids),
+                ('request_date_from', '>=', date(year, 1, 1)), ('request_date_to', '<=', date(year, 12, 31)),
+                ('state', 'in', ['confirm', 'validate1', 'validate'])],
+                ['employee_id', 'holiday_status_id', 'state'], ['number_of_days:sum']):
+            key = (emp.id, kind.id)
+            if key in pairs:
+                out.setdefault(key, dict(booked=0., waiting=0.))['booked' if state == 'validate' else 'waiting'] += days
+        return out
+
+    @api.model
     def _pb_balance_numbers(self, emp_ids, type_ids, today=None):
         """``{(employee_id, type_id): {'allocated', 'taken', 'balance'}}`` for
         every pair that has an allocation or a taken day (sudo read; the
@@ -550,6 +573,8 @@ class PbTimeoff(models.AbstractModel):
                 if e and t}
         alloc = sums(self.env['hr.leave.allocation'])
         taken = sums(self.env['hr.leave'])
+        for key, reserved in self._pb_next_year_reservations(emp_ids, type_ids, today).items():
+            taken[key] = taken.get(key, 0) - reserved['booked']
         gone = self._pb_expired_parts(emp_ids, type_ids, today=today)
         # TIMEOFF2 P5: days taken away by HR (balance corrections) that still
         # count — none on a database without corrections, and then every

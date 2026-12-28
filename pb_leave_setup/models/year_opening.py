@@ -1,5 +1,6 @@
 """Review the next January in the current company. Recheck every selection on save."""
 from datetime import date, datetime, timedelta
+import json
 
 from odoo import _, api, fields, models
 from odoo.exceptions import UserError
@@ -29,6 +30,7 @@ class OpeningReview(models.AbstractModel):
         jobs = self.env['pb.leave.policy.year.opening'].search([
             ('company_id', '=', company.id), ('year', '=', year)])
         existing = {job.employee_id.id: job for job in jobs}
+        planning = jobs._planning(company, year)
         allocations = self.env['hr.leave.allocation'].search([
             ('employee_id', 'in', staff.ids), ('state', '!=', 'refuse'),
             ('holiday_status_id', 'in', types.ids), ('date_from', '<=', date(year, 12, 31)),
@@ -53,6 +55,17 @@ class OpeningReview(models.AbstractModel):
                 row['status'] = {'scheduled': _('Scheduled'), 'done': _('Completed'),
                                  'blocked': _('Needs review'), 'draft': _('Draft')}[job.state]
                 row['detail'] = job.result if job.state == 'blocked' else ''
+                if job.state == 'scheduled':
+                    if (emp.id, job.leave_type_id.id) in waiting:
+                        row.update(status=_('Needs review'), detail=_('Scheduled. Resolve open or cross-year requests before January.'))
+                    elif planning['enabled'] and year > today.year:
+                        plan = job.sudo()._forecast(today, planning)
+                        if not plan:
+                            row.update(status=_('Needs review'), detail=_('Check eligibility and existing grants.'))
+                        elif plan['short']:
+                            row.update(status=_('Needs review'), detail=_('Next year’s bookings exceed the estimate. Check the requests.'))
+                        else:
+                            row['plan'] = plan
             elif not family:
                 row['status'] = _('No policy assigned')
             elif not policy or country != family.country_id:
@@ -91,8 +104,10 @@ class OpeningReview(models.AbstractModel):
                         row.update(ready=True, status=_('Ready'), edition=policy.id, annual=annual.id,
                                    days=policy.annual_days, cap=policy._carry_limit(year - joined.year) if closing else 0,
                                    wellness=rule.quantity if sick else 0, sick=sick.id or False)
+        for row in rows:
+            row['needs_review'] = not row['ready'] and row['status'] not in (_('Scheduled'), _('Completed'))
         cron = self.env.ref('pb_timeoff.cron_policy_year_opening').sudo()
-        return dict(rows=rows, year=year, current=today.year, company=company.name, enabled=cron.active)
+        return dict(rows=rows, year=year, current=today.year, company=company.name, enabled=cron.active, planning=planning)
 
     @api.model
     def authorize_january(self, year, selected, reference, enable=False):
@@ -119,3 +134,35 @@ class OpeningReview(models.AbstractModel):
                         'interval_number': 1, 'interval_type': 'days'})
         Opening.create(values).action_schedule()
         return len(values)
+
+    @api.model
+    def save_planning(self, year, values, expected):
+        _manager(self.env)
+        company = self.env.company
+        opening = self.env['pb.leave.policy.year.opening']
+        if type(year) is not int or year != fields.Date.today().year + 1:
+            raise UserError(_('Choose next year to change advance booking.'))
+        current = opening._planning(company, year)
+        if current != expected:
+            raise UserError(_('These dates changed. Refresh the page and try again.'))
+        if not isinstance(values, dict) or type(values.get('enabled')) is not bool:
+            raise UserError(_('Check the advance booking settings.'))
+        try:
+            first, show, expiry = (date.fromisoformat(values[k]) for k in ('book_from', 'show_from', 'expires'))
+        except (TypeError, KeyError, ValueError):
+            raise UserError(_('Enter all three dates.'))
+        if first.year != year - 1 or show.year != year - 1 or first > show or expiry.year != year:
+            raise UserError(_('Start booking this year, show the estimate on or after that date and choose an expiry next year.'))
+        data = dict(enabled=values['enabled'], book_from=str(first), show_from=str(show), expires=str(expiry))
+        jobs = opening.sudo().search([('company_id', '=', company.id), ('year', '=', year)])
+        if data == current:
+            return current
+        if jobs:
+            jobs._stamp({'booking_revision': max(jobs.mapped('booking_revision')) + 1})
+            if self.env['hr.leave'].sudo().search_count([
+                    ('employee_id', 'in', jobs.employee_id.ids), ('holiday_status_id', 'in', jobs.leave_type_id.ids),
+                    ('state', 'in', ['confirm', 'validate1', 'validate']),
+                    ('request_date_from', '>=', date(year, 1, 1)), ('request_date_from', '<=', date(year, 12, 31))], limit=1):
+                raise UserError(_('There are already bookings for this year. Review them before changing the dates.'))
+        self.env['ir.config_parameter'].sudo().set_param(opening._planning_key(company, year), json.dumps(data))
+        return data

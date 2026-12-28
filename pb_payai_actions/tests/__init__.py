@@ -18,3 +18,5 @@ from . import test_onechat_client
 from . import test_onechat_voice
 # LEARNREV P0 T5 — a door answer never dead-ends (server list when no ⌘K rows came).
 from . import test_learnrev_doors
+# CHARTFIX — a request for a chart is answered, never read as a screen to open.
+from . import test_chartfix

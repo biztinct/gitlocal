@@ -7116,6 +7116,7 @@ msgstr ""
 #. module: pb_leave_setup
 #. odoo-javascript
 #: code:addons/pb_leave_setup/static/src/xml/policy_home.xml:0
+#: model_terms:ir.ui.view,arch_db:pb_leave_setup.portal_my_work_leave_earning
 msgid "new days"
 msgstr ""
 
@@ -7147,4 +7148,170 @@ msgstr ""
 #. odoo-javascript
 #: code:addons/pb_leave_setup/static/src/xml/policy_home.xml:0
 msgid "· Joined"
+msgstr ""
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/xml/policy_home.xml:0
+msgid "Allow advance annual leave requests for"
+msgstr ""
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/xml/policy_home.xml:0
+msgid "Only people scheduled for January can book ahead. Each request reserves days from next year. People cannot borrow more than their estimate."
+msgstr ""
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/xml/policy_home.xml:0
+msgid "Accept requests from"
+msgstr ""
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/xml/policy_home.xml:0
+msgid "Include estimated carry from"
+msgstr ""
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/xml/policy_home.xml:0
+msgid "Use carried days by"
+msgstr ""
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/xml/policy_home.xml:0
+msgid "For example, 20 new days plus 8 carried days gives 28. If the carry drops to 6, the estimate becomes 26. HR checks any shortfall before confirming the balance."
+msgstr ""
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/xml/policy_home.xml:0
+msgid "Save booking dates"
+msgstr ""
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/xml/policy_home.xml:0
+msgid "Booking settings saved"
+msgstr ""
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/xml/policy_home.xml:0
+msgid "Only show people who need review"
+msgstr ""
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/xml/policy_home.xml:0
+msgid "days available"
+msgstr ""
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/xml/policy_home.xml:0
+msgid "new"
+msgstr ""
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/xml/policy_home.xml:0
+#: model_terms:ir.ui.view,arch_db:pb_leave_setup.portal_my_work_leave_earning
+msgid "estimated carry"
+msgstr ""
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/xml/policy_home.xml:0
+#: model_terms:ir.ui.view,arch_db:pb_leave_setup.portal_my_work_leave_earning
+msgid "reserved"
+msgstr ""
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/policy_home.js:0
+msgid "Check the dates and try again."
+msgstr ""
+
+#. module: pb_leave_setup
+#. odoo-python
+#: code:addons/pb_leave_setup/models/year_opening.py:0
+msgid "Scheduled. Resolve open or cross-year requests before January."
+msgstr ""
+
+#. module: pb_leave_setup
+#. odoo-python
+#: code:addons/pb_leave_setup/models/year_opening.py:0
+msgid "Check eligibility and existing grants."
+msgstr ""
+
+#. module: pb_leave_setup
+#. odoo-python
+#: code:addons/pb_leave_setup/models/year_opening.py:0
+msgid "Next year’s bookings exceed the estimate. Check the requests."
+msgstr ""
+
+#. module: pb_leave_setup
+#. odoo-python
+#: code:addons/pb_leave_setup/models/year_opening.py:0
+msgid "Choose next year to change advance booking."
+msgstr ""
+
+#. module: pb_leave_setup
+#. odoo-python
+#: code:addons/pb_leave_setup/models/year_opening.py:0
+msgid "These dates changed. Refresh the page and try again."
+msgstr ""
+
+#. module: pb_leave_setup
+#. odoo-python
+#: code:addons/pb_leave_setup/models/year_opening.py:0
+msgid "Check the advance booking settings."
+msgstr ""
+
+#. module: pb_leave_setup
+#. odoo-python
+#: code:addons/pb_leave_setup/models/year_opening.py:0
+msgid "Enter all three dates."
+msgstr ""
+
+#. module: pb_leave_setup
+#. odoo-python
+#: code:addons/pb_leave_setup/models/year_opening.py:0
+msgid "Start booking this year, show the estimate on or after that date and choose an expiry next year."
+msgstr ""
+
+#. module: pb_leave_setup
+#. odoo-python
+#: code:addons/pb_leave_setup/models/year_opening.py:0
+msgid "There are already bookings for this year. Review them before changing the dates."
+msgstr ""
+
+#. module: pb_leave_setup
+#. odoo-python
+#: code:addons/pb_leave_setup/models/ess_workforce.py:0
+msgid "Check the available days for next year."
+msgstr ""
+
+#. module: pb_leave_setup
+#: model_terms:ir.ui.view,arch_db:pb_leave_setup.portal_my_work_leave_earning
+msgid "Annual leave for"
+msgstr ""
+
+#. module: pb_leave_setup
+#: model_terms:ir.ui.view,arch_db:pb_leave_setup.portal_my_work_leave_earning
+msgid "Your bookings exceed the estimate. Please contact HR."
+msgstr ""
+
+#. module: pb_leave_setup
+#: model_terms:ir.ui.view,arch_db:pb_leave_setup.portal_my_work_leave_earning
+msgid "days available to book"
+msgstr ""
+
+#. module: pb_leave_setup
+#: model_terms:ir.ui.view,arch_db:pb_leave_setup.portal_my_work_leave_earning
+msgid "December leave can change this estimate. HR confirms your balance in January."
 msgstr ""
