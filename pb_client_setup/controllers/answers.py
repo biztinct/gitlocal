@@ -227,7 +227,9 @@ class ClientAnswers(http.Controller):
                      else pack.client_partial_lines(value) if row.value else [])
         else:
             lines = [('', line) for line in (question._summary(row.value or {}) or '').splitlines() if line]
-        if pack and hasattr(pack, 'short_summary') and lines:
+        if row.released_current:
+            lines = [('', row._earlier_answer())]
+        if not row.released_current and pack and hasattr(pack, 'short_summary') and lines:
             summary = pack.short_summary(value, parts=lines)
             lines = [('', summary)]
         if not lines and row.clarification and row.clarification_revision == row.revision:
@@ -358,7 +360,7 @@ class ClientAnswers(http.Controller):
         data['prior_files'] = prior.file_ids if prior else []
         if current and not data['live']:
             data.update(plan._read_status(person))
-            data['gap'] = {} if table else current._next_detail(answer.value or {})
+            data['gap'] = {} if table or answer.released_current else current._next_detail(answer.value or {})
             data['clarification'] = answer.clarification if answer and answer.clarification_revision == answer.revision else ''
             data['workbooks'] = plan._department_files(person) if current.bank_key == 'PE-01' else {}
             data['can_add'] = current.area_id in plan._line_scope(person)
@@ -387,6 +389,10 @@ class ClientAnswers(http.Controller):
             from ..models.reading import _LOCAL_CLAIMS, local_pay_answer
             data['local_pay'] = local_pay_answer(current) or current.adapter_key in _LOCAL_CLAIMS
             pack = current._pack()
+            if answer.released_value and not table and not data['with_colleague']:
+                data['prior_text'] = '\n'.join(filter(None, (data['prior_text'], answer._earlier_answer())))
+            if answer.released_current and not pack:
+                value = {}
             if current.bank_key == 'PY-05' and value.get('choice') == 'split':
                 data['prior_text'] = '\n'.join(filter(None, (data['prior_text'], current._legacy_summary(value))))
                 value = {}
@@ -397,7 +403,7 @@ class ClientAnswers(http.Controller):
                 value = {}
             if pack and value:
                 editable = pack.read_answer(value)
-                if not editable and pack.validate(value):
+                if not editable and not answer.released_value and not table and pack.validate(value):
                     data['prior_text'] = '\n'.join(filter(None, (data['prior_text'], pack.previous_text(value))))
                 value = editable
             data.update(value=value, columns=current._columns(), choices=current._choices(),

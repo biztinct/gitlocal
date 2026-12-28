@@ -11,6 +11,7 @@ from odoo import _, fields
 from odoo.exceptions import AccessError, UserError
 from odoo.tools import SQL
 
+from ..released import numbered
 from .setting_adapters import Approval, SettingAdapter
 
 
@@ -202,14 +203,14 @@ class Pack(SettingAdapter):
         return requirement.before or {}
 
     def previous_text(self, value):
-        return value.get('words') or self.question._legacy_summary(value)
+        return self.question._legacy_summary(value)
 
     def read_answer(self, value):
         """Return editable fields only. The original stays on the answer."""
         try:
             return self.from_answer(value)
         except UserError:
-            return value if isinstance(value, dict) and value.keys() <= set(self.fields) else {}
+            return value if isinstance(value, dict) and not numbered(value) and value.keys() <= set(self.fields) else {}
 
     def supported(self, raw, quote):
         return True
@@ -222,7 +223,9 @@ class Pack(SettingAdapter):
         return value
 
     def from_answer(self, value):
-        """Also understand structured answers from the original workbook."""
+        """Only explicit, column-aware converters may consume numbered rows."""
+        if numbered(value) or (isinstance(value, dict) and ('choice' in value or 'words' in value)):
+            raise UserError(_('Check the answer and try again.'))
         return self.clean(value)
 
     def validate(self, payload):
@@ -687,10 +690,9 @@ class Payday(SchemeCalendar):
                 'day': {'min': 1, 'max': 31}}
 
     def previous_text(self, value):
-        return value.get('words') or {
-            'next_5': _('5th of the next month'),
-            'next_10': _('10th of the next month'),
-        }.get(value.get('choice'), '')
+        if value.get('choice') in ('last_working', 'next_5', 'next_10'):
+            return super().previous_text({'choice': value['choice']})
+        return super().previous_text(value)
 
     def sheet_choices(self):
         return [dict(key=k, label=v, usual=False) for k, v in self.choices(self.env.company)['rule'].items()]
@@ -704,7 +706,7 @@ class Payday(SchemeCalendar):
         return super().draft(value)
 
     def from_answer(self, value):
-        if isinstance(value, dict) and 'choice' in value and not value.get('words'):
+        if isinstance(value, dict) and 'choice' in value and value.get('choice') != 'other':
             _keys(value, ('choice', 'words'))
             value = {'rule': value['choice']}
         return self.clean(value)
@@ -968,18 +970,33 @@ class Shifts(WorkforcePack):
             _keys(row, (*self.columns, 'break'))
         return value
 
+    def read_answer(self, value):
+        # Even invalid shifts must keep their breaks while the names are fixed.
+        try:
+            return self.from_answer(value)
+        except UserError:
+            try:
+                return self._rename_breaks(value)
+            except UserError:
+                return {}
+
     def from_answer(self, value):
+        return self.clean(self._rename_breaks(value))
+
+    def _rename_breaks(self, value):
         _keys(value, self.fields)
         if isinstance(value.get('rows'), list):
             rows = []
             for raw in value['rows']:
                 _keys(raw, (*self.columns, 'break'))
                 row = raw.copy()
-                if 'break' in row and 'break_minutes' not in row:
+                if 'break' in row and 'break_minutes' in row:
+                    raise UserError(_('Check the answer and try again.'))
+                if 'break' in row:
                     row['break_minutes'] = row.pop('break')
                 rows.append(row)
             value = {'rows': rows}
-        return self.clean(value)
+        return value
 
     def clean(self, payload):
         _keys(payload, self.fields)
@@ -1416,9 +1433,22 @@ class Late(RuleSetPack):
             return [('', _('No late-arrival rules have been set yet.'))]
         return super().unreadable(company, payload)
 
+    def preview(self, payload):
+        if isinstance(payload, dict) and 'rows' in payload:
+            try:
+                value = self.from_answer(payload)
+            except UserError:
+                return self.previous_text(payload) or _('Please answer this question again.')
+            return _text(self.lines(value, self.env.company, added=self.added_bands(payload, value)))
+        return super().preview(payload)
+
     def added_bands(self, raw, value, previous=None):
         previous = previous or {}
         raw_groups = raw.get('groups') or {}
+        if 'groups' not in raw and isinstance(raw.get('rows'), list):
+            for row in raw['rows']:
+                if isinstance(row, dict) and isinstance(row.get('who'), str):
+                    raw_groups.setdefault(row['who'], []).append(row)
         if not isinstance(raw_groups, dict):
             return {}
         result = {}

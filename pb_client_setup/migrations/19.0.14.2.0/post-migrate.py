@@ -1,5 +1,6 @@
 """Leave decisions and source values intact. Never guess shift ids or clock times."""
 from odoo import SUPERUSER_ID, api
+from odoo.addons.pb_client_setup.released import released_upgrade
 
 
 def migrate(cr, version):
@@ -8,6 +9,8 @@ def migrate(cr, version):
     env = api.Environment(cr, SUPERUSER_ID, {})
     packs = ['work_weeks', 'repeating_roster', 'week_people', 'days_off', 'late_groups',
              'shift_cover', 'schedule_budget', 'overtime_rules']
+    if released_upgrade(version):
+        return  # The end step handles the released revision after all apps load.
     answers = env['pb.cs.answer'].search([
         ('question_id.adapter_key', 'in', packs), ('state', '=', 'answered')])
     history = env['pb.cs.requirement'].search([

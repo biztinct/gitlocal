@@ -1,5 +1,6 @@
 """Keep earlier manual answers readable without treating them as scheme instructions."""
 from odoo import SUPERUSER_ID, api
+from odoo.addons.pb_client_setup.released import released_upgrade
 from odoo.addons.pb_client_setup.question_wording import refresh_wording
 
 
@@ -8,6 +9,8 @@ def migrate(cr, version):
         return
     database = api.Environment(cr, SUPERUSER_ID, {})
     refresh_wording(database)
+    if released_upgrade(version):
+        return  # The end step handles the released revision after all apps load.
     answers = database['pb.cs.answer'].search([
         ('question_id.adapter_key', 'in', ['tax_year_start', 'normal_days', 'pay_month_dates']),
         ('state', '=', 'answered')])

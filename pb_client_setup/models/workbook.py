@@ -145,7 +145,7 @@ class Excel(models.Model):
         if not text or q.shape == 'file':
             return {}
         pack = q._pack()
-        clean = pack.from_answer if pack else q._clean_answer
+        clean = getattr(pack, 'from_sheet', pack.from_answer) if pack else q._clean_answer
         if q.shape == 'choice':
             options = {item['label'].casefold(): item['key'] for item in q._choices()}
             key = options.get(text.casefold())

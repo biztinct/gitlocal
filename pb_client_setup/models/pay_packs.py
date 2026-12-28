@@ -267,11 +267,6 @@ class OtherNameAccount(CompanyValues):
     def sheet_choice(self, key):
         return self.clean(dict(policy=key))
 
-    def previous_text(self, value):
-        if value.get('choice') in ('yes', 'no'):
-            return _('Yes') if value['choice'] == 'yes' else _('No')
-        return super().previous_text(value)
-
     def steps(self, payload):
         return [_step('policy', self.question.name, 'one', self.choices(self.env.company))]
 

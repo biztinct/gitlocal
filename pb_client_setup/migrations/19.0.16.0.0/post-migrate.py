@@ -1,5 +1,6 @@
 """Preserve old submissions as history. Never infer a new instruction from a file."""
 from odoo import SUPERUSER_ID, api
+from odoo.addons.pb_client_setup.released import released_upgrade
 from odoo.addons.pb_client_setup.question_wording import refresh_wording, reopen_legacy_company_answers, stock_wording
 
 
@@ -20,4 +21,6 @@ def migrate(cr, version):
                 if custom:
                     question.update_field_translations(field, custom)
         cr.execute("DROP TABLE pg_temp.cs_company_copy")
+    if released_upgrade(version):
+        return  # The end step handles the released revision after all apps load.
     reopen_legacy_company_answers(database)

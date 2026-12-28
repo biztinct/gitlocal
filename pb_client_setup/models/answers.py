@@ -17,9 +17,26 @@ class SetupAnswer(models.Model):
     state = fields.Selection([('open', 'Not answered'), ('answered', 'Answered'), ('talk', 'To talk through'),
                               ('passed', 'With a colleague'), ('skipped', 'Not relevant')], default='open', required=True)
     value = fields.Json()
+    released_value = fields.Json(copy=False)
+    released_question_id = fields.Many2one('pb.cs.question', copy=False, ondelete='restrict')
+    released_current = fields.Boolean(copy=False)
     clarification = fields.Text()
     clarification_revision = fields.Integer()
     guided_input = fields.Json()  # Unsubmitted words or the step needing clarification.
+
+    def _register_hook(self):
+        super()._register_hook()
+        # A provider skipped by the end step can be installed independently.
+        from .released_upgrade import convert
+        convert(self.env)
+
+    def write(self, vals):
+        if 'value' in vals and 'released_current' not in vals:
+            vals = dict(vals, released_current=False)
+        return super().write(vals)
+
+    def _earlier_answer(self):
+        return (self.released_question_id or self.question_id)._legacy_summary(self.released_value or {})
 
     def _pack_request_sent(self):
         self.ensure_one()
@@ -37,8 +54,17 @@ class SetupAnswer(models.Model):
 
     def _answer_text(self, rows=False):
         from .packs import SchemeHistory
-        pack = self._answer_pack()
         value = self.value or {}
+        if self.released_current:
+            return self._earlier_answer()
+        if self.question_id.retired_into and ('choice' in value or 'rows' in value):
+            return self.question_id._legacy_summary(value)
+        pack = self._answer_pack()
+        if pack and pack.name == 'late' and (self.guided_input or {}).get('auto_bands'):
+            from .packs import _text
+            return _text(pack.lines(value, self.plan_id.company_id, added=self.guided_input['auto_bands']))
+        if 'choice' in value and value.get('words'):
+            return self.question_id._legacy_summary(value)
         if isinstance(pack, SchemeHistory) and value:
             return pack.preview(value)
         return self.question_id._row_summary(value) if rows else self.question_id._summary(value)
@@ -48,7 +74,7 @@ class SetupAnswer(models.Model):
         value = self.value or {}
         q = self.question_id
         words = value.get('words') if (q.shape == 'words' and not q._pack()) or value.get('choice') == 'other' else self._answer_text(rows=True)
-        if q.editor in ('late', 'shifts') and value.get('rows'):
+        if q.editor in ('late', 'shifts') and value.get('rows') and not (self.guided_input or {}).get('auto_bands'):
             from .setting_adapters import adapter_for
             adapter = adapter_for(self.env, q)
             if adapter:
@@ -208,6 +234,8 @@ class SetupAnswers(models.Model):
                 and not (pack and action in ('save', 'confirm'))):
             vals['clarification_revision'] = vals['revision']
         if pack and action in ('save', 'confirm'):
+            if answer.value and not answer.released_value and not pack.read_answer(answer.value):
+                vals['released_value'] = answer.value
             vals['guided_input'] = {}
             if pack.name == 'trip_cost_types' and answer.value and not pack.read_answer(answer.value):
                 # Adding an empty input can trigger an autosave before typing.
@@ -233,13 +261,13 @@ class SetupAnswers(models.Model):
                 raise UserError(self.env._('Enter up to 12,000 characters.'))
             question._check_account_nickname(words, index=None)
             vals.update(clarification=words.strip(), clarification_revision=vals['revision'],
-                        state='answered' if not pack and (answer.value or answer.file_ids) else ('talk' if words.strip() else 'open'))
+                        state='answered' if not pack and not answer.released_current and (answer.value or answer.file_ids) else ('talk' if words.strip() else 'open'))
         elif action == 'talk':
             vals['state'] = 'talk'
         elif action == 'skip':
             vals['state'] = 'skipped'
         elif action == 'restore':
-            vals['state'] = 'answered' if not pack and (answer.value or answer.file_ids) else 'open'
+            vals['state'] = 'answered' if not pack and not answer.released_current and (answer.value or answer.file_ids) else 'open'
         else:
             raise UserError(self.env._('Choose an action for this question.'))
         if answer:
@@ -437,6 +465,12 @@ class SetupAnswers(models.Model):
                 # A moved finish can make a once valid clock range impossible.
                 result.update(status=self.env._('Changed since this answer'), saved=True,
                               lines=pack.client_lines(value, company, added))
+        if (not edit and not value and answer.state == 'answered' and not pack.private_current
+                and pack.name in ('pay_closing_day', 'company_details', 'site_brand') and (answer.value or answer.file_ids)):
+            if self.env['pb.cs.requirement'].search_count([
+                    ('answer_id', '=', answer.id), ('revision', '=', answer.revision), ('decision', '=', 'updated')]):
+                result.update(status=self.env._('Saved in settings'), saved=True, confirmed=True, readonly=True,
+                              lines=[('', answer._answer_text() or ', '.join(answer.file_ids.mapped('name')))])
         if not result['status'] and answer.value:
             result['status'] = self.env._('Draft for your administrator')
         if pack.name in ('claim_payment', 'claim_over_limit') and pack.later(company):
@@ -454,8 +488,13 @@ class SetupAnswers(models.Model):
             if not value:
                 continue
             complete = not pack.validate(value)
-            suggestions.append(dict(id=entry.id, revision=entry.revision,
-                lines=pack.lines(pack.from_answer(value), self.company_id) if complete else pack.client_partial_lines(value)))
+            added = pack.added_bands(entry.released_proposal or entry.proposal or {}, value)
+            if complete:
+                payload = pack.from_answer(value)
+                lines = pack.lines(payload, self.company_id, added=added) if added else pack.lines(payload, self.company_id)
+            else:
+                lines = pack.client_partial_lines(value)
+            suggestions.append(dict(id=entry.id, revision=entry.revision, lines=lines))
         return suggestions
 
     @api.model
@@ -583,6 +622,7 @@ class SetupAnswers(models.Model):
             entry = plan.env['pb.cs.line'].browse(suggestion['id'])
             value = pack.read_answer(entry.proposal or entry.guided_proposal or {})
             guided = {}
+            previous_added = pack.added_bands(entry.released_proposal or entry.proposal or {}, value)
             clarification = entry.quote or ''
         elif action == 'pack_request':
             if not words.strip():
@@ -628,8 +668,13 @@ class SetupAnswers(models.Model):
                 if (pack.name == 'trip_cost_types' and value == previous) or pack.equal(pack.clean(value), previous):
                     edit.unlink()
                     return answer
-            row = self._save_answer(key, revision, 'confirm' if action == 'pack_confirm' else 'save', value,
-                                    locked_scope=locked_scope)
+            if action in ('pack_request', 'pack_words') and answer and answer.value:
+                # A request for help is not a replacement answer.
+                row = answer
+                row.write(dict(state='open', answered_by=self.env.uid, revision=answer.revision + 1))
+            else:
+                row = self._save_answer(key, revision, 'confirm' if action == 'pack_confirm' else 'save', value,
+                                        locked_scope=locked_scope)
             row.write({'clarification': clarification, 'clarification_revision': row.revision if clarification else 0,
                        'guided_input': guided})
             if edit:
@@ -723,7 +768,7 @@ class SetupAnswers(models.Model):
         pack = question._pack()
         if pack and plan._pack_confirmed(answer, pack):
             return answer
-        changes = {'state': 'talk' if pack else 'answered', 'revision': answer.revision + 1, 'answered_by': self.env.uid}
+        changes = {'state': 'talk' if pack or answer.released_current else 'answered', 'revision': answer.revision + 1, 'answered_by': self.env.uid}
         if answer.clarification and answer.clarification_revision == answer.revision:
             changes['clarification_revision'] = changes['revision']
         answer.write(changes)

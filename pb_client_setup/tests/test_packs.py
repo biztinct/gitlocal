@@ -32,6 +32,7 @@ class TestQuestionPacks(TransactionCase):
     def setUpClass(cls):
         super().setUpClass()
         cls.env['ir.config_parameter'].sudo().set_param('pb_settings.live', False)
+        cls.env['ir.config_parameter'].sudo().set_param('pb_client_setup.released_answers_10', False)
         cls.company = cls.env['res.company'].create({'name': 'Sample Workshop'})
         cls.service = cls.env['pb.cs.plan'].with_company(cls.company).with_context(lang='en_US')
         cls.plan = cls.service._admin_plan()
@@ -691,8 +692,149 @@ class TestQuestionPacks(TransactionCase):
     def migrate(self):
         from pathlib import Path
         import runpy
-        script = Path(__file__).parents[1] / 'migrations' / '19.0.11.0.0' / 'post-migrate.py'
+        script = Path(__file__).parents[1] / 'migrations' / '19.0.17.2.0' / 'end-migrate.py'
         runpy.run_path(str(script))['migrate'](self.env.cr, '19.0.10.0.0')
+
+    def _released_record(self, key, value):
+        question = self.env.ref('pb_client_setup.q_' + key)
+        return self.plan.env['pb.cs.answer'].create(dict(plan_id=self.plan.id, question_id=question.id,
+            value=value, state='answered', revision=1))
+
+    def _released_line(self, answer):
+        q = answer.question_id
+        return self.plan.env['pb.cs.line'].create(dict(plan_id=self.plan.id, target_id=q.id, area_id=q.area_id.id,
+            source='files', author_id=self.env.uid, statement='Earlier rule', kind='manual',
+            proposal=answer.value, quote='File text', evidence=[dict(key='s1', quote='File text', revision=1)]))
+
+    def test_released_three_answers_and_three_suggestions(self):
+        self.pack('wf_01')
+        raw = {'rows': [{'name': 'Day', 'start': '08:00', 'end': '17:00', 'break': '60'}]}
+        shift_answer = self._released_record('wf_01', raw)
+        note = self._released_record('in_16', dict(words='Only after checking.'))
+        choice = self._released_record('in_07', dict(choice='no', words='Only for managers.'))
+        answers = shift_answer | note | choice
+        lines = self.plan.env['pb.cs.line'].browse([self._released_line(a).id for a in answers])
+        original = (note.value, choice.value)
+        self.env['ir.config_parameter'].sudo().set_param('pb_settings.live', 'yes')
+        self.migrate()
+        self.assertEqual(shift_answer.released_value, raw)
+        self.assertEqual(shift_answer.value, dict(rows=[shift('Day', '08:00', '17:00', 60)]))
+        self.assertEqual((note.value, choice.value), original)
+        self.assertTrue(all(a.state == 'answered' for a in answers))
+        for answer, words in [(shift_answer, ['Day', '08:00', '17:00', '60']),
+                              (note, ['Only after checking.']), (choice, ['No', 'Only for managers.'])]:
+            for word in words:
+                self.assertIn(word, answer._answer_text())
+        self.assertFalse(lines.filtered('dropped'))
+        self.assertEqual(lines.mapped('proposal'), answers.mapped('value'))
+        before = lines.read(['revision', 'proposal', 'evidence'])
+        self.migrate()
+        self.assertEqual(lines.read(['revision', 'proposal', 'evidence']), before)
+
+    def test_missing_app_retries_only_original_revisions(self):
+        self.pack('wf_01')
+        raw = {'rows': [{'name': 'Day', 'start': '08:00', 'end': '17:00', 'break': '60'}]}
+        answer = self._released_record('wf_01', raw)
+        line = self._released_line(answer)
+        with patch.object(Shifts, 'model', 'missing.app'):
+            self.migrate()
+            self.assertEqual((answer.state, answer.value), ('answered', raw))
+            self.assertEqual((line.proposal, line.revision, line.dropped), (raw, 1, False))
+        from ..models.released_upgrade import convert
+        convert(self.env)
+        self.assertEqual(answer.state, 'open')
+        self.assertEqual(line.proposal, answer.value)
+        self.assertEqual(line.proposal['rows'][0]['break_minutes'], 60)
+        self.assertFalse(line.dropped)
+
+    def test_released_tables_first_save_and_sparse_rows(self):
+        from ..released import labels
+        columns = labels()['en_US']['columns']
+        cases = {}
+        for key in ('pe_02', 'pe_10', 'pe_16', 'pe_24', 'at_07', 'wf_19', 'wf_21', 'wf_22'):
+            names = columns[key.upper().replace('_', '-')]
+            old = dict(rows=[{str(i): 'Old %s' % i for i in range(len(names))}, {'0': 'Sparse'}])
+            cases[key] = self._released_record(key, old), old, names
+        self.migrate()
+        for key, (answer, old, names) in cases.items():
+            self.assertEqual(answer.state, 'open', key)
+            self.assertTrue(answer.released_current)
+            for name in names:
+                self.assertIn(name, answer._answer_text())
+            self.service._save_answer(answer.question_id.id, answer.revision, 'save', {'rows': [{'0': 'New'}]})
+            self.assertFalse(answer.released_current)
+            self.assertEqual(answer.released_value, old)
+            self.assertIn('Sparse', answer._earlier_answer())
+            self.assertIn('New', answer._answer_text())
+
+    def test_old_shift_breaks_and_approval_cells_stay_readable(self):
+        shifts = self.pack('wf_01')
+        earlier = {'rows': [{'name': 'A', 'start': '08:00', 'end': '17:00', 'break': '45'},
+                            {'name': 'a', 'start': '09:00', 'end': '18:00', 'break': '60'}]}
+        self.assertEqual([row['break_minutes'] for row in shifts.read_answer(earlier)['rows']], ['45', '60'])
+        for key, row in [('ar_03', {'0': 'Acme', '1': 'Workshop', '2': 'HR lead', '3': 'Ana, Ben'}),
+                         ('ar_04', {'0': 'Ana', '1': 'Ben', '2': 'Finance', '3': '2027-05-05', '4': '2027-05-12'})]:
+            pack = self.pack(key)
+            with self.assertRaises(UserError):
+                pack.from_answer(dict(rows=[row]))
+            self.assertEqual(pack.read_answer(dict(rows=[row])), {})
+            for cell in row.values():
+                self.assertIn(cell, pack.previous_text(dict(rows=[row])))
+
+    def test_earlier_answer_survives_help_and_first_autosave(self):
+        self.pack('co_03')
+        raw = dict(rows=[{'0': 'Company', '1': '123', '2': 'admin@example.invalid', '3': 'example.invalid'}])
+        answer = self._released_record('co_03', raw)
+        self.migrate()
+        for operation in ['pack_words', 'pack_request']:
+            self.service._change_pack_answer(answer.question_id.id, answer.revision, operation, dict(words='Please check.'))
+            self.assertEqual(answer.value, raw)
+        self.service._change_pack_answer(answer.question_id.id, answer.revision, 'pack_edit_many',
+                                         dict(changes={'phone': '456'}))
+        self.assertEqual(answer.value, {'phone': '456'})
+        self.assertEqual(answer.released_value, raw)
+        self.assertIn('admin@example.invalid', answer._earlier_answer())
+
+    def test_settled_company_logo_brand_and_closing_day(self):
+        self.pack('co_01')
+        self.pack('py_03')
+        details = self._released_record('co_01', dict(rows=[{'0': 'Example company', '1': '123', '2': '456'}]))
+        logo = self._released_record('co_04', {})
+        brand = self._released_record('co_05', dict(rows=[{'0': 'Example', '1': 'Example HR', '2': '#112233'}]))
+        close = self._released_record('py_03', dict(rows=[{'0': '', '1': '3', '2': ''}]))
+        attachment = self.env['ir.attachment'].create(dict(name='Example logo', res_model=logo._name, res_id=logo.id))
+        self.env['pb.cs.answer.file'].create(dict(answer_id=logo.id, attachment_id=attachment.id,
+            name=attachment.name, added_by=self.env.uid))
+        for answer in (details, logo, brand, close):
+            self.env['pb.cs.requirement'].create(dict(answer_id=answer.id, revision=1,
+                decision='updated', reviewed=answer.value))
+        self.migrate()
+        rows = {row['id']: row for row in self.service.review_settings()['rows']}
+        self.assertIn('Example company', rows[details.id]['text'])
+        self.assertEqual(rows[logo.id]['text'], 'Example logo')
+        self.assertEqual(rows[brand.id]['kind'], 'updated')
+        view = self.plan._pack_client_view(close.question_id, close)
+        self.assertTrue(view['saved'] and view['confirmed'])
+        self.assertIn('Working days before pay day', str(view['lines']))
+        self.assertNotIn('late_inputs', close.value)
+
+    def test_retired_file_and_late_band(self):
+        self.pack('wf_07')
+        old = self._released_record('wf_15', {'rows': [{'0': 'Office', '1': 'Full blocks', '2': '30'}]})
+        line = self._released_line(old)
+        late = self._released_record('wf_07', {'rows': [{'from': '15', 'to': '', 'who': 'all', 'outcome': 'half_hour'}]})
+        suggested = self._released_line(late)
+        self.migrate()
+        self.assertTrue(line.dropped and line.released_history)
+        self.assertEqual(line.proposal, old.value)
+        self.assertIn('File text', str(self.service.review_settings()['later']))
+        self.assertIn('Full blocks', old._explanation())
+        self.assertFalse(suggested.dropped)
+        self.assertEqual(suggested.proposal, late.value)
+        self.assertIn(14, late.guided_input['auto_bands'].values())
+        self.assertIn('Added automatically', late._answer_text())
+        self.service._save_answer(late.question_id.id, late.revision, 'confirm')
+        self.assertIn('Added automatically', late._answer_text())
 
     def test_legacy_autosave_is_reopened_without_losing_the_answer(self):
         p = self.pack('wf_01')

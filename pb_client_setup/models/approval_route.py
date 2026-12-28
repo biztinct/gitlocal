@@ -395,13 +395,14 @@ class ApprovalRoute(Pack):
             _keys(row, ('kind', 'name', 'amount', 'currency'))
             kind = row.get('kind')
             if kind == 'amount':
-                if (len(steps) < 2 or 'limit' in result
+                if (row.get('name') not in ('', None) or len(steps) < 2 or 'limit' in result
                         or not row.get('currency')
                         or row['currency'] != money_unit(self.env, self.env.company, self.question.process_key)):
                     raise UserError(_('Check the answer and try again.'))
                 result['limit'] = dict(fact='amount', value=row.get('amount'), step=steps.pop())
                 continue
-            if 'limit' in result:
+            if ('limit' in result or any(row.get(k) not in ('', None) for k in ('amount', 'currency'))
+                    or (kind not in ('role', 'person') and row.get('name') not in ('', None))):
                 raise UserError(_('Check the answer and try again.'))
             step = dict(who=kind)
             if kind == 'person':

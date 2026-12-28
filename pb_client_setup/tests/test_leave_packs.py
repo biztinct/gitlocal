@@ -634,9 +634,9 @@ class TestLeavePacks(TransactionCase):
                 decision='accepted' if n == 14 else 'updated', reviewed=old.value,
                 fingerprint=self.service._fingerprint(old, old.value)))
         pack = self.question(4)._pack()
-        for old, real in [('day', 'day'), ('half', 'half_day'), ('hours', 'hour')]:
+        for old, label in [('day', 'Whole days'), ('half', 'Half days'), ('hours', 'Hours')]:
             value = dict(choice=old)
-            self.assertEqual(pack.preview(value), pack._options(self.company, 'units')[real])
+            self.assertEqual(pack.preview(value), label)
             with self.assertRaises(UserError):
                 pack.clean(value)
         answer = self.env['pb.cs.answer'].create(dict(plan_id=self.plan.id, question_id=pack.question.id,

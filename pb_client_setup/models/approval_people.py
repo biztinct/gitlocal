@@ -7,6 +7,7 @@ from odoo import _, fields
 from odoo.exceptions import UserError
 from odoo.tools.misc import format_date
 
+from ..released import numbered
 from .approval_page import short_name
 from .packs import Pack, _keys, _step, _text
 from .setting_adapters import Approval, approval_box, approval_name, approval_person, support_account
@@ -105,7 +106,19 @@ class ApprovalPeople(Pack):
         info['revision_key'] = sha256(json.dumps(state, sort_keys=True).encode()).hexdigest()
         return info
 
+    def read_answer(self, value):
+        return {} if numbered(value) else super().read_answer(value)
+
     def from_answer(self, value):
+        if numbered(value):
+            # Old cover rows reversed the two people and had no reason.
+            # An old holder's backup must never become a permanent group member.
+            if self.name == 'approval_cover' or any(
+                    not isinstance(row, dict) or ',' in str(row.get('3', '')) for row in value['rows']):
+                raise UserError(_('Check the answer and try again.'))
+        return self.from_sheet(value)
+
+    def from_sheet(self, value):
         # The workbook uses numbered columns and translated labels. Never
         # treat a blank or unknown label as permission to use a wider scope.
         if self.no_change(value):
@@ -116,7 +129,8 @@ class ApprovalPeople(Pack):
         options = self.choices(self.env.company)
         converted = []
         for row in rows:
-            _keys(row, {col['key'] for col in self.question._columns()})
+            _keys(row, ('0', '1', '2', '3') if self.name == 'approval_holders'
+                  else ('0', '1', '2', '3', '4', '5'))
             if any(not isinstance(v, str) for v in row.values()):
                 raise UserError(_('Check the answer and try again.'))
             converted.append(self._sheet_row({k: v.strip() for k, v in row.items()}, options))

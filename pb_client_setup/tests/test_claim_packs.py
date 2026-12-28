@@ -183,8 +183,9 @@ class TestClaimPacks(ClaimCase, TransactionCase):
             target_id=pack.question.id, proposal=value, evidence=evidence))
         self.env.flush_all()
         root = Path(__file__).parents[1] / 'migrations'
+        self.env['ir.config_parameter'].sudo().set_param('pb_client_setup.released_answers_10', False)
         # The loader runs every pre step before loading data, then post and end.
-        versions = ['19.0.11.0.0', '19.0.17.0.0', '19.0.17.1.5', '19.0.17.1.8', '19.0.17.1.9']
+        versions = ['19.0.11.0.0', '19.0.17.0.0', '19.0.17.1.5', '19.0.17.1.8', '19.0.17.1.9', '19.0.17.2.0']
         for stage in ('pre', 'post', 'end'):
             for version in versions:
                 path = root / version / (stage + '-migrate.py')
@@ -193,9 +194,9 @@ class TestClaimPacks(ClaimCase, TransactionCase):
                     self.assertEqual(unanswered.value, value)
                     self.assertEqual(settled.value, value)
                     self.assertEqual(line.proposal, value)
-                    if stage == 'post' and version == versions[0]:
-                        self.assertEqual(unanswered.state, 'open')
-                        self.assertEqual(line.dropped, not expected)
+                    if stage == 'post':
+                        self.assertEqual(unanswered.state, 'answered')
+                        self.assertFalse(line.dropped)
         self.assertEqual(unanswered.state, 'open')
         self.assertEqual(settled.state, 'answered')
         self.assertEqual(decision.decision, 'updated')

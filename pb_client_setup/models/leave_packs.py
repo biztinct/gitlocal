@@ -609,13 +609,6 @@ class LeaveUnit(LeaveKindPack):
                 notes.append(('', _('You cannot switch back to hours here while this leave builds up.')))
         return notes
 
-    def previous_text(self, value):
-        old = {'day': 'day', 'half': 'half_day', 'hours': 'hour'}
-        key = value.get('choice') if isinstance(value, dict) else None
-        if isinstance(key, str) and key in old:
-            return self._options(self.env.company, 'units').get(old[key], '')
-        return super().previous_text(value)
-
 
 class LeaveHR(LeaveKindPack):
     name = 'leave_hr_only'
@@ -629,14 +622,6 @@ class LeaveDocument(LeaveKindPack):
 
     def _columns(self, company):
         return dict(document=dict(type='yes_no', label=_('A document is needed')))
-
-    def previous_text(self, value):
-        # Old forms used three free-text columns. Keep all three readable
-        # without suggesting there are separate proof rules today.
-        if isinstance(value, dict) and value.get('rows'):
-            return '\n'.join(' · '.join(str(row[k]) for k in ('0', '1', '2') if row.get(k))
-                              for row in value['rows'])
-        return super().previous_text(value)
 
     def lines(self, payload, company):
         return super().lines(payload, company) + [('', _('This reminds the person. It does not stop the request.'))]
@@ -658,11 +643,6 @@ class LeavePastDates(LeaveKindPack):
     def _conditional_cells(self, info):
         return dict(backdate_alert=dict(key='backdate_ok', values=[False],
                                         reason=_('Allow past dates first.')))
-
-    def previous_text(self, value):
-        if isinstance(value, dict) and value.get('choice') in ('yes', 'no'):
-            return _yes(value['choice'] == 'yes')
-        return super().previous_text(value)
 
 
 class LeaveLimits(LeaveKindPack):

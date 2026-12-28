@@ -1,5 +1,6 @@
 """Old per-company answers never authorise a change to individual kinds."""
 from odoo import SUPERUSER_ID, api
+from odoo.addons.pb_client_setup.released import released_upgrade
 
 
 def migrate(cr, version):
@@ -8,6 +9,8 @@ def migrate(cr, version):
     env = api.Environment(cr, SUPERUSER_ID, {})
     questions = env['pb.cs.question'].with_context(active_test=False).search([
         ('bank_key', '=like', 'LV-%'), ('adapter_key', '=like', 'leave_%')])
+    if released_upgrade(version):
+        return  # The end step handles the released revision after all apps load.
     answers = env['pb.cs.answer'].search([
         ('question_id', 'in', questions.ids), ('state', '=', 'answered')])
     decisions = env['pb.cs.requirement'].search([

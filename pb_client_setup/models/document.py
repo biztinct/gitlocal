@@ -9,7 +9,7 @@ from odoo import api, fields, models
 from odoo.exceptions import AccessError, UserError
 from odoo.tools import format_date
 
-from .packs import Pack
+from .packs import Pack, _text
 from .setting_adapters import adapter_for
 
 
@@ -135,7 +135,7 @@ class Document(models.Model):
                 kind = 'set'
             own = q.bank_key == 'IN-16'
             value = answer.value or {}
-            quote = value.get('words') or answer._answer_text(rows=True)
+            quote = answer._answer_text(rows=True) if 'choice' in value else value.get('words') or answer._answer_text(rows=True)
             if answer.file_ids:
                 quote = '\n'.join(filter(None, [quote, ', '.join(answer.file_ids.mapped('name'))]))
             target = row['link']
@@ -146,7 +146,7 @@ class Document(models.Model):
                 if action:
                     url = '/bizapp/' + (action.sudo().path or 'action-%s' % action.id)
             note = self.env._('Draft in: %(place)s', place=label) if kind == 'draft' else self.env._('Setting: %(place)s', place=label)
-            if row.get('pack') == 'site_brand':
+            if row.get('pack') == 'site_brand' and row['kind'] == 'manual':
                 # The document has no way to carry the Branding step in a URL.
                 note = adapter.client_note() if person else row['detail']
                 url = ''
@@ -191,11 +191,16 @@ class Document(models.Model):
                 question=entry.from_question_id.id if entry.from_question_id in questions else 0, edited=entry.user_edited if entry.evidence else entry.revision > 1, entry=entry.id))
             if entry.evidence:
                 proof = plan._proof(entry, items, types)
-                rows[-1].update(proof=proof, origin=proof[0]['name'], proposal=bool(entry.target_id))
-                if entry.target_id:
-                    adapter = adapter_for(self.env, entry.target_id)
+                target = entry.target_id
+                adapter = adapter_for(self.env, target) if target and not target.retired_into else None
+                rows[-1].update(proof=proof, origin=proof[0]['name'], proposal=bool(adapter))
+                if adapter:
                     rows[-1]['note'] = self.env._('Draft in: %(place)s', place=adapter.label)
                     rows[-1]['preview'] = adapter.preview(entry.proposal)
+                    if isinstance(adapter, Pack) and adapter.name == 'late':
+                        added = adapter.added_bands(entry.released_proposal or {}, entry.proposal or {})
+                        if added:
+                            rows[-1]['preview'] = _text(adapter.lines(entry.proposal, plan.company_id, added=added))
             dates.append(entry.write_date)
         # The digest must agree for readers using different languages.
         token = hashlib.sha256(json.dumps([plan.id, plan.main_contact_id.id,

@@ -97,6 +97,9 @@ class Proposal(models.Model):
     private_contact_id = fields.Many2one("pb.cs.contact", ondelete="restrict")
     from_question_id = fields.Many2one("pb.cs.question", ondelete="restrict")
     proposal = fields.Json()
+    released_proposal = fields.Json(copy=False)
+    released_target_id = fields.Many2one('pb.cs.question', ondelete='restrict', copy=False)
+    released_history = fields.Boolean(copy=False)
     target_id = fields.Many2one('pb.cs.question', ondelete='restrict')
     guided_question_id = fields.Many2one('pb.cs.question', ondelete='restrict')
     guided_proposal = fields.Json()  # Valid partial inputs, for the guided form only.
@@ -712,6 +715,10 @@ class ReadService(models.Model):
         if not value or not adapter_for(self.env, q):
             raise UserError(self.env._('Check this requirement in the form.'))
         values = dict(value=value, answered_by=self.env.uid, revision=(answer.revision or 0) + 1, state='answered')
+        if pack:
+            added = pack.added_bands(entry.released_proposal or entry.proposal or {}, value)
+            if added:
+                values['guided_input'] = dict(auto_bands=added)
         if clarification_only:
             # Accepting one of several findings keeps the exact note as evidence
             # for the others. A subsequent human edit still invalidates the note.

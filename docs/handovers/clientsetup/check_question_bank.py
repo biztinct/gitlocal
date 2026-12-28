@@ -258,7 +258,9 @@ class QuestionBankCoverage(unittest.TestCase):
         from types import SimpleNamespace
 
         models = ROOT / "pb_client_setup/models"
-        namespace = {"UserError": ValueError, "_": lambda text: text,
+        import runpy
+        namespace = {"numbered": runpy.run_path(str(models.parent / "released.py"))["numbered"],
+                     "UserError": ValueError, "_": lambda text: text,
                      "_row_error": lambda index, field, error: ValueError(str(error))}
         for filename, classes in [
                 ("packs", {"Pack": []}),

@@ -6,6 +6,7 @@ from babel.numbers import format_decimal
 from odoo import _, fields
 from odoo.exceptions import UserError
 
+from ..released import numbered
 from .company_packs import LocalAnswer
 from .money import money_digits, parse_money
 from .packs import _integer, _keys, _step, _text
@@ -105,7 +106,7 @@ class ClaimChoice(ExpenseLink, LocalAnswer, CompanyValues):
             if self.field == 'paid_by' else {'yes': _('Yes'), 'no': _('No')})
 
     def previous_text(self, value):
-        if isinstance(value, dict) and self.later(self.env.company):
+        if isinstance(value, dict) and 'choice' not in value and self.later(self.env.company):
             choice = value.get(self.field, value.get('choice'))
             if isinstance(choice, str):
                 return value.get('words') or self._labels(self.env.company).get(choice, '')
@@ -407,6 +408,8 @@ class TripCostTypes(ExpenseRows):
         if not isinstance(value, dict) or self.read_answer(value):
             return ''
         rows = value.get('rows')
+        if numbered(value):
+            return super().previous_text(value)
         if not isinstance(rows, list):
             rows = [value]
         # Keep unfamiliar cells visible without exposing internal field names.

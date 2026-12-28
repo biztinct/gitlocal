@@ -1,5 +1,6 @@
 """Refresh help for claims and travel, preserving custom wording."""
 from odoo import SUPERUSER_ID, api
+from odoo.addons.pb_client_setup.released import released_upgrade
 from odoo.addons.pb_client_setup.question_wording import refresh_wording, stock_wording
 
 
@@ -24,6 +25,8 @@ def migrate(cr, version):
     # Old choices and numbered cells must be confirmed in the new controls.
     # Keep the original values and any settled decisions as history.
     from odoo.addons.pb_client_setup.question_wording import _current_company_answer
+    if released_upgrade(version):
+        return  # The end step handles the released revision after all apps load.
     answers = database['pb.cs.answer'].search([
         ('question_id.bank_key', 'in', ['EX-02', 'EX-03', 'EX-05', 'EX-07']), ('state', '=', 'answered')])
     decisions = database['pb.cs.requirement'].search([

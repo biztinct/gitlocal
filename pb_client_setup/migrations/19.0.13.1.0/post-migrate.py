@@ -1,11 +1,14 @@
 """Old numbered columns do not identify accounts or record a reason for cover."""
 from odoo import SUPERUSER_ID, api
+from odoo.addons.pb_client_setup.released import released_upgrade
 
 
 def migrate(cr, version):
     if not version:
         return
     env = api.Environment(cr, SUPERUSER_ID, {})
+    if released_upgrade(version):
+        return  # The end step handles the released revision after all apps load.
     answers = env['pb.cs.answer'].search([
         ('question_id.adapter_key', 'in', ['approval_holders', 'approval_cover']), ('state', '=', 'answered')])
     history = env['pb.cs.requirement'].search([

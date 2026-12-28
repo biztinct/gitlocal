@@ -1,11 +1,14 @@
 """Reconfirm the old group table as one dated page. Retired answers remain history."""
 from odoo import SUPERUSER_ID, api
+from odoo.addons.pb_client_setup.released import released_upgrade
 
 
 def migrate(cr, version):
     if not version:
         return
     env = api.Environment(cr, SUPERUSER_ID, {})
+    if released_upgrade(version):
+        return  # The end step handles the released revision after all apps load.
     answers = env['pb.cs.answer'].search([
         ('question_id.bank_key', '=', 'WF-13'), ('state', '=', 'answered')])
     history = env['pb.cs.requirement'].search([

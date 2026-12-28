@@ -1,6 +1,8 @@
 from odoo import models
 from odoo.exceptions import UserError
 
+from ..released import earlier_text
+
 
 # Stored values are stable. Labels come from the same translation system as the questions.
 CHOICES = {
@@ -153,57 +155,26 @@ class QuestionEditor(models.Model):
         pack = self._pack()
         if pack:
             return pack.preview(value)
-        return self._legacy_summary(value)
+        return self._current_summary(value)
 
     def _legacy_summary(self, value):
-        if self.bank_key == 'PY-05' and value.get('choice') == 'split':
-            return self.env._('More than one pay run')
+        return earlier_text(self.bank_key, value, self.env.lang)
+
+    def _current_summary(self, value):
+        if (self.retired_into or self.shape == 'path' or value.get('choice') == 'split'
+                or (value.get('choice') and value.get('words') and value['choice'] != 'advance')):
+            return self._legacy_summary(value)
         if self.shape == 'choice':
             choice = next((c['label'] for c in self._choices() if c['key'] == value.get('choice')), '')
             return value.get('words', '') if value.get('choice') == 'other' else choice
         if self.shape == 'words':
             return value.get('statement') or value.get('words', '')
+        columns = self._columns()
         rows = value.get('rows', [])
-        if self.shape == 'path':
-            steps = []
-            for row in rows:
-                kind = row.get('kind')
-                label = self.env._(dict(APPROVERS).get(kind, 'A role'))
-                if kind in ('role', 'person') and row.get('name'):
-                    label = row['name']
-                if kind == 'amount' and row.get('amount'):
-                    label = self.env._('Only above %(amount)s', amount=' '.join(
-                        part for part in (row['amount'], row.get('currency')) if part))
-                steps.append(label)
-            return ' → '.join(steps)
-        if self.editor == 'shifts':
-            lines = []
-            for row in rows[:3]:
-                name = row.get('name') or self.env._('Shift')
-                if row.get('start') and row.get('end'):
-                    name = self.env._('%(shift)s, %(start)s to %(end)s', shift=name,
-                                      start=row['start'], end=row['end'])
-                lines.append(name)
-        elif self.editor == 'late':
-            labels = dict(LATE, bonus='The attendance bonus is lost for that day')
-            lines = [self.env._(labels[r['outcome']]) for r in rows if r.get('outcome') in labels]
-        else:
-            # Earlier numbered answers may have more columns than the
-            # current prompt, or different meanings at the same position.
-            columns = self._columns()
-            keys = {col['key'] for col in columns}
-            if (self.bank_key in ('WF-03', 'WF-09', 'WF-11', 'WF-17', 'WF-26', 'NS-06', 'OP-13',
-                                   'PY-03', 'PY-19', 'CO-02', 'CO-03', 'CO-05', 'CO-09', 'PE-02',
-                                   'PE-03', 'PE-04', 'PE-10', 'PE-16', 'PE-24', 'NS-03',
-                                   'EX-01', 'EX-02', 'EX-04', 'EX-05', 'NS-09', 'NS-10')
-                    or any(k.isdecimal() and k not in keys for row in rows for k in row)):
-                return ' · '.join(', '.join(str(row[k]) for k in sorted(row, key=lambda k: (len(k), k))
-                                             if k.isdecimal() and row[k]) for row in rows)
-            lines = [', '.join(self.env._('%(label)s: %(value)s', label=col['label'], value=row[col['key']])
-                               for col in columns if row.get(col['key'])) for row in rows[:3]]
-        if len(rows) > 3:
-            lines.append(self.env._('%(count)s more lines', count=len(rows) - 3))
-        return ' · '.join(line for line in lines if line)
+        if any(set(row) - {col['key'] for col in columns} for row in rows):
+            return self._legacy_summary(value)
+        return ' · '.join(', '.join(self.env._('%(label)s: %(value)s', label=col['label'], value=row[col['key']])
+                                    for col in columns if row.get(col['key'])) for row in rows)
 
     def _next_detail(self, payload):
         """Ask about one missing input at a time, using the setting's actual fields."""

@@ -1,0 +1,68 @@
+"""Read answers from 19.0.10.0.1 without using today's editable headings."""
+import json
+from functools import lru_cache
+from pathlib import Path
+
+
+@lru_cache(maxsize=1)
+def labels():
+    # Frozen from data/{more_,}questions.xml, question_editor, answers.xml
+    # and the two translation catalogues on the released branch.
+    return json.loads(Path(__file__).with_name('released_labels.json').read_text(encoding='utf-8'))
+
+
+def numbered(value):
+    return isinstance(value, dict) and any(
+        isinstance(row, dict) and any(str(k).isdecimal() for k in row)
+        for row in value.get('rows') or [])
+
+
+def earlier_text(bank, value, lang):
+    if not isinstance(value, dict):
+        return ''
+    data = labels().get(lang, labels()['en_US'])
+    names = data['labels']
+    columns = data['columns'].get(bank, [])
+    options = {**data['choices']['default'], **data['choices'].get(bank, {})}
+    choice = value.get('choice') if isinstance(value.get('choice'), str) else ''
+    words = value.get('words')
+    if choice in options and words:
+        # The old form posted the hidden free-text box even after a switch.
+        words = f"{names['other']}: {words}"
+    parts = [names['other'] if choice == 'other' else options.get(choice, ''), words]
+    if value.get('statement') and value['statement'] != value.get('words'):
+        parts.append(value['statement'])
+    for row in value.get('rows') or []:
+        if not isinstance(row, dict):
+            continue
+        cells = []
+        if bank == 'WF-01':
+            fields = data['shifts']
+        elif bank == 'WF-07':
+            fields = {'who': '', 'from': names['from'], 'to': names['to'], 'outcome': ''}
+        elif 'kind' in row:
+            fields = dict(kind='', name=names['name'], amount=names['amount'], currency=names['currency'])
+        elif any(str(k).isdecimal() for k in row):
+            fields = {str(i): label for i, label in enumerate(columns)}
+        else:
+            continue  # Never print internal ids from a current, unfinished draft.
+        for key in [*fields, *sorted(row.keys() - fields.keys())]:
+            raw = row.get(key)
+            if type(raw) not in (str, int, float) or raw == '':
+                continue
+            if key in ('kind', 'outcome'):
+                raw = data[key].get(raw, '')
+            if key == 'who':
+                raw = names.get(raw, '')
+            if raw != '':
+                cells.append(f'{fields[key]}: {raw}' if fields.get(key) else str(raw))
+        if cells:
+            if bank == 'WF-07':
+                cells.insert(-1, names['minutes'])
+            parts.append(', '.join(cells))
+    return ' · '.join(filter(None, parts))
+
+
+def released_upgrade(version):
+    # All migration stages receive the version installed before this upgrade.
+    return bool(version and tuple(map(int, version.split('.')[:3])) < (19, 0, 11))

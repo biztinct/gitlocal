@@ -513,6 +513,10 @@ class Review(models.Model):
                 lines = pack.display_lines(lines)
             return _text(lines)
 
+        if pack.name == 'late' and (answer.guided_input or {}).get('auto_bands'):
+            added = pack.added_bands(payload, payload, answer.guided_input['auto_bands'])
+            if added:
+                info['after_lines'] = pack.lines(payload, company, added=added)
         row.update(value=payload, before=display(info['before_lines']), before_lines=info['before_lines'],
                    after_lines=info['after_lines'], summary=display(info['after_lines']), blocked=blocked,
                    undo_available=info.get('undo_available', before is not None), already=info['already'] and not saved)
@@ -579,8 +583,11 @@ class Review(models.Model):
             row['before'] = display(row['before_lines'])
             row['value'] = requirement.reviewed or payload
             if requirement.reviewed:
-                row['after_lines'] = (pack.lines(requirement.reviewed, company)
-                                      + pack.extra_lines(company, requirement.reviewed, snapshot))
+                added = pack.added_bands(requirement.reviewed, requirement.reviewed,
+                                         (answer.guided_input or {}).get('auto_bands'))
+                saved_lines = (pack.lines(requirement.reviewed, company, added=added) if added
+                               else pack.lines(requirement.reviewed, company))
+                row['after_lines'] = saved_lines + pack.extra_lines(company, requirement.reviewed, snapshot)
                 if isinstance(pack, TimeChecks):
                     # Use the prior snapshot for undo notes, even after the rates
                     # now match or the very first version has become active.
@@ -659,6 +666,10 @@ class Review(models.Model):
             submitted = []
             if kept_costs:
                 status, sentence = 'set', self.env._('No change')
+            elif requirement.decision == 'updated' and not payload and answer.file_ids:
+                sentence = ''  # The saved logo is the attachment itself.
+            elif answer.released_current and not requirement.reviewed and answer.released_value:
+                sentence = answer._earlier_answer()
             elif isinstance(adapter, SchemeCalendar) and requirement.decision == 'updated' and self.env.user.share:
                 # A client can see the scheme recorded on this scoped answer,
                 # without gaining payroll access or a settings link.
@@ -675,9 +686,14 @@ class Review(models.Model):
                     submitted = []
                 sentence = _text(submitted) or adapter.previous_text(answer.value or {}) or q.name
             elif isinstance(adapter, OptionalValues) and requirement.decision == 'updated' and requirement.reviewed:
-                sentence = _text(adapter.lines(requirement.reviewed, plan.company_id))
+                sentence = (_text(adapter.lines(requirement.reviewed, plan.company_id))
+                            or adapter.previous_text(requirement.reviewed))
             else:
                 sentence = adapter.preview(payload) if adapter else q._summary(payload)
+            if getattr(adapter, 'name', '') == 'late' and (answer.guided_input or {}).get('auto_bands'):
+                added = adapter.added_bands(payload, payload, answer.guided_input['auto_bands'])
+                if added:
+                    sentence = _text(adapter.lines(payload, plan.company_id, added=added))
             if answer.clarification and answer.clarification_revision == answer.revision:
                 sentence = '\n'.join(filter(None, [sentence, answer.clarification]))
                 if status == 'set' and not requirement.decision:
@@ -716,7 +732,7 @@ class Review(models.Model):
                               issue='', save_failed=False, confirmations=[], can_undo=False, already=False)
                 lines.append((review, answer, requirement, adapter))
                 continue
-            if isinstance(adapter, LocalAnswer):
+            if isinstance(adapter, LocalAnswer) and not answer.released_current:
                 review['short_summary'] = adapter.short_summary(payload, sentence)
             if isinstance(adapter, PayTable) and isinstance(payload.get('rows'), list):
                 count = len(payload['rows'])
@@ -771,10 +787,10 @@ class Review(models.Model):
         q = answer.question_id
         if answer.state == 'talk':
             return 'ask'
-        if isinstance(adapter, SiteBrand):
-            return 'manual'
         if requirement.decision in ('updated', 'rejected', 'pending'):
             return requirement.decision
+        if isinstance(adapter, SiteBrand):
+            return 'manual'
         if q.bank_key in ('CO-06', 'WF-28', 'PE-01', 'EX-04', 'PY-27'):
             return 'todo'
         if not adapter:
@@ -809,6 +825,18 @@ class Review(models.Model):
         # Reuse the read-only notices. History never enters the actionable
         # rows, their counters, the review token or a batch selection.
         items = []
+        sources = plan._document_types()
+        for line in plan.env['pb.cs.line'].search([
+                ('plan_id', '=', plan.id), '|', ('released_history', '=', True),
+                '&', ('target_id.retired_into', '!=', False), ('dropped', '=', False)]):
+            q = line.target_id
+            if (line.private_contact_id or q.hidden_from_client) and not self.env.user.has_group('base.group_system'):
+                continue
+            source = sources.get(line.source, self.env._('Files'))
+            proof = [ref.get('quote') for ref in line.evidence or []]
+            notes = [source, line.statement, line.quote, *proof, q._legacy_summary(line.proposal or {})]
+            items.append(dict(id=q.id, name=q.name, link=False,
+                              reason=' · '.join(dict.fromkeys(filter(None, notes)))))
         _saved, history = self._unavailable_approval_answers(plan)
         for answer in history:
             q = answer.question_id
