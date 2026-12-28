@@ -103,7 +103,7 @@ class PastExamples(models.Model):
     def _past_approval_value(self, raw, fact, spec):
         if fact in MONEY_FACTS:
             try:
-                return parse_money(self.env, raw, spec['digits'])
+                return parse_money(self.env, raw, spec['digits'], history=True)
             except UserError as exc:
                 raise PastAmountError(str(exc)) from None
         # Hours, percentages and counts do not use currency separators.

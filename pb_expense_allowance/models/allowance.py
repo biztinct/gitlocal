@@ -198,13 +198,13 @@ class PbExpenseAllowance(models.Model):
         currency = company.currency_id
         if row['currency'] != currency.name:
             raise ValidationError(_('Use %(currency)s for %(kind)s in %(year)s.',
-                                    currency=currency.name, kind=kind.name, year=row['year']))
+                                    currency=currency.name, kind=kind.with_env(self.env).name, year=row['year']))
         limits = self.with_context(active_test=False).search([
             ('company_id', '=', company.id), ('year', '=', row['year']),
             ('product_id', '=', kind.id), ('employee_id', '=', False)], order='active desc, id desc')
         if len(limits.filtered('active')) > 1 or (limits and limits[0].active and limits[0].currency_id != currency):
             raise ValidationError(_('Check %(kind)s for %(year)s in Yearly claim limits.',
-                                    kind=kind.name, year=row['year']))
+                                    kind=kind.with_env(self.env).name, year=row['year']))
         limit = limits.filtered(lambda item: item.currency_id == currency)[:1]
         return dict(id=limit.id or False, year=row['year'], kind=kind.id, name=kind.name,
                     currency=currency.name, amount=limit.amount if limit else 0,
@@ -218,12 +218,12 @@ class PbExpenseAllowance(models.Model):
         currency = company.currency_id
         if self._setup_state(row) != before:
             raise ValidationError(_('Check %(kind)s for %(year)s in Yearly claim limits.',
-                                    kind=row['name'], year=row['year']))
+                                    kind=self.env['product.product'].browse(row['kind']).name, year=row['year']))
         amount = row['amount']
         if (type(amount) not in (float, int) or not 0 <= amount < 10**12
                 or not math.isfinite(amount) or currency.round(amount) != amount):
             raise ValidationError(_('Check the amount in %(currency)s for %(kind)s in %(year)s.',
-                                    currency=currency.name, kind=row['name'], year=row['year']))
+                                    currency=currency.name, kind=self.env['product.product'].browse(row['kind']).name, year=row['year']))
         values = dict(amount=amount, currency_id=currency.id, active=active)
         if not before['id']:
             return self.create(dict(values, company_id=company.id, product_id=row['kind'],
@@ -239,7 +239,7 @@ class PbExpenseAllowance(models.Model):
             raise ValidationError(issue)
         if before['id'] and before['id'] != saved['id']:
             raise ValidationError(_('Check %(kind)s for %(year)s in Yearly claim limits.',
-                                    kind=saved['name'], year=saved['year']))
+                                    kind=self.env['product.product'].browse(saved['kind']).name, year=saved['year']))
         return self._setup_save(before if before['id'] else saved, saved, active=before['active'])
 
     @api.model

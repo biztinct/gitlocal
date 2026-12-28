@@ -13885,7 +13885,7 @@ msgstr ""
 #. odoo-python
 #: code:addons/pb_client_setup/models/setting_adapters.py:0
 msgid "Expenses › How claims are paid"
-msgstr "Chi phí › Cách hoàn chi phí"
+msgstr "Chi phí › Cách chi trả"
 
 #. module: pb_client_setup
 #. odoo-python
@@ -14393,7 +14393,7 @@ msgstr "Thanh toán"
 #: code:addons/pb_client_setup/models/review.py:0
 #: code:addons/pb_client_setup/models/cases.py:0
 msgid "How claims are paid"
-msgstr "Cách thanh toán chi phí"
+msgstr "Cách chi trả"
 
 #. module: pb_client_setup
 #. odoo-python
@@ -25838,7 +25838,7 @@ msgstr "Loại chi phí"
 #. odoo-python
 #: code:addons/pb_client_setup/models/review.py:0
 msgid "Yearly claim limits"
-msgstr "Hạn mức hoàn tiền hằng năm"
+msgstr "Hạn mức chi trả hằng năm"
 
 #. module: pb_client_setup
 #. odoo-python
@@ -25886,7 +25886,7 @@ msgstr "Chi phí › Cài đặt"
 #. odoo-python
 #: code:addons/pb_client_setup/models/review.py:0
 msgid "Expenses › Settings › Per-diem policies"
-msgstr "Chi phí › Cài đặt › Chính sách phụ cấp theo ngày"
+msgstr "Chi phí › Cài đặt › Chính sách công tác phí"
 
 #. module: pb_client_setup
 #. odoo-python
@@ -25964,8 +25964,8 @@ msgstr "Chúng tôi sẽ hỏi sau khi thiết lập công tác."
 #. module: pb_client_setup
 #. odoo-python
 #: code:addons/pb_client_setup/models/claim_packs.py:0
-msgid "Every company here uses this list. Only add new trip costs."
-msgstr "Mọi công ty ở đây dùng chung danh sách này. Chỉ thêm chi phí công tác mới."
+msgid "All companies share this list. Add a new cost or enter a switched-off cost’s name to use it again."
+msgstr "Mọi công ty đều dùng danh sách này. Thêm khoản mới hoặc nhập tên khoản đã tắt để dùng lại."
 
 #. module: pb_client_setup
 #. odoo-python
@@ -26133,7 +26133,7 @@ msgstr "Số người đã vượt hạn mức này, kể cả yêu cầu chờ 
 #. odoo-python
 #: code:addons/pb_client_setup/models/claim_packs.py:0
 msgid "Check %(kind)s for %(year)s in Yearly claim limits."
-msgstr "Kiểm tra %(kind)s năm %(year)s trong Hạn mức hoàn tiền hằng năm."
+msgstr "Kiểm tra %(kind)s năm %(year)s trong Hạn mức chi trả hằng năm."
 
 #. module: pb_client_setup
 #. odoo-python
@@ -26168,8 +26168,8 @@ msgstr "%(count)s chuyến công tác đang dùng “%(name)s”."
 #. module: pb_client_setup
 #. odoo-python
 #: code:addons/pb_client_setup/models/money.py:0
-msgid "Type 1000 or 1000.000."
-msgstr "Hãy nhập 1000 hoặc 1000.000."
+msgid "For three decimal places, type 12.3450. For thousands, type 12345."
+msgstr "Để nhập ba chữ số thập phân, hãy gõ 12,3450. Để nhập hàng nghìn, hãy gõ 12345."
 
 #. module: pb_client_setup
 #. odoo-python
@@ -26228,17 +26228,53 @@ msgstr "Số tiền này quá lớn."
 #. module: pb_client_setup
 #. odoo-python
 #: code:addons/pb_client_setup/models/claim_packs.py:0
-msgid "Staff cannot claim this in %(year)s."
-msgstr "Nhân viên không thể yêu cầu hoàn khoản này trong năm %(year)s."
+msgid "Staff without their own limit cannot claim this in %(year)s."
+msgstr "Nhân viên không có hạn mức riêng không thể yêu cầu hoàn khoản này trong năm %(year)s."
 
 #. module: pb_client_setup
 #. odoo-python
 #: code:addons/pb_client_setup/models/claim_packs.py:0
-msgid "Every claim for this in %(year)s goes over the limit. The approver decides."
-msgstr "Mọi yêu cầu hoàn khoản này trong năm %(year)s đều vượt hạn mức. Người duyệt sẽ quyết định."
+msgid "For staff without their own limit, every claim for this in %(year)s goes over the limit. The approver decides."
+msgstr "Với nhân viên không có hạn mức riêng, mọi yêu cầu hoàn khoản này trong năm %(year)s đều vượt hạn mức. Người duyệt sẽ quyết định."
 
 #. module: pb_client_setup
 #. odoo-python
 #: code:addons/pb_client_setup/models/claim_packs.py:0
 msgid "Open %(place)s"
 msgstr "Mở %(place)s"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/claim_packs.py:0
+msgid "1 person has their own limit."
+msgstr "1 người có hạn mức riêng."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/claim_packs.py:0
+msgid "%s people have their own limit."
+msgstr "%s người có hạn mức riêng."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/claim_packs.py:0
+msgid "Switch “%s” back on."
+msgstr "Bật lại “%s”."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/claim_packs.py:0
+msgid "Ask your Payobook team to update Expenses before you continue."
+msgstr "Nhờ đội ngũ Payobook cập nhật Chi phí trước khi tiếp tục."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/claim_packs.py:0
+msgid "Other companies also use this list. Ask your Payobook team."
+msgstr "Các công ty khác cũng dùng danh sách này. Hãy hỏi đội ngũ Payobook."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/review.py:0
+msgid "Check this note in settings."
+msgstr "Kiểm tra ghi chú này trong phần cài đặt."

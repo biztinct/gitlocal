@@ -8,6 +8,7 @@ get_trip_day_map integration helper, and the two virtual presence overlays
 """
 
 from datetime import date, datetime, time, timedelta
+from unittest.mock import patch
 
 from odoo.exceptions import AccessError, UserError, ValidationError
 from odoo.tests import TransactionCase, tagged
@@ -345,7 +346,12 @@ class TestBusinessTrip(TransactionCase):
         before = service._setup_state(row)
         with self.assertRaises(AccessError):
             service.with_user(self.random_user)._setup_save(row, before)
-        ident = service._setup_save(row, before)
+        with patch.object(type(service), '_setup_lock', wraps=service._setup_lock) as lock:
+            ident = service._setup_save(row, before)
+            lock.assert_called_once_with()
+        with self.assertRaises(ValidationError):
+            service._setup_save(dict(row, name=' EXAMPLE  Airport Train '), before)
+        self.assertEqual(service.search_count([('name', '=ilike', row['name'])]), 1)
         saved = service._setup_state(row)
         self.assertEqual(saved, dict(row, id=ident, names=service.browse(ident)._setup_names()))
         with self.assertRaises(ValidationError):

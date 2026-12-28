@@ -598,6 +598,17 @@ class TestRosterPacks(TimePackCase, TransactionCase):
                 raw['rows'][0]['amount'] = '500.000,00'
             self.assertEqual(budget.clean(raw)['rows'][0]['amount'], 500000)
 
+    def test_existing_budget_keeps_currency_precision(self):
+        budget = self.pack('op_13')
+        currency = self.env.ref('base.IDR')
+        currency.active = True
+        self.company.currency_id = currency
+        for amount in (1500000.5, 10**12):
+            raw = dict(rows=[dict(week_start='2027-01-04', amount=amount)])
+            self.assertEqual(budget.clean(raw)['rows'][0]['amount'], currency.round(amount))
+        with self.assertRaisesRegex(UserError, 'no cents'):
+            budget.clean(dict(rows=[dict(week_start='2027-01-04', amount='1500000.5')]))
+
     def test_schedule_headcount_and_budget_are_separate(self):
         studio = self.week()
         cover, budget = self.pack('wf_26'), self.pack('op_13')

@@ -339,3 +339,33 @@ msgstr "Email"
 #: code:addons/pb_settings/models/business_mail.py:0
 msgid "Check each email address. For example, name@example.com."
 msgstr "Periksa setiap alamat email. Contohnya, name@example.com."
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/settings_studio.js:0
+msgid "Expenses"
+msgstr "Pengeluaran"
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/workspace_settings.js:0
+msgid "Per-diem policies"
+msgstr "Kebijakan uang harian"
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/workspace_settings.js:0
+msgid "How claims are paid"
+msgstr "Cara pembayaran klaim"
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/workspace_settings.js:0
+msgid "Trip expense categories"
+msgstr "Kategori biaya perjalanan dinas"
+
+#. module: pb_settings
+#. odoo-javascript
+#: code:addons/pb_settings/static/src/js/workspace_settings.js:0
+msgid "Yearly claim limits"
+msgstr "Batas klaim tahunan"

@@ -259,6 +259,16 @@ class TestApprovalRoute(TransactionCase):
             value['limit']['value'] = '0'
             self.assertEqual(self.pack.clean(value)['limit']['value'], 0)
 
+    def test_wrong_currency_before_amount_format(self):
+        from ..models.setting_adapters import Approval
+        self.company.currency_id = self.env.ref('base.USD')
+        with self.assertRaisesRegex(UserError, 'company currency'):
+            Approval(self.pack.env, self.question)._steps(dict(rows=[
+                dict(kind='amount', currency='VND', amount='500.000')]))
+        with self.assertRaisesRegex(UserError, 'currency has changed'):
+            self.pack.clean(steps('manager', limit=dict(fact='amount', currency='VND',
+                                                         value='500.000', step=dict(who='manager2'))))
+
     def test_past_approval_uses_published_currency(self):
         self.company.currency_id = self.env.ref('base.VND')
         self.confirm(steps('manager', limit=dict(fact='amount', value=1000, step=dict(who='manager2'))))
@@ -266,15 +276,17 @@ class TestApprovalRoute(TransactionCase):
         saved = self.plan._check_inputs(self.question.area_id)[1]
         examples = self.plan._cases_approvals(saved, 0)
         self.assertNotEqual(examples[-1]['outcome'], examples[0]['outcome'])
-        for raw in ('500.000', '500 000', 500000.0):
+        for raw in ('500.000', '500 000', '500000.00', '500000,00', 500000.0, 500000.00000000006):
             result = self.plan._past_results('approvals', saved, [
                 ['Example', self.question.name, raw, examples[-1]['outcome']]])
             self.assertEqual(result['same'], 1)
             self.assertIn('500,000 VND', result['sample']['rule'])
             self.assertEqual(result['sample']['detail'], self.question.name + ' · ' + str(raw))
-        with self.assertRaises(UserError):
-            self.plan._past_results('approvals', saved, [
-                ['Example', self.question.name, '0.500', examples[-1]['outcome']]])
+        for unit, digits in [('VND', 0), ('IDR', 0), ('USD', 2)]:
+            spec = dict(unit=unit, digits=digits)
+            for raw in (500.25, '500.25', 10**13 + 0.5, '10000000000000.5', '0.500'):
+                self.assertEqual(self.plan._past_approval_value(raw, 'amount', spec), float(raw))
+        self.assertEqual(self.plan._past_approval_value(0.1 + 0.2, 'amount', spec), 0.3)
         with self.assertRaisesRegex(UserError, 'Type 1000'):
             self.plan._past_approval_value('500.000', 'net_total', dict(unit='SGD', digits=2))
 

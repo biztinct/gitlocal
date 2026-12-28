@@ -1701,8 +1701,8 @@ msgstr "Kiểm tra thứ tự và trạng thái sử dụng của “%s”."
 #. module: pb_business_trip
 #. odoo-python
 #: code:addons/pb_business_trip/models/pb_trip_policy.py:0
-msgid "Every company here uses this list. Only add new trip costs."
-msgstr "Mọi công ty ở đây dùng chung danh sách này. Chỉ thêm chi phí công tác mới."
+msgid "All companies share this list. Add a new cost or enter a switched-off cost’s name to use it again."
+msgstr "Mọi công ty đều dùng danh sách này. Thêm khoản mới hoặc nhập tên khoản đã tắt để dùng lại."
 
 #. module: pb_business_trip
 #. odoo-python

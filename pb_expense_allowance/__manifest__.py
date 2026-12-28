@@ -12,7 +12,7 @@ claim goes to its approvers marked "over the yearly limit" with the numbers.
 
 No limit set = no check: installing it changes nothing.
 """,
-    'version': '19.0.1.0.3',
+    'version': '19.0.1.0.4',
     'category': 'Human Resources/Expenses',
     'author': 'Payobook',
     'website': 'https://www.payobook.com',

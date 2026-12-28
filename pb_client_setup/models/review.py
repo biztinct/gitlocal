@@ -698,7 +698,7 @@ class Review(models.Model):
                       'todo': requirement.todo or 'new',
                       'suggestion': self._suggestion(q), 'fields': [], 'choices': []}
             if link.get('reason'):
-                review.update(detail=link['reason'], issue=link['reason'])
+                review.update(detail=link['reason'], blocked=link['reason'], read_only=True, issue='', save_failed=False)
             if isinstance(adapter, SiteBrand) and status == 'manual':
                 reason = adapter.save_access(self.env.company, payload)
                 if not link['action'] or not adapter.can_open(self.env.company):
@@ -735,7 +735,7 @@ class Review(models.Model):
                 review['needs_confirmation'] = True
             if status == 'pending':
                 review['request'] = requirement.request_ref
-            if not isinstance(adapter, Pack) and (status == 'draft' or requirement.problem):
+            if adapter and not isinstance(adapter, Pack) and (status == 'draft' or requirement.problem):
                 review['fields'] = self._edit_fields(q)
                 review['choices'] = q._choices() if q.shape == 'choice' else []
                 review['single'] = q.bank_key in ('CO-01', 'CO-02', 'CO-03', 'CO-05', 'WS-19', 'LE-12', 'LE-13')
@@ -995,6 +995,8 @@ class Review(models.Model):
                 raise AccessError(self.env._('Only a platform administrator can update settings.'))
             if row.get('read_only') and not returning:
                 raise UserError(row['blocked'])
+            if adapter is None and action in ('accept', 'reject'):
+                raise UserError(self.env._('Check this note in settings.'))
             matches = None
             if (action in ('rematch_people', 'undo') and row.get('pack') in ('week_people', 'late_groups')
                     and requirement.reviewed and requirement.revision == answer.revision):
@@ -1136,6 +1138,8 @@ class Review(models.Model):
     def _record_match(self, answer, requirement, pack, payload):
         # Check uses the same target IDs as a real save. No settings write,
         # fabricated source or undo snapshot for an existing rule.
+        if pack.name == 'trip_cost_types':
+            pack.service(self.env.company)._setup_lock()
         snapshot = {'already': True}
         if isinstance(pack, SchemeHistory):
             snapshot['schemes'] = pack.scheme_snapshot(self.env.company, payload)

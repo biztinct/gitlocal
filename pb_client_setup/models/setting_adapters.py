@@ -361,11 +361,12 @@ class Approval(SettingAdapter):
         steps = []
         for row in payload['rows']:
             if row['kind'] == 'amount':
+                unit = row.get('currency')
+                if not isinstance(unit, str) or unit.strip().upper() != self.env.company.currency_id.name:
+                    raise UserError(self.env._('Use the company currency for the amount.'))
                 amount = parse_money(self.env, row.get('amount'), money_digits(self.env.company.currency_id), positive=True)
                 if len(steps) < 2 or steps[-1].get('condition'):
                     raise UserError(self.env._('Add the extra approver before the amount. Keep the first approval for every request.'))
-                if row.get('currency', '').strip().upper() != self.env.company.currency_id.name:
-                    raise UserError(self.env._('Use the company currency for the amount.'))
                 steps[-1]['condition'] = {'fact': 'amount', 'op': 'gt', 'value': amount}
                 continue
             steps.append({'kind': 'approve', 'key': 's%d' % (len(steps) + 1),

@@ -568,14 +568,16 @@ class ScheduleBudget(ScheduleRows):
 
     def choices(self, company):
         return dict(departments=self._departments(company), currency=company.currency_id.name,
-                    decimals=money_digits(company.currency_id))
+                    decimals=money_digits(company.currency_id), stored_digits=company.currency_id.decimal_places)
 
     def _clean(self, row, options):
         _keys(row, (*self.dimensions, self.measure))
         monday = _day(row.get('week_start'), _('Week starting'))
         if monday.weekday():
             raise UserError(_('Week starting — choose a Monday.'))
-        amount = parse_money(self.env, row.get('amount'), options['decimals'])
+        raw = row.get('amount')
+        digits = options['stored_digits'] if type(raw) in (int, float) else options['decimals']
+        amount = parse_money(self.env, raw, digits)
         return dict(department_id=self._department(row.get('department_id', False), options['departments']),
                     week_start=str(monday), amount=amount)
 

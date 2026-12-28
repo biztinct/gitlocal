@@ -14103,7 +14103,7 @@ msgstr ""
 #. odoo-python
 #: code:addons/pb_client_setup/models/setting_adapters.py:0
 msgid "Expenses › How claims are paid"
-msgstr "Pengeluaran › Cara membayar klaim"
+msgstr "Pengeluaran › Cara pembayaran klaim"
 
 #. module: pb_client_setup
 #. odoo-python
@@ -26220,13 +26220,13 @@ msgstr "Pengaturan biaya"
 #. odoo-python
 #: code:addons/pb_client_setup/models/review.py:0
 msgid "Expenses › Settings"
-msgstr "Biaya › Pengaturan"
+msgstr "Pengeluaran › Pengaturan"
 
 #. module: pb_client_setup
 #. odoo-python
 #: code:addons/pb_client_setup/models/review.py:0
 msgid "Expenses › Settings › Per-diem policies"
-msgstr "Biaya › Pengaturan › Kebijakan uang harian"
+msgstr "Pengeluaran › Pengaturan › Kebijakan uang harian"
 
 #. module: pb_client_setup
 #. odoo-python
@@ -26245,19 +26245,19 @@ msgstr "Minta manajer biaya atau penggajian memeriksa jawaban ini."
 #. odoo-python
 #: code:addons/pb_client_setup/models/claim_packs.py:0
 msgid "Expenses › Settings › How claims are paid"
-msgstr "Biaya › Pengaturan › Cara pembayaran klaim"
+msgstr "Pengeluaran › Pengaturan › Cara pembayaran klaim"
 
 #. module: pb_client_setup
 #. odoo-python
 #: code:addons/pb_client_setup/models/claim_packs.py:0
 msgid "Expenses › Settings › Trip expense categories"
-msgstr "Biaya › Pengaturan › Kategori biaya perjalanan dinas"
+msgstr "Pengeluaran › Pengaturan › Kategori biaya perjalanan dinas"
 
 #. module: pb_client_setup
 #. odoo-python
 #: code:addons/pb_client_setup/models/claim_packs.py:0
 msgid "Expenses › Settings › Yearly claim limits"
-msgstr "Biaya › Pengaturan › Batas klaim tahunan"
+msgstr "Pengeluaran › Pengaturan › Batas klaim tahunan"
 
 #. module: pb_client_setup
 #. odoo-python
@@ -26304,8 +26304,8 @@ msgstr "Kami akan menanyakan ini setelah perjalanan dinas diatur."
 #. module: pb_client_setup
 #. odoo-python
 #: code:addons/pb_client_setup/models/claim_packs.py:0
-msgid "Every company here uses this list. Only add new trip costs."
-msgstr "Semua perusahaan di sini memakai daftar ini. Anda hanya dapat menambah biaya perjalanan baru."
+msgid "All companies share this list. Add a new cost or enter a switched-off cost’s name to use it again."
+msgstr "Semua perusahaan memakai daftar ini. Tambahkan biaya baru atau ketik nama biaya yang dinonaktifkan untuk memakainya lagi."
 
 #. module: pb_client_setup
 #. odoo-python
@@ -26508,8 +26508,8 @@ msgstr "%(count)s perjalanan sudah menggunakan “%(name)s”."
 #. module: pb_client_setup
 #. odoo-python
 #: code:addons/pb_client_setup/models/money.py:0
-msgid "Type 1000 or 1000.000."
-msgstr "Ketik 1000 atau 1000.000."
+msgid "For three decimal places, type 12.3450. For thousands, type 12345."
+msgstr "Untuk tiga angka desimal, ketik 12,3450. Untuk ribuan, ketik 12345."
 
 #. module: pb_client_setup
 #. odoo-python
@@ -26568,17 +26568,53 @@ msgstr "Jumlah ini terlalu besar."
 #. module: pb_client_setup
 #. odoo-python
 #: code:addons/pb_client_setup/models/claim_packs.py:0
-msgid "Staff cannot claim this in %(year)s."
-msgstr "Staf tidak dapat mengajukan klaim ini pada tahun %(year)s."
+msgid "Staff without their own limit cannot claim this in %(year)s."
+msgstr "Staf tanpa batas sendiri tidak dapat mengajukan klaim ini pada tahun %(year)s."
 
 #. module: pb_client_setup
 #. odoo-python
 #: code:addons/pb_client_setup/models/claim_packs.py:0
-msgid "Every claim for this in %(year)s goes over the limit. The approver decides."
-msgstr "Semua klaim untuk biaya ini pada tahun %(year)s melebihi batas. Pemberi persetujuan yang memutuskan."
+msgid "For staff without their own limit, every claim for this in %(year)s goes over the limit. The approver decides."
+msgstr "Untuk staf tanpa batas sendiri, setiap klaim ini pada tahun %(year)s melebihi batas. Pemberi persetujuan yang memutuskan."
 
 #. module: pb_client_setup
 #. odoo-python
 #: code:addons/pb_client_setup/models/claim_packs.py:0
 msgid "Open %(place)s"
 msgstr "Buka %(place)s"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/claim_packs.py:0
+msgid "1 person has their own limit."
+msgstr "1 orang memiliki batas sendiri."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/claim_packs.py:0
+msgid "%s people have their own limit."
+msgstr "%s orang memiliki batas sendiri."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/claim_packs.py:0
+msgid "Switch “%s” back on."
+msgstr "Aktifkan kembali “%s”."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/claim_packs.py:0
+msgid "Ask your Payobook team to update Expenses before you continue."
+msgstr "Minta tim Payobook memperbarui Pengeluaran sebelum melanjutkan."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/claim_packs.py:0
+msgid "Other companies also use this list. Ask your Payobook team."
+msgstr "Perusahaan lain juga memakai daftar ini. Hubungi tim Payobook Anda."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/review.py:0
+msgid "Check this note in settings."
+msgstr "Periksa catatan ini di pengaturan."

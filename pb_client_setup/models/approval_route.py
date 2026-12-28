@@ -360,11 +360,15 @@ class ApprovalRoute(Pack):
             raise UserError(options['currency_warning'])
         if not isinstance(fact, str) or fact not in options['facts']:
             raise UserError(_('Can you choose a limit this request can use, or leave it out?'))
-        # Only typed limits need separator and currency precision checks.
-        # Published routes can contain numeric limits from before those rules.
-        if fact in MONEY_FACTS and isinstance(value, str):
-            with approval_box(self.env, short_name(self.question), _('More than'), 'limit', route=self.question.id):
-                value = parse_money(self.env, value, options['facts'][fact]['digits'])
+        if fact in MONEY_FACTS:
+            unit = options['facts'][fact]['unit']
+            if limit.get('currency', unit) != unit:
+                raise UserError(_('The currency has changed. Check the limit again.'))
+            # Published routes can contain numeric limits from before the
+            # precision rules. Check separators only for typed limits.
+            if isinstance(value, str):
+                with approval_box(self.env, short_name(self.question), _('More than'), 'limit', route=self.question.id):
+                    value = parse_money(self.env, value, options['facts'][fact]['digits'])
         if (type(value) not in (int, float) or not 0 <= value < 10**15 or not isfinite(value)
                 or (options['facts'][fact]['type'] == 'int' and int(value) != value)):
             with approval_box(self.env, short_name(self.question), _('More than'), 'limit', route=self.question.id):
@@ -374,9 +378,6 @@ class ApprovalRoute(Pack):
         step = self._decider(limit.get('step'), options)
         checked = dict(fact=fact, value=value, step=step)
         if fact in MONEY_FACTS:
-            unit = options['facts'][fact]['unit']
-            if limit.get('currency', unit) != unit:
-                raise UserError(_('The currency has changed. Check the limit again.'))
             checked['currency'] = unit
         elif 'currency' in limit:
             raise UserError(_('Check the answer and try again.'))

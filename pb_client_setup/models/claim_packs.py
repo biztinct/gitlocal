@@ -1,4 +1,6 @@
 """Guided claims and travel. Only Confirm and Undo call the owning services."""
+import json
+
 from babel.numbers import format_decimal
 
 from odoo import _, fields
@@ -93,6 +95,32 @@ class ClaimChoice(ExpenseLink, LocalAnswer, CompanyValues):
             return value.get('words') or labels.get(value['choice'], '')
         return super().previous_text(value)
 
+    def read_answer(self, value):
+        if isinstance(value, dict) and 'choice' in value:
+            try:
+                return self.from_answer(value)
+            except UserError:
+                return {}
+        return super().read_answer(value)
+
+    def from_answer(self, value):
+        if isinstance(value, dict) and 'choice' in value:
+            _keys(value, ('choice', 'words'))
+            return self.sheet_choice(value['choice'])
+        return super().from_answer(value)
+
+    def client_match(self, company, decision):
+        answer = decision.answer_id
+        if (decision.decision == 'updated' and not decision.before and answer.plan_id.company_id == company
+                and answer.question_id == self.question and decision.revision == answer.revision
+                and isinstance(answer.value, dict) and 'choice' in answer.value):
+            # Earlier saves recorded no previous setting. Recheck the live
+            # value, but never manufacture an Undo snapshot.
+            value = self.read_answer(decision.reviewed or answer.value)
+            current = self.available_current(company, value)
+            return current, bool(value and current == value)
+        return super().client_match(company, decision)
+
     def sheet_choices(self):
         return [dict(key=key, label=label, usual=False)
                 for key, label in self.choices(self.env.company).items()]
@@ -179,6 +207,16 @@ class ClaimPayment(ClaimChoice):
 
 class ExpenseRows(ExpenseLink, PeopleTable):
     """Use the shared table validator, but keep the owning service's row snapshots."""
+    def _ready(self):
+        methods = ('_setup_state', '_setup_save', '_setup_undo') + self.required_methods
+        return self.model in self.env and all(callable(getattr(self.env[self.model], method, None))
+                                              for method in methods)
+
+    def _update_needed(self):
+        if self.model in self.env and not self._ready():
+            return _later(_('Ask your Payobook team to update Expenses before you continue.'))
+        return False
+
     def preview(self, payload):
         # A saved addition now has the same name as an existing cost. Describe
         # its stored values without treating it as a second request to add it.
@@ -194,7 +232,7 @@ class ExpenseRows(ExpenseLink, PeopleTable):
     def _page_names(self, company, payload, key):
         # Translate only unchanged choices. Never replace a proposed rename
         # or rewrite an old answer with today's name.
-        if not self.env.lang or self.env.lang == 'en_US' or self.model not in self.env:
+        if not self.env.lang or self.env.lang == 'en_US' or not self._ready():
             return {}
         service = self.service(company).sudo()
         records = (service._setup_kinds() if key == 'kind'
@@ -208,7 +246,7 @@ class ExpenseRows(ExpenseLink, PeopleTable):
         return self.service(company).sudo()._setup_state(row)
 
     def current(self, company, payload=None):
-        if not payload or self.model not in self.env:
+        if not payload or not self._ready():
             return None
         return dict(rows=[self._visible(row, state) for row, state in
                           zip(payload['rows'], self.hidden(company, payload))])
@@ -219,6 +257,8 @@ class ExpenseRows(ExpenseLink, PeopleTable):
         return self.equal(current, reviewed)
 
     def client_match(self, company, decision):
+        if not self._ready():
+            return None, False
         current, same = super().client_match(company, decision)
         if same and not self.same_target(company, decision.reviewed, decision.records):
             return current, False
@@ -268,6 +308,8 @@ class TripCostTypes(ExpenseRows):
     model = 'pb.trip.expense.category'
     ref = 'pb_business_trip.action_pb_trip_expense_category'
     columns = ('name', 'id', 'sequence', 'active')
+    required_methods = ('_setup_shared', '_setup_languages', '_setup_matches', '_setup_lock',
+                        '_setup_usage', '_setup_change_issue')
 
     def _save_reviewed(self, value, snapshot):
         if snapshot is not None:
@@ -297,7 +339,7 @@ class TripCostTypes(ExpenseRows):
     def later(self, company):
         if self.model not in self.env:
             return _later(_('We will ask this after business trips are set up.'))
-        return False
+        return self._update_needed()
 
     def choices(self, company):
         if self.later(company):
@@ -308,7 +350,7 @@ class TripCostTypes(ExpenseRows):
         return dict(shared=service._setup_shared(), sources=sources, items=[
             dict(id=item.id, name=item.name, sequence=item.sequence, active=item.active)
             for item in items], titles=[_('Trip cost'), _('Order'), _('In use')],
-            shared_note=_('Every company here uses this list. Only add new trip costs.'),
+            shared_note=_('All companies share this list. Add a new cost or enter a switched-off cost’s name to use it again.'),
             add=_('Add a trip cost'), choose=_('Change a trip cost'), on=_('In use'), off=_('Switched off'))
 
     def _clean(self, raw, options, result):
@@ -317,17 +359,32 @@ class TripCostTypes(ExpenseRows):
         existing = next((item for item in options['items'] if item['id'] == ident), None)
         if existing:
             source = options['sources'][ident]
-            if name == existing['name'] and options['shared']:
+            if name == existing['name']:
                 name = source
             existing = dict(existing, name=source)
         if ident and not existing:
             self._refuse('name', _('Check the trip cost named “%s” again.', name))
+        match = None
+        if not ident:
+            key = _normal(name)
+            matches = [item for item in options['items'] if key in (
+                _normal(item['name']), _normal(options['sources'][item['id']]))]
+            if len(matches) > 1:
+                self._refuse('name', _('The trip cost name “%s” is already in use.', name))
+            if matches:
+                match = matches[0]
+                source = options['sources'][match['id']]
+                if match['active'] and name not in (source, match['name']):
+                    self._refuse('name', _('The trip cost name “%s” is already in use.', name))
+                # Retain the submitted zero id so the answer still compares
+                # equal after Confirm. The snapshot records the real id.
+                name = source
         if any(_normal(row['name']) == _normal(name) or (ident and row['id'] == ident) for row in result):
             self._refuse('name', _('The trip cost name “%s” is already in use.', name))
         try:
             sequence = raw.get('sequence')
             if sequence in (None, ''):
-                sequence = existing['sequence'] if existing else 10
+                sequence = (existing or match or {}).get('sequence', 10)
             order = _integer(sequence, _('Enter a whole number for the order.'), 0)
         except UserError as exc:
             self._refuse('sequence', str(exc))
@@ -337,12 +394,8 @@ class TripCostTypes(ExpenseRows):
         row = dict(id=ident, name=name, sequence=order, active=active)
         if existing and options['shared'] and row != existing:
             self._refuse('name', options['shared_note'])
-        if not ident:
-            match = next((item for item in options['items'] if _normal(item['name']) == _normal(name)), None)
-            if match:
-                record = self.env[self.model].browse(match['id'])
-                if match['active'] or match['name'] != name or not self._can_reuse(self.env.company, record):
-                    self._refuse('name', _('The trip cost name “%s” is already in use.', name))
+        if match and match['active'] and order != match['sequence']:
+            self._refuse('name', _('The trip cost name “%s” is already in use.', match['name']))
         return row
 
     def clean(self, payload):
@@ -360,21 +413,48 @@ class TripCostTypes(ExpenseRows):
             result['undo_available'] = False
         return result
 
+    def _used_elsewhere(self, company, now):
+        # Only ask whether another current answer refers to this cost. New
+        # additions carry a name until the next edit assigns a list id.
+        self.env['pb.cs.answer'].sudo().flush_model(['plan_id', 'question_id', 'active', 'state', 'value', 'revision'])
+        self.env['pb.cs.answer.edit'].sudo().flush_model(['answer_id', 'base_revision', 'value'])
+        self.env['pb.cs.plan'].sudo().flush_model(['company_id'])
+        self.env['pb.cs.requirement'].sudo().flush_model(['answer_id', 'revision', 'decision', 'records'])
+        by_id = json.dumps({'rows': [{'id': now['id']}]})
+        by_name = json.dumps({'rows': [{'name': now['name']}]})
+        self.env.cr.execute("""
+            SELECT EXISTS (
+                SELECT 1 FROM pb_cs_answer a
+                JOIN pb_cs_plan p ON p.id = a.plan_id
+                LEFT JOIN pb_cs_answer_edit e ON e.answer_id = a.id AND e.base_revision = a.revision
+                LEFT JOIN pb_cs_requirement r ON r.answer_id = a.id AND r.revision = a.revision
+                WHERE a.active AND a.state <> 'skipped' AND a.question_id = %s AND p.company_id <> %s
+                  AND (a.value @> %s::jsonb OR a.value @> %s::jsonb
+                       OR e.value @> %s::jsonb OR e.value @> %s::jsonb
+                       OR (r.decision = 'updated' AND r.records @> %s::jsonb))
+            )
+        """, (self.question.id, company.id, by_id, by_name, by_id, by_name, json.dumps([now['id']])))
+        return self.env.cr.fetchone()[0]
+
     def undo_issue(self, company, snapshot):
-        if not snapshot.get('saved_hidden') or self.model not in self.env:
+        if not snapshot.get('saved_hidden') or not self._ready():
             return False
         service = self.service(company)
         pairs = list(zip(snapshot['hidden'], snapshot['saved_hidden']))
         shared = service._setup_shared()
+        names = self._page_names(company, dict(rows=snapshot['saved_hidden']), 'id')
         for old, now in pairs:
             switching_off = not old['active'] and now['active']
+            if switching_off and shared and self._used_elsewhere(company, now):
+                return _('Other companies also use this list. Ask your Payobook team.')
             if switching_off or old['name'] != now['name']:
-                issue = service._setup_change_issue(now['id'], now['name'], switching_off=switching_off)
+                name = names.get(now['id'], now['name'])
+                issue = service._setup_change_issue(now['id'], name, switching_off=switching_off)
                 if issue:
                     return issue
             if shared and old['id'] and old != now and (
-                    old['active'] or old['name'] != now['name'] or old['sequence'] != now['sequence']):
-                return _('Every company here uses this list. Only add new trip costs.')
+                    old['active'] or old['name'] != now['name']):
+                return _('All companies share this list. Add a new cost or enter a switched-off cost’s name to use it again.')
         if (not any(old['active'] for old, now in pairs)
                 and not service.search_count([('id', 'not in', [now['id'] for old, now in pairs])], limit=1)):
             return _('Keep at least one trip cost switched on.')
@@ -390,10 +470,13 @@ class TripCostTypes(ExpenseRows):
         if reason or undo:
             return reason
         service = self.service(company)
-        for row, old in zip(payload['rows'], self.hidden(company, payload)):
+        previous = self.hidden(company, payload)
+        names = self._page_names(company, dict(rows=previous), 'id')
+        for row, old in zip(payload['rows'], previous):
             switching_off = old['active'] and not row['active']
             if old['id'] and (switching_off or old['name'] != row['name']):
-                issue = service._setup_change_issue(old['id'], old['name'], switching_off=switching_off)
+                name = names.get(old['id'], old['name'])
+                issue = service._setup_change_issue(old['id'], name, switching_off=switching_off)
                 if issue:
                     return issue
         return False
@@ -416,15 +499,20 @@ class TripCostTypes(ExpenseRows):
         ticks = []
         if service._setup_shared():
             ticks.append(dict(code='shared', message=_('Every company here uses this list.')))
+        pairs = list(pairs)
+        names = self._page_names(company, dict(rows=[old for old, new in pairs]), 'id')
         for old, new in pairs:
+            name = names.get(old['id'], old['name'])
+            if old['id'] and not old['active'] and new['active']:
+                ticks.append(dict(code='restore-%s' % old['id'], message=_('Switch “%s” back on.', name)))
             if not old['id'] or (old['name'] == new['name'] and not (old['active'] and not new['active'])):
                 continue
             count, _drafts, issue = service._setup_usage(old['id'])
             if issue:
                 raise UserError(issue)
             if count:
-                message = (_('1 trip already uses “%s”.', old['name']) if count == 1 else
-                           _('%(count)s trips already use “%(name)s”.', name=old['name'], count=count))
+                message = (_('1 trip already uses “%s”.', name) if count == 1 else
+                           _('%(count)s trips already use “%(name)s”.', name=name, count=count))
                 ticks.append(dict(code='trips-%s-%s' % (old['id'], count), message=message))
         return ticks
 
@@ -435,6 +523,10 @@ class TripCostTypes(ExpenseRows):
         return self._usage_ticks(company, zip(snapshot['saved_hidden'], snapshot['hidden']))
 
     def restore_snapshot(self, company, saved, records, snapshot):
+        self.service(company)._setup_lock()
+        issue = self.undo_issue(company, snapshot)
+        if issue:
+            raise UserError(issue)
         super().restore_snapshot(company, saved, records, snapshot)
         return [now['id'] for old, now in zip(snapshot['hidden'], snapshot['saved_hidden'])
                 if not old['active'] and now['active']]
@@ -445,12 +537,16 @@ class ClaimYearLimits(ExpenseRows):
     model = 'pb.expense.allowance'
     ref = 'pb_expense_allowance.action_pb_expense_allowance'
     columns = ('kind', 'name', 'year', 'currency', 'amount')
+    required_methods = ('_setup_kinds', '_setup_claims', '_setup_undo_issue', '_setup_over_count')
 
     @property
     def label(self):
         return _('Expenses › Settings › Yearly claim limits')
 
     def later(self, company):
+        update = self._update_needed()
+        if update:
+            return update
         if self.model not in self.env or not self.service(company).sudo()._setup_kinds():
             return _later(_('We will ask this after you have kinds of expense to choose from.'))
         return False
@@ -462,11 +558,11 @@ class ClaimYearLimits(ExpenseRows):
         # An active zero leaves nothing to spend. The separate company
         # setting decides whether a claim above that limit can still be sent.
         if company.pb_expense_allow_over:
-            return _('Every claim for this in %(year)s goes over the limit. The approver decides.')
-        return _('Staff cannot claim this in %(year)s.')
+            return _('For staff without their own limit, every claim for this in %(year)s goes over the limit. The approver decides.')
+        return _('Staff without their own limit cannot claim this in %(year)s.')
 
     def choices(self, company):
-        if self.model not in self.env:
+        if not self._ready():
             return {}
         service = self.service(company).sudo()
         today = fields.Date.context_today(self.question)
@@ -475,14 +571,20 @@ class ClaimYearLimits(ExpenseRows):
         kinds = {kind.id: kind.name for kind in products}
         sources = {kind.id: kind.name for kind in products.with_context(lang='en_US')}
         limits = []
+        counts = {}
         for limit in service.search([('company_id', '=', company.id), ('product_id', 'in', list(kinds))]):
-            personal = bool(limit.employee_id)
-            limits.append(dict(year=limit.year, kind=limit.product_id.id, personal=personal,
-                               fixed=personal or limit.currency_id != currency,
-                               money=self._money(limit.amount, limit.currency_id.name)))
+            if limit.employee_id:
+                key = (limit.year, limit.product_id.id)
+                counts[key] = counts.get(key, 0) + 1
+                continue
+            limits.append(dict(year=limit.year, kind=limit.product_id.id, personal=False,
+                               fixed=limit.currency_id != currency, money=self._money(limit.amount, limit.currency_id.name)))
+        for (year, kind), count in counts.items():
+            label = _('1 person has their own limit.') if count == 1 else _('%s people have their own limit.', count)
+            limits.append(dict(year=year, kind=kind, personal=True, fixed=True, label=label))
         return dict(kinds=kinds, sources=sources, currency=currency.name, digits=money_digits(currency), limits=limits,
                     year=today.year + int(today.month >= 11), titles=[_('Kind of expense'), _('Year'), _('Yearly limit')],
-                    add=_('Add a limit'), personal=_('Individual limit'), fixed=_('Another currency'),
+                    add=_('Add a limit'), fixed=_('Another currency'),
                     current=_('Current limits'), everyone=_('Everyone'), zero=self._zero_note(company),
                     reenter=_('Enter a new amount in %s', currency.name))
 
@@ -499,12 +601,14 @@ class ClaimYearLimits(ExpenseRows):
             self._refuse('year', _('Use one year and list each kind of expense once.'))
         currency = options['currency']
         if raw.get('currency') != currency:
-            self._refuse('amount', _('Use %(currency)s for %(kind)s in %(year)s.', currency=currency, kind=name, year=year))
+            self._refuse('amount', _('Use %(currency)s for %(kind)s in %(year)s.', currency=currency, kind=options['kinds'][kind], year=year))
         if any(item['kind'] == kind and item['year'] == year and item['fixed'] and not item['personal']
                for item in options['limits']):
-            self._refuse('kind', _('Check %(kind)s for %(year)s in Yearly claim limits.', kind=name, year=year))
+            self._refuse('kind', _('Check %(kind)s for %(year)s in Yearly claim limits.', kind=options['kinds'][kind], year=year))
         try:
             amount = parse_money(self.env, raw.get('amount'), options['digits'])
+            if amount >= 10**12:
+                raise UserError(_('This amount is too large.'))
         except UserError as error:
             self._refuse('amount', '%s · %s · %s — %s' % (options['kinds'][kind], year, currency, error))
         return dict(kind=kind, name=name, year=year, currency=currency, amount=amount)
@@ -532,14 +636,15 @@ class ClaimYearLimits(ExpenseRows):
         return super()._save_reviewed(value, snapshot)
 
     def undo_issue(self, company, snapshot):
-        if self.model not in self.env:
+        if not self._ready():
             return False
         service = self.service(company)
+        names = self._page_names(company, dict(rows=snapshot.get('saved_hidden', [])), 'kind')
         for old, now in zip(snapshot.get('hidden', []), snapshot.get('saved_hidden', [])):
             if old != now:
                 issue = service._setup_undo_issue(now, snapshot.get('claims', {}).get(str(now['kind'])))
                 if issue:
-                    return '%s · %s — %s' % (now['name'], now['year'], issue)
+                    return '%s · %s — %s' % (names.get(now['kind'], now['name']), now['year'], issue)
         return False
 
     def _restore_row(self, service, old, now, snapshot):
@@ -547,10 +652,11 @@ class ClaimYearLimits(ExpenseRows):
 
     def _ticks(self, company, rows):
         ticks = [dict(code='limits', message=_('Staff see this limit at once.'))]
+        names = self._page_names(company, dict(rows=rows), 'kind')
         for index, row in enumerate(rows):
             if row['amount'] is None:
                 continue
-            title = '%s · %s · %s' % (row['name'], row['year'], self._money(row['amount'], row['currency']))
+            title = '%s · %s · %s' % (names.get(row['kind'], row['name']), row['year'], self._money(row['amount'], row['currency']))
             if not row['amount']:
                 note = self._zero_note(company) % {'year': row['year']}
                 ticks.append(dict(code='zero%s' % index, message=title + ' · ' + note))

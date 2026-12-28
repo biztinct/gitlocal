@@ -185,8 +185,8 @@ msgstr "Periksa urutan dan status penggunaan “%s”."
 #. module: pb_business_trip
 #. odoo-python
 #: code:addons/pb_business_trip/models/pb_trip_policy.py:0
-msgid "Every company here uses this list. Only add new trip costs."
-msgstr "Semua perusahaan di sini memakai daftar ini. Anda hanya dapat menambah biaya perjalanan baru."
+msgid "All companies share this list. Add a new cost or enter a switched-off cost’s name to use it again."
+msgstr "Semua perusahaan memakai daftar ini. Tambahkan biaya baru atau ketik nama biaya yang dinonaktifkan untuk memakainya lagi."
 
 #. module: pb_business_trip
 #. odoo-python

@@ -213,8 +213,15 @@ class PbTripExpenseCategory(models.Model):
                     active=bool(item and item.active), sequence=item.sequence if item else 10)
 
     @api.model
-    def _setup_save(self, row, before, *, undo=False, languages=None):
+    def _setup_lock(self):
         self.check_access('write')
+        # One row for the whole list, even when empty. A concurrent writer
+        # must retry with a fresh snapshot before checking names again.
+        self.env.cr.execute("UPDATE ir_model SET id = id WHERE model = %s", (self._name,))
+
+    @api.model
+    def _setup_save(self, row, before, *, undo=False, languages=None):
+        self._setup_lock()
         scope = self._setup_languages(languages)
         current = self._setup_state(row)
         if not self._setup_matches(current, before, scope):
@@ -233,11 +240,11 @@ class PbTripExpenseCategory(models.Model):
             raise ValidationError(_('The trip cost name “%s” is already in use.', row['name']))
         switching_off = changes.get('active') is False
         if 'name' in changes or switching_off:
-            issue = self._setup_change_issue(item.id, before['name'], switching_off=switching_off)
+            issue = self._setup_change_issue(item.id, item.with_env(self.env).name, switching_off=switching_off)
             if issue:
                 raise ValidationError(issue)
         if changes and self._setup_shared() and not undo and row['id']:
-            raise ValidationError(_('Every company here uses this list. Only add new trip costs.'))
+            raise ValidationError(_('All companies share this list. Add a new cost or enter a switched-off cost’s name to use it again.'))
         if not row['id'] and not undo and before['active']:
             raise ValidationError(_('The trip cost name “%s” is already in use.', row['name']))
         if switching_off and not self.search_count([
@@ -265,7 +272,7 @@ class PbTripExpenseCategory(models.Model):
         # A type may already be on a trip. Never delete it.
         values = before if before['id'] else dict(saved, active=False)
         if before['id'] and self._setup_shared() and before != saved and (
-                before['active'] or before['name'] != saved['name'] or before['sequence'] != saved['sequence']):
-            raise ValidationError(_('Every company here uses this list. Only add new trip costs.'))
+                before['active'] or before['name'] != saved['name']):
+            raise ValidationError(_('All companies share this list. Add a new cost or enter a switched-off cost’s name to use it again.'))
         return self._setup_save(dict(values, id=saved['id']), saved, undo=True,
                                 languages=languages if languages is not None else saved['names'])

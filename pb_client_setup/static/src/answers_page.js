@@ -31,9 +31,12 @@ export function moneyPreview(raw, spec, messages, language, positive = false) {
         if (spec.currency === true) {
             return raw >= 1e15 ? error(messages.large) : display(raw, {maximumSignificantDigits: 17});
         }
-        if (raw >= 10 ** rules.maxDigits) return error(messages.large);
-        if (/e/i.test(String(raw)) || (String(raw).split(".")[1] || "").length > digits) return precisionError();
-        return display(raw);
+        const places = spec.stored_digits ?? digits;
+        const rounded = Number(new Intl.NumberFormat("en-US", {
+            useGrouping: false, maximumFractionDigits: places,
+        }).format(raw));
+        if (spec.claim && rounded >= 10 ** rules.maxDigits) return error(messages.large);
+        return display(rounded, {maximumFractionDigits: places});
     }
     if (raw == null) return error(messages.empty);
     if (typeof raw !== "string") return error(invalid);
@@ -48,7 +51,9 @@ export function moneyPreview(raw, spec, messages, language, positive = false) {
         const match = matches(pattern);
         if (!match) continue;
         const whole = match[1].replace(/[^0-9]/g, "");
-        const fraction = match[2] || "";
+        let fraction = match[2] || "";
+        if (!digits && /^0*$/.test(fraction)) fraction = "";
+        if (digits === 3 && fraction.length === 4 && fraction.endsWith("0")) fraction = fraction.slice(0, -1);
         if (whole.length > rules.maxDigits) return error(messages.large);
         if (fraction.length > digits) return precisionError();
         return display(Number(whole + "." + fraction));
@@ -396,8 +401,8 @@ export function timeControl(target, step, initial, labels, markControl) {
             const existing = section(target, limits ? c.current : labels.currentSettings, fixed.length > 4);
             const list = element("ul", undefined, "cs-time-amount");
             for (const item of fixed) {
-                const text = limits ? [c.kinds[item.kind], item.year, item.money,
-                    item.personal ? c.personal : c.everyone, item.fixed && !item.personal ? c.fixed : ""]
+                const text = limits ? (item.personal ? [c.kinds[item.kind], item.year, item.label]
+                    : [c.kinds[item.kind], item.year, item.money, c.everyone, item.fixed ? c.fixed : ""])
                     : [item.name, item.sequence, item.active ? c.on : c.off];
                 list.append(element("li", text.filter(value => value !== "").join(" · ")));
             }
@@ -427,7 +432,7 @@ export function timeControl(target, step, initial, labels, markControl) {
                         amount.disabled = Boolean(blocked);
                         if (blocked) hint.textContent = c.fixed;
                         else {
-                            const value = showMoney(amount, hint, {unit: c.currency, digits: c.digits}, labels.money, row.amount);
+                            const value = showMoney(amount, hint, {unit: c.currency, digits: c.digits, claim: true}, labels.money, row.amount);
                             if (value === 0 && c.zero && row.year) hint.textContent += " · " + c.zero.replace("%(year)s", row.year);
                         }
                     }
@@ -460,6 +465,11 @@ export function timeControl(target, step, initial, labels, markControl) {
                         {id: true, blank: c.add});
                     const name = field(first, row, "name", headings[0], "text");
                     if (row.id && row.name === c.sources?.[row.id]) name.value = costs[row.id];
+                    name.addEventListener("input", () => {
+                        if (row.id && c.sources?.[row.id] && name.value.trim() === costs[row.id]) {
+                            row.name = c.sources[row.id];
+                        }
+                    });
                     const order = field(card, row, "sequence", headings[1], "number", {column: true, min: 0, step: 1});
                     const active = field(card, row, "active", headings[2], "checkbox", {column: true});
                     active.disabled = !row.id;
@@ -946,7 +956,7 @@ export function timeControl(target, step, initial, labels, markControl) {
             field(cells, row, "week_start", labels.weekStart, "date");
             const amount = field(cells, row, "amount", budget, "text");
             const hint = moneyHint(amount);
-            const show = () => showMoney(amount, hint, {unit: c.currency, digits: c.decimals}, labels.money, row.amount);
+            const show = () => showMoney(amount, hint, {unit: c.currency, digits: c.decimals, stored_digits: c.stored_digits}, labels.money, row.amount);
             amount.addEventListener("input", show);
             show();
         } else {

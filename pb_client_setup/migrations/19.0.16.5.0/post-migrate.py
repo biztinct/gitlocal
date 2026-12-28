@@ -8,6 +8,7 @@ def migrate(cr, version):
         return
     database = api.Environment(cr, SUPERUSER_ID, {})
     refresh_wording(database)
+    active = set(dict(database['res.lang'].get_installed()))
     cr.execute("SELECT to_regclass('pg_temp.cs_access_cost_copy')")
     if cr.fetchone()[0]:
         cr.execute("SELECT * FROM pg_temp.cs_access_cost_copy")
@@ -15,7 +16,7 @@ def migrate(cr, version):
             question = database.ref('pb_client_setup.' + old['key'])
             for field, translations in stock_wording().get(old['key'], {}).items():
                 custom = {lang: value for lang, value in (old[field] or {}).items()
-                          if value and value not in translations.get(lang, ())}
+                          if lang in active and value and value not in translations.get(lang, ())}
                 if custom:
                     question.update_field_translations(field, custom)
         cr.execute("DROP TABLE pg_temp.cs_access_cost_copy")

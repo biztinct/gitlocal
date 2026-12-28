@@ -253,6 +253,27 @@ class QuestionBankCoverage(unittest.TestCase):
             elif key in CLAIM_HISTORY:
                 self.assertEqual(record.find("field[@name='hidden_from_client']").get("eval"), "True")
 
+    def test_expense_paths_match_settings_and_menu(self):
+        def words(module, lang, key):
+            catalog = (ROOT / module / "i18n" / (lang + ".po")).read_text()
+            match = re.search(r'^msgid "' + re.escape(key) + r'"\nmsgstr "(.+)"$', catalog, re.M)
+            self.assertIsNotNone(match, (module, lang, key))
+            return match[1]
+
+        for lang in ("vi_VN", "id_ID"):
+            menu = words("hr_expense", lang[:2], "Expenses")
+            self.assertEqual(words("pb_settings", lang, "Expenses"), menu)
+            self.assertEqual(words("pb_client_setup", lang, "Expenses"), menu)
+            start = menu + " › " + words("pb_settings", lang, "Settings")
+            self.assertEqual(words("pb_client_setup", lang, "Expenses › Settings"), start)
+            for card in ("Yearly claim limits", "Trip expense categories", "Per-diem policies", "How claims are paid"):
+                title = words("pb_settings", lang, card)
+                self.assertEqual(words("pb_client_setup", lang, "Expenses › Settings › " + card), start + " › " + title)
+                if card == "Yearly claim limits":
+                    for module in ("pb_client_setup", "pb_expense_allowance"):
+                        self.assertEqual(words(module, lang, card), title)
+                        self.assertIn(title, words(module, lang, "Check %(kind)s for %(year)s in Yearly claim limits."))
+
     def test_known_limits(self):
         overtime = next(row for row in QUESTIONS if row[0].strip() == "WF-13")
         self.assertIn("pb.work.rules.save_settings", overtime[3])

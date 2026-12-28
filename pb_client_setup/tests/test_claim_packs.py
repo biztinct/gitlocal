@@ -19,7 +19,6 @@ from ..question_wording import stock_wording
 class ClaimCase:
     single_company = False
     pack = TimePackCase.pack
-    confirm = TimePackCase.confirm
     change = TimePackCase.change
 
     @classmethod
@@ -27,7 +26,8 @@ class ClaimCase:
         super().setUpClass()
         cls.env['ir.config_parameter'].sudo().set_param('pb_settings.live', False)
         if cls.single_company:
-            cls.company, cls.other = cls.env.company, cls.env['res.company']
+            cls.company = cls.env['res.company'].create(dict(name='Example travel office'))
+            cls.other = cls.env['res.company']
         else:
             cls.company, cls.other = cls.env['res.company'].create([
                 dict(name='Example workshop'), dict(name='Example office')])
@@ -53,6 +53,17 @@ class ClaimCase:
         cls.plan.area_ids.write({'enabled': True})
         cls.plan.write(dict(mode='analyst', analyst_id=cls.analyst.env.uid))
 
+    def confirm(self, pack, value):
+        answer = self.service._answer_for(pack.question.id)[-1]
+        return self.service._save_answer(pack.question.id, answer.revision or 0, 'confirm', value)
+
+    def historical_choice(self, key, choice):
+        question = self.env.ref('pb_client_setup.q_' + key)
+        answer = self.env['pb.cs.answer'].create(dict(plan_id=self.plan.id, question_id=question.id,
+            value=dict(choice=choice), state='answered', revision=1))
+        self.env['pb.cs.requirement'].create(dict(answer_id=answer.id, revision=1, decision='updated'))
+        return answer
+
     def row(self, answer, service):
         return next(r for r in service.review_settings()['rows'] if r['id'] == answer.id)
 
@@ -72,7 +83,7 @@ class TestSingleCompanyTripCosts(ClaimCase, TransactionCase):
     def setUp(self):
         super().setUp()
         self.costs = self.pack('ex_05')
-        service = self.env[self.costs.model]
+        service = self.env[self.costs.model].with_company(self.company)
         # On a populated multi-company test database, isolate only the company
         # count. All trip lines, translations, permissions and saves remain real.
         if service._setup_shared():
@@ -82,12 +93,12 @@ class TestSingleCompanyTripCosts(ClaimCase, TransactionCase):
         self.assertFalse(self.costs.choices(self.company)['shared'])
         self.item = service.create(dict(name='Example road travel'))
         service.create(dict(name='Example other cost'))
-        employee = self.env['hr.employee'].create(dict(name='Example traveller', company_id=self.company.id,
+        employee = self.env['hr.employee'].with_company(self.company).create(dict(name='Example traveller', company_id=self.company.id,
             resource_calendar_id=self.company.resource_calendar_id.id))
-        self.trip = self.env['pb.business.trip'].with_context(tracking_disable=True).create(dict(
+        self.trip = self.env['pb.business.trip'].with_company(self.company).with_context(tracking_disable=True).create(dict(
             employee_id=employee.id, company_id=self.company.id, date_from='2028-03-06', date_to='2028-03-07',
             purpose='Example visit', currency_id=self.company.currency_id.id))
-        self.lines = self.env['pb.business.trip.line'].create([
+        self.lines = self.env['pb.business.trip.line'].with_company(self.company).create([
             dict(trip_id=self.trip.id, category_id=self.item.id, amount=10) for i in range(2)])
         self.mail = self.env['mail.mail'].sudo().search([]).ids
 
@@ -100,6 +111,26 @@ class TestSingleCompanyTripCosts(ClaimCase, TransactionCase):
         self.assertIn('1', tick['message'])
         self.assertTrue(self.change(answer, omit=tick['code'])['save_failed'])
         self.assertTrue(self.change(answer)['can_undo'])
+
+    def test_translated_name_is_not_a_rename_and_usage_uses_page_language(self):
+        for lang, label in [('vi_VN', 'Đi đường bộ'), ('id_ID', 'Perjalanan darat')]:
+            self.env['res.lang']._activate_lang(lang)
+            self.item.update_field_translations('name', {lang: label})
+        names = self.item._setup_names()
+        for lang in ('vi_VN', 'id_ID'):
+            local = self.costs.question.with_context(lang=lang)._pack()
+            label = names[lang]
+            row = dict(id=self.item.id, name=label, sequence=self.item.sequence + 1)
+            clean = local.clean(dict(rows=[row]))
+            self.assertEqual(clean['rows'][0]['name'], names['en_US'])
+            off = local.clean(dict(rows=[dict(row, active=False)]))
+            self.assertIn(label, local.save_access(self.company, off))
+            self.assertIn(label, local.confirmation(off, self.company)[0]['message'])
+            answer = self.confirm(self.costs, clean)
+            self.assertTrue(self.change(answer)['can_undo'])
+            self.assertEqual(self.item.sequence, row['sequence'])
+            self.assertEqual(self.item._setup_names(), names)
+            self.assertEqual(self.change(answer, 'undo')['kind'], 'draft')
 
     def test_rename_and_undo_every_language(self):
         for lang, name in [('vi_VN', 'Đi đường bộ'), ('id_ID', 'Perjalanan darat')]:
@@ -257,6 +288,54 @@ class TestClaimPacks(ClaimCase, TransactionCase):
             self.change(answer, 'undo')
         self.assertEqual(mail, self.env['mail.mail'].sudo().search([]).ids)
 
+    def test_manual_note_cannot_be_decided_as_a_draft(self):
+        question = self.env.ref('pb_client_setup.q_ex_06')
+        answer = self.env['pb.cs.answer'].create(dict(plan_id=self.plan.id, question_id=question.id,
+            value=dict(words='Pay a daily allowance.'), state='answered', revision=1))
+        row = self.row(answer, self.settings)
+        self.assertEqual(row['kind'], 'manual')
+        self.assertTrue(row['read_only'])
+        self.assertFalse(row['issue'] or row['link']['action'])
+        self.assertIn('HR manager', row['blocked'])
+        for service, reason in [(self.settings, 'HR manager'), (self.service, 'Check this note')]:
+            for action in ('accept', 'reject'):
+                with self.assertRaisesRegex(UserError, reason):
+                    service.change_review(service.review_settings()['token'], action, answer.id)
+
+    def test_old_claim_choices_recheck_settings_without_inventing_undo(self):
+        self.company.write(dict(pb_claims_paid_by='payrun', pb_expense_allow_over=True))
+        for key, choice, field, change in [('ex_03', 'yes', 'allow_over', dict(pb_expense_allow_over=False)),
+                                          ('ex_07', 'payrun', 'paid_by', dict(pb_claims_paid_by='finance'))]:
+            pack = self.pack(key)
+            answer = self.historical_choice(key, choice)
+            self.assertEqual(pack.read_answer(answer.value), {field: choice})
+            self.assertEqual(pack.preview(answer.value), pack.preview({field: choice}))
+            view = self.client_view(answer)
+            self.assertTrue(view['confirmed'] and view['saved'], view)
+            self.assertEqual(view['status'], 'Saved in settings')
+
+            def document_status():
+                plan, person = self.service._answer_actor()
+                document = self.service._document(plan, person)
+                return next(line['kind'] for line in document['lines'] if line.get('question') == pack.question.id)
+
+            self.assertEqual(document_status(), 'set')
+            self.assertFalse(self.row(answer, self.service).get('can_undo'))
+            with self.assertRaises(UserError):
+                self.change(answer, 'undo')
+            self.company.write(change)
+            self.assertFalse(self.client_view(answer)['saved'])
+            self.assertEqual(document_status(), 'draft')
+
+    def test_old_expense_services_ask_for_an_update(self):
+        for key, method in [('ex_02', '_setup_kinds'), ('ex_05', '_setup_lock')]:
+            pack = self.pack(key)
+            with patch.object(type(self.env[pack.model]), method, None):
+                self.assertIn('update Expenses', pack.later(self.company)['client'])
+                self.assertIn('update Expenses', pack.review_access(self.company))
+                self.assertFalse(pack.choices(self.company))
+                self.assertIsNone(pack.current(self.company, dict(rows=[])))
+
     def test_payment(self):
         pack = self.pack('ex_07')
         self.assertEqual(pack.choices(self.company), {route['value']: route['label']
@@ -319,6 +398,66 @@ class TestClaimPacks(ClaimCase, TransactionCase):
                       lambda: service.search([('name', '=', name)]).write(dict(name='Changed parking')))
         self.assertEqual(item.name, 'Example train')
         self.assertTrue(item.active)
+
+    def test_resubmit_new_cost_and_keep_a_manual_addition(self):
+        pack = self.pack('ex_05')
+        service = self.env[pack.model]
+        first = dict(name='Example station parking', sequence=8)
+        answer = self.confirm(pack, dict(rows=[first]))
+        self.assertTrue(self.change(answer)['can_undo'])
+        self.service._change_pack_answer(pack.question.id, answer.revision, 'pack_change', {})
+        edit = self.plan._pack_pending_edit(answer)
+        rows = edit.value['rows'] + [dict(name='Example coach ticket')]
+        self.service._change_pack_answer(pack.question.id, answer.revision, 'pack_submit_many',
+            dict(edit_id=edit.id, edit_revision=edit.revision, changes=dict(rows=rows)))
+        answer = self.service._change_pack_answer(pack.question.id, answer.revision, 'pack_confirm',
+            dict(edit_id=edit.id, edit_revision=edit.revision))
+        self.assertTrue(self.change(answer)['can_undo'])
+        self.assertEqual(service.search_count([('name', '=', first['name'])]), 1)
+        self.assertTrue(self.client_view(answer)['saved'])
+        manual = dict(name='Example ferry seat', sequence=4)
+        answer = self.confirm(pack, dict(rows=[manual]))
+        service.create(manual)
+        review = self.row(answer, self.service)
+        self.assertTrue(review['already'] or review.get('matched_at_review'), review)
+        self.assertFalse(review.get('can_undo'))
+        self.assertTrue(self.client_view(answer)['saved'])
+
+    def test_shared_cost_undo_checks_another_answer_by_id_or_name(self):
+        pack = self.pack('ex_05')
+        name = 'Example shuttle stop'
+        answer = self.confirm(pack, dict(rows=[dict(name=name)]))
+        self.assertTrue(self.change(answer)['can_undo'])
+        item = self.env[pack.model].search([('name', '=', name)])
+        other = self.service.with_company(self.other)._admin_plan()
+        second = self.env['pb.cs.answer'].create(dict(plan_id=other.id, question_id=pack.question.id,
+            value=dict(rows=[dict(id=0, name=name)]), state='answered', revision=1))
+        for row in [dict(id=0, name=name), dict(id=item.id)]:
+            second.value = dict(rows=[row])
+            review = self.row(answer, self.service)
+            self.assertFalse(review['can_undo'])
+            self.assertEqual(review['undo_blocked'], 'Other companies also use this list. Ask your Payobook team.')
+            with self.assertRaisesRegex(UserError, 'Other companies'):
+                self.change(answer, 'undo')
+            self.assertTrue(item.active)
+
+    def test_shared_cost_reactivation_requires_tick_and_restores_order(self):
+        pack = self.pack('ex_05')
+        service = self.env[pack.model].with_context(active_test=False)
+        item = service.create(dict(name='Example river boat', sequence=18, active=False))
+        answer = self.confirm(pack, dict(rows=[dict(name='example RIVER boat', sequence=6)]))
+        tick = 'restore-%s' % item.id
+        warnings = {t['code']: t['message'] for t in self.row(answer, self.service)['confirmations']}
+        self.assertIn(item.name, warnings[tick])
+        self.assertTrue(self.change(answer, omit=tick)['save_failed'])
+        self.assertFalse(item.active)
+        self.assertTrue(self.change(answer)['can_undo'])
+        self.assertTrue(item.active)
+        self.assertEqual(item.sequence, 6)
+        self.assertEqual(service.search_count([('name', '=ilike', item.name)]), 1)
+        self.assertEqual(self.change(answer, 'undo')['kind'], 'draft')
+        self.assertFalse(item.active)
+        self.assertEqual(item.sequence, 18)
 
     def test_shared_cost_undo_leaves_a_later_translation_in_place(self):
         pack = self.pack('ex_05')
@@ -431,6 +570,10 @@ class TestClaimPacks(ClaimCase, TransactionCase):
             raw = dict(kind=kind.id, year=2028, currency=self.company.currency_id.name, amount=500, name=label)
             canonical = local.clean(dict(rows=[raw]))
             self.assertEqual(limits.clean(canonical), canonical)
+            zero = local.clean(dict(rows=[dict(raw, amount=0)]))
+            self.assertIn(label, local.confirmation(zero, self.company)[1]['message'])
+            with self.assertRaisesRegex(UserError, label):
+                local.clean(dict(rows=[dict(raw, currency='XXX')]))
             translated = costs.question.with_context(lang=lang)._pack()
             choice = next(r for r in translated.choices(self.company)['items'] if r['id'] == item.id)
             self.assertEqual(choice['name'], label)
@@ -445,8 +588,8 @@ class TestClaimPacks(ClaimCase, TransactionCase):
         self.assertIn(kind.id, choices['kinds'])
         self.assertIn('Books', pack.previous_text(dict(rows=[{'0': '2028', '1': 'Books'}])))
         row = dict(kind=kind.id, year=2028, amount='0', currency=self.company.currency_id.name)
-        for allowed, words in [(True, 'Every claim for this in 2028 goes over the limit. The approver decides.'),
-                               (False, 'Staff cannot claim this in 2028.')]:
+        for allowed, words in [(True, 'For staff without their own limit, every claim for this in 2028 goes over the limit. The approver decides.'),
+                               (False, 'Staff without their own limit cannot claim this in 2028.')]:
             self.company.pb_expense_allow_over = allowed
             value = pack.clean(dict(rows=[row]))
             self.assertIn(words, pack.preview(value))
@@ -514,6 +657,9 @@ class TestClaimPacks(ClaimCase, TransactionCase):
         rows = [r for r in pack.choices(self.company)['limits'] if r['kind'] == kind.id]
         self.assertEqual(len(rows), 2)
         self.assertTrue(all(r['fixed'] and person.name not in str(r) for r in rows))
+        personal, = [r for r in rows if r['personal']]
+        self.assertEqual(personal, dict(kind=kind.id, year=2028, personal=True, fixed=True,
+                                        label='1 person has their own limit.'))
         row = dict(year=2028, kind=kind.id, amount='1200', currency=currency.name)
         with self.assertRaises(UserError):
             pack.clean(dict(rows=[dict(row, year=2029)]))
@@ -581,14 +727,29 @@ class TestClaimPacks(ClaimCase, TransactionCase):
             self.env['res.lang']._activate_lang(lang)
             for field, copy in stock.items():
                 question.update_field_translations(field, {lang: copy[lang][0]})
+        settled = self.historical_choice('ex_03', 'yes')
+        languages = self.env['res.lang'].with_context(active_test=False)
+        later = languages.search([('active', '=', False)], limit=1)
+        self.assertTrue(later, 'This test needs one language that is switched off.')
+        languages._activate_lang(later.code)
+        question.update_field_translations('name', {later.code: 'Keep this translation'})
+        later.active = False
         question.update_field_translations('name', {'en_US': 'Our local title'})
+        self.env.flush_all()
         for attempt in range(2):
             for file in ['pre-migrate.py', 'post-migrate.py']:
                 spec = spec_from_file_location('claim_wording', path / file)
                 migration = module_from_spec(spec)
                 spec.loader.exec_module(migration)
                 migration.migrate(self.env.cr, '19.0.16.10.0')
-        self.assertEqual(question.with_context(lang='en_US').name, 'Our local title')
+                if file == 'pre-migrate.py':
+                    question.update_field_translations('name', {'en_US': 'A replacement title'})
+            self.env.flush_all()
+            self.assertEqual(question.with_context(lang='en_US').name, 'Our local title')
+            self.assertEqual(question._fields['name']._get_stored_translations(question)[later.code],
+                             'Keep this translation')
+            self.assertEqual(settled.state, 'answered')
+            self.assertEqual(settled.value, dict(choice='yes'))
         for lang in ('id_ID', 'vi_VN'):
             for field, copy in stock.items():
                 self.assertEqual(question.with_context(lang=lang)[field], copy[lang][-1])

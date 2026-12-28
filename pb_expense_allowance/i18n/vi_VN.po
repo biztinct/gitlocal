@@ -241,7 +241,7 @@ msgstr "Hạn mức hoàn tiền năm"
 #. module: pb_expense_allowance
 #: model:ir.actions.act_window,name:pb_expense_allowance.action_pb_expense_allowance model_terms:ir.ui.view,arch_db:pb_expense_allowance.pb_expense_allowance_view_list
 msgid "Yearly claim limits"
-msgstr "Hạn mức hoàn tiền năm"
+msgstr "Hạn mức chi trả hằng năm"
 
 #. module: pb_expense_allowance
 #: model:ir.model.fields,field_description:pb_expense_allowance.field_pb_expense_allowance__amount
@@ -280,7 +280,7 @@ msgstr "Dùng %(currency)s cho %(kind)s năm %(year)s."
 #. odoo-python
 #: code:addons/pb_expense_allowance/models/allowance.py:0
 msgid "Check %(kind)s for %(year)s in Yearly claim limits."
-msgstr "Kiểm tra %(kind)s năm %(year)s trong Hạn mức hoàn tiền hằng năm."
+msgstr "Kiểm tra %(kind)s năm %(year)s trong Hạn mức chi trả hằng năm."
 
 #. module: pb_expense_allowance
 #. odoo-python

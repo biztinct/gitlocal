@@ -34,6 +34,13 @@ async function openReview(rows) {
 const check = () => contains(".cs-draft-row button:contains('Check draft')").click();
 const control = (label) => contains(`.cs-draft-check button:contains('${label}')`);
 
+test("a note that needs an HR manager has no draft action", async () => {
+    const reason = "Ask an HR manager to check the daily travel allowance.";
+    await openReview([draft(1, {kind: "manual", pack: false, blocked: reason, read_only: true, issue: ""})]);
+    expect(".cs-table").toHaveText(/Ask an HR manager/);
+    expect(".cs-table button:contains('Check the draft')").toHaveCount(0);
+});
+
 test("refused pay answers have no group tick and show a labelled comparison", async () => {
     const rows = ["payday", "pay_closing_day", "other_name_account"].map((pack, index) =>
         draft(index + 1, {pack, read_only: true, blocked: "Ask a payroll manager.", before_lines: [],
@@ -591,7 +598,7 @@ test("choosing again keeps each still active match selected", async () => {
 });
 
 // Sample controller response. The server test checks it against the shared grammar.
-const moneyRules = {"whole": ["([0-9]+|[1-9][0-9]{0,2}(?: [0-9]{3})+)", "([1-9][0-9]{0,2}(?:\\.[0-9]{3}){2,}|[1-9][0-9]{0,2}(?:,[0-9]{3}){2,})", "([1-9][0-9]{0,2}[.,][0-9]{3})"], "decimal": ["([0-9]+|[1-9][0-9]{0,2}(?: [0-9]{3})+)(?:[.,]([0-9]+))?", "([1-9][0-9]{0,2}(?:\\.[0-9]{3}){2,}|[1-9][0-9]{0,2}(?:,[0-9]{3}){2,})", "([1-9][0-9]{0,2}(?:\\.[0-9]{3})+),([0-9]+)", "([1-9][0-9]{0,2}(?:,[0-9]{3})+)\\.([0-9]+)"], "ambiguous": "[0-9]{1,3}[.,][0-9]{3}", "maxLength": 64, "maxDigits": 12, "zeroGroup": "0[0-9]{0,2}[ .,][0-9]{3}(?:[ .,][0-9]+)*"};
+const moneyRules = {"whole": ["([0-9]+|[1-9][0-9]{0,2}(?: [0-9]{3})+)", "([1-9][0-9]{0,2}(?:\\.[0-9]{3}){2,}|[1-9][0-9]{0,2}(?:,[0-9]{3}){2,})", "([1-9][0-9]{0,2}[.,][0-9]{3})"], "decimal": ["([1-9][0-9]?(?:,[0-9]{2})+,[0-9]{3})(?:\\.([0-9]+))?", "([0-9]+|[1-9][0-9]{0,2}(?: [0-9]{3})+)(?:[.,]([0-9]+))?", "([1-9][0-9]{0,2}(?:\\.[0-9]{3}){2,}|[1-9][0-9]{0,2}(?:,[0-9]{3}){2,})", "([1-9][0-9]{0,2}(?:\\.[0-9]{3})+),([0-9]+)", "([1-9][0-9]{0,2}(?:,[0-9]{3})+)\\.([0-9]+)"], "ambiguous": "[1-9][0-9]{0,2}[.,][0-9]{3}", "zeroGroup": "0[0-9]{0,2}[ .,][0-9]{3}(?:[ .,][0-9]+)*", "maxLength": 64, "maxDigits": 12};
 const moneyReasons = {
     "empty": "Type an amount.",
     "invalid": "Use numbers only, like 500000.",
@@ -602,11 +609,28 @@ const moneyReasons = {
     "large": "This amount is too large.",
     "positive": "Enter an amount above zero.",
     "ambiguous": "Type 1000 or 1000.00.",
-    "ambiguousThree": "Type 1000 or 1000.000."
+    "ambiguousThree": "For three decimal places, type 12.3450. For thousands, type 12345."
 };
 const moneyMessages = {rules: moneyRules, ...moneyReasons};
 // Input, then the value or refusal for zero, two and three decimal places.
 const moneyCases = [
+    [0.30000000000000004, 0, 0.3, 0.3],
+    [3.3000000000000003, 3, 3.3, 3.3],
+    [1234.5600000000002, 1235, 1234.56, 1234.56],
+    [19.999999999999996, 20, 20, 20],
+    [1.005, 1, 1.01, 1.005],
+    ["0.125", "noCents", "decimals", 0.125],
+    ["0,125", "noCents", "decimals", 0.125],
+    ["12.345", 12345, "ambiguous", "ambiguousThree"],
+    ["12.3450", "noCents", "decimals", 12.345],
+    ["12,3450", "noCents", "decimals", 12.345],
+    ["1,23,456", 123456, 123456, 123456],
+    ["12,34,56,789.25", "noCents", 123456789.25, 123456789.25],
+    ["1,2,345", "invalid", "invalid", "invalid"],
+    ["500000,00", 500000, 500000, 500000],
+    ["500.000,00", 500000, 500000, 500000],
+    ["500,000.00", 500000, 500000, 500000],
+    ["500000.01", "noCents", 500000.01, 500000.01],
     ["500000", 500000, 500000, 500000],
     ["500 000", 500000, 500000, 500000],
     ["500\u00a0000", 500000, 500000, 500000],
@@ -620,7 +644,7 @@ const moneyCases = [
     ["1 00", "invalid", "invalid", "invalid"],
     ["1.20.000", "invalid", "invalid", "invalid"],
     ["1234567890123", "large", "large", "large"],
-    [1000000000000, "large", "large", "large"],
+    [1000000000000, 1000000000000, 1000000000000, 1000000000000],
     ["0.0001", "noCents", "decimals", "decimals"],
     ["\ufeff500", "invalid", "invalid", "invalid"],
     ["\u200b500", "invalid", "invalid", "invalid"],
@@ -640,21 +664,21 @@ const moneyCases = [
     ["1,000", 1000, "ambiguous", "ambiguousThree"],
     ["500.000", 500000, "ambiguous", "ambiguousThree"],
     ["500,000", 500000, "ambiguous", "ambiguousThree"],
-    ["0.500", "noCents", "ambiguous", "ambiguousThree"],
-    ["00.500", "noCents", "ambiguous", "ambiguousThree"],
-    ["001,000", "noCents", "ambiguous", "ambiguousThree"],
+    ["0.500", "noCents", "decimals", 0.5],
+    ["00.500", "noCents", "decimals", 0.5],
+    ["001,000", "noCents", "decimals", 1],
     ["500.5", "noCents", 500.5, 500.5],
     ["500,5", "noCents", 500.5, 500.5],
     ["1.000,25", "noCents", 1000.25, 1000.25],
     ["1,000.25", "noCents", 1000.25, 1000.25],
-    ["1000.00", "noCents", 1000, 1000],
-    [500.5, "noCents", 500.5, 500.5],
-    ["123456789012.00", "noCents", 123456789012, 123456789012],
+    ["1000.00", 1000, 1000, 1000],
+    [500.5, 501, 500.5, 500.5],
+    ["123456789012.00", 123456789012, 123456789012, 123456789012],
     ["123456789012.34", "noCents", 123456789012.34, 123456789012.34],
     ["1,000.123", "noCents", "decimals", 1000.123],
     ["1.000,123", "noCents", "decimals", 1000.123],
-    ["1000.000", "noCents", "decimals", 1000],
-    [1.234, "noCents", "decimals", 1.234],
+    ["1000.000", 1000, "decimals", 1000],
+    [1.234, 1, 1.23, 1.234],
     ["123456789012.123", "noCents", "decimals", 123456789012.123],
     [0, 0, 0, 0],
     ["0", 0, 0, 0],
@@ -699,16 +723,24 @@ test("a saved approval limit keeps its fraction when new amounts require whole u
     expect(preview(1e15).error).toBe(moneyMessages.large);
 });
 
+test("untouched budgets keep the currency precision and large numeric amounts", () => {
+    const spec = {unit: "IDR", digits: 0, stored_digits: 2};
+    for (const value of [1500000.5, 1000000000000]) {
+        expect(moneyPreview(value, spec, moneyMessages, "id-ID").value).toBe(value);
+    }
+    expect(moneyPreview("1500000.5", spec, moneyMessages, "id-ID").error).toBe(moneyMessages.noCents);
+});
+
 test("a zero claim limit explains the effect for the chosen year", () => {
     const form = timeForm("claim_year_limits", {currency: "VND", digits: 0, year: 2027,
-        zero: "Staff cannot claim this in %(year)s.", kinds: {7: "Meals"},
+        zero: "Staff without their own limit cannot claim this in %(year)s.", kinds: {7: "Meals"},
         titles: ["Kind of expense", "Year", "Yearly limit"], limits: [], add: "Add"},
         [{kind: 7, year: 2027, currency: "VND", amount: 50}]);
     const hint = form.target.querySelector(".cs-money-preview");
     form.set("amount", "0");
-    expect(hint.textContent).toBe("VND 0 · Staff cannot claim this in 2027.");
+    expect(hint.textContent).toBe("VND 0 · Staff without their own limit cannot claim this in 2027.");
     form.set("year", "2028");
-    expect(hint.textContent).toBe("VND 0 · Staff cannot claim this in 2028.");
+    expect(hint.textContent).toBe("VND 0 · Staff without their own limit cannot claim this in 2028.");
     form.set("amount", "50");
     expect(hint.textContent).toBe("VND 50");
     form.set("amount", "");
@@ -1322,11 +1354,12 @@ test("access limits show names, retain a match and drop the previous choice when
 test("claim limits keep the year and currency and show fixed rows without names", () => {
     const form = timeForm("claim_year_limits", {year: 2028, currency: "SGD", digits: 2,
         kinds: {7: "Meals", 9: "Books"}, titles: ["Kind of expense", "Year", "Yearly limit"],
-        current: "Current limits", personal: "Individual limit", fixed: "Another currency", everyone: "Everyone",
+        current: "Current limits", fixed: "Another currency", everyone: "Everyone",
         add: "Add a limit", limits: [
-            {year: 2028, kind: 7, money: "SGD 1,200", fixed: true, personal: true},
+            {year: 2028, kind: 7, label: "1 person has their own limit.", money: "SGD 1,200", fixed: true, personal: true},
             {year: 2028, kind: 9, money: "USD 100", fixed: true, personal: false}]}, []);
-    expect(form.target.textContent.includes("Individual limit")).toBe(true);
+    expect(form.target.textContent.includes("1 person has their own limit.")).toBe(true);
+    expect(form.target.textContent.includes("SGD 1,200")).toBe(false);
     expect(form.target.textContent.includes("USD 100")).toBe(true);
     expect(form.box("kind").querySelector('[value="9"]').disabled).toBe(true);
     form.set("kind", "7");
@@ -1348,6 +1381,13 @@ test("shared trip costs are fixed and a new cost can be proposed", () => {
     expect(shared.box("active").disabled).toBe(true);
     shared.set("name", "Train");
     expect(shared.read()).toEqual([{id: 0, active: true, sequence: 10, name: "Train"}]);
+    const translated = timeForm("trip_cost_types", {...choices, shared: false, sources: {7: "Cab"}}, []);
+    translated.set("id", "7");
+    translated.set("name", "New");
+    expect(translated.read()[0].name).toBe("New");
+    translated.set("name", "Taxi");
+    translated.set("sequence", "8");
+    expect(translated.read()[0].name).toBe("Cab");
     const single = timeForm("trip_cost_types", {...choices, shared: false}, []);
     single.set("id", "7");
     expect(single.box("name").value).toBe("Taxi");
