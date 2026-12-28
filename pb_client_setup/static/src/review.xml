@@ -94,7 +94,7 @@
                         <span class="pbgs-chip">We can do this: draft ready for checking</span>
                       </t>
                       <button t-if="row.pack and row.kind === 'updated'" class="cs-link" t-att-disabled="state.busy" t-on-click="() => this.checkDraft(row)">View saved answer</button>
-                      <button t-elif="!row.pack and !row.read_only and row.kind === 'draft'" class="cs-link" t-on-click="() => this.select(row)">Check the draft</button>
+                      <button t-elif="!row.pack and !row.read_only and (row.kind === 'draft' || (row.kind === 'set' and row.issue))" class="cs-link" t-on-click="() => this.select(row)">Check the draft</button>
                     </td>
                   </tr>
                   <tr t-if="state.selected === row.id"><td colspan="4" class="cs-review-edit">

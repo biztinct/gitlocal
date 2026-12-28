@@ -156,7 +156,7 @@ class PastExamples(models.Model):
             result = self._cases_approvals({topic: item}, 0, values_override=[inputs[1]])
             if len(result) != 1 or result[0]['rule'] == self.env._('No matching rule'):
                 raise ValueError()
-            return result[0]['outcome'], topic, inputs[0] + ' · ' + result[0]['detail']
+            return result[0]['outcome'], topic, inputs[0]
         if key == 'payroll':
             proof = saved.get('PY-02') or saved['PY-03']
             scheme = self.env['pb.formula.blueprint'].search([
@@ -205,7 +205,7 @@ class PastExamples(models.Model):
                 errors.append(message)
                 continue
             # Signed comparisons keep the original cell text in the detail.
-            # The rule still records the interpreted value and its unit.
+            # The released rule contains only the question, with no amount suffix.
             detail = ' · '.join(str(value).strip() for value in row[1:-1])
             case = self._case(topic, row[0], detail, new, reason)
             case.update(before=old, count=0)

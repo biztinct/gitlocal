@@ -26,6 +26,7 @@ AMOUNT_RULES = {
                 r'([1-9][0-9]{0,2}(?:,[0-9]{3})+)\.([0-9]+)'],
     # Four or more whole digits cannot be a leading thousands group.
     'ambiguous': r'[1-9][0-9]{0,2}[.,][0-9]{3}',
+    'paddedGroup': r'0[0-9]{1,2}[.,][0-9]{3}',
     'zeroGroup': r'0[0-9]{0,2}[ .,][0-9]{3}(?:[ .,][0-9]+)*',
     'maxLength': 64,
     'maxDigits': 12,
@@ -68,9 +69,23 @@ def parse_money(env, raw, digits, *, positive=False, history=False):
             raise UserError(messages['empty'])
         if text.startswith(('-', '−')):
             raise UserError(messages['negative'])
+        # Past spreadsheets used to store Python's text form of a number.
+        # Accept scientific notation only there, never in a typed limit.
+        if history and re.fullmatch(r'[0-9]+(?:\.[0-9]+)?[eE][+-]?[0-9]+', text):
+            return parse_money(env, float(text), digits, history=True, positive=positive)
+        if digits == 3 and re.fullmatch(AMOUNT_RULES['paddedGroup'], text):
+            raise UserError(messages['ambiguousThree'])
+        machine = history and re.fullmatch(r'(?:0|[1-9][0-9]*)\.([0-9]+)', text)
+        if machine:
+            tail = machine[1]
+            if not digits and len(tail) == 3 and tail != '000':
+                # The released file could mean a fraction or a thousands group.
+                raise UserError(messages['noCents'])
+            if (len(tail) != 3 or digits) and (len(tail) <= 2 or tail.strip('0')):
+                return parse_money(env, float(text), digits, history=True, positive=positive)
         if digits and re.fullmatch(AMOUNT_RULES['ambiguous'], text):
             raise UserError(messages['ambiguousThree' if digits == 3 else 'ambiguous'])
-        if not history and not digits and re.fullmatch(AMOUNT_RULES['zeroGroup'], text):
+        if not digits and re.fullmatch(AMOUNT_RULES['zeroGroup'], text):
             raise UserError(messages['noCents'])
         # In a whole-unit currency try thousands first, then recognise a
         # fractional amount so the refusal explains why it cannot be used.
@@ -84,19 +99,18 @@ def parse_money(env, raw, digits, *, positive=False, history=False):
         else:
             raise UserError(messages['invalid'])
         number = Decimal(whole + '.' + fraction)
-        if not history:
-            if len(whole) > AMOUNT_RULES['maxDigits']:
-                raise UserError(messages['large'])
-            if not digits and not fraction.strip('0'):
-                fraction = ''
-            if digits == 3 and len(fraction) == 4 and fraction.endswith('0'):
-                fraction = fraction[:-1]
-            if len(fraction) > digits:
-                if not digits:
-                    raise UserError(messages['noCents'])
-                if digits == 1:
-                    raise UserError(messages['oneDecimal'])
-                raise UserError(messages['decimals'] % {'digits': digits})
+        if not history and len(whole) > AMOUNT_RULES['maxDigits']:
+            raise UserError(messages['large'])
+        if not digits and re.fullmatch('0{1,2}', fraction):
+            fraction = ''
+        if digits == 3 and len(fraction) == 4 and fraction.endswith('0'):
+            fraction = fraction[:-1]
+        if len(fraction) > digits:
+            if not digits:
+                raise UserError(messages['noCents'])
+            if digits == 1:
+                raise UserError(messages['oneDecimal'])
+            raise UserError(messages['decimals'] % {'digits': digits})
     elif raw is None:
         raise UserError(messages['empty'])
     else:

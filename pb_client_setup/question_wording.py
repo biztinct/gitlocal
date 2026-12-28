@@ -34,8 +34,11 @@ def _current_company_answer(pack, value):
     if 'rows' not in value:
         return True
     rows = value['rows']
+    shapes = [set(pack.columns)]
+    if pack.name == 'trip_cost_types':
+        shapes.append(set(pack.columns) - {'rename'})  # Earlier submitted rows.
     return isinstance(rows, list) and bool(rows) and all(
-        isinstance(row, dict) and set(row) == set(pack.columns) for row in rows)
+        isinstance(row, dict) and set(row) in shapes for row in rows)
 
 
 def reopen_legacy_company_answers(database):

@@ -269,10 +269,37 @@ class QuestionBankCoverage(unittest.TestCase):
             for card in ("Yearly claim limits", "Trip expense categories", "Per-diem policies", "How claims are paid"):
                 title = words("pb_settings", lang, card)
                 self.assertEqual(words("pb_client_setup", lang, "Expenses › Settings › " + card), start + " › " + title)
+                if card == "How claims are paid":
+                    self.assertEqual(words("pb_expense_payroll", lang, card), title)
                 if card == "Yearly claim limits":
                     for module in ("pb_client_setup", "pb_expense_allowance"):
                         self.assertEqual(words(module, lang, card), title)
                         self.assertIn(title, words(module, lang, "Check %(kind)s for %(year)s in Yearly claim limits."))
+
+    def test_upgrade_keeps_english_fallback_with_only_vietnamese_active(self):
+        from types import SimpleNamespace
+
+        for version in ("16.0.0", "16.5.0", "17.0.0", "17.1.5"):
+            path = ROOT / "pb_client_setup/migrations" / ("19.0." + version) / "post-migrate.py"
+            function = next(node for node in ast.parse(path.read_text()).body if isinstance(node, ast.FunctionDef))
+            # Exercise the actual restore loop without changing installed languages.
+            begin = next(i for i, node in enumerate(function.body)
+                         if isinstance(node, ast.Assign) and node.targets[0].id == "active")
+            restore = next(node for node in function.body[begin:] if isinstance(node, ast.If))
+            writes = []
+            class Database(dict):
+                def ref(self, key):
+                    return SimpleNamespace(update_field_translations=lambda field, values: writes.append(values))
+
+            database = Database({"res.lang": SimpleNamespace(get_installed=lambda: [("vi_VN", "Vietnamese")])})
+            cursor = SimpleNamespace(execute=lambda statement: None, fetchone=lambda: [True],
+                                     dictfetchall=lambda: [dict(key="sample", name=dict(
+                                         en_US="Custom", vi_VN="Stock", id_ID="Inactive"))])
+            code = compile(ast.Module(body=[function.body[begin], restore], type_ignores=[]), str(path), "exec")
+            for attempt in range(2):
+                exec(code, dict(database=database, cr=cursor,
+                                stock_wording=lambda: {"sample": {"name": {"vi_VN": ["Stock"]}}}))
+            self.assertEqual(writes, [{"en_US": "Custom"}] * 2, version)
 
     def test_known_limits(self):
         overtime = next(row for row in QUESTIONS if row[0].strip() == "WF-13")

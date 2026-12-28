@@ -132,6 +132,44 @@ class TestSingleCompanyTripCosts(ClaimCase, TransactionCase):
             self.assertEqual(self.item._setup_names(), names)
             self.assertEqual(self.change(answer, 'undo')['kind'], 'draft')
 
+    def test_rename_keeps_the_clients_intent_in_another_review_language(self):
+        self.env['res.lang']._activate_lang('vi_VN')
+        label = 'Xe đi công tác'
+        self.item.update_field_translations('name', {'vi_VN': label})
+        answer = self.confirm(self.costs, dict(rows=[dict(id=self.item.id, name=label)]))
+        self.service = self.service.with_context(lang='vi_VN')
+        review = self.row(answer, self.service)
+        self.assertEqual(review['kind'], 'draft')
+        self.assertFalse(review['already'])
+        self.assertTrue(self.change(answer)['can_undo'])
+        self.assertEqual(self.item.with_context(lang='en_US').name, label)
+        self.change(answer, 'undo')
+        self.assertEqual(self.item.with_context(lang='en_US').name, 'Example road travel')
+
+    def test_same_cost_cannot_be_renamed_and_added_together(self):
+        rename = dict(id=self.item.id, name='Example station cab')
+        for name in (self.item.name, rename['name']):
+            add = dict(name=name)
+            for rows in ([rename, add], [add, rename]):
+                with self.assertRaisesRegex(UserError, 'already in use'):
+                    self.costs.clean(dict(rows=rows))
+
+    def test_translated_reuse_lines_ticks_and_refusals(self):
+        item = self.env[self.costs.model].create(dict(name='Example old cab', active=False))
+        for lang, label in [('vi_VN', 'Xe cũ'), ('id_ID', 'Taksi lama')]:
+            self.env['res.lang']._activate_lang(lang)
+            item.update_field_translations('name', {lang: label})
+            local = self.costs.question.with_context(lang=lang)._pack()
+            value = local.clean(dict(rows=[dict(name=label)]))
+            row = value['rows'][0]
+            self.assertEqual(row['id'], item.id)
+            self.assertEqual(local.lines(value, self.company)[0][0], label)
+            self.assertEqual(local.lines(dict(rows=[dict(row, id=0)]), self.company)[0][0], label)
+            self.assertIn(label, local.confirmation(value, self.company)[0]['message'])
+            for rows in ([row, dict(name=label)], [dict(row, active='yes')]):
+                with self.assertRaisesRegex(UserError, label):
+                    local.clean(dict(rows=rows))
+
     def test_rename_and_undo_every_language(self):
         for lang, name in [('vi_VN', 'Đi đường bộ'), ('id_ID', 'Perjalanan darat')]:
             self.env['res.lang']._activate_lang(lang)
@@ -336,6 +374,27 @@ class TestClaimPacks(ClaimCase, TransactionCase):
                 self.assertFalse(pack.choices(self.company))
                 self.assertIsNone(pack.current(self.company, dict(rows=[])))
 
+    def test_saved_comparison_when_supporting_methods_are_missing(self):
+        kind = self.kind()
+        for key, row in [('ex_05', dict(name='Example local cab')),
+                         ('ex_02', dict(kind=kind.id, year=2028, amount=240, currency=self.company.currency_id.name))]:
+            pack = self.pack(key)
+            answer = self.confirm(pack, dict(rows=[row]))
+            self.assertTrue(self.change(answer)['can_undo'])
+            with patch.object(type(self.env[pack.model]), '_setup_state', None):
+                saved = pack.saved_payload(self.company, answer.value, answer.value)
+                info = pack.compare(self.company, saved)
+                self.assertIn('update Expenses', info['blocked'])
+                self.assertEqual(pack.hidden(self.company, saved), [])
+                self.assertFalse(pack.confirmation(saved, self.company))
+                view = self.client_view(answer)
+                self.assertTrue(view['readonly'])
+                self.assertIn('update Expenses', view['status'])
+                review = self.service.review_settings()
+                visible = [r for r in review['rows'] if r['id'] == answer.id]
+                reasons = [r['blocked'] for r in visible] + [r['reason'] for r in review['later']]
+                self.assertTrue(any('update Expenses' in (reason or '') for reason in reasons))
+
     def test_payment(self):
         pack = self.pack('ex_07')
         self.assertEqual(pack.choices(self.company), {route['value']: route['label']
@@ -390,7 +449,7 @@ class TestClaimPacks(ClaimCase, TransactionCase):
         self.assertIn(item.id, [r['id'] for r in pack.choices(self.company)['items']])
         self.assertIn('Taxi', pack.previous_text(dict(rows=[{'0': 'Taxi'}])))
         for row in [dict(id=item.id, name='Changed'), dict(id=item.id, name=item.name, active=False),
-                    dict(name=' example TRAIN '), dict(name='Taxi', sequence=-1)]:
+                    dict(id=item.id, name=item.name, sequence=23), dict(name='Taxi', sequence=-1)]:
             with self.assertRaises(UserError):
                 pack.clean(dict(rows=[row]))
         name = 'Example airport parking'
@@ -405,20 +464,28 @@ class TestClaimPacks(ClaimCase, TransactionCase):
         first = dict(name='Example station parking', sequence=8)
         answer = self.confirm(pack, dict(rows=[first]))
         self.assertTrue(self.change(answer)['can_undo'])
+        created = service.search([('name', '=', first['name'])])
+        created.write(dict(sequence=11, name=first['name'].upper()))
         self.service._change_pack_answer(pack.question.id, answer.revision, 'pack_change', {})
         edit = self.plan._pack_pending_edit(answer)
-        rows = edit.value['rows'] + [dict(name='Example coach ticket')]
+        bound, = edit.value['rows']
+        self.assertEqual((bound['id'], bound['sequence']), (created.id, 11))
+        rows = [dict(bound, sequence=12), dict(name='Example coach ticket')]
         self.service._change_pack_answer(pack.question.id, answer.revision, 'pack_submit_many',
             dict(edit_id=edit.id, edit_revision=edit.revision, changes=dict(rows=rows)))
         answer = self.service._change_pack_answer(pack.question.id, answer.revision, 'pack_confirm',
             dict(edit_id=edit.id, edit_revision=edit.revision))
         self.assertTrue(self.change(answer)['can_undo'])
-        self.assertEqual(service.search_count([('name', '=', first['name'])]), 1)
+        self.assertEqual(service.search_count([('name', '=ilike', first['name'])]), 1)
+        self.assertEqual(created.sequence, 12)
         self.assertTrue(self.client_view(answer)['saved'])
+        self.change(answer, 'undo')
+        self.assertEqual(created.sequence, 11)
         manual = dict(name='Example ferry seat', sequence=4)
         answer = self.confirm(pack, dict(rows=[manual]))
-        service.create(manual)
+        added = service.create(dict(manual, sequence=9, name=manual['name'].upper()))
         review = self.row(answer, self.service)
+        self.assertEqual(added.sequence, 9)
         self.assertTrue(review['already'] or review.get('matched_at_review'), review)
         self.assertFalse(review.get('can_undo'))
         self.assertTrue(self.client_view(answer)['saved'])
@@ -440,6 +507,24 @@ class TestClaimPacks(ClaimCase, TransactionCase):
             with self.assertRaisesRegex(UserError, 'Other companies'):
                 self.change(answer, 'undo')
             self.assertTrue(item.active)
+
+        for state in ('open', 'talk', 'passed', 'skipped'):
+            second.state = state
+            self.assertTrue(self.row(answer, self.service)['can_undo'], state)
+        second.write(dict(state='answered', sheet_revision=second.revision))
+        self.assertTrue(self.row(answer, self.service)['can_undo'])
+        second.sheet_revision = 0
+        rejected = self.env['pb.cs.requirement'].create(dict(
+            answer_id=second.id, revision=second.revision, decision='rejected'))
+        self.assertTrue(self.row(answer, self.service)['can_undo'])
+        rejected.decision = 'accepted'
+        self.assertFalse(self.row(answer, self.service)['can_undo'])
+        second.value = dict(rows=[dict(name='Example unrelated cost')])
+        self.env['pb.cs.answer.edit'].create(dict(answer_id=second.id, user_id=self.service.env.uid,
+            base_revision=second.revision, value=dict(rows=[dict(id=item.id, name=name)])))
+        self.assertTrue(self.row(answer, self.service)['can_undo'])
+        self.change(answer, 'undo')
+        self.assertFalse(item.active)
 
     def test_shared_cost_reactivation_requires_tick_and_restores_order(self):
         pack = self.pack('ex_05')

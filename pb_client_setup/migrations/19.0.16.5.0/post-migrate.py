@@ -8,7 +8,7 @@ def migrate(cr, version):
         return
     database = api.Environment(cr, SUPERUSER_ID, {})
     refresh_wording(database)
-    active = set(dict(database['res.lang'].get_installed()))
+    active = {'en_US', *dict(database['res.lang'].get_installed())}
     cr.execute("SELECT to_regclass('pg_temp.cs_access_cost_copy')")
     if cr.fetchone()[0]:
         cr.execute("SELECT * FROM pg_temp.cs_access_cost_copy")

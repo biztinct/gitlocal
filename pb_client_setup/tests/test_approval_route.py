@@ -258,6 +258,12 @@ class TestApprovalRoute(TransactionCase):
                     self.assertEqual(self.pack.from_answer(raw)['limit']['value'], 500000)
             value['limit']['value'] = '0'
             self.assertEqual(self.pack.clean(value)['limit']['value'], 0)
+            if code in ('VND', 'IDR'):
+                old['rows'][-1]['amount'] = '5000000.00'
+                self.assertEqual(self.pack.from_answer(old)['limit']['value'], 5000000)
+                old['rows'][-1]['amount'] = '1500.000'
+                with self.assertRaisesRegex(UserError, 'no cents'):
+                    self.pack.from_answer(old)
 
     def test_wrong_currency_before_amount_format(self):
         from ..models.setting_adapters import Approval
@@ -280,15 +286,35 @@ class TestApprovalRoute(TransactionCase):
             result = self.plan._past_results('approvals', saved, [
                 ['Example', self.question.name, raw, examples[-1]['outcome']]])
             self.assertEqual(result['same'], 1)
-            self.assertIn('500,000 VND', result['sample']['rule'])
+            self.assertEqual(result['sample']['rule'], self.question.name)
             self.assertEqual(result['sample']['detail'], self.question.name + ' · ' + str(raw))
         for unit, digits in [('VND', 0), ('IDR', 0), ('USD', 2)]:
             spec = dict(unit=unit, digits=digits)
-            for raw in (500.25, '500.25', 10**13 + 0.5, '10000000000000.5', '0.500'):
+            for raw in (500.25, '500.25', 10**13 + 0.5, '10000000000000.5', '1500000.0',
+                        '500.5', '1e+16', '2.5e-5', '0.12345678', 12.345):
                 self.assertEqual(self.plan._past_approval_value(raw, 'amount', spec), float(raw))
+        for raw in ('1500.000', '001.000', '12.345', '500.125', '1,000.000', '1.000,000', '1500.0000', '500,5'):
+            with self.assertRaisesRegex(UserError, 'Check row 2:'):
+                self.plan._past_results('approvals', saved, [
+                    ['Example', self.question.name, raw, examples[-1]['outcome']]])
+        for raw in ('0.500', '500.125', '12.345'):
+            self.assertEqual(self.plan._past_approval_value(raw, 'amount', spec), float(raw))
         self.assertEqual(self.plan._past_approval_value(0.1 + 0.2, 'amount', spec), 0.3)
         with self.assertRaisesRegex(UserError, 'Type 1000'):
             self.plan._past_approval_value('500.000', 'net_total', dict(unit='SGD', digits=2))
+
+    def test_released_past_approval_digest(self):
+        # Fixed comparison generated with the released _past_compare,
+        # _past_results and _case, including a match and a difference.
+        question = SimpleNamespace(name='Who approves?', process_key='example')
+        saved = {'AP-17': SimpleNamespace(answer_id=SimpleNamespace(question_id=question))}
+        data = [['Example', question.name, '500.0', 'Manager'], ['Second', question.name, '500.5', 'Finance']]
+        example = dict(rule='Approval', outcome='Manager', detail='500 VND')
+        with patch.object(type(self.plan), '_cases_approvals', return_value=[example]):
+            result = self.plan._past_results('approvals', saved, data)
+        canonical = [result['rows'], result['total'], result['sample']]
+        digest = hashlib.sha256(json.dumps([[7, 'en_US'], canonical], sort_keys=True).encode()).hexdigest()
+        self.assertEqual(digest, '3456e54e916d2104dfae50c7033b218727635a4e8cbcb4e7e7e27f27fc586f60')
 
     def test_past_approval_upload_mapping_and_signed_detail(self):
         currency = self.env.ref('base.SGD')
@@ -335,7 +361,7 @@ class TestApprovalRoute(TransactionCase):
         # Rebuild the signed form used before the currency parser was added.
         source = self.plan._past_file(key)
         legacy = dict(topic=self.question.bank_key, title='Example 1', detail=self.question.name + ' · 500.00',
-                      outcome=example['outcome'], rule=self.question.name + ' · ' + example['detail'],
+                      outcome=example['outcome'], rule=self.question.name,
                       before=example['outcome'], count=0)
         canonical = [[], 2, legacy]
         digest = hashlib.sha256(json.dumps([state + [source.id, source.mapping], canonical],

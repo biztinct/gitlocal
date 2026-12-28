@@ -34,6 +34,13 @@ async function openReview(rows) {
 const check = () => contains(".cs-draft-row button:contains('Check draft')").click();
 const control = (label) => contains(`.cs-draft-check button:contains('${label}')`);
 
+test("a failed accepted answer can still be checked", async () => {
+    await openReview([draft(1, {kind: "set", pack: false, issue: "Check the choice.", save_failed: true,
+        fields: [], choices: [], value: {}})]);
+    await contains(".cs-table button:contains('Check the draft')").click();
+    expect(".cs-review-edit").toHaveCount(1);
+});
+
 test("a note that needs an HR manager has no draft action", async () => {
     const reason = "Ask an HR manager to check the daily travel allowance.";
     await openReview([draft(1, {kind: "manual", pack: false, blocked: reason, read_only: true, issue: ""})]);
@@ -598,7 +605,7 @@ test("choosing again keeps each still active match selected", async () => {
 });
 
 // Sample controller response. The server test checks it against the shared grammar.
-const moneyRules = {"whole": ["([0-9]+|[1-9][0-9]{0,2}(?: [0-9]{3})+)", "([1-9][0-9]{0,2}(?:\\.[0-9]{3}){2,}|[1-9][0-9]{0,2}(?:,[0-9]{3}){2,})", "([1-9][0-9]{0,2}[.,][0-9]{3})"], "decimal": ["([1-9][0-9]?(?:,[0-9]{2})+,[0-9]{3})(?:\\.([0-9]+))?", "([0-9]+|[1-9][0-9]{0,2}(?: [0-9]{3})+)(?:[.,]([0-9]+))?", "([1-9][0-9]{0,2}(?:\\.[0-9]{3}){2,}|[1-9][0-9]{0,2}(?:,[0-9]{3}){2,})", "([1-9][0-9]{0,2}(?:\\.[0-9]{3})+),([0-9]+)", "([1-9][0-9]{0,2}(?:,[0-9]{3})+)\\.([0-9]+)"], "ambiguous": "[1-9][0-9]{0,2}[.,][0-9]{3}", "zeroGroup": "0[0-9]{0,2}[ .,][0-9]{3}(?:[ .,][0-9]+)*", "maxLength": 64, "maxDigits": 12};
+const moneyRules = {"whole": ["([0-9]+|[1-9][0-9]{0,2}(?: [0-9]{3})+)", "([1-9][0-9]{0,2}(?:\\.[0-9]{3}){2,}|[1-9][0-9]{0,2}(?:,[0-9]{3}){2,})", "([1-9][0-9]{0,2}[.,][0-9]{3})"], "decimal": ["([1-9][0-9]?(?:,[0-9]{2})+,[0-9]{3})(?:\\.([0-9]+))?", "([0-9]+|[1-9][0-9]{0,2}(?: [0-9]{3})+)(?:[.,]([0-9]+))?", "([1-9][0-9]{0,2}(?:\\.[0-9]{3}){2,}|[1-9][0-9]{0,2}(?:,[0-9]{3}){2,})", "([1-9][0-9]{0,2}(?:\\.[0-9]{3})+),([0-9]+)", "([1-9][0-9]{0,2}(?:,[0-9]{3})+)\\.([0-9]+)"], "ambiguous": "[1-9][0-9]{0,2}[.,][0-9]{3}", "paddedGroup": "0[0-9]{1,2}[.,][0-9]{3}", "zeroGroup": "0[0-9]{0,2}[ .,][0-9]{3}(?:[ .,][0-9]+)*", "maxLength": 64, "maxDigits": 12};
 const moneyReasons = {
     "empty": "Type an amount.",
     "invalid": "Use numbers only, like 500000.",
@@ -665,8 +672,9 @@ const moneyCases = [
     ["500.000", 500000, "ambiguous", "ambiguousThree"],
     ["500,000", 500000, "ambiguous", "ambiguousThree"],
     ["0.500", "noCents", "decimals", 0.5],
-    ["00.500", "noCents", "decimals", 0.5],
-    ["001,000", "noCents", "decimals", 1],
+    ["00.500", "noCents", "decimals", "ambiguousThree"],
+    ["001,000", "noCents", "decimals", "ambiguousThree"],
+    ["000,500", "noCents", "decimals", "ambiguousThree"],
     ["500.5", "noCents", 500.5, 500.5],
     ["500,5", "noCents", 500.5, 500.5],
     ["1.000,25", "noCents", 1000.25, 1000.25],
@@ -677,7 +685,15 @@ const moneyCases = [
     ["123456789012.34", "noCents", 123456789012.34, 123456789012.34],
     ["1,000.123", "noCents", "decimals", 1000.123],
     ["1.000,123", "noCents", "decimals", 1000.123],
-    ["1000.000", 1000, "decimals", 1000],
+    ["1000.000", "noCents", "decimals", 1000],
+    ["1500,000", "noCents", "decimals", 1500],
+    ["1500.000", "noCents", "decimals", 1500],
+    ["1500.0000", "noCents", "decimals", 1500],
+    ["1.000,000", "noCents", "decimals", 1000],
+    ["1,000.000", "noCents", "decimals", 1000],
+    ["1 000 000,000", "noCents", "decimals", 1000000],
+    ["1500000.0", 1500000, 1500000, 1500000],
+    ["1.500.000", 1500000, 1500000, 1500000],
     [1.234, 1, 1.23, 1.234],
     ["123456789012.123", "noCents", "decimals", 123456789012.123],
     [0, 0, 0, 0],
@@ -1375,6 +1391,15 @@ test("shared trip costs are fixed and a new cost can be proposed", () => {
     const choices = {shared: true, shared_note: "Every company here uses this list.",
         items: [{id: 7, name: "Taxi", active: true, sequence: 4}], titles: ["Trip cost", "Order", "In use"],
         add: "Add a trip cost", choose: "Change a trip cost", on: "In use", off: "Switched off"};
+    const existing = [{id: 7, active: true, sequence: 4, name: "Taxi", rename: false}];
+    const own = timeForm("trip_cost_types", {...choices, orderable: [7]}, existing);
+    expect(own.box("name").disabled).toBe(true);
+    expect(own.box("active").disabled).toBe(true);
+    expect(own.box("sequence").disabled).toBe(false);
+    own.set("sequence", "12");
+    expect(own.read()[0].sequence).toBe(12);
+    const fixed = timeForm("trip_cost_types", {...choices, orderable: []}, existing);
+    expect(fixed.box("sequence").disabled).toBe(true);
     const shared = timeForm("trip_cost_types", choices, []);
     expect(shared.target.textContent.includes("Taxi")).toBe(true);
     expect(shared.box("id")).toBe(null);

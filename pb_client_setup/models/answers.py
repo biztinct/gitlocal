@@ -433,6 +433,8 @@ class SetupAnswers(models.Model):
                               lines=pack.client_lines(value, company, added))
         if not result['status'] and answer.value:
             result['status'] = self.env._('Draft for your administrator')
+        if pack.name in ('trip_cost_types', 'claim_year_limits') and not pack._ready():
+            result.update(readonly=True, saved=False, status=pack.later(company)['client'])
         return result
 
     def _pack_document_suggestions(self, question, person):
@@ -454,6 +456,8 @@ class SetupAnswers(models.Model):
         pack = question._pack()
         if not pack or not isinstance(data, dict):
             raise UserError(self.env._('Choose an answer and try again.'))
+        if pack.name in ('trip_cost_types', 'claim_year_limits'):
+            pack._require_service(plan.company_id)
         if revision != (answer.revision or 0):
             raise UserError(self.env._('Someone has changed this answer. Open it again to see their changes.'))
         if answer.state == 'skipped':
@@ -466,7 +470,8 @@ class SetupAnswers(models.Model):
             # to the confirmed answer until a replacement is confirmed.
             plan.env['pb.cs.answer.edit'].sudo().create({
                 'answer_id': answer.id, 'user_id': self.env.uid, 'base_revision': answer.revision,
-                'value': answer.value, 'guided_input': answer.guided_input,
+                'value': pack.edit_value(answer) if pack.name == 'trip_cost_types' else answer.value,
+                'guided_input': answer.guided_input,
             })
             return answer
         if edit:

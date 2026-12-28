@@ -45,6 +45,7 @@ export function moneyPreview(raw, spec, messages, language, positive = false) {
     if (!text) return error(messages.empty);
     if (/^[-−]/.test(text)) return error(messages.negative);
     const matches = pattern => new RegExp("^(?:" + pattern + ")$").exec(text);
+    if (digits === 3 && matches(rules.paddedGroup)) return error(messages.ambiguousThree);
     if (digits && matches(rules.ambiguous)) return error(digits === 3 ? messages.ambiguousThree : ambiguous);
     if (!digits && matches(rules.zeroGroup)) return error(messages.noCents);
     for (const pattern of digits ? rules.decimal : [...rules.whole, ...rules.decimal]) {
@@ -52,7 +53,7 @@ export function moneyPreview(raw, spec, messages, language, positive = false) {
         if (!match) continue;
         const whole = match[1].replace(/[^0-9]/g, "");
         let fraction = match[2] || "";
-        if (!digits && /^0*$/.test(fraction)) fraction = "";
+        if (!digits && /^0{1,2}$/.test(fraction)) fraction = "";
         if (digits === 3 && fraction.length === 4 && fraction.endsWith("0")) fraction = fraction.slice(0, -1);
         if (whole.length > rules.maxDigits) return error(messages.large);
         if (fraction.length > digits) return precisionError();
@@ -466,14 +467,19 @@ export function timeControl(target, step, initial, labels, markControl) {
                     const name = field(first, row, "name", headings[0], "text");
                     if (row.id && row.name === c.sources?.[row.id]) name.value = costs[row.id];
                     name.addEventListener("input", () => {
+                        delete row.rename;
                         if (row.id && c.sources?.[row.id] && name.value.trim() === costs[row.id]) {
                             row.name = c.sources[row.id];
                         }
                     });
                     const order = field(card, row, "sequence", headings[1], "number", {column: true, min: 0, step: 1});
                     const active = field(card, row, "active", headings[2], "checkbox", {column: true});
-                    active.disabled = !row.id;
+                    active.disabled = c.shared || !row.id;
+                    name.disabled = Boolean(c.shared && row.id);
+                    order.disabled = Boolean(c.shared && row.id && !c.orderable?.includes(row.id) &&
+                        c.items.some(item => item.id === row.id && item.active));
                     if (source) source.addEventListener("input", () => {
+                        delete row.rename;
                         Object.assign(row, c.items.find(item => item.id === row.id) || {...blank(), name: ""});
                         name.value = row.name;
                         if (row.id && c.sources) row.name = c.sources[row.id];

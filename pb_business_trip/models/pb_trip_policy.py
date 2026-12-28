@@ -220,6 +220,16 @@ class PbTripExpenseCategory(models.Model):
         self.env.cr.execute("UPDATE ir_model SET id = id WHERE model = %s", (self._name,))
 
     @api.model
+    def _setup_reorder(self, before, sequence):
+        # The calling pack has verified ownership from the original decision.
+        # This path can change only the order, never the shared name or status.
+        self._setup_lock()
+        if (not before['id'] or not before['active'] or self._setup_state(before) != before
+                or type(sequence) is not int or not 0 <= sequence <= 2147483647):
+            raise ValidationError(_('Check the order and use of “%s”.', self.browse(before['id']).name))
+        self.browse(before['id']).write({'sequence': sequence})
+
+    @api.model
     def _setup_save(self, row, before, *, undo=False, languages=None):
         self._setup_lock()
         scope = self._setup_languages(languages)
@@ -243,7 +253,8 @@ class PbTripExpenseCategory(models.Model):
             issue = self._setup_change_issue(item.id, item.with_env(self.env).name, switching_off=switching_off)
             if issue:
                 raise ValidationError(issue)
-        if changes and self._setup_shared() and not undo and row['id']:
+        reactivating = not before['active'] and values['active'] and 'name' not in changes
+        if changes and self._setup_shared() and not undo and row['id'] and not reactivating:
             raise ValidationError(_('All companies share this list. Add a new cost or enter a switched-off cost’s name to use it again.'))
         if not row['id'] and not undo and before['active']:
             raise ValidationError(_('The trip cost name “%s” is already in use.', row['name']))
