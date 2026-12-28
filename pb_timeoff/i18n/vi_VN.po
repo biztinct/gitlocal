@@ -6049,3 +6049,15 @@ msgstr "Lịch này chưa có ngày lễ nào trong năm %s."
 #: code:addons/pb_timeoff/static/src/xml/pb_timeoff.xml:0
 msgid "Hours given"
 msgstr "Giờ được cấp"
+
+#. module: pb_timeoff
+#. odoo-python
+#: code:addons/pb_timeoff/models/rize_policy.py:0
+msgid "Attach a document to this request or ask HR to enter its reference."
+msgstr "Đính kèm tài liệu vào đơn này hoặc nhờ phòng nhân sự nhập mã tham chiếu của tài liệu."
+
+#. module: pb_timeoff
+#. odoo-python
+#: code:addons/pb_timeoff/models/rize_policy.py:0
+msgid "Enter the expected delivery date."
+msgstr "Nhập ngày dự sinh."

@@ -1226,6 +1226,18 @@ class LeavePolicyRequest(models.Model):
             and d.user_id != leave.employee_id.user_id and d.user_id != request.submitter_uid)
         return bool(steps and all(s.status == 'done' and s in decisions.step_id for s in steps))
 
+    def _pb_has_medical_evidence(self):
+        """Approvers assess the document. Only check its presence on this request."""
+        self.ensure_one()
+        if (self.sudo().pb_policy_medical_ref or '').strip():
+            return True
+        # Check at approval and retry, including uploads made after submission.
+        # Never read the file or copy its name into the request or audit trail.
+        return bool(self.id and self.env['ir.attachment'].sudo().search_count([
+            ('res_model', '=', 'hr.leave'), ('res_id', '=', self.id),
+            ('res_field', '=', False), ('type', '=', 'binary'), ('file_size', '>', 0),
+        ], limit=1))
+
     def _pb_validate_policy(self, preview=False):
         for leave in self:
             rule = leave.pb_policy_rule_id
@@ -1267,12 +1279,13 @@ class LeavePolicyRequest(models.Model):
                 if units > most:
                     raise UserError(_('One request of this kind of leave may be at most %(n)s %(unit)s; record an authorised exception.',
                                       n=_number(rule.max_request_days), unit=rule._pb_unit_words()))
-            if rule.medical_after_days and calendar_days > rule.medical_after_days and not facts.pb_policy_medical_ref:
-                raise UserError(_('A medical certificate reference is required for this consecutive absence.'))
-            if rule.category == 'wellness' and edition.country_id.code == 'ID' and not facts.pb_policy_medical_ref:
-                raise UserError(_('Indonesia wellness absence requires a medical certificate.'))
-            if rule.category == 'miscarriage' and not facts.pb_policy_medical_ref:
-                raise UserError(_('Miscarriage leave requires supporting medical evidence.'))
+            needs_document = (
+                (rule.medical_after_days and calendar_days > rule.medical_after_days)
+                or (rule.category == 'wellness' and edition.country_id.code == 'ID')
+                or rule.category in ('miscarriage', 'maternity')
+            )
+            if needs_document and not leave._pb_has_medical_evidence():
+                raise UserError(_('Attach a document to this request or ask HR to enter its reference.'))
             event_date = leave.pb_policy_event_date or (leave.pb_policy_expected_delivery if rule.category == 'maternity' else False)
             if rule.event_evidence_required and (not facts.pb_policy_eligibility_verified or not leave.pb_policy_event_key or not event_date):
                 raise UserError(_('HR must verify event eligibility and record its reference and date.'))
@@ -1332,8 +1345,8 @@ class LeavePolicyRequest(models.Model):
     def _pb_validate_maternity(self, leave, related, exception):
         rule = leave.pb_policy_rule_id
         code = rule.edition_id.country_id.code
-        if not leave.sudo().pb_policy_medical_ref or not leave.pb_policy_expected_delivery:
-            raise UserError(_('Maternity requires medical evidence and expected delivery date.'))
+        if not leave.pb_policy_expected_delivery:
+            raise UserError(_('Enter the expected delivery date.'))
         if code == 'IN' and leave.pb_policy_surviving_children < 0:
             raise UserError(_('Record the verified surviving-child count for the India entitlement.'))
         if code == 'VN' and leave.pb_policy_children_in_birth < 1:

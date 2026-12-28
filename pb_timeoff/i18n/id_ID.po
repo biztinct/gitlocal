@@ -5847,3 +5847,15 @@ msgstr "Belum ada hari libur di kalender ini untuk tahun %s."
 #: code:addons/pb_timeoff/static/src/xml/pb_timeoff.xml:0
 msgid "Hours given"
 msgstr "Jam diberikan"
+
+#. module: pb_timeoff
+#. odoo-python
+#: code:addons/pb_timeoff/models/rize_policy.py:0
+msgid "Attach a document to this request or ask HR to enter its reference."
+msgstr "Lampirkan dokumen pada pengajuan ini atau minta HR memasukkan nomor referensinya."
+
+#. module: pb_timeoff
+#. odoo-python
+#: code:addons/pb_timeoff/models/rize_policy.py:0
+msgid "Enter the expected delivery date."
+msgstr "Masukkan perkiraan tanggal persalinan."

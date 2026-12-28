@@ -288,6 +288,36 @@ class TestRizePolicy(TransactionCase):
         with self.assertRaises(UserError):
             annual.with_context(pb_leave_engine_apply=True).action_approve()
 
+    def test_document_uploaded_after_request_counts_at_approval(self):
+        sick = self._leave(self.sick, '2030-01-07', '2030-01-10')
+        with self.assertRaisesRegex(UserError, 'Attach a document'):
+            sick._pb_validate_policy()
+        self.env['pb.timeoff']._pb_attach_leave_files(sick, [{
+            'name': 'Document.pdf', 'data': b'%PDF-1.4', 'mimetype': 'application/pdf',
+        }])
+        self.assertEqual(sick.state, 'confirm')
+        sick.with_context(pb_leave_engine_apply=True).action_approve()
+        self.assertEqual(sick.state, 'validate')
+        self.assertEqual(sick.number_of_days, 4)
+        self.assertFalse(sick.sudo().pb_policy_medical_ref)
+
+    def test_only_current_request_documents_count(self):
+        other = self._leave(self.sick, '2030-01-01', '2030-01-03')
+        other._pb_validate_policy()  # Three days need no proof.
+        sick = self._leave(self.sick, '2030-01-07', '2030-01-10')
+        files = self.env['ir.attachment'].sudo()
+        files.create({'name': 'Other.pdf', 'raw': b'%PDF-1.4', 'res_model': 'hr.leave', 'res_id': other.id})
+        files.create({'name': 'Empty.pdf', 'res_model': 'hr.leave', 'res_id': sick.id})
+        files.create({'name': 'Link', 'type': 'url', 'url': 'https://example.invalid/',
+                      'res_model': 'hr.leave', 'res_id': sick.id})
+        with self.assertRaisesRegex(UserError, 'Attach a document'):
+            sick._pb_validate_policy()
+        doc = files.create({'name': 'Note.pdf', 'raw': b'%PDF-1.4', 'res_model': 'hr.leave', 'res_id': sick.id})
+        sick._pb_validate_policy()
+        doc.unlink()
+        with self.assertRaisesRegex(UserError, 'Attach a document'):
+            sick._pb_validate_policy()
+
     def test_india_first_pregnancy_and_expected_birth_are_supported(self):
         policy = self.policy.copy({'country_id': self.env.ref('base.in').id})
         self.Rule.create({'name': 'India maternity', 'edition_id': policy.id, 'category': 'maternity',
