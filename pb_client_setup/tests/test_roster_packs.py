@@ -275,9 +275,10 @@ class TestRosterPacks(TimePackCase, TransactionCase):
 
         # Exercise follower delivery too, with a separate manager using the inbox.
         manager = self.env['res.users'].with_context(no_reset_password=True).create(dict(
-            name='Leave manager', login='leave-manager@example.invalid', notification_type='inbox',
+            name='Leave manager', login='leave-manager@example.invalid',
             company_id=self.company.id, company_ids=[Command.set(self.company.ids)],
             group_ids=[Command.link(self.env.ref('base.group_user').id)]))
+        manager.notification_type = 'inbox'
         person.leave_manager_id = manager
         followers = person.work_contact_id | manager.partner_id
         leave.message_subscribe(partner_ids=followers.ids)
