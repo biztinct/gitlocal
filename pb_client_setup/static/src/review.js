@@ -156,6 +156,14 @@ export class SetupReview extends Component {
         // Keep the destination and its menu together in the current window.
         const name = row.link.label;
         if (row.link.direct) return this.openTarget(row.link.direct, null, true);
+        if (row.link.expense_step) {
+            // Expenses reads its last selected Settings item in this tab and
+            // checks that it is still available to the signed-in user.
+            try {
+                window.sessionStorage.setItem("pbst.ws.expenses.step", row.link.expense_step);
+            } catch { /* The button also names the item for private browsing. */ }
+            return this.openTarget(row.link.action, row.link.context, true);
+        }
         if (row.link.context?.config_id || row.link.context?.pb_config || row.pack === "pay_change_alert" || row.pack === "site_brand" || this.companyAnswer(row)) {
             return this.openTarget(row.link.action, row.link.context, true);
         }

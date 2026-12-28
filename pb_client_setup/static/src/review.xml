@@ -335,7 +335,7 @@
         <button t-if="row.implementer_link?.action" class="cs-link" t-on-click="() => this.openTarget(row.implementer_link.action, row.implementer_link.context, true)">
           <t t-esc="row.implementer_link.label"/> <t t-out="icon('arrow', 14)"/>
         </button>
-        <button t-if="row.link.action" class="cs-link" t-on-click="() => this.open(row)">Open in settings <t t-out="icon('arrow', 14)"/></button>
+        <button t-if="row.link.action" class="cs-link" t-on-click="() => this.open(row)"><t t-if="row.link.open_label" t-esc="row.link.open_label"/><t t-else="">Open in settings</t> <t t-out="icon('arrow', 14)"/></button>
       </div>
       <p t-if="state.checkError and state.errorArea === 'action'" t-ref="actionError" tabindex="-1" role="alert" class="pbgs-hint pbgs-hint--warn" t-esc="state.checkError"/>
     </section>

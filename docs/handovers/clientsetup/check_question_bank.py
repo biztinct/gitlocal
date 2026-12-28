@@ -1,5 +1,7 @@
 """Check the review document against the product catalogue, without a database."""
 
+import ast
+import json
 import re
 import subprocess
 import unittest
@@ -17,6 +19,46 @@ IDS = {row[0].strip() for row in QUESTIONS}
 
 
 class QuestionBankCoverage(unittest.TestCase):
+    def test_no_question_codes_in_visible_words(self):
+        module = ROOT / 'pb_client_setup'
+        code = re.compile(r'[A-Z]{2}-\d{2}')
+
+        def check(source, words):
+            self.assertNotRegex(words or '', code, str(source))
+
+        for _, key, name, example, detail in questions(BANK):
+            check(key, ' '.join((name, example, detail)))
+        for path in (module / 'data').glob('*.xml'):
+            for field in ElementTree.parse(path).iter('field'):
+                if field.get('name') != 'bank_key':
+                    check(path, field.text)
+        # Earlier versions are migration inputs only. Check each live translation.
+        history = json.loads((module / 'migrations/question_wording.json').read_text())
+        for key, fields in history.items():
+            for languages in fields.values():
+                for versions in languages.values():
+                    check(key, versions[-1])
+        for path in (module / 'i18n').glob('*.po'):
+            for match in re.finditer(r'^(?:msgid|msgstr)(?:\[\d+\])? (".*"(?:\n".*")*)', path.read_text(), re.M):
+                check(path, ast.literal_eval('(' + match[1] + ')'))
+        for directory in ('models', 'controllers'):
+            for path in (module / directory).glob('*.py'):
+                for call in ast.walk(ast.parse(path.read_text())):
+                    if (isinstance(call, ast.Call) and call.args
+                            and (getattr(call.func, 'id', '') == '_' or getattr(call.func, 'attr', '') == '_')
+                            and isinstance(call.args[0], ast.Constant)):
+                        check(path, call.args[0].value)
+        for directory in ('views', 'static/src'):
+            for path in (module / directory).rglob('*.js'):
+                for message in re.finditer(r'''_t\(\s*(["'`])(.*?)\1''', path.read_text(), re.S):
+                    check(path, message[2])
+            for path in (module / directory).rglob('*.xml'):
+                for node in ElementTree.parse(path).iter():
+                    check(path, node.text)
+                    check(path, node.tail)
+                    for attr in ('string', 'title', 'placeholder', 'aria-label', 'help'):
+                        check(path, node.get(attr))
+
     def test_translation_occurrences(self):
         # The importer ignores bare file paths even when msgfmt accepts them.
         for path in (ROOT / 'pb_client_setup' / 'i18n').glob('*.po'):

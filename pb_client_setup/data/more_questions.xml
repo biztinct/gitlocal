@@ -749,7 +749,7 @@ Currency</field>
     <field name="sequence">150</field>
     <field name="name">Can staff send claims above their yearly limit?</field>
     <field name="example">Yes. The approver checks the extra amount.</field>
-    <field name="detail">This matters only when a kind of expense has a yearly limit. Choose who approves claims in AP-11.</field>
+    <field name="detail">This applies only to expenses with a yearly limit. Choose the approvers in the question “Who should sign off on expense claims?”</field>
     <field name="shape">choice</field>
     <field name="adapter_key">claim_over_limit</field>
   </record>
@@ -808,7 +808,7 @@ How to pay</field>
     <field name="sequence">155</field>
     <field name="name">Who approves trips, claims and the final check of advances?</field>
     <field name="example">The manager approves the trip and its advance together.</field>
-    <field name="detail">See AP-62 for trips, AP-11 for claims and AP-63 for settling advances.</field>
+    <field name="detail">See the approval questions for business trips, expense claims and trip cash advance settlements.</field>
     <field name="shape">path</field>
     <field name="adapter_key">ex_08</field>
     <field name="retired_into" ref="q_ap_62" />

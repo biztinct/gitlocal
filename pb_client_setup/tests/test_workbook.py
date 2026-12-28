@@ -183,7 +183,7 @@ class TestSheets(TransactionCase):
         self.company.currency_id = currency
         path = self.service.env.ref('pb_client_setup.q_ap_17')
         route = 'Their manager\nManager’s manager\nOnly above an amount | | 500.25 | VND'
-        with self.assertRaisesRegex(UserError, 'Check the decimal places'):
+        with self.assertRaisesRegex(UserError, 'This currency has no cents'):
             self.service._sheet_value(path, route)
         pack = path._pack()
         rows = [dict(kind='manager'), dict(kind='manager2'), dict(kind='amount', amount=500.25, currency='VND')]

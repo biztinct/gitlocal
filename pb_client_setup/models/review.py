@@ -822,10 +822,10 @@ class Review(models.Model):
                 reason = (self.env._('Now asked under %(question)s', question=question.retired_into.name)
                           if question.retired_into else self.env._('Earlier answer'))
                 if question.bank_key == 'WF-25':
-                    reason += ' · ' + self.env._('For permission to unlock a day, see AP-64.')
+                    reason += ' · ' + self.env._('See the question “Who should sign off on unlocking a day of attendance?”')
                 link = False
                 if question.bank_key == 'EX-08':
-                    reason += ' · ' + self.env._('See AP-62 for trips, AP-11 for claims and AP-63 for settling advances.')
+                    reason += ' · ' + self.env._('See the approval questions for business trips, expense claims and trip cash advance settlements.')
                 if question.bank_key in ('EX-08', 'NS-09', 'NS-10') and self.env.user.has_group('base.group_system'):
                     destination = self._manual_link(question)
                     if self.env.ref(destination['action'], raise_if_not_found=False):

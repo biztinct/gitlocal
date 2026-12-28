@@ -2918,10 +2918,10 @@ msgstr ""
 #: model:pb.cs.question,example:pb_client_setup.q_co_01
 msgid ""
 "Our made-up company is Orchid Works Ltd. On its letters, show registration "
-"number ORC-104 and tax number TAX-207."
+"number ORC104 and tax number TAX207."
 msgstr ""
 "Perusahaan rekaan kami bernama Orchid Works Ltd. Cantumkan nomor pendaftaran"
-" ORC-104 dan nomor pajak TAX-207 pada suratnya."
+" ORC104 dan nomor pajak TAX207 pada suratnya."
 
 #. module: pb_client_setup
 #: model:pb.cs.question,example:pb_client_setup.q_ws_22
@@ -10452,8 +10452,8 @@ msgstr "Ya. Pemberi persetujuan memeriksa kelebihannya."
 
 #. module: pb_client_setup
 #: model:pb.cs.question,detail:pb_client_setup.q_ex_03
-msgid "This matters only when a kind of expense has a yearly limit. Choose who approves claims in AP-11."
-msgstr "Ini hanya berlaku jika jenis biaya memiliki batas tahunan. Pilih pemberi persetujuan di AP-11."
+msgid "This applies only to expenses with a yearly limit. Choose the approvers in the question “Who should sign off on expense claims?”"
+msgstr "Ini hanya berlaku untuk biaya dengan batas tahunan. Pilih pemberi persetujuan dalam pertanyaan “Siapa yang perlu menyetujui permintaan penggantian biaya?”"
 
 #. module: pb_client_setup
 #: model:pb.cs.question,name:pb_client_setup.q_ex_04
@@ -10544,8 +10544,8 @@ msgstr "Manajer menyetujui perjalanan dan uang mukanya sekaligus."
 #. odoo-python
 #: code:addons/pb_client_setup/models/review.py:0
 #: model:pb.cs.question,detail:pb_client_setup.q_ex_08
-msgid "See AP-62 for trips, AP-11 for claims and AP-63 for settling advances."
-msgstr "Lihat AP-62 untuk perjalanan, AP-11 untuk klaim, dan AP-63 untuk penyelesaian uang muka."
+msgid "See the approval questions for business trips, expense claims and trip cash advance settlements."
+msgstr "Lihat pertanyaan persetujuan untuk perjalanan dinas, permintaan penggantian biaya, dan penyelesaian uang muka perjalanan dinas."
 
 #. module: pb_client_setup
 #: model:pb.cs.question,name:pb_client_setup.q_hi_01
@@ -20276,8 +20276,8 @@ msgstr "Pilih baris di Jawaban. Kosongkan sel ini."
 #. module: pb_client_setup
 #. odoo-python
 #: code:addons/pb_client_setup/models/review.py:0
-msgid "For permission to unlock a day, see AP-64."
-msgstr "Lihat AP-64 untuk izin membuka kunci hari."
+msgid "See the question “Who should sign off on unlocking a day of attendance?”"
+msgstr "Lihat pertanyaan “Siapa yang perlu menyetujui pembukaan kembali catatan kehadiran satu hari?”"
 
 #. module: pb_client_setup
 #. odoo-python
@@ -26466,12 +26466,6 @@ msgstr "Ada %(count)s skema gaji yang memakai berkas atau mata uang lain. Periks
 #. module: pb_client_setup
 #. odoo-python
 #: code:addons/pb_client_setup/models/claim_packs.py:0
-msgid "Nobody can claim this."
-msgstr "Tidak ada yang boleh mengajukan biaya ini."
-
-#. module: pb_client_setup
-#. odoo-python
-#: code:addons/pb_client_setup/models/claim_packs.py:0
 msgid "People already above this limit, including claims awaiting approval: %s."
 msgstr "Jumlah orang yang sudah melebihi batas ini, termasuk klaim yang menunggu persetujuan: %s."
 
@@ -26519,12 +26513,6 @@ msgstr "Ketik 1000 atau 1000.000."
 
 #. module: pb_client_setup
 #. odoo-python
-#: code:addons/pb_client_setup/models/money.py:0
-msgid "Use up to 12 digits before the decimal mark. Check the decimal places."
-msgstr "Gunakan paling banyak 12 angka sebelum tanda desimal. Periksa angka setelah tanda desimal."
-
-#. module: pb_client_setup
-#. odoo-python
 #: code:addons/pb_client_setup/models/past.py:0
 msgid "Check row %(line)s: %(reason)s"
 msgstr "Periksa baris %(line)s: %(reason)s"
@@ -26534,3 +26522,63 @@ msgstr "Periksa baris %(line)s: %(reason)s"
 #: code:addons/pb_client_setup/models/cases.py:0
 msgid "We could not read the amount in this approval rule."
 msgstr "Jumlah dalam aturan persetujuan ini tidak dapat dibaca."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/money.py:0
+msgid "Type an amount."
+msgstr "Masukkan jumlah."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/money.py:0
+msgid "Use numbers only, like 500000."
+msgstr "Gunakan angka saja, misalnya 500000."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/money.py:0
+msgid "The amount cannot be below zero."
+msgstr "Jumlah tidak boleh kurang dari nol."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/money.py:0
+msgid "This currency has no cents. Type a whole amount, like 500000."
+msgstr "Mata uang ini tidak menggunakan sen. Masukkan angka bulat, misalnya 500000."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/money.py:0
+msgid "Use at most %(digits)s decimal places."
+msgstr "Gunakan paling banyak %(digits)s angka di belakang koma."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/money.py:0
+msgid "Use at most 1 decimal place."
+msgstr "Gunakan paling banyak 1 angka di belakang koma."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/money.py:0
+msgid "This amount is too large."
+msgstr "Jumlah ini terlalu besar."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/claim_packs.py:0
+msgid "Staff cannot claim this in %(year)s."
+msgstr "Staf tidak dapat mengajukan klaim ini pada tahun %(year)s."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/claim_packs.py:0
+msgid "Every claim for this in %(year)s goes over the limit. The approver decides."
+msgstr "Semua klaim untuk biaya ini pada tahun %(year)s melebihi batas. Pemberi persetujuan yang memutuskan."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/claim_packs.py:0
+msgid "Open %(place)s"
+msgstr "Buka %(place)s"

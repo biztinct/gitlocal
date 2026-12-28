@@ -190,6 +190,7 @@ and say what replaced it.
 | CS183 | 2026-12-28 | Client set-up 19.0.17.1.2, Business Trips 19.0.1.7.3 and yearly claim limits 19.0.1.0.3. | Fix the claim count. Check shared trip costs across companies without revealing another company’s data. Restore missing translations as well as earlier names. Check past approval amounts in the rule’s currency and use the same examples in the browser and server tests. Database and browser checks are due. |
 | CS184 | 2026-12-28 | Client set-up 19.0.17.1.3 and Business Trips 19.0.1.7.4. | Undo checks and restores only languages active both at Confirm and now. Keep later translations. Show each bad approval file row and keep other checks open when one rule has an unreadable amount. Keep the earlier signed comparison text for unchanged amounts. Database and browser checks are due. |
 | CS185 | 2026-12-28 | Client set-up 19.0.17.1.4. | Keep earlier numeric approval limits when reopening an answer. Check newly typed amounts in the chosen currency. Test saved answers through the signed-in user’s question page and load a shipped translation without switching off a website language. Database and browser checks are due. |
+| CS186 | 2026-12-28 | Client set-up 19.0.17.1.5. | Explain each amount error and what a zero yearly limit means under the current claim rules. Replace question codes in help and review with plain names. Open the matching Expenses settings item. Database and browser checks are due. |
 
 ### CS114 — Approval amounts checked against their producers, 24 December 2026
 

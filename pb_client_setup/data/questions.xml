@@ -325,7 +325,7 @@ Destination and whether shown</field>
     <field name="bank_key">CO-01</field>
     <field name="sequence">26</field>
     <field name="name">What legal name, tax number and registration number should appear on documents?</field>
-    <field name="example">Our made-up company is Orchid Works Ltd. On its letters, show registration number ORC-104 and tax number TAX-207.</field>
+    <field name="example">Our made-up company is Orchid Works Ltd. On its letters, show registration number ORC104 and tax number TAX207.</field>
     <field name="detail">Use the registration papers for this company only. The currency stays the same.</field>
     <field name="shape">list</field>
     <field name="answer_hint">Legal company name

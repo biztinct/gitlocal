@@ -314,7 +314,7 @@ class TestApprovalRoute(TransactionCase):
             upload(['abc', '500.000', '500.00'])
         errors = str(caught.exception).splitlines()
         self.assertEqual(len(errors), 2)
-        self.assertTrue(errors[0].startswith('Check row 2: Use up to 12 digits'))
+        self.assertEqual(errors[0], 'Check row 2: Use numbers only, like 500000.')
         self.assertEqual(errors[1], 'Check row 3: Type 1000 or 1000.00.')
         self.assertFalse(self.plan._past_file(key).mapping)
         upload(['500.00', '500'])

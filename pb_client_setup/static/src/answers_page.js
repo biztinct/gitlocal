@@ -15,6 +15,8 @@ export function moneyPreview(raw, spec, messages, language, positive = false) {
     const {rules, invalid, ambiguous} = messages;
     const {digits, unit} = spec;
     const error = message => ({error: message, text: message});
+    const precisionError = () => error(!digits ? messages.noCents : digits === 1 ? messages.oneDecimal
+        : messages.decimals.replace("%(digits)s", digits));
     const display = (value, precision = {maximumFractionDigits: digits}) => {
         if (positive && !value) return error(messages.positive);
         const format = new Intl.NumberFormat(language?.replace("_", "-") || undefined, precision);
@@ -22,26 +24,33 @@ export function moneyPreview(raw, spec, messages, language, positive = false) {
     };
     // A saved numeric value has no ambiguous punctuation.
     if (typeof raw === "number") {
-        if (!Number.isFinite(raw) || raw < 0) return error(invalid);
+        if (!Number.isFinite(raw)) return error(invalid);
+        if (raw < 0) return error(messages.negative);
         // Approval facts can carry earlier numeric limits. Keep every digit
         // when reopening one, even in a currency now entered as whole units.
         if (spec.currency === true) {
-            return raw >= 1e15 ? error(invalid) : display(raw, {maximumSignificantDigits: 17});
+            return raw >= 1e15 ? error(messages.large) : display(raw, {maximumSignificantDigits: 17});
         }
-        if (raw >= 10 ** rules.maxDigits ||
-            /e/i.test(String(raw)) || (String(raw).split(".")[1] || "").length > digits) return error(invalid);
+        if (raw >= 10 ** rules.maxDigits) return error(messages.large);
+        if (/e/i.test(String(raw)) || (String(raw).split(".")[1] || "").length > digits) return precisionError();
         return display(raw);
     }
-    if (typeof raw !== "string" || raw.length > rules.maxLength) return error(invalid);
+    if (raw == null) return error(messages.empty);
+    if (typeof raw !== "string") return error(invalid);
+    if (raw.length > rules.maxLength) return error(messages.large);
     const text = raw.replace(/[\u00a0\u202f]/g, " ").replace(/^[ \t\r\n]+|[ \t\r\n]+$/g, "");
+    if (!text) return error(messages.empty);
+    if (/^[-−]/.test(text)) return error(messages.negative);
     const matches = pattern => new RegExp("^(?:" + pattern + ")$").exec(text);
     if (digits && matches(rules.ambiguous)) return error(digits === 3 ? messages.ambiguousThree : ambiguous);
-    for (const pattern of rules[digits ? "decimal" : "whole"]) {
+    if (!digits && matches(rules.zeroGroup)) return error(messages.noCents);
+    for (const pattern of digits ? rules.decimal : [...rules.whole, ...rules.decimal]) {
         const match = matches(pattern);
         if (!match) continue;
         const whole = match[1].replace(/[^0-9]/g, "");
         const fraction = match[2] || "";
-        if (fraction.length > digits || whole.length > rules.maxDigits) return error(invalid);
+        if (whole.length > rules.maxDigits) return error(messages.large);
+        if (fraction.length > digits) return precisionError();
         return display(Number(whole + "." + fraction));
     }
     return error(invalid);
@@ -49,6 +58,7 @@ export function moneyPreview(raw, spec, messages, language, positive = false) {
 
 function moneyHint(input) {
     input.inputMode = "decimal";
+    input.addEventListener("input", () => { input.dataset.moneyEdited = "1"; });
     const hint = document.createElement("strong");
     hint.className = "cs-time-amount cs-money-preview";
     hint.setAttribute("aria-live", "polite");
@@ -58,8 +68,9 @@ function moneyHint(input) {
 
 function showMoney(input, hint, spec, messages, raw = input.value, positive = false) {
     const preview = moneyPreview(raw, spec, messages, document.documentElement.lang, positive);
-    hint.textContent = input.value ? preview.text : "";
-    input.setAttribute("aria-invalid", String(Boolean(input.value && preview.error)));
+    const show = input.value || input.dataset.moneyEdited;
+    hint.textContent = show ? preview.text : "";
+    input.setAttribute("aria-invalid", String(Boolean(show && preview.error)));
     return preview.value;
 }
 
@@ -415,7 +426,10 @@ export function timeControl(target, step, initial, labels, markControl) {
                         const blocked = kind.selectedOptions[0]?.disabled || row.currency !== c.currency;
                         amount.disabled = Boolean(blocked);
                         if (blocked) hint.textContent = c.fixed;
-                        else showMoney(amount, hint, {unit: c.currency, digits: c.digits}, labels.money, row.amount);
+                        else {
+                            const value = showMoney(amount, hint, {unit: c.currency, digits: c.digits}, labels.money, row.amount);
+                            if (value === 0 && c.zero && row.year) hint.textContent += " · " + c.zero.replace("%(year)s", row.year);
+                        }
                     }
                     if (row.currency !== c.currency) {
                         // Never relabel or convert a draft when the company currency changed.

@@ -12,7 +12,7 @@ from odoo.tools.misc import file_path
 from odoo.tools.translate import TranslationImporter
 
 from .test_time_packs import TimePackCase
-from ..models.money import AMOUNT_RULES, money_digits, parse_money
+from ..models.money import AMOUNT_RULES, money_digits, money_labels, parse_money
 from ..question_wording import stock_wording
 
 
@@ -210,6 +210,8 @@ class TestClaimPacks(ClaimCase, TransactionCase):
         row = self.row(answer, self.service)
         self.assertFalse(row['blocked'], row)
         self.assertEqual(row['link']['context'], {'pb_lens': 'workspace_settings'})
+        self.assertEqual(row['link']['expense_step'], pack.ref)
+        self.assertEqual(row['link']['open_label'], 'Open ' + pack.label)
         self.assertEqual([t['code'] for t in row['confirmations']], ticks)
         reader = self.row(answer, self.analyst)
         self.assertTrue(reader['read_only'] and reader['blocked'].startswith('Ask '))
@@ -379,6 +381,8 @@ class TestClaimPacks(ClaimCase, TransactionCase):
         # isolated browser tests use exactly the same fixture.
         js = (Path(__file__).parents[1] / 'static/tests/review.test.js').read_text()
         self.assertEqual(json.loads(js.split('const moneyRules = ', 1)[1].split(';', 1)[0]), AMOUNT_RULES)
+        reasons = json.loads(js.split('const moneyReasons = ', 1)[1].split(';', 1)[0])
+        self.assertEqual(money_labels(self.service.env), dict(reasons, rules=AMOUNT_RULES))
         cases = json.loads(js.split('const moneyCases = ', 1)[1].split(';', 1)[0])
         for code, places in [('VND', 0), ('IDR', 0), ('SGD', 2), ('USD', 2), ('KWD', 3), ('BHD', 3)]:
             digits = money_digits(self.env.ref('base.' + code))
@@ -386,11 +390,10 @@ class TestClaimPacks(ClaimCase, TransactionCase):
             for raw, *expected in cases:
                 with self.subTest(currency=code, raw=raw):
                     wanted = expected[(0, 2, 3).index(digits)]
-                    if wanted is None or isinstance(wanted, str):
+                    if isinstance(wanted, str):
                         with self.assertRaises(UserError) as refused:
                             parse_money(self.service.env, raw, digits)
-                        if wanted:
-                            self.assertEqual(str(refused.exception), 'Type 1000 or 1000.' + '0' * digits + '.')
+                        self.assertEqual(str(refused.exception), reasons[wanted] % {'digits': digits})
                     else:
                         self.assertEqual(parse_money(self.service.env, raw, digits), wanted)
             with self.assertRaises(UserError):
@@ -442,6 +445,13 @@ class TestClaimPacks(ClaimCase, TransactionCase):
         self.assertIn(kind.id, choices['kinds'])
         self.assertIn('Books', pack.previous_text(dict(rows=[{'0': '2028', '1': 'Books'}])))
         row = dict(kind=kind.id, year=2028, amount='0', currency=self.company.currency_id.name)
+        for allowed, words in [(True, 'Every claim for this in 2028 goes over the limit. The approver decides.'),
+                               (False, 'Staff cannot claim this in 2028.')]:
+            self.company.pb_expense_allow_over = allowed
+            value = pack.clean(dict(rows=[row]))
+            self.assertIn(words, pack.preview(value))
+            self.assertIn(words, pack.lines(value, self.company)[0][1])
+            self.assertIn(words, pack.confirmation(value, self.company)[1]['message'])
         for changes in [dict(currency='XXX'), dict(year=1999), dict(amount='-1'), dict(amount='SGD 100'),
                         dict(kind=False), dict(employee=1), dict(amount='')]:
             with self.assertRaises(UserError):
@@ -534,9 +544,31 @@ class TestClaimPacks(ClaimCase, TransactionCase):
                 clarification='Previous answer', revision=1, clarification_revision=1, state='talk'))
         notices = self.service.review_settings()['later']
         notice = next(item for item in notices if item['id'] == self.env.ref('pb_client_setup.q_ex_08').id)
-        for code in ('AP-62', 'AP-11', 'AP-63'):
-            self.assertIn(code, notice['reason'])
+        self.assertIn('business trips, expense claims and trip cash advance settlements', notice['reason'])
+        self.assertNotRegex(notice['reason'], r'[A-Z]{2}-\d{2}')
         self.assertFalse({'EX-02', 'EX-03', 'EX-05', 'EX-07'} & self.plan._targets(False).keys())
+
+    def test_claim_help_upgrade_keeps_local_wording(self):
+        path = Path(__file__).parents[1] / 'migrations' / '19.0.17.1.5'
+        question = self.env.ref('pb_client_setup.q_ex_03')
+        versions = stock_wording()['q_ex_03']['detail']
+        for lang in ('vi_VN', 'id_ID'):
+            self.env['res.lang']._activate_lang(lang)
+        question.update_field_translations('detail', {lang: words[-2] for lang, words in versions.items()})
+        question.update_field_translations('name', {'en_US': 'Our own question'})
+        self.env.flush_all()
+        for attempt in range(2):
+            for file in ('pre-migrate.py', 'post-migrate.py'):
+                spec = spec_from_file_location('claim_help', path / file)
+                migration = module_from_spec(spec)
+                spec.loader.exec_module(migration)
+                migration.migrate(self.env.cr, '19.0.17.1.4')
+                if file == 'pre-migrate.py':
+                    question.update_field_translations('name', {'en_US': 'A replacement title'})
+            self.assertEqual(question.with_context(lang='en_US').name, 'Our own question')
+            for lang, words in versions.items():
+                self.assertEqual(question.with_context(lang=lang).detail, words[-1])
+            self.env.flush_all()
 
     def test_upgrade_keeps_custom_text_and_old_answers(self):
         path = Path(__file__).parents[1] / 'migrations' / '19.0.17.0.0'

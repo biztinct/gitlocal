@@ -33,7 +33,8 @@ class ExpenseLink:
         return current, self.equal(current, decision.reviewed) is True
 
     def link(self):
-        return dict(action=self.action, context={'pb_lens': 'workspace_settings'}, label=self.label)
+        return dict(action=self.action, context={'pb_lens': 'workspace_settings'}, label=self.label,
+                    expense_step=self.ref, open_label=_('Open %(place)s', place=self.label))
 
     def can_open(self, company, payload=None):
         return not self.review_access(company)
@@ -457,6 +458,13 @@ class ClaimYearLimits(ExpenseRows):
     def _money(self, amount, currency):
         return '%s %s' % (currency, format_decimal(amount, locale=self.env.lang or 'en_US', decimal_quantization=False))
 
+    def _zero_note(self, company):
+        # An active zero leaves nothing to spend. The separate company
+        # setting decides whether a claim above that limit can still be sent.
+        if company.pb_expense_allow_over:
+            return _('Every claim for this in %(year)s goes over the limit. The approver decides.')
+        return _('Staff cannot claim this in %(year)s.')
+
     def choices(self, company):
         if self.model not in self.env:
             return {}
@@ -475,7 +483,7 @@ class ClaimYearLimits(ExpenseRows):
         return dict(kinds=kinds, sources=sources, currency=currency.name, digits=money_digits(currency), limits=limits,
                     year=today.year + int(today.month >= 11), titles=[_('Kind of expense'), _('Year'), _('Yearly limit')],
                     add=_('Add a limit'), personal=_('Individual limit'), fixed=_('Another currency'),
-                    current=_('Current limits'), everyone=_('Everyone'),
+                    current=_('Current limits'), everyone=_('Everyone'), zero=self._zero_note(company),
                     reenter=_('Enter a new amount in %s', currency.name))
 
     def _clean(self, raw, options, result):
@@ -506,8 +514,14 @@ class ClaimYearLimits(ExpenseRows):
 
     def lines(self, payload, company):
         names = self._page_names(company, payload, 'kind')
-        return [('%s · %s' % (names.get(row['kind'], row['name']), row['year']), self._money(row['amount'], row['currency'])
-                 if row['amount'] is not None else _('No limit')) for row in payload['rows']]
+        lines = []
+        for row in payload['rows']:
+            amount = row['amount']
+            value = _('No limit') if amount is None else self._money(amount, row['currency'])
+            if amount == 0:
+                value += ' · ' + self._zero_note(company) % {'year': row['year']}
+            lines.append(('%s · %s' % (names.get(row['kind'], row['name']), row['year']), value))
+        return lines
 
     def _save_reviewed(self, value, snapshot):
         # A previously approved claim did not use the new limit. A pending
@@ -538,7 +552,8 @@ class ClaimYearLimits(ExpenseRows):
                 continue
             title = '%s · %s · %s' % (row['name'], row['year'], self._money(row['amount'], row['currency']))
             if not row['amount']:
-                ticks.append(dict(code='zero%s' % index, message=title + ' · ' + _('Nobody can claim this.')))
+                note = self._zero_note(company) % {'year': row['year']}
+                ticks.append(dict(code='zero%s' % index, message=title + ' · ' + note))
             count = self.service(company)._setup_over_count(row)
             if count:
                 ticks.append(dict(code='above%s-%s' % (index, count), message=title + ' · ' + _(

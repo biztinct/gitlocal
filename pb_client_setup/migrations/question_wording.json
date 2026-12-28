@@ -659,13 +659,16 @@
     },
     "example": {
       "en_US": [
-        "Our made-up company is Orchid Works Ltd. On its letters, show registration number ORC-104 and tax number TAX-207."
+        "Our made-up company is Orchid Works Ltd. On its letters, show registration number ORC-104 and tax number TAX-207.",
+        "Our made-up company is Orchid Works Ltd. On its letters, show registration number ORC104 and tax number TAX207."
       ],
       "id_ID": [
-        "Perusahaan rekaan kami bernama Orchid Works Ltd. Cantumkan nomor pendaftaran ORC-104 dan nomor pajak TAX-207 pada suratnya."
+        "Perusahaan rekaan kami bernama Orchid Works Ltd. Cantumkan nomor pendaftaran ORC-104 dan nomor pajak TAX-207 pada suratnya.",
+        "Perusahaan rekaan kami bernama Orchid Works Ltd. Cantumkan nomor pendaftaran ORC104 dan nomor pajak TAX207 pada suratnya."
       ],
       "vi_VN": [
-        "Tên công ty giả định của chúng tôi là Orchid Works Ltd. Trên thư, ghi số đăng ký ORC-104 và mã số thuế TAX-207."
+        "Tên công ty giả định của chúng tôi là Orchid Works Ltd. Trên thư, ghi số đăng ký ORC-104 và mã số thuế TAX-207.",
+        "Tên công ty giả định của chúng tôi là Orchid Works Ltd. Trên thư, ghi số đăng ký ORC104 và mã số thuế TAX207."
       ]
     },
     "name": {
@@ -1118,15 +1121,18 @@
     "detail": {
       "en_US": [
         "Tell us whether a person can submit more than the allowance and who decides what happens to the extra amount.",
-        "This matters only when a kind of expense has a yearly limit. Choose who approves claims in AP-11."
+        "This matters only when a kind of expense has a yearly limit. Choose who approves claims in AP-11.",
+        "This applies only to expenses with a yearly limit. Choose the approvers in the question “Who should sign off on expense claims?”"
       ],
       "id_ID": [
         "Jelaskan apakah boleh melebihi batas. Jika perlu izin, sebutkan siapa yang menyetujui dan bukti yang diperlukan.",
-        "Ini hanya berlaku jika jenis biaya memiliki batas tahunan. Pilih pemberi persetujuan di AP-11."
+        "Ini hanya berlaku jika jenis biaya memiliki batas tahunan. Pilih pemberi persetujuan di AP-11.",
+        "Ini hanya berlaku untuk biaya dengan batas tahunan. Pilih pemberi persetujuan dalam pertanyaan “Siapa yang perlu menyetujui permintaan penggantian biaya?”"
       ],
       "vi_VN": [
         "Cho biết có cho phép vượt không. Nếu phải xin phép, nêu rõ ai duyệt và giấy tờ cần nộp.",
-        "Chỉ áp dụng khi loại chi phí có hạn mức năm. Chọn người duyệt yêu cầu trong AP-11."
+        "Chỉ áp dụng khi loại chi phí có hạn mức năm. Chọn người duyệt yêu cầu trong AP-11.",
+        "Chỉ áp dụng cho các khoản chi có hạn mức năm. Chọn người duyệt trong câu hỏi “Ai cần duyệt yêu cầu hoàn chi phí?”"
       ]
     },
     "example": {
@@ -1377,15 +1383,18 @@
     "detail": {
       "en_US": [
         "Separate permission to travel, money given before the trip, expenses claimed and the final check of money spent.",
-        "See AP-62 for trips, AP-11 for claims and AP-63 for settling advances."
+        "See AP-62 for trips, AP-11 for claims and AP-63 for settling advances.",
+        "See the approval questions for business trips, expense claims and trip cash advance settlements."
       ],
       "id_ID": [
         "Urutkan pemeriksa tiap jenis, batas nilai dan penggantinya. Penyelesaian berarti mencocokkan uang muka dengan biaya sebenarnya.",
-        "Lihat AP-62 untuk perjalanan, AP-11 untuk klaim, dan AP-63 untuk penyelesaian uang muka."
+        "Lihat AP-62 untuk perjalanan, AP-11 untuk klaim, dan AP-63 untuk penyelesaian uang muka.",
+        "Lihat pertanyaan persetujuan untuk perjalanan dinas, permintaan penggantian biaya, dan penyelesaian uang muka perjalanan dinas."
       ],
       "vi_VN": [
         "Ghi thứ tự duyệt từng loại, hạn mức và người thay thế. Quyết toán là đối chiếu tiền đã ứng với chi phí thực tế.",
-        "Xem AP-62 về công tác, AP-11 về hoàn tiền và AP-63 về quyết toán tạm ứng."
+        "Xem AP-62 về công tác, AP-11 về hoàn tiền và AP-63 về quyết toán tạm ứng.",
+        "Xem các câu hỏi về việc duyệt chuyến công tác, yêu cầu hoàn chi phí và quyết toán tiền tạm ứng công tác."
       ]
     },
     "example": {

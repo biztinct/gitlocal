@@ -24,6 +24,7 @@ AMOUNT_RULES = {
                 r'([1-9][0-9]{0,2}(?:,[0-9]{3})+)\.([0-9]+)'],
     # Four or more whole digits cannot be a leading thousands group.
     'ambiguous': r'[0-9]{1,3}[.,][0-9]{3}',
+    'zeroGroup': r'0[0-9]{0,2}[ .,][0-9]{3}(?:[ .,][0-9]+)*',
     'maxLength': 64,
     'maxDigits': 12,
 }
@@ -32,7 +33,13 @@ AMOUNT_RULES = {
 def money_labels(env):
     return dict(rules=AMOUNT_RULES, ambiguous=env._('Type 1000 or 1000.00.'),
                 ambiguousThree=env._('Type 1000 or 1000.000.'),
-                invalid=env._('Use up to 12 digits before the decimal mark. Check the decimal places.'),
+                empty=env._('Type an amount.'),
+                invalid=env._('Use numbers only, like 500000.'),
+                negative=env._('The amount cannot be below zero.'),
+                noCents=env._('This currency has no cents. Type a whole amount, like 500000.'),
+                decimals=env._('Use at most %(digits)s decimal places.'),
+                oneDecimal=env._('Use at most 1 decimal place.'),
+                large=env._('This amount is too large.'),
                 positive=env._('Enter an amount above zero.'))
 
 
@@ -41,15 +48,30 @@ def parse_money(env, raw, digits, *, positive=False):
     if type(raw) in (int, float):
         # A stored number already has a known decimal point, irrespective of language.
         number = Decimal(str(raw))
-        if not number.is_finite() or number < 0 or number >= 10**AMOUNT_RULES['maxDigits']:
+        if not number.is_finite():
             raise UserError(messages['invalid'])
-        whole, _point, fraction = format(number, 'f').partition('.')
+        if number < 0:
+            raise UserError(messages['negative'])
+        if number >= 10**AMOUNT_RULES['maxDigits']:
+            raise UserError(messages['large'])
+        whole, _point, fraction = format(abs(number), 'f').partition('.')
         fraction = fraction.rstrip('0')
-    elif isinstance(raw, str) and len(raw) <= AMOUNT_RULES['maxLength']:
+    elif isinstance(raw, str):
+        if len(raw) > AMOUNT_RULES['maxLength']:
+            raise UserError(messages['large'])
         text = raw.replace('\u00a0', ' ').replace('\u202f', ' ').strip(' \t\r\n')
+        if not text:
+            raise UserError(messages['empty'])
+        if text.startswith(('-', '−')):
+            raise UserError(messages['negative'])
         if digits and re.fullmatch(AMOUNT_RULES['ambiguous'], text):
             raise UserError(messages['ambiguousThree' if digits == 3 else 'ambiguous'])
-        for pattern in AMOUNT_RULES['decimal' if digits else 'whole']:
+        if not digits and re.fullmatch(AMOUNT_RULES['zeroGroup'], text):
+            raise UserError(messages['noCents'])
+        # In a whole-unit currency try thousands first, then recognise a
+        # fractional amount so the refusal explains why it cannot be used.
+        patterns = ([] if digits else AMOUNT_RULES['whole']) + AMOUNT_RULES['decimal']
+        for pattern in patterns:
             match = re.fullmatch(pattern, text)
             if match:
                 whole = re.sub(r'[^0-9]', '', match[1])
@@ -58,10 +80,18 @@ def parse_money(env, raw, digits, *, positive=False):
         else:
             raise UserError(messages['invalid'])
         number = Decimal(whole + '.' + fraction)
+    elif raw is None:
+        raise UserError(messages['empty'])
     else:
         raise UserError(messages['invalid'])
-    if len(whole) > AMOUNT_RULES['maxDigits'] or len(fraction) > digits:
-        raise UserError(messages['invalid'])
+    if len(whole) > AMOUNT_RULES['maxDigits']:
+        raise UserError(messages['large'])
+    if len(fraction) > digits:
+        if not digits:
+            raise UserError(messages['noCents'])
+        if digits == 1:
+            raise UserError(messages['oneDecimal'])
+        raise UserError(messages['decimals'] % {'digits': digits})
     if positive and not number:
         raise UserError(messages['positive'])
     return float(number)

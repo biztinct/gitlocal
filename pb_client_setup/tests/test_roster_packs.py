@@ -770,4 +770,5 @@ class TestRosterPacks(TimePackCase, TransactionCase):
             self.assertEqual(saved.state, 'answered')
             self.assertIn('Earlier week', draft._explanation())
             self.assertIn('Earlier person', saved._explanation())
-        self.assertTrue(any('AP-64' in n['reason'] for n in self.service.review_settings()['later'] if n['id'] == old.id))
+        self.assertTrue(any('Who should sign off on unlocking a day of attendance?' in n['reason']
+                            for n in self.service.review_settings()['later'] if n['id'] == old.id))

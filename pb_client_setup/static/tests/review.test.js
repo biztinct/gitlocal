@@ -492,6 +492,30 @@ test("settings links open the correct studio and settings sections", async () =>
     ]);
 });
 
+test("expense settings open the selected item in the current tab", async () => {
+    const ui = await openReview([]);
+    const key = "pbst.ws.expenses.step";
+    const previous = window.sessionStorage.getItem(key);
+    const action = "pb_expenses_hub.action_pb_expenses_hub";
+    const context = {pb_lens: "workspace_settings"};
+    const opened = [];
+    ui.action = {doAction: async (id, options) => opened.push([id, options, window.sessionStorage.getItem(key)])};
+    try {
+        for (const [pack, step] of [
+            ["claim_payment", "pb_expense_payroll.action_pb_expense_pay_setup"],
+            ["claim_over_limit", "pb_expense_payroll.action_pb_expense_pay_setup"],
+            ["trip_cost_types", "pb_business_trip.action_pb_trip_expense_category"],
+            ["claim_year_limits", "pb_expense_allowance.action_pb_expense_allowance"],
+        ]) {
+            await ui.open(draft(1, {pack, link: {action, context, expense_step: step}}));
+            expect(opened.pop()).toEqual([action, {additionalContext: context}, step]);
+        }
+    } finally {
+        if (previous === null) window.sessionStorage.removeItem(key);
+        else window.sessionStorage.setItem(key, previous);
+    }
+});
+
 test("self-service stays in main Settings without the Workforce menu", async () => {
     const ui = await openReview([]);
     ui.hasWorkforceSettings = () => false;
@@ -567,10 +591,21 @@ test("choosing again keeps each still active match selected", async () => {
 });
 
 // Sample controller response. The server test checks it against the shared grammar.
-const moneyRules = {"whole": ["([0-9]+|[1-9][0-9]{0,2}(?: [0-9]{3})+)", "([1-9][0-9]{0,2}(?:\\.[0-9]{3}){2,}|[1-9][0-9]{0,2}(?:,[0-9]{3}){2,})", "([1-9][0-9]{0,2}[.,][0-9]{3})"], "decimal": ["([0-9]+|[1-9][0-9]{0,2}(?: [0-9]{3})+)(?:[.,]([0-9]+))?", "([1-9][0-9]{0,2}(?:\\.[0-9]{3}){2,}|[1-9][0-9]{0,2}(?:,[0-9]{3}){2,})", "([1-9][0-9]{0,2}(?:\\.[0-9]{3})+),([0-9]+)", "([1-9][0-9]{0,2}(?:,[0-9]{3})+)\\.([0-9]+)"], "ambiguous": "[0-9]{1,3}[.,][0-9]{3}", "maxLength": 64, "maxDigits": 12};
-const moneyMessages = {rules: moneyRules, invalid: "Check the amount.", positive: "Enter an amount above zero.",
-    ambiguous: "Type 1000 or 1000.00.", ambiguousThree: "Type 1000 or 1000.000."};
-// Also run by the server test. Columns are input, zero, two and three decimal places.
+const moneyRules = {"whole": ["([0-9]+|[1-9][0-9]{0,2}(?: [0-9]{3})+)", "([1-9][0-9]{0,2}(?:\\.[0-9]{3}){2,}|[1-9][0-9]{0,2}(?:,[0-9]{3}){2,})", "([1-9][0-9]{0,2}[.,][0-9]{3})"], "decimal": ["([0-9]+|[1-9][0-9]{0,2}(?: [0-9]{3})+)(?:[.,]([0-9]+))?", "([1-9][0-9]{0,2}(?:\\.[0-9]{3}){2,}|[1-9][0-9]{0,2}(?:,[0-9]{3}){2,})", "([1-9][0-9]{0,2}(?:\\.[0-9]{3})+),([0-9]+)", "([1-9][0-9]{0,2}(?:,[0-9]{3})+)\\.([0-9]+)"], "ambiguous": "[0-9]{1,3}[.,][0-9]{3}", "maxLength": 64, "maxDigits": 12, "zeroGroup": "0[0-9]{0,2}[ .,][0-9]{3}(?:[ .,][0-9]+)*"};
+const moneyReasons = {
+    "empty": "Type an amount.",
+    "invalid": "Use numbers only, like 500000.",
+    "negative": "The amount cannot be below zero.",
+    "noCents": "This currency has no cents. Type a whole amount, like 500000.",
+    "decimals": "Use at most %(digits)s decimal places.",
+    "oneDecimal": "Use at most 1 decimal place.",
+    "large": "This amount is too large.",
+    "positive": "Enter an amount above zero.",
+    "ambiguous": "Type 1000 or 1000.00.",
+    "ambiguousThree": "Type 1000 or 1000.000."
+};
+const moneyMessages = {rules: moneyRules, ...moneyReasons};
+// Input, then the value or refusal for zero, two and three decimal places.
 const moneyCases = [
     ["500000", 500000, 500000, 500000],
     ["500 000", 500000, 500000, 500000],
@@ -578,54 +613,64 @@ const moneyCases = [
     ["500\u202f000", 500000, 500000, 500000],
     [500000.0, 500000, 500000, 500000],
     ["                                                          500000", 500000, 500000, 500000],
-    ["-1", null, null, null],
-    [-1, null, null, null],
-    [true, null, null, null],
-    ["1e6", null, null, null],
-    ["1 00", null, null, null],
-    ["1.20.000", null, null, null],
-    ["1234567890123", null, null, null],
-    [1000000000000, null, null, null],
-    ["0.0001", null, null, null],
-    ["\ufeff500", null, null, null],
-    ["\u200b500", null, null, null],
-    ["\u200c500", null, null, null],
-    ["\u2060500", null, null, null],
-    ["500\u200d", null, null, null],
-    ["                                                           500000", null, null, null],
-    ["0 500", null, null, null],
-    ["01 000", null, null, null],
-    ["000 000", null, null, null],
-    ["01.000.000", null, null, null],
-    ["00,500,000", null, null, null],
-    ["000,000.00", null, null, null],
-    ["1234567890123.00", null, null, null],
-    ["", null, null, null],
+    ["-1", "negative", "negative", "negative"],
+    [-1, "negative", "negative", "negative"],
+    [true, "invalid", "invalid", "invalid"],
+    ["1e6", "invalid", "invalid", "invalid"],
+    ["1 00", "invalid", "invalid", "invalid"],
+    ["1.20.000", "invalid", "invalid", "invalid"],
+    ["1234567890123", "large", "large", "large"],
+    [1000000000000, "large", "large", "large"],
+    ["0.0001", "noCents", "decimals", "decimals"],
+    ["\ufeff500", "invalid", "invalid", "invalid"],
+    ["\u200b500", "invalid", "invalid", "invalid"],
+    ["\u200c500", "invalid", "invalid", "invalid"],
+    ["\u2060500", "invalid", "invalid", "invalid"],
+    ["500\u200d", "invalid", "invalid", "invalid"],
+    ["                                                           500000", "large", "large", "large"],
+    ["0 500", "noCents", "invalid", "invalid"],
+    ["01 000", "noCents", "invalid", "invalid"],
+    ["000 000", "noCents", "invalid", "invalid"],
+    ["01.000.000", "noCents", "invalid", "invalid"],
+    ["00,500,000", "noCents", "invalid", "invalid"],
+    ["000,000.00", "noCents", "invalid", "invalid"],
+    ["1234567890123.00", "large", "large", "large"],
+    ["", "empty", "empty", "empty"],
     ["1.000", 1000, "ambiguous", "ambiguousThree"],
     ["1,000", 1000, "ambiguous", "ambiguousThree"],
     ["500.000", 500000, "ambiguous", "ambiguousThree"],
     ["500,000", 500000, "ambiguous", "ambiguousThree"],
-    ["0.500", null, "ambiguous", "ambiguousThree"],
-    ["00.500", null, "ambiguous", "ambiguousThree"],
-    ["001,000", null, "ambiguous", "ambiguousThree"],
-    ["500.5", null, 500.5, 500.5],
-    ["500,5", null, 500.5, 500.5],
-    ["1.000,25", null, 1000.25, 1000.25],
-    ["1,000.25", null, 1000.25, 1000.25],
-    ["1000.00", null, 1000, 1000],
-    [500.5, null, 500.5, 500.5],
-    ["123456789012.00", null, 123456789012, 123456789012],
-    ["123456789012.34", null, 123456789012.34, 123456789012.34],
-    ["1,000.123", null, null, 1000.123],
-    ["1.000,123", null, null, 1000.123],
-    ["1000.000", null, null, 1000],
-    [1.234, null, null, 1.234],
-    ["123456789012.123", null, null, 123456789012.123],
+    ["0.500", "noCents", "ambiguous", "ambiguousThree"],
+    ["00.500", "noCents", "ambiguous", "ambiguousThree"],
+    ["001,000", "noCents", "ambiguous", "ambiguousThree"],
+    ["500.5", "noCents", 500.5, 500.5],
+    ["500,5", "noCents", 500.5, 500.5],
+    ["1.000,25", "noCents", 1000.25, 1000.25],
+    ["1,000.25", "noCents", 1000.25, 1000.25],
+    ["1000.00", "noCents", 1000, 1000],
+    [500.5, "noCents", 500.5, 500.5],
+    ["123456789012.00", "noCents", 123456789012, 123456789012],
+    ["123456789012.34", "noCents", 123456789012.34, 123456789012.34],
+    ["1,000.123", "noCents", "decimals", 1000.123],
+    ["1.000,123", "noCents", "decimals", 1000.123],
+    ["1000.000", "noCents", "decimals", 1000],
+    [1.234, "noCents", "decimals", 1.234],
+    ["123456789012.123", "noCents", "decimals", 123456789012.123],
     [0, 0, 0, 0],
     ["0", 0, 0, 0],
     [500.0, 500, 500, 500],
     ["123456789012", 123456789012, 123456789012, 123456789012],
-    ["1,000,000", 1000000, 1000000, 1000000]
+    ["1,000,000", 1000000, 1000000, 1000000],
+    [null, "empty", "empty", "empty"],
+    [" \t ", "empty", "empty", "empty"],
+    ["abc", "invalid", "invalid", "invalid"],
+    ["SGD 500", "invalid", "invalid", "invalid"],
+    ["$5", "invalid", "invalid", "invalid"],
+    ["-5", "negative", "negative", "negative"],
+    ["\u22125", "negative", "negative", "negative"],
+    ["1000.555", "noCents", "decimals", 1000.555],
+    ["1,000.50", "noCents", 1000.5, 1000.5],
+    ["500.1234", "noCents", "decimals", "decimals"]
 ];
 
 test("money previews use the same cases as the server", () => {
@@ -636,7 +681,7 @@ test("money previews use the same cases as the server", () => {
             const result = parse(raw);
             const wanted = expected[[0, 2, 3].indexOf(digits)];
             if (typeof wanted === "number") expect(result.value).toBe(wanted);
-            else expect(result.error).toBe(moneyMessages[wanted ?? "invalid"]);
+            else expect(result.error).toBe(moneyReasons[wanted].replace("%(digits)s", digits));
         }
         expect(parse("0", true).error).toBe(moneyMessages.positive);
         expect(parse(Infinity).error).toBe(moneyMessages.invalid);
@@ -649,9 +694,25 @@ test("a saved approval limit keeps its fraction when new amounts require whole u
     const preview = raw => moneyPreview(raw, spec, moneyMessages, "en-US");
     expect(preview(500.25).value).toBe(500.25);
     expect(preview(500.25).text).toBe("VND 500.25");
-    expect(preview(" 500.25 ").error).toBe(moneyMessages.invalid);
+    expect(preview(" 500.25 ").error).toBe(moneyMessages.noCents);
     expect(preview(1e12).value).toBe(1e12);
-    expect(preview(1e15).error).toBe(moneyMessages.invalid);
+    expect(preview(1e15).error).toBe(moneyMessages.large);
+});
+
+test("a zero claim limit explains the effect for the chosen year", () => {
+    const form = timeForm("claim_year_limits", {currency: "VND", digits: 0, year: 2027,
+        zero: "Staff cannot claim this in %(year)s.", kinds: {7: "Meals"},
+        titles: ["Kind of expense", "Year", "Yearly limit"], limits: [], add: "Add"},
+        [{kind: 7, year: 2027, currency: "VND", amount: 50}]);
+    const hint = form.target.querySelector(".cs-money-preview");
+    form.set("amount", "0");
+    expect(hint.textContent).toBe("VND 0 · Staff cannot claim this in 2027.");
+    form.set("year", "2028");
+    expect(hint.textContent).toBe("VND 0 · Staff cannot claim this in 2028.");
+    form.set("amount", "50");
+    expect(hint.textContent).toBe("VND 50");
+    form.set("amount", "");
+    expect(hint.textContent).toBe("Type an amount.");
 });
 
 test("a stored three-decimal amount is distinct from ambiguous typed text", () => {
@@ -681,7 +742,7 @@ test("claim and budget amounts preview as typed and send the original string", (
             const format = new Intl.NumberFormat(document.documentElement.lang.replace("_", "-") || undefined);
             expect(hint.textContent).toBe(digits ? moneyMessages.ambiguous : currency + " " + format.format(500000));
             form.set("amount", "1,000.25");
-            expect(hint.textContent).toBe(digits ? currency + " " + format.format(1000.25) : moneyMessages.invalid);
+            expect(hint.textContent).toBe(digits ? currency + " " + format.format(1000.25) : moneyMessages.noCents);
         }
     }
 });
