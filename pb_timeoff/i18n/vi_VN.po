@@ -6067,3 +6067,33 @@ msgstr "Nhập ngày dự sinh."
 #: code:addons/pb_timeoff/static/src/xml/pb_holidays.xml:0
 msgid "To change a published holiday, close this window, open Edit calendars and choose Edit beside the holiday."
 msgstr "Để thay đổi ngày nghỉ đã công bố, hãy đóng cửa sổ này, mở Chỉnh sửa lịch và chọn Chỉnh sửa bên cạnh ngày nghỉ."
+
+#. module: pb_timeoff
+#. odoo-python
+#: code:addons/pb_timeoff/models/advance_booking.py:0
+msgid "Next year’s requests exceed the final balance. Review the dates and amounts before retrying."
+msgstr "Số ngày đăng ký năm sau vượt số dư cuối kỳ. Kiểm tra ngày và số lượng trước khi thử lại."
+
+#. module: pb_timeoff
+#. odoo-python
+#: code:addons/pb_timeoff/models/advance_booking.py:0
+msgid "Estimated for %(year)s. Your final balance depends on leave taken through 31 December."
+msgstr "Ước tính cho năm %(year)s. Số dư cuối cùng phụ thuộc vào ngày nghỉ đến hết 31 tháng 12."
+
+#. module: pb_timeoff
+#. odoo-python
+#: code:addons/pb_timeoff/models/advance_booking.py:0
+msgid "You cannot request leave on a mandatory working day."
+msgstr "Không thể xin nghỉ vào ngày làm việc bắt buộc."
+
+#. module: pb_timeoff
+#. odoo-python
+#: code:addons/pb_timeoff/models/advance_booking.py:0
+msgid "This request exceeds next year’s available days. Shorten it or ask HR to review your balance."
+msgstr "Đơn vượt số ngày phép năm sau. Rút ngắn kỳ nghỉ hoặc nhờ nhân sự kiểm tra."
+
+#. module: pb_timeoff
+#. odoo-python
+#: code:addons/pb_timeoff/models/advance_booking.py:0
+msgid "Send separate annual leave requests for December and January."
+msgstr "Gửi đơn nghỉ phép năm riêng cho tháng 12 và tháng 1."

@@ -5865,3 +5865,33 @@ msgstr "Masukkan perkiraan tanggal persalinan."
 #: code:addons/pb_timeoff/static/src/xml/pb_holidays.xml:0
 msgid "To change a published holiday, close this window, open Edit calendars and choose Edit beside the holiday."
 msgstr "Untuk mengubah hari libur yang sudah diterbitkan, tutup jendela ini, buka Edit kalender, lalu pilih Edit di samping hari libur tersebut."
+
+#. module: pb_timeoff
+#. odoo-python
+#: code:addons/pb_timeoff/models/advance_booking.py:0
+msgid "Next year’s requests exceed the final balance. Review the dates and amounts before retrying."
+msgstr "Pengajuan tahun depan melebihi saldo akhir. Periksa tanggal dan jumlah sebelum mencoba lagi."
+
+#. module: pb_timeoff
+#. odoo-python
+#: code:addons/pb_timeoff/models/advance_booking.py:0
+msgid "Estimated for %(year)s. Your final balance depends on leave taken through 31 December."
+msgstr "Perkiraan untuk %(year)s. Saldo akhir bergantung pada cuti yang diambil hingga 31 Desember."
+
+#. module: pb_timeoff
+#. odoo-python
+#: code:addons/pb_timeoff/models/advance_booking.py:0
+msgid "You cannot request leave on a mandatory working day."
+msgstr "Anda tidak bisa mengajukan cuti pada hari kerja wajib."
+
+#. module: pb_timeoff
+#. odoo-python
+#: code:addons/pb_timeoff/models/advance_booking.py:0
+msgid "This request exceeds next year’s available days. Shorten it or ask HR to review your balance."
+msgstr "Pengajuan melebihi jatah tahun depan. Kurangi hari atau minta HR memeriksa saldo."
+
+#. module: pb_timeoff
+#. odoo-python
+#: code:addons/pb_timeoff/models/advance_booking.py:0
+msgid "Send separate annual leave requests for December and January."
+msgstr "Ajukan cuti tahunan bulan Desember dan Januari secara terpisah."
