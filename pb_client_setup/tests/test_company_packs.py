@@ -167,6 +167,27 @@ class TestCompanyPacks(TransactionCase):
             install.assert_not_called()
             immediate.assert_not_called()
 
+    def test_country_must_be_safe_in_both_directions(self):
+        pack = self.pack('co_02')
+        old, new = self.env.ref('base.nz'), self.env.ref('base.au')
+        self.company.country_id = old
+        value = dict(street='Example lane', street2='', city='', zip='', state_id=False, country_id=new.id)
+        ready = {new.id}
+        # Control package availability independently of the test site's
+        # installed countries. Exercise the actual profile save and restore.
+        with (patch.object(type(pack), '_country_installed', side_effect=lambda company, key: key in ready),
+              patch.object(type(self.env['ir.module.module']), 'button_install') as install,
+              patch.object(type(self.env['ir.module.module']), 'button_immediate_install') as immediate):
+            self.assertEqual(pack.blocked(self.company, value), 'Ask your Payobook team to set the country.')
+            with self.assertRaisesRegex(UserError, 'set the country'):
+                pack.apply(value, self.company)
+            self.assertEqual(self.company.country_id, old)
+            ready.add(old.id)
+            self.round_trip(pack, value, ['documents', 'country'], repeat=False)
+            self.assertEqual(self.company.country_id, old)
+            install.assert_not_called()
+            immediate.assert_not_called()
+
     def test_shared_contact_stops_confirm_and_undo(self):
         pack = self.pack('co_03')
         value = dict(phone='123', email='desk@example.invalid', website='')
@@ -237,6 +258,18 @@ class TestCompanyPacks(TransactionCase):
         self.assertIn('Ask someone in HR', row['blocked'])
         self.assertTrue(row['read_only'])
         self.assertFalse(row['link']['action'])
+
+    def test_first_day_keeps_blanks_and_restores_removed_text(self):
+        pack = self.pack('pe_15')
+        initial = dict(place='Main entrance', bring='Photo ID')
+        self.company.write({'pb_joining_day_' + key: text for key, text in initial.items()})
+        value = dict(place='  ', bring={'remove': True})
+        self.assertEqual(pack.review_payload(self.company, value), dict(initial, bring=''))
+        self.assertCountEqual(pack.client_form()['removable'], ['place', 'bring'])
+        with self.assertRaises(UserError):
+            pack.clean(dict(value, place={'remove': 1}))
+        self.round_trip(pack, value, ['joiners'], repeat=False)
+        self.assertEqual(pack.current(self.company), initial)
 
     def test_brand_is_only_a_note_even_for_admin_and_matching_values(self):
         pack = self.pack('co_05')
@@ -377,6 +410,8 @@ class TestCompanyPacks(TransactionCase):
         admin = self.staff('Local administrator', 'local-admin', ['base.group_system'])
         limited = self.service.with_user(admin).with_context(allowed_company_ids=self.company.ids)
         answer = self.confirm(pack, dict(rows=[dict(person=person.id, kind='company', ref=self.company.id)]))
+        author = self.staff('Example contributor', 'access-contributor')
+        answer.write({'answered_by': author.id})
         row = self.row(answer, limited)
         self.assertTrue(row['read_only'])
         self.assertIn('all the companies', row['blocked'])
@@ -399,11 +434,17 @@ class TestCompanyPacks(TransactionCase):
         with self.assertRaises(UserError):
             self.change(answer, 'undo', omit=undo['code'])
         self.assertEqual(self.env['pb.group.visibility'].scope_for(person)['company_ids'], self.company.ids)
-        self.change(answer, 'undo')
+        restorer = self.staff('Second administrator', 'access-restorer', ['base.group_system'], both=True)
+        second = self.service.with_user(restorer)
+        second.change_review(second.review_settings()['token'], 'undo', answer.id, {'confirm': [undo['code']]})
+        self.assertFalse(self.env['pb.group.visibility'].search_count([('user_id', '=', person.id)]))
         self.assertCountEqual(self.env['pb.group.visibility'].scope_for(person)['company_ids'], person.company_ids.ids)
         requirement = self.env['pb.cs.requirement'].search([('answer_id', '=', answer.id)])
         history = self.env['pb.settings.source'].search([('requirement_id', 'in', requirement.ids)])
         self.assertCountEqual(history.mapped('origin'), ['form', 'manual'])
+        self.assertEqual(history.filtered(lambda r: r.origin == 'form').author_id, self.service.env.user)
+        self.assertEqual(history.filtered(lambda r: r.origin == 'manual').author_id, restorer)
+        self.assertEqual(answer.answered_by, author)
         for entry in history:
             self.assertIn(person.name, entry.sentence)
             self.assertIn(self.other.name, entry.sentence)

@@ -134,12 +134,11 @@ class LocalValues(LocalAnswer, CompanyValues):
         self._write(self.service(company), before)
 
 
-class CompanyDetails(LocalValues):
-    name = 'company_details'
-    model = 'pb.company.profile'
-    action = 'pb_settings.action_pb_company_profile'
-    ref = 'company'
-    optional = ('vat', 'company_registry', 'street2', 'city', 'zip', 'state_id', 'phone', 'email', 'website')
+class OptionalValues(LocalValues):
+    """Blank fields keep the saved setting. Only a marked field can clear it."""
+
+    def client_form(self):
+        return dict(removable=[key for key in self.fields if key in self.optional])
 
     def _remove(self, key, item):
         return key in self.optional and isinstance(item, dict) and set(item) == {'remove'} and item['remove'] is True
@@ -183,11 +182,25 @@ class CompanyDetails(LocalValues):
                 for key, (label, text) in zip(self.fields, info['after_lines'])]
         return info
 
+
+class CompanyDetails(OptionalValues):
+    name = 'company_details'
+    model = 'pb.company.profile'
+    action = 'pb_settings.action_pb_company_profile'
+    ref = 'company'
+    optional = ('vat', 'company_registry', 'street2', 'city', 'zip', 'state_id', 'phone', 'email', 'website')
+
     def _country_ready(self, company, country_id):
         if country_id == company.country_id.id:
             return True
         if not company.country_id or not country_id or 'account.chart.template' not in self.env:
             return False
+        # The destination must be safe for Confirm and the original country
+        # must be safe for Undo. Recheck both directions at write time.
+        return (self._country_installed(company, country_id)
+                and self._country_installed(company, company.country_id.id))
+
+    def _country_installed(self, company, country_id):
         # Use the actual auto-install dependency check on an in-memory record.
         # Never create a company, load a chart or invoke an installation hook.
         country = self.env['res.country'].sudo().browse(country_id).exists()
@@ -285,7 +298,7 @@ class CompanyDetails(LocalValues):
         return result
 
     def client_form(self):
-        form = dict(removable=[key for key in self.fields if key in self.optional])
+        form = super().client_form()
         if self.key != 'CO-02':
             return form
         # Change country in place. A slow draft save must not replace the
@@ -383,12 +396,13 @@ class CompanyDetails(LocalValues):
         return ticks
 
 
-class JoinerNote(LocalValues):
+class JoinerNote(OptionalValues):
     name = 'joiner_note'
     model = 'pb.joining.board'
     action = 'pb_people_hub.action_pb_people_hub'
     ref = 'joining'
     fields = ('place', 'bring')
+    optional = fields
 
     @property
     def label(self):
@@ -410,6 +424,8 @@ class JoinerNote(LocalValues):
                     bring=dict(label=_('What to bring'), type='text', max=500))
 
     def _field(self, key, value, payload):
+        if self._remove(key, value):
+            return {'remove': True}
         return checked_text(value, self.choices(self.env.company)[key]['label'], 500, False)
 
     def _read(self, service):
@@ -419,7 +435,8 @@ class JoinerNote(LocalValues):
         return {key: service.env.company['pb_joining_day_' + key] or '' for key in self.fields}
 
     def _write(self, service, value):
-        service.settings({'pb_joining_day_' + key: value[key] for key in self.fields})
+        current = self._read(service)
+        service.settings({'pb_joining_day_' + key: value[key] for key in self.fields if value[key] != current[key]})
 
     def confirmation(self, payload, company):
         return [dict(code='joiners', message=_('New joiners will read this.'))]

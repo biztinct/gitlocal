@@ -26130,3 +26130,10 @@ msgid ""
 msgstr ""
 "Kosongkan kotak yang tidak wajib diisi untuk mempertahankan data saat ini. "
 "Pilih Hapus untuk menghapus isi kotak."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/answers.py:0
+#: code:addons/pb_client_setup/models/document.py:0
+msgid "Sent for review"
+msgstr "Dikirim untuk ditinjau"

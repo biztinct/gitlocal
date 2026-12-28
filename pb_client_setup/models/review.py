@@ -12,7 +12,7 @@ from odoo.tools import format_datetime
 
 from .packs import Pack, RuleSetPack, SchemeCalendar, SchemeHistory, TimeChecks, _text
 from .pay_rows import PayMonthDates, PayTable
-from .company_packs import CompanyDetails, LocalAnswer, SiteBrand
+from .company_packs import LocalAnswer, OptionalValues, SiteBrand
 from .question_editor import APPROVERS, LATE
 from .roster_packs import RosterTable
 from .time_packs import TimeAnswer
@@ -54,13 +54,14 @@ class Review(models.Model):
     _inherit = 'pb.cs.plan'
 
     @api.model
-    def _review_plan(self, changing=False):
+    def _review_plan(self, changing=False, *, returning=False):
         user = self.env.user
         if user.share or not user.has_group('base.group_user'):
             raise AccessError(self.env._('You cannot open this review.'))
         plan = self.sudo().with_context(active_test=True).search([('company_id', '=', self.env.company.id)], limit=1)
         if not user.has_group('base.group_system'):
-            if not plan or plan.mode != 'analyst' or plan.analyst_id.id != user.id or changing:
+            if (not plan or plan.mode != 'analyst' or plan.analyst_id.id != user.id
+                    or (changing and not returning)):
                 raise AccessError(self.env._('Only a platform administrator can update settings.'))
         if changing:
             if not plan or plan._is_live():
@@ -331,9 +332,12 @@ class Review(models.Model):
                     # The client question is outside scope, so it has no working link.
                     row.update(question=False, blocked=self.env._('This kind of request is not switched on here.'))
                     continue
-                # A live blocker is the current state, not a failed attempt.
-                # Clear the old attempt on an administrator's normal review;
-                # read-only examples must never write to the decision history.
+                if isinstance(adapter, LocalAnswer) and row['kind'] == 'draft':
+                    # Returning a question changes no settings. Reviewers can
+                    # ask for a correction even without the specialist role.
+                    row['can_send_back'] = not plan._is_live()
+                # Clear an old failed attempt only on an administrator's normal review.
+                # Read-only examples must never write to the decision history.
                 if row['blocked']:
                     if isinstance(adapter, LocalAnswer):
                         row['read_only'] = True
@@ -614,7 +618,7 @@ class Review(models.Model):
                 except (UserError, KeyError, TypeError, ValueError, AttributeError):
                     submitted = []
                 sentence = _text(submitted) or adapter.previous_text(answer.value or {}) or q.name
-            elif isinstance(adapter, CompanyDetails) and requirement.decision == 'updated' and requirement.reviewed:
+            elif isinstance(adapter, OptionalValues) and requirement.decision == 'updated' and requirement.reviewed:
                 sentence = _text(adapter.lines(requirement.reviewed, plan.company_id))
             else:
                 sentence = adapter.preview(payload) if adapter else q._summary(payload)
@@ -868,7 +872,7 @@ class Review(models.Model):
         # must never provide approval-engine flags, defaults or a different company.
         self = self.with_context({'allowed_company_ids': [self.env.company.id], 'lang': self.env.lang,
                                   'tz': self.env.user.tz or 'UTC'})
-        plan = self._review_plan(changing=True)
+        plan = self._review_plan(changing=True, returning=action == 'send_back')
         lines, skipped = self._review_lines(plan)
         if token != self._review_token(plan, lines):
             raise UserError(self.env._('These answers have changed. Open the review again.'))
@@ -926,7 +930,10 @@ class Review(models.Model):
         for row, answer, requirement, adapter in lines:
             if row['id'] != answer_id:
                 continue
-            if row.get('read_only'):
+            returning = action == 'send_back' and row.get('can_send_back')
+            if not returning and not self.env.user.has_group('base.group_system'):
+                raise AccessError(self.env._('Only a platform administrator can update settings.'))
+            if row.get('read_only') and not returning:
                 raise UserError(row['blocked'])
             matches = None
             if (action in ('rematch_people', 'undo') and row.get('pack') in ('week_people', 'late_groups')
@@ -1093,7 +1100,7 @@ class Review(models.Model):
             snapshot['before_not_set'] = pack.not_set_yet(company)
         # Apply the original keep/remove instructions. Verify the complete
         # expected profile, including every value that was meant to stay put.
-        instructions = answer.value if isinstance(pack, CompanyDetails) else payload
+        instructions = answer.value if isinstance(pack, OptionalValues) else payload
         records = pack.apply(instructions, company, snapshot=snapshot)
         actual = pack.verify(company, payload, payload)
         snapshot['saved_hidden'] = pack.hidden(company, payload)
@@ -1158,13 +1165,13 @@ class Review(models.Model):
         answer = saved.answer_id
         scope = isinstance(adapter, Pack) and adapter.name == 'people_scope'
         sentence = (adapter.history(saved.before, answer.plan_id.company_id) if scope else
-                    _text(adapter.lines(payload, answer.plan_id.company_id)) if isinstance(adapter, CompanyDetails)
+                    _text(adapter.lines(payload, answer.plan_id.company_id)) if isinstance(adapter, OptionalValues)
                     else adapter.preview(payload))
         self.env['pb.settings.source'].sudo().create({
             'company_id': answer.plan_id.company_id.id, 'step_ref': adapter.ref, 'origin': 'form',
             'sentence': sentence or answer.question_id.name,
-            'author_id': answer.answered_by.id or self.env.uid,
-            'answered_on': fields.Date.to_date(answer.write_date),
+            'author_id': self.env.uid if scope else answer.answered_by.id or self.env.uid,
+            'answered_on': fields.Date.today() if scope else fields.Date.to_date(answer.write_date),
             'requirement_id': saved.id,
             'reader_group_id': self.env.ref('base.group_system').id})
 

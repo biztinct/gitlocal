@@ -9,6 +9,7 @@ from odoo import api, fields, models
 from odoo.exceptions import AccessError, UserError
 from odoo.tools import format_date
 
+from .answers import _PRIVATE_PEOPLE
 from .setting_adapters import adapter_for
 
 
@@ -146,7 +147,13 @@ class Document(models.Model):
                 note = row['suggestion']
             elif kind == 'ask':
                 note = self.env._('The client needs to answer this question.')
-            statement = row['text']
+            # A decision in the review must not reveal a match in the
+            # client's requirements page or its downloaded copy either.
+            private = person and q.adapter_key in _PRIVATE_PEOPLE
+            if private and kind != 'ask':
+                kind = 'draft'
+                note = self.env._('Sent for review')
+            statement = (quote or q.name) if private else row['text']
             if statement != q.name and not own:
                 if row['name'].endswith('?'):
                     statement = row['name'] + ' ' + statement
@@ -155,7 +162,7 @@ class Document(models.Model):
             rows.append(dict(number=numbers[answer.id], area=q.area_id.id,
                 revision=answer.revision, statement=statement, kind=kind, source='own' if own else 'form',
                 origin=row['source'], quote=quote or q.name, note=note, url=url, question=q.id,
-                edited=bool(decision.reviewed and decision.reviewed != answer.value), entry=0))
+                edited=bool(not private and decision.reviewed and decision.reviewed != answer.value), entry=0))
             if answer.sheet_revision and answer.revision == answer.sheet_revision:
                 rows[-1]['source'] = 'sheet'
             dates.append(answer.write_date)

@@ -312,7 +312,7 @@ export function timeControl(target, step, initial, labels, markControl) {
         const jobs = control === "job_levels";
         const centres = control === "cost_centres";
         const headings = jobs ? [labels.jobTitle, labels.level] : centres ?
-            [labels.code, labels.name, labels.team] : [labels.fullName, labels.figures, labels.limitTo];
+            [labels.code, labels.name, labels.team] : [labels.scopeName, labels.figures, labels.limitTo];
         const rows = initial?.length ? copy(initial) : [{}];
         const list = table(target, headings, jobs ? [165, 145] : centres ? [96, 150, 150] : [160, 140, 140]);
         columnsForRows.add(list);
@@ -360,7 +360,7 @@ export function timeControl(target, step, initial, labels, markControl) {
                     prior = key;
                 });
             } else {
-                const person = cell("person", labels.fullName);
+                const person = cell("person", labels.scopeName);
                 if (typeof row.person === "number") person.value = c.names?.[row.person] || "";
                 const available = Object.fromEntries(Object.entries(c.kinds || {}).filter(([key]) =>
                     key === "all" || Object.keys(c[key] || {}).length));
@@ -2207,7 +2207,7 @@ export function timeControl(target, step, initial, labels, markControl) {
                 const status = heading(view.status);
                 status.className = "cs-pack-status";
                 lines(view.lines);
-                if (view.note) {
+                if (view.note || view.private_review) {
                     if (focus) status.focus();
                     return;
                 }

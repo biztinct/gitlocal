@@ -75,7 +75,9 @@ class PeopleTable(LocalAnswer, TimeAnswer, TimeChecks, Pack):
             try:
                 _keys(raw, self.columns)
                 row = self._clean(raw, options, result)
-                self._lookup(self.env.company, row)
+                # A client can propose access without looking up the current limit.
+                if self.name != 'people_scope':
+                    self._lookup(self.env.company, row)
             except UserError as exc:
                 raise _row_error(index, getattr(exc, 'column', self.columns[0]), exc) from None
             result.append(row)

@@ -616,6 +616,53 @@ class TestDocument(TransactionCase):
             if expected:
                 self.assertEqual(line.proposal['groups']['worker'][-1]['hours'], hours)
 
+    def test_blocked_access_can_go_back_without_changing_the_limit(self):
+        question = self.env.ref('pb_client_setup.q_co_09')
+        if question._pack().model not in self.env:
+            self.skipTest('Group figures are optional.')
+        self.plan.area_ids.filtered(lambda r: r.area_id == question.area_id).write(
+            {'enabled': True, 'owner_id': self.main.id})
+        person = self.env['res.users'].with_context(no_reset_password=True).create(dict(
+            name='Example reader', login='group-reader@example.invalid', company_id=self.company.id,
+            company_ids=[Command.set(self.company.ids)], group_ids=[Command.set(self.env.ref('base.group_user').ids)]))
+        person.write({'tz': 'UTC'})
+        visibility = self.env['pb.group.visibility']
+        visibility.set_for(person.id, 'company', self.company.id)
+        answer = self.client._save_answer(question.id, 0, 'confirm', dict(rows=[
+            dict(person=person.login, kind='all', ref=False)]))
+        review = self.admin.review_settings()
+        row = next(item for item in review['rows'] if item['id'] == answer.id)
+        self.assertIn('Keep their current limit', row['blocked'])
+        self.assertTrue(row['read_only'] and row['can_send_back'])
+        self.assertFalse(row.get('confirmations'))
+        with self.assertRaises(UserError):
+            self.admin.change_review(review['token'], 'apply', answer.id)
+        self.admin.change_review(review['token'], 'send_back', answer.id)
+        self.assertEqual(answer.state, 'talk')
+        self.assertEqual(visibility.scope_for(person)['kind'], 'company')
+        self.assertTrue(next(line for line in self.doc()['lines'] if line['question'] == question.id)['sent'])
+
+    def test_assigned_reviewer_can_return_an_incomplete_company_answer(self):
+        question = self.env.ref('pb_client_setup.q_co_03')
+        self.plan.area_ids.filtered(lambda r: r.area_id == question.area_id).write(
+            {'enabled': True, 'owner_id': self.main.id})
+        reviewer = self.env['res.users'].with_context(no_reset_password=True).create(dict(
+            name='Example analyst', login='case-review@example.invalid', company_id=self.company.id,
+            company_ids=[Command.set(self.company.ids)], group_ids=[Command.set(self.env.ref('base.group_user').ids)]))
+        reviewer.write({'tz': 'UTC'})
+        self.plan.write(dict(mode='analyst', analyst_id=reviewer.id))
+        answer = self.env['pb.cs.answer'].create(dict(plan_id=self.plan.id, question_id=question.id,
+            answered_by=self.main.user_id.id, state='answered', value={'rows': [{'1': 'Earlier answer'}]}))
+        service = self.env['pb.cs.plan'].with_user(reviewer).with_context(allowed_company_ids=self.company.ids)
+        review = service.review_settings()
+        row = next(item for item in review['rows'] if item['id'] == answer.id)
+        self.assertTrue(row['blocked'] and row['can_send_back'])
+        with self.assertRaises(AccessError):
+            service.change_review(review['token'], 'apply', answer.id)
+        service.change_review(review['token'], 'send_back', answer.id)
+        self.assertEqual(answer.state, 'talk')
+        self.assertEqual(answer.delegated_to, self.main)
+
     def test_send_guided_draft_back_to_client(self):
         question = self.env.ref('pb_client_setup.q_wf_01')
         if question._pack().model not in self.env:

@@ -327,7 +327,7 @@
           <t t-if="row.confirmations.length > 1">Tick the boxes above first.</t>
           <t t-else="">Tick the box above first.</t>
         </span>
-        <button t-if="row.kind === 'draft' and !readOnly and !row.read_only" class="pbgs-btn" t-att-disabled="state.busy" t-on-click="() => this.load('send_back', row.id)">Send back to the client</button>
+        <button t-if="row.kind === 'draft' and !state.data.live and (row.can_send_back || (!readOnly and !row.read_only))" class="pbgs-btn" t-att-disabled="state.busy" t-on-click="() => this.load('send_back', row.id)">Send back to the client</button>
         <button t-if="row.implementer_link?.action" class="cs-link" t-on-click="() => this.openTarget(row.implementer_link.action, row.implementer_link.context, true)">
           <t t-esc="row.implementer_link.label"/> <t t-out="icon('arrow', 14)"/>
         </button>

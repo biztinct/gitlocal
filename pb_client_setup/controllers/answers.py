@@ -42,7 +42,7 @@ class ClientAnswers(http.Controller):
             'jobTitle': request.env._('Job title'),
             'level': request.env._('Level'),
             'code': request.env._('Code'),
-            'fullName': request.env._('Full name or work email'),
+            'scopeName': request.env._('Full name or work email'),
             'figures': request.env._('Which figures?'),
             'limitTo': request.env._('Limit to'),
             'keepLimit': request.env._('This cannot remove an existing limit.'),

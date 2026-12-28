@@ -1,5 +1,5 @@
 /** @odoo-module **/
-import { describe, expect, test } from "@odoo/hoot";
+import { describe, expect, getFixture, test } from "@odoo/hoot";
 import { animationFrame } from "@odoo/hoot-mock";
 import { contains, mountWithCleanup, onRpc } from "@web/../tests/web_test_helpers";
 import { defineMailModels } from "@mail/../tests/mail_test_helpers";
@@ -558,6 +558,7 @@ test("choosing again keeps each still active match selected", async () => {
 
 function timeForm(control, choices, initial, extra = {}) {
     const target = document.createElement("div");
+    getFixture().append(target);
     const labels = {pick: "Choose", remove: "Remove", remove_row: "Remove row %s", add: "Add",
         dayOff: "Day off", dayNumber: "Day %s", weekNumber: "Week %s", dayForTime: "Day for %s",
         savedPattern: "Edit a saved pattern", currentSettings: "Current settings", missingChoice: "Choose again",
@@ -848,7 +849,7 @@ test("tax years compare each scheme and open the separate statutory screen only 
 
 const peopleLabels = {
     jobTitle: "Job title", level: "Level", sharedLevel: "Shared level. Its name stays the same.",
-    code: "Code", name: "Name", team: "Team", fullName: "Full name or work email",
+    code: "Code", name: "Name", team: "Team", scopeName: "Full name or work email",
     figures: "Which figures?", limitTo: "Limit to", keepLimit: "This cannot remove an existing limit.",
 };
 
@@ -918,6 +919,22 @@ test("an unsafe country stays read-only with the company settings link", async (
     expect(".cs-draft-check button:contains('Open in settings')").toHaveCount(1);
 });
 
+test("a blocked access draft can go back for correction without a save or group tick", async () => {
+    let action;
+    onRpc("pb.cs.plan", "change_review", ({ args }) => {
+        action = args.slice(1, 3);
+        return review([]);
+    });
+    const ui = await openReview([draft(1, {pack: "people_scope", read_only: true, can_send_back: true,
+        blocked: "Keep their current limit."})]);
+    await check();
+    expect(ui.selectable).toEqual([]);
+    expect(".cs-draft-item input").toHaveCount(0);
+    expect(".cs-draft-check button:contains('Confirm')").toHaveCount(0);
+    await control("Send back to the client").click();
+    expect(action).toEqual(["send_back", 1]);
+});
+
 test("group access undo needs the tick naming the person and company", async () => {
     const message = "Undo will restore the figures Sam could see for Example office.";
     await openReview([draft(1, {kind: "updated", pack: "people_scope", can_undo: true,
@@ -932,6 +949,7 @@ test("group access undo needs the tick naming the person and company", async () 
 
 test("optional details keep blanks, remove explicitly and reopen without showing the instruction as text", () => {
     const target = document.createElement("div");
+    getFixture().append(target);
     const labels = {pick: "Choose", keepValue: "Keep as it is", remove: "Remove", keepHelp: "Leave optional boxes blank."};
     const view = {
         steps: [
@@ -966,6 +984,7 @@ test("optional details keep blanks, remove explicitly and reopen without showing
 
 test("changing country leaves the street in place and clears the old province", () => {
     const target = document.createElement("div");
+    getFixture().append(target);
     const view = {
         steps: [
             {id: "street", question: "Street", control: "text", choices: {max: 256}},
@@ -996,13 +1015,24 @@ test("changing country leaves the street in place and clears the old province", 
 
 test("company text stays intact for validation and the first-day note keeps both lines", () => {
     const target = document.createElement("div");
+    getFixture().append(target);
     const view = {steps: ["place", "bring"].map(id => ({id, question: id, choices: {max: 500}, control: "text"})),
-        value: {place: "Front desk\nLevel 2", bring: "Photo ID"}, initial: {}, company_form: {}};
-    const controls = companyControl(target, view, {}, () => {});
+        value: {place: "Front desk\nLevel 2", bring: "Photo ID"}, initial: {}, company_form: {removable: ["place", "bring"]}};
+    const labels = {keepValue: "Keep as it is", remove: "Remove", keepHelp: "Leave optional boxes blank."};
+    const controls = companyControl(target, view, labels, () => {});
     expect(target.querySelectorAll("textarea").length).toBe(2);
     expect(controls[0][1]()).toBe(view.value.place);
     target.querySelector("textarea").value = "a".repeat(501);
     expect(controls[0][1]().length).toBe(501);
+    const bring = target.querySelector('[data-box="bring"]');
+    const clear = target.querySelectorAll('input[type="checkbox"]')[1];
+    clear.click();
+    expect(bring.disabled).toBe(true);
+    expect(controls[1][1]()).toEqual({remove: true});
+    clear.click();
+    expect(controls[1][1]()).toBe("Photo ID");
+    bring.value = "";
+    expect(controls[1][1]()).toBe("");
 });
 
 test("shared levels are marked and job rows can be added and removed", () => {
@@ -1033,6 +1063,7 @@ test("access limits show names, retain a match and drop the previous choice when
         kinds: {company: "One company", all: "Everything", division: "One division"}},
         [{person: 9, kind: "company", ref: 3}], peopleLabels);
     expect(form.box("person").value).toBe("Example person");
+    expect(form.target.textContent.includes("Full name or work email")).toBe(true);
     expect(form.box("kind").querySelector('[value="division"]')).toBe(null);
     form.set("kind", "all");
     expect(form.box("ref")).toBe(null);

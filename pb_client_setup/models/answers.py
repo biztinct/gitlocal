@@ -7,6 +7,11 @@ from odoo.exceptions import AccessError, UserError
 from odoo.tools import email_normalize
 
 
+# Only an administrator's review may compare staff assignments or access.
+# Even a yes/no match would let someone test guesses about another person.
+_PRIVATE_PEOPLE = frozenset({'people_scope', 'approval_holders', 'approval_cover', 'week_people', 'late_groups'})
+
+
 class SetupAnswer(models.Model):
     _name = 'pb.cs.answer'
     _description = 'Client answer'
@@ -240,7 +245,7 @@ class SetupAnswers(models.Model):
             answer.write(vals)
         else:
             answer = plan.env['pb.cs.answer'].create(dict(vals, plan_id=plan.id, question_id=question.id))
-        if (pack and action == 'confirm' and pack.name != 'site_brand'
+        if (pack and action == 'confirm' and pack.name != 'site_brand' and pack.name not in _PRIVATE_PEOPLE
                 and not pack.no_change(value) and not pack.blocked(plan.company_id, value)):
             if pack.equal(pack.current(plan.company_id, value), value):
                 plan._record_match(answer, plan.env['pb.cs.requirement'], pack, value)
@@ -314,7 +319,7 @@ class SetupAnswers(models.Model):
         parts = [] if historical_table else pack.client_parts(value)
         for part in parts:
             part['summary_lines'] = pack.client_part_lines(part, value, added)
-        from .company_packs import CompanyDetails, LocalAnswer, LocalValues
+        from .company_packs import OptionalValues, LocalAnswer, LocalValues
         from .reading import _LOCAL_TIME, _LOCAL_PAY, _LOCAL_COMPANY
         from .packs import SchemeCalendar
         from .roster_packs import NamedRows
@@ -352,15 +357,17 @@ class SetupAnswers(models.Model):
                 result.update(status=result['note'], saved=False, before_lines=[], after_lines=[])
             elif result['confirmed'] and pack.no_change(payload):
                 result.update(status=self.env._('No change'), saved=True, before_lines=[], after_lines=result['lines'])
-            elif result['confirmed'] and pack.name == 'people_scope':
-                # A client may suggest a limit, but cannot inspect staff access.
-                saved = bool(self.env['pb.cs.requirement'].search_count([
-                    ('answer_id', '=', answer.id), ('revision', '=', answer.revision), ('decision', '=', 'updated')]))
-                result.update(status=self.env._('Saved in settings') if saved else self.env._('Draft for your administrator'),
-                              saved=saved, before_lines=[], after_lines=[])
+            elif result['confirmed'] and pack.name in _PRIVATE_PEOPLE:
+                # Only echo the submitted answer. Do not send comparison data
+                # or a progress indicator even after an administrator reviews it.
+                result.update(status=self.env._('Sent for review'), private_review=True,
+                              saved=False, before_lines=[], after_lines=[], step=None, parts=[])
+                if pack.name == 'approval_holders':
+                    for role in steps[0]['choices']['roles'].values():
+                        role.pop('today', None)
             elif result['confirmed']:
                 before = pack.current(company, payload) if pack.model in self.env else None
-                expected = pack.review_payload(company, payload) if isinstance(pack, CompanyDetails) else payload
+                expected = pack.review_payload(company, payload) if isinstance(pack, OptionalValues) else payload
                 same = pack.equal(before, expected)
                 matches = same and not pack.blocked(company, payload)
                 decision = self.env['pb.cs.requirement'].search([
@@ -378,14 +385,12 @@ class SetupAnswers(models.Model):
                     not_set = snapshot.get('before_not_set', False)
                     after = decision.reviewed or payload
                 # The client never receives the administrator's reasons or warnings.
-                private = ('approval_holders', 'approval_cover', 'week_people', 'late_groups')
-                render_before = pack.client_lines if pack.name in private else pack.lines
-                before_lines = (render_before(before, company) if before is not None else
+                before_lines = (pack.lines(before, company) if before is not None else
                                 [('', self.env._('Not set yet'))] if not_set else [])
                 if isinstance(pack, NamedRows) and before is not None:
                     before_lines = pack.before_lines(company, payload, before)
                 already = matches and (not saved or snapshot.get('already'))
-                if isinstance(pack, CompanyDetails) and saved:
+                if isinstance(pack, OptionalValues) and saved:
                     # Stored snapshots contain actual empty fields, never instructions.
                     after = decision.reviewed or expected
                     render_after = pack.lines(after, company)
@@ -395,7 +400,7 @@ class SetupAnswers(models.Model):
                               self.env._('Already set this way') if already else (
                     self.env._('Saved in settings') if saved else self.env._('Draft for your administrator')),
                     saved=bool(saved or already), before_lines=before_lines,
-                    after_lines=pack.client_lines(after, company, added) + pack.client_extra_lines(company, after, snapshot))
+                    after_lines=render_after + pack.client_extra_lines(company, after, snapshot))
         if (not complete and not edit and value and pack.name == 'overtime_rules'
                 and answer.state == 'answered' and self.env['pb.cs.requirement'].search_count([
                     ('answer_id', '=', answer.id), ('revision', '=', answer.revision),

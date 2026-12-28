@@ -170,7 +170,7 @@
                   <dt t-if="line[0]" t-out="line[0]"/><dd t-out="line[1]"/>
                 </div>
               </dl>
-              <details t-if="pack_readonly['confirmed'] and not pack_readonly.get('company_answer')">
+              <details t-if="pack_readonly['confirmed'] and not pack_readonly.get('company_answer') and not pack_readonly.get('private_review')">
                 <summary t-out="pack_labels['see']"/>
                 <t t-if="pack_readonly.get('before_lines')">
                   <h3 t-out="pack_labels['before']"/>

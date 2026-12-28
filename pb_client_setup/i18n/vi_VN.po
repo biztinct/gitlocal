@@ -25782,3 +25782,10 @@ msgid ""
 msgstr ""
 "Để trống các ô không bắt buộc để giữ nguyên thông tin hiện tại. Chọn Xóa để "
 "xóa nội dung một ô."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/answers.py:0
+#: code:addons/pb_client_setup/models/document.py:0
+msgid "Sent for review"
+msgstr "Đã gửi để xem xét"

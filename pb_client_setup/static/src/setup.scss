@@ -870,7 +870,7 @@
             min-width: 0;
             .cs-time-check { width: fit-content; min-height: 44px; }
             input[type="checkbox"] { width: 18px; height: 18px; min-height: 0; }
-            input:disabled { background: var(--pbgs-soft); }
+            input:disabled, textarea:disabled { background: var(--pbgs-soft); }
         }
         [data-time-step="colour"] { position: relative; }
         [data-box="colour"] { padding-inline-end: 44px; }

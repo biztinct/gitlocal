@@ -1039,6 +1039,8 @@ class TestGuidedClient(HttpCase):
             self.assertEqual({step['id'] for step in view['steps']}, set(values))
             if key == 'co_02':
                 self.assertIn(str(state.id), view['company_form']['regions'][str(country.id)])
+            if key == 'pe_15':
+                self.assertCountEqual(view['company_form']['removable'], ['place', 'bring'])
             if key in ('co_04', 'co_05'):
                 self.assertFalse(html.fromstring(self.url_open(self.page_url).content).xpath('//*[@data-pack-view]//*[@data-upload]'))
             if key == 'co_05':
@@ -1075,6 +1077,23 @@ class TestGuidedClient(HttpCase):
         self.change('pack_edit_many', changes=dict(values, email=''))
         self.assertEqual(self.change('pack_keep')['value'], values)
         self.assertEqual((company.email, company.phone, company.website), before)
+
+    def test_first_day_blank_and_remove_reopen_without_updating_settings(self):
+        self.q = self.env.ref('pb_client_setup.q_pe_15')
+        if self.q._pack().model not in self.env:
+            self.skipTest('Joining is optional.')
+        company = self.plan.company_id
+        company.write(dict(pb_joining_day_place='Front desk', pb_joining_day_bring='Photo ID'))
+        self.open_question()
+        values = dict(place='', bring={'remove': True})
+        self.change('pack_edit_many', changes=values)
+        self.assertEqual(self.reopen()['value'], values)
+        self.change('pack_submit_many', changes=values)
+        self.change('pack_confirm')
+        saved = self.reopen()
+        self.assertEqual([line[1] for line in saved['lines']], ['Keep as it is', 'Remove'])
+        self.assertEqual(self.change('pack_change')['value'], values)
+        self.assertEqual((company.pb_joining_day_place, company.pb_joining_day_bring), ('Front desk', 'Photo ID'))
 
     def test_company_client_names_the_bad_field(self):
         self.q = self.env.ref('pb_client_setup.q_co_03')
@@ -1116,6 +1135,34 @@ class TestGuidedClient(HttpCase):
             self.assertEqual(self.change('pack_keep')['value']['rows'], rows)
         self.assertFalse(team.pb_cost_centre_id)
 
+    def test_matching_access_is_private_before_and_after_admin_review(self):
+        if 'pb.group.room' not in self.env:
+            self.skipTest('Group figures are optional.')
+        company = self.plan.company_id
+        person = self.env['res.users'].with_context(no_reset_password=True).create(dict(
+            name='Example reader', login='example-reader@example.invalid', company_id=company.id,
+            company_ids=[Command.set(company.ids)], group_ids=[Command.set(self.env.ref('base.group_user').ids)]))
+        person.write({'tz': 'UTC'})
+        self.env['pb.group.visibility'].set_for(person.id, 'company', company.id)
+        self.q = self.env.ref('pb_client_setup.q_co_09')
+        self.open_question()
+        rows = [dict(person=person.login, kind='company', ref=company.id)]
+        self.change('pack_submit', changes={'rows': rows})
+        with patch.object(type(self.q._pack()), '_lookup', side_effect=AssertionError('Unexpected access lookup')):
+            submitted = self.change('pack_confirm')
+            reopened = self.reopen()
+        answer = self.env['pb.cs.answer'].search([('plan_id', '=', self.plan.id), ('question_id', '=', self.q.id)])
+        self.assertFalse(self.env['pb.cs.requirement'].search_count([('answer_id', '=', answer.id)]))
+        self.plan._record_match(answer, self.env['pb.cs.requirement'], self.q._pack(), answer.value)
+        for view in (submitted, reopened, self.reopen()):
+            self.assertTrue(view['private_review'] and view['confirmed'])
+            self.assertEqual(view['status'], 'Sent for review')
+            self.assertFalse(view['saved'] or view['before_lines'] or view['after_lines'])
+        client = self.env['pb.cs.plan'].with_user(self.user)
+        document = client._document(*client._document_actor())
+        line = next(row for row in document['lines'] if row['question'] == self.q.id)
+        self.assertEqual((line['kind'], line['note'], line['edited']), ('draft', 'Sent for review', False))
+
     def test_people_client_reopens_the_matched_name_without_access_details(self):
         if 'pb.group.room' not in self.env:
             self.skipTest('Group figures are optional.')
@@ -1132,7 +1179,8 @@ class TestGuidedClient(HttpCase):
         self.change('pack_submit', changes=dict(rows=rows))
         self.change('pack_confirm')
         saved = self.reopen()
-        self.assertFalse(saved['before_lines'])
+        self.assertEqual(saved['status'], 'Sent for review')
+        self.assertFalse(saved['saved'] or saved['before_lines'] or saved['after_lines'])
         self.assertEqual(saved['lines'][0][0], person.name)
         edit = self.change('pack_change')
         self.assertEqual(edit['steps'][0]['choices']['names'], {str(person.id): person.name})
