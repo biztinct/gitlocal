@@ -319,7 +319,15 @@ class CompanyDetails(OptionalValues):
     def client_form(self):
         form = super().client_form()
         if self.key == 'CO-04' and not self.env.company.logo:
-            form['no_logo'] = _('There is no logo yet. Your Payobook team adds it on the Branding screen.')
+            form['no_logo'] = _('There is no logo yet. An administrator can add one in Settings › Your company.')
+            # Client plans can be read with elevated rights. Check the person
+            # opening the page and the company the profile would actually edit.
+            profile = self.env[self.model].sudo(False)
+            if (not profile.env.user.share and profile.env.user.company_id == self.env.company
+                    and profile._may_edit()):
+                action = self.env.ref(self.action, raise_if_not_found=False)
+                if action:
+                    form['logo_settings'] = dict(href='/odoo/action-%s' % action.id, label=_('Open in settings'))
         if self.key != 'CO-02':
             return form
         # Change country in place. A slow draft save must not replace the
@@ -430,7 +438,7 @@ class JoinerNote(OptionalValues):
         return _('People › Joining › Papers to sign')
 
     def link(self):
-        return dict(super().link(), context=dict(pb_hub_lens='joining'))
+        return dict(super().link(), context=dict(pb_lens='joining'))
 
     def can_open(self, company, payload=None):
         return super().can_open(company) and self.service(company)._can_manage()
@@ -444,9 +452,17 @@ class JoinerNote(OptionalValues):
         return dict(place=dict(label=_('Where to go'), type='text', max=500),
                     bring=dict(label=_('What to bring'), type='text', max=500))
 
+    def client_form(self):
+        return dict(super().client_form(), line_help=_(
+            'Each box in Joining holds one line. We replace line breaks with spaces.'))
+
     def _field(self, key, value, payload):
         if self._remove(key, value):
             return {'remove': True}
+        # Both Joining settings are single-line inputs. Preserve the word
+        # boundary on paste, including when a draft came from a workbook.
+        if isinstance(value, str):
+            value = ' '.join(line.strip() for line in value.splitlines() if line.strip())
         return checked_text(value, self.choices(self.env.company)[key]['label'], 500, False)
 
     def _read(self, service):

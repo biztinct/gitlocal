@@ -250,6 +250,14 @@ class JobLevels(PeopleTable):
         problem = super().save_access(company, payload, undo=undo)
         if problem or undo:
             return problem
+        # The chart closes default vacancies after Add a job. It checks its
+        # own permissions and reads the job before writing on the user's behalf.
+        service = self.service(company)
+        if ('pb.orgchart' not in service.env or not service.env['pb.orgchart']._may_write()
+                or not service.env['hr.job'].has_access('read')):
+            active = {_normal(job.name) for job in self._records('hr.job', company)}
+            if any(_normal(row['job']) not in active for row in payload['rows']):
+                return _('Ask someone in Hiring to add this job.')
         # The Jobs service creates and archives levels but has no restore action.
         for row in payload['rows']:
             if not self._level(company, row['level']):

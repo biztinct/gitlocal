@@ -248,7 +248,12 @@ class TestCompanyPacks(TransactionCase):
         from odoo.addons.pb_settings.tests.test_company_profile import _PNG
         pack = self.pack('co_04')
         self.company.logo = False
-        self.assertIn('There is no logo yet.', pack.client_form()['no_logo'])
+        form = pack.client_form()
+        self.assertIn('There is no logo yet.', form['no_logo'])
+        self.assertIn('Settings › Your company', form['no_logo'])
+        self.assertEqual(form['logo_settings']['href'], '/odoo/action-%s' % self.env.ref(
+            'pb_settings.action_pb_company_profile').id)
+        self.assertEqual(pack.link()['action'], 'pb_settings.action_pb_company_profile')
         answer = self.confirm(pack, dict(logo_use='none'))
         self.assertTrue(self.row(answer)['matched_at_review'])
         self.company.logo = _PNG
@@ -289,6 +294,10 @@ class TestCompanyPacks(TransactionCase):
                 pack.clean(dict(value, **bad))
         before = self.service.env[pack.model].settings()['auto_invite']
         answer = self.round_trip(pack, value, ['joiners'])
+        link = self.row(answer)['link']
+        self.assertEqual(link['action'], 'pb_people_hub.action_pb_people_hub')
+        self.assertTrue(self.env.ref(link['action']).exists())
+        self.assertEqual(link['context'], {'pb_lens': 'joining'})
         self.assertEqual(self.service.env[pack.model].settings()['auto_invite'], before)
         admin = self.staff('Settings reviewer', 'setup-only', ['base.group_system'])
         self.assertFalse(self.env[pack.model].with_user(admin)._can_manage())
@@ -296,6 +305,17 @@ class TestCompanyPacks(TransactionCase):
         self.assertIn('Ask someone in HR', row['blocked'])
         self.assertTrue(row['read_only'])
         self.assertFalse(row['link']['action'])
+
+    def test_first_day_pasted_lines_match_the_joining_boxes(self):
+        pack = self.pack('pe_15')
+        raw = dict(place='Front desk\r\n  Level 2', bring='Signed forms\n\nand your ID card')
+        expected = dict(place='Front desk Level 2', bring='Signed forms and your ID card')
+        self.assertIn('one line', pack.client_form()['line_help'])
+        self.assertEqual(pack.clean(raw), expected)
+        self.round_trip(pack, raw, ['joiners'])
+        settings = self.service.env[pack.model].settings()
+        for key, text in expected.items():
+            self.assertEqual(settings['pb_joining_day_' + key], text)
 
     def test_first_day_keeps_blanks_and_restores_removed_text(self):
         pack = self.pack('pe_15')
@@ -368,18 +388,98 @@ class TestCompanyPacks(TransactionCase):
         self.service = self.service.with_user(admin)
         self.assertFalse(self.service.env.user.has_group('hr.group_hr_manager'))
 
-    def test_settings_only_job_reconfirmation_explains_level_access(self):
+    def _settings_only_jobs(self):
         self._without_hr()
+        pack = self.pack('pe_03')
+        for group in ('pb_hiring.group_hiring_user', 'hr_recruitment.group_hr_recruitment_user',
+                      'hr_recruitment.group_hr_recruitment_interviewer'):
+            self.assertFalse(self.service.env.user.has_group(group), group)
+        self.assertTrue(self.service.env['hr.job'].has_access('read'))
+        self.assertFalse(self.service.env['hr.job'].has_access('write'))
+        self.assertTrue(self.service.env['pb.orgchart']._may_write())
+        return pack
+
+    def _assert_closed_job(self, job):
+        self.assertTrue(job.active)
+        self.assertEqual(job.no_of_recruitment, 0)
+        self.assertTrue(job.pb_hiring_pause_self and job.pb_hiring_paused)
+        if 'is_published' in job._fields:
+            self.assertFalse(job.is_published)
+
+    def test_hiring_and_hr_admin_reuses_closed_job_and_level(self):
+        self.pack('pe_03')  # Skip before looking up groups if Jobs is not installed.
+        admin = self.staff('Hiring administrator', 'hiring-admin', [
+            'base.group_system', 'hr.group_hr_manager', 'pb_hiring.group_hiring_user'], both=True)
+        self.service = self.service.with_user(admin)
+        self.assertTrue(self.service.env.user.has_group('hr_recruitment.group_hr_recruitment_user'))
+        self.assertTrue(self.service.env['hr.job'].has_access('write'))
         pack = self.pack('pe_03')
         value = dict(rows=[dict(job='Workshop assistant', level='Workshop trainee')])
         answer = self.confirm(pack, value)
         self.assertTrue(self.change(answer)['can_undo'])
         job = self.env['hr.job'].browse(pack.target_ids(self.company, value)).ensure_one()
         level = job.pb_level_id
-        self.assertEqual(job.no_of_recruitment, 0)
-        self.assertTrue(job.pb_hiring_pause_self and job.pb_hiring_paused)
-        if 'is_published' in job._fields:
-            self.assertFalse(job.is_published)
+        self._assert_closed_job(job)
+        self.change(answer, 'undo')
+        self.assertFalse(job.active or level.active)
+        self.assertTrue(self.change(answer)['can_undo'])
+        self.assertEqual(pack.target_ids(self.company, value), job.ids)
+        self.assertEqual(job.pb_level_id, level)
+        self.assertTrue(level.active)
+        self._assert_closed_job(job)
+
+    def test_settings_only_job_reuses_existing_level_after_undo(self):
+        pack = self._settings_only_jobs()
+        level = self.env['pb.job.level'].create(dict(name='Workshop trainee', company_id=self.company.id))
+        value = dict(rows=[dict(job='Workshop assistant', level=level.name)])
+        answer = self.confirm(pack, value)
+        self.assertFalse(self.row(answer)['blocked'])
+        self.assertTrue(self.change(answer)['can_undo'])
+        job = self.env['hr.job'].browse(pack.target_ids(self.company, value)).ensure_one()
+        self._assert_closed_job(job)
+        self.change(answer, 'undo')
+        self.assertFalse(job.active)
+        self.assertTrue(level.active)
+        self.assertTrue(self.change(answer)['can_undo'])
+        self.assertEqual(pack.target_ids(self.company, value), job.ids)
+        self.assertEqual(job.pb_level_id, level)
+        self._assert_closed_job(job)
+
+    def test_settings_only_level_change_needs_no_hiring_access(self):
+        pack = self._settings_only_jobs()
+        job = self.env['hr.job'].create(dict(name='Workshop assistant', company_id=self.company.id,
+                                             no_of_recruitment=3))
+        before = pack._hiring(job)
+        answer = self.confirm(pack, dict(rows=[dict(job=job.name, level='Workshop trainee')]))
+        self.assertFalse(self.row(answer)['blocked'])
+        self.assertTrue(self.change(answer)['can_undo'])
+        self.assertEqual(job.pb_level_id.name, 'Workshop trainee')
+        self.assertEqual(pack._hiring(job), before)
+        self.change(answer, 'undo')
+        self.assertFalse(job.pb_level_id)
+        self.assertEqual(pack._hiring(job), before)
+
+    def test_job_without_chart_access_is_read_only_before_confirm(self):
+        pack = self._settings_only_jobs()
+        value = dict(rows=[dict(job='Workshop assistant', level='Workshop trainee')])
+        answer = self.confirm(pack, value)
+        with patch.object(type(self.env['pb.orgchart']), '_may_write', return_value=False):
+            row = self.row(answer)
+            self.assertTrue(row['read_only'])
+            self.assertEqual(row['blocked'], 'Ask someone in Hiring to add this job.')
+            with self.assertRaisesRegex(UserError, 'Ask someone in Hiring'):
+                self.change(answer)
+        self.assertFalse(pack.target_ids(self.company, value))
+        self.assertFalse(pack._level(self.company, 'Workshop trainee'))
+
+    def test_settings_only_job_reconfirmation_explains_level_access(self):
+        pack = self._settings_only_jobs()
+        value = dict(rows=[dict(job='Workshop assistant', level='Workshop trainee')])
+        answer = self.confirm(pack, value)
+        self.assertTrue(self.change(answer)['can_undo'])
+        job = self.env['hr.job'].browse(pack.target_ids(self.company, value)).ensure_one()
+        level = job.pb_level_id
+        self._assert_closed_job(job)
         row = self.change(answer, 'undo')
         self.assertEqual(row['kind'], 'draft')
         self.assertTrue(row['read_only'])
@@ -392,6 +492,7 @@ class TestCompanyPacks(TransactionCase):
         self.service = type(self).service
         self.assertTrue(self.change(answer)['can_undo'])
         self.assertEqual(job.pb_level_id, level)
+        self._assert_closed_job(job)
 
     def test_refused_vacancy_closure_rolls_back_job_and_level(self):
         self._without_hr()

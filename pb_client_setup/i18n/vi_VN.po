@@ -16171,6 +16171,7 @@ msgstr "Chỉ một người sẽ duyệt nghỉ phép. Có đúng không?"
 #. odoo-python
 #: code:addons/pb_client_setup/static/src/review.xml:0
 #: code:addons/pb_client_setup/models/review.py:0
+#: code:addons/pb_client_setup/models/company_packs.py:0
 msgid "Open in settings"
 msgstr "Mở trong cài đặt"
 
@@ -25418,7 +25419,7 @@ msgstr ""
 #. odoo-python
 #: code:addons/pb_client_setup/models/company_packs.py:0
 msgid "People › Joining › Papers to sign"
-msgstr "Nhân viên › Nhận việc › Giấy tờ cần ký"
+msgstr "Nhân viên › Gia nhập › Giấy tờ cần ký"
 
 #. module: pb_client_setup
 #. odoo-python
@@ -25833,10 +25834,20 @@ msgstr "Có logo"
 #. module: pb_client_setup
 #. odoo-python
 #: code:addons/pb_client_setup/models/company_packs.py:0
-msgid ""
-"There is no logo yet. Your Payobook team adds it on the Branding screen."
-msgstr ""
-"Hiện chưa có logo. Đội ngũ Payobook sẽ thêm logo trên màn hình Thương hiệu."
+msgid "There is no logo yet. An administrator can add one in Settings › Your company."
+msgstr "Hiện chưa có logo. Quản trị viên có thể thêm logo trong Cài đặt › Công ty của bạn."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/company_packs.py:0
+msgid "Each box in Joining holds one line. We replace line breaks with spaces."
+msgstr "Mỗi ô trong phần Gia nhập chỉ chứa một dòng. Chúng tôi thay dấu xuống dòng bằng khoảng trắng."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/people_packs.py:0
+msgid "Ask someone in Hiring to add this job."
+msgstr "Hãy nhờ người phụ trách tuyển dụng thêm vị trí này."
 
 #. module: pb_client_setup
 #. odoo-python

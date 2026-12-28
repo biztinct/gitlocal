@@ -105,10 +105,17 @@ export function companyControl(target, view, labels, markControl) {
     target.classList.add("cs-company-form", "cs-time");
     const removable = new Set(view.company_form.removable || []);
     if (removable.size) target.append(element("p", labels.keepHelp, "cs-company-help"));
+    if (view.company_form.line_help) target.append(element("p", view.company_form.line_help, "cs-company-help"));
     for (const step of view.steps) {
         const {id, choices, question} = step;
         if (id === "logo_use" && view.company_form.no_logo) {
             target.append(element("p", view.company_form.no_logo, "pbgs-hint"));
+            const settings = view.company_form.logo_settings;
+            if (settings) {
+                const link = element("a", settings.label, "cs-link");
+                link.href = settings.href;
+                target.append(link);
+            }
             controls.push([step, () => "none"]);
             continue;
         }

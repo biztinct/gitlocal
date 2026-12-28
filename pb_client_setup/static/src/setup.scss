@@ -92,7 +92,7 @@
     [data-understood] { list-style: none; padding: 0; margin: 0; }
     [data-understood] li { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: start; gap: 10px; padding-block: 12px; }
     [data-understood] li + li { border-top: 1px solid var(--pbgs-line); }
-    .cs-understood-content { min-width: 0; overflow-x: auto; overflow-wrap: normal; word-break: normal; }
+    .cs-understood-content { min-width: 0; overflow-wrap: anywhere; word-break: normal; }
     .cs-understood-content dl, .cs-understood-content dd { margin: 0; }
     .cs-understood-content dl > div { margin-top: 6px; }
     .cs-understood-content dt { font-weight: 600; }

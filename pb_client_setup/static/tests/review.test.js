@@ -878,6 +878,27 @@ test("Branding shows an instruction instead of an inaccessible link", async () =
     expect(document.querySelector(".cs-table").textContent.includes(detail)).toBe(true);
 });
 
+test("first-day settings open the Joining tab in People", async () => {
+    const link = {label: "People › Joining › Papers to sign",
+        action: "pb_people_hub.action_pb_people_hub", context: {pb_lens: "joining"}};
+    const ui = await openReview([draft(1, {pack: "joiner_note", link})]);
+    let target;
+    ui.action = {doAction: async (action, options) => { target = [action, options.additionalContext]; }};
+    await check();
+    await control("Open in settings").click();
+    expect(target).toEqual([link.action, link.context]);
+});
+
+test("a job blocked before confirmation has no group tick or save button", async () => {
+    const row = draft(1, {pack: "job_levels", read_only: true, blocked: "Ask someone in Hiring to add this job."});
+    const ui = await openReview([row]);
+    expect(document.querySelector(".cs-draft-row").textContent.split(row.blocked).length).toBe(2);
+    await check();
+    expect(ui.selectable).toEqual([]);
+    expect(".cs-draft-item input").toHaveCount(0);
+    expect(".cs-draft-check button:contains('Confirm')").toHaveCount(0);
+});
+
 test("company refusals keep a labelled Before column and have no tick box", async () => {
     const row = draft(1, {pack: "joiner_note", name: "First-day note", read_only: true,
         before_lines: [], summary: "Front desk", short_summary: "Front desk", blocked: "Ask someone in HR."});
@@ -943,7 +964,13 @@ test("a missing logo has a note and no single-choice picker", () => {
     const controls = companyControl(target, view, {}, () => {});
     expect(target.textContent).toBe(view.company_form.no_logo);
     expect(target.querySelector("select")).toBe(null);
+    expect(target.querySelector("a")).toBe(null);
     expect(controls[0][1]()).toBe("none");
+    const admin = document.createElement("div");
+    view.company_form.logo_settings = {href: "/odoo/action-123", label: "Open in settings"};
+    companyControl(admin, view, {}, () => {});
+    expect(admin.querySelector("a").getAttribute("href")).toBe("/odoo/action-123");
+    expect(admin.querySelector("a").textContent).toBe("Open in settings");
 });
 
 test("group access undo needs the tick naming the person and company", async () => {
@@ -1024,13 +1051,15 @@ test("changing country leaves the street in place and clears the old province", 
     expect(values().state_id).toBe(false);
 });
 
-test("company text stays intact for validation and the first-day note keeps both lines", () => {
+test("first-day boxes explain how pasted lines are saved and keep the full text for validation", () => {
     const target = document.createElement("div");
     getFixture().append(target);
     const view = {steps: ["place", "bring"].map(id => ({id, question: id, choices: {max: 500}, control: "text"})),
-        value: {place: "Front desk\nLevel 2", bring: "Photo ID"}, initial: {}, company_form: {removable: ["place", "bring"]}};
+        value: {place: "Front desk\nLevel 2", bring: "Photo ID"}, initial: {},
+        company_form: {removable: ["place", "bring"], line_help: "Each box in Joining holds one line."}};
     const labels = {keepValue: "Keep as it is", remove: "Remove", keepHelp: "Leave optional boxes blank."};
     const controls = companyControl(target, view, labels, () => {});
+    expect(target.textContent.includes(view.company_form.line_help)).toBe(true);
     expect(target.querySelectorAll("textarea").length).toBe(2);
     expect(controls[0][1]()).toBe(view.value.place);
     target.querySelector("textarea").value = "a".repeat(501);

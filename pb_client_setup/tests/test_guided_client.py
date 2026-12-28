@@ -594,9 +594,25 @@ class TestGuidedClient(HttpCase):
             self.skipTest('Company details are optional.')
         from odoo.addons.pb_settings.tests.test_company_profile import _PNG
         self.plan.company_id.logo = False
+        self.q = self.env.ref('pb_client_setup.q_co_04')
+        form = self.open_question()['company_form']
+        self.assertIn('Settings › Your company', form['no_logo'])
+        self.assertNotIn('logo_settings', form)
         self._record_client_match('co_04', dict(logo_use='none'))
         self.plan.company_id.logo = _PNG
         self._check_reopened_match()
+
+    def test_client_pasted_first_day_details_preview_as_single_lines(self):
+        if 'pb.joining.board' not in self.env:
+            self.skipTest('Joining is optional.')
+        self.q = self.env.ref('pb_client_setup.q_pe_15')
+        self.assertIn('one line', self.open_question()['company_form']['line_help'])
+        result = self.change('pack_submit_many', changes=dict(
+            place='Front desk\nLevel 2', bring='Signed forms\r\nand your ID card'))
+        expected = dict(place='Front desk Level 2', bring='Signed forms and your ID card')
+        self.assertEqual(result['value'], expected)
+        self.assertTrue(self.change('pack_confirm')['confirmed'])
+        self.assertEqual(self.reopen()['value'], expected)
 
     def test_client_rechecks_job_levels(self):
         if 'pb.org.structure' not in self.env:

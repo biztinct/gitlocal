@@ -180,6 +180,7 @@ and say what replaced it.
 | CS173 | 2026-12-28 | Client set-up 19.0.16.5.0, first browser review. | Recheck matches, show why a question came back and start new jobs with hiring paused and zero vacancies. Reuse levels after Undo. Improve company forms, access and cost centre help, summaries, translations and phone layout. Offline checks passed. Database and browser retests are due. |
 | CS174 | 2026-12-28 | Client set-up 19.0.16.6.0, [match audit](CLIENTSETUP_GUIDED_S6_MATCH_AUDIT.md). | Compare the reviewed values on Answers and Requirements. Keep staff matches private. Only new jobs include hiring details in Undo. Explain HR access, staff departures and live pay schemes before Confirm. Keep whole labels in client summaries. Database and browser retests are due. |
 | CS175 | 2026-12-28 | Client set-up 19.0.16.7.0. | Close new vacancies through the organisation chart before saving. Check that a refusal leaves no job or level behind. Confirm the named worker in the roster test before checking what happens when they leave. Database and browser retests are due. |
+| CS176 | 2026-12-28 | Client set-up 19.0.16.8.0. | Check access before adding jobs. Cover Hiring, Settings and changes to existing jobs. Open Joining from first-day notes and separate pasted lines with spaces. Point to the company logo in Settings and wrap long answers. Database and browser checks are due. |
 
 ### CS114 — Approval amounts checked against their producers, 24 December 2026
 

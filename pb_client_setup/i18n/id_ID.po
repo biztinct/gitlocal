@@ -16410,6 +16410,7 @@ msgstr "Hanya satu orang yang akan menyetujui cuti. Apakah benar?"
 #. odoo-python
 #: code:addons/pb_client_setup/static/src/review.xml:0
 #: code:addons/pb_client_setup/models/review.py:0
+#: code:addons/pb_client_setup/models/company_packs.py:0
 msgid "Open in settings"
 msgstr "Buka di pengaturan"
 
@@ -25761,7 +25762,7 @@ msgstr ""
 #. odoo-python
 #: code:addons/pb_client_setup/models/company_packs.py:0
 msgid "People › Joining › Papers to sign"
-msgstr "Karyawan › Mulai bekerja › Dokumen untuk ditandatangani"
+msgstr "Karyawan › Bergabung › Dokumen untuk ditandatangani"
 
 #. module: pb_client_setup
 #. odoo-python
@@ -26182,9 +26183,20 @@ msgstr "Ada logo"
 #. module: pb_client_setup
 #. odoo-python
 #: code:addons/pb_client_setup/models/company_packs.py:0
-msgid ""
-"There is no logo yet. Your Payobook team adds it on the Branding screen."
-msgstr "Belum ada logo. Tim Payobook Anda akan menambahkannya di layar Merek."
+msgid "There is no logo yet. An administrator can add one in Settings › Your company."
+msgstr "Belum ada logo. Administrator dapat menambahkannya di Pengaturan › Perusahaan Anda."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/company_packs.py:0
+msgid "Each box in Joining holds one line. We replace line breaks with spaces."
+msgstr "Setiap kolom di bagian Bergabung hanya memuat satu baris. Baris baru akan diganti dengan spasi."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/people_packs.py:0
+msgid "Ask someone in Hiring to add this job."
+msgstr "Minta tim Rekrutmen untuk menambahkan posisi ini."
 
 #. module: pb_client_setup
 #. odoo-python
