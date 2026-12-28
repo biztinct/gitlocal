@@ -34,6 +34,26 @@ async function openReview(rows) {
 const check = () => contains(".cs-draft-row button:contains('Check draft')").click();
 const control = (label) => contains(`.cs-draft-check button:contains('${label}')`);
 
+test("file answers use individual acceptance and saving, never group selection", async () => {
+    const row = draft(1, {pack: false, individual_only: true, fields: [], choices: [],
+        source: "From the client's file Policies.pdf — the client has not checked this"});
+    const other = draft(2, {kind: "set", pack: false});
+    const actions = [];
+    onRpc("pb.cs.plan", "change_review", ({args}) => {
+        actions.push(args.slice(1, 3));
+        return review([{...row, kind: args[1] === "accept" ? "set" : "updated"}, other]);
+    });
+    const ui = await openReview([row, other]);
+    expect(".cs-table").toHaveText(/Policies.pdf/);
+    await contains(".cs-table button:contains('Check the draft')").click();
+    await contains(".cs-review-edit button:contains('Accept')").click();
+    expect(ui.selectable.map(item => item.id)).toEqual([2]);
+    expect(".cs-table input[type=checkbox]").toHaveCount(1);
+    await contains(".cs-table button:contains('Save this setting')").click();
+    expect(actions).toEqual([["accept", 1], ["apply", 1]]);
+    expect(".cs-table").toHaveText(/Setting updated/);
+});
+
 test("a failed accepted answer can still be checked", async () => {
     await openReview([draft(1, {kind: "set", pack: false, issue: "Check the choice.", save_failed: true,
         fields: [], choices: [], value: {}})]);

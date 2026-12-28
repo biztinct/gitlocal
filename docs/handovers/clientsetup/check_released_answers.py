@@ -41,6 +41,7 @@ class Record(SimpleNamespace):
     current_value_key = current_proposal_key = False
     released_current = released_value = released_proposal = False
     revision = 1
+    sheet_revision = 0
     id = 1
 
     def write(self, values):
@@ -337,7 +338,7 @@ class ReleasedAnswers(unittest.TestCase):
     def answer_type():
         path = ROOT / 'models/answers.py'
         methods = [n for n in ast.walk(ast.parse(path.read_text())) if isinstance(n, ast.FunctionDef)
-                   and n.name in ('_same_value', '_write_revision', '_client_note')]
+                   and n.name in ('_same_value', '_write_revision', '_client_note', '_plain_correction', '_matches_plain_suggestion')]
         ns = dict(HISTORY, UserError=ValueError)
         exec(compile(ast.Module(methods, []), str(path), 'exec'), ns)
         return type('Answer', (Record,), {method.name: ns[method.name] for method in methods})
@@ -384,7 +385,7 @@ class ReleasedAnswers(unittest.TestCase):
         decisions, lines = Mock(), Mock()
         lines.search.return_value = False
         original, correction = dict(choice='read'), dict(choice='prepare')
-        answer = Answer(question_id=SimpleNamespace(_pack=lambda: None), value=original, revision=4,
+        answer = Answer(question_id=SimpleNamespace(_pack=lambda: None, _clean_answer=dict), value=original, revision=4,
                         env={'pb.cs.requirement': decisions, 'pb.cs.line': lines})
         prior = Record(revision=3, decision='updated', reviewed=correction, fingerprint=False)
         ns['_recover_prior'](answer, prior, False)
@@ -400,6 +401,42 @@ class ReleasedAnswers(unittest.TestCase):
         ns['_recover_prior'](answer, prior, False)
         decisions.create.assert_called_once_with(dict(answer_id=1, revision=4, correction_base=dict(value=original),
             reviewed=correction, accepted_correction=correction, released_reviewed=False))
+
+    def test_plain_file_marks_and_corrections_follow_the_value(self):
+        Answer = self.answer_type()
+        q = SimpleNamespace(_pack=lambda: None, _clean_answer=dict)
+        original, correction = dict(choice='read'), dict(choice='prepare')
+        lines, decisions = Mock(), Mock()
+        decisions.search.return_value = Record(reviewed=correction, accepted_correction=correction,
+                                               released_reviewed=False, correction_base=dict(value=original))
+        answer = Answer(ensure_one=lambda: None, question_id=q, value=original, sheet_revision=1,
+                        clarification='', clarification_revision=0, state='answered',
+                        env={'pb.cs.requirement': decisions, 'pb.cs.line': lines})
+        self.assertTrue(answer._matches_plain_suggestion(Record(target_id=q, proposal=original, user_edited=False)))
+        for rev, state in enumerate(('answered', 'answered', 'skipped', 'answered'), 2):
+            self.assertTrue(answer._write_revision(dict(revision=rev, state=state)))
+            lines.search.return_value.write.assert_called_with({'accepted_revision': rev})
+            self.assertEqual(answer.sheet_revision, rev)
+            decisions.search.return_value = Record(**decisions.create.call_args.args[0])
+        for rev, value in enumerate((correction, original), 6):
+            self.assertTrue(answer._write_revision(dict(revision=rev, value=value), draft=True, client_save=True))
+            current = decisions.search.return_value = Record(**decisions.create.call_args.args[0])
+            self.assertEqual(answer._plain_correction(current), correction if rev == 7 else False)
+            self.assertEqual(current.correction_base, dict(value=original))
+        self.assertEqual(lines.search.return_value.write.call_count, 4)
+        self.assertEqual(answer.sheet_revision, 5)
+
+    def test_unreadable_rows_are_never_equal_to_blank_or_to_each_other(self):
+        pack = SimpleNamespace(read_answer=lambda value: {} if 'rows' in value else value,
+                               clean=lambda value: dict(phone=value.get('phone', '')), equal=lambda a, b: a == b)
+        old = dict(rows=[{'0': 'Office', '1': '123'}])
+        answer = self.answer_type()(question_id=SimpleNamespace(_pack=lambda: pack), value=old)
+        self.assertFalse(answer._same_value(old))
+        self.assertFalse(answer._same_value(dict(phone='')))
+        answer.value = dict(phone='')
+        self.assertFalse(answer._same_value(old))
+        pack.clean = Mock(side_effect=ValueError)
+        self.assertFalse(answer._same_value(answer.value))
 
     def test_revisions_keep_only_corrections_for_the_same_value(self):
         Answer = self.answer_type()
@@ -429,7 +466,9 @@ class ReleasedAnswers(unittest.TestCase):
             previous = Record(accepted_correction=correction, reviewed=correction, released_reviewed=key == 'shifts')
             decisions.search.return_value = previous
             answer = Answer(ensure_one=lambda: None, value=original, question_id=SimpleNamespace(_pack=lambda: pack),
-                            clarification='Keep', clarification_revision=1, env={'pb.cs.requirement': decisions})
+                            clarification='Keep', clarification_revision=1,
+                            env={'pb.cs.requirement': decisions, 'pb.cs.line': Mock()})
+            answer.question_id._clean_answer = dict
             self.assertTrue(answer._write_revision(dict(revision=2, value=equivalent)), key)
             self.assertEqual(answer._client_note(), 'Keep')
             decisions.create.assert_called_once_with(dict(answer_id=1, revision=2, reviewed=correction,
@@ -439,8 +478,12 @@ class ReleasedAnswers(unittest.TestCase):
             self.assertTrue(answer._write_revision(dict(revision=3, state='talk')), key)
             decisions.search.return_value = Record(**decisions.create.call_args.args[0])
             decisions.create.reset_mock()
-            self.assertFalse(answer._write_revision(dict(revision=4, value={'choice': 'different'})), key)
-            decisions.create.assert_called_once_with(dict(answer_id=1, revision=4))
+            carried = answer._write_revision(dict(revision=4, value={'choice': 'different'}))
+            self.assertEqual(carried, key == 'plain')
+            if key == 'plain':
+                self.assertFalse(answer._plain_correction(Record(**decisions.create.call_args.args[0])))
+            else:
+                decisions.create.assert_called_once_with(dict(answer_id=1, revision=4))
 
     def test_file_only_decisions_convert_once(self):
         ns = self.upgrade_functions()

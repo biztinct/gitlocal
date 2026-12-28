@@ -332,6 +332,7 @@
                   <textarea data-reword="" hidden="hidden" rows="3" t-out="item['row'].statement"/>
                   <div class="cs-controls">
                     <button t-if="item['row'].kind == 'ask'" type="button" class="pbgs-btn" data-reply="">Answer this</button>
+                    <span t-elif="item['same_answer']">Already answered this way.</span>
                     <span t-elif="item['existing']">Compare this with your answer above. Edit the form to make changes.</span>
                     <button t-else="" type="button" class="pbgs-btn pbgs-btn--pri" data-decision="accept"><t t-if="item['row'].target_id">Use in form</t><t t-else="">Keep in requirements</t></button>
                     <button type="button" class="cs-link" data-decision="reword">Edit</button>

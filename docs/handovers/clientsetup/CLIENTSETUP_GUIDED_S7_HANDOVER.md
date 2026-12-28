@@ -31,7 +31,7 @@ get their own tests in their modules, with version bumps.
 
 Housekeeping as in S5. Stop after each task and report in at most 250 words.
 
-## 3. Upgrade and recovery, 19.0.17.9.0
+## 3. Upgrade and recovery, 19.0.17.10.0
 
 Only upgrades from versions below 19.0.11 start the conversion. Later test
 versions already use the new headings. The post step marks the work as needed.
@@ -66,15 +66,25 @@ Keep it through Save, Undo and later changes in Settings. When a client
 adds details, attaches a file or confirms the same answer again, show the
 correction for a fresh check. Compare the original answer with the confirmed
 answer after both have been cleaned. Keep the original through draft edits.
-A different confirmed answer or a rejection ends the correction. When an old
-correction cannot be converted, show it as “Earlier correction” on the first
-draft after confirmation. Keep the original in history. If a decision is missing,
+A different confirmed guided answer or a rejection ends the correction.
+Plain forms save automatically. Hide a correction while that value differs,
+then show it again if the original returns before the next decision.
+An unreadable old answer can never match a blank form. When either side
+of a corrected answer cannot be converted, show “Earlier correction” until
+the next decision, even after more edits. If a decision is missing,
 recover an older correction only when its original answer can be verified.
 Check the upgrade log for earlier decisions that need manual review.
 
 Include earlier answers where the client attached only a file and the administrator
-chose the value. Accepting a file suggestion clears the old reading and keeps
-unsent words. A confirmed guided answer cannot be replaced this way.
+chose the value. Accepting a file suggestion clears the old reading. Keep
+unsent words only if they are newer than the suggestion or have no recorded
+time. Matching suggestions leave saved decisions and revisions untouched.
+
+On plain questions, show the source file or workbook until the client saves
+the answer. A note, attachment, skip or restore keeps that source. An
+administrator uses **Check the draft**, **Accept**, then **Save this setting**.
+Exclude these rows from group saves even after acceptance. Older workbooks
+may have no recorded filename. Guided answers still need client confirmation.
 Check the source again on every save, including group saves.
 Filling blank boxes, matching names and saving only changed
 rows do not count as edits. Earlier answers show the original question and

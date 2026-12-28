@@ -135,7 +135,7 @@ export class SetupPlan extends Component {
                     reader.onerror = reject;
                     reader.readAsDataURL(file);
                 });
-                this.state.sheet = await this.orm.call("pb.cs.plan", "import_questions", [data]);
+                this.state.sheet = await this.orm.call("pb.cs.plan", "import_questions", [data, file.name]);
             } else {
                 const res = await this.orm.call("pb.cs.plan", "download_questions", []);
                 const bytes = Uint8Array.from(atob(res.file_b64), c => c.charCodeAt(0));

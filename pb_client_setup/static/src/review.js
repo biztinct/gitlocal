@@ -87,10 +87,10 @@ export class SetupReview extends Component {
         return (this.state.data.later || []).filter(item => !item.kept_route);
     }
     get selectable() {
-        return [...this.rows("set"), ...this.packDrafts].filter(row => !row.read_only);
+        return [...this.rows("set"), ...this.packDrafts].filter(row => !row.read_only && !row.individual_only);
     }
     get canStartChecks() {
-        const ready = this.selectable.some(row => !row.blocked && !row.confirmations?.length);
+        const ready = this.rows("set").some(row => row.individual_only) || this.selectable.some(row => !row.blocked && !row.confirmations?.length);
         return !ready && this.rows("updated").length && !this.state.data.live;
     }
     get batchLabel() {

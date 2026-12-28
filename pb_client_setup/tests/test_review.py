@@ -1,6 +1,6 @@
 from unittest.mock import patch
 
-from odoo import Command
+from odoo import Command, fields
 from odoo.exceptions import AccessError, UserError
 from odoo.tests import TransactionCase, tagged
 
@@ -203,22 +203,84 @@ class TestReview(TransactionCase):
         self.assertFalse(row['corrected'])
         self.assertEqual(row['value'], answer.value)
 
-    def test_plain_suggestion_cannot_be_applied_until_the_client_saves(self):
-        answer = self.answer('ws_16', dict(choice='read', words=''))
-        self.plan.env['pb.cs.line'].create(dict(plan_id=self.plan.id, area_id=answer.question_id.area_id.id,
-            target_id=answer.question_id.id, author_id=self.env.uid, source='files', kind='manual',
-            statement='Read only', quote='Read only', proposal=answer.value,
-            accepted_id=answer.id, accepted_revision=answer.revision))
+    def _plain_line(self, choice='read'):
+        q = self.env.ref('pb_client_setup.q_ws_16')
+        self.plan.area_ids.filtered(lambda area: area.area_id == q.area_id).enabled = True
+        source = self.plan.env['pb.cs.source'].create(dict(plan_id=self.plan.id, author_id=self.env.uid,
+            day=fields.Date.today(), name='Policies.pdf', kind='files'))
+        return self.plan.env['pb.cs.line'].create(dict(plan_id=self.plan.id, area_id=q.area_id.id,
+            target_id=q.id, author_id=self.env.uid, source='files', kind='manual',
+            statement='Access policy', quote='Access policy', proposal=dict(choice=choice, words=''),
+            evidence=[dict(key='s%s' % source.id, kind='files', quote='Access policy', revision=source.revision)]))
+
+    def test_file_source_survives_notes_files_skip_restore_and_requires_individual_acceptance(self):
+        line = self._plain_line()
+        self.plan._accept_proposal(line, False)
+        answer = line.accepted_id
+
+        def check():
+            row = self.service.review_settings()['rows'][0]
+            self.assertEqual(row['kind'], 'draft')
+            self.assertEqual(line.accepted_revision, answer.revision)
+            self.assertTrue(row['individual_only'])
+            self.assertFalse(row.get('read_only') or row.get('needs_confirmation'))
+            self.assertIn("From the client's file Policies.pdf", row['source'])
+            self.assertIn('the client has not checked this', row['source'])
+            with self.assertRaisesRegex(UserError, 'Select settings'):
+                self.change(value=[answer.id])
+
+        check()
+        self.service._save_answer(line.target_id.id, answer.revision, 'clarify', dict(words='Morning team'))
+        check()
+        self.service._attach_answer_file(line.target_id.id, answer.revision, 'note.txt', b'Morning team')
+        check()
+        for action in ('skip', 'restore'):
+            self.service._save_answer(line.target_id.id, answer.revision, action)
+            self.assertEqual(line.accepted_revision, answer.revision)
+        check()
         lines, skipped = self.service._review_lines(self.plan)
-        row, source, requirement, adapter = lines[0]
-        self.assertEqual(row['kind'], 'draft')
-        self.assertTrue(row['needs_confirmation'] and row['read_only'])
-        with self.assertRaisesRegex(UserError, 'confirm this answer'):
-            self.service._apply_answer(source, requirement, adapter)
+        with self.assertRaisesRegex(UserError, 'accept this answer'):
+            self.service._apply_answer(*lines[0][1:], individual=True)
+        self.assertEqual(self.change('accept', answer)['rows'][0]['kind'], 'set')
         with self.assertRaisesRegex(UserError, 'Select settings'):
             self.change(value=[answer.id])
-        self.service._save_answer(answer.question_id.id, answer.revision, 'save', dict(choice='read'))
-        self.assertFalse(self.service.review_settings()['rows'][0].get('needs_confirmation'))
+        self.assertEqual(self.change()['rows'][0]['kind'], 'set')
+        self.assertEqual(self.change('apply', answer)['rows'][0]['kind'], 'updated')
+        self.service._save_answer(line.target_id.id, answer.revision, 'save', dict(choice='prepare'))
+        self.assertFalse(answer._awaiting_confirmation())
+        self.assertFalse(self.service.review_settings()['rows'][0].get('individual_only'))
+
+    def test_equal_plain_suggestion_keeps_saved_decision(self):
+        answer = self.answer('ws_16', dict(choice='prepare', words=''))
+        self.change('accept', answer)
+        self.change(value=[answer.id])
+        line = self._plain_line('prepare')
+        revision = answer.revision
+        with self.assertRaisesRegex(UserError, 'Already answered this way'):
+            self.plan._accept_proposal(line, False)
+        self.assertEqual(answer.revision, revision)
+        self.assertFalse(line.accepted_id)
+        document = self.service._document(self.plan, self.plan.env['pb.cs.contact'])
+        item = next(r for r in document['lines'] if r['entry'] == line.id)
+        self.assertFalse(item['proposal'])
+        self.assertTrue(item['already_answered'])
+        self.assertEqual(self.service.review_settings()['rows'][0]['kind'], 'updated')
+
+    def test_plain_autosave_hides_correction_until_original_returns(self):
+        answer = self.answer('ws_16', dict(choice='read', words=''))
+        self.change('accept', answer, dict(choice='prepare'))
+
+        def save(choice):
+            self.service._save_answer(answer.question_id.id, answer.revision, 'save', dict(choice=choice))
+            return self.service.review_settings()['rows'][0]
+
+        self.assertFalse(save('prepare')['corrected'])
+        restored = save('read')
+        self.assertTrue(restored['corrected'])
+        self.assertEqual(restored['value']['choice'], 'prepare')
+        self.assertFalse(save('prepare')['corrected'])
+        self.change('accept', answer)
+        self.assertFalse(save('read')['corrected'])
 
     def test_rejected_correction_cannot_return_on_another_note(self):
         answer = self.answer('ws_16', dict(choice='read', words=''))

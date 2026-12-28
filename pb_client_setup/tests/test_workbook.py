@@ -70,6 +70,26 @@ class TestSheets(TransactionCase):
         self.assertFalse(self.env['pb.cs.requirement'].search([('answer_id', 'in', answers.ids)]))
         self.assertTrue(all(not r[1].value for r in self.rows(self.export()).values()))
 
+    def test_plain_workbook_answer_needs_individual_review(self):
+        q = self.env.ref('pb_client_setup.q_ws_16')
+        self.plan.area_ids.filtered(lambda area: area.area_id == q.area_id).enabled = True
+        book = self.export()
+        self.rows(book)[q.name, q.example][1].value = next(c['label'] for c in q._choices() if c['key'] == 'read')
+        self.assertEqual(self.service.import_questions(self.encoded(book), 'Answers.xlsx')['matched'], 1)
+        answer = self.plan.env['pb.cs.answer'].search([('plan_id', '=', self.plan.id), ('question_id', '=', q.id)])
+        self.service._save_answer(q.id, answer.revision, 'clarify', dict(words='Morning team'))
+        self.assertEqual(answer.sheet_revision, answer.revision)
+        review = self.service.review_settings()
+        row = review['rows'][0]
+        self.assertTrue(row['individual_only'])
+        self.assertIn('Answers.xlsx', row['source'])
+        self.assertEqual(row['kind'], 'draft')
+        with self.assertRaisesRegex(UserError, 'Select settings'):
+            self.service.change_review(review['token'], 'update', value=[answer.id])
+        self.service.change_review(review['token'], 'accept', answer.id)
+        self.service._save_answer(q.id, answer.revision, 'save', dict(choice='prepare'))
+        self.assertFalse(answer._awaiting_confirmation())
+
     def test_first_day_workbook_text_is_kept_for_clarification(self):
         question = self.env.ref('pb_client_setup.q_pe_15')
         book = self.export()

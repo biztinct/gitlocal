@@ -1,4 +1,5 @@
 """Guided answers use the real settings services, including on undo."""
+from datetime import timedelta
 from unittest.mock import patch
 
 from odoo import Command
@@ -693,7 +694,7 @@ class TestQuestionPacks(TransactionCase):
     def migrate(self):
         from pathlib import Path
         import runpy
-        script = Path(__file__).parents[1] / 'migrations' / '19.0.17.9.0' / 'end-migrate.py'
+        script = Path(__file__).parents[1] / 'migrations' / '19.0.17.10.0' / 'end-migrate.py'
         runpy.run_path(str(script))['migrate'](self.env.cr, '19.0.10.0.0')
 
     def _released_record(self, key, value):
@@ -992,16 +993,35 @@ class TestQuestionPacks(TransactionCase):
         line = self._released_line(answer)
         answer.write(dict(state='open', value=False, clarification='Night staff only', clarification_revision=1,
             guided_input=dict(read_value=dict(rows=[shift(minutes=10)]), source_words='Check holidays',
-                              steering='rows', words='Old reading', draft_words='Old draft', step='rows')))
+                              steering='rows', words='Old reading', draft_words='Undated draft', step='rows')))
         self.assertFalse(line.from_question_id)
         self.plan._accept_proposal(line, False)
         self.assertEqual(line.accepted_id, answer)
         self.assertEqual(answer.revision, 2)
         self.assertEqual(answer._client_note(), 'Night staff only')
         view = self.plan._pack_client_view(answer.question_id, answer)
-        self.assertEqual((view['value'], view['draft_words']), (line.proposal, 'Old draft'))
-        self.assertEqual(answer.guided_input, dict(source_words='Check holidays', draft_words='Old draft', step='rows'))
+        self.assertEqual((view['value'], view['draft_words']), (line.proposal, 'Undated draft'))
+        self.assertEqual(answer.guided_input, dict(source_words='Check holidays', draft_words='Undated draft', step='rows'))
         self.service._change_pack_answer(answer.question_id.id, answer.revision, 'pack_words', dict(words='', step='rows'))
+        self.service._change_pack_answer(answer.question_id.id, answer.revision, 'pack_confirm', {})
+        self.assertEqual(answer.value, line.proposal)
+
+    def test_only_newer_draft_words_survive_a_suggestion(self):
+        self.pack('wf_01')
+        answer = self._released_record('wf_01', dict(rows=[shift()]))
+        line = self._released_line(answer)
+        answer.write(dict(state='open', value=False))
+        self.service._change_pack_answer(answer.question_id.id, answer.revision, 'pack_words',
+                                         dict(words='Newer words', step='rows'))
+        self.assertTrue(answer.guided_input['draft_at'])
+        for seconds in (1, 0, -1):
+            stamp = (line.create_date + timedelta(seconds=seconds)).isoformat()
+            answer.write(dict(state='open', value=False, guided_input=dict(
+                draft_words='Check the break', step='rows', draft_at=stamp, source_words='Night staff')))
+            self.plan._accept_proposal(line, False)
+            self.assertEqual(answer.guided_input.get('draft_words'), 'Check the break' if seconds > 0 else None)
+            self.assertEqual(answer.guided_input.get('step'), 'rows' if seconds > 0 else None)
+            self.assertEqual(answer.guided_input['source_words'], 'Night staff')
         self.service._change_pack_answer(answer.question_id.id, answer.revision, 'pack_confirm', {})
         self.assertEqual(answer.value, line.proposal)
 
@@ -1198,6 +1218,8 @@ class TestQuestionPacks(TransactionCase):
         self.assertIn('Varies', row['correction'])
         self.assertTrue(row['blocked'] and row['can_send_back'])
         self._add_request(answer)
+        # A second confirmation before the first review must not hide the notice.
+        self.confirm(self.pack('wf_01'), dict(rows=[shift('Day', '08:00', '17:00', 40)]))
         row = self.service.review_settings()['rows'][0]
         self.assertIn('Varies', row['earlier_correction'])
         self.assertFalse(row.get('earlier_answer') or row['corrected'] or row['blocked'])
@@ -1206,6 +1228,40 @@ class TestQuestionPacks(TransactionCase):
         self.assertEqual(saved['kind'], 'updated')
         self.assertFalse(saved.get('earlier_correction'))
         self.assertTrue(decision.released_reviewed)
+
+    def test_unreadable_contact_and_correction_cannot_replace_keep(self):
+        pack = self.pack('co_03')
+        original = {'rows': [{'0': 'Office', '1': '123'}]}
+        old = {'rows': [{'0': 'Office', '1': '456'}]}
+        answer = self._released_record('co_03', original)
+        decision = self.plan.env['pb.cs.requirement'].create(dict(answer_id=answer.id, revision=1,
+            decision='accepted', reviewed=old))
+        self.migrate()
+        self.assertTrue(decision.released_reviewed)
+        keep = dict(phone='', email='', website='')
+        for value in (original, old, keep):
+            self.assertFalse(answer._same_value(value))
+        self.confirm(pack, keep)
+        view = self.plan._pack_client_view(answer.question_id, answer)
+        self.assertEqual(view['value'], keep)
+        self.assertFalse(view['saved'])
+        row = self.service.review_settings()['rows'][0]
+        self.assertFalse(row['corrected'])
+        self.assertIn('456', row['earlier_correction'])
+        self.assertEqual(row['kind'], 'draft')
+
+    def test_unreadable_payday_keeps_the_readable_earlier_choice(self):
+        pack = self.pack('py_02')
+        start_pay_scheme(self.plan)
+        answer = self._released_record('py_02', dict(choice='next_5'))
+        self.plan.env['pb.cs.requirement'].create(dict(answer_id=answer.id, revision=1,
+            decision='accepted', reviewed=dict(choice='last_working')))
+        self.migrate()
+        self.confirm(pack, dict(rule='fixed', day=25))
+        row = self.service.review_settings()['rows'][0]
+        self.assertTrue(row['earlier_correction'])
+        self.assertFalse(row['corrected'])
+        self.assertEqual(row['value'], dict(rule='fixed', day=25))
 
     def test_unconverted_accepted_answer_can_be_returned(self):
         self.pack('wf_10')
@@ -1271,7 +1327,7 @@ class TestQuestionPacks(TransactionCase):
         from ..models.released_upgrade import STAMP
         answer = self._released_record('pe_10', {'rows': [{'0': 'Current heading'}]})
         line = self._released_line(answer)
-        upgrade = Path(__file__).parents[1] / 'migrations/19.0.17.9.0'
+        upgrade = Path(__file__).parents[1] / 'migrations/19.0.17.10.0'
         for step in ('post', 'end'):
             runpy.run_path(str(upgrade / (step + '-migrate.py')))['migrate'](self.env.cr, '19.0.17.3.0')
         self.assertFalse(self.env['ir.config_parameter'].sudo().get_param(STAMP))
@@ -1283,7 +1339,7 @@ class TestQuestionPacks(TransactionCase):
         import runpy
         from ..models import released_upgrade as upgrade
         answer = self._released_record('wf_19', dict(rows=[{'0': 'Original'}]))
-        script = Path(__file__).parents[1] / 'migrations/19.0.17.9.0/post-migrate.py'
+        script = Path(__file__).parents[1] / 'migrations/19.0.17.10.0/post-migrate.py'
         runpy.run_path(str(script))['migrate'](self.env.cr, '19.0.10.0.1')
         params = self.env['ir.config_parameter'].sudo()
         good = self._released_record('pe_10', dict(rows=[{'0': 'Document'}]))

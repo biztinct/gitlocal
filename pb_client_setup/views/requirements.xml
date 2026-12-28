@@ -218,7 +218,8 @@
             <article t-foreach="section['rows']" t-as="line" class="cs-line" t-att-data-number="line['number']"
                 t-att-data-source="line['source']" t-att-data-from-keys="' '.join(line['from_keys'])" t-att-data-outcome="line['kind']">
               <span class="pbgs-num" t-out="line['number']"/>
-              <span class="cs-statement"><t t-out="line['statement']"/> <small t-if="line['edited']">(edited)</small></span>
+              <span class="cs-statement"><t t-out="line['statement']"/> <small t-if="line['edited']">(edited)</small>
+                <small t-if="line.get('already_answered')" t-out="line['note']"/></span>
               <div class="cs-meta">
                 <button t-foreach="line['from_keys']" t-as="key" class="cs-tag" t-att-title="line['origin']" data-toggle="quote" aria-expanded="false" t-out="types.get(key, types['own'])"/>
                 <span class="cs-status" t-att-title="outcomes[line['kind']]"><t t-if="line['sent']">Sent</t><t t-else="" t-out="kinds[line['kind']]"/></span>
@@ -238,7 +239,7 @@
                   <p t-foreach="line['proof']" t-as="ref"><b t-out="ref['name']"/><br/><mark t-out="ref['quote']"/></p>
                 </t>
                 <p t-else=""><b t-out="line['origin']"/><br/><mark t-out="line['quote']"/></p>
-                <span t-out="line['note']"/>
+                <span t-if="not line.get('already_answered')" t-out="line['note']"/>
                 <t t-if="line.get('proposal') and not live">
                   <p t-out="line['preview']"/>
                   <button class="pbgs-btn pbgs-btn--sm" data-action="accept">Right</button>

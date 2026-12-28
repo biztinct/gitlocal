@@ -177,6 +177,7 @@ class Document(models.Model):
         accepted = plan.env['pb.cs.line'].search([('plan_id', '=', plan.id), ('accepted_id', 'in', [a.id for _, a, _, _ in form])])
         items = plan._inventory(person, lookup=True) if accepted or written.filtered('evidence') else {}
         by_answer = {a.id: row for (_, a, _, _), row in zip(form, rows)}
+        by_question = {a.question_id.id: a for _, a, _, _ in form}
         for entry in accepted:
             if entry.accepted_revision == entry.accepted_id.revision and plan._evidence_current(entry, items):
                 row = by_answer[entry.accepted_id.id]
@@ -194,7 +195,10 @@ class Document(models.Model):
                 target = entry.target_id
                 adapter = adapter_for(self.env, target) if target and not target.retired_into else None
                 rows[-1].update(proof=proof, origin=proof[0]['name'], proposal=bool(adapter))
-                if adapter:
+                existing = by_question.get(target.id)
+                if existing and existing._matches_plain_suggestion(entry):
+                    rows[-1].update(proposal=False, already_answered=True, note=self.env._('Already answered this way.'))
+                elif adapter:
                     rows[-1]['note'] = self.env._('Draft in: %(place)s', place=adapter.label)
                     rows[-1]['preview'] = adapter.preview(entry.proposal)
                     if isinstance(adapter, Pack) and adapter.name == 'late':

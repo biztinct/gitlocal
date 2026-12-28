@@ -1,5 +1,6 @@
 """Only a human decision can move a proposal into an answer."""
 from collections import defaultdict
+from datetime import datetime
 import json
 import re
 from time import monotonic
@@ -696,6 +697,8 @@ class ReadService(models.Model):
         answer = self.env['pb.cs.answer'].search([('plan_id', '=', self.id), ('question_id', '=', q.id)])
         if answer.delegated_to and answer.delegated_to != person:
             raise UserError(self.env._('Your colleague is answering this question.'))
+        if answer._matches_plain_suggestion(entry):
+            raise UserError(self.env._('Already answered this way.'))
         clarification_only = (entry.from_question_id == q and answer.clarification_revision == answer.revision
                               and answer.clarification and not answer.value)
         if (answer.state == 'talk' and not clarification_only) or answer.state == 'skipped' or answer.file_ids:
@@ -735,8 +738,13 @@ class ReadService(models.Model):
             # A reading is only a draft. Keep the client's words, but never
             # let the old suggestion override the one they just accepted.
             guided = answer.guided_input or {}
-            values['guided_input'] = {key: guided[key] for key in ('source_words', 'draft_words', 'step')
-                                      if guided.get(key) and (key != 'step' or guided.get('draft_words'))}
+            # Older drafts have no timestamp. Keep their words because we
+            # cannot establish that the suggestion was made more recently.
+            stamp = guided.get('draft_at')
+            keep_words = guided.get('draft_words') and (
+                not stamp or not entry.create_date or datetime.fromisoformat(stamp) > entry.create_date)
+            keys = ('source_words', 'draft_words', 'draft_at', 'step') if keep_words else ('source_words',)
+            values['guided_input'] = {key: guided[key] for key in keys if guided.get(key)}
             if added:
                 values['guided_input']['auto_bands'] = added
         if clarification_only:

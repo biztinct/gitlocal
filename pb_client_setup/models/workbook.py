@@ -21,6 +21,7 @@ class SheetAnswer(models.Model):
     _inherit = 'pb.cs.answer'
 
     sheet_revision = fields.Integer()
+    sheet_filename = fields.Char(copy=False)
 
 
 def _cell(sheet, position, value, color, bold=False):
@@ -242,7 +243,9 @@ class Excel(models.Model):
             raise bad from None
 
     @api.model
-    def import_questions(self, data):
+    def import_questions(self, data, filename=None):
+        filename = (re.split(r'[/\\]', filename)[-1].replace('\x00', '').strip()[:240]
+                    if isinstance(filename, str) else '')
         plan = self.with_context({'allowed_company_ids': [self.env.company.id],
                                   'lang': self.env.lang})._admin_plan(edit=True)
         plan._lock_for_change()
@@ -298,6 +301,7 @@ class Excel(models.Model):
                 continue
             if not prior:
                 answers.create(dict(plan_id=plan.id, question_id=q.id, answered_by=self.env.uid,
-                                    state='answered', value=value, revision=1, current_value_key=value_key(value), sheet_revision=1))
+                                    state='answered', value=value, revision=1, current_value_key=value_key(value),
+                                    sheet_revision=1, sheet_filename=filename))
             result['matched'] += 1
         return result

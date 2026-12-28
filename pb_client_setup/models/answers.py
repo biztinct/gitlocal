@@ -1,4 +1,5 @@
 import base64
+from datetime import datetime, timezone
 
 from markupsafe import Markup
 
@@ -46,21 +47,30 @@ class SetupAnswer(models.Model):
     def _same_value(self, value, *, base=None):
         original = self.value if base is None else base.get('value')
         pack = self.question_id._pack()
-        if not pack:
-            return not answer_changed(original, value)
         if not original or not value:
             return not original and not value
         try:
-            try:
-                left, right = (pack.clean(pack.read_answer(v)) for v in (value, original))
-            except (UserError, KeyError, TypeError, ValueError, AttributeError):
-                # Archived choices may no longer pass today's validator.
-                left, right = (pack.comparison_value(v) for v in (value, original))
-            return pack.equal(left, right)
+            if not pack:
+                left, right = (self.question_id._clean_answer(v) for v in (value, original))
+                return bool(left and right and not answer_changed(left, right))
+            # A nonempty old row can read as an empty form. Cleaning that
+            # form would incorrectly turn an unreadable row into "keep".
+            left, right = (pack.read_answer(v) for v in (value, original))
+            return bool(left and right and pack.equal(pack.clean(left), pack.clean(right)))
         except (UserError, KeyError, TypeError, ValueError, AttributeError):
             return False
 
-    def _write_revision(self, changes, *, draft=False, confirming=False):
+    def _matches_plain_suggestion(self, entry):
+        return bool(self and self.state == 'answered' and self.value and entry.target_id == self.question_id
+                    and not entry.user_edited and not self.question_id._pack() and self._same_value(entry.proposal))
+
+    def _plain_correction(self, decision):
+        if (decision.accepted_correction and decision.decision != 'rejected'
+                and (not decision.correction_base or self._same_value(self.value, base=decision.correction_base))):
+            return decision.accepted_correction
+        return False
+
+    def _write_revision(self, changes, *, draft=False, confirming=False, client_save=False):
         self.ensure_one()
         if self._client_note():
             changes = dict(changes, clarification_revision=changes['revision'])
@@ -74,9 +84,21 @@ class SetupAnswer(models.Model):
         if carry and previous.revision != self.revision:
             carry = base and self._same_value(self.value, base=base)
         base = base or dict(value=self.value)
+        guided = bool(self.question_id._pack())
         retire = carry and confirming and previous.released_reviewed
-        replaced = (carry and not draft and not retire and (confirming or 'value' in changes)
+        # Plain saves are automatic. A different value hides a correction
+        # until an administrator makes a new decision. It never erases it.
+        replaced = (guided and carry and not draft and not retire and (confirming or 'value' in changes)
                     and not self._same_value(changes.get('value', self.value), base=base))
+        # A note, attachment or change of status does not check a plain
+        # answer. Keep its source until the client saves the value personally.
+        if (not guided and not client_save and not confirming
+                and ('value' not in changes or self._same_value(changes['value']))):
+            if self.sheet_revision and self.sheet_revision == self.revision:
+                changes = dict(changes, sheet_revision=changes['revision'])
+            self.env['pb.cs.line'].search([
+                ('accepted_id', '=', self.id), ('accepted_revision', '=', self.revision)
+            ]).write({'accepted_revision': changes['revision']})
         self.write(changes)
         if retire or replaced:
             # Stop later drafts from picking up a discarded correction, even
@@ -88,6 +110,15 @@ class SetupAnswer(models.Model):
                                   reviewed=previous.reviewed or previous.accepted_correction,
                                   released_reviewed=previous.released_reviewed))
         return bool(carry and not replaced)
+
+    def _has_earlier_correction(self):
+        # Further client edits are not decisions. Only a later review ends
+        # the reminder, including when the new answer matches settings.
+        last = self.env['pb.cs.requirement'].search([
+            ('answer_id', '=', self.id), ('revision', '<=', self.revision),
+            '|', ('decision', '!=', False), '&', ('released_reviewed', '=', True),
+            ('accepted_correction', '!=', False)], order='revision desc', limit=1)
+        return bool(last.released_reviewed and last.accepted_correction and last.decision != 'rejected')
 
     def _awaiting_confirmation(self):
         self.ensure_one()
@@ -365,8 +396,8 @@ class SetupAnswers(models.Model):
                 plan._carry_evidence(answer, vals['revision'])
                 if not answer._converted_title() and (not pack or answer._choice_words()):
                     vals.pop('value')
-            confirming = action == 'confirm' or (not pack and action == 'save')
-            if answer._write_revision(vals, draft=bool(pack and action == 'save'), confirming=confirming):
+            if answer._write_revision(vals, draft=action == 'save', confirming=action == 'confirm',
+                                      client_save=not pack and action == 'save'):
                 return answer  # An administrator must recheck the correction.
         else:
             answer = plan.env['pb.cs.answer'].create(dict(vals, plan_id=plan.id, question_id=question.id,
@@ -374,7 +405,7 @@ class SetupAnswers(models.Model):
         if (not words_changed and pack and action == 'confirm' and not has_words
                 and pack.name != 'site_brand' and not pack.private_current
                 and not pack.no_change(value) and not pack.blocked(plan.company_id, value)):
-            if pack.equal(pack.current(plan.company_id, value), value):
+            if pack.equal(pack.current(plan.company_id, value), value) and not answer._has_earlier_correction():
                 current = plan.env['pb.cs.requirement'].search([
                     ('answer_id', '=', answer.id), ('revision', '=', answer.revision)], limit=1)
                 plan._record_match(answer, current, pack, value)
@@ -541,7 +572,8 @@ class SetupAnswers(models.Model):
                                 [('', self.env._('Not set yet'))] if not_set else [])
                 if isinstance(pack, NamedRows) and before is not None:
                     before_lines = pack.before_lines(company, scope, before)
-                already = matches and not saved and not (answer._review_words() or decision.accepted_correction)
+                already = matches and not saved and not (
+                    answer._review_words() or decision.accepted_correction or answer._has_earlier_correction())
                 if isinstance(pack, OptionalValues) and saved:
                     # Stored snapshots contain actual empty fields, never instructions.
                     after = decision.reviewed or expected
@@ -713,7 +745,7 @@ class SetupAnswers(models.Model):
                 guided = {}
             else:
                 if not guided.get('steering'):
-                    guided = {key: item for key, item in guided.items() if key not in ('draft_words', 'step')}
+                    guided = {key: item for key, item in guided.items() if key not in ('draft_words', 'draft_at', 'step')}
         elif action == 'pack_suggestion':
             available = plan._pack_document_suggestions(question, person)
             suggestion = next((item for item in available if item['id'] == data.get('id')
@@ -736,6 +768,8 @@ class SetupAnswers(models.Model):
             active = next((step for step in steps if step['id'] == requested), None)
             active = active or pack.client_next_step(value) or steps[0]
             guided = {'draft_words': words, 'step': active['id']}
+            if words:
+                guided['draft_at'] = datetime.now(timezone.utc).replace(tzinfo=None).isoformat()
         elif action == 'pack_change':
             guided = {}
         elif action == 'pack_confirm':

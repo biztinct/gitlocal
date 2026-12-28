@@ -26588,3 +26588,41 @@ msgstr "Klien menambahkan komentar. Baca sebelum Anda mengonfirmasi."
 #: code:addons/pb_client_setup/static/src/review.xml:0
 msgid "Earlier correction"
 msgstr "Koreksi sebelumnya"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/review.py:0
+msgid "From the client's file %(name)s — the client has not checked this"
+msgstr "Dari file klien %(name)s — klien belum memeriksa jawaban ini"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/review.py:0
+msgid "From the client's file — the client has not checked this"
+msgstr "Dari file klien — klien belum memeriksa jawaban ini"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/review.py:0
+msgid "From a suggestion — the client has not checked this"
+msgstr "Dari saran — klien belum memeriksa jawaban ini"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/review.py:0
+msgid "Check and accept this answer on its own first."
+msgstr "Periksa dan terima jawaban ini secara terpisah terlebih dahulu."
+
+#. module: pb_client_setup
+#. odoo-javascript
+#: code:addons/pb_client_setup/static/src/review.xml:0
+msgid "Save this setting"
+msgstr "Simpan pengaturan ini"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/document.py:0
+#: code:addons/pb_client_setup/models/reading.py:0
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.answers
+msgid "Already answered this way."
+msgstr "Jawaban yang sama sudah diberikan."

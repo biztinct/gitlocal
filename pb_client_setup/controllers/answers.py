@@ -375,7 +375,8 @@ class ClientAnswers(http.Controller):
             for line in plan._written(person).filtered(lambda r: not r.confirmed and (
                     r.from_question_id == current or (not r.from_question_id and r.target_id == current))):
                 adapter = adapter_for(plan.env, line.target_id) if line.target_id else None
-                data['found'].append({'row': line, 'existing': bool(line.target_id == current and
+                data['found'].append({'row': line, 'same_answer': answer._matches_plain_suggestion(line),
+                                      'existing': bool(line.target_id == current and
                                       (answer.value or answer.file_ids)), 'preview': adapter.preview(line.proposal) if adapter else '', 'label': request.env._('Fits: %(topic)s', topic=line.target_id.name)
                     if line.target_id else {'todo': request.env._("We can't do this yet: on the to-do list"),
                     'ask': request.env._('Question for the client'),

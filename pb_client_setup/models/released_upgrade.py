@@ -143,6 +143,10 @@ def _answer(answer, decision, live):
         if decision.decision != 'rejected' and (
                 pack.released_correction(value or raw, reviewed) if pack else answer_changed(raw, reviewed)):
             updates.update(accepted_correction=reviewed, correction_base=dict(value=value or raw))
+            if pack and value is None:
+                # Keep the earlier pair together even if only the client's
+                # side was unreadable. Neither can be used as a new draft.
+                updates['released_reviewed'] = True
         if updates:
             _upgrade_write(decision, updates)
     earlier = value is None and (pack or history or changed_columns(original, raw) or raw.get('choice') == 'split')

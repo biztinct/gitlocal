@@ -26248,3 +26248,41 @@ msgstr "Khách hàng đã thêm nhận xét. Hãy đọc trước khi xác nhậ
 #: code:addons/pb_client_setup/static/src/review.xml:0
 msgid "Earlier correction"
 msgstr "Nội dung đã sửa trước đây"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/review.py:0
+msgid "From the client's file %(name)s — the client has not checked this"
+msgstr "Từ tệp %(name)s của khách hàng — khách hàng chưa kiểm tra câu trả lời này"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/review.py:0
+msgid "From the client's file — the client has not checked this"
+msgstr "Từ tệp của khách hàng — khách hàng chưa kiểm tra câu trả lời này"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/review.py:0
+msgid "From a suggestion — the client has not checked this"
+msgstr "Từ một gợi ý — khách hàng chưa kiểm tra câu trả lời này"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/review.py:0
+msgid "Check and accept this answer on its own first."
+msgstr "Hãy kiểm tra và chấp nhận riêng câu trả lời này trước."
+
+#. module: pb_client_setup
+#. odoo-javascript
+#: code:addons/pb_client_setup/static/src/review.xml:0
+msgid "Save this setting"
+msgstr "Lưu cài đặt này"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/document.py:0
+#: code:addons/pb_client_setup/models/reading.py:0
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.answers
+msgid "Already answered this way."
+msgstr "Đã có câu trả lời như vậy."
