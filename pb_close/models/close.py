@@ -736,13 +736,19 @@ class PbClose(models.AbstractModel):
                     ('date', '>=', df), ('date', '<=', dt),
                     ('state', '=', 'submitted')])
         unlocked = [d for d in days if d not in locked_days]
+        return self._checklist_rows(ot_open, corr_open, open_flags, unlocked)
+
+    @api.model
+    def _checklist_rows(self, ot_open, corr_open, open_flags, unlocked):
         return [
             {'key': 'ot', 'done': ot_open == 0,
              'label': (_("Overtime all decided") if ot_open == 0
-                       else _("%s overtime request(s) undecided", ot_open))},
+                       else _("1 overtime request awaiting a decision") if ot_open == 1
+                       else _("%s overtime requests awaiting a decision", ot_open))},
             {'key': 'corrections', 'done': corr_open == 0,
              'label': (_("Corrections all decided") if corr_open == 0
-                       else _("%s correction(s) awaiting approval", corr_open))},
+                       else _("1 correction awaiting approval") if corr_open == 1
+                       else _("%s corrections awaiting approval", corr_open))},
             {'key': 'flags', 'done': open_flags == 0,
              'label': (_("No exceptions open") if open_flags == 0
                        else _("%s exception(s) open", open_flags))},

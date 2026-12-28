@@ -210,6 +210,24 @@ export class WfDock extends Component {
         return Number((this.state.data && this.state.data.queues && this.state.data.queues.tasks) || 0);
     }
 
+    get showEmpty() {
+        return !this.state.loading && !this.state.failed && !this.items.length
+            && !this.total && !this.taskCount;
+    }
+
+    get approveOvertimeLabel() {
+        const n = this.cleanItems.length;
+        return n === 1 ? _t("Approve 1 overtime request") : _t("Approve %s overtime requests", n);
+    }
+
+    get dockTitle() { return _t("Needs you · %s", this.total); }
+    get taskTitle() {
+        return this.taskCount === 1 ? _t("1 task for you. Open Approvals.")
+            : _t("%s tasks for you. Open Approvals.", this.taskCount);
+    }
+    approveTitle(it) { return _t("Approve · %s", it.employee.name); }
+    refuseTitle(it) { return _t("Refuse · %s", it.employee.name); }
+
     get hasTeam() { return !!(this.state.data && this.state.data.has_team); }
 
     /** Cards grouped by source, in the semantic order, with the cut marker. */

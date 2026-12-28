@@ -412,7 +412,7 @@ class PbNewHireHiring(models.AbstractModel):
     @api.model
     def _day_words(self, day):
         from odoo.tools.misc import format_date
-        return format_date(self.env, day, date_format='d MMM') if day else ''
+        return format_date(self.env, day, date_format='d MMM y') if day else ''
 
     def _with_received(self, d):
         return self.with_context(**{RECEIVED_CTX: self._received_for(d)})

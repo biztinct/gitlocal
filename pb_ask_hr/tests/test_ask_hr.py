@@ -9,10 +9,12 @@ import os
 import logging
 import re
 from datetime import timedelta
+from unittest.mock import patch
 
 from lxml import html as lxml_html
 
 from odoo import fields, http
+from odoo.addons.pb_ask_hr.controllers import portal
 from odoo.exceptions import AccessError, UserError
 from odoo.modules.module import get_module_path
 from odoo.tests import HttpCase, TransactionCase, tagged
@@ -66,6 +68,16 @@ class TestAskHrModel(_AskHrCommon, TransactionCase):
         cls._fixtures('test_t3a_model')
         cls.param = 'pb_ask_hr.owner_uid.%s' % cls.env.company.id
         cls.env['ir.config_parameter'].sudo().set_param(cls.param, False)
+
+    def test_employee_topic_words_use_the_page_language(self):
+        with patch.object(portal, 'request') as req:
+            req.env._.side_effect = lambda text: 'translated ' + text
+            controller = portal.PbAskHrPortal()
+            topics = controller._ask_hr_categories()
+            for item, (key, title) in zip(topics, portal.CATEGORIES, strict=True):
+                self.assertEqual(item['value'], key)
+                self.assertEqual(item['label'], 'translated ' + title)
+            self.assertEqual(len(topics), 6)
 
     # T3.1
     def test_t3_1_lifecycle(self):

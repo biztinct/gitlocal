@@ -38,6 +38,7 @@ from calendar import monthrange
 from odoo import _, api, fields, models
 from odoo.exceptions import AccessError, UserError
 from odoo.tools.misc import format_date
+from odoo.tools.translate import LazyTranslate
 
 from odoo.addons.pb_hr_payroll_formula.models import pay_period
 from odoo.addons.pb_people_advanced.models.newhire_approval import NEWHIRE_WRITE
@@ -104,6 +105,33 @@ def _num(value):
         return float(value or 0.0)
     except (TypeError, ValueError):
         return 0.0
+
+
+_builder_text = LazyTranslate('pb_pay_builder')
+
+
+def _first_pay_note(env, first, start):
+    return env._("%(first)s starts on %(day)s. Whether the first pay is reduced for the "
+                 "part month depends on how this pay scheme counts days.",
+                 first=first, day=format_date(env, start, date_format='d MMM y'))
+
+
+class HirePayNotes(models.AbstractModel):
+    _inherit = 'pb.pay.builder'
+
+    def _answer(self, subject, values, tries=None, open_codes=None):
+        answer = super()._answer(subject, values, tries, open_codes)
+        day = subject.get('day')
+        if subject.get('home') == 'studio' and day and day.day != 1 and answer.get('notes'):
+            # Step 3 merges both lists by exact text. Match just the shared
+            # builder's translated note, preserving all scheme-specific advice.
+            first = subject.get('name') or self.env._(_builder_text('This person'))
+            short = self.env._(_builder_text(
+                '%(first)s starts on %(day)s, so the first pay may be less.',
+                first=first, day=format_date(self.env, day, date_format='d MMMM')))
+            answer['notes'] = [_first_pay_note(self.env, first, day) if n == short else n
+                               for n in answer['notes']]
+        return answer
 
 
 class PbNewHireExample(models.AbstractModel):
@@ -484,9 +512,7 @@ class PbNewHireExample(models.AbstractModel):
                    scheme=config.name or '', month=month)]
         if start.day != 1:
             first_name = ' '.join(str(d.get('name') or '').split()).split(' ')[0]
-            notes.append(_("%(first)s starts on %(day)s. Whether the first pay is reduced for the "
-                           "part month depends on how this pay scheme counts days.",
-                           first=first_name, day=format_date(self.env, start, date_format='d MMMM')))
+            notes.append(_first_pay_note(self.env, first_name, start))
         if data.get('from_file'):
             notes.append(_("Some values on this scheme come from the monthly pay data file; the "
                            "example uses the usual ones."))

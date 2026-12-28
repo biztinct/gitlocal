@@ -1027,7 +1027,8 @@ msgid "Documents"
 msgstr "Dokumen"
 
 #. module: pb_me_portal
-#: model_terms:ir.ui.view,arch_db:pb_me_portal.portal_my_requests
+#. odoo-python
+#: code:addons/pb_me_portal/controllers/portal.py:0
 msgid "Done"
 msgstr "Selesai"
 
@@ -1617,8 +1618,8 @@ msgstr "Terverifikasi"
 
 #. module: pb_me_portal
 #: model_terms:ir.ui.view,arch_db:pb_me_portal.portal_my_payslips
-msgid "View"
-msgstr "Tampilan"
+msgid "View payslip"
+msgstr "Lihat"
 
 #. module: pb_me_portal
 #: model_terms:ir.ui.view,arch_db:pb_me_portal.portal_my_home_ess
@@ -2066,3 +2067,29 @@ msgstr "Hari libur perusahaan per negara"
 #: model_terms:ir.ui.view,arch_db:pb_me_portal.portal_my_home_ess
 msgid "My Portal"
 msgstr "Portal saya"
+
+#. module: pb_me_portal
+#. odoo-python
+#: code:addons/pb_me_portal/controllers/portal.py:0
+msgid "Gross"
+msgstr "Gaji bruto"
+
+#. module: pb_me_portal
+#: model_terms:ir.ui.view,arch_db:pb_me_portal.portal_my_taxsheet
+msgid "Year to date"
+msgstr "Sejak awal tahun"
+
+#. module: pb_me_portal
+#: model_terms:ir.ui.view,arch_db:pb_me_portal.pbme_clock_locations
+msgid "Clock-in"
+msgstr "Absen masuk"
+
+#. module: pb_me_portal
+#: model_terms:ir.ui.view,arch_db:pb_me_portal.pbme_clock_locations
+msgid "Clock-out"
+msgstr "Absen pulang"
+
+#. module: pb_me_portal
+#: model_terms:ir.ui.view,arch_db:pb_me_portal.pbme_clock_locations
+msgid "Open map"
+msgstr "Buka peta"

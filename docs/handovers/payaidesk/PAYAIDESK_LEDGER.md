@@ -315,3 +315,21 @@ Trap: `platform.recovery` on the clone has no HR role: People then shows a headc
 **P7 RELEASED 26 Dec 2026, 20:28–20:41 Sydney**, with Codex's translations (pb_training left out: hold on the name). Six sites OK.
 Owed: signed-in live walk, real AI model. Seen, older than P7: one probation review on a live site fails to be put together every night
 (`probation_review.py:581`, an answer stored as a number, not a dictionary).
+
+**P8 everyday answers (27-28 Dec 2026).** Owner, with a live picture: "Whatever question i ask PayAI Desk it gives response as
+I have no answer for that". Cause: only problems had a verdict, so a person with nothing wrong offered nothing and the AI was never
+called. Built by Opus (high), three checks by new agents (P8_CHECK, 2, 3), two walks. The walk found a fault that is LIVE since P7:
+on a phone the record picture (card and ticket) could show ANOTHER person. Cause: the page keeps room for PayAI's round button with
+a `:has()` rule; the picture leaves the button out, the room goes, the list in the copy slides. Fixed in `desk_pictures.js`
+(`keepPlace`, `twin`, measured in the copy). After two fix rounds the orchestrator fixed the last three sentences itself
+(S1-S3 of P8_CHECK3). Final code: 208 Python tests at 0 failed, 201 node tests. Owed: a real AI model, a signed-in live walk.
+
+**P8 RELEASED 28 Dec 2026, 06:49 Sydney**, six sites OK, 534s down. No ticket had been sent on any site since the Desk went live
+(checked 28 Dec, about 1 am), so no wrong picture reached a ticket. Owed: signed-in live walk, a real AI model.
+
+**P9 typed questions without AI (28 Dec 2026).** Owner, live on one site: ready-made questions answer, a typed one never does. Cause: that
+site's connection is off and has no key, so the AI was never asked, and the card blamed the question. Built by the orchestrator:
+`desk/common_words.py` (strict: every word must be known, else nothing; only used without the AI), `dates_ended` (when the last
+contract ended), `rpc_ask` carries `ai` = off / failed / limit, and the card and the ticket say so. Keys stay the owner's own job.
+200 Desk + 14 settings Python tests, 206 node, Learn node suites: 0 failed. Chrome 1440 EN and 390 VI on a local copy with AI off.
+Owed: a real AI model, a signed-in live walk.

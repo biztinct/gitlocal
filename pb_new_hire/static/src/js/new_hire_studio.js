@@ -1325,6 +1325,16 @@ export class NewHireStudio extends Component {
     get sendable() { return this.ready && !this.ownMissing.length && !this.docGaps.length; }
 
     status(key) {
+        const status = this.draftStatus(key);
+        // Skipped optional steps can use defaults. A pending request can
+        // still be withdrawn, so keep the person's real progress until added.
+        if (this.nh.result?.applied && status.state !== "done") {
+            return { state: "done", text: _t("Completed") };
+        }
+        return status;
+    }
+
+    draftStatus(key) {
         const nh = this.nh;
         const d = nh.draft;
         if (key === "who") {

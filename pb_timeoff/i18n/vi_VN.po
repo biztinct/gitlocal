@@ -401,7 +401,6 @@ msgstr "Hành động không xác định."
 
 #. module: pb_timeoff
 #. odoo-javascript
-#: code:addons/pb_timeoff/static/src/xml/pb_timeoff.xml:0
 #: code:addons/pb_timeoff/static/src/xml/timeoff_tabs.xml:0
 #: code:addons/pb_timeoff/static/src/xml/timeoff_holidays.xml:0
 #: code:addons/pb_timeoff/static/src/xml/timeoff_records.xml:0
@@ -1074,11 +1073,13 @@ msgstr "%(start)s đến %(end)s"
 
 #. module: pb_timeoff
 #. odoo-python
+#. odoo-javascript
 #: code:addons/pb_timeoff/models/hr_leave_approval.py:0
 #: code:addons/pb_timeoff/models/timeoff_request.py:0
-#. odoo-javascript
 #: code:addons/pb_timeoff/models/holiday_blockers.py:0
 #: code:addons/pb_timeoff/static/src/js/timeoff_holidays.js:0
+#: code:addons/pb_timeoff/static/src/js/pb_timeoff.js:0
+#: code:addons/pb_timeoff/models/pb_holidays.py:0
 msgid "%s days"
 msgstr "%s ngày"
 
@@ -1098,9 +1099,11 @@ msgstr "%s giờ"
 
 #. module: pb_timeoff
 #. odoo-python
+#. odoo-javascript
 #: code:addons/pb_timeoff/models/hr_leave_approval.py:0
 #: code:addons/pb_timeoff/models/timeoff_request.py:0
 #: code:addons/pb_timeoff/models/holiday_blockers.py:0
+#: code:addons/pb_timeoff/static/src/js/pb_timeoff.js:0
 msgid "1 day"
 msgstr "1 ngày"
 
@@ -3490,21 +3493,27 @@ msgstr "Mở lịch ngày lễ"
 
 #. module: pb_timeoff
 #. odoo-javascript
+#. odoo-python
 #: code:addons/pb_timeoff/static/src/js/timeoff_holidays.js:0
 #: code:addons/pb_timeoff/static/src/js/pb_holidays.js:0
+#: code:addons/pb_timeoff/controllers/portal.py:0
 msgid "today"
 msgstr "hôm nay"
 
 #. module: pb_timeoff
 #. odoo-javascript
+#. odoo-python
 #: code:addons/pb_timeoff/static/src/js/timeoff_holidays.js:0
 #: code:addons/pb_timeoff/static/src/js/pb_holidays.js:0
+#: code:addons/pb_timeoff/controllers/portal.py:0
 msgid "tomorrow"
 msgstr "ngày mai"
 
 #. module: pb_timeoff
 #. odoo-javascript
+#. odoo-python
 #: code:addons/pb_timeoff/static/src/js/timeoff_holidays.js:0
+#: code:addons/pb_timeoff/controllers/portal.py:0
 msgid "in %s days"
 msgstr "còn %s ngày"
 
@@ -5002,7 +5011,6 @@ msgstr "Chưa có nghỉ phép nào trong năm này"
 #. module: pb_timeoff
 #. odoo-javascript
 #: code:addons/pb_timeoff/static/src/js/pb_holidays.js:0
-#: model_terms:ir.ui.view,arch_db:pb_timeoff.portal_my_holidays
 msgid "No public holidays are on any calendar yet."
 msgstr "Chưa có ngày lễ nào trên lịch."
 
@@ -6043,3 +6051,79 @@ msgstr "Tải tệp CSV"
 #: code:addons/pb_timeoff/controllers/portal.py:0
 msgid "No holidays on this calendar for %s yet."
 msgstr "Lịch này chưa có ngày lễ nào trong năm %s."
+
+#. module: pb_timeoff
+#. odoo-javascript
+#: code:addons/pb_timeoff/static/src/xml/pb_timeoff.xml:0
+msgid "Hours given"
+msgstr "Giờ được cấp"
+
+#. module: pb_timeoff
+#. odoo-javascript
+#: code:addons/pb_timeoff/static/src/js/pb_timeoff.js:0
+msgid "%(name)s · %(type)s"
+msgstr "%(name)s · %(type)s"
+
+#. module: pb_timeoff
+#. odoo-javascript
+#: code:addons/pb_timeoff/static/src/js/pb_timeoff.js:0
+msgid "%(name)s · %(type)s · back %(date)s"
+msgstr "%(name)s · %(type)s · đi làm lại ngày %(date)s"
+
+#. module: pb_timeoff
+#. odoo-javascript
+#: code:addons/pb_timeoff/static/src/js/pb_timeoff.js:0
+msgid "%(start)s – %(end)s"
+msgstr "%(start)s – %(end)s"
+
+#. module: pb_timeoff
+#. odoo-javascript
+#: code:addons/pb_timeoff/static/src/js/pb_timeoff.js:0
+msgid "Approved. Now waiting for %s."
+msgstr "Đã duyệt. Đang chờ %s."
+
+#. module: pb_timeoff
+#. odoo-javascript
+#: code:addons/pb_timeoff/static/src/js/pb_timeoff.js:0
+msgid "Approved. Now waiting for the next approval."
+msgstr "Đã duyệt. Đang chờ cấp tiếp theo duyệt."
+
+#. module: pb_timeoff
+#. odoo-python
+#: code:addons/pb_timeoff/models/pb_timeoff.py:0
+msgid "second approval"
+msgstr "phê duyệt lần hai"
+
+#. module: pb_timeoff
+#: model_terms:ir.ui.view,arch_db:pb_timeoff.portal_my_holidays
+msgid "We could not find your work calendar. Please contact HR."
+msgstr "Không tìm thấy lịch làm việc của bạn. Vui lòng liên hệ bộ phận nhân sự."
+
+#. module: pb_timeoff
+#: model_terms:ir.ui.view,arch_db:pb_timeoff.portal_my_holidays
+msgid "No upcoming public holidays on this calendar."
+msgstr "Lịch này không có ngày lễ nào sắp tới."
+
+#. module: pb_timeoff
+#. odoo-python
+#: code:addons/pb_timeoff/controllers/portal.py:0
+msgid "See the public holidays on your work calendar."
+msgstr "Xem các ngày lễ trên lịch làm việc của bạn."
+
+#. module: pb_timeoff
+#. odoo-python
+#: code:addons/pb_timeoff/controllers/portal.py:0
+msgid "Next: %(what)s, %(when)s"
+msgstr "Sắp tới: %(what)s, %(when)s"
+
+#. module: pb_timeoff
+#. odoo-python
+#: code:addons/pb_timeoff/controllers/portal.py:0
+msgid "Next holiday: %(name)s on %(date)s"
+msgstr "Ngày lễ tiếp theo: %(name)s, ngày %(date)s"
+
+#. module: pb_timeoff
+#. odoo-python
+#: code:addons/pb_timeoff/models/pb_holidays.py:0
+msgid "Open Public holidays in My Payobook to see your calendar."
+msgstr "Mở mục Ngày lễ trong My Payobook để xem lịch của bạn."

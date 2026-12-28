@@ -4,8 +4,15 @@
  */
 import { Component, useState } from "@odoo/owl";
 import { _t } from "@web/core/l10n/translation";
-import { PayBuilder } from "@pb_pay_builder/js/pay_builder";
+import { PayBuilder as SharedPayBuilder } from "@pb_pay_builder/js/pay_builder";
 import { icon, fmtDay, money, rich } from "./studio_util";
+
+// The month label is already localised, including the word for month.
+class PayBuilder extends SharedPayBuilder {
+    get byline() {
+        return _t("%(scheme)s · %(month)s", { scheme: this.a.scheme.name, month: this.a.month_label });
+    }
+}
 
 export class StepPay extends Component {
     static template = "pb_new_hire.StepPay";

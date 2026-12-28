@@ -29,6 +29,19 @@ export function deskCardHTML(card, ui) {
     return draw ? draw(card, ui, t) : "";
 }
 
+/** The ready-made questions a card carries, as buttons. */
+function questionsHTML(card, ui) {
+    const all = (card.questions || []).map((q, i) => `<button type="button" class="lrn-cq" data-act="c-desk"
+        data-key="ask" data-i="${i}"${ui.busy ? " disabled" : ""}>${ic("help-circle")}<span>${esc(q)}</span></button>`).join("");
+    return all ? `<div class="pdesk-qs">${all}</div>` : "";
+}
+
+/** Under a question nothing was matched to: what can be answered here. */
+function othersHTML(card, ui, t) {
+    const ready = ui.live(card) ? questionsHTML(card, ui) : "";
+    return ready ? `<p class="pdesk-sub">${esc(t(card.about))}</p>${ready}` : "";
+}
+
 // ------------------------------------------------------------------ Looking at
 function lookHTML(card, ui, t) {
     if (card.state !== "ok") {
@@ -42,15 +55,14 @@ function lookHTML(card, ui, t) {
     if (!ui.live(card)) {
         return `<p class="pdesk-quiet">${ic("crosshair")}<span>${esc(t("lookedAt", { title: card.title }))}</span></p>`;
     }
-    const ready = card.questions.map((q, i) => `<button type="button" class="lrn-cq" data-act="c-desk"
-        data-key="ask" data-i="${i}"${ui.busy ? " disabled" : ""}>${ic("help-circle")}<span>${esc(q)}</span></button>`).join("");
+    const ready = questionsHTML(card, ui);
     return `<section class="pdesk-card" aria-label="${esc(t("lookingAt"))}">
         <p class="pdesk-cap">${ic("crosshair")}<span>${esc(t("lookingAt"))}</span></p>
         ${card.picture ? `<img class="pdesk-pic" src="${esc(card.picture)}" alt="${esc(t("pictureAlt"))}">` : ""}
         <p class="pdesk-head">${esc(card.title)}</p>
         ${card.factsLine ? `<p class="pdesk-sub">${esc(card.factsLine)}</p>` : ""}
         ${ui.ticket ? raisedHTML(card, ui, t) : ""}
-        ${ready ? `<div class="pdesk-qs">${ready}</div>` : ""}
+        ${ready}
         <p class="pdesk-sub">${esc(t(ready ? "orType" : "typeBelow"))}</p></section>`;
 }
 
@@ -93,7 +105,8 @@ function answerHTML(card, a, ui, t) {
             live ? raiseHTML(card, ui, t) : ""}</section>`;
     }
     if (a.state === "unsure") {
-        return `<section class="pdesk-card${fresh}">${head}${limit}${live ? raiseHTML(card, ui, t) : ""}</section>`;
+        return `<section class="pdesk-card${fresh}">${head}${limit}${othersHTML(card, ui, t)}${
+            live ? raiseHTML(card, ui, t) : ""}</section>`;
     }
     return `<section class="pdesk-card${fresh}">${head}<p class="pdesk-sub">${esc(t("wayOn"))}</p>${limit}</section>`;
 }
@@ -120,11 +133,11 @@ function helpedHTML(card, live, t) {
 }
 
 // ------------------------------------------------------------------ the ticket
-/** D10: not about this record. One sentence and two quiet ways on: a ticket, or
- *  the same question to PayAI with the Desk closed. */
+/** D10: nothing matched. One sentence, what can be answered here (P8), and two quiet
+ *  ways on: a ticket, or the same question to PayAI with the Desk closed. */
 function refusedHTML(card, ui, t) {
     return `<section class="pdesk-card${card.last === "answer" ? SP + "pdesk-in" : ""}" role="status">
-        <p class="pdesk-head">${esc(t("onlyThis"))}</p>${ui.live(card) ? refusedGoHTML(card, ui, t) : ""}</section>`;
+        <p class="pdesk-head">${esc(t(card.miss))}</p>${othersHTML(card, ui, t)}${ui.live(card) ? refusedGoHTML(card, ui, t) : ""}</section>`;
 }
 
 function refusedGoHTML(card, ui, t) {

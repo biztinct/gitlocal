@@ -115,10 +115,11 @@ class EmployeeAlert(models.Model):
             return _("Alerts are on. This is how they will look.")
         label = self.label
         if self.date_from:
-            label = format_date(self.env, self.date_from,
-                                date_format='MMMM' if self.kind == 'payslip' else 'd MMM')
+            fmt = self.env['pb.me.home'].fmt_date
+            label = (format_date(self.env, self.date_from, date_format='MMMM')
+                     if self.kind == 'payslip' else fmt(self.date_from))
             if self.date_to and self.date_to != self.date_from:
-                label += ' – ' + format_date(self.env, self.date_to, date_format='d MMM')
+                label += ' – ' + fmt(self.date_to)
         if self.kind == 'payslip':
             return _("Your payslip for %s is ready", label)
         if self.kind == 'leave_ok':
@@ -156,7 +157,8 @@ class EmployeeAlert(models.Model):
             return self.env._("%s min ago", seconds // 60)
         if seconds < 86400:
             return self.env._("%s h ago", seconds // 3600)
-        return format_date(self.env, fields.Datetime.context_timestamp(self, self.happened_at).date())
+        return self.env['pb.me.home'].fmt_date(
+            fields.Datetime.context_timestamp(self, self.happened_at).date())
 
     @api.model
     def _open_inbox(self):

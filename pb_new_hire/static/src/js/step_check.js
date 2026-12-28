@@ -50,7 +50,7 @@ export class StepCheck extends Component {
         const d = this.d;
         const out = [];
         out.push(api.status("who").state === "done"
-            ? { key: "who", cls: "", icon: "check", b: this.name, s: _t("First day %s", fmtDay(d.date_start, true)), go: "who", field: "name" }
+            ? { key: "who", cls: "", icon: "check", b: this.name, s: _t("First day %s", fmtDay(d.date_start)), go: "who", field: "name" }
             : { key: "who", cls: "is-bad", icon: "alert", b: _t("Name and first day are missing"), s: _t("Step 1"), go: "who", field: d.name ? "date_start" : "name" });
         if (api.status("role").state !== "warn") {
             const bits = [api.countryName,
@@ -91,9 +91,9 @@ export class StepCheck extends Component {
         const d = this.d;
         const week = weekNameOf(this.nh) || _t("The company's usual working hours");
         const late = this.nh.sched && this.nh.sched.late_groups
-            ? (d.late_group === "manager" ? _t("late rule: Manager") : _t("late rule: Worker")) : "";
+            ? (d.late_group === "manager" ? _t("Manager rules apply for lateness and overtime") : _t("Worker rules apply for lateness and overtime")) : "";
         const code = String(d.clock_code || "").trim();
-        const clock = d.clock_on ? (code ? _t("clock number %s", code) : _t("clocks in, number to add later")) : _t("no clocking");
+        const clock = d.clock_on ? (code ? _t("clock number %s", code) : _t("clocks in, number to add later")) : _t("No need to clock in or out");
         return { key: "sched", cls: "", icon: "check", b: week, s: [clock, late].filter(Boolean).join(" · "),
                  go: "sched", field: "week_id" };
     }
@@ -217,7 +217,7 @@ export class StepCheck extends Component {
             out.push(rich(this.dec.pay_line));
         }
         if (this.trialEnds) {
-            out.push(rich(_t("The probation period is set to end on %(day)s."), { day: fmtDay(this.trialEnds, true) }));
+            out.push(rich(_t("The probation period is set to end on %(day)s."), { day: fmtDay(this.trialEnds) }));
         }
         for (const e of this.head) {
             out.push(rich(_t("%(when)s: %(what)s (%(who)s)."),

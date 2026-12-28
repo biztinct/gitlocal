@@ -112,8 +112,7 @@ class PbAskHrPortal(PbMePortal):
             'number': ticket.number,
             'name': ticket.name,
             'category': ticket.category,
-            'category_label': dict(ticket._fields['category']._description_selection(
-                request.env)).get(ticket.category, ''),
+            'category_label': self._ask_hr_topic_labels().get(ticket.category, ''),
             'icon': CATEGORY_ICONS.get(ticket.category, 'message-circle-question'),
             'state': ticket.state,
             'ago': self._ask_hr_ago(ticket.last_activity_on),
@@ -121,11 +120,22 @@ class PbAskHrPortal(PbMePortal):
             'url': '/my/ask-hr/%s' % ticket.id,
         }
 
+    def _ask_hr_topic_labels(self):
+        # Use the same page-language terms for the form, list and conversation.
+        _ = request.env._
+        return {
+            'pay': _('Pay & payslips'),
+            'leave': _('Leave & attendance'),
+            'documents': _('Documents & letters'),
+            'benefits': _('Benefits & insurance'),
+            'equipment': _('Equipment & access'),
+            'other': _('Something else'),
+        }
+
     def _ask_hr_categories(self):
-        labels = dict(request.env['pb.ask.hr.ticket']._fields['category']
-                      ._description_selection(request.env))
+        labels = self._ask_hr_topic_labels()
         return [{'value': value, 'icon': CATEGORY_ICONS[value],
-                 'label': labels.get(value, value)}
+                 'label': labels[value]}
                 for value, _label in CATEGORIES]
 
     def _ask_hr_not_found(self):

@@ -53,6 +53,12 @@ class PbTimeLate(models.Model):
     # row stays on the Close after the week is signed off.
     from_day_result = fields.Boolean(string='Minutes from the saved day',
                                      readonly=True)
+    # ATTREVIEW V6: set when time off is approved while the week is with
+    # somebody, approved or locked (`leave_hold.py`), never worked out later.
+    # Only such a row keeps reading as it was decided.
+    held_since_frozen = fields.Boolean(
+        string='Time off approved after the week was closed',
+        default=False, readonly=True, copy=False)
     note = fields.Char(string='Note')
     decided_by_id = fields.Many2one('res.users', string='Decided by',
                                     readonly=True)
@@ -98,13 +104,34 @@ class PbTimeLate(models.Model):
                     slip=row.payslip_id.name or row.payslip_id.id))
 
     def write(self, vals):
-        if set(vals) - {'payslip_id'}:
+        if set(vals) - {'payslip_id', 'held_since_frozen'}:
             self._check_changeable()
         return super().write(vals)
 
     def unlink(self):
         self._check_changeable()
         return super().unlink()
+
+    # --------------------------------------- time off approved after closing
+    def _pb_closed(self):
+        """The rows whose week is waiting or approved, or whose day is locked."""
+        if not self:
+            return self
+        frozen = self.env['pb.timesheet.freeze'].sudo().frozen_map(
+            [(row.employee_id.id, row.date) for row in self])
+        companies = {row: row.employee_id.company_id or row.company_id for row in self}
+        locked = self.env['pb.wf.lock']._locked_pairs(
+            [c.id for c in companies.values()], self.mapped('date'))
+        return self.filtered(
+            lambda row: (row.employee_id.id, row.date) in frozen
+            or (companies[row].id, row.date) in locked)
+
+    @api.model
+    def _pb_let_go(self, domain):
+        """Rows that are open again are asked again, also when the week is sent
+        in once more without an answer: the mark goes with the reopening."""
+        rows = self.sudo().search([('held_since_frozen', '=', True)] + domain)
+        (rows - rows._pb_closed()).write({'held_since_frozen': False})
 
     # ------------------------------------------------------------ decide
     @api.model
@@ -141,9 +168,19 @@ class PbTimeLate(models.Model):
             'from_day_result': bool(row.get('from_day_result')),
             'decided_by_id': self.env.uid,
             'decided_on': fields.Datetime.now(),
+            'held_since_frozen': False,
         }
         if found:
             found._check_changeable()
+            # The answer is about today's minutes, so the mark goes. Only when
+            # the row on screen was the held one does it stay: the time off is
+            # still the later one, and the week must not open by itself.
+            vals['held_since_frozen'] = bool(
+                found.held_since_frozen and found._pb_closed()
+                and (found.minutes, found.expected_at, found.actual_at) == (
+                    vals['minutes'],
+                    fields.Datetime.to_datetime(vals['expected_at']) or False,
+                    fields.Datetime.to_datetime(vals['actual_at']) or False))
             # a different decision for a held row lets the payslip go: the
             # next recalculation reads the new decision. The same decision for
             # the same minutes (asked once more after time off was approved)

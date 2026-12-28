@@ -53,3 +53,12 @@ test("the inner-page heading fills an empty app bar title", () => {
     app.start();
     assert.equal(title.textContent, "My Profile");
 });
+
+test("the phone language button can wrap a long name without clipping it", () => {
+    const scss = readFileSync(require.resolve("../static/src/scss/pbme_appbar.scss"), "utf8");
+    const rule = scss.match(/\.o_header_language_selector \.nav-link\s*\{([\s\S]*?)\n            \}/);
+    assert.ok(rule);
+    assert.match(rule[1], /white-space:\s*normal/);
+    assert.match(rule[1], /overflow:\s*visible/);
+    assert.match(rule[1], /span\s*\{[^}]*overflow-wrap:\s*anywhere/);
+});

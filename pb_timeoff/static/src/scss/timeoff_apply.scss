@@ -138,9 +138,9 @@
     .q-card { .tick { width: 16px; height: 16px; flex: none; accent-color: var(--p); cursor: pointer; margin: 0; }
         &.sel { border-color: #8FCBA6; background: #F6FBF8; }
         .ctx { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 5px; }
-        .cx { display: inline-flex; align-items: center; gap: 5px; border-radius: 99px; padding: 2px 9px; font-size: 11.5px;
+        .cx { display: inline-flex; align-items: center; gap: 5px; padding: 2px 9px; font-size: 11.5px;
             font-weight: 600; background: var(--line2); color: #475569; max-width: 100%;
-            overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+            white-space: normal; overflow-wrap: anywhere; border-radius: var(--r-sm);
             &.ok { background: var(--soft); color: var(--ph); }
             &.err { background: var(--rose-s); color: #BE123C; }
             &.warn { background: var(--warn-s); color: var(--warn); } } }

@@ -13777,8 +13777,8 @@ const QA = [
             "hỏi payai về nhân viên", "hoi payai ve nhan vien", "hỏi payai về hợp đồng", "hoi payai ve hop dong"],
     showMe: ["desk-switch", "desk-row"],
     blocks: [
-      { k: "p", v: B("Use <b>PayAI Desk</b>. You point at one record and ask why. It can be a request in your Inbox, an employee or a contract. PayAI reads only what you are allowed to see. It changes nothing.",
-                     "Hãy dùng <b>PayAI Desk</b>. Bạn chỉ vào một hồ sơ và hỏi vì sao. Đó có thể là một yêu cầu trong Hộp thư, một nhân viên hoặc một hợp đồng. PayAI chỉ đọc những gì bạn được phép xem. PayAI không thay đổi gì cả.") },
+      { k: "p", v: B("Use <b>PayAI Desk</b>. You point at one record and ask why. It can be a request in your Inbox, an employee or a contract. Nothing has to be wrong: PayAI also answers everyday questions, such as who the manager is or who approves time off. PayAI reads only what you are allowed to see. It changes nothing.",
+                     "Hãy dùng <b>PayAI Desk</b>. Bạn chỉ vào một hồ sơ và hỏi vì sao. Đó có thể là một yêu cầu trong Hộp thư, một nhân viên hoặc một hợp đồng. Không cần phải có vấn đề gì: PayAI cũng trả lời các câu hỏi hằng ngày, như quản lý là ai hay ai duyệt nghỉ phép. PayAI chỉ đọc những gì bạn được phép xem. PayAI không thay đổi gì cả.") },
       { k: "steps", v: [
         { t: B("Turn on the PayAI Desk switch in the top bar, next to Helpdesk", "Bật công tắc PayAI Desk trên thanh trên cùng, cạnh Helpdesk"), a: "desk-switch" },
         { t: B("Press the round button on the record. It is on the right of a row, or at the top of an open employee or contract", "Bấm nút tròn trên hồ sơ. Nút nằm bên phải của một dòng, hoặc ở phía trên khi bạn đang mở một nhân viên hay hợp đồng"), a: "desk-row" },
@@ -13796,6 +13796,8 @@ const QA = [
                       "Hoa mở một nhân viên và bấm nút tròn ở phía trên. Hoa bấm Vì sao không thể trả lương cho người này qua ngân hàng? PayAI trả lời: Người này chưa có tài khoản ngân hàng nào được lưu.") },
       { k: "ok", v: B("Set-up changes are made by the support team. PayAI tells you the reason and offers a ticket. You do not have to find or change anything yourself.",
                       "Việc thay đổi phần thiết lập do đội hỗ trợ làm. PayAI cho bạn biết lý do và đề nghị gửi yêu cầu hỗ trợ. Bạn không phải tự tìm hay tự thay đổi gì.") },
+      { k: "ok", v: B("You can type a question in your own words. Without AI, PayAI only understands common ones, such as When did the contract end? PayAI tells you when AI is not switched on for you.",
+                      "Bạn có thể nhập câu hỏi theo cách của mình. Khi không có AI, PayAI chỉ hiểu các câu thường gặp, như Hợp đồng kết thúc khi nào? PayAI sẽ cho bạn biết khi AI chưa được bật cho bạn.") },
       { k: "warn", v: B("Pictures are sent as you see them. If you do not want to send one, press Remove.",
                         "Ảnh được gửi đúng như bạn thấy. Nếu không muốn gửi ảnh nào, hãy bấm Bỏ.") },
       { k: "src", v: B("The PayAI Desk switch, its cards in PayAI, and the Add Ticket form.",

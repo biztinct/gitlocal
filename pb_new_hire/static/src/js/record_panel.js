@@ -158,7 +158,9 @@ export class RecordPanel extends Component {
                     allocated: money(res.fixed_pay_note.conveyance_monthly, cur),
                     paid: money(res.fixed_pay_note.conveyance_paid, cur),
                 }) : "",
-            notes: res.notes || [],
+            // Step 3 already prints the example notes under the pay figures.
+            notes: nh.step === "pay" && nh.payAnswer?.state === "ok"
+                && res.scheme_id === nh.payAnswer.scheme?.id ? [] : (res.notes || []),
         };
     }
     goStep(key) {

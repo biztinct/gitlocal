@@ -8,3 +8,5 @@ from . import test_desk_words
 from . import test_desk_company
 from . import test_desk_parallel
 from . import test_desk_people
+from . import test_desk_everyday
+from . import test_desk_common

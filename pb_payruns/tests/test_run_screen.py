@@ -221,6 +221,63 @@ class TestRunScreen(TransactionCase):
         return run
 
     # ================================================================= T1
+    def test_officer_board_without_formula_rights(self):
+        run = self._run('Officer board example', config=self.viet)
+        other = self.env['res.company'].create({'name': 'Other payroll company'})
+        foreign = self.env['hr.formula.config'].create({
+            'name': 'Other scheme', 'code': 'PRSOTHERCO', 'country_code': 'VN',
+            'company_id': other.id})
+        self._run('Officer board example outside the company', config=foreign)
+        board = self.board.with_user(self.preparer)
+        config = board.env['hr.formula.config']
+        self.assertFalse(config.has_access('read'))
+        self.assertFalse(config.has_access('write'))
+        board.pbf_layout()
+        board.get_board_head()
+        query = 'Officer board example'
+        counts = board.pbf_counts(search=query, keys=['stage', 'scheme'])
+        self.assertEqual(counts['matched'], 1)
+        self.assertFalse(counts['sections']['scheme'].get('error'))
+        for populated in (False, True):
+            if populated:
+                self._slip(run, self.emp_a, formula_config_id=self.viet.id)
+            page = board.get_board_page(search=query)
+            rows = page['lanes']['draft']['rows']
+            self.assertEqual([row['id'] for row in rows], [run.id])
+            self.assertEqual(rows[0]['currency_name'], 'VND')
+        self.assertFalse(config.has_access('write'))
+
+    def test_board_contributions_need_a_line_and_one_currency(self):
+        run = self._run(config=self.viet)
+        slip = self._slip(run, self.emp_a, formula_config_id=self.viet.id)
+
+        def card():
+            return self.board._board_cards(run)['batches'][0]
+
+        self.assertIsNone(card()['employer_cost'])
+        self.assertFalse(self._screen(run)['money']['has_contributions'])
+        self._line(slip, 'ERZERO', 'COMP', 0, role='employer_cost')
+        self.assertEqual(card()['employer_cost'], 0)
+        self._line(slip, 'ER1', 'COMP', -250, role='employer_cost')
+        self._line(slip, 'ER2', 'COMP', 100, role='employer_cost', detail=True)
+        self.assertEqual(card()['employer_cost'], 250)
+        other = self.env['hr.formula.config'].create({
+            'name': 'Other currency', 'code': 'PRSFOREIGN', 'country_code': 'IN',
+            'company_id': self.company.id})
+        second = self._slip(run, self.emp_b, formula_config_id=other.id)
+        self._line(second, 'ER3', 'COMP', 300, role='employer_cost')
+        self.assertIsNone(card()['employer_cost'])
+        self.assertIsNone(card()['net'])
+        screen = self._screen(run)
+        self.assertTrue(screen['money']['currency_warning'])
+        self.assertIsNone(screen['money']['total_cost'])
+        second.state = 'cancel'
+        self.assertEqual(card()['employer_cost'], 250)
+
+    def test_custom_approval_titles_stay_as_entered(self):
+        title = 'Check the northern team'
+        self.assertEqual(self.board._step_title(title), title)
+
     def test_t1_a_good_draft_is_ready_to_send(self):
         run = self._ready_draft()
         screen = self._screen(run)

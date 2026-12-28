@@ -25,7 +25,6 @@ from markupsafe import escape
 
 from odoo import _, http
 from odoo.http import request
-from odoo.tools import format_date
 from odoo.addons.portal.controllers.portal import CustomerPortal
 
 _logger = logging.getLogger(__name__)
@@ -138,8 +137,7 @@ class PbPayPortal(CustomerPortal):
                 'new': money._money(last.new_wage, currency),
                 'pct': '%.1f' % (rise / base * 100.0) if base else '0.0',
                 'date': last.effective_date,
-                'date_label': format_date(request.env,
-                                          last.effective_date) or '',
+                'date_label': request.env['pb.me.home'].fmt_date(last.effective_date),
                 'reason': self._reason(last),
                 'letter_id': last.letter_id.id if last.letter_id
                 and last.letter_id.attachment_id else 0,

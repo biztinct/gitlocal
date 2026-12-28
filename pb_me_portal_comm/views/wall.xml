@@ -8,7 +8,8 @@
   <template id="employee_wall" name="The wall">
     <t t-call="portal.portal_layout">
       <t t-set="additional_title">The wall</t><t t-set="breadcrumbs_searchbar" t-value="False"/>
-      <t t-call="pb_me_portal_comm.wall_links"/><owl-component name="pb_me_portal_comm.Wall"/>
+      <t t-call="pb_me_portal_comm.wall_links"/><owl-component name="pb_me_portal_comm.Wall"
+          t-att-props="json.dumps({'pageLanguage': env.lang.replace('_', '-')})"/>
     </t>
   </template>
   <template id="wall_home_links" inherit_id="pb_me_portal.pbme_top">

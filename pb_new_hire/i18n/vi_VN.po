@@ -5396,7 +5396,7 @@ msgstr "Nơi làm việc"
 msgid ""
 "Worked out by %(scheme)s for a full %(month)s, from the scheme's usual "
 "values."
-msgstr "Được %(scheme)s tính cho trọn tháng %(month)s, từ các giá trị thông thường của chương trình lương."
+msgstr "Được %(scheme)s tính cho toàn bộ %(month)s, từ các giá trị thông thường của chương trình lương."
 
 #. module: pb_new_hire
 #. odoo-javascript
@@ -5681,14 +5681,14 @@ msgstr "yêu cầu máy tính xách tay"
 #. module: pb_new_hire
 #. odoo-javascript
 #: code:addons/pb_new_hire/static/src/js/step_check.js:0
-msgid "late rule: Manager"
-msgstr "quy định đi muộn: Quản lý"
+msgid "Manager rules apply for lateness and overtime"
+msgstr "Áp dụng quy định đi muộn và làm thêm giờ của quản lý"
 
 #. module: pb_new_hire
 #. odoo-javascript
 #: code:addons/pb_new_hire/static/src/js/step_check.js:0
-msgid "late rule: Worker"
-msgstr "quy định đi muộn: Nhân viên"
+msgid "Worker rules apply for lateness and overtime"
+msgstr "Áp dụng quy định đi muộn và làm thêm giờ của nhân viên"
 
 #. module: pb_new_hire
 #. odoo-javascript
@@ -5716,8 +5716,8 @@ msgstr "chưa mở danh sách việc nào."
 #. module: pb_new_hire
 #. odoo-javascript
 #: code:addons/pb_new_hire/static/src/js/step_check.js:0
-msgid "no clocking"
-msgstr "không chấm công"
+msgid "No need to clock in or out"
+msgstr "Không cần chấm công khi đến hoặc về"
 
 #. module: pb_new_hire
 #. odoo-javascript
@@ -7014,3 +7014,15 @@ msgstr "Cách tính lương"
 #: code:addons/pb_new_hire/models/india_offer.py:0
 msgid "Telephone and internet"
 msgstr "Điện thoại và internet"
+
+#. module: pb_new_hire
+#. odoo-javascript
+#: code:addons/pb_new_hire/static/src/js/new_hire_studio.js:0
+msgid "Completed"
+msgstr "Đã hoàn tất"
+
+#. module: pb_new_hire
+#. odoo-javascript
+#: code:addons/pb_new_hire/static/src/js/step_pay.js:0
+msgid "%(scheme)s · %(month)s"
+msgstr "%(scheme)s · %(month)s"

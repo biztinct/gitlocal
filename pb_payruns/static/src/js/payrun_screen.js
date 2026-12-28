@@ -280,6 +280,7 @@ export class PbPayrunScreen extends Component {
     }
 
     money(amount) {
+        if (this.d?.money?.currency_warning) return "—";
         const h = this.header;
         const dec = Math.max(0, h.decimals || 0);
         const v = Number(amount || 0);

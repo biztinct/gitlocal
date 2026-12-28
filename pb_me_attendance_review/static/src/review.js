@@ -1930,10 +1930,16 @@ function previewDay() {
       const verdictText = pane.querySelector("#verdicttext"),
         kind = rowName(id)?.k || cur()?.k;
       if (verdictText && c.late > 0 && kind === "shift" && !facts.pending && !facts.guard)
-        verdictText.textContent = t(
-          `Clocked in ${dur(c.late)} after the shift started`,
-          `Chấm vào muộn ${dur(c.late)} so với giờ bắt đầu ca`, `Absen masuk ${dur(c.late)} setelah sif dimulai`,
-        );
+        verdictText.textContent = c.late_leave
+          ? t(
+              `${dur(c.late)} late. Approved leave is not counted as late`,
+              `Đến muộn ${dur(c.late)}. Giờ nghỉ đã duyệt không tính là muộn`,
+              `Terlambat ${dur(c.late)}. Cuti yang disetujui tidak dihitung terlambat`,
+            )
+          : t(
+              `Clocked in ${dur(c.late)} after the shift started`,
+              `Chấm vào muộn ${dur(c.late)} so với giờ bắt đầu ca`, `Absen masuk ${dur(c.late)} setelah sif dimulai`,
+            );
       if (save) {
         save.disabled = !!c.warning || facts.stale;
         save.textContent =

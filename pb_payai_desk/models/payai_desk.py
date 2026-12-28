@@ -145,9 +145,13 @@ class PayaiDesk(models.AbstractModel):
             'res_model': res_model, 'res_id': int(res_id),
             'subject_title': card['title'][:200],
         })
+        findings = R.run_checks(ctx)
+        ready = A.questions(findings)[:R.question_limit(ctx)]
+        # `more`: for the card that found no match, so every answer can be reached.
         return dict(desk._meter(settings), ok=True, case_id=case.id,
                     subject=dict(card, model=res_model, id=int(res_id)),
-                    questions=A.questions(R.run_checks(ctx)), ticket_ref=ticket)
+                    questions=ready, more=A.rest(findings, ready),
+                    ticket_ref=ticket)
 
     @api.model
     def rpc_ask(self, case_id, question):
@@ -180,12 +184,13 @@ class PayaiDesk(models.AbstractModel):
                                refusal)
         question = ' '.join(str(question or '').split())[:A.QUESTION_CLIP]
         findings = R.run_checks(ctx)
-        picked, miss, model_name, limit_hit = self._match(settings, case, ctx, findings, question)
+        picked, miss, model_name, limit_hit, ai = self._match(
+            settings, case, ctx, findings, question)
         seen = A.shown(picked) if picked else {
             'state': miss,
             'headline': self.env._("I am not sure.") if miss == 'unsure' else ''}
         result = self._reply(settings, case.id, checks=[f['label'] for f in findings],
-                             limit_hit=limit_hit, **seen)
+                             limit_hit=limit_hit, ai=ai, **seen)
         lines = case._load('answer_json', [])
         lines.append({'question': question, 'state': result['state'],
                       'headline': result['headline'],
@@ -270,14 +275,15 @@ class PayaiDesk(models.AbstractModel):
     # =============================================================== matching
     @api.model
     def _match(self, settings, case, ctx, findings, question):
-        """(finding | None, 'unsure' | 'other' when None, model name, limit_hit)"""
+        """(finding | None, 'unsure' | 'other' when None, model name, limit_hit, ai).
+        ``ai``: why the AI did not pick, for the card: 'off', 'failed', 'limit' or ''."""
         # A ready-made question names its own finding: no AI call, no count.
         pressed = A.ready_made(findings, question)
         if pressed:
-            return pressed, '', '', False
-        provider = self._provider(settings) if A.verdicts(findings) and question else None
-        limit_hit = False
-        if provider:
+            return pressed, '', '', False, ''
+        provider, limit_hit = self._provider(settings), False
+        ai = '' if provider else 'off'
+        if provider and A.verdicts(findings) and question:
             try:
                 matcher = A.Matcher(ctx, findings, question)
                 got = self._call(settings, case, provider, matcher, settings['model'],
@@ -293,20 +299,22 @@ class PayaiDesk(models.AbstractModel):
                             # The everyday model was not sure and nobody else
                             # could say: "not sure" is the answer, never a guess.
                             self._ai_failed(error)
-                            return None, 'unsure', name, False
+                            return None, 'unsure', name, False, ''
                         if second:
                             (code, sure), name = second, hard
                         else:
                             limit_hit = True
                     if code and sure:
-                        return A.by_code(findings, code), '', name, False
+                        return A.by_code(findings, code), '', name, False, ''
                     # A pick it would not stand behind is about this record; no
                     # pick at all is a question for normal PayAI.
-                    return None, 'unsure' if code else 'other', name, limit_hit
-                limit_hit = True
+                    return None, 'unsure' if code else 'other', name, limit_hit, ''
+                limit_hit, ai = True, 'limit'
             except Exception as error:                  # noqa: BLE001
                 self._ai_failed(error)
-        return A.without_ai(findings, question, R.may_guess(ctx)), 'other', '', limit_hit
+                ai = 'failed'
+        picked = A.without_ai(findings, question, R.may_guess(ctx), R.subject_card(ctx)['title'])
+        return picked, 'other', '', limit_hit, ai
 
     @api.model
     def _ai_failed(self, error):
@@ -328,10 +336,11 @@ class PayaiDesk(models.AbstractModel):
         return code, sure
 
     @api.model
-    def _reply(self, settings, case_id, state, headline, checks=(), limit_hit=False, facts=None):
+    def _reply(self, settings, case_id, state, headline, checks=(), limit_hit=False, ai='',
+               facts=None):
         """The whole contract of `rpc_ask`. Facts exist for `answer` only."""
         out = dict(self._meter(settings), case_id=case_id, state=state, headline=headline,
-                   checks=list(checks), limit_hit=limit_hit)
+                   checks=list(checks), limit_hit=limit_hit, ai=ai)
         if state == 'answer':
             out['facts'] = facts or []
         return out

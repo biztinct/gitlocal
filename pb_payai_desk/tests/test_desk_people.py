@@ -30,6 +30,9 @@ BLOCKED = 'Blocked because the team moved in the meantime'
 PAY_RUN = "Why is this person missing from this month's pay run?"
 PAY_CODES = {'no_contract', 'not_running', 'starts_later', 'ended'}
 CHANGE_CODES = {'change_waiting', 'change_failed', 'change_scheduled'}
+#: What is said when nothing is wrong (P8).
+EVERYDAY = {'pay_run', 'time_off_path', 'time_off_only', 'manager', 'scheme', 'dates', 'bank',
+            'login', 'dates_ended'}
 
 
 class PeopleCase(DeskCase):
@@ -178,9 +181,9 @@ class PeopleCase(DeskCase):
 @tagged('post_install', '-at_install', 'payai_desk')
 class TestDeskEmployee(PeopleCase):
 
-    def test_01_nothing_wrong_says_nothing(self):
+    def test_01_nothing_wrong_is_no_problem(self):
         got = self.codes(self.payroll, self.person)
-        self.assertFalse(got - {'no_scheme'})           # the schemes are the database's
+        self.assertFalse(got - EVERYDAY - {'no_scheme'})    # the schemes are the database's
         self.assertEqual(self.desk(self.payroll).rpc_spot('hr.employee', self.person.ids), {})
 
     def test_02_card(self):
@@ -424,7 +427,7 @@ class TestDeskEmployee(PeopleCase):
         self.assertEqual(len(asked), len(set(asked)))
         look = self.look(self.payroll, person)
         self.assertEqual(look['questions'][0], PAY_RUN)
-        self.assertLessEqual(len(look['questions']), 3)
+        self.assertLessEqual(len(look['questions']), 5)
         said = self.desk(self.payroll).rpc_ask(look['case_id'], PAY_RUN)
         self.assertEqual(said['state'], 'answer')
         self.assertIn('no contract', said['headline'])
@@ -540,9 +543,10 @@ class TestDeskEmployee(PeopleCase):
     def test_25_a_typed_question_is_not_answered_with_the_only_problem(self):
         """S6: without the AI. A pressed question still finds its answer."""
         self.person.parent_id = False
-        self.contract.date_end = self.today - timedelta(days=1)
         with patch.object(P, '_no_scheme', lambda env, employee: False):
             for record, problem in ((self.person, 'no_manager'), (self.contract, None)):
+                if not problem:
+                    self.contract.date_end = self.today - timedelta(days=1)
                 got = self.findings(self.payroll, record)
                 found = {c for c, f in got.items() if f['verdict']['problem']}
                 if problem:
@@ -552,7 +556,8 @@ class TestDeskEmployee(PeopleCase):
                     self.assertEqual((said['state'], said['headline']), ('other', ''), typed)
                 for finding in got.values():
                     said = self.ask_desk(self.payroll, record, finding['verdict']['question'])
-                    self.assertEqual(said['state'], 'answer')
+                    self.assertEqual(said['state'], {'info': 'answer', 'setup': 'setup'}[
+                        finding['verdict']['kind']])
         rows = [{'verdict': P.info('one', 'Q?', 'R', problem=True)}]
         self.assertTrue(A.without_ai(rows, 'typed'))    # approvals and leave, as before
         self.assertFalse(A.without_ai(rows, 'typed', False))
@@ -629,9 +634,10 @@ class TestDeskEmployee(PeopleCase):
 @tagged('post_install', '-at_install', 'payai_desk')
 class TestDeskContract(PeopleCase):
 
-    def test_01_nothing_wrong_says_nothing(self):
+    def test_01_nothing_wrong_is_no_problem(self):
         self.contract.struct_id = self.env['hr.payroll.structure'].search([], limit=1)
-        self.assertFalse(self.codes(self.payroll, self.contract))
+        self.assertEqual(self.codes(self.payroll, self.contract) - {'scheme'},
+                         {'running', 'no_end'})
         self.assertEqual(
             self.desk(self.payroll).rpc_spot('hr.contract', self.contract.ids), {})
 

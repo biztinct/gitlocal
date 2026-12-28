@@ -282,7 +282,8 @@
             <div class="pbme-tile"><div class="pbme-tile-l">Difference</div><div class="pbme-tile-v"><t t-esc="wk['totals']['delta']"/> h</div></div>
           </div>
 
-          <div class="pbme-card pbme-tablewrap">
+          <p class="pbew-scroll-hint">Swipe sideways to see all columns.</p>
+          <div class="pbme-card pbme-tablewrap" role="region" tabindex="0" aria-label="My Timesheet">
             <table class="pbew-wk">
               <thead>
                 <tr><th>Day</th><th class="pbme-num">Scheduled</th><th class="pbme-num">Worked</th><th class="pbme-num">Difference</th><th>Fix</th></tr>
@@ -331,7 +332,7 @@
                 <!-- TIMESHEETS S3 fix round 1: times are picked as 07:30 AM
                      (hour, minutes, AM/PM), never typed. Blank = no time. -->
                 <div class="pbew-tpick" role="group" aria-labelledby="pbew-fix-in">
-                  <span id="pbew-fix-in">Clock in (optional)</span>
+                  <span id="pbew-fix-in"><t>Clock in (optional)</t></span>
                   <div class="pbew-tpick__row">
                     <select name="check_in_h" aria-label="Hour"><option value="">--</option>
                       <t t-foreach="range(1, 13)" t-as="h"><option t-att-value="h" t-esc="'%02d' % h"/></t></select>
@@ -341,7 +342,7 @@
                   </div>
                 </div>
                 <div class="pbew-tpick" role="group" aria-labelledby="pbew-fix-out">
-                  <span id="pbew-fix-out">Clock out (optional)</span>
+                  <span id="pbew-fix-out"><t>Clock out (optional)</t></span>
                   <div class="pbew-tpick__row">
                     <select name="check_out_h" aria-label="Hour"><option value="">--</option>
                       <t t-foreach="range(1, 13)" t-as="h"><option t-att-value="h" t-esc="'%02d' % h"/></t></select>
@@ -419,8 +420,8 @@
                         <span t-attf-class="pbme-badge pbme-badge--#{r.get('badge') or r['state']}"><t t-esc="r['state_label']"/></span>
                       </div>
                       <div class="pbew-lv-when">
-                        <span t-esc="r['date_from']"/><t t-if="r['date_to'] and r['date_to'] != r['date_from']"> to <span t-esc="r['date_to']"/></t>
-                        <span class="pbew-lv-dot">·</span><span t-esc="r['length_label']"/>
+                        <span t-out="env['pb.me.home'].fmt_date(r['date_from'])"/><t t-if="r['date_to'] and r['date_to'] != r['date_from']"> to <span t-out="env['pb.me.home'].fmt_date(r['date_to'])"/></t>
+                        <t t-if="r['length_label']"><span class="pbew-lv-dot">·</span><span t-esc="r['length_label']"/></t>
                         <t t-if="r['period_label']"><span class="pbew-lv-dot">·</span><span class="pbew-lv-part" t-esc="r['period_label']"/></t>
                       </div>
                       <!-- WF2 P6c (D36): sent back to me, not refused — why,
@@ -541,14 +542,14 @@
                 <div t-if="lv.get('has_half_day')" class="pbew-part" data-pbew-part="half_day">
                   <p class="pbew-part-h">For leave taken in half days</p>
                   <div class="pbew-lvform-dates">
-                    <label class="pbme-flabel"><span data-pbew-one="">The day</span><span class="d-none" data-pbew-many="">First day</span>
+                    <label class="pbme-flabel"><span data-pbew-one=""><t>Part of the day</t></span><span class="d-none" data-pbew-many=""><t>Start with</t></span>
                       <select name="period_from" data-pbew-pfrom="">
                         <option value="full">Full day</option>
                         <option value="am" data-pbew-oneonly="" t-att-selected="'selected' if ag and ag.get('period_from') == 'am' else None">Morning</option>
                         <option value="pm" t-att-selected="'selected' if ag and ag.get('period_from') == 'pm' else None">Afternoon</option>
                       </select>
                     </label>
-                    <label class="pbme-flabel" data-pbew-many="">Last day
+                    <label class="pbme-flabel" data-pbew-many=""><t>End with</t>
                       <select name="period_to" data-pbew-pto="">
                         <option value="full">Full day</option>
                         <option value="am" t-att-selected="'selected' if ag and ag.get('period_to') == 'am' else None">Morning only</option>
@@ -591,7 +592,7 @@
                       <div class="pbew-key"><div class="pbew-key-i"><div class="sw tk" data-pbew-key=""></div><div>Taken</div></div><div class="pbew-key-i"><div class="sw bk" data-pbew-key=""></div><div>Booked</div></div><div class="pbew-key-i"><div class="sw rq"></div><div>This request</div></div></div>
                       <div class="pbew-lb" aria-hidden="true"><i class="tk" data-pbew-bar="taken"/><i class="bk" data-pbew-bar="booked"/><i class="rq" data-pbew-bar="req"/><i class="ov" data-pbew-bar="over"/></div>
                       <dl class="pbew-steps">
-                        <div><dt>Days given</dt><dd data-pbew-v="given"/></div>
+                        <div><dt data-pbew-unit="day">Days given</dt><dt class="d-none" data-pbew-unit="hour">Hours given</dt><dd data-pbew-v="given"/></div>
                         <div><dt>Already taken</dt><dd data-pbew-v="taken" data-pbew-minus=""/></div>
                         <div><dt>Booked, not yet taken</dt><dd data-pbew-v="booked" data-pbew-minus=""/></div>
                         <div class="d-none" data-pbew-ifcorr=""><dt>Taken away by HR</dt><dd data-pbew-v="corrected" data-pbew-minus=""/></div>
@@ -700,19 +701,20 @@
             <div class="pbme-tile"><div class="pbme-tile-l">Approved hours</div><div class="pbme-tile-v"><t t-esc="ot['total_approved']"/> h</div></div>
             <div class="pbme-tile"><div class="pbme-tile-l">Awaiting approval</div><div class="pbme-tile-v"><t t-esc="ot['pending']"/></div></div>
           </div>
-          <div class="pbme-card pbme-tablewrap">
+          <p class="pbew-scroll-hint">Swipe sideways to see all columns.</p>
+          <div class="pbme-card pbme-tablewrap" role="region" tabindex="0" aria-label="My Overtime">
             <table class="pbew-wk">
               <thead><tr><th>Date</th><th>Type</th><th>Rate</th><th class="pbme-num">Planned</th><th class="pbme-num">Actual</th><th class="pbme-num">Approved</th><th>Status</th></tr></thead>
               <tbody>
                 <t t-foreach="ot['rows']" t-as="r">
                   <tr>
-                    <td><b t-esc="r['date']"/></td>
+                    <td><b t-out="env['pb.me.home'].fmt_date(r['date'])"/></td>
                     <td><t t-esc="r['type_label']"/></td>
                     <td><t t-esc="r['rate']"/></td>
                     <td class="pbme-num"><t t-esc="r['planned']"/></td>
                     <td class="pbme-num"><t t-esc="r['actual']"/></td>
                     <td class="pbme-num"><b t-esc="r['approved']"/></td>
-                    <td><span t-attf-class="pbme-badge pbme-badge--#{r['state']}"><t t-esc="r['state']"/></span></td>
+                    <td><span t-attf-class="pbme-badge pbme-badge--#{r['state']}"><t t-esc="r['state_label']"/></span></td>
                   </tr>
                 </t>
               </tbody>

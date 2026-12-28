@@ -136,13 +136,17 @@
             .num { font-variant-numeric: tabular-nums; font-weight: 600; white-space: nowrap; } } }
 
     // ---------------------------------------------------------- Overview
-    .pbto-cols.with-side { grid-template-columns: minmax(0, 1fr) 300px; }
+    @media (min-width: 901px) {
+        .pbto-tabpanel:has(.pbto-cols.with-side) { container-name: leave-overview; container-type: inline-size; }
+    }
+    @container leave-overview (min-width: 1160px) {
+        .pbto-cols.with-side { grid-template-columns: minmax(0, 1fr) 300px; }
+    }
     .hol-next { .hl { padding: 9px 16px; }
         .hol-next-f { padding: 10px 16px 14px; border-top: 1px solid var(--line2); }
         .bal-skel, .hintline { margin: 12px 16px; } }
 
     @media (max-width: 1100px) {
-        .pbto-cols.with-side { grid-template-columns: minmax(0, 1fr); }
         .hol-cols { grid-template-columns: minmax(0, 1fr); }
     }
     @media (max-width: 640px) {

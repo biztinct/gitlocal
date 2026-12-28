@@ -26,6 +26,15 @@ class TestBuilderHire(NewHireCommon):
         self.assertEqual(proposal.state, 'applied', proposal.block_note)
         return self.env['hr.contract'].search([('employee_id', '=', self.hires(name).id)])
 
+    def test_mid_month_start_matches_the_example_note(self):
+        ref = {'scheme_id': self.monthly.id, 'date_start': '2026-12-07', 'name': 'Demo Person'}
+        answer = self.studio().env['pb.pay.builder'].work_out(
+            'studio', ref, {'wage': 30000000})
+        notes = [n for n in answer['notes'] if 'Demo starts' in n]
+        self.assertEqual(len(notes), 1)
+        self.assertIn('7 Dec 2026', notes[0])
+        self.assertIn('depends on how this pay scheme counts days', notes[0])
+
     def test_32_approved_annual_headline(self):
         values = {'INANNFIX': 1200000}
         contract = self.hire(self.annual, values, 'DEMO Annual Hire')

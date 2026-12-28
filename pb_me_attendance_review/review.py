@@ -180,14 +180,15 @@ class DayReview(models.Model):
         days = days or rows.mapped('date')
         return [(field + '.date', '>=', min(days)), (field + '.date', '<=', max(days))]
 
-    def _flags(self, team, within=None, excused=None, noted=None, days=None):
+    def _flags(self, team, within=None, excused=None, noted=None, days=None, domain=None):
         """Flagged days. `within` (roster rows) bounds every lookup to those
         rows only; each row's result depends on its own history, queue job
         and evidence, so a bounded call returns exactly the unbounded result
         restricted to `within`. `excused` may be passed when the caller has
         already computed it for a superset of `within`, and `noted`: the ids
         of the `within` rows whose calculation left a note that is not CALM.
-        `days`: the dates of `within`."""
+        `days`: the dates of `within`. `domain`: which shifts count, when not
+        those this reader may see (days worked out for everybody, sheet.py)."""
         # Both the nightly sweep and rule activation can flag a day. A later
         # successful sweep supersedes old matching warnings. Keep real locks.
         company = self.env.company
@@ -221,7 +222,7 @@ class DayReview(models.Model):
         elif within is not None:
             noticed = [('id', 'in', within.ids)] + noticed
         rows = self.env['hr.shift.planning'].sudo().search_fetch(
-            self._domain(team) + noticed, CLOSER, order='date desc,employee_id,id' if within is None else 'id')
+            (domain or self._domain(team)) + noticed, CLOSER, order='date desc,employee_id,id' if within is None else 'id')
         days = []
         if excused is None:
             excused = rows._pb_excused_dates()
@@ -456,17 +457,14 @@ class DayReview(models.Model):
         return dict(kinds=out, whole=whole, partly=there, times=self._leave_times(row, facts),
                     problem=problem, problem_code=getattr(problem, 'code', ''))
 
-    @staticmethod
-    def _leave_from_extra(kind):
-        """Is this kind paid for with extra hours worked? Such a kind asks for
-        no allowance, but the leave rules refuse it when the hours run out."""
-        return bool('overtime_deductible' in kind._fields and kind.overtime_deductible
-                    and not kind.requires_allocation)
+    def _leave_from_extra(self, kind):
+        """Is this kind paid for with extra hours worked? (the shared rule)"""
+        return self.env['pb.timeoff'].sudo()._pb_from_extra(kind)
 
     def _leave_extra_hours(self, emp):
         """The extra hours the leave rules still let this person take off;
         requests that are waiting are already taken out."""
-        return self.env['hr.leave'].sudo()._get_deductible_employee_overtime(emp.sudo())[emp.sudo()]
+        return self.env['pb.timeoff'].sudo()._pb_extra_hours(emp)
 
     def _leave_ask(self, row, facts, kind, data):
         """The checked part of the day: (part, arguments for the shared
@@ -664,17 +662,6 @@ class DayReview(models.Model):
         if not count.get('amount'):
             raise refuse(Said('not_working', _('%s is not due to work on this day in their work calendar, so no '
                                                'leave can be counted. Ask HR.', emp.name)))
-        if self._leave_from_extra(kind):
-            # The leave rules say the same when the request is made; here the
-            # answer is known before, with what would be left.
-            left = self._leave_extra_hours(emp)
-            taken = self.env['hr.leave'].sudo().new(vals).number_of_hours or 0.0
-            if left <= 0:
-                raise refuse(self._no_days(emp, kind))
-            if left < taken:
-                raise refuse(self._not_enough(emp, kind))
-            if count.get('unit') == 'hour':
-                count = dict(count, counted=True, after=round(left - taken, 2))
         Leave = self.env['hr.leave'].sudo()
         # D2: past days are allowed from here; the request is still marked as
         # entered late, and HR is told unless an officer entered it.
@@ -966,7 +953,9 @@ class DayReview(models.Model):
                 lambda b: b.confirmed and b.category == category).sorted('minimum')
             step = next((i for i, b in enumerate(steps) if b.minimum <= late
                          and (b.open_ended or late < b.maximum)), None)
-            return dict(normal=round(result['normal_hours']*60), breaks=round(result['break_hours']*60),
+            # approved leave before the clock-in is not in the late minutes
+            leave = dict(late_leave=True) if result.get('leave_start') or result.get('leave_times') else {}
+            return dict(leave, normal=round(result['normal_hours']*60), breaks=round(result['break_hours']*60),
                         overtime=round(result['overtime_hours']*60) if extra is None else extra,
                         worked=round(result['worked_hours']*60), deduction=round(result['penalty_hours']*60),
                         night=round(result['night_hours']*60), warning=result.get('overtime_review') if extra is None else '',

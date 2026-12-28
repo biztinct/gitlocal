@@ -13,7 +13,7 @@ from odoo.addons.biz_approval_workflow.tests.common import role_step
 from ..desk import registry as R
 from .common import REQUEST, DeskCase, FakeProvider, manager_step, strings
 
-ASK_KEYS = {'case_id', 'state', 'headline', 'checks', 'used', 'limit', 'limit_hit'}
+ASK_KEYS = {'case_id', 'state', 'headline', 'checks', 'used', 'limit', 'limit_hit', 'ai'}
 CASE_KEYS = {'ok', 'case_id', 'state', 'subject', 'question', 'headline', 'lines', 'tried',
              'ticket_ref', 'created', 'updated'}
 

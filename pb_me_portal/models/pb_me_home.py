@@ -31,7 +31,7 @@ import time
 from datetime import datetime, timedelta
 
 # The common Vietnamese family names (with and without diacritics, casefolded):
-# a name that opens with one of these is read given-name-last.
+# keep the full name when it could be written family name first.
 VN_FAMILY_NAMES = frozenset(n.casefold() for n in (
     'Nguyễn', 'Nguyen', 'Trần', 'Tran', 'Lê', 'Le', 'Phạm', 'Pham', 'Hoàng', 'Hoang',
     'Huỳnh', 'Huynh', 'Phan', 'Vũ', 'Vu', 'Võ', 'Vo', 'Đặng', 'Dang', 'Bùi', 'Bui',
@@ -464,26 +464,16 @@ class PbMeHome(models.AbstractModel):
         return 'evening'
 
     @api.model
-    def _pbme_name_last_first(self, emp):
-        """Vietnamese names put the given name LAST ("Nguyễn Văn An" is An).
-
-        Decided by the person, never by the company alone: a Vietnamese-language
-        user, or a name that opens with a Vietnamese family name (the demo
-        world's people read English but are Vietnamese). The live walk greeted
-        "Mitchell Admin" of a Vietnamese company as "Admin" when the company's
-        country decided it.
+    def _pbme_greeting_name(self, person):
+        """Use the display name when either name order is possible.
+        A legal given name is private to HR. Never read it for a greeting.
         """
-        if self.env.user.lang == 'vi_VN':
-            return True
-        first = ((emp.name or '').split() or [''])[0]
-        return first.casefold() in VN_FAMILY_NAMES
-
-    @api.model
-    def _pbme_short_name(self, name, given_name_last):
-        words = (name or '').split()
+        words = (person.name or '').split()
         if not words:
             return ''
-        return words[-1] if given_name_last else words[0]
+        if (self.env.lang or '').startswith('vi') or words[0].casefold() in VN_FAMILY_NAMES:
+            return ' '.join(words)
+        return words[0]
 
     @api.model
     def _pbme_admin_home(self):
@@ -492,7 +482,7 @@ class PbMeHome(models.AbstractModel):
         now = self._pbme_local_now(None, fields.Datetime.now())
         settings = self.env.ref('pb_settings.action_pb_settings_hub', raise_if_not_found=False)
         return {
-            'short_name': self._pbme_short_name(user.name, self._pbme_name_last_first(user)),
+            'short_name': self._pbme_greeting_name(user),
             'daypart': self._pbme_daypart(now),
             'date': now.date(),
             'settings': '/odoo/action-%s' % settings.id if settings else None,
@@ -503,8 +493,7 @@ class PbMeHome(models.AbstractModel):
     def _pbme_person(self, emp, local_now):
         return {
             'name': emp.name or '',
-            'short_name': self._pbme_short_name(
-                emp.name, self._pbme_name_last_first(emp)),
+            'short_name': self._pbme_greeting_name(emp),
             'daypart': self._pbme_daypart(local_now),
             'job': emp.job_title or emp.job_id.name or '',
             'company': emp.company_id.name or '',
@@ -639,13 +628,17 @@ class PbMeHome(models.AbstractModel):
     def _pbme_leave(self, Ess):
         data = Ess.get_my_leave() or {}
         rows = data.get('balances') or []
-        annual = [r['balance'] for r in rows if r.get('annual')]
+        annual = [r for r in rows if r.get('annual')]
+        main = annual[0] if len(annual) == 1 else {}
+        # Never combine balances, including when several kinds are annual.
         return {
-            'annual_days': round(sum(annual), 2) if annual else None,
-            'left': round(sum(r.get('balance') or 0.0 for r in rows), 2),
-            'allocated': round(sum(r.get('allocated') or 0.0 for r in rows), 2),
+            'annual_days': main.get('balance'),
+            'name': main.get('name') if main.get('allocated') else None,
+            'left': main.get('balance') or 0.0,
+            'allocated': main.get('allocated') or 0.0,
+            'by_type': [] if main.get('allocated') else rows,
             'booked_pending': data.get('pending') or 0,
-            'low': any(r.get('low') for r in rows),
+            'low': main.get('low', False),
             'types': len(rows),
             'url': '/my/work/leave',
         }
@@ -858,9 +851,12 @@ class PbMeHome(models.AbstractModel):
 
     # ========================================================== my requests
     @api.model
-    def _my_requests_fmt_date(self, value):
-        """A date for a request title, in the reader's language."""
-        return format_date(self.env, value) if value else ''
+    def fmt_date(self, value, weekday=False):
+        """Format a calendar day in the page language. Keep form and URL values ISO."""
+        if not value:
+            return ''
+        return format_date(self.env, fields.Date.to_date(value), lang_code=self.env.lang,
+                           date_format='EEE d MMM y' if weekday else 'd MMM y')
 
     @api.model
     def _my_requests_sources(self):
@@ -875,7 +871,7 @@ class PbMeHome(models.AbstractModel):
         ``state_field``, ``states`` ``{value: (label, tone)}`` with tone in
         REQUEST_TONES, ``url(rec)`` and ``title(rec)``."""
         _ = self.env._
-        fmt = self._my_requests_fmt_date
+        fmt = self.fmt_date
         has_workforce = 'pb.ess.workforce' in self.env
 
         def leave_title(rec):

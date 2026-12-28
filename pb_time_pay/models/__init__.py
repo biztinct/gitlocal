@@ -3,6 +3,7 @@ from . import time_pay
 from . import late_entry
 from . import overtime_request
 from . import leave_type
+from . import leave_hold
 from . import weekentry
 from . import close
 from . import hr_payslip

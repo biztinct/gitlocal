@@ -86,7 +86,7 @@
                 <li t-foreach="dependants" t-as="dp" class="pbmd-row">
                   <div class="pbmd-row-main">
                     <div class="pbmd-row-t" t-esc="dp['name']"/>
-                    <div t-if="dp['since']" class="pbmd-row-s"><span>Since</span> <span t-out="dp['since']" t-options="{'widget': 'date'}"/></div>
+                    <div t-if="dp['since']" class="pbmd-row-s"><span>Since</span> <span t-out="env['pb.me.home'].fmt_date(dp['since'])"/></div>
                   </div>
                   <span t-att-class="'pbtx-state pbtx-state--' + dp['state']" t-esc="dp['label']"/>
                 </li>

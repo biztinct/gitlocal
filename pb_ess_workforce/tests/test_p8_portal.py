@@ -158,6 +158,15 @@ class TestP8Portal(EssWorkforceCase):
         })
         rows = self._as(self.user_a).get_my_overtime()['rows']
         self.assertEqual([r['id'] for r in rows], [ot_mine.id])
+        self.assertEqual(rows[0]['state_label'], 'Draft')
+
+    def test_overtime_state_labels(self):
+        ess = self._as(self.user_a).with_context(lang='en_US')
+        states = dict(self.env['hr.overtime.request']._fields['state'].selection)
+        expected = {'draft': 'Draft', 'submitted': 'Waiting for approval',
+                    'approved': 'Approved', 'refused': 'Refused'}
+        self.assertEqual({key: ess._overtime_state_label(key) for key in states}, expected)
+        self.assertEqual(ess._overtime_state_label('new_state'), 'Status unavailable')
 
     def test_the_overtime_page_has_no_write_path(self):
         """The page is a record, not a filing door (W50): overtime feeds a money

@@ -29,6 +29,11 @@
             .navbar-nav { flex: none; }
             .nav-link, .dropdown-item { display: flex; align-items: center; min-width: 44px; min-height: 44px; }
             .nav-link { justify-content: center; max-width: 28vw; overflow: hidden; }
+            .o_header_language_selector .nav-link {
+                max-width: 34vw; padding-inline: 4px; white-space: normal;
+                font-size: 13px; line-height: 1.2; overflow: visible;
+                span { min-width: 0; white-space: normal; overflow-wrap: anywhere; }
+            }
             a:focus-visible, button:focus-visible { outline: 3px solid $pbim-ink; }
         }
         .pbme-security-back { display: none !important; }

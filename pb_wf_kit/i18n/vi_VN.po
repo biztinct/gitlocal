@@ -1,7 +1,7 @@
 #
 msgid ""
 msgstr ""
-"Project-Id-Version: Odoo Server 19.0\n"
+"Project-Id-Version: Payobook 19.0\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-08-27 06:55+0000\n"
 "PO-Revision-Date: 2026-08-27 21:11+1000\n"
@@ -84,7 +84,7 @@ msgstr "Đã nhập"
 #. odoo-javascript
 #: code:addons/pb_wf_kit/static/src/xml/wf_kit.xml:0
 msgid "File correction"
-msgstr "Chỉnh sửa tập tin"
+msgstr "Yêu cầu sửa giờ chấm công"
 
 #. module: pb_wf_kit
 #. odoo-javascript
@@ -121,7 +121,7 @@ msgstr "Hồ sơ đầy đủ"
 #: code:addons/pb_wf_kit/static/src/js/wf_command_palette.js:0
 #: code:addons/pb_wf_kit/static/src/js/wf_command_palette.js:95
 msgid "Lenses"
-msgstr "Ống kính"
+msgstr "Các mục"
 
 #. module: pb_wf_kit
 #. odoo-javascript
@@ -145,8 +145,7 @@ msgstr "Tuần sau"
 #. odoo-javascript
 #: code:addons/pb_wf_kit/static/src/xml/wf_kit.xml:0
 msgid "No overtime or shift compliance recorded this week."
-msgstr ""
-"Không có sự tuân thủ làm thêm giờ hoặc thay đổi nào được ghi nhận trong tuần này."
+msgstr "Tuần này chưa có dữ liệu về làm thêm giờ hoặc việc tuân thủ lịch làm việc."
 
 #. module: pb_wf_kit
 #. odoo-javascript
@@ -154,21 +153,19 @@ msgstr ""
 msgid ""
 "Nobody matched. Names are matched exactly, accents included —\n"
 "              try \"Bùi Anh\" rather than \"Bui Anh\"."
-msgstr ""
-"Nobody matched. Names are matched exactly, accents included —\n"
-"              try \"Bùi Anh\" rather than \"Bui Anh\"."
+msgstr "Không tìm thấy nhân viên. Hãy nhập đúng tên có dấu, ví dụ “Bùi Anh” thay vì “Bui Anh”."
 
 #. module: pb_wf_kit
 #. odoo-javascript
 #: code:addons/pb_wf_kit/static/src/xml/wf_kit.xml:0
 msgid "Nothing matches that."
-msgstr "Không có gì phù hợp với điều đó."
+msgstr "Không có kết quả phù hợp."
 
 #. module: pb_wf_kit
 #. odoo-javascript
 #: code:addons/pb_wf_kit/static/src/xml/wf_kit.xml:0
 msgid "On shift"
-msgstr "Theo ca"
+msgstr "Đang trong ca"
 
 #. module: pb_wf_kit
 #. odoo-javascript
@@ -181,7 +178,7 @@ msgstr "Đúng giờ"
 #: code:addons/pb_wf_kit/static/src/js/wf_command_palette.js:0
 #: code:addons/pb_wf_kit/static/src/js/wf_command_palette.js:102
 msgid "People"
-msgstr "Con người"
+msgstr "Nhân viên"
 
 #. module: pb_wf_kit
 #. odoo-javascript
@@ -212,7 +209,7 @@ msgstr "Gần đây"
 #. odoo-javascript
 #: code:addons/pb_wf_kit/static/src/xml/wf_kit.xml:0
 msgid "Sched"
-msgstr "đã lên lịch"
+msgstr "Theo lịch"
 
 #. module: pb_wf_kit
 #. odoo-javascript
@@ -224,13 +221,13 @@ msgstr "Theo lịch"
 #. odoo-javascript
 #: code:addons/pb_wf_kit/static/src/xml/wf_kit.xml:0
 msgid "Search people, lenses, actions"
-msgstr "Tìm kiếm người, ống kính, hành động"
+msgstr "Tìm nhân viên, mục hoặc thao tác"
 
 #. module: pb_wf_kit
 #. odoo-javascript
 #: code:addons/pb_wf_kit/static/src/xml/wf_kit.xml:0
 msgid "Search people, lenses, actions…"
-msgstr "Tìm kiếm người, ống kính, hành động…"
+msgstr "Tìm nhân viên, mục hoặc thao tác…"
 
 #. module: pb_wf_kit
 #. odoo-javascript
@@ -254,13 +251,13 @@ msgstr "đóng"
 #. odoo-javascript
 #: code:addons/pb_wf_kit/static/src/xml/wf_kit.xml:0
 msgid "esc"
-msgstr "thoát"
+msgstr "esc"
 
 #. module: pb_wf_kit
 #. odoo-javascript
 #: code:addons/pb_wf_kit/static/src/xml/wf_kit.xml:0
 msgid "h"
-msgstr "h"
+msgstr "giờ"
 
 #. module: pb_wf_kit
 #. odoo-javascript

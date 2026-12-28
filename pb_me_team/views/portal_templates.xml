@@ -33,6 +33,7 @@
   <!-- Where somebody is today, as one chip. `r` is a row of `today`. -->
   <template id="pbmt_status" name="My team: today's status chip">
     <t t-if="r['status'] == 'in'"><span class="pbmt-chip pbmt-chip--green">In since <t t-out="r['since']"/></span></t>
+    <t t-elif="r['status'] == 'late' and not r.get('since')"><span class="pbmt-chip pbmt-chip--amber">Late · no clock-in yet</span></t>
     <t t-elif="r['status'] == 'late'"><span class="pbmt-chip pbmt-chip--amber">Late · in at <t t-out="r['since']"/></span></t>
     <t t-elif="r['status'] == 'out'"><span class="pbmt-chip pbmt-chip--slate">Left at <t t-out="r['left']"/></span></t>
     <t t-elif="r['status'] == 'leave' and r.get('asked')"><span class="pbmt-chip pbmt-chip--amber">Asked for <t t-out="r['leave_type']"/></span></t>
