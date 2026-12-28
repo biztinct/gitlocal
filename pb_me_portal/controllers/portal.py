@@ -594,6 +594,7 @@ class PbMePortal(CustomerPortal):
         pager = portal_pager(**values['pager'])
         payslips = values['payslips'](pager['offset'])
         request.session['my_payslips_history'] = payslips.ids[:100]
+        state_labels = {'done': request.env._('Done'), 'cancel': request.env._('Cancelled')}
         cards = []
         for slip in payslips:
             net = self._ess_net(slip)
@@ -610,6 +611,7 @@ class PbMePortal(CustomerPortal):
                     request.env['pb.me.home'].fmt_date(slip.date_to)),
                 'net': net,
                 'state': slip.state,
+                'state_label': state_labels[slip.state],
                 'url': slip.get_portal_url(),
                 'pdf': slip.get_portal_url(report_type='pdf', download=True),
             })

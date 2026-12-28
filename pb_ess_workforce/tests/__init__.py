@@ -23,3 +23,4 @@ from . import test_s4_fix1_portal
 from . import test_offline_clock
 # ATTREVIEW V6: leave paid for with extra hours worked
 from . import test_extra_hours_leave
+from . import test_screen_terms

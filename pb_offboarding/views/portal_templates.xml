@@ -84,7 +84,7 @@
             <div class="pbme-card-title">What happened last time</div>
             <p class="pbme-muted">
               You handed in a resignation
-              <t t-if="resignation.submit_date">on <t t-esc="resignation.submit_date"/></t>
+              <t t-if="resignation.submit_date">on <t t-esc="env['pb.me.home'].fmt_date(resignation.submit_date)"/></t>
               and it is now
               <strong>
                 <t t-if="resignation.state == 'withdrawn'">taken back</t>
@@ -112,7 +112,7 @@
                     so </t>
                   <t t-else="">So </t>
                   the earliest last working day is
-                  <strong><t t-esc="suggested_lwd"/></strong>.
+                  <strong><t t-esc="env['pb.me.home'].fmt_date(suggested_lwd)"/></strong>.
                 </span>
               </div>
             </div>
@@ -170,7 +170,7 @@
               </h1>
               <p class="pbof-hero-sub">
                 <t t-if="resignation.state == 'approved'">
-                  Agreed for <strong><t t-esc="lwd"/></strong>.
+                  Agreed for <strong><t t-esc="env['pb.me.home'].fmt_date(lwd)"/></strong>.
                   Here is what is left between now and then.
                 </t>
                 <t t-elif="resignation.state == 'submitted'">
@@ -208,15 +208,16 @@
             <div class="pbof-facts">
               <div>
                 <span class="pbof-fact-l">Handed in</span>
-                <b t-esc="resignation.submit_date or '—'"/>
+                <b t-esc="env['pb.me.home'].fmt_date(resignation.submit_date) or '—'"/>
               </div>
               <div>
                 <span class="pbof-fact-l">You asked for</span>
-                <b t-esc="resignation.requested_lwd or '—'"/>
+                <b t-esc="env['pb.me.home'].fmt_date(resignation.requested_lwd) or '—'"/>
               </div>
               <div>
                 <span class="pbof-fact-l">Agreed</span>
-                <b t-esc="resignation.approved_lwd or 'not yet'"/>
+                <b t-if="resignation.approved_lwd" t-esc="env['pb.me.home'].fmt_date(resignation.approved_lwd)"/>
+                <b t-else="">Not yet</b>
               </div>
             </div>
 
@@ -261,7 +262,7 @@
                 <b t-esc="stp['name']"/>
                 <span t-if="stp['mine']" class="pbof-tag">yours</span>
                 <span t-if="stp['due']" class="pbof-step-due">
-                  by <t t-esc="stp['due']"/>
+                  by <t t-esc="env['pb.me.home'].fmt_date(stp['due'])"/>
                 </span>
                 <p t-if="stp['description']" t-esc="stp['description']"/>
               </div>

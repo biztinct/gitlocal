@@ -930,6 +930,7 @@ msgstr "Perjalanan dinas"
 
 #. module: pb_me_portal
 #. odoo-python
+#: code:addons/pb_me_portal/controllers/portal.py:0
 #: code:addons/pb_me_portal/models/pb_me_home.py:0
 msgid "Cancelled"
 msgstr "Dibatalkan"

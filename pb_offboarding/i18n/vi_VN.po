@@ -2338,3 +2338,8 @@ msgstr "Các khu vực khác"
 #: code:addons/pb_offboarding/static/src/xml/exits_board.xml:0
 msgid "Where every leaver is"
 msgstr "Tiến độ bàn giao của từng người nghỉ việc"
+
+#. module: pb_offboarding
+#: model_terms:ir.ui.view,arch_db:pb_offboarding.portal_my_resignation
+msgid "Not yet"
+msgstr "Chưa"

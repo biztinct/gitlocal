@@ -813,7 +813,7 @@
             <div class="pbme-pay-card">
               <div class="pbme-pay-top">
                 <div class="pbme-pay-period"><t t-esc="c['period']"/></div>
-                <span t-attf-class="pbme-badge pbme-badge--#{c['state']}"><t t-esc="c['state']"/></span>
+                <span t-attf-class="pbme-badge pbme-badge--#{c['state']}"><t t-esc="c['state_label']"/></span>
               </div>
               <div class="pbme-pay-range"><t t-esc="c['range']"/></div>
               <div t-if="c.get('run')" class="pbme-pay-run" t-att-title="c['run']"><t t-esc="c['run']"/></div>
