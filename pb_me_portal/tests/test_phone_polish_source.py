@@ -147,7 +147,7 @@ class TestPhonePolishSource(BaseCase):
         controller._prepare_my_payslips_values.side_effect = lambda *args: {
             'pager': {}, 'payslips': lambda offset: slips,
         }
-        with patch.object(portal, 'request', MagicMock()) as request, \
+        with patch.object(portal, 'request', new=MagicMock()) as request, \
                 patch.object(portal, 'portal_pager', return_value={'offset': 0}):
             for lang, done, cancelled in (('vi_VN', 'Đã xong', 'Đã hủy'),
                                           ('id_ID', 'Selesai', 'Dibatalkan')):

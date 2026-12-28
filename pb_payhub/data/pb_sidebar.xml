@@ -30,7 +30,8 @@
          This module must remain independent of it.
 
          `(4, ref(…))` and never `(6, 0, …)`. This file is `noupdate="0"`, so an
-         upgrade re-asserts what is written here, and a REPLACE would drop the
+         upgrade re-asserts these groups unless biz_access protects the entry
+         (see the 19.0.1.7.2 migration). A REPLACE would drop the
          demo persona's own group that `pb_demo` joins onto every gated entry
          (`pb_demo/models/demo_sidebar_access.py`). An ADD leaves it alone.
          Taking a permission back off this entry is therefore a migration, on
