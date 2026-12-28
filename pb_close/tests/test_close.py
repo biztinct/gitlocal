@@ -362,6 +362,17 @@ class TestCloseBoard(CloseCase):
         keys = [c['key'] for c in self._data()['checklist']]
         self.assertEqual(keys, ['ot', 'corrections', 'flags', 'locks'])
 
+    def test_pending_checklist_counts_use_complete_sentences(self):
+        board = self.Close.with_context(lang='en_US')
+        for ot, corrections, label_ot, label_corrections in (
+                (0, 0, 'Overtime all decided', 'Corrections all decided'),
+                (1, 3, '1 overtime request awaiting a decision', '3 corrections awaiting approval'),
+                (2, 1, '2 overtime requests awaiting a decision', '1 correction awaiting approval')):
+            with self.subTest(overtime=ot, corrections=corrections):
+                rows = board._checklist_rows(ot, corrections, 0, [])
+                self.assertEqual([(row['done'], row['label']) for row in rows[:2]],
+                                 [(not ot, label_ot), (not corrections, label_corrections)])
+
     def test_a_day_that_has_not_happened_yet_is_not_unfinished_business(self):
         """The CURRENT week's future days must not count as unlocked, or the
         checklist says "3 days unlocked" on a Wednesday forever — which is how

@@ -1,0 +1,696 @@
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: Payobook 19.0\n"
+"Report-Msgid-Bugs-To: \n"
+"PO-Revision-Date: 2026-12-28 00:00+1100\n"
+"Last-Translator: Payobook\n"
+"Language-Team: Indonesian\n"
+"Language: id_ID\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=1; plural=0;\n"
+
+#. module: pb_close
+#. odoo-python
+#: code:addons/pb_close/models/wf_lock.py:0
+msgid " Reason: %s"
+msgstr " Alasan: %s"
+
+#. module: pb_close
+#. odoo-python
+#: code:addons/pb_close/models/wf_lock.py:0
+msgid " and %s more"
+msgstr " dan %s lainnya"
+
+#. module: pb_close
+#. odoo-python
+#: code:addons/pb_close/models/payrun_wizard.py:0
+msgid "%(n)s week(s) in this period have not been closed and locked. The run still computes — this is a note, not a block."
+msgstr "Ada %(n)s minggu yang belum ditutup dan dikunci dalam periode ini. Gaji tetap bisa dihitung."
+
+#. module: pb_close
+#. odoo-python
+#: code:addons/pb_close/models/wf_lock.py:0
+msgid "%(what)s is not possible: the week is closed for %(days)s. Ask an attendance or payroll manager to reopen the day first."
+msgstr "%(what)s tidak dapat dilakukan karena tanggal %(days)s sudah ditutup. Minta pengelola absensi atau penggajian untuk membuka kembali tanggal tersebut."
+
+#. module: pb_close
+#. odoo-python
+#: code:addons/pb_close/models/close.py:0
+msgid "%s day(s) unlocked"
+msgstr "%s hari belum dikunci"
+
+#. module: pb_close
+#. odoo-python
+#: code:addons/pb_close/models/close.py:0
+msgid "%s exception(s) open"
+msgstr "%s masalah belum ditangani"
+
+#. module: pb_close
+#. odoo-python
+#: code:addons/pb_close/models/attendance_weekentry.py:0
+msgid "%s is closed for payroll — ask a manager to reopen the day."
+msgstr "Tanggal %s sudah ditutup untuk penggajian. Minta pengelola untuk membukanya kembali."
+
+#. module: pb_close
+#. odoo-python
+#: code:addons/pb_close/models/close_review.py:0
+msgid "A review's day must fall inside its week."
+msgstr "Tanggal yang diperiksa harus berada dalam minggu yang dipilih."
+
+#. module: pb_close
+#: model:ir.model.fields,field_description:pb_close.field_pb_wf_lock__message_needaction
+msgid "Action Needed"
+msgstr "Perlu tindakan"
+
+#. module: pb_close
+#. odoo-python
+#: code:addons/pb_close/models/hr_attendance.py:0
+msgid "Adding a punch"
+msgstr "Menambah catatan absensi"
+
+#. module: pb_close
+#. odoo-python
+#: code:addons/pb_close/models/attendance_correction.py:0
+msgid "Applying this correction"
+msgstr "Menerapkan koreksi absensi ini"
+
+#. module: pb_close
+#. odoo-python
+#: code:addons/pb_close/models/overtime_request.py:0
+msgid "Approving this overtime"
+msgstr "Menyetujui pengajuan lembur ini"
+
+#. module: pb_close
+#: model:ir.model.fields,field_description:pb_close.field_pb_wf_lock__message_attachment_count
+msgid "Attachment Count"
+msgstr "Jumlah lampiran"
+
+#. module: pb_close
+#: model:ir.model,name:pb_close.model_hr_attendance
+msgid "Attendance"
+msgstr "Absensi"
+
+#. module: pb_close
+#: model:ir.model,name:pb_close.model_pb_attendance_import_wizard
+msgid "Attendance Bulk Import"
+msgstr "Impor data absensi sekaligus"
+
+#. module: pb_close
+#: model:ir.model,name:pb_close.model_hr_attendance_correction
+msgid "Attendance Correction Request"
+msgstr "Pengajuan koreksi absensi"
+
+#. module: pb_close
+#: model:ir.model,name:pb_close.model_pb_close_review
+msgid "Close Review (flag waived as-is)"
+msgstr "Pemeriksaan akhir minggu (diterima tanpa perubahan)"
+
+#. module: pb_close
+#: model:ir.model.fields,field_description:pb_close.field_pb_close_review__company_id
+#: model:ir.model.fields,field_description:pb_close.field_pb_wf_lock__company_id
+msgid "Company"
+msgstr "Perusahaan"
+
+#. module: pb_close
+#. odoo-python
+#: code:addons/pb_close/models/close.py:0
+msgid "Corrections all decided"
+msgstr "Semua koreksi absensi sudah diproses"
+
+#. module: pb_close
+#: model:ir.model.fields,field_description:pb_close.field_pb_close_review__create_uid
+#: model:ir.model.fields,field_description:pb_close.field_pb_wf_lock__create_uid
+msgid "Created by"
+msgstr "Dibuat oleh"
+
+#. module: pb_close
+#: model:ir.model.fields,field_description:pb_close.field_pb_close_review__create_date
+#: model:ir.model.fields,field_description:pb_close.field_pb_wf_lock__create_date
+msgid "Created on"
+msgstr "Tanggal dibuat"
+
+#. module: pb_close
+#: model:ir.model.fields,field_description:pb_close.field_pb_close_review__date
+#: model:ir.model.fields,field_description:pb_close.field_pb_wf_lock__date
+msgid "Day"
+msgstr "Hari"
+
+#. module: pb_close
+#. odoo-python
+#: code:addons/pb_close/models/wf_lock.py:0
+msgid "Day %(d)s REOPENED by %(who)s. Reason: %(why)s"
+msgstr "%(who)s membuka kembali tanggal %(d)s. Alasan: %(why)s"
+
+#. module: pb_close
+#. odoo-python
+#: code:addons/pb_close/models/wf_lock.py:0
+msgid "Day %(d)s locked by %(who)s.%(why)s"
+msgstr "%(who)s mengunci tanggal %(d)s.%(why)s"
+
+#. module: pb_close
+#. odoo-python
+#: code:addons/pb_close/models/hr_attendance.py:0
+msgid "Deleting this punch"
+msgstr "Menghapus catatan absensi ini"
+
+#. module: pb_close
+#: model:ir.model.fields,field_description:pb_close.field_hr_attendance__display_name
+#: model:ir.model.fields,field_description:pb_close.field_hr_attendance_correction__display_name
+#: model:ir.model.fields,field_description:pb_close.field_hr_attendance_weekentry__display_name
+#: model:ir.model.fields,field_description:pb_close.field_hr_overtime_request__display_name
+#: model:ir.model.fields,field_description:pb_close.field_pb_attendance_import_wizard__display_name
+#: model:ir.model.fields,field_description:pb_close.field_pb_close__display_name
+#: model:ir.model.fields,field_description:pb_close.field_pb_close_review__display_name
+#: model:ir.model.fields,field_description:pb_close.field_pb_payrun_wizard__display_name
+#: model:ir.model.fields,field_description:pb_close.field_pb_wf_lock__display_name
+msgid "Display Name"
+msgstr "Nama tampilan"
+
+#. module: pb_close
+#. odoo-python
+#: code:addons/pb_close/models/hr_attendance.py:0
+msgid "Editing this punch"
+msgstr "Mengubah catatan absensi ini"
+
+#. module: pb_close
+#: model:ir.model.fields,field_description:pb_close.field_pb_close_review__employee_id
+msgid "Employee"
+msgstr "Karyawan"
+
+#. module: pb_close
+#. odoo-python
+#: code:addons/pb_close/models/close.py:0
+msgid "Every day locked"
+msgstr "Semua hari sudah dikunci"
+
+#. module: pb_close
+#: model:ir.model.fields,field_description:pb_close.field_pb_close_review__kind
+msgid "Flag"
+msgstr "Masalah"
+
+#. module: pb_close
+#: model:ir.model.fields,field_description:pb_close.field_pb_wf_lock__message_follower_ids
+msgid "Followers"
+msgstr "Pengikut"
+
+#. module: pb_close
+#: model:ir.model.fields,field_description:pb_close.field_pb_wf_lock__message_partner_ids
+msgid "Followers (Partners)"
+msgstr "Pengikut (kontak)"
+
+#. module: pb_close
+#: model:ir.model.fields,field_description:pb_close.field_pb_wf_lock__has_message
+msgid "Has Message"
+msgstr "Ada pesan"
+
+#. module: pb_close
+#: model:ir.model.fields,field_description:pb_close.field_hr_attendance__id
+#: model:ir.model.fields,field_description:pb_close.field_hr_attendance_correction__id
+#: model:ir.model.fields,field_description:pb_close.field_hr_attendance_weekentry__id
+#: model:ir.model.fields,field_description:pb_close.field_hr_overtime_request__id
+#: model:ir.model.fields,field_description:pb_close.field_pb_attendance_import_wizard__id
+#: model:ir.model.fields,field_description:pb_close.field_pb_close__id
+#: model:ir.model.fields,field_description:pb_close.field_pb_close_review__id
+#: model:ir.model.fields,field_description:pb_close.field_pb_payrun_wizard__id
+#: model:ir.model.fields,field_description:pb_close.field_pb_wf_lock__id
+msgid "ID"
+msgstr "ID"
+
+#. module: pb_close
+#: model:ir.model.fields,help:pb_close.field_pb_wf_lock__message_needaction
+msgid "If checked, new messages require your attention."
+msgstr "Jika dicentang, ada pesan baru yang perlu Anda tanggapi."
+
+#. module: pb_close
+#: model:ir.model.fields,help:pb_close.field_pb_wf_lock__message_has_error
+#: model:ir.model.fields,help:pb_close.field_pb_wf_lock__message_has_sms_error
+msgid "If checked, some messages have a delivery error."
+msgstr "Jika dicentang, beberapa pesan gagal dikirim."
+
+#. module: pb_close
+#: model:ir.model.fields,field_description:pb_close.field_pb_wf_lock__message_is_follower
+msgid "Is Follower"
+msgstr "Mengikuti"
+
+#. module: pb_close
+#: model:ir.model.fields,field_description:pb_close.field_pb_close_review__write_uid
+#: model:ir.model.fields,field_description:pb_close.field_pb_wf_lock__write_uid
+msgid "Last Updated by"
+msgstr "Terakhir diperbarui oleh"
+
+#. module: pb_close
+#: model:ir.model.fields,field_description:pb_close.field_pb_close_review__write_date
+#: model:ir.model.fields,field_description:pb_close.field_pb_wf_lock__write_date
+msgid "Last Updated on"
+msgstr "Terakhir diperbarui pada"
+
+#. module: pb_close
+#: model:ir.model.fields,field_description:pb_close.field_pb_wf_lock__reason
+msgid "Last reason"
+msgstr "Alasan terakhir"
+
+#. module: pb_close
+#: model:ir.model.fields.selection,name:pb_close.selection__pb_wf_lock__state__locked
+#: model_terms:ir.ui.view,arch_db:pb_close.view_pb_wf_lock_search
+msgid "Locked"
+msgstr "Terkunci"
+
+#. module: pb_close
+#: model:ir.model.fields,field_description:pb_close.field_pb_wf_lock__locked_by_id
+msgid "Locked by"
+msgstr "Dikunci oleh"
+
+#. module: pb_close
+#: model:ir.model.fields,field_description:pb_close.field_pb_wf_lock__locked_on
+msgid "Locked on"
+msgstr "Tanggal dikunci"
+
+#. module: pb_close
+#. odoo-python
+#: code:addons/pb_close/models/wf_lock.py:0
+msgid "Locking or reopening a workforce day is restricted to attendance managers and payroll managers."
+msgstr "Hanya pengelola absensi atau penggajian yang dapat mengunci atau membuka kembali hari kerja."
+
+#. module: pb_close
+#: model:ir.model.fields,field_description:pb_close.field_pb_wf_lock__message_has_error
+msgid "Message Delivery error"
+msgstr "Pesan gagal dikirim"
+
+#. module: pb_close
+#: model:ir.model.fields,field_description:pb_close.field_pb_wf_lock__message_ids
+msgid "Messages"
+msgstr "Pesan"
+
+#. module: pb_close
+#: model:ir.model.fields.selection,name:pb_close.selection__pb_close_review__kind__missing_checkout
+msgid "Missing checkout"
+msgstr "Jam pulang belum tercatat"
+
+#. module: pb_close
+#. odoo-python
+#: code:addons/pb_close/models/close.py:0
+#: model:ir.model.fields.selection,name:pb_close.selection__pb_close_review__kind__missing_punch
+msgid "Missing punch"
+msgstr "Catatan absensi belum lengkap"
+
+#. module: pb_close
+#. odoo-python
+#: code:addons/pb_close/models/close.py:0
+msgid "Missing punch-out"
+msgstr "Jam pulang belum tercatat"
+
+#. module: pb_close
+#. odoo-python
+#: code:addons/pb_close/models/close.py:0
+msgid "No exceptions open"
+msgstr "Tidak ada masalah yang belum ditangani"
+
+#. module: pb_close
+#: model:ir.model.fields,field_description:pb_close.field_pb_close_review__note
+msgid "Note"
+msgstr "Catatan"
+
+#. module: pb_close
+#: model:ir.model.fields,field_description:pb_close.field_pb_wf_lock__message_needaction_counter
+msgid "Number of Actions"
+msgstr "Jumlah tindakan"
+
+#. module: pb_close
+#: model:ir.model.fields,field_description:pb_close.field_pb_wf_lock__message_has_error_counter
+msgid "Number of errors"
+msgstr "Jumlah kesalahan"
+
+#. module: pb_close
+#: model:ir.model.fields,help:pb_close.field_pb_wf_lock__message_needaction_counter
+msgid "Number of messages requiring action"
+msgstr "Jumlah pesan yang perlu ditanggapi"
+
+#. module: pb_close
+#: model:ir.model.fields,help:pb_close.field_pb_wf_lock__message_has_error_counter
+msgid "Number of messages with delivery error"
+msgstr "Jumlah pesan yang gagal dikirim"
+
+#. module: pb_close
+#: model:ir.model.fields.selection,name:pb_close.selection__pb_close_review__kind__ot_pending
+msgid "Ot pending"
+msgstr "Lembur menunggu keputusan"
+
+#. module: pb_close
+#. odoo-python
+#: code:addons/pb_close/models/close.py:0
+msgid "Outside tolerance"
+msgstr "Di luar batas yang diizinkan"
+
+#. module: pb_close
+#: model:ir.model,name:pb_close.model_hr_overtime_request
+msgid "Overtime Request"
+msgstr "Pengajuan lembur"
+
+#. module: pb_close
+#. odoo-python
+#: code:addons/pb_close/models/close.py:0
+msgid "Overtime all decided"
+msgstr "Semua pengajuan lembur sudah diproses"
+
+#. module: pb_close
+#. odoo-python
+#: code:addons/pb_close/models/close.py:0
+msgid "Overtime undecided"
+msgstr "Lembur menunggu keputusan"
+
+#. module: pb_close
+#: model:ir.model,name:pb_close.model_pb_payrun_wizard
+msgid "Payobook Run Payroll wizard orchestration"
+msgstr "Proses penggajian Payobook"
+
+#. module: pb_close
+#: model:ir.model.fields,field_description:pb_close.field_pb_wf_lock__rating_ids
+msgid "Ratings"
+msgstr "Penilaian"
+
+#. module: pb_close
+#. odoo-python
+#: code:addons/pb_close/models/overtime_request.py:0
+msgid "Refusing this overtime"
+msgstr "Menolak pengajuan lembur ini"
+
+#. module: pb_close
+#: model:ir.model.fields.selection,name:pb_close.selection__pb_wf_lock__state__open
+#: model_terms:ir.ui.view,arch_db:pb_close.view_pb_wf_lock_search
+msgid "Reopened"
+msgstr "Dibuka kembali"
+
+#. module: pb_close
+#: model:ir.model.fields,field_description:pb_close.field_pb_close_review__reviewer_id
+msgid "Reviewed by"
+msgstr "Diperiksa oleh"
+
+#. module: pb_close
+#: model:ir.model.fields,field_description:pb_close.field_pb_close_review__reviewed_at
+msgid "Reviewed on"
+msgstr "Tanggal pemeriksaan"
+
+#. module: pb_close
+#: model:ir.model.fields,field_description:pb_close.field_pb_wf_lock__message_has_sms_error
+msgid "SMS Delivery error"
+msgstr "SMS gagal dikirim"
+
+#. module: pb_close
+#: model:ir.model.fields,field_description:pb_close.field_pb_wf_lock__state
+msgid "Status"
+msgstr "Status"
+
+#. module: pb_close
+#. odoo-python
+#: code:addons/pb_close/models/attendance_correction.py:0
+msgid "Submitting this correction"
+msgstr "Mengajukan koreksi absensi ini"
+
+#. module: pb_close
+#. odoo-python
+#: code:addons/pb_close/models/overtime_request.py:0
+msgid "Submitting this overtime"
+msgstr "Mengajukan lembur ini"
+
+#. module: pb_close
+#. odoo-python
+#: code:addons/pb_close/models/wf_lock.py:0
+msgid "That company is not in your active companies."
+msgstr "Perusahaan itu tidak termasuk dalam perusahaan yang Anda pilih."
+
+#. module: pb_close
+#: model:ir.model.constraint,message:pb_close.constraint_pb_wf_lock_company_day_uniq
+msgid "That day already has a workforce lock row."
+msgstr "Hari itu sudah memiliki catatan penguncian."
+
+#. module: pb_close
+#. odoo-python
+#: code:addons/pb_close/models/attendance_import.py:0
+msgid "That day is closed for payroll (%s) — reopen it first"
+msgstr "Tanggal itu sudah ditutup untuk penggajian (%s). Buka kembali terlebih dahulu."
+
+#. module: pb_close
+#. odoo-python
+#: code:addons/pb_close/models/close.py:0
+msgid "That employee is not available in this company."
+msgstr "Karyawan itu tidak tersedia di perusahaan ini."
+
+#. module: pb_close
+#: model:ir.model.constraint,message:pb_close.constraint_pb_close_review_flag_uniq
+msgid "That flag has already been reviewed."
+msgstr "Masalah itu sudah diperiksa."
+
+#. module: pb_close
+#. odoo-python
+#: code:addons/pb_close/models/close.py:0
+msgid "That is %(n)s flags. A single review note can cover at most %(cap)s — narrow the department or the search first, so the decision you are recording is one somebody could defend."
+msgstr "Anda memilih %(n)s masalah. Satu catatan pemeriksaan hanya dapat mencakup %(cap)s masalah. Pilih departemen atau persempit pencarian agar setiap keputusan jelas."
+
+#. module: pb_close
+#: model:ir.model.fields,help:pb_close.field_pb_wf_lock__date
+msgid "The calendar day this lock closes, in the employee-local sense."
+msgstr "Tanggal yang dikunci menurut waktu setempat karyawan."
+
+#. module: pb_close
+#. odoo-python
+#: code:addons/pb_close/models/close.py:0
+msgid "The weekly Close board is restricted to attendance officers and payroll managers."
+msgstr "Hanya petugas absensi dan pengelola penggajian yang dapat membuka layar penutupan minggu."
+
+#. module: pb_close
+#. odoo-python
+#: code:addons/pb_close/models/close.py:0
+msgid "Unexpected error."
+msgstr "Terjadi kesalahan."
+
+#. module: pb_close
+#. odoo-python
+#: code:addons/pb_close/models/close.py:0
+msgid "Unknown flag type."
+msgstr "Jenis masalah tidak dikenal."
+
+#. module: pb_close
+#. odoo-python
+#: code:addons/pb_close/models/close.py:0
+#: model:ir.model.fields.selection,name:pb_close.selection__pb_close_review__kind__unscheduled_day
+msgid "Unscheduled day"
+msgstr "Hari di luar jadwal"
+
+#. module: pb_close
+#: model:ir.model.fields.selection,name:pb_close.selection__pb_close_review__kind__variance_over
+msgid "Variance over"
+msgstr "Selisih melebihi batas"
+
+#. module: pb_close
+#. odoo-python
+#: code:addons/pb_close/models/close_review.py:0
+msgid "Waiving a Close flag is restricted to attendance managers and payroll managers — it is what lets the week reach payroll."
+msgstr "Hanya pengelola absensi atau penggajian yang dapat menerima masalah tanpa perubahan agar minggu ini bisa diproses untuk penggajian."
+
+#. module: pb_close
+#: model:ir.model.fields,field_description:pb_close.field_pb_wf_lock__website_message_ids
+msgid "Website Messages"
+msgstr "Pesan situs web"
+
+#. module: pb_close
+#: model:ir.model.fields,help:pb_close.field_pb_wf_lock__website_message_ids
+msgid "Website communication history"
+msgstr "Riwayat komunikasi situs web"
+
+#. module: pb_close
+#: model:ir.model.fields,field_description:pb_close.field_pb_close_review__week_start
+msgid "Week"
+msgstr "Minggu"
+
+#. module: pb_close
+#. odoo-python
+#: code:addons/pb_close/models/payrun_wizard.py:0
+msgid "Week of %(w)s is not closed — %(f)s flag(s) open, %(l)s of %(t)s day(s) locked."
+msgstr "Minggu mulai %(w)s belum ditutup. Ada %(f)s masalah yang belum ditangani dan %(l)s dari %(t)s hari sudah dikunci."
+
+#. module: pb_close
+#. odoo-python
+#: code:addons/pb_close/models/payrun_wizard.py:0
+msgid "Week of %(w)s is not closed — %(l)s of %(t)s day(s) locked, %(ot)s overtime and %(c)s correction(s) still undecided."
+msgstr "Minggu mulai %(w)s belum ditutup. Baru %(l)s dari %(t)s hari yang dikunci. Masih ada %(ot)s pengajuan lembur dan %(c)s koreksi absensi yang menunggu keputusan."
+
+#. module: pb_close
+#. odoo-python
+#: code:addons/pb_close/models/close.py:0
+msgid "Week outside tolerance"
+msgstr "Selisih jam minggu ini melebihi batas"
+
+#. module: pb_close
+#: model:ir.model.fields.selection,name:pb_close.selection__pb_close_review__kind__week_variance
+msgid "Week variance"
+msgstr "Selisih jam mingguan"
+
+#. module: pb_close
+#: model:ir.model,name:pb_close.model_pb_close
+msgid "Weekly Close Cockpit"
+msgstr "Penutupan minggu"
+
+#. module: pb_close
+#: model:ir.model,name:pb_close.model_hr_attendance_weekentry
+msgid "Weekly Entry Grid API"
+msgstr "Layanan entri mingguan"
+
+#. module: pb_close
+#: model:ir.model.fields,help:pb_close.field_pb_wf_lock__reason
+msgid "Why the day was last locked or reopened. Required to reopen."
+msgstr "Alasan terakhir hari ini dikunci atau dibuka kembali. Wajib diisi saat membuka kembali."
+
+#. module: pb_close
+#: model:ir.model,name:pb_close.model_pb_wf_lock
+#: model_terms:ir.ui.view,arch_db:pb_close.view_pb_wf_lock_form
+msgid "Workforce Day Lock"
+msgstr "Penguncian hari kerja"
+
+#. module: pb_close
+#: model:ir.actions.act_window,name:pb_close.action_pb_wf_lock
+#: model_terms:ir.ui.view,arch_db:pb_close.view_pb_wf_lock_list
+#: model_terms:ir.ui.view,arch_db:pb_close.view_pb_wf_lock_search
+msgid "Workforce Day Locks"
+msgstr "Penguncian hari kerja"
+
+#. module: pb_close
+#. odoo-python
+#: code:addons/pb_close/models/payrun_wizard.py:0
+msgid "Workforce close"
+msgstr "Penutupan minggu"
+
+#. module: pb_close
+#. odoo-python
+#: code:addons/pb_close/models/close_review.py:0
+msgid "You cannot waive a flag on your own attendance — that is signing off on your own payslip inputs."
+msgstr "Anda tidak dapat menerima masalah pada absensi Anda sendiri tanpa perubahan karena catatan ini digunakan untuk menghitung gaji Anda."
+
+# ===================================================================
+#  Approval Matrix phase 7 — the doors whose press IS the change.
+# ===================================================================
+#. module: pb_close
+#. odoo-python
+#: code:addons/pb_close/models/unlock_approval.py:0
+msgid "Payroll manager"
+msgstr "Pengelola penggajian"
+
+#. module: pb_close
+#. odoo-python
+#: code:addons/pb_close/models/unlock_approval.py:0
+msgid "Reopen %s closed day(s)"
+msgstr "Buka kembali %s hari yang sudah ditutup"
+
+#. module: pb_close
+#. odoo-python
+#: code:addons/pb_close/models/wf_lock.py:0
+#: code:addons/pb_close/models/unlock_approval.py:0
+msgid "Reopening a closed day needs a reason — it is the only account anyone reviewing this payroll will have of why the week was taken back."
+msgstr "Berikan alasan untuk membuka kembali hari yang sudah ditutup agar pemeriksa gaji tahu mengapa minggu tersebut dibuka kembali."
+
+# ===================================================================
+#  Approval Matrix phase 7 — what the browser walk found.
+# ===================================================================
+#. module: pb_close
+#. odoo-python
+#: code:addons/pb_close/models/unlock_approval.py:0
+msgid "%s in all"
+msgstr "Total %s"
+
+#. module: pb_close
+#. odoo-python
+#: code:addons/pb_close/models/unlock_approval.py:0
+msgid "A finished pay run already covers these"
+msgstr "Hari-hari ini sudah termasuk dalam penggajian yang selesai"
+
+#. module: pb_close
+#. odoo-python
+#: code:addons/pb_close/models/unlock_approval.py:0
+msgid "And more"
+msgstr "Dan lainnya"
+
+#. module: pb_close
+#. odoo-python
+#: code:addons/pb_close/models/unlock_approval.py:0
+msgid "Days to reopen"
+msgstr "Hari yang akan dibuka kembali"
+
+#. module: pb_close
+#. odoo-python
+#: code:addons/pb_close/models/unlock_approval.py:0
+msgid "Reason"
+msgstr "Alasan"
+
+#. module: pb_close
+#. odoo-python
+#: code:addons/pb_close/models/unlock_approval.py:0
+msgid "Still closed right now"
+msgstr "Masih ditutup"
+
+#. module: pb_close
+#. odoo-python
+#: code:addons/pb_close/tests/test_clean_batch.py:0
+msgid "Team"
+msgstr "Tim"
+
+#. module: pb_close
+#. odoo-python
+#: code:addons/pb_close/tests/test_locks.py:0
+msgid "What"
+msgstr "Rincian"
+
+#. module: pb_close
+#. odoo-python
+#: code:addons/pb_close/models/unlock_approval.py:0
+msgid "Reopen closed days"
+msgstr "Buka kembali hari yang sudah ditutup"
+
+#. module: pb_close
+#. odoo-python
+#: code:addons/pb_close/models/close.py:0
+msgid "Marked as absent"
+msgstr "Ditandai tidak hadir"
+
+#. module: pb_close
+#. odoo-python
+#: code:addons/pb_close/models/close.py:0
+msgid "Marked as absent: %s"
+msgstr "Ditandai tidak hadir: %s"
+
+#. module: pb_close
+#. odoo-python
+#: code:addons/pb_close/models/close.py:0
+msgid "1 overtime request awaiting a decision"
+msgstr "1 pengajuan lembur menunggu keputusan"
+
+#. module: pb_close
+#. odoo-python
+#: code:addons/pb_close/models/close.py:0
+msgid "%s overtime requests awaiting a decision"
+msgstr "%s pengajuan lembur menunggu keputusan"
+
+#. module: pb_close
+#. odoo-python
+#: code:addons/pb_close/models/close.py:0
+msgid "1 correction awaiting approval"
+msgstr "1 koreksi absensi menunggu persetujuan"
+
+#. module: pb_close
+#. odoo-python
+#: code:addons/pb_close/models/close.py:0
+msgid "%s corrections awaiting approval"
+msgstr "%s koreksi absensi menunggu persetujuan"
+
+#. module: pb_close
+#. odoo-python
+#: code:addons/pb_close/models/unlock_approval.py:0
+msgid "None of those days is closed any more, so there was nothing to reopen."
+msgstr "Semua hari tersebut sudah terbuka. Tidak ada hari yang perlu dibuka kembali."
+
+#. module: pb_close
+#. odoo-python
+#: code:addons/pb_close/models/unlock_approval.py:0
+msgid "Yes — reopening them changes hours somebody has already been paid for"
+msgstr "Ya. Membuka kembali hari-hari ini akan mengubah jam kerja yang sudah dibayar."

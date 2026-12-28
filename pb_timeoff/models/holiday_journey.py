@@ -81,6 +81,7 @@ class HolidayJourney(models.AbstractModel):
 
     @api.model
     def import_workspace(self, year):
+        self._require_holiday_staff()
         batches = self.env['pb.holiday.batch'].search([('company_id', 'in', self.env.companies.ids), ('year', '=', int(year))], limit=40)
         standards = json.loads((Path(__file__).parent.parent / 'data/standard_days.json').read_text())
         return {'standards': {code: dates.get(str(year), {}) for code, dates in standards.items()},

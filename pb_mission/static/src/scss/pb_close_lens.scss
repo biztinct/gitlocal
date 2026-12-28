@@ -31,6 +31,14 @@
         display: flex;
         flex-direction: column;
         height: 100%;
+        container-name: weekly-close;
+        container-type: inline-size;
+        // Keep muted and coloured text legible on the tinted badges too.
+        --pbim-muted: color-mix(in srgb, #64748B 80%, var(--pbim-ink, #1B1733));
+        --pbim-amber: color-mix(in srgb, #D97706 64%, var(--pbim-ink, #1B1733));
+        --pbim-rose: var(--pbim-pink, #BE185D);
+        --pbim-cyan: color-mix(in srgb, #2563EB 85%, var(--pbim-ink, #1B1733));
+        --pbim-green: color-mix(in srgb, #2E7D4F 88%, var(--pbim-ink, #1B1733));
         min-height: 0;
         min-width: 0;
         overflow: hidden;
@@ -119,7 +127,7 @@
             background: var(--pbim-slate-soft, #EEF1F5);
             color: var(--pbim-muted, #64748B);
         }
-        &.is-future { opacity: .45; }
+        &.is-future { background: transparent; border-color: var(--pbim-line, #E2E8F0); }
 
         &:hover:not(:disabled) {
             border-color: var(--pbim-primary-light, #CBC2EE);
@@ -130,8 +138,7 @@
 
     // ------------------------------------------------------- quiet numbers
     .pbmc-glance {
-        flex: none;
-        padding: 14px 18px 0;
+        grid-column: 1 / -1;
 
         .pbim-glance { margin-bottom: 0; }
     }
@@ -141,15 +148,17 @@
         flex: 1 1 auto;
         min-height: 0;
         min-width: 0;
-        display: flex;
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) 268px;
+        grid-auto-rows: max-content;
+        align-content: start;
         gap: 12px;
-        align-items: flex-start;
+        align-items: start;
         padding: 12px 18px 18px;
         overflow: auto;
     }
 
     .pbmc-table {
-        flex: 1 1 auto;
         min-width: 0;
         background: var(--pbim-surface, #fff);
         border: 1px solid var(--pbim-line, #E2E8F0);
@@ -200,7 +209,7 @@
     .pbmc-t__num { text-align: right; font-variant-numeric: tabular-nums; }
 
     .pbmc-row {
-        &.is-reviewed { opacity: .58; }
+        &.is-reviewed { background: var(--pbim-line-2, #F1F5F9); }
         &:hover { background: var(--pbim-soft, #EDEAF8); }
     }
 
@@ -307,6 +316,46 @@
         white-space: nowrap;
         text-align: right;
     }
+    .pbmc-table > .pbmc-t {
+        table-layout: fixed;
+        th, td { overflow-wrap: anywhere; }
+        th:first-child { width: 25%; }
+        th:nth-child(2) { width: 166px; }
+        th:nth-child(3) { width: 60px; }
+        .pbmc-emp { max-width: 100%; }
+    }
+    .pbmc-table > .pbmc-t .pbmc-acts {
+        white-space: normal;
+        .pbmc-b { white-space: normal; overflow-wrap: anywhere; max-width: 100%; margin: 2px 0; }
+    }
+    .pbmc :focus-visible { outline: 2px solid var(--pbim-primary, #5A4BB0); outline-offset: 2px; }
+
+    // Let the handoff follow the table when the dock takes the remaining room.
+    @container weekly-close (max-width: 899px) {
+        .pbmc-body { grid-template-columns: minmax(0, 1fr); }
+    }
+    @container weekly-close (max-width: 1080px) {
+        .pbmc-table > .pbmc-t {
+            th, td { padding: 8px 6px; }
+            .pbmc-acts .pbmc-b { display: block; margin: 4px 0 4px auto; }
+        }
+    }
+    @container weekly-close (max-width: 670px) {
+        .pbmc-table > .pbmc-t {
+            &, tbody { display: block; }
+            thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+            .pbmc-row {
+                display: grid; grid-template-columns: minmax(0, 1fr) auto;
+                padding: 6px; border-bottom: 1px solid var(--pbim-line, #E2E8F0);
+            }
+            td { border: 0; overflow-wrap: anywhere; }
+            td:first-child, td:nth-child(4), .pbmc-acts { grid-column: 1 / -1; }
+            .pbmc-bars { min-width: 0; }
+            .pbmc-acts .pbmc-b { display: inline-flex; margin: 2px; }
+        }
+        .pbmc-bulk, .pbmc-pager, .pbmc-bres__h { flex-wrap: wrap; }
+        .pbmc-modal__a { flex-wrap: wrap; }
+    }
     .pbmc-done {
         display: inline-flex;
         align-items: center;
@@ -378,7 +427,6 @@
 
     // ------------------------------------------------------- handoff rail
     .pbmc-rail {
-        flex: 0 0 268px;
         min-width: 0;
         background: var(--pbim-surface, #fff);
         border: 1px solid var(--pbim-line, #E2E8F0);
@@ -525,6 +573,8 @@
     .pbmc-modal {
         width: 100%;
         max-width: 440px;
+        max-height: 100%;
+        overflow-y: auto;
         background: var(--pbim-surface, #fff);
         border-radius: var(--pbim-r, 14px);
         box-shadow: var(--pbim-sh-lg, 0 18px 44px rgba(40, 50, 90, .12));
