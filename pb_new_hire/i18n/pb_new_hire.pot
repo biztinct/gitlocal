@@ -1880,6 +1880,8 @@ msgid "Emergency contact"
 msgstr ""
 
 #. module: pb_new_hire
+#. odoo-python
+#: code:addons/pb_new_hire/models/studio_welcome.py:0
 #: model:ir.model,name:pb_new_hire.model_hr_employee
 #: model:ir.model.fields,field_description:pb_new_hire.field_pb_new_hire_ask__employee_id
 msgid "Employee"

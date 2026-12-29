@@ -1080,7 +1080,9 @@ class PbApprovalInbox(models.AbstractModel):
         if record is not None and hasattr(record, '_approval_card_count'):
             said = self._safe(
                 lambda: record._approval_card_count(request), default='')
-            if said:
+            # A half-day title already gives the duration. Do not put the
+            # company or division in its place.
+            if said or request.res_model == 'hr.leave':
                 return said
         facts = request.facts or {}
 
@@ -1867,20 +1869,23 @@ class PbApprovalInbox(models.AbstractModel):
         age = 0
         if request.submitted_at:
             age = max(0, (fields.Datetime.now() - request.submitted_at).days)
+        name = employee.name or request.submitter_uid.name or ''
+        # The default approval chain returns the employee's name as its count.
+        count = self._own_words(request, '_approval_card_count') or ''
         return {
             'model': request.res_model,
             'res_id': request.res_id,
             'request_id': request.id,
             'source': source,
-            'title': self._display_title(request, employee.name or request.submitter_uid.name),
-            'count': self._own_words(request, '_approval_card_count') or '',
+            'title': self._display_title(request, name),
+            'count': '' if count == name else count,
             'when_label': self._when_label(request, request.submitted_at),
             'subtitle': request.process_id.name or '',
             'when': fields.Datetime.to_string(request.submitted_at) or '',
             'when_iso': fields.Datetime.to_string(request.submitted_at) or '',
             'employee': {
                 'id': employee.id,
-                'name': employee.name or request.submitter_uid.name or '',
+                'name': name,
                 'avatar_url': '/web/image/hr.employee/%s/avatar_128'
                               % employee.id if employee else '',
                 'department': employee.department_id.name if employee else '',
