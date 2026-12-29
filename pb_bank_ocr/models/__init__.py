@@ -11,3 +11,4 @@ from . import pb_bank_self_service
 from . import pb_bank_import_hold
 from . import pb_bank_batch_notice
 from . import pb_bank_format_request
+from . import res_users

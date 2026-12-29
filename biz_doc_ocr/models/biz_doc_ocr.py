@@ -204,8 +204,14 @@ class BizDocOcrJob(models.Model):
     _RETENTION_PARAM = 'biz_doc_ocr.job_retention_days'
     _DEFAULT_RETENTION_DAYS = 30
 
+    @api.private
     def run(self):
         """Run each job inline: delegate to the consumer's OCR hook.
+
+        Server-side only, and no login writes a job row: the retry cron runs
+        jobs as superuser and keeps what was read on the row, so a row a
+        person could make up would read any record or file for them. The
+        consumer checks its own record, then creates the job under sudo.
 
         The consumer record (``res_model``/``res_id``) must implement
         ``_biz_doc_ocr_run(job)`` — it calls ``biz.doc.ocr.extract`` with its own
@@ -232,6 +238,7 @@ class BizDocOcrJob(models.Model):
                 job.write({'state': 'failed', 'error': str(e)})
         return True
 
+    @api.private
     @api.model
     def cron_retry(self):
         """Re-attempt pending jobs and failed jobs under the attempt cap, then

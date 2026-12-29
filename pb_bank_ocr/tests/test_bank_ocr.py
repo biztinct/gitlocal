@@ -70,8 +70,9 @@ class TestBankOcr(TransactionCase):
             'api_key': 'x', 'is_active': True, 'company_id': cls.company.id})
 
     # ------------------------------------------------------------ helpers
-    def _attachment(self):
-        return self.env['ir.attachment'].create({
+    def _attachment(self, user=None):
+        Att = self.env['ir.attachment']
+        return (Att.with_user(user) if user else Att).create({
             'name': 'letter.pdf', 'datas': _FAKE_PDF, 'mimetype': 'application/pdf'})
 
     def _request(self, **vals):
@@ -319,7 +320,7 @@ class TestBankOcr(TransactionCase):
         forged = self.env['pb.bank.change.request'].with_user(
             self.emp_user).create({
                 'employee_id': self.emp.id,
-                'attachment_id': self._attachment().id,
+                'attachment_id': self._attachment(self.emp_user).id,
                 'name_match_band': 'green', 'name_match_score': 100.0,
                 'duplicate_ack': True})
         self.assertFalse(forged.name_match_band)
@@ -356,7 +357,11 @@ class TestBankOcr(TransactionCase):
     def test_14_ocr_job_own_only(self):
         """Job results carry extracted PII — visible to their creator only."""
         Job = self.env['biz.doc.ocr.job']
-        job_hr = Job.with_user(self.hr_user).create({
+        # BANKOWN: a job row is made by the server for the person, never by them
+        with self.assertRaises(AccessError):
+            Job.with_user(self.hr_user).create({
+                'res_model': 'pb.bank.change.request', 'res_id': 1})
+        job_hr = Job.with_user(self.hr_user).sudo().create({
             'res_model': 'pb.bank.change.request', 'res_id': 1,
             'result': '{"fields": {"x_account_number": "SECRET"}}'})
         seen = Job.with_user(self.emp_user).search([('id', '=', job_hr.id)])

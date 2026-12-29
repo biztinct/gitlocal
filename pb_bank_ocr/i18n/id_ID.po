@@ -611,3 +611,9 @@ msgstr ""
 "Data bank ini dari negara mana: kode yang diminta dan panjang nomor rekening"
 " mengikutinya. Kosong pada perubahan lama, yang tetap memakai pemeriksaan "
 "lama."
+
+#. module: pb_bank_ocr
+#. odoo-python
+#: code:addons/pb_bank_ocr/models/res_users.py:0
+msgid "This change is not allowed from your own account. Nothing was saved."
+msgstr "Perubahan ini tidak dapat dilakukan dari akun Anda sendiri. Tidak ada yang disimpan."

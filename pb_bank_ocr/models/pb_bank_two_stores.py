@@ -173,6 +173,7 @@ def put_first(emp, account):
 class HrEmployeeBankStores(models.Model):
     _inherit = 'hr.employee'
 
+    @api.private
     @api.model
     def pb_bank_store_check(self, company_ids=None, limit=0):
         """READ-ONLY. Employees whose two bank stores disagree.

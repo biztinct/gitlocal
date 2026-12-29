@@ -230,6 +230,7 @@ class PbBankChangeRequestFormat(models.Model):
         return schema
 
     # ------------------------------------------------------------ My Payobook
+    @api.private
     def pb_portal_view(self):
         out = super().pb_portal_view()
         rec = self.sudo()
@@ -246,10 +247,11 @@ class PbBankChangeRequestFormat(models.Model):
         })
         return out
 
+    @api.private
     def pb_portal_set_format(self, fmt):
         """The employee changes which country their account is in, while the
-        change is a draft (their own request only — the caller checks)."""
-        self.ensure_one()
+        change is a draft (their own request only)."""
+        self._pb_check_own()
         rec = self.sudo()
         if rec.state != 'draft':
             return rec

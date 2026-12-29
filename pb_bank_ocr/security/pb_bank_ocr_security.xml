@@ -32,6 +32,16 @@
         <field name="perm_unlink" eval="False"/>
     </record>
 
+    <!-- BANKOWN: history follows the employee's company, like the requests.
+         The row's own company is not used: an approved change stamps the
+         approver's current company there. -->
+    <record id="bank_hist_rule_company" model="ir.rule">
+        <field name="name">Bank history: company</field>
+        <field name="model_id" ref="model_pb_employee_bank_history"/>
+        <field name="global" eval="True"/>
+        <field name="domain_force">['|', ('employee_id.company_id', '=', False), ('employee_id.company_id', 'in', company_ids)]</field>
+    </record>
+
     <!-- History: own rows visible to the employee; HR/finance see all -->
     <record id="bank_hist_rule_user_own" model="ir.rule">
         <field name="name">Bank history: own</field>
