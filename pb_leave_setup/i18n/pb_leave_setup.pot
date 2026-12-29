@@ -7315,3 +7315,267 @@ msgstr ""
 #: model_terms:ir.ui.view,arch_db:pb_leave_setup.portal_my_work_leave_earning
 msgid "December leave can change this estimate. HR confirms your balance in January."
 msgstr ""
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/xml/policy_home.xml:0
+msgid "Import or correct closing balances ·"
+msgstr ""
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/xml/policy_home.xml:0
+msgid "Enter unused annual days on 31 December. Include all leave taken that year. Use one row per person for an import or a correction."
+msgstr ""
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/xml/policy_home.xml:0
+msgid "Work email, employee code, joining date, country code, closing days"
+msgstr ""
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/xml/policy_home.xml:0
+msgid "Or choose a CSV file"
+msgstr ""
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/xml/policy_home.xml:0
+msgid "Preview balances"
+msgstr ""
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/xml/policy_home.xml:0
+msgid "Before January, this saves the closing figures. Schedule the people below. After opening, only the difference in carry changes the balance."
+msgstr ""
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/xml/policy_home.xml:0
+msgid "Closing days ·"
+msgstr ""
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/xml/policy_home.xml:0
+msgid "Carry ·"
+msgstr ""
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/xml/policy_home.xml:0
+msgid "Days lost ·"
+msgstr ""
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/xml/policy_home.xml:0
+msgid "Opening ·"
+msgstr ""
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/xml/policy_home.xml:0
+msgid "No change"
+msgstr ""
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/xml/policy_home.xml:0
+msgid "Change in carry ·"
+msgstr ""
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/xml/policy_home.xml:0
+msgid "Recent changes"
+msgstr ""
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/xml/policy_home.xml:0
+msgid "UTC ·"
+msgstr ""
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/xml/policy_home.xml:0
+msgid "Reason or approval reference"
+msgstr ""
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/xml/policy_home.xml:0
+msgid "Selected ·"
+msgstr ""
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/xml/policy_home.xml:0
+msgid "Approve selected balances"
+msgstr ""
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/policy_home.js:0
+msgid "Choose a CSV or text file up to 100 KB."
+msgstr ""
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/policy_home.js:0
+msgid "Could not read this file. Paste the rows instead."
+msgstr ""
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/policy_home.js:0
+msgid "Closing balances saved for %s people. Check the January schedule below."
+msgstr ""
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/policy_home.js:0
+msgid "Check the closing balances and try again."
+msgstr ""
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/xml/policy_studio.xml:0
+msgid "Round earned leave to two decimals at exit"
+msgstr ""
+
+#. module: pb_leave_setup
+#. odoo-python
+#: code:addons/pb_leave_setup/models/closing_review.py:0
+msgid "Check the email and employee code. Use one line per person."
+msgstr ""
+
+#. module: pb_leave_setup
+#. odoo-python
+#: code:addons/pb_leave_setup/models/closing_review.py:0
+msgid "The email and code must match the same active employee."
+msgstr ""
+
+#. module: pb_leave_setup
+#. odoo-python
+#: code:addons/pb_leave_setup/models/closing_review.py:0
+msgid "Check the joining date. Use YYYY-MM-DD."
+msgstr ""
+
+#. module: pb_leave_setup
+#. odoo-python
+#: code:addons/pb_leave_setup/models/closing_review.py:0
+msgid "This person left before January. Check their final pay."
+msgstr ""
+
+#. module: pb_leave_setup
+#. odoo-python
+#: code:addons/pb_leave_setup/models/closing_review.py:0
+msgid "Confirm the work country, employment eligibility and assigned policy."
+msgstr ""
+
+#. module: pb_leave_setup
+#. odoo-python
+#: code:addons/pb_leave_setup/models/closing_review.py:0
+msgid "Check the annual leave type and your access."
+msgstr ""
+
+#. module: pb_leave_setup
+#. odoo-python
+#: code:addons/pb_leave_setup/models/closing_review.py:0
+msgid "Check the closing days against the yearly allowance and carry limit."
+msgstr ""
+
+#. module: pb_leave_setup
+#. odoo-python
+#: code:addons/pb_leave_setup/models/closing_review.py:0
+msgid "Check the January schedule against the joining date and policy."
+msgstr ""
+
+#. module: pb_leave_setup
+#. odoo-python
+#: code:addons/pb_leave_setup/models/closing_review.py:0
+msgid "Resolve open or cross-year requests first."
+msgstr ""
+
+#. module: pb_leave_setup
+#. odoo-python
+#: code:addons/pb_leave_setup/models/closing_review.py:0
+msgid "Final pay has already been recorded. Review it with payroll."
+msgstr ""
+
+#. module: pb_leave_setup
+#. odoo-python
+#: code:addons/pb_leave_setup/models/closing_review.py:0
+msgid "Review existing grants and adjustments before correcting the carry."
+msgstr ""
+
+#. module: pb_leave_setup
+#. odoo-python
+#: code:addons/pb_leave_setup/models/closing_review.py:0
+msgid "The carry has expired. Review the balance with payroll."
+msgstr ""
+
+#. module: pb_leave_setup
+#. odoo-python
+#: code:addons/pb_leave_setup/models/closing_review.py:0
+msgid "This employee already has leave grants. Reconcile them before importing."
+msgstr ""
+
+#. module: pb_leave_setup
+#. odoo-python
+#: code:addons/pb_leave_setup/models/closing_review.py:0
+msgid "No January opening was scheduled. Use a reviewed opening balance."
+msgstr ""
+
+#. module: pb_leave_setup
+#. odoo-python
+#: code:addons/pb_leave_setup/models/closing_review.py:0
+msgid "Paste the closing balances or choose a small CSV file."
+msgstr ""
+
+#. module: pb_leave_setup
+#. odoo-python
+#: code:addons/pb_leave_setup/models/closing_review.py:0
+msgid "Check the format of the closing balances."
+msgstr ""
+
+#. module: pb_leave_setup
+#. odoo-python
+#: code:addons/pb_leave_setup/models/closing_review.py:0
+msgid "Review between 1 and 300 people at a time."
+msgstr ""
+
+#. module: pb_leave_setup
+#. odoo-python
+#: code:addons/pb_leave_setup/models/closing_review.py:0
+msgid "Use five columns in the order shown."
+msgstr ""
+
+#. module: pb_leave_setup
+#. odoo-python
+#: code:addons/pb_leave_setup/models/closing_review.py:0
+msgid "Select the people and enter a reason or approval reference."
+msgstr ""
+
+#. module: pb_leave_setup
+#. odoo-python
+#: code:addons/pb_leave_setup/models/closing_review.py:0
+msgid "The balances changed. Preview them again."
+msgstr ""
+
+#. module: pb_leave_setup
+#. odoo-python
+#: code:addons/pb_leave_setup/models/year_opening.py:0
+msgid "Review the imported closing balance"
+msgstr ""
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/policy_home.js:0
+msgid "Closing balance saved. Check the January schedule below."
+msgstr ""

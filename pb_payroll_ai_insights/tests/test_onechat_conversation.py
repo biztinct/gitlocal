@@ -124,10 +124,11 @@ class TestOneChatConversation(TransactionCase):
             with self.assertRaises(UserError, msg=str(args)):
                 Conv.rpc_note_turn(session.id, *args)
         self.assertFalse(self._rows(session))
-        # A PayAI manager may READ Anna's conversation, and still may not
-        # write a marker into it (it would change her "last thing I showed you").
-        self.assertTrue(self.env['payroll.ai.conversation'].with_user(self.boss)
-                        .search([('id', '=', session.id)]))
+        # PAYAIPRIVACY — a PayAI manager does not read Anna's conversation any
+        # more, and may not write a marker into it either (it would change her
+        # "last thing I showed you").
+        self.assertFalse(self.env['payroll.ai.conversation'].with_user(self.boss)
+                         .search([('id', '=', session.id)]))
         with self.assertRaises(AccessError):
             self._conv(self.boss).rpc_note_turn(session.id, 'guide', 'approve')
         self.assertFalse(self._rows(session))

@@ -2340,3 +2340,94 @@ msgstr "Huỷ"
 #: code:addons/pb_payroll_ai_insights/static/src/components/provider_settings/provider_settings.xml:0
 msgid "Saving…"
 msgstr "Đang lưu…"
+
+#. module: pb_payroll_ai_insights
+#. odoo-python
+#: code:addons/pb_payroll_ai_insights/models/payroll_ai_conversation.py:0
+msgid "A conversation cannot be given to somebody else."
+msgstr "Không thể chuyển một cuộc trò chuyện cho người khác."
+
+#. module: pb_payroll_ai_insights
+#. odoo-python
+#: code:addons/pb_payroll_ai_insights/models/payroll_ai_conversation.py:0
+msgid "A conversation is started by the person it belongs to."
+msgstr "Cuộc trò chuyện chỉ do chính người sở hữu nó bắt đầu."
+
+#. module: pb_payroll_ai_insights
+#. odoo-python
+#: code:addons/pb_payroll_ai_insights/models/payroll_ai_conversation.py:0
+msgid "A message cannot be moved to another conversation."
+msgstr "Không thể chuyển một tin nhắn sang cuộc trò chuyện khác."
+
+#. module: pb_payroll_ai_insights
+#. odoo-python
+#: code:addons/pb_payroll_ai_insights/models/payroll_ai_dashboard.py:0
+msgid "A dashboard cannot be given to somebody else."
+msgstr "Không thể chuyển một bảng tổng quan cho người khác."
+
+#. module: pb_payroll_ai_insights
+#. odoo-python
+#: code:addons/pb_payroll_ai_insights/models/payroll_ai_dashboard.py:0
+msgid "A dashboard is made by the person it belongs to."
+msgstr "Bảng tổng quan chỉ do chính người sở hữu nó tạo."
+
+#. module: pb_payroll_ai_insights
+#. odoo-python
+#: code:addons/pb_payroll_ai_insights/models/payroll_ai_dashboard.py:0
+msgid "A pinned chart cannot be moved to another dashboard."
+msgstr "Không thể chuyển biểu đồ đã ghim sang bảng tổng quan khác."
+
+#. module: pb_payroll_ai_insights
+#. odoo-python
+#: code:addons/pb_payroll_ai_insights/models/payroll_ai_dashboard.py:0
+msgid "That dashboard belongs to somebody else."
+msgstr "Bảng tổng quan này là của người khác."
+
+#. module: pb_payroll_ai_insights
+#. odoo-python
+#: code:addons/pb_payroll_ai_insights/models/payroll_ai_config.py:0
+msgid "An AI connection cannot be moved to another company."
+msgstr "Không thể chuyển một kết nối AI sang công ty khác."
+
+#. module: pb_payroll_ai_insights
+#. odoo-python
+#: code:addons/pb_payroll_ai_insights/models/payroll_ai_engine.py:0
+msgid "PayAI is not switched on for you."
+msgstr "PayAI chưa được bật cho bạn."
+
+#. module: pb_payroll_ai_insights
+#. odoo-python
+#: code:addons/pb_payroll_ai_insights/models/payroll_ai_pulse.py:0
+#: code:addons/pb_payroll_ai_insights/models/payroll_ai_report.py:0
+msgid "Payroll alerts are for the payroll team."
+msgstr "Cảnh báo lương chỉ dành cho nhóm phụ trách lương."
+
+#. module: pb_payroll_ai_insights
+#. odoo-python
+#: code:addons/pb_payroll_ai_insights/models/payroll_ai_consent.py:0
+msgid "This answer belongs to somebody else."
+msgstr "Câu trả lời này là của người khác."
+
+#. module: pb_payroll_ai_insights
+#. odoo-javascript
+#: code:addons/pb_payroll_ai_insights/static/src/components/provider_settings/provider_settings.xml:0
+msgid "This connection belongs to another company. Only an administrator working in that company can change it."
+msgstr "Kết nối này thuộc về công ty khác. Chỉ quản trị viên đang làm việc trong công ty đó mới thay đổi được."
+
+#. module: pb_payroll_ai_insights
+#. odoo-javascript
+#: code:addons/pb_payroll_ai_insights/static/src/components/provider_settings/provider_settings.xml:0
+msgid "This company may be using a connection shared by another company. To pause it, ask that company's administrator."
+msgstr "Công ty này có thể đang dùng kết nối do công ty khác chia sẻ. Để tạm dừng, hãy nhờ quản trị viên của công ty đó."
+
+#. module: pb_payroll_ai_insights
+#. odoo-python
+#: code:addons/pb_payroll_ai_insights/models/payroll_ai_report.py:0
+msgid "The written analysis could not be made this time. The figures in this section are complete."
+msgstr "Lần này chưa viết được phần phân tích. Các số liệu trong mục này vẫn đầy đủ."
+
+#. module: pb_payroll_ai_insights
+#. odoo-python
+#: code:addons/pb_payroll_ai_insights/models/payroll_ai_report.py:0
+msgid "The written summary could not be made this time. The figures in this report are complete."
+msgstr "Lần này chưa viết được phần tóm tắt. Các số liệu trong báo cáo này vẫn đầy đủ."

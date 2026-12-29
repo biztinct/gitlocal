@@ -5895,3 +5895,33 @@ msgstr "Pengajuan melebihi jatah tahun depan. Kurangi hari atau minta HR memerik
 #: code:addons/pb_timeoff/models/advance_booking.py:0
 msgid "Send separate annual leave requests for December and January."
 msgstr "Ajukan cuti tahunan bulan Desember dan Januari secara terpisah."
+
+#. module: pb_timeoff
+#. odoo-python
+#: code:addons/pb_timeoff/models/year_close.py:0
+msgid "This person left before January. Check their final pay."
+msgstr "Orang ini keluar sebelum Januari. Periksa gaji terakhirnya."
+
+#. module: pb_timeoff
+#. odoo-python
+#: code:addons/pb_timeoff/models/year_close.py:0
+msgid "The carry has expired. Review the balance with payroll."
+msgstr "Cuti yang dibawa telah kedaluwarsa. Periksa saldo dengan tim penggajian."
+
+#. module: pb_timeoff
+#. odoo-python
+#: code:addons/pb_timeoff/models/year_close.py:0
+msgid "Check the joining date and policy against the closing review."
+msgstr "Periksa tanggal masuk dan kebijakan dengan tinjauan saldo akhir."
+
+#. module: pb_timeoff
+#. odoo-python
+#: code:addons/pb_timeoff/models/year_close.py:0
+msgid "Check approval of the replacement carry."
+msgstr "Periksa persetujuan penggantian cuti yang dibawa."
+
+#. module: pb_timeoff
+#. odoo-python
+#: code:addons/pb_timeoff/models/rize_policy.py:0
+msgid "Reconcile the imported closing balance with the existing grants first."
+msgstr "Cocokkan saldo akhir yang diimpor dengan jatah yang ada terlebih dahulu."

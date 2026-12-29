@@ -34,11 +34,12 @@
                                     t-on-click="() => this.edit(row)">
                                 <t t-if="row.ready">Edit settings</t><t t-else="">Set up</t>
                             </button>
-                            <button t-if="row.enabled or row.ready" t-att-disabled="state.busy !== null or state.edit" t-on-click="() => this.update(row, false)">
+                            <button t-if="row.manageable and (row.enabled or row.ready)" t-att-disabled="state.busy !== null or state.edit" t-on-click="() => this.update(row, false)">
                                 <t t-if="row.enabled">Disable</t><t t-else="">Enable</t>
                             </button>
-                            <button t-if="row.enabled and row.ready" t-att-disabled="state.busy !== null or state.edit" t-on-click="() => this.update(row, true)">Test connection</button>
+                            <button t-if="row.manageable and row.enabled and row.ready" t-att-disabled="state.busy !== null or state.edit" t-on-click="() => this.update(row, true)">Test connection</button>
                         </div>
+                        <p t-if="!row.manageable">This connection belongs to another company. Only an administrator working in that company can change it.</p>
                         <div role="status" aria-live="polite"><span t-if="state.busy === row.id">Working…</span><span t-else="" t-esc="state.feedback[row.id]"/></div>
                     </t>
                 </section>
@@ -52,7 +53,8 @@
                     <button t-foreach="state.available" t-as="provider" t-key="provider" t-att-disabled="state.busy !== null"
                             t-on-click="() => this.add(provider)">Add <t t-esc="providerName(provider)"/></button>
                 </div>
-                <p class="payai-provider-help">Chat can also use a document provider. To pause external AI, disable all external connections in both sections.</p>
+                <p t-if="state.rows.every((row) => row.manageable !== false)" class="payai-provider-help">Chat can also use a document provider. To pause external AI, disable all external connections in both sections.</p>
+                <p t-else="" class="payai-provider-help">This company may be using a connection shared by another company. To pause it, ask that company's administrator.</p>
             </t>
         </div>
     </t>

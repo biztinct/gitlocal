@@ -20,3 +20,5 @@ from . import test_onechat_voice
 from . import test_learnrev_doors
 # CHARTFIX — a request for a chart is answered, never read as a screen to open.
 from . import test_chartfix
+# PAYAIPRIVACY — the request log: own rows, and the Audit console by company.
+from . import test_payaiprivacy

@@ -47,6 +47,8 @@ export class PbLeavePolicies extends Component {
     async review(year, saved = 0) {
         const s = this.state;
         if (s.busy) return;
+        this.clearClose();
+        s.closeText = "";
         Object.assign(s, {opening:true, busy:true, review:null, planSaved:false, problems:false, error:false, saved, chosen:[], enable:false, ref:"", query:"", country:""});
         try {
             s.review = await this.orm.silent.call(MODEL, "january_review", year ? [year] : []);
@@ -54,6 +56,56 @@ export class PbLeavePolicies extends Component {
         } catch { s.error = _t("Could not load the opening. Check your access and try again."); }
         finally { s.busy = false; }
     }
+    clearClose() {
+        Object.assign(this.state, {closingRows: [], chosenLines: [], closeMessage: "", reason: "", closeError: ""});
+    }
+    async readClosingFile(ev) {
+        const file = ev.target.files[0];
+        if (!file) return;
+        this.clearClose();
+        this.state.closeText = "";
+        ev.target.value = "";
+        if (file.size > 100000 || !/\.(csv|tsv|txt)$/i.test(file.name)) {
+            this.state.closeError = _t("Choose a CSV or text file up to 100 KB.");
+            return;
+        }
+        this.state.busy = true;
+        try { this.state.closeText = await file.text(); }
+        catch { this.state.closeError = _t("Could not read this file. Paste the rows instead."); }
+        finally { this.state.busy = false; }
+    }
+    get selectedClosing() {
+        return this.state.closingRows.filter(r => r.changed && this.state.chosenLines.includes(r.line));
+    }
+    async checkClosing(save) {
+        const s = this.state;
+        if (s.busy || !s.closeText.trim()) return;
+        const year = s.review.year;
+        const args = [year, s.closeText];
+        if (save) {
+            if (!s.reason.trim() || !this.selectedClosing.length) return;
+            args.push(this.selectedClosing, s.reason);
+        } else this.clearClose();
+        s.closeError = "";
+        s.busy = true;
+        try {
+            const result = await this.orm.silent.call(MODEL, save ? "approve_closing" : "preview_closing", args);
+            if (save) {
+                s.busy = false;
+                await this.review(year);
+                s.closeMessage = result === 1
+                    ? _t("Closing balance saved. Check the January schedule below.")
+                    : _t("Closing balances saved for %s people. Check the January schedule below.", result);
+            } else s.closingRows = result;
+        } catch (error) {
+            s.closeError = error.data?.message || _t("Check the closing balances and try again.");
+        } finally { s.busy = false; }
+    }
+    toggleClosing(line) {
+        const s = this.state;
+        s.chosenLines = s.chosenLines.includes(line) ? s.chosenLines.filter(x => x !== line) : [...s.chosenLines, line];
+    }
+    daysText(days) { return String(Number(days.toFixed(4))); }
     async savePlanning() {
         const s = this.state;
         if (s.busy) return;

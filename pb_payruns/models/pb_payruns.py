@@ -663,8 +663,18 @@ class PbPayruns(models.AbstractModel):
         # The gate. Everything after it reads what this person may already
         # read on the board and on the run's own form.
         run.check_access('read')
+        # PAYAIPRIVACY — a run of a company this person does not work in stays
+        # closed. It used to be refused only by accident (reading the run's
+        # scheme as the person raised); `_run_companies` reads it as the
+        # server now, so the refusal is said here, on purpose. Judged on the
+        # companies the person HAS, not only the ones ticked: an approver who
+        # opens a run from a link with that company unticked is a real reader.
+        owner = self._run_companies(run)
+        if (not self.env.su and owner.get(run.id)
+                and owner[run.id] not in self.env.user.company_ids.ids):
+            raise AccessError(_("This pay run belongs to a company you do not work in."))
 
-        built = self._board_cards(run)
+        built = self._board_cards(run, owner=owner)
         card = built['batches'][0]
         may_write = built['may_write']
         state = card['state']
@@ -2700,7 +2710,11 @@ class PbPayruns(models.AbstractModel):
         Run = self.env['hr.payslip.run']
         if 'pb_formula_config_id' in Run._fields:
             for run in runs:
-                config = run.pb_formula_config_id
+                # PAYAIPRIVACY — read as the server: only the company id is
+                # used. Read as the person, a run whose scheme belongs to a
+                # company they have not ticked RAISED here, and a caller that
+                # caught the error then showed every run (PayAI did).
+                config = run.sudo().pb_formula_config_id
                 if config and config.company_id:
                     out[run.id] = config.company_id.id
         self.env.cr.execute(

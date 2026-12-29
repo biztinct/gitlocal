@@ -61,6 +61,11 @@ class HrFormulaConfig(models.Model):
         return Employee.browse(employee_id).exists() if employee_id \
             else Employee.browse()
 
+    # PAYAIPRIVACY — these three read as the superuser on purpose (a person's
+    # pay scheme decides which components they have, whoever is looking), so
+    # they are for server code only: as public methods any signed-in person
+    # could name any employee id from a browser and be told what pays them.
+    @api.private
     @api.model
     def schemes_for_employee(self, employee):
         """The scheme(s) that pay this person — regular first, then advance.
@@ -134,6 +139,7 @@ class HrFormulaConfig(models.Model):
             return []
 
     # ----------------------------------------------------------- the codes
+    @api.private
     def component_rule_codes(self):
         """The component codes these schemes own. Called ON a recordset.
 
@@ -178,6 +184,7 @@ class HrFormulaConfig(models.Model):
                     codes.add(template.code.strip())
         return {code for code in codes if code}
 
+    @api.private
     @api.model
     def component_scope_for_employee(self, employee):
         """`{'known', 'schemes', 'codes'}` — the one answer, for one person."""

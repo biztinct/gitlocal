@@ -138,6 +138,8 @@ class PolicyYearOpening(models.Model):
                 continue
             try:
                 with self.env.cr.savepoint():
+                    if job._left_before_opening():
+                        raise UserError(_('This person left before January. Check their final pay.'))
                     if not job.employee_id.active or not job.leave_type_id.active:
                         raise UserError(_('Check the employee and leave type. One has been archived.'))
                     job._check_scope()

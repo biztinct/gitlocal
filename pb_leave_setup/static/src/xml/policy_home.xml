@@ -15,6 +15,53 @@
         <t t-if="state.review">
           <t t-set="d" t-value="state.review"/>
           <fieldset class="pblp-form pbgs-stack" t-att-disabled="state.busy">
+            <p t-if="state.closeMessage" class="pbgs-card pbgs-pad" role="status" t-esc="state.closeMessage"/>
+            <details class="pbgs-card pbgs-pad pblp-close">
+              <summary>Import or correct closing balances · <t t-esc="d.year - 1"/></summary>
+              <div class="pbgs-stack">
+                <p>Enter unused annual days on 31 December. Include all leave taken that year. Use one row per person for an import or a correction.</p>
+                <label>Work email, employee code, joining date, country code, closing days
+                  <textarea rows="3" t-model="state.closeText" t-on-input="clearClose"
+                    placeholder="person@example.com,EMP01,2024-05-01,IN,12.5"/>
+                </label>
+                <div class="pbgs-between">
+                  <label>Or choose a CSV file<input type="file" accept=".csv,.tsv,.txt" t-on-change="readClosingFile"/></label>
+                  <button type="button" class="pbgs-btn pbgs-btn--out" t-on-click="() => this.checkClosing(false)" t-att-disabled="!state.closeText.trim()">Preview balances</button>
+                </div>
+                <p class="pbgs-sub">Before January, this saves the closing figures. Schedule the people below. After opening, only the difference in carry changes the balance.</p>
+                <p t-if="state.closeError" role="alert" t-esc="state.closeError"/>
+                <t t-if="state.closingRows.length">
+                  <div class="pblp-preview">
+                    <div t-foreach="state.closingRows" t-as="r" t-key="r.line" class="pblp-person">
+                      <input type="checkbox" t-if="r.changed" t-att-aria-label="r.name" t-att-checked="state.chosenLines.includes(r.line)" t-on-change="() => this.toggleClosing(r.line)"/>
+                      <span t-else=""/>
+                      <span><b t-esc="r.name || r.email"/><small t-if="r.name" t-esc="r.email"/></span>
+                      <span t-if="r.issue" t-esc="r.issue"/>
+                      <t t-else="">
+                        <span>Closing days · <t t-esc="daysText(r.closing)"/>
+                          <small>Carry · <t t-esc="daysText(r.prior)"/> → <t t-esc="daysText(r.carry)"/></small>
+                          <small>Days lost · <t t-esc="daysText(r.lapse)"/></small>
+                        </span>
+                        <span><b>Opening · <t t-esc="daysText(r.opening)"/></b>
+                          <small t-if="!r.changed">No change</small>
+                          <small t-else="">Change in carry · <t t-esc="daysText(r.change)"/></small>
+                        </span>
+                        <details t-if="r.history.length"><summary>Recent changes</summary>
+                          <p t-foreach="r.history" t-as="h" t-key="h_index"><b t-esc="h.reviewer"/> · <t t-esc="h.date"/> UTC · <t t-esc="h.reason"/>
+                            <small>Closing days · <t t-esc="daysText(h.closing)"/> · <t t-esc="daysText(h.before)"/> → <t t-esc="daysText(h.after)"/></small>
+                          </p>
+                        </details>
+                      </t>
+                    </div>
+                  </div>
+                  <label>Reason or approval reference<input type="text" maxlength="300" t-model="state.reason"/></label>
+                  <div class="pbgs-between">
+                    <b>Selected · <t t-esc="selectedClosing.length"/></b>
+                    <button type="button" class="pbgs-btn pbgs-btn--pri" t-att-disabled="!selectedClosing.length || !state.reason.trim()" t-on-click="() => this.checkClosing(true)">Approve selected balances</button>
+                  </div>
+                </t>
+              </div>
+            </details>
             <div t-if="d.year > d.current and state.plan" class="pbgs-card pbgs-pad pbgs-stack">
               <label><input type="checkbox" t-model="state.plan.enabled" t-on-change="() => state.planSaved = false"/> Allow advance annual leave requests for <t t-esc="d.year"/></label>
               <p class="pbgs-sub">Only people scheduled for January can book ahead. Each request reserves days from next year. People cannot borrow more than their estimate.</p>

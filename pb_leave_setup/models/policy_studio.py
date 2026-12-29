@@ -17,7 +17,7 @@ POLICY_FIELDS = (
     'name', 'company_id', 'country_id', 'effective_from', 'effective_to',
     'source_reference', 'source_effective_date', 'full_time_only', 'annual_days',
     'joiner_proration', 'month_cutoff', 'carry_basis', 'carry_cap', 'opening_cap',
-    'exit_proration', 'exit_divisor', 'exit_cashout_cap', 'overtime_policy_enabled',
+    'exit_proration', 'round_exit_days', 'exit_divisor', 'exit_cashout_cap', 'overtime_policy_enabled',
     'overtime_monthly_limit', 'overtime_annual_limit', 'overtime_extended_limit_authority',
     'workflow_mode', 'workflow_authority_ref', 'notice_from_days', 'interpretation_notes',
 )
@@ -358,7 +358,7 @@ class LeavePolicyStudio(models.AbstractModel):
             if not isinstance(vals, dict) or not isinstance(inputs, dict) or not isinstance(kinds, list):
                 raise ValueError
             keys = ('annual_days', 'joiner_proration', 'month_cutoff', 'carry_basis', 'carry_cap',
-                    'opening_cap', 'exit_proration', 'exit_divisor', 'exit_cashout_cap',
+                    'opening_cap', 'exit_proration', 'round_exit_days', 'exit_divisor', 'exit_cashout_cap',
                     'overtime_policy_enabled', 'overtime_monthly_limit')
             values = {k: vals[k] for k in keys if k in vals}
             for key in ('annual_days', 'carry_cap', 'opening_cap', 'exit_divisor', 'exit_cashout_cap', 'overtime_monthly_limit'):
@@ -416,7 +416,7 @@ class LeavePolicyStudio(models.AbstractModel):
             result = {'months': months, 'strip': strip, 'earned': None, 'unused': None,
                       'cash': None, 'amount': None, 'payback_days': None, 'day_pay': salary / policy.exit_divisor}
             if months is not None:
-                earned = months / 12 * policy.annual_days
+                earned = policy._exit_days(months)
                 unused = max(0, earned + carried - taken)
                 cash = min(policy.exit_cashout_cap, unused)
                 result.update(earned=earned, unused=unused, cash=cash, amount=result['day_pay'] * cash,

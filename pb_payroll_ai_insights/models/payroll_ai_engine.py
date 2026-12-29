@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 
 from odoo import models, fields, api, _
-from odoo.exceptions import UserError
+from odoo.exceptions import AccessError, UserError
 import json
 import logging
 
@@ -385,6 +385,17 @@ class PayrollAIEngine(models.Model):
         return config.get_provider()
 
     @api.model
+    def _check_payai_role(self):
+        """PayAI is a role (PAYAIPRIVACY). Every door a browser can call —
+        a question, a command, a go-ahead on a plan, a voice recording — asks
+        this first, so a person the role was never given cannot use the
+        assistant, or the company's AI account, by calling the server
+        directly."""
+        if not self.env.su and not self.env.user.has_group(
+                'pb_payroll_ai_insights.group_payai_user'):
+            raise AccessError(_('PayAI is not switched on for you.'))
+
+    @api.model
     def process_message(self, message, conversation_history=None, context=None):
         """
         Main entry point for processing a user message.
@@ -405,6 +416,10 @@ class PayrollAIEngine(models.Model):
         """
         context = context or {}
         conversation_history = conversation_history or []
+        # PAYAIPRIVACY — PayAI is a role. The screens already hide it from a
+        # person who does not hold the role; this is the same answer for a
+        # browser that calls the assistant directly.
+        self._check_payai_role()
         # THE CONVERSATION'S OWN PLACEHOLDER TABLE (LEARNOS Phase 6).
         #
         # Loaded once per question and handed to whichever path runs, so that
@@ -494,7 +509,16 @@ class PayrollAIEngine(models.Model):
         conv_id = (context or {}).get('conversation_id')
         if not conv_id:
             return self.env['payroll.ai.conversation'].browse()
-        return self.env['payroll.ai.conversation'].browse(int(conv_id)).exists()
+        try:
+            conversation = self.env['payroll.ai.conversation'].browse(int(conv_id)).exists()
+        except (TypeError, ValueError):
+            return self.env['payroll.ai.conversation'].browse()
+        # PAYAIPRIVACY — the id comes from the browser. Somebody else's
+        # conversation is "no conversation": its table of real names is never
+        # loaded for, or extended by, another person's question.
+        if conversation and not conversation._is_owner():
+            return self.env['payroll.ai.conversation'].browse()
+        return conversation
 
     @api.model
     def _conversation_mapping(self, context):
@@ -694,6 +718,7 @@ class PayrollAIEngine(models.Model):
         messages.append({"role": "user", "content": data_prompt})
 
         # Step 3: Generate response with chart
+        raw_response = None
         try:
             raw_response = provider.generate_chat(messages, max_tokens=2500, temperature=0.5)
             result = provider._parse_json_response(raw_response)
@@ -716,8 +741,13 @@ class PayrollAIEngine(models.Model):
             _logger.warning("Failed to parse chart response: %s", e)
             # Fallback: return raw text response. It is the model's own words
             # with nothing parsed out of them, so it carries placeholders too.
-            fallback = (restore_names(raw_response, mapping)
-                        if 'raw_response' in dir() else str(e))
+            # PAYAIPRIVACY — when the provider itself failed there are no
+            # words of the model to show, only the provider's own error text
+            # (model, account, quota, address). That is logged by the caller
+            # and never shown or saved in the chat.
+            if raw_response is None:
+                raise
+            fallback = restore_names(raw_response, mapping)
             return {
                 'response': self._with_access_note(fallback, access_note),
                 'chart': None,

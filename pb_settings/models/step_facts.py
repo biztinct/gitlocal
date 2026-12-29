@@ -334,7 +334,12 @@ class PbSettingsStepFacts(models.AbstractModel):
 
     def _fact_payai_providers(self):
         Config = self.env['payroll.ai.config']
-        config = Config.search([('is_active', '=', True), ('purpose', '=', 'insights')], limit=1)
+        # The connection PayAI really answers with for this company (it may
+        # be shared from another company, which the reader's own search no
+        # longer returns). Only its provider name is shown, and only to a
+        # person who may read AI connections at all.
+        Config.check_access('read')
+        config = Config.get_active_config()
         return [self._row(self.env._('In use'), self._label(config, 'provider_type') if config else False)]
 
     def _fact_group(self):

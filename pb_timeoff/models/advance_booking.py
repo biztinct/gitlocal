@@ -57,7 +57,7 @@ class AnnualOpening(models.Model):
                 or (kind.pb_policy_country_id and kind.pb_policy_country_id != policy.country_id)
                 or employee._pb_policy_for_date(start) != policy
                 or (policy.full_time_only and not employee.pb_policy_full_time_confirmed)
-                or self.employment_start > start):
+                or self.employment_start > start or self._left_before_opening()):
             return None
         grants = self.env['hr.leave.allocation'].sudo().search([
             ('employee_id', '=', employee.id), ('holiday_status_id', '=', kind.id),
@@ -67,11 +67,16 @@ class AnnualOpening(models.Model):
         if any(g.state != 'validate' or g.date_to != prior or not g.pb_policy_posting_id
                or g.allocation_type != 'regular' for g in grants):
             return None
-        if (self.employment_start < start and not grants
+        reviewed = policy._reviewed_close(employee, kind, self.year)
+        if reviewed and (grants or reviewed.joined != self.employment_start or reviewed.edition_id != policy):
+            return None
+        if (self.employment_start < start and not grants and not reviewed
                 and not policy._has_reviewed_zero_close(employee, kind, prior)):
             return None
         carry = 0
         shown = str(today) >= settings['show_from']
+        if shown and reviewed:
+            carry = min(policy._carry_limit(self.year - self.employment_start.year), reviewed.closing)
         if shown and grants:
             # Include approved time and reserve pending December requests.
             by_grant = policy._closing_usage(employee, kind, prior)
