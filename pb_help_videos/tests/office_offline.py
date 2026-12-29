@@ -1,0 +1,257 @@
+"""Run directly with python3. No database, framework or third-party packages."""
+import importlib.util
+import sys
+import xml.etree.ElementTree as ET
+import unittest
+from contextlib import nullcontext
+from pathlib import Path
+from tempfile import TemporaryDirectory
+from types import SimpleNamespace as Obj
+from unittest.mock import patch
+
+MODULE = Path(__file__).resolve().parents[1]
+RUN = 'office.run-a-pay-run'
+HIRE = 'office.add-an-employee'
+LEAVE = 'office.approve-leave'
+CLOSE = 'office.close-the-time'
+EMP = 'leave.ask-for-days-off'
+
+
+def load(name):
+    spec = importlib.util.spec_from_file_location('offline.' + name, MODULE / (name + '.py'))
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+request = Obj(not_found=lambda: 404, httprequest=Obj(environ={}))
+http = Obj(request=request, route=lambda *a, **kw: lambda f: f)
+with patch.dict(sys.modules, {
+    'odoo': Obj(api=Obj(model=lambda f: f), models=Obj(AbstractModel=object), http=http),
+    'odoo.http': http, 'odoo.tools': Obj(config={}), 'odoo.exceptions': Obj(AccessError=PermissionError),
+    'odoo.addons.pb_me_portal.models.pb_me_home': Obj(portal_path=lambda path: path),
+    'odoo.addons.pb_me_portal.controllers.portal': Obj(PbMePortal=object),
+}):
+    v = load('videos')
+    sys.modules['offline.videos'] = v
+    controllers = load('controllers')
+    routes = controllers.HelpVideos()
+
+
+class Env(dict):
+    lang = 'en_US'
+    uid = 42
+    internal = True
+    portal_only = False
+    allowed = True
+    cr = Obj(savepoint=lambda flush: nullcontext())
+
+    def __init__(self):
+        super().__init__()
+        self.groups = set()
+        self.user = Obj(id=self.uid, _is_internal=lambda: self.internal, _pb_portal_only=lambda: self.portal_only,
+                        has_group=self.groups.__contains__)
+        self.visibility = {'items': {1: 'on'}, 'sections': {2: 'on'}}
+        self['pb.sidebar.item'] = Obj(visibility_for=lambda user: self.visibility)
+        self['pb.payruns'] = Obj()
+        self['hr.payslip.run'] = Obj(has_access=lambda mode: mode == 'read' and self.allowed)
+        self['pb.new.hire'] = Obj(_gate=self.check)
+        self['pb.timeoff'] = self['pb.close'] = Obj(_require_officer=self.check)
+        self['pb.wf.lock'] = Obj(_pb_can_manage=lambda: self.allowed)
+
+    def check(self):
+        if not self.allowed:
+            raise PermissionError
+
+    def ref(self, name, raise_if_not_found=False):
+        return Obj(id=1, sudo=lambda: Obj(section_id=Obj(id=2)))
+
+
+class EmployeeHelp(unittest.TestCase):
+    def setUp(self):
+        temp = TemporaryDirectory()
+        self.addCleanup(temp.cleanup)
+        self.root = Path(temp.name)
+        self.model = v.HelpVideos()
+        self.env = self.model.env = Env()
+        self.env._ = lambda message: message
+        self.env.cr = Obj(savepoint=lambda flush: nullcontext(), dbname='test')
+        self.env['pb.help.videos'] = self.model
+        self.http = Obj(path='/my/wall', environ={})
+        self.enterContext(patch.object(v, 'request', Obj(httprequest=self.http)))
+        self.employee = self.enterContext(patch.object(v, 'is_employee', return_value=True))
+        self.enterContext(patch.object(v, 'media_root', return_value=self.root))
+        self.pages = self.enterContext(patch.object(v, '_registered_pages', return_value={
+            '/my/wall', '/my/home', '/my/more', '/my/payslips', '/my/security',
+        }))
+
+    def record(self, *keys):
+        for key in keys:
+            (self.root / key).mkdir()
+            (self.root / key / 'en.en.mp4').write_bytes(b'example')
+
+    def test_one_lookup_and_correct_first_guide(self):
+        first = 'start.sign-in-and-home'
+        self.record(first, 'start.put-on-your-phone', 'pay.open-your-payslip', EMP, RUN)
+        for path in ('/my', '/my/wall', '/my/home', '/my/more'):
+            self.http.path = path
+            data = self.model._employee_help()
+            self.assertIs(data, self.model._employee_help())
+            self.assertEqual(data['page'][0]['key'], first)
+            self.assertEqual(list(data['groups']), ['Start here', 'Pay'])
+            self.assertEqual(len(data['groups']['Start here']), 2)
+        self.assertEqual(self.employee.call_count, 4)
+        self.assertEqual(self.pages.call_count, 4)
+        self.assertEqual(v.catalogue()[first]['order'], 1)
+        self.assertIn('/my', v.catalogue()[first]['pages'])
+        self.assertIn('/my/wall', v.catalogue()[first]['pages'])
+
+    def test_nonmatching_page_and_full_library(self):
+        self.record('pay.open-your-payslip')
+        for path in ('/my/security', '/my/help-videos'):
+            self.http.path = path
+            result = self.model._employee_help()
+            self.assertFalse(result['page'])
+            self.assertEqual(result['groups']['Pay'][0]['key'], 'pay.open-your-payslip')
+            self.assertEqual(result['is_library'], path == '/my/help-videos')
+        self.employee.return_value = False
+        self.env.uid += 1
+        self.assertFalse(self.model._employee_help())
+
+    def test_empty_or_failed_help_stays_off_the_page(self):
+        self.assertFalse(self.model._employee_help())
+        self.assertFalse(self.model._employee_help())
+        self.employee.assert_called_once()
+        self.pages.assert_not_called()
+        self.http.environ = {}
+        self.employee.side_effect = RuntimeError('unavailable')
+        with self.assertLogs(v.__name__, level='WARNING'):
+            self.assertFalse(self.model._employee_help())
+
+    def test_header_link_and_shared_directory(self):
+        xml = ET.parse(MODULE / 'views/videos.xml')
+        insert = xml.find(".//template[@id='page_help']/xpath")
+        self.assertEqual(insert.get('position'), 'after')
+        self.assertIn('o_pbme_topbar', insert.get('expr'))
+        strip = insert.find("div[@t-if='video_help']")
+        self.assertIsNotNone(strip.find("t[@t-if='page_videos']"))
+        self.assertIsNotNone(strip.find("a[@href='/my/help-videos']"))
+        self.assertEqual(len(xml.findall(".//t[@t-call='pb_help_videos.directory']")), 2)
+        self.assertEqual(len(xml.findall('.//dialog')), 1)
+        self.assertEqual(len(xml.findall(".//input[@type='search']")), 1)
+
+
+class Office(unittest.TestCase):
+    def setUp(self):
+        temp = TemporaryDirectory()
+        self.addCleanup(temp.cleanup)
+        self.root = Path(temp.name)
+        self.env = request.env = Env()
+        self.model = v.HelpVideos()
+        self.model.env = self.env
+        self.model.with_user = lambda user: self.model
+        for module in (v, controllers):
+            self.enterContext(patch.object(module, 'media_root', return_value=self.root))
+        self.rows = v.catalogue()
+
+    def put(self, key, *names):
+        folder = self.root / key
+        folder.mkdir(exist_ok=True)
+        for name in names:
+            (folder / name).write_bytes(b'file')
+        return folder
+
+    def test_menu_and_model_checks(self):
+        self.env.groups.update(['hr_holidays.group_hr_holidays_user', 'hr_attendance.group_hr_attendance_manager'])
+        for key in (RUN, HIRE, LEAVE, CLOSE):
+            self.put(key, 'en.en.mp4')
+        self.assertEqual([r['key'] for r in self.model.office_guides()], [RUN, HIRE, LEAVE, CLOSE])
+        self.env.portal_only = True
+        self.assertFalse(self.model.office_guides())
+        self.assertEqual(routes.office_video_media(RUN, 'en.en.mp4'), 404)
+        self.env.portal_only = False
+        for prop in ('internal', 'allowed'):
+            setattr(self.env, prop, False)
+            self.assertFalse(self.model.office_guides())
+            setattr(self.env, prop, True)
+        for bucket, key in [('items', 1), ('sections', 2)]:
+            for state in ('hidden', 'locked'):
+                self.env.visibility[bucket][key] = state
+                self.assertFalse(self.model.office_guides())
+            self.env.visibility[bucket][key] = 'on'
+        del self.env['pb.new.hire']
+        self.assertFalse(v.office_allowed(self.env, self.rows[HIRE]))
+        with patch.object(self.env, 'ref', return_value=None):
+            self.assertFalse(self.model.office_guides())
+
+    def test_workforce_tabs(self):
+        self.put(LEAVE, 'en.vi.mp4')
+        self.put(CLOSE, 'en.vi.mp4')
+        self.assertFalse(self.model.office_guides())
+        self.env.groups.add('hr_holidays.group_hr_holidays_user')
+        self.assertEqual([r['key'] for r in self.model.office_guides()], [LEAVE])
+        self.env.groups = {'hr_attendance.group_hr_attendance_manager'}
+        self.env.user.has_group = self.env.groups.__contains__
+        self.assertEqual([r['key'] for r in self.model.office_guides()], [CLOSE])
+
+    def test_no_media_links_and_fallback(self):
+        folder = self.put(RUN, 'en.mp4', 'en.id.vtt', 'id.id.mp4', 'en.silent.mp4')
+        (folder / 'en.en.mp4').touch()
+        (folder / 'vi.en.mp4').symlink_to(folder / 'en.mp4')
+        self.assertFalse(self.model.office_guides())
+        self.put(RUN, 'en.id.mp4', 'en.vi.mp4')
+        self.env.lang = 'id_ID'
+        row, = self.model.office_guides()
+        self.assertEqual((row['lang'], row['page_lang']), ('en', 'id'))
+        self.assertEqual(row['title'], self.rows[RUN]['langs']['id']['title'])
+        self.assertEqual(row['voices'], ['vi', 'id'])
+        self.assertEqual(row['captions'], ['id'])
+        self.assertEqual(v.media_file(self.root, RUN, 'id', 'mp4', 'id'), folder / 'en.id.mp4')
+        self.assertIsNone(v.media_file(self.root, RUN, 'id', 'mp4', 'id', exact=True))
+        self.assertIsNone(v.media_file(self.root, RUN, 'vi', 'mp4', 'en', exact=True))
+        for key, screen, ext in [('../' + RUN, 'en', 'mp4'), (RUN, '../en', 'mp4'), (RUN, 'en', 'json')]:
+            self.assertIsNone(v.media_file(self.root, key, screen, ext))
+        self.env.lang = 'vi_VN'
+        self.assertEqual(self.model.office_guides()[0]['lang'], 'en')
+        self.put(RUN, 'vi.id.mp4')
+        vi, = self.model.office_guides()
+        self.assertEqual((vi['lang'], vi['captions']), ('vi', []))
+        self.env.lang = 'fr_FR'
+        self.assertEqual(self.model.office_guides()[0]['lang'], 'en')
+        (self.root / HIRE).symlink_to(folder)
+        self.assertFalse(v._screen_files(self.root, HIRE, 'en'))
+
+    def test_search_and_open(self):
+        self.put(LEAVE, 'en.vi.mp4')
+        self.env.lang = 'vi_VN'
+        self.env.groups.add('hr_holidays.group_hr_holidays_user')
+        search = lambda **kw: self.model._guides(self.env.user, role='office', **kw)
+        result, = search(text='don cho duyet', screen=self.rows[LEAVE]['screen'])
+        self.assertEqual(result['open'], {'service': 'pb_help_videos', 'method': 'open', 'key': LEAVE})
+        self.assertFalse(search(text='payroll'))
+        self.env.lang = 'en_US'
+        self.assertEqual(search(text='How do I approve leave?')[0]['key'], LEAVE)
+        self.assertFalse(search(screen=self.rows[CLOSE]['screen']))
+        self.put(EMP, 'en.mp4')
+        with patch.object(v, 'is_employee', return_value=True):
+            employee, = self.model._guides(self.env.user, screen='/my/work/leave')
+            self.assertEqual(employee['open']['url'], '/my/help-videos#' + EMP)
+            self.assertFalse(v.matches(self.rows[LEAVE], '/my/work/leave'))
+
+    def test_routes_recheck_permissions(self):
+        self.put(RUN, 'en.vi.mp4')
+        with patch.object(routes, '_stream', return_value=206):
+            self.assertEqual(routes.office_video_media(RUN, 'en.vi.mp4'), 206)
+            self.assertEqual(routes.help_video_media(RUN, 'en.vi.mp4'), 404)
+            self.assertEqual(routes.office_video_media(EMP, 'en.en.mp4'), 404)
+            self.env.allowed = False
+            self.assertEqual(routes.office_video_media(RUN, 'en.vi.mp4'), 404)
+        self.env.allowed = True
+        for filename in ('en...mp4', 'en.vi.json', 'en.xx.mp4', '../en.vi.mp4', 'vi.vi.mp4'):
+            self.assertEqual(routes.office_video_media(RUN, filename), 404)
+        with patch.dict(request.httprequest.environ, RAW_URI='/help-videos/media/a%2Fb/en.vi.mp4'):
+            self.assertEqual(routes.office_video_media(RUN, 'en.vi.mp4'), 404)
+
+
+if __name__ == '__main__':
+    unittest.main()

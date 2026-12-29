@@ -9,33 +9,42 @@ msgstr ""
 "Plural-Forms: nplurals=1; plural=0;\n"
 
 #. module: pb_help_videos
+#. odoo-javascript
 #: model_terms:ir.ui.view,arch_db:pb_help_videos.more_link
 #: model_terms:ir.ui.view,arch_db:pb_help_videos.library
+#: code:addons/pb_help_videos/static/src/office.js:0
+#: code:addons/pb_help_videos/static/src/office.xml:0
 msgid "Help videos"
 msgstr "Video hướng dẫn"
 
 #. module: pb_help_videos
+#. odoo-javascript
 #: model_terms:ir.ui.view,arch_db:pb_help_videos.row
+#: code:addons/pb_help_videos/static/src/office.xml:0
 msgid "Show me how"
 msgstr "Xem hướng dẫn"
 
 #. module: pb_help_videos
+#. odoo-javascript
 #: model_terms:ir.ui.view,arch_db:pb_help_videos.row
+#: code:addons/pb_help_videos/static/src/office.js:0
 msgid "%s s"
 msgstr "%s giây"
 
 #. module: pb_help_videos
-#: model_terms:ir.ui.view,arch_db:pb_help_videos.library
+#: model_terms:ir.ui.view,arch_db:pb_help_videos.directory
 msgid "Search videos"
 msgstr "Tìm video"
 
 #. module: pb_help_videos
-#: model_terms:ir.ui.view,arch_db:pb_help_videos.library
+#: model_terms:ir.ui.view,arch_db:pb_help_videos.directory
 msgid "No videos found. Try another word."
 msgstr "Không tìm thấy video. Hãy thử từ khác."
 
 #. module: pb_help_videos
+#. odoo-javascript
 #: model_terms:ir.ui.view,arch_db:pb_help_videos.player
+#: code:addons/pb_help_videos/static/src/office.xml:0
 msgid "Close"
 msgstr "Đóng"
 
@@ -45,32 +54,44 @@ msgid "More for this page"
 msgstr "Video khác cho trang này"
 
 #. module: pb_help_videos
+#. odoo-javascript
 #: model_terms:ir.ui.view,arch_db:pb_help_videos.player
+#: code:addons/pb_help_videos/static/src/office.xml:0
 msgid "This video could not play. Please try again."
 msgstr "Không phát được video này. Vui lòng thử lại."
 
 #. module: pb_help_videos
+#. odoo-javascript
 #: model_terms:ir.ui.view,arch_db:pb_help_videos.player
+#: code:addons/pb_help_videos/static/src/office.xml:0
 msgid "Voice"
 msgstr "Giọng đọc"
 
 #. module: pb_help_videos
+#. odoo-javascript
 #: model_terms:ir.ui.view,arch_db:pb_help_videos.player
+#: code:addons/pb_help_videos/static/src/office.xml:0
 msgid "Captions"
 msgstr "Phụ đề"
 
 #. module: pb_help_videos
+#. odoo-javascript
 #: model_terms:ir.ui.view,arch_db:pb_help_videos.player
+#: code:addons/pb_help_videos/static/src/office.xml:0
 msgid "Off"
 msgstr "Tắt"
 
 #. module: pb_help_videos
+#. odoo-javascript
 #: model_terms:ir.ui.view,arch_db:pb_help_videos.player
+#: code:addons/pb_help_videos/static/src/office.xml:0
 msgid "The screens in this video are in English."
 msgstr "Các màn hình trong video này dùng tiếng Anh."
 
 #. module: pb_help_videos
+#. odoo-javascript
 #: model_terms:ir.ui.view,arch_db:pb_help_videos.player
+#: code:addons/pb_help_videos/static/src/office.xml:0
 msgid "The screens in this video are in Vietnamese."
 msgstr "Các màn hình trong video này dùng tiếng Việt."
 
@@ -81,30 +102,95 @@ msgstr "Các màn hình trong video này dùng tiếng Indonesia."
 
 #. module: pb_help_videos
 #. odoo-python
-#: code:addons/pb_help_videos/controllers.py:0
+#: code:addons/pb_help_videos/videos.py:0
 msgid "Get an answer"
 msgstr "Tìm câu trả lời"
 
 #. module: pb_help_videos
 #. odoo-python
-#: code:addons/pb_help_videos/controllers.py:0
+#: code:addons/pb_help_videos/videos.py:0
 msgid "Leave"
 msgstr "Nghỉ phép"
 
 #. module: pb_help_videos
 #. odoo-python
-#: code:addons/pb_help_videos/controllers.py:0
+#: code:addons/pb_help_videos/videos.py:0
 msgid "Pay"
 msgstr "Lương"
 
 #. module: pb_help_videos
 #. odoo-python
-#: code:addons/pb_help_videos/controllers.py:0
+#: code:addons/pb_help_videos/videos.py:0
 msgid "Start here"
 msgstr "Bắt đầu tại đây"
 
 #. module: pb_help_videos
 #. odoo-python
-#: code:addons/pb_help_videos/controllers.py:0
+#: code:addons/pb_help_videos/videos.py:0
 msgid "Time"
 msgstr "Thời gian"
+
+#. module: pb_help_videos
+#. odoo-javascript
+#: code:addons/pb_help_videos/static/src/office.js:0
+msgid "This video is not available."
+msgstr "Video này hiện không có sẵn."
+
+#. module: pb_help_videos
+#. odoo-javascript
+#: code:addons/pb_help_videos/static/src/office.js:0
+msgid "Payroll"
+msgstr "Lương"
+
+#. module: pb_help_videos
+#. odoo-javascript
+#: code:addons/pb_help_videos/static/src/office.js:0
+msgid "People"
+msgstr "Con người"
+
+#. module: pb_help_videos
+#. odoo-javascript
+#: code:addons/pb_help_videos/static/src/office.js:0
+msgid "Workforce"
+msgstr "Nhân sự"
+
+#. module: pb_help_videos
+#. odoo-javascript
+#: code:addons/pb_help_videos/static/src/office.xml:0
+msgid "Loading videos…"
+msgstr "Đang tải video…"
+
+#. module: pb_help_videos
+#. odoo-javascript
+#: code:addons/pb_help_videos/static/src/office.xml:0
+msgid "We could not load the videos."
+msgstr "Không tải được video."
+
+#. module: pb_help_videos
+#. odoo-javascript
+#: code:addons/pb_help_videos/static/src/office.xml:0
+msgid "Try again"
+msgstr "Thử lại"
+
+#. module: pb_help_videos
+#. odoo-javascript
+#: code:addons/pb_help_videos/static/src/office.xml:0
+msgid "There are no videos for you yet."
+msgstr "Hiện chưa có video nào dành cho bạn."
+
+#. module: pb_help_videos
+#. odoo-javascript
+#: code:addons/pb_help_videos/static/src/office.xml:0
+msgid "These captions could not load. Try another language."
+msgstr "Không tải được phụ đề. Hãy thử ngôn ngữ khác."
+
+#. module: pb_help_videos
+#: model_terms:ir.ui.view,arch_db:pb_help_videos.page_help
+#: model_terms:ir.ui.view,arch_db:pb_help_videos.player
+msgid "All help videos"
+msgstr "Tất cả video hướng dẫn"
+
+#. module: pb_help_videos
+#: model_terms:ir.ui.view,arch_db:pb_help_videos.player
+msgid "Back to list"
+msgstr "Về danh sách"

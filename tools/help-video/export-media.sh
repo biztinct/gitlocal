@@ -1,6 +1,7 @@
 #!/bin/sh
 # Use a fresh private folder for each export. Never prune an existing library.
 set -eu
+umask 077
 if [ "$#" -ne 1 ] || [ -z "$1" ]; then
     echo "Usage: export-media.sh <target directory>" >&2
     exit 2
@@ -11,7 +12,7 @@ exec node - "$(dirname "$0")" "$1" <<'NODE'
 const fs = require('node:fs');
 const path = require('node:path');
 const tools = path.resolve(process.argv[2]);
-const { employeeCases, languages, recording } = require(path.join(tools, 'export-catalog'));
+const { buildCatalog } = require(path.join(tools, 'export-catalog'));
 
 function exportMedia() {
   const target = path.resolve(process.argv[3]);
@@ -29,12 +30,7 @@ function exportMedia() {
 
   // Validate every English set before creating any output.
   const files = [];
-  for (const { meta: { key }, langs } of employeeCases()) {
-    for (const screen of languages) {
-      const media = recording(key, screen, langs[screen]);
-      for (const file of media.files) files.push({ key, ...file });
-    }
-  }
+  buildCatalog(files);
   if (!files.length) throw new Error('No recordings with speech are ready.');
   fs.mkdirSync(root, { recursive: true });
   const folders = new Set();

@@ -24,10 +24,19 @@ function choose(select, languages, preferred, screen) {
 }
 
 export class HelpVideos extends Interaction {
-    static selector = ".pbhv";
+    static selector = ".pbhv-hint";
 
     start() {
         this.dialog = this.el.querySelector("dialog");
+        this.all = this.el.querySelector(".pbhv-all");
+        this.heading = this.dialog.querySelector("#pbhv-title");
+        this.listTitle = this.heading.textContent;
+        this.back = this.dialog.querySelector(".pbhv-back");
+        this.list = this.dialog.querySelector(".pbhv-list");
+        this.media = this.dialog.querySelector(".pbhv-media");
+        this.library = this.el.ownerDocument.querySelector(".pbhv-library");
+        this.directory = (this.library || this.list).querySelector(".pbhv-directory");
+        if (!this.directory || !this.dialog.showModal) return; // Keep the ordinary link.
         this.video = this.dialog.querySelector("video");
         this.track = this.video.querySelector("track");
         this.voice = this.dialog.querySelector(".pbhv-voice");
@@ -53,20 +62,80 @@ export class HelpVideos extends Interaction {
         // Native modal dialogs contain focus and handle Escape, including on phones.
         this.addListener(this.dialog, "close", () => {
             this.stop();
+            this.restoreDirectory();
             this.opener?.focus({ preventScroll: true });
         });
         this.addListener(this.video, "error", () => {
-            if (this.dialog.open && this.video.error) this.error.hidden = false;
+            if (this.dialog.open && !this.media.hidden && this.video.error) this.error.hidden = false;
         });
-        this.registerCleanup(() => this.stop());
-        for (const row of this.el.querySelectorAll(".pbhv-row")) {
+        this.registerCleanup(() => {
+            this.stop();
+            this.restoreDirectory();
+        });
+        this.addListener(this.all, "click", (event) => {
+            if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey || event.button > 0) return;
+            event.preventDefault();
+            this.showList();
+        });
+        this.addListener(this.back, "click", () => this.showList(true));
+        for (const row of this.el.querySelectorAll(".pbhv-action.pbhv-row, .pbhv-related .pbhv-row")) {
             this.addListener(row, "click", () => this.open(row));
         }
-        const search = this.el.querySelector("input");
-        if (search) {
-            this.addListener(search, "input", () => this.filter(search.value));
-            this.filter(search.value);
+        this.rows = new Map();
+        for (const row of this.directory.querySelectorAll(".pbhv-row")) {
+            this.rows.set(row.dataset.key, row);
+            this.addListener(row, "click", () => {
+                this.returnRow = row;
+                this.open(row);
+            });
         }
+        this.search = this.directory.querySelector("input");
+        this.addListener(this.search, "input", () => this.filter(this.search.value));
+        this.filter(this.search.value);
+        this.addListener(window, "hashchange", () => this.openLink());
+        this.openLink();
+    }
+
+    openLink() {
+        const key = window.location.hash.slice(1);
+        if (!key) return;
+        const row = this.rows.get(key);
+        if (row) {
+            this.returnRow = null;
+            this.open(row, true);
+        } else if (!this.el.ownerDocument.getElementById(key)) {
+            // A real anchor belongs to the host page. Never build a media URL from the hash.
+            this.showList();
+        }
+    }
+
+    restoreDirectory() {
+        if (this.library && this.directory.parentElement !== this.library) {
+            this.library.append(this.directory);
+        }
+        this.returnRow = null;
+    }
+
+    showList(back = false) {
+        if (!this.media.hidden) this.stop();
+        this.media.hidden = true;
+        this.back.hidden = true;
+        this.heading.textContent = this.listTitle;
+        // On the full library page, reuse its list, search and listeners in the sheet.
+        if (this.library && this.directory.parentElement !== this.list) this.list.append(this.directory);
+        this.list.hidden = false;
+        if (!back) {
+            this.search.value = "";
+            this.filter("");
+            this.list.scrollTop = 0;
+            this.returnRow = null;
+        }
+        if (!this.dialog.open) {
+            this.opener = this.all;
+            this.dialog.showModal();
+        }
+        this.dialog.scrollTop = 0;
+        (this.returnRow || this.search).focus();
     }
 
     remember(name, value) {
@@ -81,7 +150,7 @@ export class HelpVideos extends Interaction {
     filter(value) {
         const words = searchable(value.trim()).split(/\s+/);
         let found = false;
-        for (const group of this.el.querySelectorAll(".pbhv-group")) {
+        for (const group of this.directory.querySelectorAll(".pbhv-group")) {
             for (const row of group.querySelectorAll(".pbhv-row")) {
                 const text = searchable(row.dataset.title + " " + row.dataset.phrases);
                 row.hidden = !words.every((word) => text.includes(word));
@@ -89,28 +158,38 @@ export class HelpVideos extends Interaction {
             group.hidden = !group.querySelector(".pbhv-row:not([hidden])");
             found ||= !group.hidden;
         }
-        this.el.querySelector(".pbhv-empty").hidden = found;
+        this.directory.querySelector(".pbhv-empty").hidden = found;
     }
 
-    open(row) {
+    open(row, linked = false) {
         const { src, title, lang, pageLang, voices, captions } = row.dataset;
         this.screen = lang;
         this.source = src;
         choose(this.voice, voices.split(","), this.preferences.voice || pageLang, lang);
-        choose(this.captions, [...(captions ? captions.split(",") : []), "off"],
-            this.preferences.captions || pageLang, lang);
+        const preferred = this.preferences.captions;
+        const captionChoices = captions ? captions.split(",") : [];
+        // Shared links start with captions without changing a saved Off choice.
+        const showCaptions = linked && preferred === "off";
+        choose(this.captions, [...captionChoices, "off"],
+            showCaptions ? pageLang : preferred || pageLang, lang);
         this.error.hidden = true;
-        this.dialog.querySelector("h2").textContent = title;
-        for (const other of this.dialog.querySelectorAll(".pbhv-row")) {
-            other.hidden = other.dataset.src === src;
+        this.list.hidden = true;
+        this.media.hidden = false;
+        this.back.hidden = false;
+        this.heading.textContent = title;
+        const related = this.dialog.querySelector(".pbhv-related");
+        if (related) {
+            const rows = [...related.querySelectorAll(".pbhv-row")];
+            related.hidden = !rows.some((other) => other.dataset.src === src);
+            for (const other of rows) other.hidden = other.dataset.src === src;
+            related.scrollTop = 0;
         }
         if (!this.dialog.open) {
-            this.opener = row;
+            this.opener = linked ? this.all : row;
             this.dialog.showModal();
         }
+        this.dialog.scrollTop = 0;
         this.closeButton.focus({ preventScroll: true });
-        const related = this.dialog.querySelector(".pbhv-related");
-        if (related) related.scrollTop = 0;
         this.setVoice(false);
         this.setCaptions();
     }

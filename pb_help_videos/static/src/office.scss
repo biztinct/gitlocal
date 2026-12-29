@@ -1,0 +1,102 @@
+// Keep the host header's normal layout when help isn't available.
+.pbr .pbr-head:has(.pbhvo-hint),
+.pbto .pbto-panel.queue .panel-h:has(.pbhvo-hint) {
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.pbim {
+    .pbim-btn.pbhvo-hint {
+        padding: 6px 10px;
+        min-height: 36px;
+        max-width: 100%;
+        white-space: normal;
+        color: $pbim-primary-hover;
+        font: 650 13px/1.4 "Inter", sans-serif;
+        svg { display: block; }
+    }
+    .pbim-btn.pbhvo-hint:focus-visible,
+    &.pbhvo-library button:focus-visible,
+    &.pbhvo-dialog :is(button, video, select):focus-visible {
+        outline: 3px solid $pbim-primary-dark;
+        outline-offset: 2px;
+    }
+
+    &.pbhvo-library {
+        padding: clamp(12px, 3vw, 30px);
+        .pbhvo-wrap { max-width: 780px; margin: 0 auto; padding-bottom: 150px; }
+        h1 { margin: 0 0 20px; }
+        section { padding: 12px; margin-bottom: 16px; }
+        h2 { margin: 4px 10px 8px; }
+    }
+
+    .pbim-btn.pbhvo-row {
+        width: 100%;
+        padding: 10px;
+        gap: 12px;
+        border-color: transparent;
+        color: $pbim-ink;
+        font-size: 14px;
+        font-weight: 600;
+        text-align: start;
+        white-space: normal;
+        overflow-wrap: anywhere;
+        &:hover { background: $pbim-soft; }
+        &:active { background: $pbim-soft2; }
+    }
+    .pbhvo-mark {
+        display: grid;
+        place-items: center;
+        flex: none;
+        width: 34px;
+        height: 34px;
+        border-radius: 50%;
+        background: $pbim-soft;
+        color: $pbim-primary-hover;
+    }
+    .pbhvo-duration {
+        margin-inline-start: auto;
+        white-space: nowrap;
+        font-size: 13px;
+        font-variant-numeric: tabular-nums;
+        color: $pbim-primary-hover;
+    }
+
+    &.pbhvo-dialog {
+        .modal-header { gap: 10px; flex-wrap: wrap; }
+        .modal-title { font: 750 17px/1.4 "Inter", sans-serif; overflow-wrap: anywhere; }
+        .modal-body { overflow-y: auto; padding: clamp(12px, 2vw, 22px); }
+        video {
+            display: block;
+            width: 100%;
+            aspect-ratio: 16 / 9;
+            max-height: 58vh;
+            object-fit: contain;
+            border-radius: $pbim-r-sm;
+            background: $pbim-ink;
+        }
+        .pbhvo-options {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 14px;
+            margin-top: 16px;
+            label { display: grid; flex: 1 1 160px; min-width: 0; gap: 5px; font-weight: 650; }
+            select {
+                width: 100%;
+                min-height: 44px;
+                padding: 6px 10px;
+                border: 1px solid $pbim-muted;
+                border-radius: $pbim-r-sm;
+                background: $pbim-surface;
+                color: $pbim-text;
+                font: 500 14px/1.45 "Inter", sans-serif;
+            }
+        }
+        [role="status"], [role="alert"] { margin: 12px 0 0; color: $pbim-primary-dark; }
+    }
+}
+
+@media (pointer: coarse) {
+    .pbim .pbim-btn.pbhvo-hint,
+    .pbim.pbhvo-dialog .modal-header .pbim-btn { min-height: 44px; }
+}

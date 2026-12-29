@@ -9,33 +9,42 @@ msgstr ""
 "Plural-Forms: nplurals=1; plural=0;\n"
 
 #. module: pb_help_videos
+#. odoo-javascript
 #: model_terms:ir.ui.view,arch_db:pb_help_videos.more_link
 #: model_terms:ir.ui.view,arch_db:pb_help_videos.library
+#: code:addons/pb_help_videos/static/src/office.js:0
+#: code:addons/pb_help_videos/static/src/office.xml:0
 msgid "Help videos"
 msgstr "Video panduan"
 
 #. module: pb_help_videos
+#. odoo-javascript
 #: model_terms:ir.ui.view,arch_db:pb_help_videos.row
+#: code:addons/pb_help_videos/static/src/office.xml:0
 msgid "Show me how"
 msgstr "Lihat caranya"
 
 #. module: pb_help_videos
+#. odoo-javascript
 #: model_terms:ir.ui.view,arch_db:pb_help_videos.row
+#: code:addons/pb_help_videos/static/src/office.js:0
 msgid "%s s"
 msgstr "%s dtk"
 
 #. module: pb_help_videos
-#: model_terms:ir.ui.view,arch_db:pb_help_videos.library
+#: model_terms:ir.ui.view,arch_db:pb_help_videos.directory
 msgid "Search videos"
 msgstr "Cari video"
 
 #. module: pb_help_videos
-#: model_terms:ir.ui.view,arch_db:pb_help_videos.library
+#: model_terms:ir.ui.view,arch_db:pb_help_videos.directory
 msgid "No videos found. Try another word."
 msgstr "Video tidak ditemukan. Coba kata lain."
 
 #. module: pb_help_videos
+#. odoo-javascript
 #: model_terms:ir.ui.view,arch_db:pb_help_videos.player
+#: code:addons/pb_help_videos/static/src/office.xml:0
 msgid "Close"
 msgstr "Tutup"
 
@@ -45,32 +54,44 @@ msgid "More for this page"
 msgstr "Video lain untuk halaman ini"
 
 #. module: pb_help_videos
+#. odoo-javascript
 #: model_terms:ir.ui.view,arch_db:pb_help_videos.player
+#: code:addons/pb_help_videos/static/src/office.xml:0
 msgid "This video could not play. Please try again."
 msgstr "Video ini tidak dapat diputar. Silakan coba lagi."
 
 #. module: pb_help_videos
+#. odoo-javascript
 #: model_terms:ir.ui.view,arch_db:pb_help_videos.player
+#: code:addons/pb_help_videos/static/src/office.xml:0
 msgid "Voice"
 msgstr "Suara"
 
 #. module: pb_help_videos
+#. odoo-javascript
 #: model_terms:ir.ui.view,arch_db:pb_help_videos.player
+#: code:addons/pb_help_videos/static/src/office.xml:0
 msgid "Captions"
 msgstr "Teks video"
 
 #. module: pb_help_videos
+#. odoo-javascript
 #: model_terms:ir.ui.view,arch_db:pb_help_videos.player
+#: code:addons/pb_help_videos/static/src/office.xml:0
 msgid "Off"
 msgstr "Nonaktif"
 
 #. module: pb_help_videos
+#. odoo-javascript
 #: model_terms:ir.ui.view,arch_db:pb_help_videos.player
+#: code:addons/pb_help_videos/static/src/office.xml:0
 msgid "The screens in this video are in English."
 msgstr "Tampilan di video ini menggunakan bahasa Inggris."
 
 #. module: pb_help_videos
+#. odoo-javascript
 #: model_terms:ir.ui.view,arch_db:pb_help_videos.player
+#: code:addons/pb_help_videos/static/src/office.xml:0
 msgid "The screens in this video are in Vietnamese."
 msgstr "Tampilan di video ini menggunakan bahasa Vietnam."
 
@@ -81,30 +102,95 @@ msgstr "Tampilan di video ini menggunakan bahasa Indonesia."
 
 #. module: pb_help_videos
 #. odoo-python
-#: code:addons/pb_help_videos/controllers.py:0
+#: code:addons/pb_help_videos/videos.py:0
 msgid "Get an answer"
 msgstr "Dapatkan jawaban"
 
 #. module: pb_help_videos
 #. odoo-python
-#: code:addons/pb_help_videos/controllers.py:0
+#: code:addons/pb_help_videos/videos.py:0
 msgid "Leave"
 msgstr "Cuti"
 
 #. module: pb_help_videos
 #. odoo-python
-#: code:addons/pb_help_videos/controllers.py:0
+#: code:addons/pb_help_videos/videos.py:0
 msgid "Pay"
 msgstr "Gaji"
 
 #. module: pb_help_videos
 #. odoo-python
-#: code:addons/pb_help_videos/controllers.py:0
+#: code:addons/pb_help_videos/videos.py:0
 msgid "Start here"
 msgstr "Mulai di sini"
 
 #. module: pb_help_videos
 #. odoo-python
-#: code:addons/pb_help_videos/controllers.py:0
+#: code:addons/pb_help_videos/videos.py:0
 msgid "Time"
 msgstr "Waktu"
+
+#. module: pb_help_videos
+#. odoo-javascript
+#: code:addons/pb_help_videos/static/src/office.js:0
+msgid "This video is not available."
+msgstr "Video ini tidak tersedia."
+
+#. module: pb_help_videos
+#. odoo-javascript
+#: code:addons/pb_help_videos/static/src/office.js:0
+msgid "Payroll"
+msgstr "Penggajian"
+
+#. module: pb_help_videos
+#. odoo-javascript
+#: code:addons/pb_help_videos/static/src/office.js:0
+msgid "People"
+msgstr "Karyawan"
+
+#. module: pb_help_videos
+#. odoo-javascript
+#: code:addons/pb_help_videos/static/src/office.js:0
+msgid "Workforce"
+msgstr "Tenaga kerja"
+
+#. module: pb_help_videos
+#. odoo-javascript
+#: code:addons/pb_help_videos/static/src/office.xml:0
+msgid "Loading videos…"
+msgstr "Memuat video…"
+
+#. module: pb_help_videos
+#. odoo-javascript
+#: code:addons/pb_help_videos/static/src/office.xml:0
+msgid "We could not load the videos."
+msgstr "Video tidak dapat dimuat."
+
+#. module: pb_help_videos
+#. odoo-javascript
+#: code:addons/pb_help_videos/static/src/office.xml:0
+msgid "Try again"
+msgstr "Coba lagi"
+
+#. module: pb_help_videos
+#. odoo-javascript
+#: code:addons/pb_help_videos/static/src/office.xml:0
+msgid "There are no videos for you yet."
+msgstr "Belum ada video untuk Anda."
+
+#. module: pb_help_videos
+#. odoo-javascript
+#: code:addons/pb_help_videos/static/src/office.xml:0
+msgid "These captions could not load. Try another language."
+msgstr "Teks video tidak dapat dimuat. Coba bahasa lain."
+
+#. module: pb_help_videos
+#: model_terms:ir.ui.view,arch_db:pb_help_videos.page_help
+#: model_terms:ir.ui.view,arch_db:pb_help_videos.player
+msgid "All help videos"
+msgstr "Semua video panduan"
+
+#. module: pb_help_videos
+#: model_terms:ir.ui.view,arch_db:pb_help_videos.player
+msgid "Back to list"
+msgstr "Kembali ke daftar"

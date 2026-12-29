@@ -31,15 +31,22 @@ class TestCatalogue(BaseCase):
         self.assertEqual([row['order'] for row in rows], sorted({row['order'] for row in rows}))
         for row in rows:
             with self.subTest(key=row['key']):
-                self.assertEqual(set(row), {'key', 'order', 'group', 'role', 'shape', 'pages', 'langs'})
+                self.assertIn(row['role'], ('employee', 'office'))
+                employee = row['role'] == 'employee'
+                fields = {'pages'} if employee else {'screen', 'access'}
+                self.assertEqual(set(row), {'key', 'order', 'group', 'role', 'shape', 'langs'} | fields)
                 self.assertIs(type(row['order']), int)
                 self.assertGreater(row['order'], 0)
                 self.assertRegex(row['key'], r'^[a-z0-9-]+(?:\.[a-z0-9-]+)+$')
-                self.assertEqual(row['role'], 'employee')
-                self.assertEqual(row['shape'], 'tall')
+                self.assertEqual(row['shape'], 'tall' if employee else 'wide')
                 self.assertTrue(row['group'].strip())
-                self.assertTrue(row['pages'])
-                for path in row['pages']:
+                if employee:
+                    self.assertTrue(row['pages'])
+                else:
+                    self.assertTrue(row['screen']['tag'])
+                    self.assertTrue(row['access']['menu'])
+                    self.assertFalse(row['langs']['id']['voices'])
+                for path in row.get('pages', ()):
                     self.assertRegex(path, r'^/my(?:/[a-z0-9_-]+)*$')
                 self.assertEqual(set(row['langs']), {'en', 'vi', 'id'})
                 for text in row['langs'].values():
@@ -56,10 +63,12 @@ class TestCatalogue(BaseCase):
 
     def test_first_guides_and_group_order(self):
         guides = videos.catalogue()
-        groups = list(dict.fromkeys(row['group'] for row in guides.values()))
+        groups = list(dict.fromkeys(row['group'] for row in guides.values() if row['role'] == 'employee'))
         self.assertEqual(groups, ['Start here', 'Leave', 'Pay', 'Time', 'Get an answer'])
         for page, first in {
             '/my/work/leave': KEY, '/my/home': 'start.sign-in-and-home',
+            '/my/wall': 'start.sign-in-and-home', '/my': 'start.sign-in-and-home',
+            '/vi/my/wall/': 'start.sign-in-and-home', '/id_ID/my/': 'start.sign-in-and-home',
             '/my/more': 'start.sign-in-and-home', '/my/work/timesheet': 'time.read-your-timesheet',
             '/my/payslips': 'pay.open-your-payslip',
         }.items():
@@ -256,6 +265,26 @@ class TestHelpRoutes(HttpCase):
         self.assertIn(title, button.text_content())
         self.assertEqual(button.xpath('.//span[@class="visually-hidden"]/text()'), [title])
 
+    def test_wall_help(self):
+        if 'pb.wall.post' not in self.env:
+            self.skipTest('Wall is optional on this database')
+        self._put('start.sign-in-and-home')
+        self._put('start.put-on-your-phone')
+        self._check_button('/my/wall', 'start.sign-in-and-home')
+        wall = self._page('/my/wall')
+        self.assertTrue(wall.xpath('//header[contains(@class,"o_pbme_topbar")]/following-sibling::*[1]'
+                                   '[contains(@class,"pbhv-hint")]/a[@href="/my/help-videos"]'))
+        self.assertEqual(len(wall.xpath('//dialog//div[@class="pbhv-directory"]//button[@data-key]')), 2)
+
+    def test_list_without_a_matching_guide(self):
+        self._put('start.sign-in-and-home')
+        security = self._page('/my/security')
+        strip, = security.xpath('//div[contains(@class,"pbhv-hint")]')
+        self.assertFalse(strip.xpath('./button'))
+        self.assertTrue(strip.xpath('./a[@href="/my/help-videos"]'))
+        self.assertEqual(strip.xpath('.//dialog//button/@data-key'), ['start.sign-in-and-home'])
+        self.assertTrue(strip.xpath('.//dialog//input[@type="search"]'))
+
     def test_portal_leave_button(self):
         if 'pb.ess.workforce' not in self.env:
             self.skipTest('Leave is optional on this database')
@@ -294,6 +323,39 @@ class TestHelpRoutes(HttpCase):
         self.assertFalse(more.xpath('//a[contains(@href,"/my/help-videos")]'))
         self.assertEqual(self.url_open('/my/help-videos').status_code, 404)
         self.assertEqual(self.url_open(f'{MEDIA}{key}/en.mp4').status_code, 404)
+
+    def test_office_is_private(self):
+        key = 'office.run-a-pay-run'
+        (self.root / key).mkdir()
+        (self.root / key / 'en.id.mp4').write_bytes(DATA)
+        path = f'/help-videos/media/{key}/en.id.mp4'
+        self.assertFalse(self.env['pb.help.videos'].with_user(self.portal).office_guides())
+        self.assertEqual(self.url_open(path).status_code, 404)
+        self.assertEqual(self.url_open(f'{MEDIA}{key}/en.id.mp4').status_code, 404)
+        self._put()
+        self.assertEqual(self.url_open(f'/help-videos/media/{KEY}/en.mp4').status_code, 404)
+        self.assertNotIn(key, self.url_open('/my/help-videos').text)
+        self.authenticate(None, None)
+        self.assertTrue(self.url_open(path, allow_redirects=False).is_redirect)
+
+    def test_office_range(self):
+        key = 'office.run-a-pay-run'
+        self.internal.group_ids |= self.env.ref('om_hr_payroll.group_hr_payroll_manager')
+        (self.root / key).mkdir()
+        (self.root / key / 'en.id.mp4').write_bytes(DATA)
+        self.authenticate(self.internal.login, self.password)
+        model = self.env['pb.help.videos'].with_user(self.internal)
+        menu = self.env.ref('pb_payhub.item_pay_run')
+        visibility = model.env['pb.sidebar.item'].visibility_for(model.env.user)
+        if (visibility['items'].get(menu.id) != 'on' or
+                visibility['sections'].get(menu.section_id.id) != 'on'):
+            self.skipTest('This database has restricted the Payroll menu')
+        self.assertEqual([v['key'] for v in model.office_guides()], [key])
+        path = f'/help-videos/media/{key}/en.id.mp4'
+        reply = self.url_open(path, headers={'Range': 'bytes=2-5'})
+        self.assertEqual((reply.status_code, reply.content), (206, DATA[2:6]))
+        self.assertIn('private', reply.headers['Cache-Control'])
+        self.assertEqual(self.url_open(f'{MEDIA}{key}/en.id.mp4').status_code, 404)
 
     def test_media(self):
         self._put()
@@ -376,10 +438,16 @@ class TestHelpRoutes(HttpCase):
         self._put('answers.read-policies')
         self._put(KEY, 'vi')
         more = html.fromstring(self.url_open('/my/more').content)
-        self.assertTrue(more.xpath('//a[@href="/my/help-videos"]'))
-        self.assertEqual(len(more.xpath('//dialog//button[@data-src]')), 2)
+        self.assertTrue(more.xpath('//section[contains(@class,"pbme-app-links")]//a[@href="/my/help-videos"]'))
+        self.assertEqual(len(more.xpath('//dialog//section[@class="pbhv-related"]//button[@data-src]')), 2)
+        # Leave has only a Vietnamese file, so it is absent from both directories.
+        self.assertEqual(more.xpath('//dialog//div[@class="pbhv-directory"]//button/@data-key'),
+                         ['answers.ask-hr', 'answers.read-policies'])
         library = html.fromstring(self.url_open('/my/help-videos').content)
-        self.assertEqual(len(library.xpath('//button[@data-src]')), 2)
+        self.assertEqual(library.xpath('//div[@class="pbhv-directory"]//button/@data-key'),
+                         more.xpath('//dialog//div[@class="pbhv-directory"]//button/@data-key'))
+        self.assertEqual(len(library.xpath('//dialog')), 1)
+        self.assertEqual(len(library.xpath('//div[@class="pbhv-directory"]')), 1)
         self.assertTrue(library.xpath('//video[@controls and @playsinline]/track[@default]'))
         self.assertEqual(library.xpath('//dialog//label/select[@class="pbhv-voice"]/option/@value'),
                          ['en', 'vi', 'id'])

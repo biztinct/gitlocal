@@ -12,7 +12,7 @@ const meta = {
     vi: ['đăng nhập thế nào', 'trang chủ có gì'],
     id: ['bagaimana cara masuk', 'apa yang ada di beranda'],
   },
-  pages: ['/my/home'], login: people.employee.login,
+  pages: ['/my/home', '/my/wall', '/my'], login: people.employee.login,
   recordSignIn: true,
   intro: {
     en: 'Sign in with your email and password.',

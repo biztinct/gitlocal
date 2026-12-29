@@ -7,6 +7,8 @@
     "shape": "tall",
     "pages": [
       "/my/home",
+      "/my/wall",
+      "/my",
       "/my/more"
     ],
     "langs": {
@@ -1116,6 +1118,282 @@
         "captions": [
           "id"
         ]
+      }
+    }
+  },
+  {
+    "key": "office.run-a-pay-run",
+    "order": 21,
+    "role": "office",
+    "shape": "wide",
+    "group": "Payroll",
+    "screen": {
+      "tag": "pb_pay_hub",
+      "lens": "runs"
+    },
+    "access": {
+      "menu": "pb_payhub.item_pay_run",
+      "rule": "runs"
+    },
+    "langs": {
+      "en": {
+        "title": "Run this month's pay",
+        "seconds": 77,
+        "phrases": [
+          "run this month's pay",
+          "check a pay run",
+          "submit payroll for approval"
+        ],
+        "voices": [
+          "en",
+          "vi",
+          "id"
+        ],
+        "captions": [
+          "en",
+          "vi",
+          "id"
+        ]
+      },
+      "vi": {
+        "title": "Chạy lương tháng này",
+        "seconds": 78,
+        "phrases": [
+          "chạy lương tháng này",
+          "kiểm tra đợt lương",
+          "gửi bảng lương để duyệt"
+        ],
+        "voices": [
+          "en",
+          "vi",
+          "id"
+        ],
+        "captions": [
+          "en",
+          "vi",
+          "id"
+        ]
+      },
+      "id": {
+        "title": "Proses gaji bulan ini",
+        "seconds": 77,
+        "phrases": [
+          "proses gaji bulan ini",
+          "periksa penggajian",
+          "ajukan gaji untuk persetujuan"
+        ],
+        "voices": [],
+        "captions": []
+      }
+    }
+  },
+  {
+    "key": "office.add-an-employee",
+    "order": 22,
+    "role": "office",
+    "shape": "wide",
+    "group": "People",
+    "screen": {
+      "tag": "pb_new_hire_studio"
+    },
+    "access": {
+      "menu": "pb_people_hub.item_people",
+      "rule": "hire"
+    },
+    "langs": {
+      "en": {
+        "title": "Add a new employee",
+        "seconds": 100,
+        "phrases": [
+          "add an employee",
+          "new hire",
+          "create an employee record"
+        ],
+        "voices": [
+          "en",
+          "vi",
+          "id"
+        ],
+        "captions": [
+          "en",
+          "vi",
+          "id"
+        ]
+      },
+      "vi": {
+        "title": "Thêm nhân viên mới",
+        "seconds": 101,
+        "phrases": [
+          "thêm nhân viên",
+          "người mới vào làm",
+          "tạo hồ sơ nhân viên"
+        ],
+        "voices": [
+          "en",
+          "vi",
+          "id"
+        ],
+        "captions": [
+          "en",
+          "vi",
+          "id"
+        ]
+      },
+      "id": {
+        "title": "Tambahkan karyawan baru",
+        "seconds": 100,
+        "phrases": [
+          "tambah karyawan",
+          "karyawan baru",
+          "buat data karyawan"
+        ],
+        "voices": [],
+        "captions": []
+      }
+    }
+  },
+  {
+    "key": "office.approve-leave",
+    "order": 23,
+    "role": "office",
+    "shape": "wide",
+    "group": "Workforce",
+    "screen": {
+      "tag": "pb_workforce",
+      "lens": "timeoff",
+      "tab": "overview"
+    },
+    "access": {
+      "menu": "pb_mission.item_workforce",
+      "rule": "leave",
+      "groups": [
+        "hr_holidays.group_hr_holidays_user",
+        "hr.group_hr_manager",
+        "om_hr_payroll.group_hr_payroll_manager"
+      ]
+    },
+    "langs": {
+      "en": {
+        "title": "Approve a leave request",
+        "seconds": 72,
+        "phrases": [
+          "approve leave",
+          "waiting leave requests",
+          "approve a sick day"
+        ],
+        "voices": [
+          "en",
+          "vi",
+          "id"
+        ],
+        "captions": [
+          "en",
+          "vi",
+          "id"
+        ]
+      },
+      "vi": {
+        "title": "Duyệt đơn nghỉ phép",
+        "seconds": 72,
+        "phrases": [
+          "duyệt đơn nghỉ phép",
+          "đơn chờ duyệt",
+          "duyệt nghỉ ốm"
+        ],
+        "voices": [
+          "en",
+          "vi",
+          "id"
+        ],
+        "captions": [
+          "en",
+          "vi",
+          "id"
+        ]
+      },
+      "id": {
+        "title": "Setujui pengajuan cuti",
+        "seconds": 72,
+        "phrases": [
+          "setujui cuti",
+          "pengajuan cuti yang menunggu",
+          "setujui cuti sakit"
+        ],
+        "voices": [],
+        "captions": []
+      }
+    }
+  },
+  {
+    "key": "office.close-the-time",
+    "order": 24,
+    "role": "office",
+    "shape": "wide",
+    "group": "Workforce",
+    "screen": {
+      "tag": "pb_workforce",
+      "lens": "close"
+    },
+    "access": {
+      "menu": "pb_mission.item_workforce",
+      "rule": "close",
+      "groups": [
+        "hr_attendance.group_hr_attendance_manager",
+        "om_hr_payroll.group_hr_payroll_manager"
+      ]
+    },
+    "langs": {
+      "en": {
+        "title": "Check and close a week of time",
+        "seconds": 79,
+        "phrases": [
+          "weekly close",
+          "check hours",
+          "lock a week",
+          "send time to payroll"
+        ],
+        "voices": [
+          "en",
+          "vi",
+          "id"
+        ],
+        "captions": [
+          "en",
+          "vi",
+          "id"
+        ]
+      },
+      "vi": {
+        "title": "Kiểm tra và chốt công một tuần",
+        "seconds": 79,
+        "phrases": [
+          "chốt công tuần",
+          "kiểm tra giờ làm",
+          "khóa tuần",
+          "gửi giờ làm để tính lương"
+        ],
+        "voices": [
+          "en",
+          "vi",
+          "id"
+        ],
+        "captions": [
+          "en",
+          "vi",
+          "id"
+        ]
+      },
+      "id": {
+        "title": "Periksa dan tutup jam kerja mingguan",
+        "seconds": 79,
+        "phrases": [
+          "tutup minggu",
+          "periksa jam kerja",
+          "kunci minggu",
+          "kirim jam kerja ke penggajian"
+        ],
+        "voices": [],
+        "captions": []
       }
     }
   }

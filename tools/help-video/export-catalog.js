@@ -4,10 +4,34 @@
 const fs = require('node:fs');
 const path = require('node:path');
 const { brandWord, outRoot } = require('./config');
-const { caseKeys, loadCase } = require('./scenarios');
+const { caseKeys, loadCase, screenLanguages } = require('./scenarios');
 
 const languages = ['en', 'vi', 'id'];
 const destination = path.resolve(__dirname, '../../pb_help_videos/data/catalog.json');
+
+// Only publish stable screen identifiers, never recorder selectors or accounts.
+// Workforce declares its tab groups in the client. The drift test compares
+// these with the actual tab definitions, including any additions or removals.
+const office = {
+  'office.run-a-pay-run': {
+    group: 'Payroll', screen: { tag: 'pb_pay_hub', lens: 'runs' },
+    access: { menu: 'pb_payhub.item_pay_run', rule: 'runs' },
+  },
+  'office.add-an-employee': {
+    group: 'People', screen: { tag: 'pb_new_hire_studio' },
+    access: { menu: 'pb_people_hub.item_people', rule: 'hire' },
+  },
+  'office.approve-leave': {
+    group: 'Workforce', screen: { tag: 'pb_workforce', lens: 'timeoff', tab: 'overview' },
+    access: { menu: 'pb_mission.item_workforce', rule: 'leave',
+      groups: ['hr_holidays.group_hr_holidays_user', 'hr.group_hr_manager', 'om_hr_payroll.group_hr_payroll_manager'] },
+  },
+  'office.close-the-time': {
+    group: 'Workforce', screen: { tag: 'pb_workforce', lens: 'close' },
+    access: { menu: 'pb_mission.item_workforce', rule: 'close',
+      groups: ['hr_attendance.group_hr_attendance_manager', 'om_hr_payroll.group_hr_payroll_manager'] },
+  },
+};
 
 // This is also the priority for each page's "Show me how" button. Add new
 // employee guides here deliberately instead of falling back to filename order.
@@ -32,20 +56,24 @@ const guideOrder = [
   'answers.see-your-requests',
   'answers.ask-hr',
   'answers.read-policies',
+  ...Object.keys(office),
 ];
 
 // Read current case text and parking decisions even when the recording
 // predates a wording change. Never export login or run data.
-function employeeCases() {
+function guideCases() {
   const keys = new Set(caseKeys());
   const rows = JSON.parse(fs.readFileSync(path.join(outRoot, 'catalog.json'), 'utf8'));
   const cases = [];
   for (const row of rows) {
     const { key } = row;
-    if (row.parked || row.role !== 'employee' || !keys.has(key)) continue;
+    if (row.parked || !['employee', 'office'].includes(row.role) || !keys.has(key)) continue;
     if (!/^[a-z0-9-]+(?:\.[a-z0-9-]+)+$/.test(key)) throw new Error('Invalid video key');
     const { meta } = loadCase(key);
-    if (meta.parked || meta.role !== 'employee' || !['phone', 'tall'].includes(meta.shape || row.shape || 'phone')) continue;
+    if (meta.parked || meta.role !== row.role) continue;
+    if (meta.role === 'office') {
+      if (!office[key] || meta.shape !== 'wide') throw new Error(`Check the office screen for ${key}`);
+    } else if (!['phone', 'tall'].includes(meta.shape || row.shape || 'phone')) continue;
     keys.delete(key);
     cases.push({ meta, langs: row.langs });
   }
@@ -59,6 +87,9 @@ function recording(key, screen, info) {
   const result = { voices: [], captions: [], files: [] };
   const listed = (items, lang) => Array.isArray(items) ? items.includes(lang) : !!items?.[lang];
   if (info?.passed === true) {
+    for (const folder of [path.join(outRoot, key), dir]) {
+      if (!fs.lstatSync(folder).isDirectory()) throw new Error('Check the recording folder.');
+    }
     const run = JSON.parse(fs.readFileSync(path.join(dir, 'run.json'), 'utf8'));
     if (run.key !== key || run.lang !== screen || run.passed !== true ||
         run.recordedAt !== info.recordedAt || run.brandHits?.length) {
@@ -97,15 +128,18 @@ function recording(key, screen, info) {
   return result.voices.length ? result : { voices: [], captions: [], files: [] };
 }
 
-function buildCatalog() {
-  return employeeCases().map(({ meta, langs }) => {
+function buildCatalog(files = []) {
+  return guideCases().map(({ meta, langs }) => {
     const { key, group, role, pages } = meta;
-    if (!group || !pages?.length || !pages.every(p => /^\/my(?:\/[a-z0-9_-]+)*$/.test(p))) {
+    if (role === 'employee' && (!group || !pages?.length || !pages.every(p => /^\/my(?:\/[a-z0-9_-]+)*$/.test(p)))) {
       throw new Error(`Check the group and pages for ${key}`);
     }
     const order = guideOrder.indexOf(key) + 1;
     if (!order) throw new Error(`Choose a place for ${key} in guideOrder.`);
-    const entry = { key, order, group, role, shape: 'tall', pages: [...pages], langs: {} };
+    const entry = role === 'office'
+      ? { key, order, role, shape: 'wide', ...office[key], langs: {} }
+      : { key, order, group, role, shape: 'tall', pages: [...pages], langs: {} };
+    const screens = screenLanguages(meta);
     // The Home tour ends by showing where to find other pages under More.
     if (key === 'start.sign-in-and-home' && !pages.includes('/my/more')) entry.pages.push('/my/more');
     for (const lang of languages) {
@@ -115,9 +149,12 @@ function buildCatalog() {
           !phrases.length || phrases.some(p => typeof p !== 'string' || !p.trim())) {
         throw new Error(`Missing title or search phrases for ${key}/${lang}`);
       }
-      const length = langs[lang]?.seconds ?? langs.en?.seconds;
+      const picture = screens.includes(lang) ? lang : 'en';
+      const length = langs[picture]?.seconds ?? langs.en?.seconds;
       if (!Number.isFinite(length) || length <= 0) throw new Error(`Missing duration for ${key}/${lang}`);
-      const { voices, captions } = recording(key, lang, langs[lang]);
+      const media = recording(key, lang, screens.includes(lang) ? langs[lang] : null);
+      for (const file of media.files) files.push({ key, ...file });
+      const { voices, captions } = media;
       entry.langs[lang] = {
         title, seconds: Math.max(1, Math.round(length)), phrases, voices, captions,
       };
@@ -129,10 +166,10 @@ function buildCatalog() {
 
 if (require.main === module) {
   const catalog = buildCatalog();
-  if (!catalog.length) throw new Error('No employee videos found. Check out/catalog.json first.');
+  if (!catalog.length) throw new Error('No videos found. Check out/catalog.json first.');
   fs.mkdirSync(path.dirname(destination), { recursive: true });
   fs.writeFileSync(destination, JSON.stringify(catalog, null, 2) + '\n');
   console.log(`Wrote ${catalog.length} videos to pb_help_videos/data/catalog.json`);
 }
 
-module.exports = { employeeCases, languages, recording, buildCatalog };
+module.exports = { guideCases, languages, recording, buildCatalog };
