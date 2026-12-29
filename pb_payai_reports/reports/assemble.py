@@ -284,6 +284,14 @@ def assemble(plan, results, *, meta=None, brand=None, translate=None, format_day
             title = _title(label, groups, currency, _)
             source = dict(measure=measure, group_by=groups, period=period, filters=plan['filters'],
                           currency=currency, rows=total.count)
+            # What a reader may be told about where a number comes from: plain words only.
+            # Everything else in `source` is for the engine and is never printed.
+            display = [[_('What'), label], [_('Period'), now_label if now else subtitle]]
+            if groups:
+                display.append([_('Grouped by'), ', '.join(_(DIMENSIONS[g]) for g in groups)])
+            if plan['filters']:
+                display.append([_('Limited to'), _('Your chosen companies or departments')])
+            source['display'] = display
             fmt = definition['format']
             spec = dict(format=fmt, label=label, decimals=0 if fmt == 'integer' else places)
             if fmt == 'money':

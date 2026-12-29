@@ -153,7 +153,11 @@ class Assemble(unittest.TestCase):
         doc = report(CHART, [pay(1), pay(3)], findings=True)
         for container in ('figures', 'datasets'):
             for record in doc[container].values():
-                self.assertEqual(record['source'], {
+                source = dict(record['source'])
+                display = source.pop('display')
+                self.assertEqual([pair[0] for pair in display], ['What', 'Period', 'Grouped by', 'Limited to'])
+                self.assertNotIn('[1]', str(display))    # no record ids in what a reader is told
+                self.assertEqual(source, {
                     'measure': 'payroll_gross', 'group_by': ['department'], 'currency': 'USD',
                     'period': {'from': '2024-02-01', 'to': '2024-02-29'}, 'filters': {'company': [1]},
                     'rows': 2})

@@ -168,7 +168,7 @@ class ReportEngine(models.AbstractModel):
             raise PlanError([self.env._('Please check which figure to open.')],
                             [self.env._('Make the report again.')])
 
-        if not isinstance(source, dict) or set(source) != required:
+        if not isinstance(source, dict) or set(source) - {'display'} != required:
             invalid()
         groups, currency = source['group_by'], source['currency']
         if (not isinstance(groups, list) or not isinstance(currency, str)
