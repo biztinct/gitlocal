@@ -267,6 +267,8 @@ def assemble(plan, results, *, meta=None, brand=None, translate=None, format_day
         label = _(definition['label'])
         if len(results) == 1:
             metadata['title'] = _title(label, groups, '', _)
+        elif len({plan['items'][i]['measure'] for i in results}) == 1:
+            metadata['title'] = label                     # one subject: name it, not "People and pay"
         now = measure == 'contract_wage'
         period = period_of(today, today) if now else plan['period']
         timeline = item['type'] == 'chart' and 'month' in groups

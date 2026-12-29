@@ -382,6 +382,21 @@ class PayaiReport(models.Model):
                           'columns': columns}}
 
     @api.model
+    def _plain_day(self, text):
+        """'2026-11-30' -> '30 November 2026'; '2026-11' -> 'November 2026' (the person's language)."""
+        from datetime import date
+        from odoo.tools import format_date
+        try:
+            parts = [int(p) for p in text.split('-')]
+            if len(parts) == 3:
+                return format_date(self.env, date(*parts), date_format='d MMMM y')
+            if len(parts) == 2:
+                return format_date(self.env, date(parts[0], parts[1], 1), date_format='MMMM y')
+        except (ValueError, TypeError):
+            pass
+        return text
+
+    @api.model
     def _plain_rows(self, rows, source):
         """Detail rows as the person reads them: the value written out with its separators and
         currency, column titles in their language, no technical columns."""
@@ -410,6 +425,8 @@ class PayaiReport(models.Model):
             for key, value in row.items():
                 if key not in titles or isinstance(value, (dict, list)):
                     continue                               # decimals, currency, ids: not for reading
+                if key in ('date', 'month') and isinstance(value, str) and value:
+                    value = self._plain_day(value)
                 if key == 'value':
                     try:
                         value = format_value(value, spec, lang)
