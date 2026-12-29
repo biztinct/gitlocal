@@ -8,12 +8,14 @@ from odoo import _, api, fields, models
 from odoo.exceptions import UserError
 from odoo.addons.pb_timeoff.models.rize_policy import _manager
 
+from .opening_revision import replace_import, review_import
+
 
 class ClosingReview(models.AbstractModel):
     _inherit = 'pb.leave.policy.studio'
 
     def _close_row(self, year, values, duplicates, lock):
-        email, code, joined, country, raw = values
+        email, code, joined, country, raw = values[:5]
         if not email or not code or email.lower() in duplicates:
             raise UserError(_('Check the email and employee code. Use one line per person.'))
         company = self.env.company
@@ -58,6 +60,14 @@ class ClosingReview(models.AbstractModel):
         pair = [('employee_id', '=', employee.id), ('leave_type_id', '=', kind.id)]
         scope = pair + [('year', '=', year)]
         job = self.env['pb.leave.policy.year.opening'].search(scope, limit=1)
+        if len(values) == 7:
+            revised = review_import(policy, employee, kind, job, year, closing, values[5:])
+            if lock:
+                job._stamp({'booking_revision': job.booking_revision + 1})
+            return dict(employee=employee.id, name=employee.name, kind=kind.id, edition=policy.id,
+                        year=year, joined=joined, closing=closing, limit=limit, carry=carry,
+                        lapse=closing-carry, opening=policy.annual_days+carry, history=[],
+                        change=carry-revised['prior'], **revised)
         if job and (job.edition_id != policy or job.employment_start != actual):
             raise UserError(_('Check the January schedule against the joining date and policy.'))
         if lock and job:
@@ -138,8 +148,8 @@ class ClosingReview(models.AbstractModel):
                 continue
             entry = dict(line=number, email=values[0])
             try:
-                if len(values) != 5:
-                    raise UserError(_('Use five columns in the order shown.'))
+                if len(values) not in (5, 7):
+                    raise UserError(_('Use five columns, or seven to correct a current balance.'))
                 entry.update(self._close_row(year, values, duplicates, bool(selected)))
             except UserError as error:
                 if selected:
@@ -164,6 +174,9 @@ class ClosingReview(models.AbstractModel):
             if rows != selected or any(not r['changed'] for r in rows):
                 raise UserError(_('The balances changed. Preview them again.'))
             for row in rows:
+                if row.get('original'):
+                    replace_import(self.env, row, reason.strip())
+                    continue
                 review = self.env['pb.leave.year.close'].sudo().create(dict(
                     employee_id=row['employee'], leave_type_id=row['kind'], edition_id=row['edition'],
                     year=year, joined=row['joined'], closing=row['closing'], carry=row['carry'],

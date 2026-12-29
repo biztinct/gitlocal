@@ -93,3 +93,39 @@ class TestClosingReview(TransactionCase):
             self.assertEqual(booking.state,'validate')
             self.assertEqual(self.policy.post_rollover(self.employee.id,self.kind.id,2031,'Retry','2029-01-10').days,12)
             self.assertEqual(total(),32)
+
+    def test_revise_imported_balance_before_january(self):
+        with patch.object(fields.Date, 'today', return_value=date(2030, 12, 29)):
+            original = self.policy.post_opening_balance(
+                self.employee.id, self.kind.id, '2030-12-28', 10, 0, 10, 'First review', '2029-01-10')
+            job = self.env['pb.leave.policy.year.opening'].create(dict(
+                employee_id=self.employee.id, edition_id=self.policy.id, leave_type_id=self.kind.id,
+                year=2031, employment_start='2029-01-10', review_reference='Demo schedule'))
+            job.action_schedule()
+            self.employee.date_of_joining = '2030-01-10'
+            line = self.line.replace('2029-01-10', '2030-01-10')
+            for bad in ('12', '12,0', '12,0,nan', '12,0,9', '12,1,9', '12,0,-8'):
+                self.assertTrue(self.studio.preview_closing(2031, line + bad)[0].get('issue'))
+            text = line + '12,0,8'
+            rows = self.studio.preview_closing(2031, text)
+            self.assertEqual((rows[0]['prior'], rows[0]['carry']), (10, 8))
+            self.studio.approve_closing(2031, text, rows, 'Revised by HR')
+            self.assertEqual(job.employment_start, self.employee.date_of_joining)
+            self.assertEqual(original.allocation_id.state, 'refuse')
+            self.assertEqual(original.days, 10)
+            self.assertFalse(self.studio.preview_closing(2031, text)[0]['changed'])
+            with self.assertRaises(UserError):
+                self.studio.approve_closing(2031, text, rows, 'Stale')
+            zero = line + '0,0,20'
+            self.studio.approve_closing(2031, zero, self.studio.preview_closing(2031, zero), 'Final')
+            plan = job._forecast(fields.Date.today(), dict(show_from='2030-12-01', expires='2031-12-31'))
+            self.assertEqual(plan['left'], 20)
+            self.assertFalse(self.studio.preview_closing(2031, zero)[0]['changed'])
+            user = new_test_user(self.env, login='review_zero_demo', groups='base.group_portal')
+            self.employee.user_id = user
+            ess = self.env['pb.ess.workforce'].with_user(user)
+            with patch.object(fields.Date, 'context_today', return_value=date(2030, 12, 29)):
+                tiles = [b for b in ess.get_my_leave()['balances'] if b['id'] == self.kind.id]
+                self.assertEqual([(b['taken'], b['balance']) for b in tiles], [(20, 0)])
+            with patch.object(fields.Date, 'context_today', return_value=date(2031, 1, 1)):
+                self.assertNotIn(self.kind.id, [b['id'] for b in ess.get_my_leave()['balances']])

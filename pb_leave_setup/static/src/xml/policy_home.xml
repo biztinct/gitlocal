@@ -20,6 +20,7 @@
               <summary>Import or correct closing balances · <t t-esc="d.year - 1"/></summary>
               <div class="pbgs-stack">
                 <p>Enter unused annual days on 31 December. Include all leave taken that year. Use one row per person for an import or a correction.</p>
+                <p t-if="d.year > d.current">To correct a balance already imported for someone scheduled for January, add two more columns after closing days. Enter days carried into this year, then days used this year. For example, <b>12,2,10</b> means 12 left, 2 carried in and 10 used. Update the joining date in Employees first if it changed.</p>
                 <label>Work email, employee code, joining date, country code, closing days
                   <textarea rows="3" t-model="state.closeText" t-on-input="clearClose"
                     placeholder="person@example.com,EMP01,2024-05-01,IN,12.5"/>
@@ -28,7 +29,7 @@
                   <label>Or choose a CSV file<input type="file" accept=".csv,.tsv,.txt" t-on-change="readClosingFile"/></label>
                   <button type="button" class="pbgs-btn pbgs-btn--out" t-on-click="() => this.checkClosing(false)" t-att-disabled="!state.closeText.trim()">Preview balances</button>
                 </div>
-                <p class="pbgs-sub">Before January, this saves the closing figures. Schedule the people below. After opening, only the difference in carry changes the balance.</p>
+                <p class="pbgs-sub">A seven-column correction updates the current balance and January estimate together. For a new import, schedule people below. After opening, only the difference in carry changes the balance.</p>
                 <p t-if="state.closeError" role="alert" t-esc="state.closeError"/>
                 <t t-if="state.closingRows.length">
                   <div class="pblp-preview">
@@ -38,7 +39,10 @@
                       <span><b t-esc="r.name || r.email"/><small t-if="r.name" t-esc="r.email"/></span>
                       <span t-if="r.issue" t-esc="r.issue"/>
                       <t t-else="">
-                        <span>Closing days · <t t-esc="daysText(r.closing)"/>
+                        <span>Closing days · <t t-if="r.original and r.previous !== r.closing"><t t-esc="daysText(r.previous)"/> → </t><t t-esc="daysText(r.closing)"/>
+                          <small t-if="r.original and r.previous_used !== r.used">Days used · <t t-esc="daysText(r.previous_used)"/> → <t t-esc="daysText(r.used)"/></small>
+                          <small t-if="r.original and r.previous_brought !== r.brought">Carried in · <t t-esc="daysText(r.previous_brought)"/> → <t t-esc="daysText(r.brought)"/></small>
+                          <small t-if="r.original and r.scheduled_start !== r.joined">Joining date · <t t-esc="r.scheduled_start"/> → <t t-esc="r.joined"/></small>
                           <small>Carry · <t t-esc="daysText(r.prior)"/> → <t t-esc="daysText(r.carry)"/></small>
                           <small>Days lost · <t t-esc="daysText(r.lapse)"/></small>
                         </span>

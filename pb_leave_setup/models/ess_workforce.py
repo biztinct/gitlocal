@@ -44,8 +44,6 @@ class PbEssWorkforce(models.AbstractModel):
                     reserved_label=self._leave_number(plan['booked'] + plan['waiting']),
                     left_label=self._leave_number(plan['left']))
                 break
-        if not balances:
-            return res
         today = fields.Date.context_today(self)
         type_ids = [b['id'] for b in balances]
         TO = self.env['pb.timeoff'].sudo()
@@ -82,6 +80,27 @@ class PbEssWorkforce(models.AbstractModel):
             if kind and kind._pb_ls_earns():
                 b.update(self._pb_ls_tile_lines(Earn, kind, emp, today))
             kept.append(b)
+        # A verified zero has no native allocation. Only the latest current
+        # opening for this employee counts, never an expired or replaced one.
+        missing = annual.filtered(lambda t: t.id not in {b['id'] for b in kept})
+        if missing:
+            openings = self.env['pb.leave.policy.posting'].sudo().search([
+                ('employee_id', '=', emp.id), ('company_id', '=', emp.company_id.id),
+                ('leave_type_id', 'in', missing.ids), ('kind', '=', 'opening'),
+                ('year', '=', today.year), ('cutover_date', '<=', today),
+            ], order='id desc')
+            for kind in missing:
+                latest = openings.filtered(lambda p: p.leave_type_id.id == kind.id)[:1]
+                if (not latest or latest.days or latest.allocation_id or not latest.review_reference
+                        or not latest.opening_taken_days):
+                    continue
+                used = latest.opening_taken_days
+                kept.append(dict(
+                    id=kind.id, name=self._portal_leave_name(kind), annual=True,
+                    allocated=used, taken=used, balance=0, pending=0, pending_label='', low=True,
+                    balance_label=_('%(balance)s days left', balance=self._leave_number(0)),
+                    used_label=_('%(taken)s of %(allocated)s days used',
+                                 taken=self._leave_number(used), allocated=self._leave_number(used))))
         res['balances'] = kept
         return res
 
