@@ -50,6 +50,12 @@ _SYS_FIELDS = frozenset({
     # WDGAP S6-A: where the request came from, who proposed it, and the
     # approver's reason when it was sent back or turned down.
     'pb_origin', 'proposed_by_id', 'pb_decision_note',
+    # BANKOWN: which import a change came from. Written by hand, it would put
+    # somebody's own change into another person's "Approve all in this file".
+    'pb_import_key', 'pb_import_label',
+    # BANKOWN: always the employee's own company (`_pb_company_of`). It picks
+    # the approvers and where the same account number is looked for.
+    'company_id',
 })
 # What the approvers review: frozen to the owner once the request leaves
 # draft (HR/finance may still correct the extraction during review), and
@@ -219,7 +225,27 @@ class PbBankChangeRequest(models.Model):
                             and rec.employee_id.id != vals['employee_id']):
                         raise AccessError(_(
                             "Only HR can re-target a bank change request."))
-        return super().write(vals)
+        if vals.get('employee_id'):
+            company = self._pb_company_of(vals['employee_id'])
+            if company:
+                vals = dict(vals, company_id=company.id)
+        res = super().write(vals)
+        if 'attachment_id' in vals:
+            self._pb_check_attachment()
+        return res
+
+    @api.model
+    def _pb_company_of(self, employee_id):
+        return self.env['hr.employee'].sudo().browse(employee_id).exists().company_id
+
+    def _pb_check_attachment(self):
+        """BANKOWN: the document is read as superuser when it is scanned, so
+        a person may only attach a file they can open themselves."""
+        if self.env.su:
+            return
+        documents = self.sudo().attachment_id
+        if documents:
+            documents.with_env(self.env).check_access('read')
 
     # WDGAP S6-A (FACTS §0.3): this body sat under `return super().write()`
     # with its `def` line lost, so it never ran and the base rule applied
@@ -431,7 +457,11 @@ class PbBankChangeRequest(models.Model):
             raise UserError(_("A decided request cannot be re-scanned."))
         if not self.attachment_id:
             raise UserError(_("Upload a document first."))
-        job = self.env['biz.doc.ocr.job'].create({
+        self.check_access('write')
+        # sudo: the job's rows hold what was read off the document, and no
+        # login writes them directly (biz_doc_ocr access list); whether this
+        # person may scan THIS request was asked on the line above.
+        job = self.env['biz.doc.ocr.job'].sudo().create({
             'res_model': self._name, 'res_id': self.id,
             'payload': json.dumps({'attachment_id': self.attachment_id.id}),
         })
@@ -510,16 +540,51 @@ class PbBankChangeRequest(models.Model):
     @api.model_create_multi
     def create(self, vals_list):
         sys_ok = self._sys_allowed()
+        if not sys_ok:
+            # the same values sent as `default_…` would skip the strip below
+            drop = {'default_%s' % f
+                    for f in _SYS_FIELDS | {'duplicate_ack', 'state'}}
+            if drop.intersection(self.env.context):
+                self = self.with_context({
+                    k: v for k, v in self.env.context.items() if k not in drop})
         for vals in vals_list:
             if not sys_ok:
                 for f in _SYS_FIELDS.intersection(vals):
                     vals.pop(f)
                 if 'duplicate_ack' in vals and not self._is_reviewer():
                     vals.pop('duplicate_ack')
+                # A value left out is filled from the person's saved defaults
+                # (`ir.default`), which every login may write for itself: give
+                # each system value its plain starting value here instead.
+                for f in (_SYS_FIELDS | {'duplicate_ack', 'state'}) - {'name'}:
+                    # (a list field is left alone: an empty list written by
+                    # a person who cannot read employees is refused)
+                    if f not in vals and not self._fields[f].type.endswith('2many'):
+                        vals[f] = self._pb_plain_default(f)
+                if not vals.get('employee_id'):
+                    # the company follows the employee however it was named
+                    emp = self.default_get(['employee_id']).get('employee_id')
+                    if emp:
+                        vals['employee_id'] = emp
+            if vals.get('employee_id'):
+                company = self._pb_company_of(vals['employee_id'])
+                if company:
+                    vals['company_id'] = company.id
             if not vals.get('name') or vals['name'] == _('New'):
                 vals['name'] = self.env['ir.sequence'].next_by_code(
                     'pb.bank.change.request') or _('New')
-        return super().create(vals_list)
+        records = super().create(vals_list)
+        records._pb_check_attachment()
+        return records
+
+    @api.model
+    def _pb_plain_default(self, name):
+        """The starting value the code gives a field, never a saved default."""
+        field = self._fields[name]
+        if not field.default:
+            return False
+        value = field.convert_to_cache(field.default(self), self, validate=False)
+        return field.convert_to_write(field.convert_to_record(value, self), self)
 
     # masked helper for the UI (account rendered •••• 4321 everywhere but the
     # HR/finance verify view)

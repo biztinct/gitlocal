@@ -280,6 +280,23 @@ class PbBankChangeRequestSelfService(models.Model):
         return True
 
     # ======================================================= the portal door
+    # BANKOWN (2026-12-29): the methods below read and write as superuser,
+    # because an employee login holds no right on this model. They are called
+    # by the employee pages only, which resolve the request from the session:
+    # `@api.private` keeps a browser from calling them with any id, and
+    # `_pb_check_own` asks once more whose request it is.
+    def _pb_check_own(self):
+        """Refuse a request that is not the caller's own. Server code that
+        already resolved the owner works on a sudo record and is let through;
+        a browser call never carries that."""
+        self.ensure_one()
+        if self.env.su:
+            return
+        owner = self.sudo().exists().employee_id.user_id
+        if not owner or owner != self.env.user:
+            raise AccessError(_("You can only change your own bank details."))
+
+    @api.private
     @api.model
     def pb_portal_start(self, employee, data, filename, mimetype, doc_kind='other'):
         """Start a bank change for `employee` — the caller's OWN employee,
@@ -330,9 +347,10 @@ class PbBankChangeRequestSelfService(models.Model):
             req.action_validate()
         return req
 
+    @api.private
     def pb_portal_update(self, values):
         """The employee corrects what was read, while it is a draft."""
-        self.ensure_one()
+        self._pb_check_own()
         rec = self.sudo()
         if rec.state != 'draft':
             raise UserError(_("This change is already sent. Take it back first "
@@ -352,6 +370,7 @@ class PbBankChangeRequestSelfService(models.Model):
     def action_submit(self):
         """BK1: HR's staff bank screen sends through the same route; a
         company that has none yet gets the shipped "a second person" one."""
+        self.check_access('write')
         for rec in self:
             rec._pb_ensure_route()
         return super().action_submit()
@@ -370,8 +389,9 @@ class PbBankChangeRequestSelfService(models.Model):
             _logger.warning('pb_bank_ocr: no bank route could be laid for %s',
                             self.company_id.name, exc_info=True)
 
+    @api.private
     def pb_portal_send(self):
-        self.ensure_one()
+        self._pb_check_own()
         rec = self.sudo()
         if rec.state != 'draft':
             raise UserError(_("This change is already sent."))
@@ -387,8 +407,9 @@ class PbBankChangeRequestSelfService(models.Model):
         rec.invalidate_recordset()
         return rec
 
+    @api.private
     def pb_portal_withdraw(self):
-        self.ensure_one()
+        self._pb_check_own()
         rec = self.sudo()
         if rec.state in ('approved', 'refused'):
             raise UserError(_("This change is already decided, so it cannot be "
@@ -404,9 +425,10 @@ class PbBankChangeRequestSelfService(models.Model):
         rec.invalidate_recordset()
         return True
 
+    @api.private
     def pb_portal_view(self):
         """What the employee's page shows — masked, in plain words."""
-        self.ensure_one()
+        self._pb_check_own()
         rec = self.sudo()
         sent_back = rec.state == 'draft' and bool(rec.pb_decision_note)
         checks = []
