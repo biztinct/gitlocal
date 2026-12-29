@@ -23,7 +23,7 @@ MEASURE_WORDS = {
     'payroll_net': ('net pay', 'net salary', 'take home', 'thuc linh', 'luong thuc nhan', 'gaji bersih'),
     'payroll_deductions': ('deductions', 'khau tru', 'potongan'),
     'payroll_employer_cost': ('employer contribution', 'employer cost', 'cong ty dong', 'kontribusi perusahaan'),
-    'average_gross': ('average pay', 'average salary', 'average gross', 'luong trung binh', 'gaji rata'),
+    'average_gross': ('average gross pay', 'average gross salary', 'average pay', 'average salary', 'average gross', 'luong trung binh', 'gaji rata'),
     'overtime_pay': ('overtime pay', 'overtime cost', 'tien tang ca', 'upah lembur'),
     'overtime_hours': ('overtime hours', 'extra hours', 'overtime', 'gio tang ca', 'tang ca', 'jam lembur', 'lembur'),
     'deduction_by_type': ('deductions by type', 'kinds of deduction', 'insurance and tax'),
@@ -95,16 +95,18 @@ def _first(text, table):
 
 
 def find_measures(text, catalogue):
+    # the longest phrase of ANY measure first: "average gross pay" is not "gross pay",
+    # "deductions by type" is not "deductions", "overtime pay" is not "overtime"
+    pairs = sorted(((phrase, key) for key, phrases in MEASURE_WORDS.items() if key in catalogue
+                    for phrase in phrases), key=lambda pair: len(pair[0]), reverse=True)
     found, rest = [], text
-    for key, phrases in MEASURE_WORDS.items():
-        if key not in catalogue:
-            continue
-        for phrase in sorted(phrases, key=len, reverse=True):
-            if _has(rest, phrase):
+    for phrase, key in pairs:
+        if _has(rest, phrase):
+            rest = re.sub(r'(?<![a-z])' + re.escape(phrase) + r'(?![a-z])', ' ', rest)
+            if key not in found:
                 found.append(key)
-                rest = rest.replace(phrase, ' ')      # "overtime pay" must not also match "overtime"
-                break
-    return found
+    order = list(MEASURE_WORDS)
+    return sorted(found, key=order.index)
 
 
 def find_dimensions(text, allowed):
@@ -134,11 +136,21 @@ def rules_plan(question, catalogue, current=None):
     text = fold(question)
     measures = find_measures(text, catalogue)
     kind = _first(text, KIND_WORDS)
-    period = _first(text, PERIOD_WORDS)
     chart = _first(text, CHART_WORDS)
-    compare = ('same_period_last_year' if any(_has(text, p) for p in ('year on year', 'same period last year', 'yoy'))
-               else 'previous_period' if any(_has(text, p) for p in ('compare', 'change', 'versus', ' vs ', 'so voi'))
+    yearly = ('year on year', 'year over year', 'same period last year', 'same time last year',
+              'same months last year', 'yoy', 'cung ky nam truoc', 'cung ky nam ngoai', 'periode yang sama tahun lalu')
+    compare = ('same_period_last_year' if any(_has(text, p) for p in yearly)
+               else 'previous_period' if any(_has(text, p) for p in (
+                   'compare', 'compared', 'change', 'versus', 'vs', 'so voi', 'so sanh', 'bandingkan', 'dibandingkan'))
                else None)
+    without = text
+    for phrase in yearly:                        # "same period last year" is not the period "last year"
+        without = without.replace(phrase, ' ')
+    period = _first(without, PERIOD_WORDS)
+    bare = without                               # "last month" is a period, not "month by month"
+    for _key, phrases in PERIOD_WORDS:
+        for phrase in sorted(phrases, key=len, reverse=True):
+            bare = re.sub(r'(?<![a-z])' + re.escape(phrase) + r'(?![a-z])', ' ', bare)
     pivot = _has(text, 'pivot')
 
     if not measures and current:
@@ -149,18 +161,26 @@ def rules_plan(question, catalogue, current=None):
         allowed = set()
         for item in charts:
             allowed |= set(catalogue.get(item.get('measure'), {}).get('dimensions', []))
-        dims = find_dimensions(text, allowed)
+        dims = find_dimensions(bare, allowed)
         changed = False
         if kind:
             plan['kind'], changed = kind, True
         if period:
             plan['period'], changed = {'preset': period}, True
+        if compare:
+            for item in plan['items']:
+                if item.get('type') == 'kpi' and item.get('measure') not in ('contract_wage', 'open_roles'):
+                    item['compare'], changed = compare, True
         for item in charts:
             own = catalogue.get(item.get('measure'), {}).get('dimensions', [])
             fit = [d for d in dims if d in own][:2]
             if fit and item['type'] == 'chart':
                 item['group_by'], changed = fit, True
                 item.pop('chart', None)
+            elif fit and item['type'] == 'table':
+                item['group_by'], changed = fit, True     # the table follows its chart
+            elif len(fit) == 2 and item['type'] == 'pivot':
+                item['rows'], item['cols'], changed = [fit[0]], [fit[1]], True
             if chart and item['type'] == 'chart':
                 item['chart'], changed = chart, True
         return plan if changed else None
@@ -171,13 +191,17 @@ def rules_plan(question, catalogue, current=None):
     items = []
     for key in measures[:3]:
         spec = catalogue[key]
-        dims = find_dimensions(text, set(spec['dimensions']))[:2]
+        dims = find_dimensions(bare, set(spec['dimensions']))
+        if key == 'deduction_by_type' and 'deduction_type' not in dims:
+            dims.insert(0, 'deduction_type')
+        dims = dims[:2]
         kpi = {'type': 'kpi', 'measure': key}
-        if compare and key != 'contract_wage':
+        if compare and key not in ('contract_wage', 'open_roles'):
             kpi['compare'] = compare
         items.append(kpi)
         if not dims:
-            dims = [d for d in ('department', 'month') if d in spec['dimensions']][:1]
+            dims = [d for d in ('deduction_type', 'leave_type', 'stage', 'department', 'month')
+                    if d in spec['dimensions']][:1]
         if 'month' in spec['dimensions'] and 'month' not in dims and len(measures) == 1:
             items.append({'type': 'chart', 'measure': key, 'group_by': ['month'], 'chart': 'line'})
         if dims:

@@ -13,21 +13,26 @@ WHAT THE OUTSIDE AI IS ALLOWED TO DO HERE, AND NOTHING ELSE
    written as a word, an unknown token or a stray brace is thrown away. One retry, then the
    report keeps only the sentences Payobook wrote itself.
 
-WHAT IS NEVER SENT: rows about one named person (any figure or table grouped by employee), ids,
-logins, the company's settings. Department, job, country and scheme names ARE sent as labels of
-the totals — the same as PayAI's chat does today.
+WHAT IS NEVER SENT: rows about one named person (any figure or table grouped by employee), record
+ids (the filters of the plan on screen are left out of the prompt), logins, the company's
+settings, and — for pay — the figure of one single group ("highest value", "share of total"),
+because a group can be one person. Names of employees and of the person's companies found in the
+question are replaced before it leaves. The wording step sees totals and changes only, under
+generic captions.
 
 No AI connection, or the AI fails: `rules_plan` makes the plan and the wording step is skipped.
 The report is complete either way.
 """
 import json
 import logging
+import re
 
 from odoo import api, models
 from odoo.addons.pb_payroll_ai_insights.models.ai_redaction import generic_scrub
 
+from ..reports.catalogue import MEASURES
 from ..reports.plan import PlanError, validate_plan
-from ..reports.rules_planner import rules_plan
+from ..reports.rules_planner import fold, rules_plan
 from ..reports.wording import (
     MAX_FIGURES_SENT, MAX_QUESTION, MAX_SENTENCES, extract_json, sentence_is_clean)
 
@@ -85,13 +90,33 @@ class PayaiReportPlanner(models.AbstractModel):
             "(by position, starting at 0); do not use filters unless the plan on screen has them.",
         ]
         if current:
+            # the filters hold record ids: they stay here and are put back after the answer
             parts.append("PLAN ON SCREEN (change only what the person asks): "
-                         + json.dumps({k: current[k] for k in ('kind', 'period', 'filters', 'items')
+                         + json.dumps({k: current[k] for k in ('kind', 'period', 'items')
                                        if k in current}, ensure_ascii=False, default=str))
         if problems:
             parts.append("YOUR LAST PLAN WAS REFUSED: " + ' '.join(problems))
         parts.append("QUESTION: " + question)
         return "\n".join(parts)
+
+    def _without_names(self, question):
+        """The question with the names of employees and of the person's companies replaced.
+
+        The list of names is read with full rights on purpose: a name the person may not see is
+        still a name that must not leave. Nothing from the list is returned or shown."""
+        folded = fold(question)
+        if not folded:
+            return question
+        companies = self.env.user.company_ids
+        names = set(companies.sudo().mapped('name'))
+        staff = self.env['hr.employee'].sudo().with_context(active_test=False).search_read(
+            [('company_id', 'in', companies.ids)], ['name'])
+        names.update(row['name'] for row in staff)
+        hits = sorted((n.strip() for n in names if n and len(n.strip()) >= 4 and fold(n) in folded),
+                      key=len, reverse=True)
+        for name in hits[:20]:
+            question = re.sub(r'(?<!\w)%s(?!\w)' % re.escape(name), '[name]', question, flags=re.IGNORECASE)
+        return question
 
     @api.private
     @api.model
@@ -100,8 +125,9 @@ class PayaiReportPlanner(models.AbstractModel):
 
         The returned plan has passed `validate_plan`. `messages` are plain sentences for the
         person when no plan could be made."""
-        question = generic_scrub((question or '').strip())[:MAX_QUESTION]
+        question = (question or '').strip()[:MAX_QUESTION * 2]
         fallback = rules_plan(question, catalogue, current)
+        question = generic_scrub(self._without_names(question))[:MAX_QUESTION]
         provider = self._provider()
         problems = []
         if provider is not None:
@@ -140,7 +166,12 @@ class PayaiReportPlanner(models.AbstractModel):
         out = {}
         for fid, figure in doc.get('figures', {}).items():
             source = figure.get('source') or {}
-            if 'employee' in (source.get('group_by') or []):
+            groups = [g for g in (source.get('group_by') or []) if g not in ('month', 'quarter', 'year')]
+            if 'employee' in groups:
+                continue
+            is_pay = (MEASURES.get(source.get('measure')) or {}).get('is_pay', True)
+            if is_pay and groups and fid.endswith(('_highest', '_share')):
+                # the figure of ONE group (highest, share): a group can be one person
                 continue
             label = figure.get('label') or ''
             if not label:
@@ -156,9 +187,11 @@ class PayaiReportPlanner(models.AbstractModel):
         parts = [
             "You write the short commentary of a business report in %s, in very easy words." % language,
             'Answer with ONE JSON object: {"sentences": ["...", "..."]} — at most %d sentences.' % MAX_SENTENCES,
-            "HARD RULES: never type a digit or a number word. Where a number belongs, write its token "
-            "exactly as given, like {{fig:f_total}}. Use only tokens from the list. Do not use the "
-            "percent sign. Say what stands out and what to look at next; do not invent causes.",
+            "HARD RULES: never type a digit, a number word (not even one, first, second, half, both, "
+            "quarter or none), a Roman numeral or the percent sign. Where a number belongs, write its "
+            "token exactly as given, like {{fig:f_total}}, with words between any two tokens. Use only "
+            "tokens from the list. Name no person, company or software product. Say what stands out "
+            "and what to look at next; do not invent causes.",
             "REPORT: " + ((doc.get('meta') or {}).get('title') or ''),
             "FIGURES (token: label = value shown to the reader):",
         ]

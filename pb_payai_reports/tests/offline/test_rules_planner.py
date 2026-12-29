@@ -102,7 +102,7 @@ class Wording(unittest.TestCase):
                 self.assertFalse(clean(bad, self.IDS))
 
     def test_ordinary_words_pass(self):
-        for good in ('One team stands out: Sales.', 'Look at overtime first.',
+        for good in ('A team stands out: Sales.', 'Look at overtime next.',
                      'Phòng Kinh doanh có chi phí cao nhất: {{fig:f_total}}.'):
             with self.subTest(good=good):
                 self.assertTrue(clean(good, self.IDS))
@@ -125,3 +125,53 @@ class Wording(unittest.TestCase):
 
 if __name__ == '__main__':
     unittest.main()
+
+
+class ReviewRound(unittest.TestCase):
+    """Faults a second reviewer reproduced; each must stay fixed."""
+
+    def plan(self, question, current=None):
+        plan = rules_plan(question, CAT, current)
+        if plan is not None:
+            validate_plan(plan, CAT, TODAY)
+        return plan
+
+    def measures(self, plan):
+        return {i['measure'] for i in plan['items'] if 'measure' in i}
+
+    def test_average_gross_pay_is_the_average(self):
+        self.assertEqual(self.measures(self.plan('average gross pay by department')), {'average_gross'})
+
+    def test_deductions_by_type_keeps_the_breakdown(self):
+        plan = self.plan('deductions by type last month')
+        self.assertEqual(self.measures(plan), {'deduction_by_type'})
+        self.assertIn(['deduction_type'], [i.get('group_by') for i in plan['items']])
+
+    def test_same_period_last_year_compares(self):
+        first = self.plan('payroll cost by department for the last 3 months')
+        again = self.plan('Compare with the same period last year', first)
+        self.assertEqual(again['period'], {'preset': 'last_3_months'})
+        self.assertEqual([i['compare'] for i in again['items'] if i['type'] == 'kpi'], ['same_period_last_year'])
+
+    def test_table_follows_the_chart(self):
+        first = self.plan('payroll cost by department')
+        again = self.plan('split it by country', first)
+        tables = [i['group_by'] for i in again['items'] if i['type'] == 'table']
+        self.assertTrue(tables and all(g == ['country'] for g in tables))
+
+    def test_number_words_in_three_languages(self):
+        ids = {'a', 'b'}
+        for bad in ('zero people left', 'thirteen joined', 'a fifth of pay', 'Chapter XIV', 'June fourth at noon',
+                    'Có một phòng ban', 'hai phòng', 'lương tăng năm lần', 'tỷ đồng', 'Ada dua tim',
+                    'sepertiga gaji', 'up per-cent', 'about {{fig:a}}％', '{{fig:a}}{{fig:b}}',
+                    '{{fig:a}}.{{fig:b}} in total', '{{fig:a}}th', 'made in Odoo', 'see http://x'):
+            self.assertFalse(clean(bad, ids), bad)
+        for good in ('Gross pay came to {{fig:a}}, mostly from the largest team.',
+                     'Tổng lương trong năm nay là {{fig:a}}.',
+                     'Total gaji adalah {{fig:a}} dan naik dari bulan lalu.',
+                     'Pay rose to {{fig:a}}; the change was {{fig:b}}.'):
+            self.assertTrue(clean(good, ids), good)
+
+    def test_json_with_braces_in_text(self):
+        self.assertEqual(extract_json('x {"a": "}{"} y'), {'a': '}{'})
+        self.assertIsNone(extract_json('{' * 500))

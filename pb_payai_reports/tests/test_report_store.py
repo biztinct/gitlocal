@@ -64,8 +64,12 @@ class TestReportStore(TestReportEngine):
             other.rpc_file(page['report_id'], 'pdf')
         with self.assertRaises(UserError):
             other.rpc_behind(page['report_id'], 'fig:x')
-        self.assertFalse(other.search([('id', '=', page['report_id'])]))
-        self.assertFalse(self.Report.with_user(self.both).search([]))
+        # nobody reads the rows directly, their owner included: the calls are the only way in
+        for user in (self.officer, self.both, self.manager):
+            with self.assertRaises(AccessError):
+                self.Report.with_user(user).search([('id', '=', page['report_id'])])
+        with self.assertRaises(AccessError):
+            self.Report.with_user(self.manager).browse(page['report_id']).read(['doc_json'])
         self.assertEqual(other.rpc_mine(), [])
         # nobody writes or makes a row from the browser
         mine = self.Report.with_user(self.manager).browse(page['report_id'])
@@ -197,6 +201,100 @@ class TestReportStore(TestReportEngine):
         self.assertFalse(fresh['stale'])
         self.assertNotIn('Sample South', fresh['html'])
 
+    # ------------------------------------------- access taken away afterwards
+    def _both(self, companies):
+        return self.Report.with_user(self.both).with_context(allowed_company_ids=companies.ids)
+
+    def test_s18_a_company_taken_away_hides_the_figures_and_the_file(self):
+        page = self.ask(self.both, companies=self.a | self.b)
+        self.assertIn('Sample South', page['html'])
+        out = self._both(self.a | self.b).rpc_file(page['report_id'], 'pdf')
+        self.assertTrue(out['ok'], out)
+        Job = self.env['biz.report.job']
+        job = Job.browse(out['job_id'])
+        self.assertEqual(Job.with_user(self.both).with_context(
+            allowed_company_ids=(self.a | self.b).ids).rpc_status(job.id)['state'], 'queued')
+        self.both.write({'company_ids': [(3, self.b.id)]})
+        # the file first: status and download are refused before anything is cleaned up
+        mine = Job.with_user(self.both).with_context(allowed_company_ids=self.a.ids)
+        with self.assertRaises(AccessError):
+            mine.rpc_status(job.id)
+        with self.assertRaises(AccessError):
+            mine.browse(job.id).check_access('read')
+        shown = self._both(self.a).rpc_open(page['report_id'])
+        self.assertTrue(shown['hidden'])
+        self.assertEqual((shown['html'], shown['formats']), ('', []))
+        self.assertNotIn('Sample South', json.dumps(shown))
+        self.assertFalse(job.exists())
+        self.assertFalse(self._both(self.a).rpc_file(page['report_id'], 'pdf')['ok'])
+        self.assertFalse(self._both(self.a).rpc_behind(page['report_id'], 'fig:a_total')['ok'])
+        again = self.ask(self.both, 'make it a one-page summary', page['report_id'], companies=self.a)
+        self.assertNotIn('Sample South', json.dumps(again))   # the old plan is not a starting point either
+        fresh = self._both(self.a).rpc_refresh(page['report_id'])
+        self.assertNotIn('Sample South', json.dumps(fresh))
+
+    def test_s19_a_role_taken_away_hides_the_figures(self):
+        page = self.ask(self.manager)
+        Report = self.Report.with_user(self.manager).with_context(
+            allowed_company_ids=self.manager.company_ids.ids)
+        self.assertFalse(Report.rpc_open(page['report_id'])['hidden'])
+        keep = self.env.ref('base.group_user') | self.env.ref('pb_payroll_ai_insights.group_payai_user')
+        self.manager.write({'group_ids': [(6, 0, keep.ids)]})
+        shown = Report.rpc_open(page['report_id'])
+        self.assertTrue(shown['hidden'])
+        self.assertEqual(shown['html'], '')
+        self.assertFalse(Report.rpc_file(page['report_id'], 'pdf')['ok'])
+        self.assertFalse(Report.rpc_refresh(page['report_id'])['ok'])
+
+    def test_s20_a_damaged_row_gives_a_plain_message(self):
+        page = self.ask(self.manager)
+        Report = self.Report.with_user(self.manager).with_context(
+            allowed_company_ids=self.manager.company_ids.ids)
+        self.Report.browse(page['report_id']).write({'doc_json': '{broken', 'plan_json': ''})
+        self.assertTrue(Report.rpc_open(page['report_id'])['hidden'])
+        self.assertFalse(Report.rpc_refresh(page['report_id'])['ok'])
+        self.assertFalse(Report.rpc_file(page['report_id'], 'pdf')['ok'])
+        self.assertFalse(Report.rpc_behind(page['report_id'], ['fig'])['ok'])
+        self.assertIsInstance(Report.rpc_mine('many'), list)
+
+    def test_s21_names_ids_and_single_groups_stay_home(self):
+        staff = self.env['hr.employee'].create({'name': 'Quillon Varketh', 'company_id': self.a.id})
+        ai = FakeAI(plans=['{}', '{}'], words=['{}', '{}'])
+        page = self.ask(self.manager, 'Report on gross pay by company last month for quillon varketh at %s'
+                        % self.a.name, ai=ai)
+        self.assertTrue(page['ok'], page)
+        sent = '\n'.join(ai.prompts)
+        self.assertNotIn('varketh', sent.lower())
+        self.assertNotIn(self.a.name, sent)
+        self.assertIn('[name]', sent)
+        words = [p for p in ai.prompts if not p.startswith('You plan')]
+        self.assertTrue(words)
+        self.assertIn('_total}}', '\n'.join(words))
+        # one group's pay can be one person's pay: it is not sent; a month or a head count is
+        doc = json.loads(self.Report.browse(page['report_id']).doc_json)
+        base = next(f for k, f in doc['figures'].items() if k.endswith('_total'))
+
+        def fig(measure, groups):
+            return dict(base, label='Highest value', source=dict(base['source'], measure=measure, group_by=groups))
+        doc['figures'].update(
+            p_highest=fig('payroll_gross', ['department']), p_share=fig('payroll_gross', ['department', 'month']),
+            m_highest=fig('payroll_gross', ['month']), h_highest=dict(fig('headcount', ['department'])),
+            e_total=fig('headcount', ['employee']))
+        kept = self.env['pb.payai.report.planner']._figures_for_words(doc)
+        self.assertFalse({'p_highest', 'p_share', 'e_total'} & set(kept))
+        self.assertTrue({'m_highest', 'h_highest'} <= set(kept))
+        # a follow-up: the plan on screen goes without its filters (record ids)
+        row = self.Report.browse(page['report_id'])
+        plan = json.loads(row.plan_json)
+        plan['filters'] = {'department': [staff.department_id.id or 987654]}
+        row.write({'plan_json': json.dumps(plan)})
+        ai2 = FakeAI(plans=['{}', '{}'])
+        self.ask(self.manager, 'split it by department', page['report_id'], ai=ai2)
+        screen = [line for p in ai2.prompts for line in p.splitlines() if line.startswith('PLAN ON SCREEN')]
+        self.assertTrue(screen)
+        self.assertNotIn('filters', ''.join(screen))
+        self.assertNotIn('987654', '\n'.join(ai2.prompts))
+
     # ------------------------------------------------------ behind, log, RPC
     def test_s15_behind_a_number(self):
         page = self.ask(self.manager)
@@ -220,7 +318,7 @@ class TestReportStore(TestReportEngine):
     def test_s17_only_the_five_calls_are_open_to_the_browser(self):
         for name in ('rpc_ask', 'rpc_open', 'rpc_refresh', 'rpc_file', 'rpc_behind', 'rpc_mine'):
             get_public_method(self.Report, name)
-        for name in ('_compute', '_file', '_mine', '_payload', '_gate', '_log'):
+        for name in ('_compute', '_file', '_mine', '_payload', '_gate', '_log', '_allowed', '_access_mark', '_drop_files'):
             with self.assertRaises(AccessError):
                 get_public_method(self.Report, name)
         planner = self.env['pb.payai.report.planner']

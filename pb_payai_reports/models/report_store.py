@@ -3,9 +3,17 @@
 Written by the orchestrator.
 
 `pb.payai.report` — one row per report a person made. It belongs to ONE person (`user_id`) in
-ONE company; a record rule gives each person only their own rows; nobody else's, whatever their
-role. Rows are written by the server only (no create/write access for anybody); the browser
-talks to five calls:
+ONE company. NOBODY has direct access to the rows (no read, write, create or delete for any
+role): a row holds computed pay figures, and what a person may see can change after the row was
+written. The browser talks to five calls, and every one of them checks the person's access NOW:
+
+    A row carries an ACCESS MARK: a fingerprint of the companies the figures cover, the person's
+    roles and the employees inside their reach, taken when the figures were computed. A call
+    shows or exports stored figures only while today's mark is the same (`_allowed`). Otherwise
+    the figures stay hidden until "Update figures" computes them again with today's access, and
+    the files already made from them are removed. Files are guarded the same way at download
+    (`report_job_guard.py`).
+
 
     rpc_ask(question, report_id=None)   make a report, or change the one on screen
     rpc_open(report_id)                 show it again (the figures are the ones computed then)
@@ -20,6 +28,7 @@ table of the stored document, and its source is read from there.
 `pb.payai.report.log` — who asked what, when, which companies it covered and which files were
 made. Written by the server; read by PayAI administrators only.
 """
+import hashlib
 import json
 import logging
 
@@ -37,6 +46,15 @@ KEEP_REPORTS = 30            # per person; older ones are removed when a new one
 FILE_KINDS = ('pdf', 'xlsx', 'docx', 'pptx')
 
 
+def _json(text, default):
+    """Stored JSON, or `default` when it is missing, damaged or of another shape."""
+    try:
+        value = json.loads(text) if text else default
+    except (TypeError, ValueError):
+        return default
+    return value if isinstance(value, type(default)) else default
+
+
 class PayaiReport(models.Model):
     _name = 'pb.payai.report'
     _description = 'PayAI report'
@@ -52,6 +70,7 @@ class PayaiReport(models.Model):
     notes_json = fields.Text()
     made_by = fields.Selection([('ai', 'AI plan'), ('rules', 'Plan without AI')])
     words = fields.Selection([('written', 'Written'), ('skipped', 'Skipped'), ('refused', 'Refused')])
+    access_mark = fields.Char(help='Fingerprint of what the person could see when the figures were computed.')
 
     # ------------------------------------------------------------- helpers
     @api.model
@@ -71,28 +90,77 @@ class PayaiReport(models.Model):
             raise UserError(self.env._("I could not find that report. Please make it again."))
         return report
 
-    def _same_companies(self):
-        """Were these figures computed for the companies the person has ticked now?"""
-        try:
-            then = sorted(json.loads(self.company_ids_json or '[]'))
-        except ValueError:
-            then = []
-        return then == sorted(self.env.companies.ids)
+    # ------------------------------------------------- is it still theirs to see
+    # These run on the model in the PERSON's environment (never sudo): `report` is the row.
+    @api.model
+    def _then(self, report):
+        return sorted(c for c in _json(report.company_ids_json, []) if isinstance(c, int))
 
-    def _payload(self, extra=None):
-        self.ensure_one()
+    @api.model
+    def _access_mark(self, company_ids):
+        """Fingerprint of the person's access over these companies, or None when it cannot be told."""
+        user = self.env.user
+        if self.env.su or not company_ids or set(company_ids) - set(user.company_ids.ids):
+            return None
+        try:
+            kernel = self.env['pb.payai.report.access'].with_context(allowed_company_ids=list(company_ids))
+            people = kernel.rk_search('hr.employee', [], order='id').ids
+        except Exception:                                   # noqa: BLE001 — cannot tell = not allowed
+            return None
+        raw = json.dumps([sorted(company_ids), sorted(user.all_group_ids.ids), people])
+        return hashlib.sha256(raw.encode()).hexdigest()
+
+    @api.model
+    def _allowed(self, report):
+        """May the person see the stored figures of this row NOW?"""
+        user = self.env.user
+        if self.env.su or report.user_id != user or not user.has_group(PAYAI_USER):
+            return False
+        mark = self._access_mark(self._then(report))
+        return bool(mark) and mark == report.access_mark
+
+    @api.model
+    def _same_companies(self, report):
+        """Allowed, and computed for the companies the person has ticked now."""
+        return self._allowed(report) and self._then(report) == sorted(self.env.companies.ids)
+
+    @api.model
+    def _drop_files(self, reports):
+        jobs = self.env['biz.report.job'].sudo().search([('payai_report_id', 'in', reports.ids)])
+        jobs.mapped('attachment_id').unlink()
+        jobs.unlink()
+
+    @api.model
+    def _hidden(self, report, message, extra=None):
+        payload = {'report_id': report.id, 'title': report.name, 'html': '', 'css': '', 'notes': [message],
+                   'formats': [], 'kind': 'report', 'as_at': '', 'stale': True, 'hidden': True,
+                   'suggestions': []}
+        payload.update(extra or {})
+        return payload
+
+    @api.model
+    def _payload(self, report, extra=None):
+        if not self._allowed(report):
+            self._drop_files(report)
+            return self._hidden(report, self.env._(
+                "What you can see has changed since these figures were made. "
+                "Press Update figures to make them again."), extra)
         kit = self.env['biz.report.kit']
-        doc = json.loads(self.doc_json)
-        html = kit.render_html(doc)
+        doc = _json(report.doc_json, {})
+        try:
+            html = kit.render_html(doc)
+        except Exception:                                   # noqa: BLE001 — a damaged row never shows a raw error
+            _logger.warning("PayAI reports: stored report %s could not be shown", report.id, exc_info=True)
+            return self._hidden(report, self.env._("This report could not be opened. Please make it again."), extra)
         payload = {
-            'report_id': self.id, 'title': self.name,
+            'report_id': report.id, 'title': report.name,
             'html': html['html'], 'css': html['css'],
-            'notes': json.loads(self.notes_json or '[]'),
+            'notes': _json(report.notes_json, []),
             'formats': [f for f in kit.formats_available() if f in FILE_KINDS],
             'kind': (doc.get('meta') or {}).get('kind') or 'report',
             'as_at': (doc.get('meta') or {}).get('as_at') or '',
-            'stale': not self._same_companies(),
-            'suggestions': self._suggestions(json.loads(self.plan_json or '{}')),
+            'stale': not self._same_companies(report), 'hidden': False,
+            'suggestions': self._suggestions(_json(report.plan_json, {})),
         }
         payload.update(extra or {})
         return payload
@@ -135,14 +203,17 @@ class PayaiReport(models.Model):
             'plan_json': json.dumps(plan, default=str),
             'doc_json': json.dumps(doc, default=str),
             'notes_json': json.dumps(built.get('notes') or []),
-            'company_ids_json': json.dumps(self.env.companies.ids),
+            'company_ids_json': json.dumps(sorted(self.env.companies.ids)),
+            'access_mark': self._access_mark(sorted(self.env.companies.ids)),
             'made_by': how if how in ('ai', 'rules') else False, 'words': state,
         }
         if report:
-            report.write(values)
+            self._drop_files(report)                         # files of the figures being replaced
+            report.sudo().write(values)
         else:
             report = self.sudo().create(dict(values, user_id=self.env.uid, company_id=self.env.company.id))
             old = self.sudo().search([('user_id', '=', self.env.uid)], offset=KEEP_REPORTS)
+            self._drop_files(old)
             old.unlink()
         self._log('made', report, question=values['question'],
                   measures=', '.join((built.get('log') or {}).get('measures') or []),
@@ -162,7 +233,7 @@ class PayaiReport(models.Model):
         engine = self.env['pb.payai.report.engine']
         try:
             catalogue = engine.catalogue_for_asker()
-            current = json.loads(report.plan_json) if report and report._same_companies() else None
+            current = (_json(report.plan_json, {}) or None) if report and self._same_companies(report) else None
             plan, how, messages = self.env['pb.payai.report.planner'].plan_for(
                 question, catalogue, fields.Date.context_today(self), current=current)
             if plan is None:
@@ -177,46 +248,61 @@ class PayaiReport(models.Model):
                 'report_id': report.id or False}
         extra = {'ok': True}
         fmt = wanted_format(question)
-        if fmt and fmt in report._payload()['formats']:
-            extra['file'] = report._file(fmt)
-        return report._payload(extra)
+        if fmt and fmt in FILE_KINDS and fmt in self.env['biz.report.kit'].formats_available():
+            try:
+                extra['file'] = self._file(report, fmt)
+            except UserError:
+                pass                                        # the page still shows; the file can be asked again
+        return self._payload(report, extra)
 
     @api.model
     def rpc_open(self, report_id):
         self._gate()
-        return self._mine(report_id)._payload({'ok': True})
+        return self._payload(self._mine(report_id), {'ok': True})
 
     @api.model
     def rpc_refresh(self, report_id):
         self._gate()
         report = self._mine(report_id)
+        plan = _json(report.plan_json, {})
+        if not plan:
+            return {'ok': False, 'report_id': report.id,
+                    'messages': [self.env._("This report could not be opened. Please make it again.")]}
         try:
-            report = self._compute(json.loads(report.plan_json), report.question, report.made_by, report=report)
+            report = self._compute(plan, report.question, report.made_by, report=report)
         except (PlanError, ReportAccessRefused, UserError, AccessError) as exc:
             return {'ok': False, 'report_id': report.id, 'messages': [
                 str(exc.args[0]) if isinstance(exc, (ReportAccessRefused, UserError))
                 and not isinstance(exc, AccessError) and exc.args
                 else self.env._("I could not update the figures. Please ask again.")]}
-        return report._payload({'ok': True})
+        return self._payload(report, {'ok': True})
 
     @api.model
     def rpc_mine(self, limit=20):
         self._gate()
-        rows = self.sudo().search([('user_id', '=', self.env.uid)], limit=min(int(limit or 20), 50))
+        try:
+            limit = max(1, min(int(limit or 20), 50))
+        except (TypeError, ValueError):
+            limit = 20
+        rows = self.sudo().search([('user_id', '=', self.env.uid)], limit=limit)
         return [{'report_id': r.id, 'title': r.name, 'when': fields.Datetime.to_string(r.write_date)}
                 for r in rows]
 
     # ----------------------------------------------------------------- files
-    def _file(self, fmt):
+    @api.model
+    def _file(self, report, fmt):
         """Queue a file of this report; `{job_id}` for `biz.report.job.rpc_status`."""
-        self.ensure_one()
-        if not self._same_companies():
+        if not self._same_companies(report):
             raise UserError(self.env._(
-                "The companies selected at the top of the screen have changed. "
+                "The companies selected at the top of the screen, or what you can see, have changed. "
                 "Press Update figures first, then ask for the file."))
-        job = self.env['biz.report.job'].enqueue(json.loads(self.doc_json), fmt, self.name)
+        doc = _json(report.doc_json, {})
+        if not doc:
+            raise UserError(self.env._("This report could not be opened. Please make it again."))
+        job = self.env['biz.report.job'].enqueue(doc, fmt, report.name)
         job_id = job.id if hasattr(job, 'id') else int(job)
-        self._log('file', self, fmt=fmt)
+        self.env['biz.report.job'].sudo().browse(job_id).write({'payai_report_id': report.id})
+        self._log('file', report, fmt=fmt)
         return {'job_id': job_id, 'fmt': fmt}
 
     @api.model
@@ -226,7 +312,7 @@ class PayaiReport(models.Model):
             return {'ok': False, 'messages': [self.env._("I cannot make that kind of file.")]}
         report = self._mine(report_id)
         try:
-            return dict(report._file(fmt), ok=True)
+            return dict(self._file(report, fmt), ok=True)
         except UserError as exc:
             return {'ok': False, 'messages': [str(exc.args[0])]}
 
@@ -237,10 +323,15 @@ class PayaiReport(models.Model):
         engine's own checks allow them, recomputed now with the caller's access."""
         self._gate()
         report = self._mine(report_id)
-        doc = json.loads(report.doc_json)
-        kind, _sep, key = (ref or '').partition(':')
+        if not self._allowed(report):
+            return {'ok': False, 'messages': [self.env._(
+                "What you can see has changed since these figures were made. "
+                "Press Update figures to make them again.")]}
+        doc = _json(report.doc_json, {})
+        kind, _sep, key = (ref if isinstance(ref, str) else '').partition(':')
         holder = doc.get('figures' if kind == 'fig' else 'datasets' if kind == 'ds' else '', {})
-        source = (holder.get(key) or {}).get('source') if isinstance(holder, dict) else None
+        entry = holder.get(key) if isinstance(holder, dict) else None
+        source = entry.get('source') if isinstance(entry, dict) else None
         if not isinstance(source, dict):
             return {'ok': False, 'messages': [self.env._("There is nothing more to show for this.")]}
         try:

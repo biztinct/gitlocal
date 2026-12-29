@@ -1,3 +1,3 @@
 id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
-access_pb_payai_report_user,pb.payai.report own rows,model_pb_payai_report,pb_payroll_ai_insights.group_payai_user,1,0,0,0
+access_pb_payai_report_nobody,pb.payai.report nobody directly,model_pb_payai_report,base.group_system,0,0,0,0
 access_pb_payai_report_log_admin,pb.payai.report.log admin,model_pb_payai_report_log,pb_payroll_ai_insights.group_payai_admin,1,0,0,0
