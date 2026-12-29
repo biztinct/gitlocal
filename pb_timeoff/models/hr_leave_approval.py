@@ -372,7 +372,8 @@ class HrLeaveApproval(models.Model):
         if days == 1:
             return _("1 day")
         if days == 0.5:
-            return _("Half a day")
+            # The title already says which half of the day was requested.
+            return '' if self._pb_day_part() in ('am', 'pm') else _("Half a day")
         digits = 0 if float(days).is_integer() else 1 if round(days, 1) == days else 2
         return _("%s days", formatLang(self.env, days, digits=digits))
 

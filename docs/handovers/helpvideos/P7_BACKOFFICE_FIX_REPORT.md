@@ -81,3 +81,42 @@ All of the following passed.
 - Open **Fix** on a finished shift in the week spanning New Year. Enter the missing time and confirm that both screens clear the same item. Check overnight and leave-covered shifts.
 - Build the stylesheets and check the wizard at 390 × 844, step labels at 1280 px and the board and drawer at both widths. Check the dialog, hover text and the wizard through the review step. No browser measurements or visual checks ran here.
 - Rerun the recordings in all three languages. No recording ran here.
+
+## Round 8
+
+All four follow-ups are fixed locally on top of `640939471`. The four new tests in `tools/tests/test_backoffice_review.py` reproduced the faults before the fixes and passed afterwards.
+
+| Item | Change and files | Focused check | Still to verify on the practice copy |
+| --- | --- | --- | --- |
+| R8-1 — FIXED | In `pb_approval_config/models/inbox_facade.py`, **Needs you** skips a count that repeats the name in the heading. This covers trips, clock fixes and other requests that use the same approval rule. | `test_dock_skips_the_employee_name_returned_as_a_count` checks the name appears once and that a real duration stays visible. | Open trip and clock-fix cards in English, Vietnamese and Indonesian. |
+| R8-2 — FIXED | Restored the Python reference for **Employee** in `pb_new_hire/i18n/pb_new_hire.pot`. The existing translations **Nhân viên** and **Karyawan** now survive the template merge. | `test_employee_contract_type_survives_the_translation_template_merge` checks both languages. A separate offline run of the picker found all 17 standard types translated in each language. | Check the step 3 list after the upgrade with the installed languages. |
+| R8-3 — FIXED | In `pb_timeoff/models/hr_leave_approval.py` and `pb_approval_config/models/inbox_facade.py`, a morning or afternoon title already gives the duration. The panel and queue leave the extra count blank. A half-day without a specified period still shows its duration. | `test_half_day_is_in_the_title_only_on_the_dock_and_inbox` covers both halves in all three languages. Updated the application test in `pb_timeoff/tests/test_wdgap_qf3_withdraw.py` to check the title and count together. | Run the application test and check both the panel and leave queue with morning and afternoon requests. |
+| R8-4 — FIXED | In `pb_new_hire/learn_manifest.py`, the name and two email examples now contain only the sample value. The guide supplies the label. | `test_new_hire_examples_leave_the_prefix_to_the_guide` checks the three fields in all three languages. The guide renderer showed **Ví dụ:** once in Vietnamese and **Example:** once in English and Indonesian. Indonesian uses the guide’s existing English fallback. | Focus the three fields in Add employee and check the help line on screen. |
+
+### Module versions
+
+Each module’s `__manifest__.py` received a patch increase. No stored data or translations need a migration. No recording assertion or caption needed an edit.
+
+| Module | Previous | New |
+| --- | --- | --- |
+| `pb_approval_config` | 19.0.1.18.5 | 19.0.1.18.6 |
+| `pb_new_hire` | 19.0.1.10.12 | 19.0.1.10.13 |
+| `pb_timeoff` | 19.0.1.28.2 | 19.0.1.28.3 |
+
+### Verification
+
+Passed 52 offline Python tests, 11 JavaScript tests, 12 hiring display checks and 221 field help checks. Python compilation, translation format checks, guide checks, version checks and `git diff --check` also passed.
+
+No application upgrade, database tests, browser walkthrough or recording ran here. No commits, pushes or deployments were made.
+
+## Round 8b
+
+**FIXED — Weekly Close keeps a missing punch open while leave awaits a decision.** Round 7 passed waiting leave to the same check on both screens. This hid the row that should have held the week open.
+
+- In `pb_close/models/close.py`, `_classify` now reads only approved leave. A finished shift with no clock times stays on Weekly Close as `missing_punch` for both `confirm` and `validate1`. An unfinished shift stays off the list. Approved full days or approved parts covering the shift clear the flag.
+- The only other caller of `_missing_punch_due` is `_get_exceptions` in `pb_attendance_flow/models/attendance_exception.py`. It still hides the item while leave covering the shift awaits a decision. The shared check and `pb_attendance_flow/tests/test_day_actions.py` are unchanged.
+- Bumped `pb_close/__manifest__.py` from `19.0.1.4.4` to `19.0.1.4.5`. No screen text or stored data changed.
+
+The new offline test `test_waiting_leave_holds_weekly_close_but_hides_the_exception` in `tools/tests/test_backoffice_review.py` reproduced the missing row before the fix. It now passes with both screens reading the same shift. It covers both waiting states, leave covering just the shift, approved whole days, two approved halves, one uncovered half, refused leave and unfinished shifts.
+
+All 21 offline Python tests and 10 JavaScript tests run for this follow-up passed. Python compilation and `git diff --check` passed. The application test `TestDayActions.test_23_waiting_leave_filed_elsewhere_and_undo_after_an_approver` still needs the practice-copy rerun. No database, service, commit, push or deployment was involved.
