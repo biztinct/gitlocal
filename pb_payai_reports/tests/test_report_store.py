@@ -321,7 +321,15 @@ class TestReportStore(TestReportEngine):
             allowed_company_ids=self.manager.company_ids.ids)
         doc = json.loads(self.Report.browse(page['report_id']).doc_json)
         fid = next(k for k, f in doc['figures'].items() if f.get('source'))
-        self.assertTrue(Report.rpc_behind(page['report_id'], 'fig:' + fid)['ok'])
+        behind = Report.rpc_behind(page['report_id'], 'fig:' + fid)
+        self.assertTrue(behind['ok'], behind)
+        self.assertTrue(behind['rows'])
+        keys = [k for k, _title in behind['about']['columns']]
+        self.assertIn('value', keys)
+        for row in behind['rows']:
+            self.assertFalse({'decimals', 'currency'} & set(row))
+            self.assertTrue(all(isinstance(v, str) for v in row.values()))
+            self.assertIn('$', row['value'])                 # written out, not a bare number
         for forged in ('fig:nope', 'ds:nope', 'x', '', None, {'measure': 'payroll_gross'}):
             self.assertFalse(Report.rpc_behind(page['report_id'], forged if isinstance(forged, str) else '')['ok'])
 

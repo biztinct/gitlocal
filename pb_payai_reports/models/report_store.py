@@ -374,10 +374,53 @@ class PayaiReport(models.Model):
         more = False
         if isinstance(rows, dict):
             rows, more = rows.get('rows') or [], bool(rows.get('more'))
+        rows, columns = self._plain_rows(rows, source)
         self._log('behind', report, measures=str(source.get('measure') or ''))
         return {'ok': True, 'rows': rows, 'more': more,
                 'about': {'measure': source.get('measure'), 'period': source.get('period'),
-                          'group_by': source.get('group_by'), 'count': source.get('rows')}}
+                          'group_by': source.get('group_by'), 'count': source.get('rows'),
+                          'columns': columns}}
+
+    @api.model
+    def _plain_rows(self, rows, source):
+        """Detail rows as the person reads them: the value written out with its separators and
+        currency, column titles in their language, no technical columns."""
+        from odoo.addons.biz_report_kit.kit.formats import format_value
+        from ..reports.catalogue import MEASURES
+        _ = self.env._
+        titles = {
+            'employee': _('Employee'), 'department': _('Department'), 'company': _('Company'),
+            'country': _('Country'), 'scheme': _('Pay scheme'), 'job': _('Job title'), 'month': _('Month'),
+            'employment_type': _('Employment type'), 'gender': _('Gender'), 'leave_type': _('Leave type'),
+            'deduction_type': _('Deduction type'), 'stage': _('Stage'), 'date': _('Date'),
+            'count': _('Records'),
+        }
+        definition = MEASURES.get(source.get('measure')) or {}
+        titles['value'] = _(definition.get('label') or 'Value')
+        lang = self.env.lang or 'en_US'
+        out, seen = [], []
+        for row in rows if isinstance(rows, list) else []:
+            if not isinstance(row, dict):
+                continue
+            fmt = definition.get('format') or 'number'
+            spec = {'format': fmt, 'decimals': row.get('decimals', 0 if fmt == 'integer' else 2)}
+            if row.get('currency'):
+                spec['currency'] = row['currency']
+            plain = {}
+            for key, value in row.items():
+                if key not in titles or isinstance(value, (dict, list)):
+                    continue                               # decimals, currency, ids: not for reading
+                if key == 'value':
+                    try:
+                        value = format_value(value, spec, lang)
+                    except Exception:                       # noqa: BLE001
+                        value = str(value)
+                plain[key] = value if isinstance(value, str) else str(value)
+                if key not in seen:
+                    seen.append(key)
+            out.append(plain)
+        order = [k for k in seen if k not in ('value', 'count')] + [k for k in ('value', 'count') if k in seen]
+        return out, [[key, str(titles[key])] for key in order]
 
 
 class PayaiReportLog(models.Model):
