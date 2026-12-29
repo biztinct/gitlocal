@@ -37,7 +37,7 @@ from odoo.exceptions import AccessError, UserError
 
 from .report_access import ReportAccessRefused
 from ..reports.plan import PlanError
-from ..reports.rules_planner import wanted_format
+from ..reports.rules_planner import is_report_request, wanted_format
 
 _logger = logging.getLogger(__name__)
 
@@ -254,6 +254,14 @@ class PayaiReport(models.Model):
             except UserError:
                 pass                                        # the page still shows; the file can be asked again
         return self._payload(report, extra)
+
+    @api.model
+    def rpc_is_report(self, message):
+        """Does this chat message ask for a report? The chat page asks before it sends."""
+        user = self.env.user
+        if self.env.su or user._is_public() or not user.has_group(PAYAI_USER):
+            return False
+        return isinstance(message, str) and is_report_request(message[:2000])
 
     @api.model
     def rpc_open(self, report_id):
