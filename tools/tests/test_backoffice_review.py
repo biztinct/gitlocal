@@ -1,5 +1,6 @@
 """Offline checks for the back-office review. No application or database needed."""
-from datetime import date, datetime, timedelta
+from collections import defaultdict
+from datetime import date, datetime, time, timedelta
 from pathlib import Path
 from runpy import run_path
 from types import SimpleNamespace as Row
@@ -169,6 +170,62 @@ class ApprovalCards(TestCase):
 
 
 class WeeklyClose(TestCase):
+    def test_waiting_leave_holds_weekly_close_but_hides_the_exception(self):
+        day = date(2026, 12, 28)
+        start = datetime.combine(day, time(8))
+        middle, end = start + timedelta(hours=4), start + timedelta(hours=8)
+        emp = Row(id=3, name='Example', job_title='Staff', department_id=False)
+        emps = MagicMock(ids=[emp.id])
+        emps.__iter__.return_value = [emp]
+        emps.exists.return_value = emps
+        shift = Row(id=7, employee_id=emp, date=day, planned_hours=8, actual_check_in=False,
+                    start_datetime=start, end_datetime=end, compliance_status='pending',
+                    shift_template_id=Row(code='Day'))
+        env = MagicMock()
+        env.__getitem__.side_effect = defaultdict(MagicMock).__getitem__
+        env['hr.shift.planning'].sudo.return_value.search.return_value = [shift]
+        env['hr.attendance'].sudo.return_value.search.return_value = []
+        env['hr.overtime.request'].sudo.return_value.search_read.return_value = []
+        env['pb.attendance.rule']._variance_for_company.return_value = (5, 1)
+        env['pb.attendance.day.mark']._absent_map.return_value = {}
+        engine = env['pb.attendance.exception.engine']
+        engine.env = env
+        engine._trip_days.return_value = engine._holiday_map.return_value = {}
+        engine._first_contract_day.return_value = {}
+        engine._missing_punch_due.side_effect = isolated(ENGINE, '_missing_punch_due').__get__(engine)
+        fields = Row(Datetime=Row(now=MagicMock()), Date=Row(to_date=lambda d: d, context_today=lambda _: day))
+        context = dict(fields=fields, datetime=datetime, time=time, timedelta=timedelta,
+                       defaultdict=defaultdict, _=lambda msg, *args: msg % args)
+        classify = isolated('pb_close/models/close.py', '_classify', ('_PLANNED_STATES', '_KINDS'),
+                            format_date=lambda *args, **kwargs: day.isoformat(), **context)
+        exceptions = isolated(ENGINE, '_get_exceptions', ('KIND_MISSING_PUNCH',),
+                              models=Row(BaseModel=MagicMock), **context)
+        close = Row(env=env, _punch_deviation=lambda shifts, punches: None)
+        key = (emp.id, day.isoformat())
+        full_day = ({emp.id: {key[1]}}, {})
+        full_shift = ({}, {key: [(start, end)]})
+        halves = ({}, {key: [(start, middle), (middle, end)]})
+        missing = ['missing_punch']
+
+        def check(state, coverage, on_close, in_exceptions, now=end + timedelta(minutes=1)):
+            fields.Datetime.now.return_value = now
+            engine._leave_maps.side_effect = lambda ids, df, dt, states=('validate',): (
+                coverage if state in states else ({}, {}))
+            rows, stats, _ = classify(close, emps, day, day, [day], day)
+            self.assertEqual([r['kind'] for r in rows], on_close, state)
+            self.assertEqual(stats['clean'], 0)
+            self.assertEqual([r['kind'] for r in exceptions(engine, emps, day, day)], in_exceptions, state)
+
+        for waiting in ('confirm', 'validate1'):
+            check(waiting, full_day, missing, [])
+            check(waiting, full_shift, missing, [])
+        check('validate', full_day, [], [])
+        check('validate', halves, [], [])
+        check('validate', ({}, {key: [(start, middle)]}), missing, missing)
+        check('refuse', full_day, missing, missing)
+        check('refuse', full_day, [], [], now=middle)
+        check('confirm', full_day, [], [], now=middle)
+
     def test_finished_shift_does_not_depend_on_saved_status(self):
         due = isolated(ENGINE, '_missing_punch_due')
         shift = Row(employee_id=Row(id=3), date=date(2026, 12, 28),

@@ -108,3 +108,15 @@ Each module’s `__manifest__.py` received a patch increase. No stored data or t
 Passed 52 offline Python tests, 11 JavaScript tests, 12 hiring display checks and 221 field help checks. Python compilation, translation format checks, guide checks, version checks and `git diff --check` also passed.
 
 No application upgrade, database tests, browser walkthrough or recording ran here. No commits, pushes or deployments were made.
+
+## Round 8b
+
+**FIXED — Weekly Close keeps a missing punch open while leave awaits a decision.** Round 7 passed waiting leave to the same check on both screens. This hid the row that should have held the week open.
+
+- In `pb_close/models/close.py`, `_classify` now reads only approved leave. A finished shift with no clock times stays on Weekly Close as `missing_punch` for both `confirm` and `validate1`. An unfinished shift stays off the list. Approved full days or approved parts covering the shift clear the flag.
+- The only other caller of `_missing_punch_due` is `_get_exceptions` in `pb_attendance_flow/models/attendance_exception.py`. It still hides the item while leave covering the shift awaits a decision. The shared check and `pb_attendance_flow/tests/test_day_actions.py` are unchanged.
+- Bumped `pb_close/__manifest__.py` from `19.0.1.4.4` to `19.0.1.4.5`. No screen text or stored data changed.
+
+The new offline test `test_waiting_leave_holds_weekly_close_but_hides_the_exception` in `tools/tests/test_backoffice_review.py` reproduced the missing row before the fix. It now passes with both screens reading the same shift. It covers both waiting states, leave covering just the shift, approved whole days, two approved halves, one uncovered half, refused leave and unfinished shifts.
+
+All 21 offline Python tests and 10 JavaScript tests run for this follow-up passed. Python compilation and `git diff --check` passed. The application test `TestDayActions.test_23_waiting_leave_filed_elsewhere_and_undo_after_an_approver` still needs the practice-copy rerun. No database, service, commit, push or deployment was involved.

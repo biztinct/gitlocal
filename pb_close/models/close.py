@@ -430,8 +430,6 @@ class PbClose(models.AbstractModel):
         Engine = self.env['pb.attendance.exception.engine']
         trip_map = Engine._trip_days(emp_ids, df, dt)
         leave_map, approved_parts = Engine._leave_maps(emp_ids, df, dt)
-        waiting_days, waiting_parts = Engine._leave_maps(
-            emp_ids, df, dt, states=('confirm', 'validate1'))
         # TIMESHEETS S2 fix round (B1): a paid public / company holiday with
         # no clock times is not a missing punch — the exception engine's own
         # rule, read the way pay reads holidays
@@ -487,8 +485,10 @@ class PbClose(models.AbstractModel):
 
                 kinds = []
                 if day_shifts and not day_atts:
+                    # Exceptions hides a shift while leave is waiting. Weekly
+                    # Close must keep the missing punch until leave is approved.
                     if any(Engine._missing_punch_due(
-                            shift, now, today, approved_parts, waiting_days, waiting_parts)
+                            shift, now, today, approved_parts, waiting_days={}, waiting_parts={})
                            for shift in day_shifts):
                         kinds.append('missing_punch')
                     elif (emp.id, d) not in ot_pending:
