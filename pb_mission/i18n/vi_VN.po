@@ -1037,3 +1037,9 @@ msgstr "chưa xử lý"
 #: code:addons/pb_mission/static/src/xml/pb_close_lens.xml:0
 msgid "No flags in this department"
 msgstr "Không có vấn đề nào trong phòng ban này"
+
+#. module: pb_mission
+#. odoo-javascript
+#: code:addons/pb_mission/static/src/xml/pb_dock.xml:0
+msgid "Sent on"
+msgstr "Gửi lúc"

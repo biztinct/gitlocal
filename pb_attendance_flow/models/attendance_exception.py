@@ -163,6 +163,27 @@ class PbAttendanceExceptionEngine(models.AbstractModel):
 
     # --------------------------------------------------------- the feed
     @api.model
+    def _missing_punch_due(self, shift, now, today, approved_parts, waiting_days, waiting_parts):
+        """Close and Exceptions ask the same question for a day with no punches.
+
+        A stored compliance status can still be pending after the shift ends.
+        Read the actual end instant, including for an overnight shift.
+        """
+        start, end = shift.start_datetime, shift.end_datetime
+        if shift.actual_check_in or (end and end >= now) or (not end and shift.date >= today):
+            return False
+        emp_id, iso = shift.employee_id.id, shift.date.isoformat()
+        if iso in waiting_days.get(emp_id, ()):
+            return False
+        if start and end:
+            parts = approved_parts.get((emp_id, iso), ())
+            if any(a <= start < b for a, b in parts) and any(a < end <= b for a, b in parts):
+                return False
+            if any(a <= start and end <= b for a, b in waiting_parts.get((emp_id, iso), ())):
+                return False
+        return True
+
+    @api.model
     def _get_exceptions(self, employees, date_from, date_to, holidays=None):
         """Exception rows for `employees` over [date_from, date_to].
 
@@ -231,21 +252,12 @@ class PbAttendanceExceptionEngine(models.AbstractModel):
                     return True
             return False
 
-        def waiting_covers(emp_id, iso, shift):
-            """A waiting part-day leave (hours) that spans the whole shift."""
-            start, end = shift.start_datetime, shift.end_datetime
-            if not (start and end):
-                return False
-            for a, b in wait_parts.get((emp_id, iso), ()):
-                if a <= start and end <= b:
-                    return True
-            return False
-
-        # --- batch read: published shifts (1 query) ---
+        # Close also reads completed shifts. They may still need clock times.
+        today = fields.Date.context_today(self)
         shifts = self.env['hr.shift.planning'].sudo().search([
             ('employee_id', 'in', emp_ids),
             ('date', '>=', df), ('date', '<=', dt),
-            ('state', '=', 'published'),
+            ('state', 'in', ('published', 'completed')),
         ])
 
         # --- batch read: attendances in the window + a day of slack EACH side
@@ -308,18 +320,16 @@ class PbAttendanceExceptionEngine(models.AbstractModel):
             if covered(emp.id, iso, shift.start_datetime) \
                     and covered(emp.id, iso, shift.end_datetime, closing=True):
                 continue
-            if status == 'absent':
-                # a punch may exist but be unlinked to the shift — only a truly
-                # punchless day is a missing punch (never invent an absence)
-                if (emp.id, iso) in absent_map or iso in wait_map.get(emp.id, ()) \
-                        or waiting_covers(emp.id, iso, shift) \
-                        or iso in holiday_map.get(emp.id, ()):
+            if not day_atts and not shift.actual_check_in:
+                if (emp.id, iso) in absent_map or iso in holiday_map.get(emp.id, ()):
                     continue
-                if not day_atts:
+                if self._missing_punch_due(shift, now, today, part_map, wait_map, wait_parts):
                     add(emp, d, KIND_MISSING_PUNCH,
                         _("No punch against the published %s shift.",
                           shift.shift_template_id.code or _('scheduled')),
                         shift=shift)
+            elif shift.state == 'completed':
+                continue
             elif status == 'late' and shift.actual_check_in and shift.start_datetime \
                     and not covered(emp.id, iso, shift.start_datetime):
                 mins = (shift.actual_check_in - shift.start_datetime).total_seconds() / 60.0

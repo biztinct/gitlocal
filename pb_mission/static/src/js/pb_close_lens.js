@@ -42,6 +42,7 @@ import {
 import { registry } from "@web/core/registry";
 import { useService } from "@web/core/utils/hooks";
 import { _t } from "@web/core/l10n/translation";
+import { formatFloat } from "@web/core/utils/numbers";
 import { ic } from "@pb_import_kit/js/import_icons";
 
 const MODEL = "pb.close";
@@ -355,21 +356,18 @@ export class PbCloseLens extends Component {
 
     deltaLabel(row) {
         const v = row.delta || 0;
-        const s = Math.abs(v).toFixed(1);
+        const s = this.hours(Math.abs(v));
         if (v > 0.05) { return `+${s}`; }
         if (v < -0.05) { return `−${s}`; }
-        return "0.0";
+        return this.hours(0);
     }
 
     hours(v) {
-        return Number(v || 0).toLocaleString(undefined, {
-            minimumFractionDigits: 1, maximumFractionDigits: 1 });
+        return formatFloat(Number(v || 0), { digits: [69, 1] });
     }
 
     money(v) {
-        const n = Number(v || 0);
-        return `${this.handoff.currency || ""}${n.toLocaleString(undefined, {
-            maximumFractionDigits: 0 })}`;
+        return (this.handoff.currency || "") + formatFloat(Number(v || 0), { digits: [69, 0] });
     }
 
     rowKey(row) { return `${row.employee_id}:${row.date}:${row.kind}`; }
@@ -384,10 +382,10 @@ export class PbCloseLens extends Component {
      * sent them to read.
      */
     fix(row) {
-        this.ctxSvc.set({ personId: row.employee_id });
+        this.ctxSvc.set({ personId: row.employee_id, day: row.date });
         if (this.props.onHandOff) {
             this.props.onHandOff("time", {
-                pb_lens: "exceptions", pb_focus: "queue" });
+                pb_lens: "exceptions", pb_focus: "queue", only_day: row.date });
         }
     }
 

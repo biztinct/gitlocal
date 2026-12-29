@@ -1128,3 +1128,9 @@ msgstr "Duyệt một yêu cầu của nhóm"
 #: model_terms:ir.ui.view,arch_db:pb_me_team.portal_team_approval_missing
 msgid "Team approval not found"
 msgstr "Không tìm thấy yêu cầu của nhóm"
+
+#. module: pb_me_team
+#. odoo-python
+#: code:addons/pb_me_team/models/pb_me_team.py:0
+msgid "Your decision is recorded under your name."
+msgstr "Quyết định của bạn được ghi lại dưới tên bạn."

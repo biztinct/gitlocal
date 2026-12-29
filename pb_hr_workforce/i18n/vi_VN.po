@@ -3161,3 +3161,21 @@ msgstr "Đã từ chối"
 #: code:addons/pb_hr_workforce/models/ot_desk.py:0
 msgid "All hours"
 msgstr "Tất cả các giờ"
+
+#. module: pb_hr_workforce
+#. odoo-python
+#: code:addons/pb_hr_workforce/models/overtime_request_approval.py:0
+msgid "Overtime · %(who)s · %(day)s"
+msgstr "Làm thêm giờ · %(who)s · %(day)s"
+
+#. module: pb_hr_workforce
+#. odoo-python
+#: code:addons/pb_hr_workforce/models/overtime_request_approval.py:0
+msgid "%s hours"
+msgstr "%s giờ"
+
+#. module: pb_hr_workforce
+#. odoo-python
+#: code:addons/pb_hr_workforce/models/overtime_request_approval.py:0
+msgid "1 hour"
+msgstr "1 giờ"

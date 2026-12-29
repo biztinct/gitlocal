@@ -29,6 +29,7 @@ import logging
 from datetime import timedelta
 
 from odoo import _, api, fields, models
+from odoo.tools.misc import format_date, formatLang
 from odoo.exceptions import AccessError, UserError
 
 from odoo.addons.pb_hr_workforce.models.attendance_weekentry import OT_TYPES
@@ -737,6 +738,11 @@ class PbTimesheetPacket(models.Model):
     # ==================================================================
     # what the inbox shows
     # ==================================================================
+    def _approval_title(self, request):
+        self.ensure_one()
+        return ' · '.join(filter(None, (_('Weekly timesheet'), self.employee_id.name,
+                                       format_date(self.env, self.week_start, date_format='d MMM yyyy'))))
+
     def _approval_card_count(self, request):
         """The one number that says how big this request is."""
         self.ensure_one()
@@ -753,8 +759,9 @@ class PbTimesheetPacket(models.Model):
         total, overtime = _hours('total_hours'), _hours('ot_hours')
         if overtime:
             return _("%(total)s h incl. %(ot)s h overtime",
-                     total=total, ot=overtime)
-        return _("%s h", total)
+                     total=formatLang(self.env, total, digits=1),
+                     ot=formatLang(self.env, overtime, digits=1))
+        return _("%s h", formatLang(self.env, total, digits=1))
 
     def _approval_detail(self, request):
         """The seven days, as a small table the drawer can draw for any process.
@@ -880,7 +887,7 @@ class PbTimesheetPacket(models.Model):
                 'employee_id': key[0],
                 'employee': employee.name or '',
                 'week_start': key[1].isoformat(),
-                'week_label': key[1].strftime('%d %b'),
+                'week_label': format_date(self.env, key[1], date_format='d MMM'),
                 'state': state_of.get(key, 'none'),
             })
             if len(out) >= limit:

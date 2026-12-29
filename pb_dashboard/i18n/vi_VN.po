@@ -1737,3 +1737,33 @@ msgstr "Nên xem qua"
 #: code:addons/pb_dashboard/static/src/js/platform_navigation.js:0
 msgid "Platform administration"
 msgstr "Quản trị nền tảng"
+
+#. module: pb_dashboard
+#. odoo-javascript
+#: code:addons/pb_dashboard/static/src/js/pb_dashboard.js:0
+msgid "payslips prepared for 1 person"
+msgstr "phiếu lương đã lập cho 1 người"
+
+#. module: pb_dashboard
+#. odoo-javascript
+#: code:addons/pb_dashboard/static/src/js/pb_dashboard.js:0
+msgid "payslips prepared for %(n)s people"
+msgstr "phiếu lương đã lập cho %(n)s người"
+
+#. module: pb_dashboard
+#. odoo-javascript
+#: code:addons/pb_dashboard/static/src/js/pb_dashboard.js:0
+msgid "%(done)s payslips prepared for 1 person"
+msgstr "Đã lập %(done)s phiếu lương cho 1 người"
+
+#. module: pb_dashboard
+#. odoo-javascript
+#: code:addons/pb_dashboard/static/src/js/pb_dashboard.js:0
+msgid "%(done)s payslips prepared for %(n)s people"
+msgstr "Đã lập %(done)s phiếu lương cho %(n)s người"
+
+#. module: pb_dashboard
+#. odoo-javascript
+#: code:addons/pb_dashboard/static/src/js/pb_dashboard.js:0
+msgid "payslip prepared"
+msgstr "phiếu lương đã lập"

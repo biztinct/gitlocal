@@ -49,6 +49,7 @@ class PbBusinessTrip(models.Model):
 
     trip_type_label = fields.Char(compute='_compute_trip_type_label', string='Trip type')
 
+    @api.depends_context('lang')
     @api.depends('employee_id', 'destination_country_id', 'state')
     def _compute_trip_type_label(self):
         for trip in self:

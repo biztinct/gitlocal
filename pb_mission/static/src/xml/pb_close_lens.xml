@@ -327,6 +327,7 @@
             <b t-esc="state.reviewFor.name"/> ·
             <t t-esc="state.reviewFor.day_label"/> ·
             <t t-esc="kindLabel(state.reviewFor)"/>
+            <br/>
             <span>You accept this item. It stays on the list and no longer blocks closing.</span>
           </p>
           <textarea class="pbmc-ta" rows="3"

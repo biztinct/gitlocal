@@ -84,16 +84,43 @@ class PbNewHireWelcome(models.AbstractModel):
         Types = self.env['hr.contract.type'].sudo()
         types = Types.search([], order='sequence, id', limit=200)
         country = self._country_record(country_code)
-        cname = (country.name or '').casefold()
+        cname = (country.with_context(lang='en_US').name or '').casefold()
         kind = 'fixed' if contract_kind == 'fixed' else 'permanent'
+
+        # Keep suggestions independent of which language the reader uses.
+        source = {t.id: t.name or '' for t in types.with_context(lang='en_US')}
+        defaults = {
+            'Vietnam Permanent Monthly': _('Vietnam Permanent Monthly'),
+            'Vietnam Contract Hourly': _('Vietnam Contract Hourly'),
+            'Indonesia Permanent Monthly': _('Indonesia Permanent Monthly'),
+            'India Permanent Monthly': _('India Permanent Monthly'),
+            'Permanent': _('Permanent'),
+            'Temporary': _('Temporary'),
+            'Interim': _('Interim'),
+            'Seasonal': _('Seasonal'),
+            'Full-Time': _('Full-Time'),
+            'Part-Time': _('Part-Time'),
+            'Intern': _('Intern'),
+            'Student': _('Student'),
+            'Apprenticeship': _('Apprenticeship'),
+            'Thesis': _('Thesis'),
+            'Statutory': _('Statutory'),
+            'Employee': _('Employee'),
+            'Fixed-term contractor': _('Fixed-term contractor'),
+        }
+
+        def category_name(t):
+            # A tenant's own translation or renamed category always wins.
+            name = t.name or ''
+            return defaults.get(name, name) if source[t.id] == name else name
 
         def fits_country(t):
             if 'country_id' in t._fields and t.country_id:
                 return bool(country) and t.country_id == country
-            return bool(cname) and cname in (t.name or '').casefold()
+            return bool(cname) and cname in source[t.id].casefold()
 
         def fits_kind(t):
-            text = (t.name or '').casefold()
+            text = source[t.id].casefold()
             if kind == 'fixed' and any(w in text for w in KIND_WORDS['permanent']):
                 return False
             return any(w in text for w in KIND_WORDS[kind])
@@ -102,7 +129,7 @@ class PbNewHireWelcome(models.AbstractModel):
             return 'wage_calculation' in t._fields and t.wage_calculation == 'hourly'
 
         best = next((t for t in types if fits_country(t) and fits_kind(t) and not hourly(t)), None)
-        return [{'id': t.id, 'name': t.name or '', 'suggested': bool(best and t == best)}
+        return [{'id': t.id, 'name': category_name(t), 'suggested': bool(best and t == best)}
                 for t in types]
 
     # ===================================================== the contract letter

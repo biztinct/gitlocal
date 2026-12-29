@@ -717,9 +717,7 @@ msgstr ""
 msgid ""
 "Shown for information: no pay scheme has a late minutes pay item yet, so "
 "these minutes do not hold the week."
-msgstr ""
-"Hanya sebagai informasi: belum ada skema gaji dengan komponen menit "
-"terlambat, jadi menit ini tidak menahan minggu ini."
+msgstr "Belum ada skema gaji yang memperhitungkan menit keterlambatan. Anda tetap bisa menutup minggu ini."
 
 #. module: pb_time_pay
 #. odoo-javascript

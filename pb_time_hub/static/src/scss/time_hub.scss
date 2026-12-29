@@ -177,16 +177,14 @@
         font-size: 11.5px;
         font-weight: 700;
         color: var(--pbim-ink, #1B1733);
-        white-space: nowrap;
-        overflow: hidden;
-        text-overflow: ellipsis;
+        white-space: normal;
+        overflow-wrap: anywhere;
     }
     .pbpath__v {
         font-size: 11px;
         color: var(--pbim-muted, #64748B);
-        white-space: nowrap;
-        overflow: hidden;
-        text-overflow: ellipsis;
+        white-space: normal;
+        overflow-wrap: anywhere;
     }
     .pbpath__st.is-done {
         .pbpath__num { background: var(--pbim-green-soft, #E3F2E9); border-color: transparent; color: var(--pbim-green, #2E7D4F); }

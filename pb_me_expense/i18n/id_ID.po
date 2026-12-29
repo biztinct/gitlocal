@@ -1059,13 +1059,13 @@ msgstr "Setiap tanda terima harus menyatakan tujuannya. Centang \"%s\"."
 #. odoo-python
 #: code:addons/pb_me_expense/models/expense_claim.py:0
 msgid "Expense claim · %(who)s · %(n)s receipts"
-msgstr "Klaim biaya · %(who)s · %(n)s kuitansi"
+msgstr "Klaim pengeluaran · %(who)s · %(n)s struk"
 
 #. module: pb_me_expense
 #. odoo-python
 #: code:addons/pb_me_expense/models/expense_claim.py:0
 msgid "Expense claim · %(who)s · 1 receipt"
-msgstr "Klaim biaya · %(who)s · 1 resi"
+msgstr "Klaim pengeluaran · %(who)s · 1 struk"
 
 #. module: pb_me_expense
 #. odoo-python
