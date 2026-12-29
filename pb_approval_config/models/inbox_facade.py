@@ -1088,8 +1088,9 @@ class PbApprovalInbox(models.AbstractModel):
             # company or division in its place.
             # The default chain answers with the person's name, which the card
             # already shows as who sent it in.
+            # Do not put the company in its place either.
             if said in shown:
-                said = ''
+                return ''
             if said or request.res_model == 'hr.leave':
                 return said
         facts = request.facts or {}
