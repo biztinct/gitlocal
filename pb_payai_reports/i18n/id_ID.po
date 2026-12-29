@@ -1,0 +1,1289 @@
+# Translation of Odoo Server.
+# This file contains the translation of the following modules:
+# 	* pb_payai_reports
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: Odoo Server 19.0\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-29 17:04+0000\n"
+"PO-Revision-Date: 2026-12-29 17:04+0000\n"
+"Last-Translator: \n"
+"Language-Team: \n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: \n"
+"Language: id_ID\n"
+"Plural-Forms: nplurals=1; plural=0;\n"
+
+#. module: pb_payai_reports
+#. odoo-python
+#: code:addons/pb_payai_reports/reports/assemble.py:0
+msgid " and "
+msgstr " dan "
+
+#. module: pb_payai_reports
+#. odoo-python
+#: code:addons/pb_payai_reports/reports/plan.py:0
+msgid "%(chart)s used to fit these figures."
+msgstr "%(chart)s dipakai agar cocok dengan angka ini."
+
+#. module: pb_payai_reports
+#. odoo-python
+#: code:addons/pb_payai_reports/reports/periods.py:0
+msgid "%(date)s, %(hour)s:%(minute)s %(part)s"
+msgstr "%(date)s, %(hour)s:%(minute)s %(part)s"
+
+#. module: pb_payai_reports
+#. odoo-python
+#: code:addons/pb_payai_reports/reports/periods.py:0
+msgid "%(day)s %(month)s %(year)s"
+msgstr "%(day)s %(month)s %(year)s"
+
+#. module: pb_payai_reports
+#. odoo-python
+#: code:addons/pb_payai_reports/reports/assemble.py:0
+msgid "%(measure)s by %(groups)s"
+msgstr "%(measure)s menurut %(groups)s"
+
+#. module: pb_payai_reports
+#. odoo-python
+#: code:addons/pb_payai_reports/reports/assemble.py:0
+msgid "%(name)s had the highest value for %(title)s at %(value)s."
+msgstr "%(name)s memiliki nilai tertinggi untuk %(title)s, yaitu %(value)s."
+
+#. module: pb_payai_reports
+#. odoo-python
+#: code:addons/pb_payai_reports/reports/assemble.py:0
+msgid "%(start)s to %(end)s"
+msgstr "%(start)s sampai %(end)s"
+
+#. module: pb_payai_reports
+#. odoo-python
+#: code:addons/pb_payai_reports/reports/assemble.py:0
+msgid "%(title)s came to %(value)s."
+msgstr "%(title)s mencapai %(value)s."
+
+#. module: pb_payai_reports
+#. odoo-python
+#: code:addons/pb_payai_reports/reports/assemble.py:0
+msgid "%(title)s — no payslips"
+msgstr "%(title)s — tidak ada slip gaji"
+
+#. module: pb_payai_reports
+#. odoo-python
+#: code:addons/pb_payai_reports/models/report_access.py:0
+msgid ""
+"A report is always made for a signed-in person. Please ask again from your "
+"own account."
+msgstr "Laporan selalu dibuat untuk orang yang sudah masuk. Silakan minta lagi dari akun Anda sendiri."
+
+#. module: pb_payai_reports
+#: model:ir.model.fields.selection,name:pb_payai_reports.selection__pb_payai_report__made_by__ai
+msgid "AI plan"
+msgstr "Rencana dari AI"
+
+#. module: pb_payai_reports
+#: model:ir.model.fields,field_description:pb_payai_reports.field_pb_payai_report__access_mark
+msgid "Access Mark"
+msgstr ""
+
+#. module: pb_payai_reports
+#. odoo-python
+#: code:addons/pb_payai_reports/models/report_engine.py:0
+msgid "Applicants"
+msgstr "Pelamar"
+
+#. module: pb_payai_reports
+#. odoo-python
+#: code:addons/pb_payai_reports/models/report_engine.py:0
+msgid "Approved leave days"
+msgstr "Hari cuti yang disetujui"
+
+#. module: pb_payai_reports
+#. odoo-python
+#: code:addons/pb_payai_reports/models/report_engine.py:0
+msgid "Average gross pay"
+msgstr "Rata-rata gaji kotor"
+
+#. module: pb_payai_reports
+#. odoo-javascript
+#: code:addons/pb_payai_reports/static/src/report_page.js:0
+msgid "Back to chat"
+msgstr "Kembali ke obrolan"
+
+#. module: pb_payai_reports
+#. odoo-python
+#: code:addons/pb_payai_reports/reports/assemble.py:0
+msgid "Change from the previous period"
+msgstr "Perubahan dari periode sebelumnya"
+
+#. module: pb_payai_reports
+#. odoo-python
+#: code:addons/pb_payai_reports/reports/assemble.py:0
+msgid "Change from the same period last year"
+msgstr "Perubahan dari periode yang sama tahun lalu"
+
+#. module: pb_payai_reports
+#. odoo-javascript
+#: code:addons/pb_payai_reports/static/src/chat_patch.js:0
+#: code:addons/pb_payai_reports/static/src/report_page.js:0
+msgid "Changing this report"
+msgstr "Sedang mengubah laporan ini"
+
+#. module: pb_payai_reports
+#. odoo-python
+#: code:addons/pb_payai_reports/reports/plan.py:0
+msgid "Check the choices in your filter."
+msgstr "Periksa pilihan di filter Anda."
+
+#. module: pb_payai_reports
+#. odoo-python
+#: code:addons/pb_payai_reports/reports/plan.py:0
+msgid "Choose a company, department, country or pay scheme."
+msgstr "Pilih perusahaan, departemen, negara, atau skema gaji."
+
+#. module: pb_payai_reports
+#. odoo-python
+#: code:addons/pb_payai_reports/reports/plan.py:0
+msgid "Choose a comparison for a measure with dates."
+msgstr "Pilih pembanding untuk ukuran yang memakai tanggal."
+
+#. module: pb_payai_reports
+#. odoo-python
+#: code:addons/pb_payai_reports/reports/plan.py:0
+msgid "Choose a figure, chart, summary table, table or finding."
+msgstr "Pilih angka, grafik, tabel ringkasan, tabel, atau temuan."
+
+#. module: pb_payai_reports
+#. odoo-python
+#: code:addons/pb_payai_reports/reports/plan.py:0
+msgid "Choose a measure and a period."
+msgstr "Pilih ukuran dan periode."
+
+#. module: pb_payai_reports
+#. odoo-python
+#: code:addons/pb_payai_reports/reports/plan.py:0
+msgid "Choose a report, a single page or slides."
+msgstr "Pilih laporan, satu halaman, atau slide."
+
+#. module: pb_payai_reports
+#. odoo-python
+#: code:addons/pb_payai_reports/reports/plan.py:0
+msgid "Choose a type for each part."
+msgstr "Pilih jenis untuk setiap bagian."
+
+#. module: pb_payai_reports
+#. odoo-python
+#: code:addons/pb_payai_reports/reports/plan.py:0
+msgid "Choose an available chart."
+msgstr "Pilih grafik yang tersedia."
+
+#. module: pb_payai_reports
+#. odoo-python
+#: code:addons/pb_payai_reports/reports/plan.py:0
+msgid "Choose between one and twelve parts for your report."
+msgstr "Pilih antara satu dan dua belas bagian untuk laporan Anda."
+
+#. module: pb_payai_reports
+#. odoo-python
+#: code:addons/pb_payai_reports/reports/plan.py:0
+msgid "Choose between three and fifty groups to show first."
+msgstr "Pilih antara tiga dan lima puluh kelompok untuk ditampilkan lebih dulu."
+
+#. module: pb_payai_reports
+#. odoo-python
+#: code:addons/pb_payai_reports/reports/plan.py:0
+msgid "Choose dates in order covering up to thirty-six months."
+msgstr "Pilih tanggal secara berurutan, paling lama tiga puluh enam bulan."
+
+#. module: pb_payai_reports
+#. odoo-python
+#: code:addons/pb_payai_reports/reports/plan.py:0
+msgid "Choose earlier figures for the findings."
+msgstr "Pilih angka sebelumnya untuk temuan."
+
+#. module: pb_payai_reports
+#. odoo-python
+#: code:addons/pb_payai_reports/reports/plan.py:0
+msgid "Choose how to group %(measure)s."
+msgstr "Pilih cara mengelompokkan %(measure)s."
+
+#. module: pb_payai_reports
+#. odoo-python
+#: code:addons/pb_payai_reports/reports/plan.py:0
+msgid "Choose later dates."
+msgstr "Pilih tanggal yang lebih baru."
+
+#. module: pb_payai_reports
+#. odoo-python
+#: code:addons/pb_payai_reports/reports/plan.py:0
+msgid "Choose up to two different ways to group these figures."
+msgstr "Pilih paling banyak dua cara berbeda untuk mengelompokkan angka ini."
+
+#. module: pb_payai_reports
+#. odoo-javascript
+#: code:addons/pb_payai_reports/static/src/report_page.js:0
+msgid "Close details"
+msgstr "Tutup rincian"
+
+#. module: pb_payai_reports
+#. odoo-javascript
+#: code:addons/pb_payai_reports/static/src/report_page.js:0
+msgid "Close report"
+msgstr "Tutup laporan"
+
+#. module: pb_payai_reports
+#: model:ir.model.fields,field_description:pb_payai_reports.field_pb_payai_report_log__words
+msgid "Commentary"
+msgstr "Komentar"
+
+#. module: pb_payai_reports
+#: model:ir.model.fields,field_description:pb_payai_reports.field_pb_payai_report_log__company_ids_json
+msgid "Companies covered"
+msgstr "Perusahaan yang dicakup"
+
+#. module: pb_payai_reports
+#. odoo-python
+#: code:addons/pb_payai_reports/models/report_engine.py:0
+#: code:addons/pb_payai_reports/models/report_store.py:0
+#: model:ir.model.fields,field_description:pb_payai_reports.field_pb_payai_report__company_id
+#: model:ir.model.fields,field_description:pb_payai_reports.field_pb_payai_report_log__company_id
+msgid "Company"
+msgstr "Perusahaan"
+
+#. module: pb_payai_reports
+#: model:ir.model.fields,field_description:pb_payai_reports.field_pb_payai_report__company_ids_json
+msgid "Company Ids Json"
+msgstr ""
+
+#. module: pb_payai_reports
+#. odoo-python
+#: code:addons/pb_payai_reports/models/report_store.py:0
+msgid "Compare with the same period last year"
+msgstr "Bandingkan dengan periode yang sama tahun lalu"
+
+#. module: pb_payai_reports
+#. odoo-python
+#: code:addons/pb_payai_reports/reports/assemble.py:0
+msgid "Confidential"
+msgstr "Rahasia"
+
+#. module: pb_payai_reports
+#. odoo-python
+#: code:addons/pb_payai_reports/reports/plan.py:0
+msgid "Contract pay shows current rates, so I left out the comparison."
+msgstr "Gaji kontrak menunjukkan tarif saat ini, jadi perbandingan tidak saya sertakan."
+
+#. module: pb_payai_reports
+#. odoo-python
+#: code:addons/pb_payai_reports/models/report_engine.py:0
+#: code:addons/pb_payai_reports/models/report_store.py:0
+msgid "Country"
+msgstr "Negara"
+
+#. module: pb_payai_reports
+#: model:ir.model.fields,help:pb_payai_reports.field_pb_payai_report__files_made
+msgid ""
+"Counts file requests. Writing it makes a file request and an update of the "
+"figures that run at the same moment collide, so one is retried."
+msgstr "Menghitung permintaan file. Saat nilai ini ditulis, permintaan file dan pembaruan angka yang berjalan bersamaan akan bertabrakan, sehingga salah satunya diulang."
+
+#. module: pb_payai_reports
+#: model:ir.model.fields,field_description:pb_payai_reports.field_pb_payai_report__create_uid
+#: model:ir.model.fields,field_description:pb_payai_reports.field_pb_payai_report_log__create_uid
+msgid "Created by"
+msgstr ""
+
+#. module: pb_payai_reports
+#: model:ir.model.fields,field_description:pb_payai_reports.field_pb_payai_report__create_date
+#: model:ir.model.fields,field_description:pb_payai_reports.field_pb_payai_report_log__create_date
+msgid "Created on"
+msgstr ""
+
+#. module: pb_payai_reports
+#. odoo-python
+#: code:addons/pb_payai_reports/models/report_engine.py:0
+msgid "Current contract pay"
+msgstr "Gaji kontrak saat ini"
+
+#. module: pb_payai_reports
+#. odoo-python
+#: code:addons/pb_payai_reports/reports/assemble.py:0
+msgid "Current rates as at %(today)s"
+msgstr "Tarif saat ini per %(today)s"
+
+#. module: pb_payai_reports
+#. odoo-python
+#: code:addons/pb_payai_reports/models/report_store.py:0
+msgid "Date"
+msgstr "Tanggal"
+
+#. module: pb_payai_reports
+#. odoo-python
+#: code:addons/pb_payai_reports/models/report_engine.py:0
+#: code:addons/pb_payai_reports/models/report_store.py:0
+msgid "Deduction type"
+msgstr "Jenis potongan"
+
+#. module: pb_payai_reports
+#. odoo-python
+#: code:addons/pb_payai_reports/models/report_engine.py:0
+msgid "Deductions"
+msgstr "Potongan"
+
+#. module: pb_payai_reports
+#. odoo-python
+#: code:addons/pb_payai_reports/models/report_engine.py:0
+msgid "Deductions by type"
+msgstr "Potongan menurut jenis"
+
+#. module: pb_payai_reports
+#. odoo-python
+#: code:addons/pb_payai_reports/models/report_engine.py:0
+#: code:addons/pb_payai_reports/models/report_store.py:0
+msgid "Department"
+msgstr "Departemen"
+
+#. module: pb_payai_reports
+#: model:ir.model.fields.selection,name:pb_payai_reports.selection__pb_payai_report_log__kind__behind
+msgid "Detail opened"
+msgstr "Rincian dibuka"
+
+#. module: pb_payai_reports
+#: model:ir.model.fields,field_description:pb_payai_reports.field_biz_report_job__display_name
+#: model:ir.model.fields,field_description:pb_payai_reports.field_pb_payai_report__display_name
+#: model:ir.model.fields,field_description:pb_payai_reports.field_pb_payai_report_access__display_name
+#: model:ir.model.fields,field_description:pb_payai_reports.field_pb_payai_report_engine__display_name
+#: model:ir.model.fields,field_description:pb_payai_reports.field_pb_payai_report_log__display_name
+#: model:ir.model.fields,field_description:pb_payai_reports.field_pb_payai_report_measures__display_name
+#: model:ir.model.fields,field_description:pb_payai_reports.field_pb_payai_report_planner__display_name
+msgid "Display Name"
+msgstr ""
+
+#. module: pb_payai_reports
+#: model:ir.model.fields,field_description:pb_payai_reports.field_pb_payai_report__doc_json
+msgid "Doc Json"
+msgstr ""
+
+#. module: pb_payai_reports
+#. odoo-javascript
+#: code:addons/pb_payai_reports/static/src/report_page.js:0
+msgid "Download"
+msgstr "Unduh"
+
+#. module: pb_payai_reports
+#. odoo-javascript
+#: code:addons/pb_payai_reports/static/src/report_page.js:0
+msgid "Drawing the charts"
+msgstr "Sedang membuat grafik"
+
+#. module: pb_payai_reports
+#. odoo-python
+#: code:addons/pb_payai_reports/models/report_engine.py:0
+#: code:addons/pb_payai_reports/models/report_store.py:0
+msgid "Employee"
+msgstr "Karyawan"
+
+#. module: pb_payai_reports
+#. odoo-python
+#: code:addons/pb_payai_reports/models/report_engine.py:0
+msgid "Employer contributions"
+msgstr "Iuran dari perusahaan"
+
+#. module: pb_payai_reports
+#. odoo-python
+#: code:addons/pb_payai_reports/models/report_engine.py:0
+#: code:addons/pb_payai_reports/models/report_store.py:0
+msgid "Employment type"
+msgstr "Jenis kepegawaian"
+
+#. module: pb_payai_reports
+#. odoo-javascript
+#: code:addons/pb_payai_reports/static/src/report_page.js:0
+msgid "Excel"
+msgstr "Excel"
+
+#. module: pb_payai_reports
+#. odoo-python
+#: code:addons/pb_payai_reports/models/report_engine.py:0
+msgid "Figures as at %(time)s"
+msgstr "Angka per %(time)s"
+
+#. module: pb_payai_reports
+#: model:ir.model.fields,field_description:pb_payai_reports.field_pb_payai_report_log__fmt
+msgid "File kind"
+msgstr "Jenis file"
+
+#. module: pb_payai_reports
+#: model:ir.model.fields.selection,name:pb_payai_reports.selection__pb_payai_report_log__kind__file
+msgid "File made"
+msgstr "File dibuat"
+
+#. module: pb_payai_reports
+#: model:ir.model.fields,field_description:pb_payai_reports.field_pb_payai_report__files_made
+msgid "Files Made"
+msgstr ""
+
+#. module: pb_payai_reports
+#. odoo-python
+#: code:addons/pb_payai_reports/models/report_engine.py:0
+#: code:addons/pb_payai_reports/models/report_store.py:0
+msgid "Gender"
+msgstr "Jenis kelamin"
+
+#. module: pb_payai_reports
+#. odoo-python
+#: code:addons/pb_payai_reports/models/report_engine.py:0
+msgid "Gross pay"
+msgstr "Gaji kotor"
+
+#. module: pb_payai_reports
+#. odoo-python
+#: code:addons/pb_payai_reports/reports/assemble.py:0
+msgid "Group"
+msgstr "Kelompok"
+
+#. module: pb_payai_reports
+#. odoo-python
+#: code:addons/pb_payai_reports/reports/assemble.py:0
+msgid "Grouped by"
+msgstr "Dikelompokkan menurut"
+
+#. module: pb_payai_reports
+#. odoo-python
+#: code:addons/pb_payai_reports/models/report_engine.py:0
+msgid "Headcount"
+msgstr "Jumlah karyawan"
+
+#. module: pb_payai_reports
+#. odoo-python
+#: code:addons/pb_payai_reports/reports/assemble.py:0
+msgid "Highest value"
+msgstr "Nilai tertinggi"
+
+#. module: pb_payai_reports
+#. odoo-python
+#: code:addons/pb_payai_reports/models/report_engine.py:0
+msgid "Hours worked"
+msgstr "Jam kerja"
+
+#. module: pb_payai_reports
+#. odoo-python
+#: code:addons/pb_payai_reports/models/report_measures.py:0
+msgid "I can only show company-wide attendance to attendance officers."
+msgstr "Saya hanya bisa menampilkan kehadiran seluruh perusahaan kepada petugas kehadiran."
+
+#. module: pb_payai_reports
+#. odoo-python
+#: code:addons/pb_payai_reports/models/report_measures.py:0
+msgid "I can only show company-wide leave to HR or payroll roles."
+msgstr "Saya hanya bisa menampilkan cuti seluruh perusahaan kepada peran HR atau penggajian."
+
+#. module: pb_payai_reports
+#. odoo-python
+#: code:addons/pb_payai_reports/models/report_planner.py:0
+msgid "I can report on: %(list)s."
+msgstr "Saya bisa membuat laporan tentang: %(list)s."
+
+#. module: pb_payai_reports
+#. odoo-python
+#: code:addons/pb_payai_reports/models/report_access.py:0
+msgid ""
+"I can't list pay person by person for your role. A Payroll Manager can. I "
+"can show the same figures by department, country or month."
+msgstr "Untuk peran Anda, saya tidak bisa menampilkan gaji per orang. Manajer Penggajian bisa melihatnya. Saya bisa menampilkan angka yang sama menurut departemen, negara, atau bulan."
+
+#. module: pb_payai_reports
+#. odoo-python
+#: code:addons/pb_payai_reports/models/report_store.py:0
+msgid "I cannot make that kind of file."
+msgstr "Saya tidak bisa membuat file jenis itu."
+
+#. module: pb_payai_reports
+#. odoo-javascript
+#: code:addons/pb_payai_reports/static/src/chat_patch.js:0
+msgid "I could not do that. Please try again."
+msgstr "Saya tidak bisa melakukannya. Silakan coba lagi."
+
+#. module: pb_payai_reports
+#. odoo-python
+#: code:addons/pb_payai_reports/models/report_store.py:0
+msgid "I could not find that report. Please make it again."
+msgstr "Saya tidak menemukan laporan itu. Silakan buat lagi."
+
+#. module: pb_payai_reports
+#. odoo-javascript
+#: code:addons/pb_payai_reports/static/src/report_page.js:0
+msgid "I could not get the file. Please try again."
+msgstr "Saya tidak bisa mengambil file. Silakan coba lagi."
+
+#. module: pb_payai_reports
+#. odoo-javascript
+#: code:addons/pb_payai_reports/static/src/chat_patch.js:0
+msgid "I could not get the report. Please try again."
+msgstr "Saya tidak bisa mengambil laporan. Silakan coba lagi."
+
+#. module: pb_payai_reports
+#. odoo-python
+#: code:addons/pb_payai_reports/models/report_store.py:0
+msgid "I could not make that report. Please try other words."
+msgstr "Saya tidak bisa membuat laporan itu. Silakan coba dengan kata lain."
+
+#. module: pb_payai_reports
+#. odoo-javascript
+#: code:addons/pb_payai_reports/static/src/report_page.js:0
+msgid "I could not open the details. Please try again."
+msgstr "Saya tidak bisa membuka rincian. Silakan coba lagi."
+
+#. module: pb_payai_reports
+#. odoo-javascript
+#: code:addons/pb_payai_reports/static/src/report_page.js:0
+msgid "I could not open your list of reports. Please try again."
+msgstr "Saya tidak bisa membuka daftar laporan Anda. Silakan coba lagi."
+
+#. module: pb_payai_reports
+#. odoo-python
+#: code:addons/pb_payai_reports/models/report_planner.py:0
+msgid "I could not tell what to put in the report."
+msgstr "Saya belum tahu apa yang harus dimasukkan ke laporan."
+
+#. module: pb_payai_reports
+#. odoo-python
+#: code:addons/pb_payai_reports/models/report_store.py:0
+msgid "I could not update the figures. Please ask again."
+msgstr "Saya tidak bisa memperbarui angka. Silakan minta lagi."
+
+#. module: pb_payai_reports
+#. odoo-python
+#: code:addons/pb_payai_reports/models/report_engine.py:0
+msgid "I left out a company that is not selected at the top of the screen."
+msgstr "Saya tidak menyertakan perusahaan yang tidak dipilih di bagian atas layar."
+
+#. module: pb_payai_reports
+#. odoo-python
+#: code:addons/pb_payai_reports/models/report_engine.py:0
+msgid "I left out a company you cannot open."
+msgstr "Saya tidak menyertakan perusahaan yang tidak bisa Anda buka."
+
+#. module: pb_payai_reports
+#. odoo-python
+#: code:addons/pb_payai_reports/models/report_engine.py:0
+msgid "I left out a department you cannot open."
+msgstr "Saya tidak menyertakan departemen yang tidak bisa Anda buka."
+
+#. module: pb_payai_reports
+#: model:ir.model.fields,field_description:pb_payai_reports.field_biz_report_job__id
+#: model:ir.model.fields,field_description:pb_payai_reports.field_pb_payai_report__id
+#: model:ir.model.fields,field_description:pb_payai_reports.field_pb_payai_report_access__id
+#: model:ir.model.fields,field_description:pb_payai_reports.field_pb_payai_report_engine__id
+#: model:ir.model.fields,field_description:pb_payai_reports.field_pb_payai_report_log__id
+#: model:ir.model.fields,field_description:pb_payai_reports.field_pb_payai_report_measures__id
+#: model:ir.model.fields,field_description:pb_payai_reports.field_pb_payai_report_planner__id
+msgid "ID"
+msgstr ""
+
+#. module: pb_payai_reports
+#. odoo-python
+#: code:addons/pb_payai_reports/models/report_engine.py:0
+#: code:addons/pb_payai_reports/models/report_store.py:0
+msgid "Job title"
+msgstr "Jabatan"
+
+#. module: pb_payai_reports
+#: model:ir.model.fields,field_description:pb_payai_reports.field_pb_payai_report_log__kind
+msgid "Kind"
+msgstr "Jenis"
+
+#. module: pb_payai_reports
+#: model:ir.model.fields,field_description:pb_payai_reports.field_pb_payai_report__write_uid
+#: model:ir.model.fields,field_description:pb_payai_reports.field_pb_payai_report_log__write_uid
+msgid "Last Updated by"
+msgstr ""
+
+#. module: pb_payai_reports
+#: model:ir.model.fields,field_description:pb_payai_reports.field_pb_payai_report__write_date
+#: model:ir.model.fields,field_description:pb_payai_reports.field_pb_payai_report_log__write_date
+msgid "Last Updated on"
+msgstr ""
+
+#. module: pb_payai_reports
+#. odoo-python
+#: code:addons/pb_payai_reports/models/report_engine.py:0
+#: code:addons/pb_payai_reports/models/report_store.py:0
+msgid "Leave type"
+msgstr "Jenis cuti"
+
+#. module: pb_payai_reports
+#. odoo-python
+#: code:addons/pb_payai_reports/reports/assemble.py:0
+msgid "Limited to"
+msgstr "Dibatasi pada"
+
+#. module: pb_payai_reports
+#. odoo-javascript
+#: code:addons/pb_payai_reports/static/src/report_page.js:0
+msgid "Loading…"
+msgstr "Memuat…"
+
+#. module: pb_payai_reports
+#: model:ir.model.fields,field_description:pb_payai_reports.field_pb_payai_report__made_by
+msgid "Made By"
+msgstr ""
+
+#. module: pb_payai_reports
+#. odoo-python
+#: code:addons/pb_payai_reports/models/report_store.py:0
+msgid "Make it a one-page summary"
+msgstr "Jadikan ringkasan satu halaman"
+
+#. module: pb_payai_reports
+#. odoo-python
+#: code:addons/pb_payai_reports/models/report_engine.py:0
+msgid "Make the report again."
+msgstr "Buat laporan lagi."
+
+#. module: pb_payai_reports
+#. odoo-python
+#: code:addons/pb_payai_reports/models/report_engine.py:0
+#: code:addons/pb_payai_reports/models/report_store.py:0
+#: code:addons/pb_payai_reports/reports/assemble.py:0
+msgid "Month"
+msgstr "Bulan"
+
+#. module: pb_payai_reports
+#. odoo-javascript
+#: code:addons/pb_payai_reports/static/src/report_page.js:0
+msgid "My reports"
+msgstr "Laporan saya"
+
+#. module: pb_payai_reports
+#: model:ir.model.fields,field_description:pb_payai_reports.field_pb_payai_report__name
+msgid "Name"
+msgstr "Nama"
+
+#. module: pb_payai_reports
+#. odoo-python
+#: code:addons/pb_payai_reports/models/report_engine.py:0
+msgid "Net pay"
+msgstr "Gaji bersih"
+
+#. module: pb_payai_reports
+#. odoo-python
+#: code:addons/pb_payai_reports/reports/assemble.py:0
+msgid "No current contract pay to show."
+msgstr "Tidak ada gaji kontrak saat ini untuk ditampilkan."
+
+#. module: pb_payai_reports
+#. odoo-python
+#: code:addons/pb_payai_reports/reports/assemble.py:0
+msgid "No records for %(measure)s in this period."
+msgstr "Tidak ada data %(measure)s pada periode ini."
+
+#. module: pb_payai_reports
+#: model:ir.model.fields,field_description:pb_payai_reports.field_pb_payai_report__notes_json
+msgid "Notes Json"
+msgstr ""
+
+#. module: pb_payai_reports
+#. odoo-javascript
+#: code:addons/pb_payai_reports/static/src/chat_patch.js:0
+msgid "Open"
+msgstr "Buka"
+
+#. module: pb_payai_reports
+#. odoo-python
+#: code:addons/pb_payai_reports/models/report_engine.py:0
+msgid "Open positions"
+msgstr "Lowongan terbuka"
+
+#. module: pb_payai_reports
+#. odoo-javascript
+#: code:addons/pb_payai_reports/static/src/report_page.js:0
+msgid "Opening your report…"
+msgstr "Membuka laporan Anda…"
+
+#. module: pb_payai_reports
+#. odoo-python
+#: code:addons/pb_payai_reports/models/report_measures.py:0
+#: code:addons/pb_payai_reports/reports/assemble.py:0
+msgid "Other"
+msgstr "Lainnya"
+
+#. module: pb_payai_reports
+#. odoo-python
+#: code:addons/pb_payai_reports/models/report_engine.py:0
+msgid "Overtime hours"
+msgstr "Jam lembur"
+
+#. module: pb_payai_reports
+#. odoo-python
+#: code:addons/pb_payai_reports/models/report_engine.py:0
+msgid "Overtime pay"
+msgstr "Upah lembur"
+
+#. module: pb_payai_reports
+#. odoo-javascript
+#: code:addons/pb_payai_reports/static/src/report_page.js:0
+msgid "PDF"
+msgstr "PDF"
+
+#. module: pb_payai_reports
+#. odoo-python
+#: code:addons/pb_payai_reports/models/report_engine.py:0
+msgid "Pay for extra hours."
+msgstr "Bayaran untuk jam kerja tambahan."
+
+#. module: pb_payai_reports
+#. odoo-python
+#: code:addons/pb_payai_reports/models/report_engine.py:0
+#: code:addons/pb_payai_reports/models/report_store.py:0
+msgid "Pay scheme"
+msgstr "Skema gaji"
+
+#. module: pb_payai_reports
+#: model:ir.model,name:pb_payai_reports.model_pb_payai_report
+#: model:ir.model.fields,field_description:pb_payai_reports.field_biz_report_job__payai_report_id
+msgid "PayAI report"
+msgstr "Laporan PayAI"
+
+#. module: pb_payai_reports
+#: model:ir.model,name:pb_payai_reports.model_pb_payai_report_measures
+msgid "PayAI report figures"
+msgstr "Angka laporan PayAI"
+
+#. module: pb_payai_reports
+#: model:ir.model,name:pb_payai_reports.model_pb_payai_report_log
+msgid "PayAI report log"
+msgstr "Catatan laporan PayAI"
+
+#. module: pb_payai_reports
+#: model:ir.model,name:pb_payai_reports.model_pb_payai_report_engine
+msgid "PayAI reports"
+msgstr "Laporan PayAI"
+
+#. module: pb_payai_reports
+#: model:ir.model,name:pb_payai_reports.model_pb_payai_report_planner
+msgid "PayAI reports: plan and wording"
+msgstr "Laporan PayAI: rencana dan susunan kata"
+
+#. module: pb_payai_reports
+#: model:ir.model,name:pb_payai_reports.model_pb_payai_report_access
+msgid "PayAI reports: who may see what"
+msgstr "Laporan PayAI: siapa boleh melihat apa"
+
+#. module: pb_payai_reports
+#. odoo-python
+#: code:addons/pb_payai_reports/models/report_engine.py:0
+msgid "Payslips"
+msgstr "Slip gaji"
+
+#. module: pb_payai_reports
+#. odoo-python
+#: code:addons/pb_payai_reports/reports/assemble.py:0
+msgid "People and pay"
+msgstr "Karyawan dan gaji"
+
+#. module: pb_payai_reports
+#. odoo-python
+#: code:addons/pb_payai_reports/models/report_engine.py:0
+msgid "People who joined"
+msgstr "Karyawan yang bergabung"
+
+#. module: pb_payai_reports
+#. odoo-python
+#: code:addons/pb_payai_reports/models/report_engine.py:0
+msgid "People who left"
+msgstr "Karyawan yang keluar"
+
+#. module: pb_payai_reports
+#. odoo-python
+#: code:addons/pb_payai_reports/reports/assemble.py:0
+msgid "Period"
+msgstr "Periode"
+
+#. module: pb_payai_reports
+#: model:ir.model.fields,field_description:pb_payai_reports.field_pb_payai_report_log__user_id
+msgid "Person"
+msgstr "Orang"
+
+#. module: pb_payai_reports
+#: model:ir.model.fields,field_description:pb_payai_reports.field_pb_payai_report__plan_json
+msgid "Plan Json"
+msgstr ""
+
+#. module: pb_payai_reports
+#: model:ir.model.fields.selection,name:pb_payai_reports.selection__pb_payai_report__made_by__rules
+msgid "Plan without AI"
+msgstr "Rencana tanpa AI"
+
+#. module: pb_payai_reports
+#: model:ir.model.fields,field_description:pb_payai_reports.field_pb_payai_report_log__made_by
+msgid "Planned by"
+msgstr "Direncanakan oleh"
+
+#. module: pb_payai_reports
+#. odoo-python
+#: code:addons/pb_payai_reports/models/report_engine.py:0
+msgid "Please check which figure to open."
+msgstr "Periksa angka mana yang ingin dibuka."
+
+#. module: pb_payai_reports
+#. odoo-python
+#: code:addons/pb_payai_reports/models/report_measures.py:0
+msgid "Please choose a shorter period or one company."
+msgstr "Pilih periode yang lebih pendek atau satu perusahaan."
+
+#. module: pb_payai_reports
+#. odoo-python
+#: code:addons/pb_payai_reports/models/report_store.py:0
+msgid "Please type what the report should show."
+msgstr "Ketik apa yang perlu ditampilkan di laporan."
+
+#. module: pb_payai_reports
+#. odoo-python
+#: code:addons/pb_payai_reports/reports/plan.py:0
+msgid "Please use the current report format."
+msgstr "Gunakan format laporan yang berlaku sekarang."
+
+#. module: pb_payai_reports
+#. odoo-javascript
+#: code:addons/pb_payai_reports/static/src/report_page.js:0
+msgid "Preparing your file…"
+msgstr "Menyiapkan file Anda…"
+
+#. module: pb_payai_reports
+#. odoo-python
+#: code:addons/pb_payai_reports/reports/plan.py:0
+msgid "Previous period"
+msgstr "Periode sebelumnya"
+
+#. module: pb_payai_reports
+#. odoo-python
+#: code:addons/pb_payai_reports/reports/periods.py:0
+msgid "Q%(quarter)s %(year)s"
+msgstr "Triwulan %(quarter)s %(year)s"
+
+#. module: pb_payai_reports
+#: model:ir.model.fields,field_description:pb_payai_reports.field_pb_payai_report__question
+#: model:ir.model.fields,field_description:pb_payai_reports.field_pb_payai_report_log__question
+msgid "Question"
+msgstr "Pertanyaan"
+
+#. module: pb_payai_reports
+#. odoo-javascript
+#: code:addons/pb_payai_reports/static/src/report_page.js:0
+msgid "Reading your question"
+msgstr "Membaca pertanyaan Anda"
+
+#. module: pb_payai_reports
+#. odoo-python
+#: code:addons/pb_payai_reports/models/report_store.py:0
+msgid "Records"
+msgstr "Data"
+
+#. module: pb_payai_reports
+#: model:ir.model.fields.selection,name:pb_payai_reports.selection__pb_payai_report__words__refused
+msgid "Refused"
+msgstr "Ditolak"
+
+#. module: pb_payai_reports
+#. odoo-python
+#: code:addons/pb_payai_reports/models/report_measures.py:0
+msgid "Remove the pay scheme filter to see hiring figures."
+msgstr "Hapus filter skema gaji untuk melihat angka perekrutan."
+
+#. module: pb_payai_reports
+#. odoo-javascript
+#. odoo-python
+#: code:addons/pb_payai_reports/models/report_store.py:0
+#: code:addons/pb_payai_reports/reports/plan.py:0
+#: code:addons/pb_payai_reports/static/src/report_page.js:0
+msgid "Report"
+msgstr "Laporan"
+
+#. module: pb_payai_reports
+#: model:ir.model,name:pb_payai_reports.model_biz_report_job
+msgid "Report download"
+msgstr "Unduhan laporan"
+
+#. module: pb_payai_reports
+#: model:ir.model.fields.selection,name:pb_payai_reports.selection__pb_payai_report_log__kind__made
+msgid "Report made"
+msgstr "Laporan dibuat"
+
+#. module: pb_payai_reports
+#: model:ir.model.fields,field_description:pb_payai_reports.field_pb_payai_report_log__report_ref
+msgid "Report number"
+msgstr "Nomor laporan"
+
+#. module: pb_payai_reports
+#. odoo-python
+#: code:addons/pb_payai_reports/models/report_store.py:0
+msgid "Reports are part of PayAI. Ask your administrator for the PayAI role."
+msgstr "Laporan adalah bagian dari PayAI. Minta peran PayAI kepada administrator Anda."
+
+#. module: pb_payai_reports
+#. odoo-python
+#: code:addons/pb_payai_reports/models/report_access.py:0
+msgid "Reports cannot read that kind of record."
+msgstr "Laporan tidak bisa membaca jenis data itu."
+
+#. module: pb_payai_reports
+#. odoo-python
+#: code:addons/pb_payai_reports/reports/plan.py:0
+msgid "Same period last year"
+msgstr "Periode yang sama tahun lalu"
+
+#. module: pb_payai_reports
+#. odoo-javascript
+#: code:addons/pb_payai_reports/static/src/report_page.js:0
+msgid "See what is behind this chart"
+msgstr "Lihat data di balik grafik ini"
+
+#. module: pb_payai_reports
+#. odoo-javascript
+#: code:addons/pb_payai_reports/static/src/report_page.js:0
+msgid "See what is behind this table"
+msgstr "Lihat data di balik tabel ini"
+
+#. module: pb_payai_reports
+#. odoo-javascript
+#: code:addons/pb_payai_reports/static/src/report_page.js:0
+msgid "Send"
+msgstr "Kirim"
+
+#. module: pb_payai_reports
+#. odoo-python
+#: code:addons/pb_payai_reports/reports/assemble.py:0
+msgid "Share of total"
+msgstr "Porsi dari total"
+
+#. module: pb_payai_reports
+#. odoo-python
+#: code:addons/pb_payai_reports/models/report_store.py:0
+msgid "Show it month by month"
+msgstr "Tampilkan per bulan"
+
+#. module: pb_payai_reports
+#. odoo-python
+#: code:addons/pb_payai_reports/reports/plan.py:0
+msgid "Single page"
+msgstr "Satu halaman"
+
+#. module: pb_payai_reports
+#: model:ir.model.fields.selection,name:pb_payai_reports.selection__pb_payai_report__words__skipped
+msgid "Skipped"
+msgstr "Dilewati"
+
+#. module: pb_payai_reports
+#. odoo-javascript
+#. odoo-python
+#: code:addons/pb_payai_reports/reports/plan.py:0
+#: code:addons/pb_payai_reports/static/src/report_page.js:0
+msgid "Slides"
+msgstr "Slide"
+
+#. module: pb_payai_reports
+#. odoo-python
+#: code:addons/pb_payai_reports/models/report_store.py:0
+msgid "Split it by department"
+msgstr "Pisahkan per departemen"
+
+#. module: pb_payai_reports
+#. odoo-python
+#: code:addons/pb_payai_reports/models/report_engine.py:0
+#: code:addons/pb_payai_reports/models/report_store.py:0
+msgid "Stage"
+msgstr "Tahap"
+
+#. module: pb_payai_reports
+#. odoo-javascript
+#: code:addons/pb_payai_reports/static/src/chat_patch.js:0
+#: code:addons/pb_payai_reports/static/src/report_page.js:0
+msgid "Stop changing this report"
+msgstr "Berhenti mengubah laporan ini"
+
+#. module: pb_payai_reports
+#. odoo-python
+#: code:addons/pb_payai_reports/reports/plan.py:0
+msgid "That measure is not available here."
+msgstr "Ukuran itu tidak tersedia di sini."
+
+#. module: pb_payai_reports
+#. odoo-python
+#: code:addons/pb_payai_reports/reports/assemble.py:0
+msgid "The change in %(title)s was %(change)s."
+msgstr "Perubahan %(title)s adalah %(change)s."
+
+#. module: pb_payai_reports
+#. odoo-python
+#: code:addons/pb_payai_reports/models/report_store.py:0
+msgid ""
+"The companies selected at the top of the screen, or what you can see, have "
+"changed. Press Update figures first, then ask for the file."
+msgstr "Perusahaan yang dipilih di bagian atas layar, atau yang bisa Anda lihat, sudah berubah. Tekan Perbarui angka dulu, lalu minta filenya."
+
+#. module: pb_payai_reports
+#: model:ir.model.fields,help:pb_payai_reports.field_pb_payai_report__company_ids_json
+msgid "The companies ticked when the figures were computed."
+msgstr "Perusahaan yang dicentang saat angka dihitung."
+
+#. module: pb_payai_reports
+#. odoo-python
+#: code:addons/pb_payai_reports/reports/assemble.py:0
+msgid "The highest value for %(title)s was %(value)s."
+msgstr "Nilai tertinggi untuk %(title)s adalah %(value)s."
+
+#. module: pb_payai_reports
+#. odoo-javascript
+#: code:addons/pb_payai_reports/static/src/report_page.js:0
+msgid "There are more rows. Ask for a shorter period to see fewer at a time."
+msgstr "Masih ada baris lain. Minta periode yang lebih pendek agar yang tampil lebih sedikit."
+
+#. module: pb_payai_reports
+#. odoo-javascript
+#. odoo-python
+#: code:addons/pb_payai_reports/models/report_store.py:0
+#: code:addons/pb_payai_reports/static/src/report_page.js:0
+msgid "There is nothing more to show for this."
+msgstr "Tidak ada lagi yang bisa ditampilkan untuk ini."
+
+#. module: pb_payai_reports
+#. odoo-python
+#: code:addons/pb_payai_reports/reports/plan.py:0
+msgid "These dates are too early to compare."
+msgstr "Tanggal ini terlalu lama untuk dibandingkan."
+
+#. module: pb_payai_reports
+#. odoo-javascript
+#: code:addons/pb_payai_reports/static/src/report_page.js:0
+msgid ""
+"These figures were made for other companies or before your access changed. "
+"Update figures."
+msgstr "Angka ini dibuat untuk perusahaan lain atau sebelum akses Anda berubah. Perbarui angka."
+
+#. module: pb_payai_reports
+#. odoo-javascript
+#: code:addons/pb_payai_reports/static/src/report_page.js:0
+msgid "This file is taking too long. Please ask for it again."
+msgstr "File ini terlalu lama diproses. Silakan minta lagi."
+
+#. module: pb_payai_reports
+#. odoo-python
+#: code:addons/pb_payai_reports/models/report_store.py:0
+msgid "This report could not be opened. Please make it again."
+msgstr "Laporan ini tidak bisa dibuka. Silakan buat lagi."
+
+#. module: pb_payai_reports
+#. odoo-python
+#: code:addons/pb_payai_reports/models/report_job_guard.py:0
+msgid "This report is not available to you."
+msgstr "Laporan ini tidak tersedia untuk Anda."
+
+#. module: pb_payai_reports
+#. odoo-python
+#: code:addons/pb_payai_reports/reports/assemble.py:0
+msgid "This was %(share)s of the total."
+msgstr "Ini sebesar %(share)s dari total."
+
+#. module: pb_payai_reports
+#. odoo-python
+#: code:addons/pb_payai_reports/reports/assemble.py:0
+msgid "Total"
+msgstr "Total"
+
+#. module: pb_payai_reports
+#. odoo-python
+#: code:addons/pb_payai_reports/models/report_engine.py:0
+msgid "Total payroll cost"
+msgstr "Total biaya gaji"
+
+#. module: pb_payai_reports
+#. odoo-python
+#: code:addons/pb_payai_reports/models/report_planner.py:0
+msgid "Try: \"Report on payroll cost by department for the last six months\"."
+msgstr "Coba: \"Laporan biaya gaji per departemen untuk enam bulan terakhir\"."
+
+#. module: pb_payai_reports
+#. odoo-python
+#: code:addons/pb_payai_reports/models/report_store.py:0
+msgid "Turn it into slides"
+msgstr "Ubah menjadi slide"
+
+#. module: pb_payai_reports
+#. odoo-python
+#: code:addons/pb_payai_reports/models/report_measures.py:0
+msgid "Unassigned"
+msgstr "Belum ditentukan"
+
+#. module: pb_payai_reports
+#. odoo-javascript
+#: code:addons/pb_payai_reports/static/src/report_page.js:0
+msgid "Update figures"
+msgstr "Perbarui angka"
+
+#. module: pb_payai_reports
+#. odoo-javascript
+#: code:addons/pb_payai_reports/static/src/report_page.js:0
+msgid "Updating the figures…"
+msgstr "Memperbarui angka…"
+
+#. module: pb_payai_reports
+#: model:ir.model.fields,field_description:pb_payai_reports.field_pb_payai_report__user_id
+msgid "User"
+msgstr "Pengguna"
+
+#. module: pb_payai_reports
+#. odoo-python
+#: code:addons/pb_payai_reports/models/report_store.py:0
+msgid "Value"
+msgstr "Nilai"
+
+#. module: pb_payai_reports
+#. odoo-python
+#: code:addons/pb_payai_reports/reports/assemble.py:0
+msgid "What"
+msgstr "Apa"
+
+#. module: pb_payai_reports
+#. odoo-javascript
+#: code:addons/pb_payai_reports/static/src/report_page.js:0
+msgid "What is behind %s?"
+msgstr "Apa isi di balik %s?"
+
+#. module: pb_payai_reports
+#. odoo-javascript
+#: code:addons/pb_payai_reports/static/src/report_page.js:0
+msgid "What is behind this"
+msgstr "Data di balik ini"
+
+#. module: pb_payai_reports
+#: model:ir.model.fields,field_description:pb_payai_reports.field_pb_payai_report_log__measures
+msgid "What it showed"
+msgstr "Yang ditampilkan"
+
+#. module: pb_payai_reports
+#: model:ir.model.fields,help:pb_payai_reports.field_pb_payai_report__access_mark
+msgid ""
+"What the person could see when the figures were computed: companies, roles "
+"and the employees inside their reach."
+msgstr "Apa yang bisa dilihat orang tersebut saat angka dihitung: perusahaan, peran, dan karyawan dalam jangkauannya."
+
+#. module: pb_payai_reports
+#. odoo-javascript
+#: code:addons/pb_payai_reports/static/src/report_page.js:0
+msgid "What would you like to change?"
+msgstr "Apa yang ingin Anda ubah?"
+
+#. module: pb_payai_reports
+#. odoo-python
+#: code:addons/pb_payai_reports/models/report_store.py:0
+msgid ""
+"What you can see has changed since these figures were made. Press Update "
+"figures to make them again."
+msgstr "Yang bisa Anda lihat sudah berubah sejak angka ini dibuat. Tekan Perbarui angka untuk membuatnya lagi."
+
+#. module: pb_payai_reports
+#. odoo-javascript
+#: code:addons/pb_payai_reports/static/src/report_page.js:0
+msgid "Word"
+msgstr "Word"
+
+#. module: pb_payai_reports
+#: model:ir.model.fields,field_description:pb_payai_reports.field_pb_payai_report__words
+msgid "Words"
+msgstr "Teks"
+
+#. module: pb_payai_reports
+#. odoo-javascript
+#: code:addons/pb_payai_reports/static/src/report_page.js:0
+msgid "Working out the figures"
+msgstr "Menghitung angka"
+
+#. module: pb_payai_reports
+#. odoo-javascript
+#: code:addons/pb_payai_reports/static/src/report_page.js:0
+msgid "Writing the summary"
+msgstr "Menulis ringkasan"
+
+#. module: pb_payai_reports
+#: model:ir.model.fields.selection,name:pb_payai_reports.selection__pb_payai_report__words__written
+msgid "Written"
+msgstr "Sudah ditulis"
+
+#. module: pb_payai_reports
+#. odoo-javascript
+#: code:addons/pb_payai_reports/static/src/report_page.js:0
+msgid "You have no saved reports yet."
+msgstr "Anda belum punya laporan tersimpan."
+
+#. module: pb_payai_reports
+#. odoo-python
+#: code:addons/pb_payai_reports/reports/assemble.py:0
+msgid "Your chosen companies or departments"
+msgstr "Perusahaan atau departemen pilihan Anda"
+
+#. module: pb_payai_reports
+#. odoo-javascript
+#: code:addons/pb_payai_reports/static/src/chat_patch.js:0
+msgid "Your report is ready: %s"
+msgstr "Laporan Anda sudah siap: %s"
+
+#. module: pb_payai_reports
+#. odoo-python
+#: code:addons/pb_payai_reports/models/report_measures.py:0
+msgid "Your role cannot see pay reports."
+msgstr "Peran Anda tidak bisa melihat laporan gaji."
+
+#. module: pb_payai_reports
+#. odoo-python
+#: code:addons/pb_payai_reports/models/report_access.py:0
+msgid ""
+"Your role is not allowed to see %(what)s, so I left it out. A Payroll "
+"Officer or Payroll Manager can see it."
+msgstr "Peran Anda tidak boleh melihat %(what)s, jadi tidak saya sertakan. Petugas Penggajian atau Manajer Penggajian bisa melihatnya."
+
+#. module: pb_payai_reports
+#. odoo-python
+#: code:addons/pb_payai_reports/models/report_store.py:0
+msgid "Your role is not allowed to see the detail behind this."
+msgstr "Peran Anda tidak boleh melihat rincian di balik ini."
+
+#. module: pb_payai_reports
+#. odoo-python
+#: code:addons/pb_payai_reports/models/report_store.py:0
+msgid "Your role is not allowed to see this. A Payroll Manager can."
+msgstr "Peran Anda tidak boleh melihat ini. Manajer Penggajian bisa melihatnya."
+
+#. module: pb_payai_reports
+#. odoo-python
+#: code:addons/pb_payai_reports/reports/periods.py:0
+msgid "am"
+msgstr "am"
+
+#. module: pb_payai_reports
+#. odoo-python
+#: code:addons/pb_payai_reports/reports/catalogue.py:0
+msgid "help"
+msgstr ""
+
+#. module: pb_payai_reports
+#. odoo-python
+#: code:addons/pb_payai_reports/models/report_engine.py:0
+#: code:addons/pb_payai_reports/reports/assemble.py:0
+#: code:addons/pb_payai_reports/reports/catalogue.py:0
+msgid "label"
+msgstr ""
+
+#. module: pb_payai_reports
+#. odoo-python
+#: code:addons/pb_payai_reports/reports/periods.py:0
+msgid "pm"
+msgstr "pm"
+
+#. module: pb_payai_reports
+#. odoo-python
+#: code:addons/pb_payai_reports/models/report_engine.py:0
+msgid "these filters"
+msgstr "filter ini"
