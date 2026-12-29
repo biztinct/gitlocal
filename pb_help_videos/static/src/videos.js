@@ -217,6 +217,14 @@ export class HelpVideos extends Interaction {
         this.track.label = this.captions.selectedOptions[0].textContent;
         this.track.src = this.source + "." + lang + ".vtt?exact=1";
         this.video.append(this.track);
+        // A fixed percentage line makes Chrome cut long captions off instead of wrapping them.
+        // Count lines up from the bottom so two-line captions stay whole above the controls.
+        this.track.onload = () => {
+            for (const cue of this.track.track.cues || []) {
+                cue.snapToLines = true;
+                cue.line = -3;
+            }
+        };
         this.track.track.mode = "showing";
     }
 

@@ -194,3 +194,13 @@ msgstr "Semua video panduan"
 #: model_terms:ir.ui.view,arch_db:pb_help_videos.player
 msgid "Back to list"
 msgstr "Kembali ke daftar"
+
+#. module: pb_help_videos
+#: model_terms:ir.ui.view,arch_db:pb_help_videos.page_help
+msgid "<span>All help videos</span>"
+msgstr "<span>Semua video panduan</span>"
+
+#. module: pb_help_videos
+#: model_terms:ir.ui.view,arch_db:pb_help_videos.player
+msgid "<span>Back to list</span>"
+msgstr "<span>Kembali ke daftar</span>"

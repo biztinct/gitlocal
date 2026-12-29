@@ -241,3 +241,9 @@
     from { transform: translateY(100%); }
     to { transform: translateY(0); }
 }
+
+// Captions: a steady readable size that wraps inside a narrow phone-shaped video.
+.pbhv-player video::cue {
+    font-size: 17px;
+    line-height: 1.3;
+}
