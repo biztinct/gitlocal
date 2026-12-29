@@ -14,43 +14,55 @@
     "langs": {
       "en": {
         "title": "Sign in and look around your Home page",
-        "seconds": 25,
+        "seconds": 30,
         "phrases": [
           "how do I sign in",
           "what is on my home page"
         ],
         "voices": [
-          "en"
+          "en",
+          "vi",
+          "id"
         ],
         "captions": [
-          "en"
+          "en",
+          "vi",
+          "id"
         ]
       },
       "vi": {
         "title": "Đăng nhập và xem Trang chủ",
-        "seconds": 27,
+        "seconds": 31,
         "phrases": [
           "đăng nhập thế nào",
           "trang chủ có gì"
         ],
         "voices": [
-          "vi"
+          "en",
+          "vi",
+          "id"
         ],
         "captions": [
-          "vi"
+          "en",
+          "vi",
+          "id"
         ]
       },
       "id": {
         "title": "Masuk dan lihat Beranda",
-        "seconds": 26,
+        "seconds": 31,
         "phrases": [
           "bagaimana cara masuk",
           "apa yang ada di beranda"
         ],
         "voices": [
+          "en",
+          "vi",
           "id"
         ],
         "captions": [
+          "en",
+          "vi",
           "id"
         ]
       }
@@ -69,43 +81,55 @@
     "langs": {
       "en": {
         "title": "Put Payobook on your phone",
-        "seconds": 21,
+        "seconds": 31,
         "phrases": [
           "put Payobook on my phone",
           "install Payobook"
         ],
         "voices": [
-          "en"
+          "en",
+          "vi",
+          "id"
         ],
         "captions": [
-          "en"
+          "en",
+          "vi",
+          "id"
         ]
       },
       "vi": {
         "title": "Thêm Payobook vào điện thoại",
-        "seconds": 21,
+        "seconds": 33,
         "phrases": [
           "thêm Payobook vào điện thoại",
           "cài Payobook"
         ],
         "voices": [
-          "vi"
+          "en",
+          "vi",
+          "id"
         ],
         "captions": [
-          "vi"
+          "en",
+          "vi",
+          "id"
         ]
       },
       "id": {
         "title": "Tambahkan Payobook ke ponsel",
-        "seconds": 22,
+        "seconds": 32,
         "phrases": [
           "tambahkan Payobook ke ponsel",
           "pasang Payobook"
         ],
         "voices": [
+          "en",
+          "vi",
           "id"
         ],
         "captions": [
+          "en",
+          "vi",
           "id"
         ]
       }
@@ -123,7 +147,7 @@
     "langs": {
       "en": {
         "title": "Ask for one or more days off",
-        "seconds": 41,
+        "seconds": 45,
         "phrases": [
           "ask for leave",
           "day off",
@@ -131,39 +155,51 @@
           "holiday"
         ],
         "voices": [
-          "en"
+          "en",
+          "vi",
+          "id"
         ],
         "captions": [
-          "en"
+          "en",
+          "vi",
+          "id"
         ]
       },
       "vi": {
         "title": "Xin nghỉ một hoặc nhiều ngày",
-        "seconds": 36,
+        "seconds": 41,
         "phrases": [
           "xin nghỉ phép",
           "nghỉ phép",
           "xin nghỉ"
         ],
         "voices": [
-          "vi"
+          "en",
+          "vi",
+          "id"
         ],
         "captions": [
-          "vi"
+          "en",
+          "vi",
+          "id"
         ]
       },
       "id": {
         "title": "Mengajukan cuti satu hari atau lebih",
-        "seconds": 35,
+        "seconds": 41,
         "phrases": [
           "cuti",
           "ajukan cuti",
           "izin"
         ],
         "voices": [
+          "en",
+          "vi",
           "id"
         ],
         "captions": [
+          "en",
+          "vi",
           "id"
         ]
       }
@@ -181,43 +217,55 @@
     "langs": {
       "en": {
         "title": "See how many days you have left",
-        "seconds": 14,
+        "seconds": 23,
         "phrases": [
           "how many days can I take",
           "leave balance"
         ],
         "voices": [
-          "en"
+          "en",
+          "vi",
+          "id"
         ],
         "captions": [
-          "en"
+          "en",
+          "vi",
+          "id"
         ]
       },
       "vi": {
         "title": "Xem bạn còn bao nhiêu ngày nghỉ",
-        "seconds": 14,
+        "seconds": 18,
         "phrases": [
           "còn bao nhiêu ngày nghỉ",
           "xem số dư phép"
         ],
         "voices": [
-          "vi"
+          "en",
+          "vi",
+          "id"
         ],
         "captions": [
-          "vi"
+          "en",
+          "vi",
+          "id"
         ]
       },
       "id": {
         "title": "Lihat sisa hari cuti",
-        "seconds": 15,
+        "seconds": 18,
         "phrases": [
           "sisa hari cuti",
           "cek saldo cuti"
         ],
         "voices": [
+          "en",
+          "vi",
           "id"
         ],
         "captions": [
+          "en",
+          "vi",
           "id"
         ]
       }
@@ -235,43 +283,55 @@
     "langs": {
       "en": {
         "title": "Ask for half a day",
-        "seconds": 28,
+        "seconds": 32,
         "phrases": [
           "half day off",
           "ask for an afternoon off"
         ],
         "voices": [
-          "en"
+          "en",
+          "vi",
+          "id"
         ],
         "captions": [
-          "en"
+          "en",
+          "vi",
+          "id"
         ]
       },
       "vi": {
         "title": "Xin nghỉ nửa ngày",
-        "seconds": 27,
+        "seconds": 32,
         "phrases": [
           "xin nghỉ nửa ngày",
           "xin nghỉ buổi chiều"
         ],
         "voices": [
-          "vi"
+          "en",
+          "vi",
+          "id"
         ],
         "captions": [
-          "vi"
+          "en",
+          "vi",
+          "id"
         ]
       },
       "id": {
         "title": "Ajukan cuti setengah hari",
-        "seconds": 29,
+        "seconds": 32,
         "phrases": [
           "cuti setengah hari",
           "ajukan cuti siang"
         ],
         "voices": [
+          "en",
+          "vi",
           "id"
         ],
         "captions": [
+          "en",
+          "vi",
           "id"
         ]
       }
@@ -295,37 +355,49 @@
           "add a document to my leave"
         ],
         "voices": [
-          "en"
+          "en",
+          "vi",
+          "id"
         ],
         "captions": [
-          "en"
+          "en",
+          "vi",
+          "id"
         ]
       },
       "vi": {
         "title": "Thêm giấy xác nhận vào đơn nghỉ ốm",
-        "seconds": 20,
+        "seconds": 24,
         "phrases": [
           "tải giấy nghỉ ốm",
           "thêm giấy tờ vào đơn nghỉ"
         ],
         "voices": [
-          "vi"
+          "en",
+          "vi",
+          "id"
         ],
         "captions": [
-          "vi"
+          "en",
+          "vi",
+          "id"
         ]
       },
       "id": {
         "title": "Tambahkan surat sakit ke pengajuan cuti",
-        "seconds": 21,
+        "seconds": 23,
         "phrases": [
           "unggah surat sakit",
           "tambahkan dokumen cuti"
         ],
         "voices": [
+          "en",
+          "vi",
           "id"
         ],
         "captions": [
+          "en",
+          "vi",
           "id"
         ]
       }
@@ -343,43 +415,55 @@
     "langs": {
       "en": {
         "title": "See where your leave request is",
-        "seconds": 18,
+        "seconds": 22,
         "phrases": [
           "has my leave been approved",
           "check leave status"
         ],
         "voices": [
-          "en"
+          "en",
+          "vi",
+          "id"
         ],
         "captions": [
-          "en"
+          "en",
+          "vi",
+          "id"
         ]
       },
       "vi": {
         "title": "Xem tình trạng đơn nghỉ phép",
-        "seconds": 16,
+        "seconds": 23,
         "phrases": [
           "đơn nghỉ đã được duyệt chưa",
           "xem đơn nghỉ đang ở đâu"
         ],
         "voices": [
-          "vi"
+          "en",
+          "vi",
+          "id"
         ],
         "captions": [
-          "vi"
+          "en",
+          "vi",
+          "id"
         ]
       },
       "id": {
         "title": "Lihat status pengajuan cuti",
-        "seconds": 19,
+        "seconds": 23,
         "phrases": [
           "apakah cuti saya sudah disetujui",
           "cek status cuti"
         ],
         "voices": [
+          "en",
+          "vi",
           "id"
         ],
         "captions": [
+          "en",
+          "vi",
           "id"
         ]
       }
@@ -397,43 +481,55 @@
     "langs": {
       "en": {
         "title": "Withdraw a leave request",
-        "seconds": 19,
+        "seconds": 25,
         "phrases": [
           "withdraw my leave",
           "cancel a waiting request"
         ],
         "voices": [
-          "en"
+          "en",
+          "vi",
+          "id"
         ],
         "captions": [
-          "en"
+          "en",
+          "vi",
+          "id"
         ]
       },
       "vi": {
         "title": "Rút lại đơn nghỉ phép",
-        "seconds": 16,
+        "seconds": 24,
         "phrases": [
           "rút đơn nghỉ phép",
           "hủy đơn đang chờ duyệt"
         ],
         "voices": [
-          "vi"
+          "en",
+          "vi",
+          "id"
         ],
         "captions": [
-          "vi"
+          "en",
+          "vi",
+          "id"
         ]
       },
       "id": {
         "title": "Tarik pengajuan cuti",
-        "seconds": 20,
+        "seconds": 25,
         "phrases": [
           "tarik pengajuan cuti",
           "batalkan cuti yang masih menunggu"
         ],
         "voices": [
+          "en",
+          "vi",
           "id"
         ],
         "captions": [
+          "en",
+          "vi",
           "id"
         ]
       }
@@ -453,46 +549,58 @@
     "langs": {
       "en": {
         "title": "See public holidays and who is away",
-        "seconds": 34,
+        "seconds": 39,
         "phrases": [
           "when are the public holidays",
           "who is away",
           "leave calendar"
         ],
         "voices": [
-          "en"
+          "en",
+          "vi",
+          "id"
         ],
         "captions": [
-          "en"
+          "en",
+          "vi",
+          "id"
         ]
       },
       "vi": {
         "title": "Xem ngày lễ và ai đang nghỉ",
-        "seconds": 31,
+        "seconds": 46,
         "phrases": [
           "ngày lễ là ngày nào",
           "ai đang nghỉ",
           "xem lịch nghỉ phép"
         ],
         "voices": [
-          "vi"
+          "en",
+          "vi",
+          "id"
         ],
         "captions": [
-          "vi"
+          "en",
+          "vi",
+          "id"
         ]
       },
       "id": {
         "title": "Lihat hari libur dan siapa yang cuti",
-        "seconds": 33,
+        "seconds": 44,
         "phrases": [
           "kapan hari libur",
           "siapa yang sedang cuti",
           "lihat kalender cuti"
         ],
         "voices": [
+          "en",
+          "vi",
           "id"
         ],
         "captions": [
+          "en",
+          "vi",
           "id"
         ]
       }
@@ -510,46 +618,58 @@
     "langs": {
       "en": {
         "title": "Open and download your payslip",
-        "seconds": 25,
+        "seconds": 32,
         "phrases": [
           "open my payslip",
           "download my payslip",
           "show my pay"
         ],
         "voices": [
-          "en"
+          "en",
+          "vi",
+          "id"
         ],
         "captions": [
-          "en"
+          "en",
+          "vi",
+          "id"
         ]
       },
       "vi": {
         "title": "Mở và tải phiếu lương",
-        "seconds": 23,
+        "seconds": 38,
         "phrases": [
           "xem phiếu lương",
           "tải phiếu lương",
           "xem lương thực nhận"
         ],
         "voices": [
-          "vi"
+          "en",
+          "vi",
+          "id"
         ],
         "captions": [
-          "vi"
+          "en",
+          "vi",
+          "id"
         ]
       },
       "id": {
         "title": "Membuka dan mengunduh slip gaji",
-        "seconds": 22,
+        "seconds": 35,
         "phrases": [
           "lihat slip gaji",
           "unduh slip gaji",
           "lihat gaji bersih"
         ],
         "voices": [
+          "en",
+          "vi",
           "id"
         ],
         "captions": [
+          "en",
+          "vi",
           "id"
         ]
       }
@@ -567,46 +687,58 @@
     "langs": {
       "en": {
         "title": "Understand your payslip",
-        "seconds": 26,
+        "seconds": 31,
         "phrases": [
           "what is on my payslip",
           "what was taken out",
           "understand my net pay"
         ],
         "voices": [
-          "en"
+          "en",
+          "vi",
+          "id"
         ],
         "captions": [
-          "en"
+          "en",
+          "vi",
+          "id"
         ]
       },
       "vi": {
         "title": "Hiểu phiếu lương của bạn",
-        "seconds": 26,
+        "seconds": 34,
         "phrases": [
           "phiếu lương có gì",
           "các khoản bị trừ",
           "hiểu lương thực nhận"
         ],
         "voices": [
-          "vi"
+          "en",
+          "vi",
+          "id"
         ],
         "captions": [
-          "vi"
+          "en",
+          "vi",
+          "id"
         ]
       },
       "id": {
         "title": "Memahami slip gaji Anda",
-        "seconds": 27,
+        "seconds": 31,
         "phrases": [
           "isi slip gaji",
           "potongan gaji",
           "arti gaji bersih"
         ],
         "voices": [
+          "en",
+          "vi",
           "id"
         ],
         "captions": [
+          "en",
+          "vi",
           "id"
         ]
       }
@@ -625,43 +757,55 @@
     "langs": {
       "en": {
         "title": "See your tax for each pay period",
-        "seconds": 20,
+        "seconds": 25,
         "phrases": [
           "how much tax did I pay",
           "find my tax by month"
         ],
         "voices": [
-          "en"
+          "en",
+          "vi",
+          "id"
         ],
         "captions": [
-          "en"
+          "en",
+          "vi",
+          "id"
         ]
       },
       "vi": {
         "title": "Xem thuế theo kỳ lương",
-        "seconds": 19,
+        "seconds": 25,
         "phrases": [
           "tôi đã đóng bao nhiêu thuế",
           "xem thuế theo tháng"
         ],
         "voices": [
-          "vi"
+          "en",
+          "vi",
+          "id"
         ],
         "captions": [
-          "vi"
+          "en",
+          "vi",
+          "id"
         ]
       },
       "id": {
         "title": "Melihat pajak tiap periode gaji",
-        "seconds": 21,
+        "seconds": 25,
         "phrases": [
           "berapa pajak saya",
           "lihat pajak per bulan"
         ],
         "voices": [
+          "en",
+          "vi",
           "id"
         ],
         "captions": [
+          "en",
+          "vi",
           "id"
         ]
       }
@@ -680,46 +824,58 @@
     "langs": {
       "en": {
         "title": "Clock in and clock out",
-        "seconds": 22,
+        "seconds": 31,
         "phrases": [
           "clock in",
           "clock out",
           "record my start and finish"
         ],
         "voices": [
-          "en"
+          "en",
+          "vi",
+          "id"
         ],
         "captions": [
-          "en"
+          "en",
+          "vi",
+          "id"
         ]
       },
       "vi": {
         "title": "Chấm công vào ca và ra ca",
-        "seconds": 21,
+        "seconds": 31,
         "phrases": [
           "vào ca",
           "ra ca",
           "chấm công"
         ],
         "voices": [
-          "vi"
+          "en",
+          "vi",
+          "id"
         ],
         "captions": [
-          "vi"
+          "en",
+          "vi",
+          "id"
         ]
       },
       "id": {
         "title": "Absen masuk dan pulang",
-        "seconds": 21,
+        "seconds": 29,
         "phrases": [
           "absen masuk",
           "absen pulang",
           "catat jam kerja"
         ],
         "voices": [
+          "en",
+          "vi",
           "id"
         ],
         "captions": [
+          "en",
+          "vi",
           "id"
         ]
       }
@@ -738,46 +894,58 @@
     "langs": {
       "en": {
         "title": "See and confirm your shifts",
-        "seconds": 19,
+        "seconds": 26,
         "phrases": [
           "see my shifts",
           "confirm next week",
           "check my schedule"
         ],
         "voices": [
-          "en"
+          "en",
+          "vi",
+          "id"
         ],
         "captions": [
-          "en"
+          "en",
+          "vi",
+          "id"
         ]
       },
       "vi": {
         "title": "Xem và xác nhận ca làm",
-        "seconds": 18,
+        "seconds": 25,
         "phrases": [
           "xem ca làm",
           "xác nhận ca tuần tới",
           "xem lịch làm việc"
         ],
         "voices": [
-          "vi"
+          "en",
+          "vi",
+          "id"
         ],
         "captions": [
-          "vi"
+          "en",
+          "vi",
+          "id"
         ]
       },
       "id": {
-        "title": "Melihat dan mengonfirmasi giliran kerja",
-        "seconds": 20,
+        "title": "Melihat dan mengonfirmasi sif",
+        "seconds": 23,
         "phrases": [
-          "lihat giliran kerja",
+          "lihat sif",
           "konfirmasi jadwal minggu depan",
           "cek jadwal kerja"
         ],
         "voices": [
+          "en",
+          "vi",
           "id"
         ],
         "captions": [
+          "en",
+          "vi",
           "id"
         ]
       }
@@ -796,46 +964,58 @@
     "langs": {
       "en": {
         "title": "Read your timesheet",
-        "seconds": 21,
+        "seconds": 24,
         "phrases": [
           "check my timesheet",
           "see my hours last week",
           "compare my hours"
         ],
         "voices": [
-          "en"
+          "en",
+          "vi",
+          "id"
         ],
         "captions": [
-          "en"
+          "en",
+          "vi",
+          "id"
         ]
       },
       "vi": {
         "title": "Xem bảng chấm công",
-        "seconds": 20,
+        "seconds": 24,
         "phrases": [
           "xem bảng chấm công",
           "xem giờ làm tuần trước",
           "so sánh giờ làm"
         ],
         "voices": [
-          "vi"
+          "en",
+          "vi",
+          "id"
         ],
         "captions": [
-          "vi"
+          "en",
+          "vi",
+          "id"
         ]
       },
       "id": {
-        "title": "Membaca catatan waktu Anda",
-        "seconds": 22,
+        "title": "Membaca lembar waktu Anda",
+        "seconds": 24,
         "phrases": [
-          "lihat catatan waktu",
+          "lihat lembar waktu",
           "lihat jam kerja minggu lalu",
           "bandingkan jam kerja"
         ],
         "voices": [
+          "en",
+          "vi",
           "id"
         ],
         "captions": [
+          "en",
+          "vi",
           "id"
         ]
       }
@@ -853,46 +1033,58 @@
     "langs": {
       "en": {
         "title": "Ask to fix a wrong or missing clock time",
-        "seconds": 33,
+        "seconds": 39,
         "phrases": [
           "forgot to clock in",
           "missing clock time",
           "fix my timesheet"
         ],
         "voices": [
-          "en"
+          "en",
+          "vi",
+          "id"
         ],
         "captions": [
-          "en"
+          "en",
+          "vi",
+          "id"
         ]
       },
       "vi": {
         "title": "Yêu cầu điều chỉnh giờ chấm công sai hoặc thiếu",
-        "seconds": 31,
+        "seconds": 44,
         "phrases": [
           "quên chấm công",
           "thiếu giờ chấm công",
           "sửa bảng chấm công"
         ],
         "voices": [
-          "vi"
+          "en",
+          "vi",
+          "id"
         ],
         "captions": [
-          "vi"
+          "en",
+          "vi",
+          "id"
         ]
       },
       "id": {
         "title": "Meminta perbaikan jam absen yang salah atau terlewat",
-        "seconds": 37,
+        "seconds": 44,
         "phrases": [
           "lupa absen masuk",
           "jam absen hilang",
-          "perbaiki timesheet"
+          "perbaiki lembar waktu"
         ],
         "voices": [
+          "en",
+          "vi",
           "id"
         ],
         "captions": [
+          "en",
+          "vi",
           "id"
         ]
       }
@@ -911,46 +1103,58 @@
     "langs": {
       "en": {
         "title": "Ask for overtime",
-        "seconds": 31,
+        "seconds": 51,
         "phrases": [
           "request overtime",
           "ask to work extra hours",
           "send overtime for approval"
         ],
         "voices": [
-          "en"
+          "en",
+          "vi",
+          "id"
         ],
         "captions": [
-          "en"
+          "en",
+          "vi",
+          "id"
         ]
       },
       "vi": {
         "title": "Xin làm thêm giờ",
-        "seconds": 29,
+        "seconds": 53,
         "phrases": [
           "xin tăng ca",
           "đăng ký làm thêm giờ",
           "gửi duyệt tăng ca"
         ],
         "voices": [
-          "vi"
+          "en",
+          "vi",
+          "id"
         ],
         "captions": [
-          "vi"
+          "en",
+          "vi",
+          "id"
         ]
       },
       "id": {
         "title": "Mengajukan lembur",
-        "seconds": 31,
+        "seconds": 47,
         "phrases": [
           "ajukan lembur",
           "minta jam tambahan",
           "kirim permintaan lembur"
         ],
         "voices": [
+          "en",
+          "vi",
           "id"
         ],
         "captions": [
+          "en",
+          "vi",
           "id"
         ]
       }
@@ -968,43 +1172,55 @@
     "langs": {
       "en": {
         "title": "See everything you have asked for",
-        "seconds": 19,
+        "seconds": 20,
         "phrases": [
           "see my requests",
           "check a request"
         ],
         "voices": [
-          "en"
+          "en",
+          "vi",
+          "id"
         ],
         "captions": [
-          "en"
+          "en",
+          "vi",
+          "id"
         ]
       },
       "vi": {
         "title": "Xem tất cả yêu cầu bạn đã gửi",
-        "seconds": 18,
+        "seconds": 20,
         "phrases": [
           "xem yêu cầu của tôi",
           "kiểm tra yêu cầu"
         ],
         "voices": [
-          "vi"
+          "en",
+          "vi",
+          "id"
         ],
         "captions": [
-          "vi"
+          "en",
+          "vi",
+          "id"
         ]
       },
       "id": {
         "title": "Lihat semua permintaan Anda",
-        "seconds": 18,
+        "seconds": 20,
         "phrases": [
           "lihat permintaan saya",
           "periksa permintaan"
         ],
         "voices": [
+          "en",
+          "vi",
           "id"
         ],
         "captions": [
+          "en",
+          "vi",
           "id"
         ]
       }
@@ -1024,43 +1240,55 @@
     "langs": {
       "en": {
         "title": "Ask HR a question and read the reply",
-        "seconds": 52,
+        "seconds": 42,
         "phrases": [
           "ask HR a question",
           "read my HR reply"
         ],
         "voices": [
-          "en"
+          "en",
+          "vi",
+          "id"
         ],
         "captions": [
-          "en"
+          "en",
+          "vi",
+          "id"
         ]
       },
       "vi": {
         "title": "Gửi câu hỏi cho Nhân sự và đọc câu trả lời",
-        "seconds": 43,
+        "seconds": 42,
         "phrases": [
           "hỏi nhân sự",
           "đọc câu trả lời của nhân sự"
         ],
         "voices": [
-          "vi"
+          "en",
+          "vi",
+          "id"
         ],
         "captions": [
-          "vi"
+          "en",
+          "vi",
+          "id"
         ]
       },
       "id": {
         "title": "Ajukan pertanyaan ke HR dan baca jawabannya",
-        "seconds": 44,
+        "seconds": 43,
         "phrases": [
           "tanya HR",
           "baca jawaban HR"
         ],
         "voices": [
+          "en",
+          "vi",
           "id"
         ],
         "captions": [
+          "en",
+          "vi",
           "id"
         ]
       }
@@ -1079,43 +1307,55 @@
     "langs": {
       "en": {
         "title": "Read the company policies",
-        "seconds": 21,
+        "seconds": 26,
         "phrases": [
           "read company policies",
           "find company rules"
         ],
         "voices": [
-          "en"
+          "en",
+          "vi",
+          "id"
         ],
         "captions": [
-          "en"
+          "en",
+          "vi",
+          "id"
         ]
       },
       "vi": {
         "title": "Đọc chính sách công ty",
-        "seconds": 19,
+        "seconds": 25,
         "phrases": [
           "đọc chính sách công ty",
           "xem nội quy công ty"
         ],
         "voices": [
-          "vi"
+          "en",
+          "vi",
+          "id"
         ],
         "captions": [
-          "vi"
+          "en",
+          "vi",
+          "id"
         ]
       },
       "id": {
         "title": "Baca kebijakan perusahaan",
-        "seconds": 20,
+        "seconds": 26,
         "phrases": [
           "baca kebijakan perusahaan",
           "cari aturan perusahaan"
         ],
         "voices": [
+          "en",
+          "vi",
           "id"
         ],
         "captions": [
+          "en",
+          "vi",
           "id"
         ]
       }
@@ -1138,7 +1378,7 @@
     "langs": {
       "en": {
         "title": "Run this month's pay",
-        "seconds": 77,
+        "seconds": 101,
         "phrases": [
           "run this month's pay",
           "check a pay run",
@@ -1157,7 +1397,7 @@
       },
       "vi": {
         "title": "Chạy lương tháng này",
-        "seconds": 78,
+        "seconds": 101,
         "phrases": [
           "chạy lương tháng này",
           "kiểm tra đợt lương",
@@ -1176,7 +1416,7 @@
       },
       "id": {
         "title": "Proses gaji bulan ini",
-        "seconds": 77,
+        "seconds": 101,
         "phrases": [
           "proses gaji bulan ini",
           "periksa penggajian",
@@ -1203,7 +1443,7 @@
     "langs": {
       "en": {
         "title": "Add a new employee",
-        "seconds": 100,
+        "seconds": 106,
         "phrases": [
           "add an employee",
           "new hire",
@@ -1222,7 +1462,7 @@
       },
       "vi": {
         "title": "Thêm nhân viên mới",
-        "seconds": 101,
+        "seconds": 117,
         "phrases": [
           "thêm nhân viên",
           "người mới vào làm",
@@ -1241,7 +1481,7 @@
       },
       "id": {
         "title": "Tambahkan karyawan baru",
-        "seconds": 100,
+        "seconds": 106,
         "phrases": [
           "tambah karyawan",
           "karyawan baru",
@@ -1275,7 +1515,7 @@
     "langs": {
       "en": {
         "title": "Approve a leave request",
-        "seconds": 72,
+        "seconds": 88,
         "phrases": [
           "approve leave",
           "waiting leave requests",
@@ -1294,7 +1534,7 @@
       },
       "vi": {
         "title": "Duyệt đơn nghỉ phép",
-        "seconds": 72,
+        "seconds": 88,
         "phrases": [
           "duyệt đơn nghỉ phép",
           "đơn chờ duyệt",
@@ -1313,7 +1553,7 @@
       },
       "id": {
         "title": "Setujui pengajuan cuti",
-        "seconds": 72,
+        "seconds": 88,
         "phrases": [
           "setujui cuti",
           "pengajuan cuti yang menunggu",
@@ -1345,7 +1585,7 @@
     "langs": {
       "en": {
         "title": "Check and close a week of time",
-        "seconds": 79,
+        "seconds": 90,
         "phrases": [
           "weekly close",
           "check hours",
@@ -1365,7 +1605,7 @@
       },
       "vi": {
         "title": "Kiểm tra và chốt công một tuần",
-        "seconds": 79,
+        "seconds": 101,
         "phrases": [
           "chốt công tuần",
           "kiểm tra giờ làm",
@@ -1385,7 +1625,7 @@
       },
       "id": {
         "title": "Periksa dan tutup jam kerja mingguan",
-        "seconds": 79,
+        "seconds": 90,
         "phrases": [
           "tutup minggu",
           "periksa jam kerja",
