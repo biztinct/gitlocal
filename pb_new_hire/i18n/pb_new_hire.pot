@@ -7021,3 +7021,123 @@ msgstr ""
 #: code:addons/pb_new_hire/models/studio_welcome.py:0
 msgid "English"
 msgstr ""
+
+#. module: pb_new_hire
+#. odoo-python
+#: code:addons/pb_new_hire/models/studio_welcome.py:0
+msgid "Vietnam Permanent Monthly"
+msgstr ""
+
+#. module: pb_new_hire
+#. odoo-python
+#: code:addons/pb_new_hire/models/studio_welcome.py:0
+msgid "Vietnam Contract Hourly"
+msgstr ""
+
+#. module: pb_new_hire
+#. odoo-python
+#: code:addons/pb_new_hire/models/studio_welcome.py:0
+msgid "Indonesia Permanent Monthly"
+msgstr ""
+
+#. module: pb_new_hire
+#. odoo-python
+#: code:addons/pb_new_hire/models/studio_welcome.py:0
+msgid "India Permanent Monthly"
+msgstr ""
+
+#. module: pb_new_hire
+#. odoo-python
+#: code:addons/pb_new_hire/models/studio_welcome.py:0
+msgid "Temporary"
+msgstr ""
+
+#. module: pb_new_hire
+#. odoo-python
+#: code:addons/pb_new_hire/models/studio_welcome.py:0
+msgid "Interim"
+msgstr ""
+
+#. module: pb_new_hire
+#. odoo-python
+#: code:addons/pb_new_hire/models/studio_welcome.py:0
+msgid "Seasonal"
+msgstr ""
+
+#. module: pb_new_hire
+#. odoo-python
+#: code:addons/pb_new_hire/models/studio_welcome.py:0
+msgid "Full-Time"
+msgstr ""
+
+#. module: pb_new_hire
+#. odoo-python
+#: code:addons/pb_new_hire/models/studio_welcome.py:0
+msgid "Part-Time"
+msgstr ""
+
+#. module: pb_new_hire
+#. odoo-python
+#: code:addons/pb_new_hire/models/studio_welcome.py:0
+msgid "Intern"
+msgstr ""
+
+#. module: pb_new_hire
+#. odoo-python
+#: code:addons/pb_new_hire/models/studio_welcome.py:0
+msgid "Student"
+msgstr ""
+
+#. module: pb_new_hire
+#. odoo-python
+#: code:addons/pb_new_hire/models/studio_welcome.py:0
+msgid "Apprenticeship"
+msgstr ""
+
+#. module: pb_new_hire
+#. odoo-python
+#: code:addons/pb_new_hire/models/studio_welcome.py:0
+msgid "Thesis"
+msgstr ""
+
+#. module: pb_new_hire
+#. odoo-python
+#: code:addons/pb_new_hire/models/studio_welcome.py:0
+msgid "Statutory"
+msgstr ""
+
+#. module: pb_new_hire
+#. odoo-python
+#: code:addons/pb_new_hire/models/studio_welcome.py:0
+msgid "Fixed-term contractor"
+msgstr ""
+
+#. module: pb_new_hire
+#. odoo-python
+#: code:addons/pb_new_hire/models/studio.py:0
+msgid "Vietnam — two months"
+msgstr ""
+
+#. module: pb_new_hire
+#. odoo-python
+#: code:addons/pb_new_hire/models/studio.py:0
+msgid "India — three months"
+msgstr ""
+
+#. module: pb_new_hire
+#. odoo-python
+#: code:addons/pb_new_hire/models/studio.py:0
+msgid "Indonesia — three months"
+msgstr ""
+
+#. module: pb_new_hire
+#. odoo-python
+#: code:addons/pb_new_hire/models/studio.py:0
+msgid "Singapore — three months"
+msgstr ""
+
+#. module: pb_new_hire
+#. odoo-python
+#: code:addons/pb_new_hire/models/studio.py:0
+msgid "Everywhere else — two months"
+msgstr ""

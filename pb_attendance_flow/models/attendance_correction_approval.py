@@ -242,6 +242,9 @@ class HrAttendanceCorrectionApproval(models.Model):
             senders.add(request.submitter_uid.id)
         return subject.id in senders
 
+    def _approval_title(self, request):
+        return self._chain_title()
+
     def _chain_title(self):
         self.ensure_one()
         day = self.env['pb.attendance.flow']._day_label(self.date) \

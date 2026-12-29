@@ -38,13 +38,13 @@ MANIFESTS = {
         'fields': [
             {
                 'key': 'scheme', 'field': 'pb_formula_config_id',
-                'column': {'en': "Payroll scheme", 'vi': "Chương trình lương"},
+                'column': {'en': "Payroll scheme", 'vi': "Chế độ lương"},
                 'filled_by': {
                     'en': "On the first step, choose the set of pay rules for the people you "
                           "want to pay. This is called their payroll scheme. If there is just "
                           "one choice, the screen selects it for you.",
                     'vi': "Ở bước đầu, bạn chọn bộ quy tắc tính lương cho những người cần trả "
-                          "lương. Bộ quy tắc này gọi là chương trình lương. Nếu chỉ có một "
+                          "lương. Bộ quy tắc này gọi là chế độ lương. Nếu chỉ có một "
                           "lựa chọn, màn hình sẽ chọn sẵn cho bạn.",
                 },
                 'used_by': [
@@ -80,18 +80,18 @@ MANIFESTS = {
                           "for the people in that group only. If your company has just one scheme, it is "
                           "chosen for you.",
                     'vi': "Trước tiên, hãy chọn nhóm nhân viên bạn muốn trả lương. Trong Payobook, mỗi "
-                          "nhóm được gọi là một chương trình lương.\n\nMột chương trình lương chứa các "
+                          "nhóm được gọi là một chế độ lương.\n\nMột chế độ lương chứa các "
                           "quy tắc cho nhóm đó: ai thuộc nhóm, lương của họ được tính thế nào, và họ "
-                          "được trả bằng loại tiền nào (ví dụ đồng hay đô la). Khi bạn chọn một chương "
-                          "trình lương, hệ thống chỉ tạo phiếu lương cho những người trong nhóm đó. Nếu "
-                          "công ty bạn chỉ có một chương trình lương, hệ thống chọn sẵn cho bạn.",
+                          "được trả bằng loại tiền nào (ví dụ đồng hay đô la). Khi bạn chọn một chế độ "
+                          "lương, hệ thống chỉ tạo phiếu lương cho những người trong nhóm đó. Nếu "
+                          "công ty bạn chỉ có một chế độ lương, hệ thống chọn sẵn cho bạn.",
                 },
                 'example': {
                     'en': "Your company has two schemes. \"Vietnam office staff\" are paid in đồng. "
                           "\"Singapore sales\" are paid in Singapore dollars. To pay the Vietnam office "
                           "for December, choose Vietnam office staff. Afterwards, do the same again for "
                           "Singapore sales.",
-                    'vi': "Công ty bạn có hai chương trình lương. \"Nhân viên văn phòng Việt Nam\" được "
+                    'vi': "Công ty bạn có hai chế độ lương. \"Nhân viên văn phòng Việt Nam\" được "
                           "trả bằng đồng. \"Kinh doanh Singapore\" được trả bằng đô la Singapore. Để trả "
                           "lương tháng 12 cho văn phòng Việt Nam, hãy chọn Nhân viên văn phòng Việt Nam. "
                           "Sau đó, làm lại như vậy cho Kinh doanh Singapore.",
@@ -106,7 +106,7 @@ MANIFESTS = {
                           "worked out, you cannot change the scheme. You would have to start a new pay "
                           "run.",
                     'vi': "Hãy kiểm tra bạn đã chọn đúng nhóm trước khi đi tiếp. Sau khi lương đã được "
-                          "tính, bạn không đổi được chương trình lương nữa. Bạn sẽ phải bắt đầu một đợt "
+                          "tính, bạn không đổi được chế độ lương nữa. Bạn sẽ phải bắt đầu một đợt "
                           "lương mới.",
                 },
             },

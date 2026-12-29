@@ -15,6 +15,7 @@ so a one-person route asks the publisher to confirm it.
 import logging
 
 from odoo import _, api, models
+from odoo.tools.misc import format_date
 
 from odoo.addons.biz_approval_workflow.models.chain_shim import (
     manager_step, register_chain, role_step, route,
@@ -37,6 +38,11 @@ class PbBusinessTripApproval(models.Model):
     _inherit = 'pb.business.trip'
 
     _approval_process_key = TRIP_PROCESS_KEY
+
+    def _approval_title(self, request):
+        dates = [format_date(self.env, day, date_format='d MMM yyyy')
+                 for day in dict.fromkeys((self.date_from, self.date_to)) if day]
+        return ' · '.join(filter(None, (self._chain_title(), ' – '.join(dates))))
 
     def _chain_title(self):
         self.ensure_one()

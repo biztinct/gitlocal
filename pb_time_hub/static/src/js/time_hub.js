@@ -113,7 +113,7 @@ export class PbTimeHub extends Component {
             filing: false,
             // `{}` rather than null: the prop is a typed optional Object, and a
             // stable identity keeps the lens from re-rendering on every tick.
-            seed: {},
+            seed: arrival.onlyDay ? { only_day: arrival.onlyDay } : {},
             // TIMESHEETS S5: the path-to-payroll strip for the period in view
             path: null,
             // the Timeline / Hours grid's own period ({from, to, depts}); the
@@ -466,7 +466,8 @@ export class PbTimeHub extends Component {
         }
         const lens = this.lensKeys.includes(ctx.pb_lens) ? ctx.pb_lens : null;
         const thisWeek = !!press && !!lens;
-        return { lens, thisWeek, press, hideDrawer: thisWeek || (ctx.pb_focus === "queue" && !!lens) };
+        const onlyDay = lens === "exceptions" && ctx.pb_focus === "queue" ? ctx.only_day : "";
+        return { lens, thisWeek, press, onlyDay, hideDrawer: thisWeek || (ctx.pb_focus === "queue" && !!lens) };
     }
 
     /** Everybody, this week, on the tab asked for; then the press is used up.

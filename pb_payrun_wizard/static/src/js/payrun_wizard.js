@@ -4,6 +4,8 @@ import { Component, useState, onWillStart, markup } from "@odoo/owl";
 import { registry } from "@web/core/registry";
 import { useService } from "@web/core/utils/hooks";
 import { user } from "@web/core/user";
+import { formatFloat } from "@web/core/utils/numbers";
+import { formatDate, today } from "@web/core/l10n/dates";
 import { _t } from "@web/core/l10n/translation";
 import { ConfirmationDialog } from "@web/core/confirmation_dialog/confirmation_dialog";
 import { Dialog } from "@web/core/dialog/dialog";
@@ -198,12 +200,11 @@ export function formatMoney(money, n) {
     const sym = m.symbol || m.name || "";
     const v = Number(n) || 0;
     const abs = Math.abs(v);
-    let body;
-    if (abs >= 1e9) { body = (v / 1e9).toFixed(1) + "B"; }
-    else if (abs >= 1e6) { body = (v / 1e6).toFixed(1) + "M"; }
-    else if (abs >= 1e3) { body = (v / 1e3).toFixed(0) + "K"; }
-    else { body = String(Math.round(v)); }
-    return `${sym}${body}`;
+    const amount = (scale, decimals) => sym + formatFloat(v / scale, { digits: [69, decimals] });
+    if (abs >= 1e9) { return _t("%sB", amount(1e9, 1)); }
+    if (abs >= 1e6) { return _t("%sM", amount(1e6, 1)); }
+    if (abs >= 1e3) { return _t("%sK", amount(1e3, 0)); }
+    return amount(1, 0);
 }
 
 export function exceptionNames(missing) {
@@ -243,7 +244,7 @@ export class SchemePickerDialog extends Component {
             .filter((g) => g.items.length);
     }
 
-    num(n) { return (n || 0).toLocaleString(); }
+    num(n) { return formatFloat(n || 0, { digits: [69, 0] }); }
 
     pick(card) {
         this.props.onPick(card);
@@ -437,8 +438,14 @@ export class PayrunWizard extends Component {
 
     /** Kept so nothing that already calls it breaks; it now follows the scheme. */
     vnd(n) { return this.amt(n); }
+    get computedLabel() {
+        const { computed, count } = this.state.summary;
+        return _t("Computed %(done)s of %(total)s payslips", {
+            done: this.num(computed), total: this.num(count),
+        });
+    }
     /** A count with the reader's own thousands separator — "1,002", not "1002". */
-    num(n) { return Number(n || 0).toLocaleString(); }
+    num(n) { return formatFloat(Number(n || 0), { digits: [69, 0] }); }
     get wantsSheet() { const g = this.state.sheet.gate; return !!(g && g.wanted); }
     get applicationSettings() { return this.state.sheet.gate?.application || {}; }
     get applicationEnabled() { return !!this.applicationSettings.enabled; }
@@ -677,11 +684,10 @@ export class PayrunWizard extends Component {
     _suggestedName(kind) {
         if (kind === "extra") {
             const scheme = this.chosenScheme;
-            const today = new Date().toLocaleDateString("en-GB",
-                { day: "numeric", month: "short", year: "numeric" });
+            const runDay = formatDate(today(), { format: "d MMM yyyy" });
             return scheme
-                ? _t("Extra run — %(scheme)s — %(date)s", { scheme: scheme.name, date: today })
-                : _t("Extra run — %(date)s", { date: today });
+                ? _t("Extra run — %(scheme)s — %(date)s", { scheme: scheme.name, date: runDay })
+                : _t("Extra run — %(date)s", { date: runDay });
         }
         if (this.state.defaults && this.state.defaults.is_demo) { return this._demoName(); }
         if (this.chosenScheme) { return `${this.chosenScheme.name} · ${this._periodLabel()}`; }
@@ -1224,7 +1230,7 @@ export class PayrunWizard extends Component {
         // Create + compute a (draft) run, guarding existing payroll.
         this.gotoKey("compute");
         this.state.loading = true;
-        this.state.busyMsg = "Creating run and computing payslips…";
+        this.state.busyMsg = _t("Creating run and computing payslips…");
         try {
             await this._compute(false);
         } catch (e) {
@@ -1352,10 +1358,10 @@ export class PayrunWizard extends Component {
     _confirmOverwrite(res) {
         const historical = res.kind === "historical";
         this.dialog.add(ConfirmationDialog, {
-            title: historical ? "Historical payroll is locked" : "Payroll already exists",
+            title: historical ? _t("Historical payroll is locked") : _t("Payroll already exists"),
             body: res.message,
-            confirmLabel: historical ? "Clean July & Run" : "Clean and Run",
-            cancelLabel: "Cancel",
+            confirmLabel: historical ? _t("Clean July & Run") : _t("Clean and Run"),
+            cancelLabel: _t("Cancel"),
             confirm: () => {
                 if (historical && res.july) {
                     this.state.form.name = res.july.name;
@@ -1364,7 +1370,7 @@ export class PayrunWizard extends Component {
                 }
                 this.gotoKey("compute");
                 this.state.loading = true;
-                this.state.busyMsg = "Cleaning previous data and re-running payroll…";
+                this.state.busyMsg = _t("Cleaning previous data and re-running payroll…");
                 // Fire-and-forget (NOT awaited): returning synchronously lets the
                 // confirmation dialog close immediately, so its button spinner no
                 // longer stacks on top of the wizard's own compute spinner (the

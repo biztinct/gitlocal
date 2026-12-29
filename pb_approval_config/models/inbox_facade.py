@@ -18,6 +18,7 @@ import logging
 import re
 
 from odoo import _, api, fields, models
+from odoo.tools.misc import format_datetime, formatLang
 from odoo.exceptions import AccessError, UserError, ValidationError
 from odoo.fields import Domain
 
@@ -681,8 +682,10 @@ class PbApprovalInbox(models.AbstractModel):
             'process_key': request.process_id.key,
             'area': request.process_id.area or 'other',
             'icon': request.process_id._area_icon(),
-            'title': self._own_words(request, '_approval_title') or request.title,
+            'title': self._display_title(request, request.submitter_uid.name),
             'sub': self._request_context_label(request),
+            'amount_label': formatLang(self.env, request.amount, currency_obj=request.currency_id)
+            if request.amount and request.currency_id else '',
             'amount': request.amount or 0.0,
             'currency': request.currency_id.name or '',
             # HOW BIG IS THIS, IN THE UNITS THE THING IS COUNTED IN. A pay run
@@ -699,17 +702,16 @@ class PbApprovalInbox(models.AbstractModel):
             'submitted_by': request.submitter_uid.name or '',
             'submitted_at': fields.Datetime.to_string(
                 request.submitted_at) or '',
-            'submitted_label': self._own_words(
-                request, '_approval_when_label', request.submitted_at) or '',
+            'submitted_label': self._when_label(request, request.submitted_at),
             'due_at': fields.Datetime.to_string(request.due_at) or '',
-            'due_label': self._own_words(
-                request, '_approval_when_label', request.due_at) or '',
+            'due_label': self._when_label(request, request.due_at),
             'late': bool(request.due_at
                          and request.due_at < fields.Datetime.now()
                          and request.state in ('pending', 'blocked')),
             'state': request.state,
-            'state_label': self._own_words(request, '_approval_state_label') or dict(
-                request._fields['state'].selection).get(request.state, ''),
+            'state_label': (_('Waiting for approval') if request.state == 'pending' else
+                            self._own_words(request, '_approval_state_label') or dict(
+                                request._fields['state']._description_selection(self.env)).get(request.state, '')),
             'mine': mine,
             # WDGAP QF1 — may this card be ticked and approved with others?
             # The server's answer, re-asked by `decide_many` on every press.
@@ -1018,6 +1020,26 @@ class PbApprovalInbox(models.AbstractModel):
             'cancel': _('withdrew it'),
         }.get(action, action or '')
 
+    def _display_title(self, request, person):
+        """Only omit a name already printed beside a generated title.
+
+        An officer may send leave for somebody else. Keep that person's
+        name in the inbox when the byline identifies the officer.
+        """
+        title = self._own_words(request, '_approval_title')
+        if not title:
+            return request.title or request.process_id.name or ''
+        parts = title.split(' · ')
+        if person and len(parts) > 1 and parts[1] == person:
+            del parts[1]
+        return ' · '.join(parts)
+
+    def _when_label(self, request, value):
+        if not value:
+            return ''
+        return self._own_words(request, '_approval_when_label', value) or format_datetime(
+            self.env, value, tz=self.env.user.tz or 'UTC', dt_format='EEE d MMM, HH:mm')
+
     def _own_words(self, request, hook, *args):
         """PORTAL3 P4 review — a record may give the words its approval shows
         in the READER's language: the request's title and step names are saved
@@ -1080,7 +1102,7 @@ class PbApprovalInbox(models.AbstractModel):
         if people is not None:
             return _('%s person', people) if people == 1 \
                 else _('%s people', people)
-        return request.scope_label or ''
+        return '' if request.scope_label == request.submitter_uid.name else request.scope_label or ''
 
     def _kind_label(self, request):
         """What kind of thing this is, in the adapter's own words."""
@@ -1134,12 +1156,15 @@ class PbApprovalInbox(models.AbstractModel):
                 continue
             value = raw.get('value') if isinstance(raw, dict) else raw
             unit = raw.get('unit') if isinstance(raw, dict) else ''
+            amount_label = ''
             if key == 'work_abroad' and request.res_model == 'pb.business.trip':
                 shown = (_('International') if value else _('Domestic')) if value is not None else _('Unknown')
             elif isinstance(value, bool):
                 shown = _('Yes') if value else _('No')
             elif isinstance(value, (int, float)):
-                shown = '{:,.2f}'.format(float(value)).rstrip('0').rstrip('.')
+                shown = formatLang(self.env, value, digits=0 if float(value).is_integer() else 2)
+                if unit and request.currency_id and unit == request.currency_id.name:
+                    amount_label = formatLang(self.env, value, currency_obj=request.currency_id)
             else:
                 shown = str(value if value is not None else '')
                 shown = choices.get(shown, shown)
@@ -1150,12 +1175,13 @@ class PbApprovalInbox(models.AbstractModel):
             if (unit or '').lower() in D.FACT_TYPES:
                 unit = ''
             rows.append({'key': key, 'label': labels.get(key, key),
-                         'value': shown, 'unit': unit or ''})
+                         'value': shown, 'unit': unit or '', 'amount_label': amount_label})
         if request.amount:
             rows.insert(0, {
                 'key': '_amount', 'label': _('Amount'),
-                'value': '{:,.0f}'.format(float(request.amount)),
-                'unit': request.currency_id.name or ''})
+                'value': formatLang(self.env, request.amount, digits=0),
+                'unit': request.currency_id.name or '',
+                'amount_label': formatLang(self.env, request.amount, currency_obj=request.currency_id)})
         return rows
 
     def _detail(self, request):
@@ -1222,6 +1248,8 @@ class PbApprovalInbox(models.AbstractModel):
 
     def _request_context_label(self, request):
         if request.res_model != 'hr.leave':
+            if request.scope_label == request.submitter_uid.name:
+                return request.company_id.name
             return request.scope_label or request.company_id.name
         leave = self._record_of(request)
         employee = leave.employee_id if leave else None
@@ -1282,7 +1310,7 @@ class PbApprovalInbox(models.AbstractModel):
                              else 'next'),
             'block_reason': self._blocked_message(request, step),
             'due_at': fields.Datetime.to_string(step.due_at) or '',
-            'due_label': self._own_words(request, '_approval_when_label', step.due_at) or '',
+            'due_label': self._when_label(request, step.due_at),
             'joint': step.kind == 'joint',
             'seats': [{
                 'key': seat.key,
@@ -1844,8 +1872,9 @@ class PbApprovalInbox(models.AbstractModel):
             'res_id': request.res_id,
             'request_id': request.id,
             'source': source,
-            'title': self._own_words(request, '_approval_title') or request.title
-            or request.process_id.name or '',
+            'title': self._display_title(request, employee.name or request.submitter_uid.name),
+            'count': self._own_words(request, '_approval_card_count') or '',
+            'when_label': self._when_label(request, request.submitted_at),
             'subtitle': request.process_id.name or '',
             'when': fields.Datetime.to_string(request.submitted_at) or '',
             'when_iso': fields.Datetime.to_string(request.submitted_at) or '',

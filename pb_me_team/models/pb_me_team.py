@@ -133,7 +133,7 @@ class PbMeTeam(models.AbstractModel):
         """Records authorized for this login, independent of the workflow's routing mode."""
         companies = self.env.user._portal_supervisor_companies()
         Request = self.env['biz.approval.request'].with_context(
-            {}, lang=self.env.user.lang, tz=self.env.user.tz, allowed_company_ids=companies.ids).sudo()
+            {}, lang=self.env.lang or self.env.user.lang, tz=self.env.user.tz, allowed_company_ids=companies.ids).sudo()
         domain = [('company_id', 'in', companies.ids)]
         if request_id is not None:
             domain.append(('id', '=', int(request_id)))

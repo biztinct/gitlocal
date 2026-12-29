@@ -157,3 +157,27 @@ msgstr "Makan"
 #: model:pb.trip.expense.category,name:pb_business_trip.cat_other
 msgid "Other"
 msgstr "Lainnya"
+
+#. module: pb_business_trip
+#. odoo-python
+#: code:addons/pb_business_trip/models/pb_business_trip.py:0
+msgid "Domestic"
+msgstr "Domestik"
+
+#. module: pb_business_trip
+#. odoo-python
+#: code:addons/pb_business_trip/models/pb_business_trip.py:0
+msgid "International"
+msgstr "Internasional"
+
+#. module: pb_business_trip
+#. odoo-python
+#: code:addons/pb_business_trip/models/pb_business_trip_approval.py:0
+msgid "Trip · %(who)s · %(where)s"
+msgstr "Perjalanan dinas · %(who)s · %(where)s"
+
+#. module: pb_business_trip
+#. odoo-python
+#: code:addons/pb_business_trip/models/pb_business_trip_approval.py:0
+msgid "not said"
+msgstr "belum diisi"

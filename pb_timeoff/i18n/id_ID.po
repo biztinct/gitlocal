@@ -6017,3 +6017,21 @@ msgstr "Periksa persetujuan penggantian cuti yang dibawa."
 #: code:addons/pb_timeoff/models/rize_policy.py:0
 msgid "Reconcile the imported closing balance with the existing grants first."
 msgstr "Cocokkan saldo akhir yang diimpor dengan jatah yang ada terlebih dahulu."
+
+#. module: pb_timeoff
+#. odoo-python
+#: code:addons/pb_timeoff/models/hr_leave_approval.py:0
+msgid "Annual leave"
+msgstr "Cuti tahunan"
+
+#. module: pb_timeoff
+#. odoo-python
+#: code:addons/pb_timeoff/models/hr_leave_approval.py:0
+msgid "Sick leave"
+msgstr "Cuti sakit"
+
+#. module: pb_timeoff
+#. odoo-python
+#: code:addons/pb_timeoff/models/hr_leave_approval.py:0
+msgid "Unpaid leave"
+msgstr "Cuti tanpa upah"

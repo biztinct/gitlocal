@@ -101,7 +101,7 @@ class PbAttendanceFlow(models.AbstractModel):
         shifts = self.env['hr.shift.planning'].sudo().search([
             ('company_id', 'in', co_ids),
             ('date', '>=', df), ('date', '<=', dt),
-            ('state', '=', 'published'),
+            ('state', 'in', ('published', 'completed')),
         ] + only)
         emp_ids = set(shifts.mapped('employee_id').ids)
         opens = self.env['hr.attendance'].sudo().search([

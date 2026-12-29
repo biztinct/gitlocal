@@ -6212,3 +6212,21 @@ msgstr "Kiểm tra phê duyệt số phép chuyển sang thay thế."
 #: code:addons/pb_timeoff/models/rize_policy.py:0
 msgid "Reconcile the imported closing balance with the existing grants first."
 msgstr "Đối chiếu số dư đã nhập với phép đã cấp trước."
+
+#. module: pb_timeoff
+#. odoo-python
+#: code:addons/pb_timeoff/models/hr_leave_approval.py:0
+msgid "Annual leave"
+msgstr "Nghỉ phép năm"
+
+#. module: pb_timeoff
+#. odoo-python
+#: code:addons/pb_timeoff/models/hr_leave_approval.py:0
+msgid "Sick leave"
+msgstr "Nghỉ ốm"
+
+#. module: pb_timeoff
+#. odoo-python
+#: code:addons/pb_timeoff/models/hr_leave_approval.py:0
+msgid "Unpaid leave"
+msgstr "Nghỉ không lương"

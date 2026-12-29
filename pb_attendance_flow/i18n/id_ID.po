@@ -20,3 +20,37 @@ msgstr ""
 #: code:addons/pb_attendance_flow/models/attendance_fix.py:0
 msgid "%(city)s time (%(gmt)s)"
 msgstr "%(city)s (%(gmt)s)"
+
+#. module: pb_attendance_flow
+#. odoo-python
+#: code:addons/pb_attendance_flow/models/attendance_correction_approval.py:0
+msgid "Attendance fix · %(who)s · %(day)s"
+msgstr "Koreksi absensi · %(who)s · %(day)s"
+
+#. module: pb_attendance_flow
+#. odoo-javascript
+#: code:addons/pb_attendance_flow/static/src/xml/pb_attendance_flow.xml:0
+msgid "All clear"
+msgstr "Semua sudah beres"
+
+#. module: pb_attendance_flow
+#. odoo-javascript
+#: code:addons/pb_attendance_flow/static/src/xml/pb_attendance_flow.xml:0
+msgid ""
+"Every day here has its clock times. Next, check the hours before you send "
+"them to payroll."
+msgstr ""
+"Jam masuk dan pulang sudah lengkap. Periksa jam kerja sebelum mengirimnya ke"
+" bagian penggajian."
+
+#. module: pb_attendance_flow
+#. odoo-javascript
+#: code:addons/pb_attendance_flow/static/src/js/pb_attendance_flow.js:0
+msgid "open exceptions"
+msgstr "masalah yang belum selesai"
+
+#. module: pb_attendance_flow
+#. odoo-javascript
+#: code:addons/pb_attendance_flow/static/src/js/pb_attendance_flow.js:0
+msgid "imports this month"
+msgstr "impor data bulan ini"

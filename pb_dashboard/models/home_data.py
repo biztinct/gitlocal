@@ -242,14 +242,14 @@ class PbDashboardHome(models.AbstractModel):
     # ============================================================ shared reads
     @api.model
     def _home_run_facts(self, runs, cos):
-        """(visible runs, {run_id: counts}) — ONE statement over the payslips.
+        """Visible runs, per-run counts and distinct people across the whole period.
 
         A run is visible when one of its payslips is in `cos`, or when it has
         none at all. Counts are of the reader's companies' payslips only.
         """
         Run = self.env['hr.payslip.run']
         if not runs:
-            return Run, {}
+            return Run, {}, 0
         self.env['hr.payslip'].flush_model(
             ['payslip_run_id', 'company_id', 'state', 'employee_id'])
         self.env.cr.execute("""
@@ -266,14 +266,17 @@ class PbDashboardHome(models.AbstractModel):
               FROM hr_payslip_run r
               LEFT JOIN hr_payslip p ON p.payslip_run_id = r.id
              WHERE r.id IN %(ids)s
-             GROUP BY r.id
+             GROUP BY GROUPING SETS ((r.id), ())
         """, {'cos': tuple(cos), 'ids': tuple(runs.ids)})
         facts = {}
+        prepared_people = 0
         for rid, slips, done, moved, people, every in self.env.cr.fetchall():
-            if slips or not every:
+            if rid is None:
+                prepared_people = people
+            elif slips or not every:
                 facts[rid] = {'slips': slips, 'done': done, 'moved': moved,
                               'people': people}
-        return runs.filtered(lambda r: r.id in facts), facts
+        return runs.filtered(lambda r: r.id in facts), facts, prepared_people
 
     @api.model
     def _home_money(self, runs):
@@ -425,7 +428,7 @@ class PbDashboardHome(models.AbstractModel):
             'key': first.strftime('%Y-%m'), 'date_start': first.isoformat(),
             'date_end': last.isoformat(), 'stage': None, 'total': 5,
             'run_count': 0, 'delivered_count': 0, 'cutoff': None,
-            'payday': None, 'prepared': 0, 'expected': 0, 'net_so_far': None,
+            'payday': None, 'prepared': 0, 'prepared_people': 0, 'expected': 0, 'net_so_far': None,
             'awaiting_me': 0, 'awaiting_run': None, 'now_run': None,
         }
 
@@ -446,7 +449,7 @@ class PbDashboardHome(models.AbstractModel):
         runs = Run.search([('date_start', '<=', last), ('date_end', '>=', first),
                            ('state', '!=', 'cancel')],
                           order='date_end desc, id desc')
-        runs, facts = self._home_run_facts(runs, cos)
+        runs, facts, prepared_people = self._home_run_facts(runs, cos)
         money = self._home_money(runs)
         delivered = self._home_delivered(runs.ids, optional)
 
@@ -530,6 +533,7 @@ class PbDashboardHome(models.AbstractModel):
             'cutoff': _iso(cutoff),
             'payday': _iso(payday),
             'prepared': sum(f['slips'] for f in facts.values()),
+            'prepared_people': prepared_people,
             'expected': st['expected'],
             'net_so_far': net_so_far,
             'awaiting_me': len(awaiting),
@@ -590,7 +594,8 @@ class PbDashboardHome(models.AbstractModel):
         facts = st['period_facts']
         money = st['period_money']
         no_bank = safe(lambda: self._home_no_bank(runs.ids, st['cos']), {}) or {}
-        st['no_bank_total'] = sum(no_bank.values()) if no_bank else 0
+        st['no_bank_total'] = no_bank.pop(None, 0)
+        st['period']['no_bank_total'] = st['no_bank_total']
         mine = st.get('awaiting_ids', ())
         pending = runs.filtered(
             lambda r: r.state == 'approval_pending' and r.id not in mine)
@@ -694,7 +699,7 @@ class PbDashboardHome(models.AbstractModel):
 
     @api.model
     def _home_no_bank(self, run_ids, cos):
-        """{run_id: people in the run with no bank account} — one statement."""
+        """Distinct people without a bank account per run and overall (None)."""
         has_bank = self._home_bank_link()
         if not run_ids or has_bank is None:
             return {}
@@ -703,7 +708,7 @@ class PbDashboardHome(models.AbstractModel):
               FROM hr_payslip p
              WHERE p.payslip_run_id IN %s AND p.company_id IN %s
                AND p.state != 'cancel' AND NOT %s
-             GROUP BY 1
+             GROUP BY GROUPING SETS ((p.payslip_run_id), ())
         """, tuple(run_ids), tuple(cos), has_bank))
         return dict(self.env.cr.fetchall())
 
@@ -795,7 +800,7 @@ class PbDashboardHome(models.AbstractModel):
 
         runs = Run.search([('date_end', '>=', w_first), ('date_end', '<=', p_last),
                            ('state', '!=', 'cancel')])
-        runs, facts = self._home_run_facts(runs, st['cos'])
+        runs, facts, _period_people = self._home_run_facts(runs, st['cos'])
         money = self._home_money(runs)
         delivered = safe(lambda: self._home_delivered(runs.ids, optional),
                          {}) or {}

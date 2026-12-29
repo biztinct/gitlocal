@@ -952,3 +952,9 @@ msgstr "Δ"
 #: code:addons/pb_mission/static/src/xml/pb_close_lens.xml:0
 msgid "No flags in this department"
 msgstr "Tidak ada masalah di departemen ini"
+
+#. module: pb_mission
+#. odoo-javascript
+#: code:addons/pb_mission/static/src/xml/pb_dock.xml:0
+msgid "Sent on"
+msgstr "Dikirim pada"

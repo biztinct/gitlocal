@@ -209,7 +209,7 @@
                   </div>
                 </div>
                 <div class="pbam-reqright">
-                  <div t-if="cd.amount" class="pbam-amt" t-esc="money(cd.amount, cd.currency)"/>
+                  <div t-if="cd.amount" class="pbam-amt" t-esc="cd.amount_label or money(cd.amount, cd.currency)"/>
                   <!-- How big it is, in the units the thing is counted in, and
                        what kind of thing it is. Both come off the frozen facts,
                        so a card never says something the decision was not made
@@ -526,8 +526,8 @@
               <div t-foreach="request.facts" t-as="ft" t-key="ft.key" class="pbam-fact">
                 <div class="pbam-fact-k" t-esc="ft.label"/>
                 <div class="pbam-fact-v">
-                  <span t-esc="ft.value"/>
-                  <span t-if="ft.unit" class="pbam-fact-u" t-esc="ft.unit"/>
+                  <span t-esc="ft.amount_label or ft.value"/>
+                  <span t-if="ft.unit and !ft.amount_label" class="pbam-fact-u" t-esc="ft.unit"/>
                 </div>
               </div>
             </div>

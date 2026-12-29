@@ -1906,6 +1906,8 @@ msgid "Emergency contact"
 msgstr "Người liên hệ khẩn cấp"
 
 #. module: pb_new_hire
+#. odoo-python
+#: code:addons/pb_new_hire/models/studio_welcome.py:0
 #: model:ir.model,name:pb_new_hire.model_hr_employee
 #: model:ir.model.fields,field_description:pb_new_hire.field_pb_new_hire_ask__employee_id
 msgid "Employee"
@@ -7052,3 +7054,123 @@ msgstr "tiếng Indonesia"
 #: code:addons/pb_new_hire/models/studio_welcome.py:0
 msgid "English"
 msgstr "tiếng Anh"
+
+#. module: pb_new_hire
+#. odoo-python
+#: code:addons/pb_new_hire/models/studio_welcome.py:0
+msgid "Vietnam Permanent Monthly"
+msgstr "Việt Nam – không xác định thời hạn, lương tháng"
+
+#. module: pb_new_hire
+#. odoo-python
+#: code:addons/pb_new_hire/models/studio_welcome.py:0
+msgid "Vietnam Contract Hourly"
+msgstr "Việt Nam – hợp đồng có thời hạn, lương giờ"
+
+#. module: pb_new_hire
+#. odoo-python
+#: code:addons/pb_new_hire/models/studio_welcome.py:0
+msgid "Indonesia Permanent Monthly"
+msgstr "Indonesia – không xác định thời hạn, lương tháng"
+
+#. module: pb_new_hire
+#. odoo-python
+#: code:addons/pb_new_hire/models/studio_welcome.py:0
+msgid "India Permanent Monthly"
+msgstr "Ấn Độ – không xác định thời hạn, lương tháng"
+
+#. module: pb_new_hire
+#. odoo-python
+#: code:addons/pb_new_hire/models/studio_welcome.py:0
+msgid "Temporary"
+msgstr "Tạm thời"
+
+#. module: pb_new_hire
+#. odoo-python
+#: code:addons/pb_new_hire/models/studio_welcome.py:0
+msgid "Interim"
+msgstr "Thay thế tạm thời"
+
+#. module: pb_new_hire
+#. odoo-python
+#: code:addons/pb_new_hire/models/studio_welcome.py:0
+msgid "Seasonal"
+msgstr "Thời vụ"
+
+#. module: pb_new_hire
+#. odoo-python
+#: code:addons/pb_new_hire/models/studio_welcome.py:0
+msgid "Full-Time"
+msgstr "Toàn thời gian"
+
+#. module: pb_new_hire
+#. odoo-python
+#: code:addons/pb_new_hire/models/studio_welcome.py:0
+msgid "Part-Time"
+msgstr "Bán thời gian"
+
+#. module: pb_new_hire
+#. odoo-python
+#: code:addons/pb_new_hire/models/studio_welcome.py:0
+msgid "Intern"
+msgstr "Thực tập sinh"
+
+#. module: pb_new_hire
+#. odoo-python
+#: code:addons/pb_new_hire/models/studio_welcome.py:0
+msgid "Student"
+msgstr "Sinh viên"
+
+#. module: pb_new_hire
+#. odoo-python
+#: code:addons/pb_new_hire/models/studio_welcome.py:0
+msgid "Apprenticeship"
+msgstr "Học nghề"
+
+#. module: pb_new_hire
+#. odoo-python
+#: code:addons/pb_new_hire/models/studio_welcome.py:0
+msgid "Thesis"
+msgstr "Làm luận văn"
+
+#. module: pb_new_hire
+#. odoo-python
+#: code:addons/pb_new_hire/models/studio_welcome.py:0
+msgid "Statutory"
+msgstr "Theo quy định pháp luật"
+
+#. module: pb_new_hire
+#. odoo-python
+#: code:addons/pb_new_hire/models/studio_welcome.py:0
+msgid "Fixed-term contractor"
+msgstr "Hợp đồng có thời hạn"
+
+#. module: pb_new_hire
+#. odoo-python
+#: code:addons/pb_new_hire/models/studio.py:0
+msgid "Vietnam — two months"
+msgstr "Việt Nam — hai tháng"
+
+#. module: pb_new_hire
+#. odoo-python
+#: code:addons/pb_new_hire/models/studio.py:0
+msgid "India — three months"
+msgstr "Ấn Độ — ba tháng"
+
+#. module: pb_new_hire
+#. odoo-python
+#: code:addons/pb_new_hire/models/studio.py:0
+msgid "Indonesia — three months"
+msgstr "Indonesia — ba tháng"
+
+#. module: pb_new_hire
+#. odoo-python
+#: code:addons/pb_new_hire/models/studio.py:0
+msgid "Singapore — three months"
+msgstr "Singapore — ba tháng"
+
+#. module: pb_new_hire
+#. odoo-python
+#: code:addons/pb_new_hire/models/studio.py:0
+msgid "Everywhere else — two months"
+msgstr "Các nước khác — hai tháng"

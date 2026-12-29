@@ -1906,6 +1906,8 @@ msgid "Emergency contact"
 msgstr "Kontak darurat"
 
 #. module: pb_new_hire
+#. odoo-python
+#: code:addons/pb_new_hire/models/studio_welcome.py:0
 #: model:ir.model,name:pb_new_hire.model_hr_employee
 #: model:ir.model.fields,field_description:pb_new_hire.field_pb_new_hire_ask__employee_id
 msgid "Employee"
@@ -7053,3 +7055,123 @@ msgstr "bahasa Indonesia"
 #: code:addons/pb_new_hire/models/studio_welcome.py:0
 msgid "English"
 msgstr "bahasa Inggris"
+
+#. module: pb_new_hire
+#. odoo-python
+#: code:addons/pb_new_hire/models/studio_welcome.py:0
+msgid "Vietnam Permanent Monthly"
+msgstr "Vietnam – karyawan tetap, gaji bulanan"
+
+#. module: pb_new_hire
+#. odoo-python
+#: code:addons/pb_new_hire/models/studio_welcome.py:0
+msgid "Vietnam Contract Hourly"
+msgstr "Vietnam – karyawan kontrak, upah per jam"
+
+#. module: pb_new_hire
+#. odoo-python
+#: code:addons/pb_new_hire/models/studio_welcome.py:0
+msgid "Indonesia Permanent Monthly"
+msgstr "Indonesia – karyawan tetap, gaji bulanan"
+
+#. module: pb_new_hire
+#. odoo-python
+#: code:addons/pb_new_hire/models/studio_welcome.py:0
+msgid "India Permanent Monthly"
+msgstr "India – karyawan tetap, gaji bulanan"
+
+#. module: pb_new_hire
+#. odoo-python
+#: code:addons/pb_new_hire/models/studio_welcome.py:0
+msgid "Temporary"
+msgstr "Sementara"
+
+#. module: pb_new_hire
+#. odoo-python
+#: code:addons/pb_new_hire/models/studio_welcome.py:0
+msgid "Interim"
+msgstr "Pengganti sementara"
+
+#. module: pb_new_hire
+#. odoo-python
+#: code:addons/pb_new_hire/models/studio_welcome.py:0
+msgid "Seasonal"
+msgstr "Musiman"
+
+#. module: pb_new_hire
+#. odoo-python
+#: code:addons/pb_new_hire/models/studio_welcome.py:0
+msgid "Full-Time"
+msgstr "Penuh waktu"
+
+#. module: pb_new_hire
+#. odoo-python
+#: code:addons/pb_new_hire/models/studio_welcome.py:0
+msgid "Part-Time"
+msgstr "Paruh waktu"
+
+#. module: pb_new_hire
+#. odoo-python
+#: code:addons/pb_new_hire/models/studio_welcome.py:0
+msgid "Intern"
+msgstr "Peserta magang"
+
+#. module: pb_new_hire
+#. odoo-python
+#: code:addons/pb_new_hire/models/studio_welcome.py:0
+msgid "Student"
+msgstr "Mahasiswa"
+
+#. module: pb_new_hire
+#. odoo-python
+#: code:addons/pb_new_hire/models/studio_welcome.py:0
+msgid "Apprenticeship"
+msgstr "Pemagangan"
+
+#. module: pb_new_hire
+#. odoo-python
+#: code:addons/pb_new_hire/models/studio_welcome.py:0
+msgid "Thesis"
+msgstr "Penyusunan tugas akhir"
+
+#. module: pb_new_hire
+#. odoo-python
+#: code:addons/pb_new_hire/models/studio_welcome.py:0
+msgid "Statutory"
+msgstr "Sesuai ketentuan hukum"
+
+#. module: pb_new_hire
+#. odoo-python
+#: code:addons/pb_new_hire/models/studio_welcome.py:0
+msgid "Fixed-term contractor"
+msgstr "Kontrak waktu tertentu"
+
+#. module: pb_new_hire
+#. odoo-python
+#: code:addons/pb_new_hire/models/studio.py:0
+msgid "Vietnam — two months"
+msgstr "Vietnam — dua bulan"
+
+#. module: pb_new_hire
+#. odoo-python
+#: code:addons/pb_new_hire/models/studio.py:0
+msgid "India — three months"
+msgstr "India — tiga bulan"
+
+#. module: pb_new_hire
+#. odoo-python
+#: code:addons/pb_new_hire/models/studio.py:0
+msgid "Indonesia — three months"
+msgstr "Indonesia — tiga bulan"
+
+#. module: pb_new_hire
+#. odoo-python
+#: code:addons/pb_new_hire/models/studio.py:0
+msgid "Singapore — three months"
+msgstr "Singapura — tiga bulan"
+
+#. module: pb_new_hire
+#. odoo-python
+#: code:addons/pb_new_hire/models/studio.py:0
+msgid "Everywhere else — two months"
+msgstr "Negara lain — dua bulan"

@@ -94,7 +94,7 @@ async function run(kit, { lang, t }) {
     `Đối chiếu số tiền {ui:${netLabel.vi}} với tổng thu nhập trừ các khoản khấu trừ.`,
     `Periksa jumlah persis {ui:${netLabel.id}}. Hasilnya harus sama dengan gaji kotor dikurangi potongan.`);
   const net = figures.locator('.net .full');
-  assert.equal((await kit.text(net)).replace(/\D/g, ''), '50155500');
+  assert.equal(await kit.text(net), t('₫50,155,500 VND', '₫50.155.500 VND', '₫50.155.500 VND'));
   await kit.highlight(net, { also: [peek.locator('.pbr-chk:not(.bad)')] });
 
   // The same office snapshot must leave last week open for weekly close.

@@ -28,6 +28,7 @@
 import { Component, useState, useRef, useEffect, onWillStart, onMounted,
          onWillUnmount, onWillPatch, onPatched, markup } from "@odoo/owl";
 import { localization } from "@web/core/l10n/localization";
+import { formatFloat } from "@web/core/utils/numbers";
 import { registry } from "@web/core/registry";
 import { useService } from "@web/core/utils/hooks";
 import { _t } from "@web/core/l10n/translation";
@@ -335,7 +336,7 @@ export class PbPayruns extends Component {
     // ================================================================ words
     _runs(n) { return n === 1 ? _t("1 pay run") : _t("%s pay runs", n); }
     _people(n) { return n === 1 ? _t("1 person") : _t("%s people", this.int(n)); }
-    int(n) { return Number(n || 0).toLocaleString(); }
+    int(n) { return formatFloat(Number(n || 0), { digits: [69, 0] }); }
     mono(b) { return monogram(b.division_label, b.division); }
     hue(b) { return hueOf(b.division); }
     initials(name) {
@@ -905,7 +906,7 @@ export class PbPayruns extends Component {
         ];
     }
     fullMoney(b) {
-        const n = Math.round(b.net || 0).toLocaleString();
+        const n = this.int(b.net);
         return b.currency_name ? `${b.currency || ""}${n} ${b.currency_name}` : `${b.currency || ""}${n}`;
     }
 

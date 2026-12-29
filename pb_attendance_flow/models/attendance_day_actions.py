@@ -141,6 +141,8 @@ class PbAttendanceFlowDayActions(models.AbstractModel):
         leave_officer = self._leave_officer()
         officer = self._is_officer()
         shift_ids = [r['shift_id'] for r in mine if r.get('shift_id')]
+        published = set(self.env['hr.shift.planning'].sudo().browse(shift_ids).filtered(
+            lambda shift: shift.state == 'published').ids)
         writable = set()
         if shift_ids and not officer:
             shifts = self.env['hr.shift.planning'].browse(shift_ids)
@@ -156,7 +158,7 @@ class PbAttendanceFlowDayActions(models.AbstractModel):
             r['acts'] = {
                 'leave': bool(r['employee_id'] in leave_ok and not is_own),
                 # owner A1: HR / payroll officers too, from this row only
-                'day_off': bool(r.get('shift_id') and (officer or r['shift_id'] in writable)
+                'day_off': bool(r.get('shift_id') in published and (officer or r['shift_id'] in writable)
                                 and not is_own),
                 'absent': bool(officer and not is_own),
             }
