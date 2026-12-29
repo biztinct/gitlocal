@@ -184,6 +184,10 @@ class ScreenHint extends Component {
                 const root = document.querySelector(".o_action_manager");
                 if (!guides.length || !root) return;
                 button = renderToElement("pb_help_videos.Hint", { ic, guides });
+                if (tag === "pb_new_hire_studio" || (tag === "pb_workforce" && lens === "timeoff")) {
+                    button.classList.add("pbhvo-compact");
+                    button.title = button.querySelector(".pbhvo-label").textContent;
+                }
                 button.addEventListener("click", () => videos.show(guides));
                 // The board loads after its shell, and can replace the header on refresh.
                 const attach = () => {

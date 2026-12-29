@@ -100,3 +100,42 @@
     .pbim .pbim-btn.pbhvo-hint,
     .pbim.pbhvo-dialog .modal-header .pbim-btn { min-height: 44px; }
 }
+
+@media (max-width: 1000px) {
+    .pbim .pbim-btn.pbhvo-compact {
+        flex: none;
+        width: 44px;
+        height: 44px;
+        padding: 0;
+        border-radius: 50%;
+        // Centre the touch target in the existing header padding.
+        margin-block: -12px;
+        .pbhvo-label { @include visually-hidden(); }
+        &:focus-visible { outline-offset: -3px; }
+    }
+
+    // Allow for the button and its 6px gap without moving Skip to the end.
+    .pbnh .pbgs-top:has(.pbhvo-compact) .pbgs-bar { width: 60px; }
+
+    // Keep help beside the title. Give the next row room for the touch target.
+    .pbto .pbto-panel.queue .panel-h:has(.pbhvo-compact):has(> .bulk) {
+        row-gap: 12px;
+        padding-bottom: 11px;
+        > .bulk { order: 1; }
+    }
+}
+
+// The studio hides the bar on phones. Let the step count use two short lines.
+@media (max-width: 759px) {
+    .pbnh .pbgs-top:has(.pbhvo-compact) {
+        column-gap: 6px;
+        .pbgs-sp { display: none; }
+        .pbgs-prog {
+            flex: 1 1 60px;
+            justify-content: flex-end;
+            text-align: end;
+            font-size: 12px;
+            line-height: 1.25;
+        }
+    }
+}

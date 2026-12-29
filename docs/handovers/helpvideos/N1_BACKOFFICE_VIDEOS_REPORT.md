@@ -121,3 +121,16 @@ The same hash works on any employee page with the control. A recognised link ope
 The practice-site upgrade, real page rendering and HTTP tests in `pb_help_videos/tests/test_videos.py` remain open. Check both sign-in destinations, the no-script link, real permission changes, keyboard and Escape behaviour, caption playback and the final list item in Chrome. Compare the button row with the employee top bar and the existing **More** page at 1440, 1280, 768 and 390 pixels, including the longer translated labels. The contrast figures above use source colours. Actual spacing, rendered contrast and database query counts need live measurement on the isolated copy.
 
 No commit, push or deployment was made. No server copy or screenshot was created.
+
+## N1c
+
+At widths up to 1000 px, **Add employee** and **Workforce → Time Off → Overview** use a round 44 × 44 px play button. The tooltip uses the translated **Show me how** label. Screen readers still get the label and the guide name.
+
+- **Add employee** takes the button's 50 px of space, including the gap, from the progress bar. On phones, where the bar is already hidden, the step count can wrap within the row to make room for **Skip to the end**.
+- **Approval queue** keeps the play button beside the heading. The controls for approving several requests can use the full next row.
+
+Only the office button and its styles changed in `office.js`, `office.xml` and `office.scss`. The module version is `19.0.1.2.2`. Pay runs, Close, the employee player, translations and refreshed catalogue keep their previous behaviour.
+
+All 9 Python and 14 JavaScript checks passed. The existing tests do not depend on the button markup. A separate offline check rendered the button and applied the compiled styles for all four screens, three languages and ten width settings from 320 to 1440 px. It checked the tooltip, screen reader text, click action and which buttons became compact.
+
+**On-screen retest still needed.** The dedicated Chrome session was busy and the local test browser could not start. The offline checks cannot measure the final layout. At 900 px, check that **Add employee** stays at 52 px with **Skip to the end** on the same row. At 768 px, check that the populated **Approval queue** stays at 92 px with no third row. Also check phone widths, keyboard focus and touch targets. No commit, push or deployment was made.
