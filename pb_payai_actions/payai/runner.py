@@ -806,6 +806,8 @@ def run(ctx, key, texts, utterance, task=None, pinned=None):
     for slot in action.slots:
         if slot.key in pinned:
             params[slot.key] = pinned[slot.key]
+            if slot.kind == 'person':
+                _file_by_person(ctx, action, task, params)
             continue
         text = (texts or {}).get(slot.key, '')
         if not text and slot.required and slot.kind == 'door':
@@ -845,6 +847,10 @@ def run(ctx, key, texts, utterance, task=None, pinned=None):
             return _finish(ctx, task, 'refused', _missing_card(ctx, action, slot, res),
                            res.get('note') or 'not found')
         params[slot.key] = res
+        if slot.kind == 'person':
+            # as soon as the person is known: a request that stops at a later
+            # question, or is refused, is that company's to see as well
+            _file_by_person(ctx, action, task, params)
 
     data['resolved'] = {k: {'value': v.get('value'), 'label': v.get('label'),
                             'origin': v.get('origin')} for k, v in params.items()}
@@ -1912,6 +1918,24 @@ def handle(engine, message, context):
         return envelope(run(ctx, key, texts, message))
     finally:
         reset_lang(token)
+
+
+def _file_by_person(ctx, action, task, params):
+    """PAYAIPRIVACY — a request about a person is filed under THAT person's
+    company, not the company in the top bar. The Audit console lists PayAI
+    requests by company; a change for somebody in company B, asked with A in
+    the top bar, was shown to A's payroll managers and not to B's."""
+    try:
+        for slot in action.slots:
+            value = (params.get(slot.key) or {}).get('value')
+            if slot.kind == 'person' and value:
+                person = ctx.env['hr.employee'].sudo().browse(int(value)).exists()
+                if person.company_id:
+                    file_task_under(task, person.company_id)
+                return
+    except Exception:                                   # noqa: BLE001
+        _logger.info("PayAI: could not file task %s by person", task and task.id,
+                     exc_info=True)
 
 
 # ------------------------------------------------- bookkeeping for Actions

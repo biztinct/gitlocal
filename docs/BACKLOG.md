@@ -111,3 +111,59 @@ nobody has to guess what to type or ask someone.
 - Vietnamese as well as English from day one?
 
 ---
+
+## 6. PayAI answer rules: six choices for the owner
+
+**Status:** Open
+**Raised:** 2026-12-29
+
+The PayAI privacy work (released 29 Dec 2026) fixed who can read what. It left
+alone six choices that would change what PayAI answers for a person who is
+allowed to ask. Each one needs a plain decision from the owner before it is built.
+
+**The choices, in plain words**
+- Small teams: should PayAI hold back highest and lowest pay for a team of
+  fewer than 3 people, where a figure can point to one person?
+- One person's pay: what PayAI may send to the outside AI service when the
+  question is about one named person.
+- Typed names: whether a name typed into a question is hidden before the
+  question leaves for the outside AI service.
+- A company with no AI connection of its own: may it use another company's
+  connection, or should PayAI stay off for it?
+- What is kept in the system records about each question asked.
+- Which helper boxes outside the PayAI screens need the PayAI role.
+
+**Notes**
+- The worked detail for each choice is kept outside this public list. Ask the
+  session that picks this up to bring it as one card, with an example for each.
+- Decide these before any revenue or accounting figure is added to PayAI.
+
+---
+
+## 7. Privacy review follow-ups outside PayAI
+
+**Status:** Open (the first part is In progress, started 2026-12-29)
+**Raised:** 2026-12-29
+
+The independent review that led to the PayAI privacy work also listed places
+outside PayAI where the "who can see what" rules should be tightened. The owner
+chose to fix the most pressing part first and to park the rest here.
+
+**What is parked (areas only)**
+- Pay runs and payslips across companies (matters on sites with more than one
+  company).
+- "Who sees what" limits.
+- Older analytics and approval records.
+- The Audit screen.
+- A handful of smaller items of the same kind.
+
+**Notes**
+- The exact list, with the evidence for each item, is kept outside this public
+  list on purpose. A session picking this up should ask for the private
+  privacy-review list.
+- Each item needs its own tests and a check on a test copy before release.
+- Not privacy, noticed on the same walk: the PayAI full-page chat cuts off its
+  bottom line on some screen sizes; PayAI › Configuration › AI Provider
+  Settings opens an empty form.
+
+---

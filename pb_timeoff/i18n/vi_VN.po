@@ -6182,3 +6182,33 @@ msgstr "Gửi đơn nghỉ phép năm riêng cho tháng 12 và tháng 1."
 #: code:addons/pb_timeoff/models/timeoff_request.py:0
 msgid "Half a day counted"
 msgstr "Tính nửa ngày"
+
+#. module: pb_timeoff
+#. odoo-python
+#: code:addons/pb_timeoff/models/year_close.py:0
+msgid "This person left before January. Check their final pay."
+msgstr "Người này nghỉ việc trước tháng 1. Kiểm tra lương cuối cùng."
+
+#. module: pb_timeoff
+#. odoo-python
+#: code:addons/pb_timeoff/models/year_close.py:0
+msgid "The carry has expired. Review the balance with payroll."
+msgstr "Phép chuyển sang đã hết hạn. Kiểm tra số dư với bộ phận lương."
+
+#. module: pb_timeoff
+#. odoo-python
+#: code:addons/pb_timeoff/models/year_close.py:0
+msgid "Check the joining date and policy against the closing review."
+msgstr "Kiểm tra ngày vào làm và chính sách theo số dư cuối năm."
+
+#. module: pb_timeoff
+#. odoo-python
+#: code:addons/pb_timeoff/models/year_close.py:0
+msgid "Check approval of the replacement carry."
+msgstr "Kiểm tra phê duyệt số phép chuyển sang thay thế."
+
+#. module: pb_timeoff
+#. odoo-python
+#: code:addons/pb_timeoff/models/rize_policy.py:0
+msgid "Reconcile the imported closing balance with the existing grants first."
+msgstr "Đối chiếu số dư đã nhập với phép đã cấp trước."

@@ -23,3 +23,5 @@ from . import test_plainwords_prompt
 # SETTINGSFLOW P5 — the onboarding prompt knows First time.
 from . import test_settingsflow_p5
 from . import test_payai_desk_settings
+# PAYAIPRIVACY — saved chats, pinned charts, alerts, the provider key, company reach.
+from . import test_payaiprivacy

@@ -7528,3 +7528,267 @@ msgstr "ngày có thể đăng ký nghỉ"
 #: model_terms:ir.ui.view,arch_db:pb_leave_setup.portal_my_work_leave_earning
 msgid "December leave can change this estimate. HR confirms your balance in January."
 msgstr "Ngày nghỉ trong tháng 12 có thể thay đổi dự tính này. Nhân sự xác nhận số dư vào tháng 1."
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/xml/policy_home.xml:0
+msgid "Import or correct closing balances ·"
+msgstr "Nhập hoặc sửa số dư cuối năm ·"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/xml/policy_home.xml:0
+msgid "Enter unused annual days on 31 December. Include all leave taken that year. Use one row per person for an import or a correction."
+msgstr "Nhập ngày phép năm còn lại vào 31 tháng 12 sau khi trừ số ngày đã nghỉ. Mỗi người một dòng khi nhập hoặc sửa."
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/xml/policy_home.xml:0
+msgid "Work email, employee code, joining date, country code, closing days"
+msgstr "Email công việc, mã nhân viên, ngày vào làm, mã quốc gia, ngày phép còn lại"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/xml/policy_home.xml:0
+msgid "Or choose a CSV file"
+msgstr "Hoặc chọn tệp CSV"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/xml/policy_home.xml:0
+msgid "Preview balances"
+msgstr "Xem trước số dư"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/xml/policy_home.xml:0
+msgid "Before January, this saves the closing figures. Schedule the people below. After opening, only the difference in carry changes the balance."
+msgstr "Trước tháng 1, số dư cuối năm được lưu. Hãy lên lịch cho nhân viên bên dưới. Sau khi mở năm, chỉ phần chênh lệch phép chuyển sang làm thay đổi số dư."
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/xml/policy_home.xml:0
+msgid "Closing days ·"
+msgstr "Số ngày cuối năm ·"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/xml/policy_home.xml:0
+msgid "Carry ·"
+msgstr "Chuyển sang ·"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/xml/policy_home.xml:0
+msgid "Days lost ·"
+msgstr "Ngày hết hạn ·"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/xml/policy_home.xml:0
+msgid "Opening ·"
+msgstr "Đầu năm ·"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/xml/policy_home.xml:0
+msgid "No change"
+msgstr "Không thay đổi"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/xml/policy_home.xml:0
+msgid "Change in carry ·"
+msgstr "Thay đổi phép chuyển sang ·"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/xml/policy_home.xml:0
+msgid "Recent changes"
+msgstr "Thay đổi gần đây"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/xml/policy_home.xml:0
+msgid "UTC ·"
+msgstr "UTC ·"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/xml/policy_home.xml:0
+msgid "Reason or approval reference"
+msgstr "Lý do hoặc mã phê duyệt"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/xml/policy_home.xml:0
+msgid "Selected ·"
+msgstr "Đã chọn ·"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/xml/policy_home.xml:0
+msgid "Approve selected balances"
+msgstr "Duyệt số dư đã chọn"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/policy_home.js:0
+msgid "Choose a CSV or text file up to 100 KB."
+msgstr "Chọn tệp CSV hoặc văn bản tối đa 100 KB."
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/policy_home.js:0
+msgid "Could not read this file. Paste the rows instead."
+msgstr "Không đọc được tệp. Hãy dán các dòng."
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/policy_home.js:0
+msgid "Closing balances saved for %s people. Check the January schedule below."
+msgstr "Đã lưu số dư cuối năm cho %s người. Kiểm tra lịch tháng 1 bên dưới."
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/policy_home.js:0
+msgid "Check the closing balances and try again."
+msgstr "Kiểm tra số dư cuối năm rồi thử lại."
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/xml/policy_studio.xml:0
+msgid "Round earned leave to two decimals at exit"
+msgstr "Làm tròn phép tích lũy đến hai chữ số thập phân khi nghỉ việc"
+
+#. module: pb_leave_setup
+#. odoo-python
+#: code:addons/pb_leave_setup/models/closing_review.py:0
+msgid "Check the email and employee code. Use one line per person."
+msgstr "Kiểm tra email và mã nhân viên. Mỗi người một dòng."
+
+#. module: pb_leave_setup
+#. odoo-python
+#: code:addons/pb_leave_setup/models/closing_review.py:0
+msgid "The email and code must match the same active employee."
+msgstr "Email và mã phải cùng thuộc một nhân viên đang làm việc."
+
+#. module: pb_leave_setup
+#. odoo-python
+#: code:addons/pb_leave_setup/models/closing_review.py:0
+msgid "Check the joining date. Use YYYY-MM-DD."
+msgstr "Kiểm tra ngày vào làm. Dùng YYYY-MM-DD."
+
+#. module: pb_leave_setup
+#. odoo-python
+#: code:addons/pb_leave_setup/models/closing_review.py:0
+msgid "This person left before January. Check their final pay."
+msgstr "Người này nghỉ việc trước tháng 1. Kiểm tra lương cuối cùng."
+
+#. module: pb_leave_setup
+#. odoo-python
+#: code:addons/pb_leave_setup/models/closing_review.py:0
+msgid "Confirm the work country, employment eligibility and assigned policy."
+msgstr "Xác nhận quốc gia làm việc, điều kiện hưởng và chính sách áp dụng."
+
+#. module: pb_leave_setup
+#. odoo-python
+#: code:addons/pb_leave_setup/models/closing_review.py:0
+msgid "Check the annual leave type and your access."
+msgstr "Kiểm tra loại phép năm và quyền truy cập."
+
+#. module: pb_leave_setup
+#. odoo-python
+#: code:addons/pb_leave_setup/models/closing_review.py:0
+msgid "Check the closing days against the yearly allowance and carry limit."
+msgstr "Kiểm tra số dư cuối năm theo hạn mức năm và giới hạn chuyển phép."
+
+#. module: pb_leave_setup
+#. odoo-python
+#: code:addons/pb_leave_setup/models/closing_review.py:0
+msgid "Check the January schedule against the joining date and policy."
+msgstr "Đối chiếu lịch tháng 1 với ngày vào làm và chính sách."
+
+#. module: pb_leave_setup
+#. odoo-python
+#: code:addons/pb_leave_setup/models/closing_review.py:0
+msgid "Resolve open or cross-year requests first."
+msgstr "Xử lý đơn chưa xong hoặc qua năm trước."
+
+#. module: pb_leave_setup
+#. odoo-python
+#: code:addons/pb_leave_setup/models/closing_review.py:0
+msgid "Final pay has already been recorded. Review it with payroll."
+msgstr "Đã ghi nhận lương cuối cùng. Kiểm tra với bộ phận lương."
+
+#. module: pb_leave_setup
+#. odoo-python
+#: code:addons/pb_leave_setup/models/closing_review.py:0
+msgid "Review existing grants and adjustments before correcting the carry."
+msgstr "Kiểm tra phép đã cấp và điều chỉnh trước khi sửa số chuyển sang."
+
+#. module: pb_leave_setup
+#. odoo-python
+#: code:addons/pb_leave_setup/models/closing_review.py:0
+msgid "The carry has expired. Review the balance with payroll."
+msgstr "Phép chuyển sang đã hết hạn. Kiểm tra số dư với bộ phận lương."
+
+#. module: pb_leave_setup
+#. odoo-python
+#: code:addons/pb_leave_setup/models/closing_review.py:0
+msgid "This employee already has leave grants. Reconcile them before importing."
+msgstr "Nhân viên đã được cấp phép. Đối chiếu trước khi nhập."
+
+#. module: pb_leave_setup
+#. odoo-python
+#: code:addons/pb_leave_setup/models/closing_review.py:0
+msgid "No January opening was scheduled. Use a reviewed opening balance."
+msgstr "Chưa lên lịch tháng 1. Dùng số dư đầu năm đã kiểm tra."
+
+#. module: pb_leave_setup
+#. odoo-python
+#: code:addons/pb_leave_setup/models/closing_review.py:0
+msgid "Paste the closing balances or choose a small CSV file."
+msgstr "Dán số dư cuối năm hoặc chọn tệp CSV nhỏ."
+
+#. module: pb_leave_setup
+#. odoo-python
+#: code:addons/pb_leave_setup/models/closing_review.py:0
+msgid "Check the format of the closing balances."
+msgstr "Kiểm tra định dạng số dư cuối năm."
+
+#. module: pb_leave_setup
+#. odoo-python
+#: code:addons/pb_leave_setup/models/closing_review.py:0
+msgid "Review between 1 and 300 people at a time."
+msgstr "Mỗi lần kiểm tra từ 1 đến 300 người."
+
+#. module: pb_leave_setup
+#. odoo-python
+#: code:addons/pb_leave_setup/models/closing_review.py:0
+msgid "Use five columns in the order shown."
+msgstr "Dùng năm cột theo thứ tự đã nêu."
+
+#. module: pb_leave_setup
+#. odoo-python
+#: code:addons/pb_leave_setup/models/closing_review.py:0
+msgid "Select the people and enter a reason or approval reference."
+msgstr "Chọn nhân viên và nhập lý do hoặc mã phê duyệt."
+
+#. module: pb_leave_setup
+#. odoo-python
+#: code:addons/pb_leave_setup/models/closing_review.py:0
+msgid "The balances changed. Preview them again."
+msgstr "Số dư đã thay đổi. Xem trước lần nữa."
+
+#. module: pb_leave_setup
+#. odoo-python
+#: code:addons/pb_leave_setup/models/year_opening.py:0
+msgid "Review the imported closing balance"
+msgstr "Kiểm tra số dư cuối năm đã nhập"
+
+#. module: pb_leave_setup
+#. odoo-javascript
+#: code:addons/pb_leave_setup/static/src/js/policy_home.js:0
+msgid "Closing balance saved. Check the January schedule below."
+msgstr "Đã lưu số dư cuối năm. Kiểm tra lịch tháng 1 bên dưới."

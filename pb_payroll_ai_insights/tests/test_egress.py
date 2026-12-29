@@ -304,7 +304,14 @@ class TestEgressSeams(TransactionCase):
             "feature that will be silently off forever.")
 
     def test_02c_the_pulse_prompt_is_fed_redacted_details(self):
-        body = _region(self.pulse_src, 'def _generate_ai_summaries')
+        # PAYAIPRIVACY split the loop: `_generate_ai_summaries` picks each
+        # company's connection and hands its alerts to `_summarise`, which is
+        # the only place a prompt is built or sent.
+        outer = _region(self.pulse_src, 'def _generate_ai_summaries')
+        self.assertIn('self._summarise(', outer)
+        self.assertNotIn('generate_text(', outer)
+        self.assertNotIn('generate_chat(', outer)
+        body = _region(self.pulse_src, 'def _summarise')
         self.assertIn('redacted_details(alert.details)', body)
         self.assertIn('pulse_summary_prompt(', body)
         self.assertNotIn('alert.details or', body,

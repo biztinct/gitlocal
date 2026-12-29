@@ -1,6 +1,7 @@
 # -*- coding: utf-8 -*-
 
 from odoo import models, fields, api, _
+from odoo.exceptions import AccessError
 import json
 import logging
 
@@ -47,6 +48,23 @@ class PayrollAIDashboard(models.Model):
         default=lambda self: self.env.company,
     )
 
+    # ---------------------------------------------- PAYAIPRIVACY: the owner
+    @api.model_create_multi
+    def create(self, vals_list):
+        # A dashboard made in somebody else's name would collect whatever
+        # that person pins next (see `get_or_create_dashboard`).
+        if not self.env.su:
+            for vals in vals_list:
+                if vals.get('user_id') and int(vals['user_id']) != self.env.uid:
+                    raise AccessError(_('A dashboard is made by the person it belongs to.'))
+        return super().create(vals_list)
+
+    def write(self, vals):
+        if 'user_id' in vals and not self.env.su and any(
+                dash.user_id.id != vals['user_id'] for dash in self):
+            raise AccessError(_('A dashboard cannot be given to somebody else.'))
+        return super().write(vals)
+
     @api.model
     def get_or_create_dashboard(self):
         """Get the user's dashboard or create one."""
@@ -61,9 +79,13 @@ class PayrollAIDashboard(models.Model):
 
         return dashboard
 
+    @api.private
     def add_widget_from_chat(self, chart_config, title=None, position=None):
         """
         Add a chart widget from AI chat to the dashboard.
+
+        Server code only (PAYAIPRIVACY): the browser pins through
+        `rpc_add_widget`, which always uses the caller's own dashboard.
 
         Args:
             chart_config (dict): Chart.js configuration
@@ -71,6 +93,8 @@ class PayrollAIDashboard(models.Model):
             position (int): Grid position (1-12)
         """
         self.ensure_one()
+        if not self.env.su and self.user_id.id != self.env.uid:
+            raise AccessError(_('That dashboard belongs to somebody else.'))
 
         # Find next available position
         if position is None:
@@ -130,10 +154,26 @@ class PayrollAIDashboard(models.Model):
     @api.model
     def rpc_remove_widget(self, widget_id):
         """RPC endpoint to remove a widget."""
-        widget = self.env['payroll.ai.dashboard.widget'].browse(widget_id).exists()
-        if widget and widget.dashboard_id.user_id.id == self.env.user.id:
+        widget = self._own_widget(widget_id)
+        if widget:
             widget.unlink()
         return True
+
+    @api.model
+    def _own_widget(self, widget_id):
+        """The caller's own pinned chart `widget_id`, or nothing.
+
+        The owner is looked up by the server: somebody else's chart is not
+        readable any more (PAYAIPRIVACY), and an id that is not the caller's
+        — a stale tab, a guess — must be "nothing", not an error."""
+        Widget = self.env['payroll.ai.dashboard.widget']
+        try:
+            widget = Widget.sudo().browse(int(widget_id or 0)).exists()
+        except (TypeError, ValueError):
+            return Widget.browse()
+        if not widget or widget.dashboard_id.user_id.id != self.env.uid:
+            return Widget.browse()
+        return Widget.browse(widget.id)
 
     @api.model
     def rpc_save_widget_positions(self, positions):
@@ -143,10 +183,9 @@ class PayrollAIDashboard(models.Model):
         Args:
             positions (list): [{id, x, y, w, h}, ...]
         """
-        Widget = self.env['payroll.ai.dashboard.widget']
-        for pos in positions:
-            widget = Widget.browse(pos.get('id')).exists()
-            if widget and widget.dashboard_id.user_id.id == self.env.user.id:
+        for pos in positions or []:
+            widget = self._own_widget(pos.get('id') if isinstance(pos, dict) else None)
+            if widget:
                 widget.write({
                     'grid_x': pos.get('x', 0),
                     'grid_y': pos.get('y', 0),
@@ -234,3 +273,10 @@ class PayrollAIDashboardWidget(models.Model):
         string='Refresh Query',
         help='Original query to re-execute for data refresh',
     )
+
+    def write(self, vals):
+        # PAYAIPRIVACY — a pinned chart stays on the dashboard it was pinned to.
+        if 'dashboard_id' in vals and not self.env.su and any(
+                widget.dashboard_id.id != vals['dashboard_id'] for widget in self):
+            raise AccessError(_('A pinned chart cannot be moved to another dashboard.'))
+        return super().write(vals)

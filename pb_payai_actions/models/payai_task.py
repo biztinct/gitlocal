@@ -4,9 +4,11 @@
 Refusals are rows too: the audit must show the asks that were refused, not
 only the ones that ran.
 
-WRITTEN BY THE SERVER ONLY. People hold READ on their own rows (record rule)
-and payroll managers read their companies' rows; nobody holds create/write by
-ACL, so an RPC client cannot forge or edit an audit row. The runner writes
+WRITTEN BY THE SERVER ONLY. People hold READ on their own rows only (record
+rule). Payroll managers see other people's requests in the Audit console, for
+the companies ticked in the top bar (PAYAIPRIVACY, 29 Dec 2026: the table
+itself also holds the card and the details, which are the asker's); nobody
+holds create/write by ACL, so an RPC client cannot forge or edit an audit row. The runner writes
 them with `sudo()` — bookkeeping, not an Action: every Action itself runs as
 the asking person (PA-R2).
 """

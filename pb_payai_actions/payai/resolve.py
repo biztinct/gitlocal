@@ -691,12 +691,63 @@ def _visible_runs(ctx, runs):
     board = ctx.env['pb.payruns'] if 'pb.payruns' in ctx.env else None
     if board is None or not hasattr(board, '_run_companies') or not runs:
         return runs
+    # PAYAIPRIVACY — three things this did not do:
+    #   * when the company look-up FAILED it answered with every run, of
+    #     every company. A run nobody can place is now not shown;
+    #   * it ignored "Who sees what": a person held to some companies sees
+    #     the runs of those; a person held to a division sees the runs whose
+    #     payslips are ALL for people of their departments (the run they
+    #     prepared for their division is theirs to name again; a
+    #     whole-company run is not);
+    #   * a run is placed by ONE of its payslips' companies. A run whose
+    #     payslips reach into a company outside the person's list is not
+    #     shown either.
+    # The payslips are read as the server, ids only: what is being protected
+    # is the run's stored totals, which do not follow the reader's own
+    # payslip rights — and a role with few payslip rights must not lose every
+    # run to a refused read.
+    companies, departments = reach(ctx)
+    allowed = set(companies)
     try:
         owner = board._run_companies(runs)
+        spans, teams = {}, {}
+        by = ['payslip_run_id', 'company_id'] + (
+            ['employee_id'] if departments is not None else [])
+        for row in ctx.env['hr.payslip'].sudo()._read_group(
+                [('payslip_run_id', 'in', runs.ids), ('state', '!=', 'cancel')], by):
+            spans.setdefault(row[0].id, set()).add(row[1].id)
+            if departments is not None:
+                teams.setdefault(row[0].id, set()).add(row[2].department_id.id)
     except Exception:                                   # noqa: BLE001
-        return runs
-    allowed = set(ctx.env.companies.ids or [ctx.env.company.id])
-    return runs.filtered(lambda r: owner.get(r.id, ctx.env.company.id) in allowed)
+        return runs.browse()
+
+    def mine(run):
+        if owner.get(run.id, ctx.env.company.id) not in allowed:
+            return False
+        if {c for c in spans.get(run.id, ()) if c} - allowed:
+            return False
+        if departments is not None:
+            held = teams.get(run.id)
+            return bool(held) and held <= set(departments)
+        return True
+
+    return runs.filtered(mine)
+
+
+def reach(ctx):
+    """(company ids, department ids or None) this person's request may
+    touch: the ticked companies, narrowed by "Who sees what" when pb_group is
+    installed. `None` departments = no division limit."""
+    companies = list(ctx.env.companies.ids or [ctx.env.company.id])
+    departments = None
+    if 'pb.group.visibility' in ctx.env:
+        Vis = ctx.env['pb.group.visibility']
+        scope = Vis.scope_for()
+        if scope.get('restricted'):
+            companies = Vis.narrow_companies(companies)
+            if scope.get('kind') == 'division':
+                departments = list(scope.get('department_ids') or [])
+    return companies, departments
 
 
 def resolve_run(ctx, text, allow_many=False, states=None):
@@ -1137,7 +1188,11 @@ def resolve_person(ctx, text):
     if not words:
         return missing(T(_lt("Who is this for? Name the person.")))
     Employee = ctx.env['hr.employee']
-    company = [('company_id', 'in', ctx.env.companies.ids)]
+    # PAYAIPRIVACY — the ticked companies, narrowed by "Who sees what".
+    companies, departments = reach(ctx)
+    company = [('company_id', 'in', companies)]
+    if departments is not None:
+        company.append(('department_id', 'in', departments))
     phrase = ' '.join(words)
     # FIX-1 (P4 vi-4, third pass): a form of address in front may be part
     # of the name itself ("Anh Tuấn" is Nguyễn Anh Tuấn as well as "Mr

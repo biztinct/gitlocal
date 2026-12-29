@@ -61,7 +61,7 @@ class PayrollAIConversation(models.Model):
     def rpc_register_doors(self, session_id=None, rows=None):
         """Store the person's visible ⌘K rows on their own conversation."""
         session = self.browse(int(session_id)).exists() if session_id else self.browse()
-        if not session or session.user_id != self.env.user:
+        if not session or not session._is_owner():
             session = self.get_or_create_session()
         clean = []
         seen = set()
@@ -158,7 +158,7 @@ class PayrollAIConversation(models.Model):
         runner writes it (PA18); only this person's own rows in this
         conversation."""
         for conv in self:
-            if conv.user_id != self.env.user:
+            if not conv._is_owner():
                 continue
             self.env['payai.task'].sudo().search([
                 ('user_id', '=', self.env.user.id), ('session_id', '=', conv.id),
@@ -167,6 +167,9 @@ class PayrollAIConversation(models.Model):
         return super().action_clear()
 
     def _payai_call(self, fn, task_id, *args):
+        # PAYAIPRIVACY — go-ahead, progress, result, undo and cancel are doors
+        # into PayAI as much as a question is: the role is asked first.
+        self.env['payroll.ai.engine']._check_payai_role()
         token = set_lang(self.env.lang or self.env.user.lang)
         try:
             task = self.env['payai.task'].sudo().browse(int(task_id or 0)).exists()

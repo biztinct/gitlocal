@@ -419,7 +419,18 @@ class PayrollAIReport(models.TransientModel):
             except Exception:
                 pass
 
-        if self.include_anomalies:
+        if self.include_anomalies and not self.env['payroll.ai.pulse']._may_read_alerts():
+            # PAYAIPRIVACY — a ticked section that is left out says why (see
+            # `_section_access`): a silent gap reads as "nothing unusual".
+            sections.append({
+                'title': 'Anomaly Alerts',
+                'icon': 'fa-exclamation-triangle',
+                'data': [],
+                'query_type': 'anomalies',
+                'narrative': _('Payroll alerts are for the payroll team.'),
+                'access_refused': True,
+            })
+        elif self.include_anomalies:
             try:
                 alerts = self.env['payroll.ai.pulse'].search([
                     ('state', 'in', ['new', 'acknowledged']),
@@ -531,9 +542,15 @@ class PayrollAIReport(models.TransientModel):
                     section['title'], data_json[:SECTION_DATA_CHARS])
                 narrative = provider.generate_text(prompt, max_tokens=300, temperature=0.5)
                 section['narrative'] = restore_names(narrative.strip(), mapping)
-            except Exception as e:
-                section['narrative'] = f'Analysis could not be generated: {e}'
-                _logger.warning("PayAI Report: narrative failed for %s: %s", section['title'], e)
+            except Exception:
+                # PAYAIPRIVACY — the provider's own error text (account,
+                # model, quota, address) is logged, never printed in a report
+                # or saved on it.
+                _logger.warning("PayAI Report: narrative for %r failed",
+                                section.get('title'), exc_info=True)
+                section['narrative'] = _(
+                    'The written analysis could not be made this time. '
+                    'The figures in this section are complete.')
 
     def _generate_executive_summary(self, sections, mapping=None):
         """Generate overall executive summary, names out and back."""
@@ -552,5 +569,7 @@ class PayrollAIReport(models.TransientModel):
         try:
             summary = provider.generate_text(prompt, max_tokens=400, temperature=0.5)
             return restore_names(summary.strip(), mapping)
-        except Exception as e:
-            return f'Executive summary generation failed: {e}'
+        except Exception:
+            _logger.warning("PayAI Report: executive summary failed", exc_info=True)
+            return _('The written summary could not be made this time. '
+                     'The figures in this report are complete.')

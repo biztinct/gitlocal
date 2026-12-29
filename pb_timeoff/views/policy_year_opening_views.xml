@@ -1,4 +1,16 @@
 <odoo>
+    <record id="close_review_company" model="ir.rule">
+        <field name="name">Closing reviews in allowed companies</field>
+        <field name="model_id" ref="model_pb_leave_year_close"/>
+        <field name="domain_force">[('edition_id.company_id', 'in', company_ids)]</field>
+    </record>
+    <record id="close_review_access" model="ir.model.access">
+        <field name="name">Read annual closing reviews</field>
+        <field name="model_id" ref="model_pb_leave_year_close"/>
+        <field name="group_id" ref="hr_holidays.group_hr_holidays_manager"/>
+        <field name="perm_read" eval="True"/><field name="perm_write" eval="False"/>
+        <field name="perm_create" eval="False"/><field name="perm_unlink" eval="False"/>
+    </record>
     <record id="policy_year_opening_company" model="ir.rule"><field name="name">Year openings: allowed companies</field><field name="model_id" ref="model_pb_leave_policy_year_opening"/><field name="domain_force">[('company_id','in',company_ids)]</field></record>
     <record id="policy_year_opening_access" model="ir.model.access"><field name="name">Manage annual openings</field><field name="model_id" ref="model_pb_leave_policy_year_opening"/><field name="group_id" ref="hr_holidays.group_hr_holidays_manager"/><field name="perm_read" eval="True"/><field name="perm_write" eval="True"/><field name="perm_create" eval="True"/><field name="perm_unlink" eval="True"/></record>
     <record id="policy_year_opening_list" model="ir.ui.view"><field name="name">pb.leave.policy.year.opening.list</field><field name="model">pb.leave.policy.year.opening</field><field name="arch" type="xml"><list decoration-danger="state == 'blocked'"><field name="employee_id"/><field name="edition_id"/><field name="year"/><field name="leave_type_id"/><field name="state"/><field name="result"/></list></field></record>

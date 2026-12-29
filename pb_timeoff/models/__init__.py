@@ -79,3 +79,4 @@ from . import leave_calendar_mine
 from . import report_request
 
 from . import advance_booking
+from . import year_close

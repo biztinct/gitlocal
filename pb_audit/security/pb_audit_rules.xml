@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- PAYAIPRIVACY (29 Dec 2026) — an export file belongs to the person who
+         made it. The platform puts no such limit on a temporary record by
+         itself, so until this rule every payroll manager could read (and
+         download) the file another manager had just exported — rows of
+         another company included, which the console itself no longer shows
+         them. Global: it applies to every reader. Kept OUT of the noupdate
+         file next to it so a later change to the rule reaches live. -->
+    <record id="rule_pb_audit_export_owner" model="ir.rule">
+        <field name="name">Audit console: an export belongs to the person who made it</field>
+        <field name="model_id" ref="model_pb_audit_export"/>
+        <field name="domain_force">[('create_uid', '=', user.id)]</field>
+    </record>
+</odoo>

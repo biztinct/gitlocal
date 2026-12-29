@@ -2804,6 +2804,12 @@ msgstr "Chưa có phiếu lương nên đợt lương này chưa có số tiền
 #. module: pb_payruns
 #. odoo-python
 #: code:addons/pb_payruns/models/pb_payruns.py:0
+msgid "This pay run belongs to a company you do not work in."
+msgstr "Đợt lương này thuộc về một công ty mà bạn không làm việc."
+
+#. module: pb_payruns
+#. odoo-python
+#: code:addons/pb_payruns/models/pb_payruns.py:0
 msgid "This pay run no longer exists. Go back to Pay runs and open it from there."
 msgstr "Đợt lương này không còn tồn tại. Hãy quay lại Đợt lương và mở lại từ đó."
 

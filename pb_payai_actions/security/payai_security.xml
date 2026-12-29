@@ -7,12 +7,18 @@
         <field name="domain_force">[('user_id', '=', user.id)]</field>
         <field name="groups" eval="[(4, ref('base.group_user'))]"/>
     </record>
-    <!-- A payroll manager reads every request made in their companies
-         (the Audit console's PayAI source). -->
-    <record id="rule_payai_task_manager" model="ir.rule">
-        <field name="name">PayAI requests: payroll manager, own companies</field>
-        <field name="model_id" ref="model_payai_task"/>
-        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
-        <field name="groups" eval="[(4, ref('om_hr_payroll.group_hr_payroll_manager'))]"/>
-    </record>
+    <!-- PAYAIPRIVACY (29 Dec 2026) — there is no second rule any more.
+
+         A payroll manager used to read every request made in their companies
+         straight from this table. No screen ever used that right (the Audit
+         console reads the table itself, behind its own manager check, and
+         shows only what was asked, the request and how it ended), but the
+         table also holds the card each person was shown and the details
+         PayAI understood: other people's figures, and the one-time secret of
+         an approval decision. A row is also filed under the company in the
+         top bar, which is not always the company of the person on the card.
+         So a manager now reads their own requests here, like everybody else,
+         and other people's only through the Audit console. Removing the rule
+         and its access line from this file removes them from the database on
+         upgrade. -->
 </odoo>

@@ -223,10 +223,13 @@ class TestDeskCase(DeskCase):
         system = self._user('desk_system', 'Sys Tem',
                             groups=['base.group_user', 'base.group_system'])
         case = self.env['payai.desk.case'].with_user(system).browse(case_id)
-        self.assertTrue(case.read(['state']))
+        # PAYAIPRIVACY — an administrator holds no access line on the table:
+        # other people's cases are read inside `rpc_case` only, after its checks.
         self.assertNotIn('support_json', case.fields_get())
-        self.assertNotIn('support_json', case.read()[0])
-        for call in (lambda: case.read(['support_json']),
+        for call in (lambda: case.read(['state']),
+                     lambda: case.read(),
+                     lambda: case.search([]),
+                     lambda: case.read(['support_json']),
                      lambda: case.export_data(['support_json']),
                      lambda: case.search([('support_json', 'ilike', 'manager')]),
                      lambda: case.support_json):

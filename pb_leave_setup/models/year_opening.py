@@ -56,7 +56,9 @@ class OpeningReview(models.AbstractModel):
                                  'blocked': _('Needs review'), 'draft': _('Draft')}[job.state]
                 row['detail'] = job.result if job.state == 'blocked' else ''
                 if job.state == 'scheduled':
-                    if (emp.id, job.leave_type_id.id) in waiting:
+                    if emp._left_before_leave_year(year):
+                        row.update(status=_('Needs review'), detail=_('This person left before January. Check their final pay.'))
+                    elif (emp.id, job.leave_type_id.id) in waiting:
                         row.update(status=_('Needs review'), detail=_('Scheduled. Resolve open or cross-year requests before January.'))
                     elif planning['enabled'] and year > today.year:
                         plan = job.sudo()._forecast(today, planning)
@@ -66,6 +68,8 @@ class OpeningReview(models.AbstractModel):
                             row.update(status=_('Needs review'), detail=_('Next year’s bookings exceed the estimate. Check the requests.'))
                         else:
                             row['plan'] = plan
+            elif emp._left_before_leave_year(year):
+                row['status'] = _('This person left before January. Check their final pay.')
             elif not family:
                 row['status'] = _('No policy assigned')
             elif not policy or country != family.country_id:
@@ -95,14 +99,17 @@ class OpeningReview(models.AbstractModel):
                     row['status'] = _('Check the sick leave rule')
                 else:
                     closing = grants.filtered(lambda a: a.holiday_status_id == annual and a.date_to == prior)
-                    if (joined < start and not closing and not policy._has_reviewed_zero_close(emp, annual, prior)):
+                    reviewed = policy._reviewed_close(emp, annual, year)
+                    if reviewed and (closing or reviewed.joined != joined or reviewed.edition_id != policy):
+                        row['status'] = _('Review the imported closing balance')
+                    elif (joined < start and not closing and not reviewed and not policy._has_reviewed_zero_close(emp, annual, prior)):
                         row['status'] = _('Confirm the closing balance')
                     elif any(a.state != 'validate' or not a.pb_policy_posting_id
                              or a.allocation_type != 'regular' for a in closing):
                         row['status'] = _('Check the December grant')
                     else:
                         row.update(ready=True, status=_('Ready'), edition=policy.id, annual=annual.id,
-                                   days=policy.annual_days, cap=policy._carry_limit(year - joined.year) if closing else 0,
+                                   days=policy.annual_days, cap=policy._carry_limit(year - joined.year) if closing or reviewed else 0,
                                    wellness=rule.quantity if sick else 0, sick=sick.id or False)
         for row in rows:
             row['needs_review'] = not row['ready'] and row['status'] not in (_('Scheduled'), _('Completed'))

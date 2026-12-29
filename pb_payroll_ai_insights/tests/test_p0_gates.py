@@ -51,23 +51,26 @@ class TestP0Gates(TransactionCase):
                 cls.env.ref('om_hr_payroll.group_hr_payroll_manager').id] + payai)]})
 
     # ------------------------------------------------------------ 1. pulse
-    def test_pulse_alerts_follow_the_readers_payslip_right(self):
+    def test_pulse_alerts_follow_the_readers_payroll_role(self):
+        # PAYAIPRIVACY — the gate used to be "may read a payslip", which every
+        # employee may (their own). It is the payroll ROLE now, and an alert
+        # belongs to a company.
         Pulse = self.env['payroll.ai.pulse']
         Pulse.create({'name': 'P0 probe alert', 'severity': 'critical',
                       'category': 'cost', 'summary': 'Retail +40%',
-                      'state': 'new'})
-        for user in (self.plain, self.manager):
-            may_read = self.env['hr.payslip'].with_user(user).has_access('read')
-            got = Pulse.with_user(user).rpc_get_active_alerts()
-            if may_read:
-                self.assertTrue(any(a['name'] == 'P0 probe alert' for a in got),
-                                '%s may read payslips but saw no alert' % user.login)
-            else:
-                self.assertEqual(got, [], '%s may not read payslips but saw alerts'
-                                 % user.login)
-        # the manager is the positive branch; make sure it was exercised
-        self.assertTrue(self.env['hr.payslip'].with_user(self.manager)
-                        .has_access('read'))
+                      'state': 'new', 'company_id': self.env.company.id})
+        Pulse.create({'name': 'P0 probe alert of nobody', 'severity': 'critical',
+                      'category': 'cost', 'summary': 'Retail +40%',
+                      'state': 'new', 'company_id': False})
+        as_manager = Pulse.with_user(self.manager).with_context(
+            allowed_company_ids=[self.env.company.id])
+        got = as_manager.rpc_get_active_alerts()
+        self.assertTrue(any(a['name'] == 'P0 probe alert' for a in got),
+                        'a payroll manager saw no alert')
+        self.assertFalse(any(a['name'] == 'P0 probe alert of nobody' for a in got),
+                         'an alert with no company is shown again')
+        self.assertEqual(Pulse.with_user(self.plain).rpc_get_active_alerts(), [],
+                         'a person with no payroll role saw alerts')
 
     # -------------------------------------------------------- 2. anthropic
     def test_anthropic_keeps_every_system_turn(self):

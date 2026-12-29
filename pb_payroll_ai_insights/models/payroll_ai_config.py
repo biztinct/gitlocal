@@ -30,9 +30,15 @@ class PayrollAIConfig(models.Model):
         ('doc_ocr', 'Document OCR'),
     ], string='Purpose', default='insights', required=True)
 
+    # PAYAIPRIVACY — the key is a secret. Only a PayAI Administrator reads or
+    # writes it; a PayAI Manager, who may read the connection, never gets the
+    # key (before this the read right on the model handed it over, and so did
+    # `get_provider_config_dict`). The server's own look-ups read the row as
+    # the superuser, where a field group does not apply.
     api_key = fields.Char(
         string='API Key',
         help='API key for the selected AI provider',
+        groups='pb_payroll_ai_insights.group_payai_admin',
     )
 
     onboarding_model = fields.Char(string='Client onboarding model',
@@ -97,6 +103,16 @@ class PayrollAIConfig(models.Model):
         default=lambda self: self.env.company,
         required=True,
     )
+
+    def write(self, vals):
+        # PAYAIPRIVACY — a connection stays in its company. The record rule is
+        # asked BEFORE a write, so without this an administrator of one
+        # company could save a connection of their own and then move it into
+        # another company, whose questions would go to the address on it.
+        if 'company_id' in vals and not self.env.su and any(
+                rec.company_id.id != vals['company_id'] for rec in self):
+            raise AccessError(_('An AI connection cannot be moved to another company.'))
+        return super().write(vals)
 
     # --- Helper Methods ---
 
@@ -224,7 +240,16 @@ class PayrollAIConfig(models.Model):
 
     def _settings_ready(self):
         self.ensure_one()
-        return self.provider_type in ('ollama', 'tesseract') or bool((self.api_key or '').strip())
+        return self.provider_type in ('ollama', 'tesseract') or bool(
+            (self.sudo().api_key or '').strip())
+
+    def _settings_own(self, purpose, provider_id):
+        """The connection `provider_id`, if it belongs to a company the caller
+        is working in. PAYAIPRIVACY — the listing is database-wide (it explains
+        which connection is answering), but switching a connection on or off,
+        or spending its account on a test, is for its own company only."""
+        return self._settings_providers(purpose).filtered(
+            lambda r: r.id == provider_id and r.company_id in self.env.companies)
 
     def _connection_summary(self):
         self.ensure_one()
@@ -257,6 +282,11 @@ class PayrollAIConfig(models.Model):
             if not (editable or row.is_active or row._settings_ready()):
                 continue
             item = row._connection_summary()
+            # PAYAIPRIVACY — the list shows every company's connection (it
+            # explains which one is answering); the buttons are drawn only
+            # for the companies the reader is working in, the same test the
+            # server makes (`_settings_own`).
+            item['manageable'] = row.company_id in self.env.companies
             if editable:
                 if purpose == 'insights':
                     item['onboarding_model'] = row.onboarding_model or ''
@@ -344,7 +374,7 @@ class PayrollAIConfig(models.Model):
 
     @api.model
     def settings_change_connection(self, purpose, provider_id, enabled):
-        row = self._settings_providers(purpose).filtered(lambda r: r.id == provider_id)
+        row = self._settings_own(purpose, provider_id)
         if not row or type(enabled) is not bool:
             raise UserError(_('This provider is unavailable. Reopen the settings.'))
         if enabled and not row._settings_ready():
@@ -354,7 +384,7 @@ class PayrollAIConfig(models.Model):
 
     @api.model
     def settings_test_connection(self, purpose, provider_id):
-        row = self._settings_providers(purpose).filtered(lambda r: r.id == provider_id)
+        row = self._settings_own(purpose, provider_id)
         if not row or not row.is_active:
             raise UserError(_('Enable the connection before testing it.'))
         try:
@@ -366,13 +396,20 @@ class PayrollAIConfig(models.Model):
             # Provider errors may contain account information.
             return False
 
+    @api.private
     def get_provider_config_dict(self):
-        """Return config as dict for provider factory."""
+        """Return config as dict for provider factory.
+
+        PAYAIPRIVACY — server code only (`@api.private`): the dictionary
+        carries the key, and as a public method any reader of the row could
+        call it from a browser. The key is read as the superuser because the
+        callers have already decided, on the server, that this connection
+        answers for this company."""
         self.ensure_one()
         # Sanitize API key — strip invisible Unicode chars (U+202F etc.)
         # that can be introduced during copy-paste
         import re
-        raw_key = self.api_key or ''
+        raw_key = self.sudo().api_key or ''
         clean_key = re.sub(r'[^\x20-\x7E]', '', raw_key).strip()
         return {
             'api_key': clean_key,
@@ -384,8 +421,10 @@ class PayrollAIConfig(models.Model):
             'temperature': self.temperature,
         }
 
+    @api.private
     def get_provider(self):
-        """Get an instantiated AI provider."""
+        """Get an instantiated AI provider. Server code only: the object
+        holds the key."""
         self.ensure_one()
         from ..ai_providers.provider_factory import get_provider
         return get_provider(self.provider_type, self.get_provider_config_dict())

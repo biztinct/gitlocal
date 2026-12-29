@@ -15,3 +15,4 @@ from . import test_leavesetup_p3
 from . import test_leavepick
 from . import test_leaveunify
 from . import test_request_kinds
+from . import test_closing_review
