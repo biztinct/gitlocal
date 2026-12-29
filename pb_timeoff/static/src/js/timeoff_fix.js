@@ -155,6 +155,7 @@ export class PbtoHolidayFix extends Component {
         this.state.busy = b.leave_id;
         try {
             await this.orm.call(MODEL, "act", [b.leave_id, "refuse"], { note });
+            this.env.bus.trigger("pb:approvals-changed");
             this.notif.add(_t("Leave refused."), { type: "success" });
             await this.load();
         } catch (e) {

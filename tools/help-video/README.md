@@ -6,7 +6,7 @@ Pin the app to `hv_demo` with its database filter. Keep practice logins and pass
 ## Before a recording session (read this)
 
 - **Seed and snapshot on the same day you record.** Follow the private database commands below. The shared Postgres copy of `hv_seeded` is stale and unused.
-- The default `resetCmd` runs `reset.sh` before each case and language. It restores `hv_demo` from `hv_seeded` for phone cases and `hv_office_seeded` for wide cases. [Prepare both snapshots](seed/README.md#back-office-snapshot) before running `all`. Allow several minutes on a busy Mac.
+- The default `resetCmd` runs `reset.sh` before each case and language. It restores `hv_demo` from the matching phone or office snapshot for the screen language. [Prepare the five snapshots](seed/README.md#screen-languages) before running `all`. The policy case uses `pdftotext` and `pdftoppm` from Poppler to check and film the actual guide. Allow several minutes on a busy Mac.
 - Use `--no-reset` only for a quick phone retry when the starting data is still correct. Office runs require a fresh copy.
 - `time.fix-a-clock-time` cannot be recorded on a Monday in Vietnam. Home counts only this week and the missing day is last Friday.
 - `HV_NO_PDF_MAKER=1` lets the payslip case finish after a 422 response without a PDF maker. The PDF check remains **unchecked** in both JSON files. Record again with a PDF maker before publishing.
@@ -33,6 +33,7 @@ Set `meta.parked` to a reason to skip a case in full batches. A named run still 
 
 Export `{meta, run}` from `cases/<key>.js`. Include key, group, set, role, title, ask, pages and login.
 Provide titles, search phrases and step captions in all three languages.
+`meta.browser` may set `userAgent`, `permissions`, `channel` and `serviceWorkers`. Use `serviceWorkers: 'block'` only when a case must see a new-tab request under `/my`.
 For phone cases the runner signs in at `/web/login`, opens Home under the language prefix (none, `/vi` or `/id`) and checks the HTML language.
 To film sign-in, set `meta.recordSignIn = true` and supply `meta.intro = {en, vi, id}`. Its subtitles and speech start at zero while the kit types the login and masked password. Otherwise recording starts on Home.
 Use `ctx.lang`, `ctx.t(en, vi, id)`, `kit.page` and the helpers in `cases/common.js`. Older two-value calls use English for Indonesian.
@@ -82,7 +83,7 @@ unset PGHOSTADDR PGSERVICE PGDATABASE PGUSER
 PGHOST=127.0.0.1 PGPORT=5544 sh tools/help-video/hvpg.sh
 ```
 
-Run the seed twice and compare the two `HV SEED OK` summaries before refreshing the snapshot.
+These commands build the English phone copy. For the other languages and the office cases, follow [Screen languages](seed/README.md#screen-languages) before starting the practice app. Run the seed twice and compare the two `HV SEED OK` summaries before refreshing each snapshot.
 
 ```sh
 PGHOST=127.0.0.1 PGPORT=5544 ~/odoo19/venv/bin/python ~/odoo19/odoo/odoo-bin shell -c ~/odoo19/odoo-local.conf \

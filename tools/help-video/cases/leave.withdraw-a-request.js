@@ -22,7 +22,7 @@ async function run(kit, { lang, t }) {
   const cancelled = row.locator('.pbme-badge--cancel');
   const withdraw = row.locator('form[action$="/withdraw"] button[type="submit"]');
   // pb_ess_workforce/i18n/{vi_VN,id_ID}.po. The badge style capitalizes words.
-  const waitingLabel = t('Waiting approval', 'Chờ duyệt', 'Menunggu persetujuan');
+  const waitingLabel = t('Waiting for approval', 'Đang chờ duyệt', 'Menunggu persetujuan');
   const cancelledLabel = t('Cancelled', 'Đã hủy', 'Dibatalkan');
 
   await kit.step({
@@ -36,7 +36,7 @@ async function run(kit, { lang, t }) {
   await kit.step({
     en: 'Find the request in {ui:My requests}. It must still be waiting.',
     vi: 'Tìm đơn trong {ui:Đơn của tôi}. Đơn phải còn chờ duyệt.',
-    id: 'Cari permintaan di {ui:Pengajuan saya}. Permintaan harus masih menunggu persetujuan.',
+    id: 'Cari pengajuan di {ui:Pengajuan saya}. Pengajuan harus masih menunggu persetujuan.',
   });
   if (!await kit.check('The request is waiting before withdrawal', async () => {
     await kit.scrollTo(row);
@@ -47,7 +47,7 @@ async function run(kit, { lang, t }) {
   await kit.step({
     en: 'Tap {ui:Withdraw} on that request.',
     vi: 'Chạm {ui:Rút lại} trên đơn đó.',
-    id: 'Ketuk {ui:Tarik} pada permintaan itu.',
+    id: 'Ketuk {ui:Tarik} pada pengajuan itu.',
   });
   await kit.scrollTo(withdraw);
   // pb_ess_workforce/controllers/portal.py:245–252.
@@ -60,7 +60,7 @@ async function run(kit, { lang, t }) {
   await kit.step({
     en: 'The request stays in your list so you can see that it was cancelled.',
     vi: 'Đơn vẫn còn trong danh sách để bạn thấy đơn đã hủy.',
-    id: 'Permintaan tetap ada di daftar agar Anda bisa melihat bahwa cuti sudah dibatalkan.',
+    id: 'Pengajuan tetap ada di daftar agar Anda bisa melihat bahwa cuti sudah dibatalkan.',
   });
   await kit.check('The same request is now Cancelled', async () => {
     await kit.scrollTo(row);

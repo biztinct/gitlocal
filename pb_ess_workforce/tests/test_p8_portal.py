@@ -45,6 +45,15 @@ class TestP8Portal(EssWorkforceCase):
         self.assertNotIn(theirs.id, ids, "another employee's shift reached my schedule")
         self.assertNotIn(draft.id, ids, 'an unpublished shift is not a promise')
         self.assertEqual(len(data['weeks']), 2)
+        self.assertEqual([w['label'] for w in data['weeks']], ['This week', 'Next week'])
+
+    def test_distant_schedule_shows_the_dates_of_each_week(self):
+        ess = self._as(self.user_a)
+        monday = ess._monday() + timedelta(weeks=8)
+        fmt = ess.env['pb.me.home'].fmt_date
+        for i, week in enumerate(ess.get_my_schedule(monday)['weeks']):
+            start = monday + timedelta(weeks=i)
+            self.assertEqual(week['label'], '%s – %s' % (fmt(start), fmt(start + timedelta(days=6))))
 
     def test_shift_times_are_the_employees_wall_clock_not_the_stored_utc(self):
         """W63: the column is UTC and the card is local. On a UTC+7 tenant the
@@ -159,6 +168,55 @@ class TestP8Portal(EssWorkforceCase):
         rows = self._as(self.user_a).get_my_overtime()['rows']
         self.assertEqual([r['id'] for r in rows], [ot_mine.id])
         self.assertEqual(rows[0]['state_label'], 'Draft')
+
+    def test_empty_timesheet_stays_empty_even_with_a_fix_link(self):
+        from unittest.mock import MagicMock, patch
+        from ..controllers import portal
+
+        controller = MagicMock()
+        page = portal.PbEssWorkforcePortal.portal_my_work_timesheet
+        # Supply the mock directly so patch never inspects the unbound HTTP request.
+        with patch.object(portal, 'request', MagicMock()) as request:
+            for week in ({}, {'week_start': '2026-12-28'}):
+                controller._ess.return_value.get_my_week.return_value = week.copy()
+                getattr(page, '__wrapped__', page)(controller, fix_day='2026-12-29')
+                result = request.render.call_args.args[1]['wk']
+                self.assertEqual(result, dict(week, fix_day='2026-12-29') if week else {})
+
+    def test_employee_clock_labels_leave_numbers_and_default_overtime(self):
+        from datetime import datetime
+        from ..controllers.portal import PbEssWorkforcePortal
+
+        pick = PbEssWorkforcePortal._picked_time
+        for hour in ('00', '12', '23'):
+            self.assertEqual(pick({'clock_format': '24', 'check_in_h': hour,
+                                   'check_in_m': '05'}, 'check_in'), hour + ':05')
+        self.assertFalse(pick({'clock_format': '24'}, 'check_in'))
+        self.assertEqual(pick({'check_in_h': '12', 'check_in_ap': 'AM'}, 'check_in'), '00:00')
+        with self.assertRaises(UserError):
+            pick({'clock_format': '24', 'check_in_h': '24'}, 'check_in')
+        cfg = self.env.ref('pb_hr_workforce.ot_config_vn_weekday')
+        for lang, stamp, label in [('vi_VN', '17:05', 'Việt Nam — Làm thêm ngày thường'),
+                                   ('id_ID', '17.05', 'Vietnam — Lembur hari kerja')]:
+            if not self.env['res.lang']._lang_get(lang):
+                self.env['res.lang']._activate_lang(lang)
+            ess = self._as(self.user_a).with_context(lang=lang)
+            self.assertEqual(ess._clock_text(datetime(2026, 12, 24, 17, 5)), stamp)
+            self.assertEqual(ess._leave_number(9.0), '9')
+            self.assertEqual(ess._leave_number(29.5), '29,5')
+            self.assertEqual(ess._leave_number(0.25), '0,25')
+            self.assertEqual([ess._leave_number(n) for n in (0, 0.0, 8.0, -8.0, 3.5, 7.75)],
+                             ['0', '0', '8', '-8', '3,5', '7,75'])
+            fix, = [src for src in ess.env['pb.me.home']._my_requests_sources() if src['key'] == 'timesheet_fix']
+            self.assertEqual(fix['states']['submitted'], (ess._overtime_state_label('submitted'), 'wait'))
+            self.assertEqual(ess._overtime_name(cfg, 'weekday'), label)
+            custom = cfg.new({'name': 'Local evening rate'})
+            self.assertEqual(ess._overtime_name(custom, 'weekday'), 'Local evening rate')
+        indonesian = self._as(self.user_a).with_context(lang='id_ID')
+        for key, prefix in [('vn_weekend', 'Vietnam'), ('global_weekend', 'Standar')]:
+            weekend = self.env.ref('pb_hr_workforce.ot_config_' + key)
+            self.assertEqual(indonesian._overtime_name(weekend, 'weekend'),
+                             prefix + ' — Lembur akhir pekan')
 
     def test_overtime_state_labels(self):
         ess = self._as(self.user_a).with_context(lang='en_US')

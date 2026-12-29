@@ -337,8 +337,10 @@ msgstr "Draf"
 #. odoo-python
 #: model:ir.model.fields.selection,name:pb_me_expense.selection__pb_expense_claim__state__submitted
 #: code:addons/pb_me_expense/models/me_expense.py:0
+#: code:addons/pb_me_expense/models/pb_me_home.py:0
+#: model_terms:ir.ui.view,arch_db:pb_me_expense.pb_expense_claim_view_search
 #: model_terms:ir.ui.view,arch_db:pb_me_expense.portal_expense_claim
-msgid "Waiting approval"
+msgid "Waiting for approval"
 msgstr "Menunggu persetujuan"
 
 #. module: pb_me_expense
@@ -1068,8 +1070,9 @@ msgstr "Klaim biaya · %(who)s · 1 resi"
 #. module: pb_me_expense
 #. odoo-python
 #: code:addons/pb_me_expense/models/expense_claim.py:0
+#: code:addons/pb_me_expense/models/me_expense.py:0
 msgid "Finance approver"
-msgstr "Penyetuju keuangan"
+msgstr "Pemberi persetujuan keuangan"
 
 #. module: pb_me_expense
 #: model_terms:ir.ui.view,arch_db:pb_me_expense.portal_expense_new
@@ -1102,7 +1105,7 @@ msgstr "Tidak ada alasan yang diberikan"
 #. odoo-python
 #: code:addons/pb_me_expense/models/expense_claim.py:0
 msgid "Their manager"
-msgstr "Atasan mereka"
+msgstr "Atasan langsung"
 
 #. module: pb_me_expense
 #. odoo-python
@@ -1163,3 +1166,9 @@ msgstr "Biaya perjalanan"
 #: code:addons/pb_me_expense/models/me_expense.py:0
 msgid "Travel and accommodation"
 msgstr "Perjalanan dan akomodasi"
+
+#. module: pb_me_expense
+#. odoo-python
+#: code:addons/pb_me_expense/models/me_expense.py:0
+msgid "Your manager"
+msgstr "Atasan langsung"

@@ -97,6 +97,19 @@ class TestBalances(LeaveSetupCase):
             leave = self._leave(emp, self.kind, day, day)
             self.assertEqual(self.env['pb.me.team'].sudo()._balance_after(leave), 9.0)
 
+    def test_vietnamese_tile_after_an_allocation_expires(self):
+        if not self.env['res.lang']._lang_get('vi_VN'):
+            self.env['res.lang']._activate_lang('vi_VN')
+        emp = self.emp_portal
+        self._setup_expired(emp)
+        self._alloc(emp, self.kind, 0.5, self.today - timedelta(days=10))
+        ess = self.env['pb.ess.workforce'].with_user(self.portal_user).with_context(lang='vi_VN')
+        tile = next(b for b in ess.get_my_leave()['balances'] if b['id'] == self.kind.id)
+        self.assertEqual((tile['balance'], tile['allocated'], tile['taken']), (10.5, 10.5, 0.0))
+        self.assertEqual(tile['balance_label'], 'Còn 10,5 ngày')
+        self.assertEqual(tile['used_label'], 'Đã dùng 0/10,5 ngày')
+        self.assertEqual(ess._leave_pending_label(0.5), '0,5 ngày đang chờ duyệt')
+
     # ============================================================== B3
     def test_b3_over_balance_still_refused(self):
         emp = self.emp_portal

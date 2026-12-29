@@ -390,7 +390,8 @@ class PbTimeoffRequest(models.AbstractModel):
 
     # ================================================================ words
     def _len_label(self, amount, unit):
-        shown = self._num(abs(amount))
+        point = self.env['res.lang']._get_data(code=self.env.lang or 'en_US').decimal_point or '.'
+        shown = self._num(abs(amount)).replace('.', point)
         if unit == 'hour':
             return _('1 hour') if abs(amount) == 1 else _('%s hours', shown)
         if abs(amount) == 0.5:
@@ -634,7 +635,8 @@ class PbTimeoffRequest(models.AbstractModel):
         clash = self._pb_clash(emp, df, dt, again_of=again_of)
         counted_n = amount
         if counted_n:
-            counted_title = _('%s counted', self._len_label(counted_n, unit))
+            counted_title = (_('Half a day counted') if unit == 'day' and counted_n == 0.5
+                             else _('%s counted', self._len_label(counted_n, unit)))
         else:
             counted_title = _('No working days in these dates')
         summary = ''

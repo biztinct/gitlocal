@@ -31,7 +31,9 @@ function scrolling() {
     querySelector: () => ({ getBoundingClientRect: () => ({ bottom: 98 }) }),
     scrollBy: ({ top, behavior }) => { assert.equal(behavior, 'instant'); moves.push(top); },
   };
-  const reveal = vm.runInNewContext(`(${revealTarget})`, { document, innerHeight: 720 });
+  const reveal = vm.runInNewContext(`(${revealTarget})`, {
+    document, innerHeight: 720, getComputedStyle: () => ({ overflowY: 'auto' }),
+  });
   const field = (top, sticky = false) => ({
     closest: selector => selector === '.pbim.pbgs' ? studio : sticky,
     getBoundingClientRect: () => ({ top, bottom: top + 30 }),
@@ -41,6 +43,16 @@ function scrolling() {
   reveal(field(380));
   reveal(field(710, true));
   assert.deepEqual(moves, [506, -339], 'only the inner form scrolls, keeping the header and rail in place');
+  reveal(field(670), true);
+  assert.equal(moves.length, 2, 'a visible second outline leaves the primary target in place');
+  reveal(field(740), true);
+  assert.deepEqual(moves, [506, -339, 55], 'scroll just enough for the second outline');
+  const railMoves = [];
+  const rail = { parentElement: studio, scrollHeight: 950, clientHeight: 570,
+    getBoundingClientRect: () => ({ top: 120, bottom: 690 }), scrollBy: ({ top }) => railMoves.push(top) };
+  reveal({ ...field(710, true), parentElement: rail });
+  assert.deepEqual(railMoves, [55], 'wrapped rail labels scroll inside the rail');
+  assert.equal(moves.length, 3, 'revealing the rail does not displace the wage field');
 }
 
 async function timing() {
@@ -67,6 +79,7 @@ async function timing() {
       const desktop = new Kit(loadCase('office.add-an-employee').meta);
       desktop.started = ms;
       const log = [];
+      let hoverDelay = 0, replyDelay = 0;
       let toast = true, moved = false, occluded = false, bar = 0, lift = 0;
       const box = (left, top, width, height) => ({ left, top, width, height, right: left + width, bottom: top + height });
       const header = { getBoundingClientRect: () => box(0, 46, 1280, 52) };
@@ -87,6 +100,17 @@ async function timing() {
           } }),
       };
       const world = vm.createContext({ document, el, innerWidth: 1280, innerHeight: 720,
+        Date: { now: () => ms },
+        setTimeout: (resume, delay) => {
+          ms += delay;
+          if (fault && log.filter(([event]) => event === 'inspect').length === at) {
+            if (fault === 'cover') occluded = true;
+            if (fault === 'bar') bar = -110;
+            if (fault === 'outline') frames[0].isConnected = false;
+            if (fault === 'late') ms += 151;
+          }
+          resume();
+        },
         getComputedStyle: frame => {
           assert.match(frame.style.cssText, /border:3px solid #E8590C/);
           log.push(['inspect', ms]);
@@ -99,9 +123,15 @@ async function timing() {
       const target = { waitFor: async () => {}, evaluate, isEnabled: async () => true,
         evaluateHandle: async (fn, arg) => {
           const handle = await evaluate(fn, arg);
-          return { evaluate: async read => read(handle), dispose: async () => {} };
+          return { handle, evaluate: async read => read(handle), dispose: async () => {} };
         } };
       desktop.page = {
+        evaluate: async (fn, args) => {
+          world.args = { ...args, frames: args.frames.map(item => item.handle) };
+          const duration = await vm.runInContext(`(${fn})(args)`, world);
+          ms += replyDelay;
+          return duration;
+        },
         locator: () => ({ first: () => ({ waitFor: async () => { if (toast) ms += 250; toast = false; } }) }),
         mouse: {
           move: async (x, y) => { assert.equal(toast, false); moved = true; log.push(['move', ms, x, y]); },
@@ -117,17 +147,10 @@ async function timing() {
         if (options?.afterMove) {
           assert.ok(moved);
           lift = 2;
+          ms += hoverDelay;
         }
       }, checkOverlays: async () => {} };
-      desktop.hold = async duration => {
-        ms += duration;
-        if (fault && log.filter(([event]) => event === 'inspect').length === at) {
-          if (fault === 'cover') occluded = true;
-          if (fault === 'bar') bar = -110;
-          if (fault === 'outline') frames[0].isConnected = false;
-          if (fault === 'late') ms += 500;
-        }
-      };
+      desktop.hold = async duration => { ms += duration; };
       await desktop.step(title, { chapter });
       assert.equal(desktop.cues.length, 0, 'caption waits for the target');
       const action = desktop.tap(target, { text: true });
@@ -155,6 +178,81 @@ async function timing() {
       assert.equal(frames.length, 3);
       assert.ok(frames.every(frame => !frame.isConnected));
       assert.match(vtt(desktop.cues, 20, 'id'), /00:00:00.250 --> 00:00:07.850/);
+
+      const sales = { label: 'Kinh doanh', getBoundingClientRect: () => box(305, 313, 150, 18) };
+      Object.assign(el, {
+        options: [{ label: 'Choose' }, sales], selectedOptions: [], style: { height: '40px', maxHeight: '' },
+        clientHeight: 24, scrollTop: 0, focus() {}, blur() {}, querySelectorAll: () => el.options,
+        getAttribute: () => null, removeAttribute: () => { el.size = 0; },
+      });
+      const openedAt = ms;
+      target.selectOption = async ({ label }) => {
+        assert.equal(label, sales.label);
+        assert.equal(el.size, 2);
+        assert.equal(ms - openedAt, 1140, 'choose at 15% of the caption');
+        assert.ok(frames.at(-1).isConnected, 'show the real list before picking');
+        el.selectedOptions = [sales];
+      };
+      await desktop.step(title);
+      await desktop.choose(target, sales.label);
+      assert.equal(el.selectedOptions[0], sales);
+      assert.equal(el.size, 0);
+      assert.equal(el.style.height, '40px');
+      assert.deepEqual(log.slice(-2), [['inspect', openedAt + 2660], ['inspect', openedAt + 6460]]);
+
+      const typingAt = ms;
+      log.length = 0;
+      await desktop.step(title);
+      await desktop.tap(target, {
+        also: [target], preoutline: true,
+        beforeMove: async () => {
+          assert.ok(frames.slice(-2).every(frame => frame.isConnected));
+          log.push(['type', ms]);
+          ms += 400;
+        },
+      });
+      assert.deepEqual(log.map(([event, time]) => [event, time - typingAt]), [
+        ['outline', 0], ['outline', 0], ['type', 0], ['move', 400],
+        ['inspect', 2660], ['inspect', 2660],
+        ['inspect', 6460], ['inspect', 6460], ['inspect', 6460],
+        ['press', 7120], ['release', 7600],
+      ]);
+
+      // A slow hover precedes the caption. A late reply cannot invalidate
+      // an on-time inspection in the browser, even for a second target.
+      log.length = 0;
+      const waitingAt = ms;
+      desktop.lastPoint = undefined;
+      hoverDelay = 3000;
+      replyDelay = 500;
+      const other = { ...target, waitFor: async () => { ms += 700; },
+        evaluate: async (fn, secondary) => {
+          assert.equal(fn, revealTarget);
+          assert.equal(secondary, true);
+        } };
+      await desktop.step(title);
+      await desktop.tap(target, { also: [other] });
+      const readyAt = waitingAt + 3700;
+      assert.equal(desktop.cues.at(-1).start, (readyAt - desktop.started) / 1000);
+      assert.deepEqual(log.slice(1, 7), [
+        ['outline', readyAt], ['outline', readyAt], ['inspect', readyAt + 2660],
+        ['inspect', readyAt + 2660], ['inspect', readyAt + 6460], ['inspect', readyAt + 6460],
+      ]);
+      assert.deepEqual(log.slice(-2), [['press', readyAt + 7120], ['release', readyAt + 7600]]);
+
+      // Wage entry, layout and pointer movement together take 3 seconds.
+      // Both checks must be at their exact fractions of the published slot.
+      const slowStart = ms;
+      hoverDelay = 1700;
+      log.length = 0;
+      await desktop.step(title);
+      await desktop.tap(target, { also: [target], preoutline: true, beforeMove: async () => { ms += 1300; } });
+      const slow = desktop.cues.at(-1);
+      assert.equal(slow.start, (slowStart - desktop.started) / 1000);
+      assert.equal(slow.end, (slowStart + 10000 - desktop.started) / 1000);
+      assert.deepEqual(log.filter(([event]) => event === 'inspect').slice(0, 4).map(([, time]) => time - slowStart),
+        [3500, 3500, 8500, 8500]);
+      assert.deepEqual(log.slice(-2), [['press', slowStart + 9520], ['release', slowStart + 10000]]);
     };
     await exercise();
     for (const fault of ['cover', 'bar', 'outline', 'late']) {
@@ -427,11 +525,12 @@ async function leaveLayout() {
   assert.match(measure(card).problems.join(), /overlaps Approve.*overlaps Refuse/);
 
   for (const narrow of [false, true]) {
-    let open = true, folded = false;
-    const toggle = { getAttribute: async () => String(open), press: async key => { assert.equal(key, 'Enter'); open = false; } };
+    let open = true, folded = false, focused = true;
+    const toggle = { blur: async () => { focused = false; }, getAttribute: async () => String(open), press: async key => { assert.equal(key, 'Enter'); open = false; } };
     const row = { filter() { return this; }, evaluate: async fn => {
       if (fn !== measureCard) return;
       assert.equal(open, false);
+      assert.equal(focused, false);
       return narrow && !folded ? { width: 390, problems: ['too narrow'] } : { width: 620, problems: [] };
     } };
     const fold = { isVisible: async () => !folded, press: async key => { assert.equal(key, 'Enter'); folded = true; } };
@@ -440,6 +539,7 @@ async function leaveLayout() {
       if (selector === '.q-card') return row;
       if (selector.includes('wf-leave-filters')) return toggle;
       if (selector.includes('pbms-dock__x')) return fold;
+      if (selector.includes('pbms-dock__strip')) return { blur: async () => {} };
       return { waitFor: async () => assert.ok(selector.includes('is-collapsed') ? folded : !open) };
     } };
     await leave.prepare({ page, settle: async el => assert.equal(el, row) });
@@ -455,6 +555,7 @@ async function leaveLayout() {
   const cues = [], checks = [], clicks = [];
   const target = selector => ({
     selector, locator: target, filter() { return this; }, waitFor: async () => {}, count: async () => 0,
+    isVisible: async () => selector.includes('.pbms-dock__clear'),
     evaluate: async () => ({ width: 620, problems: [] }),
   });
   await run({
@@ -507,6 +608,7 @@ async function weeklyClose() {
         return read(days.map(day => ({ title: (stale ? '21 Dec' : day.sublabel) + ' · open' })));
       },
       waitFor: async () => {}, isEnabled: async () => true,
+      press: async key => assert.equal(key, 'Enter'), blur: async () => {},
       count: async () => selector.endsWith('.is-locked') ? 7 : 4,
     });
     const kit = {
@@ -577,18 +679,19 @@ async function weeklyClose() {
 async function payrollLanguages() {
   const pay = loadCase('office.run-a-pay-run');
   const month = isoDate().slice(0, 7);
-  const name = 'Sunrise · ' + month;
   for (const [lang, gross, deductions, net, submit, openWeeks = true] of [
     ['en', 'Gross', 'Deductions', 'Net pay', 'Submit for approval'],
     ['vi', 'Tổng thu nhập', 'Khấu trừ', 'Thực nhận', 'Gửi để phê duyệt'],
     ['id', 'Gaji bruto', 'Potongan', 'Gaji bersih', 'Ajukan untuk disetujui'],
     ['en', 'Gross', 'Deductions', 'Net pay', 'Submit for approval', false],
   ]) {
+    const name = pay.payRunName(lang);
+    assert.ok(!name.includes(month));
     const office = new Office(new EventEmitter(), pay.meta, cfg.langs[lang]);
     office.lang = lang;
     const labels = [gross, deductions, net, submit];
     const t = (en, vi, id) => words(en, vi, id)[lang];
-    const taps = [], cues = [], amounts = t(['₫57.1M', '₫6.9M'], ['₫57.1 triệu', '₫6.9 triệu'], ['₫57.1 jt', '₫6.9 jt']);
+    const taps = [], cues = [], amounts = t(['₫57.1M', '₫6.9M'], ['₫57,1 triệu', '₫6,9 triệu'], ['₫57.1 jt', '₫6.9 jt']);
     const target = selector => ({
       selector, waitFor: async () => {
         if (selector.endsWith('.who')) assert.ok(submitted, 'must wait for submission before looking for Bao Do');
@@ -664,13 +767,15 @@ async function hireConfirmation() {
   assert.equal(await check(), true);
   // Exercise the case as well as the saved records. Each action still gets
   // its own caption and real target, even when two explanations are combined.
-  const cues = [], chapters = [], targets = [], reads = [];
+  const cues = [], chapters = [], targets = [], reads = [], welcome = [];
+  const railTitle = words('Welcome & first day', 'Chào đón và ngày đầu tiên', 'Sambutan dan hari pertama');
   const target = selector => ({
     selector, locator: child => target(selector + ' ' + child), nth: i => target(selector + '#' + i),
     filter() { return this; }, and() { return this; }, getByRole: (role, { name }) => target(role + ' ' + name),
     getAttribute: async attr => { reads.push([selector, attr]); return 'true'; },
-    blur: async () => {}, waitFor: async () => {}, isEnabled: async () => true,
-    allInnerTexts: async () => [notice],
+    evaluate: async fn => assert.equal(fn, revealTarget),
+    blur: async () => welcome.push('blur'), waitFor: async () => {}, isEnabled: async () => true,
+    allInnerTexts: async () => selector.includes('nh-example') ? ['Basic salary', 'Lunch allowance'] : [notice],
   });
   const mark = (el, { also = [] } = {}) => {
     assert.equal(targets.length + 1, cues.length);
@@ -679,7 +784,9 @@ async function hireConfirmation() {
   let saved = false;
   await run({
     page: { locator: target, getByRole: target, getByText: target },
-    office: { ...office, labels: async (_, labels) => labels, settle: async () => {},
+    office: { ...office,
+      labels: async (el, labels) => el.selector.includes('nh-rail') ? railTitle : labels,
+      settle: async el => { if (el.selector === 'radio Not yet') welcome.push('settle'); },
       action: async (model, method, click) => {
         assert.equal(model + '.' + method, 'pb.new.hire.send');
         await click();
@@ -692,7 +799,29 @@ async function hireConfirmation() {
     },
     text: async ({ selector }) => selector.includes('nh-send') ? 'Add Linh' :
       selector.endsWith('h1') ? 'Linh Vu is added' : 'Sunrise monthly pay',
-    fill: el => mark(el), choose: el => mark(el), tap: mark, highlight: mark,
+    hold: async ms => assert.ok(ms >= 1000),
+    fill: el => mark(el), choose: el => mark(el),
+    moveOfficePointer: async (el, options) => {
+      assert.match(el.selector, /nh-step-pay/);
+      assert.ok(options.beside);
+      welcome.push('point');
+    },
+    typeValue: async (el, amount) => {
+      assert.equal(el.selector, targets[6][1]);
+      welcome.push(amount);
+    },
+    tap: async (el, options) => {
+      mark(el, options);
+      if (el.selector.includes('nh-rail')) {
+        assert.ok(options.preoutline);
+        await options.beforeMove();
+        welcome.push('click');
+      }
+    },
+    highlight: (el, options) => {
+      mark(el, options);
+      if (el.selector === 'radio Not yet' && options.preoutline) welcome.push('outline');
+    },
     check: async (_, verify) => { saved = await verify(); return saved; },
   }, { t: en => en });
   assert.ok(saved);
@@ -701,6 +830,18 @@ async function hireConfirmation() {
   assert.deepEqual(reads.map(([selector]) => selector), ['#pbnh-f-date_start', '#pbnh-f-work_email',
     '#pbnh-f-payroll_country', 'radio', 'radio Not yet', 'switch Prepare the contract letter']);
   for (const i of [2, 6, 10]) assert.match(targets[i - 1][0], /pbgs-nav/);
+  assert.match(targets[6][0], /nh-rail.*pbgs-step#5$/);
+  assert.match(targets[6][1], /nh-step-pay.*input$/);
+  assert.deepEqual(welcome, ['point', '18000000', 'blur', 'click', 'settle', 'outline']);
+  for (const screen of ['en', 'vi']) {
+    const lines = screenWords(cues[6], screen);
+    for (const [lang, instruction] of Object.entries({ en: 'Then open', vi: 'Sau đó mở', id: 'Lalu buka' })) {
+      assert.ok(lines[lang].endsWith(`${instruction} ${railTitle[screen]}.`));
+    }
+  }
+  assert.match(targets[7][0], /radio Not yet/);
+  assert.match(cues[11].en, /Click .*Add Linh/);
+  assert.match(cues[12].vi, /chưa tạo tài khoản đăng nhập/);
   assert.match(targets[8][0], /switch Prepare/);
   assert.match(targets[8][1], /pbnh-row-t/);
   assert.equal(targets[10].length, 2);
@@ -753,6 +894,10 @@ async function settling() {
     assert.equal(ms, before, 'unchanged hover and click need no further quiet periods');
     await office.settle(target, { afterMove: true });
     assert.ok(ms >= before + 250, 'allow for a hover animation that starts on the next frame');
+    before = ms;
+    const also = { waitFor: async () => {}, boundingBox: async () => ({ y: ms < before + 180 ? 40 : 80 }) };
+    await office.settle(target, { also: [also] });
+    assert.ok(ms >= before + 430, 'wait for the second control to finish moving too');
     before = ms;
     target.boundingBox = async () => ({ x: 30 });
     await office.settle(target);

@@ -227,6 +227,9 @@
           <t t-elif="pbme_days == 0">Your next pay lands <b>today.</b></t>
           <span t-if="pbme_days is not None" class="visually-hidden" t-out="' · '"/>
           <t t-if="len(pbme_needs) &gt;= 2"><b><t t-out="len(pbme_needs)"/> things</b> need you.</t>
+          <a t-elif="pbme_needs and pbme_needs[0]['key'] == 'timesheet_missing'" t-att-href="pbme_needs[0]['url']">
+            <t t-call="pb_me_portal.pbme_need_sentence"><t t-set="it" t-value="pbme_needs[0]"/></t>
+          </a>
           <t t-elif="pbme_needs" t-call="pb_me_portal.pbme_need_sentence"><t t-set="it" t-value="pbme_needs[0]"/></t>
           <t t-elif="pbme_days is not None">Nothing needs you right now.</t>
           <t t-else="">Your payslips, time off and documents, all in one place.</t>

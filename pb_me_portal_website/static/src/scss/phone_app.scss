@@ -26,7 +26,8 @@ body.pbme-install-open, body.pbme-install-open #wrapwrap { overflow: hidden; }
         &:focus-visible { outline: 3px solid var(--pbim-ink); outline-offset: -3px; }
     }
     .pbme-guide-heading { display: flex; gap: 12px; align-items: center; margin-bottom: 10px; }
-    img { border-radius: 11px; flex: none; }
+    img { border-radius: 11px; flex: none; width: 42px; height: 42px; object-fit: contain; }
+    .pbme-guide-heading h2 { min-width: 0; }
     h2 { color: inherit; font-size: 19px; font-weight: 800; letter-spacing: -.01em; margin: 0; }
     p { color: #5B6678; margin: 0 0 12px; }
     .pbme-fine { font-size: 12.5px; }

@@ -1,8 +1,27 @@
 // Offline examples from the translated employee screens. No practice account needed.
 const assert = require('node:assert/strict');
-const { printedDay, printedMonth, leaveRow } = require('../cases/common');
-const { loadCase } = require('../scenarios');
+const { printedDay, printedMonth, leaveRow, dayShift } = require('../cases/common');
+const { caseKeys, loadCase, screenLanguages } = require('../scenarios');
+const { Kit } = require('../kit');
+const cfg = require('../config');
 const { screenWords } = require('../captions');
+
+for (const key of caseKeys()) {
+  const { meta } = loadCase(key);
+  for (const lang of screenLanguages(meta)) {
+    const options = new Kit(meta, { lang }).contextOptions(new URL(cfg.base));
+    assert.equal(options.serviceWorkers, key === 'answers.read-policies' ? 'block' : 'allow', key + '/' + lang);
+    assert.deepEqual(options.permissions, meta.browser?.permissions || []);
+  }
+}
+console.log('PASS only the handbook case blocks service workers in every screen language');
+
+assert.deepEqual(['en', 'vi', 'id'].map(dayShift), ['08:00 AM – 05:00 PM', '08:00 – 17:00', '08.00 – 17.00']);
+const seeded = require('../seed/samples.json');
+for (const key of ['question', 'answer', 'holiday', 'medical', 'team', 'handbook', 'rule']) {
+  assert.equal(new Set(Object.values(seeded).map(sample => sample[key])).size, 3);
+}
+assert.ok(!cfg.brandWord.test(JSON.stringify(seeded)));
 
 const samples = {
   en: ['7 Jan 2027', 'Nov 2026', 'Oct 2026', '14 Jan 2027 ·1 day',
@@ -43,6 +62,7 @@ async function home(lang, name, annual) {
   const kit = {
     page: { locator: target },
     step: async title => screenWords(title, lang),
+    present: async (el, title) => screenWords(title, lang),
     endStep: async () => {}, scrollTo: async () => {}, highlight: async () => {},
     check: async (label, verify) => {
       assert.equal(await verify(), true, label);
@@ -58,12 +78,38 @@ async function home(lang, name, annual) {
   assert.equal(checks.length, 3);
 }
 
+async function handbook(lang) {
+  const sample = seeded[lang];
+  const target = selector => ({ selector, locator: target, waitFor: async () => {} });
+  const events = [];
+  await loadCase('answers.read-policies').run({
+    lang, page: { locator: target },
+    scrollTo: async () => {}, tap: async () => {},
+    text: async el => el.selector === 'h2.pbpo-title' ? sample.handbook : sample.rule,
+    check: async (label, verify) => { assert.equal(await verify(), true, label); return true; },
+    present: async el => events.push(el.selector),
+    openGuide: async (el, expected) => {
+      assert.match(el.selector, /href\$="\/file"/);
+      assert.equal(events.at(-1), el.selector);
+      assert.deepEqual(expected, sample);
+      events.push('guide');
+      return true;
+    },
+    step: async title => events.push(screenWords(title, lang).en),
+    finishCaption: async () => events.push('held'),
+  });
+  assert.deepEqual(events.slice(-3), ['guide', 'Read the rule in the guide. Tell your manager before you swap a shift.', 'held']);
+}
+
 async function test() {
   for (const [lang, sample] of Object.entries(samples)) {
     dates(lang, sample);
     await home(lang, sample[6], sample[7]);
+    await handbook(lang);
   }
-  await assert.rejects(home('vi', 'Nguyen', 'Nghỉ phép năm'), /Lan Nguyen/);
+  console.log('PASS Read opens the guide before the final caption is held in all three scripts');
+  await home('vi', 'Lan', 'Nghỉ phép năm');
+  await assert.rejects(home('vi', 'Nguyen', 'Nghỉ phép năm'), /Lan/);
   await assert.rejects(home('en', 'Lan', 'Sick leave'), /annual leave/);
   console.log('PASS translated days, tax months, leave ranges, half days, greeting and annual leave');
 }

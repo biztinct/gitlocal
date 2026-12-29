@@ -417,8 +417,12 @@ class PbLeaveCalendarMine(models.AbstractModel):
                 d += timedelta(days=1)
             weeks.append(week)
         out['weeks'] = weeks
-        out['weekdays'] = [format_date(self.env, grid_start + timedelta(days=i), date_format='EEE')
-                           for i in range(7)]
+        vietnamese = (self.env.lang or '').startswith('vi')
+        out['weekdays'] = (
+            ['T2', 'T3', 'T4', 'T5', 'T6', 'T7', 'CN'] if vietnamese
+            else [format_date(self.env, grid_start + timedelta(days=i), date_format='EEE')
+                  for i in range(7)])
+        out['short_weekdays'] = [wd if vietnamese else wd[:1] for wd in out['weekdays']]
 
         # ---- the phone list: day by day, only days with somebody away
         days = []

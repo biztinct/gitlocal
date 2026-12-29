@@ -19,9 +19,7 @@ msgstr ""
 msgid ""
 "A draft run will be created and computed — fully reversible. Only the selected "
 "division is affected."
-msgstr ""
-"Một lần chạy nháp sẽ được tạo và tính toán - hoàn toàn có thể đảo ngược. Chỉ bộ phận "
-"đã chọn bị ảnh hưởng."
+msgstr "Hệ thống sẽ tạo và tính thử một đợt lương nháp cho riêng bộ phận đã chọn. Bạn có thể hoàn tác toàn bộ."
 
 #. module: pb_payrun_wizard
 #. odoo-javascript
@@ -126,7 +124,7 @@ msgstr "Payobook Run Payroll Wizard điều phối"
 #. odoo-javascript
 #: code:addons/pb_payrun_wizard/static/src/xml/payrun_wizard.xml:0
 msgid "Payobook · Pay run"
-msgstr "Payobook · Chạy lương"
+msgstr "Payobook · Đợt lương"
 
 #. module: pb_payrun_wizard
 #. odoo-javascript
@@ -165,9 +163,7 @@ msgstr "Phạm vi"
 msgid ""
 "The submit failed on the server — the run was left unchanged. Ask an administrator to "
 "check the log."
-msgstr ""
-"Việc gửi không thành công trên máy chủ - quá trình chạy không thay đổi. Yêu cầu quản "
-"trị viên kiểm tra nhật ký."
+msgstr "Máy chủ không gửi được yêu cầu. Đợt lương vẫn giữ nguyên. Hãy nhờ quản trị viên kiểm tra nhật ký."
 
 #. module: pb_payrun_wizard
 #. odoo-javascript
@@ -179,7 +175,7 @@ msgstr "Những mục này cần được xem xét trước khi phê duyệt:"
 #. odoo-python
 #: code:addons/pb_payrun_wizard/models/pb_payrun_wizard.py:0
 msgid "This pay run is already in the approval chain."
-msgstr "kỳ lương này đã có trong chuỗi phê duyệt."
+msgstr "Đợt lương này đã có trong quy trình phê duyệt."
 
 #. module: pb_payrun_wizard
 #. odoo-python
@@ -205,9 +201,7 @@ msgstr "của"
 msgid ""
 "payslip(s) for this period already existed and were\n"
 "                            added to this run as they are, rather than computed again."
-msgstr ""
-"(các) phiếu lương cho kỳ này đã tồn tại và đã được\n"
-"                            được thêm vào lần chạy này như hiện tại, thay vì tính toán lại."
+msgstr "phiếu lương của kỳ này đã có sẵn và được thêm nguyên trạng vào đợt lương này, không tính lại."
 
 #. module: pb_payrun_wizard
 #. odoo-javascript
@@ -273,9 +267,7 @@ msgstr "Không có tập tin nào được nhận."
 msgid ""
 "The pay data file could not be loaded — the run was left unchanged. Ask an "
 "administrator to check the log."
-msgstr ""
-"Không thể tải tệp dữ liệu thanh toán - lượt chạy không thay đổi. Yêu cầu quản trị viên"
-" kiểm tra nhật ký."
+msgstr "Không thể tải tệp dữ liệu lương. Đợt lương vẫn giữ nguyên. Hãy nhờ quản trị viên kiểm tra nhật ký."
 
 #. module: pb_payrun_wizard
 #. odoo-python
@@ -305,7 +297,7 @@ msgstr "Hàng %s"
 #. odoo-python
 #: code:addons/pb_payrun_wizard/models/pb_payrun_wizard.py:636
 msgid "Payroll run"
-msgstr "Tính lương"
+msgstr "Đợt lương"
 
 #. module: pb_payrun_wizard
 #. odoo-javascript
@@ -403,7 +395,7 @@ msgstr ""
 #. odoo-javascript
 #: code:addons/pb_payrun_wizard/static/src/xml/payrun_wizard.xml:1
 msgid "The missing components will use their fallback values for this run."
-msgstr "Các thành phần bị thiếu sẽ sử dụng giá trị dự phòng của chúng cho lần chạy này."
+msgstr "Trong đợt lương này, các khoản còn thiếu sẽ dùng giá trị dự phòng."
 
 #. module: pb_payrun_wizard
 #. odoo-javascript
@@ -421,9 +413,7 @@ msgstr ""
 msgid ""
 "payslip(s) for this period already existed and were added to this run as they are, "
 "rather than computed again."
-msgstr ""
-"(các) phiếu lương cho kỳ này đã tồn tại và được thêm vào lần chạy này như hiện tại, "
-"thay vì được tính toán lại."
+msgstr "phiếu lương của kỳ này đã có sẵn và được thêm nguyên trạng vào đợt lương này, không tính lại."
 
 #. module: pb_payrun_wizard
 #. odoo-javascript
@@ -447,7 +437,7 @@ msgstr "dòng và tạo ra"
 #. odoo-javascript
 #: code:addons/pb_payrun_wizard/static/src/xml/payrun_wizard.xml:1
 msgid "payslip(s) in this run."
-msgstr "phiếu lương trong kỳ lương này."
+msgstr "phiếu lương trong đợt lương này."
 
 #. module: pb_payrun_wizard
 #. odoo-javascript
@@ -744,7 +734,7 @@ msgstr "Bổ sung: một đợt lương thêm, trả cho một vài người m�
 #. odoo-javascript
 #: code:addons/pb_payrun_wizard/static/src/xml/payrun_wizard.xml:0
 msgid "A top-up still makes a payslip for everyone this scheme covers. Remove anyone it is not for on the pay run before sending it."
-msgstr "Đợt bổ sung vẫn tạo phiếu lương cho mọi người thuộc phương án lương này. Hãy xóa những người không thuộc đợt này trên kỳ lương trước khi gửi."
+msgstr "Đợt bổ sung vẫn tạo phiếu lương cho mọi người thuộc chế độ lương này. Trước khi gửi, hãy loại những người không được nhận khoản bổ sung khỏi đợt lương."
 
 #. module: pb_payrun_wizard
 #. odoo-python
@@ -762,7 +752,7 @@ msgstr "Đợt bổ sung của tháng này đã tồn tại."
 #. odoo-python
 #: code:addons/pb_payrun_wizard/models/pb_payrun_wizard.py:0
 msgid "Would you like to clear it and run this top-up again? The month’s regular run, and anything belonging to another payroll scheme, are not touched."
-msgstr "Bạn có muốn xóa đợt này và chạy lại đợt bổ sung không? Kỳ lương thường kỳ của tháng và mọi thứ thuộc phương án lương khác đều không bị ảnh hưởng."
+msgstr "Bạn có muốn xóa đợt này và tính lại khoản bổ sung không? Đợt lương thường kỳ của tháng và dữ liệu của các chế độ lương khác sẽ được giữ nguyên."
 
 #. module: pb_payrun_wizard
 #. odoo-javascript
@@ -841,7 +831,7 @@ msgstr "Tháng tính thuế cuối"
 #. odoo-javascript
 #: code:addons/pb_payrun_wizard/static/src/js/payroll_review.js:0
 msgid "Edited for this run"
-msgstr "Đã sửa cho kỳ này"
+msgstr "Đã sửa cho đợt lương này"
 
 #. module: pb_payrun_wizard
 #. odoo-javascript
@@ -901,7 +891,7 @@ msgstr "Xem danh sách"
 #. odoo-javascript
 #: code:addons/pb_payrun_wizard/static/src/xml/payroll_review.xml:0
 msgid "Value for this run"
-msgstr "Giá trị cho kỳ này"
+msgstr "Giá trị cho đợt lương này"
 
 #. module: pb_payrun_wizard
 #. odoo-javascript
@@ -1077,25 +1067,25 @@ msgstr "%(names)s và %(more)s người khác"
 #. odoo-python
 #: code:addons/pb_payrun_wizard/models/pb_payrun_wizard.py:0
 msgid "%s are not in this file. Their payslips are worked out without it, from their contracts and records — the same as a regular run does for anybody the file leaves out."
-msgstr "%s không có trong tệp này. Phiếu lương của họ được tính không dùng tệp, từ hợp đồng và hồ sơ của họ — giống như kỳ lương thông thường làm với bất kỳ ai không có trong tệp."
+msgstr "%s không có trong tệp này. Như trong đợt lương thường kỳ, hệ thống sẽ tính lương cho những người vắng tên trong tệp dựa trên hợp đồng và hồ sơ của họ."
 
 #. module: pb_payrun_wizard
 #. odoo-python
 #: code:addons/pb_payrun_wizard/models/pb_payrun_wizard.py:0
 msgid "%s is not in this file. Their payslip is worked out without it, from their contract and records — the same as a regular run does for anybody the file leaves out."
-msgstr "%s không có trong tệp này. Phiếu lương được tính không dùng tệp, từ hợp đồng và hồ sơ của người này — giống như kỳ lương thông thường làm với bất kỳ ai không có trong tệp."
+msgstr "%s không có trong tệp này. Như trong đợt lương thường kỳ, hệ thống sẽ tính lương cho người này dựa trên hợp đồng và hồ sơ của họ."
 
 #. module: pb_payrun_wizard
 #. odoo-python
 #: code:addons/pb_payrun_wizard/models/pb_payrun_wizard.py:0
 msgid "%s payslips in this extra run also take the mid-month advance off. Check it has not been taken already."
-msgstr "%s phiếu lương trong kỳ lương bổ sung này cũng trừ khoản tạm ứng giữa tháng. Hãy kiểm tra khoản này chưa bị trừ trước đó."
+msgstr "%s phiếu lương trong đợt lương thêm này cũng trừ khoản tạm ứng giữa tháng. Hãy kiểm tra khoản này chưa bị trừ trước đó."
 
 #. module: pb_payrun_wizard
 #. odoo-python
 #: code:addons/pb_payrun_wizard/models/pb_payrun_wizard.py:0
 msgid "1 payslip in this extra run also takes the mid-month advance off. Check it has not been taken already."
-msgstr "1 phiếu lương trong kỳ lương bổ sung này cũng trừ khoản tạm ứng giữa tháng. Hãy kiểm tra khoản này chưa bị trừ trước đó."
+msgstr "1 phiếu lương trong đợt lương thêm này cũng trừ khoản tạm ứng giữa tháng. Hãy kiểm tra khoản này chưa bị trừ trước đó."
 
 #. module: pb_payrun_wizard
 #. odoo-python
@@ -1107,19 +1097,19 @@ msgstr "Không ai bạn đã chọn có trong tệp."
 #. odoo-python
 #: code:addons/pb_payrun_wizard/models/pb_payrun_wizard.py:0
 msgid "This extra run does not say who it is for, so the pay data file cannot be loaded into it. Start the extra run again and pick the people."
-msgstr "Kỳ lương bổ sung này không ghi rõ dành cho ai, nên không thể tải tệp dữ liệu lương vào. Hãy bắt đầu lại kỳ lương bổ sung và chọn người."
+msgstr "Bạn chưa chọn người cho đợt lương thêm này nên không thể tải tệp dữ liệu lương. Hãy tạo lại đợt lương thêm và chọn người."
 
 #. module: pb_payrun_wizard
 #. odoo-python
 #: code:addons/pb_payrun_wizard/models/pb_payrun_wizard.py:0
 msgid "This extra run keeps the %s you picked."
-msgstr "Kỳ lương bổ sung này chỉ giữ %s người bạn đã chọn."
+msgstr "Đợt lương thêm này chỉ giữ %s người bạn đã chọn."
 
 #. module: pb_payrun_wizard
 #. odoo-python
 #: code:addons/pb_payrun_wizard/models/pb_payrun_wizard.py:0
 msgid "This extra run keeps the 1 you picked."
-msgstr "Kỳ lương bổ sung này chỉ giữ 1 người bạn đã chọn."
+msgstr "Đợt lương thêm này chỉ giữ 1 người bạn đã chọn."
 
 #. module: pb_payrun_wizard
 #. odoo-python
@@ -1142,12 +1132,12 @@ msgstr "Tệp này cũng trừ khoản tạm ứng giữa tháng; hãy kiểm tr
 #. module: pb_payrun_wizard
 #: model:ir.model.fields,field_description:pb_payrun_wizard.field_hr_payslip_run__pb_extra_employee_ids
 msgid "People picked for this extra run"
-msgstr "Những người được chọn cho kỳ lương bổ sung này"
+msgstr "Những người được chọn cho đợt lương thêm này"
 
 #. module: pb_payrun_wizard
 #: model:ir.model.fields,help:pb_payrun_wizard.field_hr_payslip_run__pb_extra_employee_ids
 msgid "The people this extra run is for. A pay data file loaded into the run keeps only their rows."
-msgstr "Những người mà kỳ lương bổ sung này dành cho. Tệp dữ liệu lương tải vào kỳ lương chỉ giữ các dòng của họ."
+msgstr "Đợt lương thêm này dành cho những người đã chọn. Khi bạn tải tệp dữ liệu lương lên, hệ thống chỉ giữ lại các dòng của họ."
 
 #. module: pb_payrun_wizard
 #. odoo-python
@@ -1183,31 +1173,31 @@ msgstr "một phiếu lương khác của tháng này"
 #. odoo-python
 #: code:addons/pb_payrun_wizard/models/pb_payrun_wizard.py:0
 msgid "%(names)s and %(more)s other runs"
-msgstr "%(names)s và %(more)s kỳ lương khác"
+msgstr "%(names)s và %(more)s đợt lương khác"
 
 #. module: pb_payrun_wizard
 #. odoo-python
 #: code:addons/pb_payrun_wizard/models/pb_payrun_wizard.py:0
 msgid "The mid-month advance was already taken in %s for the person picked. This extra run will not take it again."
-msgstr "Khoản tạm ứng giữa tháng của người được chọn đã được trừ trong %s. Kỳ lương bổ sung này sẽ không trừ lại."
+msgstr "Khoản tạm ứng giữa tháng của người được chọn đã được trừ trong %s. Đợt lương thêm này sẽ không trừ lại."
 
 #. module: pb_payrun_wizard
 #. odoo-python
 #: code:addons/pb_payrun_wizard/models/pb_payrun_wizard.py:0
 msgid "The mid-month advance was already taken in %(runs)s for %(count)s of the people picked. This extra run will not take it again."
-msgstr "Khoản tạm ứng giữa tháng của %(count)s người được chọn đã được trừ trong %(runs)s. Kỳ lương bổ sung này sẽ không trừ lại."
+msgstr "Khoản tạm ứng giữa tháng của %(count)s người được chọn đã được trừ trong %(runs)s. Đợt lương thêm này sẽ không trừ lại."
 
 #. module: pb_payrun_wizard
 #. odoo-python
 #: code:addons/pb_payrun_wizard/models/pb_payrun_wizard.py:0
 msgid "1 payslip in this extra run takes the mid-month advance. The month's regular payslip is not worked out yet, so it could not be told whether it takes it too."
-msgstr "1 phiếu lương trong kỳ lương bổ sung này trừ khoản tạm ứng giữa tháng. Phiếu lương thường kỳ của tháng chưa được tính, nên chưa biết phiếu đó có trừ khoản này nữa không."
+msgstr "1 phiếu lương trong đợt lương thêm này trừ khoản tạm ứng giữa tháng. Phiếu lương thường kỳ của tháng chưa được tính, nên chưa biết phiếu đó có trừ khoản này nữa không."
 
 #. module: pb_payrun_wizard
 #. odoo-python
 #: code:addons/pb_payrun_wizard/models/pb_payrun_wizard.py:0
 msgid "%s payslips in this extra run take the mid-month advance. The month's regular payslips are not all worked out yet, so it could not be told whether they take it too."
-msgstr "%s phiếu lương trong kỳ lương bổ sung này trừ khoản tạm ứng giữa tháng. Các phiếu lương thường kỳ của tháng chưa được tính hết, nên chưa biết các phiếu đó có trừ khoản này nữa không."
+msgstr "%s phiếu lương trong đợt lương thêm này trừ khoản tạm ứng giữa tháng. Các phiếu lương thường kỳ của tháng chưa được tính hết, nên chưa biết các phiếu đó có trừ khoản này nữa không."
 
 #. module: pb_payrun_wizard
 #. odoo-javascript
@@ -1289,7 +1279,7 @@ msgid ""
 "No pay scheme covers these people, so this run will leave them out. Give a "
 "person a pay scheme of their own from their record, or set the team's usual "
 "pay scheme in Mapping."
-msgstr "Không có chương trình lương nào áp dụng cho những người này, nên kỳ lương này sẽ để họ ra ngoài. Hãy gán chương trình lương riêng từ hồ sơ của từng người, hoặc đặt chương trình lương thường dùng của nhóm trong Ánh xạ."
+msgstr "Những người này chưa có chế độ lương nên sẽ không có trong đợt lương này. Hãy chọn chế độ lương riêng trong hồ sơ của từng người hoặc đặt chế độ lương mặc định của nhóm trong phần Ánh xạ."
 
 #. module: pb_payrun_wizard
 #. odoo-python
@@ -1361,7 +1351,7 @@ msgstr "MỘT CÁI NHÌN RÕ RÀNG VỀ MỌI GIÁ TRỊ"
 #. odoo-javascript
 #: code:addons/pb_payrun_wizard/static/src/xml/payrun_wizard.xml:0
 msgid "A draft run will be created and computed — fully reversible. Only the people this scheme pays are affected."
-msgstr "Một lần chạy nháp sẽ được tạo và tính toán - hoàn toàn có thể đảo ngược. Chỉ những người mà chương trình này trả tiền mới bị ảnh hưởng."
+msgstr "Hệ thống sẽ tạo và tính thử một đợt lương nháp cho những người thuộc chế độ lương này. Bạn có thể hoàn tác toàn bộ."
 
 #. module: pb_payrun_wizard
 #. odoo-javascript
@@ -1475,7 +1465,7 @@ msgstr "Nhóm thành phần"
 #. odoo-javascript
 #: code:addons/pb_payrun_wizard/static/src/xml/payroll_review.xml:0
 msgid "Confirm review & return to Pay Run"
-msgstr "Xác nhận đánh giá và quay lại Chạy tính lương"
+msgstr "Xác nhận đã kiểm tra và quay lại đợt lương"
 
 #. module: pb_payrun_wizard
 #. odoo-javascript
@@ -1693,7 +1683,7 @@ msgstr "Chưa có phương án trả lương nào áp dụng cho người này."
 #. odoo-javascript
 #: code:addons/pb_payrun_wizard/static/src/xml/payrun_wizard.xml:0
 msgid "Nobody is created from a pay data file. Add them first\n                            and their pay will come through on the next run."
-msgstr "Không ai được tạo từ tệp dữ liệu trả tiền. Hãy thêm họ trước và tiền lương của họ sẽ được chuyển vào lần chạy tiếp theo."
+msgstr "Tệp dữ liệu lương không tạo hồ sơ nhân viên mới. Hãy thêm nhân viên trước để tính lương cho họ trong đợt lương tiếp theo."
 
 #. module: pb_payrun_wizard
 #. odoo-python
@@ -1705,7 +1695,7 @@ msgstr "Chưa được tuyển dụng trong giai đoạn này - hợp đồng b�
 #. odoo-javascript
 #: code:addons/pb_payrun_wizard/static/src/xml/payrun_wizard.xml:0
 msgid "Nothing here was saved. These are the numbers this run will produce."
-msgstr "Không có gì ở đây được cứu. Đây là những con số mà lần chạy này sẽ tạo ra."
+msgstr "Chưa có dữ liệu nào được lưu. Đây là kết quả dự tính của đợt lương này."
 
 #. module: pb_payrun_wizard
 #. odoo-javascript
@@ -1717,7 +1707,7 @@ msgstr "Một đánh giá cho giai đoạn này"
 #. odoo-python
 #: code:addons/pb_payrun_wizard/models/application_payroll_wizard.py:0
 msgid "Only a draft payroll run can be computed."
-msgstr "Chỉ có thể tính toán một kỳ lương dự thảo."
+msgstr "Chỉ có thể tính lương khi đợt lương còn ở trạng thái nháp."
 
 #. module: pb_payrun_wizard
 #. odoo-javascript
@@ -1801,7 +1791,7 @@ msgstr "Thiết lập thời gian cần chú ý"
 #. odoo-javascript
 #: code:addons/pb_payrun_wizard/static/src/js/payrun_wizard.js:0
 msgid "Pick the payroll scheme this run is for. The people it covers appear as soon as you do."
-msgstr "Chọn chương trình trả lương cho lần chạy này. Những người mà nó bao gồm sẽ xuất hiện ngay khi bạn xuất hiện."
+msgstr "Chọn chế độ lương cho đợt lương này. Danh sách những người thuộc chế độ đó sẽ hiện ra ngay."
 
 #. module: pb_payrun_wizard
 #. odoo-javascript
@@ -1837,7 +1827,7 @@ msgstr "Tính lại công thức"
 #. odoo-python
 #: code:addons/pb_payrun_wizard/models/application_payroll_wizard.py:0
 msgid "Record your period review before running payroll from application data."
-msgstr "Ghi lại đánh giá giai đoạn của bạn trước khi kỳ lương từ dữ liệu ứng dụng."
+msgstr "Hãy lưu kết quả kiểm tra kỳ này trước khi tính lương từ dữ liệu trong ứng dụng."
 
 #. module: pb_payrun_wizard
 #. odoo-python
@@ -1849,7 +1839,7 @@ msgstr "Hồ sơ được cập nhật."
 #. odoo-python
 #: code:addons/pb_payrun_wizard/models/pb_payrun_wizard.py:0
 msgid "Regular payroll"
-msgstr "Kỳ lương thường"
+msgstr "Đợt lương thường kỳ"
 
 #. module: pb_payrun_wizard
 #. odoo-javascript
@@ -1927,7 +1917,7 @@ msgstr "Xem lại phạm vi bao phủ dữ liệu của ứng dụng."
 #. odoo-python
 #: code:addons/pb_payrun_wizard/models/application_payroll_wizard.py:0
 msgid "Review the existing unassigned payslips for this period before starting an application-data run."
-msgstr "Xem lại các phiếu lương chưa được chỉ định hiện có trong khoảng thời gian này trước khi bắt đầu chạy dữ liệu ứng dụng."
+msgstr "Hãy kiểm tra các phiếu lương của kỳ này chưa thuộc đợt nào trước khi tạo đợt lương từ dữ liệu trong ứng dụng."
 
 #. module: pb_payrun_wizard
 #. odoo-javascript
@@ -1939,7 +1929,7 @@ msgstr "Xem lại đầu vào bảng lương của bạn"
 #. odoo-javascript
 #: code:addons/pb_payrun_wizard/static/src/xml/payrun_wizard.xml:0
 msgid "Run for just a few people…"
-msgstr "Chạy chỉ vì một vài người…"
+msgstr "Tạo đợt lương cho một số người…"
 
 #. module: pb_payrun_wizard
 #. odoo-javascript
@@ -2023,7 +2013,7 @@ msgstr "Xem giá trị của mọi nhân viên, sửa các ô được đánh d�
 #. odoo-javascript
 #: code:addons/pb_payrun_wizard/static/src/xml/payroll_review.xml:0
 msgid "Select a value to see where it comes from, correct it for this run, or open its source record."
-msgstr "Chọn một giá trị để xem nó đến từ đâu, sửa nó cho lần chạy này hoặc mở bản ghi nguồn của nó."
+msgstr "Chọn một giá trị để xem nguồn, sửa riêng cho đợt lương này hoặc mở hồ sơ gốc."
 
 #. module: pb_payrun_wizard
 #. odoo-javascript
@@ -2131,7 +2121,7 @@ msgstr "Không thể cập nhật hồ sơ: %s"
 #. odoo-python
 #: code:addons/pb_payrun_wizard/models/pb_payrun_wizard.py:0
 msgid "This company runs %(count)s payroll schemes, so this run needs to say which one it is for. Pick a scheme on the first step and the people it covers appear before anything is created."
-msgstr "Công ty này chạy các chương trình trả lương %(count)s, vì vậy lần chạy này cần phải cho biết nó dành cho chương trình nào. Chọn một lược đồ ở bước đầu tiên và những người trong đó sẽ xuất hiện trước khi mọi thứ được tạo."
+msgstr "Công ty có %(count)s chế độ lương. Hãy chọn chế độ áp dụng cho đợt lương này ở bước đầu tiên. Bạn sẽ thấy danh sách nhân viên trước khi tạo đợt lương."
 
 #. module: pb_payrun_wizard
 #. odoo-javascript
@@ -2155,19 +2145,19 @@ msgstr "Bảng lương tháng này đã tồn tại."
 #. odoo-python
 #: code:addons/pb_payrun_wizard/models/pb_payrun_wizard.py:0
 msgid "This pay run has already been sent in for approval."
-msgstr "kỳ lương này đã được gửi để phê duyệt."
+msgstr "Đợt lương này đã được gửi duyệt."
 
 #. module: pb_payrun_wizard
 #. odoo-python
 #: code:addons/pb_payrun_wizard/models/pb_payrun_wizard.py:0
 msgid "This pay run is on “%(run)s”, but the pay data file was read as “%(file)s”. The two schemes name their columns differently, so nothing in the file would be understood. Start the run again and choose the scheme you mean."
-msgstr "kỳ lương này diễn ra trên “%(run)s”, nhưng tệp dữ liệu trả lương được đọc là “%(file)s”. Hai sơ đồ này đặt tên cho các cột của chúng một cách khác nhau, do đó không có gì trong tệp được hiểu. Bắt đầu chạy lại và chọn sơ đồ bạn muốn."
+msgstr "Đợt lương này dùng chế độ “%(run)s”, nhưng tệp dữ liệu lương được đọc theo chế độ “%(file)s”. Hai chế độ dùng tên cột khác nhau nên hệ thống không thể đọc dữ liệu. Hãy tạo lại đợt lương và chọn đúng chế độ."
 
 #. module: pb_payrun_wizard
 #. odoo-javascript
 #: code:addons/pb_payrun_wizard/static/src/xml/payroll_review.xml:0
 msgid "This payroll run only"
-msgstr "Bảng lương này chỉ chạy"
+msgstr "Chỉ đợt lương này"
 
 #. module: pb_payrun_wizard
 #. odoo-python
@@ -2179,13 +2169,13 @@ msgstr "Chương trình trả lương này không được liên kết với m�
 #. odoo-javascript
 #: code:addons/pb_payrun_wizard/static/src/xml/payroll_review.xml:0
 msgid "This run + saved record"
-msgstr "Lần chạy này + bản ghi đã lưu"
+msgstr "Đợt lương này và hồ sơ đã lưu"
 
 #. module: pb_payrun_wizard
 #. odoo-python
 #: code:addons/pb_payrun_wizard/models/application_payroll_wizard.py:0
 msgid "This run uses certified application records. Start a separate spreadsheet run to import a file."
-msgstr "Lần chạy này sử dụng hồ sơ ứng dụng được chứng nhận. Bắt đầu chạy bảng tính riêng để nhập tệp."
+msgstr "Đợt lương này dùng hồ sơ đã xác nhận trong ứng dụng. Để nhập tệp, hãy tạo một đợt lương riêng dùng bảng tính."
 
 #. module: pb_payrun_wizard
 #. odoo-python
@@ -2263,7 +2253,7 @@ msgstr "Tại sao bạn lại thay đổi nó?"
 #. odoo-python
 #: code:addons/pb_payrun_wizard/models/pb_payrun_wizard.py:0
 msgid "Wired to '%(field)s' but no feed is named, so nothing can fetch it and it falls back to its default value every run. Set the feed on this mapping."
-msgstr "Được kết nối với '%(field)s' nhưng không có nguồn cấp dữ liệu nào được đặt tên, vì vậy không có gì có thể tìm nạp nó và nó trở về giá trị mặc định sau mỗi lần chạy. Đặt nguồn cấp dữ liệu trên bản đồ này."
+msgstr "Đã liên kết với '%(field)s' nhưng chưa chọn nguồn dữ liệu. Vì vậy, mỗi đợt lương đều dùng giá trị mặc định. Hãy chọn nguồn dữ liệu cho liên kết này."
 
 #. module: pb_payrun_wizard
 #. odoo-javascript
@@ -2467,13 +2457,13 @@ msgstr "phù hợp. Theo mặc định, người đã nghỉ việc sẽ không 
 #. odoo-javascript
 #: code:addons/pb_payrun_wizard/static/src/xml/payrun_wizard.xml:0
 msgid "on the pay run if you\n                            want them worked out again, or delete the drafts first and generate a fresh set."
-msgstr "trong kỳ lương nếu bạn muốn chúng được xử lý lại hoặc xóa bản nháp trước và tạo một bộ mới."
+msgstr "trong đợt lương nếu bạn muốn tính lại các phiếu này, hoặc xóa các phiếu nháp trước rồi tạo bộ phiếu mới."
 
 #. module: pb_payrun_wizard
 #. odoo-javascript
 #: code:addons/pb_payrun_wizard/static/src/xml/payrun_wizard.xml:0
 msgid "payslip(s) for this period already existed and were\n                            added to this run"
-msgstr "(các) phiếu lương cho kỳ này đã tồn tại và đã được thêm vào lần chạy này"
+msgstr "phiếu lương của kỳ này đã có sẵn và được thêm vào đợt lương này"
 
 #. module: pb_payrun_wizard
 #. odoo-javascript

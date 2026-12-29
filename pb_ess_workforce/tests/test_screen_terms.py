@@ -56,3 +56,44 @@ class TestScreenTerms(TestCase):
         env['res.lang'].search_count.assert_called_once_with(
             [('code', '=', 'id_ID'), ('active', '=', True)])
         env.ref.assert_not_called()
+
+
+class TestEmployeeWording(TestCase):
+    def test_indonesian_weekend_rules_and_clock_help(self):
+        po = polib.pofile(str(ROOT / 'i18n/id_ID.po'))
+        for source, expected in (
+            ('Vietnam — Weekend Overtime', 'Vietnam — Lembur akhir pekan'),
+            ('Default — Weekend Overtime', 'Standar — Lembur akhir pekan'),
+            ('Ask HR to link your account to your employee record.',
+             'Minta HR menghubungkan akun Anda dengan data karyawan Anda.'),
+            ('That is more than 16 hours. Check AM and PM.',
+             'Durasi melebihi 16 jam. Periksa jam masuk dan jam keluar.'),
+        ):
+            self.assertEqual(po.find(source).msgstr, expected)
+
+    def test_only_unedited_translations_are_updated_once(self):
+        migration = run_path(str(ROOT / 'migrations' / '19.0.1.9.5' / 'post-migrate.py'))
+        env = MagicMock()
+        env['res.lang'].search.return_value.mapped.return_value = ['id_ID']
+        po = polib.pofile(str(ROOT / 'i18n/id_ID.po'))
+        records, stored = {}, {}
+        for lang, model, field, xmlid, source, old, new in migration['TERMS']:
+            self.assertEqual(po.find(source).msgstr, new)
+            view = records.setdefault(xmlid, MagicMock())
+            view._name = model
+            words = stored.setdefault(xmlid, {})
+            words[source] = {lang: old if source != 'Rate' else 'Custom'}
+            view._fields[field].get_translation_dictionary.return_value = words
+
+            def update(name, values, terms=words):
+                for key, value in values['id_ID'].items():
+                    terms[key]['id_ID'] = value
+
+            view.update_field_translations.side_effect = update
+        env.ref.side_effect = lambda xmlid, **kw: records[xmlid]
+        migration['_apply'](env)
+        migration['_apply'](env)
+        for lang, _, _, xmlid, source, _, new in migration['TERMS']:
+            self.assertEqual(stored[xmlid][source][lang], 'Custom' if source == 'Rate' else new)
+        self.assertEqual(sum(r.update_field_translations.call_count for r in records.values()),
+                         len(migration['TERMS']) - 1)

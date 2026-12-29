@@ -35,6 +35,16 @@ class TestS4Fix1Portal(EssWorkforceCase):
         self.assertEqual(corr.new_check_out - corr.new_check_in, timedelta(hours=8))
         ess = self.env['pb.ess.workforce']
         self.assertEqual(ess._fix_times(corr, ess._tzinfo(self.emp_a)), '10:00 PM – 06:00 AM +1')
+        for lang, status, times in [('vi_VN', 'Đang chờ duyệt', '22:00 – 06:00 +1'),
+                                    ('id_ID', 'Menunggu persetujuan', '22.00 – 06.00 +1')]:
+            if not self.env['res.lang']._lang_get(lang):
+                self.env['res.lang']._activate_lang(lang)
+            monday = day - timedelta(days=day.weekday())
+            week = self._as(self.user_a).with_context(lang=lang).get_my_week(monday.isoformat())
+            self.assertTrue(week['clock_24'])
+            row, = [d for d in week['days'] if d['date'] == day.isoformat()]
+            self.assertEqual(row['fix']['times'], times)
+            self.assertEqual(row['fix']['state_label'], status)
         # a day shift has no "+1"
         day2 = self._day(3)
         res2 = self._as(self.user_a).request_fix(day2.isoformat(), 'Day shift', '08:00', '17:00')

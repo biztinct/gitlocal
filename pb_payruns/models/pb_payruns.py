@@ -863,9 +863,12 @@ class PbPayruns(models.AbstractModel):
         value = float(amount or 0.0)
         sign = '−' if value < 0 else ''
         value = abs(value)
+        lang = self.env['res.lang']._get_data(code=self.env.lang or 'en_US')
+        point = lang.decimal_point or '.'
 
         def trim(text):
-            return text.rstrip('0').rstrip('.') if '.' in text else text
+            text = text.rstrip('0').rstrip('.') if '.' in text else text
+            return text.replace('.', point)
 
         if short and value >= 1e9:
             return _("%(amount)s billion",
@@ -874,7 +877,9 @@ class PbPayruns(models.AbstractModel):
             return _("%(amount)s million",
                      amount='%s%s%s' % (sign, symbol, trim('%.1f' % (value / 1e6))))
         decimals = max(int(currency.decimal_places or 0), 0)
-        return '%s%s%s' % (sign, symbol, '{:,.{d}f}'.format(value, d=decimals))
+        text = '{:,.{d}f}'.format(value, d=decimals)
+        marks = str.maketrans({',': lang.thousands_sep or '', '.': point})
+        return '%s%s%s' % (sign, symbol, text.translate(marks))
 
     @api.model
     def _screen_pct(self, value):
@@ -2558,9 +2563,11 @@ class PbPayruns(models.AbstractModel):
     def _money_words(self, amount, symbol):
         """A gap as a reader writes it: ₫1,200,000 (whole units)."""
         try:
-            return '%s%s' % (symbol or '', '{:,.0f}'.format(abs(amount or 0.0)))
+            text = '{:,.0f}'.format(abs(amount or 0.0))
         except (TypeError, ValueError):
             return '%s%s' % (symbol or '', amount)
+        lang = self.env['res.lang']._get_data(code=self.env.lang or 'en_US')
+        return (symbol or '') + text.replace(',', lang.thousands_sep or '')
 
     @api.model
     def _run_checks(self, run, state, next_action, run_company, readiness,

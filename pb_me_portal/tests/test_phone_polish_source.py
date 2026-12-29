@@ -99,6 +99,11 @@ class TestPhonePolishSource(BaseCase):
             self.assertEqual(portal.find("View payslip").msgstr, view)
             self.assertEqual(portal.find("Done").msgstr, done)
             if lang == "id_ID":
+                for entry in portal:
+                    self.assertNotIn("manajer", entry.msgstr.lower(), entry.msgid)
+                    self.assertNotIn("SDM", entry.msgstr, entry.msgid)
+                self.assertIn("atasan", portal.find("With your manager").msgstr)
+                self.assertIn("HR", portal.find("HR Review").msgstr)
                 for action, message in (("masuk", "You are clocked in. Have a good day."),
                                         ("pulang", "You are clocked out. Your hours are on your timesheet.")):
                     self.assertIn("sudah absen " + action, workforce.find(message).msgstr)
@@ -160,10 +165,15 @@ class TestPhonePolishSource(BaseCase):
                 self.assertEqual({c['state']: c['state_label'] for c in cards},
                                  {'done': done, 'cancel': cancelled})
 
-    def test_work_tables_have_a_named_scroll_region_and_a_hint(self):
+    def test_work_tables_only_offer_swiping_for_the_wide_overtime_table(self):
         tree = etree.parse(str(ROOT / "pb_ess_workforce/views/portal_templates.xml"))
         for name in ("timesheet", "overtime"):
             template, = tree.xpath(f"//template[@id='portal_my_work_{name}']")
             box, = template.xpath(".//div[@role='region' and @tabindex='0' and @aria-label][table]")
             self.assertIn("pbme-tablewrap", box.get("class").split())
-            self.assertEqual(box.getprevious().get("class"), "pbew-scroll-hint")
+            if name == "overtime":
+                self.assertEqual(box.getprevious().get("class"), "pbew-scroll-hint")
+            else:
+                self.assertFalse(template.xpath(".//p[@class='pbew-scroll-hint']"))
+                self.assertIn("pbew-timesheet", box.find("table").get("class").split())
+                self.assertTrue(box.xpath(".//b[@t-esc=\"d['short_date']\"]"))

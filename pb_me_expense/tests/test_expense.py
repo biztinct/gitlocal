@@ -160,7 +160,10 @@ class TestExpenseFacade(ExpenseFixtures, TransactionCase):
         self.assertEqual(steps[0].seat_ids.acting_user_id, self.manager, 'step one: their manager')
         self.assertEqual(steps[1].seat_ids.acting_user_id, self.finance, 'step two: the finance seat')
         status = self.facade().status(claim)
-        self.assertEqual(status['step']['title'], steps[0].title)
+        self.assertEqual(steps[0].title, 'Their manager')
+        self.assertEqual(status['step']['title'], 'Your manager')
+        self.assertEqual([row['title'] for row in self.facade().steps(claim)[1:3]],
+                         ['Your manager', 'Finance approver'])
         self.assertIn('E1 Manager Minh', status['step']['who'])
 
         self.decide(claim, self.manager)
@@ -221,7 +224,7 @@ class TestExpenseFacade(ExpenseFixtures, TransactionCase):
             self.assertEqual(exp.state, 'submitted', 'never approved by itself (ledger E1)')
         status = self.facade().status(claim)
         self.assertTrue(status['blocked'])
-        self.assertEqual(status['label'], 'Waiting approval')
+        self.assertEqual(status['label'], 'Waiting for approval')
         self.assertIn('Nobody is set up to approve this yet. HR can fix the route.',
                       status['blocked_text'])
         # HR fixes the employee record; the engine's repair moves it on
@@ -248,6 +251,10 @@ class TestExpenseFacade(ExpenseFixtures, TransactionCase):
         self.env.invalidate_all()
         self.assertEqual(claim.state, 'draft')
         self.assertEqual(request.state, 'cancelled')
+        home = self.env['pb.me.home'].with_user(self.share)
+        for bucket, expected in [('act', True), ('done', False)]:
+            rows = home.get_my_requests(self.share_emp, bucket)['rows']
+            self.assertEqual(any(r['key'] == 'expense_claim' and r['id'] == claim.id for r in rows), expected)
         for exp in claim.expense_ids:
             self.assertEqual(exp.state, 'draft')
         self.assertFalse(self.facade().withdraw(claim), 'already a draft')
@@ -362,7 +369,7 @@ class TestExpenseFacade(ExpenseFixtures, TransactionCase):
         claim = self.sent_claim()
         rows = Home.get_my_requests(self.share_emp)['rows']
         row = next(r for r in rows if r['key'] == 'expense_claim' and r['id'] == claim.id)
-        self.assertEqual((row['state_label'], row['tone']), ('Waiting approval', 'wait'))
+        self.assertEqual((row['state_label'], row['tone']), ('Waiting for approval', 'wait'))
         self.assertIn('1 receipt', row['title'])
         self.assertEqual(row['url'], '/my/expenses/%s' % claim.id)
         self.decide(claim, self.manager, 'reject', 'E1 no')

@@ -107,6 +107,14 @@ class PbNewHireWelcome(models.AbstractModel):
 
     # ===================================================== the contract letter
     @api.model
+    def _letter_language(self, code, languages):
+        names = {'vi_VN': _('Vietnamese'), 'id_ID': _('Indonesian'), 'en_US': _('English')}
+        if code in names:
+            return names[code]
+        name = next((item['name'] for item in languages if item['code'] == code), None)
+        return (name or code or '').split(' / ', 1)[0]
+
+    @api.model
     def _letter_info(self, code):
         """The employment contract letter a hire in this country gets: the
         country's own wording when one exists, else the general one, and the
@@ -133,7 +141,7 @@ class PbNewHireWelcome(models.AbstractModel):
             Contracts = self.env['pb.contracts'].sudo()
             langs = Contracts._pbdc_langs(tmpl)
             lang = Contracts._pbdc_pick_lang(tmpl, probe, None, langs)
-            language = next((l['name'] for l in langs if l['code'] == lang), lang or '')
+            language = self._letter_language(lang, langs)
             own = bool(country) and country in tmpl.pbds_country_ids
             out = {'available': True, 'name': tmpl.with_context(lang=self.env.lang).name or '',
                    'language': language, 'own': own}
@@ -482,7 +490,7 @@ class PbNewHireWelcome(models.AbstractModel):
             return first if ctx['login'] != 'none' else _(
                 "%(who)s, because %(first)s has no sign-in yet", who=self._fallback_lead(ctx), first=first)
         if rule == 'candidate':
-            return _("%s, by a link", first)
+            return _("%s, by a separate form link", first)
         if rule == 'buddy':
             buddy = ctx['buddy']
             return _("Buddy: %s", buddy.name) if buddy and buddy.user_id else _("The buddy, once chosen")
@@ -529,7 +537,7 @@ class PbNewHireWelcome(models.AbstractModel):
         if key:
             return title, _("Sends itself.")
         if step.step_kind == 'form':
-            return title, _("A short form, by a link.")
+            return title, _("A short form with its own link.")
         return title, ''
 
     @api.model

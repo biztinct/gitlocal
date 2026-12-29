@@ -406,6 +406,12 @@ class HrLeaveApproval(models.Model):
             key.append('end_am')
         return '_'.join(key)
 
+    def _approval_title(self, request):
+        """Read the current leave name in the approver's language, including in the dock."""
+        self.ensure_one()
+        return _("%(what)s · %(who)s", what=self.holiday_status_id.name or _('Time off'),
+                 who=self.employee_id.name or '')
+
     def _pb_day_part_label(self):
         """The part of the day in words ('' for whole days)."""
         self.ensure_one()

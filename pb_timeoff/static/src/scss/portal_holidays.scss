@@ -14,6 +14,8 @@
 
 .pbhp {
     overflow-wrap: anywhere;
+    .pbme-hero { gap: 0; }
+    .pbhp-col-h .pbme-badge { text-transform: none; }
     .pbhp-ic { display: inline-block; vertical-align: -3px; }
 
     .pbhp-years {

@@ -53,15 +53,16 @@ async function run(kit, { lang, t }) {
   });
   await kit.setDate(date, day);
 
-  await kit.step({
-    en: 'Enter the extra hours you need. Then choose the kind of overtime.',
-    vi: 'Nhập số giờ cần làm thêm. Sau đó chọn loại tăng ca.',
-    id: 'Isi jumlah jam tambahan. Lalu pilih jenis lembur.',
-  });
+  await kit.finishCaption();
   await hours.fill('2');
-  await kit.highlight(hours, 1500);
-  await kind.selectOption('weekday');
-  await kit.scrollTo(kind);
+  await kit.highlight(hours, 1200);
+  const weekday = (await kind.locator('option[value="weekday"]').textContent()).trim();
+  await kit.choose(kind, weekday, {
+    en: `Enter two extra hours. Choose {ui:${weekday}} for the type of overtime.`,
+    vi: `Nhập hai giờ làm thêm. Chọn loại tăng ca {ui:${weekday}}.`,
+    id: `Isi dua jam tambahan. Pilih {ui:${weekday}} sebagai jenis lembur.`,
+  });
+  if (await kind.inputValue() !== 'weekday') throw new Error('Expected weekday overtime');
 
   await kit.step({
     en: 'Write a short reason for the extra hours.',

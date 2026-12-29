@@ -29,7 +29,7 @@ const branded = (t) => /\bodoo\b|odoobot/i.test(t);
 const WORDS = {
   en_US: {tag: 'en', back: 'Sent back', again: 'Ask again', why: 'It was not refused',
           banner: 'Filled in from your request that was sent back', flash: 'Asked again. Your new request is waiting for approval.',
-          waiting: 'Waiting approval', of: 'Asked again after the request for', as: 'Asked again on',
+          waiting: 'Waiting for approval', of: 'Asked again after the request for', as: 'Asked again on',
           staffBack: 'Sent back', staffWhy: 'Sent back:'},
   vi_VN: {tag: 'vi', back: 'Đã bị trả lại', again: 'Gửi lại', why: 'Đơn không bị từ chối',
           banner: 'Đã điền sẵn từ đơn của bạn bị trả lại', flash: 'Đã gửi lại. Đơn mới của bạn đang chờ phê duyệt.',

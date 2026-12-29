@@ -27,7 +27,7 @@ async function run(kit, { lang }) {
   const holidays = page.locator('a[href$="/my/holidays"]:visible');
   const yearLink = page.locator(`.pbhp-years a[href$="/my/holidays?year=${year}"]`);
   const holidayRow = page.locator('.pbhp-row').filter({
-    has: page.locator('.pbhp-n').filter({ hasText: 'Sample company holiday' }),
+    has: page.locator('.pbhp-n').filter({ hasText: require('../seed/samples.json')[lang].holiday }),
   });
   const activeYear = page.locator('.pbhp-years a.is-on');
   const holidayDay = holidayRow.locator('.pbhp-d');

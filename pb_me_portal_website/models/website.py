@@ -25,6 +25,22 @@ def _scan_picture(url):
     return 'data:image/png;base64,' + base64.b64encode(buffer.getvalue()).decode('ascii')
 
 
+def fix_footer_label(env):
+    """Keep the link, its destination and any wording the site owner edited."""
+    if not env['res.lang'].search_count([('code', '=', 'vi_VN'), ('active', '=', True)]):
+        return
+    for view in env['ir.ui.view'].with_context(active_test=False).search([('key', '=', 'website.footer_custom')]):
+        english = view.with_context(lang='en_US').arch_db
+        current = view.with_context(lang='vi_VN').arch_db
+        if not english or not current or current == english:
+            continue
+        words = view._fields['arch_db'].get_translation_dictionary(english, {'vi_VN': current})
+        if words.get('Legal', {}).get('vi_VN') == 'Hợp pháp':
+            label = view.with_context(lang='vi_VN').env._('Legal')
+            if label and label not in ('Legal', 'Hợp pháp'):
+                view.update_field_translations('arch_db', {'vi_VN': {'Legal': label}})
+
+
 class Website(models.Model):
     _inherit = 'website'
 

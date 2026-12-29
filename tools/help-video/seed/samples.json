@@ -1,0 +1,35 @@
+{
+  "en": {
+    "question": "Where can I see my payslips?",
+    "details": "I would like to check my latest pay.",
+    "answer": "Tap the pay icon at the bottom of the screen.",
+    "handbook": "Staff handbook",
+    "rule": "Tell your manager before you swap a shift.",
+    "steps": ["Give both names and the dates of the shifts.", "Wait for your manager to agree.", "Check the new times in your schedule."],
+    "holiday": "Sample company holiday",
+    "medical": "Medical appointment",
+    "team": "Sales"
+  },
+  "vi": {
+    "question": "Tôi có thể xem phiếu lương ở đâu?",
+    "details": "Tôi muốn kiểm tra lương kỳ gần nhất.",
+    "answer": "Chạm vào biểu tượng lương ở cuối màn hình.",
+    "handbook": "Sổ tay nhân viên",
+    "rule": "Báo cho quản lý trước khi đổi ca.",
+    "steps": ["Ghi tên cả hai người và ngày làm của từng ca.", "Chờ quản lý đồng ý.", "Kiểm tra giờ làm mới trong lịch của bạn."],
+    "holiday": "Ngày nghỉ mẫu của công ty",
+    "medical": "Có hẹn khám bệnh",
+    "team": "Kinh doanh"
+  },
+  "id": {
+    "question": "Di mana saya bisa melihat slip gaji?",
+    "details": "Saya ingin memeriksa gaji terakhir saya.",
+    "answer": "Ketuk ikon gaji di bagian bawah layar.",
+    "handbook": "Panduan karyawan",
+    "rule": "Beri tahu atasan sebelum bertukar sif.",
+    "steps": ["Cantumkan nama kedua karyawan dan tanggal sif masing-masing.", "Tunggu persetujuan atasan.", "Periksa jam kerja baru di jadwal Anda."],
+    "holiday": "Contoh hari libur perusahaan",
+    "medical": "Janji periksa ke dokter",
+    "team": "Penjualan"
+  }
+}

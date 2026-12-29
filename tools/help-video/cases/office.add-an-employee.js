@@ -1,6 +1,7 @@
 const assert = require('node:assert/strict');
 const { people, isoDate } = require('./common');
 const { words } = require('../office');
+const { revealTarget } = require('../office-cue');
 
 const meta = {
   key: 'office.add-an-employee', group: 'Back office', set: 5, role: 'office', shape: 'wide',
@@ -59,41 +60,51 @@ async function run(kit, { t }) {
     words('Enter contract and pay', 'Nhập hợp đồng và lương', 'Isi kontrak dan gaji'));
   await kit.tap(next);
 
-  await say('Enter the agreed monthly wage. Here it is eighteen million dong.',
-    'Nhập lương tháng đã thỏa thuận. Ở đây là mười tám triệu đồng.',
-    'Masukkan gaji bulanan delapan belas juta dong.');
   const wage = page.locator('[data-coach="nh-step-pay"] .pbpb-box--head input');
-  await kit.fill(wage, '18000000');
-  await wage.blur();
-
   const permanent = page.getByRole('radio', { name: t('Permanent', 'Không xác định thời hạn', 'Tetap'), exact: true });
-  assert.equal(await permanent.getAttribute('aria-checked'), 'true');
-
   // stepList puts Welcome sixth. The rail exposes no step key, so confirm
   // the destination by its screen anchor after using the real rail button.
   const welcomeStep = page.locator('[data-coach="nh-rail"] button.pbgs-step').nth(5);
   const title = await office.labels(welcomeStep.locator('.pbgs-step-t b'),
     words('Welcome and first day', 'Chào đón và ngày đầu', 'Sambutan dan hari pertama'));
-  await say(`Open {ui:${title.en}}. Leave sign-in set to {ui:Not yet}.`,
-    `Mở {ui:${title.vi}}. Giữ lựa chọn {ui:Chưa}.`,
-    `Buka {ui:${title.id}}. Biarkan pilihan akun masuk tetap di {ui:Belum}.`,
-    words('Choose the welcome options', 'Chọn cách chào đón', 'Pilih pengaturan sambutan'));
-  await kit.tap(welcomeStep);
+  await wage.evaluate(revealTarget);
+  await office.settle(wage);
+  await kit.moveOfficePointer(wage, { beside: true });
+  await say(`Enter the agreed monthly wage. Here it is eighteen million dong. Then open {ui:${title.en}}.`,
+    `Nhập lương tháng đã thỏa thuận. Ở đây là mười tám triệu đồng. Sau đó mở {ui:${title.vi}}.`,
+    `Masukkan gaji bulanan yang disepakati. Di sini jumlahnya delapan belas juta dong. Lalu buka {ui:${title.id}}.`);
+  await kit.tap(welcomeStep, {
+    also: [wage], preoutline: true,
+    beforeMove: async () => {
+      await kit.typeValue(wage, '18000000');
+      await wage.blur();
+      assert.equal(await permanent.getAttribute('aria-checked'), 'true');
+    },
+  });
+
   const welcome = page.locator('[data-coach="nh-step-welcome"]');
   const later = welcome.getByRole('radio', { name: t('Not yet', 'Chưa', 'Belum'), exact: true });
   await office.settle(later);
   assert.equal(await later.getAttribute('aria-checked'), 'true', 'Expected sign-in to be deferred');
 
-  await say('To print the letter later, turn off {ui:Prepare the contract letter}.',
-    'Để in thư sau, tắt {ui:Chuẩn bị thư hợp đồng}.',
-    'Untuk mencetak surat nanti, matikan {ui:Siapkan surat kontrak}.');
+  await say('Leave sign-in set to {ui:Not yet}.',
+    'Giữ lựa chọn {ui:Chưa} cho tài khoản đăng nhập.',
+    'Biarkan pilihan akun masuk tetap di {ui:Belum}.',
+    words('Choose the welcome options', 'Chọn cách chào đón', 'Pilih pengaturan sambutan'));
+  await kit.highlight(later, { preoutline: true });
+
+  await say('Turn off {ui:Prepare the contract letter}. No letter will be prepared now.',
+    'Tắt {ui:Chuẩn bị thư hợp đồng}. Lúc này hệ thống sẽ không soạn thư.',
+    'Matikan {ui:Siapkan surat kontrak}. Surat tidak akan dibuat sekarang.');
   const letter = welcome.getByRole('switch', {
     name: t('Prepare the contract letter', 'Chuẩn bị thư hợp đồng', 'Siapkan surat kontrak'), exact: true,
   });
   assert.equal(await letter.getAttribute('aria-checked'), 'true', 'Expected the letter option to start on');
-  await kit.tap(letter, { also: [letter.locator('..').locator('.pbnh-row-t > b')] });
+  await kit.tap(letter, { also: [letter.locator('..').locator('.pbnh-row-t')] });
   await letter.and(page.locator('[aria-checked="false"]')).waitFor({ state: 'visible' });
 
+  await office.settle(letter);
+  await kit.hold(1100);
   const check = await office.labels(next, words('Next: check and add', 'Tiếp theo: kiểm tra và thêm', 'Berikutnya: periksa dan tambahkan'));
   await say(`Now click {ui:${check.en}}.`,
     `Bấm {ui:${check.vi}}.`,
@@ -101,17 +112,23 @@ async function run(kit, { t }) {
   await kit.tap(next);
 
   await say('Read the details again. Use {ui:Change} beside any line that needs fixing.',
-    'Đọc lại thông tin. Bấm {ui:Đổi} bên cạnh dòng cần sửa.',
+    'Đọc lại thông tin. Bấm {ui:Đổi} cạnh dòng cần sửa.',
     'Baca lagi datanya. Klik {ui:Ubah} di samping baris yang perlu diperbaiki.');
   const review = page.locator('[data-coach="nh-step-check"] .pbnh-check');
   await kit.highlight(review.filter({ has: page.getByText(name, { exact: true }) }), {
     also: [review.filter({ hasText: job }).filter({ hasText: team })],
   });
-  assert.equal(await kit.text(page.locator('.pbnh-pvpaid.is-set > b')), 'Sunrise monthly pay');
+  assert.equal(await kit.text(page.locator('.pbnh-pvpaid.is-set > b')),
+    t('Sunrise monthly pay', 'Lương tháng Sunrise', 'Gaji bulanan Sunrise'));
+  const lines = page.locator('[data-coach="nh-example"] .pbnh-pvo-rows > span:nth-child(odd)');
+  const names = (await lines.allInnerTexts()).map(label => label.trim());
+  assert.ok(names.includes(t('Basic salary', 'Lương cơ bản', 'Gaji pokok')) &&
+    names.includes(t('Lunch allowance', 'Phụ cấp ăn trưa', 'Tunjangan makan siang')),
+    'The sample payslip should use the screen language');
 
-  await say('No approval is needed here, so the person is added straight away.',
-    'Ở đây không cần phê duyệt nên nhân viên được thêm ngay.',
-    'Di sini karyawan langsung ditambahkan tanpa persetujuan.',
+  await say('Click {ui:Add Linh}. No approval is needed here.',
+    'Bấm {ui:Thêm Linh}. Không cần phê duyệt.',
+    'Klik {ui:Tambahkan Linh}. Di sini tidak perlu persetujuan.',
     words('Add the employee', 'Thêm nhân viên', 'Tambahkan karyawan'));
   const send = page.locator('button[data-coach="nh-send"]');
   await send.waitFor();
@@ -123,7 +140,7 @@ async function run(kit, { t }) {
   await done.waitFor();
 
   await say('Linh is added without a sign-in. Set one up later in {ui:Access}.',
-    'Đã thêm Linh. Sau này, hãy tạo tài khoản cho Linh trong {ui:Quyền truy cập}.',
+    'Đã thêm Linh, chưa tạo tài khoản đăng nhập. Vào {ui:Quyền truy cập} để tạo sau.',
     'Linh ditambahkan tanpa akun masuk. Buat nanti di {ui:Akses}.');
   const confirmation = done.locator('h1');
   const alerts = done.locator('[role="alert"]');

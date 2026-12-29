@@ -200,9 +200,7 @@ msgstr "Nhân viên"
 #: code:addons/pb_payruns/static/src/xml/payruns.xml:0
 msgid ""
 "Every batch from draft to paid — approve, report and export without leaving the board."
-msgstr ""
-"Mỗi đợt từ bản nháp đến thanh toán - phê duyệt, báo cáo và xuất mà không cần rời khỏi "
-"hội đồng quản trị."
+msgstr "Theo dõi từng đợt lương từ lúc tạo bản nháp đến khi chi trả. Duyệt, xem báo cáo và xuất dữ liệu ngay trên bảng này."
 
 #. module: pb_payruns
 #. odoo-javascript
@@ -281,7 +279,7 @@ msgstr "Giữ lại"
 #. odoo-javascript
 #: code:addons/pb_payruns/static/src/xml/payruns.xml:0
 msgid "Loading pay runs…"
-msgstr "Đang tải các kỳ lương…"
+msgstr "Đang tải các đợt lương…"
 
 #. module: pb_payruns
 #. odoo-javascript
@@ -356,7 +354,7 @@ msgstr "Phiếu lương"
 #: code:addons/pb_payruns/static/src/js/payruns.js:0
 #: code:addons/pb_payruns/static/src/js/payruns.js:50
 msgid "Pay run approved by Finance."
-msgstr "kỳ lương đã được Bộ Tài chính phê duyệt."
+msgstr "Bộ phận tài chính đã duyệt đợt lương."
 
 #. module: pb_payruns
 #. odoo-javascript
@@ -377,7 +375,7 @@ msgstr "Việc tính lương đã được Cán bộ tính lương phê duyệt.
 #: code:addons/pb_payruns/static/src/js/payruns.js:0
 #: code:addons/pb_payruns/static/src/js/payruns.js:196
 msgid "Pay run rejected"
-msgstr "Tính lương bị từ chối"
+msgstr "Đã từ chối đợt lương"
 
 #. module: pb_payruns
 #. odoo-javascript
@@ -395,7 +393,7 @@ msgstr "Tính lương được gửi để xem xét."
 #: code:addons/pb_payruns/models/hr_payslip_run.py:0
 #: code:addons/pb_payruns/static/src/js/payruns_kanban.js:0
 msgid "Pay runs"
-msgstr "Đợt lương"
+msgstr "Các đợt lương"
 
 #. module: pb_payruns
 #. odoo-javascript
@@ -425,7 +423,7 @@ msgstr "Chờ chuyên viên tiền lương duyệt"
 #: model:ir.model,name:pb_payruns.model_hr_payslip_run
 #: model:ir.model.fields,field_description:pb_payruns.field_hr_payslip__payslip_run_id
 msgid "Payslip Batches"
-msgstr "Phiếu lương Đợt"
+msgstr "Các đợt lương"
 
 #. module: pb_payruns
 #: model:ir.model,name:pb_payruns.model_hr_payslip_line
@@ -495,11 +493,6 @@ msgstr "Từ chối"
 #: model_terms:ir.ui.view,arch_db:pb_payruns.view_pb_payrun_reject_form
 msgid "Reject run"
 msgstr "Từ chối đợt lương"
-
-#. module: pb_payruns
-#: model_terms:ir.ui.view,arch_db:pb_payruns.view_hr_payslip_run_kanban_pb
-msgid "Reject this pay run? All payslips in it will be cancelled."
-msgstr "Từ chối kỳ lương này? Tất cả các phiếu lương trong đó sẽ bị hủy."
 
 #. module: pb_payruns
 #. odoo-javascript
@@ -789,7 +782,7 @@ msgstr "Chờ phê duyệt"
 #. odoo-javascript
 #: code:addons/pb_payruns/static/src/js/payruns.js:0
 msgid "Pay run sent in for approval."
-msgstr "Kỳ lương đã được gửi đi phê duyệt."
+msgstr "Đợt lương đã được gửi đi phê duyệt."
 
 #. module: pb_payruns
 #. odoo-python
@@ -867,7 +860,7 @@ msgstr "Dấu dữ liệu lương"
 #. odoo-python
 #: code:addons/pb_payruns/models/approval_seed.py:0
 msgid "Pay run approval"
-msgstr "Phê duyệt kỳ lương"
+msgstr "Phê duyệt đợt lương"
 
 #. module: pb_payruns
 #. odoo-python
@@ -880,7 +873,7 @@ msgstr "Tách thành các nhóm soát xét"
 #. odoo-python
 #: code:addons/pb_payruns/models/hr_payslip_run.py:0
 msgid "A pay run's approval status can only change through Submit for approval, an approval decision, or Reject."
-msgstr "Trạng thái phê duyệt của kỳ lương chỉ thay đổi qua Gửi đi phê duyệt, một quyết định phê duyệt, hoặc Từ chối."
+msgstr "Trạng thái phê duyệt của đợt lương chỉ thay đổi qua Gửi đi phê duyệt, một quyết định phê duyệt, hoặc Từ chối."
 
 #. module: pb_payruns
 #. odoo-python
@@ -889,31 +882,31 @@ msgid ""
 "This payslip belongs to a pay run, so it cannot be finished on its own. Send"
 " the pay run in for approval — every payslip in it is finished together, "
 "once the approval is complete."
-msgstr "Phiếu lương này thuộc một kỳ lương nên không thể hoàn tất riêng lẻ. Hãy gửi kỳ lương đi phê duyệt — mọi phiếu lương trong đó sẽ cùng hoàn tất khi phê duyệt xong."
+msgstr "Phiếu lương này thuộc một đợt lương nên không thể hoàn tất riêng lẻ. Hãy gửi đợt lương đi phê duyệt — mọi phiếu lương trong đó sẽ cùng hoàn tất khi phê duyệt xong."
 
 #. module: pb_payruns
 #. odoo-python
 #: code:addons/pb_payruns/models/hr_payslip_run.py:0
 msgid "There are no payslips in this pay run yet, so there is nothing to approve. Generate the payslips first."
-msgstr "Kỳ lương này chưa có phiếu lương nào nên không có gì để phê duyệt. Hãy tạo phiếu lương trước."
+msgstr "Đợt lương này chưa có phiếu lương nào nên không có gì để phê duyệt. Hãy tạo phiếu lương trước."
 
 #. module: pb_payruns
 #. odoo-python
 #: code:addons/pb_payruns/models/hr_payslip_run.py:0
 msgid "There are no payslips in this pay run yet, so there is nothing to approve."
-msgstr "Kỳ lương này chưa có phiếu lương nào nên không có gì để phê duyệt."
+msgstr "Đợt lương này chưa có phiếu lương nào nên không có gì để phê duyệt."
 
 #. module: pb_payruns
 #. odoo-python
 #: code:addons/pb_payruns/models/hr_payslip_run.py:0
 msgid "Only a pay run that is still a draft can be split."
-msgstr "Chỉ có thể tách một kỳ lương còn ở trạng thái nháp."
+msgstr "Chỉ có thể tách một đợt lương còn ở trạng thái nháp."
 
 #. module: pb_payruns
 #. odoo-python
 #: code:addons/pb_payruns/models/hr_payslip_run.py:0
 msgid "Everybody in this pay run is paid by the same scheme in the same part of the business, so there is nothing to split."
-msgstr "Mọi người trong kỳ lương này đều được trả theo cùng một phương án lương và cùng một bộ phận nên không có gì để tách."
+msgstr "Mọi người trong đợt lương này đều được trả theo cùng một chế độ lương và cùng một bộ phận nên không có gì để tách."
 
 #. module: pb_payruns
 #. odoo-python
@@ -931,19 +924,19 @@ msgstr "Việc tách đã bị dừng vì các tổng số không khớp lại. 
 #. odoo-python
 #: code:addons/pb_payruns/models/hr_payslip_run.py:0
 msgid "The split was stopped because the original pay run still has payslips in it. Nothing was changed."
-msgstr "Việc tách đã bị dừng vì kỳ lương gốc vẫn còn phiếu lương. Không có gì thay đổi."
+msgstr "Việc tách đã bị dừng vì đợt lương gốc vẫn còn phiếu lương. Không có gì thay đổi."
 
 #. module: pb_payruns
 #. odoo-python
 #: code:addons/pb_payruns/models/hr_payslip_run.py:0
 msgid "Pay runs are no longer approved in fixed stages. This one follows the approval route your business published — open it in Approvals to make a decision."
-msgstr "Kỳ lương không còn được phê duyệt theo các chặng cố định. Kỳ lương này đi theo lộ trình phê duyệt doanh nghiệp đã công bố — hãy mở trong Phê duyệt để ra quyết định."
+msgstr "Đợt lương không còn được phê duyệt theo các chặng cố định. Đợt lương này đi theo lộ trình phê duyệt doanh nghiệp đã công bố — hãy mở trong Phê duyệt để ra quyết định."
 
 #. module: pb_payruns
 #. odoo-python
 #: code:addons/pb_payruns/models/hr_payslip_run.py:0
 msgid "A pay run that is waiting for approval cannot be deleted. Reject it first."
-msgstr "Không thể xoá một kỳ lương đang chờ phê duyệt. Hãy từ chối nó trước."
+msgstr "Không thể xoá một đợt lương đang chờ phê duyệt. Hãy từ chối nó trước."
 
 #. module: pb_payruns
 #. odoo-python
@@ -970,7 +963,7 @@ msgstr "Phiếu lương"
 #. odoo-python
 #: code:addons/pb_payruns/models/hr_payslip_run.py:0
 msgid "Change against the last run"
-msgstr "Thay đổi so với kỳ trước"
+msgstr "Thay đổi so với đợt lương trước"
 
 #. module: pb_payruns
 #. odoo-python
@@ -1000,7 +993,7 @@ msgstr "Tổng kiểm soát ngân hàng"
 #. odoo-python
 #: code:addons/pb_payruns/models/hr_payslip_run.py:0
 msgid "Pay scheme"
-msgstr "Phương án lương"
+msgstr "Chế độ lương"
 
 #. module: pb_payruns
 #. odoo-python
@@ -1010,7 +1003,7 @@ msgstr "Phương án lương"
 #: code:addons/pb_payruns/static/src/xml/payruns.xml:0
 #: model:ir.model.fields,field_description:pb_payruns.field_pb_payrun_reject__run_id
 msgid "Pay run"
-msgstr "Kỳ lương"
+msgstr "Đợt lương"
 
 #. module: pb_payruns
 #. odoo-python
@@ -1024,7 +1017,7 @@ msgstr "Phê duyệt"
 #. odoo-python
 #: code:addons/pb_payruns/models/hr_payslip_run.py:0
 msgid "Not sent in yet. Submit for approval sends it to whoever your business has chosen for this pay scheme."
-msgstr "Chưa gửi đi. Nút Gửi đi phê duyệt sẽ chuyển kỳ lương này tới những người doanh nghiệp đã chọn cho phương án lương này."
+msgstr "Chưa gửi đi. Nút Gửi đi phê duyệt sẽ chuyển đợt lương này tới những người doanh nghiệp đã chọn cho chế độ lương này."
 
 #. module: pb_payruns
 #. odoo-python
@@ -1043,14 +1036,14 @@ msgstr "Trong Ma trận phê duyệt, luồng là “%(flow)s”. %(why)s"
 #: code:addons/pb_payruns/static/src/js/payruns.js:0
 #: code:addons/pb_payruns/static/src/js/payruns_kanban.js:0
 msgid "1 pay run"
-msgstr "1 kỳ lương"
+msgstr "1 đợt lương"
 
 #. module: pb_payruns
 #. odoo-javascript
 #: code:addons/pb_payruns/static/src/js/payruns.js:0
 #: code:addons/pb_payruns/static/src/js/payruns_kanban.js:0
 msgid "%s pay runs"
-msgstr "%s kỳ lương"
+msgstr "%s đợt lương"
 
 #. module: pb_payruns
 #. odoo-javascript
@@ -1103,28 +1096,28 @@ msgstr "Thực trả (đã xong), bằng %s"
 #: code:addons/pb_payruns/static/src/js/payruns.js:0
 #: code:addons/pb_payruns/static/src/js/payruns_kanban.js:0
 msgid "no pay runs yet"
-msgstr "chưa có kỳ lương nào"
+msgstr "chưa có đợt lương nào"
 
 #. module: pb_payruns
 #. odoo-javascript
 #: code:addons/pb_payruns/static/src/js/payruns.js:0
 #: code:addons/pb_payruns/static/src/js/payruns_kanban.js:0
 msgid "all 1 pay run"
-msgstr "cả 1 kỳ lương"
+msgstr "cả 1 đợt lương"
 
 #. module: pb_payruns
 #. odoo-javascript
 #: code:addons/pb_payruns/static/src/js/payruns.js:0
 #: code:addons/pb_payruns/static/src/js/payruns_kanban.js:0
 msgid "all %s pay runs"
-msgstr "cả %s kỳ lương"
+msgstr "cả %s đợt lương"
 
 #. module: pb_payruns
 #. odoo-javascript
 #: code:addons/pb_payruns/static/src/js/payruns.js:0
 #: code:addons/pb_payruns/static/src/js/payruns_kanban.js:0
 msgid "%s of %s pay runs"
-msgstr "%s trên %s kỳ lương"
+msgstr "%s trên %s đợt lương"
 
 #. module: pb_payruns
 #. odoo-javascript
@@ -1963,7 +1956,7 @@ msgstr "Tháng chỉ tiến lên khi đợt lương chậm nhất tiến lên."
 #: code:addons/pb_payruns/models/pb_payruns.py:0
 #: code:addons/pb_payruns/static/src/js/payruns.js:0
 msgid "Their figures are scheme defaults, not real pay."
-msgstr "Số liệu của họ là giá trị mặc định của gói lương, không phải lương thật."
+msgstr "Số liệu của họ là giá trị mặc định của chế độ lương, không phải lương thật."
 
 #. module: pb_payruns
 #. odoo-javascript
@@ -2660,7 +2653,7 @@ msgstr "Chưa có đợt lương nào. Bấm Chạy bảng lương để bắt �
 #. odoo-python
 #: code:addons/pb_payruns/models/pb_payruns.py:0
 msgid "No scheme"
-msgstr "Không có phương án lương"
+msgstr "Không có chế độ lương"
 
 #. module: pb_payruns
 #. odoo-python
@@ -2696,7 +2689,7 @@ msgstr "Kỳ lương kết thúc"
 #. odoo-python
 #: code:addons/pb_payruns/models/pb_payruns.py:0
 msgid "Payroll scheme"
-msgstr "Phương án lương"
+msgstr "Chế độ lương"
 
 #. module: pb_payruns
 #. odoo-python
@@ -2818,7 +2811,7 @@ msgstr "Đợt lương này không còn tồn tại. Hãy quay lại Đợt lư�
 #. odoo-python
 #: code:addons/pb_payruns/models/pb_payruns.py:0
 msgid "This is the first run on this scheme, so there is nothing to compare with yet."
-msgstr "Đây là đợt lương đầu tiên của gói lương này nên chưa có gì để so sánh."
+msgstr "Đây là đợt lương đầu tiên của chế độ lương này nên chưa có gì để so sánh."
 
 #. module: pb_payruns
 #. odoo-python
@@ -3146,7 +3139,7 @@ msgstr "Mọi phiếu lương đều có dữ liệu kỳ này"
 #. odoo-python
 #: code:addons/pb_payruns/models/pb_payruns.py:0
 msgid "No payslip was calculated from scheme defaults alone."
-msgstr "Không phiếu lương nào chỉ được tính từ giá trị mặc định của gói lương."
+msgstr "Không phiếu lương nào chỉ được tính từ giá trị mặc định của chế độ lương."
 
 #. module: pb_payruns
 #. odoo-python
@@ -3730,7 +3723,7 @@ msgstr "Sau khi bạn sửa một khoản lương hoặc dữ liệu lương"
 #. odoo-python
 #: code:addons/pb_payruns/models/pb_payruns.py:0
 msgid "One run per scheme and part of the business"
-msgstr "Mỗi gói lương và bộ phận một đợt lương"
+msgstr "Mỗi chế độ lương và bộ phận một đợt lương"
 
 #. module: pb_payruns
 #. odoo-python
@@ -3800,7 +3793,7 @@ msgstr "Tách thành các nhóm duyệt?"
 #. odoo-python
 #: code:addons/pb_payruns/models/pb_payruns.py:0
 msgid "Makes one pay run per pay scheme and part of the business, and moves each payslip into the right one. This run is removed once it is empty."
-msgstr "Tạo một đợt lương cho mỗi gói lương và bộ phận, rồi chuyển từng phiếu lương vào đúng đợt. Đợt lương này sẽ bị xóa khi không còn phiếu nào."
+msgstr "Tạo một đợt lương cho mỗi chế độ lương và bộ phận, rồi chuyển từng phiếu lương vào đúng đợt. Đợt lương này sẽ bị xóa khi không còn phiếu nào."
 
 #. module: pb_payruns
 #. odoo-python
@@ -3896,7 +3889,7 @@ msgstr "Hệ thống này chưa hỗ trợ tính lại."
 #. odoo-python
 #: code:addons/pb_payruns/models/hr_payslip_run.py:0
 msgid "None of the payslips you picked is calculated from a payroll scheme, so there is nothing to recalculate."
-msgstr "Không phiếu lương nào bạn chọn được tính từ gói lương, nên không có gì để tính lại."
+msgstr "Không phiếu lương nào bạn chọn được tính từ chế độ lương, nên không có gì để tính lại."
 
 #. module: pb_payruns
 #. odoo-python
@@ -4112,7 +4105,7 @@ msgstr "Không ai khớp với “%(q)s”."
 #. odoo-javascript
 #: code:addons/pb_payruns/static/src/js/payrun_screen.js:0
 msgid "Only the payslips you picked are deleted. The run stays, and you can make them again. Nothing approved is touched."
-msgstr "Chỉ các phiếu lương bạn chọn bị xóa. Kỳ lương vẫn còn và bạn có thể tạo lại chúng. Không phiếu đã duyệt nào bị ảnh hưởng."
+msgstr "Chỉ các phiếu lương bạn chọn bị xóa. Đợt lương vẫn còn và bạn có thể tạo lại chúng. Không phiếu đã duyệt nào bị ảnh hưởng."
 
 #. module: pb_payruns
 #. odoo-javascript
@@ -4124,7 +4117,7 @@ msgstr "Trả bằng %(name)s (%(symbol)s)"
 #. odoo-javascript
 #: code:addons/pb_payruns/static/src/js/payrun_screen.js:0
 msgid "Press Make payslips and one is made for each person on the %(scheme)s scheme, for work dates %(dates)s. Nothing is sent to anyone."
-msgstr "Bấm Tạo phiếu lương và mỗi người thuộc phương án lương %(scheme)s sẽ có một phiếu, cho ngày làm việc %(dates)s. Không có gì được gửi cho ai."
+msgstr "Bấm Tạo phiếu lương và mỗi người thuộc chế độ lương %(scheme)s sẽ có một phiếu, cho ngày làm việc %(dates)s. Không có gì được gửi cho ai."
 
 #. module: pb_payruns
 #. odoo-javascript
@@ -4172,19 +4165,19 @@ msgstr "Ngày làm việc %(dates)s"
 #. odoo-javascript
 #: code:addons/pb_payruns/static/src/js/payrun_screen.js:0
 msgid "You are not allowed to open this pay run."
-msgstr "Bạn không có quyền mở kỳ lương này."
+msgstr "Bạn không có quyền mở đợt lương này."
 
 #. module: pb_payruns
 #. odoo-javascript
 #: code:addons/pb_payruns/static/src/js/payrun_screen.js:0
 msgid "Where this pay run is"
-msgstr "Kỳ lương đang ở bước nào"
+msgstr "Đợt lương đang ở bước nào"
 
 #. module: pb_payruns
 #. odoo-javascript
 #: code:addons/pb_payruns/static/src/xml/payrun_screen.xml:0
 msgid "A rejected run cannot be sent again or changed; start a new one for this period."
-msgstr "Kỳ lương đã bị từ chối không thể gửi lại hay sửa đổi; hãy tạo kỳ lương mới cho giai đoạn này."
+msgstr "Đợt lương đã bị từ chối không thể gửi lại hay sửa đổi; hãy tạo đợt lương mới cho giai đoạn này."
 
 #. module: pb_payruns
 #. odoo-javascript
@@ -4202,7 +4195,7 @@ msgstr "Theo nhóm · lương thực nhận"
 #. odoo-javascript
 #: code:addons/pb_payruns/static/src/xml/payrun_screen.xml:0
 msgid "Change this run"
-msgstr "Thay đổi kỳ lương này"
+msgstr "Thay đổi đợt lương này"
 
 #. module: pb_payruns
 #. odoo-javascript
@@ -4269,7 +4262,7 @@ msgstr "Ẩn giao diện cũ"
 #. odoo-javascript
 #: code:addons/pb_payruns/static/src/xml/payrun_screen.xml:0
 msgid "Loading the pay run"
-msgstr "Đang tải kỳ lương"
+msgstr "Đang tải đợt lương"
 
 #. module: pb_payruns
 #. odoo-javascript
@@ -4305,7 +4298,7 @@ msgstr "Không có khoản khấu trừ"
 #. odoo-javascript
 #: code:addons/pb_payruns/static/src/xml/payrun_screen.xml:0
 msgid "No payslips on this run yet"
-msgstr "Kỳ lương này chưa có phiếu lương"
+msgstr "Đợt lương này chưa có phiếu lương"
 
 #. module: pb_payruns
 #. odoo-javascript
@@ -4313,19 +4306,19 @@ msgstr "Kỳ lương này chưa có phiếu lương"
 #: code:addons/pb_payruns/static/src/xml/payrun_screen.xml:0
 #: code:addons/pb_payruns/models/pb_payruns.py:0
 msgid "No sign-off is set for this scheme. Sending it approves it straight away."
-msgstr "Phương án lương này không có bước ký duyệt. Gửi đi là được duyệt ngay."
+msgstr "Chế độ lương này không có bước ký duyệt. Gửi đi là được duyệt ngay."
 
 #. module: pb_payruns
 #. odoo-javascript
 #: code:addons/pb_payruns/static/src/xml/payrun_screen.xml:0
 msgid "Nothing has happened to this run yet."
-msgstr "Chưa có gì xảy ra với kỳ lương này."
+msgstr "Chưa có gì xảy ra với đợt lương này."
 
 #. module: pb_payruns
 #. odoo-javascript
 #: code:addons/pb_payruns/static/src/xml/payrun_screen.xml:0
 msgid "Nothing was changed. Try again, or use the classic layout to work on the run in the meantime."
-msgstr "Chưa có gì bị thay đổi. Hãy thử lại, hoặc dùng giao diện cũ để làm việc với kỳ lương trong lúc chờ."
+msgstr "Chưa có gì bị thay đổi. Hãy thử lại, hoặc dùng giao diện cũ để làm việc với đợt lương trong lúc chờ."
 
 #. module: pb_payruns
 #. odoo-javascript
@@ -4349,7 +4342,7 @@ msgstr "PDF phiếu lương"
 #. odoo-javascript
 #: code:addons/pb_payruns/static/src/xml/payrun_screen.xml:0
 msgid "People on this run"
-msgstr "Những người trong kỳ lương này"
+msgstr "Những người trong đợt lương này"
 
 #. module: pb_payruns
 #. odoo-javascript
@@ -4436,7 +4429,7 @@ msgstr "Thực nhận"
 #. odoo-javascript
 #: code:addons/pb_payruns/static/src/xml/payrun_screen.xml:0
 msgid "Take-home pay this run"
-msgstr "Lương thực nhận kỳ này"
+msgstr "Lương thực nhận trong đợt lương này"
 
 #. module: pb_payruns
 #. odoo-javascript
@@ -4466,7 +4459,7 @@ msgstr "Đang hiện giao diện cũ"
 #. odoo-javascript
 #: code:addons/pb_payruns/static/src/xml/payrun_screen.xml:0
 msgid "The first 2,000 people are listed here. The counts and the team totals cover everyone on the run."
-msgstr "Ở đây chỉ liệt kê 2.000 người đầu tiên. Số đếm và tổng theo nhóm tính cho tất cả mọi người trong kỳ lương."
+msgstr "Ở đây chỉ liệt kê 2.000 người đầu tiên. Số đếm và tổng theo nhóm tính cho tất cả mọi người trong đợt lương."
 
 #. module: pb_payruns
 #. odoo-javascript
@@ -4490,7 +4483,7 @@ msgstr "Các nút cũ và danh sách phiếu lương đã hiện lại bên dư�
 #. odoo-javascript
 #: code:addons/pb_payruns/static/src/xml/payrun_screen.xml:0
 msgid "This pay run's screen could not be loaded"
-msgstr "Không tải được màn hình của kỳ lương này"
+msgstr "Không tải được màn hình của đợt lương này"
 
 #. module: pb_payruns
 #. odoo-javascript
@@ -4550,7 +4543,7 @@ msgstr "Đang xác định…"
 #. odoo-javascript
 #: code:addons/pb_payruns/static/src/xml/payrun_screen.xml:0
 msgid "You cannot make payslips on this run. Ask whoever runs payroll."
-msgstr "Bạn không thể tạo phiếu lương cho kỳ này. Hãy hỏi người phụ trách tính lương."
+msgstr "Bạn không thể tạo phiếu lương cho đợt lương này. Hãy hỏi người phụ trách tính lương."
 
 #. module: pb_payruns
 #. odoo-javascript
@@ -4598,13 +4591,13 @@ msgstr "Đang xác định ai ký duyệt"
 #. odoo-python
 #: code:addons/pb_payruns/models/pb_payruns.py:0
 msgid "This takes a moment on a big run."
-msgstr "Với kỳ lương lớn việc này mất một chút thời gian."
+msgstr "Với đợt lương lớn việc này mất một chút thời gian."
 
 #. module: pb_payruns
 #. odoo-python
 #: code:addons/pb_payruns/models/pb_payruns.py:0
 msgid "No sign-off is set for this scheme"
-msgstr "Phương án lương này không có bước ký duyệt"
+msgstr "Chế độ lương này không có bước ký duyệt"
 
 #. module: pb_payruns
 #. odoo-python
@@ -4616,31 +4609,31 @@ msgstr "Gửi đi là được duyệt ngay."
 #. odoo-python
 #: code:addons/pb_payruns/models/pb_payruns.py:0
 msgid "No step of the route applies to this run"
-msgstr "Không bước ký duyệt nào áp dụng cho kỳ lương này"
+msgstr "Không bước ký duyệt nào áp dụng cho đợt lương này"
 
 #. module: pb_payruns
 #. odoo-python
 #: code:addons/pb_payruns/models/pb_payruns.py:0
 msgid "Ready to send. Nobody signs it off, so it is approved the moment it is sent."
-msgstr "Sẵn sàng gửi. Không ai ký duyệt, nên kỳ lương được duyệt ngay khi gửi."
+msgstr "Sẵn sàng gửi. Không ai ký duyệt, nên đợt lương được duyệt ngay khi gửi."
 
 #. module: pb_payruns
 #. odoo-python
 #: code:addons/pb_payruns/models/pb_payruns.py:0
 msgid "No step of the route applies to this run. Sending it approves it straight away."
-msgstr "Không bước ký duyệt nào áp dụng cho kỳ lương này. Gửi đi là được duyệt ngay."
+msgstr "Không bước ký duyệt nào áp dụng cho đợt lương này. Gửi đi là được duyệt ngay."
 
 #. module: pb_payruns
 #. odoo-python
 #: code:addons/pb_payruns/models/pb_payruns.py:0
 msgid "There is nothing to compare this run with yet."
-msgstr "Chưa có gì để so sánh với kỳ lương này."
+msgstr "Chưa có gì để so sánh với đợt lương này."
 
 #. module: pb_payruns
 #. odoo-python
 #: code:addons/pb_payruns/models/pb_payruns.py:0
 msgid "There is no run of the same kind for %s on this scheme, so there is nothing to compare with yet."
-msgstr "Chưa có kỳ lương cùng loại cho %s trong phương án lương này, nên chưa có gì để so sánh."
+msgstr "Chưa có đợt lương cùng loại cho %s trong chế độ lương này, nên chưa có gì để so sánh."
 
 #. module: pb_payruns
 #. odoo-python
@@ -4664,17 +4657,17 @@ msgstr "Sổ ghi nhận"
 #. odoo-python
 #: code:addons/pb_payruns/models/hr_payslip_run.py:0
 msgid "Where the salary costs land when this run is posted."
-msgstr "Nơi ghi nhận chi phí lương khi kỳ lương được hạch toán."
+msgstr "Nơi ghi nhận chi phí lương khi đợt lương được hạch toán."
 
 #. module: pb_payruns
 #: model_terms:ir.ui.view,arch_db:pb_payruns.hr_payslip_run_form_pb_enhance
 msgid "Run settings"
-msgstr "Cài đặt kỳ lương"
+msgstr "Cài đặt đợt lương"
 
 #. module: pb_payruns
 #: model_terms:ir.ui.view,arch_db:pb_payruns.hr_payslip_run_form_pb_enhance
 msgid "Run name"
-msgstr "Tên kỳ lương"
+msgstr "Tên đợt lương"
 
 #. module: pb_payruns
 #: model_terms:ir.ui.view,arch_db:pb_payruns.hr_payslip_run_form_pb_enhance
@@ -4689,7 +4682,7 @@ msgstr "Số ngày công của một tháng đủ"
 #. module: pb_payruns
 #: model_terms:ir.ui.view,arch_db:pb_payruns.hr_payslip_run_form_pb_enhance
 msgid "Reverses an earlier run"
-msgstr "Đảo ngược một kỳ lương trước"
+msgstr "Đảo ngược một đợt lương trước"
 
 #. module: pb_payruns
 #: model_terms:ir.ui.view,arch_db:pb_payruns.hr_payslip_run_form_pb_enhance
@@ -4699,13 +4692,13 @@ msgstr "Dùng để tính lương cho người vào làm hoặc nghỉ việc gi
 #. module: pb_payruns
 #: model_terms:ir.ui.view,arch_db:pb_payruns.hr_payslip_run_form_pb_enhance
 msgid "Turn on only to cancel out a run that was paid by mistake."
-msgstr "Chỉ bật khi cần hủy bỏ một kỳ lương đã trả nhầm."
+msgstr "Chỉ bật khi cần hủy bỏ một đợt lương đã trả nhầm."
 
 #. module: pb_payruns
 #. odoo-python
 #: code:addons/pb_payruns/models/pb_payruns.py:0
 msgid "Ready to send, with %s notes below. Nobody signs it off, so it is approved the moment it is sent."
-msgstr "Sẵn sàng gửi, có %s ghi chú bên dưới. Không ai ký duyệt, nên kỳ lương được duyệt ngay khi gửi."
+msgstr "Sẵn sàng gửi, có %s ghi chú bên dưới. Không ai ký duyệt, nên đợt lương được duyệt ngay khi gửi."
 
 #. module: pb_payruns
 #. odoo-python
@@ -4735,7 +4728,7 @@ msgstr "Kiểm tra đạt · %s ghi chú"
 #. odoo-python
 #: code:addons/pb_payruns/models/pb_payruns.py:0
 msgid "There is no approved run of the same kind for %s on this scheme, so there is nothing to compare with yet."
-msgstr "Chưa có kỳ lương cùng loại đã duyệt cho %s trong phương án lương này, nên chưa có gì để so sánh."
+msgstr "Chưa có đợt lương cùng loại đã duyệt cho %s trong chế độ lương này, nên chưa có gì để so sánh."
 
 #. module: pb_payruns
 #. odoo-javascript
@@ -4798,13 +4791,13 @@ msgstr "Bổ sung"
 #. odoo-python
 #: code:addons/pb_payruns/models/hr_payslip_run.py:0
 msgid "The kind of run can only be changed while the pay run is a draft."
-msgstr "Chỉ có thể đổi loại đợt lương khi kỳ lương còn là bản nháp."
+msgstr "Chỉ có thể đổi loại đợt lương khi đợt lương còn là bản nháp."
 
 #. module: pb_payruns
 #. odoo-python
 #: code:addons/pb_payruns/models/pb_payruns.py:0
 msgid "There is no approved top-up for %s on this scheme, so there is nothing to compare with yet."
-msgstr "Chưa có đợt bổ sung đã duyệt cho %s trong phương án lương này, nên chưa có gì để so sánh."
+msgstr "Chưa có đợt bổ sung đã duyệt cho %s trong chế độ lương này, nên chưa có gì để so sánh."
 
 #. module: pb_payruns
 #. odoo-python
@@ -4921,13 +4914,13 @@ msgstr "Bổ sung: một đợt lương thêm, trả cho một vài người m�
 #. odoo-python
 #: code:addons/pb_payruns/models/hr_payslip_run.py:0
 msgid "%(n)s payslip(s) on this pay run have been approved and were not deleted. Cancel or reject them first."
-msgstr "(Các) phiếu lương %(n)s trong kỳ lương này đã được phê duyệt và không bị xóa. Hủy bỏ hoặc từ chối chúng đầu tiên."
+msgstr "Đã duyệt %(n)s phiếu lương trong đợt lương này nên chưa thể xóa các phiếu đó. Hãy hủy hoặc từ chối các phiếu này trước."
 
 #. module: pb_payruns
 #. odoo-python
 #: code:addons/pb_payruns/models/hr_payslip_run.py:0
 msgid "%(n)s payslip(s) removed. Press Generate Payslips to compute the period again."
-msgstr "Đã xóa (các) phiếu lương %(n)s. Nhấn Tạo phiếu lương để tính lại kỳ."
+msgstr "Đã xóa %(n)s phiếu lương. Nhấn Tạo phiếu lương để tính lại kỳ này."
 
 #. module: pb_payruns
 #. odoo-python
@@ -4945,7 +4938,7 @@ msgstr "%(route)s — bị kẹt: %(why)s"
 #. odoo-javascript
 #: code:addons/pb_payruns/static/src/xml/payruns.xml:0
 msgid "). Each run is shown in\n            the money it was paid in, and the total above adds up"
-msgstr "). Mỗi lần chạy được hiển thị bằng số tiền đã được thanh toán và tổng số tiền trên cộng lại"
+msgstr "). Mỗi đợt lương hiển thị theo loại tiền đã chi trả. Tổng ở trên chỉ cộng"
 
 #. module: pb_payruns
 #. odoo-python
@@ -4957,13 +4950,13 @@ msgstr "Hợp đồng"
 #. odoo-python
 #: code:addons/pb_payruns/models/formula_config_guard.py:0
 msgid "The approval route for this scheme is not ready."
-msgstr "Lộ trình phê duyệt cho chương trình này chưa sẵn sàng."
+msgstr "Lộ trình phê duyệt cho chế độ lương này chưa sẵn sàng."
 
 #. module: pb_payruns
 #. odoo-python
 #: code:addons/pb_payruns/models/hr_payslip_run.py:0
 msgid "The pay run was rejected."
-msgstr "Việc tính lương đã bị từ chối."
+msgstr "Đợt lương đã bị từ chối."
 
 #. module: pb_payruns
 #. odoo-python
@@ -4987,13 +4980,13 @@ msgstr "Bảng này bao gồm nhiều loại tiền tệ ("
 #. odoo-python
 #: code:addons/pb_payruns/models/hr_payslip_run.py:0
 msgid "This pay run covers %(n)s different groups of people — different pay schemes, parts of the business or currencies — and each of them can be approved by different people. Split it into one run per group first, using “Split into review groups” on the run."
-msgstr "kỳ lương này bao gồm %(n)s các nhóm người khác nhau — các chế độ trả lương khác nhau, các bộ phận của doanh nghiệp hoặc tiền tệ — và mỗi người trong số họ có thể được những người khác nhau chấp thuận. Trước tiên hãy chia thành một lần chạy cho mỗi nhóm, sử dụng “Chia thành các nhóm đánh giá” trong lần chạy."
+msgstr "Đợt lương này gồm %(n)s nhóm có chế độ lương, bộ phận hoặc loại tiền khác nhau. Mỗi nhóm có thể có người duyệt riêng. Chọn “Tách thành các nhóm soát xét” để tạo một đợt lương cho mỗi nhóm."
 
 #. module: pb_payruns
 #. odoo-python
 #: code:addons/pb_payruns/models/hr_payslip_run.py:0
 msgid "This pay run has %(n)s payslip(s) that have been approved, so it cannot be deleted. Cancel or reject them first if you really mean to remove this run."
-msgstr "kỳ lương này có (các) phiếu lương %(n)s đã được phê duyệt nên không thể xóa được. Hãy hủy hoặc từ chối chúng trước nếu bạn thực sự muốn loại bỏ hoạt động này."
+msgstr "Đợt lương này có %(n)s phiếu lương đã được duyệt. Nếu muốn xóa đợt lương này, hãy hủy hoặc từ chối các phiếu đó trước."
 
 #. module: pb_payruns
 #. odoo-javascript

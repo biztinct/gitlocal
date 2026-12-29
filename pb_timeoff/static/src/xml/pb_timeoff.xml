@@ -28,7 +28,7 @@
             <!-- TIMEOFF2 P3: the month moved with the heatmap into Leave
                  calendar, whose head carries the page's one month -->
             <button class="pbto-btn primary" t-on-click="openApply">
-              <span t-out="ic('plus',16)"/><span>Apply for</span>
+              <span t-out="ic('plus',16)"/><span>Apply for leave</span>
             </button>
           </div>
         </div>
@@ -323,14 +323,14 @@
            the live panel on the right (stacked on a phone). The panel
            re-counts as the dates move: what they have, what this takes,
            what is left, which days are skipped and why, who else is away.
-           Class names and the labels "Apply for", "Employee", "Leave type",
+           Class names and the labels "Apply for leave", "Employee", "Leave type",
            "From", "To", "Note", "File leave", "Cancel" are the hover help's
            (learn_manifest.py) — keep them as single text nodes. -->
       <div t-if="state.applyOpen" class="pbto-scrim apply" t-on-click="closeApply">
         <div class="pbto-modal wide pbto-apply" role="dialog" aria-modal="true" aria-labelledby="pbto-apply-h"
              t-on-click="(ev) => ev.stopPropagation()" t-on-keydown="onApplyKey">
           <div class="m-h">
-            <span id="pbto-apply-h"><t t-if="state.apply.again_of">Ask again</t><t t-else="">Apply for</t></span>
+            <span id="pbto-apply-h"><t t-if="state.apply.again_of">Ask again</t><t t-else="">Apply for leave</t></span>
             <button type="button" class="icb" aria-label="Close" title="Close" t-on-click="closeApply"><span t-out="ic('x',16)"/></button>
           </div>
           <div class="m-b">

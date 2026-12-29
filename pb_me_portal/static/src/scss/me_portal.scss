@@ -95,6 +95,7 @@
 
     .pbme-lines { width: 100%; border-collapse: collapse; }
     .pbme-lines th { text-align: left; font-size: 11px; text-transform: uppercase; letter-spacing: .05em; color: var(--pbim-muted); padding: 0 0 10px; border-bottom: 1px solid var(--pbim-line); }
+    .pbme-lines th.pbme-num { text-align: right; }
     .pbme-lines td { padding: 9px 0; border-bottom: 1px solid var(--pbim-line-2); font-size: 13.5px; }
     .pbme-num { text-align: right; font-variant-numeric: tabular-nums; }
     .pbme-line--NET td { font-weight: 800; color: var(--pbim-green); border-top: 2px solid var(--pbim-line); }
@@ -175,6 +176,11 @@
     .pbme-tile-y { font-size: 11px; color: var(--pbim-muted); }
     .pbme-tablewrap { overflow-x: auto; padding: 12px; }
     .pbme-taxtable { width: 100%; border-collapse: collapse; min-width: 520px; }
+    .pbme-taxtable :is(th, td):first-child {
+        // Cover the scroll wrapper's 12px inset as other columns pass underneath.
+        position: sticky; left: -12px; padding-left: 22px; background: var(--pbim-surface); white-space: nowrap;
+        border-right: 1px solid var(--pbim-line);
+    }
     .pbme-taxtable th { text-align: right; font-size: 11px; text-transform: uppercase; letter-spacing: .04em; color: var(--pbim-muted); padding: 8px 10px; border-bottom: 1px solid var(--pbim-line); white-space: nowrap; &:first-child { text-align: left; } }
     .pbme-taxtable td { padding: 9px 10px; border-bottom: 1px solid var(--pbim-line-2); font-size: 13px; }
 
@@ -622,7 +628,10 @@
     }
     .pbme-need-body { flex: 1; min-width: 0; display: flex; flex-direction: column; }
     .pbme-need-body b { font-size: 13.5px; font-weight: 700; color: var(--pbim-ink); }
-    .pbme-need-d { font-size: 12px; color: var(--pbim-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .pbme-need-d {
+        font-size: 12px; color: var(--pbim-muted); overflow-wrap: anywhere;
+        display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden;
+    }
     .pbme-need-go { color: var(--pbim-primary-light); display: inline-grid; transition: color .15s, transform .15s; }
     .pbme-quiet {
         display: flex; align-items: center; gap: 8px; margin: 14px 0 2px;

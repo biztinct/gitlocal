@@ -7,6 +7,7 @@ and no workforce rows, and the tests assert on what they seed.
 """
 import base64
 import re
+import unicodedata
 from datetime import date, datetime, timedelta
 from unittest.mock import MagicMock, patch
 
@@ -253,6 +254,24 @@ class TestMeHome(TransactionCase):
             'name': name, 'attachment_id': att.id,
             'expiry_date': fields.Date.context_today(self.Home) + timedelta(days=days)})
 
+    def test_missing_time_link_names_the_week_home_checked(self):
+        workforce = MagicMock()
+        workforce.get_my_counters.return_value = {}
+        workforce.get_my_week.return_value = {'days': [
+            {'date': '2027-01-01', 'flags': ['missing']},
+            {'date': '2027-01-02', 'flags': ['weekend']},
+        ]}
+
+        def optional(home, model, fn, **kw):
+            return fn(workforce) if model == 'pb.ess.workforce' else None
+
+        with patch.object(type(self.Home), 'optional', optional):
+            needs, _docs = self.Home._pbme_needs(
+                self.employee, date(2027, 1, 2), date(2026, 12, 28), datetime(2027, 1, 2))
+        workforce.get_my_week.assert_called_once_with('2026-12-28')
+        row, = [item for item in needs if item['key'] == 'timesheet_missing']
+        self.assertEqual((row['n'], row['url']), (1, '/my/work/timesheet?week=2026-12-28'))
+
     def test_08_needs_you(self):
         self._doc(-3, 'expired permit')
         self._doc(10, 'expiring permit')
@@ -344,11 +363,21 @@ class TestMeHome(TransactionCase):
         emp_vi = self.env['hr.employee'].create({
             'name': 'Nguyễn Văn An', 'user_id': vi.id, 'company_id': co.id})
         page = Home.with_user(vi).with_context(lang='vi_VN')
-        self.assertEqual(page.get_home_data(emp_vi)['person']['short_name'], 'Nguyễn Văn An')
+        self.assertEqual(page.get_home_data(emp_vi)['person']['short_name'], 'An')
+        for name, expected in [('Nguyen Van An', 'An'), ('Đoàn Văn Hùng', 'Hùng'),
+                               ('Lương Thị Hoa', 'Hoa'), ('Quách Thị Lan', 'Lan'), ('Châu Minh Khoa', 'Khoa'),
+                               ('Kiều Văn Nam', 'Nam'), (unicodedata.normalize('NFD', 'Nguyễn Văn An'), 'An')]:
+            self.assertEqual(page._pbme_greeting_name(self.env['hr.employee'].new({'name': name})), expected)
+        for name in ('Nguyễn Thị Mai', 'Mai Nguyễn', 'Lâm Hà', 'Thái Dương', 'Mai Nguyen',
+                     'Lam Kok Wai', 'Ho Siew Ling', 'Chu Wei Jie', 'Mai Schmidt', 'Le Roux Pierre',
+                     'Nguyễn Văn An (Andy)', 'Tran Thi Hoa - HR', 'Do Van Minh Jr.', 'Mai van der Berg',
+                     'Mai Forêt', 'Nguyễn Văn An Sales', 'Nguyen Van An Intern'):
+            person = self.env['hr.employee'].new({'name': name})
+            self.assertEqual(page._pbme_greeting_name(person), name)
         # Changing page language does not imply a change of name order.
         emp_en.name = 'Lan Nguyen'
         page = Home.with_user(en).with_context(lang='vi_VN')
-        self.assertEqual(page.get_home_data(emp_en)['person']['short_name'], 'Lan Nguyen')
+        self.assertEqual(page.get_home_data(emp_en)['person']['short_name'], 'Lan')
         # daypart on the person's own wall clock, frozen `now`
         en.write({'tz': 'Asia/Ho_Chi_Minh'})          # UTC+7
         H = Home.with_user(en)

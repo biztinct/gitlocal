@@ -64,14 +64,35 @@ async function run(kit, { lang, t }) {
   })) return;
 
   await kit.step({
-    en: 'Follow the row across to see the tax taken out.',
-    vi: 'Xem tiếp dòng đó sang bên phải để biết số thuế đã trừ.',
+    en: 'Swipe left on the table to see the tax taken out.',
+    vi: 'Vuốt bảng sang trái để xem số thuế đã trừ.',
     id: 'Geser ke kiri untuk melihat pajak yang dipotong pada baris itu.',
   });
   const taxCell = firstRow.nth(column);
-  await taxCell.evaluate(cell => cell.scrollIntoView({ block: 'nearest', inline: 'center', behavior: 'smooth' }));
-  await kit.hold(650);
-  await kit.highlight(taxCell, 1800);
+  await taxCell.evaluate(async cell => {
+    const panel = cell.closest('.pbme-tablewrap');
+    const start = panel.scrollLeft;
+    const month = cell.parentElement.cells[0].getBoundingClientRect();
+    const target = cell.getBoundingClientRect();
+    const end = Math.min(panel.scrollWidth - panel.clientWidth,
+      start + target.left + target.width / 2 - (month.right + panel.getBoundingClientRect().right) / 2);
+    if (end - start < 24) throw new Error('No sideways movement to the tax column');
+    const at = performance.now();
+    await new Promise(resolve => {
+      function swipe(now) {
+        const t = Math.min(1, Math.max(0, (now - at) / 850));
+        panel.scrollLeft = start + (end - start) * (1 - Math.cos(Math.PI * t)) / 2;
+        if (t < 1) requestAnimationFrame(swipe);
+        else resolve();
+      }
+      requestAnimationFrame(swipe);
+    });
+    const box = cell.getBoundingClientRect();
+    if (panel.scrollLeft - start < 24 || box.left < month.right - 1 || box.right > panel.getBoundingClientRect().right + 1) {
+      throw new Error('Tax amount did not move fully into view beside the month');
+    }
+  });
+  await kit.highlight(taxCell, Math.max(1800, kit.until - Date.now()));
 
   await kit.step({
     en: 'The amount above is the total tax for that year.',

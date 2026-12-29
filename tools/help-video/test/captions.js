@@ -100,4 +100,55 @@ assert.deepEqual(overruns(timed, [2651, 2500, 2800], 7.52), [
 ]);
 console.log('PASS 150 ms allowed, 151 ms rejected, final slot measured to video end');
 
-pacing().then(spokenPacing).catch(error => { console.error(error); process.exitCode = 1; });
+async function visiblePhoneCue() {
+  const kit = new Kit({ key: 'dry' }, { lang: 'vi' });
+  const realNow = Date.now;
+  let now = kit.started = 1000, covered = false, marked = false;
+  const times = [];
+  kit.hold = async ms => { now += ms; };
+  kit.brandCheck = kit._screenLanguage = async () => {};
+  kit.narration = { measure: async () => 3600 };
+  const button = {
+    isConnected: true, closest: () => null, contains: node => node === button,
+    scrollIntoView: () => { now += 600; },
+    getBoundingClientRect: () => ({ left: 10, right: 110, top: 700, bottom: 750, width: 100, height: 50 }),
+    animate: () => { marked = true; return { cancel: () => { marked = false; } }; },
+  };
+  const target = {
+    waitFor: async () => {},
+    evaluateHandle: async create => {
+      const context = {
+        innerHeight: 844, innerWidth: 390, performance: { now: () => now },
+        document: {
+          querySelector: () => ({ getBoundingClientRect: () => ({ top: covered ? 740 : 780, height: 64 }) }),
+          elementFromPoint: () => button,
+        },
+        setTimeout: (cb, ms) => { now += ms; cb(); },
+        getComputedStyle: () => {
+          times.push(now);
+          return { outlineColor: marked ? 'rgb(232, 89, 12)' : 'transparent' };
+        },
+      };
+      const handle = await require('node:vm').runInNewContext('(' + create + ')', context)(button);
+      return { evaluate: async fn => fn(handle), dispose: async () => {} };
+    },
+  };
+  try {
+    Date.now = () => now;
+    await kit.step(short);
+    await kit.present(target, short);
+    assert.equal(kit.cues[0].end, 4);
+    assert.equal(kit.cues[1].start, 4.6);
+    assert.equal(kit.cues[1].end, 8.6);
+    assert.deepEqual(times, [5600, 7000, 9000, 9600]);
+    assert.equal(marked, false);
+    covered = true;
+    await assert.rejects(kit.present(target, short), /clipped or covered/);
+    assert.equal(kit.cues.length, 2);
+  } finally {
+    Date.now = realNow;
+  }
+  console.log('PASS phone outline at start, 35%, 85% and end, with covered Send rejected');
+}
+
+pacing().then(spokenPacing).then(visiblePhoneCue).catch(error => { console.error(error); process.exitCode = 1; });

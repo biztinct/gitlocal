@@ -29,7 +29,7 @@ _TEMPLATES = ('portal_breadcrumbs_expenses', 'portal_my_home_expenses',
 
 #: Words built in Python that the pages, the home and My requests print.
 _CODE_WORDS = (
-    'Draft', 'Waiting approval', 'Approved — being paid', 'Paid',
+    'Draft', 'Waiting for approval', 'Approved — being paid', 'Paid',
     'Refused — see why', 'Refused — your turn', 'Expenses', 'Sent',
     '1 expense claim refused — fix and resend',
     '%s expense claims refused — fix and resend',
@@ -42,7 +42,7 @@ _CODE_WORDS = (
     'Type how much you paid. It has to be more than zero.',
     'Pick what the receipt was for.',
     'The receipt date cannot be in the future.',
-    'your HR team', 'Their manager', 'Finance approver',
+    'your HR team', 'Their manager', 'Your manager', 'Finance approver',
 )
 
 
@@ -93,10 +93,15 @@ class TestPoGate(TransactionCase):
                 if any(o[0].startswith('code:') for o in e.occurrences)}
         self.assertEqual(sorted(set(_CODE_WORDS) - have), [])
 
-    def test_e1_12_words_render_in_vietnamese(self):
-        """The loader really loaded them (a dropped entry stays English)."""
-        if not self.env['res.lang']._lang_get('vi_VN'):
-            self.skipTest('Vietnamese is not installed on this database')
-        Facade = self.env['pb.me.expense'].with_context(lang='vi_VN')
-        labels = Facade._labels()
-        self.assertNotEqual(labels['submitted'][0], 'Waiting approval')
+    def test_e1_12_submitted_label_matches_my_requests(self):
+        for lang, expected in [('en_US', 'Waiting for approval'), ('vi_VN', 'Đang chờ duyệt'),
+                               ('id_ID', 'Menunggu persetujuan')]:
+            if not self.env['res.lang']._lang_get(lang):
+                self.env['res.lang']._activate_lang(lang)
+            facade = self.env['pb.me.expense'].with_context(lang=lang)
+            home = self.env['pb.me.home'].with_context(lang=lang)
+            source, = [s for s in home._my_requests_sources() if s['key'] == 'expense_claim']
+            self.assertEqual(source['states']['draft'], facade._labels()['draft'])
+            self.assertEqual(source['states']['draft'][1], 'act')
+            self.assertEqual(facade._labels()['submitted'], (expected, 'wait'))
+            self.assertEqual(source['states']['submitted'], (expected, 'wait'))

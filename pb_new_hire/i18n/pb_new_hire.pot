@@ -575,7 +575,7 @@ msgstr ""
 #. module: pb_new_hire
 #. odoo-python
 #: code:addons/pb_new_hire/models/studio_welcome.py:0
-msgid "%s, by a link"
+msgid "%s, by a separate form link"
 msgstr ""
 
 #. module: pb_new_hire
@@ -784,7 +784,7 @@ msgstr ""
 #. module: pb_new_hire
 #. odoo-python
 #: code:addons/pb_new_hire/models/studio_welcome.py:0
-msgid "A short form, by a link."
+msgid "A short form with its own link."
 msgstr ""
 
 #. module: pb_new_hire
@@ -6990,4 +6990,34 @@ msgstr ""
 #. odoo-javascript
 #: code:addons/pb_new_hire/static/src/js/step_pay.js:0
 msgid "%(scheme)s · %(month)s"
+msgstr ""
+
+#. module: pb_new_hire
+#. odoo-python
+#: code:addons/pb_new_hire/models/studio_welcome.py:0
+msgid "Vietnamese"
+msgstr ""
+
+#. module: pb_new_hire
+#. odoo-javascript
+#: code:addons/pb_new_hire/static/src/js/step_role.js:0
+msgid "Written in %s"
+msgstr ""
+
+#. module: pb_new_hire
+#. odoo-python
+#: code:addons/pb_new_hire/models/studio.py:0
+msgid "Vietnam"
+msgstr ""
+
+#. module: pb_new_hire
+#. odoo-python
+#: code:addons/pb_new_hire/models/studio_welcome.py:0
+msgid "Indonesian"
+msgstr ""
+
+#. module: pb_new_hire
+#. odoo-python
+#: code:addons/pb_new_hire/models/studio_welcome.py:0
+msgid "English"
 msgstr ""

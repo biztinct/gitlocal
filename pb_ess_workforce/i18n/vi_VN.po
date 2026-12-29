@@ -1882,7 +1882,7 @@ msgstr "Giờ ra phải sau giờ vào."
 #. odoo-python
 #: code:addons/pb_ess_workforce/models/ess_workforce.py:0
 msgid "That is more than 16 hours. Check AM and PM."
-msgstr "Như vậy là hơn 16 giờ. Hãy kiểm tra SA và CH."
+msgstr "Khoảng thời gian này dài hơn 16 giờ. Hãy kiểm tra giờ vào và giờ ra."
 
 #. module: pb_ess_workforce
 #. odoo-python
@@ -2161,3 +2161,62 @@ msgstr "Bắt đầu bằng"
 #: model_terms:ir.ui.view,arch_db:pb_ess_workforce.portal_my_work_leave
 msgid "End with"
 msgstr "Kết thúc bằng"
+
+#. module: pb_ess_workforce
+#. odoo-python
+#: code:addons/pb_ess_workforce/models/ess_workforce.py:0
+msgid "Submitted"
+msgstr "Đã gửi"
+
+#. module: pb_ess_workforce
+#. odoo-python
+#: code:addons/pb_ess_workforce/controllers/portal.py:0
+msgid "Choose an hour from 00 to 23 and minutes from 00 to 59."
+msgstr "Chọn giờ từ 00 đến 23 và phút từ 00 đến 59."
+
+#. module: pb_ess_workforce
+#. odoo-python
+#: code:addons/pb_ess_workforce/models/ess_workforce.py:0
+msgid "Vietnam — Weekday Overtime"
+msgstr "Việt Nam — Làm thêm ngày thường"
+
+#. module: pb_ess_workforce
+#. odoo-python
+#: code:addons/pb_ess_workforce/models/ess_workforce.py:0
+msgid "Default — Weekday Overtime"
+msgstr "Mặc định — Làm thêm ngày thường"
+
+#. module: pb_ess_workforce
+#. odoo-python
+#: code:addons/pb_ess_workforce/models/ess_workforce.py:0
+msgid "Vietnam — Weekend Overtime"
+msgstr "Việt Nam — Làm thêm cuối tuần"
+
+#. module: pb_ess_workforce
+#. odoo-python
+#: code:addons/pb_ess_workforce/models/ess_workforce.py:0
+msgid "Default — Weekend Overtime"
+msgstr "Mặc định — Làm thêm cuối tuần"
+
+#. module: pb_ess_workforce
+#. odoo-python
+#: code:addons/pb_ess_workforce/models/ess_workforce.py:0
+msgid "Vietnam — Public Holiday Overtime"
+msgstr "Việt Nam — Làm thêm ngày lễ"
+
+#. module: pb_ess_workforce
+#. odoo-python
+#: code:addons/pb_ess_workforce/models/ess_workforce.py:0
+msgid "Vietnam — Night Shift Premium"
+msgstr "Việt Nam — Phụ cấp ca đêm"
+
+#. module: pb_ess_workforce
+#. odoo-python
+#: code:addons/pb_ess_workforce/models/ess_workforce.py:0
+msgid "Default — Holiday Overtime"
+msgstr "Mặc định — Làm thêm ngày lễ"
+
+#. module: pb_ess_workforce
+#: model_terms:ir.ui.view,arch_db:pb_ess_workforce.portal_my_work_timesheet
+msgid "There is no day to fix in this week."
+msgstr "Tuần này không có ngày nào cần chỉnh sửa."

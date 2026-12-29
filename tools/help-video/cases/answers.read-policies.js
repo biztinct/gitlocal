@@ -2,6 +2,8 @@ const { people, tabs } = require('./common');
 
 const meta = {
   key: 'answers.read-policies', group: 'Get an answer', set: 1, role: 'employee',
+  // Keep Read's new-tab navigation visible to openGuide's PDF route.
+  browser: { serviceWorkers: 'block' },
   title: {
     en: 'Read the company policies',
     vi: 'Đọc chính sách công ty',
@@ -17,7 +19,8 @@ const meta = {
 
 async function run(kit) {
   const page = kit.page;
-  const policyTitle = 'Staff handbook';
+  const sample = require('../seed/samples.json')[kit.lang];
+  const policyTitle = sample.handbook;
   // pb_me_portal_website/views/pbme_chrome.xml:59–68, pb_me_portal/models/pb_me_home.py:275.
   const more = tabs(page).more;
   // pb_me_portal/views/portal_templates.xml:31, 185–198 wraps the link from
@@ -53,39 +56,29 @@ async function run(kit) {
     return true;
   })) return;
 
-  await kit.step({
+  await kit.present(preview, {
     en: 'Find the guide you need. The short preview shows what it is about.',
     vi: 'Tìm hướng dẫn bạn cần. Đoạn xem trước cho biết nội dung chính.',
     id: 'Cari panduan yang Anda perlukan. Lihat ringkasannya untuk tahu isinya.',
   });
   if (!await kit.check('The handbook preview includes the seeded rule', async () => {
     await preview.waitFor({ state: 'visible' });
-    return (await kit.text(preview)).includes('Tell your manager before you swap a shift.');
+    return (await kit.text(preview)).includes(sample.rule);
   })) return;
-  await kit.scrollTo(card);
 
-  await kit.scrollTo(read);
-  await kit.step({
+  await kit.present(read, {
     en: 'Tap {ui:Read} to open the guide.',
     vi: 'Chạm {ui:Đọc} để mở hướng dẫn.',
     id: 'Ketuk {ui:Baca} untuk membuka panduan.',
   });
-  // Check the actual link with Lan's session while the recording stays on the card.
-  await kit.check('Read returns the inline handbook PDF', async () => {
-    const url = new URL(await read.getAttribute('href'), page.url());
-    const file = await page.request.get(url.href);
-    try {
-      const headers = file.headers();
-      if (file.status() !== 200 || !/^application\/pdf(?:;|$)/i.test(headers['content-type'] || '') ||
-          !/^inline\b/i.test(headers['content-disposition'] || '')) {
-        throw new Error(`Expected an inline PDF, saw HTTP ${file.status()} ${headers['content-type']} ${headers['content-disposition']}`);
-      }
-      return (await file.body()).subarray(0, 5).toString() === '%PDF-';
-    } finally {
-      await file.dispose();
-    }
+  if (!await kit.check('Read opens the inline handbook PDF with the same rule',
+    () => kit.openGuide(read, sample))) return;
+  await kit.step({
+    en: 'Read the rule in the guide. Tell your manager before you swap a shift.',
+    vi: 'Đọc quy định trong sổ tay. Báo cho quản lý trước khi đổi ca.',
+    id: 'Baca aturan di panduan. Beri tahu atasan sebelum bertukar sif.',
   });
-  await kit.highlight(read, 2500);
+  await kit.finishCaption();
 }
 
 module.exports = { meta, run };

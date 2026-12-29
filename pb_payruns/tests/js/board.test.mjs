@@ -3,7 +3,19 @@ import { check, load, mount, summary } from "../../../pb_learn/tests/js/harness.
 
 const pb = globalThis.__pb;
 const stub = pb.stub;
-pb.stub = spec => spec === "@pb_filter_kit/js/filter_kit" ? { useFilterKit: () => ({ total: 1 }) } : stub(spec);
+const localization = { decimalPoint: ".", thousandsSep: "," };
+pb.stub = spec => {
+    if (spec === "@web/core/l10n/localization") return { localization };
+    // Keep named fields until the screen passes the amount to sprintf.
+    if (spec === "@web/core/l10n/translation") {
+        return { _t: (text, ...args) => args.length ? stub(spec)._t(text, ...args) : text };
+    }
+    if (spec === "@web/core/utils/strings") {
+        return { sprintf: (text, fields) => text.replace(/%\((\w+)\)s/g, (_, key) => fields[key]) };
+    }
+    if (spec === "@pb_filter_kit/js/filter_kit") return { useFilterKit: () => ({ total: 1 }) };
+    return stub(spec);
+};
 const { PbPayruns } = await load("@pb_payruns/js/payruns");
 const board = await mount(PbPayruns, {}, {}, { start: false });
 check(board.kit.noun === "pay run", "one run uses the singular");
@@ -41,4 +53,31 @@ screen.state = { data: { money: { currency_warning: "Multiple currencies" }, hea
 check(screen.money(200) === "—", "a mixed run cannot show a total under a single currency symbol");
 screen.state.data.money.currency_warning = "";
 check(screen.money(200) === "$200", "a single-currency run still shows its figures");
+const { PbPayrunsKanbanController } = await load("@pb_payruns/js/payruns_kanban");
+const kanban = new PbPayrunsKanbanController();
+kanban.pbState = { currency: "₫" };
+for (const [point, mark] of [[".", ","], [",", "."], [",", "\u202f"], [",", "\u00a0"], [",", " "],
+                             [".", "'"], [".", "|"], [".", ""], [",", false]]) {
+    Object.assign(localization, { decimalPoint: point, thousandsSep: mark });
+    const sep = mark || "";
+    screen.state.data.header = { symbol: "₫", decimals: 0 };
+    const compact = "₫50" + point + "2";
+    check(board.money(50200000, "₫") === compact + "M", "board shows " + compact);
+    check(kanban.pbMoney(50200000) === compact + "M", "kanban shows " + compact);
+    check(screen.short(50200000) === compact + "m", "open run shows " + compact);
+    check(screen.short(2e9) === "₫2bn" && screen.short(20e9) === "₫20bn", "whole billions keep integer zeros");
+    check(screen.money(50200000) === "₫" + ["50", "200", "000"].join(sep), "full dong total uses the group mark");
+    screen.state.data.header = { symbol: "$", decimals: 2 };
+    const full = "1" + sep + "234" + point + "50";
+    check(screen.money(-1234.5) === "−$" + full && screen.moneyBare(-1234.5) === full,
+        "signed and bare figures use matching separators and currency precision");
+    const signed = "−$" + full;
+    const short = "$1" + point + "2 million";
+    const sentence = `2 people received ${signed}, out of ${short}.`;
+    screen.state.data.money.sentence = sentence;
+    const parts = screen.sentenceParts;
+    check(parts.map(p => p.t).join("") === sentence &&
+        parts.filter(p => p.b).map(p => p.t).join("/") === ["2 people", signed, short].join("/"),
+        "the complete amount is bold without adjacent punctuation");
+}
 summary();

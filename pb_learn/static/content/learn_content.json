@@ -21884,8 +21884,8 @@
           "screen": "wftimeoff",
           "timeout": 0,
           "tip": {
-            "en": "Apply for, at the top, files leave for someone who cannot.",
-            "vi": "Đăng ký thay, ở phía trên, nộp đơn nghỉ cho người không tự làm được."
+            "en": "Choose Apply for leave at the top to send a request for someone else.",
+            "vi": "Chọn Đăng ký nghỉ thay ở đầu trang để gửi đơn nghỉ cho người khác."
           },
           "title": {
             "en": "The approval queue",
@@ -26117,8 +26117,8 @@
       },
       "navs": [],
       "next_step": {
-        "en": "Choose Apply for to file a request for someone else. If the employee has already sent one, find the existing request and check its dates and status.",
-        "vi": "Bạn chọn Đăng ký thay để gửi đơn cho người khác. Nếu nhân viên đã gửi đơn, hãy tìm đơn hiện có để kiểm tra ngày nghỉ và trạng thái."
+        "en": "Choose Apply for leave to send a request for someone else. If the employee has already sent one, find the existing request and check its dates and status.",
+        "vi": "Bạn chọn Đăng ký nghỉ thay để gửi đơn cho người khác. Nếu nhân viên đã gửi đơn, hãy tìm đơn hiện có để kiểm tra ngày nghỉ và trạng thái."
       },
       "open": "pb_timeoff.action_pb_timeoff",
       "places": [
@@ -47137,13 +47137,13 @@
                 "vi": "Giang báo ốm qua điện thoại và không dùng được ứng dụng. Lan chọn Giang, chọn loại nghỉ ốm đang có và kiểm tra đơn chỉ gồm ngày Giang đã báo."
               },
               "kicker": {
-                "en": "Apply for",
-                "vi": "Đăng ký thay"
+                "en": "Apply for leave",
+                "vi": "Đăng ký nghỉ thay"
               },
               "lines": [],
               "look": {
-                "en": "On Time Off, find Apply for. Use it when you need to file leave on behalf of an employee.",
-                "vi": "Trên trang Nghỉ phép, bạn tìm Đăng ký thay khi cần nộp đơn nghỉ cho một nhân viên."
+                "en": "On Time Off, choose Apply for leave to send a request for an employee.",
+                "vi": "Trên trang Nghỉ phép, chọn Đăng ký nghỉ thay để gửi đơn cho một nhân viên."
               },
               "means": {
                 "en": "Choose the employee first. Then choose the type of leave and the dates. The panel beside the form counts the days and shows what is left after.",
@@ -47258,8 +47258,8 @@
             "vi": "Bỏ qua dấu gần giới hạn trên tăng ca. Việt Nam giới hạn tăng ca theo tháng và theo năm; dấu đó là lời cảnh báo."
           },
           {
-            "en": "Filing leave for someone without telling them. Apply for is meant for when they cannot, and it is recorded.",
-            "vi": "Đăng ký nghỉ thay một người mà không báo họ. Đăng ký thay dành cho lúc họ không tự làm được, và việc đó được ghi lại."
+            "en": "Filing leave for someone without telling them. Use Apply for leave only when they cannot send the request themselves. The system records who sent it.",
+            "vi": "Nộp đơn nghỉ thay người khác mà không báo cho họ. Chỉ chọn Đăng ký nghỉ thay khi họ không thể tự gửi đơn. Hệ thống ghi lại người gửi."
           }
         ],
         "prereq": {
@@ -47637,5 +47637,5 @@
       }
     }
   ],
-  "version": "e2e644b94062"
+  "version": "44338cda1505"
 }

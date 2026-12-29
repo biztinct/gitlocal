@@ -189,7 +189,7 @@ class TestWf2p6cAskAgain(_SentBackFixture, EssWorkforceCase):
             self.assertEqual(new.request_date_from_period, 'am')
             self.assertEqual(new.pb_again_of_id, back)
             rows = self._rows(user)
-            self.assertEqual(rows[new.id]['state_label'], 'Waiting approval')
+            self.assertEqual(rows[new.id]['state_label'], 'Waiting for approval')
             self.assertEqual(rows[new.id]['again_of']['id'], back.id)
             self.assertTrue(rows[new.id]['again_of']['label'].startswith(
                 'Asked again after the request for'))

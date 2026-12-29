@@ -1,17 +1,17 @@
-const { nextWeekday, people, tabs } = require('./common');
+const { nextWeekday, people, tabs, dayShift } = require('./common');
 
 const meta = {
   key: 'time.see-and-confirm-shifts', group: 'Time', set: 1, role: 'employee',
-  title: { en: 'See and confirm your shifts', vi: 'Xem và xác nhận ca làm', id: 'Melihat dan mengonfirmasi giliran kerja' },
+  title: { en: 'See and confirm your shifts', vi: 'Xem và xác nhận ca làm', id: 'Melihat dan mengonfirmasi sif' },
   ask: {
     en: ['see my shifts', 'confirm next week', 'check my schedule'],
     vi: ['xem ca làm', 'xác nhận ca tuần tới', 'xem lịch làm việc'],
-    id: ['lihat giliran kerja', 'konfirmasi jadwal minggu depan', 'cek jadwal kerja'],
+    id: ['lihat sif', 'konfirmasi jadwal minggu depan', 'cek jadwal kerja'],
   },
   pages: ['/my/more', '/my/work/schedule'], login: people.employee.login,
 };
 
-async function run(kit) {
+async function run(kit, { lang }) {
   const page = kit.page;
   // pb_me_portal_website/views/pbme_chrome.xml:59–63, tab from pb_me_portal/models/pb_me_home.py:275.
   const more = tabs(page).more;
@@ -46,7 +46,7 @@ async function run(kit) {
   if (!await kit.check('Next week has five shifts from eight in the morning to five in the afternoon', async () => {
     await form.waitFor();
     const times = await shifts.locator('.pbew-shift__t').allInnerTexts();
-    if (times.length !== 5 || !times.every(time => time.trim() === '08:00 AM – 05:00 PM') ||
+    if (times.length !== 5 || !times.every(time => time.trim() === dayShift(lang)) ||
         await confirmed.count() !== 0) {
       throw new Error(`Expected five unconfirmed day shifts, saw ${times}`);
     }
@@ -58,7 +58,7 @@ async function run(kit) {
   await kit.step({
     en: 'Tap {ui:Confirm week} to confirm all five shifts.',
     vi: 'Chạm {ui:Xác nhận cả tuần} để xác nhận cả năm ca.',
-    id: 'Ketuk {ui:Konfirmasi minggu} untuk mengonfirmasi kelima giliran kerja.',
+    id: 'Ketuk {ui:Konfirmasi minggu} untuk mengonfirmasi kelima sif.',
   });
   await kit.scrollTo(confirm);
   await kit.tap(confirm);
@@ -66,7 +66,7 @@ async function run(kit) {
   await kit.step({
     en: 'Now you can see that all five shifts are confirmed.',
     vi: 'Bây giờ bạn thấy cả năm ca đã được xác nhận.',
-    id: 'Sekarang kelima giliran kerja sudah dikonfirmasi.',
+    id: 'Sekarang kelima sif sudah dikonfirmasi.',
   });
   await kit.check('The five shifts stay confirmed after reload', async () => {
     await confirmed.first().waitFor();

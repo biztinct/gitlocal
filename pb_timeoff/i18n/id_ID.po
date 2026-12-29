@@ -1386,8 +1386,8 @@ msgstr "Halaman berikutnya"
 #. odoo-javascript
 #: code:addons/pb_timeoff/static/src/xml/timeoff_tabs.xml:0
 #: code:addons/pb_timeoff/static/src/xml/pb_timeoff.xml:0
-msgid "Apply for"
-msgstr "Ajukan untuk"
+msgid "Apply for leave"
+msgstr "Ajukan cuti"
 
 #. module: pb_timeoff
 #. odoo-javascript
@@ -4356,6 +4356,7 @@ msgstr "Dari"
 #. module: pb_timeoff
 #. odoo-javascript
 #: code:addons/pb_timeoff/static/src/js/timeoff_palette.js:0
+#: model_terms:ir.ui.view,arch_db:pb_timeoff.portal_my_holidays
 msgid "Holidays"
 msgstr "Hari libur"
 
@@ -5980,3 +5981,9 @@ msgstr "Pengajuan melebihi jatah tahun depan. Kurangi hari atau minta HR memerik
 #: code:addons/pb_timeoff/models/advance_booking.py:0
 msgid "Send separate annual leave requests for December and January."
 msgstr "Ajukan cuti tahunan bulan Desember dan Januari secara terpisah."
+
+#. module: pb_timeoff
+#. odoo-python
+#: code:addons/pb_timeoff/models/timeoff_request.py:0
+msgid "Half a day counted"
+msgstr "Dihitung setengah hari"

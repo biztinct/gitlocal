@@ -45,7 +45,7 @@ EXPENSE_PROCESS_KEY = 'expense'
 #: button: every expense of the claim is paid.
 CLAIM_STATES = [
     ('draft', 'Draft'),
-    ('submitted', 'Waiting approval'),
+    ('submitted', 'Waiting for approval'),
     ('approved', 'Approved'),
     ('refused', 'Refused'),
     ('paid', 'Paid'),

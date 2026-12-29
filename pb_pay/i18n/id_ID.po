@@ -1796,7 +1796,7 @@ msgstr "Semua data telah dipindahkan. Modul perencanaan lama sudah dapat dihapus
 #. module: pb_pay
 #: model_terms:ir.ui.view,arch_db:pb_pay.portal_my_pay
 msgid "Everything here is about you and nobody else. If a figure looks\n              wrong, your manager or the people team can look at it with you."
-msgstr "Halaman ini hanya memuat data Anda sendiri. Jika ada angka yang tampak keliru, hubungi manajer atau tim SDM untuk memeriksanya bersama."
+msgstr "Halaman ini hanya memuat data Anda sendiri. Jika ada angka yang tampak keliru, hubungi atasan atau HR untuk memeriksanya bersama."
 
 #. module: pb_pay
 #. odoo-javascript
@@ -4888,7 +4888,7 @@ msgstr "Belum ada panduan sehingga semua usulan awal bernilai nol. Tutup tampila
 #. odoo-python
 #: code:addons/pb_pay/controllers/portal.py:0
 msgid "There is no open contract on your record, so there is no monthly figure to show. The people team can put that right."
-msgstr "Belum ada kontrak aktif pada data Anda sehingga gaji bulanan belum dapat ditampilkan. Hubungi tim SDM untuk memeriksanya."
+msgstr "Belum ada kontrak aktif pada data Anda sehingga gaji bulanan belum dapat ditampilkan. Hubungi HR untuk memeriksanya."
 
 #. module: pb_pay
 #. odoo-python
@@ -5009,7 +5009,7 @@ msgstr "Pemeriksaan gagal dijalankan: %(why)s"
 #. odoo-python
 #: code:addons/pb_pay/controllers/portal.py:0
 msgid "This company does not show pay details here. Your payslips are still under “Payslips”, and your manager or the people team can answer anything else."
-msgstr "Perusahaan ini tidak menampilkan rincian gaji di sini. Slip gaji tetap tersedia di “Slip gaji”. Hubungi manajer atau tim SDM jika ada pertanyaan."
+msgstr "Perusahaan ini tidak menampilkan rincian gaji di sini. Slip gaji tetap tersedia di “Slip gaji”. Hubungi atasan atau HR jika ada pertanyaan."
 
 #. module: pb_pay
 #. odoo-python

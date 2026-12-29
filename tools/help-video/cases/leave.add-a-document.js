@@ -57,7 +57,7 @@ async function run(kit, { lang, t }) {
   await kit.step({
     en: 'Find your request in {ui:My requests}. Tap {ui:Add a document}.',
     vi: 'Tìm đơn trong {ui:Đơn của tôi}. Chạm {ui:Thêm giấy tờ}.',
-    id: 'Cari permintaan di {ui:Pengajuan saya}. Ketuk {ui:Tambahkan dokumen}.',
+    id: 'Cari pengajuan di {ui:Pengajuan saya}. Ketuk {ui:Tambahkan dokumen}.',
   });
   await kit.scrollTo(open);
   await kit.tap(open);
@@ -82,7 +82,7 @@ async function run(kit, { lang, t }) {
   await kit.step({
     en: 'Tap {ui:Add it} to save the file with your request.',
     vi: 'Chạm {ui:Thêm} để lưu tệp vào đơn.',
-    id: 'Ketuk {ui:Tambahkan} untuk menyimpan file pada permintaan Anda.',
+    id: 'Ketuk {ui:Tambahkan} untuk menyimpan file pada pengajuan Anda.',
   });
   await kit.scrollTo(save);
   // pb_ess_workforce/controllers/portal.py:263–270.
@@ -92,13 +92,12 @@ async function run(kit, { lang, t }) {
     kit.tap(save),
   ]);
 
-  await kit.step({
+  await kit.present(saved, {
     en: 'The file now appears on your request.',
     vi: 'Tệp đã hiện trên đơn của bạn.',
-    id: 'File kini muncul pada permintaan Anda.',
+    id: 'File kini muncul pada pengajuan Anda.',
   });
   await kit.check('The saved file is linked from that request', async () => {
-    await kit.scrollTo(saved);
     return await row.getAttribute('data-pbew-leave') === requestId && await saved.isVisible();
   });
 }

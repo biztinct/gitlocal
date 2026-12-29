@@ -15,7 +15,8 @@ const meta = {
   pages: ['/my/more', '/my/ask-hr', '/my/ask-hr/new'], login: people.employee.login,
 };
 
-async function run(kit, { t }) {
+async function run(kit, { lang, t }) {
+  const sample = require('../seed/samples.json')[lang];
   const page = kit.page;
   // pb_me_portal_website/views/pbme_chrome.xml:59–68, pb_me_portal/models/pb_me_home.py:275.
   const more = tabs(page).more;
@@ -45,9 +46,9 @@ async function run(kit, { t }) {
   const questionBody = t('Where can I see them?', 'Tôi xem ở đâu?', 'Di mana saya bisa melihatnya?');
 
   await kit.step({
-    en: 'Tap {ui:More}, then open {ui:Ask HR}.',
-    vi: 'Chạm {ui:Khác}, rồi mở {ui:Hỏi Nhân sự}.',
-    id: 'Ketuk {ui:Lainnya}, lalu buka {ui:Tanya HR}.',
+    en: 'Tap {ui:More}, then open {ui:Ask HR}. Tap {ui:Ask HR} at the top.',
+    vi: 'Chạm {ui:Khác}, rồi mở {ui:Hỏi Nhân sự}. Chạm {ui:Hỏi Nhân sự} ở trên.',
+    id: 'Ketuk {ui:Lainnya}, lalu buka {ui:Tanya HR}. Ketuk {ui:Tanya HR} di atas.',
   });
   await kit.scrollTo(more);
   await kit.tap(more);
@@ -55,15 +56,16 @@ async function run(kit, { t }) {
   await kit.tap(tile);
   await newQuestion.waitFor({ state: 'visible' });
 
-  await kit.step({
-    en: 'Tap {ui:Ask HR} at the top. Enter a subject and your question.',
-    vi: 'Chạm {ui:Hỏi Nhân sự} ở trên. Nhập tiêu đề và câu hỏi.',
-    id: 'Ketuk {ui:Tanya HR} di atas. Tulis subjek dan pertanyaan Anda.',
-  });
   await kit.scrollTo(newQuestion);
+  await kit.finishCaption();
   await kit.tap(newQuestion);
   await kit.fill(subject, questionTitle);
   await kit.fill(details, questionBody);
+  await kit.present(details.locator('..'), {
+    en: 'Enter a subject. Write your question in {ui:Details (optional)}.',
+    vi: 'Nhập tiêu đề. Viết câu hỏi vào ô {ui:Chi tiết (không bắt buộc)}.',
+    id: 'Isi subjek. Tulis pertanyaan di {ui:Rincian (opsional)}.',
+  });
   if (!await kit.check('Both fields show the complete question before sending', async () =>
     await kit.value(subject) === questionTitle && await kit.value(details) === questionBody)) return;
   await kit.hold(700);
@@ -100,8 +102,8 @@ async function run(kit, { t }) {
   await kit.tap(answeredRow);
   if (await kit.check('The earlier question shows the saved answer from HR', async () => {
     await answerState.waitFor({ state: 'visible' });
-    return await kit.text(sentTitle) === 'Where can I see my payslips?' &&
-      await kit.text(answer) === 'Tap the pay icon at the bottom of the screen.';
+    return await kit.text(sentTitle) === sample.question && await kit.text(question) === sample.details &&
+      await kit.text(answer) === sample.answer;
   })) {
     await kit.scrollTo(answer);
     await kit.hold(1200);

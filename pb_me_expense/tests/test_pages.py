@@ -111,11 +111,11 @@ class TestExpensePages(ExpenseFixtures, HttpCase):
         self.assertEqual(self.url_open(full.group(0), timeout=60).status_code, 200)
         self.assertIn(self._money(120000), text)
         self.assertIn('pbex-pill--wait', text)
-        self.assertIn('Waiting approval', text)
+        self.assertIn('Waiting for approval', text)
         step = claim.approval_request_id.step_ids.filtered(lambda s: s.status == 'active')
-        self.assertIn(step.title, text, 'the step name is on the page')
-        self.assertIn('E1 Manager Minh', text)
-        self.assertIn('Sent to E1 Manager Minh', text, 'the toast names who has it')
+        self.assertEqual(step.title, 'Their manager', 'the saved route keeps its original title')
+        self.assertIn('With E1 Manager Minh (Your manager)', text)
+        self.assertIn('Sent to E1 Manager Minh (Your manager)', text, 'the toast names who has it')
 
         listing = self._text(self.url_open('/my/expenses', timeout=60))
         self.assertIn('/my/expenses/%s' % claim.id, listing)
@@ -255,7 +255,7 @@ class TestExpensePages(ExpenseFixtures, HttpCase):
         self.authenticate(self.share.login, PASSWORD)
         page = self._text(self.url_open('/my/expenses/%s' % claim.id, timeout=60))
         self.assertIn('Nobody is set up to approve this yet. HR can fix the route.', page)
-        self.assertIn('Waiting approval', page)
+        self.assertIn('Waiting for approval', page)
         if 'pb.ask.hr.ticket' in self.env:
             self.assertIn('/my/ask-hr/new', page)
 

@@ -27,6 +27,7 @@
  */
 import { Component, useState, useRef, useEffect, onWillStart, onMounted,
          onWillUnmount, reactive, useExternalListener } from "@odoo/owl";
+import { localization } from "@web/core/l10n/localization";
 import { registry } from "@web/core/registry";
 import { useService } from "@web/core/utils/hooks";
 import { _t } from "@web/core/l10n/translation";
@@ -281,23 +282,20 @@ export class PbPayrunScreen extends Component {
 
     money(amount) {
         if (this.d?.money?.currency_warning) return "—";
-        const h = this.header;
-        const dec = Math.max(0, h.decimals || 0);
         const v = Number(amount || 0);
-        const text = Math.abs(v).toLocaleString("en-US", {
-            minimumFractionDigits: dec, maximumFractionDigits: dec });
-        return `${v < 0 ? "−" : ""}${h.symbol}${text}`;
+        return `${v < 0 ? "−" : ""}${this.header.symbol}${this.moneyBare(v)}`;
     }
     moneyBare(amount) {
-        const h = this.header;
-        const dec = Math.max(0, h.decimals || 0);
-        return Math.abs(Number(amount || 0)).toLocaleString("en-US", {
-            minimumFractionDigits: dec, maximumFractionDigits: dec });
+        const dec = Math.max(0, this.header.decimals || 0);
+        const [whole, fraction] = Math.abs(Number(amount || 0)).toFixed(dec).split(".");
+        const grouped = whole.replace(/\B(?=(\d{3})+(?!\d))/g, () => localization.thousandsSep || "");
+        return fraction ? grouped + (localization.decimalPoint || ".") + fraction : grouped;
     }
     short(amount) {
         const v = Math.abs(Number(amount || 0));
         const sym = this.header.symbol;
-        const trim = (t) => (t.includes(".") ? t.replace(/0+$/, "").replace(/\.$/, "") : t);
+        const trim = (t) => t.includes(".") ? t.replace(/0+$/, "").replace(/\.$/, "")
+            .replace(".", localization.decimalPoint || ".") : t;
         if (v >= 1e9) {
             return sprintf(_t("%(amount)sbn"), { amount: sym + trim((v / 1e9).toFixed(2)) });
         }
@@ -316,9 +314,13 @@ export class PbPayrunScreen extends Component {
     /** The money sentence with the figures in bold, as in the mock-up. */
     get sentenceParts() {
         const text = this.d.money.sentence || "";
-        const sym = (this.header.symbol || "").replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+        const escape = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+        const sym = escape(this.header.symbol || "");
+        // Match a separator only between digits. Leave sentence punctuation outside the figure.
+        const marks = new Set([localization.thousandsSep, localization.decimalPoint, ".", ",", "'", " ", "\u00a0", "\u202f"]);
+        const number = `\\d+(?:(?:${[...marks].filter(Boolean).map(escape).join("|")})\\d+)*`;
         const words = "(?:\\s(?:billion|million|tỷ|triệu))?";
-        const re = new RegExp(`((?:^\\d+\\s\\S+)|−?${sym}[\\d.,]+${words})`, "g");
+        const re = new RegExp(`^\\d+\\s\\S+|−?${sym}${number}${words}`, "g");
         const parts = [];
         let last = 0;
         for (const m of text.matchAll(re)) {

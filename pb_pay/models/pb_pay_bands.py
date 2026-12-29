@@ -34,6 +34,7 @@ from collections import defaultdict
 
 from odoo import _, api, fields, models
 from odoo.exceptions import AccessError, UserError
+from odoo.tools.misc import formatLang
 
 from .bands_approval import BANDS_WRITE
 
@@ -154,7 +155,7 @@ class PbPayBands(models.AbstractModel):
         """One amount, written the way this currency writes it."""
         currency = currency or self.env.company.currency_id
         decimals = currency.decimal_places if currency else 2
-        text = '{:,.{d}f}'.format(float(amount or 0.0), d=decimals)
+        text = formatLang(self.env, float(amount or 0.0), digits=decimals)
         symbol = currency.symbol if currency else ''
         if currency and currency.position == 'before':
             return '%s%s' % (symbol, text)

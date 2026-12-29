@@ -27,6 +27,7 @@
  */
 import { Component, useState, useRef, useEffect, onWillStart, onMounted,
          onWillUnmount, onWillPatch, onPatched, markup } from "@odoo/owl";
+import { localization } from "@web/core/l10n/localization";
 import { registry } from "@web/core/registry";
 import { useService } from "@web/core/utils/hooks";
 import { _t } from "@web/core/l10n/translation";
@@ -921,8 +922,8 @@ export class PbPayruns extends Component {
         const cur = symbol || this.state.currency || "₫";
         const a = Math.abs(n);
         const sign = n < 0 ? "−" : "";
-        if (a >= 1e9) return _t("%sB", sign + cur + (a / 1e9).toFixed(2));
-        if (a >= 1e6) return _t("%sM", sign + cur + (a / 1e6).toFixed(1));
+        if (a >= 1e9) return _t("%sB", sign + cur + (a / 1e9).toFixed(2).replace(".", localization.decimalPoint || "."));
+        if (a >= 1e6) return _t("%sM", sign + cur + (a / 1e6).toFixed(1).replace(".", localization.decimalPoint || "."));
         if (a >= 1e3) return _t("%sK", sign + cur + (a / 1e3).toFixed(0));
         return sign + cur + Math.round(a);
     }

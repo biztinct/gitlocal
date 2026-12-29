@@ -115,6 +115,12 @@ async function test() {
     assert.equal(en.files.id, key + '.en.id.mp4');
     assert.equal(en.subs.vi, key + '.en.vi.vtt');
     assert.equal(vi, undefined, 'unrecorded screen');
+    const report = path.join(dir, 'run.json');
+    const recorded = JSON.parse(fs.readFileSync(report));
+    assert.equal(en.seconds, recorded.seconds);
+    fs.writeFileSync(report, JSON.stringify({ ...recorded, seconds: 97.25 }));
+    assert.equal(catalog(root).en.seconds, 97.25, 'A new recording replaces the previous length');
+    fs.writeFileSync(report, JSON.stringify(recorded));
     const movie = fs.readFileSync(file('en.mp4'));
     for (const voice of langs) fs.rmSync(file(voice + '.mp4'));
     assert.equal(catalog(root).en, undefined, 'captions and a silent master alone cannot be played');

@@ -42,7 +42,7 @@ async function run(kit, { t }) {
 
   await kit.step({
     en: 'Tap {ui:Requests} at the bottom of the screen.',
-    vi: 'Chạm {ui:Yêu cầu} ở cuối màn hình.',
+    vi: 'Chạm {ui:Đơn của tôi} ở cuối màn hình.',
     id: 'Ketuk {ui:Permintaan} di bagian bawah layar.',
   });
   await kit.scrollTo(requests);
@@ -55,6 +55,7 @@ async function run(kit, { t }) {
   });
   if (!await kit.check('All shows waiting sick leave and approved annual leave', async () =>
     await all.getAttribute('aria-current') === 'page' &&
+    await rows.filter({ hasText: require('../seed/samples.json')[kit.lang].question }).count() === 1 &&
     (await kit.text(waitingTitle)).startsWith(sick + ' · ') &&
     await showsApprovedAnnualLeave())) return;
   await kit.scrollTo(approvedLeave);

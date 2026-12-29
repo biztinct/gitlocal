@@ -31,7 +31,7 @@ msgstr "<span class=\"pbme-muted\">không thay đổi</span>"
 #. module: pb_me_portal
 #: model_terms:ir.ui.view,arch_db:pb_me_portal.portal_my_payslips
 msgid "<span class=\"pbme-pay-net-l\">Net pay</span>"
-msgstr "<span class=\"pbme-pay-net-l\">Tiền lương ròng</span>"
+msgstr "<span class=\"pbme-pay-net-l\">Lương thực nhận</span>"
 
 #. module: pb_me_portal
 #: model_terms:ir.ui.view,arch_db:pb_me_portal.ess_stepper
@@ -1974,7 +1974,7 @@ msgstr "Phê duyệt"
 #. odoo-python
 #: code:addons/pb_me_portal/models/pb_me_home.py:0
 msgid "Requests"
-msgstr "Yêu cầu"
+msgstr "Đơn của tôi"
 
 #. module: pb_me_portal
 #: model_terms:ir.ui.view,arch_db:pb_me_portal.portal_my_home_ess
@@ -2519,3 +2519,9 @@ msgstr "Giờ ra"
 #: model_terms:ir.ui.view,arch_db:pb_me_portal.pbme_clock_locations
 msgid "Open map"
 msgstr "Mở bản đồ"
+
+#. module: pb_me_portal
+#. odoo-python
+#: code:addons/pb_me_portal/models/pb_me_home.py:0
+msgid "Addresses"
+msgstr "Địa chỉ"

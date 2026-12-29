@@ -11,7 +11,7 @@ const meta = {
   pages: ['/my/more', '/my/work/clock'], login: people.employee.login,
 };
 
-async function run(kit, { t }) {
+async function run(kit, { lang, t }) {
   const page = kit.page;
   // pb_me_portal_website/views/pbme_chrome.xml:59–63, tab from pb_me_portal/models/pb_me_home.py:275.
   const more = tabs(page).more;
@@ -89,7 +89,8 @@ async function run(kit, { t }) {
     const times = await punches.allInnerTexts();
     if (await kit.value(attendance) !== started || await kit.value(action) !== 'in' ||
         await timer.isVisible() || times.length !== 2 ||
-        !times.every(time => /^\d{2}:\d{2} [AP]M$/.test(time.trim())) ||
+        !times.every(time => (lang === 'en' ? /^\d{2}:\d{2} [AP]M$/ :
+          lang === 'id' ? /^\d{2}\.\d{2}$/ : /^\d{2}:\d{2}$/).test(time.trim())) ||
         await last.count() !== 1 || await kit.text(last) !== times[1].trim()) {
       throw new Error(`Expected the same attendance closed with today's two clock times, saw ${times}`);
     }

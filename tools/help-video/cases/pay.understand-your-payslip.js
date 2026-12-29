@@ -66,6 +66,11 @@ async function run(kit, { t }) {
     vi: 'Xem {ui:Lương cơ bản} trước. Ở đây còn có các khoản như {ui:Phụ cấp ăn trưa}.',
     id: 'Lihat dulu {ui:Gaji pokok}. Di sini juga ada {ui:Tunjangan makan siang}.',
   });
+  if (!await kit.check('Basic salary and lunch allowance match the screen language', async () => {
+    const names = (await page.locator('.pbme-lines tbody tr td:first-child').allInnerTexts()).map(s => s.trim());
+    return names.includes(t('Basic salary', 'Lương cơ bản', 'Gaji pokok')) &&
+      names.includes(t('Lunch allowance', 'Phụ cấp ăn trưa', 'Tunjangan makan siang'));
+  })) return;
   if (!await kit.check('Basic salary is eighteen million dong', () => showAmount(kit, basic, '18000000'))) return;
 
   await kit.step({

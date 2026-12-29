@@ -39,7 +39,10 @@ async function run(kit, { lang, t }) {
   await say('Click the left arrow to go back one week.',
     'Bấm mũi tên bên trái để quay lại một tuần.',
     'Klik panah kiri untuk mundur satu minggu.');
-  const week = await office.action('pb.close', 'get_close_data', () => kit.tap(back));
+  // Park the dot beside the outlined arrow and activate it with the keyboard.
+  await kit.highlight(back, { preoutline: true });
+  const week = await office.action('pb.close', 'get_close_data', () => back.press('Enter'));
+  await back.blur();
   assert.deepEqual(week.days.map(day => day.iso), dates);
   assert.ok(week.days.every(day => !day.locked && !day.is_future));
   assert.ok(!week.department_id && week.can_manage_locks);
@@ -120,9 +123,9 @@ async function run(kit, { lang, t }) {
   await locked.waitFor();
 
   const state = await label(locked.locator('b'), words('Week locked', 'Đã khóa tuần', 'Minggu sudah dikunci'));
-  await say(`Look for {ui:${state.en}}. You can still read these times, but you cannot edit them.`,
-    `Tìm dòng {ui:${state.vi}}. Bạn vẫn xem được giờ làm nhưng không thể sửa.`,
-    `Cari {ui:${state.id}}. Jam kerja tetap bisa dilihat, tetapi tidak bisa diubah.`);
+  await say(`Look for {ui:${state.en}}. You cannot edit these times unless you reopen the week.`,
+    `Tìm dòng {ui:${state.vi}}. Bạn chỉ sửa được giờ làm nếu mở lại tuần này.`,
+    `Cari {ui:${state.id}}. Jam kerja hanya bisa diubah jika Anda membuka kembali minggu ini.`);
   await kit.highlight(locked);
   await kit.check('All seven dates are locked on screen and after reading the week again', async () => {
     const saved = await office.call('pb.close', 'get_close_data', [], { week_start: dates[0] });

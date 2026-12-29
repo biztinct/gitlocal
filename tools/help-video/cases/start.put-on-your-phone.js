@@ -103,7 +103,12 @@ async function run(kit, { t }) {
     id: 'Ketuk {ui:Tambahkan ke layar utama} untuk membuka panduan lagi.',
   });
   await kit.tap(openGuide);
-  await kit.check('The same three iPhone instructions are visible again', showsIPhoneSteps);
+  if (!await kit.check('The same three iPhone instructions are visible again', showsIPhoneSteps)) return;
+  await kit.present(instructionList, {
+    en: 'Here are the three steps again. Follow them when you are ready.',
+    vi: 'Ba bước đã hiện lại. Hãy làm theo khi bạn sẵn sàng.',
+    id: 'Ketiga langkah ini muncul lagi. Ikuti saat Anda siap.',
+  });
 }
 
 module.exports = { meta, run };

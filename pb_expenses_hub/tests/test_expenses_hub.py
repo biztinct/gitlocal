@@ -80,9 +80,12 @@ class TestExpensesHub(TransactionCase):
         self.assertIn('target: "current"', src)
         self.assertTrue(self.env['ir.ui.view'].search(
             [('model', '=', 'pb.expense.claim'), ('type', '=', 'list')]))
-        Facade = self.env['pb.expense.claims']
-        views = [v['key'] for v in Facade._pbf_builtin_views()]
-        self.assertEqual(views[0], 'waiting', 'Waiting approval stays the start')
+        Facade = self.env['pb.expense.claims'].with_context(lang='en_US')
+        first = Facade._pbf_builtin_views()[0]
+        self.assertEqual(first['key'], 'waiting')
+        self.assertEqual(first['label'], 'Waiting for approval')
+        self.assertEqual(first['filters'], {'status': ['submitted']})
+        self.assertEqual(Facade._status_words()['submitted'], first['label'])
         self.assertTrue(self.env['pb.expense.claim']._fields['total'].store)
 
     def test_workforce_no_longer_ships_a_trips_lens(self):

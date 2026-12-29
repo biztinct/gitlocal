@@ -14,6 +14,26 @@
      Set BEFORE the header node, in the same template, so both see it.
      website._pbme_bare_page() is exception-safe: the page cannot 500 on it. -->
 <odoo>
+    <!-- Keep the form and its inputs intact. These words belong to this
+         template so they also load when the base placeholders are untranslated. -->
+    <template id="pbme_login_words" inherit_id="web.login" name="Sign-in wording">
+        <xpath expr="//input[@id='login']" position="before">
+            <t t-set="pbme_own_words" t-value="(request.env.lang or '')[:2] in ('vi', 'id')"/>
+            <t t-set="pbme_email_hint">Enter your email</t>
+            <t t-set="pbme_password_hint">Enter your password</t>
+            <t t-set="pbme_login_label">Log in</t>
+        </xpath>
+        <xpath expr="//input[@id='login']" position="attributes">
+            <attribute name="t-att">{'placeholder': pbme_email_hint} if pbme_own_words else {}</attribute>
+        </xpath>
+        <xpath expr="//input[@id='password']" position="attributes">
+            <attribute name="t-att">{'placeholder': pbme_password_hint} if pbme_own_words else {}</attribute>
+        </xpath>
+        <xpath expr="//div[hasclass('oe_login_buttons')]/button[@type='submit'][not(@name)]" position="attributes">
+            <attribute name="t-out">pbme_login_label if pbme_own_words else None</attribute>
+        </xpath>
+    </template>
+
     <template id="pbme_chrome" inherit_id="website.layout" priority="60"
               name="Employee pages: own top bar, no website header or footer">
         <!-- No xpath on the stock apple-touch-icon link: only newer base versions have one in

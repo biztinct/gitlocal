@@ -170,7 +170,7 @@ msgstr "Chưa gửi"
 #. module: pb_expenses_hub
 #. odoo-javascript
 #: code:addons/pb_expenses_hub/static/src/xml/expenses_hub.xml:0
-msgid "Nothing is waiting approval"
+msgid "Nothing is waiting for approval"
 msgstr "Không có phiếu nào đang chờ duyệt"
 
 #. module: pb_expenses_hub
@@ -211,7 +211,7 @@ msgstr "Hóa đơn"
 #. odoo-javascript
 #: code:addons/pb_expenses_hub/static/src/xml/expenses_hub.xml:0
 msgid ""
-"Remove a filter above, or start again from the claims waiting approval."
+"Remove a filter above, or start again from the claims waiting for approval."
 msgstr "Bỏ một bộ lọc ở trên, hoặc bắt đầu lại từ các phiếu đang chờ duyệt."
 
 #. module: pb_expenses_hub
@@ -269,7 +269,7 @@ msgstr "Thử mã phiếu, tên một người hoặc một từ trong ghi chú.
 #. module: pb_expenses_hub
 #. odoo-python
 #: code:addons/pb_expenses_hub/models/pb_expense_claims.py:0
-msgid "Waiting approval"
+msgid "Waiting for approval"
 msgstr "Chờ duyệt"
 
 #. module: pb_expenses_hub

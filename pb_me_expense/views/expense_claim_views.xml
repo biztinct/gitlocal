@@ -93,7 +93,7 @@
             <search string="Expense claims">
                 <field name="name"/>
                 <field name="employee_id"/>
-                <filter name="waiting" string="Waiting approval" domain="[('state', '=', 'submitted')]"/>
+                <filter name="waiting" string="Waiting for approval" domain="[('state', '=', 'submitted')]"/>
                 <filter name="approved" string="Approved" domain="[('state', '=', 'approved')]"/>
                 <filter name="refused" string="Refused" domain="[('state', '=', 'refused')]"/>
                 <filter name="paid" string="Paid" domain="[('state', '=', 'paid')]"/>

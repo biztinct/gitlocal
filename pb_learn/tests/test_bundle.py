@@ -103,6 +103,19 @@ class TestBundle(TransactionCase):
                 thin.append('%s: outline missing what/why' % s['key'])
         self.assertFalse(thin, "Stations with nothing to teach:\n  " + "\n  ".join(thin))
 
+    def test_time_off_uses_the_full_apply_button_in_both_languages(self):
+        station, = [s for s in self.content['stations'] if s['key'] == 'wftime']
+        lesson, = [item for item in station['lessons'] if item['key'] == 'L21']
+        step, = [s for s in lesson['steps'] if s['anchor'] == 'wf-timeoff']
+        button = {'en': 'Apply for leave', 'vi': 'Đăng ký nghỉ thay'}
+        self.assertEqual(step['kicker'], button)
+        screen, = [s for s in self.content['screens'] if s['key'] == 'wftimeoff']
+        scenario, = [s for s in self.content['scenarios'] if s['key'] == 'sc_wftime']
+        for lang, label in button.items():
+            self.assertIn(label, step['look'][lang])
+            self.assertIn(label, screen['next_step'][lang])
+            self.assertTrue(any(label in words[lang] for _, words in walk_pairs(scenario)))
+
     def test_employee_phone_lesson(self):
         lesson, = [item for item in self.content['intents']
                    if item['key'] == 'employeephone']

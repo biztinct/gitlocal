@@ -55,8 +55,8 @@ msgstr "Thao tác không thành công."
 #. odoo-javascript
 #: code:addons/pb_timeoff/static/src/xml/pb_timeoff.xml:0
 #: code:addons/pb_timeoff/static/src/xml/timeoff_tabs.xml:0
-msgid "Apply for"
-msgstr "Đăng ký thay"
+msgid "Apply for leave"
+msgstr "Đăng ký nghỉ thay"
 
 #. module: pb_timeoff
 #. odoo-javascript
@@ -517,6 +517,7 @@ msgstr "Đang chờ duyệt"
 #. module: pb_timeoff
 #. odoo-javascript
 #: code:addons/pb_timeoff/static/src/js/timeoff_palette.js:0
+#: model_terms:ir.ui.view,arch_db:pb_timeoff.portal_my_holidays
 msgid "Holidays"
 msgstr "Ngày lễ"
 
@@ -6175,3 +6176,9 @@ msgstr "Đơn vượt số ngày phép năm sau. Rút ngắn kỳ nghỉ hoặc 
 #: code:addons/pb_timeoff/models/advance_booking.py:0
 msgid "Send separate annual leave requests for December and January."
 msgstr "Gửi đơn nghỉ phép năm riêng cho tháng 12 và tháng 1."
+
+#. module: pb_timeoff
+#. odoo-python
+#: code:addons/pb_timeoff/models/timeoff_request.py:0
+msgid "Half a day counted"
+msgstr "Tính nửa ngày"

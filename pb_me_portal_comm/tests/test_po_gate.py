@@ -105,7 +105,7 @@ class TestWallLanguages(TransactionCase):
         with patch('odoo.addons.website.models.ir_http.request', request):
             self.assertIn('pb_me_portal_comm',
                           self.env['ir.http']._get_translation_frontend_modules_name())
-        for language, heading in [('vi_VN', 'Bảng tin'), ('id_ID', 'Dinding')]:
+        for language, heading in [('vi_VN', 'Bảng tin'), ('id_ID', 'Papan informasi')]:
             bundle = code_translations.get_web_translations('pb_me_portal_comm', language)
             messages = {row['id']: row['string'] for row in bundle['messages']}
             self.assertEqual(messages['The wall'], heading)

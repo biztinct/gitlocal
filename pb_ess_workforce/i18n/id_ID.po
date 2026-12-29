@@ -278,7 +278,7 @@ msgstr "Kirim 1 hingga 20 waktu absen sekaligus."
 #. odoo-python
 #: code:addons/pb_ess_workforce/models/offline_clock.py:0
 msgid "Ask HR to link your account to your employee record."
-msgstr "Minta bagian SDM menghubungkan akun Anda dengan data karyawan Anda."
+msgstr "Minta HR menghubungkan akun Anda dengan data karyawan Anda."
 
 #. module: pb_ess_workforce
 #. odoo-python
@@ -290,7 +290,7 @@ msgstr "Waktu absen yang tersimpan ini tidak valid."
 #. odoo-python
 #: code:addons/pb_ess_workforce/models/offline_clock.py:0
 msgid "This clock time clashes with another one. Ask your manager to fix that day."
-msgstr "Waktu absen ini berbenturan dengan waktu lain. Minta manajer Anda memperbaiki absen hari itu."
+msgstr "Waktu absen ini berbenturan dengan waktu lain. Minta atasan Anda memperbaiki absen hari itu."
 
 #. module: pb_ess_workforce
 #. odoo-python
@@ -302,7 +302,7 @@ msgstr "Perusahaan Anda menonaktifkan absen di sini. Gunakan perangkat yang bias
 #. odoo-python
 #: code:addons/pb_ess_workforce/models/offline_clock.py:0
 msgid "This clock time is over 24 hours old. Ask your manager to fix that day."
-msgstr "Waktu absen ini sudah lebih dari 24 jam. Minta manajer Anda memperbaiki absen hari itu."
+msgstr "Waktu absen ini sudah lebih dari 24 jam. Minta atasan Anda memperbaiki absen hari itu."
 
 #. module: pb_ess_workforce
 #. odoo-python
@@ -392,7 +392,7 @@ msgstr "Jadwal saya"
 #: model_terms:ir.ui.view,arch_db:pb_ess_workforce.portal_my_home_work
 #: model_terms:ir.ui.view,arch_db:pb_ess_workforce.portal_work_breadcrumbs
 msgid "My Timesheet"
-msgstr "Catatan waktu saya"
+msgstr "Lembar waktu"
 
 #. module: pb_ess_workforce
 #: model_terms:ir.ui.view,arch_db:pb_ess_workforce.portal_my_work_leave
@@ -563,7 +563,7 @@ msgstr "<span>Hari</span>"
 #. module: pb_ess_workforce
 #: model_terms:ir.ui.view,arch_db:pb_ess_workforce.portal_my_work_clock
 msgid "<span>If it keeps happening, ask your manager for a fix on your timesheet.</span>"
-msgstr "<span>Jika masih terjadi, minta manajer memperbaiki lembar waktu Anda.</span>"
+msgstr "<span>Jika masih terjadi, minta atasan memperbaiki lembar waktu Anda.</span>"
 
 #. module: pb_ess_workforce
 #: model_terms:ir.ui.view,arch_db:pb_ess_workforce.work_nav
@@ -649,7 +649,7 @@ msgstr "Peringkat berkisar dari 1 hingga 5."
 #. module: pb_ess_workforce
 #: model_terms:ir.ui.view,arch_db:pb_ess_workforce.portal_my_work_overtime
 msgid "Actual"
-msgstr "Sebenarnya"
+msgstr "Aktual"
 
 #. module: pb_ess_workforce
 #: model_terms:ir.ui.view,arch_db:pb_ess_workforce.portal_my_work_leave
@@ -740,7 +740,7 @@ msgstr "Dibatalkan"
 #. module: pb_ess_workforce
 #: model_terms:ir.ui.view,arch_db:pb_ess_workforce.ack_token_page
 msgid "Check that you copied the whole address, or ask your manager to send it again."
-msgstr "Periksa apakah Anda menyalin seluruh alamat, atau minta manajer Anda mengirimkannya lagi."
+msgstr "Periksa apakah Anda menyalin seluruh alamat, atau minta atasan Anda mengirimkannya lagi."
 
 #. module: pb_ess_workforce
 #. odoo-python
@@ -806,7 +806,7 @@ msgstr "Konfirmasikan sif Anda"
 #. module: pb_ess_workforce
 #: model_terms:ir.ui.view,arch_db:pb_ess_workforce.ack_token_page
 msgid "Confirmations close when a shift begins. Speak to your manager if something is wrong."
-msgstr "Konfirmasi ditutup saat sif dimulai. Bicaralah dengan manajer Anda jika ada yang salah."
+msgstr "Konfirmasi ditutup saat sif dimulai. Bicaralah dengan atasan Anda jika ada yang salah."
 
 #. module: pb_ess_workforce
 #: model_terms:ir.ui.view,arch_db:pb_ess_workforce.portal_my_work_schedule
@@ -926,7 +926,7 @@ msgstr "Setengah hari"
 #. odoo-python
 #: code:addons/pb_ess_workforce/controllers/ack.py:0
 msgid "Hi %(name)s — please confirm you have seen this shift."
-msgstr "Hai %(name)s — harap konfirmasi bahwa Anda telah melihat perubahan ini."
+msgstr "Hai %(name)s, mohon konfirmasi bahwa Anda sudah melihat sif ini."
 
 #. module: pb_ess_workforce
 #. odoo-python
@@ -957,7 +957,7 @@ msgstr "Masuk pukul"
 #. module: pb_ess_workforce
 #: model_terms:ir.ui.view,arch_db:pb_ess_workforce.ack_token_page
 msgid "It was withdrawn or rescheduled after this link was sent. Your manager will send a new one."
-msgstr "Itu ditarik atau dijadwalkan ulang setelah tautan ini dikirim. Manajer Anda akan mengirimkan yang baru."
+msgstr "Itu ditarik atau dijadwalkan ulang setelah tautan ini dikirim. Atasan Anda akan mengirimkan yang baru."
 
 #. module: pb_ess_workforce
 #: model_terms:ir.ui.view,arch_db:pb_ess_workforce.portal_my_work_clock
@@ -967,7 +967,7 @@ msgstr "Terakhir absen pulang pada"
 #. module: pb_ess_workforce
 #: model_terms:ir.ui.view,arch_db:pb_ess_workforce.portal_my_work_clock
 msgid "Last clocked out today at"
-msgstr "Terakhir keluar hari ini pukul"
+msgstr "Terakhir absen pulang hari ini pukul"
 
 #. module: pb_ess_workforce
 #: model_terms:ir.ui.view,arch_db:pb_ess_workforce.portal_my_work_leave
@@ -989,7 +989,7 @@ msgstr "Cuti"
 #. odoo-python
 #: code:addons/pb_ess_workforce/controllers/portal.py:0
 msgid "Leave cancelled. Your manager has been told."
-msgstr "Cuti dibatalkan. Manajer Anda telah diberitahu."
+msgstr "Cuti dibatalkan. Atasan Anda telah diberitahu."
 
 #. module: pb_ess_workforce
 #. odoo-python
@@ -1133,7 +1133,7 @@ msgstr "Minggu sebelumnya"
 #. module: pb_ess_workforce
 #: model_terms:ir.ui.view,arch_db:pb_ess_workforce.portal_my_work_overtime
 msgid "Rate"
-msgstr "Nilai"
+msgstr "Tarif"
 
 #. module: pb_ess_workforce
 #: model_terms:ir.ui.view,arch_db:pb_ess_workforce.portal_my_work_leave
@@ -1178,13 +1178,13 @@ msgstr "Disimpan. HR akan menambahkan waktu dan meninjaunya."
 #. odoo-python
 #: code:addons/pb_ess_workforce/controllers/portal.py:0
 msgid "Saved. Your manager will add the times and review it."
-msgstr "Disimpan. Manajer Anda akan menambahkan waktu dan meninjaunya."
+msgstr "Disimpan. Atasan Anda akan menambahkan waktu dan meninjaunya."
 
 #. module: pb_ess_workforce
 #. odoo-python
 #: code:addons/pb_ess_workforce/models/ess_workforce.py:0
 msgid "Say why you are cancelling it. Your manager will see the reason."
-msgstr "Katakan mengapa Anda membatalkannya. Manajer Anda akan mengetahui alasannya."
+msgstr "Katakan mengapa Anda membatalkannya. Atasan Anda akan mengetahui alasannya."
 
 #. module: pb_ess_workforce
 #: model_terms:ir.ui.view,arch_db:pb_ess_workforce.portal_my_work_timesheet
@@ -1237,7 +1237,7 @@ msgstr "Pengakuan sif (%(fields)s) ditulis hanya oleh aliran pengakuan."
 #. odoo-python
 #: code:addons/pb_ess_workforce/controllers/portal.py:0
 msgid "Shift confirmed. Thanks — your manager can see it."
-msgstr "Sif dikonfirmasi. Terima kasih — manajer Anda dapat melihatnya."
+msgstr "Sif dikonfirmasi. Terima kasih — atasan Anda dapat melihatnya."
 
 #. module: pb_ess_workforce
 #: model_terms:ir.ui.view,arch_db:pb_ess_workforce.portal_my_work_timesheet
@@ -1270,7 +1270,7 @@ msgstr "Beri tahu kami mengapa Anda perlu lembur."
 #. odoo-python
 #: code:addons/pb_ess_workforce/models/ess_workforce.py:0
 msgid "Tell your manager what went wrong on that day."
-msgstr "Beri tahu manajer Anda apa yang salah pada hari itu."
+msgstr "Beri tahu atasan Anda apa yang salah pada hari itu."
 
 #. module: pb_ess_workforce
 #: model_terms:ir.ui.view,arch_db:pb_ess_workforce.ack_token_page
@@ -1298,7 +1298,7 @@ msgstr "File itu lebih dari 10 MB. Coba foto yang lebih kecil, atau PDF halamann
 #. odoo-python
 #: code:addons/pb_ess_workforce/models/ess_workforce.py:0
 msgid "That is more than 16 hours. Check AM and PM."
-msgstr "Durasi melebihi 16 jam. Periksa pilihan AM dan PM."
+msgstr "Durasi melebihi 16 jam. Periksa jam masuk dan jam keluar."
 
 #. module: pb_ess_workforce
 #. odoo-python
@@ -1314,7 +1314,7 @@ msgstr "Ini masuk ke HR untuk disetujui sebagai koreksi kehadiran. Ini diajukan 
 #. module: pb_ess_workforce
 #: model_terms:ir.ui.view,arch_db:pb_ess_workforce.portal_my_work_timesheet
 msgid "This goes to your manager as an attendance correction. It is filed for you and nobody else — you cannot file one for a colleague."
-msgstr "Ini dikirimkan ke manajer Anda sebagai koreksi kehadiran. Ini diajukan untuk Anda dan bukan untuk orang lain — Anda tidak dapat mengajukannya untuk rekan kerja."
+msgstr "Permintaan perbaikan absensi ini dikirim ke atasan Anda. Anda hanya dapat mengajukannya untuk diri sendiri."
 
 #. module: pb_ess_workforce
 #. odoo-python
@@ -1415,7 +1415,7 @@ msgstr "Sampai"
 #. module: pb_ess_workforce
 #: model_terms:ir.ui.view,arch_db:pb_ess_workforce.portal_my_work_leave
 msgid "To change a request, withdraw or cancel it and ask again."
-msgstr "Untuk mengubah permintaan, tarik atau batalkan dan tanyakan lagi."
+msgstr "Untuk mengubah pengajuan, tarik atau batalkan dan ajukan lagi."
 
 #. module: pb_ess_workforce
 #. odoo-python
@@ -1466,7 +1466,7 @@ msgstr "Kami tidak bisa melakukan itu"
 #. odoo-python
 #: code:addons/pb_ess_workforce/controllers/portal.py:0
 msgid "Week confirmed. Thanks — your manager can see it."
-msgstr "Minggu dikonfirmasi. Terima kasih — manajer Anda dapat melihatnya."
+msgstr "Minggu dikonfirmasi. Terima kasih — atasan Anda dapat melihatnya."
 
 #. module: pb_ess_workforce
 #: model_terms:ir.ui.view,arch_db:pb_ess_workforce.portal_my_home_work
@@ -1481,7 +1481,7 @@ msgstr "Apa yang dijadwalkan, apa yang sebenarnya Anda kerjakan, dan perbedaanny
 #. module: pb_ess_workforce
 #: model_terms:ir.ui.view,arch_db:pb_ess_workforce.portal_my_work_leave
 msgid "Why are you cancelling it? Your manager will see this."
-msgstr "Mengapa Anda membatalkannya? Manajer Anda akan melihat ini."
+msgstr "Mengapa Anda membatalkannya? Atasan Anda akan melihat ini."
 
 #. module: pb_ess_workforce
 #. odoo-python
@@ -1513,7 +1513,7 @@ msgstr "Anda sudah absen pulang. Jam kerja Anda tercatat di lembar waktu."
 #. odoo-python
 #: code:addons/pb_ess_workforce/controllers/portal.py:0
 msgid "You are still clocked in from %(day)s at %(time)s. Clock out now, then ask your manager to fix that day."
-msgstr "Anda masih masuk dari %(day)s hingga %(time)s. Keluarlah sekarang, lalu minta manajer Anda untuk memperbaikinya hari itu."
+msgstr "Anda belum absen pulang sejak %(day)s pukul %(time)s. Absen pulang sekarang, lalu minta atasan memperbaiki absensi hari itu."
 
 #. module: pb_ess_workforce
 #. odoo-python
@@ -1525,7 +1525,7 @@ msgstr "Anda tidak dapat meminta perbaikan untuk hari berikutnya."
 #. odoo-python
 #: code:addons/pb_ess_workforce/controllers/ack.py:0
 msgid "You confirmed this shift on %(date)s. There is nothing left to do."
-msgstr "Anda mengonfirmasi perubahan ini pada %(date)s. Tidak ada lagi yang bisa dilakukan."
+msgstr "Anda sudah mengonfirmasi sif ini pada %(date)s. Tidak ada lagi yang perlu dilakukan."
 
 #. module: pb_ess_workforce
 #. odoo-python
@@ -1600,12 +1600,12 @@ msgstr "Login Anda tidak ditautkan ke catatan karyawan, jadi tidak ada jadwal, l
 #. module: pb_ess_workforce
 #: model_terms:ir.ui.view,arch_db:pb_ess_workforce.ack_token_page
 msgid "Your manager can now see that you have this shift."
-msgstr "Manajer Anda sekarang dapat melihat bahwa Anda mengalami perubahan ini."
+msgstr "Atasan Anda kini dapat melihat bahwa Anda sudah mengonfirmasi sif ini."
 
 #. module: pb_ess_workforce
 #: model_terms:ir.ui.view,arch_db:pb_ess_workforce.portal_my_work_schedule
 msgid "Your published shifts. Confirm the ones you have seen so your manager knows the roster landed."
-msgstr "Sif Anda yang diterbitkan. Konfirmasikan daftar nama yang telah Anda lihat sehingga manajer Anda mengetahui daftar tersebut telah diterima."
+msgstr "Ini jadwal sif Anda. Konfirmasikan sif yang sudah Anda lihat agar atasan tahu Anda sudah menerima jadwalnya."
 
 #. module: pb_ess_workforce
 #: model_terms:ir.ui.view,arch_db:pb_ess_workforce.portal_my_work_overtime
@@ -1631,12 +1631,12 @@ msgstr "Sif Anda untuk minggu ini dan berikutnya — konfirmasikan sif yang tela
 #. module: pb_ess_workforce
 #: model_terms:ir.ui.view,arch_db:pb_ess_workforce.portal_my_work_timesheet
 msgid "Your timesheet appears once your attendance is set up."
-msgstr "Timesheet Anda muncul setelah kehadiran Anda diatur."
+msgstr "Lembar waktu akan muncul setelah pengaturan absensi selesai."
 
 #. module: pb_ess_workforce
 #: model_terms:ir.ui.view,arch_db:pb_ess_workforce.portal_my_work_clock
 msgid "at"
-msgstr "di"
+msgstr "pukul"
 
 #. module: pb_ess_workforce
 #: model_terms:ir.ui.view,arch_db:pb_ess_workforce.portal_my_work_timesheet
@@ -1785,3 +1785,62 @@ msgstr "Mulai dengan"
 #: model_terms:ir.ui.view,arch_db:pb_ess_workforce.portal_my_work_leave
 msgid "End with"
 msgstr "Akhiri dengan"
+
+#. module: pb_ess_workforce
+#. odoo-python
+#: code:addons/pb_ess_workforce/models/ess_workforce.py:0
+msgid "Submitted"
+msgstr "Terkirim"
+
+#. module: pb_ess_workforce
+#. odoo-python
+#: code:addons/pb_ess_workforce/controllers/portal.py:0
+msgid "Choose an hour from 00 to 23 and minutes from 00 to 59."
+msgstr "Pilih jam antara 00 dan 23 serta menit antara 00 dan 59."
+
+#. module: pb_ess_workforce
+#. odoo-python
+#: code:addons/pb_ess_workforce/models/ess_workforce.py:0
+msgid "Vietnam — Weekday Overtime"
+msgstr "Vietnam — Lembur hari kerja"
+
+#. module: pb_ess_workforce
+#. odoo-python
+#: code:addons/pb_ess_workforce/models/ess_workforce.py:0
+msgid "Default — Weekday Overtime"
+msgstr "Standar — Lembur hari kerja"
+
+#. module: pb_ess_workforce
+#. odoo-python
+#: code:addons/pb_ess_workforce/models/ess_workforce.py:0
+msgid "Vietnam — Weekend Overtime"
+msgstr "Vietnam — Lembur akhir pekan"
+
+#. module: pb_ess_workforce
+#. odoo-python
+#: code:addons/pb_ess_workforce/models/ess_workforce.py:0
+msgid "Default — Weekend Overtime"
+msgstr "Standar — Lembur akhir pekan"
+
+#. module: pb_ess_workforce
+#. odoo-python
+#: code:addons/pb_ess_workforce/models/ess_workforce.py:0
+msgid "Vietnam — Public Holiday Overtime"
+msgstr "Vietnam — Lembur hari libur nasional"
+
+#. module: pb_ess_workforce
+#. odoo-python
+#: code:addons/pb_ess_workforce/models/ess_workforce.py:0
+msgid "Vietnam — Night Shift Premium"
+msgstr "Vietnam — Tunjangan sif malam"
+
+#. module: pb_ess_workforce
+#. odoo-python
+#: code:addons/pb_ess_workforce/models/ess_workforce.py:0
+msgid "Default — Holiday Overtime"
+msgstr "Standar — Lembur hari libur"
+
+#. module: pb_ess_workforce
+#: model_terms:ir.ui.view,arch_db:pb_ess_workforce.portal_my_work_timesheet
+msgid "There is no day to fix in this week."
+msgstr "Tidak ada hari yang perlu diperbaiki minggu ini."

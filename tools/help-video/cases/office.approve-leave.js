@@ -57,6 +57,7 @@ async function prepareQueue(office) {
     await toggle.press('Enter');
     await queue.locator('button.pbf-toggle[aria-expanded="false"]').waitFor();
   }
+  await toggle.blur();
   const measure = async () => {
     await row.evaluate(revealTarget);
     await office.settle(row);
@@ -68,6 +69,7 @@ async function prepareQueue(office) {
     // The dock arrow sits in the notification area. Use the keyboard.
     await fold.press('Enter');
     await page.locator('[data-coach="wf-needs"].is-collapsed').waitFor();
+    await page.locator('[data-coach="wf-needs"] .pbms-dock__strip').blur();
     layout = await measure();
   }
   assert.deepEqual(layout.problems, [], `Leave card before recording (${layout.width}px): ${layout.problems.join(', ')}`);
@@ -104,8 +106,8 @@ async function run(kit, { lang, t }) {
   await kit.highlight(row.locator('.nm'));
 
   await say('Read the status beside the date. It says {ui:Waiting for approval}.',
-    'Xem trạng thái cạnh ngày nghỉ. Đơn này {ui:Đang chờ duyệt}.',
-    'Lihat status di samping tanggal. Pengajuan ini {ui:Menunggu persetujuan}.');
+    'Xem trạng thái cạnh ngày nghỉ. Trạng thái là {ui:Đang chờ duyệt}.',
+    'Lihat status di samping tanggal. Statusnya {ui:Menunggu persetujuan}.');
   const state = row.locator('.st');
   assert.equal(await kit.text(state), t('Waiting for approval', 'Đang chờ duyệt', 'Menunggu persetujuan'));
   await kit.highlight(state);
@@ -147,7 +149,7 @@ async function run(kit, { lang, t }) {
   const approve = row.locator('.acts > button.primary');
   assert.equal(await kit.text(approve), t('Approve', 'Phê duyệt', 'Setujui'));
   assert.equal(await kit.text(row.locator('.acts > button.bad')), t('Refuse', 'Từ chối', 'Tolak'));
-  await say('Click {ui:Approve} on Lan’s row to approve just her request.',
+  await say('Click {ui:Approve} on Lan’s row to approve just this request.',
     'Bấm {ui:Phê duyệt} ở dòng của Lan để chỉ duyệt đơn của Lan.',
     'Klik {ui:Setujui} di baris Lan untuk menyetujui pengajuannya saja.',
     words('Approve the day off', 'Duyệt ngày nghỉ', 'Setujui cuti'));
@@ -158,6 +160,15 @@ async function run(kit, { lang, t }) {
   await clear.waitFor();
   assert.equal(await kit.text(clear), t('Queue clear', 'Hàng chờ trống', 'Antrean kosong'));
 
+  const needs = page.locator('[data-coach="wf-needs"]');
+  const strip = needs.locator('.pbms-dock__strip');
+  if (await strip.isVisible()) {
+    await strip.press('Enter');
+    await needs.locator('.pbms-dock__x').blur();
+  }
+  const empty = needs.locator('.pbms-dock__clear');
+  await empty.waitFor({ state: 'visible' });
+
   await say('Lan’s request is approved. The queue is empty because it was the last one waiting.',
     'Đơn của Lan đã được duyệt. Hàng chờ trống vì đây là đơn cuối cùng.',
     'Pengajuan Lan disetujui. Antrean kosong karena ini pengajuan terakhir.');
@@ -166,6 +177,8 @@ async function run(kit, { lang, t }) {
     const [leave] = await office.call('hr.leave', 'read', [[reply.id],
       ['employee_id', 'state', 'request_date_from', 'request_date_to', 'number_of_days']]);
     assert.equal(await row.count(), 0);
+    assert.ok(await empty.isVisible(), 'Needs you did not clear');
+    assert.equal(await needs.locator('.pbms-dock__n, .pbms-dock__stripn, .pbms-dcard, .pbms-dock__msg--bad').count(), 0);
     assert.equal(leave.employee_id[1], people.employee.name);
     return reply.ok && leave.state === 'validate' && leave.number_of_days === 1 &&
       leave.request_date_from === date && leave.request_date_to === date;

@@ -2,7 +2,7 @@
 """`pb.expense.claims` — Expenses › Claims on the shared filter panel.
 
 FILTER wave 7 (2026-10-31). The Claims tab used to mount the native list of
-`pb.expense.claim` with its search view (Waiting approval / Approved /
+`pb.expense.claim` with its search view (Waiting for approval / Approved /
 Refused / Paid, grouped by status or employee). It is now a small Payobook
 list on the shared filter panel: counts beside every value, views, search,
 sorts, pages of 60. A row still opens the native claim form, in the main
@@ -28,7 +28,7 @@ PAGE_SIZE = 60
 #: Status words and tones, in the claim's own order.
 STATUS = [
     ('draft', 'Draft', 'slate'),
-    ('submitted', 'Waiting approval', 'amber'),
+    ('submitted', 'Waiting for approval', 'amber'),
     ('approved', 'Approved', 'blue'),
     ('refused', 'Refused', 'rose'),
     ('paid', 'Paid', 'green'),
@@ -92,7 +92,7 @@ class PbExpenseClaims(models.AbstractModel):
     def _status_words(self):
         return {
             'draft': _('Draft'),
-            'submitted': _('Waiting approval'),
+            'submitted': _('Waiting for approval'),
             'approved': _('Approved'),
             'refused': _('Refused'),
             'paid': _('Paid'),
@@ -133,7 +133,7 @@ class PbExpenseClaims(models.AbstractModel):
 
     def _pbf_builtin_views(self):
         return [
-            {'key': 'waiting', 'label': _('Waiting approval'), 'icon': 'inbox',
+            {'key': 'waiting', 'label': _('Waiting for approval'), 'icon': 'inbox',
              'filters': {'status': ['submitted']}},
             {'key': 'approved', 'label': _('Approved, not yet paid'), 'icon': 'checkCircle',
              'filters': {'status': ['approved']}},

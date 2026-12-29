@@ -149,7 +149,8 @@ class PbNewHire(models.AbstractModel):
         con_field = self.env['hr.contract']._fields.get('payroll_country')
         allowed = {c for c, _l in con_field._description_selection(self.env)} \
             if con_field else {c for c, _l in choices}
-        return [(c, l) for c, l in choices if c in allowed]
+        return [(c, _('Vietnam') if c == 'VN' and l == 'Vietnam' else l)
+                for c, l in choices if c in allowed]
 
     @api.model
     def _country_label(self, code):
@@ -317,7 +318,8 @@ class PbNewHire(models.AbstractModel):
         countries = [{'code': c, 'name': l, 'known': c in known, 'people': people.get(c, 0)}
                      for c, l in self._countries()]
         codes = [c['code'] for c in countries]
-        nationalities = [{'id': c.id, 'name': c.name or '', 'code': c.code or ''}
+        nationalities = [{'id': c.id, 'name': _('Vietnam') if c.code == 'VN' and c.name == 'Vietnam'
+                          else c.name or '', 'code': c.code or ''}
                          for c in self.env['res.country'].sudo().search([], order='name')]
         today = fields.Date.context_today(self)
         company_code = company.country_id.code or ''

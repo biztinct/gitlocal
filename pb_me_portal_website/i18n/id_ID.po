@@ -198,7 +198,7 @@ msgstr "Tidak ada internet. Beberapa bagian tidak dapat dimuat."
 #. odoo-javascript
 #: code:addons/pb_me_portal_website/static/src/worker/offline_clock.js:0
 msgid "Clock out"
-msgstr "Absen keluar"
+msgstr "Absen pulang"
 
 #. module: pb_me_portal_website
 #. odoo-javascript
@@ -240,7 +240,7 @@ msgstr "Terkirim: absen masuk pukul %s."
 #. odoo-javascript
 #: code:addons/pb_me_portal_website/static/src/worker/offline_clock.js:0
 msgid "Sent: clock out at %s."
-msgstr "Terkirim: absen keluar pukul %s."
+msgstr "Terkirim: absen pulang pukul %s."
 
 #. module: pb_me_portal_website
 #. odoo-javascript
@@ -252,7 +252,7 @@ msgstr "Disimpan pukul %s"
 #. odoo-javascript
 #: code:addons/pb_me_portal_website/static/src/worker/offline_clock.js:0
 msgid "Next shift: %s"
-msgstr "Giliran berikutnya: %s"
+msgstr "Sif berikutnya: %s"
 
 #. module: pb_me_portal_website
 #. odoo-javascript
@@ -314,3 +314,30 @@ msgstr "Ulangi kata sandi baru"
 #: model_terms:ir.ui.view,arch_db:pb_me_portal_website.pbme_security_title
 msgid "Sign out on all devices"
 msgstr "Keluar dari semua perangkat"
+
+#. module: pb_me_portal_website
+#: model_terms:ir.ui.view,arch_db:pb_me_portal_website.pbme_login_words
+msgid "Enter your email"
+msgstr "Masukkan email Anda"
+
+#. module: pb_me_portal_website
+#: model_terms:ir.ui.view,arch_db:pb_me_portal_website.pbme_login_words
+msgid "Enter your password"
+msgstr "Masukkan kata sandi Anda"
+
+#. module: pb_me_portal_website
+#: model_terms:ir.ui.view,arch_db:pb_me_portal_website.pbme_login_words
+msgid "Log in"
+msgstr "Masuk"
+
+#. module: pb_me_portal_website
+#. odoo-python
+#: code:addons/pb_me_portal_website/models/website.py:0
+msgid "Legal"
+msgstr "Informasi hukum"
+
+#. module: pb_me_portal_website
+#. odoo-python
+#: code:addons/pb_me_portal_website/controllers/login.py:0
+msgid "Wrong email or password"
+msgstr "Email atau kata sandi salah"

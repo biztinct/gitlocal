@@ -181,6 +181,20 @@ class TestLeaveCalendarFacts(LcFixture, TransactionCase):
         if self.skip_all:
             self.skipTest('the payroll base module is not installed')
 
+    def test_vietnamese_phone_weekdays_are_distinct(self):
+        if not self.env['res.lang']._lang_get('vi_VN'):
+            self.env['res.lang']._activate_lang('vi_VN')
+        calendar = self.env['pb.leave.calendar.mine'].with_user(self.u_me).with_context(lang='vi_VN')
+        page = calendar.page(self.me, self.month, self.fri.isoformat(), None)
+        self.assertEqual(page['weekdays'], ['T2', 'T3', 'T4', 'T5', 'T6', 'T7', 'CN'])
+        self.assertEqual(page['short_weekdays'], page['weekdays'])
+
+    def test_calendar_without_a_language(self):
+        calendar = self.env['pb.leave.calendar.mine'].with_user(self.u_me).with_context(lang=False)
+        page = calendar.page(self.me, self.month, self.fri.isoformat(), None)
+        self.assertEqual(len(page['weekdays']), 7)
+        self.assertEqual(page['short_weekdays'], [wd[:1] for wd in page['weekdays']])
+
     def test_01_only_approved_same_country_same_company_active(self):
         names = self._away(self.mon)
         self.assertEqual(names, ['LC3 Alice'])

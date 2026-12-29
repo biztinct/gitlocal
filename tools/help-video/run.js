@@ -34,7 +34,9 @@ async function record({ meta, run }, lang, options) {
 
 async function capture(kit, run, program, args, options) {
   const { meta, outDir, lang } = kit;
-  if (program && !options['no-reset']) execFileSync(program, args, { cwd: __dirname, stdio: 'inherit' });
+  if (program && !options['no-reset']) execFileSync(program, args, {
+    cwd: __dirname, stdio: 'inherit', env: { ...process.env, HV_SCREEN: lang },
+  });
   try {
     await kit.start({ recordSignIn: meta.recordSignIn === true });
   } catch (error) {

@@ -84,10 +84,10 @@ async function run(kit, { t }) {
     await kit.text(view) === t('View payslip', 'Xem', 'Lihat'))) return;
   await kit.tap(view);
 
-  await kit.step({
-    en: 'Here you see what you earned, what was taken off, and your net pay.',
-    vi: 'Ở đây bạn thấy các khoản được trả, các khoản bị trừ và Lương thực nhận.',
-    id: 'Di sini Anda melihat penghasilan, potongan, dan Gaji bersih.',
+  await kit.present(page.locator('.pbme-netcard'), {
+    en: 'Here you see what you earned, what was taken off, and {ui:Net pay}.',
+    vi: 'Ở đây bạn thấy các khoản được trả, các khoản bị trừ và {ui:Lương thực nhận}.',
+    id: 'Di sini Anda melihat penghasilan, potongan, dan {ui:Gaji bersih}.',
   });
   // pb_me_portal/views/portal_templates.xml:845–851, 858–861. The row class uses the category code.
   const basic = page.locator('.pbme-lines .pbme-line--BASIC');
@@ -95,8 +95,6 @@ async function run(kit, { t }) {
   if (!await kit.check('Payslip detail shows basic salary and net pay', async () => {
     await checkAmount(kit, basic.locator('[data-pbme-amount] .pbme-amount-real'), '18000000');
     await checkAmount(kit, detailNet, '16718500');
-    await kit.scrollTo(basic);
-    await kit.scrollTo(detailNet);
     return true;
   })) return;
 

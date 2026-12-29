@@ -28,17 +28,20 @@ frontend Interaction then moves each tile into its section.
 import logging
 import re
 import time
+import unicodedata
 from datetime import datetime, timedelta
 
 # The common Vietnamese family names (with and without diacritics, casefolded):
-# keep the full name when it could be written family name first.
+# a shared surname alone cannot tell us the order of a display name.
 VN_FAMILY_NAMES = frozenset(n.casefold() for n in (
     'Nguyễn', 'Nguyen', 'Trần', 'Tran', 'Lê', 'Le', 'Phạm', 'Pham', 'Hoàng', 'Hoang',
     'Huỳnh', 'Huynh', 'Phan', 'Vũ', 'Vu', 'Võ', 'Vo', 'Đặng', 'Dang', 'Bùi', 'Bui',
     'Đỗ', 'Do', 'Hồ', 'Ho', 'Ngô', 'Ngo', 'Dương', 'Duong', 'Lý', 'Ly', 'Đinh', 'Dinh',
     'Trịnh', 'Trinh', 'Lâm', 'Lam', 'Mai', 'Đào', 'Dao', 'Trương', 'Truong', 'Lưu', 'Luu',
     'Tạ', 'Ta', 'Cao', 'Thái', 'Thai', 'Hà', 'Ha', 'Tô', 'To', 'Chu', 'Vương', 'Vuong',
+    'Đoàn', 'Doan', 'Lương', 'Luong', 'Quách', 'Quach', 'Châu', 'Chau',
 ))
+VN_MARKS = frozenset('ăđơưạảấầẩẫậắằẳẵặẹẻẽếềểễệỉịọỏốồổỗộớờởỡợụủứừửữựỳỷỹỵ')
 
 import pytz
 
@@ -160,6 +163,7 @@ _TILE_ROWS = (
 #: `_lt` calls on purpose: inside the tuple rows above, the term extractor
 #: kept collecting the following rows' URLs as translatable strings.
 _TILE_WORDS = {
+    '/my/addresses': {'title': _lt('Addresses')},
     '/my/profile': {'text': _lt('Details and changes')},
     '/my/documents': {'text': _lt('Certificates, IDs and permits')},
     '/my/taxsheet': {'text': _lt('Your tax, period by period')},
@@ -465,15 +469,28 @@ class PbMeHome(models.AbstractModel):
 
     @api.model
     def _pbme_greeting_name(self, person):
-        """Use the display name when either name order is possible.
+        """Use the public display name in the same order in every language.
         A legal given name is private to HR. Never read it for a greeting.
         """
-        words = (person.name or '').split()
+        name = unicodedata.normalize('NFC', person.name or '')
+        words = name.split()
         if not words:
             return ''
-        if (self.env.lang or '').startswith('vi') or words[0].casefold() in VN_FAMILY_NAMES:
+        first, last = words[0].casefold(), words[-1].casefold()
+        # A middle name or distinctive letters can identify names beyond the list.
+        # Shared accents (â, ê, ô) and Dutch "van der" alone are ambiguous.
+        middle = words[1].casefold() if len(words) >= 3 else ''
+        looks_vn = (not VN_MARKS.isdisjoint(name.casefold())
+                    or (middle in {'văn', 'van', 'thị', 'thi'} and words[2].casefold() not in {'der', 'den', 'de'})
+                    or (middle == 'minh' and first in VN_FAMILY_NAMES and not first.isascii()))
+        if not looks_vn and first not in VN_FAMILY_NAMES:
+            return words[0]
+        # Keep the full name when the order or a trailing role is unclear.
+        if (not looks_vn or last in VN_FAMILY_NAMES
+                or last in {'jr', 'sr', 'ii', 'iii', 'iv', 'hr', 'sales', 'intern', 'admin', 'manager'}
+                or not all(word.isalpha() for word in words)):
             return ' '.join(words)
-        return words[0]
+        return words[-1]
 
     @api.model
     def _pbme_admin_home(self):
@@ -648,10 +665,11 @@ class PbMeHome(models.AbstractModel):
     def _pbme_hm_short(self, hhmm):
         """'09:00' → '9', '09:30' → '9:30' — a day cell is ~45 px wide, and
         '09:00–18:00' would be cut to '09:0…' on every desktop (M2)."""
-        hh, _sep, mm = (hhmm or '').partition(':')
+        separator = '.' if '.' in (hhmm or '') else ':'
+        hh, _sep, mm = (hhmm or '').partition(separator)
         if not hh.isdigit():
             return hhmm or ''
-        return str(int(hh)) + ('' if mm in ('', '00') else ':' + mm)
+        return str(int(hh)) + ('' if mm in ('', '00') else separator + mm)
 
     @api.model
     def _pbme_week(self, Ess, monday):
@@ -797,10 +815,10 @@ class PbMeHome(models.AbstractModel):
 
         def missing(W):
             week = W.get_my_week(monday.isoformat()) or {}
-            return sum(1 for d in week.get('days') or []
-                       if 'missing' in (d.get('flags') or []))
-        put('timesheet_missing',
-            self.optional('pb.ess.workforce', missing), '/my/work/timesheet')
+            return sum(1 for d in week.get('days') or [] if 'missing' in (d.get('flags') or []))
+
+        put('timesheet_missing', self.optional('pb.ess.workforce', missing),
+            '/my/work/timesheet?week=%s' % monday.isoformat())
 
         training = self.optional('pb.my.training', lambda T: T.home()) or {}
         put('training_overdue', training.get('overdue'), '/my/training')
@@ -922,8 +940,8 @@ class PbMeHome(models.AbstractModel):
                 'employee_field': 'employee_id', 'date_field': 'date',
                 'state_field': 'state',
                 'states': {
-                    'draft': (_('Draft'), 'off'),
-                    'submitted': (_('With your manager'), 'wait'),
+                    'draft': (_('Draft'), 'wait'),
+                    'submitted': (_('Waiting for approval'), 'wait'),
                     'approved': (_('Applied'), 'ok'),
                     'refused': (_('Refused'), 'no'),
                 },
@@ -983,7 +1001,7 @@ class PbMeHome(models.AbstractModel):
                 'state_field': 'state',
                 'states': {
                     'draft': (_('Draft'), 'off'),
-                    'submitted': (_('Waiting approval'), 'wait'),
+                    'submitted': (_('Waiting for approval'), 'wait'),
                     'approved': (_('Approved'), 'ok'),
                     'refused': (_('Refused'), 'no'),
                 },

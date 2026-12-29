@@ -8,7 +8,7 @@
  */
 import { Component, useState, onMounted, onWillStart, onWillUnmount, onWillUpdateProps } from "@odoo/owl";
 import { registry } from "@web/core/registry";
-import { useService } from "@web/core/utils/hooks";
+import { useBus, useService } from "@web/core/utils/hooks";
 import { _t } from "@web/core/l10n/translation";
 import { user } from "@web/core/user";
 import { ic } from "@pb_timeoff/js/pbto_icons";
@@ -158,6 +158,12 @@ export class PbTimeoff extends Component {
             // TIMEOFF2 P1: the shared line narrows the panel's counts too
             ctx: this._kitCtx(this.state.scope),
             defer: true,
+        });
+        useBus(this.env.bus, "pb:approvals-changed", (event) => {
+            // Decisions made here already refresh the queue and totals.
+            if (event.detail?.from === "dock") {
+                return Promise.all([this.kit.refresh(), this._reloadKpis()]);
+            }
         });
         onWillUpdateProps((next) => { this._applyPbCmd(next.pbCmd); });
         onWillStart(async () => {
@@ -566,6 +572,7 @@ export class PbTimeoff extends Component {
         this.state.bulkBusy = false;
         this.state.bulkStop = false;
         this.state.bulkProgress = null;
+        if (ok.length) { this.env.bus.trigger("pb:approvals-changed"); }
         if (rows.length) {
             try {
                 await Promise.all([this.kit.refresh(), this._reloadKpis()]);
@@ -633,6 +640,7 @@ export class PbTimeoff extends Component {
         this.state.busy = true;
         try {
             const result = await this.orm.call(MODEL, "act", [id, action], { note: note || false });
+            this.env.bus.trigger("pb:approvals-changed");
             const message = action === "refuse" ? _t("Leave refused.")
                 : result.state === "validate" ? _t("Leave approved.")
                 : result.next_step ? _t("Approved. Now waiting for %s.", result.next_step)

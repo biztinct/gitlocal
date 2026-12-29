@@ -10,6 +10,13 @@ case "${1-}" in
   '') ;;
   *) echo 'Unknown practice snapshot' >&2; exit 1 ;;
 esac
+# Personal notes, uploaded PDFs and shift names have just one stored language.
+case "${HV_SCREEN:-en}" in
+  en) ;;
+  vi) snapshot=${snapshot}_vi ;;
+  id) snapshot=${snapshot}_id ;;
+  *) echo 'Unknown practice screen language' >&2; exit 1 ;;
+esac
 psql postgres -Atc "select 1 from pg_database where datname='$snapshot'" | grep -q 1 || {
   echo "Missing private $snapshot on 127.0.0.1:5544. Leaving hv_demo unchanged." >&2
   exit 1

@@ -2633,7 +2633,7 @@ export const SCREENS = {
                 <div class="lrn-panel" data-coach="wf-leave-queue">
                     <div class="lrn-zhead" data-coach="wf-timeoff">
                         <h3>${ic("calendar")}${esc(tx(B("Time Off", "Nghỉ phép")))}</h3><span class="lrn-push"></span>
-                        <button class="lrn-btn sm ghost">${ic("user-plus")}${esc(tx(B("Apply for", "Đăng ký thay")))}</button>
+                        <button class="lrn-btn sm ghost">${ic("user-plus")}${esc(tx(B("Apply for leave", "Đăng ký nghỉ thay")))}</button>
                     </div>
                     <!-- TIMEOFF2 P5: Time Off opens in six tabs; the queue is
                          on Overview. -->

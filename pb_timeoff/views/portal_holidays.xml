@@ -75,7 +75,7 @@
       <t t-set="additional_title">My public holidays</t>
       <div class="pbme pbhp">
 
-        <div class="pbme-hero">
+        <div class="pbme-hero flex-column align-items-start">
           <div class="pbme-eyebrow">
             <t t-call="pb_timeoff.hp_icon"><t t-set="icon" t-value="'sun'"/></t>
             <span t-esc="time_off_title"/>
@@ -111,7 +111,7 @@
                     <t t-else="">No country set</t>
                   </div>
                 </div>
-                <span class="pbme-badge" t-esc="col['count']"/>
+                <span class="pbme-badge text-nowrap text-reset"><t>Holidays</t> · <t t-esc="col['count']"/></span>
               </div>
 
               <div t-if="not col['rows']" class="pbme-empty pbhp-none">

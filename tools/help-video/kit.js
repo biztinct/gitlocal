@@ -78,6 +78,16 @@ class Kit {
     });
   }
 
+  contextOptions(base) {
+    return {
+      ...this.profile, locale: this.language.locale, timezoneId: cfg.timezone,
+      ...(this.wide ? { storageState: officeStorage(base.origin, this.meta.workforceLens) } : {}),
+      ...(this.meta.browser?.userAgent ? { userAgent: this.meta.browser.userAgent } : {}),
+      permissions: this.meta.browser?.permissions || [],
+      serviceWorkers: this.meta.browser?.serviceWorkers || 'allow',
+    };
+  }
+
   async start({ recordSignIn = this.meta.recordSignIn === true } = {}) {
     const base = new URL(cfg.base);
     if (!['127.0.0.1', 'localhost', '[::1]'].includes(base.hostname) ||
@@ -90,13 +100,7 @@ class Kit {
     // The default headless shell reports notifications as blocked. A case that needs them asks for full Chromium
     // in its new headless mode: meta.browser.channel = 'chromium'.
     this.browser = await chromium.launch(this.meta.browser?.channel ? { channel: this.meta.browser.channel } : {});
-    const context = await this.browser.newContext({
-      ...this.profile, locale: this.language.locale, timezoneId: cfg.timezone,
-      ...(this.wide ? { storageState: officeStorage(base.origin, this.meta.workforceLens) } : {}),
-      // A case may ask for a phone type or a browser permission: meta.browser = { userAgent, permissions }.
-      ...(this.meta.browser?.userAgent ? { userAgent: this.meta.browser.userAgent } : {}),
-      permissions: this.meta.browser?.permissions || [],
-    });
+    const context = await this.browser.newContext(this.contextOptions(base));
     this._watchErrors(context);
     if (this.wide) await installOfficeHelpers(context, base.origin);
     else if (!this.profile.isMobile) await context.addInitScript(desktopPointer);
@@ -135,7 +139,9 @@ class Kit {
     if (recordSignIn) await this.tap(submit);
     else await submit.click();
     await signedIn;
-    await page.waitForLoadState('domcontentloaded');
+    // Office sign-in is off camera. Allow a busy practice copy more time
+    // to load here without changing the recording or action time limits.
+    await page.waitForLoadState('domcontentloaded', { timeout: this.wide ? 90000 : 45000 });
     if (new URL(page.url()).pathname.endsWith('/web/login')) {
       const alert = await page.locator('.alert-danger').allInnerTexts();
       throw new Error(`Expected sign-in to ${home}, still on login page. ${alert.join(' ')}`);
@@ -180,6 +186,7 @@ class Kit {
     const cdp = this.cdp = await context.newCDPSession(this.page);
     cdp.on('Page.screencastFrame', frame => {
       try {
+        if (this.showingPdf) return;
         const file = `f${this.frames.length}.jpg`;
         fs.writeFileSync(path.join(this.framesDir, file), Buffer.from(frame.data, 'base64'));
         this.frames.push({ file, time: frame.metadata.timestamp });
@@ -226,6 +233,58 @@ class Kit {
     await this.brandCheck(label);
     // The plain sign-in page need not have the language of the employee pages.
     if (!signIn) await this._screenLanguage();
+  }
+
+  async finishCaption() {
+    await this.endStep();
+    const last = this.cues.at(-1);
+    if (last) last.end ??= (Date.now() - this.started) / 1000;
+  }
+
+  // Finish the previous line before scrolling. Keep the outline on the live
+  // control until every voice finishes, including on the fixed bottom bar.
+  async present(locator, title) {
+    await this.finishCaption();
+    await locator.waitFor({ state: 'visible' });
+    const frame = await locator.evaluateHandle(async el => {
+      const nav = el.closest('nav.o_pbme_appbar');
+      if (!nav) el.scrollIntoView({ block: 'center', inline: 'nearest', behavior: 'instant' });
+      const clear = () => {
+        const b = el.getBoundingClientRect();
+        const menu = document.querySelector('nav.o_pbme_appbar')?.getBoundingClientRect();
+        const limit = !nav && menu?.height ? Math.min(menu.top, innerHeight) : innerHeight;
+        if (!el.isConnected || !b.height || !b.width || b.left < 0 || b.right > innerWidth ||
+            b.top < 0 || b.bottom > limit - (nav ? 0 : 4)) return false;
+        const x = b.left + b.width / 2, y = b.top + b.height / 2;
+        return [[x, y], [x, b.top + 2], [x, b.bottom - 2], [b.left + 2, y], [b.right - 2, y]]
+          .every(([px, py]) => el.contains(document.elementFromPoint(px, py)));
+      };
+      const deadline = performance.now() + 5000;
+      while (!clear() && performance.now() < deadline) await new Promise(resolve => setTimeout(resolve, 80));
+      if (!clear()) throw new Error('Caption target clipped or covered by the menu or another control');
+      const outline = { outline: '3px solid #E8590C', outlineOffset: nav ? '-3px' : '2px' };
+      const mark = el.animate([outline, outline], { duration: 1, fill: 'forwards' });
+      return {
+        inspect() {
+          if (!clear() || getComputedStyle(el).outlineColor !== 'rgb(232, 89, 12)') {
+            throw new Error('Caption target or its outline disappeared');
+          }
+        },
+        remove() { mark.cancel(); },
+      };
+    });
+    try {
+      await this.step(title);
+      const start = this.started + this.cues.at(-1).start * 1000;
+      for (const fraction of [0, 0.35, 0.85, 1]) {
+        await this.hold(Math.max(0, start + (this.until - start) * fraction - Date.now()));
+        await frame.evaluate(f => f.inspect());
+      }
+      await this.finishCaption();
+    } finally {
+      await frame.evaluate(f => f.remove()).catch(() => {});
+      await frame.dispose();
+    }
   }
 
   async endStep() {
@@ -310,15 +369,55 @@ class Kit {
 
   async fill(locator, text) {
     await this.tap(locator);
+    await this.typeValue(locator, text);
+  }
+
+  async typeValue(locator, text) {
     await locator.fill('');
     await locator.pressSequentially(String(text), { delay: this.wide ? 50 : 65 });
   }
 
-  async choose(locator, label) {
-    if (this.wide) await wideCue(this, locator, { action: 'select' });
-    else await this.highlight(locator);
-    await locator.selectOption({ label });
-    if (this.wide) await this.office.settle(locator);
+  async choose(locator, label, caption) {
+    if (!this.wide) await this.finishCaption();
+    // Native popup windows are outside the page screencast. Expand this
+    // same select as an inline list, using its actual options and events.
+    const saved = await locator.evaluate(el => {
+      const original = [el.getAttribute('size'), el.style.height, el.style.maxHeight];
+      el.size = Math.min(6, Math.max(2, el.querySelectorAll('option,optgroup').length));
+      el.style.height = 'auto';
+      el.style.maxHeight = 'none';
+      return original;
+    });
+    try {
+      await locator.evaluate((el, name) => {
+        el.focus({ preventScroll: true });
+        const option = [...el.options].find(o => o.label === name);
+        if (!option) throw new Error('Missing option ' + name);
+        el.scrollTop += option.getBoundingClientRect().top - el.getBoundingClientRect().top - el.clientHeight / 2;
+      }, label);
+      const pick = async () => {
+        await locator.selectOption({ label });
+        await locator.evaluate((el, name) => {
+          const option = el.selectedOptions[0];
+          const b = el.getBoundingClientRect(), r = option.getBoundingClientRect();
+          if (option.label !== name || !r.height || r.top < b.top - 1 || r.bottom > b.bottom + 1) {
+            throw new Error('Selected option is not visible in the list');
+          }
+        }, label);
+      };
+      if (this.wide) await wideCue(this, locator, { preoutline: true, pick });
+      else {
+        await pick();
+        await this.present(locator, caption);
+      }
+    } finally {
+      await locator.evaluate((el, [size, height, maxHeight]) => {
+        if (size === null) el.removeAttribute('size');
+        else el.setAttribute('size', size);
+        Object.assign(el.style, { height, maxHeight });
+        el.blur();
+      }, saved);
+    }
   }
 
   async setDate(locator, isoDate) {
@@ -386,11 +485,67 @@ class Kit {
     return run;
   }
 
+  // A native PDF tab is outside the source page's CDP stream. Capture the
+  // actual response to the tap and render page one as the final held frame.
+  async openGuide(link, sample) {
+    const url = new URL(await link.getAttribute('href'), this.page.url());
+    if (url.origin !== new URL(cfg.base).origin || !/\/my\/policies\/\d+\/file$/.test(url.pathname)) {
+      throw new Error('Expected a practice handbook link');
+    }
+    const context = this.page.context();
+    let timer, handler;
+    const opened = new Promise((resolve, reject) => {
+      timer = setTimeout(() => reject(new Error('Read did not open a guide')), 20000);
+      handler = async route => {
+        let response;
+        try {
+          response = await route.fetch({ maxRedirects: 0, timeout: 15000 });
+          const body = await response.body();
+          await route.fulfill({ response, body });
+          const headers = response.headers();
+          if (!route.request().isNavigationRequest() || response.status() !== 200 ||
+              !/^application\/pdf(?:;|$)/i.test(headers['content-type'] || '') ||
+              !/^inline\b/i.test(headers['content-disposition'] || '') ||
+              body.subarray(0, 5).toString() !== '%PDF-') {
+            throw new Error('Read did not return an inline PDF');
+          }
+          resolve(body);
+        } catch (error) {
+          reject(error);
+        } finally {
+          await response?.dispose();
+        }
+      };
+    });
+    let pdf;
+    try {
+      await context.route(url.href, handler, { times: 1 });
+      [pdf] = await Promise.all([opened, this.tap(link)]);
+    } finally {
+      clearTimeout(timer);
+      await context.unroute(url.href, handler);
+    }
+    const text = execFileSync('pdftotext', ['-f', '1', '-l', '1', '-', '-'],
+      { input: pdf, encoding: 'utf8' }).replace(/\s+/g, ' ');
+    if (this._guard('handbook', text) || !text.includes(sample.handbook) || !text.includes(sample.rule)) {
+      throw new Error('The opened handbook title or rule does not match the policy preview');
+    }
+    const frame = execFileSync('pdftoppm', ['-singlefile', '-scale-to-x', String(this.width),
+      '-scale-to-y', String(this.height), '-jpeg', '-jpegopt', 'quality=95', '-'], { input: pdf });
+    if (!frame.length) throw new Error('The guide has no first page');
+    const file = 'handbook.jpg';
+    fs.writeFileSync(path.join(this.framesDir, file), frame);
+    await this.cdp.send('Page.stopScreencast');
+    this.showingPdf = true;
+    this.frames.push({ file, time: Date.now() / 1000 });
+    return true;
+  }
+
   async finish() {
     try {
       await this.endStep();
       if (!this.page.isClosed()) await this.brandCheck('end');
-      await this.cdp.send('Page.stopScreencast');
+      if (!this.showingPdf) await this.cdp.send('Page.stopScreencast');
       const seconds = (Date.now() - this.started) / 1000;
       if (seconds > 120) console.warn(`R1: expected at most 120 seconds, recorded ${seconds}s`);
       if (this.frameError) throw this.frameError;

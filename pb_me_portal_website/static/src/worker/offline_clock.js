@@ -7,16 +7,16 @@
         "signal": ["No internet. Some things will not load.", "Không có mạng. Một số mục sẽ không tải được.", "Tidak ada internet. Beberapa bagian tidak dapat dimuat."],
         "retry": ["Try again", "Thử lại", "Coba lagi"],
         "in": ["Clock in", "Chấm công vào", "Absen masuk"],
-        "out": ["Clock out", "Chấm công ra", "Absen keluar"],
+        "out": ["Clock out", "Chấm công ra", "Absen pulang"],
         "since": ["Clocked in at %s", "Đã chấm công vào lúc %s", "Absen masuk pukul %s"],
         "waiting": ["Waiting to send", "Đang chờ gửi", "Menunggu pengiriman"],
         "saved": ["Saved on this phone. Open the app when you have signal to send it.", "Đã lưu trên điện thoại này. Hãy mở ứng dụng khi có mạng để gửi.", "Tersimpan di ponsel ini. Buka aplikasi saat ada sinyal untuk mengirimnya."],
         "full": ["Too many waiting. Find a signal first.", "Có quá nhiều lần chờ gửi. Hãy tìm nơi có sóng trước.", "Terlalu banyak yang menunggu. Cari sinyal dulu."],
         "unavailable": ["No internet. Try again when you have signal.", "Không có mạng. Hãy thử lại khi có sóng.", "Tidak ada internet. Coba lagi saat ada sinyal."],
         "sent_in": ["Sent: clock in at %s.", "Đã gửi giờ vào lúc %s.", "Terkirim: absen masuk pukul %s."],
-        "sent_out": ["Sent: clock out at %s.", "Đã gửi giờ ra lúc %s.", "Terkirim: absen keluar pukul %s."],
+        "sent_out": ["Sent: clock out at %s.", "Đã gửi giờ ra lúc %s.", "Terkirim: absen pulang pukul %s."],
         "at": ["Saved at %s", "Đã lưu lúc %s", "Disimpan pukul %s"],
-        "shift": ["Next shift: %s", "Ca tiếp theo: %s", "Giliran berikutnya: %s"],
+        "shift": ["Next shift: %s", "Ca tiếp theo: %s", "Sif berikutnya: %s"],
         "leave": ["Annual leave left: %s days", "Phép năm còn lại: %s ngày", "Sisa cuti tahunan: %s hari"],
         "login": ["Sign in again to send your saved clock times.", "Đăng nhập lại để gửi giờ chấm công đã lưu.", "Masuk lagi untuk mengirim waktu absen yang tersimpan."],
         "tracking": ["Your company keeps the place of each punch. If you say no when your browser asks, the punch still goes through.", "Công ty lưu vị trí mỗi lần chấm công. Bạn vẫn có thể chấm công nếu từ chối chia sẻ vị trí.", "Perusahaan menyimpan lokasi setiap kali Anda absen. Jika Anda menolak permintaan lokasi, absen tetap dicatat."]
@@ -99,6 +99,10 @@
         const time = ms => {
             const date = new Date(ms);
             const hour = date.getHours();
+            if (lang) {
+                const separator = lang === 2 ? "." : ":";
+                return [hour, date.getMinutes()].map(n => String(n).padStart(2, "0")).join(separator);
+            }
             return `${String(hour % 12 || 12).padStart(2, "0")}:${String(date.getMinutes()).padStart(2, "0")} ${hour < 12 ? "AM" : "PM"}`;
         };
         const show = (selector, value) => {

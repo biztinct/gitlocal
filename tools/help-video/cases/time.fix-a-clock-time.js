@@ -1,4 +1,4 @@
-const { people, isoDate, nextWeekday } = require('./common');
+const { people, isoDate, nextWeekday, dayShift } = require('./common');
 
 const meta = {
   key: 'time.fix-a-clock-time', group: 'Time', set: 1, role: 'employee',
@@ -10,12 +10,12 @@ const meta = {
   ask: {
     en: ['forgot to clock in', 'missing clock time', 'fix my timesheet'],
     vi: ['quên chấm công', 'thiếu giờ chấm công', 'sửa bảng chấm công'],
-    id: ['lupa absen masuk', 'jam absen hilang', 'perbaiki timesheet'],
+    id: ['lupa absen masuk', 'jam absen hilang', 'perbaiki lembar waktu'],
   },
   pages: ['/my/work/timesheet'], login: people.employee.login,
 };
 
-async function run(kit, { t }) {
+async function run(kit, { lang, t }) {
   const page = kit.page;
   // seed/seed.py:121–130, 768–782. Fix the last working day before today.
   // On Monday, Home counts today's empty shift, but the correction is for last Friday.
@@ -28,11 +28,11 @@ async function run(kit, { t }) {
   const path = '/my/work/timesheet';
   // pb_me_portal/views/portal_templates.xml:276–282, 628–631, URL from
   // pb_me_portal/models/pb_me_home.py:806–810.
-  const need = page.locator(`[data-pbme-slot="needs"] a[href$="${path}"]`);
+  const need = page.locator(`[data-pbme-slot="needs"] a:is([href$="${path}"], [href*="${path}?week="])`);
   // pb_ess_workforce/views/portal_templates.xml:269–271, 286–303, 320–327.
   const previous = page.locator(`.pbew-weeknav a[href$="${path}?week=${week}"]`);
   const row = page.locator('[role="region"][aria-label] .pbew-wk tbody tr').nth(fixWeekday - 1);
-  const fixLink = row.locator(`a[href="#fix-${missing}"]`);
+  const fixLink = row.locator('a.pbew-fixlink');
   const form = page.locator(`form[action$="${path}/fix"]`);
 
   // pb_me_portal/i18n/{vi_VN,id_ID}.po: Home, Needs you and the one-day alert.
@@ -55,7 +55,7 @@ async function run(kit, { t }) {
   await form.waitFor({ timeout: 4000 });
 
   // pb_ess_workforce/i18n/{vi_VN,id_ID}.po: Previous week, My Timesheet, Request a fix.
-  if (isMonday) {
+  if (isMonday && await form.locator('input[name="week"]').inputValue() !== week) {
     await kit.step({
       en: 'To fix last Friday, tap {ui:Previous week}.',
       vi: 'Để sửa giờ chấm công thứ Sáu tuần trước, chạm {ui:Tuần trước}.',
@@ -69,11 +69,16 @@ async function run(kit, { t }) {
 
   await kit.step({
     en: 'This is your timesheet. One day has no clock time.',
-    vi: 'Đây là bảng chấm công của bạn.',
-    id: 'Ini catatan waktu Anda. Ada satu hari tanpa jam absen.',
+    vi: 'Đây là bảng chấm công của bạn. Có một ngày chưa ghi giờ vào và giờ ra.',
+    id: 'Ini lembar waktu Anda. Ada satu hari tanpa jam absen.',
   });
   if (!await kit.check('The seeded day has scheduled hours and no worked hours', async () => {
     if (!await fixLink.isVisible()) throw new Error(`Expected a fix link for ${missing}`);
+    const link = new URL(await fixLink.getAttribute('href'), page.url());
+    if (link.hash !== '#fix-' + missing &&
+        (link.searchParams.get('week') !== week || link.searchParams.get('fix_day') !== missing)) {
+      throw new Error(`Fix must point to ${missing} in the selected week`);
+    }
     // The portal renders the hours and a negative difference, but no missing badge.
     const hours = (await row.locator('td.pbme-num').allInnerTexts()).map(value => Number(value.replace(',', '.')));
     if (!(hours[0] > 0 && hours[1] === 0 && hours[2] < 0)) {
@@ -100,9 +105,13 @@ async function run(kit, { t }) {
   // pb_ess_workforce/views/portal_templates.xml:333–351. Show each complete time together.
   for (const [punch, hour, period] of [['check_in', '8', 'AM'], ['check_out', '5', 'PM']]) {
     const group = form.locator(`.pbew-tpick:has(select[name="${punch}_h"])`);
-    for (const [part, value] of [['h', hour], ['m', '00'], ['ap', period]]) {
-      await group.locator(`select[name="${punch}_${part}"]`).selectOption(value);
-    }
+    const ap = group.locator(`select[name="${punch}_ap"]`);
+    const twelve = await ap.isVisible();
+    if (twelve !== (lang === 'en')) throw new Error('Clock picker does not match the screen language');
+    const h = !twelve && period === 'PM' ? '17' : hour;
+    await group.locator(`select[name="${punch}_h"]`).selectOption(h);
+    await group.locator(`select[name="${punch}_m"]`).selectOption({ label: '00' });
+    if (twelve) await ap.selectOption(period);
     await kit.highlight(group, 1600);
   }
 
@@ -159,9 +168,11 @@ async function run(kit, { t }) {
     const actual = await kit.text(flash);
     if (actual !== expected) throw new Error(`Expected "${expected}", saw "${actual}"`);
     const badge = row.locator('.pbme-badge--submitted');
-    if (!await badge.isVisible()) throw new Error(`Expected a waiting fix on ${missing}`);
+    if (!await badge.isVisible() || await kit.text(badge) !== t('Waiting for approval', 'Đang chờ duyệt', 'Menunggu persetujuan')) {
+      throw new Error(`Expected a submitted fix on ${missing} in the screen language`);
+    }
     const times = await kit.text(row.locator('.pbew-fixtimes'));
-    if (times !== '08:00 AM – 05:00 PM') throw new Error(`Expected 08:00 AM – 05:00 PM on ${missing}, saw "${times}"`);
+    if (times !== dayShift(lang)) throw new Error(`Expected ${dayShift(lang)} on ${missing}, saw "${times}"`);
     await kit.scrollTo(flash);
     await kit.hold(1000);
     await kit.scrollTo(badge);

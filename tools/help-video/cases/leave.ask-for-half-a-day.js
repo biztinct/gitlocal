@@ -28,8 +28,8 @@ async function run(kit, { lang, t }) {
   const row = leaveRow(page, lang, day, day, periodLabel);
   const savedPart = row.locator('.pbew-lv-part');
   const waiting = row.locator('.pbme-badge--confirm');
-  // pb_ess_workforce/i18n/{vi_VN,id_ID}.po. The badge style capitalizes words.
-  const waitingLabel = t('Waiting approval', 'Chờ duyệt', 'Menunggu persetujuan');
+  // pb_ess_workforce/i18n/{vi_VN,id_ID}.po. Check the label as well as the state class.
+  const waitingLabel = t('Waiting for approval', 'Đang chờ duyệt', 'Menunggu persetujuan');
 
   await kit.step({
     en: 'Tap {ui:Leave} at the bottom.',
@@ -39,13 +39,17 @@ async function run(kit, { lang, t }) {
   await kit.scrollTo(leave);
   await kit.tap(leave);
 
-  await kit.step({
-    en: 'Under {ui:Request time off}, choose a kind of leave that allows half days.',
-    vi: 'Trong mục {ui:Xin nghỉ phép}, chọn loại cho phép nghỉ nửa ngày.',
-    id: 'Di {ui:Ajukan cuti}, pilih jenis cuti yang bisa diambil setengah hari.',
-  });
-  await kit.scrollTo(kind);
+  await kit.finishCaption();
+  if (await kit.text(kind.locator('.pbew-kc-n')) !== t('Sick leave', 'Nghỉ ốm', 'Cuti sakit')) {
+    throw new Error('Expected the half-day choice to be sick leave');
+  }
   await kit.tap(kind);
+  await kit.present(kind, {
+    en: 'Under {ui:Request time off}, choose {ui:Sick leave} for this half day.',
+    vi: 'Trong mục {ui:Xin nghỉ phép}, chọn {ui:Nghỉ ốm} để xin nghỉ nửa ngày.',
+    id: 'Di {ui:Ajukan cuti}, pilih {ui:Cuti sakit} untuk cuti setengah hari.',
+  });
+  if (!await kind.locator('input[name="type_id"]').isChecked()) throw new Error('Sick leave was not selected');
 
   await kit.step({
     en: 'Choose the same date for both days.',
@@ -69,7 +73,7 @@ async function run(kit, { lang, t }) {
   await kit.step({
     en: 'Check that the request uses only half a day.',
     vi: 'Kiểm tra xem đơn chỉ tính nửa ngày.',
-    id: 'Pastikan permintaan ini hanya memakai setengah hari cuti.',
+    id: 'Pastikan pengajuan ini hanya memakai setengah hari cuti.',
   });
   if (!await kit.check('Preview takes half a day and allows submission', async () => {
     await amount.waitFor({ timeout: 6000 });
@@ -78,12 +82,11 @@ async function run(kit, { lang, t }) {
     return days === -0.5 && await part.inputValue() === 'pm' && await send.isEnabled();
   })) return;
 
-  await kit.step({
+  await kit.present(send, {
     en: 'Tap {ui:Send for approval}.',
     vi: 'Chạm {ui:Gửi duyệt}.',
     id: 'Ketuk {ui:Kirim untuk persetujuan}.',
   });
-  await kit.scrollTo(send);
   // pb_ess_workforce/controllers/portal.py:204–228.
   await Promise.all([
     page.waitForURL(url => url.pathname.endsWith('/my/work/leave')
@@ -94,7 +97,7 @@ async function run(kit, { lang, t }) {
   await kit.step({
     en: 'Your afternoon off is now waiting for approval.',
     vi: 'Đơn xin nghỉ buổi chiều của bạn đang chờ duyệt.',
-    id: 'Permintaan cuti siang Anda sedang menunggu persetujuan.',
+    id: 'Pengajuan cuti siang Anda sedang menunggu persetujuan.',
   });
   await kit.check('Saved row shows a half-day afternoon request awaiting approval', async () => {
     await kit.scrollTo(row);

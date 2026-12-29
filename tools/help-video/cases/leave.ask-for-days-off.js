@@ -51,23 +51,22 @@ async function run(kit, { lang, t }) {
   if (!hasBalance) return;
   await kit.hold(3000);
 
-  await kit.step({
-    en: 'Go to {ui:Request time off}. Choose the type of leave.',
-    vi: 'Đến phần {ui:Xin nghỉ phép}. Chọn loại nghỉ.',
-    id: 'Buka {ui:Ajukan cuti}. Pilih jenis cuti.',
-  });
-  await kit.scrollTo(page.locator('#pbew-ask > .pbme-card-title'));
   const kind = form.locator('label:has(input[name="type_id"])').filter({
     has: page.locator('.pbew-kc-n').filter({ hasText: annual }),
   });
   if (await kind.count() !== 1) {
     throw new Error(`Expected one annual leave choice, saw ${await form.locator('.pbew-kc-n').allInnerTexts()}`);
   }
+  await kit.finishCaption();
   await kit.tap(kind);
+  await kit.present(kind, {
+    en: 'Under {ui:Request time off}, choose {ui:Annual leave}.',
+    vi: 'Trong phần {ui:Xin nghỉ phép}, chọn {ui:Nghỉ phép năm}.',
+    id: 'Di {ui:Ajukan cuti}, pilih {ui:Cuti tahunan}.',
+  });
   if (!await kind.locator('[data-pbew-type]').isChecked()) {
     throw new Error(`Expected annual leave selected, saw ${await form.locator('label:has([data-pbew-type]:checked) .pbew-kc-n').allInnerTexts()}`);
   }
-  await kit.hold(1200);
 
   await kit.step({
     en: 'Choose your first day and your last day.',
@@ -83,12 +82,11 @@ async function run(kit, { lang, t }) {
     return params?.date_from === from && params.date_to === to;
   }).catch(() => null);
   await kit.setDate(form.locator('[name="date_to"]'), to);
-  await kit.hold(1200);
 
   await kit.step({
     en: 'Check how many days you will have left after this request.',
     vi: 'Xem số ngày còn lại sau đơn này.',
-    id: 'Periksa sisa hari Anda setelah permintaan ini.',
+    id: 'Periksa sisa hari Anda setelah pengajuan ini.',
   });
   const ready = await kit.check('Days left after three days off', async () => {
     const response = await preview;
@@ -103,7 +101,7 @@ async function run(kit, { lang, t }) {
     }
     await kit.scrollTo(panel.locator('.pbew-big:has([data-pbew-v="left_after"])'));
     const text = await kit.text(value);
-    if (text !== String(balance - 3)) throw new Error(`Expected ${balance - 3} days after ${from} to ${to}, saw "${text}"`);
+    if (Number(text.replace(',', '.')) !== balance - 3) throw new Error(`Expected ${balance - 3} days after ${from} to ${to}, saw "${text}"`);
     if (await form.locator('[data-pbew-send]').isDisabled()) {
       throw new Error(`Expected Send for approval enabled, saw disabled. Preview: ${await kit.text(panel)}`);
     }
@@ -112,7 +110,7 @@ async function run(kit, { lang, t }) {
   if (!ready) return;
   await kit.hold(3500);
 
-  await kit.step({
+  await kit.present(form.locator('[data-pbew-send]'), {
     en: 'Tap {ui:Send for approval}.',
     vi: 'Chạm {ui:Gửi duyệt}.',
     id: 'Ketuk {ui:Kirim untuk persetujuan}.',
@@ -136,7 +134,7 @@ async function run(kit, { lang, t }) {
     }
     await kit.scrollTo(row);
     const state = await kit.text(row.locator('.pbme-badge--confirm'));
-    const waiting = t('Waiting approval', 'Chờ duyệt', 'Menunggu persetujuan');
+    const waiting = t('Waiting for approval', 'Đang chờ duyệt', 'Menunggu persetujuan');
     if (state.toLowerCase() !== waiting.toLowerCase()) {
       throw new Error(`Expected "${waiting}" on ${from} to ${to}, saw "${state}"`);
     }

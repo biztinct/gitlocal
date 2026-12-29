@@ -576,8 +576,8 @@ msgstr "%s, karena belum ada atasan"
 #. module: pb_new_hire
 #. odoo-python
 #: code:addons/pb_new_hire/models/studio_welcome.py:0
-msgid "%s, by a link"
-msgstr "%s, melalui tautan"
+msgid "%s, by a separate form link"
+msgstr "%s, melalui tautan khusus ke formulir"
 
 #. module: pb_new_hire
 #. odoo-python
@@ -810,8 +810,8 @@ msgstr "Orang kedua menerima karyawan baru ini untuk disetujui. Tidak ada yang d
 #. module: pb_new_hire
 #. odoo-python
 #: code:addons/pb_new_hire/models/studio_welcome.py:0
-msgid "A short form, by a link."
-msgstr "Formulir singkat, melalui tautan."
+msgid "A short form with its own link."
+msgstr "Formulir singkat ini memiliki tautan tersendiri."
 
 #. module: pb_new_hire
 #. odoo-python
@@ -7023,3 +7023,33 @@ msgstr "Selesai"
 #: code:addons/pb_new_hire/static/src/js/step_pay.js:0
 msgid "%(scheme)s · %(month)s"
 msgstr "%(scheme)s · %(month)s"
+
+#. module: pb_new_hire
+#. odoo-python
+#: code:addons/pb_new_hire/models/studio_welcome.py:0
+msgid "Vietnamese"
+msgstr "bahasa Vietnam"
+
+#. module: pb_new_hire
+#. odoo-javascript
+#: code:addons/pb_new_hire/static/src/js/step_role.js:0
+msgid "Written in %s"
+msgstr "Ditulis dalam %s"
+
+#. module: pb_new_hire
+#. odoo-python
+#: code:addons/pb_new_hire/models/studio.py:0
+msgid "Vietnam"
+msgstr "Vietnam"
+
+#. module: pb_new_hire
+#. odoo-python
+#: code:addons/pb_new_hire/models/studio_welcome.py:0
+msgid "Indonesian"
+msgstr "bahasa Indonesia"
+
+#. module: pb_new_hire
+#. odoo-python
+#: code:addons/pb_new_hire/models/studio_welcome.py:0
+msgid "English"
+msgstr "bahasa Inggris"

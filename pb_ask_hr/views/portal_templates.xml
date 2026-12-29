@@ -110,7 +110,7 @@
                accept="application/pdf,image/png,image/jpeg" data-pbah-files=""
                t-att-data-pbah-max="max_files"/>
         <span class="pbah-drop-ic"><t t-call="pb_me_portal.ess_icon"><t t-set="icon" t-value="'paperclip'"/><t t-set="isz" t-value="16"/></t></span>
-        <span class="pbah-drop-t"><b>Attach files</b><span>PDF, JPG or PNG, up to 3, 10 MB each</span></span>
+        <span class="pbah-drop-t"><b>Attach files</b><span>PDF, JPG or PNG. Up to 3 files, 10 MB each.</span></span>
       </label>
       <ul class="pbah-chosen" data-pbah-chosen="" aria-live="polite"/>
       <p class="pbah-warn d-none" data-pbah-warn="count">Attach up to 3 files at a time.</p>

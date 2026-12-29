@@ -391,6 +391,7 @@ class TestMeHomeCards(TransactionCase):
         self.assertEqual(Home._pbme_hm_short('09:00'), '9')
         self.assertEqual(Home._pbme_hm_short('09:30'), '9:30')
         self.assertEqual(Home._pbme_hm_short('18:00'), '18')
+        self.assertEqual(Home._pbme_hm_short('09.30'), '9.30')
 
     def test_04c_numbers_in_the_readers_language(self):
         Home = self.env['pb.me.home'].with_context(lang='en_US')

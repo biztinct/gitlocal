@@ -559,6 +559,20 @@ class TestRunScreen(TransactionCase):
         self.assertEqual(
             self.board._screen_money(1234.5, usd.pb_currency_id), '$1,234.50')
 
+    def test_short_money_uses_the_readers_decimal_mark(self):
+        for lang in ('vi_VN', 'id_ID', 'fr_FR', 'de_DE'):
+            if not self.env['res.lang']._lang_get(lang):
+                self.env['res.lang']._activate_lang(lang)
+            money = self.board.with_context(lang=lang)._screen_money
+            self.assertIn('₫50,2', money(50200000, self.viet.currency_id, short=True))
+            self.assertIn('₫1,62', money(1624000000, self.viet.currency_id, short=True))
+            data = self.env['res.lang']._get_data(code=lang)
+            groups = (data.thousands_sep or '').join(['50', '200', '000'])
+            self.assertEqual(money(50200000, self.viet.currency_id), '₫' + groups)
+            self.assertEqual(self.board.with_context(lang=lang)._money_words(-50200000, '₫'), '₫' + groups)
+            self.assertEqual(money(-1234.5, self.env.ref('base.USD')),
+                             '−$1' + (data.thousands_sep or '') + '234,50')
+
     def test_t9b_short_money_never_shows_trailing_zeros(self):
         vnd = self.viet.currency_id
         money = self.board._screen_money
@@ -686,6 +700,13 @@ class TestRunScreen(TransactionCase):
         self.assertFalse(route['ok'])
         self.assertIn('Split into review groups', route['detail'])
         self.assertEqual(screen['checks']['verdict'], 'bad')
+        if not self.env['res.lang']._lang_get('vi_VN'):
+            self.env['res.lang']._activate_lang('vi_VN')
+        vi = self.board.with_context(lang='vi_VN').get_run_screen(run.id)
+        split, = [item for item in vi['actions']['more'] if item['key'] == 'split']
+        for text in (split['hint'], split['confirm']['body']):
+            self.assertIn('chế độ lương', text.lower())
+            self.assertIn('đợt lương', text.lower())
 
     def test_t12c_a_rejected_run_reads_as_rejected(self):
         run = self._ready_draft()

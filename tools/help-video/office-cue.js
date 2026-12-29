@@ -13,12 +13,14 @@ function cueDuration(hire, number, elapsedMs, minimum) {
 
 // Scroll the nearest real panel only. In the hire studio the stage grows with
 // its contents, while the studio root scrolls under a sticky breadcrumb.
-function revealTarget(el) {
+function revealTarget(el, secondary = false) {
   const studio = el.closest('.pbim.pbgs');
-  if (studio && el.closest('.pbgs-steps, .pbgs-top')) return;
-  let panel = studio;
+  // A wrapped rail can have its own scrollbar. Never scroll the whole
+  // studio to move a sticky control, which would move the wage field away.
+  const sticky = studio && el.closest('.pbgs-steps, .pbgs-top');
+  let panel = sticky ? null : studio;
   if (!panel) {
-    for (let p = el.parentElement; p && p !== document.body; p = p.parentElement) {
+    for (let p = el.parentElement; p && p !== studio && p !== document.body; p = p.parentElement) {
       if (p.scrollHeight > p.clientHeight && /^(auto|scroll)$/.test(getComputedStyle(p).overflowY)) {
         panel = p;
         break;
@@ -29,12 +31,32 @@ function revealTarget(el) {
   const r = el.getBoundingClientRect(), frame = panel.getBoundingClientRect();
   const top = Math.max(0, frame.top, studio?.querySelector('.pbgs-top')?.getBoundingClientRect().bottom || 0);
   const bottom = Math.min(innerHeight, frame.bottom);
-  // Leave space for sticky headings and footers. Do not move an already
-  // readable control just because it is off centre.
+  // Leave space for sticky headings and footers. For a companion target
+  // scroll only the missing edge into view so the first one stays onscreen.
   const inset = Math.min(100, (bottom - top) / 4);
-  if (r.top < top + inset || r.bottom > bottom - inset) {
+  if (secondary || sticky) {
+    const shift = Math.min(0, r.top - top - 5) || Math.max(0, r.bottom - bottom + 5);
+    if (shift) panel.scrollBy({ top: shift, behavior: 'instant' });
+  } else if (r.top < top + inset || r.bottom > bottom - inset) {
     panel.scrollBy({ top: (r.top + r.bottom - top - bottom) / 2, behavior: 'instant' });
   }
+}
+
+// Run both samples in the recorded page. Waiting for a Playwright reply in
+// Node can take longer than the check itself, especially during screencasts.
+async function inspectCue({ frames, start, planned }) {
+  // A list selection or the wage entry can reflow the form. If it took a
+  // long time, leave the settled result visible from 30% of the actual cue.
+  // Set the length once, before either sample. Never retry a missed sample.
+  const duration = Math.max(planned, Math.ceil((Date.now() - start) / 0.30));
+  for (const percent of [35, 85]) {
+    const at = start + Math.ceil(duration * percent / 100);
+    while (Date.now() < at) await new Promise(resolve => setTimeout(resolve, at - Date.now()));
+    for (const frame of frames) frame.inspect();
+    const late = Date.now() - at;
+    if (late > 150) throw new Error(`Missed the ${percent}% visibility check by ${late} ms`);
+  }
+  return duration;
 }
 
 // This handle lives for exactly one cue. A re-render that removes a target,
@@ -99,13 +121,15 @@ function makeOutline(el, { text, hire }) {
   };
 }
 
-async function wideCue(kit, target, { also = [], pointAt, text, action, preoutline = false } = {}) {
+async function wideCue(kit, target, { also = [], pointAt, text, action, pick, beforeMove, preoutline = false } = {}) {
   const pending = kit.pendingCue;
   if (!pending) throw new Error('Expected a caption before the office target');
   kit.pendingCue = null;
   const { title, label, chapter } = pending;
   const hire = kit.meta.key === 'office.add-an-employee';
   const targets = [target, ...also];
+  const companions = pointAt ? [...also, pointAt] : also;
+  const controls = [target, ...companions];
   const frames = [];
   const check = { label: label + ' visible and outlined at 35% and 85%' + (hire ? ', top bar at y = 0' : ''),
     cue: kit.cues.length + 1, ok: false, detail: '' };
@@ -114,40 +138,56 @@ async function wideCue(kit, target, { also = [], pointAt, text, action, preoutli
     while (Date.now() < deadline) await kit.hold(deadline - Date.now());
   };
   try {
-    const prepare = async () => {
-      await target.waitFor({ state: 'visible' });
-      await target.evaluate(revealTarget);
-      await kit.office.settle(target);
+    const show = () => Promise.all(frames.map(handle => handle.evaluate(frame => frame.show())));
+    let position;
+    const move = async () => {
+      const box = await frames[0].evaluate(frame => frame.measure());
+      position = await kit.moveOfficePointer(pointAt || target, pointAt ? undefined : { box, beside: !action });
+      // Hover can lift a card or move the rail after typing changes its summary.
+      await kit.office.settle(target, { afterMove: true, also: companions });
+    };
+    const ready = async () => {
+      await Promise.all(controls.map(el => el.waitFor({ state: 'visible' })));
+      for (const el of controls) await el.evaluate(revealTarget, el !== target);
+      await kit.office.settle(target, { also: companions });
       if (hire) {
         await kit.page.locator('.pbgs-toast:visible, .o_notification:visible').first().waitFor({ state: 'hidden' });
       }
       await Promise.all([kit.office.checkOverlays(label), kit.brandCheck(label), kit._screenLanguage()]);
+      for (const el of targets) {
+        frames.push(await el.evaluateHandle(makeOutline, { hire, text: el === target && text }));
+      }
+      if (preoutline && !beforeMove) await show();
+      // In the wage caption the pointer starts beside the field. Both it
+      // and the rail button must be outlined before typing starts.
+      if (!beforeMove) await move();
     };
-    const [spokenMs] = await Promise.all([kit.narration.measure(title), prepare()]);
-    for (const el of targets) {
-      frames.push(await el.evaluateHandle(makeOutline, { hire, text: el === target && text }));
-    }
-    const box = await frames[0].evaluate(frame => frame.measure());
-    const show = () => Promise.all(frames.map(handle => handle.evaluate(frame => frame.show())));
-    if (preoutline) await show();
+    // Finish creating the handles before cleanup even if speech synthesis fails.
+    const [speech, view] = await Promise.allSettled([kit.narration.measure(title), ready()]);
+    if (view.status === 'rejected') throw view.reason;
+    if (speech.status === 'rejected') throw speech.reason;
+    await show();
     const start = Date.now();
-    const duration = cueDuration(hire, check.cue, start - kit.started, minimumMs(title, kit.lang, spokenMs));
-    const cue = { title, start: (start - kit.started) / 1000, end: (start + duration - kit.started) / 1000 };
+    const planned = cueDuration(hire, check.cue, start - kit.started, minimumMs(title, kit.lang, speech.value));
+    const cue = { title, start: (start - kit.started) / 1000, end: (start + planned - kit.started) / 1000 };
     kit.cues.push(cue);
     if (chapter) kit.chapters.push({ start: kit.cues.length === 1 ? 0 : cue.start, title: chapter });
-    const position = await kit.moveOfficePointer(pointAt || target, pointAt ? undefined : { box, beside: !action });
-    // Moving onto a pay card lifts it by 2 px. Let hover transitions finish
-    // before fixing the outline, including the already marked reviewer.
-    await kit.office.settle(target, { afterMove: true });
-    await show();
-    for (const fraction of [0.35, 0.85]) {
-      const at = start + duration * fraction;
-      await waitUntil(at);
-      await Promise.all(frames.map(handle => handle.evaluate(frame => frame.inspect())));
-      if (Date.now() - at > 150) throw new Error(`Missed the ${fraction * 100}% visibility check`);
+    if (beforeMove) {
+      await beforeMove();
+      await move();
+      await show();
     }
+    if (pick) {
+      // Let viewers see the open list, then keep the selected item on
+      // screen for both visibility checks and the rest of the caption.
+      await waitUntil(start + planned * 0.15);
+      await pick();
+      await show();
+    }
+    const duration = await kit.page.evaluate(inspectCue, { frames, start, planned });
+    cue.end = (start + duration - kit.started) / 1000;
     if (action) {
-      await kit.office.settle(target);
+      await kit.office.settle(target, { also: companions });
       await kit.office.checkOverlays('before ' + action);
       if (!await target.isEnabled()) throw new Error('Disabled office control');
       if (!position) throw new Error('No clear point on the office control');

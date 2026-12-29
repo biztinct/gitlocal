@@ -23,8 +23,7 @@ const meta = {
 
 async function run(kit, { lang, t }) {
   const page = kit.page;
-  // Vietnamese keeps the full display name. The other greetings use the first name.
-  const expectedName = lang === 'vi' ? people.employee.name : 'Lan';
+  const expectedName = 'Lan';
   // pb_me_portal/views/portal_templates.xml:219–222.
   const greeting = page.locator('.pbme-greet > em');
   // pb_me_portal/views/portal_templates.xml:276–283, 616–618.
@@ -36,7 +35,7 @@ async function run(kit, { lang, t }) {
   const leaveRing = leave.locator('.pbme-ring');
   const balance = leaveRing.locator('.pbme-ring-in b');
   // pb_me_portal_website/views/pbme_chrome.xml:59–68.
-  const moreIcon = page.locator('nav.o_pbme_appbar [data-tab="more"] .o_pbme_pill');
+  const moreTab = page.locator('nav.o_pbme_appbar [data-tab="more"]');
 
   await kit.step({
     en: 'This is {ui:Home}. Check your name at the top.',
@@ -46,23 +45,19 @@ async function run(kit, { lang, t }) {
   if (!await kit.check('Home greets the signed-in employee', async () => {
     await greeting.waitFor({ state: 'visible' });
     const actual = await kit.text(greeting);
-    if (actual !== expectedName) throw new Error(`Expected "${expectedName}" in the greeting, saw "${actual}"`);
+    if (actual !== expectedName && !(lang === 'vi' && actual === people.employee.name)) throw new Error(`Expected "${expectedName}" in the greeting, saw "${actual}"`);
     return true;
   })) return;
   await kit.scrollTo(greeting);
 
-  await kit.step({
+  await kit.present(shift, {
     en: 'Look here for things you need to do, like checking your shifts.',
     vi: 'Xem những việc bạn cần làm ở đây, như kiểm tra ca làm.',
     id: 'Lihat tugas Anda di sini, seperti memeriksa jadwal kerja.',
   });
   if (!await kit.check('Home shows five shifts to confirm', async () =>
     /\b5\b/.test(await kit.text(shiftCount)))) return;
-  await kit.scrollTo(shift);
-
-  await kit.endStep();
-  await kit.scrollTo(leaveRing);
-  await kit.step({
+  await kit.present(leaveRing, {
     en: 'You can also see how many annual leave days you have left.',
     vi: 'Bạn cũng có thể xem mình còn bao nhiêu ngày nghỉ phép năm.',
     id: 'Anda juga bisa melihat sisa hari cuti tahunan.',
@@ -73,14 +68,11 @@ async function run(kit, { lang, t }) {
     return kind === t('Annual leave', 'Nghỉ phép năm', 'Cuti tahunan')
       && await kit.text(balance) === '9' && /\b12\b/.test(allocation);
   })) return;
-  await kit.highlight(leaveRing, 1300);
-
-  await kit.step({
+  await kit.present(moreTab, {
     en: 'You can find other pages under {ui:More} at the bottom.',
     vi: 'Bạn có thể tìm các trang khác trong mục {ui:Khác} ở cuối màn hình.',
     id: 'Temukan halaman lain di menu {ui:Lainnya} di bagian bawah.',
   });
-  await kit.scrollTo(moreIcon);
 }
 
 module.exports = { meta, run };

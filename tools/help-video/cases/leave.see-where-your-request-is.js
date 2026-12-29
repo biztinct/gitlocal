@@ -23,8 +23,8 @@ async function run(kit, { lang, t }) {
     .locator('.pbme-badge--confirm');
   const approved = leaveRow(page, lang, past, nextWeekday(3, -8), t('3 days', '3 ngày', '3 hari'))
     .locator('.pbme-badge--validate');
-  // pb_ess_workforce/i18n/{vi_VN,id_ID}.po. The badge style capitalizes words.
-  const waitingLabel = t('Waiting approval', 'Chờ duyệt', 'Menunggu persetujuan');
+  // pb_ess_workforce/i18n/{vi_VN,id_ID}.po. Check the label as well as the state class.
+  const waitingLabel = t('Waiting for approval', 'Đang chờ duyệt', 'Menunggu persetujuan');
   const approvedLabel = t('Approved', 'Đã duyệt', 'Disetujui');
 
   await kit.step({
@@ -45,20 +45,19 @@ async function run(kit, { lang, t }) {
   await kit.step({
     en: 'The label beside this request says it is still waiting.',
     vi: 'Nhãn bên cạnh đơn cho biết đơn đang chờ duyệt.',
-    id: 'Label di samping permintaan ini berarti masih menunggu persetujuan.',
+    id: 'Label di samping pengajuan ini berarti masih menunggu persetujuan.',
   });
-  if (!await kit.check('Future sick leave request shows Waiting approval', async () => {
+  if (!await kit.check('Future sick leave request shows Waiting for approval', async () => {
     await kit.scrollTo(waiting);
     return await waiting.isVisible() && (await kit.text(waiting)).toLowerCase() === waitingLabel.toLowerCase();
   })) return;
 
-  await kit.step({
+  await kit.present(approved, {
     en: 'Check the older request. Its label says it was approved.',
-    vi: 'Xem đơn cũ hơn. Dòng bên cạnh cho biết đơn đã được duyệt.',
-    id: 'Lihat permintaan yang lebih lama. Labelnya menunjukkan bahwa cuti sudah disetujui.',
+    vi: 'Xem đơn cũ hơn. Nhãn bên cạnh cho biết đơn đã được duyệt.',
+    id: 'Lihat pengajuan yang lebih lama. Labelnya menunjukkan bahwa cuti sudah disetujui.',
   });
   await kit.check('Earlier annual leave request shows Approved', async () => {
-    await kit.scrollTo(approved);
     return await approved.isVisible() && (await kit.text(approved)).toLowerCase() === approvedLabel.toLowerCase();
   });
 }

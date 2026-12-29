@@ -73,4 +73,8 @@ function tabs(page) {
   };
 }
 
-module.exports = { people, pw, isoDate, nextWeekday, printedMonth, printedDay, leaveRow, tabs };
+function dayShift(lang) {
+  return { en: '08:00 AM – 05:00 PM', vi: '08:00 – 17:00', id: '08.00 – 17.00' }[lang];
+}
+
+module.exports = { dayShift, people, pw, isoDate, nextWeekday, printedMonth, printedDay, leaveRow, tabs };

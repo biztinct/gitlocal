@@ -119,6 +119,29 @@
         th.pbme-num, td.pbme-num { text-align: right; font-variant-numeric: tabular-nums; }
         tr.is-today td { background: var(--pbim-soft); }
     }
+    .pbew-overtime td:first-child { white-space: nowrap; }
+    @media (max-width: 767.98px) {
+        .pbew-overtime td:nth-child(2) { min-width: 11em; }
+    }
+    .pbew-wk .pbme-badge, .pbew-lv .pbme-badge {
+        display: inline-block; white-space: nowrap; text-transform: none;
+    }
+    .pbew-fixlink { white-space: nowrap; }
+    // Keep the three figures under their headings. Each day and its action
+    // share the line above, with enough room for the full requested range.
+    @media (max-width: 575.98px) {
+        .pbew-timesheet {
+            &, thead, tbody { display: block; }
+            tr { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+            th, td { padding: 6px 3px; }
+            th { white-space: normal; overflow-wrap: anywhere; letter-spacing: normal; }
+            th:first-child, th:last-child { @include visually-hidden(); }
+            td:first-child, td:last-child { grid-row: 1; border-bottom: 0; padding-top: 12px; }
+            td:first-child { grid-column: 1; white-space: nowrap; }
+            td:last-child { grid-column: 2 / -1; text-align: right; }
+        }
+    }
+    .pbew-lvx-body[data-pbew-docform] > button { margin-top: 12px; }
     .pbew-neg { color: var(--pbim-rose); font-weight: 700; }
     .pbew-low { color: var(--pbim-amber); }
     .pbew-fixlink { font-size: 12.5px; font-weight: 700; color: var(--pbim-primary-strong); text-decoration: none;
@@ -126,7 +149,7 @@
     // TIMESHEETS S4 fix round 1: the times a fix asks for, under its badge
     .pbew-fixtimes { display: block; margin-top: 3px; font-size: 12px; white-space: nowrap;
         color: color-mix(in srgb, var(--pbim-muted) 75%, var(--pbim-ink)); }
-    .pbew-fixform { margin-top: 18px; .pbme-card-title { display: flex; align-items: center; gap: 8px; } }
+    .pbew-fixform { scroll-margin-top: 5rem; margin-top: 18px; .pbme-card-title { display: flex; align-items: center; gap: 8px; } }
     .pbew-fixform select, .pbew-fixform textarea, .pbew-fixform input {
         border: 1px solid var(--pbim-line); border-radius: 9px; padding: 9px 11px;
         font-size: 13.5px; font-family: inherit; width: 100%; background: #fff;
@@ -184,7 +207,7 @@
         background: var(--pbim-bg); border: 1px solid var(--pbim-line-2);
         .pbme-flabel { margin-bottom: 8px; }
     }
-    .pbew-lvform-dates { display: grid; grid-template-columns: 1fr 1fr; gap: 0 10px; }
+    .pbew-lvform-dates { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 0 10px; }
     .pbew-part {
         margin: 2px 0 12px; padding: 10px 12px 0; border-radius: var(--pbim-r-sm);
         background: var(--pbim-bg); border: 1px solid var(--pbim-line-2);
@@ -532,6 +555,7 @@
         display: grid; place-items: center; background: rgba(255, 255, 255, .16);
     }
     .pbew-clockbtn__word { font-size: 27px; font-weight: 800; letter-spacing: -.02em; line-height: 1.1; }
+    .pbew-clockbtn__hint, .pbew-clockbtn__since { max-width: 70%; line-height: 1.25; text-align: center; text-wrap: balance; }
     .pbew-clockbtn__hint { font-size: 12.5px; font-weight: 600; opacity: .85; }
 
     // at rest the hover previews the arc that a press will close
@@ -656,6 +680,8 @@
     }
     @media (max-width: 520px) {
         .pbew-clockbtn { --pbew-size: 216px; }
+        .pbew-clockbtn__ic { width: 46px; height: 46px; }
+        .pbew-clockbtn__word { font-size: 22px; }
         .pbew-clockbtn__timer b { font-size: 40px; }
         .pbew-clock__stage { padding: 26px 14px 20px; }
         .pbew-strip__bar { height: 76px; }

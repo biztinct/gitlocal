@@ -216,28 +216,31 @@ class Office {
   }
 
   // Recheck the live box and loading state after hover and before a click.
-  // Carry the quiet interval forward only for the same unchanged control.
-  async settle(target, { afterMove = false } = {}) {
+  // All outlined controls share one quiet interval. Reuse it only if the
+  // same controls are still in the same places.
+  async settle(target, { afterMove = false, also = [] } = {}) {
     const deadline = Date.now() + 20000;
     // The first frame of a hover animation can still have the old box.
     const last = afterMove ? null : this.lastSettled;
     this.lastSettled = null;
-    let previous = last?.target === target ? last.position : null;
+    const targets = [target, ...also];
+    const same = last?.targets.length === targets.length && targets.every((el, i) => last.targets[i] === el);
+    let previous = same ? last.position : null;
     let since = last?.since;
     const busy = this.page.locator('.o_loading_indicator:visible, .o_blockUI:visible, [aria-busy="true"]:visible');
-    if (!previous) await target.waitFor({ state: 'visible' });
+    if (!previous) await Promise.all(targets.map(el => el.waitFor({ state: 'visible' })));
     while (Date.now() < deadline) {
       const version = this.requestVersion;
-      const [box, loading] = await Promise.all([target.boundingBox({ timeout: 1500 }), busy.count()]);
-      const position = JSON.stringify([version, box]);
-      if (!box || loading || this.pending.size || version !== this.requestVersion) {
+      const [loading, ...boxes] = await Promise.all([busy.count(), ...targets.map(el => el.boundingBox({ timeout: 1500 }))]);
+      const position = JSON.stringify([version, boxes]);
+      if (boxes.some(box => !box) || loading || this.pending.size || version !== this.requestVersion) {
         previous = null;
       } else if (previous !== position) {
         previous = position;
         since = Date.now();
       } else if (Date.now() - since >= 250) {
-        this.lastSettled = { target, position, since };
-        return box;
+        this.lastSettled = { targets, position, since };
+        return boxes[0];
       }
       await this.page.waitForTimeout(65);
     }

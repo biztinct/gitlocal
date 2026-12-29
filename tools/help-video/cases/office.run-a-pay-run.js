@@ -1,21 +1,42 @@
 const assert = require('node:assert/strict');
 const { people, isoDate } = require('./common');
 const { words } = require('../office');
+const { revealTarget } = require('../office-cue');
+
+function payRunName(lang) {
+  const date = new Date(isoDate());
+  const month = date.toLocaleString('en', { month: 'long', timeZone: 'UTC' });
+  const year = date.getUTCFullYear();
+  return 'Sunrise · ' + (lang === 'vi' ? 'Tháng ' + (date.getUTCMonth() + 1) + ' năm ' + year : month + ' ' + year);
+}
+
+async function prepareBoard(office) {
+  const tabs = office.page.locator('.pbr .pbf-tabs[role="tablist"]');
+  await tabs.evaluate(revealTarget);
+  await office.settle(tabs);
+  assert.ok(await tabs.evaluate(el => {
+    const r = el.getBoundingClientRect();
+    return r.top >= 0 && r.bottom <= innerHeight &&
+      [r.top + 2, r.bottom - 2].every(y => el.contains(document.elementFromPoint(r.left + r.width / 2, y)));
+  }), 'The payroll tabs are covered');
+}
 
 const meta = {
   key: 'office.run-a-pay-run', group: 'Back office', set: 5, role: 'office', shape: 'wide',
   login: people.hr.login, pages: ['/bizapp/action-pb_pay_hub', 'Payroll > Runs'],
-  ready: '.pbr-lane.l-draft [data-coach="pk-card"] .pbr-nm:text-is("Sunrise · ' + isoDate().slice(0, 7) + '")',
+  ready: '.pbr-lane.l-draft [data-coach="pk-card"] .pbr-nm:is(' +
+    ['en', 'vi'].map(lang => ':text-is("' + payRunName(lang) + '")').join(',') + ')',
+  prepare: prepareBoard,
   title: words("Run this month's pay", 'Chạy lương tháng này', 'Proses gaji bulan ini'),
   ask: words(["run this month's pay", 'check a pay run', 'submit payroll for approval'],
     ['chạy lương tháng này', 'kiểm tra đợt lương', 'gửi bảng lương để duyệt'],
     ['proses gaji bulan ini', 'periksa penggajian', 'ajukan gaji untuk persetujuan']),
 };
 
-async function run(kit, { t }) {
+async function run(kit, { lang, t }) {
   const { page, office } = kit;
   const say = (en, vi, id, chapter) => kit.step(words(en, vi, id), { chapter });
-  const name = 'Sunrise · ' + isoDate().slice(0, 7);
+  const name = payRunName(lang);
   const card = page.locator('[data-coach="pk-card"]').filter({ has: page.getByText(name, { exact: true }) });
   const draft = page.locator('.pbr-lane.l-draft');
   const runId = Number(await card.getAttribute('data-card'));
@@ -44,13 +65,13 @@ async function run(kit, { t }) {
 
   await say('Click the name of the pay run to see the details.',
     'Bấm vào tên đợt lương để xem chi tiết.',
-    'Klik nama pay run untuk melihat rinciannya.',
+    'Klik nama untuk membuka rincian gaji.',
     words('Open the pay run', 'Mở đợt lương', 'Buka rincian gaji'));
   await kit.tap(card.locator('.pbr-nm'), { text: true });
 
   await say('The steps at the top show where the run is. It is still a draft.',
     'Các bước ở trên cho biết tiến độ. Đợt lương vẫn là bản nháp.',
-    'Langkah di atas menunjukkan tahap saat ini. Gaji masih dalam bentuk draf.');
+    'Langkah di atas menunjukkan tahap saat ini. Proses penggajian ini masih berupa draf.');
   await kit.highlight(peek.locator('.pbr-steps3'));
 
   // Gross and deductions come before the optional company contributions.
@@ -58,20 +79,20 @@ async function run(kit, { t }) {
   const rows = figures.locator(':scope > .f:not(.net)');
   const gross = rows.nth(0), deductions = rows.nth(1);
   const million = t('M', ' triệu', ' jt');
-  assert.equal(await kit.text(gross.locator('.v')), '₫57.1' + million);
-  assert.equal(await kit.text(deductions.locator('.v')), '₫6.9' + million);
+  assert.equal((await kit.text(gross.locator('.v'))).replace(',', '.'), '₫57.1' + million);
+  assert.equal((await kit.text(deductions.locator('.v'))).replace(',', '.'), '₫6.9' + million);
   const grossLabel = await office.labels(gross.locator('.k'), words('Gross', 'Tổng thu nhập', 'Gaji bruto'));
   const dedLabel = await office.labels(deductions.locator('.k'), words('Deductions', 'Khấu trừ', 'Potongan'));
   const netLabel = await office.labels(figures.locator('.net .k'), words('Net pay', 'Thực nhận', 'Gaji bersih'));
   await say(`Check {ui:${grossLabel.en}} and {ui:${dedLabel.en}}. Deductions include tax and insurance.`,
-    `Kiểm tra {ui:${grossLabel.vi}} và {ui:${dedLabel.vi}}, gồm thuế và bảo hiểm.`,
+    `Kiểm tra {ui:${grossLabel.vi}} và {ui:${dedLabel.vi}}. Các khoản khấu trừ gồm thuế và bảo hiểm.`,
     `Periksa {ui:${grossLabel.id}} dan {ui:${dedLabel.id}}. Potongan mencakup pajak dan asuransi.`,
     words('Check the totals', 'Kiểm tra tổng số tiền', 'Periksa total'));
   await kit.highlight(gross, { also: [deductions] });
 
   await say(`Check the full {ui:${netLabel.en}} amount. Gross minus deductions should match it.`,
     `Đối chiếu số tiền {ui:${netLabel.vi}} với tổng thu nhập trừ các khoản khấu trừ.`,
-    `Periksa jumlah {ui:${netLabel.id}}. Hasilnya harus sama dengan gaji kotor dikurangi potongan.`);
+    `Periksa jumlah persis {ui:${netLabel.id}}. Hasilnya harus sama dengan gaji kotor dikurangi potongan.`);
   const net = figures.locator('.net .full');
   assert.equal((await kit.text(net)).replace(/\D/g, ''), '50155500');
   await kit.highlight(net, { also: [peek.locator('.pbr-chk:not(.bad)')] });
@@ -81,7 +102,7 @@ async function run(kit, { t }) {
   const weeks = peek.locator('.pbr-pchecks .pbr-pline.wk');
   if (await weeks.count()) {
     await say('Hours can still change in open weeks. Check them before you send the run.',
-      'Giờ công ở các tuần chưa chốt có thể thay đổi. Hãy kiểm tra trước khi gửi.',
+      'Giờ công ở các tuần chưa khóa có thể thay đổi. Hãy kiểm tra trước khi gửi.',
       'Jam kerja minggu yang belum ditutup bisa berubah. Periksa sebelum mengirim.');
     await kit.highlight(weeks);
   }
@@ -114,4 +135,4 @@ async function run(kit, { t }) {
   });
 }
 
-module.exports = { meta, run };
+module.exports = { meta, run, payRunName };

@@ -4,7 +4,7 @@
  *
  * NAV P2 mounted the model's own native list here. FILTER wave 7
  * (2026-10-31) replaces it with a small Payobook list on the shared filter
- * panel (pb_filter_kit): views (Waiting approval first, the old default
+ * panel (pb_filter_kit): views (Waiting for approval first, the old default
  * filter), a count beside every value, search, sorts and pages of 60, all
  * counted on the server (`pb.expense.claims`). A row still opens the native
  * claim form in the main breadcrumb, which brings the reader back here with

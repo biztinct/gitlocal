@@ -38,6 +38,17 @@ class TestPoGate(TransactionCase):
             self.skipTest('polib is not installed on this server')
         return [e for e in polib.pofile(path) if not e.obsolete]
 
+    def test_indonesian_question_words(self):
+        terms = {e.msgid: e.msgstr for e in self._entries(_ASK_PO.replace('vi_VN.po', 'id_ID.po'))}
+        self.assertEqual(terms['Open'], 'Terbuka')
+        self.assertEqual(terms['answered'], 'sudah dijawab')
+        self.assertEqual(terms['days ago'], 'hari yang lalu')
+        text = ' '.join(terms.values())
+        self.assertIn('Maksimal 3 file, masing-masing hingga 10 MB', text)
+        self.assertIn('HR sudah menjawab. Balas jika', text)
+        self.assertIn('Sudah teratasi dengan cara lain?', text)
+        self.assertNotIn('SDM', text)
+
     def test_t3_11_po_files_parse(self):
         for path in (_ASK_PO, _ME_PO):
             with open(path, 'rb') as fh:
