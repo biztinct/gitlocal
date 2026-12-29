@@ -111,8 +111,20 @@ class BizApprovalChainMixin(models.AbstractModel):
     @api.model_create_multi
     def create(self, vals_list):
         if not self._chain_write_allowed():
+            # state is chain-driven from birth. Leaving it out is not enough:
+            # a value left out is filled from `default_state` in the context
+            # or from the caller's own saved default (`ir.default`, which any
+            # login may write for itself), so give the field's own start value.
+            field = self._fields.get('state')
+            start = field.default(self) if field is not None and field.default else None
             for vals in vals_list:
-                vals.pop('state', None)  # state is chain-driven from birth
+                if start is None:
+                    vals.pop('state', None)
+                else:
+                    vals['state'] = start
+            if 'default_state' in self.env.context:
+                self = self.with_context({
+                    k: v for k, v in self.env.context.items() if k != 'default_state'})
         return super().create(vals_list)
 
     def write(self, vals):

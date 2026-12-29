@@ -1,0 +1,79 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+    <t t-name="pb_help_videos.Hint">
+        <button type="button" class="pbim-btn ghost pbhvo-hint" aria-haspopup="dialog">
+            <span aria-hidden="true" t-out="ic('play', 15)"/>
+            <span class="pbhvo-label">Show me how</span>
+            <span t-if="guides.length === 1" class="visually-hidden" t-esc="guides[0].title"/>
+        </button>
+    </t>
+
+    <t t-name="pb_help_videos.Library">
+        <div class="pbim pbim-page pbhvo-library">
+            <div class="pbhvo-wrap">
+                <h1 class="pbim-h1">Help videos</h1>
+                <p t-if="state.loading" role="status">Loading videos…</p>
+                <div t-elif="state.error" role="alert">
+                    <p>We could not load the videos.</p>
+                    <button type="button" class="pbim-btn ghost" t-on-click="load">Try again</button>
+                </div>
+                <p t-elif="!state.groups.length" role="status">There are no videos for you yet.</p>
+                <section t-foreach="state.groups" t-as="group" t-key="group.key" class="pbim-card">
+                    <h2 class="pbim-h2" t-esc="group.title"/>
+                    <GuideRows guides="group.guides" select.bind="select"/>
+                </section>
+            </div>
+        </div>
+    </t>
+
+    <t t-name="pb_help_videos.GuideRows">
+        <button t-foreach="props.guides" t-as="guide" t-key="guide.key" type="button"
+                class="pbim-btn ghost pbhvo-row" t-on-click="() => props.select(guide)">
+            <span class="pbhvo-mark" aria-hidden="true" t-out="ic('play', 16)"/>
+            <span t-esc="guide.title"/>
+            <span class="pbhvo-duration" t-esc="duration(guide)"/>
+        </button>
+    </t>
+
+    <t t-name="pb_help_videos.GuideDialog">
+        <Dialog title="title" size="'lg'" footer="false" contentClass="'pbim pbhvo-dialog'">
+            <t t-set-slot="header">
+                <h2 t-ref="heading" class="modal-title" t-esc="title"/>
+                <button type="button" class="pbim-btn ghost" t-on-click="props.close">Close</button>
+            </t>
+            <Player t-if="state.guide" guide="state.guide" t-key="state.guide.key"/>
+            <GuideRows t-else="" guides="props.guides" select.bind="select"/>
+        </Dialog>
+    </t>
+
+    <t t-name="pb_help_videos.Player">
+        <video t-ref="video" controls="controls" playsinline="playsinline" preload="metadata"
+               tabindex="0" t-att-aria-label="props.guide.title"
+               t-on-loadedmetadata="() => this.playback.ready()" t-on-error="() => this.state.error = true"/>
+        <div class="pbhvo-options">
+            <label>
+                <span>Voice</span>
+                <select t-on-change="(ev) => this.change('voice', ev.target.value)">
+                    <option t-foreach="languages" t-as="code" t-key="code" t-att-value="code"
+                            t-att-lang="code" t-att-selected="state.voice === code"
+                            t-att-disabled="!props.guide.voices.includes(code)" t-esc="languages[code]"/>
+                </select>
+            </label>
+            <label>
+                <span>Captions</span>
+                <select t-on-change="(ev) => this.change('captions', ev.target.value)">
+                    <option value="off" t-att-selected="state.captions === 'off'">Off</option>
+                    <option t-foreach="languages" t-as="code" t-key="code" t-att-value="code"
+                            t-att-lang="code" t-att-selected="state.captions === code"
+                            t-att-disabled="!props.guide.captions.includes(code)" t-esc="languages[code]"/>
+                </select>
+            </label>
+        </div>
+        <div role="status" t-if="state.voice !== props.guide.lang or props.guide.page_lang !== props.guide.lang">
+            <span t-if="props.guide.lang === 'en'">The screens in this video are in English.</span>
+            <span t-else="">The screens in this video are in Vietnamese.</span>
+        </div>
+        <p t-if="state.error" role="alert">This video could not play. Please try again.</p>
+        <p t-elif="state.trackError" role="alert">These captions could not load. Try another language.</p>
+    </t>
+</templates>

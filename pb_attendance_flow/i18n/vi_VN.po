@@ -156,7 +156,7 @@ msgstr "Tất cả"
 #. odoo-javascript
 #: code:addons/pb_attendance_flow/static/src/xml/pb_attendance_flow.xml:0
 msgid "All clear"
-msgstr "Tất cả đều rõ ràng"
+msgstr "Không còn gì cần xử lý"
 
 #. module: pb_attendance_flow
 #: model:ir.model.fields,help:pb_attendance_flow.field_pb_attendance_rule__open_checkout_hours
@@ -1331,7 +1331,7 @@ msgstr "bị gắn cờ"
 #. odoo-javascript
 #: code:addons/pb_attendance_flow/static/src/js/pb_attendance_flow.js:0
 msgid "imports this month"
-msgstr "nhập khẩu trong tháng này"
+msgstr "lượt nhập trong tháng này"
 
 #. module: pb_attendance_flow
 #. odoo-javascript
@@ -1361,7 +1361,7 @@ msgstr "Chỉ"
 #. odoo-javascript
 #: code:addons/pb_attendance_flow/static/src/js/pb_attendance_flow.js:0
 msgid "open exceptions"
-msgstr "mở ngoại lệ"
+msgstr "ngoại lệ đang mở"
 
 #. module: pb_attendance_flow
 #. odoo-javascript
@@ -2689,7 +2689,7 @@ msgstr "Theo người"
 #. odoo-javascript
 #: code:addons/pb_attendance_flow/static/src/xml/pb_attendance_flow.xml:0
 msgid "Every day here has its clock times. Next, check the hours before you send them to payroll."
-msgstr "Mọi ngày ở đây đã có giờ chấm công. Tiếp theo, hãy kiểm tra số giờ trước khi gửi sang bảng lương."
+msgstr "Các ngày đều đã có giờ chấm công. Hãy kiểm tra số giờ trước khi gửi tính lương."
 
 #. module: pb_attendance_flow
 #. odoo-javascript

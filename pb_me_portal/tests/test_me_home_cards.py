@@ -85,6 +85,22 @@ class TestSavedHome(BaseCase):
         week = PbMeHome._pbme_week(home, ess, date(2026, 12, 14))
         self.assertEqual((week['next_day'], week['next_hours']), ('2026-12-24', '09:00–12:00'))
 
+    def test_leave_only_one_annual_balance_is_a_headline(self):
+        ess = Mock()
+        annual = dict(name='Annual', annual=True, balance=21, allocated=24, low=False)
+        sick = dict(name='Sick', annual=False, balance=18, allocated=18, low=True)
+        ess.get_my_leave.return_value = {'balances': [sick, annual]}
+        card = PbMeHome._pbme_leave(None, ess)
+        self.assertEqual((card['left'], card['annual_days'], card['allocated']), (21, 21, 24))
+        self.assertEqual(card['name'], 'Annual')
+        self.assertFalse(card['low'])
+        for rows in ([sick], [annual, dict(annual, name='Carry over')]):
+            ess.get_my_leave.return_value = {'balances': rows}
+            card = PbMeHome._pbme_leave(None, ess)
+            self.assertIsNone(card['annual_days'])
+            self.assertEqual(card['by_type'], rows)
+            self.assertEqual(card['allocated'], 0)
+
     def test_saved_facts_only_and_annual_zero(self):
         template, = etree.parse(_TEMPLATES).xpath('//template[@id="pbme_phone_clock"]/t[@t-if="pbme_home"]')
         ess = Mock()
@@ -106,6 +122,9 @@ class TestSavedHome(BaseCase):
             if days is not None:
                 expected['data-annual'] = str(days)
             self.assertEqual(dict(node.attrib), expected)
+            values['pbme_home']['person']['short_name'] = 'Lan Nguyen'
+            markup = render('home', values, lambda name: (deepcopy(template), name))
+            self.assertNotIn('data-first=', str(markup))
 
 
 @tagged('post_install', '-at_install')
@@ -262,6 +281,17 @@ class TestMeHomeCards(TransactionCase):
         # absent source: no card at all
         self.assertNotIn('pbme-b-leave', self._render('pbme_card_leave', {'leave': None}))
 
+    def test_leave_lists_each_kind_when_no_annual_one_is_marked(self):
+        ess = Mock()
+        ess.get_my_leave.return_value = {'balances': [
+            dict(name='Personal', balance=8, balance_label='8 days left'),
+            dict(name='Sick', balance=4, balance_label='4 days left')]}
+        card = PbMeHome._pbme_leave(None, ess)
+        out = self._render('pbme_card_leave', {'leave': card})
+        self.assertNotIn('pbme-ring', out)
+        self.assertEqual(_doc(out).xpath('//dt/text()'), ['Personal', 'Sick'])
+        self.assertEqual(_doc(out).xpath('//dd/text()'), ['8 days left', '4 days left'])
+
     def test_03b_bento_without_leave_and_week(self):
         home = {'pay': self._pay(), 'leave': None, 'week': None, 'needs_you': []}
         out = self._render('pbme_bento', home)
@@ -361,6 +391,7 @@ class TestMeHomeCards(TransactionCase):
         self.assertEqual(Home._pbme_hm_short('09:00'), '9')
         self.assertEqual(Home._pbme_hm_short('09:30'), '9:30')
         self.assertEqual(Home._pbme_hm_short('18:00'), '18')
+        self.assertEqual(Home._pbme_hm_short('09.30'), '9.30')
 
     def test_04c_numbers_in_the_readers_language(self):
         Home = self.env['pb.me.home'].with_context(lang='en_US')
@@ -416,7 +447,7 @@ class TestMeHomeCards(TransactionCase):
         tokens = 'pb_import_kit/static/src/scss/import_tokens.scss'
         self.assertIn(fonts, front)
         self.assertLess(front.index(fonts), front.index(tokens))
-        self.assertEqual(manifest['version'], '19.0.3.12.2')
+        self.assertGreaterEqual(tuple(map(int, manifest['version'].split('.'))), (19, 0, 3, 12, 3))
         kit = get_module_path('pb_import_kit')
         self.assertTrue(os.path.isfile(os.path.join(kit, 'static', 'fonts', 'InterVariable.woff2')))
         self.assertTrue(os.path.isfile(os.path.join(kit, 'static', 'fonts', 'Inter-OFL.txt')))

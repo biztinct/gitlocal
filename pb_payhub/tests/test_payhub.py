@@ -13,10 +13,13 @@ the source can (W79's rule about source gates beside behaviour tests).
 import ast
 import os
 import re
+import runpy
 from datetime import date
 from xml.etree import ElementTree
 
+from odoo import Command
 from odoo.tests.common import TransactionCase, tagged
+from odoo.tools.translate import PoFileReader
 
 HERE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
@@ -207,8 +210,36 @@ class TestPayHubStatic(TransactionCase):
                 [('action_tag', '=', 'pb_pay_hub')])
             self.assertEqual(len(items), 1, "exactly one rail item opens the hub")
             self.assertTrue(items.active)
+            self.assertEqual(items, self.env.ref('pb_payhub.item_pay_run'))
+            self.assertIn(self.env.ref('pb_hr_payroll_base.group_payroll_base_officer'),
+                          items.groups_id)
             self.assertEqual(items.section_id.technical_key, 'operate')
             self.assertEqual(items.sequence, 10)
+
+    def test_payroll_officer_upgrade_preserves_existing_access(self):
+        migrate = runpy.run_path(os.path.join(
+            HERE, 'migrations', '19.0.1.7.2', 'post-migrate.py'))['migrate']
+        item = self.env.ref('pb_payhub.item_pay_run').with_context(install_mode=False)
+        legacy = self.env.ref('om_hr_payroll.group_hr_payroll_user')
+        officer = self.env.ref('pb_hr_payroll_base.group_payroll_base_officer')
+        extra = self.env.ref('base.group_system')
+        item.write({'groups_id': [Command.set([legacy.id, extra.id])]})
+        if 'access_customized' in item._fields:
+            # Reproduce the XML reload on a protected entry.
+            self.assertTrue(item.access_customized)
+            item.with_context(install_mode=True).write({'groups_id': [Command.link(officer.id)]})
+            self.assertNotIn(officer, item.groups_id)
+
+        for _ in range(2):
+            migrate(self.env.cr, '19.0.1.7.1')
+            self.assertEqual(item.groups_id, legacy | extra | officer)
+            if 'access_customized' in item._fields:
+                self.assertTrue(item.access_customized)
+
+        # An administrator who replaced the payroll gate keeps that choice.
+        item.write({'groups_id': [Command.set([extra.id])]})
+        migrate(self.env.cr, '19.0.1.7.1')
+        self.assertEqual(item.groups_id, extra)
 
     # --------------------------------------------------------------- the shell
     def test_the_lens_order_matches_the_mockup(self):
@@ -218,7 +249,7 @@ class TestPayHubStatic(TransactionCase):
             keys,
             [('run', 'zap'), ('runs', 'calendar'), ('payslips', 'receipt'),
              ('results', 'table'), ('import', 'download'), ('deliver', 'send'),
-             ('adjust', 'percent'), ('settle', 'file')],
+             ('adjust', 'percent'), ('settle', 'file'), ('insights', 'barChart')],
             "the lens order and icons are the mockup's spec, not a preference")
 
     def test_the_hub_declares_no_local_palette(self):
@@ -396,6 +427,30 @@ class TestRevivedRunsCockpit(TransactionCase):
     def _src(self, *parts):
         with open(os.path.join(self.RUNS, *parts), encoding='utf-8') as fh:
             return fh.read()
+
+    def test_payroll_board_languages(self):
+        for lang, waiting, title in (
+                ('id_ID', 'Menunggu %s', 'Pemeriksaan gaji'),
+                ('vi_VN', 'Đang chờ %s', 'Kiểm tra bảng lương')):
+            def phrases(root, kind):
+                with open(os.path.join(root, 'i18n', lang + '.po'), 'rb') as f:
+                    return {r['src']: r['value'] for r in PoFileReader(f)
+                            if r['type'] == 'code' and 'odoo-' + kind in r['comments']}
+
+            menu = phrases(HERE, 'javascript')
+            for term in ('Payroll', 'Runs', 'Payslips', 'Results', 'Inputs', 'Insights'):
+                self.assertTrue(menu[term])
+                self.assertNotEqual(menu[term], term)
+            stages = phrases(HERE, 'python')
+            self.assertTrue(stages['At least one pay run is waiting for approval.'])
+            board = phrases(self.RUNS, 'javascript')
+            self.assertEqual(board['Waiting for %s'], waiting)
+            self.assertEqual(phrases(self.RUNS, 'python')['Payroll check'], title)
+            for term in ('pay run', 'pay runs', 'Where it is', 'The money', 'Net pay',
+                         'Gross', 'Deductions', 'Company contributions', 'Net per person',
+                         'Open the full run', 'Submit for approval'):
+                self.assertTrue(board[term])
+                self.assertNotEqual(board[term], term)
 
     def test_the_board_no_longer_opens_a_native_dialog(self):
         """Note the OPEN PAREN in each needle: it makes this a gate on the CALL.

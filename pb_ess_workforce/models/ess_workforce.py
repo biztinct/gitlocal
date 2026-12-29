@@ -52,7 +52,7 @@ from odoo import _, api, fields, models
 from odoo.exceptions import AccessError, UserError
 from odoo.tools import format_date
 
-from odoo.addons.pb_time_hub.models.time_format import clock_label, day_label
+from odoo.addons.pb_time_hub.models.time_format import clock_label
 
 # How far the schedule page looks: the current week and the next one. Past
 # shifts inside the current week stay visible (read-only) — an employee needs to
@@ -129,19 +129,25 @@ class PbEssWorkforce(models.AbstractModel):
         return self.env['hr.attendance']._pb_local_tz(emp)
 
     @api.model
+    def _clock_text(self, local):
+        """Format an already local time without changing the employee's zone."""
+        lang = (self.env.lang or '').split('_')[0]
+        if lang in ('id', 'vi'):
+            return local.strftime('%H.%M' if lang == 'id' else '%H:%M')
+        return clock_label(local.hour * 60 + local.minute)
+
+    @api.model
     def _hhmm(self, dt_utc, tzinfo):
         if not dt_utc:
             return ''
         local = pytz.UTC.localize(dt_utc).astimezone(tzinfo)
-        return clock_label(local.hour * 60 + local.minute)   # S3: 07:30 AM
+        return self._clock_text(local)
 
     @api.model
-    def _when_label(self, local, today=None):
-        """'Mon 14 Dec, 07:30 AM' — the one date and clock format (S3).
-        The year shows only when it is not this year."""
-        today = today or fields.Date.context_today(self)
-        return '%s, %s' % (day_label(self.env, local.date(), local.year != today.year),
-                           clock_label(local.hour * 60 + local.minute))
+    def _when_label(self, local):
+        """Show the employee’s local day and time in the page language."""
+        return '%s, %s' % (self.env['pb.me.home'].fmt_date(local.date(), weekday=True),
+                           self._clock_text(local))
 
     @api.model
     def _monday(self, day=False):
@@ -194,6 +200,8 @@ class PbEssWorkforce(models.AbstractModel):
 
         weeks = []
         pending = 0
+        this_monday = self._monday(today)
+        fmt = self.env['pb.me.home'].fmt_date
         for w in range(_SCHEDULE_WEEKS):
             wstart = first + timedelta(days=7 * w)
             days = []
@@ -213,7 +221,12 @@ class PbEssWorkforce(models.AbstractModel):
                     'shifts': cards,
                     'leave': leave_days.get(iso, ''),
                 })
-            hours = round(sum(c['hours'] for d in days for c in d['shifts']), 1)
+            if wstart == this_monday:
+                label = _('This week')
+            elif wstart == this_monday + timedelta(days=7):
+                label = _('Next week')
+            else:
+                label = '%s – %s' % (fmt(wstart), fmt(wstart + timedelta(days=6)))
             # `n_pending` is what the employee can still ACT on (a shift that has
             # started can no longer be confirmed), and it drives the button.
             # `n_acked` / `n_total` are what actually HAPPENED, and they drive
@@ -226,9 +239,10 @@ class PbEssWorkforce(models.AbstractModel):
             n_pending = sum(1 for c in week_cards if c['can_ack'])
             n_acked = sum(1 for c in week_cards if c['ack_state'] == 'acked')
             n_total = len(week_cards)
+            hours = self._leave_number(sum(c['hours'] for c in week_cards))
             weeks.append({
                 'week_start': wstart.isoformat(),
-                'label': _('This week') if w == 0 else _('Next week'),
+                'label': label,
                 'days': days,
                 'acked': n_acked,
                 'total': n_total,
@@ -279,7 +293,7 @@ class PbEssWorkforce(models.AbstractModel):
             'end': self._hhmm(shift.end_datetime, tzinfo),
             'hours': round(shift.planned_hours or 0.0, 2),
             'hours_label': _('%(hours)s h',
-                             hours=round(shift.planned_hours or 0.0, 2)),
+                             hours=self._leave_number(shift.planned_hours or 0.0)),
             'state': shift.state,
             'ack_state': shift.ack_state,
             'acked_at': self._hhmm(shift.acked_at, tzinfo) if shift.acked_at else '',
@@ -358,7 +372,10 @@ class PbEssWorkforce(models.AbstractModel):
                 # person picked them; "+1" when the clock-out is the next day
                 'times': self._fix_times(c, tz),
             })
+        fmt = self.env['pb.me.home'].fmt_date
         for d in data['days']:
+            d['label'] = fmt(d['date'], weekday=True)
+            d['short_date'] = format_date(self.env, fields.Date.to_date(d['date']), date_format='d MMM')
             d['fix'] = by_day.get(d['date'])
             d['can_fix'] = (not d['fix']
                             and fields.Date.to_date(d['date'])
@@ -368,9 +385,10 @@ class PbEssWorkforce(models.AbstractModel):
         # TIMESHEETS S3: the week header in words, not ISO dates
         last = first + timedelta(days=6)
         data['week_label'] = '%s – %s' % (
-            day_label(self.env, first, first.year != last.year),
-            day_label(self.env, last, True))
+            fmt(first, weekday=True), fmt(last, weekday=True))
         states = dict(Corr._fields['state']._description_selection(self.env))
+        states['submitted'] = _('Waiting for approval')
+        data['clock_24'] = (self.env.lang or '').split('_')[0] in ('vi', 'id')
         for d in data['days']:
             if d['fix']:
                 d['fix']['state_label'] = states.get(d['fix']['state'], '')
@@ -464,7 +482,7 @@ class PbEssWorkforce(models.AbstractModel):
         if not (ci or co):
             return ''
         def words(dt):
-            return clock_label(dt.hour * 60 + dt.minute) if dt else '—'
+            return self._clock_text(dt) if dt else '—'
         text = '%s – %s' % (words(ci), words(co))
         if co and co.date() > corr.date:
             text += ' +1'
@@ -473,7 +491,7 @@ class PbEssWorkforce(models.AbstractModel):
     @api.model
     def _parse_wall_clock(self, day, hhmm, tzinfo):
         """"08:30" on `day`, in the employee's timezone → the naive UTC value
-        Odoo stores (W63 — a wall clock written verbatim is a different shift)."""
+        the system stores (W63 — a wall clock written verbatim is a different shift)."""
         raw = (hhmm or '').strip()
         if not raw:
             return False
@@ -580,15 +598,12 @@ class PbEssWorkforce(models.AbstractModel):
                     'allocated': round(a, 2), 'taken': round(k, 2),
                     'balance': round(a - k - c, 2),
                     'balance_label': _('%(balance)s days left',
-                                       balance=round(a - k - c, 2)),
+                                       balance=self._leave_number(a - k - c)),
                     'used_label': _('%(taken)s of %(allocated)s days used',
-                                    taken=round(k, 2), allocated=round(a, 2)),
+                                    taken=self._leave_number(k), allocated=self._leave_number(a)),
                     'low': (a - k - c) <= 2.0 and a > 0,
                     'pending': w,
-                    'pending_label': (
-                        '' if not w else
-                        _('1 day waiting for approval') if w == 1 else
-                        _('%s days waiting for approval', '{:g}'.format(w))),
+                    'pending_label': self._leave_pending_label(w),
                 })
 
         leaves = Leave.search([('employee_id', '=', emp.id)],
@@ -610,7 +625,10 @@ class PbEssWorkforce(models.AbstractModel):
                 'date_from': df.isoformat() if df else '',
                 'date_to': dt.isoformat() if dt else '',
                 'days': round(lv.number_of_days or 0.0, 2),
-                'length_label': self._leave_length_label(amount, unit),
+                # The morning/afternoon label already says "Half day".
+                'length_label': ('' if unit == 'day' and amount == 0.5 and
+                                 lv._pb_day_part() in ('am', 'pm')
+                                 else self._leave_length_label(amount, unit)),
                 'period_label': lv._pb_day_part_label(),
                 'state': lv.state,
                 'state_label': (_('Sent back') if sent_back
@@ -660,12 +678,12 @@ class PbEssWorkforce(models.AbstractModel):
                 sub = _('hours left') if in_hours else _('days left')
                 if waiting:
                     sub = _('%(left)s · %(n)s waiting', left=sub,
-                            n='{:g}'.format(waiting))
+                            n=self._leave_number(waiting))
             else:
                 sub = _('unpaid') if TO._kind_unpaid(t) else _('not counted')
             return {
                 'left': left, 'waiting': waiting, 'counted': counted,
-                'left_label': '{:g}'.format(left) if counted else '–',
+                'left_label': self._leave_number(left) if counted else '–',
                 'low': bool(counted and left is not None and left <= 0),
                 'sub': sub, 'color': TO._type_chip(t)['color'],
             }
@@ -676,6 +694,7 @@ class PbEssWorkforce(models.AbstractModel):
             # WF2 P6c: the request form filled in from a sent-back request
             'again': again_form,
             'again_error': again_error,
+            'decimal_point': self._leave_decimal_point(),
             'balances': balances,
             'requests': rows,
             'types': [dict({
@@ -744,7 +763,7 @@ class PbEssWorkforce(models.AbstractModel):
     def _leave_state_label(self, state):
         return {
             'draft': _('To submit'),
-            'confirm': _('Waiting approval'),
+            'confirm': _('Waiting for approval'),
             'validate1': _('Second approval'),
             'validate': _('Approved'),
             'refuse': _('Refused'),
@@ -752,6 +771,24 @@ class PbEssWorkforce(models.AbstractModel):
         }.get(state, state or '')
 
     # ------------------------------------------------------ small helpers
+    @api.model
+    def _leave_decimal_point(self):
+        return self.env['res.lang']._get_data(code=self.env.lang or 'en_US').decimal_point or '.'
+
+    @api.model
+    def _leave_number(self, value):
+        # Keep hundredths for quarter days and partial hours.
+        text = f'{round(value, 2) or 0:.2f}'.rstrip('0').rstrip('.')
+        return text.replace('.', self._leave_decimal_point())
+
+    @api.model
+    def _leave_pending_label(self, days):
+        if not days:
+            return ''
+        if days == 1:
+            return _('1 day waiting for approval')
+        return _('%s days waiting for approval', self._leave_number(days))
+
     @api.model
     def _leave_amount(self, leave):
         """(amount, 'hour'|'day') — hours for a kind counted in hours, the
@@ -762,7 +799,7 @@ class PbEssWorkforce(models.AbstractModel):
 
     @api.model
     def _leave_length_label(self, amount, unit):
-        shown = '{:g}'.format(amount or 0.0)
+        shown = self._leave_number(amount or 0.0)
         if unit == 'hour':
             return _('1 hour') if amount == 1 else _('%s hours', shown)
         if amount == 0.5:
@@ -1278,6 +1315,35 @@ class PbEssWorkforce(models.AbstractModel):
         record.action_submit()
 
     @api.model
+    def _overtime_state_label(self, state):
+        return {
+            'draft': _('Draft'),
+            'submitted': _('Waiting for approval'),
+            'approved': _('Approved'),
+            'refused': _('Refused'),
+        }.get(state) or _('Status unavailable')
+
+    @api.model
+    def _overtime_name(self, cfg, kind):
+        """Only translate unchanged shipped rules. Employers can rename or replace them."""
+        if not cfg or not cfg.name:
+            return (kind or '').replace('_', ' ').title()
+        defaults = {
+            'Vietnam — Weekday Overtime': ('vn_weekday', _('Vietnam — Weekday Overtime')),
+            'Vietnam — Weekend Overtime': ('vn_weekend', _('Vietnam — Weekend Overtime')),
+            'Vietnam — Public Holiday Overtime': ('vn_holiday', _('Vietnam — Public Holiday Overtime')),
+            'Vietnam — Night Shift Premium': ('vn_night', _('Vietnam — Night Shift Premium')),
+            'Default — Weekday Overtime': ('global_weekday', _('Default — Weekday Overtime')),
+            'Default — Weekend Overtime': ('global_weekend', _('Default — Weekend Overtime')),
+            'Default — Holiday Overtime': ('global_holiday', _('Default — Holiday Overtime')),
+        }
+        if cfg.name in defaults:
+            key, label = defaults[cfg.name]
+            if cfg == self.env.ref('pb_hr_workforce.ot_config_' + key, raise_if_not_found=False):
+                return label
+        return cfg.name
+
+    @api.model
     def get_my_overtime(self):
         """Return the current employee's overtime history."""
         emp = self._require_own_employee()
@@ -1287,6 +1353,7 @@ class PbEssWorkforce(models.AbstractModel):
         cfg_by_type = {}
         for c in self.env['hr.overtime.config'].sudo().search([('active', '=', True)]):
             cfg_by_type.setdefault(c.overtime_type, c)
+        labels = {kind: self._overtime_name(cfg, kind) for kind, cfg in cfg_by_type.items()}
         rows = []
         total_approved = 0.0
         for r in reqs:
@@ -1296,14 +1363,15 @@ class PbEssWorkforce(models.AbstractModel):
             rows.append({
                 'id': r.id,
                 'date': r.date.isoformat() if r.date else '',
+                'short_date': format_date(self.env, r.date, date_format='d MMM') if r.date else '',
                 'type': r.overtime_type or '',
-                'type_label': (cfg.name if cfg and cfg.name
-                               else (r.overtime_type or '').replace('_', ' ').title()),
+                'type_label': labels.get(r.overtime_type) or self._overtime_name(None, r.overtime_type),
                 'rate': (cfg.rate_display if cfg and cfg.rate_display else ''),
                 'planned': round(r.planned_hours or 0.0, 2),
                 'actual': round(r.actual_hours or 0.0, 2),
                 'approved': round(approved, 2),
                 'state': r.state,
+                'state_label': self._overtime_state_label(r.state),
                 'reason': r.reason or '',
             })
         return {
@@ -1450,10 +1518,9 @@ class PbEssWorkforce(models.AbstractModel):
         if open_att:
             since_local = local(open_att.check_in)
             since = since_local.isoformat()
-            since_label = clock_label(since_local.hour * 60 + since_local.minute)
+            since_label = self._clock_text(since_local)
             since_date = since_local.date().isoformat()
-            since_day_label = day_label(self.env, since_local.date(),
-                                        since_local.year != today.year)
+            since_day_label = self.env['pb.me.home'].fmt_date(since_local.date(), weekday=True)
             since_ms = int(pytz.UTC.localize(open_att.check_in).timestamp() * 1000)
             since_days_ago = (today - since_local.date()).days
 
@@ -1466,11 +1533,10 @@ class PbEssWorkforce(models.AbstractModel):
             when_local = local(when)
             last_punch = {
                 'kind': kind,
-                'when': clock_label(when_local.hour * 60 + when_local.minute),
+                'when': self._clock_text(when_local),
                 'iso': when_local.isoformat(),
                 'date': when_local.date().isoformat(),
-                'date_label': day_label(self.env, when_local.date(),
-                                        when_local.year != today.year),
+                'date_label': self.env['pb.me.home'].fmt_date(when_local.date(), weekday=True),
                 'is_today': when_local.date() == today,
             }
 
@@ -1504,8 +1570,8 @@ class PbEssWorkforce(models.AbstractModel):
             'open_minutes': open_minutes,
             'open_seconds': max(0, int((now - open_att.check_in).total_seconds())) if open_att else 0,
             'session': {
-                'started': self._when_label(local(session.check_in), today),
-                'ended': self._when_label(local(session.check_out), today) if session.check_out else '',
+                'started': self._when_label(local(session.check_in)),
+                'ended': self._when_label(local(session.check_out)) if session.check_out else '',
                 'start_location': location('in'),
                 'end_location': location('out') if session.check_out else None,
             } if session else None,

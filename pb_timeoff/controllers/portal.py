@@ -1,11 +1,5 @@
 # Part of Payobook. See LICENSE file for full copyright and licensing details.
-"""`/my/holidays` — which days the company is closed, for everybody.
-
-READ ONLY, AND THAT IS THE WHOLE SECURITY DESIGN. This page has no form, no
-POST and no id in any route: there is nothing on it a crafted URL could reach
-that the page does not already show every reader. `pb.holidays.my_year` is the
-one reader and it filters to PUBLIC rows — `resource_id` empty — so a person's
-own time off can never surface here, whoever is looking.
+"""The signed-in employee's holidays and leave calendar.
 
 EVERY PRIVATE HELPER HERE CARRIES `_lv_`, AND THAT IS NOT A STYLE CHOICE
 (R186). All `CustomerPortal` subclasses merge into ONE class, so a helper
@@ -16,7 +10,7 @@ three times, and every one of them was invisible at runtime.
 
 import logging
 
-from odoo import _, http
+from odoo import http
 from odoo.http import request
 from odoo.addons.portal.controllers.portal import CustomerPortal
 
@@ -53,10 +47,11 @@ class PbHolidaysPortal(CustomerPortal):
         including the failure.
         """
         values = super()._prepare_portal_layout_values()
-        values['pb_holidays_next'] = ''
+        values['pb_holidays_next'] = request.env._('See the public holidays on your work calendar.')
         try:
             nxt = self._lv_facade().next_one()
             if nxt:
+                _ = request.env._
                 away = nxt['days_away']
                 if away <= 0:
                     when = _("today")
@@ -74,13 +69,23 @@ class PbHolidaysPortal(CustomerPortal):
     # ============================================================ the page
     @http.route(['/my/holidays'], type='http', auth='user', website=True)
     def portal_my_holidays(self, year=None, **kw):
+        # Use the page language for both the template and the dates.
+        page_lang = getattr(request, 'lang', None)
+        if page_lang and page_lang.code != request.env.lang:
+            request.update_context(lang=page_lang.code)
         data = self._lv_facade().my_year(year or False)
+        nxt = data['next'] or data['next_ahead']
+        headline = ''
+        if nxt:
+            headline = request.env._("Next holiday: %(name)s on %(date)s",
+                                     name=nxt['name'], date=nxt['label'])
         return request.render('pb_timeoff.portal_my_holidays', {
             'page_name': 'holidays',
             'hol': data,
+            'headline': headline,
             'time_off_title': request.env._('Time off'),
             'empty_calendar': request.env._('No holidays on this calendar for %s yet.', data['year']),
-        })
+        }, headers={'Cache-Control': 'private, no-store'})
 
 
 class PbLeaveCalendarPortal(CustomerPortal):

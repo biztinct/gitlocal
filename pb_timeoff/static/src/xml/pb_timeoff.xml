@@ -28,7 +28,7 @@
             <!-- TIMEOFF2 P3: the month moved with the heatmap into Leave
                  calendar, whose head carries the page's one month -->
             <button class="pbto-btn primary" t-on-click="openApply">
-              <span t-out="ic('plus',16)"/><span>Apply for</span>
+              <span t-out="ic('plus',16)"/><span>Apply for leave</span>
             </button>
           </div>
         </div>
@@ -125,7 +125,7 @@
           <span class="l">Out today</span>
           <div class="avstrip">
             <t t-foreach="kpis.out_today" t-as="p" t-key="p.id">
-              <img class="av" t-att-src="p.avatar_url" t-attf-title="{{ p.name }} · {{ p.type.name }} · back {{ p.return_date }}"
+              <img class="av" t-att-src="p.avatar_url" t-att-title="returnTitle(p)"
                    t-attf-style="box-shadow: 0 0 0 2px {{ p.type.color }}"/>
             </t>
           </div>
@@ -220,8 +220,8 @@
                     <span class="tchip" t-attf-style="--c:{{ q.type.color }}" t-esc="q.type.name"/>
                   </div>
                   <div class="r2">
-                    <span class="span"><t t-esc="q.date_from"/> → <t t-esc="q.date_to"/></span>
-                    <span class="dur"><t t-esc="fmtDays(q.duration)"/> d</span>
+                    <span class="span" t-esc="leaveDates(q.date_from, q.date_to)"/>
+                    <span class="dur" t-esc="leaveDuration(q.duration)"/>
                     <span t-attf-class="st {{ q.state === 'validate1' ? 'two' : '' }} {{ q.state === 'validate' ? 'ok' : '' }} {{ q.state === 'refuse' and !q.sent_back ? 'no' : '' }} {{ q.sent_back ? 'back' : '' }}" t-esc="q.state_label"/>
                     <!-- D1: asked for after the days had gone. Worth seeing
                          before approving — the pay for that period may
@@ -260,10 +260,10 @@
                 </div>
                 <div class="acts" t-if="q.in_queue">
                   <button class="pbto-btn tiny primary" t-att-disabled="state.busy" t-on-click="() => this.approve(q.id)" title="Approve">
-                    <span t-out="ic('check',14)"/>
+                    <span t-out="ic('check',14)"/><span>Approve</span>
                   </button>
                   <button class="pbto-btn tiny bad ghost" t-att-disabled="state.busy" t-on-click="() => this.openRefuse(q.id)" title="Refuse">
-                    <span t-out="ic('x',14)"/>
+                    <span t-out="ic('x',14)"/><span>Refuse</span>
                   </button>
                 </div>
                 <div class="acts" t-elif="q.again">
@@ -323,14 +323,14 @@
            the live panel on the right (stacked on a phone). The panel
            re-counts as the dates move: what they have, what this takes,
            what is left, which days are skipped and why, who else is away.
-           Class names and the labels "Apply for", "Employee", "Leave type",
+           Class names and the labels "Apply for leave", "Employee", "Leave type",
            "From", "To", "Note", "File leave", "Cancel" are the hover help's
            (learn_manifest.py) — keep them as single text nodes. -->
       <div t-if="state.applyOpen" class="pbto-scrim apply" t-on-click="closeApply">
         <div class="pbto-modal wide pbto-apply" role="dialog" aria-modal="true" aria-labelledby="pbto-apply-h"
              t-on-click="(ev) => ev.stopPropagation()" t-on-keydown="onApplyKey">
           <div class="m-h">
-            <span id="pbto-apply-h"><t t-if="state.apply.again_of">Ask again</t><t t-else="">Apply for</t></span>
+            <span id="pbto-apply-h"><t t-if="state.apply.again_of">Ask again</t><t t-else="">Apply for leave</t></span>
             <button type="button" class="icb" aria-label="Close" title="Close" t-on-click="closeApply"><span t-out="ic('x',16)"/></button>
           </div>
           <div class="m-b">

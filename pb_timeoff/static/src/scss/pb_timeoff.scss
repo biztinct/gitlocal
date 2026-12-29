@@ -103,30 +103,53 @@
     // ---------------------------------------------------------- queue
     // `overflow: hidden` on the panel would make it the sticky filter
     // panel's scroll box (ledger F3); the queue panel lets it out.
-    .pbto-panel.queue { overflow: visible; }
-    .q-filter { padding: 12px 14px 14px; }
+    .pbto-panel.queue { overflow: visible; min-width: 0; }
+    .q-filter {
+        padding: 12px 14px 14px;
+        .pbf-views { flex-wrap: wrap; }
+        .pbf { --pbf-mute: #475569; }
+        .pbf-tabs {
+            flex-wrap: wrap; overflow: visible; padding-right: 0;
+            -webkit-mask-image: none; mask-image: none;
+        }
+        .pbf-tab { max-width: 100%; white-space: normal; overflow-wrap: anywhere; }
+        .pbf-vact { flex-wrap: wrap; max-width: 100%; margin-left: auto; }
+    }
+    // Keep the shared phone drawer. On a narrow desktop canvas put the
+    // open filter panel above the list instead of shrinking both columns.
+    @container leave-overview (max-width: 730px) {
+        .q-filter .pbf:not(.pbf--narrow) {
+            .pbf-body { grid-template-columns: minmax(0, 1fr); row-gap: 12px; }
+            .pbf-panel { position: static; }
+            .pbf-panel:not(.is-open) { display: none; }
+            .pbf-panel-in { width: 100%; max-height: 42vh; }
+        }
+    }
     .q-list { display: flex; flex-direction: column; gap: 8px; }
     .q-skel { display: flex; flex-direction: column; gap: 8px;
         span { height: 58px; border-radius: var(--r-sm); background: rgba(148, 163, 184, .14);
             animation: pbto-pulse 1.2s ease-in-out infinite; } }
     @keyframes pbto-pulse { 0%, 100% { opacity: 1; } 50% { opacity: .55; } }
     @media (prefers-reduced-motion: reduce) { .q-skel span { animation: none; } }
-    .q-foot { display: flex; align-items: center; gap: 12px; margin-top: 12px; font-size: 12px; color: var(--muted);
+    .q-foot { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin-top: 12px; font-size: 12px; color: var(--muted);
         b { color: var(--ink); } }
-    .q-card { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border: 1px solid var(--line);
+    .q-card { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; padding: 10px 12px; border: 1px solid var(--line);
         border-radius: var(--r-sm); background: #fff; transition: box-shadow .12s;
         &:hover { box-shadow: var(--sh); }
         .av { width: 36px; height: 36px; border-radius: 50%; object-fit: cover; }
-        .body { flex: 1; min-width: 0; }
+        .body { flex: 1 1 300px; min-width: 0; overflow-wrap: anywhere; }
+        .r1, .r2 { flex-wrap: wrap; }
+        .r2 .span { font-variant-numeric: tabular-nums; }
+        .r2 .dur { white-space: nowrap; }
         .r1 { display: flex; align-items: center; gap: 8px; .nm { font-weight: 700; font-size: 13px; } }
-        .tchip { border-radius: 6px; padding: 1px 8px; font-weight: 700; font-size: 10.5px; color: var(--c);
+        .tchip { border-radius: 6px; padding: 1px 8px; font-weight: 700; font-size: 10.5px; color: color-mix(in srgb, var(--c) 30%, var(--ink));
             background: color-mix(in srgb, var(--c) 12%, #fff); border: 1px solid color-mix(in srgb, var(--c) 32%, #fff); }
         .r2 { display: flex; align-items: center; gap: 8px; margin-top: 3px; color: var(--muted); font-size: 12px;
             .dur { font-weight: 700; color: var(--ink); }
             .st { border-radius: 999px; padding: 1px 8px; font-size: 10.5px; font-weight: 700;
-                background: var(--soft); color: var(--p); &.two { background: #E5EDFD; color: #2563EB; }
-                &.ok { background: #E3F2E9; color: #2E7D4F; }
-                &.no { background: var(--rose-s); color: var(--rose); }
+                background: var(--soft); color: var(--ph); &.two { background: #E5EDFD; color: #1D4ED8; }
+                &.ok { background: var(--soft); color: var(--ph); }
+                &.no { background: var(--rose-s); color: #BE123C; }
                 // D1 — asked for after the days had gone. Amber, because it
                 // is something to LOOK at rather than something wrong.
                 &.backdated { background: #FEF3C7; color: #92400E; }
@@ -155,7 +178,9 @@
                 overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
                 &:hover { color: var(--p); border-color: var(--p); } } }
         .note { color: var(--muted); font-size: 11.5px; margin-top: 3px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-        .acts { display: flex; gap: 6px; } }
+        .acts { display: flex; flex-wrap: wrap; gap: 6px; margin-left: auto;
+            button:focus-visible { outline: 2px solid var(--p); outline-offset: 2px; }
+            .pbto-btn.bad.ghost { color: #BE123C; } } }
 
     // ---------------------------------------------------------- heatmap
     .heatwrap { padding: 12px; overflow-x: auto; }
@@ -242,7 +267,6 @@
         .pbto-wrap { padding: 16px 14px 48px; }
         .pbto-hero { flex-direction: column; align-items: stretch; }
         .pbto-hero .hero-tools { width: 100%; justify-content: space-between; flex-wrap: wrap; gap: 8px; }
-        .q-card { flex-wrap: wrap; .acts { margin-left: auto; } }
     }
 }
 

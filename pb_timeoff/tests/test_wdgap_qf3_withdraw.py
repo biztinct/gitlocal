@@ -98,7 +98,8 @@ class TestWdgapQf3Withdraw(TransactionCase):
                  for c in leave._approval_detail(None)['chips']}
         self.assertEqual(chips['Part of the day'], 'Half day, morning')
         self.assertEqual(chips['Documents'], '1 document attached')
-        self.assertEqual(leave._approval_card_count(None), 'Half a day')
+        self.assertIn('Half day, morning', leave._approval_title(None))
+        self.assertEqual(leave._approval_card_count(None), '')
         hours = self._leave(self.hours,
                             request_date_from=self.mon + timedelta(days=3),
                             request_date_to=self.mon + timedelta(days=3),

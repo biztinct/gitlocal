@@ -14,6 +14,7 @@ on purpose to watch stock's re-count (ledger G3).
 import re
 from datetime import date, datetime, time, timedelta
 from pathlib import Path
+from unittest.mock import patch
 
 import polib
 import pytz
@@ -349,6 +350,144 @@ class TestTimeoff2P4(TransactionCase):
             self.assertEqual((vn['next'] or {}).get('name'), 'TF2P4 Hung Kings')
             self.assertEqual((idn['next'] or {}).get('name'), 'TF2P4 Waisak')
 
+    def test_employee_holidays_only_show_their_work_calendar(self):
+        board = self._H()
+        day = self.wed.isoformat()
+        board.add(self.company.id, 'Local day', day, country='VN')
+        board.add(self.company.id, 'Other location', day, country='ID')
+        board.add(self.solo.id, 'Other company', day)
+        # Even another calendar of the same country must not leak in.
+        board._create_one_row(self.company, self.cal_vn, 'Main calendar only',
+                              self.mon, self.mon)
+        for user, country, expected in (
+                (self.plain, 'VN', 'Local day'),
+                (self.plain_id, 'ID', 'Other location')):
+            reader = self._H(user, self.company)
+            data = reader.my_year(self.wed.year)
+            self.assertEqual([(c['company_id'], c['country_code']) for c in data['companies']],
+                             [(self.company.id, country)])
+            column = data['companies'][0]
+            self.assertEqual([r['name'] for r in column['rows']], [expected])
+            self.assertEqual(column['count'], 1)
+            self.assertEqual(data['next']['name'], expected)
+            self.assertEqual(reader.next_one()['name'], expected)
+            self.assertNotIn('Other company', str(data))
+            self.assertNotIn(self.solo.name, str(data))
+            self.assertNotIn('Main calendar only', str(data))
+            self.assertFalse({'choices', 'allowed', 'admin'} & data.keys())
+            self.assertFalse(data['can_edit'])
+
+    def _holiday_portal(self):
+        user = self.env['res.users'].with_context(no_reset_password=True).create({
+            'name': 'TF2P4 Portal', 'login': 'tf2p4.portal@example.invalid',
+            'company_id': self.company.id, 'company_ids': [(6, 0, [self.company.id])],
+            'group_ids': [(6, 0, [self.env.ref('base.group_portal').id])]})
+        return self._H(user, self.company)
+
+    def test_upcoming_without_employee_and_portal_with_own_calendar(self):
+        if 'pb.dashboard' not in self.env:
+            self.skipTest('Install the dashboard for the Home check')
+        board = self._H()
+        board._create_one_row(self.company, self.cal_vn2, 'Office day', self.mon, self.mon)
+        board._create_one_row(self.company, self.cal_vn, 'My day', self.wed, self.wed)
+        board.add(self.solo.id, 'Outside', self.mon.isoformat())
+        self.assertFalse(board.next_one())
+        home = board.env['pb.dashboard'].get_home_data()
+        self.assertEqual([i['extra']['name'] for i in home['upcoming']
+                          if i['kind'] == 'holiday'], ['Office day'])
+        reader = self._holiday_portal()
+        self.vinh.user_id = reader.env.user
+        self.assertEqual(reader.next_one()['name'], 'My day')
+
+    def test_holiday_portal_only_employee_in_another_company(self):
+        reader = self._holiday_portal()
+        reader.env.user.sudo().write({'company_ids': [(4, self.solo.id)]})
+        self.sol.user_id = reader.env.user
+        board = self._H()
+        board.add(self.company.id, 'Site day', self.mon.isoformat(), country='VN')
+        board.add(self.solo.id, 'Work day', self.wed.isoformat())
+        data = reader.my_year(self.wed.year)
+        self.assertEqual([c['company_id'] for c in data['companies']], [self.solo.id])
+        self.assertNotIn('Site day', str(data))
+        self.assertEqual(reader.next_one()['name'], 'Work day')
+        self.vinh.user_id = reader.env.user
+        self.assertEqual(reader.next_one()['name'], 'Site day')
+
+    def test_holiday_portal_uses_current_calendar_and_company_wide_days(self):
+        reader = self._holiday_portal()
+        self.vinh.user_id = reader.env.user
+        board = self._H()
+        board._create_one_row(self.company, self.cal_vn2, 'Different shift', self.mon, self.mon)
+        board._create_one_row(self.company, self.cal_vn, 'My shift', self.wed, self.wed)
+        board.add(self.solo.id, 'Outside', self.mon.isoformat())
+        self.env['resource.calendar.leaves'].sudo().with_company(self.company).create({
+            'name': 'Company day', 'calendar_id': False, 'time_type': 'leave',
+            'date_from': datetime.combine(self.fri, time(1)),
+            'date_to': datetime.combine(self.fri, time(10))})
+        # Selecting an older assignment in a request must not change the result.
+        old = self.vinh.create_version({'date_version': date.today() - timedelta(days=7),
+                                        'resource_calendar_id': self.cal_vn2.id})
+        self.assertNotEqual(old, self.vinh.current_version_id)
+        scoped = reader.with_context(version_id=old.id, active_test=False)
+        data = scoped.my_year(self.wed.year)
+        self.assertEqual(len(data['companies']), 1)
+        self.assertEqual([r['name'] for r in data['companies'][0]['rows']], ['My shift', 'Company day'])
+        self.assertEqual(data['companies'][0]['count'], 2)
+        self.assertEqual(scoped.next_one()['name'], 'My shift')
+        self.assertNotIn('Outside', str(data))
+        with self.assertRaises(AccessError):
+            reader.year(self.wed.year)
+        with self.assertRaises(AccessError):
+            reader.import_workspace(self.wed.year)
+        portal = self._TO(reader.env.user, self.company)
+        with self.assertRaises(AccessError):
+            portal.public_holiday_year(year=self.wed.year)
+        for read in (portal.get_next_holidays, portal.get_holiday_calendar,
+                     portal.get_work_calendars, portal.get_calendar_month_public):
+            with self.assertRaises(AccessError):
+                read()
+
+    def test_holiday_portal_no_match_no_calendar_or_failed_lookup(self):
+        self._H().add(self.company.id, 'Never a fallback', self.wed.isoformat(), country='VN')
+        reader = self._holiday_portal()
+
+        def empty():
+            result = reader.my_year(self.wed.year)
+            self.assertEqual(result['companies'], [])
+            self.assertFalse(result['next'])
+            self.assertFalse(result['next_ahead'])
+            self.assertFalse(reader.next_one())
+
+        empty()
+        self.vinh.user_id = reader.env.user
+        with patch.object(type(reader), '_own_calendar', side_effect=AccessError('no access')):
+            empty()
+        with patch.object(type(reader), '_own_calendar', return_value=(self.company, False)):
+            empty()
+        self.vinh.current_version_id.resource_calendar_id = False
+        empty()
+
+    def test_employee_next_year_never_falls_back_to_other_calendars(self):
+        reader = self._H(self.plain, self.company)
+        board = self._H()
+        today = date.today()
+        next_year = today.year + 1
+        board.add(self.solo.id, 'Other company', today.isoformat())
+        board.add(self.company.id, 'Other location', today.isoformat(), country='ID')
+        result = reader.my_year()
+        self.assertFalse(result['next'] or result['next_ahead'] or reader.next_one())
+        self.assertEqual(result['companies'][0]['count'], 0)
+        board.add(self.company.id, 'Next local day', date(next_year, 1, 12).isoformat(),
+                  date(next_year, 1, 13).isoformat(), country='VN')
+        result = reader.my_year()
+        self.assertFalse(result['next'])
+        self.assertEqual(result['next_ahead']['name'], 'Next local day')
+        self.assertEqual(reader.next_one()['name'], 'Next local day')
+        following = reader.with_context(lang='en_US').my_year(next_year)
+        self.assertEqual(following['next']['name'], 'Next local day')
+        self.assertEqual(following['companies'][0]['rows'][0]['duration_label'], '2 days')
+        self.assertEqual(result['companies'][0]['count'], 0)
+
     def test_t5_one_country_company_column_unchanged(self):
         """The old reader, verbatim in spirit: every row of the company, in the
         company calendar's time zone. A one-calendar company reads the same."""
@@ -532,6 +671,37 @@ class TestTimeoff2P4(TransactionCase):
         self.assertEqual(lv.number_of_days, 5)
 
     # ============================================================== T10 words
+    def test_employee_holiday_language_references(self):
+        # A translated term in another view or in the staff client alone
+        # does not translate the employee page.
+        view = 'model_terms:ir.ui.view,arch_db:pb_timeoff.'
+        sources = {
+            view + 'portal_breadcrumbs_holidays': ('Public holidays',),
+            view + 'portal_my_home_holidays': ('Public holidays',),
+            view + 'portal_my_holidays': (
+                'My public holidays', 'Public holidays', 'Today', 'No country set',
+                'We could not find your work calendar. Please contact HR.',
+                'No upcoming public holidays on this calendar.'),
+            'code:addons/pb_timeoff/controllers/portal.py': (
+                'Time off', 'today', 'tomorrow', 'in %s days', 'Next: %(what)s, %(when)s',
+                'See the public holidays on your work calendar.',
+                'Next holiday: %(name)s on %(date)s', 'No holidays on this calendar for %s yet.'),
+            'code:addons/pb_timeoff/models/pb_holidays.py': (
+                'Public holiday', '%s days', 'Open Public holidays in My Payobook to see your calendar.'),
+        }
+        for locale in ('vi_VN', 'id_ID'):
+            catalog = polib.pofile(str(ROOT / 'i18n' / (locale + '.po')))
+            for source, messages in sources.items():
+                for message in messages:
+                    with self.subTest(locale=locale, message=message, source=source):
+                        entry = catalog.find(message)
+                        self.assertTrue(entry and entry.msgstr.strip())
+                        self.assertIn(source, [ref for ref, _line in entry.occurrences])
+                        if source.startswith('code:'):
+                            self.assertIn('odoo-python', entry.comment)
+                        self.assertCountEqual(re.findall(r'%(?:\(\w+\))?s', message),
+                                              re.findall(r'%(?:\(\w+\))?s', entry.msgstr))
+
     def test_t10_new_words_in_both_languages(self):
         catalogs = {n: polib.pofile(str(ROOT / 'i18n' / n)) for n in ('vi_VN.po', 'id_ID.po')}
         words = [

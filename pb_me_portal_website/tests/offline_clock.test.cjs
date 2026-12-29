@@ -245,15 +245,15 @@ test("snapshot source excludes private facts and worker returns before any POST"
 });
 
 
-test("offline clock text uses the clock card's two-digit AM/PM format in every language", async () => {
+test("offline clock text follows the page language", async () => {
     // A saved tap at a local, single-digit afternoon hour, on a phone with signal.
     const captured = new Date();
     captured.setHours(13, 25, 0, 0);
     if (captured > new Date()) captured.setDate(captured.getDate() - 1);
     for (const lang of ["en-US", "vi-VN", "id-ID"]) {
         const app = page({ lang });
-        app.store.set(key, JSON.stringify([{ uid: "format", action: "in", captured_ms: +captured }]));
+        app.store.set(key, JSON.stringify([{ uid: "format", action: "out", captured_ms: +captured }]));
         await app.connect();
-        assert.match(app.result(), /01:25 PM/);
+        assert.match(app.result(), { "en-US": /01:25 PM/, "vi-VN": /13:25/, "id-ID": /absen pulang pukul 13\.25/ }[lang]);
     }
 });

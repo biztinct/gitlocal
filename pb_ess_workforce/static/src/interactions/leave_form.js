@@ -239,7 +239,17 @@ export class PbEwLeaveForm extends Interaction {
 
     num(v) {
         const n = Math.round(Number(v || 0) * 100) / 100;
-        return String(n);
+        // Use the same setting as the balance tiles, including a custom decimal mark.
+        const point = this.el?.dataset?.pbewDecimal;
+        if (point) return String(n).replace(".", point);
+        // A page cached before the setting was added can have a non-BCP 47 code.
+        const lang = (document.documentElement.lang || "en").replaceAll("_", "-");
+        try {
+            return new Intl.NumberFormat(lang, { maximumFractionDigits: 2, useGrouping: false }).format(n);
+        } catch (error) {
+            if (!(error instanceof RangeError)) throw error;
+            return String(n);
+        }
     }
 
     setText(sel, text) {

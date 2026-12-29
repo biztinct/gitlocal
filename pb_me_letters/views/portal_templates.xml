@@ -86,7 +86,7 @@
               <li t-foreach="certs" t-as="ct" class="pbml-row">
                 <div class="pbml-row-main">
                   <div class="pbml-row-t" t-esc="kinds.get(ct.kind)"/>
-                  <div class="pbml-row-s"><t t-esc="ct.name"/><span class="pbml-dot" aria-hidden="true"/><span t-out="ct.issued_on or ct.create_date" t-options="{'widget': 'date'}"/></div>
+                  <div class="pbml-row-s"><t t-esc="ct.name"/><span class="pbml-dot" aria-hidden="true"/><span t-out="env['pb.me.home'].fmt_date(ct.issued_on or ct.create_date)"/></div>
                   <div t-if="ct.state == 'refused' and ct.decision_note" class="pbml-row-s pbml-why"><span>Reason:</span> <t t-esc="ct.decision_note"/></div>
                 </div>
                 <a t-if="ct.state == 'issued'" class="pbme-btn pbme-btn--primary pbml-dl" t-att-href="'/my/certificates/' + str(ct.id) + '/pdf'"><t t-call="pb_me_portal.ess_icon"><t t-set="icon" t-value="'download'"/><t t-set="isz" t-value="15"/></t>PDF</a>

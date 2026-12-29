@@ -49,7 +49,7 @@
        ALWAYS DRAWN. A card whose PRESENCE is conditional on a counter is
        never drawn at all, because `portal.portal_my_home` fetches its
        counters AFTER the page has rendered (R62) — and there is nothing to
-       gate on anyway: every employee has a public-holiday calendar.
+       gate on here. An unlinked account sees no dates or totals.
 
        The subtitle names the NEXT holiday, which is the eagerly computed key
        `pb_holidays_next`. It is set on every path through
@@ -61,7 +61,7 @@
     <xpath expr="//div[hasclass('o_portal_docs')]" position="inside">
       <t t-call="portal.portal_docs_entry">
         <t t-set="title">Public holidays</t>
-        <t t-set="text" t-value="pb_holidays_next or 'Which days the company is closed this year, in every country we work in'"/>
+        <t t-set="text" t-value="pb_holidays_next"/>
         <t t-set="url" t-value="'/my/holidays'"/>
         <t t-set="config_card" t-value="True"/>
         <t t-set="placeholder_count" t-value="'pb_holidays_count'"/>
@@ -75,24 +75,16 @@
       <t t-set="additional_title">My public holidays</t>
       <div class="pbme pbhp">
 
-        <div class="pbme-hero">
+        <div class="pbme-hero flex-column align-items-start">
           <div class="pbme-eyebrow">
             <t t-call="pb_timeoff.hp_icon"><t t-set="icon" t-value="'sun'"/></t>
             <span t-esc="time_off_title"/>
           </div>
           <h1 class="pbme-h1">Public holidays</h1>
-          <!-- THE YEAR RUNS OUT BEFORE THE QUESTION DOES. Vietnam has
-               nothing between the 2nd of September and New Year, so for four
-               months of every year the honest answer to "what is next" is in
-               the following year — and the facade sends it. The same sentence
-               the Workforce lens shows, so the two screens agree. -->
-          <t t-set="nxt" t-value="hol['next'] or hol.get('next_ahead')"/>
           <div class="pbme-hero-sub">
-            <t t-if="nxt">
-              <t t-if="not hol['next']">Nothing else in <t t-esc="hol['year']"/>. </t>
-              Next: <b t-esc="nxt['name']"/> at <t t-esc="nxt['company']"/> on <t t-esc="nxt.get('label') or nxt['date']"/>
-            </t>
-            <t t-else="">No public holidays are on any calendar yet.</t>
+            <t t-if="not hol['companies']">We could not find your work calendar. Please contact HR.</t>
+            <t t-elif="headline" t-esc="headline"/>
+            <t t-else="">No upcoming public holidays on this calendar.</t>
           </div>
         </div>
 
@@ -119,7 +111,7 @@
                     <t t-else="">No country set</t>
                   </div>
                 </div>
-                <span class="pbme-badge" t-esc="col['count']"/>
+                <span class="pbme-badge text-nowrap text-reset"><t>Holidays</t> · <t t-esc="col['count']"/></span>
               </div>
 
               <div t-if="not col['rows']" class="pbme-empty pbhp-none">
@@ -127,13 +119,7 @@
                   <t t-set="icon" t-value="'calendar'"/>
                   <t t-set="isz" t-value="26"/>
                 </t>
-                <!-- THE SAME TWO SENTENCES THE WORKFORCE LENS SHOWS. A
-                     company with no working hours cannot hold a holiday
-                     calendar at all, and telling an employee "no days yet"
-                     about one is a small lie they would act on. -->
-                <div t-if="not col['has_calendar']">This company has no working hours set
-                  up yet, so it cannot hold a holiday calendar.</div>
-                <div t-else="" t-esc="empty_calendar"/>
+                <div t-esc="empty_calendar"/>
               </div>
 
               <ul t-else="" class="pbhp-list">
@@ -146,7 +132,7 @@
                   <span class="pbhp-body">
                     <span class="pbhp-n" t-esc="row['name']"/>
                     <span class="pbhp-meta">
-                      <t t-esc="row['weekday']"/><t t-if="row['days'] &gt; 1"> · <t t-esc="row['days']"/> days</t>
+                      <t t-esc="row['weekday']"/><t t-if="row['days'] &gt; 1"> · <t t-esc="row['duration_label']"/></t>
                     </span>
                   </span>
                   <span t-if="row['is_today']" class="pbhp-today">Today</span>

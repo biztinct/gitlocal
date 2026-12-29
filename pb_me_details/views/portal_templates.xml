@@ -135,7 +135,7 @@
               <li t-foreach="papers" t-as="pp" class="pbmd-row">
                 <div class="pbmd-row-main">
                   <div class="pbmd-row-t" t-esc="pp['label']"/>
-                  <div class="pbmd-row-s"><t t-if="pp['has']"><t t-esc="pp['number']"/><t t-if="pp['expiry']"><span class="pbmd-dot" aria-hidden="true"/><span>Valid until</span> <span t-out="pp['expiry']" t-options="{'widget': 'date'}"/></t></t><t t-else="">Not on file</t></div>
+                  <div class="pbmd-row-s"><t t-if="pp['has']"><t t-esc="pp['number']"/><t t-if="pp['expiry']"><span class="pbmd-dot" aria-hidden="true"/><span>Valid until</span> <span t-out="env['pb.me.home'].fmt_date(pp['expiry'])"/></t></t><t t-else="">Not on file</t></div>
                 </div>
                 <a class="pbmd-row-go" t-att-href="'/my/details/papers?kind=' + pp['kind']"><t t-if="pp['has']">Update</t><t t-else="">Add</t></a>
               </li>
@@ -150,7 +150,7 @@
               <li t-foreach="family" t-as="fm" class="pbmd-row">
                 <div class="pbmd-row-main">
                   <div class="pbmd-row-t" t-esc="fm['name']"/>
-                  <div class="pbmd-row-s"><t t-esc="fm['relationship']"/><t t-if="fm['birthdate']"><span class="pbmd-dot" aria-hidden="true"/><span>born</span> <span t-out="fm['birthdate']" t-options="{'widget': 'date'}"/></t></div>
+                  <div class="pbmd-row-s"><t t-esc="fm['relationship']"/><t t-if="fm['birthdate']"><span class="pbmd-dot" aria-hidden="true"/><span>born</span> <span t-out="env['pb.me.home'].fmt_date(fm['birthdate'])"/></t></div>
                   <div class="pbmd-chips">
                     <span t-if="fm['counts_for_tax'] and fm['tax_state'] == 'waiting'" class="pbmd-chip pbmd-chip--wait">Counts for tax · waiting for HR to confirm</span>
                     <span t-elif="fm['counts_for_tax'] and fm['tax_state'] == 'confirmed'" class="pbmd-chip pbmd-chip--ok">Counts for tax</span>

@@ -99,6 +99,16 @@ class TestLeaveApproval(TransactionCase):
         self.assertEqual(leave.state, 'validate')
         self.assertEqual(request.state, 'applied')
 
+    def test_approver_sees_the_translated_leave_kind(self):
+        if not self.env['res.lang']._lang_get('vi_VN'):
+            self.env['res.lang']._activate_lang('vi_VN')
+        kind = self._type('manager')
+        leave = self._leave(kind)
+        kind.update_field_translations('name', {'vi_VN': 'Nghỉ ốm'})
+        title = leave.sudo().with_context(lang='vi_VN')._approval_title(leave.approval_request_id)
+        self.assertIn('Nghỉ ốm', title)
+        self.assertIn(self.staff.name, title)
+
     def test_q05b_an_officer_type_goes_to_the_hr_lead(self):
         leave = self._leave(self._type('hr'))
         request = leave.approval_request_id

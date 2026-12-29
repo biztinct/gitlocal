@@ -31,6 +31,7 @@ exactly as above.
 import logging
 
 from odoo import _, api, fields, models
+from odoo.tools.misc import format_date, formatLang
 from odoo.exceptions import AccessError, UserError
 
 from odoo.addons.biz_approval_workflow.models.chain_shim import (
@@ -365,13 +366,16 @@ class HrLeaveApproval(models.Model):
             hours = round(float(self.number_of_hours or 0.0), 2)
             if hours == 1:
                 return _("1 hour")
-            return _("%s hours", '{:g}'.format(hours))
+            digits = 0 if hours.is_integer() else 1 if round(hours, 1) == hours else 2
+            return _("%s hours", formatLang(self.env, hours, digits=digits))
         days = self._leave_days()
         if days == 1:
             return _("1 day")
         if days == 0.5:
-            return _("Half a day")
-        return _("%s days", '{:g}'.format(days))
+            # The title already says which half of the day was requested.
+            return '' if self._pb_day_part() in ('am', 'pm') else _("Half a day")
+        digits = 0 if float(days).is_integer() else 1 if round(days, 1) == days else 2
+        return _("%s days", formatLang(self.env, days, digits=digits))
 
     # ------------------------------------------------ WDGAP QF3: part days
     @staticmethod
@@ -405,6 +409,19 @@ class HrLeaveApproval(models.Model):
         if end == 'am':
             key.append('end_am')
         return '_'.join(key)
+
+    def _approval_title(self, request):
+        """Read the current leave name in the approver's language, including in the dock."""
+        self.ensure_one()
+        kind = self.holiday_status_id.name or _('Time off')
+        # Older standard types can lack the translation on the type itself.
+        if kind == self.holiday_status_id.with_context(lang='en_US').name:
+            kind = {'Annual leave': _('Annual leave'), 'Sick leave': _('Sick leave'),
+                    'Unpaid leave': _('Unpaid leave')}.get(kind, kind)
+        title = _("%(what)s · %(who)s", what=kind, who=self.employee_id.name or '')
+        dates = [format_date(self.env, day, date_format='d MMM yyyy')
+                 for day in dict.fromkeys((self.request_date_from, self.request_date_to)) if day]
+        return ' · '.join(filter(None, (title, ' – '.join(dates), self._pb_day_part_label())))
 
     def _pb_day_part_label(self):
         """The part of the day in words ('' for whole days)."""
@@ -441,9 +458,9 @@ class HrLeaveApproval(models.Model):
     def _approval_detail(self, request):
         self.ensure_one()
         chips = [
-            {'label': _('From'), 'value': str(self.request_date_from or '')},
-            {'label': _('To'), 'value': str(self.request_date_to or '')},
-            {'label': _('Days'), 'value': '{:g}'.format(self._leave_days())},
+            {'label': _('From'), 'value': format_date(self.env, self.request_date_from, date_format='d MMM yyyy')},
+            {'label': _('To'), 'value': format_date(self.env, self.request_date_to, date_format='d MMM yyyy')},
+            {'label': _('Days'), 'value': formatLang(self.env, self._leave_days(), digits=2)},
         ]
         # WDGAP QF3: the part of the day and the papers, as text facts
         part = self._pb_day_part_label()

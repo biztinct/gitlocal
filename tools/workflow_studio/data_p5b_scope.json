@@ -14828,7 +14828,7 @@
 {
 "module": "pb_me_expense",
 "kind": "python",
-"src": "Waiting approval",
+"src": "Waiting for approval",
 "langs": [
 "id_ID"
 ],
@@ -14914,7 +14914,7 @@
 {
 "module": "pb_me_expense",
 "kind": "model",
-"src": "Waiting approval",
+"src": "Waiting for approval",
 "langs": [
 "id_ID"
 ],

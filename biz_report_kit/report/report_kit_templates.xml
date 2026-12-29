@@ -1,0 +1,61 @@
+<odoo>
+    <record id="paper_portrait" model="report.paperformat">
+        <field name="name">Report A4 portrait</field>
+        <field name="format">A4</field>
+        <field name="orientation">Portrait</field>
+        <field name="margin_top">22</field>
+        <field name="margin_bottom">18</field>
+        <field name="margin_left">12</field>
+        <field name="margin_right">12</field>
+        <field name="header_spacing">6</field>
+        <field name="dpi">96</field>
+    </record>
+    <record id="paper_landscape" model="report.paperformat">
+        <field name="name">Report A4 landscape</field>
+        <field name="format">A4</field>
+        <field name="orientation">Landscape</field>
+        <field name="margin_top">20</field>
+        <field name="margin_bottom">16</field>
+        <field name="margin_left">12</field>
+        <field name="margin_right">12</field>
+        <field name="header_spacing">5</field>
+        <field name="dpi">96</field>
+    </record>
+    <record id="action_portrait" model="ir.actions.report">
+        <field name="name">Print report</field>
+        <field name="model">biz.report.job</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">biz_report_kit.frame</field>
+        <field name="paperformat_id" ref="paper_portrait"/>
+    </record>
+    <record id="action_landscape" model="ir.actions.report">
+        <field name="name">Print summary</field>
+        <field name="model">biz.report.job</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">biz_report_kit.frame</field>
+        <field name="paperformat_id" ref="paper_landscape"/>
+    </record>
+    <template id="frame">
+        <t t-set="title" t-value="brk_title"/>
+        <t t-call="web.html_container">
+            <div class="header" style="font:12px 'Inter', 'Noto Sans', 'DejaVu Sans', Arial, sans-serif;color:#475569">
+                <div style="float:right" t-out="brk_title"/>
+                <img t-if="brk_logo" t-att-src="brk_logo" style="max-height:34px;max-width:135px" t-att-alt="brk_brand"/>
+                <strong t-else="" t-out="brk_brand"/>
+            </div>
+            <div class="article">
+                <style type="text/css" t-out="brk_css"/>
+                <div class="page"><t t-out="brk_body"/></div>
+            </div>
+            <div class="footer" style="border-top:1px solid #e2e8f0;padding-top:5px;font:10px 'Inter', 'Noto Sans', 'DejaVu Sans', Arial, sans-serif;color:#475569">
+                <table style="width:100%;table-layout:fixed">
+                    <tr>
+                        <td><t t-out="brk_meta['as_at']"/><br/><t t-out="brk_meta['generated_for']"/></td>
+                        <td style="text-align:center" t-out="brk_meta['confidentiality']"/>
+                        <td style="text-align:right">Page <span class="page"/> of <span class="topage"/></td>
+                    </tr>
+                </table>
+            </div>
+        </t>
+    </template>
+</odoo>

@@ -230,6 +230,30 @@ class TestStepFour(WelcomeCommon):
 @tagged('post_install', '-at_install', 'newhire')
 class TestStepSix(WelcomeCommon):
 
+    def test_contract_language_is_named_in_the_readers_language(self):
+        languages = [{'code': 'fr_FR', 'name': 'French / Français'}]
+        for lang, expected in [
+                ('en_US', ['Vietnamese', 'Indonesian', 'English']),
+                ('vi_VN', ['tiếng Việt', 'tiếng Indonesia', 'tiếng Anh']),
+                ('id_ID', ['bahasa Vietnam', 'bahasa Indonesia', 'bahasa Inggris'])]:
+            if not self.env['res.lang']._lang_get(lang):
+                self.env['res.lang']._activate_lang(lang)
+            label = self.env['pb.new.hire'].with_context(lang=lang)._letter_language
+            self.assertEqual([label(code, languages) for code in ('vi_VN', 'id_ID', 'en_US')], expected)
+            self.assertEqual(label('fr_FR', languages), 'French')
+
+    def test_review_distinguishes_form_links_from_the_welcome_link(self):
+        from types import SimpleNamespace
+        studio = self.env['pb.new.hire'].with_context(lang='en_US')
+        step = SimpleNamespace(name='Details', step_kind='form')
+        for mode, email in [('email', 'demo@example.invalid'), ('code', 'demo@example.invalid'),
+                            ('code', ''), ('none', '')]:
+            ctx = {'first': 'Demo', 'manager': False, 'email': email, 'login': mode}
+            owner = studio._owner_words('candidate', step, ctx)
+            _, line = studio._step_line(step, ctx)
+            self.assertEqual(owner, 'Demo, by a separate form link')
+            self.assertEqual(line, 'A short form with its own link.')
+
     def _fake_fields(self):
         defs = [
             {'name': 'x_pbfs_demo_req', 'label': 'DEMO Shuttle route', 'help': '', 'type': 'char',

@@ -841,7 +841,7 @@ msgstr "Cập nhật thẻ"
 #. module: pb_me_trip
 #. odoo-python
 #: code:addons/pb_me_trip/models/me_trip.py:0
-msgid "Waiting approval"
+msgid "Waiting for approval"
 msgstr "Đang chờ duyệt"
 
 #. module: pb_me_trip
@@ -1167,3 +1167,9 @@ msgstr "Đồng tiền của chuyến đi đã thay đổi. Kiểm tra loại ti
 #: model_terms:ir.ui.view,arch_db:pb_me_trip.portal_trip_form
 msgid "before saving."
 msgstr "trước khi lưu."
+
+#. module: pb_me_trip
+#. odoo-python
+#: code:addons/pb_me_trip/models/me_trip.py:0
+msgid "Your manager"
+msgstr "Quản lý của bạn"

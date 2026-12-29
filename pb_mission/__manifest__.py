@@ -87,7 +87,7 @@ and Close in place. The Close labels are unchanged.
     # as every other hub in the product already allows — with the dependency
     # running the other way, so the guests name the category by its string.
     # 19.0.1.14.0 — WDGAP S5-B: Close lens section slot `pb_close_lens_section`.
-    'version': '19.0.1.14.5',
+    'version': '19.0.1.14.11',
     'category': 'Human Resources/Attendance',
     'license': 'LGPL-3',
     'author': 'Payobook',

@@ -72,6 +72,7 @@
         &:hover { box-shadow: var(--pbim-sh-lg); transform: translateY(-2px); }
     }
     .pbme-pay-top { display: flex; align-items: center; justify-content: space-between; }
+    .pbme-pay-top .pbme-badge { text-transform: none; }
     .pbme-pay-period { font-size: 16px; font-weight: 800; }
     .pbme-pay-range { font-size: 12px; color: var(--pbim-muted); }
     // WDGAP PR-D — the run's name on a payslip that is not the month's
@@ -94,6 +95,7 @@
 
     .pbme-lines { width: 100%; border-collapse: collapse; }
     .pbme-lines th { text-align: left; font-size: 11px; text-transform: uppercase; letter-spacing: .05em; color: var(--pbim-muted); padding: 0 0 10px; border-bottom: 1px solid var(--pbim-line); }
+    .pbme-lines th.pbme-num { text-align: right; }
     .pbme-lines td { padding: 9px 0; border-bottom: 1px solid var(--pbim-line-2); font-size: 13.5px; }
     .pbme-num { text-align: right; font-variant-numeric: tabular-nums; }
     .pbme-line--NET td { font-weight: 800; color: var(--pbim-green); border-top: 2px solid var(--pbim-line); }
@@ -174,6 +176,11 @@
     .pbme-tile-y { font-size: 11px; color: var(--pbim-muted); }
     .pbme-tablewrap { overflow-x: auto; padding: 12px; }
     .pbme-taxtable { width: 100%; border-collapse: collapse; min-width: 520px; }
+    .pbme-taxtable :is(th, td):first-child {
+        // Cover the scroll wrapper's 12px inset as other columns pass underneath.
+        position: sticky; left: -12px; padding-left: 22px; background: var(--pbim-surface); white-space: nowrap;
+        border-right: 1px solid var(--pbim-line);
+    }
     .pbme-taxtable th { text-align: right; font-size: 11px; text-transform: uppercase; letter-spacing: .04em; color: var(--pbim-muted); padding: 8px 10px; border-bottom: 1px solid var(--pbim-line); white-space: nowrap; &:first-child { text-align: left; } }
     .pbme-taxtable td { padding: 9px 10px; border-bottom: 1px solid var(--pbim-line-2); font-size: 13px; }
 
@@ -511,7 +518,12 @@
     .pbme-pay-act { display: flex; flex-wrap: wrap; gap: 8px; margin-left: auto; }
 
     // Leave — the ring (the page's one two-tone: a chart, M-R1)
-    .pbme-b-leave { text-align: center; }
+    .pbme-b-leave { text-align: center; overflow-wrap: anywhere; }
+    .pbme-leave-types {
+        grid-column: 1 / -1; margin: 0 0 12px; font-size: 13px;
+        > div { display: flex; gap: 4px 12px; flex-wrap: wrap; justify-content: space-between; }
+        dd { margin: 0; color: var(--pbim-muted); }
+    }
     .pbme-b-leave.is-empty { text-align: left; }
     .pbme-ring {
         --c: var(--pbim-green); --c-soft: var(--pbim-green-soft);
@@ -616,7 +628,10 @@
     }
     .pbme-need-body { flex: 1; min-width: 0; display: flex; flex-direction: column; }
     .pbme-need-body b { font-size: 13.5px; font-weight: 700; color: var(--pbim-ink); }
-    .pbme-need-d { font-size: 12px; color: var(--pbim-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .pbme-need-d {
+        font-size: 12px; color: var(--pbim-muted); overflow-wrap: anywhere;
+        display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden;
+    }
     .pbme-need-go { color: var(--pbim-primary-light); display: inline-grid; transition: color .15s, transform .15s; }
     .pbme-quiet {
         display: flex; align-items: center; gap: 8px; margin: 14px 0 2px;

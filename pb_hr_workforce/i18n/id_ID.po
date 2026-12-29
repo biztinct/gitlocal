@@ -296,3 +296,21 @@ msgstr "Menunggu keputusan"
 #: model_terms:ir.ui.view,arch_db:pb_hr_workforce.view_overtime_request_form
 msgid "Reason"
 msgstr "Alasan"
+
+#. module: pb_hr_workforce
+#. odoo-python
+#: code:addons/pb_hr_workforce/models/overtime_request_approval.py:0
+msgid "Overtime · %(who)s · %(day)s"
+msgstr "Lembur · %(who)s · %(day)s"
+
+#. module: pb_hr_workforce
+#. odoo-python
+#: code:addons/pb_hr_workforce/models/overtime_request_approval.py:0
+msgid "%s hours"
+msgstr "%s jam"
+
+#. module: pb_hr_workforce
+#. odoo-python
+#: code:addons/pb_hr_workforce/models/overtime_request_approval.py:0
+msgid "1 hour"
+msgstr "1 jam"

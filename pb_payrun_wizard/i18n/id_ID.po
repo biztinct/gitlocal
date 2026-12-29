@@ -60,26 +60,26 @@ msgstr "orang siap"
 #. odoo-javascript
 #: code:addons/pb_payrun_wizard/static/src/js/payrun_wizard.js:0
 msgid "%s people are not covered by any pay scheme and are left out"
-msgstr "%s orang tidak tercakup skema gaji mana pun dan tidak diikutkan"
+msgstr "%s orang belum memiliki skema gaji dan tidak disertakan"
 
 #. module: pb_payrun_wizard
 #. odoo-javascript
 #: code:addons/pb_payrun_wizard/static/src/js/payrun_wizard.js:0
 msgid ""
 "%s people of these teams have their own pay scheme and are paid elsewhere"
-msgstr "%s orang dari tim ini punya skema gaji sendiri dan dibayar di tempat lain"
+msgstr "%s orang dalam tim ini memiliki skema gaji sendiri dan dibayar terpisah"
 
 #. module: pb_payrun_wizard
 #. odoo-javascript
 #: code:addons/pb_payrun_wizard/static/src/js/payrun_wizard.js:0
 msgid "1 person is not covered by any pay scheme and is left out"
-msgstr "1 orang tidak tercakup skema gaji mana pun dan tidak diikutkan"
+msgstr "1 orang belum memiliki skema gaji dan tidak disertakan"
 
 #. module: pb_payrun_wizard
 #. odoo-javascript
 #: code:addons/pb_payrun_wizard/static/src/js/payrun_wizard.js:0
 msgid "1 person of these teams has their own pay scheme and is paid elsewhere"
-msgstr "1 orang dari tim ini punya skema gaji sendiri dan dibayar di tempat lain"
+msgstr "1 orang dalam tim ini memiliki skema gaji sendiri dan dibayar terpisah"
 
 #. module: pb_payrun_wizard
 #. odoo-javascript
@@ -88,10 +88,420 @@ msgid ""
 "No pay scheme covers these people, so this run will leave them out. Give a "
 "person a pay scheme of their own from their record, or set the team's usual "
 "pay scheme in Mapping."
-msgstr "Tidak ada skema gaji yang mencakup orang-orang ini, jadi penggajian ini tidak menyertakan mereka. Beri seseorang skema gaji sendiri dari datanya, atau tetapkan skema gaji biasa tim di Pemetaan."
+msgstr "Karyawan ini belum memiliki skema gaji dan tidak disertakan. Pilih skema gaji di profil masing-masing atau tetapkan skema gaji tim di Pemetaan."
 
 #. module: pb_payrun_wizard
 #. odoo-python
 #: code:addons/pb_payrun_wizard/models/pb_payrun_wizard.py:0
 msgid "paid by %(scheme)s, from %(date)s"
 msgstr "dibayar dengan %(scheme)s, mulai %(date)s"
+
+#. module: pb_payrun_wizard
+#. odoo-javascript
+#: code:addons/pb_payrun_wizard/static/src/js/payrun_wizard.js:0
+msgid "Payroll already exists"
+msgstr "Proses penggajian sudah ada"
+
+#. module: pb_payrun_wizard
+#. odoo-javascript
+#: code:addons/pb_payrun_wizard/static/src/js/payrun_wizard.js:0
+msgid "Clean and Run"
+msgstr "Hapus dan proses ulang"
+
+#. module: pb_payrun_wizard
+#. odoo-javascript
+#: code:addons/pb_payrun_wizard/static/src/js/payrun_wizard.js:0
+msgid "Cancel"
+msgstr "Batal"
+
+#. module: pb_payrun_wizard
+#. odoo-javascript
+#: code:addons/pb_payrun_wizard/static/src/js/payrun_wizard.js:0
+msgid "Historical payroll is locked"
+msgstr "Penggajian sebelumnya dikunci"
+
+#. module: pb_payrun_wizard
+#. odoo-javascript
+#: code:addons/pb_payrun_wizard/static/src/js/payrun_wizard.js:0
+msgid "Clean July & Run"
+msgstr "Hapus penggajian Juli dan proses ulang"
+
+#. module: pb_payrun_wizard
+#. odoo-javascript
+#: code:addons/pb_payrun_wizard/static/src/js/payrun_wizard.js:0
+msgid "%sB"
+msgstr "%s M"
+
+#. module: pb_payrun_wizard
+#. odoo-javascript
+#: code:addons/pb_payrun_wizard/static/src/js/payrun_wizard.js:0
+msgid "%sM"
+msgstr "%s jt"
+
+#. module: pb_payrun_wizard
+#. odoo-javascript
+#: code:addons/pb_payrun_wizard/static/src/js/payrun_wizard.js:0
+msgid "%sK"
+msgstr "%s rb"
+
+#. module: pb_payrun_wizard
+#. odoo-javascript
+#: code:addons/pb_payrun_wizard/static/src/js/payrun_wizard.js:0
+msgid "Extra run — %(scheme)s — %(date)s"
+msgstr "Penggajian tambahan — %(scheme)s — %(date)s"
+
+#. module: pb_payrun_wizard
+#. odoo-javascript
+#: code:addons/pb_payrun_wizard/static/src/js/payrun_wizard.js:0
+msgid "Extra run — %(date)s"
+msgstr "Penggajian tambahan — %(date)s"
+
+#. module: pb_payrun_wizard
+#. odoo-javascript
+#: code:addons/pb_payrun_wizard/static/src/xml/payrun_wizard.xml:0
+msgid "Computed"
+msgstr "Sudah dihitung"
+
+#. module: pb_payrun_wizard
+#. odoo-javascript
+#: code:addons/pb_payrun_wizard/static/src/xml/payrun_wizard.xml:0
+msgid "of"
+msgstr "dari"
+
+#. module: pb_payrun_wizard
+#. odoo-javascript
+#: code:addons/pb_payrun_wizard/static/src/xml/payrun_wizard.xml:0
+msgid "payslips"
+msgstr "slip gaji"
+
+#. module: pb_payrun_wizard
+#. odoo-javascript
+#: code:addons/pb_payrun_wizard/static/src/xml/payrun_wizard.xml:0
+msgid "· net total"
+msgstr "· total gaji bersih"
+
+#. module: pb_payrun_wizard
+#. odoo-javascript
+#: code:addons/pb_payrun_wizard/static/src/xml/payrun_wizard.xml:0
+msgid "Open Payroll"
+msgstr "Buka penggajian"
+
+#. module: pb_payrun_wizard
+#. odoo-javascript
+#: code:addons/pb_payrun_wizard/static/src/xml/payrun_wizard.xml:0
+msgid "Regular"
+msgstr "Reguler"
+
+#. module: pb_payrun_wizard
+#. odoo-javascript
+#: code:addons/pb_payrun_wizard/static/src/xml/payrun_wizard.xml:0
+msgid "Top-up"
+msgstr "Susulan"
+
+#. module: pb_payrun_wizard
+#. odoo-javascript
+#: code:addons/pb_payrun_wizard/static/src/xml/payrun_wizard.xml:0
+msgid "Extra run"
+msgstr "Penggajian tambahan"
+
+#. module: pb_payrun_wizard
+#. odoo-javascript
+#: code:addons/pb_payrun_wizard/static/src/xml/payrun_wizard.xml:0
+msgid "Only the people you pick"
+msgstr "Hanya karyawan yang Anda pilih"
+
+#. module: pb_payrun_wizard
+#. odoo-javascript
+#: code:addons/pb_payrun_wizard/static/src/xml/payrun_wizard.xml:0
+msgid "Something on top of the normal month"
+msgstr "Tambahan di luar gaji bulanan biasa"
+
+#. module: pb_payrun_wizard
+#. odoo-javascript
+#: code:addons/pb_payrun_wizard/static/src/xml/payrun_wizard.xml:0
+msgid "From"
+msgstr "Dari"
+
+#. module: pb_payrun_wizard
+#. odoo-javascript
+#: code:addons/pb_payrun_wizard/static/src/xml/payrun_wizard.xml:0
+msgid "To"
+msgstr "Sampai"
+
+#. module: pb_payrun_wizard
+#. odoo-python
+#: code:addons/pb_payrun_wizard/models/pb_payrun_wizard.py:0
+msgid "That payroll scheme no longer exists."
+msgstr "Skema gaji itu sudah tidak ada."
+
+#. module: pb_payrun_wizard
+#. odoo-python
+#: code:addons/pb_payrun_wizard/models/pb_payrun_wizard.py:0
+msgid "This month’s %(scheme)s top-up already exists."
+msgstr "Penggajian susulan untuk skema %(scheme)s bulan ini sudah ada."
+
+#. module: pb_payrun_wizard
+#. odoo-python
+#: code:addons/pb_payrun_wizard/models/pb_payrun_wizard.py:0
+msgid "This month’s top-up already exists."
+msgstr "Penggajian susulan bulan ini sudah ada."
+
+#. module: pb_payrun_wizard
+#. odoo-python
+#: code:addons/pb_payrun_wizard/models/pb_payrun_wizard.py:0
+msgid ""
+"Would you like to clear it and run this top-up again? The month’s regular "
+"run, and anything belonging to another payroll scheme, are not touched."
+msgstr ""
+"Hapus dan proses ulang penggajian susulan ini? Penggajian reguler bulan ini "
+"dan skema gaji lain tidak akan berubah."
+
+#. module: pb_payrun_wizard
+#. odoo-python
+#: code:addons/pb_payrun_wizard/models/pb_payrun_wizard.py:0
+msgid ""
+"%(names)s cannot be in this extra run: the payroll scheme “%(scheme)s” does "
+"not pay them for this period. Take them off the list, or pick the scheme "
+"that pays them."
+msgstr ""
+"%(names)s tidak termasuk dalam skema gaji “%(scheme)s” untuk periode ini. "
+"Hapus mereka dari daftar atau pilih skema gaji yang sesuai."
+
+#. module: pb_payrun_wizard
+#. odoo-python
+#: code:addons/pb_payrun_wizard/models/pb_payrun_wizard.py:0
+msgid "No scheme covers this person yet."
+msgstr "Orang ini belum memiliki skema gaji."
+
+#. module: pb_payrun_wizard
+#. odoo-python
+#: code:addons/pb_payrun_wizard/models/pb_payrun_wizard.py:0
+msgid ""
+"That payroll scheme is not one this company runs. Pick one from the list and"
+" try again."
+msgstr ""
+"Perusahaan ini tidak menggunakan skema gaji itu. Pilih dari daftar dan coba "
+"lagi."
+
+#. module: pb_payrun_wizard
+#. odoo-python
+#: code:addons/pb_payrun_wizard/models/pb_payrun_wizard.py:0
+msgid ""
+"This company runs %(count)s payroll schemes, so this run needs to say which "
+"one it is for. Pick a scheme on the first step and the people it covers "
+"appear before anything is created."
+msgstr ""
+"Perusahaan menggunakan %(count)s skema gaji. Pilih satu di langkah pertama "
+"untuk melihat siapa saja yang akan dibayar sebelum membuat penggajian."
+
+#. module: pb_payrun_wizard
+#. odoo-python
+#: code:addons/pb_payrun_wizard/models/pb_payrun_wizard.py:0
+msgid "This month’s %(scheme)s payroll already exists."
+msgstr "Penggajian bulan ini untuk skema %(scheme)s sudah ada."
+
+#. module: pb_payrun_wizard
+#. odoo-python
+#: code:addons/pb_payrun_wizard/models/pb_payrun_wizard.py:0
+msgid "This month’s payroll already exists."
+msgstr "Penggajian bulan ini sudah ada."
+
+#. module: pb_payrun_wizard
+#. odoo-python
+#: code:addons/pb_payrun_wizard/models/pb_payrun_wizard.py:0
+msgid ""
+"This pay run is on “%(run)s”, but the pay data file was read as “%(file)s”. "
+"The two schemes name their columns differently, so nothing in the file would"
+" be understood. Start the run again and choose the scheme you mean."
+msgstr ""
+"Penggajian ini menggunakan skema “%(run)s”, tetapi file dibaca dengan skema "
+"“%(file)s”. Nama kolomnya berbeda. Mulai lagi dan pilih skema gaji yang "
+"sesuai."
+
+#. module: pb_payrun_wizard
+#. odoo-python
+#: code:addons/pb_payrun_wizard/models/pb_payrun_wizard.py:0
+msgid ""
+"This payroll scheme is not linked to a connected system, so there is nothing"
+" to bring the records into step with."
+msgstr ""
+"Skema gaji ini belum terhubung ke sistem lain untuk menyelaraskan data."
+
+#. module: pb_payrun_wizard
+#. odoo-python
+#: code:addons/pb_payrun_wizard/models/pb_payrun_wizard.py:0
+msgid ""
+"This scheme does not read the connected system — its sources settings "
+"switched that off."
+msgstr ""
+"Pengambilan data dari sistem terhubung dinonaktifkan untuk skema gaji ini."
+
+#. module: pb_payrun_wizard
+#. odoo-python
+#: code:addons/pb_payrun_wizard/models/pb_payrun_wizard.py:0
+msgid ""
+"This scheme does not take pay data files — its sources settings switched "
+"spreadsheets off."
+msgstr "Impor file data penggajian dinonaktifkan untuk skema gaji ini."
+
+#. module: pb_payrun_wizard
+#. odoo-python
+#: code:addons/pb_payrun_wizard/models/pb_payrun_wizard.py:0
+msgid ""
+"Would you like to clear it and run this payroll again? Nothing belonging to "
+"another payroll scheme is touched."
+msgstr ""
+"Hapus dan proses ulang penggajian ini? Skema gaji lain tidak akan "
+"terpengaruh."
+
+#. module: pb_payrun_wizard
+#. odoo-javascript
+#: code:addons/pb_payrun_wizard/static/src/xml/payrun_wizard.xml:0
+msgid "Last time this scheme read"
+msgstr "Terakhir kali skema gaji ini membaca data"
+
+#. module: pb_payrun_wizard
+#. odoo-javascript
+#: code:addons/pb_payrun_wizard/static/src/xml/payrun_wizard.xml:0
+msgid "Payroll scheme"
+msgstr "Skema gaji"
+
+#. module: pb_payrun_wizard
+#. odoo-javascript
+#: code:addons/pb_payrun_wizard/static/src/xml/payrun_wizard.xml:0
+msgid "Choose a payroll scheme…"
+msgstr "Pilih skema gaji…"
+
+#. module: pb_payrun_wizard
+#. odoo-javascript
+#: code:addons/pb_payrun_wizard/static/src/xml/payrun_wizard.xml:0
+msgid "Find a scheme…"
+msgstr "Cari skema gaji…"
+
+#. module: pb_payrun_wizard
+#. odoo-javascript
+#: code:addons/pb_payrun_wizard/static/src/xml/payrun_wizard.xml:0
+msgid "No scheme matches that name."
+msgstr "Tidak ada skema gaji dengan nama itu."
+
+#. module: pb_payrun_wizard
+#. odoo-javascript
+#: code:addons/pb_payrun_wizard/static/src/xml/payrun_wizard.xml:0
+msgid ""
+"A top-up still makes a payslip for everyone this scheme covers. Remove "
+"anyone it is not for on the pay run before sending it."
+msgstr ""
+"Penggajian susulan tetap membuat slip gaji untuk semua karyawan dalam skema "
+"gaji ini. Hapus karyawan yang tidak perlu dibayar dari daftar sebelum "
+"mengajukannya."
+
+#. module: pb_payrun_wizard
+#. odoo-javascript
+#: code:addons/pb_payrun_wizard/static/src/xml/payrun_wizard.xml:0
+msgid "Everybody this scheme pays, once a month"
+msgstr "Sebulan sekali untuk semua karyawan dalam skema gaji ini"
+
+#. module: pb_payrun_wizard
+#. odoo-javascript
+#: code:addons/pb_payrun_wizard/static/src/xml/payrun_wizard.xml:0
+msgid "Regular — everybody this scheme pays, once a month."
+msgstr "Reguler — sebulan sekali untuk semua karyawan dalam skema gaji ini."
+
+#. module: pb_payrun_wizard
+#. odoo-javascript
+#: code:addons/pb_payrun_wizard/static/src/xml/payrun_wizard.xml:0
+msgid ""
+"An extra run works out everything this scheme contains for the people you "
+"pick. To pay only a bonus, pick a scheme that only contains the bonus."
+msgstr ""
+"Penggajian tambahan menghitung semua komponen skema gaji ini untuk karyawan "
+"yang Anda pilih. Untuk membayar bonus saja, pilih skema gaji yang hanya "
+"berisi bonus tersebut."
+
+#. module: pb_payrun_wizard
+#. odoo-javascript
+#: code:addons/pb_payrun_wizard/static/src/xml/payrun_wizard.xml:0
+msgid "Nobody this scheme pays matches that search."
+msgstr ""
+"Tidak ada karyawan dalam skema gaji ini yang cocok dengan pencarian Anda."
+
+#. module: pb_payrun_wizard
+#. odoo-javascript
+#: code:addons/pb_payrun_wizard/static/src/xml/payrun_wizard.xml:0
+msgid ""
+"A draft run will be created and computed — fully reversible. Only the people"
+" this scheme pays are affected."
+msgstr ""
+"Draf penggajian akan dibuat dan dihitung. Anda bisa membatalkannya. Hanya "
+"karyawan dalam skema gaji ini yang terpengaruh."
+
+#. module: pb_payrun_wizard
+#. odoo-javascript
+#: code:addons/pb_payrun_wizard/static/src/xml/payrun_wizard.xml:0
+msgid ""
+"Application payroll is not enabled for this scheme. Configure the "
+"calculation basis and source mappings to use it."
+msgstr ""
+"Perhitungan gaji di aplikasi belum aktif untuk skema gaji ini. Atur dasar "
+"perhitungan dan pemetaan sumber data."
+
+#. module: pb_payrun_wizard
+#. odoo-javascript
+#: code:addons/pb_payrun_wizard/static/src/js/payrun_wizard.js:0
+msgid "Which scheme is this run for?"
+msgstr "Skema gaji mana yang dipakai untuk penggajian ini?"
+
+#. module: pb_payrun_wizard
+#. odoo-javascript
+#: code:addons/pb_payrun_wizard/static/src/js/payrun_wizard.js:0
+msgid ""
+"Pick the payroll scheme this run is for. The people it covers appear as soon"
+" as you do."
+msgstr "Pilih skema gaji untuk melihat karyawan yang akan dibayar."
+
+#. module: pb_payrun_wizard
+#. odoo-python
+#: code:addons/pb_payrun_wizard/models/application_payroll_wizard.py:0
+msgid "Enable application payroll in this scheme’s source settings first."
+msgstr ""
+"Aktifkan penggajian di aplikasi pada pengaturan sumber skema gaji ini "
+"terlebih dahulu."
+
+#. module: pb_payrun_wizard
+#. odoo-python
+#: code:addons/pb_payrun_wizard/models/application_payroll_wizard.py:0
+msgid "No eligible employees match this scheme and period."
+msgstr ""
+"Tidak ada karyawan yang memenuhi syarat untuk skema dan periode gaji ini."
+
+#. module: pb_payrun_wizard
+#. odoo-python
+#: code:addons/pb_payrun_wizard/models/application_payroll_wizard.py:0
+msgid "The computation must match the certified scheme, employees and period."
+msgstr ""
+"Skema gaji, karyawan, dan periode harus sesuai dengan yang sudah "
+"dikonfirmasi."
+
+#. module: pb_payrun_wizard
+#. odoo-python
+#: code:addons/pb_payrun_wizard/models/pb_payrun_wizard.py:0
+msgid "It is %(runs)s."
+msgstr "Namanya %(runs)s."
+
+#. module: pb_payrun_wizard
+#. odoo-javascript
+#: code:addons/pb_payrun_wizard/static/src/js/payrun_wizard.js:0
+msgid "Computed %(done)s of %(total)s payslips"
+msgstr "Sudah menghitung %(done)s dari %(total)s slip gaji"
+
+#. module: pb_payrun_wizard
+#. odoo-javascript
+#: code:addons/pb_payrun_wizard/static/src/js/payrun_wizard.js:0
+msgid "Creating run and computing payslips…"
+msgstr "Sedang membuat penggajian dan menghitung slip gaji…"
+
+#. module: pb_payrun_wizard
+#. odoo-javascript
+#: code:addons/pb_payrun_wizard/static/src/js/payrun_wizard.js:0
+msgid "Cleaning previous data and re-running payroll…"
+msgstr "Sedang menghapus data lama dan menghitung ulang gaji…"

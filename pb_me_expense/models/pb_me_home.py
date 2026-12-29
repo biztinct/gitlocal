@@ -54,8 +54,8 @@ class PbMeHome(models.AbstractModel):
             'employee_field': 'employee_id', 'date_field': 'submitted_on',
             'state_field': 'state',
             'states': {
-                'draft': (_('Draft'), 'off'),
-                'submitted': (_('Waiting approval'), 'wait'),
+                'draft': (_('Draft'), 'act'),
+                'submitted': (_('Waiting for approval'), 'wait'),
                 'approved': (_('Approved — being paid'), 'ok'),
                 'paid': (_('Paid'), 'ok'),
                 'refused': (_('Refused — your turn'), 'act'),

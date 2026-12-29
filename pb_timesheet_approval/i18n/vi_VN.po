@@ -325,13 +325,13 @@ msgstr "Phê duyệt"
 #. odoo-python
 #: code:addons/pb_timesheet_approval/models/payrun_wizard.py:0
 msgid "%(n)s week(s) in this period have not been approved. The run still computes — this is a note, not a block."
-msgstr "%(n)s tuần trong giai đoạn này chưa được phê duyệt. Quá trình chạy vẫn được tính toán - đây là một ghi chú, không phải một khối."
+msgstr "Còn %(n)s tuần trong kỳ lương này chưa được duyệt. Đây chỉ là lời nhắc. Bạn vẫn có thể tính và gửi đợt lương này."
 
 #. module: pb_timesheet_approval
 #. odoo-python
 #: code:addons/pb_timesheet_approval/models/payrun_wizard.py:0
 msgid "%(n)s week(s) in this period have not been approved. This company does not allow a run on hours that have not been signed off."
-msgstr "%(n)s tuần trong giai đoạn này chưa được phê duyệt. Công ty này không cho phép chạy vào những giờ chưa được phê duyệt."
+msgstr "Còn %(n)s tuần trong kỳ lương này chưa được duyệt. Công ty chỉ cho phép tính lương cho giờ làm đã được duyệt."
 
 #. module: pb_timesheet_approval
 #. odoo-python
@@ -421,19 +421,19 @@ msgstr "Nhân viên đó không còn tồn tại nữa."
 #. odoo-python
 #: code:addons/pb_timesheet_approval/models/payrun_wizard.py:0
 msgid "The week of %(week)s has not been sent in for approval."
-msgstr "Tuần %(week)s chưa được gửi đi phê duyệt."
+msgstr "Tuần bắt đầu ngày %(week)s chưa được gửi duyệt."
 
 #. module: pb_timesheet_approval
 #. odoo-python
 #: code:addons/pb_timesheet_approval/models/payrun_wizard.py:0
 msgid "The week of %(week)s is still waiting for its approval."
-msgstr "Tuần %(week)s vẫn đang chờ phê duyệt."
+msgstr "Tuần bắt đầu ngày %(week)s vẫn đang chờ duyệt."
 
 #. module: pb_timesheet_approval
 #. odoo-python
 #: code:addons/pb_timesheet_approval/models/payrun_wizard.py:0
 msgid "The week of %(week)s was sent back and has not been sent in again."
-msgstr "Tuần %(week)s đã được gửi lại và chưa được gửi lại."
+msgstr "Tuần bắt đầu ngày %(week)s đã bị trả lại và chưa được gửi lại."
 
 #. module: pb_timesheet_approval
 #. odoo-python

@@ -1,8 +1,8 @@
 # Part of Payobook. See LICENSE file for full copyright and licensing details.
 """``/work/ack/<token>`` — confirming a shift with no login at all.
 
-Most people on a shop floor, a delivery round or a factory line do not have an
-Odoo login and never will. The portal is the channel for the ones who do; this
+Most people on a shop floor, a delivery round or a factory line do not have a
+Payobook login and never will. The portal is the channel for the ones who do; this
 is the channel for everyone else, and it is modelled on the ONE login-less
 precedent this codebase already trusts: ``pb_formula_studio``'s client review
 portal (``controllers/review.py``), where the link IS the credential.
@@ -54,7 +54,7 @@ class PbEssAckPortal(http.Controller):
             # Deliberately narrow: what a person needs to recognise their own
             # shift, and not one field more.
             'shift': {
-                'day': shift.date.strftime('%A %d %B %Y') if shift and shift.date else '',
+                'day': request.env['pb.me.home'].fmt_date(shift.date, weekday=True),
                 'start': Ess._hhmm(shift.start_datetime, tz) if shift else '',
                 'end': Ess._hhmm(shift.end_datetime, tz) if shift else '',
                 'name': (shift.shift_template_id.name or '') if shift else '',

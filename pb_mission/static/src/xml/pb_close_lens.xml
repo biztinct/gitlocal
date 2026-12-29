@@ -40,7 +40,7 @@
                     class="pbmc-chip"
                     t-attf-class="{{ day.locked ? 'is-locked' : 'is-open' }} {{ day.is_future ? 'is-future' : '' }}"
                     t-att-disabled="!state.data.can_manage_locks or day.is_future or state.busy"
-                    t-attf-title="{{ day.sublabel }} · {{ day.locked ? 'locked' : 'open' }}"
+                    t-att-title="dayTitle(day)"
                     t-on-click="() => this.toggleDay(day)">
               <span class="pbmc-chip__ic" t-if="day.locked" t-out="ic('lock', 10)"/>
               <span t-esc="day.label"/>
@@ -48,21 +48,14 @@
           </div>
         </header>
 
-        <!-- ========================== the numbers ==========================
-             One quiet line (grey at zero; amber = flags a person must look
-             at, rose = punches missing). The flagged and reviewed figures
-             narrow the table exactly like the Open / Reviewed chips. The
-             close is days and flags, not records moving through stages, so
-             there is no step strip here. -->
-        <div class="pbmc-glance">
-          <t t-call="pb_import_kit.QuietGlance">
-            <t t-set="qGlance" t-value="glance"/>
-            <t t-set="qGlanceOn" t-value="glanceOn"/>
-          </t>
-        </div>
-
-        <!-- ============================== the body ============================== -->
+        <!-- The summary and both columns scroll together. -->
         <div class="pbmc-body">
+          <div class="pbmc-glance">
+            <t t-call="pb_import_kit.QuietGlance">
+              <t t-set="qGlance" t-value="glance"/>
+              <t t-set="qGlanceOn" t-value="glanceOn"/>
+            </t>
+          </div>
 
           <div class="pbmc-table" data-coach="wf-close-flags">
 
@@ -79,7 +72,7 @@
                       t-att-disabled="state.busy"
                       t-on-click="() => this.setKind(k.kind)">
                 <span class="pbmc-kind__n" t-esc="k.open"/>
-                <span class="pbmc-kind__l" t-esc="k.label"/>
+                <span class="pbmc-kind__l" t-esc="kindLabel(k)"/>
                 <span class="pbmc-kind__r" t-if="k.reviewed">
                   +<t t-esc="k.reviewed"/>
                 </span>
@@ -113,9 +106,7 @@
             <div class="pbmc-bulk" t-if="activeKind and activeKind.open and state.data.can_review">
               <span t-out="ic('layers', 13)"/>
               <span class="pbmc-bulk__t">
-                <t t-esc="activeKind.open"/> open
-                <t t-esc="activeKind.label"/> flag<t t-if="activeKind.open != 1">s</t>
-                on this board.
+                <t t-esc="kindLabel(activeKind)"/> · <t t-esc="activeKind.open"/> <span>still open</span>
               </span>
               <button class="pbmc-b pbmc-b--out" t-att-disabled="state.busy"
                       t-on-click="() => this.openBulk(activeKind)">
@@ -131,7 +122,7 @@
                 <span t-out="ic('check', 13)"/>
                 <b><t t-esc="state.bulkResult.reviewed"/> of
                    <t t-esc="state.bulkResult.requested"/></b>
-                <span t-esc="state.bulkResult.kind_label"/>
+                <span t-esc="kindLabel(state.bulkResult)"/>
                 <span>flags reviewed.</span>
                 <div class="pbmc-bres__sp"/>
                 <button class="pbmc-bres__x"
@@ -139,8 +130,7 @@
               </div>
               <div class="pbmc-bres__s" t-if="state.bulkResult.skipped.length">
                 <div class="pbmc-bres__st">
-                  <t t-esc="state.bulkResult.skipped.length"/> could not be
-                  reviewed by you:
+                  <t t-esc="state.bulkResult.skipped.length"/> <span>could not be reviewed.</span>
                 </div>
                 <div t-foreach="state.bulkResult.skipped" t-as="s"
                      t-key="s.name + s.date" class="pbmc-bres__r">
@@ -151,11 +141,16 @@
               </div>
             </div>
 
-            <div class="pbmc-empty" t-if="!rows.length">
+            <div class="pbmc-empty" t-if="cleanWeek">
               <span t-out="ic('checkCircle', 26)"/>
               <b>This week is clean.</b>
-              <span>Every scheduled day is inside tolerance and every request
-                    is decided. Lock it and hand it to payroll.</span>
+              <span t-if="!state.data.all_locked">Check the payroll handoff before locking the week.</span>
+            </div>
+            <div class="pbmc-empty" t-elif="!rows.length">
+              <b t-if="departmentOnly">No flags in this department</b>
+              <b t-else="">No flags match this selection.</b>
+              <button class="pbmc-b pbmc-b--out" t-if="isFiltered" t-att-disabled="state.busy"
+                      t-on-click="() => this.clearFilters()">Clear filters</button>
             </div>
 
             <table class="pbmc-t" t-if="rows.length">
@@ -178,7 +173,7 @@
                     t-att-class="{ 'is-reviewed': row.reviewed }">
                   <td>
                     <button class="pbmc-emp" t-on-click="() => this.openPerson(row)"
-                            t-attf-title="Open {{ row.name }}">
+                            t-att-title="personTitle(row)">
                       <img class="pbmc-emp__a" t-att-src="row.avatar_url"
                            alt="" loading="lazy"/>
                       <span class="pbmc-emp__t">
@@ -205,7 +200,7 @@
                   </td>
                   <td>
                     <span t-attf-class="pbmc-reason pbmc-reason--{{ row.tone }}"
-                          t-esc="row.kind_label"/>
+                          t-esc="kindLabel(row)"/>
                     <span class="pbmc-note" t-if="row.reviewed and row.review_note"
                           t-esc="row.review_note"/>
                   </td>
@@ -235,9 +230,7 @@
               <span class="pbmc-pager__t" t-esc="rangeLabel"/>
               <span class="pbmc-pager__cap" t-if="state.data.table_capped">
                 <span t-out="ic('alert', 11)"/>
-                <span>Only the first <t t-esc="state.data.max_bulk"/> rows of
-                      this selection are reachable — narrow the department or
-                      the search.</span>
+                <span t-esc="pageLimitLabel"/>
               </span>
               <div class="pbmc-pager__sp"/>
               <button class="pbmc-pg" t-att-disabled="!canPrev or state.busy"
@@ -279,8 +272,7 @@
               <span>Est. gross</span><b t-esc="money(handoff.est_gross)"/>
             </div>
             <p class="pbmc-foot" t-if="handoff.rate_missing">
-              <t t-esc="handoff.rate_missing"/> worked without a resolvable
-              contract rate and are not in that estimate.
+              <span t-esc="missingRateLabel"/>
             </p>
 
             <div class="pbmc-sep"/>
@@ -289,7 +281,7 @@
                  class="pbmc-chk" t-att-class="{ 'is-done': c.done }">
               <span class="pbmc-chk__ic" t-if="c.done" t-out="ic('check', 13)"/>
               <span class="pbmc-chk__ic" t-if="!c.done" t-out="ic('x', 13)"/>
-              <span t-esc="c.label"/>
+              <span t-esc="checklistLabel(c)"/>
             </div>
 
             <!-- The CTA is DISABLED, never hidden: the officer has to be able
@@ -316,8 +308,7 @@
               <div class="pbmc-locked" data-coach="wf-close-locked">
                 <span t-out="ic('shieldCheck', 15)"/>
                 <b>Week locked</b>
-                <span>Handed to payroll. Punches, corrections and overtime for
-                      these days are read-only.</span>
+                <span>Sent to payroll. Clock times, corrections and overtime for these days can no longer be changed.</span>
               </div>
               <button class="pbmc-reopen" t-if="state.data.can_manage_locks"
                       t-att-disabled="state.busy"
@@ -335,9 +326,9 @@
           <p class="pbmc-modal__p">
             <b t-esc="state.reviewFor.name"/> ·
             <t t-esc="state.reviewFor.day_label"/> ·
-            <t t-esc="state.reviewFor.kind_label"/>.
-            This records that you looked at it and accepted it — the flag stops
-            blocking the close but the row stays on the board.
+            <t t-esc="kindLabel(state.reviewFor)"/>
+            <br/>
+            <span>You accept this item. It stays on the list and no longer blocks closing.</span>
           </p>
           <textarea class="pbmc-ta" rows="3"
                     placeholder="Note (optional) — it is kept with the review"
@@ -361,16 +352,11 @@
         <div class="pbmc-modal" t-on-click.stop="() => {}">
           <h5>Review all <t t-esc="state.bulkFor.open"/></h5>
           <p class="pbmc-modal__p">
-            This records that you looked at
-            <b><t t-esc="state.bulkFor.open"/></b> open
-            <b t-esc="state.bulkFor.label"/> flag<t t-if="state.bulkFor.open != 1">s</t>
-            on this department and week, and accepted them. They stop blocking
-            the close; the rows stay on the board with your note.
+            <b t-esc="kindLabel(state.bulkFor)"/> · <b t-esc="state.bulkFor.open"/>
+            <span>You accept all these items for this department and week. They stay on the list with your note and no longer block closing.</span>
           </p>
           <p class="pbmc-modal__p pbmc-modal__p--warn">
-            Flags on your OWN attendance are refused — that is signing off on
-            your own payslip inputs — and any that are skipped will be listed
-            afterwards.
+            You cannot approve your own attendance. You will see a list of any items skipped.
           </p>
           <textarea class="pbmc-ta" rows="3"
                     placeholder="Note (optional) — the same note is kept with every one of them"
@@ -393,9 +379,7 @@
         <div class="pbmc-modal" t-on-click.stop="() => {}">
           <h5>Reopen <t t-esc="state.reopenOpen.label"/></h5>
           <p class="pbmc-modal__p">
-            Reopening a closed day is recorded against it — this reason is the
-            only account anyone reviewing this payroll will have of why the week
-            was taken back.
+            Your reason will be saved so the payroll team can see why you reopened these days.
           </p>
           <textarea class="pbmc-ta" rows="3"
                     placeholder="Why is this being reopened? (required)"

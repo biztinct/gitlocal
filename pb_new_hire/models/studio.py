@@ -149,7 +149,8 @@ class PbNewHire(models.AbstractModel):
         con_field = self.env['hr.contract']._fields.get('payroll_country')
         allowed = {c for c, _l in con_field._description_selection(self.env)} \
             if con_field else {c for c, _l in choices}
-        return [(c, l) for c, l in choices if c in allowed]
+        return [(c, _('Vietnam') if c == 'VN' and l == 'Vietnam' else l)
+                for c, l in choices if c in allowed]
 
     @api.model
     def _country_label(self, code):
@@ -317,7 +318,8 @@ class PbNewHire(models.AbstractModel):
         countries = [{'code': c, 'name': l, 'known': c in known, 'people': people.get(c, 0)}
                      for c, l in self._countries()]
         codes = [c['code'] for c in countries]
-        nationalities = [{'id': c.id, 'name': c.name or '', 'code': c.code or ''}
+        nationalities = [{'id': c.id, 'name': _('Vietnam') if c.code == 'VN' and c.name == 'Vietnam'
+                          else c.name or '', 'code': c.code or ''}
                          for c in self.env['res.country'].sudo().search([], order='name')]
         today = fields.Date.context_today(self)
         company_code = company.country_id.code or ''
@@ -568,6 +570,20 @@ class PbNewHire(models.AbstractModel):
                       if a.get('config_id') == config.id and a.get('rung') in ('department', 'division'))
 
     @api.model
+    def _trial_policy_name(self, policy):
+        """Keep a local name or translation. Fill gaps for the shipped rules."""
+        name = policy.name or ''
+        if name != policy.with_context(lang='en_US').name:
+            return name
+        return {
+            'Vietnam — two months': _('Vietnam — two months'),
+            'India — three months': _('India — three months'),
+            'Indonesia — three months': _('Indonesia — three months'),
+            'Singapore — three months': _('Singapore — three months'),
+            'Everywhere else — two months': _('Everywhere else — two months'),
+        }.get(name, name)
+
+    @api.model
     def decides(self, department_id, country_code, date_start=False, contract_kind='permanent',
                 scheme_id=False, job_id=False, advance_scheme_id=None, name=False):
         """"What this decides": the pay scheme (P8: `_scheme_for` — from the
@@ -642,7 +658,7 @@ class PbNewHire(models.AbstractModel):
                 out['trial'] = {
                     'months': policy.duration_months,
                     'ends': fields.Date.to_string(add_months(start, policy.duration_months)),
-                    'policy_name': policy.name or '',
+                    'policy_name': self._trial_policy_name(policy),
                 }
             elif not policy or policy.duration_months <= 0:
                 out['trial_none'] = _("No probation period rule for %(country)s.",

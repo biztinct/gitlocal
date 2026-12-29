@@ -201,7 +201,7 @@
               <span t-elif="w['all_acked']" class="pbew-chip pbew-chip--ok">
                 <t t-call="pb_ess_workforce.work_icon"><t t-set="icon" t-value="'check'"/><t t-set="isz" t-value="13"/></t>All confirmed
               </span>
-              <span t-else="" class="pbew-chip pbew-chip--muted" t-esc="w['ack_label']"/>
+              <span t-elif="w['total']" class="pbew-chip pbew-chip--muted" t-esc="w['ack_label']"/>
             </div>
 
             <div class="pbew-days">
@@ -277,30 +277,30 @@
           </div>
 
           <div class="pbme-tiles">
-            <div class="pbme-tile"><div class="pbme-tile-l">Scheduled</div><div class="pbme-tile-v"><t t-esc="wk['totals']['sched']"/> h</div></div>
-            <div class="pbme-tile"><div class="pbme-tile-l">Worked</div><div class="pbme-tile-v"><t t-esc="wk['totals']['entered']"/> h</div></div>
-            <div class="pbme-tile"><div class="pbme-tile-l">Difference</div><div class="pbme-tile-v"><t t-esc="wk['totals']['delta']"/> h</div></div>
+            <div class="pbme-tile"><div class="pbme-tile-l">Scheduled</div><div class="pbme-tile-v"><t t-out="env['pb.ess.workforce']._leave_number(wk['totals']['sched'])"/> h</div></div>
+            <div class="pbme-tile"><div class="pbme-tile-l">Worked</div><div class="pbme-tile-v"><t t-out="env['pb.ess.workforce']._leave_number(wk['totals']['entered'])"/> h</div></div>
+            <div class="pbme-tile"><div class="pbme-tile-l">Difference</div><div class="pbme-tile-v"><t t-out="env['pb.ess.workforce']._leave_number(wk['totals']['delta'])"/> h</div></div>
           </div>
 
-          <div class="pbme-card pbme-tablewrap">
-            <table class="pbew-wk">
+          <div class="pbme-card pbme-tablewrap" role="region" tabindex="0" aria-label="My Timesheet">
+            <table class="pbew-wk pbew-timesheet">
               <thead>
                 <tr><th>Day</th><th class="pbme-num">Scheduled</th><th class="pbme-num">Worked</th><th class="pbme-num">Difference</th><th>Fix</th></tr>
               </thead>
               <tbody>
                 <t t-foreach="wk['days']" t-as="d">
                   <tr t-attf-class="#{d['is_today'] and 'is-today' or ''}">
-                    <td><b t-esc="d['label']"/></td>
-                    <td class="pbme-num"><t t-if="d['planned']"><t t-esc="d['sched']"/></t><t t-else="">—</t></td>
-                    <td class="pbme-num"><t t-esc="d['entered']"/></td>
-                    <td t-attf-class="pbme-num #{d['delta'] &lt; 0 and 'pbew-neg' or ''}"><t t-esc="d['delta']"/></td>
+                    <td><b class="d-none d-sm-inline" t-esc="d['label']"/><b class="d-sm-none" t-esc="d['short_date']"/></td>
+                    <td class="pbme-num"><t t-if="d['planned']"><t t-out="env['pb.ess.workforce']._leave_number(d['sched'])"/></t><t t-else="">—</t></td>
+                    <td class="pbme-num"><t t-out="env['pb.ess.workforce']._leave_number(d['entered'])"/></td>
+                    <td t-attf-class="pbme-num #{d['delta'] &lt; 0 and 'pbew-neg' or ''}"><t t-out="env['pb.ess.workforce']._leave_number(d['delta'])"/></td>
                     <td>
                       <t t-if="d['fix']">
                         <span t-attf-class="pbme-badge pbme-badge--#{d['fix']['state']}"><t t-esc="d['fix'].get('state_label') or d['fix']['state']"/></span>
                         <small t-if="d['fix'].get('times')" class="pbme-muted pbew-fixtimes"><t t-esc="d['fix']['times']"/></small>
                       </t>
                       <t t-elif="d['can_fix']">
-                        <a class="pbew-fixlink" t-attf-href="#fix-#{d['date']}">Request a fix</a>
+                        <a class="pbew-fixlink" t-attf-href="?week=#{wk['week_start']}&amp;fix_day=#{d['date']}#pbew-fix">Request a fix</a>
                       </t>
                     </td>
                   </tr>
@@ -309,7 +309,8 @@
             </table>
           </div>
 
-          <div class="pbme-card pbew-fixform">
+          <t t-set="fixable" t-value="[d for d in wk['days'] if d['can_fix']]"/>
+          <div t-if="fixable" id="pbew-fix" class="pbme-card pbew-fixform">
             <h3 class="pbme-card-title">
               <t t-call="pb_ess_workforce.work_icon"><t t-set="icon" t-value="'wrench'"/><t t-set="isz" t-value="16"/></t>
               Something wrong? Request a fix
@@ -323,31 +324,31 @@
               <div class="pbme-form-grid">
                 <label><span>Day</span>
                   <select name="day" required="required">
-                    <t t-foreach="wk['days']" t-as="d">
-                      <option t-if="d['can_fix']" t-att-value="d['date']"><t t-esc="d['label']"/></option>
+                    <t t-foreach="fixable" t-as="d">
+                      <option t-att-value="d['date']" t-att-selected="d['date'] == wk.get('fix_day')"><t t-esc="d['label']"/></option>
                     </t>
                   </select>
                 </label>
-                <!-- TIMESHEETS S3 fix round 1: times are picked as 07:30 AM
-                     (hour, minutes, AM/PM), never typed. Blank = no time. -->
+                <!-- Post the format the employee saw, even if the session language changes. -->
+                <input t-if="wk['clock_24']" type="hidden" name="clock_format" value="24"/>
                 <div class="pbew-tpick" role="group" aria-labelledby="pbew-fix-in">
-                  <span id="pbew-fix-in">Clock in (optional)</span>
+                  <span id="pbew-fix-in"><t>Clock in (optional)</t></span>
                   <div class="pbew-tpick__row">
                     <select name="check_in_h" aria-label="Hour"><option value="">--</option>
-                      <t t-foreach="range(1, 13)" t-as="h"><option t-att-value="h" t-esc="'%02d' % h"/></t></select>
+                      <t t-foreach="range(24) if wk['clock_24'] else range(1, 13)" t-as="h"><option t-att-value="h" t-esc="'%02d' % h"/></t></select>
                     <select name="check_in_m" aria-label="Minutes"><option value="">--</option>
                       <t t-foreach="range(60)" t-as="mi"><option t-att-value="mi" t-esc="'%02d' % mi"/></t></select>
-                    <select name="check_in_ap" aria-label="AM or PM"><option value="">--</option><option value="AM">AM</option><option value="PM">PM</option></select>
+                    <select t-if="not wk['clock_24']" name="check_in_ap" aria-label="AM or PM"><option value="">--</option><option value="AM">AM</option><option value="PM">PM</option></select>
                   </div>
                 </div>
                 <div class="pbew-tpick" role="group" aria-labelledby="pbew-fix-out">
-                  <span id="pbew-fix-out">Clock out (optional)</span>
+                  <span id="pbew-fix-out"><t>Clock out (optional)</t></span>
                   <div class="pbew-tpick__row">
                     <select name="check_out_h" aria-label="Hour"><option value="">--</option>
-                      <t t-foreach="range(1, 13)" t-as="h"><option t-att-value="h" t-esc="'%02d' % h"/></t></select>
+                      <t t-foreach="range(24) if wk['clock_24'] else range(1, 13)" t-as="h"><option t-att-value="h" t-esc="'%02d' % h"/></t></select>
                     <select name="check_out_m" aria-label="Minutes"><option value="">--</option>
                       <t t-foreach="range(60)" t-as="mi"><option t-att-value="mi" t-esc="'%02d' % mi"/></t></select>
-                    <select name="check_out_ap" aria-label="AM or PM"><option value="">--</option><option value="AM">AM</option><option value="PM">PM</option></select>
+                    <select t-if="not wk['clock_24']" name="check_out_ap" aria-label="AM or PM"><option value="">--</option><option value="AM">AM</option><option value="PM">PM</option></select>
                   </div>
                 </div>
                 <p class="pbme-muted pbme-form-wide pbew-tzone" t-if="wk.get('zone_label')">Times are in <t t-esc="wk['zone_label']"/>.</p>
@@ -358,6 +359,7 @@
               <button t-else="" type="submit" class="pbme-btn pbme-btn--primary">Send for approval</button>
             </form>
           </div>
+          <p t-else="" class="pbme-muted">There is no day to fix in this week.</p>
           <!-- ETP E3 (D8): the other kind of time, one line, only when that page is on for this person. -->
           <p t-if="'pb.me.project.time' in request.env and request.env['pb.me.project.time'].session_state() == 'ok'"
              class="pbme-muted pbew-crosslink">
@@ -419,8 +421,8 @@
                         <span t-attf-class="pbme-badge pbme-badge--#{r.get('badge') or r['state']}"><t t-esc="r['state_label']"/></span>
                       </div>
                       <div class="pbew-lv-when">
-                        <span t-esc="r['date_from']"/><t t-if="r['date_to'] and r['date_to'] != r['date_from']"> to <span t-esc="r['date_to']"/></t>
-                        <span class="pbew-lv-dot">·</span><span t-esc="r['length_label']"/>
+                        <span t-out="env['pb.me.home'].fmt_date(r['date_from'])"/><t t-if="r['date_to'] and r['date_to'] != r['date_from']"> to <span t-out="env['pb.me.home'].fmt_date(r['date_to'])"/></t>
+                        <t t-if="r['length_label']"><span class="pbew-lv-dot">·</span><span t-esc="r['length_label']"/></t>
                         <t t-if="r['period_label']"><span class="pbew-lv-dot">·</span><span class="pbew-lv-part" t-esc="r['period_label']"/></t>
                       </div>
                       <!-- WF2 P6c (D36): sent back to me, not refused — why,
@@ -509,7 +511,8 @@
                 <p class="pbew-again-s">Documents are not copied. Add them again below if they are still needed.</p>
                 <a class="pbew-again-x" href="/my/work/leave#pbew-ask">Start an empty request instead</a>
               </div>
-              <form action="/my/work/leave/apply" method="post" enctype="multipart/form-data" class="pbew-lvform" data-pbew-leave-form="">
+              <form action="/my/work/leave/apply" method="post" enctype="multipart/form-data" class="pbew-lvform" data-pbew-leave-form=""
+                    t-att-data-pbew-decimal="lv.get('decimal_point')">
                 <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
                 <input t-if="ag" type="hidden" name="again_of" t-att-value="ag['id']"/>
                 <!-- TIMEOFF2 P2: the kinds as cards, each with what is left of
@@ -541,14 +544,14 @@
                 <div t-if="lv.get('has_half_day')" class="pbew-part" data-pbew-part="half_day">
                   <p class="pbew-part-h">For leave taken in half days</p>
                   <div class="pbew-lvform-dates">
-                    <label class="pbme-flabel"><span data-pbew-one="">The day</span><span class="d-none" data-pbew-many="">First day</span>
+                    <label class="pbme-flabel"><span data-pbew-one=""><t>Part of the day</t></span><span class="d-none" data-pbew-many=""><t>Start with</t></span>
                       <select name="period_from" data-pbew-pfrom="">
                         <option value="full">Full day</option>
                         <option value="am" data-pbew-oneonly="" t-att-selected="'selected' if ag and ag.get('period_from') == 'am' else None">Morning</option>
                         <option value="pm" t-att-selected="'selected' if ag and ag.get('period_from') == 'pm' else None">Afternoon</option>
                       </select>
                     </label>
-                    <label class="pbme-flabel" data-pbew-many="">Last day
+                    <label class="pbme-flabel" data-pbew-many=""><t>End with</t>
                       <select name="period_to" data-pbew-pto="">
                         <option value="full">Full day</option>
                         <option value="am" t-att-selected="'selected' if ag and ag.get('period_to') == 'am' else None">Morning only</option>
@@ -697,22 +700,23 @@
 
         <t t-else="">
           <div class="pbme-tiles">
-            <div class="pbme-tile"><div class="pbme-tile-l">Approved hours</div><div class="pbme-tile-v"><t t-esc="ot['total_approved']"/> h</div></div>
+            <div class="pbme-tile"><div class="pbme-tile-l">Approved hours</div><div class="pbme-tile-v"><t t-out="env['pb.ess.workforce']._leave_number(ot['total_approved'])"/> h</div></div>
             <div class="pbme-tile"><div class="pbme-tile-l">Awaiting approval</div><div class="pbme-tile-v"><t t-esc="ot['pending']"/></div></div>
           </div>
-          <div class="pbme-card pbme-tablewrap">
-            <table class="pbew-wk">
+          <p class="pbew-scroll-hint">Swipe sideways to see all columns.</p>
+          <div class="pbme-card pbme-tablewrap" role="region" tabindex="0" aria-label="My Overtime">
+            <table class="pbew-wk pbew-overtime">
               <thead><tr><th>Date</th><th>Type</th><th>Rate</th><th class="pbme-num">Planned</th><th class="pbme-num">Actual</th><th class="pbme-num">Approved</th><th>Status</th></tr></thead>
               <tbody>
                 <t t-foreach="ot['rows']" t-as="r">
                   <tr>
-                    <td><b t-esc="r['date']"/></td>
+                    <td><b class="d-none d-sm-inline" t-out="env['pb.me.home'].fmt_date(r['date'])"/><b class="d-sm-none" t-out="r['short_date']"/></td>
                     <td><t t-esc="r['type_label']"/></td>
                     <td><t t-esc="r['rate']"/></td>
-                    <td class="pbme-num"><t t-esc="r['planned']"/></td>
-                    <td class="pbme-num"><t t-esc="r['actual']"/></td>
-                    <td class="pbme-num"><b t-esc="r['approved']"/></td>
-                    <td><span t-attf-class="pbme-badge pbme-badge--#{r['state']}"><t t-esc="r['state']"/></span></td>
+                    <td class="pbme-num"><t t-out="env['pb.ess.workforce']._leave_number(r['planned'])"/></td>
+                    <td class="pbme-num"><t t-out="env['pb.ess.workforce']._leave_number(r['actual'])"/></td>
+                    <td class="pbme-num"><b t-out="env['pb.ess.workforce']._leave_number(r['approved'])"/></td>
+                    <td><span t-attf-class="pbme-badge pbme-badge--#{r['state']}"><t t-esc="r['state_label']"/></span></td>
                   </tr>
                 </t>
               </tbody>

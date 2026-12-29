@@ -28,7 +28,7 @@ LIST_PAGE = 60
 LANE_KEYS = ('draft', 'approval_pending', 'done', 'cancel')
 
 # The month journey the hero draws (PAYRUN BOARD redesign, 2026-10-11). The
-# numbers are the Pay Run hub's own tracker stages (`pb.pay.hub`, _STAGE_DOC),
+# numbers are the Pay Run hub's own tracker stages (`pb.pay.hub`, _stage_doc),
 # so the chip in the hub's command bar and the hero below it can never
 # disagree. Stage 5 is NOT a run state: "delivered" means a completed payslip
 # delivery batch hangs off the run.
@@ -111,11 +111,16 @@ class PbPayruns(models.AbstractModel):
         if 'pb_formula_config_id' not in self.env['hr.payslip.run']._fields:
             return ['|', ('slip_ids', 'any', live + [('company_id', 'in', co)]),
                     ('slip_ids', 'not any', live)]
+        # Only the fallback company check needs the scheme. Keep the run
+        # and payslip searches under the reader's normal record rules.
+        Config = self.env['hr.formula.config'].with_context(active_test=False)
+        if not Config.has_access('read'):
+            Config = Config.sudo()
+        schemes = Config._search([('company_id', 'in', [False, *co])])
         return ['|', ('slip_ids', 'any', live + [('company_id', 'in', co)]),
                 '&', ('slip_ids', 'not any', live),
                 '|', ('pb_formula_config_id', '=', False),
-                '|', ('pb_formula_config_id.company_id', '=', False),
-                ('pb_formula_config_id.company_id', 'in', co)]
+                ('pb_formula_config_id', 'in', schemes)]
 
     def _pbf_search_fields(self):
         return ['name', 'pb_division_label']
@@ -489,6 +494,7 @@ class PbPayruns(models.AbstractModel):
             owner = self._run_companies(runs)
         currency_of = self._currency_by_company()
         scheme_currency_of = self._scheme_currency_by_run(runs)
+        contributions = self._company_contributions(runs)
         # Where each approved run's money and payslips have got to — one query
         # per delivery model, never one per card.
         delivery_of = self._delivery_by_run(runs)
@@ -533,7 +539,9 @@ class PbPayruns(models.AbstractModel):
                             or currency_of.get(run_company)
                             or {'name': cur.name or '',
                                 'symbol': cur.symbol or ''})
-            if state == 'done' and run_currency['name'] == (cur.name or ''):
+            by_currency = contributions.get(run.id, {})
+            mixed = any(code != run_currency['name'] for code in by_currency)
+            if not mixed and state == 'done' and run_currency['name'] == (cur.name or ''):
                 # Only ever add up money of the SAME kind. A cross-currency
                 # total is not a rounding problem, it is a wrong number.
                 period_net += net or 0.0
@@ -567,11 +575,14 @@ class PbPayruns(models.AbstractModel):
                 'month': self._month_key(run.date_end or run.date_start),
                 'month_label': self._month_label(run.date_end or run.date_start),
                 'employees': self._safe(lambda r=run: r.pb_employee_count),
-                'net': net or 0.0,
-                'gross': self._safe(lambda r=run: r.pb_total_gross) or 0.0,
-                'deductions': self._safe(lambda r=run: r.pb_total_deductions) or 0.0,
-                'employer_cost': self._safe(
-                    lambda r=run: r.pb_total_employer_cost) or 0.0,
+                'currency_warning': self.env._(
+                    "This run uses different currencies. Check each payslip for its amounts."
+                ) if mixed else '',
+                'net': None if mixed else net or 0.0,
+                'gross': None if mixed else self._safe(lambda r=run: r.pb_total_gross) or 0.0,
+                'deductions': None if mixed else self._safe(lambda r=run: r.pb_total_deductions) or 0.0,
+                'employer_cost': (run.pb_total_employer_cost
+                                  if not mixed and by_currency.get(run_currency['name']) else None),
                 # The run's own health, already stored beside its totals.
                 'balance_ok': balance_ok,
                 'balance_gap': balance_gap,
@@ -696,8 +707,9 @@ class PbPayruns(models.AbstractModel):
                             'name': s.name or '', 'lines': len(s.line_ids),
                             'calculated_at': False, 'unsourced': False}
                      for s in slips}
-        totals =self._safe(lambda: Run._pb_slip_totals(run.ids),
-                            default={}) or {}
+        warning = card['currency_warning']
+        totals = {} if warning else self._safe(
+            lambda: Run._pb_slip_totals(run.ids), default={}) or {}
         live_facts = [f for f in facts.values() if f['state'] != 'cancel']
         live_count = len(live_facts)
         uncalculated = sum(1 for f in live_facts if not f['lines'])
@@ -705,7 +717,7 @@ class PbPayruns(models.AbstractModel):
 
         # ---- the run before this one, for "compared with last month"
         prev = Run.browse()
-        if live_count:
+        if live_count and not warning:
             prev = self._safe(lambda: self._screen_previous_run(run, currency),
                               default=Run.browse()) or Run.browse()
         prev_month = (self._safe(lambda: format_date(
@@ -761,7 +773,9 @@ class PbPayruns(models.AbstractModel):
         gross = card['gross'] or 0.0
         employer = card['employer_cost'] or 0.0
         n = card['employees'] or 0
-        if state == 'cancel':
+        if warning:
+            sentence = warning
+        elif state == 'cancel':
             sentence = _("This pay run was rejected, so nobody is paid from it.")
         elif not n:
             sentence = _("No payslips yet, so there is no money on this run.")
@@ -786,7 +800,7 @@ class PbPayruns(models.AbstractModel):
         if live_count and prev:
             compare = self._safe(
                 lambda: self._screen_compare(prev, net), default=None)
-        elif live_count:
+        elif live_count and not warning:
             compare_none = self._screen_compare_none(run)
 
         delivery = dict(card['delivery'])
@@ -822,7 +836,9 @@ class PbPayruns(models.AbstractModel):
                 'net': net, 'gross': gross,
                 'deductions': card['deductions'] or 0.0,
                 'employer_cost': employer,
-                'total_cost': gross + employer,
+                'has_contributions': card['employer_cost'] is not None,
+                'currency_warning': warning,
+                'total_cost': None if warning else gross + employer,
                 'sentence': sentence,
             },
             'compare': compare,
@@ -857,9 +873,12 @@ class PbPayruns(models.AbstractModel):
         value = float(amount or 0.0)
         sign = '−' if value < 0 else ''
         value = abs(value)
+        lang = self.env['res.lang']._get_data(code=self.env.lang or 'en_US')
+        point = lang.decimal_point or '.'
 
         def trim(text):
-            return text.rstrip('0').rstrip('.') if '.' in text else text
+            text = text.rstrip('0').rstrip('.') if '.' in text else text
+            return text.replace('.', point)
 
         if short and value >= 1e9:
             return _("%(amount)s billion",
@@ -868,7 +887,9 @@ class PbPayruns(models.AbstractModel):
             return _("%(amount)s million",
                      amount='%s%s%s' % (sign, symbol, trim('%.1f' % (value / 1e6))))
         decimals = max(int(currency.decimal_places or 0), 0)
-        return '%s%s%s' % (sign, symbol, '{:,.{d}f}'.format(value, d=decimals))
+        text = '{:,.{d}f}'.format(value, d=decimals)
+        marks = str.maketrans({',': lang.thousands_sep or '', '.': point})
+        return '%s%s%s' % (sign, symbol, text.translate(marks))
 
     @api.model
     def _screen_pct(self, value):
@@ -1379,7 +1400,7 @@ class PbPayruns(models.AbstractModel):
             out['seats'].append({
                 'name': ', '.join(names) or _("Nobody yet"),
                 'initials': self._initials(names[0]) if names else '',
-                'title': step.get('title') or '',
+                'title': self._step_title(step.get('title')),
                 'status': 'later', 'when': _("Step %s", index),
                 'issue': issue.get('msg') or ''})
             if issue.get('level') == 'block' and not out['error']:
@@ -1872,7 +1893,7 @@ class PbPayruns(models.AbstractModel):
             ('approved', done, _("Approved"), approved_sub),
             ('bank_file', bool(d.get('bank_file')), _("Make the bank file"),
              _("Made") if d.get('bank_file')
-             else (_("1 transfer · %s", money(net, True)) if people == 1
+             else card.get('currency_warning') or (_("1 transfer · %s", money(net, True)) if people == 1
                    else _("%(n)s transfers · %(net)s", n=people,
                           net=money(net, True)))),
             ('paid', bool(d.get('paid')), _("Mark as paid"),
@@ -2052,6 +2073,15 @@ class PbPayruns(models.AbstractModel):
         return self._safe(lambda: self._approval_chip_data(run), default={})
 
     @api.model
+    def _step_title(self, title):
+        # Published requests keep the original wording. Leave custom titles alone.
+        return {
+            'Payroll check': _('Payroll check'),
+            'HR lead review': _('HR lead review'),
+            'Finance approval': _('Finance approval'),
+        }.get(title, title or '')
+
+    @api.model
     def _approval_chip_data(self, run):
         request = run.sudo().approval_request_id
         if not request:
@@ -2071,7 +2101,7 @@ class PbPayruns(models.AbstractModel):
             done_seats = st.seat_ids.filtered(lambda s: s.status == 'approved')
             steps.append({
                 'key': st.key,
-                'title': st.title or '',
+                'title': self._step_title(st.title),
                 'status': st.status,
                 'with': sorted(set(open_seats.mapped('acting_user_id.name'))),
                 'decided_by': sorted(set(done_seats.mapped('acting_user_id.name'))),
@@ -2085,7 +2115,7 @@ class PbPayruns(models.AbstractModel):
             'request_id': request.id,
             'state': request.state,
             'workflow': request.version_id.workflow_id.name or '',
-            'step': (step.title if step else ''),
+            'step': self._step_title(step.title) if step else '',
             'with': ', '.join(sorted(set(
                 step.seat_ids.filtered(lambda s: s.status == 'open')
                 .mapped('acting_user_id.name')))) if step else '',
@@ -2543,9 +2573,11 @@ class PbPayruns(models.AbstractModel):
     def _money_words(self, amount, symbol):
         """A gap as a reader writes it: ₫1,200,000 (whole units)."""
         try:
-            return '%s%s' % (symbol or '', '{:,.0f}'.format(abs(amount or 0.0)))
+            text = '{:,.0f}'.format(abs(amount or 0.0))
         except (TypeError, ValueError):
             return '%s%s' % (symbol or '', amount)
+        lang = self.env['res.lang']._get_data(code=self.env.lang or 'en_US')
+        return (symbol or '') + text.replace(',', lang.thousands_sep or '')
 
     @api.model
     def _run_checks(self, run, state, next_action, run_company, readiness,
@@ -2696,6 +2728,41 @@ class PbPayruns(models.AbstractModel):
         return checks, ready, close_weeks
 
     @api.model
+    def _company_contributions(self, runs):
+        """Check for contribution lines per run and currency, including zero lines.
+
+        As in _pb_slip_totals, omit cancelled slips and breakdown rows.
+        Even a second currency without charges rules out a run-wide figure.
+        The stored run total already accounts for signed back-pay adjustments.
+        """
+        if not runs or 'pay_role' not in self.env['hr.payslip.line']._fields:
+            return {}
+        self.env['hr.payslip.run'].flush_model(['pb_formula_config_id'])
+        self.env['hr.payslip'].flush_model(
+            ['payslip_run_id', 'state', 'formula_config_id', 'company_id'])
+        self.env['hr.payslip.line'].flush_model(
+            ['slip_id', 'pay_role', 'component_detail'])
+        self.env['hr.formula.config'].flush_model(['currency_id'])
+        self.env['res.company'].flush_model(['currency_id'])
+        self.env.cr.execute("""
+            SELECT p.payslip_run_id, cur.name, BOOL_OR(l.id IS NOT NULL)
+              FROM hr_payslip p
+              JOIN hr_payslip_run r ON r.id = p.payslip_run_id
+              JOIN res_company co ON co.id = p.company_id
+              LEFT JOIN hr_formula_config f
+                ON f.id = COALESCE(p.formula_config_id, r.pb_formula_config_id)
+              JOIN res_currency cur ON cur.id = COALESCE(f.currency_id, co.currency_id)
+              LEFT JOIN hr_payslip_line l ON l.slip_id = p.id
+               AND l.pay_role = 'employer_cost' AND l.component_detail IS NOT TRUE
+             WHERE p.payslip_run_id IN %s AND p.state != 'cancel'
+             GROUP BY p.payslip_run_id, cur.name
+        """, (tuple(runs.ids),))
+        by_run = {}
+        for rid, currency, has_line in self.env.cr.fetchall():
+            by_run.setdefault(rid, {})[currency] = has_line
+        return by_run
+
+    @api.model
     def _run_companies(self, runs):
         """{run id: company id} — the entity a pay run actually happened in.
 
@@ -2770,7 +2837,7 @@ class PbPayruns(models.AbstractModel):
             first = self._safe(first_configs, default=None)
             if first is None:
                 for run in runs.filtered(lambda r: r.id in rest):
-                    currency = self._safe(lambda r=run: r._pb_scheme_currency(), default=None)
+                    currency = self._safe(lambda r=run: r.sudo()._pb_scheme_currency(), default=None)
                     if currency:
                         out[run.id] = {'name': currency.name,
                                        'symbol': currency.symbol or currency.name}
@@ -2780,7 +2847,7 @@ class PbPayruns(models.AbstractModel):
                 for rid, cid in first.items():
                     config_of[rid] = configs.filtered(lambda c, i=cid: c.id == i)[:1]
         for rid, config in config_of.items():
-            currency = self._safe(lambda c=config: c.currency_id, default=None)
+            currency = self._safe(lambda c=config: c.sudo().currency_id, default=None)
             if currency:
                 out[rid] = {'name': currency.name,
                             'symbol': currency.symbol or currency.name}

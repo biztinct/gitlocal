@@ -181,6 +181,20 @@ class TestLeaveCalendarFacts(LcFixture, TransactionCase):
         if self.skip_all:
             self.skipTest('the payroll base module is not installed')
 
+    def test_vietnamese_phone_weekdays_are_distinct(self):
+        if not self.env['res.lang']._lang_get('vi_VN'):
+            self.env['res.lang']._activate_lang('vi_VN')
+        calendar = self.env['pb.leave.calendar.mine'].with_user(self.u_me).with_context(lang='vi_VN')
+        page = calendar.page(self.me, self.month, self.fri.isoformat(), None)
+        self.assertEqual(page['weekdays'], ['T2', 'T3', 'T4', 'T5', 'T6', 'T7', 'CN'])
+        self.assertEqual(page['short_weekdays'], page['weekdays'])
+
+    def test_calendar_without_a_language(self):
+        calendar = self.env['pb.leave.calendar.mine'].with_user(self.u_me).with_context(lang=False)
+        page = calendar.page(self.me, self.month, self.fri.isoformat(), None)
+        self.assertEqual(len(page['weekdays']), 7)
+        self.assertEqual(page['short_weekdays'], [wd[:1] for wd in page['weekdays']])
+
     def test_01_only_approved_same_country_same_company_active(self):
         names = self._away(self.mon)
         self.assertEqual(names, ['LC3 Alice'])
@@ -296,6 +310,15 @@ class TestLeaveCalendarFacts(LcFixture, TransactionCase):
         self.assertEqual(note(self.sat), 'Today is not a working day.')
         self.assertEqual(note(self.wed), 'Today is a holiday: LC3 Founders Day.')
 
+    def test_holiday_names_need_a_verified_work_calendar(self):
+        with patch.object(leave_calendar_mine.PbLeaveCalendarMine, '_lcm_today',
+                          return_value=self.wed), patch.object(
+                type(self.env['pb.holidays']), '_own_calendar', return_value=None):
+            page = self._page(month=self.month, day=self.wed.isoformat())
+        self.assertNotIn('LC3 Founders Day', repr(page))
+        self.assertFalse(page['day']['holiday'])
+        self.assertTrue(page['has_any'], 'The approved leave list is still available')
+
     def test_14_month_label_and_default_day(self):
         page = self._page(month=self.month)
         self.assertEqual(page['month_label'],
@@ -347,6 +370,27 @@ class TestLeaveCalendarPage(LcFixture, HttpCase):
         self.assertIn('Half day', half.text)
         self.assertIn('You', self.url_open(
             '/my/leave-calendar?month=%s&day=%s' % (self.month, self.fri.isoformat())).text)
+
+    def test_employee_holiday_page_and_home_counter(self):
+        today = date.today()
+        # A date in the current year, before the future leave fixtures.
+        self.env['pb.holidays']._create_one_row(
+            self.company, self.cal, 'My calendar only', today, today)
+        self.env['resource.calendar.leaves'].sudo().with_company(self.other).create({
+            'name': 'Other company only', 'calendar_id': False, 'time_type': 'leave',
+            'date_from': datetime.combine(today, time(1)),
+            'date_to': datetime.combine(today, time(10))})
+
+        for user, expected in ((self.u_me, 1 + int(self.wed.year == today.year)),
+                               (self.u_nobody, 0)):
+            self._login(user)
+            res = self.url_open('/my/holidays?year=%s&company_id=%s' % (today.year, self.other.id))
+            self.assertEqual(res.status_code, 200)
+            self.assertNotIn('Other company only', res.text)
+            self.assertNotIn(self.other.name, res.text)
+            self.assertEqual('My calendar only' in res.text, bool(expected))
+            counts = self.make_jsonrpc_request('/my/counters', {'counters': ['pb_holidays_count']})
+            self.assertEqual(counts['pb_holidays_count'], expected)
 
     def test_21_no_country_and_no_employee(self):
         self._login(self.u_nocountry)

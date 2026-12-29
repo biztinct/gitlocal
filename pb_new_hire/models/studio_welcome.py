@@ -84,16 +84,43 @@ class PbNewHireWelcome(models.AbstractModel):
         Types = self.env['hr.contract.type'].sudo()
         types = Types.search([], order='sequence, id', limit=200)
         country = self._country_record(country_code)
-        cname = (country.name or '').casefold()
+        cname = (country.with_context(lang='en_US').name or '').casefold()
         kind = 'fixed' if contract_kind == 'fixed' else 'permanent'
+
+        # Keep suggestions independent of which language the reader uses.
+        source = {t.id: t.name or '' for t in types.with_context(lang='en_US')}
+        defaults = {
+            'Vietnam Permanent Monthly': _('Vietnam Permanent Monthly'),
+            'Vietnam Contract Hourly': _('Vietnam Contract Hourly'),
+            'Indonesia Permanent Monthly': _('Indonesia Permanent Monthly'),
+            'India Permanent Monthly': _('India Permanent Monthly'),
+            'Permanent': _('Permanent'),
+            'Temporary': _('Temporary'),
+            'Interim': _('Interim'),
+            'Seasonal': _('Seasonal'),
+            'Full-Time': _('Full-Time'),
+            'Part-Time': _('Part-Time'),
+            'Intern': _('Intern'),
+            'Student': _('Student'),
+            'Apprenticeship': _('Apprenticeship'),
+            'Thesis': _('Thesis'),
+            'Statutory': _('Statutory'),
+            'Employee': _('Employee'),
+            'Fixed-term contractor': _('Fixed-term contractor'),
+        }
+
+        def category_name(t):
+            # A tenant's own translation or renamed category always wins.
+            name = t.name or ''
+            return defaults.get(name, name) if source[t.id] == name else name
 
         def fits_country(t):
             if 'country_id' in t._fields and t.country_id:
                 return bool(country) and t.country_id == country
-            return bool(cname) and cname in (t.name or '').casefold()
+            return bool(cname) and cname in source[t.id].casefold()
 
         def fits_kind(t):
-            text = (t.name or '').casefold()
+            text = source[t.id].casefold()
             if kind == 'fixed' and any(w in text for w in KIND_WORDS['permanent']):
                 return False
             return any(w in text for w in KIND_WORDS[kind])
@@ -102,10 +129,18 @@ class PbNewHireWelcome(models.AbstractModel):
             return 'wage_calculation' in t._fields and t.wage_calculation == 'hourly'
 
         best = next((t for t in types if fits_country(t) and fits_kind(t) and not hourly(t)), None)
-        return [{'id': t.id, 'name': t.name or '', 'suggested': bool(best and t == best)}
+        return [{'id': t.id, 'name': category_name(t), 'suggested': bool(best and t == best)}
                 for t in types]
 
     # ===================================================== the contract letter
+    @api.model
+    def _letter_language(self, code, languages):
+        names = {'vi_VN': _('Vietnamese'), 'id_ID': _('Indonesian'), 'en_US': _('English')}
+        if code in names:
+            return names[code]
+        name = next((item['name'] for item in languages if item['code'] == code), None)
+        return (name or code or '').split(' / ', 1)[0]
+
     @api.model
     def _letter_info(self, code):
         """The employment contract letter a hire in this country gets: the
@@ -133,7 +168,7 @@ class PbNewHireWelcome(models.AbstractModel):
             Contracts = self.env['pb.contracts'].sudo()
             langs = Contracts._pbdc_langs(tmpl)
             lang = Contracts._pbdc_pick_lang(tmpl, probe, None, langs)
-            language = next((l['name'] for l in langs if l['code'] == lang), lang or '')
+            language = self._letter_language(lang, langs)
             own = bool(country) and country in tmpl.pbds_country_ids
             out = {'available': True, 'name': tmpl.with_context(lang=self.env.lang).name or '',
                    'language': language, 'own': own}
@@ -482,7 +517,7 @@ class PbNewHireWelcome(models.AbstractModel):
             return first if ctx['login'] != 'none' else _(
                 "%(who)s, because %(first)s has no sign-in yet", who=self._fallback_lead(ctx), first=first)
         if rule == 'candidate':
-            return _("%s, by a link", first)
+            return _("%s, by a separate form link", first)
         if rule == 'buddy':
             buddy = ctx['buddy']
             return _("Buddy: %s", buddy.name) if buddy and buddy.user_id else _("The buddy, once chosen")
@@ -529,7 +564,7 @@ class PbNewHireWelcome(models.AbstractModel):
         if key:
             return title, _("Sends itself.")
         if step.step_kind == 'form':
-            return title, _("A short form, by a link.")
+            return title, _("A short form with its own link.")
         return title, ''
 
     @api.model
@@ -576,7 +611,7 @@ class PbNewHireWelcome(models.AbstractModel):
             ends = fields.Date.to_date(trial['ends'])
             if ctx['review_auto']:
                 add('trial', ends - timedelta(days=ctx['lead_days']), _("Probation period review opens"),
-                    _("Manager"), _("The probation period ends on %s.", format_date(self.env, ends)), 950)
+                    _("Manager"), _("The probation period ends on %s.", format_date(self.env, ends, date_format='d MMM y')), 950)
             else:
                 add('trial', ends, _("Probation period ends"), _("HR"),
                     _("HR opens the review from Probation."), 950)

@@ -1,0 +1,30 @@
+### office.run-a-pay-run.id
+FAIL Complete case at step 7: locator.waitFor: Timeout 20000ms exceeded.
+Call log:
+  - waiting for getByRole('dialog', { name: 'Sunrise · 2026-12', exact: true }).locator('.pbr-fig').locator('.f').filter({ hasText: 'Deductions' }) to be visible
+FAIL Office duration and chapters: Expected true, saw false
+office.run-a-pay-run id: FAIL (55.41s) tools/help-video/out/office.run-a-pay-run/id
+### office.approve-leave.id
+office.approve-leave id: expected a complete recording, saw locator.waitFor: Timeout 20000ms exceeded.
+Call log:
+  - waiting for locator('[data-coach="wf-tabs"]').getByRole('button', { name: 'Time Off', exact: true }) to be visible
+### office.close-the-time.id
+office.close-the-time id: expected a complete recording, saw locator.waitFor: Timeout 20000ms exceeded.
+Call log:
+  - waiting for locator('[data-coach="wf-tabs"]').getByRole('button', { name: 'Close', exact: true }) to be visible
+### office.close-the-time.vi
+FAIL Complete case at step 7: Help, tour or release overlay at step 7: lrn-fieldcard in
+FAIL Office duration and chapters: Expected true, saw false
+FAIL No help, tour or release overlays: Help, tour or release overlay at end: lrn-fieldcard in
+office.close-the-time vi: FAIL (39.889s) tools/help-video/out/office.close-the-time/vi
+### office.run-a-pay-run.en
+FAIL Complete case at step 11: Help, tour or release overlay at step 11: lrn-hmoment milestone
+FAIL No help, tour or release overlays: Help, tour or release overlay at end: lrn-hmoment milestone
+office.run-a-pay-run en: FAIL (67.391s) tools/help-video/out/office.run-a-pay-run/en
+
+### Orchestrator probe (Hoa, res_partner.lang = id_ID set before sign-in, plain browser, 1280x720)
+Workforce rail buttons innerText: ["TODAY","SCHEDULE","TIME","TIME OFF","OVERTIME","APPROVALS","CLOSE","HOLIDAYS","PATTERNS","FIELD","SETTINGS","ACCESS"]
+Pay run dialog .pbr-fig texts: ["NET PAY","₫50.2M","₫50,155,500 VND","GROSS","₫57.1M","DEDUCTIONS","₫6.9M","EMPLOYER COST","₫0","NET PER PERSON","₫16.7M"]
+Pay run dialog buttons: ["Open Workforce › Close →","Review input changes →","Submit for approval","Open the full run"]
+(So with Indonesian set this way the screens still show English words. The recorder's own run may load a different
+language state; the failure pictures are in tools/help-video/out/office.run-a-pay-run/id/failed-1.png and failed-2.png.)

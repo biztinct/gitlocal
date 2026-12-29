@@ -16,10 +16,6 @@ return keys the self-service team relies on (owner contract C-4):
 from odoo import _, api, fields, models
 
 
-def _num(value):
-    return '{:g}'.format(round(value or 0.0, 2))
-
-
 class PbEssWorkforce(models.AbstractModel):
     _inherit = 'pb.ess.workforce'
 
@@ -42,10 +38,12 @@ class PbEssWorkforce(models.AbstractModel):
             start = fields.Date.today().replace(year=year, month=1, day=1)
             plan = planner._for_dates(emp.sudo(), kind, start, start)
             if plan:
-                res['advance'] = plan
+                res['advance'] = dict(
+                    plan, new_label=self._leave_number(plan['new']),
+                    carry_label=self._leave_number(plan['carry']),
+                    reserved_label=self._leave_number(plan['booked'] + plan['waiting']),
+                    left_label=self._leave_number(plan['left']))
                 break
-        if not balances:
-            return res
         today = fields.Date.context_today(self)
         type_ids = [b['id'] for b in balances]
         TO = self.env['pb.timeoff'].sudo()
@@ -60,7 +58,7 @@ class PbEssWorkforce(models.AbstractModel):
             key = (emp.id, b['id'])
             if key in reserved:
                 w = max(0, b['pending'] - reserved[key]['waiting'])
-                b.update(pending=w, pending_label=_('%s days waiting for approval', _num(w)) if w else '')
+                b.update(pending=w, pending_label=self._leave_pending_label(w))
             if key in gone or key in reserved:
                 n = nums.get((emp.id, b['id'])) or {'allocated': 0.0, 'taken': 0.0, 'balance': 0.0}
                 a, k = round(n['allocated'], 2), round(n['taken'], 2)
@@ -73,15 +71,36 @@ class PbEssWorkforce(models.AbstractModel):
                 left = round(n.get('balance', a - k), 2)
                 b.update({
                     'allocated': a, 'taken': k, 'balance': left,
-                    'balance_label': _('%(balance)s days left', balance=left),
+                    'balance_label': _('%(balance)s days left', balance=self._leave_number(left)),
                     'used_label': _('%(taken)s of %(allocated)s days used',
-                                    taken=k, allocated=a),
+                                    taken=self._leave_number(k), allocated=self._leave_number(a)),
                     'low': left <= 2.0 and a > 0,
                 })
             kind = by_id.get(b['id'])
             if kind and kind._pb_ls_earns():
                 b.update(self._pb_ls_tile_lines(Earn, kind, emp, today))
             kept.append(b)
+        # A verified zero has no native allocation. Only the latest current
+        # opening for this employee counts, never an expired or replaced one.
+        missing = annual.filtered(lambda t: t.id not in {b['id'] for b in kept})
+        if missing:
+            openings = self.env['pb.leave.policy.posting'].sudo().search([
+                ('employee_id', '=', emp.id), ('company_id', '=', emp.company_id.id),
+                ('leave_type_id', 'in', missing.ids), ('kind', '=', 'opening'),
+                ('year', '=', today.year), ('cutover_date', '<=', today),
+            ], order='id desc')
+            for kind in missing:
+                latest = openings.filtered(lambda p: p.leave_type_id.id == kind.id)[:1]
+                if (not latest or latest.days or latest.allocation_id or not latest.review_reference
+                        or not latest.opening_taken_days):
+                    continue
+                used = latest.opening_taken_days
+                kept.append(dict(
+                    id=kind.id, name=self._portal_leave_name(kind), annual=True,
+                    allocated=used, taken=used, balance=0, pending=0, pending_label='', low=True,
+                    balance_label=_('%(balance)s days left', balance=self._leave_number(0)),
+                    used_label=_('%(taken)s of %(allocated)s days used',
+                                 taken=self._leave_number(used), allocated=self._leave_number(used))))
         res['balances'] = kept
         return res
 
@@ -110,17 +129,19 @@ class PbEssWorkforce(models.AbstractModel):
         earned = round(earned_raw, 2)
         out = {'pb_earned': earned, 'pb_earned_label': '', 'pb_next_label': ''}
         if kind.pb_ls_earning == 'monthly':
-            out['pb_earned_label'] = _('%(days)s days earned so far this year', days=_num(earned))
+            out['pb_earned_label'] = _('%(days)s days earned so far this year',
+                                       days=self._leave_number(earned))
         when, days = Earn._next_credit(kind, emp, today)
         if when and days:
             out['pb_next_label'] = _('Next: %(days)s on %(date)s',
                                      days=(_('1 day') if round(days, 2) == 1
-                                           else _('%s days', _num(days))),
+                                           else _('%s days', self._leave_number(days))),
                                      date=self._pb_ls_date(when))
         alloc = Earn._year_allocation(kind, emp, today.year)
         ahead = round((alloc.number_of_days or 0.0) - earned_raw, 2) if alloc else 0.0
         if kind.pb_ls_take_ahead and ahead > 0:
-            out['pb_ahead_label'] = _('Includes %(days)s days not earned yet', days=_num(ahead))
+            out['pb_ahead_label'] = _('Includes %(days)s days not earned yet',
+                                      days=self._leave_number(ahead))
         return out
 
     @api.model

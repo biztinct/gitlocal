@@ -9,11 +9,13 @@
 //
 //  R187: at 390px the column that matters must still be on the screen. The
 //  date and the name are the whole of a row, so the row never scrolls
-//  sideways — it stacks nothing and drops nothing, and the cards go to one
-//  column below 720px.
+//  sideways. Long names wrap within the employee's single calendar.
 // =====================================================================
 
 .pbhp {
+    overflow-wrap: anywhere;
+    .pbme-hero { gap: 0; }
+    .pbhp-col-h .pbme-badge { text-transform: none; }
     .pbhp-ic { display: inline-block; vertical-align: -3px; }
 
     .pbhp-years {
@@ -27,7 +29,7 @@
         display: inline-block;
         border: 1px solid #E2E8F0;
         background: #fff;
-        color: #64748B;
+        color: #475569;
         border-radius: 999px;
         padding: 5px 14px;
         font-size: 13px;
@@ -35,12 +37,13 @@
         text-decoration: none;
 
         &:hover { border-color: #5A4BB0; color: #5A4BB0; text-decoration: none; }
+        &:focus-visible { outline: 2px solid #5A4BB0; outline-offset: 2px; }
         &.is-on { background: #5A4BB0; border-color: #5A4BB0; color: #fff; }
     }
 
     .pbhp-cols {
         display: grid;
-        grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+        grid-template-columns: minmax(0, 1fr);
         gap: 14px;
         align-items: start;
         margin-top: 10px;
@@ -66,7 +69,7 @@
     .pbhp-none {
         padding: 22px 16px;
         text-align: center;
-        color: #64748B;
+        color: #475569;
         font-size: 13px;
         // A SENTENCE, never title-cased (R33).
         text-transform: none;
@@ -82,18 +85,18 @@
         border-bottom: 1px solid #F1F5F9;
 
         &:last-child { border-bottom: none; }
-        &.is-past { opacity: .5; }
+        &.is-past .pbhp-n { color: #475569; font-weight: 500; }
         &.is-today { background: #EDEAF8; opacity: 1; }
     }
 
     .pbhp-date {
         flex: 0 0 auto;
-        width: 42px;
+        min-width: 42px;
         text-align: center;
         border: 1px solid #E2E8F0;
         border-radius: 10px;
         background: #F8FAFC;
-        padding: 4px 0 5px;
+        padding: 4px 4px 5px;
     }
 
     .pbhp-d {
@@ -109,7 +112,7 @@
         font-size: 10px;
         letter-spacing: .04em;
         text-transform: uppercase;
-        color: #64748B;
+        color: #475569;
     }
 
     .pbhp-body { flex: 1; min-width: 0; }
@@ -121,7 +124,7 @@
         color: #1B1733;
     }
 
-    .pbhp-meta { display: block; font-size: 11.5px; color: #64748B; }
+    .pbhp-meta { display: block; font-size: 11.5px; color: #475569; }
 
     .pbhp-today {
         flex: 0 0 auto;
@@ -131,8 +134,4 @@
         text-transform: uppercase;
         color: #5A4BB0;
     }
-}
-
-@media (max-width: 720px) {
-    .pbhp .pbhp-cols { grid-template-columns: 1fr; }
 }

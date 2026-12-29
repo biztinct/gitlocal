@@ -62,7 +62,7 @@ msgstr "<b>Perusahaan Anda, dalam lingkaran</b><span>Baca pembaruan terkini, tam
 #. module: pb_me_portal_comm
 #: model_terms:ir.ui.view,arch_db:pb_me_portal_comm.wall_links
 msgid "<i class=\"fa fa-comments-o\" aria-hidden=\"true\"/> The wall"
-msgstr "<i class=\"fa fa-comments-o\" aria-hidden=\"true\"/> Dinding"
+msgstr "<i class=\"fa fa-comments-o\" aria-hidden=\"true\"/> Papan informasi"
 
 #. module: pb_me_portal_comm
 #: model_terms:ir.ui.view,arch_db:pb_me_portal_comm.wall_links
@@ -174,7 +174,7 @@ msgstr "Pengumuman, percakapan dan momen yang menghubungkan kita."
 #. odoo-javascript
 #: code:addons/pb_me_portal_comm/static/src/backend/studio.xml:0
 msgid "Appears on the employee wall after any required approval."
-msgstr "Muncul di dinding karyawan setelah persetujuan yang diperlukan."
+msgstr "Muncul di papan informasi karyawan setelah persetujuan yang diperlukan."
 
 #. module: pb_me_portal_comm
 #. odoo-javascript
@@ -339,7 +339,7 @@ msgstr "Pilih jenis konten dan audiens yang valid."
 #. odoo-python
 #: code:addons/pb_me_portal_comm/models/wall.py:0
 msgid "Choose a valid wall action."
-msgstr "Pilih tindakan dinding yang valid."
+msgstr "Pilih tindakan papan informasi yang valid."
 
 #. module: pb_me_portal_comm
 #. odoo-python
@@ -563,7 +563,7 @@ msgstr "Beri apresiasi"
 #. odoo-python
 #: code:addons/pb_me_portal_comm/models/wall.py:0
 msgid "HR access is required."
-msgstr "Akses SDM diperlukan."
+msgstr "Perlu akses HR."
 
 #. module: pb_me_portal_comm
 #. odoo-javascript
@@ -623,7 +623,7 @@ msgstr "Menyukai"
 #. odoo-javascript
 #: code:addons/pb_me_portal_comm/static/src/wall/wall.xml:0
 msgid "Loading your wall…"
-msgstr "Memuat dinding Anda…"
+msgstr "Memuat papan informasi Anda…"
 
 #. module: pb_me_portal_comm
 #. odoo-javascript
@@ -813,7 +813,7 @@ msgstr "Di luar audiens yang dipilih."
 #. odoo-javascript
 #: code:addons/pb_me_portal_comm/static/src/backend/workspace.xml:0
 msgid "Plan the announcements, events and reminders employees see on their wall."
-msgstr "Rencanakan pengumuman, acara, dan pengingat yang dilihat karyawan di dinding mereka."
+msgstr "Rencanakan pengumuman, acara, dan pengingat yang dilihat karyawan di papan informasi mereka."
 
 #. module: pb_me_portal_comm
 #. odoo-python
@@ -830,7 +830,7 @@ msgstr "Kirim komentar"
 #. odoo-javascript
 #: code:addons/pb_me_portal_comm/static/src/wall/wall.xml:0
 msgid "Post to wall"
-msgstr "Posting ke dinding"
+msgstr "Posting ke papan informasi"
 
 #. module: pb_me_portal_comm
 #. odoo-javascript
@@ -892,7 +892,7 @@ msgstr "Diterbitkan"
 #. odoo-javascript
 #: code:addons/pb_me_portal_comm/static/src/backend/studio.js:0
 msgid "Published to the employee wall."
-msgstr "Dipublikasikan ke dinding karyawan."
+msgstr "Dipublikasikan ke papan informasi karyawan."
 
 #. module: pb_me_portal_comm
 #. odoo-javascript
@@ -1076,7 +1076,7 @@ msgstr "Bagikan kabar, ucapkan terima kasih kepada rekan, atau ikut mengobrol."
 #. odoo-javascript
 #: code:addons/pb_me_portal_comm/static/src/wall/wall.js:0
 msgid "Shared on the wall."
-msgstr "Dibagikan di dinding."
+msgstr "Dibagikan di papan informasi."
 
 #. module: pb_me_portal_comm
 #: model_terms:ir.ui.view,arch_db:pb_me_portal_comm.portal_my_notices
@@ -1124,7 +1124,7 @@ msgstr "Balasan itu tidak tersedia."
 #: code:addons/pb_me_portal_comm/static/src/wall/wall.js:0
 #: model_terms:ir.ui.view,arch_db:pb_me_portal_comm.employee_wall
 msgid "The wall"
-msgstr "Dinding"
+msgstr "Papan informasi"
 
 #. module: pb_me_portal_comm
 #. odoo-python
@@ -1253,7 +1253,7 @@ msgstr "Dapat dilihat oleh karyawan di"
 #. odoo-javascript
 #: code:addons/pb_me_portal_comm/static/src/backend/studio.js:0
 msgid "Wall and calendar"
-msgstr "Dinding dan kalender"
+msgstr "Papan informasi dan kalender"
 
 #. module: pb_me_portal_comm
 #. odoo-javascript

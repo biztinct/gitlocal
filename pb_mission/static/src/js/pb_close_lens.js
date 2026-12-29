@@ -42,6 +42,7 @@ import {
 import { registry } from "@web/core/registry";
 import { useService } from "@web/core/utils/hooks";
 import { _t } from "@web/core/l10n/translation";
+import { formatFloat } from "@web/core/utils/numbers";
 import { ic } from "@pb_import_kit/js/import_icons";
 
 const MODEL = "pb.close";
@@ -200,6 +201,48 @@ export class PbCloseLens extends Component {
     get stats() { return this.d.stats || {}; }
     get rows() { return this.d.flagged || []; }
     get handoff() { return this.d.handoff || {}; }
+    // Kind and review filters only trim the page. A department or name
+    // search scopes the server totals too, so never certify the entire week
+    // from one department or a search result.
+    get cleanWeek() {
+        return this.d.flagged_total === 0 && !this.wf.departmentId && !this.wf.search;
+    }
+
+    dayTitle(day) {
+        return day.locked ? _t("%s · locked", day.sublabel) : _t("%s · open", day.sublabel);
+    }
+    personTitle(row) { return _t("Open %s", row.name); }
+
+    kindLabel(item) {
+        switch (item.kind) {
+            case "missing_punch": return _t("Missing punch");
+            case "missing_checkout": return _t("Missing punch-out");
+            case "variance_over": return _t("Outside tolerance");
+            case "unscheduled_day": return _t("Unscheduled day");
+            case "ot_pending": return _t("Overtime undecided");
+            case "week_variance": return _t("Week outside tolerance");
+            default: return item.kind_label || item.label;
+        }
+    }
+
+    checklistLabel(item) {
+        // Preserve the server's counts and its decision about each tick.
+        switch (item.key) {
+            case "ot": return item.done ? _t("Overtime all decided") : item.label;
+            case "corrections": return item.done ? _t("Corrections all decided") : item.label;
+            case "flags": {
+                if (item.done) { return _t("No exceptions open"); }
+                const n = this.stats.flagged;
+                return n === 1 ? _t("1 open exception") : _t("%s open exceptions", n);
+            }
+            case "locks": {
+                if (item.done) { return _t("Every day locked"); }
+                const n = this.days.filter((day) => !day.locked && !day.is_future).length;
+                return n === 1 ? _t("1 day still open") : _t("%s days still open", n);
+            }
+            default: return item.label;
+        }
+    }
     get checklist() { return this.d.checklist || []; }
 
     get weekTitle() {
@@ -251,6 +294,14 @@ export class PbCloseLens extends Component {
             from, to: from + shown - 1, total });
     }
 
+    get pageLimitLabel() {
+        return _t("Only the first %s rows are available. Choose a department or narrow your search.", this.d.max_bulk);
+    }
+
+    get missingRateLabel() {
+        return _t("People left out of the estimate because their pay rate is missing: %s", this.handoff.rate_missing);
+    }
+
     get pages() { return this.d.pages || 1; }
     get page() { return this.d.page || 1; }
     get canPrev() { return this.page > 1; }
@@ -259,7 +310,13 @@ export class PbCloseLens extends Component {
     /** Is the table showing something narrower than the week? The chips row
      *  renders a "clear" affordance only when there is something to clear. */
     get isFiltered() {
-        return !!(this.state.filterKind || this.state.filterReviewed);
+        return !!(this.wf.departmentId || this.wf.search ||
+            this.state.filterKind || this.state.filterReviewed);
+    }
+
+    get departmentOnly() {
+        return !!this.wf.departmentId && !this.wf.search &&
+            !this.state.filterKind && !this.state.filterReviewed;
     }
 
     /** The kind currently filtered to, as its summary row — the bulk button
@@ -299,21 +356,18 @@ export class PbCloseLens extends Component {
 
     deltaLabel(row) {
         const v = row.delta || 0;
-        const s = Math.abs(v).toFixed(1);
+        const s = this.hours(Math.abs(v));
         if (v > 0.05) { return `+${s}`; }
         if (v < -0.05) { return `−${s}`; }
-        return "0.0";
+        return this.hours(0);
     }
 
     hours(v) {
-        return Number(v || 0).toLocaleString(undefined, {
-            minimumFractionDigits: 1, maximumFractionDigits: 1 });
+        return formatFloat(Number(v || 0), { digits: [69, 1] });
     }
 
     money(v) {
-        const n = Number(v || 0);
-        return `${this.handoff.currency || ""}${n.toLocaleString(undefined, {
-            maximumFractionDigits: 0 })}`;
+        return (this.handoff.currency || "") + formatFloat(Number(v || 0), { digits: [69, 0] });
     }
 
     rowKey(row) { return `${row.employee_id}:${row.date}:${row.kind}`; }
@@ -328,10 +382,10 @@ export class PbCloseLens extends Component {
      * sent them to read.
      */
     fix(row) {
-        this.ctxSvc.set({ personId: row.employee_id });
+        this.ctxSvc.set({ personId: row.employee_id, day: row.date });
         if (this.props.onHandOff) {
             this.props.onHandOff("time", {
-                pb_lens: "exceptions", pb_focus: "queue" });
+                pb_lens: "exceptions", pb_focus: "queue", only_day: row.date });
         }
     }
 
@@ -374,7 +428,10 @@ export class PbCloseLens extends Component {
         this.state.filterKind = false;
         this.state.filterReviewed = false;
         this.state.page = 1;
-        this.load();
+        // A change to the shared filters already reloads the lens via onChange.
+        if (!this.ctxSvc.set({ departmentId: false, search: "" })) {
+            this.load();
+        }
     }
 
     goPage(delta) {

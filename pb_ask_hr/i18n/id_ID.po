@@ -143,8 +143,8 @@ msgstr "<b>Pertanyaan ini sudah ditutup.</b>"
 
 #. module: pb_ask_hr
 #: model_terms:ir.ui.view,arch_db:pb_ask_hr.pbah_picker
-msgid "<span class=\"pbah-drop-t\"><b>Attach files</b><span>PDF, JPG or PNG, up to 3, 10 MB each</span></span>"
-msgstr "<span class=\"pbah-drop-t\"><b>Lampirkan file</b><span>PDF, JPG atau PNG, masing-masing hingga 3, 10 MB</span></span>"
+msgid "<span class=\"pbah-drop-t\"><b>Attach files</b><span>PDF, JPG or PNG. Up to 3 files, 10 MB each.</span></span>"
+msgstr "<span class=\"pbah-drop-t\"><b>Lampirkan file</b><span>PDF, JPG atau PNG. Maksimal 3 file, masing-masing hingga 10 MB.</span></span>"
 
 #. module: pb_ask_hr
 #: model_terms:ir.ui.view,arch_db:pb_ask_hr.portal_ask_hr_new
@@ -180,17 +180,17 @@ msgstr "<span class=\"pbah-step-n\">3</span><span><b>Balas, atau tandai sudah te
 #. module: pb_ask_hr
 #: model_terms:ir.ui.view,arch_db:pb_ask_hr.portal_ask_hr_ticket
 msgid "<span>HR answered. Reply if you need more, or tell them it solved it.</span>"
-msgstr "<span>jawab HR. Balas jika Anda membutuhkan lebih banyak, atau beri tahu mereka bahwa masalah tersebut sudah terselesaikan.</span>"
+msgstr "<span>HR sudah menjawab. Balas jika Anda masih perlu bantuan, atau beri tahu HR bahwa masalahnya sudah teratasi.</span>"
 
 #. module: pb_ask_hr
 #: model_terms:ir.ui.view,arch_db:pb_ask_hr.portal_ask_hr_ticket
 msgid "<span>Sorted it another way?</span>"
-msgstr "<span>Mengurutkannya dengan cara lain?</span>"
+msgstr "<span>Sudah teratasi dengan cara lain?</span>"
 
 #. module: pb_ask_hr
 #: model_terms:ir.ui.view,arch_db:pb_ask_hr.portal_ask_hr_ticket
 msgid "<span>With HR. They usually answer within a working day, and we e-mail you when they do.</span>"
-msgstr "<span>Dengan SDM. Mereka biasanya menjawab dalam satu hari kerja, dan kami akan mengirimkan email kepada Anda jika mereka menjawabnya.</span>"
+msgstr "<span>HR sedang menanganinya. Biasanya HR menjawab dalam satu hari kerja. Kami akan mengirim email saat HR menjawab.</span>"
 
 #. module: pb_ask_hr
 #. odoo-javascript
@@ -229,7 +229,7 @@ msgstr "Sudah tutup. Tidak ada lagi yang bisa dilakukan."
 #. module: pb_ask_hr
 #: model_terms:ir.ui.view,arch_db:pb_ask_hr.pbah_toast
 msgid "Already open. HR has it."
-msgstr "Sudah terbuka. SDM memilikinya."
+msgstr "Pertanyaan ini sudah terbuka dan sedang ditangani HR."
 
 #. module: pb_ask_hr
 #. odoo-python
@@ -721,7 +721,7 @@ msgstr "Hanya tim HR yang dapat mengajukan pertanyaan."
 #. module: pb_ask_hr
 #: model_terms:ir.ui.view,arch_db:pb_ask_hr.portal_ask_hr_list
 msgid "Open"
-msgstr "Buka"
+msgstr "Terbuka"
 
 #. module: pb_ask_hr
 #. odoo-javascript
@@ -1045,7 +1045,7 @@ msgstr "Siapa di HR yang memilikinya"
 #: code:addons/pb_ask_hr/static/src/js/askhr_lens.js:0
 #: model_terms:ir.ui.view,arch_db:pb_ask_hr.pbah_pill
 msgid "With HR"
-msgstr "Di bagian SDM"
+msgstr "Sedang ditangani HR"
 
 #. module: pb_ask_hr
 #. odoo-python
@@ -1108,7 +1108,7 @@ msgstr "Balasan Anda"
 #. module: pb_ask_hr
 #: model_terms:ir.ui.view,arch_db:pb_ask_hr.portal_ask_hr_list
 msgid "answered"
-msgstr "sudah menjawab"
+msgstr "sudah dijawab"
 
 #. module: pb_ask_hr
 #. odoo-javascript
@@ -1132,7 +1132,7 @@ msgstr "ditutup"
 #. module: pb_ask_hr
 #: model_terms:ir.ui.view,arch_db:pb_ask_hr.pbah_ago
 msgid "days ago"
-msgstr "beberapa hari yang lalu"
+msgstr "hari yang lalu"
 
 #. module: pb_ask_hr
 #. odoo-javascript
@@ -1230,7 +1230,7 @@ msgstr "ambillah"
 #. odoo-javascript
 #: code:addons/pb_ask_hr/static/src/js/askhr_lens.js:0
 msgid "waiting for HR"
-msgstr "menunggu SDM"
+msgstr "menunggu HR"
 
 #. module: pb_ask_hr
 #. odoo-javascript
@@ -1243,7 +1243,7 @@ msgstr "menunggu orang itu"
 #: code:addons/pb_ask_hr/static/src/js/askhr_lens.js:0
 #: model_terms:ir.ui.view,arch_db:pb_ask_hr.portal_ask_hr_list
 msgid "with HR"
-msgstr "dengan SDM"
+msgstr "sedang ditangani HR"
 
 #. module: pb_ask_hr
 #: model_terms:ir.ui.view,arch_db:pb_ask_hr.pbah_ago
@@ -1263,31 +1263,43 @@ msgid "”. Try a number, a name or one word from the question."
 msgstr "”. Cobalah nomor, nama atau satu kata dari pertanyaan tersebut."
 
 #. module: pb_ask_hr
+#. odoo-python
+#: code:addons/pb_ask_hr/controllers/portal.py:0
 #: model:ir.model.fields.selection,name:pb_ask_hr.selection__pb_ask_hr_ticket__category__pay
 msgid "Pay & payslips"
 msgstr "Gaji dan slip gaji"
 
 #. module: pb_ask_hr
+#. odoo-python
+#: code:addons/pb_ask_hr/controllers/portal.py:0
 #: model:ir.model.fields.selection,name:pb_ask_hr.selection__pb_ask_hr_ticket__category__leave
 msgid "Leave & attendance"
 msgstr "Cuti dan kehadiran"
 
 #. module: pb_ask_hr
+#. odoo-python
+#: code:addons/pb_ask_hr/controllers/portal.py:0
 #: model:ir.model.fields.selection,name:pb_ask_hr.selection__pb_ask_hr_ticket__category__documents
 msgid "Documents & letters"
 msgstr "Dokumen dan surat"
 
 #. module: pb_ask_hr
+#. odoo-python
+#: code:addons/pb_ask_hr/controllers/portal.py:0
 #: model:ir.model.fields.selection,name:pb_ask_hr.selection__pb_ask_hr_ticket__category__benefits
 msgid "Benefits & insurance"
 msgstr "Tunjangan dan asuransi"
 
 #. module: pb_ask_hr
+#. odoo-python
+#: code:addons/pb_ask_hr/controllers/portal.py:0
 #: model:ir.model.fields.selection,name:pb_ask_hr.selection__pb_ask_hr_ticket__category__equipment
 msgid "Equipment & access"
 msgstr "Peralatan dan akses"
 
 #. module: pb_ask_hr
+#. odoo-python
+#: code:addons/pb_ask_hr/controllers/portal.py:0
 #: model:ir.model.fields.selection,name:pb_ask_hr.selection__pb_ask_hr_ticket__category__other
 msgid "Something else"
 msgstr "Hal lainnya"

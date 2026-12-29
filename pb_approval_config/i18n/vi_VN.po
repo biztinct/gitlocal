@@ -6219,3 +6219,9 @@ msgstr "Hãy đánh dấu tất cả các ô ở trên để phê duyệt."
 #: code:addons/pb_approval_config/static/src/xml/inbox.xml:0
 msgid "Search what it is, who sent it in or the kind of request"
 msgstr "Tìm theo nội dung, người gửi hoặc loại yêu cầu"
+
+#. module: pb_approval_config
+#. odoo-python
+#: code:addons/pb_approval_config/models/inbox_facade.py:0
+msgid "Waiting for approval"
+msgstr "Đang chờ duyệt"

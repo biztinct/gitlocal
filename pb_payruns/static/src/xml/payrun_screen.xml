@@ -172,7 +172,8 @@
         <!-- ============================================ money + checks -->
         <div class="pb-prs-top">
           <section class="pb-prs-card pb-prs-money" aria-label="Money">
-            <div>
+            <div t-if="data.money.currency_warning" class="sentence" t-esc="data.money.currency_warning"/>
+            <div t-else="">
               <div class="eyebrow">Take-home pay this run</div>
               <div class="big num"><span class="cur" t-esc="header.symbol"/><t t-esc="moneyBare(data.money.net)"/></div>
               <div class="sentence">
@@ -183,7 +184,7 @@
               </span>
               <span t-elif="data.compare_none" class="cmp"><span class="ic" t-out="icon('info', 14)"/><t t-esc="data.compare_none"/></span>
             </div>
-            <div class="flow">
+            <div t-if="!data.money.currency_warning" class="flow">
               <div class="flow-bar" role="img" aria-label="Where the money goes">
                 <span class="net" t-attf-style="width: {{flow.net}}%"/>
                 <span class="ded" t-attf-style="width: {{flow.ded}}%"/>
@@ -192,8 +193,8 @@
               <div class="legend">
                 <div class="lg"><div class="k"><i class="net"/>Take-home</div><div class="v num" t-esc="money(data.money.net)"/><div class="s" t-esc="netOfCostLabel"/></div>
                 <div class="lg"><div class="k"><i class="ded"/>Deductions</div><div class="v num" t-esc="money(data.money.deductions)"/><div class="s">Tax and the employee's own insurance</div></div>
-                <div class="lg"><div class="k"><i class="emp"/>Company contributions</div><div class="v num" t-esc="money(data.money.employer_cost)"/><div class="s">What the company pays on top</div></div>
-                <div class="lg total"><div class="k"><span class="ic" t-out="icon('wallet', 13)"/>Total cost</div><div class="v num" t-esc="money(data.money.total_cost)"/><div class="s" t-esc="totalCostSub"/></div>
+                <div t-if="data.money.has_contributions" class="lg"><div class="k"><i class="emp"/>Company contributions</div><div class="v num" t-esc="money(data.money.employer_cost)"/><div class="s">What the company pays on top</div></div>
+                <div class="lg total"><div class="k"><span class="ic" t-out="icon('wallet', 13)"/>Total cost</div><div class="v num" t-esc="money(data.money.total_cost)"/><div t-if="data.money.has_contributions" class="s" t-esc="totalCostSub"/></div>
               </div>
             </div>
           </section>
@@ -279,8 +280,8 @@
               </button>
               <t t-foreach="teams" t-as="tm" t-key="tm.name">
                 <button type="button" t-attf-class="team {{state.team === tm.name ? 'on' : ''}}" t-on-click="() => this.setTeam(tm.name)">
-                  <div class="prs-row"><b t-att-title="tm.name" t-esc="tm.name"/><span><t t-esc="tm.count"/> · <t t-esc="short(tm.net)"/></span></div>
-                  <div class="bar"><i t-attf-style="width: {{pct(tm.net, maxTeamNet)}}%"/></div>
+                  <div class="prs-row"><b t-att-title="tm.name" t-esc="tm.name"/><span><t t-esc="tm.count"/><t t-if="!data.money.currency_warning"> · <t t-esc="short(tm.net)"/></t></span></div>
+                  <div t-if="!data.money.currency_warning" class="bar"><i t-attf-style="width: {{pct(tm.net, maxTeamNet)}}%"/></div>
                 </button>
               </t>
             </div>
@@ -313,11 +314,11 @@
                         <tr t-att-data-slip="row.slip_id"
                             t-attf-class="{{state.sel[row.slip_id] ? 'sel' : ''}} {{state.panel === row.slip_id ? 'open' : ''}} {{row.flag.kind === 'muted' ? 'muted' : ''}}"
                             t-on-click="() => this.openPanel(row)">
-                          <td t-if="anyBulk" class="cb"><button type="button" t-att-aria-label="'Select ' + row.name" t-on-click="(ev) => this.toggleRow(row, ev)"><span t-attf-class="cbx {{state.sel[row.slip_id] ? 'on' : ''}}"><t t-if="state.sel[row.slip_id]"><span class="ic" t-out="icon('check', 12)"/></t></span></button></td>
+                          <td t-if="anyBulk" class="cb"><button type="button" t-att-aria-label="selectLabel(row.name)" t-on-click="(ev) => this.toggleRow(row, ev)"><span t-attf-class="cbx {{state.sel[row.slip_id] ? 'on' : ''}}"><t t-if="state.sel[row.slip_id]"><span class="ic" t-out="icon('check', 12)"/></t></span></button></td>
                           <td><div class="who"><span class="av" t-esc="row.initials"/><div><b t-esc="row.name"/><small><t t-esc="row.job"/><t t-if="row.job and row.team"> · </t><t t-esc="row.team"/></small></div></div></td>
                           <td class="r num" t-esc="money(row.gross)"/>
                           <td class="r num ded"><t t-if="row.deductions">−</t><t t-esc="money(row.deductions)"/></td>
-                          <td class="r num"><div class="netcell"><b t-esc="money(row.net)"/><i t-attf-style="width: {{netBar(row)}}px"/></div></td>
+                          <td class="r num"><div class="netcell"><b t-esc="money(row.net)"/><i t-if="!data.money.currency_warning" t-attf-style="width: {{netBar(row)}}px"/></div></td>
                           <td><span t-attf-class="flag {{row.flag.kind}}"><span class="ic" t-out="icon(flagIcon(row), 13)"/><t t-esc="row.flag.text"/></span></td>
                         </tr>
                       </t>
@@ -328,7 +329,7 @@
               </div>
               <div t-if="moreLeft" class="more-row"><button type="button" class="pb-btn sm outline" t-on-click="showMore"><t t-esc="showMoreLabel"/></button></div>
               <div t-if="data.people.capped" class="tfoot warn">The first 2,000 people are listed here. The counts and the team totals cover everyone on the run.</div>
-              <div class="tfoot"><span t-esc="shownLabel"/><span class="num">Take-home shown: <b t-esc="money(shownNet)"/></span></div>
+              <div class="tfoot"><span t-esc="shownLabel"/><span t-if="!data.money.currency_warning" class="num">Take-home shown: <b t-esc="money(shownNet)"/></span></div>
             </div>
           </div>
         </section>
@@ -340,14 +341,15 @@
           <t t-if="panelRow">
             <t t-set="pr" t-value="panelRow"/>
             <div class="pb-prs-scrim" t-on-click="closePanel"/>
-            <aside class="pb-prs-panel" role="dialog" t-att-aria-label="'Payslip for ' + pr.name">
+            <aside class="pb-prs-panel" role="dialog" t-att-aria-label="payslipLabel(pr.name)">
               <div class="panel-h">
                 <span class="av" t-esc="pr.initials"/>
                 <div class="grow"><h3 t-esc="pr.name"/><small><t t-esc="pr.job"/><t t-if="pr.job and pr.team"> · </t><t t-esc="pr.team"/></small>
                   <div class="mt8"><span t-attf-class="flag {{pr.flag.kind}}"><span class="ic" t-out="icon(flagIcon(pr), 13)"/><t t-esc="pr.flag.text"/></span></div></div>
                 <button type="button" class="x" aria-label="Close" t-on-click="closePanel"><span class="ic" t-out="icon('x', 18)"/></button>
               </div>
-              <div class="panel-b">
+              <div t-if="data.money.currency_warning" class="panel-b" t-esc="data.money.currency_warning"/>
+              <div t-else="" class="panel-b">
                 <div class="netbox"><span>Take-home</span><b class="num" t-esc="money(pr.net)"/></div>
                 <t t-if="panelLoading">
                   <div class="lines"><span class="sk sk-line w3"/><span class="sk sk-line"/><span class="sk sk-line w2"/><span class="sk sk-line"/></div>

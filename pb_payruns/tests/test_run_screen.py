@@ -221,6 +221,78 @@ class TestRunScreen(TransactionCase):
         return run
 
     # ================================================================= T1
+    def test_officer_board_without_formula_rights(self):
+        run = self._run('Officer board example', config=self.viet)
+        other = self.env['res.company'].create({'name': 'Other payroll company'})
+        foreign = self.env['hr.formula.config'].create({
+            'name': 'Other scheme', 'code': 'PRSOTHERCO', 'country_code': 'VN',
+            'company_id': other.id})
+        self._run('Officer board example outside the company', config=foreign)
+        board = self.board.with_user(self.preparer)
+        config = board.env['hr.formula.config']
+        self.assertFalse(config.has_access('read'))
+        self.assertFalse(config.has_access('write'))
+        board.pbf_layout()
+        board.get_board_head()
+        query = 'Officer board example'
+        counts = board.pbf_counts(search=query, keys=['stage', 'scheme'])
+        self.assertEqual(counts['matched'], 1)
+        self.assertFalse(counts['sections']['scheme'].get('error'))
+        for populated in (False, True):
+            if populated:
+                self._slip(run, self.emp_a, formula_config_id=self.viet.id)
+            page = board.get_board_page(search=query)
+            rows = page['lanes']['draft']['rows']
+            self.assertEqual([row['id'] for row in rows], [run.id])
+            self.assertEqual(rows[0]['currency_name'], 'VND')
+        self.assertFalse(config.has_access('write'))
+
+    def test_board_contributions_need_a_line_and_one_currency(self):
+        run = self._run(config=self.viet)
+        slip = self._slip(run, self.emp_a, formula_config_id=self.viet.id)
+
+        def card():
+            return self.board._board_cards(run)['batches'][0]
+
+        self.assertIsNone(card()['employer_cost'])
+        self.assertFalse(self._screen(run)['money']['has_contributions'])
+        self._line(slip, 'ERZERO', 'COMP', 0, role='employer_cost')
+        self.assertEqual(card()['employer_cost'], 0)
+        self._line(slip, 'ER1', 'COMP', -250, role='employer_cost')
+        self._line(slip, 'ER2', 'COMP', 100, role='employer_cost', detail=True)
+        self.assertEqual(card()['employer_cost'], run.pb_total_employer_cost)
+        self.assertEqual(card()['employer_cost'], 250)
+        other = self.env['hr.formula.config'].create({
+            'name': 'Other currency', 'code': 'PRSFOREIGN', 'country_code': 'IN',
+            'company_id': self.company.id})
+        second = self._slip(run, self.emp_b, formula_config_id=other.id)
+        self._line(second, 'ER3', 'COMP', 300, role='employer_cost')
+        self.assertIsNone(card()['employer_cost'])
+        self.assertIsNone(card()['net'])
+        screen = self._screen(run)
+        self.assertTrue(screen['money']['currency_warning'])
+        self.assertIsNone(screen['money']['total_cost'])
+        second.state = 'cancel'
+        self.assertEqual(card()['employer_cost'], 250)
+
+    def test_board_keeps_signed_backpay_contribution(self):
+        if 'pb_backpay_band_amount' not in self.env['hr.payslip.line']._fields:
+            self.skipTest('Install back pay for the signed adjustment check')
+        run = self._run(config=self.viet)
+        slip = self._slip(run, self.emp_a, formula_config_id=self.viet.id)
+        self._line(slip, 'ER', 'COMP', 250, role='employer_cost')
+        correction = self._line(slip, 'ERADJ', 'COMP', -40, role='employer_cost')
+        correction.write({'pb_backpay': True, 'pb_backpay_band_amount': -40})
+        run._compute_pb_totals()
+        self.assertEqual(run.pb_total_employer_cost, 210)
+        card = self.board._board_cards(run)['batches'][0]
+        self.assertEqual(card['employer_cost'], run.pb_total_employer_cost)
+        self.assertEqual(self._screen(run)['money']['employer_cost'], 210)
+
+    def test_custom_approval_titles_stay_as_entered(self):
+        title = 'Check the northern team'
+        self.assertEqual(self.board._step_title(title), title)
+
     def test_t1_a_good_draft_is_ready_to_send(self):
         run = self._ready_draft()
         screen = self._screen(run)
@@ -487,6 +559,20 @@ class TestRunScreen(TransactionCase):
         self.assertEqual(
             self.board._screen_money(1234.5, usd.pb_currency_id), '$1,234.50')
 
+    def test_short_money_uses_the_readers_decimal_mark(self):
+        for lang in ('vi_VN', 'id_ID', 'fr_FR', 'de_DE'):
+            if not self.env['res.lang']._lang_get(lang):
+                self.env['res.lang']._activate_lang(lang)
+            money = self.board.with_context(lang=lang)._screen_money
+            self.assertIn('₫50,2', money(50200000, self.viet.currency_id, short=True))
+            self.assertIn('₫1,62', money(1624000000, self.viet.currency_id, short=True))
+            data = self.env['res.lang']._get_data(code=lang)
+            groups = (data.thousands_sep or '').join(['50', '200', '000'])
+            self.assertEqual(money(50200000, self.viet.currency_id), '₫' + groups)
+            self.assertEqual(self.board.with_context(lang=lang)._money_words(-50200000, '₫'), '₫' + groups)
+            self.assertEqual(money(-1234.5, self.env.ref('base.USD')),
+                             '−$1' + (data.thousands_sep or '') + '234,50')
+
     def test_t9b_short_money_never_shows_trailing_zeros(self):
         vnd = self.viet.currency_id
         money = self.board._screen_money
@@ -614,6 +700,13 @@ class TestRunScreen(TransactionCase):
         self.assertFalse(route['ok'])
         self.assertIn('Split into review groups', route['detail'])
         self.assertEqual(screen['checks']['verdict'], 'bad')
+        if not self.env['res.lang']._lang_get('vi_VN'):
+            self.env['res.lang']._activate_lang('vi_VN')
+        vi = self.board.with_context(lang='vi_VN').get_run_screen(run.id)
+        split, = [item for item in vi['actions']['more'] if item['key'] == 'split']
+        for text in (split['hint'], split['confirm']['body']):
+            self.assertIn('chế độ lương', text.lower())
+            self.assertIn('đợt lương', text.lower())
 
     def test_t12c_a_rejected_run_reads_as_rejected(self):
         run = self._ready_draft()

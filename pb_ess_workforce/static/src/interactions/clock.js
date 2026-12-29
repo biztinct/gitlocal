@@ -56,8 +56,8 @@ export class PbEwClockLive extends Interaction {
                 this.time = new Intl.DateTimeFormat(locale, timeOptions);
             } catch {
                 // Some older phones lack newer zone aliases. Keep the timer usable.
-                this.day = new Intl.DateTimeFormat(undefined, { ...dateOptions, timeZone: undefined });
-                this.time = new Intl.DateTimeFormat(undefined, { ...timeOptions, timeZone: undefined });
+                this.day = new Intl.DateTimeFormat(locale, { ...dateOptions, timeZone: undefined });
+                this.time = new Intl.DateTimeFormat(locale, { ...timeOptions, timeZone: undefined });
             }
             this.dayStart = Number(this.phone.dataset.dayStart);
             this.openStart = this.sinceMs || serverNow - Number(this.phone.dataset.openSeconds) * 1000;

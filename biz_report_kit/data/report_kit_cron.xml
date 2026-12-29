@@ -1,0 +1,19 @@
+<odoo noupdate="1">
+    <!-- Scheduled actions repeat indefinitely in version 19. -->
+    <record id="cron_report_next" model="ir.cron">
+        <field name="name">Prepare the next report</field>
+        <field name="model_id" ref="model_biz_report_job"/>
+        <field name="state">code</field>
+        <field name="code">model._run_next()</field>
+        <field name="interval_number">1</field>
+        <field name="interval_type">minutes</field>
+    </record>
+    <record id="cron_report_clean" model="ir.cron">
+        <field name="name">Remove old report downloads</field>
+        <field name="model_id" ref="model_biz_report_job"/>
+        <field name="state">code</field>
+        <field name="code">model._cron_clean()</field>
+        <field name="interval_number">1</field>
+        <field name="interval_type">days</field>
+    </record>
+</odoo>

@@ -3556,8 +3556,8 @@ const STATIONS = {
           mistakes: [
             B("Ignoring the near-the-limit mark on overtime. Vietnam caps monthly and yearly overtime; the mark is the warning.",
               "Bỏ qua dấu gần giới hạn trên tăng ca. Việt Nam giới hạn tăng ca theo tháng và theo năm; dấu đó là lời cảnh báo."),
-            B("Filing leave for someone without telling them. Apply for is meant for when they cannot, and it is recorded.",
-              "Đăng ký nghỉ thay một người mà không báo họ. Đăng ký thay dành cho lúc họ không tự làm được, và việc đó được ghi lại."),
+            B("Filing leave for someone without telling them. Use Apply for leave only when they cannot send the request themselves. The system records who sent it.",
+              "Nộp đơn nghỉ thay người khác mà không báo cho họ. Chỉ chọn Đăng ký nghỉ thay khi họ không thể tự gửi đơn. Hệ thống ghi lại người gửi."),
           ],
         },
       },
@@ -7274,13 +7274,13 @@ const LESSONS = {
       },
       {
         screen: "wftime", anchor: "wf-timeoff",
-        /* source: pb_timeoff/static/src/xml/pb_timeoff.xml (Apply for, the request panel, File leave) */
-        kicker: B("Apply for",
-                  "Đăng ký thay"),
+        /* source: pb_timeoff/static/src/xml/pb_timeoff.xml (Apply for leave, the request panel, File leave) */
+        kicker: B("Apply for leave",
+                  "Đăng ký nghỉ thay"),
         title: B("File leave for the right person",
                   "Nộp đơn nghỉ đúng nhân viên"),
-        look: B("On Time Off, find Apply for. Use it when you need to file leave on behalf of an employee.",
-                  "Trên trang Nghỉ phép, bạn tìm Đăng ký thay khi cần nộp đơn nghỉ cho một nhân viên."),
+        look: B("On Time Off, choose Apply for leave to send a request for an employee.",
+                  "Trên trang Nghỉ phép, chọn Đăng ký nghỉ thay để gửi đơn cho một nhân viên."),
         means: B("Choose the employee first. Then choose the type of leave and the dates. The panel beside the form counts the days and shows what is left after.",
                   "Bạn chọn nhân viên trước, sau đó chọn loại nghỉ và khoảng ngày. Khung bên cạnh đếm số ngày và cho biết số ngày còn lại sau đó."),
         affects: B("File leave creates the employee’s request with the details you entered. Check the result before filing another request for the same dates.",
@@ -11217,8 +11217,8 @@ const SCREEN_CTX = {
     open: "pb_timeoff.action_pb_timeoff",
     blurb: B("See who is away, read requests in the Approval queue and check how much leave each employee has left.",
              "Bạn xem ai đang nghỉ, đọc các đơn trong Hàng chờ phê duyệt và kiểm tra số ngày phép còn lại của từng nhân viên."),
-    next: B("Choose Apply for to file a request for someone else. If the employee has already sent one, find the existing request and check its dates and status.",
-            "Bạn chọn Đăng ký thay để gửi đơn cho người khác. Nếu nhân viên đã gửi đơn, hãy tìm đơn hiện có để kiểm tra ngày nghỉ và trạng thái."),
+    next: B("Choose Apply for leave to send a request for someone else. If the employee has already sent one, find the existing request and check its dates and status.",
+            "Bạn chọn Đăng ký nghỉ thay để gửi đơn cho người khác. Nếu nhân viên đã gửi đơn, hãy tìm đơn hiện có để kiểm tra ngày nghỉ và trạng thái."),
     chips: ["approveot", "leavewho", "whatnext"],
   },
   wfovertime: {
@@ -17171,7 +17171,7 @@ const SCENARIOS = [
       },
       {
         key: "leave", anchor: "wf-leave-queue", nav: "wftimeoff", screen: "wftimeoff", act: "observe",
-        /* source: pb_timeoff/static/src/xml/pb_timeoff.xml:58 (Approval queue) + pb_timeoff.xml:34 (Apply for) */
+        /* source: pb_timeoff/static/src/xml/pb_timeoff.xml:58 (Approval queue) + pb_timeoff.xml:34 (Apply for leave) */
         say: {
           kicker: B("Workforce › Time Off", "Lực lượng lao động › Nghỉ phép"),
           title: B("The approval queue", "Hàng chờ phê duyệt"),
@@ -17181,8 +17181,8 @@ const SCENARIOS = [
                    "Đơn nghỉ chờ quyết định, theo thứ tự ngày, mỗi đơn kèm loại nghỉ phép và số ngày."),
           affects: B("Once approved, the days count as leave when the pay run reads that month.",
                      "Khi được duyệt, các ngày đó được tính là nghỉ phép khi đợt lương đọc tháng đó."),
-          tip: B("Apply for, at the top, files leave for someone who cannot.",
-                 "Đăng ký thay, ở phía trên, nộp đơn nghỉ cho người không tự làm được."),
+          tip: B("Choose Apply for leave at the top to send a request for someone else.",
+                 "Chọn Đăng ký nghỉ thay ở đầu trang để gửi đơn nghỉ cho người khác."),
         },
       },
       {

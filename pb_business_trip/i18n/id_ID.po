@@ -203,3 +203,27 @@ msgstr "Kategori biaya perjalanan dinas"
 #: model_terms:ir.ui.view,arch_db:pb_business_trip.view_pb_trip_expense_category_list
 msgid "Expense Categories"
 msgstr "Kategori biaya perjalanan dinas"
+
+#. module: pb_business_trip
+#. odoo-python
+#: code:addons/pb_business_trip/models/pb_business_trip.py:0
+msgid "Domestic"
+msgstr "Domestik"
+
+#. module: pb_business_trip
+#. odoo-python
+#: code:addons/pb_business_trip/models/pb_business_trip.py:0
+msgid "International"
+msgstr "Internasional"
+
+#. module: pb_business_trip
+#. odoo-python
+#: code:addons/pb_business_trip/models/pb_business_trip_approval.py:0
+msgid "Trip · %(who)s · %(where)s"
+msgstr "Perjalanan dinas · %(who)s · %(where)s"
+
+#. module: pb_business_trip
+#. odoo-python
+#: code:addons/pb_business_trip/models/pb_business_trip_approval.py:0
+msgid "not said"
+msgstr "belum diisi"

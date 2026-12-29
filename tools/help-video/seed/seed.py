@@ -1,0 +1,1343 @@
+"""Build the local help-video baseline in one shell transaction.
+
+Source references abbreviate addon/models/file.py as addon/file.py.
+The common id field is in odoo/orm/fields_misc.py:89-114.
+"""
+
+import base64
+import io
+import json
+import os
+from pathlib import Path
+from datetime import datetime, time, timedelta
+from types import SimpleNamespace
+from unittest.mock import patch
+from urllib.parse import urlsplit
+
+import pytz
+from PIL import Image, ImageDraw, ImageFont
+from odoo import models
+from odoo.fields import Command
+from odoo.exceptions import AccessDenied
+from odoo.tools import html2plaintext
+
+
+# An office snapshot has a different leave approver and a complete week.
+# Always build it separately, from the day's phone baseline.
+OFFICE = os.environ.get('HV_OFFICE') == '1'
+SCREEN = os.environ.get('HV_SCREEN', 'en')
+LANGUAGE = {'en': 'en_US', 'vi': 'vi_VN', 'id': 'id_ID'}[SCREEN]
+ROOT = next(p for p in (Path.cwd(), *Path.cwd().parents)
+            if (p / 'tools/help-video/seed/samples.json').is_file())
+SAMPLES = json.loads((ROOT / 'tools/help-video/seed/samples.json').read_text(encoding='utf-8'))
+SAMPLE = SAMPLES[SCREEN]
+TZ = 'Asia/Ho_Chi_Minh'
+ZONE = pytz.timezone(TZ)
+COMPANY = 'DEMO Sunrise Trading'
+DAY = timedelta(days=1)
+WEEK = 7 * DAY
+PEOPLE = {
+    'minh': ('Minh Tran', 'Sales manager'),
+    'lan': ('Lan Nguyen', 'Sales representative'),
+    'mai': ('Mai Le', 'Sales representative'),
+    'hoa': ('Hoa Pham', 'HR officer'),
+}
+EARNINGS = (
+    ('BASIC', 'Basic salary', 'BASIC', 18_000_000),
+    ('LUNCH', 'Lunch allowance', 'ALW', 730_000),
+    ('PHONE', 'Phone allowance', 'ALW', 300_000),
+)
+GROSS = sum(line[3] for line in EARNINGS)
+LINES = (
+    *EARNINGS,
+    ('GROSS', 'Gross', 'GROSS', GROSS),
+    ('SIEMP', 'Social insurance', 'DED', -1_440_000),
+    ('HIEMP', 'Health insurance', 'DED', -270_000),
+    ('UIEMP', 'Unemployment insurance', 'DED', -180_000),
+    ('PIT', 'Personal income tax', 'DED', -421_500),
+    ('NET', 'Net', 'NET', 16_718_500),
+)
+CATEGORIES = {'BASIC': 'Basic salary', 'ALW': 'Allowances', 'GROSS': 'Gross',
+              'DED': 'Deductions', 'NET': 'Net'}
+# hr.payslip.line inherits the translated name of hr.salary.rule. The tax
+# sheet uses this very same name as its column heading.
+PAY_NAMES = {
+    'BASIC': ('Lương cơ bản', 'Gaji pokok'),
+    'LUNCH': ('Phụ cấp ăn trưa', 'Tunjangan makan siang'),
+    'PHONE': ('Phụ cấp điện thoại', 'Tunjangan telepon'),
+    'GROSS': ('Tổng thu nhập', 'Gaji bruto'),
+    'SIEMP': ('Bảo hiểm xã hội', 'Jaminan sosial'),
+    'HIEMP': ('Bảo hiểm y tế', 'Jaminan kesehatan'),
+    'UIEMP': ('Bảo hiểm thất nghiệp', 'Jaminan kehilangan pekerjaan'),
+    'PIT': ('Thuế thu nhập cá nhân', 'Pajak penghasilan pribadi'),
+    'NET': ('Thực nhận', 'Gaji bersih'),
+    'ALW': ('Phụ cấp', 'Tunjangan'),
+    'DED': ('Các khoản khấu trừ', 'Potongan'),
+}
+WAITING_NOTE = 'HV waiting sick leave'
+HOLIDAY = SAMPLE['holiday']
+BASE_DEMO_COMPANIES = ('DEMO Farms', 'DEMO P6 One Calendar')
+HANDBOOK_RULE = SAMPLE['rule']
+HR_ANSWER = SAMPLE['answer']
+LEAVE_NAMES = {
+    'annual': {'en_US': 'Annual leave', 'vi_VN': 'Nghỉ phép năm', 'id_ID': 'Cuti tahunan'},
+    'sick': {'en_US': 'Sick leave', 'vi_VN': 'Nghỉ ốm', 'id_ID': 'Cuti sakit'},
+}
+# Stock shared choices from hr_holidays/data/hr_leave_type_data.xml:4-92.
+STOCK_TYPES = (
+    'leave_type_compensatory_days', 'holiday_status_eto', 'leave_type_paid_time_off',
+    'leave_type_sick_time_off', 'leave_type_unpaid', 'holiday_status_extra_hours',
+)
+
+
+def expect(label, expected, found):
+    if found != expected:
+        raise ValueError(f'{label}: expected {expected!r}, found {found!r}')
+
+
+def find(model, **key):
+    records = model.search([(field, '=', value) for field, value in key.items()], limit=2)
+    if len(records) > 1:
+        raise ValueError(f'{model._name}: expected one match for {key}, found duplicates')
+    return records
+
+
+def ensure(model, key, **values):
+    return find(model, **key) or model.create({**key, **values})
+
+
+def translate_name(record, vi, indonesian):
+    if record._fields['name'].translate:
+        changed = {lang: value for lang, value in [('vi_VN', vi), ('id_ID', indonesian)]
+                   if record.with_context(lang=lang).name != value}
+        if changed:
+            record.update_field_translations('name', changed)
+
+
+def portal_session(db, employee):
+    return db(user=employee.user_id, su=False, context={
+        'allowed_company_ids': [db.company.id], 'tz': TZ, 'lang': 'en_US',
+        'mail_notify_force_send': False,
+    })
+
+
+def monday(day):
+    return day - DAY * day.weekday()
+
+
+def utc(day, hour):
+    local = ZONE.localize(datetime.combine(day, time(hour)))
+    return local.astimezone(pytz.UTC).replace(tzinfo=None)
+
+
+def periods(today):
+    end = today.replace(day=1) - DAY
+    for _ in range(3):
+        yield end.replace(day=1), end
+        end = end.replace(day=1) - DAY
+
+
+def roster(today):
+    first = monday(today) - WEEK
+    shifts = [first + week * WEEK + d * DAY for week in range(3) for d in range(5)]
+    past = [d for d in shifts if d < today]
+    # Home counts only this week, including today. Tue-Fri give Lan today
+    # off the roster so an empty clock doesn't add a second gap. On Monday
+    # keep today's shift for Home and last Friday for the previous-week fix.
+    if 1 <= today.weekday() <= 4:
+        shifts.remove(today)
+    return shifts, past[:-1], past[-1]
+
+
+# base/res_company.py:32,48,67,78,243-253,330-336 and resource/res_company.py:12,36-45.
+# base/res_country.py:33, base/res_currency.py:21-41.
+# base/data/res_country_data.xml:1564 and res_currency_data.xml:258.
+# resource/resource_calendar.py:43,62-72,102-110 and resource_calendar_attendance.py:10-39.
+def practice_company(db):
+    companies = db['res.company']
+    vn, vnd = db.ref('base.vn'), db.ref('base.VND')
+    company = find(companies, name=COMPANY)
+    if not company:
+        # Avoid immediate localisation installation, which can commit mid-import.
+        company = companies.with_context(import_file=True).create({
+            'name': COMPANY, 'country_id': vn.id, 'currency_id': vnd.id,
+        }).with_env(db)
+    expect('company country and currency', (vn.id, vnd.id),
+           (company.country_id.id, company.currency_id.id))
+    if not company.pbme_alerts_on:
+        company.pbme_alerts_on = True
+    if getattr(company, 'attendance_device_tracking', False):
+        company.attendance_device_tracking = False
+    if not db['pb.ess.workforce'].portal_clock_enabled(company):
+        db['ir.config_parameter'].set_param('pb_ess_workforce.portal_clock.%s' % company.id, '1')
+    calendar = company.resource_calendar_id
+    expect('calendar owner', company.id, calendar.company_id.id)
+    hours = [(str(d), period, start, end) for d in range(5) for period, start, end in
+             [('morning', 8, 12), ('lunch', 12, 13), ('afternoon', 13, 17)]]
+    actual = [(a.dayofweek, a.day_period, a.hour_from, a.hour_to) for a in calendar.attendance_ids]
+    if calendar.tz != TZ:
+        calendar.tz = TZ
+    if sorted(actual) != sorted(hours):
+        calendar.attendance_ids = [Command.clear()] + [
+            Command.create(dict(name=part.title(), dayofweek=d, day_period=part,
+                                hour_from=start, hour_to=end))
+            for d, part, start, end in hours]
+    expect('daily hours', 8, calendar.hours_per_day)
+    return company
+
+
+# base/res_lang.py:50,73,76,161-169 and website/website.py:100,125-129.
+def enable_languages(db):
+    languages = db['res.lang']
+    for code in ('vi_VN', 'id_ID'):
+        lang = languages._activate_lang(code)
+        expect(f'active language {code}', True, bool(lang and lang.active))
+        languages |= lang
+    for site in db['website'].with_context(active_test=False).search([]):
+        default = site.default_lang_id
+        missing = languages - site.language_ids
+        if missing:
+            site.write({'language_ids': [Command.link(lang.id) for lang in missing]})
+        expect('website default language', default.id, site.default_lang_id.id)
+        expect('missing website languages', [], (languages - site.language_ids).ids)
+
+
+def recording_logo():
+    """Draw at three times phone size using Pillow's embedded font."""
+    image = Image.new('RGBA', (432, 108))
+    draw = ImageDraw.Draw(image)
+    draw.rounded_rectangle((6, 12, 90, 96), radius=22, fill='#2353C9')
+    draw.line([(25, 53), (42, 70), (72, 37)], fill='white', width=10, joint='curve')
+    draw.text((105, 53), 'Payobook', font=ImageFont.load_default(size=66),
+              fill='#182948', anchor='lm', stroke_width=1)
+    buffer = io.BytesIO()
+    image.save(buffer, format='PNG')
+    return base64.b64encode(buffer.getvalue())
+
+
+def brand_recording_site(db):
+    # Match the recorder's HTTP host, including the normal first-site fallback
+    # (website/website.py:1364-1469). A custom website logo wins over the
+    # company fallback (pb_me_portal_website/website.py:39-56).
+    host = urlsplit(os.environ.get('HV_BASE') or 'http://127.0.0.1:8169').netloc
+    websites = db['website'].with_context(bin_size=False, image_no_postprocess=True)
+    site = websites.browse(websites._get_current_website_id(host))
+    expect('recording website count', 1, len(site))
+    logo = recording_logo()
+    if site.name != 'Payobook' or site.logo != logo:
+        site.write({'name': 'Payobook', 'logo': logo})
+    # Read the stored bytes again, including when an old attachment had
+    # metadata but its file was absent from the local copy.
+    db.invalidate_all()
+    expect('recording website title', 'Payobook', site.name)
+    expect('stored website PNG', True, site.logo == logo)
+    expect('employee header logo', site.image_url(site, 'logo'), site._pbme_logo_url())
+    # The install guide takes its name from the host website's company, which may be
+    # another demo company. Do not rename or reassign that company: set only its
+    # app-name field, so the guide says "Put Payobook on your home screen".
+    if site.company_id.pbme_app_name != 'Payobook':
+        site.company_id.write({'pbme_app_name': 'Payobook'})
+    return site._pbme_app_name()
+
+
+# base/res_users.py:163-165,216-234,245-258,312-374, res_partner.py:185,219-223,
+# res_groups.py:10 and pb_me_portal/ess_landing.py:64-93.
+# base/security/base_groups.xml:42,78, hr/security/hr_security.xml:10,
+# hr_holidays/security/hr_holidays_security.xml:14, auth_signup/res_users.py:270-279.
+def login_for(db, key, name):
+    login = key + '@sunrise.example'
+    groups = (['base.group_user', 'hr.group_hr_user', 'hr_holidays.group_hr_holidays_user']
+              if key == 'hoa' else ['base.group_portal'])
+    if OFFICE and key == 'hoa':
+        # Runs filters by pb_formula_config_id.company_id even when our
+        # draft has slips. Payroll Officer needs the separate read-only
+        # "Pay formulas — can look" role for that search.
+        groups += ['hr_contract.group_hr_contract_manager',
+                   'pb_hr_payroll_base.group_payroll_base_officer',
+                   'pb_hr_payroll_formula.group_formula_user',
+                   'hr_attendance.group_hr_attendance_manager']
+    ids = [db.ref(xmlid).id for xmlid in groups]
+    users = db['res.users']
+    user = find(users.with_context(active_test=False), login=login).with_env(db)
+    if not user:
+        values = dict(login=login, name=name, email=login, lang='en_US', tz=TZ,
+                      company_id=db.company.id, company_ids=[Command.set(db.company.ids)],
+                      group_ids=[Command.set(ids)])
+        user = users.with_context(no_reset_password=True).create(dict(values, password=os.environ['HV_PASSWORD']))
+    else:
+        if OFFICE and key == 'hoa':
+            if user.company_ids.ids != db.company.ids or user.company_id != db.company:
+                user.write({'company_id': db.company.id, 'company_ids': [Command.set(db.company.ids)]})
+            if sorted(user.group_ids.ids) != sorted(ids):
+                user.write({'group_ids': [Command.set(ids)]})
+        expect(f'{key} companies', db.company.ids, user.company_ids.ids)
+        expect(f'{key} identity', (name, True), (user.name, user.active))
+        # Verify through the normal user API so reruns do not rotate a matching secret.
+        credentials = dict(type='password', login=login, password=os.environ['HV_PASSWORD'])
+        try:
+            user.with_user(user)._check_credentials(credentials, {'interactive': True})
+        except AccessDenied:
+            user.write({'password': os.environ['HV_PASSWORD']})
+    # The website language and the account language must agree, including
+    # for related records read by a signed-in user's own session.
+    language = LANGUAGE if key in ('lan', 'hoa') else 'en_US'
+    if (user.lang, user.tz) != (language, TZ):
+        user.write({'lang': language, 'tz': TZ})
+    expect(f'{key} login settings', (login, language, TZ, db.company.id, db.company.ids),
+           (user.email, user.lang, user.tz, user.company_id.id, user.company_ids.ids))
+    expect(f'{key} groups', sorted(ids), sorted(user.group_ids.ids))
+    expect(f'{key} share account', key != 'hoa', user.share)
+    return user.with_env(db)
+
+
+# hr/hr_department.py:12,19-22, hr/hr_employee.py:39-45,84-96,119-124,195,207,
+# hr/hr_version.py:35,64,127-133,150, hr_holidays/hr_employee.py:19,195-208.
+# pb_hr_payroll_base/hr_payroll_structure_base.py:261-286 (work country).
+def employees(db, today):
+    company = db.company
+    team = ensure(db['hr.department'], dict(company_id=company.id, name='Sales'))
+    translate_name(team, 'Kinh doanh', 'Penjualan')
+    people = {}
+    for key, (name, title) in PEOPLE.items():
+        user = login_for(db, key, name) if key != 'mai' else db['res.users']
+        manager = people['minh'] if key in ('lan', 'mai') else db['hr.employee']
+        values = dict(user_id=user.id, work_email=user.login or False, job_title=title,
+                      department_id=team.id, parent_id=manager.id, tz=TZ,
+                      resource_calendar_id=company.resource_calendar_id.id,
+                      date_version=today.replace(month=1, day=1, year=today.year - 1),
+                      # Avoid adding an officer group to the portal supervisor.
+                      # The leave adapter also resolves parent_id.user_id.
+                      leave_manager_id=False)
+        if 'payroll_country' in db['hr.employee']._fields:
+            values['payroll_country'] = 'VN'
+        emp = ensure(db['hr.employee'], dict(company_id=company.id, name=name), **values)
+        expect(f'{key} employee', (user.id, manager.id, team.id, title, TZ,
+                                   company.resource_calendar_id.id, user.login or False),
+               (emp.user_id.id, emp.parent_id.id, emp.department_id.id, emp.job_title, emp.tz,
+                emp.resource_calendar_id.id, emp.work_email))
+        if 'payroll_country' in emp._fields:
+            expect(f'{key} work country', 'VN', emp.payroll_country)
+        people[key] = emp
+    for key in ('lan', 'minh'):
+        expect(f'{key} portal only', db.ref('base.group_portal').ids, people[key].user_id.group_ids.ids)
+    lan_user = people['lan'].user_id
+    expect('Lan employee-only access', True, lan_user.with_user(lan_user)._pb_employee_only())
+    return people
+
+
+def restrict_leave_choices(db, people, types):
+    """Keep the recording employees' grants and request choices separate."""
+    workforce = db['pb.ess.workforce']
+    expected = sorted(kind.id for kind in types.values())
+    # Grant balances are employee-specific, independent of the request picker.
+    # Refuse through the normal action so used grants cannot be silently lost.
+    other = db['hr.leave.allocation'].search([
+        ('employee_id', 'in', [emp.id for emp in people.values()]),
+        ('holiday_status_id', 'not in', expected),
+    ])
+    live = other.filtered(lambda a: a.state != 'refuse')
+    if live:
+        live.action_refuse()
+    if other:
+        other.unlink()
+
+    # The picker includes shared types even with no grant. Its company and
+    # country tests are inclusive, with no per-company exclusion for a shared
+    # type (ess_workforce.py:700-713, pb_timeoff.py:106-121). Restrict just
+    # the six stock choices that are actually offered to this practice team.
+    offered = db['hr.leave.type']
+    for emp in people.values():
+        offered |= workforce._my_appliable_types(emp)
+    timeoff = db['pb.timeoff']
+    practice_countries = {timeoff._emp_country(emp) for emp in people.values()}
+    for key in STOCK_TYPES:
+        kind = db.ref('hr_holidays.' + key, raise_if_not_found=False)
+        if not kind or kind not in offered or kind.company_id:
+            continue
+        # Preserve the company already using the type. Never move allocations
+        # or leave history between companies to hide a picker option.
+        staff = db['hr.employee'].with_context(active_test=False)
+        for model in ('hr.leave.allocation', 'hr.leave'):
+            records = db[model].with_context(active_test=False).search([
+                ('holiday_status_id', '=', kind.id)])
+            staff |= records.employee_id
+        owners = staff.company_id
+        if len(owners) <= 1 and db.company not in owners:
+            owner = owners or db.ref('base.main_company')
+            expect('original demo company differs from practice company', True, owner != db.company)
+            kind.write({'company_id': owner.id})
+            continue
+        # Preserve self-service across companies when one employment country
+        # covers everyone with history (pb_timeoff/rize_policy.py:1068).
+        countries = {timeoff._emp_country(emp) for emp in staff}
+        if len(countries) == 1 and '' not in countries and countries.isdisjoint(practice_countries):
+            country = find(db['res.country'], code=next(iter(countries)))
+            if country:
+                kind.write({'pb_policy_country_id': country.id})
+                continue
+        # Neither filter can preserve all historical users. Leave ownership
+        # intact and retain HR access (pb_leave_setup/ess_workforce.py:27).
+        if 'pb_ls_hr_only' not in kind._fields:
+            raise ValueError(f'Cannot safely restrict shared leave type {kind.name}')
+        kind.write({'pb_ls_hr_only': True})
+    for key, emp in people.items():
+        expect(f'{key} leave choices', expected, sorted(workforce._my_appliable_types(emp).ids))
+
+
+def seed_routes(db):
+    # seed_helper.point_process can repair the global catalogue. Require the
+    # right installed adapters up front so only Sunrise routes are added.
+    for key, model in [('leave', 'hr.leave'), ('overtime', 'hr.overtime.request')]:
+        process = db['biz.approval.process']._by_key(key)
+        expect(key + ' approval adapter', model, process.model_name if process else None)
+        db[model]._approval_seed_default(db.company)
+        bound = db['biz.approval.binding'].search_count([
+            ('company_id', '=', db.company.id), ('process_id', '=', process.id), ('active', '=', True)])
+        expect('active ' + key + ' approval binding for ' + COMPANY, True, bool(bound))
+
+
+def retire_test_holidays(db):
+    # pb_holidays.py:97-107,298-332,676-703: my_year replaces only the
+    # reader's own column. Every other company's public rows still show,
+    # including company-wide holidays with no calendar. Changing Lan's
+    # company access or Vietnam calendar cannot filter those columns.
+    rows = db['resource.calendar.leaves'].search([
+        ('company_id.name', 'in', BASE_DEMO_COMPANIES),
+        ('company_id', '!=', db.company.id),
+        ('resource_id', '=', False), ('holiday_id', '=', False),
+        ('time_type', '=', 'leave'), ('name', '=like', 'DEMO %'),
+    ])
+    if rows:
+        # Keep these fixtures and their dates. Use the base ORM for this
+        # one flag: hr_holidays/models/resource.py:56-94,150-154 otherwise
+        # reopens and can even refuse unrelated employees' leave requests
+        # in the other demo companies. Their historical requests stay intact.
+        models.Model.write(rows, {'time_type': 'other'})
+
+
+def seed_holiday(db, day):
+    retire_test_holidays(db)
+    holidays = db['pb.holidays']
+    calendar = db.company.resource_calendar_id
+    row = db['resource.calendar.leaves'].search([
+        ('company_id', '=', db.company.id), ('calendar_id', '=', calendar.id),
+        ('resource_id', '=', False), ('time_type', '=', 'leave'),
+        ('name', 'in', [s['holiday'] for s in SAMPLES.values()])])
+    if len(row) > 1:
+        raise ValueError('More than one practice holiday')
+    if not row:
+        row = holidays._create_one_row(db.company, calendar, HOLIDAY, day, day)
+    elif holidays._row_days(row) != (day, day):
+        start, end = holidays._bounds(day, day, ZONE)
+        row.write({'date_from': start, 'date_to': end})
+    expect('holiday dates', (day, day), holidays._row_days(row))
+    if row._fields['name'].translate:
+        translate_name(row, SAMPLES['vi']['holiday'], SAMPLES['id']['holiday'])
+    elif row.name != HOLIDAY:
+        row.name = HOLIDAY
+    expect('holiday title', HOLIDAY, row.with_context(lang=LANGUAGE).name)
+
+
+def current_sick_request(db, people, sick, day, note=WAITING_NOTE):
+    lan = people['lan']
+    session = portal_session(db, lan)
+    # apply_leave puts the note in the employee's private description.
+    leave = find(session['hr.leave'].sudo(), employee_id=lan.id, holiday_status_id=sick.id,
+                 name=note)
+    if leave and leave.request_date_from != day:
+        # The approval freezes both dates. Close the old approval before
+        # retiring its sample, even if the old date is now in the past.
+        expect('old waiting request', 'confirm', leave.state)
+        request = leave._leave_open_request()
+        expect('old approval count', 1, len(request))
+        session['biz.approval.engine'].sudo().cancel(request, 'New practice week')
+        leave.invalidate_recordset()
+        expect('old request withdrawn', 'cancel', leave.state)
+        leave.with_user(people['hoa'].user_id).sudo().unlink()
+        return None
+    return leave
+
+
+# hr_holidays/hr_leave_type.py:34,44-49,73-117, hr_leave_allocation.py:20,58-82,119,899,
+# hr_leave.py:69,127-164,176,212-213,923-964,1188-1212,1276-1301.
+# pb_timeoff/rize_policy.py:22-23,1066-1070 and hr_leave_approval.py:44,136-147,
+# 346-351,656-672,836-859,896-924. biz_approval_workflow/process.py:57,241,
+# binding.py:20-46.
+def seed_leave(db, people, today):
+    company = db.company
+    types = {}
+    for key, names in LEAVE_NAMES.items():
+        unit = 'half_day' if key == 'sick' else 'day'
+        kind = ensure(
+            db['hr.leave.type'], dict(company_id=company.id, pb_policy_code='HV-' + key),
+            name=names['en_US'], pb_policy_category='annual' if key == 'annual' else 'wellness',
+            requires_allocation=True, request_unit=unit, leave_validation_type='manager',
+            allocation_validation_type='hr', create_calendar_meeting=False)
+        if kind.request_unit != unit or kind.support_document:
+            kind.write({'request_unit': unit, 'support_document': False})
+        # Same translated field API as pb_leave_setup/leave_setup.py:787-796.
+        changed = {lang: name for lang, name in names.items()
+                   if kind.with_context(lang=lang).name != name}
+        if changed:
+            kind.update_field_translations('name', changed)
+        types[key] = kind
+    restrict_leave_choices(db, people, types)
+    seed_routes(db)
+    thursday = monday(today) + 2 * WEEK + 3 * DAY
+    note = WAITING_NOTE
+    if OFFICE:
+        # Retire only the phone example through its normal withdrawal path.
+        current_sick_request(db, people, types['sick'], None)
+        sick = types['sick']
+        if sick.leave_validation_type != 'hr':
+            sick.leave_validation_type = 'hr'
+        first_next = (today.replace(day=28) + 4 * DAY).replace(day=1)
+        thursday = first_next + (3 - first_next.weekday()) % 7 * DAY + 2 * WEEK
+        note = SAMPLE['medical']
+        if note != SAMPLES['en']['medical']:
+            current_sick_request(db, people, sick, None, SAMPLES['en']['medical'])
+    waiting = current_sick_request(db, people, types['sick'], thursday, note)
+
+    # Keep a single grant per person and type. ESS sums even expired grants.
+    # Open-ended grants cover the next year's request without expiry warnings.
+    first = today.replace(month=1, day=1)
+    taken = monday(today) - 8 * WEEK
+    upcoming = monday(today) + 3 * WEEK
+    seed_holiday(db, upcoming + 2 * DAY)
+    allocations = db['hr.leave.allocation'].with_user(people['hoa'].user_id).sudo()
+    grants = []
+    for key, kind, count in [('lan', 'annual', 12), ('lan', 'sick', 30),
+                             ('mai', 'annual', 12), ('minh', 'annual', 12)]:
+        start = min(first, taken) if (key, kind) == ('lan', 'annual') else first
+        grant = ensure(allocations, dict(employee_id=people[key].id, holiday_status_id=types[kind].id,
+                                         notes='HV annual grant' if kind == 'annual' else 'HV sick grant'),
+                       number_of_days=count, allocation_type='regular', date_from=start, date_to=False)
+        # On a jump to a different year the old leave must remain covered until
+        # it has returned to approval and moved to its new dates.
+        if grant.date_from > start or grant.date_to:
+            grant.write({'date_from': min(grant.date_from, start), 'date_to': False})
+        grants.append((grant, start))
+        if grant.state != 'validate':
+            grant.action_approve()
+        expect(f'{key} {kind} allocation', ('validate', count), (grant.state, grant.number_of_days))
+
+    # Import previously decided examples without opening new approval requests
+    # or applying employee backdating rules. Approval still builds resource leave.
+    leaves = db['hr.leave'].with_context(leave_fast_create=True)
+    manager = people['minh'].user_id
+    for key, start, count in [('lan', taken, 3), ('mai', upcoming, 2)]:
+        end = start + (count - 1) * DAY
+        dates = dict(request_date_from=start, request_date_to=end)
+        leave = ensure(leaves, dict(employee_id=people[key].id, holiday_status_id=types['annual'].id,
+                                    notes='HV annual leave'), name='Family holiday', **dates)
+        if (leave.request_date_from, leave.request_date_to) != (start, end):
+            if leave.state == 'validate':
+                leave.action_back_to_approval()
+            leave.write(dates)
+        expect(f'{key} leave manager', manager.ids, leave._approval_manager_uids())
+        if leave.state != 'validate':
+            leave.with_user(manager).sudo().action_approve()
+        expect(f'{key} leave', ('validate', count, start, end),
+               (leave.state, leave.number_of_days, leave.request_date_from, leave.request_date_to))
+    for grant, start in grants:
+        if grant.date_from != start:
+            grant.write({'date_from': start})
+        expect('grant expiry', False, grant.date_to)
+    if not waiting:
+        session = portal_session(db, people['lan'])
+        result = session['pb.ess.workforce'].apply_leave(
+            types['sick'].id, str(thursday), str(thursday), note=note, period_from='full')
+        waiting = session['hr.leave'].sudo().browse(result['id'])
+    expect('waiting sick day', ('confirm', thursday, thursday, 1, note),
+           (waiting.state, waiting.request_date_from, waiting.request_date_to,
+            waiting.number_of_days, waiting.name))
+    waiting.invalidate_recordset(['approval_request_id'])
+    request = waiting._leave_open_request()
+    expect('open sick leave approval', 1, len(request))
+    # Match the open step and seat used by pb.me.team._supervisor_requests.
+    seats = request.seat_ids.filtered(lambda s: s.status == 'open' and s.step_id.status == 'active')
+    if OFFICE:
+        expect('Hoa can decide the waiting request', ('pending', True),
+               (request.state, people['hoa'].user_id.id in seats.acting_user_id.ids))
+        return types
+    expect('waiting for Minh', ('pending', manager.ids), (request.state, seats.acting_user_id.ids))
+    if 'pb.me.team' in db:
+        team = portal_session(db, people['minh'])['pb.me.team']
+        expect('Minh approval inbox', request.ids, team._supervisor_requests('mine', request.id).ids)
+    return types
+
+
+# hr_contract/hr_contract.py:19,24-51,294-305 and om_hr_payroll/hr_contract.py:54-64.
+# om_hr_payroll/hr_salary_rule.py:69-78,87-107,164, hr_payslip.py:30-78,145-154,
+# 885-929 (lines inherit rule fields). pb_hr_payroll_formula/hr_payslip_line.py:48-55,
+# pb_pay_delivery/pay_hold.py:48-53. Optional journal: om_hr_payroll_account/
+# hr_payroll_account.py:31-45 and account/account_journal.py:43,95-113,172.
+def pay_lines(db, slip, employee, contract):
+    company = db.company
+    # Upgrade the existing eight-line examples in place. The tax sheet
+    # reads the first GROSS line by code, never a sum of earning lines
+    # (pb_me_portal/models/hr_payslip_ess.py:54-65).
+    for sequence, (code, name, band, amount) in enumerate(LINES, start=1):
+        category = ensure(db['hr.salary.rule.category'], dict(company_id=company.id, code=band,
+                                                               note='HV'), name=CATEGORIES[band])
+        values = dict(name=name, sequence=sequence, category_id=category.id)
+        rule = ensure(db['hr.salary.rule'], dict(company_id=company.id, code=code, note='HV'),
+                      **values)
+        if rule.sequence != sequence:
+            rule.sequence = sequence
+        # Basic and the allowances already count as earnings. The
+        # subtotal is information only (om_hr_payroll/pay_bands.py:31-79).
+        if 'pay_role' in db['hr.payslip.line']._fields:
+            values['pay_role'] = {'GROSS': 'info', 'NET': 'net'}.get(
+                code, 'deduction' if amount < 0 else 'earning')
+        line = ensure(db['hr.payslip.line'],
+                      dict(slip_id=slip.id, company_id=company.id, employee_id=employee.id,
+                           code=code, note='HV'),
+                      salary_rule_id=rule.id, contract_id=contract.id,
+                      quantity=1, rate=100, amount=amount, **values)
+        if line.sequence != sequence:
+            line.sequence = sequence
+
+
+def seed_pay(db, lan, today):
+    company = db.company
+    months = list(periods(today))
+    country = {'payroll_country': 'VN'} if 'payroll_country' in db['hr.contract']._fields else {}
+    # This is an existing employment relationship in the practice story.
+    contract = ensure(db['hr.contract'], dict(employee_id=lan.id, name='HV Sales contract'),
+                      company_id=company.id, date_start=months[-1][0], wage=18_000_000,
+                      schedule_pay='monthly', state='open', notes='HV',
+                      resource_calendar_id=company.resource_calendar_id.id, **country)
+    expect('monthly contract', ('open', 'monthly', 18_000_000),
+           (contract.state, contract.schedule_pay, contract.wage))
+    slips = db['hr.payslip']
+    owned = slips.search([('employee_id', '=', lan.id), ('company_id', '=', company.id),
+                          ('note', '=', 'HV')])
+    expired = owned.filtered(lambda s: (s.date_from, s.date_to) not in months)
+    if expired:
+        expired.action_payslip_draft()
+        expired.unlink()
+    for start, end in months:
+        key = dict(employee_id=lan.id, company_id=company.id, note='HV', date_from=start, date_to=end)
+        slip = find(slips, **key)
+        if not slip:
+            title = 'Salary slip, ' + start.strftime('%B %Y')
+            slip_values = dict(key, name=title, number=title, contract_id=contract.id)
+            if 'journal_id' in slips._fields:
+                # The accounting addon's default searches all companies under sudo.
+                journal = ensure(db['account.journal'], dict(company_id=company.id, code='HV'),
+                                 name='Practice salaries', type='general')
+                slip_values['journal_id'] = journal.id
+            slip = slips.create(slip_values)
+
+        pay_lines(db, slip, lan, contract)
+        # Fixed sample amounts. The normal finish action starts payroll approval
+        # at level1. Do not launch payroll or create pay runs for this history.
+        if slip.state == 'draft':
+            slip.write({'state': 'done'})
+
+    # Include existing P1 slips. Never translate shared payroll records.
+    for slip in slips.search([('employee_id', '=', lan.id), ('company_id', '=', company.id),
+                              ('note', '=', 'HV')]):
+        for line in slip.line_ids:
+            for record in (line, line.salary_rule_id, line.category_id):
+                expect('practice pay record', (company.id, 'HV'), (record.company_id.id, record.note))
+                translate_name(record, *PAY_NAMES[record.code])
+        if 'journal_id' in slip._fields and slip.journal_id.code == 'HV':
+            expect('practice journal company', company.id, slip.journal_id.company_id.id)
+            translate_name(slip.journal_id, 'Lương thực hành', 'Gaji latihan')
+
+
+def handbook_pdf():
+    """Phone-sized, selectable text. Keep the rule first in the policy preview."""
+    from reportlab.lib.colors import HexColor
+    from reportlab.lib.utils import simpleSplit
+    from reportlab.pdfbase import pdfmetrics
+    from reportlab.pdfbase.ttfonts import TTFont
+    from reportlab.pdfgen.canvas import Canvas
+
+    for weight in ('Regular', 'Bold'):
+        font = 'Roboto-' + weight
+        pdfmetrics.registerFont(TTFont(font, str(ROOT / 'web/static/fonts/google/Roboto' / (font + '.ttf'))))
+    buffer = io.BytesIO()
+    pdf = Canvas(buffer, pagesize=(390, 844), invariant=True)
+    pdf.setTitle(SAMPLE['handbook'])
+    pdf.setAuthor(COMPANY)
+    pdf.setFillColor(HexColor('#16345B'))
+    pdf.rect(0, 678, 390, 166, fill=1, stroke=0)
+    pdf.setFillColor(HexColor('#EAF3FF'))
+    pdf.roundRect(22, 553, 346, 82, 10, fill=1, stroke=0)
+    pdf.setStrokeColor(HexColor('#E8590C'))
+    pdf.setLineWidth(3)
+    pdf.roundRect(22, 553, 346, 82, 10, fill=0, stroke=1)
+    pdf.setFillColor(HexColor('#16345B'))
+    pdf.setFont('Roboto-Bold', 15)
+    if pdf.stringWidth(HANDBOOK_RULE, 'Roboto-Bold', 15) > 320:
+        raise ValueError('Handbook rule does not fit the phone')
+    pdf.drawCentredString(195, 589, HANDBOOK_RULE)
+    for index, step in enumerate(SAMPLE['steps']):
+        y = 485 - index * 100
+        pdf.setFillColor(HexColor('#245CC0'))
+        pdf.circle(39, y + 5, 15, fill=1, stroke=0)
+        pdf.setFillColor(HexColor('#FFFFFF'))
+        pdf.setFont('Roboto-Bold', 15)
+        pdf.drawCentredString(39, y, str(index + 1))
+        pdf.setFillColor(HexColor('#16345B'))
+        pdf.setFont('Roboto-Regular', 17)
+        for line, words in enumerate(simpleSplit(step, 'Roboto-Regular', 17, 292)):
+            pdf.drawString(69, y - 25 * line, words)
+    pdf.setFillColor(HexColor('#CBE3FF'))
+    pdf.setFont('Roboto-Regular', 15)
+    pdf.drawString(24, 780, COMPANY)
+    pdf.setFillColor(HexColor('#FFFFFF'))
+    pdf.setFont('Roboto-Bold', 29)
+    pdf.drawString(24, 720, SAMPLE['handbook'])
+    pdf.save()
+    return base64.b64encode(buffer.getvalue())
+
+
+def seed_answers(db, people):
+    # pb_ask_hr/models/ticket.py:192-265,442-461. Let the public comment
+    # move the ticket to Answered and close Hoa's activity.
+    lan, hoa = people['lan'], people['hoa'].user_id
+    tickets = portal_session(db, lan)['pb.ask.hr.ticket'].sudo()
+    ticket = tickets.search([('company_id', '=', db.company.id), ('employee_id', '=', lan.id),
+                             ('name', 'in', [s['question'] for s in SAMPLES.values()])])
+    details = dict(name=SAMPLE['question'], description='<p>' + SAMPLE['details'] + '</p>')
+    if not ticket:
+        ticket = tickets.create(dict(company_id=db.company.id, employee_id=lan.id,
+                                     user_id=hoa.id, category='pay', **details))
+    else:
+        ticket.ensure_one()
+        expect('practice HR ticket owner', (hoa.id, 'pay'), (ticket.user_id.id, ticket.category))
+        if ticket.name != SAMPLE['question']:
+            ticket.write(details)
+        reply = ticket._pb_public_messages()
+        if reply and html2plaintext(reply.body).strip() != HR_ANSWER:
+            reply.ensure_one()
+            expect('sample reply author', hoa.partner_id.id, reply.author_id.id)
+            expect('known practice reply', True,
+                   html2plaintext(reply.body).strip() in [s['answer'] for s in SAMPLES.values()])
+            reply.write({'body': '<p>' + HR_ANSWER + '</p>'})
+    if not ticket._pb_public_messages():
+        ticket.with_user(hoa).sudo().message_post(
+            author_id=hoa.partner_id.id, message_type='comment',
+            subtype_xmlid='mail.mt_comment', body=HR_ANSWER)
+    expect('question title', SAMPLE['question'], ticket.name)
+    expect('question details', SAMPLE['details'], html2plaintext(ticket.description).strip())
+    expect('answered pay question', (hoa.id, 'pay', 'answered', True),
+           (ticket.user_id.id, ticket.category, ticket.state, bool(ticket.answered_on)))
+    expect('public HR reply', [(False, hoa.name, HR_ANSWER)],
+           [(m['is_employee'], m['author'], html2plaintext(m['body']).strip())
+            for m in ticket._portal_messages()])
+
+    # pb_me_payai/models/policy_document.py:180-245 extracts sections on
+    # upload. The preview uses pb.policy.section.body, not a separate
+    # summary. Neither it nor the title, ticket subject/description or
+    # mail.message.body supports translations in this schema.
+    docs = db['pb.policy.document'].with_context(active_test=False, bin_size=False)
+    data = handbook_pdf()
+    doc = ensure(docs, dict(company_id=db.company.id, filename='staff-handbook.pdf'),
+                 name=SAMPLE['handbook'], language=LANGUAGE, file=data, published=True, active=True)
+    if (doc.name, doc.language, doc.file) != (SAMPLE['handbook'], LANGUAGE, data):
+        doc.write({'file': data, 'name': SAMPLE['handbook'], 'language': LANGUAGE})
+    expect('published staff handbook', (SAMPLE['handbook'], True, True, LANGUAGE, []),
+           (doc.name, doc.published, doc.active, doc.language, doc.department_ids.ids))
+    expect('first handbook section begins with shift rule', True,
+           bool(doc.section_ids and doc.section_ids[0].body.startswith(HANDBOOK_RULE)))
+    return ticket.id, doc.id
+
+
+# pb_hr_workforce/shift_template.py:8-46, shift_planning.py:11-28,49-59,103-109,
+# pb_ess_workforce/shift_planning_ack.py:70-79,122-133,182-205.
+# hr_attendance/hr_attendance.py:28,37-48, pb_attendance_flow/hr_attendance.py:28-35.
+def practice_shift(db):
+    template = ensure(db['hr.shift.template'], dict(company_id=db.company.id, code='HV'),
+                      name=SAMPLE['team'], start_hour=8, end_hour=17, break_duration=1, note='HV',
+                      resource_calendar_id=db.company.resource_calendar_id.id)
+    if template.name != SAMPLE['team']:
+        template.name = SAMPLE['team']
+    return template
+
+
+def seed_time(db, lan, today):
+    dates, punches, missing = roster(today)
+    template = practice_shift(db)
+    shift_model = db['hr.shift.planning']
+    shifts = shift_model.search([('employee_id', '=', lan.id), ('shift_template_id', '=', template.id),
+                                 ('company_id', '=', db.company.id), ('note', '=', 'HV')])
+    # Attendance has no note. Only retire our exact imported pairs on marked shifts.
+    attendance = db['hr.attendance']
+    rows = attendance.search([('employee_id', '=', lan.id)])
+    # The time hub adds elapsed punch spans, so leave lunch out. Recognise
+    # the original single punch too, but only on our marked practice shifts.
+    normal = ((8, 12), (13, 17))
+    previous = {(utc(s.date, a), utc(s.date, b)) for s in shifts for a, b in (*normal, (8, 17))}
+    wanted = {(utc(d, a), utc(d, b)) for d in punches for a, b in normal}
+    obsolete = previous - wanted
+    stale = rows.filtered(lambda a: a.pb_entry_source == 'import'
+                          and (a.check_in, a.check_out) in obsolete)
+    if stale:
+        rows -= stale
+        stale.unlink()
+    old = shifts.filtered(lambda s: s.date not in dates)
+    if old:
+        shifts -= old
+        old.unlink()
+    existing = {s.date: s for s in shifts}
+    for day in dates:
+        shift = existing.get(day) or shift_model.create({
+            'employee_id': lan.id, 'company_id': db.company.id, 'note': 'HV',
+            'date': day, 'shift_template_id': template.id,
+            'start_datetime': utc(day, 8), 'end_datetime': utc(day, 17),
+        })
+        if shift.state == 'draft':
+            shift.action_publish()
+        if day < monday(today) + WEEK and shift.ack_state == 'pending':
+            # Replay the confirmation before the shift using the model's demo clock.
+            shift.with_user(lan.user_id).sudo()._ess_ack(now=utc(monday(day) - DAY, 17))
+    for start, end in sorted(wanted - {(a.check_in, a.check_out) for a in rows}):
+        attendance.create(dict(employee_id=lan.id, check_in=start, check_out=end,
+                               pb_entry_source='import'))
+    shifts = shift_model.search([('employee_id', '=', lan.id)], order='date')
+    rows = attendance.search([('employee_id', '=', lan.id)], order='check_in')
+    expect('published roster', [(d, utc(d, 8), utc(d, 17), 'published',
+                                 'acked' if d < monday(today) + WEEK else 'pending') for d in dates],
+           [(s.date, s.start_datetime, s.end_datetime, s.state, s.ack_state) for s in shifts])
+    expect('closed attendances', sorted(wanted), [(a.check_in, a.check_out) for a in rows])
+    return len(shifts), len(rows), missing
+
+
+# pb_ess_workforce/ess_workforce.py:501-687,1000-1123.
+def check_leave(session, lan, types, today):
+    workforce = session['pb.ess.workforce']
+    leave = workforce.get_my_leave()
+    expect('portal employee', lan.id, leave['employee']['id'])
+    balances = {b['id']: (b['name'], b['allocated'], b['taken'], b['balance'], b['pending'])
+                for b in leave['balances']}
+    expect('balance types', sorted(t.id for t in types.values()), sorted(balances))
+    for kind, expected in [('annual', ('Annual leave', 12, 3, 9, 0)),
+                           ('sick', ('Sick leave', 30, 0, 30, 1))]:
+        expect(kind + ' balance', expected, balances.get(types[kind].id))
+    start = monday(today) + 2 * WEEK
+    expect('Lan requests', [('Sick leave', 'confirm', str(start + 3 * DAY), 1),
+                            ('Annual leave', 'validate', str(monday(today) - 8 * WEEK), 3)],
+           [(r['type'], r['state'], r['date_from'], r['days']) for r in leave['requests']])
+    waiting = leave['requests'][0]
+    expect('sick day actions', (True, True, []),
+           (waiting['can_withdraw'], waiting['can_add_document'], waiting['files']))
+    for key, first, last, part, days in [('annual', start, start + 2 * DAY, 'full', 3),
+                                          ('sick', start + DAY, start + DAY, 'pm', 0.5)]:
+        preview = workforce.preview_leave(types[key].id, str(first), str(last), period_from=part)
+        expect(key + ' preview', (True, days, False, False, False),
+               (preview['ok'], preview.get('amount'), preview.get('blocked'),
+                bool(preview.get('clash')), bool(preview.get('error'))))
+        if key == 'annual':
+            expect('annual after three days', 6, preview['left_after'])
+        else:
+            expect('optional sick note', False, preview['needs_document'])
+    offered = {t['id']: t['left'] for t in leave['types']}
+    expect('request choices and balances', {types['annual'].id: 9, types['sick'].id: 30}, offered)
+    for lang in ('en_US', 'vi_VN', 'id_ID'):
+        page = leave if lang == 'en_US' else workforce.with_context(lang=lang).get_my_leave()
+        wanted = {kind.id: LEAVE_NAMES[key][lang] for key, kind in types.items()}
+        for section in ('types', 'balances'):
+            expect(f'{lang} {section}', wanted, {row['id']: row['name'] for row in page[section]})
+    # Home shows annual leave as the headline and never adds different kinds together (HVFIX A10).
+    card = session['pb.me.home']._pbme_leave(workforce)
+    expect('Home leave types, annual, total left and allocated', (2, 9, 9, 12),
+           (card['types'], card['annual_days'], card['left'], card['allocated']))
+    return waiting['id']
+
+
+def check_answers(session, lan, ticket_id, doc_id):
+    from odoo.addons.pb_me_payai.controllers import policies
+
+    home = session['pb.me.home']
+    timeline = home.get_my_requests(lan)
+    expect('finished requests', [('leave', 'validate')],
+           [(r['key'], r['state']) for r in timeline['rows'] if r['bucket'] == 'done'])
+    expect('HR reply in timeline', [('act', ticket_id, SAMPLE['question'])],
+           [(r['bucket'], r['id'], r['title']) for r in timeline['rows'] if r['key'] == 'ask_hr'])
+    with patch.object(policies, 'request', SimpleNamespace(env=session)):
+        files = policies.PbMePayaiPoliciesPortal()._pbpo_files(lan)
+    expect('readable handbook with preview', [(SAMPLE['handbook'], True, True)],
+           [(f['title'], f['can_read'], f['preview'].startswith(HANDBOOK_RULE))
+            for f in files if f['id'] == doc_id])
+
+
+def check_calendar(session, lan, mai, today):
+    away = monday(today) + 3 * WEEK
+    holiday = away + 2 * DAY
+    # Check the initial page and the year selected in the case, including
+    # foreign columns that an _own_column-only check would miss.
+    holidays = session['pb.holidays'].with_context(lang=LANGUAGE)
+    for year in sorted({holidays._today().year, holiday.year}):
+        columns = holidays.my_year(year)['companies']
+        expect('other demo holidays on the portal in %s' % year, [],
+               [r['name'] for col in columns if col['company_id'] != lan.company_id.id
+                for r in col['rows'] if r['name'].startswith('DEMO ')])
+        if year == holiday.year:
+            expect('holiday on Lan’s calendar', [str(holiday)],
+                   [r['date'] for col in columns if col.get('mine')
+                    for r in col['rows'] if r['name'] == HOLIDAY])
+    calendar = session['pb.leave.calendar.mine'].page(lan, month=away.strftime('%Y-%m'), day=str(away))
+    expect('Mai away', True, mai.id in [p['id'] for p in calendar['day']['people']])
+
+
+# pb_me_portal/controllers/portal.py:49-64,499-566,622-639,
+# pb_me_portal/hr_payslip_ess.py:23-65, om_hr_payroll/pay_bands.py:168-189.
+def check_pay(session, today):
+    from odoo.addons.pb_me_portal.controllers import portal
+
+    # Supply only the missing HTTP request environment to the real controller.
+    with patch.object(portal, 'request', SimpleNamespace(env=session)):
+        domain = portal.PbMePortal()._get_payslips_domain()
+    slips = session['hr.payslip'].sudo().search(domain, order='date_to desc')
+    expect('visible payslips', 3, len(slips))
+    expect('pay periods', list(periods(today)), [(s.date_from, s.date_to) for s in slips])
+    codes = slips._ess_tax_codes()
+    expect('missing pb_me_portal.tax_codes', [], sorted({'GROSS', 'PIT'} - set(codes)))
+    expect('tax year starts in January', 1, portal.PbMePortal()._ess_tax_year(slips[:1])[0])
+    for slip in slips:
+        expect(slip.name + ' status', ('done', False), (slip.state, getattr(slip, 'pb_pay_hold', False)))
+        net = slip.line_ids.pb_net_line()
+        expect(slip.name + ' net', 16_718_500, net.total if net else None)
+        expect(slip.name + ' lines', [(c, n, a) for c, n, _, a in LINES],
+               [(line.code, line.name, line.total) for line in slip.line_ids.sorted('sequence')])
+        cells = slip._ess_tax_rows(codes)
+        expect(slip.name + ' gross and tax', (19_030_000, -421_500),
+               (cells['GROSS']['amount'], cells['PIT']['amount']))
+        totals = slip.line_ids.pb_pay_totals()
+        expect(slip.name + ' payroll totals', (19_030_000, 2_311_500, 16_718_500),
+               (totals['gross'], totals['deductions'], totals['net']))
+        for index, lang in enumerate(('vi_VN', 'id_ID')):
+            lines = slip.with_context(lang=lang).line_ids
+            expect(slip.name + ' ' + lang, {c: PAY_NAMES[c][index] for c, *_ in LINES},
+                   {line.code: line.name for line in lines})
+    return slips.ids
+
+
+# pb_time_hub/time_hub.py:354-459, pb_ess_workforce/ess_workforce.py:152-285,329-385,1324-1465.
+def check_time(session, lan, today, missing):
+    workforce = session['pb.ess.workforce']
+    expect('Lan alerts enabled', lan.id, session['pb.me.alert']._owner().id)
+    expect('overtime history', [], workforce.get_my_overtime()['rows'])
+    clock = workforce.get_my_clock()
+    expect('empty clock today', (True, 'out', False, str(today), '', ''),
+           (clock['enabled'], clock['state'], clock['tracking'], clock['today'],
+            clock['week'][-1]['first_in'], clock['week'][-1]['last_out']))
+
+    # Home links to a week that contains a missing workday.
+    last = workforce.get_my_week(str(monday(today) - WEEK))
+    current = workforce.get_my_week(str(monday(today)))
+    hours = 32 if today.weekday() == 0 else 40
+    expect('last week totals', (40, hours, hours - 40),
+           tuple(last['totals'][key] for key in ('sched', 'entered', 'delta')))
+    days = last['days'] + current['days']
+    for date in roster(today)[1]:
+        day = next(d for d in days if d['date'] == str(date))
+        expect('regular hours ' + str(date), (8, 8, 0),
+               tuple(day[key] for key in ('sched', 'entered', 'delta')))
+    flags = {d['date']: d['flags'] for d in days}
+    expect('timesheet dates', 14, len(flags))
+    if today.weekday() == 0 and 'missing' not in flags[str(today)] and datetime.now(pytz.UTC).date() < today:
+        raise ValueError('Home cannot show a Monday gap until 07:00 Vietnam time. The time hub still sees Sunday.')
+    gaps = [str(missing)] + ([str(today)] if today.weekday() == 0 else [])
+    expect('missing clock times (time hub uses the server date)', gaps,
+           [d for d, values in flags.items() if 'missing' in values])
+    expect('day available for a fix', True, any(d['date'] == str(missing) and d['can_fix'] for d in days))
+    expect('open clock times', [], [d for d, values in flags.items() if 'open' in values])
+    next_week = monday(today) + WEEK
+    schedule = workforce.with_context(lang=LANGUAGE).get_my_schedule()['weeks'][1]
+    start, end = {'en': ('08:00 AM', '05:00 PM'), 'vi': ('08:00', '17:00'), 'id': ('08.00', '17.00')}[SCREEN]
+    expect('next week', [(str(next_week + i * DAY), 'published', 'pending', True, start, end)
+                         for i in range(5)],
+           [(day['date'], card['state'], card['ack_state'], card['can_ack'], card['start'], card['end'])
+            for day in schedule['days'] for card in day['shifts']])
+    now = datetime.now(pytz.UTC).replace(tzinfo=None)
+    needs, _ = session['pb.me.home']._pbme_needs(lan, today, monday(today), now)
+    counts = {r['key']: r['n'] for r in needs}
+    expect('Home missing days and shifts', (1, 5),
+           (counts.get('timesheet_missing'), counts.get('shifts_to_confirm')))
+
+
+def office_roles(db, hoa):
+    # Keep the default pay route's three independent decisions. The extra
+    # reviewers have no passwords or employee records. Hoa approves leave,
+    # so a different HR reviewer covers pay runs prepared by Hoa.
+    company = db.company
+    reviewers = {}
+    for key, name in [('payroll_mgr', 'Bao Do'), ('hr_lead', 'An Vo'), ('finance', 'Vy Ho')]:
+        login = key + '@sunrise.example'
+        groups = ['base.group_user', 'pb_hr_payroll_base.group_payroll_base_officer']
+        if key == 'hr_lead':
+            groups.append('hr_holidays.group_hr_holidays_user')
+        user = ensure(db['res.users'].with_context(no_reset_password=True),
+                      dict(login=login), name=name, email=login, company_id=company.id,
+                      company_ids=[Command.set(company.ids)],
+                      group_ids=[Command.set([db.ref(g).id for g in groups])])
+        expect(key + ' reviewer', (name, company.ids), (user.name, user.company_ids.ids))
+        reviewers[key] = user.id
+        role = find(db['biz.approval.role'], key=key)
+        # A pooled HR role ignores backup_user_id. The independent
+        # reviewer must be a member alongside the preparer.
+        hr = key == 'hr_lead'
+        values = dict(user_id=hoa.id if hr else user.id,
+                      backup_user_id=user.id if hr and not role.is_pool else False)
+        members = [hoa.id, user.id] if hr else [user.id]
+        if role.is_pool:
+            values['pool_user_ids'] = [Command.set(members)]
+        row = ensure(db['biz.approval.responsibility'],
+                     dict(company_id=company.id, role_id=role.id, scope_key='', active=True),
+                     scope_label=company.name, **values)
+        if (row.user_id.id != values['user_id'] or row.backup_user_id.id != values['backup_user_id']
+                or (role.is_pool and sorted(row.pool_user_ids.ids) != sorted(members))):
+            row.write(values)
+    expect('pay approval route', True, db['hr.payslip.run']._approval_seed_default(company))
+    # The guided form adds the person immediately in this practice company.
+    proposal = db['pb.newhire.proposal']
+    if proposal.route_mode(company=company, kind_key='employee', scope_keys=['']) != 'fast':
+        db['biz.approval.seed'].set_no_approval_needed(company, 'newhire')
+    return reviewers
+
+
+def office_hire_form(db, officer):
+    # Step 6 reads Form Builder's custom fields, shared across the database.
+    # In the office snapshot only, make optional just the fields that block
+    # this officer's Vietnam hire (same test as studio_util.ownMissingOf).
+    expect('office form database', 'hv_demo', db.cr.dbname)
+    expect('office form company', COMPANY, db.company.name)
+    studio = officer['pb.new.hire']
+    translations = {
+        'Shuttle route': {
+            'vi_VN': ('Tuyến xe đưa đón', 'Chọn tuyến xe đưa đón nhân viên.'),
+            'id_ID': ('Rute antar jemput', 'Pilih rute antar jemput karyawan.'),
+        },
+        'Uniform size': {
+            'vi_VN': ('Cỡ đồng phục', 'Chọn cỡ đồng phục của nhân viên.'),
+            'id_ID': ('Ukuran seragam', 'Pilih ukuran seragam karyawan.'),
+        },
+    }
+    for row in studio._own_fields('VN'):
+        if row['label'] in translations:
+            names = {lang: (label, help_text if row['help'] else '')
+                     for lang, (label, help_text) in translations[row['label']].items()}
+            def read_field(lang):
+                item = next(f for f in studio.with_context(lang=lang)._own_fields('VN')
+                            if f['name'] == row['name'])
+                return item['label'], item['help']
+            if any(read_field(lang) != values for lang, values in names.items()):
+                db['pb.form.studio'].update_field('hr.employee', row['name'], {
+                    'labels': {lang: values[0] for lang, values in names.items()},
+                    'helps': {lang: values[1] for lang, values in names.items() if values[1]},
+                })
+            for lang, values in names.items():
+                expect(lang + ' ' + row['name'], values, read_field(lang))
+        if row['supported'] and row['required'] and row['kind'] != 'bool':
+            print('HV OFFICE step 6 required field:', row['name'], row['label'], flush=True)
+            db['pb.form.studio'].update_field('hr.employee', row['name'], {'is_required': False})
+
+
+def office_scheme(db):
+    # A company-owned monthly scheme for the practice figures. BASIC reads
+    # contract wage. The fixed sample amounts are the same as the phone
+    # slips, with gross and take-home pay calculated from the rule columns.
+    title = {'en': 'Sunrise monthly pay', 'vi': 'Lương tháng Sunrise', 'id': 'Gaji bulanan Sunrise'}[SCREEN]
+    scheme = ensure(db['hr.formula.config'], dict(company_id=db.company.id, code='HV_SUNRISE_VN'),
+                    name=title, country_code='VN', state='active', cycle_type='regular')
+    if scheme.name != title:
+        scheme.name = title
+    expect('office scheme', ('VN', 'active', 'regular', 'VND'),
+           (scheme.country_code, scheme.state, scheme.cycle_type, scheme.currency_id.name))
+    cells = {}
+    for seq, (code, name, band, amount) in enumerate(LINES, start=1):
+        rule = find(db['hr.salary.rule'], company_id=db.company.id, code=code, note='HV')
+        expect('practice salary rule ' + code, band, rule.category_id.code)
+        role = {'GROSS': 'info', 'NET': 'net'}.get(code, 'deduction' if amount < 0 else 'earning')
+        if code == 'BASIC':
+            values = dict(column_type='input', data_source='manual')
+        elif code in ('GROSS', 'NET'):
+            expression = (cells['BASIC'] + ''.join('+' + cells[k] for k, *_ in EARNINGS[1:])
+                          if code == 'GROSS' else
+                          cells['GROSS'] + ''.join('-' + cells[k] for k, _, _, n in LINES if n < 0))
+            values = dict(column_type='formula', data_source='formula', excel_formula='=' + expression)
+        else:
+            values = dict(column_type='constant', data_source='manual', constant_value=abs(amount))
+        # The hire preview takes the plain column name from the formula,
+        # independently of the translated payslip lines and salary rules.
+        if SCREEN != 'en':
+            name = PAY_NAMES[code][0 if SCREEN == 'vi' else 1]
+        component = ensure(db['hr.formula.rule'], dict(config_id=scheme.id, code=code),
+                           name=name, sequence=seq, net_role=role, appears_on_payslip=True,
+                           category_id=rule.category_id.id, salary_rule_id=rule.id, **values)
+        if component.name != name:
+            component.name = name
+        expect('preview line ' + code, name, component.with_context(lang=LANGUAGE).name)
+        cells[code] = component.column_letter + '5'
+    return scheme
+
+
+def office_pay(db, staff, hoa, today, scheme):
+    start = today.replace(day=1)
+    end = (start + 31 * DAY).replace(day=1) - DAY
+    company = db.company
+    batches, slips = db['hr.payslip.run'], db['hr.payslip']
+    # The accounting defaults can pick a journal from a different company.
+    journal = {}
+    if 'journal_id' in batches._fields or 'journal_id' in slips._fields:
+        journal['journal_id'] = ensure(db['account.journal'], dict(company_id=company.id, code='HV'),
+                                       name='Practice salaries', type='general').id
+    # Batches have no company field. The preparer and the attached slips
+    # distinguish Sunrise from any other practice payroll with the same dates.
+    period = (f'Tháng {start.month} năm {start.year}' if SCREEN == 'vi'
+              else start.strftime('%B %Y'))
+    name = 'Sunrise · ' + period
+    key = dict(date_start=start, date_end=end, pb_prepared_uid=hoa.id)
+    run = find(batches, name='Sunrise · ' + start.strftime('%Y-%m'), **key)
+    run = run or ensure(batches, dict(key, name=name), pb_formula_config_id=scheme.id,
+                        **(journal if 'journal_id' in batches._fields else {}))
+    expect('current pay run', 'draft', run.state)
+    if run.name != name:
+        run.name = name
+    if run.pb_formula_config_id != scheme:
+        expect('unassigned practice run', False, run.pb_formula_config_id.id)
+        run.pb_formula_config_id = scheme
+    if 'journal_id' in batches._fields:
+        expect('pay run practice journal', journal['journal_id'], run.journal_id.id)
+    for emp in staff:
+        extra = {'payroll_country': 'VN'} if 'payroll_country' in db['hr.contract']._fields else {}
+        contract = ensure(db['hr.contract'], dict(employee_id=emp.id, name='HV Sales contract'),
+                          company_id=company.id, date_start=list(periods(today))[-1][0],
+                          wage=18_000_000, schedule_pay='monthly', state='open', notes='HV',
+                          resource_calendar_id=company.resource_calendar_id.id, **extra)
+        expect('office contract', ('open', company.id), (contract.state, contract.company_id.id))
+        ensure(db['pb.person.scheme'], dict(employee_id=emp.id, config_id=scheme.id,
+                                            date_from=start), source='hand', note='HV')
+        slip = ensure(slips, dict(payslip_run_id=run.id, employee_id=emp.id, company_id=company.id),
+                      contract_id=contract.id, name=emp.name + ' · ' + start.strftime('%Y-%m'),
+                      date_from=start, date_to=end, note='HV office', formula_config_id=scheme.id,
+                      **(journal if 'journal_id' in slips._fields else {}))
+        if 'journal_id' in slips._fields:
+            expect('payslip practice journal', journal['journal_id'], slip.journal_id.id)
+        expect(emp.name + ' draft', ('draft', start, end), (slip.state, slip.date_from, slip.date_to))
+        if slip.formula_config_id != scheme:
+            expect('unassigned practice slip', ('HV office', False), (slip.note, slip.formula_config_id.id))
+            slip.formula_config_id = scheme
+        pay_lines(db, slip, emp, contract)
+        for line in slip.line_ids:
+            translate_name(line, *PAY_NAMES[line.code])
+    expect('pay run staff', sorted(e.id for e in staff), sorted(run.slip_ids.mapped('employee_id').ids))
+    db.flush_all()
+    db['hr.employee']._pb_recompute_paid_by(employee_ids=[emp.id for emp in staff])
+    expect('practice team paid by the monthly scheme', [scheme.id] * len(staff),
+           [emp.pb_paid_by_id.id for emp in staff])
+    return run
+
+
+def withdraw_phone_fix(db, lan, start):
+    # A phone rehearsal on Monday files last Friday's missing pair. The
+    # office example supplies both punches, so Lan can withdraw that sample.
+    # Leave every other request alone. The board check below will flag it.
+    friday = start + 4 * DAY
+    fixes = portal_session(db, lan)['hr.attendance.correction'].sudo().search([
+        ('company_id', '=', db.company.id), ('employee_id', '=', lan.id),
+        ('create_uid', '=', lan.user_id.id), ('date', '=', friday),
+        ('state', '=', 'submitted'), ('exception_kind', '=', 'ess_portal'),
+        ('correction_type', '=', 'create'), ('new_check_in', '=', utc(friday, 8)),
+        ('new_check_out', '=', utc(friday, 17)),
+        ('reason', 'in', ['I forgot to clock in.', 'Tôi quên chấm công vào ca.', 'Saya lupa absen masuk.']),
+    ])
+    if fixes:
+        fixes.ensure_one()
+        fixes.action_reset_to_draft()
+        expect('phone fix withdrawn', ('draft', False), (fixes.state, bool(fixes._chain_open_request())))
+
+
+def office_time(db, staff, today):
+    start = monday(today) - WEEK
+    template = practice_shift(db)
+    attendance = db['hr.attendance']
+    shifts, punches = [], []
+    for emp in staff:
+        for offset in range(5):
+            day = start + offset * DAY
+            shift = ensure(db['hr.shift.planning'], dict(employee_id=emp.id, date=day,
+                           company_id=db.company.id, shift_template_id=template.id, note='HV'),
+                           start_datetime=utc(day, 8), end_datetime=utc(day, 17))
+            if shift.state == 'draft':
+                shift.action_publish()
+            expect('office shift', ('published', 8), (shift.state, shift.planned_hours))
+            shifts.append(shift.id)
+            # Upgrade a legacy imported full-day pair. New phone samples
+            # already have the lunch break between two four-hour punches.
+            morning = find(attendance, employee_id=emp.id, check_in=utc(day, 8))
+            if morning and morning.pb_entry_source == 'import' and morning.check_out == utc(day, 17):
+                morning.write({'check_out': utc(day, 12)})
+            for begin, finish in [(8, 12), (13, 17)]:
+                punch = ensure(attendance, dict(employee_id=emp.id, check_in=utc(day, begin)),
+                               check_out=utc(day, finish), pb_entry_source='import')
+                expect('office clock out', utc(day, finish), punch.check_out)
+                punches.append(punch.id)
+    return start, shifts, punches
+
+
+def office_milestone(office):
+    # "Fine, thanks" appends an event for the current user and company.
+    # A draft is not yet in the first-visit baseline for submitted runs.
+    path = office['learn.path']
+
+    def seen():
+        return any(row.kind == 'milestone_seen' and row.detail == 'm_submitted'
+                   for row in path._seen_milestones())
+
+    if not seen():
+        path.ack_milestone('m_submitted')
+    expect('officer has seen the submission milestone', True, seen())
+
+
+def check_office_route(office, run, reviewers):
+    # The board previews the same binding, scopes, people and safeguards as
+    # submission. A missing later reviewer blocks even the first decision.
+    preview = office['pb.payruns']._screen_route_preview(run)
+    expect('pay route binding', None, preview['error'])
+    decisions = [s for s in preview['steps'] if s['included'] and s['kind'] != 'notify']
+    expect('pay route blockers', [], [s['issue'] for s in decisions
+                                      if s['issue'] and s['issue']['level'] == 'block'])
+    expect('pay reviewers in order (Bao Do, An Vo, Vy Ho)',
+           [[reviewers[key]] for key in ('payroll_mgr', 'hr_lead', 'finance')],
+           [[p['user_id'] for p in s['people'] if p['active']] for s in decisions])
+
+
+def seed_office(db, people, types, today, reviewers):
+    staff = [people[k] for k in ('lan', 'minh', 'mai')]
+    hoa = people['hoa'].user_id
+    office_hire_form(db, portal_session(db, people['hoa']))
+    scheme = office_scheme(db)
+    # The HR step is scoped to the scheme. Its role disallows the company
+    # fallback. Keep Hoa's company-wide leave role separate from her own pay run.
+    scope = db['hr.payslip.run']._pb_scope_keys(scheme, False)[0]
+    ensure(db['biz.approval.responsibility'],
+           dict(company_id=db.company.id, role_id=find(db['biz.approval.role'], key='hr_lead').id,
+                scope_key=scope, active=True),
+           scope_label=scheme.name, user_id=reviewers['hr_lead'])
+    run = office_pay(db, staff, hoa, today, scheme)
+    start, shifts, punches = office_time(db, staff, today)
+    withdraw_phone_fix(db, people['lan'], start)
+    waiting = find(db['hr.leave'], employee_id=people['lan'].id, state='confirm',
+                   holiday_status_id=types['sick'].id)
+    db.flush_all()
+    db.invalidate_all()
+    office = portal_session(db, people['hoa'])
+    office_milestone(office)
+    # Check the same user and records the screens act on. A board can
+    # show a summary even if the officer cannot open or change its source.
+    formula = office['hr.formula.config']
+    formula.check_access('read')
+    expect('formula configuration is read-only', False, formula.has_access('write'))
+    office_run = office['hr.payslip.run'].browse(run.id)
+    office_run.check_access('write')
+    visible = office['hr.payslip'].search([('payslip_run_id', '=', run.id)])
+    expect('officer sees all draft slips', sorted(run.slip_ids.ids), sorted(visible.ids))
+    card, = [c for c in office['pb.payruns'].get_board_page(lane='draft')['lanes']['draft']['rows']
+             if c['id'] == run.id]
+    expect('friendly pay run title', run.name, card['name'])
+    expect('ready to submit', (True, 'submit', 3, 50_155_500, True),
+           (card['can_act'], card['next_action'], card['employees'], card['net'], card['balance_ok']))
+    office_run._approval_validate()
+    check_office_route(office, office_run, reviewers)
+    expect('pay run still unsubmitted', ('draft', False), (run.state, run.approval_request_id.id))
+    board = office['pb.close'].get_close_data(week_start=str(start))
+    expect('weekly checklist (rebuild from the untouched phone seed if requests remain)',
+           ['locks'], [item['key'] for item in board['checklist'] if not item['done']])
+    expect('full week ready', (True, True, 15, 0, 0, 120),
+           (board['can_manage_locks'], board['can_lock'], board['stats']['clean'],
+            board['stats']['flagged'], board['stats']['days_locked'], board['handoff']['regular']))
+    for model in ('hr.employee', 'hr.contract'):
+        office[model].check_access('create')
+    office['hr.contract'].check_access('write')  # Activate the new contract.
+    hire = office['pb.new.hire'].load()
+    expect('add employee', ('VN', False, False),
+           (hire['draft']['payroll_country'], hire['approval']['needs'], hire['approval']['problem']))
+    team = people['lan'].department_id.id
+    hire_studio = office['pb.new.hire']
+    chosen = hire_studio.decides(team, 'VN', str(today), 'permanent')
+    expect('Sales hire pay scheme', (scheme.id, True, False),
+           ((chosen['scheme'] or {}).get('id'), (chosen['scheme'] or {}).get('match'), chosen['problem']))
+    welcome = hire_studio.welcome_options(dict(hire['draft'], name='Linh Vu', department_id=team,
+                                              job_title='Sales assistant', wage=18_000_000))
+    expect('step 6 has no missing custom fields', [], [f['name'] for f in welcome['own_fields']
+           if f['supported'] and f['required'] and f['kind'] != 'bool'])
+    expect('new employee absent', 0, office['hr.employee'].search_count([('name', '=', 'Linh Vu')]))
+    office_leave = office['hr.leave'].browse(waiting.id)
+    office_leave.check_access('read')
+    office_leave.check_access('write')
+    queue = office['pb.timeoff'].get_queue_page(filters={'status': ['confirm', 'validate1']})
+    expect('one visible waiting request', (1, waiting.ids),
+           (queue['total'], [card['id'] for card in queue['cards']]))
+    return dict(company_id=db.company.id, employees={k: e.id for k, e in people.items()},
+                today=str(today), officer=hoa.id, reviewers=reviewers, pay_run=run.id, scheme=scheme.id,
+                draft_slips=run.slip_ids.ids, waiting_leave=waiting.id,
+                approval=waiting._leave_open_request().id, leave_date=str(waiting.request_date_from),
+                week_start=str(start), shifts=shifts, attendances=punches)
+
+
+def seed(shell):
+    expect('practice database', 'hv_demo', shell.cr.dbname)
+    if not os.environ.get('HV_PASSWORD', '').strip():
+        raise ValueError('The practice login secret is missing or empty')
+    # Check the actual connection, including Unix sockets, before any writes.
+    shell.cr.execute("SELECT inet_server_addr() IS NULL OR inet_server_addr() IN ('127.0.0.1', '::1')")
+    expect('local database connection', True, shell.cr.fetchone()[0])
+    for model, module in [('pb.ask.hr.ticket', 'pb_ask_hr'), ('pb.policy.document', 'pb_me_payai')]:
+        if model not in shell:
+            raise ValueError(f'Enable {module} on the local hv_demo copy before seeding')
+    today = datetime.now(ZONE).date()
+    context = dict(tz=TZ, lang='en_US', tracking_disable=True, mail_notify_force_send=False)
+    admin = shell(su=True, context=context)
+    company = practice_company(admin)
+    enable_languages(admin)
+    app_name = brand_recording_site(admin)
+    db = admin(context=dict(context, allowed_company_ids=company.ids))
+    people = employees(db, today)
+    lan = people['lan']
+    if OFFICE:
+        reviewers = office_roles(db, people['hoa'].user_id)
+    types = seed_leave(db, people, today)
+    ticket_id, doc_id = seed_answers(db, people)
+    seed_pay(db, lan, today)
+    if OFFICE:
+        return seed_office(db, people, types, today, reviewers)
+    shifts, attendances, missing = seed_time(db, lan, today)
+    db.flush_all()
+    db.invalidate_all()
+    session = portal_session(db, lan)
+    lan = session['hr.employee'].sudo().browse(lan.id)
+    for lang, name in [('vi_VN', 'Kinh doanh'), ('id_ID', 'Penjualan')]:
+        expect(lang + ' department', name, lan.department_id.with_context(lang=lang).name)
+    waiting_id = check_leave(session, lan, types, today)
+    check_answers(session, lan, ticket_id, doc_id)
+    check_calendar(session, lan, people['mai'], today)
+    payslips = check_pay(session, today)
+    check_time(session, lan, today, missing)
+    return dict(company_id=company.id, employees={k: e.id for k, e in people.items()},
+                waiting_leave=waiting_id, holiday=str(monday(today) + 3 * WEEK + 2 * DAY),
+                hr_ticket=ticket_id, handbook=doc_id, app_name=app_name,
+                leave_types={k: t.id for k, t in types.items()}, payslips=payslips,
+                shifts=shifts, attendances=attendances, missing_day=str(missing), today=str(today))
+
+
+try:
+    summary = json.dumps(dict(seed(env), screen=SCREEN), sort_keys=True)
+    env.cr.commit()
+except Exception as error:
+    env.cr.rollback()
+    reason = str(error) or type(error).__name__
+    secret = os.environ.get('HV_PASSWORD')
+    if secret and secret in reason:
+        reason = reason.replace(secret, '[redacted]')
+        print('HV SEED FAILED:', reason, flush=True)
+        raise RuntimeError(reason) from None
+    print('HV SEED FAILED:', reason, flush=True)
+    raise
+print('HV SEED OK', summary, flush=True)

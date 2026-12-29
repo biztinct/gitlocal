@@ -33,7 +33,7 @@
 import {
     Component, useState, onWillStart, onWillUnmount,
 } from "@odoo/owl";
-import { useService } from "@web/core/utils/hooks";
+import { useBus, useService } from "@web/core/utils/hooks";
 import { _t } from "@web/core/l10n/translation";
 import { ic } from "@pb_import_kit/js/import_icons";
 // The same "Tue 15 Sept, 07:20" the inbox card shows, in the reader's own
@@ -101,7 +101,9 @@ export class WfDock extends Component {
 
         // READ ONLY (W21). `get_team_data` has no write path in it at all, which
         // is exactly why an always-mounted surface may call it on mount.
+        this._loadId = 0;
         onWillStart(() => this.load());
+        useBus(this.env.bus, "pb:approvals-changed", () => this.load(true));
 
         // Ambient means ambient: the queue ages while you work in a lens. The
         // poll is the same pure read, skipped when the tab is hidden so a
@@ -120,6 +122,8 @@ export class WfDock extends Component {
      *   officer is reading, and must not clear the note box they are typing in.
      */
     async load(quiet = false) {
+        // A poll started before an approval must not restore the old queue.
+        const loadId = ++this._loadId;
         if (!quiet) { this.state.loading = true; }
         try {
             const data = await this.orm.call(MODEL, "get_team_data", [], {
@@ -130,6 +134,7 @@ export class WfDock extends Component {
                 // four times a minute
                 queues_only: true,
             });
+            if (loadId !== this._loadId) { return; }
             this.state.data = data;
             this.state.failed = false;
             if (quiet) {
@@ -142,13 +147,14 @@ export class WfDock extends Component {
                 this.state.removed = {};
             }
         } catch (e) {
+            if (loadId !== this._loadId) { return; }
             // W40: a catch may narrow a feature only for the reason it was
             // written for. This one records the failure and SAYS so on the
             // surface; it never silently retires the dock.
             this.state.failed = true;
             console.warn("pb_mission: the dock could not load its queue", e);
         } finally {
-            this.state.loading = false;
+            if (loadId === this._loadId) { this.state.loading = false; }
         }
     }
 
@@ -209,6 +215,24 @@ export class WfDock extends Component {
     get taskCount() {
         return Number((this.state.data && this.state.data.queues && this.state.data.queues.tasks) || 0);
     }
+
+    get showEmpty() {
+        return !this.state.loading && !this.state.failed && !this.items.length
+            && !this.total && !this.taskCount;
+    }
+
+    get approveOvertimeLabel() {
+        const n = this.cleanItems.length;
+        return n === 1 ? _t("Approve 1 overtime request") : _t("Approve %s overtime requests", n);
+    }
+
+    get dockTitle() { return _t("Needs you · %s", this.total); }
+    get taskTitle() {
+        return this.taskCount === 1 ? _t("1 task for you. Open Approvals.")
+            : _t("%s tasks for you. Open Approvals.", this.taskCount);
+    }
+    approveTitle(it) { return _t("Approve · %s", it.employee.name); }
+    refuseTitle(it) { return _t("Refuse · %s", it.employee.name); }
 
     get hasTeam() { return !!(this.state.data && this.state.data.has_team); }
 
@@ -271,6 +295,7 @@ export class WfDock extends Component {
         if (!todo.length) { return; }
         this.state.batching = true;
         let done = 0;
+        let refused = false;
         let failure = "";
         try {
             for (const it of todo) {
@@ -293,6 +318,7 @@ export class WfDock extends Component {
                 // succeeded — that is not an approval and must not be counted
                 // as one (the `_afterAct` distinction, kept identical).
                 if (res.state === "refused") {
+                    refused = true;
                     failure = _t("Refused by a server guard · %s",
                                  it.employee.name);
                     break;
@@ -316,7 +342,11 @@ export class WfDock extends Component {
                     : _t("%s clean overtime requests approved", done),
                 { type: "success" });
         }
-        await this.load(true);
+        if (done || refused) {
+            this.env.bus.trigger("pb:approvals-changed", { from: "dock" });
+        } else {
+            await this.load(true);
+        }
     }
 
     sourceIcon(source) {
@@ -522,9 +552,8 @@ export class WfDock extends Component {
                 { type: "warning", title: _t("Not allowed") });
             return;     // the row stays; nothing changed, so nothing to refetch
         }
-        // Re-read after every act: the queue is shared, and an optimistic
-        // removal is a guess about ONE row, not about the other twenty.
-        this.load(true);
+        // Both the dock and the open approval queue listen for this decision.
+        this.env.bus.trigger("pb:approvals-changed", { from: "dock" });
     }
 
     _error(e) {

@@ -272,7 +272,7 @@ msgstr "Anda sudah absen pulang."
 #. module: pb_me_portal
 #: model_terms:ir.ui.view,arch_db:pb_me_portal.portal_my_home_ess
 msgid "The wall"
-msgstr "Dinding"
+msgstr "Papan informasi"
 
 #. module: pb_me_portal
 #: model_terms:ir.ui.view,arch_db:pb_me_portal.employee_alerts
@@ -419,13 +419,13 @@ msgstr "%s menunggu persetujuan Anda"
 #. odoo-python
 #: code:addons/pb_me_portal/models/alerts.py:0
 msgid "You have a new shift on %s"
-msgstr "Anda mendapat giliran kerja baru pada %s"
+msgstr "Anda mendapat sif baru pada %s"
 
 #. module: pb_me_portal
 #. odoo-python
 #: code:addons/pb_me_portal/models/alerts.py:0
 msgid "Your shift on %s changed"
-msgstr "Giliran kerja Anda pada %s berubah"
+msgstr "Sif Anda pada %s berubah"
 
 #. module: pb_me_portal
 #. odoo-python
@@ -553,12 +553,12 @@ msgstr "Waktu pemberitahuan diaktifkan"
 #. odoo-python
 #: code:addons/pb_me_portal/models/alerts.py:0
 msgid "Your shift changed"
-msgstr "Giliran kerja Anda berubah"
+msgstr "Sif Anda berubah"
 
 #. module: pb_me_portal
 #: model_terms:ir.ui.view,arch_db:pb_me_portal.employee_alerts
 msgid "See updates about your pay, leave and shifts."
-msgstr "Lihat kabar terbaru tentang gaji, cuti, dan giliran kerja Anda."
+msgstr "Lihat kabar terbaru tentang gaji, cuti, dan sif Anda."
 
 #. module: pb_me_portal
 #: model_terms:ir.ui.view,arch_db:pb_me_portal.employee_alerts
@@ -737,7 +737,7 @@ msgstr "<span class=\"pbme-need-body\"><b>Sesuatu membutuhkanmu</b><span class=\
 #. module: pb_me_portal
 #: model_terms:ir.ui.view,arch_db:pb_me_portal.pbme_need_row
 msgid "<span class=\"pbme-need-body\"><b>Your goals are waiting to be set</b><span class=\"pbme-need-d\">Agree them with your manager</span></span>"
-msgstr "<span class=\"pbme-need-body\"><b>Tujuan Anda sedang menunggu untuk ditetapkan</b><span class=\"pbme-need-d\">Setujui dengan manajer Anda</span></span>"
+msgstr "<span class=\"pbme-need-body\"><b>Tujuan Anda belum ditetapkan</b><span class=\"pbme-need-d\">Sepakati tujuan bersama atasan Anda</span></span>"
 
 #. module: pb_me_portal
 #: model_terms:ir.ui.view,arch_db:pb_me_portal.pbme_need_row
@@ -772,7 +772,7 @@ msgstr "<span class=\"pbme-need-d\">Unggah perpanjangan sehingga HR dapat memver
 #. module: pb_me_portal
 #: model_terms:ir.ui.view,arch_db:pb_me_portal.pbme_need_row
 msgid "<span class=\"pbme-need-d\">With your manager</span>"
-msgstr "<span class=\"pbme-need-d\">Menunggu manajer Anda</span>"
+msgstr "<span class=\"pbme-need-d\">Menunggu persetujuan atasan Anda</span>"
 
 #. module: pb_me_portal
 #: model_terms:ir.ui.view,arch_db:pb_me_portal.portal_my_payslips
@@ -930,6 +930,7 @@ msgstr "Perjalanan dinas"
 
 #. module: pb_me_portal
 #. odoo-python
+#: code:addons/pb_me_portal/controllers/portal.py:0
 #: code:addons/pb_me_portal/models/pb_me_home.py:0
 msgid "Cancelled"
 msgstr "Dibatalkan"
@@ -1027,7 +1028,8 @@ msgid "Documents"
 msgstr "Dokumen"
 
 #. module: pb_me_portal
-#: model_terms:ir.ui.view,arch_db:pb_me_portal.portal_my_requests
+#. odoo-python
+#: code:addons/pb_me_portal/controllers/portal.py:0
 msgid "Done"
 msgstr "Selesai"
 
@@ -1050,7 +1052,7 @@ msgstr "Draf"
 #. module: pb_me_portal
 #: model_terms:ir.ui.view,arch_db:pb_me_portal.portal_my_profile
 msgid "Edit any field below and submit for HR review. Blank fields are left unchanged."
-msgstr "Edit bidang apa pun di bawah dan kirimkan untuk peninjauan SDM. Bidang kosong dibiarkan tidak berubah."
+msgstr "Ubah data di bawah ini, lalu kirim untuk ditinjau oleh HR. Kolom yang kosong tidak akan diubah."
 
 #. module: pb_me_portal
 #. odoo-python
@@ -1136,13 +1138,13 @@ msgstr "Temukan siapa pun, lihat tim"
 #. module: pb_me_portal
 #: model_terms:ir.ui.view,arch_db:pb_me_portal.pbme_need_sentence
 msgid "HR <b>approved</b> your profile change."
-msgstr "SDM <b>disetujui</b> perubahan profil Anda."
+msgstr "HR <b>menyetujui</b> perubahan profil Anda."
 
 #. module: pb_me_portal
 #. odoo-python
 #: code:addons/pb_me_portal/models/pb_profile_change_request.py:0
 msgid "HR Review"
-msgstr "Tinjauan SDM"
+msgstr "Tinjauan HR"
 
 #. module: pb_me_portal
 #. odoo-python
@@ -1617,8 +1619,8 @@ msgstr "Terverifikasi"
 
 #. module: pb_me_portal
 #: model_terms:ir.ui.view,arch_db:pb_me_portal.portal_my_payslips
-msgid "View"
-msgstr "Tampilan"
+msgid "View payslip"
+msgstr "Lihat"
 
 #. module: pb_me_portal
 #: model_terms:ir.ui.view,arch_db:pb_me_portal.portal_my_home_ess
@@ -1635,7 +1637,7 @@ msgstr "Menunggu persetujuan"
 #. odoo-python
 #: code:addons/pb_me_portal/models/pb_me_home.py:0
 msgid "Waiting for the manager"
-msgstr "Menunggu manajer"
+msgstr "Menunggu atasan"
 
 #. module: pb_me_portal
 #: model_terms:ir.ui.view,arch_db:pb_me_portal.portal_my_requests
@@ -1669,7 +1671,7 @@ msgstr "Perubahan yang diajukan"
 #. odoo-python
 #: code:addons/pb_me_portal/models/pb_me_home.py:0
 msgid "What you and your manager agreed"
-msgstr "Apa yang Anda dan manajer Anda sepakati"
+msgstr "Kesepakatan Anda dengan atasan"
 
 #. module: pb_me_portal
 #. odoo-python
@@ -1704,7 +1706,7 @@ msgstr "Siapa yang masih memiliki kursus untuk diselesaikan"
 #. odoo-python
 #: code:addons/pb_me_portal/models/pb_me_home.py:0
 msgid "With HR"
-msgstr "Di bagian SDM"
+msgstr "Sedang ditinjau HR"
 
 #. module: pb_me_portal
 #: model_terms:ir.ui.view,arch_db:pb_me_portal.portal_my_requests
@@ -1715,13 +1717,13 @@ msgstr "Menunggu pihak lain"
 #. odoo-python
 #: code:addons/pb_me_portal/models/pb_me_home.py:0
 msgid "With the manager"
-msgstr "Dengan manajer"
+msgstr "Sedang ditinjau atasan"
 
 #. module: pb_me_portal
 #. odoo-python
 #: code:addons/pb_me_portal/models/pb_me_home.py:0
 msgid "With your manager"
-msgstr "Menunggu manajer Anda"
+msgstr "Menunggu persetujuan atasan Anda"
 
 #. module: pb_me_portal
 #. odoo-python
@@ -1827,7 +1829,7 @@ msgstr "Gaji berikutnya akan masuk dalam"
 #. module: pb_me_portal
 #: model_terms:ir.ui.view,arch_db:pb_me_portal.pbme_need_sentence
 msgid "Your overtime request is <b>waiting with your manager.</b>"
-msgstr "Permintaan lembur Anda adalah <b>menunggu bersama manajermu.</b>"
+msgstr "Pengajuan lembur Anda <b>menunggu persetujuan atasan.</b>"
 
 #. module: pb_me_portal
 #: model_terms:ir.ui.view,arch_db:pb_me_portal.portal_my_payslips
@@ -1847,7 +1849,7 @@ msgstr "Ringkasan pajak penghasilan pribadi Anda, periode demi periode."
 #. module: pb_me_portal
 #: model_terms:ir.ui.view,arch_db:pb_me_portal.pbme_need_sentence
 msgid "Your profile change is <b>with HR.</b>"
-msgstr "Perubahan profil Anda adalah <b>dengan SDM.</b>"
+msgstr "Perubahan profil Anda <b>sedang ditinjau HR.</b>"
 
 #. module: pb_me_portal
 #. odoo-python
@@ -1888,7 +1890,7 @@ msgstr "menunggu konfirmasi Anda."
 #. module: pb_me_portal
 #: model_terms:ir.ui.view,arch_db:pb_me_portal.pbme_need_sentence
 msgid "are waiting with your manager."
-msgstr "menunggu persetujuan manajer Anda."
+msgstr "menunggu persetujuan atasan Anda."
 
 #. module: pb_me_portal
 #: model_terms:ir.ui.view,arch_db:pb_me_portal.pbme_need_sentence
@@ -2066,3 +2068,35 @@ msgstr "Hari libur perusahaan per negara"
 #: model_terms:ir.ui.view,arch_db:pb_me_portal.portal_my_home_ess
 msgid "My Portal"
 msgstr "Portal saya"
+
+#. module: pb_me_portal
+#. odoo-python
+#: code:addons/pb_me_portal/controllers/portal.py:0
+msgid "Gross"
+msgstr "Gaji bruto"
+
+#. module: pb_me_portal
+#: model_terms:ir.ui.view,arch_db:pb_me_portal.portal_my_taxsheet
+msgid "Year to date"
+msgstr "Sejak awal tahun"
+
+#. module: pb_me_portal
+#: model_terms:ir.ui.view,arch_db:pb_me_portal.pbme_clock_locations
+msgid "Clock-in"
+msgstr "Absen masuk"
+
+#. module: pb_me_portal
+#: model_terms:ir.ui.view,arch_db:pb_me_portal.pbme_clock_locations
+msgid "Clock-out"
+msgstr "Absen pulang"
+
+#. module: pb_me_portal
+#: model_terms:ir.ui.view,arch_db:pb_me_portal.pbme_clock_locations
+msgid "Open map"
+msgstr "Buka peta"
+
+#. module: pb_me_portal
+#. odoo-python
+#: code:addons/pb_me_portal/models/pb_me_home.py:0
+msgid "Addresses"
+msgstr "Alamat"

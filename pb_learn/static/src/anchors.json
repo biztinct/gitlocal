@@ -1888,7 +1888,7 @@
     "wf-timeoff": {
       "screen": "wftimeoff",
       "file": "pb_timeoff/static/src/xml/pb_timeoff.xml",
-      "desc": "Time Off head: month and Apply for."
+      "desc": "Time Off header with the month and Apply for leave."
     },
     "wf-outtoday": {
       "screen": "wftimeoff",

@@ -429,7 +429,7 @@ class PbClose(models.AbstractModel):
         # --- days that are legitimately empty --------------------------------
         Engine = self.env['pb.attendance.exception.engine']
         trip_map = Engine._trip_days(emp_ids, df, dt)
-        leave_map = Engine._leave_days(emp_ids, df, dt)
+        leave_map, approved_parts = Engine._leave_maps(emp_ids, df, dt)
         # TIMESHEETS S2 fix round (B1): a paid public / company holiday with
         # no clock times is not a missing punch — the exception engine's own
         # rule, read the way pay reads holidays
@@ -485,7 +485,15 @@ class PbClose(models.AbstractModel):
 
                 kinds = []
                 if day_shifts and not day_atts:
-                    kinds.append('missing_punch')
+                    # Exceptions hides a shift while leave is waiting. Weekly
+                    # Close must keep the missing punch until leave is approved.
+                    if any(Engine._missing_punch_due(
+                            shift, now, today, approved_parts, waiting_days={}, waiting_parts={})
+                           for shift in day_shifts):
+                        kinds.append('missing_punch')
+                    elif (emp.id, d) not in ot_pending:
+                        # Still running or covered by leave. Do not call it clean either.
+                        continue
                 if any(self._open_punch_is_stale(a, now, Rule, open_h_cache)
                        for a in day_atts):
                     kinds.append('missing_checkout')
@@ -736,13 +744,19 @@ class PbClose(models.AbstractModel):
                     ('date', '>=', df), ('date', '<=', dt),
                     ('state', '=', 'submitted')])
         unlocked = [d for d in days if d not in locked_days]
+        return self._checklist_rows(ot_open, corr_open, open_flags, unlocked)
+
+    @api.model
+    def _checklist_rows(self, ot_open, corr_open, open_flags, unlocked):
         return [
             {'key': 'ot', 'done': ot_open == 0,
              'label': (_("Overtime all decided") if ot_open == 0
-                       else _("%s overtime request(s) undecided", ot_open))},
+                       else _("1 overtime request awaiting a decision") if ot_open == 1
+                       else _("%s overtime requests awaiting a decision", ot_open))},
             {'key': 'corrections', 'done': corr_open == 0,
              'label': (_("Corrections all decided") if corr_open == 0
-                       else _("%s correction(s) awaiting approval", corr_open))},
+                       else _("1 correction awaiting approval") if corr_open == 1
+                       else _("%s corrections awaiting approval", corr_open))},
             {'key': 'flags', 'done': open_flags == 0,
              'label': (_("No exceptions open") if open_flags == 0
                        else _("%s exception(s) open", open_flags))},

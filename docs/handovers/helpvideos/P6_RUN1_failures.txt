@@ -1,0 +1,186 @@
+# P6 run 1 — recordings on the fixed screens (28 Dec 2026)
+
+Passed and failed per case and screen language:
+answers.ask-hr en: PASS (51.937s) 
+answers.ask-hr vi: PASS (51.576s) 
+answers.ask-hr id: PASS (54.17s) 
+answers.read-policies en: PASS (28.413s) 
+answers.read-policies vi: PASS (25.567s) 
+answers.read-policies id: PASS (25.993s) 
+answers.see-your-requests en: PASS (22.336s) 
+answers.see-your-requests vi: PASS (21.851s) 
+answers.see-your-requests id: PASS (21.904s) 
+leave.add-a-document en: FAIL (26.124s) 
+leave.add-a-document vi: FAIL (26.113s) 
+leave.add-a-document id: FAIL (26.132s) 
+leave.ask-for-days-off en: FAIL (36.345s) 
+leave.ask-for-days-off vi: FAIL (36.084s) 
+leave.ask-for-days-off id: FAIL (36.184s) 
+leave.ask-for-half-a-day en: FAIL (47.292s) 
+leave.ask-for-half-a-day vi: FAIL (46.969s) 
+leave.ask-for-half-a-day id: FAIL (46.474s) 
+leave.holidays-and-who-is-away en: PASS (33.899s) 
+leave.holidays-and-who-is-away vi: PASS (34.346s) 
+leave.holidays-and-who-is-away id: PASS (34.474s) 
+leave.see-days-left en: PASS (15.163s) 
+leave.see-days-left vi: PASS (15.197s) 
+leave.see-days-left id: PASS (15.312s) 
+leave.see-where-your-request-is en: FAIL (29.941s) 
+leave.see-where-your-request-is vi: FAIL (29.683s) 
+leave.see-where-your-request-is id: FAIL (29.787s) 
+leave.withdraw-a-request en: FAIL (25.746s) 
+leave.withdraw-a-request vi: FAIL (25.885s) 
+leave.withdraw-a-request id: FAIL (26.05s) 
+office.add-an-employee en: PASS (97.179s) 
+office.add-an-employee vi: PASS (97.51s) 
+office.add-an-employee id: PASS (98.116s) 
+office.approve-leave en: FAIL (28.451s) 
+office.approve-leave vi: FAIL (28.435s) 
+office.approve-leave id: FAIL (28.717s) 
+office.close-the-time en: FAIL (45.91s) 
+office.close-the-time vi: FAIL (46.698s) 
+office.close-the-time id: FAIL (46.162s) 
+office.run-a-pay-run en: FAIL (110.223s) 
+office.run-a-pay-run vi: FAIL (36.244s) 
+office.run-a-pay-run id: FAIL (36.146s) 
+pay.open-your-payslip en: PASS (1 unchecked) (24.613s) 
+pay.open-your-payslip vi: PASS (1 unchecked) (24.679s) 
+pay.open-your-payslip id: PASS (1 unchecked) (24.594s) 
+pay.see-your-tax en: PASS (22.283s) 
+pay.see-your-tax vi: FAIL (14.196s) 
+pay.see-your-tax id: FAIL (14.21s) 
+pay.understand-your-payslip en: PASS (28.251s) 
+pay.understand-your-payslip vi: PASS (30.684s) 
+pay.understand-your-payslip id: PASS (29.807s) 
+start.put-on-your-phone en: PASS (23.411s) 
+start.put-on-your-phone vi: PASS (23.583s) 
+start.put-on-your-phone id: PASS (23.839s) 
+start.sign-in-and-home en: PASS (27.727s) 
+start.sign-in-and-home vi: FAIL (14.152s) 
+start.sign-in-and-home id: PASS (28.766s) 
+time.ask-for-overtime en: FAIL (44.844s) 
+time.ask-for-overtime vi: FAIL (44.344s) 
+time.ask-for-overtime id: FAIL (45.108s) 
+time.clock-in-and-out en: PASS (23.809s) 
+time.clock-in-and-out vi: PASS (24.316s) 
+time.clock-in-and-out id: PASS (24.21s) 
+time.fix-a-clock-time en: PASS (41.665s) 
+time.fix-a-clock-time vi: PASS (42.415s) 
+time.fix-a-clock-time id: PASS (44.241s) 
+time.read-your-timesheet en: PASS (23.44s) 
+time.read-your-timesheet vi: PASS (24.283s) 
+time.read-your-timesheet id: PASS (24.403s) 
+time.see-and-confirm-shifts en: PASS (20.819s) 
+time.see-and-confirm-shifts vi: PASS (21.955s) 
+time.see-and-confirm-shifts id: PASS (21.209s) 
+
+Failure lines (with the line before the verdict):
+  - waiting for locator('[data-pbew-leave]:has(.pbme-badge--confirm)').filter({ has: locator('.pbew-lv-when > span:first-child').filter({ hasText: '2027-01-14' }) }).locator('details:has(form[data-pbew-docform])').locator('summary') to be visible
+
+leave.add-a-document en: FAIL (26.124s) 
+--
+  - waiting for locator('[data-pbew-leave]:has(.pbme-badge--confirm)').filter({ has: locator('.pbew-lv-when > span:first-child').filter({ hasText: '2027-01-14' }) }).locator('details:has(form[data-pbew-docform])').locator('summary') to be visible
+
+leave.add-a-document vi: FAIL (26.113s) 
+--
+  - waiting for locator('[data-pbew-leave]:has(.pbme-badge--confirm)').filter({ has: locator('.pbew-lv-when > span:first-child').filter({ hasText: '2027-01-14' }) }).locator('details:has(form[data-pbew-docform])').locator('summary') to be visible
+
+leave.add-a-document id: FAIL (26.132s) 
+FAIL Dates and waiting state in My requests: Expected annual leave 2027-01-11 to 2027-01-13 waiting for approval, saw ["Sick leave\nWaiting Approval\n14 Jan 2027 ·1 day\nWithdraw\nAdd a document","Annual leave\nWaiting Approval\n11 Jan 2027 to 13 Jan 2027 ·3 days\nWithdraw\nAdd a document","Annual leave\nApproved\n2 Nov 2026 to 4 Nov 2026 ·3 days\nAdd a document"]
+leave.ask-for-days-off en: FAIL (36.345s) 
+FAIL Dates and waiting state in My requests: Expected annual leave 2027-01-11 to 2027-01-13 waiting for approval, saw ["Nghỉ ốm\nChờ Duyệt\n14 thg 1 2027 ·1 ngày\nRút lại\nThêm giấy tờ","Nghỉ phép năm\nChờ Duyệt\n11 thg 1 2027 đến 13 thg 1 2027 ·3 ngày\nRút lại\nThêm giấy tờ","Nghỉ phép năm\nĐã Duyệt\n2 thg 11 2026 đến 4 thg 11 2026 ·3 ngày\nThêm giấy tờ"]
+leave.ask-for-days-off vi: FAIL (36.084s) 
+FAIL Dates and waiting state in My requests: Expected annual leave 2027-01-11 to 2027-01-13 waiting for approval, saw ["Cuti sakit\nMenunggu Persetujuan\n14 Jan 2027 ·1 hari\nTarik\nTambahkan dokumen","Cuti tahunan\nMenunggu Persetujuan\n11 Jan 2027 sampai 13 Jan 2027 ·3 hari\nTarik\nTambahkan dokumen","Cuti tahunan\nDisetujui\n2 Nov 2026 sampai 4 Nov 2026 ·3 hari\nTambahkan dokumen"]
+leave.ask-for-days-off id: FAIL (36.184s) 
+--
+  - waiting for locator('[data-pbew-leave]').filter({ has: locator('.pbew-lv-when > span:first-child').filter({ hasText: '2027-01-12' }) }) to be visible
+
+leave.ask-for-half-a-day en: FAIL (47.292s) 
+--
+  - waiting for locator('[data-pbew-leave]').filter({ has: locator('.pbew-lv-when > span:first-child').filter({ hasText: '2027-01-12' }) }) to be visible
+
+leave.ask-for-half-a-day vi: FAIL (46.969s) 
+--
+  - waiting for locator('[data-pbew-leave]').filter({ has: locator('.pbew-lv-when > span:first-child').filter({ hasText: '2027-01-12' }) }) to be visible
+
+leave.ask-for-half-a-day id: FAIL (46.474s) 
+--
+  - waiting for locator('[data-pbew-leave]').filter({ has: locator('.pbew-lv-when > span:first-child').filter({ hasText: '2027-01-14' }) }).locator('.pbme-badge--confirm') to be visible
+
+leave.see-where-your-request-is en: FAIL (29.941s) 
+--
+  - waiting for locator('[data-pbew-leave]').filter({ has: locator('.pbew-lv-when > span:first-child').filter({ hasText: '2027-01-14' }) }).locator('.pbme-badge--confirm') to be visible
+
+leave.see-where-your-request-is vi: FAIL (29.683s) 
+--
+  - waiting for locator('[data-pbew-leave]').filter({ has: locator('.pbew-lv-when > span:first-child').filter({ hasText: '2027-01-14' }) }).locator('.pbme-badge--confirm') to be visible
+
+leave.see-where-your-request-is id: FAIL (29.787s) 
+--
+  - waiting for locator('[data-pbew-leave]').filter({ has: locator('.pbew-lv-when > span:first-child').filter({ hasText: '2027-01-14' }) }) to be visible
+
+leave.withdraw-a-request en: FAIL (25.746s) 
+--
+  - waiting for locator('[data-pbew-leave]').filter({ has: locator('.pbew-lv-when > span:first-child').filter({ hasText: '2027-01-14' }) }) to be visible
+
+leave.withdraw-a-request vi: FAIL (25.885s) 
+--
+  - waiting for locator('[data-pbew-leave]').filter({ has: locator('.pbew-lv-when > span:first-child').filter({ hasText: '2027-01-14' }) }) to be visible
+
+leave.withdraw-a-request id: FAIL (26.05s) 
+--
+FAIL Every office caption has a checked target: Expected true, saw false
+FAIL Office duration and chapters: Expected true, saw false
+office.approve-leave en: FAIL (28.451s) 
+--
+FAIL Every office caption has a checked target: Expected true, saw false
+FAIL Office duration and chapters: Expected true, saw false
+office.approve-leave vi: FAIL (28.435s) 
+--
+FAIL Every office caption has a checked target: Expected true, saw false
+FAIL Office duration and chapters: Expected true, saw false
+office.approve-leave id: FAIL (28.717s) 
+--
+FAIL Every office caption has a checked target: Expected true, saw false
+FAIL Office duration and chapters: Expected true, saw false
+office.close-the-time en: FAIL (45.91s) 
+--
+FAIL Every office caption has a checked target: Expected true, saw false
+FAIL Office duration and chapters: Expected true, saw false
+office.close-the-time vi: FAIL (46.698s) 
+--
+FAIL Every office caption has a checked target: Expected true, saw false
+FAIL Office duration and chapters: Expected true, saw false
+office.close-the-time id: FAIL (46.162s) 
+FAIL Complete case at step 9: page.waitForFunction: Timeout 45000ms exceeded.
+office.run-a-pay-run en: FAIL (110.223s) 
+--
+
+FAIL Office duration and chapters: Expected true, saw false
+office.run-a-pay-run vi: FAIL (36.244s) 
+--
+
+FAIL Office duration and chapters: Expected true, saw false
+office.run-a-pay-run id: FAIL (36.146s) 
+--
+pay.see-your-tax en: PASS (22.283s) 
+FAIL Three pay periods each show the seeded tax deduction: Unexpected tax row for Nov 2026: thg 11 2026 19.030.000 ₫ - 1.440.000 ₫ - 270.000 ₫ - 180.000 ₫ - 421.500 ₫
+pay.see-your-tax vi: FAIL (14.196s) 
+FAIL Three pay periods each show the seeded tax deduction: Unexpected tax row for Oct 2026: Okt 2026 19.030.000 ₫ - 1.440.000 ₫ - 270.000 ₫ - 180.000 ₫ - 421.500 ₫
+pay.see-your-tax id: FAIL (14.21s) 
+--
+start.sign-in-and-home en: PASS (27.727s) 
+FAIL Home greets the signed-in employee: Expected "Nguyen" in the greeting, saw "Lan Nguyen"
+start.sign-in-and-home vi: FAIL (14.152s) 
+--
+  - waiting for locator('.pbew-wk tbody tr').filter({ has: locator('td:first-child b').filter({ hasText: /^2027-01-05$/ }) }) to be visible
+
+time.ask-for-overtime en: FAIL (44.844s) 
+--
+  - waiting for locator('.pbew-wk tbody tr').filter({ has: locator('td:first-child b').filter({ hasText: /^2027-01-05$/ }) }) to be visible
+
+time.ask-for-overtime vi: FAIL (44.344s) 
+--
+  - waiting for locator('.pbew-wk tbody tr').filter({ has: locator('td:first-child b').filter({ hasText: /^2027-01-05$/ }) }) to be visible
+
+time.ask-for-overtime id: FAIL (45.108s) 

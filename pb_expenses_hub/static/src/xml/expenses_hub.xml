@@ -41,7 +41,7 @@
 
         <div t-elif="ek === 'calm'" class="pbcl-empty">
           <span class="pbcl-empty__ic" t-out="ic('checkCircle', 26)"/>
-          <h3>Nothing is waiting approval</h3>
+          <h3>Nothing is waiting for approval</h3>
           <p>Every claim sent in has been decided.</p>
           <button type="button" class="pbcl-btn" t-on-click="showEverything">Show every claim</button>
         </div>
@@ -56,7 +56,7 @@
         <div t-elif="ek === 'filters'" class="pbcl-empty">
           <span class="pbcl-empty__ic" t-out="ic('filter', 26)"/>
           <h3>No claim matches these filters</h3>
-          <p>Remove a filter above, or start again from the claims waiting approval.</p>
+          <p>Remove a filter above, or start again from the claims waiting for approval.</p>
           <button type="button" class="pbcl-btn pbcl-btn--primary" t-on-click="startAgain">Start again</button>
         </div>
 

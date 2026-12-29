@@ -23,7 +23,7 @@ from odoo.modules.module import get_module_path
 from odoo.tests import BaseCase, HttpCase, new_test_user, tagged
 from odoo.tools.translate import PoFileReader, xml_translate
 
-from ..controllers import app
+from ..controllers import app, login
 from ..controllers.app import BUILD, _icon_png, _short_name
 from ..models.ir_http import _PUBLIC_ASSETS
 from ..models.website import _scan_picture
@@ -193,6 +193,49 @@ class TestEmployeeApp(HttpCase):
             lang = self.env['res.lang']._activate_lang(code)
             self.site.language_ids |= lang
         return lang
+
+    def test_sign_in_words_in_the_page_language(self):
+        for code, email, password, button in [
+                ('en_US', 'Enter your email', 'Enter your password', 'Log in'),
+                ('fr_FR', None, None, None),
+                ('vi_VN', 'Nhập email của bạn', 'Nhập mật khẩu của bạn', 'Đăng nhập'),
+                ('id_ID', 'Masukkan email Anda', 'Masukkan kata sandi Anda', 'Masuk')]:
+            with self.subTest(language=code):
+                # A previous frontend_lang cookie can redirect the unprefixed default page.
+                self.opener.cookies.clear()
+                lang = self.env['res.lang'].search([('code', '=', code), ('active', '=', True)], limit=1)
+                if not lang:
+                    self.skipTest(f'{code} is not installed. Enable it before the test upgrade.')
+                if code == 'fr_FR':
+                    # Compare with the installed base view before our inherited changes.
+                    base = etree.fromstring(self.env.ref('web.login').with_context(lang=code).arch_db.encode())
+                    email, = base.xpath('//input[@id="login"]/@placeholder')
+                    password, = base.xpath('//input[@id="password"]/@placeholder')
+                    button, = base.xpath('//button[@type="submit" and not(@name)]/text()')
+                    button = button.strip()
+                self.site.language_ids |= lang
+                prefix = '' if lang == self.site.default_lang_id else '/' + lang.url_code
+                doc = html.fromstring(self._get(prefix + '/web/login').text)
+                self.assertEqual(doc.xpath('//input[@id="login"]/@placeholder'), [email])
+                self.assertEqual(doc.xpath('//input[@id="password"]/@placeholder'), [password])
+                self.assertIn(button, [b.text_content().strip() for b in doc.xpath('//button[@type="submit"]')])
+                if code == 'vi_VN':
+                    self.assertFalse(doc.xpath('//footer//a[normalize-space()="Hợp pháp"]'))
+
+    def test_wrong_sign_in_words_in_the_page_language(self):
+        for code, expected in [('id_ID', 'Email atau kata sandi salah'),
+                               ('vi_VN', 'Email hoặc mật khẩu không đúng.')]:
+            with self.subTest(language=code):
+                if not self.env['res.lang']._lang_get(code):
+                    self.skipTest(f'Enable {code} before the test upgrade.')
+                env = self.env(context=dict(self.env.context, lang=code))
+                base = login.code_translations.get_python_translations('web', code)
+                values = {'error': base.get('Wrong login/password') or 'Wrong login/password'}
+                login._login_words(env, values)
+                self.assertEqual(values['error'], expected)
+                other = {'error': 'Account locked'}
+                login._login_words(env, other)
+                self.assertEqual(other['error'], 'Account locked')
 
     def test_app_languages(self):
         second = self._second_language()

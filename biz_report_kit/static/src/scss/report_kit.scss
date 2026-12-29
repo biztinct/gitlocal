@@ -1,0 +1,156 @@
+.brk-report {
+    box-sizing:border-box; width:100%; max-width:100%; min-width:0; margin:0 auto;
+    font:14px/1.55 Inter,'DejaVu Sans',Arial,sans-serif; color:#0f172a; background:white;
+    border-top:4px solid; overflow-wrap:anywhere; font-variant-numeric:tabular-nums;
+}
+.brk-report * {box-sizing:border-box; min-width:0;}
+.brk-report .brk-title {font-size:30px; line-height:1.2; letter-spacing:-.03em; margin:8px 0 6px; font-weight:700;}
+.brk-heading {margin:26px 0 10px; font-size:18px; font-weight:600;}
+.brk-sub,.brk-muted,.brk-note,.brk-notes,.brk-footer,.brk-brand {color:#475569;}
+.brk-sub {margin:0 0 20px;}
+.brk-logo {display:block; max-width:140px; max-height:46px;}
+.brk-brand {font-weight:600; font-size:13px;}
+.brk-card {border:1px solid #e2e8f0; border-radius:12px; padding:16px; background:#f8fafc;}
+.brk-value {font-size:24px; line-height:1.3; font-weight:700; letter-spacing:-.03em; margin:5px 0;}
+.brk-fig {font-weight:600;}
+.brk-good {color:#047047;}
+.brk-bad {color:#b42318;}
+.brk-neutral {color:#475569;}
+.brk-chart {margin:20px 0; padding:8px 0;}
+.brk-report svg {display:block;}
+.brk-card svg {margin-top:8px;}
+.brk-finding,.brk-commentary,.brk-empty {border-radius:8px; padding:14px 18px; margin:14px 0; background:#f8fafc;}
+.brk-finding {background:#eef2ff; border-left:3px solid #4f46e5;}
+.brk-commentary strong {display:block; color:#475569; font-size:12px;}
+.brk-note,.brk-notes,.brk-footer {font-size:12px;}
+.brk-notes {padding-left:18px;}
+.brk-table {width:100%; border-collapse:collapse; color:#0f172a; font-size:13px;}
+.brk-table caption {text-align:left; caption-side:top; font-size:16px; font-weight:600; padding:8px 0;}
+.brk-table td,.brk-table th {border-bottom:1px solid #e2e8f0; padding:10px 12px; font-weight:400;}
+.brk-table thead th,.brk-table tfoot td,.brk-table tfoot th {font-weight:600; background:#eef2ff;}
+.brk-table thead th {background:#f1f5f9; color:#475569;}
+.brk-zebra tbody tr:nth-child(even) {background:#f8fafc;}
+.brk-table .brk-num {text-align:right; white-space:nowrap;}
+.brk-label {text-align:left;}
+.brk-footer,.brk-break {margin:26px 0 0; border-top:1px solid #e2e8f0; padding-top:14px;}
+/* Screen */
+.brk-chart {max-width:100%; overflow-x:auto;}
+.brk-chart:focus-visible {outline:3px solid #4f46e5; outline-offset:2px;}
+/* Keep the chart at its native scale even in narrow panels. */
+.brk-report .brk-chart svg {min-width:560px; width:max(100%,720px); height:auto;}
+.brk-card svg {width:100%; height:auto; max-height:44px;}
+.brk-report {max-width:1080px; padding:28px; container-type:inline-size;}
+.brk-kpis,.brk-pair {display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,205px),1fr)); gap:12px; margin:16px 0;}
+.brk-pair {grid-template-columns:repeat(2,minmax(0,1fr));}
+.brk-findings {display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr)); gap:12px;}
+.brk-findings .brk-finding {margin:0;}
+.brk-scroll {max-width:100%; overflow-x:auto; margin:18px 0; border-radius:8px;}
+.brk-scroll:focus-visible {outline:3px solid #4f46e5; outline-offset:2px;}
+.brk-table th,.brk-table td {min-width:6em;}
+@container (max-width:700px) {
+    .brk-pair {grid-template-columns:1fr;}
+    .brk-kpis {grid-template-columns:repeat(2,minmax(0,1fr));}
+    .brk-value {font-size:18px;}
+    .brk-card {padding:10px;}
+    .brk-report .brk-title {font-size:24px;}
+}
+@media (max-width:600px) {
+    .brk-report {padding:12px;}
+    .brk-chart {margin:8px 0;}
+}
+
+/*
+Copyright (c) 2016 The Inter Project Authors (https://github.com/rsms/inter)
+
+This Font Software is licensed under the SIL Open Font License, Version 1.1.
+This license is copied below, and is also available with a FAQ at:
+http://scripts.sil.org/OFL
+
+-----------------------------------------------------------
+SIL OPEN FONT LICENSE Version 1.1 - 26 February 2007
+-----------------------------------------------------------
+
+PREAMBLE
+The goals of the Open Font License (OFL) are to stimulate worldwide
+development of collaborative font projects, to support the font creation
+efforts of academic and linguistic communities, and to provide a free and
+open framework in which fonts may be shared and improved in partnership
+with others.
+
+The OFL allows the licensed fonts to be used, studied, modified and
+redistributed freely as long as they are not sold by themselves. The
+fonts, including any derivative works, can be bundled, embedded,
+redistributed and/or sold with any software provided that any reserved
+names are not used by derivative works. The fonts and derivatives,
+however, cannot be released under any other type of license. The
+requirement for fonts to remain under this license does not apply
+to any document created using the fonts or their derivatives.
+
+DEFINITIONS
+"Font Software" refers to the set of files released by the Copyright
+Holder(s) under this license and clearly marked as such. This may
+include source files, build scripts and documentation.
+
+"Reserved Font Name" refers to any names specified as such after the
+copyright statement(s).
+
+"Original Version" refers to the collection of Font Software components as
+distributed by the Copyright Holder(s).
+
+"Modified Version" refers to any derivative made by adding to, deleting,
+or substituting -- in part or in whole -- any of the components of the
+Original Version, by changing formats or by porting the Font Software to a
+new environment.
+
+"Author" refers to any designer, engineer, programmer, technical
+writer or other person who contributed to the Font Software.
+
+PERMISSION AND CONDITIONS
+Permission is hereby granted, free of charge, to any person obtaining
+a copy of the Font Software, to use, study, copy, merge, embed, modify,
+redistribute, and sell modified and unmodified copies of the Font
+Software, subject to the following conditions:
+
+1) Neither the Font Software nor any of its individual components,
+in Original or Modified Versions, may be sold by itself.
+
+2) Original or Modified Versions of the Font Software may be bundled,
+redistributed and/or sold with any software, provided that each copy
+contains the above copyright notice and this license. These can be
+included either as stand-alone text files, human-readable headers or
+in the appropriate machine-readable metadata fields within text or
+binary files as long as those fields can be easily viewed by the user.
+
+3) No Modified Version of the Font Software may use the Reserved Font
+Name(s) unless explicit written permission is granted by the corresponding
+Copyright Holder. This restriction only applies to the primary font name as
+presented to the users.
+
+4) The name(s) of the Copyright Holder(s) or the Author(s) of the Font
+Software shall not be used to promote, endorse or advertise any
+Modified Version, except to acknowledge the contribution(s) of the
+Copyright Holder(s) and the Author(s) or with their explicit written
+permission.
+
+5) The Font Software, modified or unmodified, in part or in whole,
+must be distributed entirely under this license, and must not be
+distributed under any other license. The requirement for fonts to
+remain under this license does not apply to any document created
+using the Font Software.
+
+TERMINATION
+This license becomes null and void if any of the above conditions are
+not met.
+
+DISCLAIMER
+THE FONT SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND,
+EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO ANY WARRANTIES OF
+MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT
+OF COPYRIGHT, PATENT, TRADEMARK, OR OTHER RIGHT. IN NO EVENT SHALL THE
+COPYRIGHT HOLDER BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY,
+INCLUDING ANY GENERAL, SPECIAL, INDIRECT, INCIDENTAL, OR CONSEQUENTIAL
+DAMAGES, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING
+FROM, OUT OF THE USE OR INABILITY TO USE THE FONT SOFTWARE OR FROM
+OTHER DEALINGS IN THE FONT SOFTWARE.
+
+*/

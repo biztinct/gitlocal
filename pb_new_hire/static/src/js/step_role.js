@@ -371,7 +371,7 @@ export class StepRole extends Component {
             return { cls: "is-set", value: _t("No letter wording for %s yet", this.props.api.countryName),
                      sub: _t("The general one is used, in %s.", l.language) };
         }
-        return { cls: "is-set", value: _t("In %s", l.language), sub: l.name };
+        return { cls: "is-set", value: _t("Written in %s", l.language), sub: l.name };
     }
     /** P3a: what the country of work asks for (`pb.new.hire.paper`). */
     get papersTile() {

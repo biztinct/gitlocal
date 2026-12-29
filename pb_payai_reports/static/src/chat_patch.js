@@ -1,0 +1,271 @@
+import { markup, onWillUnmount, useEffect, useState } from "@odoo/owl";
+import { _t } from "@web/core/l10n/translation";
+import { useService } from "@web/core/utils/hooks";
+import { patch } from "@web/core/utils/patch";
+import { AiInsightChat, AiInsightChatEmbedded } from "@pb_payroll_ai_insights/components/ai_insight_chat/ai_insight_chat";
+import { AiInsightChatFull } from "@pb_payroll_ai_insights/components/ai_insight_chat/ai_insight_chat_full";
+import { ReportPage } from "./report_page";
+
+// Each patch needs its own super chain. The helper inherits the floating chat.
+function reportChat(full) {
+    return {
+        setup() {
+            super.setup(...arguments);
+            this.reportOrm = useService("orm").silent;
+            this.reportFull = full;
+            this.report = useState({ page: null, pending: "", error: "" });
+            this.reportLabels = {
+                changing: _t("Changing this report"),
+                close: _t("Stop changing this report"),
+                open: _t("Open"),
+            };
+            this.reportTurn = 0;
+            // A protected service call can stay unresolved once its owner
+            // unmounts. Hand an undecided question back to chat immediately.
+            onWillUnmount(() => {
+                this.finishReportCheck?.(false);
+                this.reportTurn++;
+            });
+        },
+
+        get reportBlocked() {
+            return Boolean(this.deskState?.case);
+        },
+
+        async reportCall(method, args, model = "pb.payai.report") {
+            return this.reportOrm.call(model, method, args, this._rpcContext?.() || {});
+        },
+
+        reportMessage(role, content, extra = {}) {
+            if (this.reportBlocked) {
+                return;
+            }
+            const msg = { role, content, chart: null, insights: [],
+                timestamp: new Date().toISOString(), ...extra };
+            if (full) {
+                this.state.messages.push(msg);
+            } else {
+                this._pushMessage(msg);
+            }
+            this._scrollToBottom(true);
+            return this.state.messages.at(-1);
+        },
+
+        reportRefusal(messages, showOnSheet = true) {
+            const text = messages?.join("\n") || _t("I could not do that. Please try again.");
+            this.reportMessage("assistant", text);
+            // On a sheet the chat bubble is behind the report.
+            this.report.error = showOnSheet ? text : "";
+        },
+
+        closeReport() {
+            this.finishReportCheck?.(false);
+            if (this.report.pending) {
+                this.reportTurn++;
+                this.state.isLoading = false;
+            }
+            Object.assign(this.report, { page: null, pending: "", error: "" });
+            this.inputRef.el?.focus();
+        },
+
+        async clearHistory() {
+            this.finishReportCheck?.(null);
+            this.closeReport();
+            return super.clearHistory(...arguments);
+        },
+
+        // A routed helper turn already passed the gate. An answer to a
+        // specific action card must always go straight back to that card.
+        async sendMessage(opts) {
+            if (opts?._fromComposer || this._bypassRouter?.()) {
+                return super.sendMessage(...arguments);
+            }
+            const own = !full && typeof opts?.text === "string";
+            const text = (own ? opts.text : this.state.inputText).trim();
+            if (!text || this.state.isLoading) {
+                return;
+            }
+            if (!own) {
+                this.state.inputText = "";
+            }
+            return this.routeReport(text, opts?.spoken, () => {
+                if (!full) {
+                    return super.sendMessage({ ...opts, text, pushPerson: false });
+                }
+                // The full chat only reads the box. Keep anything newly
+                // typed during the check for the person's next question.
+                const draft = this.state.inputText;
+                this.state.inputText = text;
+                const sent = super.sendMessage();
+                this.state.inputText = draft;
+                return sent;
+            });
+        },
+
+        async routeReport(text, spoken, ordinary, drawsTurn = full) {
+            if (this.report.page) {
+                return this.askReport(text, spoken);
+            }
+            this._collapseContext?.();
+            this.state.showSuggestions = false;
+            const bubble = this.reportMessage("user", text, { spoken: !!spoken });
+            this.state.isLoading = true;
+            // Both leaving and a failed check choose ordinary chat. Only an
+            // explicit history clear discards the question. First answer wins.
+            const closed = new Promise((resolve) => { this.finishReportCheck = resolve; });
+            const check = this.reportCall("rpc_is_report", [text]).catch(() => false);
+            const requested = await Promise.race([closed, check]);
+            this.finishReportCheck = null;
+            this.state.isLoading = false;
+            if (requested === null) {
+                return;
+            }
+            if (requested && !this.reportBlocked) {
+                return this.askReport(text, spoken, bubble);
+            }
+            // The full chat and helper router draw their own user turn
+            // synchronously. Replace the preview in that same render.
+            if (drawsTurn || this.reportBlocked) {
+                const index = this.state.messages.indexOf(bubble);
+                if (index !== -1) {
+                    this.state.messages.splice(index, 1);
+                }
+            }
+            if (this.reportBlocked) {
+                return this.deskAsk(text, { spoken });
+            }
+            return ordinary();
+        },
+
+        askReport(text, spoken = false, bubble) {
+            const id = this.report.page?.report_id;
+            return this.loadReport("rpc_ask", id ? [text, id] : [text], spoken, bubble);
+        },
+
+        openReport(id) {
+            return this.loadReport("rpc_open", [id]);
+        },
+
+        refreshReport() {
+            return this.loadReport("rpc_refresh", [this.report.page.report_id]);
+        },
+
+        async loadReport(method, args, spoken, bubble) {
+            if (this.reportBlocked || this.state.isLoading) {
+                return;
+            }
+            const turn = ++this.reportTurn;
+            this.state.isLoading = true;
+            this.report.pending = method;
+            this.report.error = "";
+            try {
+                if (method === "rpc_ask") {
+                    // A late history response replaces the message array.
+                    await this._historyReady;
+                    if (turn !== this.reportTurn || this.reportBlocked) {
+                        return;
+                    }
+                    this._stopSpeaking?.();
+                    this._dropKeptAudio?.();
+                    this._collapseContext?.();
+                    if (!full) {
+                        this.state.voiceHint = this.state.voiceError = "";
+                    }
+                    this.state.showSuggestions = false;
+                    if (!bubble || !this.state.messages.includes(bubble)) {
+                        this.reportMessage("user", args[0], { spoken: !!spoken });
+                    }
+                }
+                const result = await this.reportCall(method, args);
+                if (turn !== this.reportTurn || this.reportBlocked) {
+                    return;
+                }
+                if (!result.ok) {
+                    this.reportRefusal(result.messages);
+                    return;
+                }
+                // Only the checked workshop document is markup. Keep its
+                // identity across typing, drawer updates and download polls.
+                this.report.page = result.hidden
+                    ? { report_id: result.report_id, hidden: true, notes: result.notes }
+                    : { ...result, html: markup(result.html) };
+                if (method === "rpc_ask") {
+                    const text = result.hidden ? result.notes.join("\n")
+                        : _t("Your report is ready: %s", result.title);
+                    this.reportMessage("assistant", text, { reportId: result.report_id });
+                }
+            } catch {
+                if (turn === this.reportTurn) {
+                    this.reportRefusal([_t("I could not get the report. Please try again.")]);
+                }
+            } finally {
+                if (turn === this.reportTurn) {
+                    this.report.pending = "";
+                    this.state.isLoading = false;
+                }
+            }
+        },
+    };
+}
+
+// Desk copies the inherited component list onto the embedded class.
+for (const Chat of [AiInsightChat, AiInsightChatFull, AiInsightChatEmbedded]) {
+    Chat.components = { ...Chat.components, ReportPage };
+}
+for (const Chat of [AiInsightChat, AiInsightChatFull]) {
+    patch(Chat.prototype, reportChat(Chat === AiInsightChatFull));
+}
+
+patch(AiInsightChatFull.prototype, {
+    _loadHistory() {
+        this._historyReady = super._loadHistory(...arguments);
+        return this._historyReady;
+    },
+});
+
+patch(AiInsightChat.prototype, {
+    closePanel() {
+        this.finishReportCheck?.(false);
+        return super.closePanel(...arguments);
+    },
+
+    togglePanel() {
+        if (this.state.isOpen) {
+            this.finishReportCheck?.(false);
+        }
+        return super.togglePanel(...arguments);
+    },
+});
+
+patch(AiInsightChatEmbedded.prototype, {
+    setup() {
+        super.setup(...arguments);
+        useEffect((blocked) => {
+            if (blocked && (this.report.page || this.report.pending)) {
+                this.closeReport();
+            }
+        }, () => [this.reportBlocked]);
+    },
+
+    closePanel() {
+        this.finishReportCheck?.(false);
+        return super.closePanel(...arguments);
+    },
+
+    // Check before the guide can claim a typed question or suggestion.
+    _routeAndDispatch(text, options) {
+        if (this.reportBlocked) {
+            return super._routeAndDispatch(...arguments);
+        }
+        return this.routeReport(text, options.spoken, () => super._routeAndDispatch(text, options), true);
+    },
+
+    clearHistory() {
+        // The helper skips its parent entirely for a local-only session.
+        if (!this.state.sessionId) {
+            this.finishReportCheck?.(null);
+            this.closeReport();
+        }
+        return super.clearHistory(...arguments);
+    },
+});

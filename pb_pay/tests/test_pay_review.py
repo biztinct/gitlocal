@@ -841,6 +841,19 @@ class TestPayReview(TransactionCase):
                     with self.assertRaisesRegex(UserError, state):
                         apply._pbs_schedule(translated)
 
+    def test_portal_money_uses_the_readers_separators(self):
+        for lang, whole, cents in [('en_US', '18,000,000 ₫', '$1,234.50'),
+                                   ('vi_VN', '18.000.000 ₫', '$1.234,50'),
+                                   ('id_ID', '18.000.000 ₫', '$1.234,50')]:
+            with self.subTest(lang=lang):
+                if not self.env['res.lang']._lang_get(lang):
+                    self.skipTest(f'Enable {lang} before the test upgrade.')
+                money = self.env['pb.pay.bands'].with_context(lang=lang)._money
+                self.assertEqual(money(18000000, SimpleNamespace(
+                    decimal_places=0, symbol='₫', position='after')), whole)
+                self.assertEqual(money(1234.5, SimpleNamespace(
+                    decimal_places=2, symbol='$', position='before')), cents)
+
     def test_pay_label_builders_read_translated_selections(self):
         import inspect
         from ..models.pb_pay_apply import PbPayApply

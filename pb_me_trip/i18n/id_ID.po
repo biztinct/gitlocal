@@ -888,7 +888,7 @@ msgstr "Perbarui kartu perjalanan"
 #. module: pb_me_trip
 #. odoo-python
 #: code:addons/pb_me_trip/models/me_trip.py:0
-msgid "Waiting approval"
+msgid "Waiting for approval"
 msgstr "Menunggu persetujuan"
 
 #. module: pb_me_trip
@@ -951,7 +951,7 @@ msgstr "Alasan"
 #. odoo-python
 #: code:addons/pb_me_trip/models/me_trip.py:0
 msgid "With HR"
-msgstr "Di bagian SDM"
+msgstr "Di HR"
 
 #. module: pb_me_trip
 #. odoo-python
@@ -1040,7 +1040,7 @@ msgstr "hari"
 #. module: pb_me_trip
 #: model_terms:ir.ui.view,arch_db:pb_me_trip.portal_trip_form
 msgid "day away, counting both ends"
-msgstr "hari lagi, menghitung kedua ujungnya"
+msgstr "hari, termasuk hari pertama dan terakhir"
 
 #. module: pb_me_trip
 #: model_terms:ir.ui.view,arch_db:pb_me_trip.pbme_card_next_trip
@@ -1053,7 +1053,7 @@ msgstr "hari"
 #. module: pb_me_trip
 #: model_terms:ir.ui.view,arch_db:pb_me_trip.portal_trip_form
 msgid "days away, counting both ends"
-msgstr "beberapa hari lagi, menghitung kedua ujungnya"
+msgstr "hari, termasuk hari pertama dan terakhir"
 
 #. module: pb_me_trip
 #: model_terms:ir.ui.view,arch_db:pb_me_trip.pbtr_when
@@ -1089,3 +1089,9 @@ msgstr "menunggu Anda"
 #: model_terms:ir.ui.view,arch_db:pb_me_trip.portal_my_trips
 msgid "with someone"
 msgstr "menunggu pihak lain"
+
+#. module: pb_me_trip
+#. odoo-python
+#: code:addons/pb_me_trip/models/me_trip.py:0
+msgid "Your manager"
+msgstr "Atasan langsung"

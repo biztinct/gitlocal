@@ -467,7 +467,7 @@
           <div class="pbex-panel-t">
             <b t-if="st['step'] and st['step']['who']">With <t t-out="st['step']['who']"/> (<t t-out="st['step']['title']"/>)</b>
             <b t-elif="st['step']">With <t t-out="st['step']['title']"/></b>
-            <b t-else="">Waiting approval</b>
+            <b t-else="">Waiting for approval</b>
             <span>You see each step here as it happens. Need to change something? Take it back first.</span>
           </div>
         </section>

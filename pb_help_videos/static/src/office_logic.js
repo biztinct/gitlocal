@@ -1,0 +1,87 @@
+// Keep the hub's current tab separate from the action in the address bar.
+export function matchesScreen(screen, tag, lens, tab) {
+    return screen.tag === tag && (!screen.lens || screen.lens === lens)
+        && (!screen.tab || screen.tab === tab);
+}
+
+export function choices(guide, preferences) {
+    function pick(list, preferred) {
+        return [preferred || guide.page_lang, guide.lang, "en", ...list].find((v) => list.includes(v));
+    }
+    return {
+        voice: pick(guide.voices, preferences.voice),
+        captions: pick([...guide.captions, "off"], preferences.captions),
+    };
+}
+
+export function preferencesFor(db, uid) {
+    const key = "pb.helpVideos.office." + db + "." + uid;
+    let saved = {};
+    try {
+        const value = JSON.parse(localStorage.getItem(key));
+        if (value && typeof value === "object") saved = value;
+    } catch {
+        // Storage can be disabled.
+    }
+    return {
+        saved,
+        set(name, value) {
+            saved[name] = value;
+            try {
+                localStorage.setItem(key, JSON.stringify(saved));
+            } catch {
+                // Keep in memory until the web client closes.
+            }
+        },
+    };
+}
+
+export class Playback {
+    constructor(video, src) {
+        this.video = video;
+        this.src = src;
+        this.resumeAt = null;
+    }
+
+    voice(lang, switching = false) {
+        const video = this.video;
+        // A second change can arrive before the first file has loaded.
+        const play = !switching || (!video.paused && !video.ended);
+        this.resumeAt = switching ? (this.resumeAt ?? video.currentTime) : null;
+        video.src = this.src + "." + lang + ".mp4";
+        if (play) video.play().catch(() => {}); // Native controls remain available.
+    }
+
+    ready() {
+        if (this.resumeAt !== null && this.video.readyState) {
+            this.video.currentTime = Math.min(this.resumeAt, this.video.duration);
+            this.resumeAt = null;
+        }
+    }
+
+    captions(lang, label, onError) {
+        this.track?.remove();
+        this.track = null;
+        if (lang === "off") return;
+        const track = document.createElement("track");
+        this.track = track;
+        track.kind = "captions";
+        track.label = label;
+        track.srclang = lang;
+        track.default = true;
+        track.onerror = () => {
+            if (this.track === track) onError();
+        };
+        track.src = this.src + "." + lang + ".vtt";
+        this.video.append(track);
+        track.track.mode = "showing";
+    }
+
+    stop() {
+        this.resumeAt = null;
+        this.captions("off");
+        this.video.pause();
+        this.video.removeAttribute("src");
+        this.video.load();
+    }
+}

@@ -27,6 +27,8 @@
  */
 import { Component, useState, useRef, useEffect, onWillStart, onMounted,
          onWillUnmount, onWillPatch, onPatched, markup } from "@odoo/owl";
+import { localization } from "@web/core/l10n/localization";
+import { formatFloat } from "@web/core/utils/numbers";
 import { registry } from "@web/core/registry";
 import { useService } from "@web/core/utils/hooks";
 import { _t } from "@web/core/l10n/translation";
@@ -59,7 +61,7 @@ const DONE_MSG = {
 };
 
 // The five stages of a month, numbered as the Pay Run hub's tracker numbers
-// them (pb.pay.hub _STAGE_DOC). Stage 5 is "every run delivered".
+// them (pb.pay.hub _stage_doc). Stage 5 is "every run delivered".
 const MONTH_STAGES = [
     _t("Not started"), _t("Drafting"), _t("In approval"), _t("Approved"), _t("Delivered"),
 ];
@@ -101,6 +103,13 @@ function monogram(label, key) {
     // Retail → RT, Logistics → LG, Construction → CN (never a clash with CO)
     const rest = src.slice(1).replace(/[aeiouAEIOU]/g, "");
     return (src[0] + (rest[0] || src[1] || "")).toUpperCase();
+}
+
+// Symbols can be shared by several currencies. Check the codes first.
+function netInOneCurrency(runs) {
+    const code = runs[0]?.currency_name;
+    if (!code || runs.some(b => b.currency_name !== code || b.net == null)) return null;
+    return runs.reduce((sum, b) => sum + b.net, 0);
 }
 
 export class PbPayruns extends Component {
@@ -170,9 +179,12 @@ export class PbPayruns extends Component {
         // or not — a lane counts against every OTHER filter (ruling R1).
         this.kit = useFilterKit({
             model: "pb.payruns",
-            noun: _t("pay runs"),
             always: ["stage"],
             onChange: () => this.loadPage(),
+        });
+        // The shared counter prints either "n" or "n of total" before the noun.
+        Object.defineProperty(this.kit, "noun", {
+            get() { return this.total === 1 ? _t("pay run") : _t("pay runs"); },
         });
         this._rects = {};
         this._onKey = this._onKey.bind(this);
@@ -324,7 +336,7 @@ export class PbPayruns extends Component {
     // ================================================================ words
     _runs(n) { return n === 1 ? _t("1 pay run") : _t("%s pay runs", n); }
     _people(n) { return n === 1 ? _t("1 person") : _t("%s people", this.int(n)); }
-    int(n) { return Number(n || 0).toLocaleString(); }
+    int(n) { return formatFloat(Number(n || 0), { digits: [69, 0] }); }
     mono(b) { return monogram(b.division_label, b.division); }
     hue(b) { return hueOf(b.division); }
     initials(name) {
@@ -351,6 +363,10 @@ export class PbPayruns extends Component {
     get monthBatches() { return this.state.monthBatches || []; }
     isPaid(b) { return b.state === "done" && !!(b.delivery && b.delivery.paid); }
     isDelivered(b) { return b.state === "done" && !!(b.delivery && b.delivery.delivered); }
+    get currencyNotice() {
+        return _t("These runs use different currencies (%s). Only amounts in the same currency are added together.",
+            this.state.currencies.join(", "));
+    }
     get manyCurrencies() { return (this.state.currencies || []).length > 1; }
 
     /** The lane in focus: "Where it is" ticked to exactly one step. */
@@ -430,14 +446,14 @@ export class PbPayruns extends Component {
             const runs = rs.filter(b => b.month === m);
             const fold = key === "done";
             const open = !fold || !!this.state.openMonths[m] || !!this.kit.search;
-            const net = runs.reduce((s, b) => s + (b.net || 0), 0);
+            const net = netInOneCurrency(runs);
             const cur = runs[0] && runs[0].currency;
             const count = runs.length === 1 ? _t("1 run") : _t("%s runs", runs.length);
             const topay = runs.filter(b => !this.isPaid(b)).length;
             return {
                 key: m, label: runs[0].month_label || m, runs, fold, open, count, topay,
                 sub: topay ? _t("%(count)s · %(n)s to pay", { count, n: topay }) : count,
-                net: runs.every(b => b.currency === cur) ? this.money(net, cur) : "",
+                net: net !== null ? this.money(net, cur) : "",
             };
         });
     }
@@ -521,8 +537,7 @@ export class PbPayruns extends Component {
             }
         }
         const cur = rs[0] && rs[0].currency;
-        const oneMoney = rs.length && rs.every(b => b.currency === cur);
-        const net = rs.reduce((s, b) => s + (b.net || 0), 0);
+        const net = netInOneCurrency(rs);
         // WDGAP PR-D — the people of an Extra run or a top-up are, nearly
         // always, people the month's regular run already pays: they are
         // not added again. Only a month with no regular run counts them.
@@ -534,8 +549,8 @@ export class PbPayruns extends Component {
             stageLabel: MONTH_STAGES[stage - 1] || "", journey, lead, phrases, ask, tone, next, why,
             stageLine: _t("Stage %(i)s of %(n)s · %(label)s", { i: stage, n: p.total || 5, label: MONTH_STAGES[stage - 1] || "" }),
             movingLine: _t("The month moves when its slowest run does."),
-            net: oneMoney ? this.money(net, cur) : "—",
-            currency: oneMoney ? (rs[0].currency_name || "") : "",
+            net: net !== null ? this.money(net, cur) : "—",
+            currency: net !== null ? (rs[0].currency_name || "") : "",
             meta: rs.length ? _t("%(people)s · %(runs)s", { people: this._people(people), runs: this._runs(rs.length) }) : _t("Nothing computed yet"),
             moving: stage < 5 && rs.length > 0,
         };
@@ -657,7 +672,7 @@ export class PbPayruns extends Component {
             title: a.step ? (total ? _t("Sign-off %(i)s of %(n)s · %(step)s", { i: idx, n: total, step: a.step }) : a.step) : (a.workflow || _t("On its sign-off route")),
             state: b.awaiting_me ? _t("your turn") : a.blocked ? _t("stuck") : _t("in progress"),
             segs, who, blocked: a.blocked || "",
-            withText: who.length ? _t("With %s", who.join(", ")) : _t("With nobody yet"),
+            withText: who.length ? _t("Waiting for %s", who.join(", ")) : _t("With nobody yet"),
         };
     }
     /** The delivery rail of a Done card. */
@@ -766,10 +781,10 @@ export class PbPayruns extends Component {
         const rs = this.selectedIds.map(id => shown.find(b => b.id === id)).filter(Boolean);
         if (!rs.length) return null;
         const cur = rs[0].currency;
-        const net = rs.reduce((s, b) => s + (b.net || 0), 0);
+        const net = netInOneCurrency(rs);
         return {
             n: rs.length === 1 ? _t("1 pay run selected") : _t("%s pay runs selected", rs.length),
-            net: rs.every(b => b.currency === cur) ? _t("%s net", this.money(net, cur)) : "",
+            net: net !== null ? _t("%s net", this.money(net, cur)) : "",
             canSubmit: rs.every(b => b.state === "draft" && b.can_act),
             ids: rs.map(b => b.id),
         };
@@ -795,7 +810,7 @@ export class PbPayruns extends Component {
             { what: _t("Move between runs"), keys: ["↑", "↓"] },
             { what: _t("Move between steps"), keys: ["←", "→"] },
             { what: _t("Quick look"), keys: ["Enter"] },
-            { what: _t("Select / unselect"), keys: ["Space"] },
+            { what: _t("Select / unselect"), keys: [_t("Space")] },
             { what: _t("Submit a draft"), keys: ["S"] },
             { what: _t("Find a run"), keys: ["/"] },
             { what: _t("Close / clear"), keys: ["Esc"] },
@@ -826,7 +841,7 @@ export class PbPayruns extends Component {
             meta: st.status === "done"
                 ? (st.decided_by.length ? _t("Signed off by %s", st.decided_by.join(", ")) : _t("Decided")) + (st.decided_on ? " · " + st.decided_on : "")
                 : st.status === "active"
-                    ? (b.awaiting_me ? _t("Waiting on you") : (st.with.length ? _t("With %s", st.with.join(", ")) : _t("With nobody yet")))
+                    ? (b.awaiting_me ? _t("Waiting on you") : (st.with.length ? _t("Waiting for %s", st.with.join(", ")) : _t("With nobody yet")))
                     : st.status === "skipped" ? _t("Not needed") : _t("Later"),
         }));
     }
@@ -884,12 +899,14 @@ export class PbPayruns extends Component {
         return [
             { key: "gross", label: _t("Gross"), v: this.money(b.gross, b.currency) },
             { key: "ded", label: _t("Deductions"), v: this.money(b.deductions, b.currency) },
-            { key: "cost", label: _t("Employer cost"), v: this.money(b.employer_cost, b.currency) },
+            ...(b.employer_cost == null ? [] : [
+                { key: "cost", label: _t("Company contributions"), v: this.money(b.employer_cost, b.currency) },
+            ]),
             { key: "pp", label: _t("Net per person"), v: b.employees ? this.money((b.net || 0) / b.employees, b.currency) : "—" },
         ];
     }
     fullMoney(b) {
-        const n = Math.round(b.net || 0).toLocaleString();
+        const n = this.int(b.net);
         return b.currency_name ? `${b.currency || ""}${n} ${b.currency_name}` : `${b.currency || ""}${n}`;
     }
 
@@ -906,9 +923,9 @@ export class PbPayruns extends Component {
         const cur = symbol || this.state.currency || "₫";
         const a = Math.abs(n);
         const sign = n < 0 ? "−" : "";
-        if (a >= 1e9) return sign + cur + (a / 1e9).toFixed(2) + "B";
-        if (a >= 1e6) return sign + cur + (a / 1e6).toFixed(1) + "M";
-        if (a >= 1e3) return sign + cur + (a / 1e3).toFixed(0) + "K";
+        if (a >= 1e9) return _t("%sB", sign + cur + (a / 1e9).toFixed(2).replace(".", localization.decimalPoint || "."));
+        if (a >= 1e6) return _t("%sM", sign + cur + (a / 1e6).toFixed(1).replace(".", localization.decimalPoint || "."));
+        if (a >= 1e3) return _t("%sK", sign + cur + (a / 1e3).toFixed(0));
         return sign + cur + Math.round(a);
     }
 
@@ -979,8 +996,15 @@ export class PbPayruns extends Component {
             const res = await this.orm.call("hr.payslip.run", method, [[id]],
                 ctx ? { context: ctx } : {});
             if (res && typeof res === "object" && res.type) {
-                // act_url / client action → run it; notifications → toast
-                await this.action.doAction(res);
+                // The native form needs a reload after the toast. This board
+                // already refreshes its own counts and cards below.
+                if (method === NEXT_METHOD.submit && res.tag === "display_notification"
+                    && res.params?.next?.tag === "reload") {
+                    const { next, ...params } = res.params;
+                    await this.action.doAction({ ...res, params });
+                } else {
+                    await this.action.doAction(res);
+                }
             } else if (okMsg) {
                 this.notification.add(okMsg, { type: "success" });
             }

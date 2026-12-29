@@ -77,17 +77,9 @@
           </div>
         </section>
 
-        <!-- GROUP P3 — two currencies never add up. The total above counts
-             this company's own runs; the board still shows the others, each
-             priced in its own money. -->
         <div t-if="manyCurrencies" class="pbr-note-bar">
           <t t-out="ic('alert', 14)"/>
-          <span>
-            This board covers more than one currency
-            (<t t-esc="state.currencies.join(', ')"/>). Each run is shown in
-            the money it was paid in, and the total above adds up
-            <t t-esc="state.currencyName"/> only.
-          </span>
+          <span t-esc="currencyNotice"/>
         </div>
 
         <!-- ===================== the filter panel =====================
@@ -340,7 +332,7 @@
         <t t-set="cks" t-value="checks(b)"/>
         <ul t-if="cks.length" class="pbr-checks" data-coach="pk-checks" aria-label="Before this run can move">
           <li t-foreach="cks" t-as="c" t-key="c.i" t-attf-class="pbr-chl {{ c.tone }} {{ c.advisory ? 'adv' : '' }}"
-              t-att-title="c.tip or null">
+              t-att-title="c.tip or undefined">
             <span class="ci ic" t-out="ic(c.icon, 13)"/>
             <span class="ct">
               <span class="tx" t-esc="c.text"/><span t-if="c.more" class="mo" t-esc="c.more"/>
@@ -501,11 +493,12 @@
         </section>
         <section>
           <h3>The money</h3>
-          <div class="pbr-fig">
+          <p t-if="b.currency_warning" class="pbr-pline" t-esc="b.currency_warning"/>
+          <div t-else="" class="pbr-fig">
             <div class="f net"><div class="k">Net pay</div><div class="v num" t-esc="runMoney(b)"/><div class="full num" t-esc="fullMoney(b)"/></div>
             <div t-foreach="peekFigures(b)" t-as="f" t-key="f.key" class="f"><div class="k" t-esc="f.label"/><div class="v num" t-esc="f.v"/></div>
           </div>
-          <div class="pbr-chk" t-att-class="{ bad: b.balance_ok === false }">
+          <div t-if="!b.currency_warning" class="pbr-chk" t-att-class="{ bad: b.balance_ok === false }">
             <span class="ic" t-out="ic(b.balance_ok === false ? 'alert' : 'checkCircle', 15)"/>
             <t t-esc="balanceLine(b)"/>
           </div>

@@ -1,5 +1,6 @@
 /** @odoo-module **/
 
+import { localization } from "@web/core/l10n/localization";
 import { registry } from "@web/core/registry";
 import { useService } from "@web/core/utils/hooks";
 import { onWillStart, onMounted, useState } from "@odoo/owl";
@@ -264,8 +265,8 @@ export class PbPayrunsKanbanController extends KanbanController {
         const cur = this.pbState.currency || "₫";
         if (n === null || n === undefined || isNaN(n)) return cur + "0";
         const a = Math.abs(n);
-        if (a >= 1e9) return cur + (n / 1e9).toFixed(2) + "B";
-        if (a >= 1e6) return cur + (n / 1e6).toFixed(1) + "M";
+        if (a >= 1e9) return cur + (n / 1e9).toFixed(2).replace(".", localization.decimalPoint || ".") + "B";
+        if (a >= 1e6) return cur + (n / 1e6).toFixed(1).replace(".", localization.decimalPoint || ".") + "M";
         if (a >= 1e3) return cur + (n / 1e3).toFixed(0) + "K";
         return cur + Math.round(n);
     }

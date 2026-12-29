@@ -159,7 +159,7 @@
             <!-- == a small month strip and a list (phones) == -->
             <div class="pblc-strip" aria-hidden="true">
               <div class="pblc-srow pblc-srow--h">
-                <span t-foreach="lc['weekdays']" t-as="wd" class="pblc-swd" t-esc="wd[:1]"/>
+                <span t-foreach="lc['short_weekdays']" t-as="wd" class="pblc-swd" t-esc="wd"/>
               </div>
               <div t-foreach="lc['weeks']" t-as="wk" class="pblc-srow">
                 <t t-foreach="wk" t-as="ce">

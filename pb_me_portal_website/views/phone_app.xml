@@ -29,8 +29,8 @@
                     <t t-call="pb_me_portal.ess_icon"><t t-set="icon" t-value="'bell'"/></t>
                 </span>
                 <t t-call="pb_me_portal.alert_device_label"/>
-                <span class="ms-auto" data-on="" hidden="hidden"><t>On</t></span>
-                <span class="ms-auto" data-off=""><t>Off</t></span>
+                <span class="ms-auto flex-shrink-0 text-nowrap" data-on="" hidden="hidden"><t>On</t></span>
+                <span class="ms-auto flex-shrink-0 text-nowrap" data-off=""><t>Off</t></span>
                 <t t-call="pb_me_portal.ess_icon"><t t-set="icon" t-value="'chevron-right'"/></t>
             </a>
             <!-- Stay in the existing More search. Its filter owns the hidden attribute. -->

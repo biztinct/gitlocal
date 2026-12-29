@@ -468,13 +468,22 @@ class PbMeExpense(models.AbstractModel):
     def _labels(self):
         _ = self.env._
         return {
-            'draft': (_('Draft'), 'off'),
-            'submitted': (_('Waiting approval'), 'wait'),
+            'draft': (_('Draft'), 'act'),
+            'submitted': (_('Waiting for approval'), 'wait'),
             'approved': (_('Approved — being paid'), 'ok'),
             'paid': (_('Paid'), 'ok'),
             # WF2 P2b (D22): one word for both employee pages
             'refused': (_('Refused — your turn'), 'act'),
         }
+
+    @api.model
+    def _employee_step_title(self, title):
+        """Translate only the standard route titles. Keep the employer's own wording."""
+        if title == 'Their manager':
+            return self.env._('Your manager')
+        if title == 'Finance approver':
+            return self.env._('Finance approver')
+        return title or ''
 
     @api.model
     def status(self, claim):
@@ -496,7 +505,7 @@ class PbMeExpense(models.AbstractModel):
             if active:
                 who = ', '.join(sorted({n for n in active.seat_ids.mapped(
                     'acting_user_id.name') if n}))
-                step = {'title': active.title or '', 'who': who}
+                step = {'title': self._employee_step_title(active.title), 'who': who}
             elif not open_request:
                 # no route published: the claim's own ladder (HR approver)
                 step = {'title': _('your HR team'), 'who': ''}
@@ -542,7 +551,7 @@ class PbMeExpense(models.AbstractModel):
                 status = 'refused'
             who = ', '.join(sorted({n for n in step.seat_ids.mapped(
                 'acting_user_id.name') if n}))
-            rows.append({'title': step.title or '', 'status': status, 'who': who})
+            rows.append({'title': self._employee_step_title(step.title), 'status': status, 'who': who})
         if claim.state in ('approved', 'paid'):
             rows.append({'title': _('Paid'),
                          'status': 'done' if claim.state == 'paid' else 'current',

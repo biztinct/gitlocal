@@ -514,6 +514,12 @@ class TestTimeoff2P2(TransactionCase):
         self.assertTrue(rows[b.id]['ok'], rows[b.id])
         self.assertEqual((b.state, rows[b.id]['state_label']), ('validate1', 'Second approval'))
 
+        # The individual card must describe the next step, not a final decision.
+        next_day = day + timedelta(days=7)
+        single = self._leave(self.mates[1], self.both, next_day, next_day)
+        result = self._facade(pm, self.company).act(single.id, 'approve')
+        self.assertEqual((result['state'], result['next_step']), ('validate1', 'second approval'))
+
     def test_t7_limits_and_outsiders(self):
         with self.assertRaises(UserError):
             self.TO.act_many(list(range(1, 52)))

@@ -19,8 +19,8 @@ MANIFESTS = {
                 'key': 'apply',
                 'derived': True,
                 'column': {
-                    'en': 'Apply for',
-                    'vi': 'Đăng ký thay',
+                    'en': 'Apply for leave',
+                    'vi': 'Đăng ký nghỉ thay',
                 },
                 'target': ':root .hero-tools .pbto-btn.primary',
                 'anchor': 'wf-timeoff',
@@ -31,12 +31,12 @@ MANIFESTS = {
                     'vi': 'Bạn mở mẫu này khi cần đăng ký nghỉ thay một người khác. Hãy chọn nhân viên trước rồi mới chọn loại nghỉ phép. Các lựa chọn phụ thuộc vào nơi nhân viên làm việc.',
                 },
                 'example': {
-                    'en': 'Giang calls to say she is unwell and cannot open the app. Lan chooses Apply for, finds Giang and checks the dates with her before filing the request.',
-                    'vi': 'Giang gọi báo ốm và không mở được ứng dụng. Lan chọn Đăng ký thay, tìm Giang rồi xác nhận ngày nghỉ với Giang trước khi gửi đơn.',
+                    'en': 'Giang calls to say she is unwell and cannot open the app. Lan chooses Apply for leave, finds Giang and checks the dates with her before filing the request.',
+                    'vi': 'Giang gọi báo ốm và không mở được ứng dụng. Lan chọn Đăng ký nghỉ thay, tìm Giang rồi xác nhận ngày nghỉ với Giang trước khi gửi đơn.',
                 },
                 'how': {
-                    'en': 'Apply for opens a new form with no employee or dates selected.',
-                    'vi': 'Đăng ký thay mở một mẫu mới, chưa chọn nhân viên hay ngày nghỉ.',
+                    'en': 'Apply for leave opens a new form with no employee or dates selected.',
+                    'vi': 'Đăng ký nghỉ thay mở một mẫu mới, chưa chọn nhân viên hay ngày nghỉ.',
                 },
                 'if_changed': {
                     'en': 'Opening the form gives you a place to enter the details. Choose File leave when you are ready to send them.',
@@ -289,8 +289,8 @@ MANIFESTS = {
                     'vi': 'Nút này đóng mẫu đang mở.',
                 },
                 'if_changed': {
-                    'en': 'When you open Apply for again you get a fresh form. The details you typed into the closed form were never filed.',
-                    'vi': 'Khi mở Đăng ký thay lần nữa, bạn sẽ thấy mẫu mới. Thông tin đã nhập trên mẫu vừa đóng chưa được gửi thành đơn.',
+                    'en': 'When you open Apply for leave again you get a fresh form. The details you typed into the closed form were never filed.',
+                    'vi': 'Khi mở Đăng ký nghỉ thay lần nữa, bạn sẽ thấy mẫu mới. Thông tin đã nhập trên mẫu vừa đóng chưa được gửi thành đơn.',
                 },
                 'note': {
                     'en': 'Check the queue if you need to work on a request that has already been filed.',

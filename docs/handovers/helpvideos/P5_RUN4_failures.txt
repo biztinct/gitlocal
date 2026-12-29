@@ -1,0 +1,7 @@
+1:FAIL Confirmation and saved employee match the new hire: Expected values to be strictly equal:
+3:2 !== 0
+5:office.add-an-employee en: FAIL (93.547s) tools/help-video/out/office.add-an-employee/en
+1:FAIL Complete case at step 2: Help or tour overlay at step 2: lrn-fieldcard in
+2:FAIL Office duration and chapters: Expected true, saw false
+3:FAIL No help or tour overlays: Help or tour overlay at end: lrn-fieldcard in
+4:office.run-a-pay-run en: FAIL (11.024s) tools/help-video/out/office.run-a-pay-run/en

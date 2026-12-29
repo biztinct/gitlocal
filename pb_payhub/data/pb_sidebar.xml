@@ -24,17 +24,14 @@
 
          GATED SINCE ACCESS P4, in TWO LANES that are read as an OR.
 
-         The lane written HERE is the older PERMISSION the payroll screens behind
-         this entry already check: anybody who works a pay run holds
-         `om_hr_payroll.group_hr_payroll_user`, directly or through the manager
-         tier that implies it, so writing it down takes the door away from nobody
-         who had a reason to be standing in it. The second lane — the ROLES that
-         open this entry — is written onto the row by `pb_vendor_access`, which
-         this module must never depend on. That is the whole reason this file
-         names a permission and not a role.
+         Match the palette. Payroll Officer (inherited by Payroll Manager)
+         already has access to runs without the older payroll user group.
+         The second lane comes from roles added by `pb_vendor_access`.
+         This module must remain independent of it.
 
          `(4, ref(…))` and never `(6, 0, …)`. This file is `noupdate="0"`, so an
-         upgrade re-asserts what is written here, and a REPLACE would drop the
+         upgrade re-asserts these groups unless biz_access protects the entry
+         (see the 19.0.1.7.2 migration). A REPLACE would drop the
          demo persona's own group that `pb_demo` joins onto every gated entry
          (`pb_demo/models/demo_sidebar_access.py`). An ADD leaves it alone.
          Taking a permission back off this entry is therefore a migration, on
@@ -46,7 +43,8 @@
     <record id="item_pay_run" model="pb.sidebar.item">
         <field name="section_id" ref="pb_sidebar.sec_payrun"/>
         <field name="groups_id"
-               eval="[(4, ref('om_hr_payroll.group_hr_payroll_user'))]"/>
+               eval="[(4, ref('om_hr_payroll.group_hr_payroll_user')),
+                      (4, ref('pb_hr_payroll_base.group_payroll_base_officer'))]"/>
         <field name="name">Payroll</field>
         <field name="icon">zap</field>
         <field name="sequence">10</field>

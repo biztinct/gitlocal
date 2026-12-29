@@ -21,6 +21,7 @@ the sealed write happen inside `_approval_apply`.
 import logging
 
 from odoo import _, api, fields, models
+from odoo.tools.misc import format_date, formatLang
 from odoo.exceptions import UserError
 
 from odoo.addons.biz_approval_workflow.models.chain_shim import (
@@ -292,20 +293,27 @@ class OvertimeRequestApproval(models.Model):
             return False
         return True
 
+    def _approval_title(self, request):
+        self.ensure_one()
+        return _("Overtime · %(who)s · %(day)s", who=self.employee_id.name or '',
+                 day=format_date(self.env, self.date, date_format='d MMM yyyy') if self.date else '')
+
     def _approval_card_count(self, request):
         self.ensure_one()
         hours = self.actual_hours or self.planned_hours or 0.0
-        return _("%s hours", '{:g}'.format(float(hours)))
+        if hours == 1:
+            return _("1 hour")
+        digits = 0 if float(hours).is_integer() else 1 if round(hours, 1) == hours else 2
+        return _("%s hours", formatLang(self.env, hours, digits=digits))
 
     def _approval_detail(self, request):
         self.ensure_one()
         chips = [
-            {'label': _('Day'), 'value': str(self.date or '')},
+            {'label': _('Day'), 'value': format_date(self.env, self.date, date_format='d MMM yyyy') if self.date else ''},
             {'label': _('Hours'),
-             'value': '{:g}'.format(float(self.actual_hours
-                                          or self.planned_hours or 0.0))},
+             'value': formatLang(self.env, self.actual_hours or self.planned_hours or 0.0, digits=2)},
             {'label': _('This year so far'),
-             'value': '{:g}'.format(self._ot_year_hours())},
+             'value': formatLang(self.env, self._ot_year_hours(), digits=2)},
         ]
         if self._ot_over_ceiling():
             chips.append({'label': _('Past the limit'), 'value': _('Yes')})

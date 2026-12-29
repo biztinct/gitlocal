@@ -90,20 +90,35 @@ class PbBankChangeRequestApproval(models.Model):
             'swift': self.x_swift or '',
         }
 
+    def _pb_reads_full_number(self):
+        """The people asked to decide, HR and finance, and the person whose
+        account it is. The approvals inbox shows a request to others too (a
+        line manager sees the team's) and reads it as superuser, so this asks
+        about the person, not about record access."""
+        self.ensure_one()
+        user, rec = self.env.user, self.sudo()
+        return bool(user in rec.seat_user_ids or user == rec.employee_id.user_id
+                    or user._is_admin() or self._is_reviewer())
+
     def _approval_detail(self, request):
         """What is there now, and what it would become."""
         self.ensure_one()
+        full = self._pb_reads_full_number()
+        current, proposed = (
+            number if full else self._masked_account(number)
+            for number in (self.cur_account_number, self.x_account_number))
         pairs = [
             (_('Bank'), self.cur_bank_name, self.x_bank_name),
             (_('Branch'), self.cur_bank_branch, self.x_bank_branch),
             (_('Account holder'), self.cur_account_name, self.x_account_name),
-            (_('Account number'), self.cur_account_number,
-             self.x_account_number),
+            (_('Account number'), current, proposed),
         ]
         rows = [{'head': label, 'sub': '',
                  'cells': [old or _('Empty'), new or _('Empty')],
                  'tone': 'on' if (old or '') != (new or '') else 'off'}
                 for label, old, new in pairs]
+        if (self.cur_account_number or '') != (self.x_account_number or ''):
+            rows[-1]['tone'] = 'on'      # two numbers may end the same way
         chips = []
         if self.name_match_band:
             chips.append({'label': _('Name match'),

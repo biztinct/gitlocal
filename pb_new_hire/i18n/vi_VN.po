@@ -94,7 +94,7 @@ msgstr "%(first)s sẽ được hỏi tài khoản ngân hàng trên My Payobook
 msgid ""
 "%(first)s starts on %(day)s. Whether the first pay is reduced for the part "
 "month depends on how this pay scheme counts days."
-msgstr "%(first)s bắt đầu đi làm vào %(day)s. Kỳ lương đầu tiên có bị giảm cho tháng làm không trọn hay không tùy vào cách chương trình lương này tính ngày."
+msgstr "%(first)s bắt đầu đi làm vào %(day)s. Kỳ lương đầu tiên có bị giảm cho tháng làm không trọn hay không tùy vào cách chế độ lương này tính ngày."
 
 #. module: pb_new_hire
 #. odoo-javascript
@@ -252,7 +252,7 @@ msgstr "%(scheme)s không tính được ví dụ: %(why)s"
 msgid ""
 "%(team)s is paid by %(scheme)s, a %(theirs)s scheme, but you chose %(mine)s "
 "as the country of work."
-msgstr "%(team)s được trả lương theo %(scheme)s, một chương trình lương của %(theirs)s, nhưng bạn đã chọn %(mine)s làm quốc gia làm việc."
+msgstr "%(team)s được trả lương theo %(scheme)s, một chế độ lương của %(theirs)s, nhưng bạn đã chọn %(mine)s làm quốc gia làm việc."
 
 #. module: pb_new_hire
 #. odoo-python
@@ -576,8 +576,8 @@ msgstr "%s, vì chưa có quản lý"
 #. module: pb_new_hire
 #. odoo-python
 #: code:addons/pb_new_hire/models/studio_welcome.py:0
-msgid "%s, by a link"
-msgstr "%s, qua đường dẫn"
+msgid "%s, by a separate form link"
+msgstr "%s, qua đường dẫn riêng đến biểu mẫu"
 
 #. module: pb_new_hire
 #. odoo-python
@@ -810,8 +810,8 @@ msgstr "Một người thứ hai sẽ nhận hồ sơ nhân viên mới để du
 #. module: pb_new_hire
 #. odoo-python
 #: code:addons/pb_new_hire/models/studio_welcome.py:0
-msgid "A short form, by a link."
-msgstr "Một biểu mẫu ngắn, qua đường dẫn."
+msgid "A short form with its own link."
+msgstr "Biểu mẫu ngắn này có đường dẫn riêng."
 
 #. module: pb_new_hire
 #. odoo-python
@@ -1202,13 +1202,13 @@ msgstr "Giấy tờ ngân hàng"
 #. odoo-python
 #: code:addons/pb_new_hire/models/studio.py:0
 msgid "Because %(team)s is paid by this scheme."
-msgstr "Vì %(team)s được trả lương theo chương trình này."
+msgstr "Vì %(team)s được trả lương theo chế độ lương này."
 
 #. module: pb_new_hire
 #. odoo-python
 #: code:addons/pb_new_hire/models/studio.py:0
 msgid "Because %(team)s's division is paid by this scheme."
-msgstr "Vì bộ phận của %(team)s được trả lương theo chương trình này."
+msgstr "Vì bộ phận của %(team)s được trả lương theo chế độ lương này."
 
 #. module: pb_new_hire
 #: model_terms:ir.ui.view,arch_db:pb_new_hire.portal_my_welcome
@@ -1906,6 +1906,8 @@ msgid "Emergency contact"
 msgstr "Người liên hệ khẩn cấp"
 
 #. module: pb_new_hire
+#. odoo-python
+#: code:addons/pb_new_hire/models/studio_welcome.py:0
 #: model:ir.model,name:pb_new_hire.model_hr_employee
 #: model:ir.model.fields,field_description:pb_new_hire.field_pb_new_hire_ask__employee_id
 msgid "Employee"
@@ -2404,7 +2406,7 @@ msgstr "Thông tin này bắt buộc trên mọi hồ sơ nhân viên, nên khô
 #. odoo-python
 #: code:addons/pb_new_hire/models/studio.py:0
 msgid "It is the only pay scheme in %(company)s."
-msgstr "Đây là chương trình lương duy nhất ở %(company)s."
+msgstr "Đây là chế độ lương duy nhất ở %(company)s."
 
 #. module: pb_new_hire
 #. odoo-python
@@ -2964,7 +2966,7 @@ msgstr "Không có giấy tờ nào được yêu cầu trong Tuyển dụng"
 #. odoo-python
 #: code:addons/pb_new_hire/models/studio.py:0
 msgid "No pay scheme pays %(team)s yet."
-msgstr "Chưa có chương trình lương nào trả lương cho %(team)s."
+msgstr "Chưa có chế độ lương nào trả lương cho %(team)s."
 
 #. module: pb_new_hire
 #. odoo-javascript
@@ -2974,7 +2976,7 @@ msgstr "Chưa có chương trình lương nào trả lương cho %(team)s."
 #: code:addons/pb_new_hire/static/src/js/step_check.js:0
 #: code:addons/pb_new_hire/static/src/js/step_role.js:0
 msgid "No pay scheme yet"
-msgstr "Chưa có chương trình lương"
+msgstr "Chưa có chế độ lương"
 
 #. module: pb_new_hire
 #. odoo-javascript
@@ -3480,7 +3482,7 @@ msgstr "Lương theo thang lương"
 #. odoo-javascript
 #: code:addons/pb_new_hire/static/src/xml/new_hire_studio.xml:0
 msgid "Pay scheme"
-msgstr "Chương trình lương"
+msgstr "Chế độ lương"
 
 #. module: pb_new_hire
 #: model:ir.model,name:pb_new_hire.model_pb_onboarding
@@ -3582,7 +3584,7 @@ msgid ""
 "Pick the team first. The manager, the site and the country of work are "
 "suggested from it, and they decide the pay scheme, the currency and the "
 "probation period."
-msgstr "Hãy chọn nhóm trước. Quản lý, nơi làm việc và quốc gia làm việc sẽ được gợi ý từ nhóm, và chúng quyết định chương trình lương, tiền tệ và thời gian thử việc."
+msgstr "Hãy chọn nhóm trước. Quản lý, nơi làm việc và quốc gia làm việc sẽ được gợi ý từ nhóm, và chúng quyết định chế độ lương, tiền tệ và thời gian thử việc."
 
 #. module: pb_new_hire
 #. odoo-python
@@ -3930,7 +3932,7 @@ msgstr "Một số trường riêng của bạn là bắt buộc. Hãy điền �
 msgid ""
 "Some values on this scheme come from the connected system; the example uses "
 "the usual ones."
-msgstr "Một số giá trị của chương trình này lấy từ hệ thống được kết nối; ví dụ dùng các giá trị thông thường."
+msgstr "Một số giá trị của chế độ lương này lấy từ hệ thống được kết nối; ví dụ dùng các giá trị thông thường."
 
 #. module: pb_new_hire
 #. odoo-python
@@ -3938,7 +3940,7 @@ msgstr "Một số giá trị của chương trình này lấy từ hệ thống
 msgid ""
 "Some values on this scheme come from the monthly pay data file; the example "
 "uses the usual ones."
-msgstr "Một số giá trị của chương trình này lấy từ tệp dữ liệu lương hằng tháng; ví dụ dùng các giá trị thông thường."
+msgstr "Một số giá trị của chế độ lương này lấy từ tệp dữ liệu lương hằng tháng; ví dụ dùng các giá trị thông thường."
 
 #. module: pb_new_hire
 #. odoo-python
@@ -4502,7 +4504,7 @@ msgstr "Việc tuyển nhân viên mới không bị ảnh hưởng."
 #. odoo-python
 #: code:addons/pb_new_hire/models/payslip_example.py:0
 msgid "The hire is not affected. Check the scheme in Mapping."
-msgstr "Việc tuyển nhân viên mới không bị ảnh hưởng. Hãy kiểm tra chương trình lương trong Ánh xạ."
+msgstr "Việc tuyển nhân viên mới không bị ảnh hưởng. Hãy kiểm tra chế độ lương trong Ánh xạ."
 
 #. module: pb_new_hire
 #. odoo-javascript
@@ -4663,7 +4665,7 @@ msgstr "Khung lương của công việc này tính bằng %(theirs)s, nên khô
 msgid ""
 "The pay scheme chosen for the usual answers was removed before approval, so "
 "they were filled in as usual."
-msgstr "Chương trình lương được chọn cho câu trả lời thường dùng đã bị xóa trước khi được duyệt, nên các câu trả lời được điền như thông thường."
+msgstr "Chế độ lương được chọn cho câu trả lời thường dùng đã bị xóa trước khi được duyệt, nên các câu trả lời được điền như thông thường."
 
 #. module: pb_new_hire
 #. odoo-javascript
@@ -4814,7 +4816,7 @@ msgstr "Các số này do bộ phận nhân sự lưu giữ. Hãy thêm ngay bâ
 #. odoo-javascript
 #: code:addons/pb_new_hire/static/src/xml/new_hire_studio.xml:0
 msgid "They decide the pay scheme and the money the wage is paid in."
-msgstr "Chúng quyết định chương trình lương và loại tiền trả lương."
+msgstr "Chúng quyết định chế độ lương và loại tiền trả lương."
 
 #. module: pb_new_hire
 #. odoo-javascript
@@ -4847,7 +4849,7 @@ msgstr "Không thể làm vậy với mục này."
 #. odoo-python
 #: code:addons/pb_new_hire/models/payslip_example.py:0
 msgid "This pay scheme has no take-home line, so take-home is not shown."
-msgstr "Chương trình lương này không có dòng thực nhận, nên không hiển thị số thực nhận."
+msgstr "Chế độ lương này không có dòng thực nhận, nên không hiển thị số thực nhận."
 
 #. module: pb_new_hire
 #. odoo-javascript
@@ -5094,7 +5096,7 @@ msgstr "Dùng mức theo thang lương"
 #. odoo-javascript
 #: code:addons/pb_new_hire/static/src/xml/new_hire_studio.xml:0
 msgid "Enter a personal email to receive the welcome link, or a phone number to keep on the employee record."
-msgstr "Nhập email cá nhân để nhận liên kết chào mừng, hoặc số điện thoại để lưu vào hồ sơ nhân viên."
+msgstr "Nhập email cá nhân để nhận đường dẫn chào mừng, hoặc số điện thoại để lưu vào hồ sơ nhân viên."
 
 #. module: pb_new_hire
 #. odoo-javascript
@@ -5396,7 +5398,7 @@ msgstr "Nơi làm việc"
 msgid ""
 "Worked out by %(scheme)s for a full %(month)s, from the scheme's usual "
 "values."
-msgstr "Được %(scheme)s tính cho trọn tháng %(month)s, từ các giá trị thông thường của chương trình lương."
+msgstr "Được %(scheme)s tính cho toàn bộ %(month)s, từ các giá trị thông thường của chế độ lương."
 
 #. module: pb_new_hire
 #. odoo-javascript
@@ -5681,14 +5683,14 @@ msgstr "yêu cầu máy tính xách tay"
 #. module: pb_new_hire
 #. odoo-javascript
 #: code:addons/pb_new_hire/static/src/js/step_check.js:0
-msgid "late rule: Manager"
-msgstr "quy định đi muộn: Quản lý"
+msgid "Manager rules apply for lateness and overtime"
+msgstr "Áp dụng quy định đi muộn và làm thêm giờ của quản lý"
 
 #. module: pb_new_hire
 #. odoo-javascript
 #: code:addons/pb_new_hire/static/src/js/step_check.js:0
-msgid "late rule: Worker"
-msgstr "quy định đi muộn: Nhân viên"
+msgid "Worker rules apply for lateness and overtime"
+msgstr "Áp dụng quy định đi muộn và làm thêm giờ của nhân viên"
 
 #. module: pb_new_hire
 #. odoo-javascript
@@ -5716,8 +5718,8 @@ msgstr "chưa mở danh sách việc nào."
 #. module: pb_new_hire
 #. odoo-javascript
 #: code:addons/pb_new_hire/static/src/js/step_check.js:0
-msgid "no clocking"
-msgstr "không chấm công"
+msgid "No need to clock in or out"
+msgstr "Không cần chấm công khi đến hoặc về"
 
 #. module: pb_new_hire
 #. odoo-javascript
@@ -6172,9 +6174,7 @@ msgstr "Nơi công ty bạn đã có hoạt động"
 msgid ""
 "You never pick these by hand. They follow the country of work, and the team "
 "names the pay scheme."
-msgstr ""
-"Bạn không bao giờ phải tự chọn những mục này. Chúng đi theo quốc gia làm "
-"việc, và nhóm cho biết chương trình lương."
+msgstr "Bạn không bao giờ phải tự chọn những mục này. Chúng đi theo quốc gia làm việc, và nhóm cho biết chế độ lương."
 
 #. module: pb_new_hire
 #. odoo-javascript
@@ -6208,9 +6208,7 @@ msgstr "%(step)s — đã xong."
 #. odoo-python
 #: code:addons/pb_new_hire/models/studio.py:0
 msgid "A rule on the map pays people like them with this scheme."
-msgstr ""
-"Một quy tắc trên bản đồ trả lương cho những người như họ bằng chương trình "
-"này."
+msgstr "Một quy tắc trên bản đồ trả lương cho những người như họ bằng chế độ lương này."
 
 #. module: pb_new_hire
 #. odoo-python
@@ -6234,13 +6232,13 @@ msgstr "Bảng nhân viên mới"
 #. odoo-javascript
 #: code:addons/pb_new_hire/static/src/js/step_role.js:0
 msgid "No pay scheme for %s yet"
-msgstr "Chưa có chương trình lương cho %s"
+msgstr "Chưa có chế độ lương cho %s"
 
 #. module: pb_new_hire
 #. odoo-python
 #: code:addons/pb_new_hire/models/studio.py:0
 msgid "One of %(count)s pay schemes for %(country)s."
-msgstr "Một trong %(count)s chương trình lương của %(country)s."
+msgstr "Một trong %(count)s chế độ lương của %(country)s."
 
 #. module: pb_new_hire
 #. odoo-python
@@ -6258,7 +6256,7 @@ msgstr "Trả lương cho phần lớn người làm việc ở %(country)s."
 #. odoo-javascript
 #: code:addons/pb_new_hire/static/src/xml/new_hire_studio.xml:0
 msgid "Pick the pay scheme for this person"
-msgstr "Chọn chương trình lương cho người này"
+msgstr "Chọn chế độ lương cho người này"
 
 #. module: pb_new_hire
 #. odoo-javascript
@@ -6297,7 +6295,7 @@ msgstr ""
 #. odoo-javascript
 #: code:addons/pb_new_hire/static/src/xml/new_hire_studio.xml:0
 msgid "Suggest who pays each team"
-msgstr "Gợi ý chương trình trả lương cho từng nhóm"
+msgstr "Gợi ý chế độ lương cho từng nhóm"
 
 #. module: pb_new_hire
 #. odoo-javascript
@@ -6315,7 +6313,7 @@ msgstr "Lượt chạy hằng ngày là việc của nhóm vòng đời nhân vi
 #. odoo-python
 #: code:addons/pb_new_hire/models/studio.py:0
 msgid "The only pay scheme for %(country)s."
-msgstr "Chương trình lương duy nhất của %(country)s."
+msgstr "Chế độ lương duy nhất của %(country)s."
 
 #. module: pb_new_hire
 #. odoo-javascript
@@ -6333,7 +6331,7 @@ msgstr "Phiếu có mật khẩu lần đầu mới, chỉ hiện một lần n�
 #. odoo-javascript
 #: code:addons/pb_new_hire/static/src/js/step_role.js:0
 msgid "This differs from the team's usual scheme, %s."
-msgstr "Khác với chương trình thường dùng của nhóm, %s."
+msgstr "Khác với chế độ lương thường dùng của nhóm, %s."
 
 #. module: pb_new_hire
 #. odoo-python
@@ -6345,7 +6343,7 @@ msgstr "Đánh dấu xong khi đã bàn giao máy tính xách tay"
 #. odoo-javascript
 #: code:addons/pb_new_hire/static/src/xml/new_hire_studio.xml:0
 msgid "Use the usual one"
-msgstr "Dùng chương trình thường dùng"
+msgstr "Dùng chế độ lương thường dùng"
 
 #. module: pb_new_hire
 #. odoo-javascript
@@ -6363,7 +6361,7 @@ msgstr "Ai trả lương cho họ"
 #. odoo-python
 #: code:addons/pb_new_hire/models/studio.py:0
 msgid "You chose this pay scheme."
-msgstr "Bạn đã chọn chương trình lương này."
+msgstr "Bạn đã chọn chế độ lương này."
 
 #. module: pb_new_hire
 #. odoo-javascript
@@ -6407,13 +6405,13 @@ msgstr "Tạm ứng giữa tháng: %s"
 #. odoo-python
 #: code:addons/pb_new_hire/models/studio.py:0
 msgid "No pay scheme for %(country)s yet."
-msgstr "Chưa có chương trình lương cho %(country)s."
+msgstr "Chưa có chế độ lương cho %(country)s."
 
 #. module: pb_new_hire
 #. odoo-python
 #: code:addons/pb_new_hire/models/payslip_example.py:0
 msgid "No pay scheme for this person yet."
-msgstr "Người này chưa có chương trình lương."
+msgstr "Người này chưa có chế độ lương."
 
 #. module: pb_new_hire
 #. odoo-python
@@ -6421,7 +6419,7 @@ msgstr "Người này chưa có chương trình lương."
 msgid ""
 "Pick a Country of work that has a pay scheme, or add one in Mapping, then "
 "the example appears here."
-msgstr "Hãy chọn một Quốc gia làm việc có chương trình lương, hoặc thêm một chương trình trong Ánh xạ, rồi ví dụ sẽ hiện ở đây."
+msgstr "Hãy chọn một Quốc gia làm việc có chế độ lương, hoặc thêm một chế độ lương trong Ánh xạ, rồi ví dụ sẽ hiện ở đây."
 
 #. module: pb_new_hire
 #. odoo-javascript
@@ -6430,7 +6428,7 @@ msgid ""
 "Pick the country of work first. The teams and jobs there come first in their"
 " lists, and the pay scheme, currency, probation period, contract letter and "
 "papers follow it. You can change the pay scheme here."
-msgstr "Hãy chọn quốc gia làm việc trước. Các nhóm và công việc ở đó được xếp đầu danh sách, còn chương trình lương, tiền tệ, thời gian thử việc, thư hợp đồng và giấy tờ đi theo quốc gia đó. Bạn có thể đổi chương trình lương tại đây."
+msgstr "Hãy chọn quốc gia làm việc trước. Các nhóm và công việc ở đó được xếp đầu danh sách, còn chế độ lương, tiền tệ, thời gian thử việc, thư hợp đồng và giấy tờ đi theo quốc gia đó. Bạn có thể đổi chế độ lương tại đây."
 
 #. module: pb_new_hire
 #. odoo-javascript
@@ -6438,7 +6436,7 @@ msgstr "Hãy chọn quốc gia làm việc trước. Các nhóm và công việc
 msgid ""
 "They follow the country of work. When the country has several pay schemes, "
 "you pick the one that pays this person."
-msgstr "Các mục này theo quốc gia làm việc. Khi quốc gia có nhiều chương trình lương, bạn chọn chương trình trả lương cho người này."
+msgstr "Các mục này theo quốc gia làm việc. Khi quốc gia có nhiều chế độ lương, bạn chọn chế độ lương cho người này."
 
 #. module: pb_new_hire
 #. odoo-python
@@ -6452,7 +6450,7 @@ msgstr "Người này sẽ được trả lương theo %(scheme)s từ %(day)s."
 msgid ""
 "You can still add the person, and give them a pay scheme from their record "
 "later."
-msgstr "Bạn vẫn có thể thêm người này, và gán chương trình lương sau từ hồ sơ của họ."
+msgstr "Bạn vẫn có thể thêm người này, và gán chế độ lương sau từ hồ sơ của họ."
 
 #. module: pb_new_hire
 #. odoo-python
@@ -6460,7 +6458,7 @@ msgstr "Bạn vẫn có thể thêm người này, và gán chương trình lư�
 msgid ""
 "You can still add the person, and give them a pay scheme from their record "
 "once %(country)s has one."
-msgstr "Bạn vẫn có thể thêm người này, và gán chương trình lương từ hồ sơ của họ khi %(country)s đã có chương trình."
+msgstr "Bạn vẫn có thể thêm người này, và gán chế độ lương từ hồ sơ của họ khi %(country)s đã có chế độ lương."
 
 #. module: pb_new_hire
 #. odoo-python
@@ -6474,7 +6472,7 @@ msgstr "ngày đầu tiên của họ"
 msgid ""
 "Four things are enough to begin. The Country of work you pick next works out"
 " the pay scheme, the currency and the probation period for you."
-msgstr "Chỉ cần bốn thông tin để bắt đầu. Quốc gia làm việc bạn chọn tiếp theo sẽ tự xác định chương trình lương, tiền tệ và thời gian thử việc cho bạn."
+msgstr "Chỉ cần bốn thông tin để bắt đầu. Quốc gia làm việc bạn chọn tiếp theo sẽ tự xác định chế độ lương, tiền tệ và thời gian thử việc cho bạn."
 
 #. module: pb_new_hire
 #. odoo-python
@@ -7014,3 +7012,165 @@ msgstr "Cách tính lương"
 #: code:addons/pb_new_hire/models/india_offer.py:0
 msgid "Telephone and internet"
 msgstr "Điện thoại và internet"
+
+#. module: pb_new_hire
+#. odoo-javascript
+#: code:addons/pb_new_hire/static/src/js/new_hire_studio.js:0
+msgid "Completed"
+msgstr "Đã hoàn tất"
+
+#. module: pb_new_hire
+#. odoo-javascript
+#: code:addons/pb_new_hire/static/src/js/step_pay.js:0
+msgid "%(scheme)s · %(month)s"
+msgstr "%(scheme)s · %(month)s"
+
+#. module: pb_new_hire
+#. odoo-python
+#: code:addons/pb_new_hire/models/studio_welcome.py:0
+msgid "Vietnamese"
+msgstr "tiếng Việt"
+
+#. module: pb_new_hire
+#. odoo-javascript
+#: code:addons/pb_new_hire/static/src/js/step_role.js:0
+msgid "Written in %s"
+msgstr "Bằng %s"
+
+#. module: pb_new_hire
+#. odoo-python
+#: code:addons/pb_new_hire/models/studio.py:0
+msgid "Vietnam"
+msgstr "Việt Nam"
+
+#. module: pb_new_hire
+#. odoo-python
+#: code:addons/pb_new_hire/models/studio_welcome.py:0
+msgid "Indonesian"
+msgstr "tiếng Indonesia"
+
+#. module: pb_new_hire
+#. odoo-python
+#: code:addons/pb_new_hire/models/studio_welcome.py:0
+msgid "English"
+msgstr "tiếng Anh"
+
+#. module: pb_new_hire
+#. odoo-python
+#: code:addons/pb_new_hire/models/studio_welcome.py:0
+msgid "Vietnam Permanent Monthly"
+msgstr "Việt Nam – không xác định thời hạn, lương tháng"
+
+#. module: pb_new_hire
+#. odoo-python
+#: code:addons/pb_new_hire/models/studio_welcome.py:0
+msgid "Vietnam Contract Hourly"
+msgstr "Việt Nam – hợp đồng có thời hạn, lương giờ"
+
+#. module: pb_new_hire
+#. odoo-python
+#: code:addons/pb_new_hire/models/studio_welcome.py:0
+msgid "Indonesia Permanent Monthly"
+msgstr "Indonesia – không xác định thời hạn, lương tháng"
+
+#. module: pb_new_hire
+#. odoo-python
+#: code:addons/pb_new_hire/models/studio_welcome.py:0
+msgid "India Permanent Monthly"
+msgstr "Ấn Độ – không xác định thời hạn, lương tháng"
+
+#. module: pb_new_hire
+#. odoo-python
+#: code:addons/pb_new_hire/models/studio_welcome.py:0
+msgid "Temporary"
+msgstr "Tạm thời"
+
+#. module: pb_new_hire
+#. odoo-python
+#: code:addons/pb_new_hire/models/studio_welcome.py:0
+msgid "Interim"
+msgstr "Thay thế tạm thời"
+
+#. module: pb_new_hire
+#. odoo-python
+#: code:addons/pb_new_hire/models/studio_welcome.py:0
+msgid "Seasonal"
+msgstr "Thời vụ"
+
+#. module: pb_new_hire
+#. odoo-python
+#: code:addons/pb_new_hire/models/studio_welcome.py:0
+msgid "Full-Time"
+msgstr "Toàn thời gian"
+
+#. module: pb_new_hire
+#. odoo-python
+#: code:addons/pb_new_hire/models/studio_welcome.py:0
+msgid "Part-Time"
+msgstr "Bán thời gian"
+
+#. module: pb_new_hire
+#. odoo-python
+#: code:addons/pb_new_hire/models/studio_welcome.py:0
+msgid "Intern"
+msgstr "Thực tập sinh"
+
+#. module: pb_new_hire
+#. odoo-python
+#: code:addons/pb_new_hire/models/studio_welcome.py:0
+msgid "Student"
+msgstr "Sinh viên"
+
+#. module: pb_new_hire
+#. odoo-python
+#: code:addons/pb_new_hire/models/studio_welcome.py:0
+msgid "Apprenticeship"
+msgstr "Học nghề"
+
+#. module: pb_new_hire
+#. odoo-python
+#: code:addons/pb_new_hire/models/studio_welcome.py:0
+msgid "Thesis"
+msgstr "Làm luận văn"
+
+#. module: pb_new_hire
+#. odoo-python
+#: code:addons/pb_new_hire/models/studio_welcome.py:0
+msgid "Statutory"
+msgstr "Theo quy định pháp luật"
+
+#. module: pb_new_hire
+#. odoo-python
+#: code:addons/pb_new_hire/models/studio_welcome.py:0
+msgid "Fixed-term contractor"
+msgstr "Hợp đồng có thời hạn"
+
+#. module: pb_new_hire
+#. odoo-python
+#: code:addons/pb_new_hire/models/studio.py:0
+msgid "Vietnam — two months"
+msgstr "Việt Nam — hai tháng"
+
+#. module: pb_new_hire
+#. odoo-python
+#: code:addons/pb_new_hire/models/studio.py:0
+msgid "India — three months"
+msgstr "Ấn Độ — ba tháng"
+
+#. module: pb_new_hire
+#. odoo-python
+#: code:addons/pb_new_hire/models/studio.py:0
+msgid "Indonesia — three months"
+msgstr "Indonesia — ba tháng"
+
+#. module: pb_new_hire
+#. odoo-python
+#: code:addons/pb_new_hire/models/studio.py:0
+msgid "Singapore — three months"
+msgstr "Singapore — ba tháng"
+
+#. module: pb_new_hire
+#. odoo-python
+#: code:addons/pb_new_hire/models/studio.py:0
+msgid "Everywhere else — two months"
+msgstr "Các nước khác — hai tháng"

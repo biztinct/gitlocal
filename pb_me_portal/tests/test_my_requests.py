@@ -118,6 +118,8 @@ class TestMyRequestsModel(TransactionCase):
             self.assertEqual(row['kind'], src['label'], key)
             self.assertTrue(row['title'], key)
             self.assertEqual(row['bucket'], pb_me_home.REQUEST_BUCKETS[tone], key)
+            if key == 'timesheet_fix' and rec.state == 'draft':
+                self.assertEqual(row['bucket'], 'wait')
         stamps = [r['date'] for r in rows]
         self.assertEqual(stamps, sorted(stamps, reverse=True), 'newest first')
         counts = data['counts']

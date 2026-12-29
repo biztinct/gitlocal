@@ -314,6 +314,15 @@ class TestHomeData(TransactionCase):
         self._slip(end, a, {'GROSS': 7000.0, 'DED': 1000.0, 'NET': 6000.0})
         self.env.flush_all()
         self.assertEqual(self.home()['months'][-2]['people'], before + 1)
+        dash = self.env['pb.dashboard']
+        runs = advance | end
+        _, counts, people = dash._home_run_facts(runs, [self.company.id])
+        self.assertEqual(sum(row['slips'] for row in counts.values()), 2)
+        self.assertEqual(people, 1)
+        missing = dash._home_no_bank(runs.ids, [self.company.id])
+        if missing.get(advance.id):
+            self.assertEqual(missing.get(end.id), 1)
+            self.assertEqual(missing[None], 1, 'the same person only needs one bank account')
 
     def test_02c_an_account_number_on_the_employee_is_a_bank_account(self):
         """H31: the pay data keeps the account on the employee; a person with

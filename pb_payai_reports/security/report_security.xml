@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- A report belongs to one person. Global rule: it binds every role, administrators of
+         PayAI included. Rows are written by the server only (no create/write access). -->
+    <record id="pb_payai_report_rule_own" model="ir.rule">
+        <field name="name">PayAI report: own rows only</field>
+        <field name="model_id" ref="model_pb_payai_report"/>
+        <field name="domain_force">[('user_id', '=', user.id)]</field>
+    </record>
+    <record id="pb_payai_report_log_rule_company" model="ir.rule">
+        <field name="name">PayAI report log: own companies</field>
+        <field name="model_id" ref="model_pb_payai_report_log"/>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+    </record>
+</odoo>

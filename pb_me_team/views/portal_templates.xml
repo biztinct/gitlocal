@@ -437,12 +437,12 @@
         <span class="pbmt-ap-d">
           <t t-if="c['submitted_by']">From <t t-out="c['submitted_by']"/></t>
           <t t-if="c['submitted_at']"> · <t t-out="c['submitted_at']" t-options="{'widget': 'datetime', 'format': 'd MMM, HH:mm'}"/></t>
-          <t t-if="c['count']"> · <t t-out="c['count']"/></t>
+          <t t-if="c['count'] and c['count'] != c['submitted_by']"> · <t t-out="c['count']"/></t>
           <t t-if="not c['mine'] and c['waiting_for'] and ap['tab'] == 'others'"> · with <t t-out="c['waiting_for']"/></t>
           <t t-if="ap['tab'] == 'done'"> · <t t-out="c['state_label']"/></t>
         </span>
       </span>
-      <span t-if="c['amount']" class="pbmt-ap-amt" t-out="'{:,.0f} {}'.format(c['amount'], c['currency'])"/>
+      <span t-if="c['amount']" class="pbmt-ap-amt" t-out="c['amount_label']"/>
       <span class="pbme-need-go" aria-hidden="true"><t t-call="pb_me_portal.ess_icon"><t t-set="icon" t-value="'chevron-right'"/><t t-set="isz" t-value="16"/></t></span>
     </a>
   </template>
@@ -541,7 +541,7 @@
           <section t-if="req['facts']" class="pbmt-block" aria-labelledby="pbmt-facts-h">
             <h2 class="pbmt-sub-h" id="pbmt-facts-h">Details, as sent in</h2>
             <dl class="pbmt-facts">
-              <div t-foreach="req['facts']" t-as="f"><dt t-out="f['label']"/><dd><t t-out="f['value']"/><t t-if="f['unit']"> <t t-out="f['unit']"/></t></dd></div>
+              <div t-foreach="req['facts']" t-as="f"><dt t-out="f['label']"/><dd><t t-out="f.get('amount_label') or f['value']"/><t t-if="f['unit'] and not f.get('amount_label')"> <t t-out="f['unit']"/></t></dd></div>
             </dl>
           </section>
 

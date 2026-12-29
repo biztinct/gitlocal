@@ -1,0 +1,181 @@
+<?xml version="1.0" encoding="utf-8"?>
+<templates xml:space="preserve">
+    <t t-name="pb_payai_reports.Open">
+        <button type="button" t-if="msg.reportId" class="par-chip payai-followup-chip"
+                t-att-disabled="state.isLoading or reportBlocked" t-on-click="() => this.openReport(msg.reportId)"
+                t-esc="reportLabels.open"/>
+    </t>
+    <t t-name="pb_payai_reports.Changing">
+        <button type="button" t-if="report.page and !reportBlocked" class="par-chip par-changing payai-followup-chip"
+                t-att-title="reportLabels.close" t-on-click="closeReport">
+            <t t-esc="reportLabels.changing"/>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>
+        </button>
+    </t>
+    <t t-name="pb_payai_reports.Panel">
+        <ReportPage t-if="!reportBlocked and (report.pending or report.page)" report="report" full="reportFull"
+                    call.bind="reportCall" ask.bind="askReport" open.bind="openReport"
+                    refresh.bind="refreshReport" close.bind="closeReport" refuse.bind="reportRefusal"/>
+    </t>
+
+    <t t-inherit="pb_payroll_ai_insights.AiInsightChatFull" t-inherit-mode="extension">
+        <xpath expr="//div[hasclass('payai-full-page')]" position="attributes">
+            <attribute name="t-att-class">{'par-split': report.pending or report.page}</attribute>
+        </xpath>
+        <xpath expr="//div[hasclass('payai-full-main')]" position="after">
+            <t t-call="pb_payai_reports.Panel"/>
+        </xpath>
+        <xpath expr="//div[hasclass('payai-full-msg-text')]" position="after">
+            <t t-call="pb_payai_reports.Open"/>
+        </xpath>
+        <xpath expr="//div[hasclass('payai-full-input-wrapper')]" position="before">
+            <t t-call="pb_payai_reports.Changing"/>
+        </xpath>
+    </t>
+    <t t-inherit="pb_payroll_ai_insights.AiInsightChat" t-inherit-mode="extension">
+        <xpath expr="//div[hasclass('payai-msg-text')]" position="after">
+            <t t-call="pb_payai_reports.Open"/>
+        </xpath>
+        <xpath expr="//div[hasclass('payai-chat-input-area')]" position="before">
+            <t t-call="pb_payai_reports.Changing"/>
+            <t t-call="pb_payai_reports.Panel"/>
+        </xpath>
+    </t>
+    <t t-inherit="pb_payroll_ai_insights.AiInsightChatEmbedded" t-inherit-mode="extension">
+        <xpath expr="//div[hasclass('payai-embed-text')]" position="after">
+            <t t-call="pb_payai_reports.Open"/>
+        </xpath>
+        <xpath expr="//div[hasclass('payai-embed-input')]" position="before">
+            <t t-call="pb_payai_reports.Changing"/>
+            <t t-call="pb_payai_reports.Panel"/>
+        </xpath>
+    </t>
+
+    <t t-name="pb_payai_reports.ReportPage">
+        <t t-set="page" t-value="report.page"/>
+        <dialog t-ref="sheet" class="par-page" t-att-class="{'par-sheet': ui.sheet}"
+                t-att-aria-label="labels.report" t-on-cancel.prevent="props.close">
+            <h2 t-if="ui.sheet" class="visually-hidden" t-ref="sheetTitle" tabindex="-1" autofocus="autofocus"
+                t-esc="page and page.title or labels.report"/>
+            <header class="par-controls" t-ref="controls">
+                <button type="button" class="payai-btn payai-btn--ghost par-back"
+                        t-att-aria-label="ui.sheet ? labels.back : labels.close"
+                        t-att-title="ui.sheet ? labels.back : labels.close" t-on-click="props.close">
+                    <svg viewBox="0 0 24 24" aria-hidden="true">
+                        <path t-att-d="ui.sheet ? 'M20 12H4m7-7-7 7 7 7' : 'M6 6l12 12M18 6 6 18'"/>
+                    </svg>
+                    <t t-if="ui.sheet" t-esc="labels.back"/>
+                </button>
+                <t t-if="page and !report.pending">
+                    <t t-if="!page.hidden">
+                        <button type="button" class="payai-btn payai-btn--ghost"
+                                t-att-aria-expanded="ui.menu === 'mine' ? 'true' : 'false'"
+                                t-on-click="() => this.toggleMenu('mine')">
+                            <t t-esc="labels.mine"/>
+                            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+                        </button>
+                        <div t-if="ui.menu === 'mine'" class="par-menu par-mine">
+                            <span t-if="!ui.mine" role="status" t-esc="labels.loading"/>
+                            <span t-elif="!ui.mine.length" t-esc="labels.empty"/>
+                            <t t-else="">
+                                <button t-foreach="ui.mine" t-as="item" t-key="item.report_id"
+                                        type="button" t-on-click="() => this.openSaved(item.report_id)">
+                                    <span t-esc="item.title"/><small t-esc="item.when"/>
+                                </button>
+                            </t>
+                        </div>
+                    </t>
+                    <button type="button" class="payai-btn payai-btn--outline par-update"
+                            t-on-click="props.refresh">
+                        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2 7M20 4v7h-7"/></svg>
+                        <t t-esc="labels.update"/>
+                    </button>
+                    <t t-if="!page.hidden and availableFormats.length">
+                        <button type="button" class="payai-btn payai-btn--primary"
+                                t-att-disabled="ui.preparing or page.stale"
+                                t-att-aria-expanded="ui.menu === 'download' ? 'true' : 'false'"
+                                t-on-click="() => this.toggleMenu('download')">
+                            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></svg>
+                            <t t-esc="labels.download"/>
+                        </button>
+                        <div t-if="ui.menu === 'download'" class="par-menu">
+                            <button type="button" t-foreach="availableFormats" t-as="fmt" t-key="fmt"
+                                    t-on-click="() => this.startFile(null, fmt)" t-esc="formats[fmt]"/>
+                        </div>
+                    </t>
+                </t>
+            </header>
+
+            <div class="par-progress" t-if="report.pending" role="status">
+                <span class="payai-typing" aria-hidden="true">
+                    <span class="payai-dot"/><span class="payai-dot"/><span class="payai-dot"/>
+                </span>
+                <span t-esc="progressText"/>
+            </div>
+            <t t-if="page">
+                <div t-if="ui.sheet and report.error" class="par-note" role="alert" t-esc="report.error"/>
+                <div t-if="!page.hidden and (ui.preparing or ui.fileStep)" class="par-note" role="status">
+                    <strong t-if="ui.preparing" t-esc="labels.preparing"/>
+                    <span t-esc="ui.fileStep"/>
+                </div>
+                <div class="par-document" t-ref="document" t-att-hidden="!!report.pending">
+                    <div t-if="!page.hidden and page.stale" class="par-note" t-esc="labels.stale"/>
+                    <div t-foreach="page.notes" t-as="note" t-key="note_index" class="par-note" t-esc="note"/>
+                    <t t-if="!page.hidden">
+                        <style t-esc="page.css"/>
+                        <div class="par-content" t-on-click="inspect" t-on-keydown="inspect">
+                            <t t-out="page.html"/>
+                        </div>
+                        <div t-if="page.suggestions.length" class="payai-followups par-suggestions">
+                            <button type="button" class="payai-followup-chip par-chip"
+                                    t-foreach="page.suggestions.slice(0, 4)" t-as="idea" t-key="idea_index"
+                                    t-on-click="() => this.props.ask(idea)" t-esc="idea"/>
+                        </div>
+                    </t>
+                </div>
+                <form t-if="ui.sheet and !page.hidden" class="par-compose" t-on-submit="submitChange">
+                    <button type="button" class="par-chip payai-followup-chip" t-on-click="props.close"
+                            t-att-title="labels.stop">
+                        <t t-esc="labels.changing"/>
+                        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>
+                    </button>
+                    <div class="payai-full-input-wrapper">
+                        <input class="payai-full-input" t-model="ui.draft" t-att-placeholder="labels.prompt"
+                               t-att-aria-label="labels.prompt"/>
+                        <button type="submit" class="payai-btn payai-btn--primary"
+                                t-att-disabled="!!report.pending or !ui.draft.trim()" t-esc="labels.send"/>
+                    </div>
+                </form>
+            </t>
+
+            <dialog class="par-details" t-ref="details" t-att-aria-label="labels.behind"
+                    t-on-cancel.prevent="closeDetails">
+                <header class="par-controls">
+                    <strong tabindex="-1" autofocus="autofocus" t-esc="labels.behind"/>
+                    <button type="button" class="payai-btn payai-btn--ghost"
+                            t-att-aria-label="labels.closeDetails" t-on-click="closeDetails">
+                        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>
+                    </button>
+                </header>
+                <t t-if="ui.detail">
+                    <div t-if="ui.detail.loading" class="par-note" role="status" t-esc="labels.loading"/>
+                    <div t-elif="!ui.detail.rows.length" class="par-note" role="status" t-esc="ui.detail.message"/>
+                    <div t-else="" class="par-rows" tabindex="0">
+                        <table>
+                            <thead><tr>
+                                <th t-foreach="ui.detail.keys" t-as="col" t-key="col" scope="col"
+                                    t-esc="ui.detail.titles.get(col) || col"/>
+                            </tr></thead>
+                            <tbody>
+                                <tr t-foreach="ui.detail.rows" t-as="row" t-key="row_index">
+                                    <td t-foreach="ui.detail.keys" t-as="col" t-key="col" t-esc="row[col]"/>
+                                </tr>
+                            </tbody>
+                        </table>
+                        <div t-if="ui.detail.more" class="par-note" t-esc="labels.more"/>
+                    </div>
+                </t>
+            </dialog>
+        </dialog>
+    </t>
+</templates>

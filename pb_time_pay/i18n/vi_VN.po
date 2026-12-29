@@ -712,9 +712,7 @@ msgstr ""
 msgid ""
 "Shown for information: no pay scheme has a late minutes pay item yet, so "
 "these minutes do not hold the week."
-msgstr ""
-"Chỉ để tham khảo: chưa có chính sách lương nào có khoản phút đi muộn, nên số"
-" phút này không giữ tuần lại."
+msgstr "Chỉ để tham khảo. Chưa có chế độ lương nào tính tiền theo số phút đi muộn nên bạn vẫn có thể chốt tuần."
 
 #. module: pb_time_pay
 #. odoo-javascript

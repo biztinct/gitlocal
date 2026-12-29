@@ -53,3 +53,24 @@ test("the inner-page heading fills an empty app bar title", () => {
     app.start();
     assert.equal(title.textContent, "My Profile");
 });
+
+test("the phone language button can wrap a long name without clipping it", () => {
+    const scss = readFileSync(require.resolve("../static/src/scss/pbme_appbar.scss"), "utf8");
+    const rule = scss.match(/\.o_header_language_selector \.nav-link\s*\{([\s\S]*?)\n            \}/);
+    assert.ok(rule);
+    assert.match(rule[1], /max-width:\s*21vw/);
+    assert.match(rule[1], /white-space:\s*normal/);
+    assert.match(rule[1], /overflow:\s*visible/);
+    assert.match(rule[1], /span\s*\{[^}]*overflow-wrap:\s*anywhere/);
+});
+
+test("a long page title can shrink and wrap without shrinking the controls", () => {
+    const scss = readFileSync(require.resolve("../static/src/scss/pbme_appbar.scss"), "utf8");
+    const title = scss.match(/^ +\.o_pbme_page_title \{([^}]+)\}/m)[1];
+    assert.match(title, /min-width: 0/);
+    assert.match(title, /white-space: normal/);
+    assert.match(title, /overflow-wrap: break-word/);
+    assert.match(title, /clamp\(12px, 3\.4vw, 16px\)\/1\.2 /);
+    assert.doesNotMatch(title, /ellipsis|nowrap/);
+    assert.match(scss, /\.navbar-nav \{ flex: none; gap: 2px !important/);
+});

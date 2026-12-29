@@ -190,10 +190,11 @@ body.pb-prs-classic .pb-payrun-form .pb-prs-legacy { margin-top: 14px; }
         .dot {
             position: absolute; left: 16px; top: 50%; transform: translateY(-50%); width: 28px; height: 28px;
             border-radius: 50%; display: grid; place-items: center; font-weight: 700; font-size: 12.5px;
-            background: var(--prs-slate-soft); color: var(--prs-slate);
+            background: var(--prs-slate-soft); color: var(--prs-ink2);
         }
+        b, small { white-space: normal; overflow-wrap: anywhere; line-height: 1.4; }
         b { font-size: 13.5px; }
-        small { color: var(--prs-muted); font-size: 12px; overflow: hidden; text-overflow: ellipsis; }
+        small { color: var(--prs-muted); font-size: 12px; }
         &.done .dot { background: var(--prs-green); color: #fff; animation: prsPopIn .4s cubic-bezier(.2, .8, .2, 1) both; }
         &.now { background: var(--prs-p-wash); }
         &.now::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 3px; background: var(--prs-p); }

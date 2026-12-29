@@ -481,8 +481,9 @@ msgstr "Chi phí trên trang nhân viên"
 #. module: pb_me_expense
 #. odoo-python
 #: code:addons/pb_me_expense/models/expense_claim.py:0
+#: code:addons/pb_me_expense/models/me_expense.py:0
 msgid "Finance approver"
-msgstr "Người duyệt bên Tài chính"
+msgstr "Người duyệt tài chính"
 
 #. module: pb_me_expense
 #: model_terms:ir.ui.view,arch_db:pb_me_expense.portal_expense_claim
@@ -936,7 +937,7 @@ msgstr "Hãy nhập số tiền bạn đã trả. Số tiền phải lớn hơn 
 #. module: pb_me_expense
 #. odoo-python
 #: code:addons/pb_me_expense/models/me_expense.py:0 code:addons/pb_me_expense/models/pb_me_home.py:0 model:ir.model.fields.selection,name:pb_me_expense.selection__pb_expense_claim__state__submitted model_terms:ir.ui.view,arch_db:pb_me_expense.pb_expense_claim_view_search model_terms:ir.ui.view,arch_db:pb_me_expense.portal_expense_claim
-msgid "Waiting approval"
+msgid "Waiting for approval"
 msgstr "Đang chờ duyệt"
 
 #. module: pb_me_expense
@@ -1399,3 +1400,9 @@ msgstr "Chi phí đi lại"
 #: code:addons/pb_me_expense/models/me_expense.py:0
 msgid "Travel and accommodation"
 msgstr "Đi lại và lưu trú"
+
+#. module: pb_me_expense
+#. odoo-python
+#: code:addons/pb_me_expense/models/me_expense.py:0
+msgid "Your manager"
+msgstr "Quản lý của bạn"

@@ -1,0 +1,144 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <template id="play_mark" name="Play">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+             stroke-width="1.8" stroke-linejoin="round" aria-hidden="true" focusable="false">
+            <circle cx="12" cy="12" r="9.5"/>
+            <path d="M10 8.5 15.5 12 10 15.5Z" fill="currentColor"/>
+        </svg>
+    </template>
+
+    <template id="more_link" inherit_id="pb_me_portal.pbme_more_rows" name="Help videos">
+        <xpath expr="//section[hasclass('pbme-app-links')]//a[@href='/my/security']" position="before">
+            <a t-if="env['pb.help.videos']._employee_help()" href="/my/help-videos">
+                <span class="pbme-badge pbme-badge--indigo"><t t-call="pb_help_videos.play_mark"/></span>
+                <span><t>Help videos</t></span>
+                <t t-call="pb_me_portal.ess_icon"><t t-set="icon" t-value="'chevron-right'"/></t>
+            </a>
+        </xpath>
+    </template>
+
+    <!-- Outside the sticky row so the language and account controls keep their space. -->
+    <template id="page_help" inherit_id="pb_me_portal_website.pbme_topbar" name="Show me how">
+        <xpath expr="//header[hasclass('o_pbme_topbar')]" position="after">
+            <t t-set="video_help" t-value="env['pb.help.videos']._employee_help()"/>
+            <div t-if="video_help" class="container pbme pbhv pbhv-hint">
+                <t t-set="page_videos" t-value="video_help['page']"/>
+                <t t-if="page_videos" t-call="pb_help_videos.row">
+                    <t t-set="video" t-value="page_videos[0]"/>
+                    <t t-set="hint" t-value="True"/>
+                </t>
+                <a href="/my/help-videos" aria-haspopup="dialog"
+                   t-attf-class="pbme-btn pbhv-action pbhv-all {{ 'pbme-btn--ghost' if page_videos else 'pbme-btn--primary' }}">
+                    <t t-if="not page_videos" t-call="pb_help_videos.play_mark"/>
+                    <span>All help videos</span>
+                </a>
+                <t t-call="pb_help_videos.player"/>
+            </div>
+        </xpath>
+    </template>
+
+    <template id="row" name="Play a video">
+        <t t-set="duration">%s s</t>
+        <button type="button" t-att-class="'pbhv-row pbme-btn pbme-btn--primary pbhv-action' if hint else 'pbhv-row'"
+                t-att-data-key="video['key']" t-att-data-src="video['src']" t-att-data-lang="video['lang']"
+                t-att-data-page-lang="video['page_lang']"
+                t-att-data-voices="','.join(video['voices'])"
+                t-att-data-captions="','.join(video['captions'])"
+                t-att-data-title="video['title']" t-att-data-phrases="video['phrases']"
+                t-att-aria-haspopup="None if related or in_sheet else 'dialog'">
+            <span class="pbhv-mark"><t t-call="pb_help_videos.play_mark"/></span>
+            <span t-if="hint"><t>Show me how</t> <span class="visually-hidden" t-out="video['title']"/></span>
+            <span t-else="" t-out="video['title']"/>
+            <span class="pbhv-duration" t-out="duration % video['seconds']"/>
+        </button>
+    </template>
+
+    <template id="library" name="Help videos">
+        <t t-call="portal.portal_layout">
+            <t t-set="additional_title">Help videos</t>
+            <div class="pbme pbhv pbhv-library">
+                <t t-call="pb_me_portal.ess_hero">
+                    <t t-set="hero_title" t-value="additional_title"/>
+                </t>
+                <t t-call="pb_help_videos.directory"/>
+            </div>
+        </t>
+    </template>
+
+    <template id="directory" name="Help videos">
+        <div class="pbhv-directory">
+            <label class="pbhv-search">
+                <t t-call="pb_me_portal.ess_icon">
+                    <t t-set="icon" t-value="'search'"/><t t-set="isz" t-value="20"/>
+                </t>
+                <input type="search" placeholder="Search videos" aria-label="Search videos" autocomplete="off"/>
+            </label>
+            <section t-foreach="groups" t-as="group" class="pbme-card pbhv-group">
+                <h2 t-out="group"/>
+                <t t-foreach="groups[group]" t-as="video" t-call="pb_help_videos.row"/>
+            </section>
+            <p hidden="hidden" class="pbme-card pbhv-empty" role="status">No videos found. Try another word.</p>
+        </div>
+    </template>
+
+    <template id="languages" name="Video languages">
+        <t t-translation="off">
+            <option value="en" lang="en">English</option>
+            <option value="vi" lang="vi">Tiếng Việt</option>
+            <option value="id" lang="id">Bahasa Indonesia</option>
+        </t>
+    </template>
+
+    <template id="player" name="Video player">
+        <dialog class="pbhv-player" aria-labelledby="pbhv-title">
+            <div class="pbhv-heading">
+                <button type="button" hidden="hidden" class="pbme-btn pbme-btn--ghost pbhv-back">
+                    <t t-call="pb_me_portal.ess_icon"><t t-set="icon" t-value="'chevron-left'"/></t>
+                    <span>Back to list</span>
+                </button>
+                <h2 id="pbhv-title" aria-live="polite">All help videos</h2>
+                <button type="button" autofocus="autofocus" class="pbme-btn pbme-btn--ghost pbhv-close">Close</button>
+            </div>
+            <div class="pbhv-list" hidden="hidden">
+                <!-- The standalone library already has this list on the page. -->
+                <t t-if="not video_help['is_library']" t-call="pb_help_videos.directory">
+                    <t t-set="groups" t-value="video_help['groups']"/>
+                    <t t-set="in_sheet" t-value="True"/>
+                </t>
+            </div>
+            <div class="pbhv-media" hidden="hidden">
+                <video controls="controls" playsinline="playsinline" preload="metadata" aria-labelledby="pbhv-title">
+                    <track kind="captions" default="default"/>
+                </video>
+                <div class="pbhv-languages">
+                    <label>
+                        <span><t>Voice</t></span>
+                        <select class="pbhv-voice">
+                            <t t-call="pb_help_videos.languages"/>
+                        </select>
+                    </label>
+                    <label>
+                        <span><t>Captions</t></span>
+                        <select class="pbhv-captions">
+                            <option value="off"><t>Off</t></option>
+                            <t t-call="pb_help_videos.languages"/>
+                        </select>
+                    </label>
+                </div>
+                <div class="pbhv-screen" role="status">
+                    <p hidden="hidden" data-screen="en">The screens in this video are in English.</p>
+                    <p hidden="hidden" data-screen="vi">The screens in this video are in Vietnamese.</p>
+                    <p hidden="hidden" data-screen="id">The screens in this video are in Indonesian.</p>
+                </div>
+                <p class="pbhv-error" role="alert" hidden="hidden">This video could not play. Please try again.</p>
+                <section t-if="page_videos and len(page_videos) &gt; 1" class="pbhv-related">
+                    <h3>More for this page</h3>
+                    <t t-foreach="page_videos" t-as="video" t-call="pb_help_videos.row">
+                        <t t-set="related" t-value="True"/>
+                    </t>
+                </section>
+            </div>
+        </dialog>
+    </template>
+</odoo>

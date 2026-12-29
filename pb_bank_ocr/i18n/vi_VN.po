@@ -2027,3 +2027,9 @@ msgstr ""
 #: code:addons/pb_bank_ocr/static/src/xml/pb_bank_ocr.xml:0
 msgid "Drop a bank confirmation letter / statement / passbook"
 msgstr "Thả giấy xác nhận của ngân hàng, sao kê hoặc sổ tài khoản vào đây"
+
+#. module: pb_bank_ocr
+#. odoo-python
+#: code:addons/pb_bank_ocr/models/res_users.py:0
+msgid "This change is not allowed from your own account. Nothing was saved."
+msgstr "Bạn không thể thực hiện thay đổi này từ tài khoản của chính mình. Chưa có gì được lưu."

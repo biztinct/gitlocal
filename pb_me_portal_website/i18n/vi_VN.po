@@ -314,3 +314,30 @@ msgstr "Nhập lại mật khẩu mới"
 #: model_terms:ir.ui.view,arch_db:pb_me_portal_website.pbme_security_title
 msgid "Sign out on all devices"
 msgstr "Đăng xuất trên mọi thiết bị"
+
+#. module: pb_me_portal_website
+#: model_terms:ir.ui.view,arch_db:pb_me_portal_website.pbme_login_words
+msgid "Enter your email"
+msgstr "Nhập email của bạn"
+
+#. module: pb_me_portal_website
+#: model_terms:ir.ui.view,arch_db:pb_me_portal_website.pbme_login_words
+msgid "Enter your password"
+msgstr "Nhập mật khẩu của bạn"
+
+#. module: pb_me_portal_website
+#: model_terms:ir.ui.view,arch_db:pb_me_portal_website.pbme_login_words
+msgid "Log in"
+msgstr "Đăng nhập"
+
+#. module: pb_me_portal_website
+#. odoo-python
+#: code:addons/pb_me_portal_website/models/website.py:0
+msgid "Legal"
+msgstr "Pháp lý"
+
+#. module: pb_me_portal_website
+#. odoo-python
+#: code:addons/pb_me_portal_website/controllers/login.py:0
+msgid "Wrong email or password"
+msgstr "Email hoặc mật khẩu không đúng."

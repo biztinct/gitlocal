@@ -1,0 +1,1640 @@
+[
+  {
+    "key": "start.sign-in-and-home",
+    "order": 1,
+    "group": "Start here",
+    "role": "employee",
+    "shape": "tall",
+    "pages": [
+      "/my/home",
+      "/my/wall",
+      "/my",
+      "/my/more"
+    ],
+    "langs": {
+      "en": {
+        "title": "Sign in and look around your Home page",
+        "seconds": 30,
+        "phrases": [
+          "how do I sign in",
+          "what is on my home page"
+        ],
+        "voices": [
+          "en",
+          "vi",
+          "id"
+        ],
+        "captions": [
+          "en",
+          "vi",
+          "id"
+        ]
+      },
+      "vi": {
+        "title": "Đăng nhập và xem Trang chủ",
+        "seconds": 31,
+        "phrases": [
+          "đăng nhập thế nào",
+          "trang chủ có gì"
+        ],
+        "voices": [
+          "en",
+          "vi",
+          "id"
+        ],
+        "captions": [
+          "en",
+          "vi",
+          "id"
+        ]
+      },
+      "id": {
+        "title": "Masuk dan lihat Beranda",
+        "seconds": 31,
+        "phrases": [
+          "bagaimana cara masuk",
+          "apa yang ada di beranda"
+        ],
+        "voices": [
+          "en",
+          "vi",
+          "id"
+        ],
+        "captions": [
+          "en",
+          "vi",
+          "id"
+        ]
+      }
+    }
+  },
+  {
+    "key": "start.put-on-your-phone",
+    "order": 2,
+    "group": "Start here",
+    "role": "employee",
+    "shape": "tall",
+    "pages": [
+      "/my/home",
+      "/my/more"
+    ],
+    "langs": {
+      "en": {
+        "title": "Put Payobook on your phone",
+        "seconds": 31,
+        "phrases": [
+          "put Payobook on my phone",
+          "install Payobook"
+        ],
+        "voices": [
+          "en",
+          "vi",
+          "id"
+        ],
+        "captions": [
+          "en",
+          "vi",
+          "id"
+        ]
+      },
+      "vi": {
+        "title": "Thêm Payobook vào điện thoại",
+        "seconds": 33,
+        "phrases": [
+          "thêm Payobook vào điện thoại",
+          "cài Payobook"
+        ],
+        "voices": [
+          "en",
+          "vi",
+          "id"
+        ],
+        "captions": [
+          "en",
+          "vi",
+          "id"
+        ]
+      },
+      "id": {
+        "title": "Tambahkan Payobook ke ponsel",
+        "seconds": 32,
+        "phrases": [
+          "tambahkan Payobook ke ponsel",
+          "pasang Payobook"
+        ],
+        "voices": [
+          "en",
+          "vi",
+          "id"
+        ],
+        "captions": [
+          "en",
+          "vi",
+          "id"
+        ]
+      }
+    }
+  },
+  {
+    "key": "leave.ask-for-days-off",
+    "order": 3,
+    "group": "Leave",
+    "role": "employee",
+    "shape": "tall",
+    "pages": [
+      "/my/work/leave"
+    ],
+    "langs": {
+      "en": {
+        "title": "Ask for one or more days off",
+        "seconds": 45,
+        "phrases": [
+          "ask for leave",
+          "day off",
+          "request time off",
+          "holiday"
+        ],
+        "voices": [
+          "en",
+          "vi",
+          "id"
+        ],
+        "captions": [
+          "en",
+          "vi",
+          "id"
+        ]
+      },
+      "vi": {
+        "title": "Xin nghỉ một hoặc nhiều ngày",
+        "seconds": 41,
+        "phrases": [
+          "xin nghỉ phép",
+          "nghỉ phép",
+          "xin nghỉ"
+        ],
+        "voices": [
+          "en",
+          "vi",
+          "id"
+        ],
+        "captions": [
+          "en",
+          "vi",
+          "id"
+        ]
+      },
+      "id": {
+        "title": "Mengajukan cuti satu hari atau lebih",
+        "seconds": 41,
+        "phrases": [
+          "cuti",
+          "ajukan cuti",
+          "izin"
+        ],
+        "voices": [
+          "en",
+          "vi",
+          "id"
+        ],
+        "captions": [
+          "en",
+          "vi",
+          "id"
+        ]
+      }
+    }
+  },
+  {
+    "key": "leave.see-days-left",
+    "order": 4,
+    "group": "Leave",
+    "role": "employee",
+    "shape": "tall",
+    "pages": [
+      "/my/work/leave"
+    ],
+    "langs": {
+      "en": {
+        "title": "See how many days you have left",
+        "seconds": 23,
+        "phrases": [
+          "how many days can I take",
+          "leave balance"
+        ],
+        "voices": [
+          "en",
+          "vi",
+          "id"
+        ],
+        "captions": [
+          "en",
+          "vi",
+          "id"
+        ]
+      },
+      "vi": {
+        "title": "Xem bạn còn bao nhiêu ngày nghỉ",
+        "seconds": 18,
+        "phrases": [
+          "còn bao nhiêu ngày nghỉ",
+          "xem số dư phép"
+        ],
+        "voices": [
+          "en",
+          "vi",
+          "id"
+        ],
+        "captions": [
+          "en",
+          "vi",
+          "id"
+        ]
+      },
+      "id": {
+        "title": "Lihat sisa hari cuti",
+        "seconds": 18,
+        "phrases": [
+          "sisa hari cuti",
+          "cek saldo cuti"
+        ],
+        "voices": [
+          "en",
+          "vi",
+          "id"
+        ],
+        "captions": [
+          "en",
+          "vi",
+          "id"
+        ]
+      }
+    }
+  },
+  {
+    "key": "leave.ask-for-half-a-day",
+    "order": 5,
+    "group": "Leave",
+    "role": "employee",
+    "shape": "tall",
+    "pages": [
+      "/my/work/leave"
+    ],
+    "langs": {
+      "en": {
+        "title": "Ask for half a day",
+        "seconds": 32,
+        "phrases": [
+          "half day off",
+          "ask for an afternoon off"
+        ],
+        "voices": [
+          "en",
+          "vi",
+          "id"
+        ],
+        "captions": [
+          "en",
+          "vi",
+          "id"
+        ]
+      },
+      "vi": {
+        "title": "Xin nghỉ nửa ngày",
+        "seconds": 32,
+        "phrases": [
+          "xin nghỉ nửa ngày",
+          "xin nghỉ buổi chiều"
+        ],
+        "voices": [
+          "en",
+          "vi",
+          "id"
+        ],
+        "captions": [
+          "en",
+          "vi",
+          "id"
+        ]
+      },
+      "id": {
+        "title": "Ajukan cuti setengah hari",
+        "seconds": 32,
+        "phrases": [
+          "cuti setengah hari",
+          "ajukan cuti siang"
+        ],
+        "voices": [
+          "en",
+          "vi",
+          "id"
+        ],
+        "captions": [
+          "en",
+          "vi",
+          "id"
+        ]
+      }
+    }
+  },
+  {
+    "key": "leave.add-a-document",
+    "order": 6,
+    "group": "Leave",
+    "role": "employee",
+    "shape": "tall",
+    "pages": [
+      "/my/work/leave"
+    ],
+    "langs": {
+      "en": {
+        "title": "Add a sick note to a leave request",
+        "seconds": 23,
+        "phrases": [
+          "upload a sick note",
+          "add a document to my leave"
+        ],
+        "voices": [
+          "en",
+          "vi",
+          "id"
+        ],
+        "captions": [
+          "en",
+          "vi",
+          "id"
+        ]
+      },
+      "vi": {
+        "title": "Thêm giấy xác nhận vào đơn nghỉ ốm",
+        "seconds": 24,
+        "phrases": [
+          "tải giấy nghỉ ốm",
+          "thêm giấy tờ vào đơn nghỉ"
+        ],
+        "voices": [
+          "en",
+          "vi",
+          "id"
+        ],
+        "captions": [
+          "en",
+          "vi",
+          "id"
+        ]
+      },
+      "id": {
+        "title": "Tambahkan surat sakit ke pengajuan cuti",
+        "seconds": 23,
+        "phrases": [
+          "unggah surat sakit",
+          "tambahkan dokumen cuti"
+        ],
+        "voices": [
+          "en",
+          "vi",
+          "id"
+        ],
+        "captions": [
+          "en",
+          "vi",
+          "id"
+        ]
+      }
+    }
+  },
+  {
+    "key": "leave.see-where-your-request-is",
+    "order": 7,
+    "group": "Leave",
+    "role": "employee",
+    "shape": "tall",
+    "pages": [
+      "/my/work/leave"
+    ],
+    "langs": {
+      "en": {
+        "title": "See where your leave request is",
+        "seconds": 22,
+        "phrases": [
+          "has my leave been approved",
+          "check leave status"
+        ],
+        "voices": [
+          "en",
+          "vi",
+          "id"
+        ],
+        "captions": [
+          "en",
+          "vi",
+          "id"
+        ]
+      },
+      "vi": {
+        "title": "Xem tình trạng đơn nghỉ phép",
+        "seconds": 23,
+        "phrases": [
+          "đơn nghỉ đã được duyệt chưa",
+          "xem đơn nghỉ đang ở đâu"
+        ],
+        "voices": [
+          "en",
+          "vi",
+          "id"
+        ],
+        "captions": [
+          "en",
+          "vi",
+          "id"
+        ]
+      },
+      "id": {
+        "title": "Lihat status pengajuan cuti",
+        "seconds": 23,
+        "phrases": [
+          "apakah cuti saya sudah disetujui",
+          "cek status cuti"
+        ],
+        "voices": [
+          "en",
+          "vi",
+          "id"
+        ],
+        "captions": [
+          "en",
+          "vi",
+          "id"
+        ]
+      }
+    }
+  },
+  {
+    "key": "leave.withdraw-a-request",
+    "order": 8,
+    "group": "Leave",
+    "role": "employee",
+    "shape": "tall",
+    "pages": [
+      "/my/work/leave"
+    ],
+    "langs": {
+      "en": {
+        "title": "Withdraw a leave request",
+        "seconds": 25,
+        "phrases": [
+          "withdraw my leave",
+          "cancel a waiting request"
+        ],
+        "voices": [
+          "en",
+          "vi",
+          "id"
+        ],
+        "captions": [
+          "en",
+          "vi",
+          "id"
+        ]
+      },
+      "vi": {
+        "title": "Rút lại đơn nghỉ phép",
+        "seconds": 24,
+        "phrases": [
+          "rút đơn nghỉ phép",
+          "hủy đơn đang chờ duyệt"
+        ],
+        "voices": [
+          "en",
+          "vi",
+          "id"
+        ],
+        "captions": [
+          "en",
+          "vi",
+          "id"
+        ]
+      },
+      "id": {
+        "title": "Tarik pengajuan cuti",
+        "seconds": 25,
+        "phrases": [
+          "tarik pengajuan cuti",
+          "batalkan cuti yang masih menunggu"
+        ],
+        "voices": [
+          "en",
+          "vi",
+          "id"
+        ],
+        "captions": [
+          "en",
+          "vi",
+          "id"
+        ]
+      }
+    }
+  },
+  {
+    "key": "leave.holidays-and-who-is-away",
+    "order": 9,
+    "group": "Leave",
+    "role": "employee",
+    "shape": "tall",
+    "pages": [
+      "/my/more",
+      "/my/holidays",
+      "/my/leave-calendar"
+    ],
+    "langs": {
+      "en": {
+        "title": "See public holidays and who is away",
+        "seconds": 39,
+        "phrases": [
+          "when are the public holidays",
+          "who is away",
+          "leave calendar"
+        ],
+        "voices": [
+          "en",
+          "vi",
+          "id"
+        ],
+        "captions": [
+          "en",
+          "vi",
+          "id"
+        ]
+      },
+      "vi": {
+        "title": "Xem ngày lễ và ai đang nghỉ",
+        "seconds": 46,
+        "phrases": [
+          "ngày lễ là ngày nào",
+          "ai đang nghỉ",
+          "xem lịch nghỉ phép"
+        ],
+        "voices": [
+          "en",
+          "vi",
+          "id"
+        ],
+        "captions": [
+          "en",
+          "vi",
+          "id"
+        ]
+      },
+      "id": {
+        "title": "Lihat hari libur dan siapa yang cuti",
+        "seconds": 44,
+        "phrases": [
+          "kapan hari libur",
+          "siapa yang sedang cuti",
+          "lihat kalender cuti"
+        ],
+        "voices": [
+          "en",
+          "vi",
+          "id"
+        ],
+        "captions": [
+          "en",
+          "vi",
+          "id"
+        ]
+      }
+    }
+  },
+  {
+    "key": "pay.open-your-payslip",
+    "order": 10,
+    "group": "Pay",
+    "role": "employee",
+    "shape": "tall",
+    "pages": [
+      "/my/payslips"
+    ],
+    "langs": {
+      "en": {
+        "title": "Open and download your payslip",
+        "seconds": 32,
+        "phrases": [
+          "open my payslip",
+          "download my payslip",
+          "show my pay"
+        ],
+        "voices": [
+          "en",
+          "vi",
+          "id"
+        ],
+        "captions": [
+          "en",
+          "vi",
+          "id"
+        ]
+      },
+      "vi": {
+        "title": "Mở và tải phiếu lương",
+        "seconds": 38,
+        "phrases": [
+          "xem phiếu lương",
+          "tải phiếu lương",
+          "xem lương thực nhận"
+        ],
+        "voices": [
+          "en",
+          "vi",
+          "id"
+        ],
+        "captions": [
+          "en",
+          "vi",
+          "id"
+        ]
+      },
+      "id": {
+        "title": "Membuka dan mengunduh slip gaji",
+        "seconds": 35,
+        "phrases": [
+          "lihat slip gaji",
+          "unduh slip gaji",
+          "lihat gaji bersih"
+        ],
+        "voices": [
+          "en",
+          "vi",
+          "id"
+        ],
+        "captions": [
+          "en",
+          "vi",
+          "id"
+        ]
+      }
+    }
+  },
+  {
+    "key": "pay.understand-your-payslip",
+    "order": 11,
+    "group": "Pay",
+    "role": "employee",
+    "shape": "tall",
+    "pages": [
+      "/my/payslips"
+    ],
+    "langs": {
+      "en": {
+        "title": "Understand your payslip",
+        "seconds": 31,
+        "phrases": [
+          "what is on my payslip",
+          "what was taken out",
+          "understand my net pay"
+        ],
+        "voices": [
+          "en",
+          "vi",
+          "id"
+        ],
+        "captions": [
+          "en",
+          "vi",
+          "id"
+        ]
+      },
+      "vi": {
+        "title": "Hiểu phiếu lương của bạn",
+        "seconds": 34,
+        "phrases": [
+          "phiếu lương có gì",
+          "các khoản bị trừ",
+          "hiểu lương thực nhận"
+        ],
+        "voices": [
+          "en",
+          "vi",
+          "id"
+        ],
+        "captions": [
+          "en",
+          "vi",
+          "id"
+        ]
+      },
+      "id": {
+        "title": "Memahami slip gaji Anda",
+        "seconds": 31,
+        "phrases": [
+          "isi slip gaji",
+          "potongan gaji",
+          "arti gaji bersih"
+        ],
+        "voices": [
+          "en",
+          "vi",
+          "id"
+        ],
+        "captions": [
+          "en",
+          "vi",
+          "id"
+        ]
+      }
+    }
+  },
+  {
+    "key": "pay.see-your-tax",
+    "order": 12,
+    "group": "Pay",
+    "role": "employee",
+    "shape": "tall",
+    "pages": [
+      "/my/more",
+      "/my/taxsheet"
+    ],
+    "langs": {
+      "en": {
+        "title": "See your tax for each pay period",
+        "seconds": 25,
+        "phrases": [
+          "how much tax did I pay",
+          "find my tax by month"
+        ],
+        "voices": [
+          "en",
+          "vi",
+          "id"
+        ],
+        "captions": [
+          "en",
+          "vi",
+          "id"
+        ]
+      },
+      "vi": {
+        "title": "Xem thuế theo kỳ lương",
+        "seconds": 25,
+        "phrases": [
+          "tôi đã đóng bao nhiêu thuế",
+          "xem thuế theo tháng"
+        ],
+        "voices": [
+          "en",
+          "vi",
+          "id"
+        ],
+        "captions": [
+          "en",
+          "vi",
+          "id"
+        ]
+      },
+      "id": {
+        "title": "Melihat pajak tiap periode gaji",
+        "seconds": 25,
+        "phrases": [
+          "berapa pajak saya",
+          "lihat pajak per bulan"
+        ],
+        "voices": [
+          "en",
+          "vi",
+          "id"
+        ],
+        "captions": [
+          "en",
+          "vi",
+          "id"
+        ]
+      }
+    }
+  },
+  {
+    "key": "time.clock-in-and-out",
+    "order": 13,
+    "group": "Time",
+    "role": "employee",
+    "shape": "tall",
+    "pages": [
+      "/my/more",
+      "/my/work/clock"
+    ],
+    "langs": {
+      "en": {
+        "title": "Clock in and clock out",
+        "seconds": 31,
+        "phrases": [
+          "clock in",
+          "clock out",
+          "record my start and finish"
+        ],
+        "voices": [
+          "en",
+          "vi",
+          "id"
+        ],
+        "captions": [
+          "en",
+          "vi",
+          "id"
+        ]
+      },
+      "vi": {
+        "title": "Chấm công vào ca và ra ca",
+        "seconds": 31,
+        "phrases": [
+          "vào ca",
+          "ra ca",
+          "chấm công"
+        ],
+        "voices": [
+          "en",
+          "vi",
+          "id"
+        ],
+        "captions": [
+          "en",
+          "vi",
+          "id"
+        ]
+      },
+      "id": {
+        "title": "Absen masuk dan pulang",
+        "seconds": 29,
+        "phrases": [
+          "absen masuk",
+          "absen pulang",
+          "catat jam kerja"
+        ],
+        "voices": [
+          "en",
+          "vi",
+          "id"
+        ],
+        "captions": [
+          "en",
+          "vi",
+          "id"
+        ]
+      }
+    }
+  },
+  {
+    "key": "time.see-and-confirm-shifts",
+    "order": 14,
+    "group": "Time",
+    "role": "employee",
+    "shape": "tall",
+    "pages": [
+      "/my/more",
+      "/my/work/schedule"
+    ],
+    "langs": {
+      "en": {
+        "title": "See and confirm your shifts",
+        "seconds": 26,
+        "phrases": [
+          "see my shifts",
+          "confirm next week",
+          "check my schedule"
+        ],
+        "voices": [
+          "en",
+          "vi",
+          "id"
+        ],
+        "captions": [
+          "en",
+          "vi",
+          "id"
+        ]
+      },
+      "vi": {
+        "title": "Xem và xác nhận ca làm",
+        "seconds": 25,
+        "phrases": [
+          "xem ca làm",
+          "xác nhận ca tuần tới",
+          "xem lịch làm việc"
+        ],
+        "voices": [
+          "en",
+          "vi",
+          "id"
+        ],
+        "captions": [
+          "en",
+          "vi",
+          "id"
+        ]
+      },
+      "id": {
+        "title": "Melihat dan mengonfirmasi sif",
+        "seconds": 23,
+        "phrases": [
+          "lihat sif",
+          "konfirmasi jadwal minggu depan",
+          "cek jadwal kerja"
+        ],
+        "voices": [
+          "en",
+          "vi",
+          "id"
+        ],
+        "captions": [
+          "en",
+          "vi",
+          "id"
+        ]
+      }
+    }
+  },
+  {
+    "key": "time.read-your-timesheet",
+    "order": 15,
+    "group": "Time",
+    "role": "employee",
+    "shape": "tall",
+    "pages": [
+      "/my/more",
+      "/my/work/timesheet"
+    ],
+    "langs": {
+      "en": {
+        "title": "Read your timesheet",
+        "seconds": 24,
+        "phrases": [
+          "check my timesheet",
+          "see my hours last week",
+          "compare my hours"
+        ],
+        "voices": [
+          "en",
+          "vi",
+          "id"
+        ],
+        "captions": [
+          "en",
+          "vi",
+          "id"
+        ]
+      },
+      "vi": {
+        "title": "Xem bảng chấm công",
+        "seconds": 24,
+        "phrases": [
+          "xem bảng chấm công",
+          "xem giờ làm tuần trước",
+          "so sánh giờ làm"
+        ],
+        "voices": [
+          "en",
+          "vi",
+          "id"
+        ],
+        "captions": [
+          "en",
+          "vi",
+          "id"
+        ]
+      },
+      "id": {
+        "title": "Membaca lembar waktu Anda",
+        "seconds": 24,
+        "phrases": [
+          "lihat lembar waktu",
+          "lihat jam kerja minggu lalu",
+          "bandingkan jam kerja"
+        ],
+        "voices": [
+          "en",
+          "vi",
+          "id"
+        ],
+        "captions": [
+          "en",
+          "vi",
+          "id"
+        ]
+      }
+    }
+  },
+  {
+    "key": "time.fix-a-clock-time",
+    "order": 16,
+    "group": "Time",
+    "role": "employee",
+    "shape": "tall",
+    "pages": [
+      "/my/work/timesheet"
+    ],
+    "langs": {
+      "en": {
+        "title": "Ask to fix a wrong or missing clock time",
+        "seconds": 39,
+        "phrases": [
+          "forgot to clock in",
+          "missing clock time",
+          "fix my timesheet"
+        ],
+        "voices": [
+          "en",
+          "vi",
+          "id"
+        ],
+        "captions": [
+          "en",
+          "vi",
+          "id"
+        ]
+      },
+      "vi": {
+        "title": "Yêu cầu điều chỉnh giờ chấm công sai hoặc thiếu",
+        "seconds": 44,
+        "phrases": [
+          "quên chấm công",
+          "thiếu giờ chấm công",
+          "sửa bảng chấm công"
+        ],
+        "voices": [
+          "en",
+          "vi",
+          "id"
+        ],
+        "captions": [
+          "en",
+          "vi",
+          "id"
+        ]
+      },
+      "id": {
+        "title": "Meminta perbaikan jam absen yang salah atau terlewat",
+        "seconds": 44,
+        "phrases": [
+          "lupa absen masuk",
+          "jam absen hilang",
+          "perbaiki lembar waktu"
+        ],
+        "voices": [
+          "en",
+          "vi",
+          "id"
+        ],
+        "captions": [
+          "en",
+          "vi",
+          "id"
+        ]
+      }
+    }
+  },
+  {
+    "key": "time.ask-for-overtime",
+    "order": 17,
+    "group": "Time",
+    "role": "employee",
+    "shape": "tall",
+    "pages": [
+      "/my/more",
+      "/my/work/overtime"
+    ],
+    "langs": {
+      "en": {
+        "title": "Ask for overtime",
+        "seconds": 51,
+        "phrases": [
+          "request overtime",
+          "ask to work extra hours",
+          "send overtime for approval"
+        ],
+        "voices": [
+          "en",
+          "vi",
+          "id"
+        ],
+        "captions": [
+          "en",
+          "vi",
+          "id"
+        ]
+      },
+      "vi": {
+        "title": "Xin làm thêm giờ",
+        "seconds": 53,
+        "phrases": [
+          "xin tăng ca",
+          "đăng ký làm thêm giờ",
+          "gửi duyệt tăng ca"
+        ],
+        "voices": [
+          "en",
+          "vi",
+          "id"
+        ],
+        "captions": [
+          "en",
+          "vi",
+          "id"
+        ]
+      },
+      "id": {
+        "title": "Mengajukan lembur",
+        "seconds": 47,
+        "phrases": [
+          "ajukan lembur",
+          "minta jam tambahan",
+          "kirim permintaan lembur"
+        ],
+        "voices": [
+          "en",
+          "vi",
+          "id"
+        ],
+        "captions": [
+          "en",
+          "vi",
+          "id"
+        ]
+      }
+    }
+  },
+  {
+    "key": "answers.see-your-requests",
+    "order": 18,
+    "group": "Get an answer",
+    "role": "employee",
+    "shape": "tall",
+    "pages": [
+      "/my/requests"
+    ],
+    "langs": {
+      "en": {
+        "title": "See everything you have asked for",
+        "seconds": 20,
+        "phrases": [
+          "see my requests",
+          "check a request"
+        ],
+        "voices": [
+          "en",
+          "vi",
+          "id"
+        ],
+        "captions": [
+          "en",
+          "vi",
+          "id"
+        ]
+      },
+      "vi": {
+        "title": "Xem tất cả yêu cầu bạn đã gửi",
+        "seconds": 20,
+        "phrases": [
+          "xem yêu cầu của tôi",
+          "kiểm tra yêu cầu"
+        ],
+        "voices": [
+          "en",
+          "vi",
+          "id"
+        ],
+        "captions": [
+          "en",
+          "vi",
+          "id"
+        ]
+      },
+      "id": {
+        "title": "Lihat semua permintaan Anda",
+        "seconds": 20,
+        "phrases": [
+          "lihat permintaan saya",
+          "periksa permintaan"
+        ],
+        "voices": [
+          "en",
+          "vi",
+          "id"
+        ],
+        "captions": [
+          "en",
+          "vi",
+          "id"
+        ]
+      }
+    }
+  },
+  {
+    "key": "answers.ask-hr",
+    "order": 19,
+    "group": "Get an answer",
+    "role": "employee",
+    "shape": "tall",
+    "pages": [
+      "/my/more",
+      "/my/ask-hr",
+      "/my/ask-hr/new"
+    ],
+    "langs": {
+      "en": {
+        "title": "Ask HR a question and read the reply",
+        "seconds": 42,
+        "phrases": [
+          "ask HR a question",
+          "read my HR reply"
+        ],
+        "voices": [
+          "en",
+          "vi",
+          "id"
+        ],
+        "captions": [
+          "en",
+          "vi",
+          "id"
+        ]
+      },
+      "vi": {
+        "title": "Gửi câu hỏi cho Nhân sự và đọc câu trả lời",
+        "seconds": 42,
+        "phrases": [
+          "hỏi nhân sự",
+          "đọc câu trả lời của nhân sự"
+        ],
+        "voices": [
+          "en",
+          "vi",
+          "id"
+        ],
+        "captions": [
+          "en",
+          "vi",
+          "id"
+        ]
+      },
+      "id": {
+        "title": "Ajukan pertanyaan ke HR dan baca jawabannya",
+        "seconds": 43,
+        "phrases": [
+          "tanya HR",
+          "baca jawaban HR"
+        ],
+        "voices": [
+          "en",
+          "vi",
+          "id"
+        ],
+        "captions": [
+          "en",
+          "vi",
+          "id"
+        ]
+      }
+    }
+  },
+  {
+    "key": "answers.read-policies",
+    "order": 20,
+    "group": "Get an answer",
+    "role": "employee",
+    "shape": "tall",
+    "pages": [
+      "/my/more",
+      "/my/policies"
+    ],
+    "langs": {
+      "en": {
+        "title": "Read the company policies",
+        "seconds": 26,
+        "phrases": [
+          "read company policies",
+          "find company rules"
+        ],
+        "voices": [
+          "en",
+          "vi",
+          "id"
+        ],
+        "captions": [
+          "en",
+          "vi",
+          "id"
+        ]
+      },
+      "vi": {
+        "title": "Đọc chính sách công ty",
+        "seconds": 25,
+        "phrases": [
+          "đọc chính sách công ty",
+          "xem nội quy công ty"
+        ],
+        "voices": [
+          "en",
+          "vi",
+          "id"
+        ],
+        "captions": [
+          "en",
+          "vi",
+          "id"
+        ]
+      },
+      "id": {
+        "title": "Baca kebijakan perusahaan",
+        "seconds": 26,
+        "phrases": [
+          "baca kebijakan perusahaan",
+          "cari aturan perusahaan"
+        ],
+        "voices": [
+          "en",
+          "vi",
+          "id"
+        ],
+        "captions": [
+          "en",
+          "vi",
+          "id"
+        ]
+      }
+    }
+  },
+  {
+    "key": "office.run-a-pay-run",
+    "order": 21,
+    "role": "office",
+    "shape": "wide",
+    "group": "Payroll",
+    "screen": {
+      "tag": "pb_pay_hub",
+      "lens": "runs"
+    },
+    "access": {
+      "menu": "pb_payhub.item_pay_run",
+      "rule": "runs"
+    },
+    "langs": {
+      "en": {
+        "title": "Run this month's pay",
+        "seconds": 101,
+        "phrases": [
+          "run this month's pay",
+          "check a pay run",
+          "submit payroll for approval"
+        ],
+        "voices": [
+          "en",
+          "vi",
+          "id"
+        ],
+        "captions": [
+          "en",
+          "vi",
+          "id"
+        ]
+      },
+      "vi": {
+        "title": "Chạy lương tháng này",
+        "seconds": 101,
+        "phrases": [
+          "chạy lương tháng này",
+          "kiểm tra đợt lương",
+          "gửi bảng lương để duyệt"
+        ],
+        "voices": [
+          "en",
+          "vi",
+          "id"
+        ],
+        "captions": [
+          "en",
+          "vi",
+          "id"
+        ]
+      },
+      "id": {
+        "title": "Proses gaji bulan ini",
+        "seconds": 101,
+        "phrases": [
+          "proses gaji bulan ini",
+          "periksa penggajian",
+          "ajukan gaji untuk persetujuan"
+        ],
+        "voices": [],
+        "captions": []
+      }
+    }
+  },
+  {
+    "key": "office.add-an-employee",
+    "order": 22,
+    "role": "office",
+    "shape": "wide",
+    "group": "People",
+    "screen": {
+      "tag": "pb_new_hire_studio"
+    },
+    "access": {
+      "menu": "pb_people_hub.item_people",
+      "rule": "hire"
+    },
+    "langs": {
+      "en": {
+        "title": "Add a new employee",
+        "seconds": 106,
+        "phrases": [
+          "add an employee",
+          "new hire",
+          "create an employee record"
+        ],
+        "voices": [
+          "en",
+          "vi",
+          "id"
+        ],
+        "captions": [
+          "en",
+          "vi",
+          "id"
+        ]
+      },
+      "vi": {
+        "title": "Thêm nhân viên mới",
+        "seconds": 117,
+        "phrases": [
+          "thêm nhân viên",
+          "người mới vào làm",
+          "tạo hồ sơ nhân viên"
+        ],
+        "voices": [
+          "en",
+          "vi",
+          "id"
+        ],
+        "captions": [
+          "en",
+          "vi",
+          "id"
+        ]
+      },
+      "id": {
+        "title": "Tambahkan karyawan baru",
+        "seconds": 106,
+        "phrases": [
+          "tambah karyawan",
+          "karyawan baru",
+          "buat data karyawan"
+        ],
+        "voices": [],
+        "captions": []
+      }
+    }
+  },
+  {
+    "key": "office.approve-leave",
+    "order": 23,
+    "role": "office",
+    "shape": "wide",
+    "group": "Workforce",
+    "screen": {
+      "tag": "pb_workforce",
+      "lens": "timeoff",
+      "tab": "overview"
+    },
+    "access": {
+      "menu": "pb_mission.item_workforce",
+      "rule": "leave",
+      "groups": [
+        "hr_holidays.group_hr_holidays_user",
+        "hr.group_hr_manager",
+        "om_hr_payroll.group_hr_payroll_manager"
+      ]
+    },
+    "langs": {
+      "en": {
+        "title": "Approve a leave request",
+        "seconds": 88,
+        "phrases": [
+          "approve leave",
+          "waiting leave requests",
+          "approve a sick day"
+        ],
+        "voices": [
+          "en",
+          "vi",
+          "id"
+        ],
+        "captions": [
+          "en",
+          "vi",
+          "id"
+        ]
+      },
+      "vi": {
+        "title": "Duyệt đơn nghỉ phép",
+        "seconds": 88,
+        "phrases": [
+          "duyệt đơn nghỉ phép",
+          "đơn chờ duyệt",
+          "duyệt nghỉ ốm"
+        ],
+        "voices": [
+          "en",
+          "vi",
+          "id"
+        ],
+        "captions": [
+          "en",
+          "vi",
+          "id"
+        ]
+      },
+      "id": {
+        "title": "Setujui pengajuan cuti",
+        "seconds": 88,
+        "phrases": [
+          "setujui cuti",
+          "pengajuan cuti yang menunggu",
+          "setujui cuti sakit"
+        ],
+        "voices": [],
+        "captions": []
+      }
+    }
+  },
+  {
+    "key": "office.close-the-time",
+    "order": 24,
+    "role": "office",
+    "shape": "wide",
+    "group": "Workforce",
+    "screen": {
+      "tag": "pb_workforce",
+      "lens": "close"
+    },
+    "access": {
+      "menu": "pb_mission.item_workforce",
+      "rule": "close",
+      "groups": [
+        "hr_attendance.group_hr_attendance_manager",
+        "om_hr_payroll.group_hr_payroll_manager"
+      ]
+    },
+    "langs": {
+      "en": {
+        "title": "Check and close a week of time",
+        "seconds": 90,
+        "phrases": [
+          "weekly close",
+          "check hours",
+          "lock a week",
+          "send time to payroll"
+        ],
+        "voices": [
+          "en",
+          "vi",
+          "id"
+        ],
+        "captions": [
+          "en",
+          "vi",
+          "id"
+        ]
+      },
+      "vi": {
+        "title": "Kiểm tra và chốt công một tuần",
+        "seconds": 101,
+        "phrases": [
+          "chốt công tuần",
+          "kiểm tra giờ làm",
+          "khóa tuần",
+          "gửi giờ làm để tính lương"
+        ],
+        "voices": [
+          "en",
+          "vi",
+          "id"
+        ],
+        "captions": [
+          "en",
+          "vi",
+          "id"
+        ]
+      },
+      "id": {
+        "title": "Periksa dan tutup jam kerja mingguan",
+        "seconds": 90,
+        "phrases": [
+          "tutup minggu",
+          "periksa jam kerja",
+          "kunci minggu",
+          "kirim jam kerja ke penggajian"
+        ],
+        "voices": [],
+        "captions": []
+      }
+    }
+  }
+]

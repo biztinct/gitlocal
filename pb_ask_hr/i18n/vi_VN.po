@@ -33,11 +33,8 @@ msgstr "<b>Câu hỏi này đã đóng.</b>"
 #. module: pb_ask_hr
 #: model_terms:ir.ui.view,arch_db:pb_ask_hr.pbah_picker
 msgid ""
-"<span class=\"pbah-drop-t\"><b>Attach files</b><span>PDF, JPG or PNG, up to "
-"3, 10 MB each</span></span>"
-msgstr ""
-"<span class=\"pbah-drop-t\"><b>Đính kèm tệp</b><span>PDF, JPG hoặc PNG, tối "
-"đa 3 tệp, mỗi tệp 10 MB</span></span>"
+"<span class=\"pbah-drop-t\"><b>Attach files</b><span>PDF, JPG or PNG. Up to 3 files, 10 MB each.</span></span>"
+msgstr "<span class=\"pbah-drop-t\"><b>Đính kèm tệp</b><span>PDF, JPG hoặc PNG. Tối đa 3 tệp, mỗi tệp tối đa 10 MB.</span></span>"
 
 #. module: pb_ask_hr
 #: model_terms:ir.ui.view,arch_db:pb_ask_hr.portal_ask_hr_new
@@ -258,6 +255,8 @@ msgid "Back to Ask HR"
 msgstr "Quay lại Hỏi Nhân sự"
 
 #. module: pb_ask_hr
+#. odoo-python
+#: code:addons/pb_ask_hr/controllers/portal.py:0
 #: model:ir.model.fields.selection,name:pb_ask_hr.selection__pb_ask_hr_ticket__category__benefits
 msgid "Benefits & insurance"
 msgstr "Phúc lợi & bảo hiểm"
@@ -350,6 +349,8 @@ msgid "Display Name"
 msgstr "Tên hiển thị"
 
 #. module: pb_ask_hr
+#. odoo-python
+#: code:addons/pb_ask_hr/controllers/portal.py:0
 #: model:ir.model.fields.selection,name:pb_ask_hr.selection__pb_ask_hr_ticket__category__documents
 msgid "Documents & letters"
 msgstr "Giấy tờ & thư xác nhận"
@@ -382,6 +383,8 @@ msgid "Employee name"
 msgstr "Tên nhân viên"
 
 #. module: pb_ask_hr
+#. odoo-python
+#: code:addons/pb_ask_hr/controllers/portal.py:0
 #: model:ir.model.fields.selection,name:pb_ask_hr.selection__pb_ask_hr_ticket__category__equipment
 msgid "Equipment & access"
 msgstr "Thiết bị & quyền truy cập"
@@ -546,6 +549,8 @@ msgid "Last word from"
 msgstr "Lời cuối từ"
 
 #. module: pb_ask_hr
+#. odoo-python
+#: code:addons/pb_ask_hr/controllers/portal.py:0
 #: model:ir.model.fields.selection,name:pb_ask_hr.selection__pb_ask_hr_ticket__category__leave
 msgid "Leave & attendance"
 msgstr "Nghỉ phép & chấm công"
@@ -706,6 +711,8 @@ msgid "Open"
 msgstr "Đang mở"
 
 #. module: pb_ask_hr
+#. odoo-python
+#: code:addons/pb_ask_hr/controllers/portal.py:0
 #: model:ir.model.fields.selection,name:pb_ask_hr.selection__pb_ask_hr_ticket__category__pay
 msgid "Pay & payslips"
 msgstr "Lương & phiếu lương"
@@ -806,6 +813,8 @@ msgid "Show open questions"
 msgstr "Xem câu hỏi đang mở"
 
 #. module: pb_ask_hr
+#. odoo-python
+#: code:addons/pb_ask_hr/controllers/portal.py:0
 #: model:ir.model.fields.selection,name:pb_ask_hr.selection__pb_ask_hr_ticket__category__other
 msgid "Something else"
 msgstr "Việc khác"

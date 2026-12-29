@@ -202,7 +202,7 @@
         </div>
         <span class="sp"/>
         <button type="button" class="pbto-btn primary" t-att-disabled="!emp.id" t-on-click="apply">
-          <span t-out="ic('plus', 16)"/><span>Apply for</span>
+          <span t-out="ic('plus', 16)"/><span>Apply for leave</span>
         </button>
         <button type="button" class="icb" t-ref="close" aria-label="Close" title="Close" t-on-click="() => props.onClose()">
           <span t-out="ic('x', 16)"/>

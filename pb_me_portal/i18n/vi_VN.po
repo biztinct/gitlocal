@@ -31,7 +31,7 @@ msgstr "<span class=\"pbme-muted\">không thay đổi</span>"
 #. module: pb_me_portal
 #: model_terms:ir.ui.view,arch_db:pb_me_portal.portal_my_payslips
 msgid "<span class=\"pbme-pay-net-l\">Net pay</span>"
-msgstr "<span class=\"pbme-pay-net-l\">Tiền lương ròng</span>"
+msgstr "<span class=\"pbme-pay-net-l\">Lương thực nhận</span>"
 
 #. module: pb_me_portal
 #: model_terms:ir.ui.view,arch_db:pb_me_portal.ess_stepper
@@ -743,8 +743,8 @@ msgstr "Đã xác minh"
 
 #. module: pb_me_portal
 #: model_terms:ir.ui.view,arch_db:pb_me_portal.portal_my_payslips
-msgid "View"
-msgstr "Chế độ xem"
+msgid "View payslip"
+msgstr "Xem"
 
 #. module: pb_me_portal
 #: model_terms:ir.ui.view,arch_db:pb_me_portal.portal_my_home_ess
@@ -773,8 +773,8 @@ msgstr "Chào mừng"
 
 #. module: pb_me_portal
 #: model_terms:ir.ui.view,arch_db:pb_me_portal.portal_my_taxsheet
-msgid "YTD"
-msgstr "YTD"
+msgid "Year to date"
+msgstr "Lũy kế từ đầu năm"
 
 #. module: pb_me_portal
 #. odoo-python
@@ -1577,12 +1577,14 @@ msgstr "Thiết bị · %s"
 
 #. module: pb_me_portal
 #. odoo-python
+#: code:addons/pb_me_portal/controllers/portal.py:0
 #: code:addons/pb_me_portal/models/pb_me_home.py:0
 msgid "Cancelled"
 msgstr "Đã hủy"
 
 #. module: pb_me_portal
-#: model_terms:ir.ui.view,arch_db:pb_me_portal.portal_my_requests
+#. odoo-python
+#: code:addons/pb_me_portal/controllers/portal.py:0
 msgid "Done"
 msgstr "Đã xong"
 
@@ -1972,7 +1974,7 @@ msgstr "Phê duyệt"
 #. odoo-python
 #: code:addons/pb_me_portal/models/pb_me_home.py:0
 msgid "Requests"
-msgstr "Yêu cầu"
+msgstr "Đơn của tôi"
 
 #. module: pb_me_portal
 #: model_terms:ir.ui.view,arch_db:pb_me_portal.portal_my_home_ess
@@ -2496,3 +2498,30 @@ msgstr "Ngày nghỉ lễ theo quốc gia"
 #: model_terms:ir.ui.view,arch_db:pb_me_portal.portal_my_home_ess
 msgid "My Portal"
 msgstr "Cổng thông tin của tôi"
+
+#. module: pb_me_portal
+#. odoo-python
+#: code:addons/pb_me_portal/controllers/portal.py:0
+msgid "Gross"
+msgstr "Tổng lương"
+
+#. module: pb_me_portal
+#: model_terms:ir.ui.view,arch_db:pb_me_portal.pbme_clock_locations
+msgid "Clock-in"
+msgstr "Giờ vào"
+
+#. module: pb_me_portal
+#: model_terms:ir.ui.view,arch_db:pb_me_portal.pbme_clock_locations
+msgid "Clock-out"
+msgstr "Giờ ra"
+
+#. module: pb_me_portal
+#: model_terms:ir.ui.view,arch_db:pb_me_portal.pbme_clock_locations
+msgid "Open map"
+msgstr "Mở bản đồ"
+
+#. module: pb_me_portal
+#. odoo-python
+#: code:addons/pb_me_portal/models/pb_me_home.py:0
+msgid "Addresses"
+msgstr "Địa chỉ"

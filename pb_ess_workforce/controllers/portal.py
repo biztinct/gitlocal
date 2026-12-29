@@ -129,6 +129,8 @@ class PbEssWorkforcePortal(CustomerPortal):
             data = self._ess().get_my_week(week or False)
         except UserError:
             return self._no_employee_page('work_timesheet')
+        if data:
+            data['fix_day'] = kw.get('fix_day')
         flash = self._flash(kw)
         if (kw.get('done') or '').strip() == 'fix_draft' \
                 and not data.get('fix_to_manager'):
@@ -155,6 +157,10 @@ class PbEssWorkforcePortal(CustomerPortal):
             hour, minute = int(h), int(m or 0)
         except ValueError:
             hour = minute = -1
+        if post.get('clock_format') == '24':
+            if ap or not 0 <= hour <= 23 or not 0 <= minute <= 59:
+                raise UserError(_("Choose an hour from 00 to 23 and minutes from 00 to 59."))
+            return '%02d:%02d' % (hour, minute)
         if ap not in ('AM', 'PM') or not 1 <= hour <= 12 or not 0 <= minute <= 59:
             if key == 'check_in':
                 raise UserError(_("Pick the hour and AM or PM for the clock-in time."))

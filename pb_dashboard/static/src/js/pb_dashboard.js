@@ -451,7 +451,7 @@ export function runProgress(run) {
 
 /** People with no bank account: the run with the most (named on the note)
  *  and how many more sit in the other runs. Null when nobody is missing one. */
-export function bankNote(runs) {
+export function bankNote(runs, distinct) {
     let top = null;
     let total = 0;
     for (const run of runs || []) {
@@ -460,7 +460,7 @@ export function bankNote(runs) {
         total += n;
         if (!top || n > (top.no_bank || 0)) { top = run; }
     }
-    return top ? { n: top.no_bank, id: top.id, more: total - top.no_bank } : null;
+    return top ? { n: top.no_bank, id: top.id, more: Math.max(0, (distinct ?? total) - top.no_bank) } : null;
 }
 
 /** Pay values with no source, summed over the runs; null at zero. */
@@ -1001,7 +1001,11 @@ export class PbDashboard extends Component {
     get heroFig() {
         const p = this.period;
         const prepared = p.prepared || 0;
+        const people = p.prepared_people ?? prepared;
         const expected = p.expected || 0;
+        const separate = prepared !== people || prepared > expected;
+        const coverage = expected && people <= expected ? (people / expected) * 100 : null;
+        const totals = { done: int(prepared), n: int(people) };
         const facts = [];
         if (p.net_so_far !== null && p.net_so_far !== undefined) {
             facts.push(segs(_t("%(net)s net pay so far"),
@@ -1022,13 +1026,19 @@ export class PbDashboard extends Component {
             pill: p.stage === 5 ? { text: _t("Complete"), tone: "green" }
                 : { text: _t("In progress"), tone: "" },
             big: int(prepared),
-            sub: expected ? _t("of %(n)s payslips prepared", { n: int(expected) })
+            sub: separate && prepared === 1 ? _t("payslip prepared")
+                : separate && people ? (people === 1 ? _t("payslips prepared for 1 person")
+                : _t("payslips prepared for %(n)s people", totals))
+                : expected && !separate ? _t("of %(n)s payslips prepared", { n: int(expected) })
                 : _t("payslips prepared"),
-            aria: expected ? _t("%(done)s of %(n)s payslips prepared",
-                                { done: int(prepared), n: int(expected) })
+            aria: separate && prepared === 1 ? _t("1 payslip prepared")
+                : separate && people ? (people === 1 ? _t("%(done)s payslips prepared for 1 person", totals)
+                : _t("%(done)s payslips prepared for %(n)s people", totals))
+                : expected && !separate ? _t("%(done)s of %(n)s payslips prepared",
+                                           { done: int(prepared), n: int(expected) })
                 : _t("%(done)s payslips prepared", { done: int(prepared) }),
-            prog: expected ? Math.min(100, (prepared / expected) * 100) : null,
-            progNow: expected ? Math.round(Math.min(100, (prepared / expected) * 100)) : 0,
+            prog: coverage,
+            progNow: Math.round(coverage || 0),
             facts,
             spark: this.hasMoney ? sparkPath(values, this.state.heroW || 300, 46,
                                              li >= 0 ? li : null) : null,
@@ -1191,7 +1201,7 @@ export class PbDashboard extends Component {
             const expected = this.period.expected;
             rows.push({
                 k: _t("People paid"),
-                v: m.inprogress && expected
+                v: m.inprogress && expected && m.people <= expected
                     ? _t("%(n)s of %(of)s so far", { n: int(m.people), of: int(expected) })
                     : int(m.people),
             });
@@ -1590,7 +1600,7 @@ export class PbDashboard extends Component {
                     go: () => this.openRun(run.id),
                 };
             });
-        const bank = bankNote(all);
+        const bank = bankNote(all, this.period.no_bank_total);
         let bankLine = null;
         if (bank) {
             const top = all.find((r) => r.id === bank.id) || {};

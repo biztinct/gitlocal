@@ -45,7 +45,7 @@ EXPENSE_PROCESS_KEY = 'expense'
 #: button: every expense of the claim is paid.
 CLAIM_STATES = [
     ('draft', 'Draft'),
-    ('submitted', 'Waiting approval'),
+    ('submitted', 'Waiting for approval'),
     ('approved', 'Approved'),
     ('refused', 'Refused'),
     ('paid', 'Paid'),
@@ -263,6 +263,16 @@ class PbExpenseClaim(models.Model):
         emp = self._chain_employee()
         user = emp.sudo().expense_manager_id or emp.sudo().parent_id.user_id
         return user.filtered(lambda u: u._can_hold_approval_seat(self._chain_company())).ids
+
+    def _approval_title(self, request):
+        return self._chain_title()
+
+    def _approval_step_title(self, request, step):
+        if step.title == 'Their manager':
+            return self.env._('Their manager')
+        if step.title == 'Finance approver':
+            return self.env._('Finance approver')
+        return None
 
     def _chain_title(self):
         self.ensure_one()

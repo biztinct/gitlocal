@@ -60,7 +60,7 @@
     <t t-elif="ago['unit'] == 'h'"><t t-out="ago['n']"/> h ago</t>
     <t t-elif="ago['unit'] == 'd' and ago['n'] == 1">yesterday</t>
     <t t-elif="ago['unit'] == 'd'"><t t-out="ago['n']"/> days ago</t>
-    <t t-else="" t-out="ago['date']" t-options="{'widget': 'date', 'format': 'd MMM'}"/>
+    <t t-else="" t-out="env['pb.me.home'].fmt_date(ago['date'])"/>
   </template>
 
   <!-- One toast per action key; it slides in, then fades by itself. -->
@@ -110,7 +110,7 @@
                accept="application/pdf,image/png,image/jpeg" data-pbah-files=""
                t-att-data-pbah-max="max_files"/>
         <span class="pbah-drop-ic"><t t-call="pb_me_portal.ess_icon"><t t-set="icon" t-value="'paperclip'"/><t t-set="isz" t-value="16"/></t></span>
-        <span class="pbah-drop-t"><b>Attach files</b><span>PDF, JPG or PNG, up to 3, 10 MB each</span></span>
+        <span class="pbah-drop-t"><b>Attach files</b><span>PDF, JPG or PNG. Up to 3 files, 10 MB each.</span></span>
       </label>
       <ul class="pbah-chosen" data-pbah-chosen="" aria-live="polite"/>
       <p class="pbah-warn d-none" data-pbah-warn="count">Attach up to 3 files at a time.</p>
@@ -284,7 +284,7 @@
             <h1 class="pbah-h1" t-out="row['name']"/>
             <p class="pbah-head-meta">
               <span class="pbah-chip"><t t-call="pb_me_portal.ess_icon"><t t-set="icon" t-value="row['icon']"/><t t-set="isz" t-value="13"/></t><t t-out="row['category_label']"/></span>
-              <span class="pbah-head-date">Asked <t t-out="question['date']" t-options="{'widget': 'date', 'format': 'd MMM yyyy'}"/></span>
+              <span class="pbah-head-date">Asked <t t-out="env['pb.me.home'].fmt_date(question['date'])"/></span>
             </p>
           </div>
           <t t-call="pb_ask_hr.pbah_pill"><t t-set="state" t-value="ticket.state"/><t t-set="fresh" t-value="bool(done)"/></t>
@@ -309,11 +309,11 @@
             </t>
             <t t-elif="ticket.closed_by == 'employee'">
               <span class="pbah-note-ic"><t t-call="pb_me_portal.ess_icon"><t t-set="icon" t-value="'check-circle'"/><t t-set="isz" t-value="14"/></t></span>
-              <span>Marked as solved on <t t-out="ticket.closed_on" t-options="{'widget': 'date', 'format': 'd MMM'}"/>.</span>
+              <span>Marked as solved on <t t-out="env['pb.me.home'].fmt_date(ticket.closed_on)"/>.</span>
             </t>
             <t t-else="">
               <span class="pbah-note-ic"><t t-call="pb_me_portal.ess_icon"><t t-set="icon" t-value="'check-circle'"/><t t-set="isz" t-value="14"/></t></span>
-              <span>HR closed this question<t t-if="ticket.closed_on"> on <t t-out="ticket.closed_on" t-options="{'widget': 'date', 'format': 'd MMM'}"/></t>.</span>
+              <span>HR closed this question<t t-if="ticket.closed_on"> on <t t-out="env['pb.me.home'].fmt_date(ticket.closed_on)"/></t>.</span>
             </t>
           </li>
         </ol>

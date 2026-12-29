@@ -1,0 +1,54 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: Payobook 19.0\n"
+"Language: id_ID\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Plural-Forms: nplurals=1; plural=0;\n"
+
+#. module: pb_dashboard
+#. odoo-javascript
+#: code:addons/pb_dashboard/static/src/js/pb_dashboard.js:0
+msgid "payslips prepared for 1 person"
+msgstr "slip gaji disiapkan untuk 1 orang"
+
+#. module: pb_dashboard
+#. odoo-javascript
+#: code:addons/pb_dashboard/static/src/js/pb_dashboard.js:0
+msgid "payslips prepared for %(n)s people"
+msgstr "slip gaji disiapkan untuk %(n)s orang"
+
+#. module: pb_dashboard
+#. odoo-javascript
+#: code:addons/pb_dashboard/static/src/js/pb_dashboard.js:0
+msgid "%(done)s payslips prepared for 1 person"
+msgstr "%(done)s slip gaji disiapkan untuk 1 orang"
+
+#. module: pb_dashboard
+#. odoo-javascript
+#: code:addons/pb_dashboard/static/src/js/pb_dashboard.js:0
+msgid "%(done)s payslips prepared for %(n)s people"
+msgstr "%(done)s slip gaji disiapkan untuk %(n)s orang"
+
+#. module: pb_dashboard
+#. odoo-javascript
+#: code:addons/pb_dashboard/static/src/js/pb_dashboard.js:0
+msgid "%(n)s people have no bank account"
+msgstr "%(n)s orang belum memiliki rekening bank"
+
+#. module: pb_dashboard
+#. odoo-javascript
+#: code:addons/pb_dashboard/static/src/js/pb_dashboard.js:0
+msgid "1 person has no bank account"
+msgstr "1 orang belum memiliki rekening bank"
+
+#. module: pb_dashboard
+#. odoo-javascript
+#: code:addons/pb_dashboard/static/src/js/pb_dashboard.js:0
+msgid "payslip prepared"
+msgstr "slip gaji disiapkan"
+
+#. module: pb_dashboard
+#. odoo-javascript
+#: code:addons/pb_dashboard/static/src/js/pb_dashboard.js:0
+msgid "1 payslip prepared"
+msgstr "1 slip gaji disiapkan"

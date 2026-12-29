@@ -7,8 +7,9 @@ and no workforce rows, and the tests assert on what they seed.
 """
 import base64
 import re
+import unicodedata
 from datetime import date, datetime, timedelta
-from unittest.mock import patch
+from unittest.mock import MagicMock, patch
 
 from lxml import html as lxml_html
 
@@ -16,6 +17,7 @@ from odoo import fields
 from odoo.exceptions import AccessError
 from odoo.tests import HttpCase, TransactionCase, tagged
 
+from odoo.addons.pb_me_portal.controllers import portal
 from odoo.addons.pb_me_portal.models import pb_me_home
 
 _PNG = base64.b64decode(
@@ -252,6 +254,24 @@ class TestMeHome(TransactionCase):
             'name': name, 'attachment_id': att.id,
             'expiry_date': fields.Date.context_today(self.Home) + timedelta(days=days)})
 
+    def test_missing_time_link_names_the_week_home_checked(self):
+        workforce = MagicMock()
+        workforce.get_my_counters.return_value = {}
+        workforce.get_my_week.return_value = {'days': [
+            {'date': '2027-01-01', 'flags': ['missing']},
+            {'date': '2027-01-02', 'flags': ['weekend']},
+        ]}
+
+        def optional(home, model, fn, **kw):
+            return fn(workforce) if model == 'pb.ess.workforce' else None
+
+        with patch.object(type(self.Home), 'optional', optional):
+            needs, _docs = self.Home._pbme_needs(
+                self.employee, date(2027, 1, 2), date(2026, 12, 28), datetime(2027, 1, 2))
+        workforce.get_my_week.assert_called_once_with('2026-12-28')
+        row, = [item for item in needs if item['key'] == 'timesheet_missing']
+        self.assertEqual((row['n'], row['url']), (1, '/my/work/timesheet?week=2026-12-28'))
+
     def test_08_needs_you(self):
         self._doc(-3, 'expired permit')
         self._doc(10, 'expiring permit')
@@ -279,20 +299,57 @@ class TestMeHome(TransactionCase):
         self.assertEqual(data['docs'], {'expired': 1, 'expiring': 1, 'soonest_days': 10})
 
     # ------------------------------------------------------------ test 9
+    def test_only_standard_gross_label_is_translated(self):
+        with patch.object(portal, 'request', new=MagicMock()) as req:
+            req.env._.return_value = 'Tổng lương'
+            label = portal.PbMePortal()._ess_tax_label
+            self.assertEqual(label('GROSS', 'Gross'), 'Tổng lương')
+            self.assertEqual(label('GROSS', None), 'Tổng lương')
+            self.assertEqual(label('GROSS', 'Contract earnings'), 'Contract earnings')
+            self.assertEqual(label('OTHER', 'Gross'), 'Gross')
+
+    def test_page_dates(self):
+        for lang in ('en_US', 'vi_VN', 'id_ID'):
+            if not self.env['res.lang']._lang_get(lang):
+                self.env['res.lang']._activate_lang(lang)
+            home = self.Home.with_context(lang=lang)
+            day = date(2027, 1, 7)
+            label = home.fmt_date(day)
+            vn = home.with_context(tz='Asia/Ho_Chi_Minh')
+            self.assertEqual(vn.fmt_date(datetime(2027, 1, 7, 23, 30)),
+                             vn.fmt_date(date(2027, 1, 8)))
+            self.assertEqual(vn.fmt_date(day), label)
+            self.assertEqual(home.with_context(tz='America/Los_Angeles').fmt_date(day), label)
+            self.assertEqual(vn._page_day(datetime(2027, 1, 31, 23, 30)), date(2027, 2, 1))
+            self.assertEqual(home.fmt_date('2027-01-07'), label)
+            self.assertEqual(home.fmt_date(False), '')
+            self.assertTrue(label.startswith('7 ') and label.endswith(' 2027'), label)
+            self.assertNotIn('/', label)
+            self.assertIn(label, home.fmt_date(day, weekday=True))
+            if lang == 'en_US':
+                self.assertEqual(label, '7 Jan 2027')
+            if lang == 'vi_VN':
+                self.assertNotIn('Jan', label)
+                self.assertNotIn('Thu ', home.fmt_date(day, weekday=True))
+
+    def test_requests_sort_plain_days_and_utc_times_by_local_day(self):
+        home = self.Home.with_user(self.user).with_context(tz='Asia/Ho_Chi_Minh')
+        stamp = datetime(2027, 1, 31, 23, 30)
+        rows = [{'id': i, 'date': day, 'created': stamp, 'bucket': 'wait'}
+                for i, day in enumerate((date(2027, 1, 31), stamp), 1)]
+        source = {'model': 'hr.employee', 'employee_field': 'id',
+                  'date_field': 'create_date', 'state_field': 'active'}
+        with patch.object(type(home), '_my_requests_sources', return_value=[source]), \
+                patch.object(type(home), '_my_requests_rows', return_value=rows):
+            result = home.get_my_requests(self.employee)
+        self.assertEqual([r['date'] for r in result['rows']],
+                         [date(2027, 2, 1), date(2027, 1, 31)])
+
     def test_09_short_name_and_daypart(self):
         Home = self.Home
-        self.assertEqual(Home._pbme_short_name('Nguyễn Văn An', True), 'An')
-        self.assertEqual(Home._pbme_short_name('Mitchell Admin', False), 'Mitchell')
-        self.assertEqual(Home._pbme_short_name('', False), '')
-        # the rule that picks the order: the user's language, or a Vietnamese
-        # family name — never the company's country (a Western name in a
-        # Vietnamese company keeps its first word)
         co = self.env['res.company'].create({
             'name': 'PBME VN Co', 'country_id': self.env.ref('base.vn').id})
-        self.assertTrue(Home._pbme_name_last_first(
-            self.env['hr.employee'].new({'name': 'Tran Thi Mai', 'company_id': co.id})))
-        self.assertFalse(Home._pbme_name_last_first(
-            self.env['hr.employee'].new({'name': 'Mitchell Admin', 'company_id': co.id})))
+        self.assertEqual(Home._pbme_greeting_name(self.env['hr.employee'].new({})), '')
         en = _make_user(self.env, 'test_pbme_en', 'Mitchell Admin')
         en.write({'lang': 'en_US', 'company_ids': [(4, co.id)], 'company_id': co.id})
         emp_en = self.env['hr.employee'].create({
@@ -305,8 +362,22 @@ class TestMeHome(TransactionCase):
         vi.write({'lang': 'vi_VN', 'company_ids': [(4, co.id)], 'company_id': co.id})
         emp_vi = self.env['hr.employee'].create({
             'name': 'Nguyễn Văn An', 'user_id': vi.id, 'company_id': co.id})
-        self.assertEqual(Home.with_user(vi).get_home_data(emp_vi)['person']['short_name'],
-                         'An')
+        page = Home.with_user(vi).with_context(lang='vi_VN')
+        self.assertEqual(page.get_home_data(emp_vi)['person']['short_name'], 'An')
+        for name, expected in [('Nguyen Van An', 'An'), ('Đoàn Văn Hùng', 'Hùng'),
+                               ('Lương Thị Hoa', 'Hoa'), ('Quách Thị Lan', 'Lan'), ('Châu Minh Khoa', 'Khoa'),
+                               ('Kiều Văn Nam', 'Nam'), (unicodedata.normalize('NFD', 'Nguyễn Văn An'), 'An')]:
+            self.assertEqual(page._pbme_greeting_name(self.env['hr.employee'].new({'name': name})), expected)
+        for name in ('Nguyễn Thị Mai', 'Mai Nguyễn', 'Lâm Hà', 'Thái Dương', 'Mai Nguyen',
+                     'Lam Kok Wai', 'Ho Siew Ling', 'Chu Wei Jie', 'Mai Schmidt', 'Le Roux Pierre',
+                     'Nguyễn Văn An (Andy)', 'Tran Thi Hoa - HR', 'Do Van Minh Jr.', 'Mai van der Berg',
+                     'Mai Forêt', 'Nguyễn Văn An Sales', 'Nguyen Van An Intern'):
+            person = self.env['hr.employee'].new({'name': name})
+            self.assertEqual(page._pbme_greeting_name(person), name)
+        # Changing page language does not imply a change of name order.
+        emp_en.name = 'Lan Nguyen'
+        page = Home.with_user(en).with_context(lang='vi_VN')
+        self.assertEqual(page.get_home_data(emp_en)['person']['short_name'], 'Lan')
         # daypart on the person's own wall clock, frozen `now`
         en.write({'tz': 'Asia/Ho_Chi_Minh'})          # UTC+7
         H = Home.with_user(en)

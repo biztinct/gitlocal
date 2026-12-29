@@ -55,7 +55,7 @@ AMOUNT_MAX = 1e12
 #: (inside tuples the term extractor collects the neighbours too, ledger T3a).
 STATE_LABELS = {
     'draft': _lt('Draft'),
-    'submitted': _lt('Waiting approval'),
+    'submitted': _lt('Waiting for approval'),
     'manager_approved': _lt('With finance'),
     'finance_approved': _lt('With HR'),
     'approved': _lt('Authorised'),
@@ -198,9 +198,9 @@ class PbMeTrip(models.AbstractModel):
 
     @api.model
     def _engine_word(self, text):
-        """A route step's stored title ("Their manager") in the reader's
-        language, from the approval engine's own translation file — the words
-        are the engine's, so they are not repeated in this module's file."""
+        """Show the employee's perspective without changing the saved approval route."""
+        if text == 'Their manager':
+            return self.env._('Your manager')
         lang = self.env.lang or 'en_US'
         if not text or lang == 'en_US':
             return text or ''
