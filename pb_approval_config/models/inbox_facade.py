@@ -1077,11 +1077,19 @@ class PbApprovalInbox(models.AbstractModel):
         things this file can be taught one process at a time.
         """
         record = self._record_of(request)
+        # Names the card already shows: who sent it in and whom it is about.
+        shown = {request.submitter_uid.name}
+        if record is not None and 'employee_id' in (getattr(record, '_fields', None) or {}):
+            shown.add(record.employee_id.name)
         if record is not None and hasattr(record, '_approval_card_count'):
             said = self._safe(
                 lambda: record._approval_card_count(request), default='')
             # A half-day title already gives the duration. Do not put the
             # company or division in its place.
+            # The default chain answers with the person's name, which the card
+            # already shows as who sent it in.
+            if said in shown:
+                said = ''
             if said or request.res_model == 'hr.leave':
                 return said
         facts = request.facts or {}
@@ -1104,7 +1112,8 @@ class PbApprovalInbox(models.AbstractModel):
         if people is not None:
             return _('%s person', people) if people == 1 \
                 else _('%s people', people)
-        return '' if request.scope_label == request.submitter_uid.name else request.scope_label or ''
+        label = request.scope_label or ''
+        return '' if label in shown else label
 
     def _kind_label(self, request):
         """What kind of thing this is, in the adapter's own words."""
