@@ -1,4 +1,5 @@
 """Server adapter and PDF frame values."""
+from importlib import import_module
 from io import BytesIO
 
 from markupsafe import Markup
@@ -8,10 +9,11 @@ from odoo.exceptions import UserError
 # creator and producer during write(), after any earlier metadata changes.
 from PyPDF2 import PdfReader, PdfWriter
 
-from ..kit import contract, html
+from ..kit import contract, docx, html, pptx, xlsx
 from ..kit.charts.base import plain
 
-RENDERERS = {'html': 'render_html', 'pdf': 'render_pdf'}
+RENDERERS = {'html': 'render_html', 'pdf': 'render_pdf',
+             'xlsx': 'render_xlsx', 'docx': 'render_docx', 'pptx': 'render_pptx'}
 
 
 def _metadata(data, title, author):
@@ -64,8 +66,40 @@ class ReportKit(models.AbstractModel):
 
     @api.private
     @api.model
+    def render_xlsx(self, doc):
+        try:
+            return xlsx.to_xlsx(doc, self.env._)
+        except contract.ReportError as exc:
+            raise UserError(str(exc)) from None
+
+    @api.private
+    @api.model
+    def render_docx(self, doc):
+        try:
+            return docx.to_docx(doc, self.env._)
+        except contract.ReportError as exc:
+            raise UserError(str(exc)) from None
+
+    @api.private
+    @api.model
+    def render_pptx(self, doc):
+        try:
+            return pptx.to_pptx(doc, self.env._)
+        except contract.ReportError as exc:
+            raise UserError(str(exc)) from None
+
+    @api.private
+    @api.model
     def formats_available(self):
-        return list(RENDERERS)
+        available = []
+        for fmt in RENDERERS:
+            if fmt in ('docx', 'pptx'):
+                try:
+                    import_module(fmt)
+                except ImportError:
+                    continue
+            available.append(fmt)
+        return available
 
     @api.private
     @api.model

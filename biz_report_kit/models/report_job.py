@@ -23,7 +23,8 @@ class ReportJob(models.Model):
                               ('done', 'Ready'), ('failed', 'Could not finish')],
                              default='queued', required=True, index=True)
     doc_json = fields.Json(string='Report details', groups='base.group_system')
-    fmt = fields.Selection([('html', 'Web page'), ('pdf', 'PDF')], required=True, string='File type')
+    fmt = fields.Selection([('html', 'Web page'), ('pdf', 'PDF'), ('xlsx', 'Excel'),
+                            ('docx', 'Word'), ('pptx', 'PowerPoint')], required=True, string='File type')
     step = fields.Char()
     progress = fields.Integer(default=0)
     filename = fields.Char(string='File name')
@@ -83,7 +84,11 @@ class ReportJob(models.Model):
         lang = self._language(self.create_uid, meta.get('lang'))
         kit = self.env['biz.report.kit'].with_context(lang=lang)
         content = kit.render(dict(self.doc_json, meta=dict(meta, lang=lang)), self.fmt)
-        mime = 'application/pdf'
+        mime = {
+            'xlsx': 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+            'docx': 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+            'pptx': 'application/vnd.openxmlformats-officedocument.presentationml.presentation',
+        }.get(self.fmt, 'application/pdf')
         if self.fmt == 'html':
             content = ('<!doctype html><meta charset="utf-8"><meta name="viewport" '
                        'content="width=device-width,initial-scale=1"><style>' +

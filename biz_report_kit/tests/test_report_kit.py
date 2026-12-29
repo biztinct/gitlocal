@@ -1,5 +1,7 @@
 from datetime import timedelta
+from importlib import import_module
 from io import BytesIO
+from zipfile import ZipFile
 from unittest.mock import call, patch
 from types import SimpleNamespace
 
@@ -9,7 +11,7 @@ from odoo.tests import TransactionCase, new_test_user, tagged
 from odoo.tools.pdf import PdfFileReader
 
 from ..kit.demo import demo_deck, demo_one_page, demo_report
-from ..models import report_job
+from ..models import report_job, report_kit
 
 
 @tagged('post_install', '-at_install', 'report_kit')
@@ -23,11 +25,65 @@ class TestReportKit(TransactionCase):
         cls.other = new_test_user(cls.env, login='report_reader', groups='base.group_user')
 
     def test_formats(self):
-        self.assertEqual(set(self.kit.formats_available()), {'pdf', 'html'})
+        expected = {'pdf', 'html', 'xlsx'}
+        for fmt in ('docx', 'pptx'):
+            try:
+                import_module(fmt)
+            except ImportError:
+                with self.assertRaisesRegex(UserError, 'not set up'):
+                    self.kit.render(demo_report(), fmt)
+            else:
+                expected.add(fmt)
+        self.assertEqual(set(self.kit.formats_available()), expected)
         self.assertIn('html', self.kit.render(demo_report(), 'html'))
-        for fmt in ('docx', 'xlsx', 'pptx'):
-            with self.assertRaisesRegex(UserError, 'not set up'):
-                self.kit.render(demo_report(), fmt)
+        with patch.object(report_kit, 'import_module', side_effect=ImportError):
+            self.assertEqual(set(self.kit.formats_available()), {'pdf', 'html', 'xlsx'})
+            for fmt in ('docx', 'pptx'):
+                with self.assertRaisesRegex(UserError, 'not set up'):
+                    self.jobs.with_user(self.asker).enqueue(demo_report(), fmt)
+
+    def test_xlsx(self):
+        from openpyxl import load_workbook
+        book = load_workbook(BytesIO(self.kit.render(demo_report(), 'xlsx')))
+        self.assertEqual(book['Summary']['A6'].value, '=Figures!C2')
+        self.assertEqual(book['Figures']['C2'].value, 1380)
+        self.assertIn('SUMIFS', book['Orders by channel (pivot)']['B5'].value)
+
+    def test_docx(self):
+        if 'docx' not in self.kit.formats_available():
+            self.skipTest('Word library unavailable')
+        from docx import Document
+        file = Document(BytesIO(self.kit.render(demo_report(), 'docx')))
+        self.assertIn('1,380', file.tables[0].cell(0, 0).text)
+        self.assertIn('Confidential', file.sections[0].footer.paragraphs[0].text)
+
+    def test_pptx(self):
+        if 'pptx' not in self.kit.formats_available():
+            self.skipTest('Slides library unavailable')
+        from pptx import Presentation
+        file = Presentation(BytesIO(self.kit.render(demo_report(), 'pptx')))
+        self.assertEqual(len(file.slides), 8)
+        self.assertTrue(any(shape.has_chart for shape in file.slides[2].shapes))
+
+    def test_office_job(self):
+        owner = self.jobs.with_user(self.asker)
+        for fmt, part, mime in [('xlsx', 'xl/workbook.xml', 'spreadsheetml.sheet'),
+                                ('docx', 'word/document.xml', 'wordprocessingml.document'),
+                                ('pptx', 'ppt/presentation.xml', 'presentationml.presentation')]:
+            if fmt not in self.kit.formats_available():
+                continue
+            key = owner.enqueue(demo_report(), fmt, 'Orders')
+            self.jobs._run_next()
+            status = owner.rpc_status(key)
+            self.assertEqual(status['state'], 'done')
+            self.assertTrue(status['filename'].endswith('.' + fmt))
+            file = self.jobs.sudo().browse(key).attachment_id
+            self.assertEqual(file.mimetype, 'application/vnd.openxmlformats-officedocument.' + mime)
+            self.assertEqual((file.res_model, file.res_id), ('biz.report.job', key))
+            with ZipFile(BytesIO(file.with_user(self.asker).raw)) as archive:
+                self.assertIn(part, archive.namelist())
+            with self.assertRaises(AccessError):
+                file.with_user(self.other).read(['raw'])
 
     def test_pdf(self):
         for demo in (demo_report, demo_one_page, demo_deck):
