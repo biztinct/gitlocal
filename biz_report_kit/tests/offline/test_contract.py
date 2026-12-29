@@ -212,11 +212,34 @@ class Contract(unittest.TestCase):
             self.kpi['caption'] = malformed
             self.refused(UNKNOWN)
 
+    def test_source_display_bounds(self):
+        pairs = [['A'*120, '9'*120] for _ in range(12)]
+        for item in (self.doc['figures']['total'], self.ds):
+            item['source'] = {'display': pairs}
+        self.assertEqual(validate(self.doc)['figures']['total']['source']['display'], pairs)
+
+    def test_source_display_shape(self):
+        for target in (self.doc['figures']['total'], self.ds):
+            for display in (None, {}, 'label', ['ab'], [['a']], [['a', 'b', 'c']], [[1, 'b']],
+                            [['a', 1]], [['a'*121, 'b']], [['a', 'b'*121]], [['a', 'b']]*13):
+                with self.subTest(display=display):
+                    target['source'] = {'display': display}
+                    self.refused()
+            target.pop('source')
+
+    def test_source_display_wording(self):
+        for target in (self.doc['figures']['total'], self.ds):
+            target['source'] = {'display': [['Team ２', 'Team 27']]}
+            self.refused(DIGIT)
+            target['source']['display'] = [['Team', 'Team 27']]
+            validate(self.doc)
+
     def test_caller_fields(self):
         from biz_report_kit.kit.contract import CALLER_FIELDS
         self.assertEqual(CALLER_FIELDS, {'brand.name', 'figures.*.label', 'datasets.*.columns.*.label',
                                          'datasets.*.rows.*.*', 'meta.as_at', 'meta.generated_for',
-                                         'meta.confidentiality'})
+                                         'meta.confidentiality', 'figures.*.source.display.*.1',
+                                         'datasets.*.source.display.*.1'})
         self.ds['columns'][1]['label'] = 'Units 55'
         self.ds['rows'][0][0] = 'Team 22'
         self.doc['figures']['total']['label'] = 'Total 17'

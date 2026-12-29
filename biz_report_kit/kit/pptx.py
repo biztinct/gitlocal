@@ -2,11 +2,10 @@
 from base64 import b64decode
 from io import BytesIO
 
-from .charts import _draw
 from .charts.base import GRID, INK, MUTED, measure, plain, tint
-from .contract import ReportError, validate
+from .contract import ReportError, tokens, validate
 from .formats import figure_text
-from .office import (chart_data, created, finish, label_above, literal_strings, number_format,
+from .office import (Pictures, chart_data, created, finish, label_above, literal_strings, number_format,
                      properties, rgb, table_rows)
 from .raster import svg_to_png
 
@@ -75,18 +74,124 @@ def _panel(slide, x, y, w, h, color):
     _fill(shape, color)
 
 
-def _text(slide, value, x, y, w, h, size=16, color=INK, bold=False, right=False):
+def _captions(doc):
+    """Reserve specific matches before pairing the remaining blocks in order."""
+    blocks = doc['blocks']
+    charts = [i for i, b in enumerate(blocks) if b['type'] == 'chart']
+    texts = [i for i, b in enumerate(blocks) if b.get('role') in ('finding', 'body')]
+    candidates = []
+    for i in charts:
+        chart = blocks[i]
+        key = chart['dataset']
+        dataset = doc['datasets'][key]
+        source = dataset.get('source') or {}
+        direct = set(tokens(chart.get('title', '') + ' ' + chart.get('subtitle', '')))
+        for series in chart['series']:
+            direct.update(tokens(series.get('label', '')))
+        for j in texts:
+            score = 0
+            for name in tokens(blocks[j]['text']):
+                figure = doc['figures'][name]
+                origin = figure.get('source') or {}
+                if name in direct:
+                    score = 100
+                elif (figure.get('dataset') == key or origin == key or
+                      isinstance(origin, dict) and origin.get('dataset') == key):
+                    score = max(score, 80)
+                elif source and origin == source:
+                    score = max(score, 60)
+                elif isinstance(source, dict) and isinstance(origin, dict):
+                    shared = source.keys() & origin.keys() & {'measure', 'group_by', 'currency', 'period', 'filters'}
+                    if 'measure' in shared and all(source[k] == origin[k] for k in shared):
+                        score = max(score, len(shared))
+            if score:
+                candidates.append((-score, i, j))
+    # A second finding about an already captioned chart belongs in the
+    # notes, not under an unrelated chart. Prefer less ambiguous ties.
+    choices = {}
+    for _, i, j in candidates:
+        choices.setdefault(j, set()).add(i)
+    captions, used = {}, set()
+    for _, i, j in sorted(candidates, key=lambda pair: (pair[0], len(choices[pair[2]]), pair[1], pair[2])):
+        if i not in captions and j not in used:
+            captions[i] = j
+            used.add(j)
+    remaining = (i for i in charts if i not in captions)
+    captions.update(zip(remaining, (j for j in texts if j not in choices)))
+    return captions
+
+
+def _fits(value, width, height, size):
+    """Allow for word wrapping, wider fallback fonts and line spacing."""
+    available = height * 72 / (size * 1.26)
+    space = width * 72 * .92
+    for line in value.split('\n'):
+        used = 0
+        available -= 1
+        for word in line.split():
+            length = measure(word, size, 'pdf')
+            if length > space:
+                return False
+            if used and used + length > space:
+                available -= 1
+                used = 0
+            if available < 0:
+                return False
+            used += length + size * .32
+    return available >= 0
+
+
+def _fit(value, width, height, size, single):
+    """Choose a point size before writing the slide."""
+    if single:
+        space = width * 72 * .92
+        return min(size, space / max(1, measure(value, 1, 'pdf')), height * 55)
+    while size > 1 and not _fits(value, width, height, size):
+        size -= .5
+    return max(1, size)
+
+
+def _note_pages(notes):
+    """Keep notes together where possible, splitting oversized ones at a word boundary."""
+    def fits(text):
+        return len(text) <= 4096 and _fits(text, 11.7, 4.45, 12)
+
+    page = ''
+    for note in notes:
+        candidate = page + '\n\n' + note if page else note
+        if fits(candidate):
+            page = candidate
+            continue
+        if page:
+            yield page
+        while not fits(note):
+            # Bounded search also handles an unbroken line wider than the page.
+            lo, hi = 1, min(4096, len(note))
+            while lo < hi:
+                mid = (lo + hi + 1) // 2
+                if fits(note[:mid]):
+                    lo = mid
+                else:
+                    hi = mid - 1
+            space = max(note.rfind(' ', 0, lo+1), note.rfind('\n', 0, lo+1))
+            cut = space if space > 0 else lo
+            yield note[:cut]
+            note = note[cut:].lstrip()
+        page = note
+    yield page
+
+
+def _text(slide, value, x, y, w, h, size=16, color=INK, bold=False, right=False, single=False):
     from pptx.enum.text import MSO_ANCHOR, MSO_AUTO_SIZE, PP_ALIGN
     if not value:
         return
     frame = slide.shapes.add_textbox(*_box(x, y, w, h)).text_frame
     frame.margin_left = frame.margin_right = frame.margin_top = frame.margin_bottom = 0
     frame.vertical_anchor = MSO_ANCHOR.MIDDLE
-    frame.word_wrap = True
-    frame.auto_size = MSO_AUTO_SIZE.TEXT_TO_FIT_SHAPE
+    frame.word_wrap = not single
+    frame.auto_size = MSO_AUTO_SIZE.NONE
     frame.text = value
-    if h * 72 < size * 2:
-        size = min(size, max(10, w * 70 / max(1, measure(value, 1))))
+    size = _fit(value, w, h, size, single)
     for p in frame.paragraphs:
         p.alignment = PP_ALIGN.RIGHT if right else PP_ALIGN.LEFT
         _font(p.font, size, color, bold)
@@ -147,20 +252,23 @@ def _native(slide, c, area, compact):
 
 class Deck:
     def __init__(self, file, doc, translate, png):
-        self.file, self.doc, self._, self.png = file, doc, translate, png
+        self.file, self.doc, self._ = file, doc, translate
+        self.pictures = Pictures(doc, translate, png)
         self.meta, self.brand = doc['meta'], doc['brand']
         self.primary = self.brand['primary']
         self.blocks = doc['blocks']
-        self.items = [item for b in self.blocks if b['type'] == 'kpis' for item in b['items']][:4]
+        self.items = [item for b in self.blocks if b['type'] == 'kpis' for item in b['items']]
         self.compact = self.meta['kind'] == 'one_page'
         self.title = plain(self.meta['title'], doc)
 
-    def slide(self, title=''):
+    def slide(self, title='', heading=''):
         slide = self.file.slides.add_slide(self.file.slide_layouts[6])
         _panel(slide, 0, 0, 13.333, .09, self.primary)
-        _text(slide, title, .62, .28, 12.1, .72, 28, INK, True)
+        if heading:
+            _text(slide, heading, .62, .13, 12.1, .29, 13, self.primary, True)
+        _text(slide, title, .62, .42 if heading else .28, 12.1, .66, 28, INK, True)
         _panel(slide, .62, 6.91, 12.1, .012, GRID)
-        _text(slide, self.meta['confidentiality'], .62, 6.99, 8, .3, 10, MUTED)
+        _text(slide, self.meta['confidentiality'], .62, 6.99, 5.5 if self.compact else 8, .3, 10, MUTED)
         _text(slide, str(len(self.file.slides)), 11.72, 6.99, 1, .3, 10, MUTED, right=True)
         return slide
 
@@ -185,21 +293,22 @@ class Deck:
         x, y, width, height = area
         px = 124 if small else max(360, round(width*96))
         # The editable slide title already contains the finding.
-        svg = _draw(dict(b, title=' '), self.doc, self._, target='pdf', width=px,
-                    height=round(height*96), inline=small)
-        data, real = self.png(svg, px)
+        data = self.pictures.draw(dict(b, title=' '), px, round(height*96), small)
+        if not data:
+            if not small:
+                _text(slide, self._('Chart unavailable'), x+.18, y+.1, width-.36, .32, 13, MUTED)
+            return
         with Image.open(BytesIO(data)) as image:
             w, h = image.size
         ratio = min(width/w, height/h)
         w, h = w*ratio, h*ratio
         slide.shapes.add_picture(BytesIO(data), *_box(x+(width-w)/2, y+(height-h)/2, w, h))
-        if not real and not small:
-            _text(slide, self._('Chart unavailable'), x+.18, y+.1, width-.36, .32, 13, MUTED)
+        return True
 
-    def cards(self, slide):
+    def cards(self, slide, items):
         y, h = (1.12, 1.19) if self.compact else (1.93, 3.53)
-        width = 12.25/len(self.items) - .15 if self.items else 0
-        for i, item in enumerate(self.items):
+        width = 12.25/len(items) - .15 if items else 0
+        for i, item in enumerate(items):
             x = .62 + i*(width+.15)
             key = item['figure']
             label = (plain(item['caption'], self.doc) if 'caption' in item
@@ -208,14 +317,14 @@ class Deck:
             _panel(slide, x, y, width, .045, self.primary)
             _text(slide, label, x+.15, y+h*.10, width-.3, h*.24, 12 if self.compact else 16, MUTED)
             _text(slide, figure_text(self.doc, key), x+.15, y+h*.33, width-.3, h*.38,
-                  22 if self.compact else 34, self.primary, True)
+                  22 if self.compact else 34, self.primary, True, single=True)
+            spark = 'sparkline' in item and self.picture(
+                slide, item['sparkline'], (x+width*.51, y+h*.72, width*.43, h*.23), True)
             if 'delta' in item:
                 tone = item.get('tone', '')
                 color = '#166534' if tone.endswith('good') else '#991b1b' if tone.endswith('bad') else MUTED
                 _text(slide, figure_text(self.doc, item['delta']), x+.15, y+h*.72,
-                      width*.44, h*.22, 11 if self.compact else 16, color, True)
-            if 'sparkline' in item:
-                self.picture(slide, item['sparkline'], (x+width*.51, y+h*.72, width*.43, h*.23), True)
+                      width*.44 if spark else width-.3, h*.22, 11 if self.compact else 16, color, True, single=True)
 
     def chart(self, slide, block, area):
         if block['chart'] in NATIVE:
@@ -228,21 +337,23 @@ class Deck:
         else:
             self.picture(slide, block, area)
 
-    def table(self, block):
+    def table(self, block, heading):
         from pptx.enum.text import MSO_ANCHOR, PP_ALIGN
         from pptx.util import Inches, Pt
-        specs, rows, totals = table_rows(self.doc, block, self._)
+        specs, rows, totals, clipped = table_rows(self.doc, block, self._, limit=60)
         title = plain(block.get('title') or block.get('label') or self._('Details'), self.doc)
         if not rows:
-            _text(self.slide(title), self._('Nothing to show for this period.'), .62, 2, 12, 1, 20, MUTED)
+            _text(self.slide(title, heading), self._('Nothing to show for this period.'), .62, 2, 12, 1, 20, MUTED)
             return
         for start in range(0, len(rows), 12):
-            slide = self.slide(title + (' ' + self._('(continued)') if start else ''))
+            slide = self.slide(title + (' ' + self._('(continued)') if start else ''), heading if not start else '')
             values = [[s['label'] for s in specs], *rows[start:start+12]]
             final = start + 12 >= len(rows) and bool(totals)
             if final:
                 values.append(totals)
-            h = min(.59, 5.47 / len(values))
+            h = min(.59, (5 if clipped else 5.47) / len(values))
+            if clipped:
+                _text(slide, self._('The full table is in the Excel file.'), .62, 6.35, 12.1, .37, 13, MUTED)
             table = slide.shapes.add_table(len(values), len(specs), *_box(.62, 1.23, 12.1, len(values)*h)).table
             table.first_row = table.horz_banding = False
             for i, row in enumerate(values):
@@ -263,8 +374,7 @@ class Deck:
         slide = self.slide()
         _text(slide, self.title, .62, .28, 8.2, .72, 28, INK, True)
         _text(slide, plain(self.meta['subtitle'], self.doc), 8.95, .36, 3.77, .56, 14, MUTED, right=True)
-        _text(slide, self.meta['as_at'], 6.3, 6.99, 5, .3, 10, MUTED, right=True)
-        self.cards(slide)
+        self.cards(slide, self.items[:4])
         charts = [b for b in self.blocks if b['type'] == 'chart'][:2]
         for i, block in enumerate(charts):
             x = .62+i*6.2
@@ -277,32 +387,50 @@ class Deck:
             _panel(slide, x, 5.86, 3.94, .82, tint(self.primary, .94))
             _text(slide, plain(b['text'], self.doc), x+.13, 5.9, 3.68, .74, 13)
 
+        if self.pictures.failed:
+            _text(slide, self.pictures.note(), 6.3, 6.99, 2.52, .3, 10, MUTED)
+        left = 8.97 if self.pictures.failed else 6.3
+        _text(slide, self.meta['as_at'], left, 6.99, 11.3-left, .3, 10, MUTED, right=True)
+
     def build(self):
         if self.compact:
             self.one_page()
         else:
             self.cover()
-            if self.items:
-                self.cards(self.slide(self._('Key figures')))
-            notes = []
+            for start in range(0, len(self.items), 4):
+                title = self._('Key figures') + (' ' + self._('(continued)') if start else '')
+                self.cards(self.slide(title), self.items[start:start+4])
+            captions = _captions(self.doc)
+            used = set(captions.values())
+            notes, heading = [], ''
             for index, b in enumerate(self.blocks):
-                if b['type'] == 'chart':
+                if b['type'] == 'heading':
+                    if heading:
+                        notes.append(heading)
+                    heading = plain(b['text'], self.doc)
+                elif b['type'] == 'chart':
                     title = plain(b.get('title', ''), self.doc) or self.title
-                    slide = self.slide(title)
-                    caption = next((t['text'] for t in self.blocks[index+1:]
-                                    if t.get('role') in ('finding', 'body')), '')
+                    slide = self.slide(title, heading)
+                    heading = ''
+                    caption = self.blocks[captions[index]]['text'] if index in captions else ''
                     self.chart(slide, b, (.62, 1.17, 12.1, 4.78 if caption else 5.5))
                     _text(slide, plain(caption, self.doc), .72, 6.06, 11.9, .66, 16, MUTED)
                 elif b['type'] in ('table', 'pivot'):
-                    self.table(b)
+                    self.table(b, heading)
+                    heading = ''
                 elif b['type'] == 'notes':
                     notes.extend(plain(item, self.doc) for item in b['items'])
-                elif b.get('role') in ('note', 'commentary'):
+                elif b['type'] == 'text' and index not in used:
                     prefix = self._('Commentary') + '  ' if b['role'] == 'commentary' else ''
                     notes.append(prefix + plain(b['text'], self.doc))
-            slide = self.slide(self._('Notes'))
-            _text(slide, '\n\n'.join(notes), .78, 1.17, 11.7, 4.45, 18)
-            _text(slide, self.meta['as_at'], .78, 5.9, 11.7, .61, 16, self.primary, True)
+            if heading:
+                notes.append(heading)
+            if self.pictures.failed:
+                notes.append(self.pictures.note())
+            for start, page in enumerate(_note_pages(notes)):
+                slide = self.slide(self._('Notes') + (' ' + self._('(continued)') if start else ''))
+                _text(slide, page, .78, 1.17, 11.7, 4.45, 18)
+                _text(slide, self.meta['as_at'], .78, 5.9, 11.7, .61, 16, self.primary, True)
         output = BytesIO()
         self.file.save(output)
         return finish(output, self.doc)

@@ -4,12 +4,13 @@ import re
 
 import xlsxwriter
 from xlsxwriter.utility import xl_col_to_name, xl_range_abs
+from xlsxwriter.worksheet import Worksheet
 
-from .charts import _draw
 from .charts.base import GRID, INK, MUTED, contrast_ink, plain, tint
 from .contract import TOKEN, validate
 from .formats import format_value
-from .office import chart_data, created, finish, label_above, literal_strings, number_format
+from .office import (Pictures, chart_data, created, finish, label_above, literal_strings,
+                     long_date, number_format)
 from .pivot import aggregate, axis, pivot
 from .raster import svg_to_png
 
@@ -23,6 +24,9 @@ def _sheet_ref(name):
 
 
 def _unique(value, used, limit, suffix=''):
+    # Sheet names and table headings end up inside table column formulas, where the
+    # workbook library rewrites every "@" as "this row". The full-width sign reads the same.
+    value, suffix = value.replace('@', '\uff20'), suffix.replace('@', '\uff20')
     i = 1
     while True:
         tail = suffix + (f' ({i})' if i > 1 else '')
@@ -33,18 +37,37 @@ def _unique(value, used, limit, suffix=''):
         i += 1
 
 
-def _source(value):
-    if isinstance(value, dict):
-        return ' · '.join(k.replace('_', ' ').capitalize() + ' — ' + _source(v)
-                          for k, v in value.items() if v not in (None, '', {}, []))
-    if isinstance(value, list):
-        return ', '.join(map(_source, value))
-    return str(value).replace('_', ' ')
+def _source(item, doc, _, row_count=None):
+    """Show only approved display pairs or a trustworthy row count."""
+    source = item.get('source')
+    if not isinstance(source, dict):
+        source = {}
+    if source.get('display'):
+        return ' · '.join(plain(label, doc) + ' — ' + value for label, value in source['display'])
+    count = source.get('rows')
+    if type(count) is not int or count < 0:
+        if row_count is None:
+            return ''
+        count = row_count
+    number = format_value(count, {'type': 'integer'}, doc['meta']['lang'])
+    return _('Number of rows — %s') % number
 
 
 def _literal(text):
     # XlsxWriter treats chart names that resemble cell addresses as formulas.
     return '\u200b' + text if re.match(r'^=?[^!]+!\$?[A-Z]+\$?\d+', text) else text
+
+
+class _TableSheet(Worksheet):
+    """XlsxWriter prepares the identical calculated-column formula for every row."""
+    _last = None
+
+    def _prepare_formula(self, formula, expand_future_functions=False):
+        key = (formula, expand_future_functions)
+        if key != self._last:
+            self._prepared = super()._prepare_formula(formula, expand_future_functions)
+            self._last = key
+        return self._prepared
 
 
 class Workbook:
@@ -54,7 +77,7 @@ class Workbook:
         self.primary = self.brand['primary']
         self.stream = BytesIO()
         self.book = xlsxwriter.Workbook(self.stream, {'in_memory': True, 'strings_to_formulas': False,
-                                                      'strings_to_urls': False, 'use_future_functions': True})
+                                                      'strings_to_urls': False})
         self.book.set_properties({'title': plain(self.meta['title'], doc), 'author': self.brand['name'],
                                   'company': self.brand['name'], 'created': created(doc)})
         self.styles = {}
@@ -63,7 +86,10 @@ class Workbook:
         self.muted = self.style(font_color=MUTED)
         self.names = {'history'}
         self.tables = {}
+        self.group_refs = {}
         self.figure_rows = {}
+        self.next_column = {}
+        self.pictures = Pictures(doc, translate, svg_to_png)
 
     def style(self, **options):
         key = tuple(sorted(options.items()))
@@ -77,8 +103,8 @@ class Workbook:
         suffix = re.sub(r"[\[\]:*?/\\\x00-\x1f]", '', suffix).rstrip("'")[:22]
         return _unique(clean, self.names, 31, suffix)
 
-    def sheet(self, name):
-        sheet = self.book.add_worksheet(name)
+    def sheet(self, name, cls=None):
+        sheet = self.book.add_worksheet(name, worksheet_class=cls)
         sheet.hide_gridlines(2)
         sheet.set_tab_color(self.primary)
         sheet.set_default_row(21)
@@ -94,13 +120,20 @@ class Workbook:
         about = self.name(_('About'))
         self.write_figures()
         blocks = self.doc['blocks']
-        for i, (key, ds) in enumerate(self.doc['datasets'].items(), 1):
+        sheets = {}
+        for key in self.doc['datasets']:
             first = next((b for b in blocks if b.get('dataset') == key), {})
             name = plain(first.get('title', ''), self.doc) or key
-            self.dataset(key, ds, self.sheet(self.name(name)), f'DataTable{i}')
+            sheets[key] = self.sheet(self.name(name), _TableSheet)
+        pivots = []
         for b in blocks:
             if b['type'] == 'pivot':
-                self.cross_table(b)
+                title = plain(b.get('title') or b.get('label') or b['dataset'], self.doc)
+                pivots.append((b, self.sheet(self.name(title, ' ' + _('(pivot)'))), title))
+        for i, (key, ds) in enumerate(self.doc['datasets'].items(), 1):
+            self.dataset(key, ds, sheets[key], f'DataTable{i}', pivots)
+        for b, sheet, title in pivots:
+            self.cross_table(b, sheet, title)
         self.write_summary()
         self.about(self.sheet(about))
         self.book.close()
@@ -117,10 +150,13 @@ class Workbook:
             ws.write_string(i, 0, key)
             ws.write_string(i, 1, spec['label'])
             ws.write_number(i, 2, spec['value'], self.style(bold=True, num_format=number_format(spec)))
-            ws.write_string(i, 3, _source(spec.get('source', {})), self.muted)
+            source = _source(spec, self.doc, _)
+            ws.write_string(i, 3, source, self.style(text_wrap=True, font_color=MUTED))
+            ws.set_row(i, min(400, 21 * (1 + len(source)//43)))
 
-    def dataset(self, key, ds, ws, table):
+    def dataset(self, key, ds, ws, table, pivots):
         rows, columns = ds['rows'], ds['columns']
+        totals = bool(rows) and any(fn != 'none' for fn in ds.get('totals', {}).values())
         used, definitions, headers = set(), [], {}
         for j, spec in enumerate(columns):
             field = spec['key']
@@ -131,15 +167,31 @@ class Workbook:
             if fn != 'none' and rows:
                 definition.update(total_function='average' if fn == 'avg' else fn,
                                   total_value=aggregate((r[j] for r in rows), fn))
-            elif not j:
+            elif totals and not j:
                 definition['total_string'] = self._('Total')
             definitions.append(definition)
             width = max((len(format_value(r[j], spec, self.meta['lang'])) for r in rows), default=0)
             ws.set_column(j, j, min(49, max(13, len(name) + 6, width + 4)))
+        # Table calculated columns auto-fill on insert. Only one per distinct
+        # grouping, even when other summaries aggregate different measures.
+        if rows:
+            for block, sheet, _title in pivots:
+                if block['dataset'] != key:
+                    continue
+                for side in ('rows', 'cols'):
+                    keys = tuple(block[side])
+                    if not keys or (key, keys) in self.group_refs:
+                        continue
+                    name = _unique(self._('Group'), used, 255)
+                    formula = self.group_formula(ds, table, headers, block, sheet, keys, side)
+                    col = len(definitions)
+                    ws.set_column(col, col, None, None, {'hidden': True})
+                    definitions.append({'header': name, 'formula': formula})
+                    self.group_refs[key, keys] = self.ref(table, name)
         # An Excel table needs at least one (possibly blank) data row.
-        end = max(1, len(rows)) + 1
-        ws.add_table(0, 0, end, len(columns)-1, {'name': table, 'style': 'Table Style Medium 2',
-                     'data': rows, 'columns': definitions, 'total_row': True, 'autofilter': True})
+        end = max(1, len(rows)) + int(totals)
+        ws.add_table(0, 0, end, len(definitions)-1, {'name': table, 'style': 'Table Style Medium 2',
+                     'data': rows, 'columns': definitions, 'total_row': totals, 'autofilter': True})
         for j, spec in enumerate(columns):
             definition = definitions[j]
             if 'total_function' not in definition:
@@ -155,16 +207,45 @@ class Workbook:
         ws.freeze_panes(1, 0)
         ws.set_row(0, 26)
         self.tables[key] = ws, table, headers
+        self.next_column[key] = len(definitions) + 1
+
+    def helper(self, key):
+        ws = self.tables[key][0]
+        col = self.next_column[key]
+        self.next_column[key] += 1
+        ws.set_column(col, col, None, None, {'hidden': True})
+        return col
+
+    def group_formula(self, ds, table, headers, block, sheet, keys, side):
+        """Look up the group's first-seen ordinal, independent of its sheet position."""
+        top, left = max(4, len(block['cols'])+3), len(block['rows'])
+        indexes = [list(headers).index(k) for k in keys]
+        length = len({axis(r, indexes) for r in ds['rows']})
+        factors = []
+        for n, j in enumerate(indexes):
+            if side == 'cols':
+                r = top-len(keys)+n
+                span = xl_range_abs(r, left, r, left+length-1)
+            else:
+                span = xl_range_abs(top, n, top+length-1, n)
+            labels = _sheet_ref(sheet.name) + '!' + span
+            ref = self.ref(table, headers[keys[n]])
+            # this row's cell, counted from the table's own first row: rows added above the table do not matter
+            cell = f'INDEX({ref},ROW()-ROW(INDEX({ref},1))+1)'
+            if ds['columns'][j]['type'] == 'text':
+                factors.append(f'--EXACT({labels}&"",{cell}&"")')
+            else:
+                factors.append(f'--({labels}={cell})')
+        weight = f'COLUMN({labels})-{left}' if side == 'cols' else f'ROW({labels})-{top}'
+        return 'SUMPRODUCT(' + ','.join([*factors, weight]) + ')'
 
     @staticmethod
     def ref(table, label):
         return table + '[' + re.sub(r"['#@\[\]]", lambda m: "'" + m[0], label) + ']'
 
-    def cross_table(self, b):
+    def cross_table(self, b, ws, title):
         _, key = self._, b['dataset']
         ds = self.doc['datasets'][key]
-        title = plain(b.get('title') or b.get('label') or key, self.doc)
-        ws = self.sheet(self.name(title, ' ' + _('(pivot)')))
         data = pivot(ds, b['rows'], b['cols'], b['value'], b['agg'], b['options'], _)
         table, headers = self.tables[key][1:]
         refs = {k: self.ref(table, label) for k, label in headers.items()}
@@ -191,6 +272,9 @@ class Workbook:
         if not data['rows']:
             ws.write(top, 0, self._('Nothing to show for this period.'), self.muted)
             return
+        row_ref = self.group_refs[key, tuple(b['rows'])]
+        if ci:
+            col_ref = self.group_refs[key, tuple(b['cols'])]
         rows = data['rows'] + ([data['totals']] if data['totals'] else [])
         for i, row in enumerate(rows, top):
             total = i == top + len(data['rows'])
@@ -201,31 +285,52 @@ class Workbook:
                 if j < left:
                     ws.write(i, j, v, fmt)
                     continue
-                criteria = []
+                criteria, exact = [], []
                 if not total:
+                    criteria.extend([row_ref, f'ROW($A{i+1})-{top}'])
                     for n, k in enumerate(b['rows']):
-                        criteria.extend([refs[k], self.criterion(row[n], f'${xl_col_to_name(n)}{i+1}')])
-                if j-left < len(groups):
+                        exact.append(self.match(refs[k], f'${xl_col_to_name(n)}{i+1}', row[n]))
+                if ci and j-left < len(groups):
+                    criteria.extend([col_ref, f'COLUMN({xl_col_to_name(j)}${top})-{left}'])
                     for n, k in enumerate(b['cols']):
                         cell = f'{xl_col_to_name(j)}${top-len(ci)+n+1}'
-                        criteria.extend([refs[k], self.criterion(groups[j-left][n], cell)])
-                formula = self.pivot_formula(b['agg'], refs[b['value']], criteria)
-                ws.write_formula(i, j, formula, fmt, '' if v is None else v)
+                        exact.append(self.match(refs[k], cell, groups[j-left][n]))
+                formula = self.pivot_formula(b['agg'], refs[b['value']], criteria, exact)
+                # Count can only be zero for an absent pair. Preserve genuine zero amounts.
+                missing = v is None or (b['agg'] == 'count' and v == 0)
+                ws.write_formula(i, j, formula, fmt, '' if missing else v)
 
     @staticmethod
-    def criterion(value, cell):
-        if isinstance(value, str) and (any(ch in value for ch in '*?~') or value.startswith(('>', '<', '='))):
-            return f'"="&SUBSTITUTE(SUBSTITUTE(SUBSTITUTE({cell},"~","~~"),"*","~*"),"?","~?")'
-        return cell
+    def match(ref, cell, label):
+        if isinstance(label, str):
+            return f'--EXACT({ref}&"",{cell}&"")'
+        return f'--({ref}={cell})'
 
     @staticmethod
-    def pivot_formula(agg, value, criteria):
+    def pivot_formula(agg, value, criteria, exact):
         fn = {'sum': 'SUM', 'avg': 'AVERAGE', 'count': 'COUNT', 'min': 'MIN', 'max': 'MAX'}[agg]
         if not criteria:
             return f'=ROWS({value})' if agg == 'count' else f'={fn}({value})'
+        if agg in ('min', 'max'):
+            fn = '_xlfn.' + fn
         args = criteria if agg == 'count' else [value, *criteria]
         expr = f'{fn}IFS({",".join(args)})'
-        return f'=IFERROR({expr},"")' if agg == 'avg' else '=' + expr
+        grouped = f'IF(COUNTIFS({",".join(criteria)})=0,"",{expr})'
+        # Some editors extend the table without copying calculated columns.
+        # Only in that case, compare the original labels directly.
+        missing = '+'.join(f'COUNTBLANK({ref})' for ref in criteria[::2])
+        mask = '*'.join(exact)
+        count = f'SUMPRODUCT({mask})'
+        if agg in ('min', 'max'):
+            rank = 15 if agg == 'min' else 14
+            direct = f'_xlfn.AGGREGATE({rank},6,{value}/({mask}),1)'
+        elif agg == 'count':
+            direct = count
+        else:
+            direct = f'SUMPRODUCT({mask},{value})'
+            if agg == 'avg':
+                direct += '/' + count
+        return f'=IF({missing},IF({count}=0,"",{direct}),{grouped})'
 
     def link(self, i, j, key, **opts):
         spec = self.doc['figures'][key]
@@ -289,17 +394,19 @@ class Workbook:
                     self.sparkline(i+1, 0, b)
                     i += 3
                 elif b['chart'] in PICTURES:
-                    svg = _draw(b, self.doc, _, target='pdf', width=720, height=320)
-                    image, real = svg_to_png(svg, 720)
-                    if not real:
-                        title = plain(b.get('title', ''), self.doc)
+                    image = self.pictures.draw(b, 720, 320)
+                    title = plain(b.get('title', ''), self.doc)
+                    if image:
+                        from PIL import Image
+                        with Image.open(BytesIO(image)) as picture:
+                            height = picture.height / 2
+                        ws.insert_image(i, 0, 'chart.png', {'image_data': BytesIO(image), 'x_scale': .5,
+                                                           'y_scale': .5, 'description': title})
+                        i += int(height // 28) + 2
+                    else:
                         label = ' · '.join(filter(None, (title, _('Chart unavailable'))))
                         ws.merge_range(i, 0, i, 3, label, self.style(bold=True))
                         i += 1
-                    ws.insert_image(i, 0, 'chart.png', {'image_data': BytesIO(image), 'x_scale': .5,
-                                                       'y_scale': .5, 'description': plain(b.get('title', ''), self.doc)})
-                    height = int(re.search(r'height="(\d+)px"', svg)[1])
-                    i += height // 28 + 2
                 else:
                     c = chart_data(self.doc, b, _)
                     if c.message:
@@ -310,7 +417,7 @@ class Workbook:
                         i += 13
 
     def ranges(self, c):
-        """Use direct references. Sorted charts use unions, with a live total for Other."""
+        """Use direct references. Sorted charts use helper ranges and a live total for Other."""
         ws = self.tables[c.block['dataset']][0]
         sheet = _sheet_ref(ws.name) + '!'
         keys = [c.xkey, *c.keys]
@@ -343,7 +450,13 @@ class Workbook:
             if indices == list(range(indices[0], indices[0]+len(indices))):
                 result.append(sheet + xl_range_abs(indices[0], j, indices[-1], j))
             else:
-                result.append('(' + ','.join(sheet + xl_range_abs(r, j, r, j) for r in indices) + ')')
+                # A long union exceeds Excel's formula limit. A contiguous
+                # set of links also works in sparklines, which reject unions.
+                helper = self.helper(c.block['dataset'])
+                for i, (r, row) in enumerate(zip(indices, c.rows), 1):
+                    value = c.category(row) if row is c.other and k == c.xkey else c.val(row, k)
+                    ws.write_formula(i, helper, f'={xl_col_to_name(j)}{r+1}', None, value)
+                result.append(sheet + xl_range_abs(1, helper, len(indices), helper))
         return result
 
     def chart(self, c):
@@ -404,16 +517,18 @@ class Workbook:
         ws.set_column(0, 0, 35)
         ws.set_column(1, 1, 75)
         ws.write_row(0, 0, [_('About'), self.brand['name']], self.header)
-        items = [(_('Generated for'), self.meta['generated_for']), (_('Generated at'), self.meta['generated_at']),
+        items = [(_('Generated for'), self.meta['generated_for']), (_('Generated at'), long_date(self.meta['generated_at'], _)),
                  (_('Confidentiality'), self.meta['confidentiality'])]
+        if self.pictures.failed:
+            items.append((_('Notes'), self.pictures.note()))
         items.extend((_('Notes'), plain(note, self.doc)) for b in self.doc['blocks']
                      if b['type'] == 'notes' for note in b['items'])
-        items.extend((self.tables[key][0].name, _source(ds.get('source', {})) or
-                      ', '.join(col['label'] for col in ds['columns'])) for key, ds in self.doc['datasets'].items())
+        items.extend((self.tables[key][0].name, _source(ds, self.doc, _, len(ds['rows'])))
+                     for key, ds in self.doc['datasets'].items())
         for i, (label, text) in enumerate(items, 1):
             ws.write_string(i, 0, label, self.style(bold=True))
             ws.write_string(i, 1, text, self.style(text_wrap=True))
-            ws.set_row(i, 21 * (1 + len(text)//65))
+            ws.set_row(i, min(400, 21 * (1 + len(text)//65)))
 
 
 def to_xlsx(doc, translate=None):

@@ -1,6 +1,6 @@
 from io import BytesIO
 from pathlib import Path
-from subprocess import TimeoutExpired
+from subprocess import CalledProcessError, TimeoutExpired
 import unittest
 from unittest.mock import patch
 from zipfile import ZipFile
@@ -10,6 +10,13 @@ from PIL import Image
 from biz_report_kit.kit.raster import svg_to_png
 
 SVG = '<svg width="100" height="50" viewBox="0 0 100 50"><title>Chart</title></svg>'
+
+
+def sample_png(svg, width):
+    """A successful in-memory converter for testing picture placement on any platform."""
+    out = BytesIO()
+    Image.new('RGB', (2*width, width), 'white').save(out, 'PNG')
+    return out.getvalue(), True
 
 
 def check_package(case, data, brand, title):
@@ -63,11 +70,42 @@ class Raster(unittest.TestCase):
     def test_timeout(self):
         with patch('shutil.which', return_value='wkhtmltoimage'), patch(
                 'subprocess.run', side_effect=TimeoutExpired('wkhtmltoimage', 20)) as run:
-            self.assertFalse(svg_to_png(SVG, 100)[1])
+            with self.assertLogs('biz_report_kit.kit.raster', level='WARNING') as log:
+                self.assertFalse(svg_to_png(SVG, 100)[1])
+            self.assertEqual(len(log.output), 1)
         self.assertFalse(Path(run.call_args.args[0][-1]).parent.exists())
 
     def test_invalid_image(self):
         def run(args, **opts):
             Path(args[-1]).write_bytes(b'broken')
         with patch('shutil.which', return_value='wkhtmltoimage'), patch('subprocess.run', run):
-            self.assertFalse(svg_to_png(SVG, 100)[1])
+            with self.assertLogs('biz_report_kit.kit.raster', level='WARNING') as log:
+                self.assertFalse(svg_to_png(SVG, 100)[1])
+            self.assertEqual(len(log.output), 1)
+
+    def test_nonzero_exit_private_warning(self):
+        from biz_report_kit.kit.demo import demo_report
+        from biz_report_kit.kit.xlsx import to_xlsx
+        doc = demo_report()
+        chart = next(b for b in doc['blocks'] if b.get('chart') == 'waterfall')
+        doc['blocks'] = [chart] * 60
+        error = CalledProcessError(1, chart['title'], stderr=doc['meta']['title'])
+        with patch('shutil.which', return_value='wkhtmltoimage'), patch(
+                'subprocess.run', side_effect=error) as run:
+            for attempt in range(2):
+                with self.assertLogs('biz_report_kit.kit.raster', level='WARNING') as log:
+                    to_xlsx(doc)
+                self.assertEqual(run.call_count, attempt + 1)
+                self.assertEqual(len(log.output), 1)
+                self.assertNotIn(chart['title'], log.output[0])
+                self.assertNotIn(doc['meta']['title'], log.output[0])
+
+    def test_missing_binary_warns_once_per_export(self):
+        from biz_report_kit.kit.demo import demo_deck
+        from biz_report_kit.kit.xlsx import to_xlsx
+        with patch('shutil.which', return_value=None) as which:
+            with self.assertLogs('biz_report_kit.kit.raster', level='WARNING') as log:
+                to_xlsx(demo_deck())
+        which.assert_called_once_with('wkhtmltoimage')
+        self.assertEqual(len(log.output), 1)
+        self.assertIn('wkhtmltoimage', log.output[0])

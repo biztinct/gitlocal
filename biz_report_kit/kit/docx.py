@@ -1,13 +1,13 @@
 """Paginated Word export. The optional Word library is loaded only on request."""
+from copy import deepcopy
 from io import BytesIO
 
 from PIL import ImageFont
 
-from .charts import _draw
 from .charts.base import INK, MUTED, plain, tint
 from .contract import ReportError, validate
 from .formats import figure_text
-from .office import finish, properties, rgb, runs, table_rows
+from .office import Pictures, finish, properties, rgb, runs, table_rows
 from .raster import svg_to_png
 
 
@@ -40,12 +40,14 @@ def to_docx(doc, translate=None, png=svg_to_png):
     page.page_width, page.page_height = Cm(21), Cm(29.7)
     page.top_margin = page.bottom_margin = page.left_margin = page.right_margin = Cm(2)
     face = _face()
+    pictures = Pictures(doc, _, png)
 
     def element(parent, tag, **attrs):
         node = OxmlElement('w:' + tag)
         for k, v in attrs.items():
             node.set(qn('w:' + k), v)
         parent.append(node)
+        return node
 
     def font(obj, size, color):
         obj.font.name = face
@@ -68,14 +70,17 @@ def to_docx(doc, translate=None, png=svg_to_png):
             if emphasis:
                 run.bold = True
 
-    def picture(p, block, small=False):
+    def picture(container, block, small=False):
         width = 124 if small else 644
-        svg = _draw(block, doc, _, target='pdf', width=width, height=252, inline=small)
-        data, real = png(svg, width)
+        data = pictures.draw(block, width, 252, small)
+        if not data and small:
+            return
+        p = container.add_paragraph()
         title = plain(block.get('title', ''), doc)
-        if not real and not small:
+        if not data:
             label = ' · '.join(filter(None, (title, _('Chart unavailable'))))
-            p.add_run(label + '\n').bold = True
+            p.add_run(label).bold = True
+            return
         p.paragraph_format.keep_together = True
         p.paragraph_format.space_before = Pt(5)
         shape = p.add_run().add_picture(BytesIO(data), width=Cm(3.3 if small else 17))
@@ -102,10 +107,10 @@ def to_docx(doc, translate=None, png=svg_to_png):
                     color = '#166534' if tone.endswith('good') else '#991b1b' if tone.endswith('bad') else MUTED
                     font(cell.add_paragraph().add_run(figure_text(doc, item['delta'])), 11, color)
                 if 'sparkline' in item:
-                    picture(cell.add_paragraph(), item['sparkline'], True)
+                    picture(cell, item['sparkline'], True)
 
     def table(b):
-        specs, rows, totals = table_rows(doc, b, _)
+        specs, rows, totals, clipped = table_rows(doc, b, _, limit=500)
         if b.get('title') or b.get('label'):
             p = file.add_paragraph()
             p.paragraph_format.keep_with_next = True
@@ -134,10 +139,23 @@ def to_docx(doc, translate=None, png=svg_to_png):
                 run.bold = header or total
 
         add([c['label'] for c in specs], header=True)
+        # Reuse the two formatted row layouts. Rebuilding every cell through
+        # python-docx repeatedly walks the growing table.
+        templates = {}
         for i, row in enumerate(rows):
-            add(row, shade=i % 2 and b['options'].get('zebra', True))
+            shade = bool(i % 2 and b['options'].get('zebra', True))
+            if shade not in templates:
+                add(row, shade=shade)
+                templates[shade] = tab.rows[-1]._tr
+            else:
+                clone = deepcopy(templates[shade])
+                for run, value in zip(clone.xpath('./w:tc/w:p/w:r'), row):
+                    run.text = value
+                tab._tbl.append(clone)
         if totals:
             add(totals, total=True)
+        if clipped:
+            file.add_paragraph(_('The full table is in the Excel file.'))
 
     words(file.add_paragraph(style='Title'), meta['title'])
     if meta['subtitle']:
@@ -167,17 +185,23 @@ def to_docx(doc, translate=None, png=svg_to_png):
         elif kind == 'kpis':
             cards(b['items'])
         elif kind == 'chart':
-            picture(file.add_paragraph(), b)
+            picture(file, b)
         elif kind in ('table', 'pivot'):
             table(b)
         elif kind == 'notes':
             for item in b['items']:
                 words(file.add_paragraph(style='List Bullet'), item)
 
+    if pictures.failed:
+        file.add_paragraph(pictures.note())
     footer = page.footer.paragraphs[0]
+    font(file.styles['Footer'], 9, MUTED)
     line = '  ·  '.join(filter(None, [meta['as_at'], meta['confidentiality'], _('Page')]))
     font(footer.add_run(line + ' '), 9, MUTED)
-    element(footer._p, 'fldSimple', instr='PAGE')
+    field = element(footer._p, 'fldSimple', instr='PAGE')
+    run = footer.add_run()
+    font(run, 9, MUTED)
+    field.append(run._r)
     out = BytesIO()
     file.save(out)
     return finish(out, doc)

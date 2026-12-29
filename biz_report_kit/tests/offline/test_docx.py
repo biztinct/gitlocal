@@ -1,14 +1,14 @@
 from io import BytesIO
 import sys
 import unittest
-from unittest.mock import patch
+from time import monotonic
+from unittest.mock import Mock, patch
 
 from biz_report_kit.kit.contract import ReportError
 from biz_report_kit.kit.demo import demo_report
 from biz_report_kit.kit.docx import to_docx
-from biz_report_kit.kit.raster import svg_to_png
 from .make_office import DEMOS
-from .test_raster import check_package
+from .test_raster import check_package, sample_png
 
 try:
     from docx import Document
@@ -37,7 +37,7 @@ class Word(unittest.TestCase):
         for demo in DEMOS:
             with self.subTest(name=demo.__name__):
                 doc = demo()
-                data = to_docx(doc)
+                data = to_docx(doc, png=sample_png)
                 check_package(self, data, doc['brand']['name'], doc['meta']['title'])
                 file = Document(BytesIO(data))
                 self.assertEqual(file.core_properties.author, doc['brand']['name'])
@@ -99,8 +99,7 @@ class Word(unittest.TestCase):
         self.assertTrue(any('Local Commentary' in p.text for p in file.paragraphs))
 
     def test_image_width(self):
-        with patch('shutil.which', return_value=None):
-            file = Document(BytesIO(to_docx(demo_report(), png=svg_to_png)))
+        file = Document(BytesIO(to_docx(demo_report(), png=sample_png)))
         self.assertEqual(file.inline_shapes[1].width, Cm(17))
 
     def test_empty_table(self):
@@ -108,3 +107,41 @@ class Word(unittest.TestCase):
         doc['datasets']['channels']['rows'] = []
         file = Document(BytesIO(to_docx(doc)))
         self.assertTrue(any('Nothing to show' in p.text for p in file.paragraphs))
+
+    def test_picture_failures(self):
+        convert = Mock(return_value=(b'', False))
+        file = Document(BytesIO(to_docx(demo_report(), lambda s: 'Local ' + s, png=convert)))
+        convert.assert_called_once()
+        self.assertEqual(len(file.inline_shapes), 0)
+        words = [p.text for p in file.paragraphs]
+        self.assertEqual(sum('Local Chart unavailable' in line for line in words), 3)
+        self.assertIn('Local 3 charts could not be drawn.', words)
+        self.assertNotIn('unavailable', file.tables[0].cell(0, 0).text)
+
+    def test_large_table(self):
+        doc = demo_report()
+        doc['blocks'] = [b for b in doc['blocks'] if b['type'] == 'table']
+        doc['datasets']['monthly'] = dict(
+            columns=[dict(key=str(i), type='integer') for i in range(8)],
+            rows=[[r+i for i in range(8)] for r in range(5000)], totals={'0': 'sum'})
+        start = monotonic()
+        data = to_docx(doc, lambda s: 'Local ' + s)
+        self.assertLess(monotonic()-start, 5)
+        file = Document(BytesIO(data))
+        self.assertEqual(len(file.tables[0].rows), 501)
+        self.assertEqual(file.tables[0].rows[-1].cells[-1].text, '506')
+        self.assertIn('Local The full table is in the Excel file.', [p.text for p in file.paragraphs])
+
+    def test_page_number_size(self):
+        footer = self.file.sections[0].footer.paragraphs[0]
+        self.assertEqual(footer.style.font.size.pt, footer.runs[0].font.size.pt)
+        sizes = footer._p.xpath('./w:fldSimple/w:r/w:rPr/w:sz/@w:val')
+        self.assertEqual(sizes, [str(int(footer.runs[0].font.size.pt*2))])
+
+    def test_no_unrequested_totals(self):
+        doc = demo_report()
+        doc['blocks'] = [b for b in doc['blocks'] if b['type'] == 'table']
+        doc['datasets']['monthly']['totals'] = {'orders': 'none'}
+        table = Document(BytesIO(to_docx(doc))).tables[0]
+        self.assertEqual(len(table.rows), 7)
+        self.assertEqual(table.rows[-1].cells[0].text, 'June')

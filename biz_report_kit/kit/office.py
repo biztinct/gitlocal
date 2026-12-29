@@ -4,10 +4,58 @@ from io import BytesIO
 from xml.sax.saxutils import escape
 from zipfile import ZipFile, ZIP_DEFLATED
 
+from .charts import _draw
 from .charts.base import Canvas, largest, plain
 from .contract import TOKEN
 from .formats import SYMBOLS, figure_text, format_value
 from .pivot import aggregate, pivot
+
+
+class Pictures:
+    """One converter per export. Stop on failure and report missing full charts."""
+    def __init__(self, doc, translate, convert):
+        self.doc, self._, self.convert = doc, translate, convert
+        self.failed = 0
+
+    def draw(self, block, width, height, small=False):
+        if self.convert is not None:
+            svg = _draw(block, self.doc, self._, target='pdf', width=width, height=height, inline=small)
+            data, real = self.convert(svg, width)
+            if real:
+                return data
+            self.convert = None
+        if not small:
+            self.failed += 1
+        return None
+
+    def note(self):
+        if not self.failed:
+            return ''
+        message = (self._('%s chart could not be drawn.') if self.failed == 1
+                   else self._('%s charts could not be drawn.'))
+        return message % self.failed
+
+
+def long_date(value, _):
+    """Show supplied ISO dates in words without depending on the system locale."""
+    if not value:
+        return ''
+    try:
+        stamp = datetime.fromisoformat(value.replace('Z', '+00:00'))
+    except ValueError:
+        return value
+    zone = ''
+    if stamp.tzinfo:
+        stamp = stamp.astimezone(timezone.utc)
+        zone = ' ' + _('UTC')
+    month = (_('January'), _('February'), _('March'), _('April'), _('May'), _('June'),
+             _('July'), _('August'), _('September'), _('October'), _('November'), _('December'))[stamp.month-1]
+    day = _('%(day)s %(month)s %(year)s') % {
+        'day': stamp.day, 'month': month, 'year': stamp.year}
+    if len(value) <= 10:
+        return day
+    time = stamp.strftime('%H:%M:%S' if stamp.second else '%H:%M')
+    return _('%(date)s at %(time)s') % {'date': day, 'time': time + zone}
 
 
 def rgb(color):
@@ -97,7 +145,7 @@ def finish(stream, doc):
     return result.getvalue()
 
 
-def table_rows(doc, block, _):
+def table_rows(doc, block, _, limit):
     """Share R1 grouping and total semantics. Only format at the point of display."""
     ds = doc['datasets'][block['dataset']]
     opts = block['options']
@@ -105,7 +153,8 @@ def table_rows(doc, block, _):
     if block['type'] == 'pivot':
         ds = pivot(ds, block['rows'], block['cols'], block['value'], block['agg'], opts, _)
         totals = ds['totals']
-    elif opts.get('total_row', bool(ds.get('totals'))):
+    elif (len(ds['rows']) <= limit and opts.get('total_row', True)
+          and any(fn != 'none' for fn in ds.get('totals', {}).values())):
         for i, spec in enumerate(ds['columns']):
             fn = ds.get('totals', {}).get(spec['key'], 'none')
             totals.append(aggregate((r[i] for r in ds['rows']), fn) if fn != 'none'
@@ -119,7 +168,10 @@ def table_rows(doc, block, _):
                 spec = dict(spec, type='number', decimals=2)
             yield value if isinstance(value, str) else format_value(value, spec, doc['meta']['lang'])
 
-    return specs, [list(formatted(row)) for row in ds['rows']], list(formatted(totals, True))
+    clipped = len(ds['rows']) > limit
+    rows = [list(formatted(row)) for row in ds['rows'][:limit]]
+    # A full-table total under a partial table would look like a subtotal.
+    return specs, rows, [] if clipped else list(formatted(totals, True)), clipped
 
 
 def chart_data(doc, block, _):

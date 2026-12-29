@@ -4,6 +4,12 @@ Only the caller supplies figure and column labels, text cells, the brand name
 and the as_at, generated_for and confidentiality fields. These values are
 not digit-checked. CALLER_FIELDS uses dotted paths with * for a key/index.
 All strings supplied in blocks are checked before adding any defaults.
+
+A figure or dataset may supply source['display'], a list of at most 12
+[label, value] pairs of already translated strings, each up to 120 characters.
+Labels follow the wording rules. Values are caller-supplied cells and may
+contain digits. Without display pairs only the row count may be shown.
+Other source metadata is opaque and must never be printed.
 """
 import base64
 import math
@@ -18,6 +24,7 @@ from .pivot import AGGS, axis
 CALLER_FIELDS = frozenset({
     'figures.*.label', 'datasets.*.columns.*.label', 'datasets.*.rows.*.*',
     'brand.name', 'meta.as_at', 'meta.generated_for', 'meta.confidentiality',
+    'figures.*.source.display.*.1', 'datasets.*.source.display.*.1',
 })
 BLOCK_FIELDS = {
     'heading': {'level', 'text'}, 'text': {'text', 'role'}, 'kpis': {'items'},
@@ -203,6 +210,19 @@ def _check(doc, _):
         require(not any(unicodedata.category(c).startswith('N') or c in CJK_NUMERALS for c in rest), _(
             'This report has a number typed into its wording. Numbers must come from the figures.'))
 
+    def source_display(item):
+        source = item.get('source')
+        if not isinstance(source, dict) or 'display' not in source:
+            return
+        pairs = _list(source['display'])
+        require(len(pairs) <= 12, _('Use up to twelve lines for the source.'))
+        for pair in pairs:
+            require(len(_list(pair)) == 2, _('Give each source line a label and a value.'))
+            label, value = pair
+            require(len(_string(label)) <= 120 and len(_string(value)) <= 120,
+                    _('Shorten the source label or value.'))
+            wording(label)
+
     wording(meta['title'])
     wording(meta['subtitle'])
     for key, spec in figures.items():
@@ -210,8 +230,10 @@ def _check(doc, _):
         _spec(spec, 'format', _)
         require(spec['format'] != 'text', _('Choose a number format for each figure.'))
         spec.setdefault('label', key)
+        source_display(spec)
     for dataset in datasets.values():
         _dataset(dataset, _)
+        source_display(dataset)
 
     def check_strings(value):
         if isinstance(value, str):

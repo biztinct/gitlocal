@@ -1,0 +1,825 @@
+# Translation of Odoo Server.
+# This file contains the translation of the following modules:
+# 	* biz_report_kit
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: Payobook 19.0\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-29 17:04+0000\n"
+"PO-Revision-Date: 2026-12-29 17:04+0000\n"
+"Last-Translator: \n"
+"Language-Team: \n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: \n"
+"Language: vi_VN\n"
+"Plural-Forms: nplurals=1; plural=0;\n"
+
+#. module: biz_report_kit
+#. odoo-python
+#: code:addons/biz_report_kit/kit/office.py:0
+msgid "%(date)s at %(time)s"
+msgstr "%(date)s lúc %(time)s"
+
+#. module: biz_report_kit
+#. odoo-python
+#: code:addons/biz_report_kit/kit/office.py:0
+msgid "%(day)s %(month)s %(year)s"
+msgstr "%(day)s %(month)s %(year)s"
+
+#. module: biz_report_kit
+#. odoo-python
+#: code:addons/biz_report_kit/kit/office.py:0
+msgid "%s chart could not be drawn."
+msgstr "Không vẽ được %s biểu đồ."
+
+#. module: biz_report_kit
+#. odoo-python
+#: code:addons/biz_report_kit/kit/office.py:0
+msgid "%s charts could not be drawn."
+msgstr "Không vẽ được %s biểu đồ."
+
+#. module: biz_report_kit
+#. odoo-python
+#: code:addons/biz_report_kit/kit/pptx.py:0
+msgid "(continued)"
+msgstr "(tiếp theo)"
+
+#. module: biz_report_kit
+#. odoo-python
+#: code:addons/biz_report_kit/kit/xlsx.py:0
+msgid "(pivot)"
+msgstr "(bảng tổng hợp)"
+
+#. module: biz_report_kit
+#. odoo-python
+#: code:addons/biz_report_kit/kit/contract.py:0
+msgid "A combined chart needs two sets of numbers."
+msgstr "Biểu đồ kết hợp cần hai dãy số."
+
+#. module: biz_report_kit
+#. odoo-python
+#: code:addons/biz_report_kit/kit/contract.py:0
+msgid "A value does not match its column. Check the table."
+msgstr "Có giá trị không khớp với cột. Hãy kiểm tra bảng."
+
+#. module: biz_report_kit
+#. odoo-python
+#: code:addons/biz_report_kit/kit/xlsx.py:0
+msgid "About"
+msgstr "Thông tin"
+
+#. module: biz_report_kit
+#. odoo-python
+#: code:addons/biz_report_kit/kit/office.py:0
+msgid "April"
+msgstr "Tháng Tư"
+
+#. module: biz_report_kit
+#. odoo-python
+#: code:addons/biz_report_kit/kit/office.py:0
+msgid "August"
+msgstr "Tháng Tám"
+
+#. module: biz_report_kit
+#. odoo-python
+#: code:addons/biz_report_kit/kit/docx.py:0
+#: code:addons/biz_report_kit/kit/pptx.py:0
+#: code:addons/biz_report_kit/kit/xlsx.py:0
+msgid "Chart unavailable"
+msgstr "Không có biểu đồ"
+
+#. module: biz_report_kit
+#. odoo-python
+#: code:addons/biz_report_kit/kit/contract.py:0
+msgid "Check how the table totals are worked out."
+msgstr "Hãy kiểm tra cách tính tổng của bảng."
+
+#. module: biz_report_kit
+#. odoo-python
+#: code:addons/biz_report_kit/kit/contract.py:0
+msgid "Check the column format."
+msgstr "Hãy kiểm tra định dạng cột."
+
+#. module: biz_report_kit
+#. odoo-python
+#: code:addons/biz_report_kit/kit/contract.py:0
+msgid "Check the currency code."
+msgstr "Hãy kiểm tra mã tiền tệ."
+
+#. module: biz_report_kit
+#. odoo-python
+#: code:addons/biz_report_kit/kit/contract.py:0
+msgid "Check the heading level."
+msgstr "Hãy kiểm tra cấp tiêu đề."
+
+#. module: biz_report_kit
+#. odoo-python
+#: code:addons/biz_report_kit/kit/contract.py:0
+msgid "Check the number of cells in each row."
+msgstr "Hãy kiểm tra số ô trong mỗi dòng."
+
+#. module: biz_report_kit
+#. odoo-python
+#: code:addons/biz_report_kit/kit/contract.py:0
+msgid "Check the number of decimal places."
+msgstr "Hãy kiểm tra số chữ số thập phân."
+
+#. module: biz_report_kit
+#. odoo-python
+#: code:addons/biz_report_kit/kit/contract.py:0
+msgid "Check the order of the chart."
+msgstr "Hãy kiểm tra thứ tự của biểu đồ."
+
+#. module: biz_report_kit
+#. odoo-python
+#: code:addons/biz_report_kit/kit/contract.py:0
+msgid "Check the report colours."
+msgstr "Hãy kiểm tra màu của báo cáo."
+
+#. module: biz_report_kit
+#. odoo-python
+#: code:addons/biz_report_kit/kit/contract.py:0
+msgid "Check the values in the report."
+msgstr "Hãy kiểm tra các giá trị trong báo cáo."
+
+#. module: biz_report_kit
+#. odoo-python
+#: code:addons/biz_report_kit/kit/contract.py:0
+msgid "Choose a PNG or JPEG logo up to one megabyte."
+msgstr "Hãy chọn logo PNG hoặc JPEG tối đa một megabyte."
+
+#. module: biz_report_kit
+#. odoo-python
+#: code:addons/biz_report_kit/kit/charts/pie.py:0
+#: code:addons/biz_report_kit/kit/office.py:0
+msgid "Choose a bar chart to show negative values."
+msgstr "Hãy chọn biểu đồ cột để hiện giá trị âm."
+
+#. module: biz_report_kit
+#. odoo-python
+#: code:addons/biz_report_kit/kit/contract.py:0
+msgid "Choose a column for each table."
+msgstr "Hãy chọn cột cho từng bảng."
+
+#. module: biz_report_kit
+#. odoo-python
+#: code:addons/biz_report_kit/kit/contract.py:0
+msgid "Choose a column to show on the chart."
+msgstr "Hãy chọn cột để hiện trên biểu đồ."
+
+#. module: biz_report_kit
+#. odoo-python
+#: code:addons/biz_report_kit/kit/contract.py:0
+msgid "Choose a column with numbers."
+msgstr "Hãy chọn cột có số."
+
+#. module: biz_report_kit
+#. odoo-python
+#: code:addons/biz_report_kit/models/report_kit.py:0
+msgid "Choose a file type that is available."
+msgstr "Hãy chọn loại tệp đang có."
+
+#. module: biz_report_kit
+#. odoo-python
+#: code:addons/biz_report_kit/kit/contract.py:0
+msgid "Choose a number format for each figure."
+msgstr "Hãy chọn định dạng số cho từng số liệu."
+
+#. module: biz_report_kit
+#. odoo-python
+#: code:addons/biz_report_kit/kit/contract.py:0
+msgid "Choose a report, summary or slide deck."
+msgstr "Hãy chọn báo cáo, bản tóm tắt hoặc bộ trang chiếu."
+
+#. module: biz_report_kit
+#. odoo-python
+#: code:addons/biz_report_kit/kit/html.py:0
+msgid "Choose a screen or print layout."
+msgstr "Hãy chọn bố cục xem trên màn hình hoặc để in."
+
+#. module: biz_report_kit
+#. odoo-python
+#: code:addons/biz_report_kit/kit/contract.py:0
+msgid "Choose a small line chart for this figure."
+msgstr "Hãy chọn biểu đồ đường nhỏ cho số liệu này."
+
+#. module: biz_report_kit
+#. odoo-python
+#: code:addons/biz_report_kit/kit/charts/__init__.py:0
+msgid "Choose a supported chart size and layout."
+msgstr "Hãy chọn cỡ và bố cục biểu đồ được hỗ trợ."
+
+#. module: biz_report_kit
+#. odoo-python
+#: code:addons/biz_report_kit/kit/charts/__init__.py:0
+#: code:addons/biz_report_kit/kit/contract.py:0
+msgid "Choose a supported chart."
+msgstr "Hãy chọn loại biểu đồ được hỗ trợ."
+
+#. module: biz_report_kit
+#. odoo-python
+#: code:addons/biz_report_kit/kit/contract.py:0
+msgid "Choose a supported number or text format."
+msgstr "Hãy chọn định dạng số hoặc chữ được hỗ trợ."
+
+#. module: biz_report_kit
+#. odoo-python
+#: code:addons/biz_report_kit/kit/contract.py:0
+msgid "Choose a supported report version."
+msgstr "Hãy chọn phiên bản báo cáo được hỗ trợ."
+
+#. module: biz_report_kit
+#. odoo-python
+#: code:addons/biz_report_kit/kit/contract.py:0
+msgid "Choose how many items to show."
+msgstr "Hãy chọn số mục cần hiển thị."
+
+#. module: biz_report_kit
+#. odoo-python
+#: code:addons/biz_report_kit/kit/contract.py:0
+msgid "Choose how to add up the figures."
+msgstr "Hãy chọn cách cộng các số liệu."
+
+#. module: biz_report_kit
+#. odoo-python
+#: code:addons/biz_report_kit/kit/contract.py:0
+msgid "Choose how to group the rows."
+msgstr "Hãy chọn cách nhóm các dòng."
+
+#. module: biz_report_kit
+#. odoo-python
+#: code:addons/biz_report_kit/kit/contract.py:0
+msgid "Choose how to show the change."
+msgstr "Hãy chọn cách hiện mức thay đổi."
+
+#. module: biz_report_kit
+#. odoo-python
+#: code:addons/biz_report_kit/kit/contract.py:0
+msgid "Choose how to show this text."
+msgstr "Hãy chọn cách hiện đoạn chữ này."
+
+#. module: biz_report_kit
+#. odoo-python
+#: code:addons/biz_report_kit/kit/docx.py:0
+#: code:addons/biz_report_kit/kit/html.py:0
+#: code:addons/biz_report_kit/kit/pptx.py:0
+#: code:addons/biz_report_kit/kit/xlsx.py:0
+msgid "Commentary"
+msgstr "Nhận xét"
+
+#. module: biz_report_kit
+#: model:ir.model.fields,field_description:biz_report_kit.field_biz_report_job__company_id
+msgid "Company"
+msgstr "Công ty"
+
+#. module: biz_report_kit
+#. odoo-python
+#: code:addons/biz_report_kit/kit/xlsx.py:0
+msgid "Confidentiality"
+msgstr "Mức bảo mật"
+
+#. module: biz_report_kit
+#: model:ir.model.fields.selection,name:biz_report_kit.selection__biz_report_job__state__failed
+msgid "Could not finish"
+msgstr "Không hoàn tất được"
+
+#. module: biz_report_kit
+#: model:ir.model.fields,field_description:biz_report_kit.field_biz_report_job__create_uid
+msgid "Created by"
+msgstr ""
+
+#. module: biz_report_kit
+#: model:ir.model.fields,field_description:biz_report_kit.field_biz_report_job__create_date
+msgid "Created on"
+msgstr ""
+
+#. module: biz_report_kit
+#. odoo-python
+#: code:addons/biz_report_kit/kit/xlsx.py:0
+msgid "Data"
+msgstr "Dữ liệu"
+
+#. module: biz_report_kit
+#. odoo-python
+#: code:addons/biz_report_kit/kit/office.py:0
+msgid "December"
+msgstr "Tháng Mười Hai"
+
+#. module: biz_report_kit
+#. odoo-python
+#: code:addons/biz_report_kit/kit/pptx.py:0
+msgid "Details"
+msgstr "Chi tiết"
+
+#. module: biz_report_kit
+#: model:ir.model.fields,field_description:biz_report_kit.field_biz_report_job__display_name
+#: model:ir.model.fields,field_description:biz_report_kit.field_biz_report_kit__display_name
+#: model:ir.model.fields,field_description:biz_report_kit.field_report_biz_report_kit_frame__display_name
+msgid "Display Name"
+msgstr ""
+
+#. module: biz_report_kit
+#: model:ir.model.fields.selection,name:biz_report_kit.selection__biz_report_job__fmt__xlsx
+msgid "Excel"
+msgstr "Excel"
+
+#. module: biz_report_kit
+#. odoo-python
+#: code:addons/biz_report_kit/models/report_kit.py:0
+msgid "Excel files are not set up on this server yet."
+msgstr "Máy chủ này chưa được cài đặt để tạo tệp Excel."
+
+#. module: biz_report_kit
+#. odoo-python
+#: code:addons/biz_report_kit/kit/office.py:0
+msgid "February"
+msgstr "Tháng Hai"
+
+#. module: biz_report_kit
+#. odoo-python
+#: code:addons/biz_report_kit/kit/xlsx.py:0
+msgid "Figure"
+msgstr "Số liệu"
+
+#. module: biz_report_kit
+#. odoo-python
+#: code:addons/biz_report_kit/kit/xlsx.py:0
+msgid "Figures"
+msgstr "Số liệu"
+
+#. module: biz_report_kit
+#: model:ir.model.fields,field_description:biz_report_kit.field_biz_report_job__attachment_id
+msgid "File"
+msgstr "Tệp"
+
+#. module: biz_report_kit
+#: model:ir.model.fields,field_description:biz_report_kit.field_biz_report_job__filename
+msgid "File name"
+msgstr "Tên tệp"
+
+#. module: biz_report_kit
+#: model:ir.model.fields,field_description:biz_report_kit.field_biz_report_job__fmt
+msgid "File type"
+msgstr "Loại tệp"
+
+#. module: biz_report_kit
+#: model:ir.model.fields,field_description:biz_report_kit.field_biz_report_job__finished_at
+msgid "Finished At"
+msgstr ""
+
+#. module: biz_report_kit
+#. odoo-python
+#: code:addons/biz_report_kit/kit/xlsx.py:0
+msgid "Generated at"
+msgstr "Thời điểm tạo"
+
+#. module: biz_report_kit
+#. odoo-python
+#: code:addons/biz_report_kit/kit/xlsx.py:0
+msgid "Generated for"
+msgstr "Tạo cho"
+
+#. module: biz_report_kit
+#. odoo-python
+#: code:addons/biz_report_kit/kit/contract.py:0
+msgid "Give each column a different name."
+msgstr "Hãy đặt tên khác nhau cho từng cột."
+
+#. module: biz_report_kit
+#. odoo-python
+#: code:addons/biz_report_kit/kit/contract.py:0
+msgid "Give each source line a label and a value."
+msgstr "Hãy ghi nhãn và giá trị cho từng dòng nguồn."
+
+#. module: biz_report_kit
+#. odoo-python
+#: code:addons/biz_report_kit/kit/contract.py:0
+msgid "Give this report a title."
+msgstr "Hãy đặt tiêu đề cho báo cáo này."
+
+#. module: biz_report_kit
+#. odoo-python
+#: code:addons/biz_report_kit/kit/xlsx.py:0
+msgid "Group"
+msgstr "Nhóm"
+
+#. module: biz_report_kit
+#. odoo-python
+#: code:addons/biz_report_kit/kit/xlsx.py:0
+#: model:ir.model.fields,field_description:biz_report_kit.field_biz_report_job__id
+#: model:ir.model.fields,field_description:biz_report_kit.field_biz_report_kit__id
+#: model:ir.model.fields,field_description:biz_report_kit.field_report_biz_report_kit_frame__id
+msgid "ID"
+msgstr ""
+
+#. module: biz_report_kit
+#. odoo-python
+#: code:addons/biz_report_kit/kit/office.py:0
+msgid "January"
+msgstr "Tháng Một"
+
+#. module: biz_report_kit
+#. odoo-python
+#: code:addons/biz_report_kit/kit/office.py:0
+msgid "July"
+msgstr "Tháng Bảy"
+
+#. module: biz_report_kit
+#. odoo-python
+#: code:addons/biz_report_kit/kit/office.py:0
+msgid "June"
+msgstr "Tháng Sáu"
+
+#. module: biz_report_kit
+#. odoo-python
+#: code:addons/biz_report_kit/kit/contract.py:0
+msgid "Keep each table to five thousand rows or fewer."
+msgstr "Mỗi bảng chỉ nên có tối đa năm nghìn dòng."
+
+#. module: biz_report_kit
+#. odoo-python
+#: code:addons/biz_report_kit/kit/pptx.py:0
+msgid "Key figures"
+msgstr "Số liệu chính"
+
+#. module: biz_report_kit
+#: model:ir.model.fields,field_description:biz_report_kit.field_biz_report_job__write_uid
+msgid "Last Updated by"
+msgstr ""
+
+#. module: biz_report_kit
+#: model:ir.model.fields,field_description:biz_report_kit.field_biz_report_job__write_date
+msgid "Last Updated on"
+msgstr ""
+
+#. module: biz_report_kit
+#. odoo-python
+#: code:addons/biz_report_kit/kit/office.py:0
+msgid "March"
+msgstr "Tháng Ba"
+
+#. module: biz_report_kit
+#. odoo-python
+#: code:addons/biz_report_kit/kit/office.py:0
+msgid "May"
+msgstr "Tháng Năm"
+
+#. module: biz_report_kit
+#: model:ir.model.fields,field_description:biz_report_kit.field_biz_report_job__name
+msgid "Name"
+msgstr "Tên"
+
+#. module: biz_report_kit
+#. odoo-python
+#: code:addons/biz_report_kit/kit/pptx.py:0
+#: code:addons/biz_report_kit/kit/xlsx.py:0
+msgid "Notes"
+msgstr "Ghi chú"
+
+#. module: biz_report_kit
+#. odoo-python
+#: code:addons/biz_report_kit/kit/charts/base.py:0
+#: code:addons/biz_report_kit/kit/docx.py:0
+#: code:addons/biz_report_kit/kit/html.py:0
+#: code:addons/biz_report_kit/kit/office.py:0
+#: code:addons/biz_report_kit/kit/pptx.py:0
+#: code:addons/biz_report_kit/kit/xlsx.py:0
+msgid "Nothing to show for this period."
+msgstr "Không có gì để hiển thị cho kỳ này."
+
+#. module: biz_report_kit
+#. odoo-python
+#: code:addons/biz_report_kit/kit/office.py:0
+msgid "November"
+msgstr "Tháng Mười Một"
+
+#. module: biz_report_kit
+#. odoo-python
+#: code:addons/biz_report_kit/kit/xlsx.py:0
+msgid "Number of rows — %s"
+msgstr "Số dòng — %s"
+
+#. module: biz_report_kit
+#. odoo-python
+#: code:addons/biz_report_kit/kit/office.py:0
+msgid "October"
+msgstr "Tháng Mười"
+
+#. module: biz_report_kit
+#. odoo-python
+#: code:addons/biz_report_kit/models/report_kit.py:0
+msgid "Open the report and choose Download."
+msgstr "Hãy mở báo cáo và chọn Tải xuống."
+
+#. module: biz_report_kit
+#. odoo-python
+#: code:addons/biz_report_kit/kit/charts/base.py:0
+#: code:addons/biz_report_kit/kit/charts/pie.py:0
+#: code:addons/biz_report_kit/kit/xlsx.py:0
+msgid "Other"
+msgstr "Khác"
+
+#. module: biz_report_kit
+#: model:ir.model.fields.selection,name:biz_report_kit.selection__biz_report_job__fmt__pdf
+msgid "PDF"
+msgstr "PDF"
+
+#. module: biz_report_kit
+#. odoo-python
+#: code:addons/biz_report_kit/kit/docx.py:0
+msgid "Page"
+msgstr "Trang"
+
+#. module: biz_report_kit
+#: model_terms:ir.ui.view,arch_db:biz_report_kit.frame
+msgid "Page <span class=\"page\"/> of <span class=\"topage\"/>"
+msgstr "Trang <span class=\"page\"/> trên <span class=\"topage\"/>"
+
+#. module: biz_report_kit
+#: model:ir.model.fields.selection,name:biz_report_kit.selection__biz_report_job__fmt__pptx
+msgid "PowerPoint"
+msgstr "PowerPoint"
+
+#. module: biz_report_kit
+#. odoo-python
+#: code:addons/biz_report_kit/kit/pptx.py:0
+#: code:addons/biz_report_kit/models/report_kit.py:0
+msgid "PowerPoint files are not set up on this server yet."
+msgstr "Máy chủ này chưa được cài đặt để tạo tệp PowerPoint."
+
+#. module: biz_report_kit
+#: model:ir.actions.server,name:biz_report_kit.cron_report_next_ir_actions_server
+msgid "Prepare the next report"
+msgstr "Chuẩn bị báo cáo tiếp theo"
+
+#. module: biz_report_kit
+#: model:ir.model.fields.selection,name:biz_report_kit.selection__biz_report_job__state__running
+msgid "Preparing"
+msgstr "Đang chuẩn bị"
+
+#. module: biz_report_kit
+#. odoo-python
+#: code:addons/biz_report_kit/models/report_job.py:0
+msgid "Preparing your report."
+msgstr "Đang chuẩn bị báo cáo của bạn."
+
+#. module: biz_report_kit
+#: model:ir.actions.report,name:biz_report_kit.action_portrait
+msgid "Print report"
+msgstr "In báo cáo"
+
+#. module: biz_report_kit
+#: model:ir.actions.report,name:biz_report_kit.action_landscape
+msgid "Print summary"
+msgstr "In bản tóm tắt"
+
+#. module: biz_report_kit
+#: model:ir.model,name:biz_report_kit.model_report_biz_report_kit_frame
+msgid "Printable report"
+msgstr "Báo cáo để in"
+
+#. module: biz_report_kit
+#: model:ir.model.fields,field_description:biz_report_kit.field_biz_report_job__progress
+msgid "Progress"
+msgstr "Tiến độ"
+
+#. module: biz_report_kit
+#: model:ir.model.fields.selection,name:biz_report_kit.selection__biz_report_job__state__done
+msgid "Ready"
+msgstr "Sẵn sàng"
+
+#. module: biz_report_kit
+#. odoo-python
+#: code:addons/biz_report_kit/models/report_job.py:0
+msgid "Ready to download."
+msgstr "Sẵn sàng để tải xuống."
+
+#. module: biz_report_kit
+#: model:ir.actions.server,name:biz_report_kit.cron_report_clean_ir_actions_server
+msgid "Remove old report downloads"
+msgstr "Xóa các bản tải báo cáo cũ"
+
+#. module: biz_report_kit
+#. odoo-python
+#: code:addons/biz_report_kit/kit/contract.py:0
+msgid "Remove the extra setting from this part of the report."
+msgstr "Hãy bỏ cài đặt thừa ở phần này của báo cáo."
+
+#. module: biz_report_kit
+#: model:ir.model.fields,field_description:biz_report_kit.field_biz_report_job__doc_json
+msgid "Report details"
+msgstr "Chi tiết báo cáo"
+
+#. module: biz_report_kit
+#: model:ir.model,name:biz_report_kit.model_biz_report_job
+msgid "Report download"
+msgstr "Tải báo cáo"
+
+#. module: biz_report_kit
+#: model:ir.model,name:biz_report_kit.model_biz_report_kit
+msgid "Report maker"
+msgstr "Trình tạo báo cáo"
+
+#. module: biz_report_kit
+#. odoo-python
+#: code:addons/biz_report_kit/kit/office.py:0
+msgid "September"
+msgstr "Tháng Chín"
+
+#. module: biz_report_kit
+#. odoo-python
+#: code:addons/biz_report_kit/kit/contract.py:0
+msgid "Shorten the source label or value."
+msgstr "Hãy rút ngắn nhãn hoặc giá trị nguồn."
+
+#. module: biz_report_kit
+#. odoo-python
+#: code:addons/biz_report_kit/kit/contract.py:0
+msgid "Some report details are missing or incorrect. Check the report."
+msgstr "Báo cáo còn thiếu hoặc sai thông tin. Hãy kiểm tra báo cáo."
+
+#. module: biz_report_kit
+#. odoo-python
+#: code:addons/biz_report_kit/kit/xlsx.py:0
+msgid "Source"
+msgstr "Nguồn"
+
+#. module: biz_report_kit
+#: model:ir.model.fields,field_description:biz_report_kit.field_biz_report_job__started_at
+msgid "Started At"
+msgstr ""
+
+#. module: biz_report_kit
+#: model:ir.model.fields,field_description:biz_report_kit.field_biz_report_job__state
+msgid "State"
+msgstr "Trạng thái"
+
+#. module: biz_report_kit
+#: model:ir.model.fields,field_description:biz_report_kit.field_biz_report_job__step
+msgid "Step"
+msgstr "Bước"
+
+#. module: biz_report_kit
+#. odoo-python
+#: code:addons/biz_report_kit/kit/xlsx.py:0
+msgid "Summary"
+msgstr "Tóm tắt"
+
+#. module: biz_report_kit
+#. odoo-python
+#: code:addons/biz_report_kit/models/report_job.py:0
+msgid "The file could not be made. Try again."
+msgstr "Không tạo được tệp. Hãy thử lại."
+
+#. module: biz_report_kit
+#. odoo-python
+#: code:addons/biz_report_kit/kit/docx.py:0
+#: code:addons/biz_report_kit/kit/pptx.py:0
+msgid "The full table is in the Excel file."
+msgstr "Bảng đầy đủ nằm trong tệp Excel."
+
+#. module: biz_report_kit
+#. odoo-python
+#: code:addons/biz_report_kit/models/report_job.py:0
+msgid "This file took too long. Please ask for it again."
+msgstr "Tệp này mất quá nhiều thời gian. Vui lòng yêu cầu lại."
+
+#. module: biz_report_kit
+#. odoo-python
+#: code:addons/biz_report_kit/models/report_job.py:0
+msgid "This file type is not set up yet."
+msgstr "Loại tệp này chưa được cài đặt."
+
+#. module: biz_report_kit
+#. odoo-python
+#: code:addons/biz_report_kit/kit/contract.py:0
+msgid "This report has a number that is too large to show."
+msgstr "Báo cáo này có con số quá lớn, không hiển thị được."
+
+#. module: biz_report_kit
+#. odoo-python
+#: code:addons/biz_report_kit/kit/contract.py:0
+msgid ""
+"This report has a number typed into its wording. Numbers must come from the "
+"figures."
+msgstr "Lời văn của báo cáo này có con số được gõ tay. Con số phải lấy từ số liệu."
+
+#. module: biz_report_kit
+#. odoo-python
+#: code:addons/biz_report_kit/kit/contract.py:0
+msgid "This report has a part we cannot show."
+msgstr "Báo cáo này có phần không hiển thị được."
+
+#. module: biz_report_kit
+#. odoo-python
+#: code:addons/biz_report_kit/kit/contract.py:0
+msgid "This report has too many parts. Choose fewer parts."
+msgstr "Báo cáo này có quá nhiều phần. Hãy chọn ít phần hơn."
+
+#. module: biz_report_kit
+#. odoo-python
+#: code:addons/biz_report_kit/kit/contract.py:0
+msgid "This report has too many tables. Choose fewer tables."
+msgstr "Báo cáo này có quá nhiều bảng. Hãy chọn ít bảng hơn."
+
+#. module: biz_report_kit
+#. odoo-python
+#: code:addons/biz_report_kit/models/report_job.py:0
+msgid "This report is not available to you."
+msgstr "Bạn không được xem báo cáo này."
+
+#. module: biz_report_kit
+#. odoo-python
+#: code:addons/biz_report_kit/kit/contract.py:0
+msgid "This report points to a column that is not in it."
+msgstr "Báo cáo này nhắc đến cột không có trong báo cáo."
+
+#. module: biz_report_kit
+#. odoo-python
+#: code:addons/biz_report_kit/kit/contract.py:0
+msgid "This report points to a figure that is not in it."
+msgstr "Báo cáo này nhắc đến số liệu không có trong báo cáo."
+
+#. module: biz_report_kit
+#. odoo-python
+#: code:addons/biz_report_kit/kit/contract.py:0
+msgid "This report points to a table that is not in it."
+msgstr "Báo cáo này nhắc đến bảng không có trong báo cáo."
+
+#. module: biz_report_kit
+#. odoo-python
+#: code:addons/biz_report_kit/kit/contract.py:0
+msgid "This summary has too many columns. Choose fewer groups."
+msgstr "Bản tóm tắt này có quá nhiều cột. Hãy chọn ít nhóm hơn."
+
+#. module: biz_report_kit
+#. odoo-python
+#: code:addons/biz_report_kit/kit/xlsx.py:0
+msgid ""
+"This table recalculates when you change the data. For a drag-and-drop pivot,"
+" select the data table and choose Insert > PivotTable."
+msgstr "Bảng này tự tính lại khi bạn thay đổi dữ liệu. Muốn kéo thả để tổng hợp, hãy chọn bảng dữ liệu rồi chọn Insert > PivotTable."
+
+#. module: biz_report_kit
+#. odoo-python
+#: code:addons/biz_report_kit/kit/html.py:0
+#: code:addons/biz_report_kit/kit/office.py:0
+#: code:addons/biz_report_kit/kit/pivot.py:0
+#: code:addons/biz_report_kit/kit/xlsx.py:0
+msgid "Total"
+msgstr "Tổng cộng"
+
+#. module: biz_report_kit
+#. odoo-python
+#: code:addons/biz_report_kit/kit/office.py:0
+msgid "UTC"
+msgstr "UTC"
+
+#. module: biz_report_kit
+#. odoo-python
+#: code:addons/biz_report_kit/kit/contract.py:0
+msgid ""
+"Use up to ten exceptions. Each needs a letter and at least four characters."
+msgstr "Dùng tối đa mười ngoại lệ. Mỗi ngoại lệ cần có chữ cái và ít nhất bốn ký tự."
+
+#. module: biz_report_kit
+#. odoo-python
+#: code:addons/biz_report_kit/kit/contract.py:0
+msgid "Use up to twelve lines for the source."
+msgstr "Dùng tối đa mười hai dòng cho phần nguồn."
+
+#. module: biz_report_kit
+#. odoo-python
+#: code:addons/biz_report_kit/kit/xlsx.py:0
+msgid "Value"
+msgstr "Giá trị"
+
+#. module: biz_report_kit
+#: model:ir.model.fields.selection,name:biz_report_kit.selection__biz_report_job__state__queued
+msgid "Waiting"
+msgstr "Đang chờ"
+
+#. module: biz_report_kit
+#. odoo-python
+#: code:addons/biz_report_kit/models/report_job.py:0
+msgid "Waiting to start."
+msgstr "Đang chờ bắt đầu."
+
+#. module: biz_report_kit
+#: model:ir.model.fields.selection,name:biz_report_kit.selection__biz_report_job__fmt__html
+msgid "Web page"
+msgstr "Trang web"
+
+#. module: biz_report_kit
+#: model:ir.model.fields.selection,name:biz_report_kit.selection__biz_report_job__fmt__docx
+msgid "Word"
+msgstr "Word"
+
+#. module: biz_report_kit
+#. odoo-python
+#: code:addons/biz_report_kit/kit/docx.py:0
+#: code:addons/biz_report_kit/models/report_kit.py:0
+msgid "Word files are not set up on this server yet."
+msgstr "Máy chủ này chưa được cài đặt để tạo tệp Word."
