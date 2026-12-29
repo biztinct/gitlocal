@@ -175,3 +175,39 @@ class ReviewRound(unittest.TestCase):
     def test_json_with_braces_in_text(self):
         self.assertEqual(extract_json('x {"a": "}{"} y'), {'a': '}{'})
         self.assertIsNone(extract_json('{' * 500))
+
+
+class ReviewRoundTwo(unittest.TestCase):
+    def plan(self, question, current=None):
+        plan = rules_plan(question, CAT, current)
+        if plan is not None:
+            validate_plan(plan, CAT, TODAY)
+        return plan
+
+    def test_wording_second_round(self):
+        ids = {'a', 'b'}
+        for bad in ('Gross pay quintupled', 'Gaji bulan keempat naik', 'Lương tăng trong năm tháng',
+                    'Made by Ｏｄｏｏ.', 'Payroll rose because Sales hired staff', 'It fell to −{{fig:a}}',
+                    'down -{{fig:a}}', 'Có sáu phòng ban', 'Gaji naik karena lembur', 'about ２ teams'):
+            self.assertFalse(clean(bad, ids), bad)
+        for good in ('Lương không đổi so với tháng trước.', 'Chi phí công ty tăng lên {{fig:a}}.',
+                     'Sau đó tổng lương là {{fig:a}}, từ mức {{fig:b}}.', 'Tỷ lệ nghỉ việc là {{fig:a}}.',
+                     'Trong năm nay tổng lương là {{fig:a}}.', 'Biaya gaji naik menjadi {{fig:a}}.',
+                     'Net pay was {{fig:a}} - the change was {{fig:b}}.'):
+            self.assertTrue(clean(good, ids), good)
+
+    def test_deductions_keep_their_types_month_by_month(self):
+        again = self.plan('show it month by month', self.plan('deductions by type'))
+        charts = [i for i in again['items'] if i['type'] == 'chart']
+        self.assertTrue(all(i['group_by'][0] == 'deduction_type' for i in charts))
+        self.assertEqual(len({repr(sorted(i.items())) for i in charts}), len(charts))
+
+    def test_pivot_follows_a_split(self):
+        again = self.plan('split it by country', self.plan('gross pay by department and month pivot'))
+        pivots = [i for i in again['items'] if i['type'] == 'pivot']
+        self.assertTrue(pivots and all(i['rows'] == ['country'] for i in pivots))
+
+    def test_file_words_are_report_requests(self):
+        for q in ('Export gross pay as XLSX', 'headcount as docx', 'net pay pptx'):
+            self.assertTrue(is_report_request(q), q)
+        self.assertFalse(is_report_request('in other words, who approves leave?'))

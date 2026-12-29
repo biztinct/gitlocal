@@ -124,7 +124,8 @@ def is_report_request(question):
     text = fold(question)
     return any(_has(text, w) for w in (
         'report', 'one page', 'one-page', 'summary page', 'slides', 'deck', 'presentation', 'powerpoint',
-        'excel', 'spreadsheet', 'word document', 'pdf', 'pivot', 'dashboard', 'bao cao', 'laporan'))
+        'excel', 'spreadsheet', 'word document', 'word file', 'pdf', 'xlsx', 'docx', 'pptx',
+        'pivot', 'dashboard', 'bao cao', 'laporan'))
 
 
 def rules_plan(question, catalogue, current=None):
@@ -173,7 +174,10 @@ def rules_plan(question, catalogue, current=None):
                     item['compare'], changed = compare, True
         for item in charts:
             own = catalogue.get(item.get('measure'), {}).get('dimensions', [])
-            fit = [d for d in dims if d in own][:2]
+            fit = [d for d in dims if d in own]
+            if fit and item.get('measure') == 'deduction_by_type' and 'deduction_type' not in fit:
+                fit.insert(0, 'deduction_type')           # this measure IS its breakdown
+            fit = fit[:2]
             if fit and item['type'] == 'chart':
                 item['group_by'], changed = fit, True
                 item.pop('chart', None)
@@ -181,8 +185,23 @@ def rules_plan(question, catalogue, current=None):
                 item['group_by'], changed = fit, True     # the table follows its chart
             elif len(fit) == 2 and item['type'] == 'pivot':
                 item['rows'], item['cols'], changed = [fit[0]], [fit[1]], True
+            elif fit and item['type'] == 'pivot' and fit[0] not in (item.get('cols') or []):
+                item['rows'], changed = [fit[0]], True
             if chart and item['type'] == 'chart':
                 item['chart'], changed = chart, True
+        seen, kept, moved = [], [], {}
+        for index, item in enumerate(plan['items']):     # two charts made the same: keep one
+            mark = repr(sorted(item.items())) if item.get('type') == 'chart' else None
+            if mark is not None and mark in seen:
+                continue
+            if mark is not None:
+                seen.append(mark)
+            moved[index] = len(kept)
+            kept.append(item)
+        for item in kept:
+            if item.get('type') == 'findings':
+                item['about'] = sorted({moved[i] for i in item.get('about', []) if i in moved})
+        plan['items'] = [i for i in kept if i.get('type') != 'findings' or i['about']]
         return plan if changed else None
 
     if not measures:

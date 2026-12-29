@@ -7,9 +7,9 @@ ONE company. NOBODY has direct access to the rows (no read, write, create or del
 role): a row holds computed pay figures, and what a person may see can change after the row was
 written. The browser talks to five calls, and every one of them checks the person's access NOW:
 
-    A row carries an ACCESS MARK: a fingerprint of the companies the figures cover, the person's
-    roles and the employees inside their reach, taken when the figures were computed. A call
-    shows or exports stored figures only while today's mark is the same (`_allowed`). Otherwise
+    A row carries an ACCESS MARK: the companies the figures cover, the person's roles and the
+    employees inside their reach, taken when the figures were computed. A call shows or exports
+    stored figures only while none of that has been taken away since (`_allowed`). Otherwise
     the figures stay hidden until "Update figures" computes them again with today's access, and
     the files already made from them are removed. Files are guarded the same way at download
     (`report_job_guard.py`).
@@ -28,7 +28,6 @@ table of the stored document, and its source is read from there.
 `pb.payai.report.log` — who asked what, when, which companies it covered and which files were
 made. Written by the server; read by PayAI administrators only.
 """
-import hashlib
 import json
 import logging
 
@@ -70,7 +69,10 @@ class PayaiReport(models.Model):
     notes_json = fields.Text()
     made_by = fields.Selection([('ai', 'AI plan'), ('rules', 'Plan without AI')])
     words = fields.Selection([('written', 'Written'), ('skipped', 'Skipped'), ('refused', 'Refused')])
-    access_mark = fields.Char(help='Fingerprint of what the person could see when the figures were computed.')
+    access_mark = fields.Text(help='What the person could see when the figures were computed: '
+                                   'companies, roles and the employees inside their reach.')
+    files_made = fields.Integer(help='Counts file requests. Writing it makes a file request and an update '
+                                     'of the figures that run at the same moment collide, so one is retried.')
 
     # ------------------------------------------------------------- helpers
     @api.model
@@ -98,26 +100,42 @@ class PayaiReport(models.Model):
 
     @api.model
     def _access_mark(self, company_ids):
-        """Fingerprint of the person's access over these companies, or None when it cannot be told."""
+        """What the person can see over these companies now: `{'c': companies, 'g': roles,
+        'p': employees in reach}`, or None when the companies are not theirs. A fault raises."""
         user = self.env.user
         if self.env.su or not company_ids or set(company_ids) - set(user.company_ids.ids):
             return None
+        kernel = self.env['pb.payai.report.access'].with_context(
+            allowed_company_ids=list(company_ids), active_test=False)
+        people = kernel.rk_search('hr.employee', [], order='id').ids      # a fault here is "cannot tell"
+        return {'c': sorted(company_ids), 'g': sorted(user.all_group_ids.ids), 'p': people}
+
+    @api.model
+    def _covers(self, now, then):
+        """Nothing the person could see then has been taken away. Gaining access (a new joiner,
+        one more role) does not make old figures wrong to show; losing any of it does."""
+        if not now or not isinstance(then, dict) or now['c'] != then.get('c'):
+            return False
+        return (set(then.get('g') or ()) <= set(now['g'])) and (set(then.get('p') or ()) <= set(now['p']))
+
+    @api.model
+    def _access_state(self, report):
+        """'yes' | 'no' (access has changed: certain) | 'unknown' (the check itself failed)."""
+        user = self.env.user
+        if self.env.su or report.user_id != user or not user.has_group(PAYAI_USER):
+            return 'no'
         try:
-            kernel = self.env['pb.payai.report.access'].with_context(allowed_company_ids=list(company_ids))
-            people = kernel.rk_search('hr.employee', [], order='id').ids
-        except Exception:                                   # noqa: BLE001 — cannot tell = not allowed
-            return None
-        raw = json.dumps([sorted(company_ids), sorted(user.all_group_ids.ids), people])
-        return hashlib.sha256(raw.encode()).hexdigest()
+            with self.env.cr.savepoint():
+                mark = self._access_mark(self._then(report))
+        except Exception:                                   # noqa: BLE001
+            _logger.warning("PayAI reports: the access check could not run", exc_info=True)
+            return 'unknown'
+        return 'yes' if self._covers(mark, _json(report.access_mark, {})) else 'no'
 
     @api.model
     def _allowed(self, report):
-        """May the person see the stored figures of this row NOW?"""
-        user = self.env.user
-        if self.env.su or report.user_id != user or not user.has_group(PAYAI_USER):
-            return False
-        mark = self._access_mark(self._then(report))
-        return bool(mark) and mark == report.access_mark
+        """May the person see the stored figures of this row NOW? Anything but a clear yes is no."""
+        return self._access_state(report) == 'yes'
 
     @api.model
     def _same_companies(self, report):
@@ -140,8 +158,10 @@ class PayaiReport(models.Model):
 
     @api.model
     def _payload(self, report, extra=None):
-        if not self._allowed(report):
-            self._drop_files(report)
+        state = self._access_state(report)
+        if state != 'yes':
+            if state == 'no':                               # files go only when the change is certain
+                self._drop_files(report)
             return self._hidden(report, self.env._(
                 "What you can see has changed since these figures were made. "
                 "Press Update figures to make them again."), extra)
@@ -169,7 +189,8 @@ class PayaiReport(models.Model):
         """Up to four next steps, as ready-to-send sentences (no figures in them)."""
         _ = self.env._
         out = []
-        dims = {d for item in plan.get('items', []) for d in (item.get('group_by') or [])}
+        items = [i for i in (plan.get('items') or []) if isinstance(i, dict)] if isinstance(plan, dict) else []
+        dims = {d for item in items for d in (item.get('group_by') or []) if isinstance(d, str)}
         if 'month' not in dims:
             out.append(_("Show it month by month"))
         if 'department' not in dims:
@@ -204,7 +225,7 @@ class PayaiReport(models.Model):
             'doc_json': json.dumps(doc, default=str),
             'notes_json': json.dumps(built.get('notes') or []),
             'company_ids_json': json.dumps(sorted(self.env.companies.ids)),
-            'access_mark': self._access_mark(sorted(self.env.companies.ids)),
+            'access_mark': json.dumps(self._access_mark(sorted(self.env.companies.ids))),
             'made_by': how if how in ('ai', 'rules') else False, 'words': state,
         }
         if report:
@@ -310,6 +331,7 @@ class PayaiReport(models.Model):
         job = self.env['biz.report.job'].enqueue(doc, fmt, report.name)
         job_id = job.id if hasattr(job, 'id') else int(job)
         self.env['biz.report.job'].sudo().browse(job_id).write({'payai_report_id': report.id})
+        report.sudo().write({'files_made': report.files_made + 1})
         self._log('file', report, fmt=fmt)
         return {'job_id': job_id, 'fmt': fmt}
 

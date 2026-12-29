@@ -104,19 +104,26 @@ class PayaiReportPlanner(models.AbstractModel):
 
         The list of names is read with full rights on purpose: a name the person may not see is
         still a name that must not leave. Nothing from the list is returned or shown."""
-        folded = fold(question)
-        if not folded:
+        words = [(m.start(), m.end(), fold(m.group())) for m in re.finditer(r'\w+', question)]
+        if not words:
             return question
         companies = self.env.user.company_ids
         names = set(companies.sudo().mapped('name'))
-        staff = self.env['hr.employee'].sudo().with_context(active_test=False).search_read(
-            [('company_id', 'in', companies.ids)], ['name'])
-        names.update(row['name'] for row in staff)
-        hits = sorted((n.strip() for n in names if n and len(n.strip()) >= 4 and fold(n) in folded),
-                      key=len, reverse=True)
-        for name in hits[:20]:
-            question = re.sub(r'(?<!\w)%s(?!\w)' % re.escape(name), '[name]', question, flags=re.IGNORECASE)
-        return question
+        self.env.cr.execute("SELECT DISTINCT name FROM hr_employee WHERE company_id = ANY(%s)", (companies.ids,))
+        names.update(row[0] for row in self.env.cr.fetchall())
+        said = {w[2] for w in words}
+        spans = []
+        for name in names:
+            parts = [fold(p) for p in re.findall(r'\w+', name or '')]
+            # one short word alone ("An", "Mai") is too often an ordinary word
+            if not parts or (len(parts) == 1 and len(parts[0]) < 4) or not said.issuperset(parts):
+                continue
+            for at in range(len(words) - len(parts) + 1):
+                if [w[2] for w in words[at:at + len(parts)]] == parts:
+                    spans.append((words[at][0], words[at + len(parts) - 1][1]))
+        for start, end in sorted(set(spans), reverse=True):
+            question = question[:start] + '[name]' + question[end:]
+        return re.sub(r'(?:\[name\]\W*)+\[name\]', '[name]', question)
 
     @api.private
     @api.model
@@ -127,8 +134,14 @@ class PayaiReportPlanner(models.AbstractModel):
         person when no plan could be made."""
         question = (question or '').strip()[:MAX_QUESTION * 2]
         fallback = rules_plan(question, catalogue, current)
-        question = generic_scrub(self._without_names(question))[:MAX_QUESTION]
         provider = self._provider()
+        if provider is not None:
+            try:
+                question = generic_scrub(self._without_names(question))[:MAX_QUESTION]
+            except Exception:                               # noqa: BLE001 — cannot clean it: it does not leave
+                _logger.warning("PayAI reports: the question could not be cleaned; planned without AI",
+                                exc_info=True)
+                provider = None
         problems = []
         if provider is not None:
             for _attempt in range(2):

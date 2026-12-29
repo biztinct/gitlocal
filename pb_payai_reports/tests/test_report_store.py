@@ -246,10 +246,25 @@ class TestReportStore(TestReportEngine):
         self.assertFalse(Report.rpc_file(page['report_id'], 'pdf')['ok'])
         self.assertFalse(Report.rpc_refresh(page['report_id'])['ok'])
 
+    def test_s19b_gaining_access_keeps_the_figures_and_a_glitch_keeps_the_files(self):
+        page = self.ask(self.manager)
+        Report = self.Report.with_user(self.manager).with_context(
+            allowed_company_ids=self.manager.company_ids.ids)
+        out = Report.rpc_file(page['report_id'], 'pdf')
+        self.env['hr.employee'].create({'name': 'New Joiner Example', 'company_id': self.a.id})
+        self.assertFalse(Report.rpc_open(page['report_id'])['hidden'])
+        kernel = 'odoo.addons.pb_payai_reports.models.report_access.PayaiReportAccess.rk_search'
+        with patch(kernel, side_effect=RuntimeError('database hiccup')):
+            self.assertTrue(Report.rpc_open(page['report_id'])['hidden'])      # cannot tell: hide …
+        self.assertTrue(self.env['biz.report.job'].browse(out['job_id']).exists())   # … but keep the file
+        self.assertFalse(Report.rpc_open(page['report_id'])['hidden'])
+
     def test_s20_a_damaged_row_gives_a_plain_message(self):
         page = self.ask(self.manager)
         Report = self.Report.with_user(self.manager).with_context(
             allowed_company_ids=self.manager.company_ids.ids)
+        self.Report.browse(page['report_id']).write({'plan_json': '{"items": [null, 7, {"group_by": [null]}]}'})
+        self.assertFalse(Report.rpc_open(page['report_id'])['hidden'])
         self.Report.browse(page['report_id']).write({'doc_json': '{broken', 'plan_json': ''})
         self.assertTrue(Report.rpc_open(page['report_id'])['hidden'])
         self.assertFalse(Report.rpc_refresh(page['report_id'])['ok'])
@@ -265,6 +280,10 @@ class TestReportStore(TestReportEngine):
         self.assertTrue(page['ok'], page)
         sent = '\n'.join(ai.prompts)
         self.assertNotIn('varketh', sent.lower())
+        self.env['hr.employee'].create({'name': 'Zorvén Ábelqi', 'company_id': self.a.id})
+        ai3 = FakeAI(plans=['{}', '{}'], words=['{}', '{}'])
+        self.ask(self.manager, 'Report on gross pay last month for zorven abelqi', ai=ai3)
+        self.assertNotIn('abelqi', '\n'.join(ai3.prompts).lower())
         self.assertNotIn(self.a.name, sent)
         self.assertIn('[name]', sent)
         words = [p for p in ai.prompts if not p.startswith('You plan')]
