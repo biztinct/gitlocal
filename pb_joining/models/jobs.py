@@ -102,7 +102,7 @@ class JoiningDaily(models.Model):
         if self.reminded_at and self.reminded_at.date() == now.date():
             return
         localized = self.with_context(lang=self.lang or self.company_id.partner_id.lang or 'en_US')
-        if not localized._reminder()['sent']:
+        if not localized._reminder(scheduled=True)['sent']:
             contact = self._contact()
             self.activity_schedule(
                 'mail.mail_activity_data_todo',

@@ -634,3 +634,13 @@ time.read-your-timesheet	How do I check my hours?
 time.ask-for-overtime	How do I ask overtime for myself?
 -	Add overtime for Monday
 -	Khớp số điện thoại
+office.change-a-manager	someone has a new manager
+office.decide-a-probation	someone passed probation, what do I do
+office.update-people-from-a-file	I have a spreadsheet of new phone numbers
+office.ask-a-new-starter-for-details	a new hire needs to send us their details
+office.add-an-employee	add a new employee
+office.prepare-for-a-joiner	prepare first day instructions for a new hire
+-	my manager has a new manager
+-	I passed my probation
+-	I passed probation, what do I do
+-	I have a spreadsheet of payroll totals

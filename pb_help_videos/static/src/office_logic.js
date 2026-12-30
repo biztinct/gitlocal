@@ -88,6 +88,16 @@ export class Playback {
         track.label = label;
         track.srclang = lang;
         track.default = true;
+        // Percentage lines can clip wrapped cues in Chrome. Count lines
+        // from the edge, keeping the top placement for low controls.
+        track.onload = () => {
+            if (this.track !== track) return;
+            for (const cue of track.track.cues || []) {
+                const top = !cue.snapToLines && cue.line === 10;
+                cue.snapToLines = true;
+                cue.line = top ? 1 : -3;
+            }
+        };
         track.onerror = () => {
             if (this.track === track) onError();
         };

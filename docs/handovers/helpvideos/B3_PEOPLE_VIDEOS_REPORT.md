@@ -1,25 +1,78 @@
 # People videos · batch 3
 
-**Eight of ten guides passed run 1.** Rerun the spreadsheet and first-day guides in both screen languages. Keep the eight passing recordings. The catalogue has 60 entries, with the original 50 unchanged.
+## Fix round 1 after recording
 
-## Run 1 fixes
+**Refresh both People practice copies before recording again.** The original ten guides were recorded. The fixes below need new pictures. Keep the existing batch 2 fixes and the check that accepts either empty value for the original work phone.
 
-- **Updates, step 2.** The bottom bar covered **Choose a file** even though the button was inside the 1280 × 720 picture. The script waits for the sheet to settle, measures the sticky header and bottom bar, and scrolls the Updates panel when a field needs more room. It uses Enter on the upload button to avoid hovering over help. The same scroll check covers matching, review, the update name and the outcome heading.
-- **Joining, step 11.** The save succeeded. The banner reached the right edge, leaving no room for the outline. The script now waits for **Saved** or **Đã lưu** and outlines only those words with the pointer parked. It still checks the saved invitation and all five details.
+### What changed
 
-The offline checks passed, including simulated scrolling and the saved message in both languages. The recorder still checks both outlines at 35% and 85% of each caption. The fixes have not been recorded yet. No product, practice data, caption or voice changes were needed.
+- **Help videos 19.0.1.6.2** positions captions by line, like the employee player. Normal captions sit above the controls. Captions deliberately moved to the top stay there. The font follows the picture width and height. Existing caption files work without conversion. PayAI now recognises the four questions in [the brief](B3_FIX1.md). The matching tests include adding an employee, first-day instructions and personal questions.
+- **Joining 19.0.1.1.7** shows **Copy a reminder** when email is unavailable. A manual copy leaves the sent count and reminder schedule alone. The daily job still limits follow-up tasks for HR. The new sent count starts at zero because the previous total mixed copies, tasks and emails. The board explains what to do without email and refreshes the filtered count with the cards after an invitation.
+- **Shared menu 19.0.1.13.5** gives short desktop menus less space between buttons while keeping the labels and at least 44 px per button. The Vietnamese labels **Gia nhập** and **Xoay ca** were already translated. The pinned buttons cut them off. **Employee vault 19.0.1.6.11** changes the Vietnamese document link to **Xem**.
+- The first-day guide moves the captions above **More actions** and **First-day details**, reopens the form and checks all five values. The CV guide moves the upload caption above the drop area. The manager guide explains **Undo** while the notice is visible, without clicking it. The contract guide says the checklist uses the end date, uses **Danh sách việc cần làm khi nghỉ việc**, and ends on the recorded choice on Lan’s card. It makes no pay promise. The decision creates or reuses a leaving checklist. Contractual paid days use the contract dates, but the practice scheme uses a manual basic amount. See `contract_review.py` in Contract lifecycle, `application_payroll_source.py` in Payroll formula and `office_scheme` in the seed.
 
-From the worktree root, with the same practice service running, use the existing language copies. Each recording restores its own copy automatically. No re-seed is needed for these fixes.
+### Which pictures to replace
+
+The player and PayAI changes alone need no new recordings. Menu text, buttons and notices are part of the recorded picture. Record all three voice and caption tracks for each picture below. Indonesian uses the English picture by default.
+
+1. **English and Vietnamese** for the four changed scripts and the invitation guide, which shows the changed Joining screen.
+2. **Vietnamese only** for the other five People guides and nine Time guides with the cut-off menu label. The Patterns guide already shows **Xoay ca** in full.
+3. **Earlier library**. Four earlier Vietnamese pictures also show the cut-off **Xoay ca**. Their originals are outside this worktree. The separate commands below use the same earlier practice copies when current. The English pictures can stay.
+
+### Commands for this round
+
+Stop the practice service first. Use today's verified office copies, the private local login and matching file store as described below. In terminal one, from the worktree root, rebuild both People copies. The menu change by itself needs no data change for Time or the earlier guides. Use current copies for the same Vietnam date.
+
+```sh
+sh tools/help-video/seed/b3.sh en &&
+sh tools/help-video/seed/b3.sh vi &&
+sh tools/help-video/seed/b3.sh serve
+```
+
+In terminal two, from the same root, wait for the practice app to be ready. Keep reset on. Stop on a failure and resume with the failed case after checking its report.
 
 ```sh
 cd tools/help-video
 export NODE_PATH="$PWD/../../../helpvideos/tools/help-video/node_modules"
 export HV_BASE=http://127.0.0.1:8169
-node run.js office.update-people-from-a-file --lang all
-node run.js office.prepare-for-a-joiner --lang all
+(
+  set -e
+  for guide in prepare-for-a-joiner keep-a-document-on-file renew-or-end-a-contract \
+    change-a-manager ask-a-new-starter-for-details; do
+    node run.js "office.$guide" --lang all
+  done
+  for guide in find-someone decide-a-probation promote-or-move-someone \
+    see-who-reports-to-whom update-people-from-a-file; do
+    node run.js "office.$guide" --lang vi
+  done
+  for guide in see-who-is-late-today upload-a-punch-file check-hours-and-download \
+    approve-several-requests copy-last-weeks-shifts ask-overtime-for-someone \
+    reopen-a-locked-week time-clock-stopped match-a-clock-number; do
+    node run.js "office.$guide" --lang vi
+  done
+)
 ```
 
-Check the four new recordings before export. See [remaining checks](B3_NEEDS.md).
+The earlier four use the office and N4 practice copies. Keep their original English tracks alongside the replacements when assembling that library.
+
+```sh
+for guide in approve-leave approve-overtime fix-a-clock-time plan-shifts; do
+  node run.js "office.$guide" --lang vi || break
+done
+```
+
+Review all replacements before exporting. Use the [Time export](B2_TIME_VIDEOS_REPORT.md) and the People export below for their respective batches. Earlier recordings use their original library export.
+
+### Checks for this round
+
+The offline tests cover cue placement, the matching questions, the invitation count and message wording, both menu layouts, the document link and the four revised scripts. Width estimates use all 2,561 caption lines in 240 local tracks, measured in regular and bold Arial from 320 to 2560 px. These are estimates. Check real playback at 320, 390, 768, 1280, 1440 and 2560 px, with controls shown and hidden. Check the right edge, the two-line limit and the highlighted controls. Verify the invitation count and reminder history on a practice copy. No app, recorder or database was started for this round.
+
+## Run 1 fixes (earlier recording pass)
+
+- **Updates, step 2.** The bottom bar covered **Choose a file** even though the button was inside the 1280 × 720 picture. The script waits for the sheet to settle, measures the sticky header and bottom bar, and scrolls the Updates panel when a field needs more room. It uses Enter on the upload button to avoid hovering over help. The same scroll check covers matching, review, the update name and the outcome heading.
+- **Joining, step 11.** The save succeeded. The banner reached the right edge, leaving no room for the outline. The script now waits for **Saved** or **Đã lưu** and outlines only those words with the pointer parked. It still checks the saved invitation and all five details.
+
+Both cases were recorded after these corrections. The later changes above require fresh People copies. See [remaining checks](B3_NEEDS.md).
 
 ## Run the batch
 
@@ -33,7 +86,7 @@ sh tools/help-video/seed/b3.sh vi &&
 sh tools/help-video/seed/b3.sh serve
 ```
 
-Each language replaces the disposable `hv_demo` from its office copy. It refreshes `pb_joining` and `pb_help_videos`, runs the setup twice and compares the entire `HV SEED OK` lines, including IDs. Only a match saves `hv_b3_main` or `hv_b3_main_vi`. A single starting state serves all ten tasks. The earlier batches and source copies stay intact. To rebuild just one, stop the app, run `sh tools/help-video/seed/b3.sh vi main` or its English equivalent and serve again.
+Each language replaces the disposable `hv_demo` from its office copy. It refreshes `pb_joining`, `pb_help_videos`, `pb_employee_vault` and `pb_hub`, runs the setup twice and compares the entire `HV SEED OK` lines, including IDs. Only a match saves `hv_b3_main` or `hv_b3_main_vi`. A single starting state serves all ten tasks. The earlier batches and source copies stay intact. To rebuild just one, stop the app, run `sh tools/help-video/seed/b3.sh vi main` or its English equivalent and serve again.
 
 The setup checks the database name, loopback connection, port, company, staff and officer. It disables outgoing servers and candidate, contract and probation mail. The service uses loopback port 8169 with scheduled jobs off. Keep external connections disabled. Only the practice copy gives Hoa the HR manager and Lifecycle manager roles and allows the two example changes without a further approval. She has no system administrator rights. This does not change customer settings or access to employee records.
 
@@ -93,7 +146,7 @@ The practice date is calculated in Vietnam. Lan’s contract ends 14 days later,
 
 - **Help videos 19.0.1.6.0** adds the ten entries, the People header buttons and the shared Contracts chooser. The existing pay change guide stays available through Contracts. The compact button reuses the existing location bar and the dedicated Contracts header. No new screen or style was needed.
 - Discovery and playback check internal status, portal restrictions, sidebar section and item visibility, tab groups and the screen’s own rights. Employee details need the HR drawer and read access. Filing also needs document creation. Job changes need permission to prepare one. Chart readers can see the chart lesson without being offered a move. Updates requires employee editing. Contracts, Probation and Joining check Lifecycle availability and each board’s own permissions. Actual decisions remain subject to the record’s existing checks.
-- The three-language question list has 625 lines. This batch added 90 positive cases, three per language per guide, and 15 negative cases. Tests distinguish personal questions, adding an employee, changing pay, leaving, invitations, first-day preparations and contract decisions.
+- The original People pass brought the three-language question list to 625 lines. This batch added 90 positive cases, three per language per guide, and 15 negative cases. Tests distinguish personal questions, adding an employee, changing pay, leaving, invitations, first-day preparations and contract decisions.
 - **Joining 19.0.1.1.6** fixes two misleading sentences. The Invited step said an offer was signed and the link had gone out even for a manual invitation. The drawer blamed email availability even when only a mobile number was supplied. The step now describes the wait. The drawer asks the officer to send the link and code separately. The emailed status is unchanged. English, Vietnamese and Indonesian wording is covered by a regression test. No sending, approval, payroll, time, leave or record-access logic changed.
 - The recorder allows only the expected manager change notification with both practice names and a single Undo action in the picture language. Other notices with actions, Learn pop-ups, tours and branding still fail the run. The notice remains visible until it closes.
 
@@ -125,7 +178,7 @@ The exact locators are in the ten corresponding case files and `people-story.js`
 - From `tools/help-video`, `node test/captions.js && node test/errors.js && node test/phone.js && node test/office.js && node test/voices.js` passed. All five import the kit, which needs Playwright and ffmpeg-static. The sibling packages were used through `NODE_PATH`. Nothing was installed.
 - Python, JavaScript and shell syntax, XML, JSON, translations, the Joining source-only brand and translation checks, catalogue comparison and `git diff --check` passed. No test PNGs or screenshots were created. Actual speech length, real double seeding and the rendered UI are still open.
 
-## Files changed
+## Files changed in the original batch
 
 ```text
 docs/handovers/helpvideos/B3_NEEDS.md

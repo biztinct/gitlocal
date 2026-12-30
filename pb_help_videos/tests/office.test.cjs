@@ -506,3 +506,98 @@ test("Joining distinguishes a link to pass on from a link already emailed", () =
         assert.match(po, /msgid "Send the link to %s yourself\. Send the code separately\."\nmsgstr "[^"]+%s[^"]+"/);
     }
 });
+
+test("office captions wrap above the controls and keep intentional top cues", () => {
+    const video = { append(track) { this.track = track; } };
+    const player = new Playback(video, "/help-videos/media/office.find-someone/vi");
+    const long = "Check the employee’s name and job title first. Check the bank details next.";
+    for (const lang of ["en", "vi", "id"]) {
+        player.captions(lang, lang);
+        const cues = [88, 10, 88].map(line => ({ line, snapToLines: false, size: 90, text: long }));
+        video.track.track.cues = cues;
+        video.track.onload();
+        assert.deepEqual(cues.map(c => c.line), [-3, 1, -3]);
+        assert.ok(cues.every(c => c.snapToLines && c.size === 90 && c.text === long));
+    }
+    player.captions("off");
+    video.track.track.cues = [{ line: 88 }];
+    video.track.onload();
+    assert.equal(video.track.track.cues[0].line, 88, "ignore late loads after switching off");
+    const style = read("pb_help_videos/static/src/office.scss");
+    const [, width, height, cap] = style.match(
+        /video::cue\s*\{[^}]*min\(([.\d]+)cqw, ([.\d]+)vh, (\d+)px\)[^}]*line-height: 1\.3/).map(Number);
+    assert.match(style, /\.modal-body\s*\{[^}]*container-type: inline-size/);
+    // The widest half of the 2,561 recorded lines took 27.91 em in bold
+    // Arial. Allow another em for padding, inside the 90% caption box.
+    for (let viewport = 320; viewport <= 2560; viewport++) {
+        for (const h of [320, 720, 900, 1440]) {
+            const body = Math.min(viewport - 58, 754);
+            const picture = Math.min(body, h * 0.58 * 16 / 9);
+            const font = Math.min(body * width / 100, h * height / 100, cap);
+            assert.ok(29 * font <= picture * 0.9, String(viewport));
+        }
+    }
+});
+
+test("Vietnamese Joining and Patterns fit above pinned settings, and View opens a document", () => {
+    const scss = read("pb_hub/static/src/scss/hub_shell.scss");
+    const compact = scss.slice(scss.indexOf("@media (min-width: 768px) and (max-height: 800px)"));
+    assert.match(compact, /:has\(> \[data-lens="joining"\]\)/);
+    assert.match(compact, /\.pbms-rail > \.pbhub-rail__work\.is-scrollable/);
+    const [, gap, min, pad, inside] = compact.match(
+        /gap: (\d+)px;[^}]+min-height: (\d+)px;\s*padding-block: (\d+)px;\s*gap: (\d+)px;/).map(Number);
+    // The 720px recording has a 140px People or 96px Workforce header.
+    // Reserve the original padding, divider, gaps and two pinned buttons.
+    for (const [header, buttons, wrapped] of [[140, 8, 1], [96, 9, 1]]) {
+        const space = 720 - header - 28 - 9 - 8 - 51 - 63;
+        const height = lines => Math.max(min, 20 + inside + 12 * lines + 2 * pad);
+        assert.ok(min >= 44 && (buttons - wrapped) * height(1) + wrapped * height(2) + (buttons - 1) * gap <= space);
+    }
+    for (const [module, label, vi] of [["pb_joining", "Joining", "Gia nhập"],
+        ["pb_shift_patterns", "Patterns", "Xoay ca"], ["pb_employee_vault", "View", "Xem"]]) {
+        assert.ok(read(module + "/i18n/vi_VN.po").includes('msgid "' + label + '"\nmsgstr "' + vi + '"'));
+    }
+    assert.match(read("pb_employee_vault/static/src/xml/employee_360.xml"), /href="doc.view_url"[^\n]+ View<\/a>/);
+});
+
+test("Joining refreshes the filtered total on invite and describes reminder delivery", async () => {
+    const source = read("pb_joining/static/src/js/joining_board.js");
+    const methods = ["get steps", "get reminderCount", "async refresh", "async page", "submitForm"].map(key => {
+        const start = source.indexOf("    " + key + "(");
+        return source.slice(start, source.indexOf("\n    }", start) + 6);
+    });
+    const board = vm.runInNewContext("new (class {" + methods.join("\n") + "})()", {
+        _t: (s, n) => s.replace("%s", n),
+    });
+    const link = { mode: "pass_on", remind_count: 1 };
+    const row = { id: 27, link };
+    board.state = { mode: "invite", form: {}, rows: [] };
+    board.kit = { matched: 0, query: { seq: 1, search: "Linh" }, isOn: () => false,
+        isCurrent: seq => seq === 1,
+        async refresh() { this.matched = 1; await board.page(); } };
+    board.call = async (method, args, kw) => {
+        if (method === "get_page") assert.equal(kw.search, "Linh");
+        return { invite: { id: 27, mode: link.mode }, get_one: row, get_board: { allowed: true, steps: {} },
+            get_page: { total: 1, rows: [row] } }[method];
+    };
+    board.run = action => { board.done = action(); };
+    board.submitForm();
+    await board.done;
+    assert.equal(board.kit.matched, 1);
+    assert.equal(board.state.rows[0].id, 27);
+    assert.equal(board.state.total, board.kit.matched);
+    assert.equal(board.steps[1].sub, "No email? Remind them yourself.");
+    assert.equal(board.reminderCount, "Reminded 1 time");
+    link.remind_count++;
+    assert.equal(board.reminderCount, "Reminded 2 times");
+    const xml = read("pb_joining/static/src/xml/joining_board.xml");
+    assert.match(xml, /t-if="d.link.can_email">Send a reminder now<\/t><t t-else="">Copy a reminder/);
+    assert.match(xml, /t-if="d.link.remind_count".*t-esc="reminderCount"/);
+    for (const [locale, one, many] of [["vi_VN", "Đã nhắc 1 lần", "Đã nhắc %s lần"],
+        ["id_ID", "Sudah diingatkan 1 kali", "Sudah diingatkan %s kali"]]) {
+        const po = read("pb_joining/i18n/" + locale + ".po");
+        assert.ok(po.includes('msgid "Reminded 1 time"\nmsgstr "' + one + '"'));
+        assert.ok(po.includes('msgid "Reminded %s times"\nmsgstr "' + many + '"'));
+        assert.match(po, /msgid "Copy a reminder"\nmsgstr "[^"]+"/);
+    }
+});

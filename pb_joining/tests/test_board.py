@@ -97,7 +97,11 @@ class TestBoard(TransactionCase):
         with self.assertRaises(UserError):
             self.board.invite(vals)
         result = self.board.invite(dict(vals,phone='2025550160'))
-        self.assertEqual(self.board.get_one(result['id'])['state'],'invited')
+        detail = self.board.get_one(result['id'])
+        self.assertEqual(detail['state'], 'invited')
+        self.assertFalse(detail['link']['can_email'])
+        self.assertTrue(self.board.remind_now(result['id'])['message'])
+        self.assertEqual(self.board.get_one(result['id'])['link']['remind_count'], 0)
 
     def test_t32_day(self):
         result = self.board.set_day(self.j.id,{'day_time':'8 am','day_place':'Demo office'})
@@ -167,6 +171,15 @@ class TestBoard(TransactionCase):
             msg=self.board.remind_now(self.j.id)['message']
             self.assertIn(self.j._remaining_labels()[0], msg)
             self.assertEqual(mail.call_args.args[1],'joining_reminder')
+        self.assertFalse(self.j.reminded_at or self.j.remind_count or self.j.reminders_sent)
+
+    def test_reminder_history_counts_only_confirmed_sends(self):
+        self.j.remind_count = 1  # Older attempts could also be copies.
+        self.assertEqual(self.board.get_one(self.j.id)['link']['remind_count'], 0)
+        with patch.object(type(self.j), '_mail', return_value=True):
+            self.assertTrue(self.board.remind_now(self.j.id)['sent'])
+        self.assertEqual(self.board.get_one(self.j.id)['link']['remind_count'], 1)
+        self.assertTrue(self.j.reminded_at)
 
     def test_t39_hub_probes(self):
         src=(Path(get_module_path('pb_joining'))/'static/src/js/joining_board.js').read_text()

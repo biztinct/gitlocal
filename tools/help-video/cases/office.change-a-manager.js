@@ -41,9 +41,14 @@ async function run(kit) {
       'Pilih @ hanya setelah perubahan disepakati.')), ([id, manager]) => id === lan.id && manager === hoa.id);
   assert.ok(saved.ok && saved.undo);
   await at('.pboc-dlg').waitFor({ state: 'hidden' });
-  await at('.o_notification:visible').first().waitFor({ state: 'hidden', timeout: 20000 });
+  const notice = at('.o_notification:visible').filter({ hasText: lan.name }).filter({ hasText: hoa.name });
+  await show(notice.locator('.o_notification_buttons button'), w(
+    'If you picked the wrong manager, choose {ui:Undo} now.',
+    'Nếu chọn nhầm quản lý, hãy chọn {ui:Hoàn tác} ngay.',
+    'Jika salah memilih atasan, segera pilih {ui:Undo}.'));
   await show(chain.filter({ hasText: hoa.name }), w('Check the line again. Hoa now appears immediately before Lan.',
     'Xem lại thứ tự. Bây giờ tên Hoa ở ngay trước Lan.', 'Periksa lagi. Nama Hoa kini tepat sebelum Lan.'));
+  await notice.waitFor({ state: 'hidden', timeout: 20000 });
   await kit.check('Only Lan moved to Hoa', async () => {
     const after = await staff();
     return after.length === 3 && after.every(r => r.id === lan.id ? r.parent_id[0] === hoa.id

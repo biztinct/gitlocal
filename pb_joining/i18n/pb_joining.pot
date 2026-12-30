@@ -1791,8 +1791,8 @@ msgstr ""
 
 #. module: pb_joining
 #. odoo-javascript
-#: code:addons/pb_joining/static/src/xml/joining_board.xml:0
-msgid "Reminded"
+#: code:addons/pb_joining/static/src/js/joining_board.js:0
+msgid "Reminded 1 time"
 msgstr ""
 
 #. module: pb_joining
@@ -2290,7 +2290,7 @@ msgstr ""
 #. module: pb_joining
 #. odoo-javascript
 #: code:addons/pb_joining/static/src/js/joining_board.js:0
-msgid "They have started. Reminders run by themselves."
+msgid "No email? Remind them yourself."
 msgstr ""
 
 #. module: pb_joining
@@ -2919,8 +2919,8 @@ msgstr ""
 
 #. module: pb_joining
 #. odoo-javascript
-#: code:addons/pb_joining/static/src/xml/joining_board.xml:0
-msgid "times"
+#: code:addons/pb_joining/static/src/js/joining_board.js:0
+msgid "Reminded %s times"
 msgstr ""
 
 #. module: pb_joining
@@ -3035,4 +3035,15 @@ msgstr ""
 #. odoo-python
 #: code:addons/pb_joining/models/pay_builder.py:0
 msgid "As agreed"
+msgstr ""
+
+#. module: pb_joining
+#. odoo-javascript
+#: code:addons/pb_joining/static/src/xml/joining_board.xml:0
+msgid "Copy a reminder"
+msgstr ""
+
+#. module: pb_joining
+#: model:ir.model.fields,field_description:pb_joining.field_pb_joining__reminders_sent
+msgid "Reminders Sent"
 msgstr ""
