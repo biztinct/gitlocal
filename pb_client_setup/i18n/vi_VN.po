@@ -316,7 +316,7 @@ msgstr "Nhập tên đăng nhập công việc của một nhân viên trong cô
 #. odoo-python
 #: code:addons/pb_client_setup/static/src/plan.xml:0
 #: model:ir.model.fields,field_description:pb_client_setup.field_pb_cs_question__example
-#: model_terms:ir.ui.view,arch_db:pb_client_setup.answers
+#: code:addons/pb_client_setup/controllers/answers.py:0
 #: code:addons/pb_client_setup/models/workbook.py:0
 #: model_terms:ir.ui.view,arch_db:pb_client_setup.checks
 #: code:addons/pb_client_setup/models/past.py:0
@@ -25218,8 +25218,8 @@ msgid ""
 "will be away, give their first and last days away and name their stand-in."
 msgstr ""
 "Ghi tên người tuyển dụng và trưởng nhóm tuyển dụng ở mỗi nước. Nếu trưởng "
-"nhóm sẽ vắng mặt, hãy ghi ngày đầu và ngày cuối vắng mặt cùng tên người thay"
-" thế."
+"nhóm tuyển dụng sẽ vắng mặt, hãy ghi ngày đầu và ngày cuối vắng mặt cùng tên"
+" người thay thế."
 
 #. module: pb_client_setup
 #: model:pb.cs.question,example:pb_client_setup.q_hi_02
@@ -26308,7 +26308,7 @@ msgstr "Chỉ trưởng bộ phận đào tạo hoặc quản trị viên mới 
 #. odoo-python
 #: code:addons/pb_client_setup/models/setup_packs.py:0
 msgid "Only the talent lead can save this."
-msgstr "Chỉ người phụ trách nhân tài mới có thể lưu."
+msgstr "Chỉ trưởng nhóm tuyển dụng mới có thể lưu."
 
 #. module: pb_client_setup
 #. odoo-python
@@ -26420,7 +26420,7 @@ msgstr "Bỏ những việc này khỏi danh sách cho các thư mời sau này.
 #. odoo-python
 #: code:addons/pb_client_setup/models/hiring_packs.py:0
 msgid "Talent lead"
-msgstr "Người phụ trách nhân tài"
+msgstr "Trưởng nhóm tuyển dụng"
 
 #. module: pb_client_setup
 #. odoo-python
@@ -26774,8 +26774,10 @@ msgstr "Ngày cuối trưởng nhóm tuyển dụng vắng mặt"
 #. module: pb_client_setup
 #. odoo-python
 #: code:addons/pb_client_setup/models/hiring_packs.py:0
-msgid "Give both dates and the stand-in."
-msgstr "Nhập cả hai ngày và tên người thay thế."
+msgid "Give both of the talent lead's away dates and the stand-in."
+msgstr ""
+"Nhập ngày đầu và ngày cuối trưởng nhóm tuyển dụng vắng mặt cùng tên người "
+"thay thế."
 
 #. module: pb_client_setup
 #. odoo-python
@@ -26876,3 +26878,16 @@ msgstr ""
 #: code:addons/pb_client_setup/static/src/review.js:0
 msgid "Removed"
 msgstr "Đã xóa"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/controllers/answers.py:0
+#: code:addons/pb_client_setup/models/answers.py:0
+msgid "Check the dates for this pay scheme, then send again."
+msgstr "Kiểm tra các ngày của chế độ lương này rồi gửi lại."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/controllers/answers.py:0
+msgid "The questions have changed. Check your answers, then send again."
+msgstr "Câu hỏi đã thay đổi. Kiểm tra câu trả lời rồi gửi lại."

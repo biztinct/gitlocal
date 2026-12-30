@@ -989,6 +989,8 @@ class TestGuidedClient(HttpCase):
             warning = ('Không bao giờ nhập mật khẩu hoặc khóa ở đây.' if lang == 'vi_VN'
                        else 'Jangan pernah memasukkan kata sandi atau kunci di sini.')
             self.assertEqual(labels['secretHint'], warning)
+            self.assertEqual(doc.xpath('string(//*[@data-guided-example]/b)'),
+                             'Ví dụ' if lang == 'vi_VN' else 'Contoh')
             hints = doc.xpath('//*[@class="cs-secret-hint"]')
             self.assertTrue(hints)
             self.assertEqual({n.text_content() for n in hints}, {warning})
@@ -1472,14 +1474,28 @@ class TestGuidedClient(HttpCase):
         edit = self.change('pack_change')
         self.assertEqual(edit['steps'][0]['id'], 'scheme_id')
         self.assertEqual(len(edit['steps'][0]['choices']), 2)
-        # A fast submit can still carry the previous table along with the new selection.
-        view = self.change('pack_submit_many', changes={'scheme_id': str(second['config_id']), 'rows': rows})
+        # The scheme change reached the server, but the browser still has
+        # the old table. Even a fresh edit revision cannot reassign its rows.
+        view = self.change('pack_edit_many', changes={'scheme_id': str(second['config_id'])})
         self.assertFalse(view['complete'])
         self.assertNotIn('rows', view['value'])
         self.assertEqual(view['step']['control'], 'pay_month_dates')
-        replacement = self.reopen()['step']['choices']['suggested']
+        for origin in (first.id, None):
+            data = dict(self.edit_token, changes={'scheme_id': str(second['config_id']), 'rows': rows})
+            if origin:
+                data['rows_scheme_id'] = origin
+            response = self.url_open('/client-setup/answers/save', data={
+                'csrf_token': self.csrf, 'question': self.q.id, 'revision': self.revision,
+                'action': 'pack_submit_many', 'value': json.dumps(data)})
+            self.assertEqual(response.status_code, 409)
+            self.assertEqual(response.json()['error'], 'Check the dates for this pay scheme, then send again.')
+            self.assertNotIn('rows', self.reopen()['value'])
+        choices = self.reopen()['step']['choices']
+        self.assertEqual(choices['schemeId'], second['config_id'])
+        replacement = choices['suggested']
         self.assertEqual(replacement[0]['reminder_offset_days'], '5,2,0')
-        self.change('pack_submit_many', changes={'scheme_id': str(second['config_id']), 'rows': replacement})
+        self.change('pack_submit_many', rows_scheme_id=choices['schemeId'],
+                    changes={'scheme_id': str(second['config_id']), 'rows': replacement})
         self.assertTrue(self.change('pack_confirm')['confirmed'])
         self.assertEqual(self.reopen()['value'], dict(scheme_id=second['config_id'], rows=replacement))
 

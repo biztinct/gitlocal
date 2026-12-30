@@ -295,7 +295,7 @@ class SetupPacks(unittest.TestCase):
             for partial in (dict(blank, **{key: old[key]}), dict(old, **{key: blank[key]})):
                 self.assertTrue(pack._incomplete_cover(partial))
                 self.assertEqual(pack.invalid_review(self.company, dict(rows=[partial]))['reason'],
-                                 'Give both dates and the stand-in.')
+                                 "Give both of the talent lead's away dates and the stand-in.")
         self.assertEqual(pack.review_payload(self.company, blank)['rows'], [old])
         remove = dict.fromkeys(blank, 'remove')
         self.assertEqual(pack.review_payload(self.company, remove)['rows'], [blank])

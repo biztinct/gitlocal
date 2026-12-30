@@ -321,6 +321,34 @@ class TestSetupAnswers(TransactionCase):
         with self.assertRaises(UserError):
             admin._admin_plan(edit=True)
 
+    def test_missing_policy_desk_does_not_block_signoff_or_send_reminders(self):
+        if 'pb.policy.desk' in self.env:
+            self.skipTest('Only applies with the policy desk uninstalled.')
+        self.env['ir.config_parameter'].sudo().set_param('pb_settings.live', 'ready')
+        policy = self.env.ref('pb_client_setup.q_ws_17')
+        self.plan.area_ids.filtered(lambda a: a.area_id == policy.area_id).enabled = True
+        assigned = self.plan._assigned_questions(False)
+        self.assertIn(policy, assigned)
+        other = (assigned - policy).filtered(lambda q: q.area_id == policy.area_id)[:1]
+        self.assertTrue(other)
+        self.plan.omitted_ids = assigned - policy - other
+        self.plan._record_followup(other, 'sign')
+        self.assertEqual(self.plan._assigned_questions(self.main), other)
+        self.assertEqual(self.plan._welcome_progress(self.main)['left'], 0)
+        topic = next(t for t in self.plan._snapshot()['topics'] if t['id'] == policy.area_id.id)
+        self.assertNotIn(policy.id, [q['id'] for q in topic['questions']])
+        self.assertEqual(topic['count'], 1)
+        self.assertTrue(topic['signed'])
+        notices = self.plan._review_later(self.plan)
+        self.assertTrue(any(n['id'] == policy.id and n.get('status') == 'Not available here' for n in notices))
+        self.plan.omitted_ids |= other
+        self.assertFalse(self.plan._question_scope(self.main))
+        mail = self.env['mail.mail'].sudo()
+        before = mail.search([]).ids
+        with self.assertRaisesRegex(UserError, 'There is nobody to remind'):
+            self.plan._remind_people()
+        self.assertEqual(mail.search([]).ids, before)
+
     def test_live_review_round_and_scope(self):
         self.env['ir.config_parameter'].sudo().set_param('pb_settings.live', 'ready')
         admin = self.env['pb.cs.plan'].with_company(self.company)

@@ -40,6 +40,8 @@ class ClientAnswers(http.Controller):
 
     def _pack_labels(self, secret_hint):
         return {
+            'checkScheme': request.env._('Check the dates for this pay scheme, then send again.'),
+            'checkAnswers': request.env._('The questions have changed. Check your answers, then send again.'),
             'money': money_labels(request.env),
             'jobTitle': request.env._('Job title'),
             'level': request.env._('Level'),
@@ -379,6 +381,7 @@ class ClientAnswers(http.Controller):
         data['clarification'] = answer._client_note() if answer and not data['with_colleague'] else ''
         data['prior_files'] = prior.file_ids if prior else []
         pack = current._pack() if current else None
+        data['example_label'] = request.env._('Example')
         data['secret_hint'] = request.env._('Never type a password or a key here.')
         if current and not data['live']:
             data.update(plan._read_status(person))

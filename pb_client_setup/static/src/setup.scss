@@ -960,5 +960,8 @@
             min-height: 40px;
         }
         a.cs-link, a:not([class]) { display: inline-flex; align-items: center; }
+        .cs-answer-help label, [data-assist] > summary { min-height: 40px; }
+        [data-assist] > summary { padding-block: 10px; }
+        .cs-answer-row [data-remove-row] { min-width: 40px; min-height: 40px; }
     }
 }

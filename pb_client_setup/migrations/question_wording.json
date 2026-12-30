@@ -1743,7 +1743,8 @@
       ],
       "id_ID": [
         "Negara\nPerekrut\nKepala tim\nPengganti\nTanggal",
-        "Negara\nPerekrut\nKepala tim talenta\nPengganti kepala tim talenta\nHari pertama kepala tim talenta absen\nHari terakhir kepala tim talenta absen"
+        "Negara\nPerekrut\nKepala tim talenta\nPengganti kepala tim talenta\nHari pertama kepala tim talenta absen\nHari terakhir kepala tim talenta absen",
+        "Negara\nPerekrut\nKetua tim rekrutmen\nPengganti ketua tim rekrutmen\nHari pertama ketua tim rekrutmen absen\nHari terakhir ketua tim rekrutmen absen"
       ],
       "vi_VN": [
         "Quốc gia\nNgười tuyển\nTrưởng nhóm\nNgười thay\nNgày",
@@ -1761,12 +1762,14 @@
       "id_ID": [
         "Tulis perekrut, kepala tim dan pengganti tiap negara. Tambahkan tanggal jika sudah tahu.",
         "Tulis nama perekrut, kepala perekrutan dan pengganti. Berikan tanggal mulai dan akhir penggantian.",
-        "Tulis nama perekrut dan kepala tim talenta di tiap negara. Jika kepala tim talenta akan absen, tulis hari pertama dan terakhir ia absen serta nama penggantinya."
+        "Tulis nama perekrut dan kepala tim talenta di tiap negara. Jika kepala tim talenta akan absen, tulis hari pertama dan terakhir ia absen serta nama penggantinya.",
+        "Tulis nama perekrut dan ketua tim rekrutmen di tiap negara. Jika ketua tim rekrutmen akan absen, tulis hari pertama dan terakhir ia absen serta nama penggantinya."
       ],
       "vi_VN": [
         "Nêu người chính, trưởng nhóm và người có thể thay theo từng nước. Ghi ngày thay nếu đã biết.",
         "Ghi tên nhà tuyển dụng, trưởng nhóm tuyển dụng và người thay. Ghi ngày bắt đầu và kết thúc thay ca.",
-        "Ghi tên người tuyển dụng và trưởng nhóm tuyển dụng ở mỗi nước. Nếu trưởng nhóm sẽ vắng mặt, hãy ghi ngày đầu và ngày cuối vắng mặt cùng tên người thay thế."
+        "Ghi tên người tuyển dụng và trưởng nhóm tuyển dụng ở mỗi nước. Nếu trưởng nhóm sẽ vắng mặt, hãy ghi ngày đầu và ngày cuối vắng mặt cùng tên người thay thế.",
+        "Ghi tên người tuyển dụng và trưởng nhóm tuyển dụng ở mỗi nước. Nếu trưởng nhóm tuyển dụng sẽ vắng mặt, hãy ghi ngày đầu và ngày cuối vắng mặt cùng tên người thay thế."
       ]
     },
     "example": {
@@ -1780,7 +1783,8 @@
       "id_ID": [
         "Perekrut Singapura menangani posisi baru di sana. Kepala regional menggantikannya saat absen.",
         "Perekrut kami di Singapura punya pengganti dari 1 sampai 10 April.",
-        "Di Singapura, kepala tim talenta tidak masuk dari 1 sampai 10 April. Kepala SDM menggantikannya."
+        "Di Singapura, kepala tim talenta tidak masuk dari 1 sampai 10 April. Kepala SDM menggantikannya.",
+        "Di Singapura, ketua tim rekrutmen tidak masuk dari 1 sampai 10 April. Kepala SDM menggantikannya."
       ],
       "vi_VN": [
         "Người tuyển dụng tại Singapore lo các vị trí mới ở đó. Trưởng nhóm khu vực thay khi người đó nghỉ.",
@@ -1795,7 +1799,8 @@
       ],
       "id_ID": [
         "Siapa yang merekrut dan menggantikannya di tiap negara?",
-        "Siapa perekrut di tiap negara dan siapa yang menggantikan kepala tim talenta saat ia tidak masuk?"
+        "Siapa perekrut di tiap negara dan siapa yang menggantikan kepala tim talenta saat ia tidak masuk?",
+        "Siapa perekrut di tiap negara dan siapa yang menggantikan ketua tim rekrutmen saat ia tidak masuk?"
       ],
       "vi_VN": [
         "Ai tuyển dụng ở từng nước và ai thay khi vắng mặt?",

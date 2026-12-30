@@ -1671,6 +1671,20 @@ test("a translated joining task keeps its stored title through a date edit", () 
     expect(form.read().rows).toEqual([{...row, days: -2}]);
 });
 
+test("only untouched words from the joining template remain placeholders", () => {
+    const row = {id: 1, kind: "buddy", owner: "manager", title: "Minta {manager} menunjuk pendamping", days: -10};
+    const choices = {kinds: {buddy: "Buddy"}, owners: {manager: "Manager"}, min: -120, max: 30,
+        taskWords: {"{manager}": "manajer"}};
+    const form = setupForm("joining_list", [{id: "rows", control: "joining_list", choices}], {}, {rows: [row]});
+    const title = form.target.querySelector('[data-box="title"]');
+    form.set(title, "Minta manajer menunjuk pendamping dan manajer HR");
+    expect(form.read().rows[0].title).toBe("Minta {manager} menunjuk pendamping dan manajer HR");
+    title.select();
+    title.dispatchEvent(new Event("beforeinput", {bubbles: true}));
+    form.set(title, "Minta manajer HR");
+    expect(form.read().rows[0].title).toBe("Minta manajer HR");
+});
+
 test("course reminders ask for delays only when switched on", () => {
     const form = setupForm("course_reminders", [
         {id: "reminders", control: "one", choices: {yes: "Yes", no: "No"}},

@@ -318,7 +318,7 @@ msgstr "Masukkan nama pengguna kerja seorang staf di perusahaan ini."
 #. odoo-python
 #: code:addons/pb_client_setup/static/src/plan.xml:0
 #: model:ir.model.fields,field_description:pb_client_setup.field_pb_cs_question__example
-#: model_terms:ir.ui.view,arch_db:pb_client_setup.answers
+#: code:addons/pb_client_setup/controllers/answers.py:0
 #: code:addons/pb_client_setup/models/workbook.py:0
 #: model_terms:ir.ui.view,arch_db:pb_client_setup.checks
 #: code:addons/pb_client_setup/models/past.py:0
@@ -10353,8 +10353,8 @@ msgid ""
 "Who recruits in each country, and who stands in when the talent lead is "
 "away?"
 msgstr ""
-"Siapa perekrut di tiap negara dan siapa yang menggantikan kepala tim talenta"
-" saat ia tidak masuk?"
+"Siapa perekrut di tiap negara dan siapa yang menggantikan ketua tim "
+"rekrutmen saat ia tidak masuk?"
 
 #. module: pb_client_setup
 #: model:pb.cs.question,answer_hint:pb_client_setup.q_hi_01
@@ -10368,10 +10368,10 @@ msgid ""
 msgstr ""
 "Negara\n"
 "Perekrut\n"
-"Kepala tim talenta\n"
-"Pengganti kepala tim talenta\n"
-"Hari pertama kepala tim talenta absen\n"
-"Hari terakhir kepala tim talenta absen"
+"Ketua tim rekrutmen\n"
+"Pengganti ketua tim rekrutmen\n"
+"Hari pertama ketua tim rekrutmen absen\n"
+"Hari terakhir ketua tim rekrutmen absen"
 
 #. module: pb_client_setup
 #: model:pb.cs.question,name:pb_client_setup.q_hi_02
@@ -25522,8 +25522,8 @@ msgid ""
 "In Singapore, our talent lead is away from 1 to 10 April. The head of HR "
 "stands in."
 msgstr ""
-"Di Singapura, kepala tim talenta tidak masuk dari 1 sampai 10 April. Kepala "
-"SDM menggantikannya."
+"Di Singapura, ketua tim rekrutmen tidak masuk dari 1 sampai 10 April. Kepala"
+" SDM menggantikannya."
 
 #. module: pb_client_setup
 #: model:pb.cs.question,detail:pb_client_setup.q_hi_01
@@ -25531,8 +25531,8 @@ msgid ""
 "Name the recruiter and the talent lead for each country. If the talent lead "
 "will be away, give their first and last days away and name their stand-in."
 msgstr ""
-"Tulis nama perekrut dan kepala tim talenta di tiap negara. Jika kepala tim "
-"talenta akan absen, tulis hari pertama dan terakhir ia absen serta nama "
+"Tulis nama perekrut dan ketua tim rekrutmen di tiap negara. Jika ketua tim "
+"rekrutmen akan absen, tulis hari pertama dan terakhir ia absen serta nama "
 "penggantinya."
 
 #. module: pb_client_setup
@@ -26622,7 +26622,7 @@ msgstr "Hanya kepala pelatihan atau administrator yang dapat menyimpan."
 #. odoo-python
 #: code:addons/pb_client_setup/models/setup_packs.py:0
 msgid "Only the talent lead can save this."
-msgstr "Hanya pimpinan tim talenta yang dapat menyimpan."
+msgstr "Hanya ketua tim rekrutmen yang dapat menyimpan."
 
 #. module: pb_client_setup
 #. odoo-python
@@ -26736,7 +26736,7 @@ msgstr "Hapus tugas ini dari daftar untuk penawaran berikutnya. %(tasks)s"
 #. odoo-python
 #: code:addons/pb_client_setup/models/hiring_packs.py:0
 msgid "Talent lead"
-msgstr "Pimpinan tim talenta"
+msgstr "Ketua tim rekrutmen"
 
 #. module: pb_client_setup
 #. odoo-python
@@ -27070,38 +27070,41 @@ msgstr "Tidak tersedia di sini"
 #: code:addons/pb_client_setup/controllers/answers.py:0
 #: code:addons/pb_client_setup/models/hiring_packs.py:0
 msgid "Remove the talent lead's away dates"
-msgstr "Hapus tanggal absensi kepala tim talenta"
+msgstr "Hapus tanggal absensi ketua tim rekrutmen"
 
 #. module: pb_client_setup
 #. odoo-python
 #: code:addons/pb_client_setup/models/hiring_packs.py:0
 msgid "Stand-in for the talent lead"
-msgstr "Pengganti kepala tim talenta"
+msgstr "Pengganti ketua tim rekrutmen"
 
 #. module: pb_client_setup
 #. odoo-python
 #: code:addons/pb_client_setup/models/hiring_packs.py:0
 msgid "Talent lead's first day away"
-msgstr "Hari pertama kepala tim talenta absen"
+msgstr "Hari pertama ketua tim rekrutmen absen"
 
 #. module: pb_client_setup
 #. odoo-python
 #: code:addons/pb_client_setup/models/hiring_packs.py:0
 msgid "Talent lead's last day away"
-msgstr "Hari terakhir kepala tim talenta absen"
+msgstr "Hari terakhir ketua tim rekrutmen absen"
 
 #. module: pb_client_setup
 #. odoo-python
 #: code:addons/pb_client_setup/models/hiring_packs.py:0
-msgid "Give both dates and the stand-in."
-msgstr "Masukkan kedua tanggal dan nama pengganti."
+msgid "Give both of the talent lead's away dates and the stand-in."
+msgstr ""
+"Masukkan hari pertama dan terakhir ketua tim rekrutmen absen serta nama "
+"penggantinya."
 
 #. module: pb_client_setup
 #. odoo-python
 #: code:addons/pb_client_setup/models/hiring_packs.py:0
 msgid "The stand-in approves cover requests while the talent lead is away."
 msgstr ""
-"Pengganti menyetujui permintaan penggantian selama kepala tim talenta absen."
+"Pengganti menyetujui permintaan penggantian selama ketua tim rekrutmen "
+"absen."
 
 #. module: pb_client_setup
 #. odoo-python
@@ -27195,3 +27198,16 @@ msgstr ""
 #: code:addons/pb_client_setup/static/src/review.js:0
 msgid "Removed"
 msgstr "Dihapus"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/controllers/answers.py:0
+#: code:addons/pb_client_setup/models/answers.py:0
+msgid "Check the dates for this pay scheme, then send again."
+msgstr "Periksa tanggal untuk skema gaji ini, lalu kirim lagi."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/controllers/answers.py:0
+msgid "The questions have changed. Check your answers, then send again."
+msgstr "Pertanyaan telah berubah. Periksa jawaban Anda, lalu kirim lagi."

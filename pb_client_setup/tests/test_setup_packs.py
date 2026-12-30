@@ -366,7 +366,7 @@ class TestSetupPacks(ClaimCase, TransactionCase):
 
     def test_incomplete_cover_explained_to_client_and_reviewer(self):
         pack = self.installed('hi_01')
-        reason = 'Give both dates and the stand-in.'
+        reason = "Give both of the talent lead's away dates and the stand-in."
         cover = dict(standin=self.settings.env.uid, start='2031-03-02', end='2031-03-08')
         for mask in range(1, 7):
             row = dict(country=self.env.ref('base.sg').id, recruiter=self.analyst.env.uid)

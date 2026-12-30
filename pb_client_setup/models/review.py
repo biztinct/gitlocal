@@ -1104,8 +1104,12 @@ class Review(models.Model):
     def _review_later(self, plan):
         if not plan:
             return []
-        questions = plan._assigned_questions(plan.main_contact_id)
+        # The administrator still needs the unavailable-setting notice,
+        # even when the client has no question to answer or the site is live.
+        questions = plan._assigned_questions(False)
         later = plan._later_questions(questions)
+        for question in questions - plan._client_questions(questions):
+            later[question.id] = question._pack().later(plan.company_id)
         # Reuse the read-only notices. History never enters the actionable
         # rows, their counters, the review token or a batch selection.
         items = []

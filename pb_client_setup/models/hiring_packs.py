@@ -79,7 +79,7 @@ class CountryPeople(HiringRows):
     def invalid_review(self, company, value):
         rows = value.get('rows') if isinstance(value, dict) else None
         if isinstance(rows, list) and any(isinstance(r, dict) and self._incomplete_cover(r) for r in rows):
-            return dict(reason=_('Give both dates and the stand-in.'), link=self.link())
+            return dict(reason=_("Give both of the talent lead's away dates and the stand-in."), link=self.link())
         return False
 
     def clean(self, payload):
@@ -95,7 +95,7 @@ class CountryPeople(HiringRows):
                 raise UserError(_('Use one row per country.'))
             seen.add(country)
             if self._incomplete_cover(row):
-                raise UserError(_('Give both dates and the stand-in.'))
+                raise UserError(_("Give both of the talent lead's away dates and the stand-in."))
             people = {'recruiter': approval_person(self.env, self.env.company, row.get('recruiter'))}
             for key in ('lead', 'standin'):
                 person = row.get(key)
@@ -104,12 +104,12 @@ class CountryPeople(HiringRows):
             start, end = [row.get(k) or '' for k in ('start', 'end')]
             if 'remove' in (start, end) or people['standin'] == 'remove':
                 if any(day and day != 'remove' for day in (start, end)):
-                    raise UserError(_('Give both dates and the stand-in.'))
+                    raise UserError(_("Give both of the talent lead's away dates and the stand-in."))
                 start = end = 'remove'
             else:
                 start, end = [_day(day) if day else '' for day in (start, end)]
                 if start and end and start > end:
-                    raise UserError(_('Give both dates and the stand-in.'))
+                    raise UserError(_("Give both of the talent lead's away dates and the stand-in."))
             result.append(dict(people, country=country, start=start, end=end))
         return dict(rows=result)
 
@@ -121,7 +121,7 @@ class CountryPeople(HiringRows):
                 row[key] = empty if row[key] == 'remove' else row[key] or before.get(key, empty)
             if bool(row['start']) != bool(row['end']) or row['start'] > row['end'] or (
                     row['start'] and not row['standin']):
-                raise UserError(_('Give both dates and the stand-in.'))
+                raise UserError(_("Give both of the talent lead's away dates and the stand-in."))
         return payload
 
     def _clean_for_save(self, payload):

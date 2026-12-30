@@ -637,7 +637,7 @@ class PayMonthDates(PayTable):
                     and self._valid_month(r['month'])]
             closed = {key: self._row(key, cal) for key, cal in self._months(company, keys).items()
                       if cal.state == 'closed'}
-            steps[-1]['choices'].update(suggested=suggested, closed=closed)
+            steps[-1]['choices'].update(suggested=suggested, closed=closed, schemeId=selected)
             notes = []
             if 'PY-03' not in self._answers(company):
                 notes.append(_('Until you answer the closing day question, we use the pay scheme’s closing rule.'))

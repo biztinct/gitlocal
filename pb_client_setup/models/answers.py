@@ -339,14 +339,18 @@ class SetupAnswers(models.Model):
         later = self._later_questions(questions)
         return questions.filtered(lambda q: q.id not in later) if later else questions
 
+    def _client_questions(self, questions):
+        if 'pb.policy.desk' not in self.env:
+            return questions.filtered(lambda q: q.adapter_key != 'policy_questions')
+        return questions
+
     def _assigned_questions(self, person):
         self.ensure_one()
         enabled = self.area_ids.filtered('enabled')
         questions = self.env['pb.cs.question']._in_plan(self, enabled.area_id) - self.omitted_ids
-        # Keep the owner's unavailable-settings notice in administrator
-        # reviews, which also use the main contact to determine scope.
-        if person and self.env.user.share and 'pb.policy.desk' not in self.env:
-            questions = questions.filtered(lambda q: q.adapter_key != 'policy_questions')
+        # Reminders and previews also build a contact's list as an administrator.
+        if person:
+            questions = self._client_questions(questions)
         if person and person != self.main_contact_id:
             assigned = enabled.filtered(lambda row: row.owner_id == person and self.mode == 'client').area_id
             own = questions.filtered(lambda q: q.area_id in assigned)
@@ -758,6 +762,17 @@ class SetupAnswers(models.Model):
         previous_added = pack.added_bands(source.value or {}, value, guided.get('auto_bands'))
         source_words = guided.get('source_words', '')
         prior = value
+        if pack.name == 'pay_month_dates' and action in ('pack_edit', 'pack_submit', 'pack_edit_many', 'pack_submit_many'):
+            changes = data.get('changes')
+            if isinstance(changes, dict) and 'rows' in changes:
+                # The edit revision may already describe a different scheme.
+                # Check the scheme that supplied the rendered table separately.
+                selected = pack._selected(value, plan.company_id)
+                source_id = data.get('rows_scheme_id')
+                if ((source_id is None and len(pack._schemes(plan.company_id)) > 1)
+                        or (source_id is not None and str(source_id) != str(selected))
+                        or str(changes.get('scheme_id', selected)) != str(selected)):
+                    raise UserError(self.env._('Check the dates for this pay scheme, then send again.'))
         if not isinstance(words, str) or len(words) > 12000 or '\x00' in words:
             raise UserError(self.env._('Enter up to 12,000 characters.'))
         if action == 'pack_read':
@@ -797,10 +812,6 @@ class SetupAnswers(models.Model):
             # in the very same edit. Use the pack's field order for this route.
             fields_to_edit = (pack.fields if getattr(pack, 'own_rights', False) or pack.name in ('approval_route', 'payday', 'pay_closing_day', 'pay_month_dates')
                               else [step['id'] for step in steps])
-            if (pack.name == 'pay_month_dates' and 'scheme_id' in changes
-                    and str(changes['scheme_id']) != str(value.get('scheme_id'))):
-                # The posted table belongs to the previous scheme.
-                changes = {'scheme_id': changes['scheme_id']}
             for field in fields_to_edit:
                 if field not in changes:
                     continue

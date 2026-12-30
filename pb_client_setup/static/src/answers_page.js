@@ -337,6 +337,49 @@ export function companyControl(target, view, labels, markControl) {
 const timeTables = new Set(["claim_year_limits", "trip_cost_types", "job_levels", "cost_centres", "people_scope", "table", "overtime_rules", "work_weeks", "repeating_roster", "days_off",
     "shift_cover", "schedule_budget", "week_people", "late_groups", "tax_year_start", "normal_days", "pay_month_dates"]);
 
+// Keep the positions of the original placeholders. A newly typed word
+// such as "manager" is ordinary text, even if it matches a displayed name.
+function showTaskTitle(field, row, template, terms) {
+    let spans = [];
+    let shown = "";
+    let offset = 0;
+    for (const match of template.matchAll(/\{(?:manager|name)\}/g)) {
+        const token = match[0];
+        if (!terms[token]) continue;
+        shown += template.slice(offset, match.index);
+        spans.push({token, start: shown.length, end: shown.length + terms[token].length});
+        shown += terms[token];
+        offset = match.index + token.length;
+    }
+    shown += template.slice(offset);
+    field.value = shown;
+    let selection;
+    field.addEventListener("beforeinput", () => {
+        selection = [field.selectionStart, field.selectionEnd];
+    });
+    field.addEventListener("input", () => {
+        const text = field.value;
+        let left = 0;
+        let right = 0;
+        const [start, end] = selection || [shown.length, 0];
+        selection = null;
+        while (left < start && text[left] === shown[left]) left++;
+        while (right < shown.length - Math.max(left, end) && right < text.length - left &&
+            text.at(-1 - right) === shown.at(-1 - right)) right++;
+        const delta = text.length - shown.length;
+        spans = spans.filter(span => {
+            if (span.end <= left) return true;
+            if (span.start < shown.length - right) return false;
+            span.start += delta;
+            span.end += delta;
+            return true;
+        });
+        shown = text;
+        row.title = spans.reduceRight((value, span) =>
+            value.slice(0, span.start) + span.token + value.slice(span.end), text);
+    });
+}
+
 // Use the same grid, native pickers and labels as leave and approvals. Keep
 // incomplete edits local to this control until the existing draft reader runs.
 export function timeControl(target, step, initial, labels, markControl) {
@@ -509,17 +552,9 @@ export function timeControl(target, step, initial, labels, markControl) {
             const standard = Object.hasOwn(c.taskTitles || {}, original);
             const template = standard ? c.taskTitles[original] : original;
             const terms = standard ? c.taskWords : c.originalWords || c.taskWords;
-            const words = Object.entries(terms || {}).filter(([token]) => template.includes(token));
             const title = field(card, row, "title", labels.taskName, "text");
             title.maxLength = 200;
-            if (standard || words.length) {
-                const shown = words.reduce((text, [token, label]) => text.replaceAll(token, label), template);
-                title.value = shown;
-                title.addEventListener("input", () => {
-                    row.title = title.value === shown ? original
-                        : words.reduce((text, [token, label]) => text.replaceAll(label, token), title.value);
-                });
-            }
+            if (standard || terms) showTaskTitle(title, row, template, terms || {});
             const cells = grid(card);
             field(cells, row, "kind", labels.taskType, c.kinds).disabled = Boolean(row.id);
             field(cells, row, "owner", labels.taskOwner, c.owners);
@@ -1234,8 +1269,10 @@ export function watchSecretHint(stage, hint) {
         if (saved?.example && saved?.detail) help = saved;
     } catch { /* The session can still use both controls when storage is unavailable. */ }
     const example = find("[data-guided-example]");
-    function showExample() {
-        if (example) example.hidden = !help.example[question] || example.dataset.asking !== "true";
+    function showExample(asking) {
+        if (!example) return;
+        if (asking !== undefined) example.dataset.asking = String(Boolean(asking));
+        example.hidden = !help.example[question] || example.dataset.asking !== "true";
     }
     function showHelp() {
         showExample();
@@ -1486,6 +1523,7 @@ export function watchSecretHint(stage, hint) {
         let requestWords = "";
         let editing = false;
         let reviewingEdit = false;
+        let rendered;
         let allControls = [];
         let readControl = null;
         let changedControl = false;
@@ -2150,6 +2188,7 @@ export function watchSecretHint(stage, hint) {
                 return queue;
             }
             function showEditor() {
+                showExample(true);
                 reviewing = false;
                 editor.hidden = false;
                 summary.hidden = change.hidden = true;
@@ -2171,6 +2210,7 @@ export function watchSecretHint(stage, hint) {
                         location.reload();
                         return;
                     }
+                    showExample(false);
                     reviewing = editor.hidden = true;
                     summary.hidden = change.hidden = false;
                     summary.replaceChildren(element("h2", labels.review));
@@ -2184,6 +2224,7 @@ export function watchSecretHint(stage, hint) {
             });
             showEditor();
             if (view.confirmed && location.hash !== "#cs-edit-answer") {
+                showExample(false);
                 editor.hidden = submit.hidden = true;
                 summary.hidden = change.hidden = false;
                 summary.append(element("h2", labels.done, "cs-pack-status"));
@@ -2533,11 +2574,8 @@ export function watchSecretHint(stage, hint) {
             return () => Object.fromEntries(Object.entries(reads).map(([key, read]) => [key, read()]));
         }
         function render(focus = true) {
-            if (example) {
-                example.dataset.asking = String(!askingPerson && !view.confirmed && !reviewingEdit &&
-                    (Boolean(active) || view.editing));
-                showExample();
-            }
+            rendered = controlScope(view);
+            showExample(!askingPerson && !view.confirmed && !reviewingEdit && (active || view.editing));
             for (const table of content.querySelectorAll(".cs-leave-table")) table.resizeObserver?.disconnect();
             content.replaceChildren();
             changedControl = changedWords = false;
@@ -2737,6 +2775,9 @@ export function watchSecretHint(stage, hint) {
             draftTimer = setTimeout(flush, 400);
         }
         function send(action, data, onSuccess) {
+            if (data.changes?.rows && rendered.rowsScheme != null) {
+                data = {...data, rows_scheme_id: rendered.rowsScheme};
+            }
             queue = queue.then(async () => {
                 const form = new FormData();
                 form.set("action", action);
@@ -2766,34 +2807,49 @@ export function watchSecretHint(stage, hint) {
         function readAll() {
             const changes = Object.assign({}, ...allControls.map(([step, read]) => stepChanges(step, read())));
             const starter = allControls.some(([step]) => step.control === "leave_starters");
-            if (starter && changes.country !== view.value.country) delete changes.keys;
-            if ("scheme_id" in changes && String(changes.scheme_id) !== String(view.value.scheme_id)) {
+            if (starter && changes.country !== rendered.country) delete changes.keys;
+            if ("scheme_id" in changes && String(changes.scheme_id) !== rendered.scheme) {
                 delete changes.rows;
             }
             return changes;
         }
-        function stepsChanged() {
-            return allControls.map(([step]) => step.id).join(",") !== view.steps.filter(step => step.row === undefined).map(step => step.id).join(",");
+        function controlScope(page) {
+            const dates = page.steps.find(step => step.control === "pay_month_dates");
+            return {
+                rowsScheme: dates?.choices.schemeId,
+                scheme: String(dates?.choices.schemeId ?? page.value.scheme_id ?? ""),
+                country: page.value.country,
+                steps: JSON.stringify(page.steps.map(({id, control, row}) => [id, control, row])),
+            };
+        }
+        function changedScope() {
+            const current = controlScope(view);
+            if (current.scheme !== rendered.scheme) return labels.checkScheme;
+            if (current.country !== rendered.country || current.steps !== rendered.steps) return labels.checkAnswers;
+            return "";
         }
         let draftFlight = Promise.resolve(true);
+        let submitFlight;
         function flush() {
             clearTimeout(draftTimer);
+            if (submitFlight) return submitFlight;
             if (busy) return queue;
             draftFlight = draftFlight.then(saveDraft);
             return draftFlight;
         }
         async function saveDraft() {
+            if (changedScope()) {
+                if (!busy) refreshChangedScope();
+                return false;
+            }
             if (changedControl && allControls.length && !askingPerson) {
                 const changes = readAll();
-                const countryChanged = Object.hasOwn(changes, "country") && changes.country !== view.value.country;
-                const schemeChanged = "scheme_id" in changes && String(changes.scheme_id) !== String(view.value.scheme_id);
                 changedControl = false;
                 if (!await send("pack_edit_many", {changes})) {
                     changedControl = true;
                     return false;
                 }
                 if (!words.value && changedWords) changedWords = false;
-                if (!busy && (stepsChanged() || countryChanged || schemeChanged) && !changedControl && !changedWords) render(false);
             } else if (changedControl && readControl && active && !askingPerson) {
                 const value = readControl();
                 changedControl = false;
@@ -2801,6 +2857,10 @@ export function watchSecretHint(stage, hint) {
                     changedControl = true;
                     return false;
                 }
+            }
+            if (!busy && changedScope() && !changedControl && !changedWords) {
+                active = view.step || view.steps[0];
+                render(false);
             }
             if (changedWords && !askingPerson) {
                 changedWords = false;
@@ -2820,21 +2880,19 @@ export function watchSecretHint(stage, hint) {
         }
         if (view.routes) return routeTable();
         words.addEventListener("input", () => { if (!askingPerson) { changedWords = true; schedule(); } });
-        submit.addEventListener("click", async () => {
+        submit.addEventListener("click", () => {
             if (busy) return;
             clearTimeout(draftTimer);
-            busy = submit.disabled = true;
-            // Wait for the whole draft, including its response handler and any
-            // follow-up words, before reading the controls and edit revision.
-            root.inert = true;
-            try {
-                await draftFlight;
-                await submitAnswer();
-            } finally {
+            // Read the displayed controls now. Only the revision comes from
+            // the pending draft. Navigation must wait for this whole operation.
+            const payload = captureSubmit();
+            root.inert = busy = submit.disabled = true;
+            submitFlight = draftFlight.then(() => submitAnswer(payload)).finally(() => {
                 root.inert = busy = submit.disabled = false;
-            }
+                submitFlight = null;
+            });
         });
-        async function submitAnswer() {
+        function captureSubmit() {
             let action, data;
             if (askingPerson) {
                 action = "pack_request";
@@ -2853,12 +2911,29 @@ export function watchSecretHint(stage, hint) {
                 action = "pack_confirm";
                 data = {};
             }
-            const pendingTable = changedControl && active && timeTables.has(active.control) && readControl;
+            let draft;
+            if (action === "pack_read") {
+                if (allControls.length) draft = ["pack_edit_many", {changes: readAll()}];
+                else if (changedControl && active && timeTables.has(active.control) && readControl) {
+                    draft = ["pack_edit", {changes: stepChanges(active, readControl())}];
+                }
+            }
+            return {action, data, draft};
+        }
+        function refreshChangedScope() {
+            const message = changedScope();
+            if (!message) return false;
+            active = view.step || view.steps[0];
+            reviewingEdit = false;
+            render(false);
+            notice(message);
+            return true;
+        }
+        async function submitAnswer({action, data, draft}) {
+            if (refreshChangedScope()) return false;
             changedControl = changedWords = false;
-            if (action === "pack_read" && allControls.length && !await send("pack_edit_many", {changes: readAll()})) return;
-            if (action === "pack_read" && pendingTable &&
-                !await send("pack_edit", {changes: stepChanges(active, readControl())})) return;
-            await send(action, data, () => {
+            if (draft && (!await send(...draft) || refreshChangedScope())) return false;
+            return send(action, data, () => {
                 root.inert = false;
                 afterSubmit();
             });
@@ -2971,7 +3046,7 @@ export function watchSecretHint(stage, hint) {
             find("[data-add-step]").open = false;
         }
         stepFields(row);
-        [...row.querySelectorAll('input:not([type="hidden"]),select,button')].find(el => el.getClientRects().length)?.focus();
+        [...row.querySelectorAll('input:not([type="hidden"]),textarea,select,button')].find(el => el.getClientRects().length)?.focus();
         mark();
     }
     find("[data-add-row]")?.addEventListener("click", () => appendRow());
