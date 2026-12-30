@@ -2224,7 +2224,7 @@
     "langs": {
       "en": {
         "title": "Compare pay with last month and download results",
-        "seconds": 62,
+        "seconds": 63,
         "phrases": [
           "compare payslips",
           "compare payroll",
@@ -2245,7 +2245,7 @@
       },
       "vi": {
         "title": "So sánh lương với tháng trước và tải kết quả",
-        "seconds": 62,
+        "seconds": 64,
         "phrases": [
           "so sánh phiếu lương",
           "so sánh lương",
@@ -2265,7 +2265,7 @@
       },
       "id": {
         "title": "Bandingkan gaji dengan bulan lalu dan unduh hasil",
-        "seconds": 62,
+        "seconds": 63,
         "phrases": [
           "bandingkan gaji",
           "bandingkan penggajian",
@@ -2386,7 +2386,7 @@
       },
       "vi": {
         "title": "Tải tệp ngân hàng",
-        "seconds": 70,
+        "seconds": 72,
         "phrases": [
           "tải tệp ngân hàng",
           "tải file ngân hàng"
@@ -2644,7 +2644,7 @@
     "langs": {
       "en": {
         "title": "Add a one-off bonus to a pay run",
-        "seconds": 100,
+        "seconds": 95,
         "phrases": [
           "pay a bonus",
           "add a one off bonus",
@@ -2663,7 +2663,7 @@
       },
       "vi": {
         "title": "Thêm khoản thưởng một lần vào đợt lương",
-        "seconds": 105,
+        "seconds": 96,
         "phrases": [
           "trả thưởng",
           "thêm tiền thưởng",
@@ -2682,7 +2682,7 @@
       },
       "id": {
         "title": "Tambahkan bonus satu kali ke penggajian",
-        "seconds": 100,
+        "seconds": 95,
         "phrases": [
           "bayar bonus",
           "tambahkan bonus",
@@ -2715,7 +2715,7 @@
     "langs": {
       "en": {
         "title": "Set up a loan or salary advance",
-        "seconds": 66,
+        "seconds": 68,
         "phrases": [
           "give a loan",
           "set up a salary advance",
@@ -2753,7 +2753,7 @@
       },
       "id": {
         "title": "Buat pinjaman atau uang muka gaji",
-        "seconds": 66,
+        "seconds": 68,
         "phrases": [
           "beri pinjaman",
           "buat pinjaman karyawan",
@@ -2787,27 +2787,43 @@
     "langs": {
       "en": {
         "title": "See who is late or missing today",
-        "seconds": null,
+        "seconds": 60,
         "phrases": [
           "who is late today",
           "who has not clocked in"
         ],
-        "voices": [],
-        "captions": []
+        "voices": [
+          "en",
+          "vi",
+          "id"
+        ],
+        "captions": [
+          "en",
+          "vi",
+          "id"
+        ]
       },
       "vi": {
         "title": "Xem ai đi trễ hoặc chưa vào làm hôm nay",
-        "seconds": null,
+        "seconds": 60,
         "phrases": [
           "ai đi trễ hôm nay",
           "ai chưa chấm công"
         ],
-        "voices": [],
-        "captions": []
+        "voices": [
+          "en",
+          "vi",
+          "id"
+        ],
+        "captions": [
+          "en",
+          "vi",
+          "id"
+        ]
       },
       "id": {
         "title": "Lihat siapa yang terlambat atau belum masuk hari ini",
-        "seconds": null,
+        "seconds": 60,
         "phrases": [
           "siapa yang terlambat hari ini",
           "siapa belum absen"
@@ -2841,27 +2857,43 @@
     "langs": {
       "en": {
         "title": "Check hours and download the sheet",
-        "seconds": null,
+        "seconds": 66,
         "phrases": [
           "download hours",
           "export the hours grid"
         ],
-        "voices": [],
-        "captions": []
+        "voices": [
+          "en",
+          "vi",
+          "id"
+        ],
+        "captions": [
+          "en",
+          "vi",
+          "id"
+        ]
       },
       "vi": {
         "title": "Kiểm tra giờ làm và tải bảng giờ làm",
-        "seconds": null,
+        "seconds": 66,
         "phrases": [
           "tải bảng giờ làm",
           "xuất giờ làm"
         ],
-        "voices": [],
-        "captions": []
+        "voices": [
+          "en",
+          "vi",
+          "id"
+        ],
+        "captions": [
+          "en",
+          "vi",
+          "id"
+        ]
       },
       "id": {
         "title": "Periksa jam kerja dan unduh tabelnya",
-        "seconds": null,
+        "seconds": 66,
         "phrases": [
           "unduh jam kerja",
           "ekspor jam kerja"
@@ -2892,27 +2924,43 @@
     "langs": {
       "en": {
         "title": "Approve several team requests at once",
-        "seconds": null,
+        "seconds": 67,
         "phrases": [
           "approve several requests",
           "approve selected requests"
         ],
-        "voices": [],
-        "captions": []
+        "voices": [
+          "en",
+          "vi",
+          "id"
+        ],
+        "captions": [
+          "en",
+          "vi",
+          "id"
+        ]
       },
       "vi": {
         "title": "Duyệt nhiều yêu cầu của nhóm cùng lúc",
-        "seconds": null,
+        "seconds": 67,
         "phrases": [
           "duyệt nhiều yêu cầu",
           "duyệt các yêu cầu đã chọn"
         ],
-        "voices": [],
-        "captions": []
+        "voices": [
+          "en",
+          "vi",
+          "id"
+        ],
+        "captions": [
+          "en",
+          "vi",
+          "id"
+        ]
       },
       "id": {
         "title": "Setujui beberapa pengajuan tim sekaligus",
-        "seconds": null,
+        "seconds": 67,
         "phrases": [
           "setujui beberapa pengajuan",
           "setujui permintaan sekaligus"
@@ -2943,27 +2991,43 @@
     "langs": {
       "en": {
         "title": "Copy last week’s shifts",
-        "seconds": null,
+        "seconds": 71,
         "phrases": [
           "copy last week's shifts",
           "copy a roster"
         ],
-        "voices": [],
-        "captions": []
+        "voices": [
+          "en",
+          "vi",
+          "id"
+        ],
+        "captions": [
+          "en",
+          "vi",
+          "id"
+        ]
       },
       "vi": {
         "title": "Sao chép ca làm tuần trước",
-        "seconds": null,
+        "seconds": 71,
         "phrases": [
           "sao chép tuần",
           "sao chép lịch ca"
         ],
-        "voices": [],
-        "captions": []
+        "voices": [
+          "en",
+          "vi",
+          "id"
+        ],
+        "captions": [
+          "en",
+          "vi",
+          "id"
+        ]
       },
       "id": {
         "title": "Salin sif minggu lalu",
-        "seconds": null,
+        "seconds": 71,
         "phrases": [
           "salin sif",
           "salin jadwal kerja"
@@ -2997,27 +3061,43 @@
     "langs": {
       "en": {
         "title": "Ask for overtime for someone",
-        "seconds": null,
+        "seconds": 66,
         "phrases": [
           "ask for overtime for someone",
           "request overtime for an employee"
         ],
-        "voices": [],
-        "captions": []
+        "voices": [
+          "en",
+          "vi",
+          "id"
+        ],
+        "captions": [
+          "en",
+          "vi",
+          "id"
+        ]
       },
       "vi": {
         "title": "Xin tăng ca cho nhân viên",
-        "seconds": null,
+        "seconds": 66,
         "phrases": [
           "xin tăng ca cho nhân viên",
           "tạo yêu cầu làm thêm giờ cho nhân viên"
         ],
-        "voices": [],
-        "captions": []
+        "voices": [
+          "en",
+          "vi",
+          "id"
+        ],
+        "captions": [
+          "en",
+          "vi",
+          "id"
+        ]
       },
       "id": {
         "title": "Ajukan lembur untuk karyawan",
-        "seconds": null,
+        "seconds": 66,
         "phrases": [
           "ajukan lembur untuk karyawan",
           "minta lembur untuk staf"
@@ -3048,27 +3128,43 @@
     "langs": {
       "en": {
         "title": "Make a repeating shift pattern",
-        "seconds": null,
+        "seconds": 73,
         "phrases": [
           "make a shift pattern",
           "repeat shifts"
         ],
-        "voices": [],
-        "captions": []
+        "voices": [
+          "en",
+          "vi",
+          "id"
+        ],
+        "captions": [
+          "en",
+          "vi",
+          "id"
+        ]
       },
       "vi": {
         "title": "Tạo lịch xoay ca lặp lại",
-        "seconds": null,
+        "seconds": 73,
         "phrases": [
           "tạo lịch xoay ca",
           "tạo mẫu ca lặp lại"
         ],
-        "voices": [],
-        "captions": []
+        "voices": [
+          "en",
+          "vi",
+          "id"
+        ],
+        "captions": [
+          "en",
+          "vi",
+          "id"
+        ]
       },
       "id": {
         "title": "Buat pola sif berulang",
-        "seconds": null,
+        "seconds": 73,
         "phrases": [
           "buat pola sif",
           "jadwal sif berulang"
@@ -3102,27 +3198,43 @@
     "langs": {
       "en": {
         "title": "Reopen a locked week",
-        "seconds": null,
+        "seconds": 60,
         "phrases": [
           "reopen a week",
           "unlock a week"
         ],
-        "voices": [],
-        "captions": []
+        "voices": [
+          "en",
+          "vi",
+          "id"
+        ],
+        "captions": [
+          "en",
+          "vi",
+          "id"
+        ]
       },
       "vi": {
         "title": "Mở lại tuần đã khóa",
-        "seconds": null,
+        "seconds": 60,
         "phrases": [
           "mở lại tuần",
           "mở khóa tuần"
         ],
-        "voices": [],
-        "captions": []
+        "voices": [
+          "en",
+          "vi",
+          "id"
+        ],
+        "captions": [
+          "en",
+          "vi",
+          "id"
+        ]
       },
       "id": {
         "title": "Buka kembali minggu yang dikunci",
-        "seconds": null,
+        "seconds": 60,
         "phrases": [
           "buka kembali minggu",
           "buka kunci minggu"
@@ -3156,27 +3268,43 @@
     "langs": {
       "en": {
         "title": "Upload a punch file",
-        "seconds": null,
+        "seconds": 68,
         "phrases": [
           "upload a punch file",
           "import punches"
         ],
-        "voices": [],
-        "captions": []
+        "voices": [
+          "en",
+          "vi",
+          "id"
+        ],
+        "captions": [
+          "en",
+          "vi",
+          "id"
+        ]
       },
       "vi": {
         "title": "Nhập tệp chấm công từ máy",
-        "seconds": null,
+        "seconds": 68,
         "phrases": [
           "nhập tệp chấm công",
           "nhập lượt chấm"
         ],
-        "voices": [],
-        "captions": []
+        "voices": [
+          "en",
+          "vi",
+          "id"
+        ],
+        "captions": [
+          "en",
+          "vi",
+          "id"
+        ]
       },
       "id": {
         "title": "Unggah file absensi mesin",
-        "seconds": null,
+        "seconds": 68,
         "phrases": [
           "unggah file absensi",
           "impor data absensi"
@@ -3210,27 +3338,43 @@
     "langs": {
       "en": {
         "title": "Ask a time clock to resend punches",
-        "seconds": null,
+        "seconds": 68,
         "phrases": [
           "time clock stopped sending",
           "resend punches"
         ],
-        "voices": [],
-        "captions": []
+        "voices": [
+          "en",
+          "vi",
+          "id"
+        ],
+        "captions": [
+          "en",
+          "vi",
+          "id"
+        ]
       },
       "vi": {
         "title": "Yêu cầu máy chấm công gửi lại lượt chấm",
-        "seconds": null,
+        "seconds": 68,
         "phrases": [
           "máy chấm công ngừng gửi",
           "gửi lại lượt chấm"
         ],
-        "voices": [],
-        "captions": []
+        "voices": [
+          "en",
+          "vi",
+          "id"
+        ],
+        "captions": [
+          "en",
+          "vi",
+          "id"
+        ]
       },
       "id": {
         "title": "Minta mesin absensi mengirim ulang data",
-        "seconds": null,
+        "seconds": 68,
         "phrases": [
           "mesin absensi berhenti mengirim",
           "kirim ulang data absensi"
@@ -3264,27 +3408,43 @@
     "langs": {
       "en": {
         "title": "Match a clock number to a person",
-        "seconds": null,
+        "seconds": 61,
         "phrases": [
           "match a clock number",
           "assign a clock number"
         ],
-        "voices": [],
-        "captions": []
+        "voices": [
+          "en",
+          "vi",
+          "id"
+        ],
+        "captions": [
+          "en",
+          "vi",
+          "id"
+        ]
       },
       "vi": {
         "title": "Ghép số trên máy chấm công với nhân viên",
-        "seconds": null,
+        "seconds": 61,
         "phrases": [
           "ghép số trên máy",
           "gán mã chấm công"
         ],
-        "voices": [],
-        "captions": []
+        "voices": [
+          "en",
+          "vi",
+          "id"
+        ],
+        "captions": [
+          "en",
+          "vi",
+          "id"
+        ]
       },
       "id": {
         "title": "Cocokkan nomor mesin absensi dengan karyawan",
-        "seconds": null,
+        "seconds": 61,
         "phrases": [
           "cocokkan nomor mesin absensi",
           "hubungkan nomor absen"
