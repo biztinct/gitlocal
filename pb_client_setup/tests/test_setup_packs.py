@@ -52,6 +52,9 @@ class TestSetupPacks(ClaimCase, TransactionCase):
         count = rows.search_count([('answer_id', '=', answer.id)])
         reader = self.row(answer, self.analyst)
         self.assertTrue(reader['read_only'] and reader['blocked'])
+        if pack.name in ('review_date', 'review_scores'):
+            self.assertIn('Example year', reader['text'])
+            self.assertNotIn('Please answer', reader['text'])
         self.assertFalse(reader['link']['action'])
         self.assertEqual(rows.search_count([('answer_id', '=', answer.id)]), count)
         with self.assertRaises(AccessError):
@@ -112,9 +115,39 @@ class TestSetupPacks(ClaimCase, TransactionCase):
         for bad in (dict(prepare=True, look=False), dict(prepare=False, voice=True)):
             with self.assertRaises(UserError):
                 pack.clean(bad)
-        self.exercise(pack, dict(look=True, prepare=True), dict(look=True, prepare=True, decide=True))
+        raw = dict(look=True, prepare=True)
+        answer = self.confirm(pack, raw)
+        row = self.row(answer, self.service)
+        self.assertIn('already allowed to decide', row['blocked'])
+        self.assertEqual(row['link']['context']['pb_lens'], 'payai_can_act')
+        with self.assertRaisesRegex(UserError, 'already allowed to decide'):
+            self.change(answer)
+        self.assertFalse(self.company.payai_tier_look)
         self.assertTrue(self.company.payai_tier_decide)
         self.assertEqual(self.other.payai_tier_look, untouched)
+
+    def test_actions_restore_dormant_preparation(self):
+        pack = self.installed('ws_16')
+        self.company.write(dict(payai_tier_look=False, payai_tier_prepare=True, payai_tier_decide=False))
+        untouched = self.other.payai_tier_look
+        self.exercise(pack, dict(look=True, prepare=True), dict(look=True, prepare=True, decide=True))
+        self.assertFalse(self.company.payai_tier_decide)
+        self.assertTrue(self.company.payai_tier_prepare)
+        self.assertEqual(self.other.payai_tier_look, untouched)
+
+    def test_sheet_and_policy_require_the_owning_role(self):
+        for key, payload in [('in_07', dict(on=True)), ('ws_17', dict(on=False))]:
+            with self.subTest(key=key):
+                pack = self.installed(key)
+                reviewer = type(pack)(self.analyst.env, pack.question.with_env(self.analyst.env))
+                self.assertTrue(reviewer.role_issue())
+                before = pack.current(self.company)
+                answer = self.confirm(pack, payload)
+                row = self.row(answer, self.analyst)
+                self.assertTrue(row['read_only'] and row['blocked'])
+                with self.assertRaises(AccessError):
+                    reviewer.apply(payload, self.company)
+                self.assertEqual(pack.current(self.company), before)
 
     def test_sheet(self):
         pack = self.installed('in_07')
@@ -130,19 +163,43 @@ class TestSetupPacks(ClaimCase, TransactionCase):
 
     def test_hr_owner(self):
         pack = self.installed('cm_03')
+        value = pack.clean(dict(owner=self.analyst.env.user.login))
+        self.assertIn('cannot open it', str(pack.compare(self.company, value)['after_lines']))
+        self.assertFalse(pack.extra_lines(self.company, dict(owner=self.service.env.uid)))
         self.exercise(pack, dict(owner=self.analyst.env.user.login), dict(owner=1))
         self.assertEqual(pack.clean(dict(owner=False)), dict(owner=False))
+
+    def test_deleted_question_owner_blocks_undo(self):
+        pack = self.installed('cm_03')
+        user = self.env['res.users'].with_context(no_reset_password=True).create(dict(
+            name='Example owner', login='example-owner@example.invalid', company_id=self.company.id,
+            company_ids=[Command.set(self.company.ids)], group_ids=[Command.set(self.env.ref('base.group_user').ids)]))
+        answer = self.confirm(pack, dict(owner=user.id))
+        self.assertTrue(self.change(answer)['can_undo'])
+        user.unlink()
+        self.assertFalse(pack.current(self.company)['owner'])
+        self.assert_changed(answer)
 
     def test_policy_questions(self):
         pack = self.installed('ws_17')
         raw = dict(on=True, person_day=4, company_day=40)
         self.assertTrue(pack.blocked(self.company, raw))
-        self.env['payroll.ai.config'].create(dict(provider_type='ollama', purpose='policy_answers',
+        self.company.write(dict(pb_policy_ai_on=True, pb_policy_ai_person_day=60, pb_policy_ai_company_day=10))
+        config = self.env['payroll.ai.config'].create(dict(provider_type='ollama', purpose='policy_answers',
             model_name='example', company_id=self.company.id, is_active=True))
         self.env['pb.policy.document'].create(dict(name='Example handbook', filename='handbook.txt',
             file=base64.b64encode(b'Leave requests must be sent to the manager at least one week before the first day of leave.'),
             company_id=self.company.id, published=True))
-        self.exercise(pack, raw, dict(raw, person_day=41))
+        self.exercise(pack, raw, dict(raw, person_day=41), limited=True)
+        self.assertEqual(pack.current(self.company), dict(on=True, person_day=60, company_day=10))
+        pack.env[pack.model].set_switch(False)
+        answer = self.service._answer_for(pack.question.id)[-1]
+        self.assertTrue(self.change(answer)['can_undo'])
+        config.unlink()
+        self.assertTrue(pack.issue(self.company, raw))
+        self.assertTrue(self.row(answer, self.service)['can_undo'])
+        self.change(answer, 'undo')
+        self.assertEqual(pack.current(self.company), dict(on=False, person_day=60, company_day=10))
         self.assertFalse(self.other.pb_policy_ai_on)
 
     def test_reminders(self):
@@ -168,6 +225,7 @@ class TestSetupPacks(ClaimCase, TransactionCase):
 
     def test_reports(self):
         pack = self.installed('le_13')
+        pack.write_values(dict(report_pack=True, report_pack_period='monthly', report_pack_email=''))
         raw = dict(report_pack=True, report_pack_period='weekly', report_pack_email='training@example.invalid')
         self.exercise(pack, raw, dict(raw, report_pack_email='not an address'))
 
@@ -180,6 +238,76 @@ class TestSetupPacks(ClaimCase, TransactionCase):
         raw = pack.current(self.company)
         raw['vn'] = not raw['vn']
         self.exercise(pack, raw, dict(raw, vn=2), limited=True)
+
+    def test_paused_course_rules_need_a_counted_tick(self):
+        pack = self.installed('le_01')
+        desk = pack.env[pack.model]
+        desk.switch_pack('vn', True)
+        rules = self.env['pb.training.requirement'].with_context(active_test=False)
+        rule = rules.search([('company_id', '=', self.company.id), ('pack_key', '=', 'vn_osh')], limit=1)
+        self.assertTrue(rule)
+        channel = self.env['slide.channel'].with_company(self.company).create(dict(name='Example course'))
+        rule.write(dict(active=True, auto_assign=True, channel_id=channel.id, ratio_people=0))
+        desk.switch_pack('vn', False)
+        self.assertTrue(rule.pack_paused)
+        answer = self.confirm(pack, dict(pack.current(self.company), vn=True))
+        row = self.row(answer, self.service)
+        tick = next(w for w in row['confirmations'] if w['code'] == 'auto-vn-1')
+        self.assertIn('automatically', tick['message'])
+        self.assertNotIn('nobody', tick['message'])
+        self.assertTrue(self.change(answer, omit=tick['code'])['save_failed'])
+        self.assertFalse(rule.active)
+        self.assertTrue(self.change(answer)['can_undo'])
+        self.assertTrue(rule.active and rule.auto_assign)
+        rule.auto_assign = False
+        self.assert_changed(answer)
+        rule.unlink()
+        self.assert_changed(answer)
+
+    def assert_changed(self, answer):
+        self.assertFalse(self.row(answer, self.service).get('can_undo'))
+        with self.assertRaises(UserError):
+            self.change(answer, 'undo')
+
+    def test_company_setting_changed_after_save(self):
+        pack = self.installed('in_07')
+        self.company.pb_records_sheet_details_now = False
+        answer = self.confirm(pack, dict(on=True))
+        self.assertTrue(self.change(answer)['can_undo'])
+        pack.write_values(dict(on=False))
+        self.assert_changed(answer)
+
+    def test_country_blanks_keep_and_remove_is_explicit(self):
+        pack = self.installed('hi_01')
+        country = self.env.ref('base.sg').id
+        rule = self.env['pb.hiring.country.rule'].create(dict(
+            company_id=self.company.id, country_id=country, recruiter_id=self.service.env.uid,
+            ta_lead_id=self.service.env.uid, cover_hr_fallback_id=self.settings.env.uid,
+            ta_absent_from='2031-02-02', ta_absent_until='2031-02-05'))
+        paused = self.env['pb.hiring.country.rule'].create(dict(
+            company_id=self.company.id, country_id=self.env.ref('base.vn').id,
+            active=False, recruiter_id=self.analyst.env.uid))
+        options = pack.client_steps({})[0]['choices']
+        self.assertNotIn('inactive', options)
+        self.assertIn(str(country), options['countries'])
+        self.assertNotIn(str(paused.country_id.id), options['countries'])
+        self.assertIn('add_country', options)
+        row = dict(country=country, recruiter=self.analyst.env.uid, lead=False, standin=False, start='', end='')
+        answer = self.confirm(pack, dict(rows=[row]))
+        self.assertIn('confidential', str(self.row(answer, self.service)['confirmations']))
+        self.assertTrue(self.change(answer)['can_undo'])
+        self.assertEqual(rule.ta_lead_id.id, self.service.env.uid)
+        self.assertEqual(rule.cover_hr_fallback_id.id, self.settings.env.uid)
+        self.assertEqual(str(rule.ta_absent_from), '2031-02-02')
+        self.assertEqual(str(rule.ta_absent_until), '2031-02-05')
+        answer = self.confirm(pack, dict(rows=[dict(row, lead='remove', standin='remove')]))
+        self.assertIn('Remove', str(self.row(answer, self.service)['after_lines']))
+        self.assertTrue(self.change(answer)['can_undo'])
+        self.assertFalse(rule.ta_lead_id or rule.cover_hr_fallback_id or rule.ta_absent_from or rule.ta_absent_until)
+        rule.recruiter_id = self.service.env.uid
+        self.assert_changed(answer)
+        rule.unlink()
+        self.assert_changed(answer)
 
     def test_country_people(self):
         pack = self.installed('hi_01')
@@ -206,8 +334,64 @@ class TestSetupPacks(ClaimCase, TransactionCase):
         self.assertTrue(foreign.active)
         self.assertEqual(foreign.title, 'Keep this task')
 
+    def test_joining_list_in_the_clients_language_and_a_second_save(self):
+        pack = self.installed('hi_16')
+        self.env['res.lang']._activate_lang('vi_VN')
+        login = 'example-joining@example.invalid'
+        user = self.env['res.users'].with_context(no_reset_password=True).create(dict(
+            name='Example contact', login=login, lang='vi_VN', company_id=self.company.id,
+            company_ids=[Command.set(self.company.ids)],
+            group_ids=[Command.set(self.env.ref('pb_client_setup.group_cs_client').ids)]))
+        contact = self.env['pb.cs.contact'].create(dict(
+            plan_id=self.plan.id, name=user.name, email=login, user_id=user.id))
+        self.plan.write(dict(mode='client', main_contact_id=contact.id))
+        client = self.env['pb.cs.plan'].with_user(user).with_context(lang='vi_VN', allowed_company_ids=self.company.ids)
+        tasks = self.env['pb.hiring.prejoin.template'].with_context(lang='en_US')
+        first, second, removed = tasks.create([
+            dict(company_id=self.company.id, title=name, sequence=index, owner='hr')
+            for index, name in enumerate(('Prepare desk', 'Welcome call', 'Collect keys'), 1)])
+        first.with_context(lang='vi_VN').title = 'Chuẩn bị bàn'
+        second.with_context(lang='vi_VN').title = 'Gọi chào mừng'
+        foreign = tasks.create(dict(company_id=self.other.id, title='Meet Example Colleague'))
+        plan, _, _, question, empty = client._answer_for(pack.question.id)
+        initial = plan._pack_client_view(question, empty)['initial']
+        self.assertNotIn(foreign.title, str(initial))
+        self.assertFalse(pack.prefill(self.other))
+        rows = {r['id']: r for r in initial['rows']}
+        self.assertEqual(rows[first.id]['title'], 'Chuẩn bị bàn')
+        added = dict(id=False, title='Gửi thư', kind='todo', owner='hr', days=-3)
+        raw = dict(rows=[dict(rows[second.id], title='Gọi điện'), rows[first.id], added])
+        mail = self.queue()
+        answer = client._save_answer(question.id, 0, 'confirm', raw)
+        self.assertEqual(answer.value['lang'], 'vi_VN')
+        text = self.row(answer, self.analyst)['text']
+        self.assertIn('Gọi điện', text)
+        self.assertNotIn('todo', text)
+        self.assertNotIn('Please answer', text)
+        self.assertTrue(self.change(answer)['can_undo'])
+        self.assertEqual(first.title, 'Prepare desk')
+        self.assertEqual(second.title, 'Welcome call')
+        self.assertEqual(second.with_context(lang='vi_VN').title, 'Gọi điện')
+        self.assertFalse(removed.active)
+        saved = pack.current(self.company, answer.value)
+        self.assertEqual([r['id'] for r in saved['rows'][:2]], [second.id, first.id])
+        new_id = saved['rows'][-1]['id']
+        self.assertEqual(pack.review_payload(self.company, answer.value), saved)
+        self.assertFalse(pack.match_equal(saved, dict(saved, rows=list(reversed(saved['rows'])))))
+        self.assertFalse(answer.value['rows'][-1]['id'])
+        raw['rows'][-1] = dict(added, days=-7)
+        answer = client._save_answer(question.id, answer.revision, 'confirm', raw)
+        self.assertTrue(self.change(answer)['can_undo'])
+        actual = pack.current(self.company, answer.value)
+        self.assertEqual([r['id'] for r in actual['rows']], [second.id, first.id, new_id])
+        self.assertEqual(actual['rows'][-1]['days'], -7)
+        self.assertEqual(len(pack.templates(self.company, 'vi_VN').filtered(lambda t: t.title == 'Gửi thư')), 1)
+        self.assertTrue(foreign.active)
+        self.assertEqual(mail, self.queue())
+
     def test_papers(self):
         pack = self.installed('op_05')
+        self.company.write(dict(pb_joining_day_place='  Original place  ', pb_joining_day_bring='  Original items  '))
         raw = dict(trigger='on_accept', auto_invite=not pack.current(self.company)['auto_invite'],
                    place='Front desk', bring='Work pass')
         self.exercise(pack, raw, dict(raw, trigger='later'), limited=True)
@@ -218,7 +402,9 @@ class TestSetupPacks(ClaimCase, TransactionCase):
 
     def test_interviews(self):
         pack = self.installed('op_02')
-        raw = pack.current(self.company)
+        pack.write_values(dict(note_sharing=False))
+        raw = dict(pack.current(self.company), note_sharing=True)
+        self.assertIn('Notes shared earlier', str(pack.confirmation(raw, self.company)))
         raw['line_managers_move'] = not raw['line_managers_move']
         self.exercise(pack, raw, dict(raw, signoff_advisory=True), limited=True)
 
@@ -240,6 +426,69 @@ class TestSetupPacks(ClaimCase, TransactionCase):
         day = fields.Date.context_today(self.service) - timedelta(days=1)
         raw = dict(cycle=self.year(pack), reveal='date', reveal_date=str(day))
         self.exercise(pack, raw, dict(raw, reveal='release'), limited=True)
+
+    def test_manager_done_without_finished_reviews(self):
+        pack = self.installed('ta_06')
+        raw = dict(cycle=self.year(pack), reveal='manager_done')
+        form = pack.form(self.company, raw)
+        form.write(dict(reveal='date', reveal_date=fields.Date.context_today(self.service) + timedelta(days=10)))
+        answer = self.confirm(pack, raw)
+        self.assertFalse(self.row(answer, self.service)['confirmations'])
+        self.assertTrue(self.change(answer)['can_undo'])
+        self.assertEqual(form.reveal, 'manager_done')
+        form.write(dict(reveal='date', reveal_date=fields.Date.context_today(self.service) + timedelta(days=5)))
+        self.assert_changed(answer)
+        form.unlink()
+        self.assert_changed(answer)
+
+    def test_finished_reviews_need_a_tick_even_in_a_batch(self):
+        pack = self.installed('ta_06')
+        raw = dict(cycle=self.year(pack), reveal='manager_done')
+        form = pack.form(self.company, raw)
+        today = fields.Date.context_today(self.service)
+        form.write(dict(reveal='date', reveal_date=today + timedelta(days=10)))
+        employee = self.env['hr.employee'].create(dict(name='Example team member', company_id=self.company.id))
+        sheet = self.env['pb.goal.set'].create(dict(employee_id=employee.id, cycle_id=form.cycle_id.id))
+        review = sheet._ensure_review('year_end', form.cycle_id.date_end)
+        entry = self.env['pb.review.entry'].create(dict(review_id=review.id, form_id=form.id, mgr_state='done'))
+        answer = self.confirm(pack, raw)
+        mail = self.queue()
+        row = self.row(answer, self.service)
+        self.assertIn('Example year', self.row(answer, self.analyst)['text'])
+        self.assertIn('straight away', str(pack.effects(dict(raw, reveal='date', reveal_date=str(today)), self.company)))
+        tick, = row['confirmations']
+        self.assertEqual(tick['code'], 'show-1')
+        self.assertIn('Undo cannot hide', tick['message'])
+        batch = self.service.change_review(self.service.review_settings()['token'], 'update', value=[answer.id])
+        self.assertEqual(batch['batch_summary'], dict(saved=0, not_saved=1))
+        self.assertTrue(self.change(answer, omit=tick['code'])['save_failed'])
+        self.assertFalse(entry._may_show(today))
+        self.assertTrue(self.change(answer)['can_undo'])
+        self.assertTrue(entry._may_show(today))
+        self.assertEqual(self.queue(), mail)
+
+    def test_old_answers_with_unsaved_acceptance_are_asked_again(self):
+        examples = {
+            'hi_01': {'rows': [{'0': 'Singapore', '1': 'Recruitment team'}]},
+            'ta_05': {'rows': [{'0': 'Goals', '1': '70'}]},
+            'le_11': {'words': 'Up to twenty courses'},
+            'le_12': {'rows': [{'0': 'Yes', '1': 'Yes', '2': '30'}]},
+            'le_13': {'rows': [{'0': 'Yes', '1': 'Weekly', '2': 'team@example.invalid'}]},
+        }
+        answers = self.env['pb.cs.answer']
+        for key, raw in examples.items():
+            question = self.env.ref('pb_client_setup.q_' + key)
+            answer = answers.create(dict(plan_id=self.plan.id, question_id=question.id,
+                                         state='answered', value=raw, revision=1))
+            self.env['pb.cs.requirement'].create(dict(answer_id=answer.id, revision=1,
+                                                     decision='accepted', reviewed=raw))
+            answers |= answer
+        migration = Path(__file__).parents[1] / 'migrations/19.0.18.1.0/end-migrate.py'
+        runpy.run_path(str(migration))['migrate'](self.env.cr, '19.0.18.0.0')
+        for answer in answers:
+            self.assertEqual(answer.state, 'open')
+            self.assertTrue(answer.released_current)
+            self.assertEqual(answer.released_value, examples[answer.question_id.bank_key.lower().replace('-', '_')])
 
     def test_earlier_decision_is_history(self):
         pack = self.installed('ws_16')

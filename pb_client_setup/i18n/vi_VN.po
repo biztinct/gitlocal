@@ -14979,6 +14979,7 @@ msgstr "Vui lòng trả lời lại câu hỏi này."
 #. odoo-python
 #: code:addons/pb_client_setup/controllers/answers.py:0
 #: code:addons/pb_client_setup/models/company_packs.py:0
+#: code:addons/pb_client_setup/models/hiring_packs.py:0
 msgid "Remove"
 msgstr "Xóa"
 
@@ -15163,6 +15164,7 @@ msgstr ""
 #: code:addons/pb_client_setup/models/approval_route.py:0
 #: code:addons/pb_client_setup/models/pay_rows.py:0
 #: code:addons/pb_client_setup/models/people_packs.py:0
+#: code:addons/pb_client_setup/models/setup_packs.py:0
 msgid "The earlier value could not be restored. Nothing was changed."
 msgstr "Không thể khôi phục giá trị trước đó. Không có gì thay đổi."
 
@@ -26029,14 +26031,6 @@ msgstr "%(count)s ngày tính từ ngày nhận việc"
 
 #. module: pb_client_setup
 #. odoo-python
-#: code:addons/pb_client_setup/models/setup_packs.py:0
-msgid "%(count)s finished reviews will be shared on the next daily run."
-msgstr ""
-"Hệ thống sẽ chia sẻ %(count)s đánh giá đã hoàn tất trong lần chạy hằng ngày "
-"tiếp theo."
-
-#. module: pb_client_setup
-#. odoo-python
 #: code:addons/pb_client_setup/models/hiring_packs.py:0
 msgid "Add a row and try again."
 msgstr "Thêm một dòng rồi thử lại."
@@ -26301,14 +26295,6 @@ msgstr "Nhân viên mới sẽ nhận lời mời qua email."
 msgid "New questions go to %(name)s. Older questions stay where they are."
 msgstr ""
 "Câu hỏi mới sẽ được gửi đến %(name)s. Câu hỏi cũ vẫn giữ nguyên nơi nhận."
-
-#. module: pb_client_setup
-#. odoo-python
-#: code:addons/pb_client_setup/models/hiring_packs.py:0
-msgid "New roles go to this recruiter. Open roles keep their recruiter."
-msgstr ""
-"Vị trí mới sẽ giao cho người tuyển dụng này. Vị trí đang mở vẫn giữ người "
-"tuyển dụng cũ."
 
 #. module: pb_client_setup
 #. odoo-python
@@ -26634,3 +26620,75 @@ msgstr "Không đọc vì tiêu đề có thể chứa mật khẩu hoặc khóa
 #: code:addons/pb_client_setup/models/reading.py:0
 msgid "Not read because it may contain a password or key — %(title)s"
 msgstr "Không đọc vì có thể chứa mật khẩu hoặc khóa — %(title)s"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/setup_packs.py:0
+msgid "%(count)s finished reviews can be read by their employees straight away. Undo cannot hide them again."
+msgstr "Nhân viên có thể đọc ngay %(count)s bản đánh giá đã hoàn tất của mình. Thao tác hoàn tác không thể ẩn lại các bản đánh giá đó."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/setup_packs.py:0
+msgid "%(country)s — %(count)s rules will assign courses automatically from tomorrow."
+msgstr "%(country)s — %(count)s quy tắc sẽ tự động giao khóa học từ ngày mai."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/setup_packs.py:0
+msgid "%(country)s — 1 rule will assign courses automatically from tomorrow."
+msgstr "%(country)s — 1 quy tắc sẽ tự động giao khóa học từ ngày mai."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/setup_packs.py:0
+msgid "1 finished review can be read by the employee straight away. Undo cannot hide it again."
+msgstr "Nhân viên có thể đọc ngay 1 bản đánh giá đã hoàn tất. Thao tác hoàn tác không thể ẩn lại bản đánh giá đó."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/setup_packs.py:0
+msgid "Notes shared earlier can be read again by the people they were shared with."
+msgstr "Những người từng được chia sẻ ghi chú sẽ đọc lại được các ghi chú đó."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/setup_packs.py:0
+msgid "PayAI is already allowed to decide here. Turn that on or off in PayAI settings first."
+msgstr "PayAI đã được phép ra quyết định ở đây. Trước tiên, hãy bật hoặc tắt quyền đó trong phần cài đặt PayAI."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/setup_packs.py:0
+msgid "Reports will be on, but nobody will receive them."
+msgstr "Báo cáo sẽ được bật nhưng không có ai nhận."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/setup_packs.py:0
+msgid "This person is not in HR, so they will be told about a question but cannot open it."
+msgstr "Người này không thuộc bộ phận nhân sự nên sẽ nhận được thông báo khi có câu hỏi nhưng không thể mở câu hỏi đó."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/hiring_packs.py:0
+msgid "Add a country"
+msgstr "Thêm quốc gia"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/hiring_packs.py:0
+msgid "Remove the away dates"
+msgstr "Xóa ngày vắng mặt"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/hiring_packs.py:0
+msgid "This recruiter can open and edit new roles, including confidential roles, and read their offers. Open roles keep their recruiter."
+msgstr "Người tuyển dụng này có thể mở và sửa các vị trí mới, kể cả vị trí bảo mật, và đọc thư mời làm việc cho các vị trí đó. Các vị trí đang tuyển vẫn giữ người tuyển dụng cũ."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/setup_packs.py:0
+msgid "This person is not in HR. They can open questions as an administrator."
+msgstr "Người này không thuộc bộ phận nhân sự. Họ có thể mở câu hỏi với quyền quản trị viên."

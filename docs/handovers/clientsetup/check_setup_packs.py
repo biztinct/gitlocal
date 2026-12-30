@@ -90,6 +90,47 @@ class SetupPacks(unittest.TestCase):
             with self.assertRaises(ValueError):
                 self.ns['_day'](day)
 
+    def test_dormant_switches_and_old_limits(self):
+        pack = self.pack('payai_actions')
+        company = SimpleNamespace(payai_tier_decide=True)
+        pack.current = lambda company: dict(look=False, prepare=True)
+        self.assertIn('already allowed to decide', pack.issue(company, dict(look=True, prepare=False)))
+        self.assertFalse(pack.restore_issue(company, dict(look=False, prepare=True)))
+        rules = self.pack('interview_rules')
+        rules.current = lambda company: dict(note_sharing=False)
+        self.assertEqual([t['code'] for t in rules.effects(dict(note_sharing=True, line_managers_move=False),
+                                                          self.company)], ['notes'])
+        policy = self.pack('policy_questions')
+        before = dict(on=True, person_day=30, company_day=10)
+        with self.assertRaises(ValueError):
+            policy.clean(before)
+        writes = []
+        policy.write_values = writes.append
+        policy.current = lambda company, scope: writes[-1]
+        policy.confirmations = ('policy',)
+        policy.restore_snapshot(self.company, {}, [], dict(value=before, hidden={}))
+        self.assertEqual(writes, [before])
+
+    def test_matching_joining_tasks_reserves_existing_ids(self):
+        pack = self.pack('joining_list')
+        pack.from_answer = lambda value: dict(value, rows=[dict(r) for r in value['rows']])
+        pack.templates = lambda company, lang: [
+            SimpleNamespace(id=i, active=i != 2, kind='todo', title='Gửi thư') for i in (1, 2, 3)]
+        value = dict(lang='vi_VN', rows=[dict(id=i, kind='todo', title='Gửi thư') for i in (False, 1, False)])
+        resolved = pack.review_payload(self.company, value)
+        self.assertEqual([r['id'] for r in resolved['rows']], [3, 1, False])
+        self.assertFalse(value['rows'][0]['id'])
+
+    def test_recruiter_optional_fields(self):
+        pack = self.pack('hiring_people')
+        pack.from_answer = lambda value: dict(rows=[dict(value)])
+        old = dict(lead=12, standin=15, start='2031-03-01', end='2031-03-12')
+        pack.current = lambda company, payload: dict(rows=[old])
+        blank = dict(lead=False, standin=False, start='', end='')
+        self.assertEqual(pack.review_payload(self.company, blank)['rows'], [old])
+        remove = dict.fromkeys(blank, 'remove')
+        self.assertEqual(pack.review_payload(self.company, remove)['rows'], [blank])
+
     def test_refusals(self):
         for result in (False, dict(ok=False, msg='private_detail'), dict(error='private_detail')):
             with self.assertRaises(ValueError) as error:

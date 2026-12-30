@@ -69,7 +69,8 @@ def _cell(env, spec, value):
 
 
 class SetupValues(TimeChecks, Pack):
-    # The client must never receive the site's current names, switches or limits.
+    # Never expose current settings in client comparisons. JoiningList
+    # explicitly prefills only this company's own checklist for editing.
     private_current = True
     own_rights = True
     shared = False
@@ -112,9 +113,12 @@ class SetupValues(TimeChecks, Pack):
         if reason or not undo:
             return reason
         try:
-            return self.issue(company, payload)
+            return self.restore_issue(company, payload)
         except UserError as error:
             return str(error)
+
+    def restore_issue(self, company, payload):
+        return self.issue(company, payload)
 
     def person_choices(self, term):
         # Like the approval picker, return only matches for this company.
@@ -249,9 +253,14 @@ class SetupValues(TimeChecks, Pack):
         return reviewed
 
     def restore_snapshot(self, company, saved, records, snapshot):
-        # Recheck the original values and permissions, including former staff accounts.
-        self._check_confirmations(snapshot['value'])
-        super().restore_snapshot(company, saved, records, snapshot)
+        # Review has checked the administrator, target and saved revision.
+        # An exact snapshot need not pass today's client entry rules.
+        before = snapshot['value']
+        self._check_confirmations(before)
+        self.write_values(before)
+        self.verify(company, before, saved)
+        if self.hidden(company, before) != snapshot.get('hidden', {}):
+            raise UserError(_('The earlier value could not be restored. Nothing was changed.'))
 
 
 class PayAI(SetupValues):
@@ -278,10 +287,15 @@ class PayAI(SetupValues):
             value['look'] = self.current(company)['look']
         return value
 
+    def restore_issue(self, company, payload):
+        if payload and payload.get('look') and company.payai_tier_decide and not self.current(company)['look']:
+            return _('PayAI is already allowed to decide here. Turn that on or off in PayAI settings first.')
+        return False
+
     def issue(self, company, payload):
         if payload and payload['prepare'] and not (payload['look'] if 'look' in payload else self.current(company)['look']):
             return _('PayAI needs to look things up before it can prepare changes.')
-        return False
+        return self.restore_issue(company, payload)
 
     def hidden(self, company, payload):
         # Read-back checks the two controls that set-up must never touch.
@@ -301,7 +315,7 @@ class PayAI(SetupValues):
         return {key: section['payai_tier_' + key] for key in self.fields}
 
     def extra_lines(self, company, payload, snapshot=None):
-        if company.payai_tier_decide:
+        if company.payai_tier_decide and company.payai_tier_look and payload.get('look'):
             return [('', _('PayAI can already make decisions. This answer leaves that setting alone.'))]
         return []
 
@@ -364,6 +378,15 @@ class AskHR(SetupValues):
             approval_person(self.env, company, payload['owner'])
         return False
 
+    def extra_lines(self, company, payload, snapshot=None):
+        if payload.get('owner'):
+            owner = self.env['res.users'].browse(payload['owner']).exists()
+            if owner and self.env.ref('hr.group_hr_user') not in owner.all_group_ids:
+                if self.env.ref('base.group_system') in owner.all_group_ids:
+                    return [('', _('This person is not in HR. They can open questions as an administrator.'))]
+                return [('', _('This person is not in HR, so they will be told about a question but cannot open it.'))]
+        return []
+
     def effects(self, payload, company):
         return [_tick('owner', _('New questions go to %(name)s. Older questions stay where they are.',
                                  name=self.lines(payload, company)[0][1]))]
@@ -403,6 +426,10 @@ class PolicyQuestions(SetupValues):
     def review_payload(self, company, value, reviewed=None):
         value = self.from_answer(value)
         return value if value['on'] else dict(self.current(company), on=False)
+
+    def undo_blocked(self, company, saved):
+        # Readiness is required only for the value being restored.
+        return self.review_access(company)
 
     def issue(self, company, payload):
         if payload and payload['on']:
@@ -551,6 +578,8 @@ class TrainingReports(LearningValues):
 
     def effects(self, payload, company):
         if payload['report_pack']:
+            if not payload['report_pack_email']:
+                return [_tick('report', _('Reports will be on, but nobody will receive them.'))]
             return [_tick('report', _('From tomorrow, reports go to %(emails)s.', emails=payload['report_pack_email']))]
         return super().effects(payload, company)
 
@@ -610,7 +639,27 @@ class CountryCourses(SetupValues):
         return dict(rules=[[r.id, str(r.write_date), r.active, r.pack_paused, r.auto_assign] for r in rules])
 
     def effects(self, payload, company):
-        return [_tick('rules', _('Adding rules assigns nobody. Check each rule before turning on automatic assignments.'))]
+        from odoo.addons.pb_training.models.requirement import PACK_BY_CC
+        before = self.current(company)
+        choices = self.choices(company)
+        rules = self.env['pb.training.requirement'].with_context(active_test=False)
+        ticks = []
+        for cc, on in payload.items():
+            if not on or before[cc]:
+                continue
+            key = PACK_BY_CC[cc]['key']
+            count = rules.search_count([
+                ('company_id', '=', company.id), ('pack_key', '=', key), ('pack_paused', '=', True),
+                ('auto_assign', '=', True), ('channel_id', '!=', False), ('rule_id', '=', False),
+                ('schedule_id', '=', False), ('ratio_people', '=', 0),
+                ('code', 'in', rules._templates(key).mapped('code'))])
+            if count:
+                country = choices[cc]['label']
+                message = (_('%(country)s — 1 rule will assign courses automatically from tomorrow.', country=country)
+                           if count == 1 else _('%(country)s — %(count)s rules will assign courses automatically from tomorrow.',
+                                               country=country, count=count))
+                ticks.append(_tick('auto-%s-%s' % (cc, count), message))
+        return ticks or [_tick('rules', _('Adding rules assigns nobody. Check each rule before turning on automatic assignments.'))]
 
     def write_values(self, payload):
         before = self.current(self.env.company)
@@ -620,7 +669,8 @@ class CountryCourses(SetupValues):
 
     def restore_snapshot(self, company, saved, records, snapshot):
         # The service puts new copies away, keeping their history.
-        self.apply(snapshot['value'], company)
+        self._check_confirmations(snapshot['value'])
+        self.write_values(snapshot['value'])
         self.verify(company, snapshot['value'], saved)
 
 
@@ -633,8 +683,11 @@ class Hiring(SetupValues):
             return _('Only the talent lead can save this.')
         return False
 
-    def act(self, verb, **values):
-        return _check(self.env[self.model].act(verb, values))
+    def act(self, verb, *, lang=None, **values):
+        board = self.env[self.model]
+        if lang:
+            board = board.with_context(lang=lang)
+        return _check(board.act(verb, values))
 
 
 class HiringSwitches(Hiring):
@@ -652,9 +705,12 @@ class HiringSwitches(Hiring):
         return {key: flag(self.env, SWITCHES[key]) for key in self.fields}
 
     def effects(self, payload, company):
+        ticks = []
         if payload['line_managers_move']:
-            return [_tick('move', _('Managers can move candidates for their own roles'))]
-        return []
+            ticks.append(_tick('move', _('Managers can move candidates for their own roles')))
+        if payload['note_sharing'] and not self.current(company)['note_sharing']:
+            ticks.append(_tick('notes', _('Notes shared earlier can be read again by the people they were shared with.')))
+        return ticks
 
     def write_values(self, payload):
         before = self.current(self.env.company)
@@ -855,13 +911,6 @@ class ReviewScores(ReviewForm):
     def effects(self, payload, company):
         return [_tick('score', _('This changes the score used for pay reviews.'))]
 
-    def restore_snapshot(self, company, saved, records, snapshot):
-        # An existing draft may have unfinished shares. Restore those exact
-        # values without allowing a client to propose an invalid total.
-        self._check_confirmations(snapshot['value'])
-        self.write_values(snapshot['value'])
-        self.verify(company, snapshot['value'], saved)
-
 
 class ReviewDate(ReviewForm):
     name = 'review_date'
@@ -888,14 +937,15 @@ class ReviewDate(ReviewForm):
         return value
 
     def effects(self, payload, company):
-        if (payload['reveal'] == 'date' and payload['reveal_date']
+        if payload['reveal'] == 'manager_done' or (
+                payload['reveal'] == 'date' and payload['reveal_date']
                 and _day(payload['reveal_date']) <= str(fields.Date.context_today(self.env[self.model]))):
             count = self.env['pb.review.entry'].search_count([
                 ('form_id', '=', self.form(company, payload).id), ('released_at', '=', False), ('mgr_state', '=', 'done')])
-            return [_tick('show-%s' % count, _('%(count)s finished reviews will be shared on the next daily run.', count=count))]
+            if count == 1:
+                return [_tick('show-1', _('1 finished review can be read by the employee straight away. Undo cannot hide it again.'))]
+            if count:
+                return [_tick('show-%s' % count, _(
+                    '%(count)s finished reviews can be read by their employees straight away. Undo cannot hide them again.',
+                    count=count))]
         return []
-
-    def restore_snapshot(self, company, saved, records, snapshot):
-        self._check_confirmations(snapshot['value'])
-        self.write_values(snapshot['value'])
-        self.verify(company, snapshot['value'], saved)

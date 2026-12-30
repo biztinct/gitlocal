@@ -48,13 +48,18 @@ class CountryPeople(HiringRows):
         countries = self.env['res.country'].search([])
         return dict(countries={str(c.id): c.name for c in countries}, fallback=_('All other countries'),
                     recruiter=_('Recruiter'), lead=_('Talent lead'), standin=_('Stand-in'),
-                    start=_('First day away'), end=_('Last day away'))
+                    start=_('First day away'), end=_('Last day away'), remove=_('Remove'))
 
     def client_steps(self, payload):
         steps = self.steps(payload)
         if self.available():
             choices = steps[0]['choices']
-            choices['inactive'] = [cid for cid, rule in self.rules(self.env.company, None).items() if not rule.active]
+            active = {str(cid) for cid, rule in self.rules(self.env.company, None).items() if rule.active}
+            countries = choices['countries']
+            choices['countries'] = {cid: name for cid, name in countries.items() if cid in active}
+            choices['add_country'] = _('Add a country')
+            # The picker must not distinguish paused countries from new ones.
+            choices['available'] = {cid: name for cid, name in countries.items() if cid not in active}
             choices['names'] = {r[k]: approval_name(self.env, self.env.company, r[k])
                                 for r in payload.get('rows', []) if isinstance(r, dict)
                                 for k in self.people if type(r.get(k)) is int and 0 < r[k] <= 2147483647}
@@ -72,13 +77,38 @@ class CountryPeople(HiringRows):
             if country in seen:
                 raise UserError(_('Use one row per country.'))
             seen.add(country)
-            people = {key: approval_person(self.env, self.env.company, row.get(key))
-                      if key == 'recruiter' or row.get(key) else False for key in self.people}
-            start, end = [(_day(row[k]) if row.get(k) else '') for k in ('start', 'end')]
-            if bool(start) != bool(end) or start > end or (start and not people['standin']):
-                raise UserError(_('Choose a stand-in and check both dates.'))
+            people = {'recruiter': approval_person(self.env, self.env.company, row.get('recruiter'))}
+            for key in ('lead', 'standin'):
+                person = row.get(key)
+                people[key] = ('remove' if person == 'remove' else
+                               approval_person(self.env, self.env.company, person) if person else False)
+            start, end = [row.get(k) or '' for k in ('start', 'end')]
+            if 'remove' in (start, end) or people['standin'] == 'remove':
+                if any(day and day != 'remove' for day in (start, end)):
+                    raise UserError(_('Choose a stand-in and check both dates.'))
+                start = end = 'remove'
+            else:
+                start, end = [_day(day) if day else '' for day in (start, end)]
+                if start and end and start > end:
+                    raise UserError(_('Choose a stand-in and check both dates.'))
             result.append(dict(people, country=country, start=start, end=end))
         return dict(rows=result)
+
+    def review_payload(self, company, value, reviewed=None):
+        payload = self.from_answer(value)
+        for row, before in zip(payload['rows'], self.current(company, payload)['rows']):
+            for key in ('lead', 'standin', 'start', 'end'):
+                empty = '' if key in ('start', 'end') else False
+                row[key] = empty if row[key] == 'remove' else row[key] or before.get(key, empty)
+            if bool(row['start']) != bool(row['end']) or row['start'] > row['end'] or (
+                    row['start'] and not row['standin']):
+                raise UserError(_('Choose a stand-in and check both dates.'))
+        return payload
+
+    def _clean_for_save(self, payload):
+        # Direct callers must also resolve blanks. The review passes the
+        # original keep/remove instructions, never an ambiguous empty value.
+        return self.review_payload(self.env.company, payload)
 
     def rules(self, company, payload):
         domain = [('company_id', '=', company.id)]
@@ -109,16 +139,30 @@ class CountryPeople(HiringRows):
         lines = []
         for row in payload['rows']:
             country = opts['countries'].get(str(row['country']), opts['fallback'])
-            details = [opts[k] + ' · ' + approval_name(self.env, company, row[k]) for k in self.people if row.get(k)]
-            if row.get('start'):
+            details = [opts[k] + ' · ' + (opts['remove'] if row[k] == 'remove' else approval_name(self.env, company, row[k]))
+                       for k in self.people if row.get(k)]
+            if row.get('start') == 'remove':
+                details.append(_('Remove the away dates'))
+            elif row.get('start') or row.get('end'):
                 details.append(row['start'] + ' – ' + row['end'])
             if row.get('inactive'):
                 details.insert(0, _('Switched off'))
             lines.append((country, ' · '.join(details) or _('Not set yet')))
         return lines
 
+    def extra_lines(self, company, payload, snapshot=None):
+        opts = self.choices(company)
+        lines = []
+        previous = snapshot.get('value') if snapshot else self.current(company, payload)
+        for row, before in zip(payload['rows'], (previous or {}).get('rows', [])):
+            country = opts['countries'].get(str(row['country']), opts['fallback'])
+            for key in ('lead', 'standin', 'start', 'end'):
+                if before.get(key) and not row.get(key):
+                    lines.append((country, opts[key] + ' · ' + opts['remove']))
+        return lines
+
     def effects(self, payload, company):
-        ticks = [_tick('roles', _('New roles go to this recruiter. Open roles keep their recruiter.'))]
+        ticks = [_tick('roles', _('This recruiter can open and edit new roles, including confidential roles, and read their offers. Open roles keep their recruiter.'))]
         if any(not r.active for r in self.rules(company, payload).values()):
             ticks.append(_tick('restore', _('Bring the switched-off countries back.')))
         return ticks
@@ -183,9 +227,14 @@ class CountryPeople(HiringRows):
 
 class JoiningList(HiringRows):
     name = 'joining_list'
+    fields = ('rows', 'lang')
 
-    def templates(self, company):
-        return self.env['pb.hiring.prejoin.template'].with_context(active_test=False).search([
+    def match_equal(self, current, reviewed):
+        # The order of a joining checklist is part of the setting.
+        return self.equal(current, reviewed)
+
+    def templates(self, company, lang=None):
+        return self.env['pb.hiring.prejoin.template'].with_context(active_test=False, lang=lang or self.env.lang).search([
             ('company_id', '=', company.id)], order='sequence, id')
 
     def choices(self, company):
@@ -196,7 +245,7 @@ class JoiningList(HiringRows):
                     owners={key: self.env._(label) for key, label in PREJOIN_OWNERS}, min=-120, max=30)
 
     def prefill(self, company):
-        if self.available():
+        if self.available() and company == self.env.company:
             return self.read(company, None)
         return {}
 
@@ -204,7 +253,10 @@ class JoiningList(HiringRows):
         if not self.available():
             raise UserError(_('This setting is not available. Ask your administrator to set it up first.'))
         rows = self.rows(payload)
-        existing = {t.id: t.kind for t in self.templates(self.env.company) if t.active}
+        lang = payload.get('lang', self.env.lang)
+        if not isinstance(lang, str) or lang not in dict(self.env['res.lang'].get_installed()):
+            raise UserError(_('Check the joining list and try again.'))
+        existing = {t.id: t.kind for t in self.templates(self.env.company, lang) if t.active}
         specs = self.choices(self.env.company)
         result, seen = [], set()
         for row in rows:
@@ -223,11 +275,31 @@ class JoiningList(HiringRows):
             if type(days) is not int or not -120 <= days <= 30:
                 raise UserError(_('Choose from 120 days before joining to 30 days after.'))
             result.append(dict(row, title=title.strip(), days=days, id=ident))
-        return dict(rows=result)
+        return dict(rows=result, lang=lang)
+
+    def review_payload(self, company, value, reviewed=None):
+        payload = self.from_answer(value)
+        # A client's saved answer can still have no id for a task added by
+        # an earlier save. Reserve explicit ids before matching repeated titles.
+        used = {r['id'] for r in payload['rows'] if r['id']}
+        available = {}
+        for task in self.templates(company, payload['lang']):
+            if task.active and task.id not in used:
+                available.setdefault((task.kind, task.title), []).append(task.id)
+        for row in payload['rows']:
+            matches = available.get((row['kind'], row['title']))
+            if not row['id'] and matches:
+                row['id'] = matches.pop(0)
+        return payload
+
+    def _clean_for_save(self, payload):
+        return self.review_payload(self.env.company, payload)
 
     def read(self, company, payload):
-        return dict(rows=[dict(id=t.id, kind=t.kind, owner=t.owner, title=t.title, days=t.due_offset_days)
-                          for t in self.templates(company) if t.active])
+        lang = (payload or {}).get('lang') or self.env.lang
+        rows = [dict(id=t.id, kind=t.kind, owner=t.owner, title=t.title, days=t.due_offset_days)
+                for t in self.templates(company, lang) if t.active]
+        return dict(lang=lang, rows=rows)
 
     def lines(self, payload, company):
         choices = self.choices(company)
@@ -238,7 +310,7 @@ class JoiningList(HiringRows):
     def effects(self, payload, company):
         ticks = [_tick('join', _('New signed offers use this list. New joiners may get messages about their tasks.'))]
         keep = {r['id'] for r in payload['rows']}
-        removed = [r.title for r in self.templates(company) if r.active and r.id not in keep]
+        removed = [r.title for r in self.templates(company, payload.get('lang')) if r.active and r.id not in keep]
         if removed:
             ticks.append(_tick('remove', _('Take these tasks off the list for future offers. %(tasks)s',
                                             tasks=', '.join(removed))))
@@ -251,18 +323,22 @@ class JoiningList(HiringRows):
         return self.templates(company).filtered('active').ids
 
     def write_values(self, payload):
-        existing = {r.id: r for r in self.templates(self.env.company)}
+        lang = payload.get('lang') or self.env.lang
+        existing = {r.id: r for r in self.templates(self.env.company, lang)}
         ids = []
         for row in payload['rows']:
             ident = row['id']
+            changes = dict(days=row['days'], owner=row['owner'])
             if ident:
                 if ident not in existing or existing[ident].kind != row['kind']:
                     raise UserError(_('Check the joining list and try again.'))
                 if not existing[ident].active:
                     self.act('prejoin_tpl_restore', id=ident)
+                if existing[ident].title != row['title']:
+                    changes['title'] = row['title']
             else:
-                ident = self.act('prejoin_tpl_add', kind=row['kind'], title=row['title'])['id']
-            self.act('prejoin_tpl_save', id=ident, title=row['title'], days=row['days'], owner=row['owner'])
+                ident = self.act('prejoin_tpl_add', lang=lang, kind=row['kind'], title=row['title'])['id']
+            self.act('prejoin_tpl_save', lang=lang, id=ident, **changes)
             ids.append(ident)
         for ident, record in existing.items():
             if record.active and ident not in ids:
@@ -272,7 +348,7 @@ class JoiningList(HiringRows):
 
     def verify(self, company, expected, scope):
         rows = [dict(r, id=r['id'] or ident) for r, ident in zip(expected['rows'], self.written_ids, strict=True)]
-        return super().verify(company, dict(rows=rows), scope)
+        return super().verify(company, dict(expected, rows=rows), scope)
 
     def restore_rows(self, company, before, saved):
         self.write_values(before)

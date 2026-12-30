@@ -15185,6 +15185,7 @@ msgstr "Silakan jawab ulang pertanyaan ini."
 #. odoo-python
 #: code:addons/pb_client_setup/controllers/answers.py:0
 #: code:addons/pb_client_setup/models/company_packs.py:0
+#: code:addons/pb_client_setup/models/hiring_packs.py:0
 msgid "Remove"
 msgstr "Hapus"
 
@@ -15371,6 +15372,7 @@ msgstr ""
 #: code:addons/pb_client_setup/models/approval_route.py:0
 #: code:addons/pb_client_setup/models/pay_rows.py:0
 #: code:addons/pb_client_setup/models/people_packs.py:0
+#: code:addons/pb_client_setup/models/setup_packs.py:0
 msgid "The earlier value could not be restored. Nothing was changed."
 msgstr "Nilai sebelumnya tidak dapat dipulihkan. Tidak ada yang diubah."
 
@@ -26343,14 +26345,6 @@ msgstr "%(count)s hari sejak mulai bekerja"
 
 #. module: pb_client_setup
 #. odoo-python
-#: code:addons/pb_client_setup/models/setup_packs.py:0
-msgid "%(count)s finished reviews will be shared on the next daily run."
-msgstr ""
-"Sebanyak %(count)s ulasan yang selesai akan dibagikan pada proses harian "
-"berikutnya."
-
-#. module: pb_client_setup
-#. odoo-python
 #: code:addons/pb_client_setup/models/hiring_packs.py:0
 msgid "Add a row and try again."
 msgstr "Tambahkan satu baris lalu coba lagi."
@@ -26615,14 +26609,6 @@ msgstr "Staf baru akan menerima undangan melalui email."
 msgid "New questions go to %(name)s. Older questions stay where they are."
 msgstr ""
 "Pertanyaan baru dikirim ke %(name)s. Pertanyaan lama tetap di tempatnya."
-
-#. module: pb_client_setup
-#. odoo-python
-#: code:addons/pb_client_setup/models/hiring_packs.py:0
-msgid "New roles go to this recruiter. Open roles keep their recruiter."
-msgstr ""
-"Posisi baru ditangani perekrut ini. Posisi yang sudah terbuka tetap "
-"ditangani perekrut sebelumnya."
 
 #. module: pb_client_setup
 #. odoo-python
@@ -26953,3 +26939,75 @@ msgstr "Tidak dibaca karena judulnya mungkin berisi kata sandi atau kunci."
 #: code:addons/pb_client_setup/models/reading.py:0
 msgid "Not read because it may contain a password or key — %(title)s"
 msgstr "Tidak dibaca karena mungkin berisi kata sandi atau kunci — %(title)s"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/setup_packs.py:0
+msgid "%(count)s finished reviews can be read by their employees straight away. Undo cannot hide them again."
+msgstr "Karyawan dapat langsung membaca %(count)s hasil penilaian mereka yang sudah selesai. Membatalkan perubahan ini tidak akan menyembunyikannya lagi."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/setup_packs.py:0
+msgid "%(country)s — %(count)s rules will assign courses automatically from tomorrow."
+msgstr "%(country)s — %(count)s aturan akan menetapkan kursus secara otomatis mulai besok."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/setup_packs.py:0
+msgid "%(country)s — 1 rule will assign courses automatically from tomorrow."
+msgstr "%(country)s — 1 aturan akan menetapkan kursus secara otomatis mulai besok."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/setup_packs.py:0
+msgid "1 finished review can be read by the employee straight away. Undo cannot hide it again."
+msgstr "Karyawan dapat langsung membaca 1 hasil penilaian yang sudah selesai. Membatalkan perubahan ini tidak akan menyembunyikannya lagi."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/setup_packs.py:0
+msgid "Notes shared earlier can be read again by the people they were shared with."
+msgstr "Orang yang pernah menerima catatan yang dibagikan dapat membacanya lagi."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/setup_packs.py:0
+msgid "PayAI is already allowed to decide here. Turn that on or off in PayAI settings first."
+msgstr "PayAI sudah diizinkan untuk mengambil keputusan di sini. Aktifkan atau nonaktifkan izin itu di pengaturan PayAI terlebih dahulu."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/setup_packs.py:0
+msgid "Reports will be on, but nobody will receive them."
+msgstr "Laporan akan diaktifkan, tetapi tidak ada yang akan menerimanya."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/setup_packs.py:0
+msgid "This person is not in HR, so they will be told about a question but cannot open it."
+msgstr "Orang ini bukan anggota tim SDM. Mereka akan menerima pemberitahuan tentang pertanyaan, tetapi tidak dapat membukanya."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/hiring_packs.py:0
+msgid "Add a country"
+msgstr "Tambah negara"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/hiring_packs.py:0
+msgid "Remove the away dates"
+msgstr "Hapus tanggal ketidakhadiran"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/hiring_packs.py:0
+msgid "This recruiter can open and edit new roles, including confidential roles, and read their offers. Open roles keep their recruiter."
+msgstr "Perekrut ini dapat membuka dan mengubah posisi baru, termasuk posisi rahasia, serta membaca surat penawarannya. Posisi yang sudah dibuka tetap ditangani perekrut sebelumnya."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/setup_packs.py:0
+msgid "This person is not in HR. They can open questions as an administrator."
+msgstr "Orang ini bukan anggota tim SDM. Mereka dapat membuka pertanyaan sebagai administrator."

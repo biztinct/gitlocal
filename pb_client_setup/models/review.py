@@ -890,6 +890,18 @@ class Review(models.Model):
                 # A client can see the scheme recorded on this scoped answer,
                 # without gaining payroll access or a settings link.
                 sentence = adapter_for(plan.env, q).bind_history(requirement).preview(payload)
+            elif (getattr(adapter, 'name', '') in ('joining_list', 'review_scores', 'review_date')
+                  and adapter.review_access(self.env.company)):
+                # Only format the submitted fields. A scoped plan can resolve
+                # the year label without granting access to forms or settings.
+                presenter = adapter_for(plan.env, q)
+                try:
+                    submitted = presenter.lines(payload, plan.company_id)
+                    sentence = _text(submitted) or q.name
+                    if corrected:
+                        original_text = _text(presenter.lines(answer.value or {}, plan.company_id)) or q.name
+                except (UserError, AccessError, KeyError, TypeError, ValueError, AttributeError):
+                    sentence = original_text = q.name
             elif isinstance(adapter, TimeAnswer) and adapter.review_access(self.env.company):
                 # The plan already permits the reviewer to see the client's
                 # answer. Do not load a comparison or any resolved identities.
@@ -1515,7 +1527,7 @@ class Review(models.Model):
             snapshot['before_not_set'] = pack.not_set_yet(company)
         # Apply the original keep/remove instructions. Verify the complete
         # expected profile, including every value that was meant to stay put.
-        instructions = source if isinstance(pack, OptionalValues) else payload
+        instructions = source if isinstance(pack, OptionalValues) or pack.name == 'hiring_people' else payload
         records = pack.apply(instructions, company, snapshot=snapshot)
         actual = pack.verify(company, payload, payload)
         snapshot['saved_hidden'] = pack.saved_hidden(company, payload, snapshot)

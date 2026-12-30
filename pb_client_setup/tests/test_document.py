@@ -10,7 +10,7 @@ from odoo.tests import TransactionCase, tagged
 
 from ..controllers.requirements import word_document
 
-from .common import start_pay_scheme
+from .common import plain_section, start_pay_scheme
 
 
 @tagged('post_install', '-at_install')
@@ -178,9 +178,7 @@ class TestDocument(TransactionCase):
         self.assertFalse(self.doc()['confirmation'])
 
     def test_staff_warning_is_private_to_review_and_client_resave_keeps_decision(self):
-        # Keep a plain section for the earlier file and correction workflow.
-        self.env.ref('pb_client_setup.q_wf_24').adapter_key = 'wf_24'
-        q = self.env.ref('pb_client_setup.q_wf_24')
+        q = plain_section(self)
         self.plan.area_ids.filtered(lambda area: area.area_id == q.area_id).enabled = True
         answer = self.env['pb.cs.answer'].create(dict(plan_id=self.plan.id, question_id=q.id,
             answered_by=self.env.uid, state='answered', revision=1, sheet_revision=1,

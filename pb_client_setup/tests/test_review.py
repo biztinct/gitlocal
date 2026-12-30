@@ -7,6 +7,7 @@ from odoo.exceptions import AccessError, UserError
 from odoo.tests import TransactionCase, tagged
 
 from ..models.setting_adapters import Approval
+from .common import plain_section
 
 
 @tagged('post_install', '-at_install')
@@ -20,7 +21,7 @@ class TestReview(TransactionCase):
         cls.plan = cls.service._admin_plan()
 
     def answer(self, key, value, state='answered'):
-        question = self.env.ref('pb_client_setup.q_' + key)
+        question = plain_section(self) if key == 'plain' else self.env.ref('pb_client_setup.q_' + key)
         self.plan.area_ids.filtered(lambda area: area.area_id == question.area_id).enabled = True
         return self.env['pb.cs.answer'].create({'plan_id': self.plan.id, 'question_id': question.id,
             'state': state, 'value': value, 'revision': 1, 'answered_by': self.env.uid})
@@ -179,9 +180,7 @@ class TestReview(TransactionCase):
         self.assertFalse(self.env['hr.shift.template'].search_count([('company_id', '=', self.company.id)]))
 
     def test_plain_correction_survives_notes_files_and_restore(self):
-        # Keep a plain section for the earlier file and correction workflow.
-        self.env.ref('pb_client_setup.q_wf_24').adapter_key = 'wf_24'
-        answer = self.answer('wf_24', dict(choice='clock', words=''))
+        answer = self.answer('plain', dict(choice='clock', words=''))
         correction = dict(choice='both', words='')
         self.change('accept', answer, correction)
         self.change(value=[answer.id])
@@ -208,7 +207,7 @@ class TestReview(TransactionCase):
         self.assertEqual(row['value'], answer.value)
 
     def _plain_line(self, choice='clock'):
-        q = self.env.ref('pb_client_setup.q_wf_24')
+        q = plain_section(self)
         self.plan.area_ids.filtered(lambda area: area.area_id == q.area_id).enabled = True
         source = self.plan.env['pb.cs.source'].create(dict(plan_id=self.plan.id, author_id=self.env.uid,
             day=fields.Date.today(), name='Policies.pdf', kind='files'))
@@ -218,8 +217,6 @@ class TestReview(TransactionCase):
             evidence=[dict(key='s%s' % source.id, kind='files', quote='Access policy', revision=source.revision)]))
 
     def test_file_source_survives_notes_files_skip_restore_and_requires_individual_acceptance(self):
-        # Keep a plain section for the earlier file and correction workflow.
-        self.env.ref('pb_client_setup.q_wf_24').adapter_key = 'wf_24'
         line = self._plain_line()
         self.plan._accept_proposal(line, False)
         answer = line.accepted_id
@@ -279,9 +276,7 @@ class TestReview(TransactionCase):
             self.change(value=[answer.id])
 
     def test_hidden_correction_does_not_hide_a_matching_save(self):
-        # Keep a plain section for the earlier file and correction workflow.
-        self.env.ref('pb_client_setup.q_wf_24').adapter_key = 'wf_24'
-        answer = self.answer('wf_24', dict(choice='clock', words=''))
+        answer = self.answer('plain', dict(choice='clock', words=''))
         self.change('accept', answer, dict(choice='both'))
         self.assertEqual(self.change(value=[answer.id])['rows'][0]['kind'], 'updated')
         self.service._save_answer(answer.question_id.id, answer.revision, 'save', dict(choice='both'))
@@ -295,9 +290,7 @@ class TestReview(TransactionCase):
         self.assertEqual(row['value']['choice'], 'both')
 
     def test_equal_plain_suggestion_keeps_saved_decision(self):
-        # Keep a plain section for the earlier file and correction workflow.
-        self.env.ref('pb_client_setup.q_wf_24').adapter_key = 'wf_24'
-        answer = self.answer('wf_24', dict(choice='both', words=''))
+        answer = self.answer('plain', dict(choice='both', words=''))
         self.change('accept', answer)
         self.change(value=[answer.id])
         line = self._plain_line('both')
@@ -313,9 +306,7 @@ class TestReview(TransactionCase):
         self.assertEqual(self.service.review_settings()['rows'][0]['kind'], 'updated')
 
     def test_plain_autosave_hides_correction_until_original_returns(self):
-        # Keep a plain section for the earlier file and correction workflow.
-        self.env.ref('pb_client_setup.q_wf_24').adapter_key = 'wf_24'
-        answer = self.answer('wf_24', dict(choice='clock', words=''))
+        answer = self.answer('plain', dict(choice='clock', words=''))
         self.change('accept', answer, dict(choice='both'))
 
         def save(choice):
@@ -331,9 +322,7 @@ class TestReview(TransactionCase):
         self.assertFalse(save('clock')['corrected'])
 
     def test_rejected_correction_cannot_return_on_another_note(self):
-        # Keep a plain section for the earlier file and correction workflow.
-        self.env.ref('pb_client_setup.q_wf_24').adapter_key = 'wf_24'
-        answer = self.answer('wf_24', dict(choice='clock', words=''))
+        answer = self.answer('plain', dict(choice='clock', words=''))
         self.change('accept', answer, dict(choice='both'))
         self.service._save_answer(answer.question_id.id, answer.revision, 'clarify', dict(words='Morning team'))
         self.change('reject', answer)
@@ -343,9 +332,7 @@ class TestReview(TransactionCase):
         self.assertEqual(row['value'], answer.value)
 
     def test_older_correction_needs_a_matching_original(self):
-        # Keep a plain section for the earlier file and correction workflow.
-        self.env.ref('pb_client_setup.q_wf_24').adapter_key = 'wf_24'
-        answer = self.answer('wf_24', dict(choice='clock', words=''))
+        answer = self.answer('plain', dict(choice='clock', words=''))
         self.change('accept', answer, dict(choice='both'))
         answer.revision += 1
         self.service._save_answer(answer.question_id.id, answer.revision, 'clarify', dict(words='Morning team'))
@@ -355,9 +342,7 @@ class TestReview(TransactionCase):
         self.assertFalse(self.service.review_settings()['rows'][0]['corrected'])
 
     def test_only_an_actual_change_on_accept_is_a_correction(self):
-        # Keep a plain section for the earlier file and correction workflow.
-        self.env.ref('pb_client_setup.q_wf_24').adapter_key = 'wf_24'
-        answer = self.answer('wf_24', dict(choice='clock', words='Morning team'))
+        answer = self.answer('plain', dict(choice='clock', words='Morning team'))
         for choice in ('clock', 'both'):
             answer.revision += 1
             row = self.change('accept', answer, dict(choice=choice))['rows'][0]

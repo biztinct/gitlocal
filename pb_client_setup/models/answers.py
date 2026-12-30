@@ -409,6 +409,9 @@ class SetupAnswers(models.Model):
         earlier = answer.released_current and question.bank_key != 'WS-19'
         has_words = bool(answer._review_words())
         if pack and action in ('save', 'confirm'):
+            if pack.name == 'joining_list' and isinstance(payload, dict):
+                # Never take the language for a translated write from the browser.
+                payload = dict(payload, lang=self.env.lang)
             if answer.value and not answer.released_value and not pack.read_answer(answer.value):
                 vals['released_value'] = answer.value
             vals['guided_input'] = {}
