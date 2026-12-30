@@ -339,7 +339,7 @@ const timeTables = new Set(["claim_year_limits", "trip_cost_types", "job_levels"
 
 // Keep the positions of the original placeholders. A newly typed word
 // such as "manager" is ordinary text, even if it matches a displayed name.
-function showTaskTitle(field, row, template, terms) {
+function showTaskTitle(field, row, template, terms, standard) {
     let spans = [];
     let shown = "";
     let offset = 0;
@@ -352,6 +352,9 @@ function showTaskTitle(field, row, template, terms) {
         offset = match.index + token.length;
     }
     shown += template.slice(offset);
+    const original = row.title;
+    const initial = shown;
+    const placeholders = spans.map(span => ({...span}));
     field.value = shown;
     let selection;
     field.addEventListener("beforeinput", () => {
@@ -359,6 +362,13 @@ function showTaskTitle(field, row, template, terms) {
     });
     field.addEventListener("input", () => {
         const text = field.value;
+        if (standard && text === initial) {
+            row.title = original;
+            shown = text;
+            spans = placeholders.map(span => ({...span}));
+            selection = null;
+            return;
+        }
         let left = 0;
         let right = 0;
         const [start, end] = selection || [shown.length, 0];
@@ -554,7 +564,7 @@ export function timeControl(target, step, initial, labels, markControl) {
             const terms = standard ? c.taskWords : c.originalWords || c.taskWords;
             const title = field(card, row, "title", labels.taskName, "text");
             title.maxLength = 200;
-            if (standard || terms) showTaskTitle(title, row, template, terms || {});
+            if (standard || terms) showTaskTitle(title, row, template, terms || {}, standard);
             const cells = grid(card);
             field(cells, row, "kind", labels.taskType, c.kinds).disabled = Boolean(row.id);
             field(cells, row, "owner", labels.taskOwner, c.owners);
@@ -1340,9 +1350,9 @@ export function watchSecretHint(stage, hint) {
         if (button) button.hidden = !callback;
         retry = callback;
     }
-    function saving(active) {
-        find("[data-saved]").hidden = active;
-        find("[data-saving]").hidden = !active;
+    function saving(active, success = true) {
+        find("[data-saved]").hidden = active || !success;
+        find("[data-saving]").hidden = !active || !success;
     }
     function value() {
         const kind = editor?.dataset.shape;
@@ -1496,7 +1506,7 @@ export function watchSecretHint(stage, hint) {
             data.set("column_signature", page.dataset.columnSignature || "");
             const result = await request("/client-setup/answers/save", data, () => save(action));
             if (result && changed === version) dirty = false;
-            saving(dirty);
+            saving(changed !== version, !!result);
             return !!result;
         });
         return pending;
@@ -1523,7 +1533,7 @@ export function watchSecretHint(stage, hint) {
         let requestWords = "";
         let editing = false;
         let reviewingEdit = false;
-        let rendered;
+        let rowsScheme, starterCountry;
         let allControls = [];
         let readControl = null;
         let changedControl = false;
@@ -2171,7 +2181,7 @@ export function watchSecretHint(stage, hint) {
                     : action === "routes_draft" ? flush : () => submit.click();
                 const result = await request("/client-setup/answers/save", form, retry);
                 if (result?.tokens) for (const item of items) item.token = result.tokens[item.id] || item.token;
-                saving(false);
+                saving(false, !!result);
                 if (!result && !find("[data-error]").hidden) find("[data-error]").scrollIntoView({block: "center"});
                 return result;
             }
@@ -2574,7 +2584,8 @@ export function watchSecretHint(stage, hint) {
             return () => Object.fromEntries(Object.entries(reads).map(([key, read]) => [key, read()]));
         }
         function render(focus = true) {
-            rendered = controlScope(view);
+            rowsScheme = view.steps.find(step => step.control === "pay_month_dates")?.choices.schemeId;
+            starterCountry = view.value.country;
             showExample(!askingPerson && !view.confirmed && !reviewingEdit && (active || view.editing));
             for (const table of content.querySelectorAll(".cs-leave-table")) table.resizeObserver?.disconnect();
             content.replaceChildren();
@@ -2760,7 +2771,7 @@ export function watchSecretHint(stage, hint) {
         function markControl(event) {
             if (event?.target?.dataset.box === "scheme_id" && view.editing) {
                 const table = content.querySelector('[data-time-step="rows"]');
-                if (table) table.hidden = event.target.value !== String(view.value.scheme_id);
+                if (table) table.hidden = event.target.value !== String(rowsScheme ?? view.value.scheme_id);
             }
             changedControl = true;
             if (words.value && !(view.failed_read && words.value === view.words)) {
@@ -2775,8 +2786,8 @@ export function watchSecretHint(stage, hint) {
             draftTimer = setTimeout(flush, 400);
         }
         function send(action, data, onSuccess) {
-            if (data.changes?.rows && rendered.rowsScheme != null) {
-                data = {...data, rows_scheme_id: rendered.rowsScheme};
+            if (data.changes?.rows && rowsScheme != null) {
+                data = {...data, rows_scheme_id: rowsScheme};
             }
             queue = queue.then(async () => {
                 const form = new FormData();
@@ -2788,7 +2799,7 @@ export function watchSecretHint(stage, hint) {
                     view = result.pack_view;
                     if (onSuccess) onSuccess();
                 }
-                saving(changedControl || changedWords);
+                saving(changedControl || changedWords, !!result);
                 return !!result;
             });
             return queue;
@@ -2807,26 +2818,11 @@ export function watchSecretHint(stage, hint) {
         function readAll() {
             const changes = Object.assign({}, ...allControls.map(([step, read]) => stepChanges(step, read())));
             const starter = allControls.some(([step]) => step.control === "leave_starters");
-            if (starter && changes.country !== rendered.country) delete changes.keys;
-            if ("scheme_id" in changes && String(changes.scheme_id) !== rendered.scheme) {
+            if (starter && changes.country !== starterCountry) delete changes.keys;
+            if ("scheme_id" in changes && String(changes.scheme_id) !== String(rowsScheme ?? view.value.scheme_id)) {
                 delete changes.rows;
             }
             return changes;
-        }
-        function controlScope(page) {
-            const dates = page.steps.find(step => step.control === "pay_month_dates");
-            return {
-                rowsScheme: dates?.choices.schemeId,
-                scheme: String(dates?.choices.schemeId ?? page.value.scheme_id ?? ""),
-                country: page.value.country,
-                steps: JSON.stringify(page.steps.map(({id, control, row}) => [id, control, row])),
-            };
-        }
-        function changedScope() {
-            const current = controlScope(view);
-            if (current.scheme !== rendered.scheme) return labels.checkScheme;
-            if (current.country !== rendered.country || current.steps !== rendered.steps) return labels.checkAnswers;
-            return "";
         }
         let draftFlight = Promise.resolve(true);
         let submitFlight;
@@ -2838,18 +2834,14 @@ export function watchSecretHint(stage, hint) {
             return draftFlight;
         }
         async function saveDraft() {
-            if (changedScope()) {
-                if (!busy) refreshChangedScope();
-                return false;
-            }
             if (changedControl && allControls.length && !askingPerson) {
                 const changes = readAll();
                 changedControl = false;
+                if (!words.value) changedWords = false;
                 if (!await send("pack_edit_many", {changes})) {
                     changedControl = true;
                     return false;
                 }
-                if (!words.value && changedWords) changedWords = false;
             } else if (changedControl && readControl && active && !askingPerson) {
                 const value = readControl();
                 changedControl = false;
@@ -2857,10 +2849,6 @@ export function watchSecretHint(stage, hint) {
                     changedControl = true;
                     return false;
                 }
-            }
-            if (!busy && changedScope() && !changedControl && !changedWords) {
-                active = view.step || view.steps[0];
-                render(false);
             }
             if (changedWords && !askingPerson) {
                 changedWords = false;
@@ -2920,19 +2908,9 @@ export function watchSecretHint(stage, hint) {
             }
             return {action, data, draft};
         }
-        function refreshChangedScope() {
-            const message = changedScope();
-            if (!message) return false;
-            active = view.step || view.steps[0];
-            reviewingEdit = false;
-            render(false);
-            notice(message);
-            return true;
-        }
         async function submitAnswer({action, data, draft}) {
-            if (refreshChangedScope()) return false;
             changedControl = changedWords = false;
-            if (draft && (!await send(...draft) || refreshChangedScope())) return false;
+            if (draft && !await send(...draft)) return false;
             return send(action, data, () => {
                 root.inert = false;
                 afterSubmit();
@@ -3268,7 +3246,7 @@ export function watchSecretHint(stage, hint) {
                 find("[data-files]").append(line);
                 event.target.value = "";
             }
-            saving(false);
+            saving(false, !!result);
         };
         pending = pending.then(upload);
     });

@@ -18,7 +18,7 @@ def load():
     for filename, names in (
             ('credentials', None), ('released', {'numbered'}), ('models/setting_adapters', {'SettingAdapter'}),
             ('models/packs', {'_keys', '_integer', '_step', 'TimeChecks', 'Pack', '_text'}),
-            ('models/setup_packs', None), ('models/hiring_packs', None),
+            ('models/roster_packs', {'_later'}), ('models/setup_packs', None), ('models/hiring_packs', None),
             ('models/workbook', {'_setup_columns', '_setup_hint', '_setup_value', '_translated_yes_no'})):
         path = ROOT / (filename + '.py')
         tree = ast.parse(path.read_text())
@@ -207,6 +207,15 @@ class SetupPacks(unittest.TestCase):
         self.assertEqual(undo[0]['code'], 'rules')
         self.assertIn('Undo restores', undo[0]['message'])
         self.assertNotIn('Adding rules', undo[0]['message'])
+
+    def test_unavailable_policy_keeps_readable_answers(self):
+        policy = self.pack('policy_questions')
+        policy.available = lambda: False
+        self.assertEqual(policy.later(self.company)['status'], 'Not available here')
+        lines = policy.client_partial_lines(dict(on=True, person_day=4, company_day=40))
+        self.assertEqual(lines, [('Let staff ask about policies', 'Yes'),
+                                 ('Questions per person each day', '4'),
+                                 ('Questions per company each day', '40')])
 
     def test_limits(self):
         policy = self.pack('policy_questions')

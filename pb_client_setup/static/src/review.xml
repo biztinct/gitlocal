@@ -40,6 +40,8 @@
           </details>
           <div t-foreach="notices" t-as="item" t-key="item.history_key || item.id" class="pbgs-card pbgs-pad cs-controls">
             <div><small t-if="item.status" class="pbgs-eyebrow" t-esc="item.status"/><b t-esc="item.name"/><p t-esc="item.reason"/>
+              <p t-if="item.text" class="cs-copy" t-esc="item.text"/>
+              <p t-if="item.words" class="cs-copy" t-esc="item.words"/>
               <div t-foreach="item.files || []" t-as="file" t-key="file.id">
                 <a class="cs-link" t-attf-href="/client-setup/source?answer_file={{file.id}}" t-esc="file.name"/>
               </div>

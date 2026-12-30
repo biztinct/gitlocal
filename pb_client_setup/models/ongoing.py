@@ -147,7 +147,7 @@ class Ongoing(models.Model):
             actor_id=self.env.uid, kind=kind, **values))
 
     def _review_area(self, key):
-        qs = self._client_questions(self._question_scope(False)).filtered(lambda q: q.area_id.id == key)
+        qs = self._question_scope(False).filtered(lambda q: q.area_id.id == key)
         if not qs:
             raise UserError(self.env._('Choose a topic with questions.'))
         area = self.area_ids.filtered(lambda row: row.area_id.id == key)

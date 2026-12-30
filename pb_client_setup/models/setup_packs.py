@@ -100,7 +100,8 @@ class SetupValues(TimeChecks, Pack):
 
     def later(self, company):
         if not self.available():
-            return _later(_('We will ask this when the setting is available.'))
+            return dict(_later(_('We will ask this when the setting is available.')),
+                        status=self.env._('Not available here'))
         return False
 
     def role_issue(self):
@@ -441,12 +442,6 @@ class AskHR(SetupValues):
 class PolicyQuestions(SetupValues):
     name = ref = 'policy_questions'
     model = 'pb.policy.desk'
-
-    def later(self, company):
-        notice = super().later(company)
-        if notice:
-            notice['status'] = self.env._('Not available here')
-        return notice
 
     def choices(self, company):
         return {'on': self._yes(_('Let staff ask about policies')),

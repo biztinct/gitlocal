@@ -40,8 +40,6 @@ class ClientAnswers(http.Controller):
 
     def _pack_labels(self, secret_hint):
         return {
-            'checkScheme': request.env._('Check the dates for this pay scheme, then send again.'),
-            'checkAnswers': request.env._('The questions have changed. Check your answers, then send again.'),
             'money': money_labels(request.env),
             'jobTitle': request.env._('Job title'),
             'level': request.env._('Level'),

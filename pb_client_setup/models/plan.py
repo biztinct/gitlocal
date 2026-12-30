@@ -176,8 +176,8 @@ class SetupPlan(models.Model):
             areas = areas.filtered('enabled')
         questions = (self.env['pb.cs.question']._in_plan(self, areas.area_id) if editing
                      else self._question_scope(contact))
-        if editing and self._is_live():
-            questions = self._client_questions(questions)
+        if editing:
+            questions -= self._unavailable_questions(questions)
         if contact and not editing and contact != self.main_contact_id:
             areas = areas.filtered(lambda row: (self.mode == 'client' and row.owner_id == contact)
                                    or row.area_id in questions.area_id)

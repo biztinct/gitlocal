@@ -27201,13 +27201,6 @@ msgstr "Dihapus"
 
 #. module: pb_client_setup
 #. odoo-python
-#: code:addons/pb_client_setup/controllers/answers.py:0
 #: code:addons/pb_client_setup/models/answers.py:0
 msgid "Check the dates for this pay scheme, then send again."
 msgstr "Periksa tanggal untuk skema gaji ini, lalu kirim lagi."
-
-#. module: pb_client_setup
-#. odoo-python
-#: code:addons/pb_client_setup/controllers/answers.py:0
-msgid "The questions have changed. Check your answers, then send again."
-msgstr "Pertanyaan telah berubah. Periksa jawaban Anda, lalu kirim lagi."

@@ -1,7 +1,10 @@
+from unittest.mock import patch
+
 from odoo import Command
 from odoo.exceptions import AccessError, UserError
 from odoo.tests import TransactionCase, tagged
 
+from ..models.setup_packs import PolicyQuestions
 from .common import start_pay_scheme
 
 
@@ -321,17 +324,16 @@ class TestSetupAnswers(TransactionCase):
         with self.assertRaises(UserError):
             admin._admin_plan(edit=True)
 
+    @patch.object(PolicyQuestions, 'available', lambda self: False)
     def test_missing_policy_desk_does_not_block_signoff_or_send_reminders(self):
-        if 'pb.policy.desk' in self.env:
-            self.skipTest('Only applies with the policy desk uninstalled.')
         self.env['ir.config_parameter'].sudo().set_param('pb_settings.live', 'ready')
         policy = self.env.ref('pb_client_setup.q_ws_17')
         self.plan.area_ids.filtered(lambda a: a.area_id == policy.area_id).enabled = True
         assigned = self.plan._assigned_questions(False)
-        self.assertIn(policy, assigned)
-        other = (assigned - policy).filtered(lambda q: q.area_id == policy.area_id)[:1]
+        self.assertNotIn(policy, assigned)
+        other = assigned.filtered(lambda q: q.area_id == policy.area_id)[:1]
         self.assertTrue(other)
-        self.plan.omitted_ids = assigned - policy - other
+        self.plan.omitted_ids = assigned - other
         self.plan._record_followup(other, 'sign')
         self.assertEqual(self.plan._assigned_questions(self.main), other)
         self.assertEqual(self.plan._welcome_progress(self.main)['left'], 0)
@@ -348,6 +350,42 @@ class TestSetupAnswers(TransactionCase):
         with self.assertRaisesRegex(UserError, 'There is nobody to remind'):
             self.plan._remind_people()
         self.assertEqual(mail.search([]).ids, before)
+
+    @patch.object(PolicyQuestions, 'available', lambda self: False)
+    def test_missing_policy_desk_keeps_stored_answer_only_in_admin_review(self):
+        policy = self.env.ref('pb_client_setup.q_ws_17')
+        self.plan.area_ids.filtered(lambda a: a.area_id == policy.area_id).enabled = True
+        words = 'Please allow four questions per person each day.'
+        answer = self.plan.env['pb.cs.answer'].create(dict(
+            plan_id=self.plan.id, question_id=policy.id, answered_by=self.main.user_id.id,
+            state='answered', revision=1, value=dict(on=True, person_day=4, company_day=40),
+            guided_input=dict(source_words=words)))
+        for live in (False, 'ready'):
+            self.env['ir.config_parameter'].sudo().set_param('pb_settings.live', live)
+            with self.subTest(live=live):
+                for person in (False, self.main):
+                    self.assertNotIn(policy, self.plan._question_scope(person))
+                    document = self.plan._document(self.plan, person)
+                    self.assertNotIn(policy.id, [row['question'] for row in document['lines']])
+                for reader in (self.plan, self.service):
+                    with self.assertRaises(AccessError):
+                        reader._answer_for(policy.id)
+                for include in (False, True):
+                    sheets = self.plan._sheet_questions(include_later=include)
+                    self.assertFalse(any(policy in questions for _, questions in sheets.values()))
+                lines, _ = self.plan._review_lines(self.plan)
+                row, = [row for row, saved, *_ in lines if saved == answer]
+                self.assertTrue(row['read_only'])
+                self.assertFalse(row['can_undo'] or row['can_send_back'] or row['link'])
+                self.assertEqual(row['words'], words)
+                review = self.plan.review_settings()
+                self.assertNotIn(answer.id, [r['id'] for r in review['rows']])
+                notice, = [r for r in review['later'] if r['id'] == policy.id]
+                self.assertEqual(notice['status'], 'Not available here')
+                self.assertEqual(notice['words'], words)
+                self.assertIn('Questions per company each day · 40', notice['text'])
+                self.assertTrue(notice['read_only'])
+                self.assertFalse(notice['link'])
 
     def test_live_review_round_and_scope(self):
         self.env['ir.config_parameter'].sudo().set_param('pb_settings.live', 'ready')

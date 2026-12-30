@@ -12,6 +12,7 @@ from odoo.tests import HttpCase, tagged
 
 from ..models import approval_currency
 from ..models.approval_page import short_name
+from ..models.setup_packs import PolicyQuestions
 from .common import plain_section, start_pay_scheme
 
 
@@ -86,9 +87,6 @@ class TestGuidedClient(HttpCase):
                 self.env['ir.config_parameter'].sudo().set_param('pb_settings.live', live)
                 for question in questions:
                     with self.subTest(role=user.login, live=live, question=question.bank_key):
-                        if (user == self.user and question.adapter_key == 'policy_questions'
-                                and 'pb.policy.desk' not in self.env):
-                            continue  # Deliberately absent from the client plan.
                         response = self.url_open('/client-setup/answers?question=%s' % question.id)
                         self.assertEqual(response.status_code, 200)
                         doc = html.fromstring(response.content)
@@ -112,9 +110,8 @@ class TestGuidedClient(HttpCase):
         self.assertIn('Name of the person responsible', doc.text_content())
         self.assertTrue(doc.xpath('//textarea[@data-key="5"]'))
 
+    @patch.object(PolicyQuestions, 'available', lambda self: False)
     def test_uninstalled_policy_question_is_only_in_admin_notices(self):
-        if 'pb.policy.desk' in self.env:
-            self.skipTest('Only applies with the policy desk uninstalled.')
         q = self.env.ref('pb_client_setup.q_ws_17')
         self._sign_in_reader(self.user, self.password)
         doc = html.fromstring(self.url_open('/client-setup/answers').content)

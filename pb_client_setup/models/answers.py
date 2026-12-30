@@ -339,19 +339,22 @@ class SetupAnswers(models.Model):
         later = self._later_questions(questions)
         return questions.filtered(lambda q: q.id not in later) if later else questions
 
-    def _client_questions(self, questions):
-        if 'pb.policy.desk' not in self.env:
-            return questions.filtered(lambda q: q.adapter_key != 'policy_questions')
-        return questions
+    def _unavailable_questions(self, questions):
+        from .reading import _LOCAL_SETUP
+        return questions.filtered(lambda q: q.adapter_key in _LOCAL_SETUP and not q._pack().available())
+
+    def _plan_questions(self):
+        self.ensure_one()
+        areas = self.area_ids.filtered('enabled').area_id
+        return self.env['pb.cs.question']._in_plan(self, areas) - self.omitted_ids
 
     def _assigned_questions(self, person):
-        self.ensure_one()
-        enabled = self.area_ids.filtered('enabled')
-        questions = self.env['pb.cs.question']._in_plan(self, enabled.area_id) - self.omitted_ids
-        # Reminders and previews also build a contact's list as an administrator.
-        if person:
-            questions = self._client_questions(questions)
+        # An unavailable app has no editable question, even for staff or on a
+        # live site. Only the administrator's review reads the original list.
+        questions = self._plan_questions()
+        questions -= self._unavailable_questions(questions)
         if person and person != self.main_contact_id:
+            enabled = self.area_ids.filtered('enabled')
             assigned = enabled.filtered(lambda row: row.owner_id == person and self.mode == 'client').area_id
             own = questions.filtered(lambda q: q.area_id in assigned)
             shares = self.env['pb.cs.answer'].search([('plan_id', '=', self.id), ('delegated_to', '=', person.id),

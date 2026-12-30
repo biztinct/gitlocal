@@ -26881,13 +26881,6 @@ msgstr "Đã xóa"
 
 #. module: pb_client_setup
 #. odoo-python
-#: code:addons/pb_client_setup/controllers/answers.py:0
 #: code:addons/pb_client_setup/models/answers.py:0
 msgid "Check the dates for this pay scheme, then send again."
 msgstr "Kiểm tra các ngày của chế độ lương này rồi gửi lại."
-
-#. module: pb_client_setup
-#. odoo-python
-#: code:addons/pb_client_setup/controllers/answers.py:0
-msgid "The questions have changed. Check your answers, then send again."
-msgstr "Câu hỏi đã thay đổi. Kiểm tra câu trả lời rồi gửi lại."

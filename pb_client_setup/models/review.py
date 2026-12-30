@@ -549,6 +549,26 @@ class Review(models.Model):
                         row[field] = summary
             elif adapter and row['kind'] in ('draft', 'set'):
                 row['before'] = known.get(answer.question_id.bank_key) or ''
+        # Keep former answers in the unavailable notice. Never ask a missing
+        # app for current settings, a comparison, or a way to apply the answer.
+        unavailable = plan._unavailable_questions(plan._plan_questions())
+        if unavailable and self.env.user.has_group('base.group_system'):
+            for answer in plan.env['pb.cs.answer'].search([
+                    ('plan_id', '=', plan.id), ('question_id', 'in', unavailable.ids)]):
+                question = answer.question_id
+                value = answer.value or {}
+                words = '\n'.join(dict.fromkeys(filter(None, [
+                    answer._client_note(), (answer.guided_input or {}).get('source_words'), value.get('words')])))
+                pack = question._pack()
+                text = answer._earlier_answer() if answer.released_current else _text(pack.client_partial_lines(value))
+                text = '\n'.join(filter(None, [text, *answer.file_ids.mapped('name')]))
+                if not (words or text):
+                    continue
+                status = pack.later(plan.company_id)['status']
+                row = dict(id=answer.id, question=question.id, name=question.name, kind='unavailable',
+                           status=status, blocked=status, read_only=True, can_send_back=False, can_undo=False,
+                           link=False, text=text, words=words)
+                rows.append((row, answer, plan.env['pb.cs.requirement'], None))
         return rows, skipped
 
     @api.model
@@ -1093,7 +1113,7 @@ class Review(models.Model):
                  r.get('blocked'), r.get('already'), r.get('individual_only'), r.get('value') if r.get('pack') else None,
                  r.get('confirmations'), r.get('save_failed'), r.get('issue'),
                  r.get('current_lines'), r.get('can_undo'), r.get('revision_key'), r.get('month_notice'))
-                for r, _, req, _ in lines]
+                for r, _, req, _ in lines if r['kind'] != 'unavailable']
         # JSONB can return object keys in a different order on the next RPC.
         # Hash the values, not their transient in-memory order.
         data.sort(key=lambda row: row[0])
@@ -1101,15 +1121,14 @@ class Review(models.Model):
         return hashlib.sha256(encoded).hexdigest()
 
     @api.model
-    def _review_later(self, plan):
+    def _review_later(self, plan, stored=None):
         if not plan:
             return []
         # The administrator still needs the unavailable-setting notice,
         # even when the client has no question to answer or the site is live.
-        questions = plan._assigned_questions(False)
-        later = plan._later_questions(questions)
-        for question in questions - plan._client_questions(questions):
-            later[question.id] = question._pack().later(plan.company_id)
+        questions = plan._plan_questions()
+        unavailable = plan._unavailable_questions(questions)
+        later = plan._later_questions(questions - unavailable)
         # Reuse the read-only notices. History never enters the actionable
         # rows, their counters, the review token or a batch selection.
         items = []
@@ -1183,6 +1202,11 @@ class Review(models.Model):
             if pack and pack.no_change(answer._guided_value(decisions[answer.id])):
                 items.append(dict(id=answer.question_id.id, history_key='kept-%s' % answer.id,
                                   name=answer.question_id.name, link=False, kept_route=pack.name == 'approval_route', reason=self.env._('No change')))
+        for question in unavailable:
+            notice = question._pack().later(plan.company_id)
+            row = (stored or {}).get(question.id, {})
+            items.append(dict(id=question.id, name=question.name, status=notice['status'], reason=notice['admin'],
+                              link=False, read_only=True, text=row.get('text'), words=row.get('words')))
         for question in questions.browse(list(later)):
             pack = adapter_for(self.env, question)
             link = pack.review_link(plan.company_id, None)
@@ -1213,11 +1237,13 @@ class Review(models.Model):
                         row['example_fields'] = pack.example_fields(row['value'], self.env.company)
                     break
         shown = {row['question'] for row, *_ in lines if row.get('kept_notice')}
+        stored = {row['question']: row for row, *_ in lines if row['kind'] == 'unavailable'}
         return {'journey': self._journey('configure'), 'company': self.env.company.name, 'live': self._is_live(),
                 'admin': self.env.user.has_group('base.group_system'), 'skipped': skipped,
-                'later': [item for item in self._review_later(plan) if item['id'] not in shown
+                'later': [item for item in self._review_later(plan, stored) if item['id'] not in shown
                           or not item.get('history_key', '').startswith('kept-')],
-                'rows': [line[0] for line in lines], 'token': self._review_token(plan, lines)}
+                'rows': [row for row, *_ in lines if row['kind'] != 'unavailable'],
+                'token': self._review_token(plan, lines)}
 
     @api.model
     def _review_after_change(self, check_id=False, previous_matches=None):

@@ -34,12 +34,12 @@ function page(t, view) {
         find("[data-pack-view]").dataset.packView = JSON.stringify(view);
         find("[data-pack-labels]").dataset.labels = JSON.stringify({
             submit: "Submit", confirm: "Confirm", review: "Review", today: "Today: %s",
-            checkScheme: "Check this scheme", checkAnswers: "Check these answers",
+            remove_row: "Remove row %s",
         });
     }
     const requests = [];
     w.fetch = (_, {body}) => new Promise(resolve => {
-        requests.push({action: body.get("action"), value: JSON.parse(body.get("value")),
+        requests.push({revision: body.get("revision"), action: body.get("action"), value: JSON.parse(body.get("value")),
             reply(result) { resolve({ok: true, json: async () => result}); }});
     });
     w.eval(script);
@@ -60,42 +60,145 @@ function leave(country) {
     ]};
 }
 
-for (const [name, before, after, omitted, message] of [
-    ["pay scheme", calendar(1), calendar(2), "rows", "Check this scheme"],
-    ["leave country", leave("SG"), leave("VN"), "keys", "Check these answers"],
-]) {
-    test(name + " changes during a draft save never submit the old controls", async t => {
-        const {find, requests, w} = page(t, before);
-        find('input[value="' + after.value[before.steps[0].id] + '"]').click();
-        await new Promise(resolve => w.setTimeout(resolve, 450));
-        assert.equal(requests[0].action, "pack_edit_many");
-        assert.ok(!(omitted in requests[0].value.changes));
+const pause = () => new Promise(resolve => setTimeout(resolve, 450));
+function payday() {
+    const rule = {id: "rule", question: "When?", control: "one", choices: {fixed: "Fixed", last: "Last"}};
+    const day = {id: "day", question: "Day", control: "number", choices: {min: 1}};
+    const first = {step: rule, steps: [rule], value: {}, initial: {}, parts: [], edit_revision: 3};
+    const next = {...first, step: day, steps: [rule, day], value: {rule: "fixed"}, edit_revision: 4};
+    return {first, next};
+}
+
+test("a first payday draft keeps the selected rule until Submit", async t => {
+    const {first, next} = payday();
+    const {find, requests} = page(t, first);
+    const fixed = find('input[value="fixed"]');
+    fixed.click();
+    await pause();
+    assert.equal(requests[0].action, "pack_edit");
+    assert.ok(!find("[data-saving]").hidden && find("[data-saved]").hidden);
+    requests[0].reply({revision: 2, pack_view: next});
+    await tick();
+    assert.equal(find('input[value="fixed"]'), fixed);
+    assert.ok(fixed.checked && !find("[data-saved]").hidden && find("[data-saving]").hidden);
+    find("[data-pack-submit]").click();
+    await tick();
+    assert.equal(requests[1].action, "pack_submit");
+    assert.deepEqual(requests[1].value.changes, {rule: "fixed"});
+    requests[1].reply({revision: 3, pack_view: next});
+    await tick();
+    assert.equal(find("[data-pack-content] h2").textContent, "Day");
+});
+
+for (const fails of [false, true]) {
+    test("Submit waits for draft " + (fails ? "failure" : "success") + " and sends the click-time value once", async t => {
+        const {first, next} = payday();
+        const {find, requests} = page(t, first);
+        find('input[value="fixed"]').click();
+        await pause();
+        find('input[value="last"]').click();
         find("[data-pack-submit]").click();
-        find("[data-question-link]").click();
-        requests[0].reply({revision: 2, pack_view: after});
-        await tick();
+        find("[data-pack-submit]").click();
+        find('input[value="fixed"]').checked = true;
         assert.equal(requests.length, 1);
-        assert.equal(w.location.hash, "");
-        assert.equal(find("[data-error-message]").textContent, message);
-        find("[data-pack-submit]").click();
+        requests[0].reply(fails ? {error: "Try again"} : {revision: 2, pack_view: next});
         await tick();
-        assert.deepEqual(requests[1].value.changes[omitted], after.value[omitted]);
-        if (omitted === "rows") assert.equal(requests[1].value.rows_scheme_id, 2);
+        assert.equal(requests.length, 2);
+        assert.equal(requests[1].action, "pack_submit");
+        assert.equal(requests[1].revision, fails ? "1" : "2");
+        assert.equal(requests[1].value.edit_revision, fails ? 3 : 4);
+        assert.deepEqual(requests[1].value.changes, {rule: "last"});
+        requests[1].reply({revision: 3, pack_view: first});
+        await tick();
+        assert.equal(requests.length, 2);
+        assert.ok(!find("[data-saved]").hidden && find("[data-saving]").hidden);
     });
 }
 
-test("a changed set of questions stops a queued submit even with the same country", async t => {
-    const view = leave("SG");
+test("a shift draft keeps the table even when the server asks about a break", async t => {
+    const columns = ["name", "start", "end"].map(key => ({key, label: key}));
+    const step = {id: "rows", question: "Shifts", control: "rows", choices: {columns, initial: [{}]}};
+    const view = {step, steps: [step], parts: [], initial: {}, value: {}};
     const {find, requests, w} = page(t, view);
-    find('[data-time-step="keys"] input').click();
-    await new Promise(resolve => w.setTimeout(resolve, 450));
+    const table = find(".cs-pack-rows");
+    const row = {name: "Morning", start: "08:00", end: "15:00"};
+    for (const [index, input] of [...table.querySelectorAll("input")].entries()) {
+        input.value = Object.values(row)[index];
+        input.dispatchEvent(new w.Event("input", {bubbles: true}));
+    }
+    await pause();
+    assert.deepEqual(requests[0].value.changes.rows, [row]);
+    const follow = {id: "break_minutes", row: 0, question: "Break", control: "number"};
+    requests[0].reply({revision: 2, pack_view: {...view, step: follow, steps: [follow], value: {rows: [row]}}});
+    await tick();
+    assert.equal(find(".cs-pack-rows"), table);
+    assert.equal(table.querySelector("input").value, "Morning");
+});
+
+test("another edit while saving is sent by the next autosave", async t => {
+    const {first, next} = payday();
+    const {find, requests} = page(t, first);
+    find('input[value="fixed"]').click();
+    await pause();
+    find('input[value="last"]').click();
+    await pause();
+    requests[0].reply({revision: 2, pack_view: next});
+    await tick();
+    assert.equal(requests[1].action, "pack_edit");
+    assert.deepEqual(requests[1].value.changes, {rule: "last"});
+    assert.ok(!find("[data-saving]").hidden);
+    requests[1].reply({revision: 3, pack_view: first});
+    await tick();
+    assert.ok(find("[data-saving]").hidden && !find("[data-saved]").hidden);
+});
+
+test("the server gets the displayed scheme and its refusal clears both save labels", async t => {
+    const {find, requests, w} = page(t, calendar(1));
+    const field = find('[data-box="reminder_offset_days"]');
+    field.dispatchEvent(new w.Event("input", {bubbles: true}));
+    await pause();
     find("[data-pack-submit]").click();
-    requests[0].reply({revision: 2, pack_view: {...view, steps: view.steps.slice(0, 1)}});
+    find("[data-question-link]").click();
+    requests[0].reply({revision: 2, pack_view: calendar(2)});
+    await tick();
+    assert.equal(requests[1].value.rows_scheme_id, 1);
+    assert.equal(requests[1].value.changes.rows[0].pay_date, "2030-01-21");
+    const error = "Check the dates for this pay scheme, then send again.";
+    requests[1].reply({error});
+    await tick();
+    assert.equal(w.location.hash, "");
+    assert.equal(find("[data-error-message]").textContent, error);
+    assert.ok(find("[data-saved]").hidden && find("[data-saving]").hidden);
+});
+
+test("replacing draft words with a selection finishes saving", async t => {
+    const view = leave("SG");
+    const {find, requests} = page(t, {...view, draft_words: "A different list"});
+    find('[data-time-step="keys"] input').click();
+    await pause();
+    requests[0].reply({revision: 2, pack_view: view});
     await tick();
     assert.equal(requests.length, 1);
-    assert.equal(find('[data-time-step="keys"]'), null);
-    assert.equal(find("[data-error-message]").textContent, "Check these answers");
+    assert.ok(find("[data-saving]").hidden && !find("[data-saved]").hidden);
 });
+
+for (const [name, before, after, selection] of [
+    ["country", leave("SG"), leave("VN"), {country: "VN"}],
+    ["scheme", calendar(1), calendar(2), {scheme_id: "2"}],
+]) {
+    test("changing " + name + " omits the old table from both requests", async t => {
+        const {find, requests} = page(t, before);
+        find('input[value="' + Object.values(selection)[0] + '"]').click();
+        await pause();
+        find("[data-pack-submit]").click();
+        requests[0].reply({revision: 2, pack_view: after});
+        await tick();
+        assert.deepEqual(requests.map(r => r.value.changes), [selection, selection]);
+        requests[1].reply({revision: 3, pack_view: after});
+        await tick();
+        assert.ok(find("[data-saving]").hidden && !find("[data-saved]").hidden);
+    });
+}
 
 test("a link waits for the queued submit with the click-time value and latest revision", async t => {
     const view = calendar(1);
@@ -141,8 +244,6 @@ test("adding a supplier focuses its first text box, away from Remove", t => {
     const {find, w} = page(t);
     find("[data-add-row]").click();
     assert.equal(w.document.activeElement, find("[data-rows] textarea"));
-    for (const key of ["Enter", " "]) {
-        w.document.activeElement.dispatchEvent(new w.KeyboardEvent("keydown", {key, bubbles: true}));
-        assert.ok(find("[data-rows] textarea"));
-    }
+    w.document.activeElement.click();
+    assert.ok(find("[data-rows] textarea"));
 });

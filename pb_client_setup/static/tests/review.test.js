@@ -1669,6 +1669,14 @@ test("a translated joining task keeps its stored title through a date edit", () 
     expect(form.target.querySelector('[data-box="title"]').value).toBe("Minta manajer menunjuk pendamping");
     form.set(form.target.querySelector('[data-box="days"]'), "-2");
     expect(form.read().rows).toEqual([{...row, days: -2}]);
+    const title = form.target.querySelector('[data-box="title"]');
+    const original = title.value;
+    form.set(title, "Custom task");
+    expect(form.read().rows[0].title).toBe("Custom task");
+    form.set(title, original);
+    expect(form.read().rows[0].title).toBe(row.title);
+    form.set(title, original + "!");
+    expect(form.read().rows[0].title).toBe("Minta {manager} menunjuk pendamping!");
 });
 
 test("only untouched words from the joining template remain placeholders", () => {
