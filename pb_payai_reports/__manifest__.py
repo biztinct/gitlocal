@@ -1,7 +1,7 @@
 {
     'name': 'PayAI Reports',
     'summary': 'Build reports from the figures you can see.',
-    'version': '19.0.1.0.1',
+    'version': '19.0.1.0.2',
     'category': 'Human Resources/Payroll',
     'license': 'LGPL-3',
     'author': 'Payobook',

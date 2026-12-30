@@ -34,6 +34,8 @@ import logging
 from odoo import api, fields, models
 from odoo.exceptions import AccessError, UserError
 
+from odoo.addons.pb_payroll_ai_insights.models.payroll_ai_conversation import REPORT_TURN
+
 from .report_access import ReportAccessRefused
 from ..reports.plan import PlanError
 from ..reports.rules_planner import is_report_request, wanted_format
@@ -242,7 +244,7 @@ class PayaiReport(models.Model):
         return report
 
     @api.model
-    def rpc_ask(self, question, report_id=None):
+    def rpc_ask(self, question, report_id=None, session_id=None):
         """Make a report from a question, or change the one on screen.
 
         Returns the page (`ok: True`, html, css, notes, formats, suggestions, `file` when the
@@ -274,7 +276,37 @@ class PayaiReport(models.Model):
                 extra['file'] = self._file(report, fmt)
             except UserError:
                 pass                                        # the page still shows; the file can be asked again
-        return self._payload(report, extra)
+        payload = self._payload(report, extra)
+        payload['session_id'] = self._keep_turn(session_id, question, report, payload)
+        return payload
+
+    def _keep_turn(self, session_id, question, report, payload):
+        """Leave the question and "your report is ready" in the asker's own
+        chat, so both are still there after a reload. Returns the chat's id.
+
+        Only into the asker's OWN conversation (an id that is not theirs falls
+        back to their active one). The rows carry the report's id and nothing
+        of its figures; opening it again goes through the same access checks
+        as the first time. Marked so they are never part of what is handed to
+        the outside AI as chat history. A refusal here must not cost the person
+        the report they just made."""
+        try:
+            with self.env.cr.savepoint():
+                session = self.env['payroll.ai.conversation']._session_or_own(session_id)
+                if payload.get('hidden'):
+                    text = "\n".join(payload.get('notes') or [])
+                else:
+                    text = self.env._("Your report is ready: %s", payload.get('title') or '')
+                session.add_message('user', question.strip()[:2000], intent=REPORT_TURN)
+                session.add_message('assistant', text, intent=REPORT_TURN,
+                                    card={'kind': 'report', 'report_id': report.id})
+                return session.id
+        except (AccessError, UserError, ValueError, TypeError):
+            # A clash with another request (two first questions at once) is
+            # NOT caught: the platform retries the whole call, and the turn is
+            # kept on the second try.
+            _logger.warning("PayAI reports: the chat turn was not kept.", exc_info=True)
+            return False
 
     @api.model
     def rpc_is_report(self, message):

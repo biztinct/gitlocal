@@ -79,14 +79,14 @@ async function checkChat(Chat, embedded) {
     answer = (method) => method === "rpc_is_report" || page;
     await send("Team report");
     assert.deepEqual(methods(), ["rpc_is_report", "rpc_ask"]);
-    assert.deepEqual(calls[1].args, ["Team report"]);
+    assert.deepEqual(calls[1].args, ["Team report", null, 4]);
     assert.equal(chat.state.messages.at(-2).content, "Team report");
     assert.equal(chat.state.messages.at(-1).reportId, 7);
     assert.equal(chat.state.messages.at(-1).html, undefined);
     assert.equal(chat.state.isLoading, false);
     await send("By month");
     assert.deepEqual(methods().slice(2), ["rpc_ask"]);
-    assert.deepEqual(calls.at(-1).args, ["By month", 7]);
+    assert.deepEqual(calls.at(-1).args, ["By month", 7, 4]);
     const before = chat.report.page;
     answer = () => ({ ok: false, messages: ["Try again"] });
     await chat.askReport("By team");

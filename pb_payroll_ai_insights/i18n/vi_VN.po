@@ -805,12 +805,6 @@ msgid "OpenAI (GPT-4o / GPT-4o-mini)"
 msgstr "OpenAI (GPT-4o / GPT-4o-mini)"
 
 #. module: pb_payroll_ai_insights
-#. odoo-javascript
-#: code:addons/pb_payroll_ai_insights/static/src/components/ai_insight_chat/ai_insight_chat_full.xml:0
-msgid "OpenAI GPT"
-msgstr "OpenAI GPT"
-
-#. module: pb_payroll_ai_insights
 #: model:ir.model.fields,help:pb_payroll_ai_insights.field_payroll_ai_dashboard_widget__refresh_query
 msgid "Original query to re-execute for data refresh"
 msgstr "Truy vấn ban đầu cần thực hiện lại để làm mới dữ liệu"
@@ -983,8 +977,8 @@ msgstr "Trước tiên hãy định cấu hình khóa API."
 #. module: pb_payroll_ai_insights
 #. odoo-javascript
 #: code:addons/pb_payroll_ai_insights/static/src/components/ai_insight_chat/ai_insight_chat_full.xml:0
-msgid "Powered by"
-msgstr "Được hỗ trợ bởi"
+msgid "Assistant"
+msgstr "Trợ lý"
 
 #. module: pb_payroll_ai_insights
 #: model:ir.actions.act_window,name:pb_payroll_ai_insights.action_payroll_ai_pulse
