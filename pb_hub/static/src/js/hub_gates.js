@@ -48,14 +48,23 @@ export async function resolveLensAccess(lenses, orm) {
         allowed[l.key] = !(l.groups || []).length
             || l.groups.some((g) => flags[g]);
     }
+    // Several tabs ask the same zero-argument question (e.g. Hiring).
+    // Share only within this resolution, after checking each tab's groups.
+    const probes = new Map();
+    async function ask(model, method) {
+        try {
+            return !!(await orm.call(model, method, []));
+        } catch (e) {
+            console.warn("pb_hub: could not ask", model, method, e);
+            return false;
+        }
+    }
     await Promise.all(list.filter((l) => allowed[l.key] && l.probe && orm)
         .map(async (l) => {
-            try {
-                allowed[l.key] = !!(await orm.call(l.probe.model, l.probe.method, []));
-            } catch (e) {
-                console.warn("pb_hub: could not ask", l.probe.model, e);
-                allowed[l.key] = false;
-            }
+            const { model, method } = l.probe;
+            const key = `${model}.${method}`;
+            if (!probes.has(key)) { probes.set(key, ask(model, method)); }
+            allowed[l.key] = await probes.get(key);
         }));
     return allowed;
 }
@@ -66,7 +75,7 @@ const asked = new Map();   // tag -> Promise<{lens: boolean} | null>
  * Would hub `tag` show this person each of its tabs? `{lens: bool}`, or null
  * when the hub registered no gates (unknown — never read as "no"). A tab the
  * company has not got counts as not openable. Memoised per page load: groups
- * are cached by the user service anyway, and a probe is one call per tab.
+ * are cached by the user service anyway, and identical probes share a call.
  */
 export function hubLensAccess(env, orm, tag) {
     if (!tag) { return Promise.resolve(null); }

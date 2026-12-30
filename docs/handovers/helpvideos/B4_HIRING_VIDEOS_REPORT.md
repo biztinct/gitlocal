@@ -1,6 +1,19 @@
 # Hiring videos · batch 4
 
-Ten scripts are ready for their first practice run. All ten have English, Vietnamese and Indonesian screens, speech and captions. The earlier 60 catalogue entries match the original exactly. Entries 61–70 have no published tracks or durations. No app, database, recorder or browser ran here. No commit, push or deployment was made.
+Ten scripts are ready for a second practice run. All ten have English, Vietnamese and Indonesian screens, speech and captions. The earlier 60 catalogue entries match the original exactly. Entries 61–70 have no published tracks or durations. No app, database, recorder or browser ran here. No commit, push or deployment was made.
+
+## Run 1 fixes
+
+**Rebuild all three Hiring snapshots and record all 30 takes again.** Use the commands below. The Indonesian phone copy already received its full upgrade. There is no need to repeat it on that same copy. Use fresh starting copies if the Vietnam date changed.
+
+- **What failed.** All 30 takes stopped before the first caption. The saved results show 29 timeouts after the target became visible. The English manager attempt failed earlier with a refused connection to port 8169. It never reached Hiring. Check that the practice app stays up through the last take.
+- **Repeated checks.** The shared tab resolver used to ask once for every eligible tab. Overview, Roles, Applicants, Interviews and Offers all use the same question. Recruiters also get Resume bank and Insights. The hub and Learn resolve these separately. This accounts for all 398 calls in [the run log](B4_RUN1_failures.txt) — 27 recruiter loads × 7 tabs × 2 passes plus 2 manager loads × 5 tabs × 2 passes. Job boards has its own question, asked 29 × 2 times. These are finite checks during loading. The board does not poll for access.
+- **Hub Kit 19.0.1.13.5.** In `pb_hub/static/src/js/hub_gates.js`, tabs that passed their own group check now share a single pending answer for each model and method within one pass. The next pass asks again. Failures still deny access. With the same two passes, expect two general Hiring checks per load and two separate Job boards checks.
+- **Why recording waited.** The old sign-in redirect began loading the home screen just before the recorder left it. The recorder kept counting requests from both pages. The 29 timeouts report 12 single and 17 double waits, totalling 46. The server logged exactly 46 notification worker downloads. This is a likely explanation. The old results did not identify pending URLs, so they cannot prove which requests stayed open.
+- **Recorder.** Only Hiring changes. `kit.js` uses the normal sign-in form with a script-free local redirect to `/web/health`. It starts counting requests before opening Hiring, with no second home screen. `office.js` excludes the notification worker bundle, group checks and the two Hiring permission checks from the quiet timer. The active tab already waits for its own permissions. Server errors are still checked throughout. Board reads, actions, saves, assets, visible loading indicators and moving targets still block filming. Timeouts now identify the pending methods or resource types without private request details.
+- **Two candidate access errors.** Only the Vietnamese and Indonesian manager takes reached the hub. The summary lacks user IDs and tracebacks, so the attribution is likely. The manager can request a hire through the department they head. The interview preview in `pb_hiring/models/pb_hiring.py` also searched applicant records to exclude merged applications. That search requires direct applicant read access. The board caught the error and returned an empty preview. **Hiring 19.0.2.50.5** checks read access first and keeps the same empty preview for those users. It grants no new access and keeps the original company and merge filters for authorised readers.
+- **Practice roles.** The Recruiter role in `pb_vendor_access/hooks.py` maps to `pb_hiring.group_hiring_user`, which already includes the standard recruitment officer group. Hoa had this grant in run 1. The revised `seed/seed.py` removes unrelated office duties on this disposable copy. Hoa has internal access and Recruiter. Minh has only internal access and heads Sales. The seed checks Hoa can read and create applications, Minh cannot, and both can load the board in their own language. It also checks Hoa sees Linh’s interview. `seed/b4.sh` refreshes Hub Kit as well as Hiring and Help videos.
+- **Verification.** 55 Python tests, 72 help-video Node tests, all five recorder helper suites and all three Hub Kit Node checks passed offline. New tests cover the two permission passes, rejected checks, normal sign-in with a stranded old request, a busy worker, repeated background requests, blocked reads and saves, both role profiles and the interview preview. See `pb_hub/tests/js/gates.test.mjs`, `tools/help-video/test/b4-start.js` and `tools/help-video/test/b4_seed.py`. The database-backed test in `pb_hiring/tests/test_board_p1.py` was added but could not run offline. Actual request counts, account checks and recording results still need the practice run.
 
 ## Run the batch
 
@@ -17,7 +30,7 @@ sh tools/help-video/seed/b4.sh id &&
 sh tools/help-video/seed/b4.sh serve
 ```
 
-The Indonesian command first makes `hv_office_seeded_id` with `HV_SCREEN=id HV_OFFICE=1`. Each language refreshes Hiring and Help videos on the disposable copy. The script compares two complete `HV SEED OK` lines including IDs before saving each snapshot. Expect `hv_b4_main`, `hv_b4_main_vi` and `hv_b4_main_id`. Leave the practice app running on port 8169.
+The Indonesian command first makes `hv_office_seeded_id` with `HV_SCREEN=id HV_OFFICE=1`. Each language refreshes Hub Kit, Hiring and Help videos on the disposable copy. The script compares two complete `HV SEED OK` lines including IDs before saving each snapshot. Expect `hv_b4_main`, `hv_b4_main_vi` and `hv_b4_main_id`. Leave the practice app running on port 8169.
 
 ### Terminal two · record all ten
 
@@ -114,7 +127,7 @@ The seed checks the database, loopback connection, private port, company, staff 
 - Translated both new messages into Vietnamese and Indonesian. In Indonesian, “How it happens” now reads “Format wawancara” and “Send it to them” reads “Kirim ke kandidat”. The translation test checks those labels. No other missing action label was confirmed in the source review. Email, LinkedIn and Google may appear unchanged. Practice names, places and existing staff job titles can remain in their original language.
 - Cosmetic items to check during filming include year-first dates on the offer and contract confirmation, long translated text wrapping, and horizontally scrolling cards or grids. Keep the relevant value in view. “Sent” is still the business status when mail is off. The caption explains this. No visual layout change was made for these items.
 
-## Offline checks and files
+## Original offline checks and files
 
 All 54 Python tests, 70 Node tests and five recorder helper suites passed. The new doubles exercised each script in three languages with valid and stale results. Repeat seed simulations covered 31 December 2026, 1 January and 4 January 2027. Dummy exports checked missing screens and tracks, failed and unchecked takes, branding, chapters, duration, repeated preparation and the 180-file export. These checks cannot establish real timing, database behaviour or screen appearance.
 
@@ -124,6 +137,7 @@ python3 -B pb_help_videos/tests/office_offline.py
 python3 -B -m unittest tools/tests/test_backoffice_review.py
 for n in 1 2 3 4; do python3 -B "tools/help-video/test/b${n}_seed.py" || exit 1; done
 node --test pb_help_videos/tests/*.cjs tools/help-video/test/export.js tools/help-video/test/b*.js
+node --test pb_hub/tests/js/*.test.mjs
 (cd tools/help-video && node test/captions.js && node test/errors.js && node test/phone.js && node test/office.js && node test/voices.js)
 git diff --check
 ```

@@ -78,12 +78,15 @@ class Hiring(unittest.TestCase):
         db.cr = Row(dbname='hv_demo')
         co = db.company = Row(name=s['COMPANY'], id=1, ids=[1], country_id=Row(code='VN', id=2))
         team = Row(id=15, manager_id=None)
-        db.ref = lambda xmlid: xmlid
+        db.ref = lambda xmlid: Row(id=xmlid)
         staff = db['hr.employee'] = Records()
         for i, (key, (name, _)) in enumerate(s['PEOPLE'].items(), 1):
+            groups = ['base.group_user', 'hr.group_hr_user'] if key == 'hoa' else ['base.group_portal']
             user = Row(id=i, login=key + '@sunrise.example', company_ids=co, lang=s['LANGUAGE'], _fields={},
-                       share=False, group_ids=['pb_hiring.group_hiring_user'] if key == 'hoa' else [],
-                       has_group=lambda name: False)
+                       group_ids=Row(ids=groups))
+            user.write = lambda values, u=user: setattr(u.group_ids, 'ids', values['group_ids'][0])
+            user.has_group = lambda name, u=user: name in u.group_ids.ids or (
+                name == 'hr_recruitment.group_hr_recruitment_user' and 'pb_hiring.group_hiring_user' in u.group_ids.ids)
             staff.append(Row(company_id=co.id, id=i, ids=[i], name=name, user_id=user, department_id=team))
         params = {}
         db['ir.config_parameter'] = Row(set_param=params.__setitem__, get_param=params.get)
@@ -149,19 +152,28 @@ class Hiring(unittest.TestCase):
         def session(env, emp):
             result = DB()
             result.user = emp.user_id
-            result['pb.hiring'] = Row(can_open=lambda: True, _can_recruit=lambda: emp.name == 'Hoa Pham',
+            can_recruit = lambda: emp.user_id.has_group('pb_hiring.group_hiring_user')
+            result['pb.hiring'] = Row(can_open=lambda: can_recruit() or team.manager_id == emp, _can_recruit=can_recruit,
                                       get_publish_panel=lambda rid: {'on_page': False},
                                       get_requisition=lambda rid: {'journey': {'offer': vars(offers[rid])}},
                                       get_candidate=lambda app: {'stage_key': 'screening',
                                                                  'scorecards': [{'rows': [vars(feedback)]}],
                                                                  'joining': {'expected': str(today)}})
-            result['hr.applicant'] = Row(has_access=lambda mode: mode == 'create')
+            def localized(lang):
+                self.assertEqual(lang, s['LANGUAGE'])
+                return Row(get_board=lambda: dict(allowed=True, can_recruit=can_recruit(), can_raise=True,
+                           interviews=[{'applicant_id': meetings[0].applicant_id}] if can_recruit() else []))
+            result['pb.hiring'].with_context = localized
+            result['hr.applicant'] = Row(has_access=lambda mode: can_recruit() and mode in ('read', 'create'))
             result['pb.hiring.role.studio'] = Row(blank=lambda: {'mode': 'request'})
             return result
 
         s.update(find=find, ensure=ensure, portal_session=session)
         first = s['seed_b4'](db, today, 'main')
         self.assertEqual(first, s['seed_b4'](db, today, 'main'))
+        self.assertEqual(find(staff, name='Hoa Pham').user_id.group_ids.ids,
+                         ['base.group_user', 'pb_hiring.group_hiring_user'])
+        self.assertEqual(team.manager_id.user_id.group_ids.ids, ['base.group_user'])
         self.assertEqual((len(roles), len(meetings), len(offers), db['ir.attachment'].create.call_count), (3, 1, 2, 2))
         self.assertEqual({o.state for o in offers.values()}, {'signed', 'hr_ok'})
         self.assertTrue(all(a.email_from.endswith('@sunrise.example') for a in db['hr.applicant']))
@@ -170,6 +182,27 @@ class Hiring(unittest.TestCase):
         db['ir.mail_server'].search.return_value.write.assert_called_with({'active': False})
         db['pb.hiring.connection'].search.return_value.write.assert_called_with({'enabled': False})
         db['pb.hiring.automation.rule'].search.return_value.write.assert_called_with({'active': False})
+
+    def test_board_preview_respects_applicant_access(self):
+        path = ROOT / 'pb_hiring/models/pb_hiring.py'
+        tree = ast.parse(path.read_text())
+        fn, = [f for f in ast.walk(tree) if isinstance(f, ast.FunctionDef) and f.name == '_interview_rows']
+        fn.decorator_list = []
+        scope = dict(fields=Row(Datetime=datetime), timedelta=timedelta)
+        exec(compile(ast.Module(body=[fn], type_ignores=[]), str(path), 'exec'), scope)
+        apps, interviews = Mock(), Mock()
+        board = Row(env={'hr.applicant': apps, 'pb.hiring.interview': interviews}, _interview_row=lambda iv: iv.id)
+        apps.has_access.return_value = False
+        self.assertEqual(scope['_interview_rows'](board, [1], 5), [])
+        apps.has_access.assert_called_once_with('read')
+        interviews.search.assert_not_called()
+        apps.has_access.return_value = True
+        interviews.search.return_value = [Row(id=4)]
+        self.assertEqual(scope['_interview_rows'](board, [1], 5), [4])
+        domain, = interviews.search.call_args.args
+        self.assertIn(('applicant_id.pb_merged_into_id', '=', False), domain)
+        self.assertIn(('company_id', 'in', [1]), domain)
+        interviews.sudo.assert_not_called()
 
     def test_mail_off_receipts_and_labels(self):
         for file, method, key, off, on in [

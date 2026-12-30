@@ -50,6 +50,6 @@ if [ "$1" = id ]; then
     save_twice hv_office_seeded_id
 fi
 restore "hv_office_seeded$suffix"
-app --no-http --stop-after-init -i pb_hiring,pb_help_videos -u pb_hiring,pb_help_videos --i18n-overwrite
+app --no-http --stop-after-init -i pb_hiring,pb_help_videos -u pb_hub,pb_hiring,pb_help_videos --i18n-overwrite
 export HV_B4=main
 save_twice "hv_b4_main$suffix"

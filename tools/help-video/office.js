@@ -110,6 +110,25 @@ function watchScreen({ origin, source, clockFix, managerMove }) {
   resume();
 }
 
+// The hub awaits its own gates before rendering the requested tab. Learn
+// can ask the same questions in the background. The notification worker's
+// script also belongs to the browser session, not the displayed board.
+const hiringBackground = new Set([
+  '/bus/websocket_worker_bundle',
+  '/web/dataset/call_kw/res.users/has_group',
+  '/web/dataset/call_kw/pb.hiring/can_open',
+  '/web/dataset/call_kw/pb.hiring/can_open_job_boards',
+]);
+
+function requestLabel(request) {
+  // Only report resource types and method names. Never log cookies, query
+  // strings, file names, candidate details or request bodies.
+  const path = new URL(request.url()).pathname;
+  const rpc = path.match(/^\/web\/dataset\/call_kw\/([a-z_.0-9]+)\/([a-z_0-9]+)$/i);
+  if (rpc) return rpc[1] + '.' + rpc[2];
+  return request.resourceType() + (path.startsWith('/web/assets/') ? ' asset' : '');
+}
+
 // Use the signed-in user's own preferences and read permissions for setup and silent result checks.
 class Office {
   constructor(page, meta, language) {
@@ -120,6 +139,7 @@ class Office {
     this.requestVersion = 0;
     page.on('request', request => {
       if (['document', 'xhr', 'fetch', 'script', 'stylesheet', 'font', 'image'].includes(request.resourceType())) {
+        if (meta.set === 10 && hiringBackground.has(new URL(request.url()).pathname)) return;
         this.requestVersion++;
         this.pending.add(request);
       }
@@ -132,6 +152,11 @@ class Office {
   async rpc(path, params) {
     const response = await this.page.request.post(new URL(path, cfg.base).href, {
       data: { jsonrpc: '2.0', method: 'call', params, id: 1 }, maxRedirects: 0,
+    }).catch(error => {
+      if (this.meta.set !== 10) throw error;
+      // Transport errors may carry private session headers in the call log.
+      const reason = error.message.match(/ECONNREFUSED|ECONNRESET|ETIMEDOUT/)?.[0] || 'connection error';
+      throw new Error(`Practice app request failed at ${path} (${reason})`);
     });
     const body = await response.json();
     if (path === '/web/session/authenticate' && (!response.ok() || !body.result?.uid)) {
@@ -271,7 +296,9 @@ class Office {
       }
       await this.page.waitForTimeout(65);
     }
-    throw new Error(`Screen did not settle at ${target} (${this.pending.size} requests pending)`);
+    const detail = this.meta.set === 10 && this.pending.size
+      ? ' ' + [...this.pending].map(requestLabel).join(', ') : '';
+    throw new Error(`Screen did not settle at ${target} (${this.pending.size} requests pending)${detail}`);
   }
 }
 

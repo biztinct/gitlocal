@@ -113,12 +113,14 @@ class Kit {
     page.setDefaultNavigationTimeout(45000); // the first page after a database reset is slow on a busy machine
     if (this.wide) {
       recordSignIn = false;
-      this.office = new Office(page, this.meta, this.language);
+      if (this.meta.set !== 10) this.office = new Office(page, this.meta, this.language);
     }
     const home = this.wide ? '/bizapp' : this.language.prefix + '/my/home';
     const login = new URL('/web/login', base);
     login.searchParams.set('db', 'hv_demo');
-    login.searchParams.set('redirect', home);
+    // Normal off-camera form sign-in, then a local response with no scripts.
+    // Don't boot the whole backend twice and interrupt the first page's workers.
+    login.searchParams.set('redirect', this.meta.set === 10 ? '/web/health' : home);
     await page.goto(login.href);
     const user = page.locator('#login');
     const secret = page.locator('#password[type="password"]');
@@ -151,6 +153,9 @@ class Kit {
       throw new Error(`Expected sign-in to ${home}, still on login page. ${alert.join(' ')}`);
     }
     if (this.wide) {
+      // For Hiring, track the task document from its first request. The
+      // context-wide error watcher still covers sign-in and every probe.
+      if (this.meta.set === 10) this.office = new Office(page, this.meta, this.language);
       await this.office.open(this.lang);
       // Start on the empty part of the top bar, clear of notifications.
       await this.moveOfficePointer(page.locator('body'), { x: 180, y: 22 });

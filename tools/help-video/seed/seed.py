@@ -2188,23 +2188,29 @@ def seed_b4(db, today, variant):
         for field in ('google_calendar_rtoken', 'microsoft_calendar_rtoken'):
             if field in user._fields:
                 expect('no calendar connection', False, bool(user[field]))
-    if manager.user_id.share:
-        manager.user_id.write({'group_ids': [Command.set(db.ref('base.group_user').ids)]})
+    # Mirror the customer Recruiter grant (pb_vendor_access/hooks.py).
+    # Leave the earlier office snapshot's payroll and HR grants behind.
+    # The department, not a recruiting grant, lets Minh request a hire.
+    internal = db.ref('base.group_user').id
+    for user, ids in [(hoa, [internal, db.ref('pb_hiring.group_hiring_user').id]),
+                      (manager.user_id, [internal])]:
+        if sorted(user.group_ids.ids) != sorted(ids):
+            user.write({'group_ids': [Command.set(ids)]})
     if manager.user_id.lang != LANGUAGE:
         manager.user_id.lang = LANGUAGE
     if team.manager_id != manager:
         team.manager_id = manager
-    group = db.ref('pb_hiring.group_hiring_user')
-    if group not in hoa.group_ids:
-        hoa.write({'group_ids': [Command.link(group.id)]})
     recruiter, head = portal_session(db, people['hoa']), portal_session(db, manager)
     board = recruiter['pb.hiring']
-    expect('recruiter', (LANGUAGE, True, True, False, True),
+    expect('recruiter', (LANGUAGE, True, True, False, True, True, True),
            (hoa.lang, board.can_open(), board._can_recruit(), recruiter.user.has_group('base.group_system'),
+            recruiter.user.has_group('hr_recruitment.group_hr_recruitment_user'),
+            recruiter['hr.applicant'].has_access('read'),
             recruiter['hr.applicant'].has_access('create')))
-    expect('department head', (True, False, 'request', team.id),
+    expect('department head', (True, False, 'request', team.id, False, False),
            (head['pb.hiring'].can_open(), head['pb.hiring']._can_recruit(),
-            head['pb.hiring.role.studio'].blank()['mode'], manager.department_id.id))
+            head['pb.hiring.role.studio'].blank()['mode'], manager.department_id.id,
+            head['hr.applicant'].has_access('read'), head['hr.applicant'].has_access('create')))
     expect('Vietnam office', 'VN', co.country_id.code)
     country = ensure(db['pb.hiring.country.rule'], dict(company_id=co.id, country_id=co.country_id.id),
                      recruiter_id=hoa.id)
@@ -2247,6 +2253,14 @@ def seed_b4(db, today, variant):
         [('company_id', '=', co.id)]).ids))
     expect('only practice candidates', sorted(p.id for p in candidates.values()), sorted(
         db['hr.applicant'].with_context(active_test=False).search([('company_id', '=', co.id)]).ids))
+    # Check the actual opening read for each login, in the recording language.
+    for reader, can_recruit in [(board, True), (head['pb.hiring'], False)]:
+        overview = reader.with_context(lang=LANGUAGE).get_board()
+        expect('Hiring opening rights', (True, can_recruit, True),
+               (overview['allowed'], overview['can_recruit'], overview['can_raise']))
+        if can_recruit:
+            expect('recruiter can see pending interview', True, any(
+                row['applicant_id'] == candidates['Linh Vu'].id for row in overview['interviews']))
     expect('unpublished', False, board.get_publish_panel(roles[0].id)['on_page'])
     expect('current stage', 'screening', board.get_candidate(candidates['An Bui'].id)['stage_key'])
     expect('next stage available', 'shortlist', candidates['An Bui']._pb_next_stage().pb_key)

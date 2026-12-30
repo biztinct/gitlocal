@@ -205,6 +205,24 @@ class TestRecruitBoard(InterviewCase):
         self.assertFalse(cand['can_move'])
         self.assertEqual(cand['documents'], [])
 
+    def test_interview_preview_with_request_only_and_recruiter_rights(self):
+        # Call the preview directly so get_board's optional-read fallback
+        # cannot hide an access error from the applicant merge filter.
+        manager = self.facade.with_user(self._line_manager())
+        recruiter = self.facade.with_user(self.recruiter)
+        self.assertTrue(manager.can_open())
+        self.assertFalse(manager.env['hr.applicant'].has_access('read'))
+        self.assertEqual(manager._interview_rows([self.company.id]), [])
+        self.assertTrue(recruiter.env['hr.applicant'].has_access('read'))
+        self.assertTrue(recruiter.env['hr.applicant'].has_access('create'))
+        meeting = self.env['pb.hiring.interview'].create({
+            'company_id': self.company.id, 'requisition_id': self.req.id,
+            'applicant_id': self.applicant.id, 'recruiter_id': self.recruiter.id,
+            'start': self._tomorrow(), 'panel_employee_ids': [(6, 0, self.head.ids)],
+        })
+        rows = recruiter._interview_rows([self.company.id])
+        self.assertIn(meeting.id, [row['id'] for row in rows])
+
     def test_rc16_a_line_manager_can_open_the_board_at_all(self):
         """journey_options read the email templates as the user, and a line
         manager holds no read on them: the board's load failed and showed

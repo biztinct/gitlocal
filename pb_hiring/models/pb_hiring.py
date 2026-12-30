@@ -360,6 +360,11 @@ class PbHiring(models.AbstractModel):
         happening this week and what is stuck". Six weeks back is enough to
         still see the round whose opinions nobody has written.
         """
+        # The merge filter below searches applicants with the reader's
+        # rights. A request-only department head cannot run that search.
+        # Keep the same empty preview as get_board's _safe fallback.
+        if not self.env['hr.applicant'].has_access('read'):
+            return []
         cap = int(limit or BOARD_LIMIT)
         since = fields.Datetime.now() - timedelta(days=42)
         rows = self.env['pb.hiring.interview'].search(

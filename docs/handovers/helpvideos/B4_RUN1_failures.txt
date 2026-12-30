@@ -1,0 +1,44 @@
+Batch 4 run 1: all 30 takes failed the same way, before step 1:
+   1 office.turn-a-candidate-down vi: expected a complete recording, saw Screen did not settle at locator('.pbhr-p9-view.on') (1 requests pending)
+   1 office.turn-a-candidate-down id: expected a complete recording, saw Screen did not settle at locator('.pbhr-p9-view.on') (2 requests pending)
+   1 office.turn-a-candidate-down en: expected a complete recording, saw Screen did not settle at locator('.pbhr-p9-view.on') (2 requests pending)
+   1 office.send-an-offer vi: expected a complete recording, saw Screen did not settle at locator('.pbhr-head-actions [data-coach="hi-raise"]') (1 requests pending)
+   1 office.send-an-offer id: expected a complete recording, saw Screen did not settle at locator('.pbhr-head-actions [data-coach="hi-raise"]') (2 requests pending)
+   1 office.send-an-offer en: expected a complete recording, saw Screen did not settle at locator('.pbhr-head-actions [data-coach="hi-raise"]') (2 requests pending)
+   1 office.publish-a-role vi: expected a complete recording, saw Screen did not settle at locator('.pbhr-head-actions [data-coach="hi-raise"]') (1 requests pending)
+   1 office.publish-a-role id: expected a complete recording, saw Screen did not settle at locator('.pbhr-head-actions [data-coach="hi-raise"]') (2 requests pending)
+   1 office.publish-a-role en: expected a complete recording, saw Screen did not settle at locator('.pbhr-head-actions [data-coach="hi-raise"]') (2 requests pending)
+   1 office.open-a-role vi: expected a complete recording, saw Screen did not settle at locator('.pbhr-head-actions [data-coach="hi-raise"]') (1 requests pending)
+   1 office.open-a-role id: expected a complete recording, saw Screen did not settle at locator('.pbhr-head-actions [data-coach="hi-raise"]') (1 requests pending)
+   1 office.open-a-role en: expected a complete recording, saw Screen did not settle at locator('.pbhr-head-actions [data-coach="hi-raise"]') (2 requests pending)
+
+Practice app request counts during the run (29 page loads of /bizapp/action-pb_hiring_hub):
+1277 "POST /web/dataset/call_kw/res.users/has_group#res.users.has_group HTTP/1.1" 200
+ 398 "POST /web/dataset/call_kw/pb.hiring/can_open#pb.hiring.can_open HTTP/1.1" 200
+ 101 "GET /web/login HTTP/1.1" 200
+  88 "GET /pb_import_kit/static/fonts/InterVariable.woff2 HTTP/1.1" 200
+  87 "POST /web/dataset/call_kw/pb.joining.board/can_open#pb.joining.board.can_open HTTP/1.1" 200
+  60 "GET /web/assets/1/dbd07a8/web.assets_frontend.min.css HTTP/1.1" 200
+  60 "GET /web/assets/1/9254d3b/web.assets_frontend_minimal.min.js HTTP/1.1" 200
+  60 "GET /web/assets/1/81fc78f/web.assets_frontend_lazy.min.js HTTP/1.1" 200
+  59 "GET /web/webclient/load_menus HTTP/1.1" 200
+  59 "GET /web/static/src/libs/fontawesome/fonts/fontawesome-webfont.woff2 HTTP/1.1" 200
+  59 "GET /web/assets/e3752f8/web.assets_web.min.css HTTP/1.1" 200
+  59 "GET /web/assets/3fd9548/web.assets_web.min.js HTTP/1.1" 200
+  59 "GET /web/assets/2ec62e4/web.assets_web_print.min.css HTTP/1.1" 200
+  59 "GET /biz_theme/tokens.css HTTP/1.1" 200
+  58 "POST /web/dataset/call_kw/pb.hiring/can_open_job_boards#pb.hiring.can_open_job_boards HTTP/1.1" 200
+  58 "POST /mail/data HTTP/1.1" 200
+  58 "GET /web/webclient/translations HTTP/1.1" 200
+  58 "GET /pb_theme/static/src/img/payobook_logo.png HTTP/1.1" 200
+  58 "GET /pb_learn/static/content/learn_content.json HTTP/1.1" 200
+  46 "POST /web/dataset/call_kw/pb.access/access_revision#pb.access.access_revision HTTP/1.1" 200
+  46 "GET /bus/websocket_worker_bundle HTTP/1.1" 200
+  30 "POST /web/login HTTP/1.1" 303
+  30 "GET /website/translations HTTP/1.1" 200
+  30 "GET /web/static/lib/odoo_ui_icons/fonts/odoo_ui_icons.woff2 HTTP/1.1" 200
+  30 "GET /web/image/website/1/logo/Payobook HTTP/1.1" 200
+
+Access errors logged:
+odoo.exceptions.AccessError: Xin lỗi, bạn không được phép truy cập vào dữ liệu 'Ứng viên' (hr.applicant).
+odoo.exceptions.AccessError: Anda tidak diizinkan untuk mengakses record 'Pelamar' (hr.applicant).
