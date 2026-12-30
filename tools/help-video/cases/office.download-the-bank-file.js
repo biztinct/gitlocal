@@ -18,6 +18,11 @@ async function run(kit) {
     w('Check the dates and open the run.', 'Kiểm tra ngày rồi mở đợt lương.', 'Periksa tanggal lalu buka penggajian.'), undefined, true));
   assert.ok(data.run.approved && data.run.headcount === 3 && !data.bank_file.exists && data.bank_file.fast_lane);
   assert.deepEqual([data.validation.eligible, data.validation.excluded_count], [3, 0]);
+  if (kit.lang === 'vi') {
+    const heading = page.locator('.pbpd-lane.money .lane-h .ttl');
+    await heading.waitFor();
+    assert.equal(await kit.text(heading), 'Tiền chi ra');
+  }
   const bank = page.locator('[data-coach="dl-bank"]');
   await say(bank.locator('.card-h .ttl'), w('Find the bank file. This is separate from sending payslips.',
     'Tìm tệp ngân hàng. Việc gửi phiếu lương là bước riêng.', 'Cari berkas bank. Pengiriman slip gaji terpisah.'),
@@ -32,23 +37,28 @@ async function run(kit) {
   await say(bank.locator('.pbpd-field input'), w('Enter the company account if your bank needs it.',
     'Nhập tài khoản công ty nếu ngân hàng yêu cầu.', 'Masukkan rekening perusahaan jika bank memerlukannya.'));
   const prepared = await office.action(model, 'prepare_bank_file', () => click(bank.locator(':scope > button.pbpd-btn'),
-    w('Choose @. This company needs no extra approval.', 'Chọn @. Công ty này không cần duyệt thêm.',
-      'Pilih @. Perusahaan ini tidak memerlukan persetujuan tambahan.'),
+    w('Choose @.', 'Chọn @.', 'Pilih @.'),
     w('Save the approved file', 'Lưu tệp đã duyệt', 'Simpan berkas yang disetujui')),
   args => args[0] === data.run.id && args[1] === 'vietcombank');
   assert.ok(prepared.downloadable && !prepared.released && prepared.byte_size > 0);
   assert.deepEqual([prepared.row_count, prepared.control_total, prepared.excluded_count], [3, 50155500, 0]);
   await say(bank.locator('.pbpd-file .sub'), w('Check the number of payments and the total against the run.',
     'Đối chiếu số khoản trả và tổng tiền với đợt lương.', 'Cocokkan jumlah pembayaran dan total dengan penggajian.'));
-  await downloaded(page, () => office.action(model, 'download_bank_file', () => click(bank.locator('.pbpd-file button'),
-    w('Choose @. Save it securely. This does not send money.',
-      'Chọn @. Lưu tệp ở nơi an toàn. Bước này chưa chuyển tiền.',
-      'Pilih @. Simpan dengan aman. Uang belum dikirim.')), args => args[0] === data.run.id),
-  (name, bytes, action) => {
-    assert.equal(action.type, 'ir.actions.act_url');
-    assert.equal(bytes.length, prepared.byte_size);
-    assert.ok(name === prepared.filename, 'Unexpected bank filename');
-  });
+  const saveFile = () => office.action(model, 'download_bank_file', () => click(bank.locator('.pbpd-file button'),
+    w('Choose @.', 'Chọn @.', 'Pilih @.')), args => args[0] === data.run.id);
+  const refreshed = await office.action(model, 'get_delivery_data', () =>
+    downloaded(page, saveFile, (name, bytes, action) => {
+      assert.equal(action.type, 'ir.actions.act_url');
+      assert.equal(bytes.length, prepared.byte_size);
+      assert.ok(name === prepared.filename, 'Unexpected bank filename');
+    }), args => args[0] === data.run.id);
+  assert.equal(refreshed.bank_file.filename, prepared.filename);
+  const filename = bank.locator('.pbpd-file .meta .nm');
+  await office.settle(filename);
+  assert.equal(await kit.text(filename), prepared.filename);
+  await say(filename, w('Keep the downloaded file safe. No money has been sent.',
+    'Cất tệp vừa tải ở nơi an toàn. Tiền vẫn chưa được chuyển.',
+    'Simpan berkas unduhan dengan aman. Uang belum dikirim.'));
   await kit.check('The same approved file was saved without releasing money', async () => {
     const file = (await office.call(model, 'get_delivery_data', [data.run.id])).bank_file;
     return file.downloadable && file.filename === prepared.filename && file.request_id === prepared.request_id && !file.released;

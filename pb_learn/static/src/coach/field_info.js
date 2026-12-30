@@ -1470,7 +1470,10 @@ function placeHint() {
     const above = r.top - h - 8;
     // Some editors have a sticky action bar below the app navigation.
     const bar = document.querySelector("[data-learn-sticky-header]");
-    const minimum = bar ? Math.max(HINT_TOP_MIN, bar.getBoundingClientRect().bottom + 8) : HINT_TOP_MIN;
+    // Reserve the hub heading even if its video button is still loading.
+    const heading = document.querySelector(".pbhub:not(.pbhub-off) > .pbhub-location");
+    const minimum = Math.max(HINT_TOP_MIN, (bar?.getBoundingClientRect().bottom || 0) + 8,
+        (heading?.getBoundingClientRect().bottom || 0) + 8);
     const top = above >= minimum ? above : Math.max(minimum, r.bottom + 8);
     const left = Math.max(EDGE, Math.min(r.left, (window.innerWidth || 0) - w - EDGE));
     hintEl.style.left = `${Math.round(left)}px`;

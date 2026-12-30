@@ -39,8 +39,10 @@ async function run(kit, { t }) {
       'Chọn @. Ví dụ này được duyệt tự động.', 'Pilih @. Dalam contoh ini persetujuan otomatis.'),
     w('Add it to payroll', 'Thêm vào đợt lương', 'Tambahkan ke penggajian')), args => args[0] === id);
   await row.locator('.pbim-badge.ok').waitFor();
-  await office.action(model, 'preview_queue', () => click(page.locator('[data-coach="aw-put"]'), w('Once approved, choose @.',
+  const opened = await office.action(model, 'preview_queue', () => click(page.locator('[data-coach="aw-put"]'), w('Once approved, choose @.',
     'Sau khi duyệt, chọn @.', 'Setelah disetujui, pilih @.'), undefined, { keyboard: true }));
+  assert.ok(opened.code_ok && opened.ok && opened.run === payRunName(kit.lang));
+  await form.locator('.inc-preview-code:not(.is-bad)').waitFor();
   const select = form.locator('select');
   const option = select.locator('option').filter({ hasText: payRunName(kit.lang) });
   const label = await option.evaluate(el => el.label);
@@ -50,7 +52,7 @@ async function run(kit, { t }) {
   const preview = form.locator('.inc-preview-sum').filter({ hasText: payRunName(kit.lang) });
   await preview.waitFor();
   const check = await office.call(model, 'preview_queue', [runId]);
-  assert.ok(check.ok && check.payable === 1 && check.total === 500000 && check.rows[0].id === id);
+  assert.ok(check.code_ok && check.ok && check.payable === 1 && check.total === 500000 && check.rows[0].id === id);
   await show(form.locator('.inc-preview-table tbody tr'), w('Check every name and amount. Only Lan is listed here.',
     'Kiểm tra từng tên và số tiền. Ở đây chỉ có Lan.', 'Periksa setiap nama dan jumlah. Di sini hanya ada Lan.'));
   const added = await office.action(model, 'confirm_queue', () => click(form.locator('.inc-modal-foot button:not(.ghost)'),

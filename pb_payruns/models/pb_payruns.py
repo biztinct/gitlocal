@@ -98,7 +98,7 @@ class PbPayruns(models.AbstractModel):
     def _pbf_screen(self):
         return 'payruns'
 
-    def _pbf_base_domain(self):
+    def _pbf_base_domain(self, *, ignore_unassigned=False):
         """The board's company rule as a domain.
 
         A run carries no company of its own (`_run_companies`): its live
@@ -108,6 +108,9 @@ class PbPayruns(models.AbstractModel):
         """
         co = self.env.companies.ids or [self.env.company.id]
         live = [('state', '!=', 'cancel')]
+        if ignore_unassigned:
+            # Awards use the scheme fallback when no live slip names a company.
+            live.append(('company_id', '!=', False))
         if 'pb_formula_config_id' not in self.env['hr.payslip.run']._fields:
             return ['|', ('slip_ids', 'any', live + [('company_id', 'in', co)]),
                     ('slip_ids', 'not any', live)]

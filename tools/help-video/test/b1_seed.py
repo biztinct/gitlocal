@@ -36,7 +36,7 @@ class Seed(unittest.TestCase):
     def test_draft_copy_and_pay(self):
         for language, label in [('en', 'Bonus'), ('vi', 'Thưởng')]:
             lines = self.seed['LINES']
-            original = Rows(Row(code=code, column_letter=chr(65 + i)) for i, (code, *_) in enumerate(lines))
+            original = Rows(Row(id=i + 1, code=code, column_letter=chr(65 + i)) for i, (code, *_) in enumerate(lines))
             original[3].excel_formula = '=A5+B5+C5'
             original[8].excel_formula = '=D5-E5-F5-G5-H5'
             rules = deepcopy(original)
@@ -46,7 +46,7 @@ class Seed(unittest.TestCase):
 
             def create(vals):
                 self.assertEqual((vals['config_id'], draft.state, vals['column_type']), (22, 'draft', 'input'))
-                rules.append(Row(**vals, column_letter=chr(65 + len(rules))))
+                rules.append(Row(id=len(rules) + 1, **vals, column_letter=chr(65 + len(rules))))
                 return rules[-1]
 
             def find(model, **key):
@@ -57,7 +57,15 @@ class Seed(unittest.TestCase):
 
             db = Mock()
             db.company.id = 1
-            models = {'hr.salary.rule.category': 'category', 'hr.salary.rule': 'salary',
+            def set_loan_item(config_id, rule_id):
+                self.assertEqual((config_id, draft.state), (22, 'draft'))
+                draft.pb_loan_rule_id = next(rule for rule in rules if rule.id == rule_id)
+                return {'ok': True}
+            draft._pb_loan_rule = lambda: draft.pb_loan_rule_id
+            models = {'pb.loans': Row(set_loan_item=set_loan_item),
+                      'pb.oneoff.feed': Row(_incentive_code=lambda: 'INCENTV',
+                                            _code_rule=lambda cfg, code: find(None, config_id=cfg.id, code=code)),
+                      'hr.salary.rule.category': 'category', 'hr.salary.rule': 'salary',
                       'hr.formula.rule': Row(create=create)}
             db.__getitem__ = Mock(side_effect=models.__getitem__)
             self.seed.update(SCREEN=language, find=find, ensure=Mock(return_value=Row(id=2)))
@@ -77,6 +85,35 @@ class Seed(unittest.TestCase):
             draft.state = 'active'
             with self.assertRaisesRegex(ValueError, 'new draft'):
                 self.seed['b1_build_draft'](db, source, {}, 'Sunrise')
+
+    def test_only_basic_gross_and_net_change(self):
+        previous = {c: n for c, _, _, n in self.seed['b1_previous_lines']()}
+        self.assertEqual(previous['NET'], 16218500)
+        for code, _, _, amount in self.seed['LINES']:
+            delta = 500000 if code in ('BASIC', 'GROSS', 'NET') else 0
+            self.assertEqual(amount - previous[code], delta, code)
+
+    def test_retirement_uses_the_approval_once(self):
+        db = Mock()
+        db.company.id = 1
+        db.__getitem__ = Mock(return_value=Mock())
+        source = Row(id=10, code='HV_SUNRISE_VN', company_id=db.company, state='active',
+                     active=True, with_env=Mock(), _content_hash=lambda: 'same')
+        scheme = Row(code='HV_SUNRISE_B1', name='New monthly pay')
+        office = Mock()
+        proposal = Mock(id=4)
+        propose = Mock(return_value=proposal)
+        office.__getitem__ = Mock(return_value=Row(propose=propose))
+        def approve(*args):
+            self.assertEqual(args[-1], [1, 2, 3])
+            source.state, source.active = 'archived', False
+        self.seed.update(b1_approve=approve, find=lambda model, **kw: (
+            Row(id=1 if kw['login'].startswith('hr_lead') else 3) if 'login' in kw
+            else Row(id=4, sealed_hash='same')))
+        for _ in range(2):
+            self.assertEqual(self.seed['b1_retire_original'](db, office, source, scheme, 2), 4)
+        propose.assert_called_once_with(source.with_env.return_value, 'archive', note=scheme.name)
+        proposal.action_submit.assert_called_once()
 
     def test_existing_scheme_only_reuses_the_approved_copy(self):
         db = Mock()

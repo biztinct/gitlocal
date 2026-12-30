@@ -38,9 +38,11 @@ async function run(kit) {
   args => args[0] === grid.run.id && args[1].with_variance);
   const row = compared.rows.find(r => r.employee_name === 'Minh Tran');
   assert.deepEqual([row.values.BASIC, row.deltas.BASIC], [18000000, 500000]);
-  await say(basic.locator('.pbr-delta.up'), w('Minh’s basic salary is up five hundred thousand dong since last month.',
-    'Lương cơ bản của Minh tăng năm trăm nghìn đồng so với tháng trước.',
-    'Gaji pokok Minh naik lima ratus ribu dong dari bulan lalu.'));
+  assert.deepEqual([row.deltas.GROSS, row.deltas.NET], [500000, 500000]);
+  for (const code of ['SIEMP', 'HIEMP', 'UIEMP', 'PIT']) assert.equal(row.deltas[code], 0, code);
+  await say(basic.locator('.pbr-delta.up'), w('Minh’s basic pay rose by five hundred thousand dong. Deductions stayed the same.',
+    'Lương cơ bản của Minh tăng năm trăm nghìn đồng. Các khoản trừ không đổi.',
+    'Gaji pokok Minh naik lima ratus ribu dong. Potongannya tetap.'));
   await say(page.locator('.pbr-count'), w('Check who is included. All three people are included here.',
     'Kiểm tra số người. Ở đây có đủ ba người.', 'Periksa siapa yang disertakan. Ketiga orang ada di sini.'),
   w('Download results', 'Tải kết quả', 'Unduh hasil'));

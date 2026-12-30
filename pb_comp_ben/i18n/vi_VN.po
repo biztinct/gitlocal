@@ -2437,3 +2437,9 @@ msgstr "với"
 #: code:addons/pb_comp_ben/models/oneoff_feed.py:0
 msgid "“%(name)s” has already been sent for approval, so nothing can be added to it. Awards can only be put into a run that is still being prepared."
 msgstr "“%(name)s” đã được gửi để phê duyệt nên không thể thêm gì vào đó. Giải thưởng chỉ có thể được đưa vào một cuộc chạy vẫn đang được chuẩn bị."
+
+#. module: pb_comp_ben
+#. odoo-python
+#: code:addons/pb_comp_ben/models/oneoff_feed.py:0
+msgid "This pay run belongs to a company you have not selected."
+msgstr "Đợt lương này thuộc một công ty bạn chưa chọn."

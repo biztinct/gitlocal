@@ -14873,7 +14873,7 @@
           "body": "",
           "eg": {
             "en": "Your company has two schemes. \"Vietnam office staff\" are paid in đồng. \"Singapore sales\" are paid in Singapore dollars. To pay the Vietnam office for December, choose Vietnam office staff. Afterwards, do the same again for Singapore sales.",
-            "vi": "Công ty bạn có hai chương trình lương. \"Nhân viên văn phòng Việt Nam\" được trả bằng đồng. \"Kinh doanh Singapore\" được trả bằng đô la Singapore. Để trả lương tháng 12 cho văn phòng Việt Nam, hãy chọn Nhân viên văn phòng Việt Nam. Sau đó, làm lại như vậy cho Kinh doanh Singapore."
+            "vi": "Công ty bạn có hai chế độ lương. \"Nhân viên văn phòng Việt Nam\" được trả bằng đồng. \"Kinh doanh Singapore\" được trả bằng đô la Singapore. Để trả lương tháng 12 cho văn phòng Việt Nam, hãy chọn Nhân viên văn phòng Việt Nam. Sau đó, làm lại như vậy cho Kinh doanh Singapore."
           },
           "field": "runpayroll.scheme",
           "guard": false,
@@ -14888,7 +14888,7 @@
           },
           "means": {
             "en": "First choose which group of staff you want to pay. In Payobook each group is called a payroll scheme.",
-            "vi": "Trước tiên, hãy chọn nhóm nhân viên bạn muốn trả lương. Trong Payobook, mỗi nhóm được gọi là một chương trình lương."
+            "vi": "Trước tiên, hãy chọn nhóm nhân viên bạn muốn trả lương. Trong Payobook, mỗi nhóm được gọi là một chế độ lương."
           },
           "modes": [
             "watch"
@@ -15410,7 +15410,7 @@
           "body": "",
           "eg": {
             "en": "Your company has two schemes. \"Vietnam office staff\" are paid in đồng. \"Singapore sales\" are paid in Singapore dollars. To pay the Vietnam office for December, choose Vietnam office staff. Afterwards, do the same again for Singapore sales.",
-            "vi": "Công ty bạn có hai chương trình lương. \"Nhân viên văn phòng Việt Nam\" được trả bằng đồng. \"Kinh doanh Singapore\" được trả bằng đô la Singapore. Để trả lương tháng 12 cho văn phòng Việt Nam, hãy chọn Nhân viên văn phòng Việt Nam. Sau đó, làm lại như vậy cho Kinh doanh Singapore."
+            "vi": "Công ty bạn có hai chế độ lương. \"Nhân viên văn phòng Việt Nam\" được trả bằng đồng. \"Kinh doanh Singapore\" được trả bằng đô la Singapore. Để trả lương tháng 12 cho văn phòng Việt Nam, hãy chọn Nhân viên văn phòng Việt Nam. Sau đó, làm lại như vậy cho Kinh doanh Singapore."
           },
           "field": "runpayroll.scheme",
           "guard": false,
@@ -15425,7 +15425,7 @@
           },
           "means": {
             "en": "First choose which group of staff you want to pay. In Payobook each group is called a payroll scheme.",
-            "vi": "Trước tiên, hãy chọn nhóm nhân viên bạn muốn trả lương. Trong Payobook, mỗi nhóm được gọi là một chương trình lương."
+            "vi": "Trước tiên, hãy chọn nhóm nhân viên bạn muốn trả lương. Trong Payobook, mỗi nhóm được gọi là một chế độ lương."
           },
           "modes": [
             "watch",
@@ -19569,7 +19569,7 @@
           "body": "",
           "eg": {
             "en": "Your company has two schemes. \"Vietnam office staff\" are paid in đồng. \"Singapore sales\" are paid in Singapore dollars. To pay the Vietnam office for December, choose Vietnam office staff. Afterwards, do the same again for Singapore sales.",
-            "vi": "Công ty bạn có hai chương trình lương. \"Nhân viên văn phòng Việt Nam\" được trả bằng đồng. \"Kinh doanh Singapore\" được trả bằng đô la Singapore. Để trả lương tháng 12 cho văn phòng Việt Nam, hãy chọn Nhân viên văn phòng Việt Nam. Sau đó, làm lại như vậy cho Kinh doanh Singapore."
+            "vi": "Công ty bạn có hai chế độ lương. \"Nhân viên văn phòng Việt Nam\" được trả bằng đồng. \"Kinh doanh Singapore\" được trả bằng đô la Singapore. Để trả lương tháng 12 cho văn phòng Việt Nam, hãy chọn Nhân viên văn phòng Việt Nam. Sau đó, làm lại như vậy cho Kinh doanh Singapore."
           },
           "field": "runpayroll.scheme",
           "guard": false,
@@ -19584,7 +19584,7 @@
           },
           "means": {
             "en": "First choose which group of staff you want to pay. In Payobook each group is called a payroll scheme.",
-            "vi": "Trước tiên, hãy chọn nhóm nhân viên bạn muốn trả lương. Trong Payobook, mỗi nhóm được gọi là một chương trình lương."
+            "vi": "Trước tiên, hãy chọn nhóm nhân viên bạn muốn trả lương. Trong Payobook, mỗi nhóm được gọi là một chế độ lương."
           },
           "modes": [
             "watch",
@@ -36085,7 +36085,7 @@
               "consequence": "",
               "eg": {
                 "en": "Your company has two schemes. \"Vietnam office staff\" are paid in đồng. \"Singapore sales\" are paid in Singapore dollars. To pay the Vietnam office for December, choose Vietnam office staff. Afterwards, do the same again for Singapore sales.",
-                "vi": "Công ty bạn có hai chương trình lương. \"Nhân viên văn phòng Việt Nam\" được trả bằng đồng. \"Kinh doanh Singapore\" được trả bằng đô la Singapore. Để trả lương tháng 12 cho văn phòng Việt Nam, hãy chọn Nhân viên văn phòng Việt Nam. Sau đó, làm lại như vậy cho Kinh doanh Singapore."
+                "vi": "Công ty bạn có hai chế độ lương. \"Nhân viên văn phòng Việt Nam\" được trả bằng đồng. \"Kinh doanh Singapore\" được trả bằng đô la Singapore. Để trả lương tháng 12 cho văn phòng Việt Nam, hãy chọn Nhân viên văn phòng Việt Nam. Sau đó, làm lại như vậy cho Kinh doanh Singapore."
               },
               "field": "runpayroll.scheme",
               "kicker": {
@@ -36099,7 +36099,7 @@
               },
               "means": {
                 "en": "First choose which group of staff you want to pay. In Payobook each group is called a payroll scheme.",
-                "vi": "Trước tiên, hãy chọn nhóm nhân viên bạn muốn trả lương. Trong Payobook, mỗi nhóm được gọi là một chương trình lương."
+                "vi": "Trước tiên, hãy chọn nhóm nhân viên bạn muốn trả lương. Trong Payobook, mỗi nhóm được gọi là một chế độ lương."
               },
               "moment_chain": "",
               "moment_from": "",
@@ -45336,7 +45336,7 @@
               "consequence": "",
               "eg": {
                 "en": "Your company has two schemes. \"Vietnam office staff\" are paid in đồng. \"Singapore sales\" are paid in Singapore dollars. To pay the Vietnam office for December, choose Vietnam office staff. Afterwards, do the same again for Singapore sales.",
-                "vi": "Công ty bạn có hai chương trình lương. \"Nhân viên văn phòng Việt Nam\" được trả bằng đồng. \"Kinh doanh Singapore\" được trả bằng đô la Singapore. Để trả lương tháng 12 cho văn phòng Việt Nam, hãy chọn Nhân viên văn phòng Việt Nam. Sau đó, làm lại như vậy cho Kinh doanh Singapore."
+                "vi": "Công ty bạn có hai chế độ lương. \"Nhân viên văn phòng Việt Nam\" được trả bằng đồng. \"Kinh doanh Singapore\" được trả bằng đô la Singapore. Để trả lương tháng 12 cho văn phòng Việt Nam, hãy chọn Nhân viên văn phòng Việt Nam. Sau đó, làm lại như vậy cho Kinh doanh Singapore."
               },
               "field": "runpayroll.scheme",
               "kicker": {
@@ -45350,7 +45350,7 @@
               },
               "means": {
                 "en": "First choose which group of staff you want to pay. In Payobook each group is called a payroll scheme.",
-                "vi": "Trước tiên, hãy chọn nhóm nhân viên bạn muốn trả lương. Trong Payobook, mỗi nhóm được gọi là một chương trình lương."
+                "vi": "Trước tiên, hãy chọn nhóm nhân viên bạn muốn trả lương. Trong Payobook, mỗi nhóm được gọi là một chế độ lương."
               },
               "moment_chain": "",
               "moment_from": "",
@@ -47637,5 +47637,5 @@
       }
     }
   ],
-  "version": "44338cda1505"
+  "version": "d86982bd4fdb"
 }

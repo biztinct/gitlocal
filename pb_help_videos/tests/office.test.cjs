@@ -261,7 +261,8 @@ test("Awards opens on the first of next month and reports the saved decision", a
 
 test("the comparison control and its lesson use the same payslip label", () => {
     for (const file of ["pb_payrun_results/static/src/xml/payrun_results.xml", "pb_payrun_results/learn_manifest.py",
-        "pb_learn/static/src/engine/screens.js", "pb_learn/static/content/learn_content.json"]) {
+        "pb_learn/static/src/engine/screens.js", "pb_learn/static/content/learn_content.json",
+        "docs/tutorial_poc/author/data.js", "pb_learn/static/src/anchors.json"]) {
         assert.match(read(file), /Compare payslips/);
         assert.doesNotMatch(read(file), /vs previous run/);
     }
@@ -273,18 +274,37 @@ test("Inputs only reaches the final screen after a successful submission", async
     const Wizard = vm.runInNewContext(body.replace("export class", "class") + "\nImportWizard", {
         Component: class {}, _t: text => text,
     });
-    for (const result of [{ error: "Check this file" }, { pending: true }, { processed: 3 }]) {
+    for (const result of [{ batch_id: 5, error: "Check this file" }, { pending: true }, { processed: 3 }, null]) {
         const wizard = new Wizard();
-        wizard.state = { step: 3, summary: { batch_id: 5 } };
+        wizard.state = { step: 3, summary: { batch_id: 5 }, form: { file_name: "pay.csv", file_b64: "a" } };
         const messages = [];
         wizard.notif = { add: text => messages.push(text) };
-        wizard.orm = { call: async () => result };
+        let calls = 0;
+        wizard.orm = { call: async () => {
+            calls++;
+            if (!result) throw new Error("Lost response");
+            return result;
+        } };
         await wizard.commit();
         assert.equal(wizard.state.busyMsg, "Saving pay data…");
         assert.equal(wizard.state.loading, false);
-        assert.equal(wizard.state.step, result.error ? 3 : 4);
-        assert.deepEqual(messages, result.error ? [result.error] : []);
-        assert.equal(wizard.state.summary, result);
+        assert.equal(wizard.state.step, !result || result.error ? 3 : 4);
+        assert.deepEqual(messages, result?.error ? [result.error] : []);
+        if (result) assert.equal(wizard.state.summary, result);
+        if (result && !result.error) continue;
+        assert.ok(wizard.state.commitFailed);
+        await wizard.commit();
+        assert.equal(calls, 1);
+        let opened;
+        wizard.action = { doAction: action => { opened = action; } };
+        wizard.openBatch();
+        assert.equal(opened.res_id, 5);
+        assert.equal(opened.res_model, "hr.payroll.import.batch");
+        wizard.startAgain();
+        assert.equal(wizard.state.step, 1);
+        assert.equal(wizard.state.summary, null);
+        assert.equal(wizard.state.commitFailed, false);
+        assert.equal(wizard.state.form.file_name + wizard.state.form.file_b64, "");
     }
 });
 
@@ -319,4 +339,59 @@ test("The Workforce help button stays round on focus and shares the header row",
     const palette = read("pb_shift_patterns/static/src/js/patterns_palette.js");
     const readers = JSON.parse(palette.match(/PATTERN_READERS = (\[.*?\])/)[1]);
     assert.deepEqual(office.find(r => r.screen.lens === "patterns").access.groups, readers);
+});
+
+test("the library uses screen areas and always gives unknown screens a heading", async () => {
+    const page = read("pb_help_videos/static/src/office.js");
+    const component = page.slice(page.indexOf("class Library extends"), page.indexOf("registry.category(LEARN_LENSES)"));
+    const Library = vm.runInNewContext(source + "\n" + component + "\nLibrary", {
+        Component: class {}, GuideRows: class {}, _t: text => text,
+    });
+    const library = new Library();
+    const future = { screen: { tag: "future" }, group: "" };
+    library.videos = { list: async () => [...office, future] };
+    library.state = {};
+    await library.load();
+    assert.equal(library.state.error, false);
+    const groups = library.state.groups;
+    assert.ok(groups.every(group => group.title.trim()));
+    assert.equal(groups.flatMap(group => group.guides).length, 31);
+    for (const guide of office) {
+        const expected = guide.screen.tag === "pb_pay_hub" ? "Payroll" :
+            guide.screen.tag === "pb_workforce" ? "Workforce" : "People";
+        assert.equal(groups.find(group => group.guides.includes(guide)).title, expected, guide.key);
+    }
+    assert.equal(groups.find(group => group.guides.includes(future)).title, "Help videos");
+});
+
+test("the Results tip clears both the hub heading and the sticky bar", () => {
+    const file = read("pb_learn/static/src/coach/field_info.js");
+    const place = file.slice(file.indexOf("function placeHint()"), file.indexOf("/** Show the hint when"));
+    for (const width of [1280, 1440, 1920]) {
+        for (const bottom of [105, 148]) {
+            const hintEl = { style: {}, offsetHeight: 64 };
+            const heading = { getBoundingClientRect: () => ({ bottom }) };
+            const bar = { getBoundingClientRect: () => ({ bottom: 110 }) };
+            vm.runInNewContext(place + "\nplaceHint()", {
+                hintEl, fieldHint: () => hintEl, EDGE: 8, HINT_TOP_MIN: 56,
+                hintAt: { isConnected: true, getBoundingClientRect: () => ({ left: width - 210, top: 160, bottom: 186 }) },
+                window: { innerWidth: width },
+                document: { querySelector: s => s.includes(".pbhub-location") ? heading : bar },
+            });
+            assert.ok(parseInt(hintEl.style.top) >= Math.max(bottom, 110) + 8);
+            assert.ok(parseInt(hintEl.style.left) + parseInt(hintEl.style.width) <= width - 8);
+        }
+    }
+});
+
+test("failed imports offer both exits in English and Vietnamese", () => {
+    const xml = read("pb_import_wizard/static/src/xml/import_wizard.xml");
+    const vi = read("pb_import_wizard/i18n/vi_VN.po");
+    for (const label of ["Open batch", "Start again", "We could not finish this import.",
+        "Open the batch to check its status before you start again."]) {
+        assert.ok(xml.includes(label));
+        assert.match(vi.split('msgid "' + label + '"')[1], /^\nmsgstr "[^"]+"/);
+    }
+    assert.match(xml, /state\.commitFailed"[^>]*t-on-click="startAgain"/);
+    assert.match(xml, /t-elif="state\.step === 3"[^>]*t-on-click="commit"/);
 });

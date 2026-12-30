@@ -114,7 +114,12 @@
           </t>
 
           <!-- STEP 3: VALIDATE & FIX -->
-          <t t-if="state.step === 3 and !state.loading and state.summary">
+          <div t-if="state.step === 3 and state.commitFailed and !state.loading" role="alert" class="iw-done">
+            <h3>We could not finish this import.</h3>
+            <p class="iw-muted" t-esc="state.summary.error"/>
+            <p>Open the batch to check its status before you start again.</p>
+          </div>
+          <t t-elif="state.step === 3 and !state.loading and state.summary">
             <!-- quiet numbers (QUIET_BOARD_ROLLOUT). This module does not depend on
                  pb_import_kit, so the kit's QuietGlance markup is copied here with
                  the same class names; the styles are global. -->
@@ -195,11 +200,13 @@
         <!-- footer -->
         <div class="iw-foot">
           <button t-if="state.step === 1" class="iw-btn ghost" t-on-click="close">Cancel</button>
+          <button t-elif="state.commitFailed" class="iw-btn ghost" t-on-click="openBatch">Open batch</button>
           <button t-else="" class="iw-btn ghost" t-on-click="back" t-att-disabled="state.loading"><t t-out="ic('back',15)"/> Back</button>
           <div class="iw-sp"/>
           <button t-if="state.step === 1" class="iw-btn primary" t-att-disabled="!canLoad || state.loading" t-on-click="toReview">Load &amp; match <t t-out="ic('arrow',15)"/></button>
           <button t-if="state.step === 2" class="iw-btn primary" t-att-disabled="state.loading" t-on-click="toValidate">Validate <t t-out="ic('arrow',15)"/></button>
-          <button t-if="state.step === 3" class="iw-btn primary" data-coach="iw-commit" t-att-disabled="state.loading" t-on-click="commit"><t t-esc="commitLabel"/> <t t-out="ic('arrow',15)"/></button>
+          <button t-if="state.step === 3 and state.commitFailed" class="iw-btn primary" t-on-click="startAgain">Start again</button>
+          <button t-elif="state.step === 3" class="iw-btn primary" data-coach="iw-commit" t-att-disabled="state.loading" t-on-click="commit"><t t-esc="commitLabel"/> <t t-out="ic('arrow',15)"/></button>
           <button t-if="state.step === 4" class="iw-btn ghost" t-on-click="openBatch">Open batch</button>
           <button t-if="state.step === 4" class="iw-btn primary" t-on-click="close">Done</button>
         </div>

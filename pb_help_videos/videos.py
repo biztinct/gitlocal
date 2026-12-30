@@ -395,51 +395,51 @@ _TASKS = {
     'answers.ask-hr': (r'ask hr|message hr|contact hr|hr reply|hoi nhan su|gui cau hoi cho nhan su|tanya hr|hubungi hr|jawaban hr',),
     'answers.read-policies': (r'policies|company rules|policy documents|chinh sach|noi quy|kebijakan|aturan perusahaan',
                               r'read|find|see|open|where|doc|xem|tim|o dau|baca|cari|lihat'),
-    'office.load-pay-data': (r'load|import|upload|nhap|nap|tai len|impor|unggah|muat',
-                             r'pay(?:roll)? (?:data|file|inputs?)|du lieu luong|tep luong|data (?:gaji|penggajian)|berkas gaji'),
-    'office.check-a-payslip': (_SLIP, r'check|review|inspect|kiem tra|xem|periksa|cek|lihat',
-                               r'employee|person|someone|staff|worker|a payslip|nhan vien|karyawan|pegawai'),
+    'office.load-pay-data': (r'load|import|upload|nhap|nap|tai (?:len|(?:tep|file) .+ len)|(?:meng)?impor|(?:meng)?unggah|muat',
+                             r'pay(?:roll)? (?:data|file|inputs?)|du lieu luong|tep luong|data (?:gaji|penggajian)|(?:file|berkas) (?:gaji|penggajian)'),
+    'office.check-a-payslip': (_SLIP, r'check|review|inspect|kiem tra|xem|periksa|memeriksa|(?:menge)?cek|lihat',
+                               r'employee|person|someone|staff|worker|a payslip|kiem tra phieu luong|nhan vien|karyawan|pegawai'),
     'office.compare-with-last-month': (r'compare|comparison|so sanh|doi chieu|bandingkan|membandingkan',
                                        r'payroll|pay runs?|pay|compare payslips|last month|luong|thang truoc|gaji|penggajian|bulan lalu'),
-    'office.send-run-for-approval': (r'pay runs?|payroll|dot luong|bang luong|penggajian',
-                                     r'approve|approval|duyet|setujui|menyetujui|persetujuan|ajukan'),
+    'office.send-run-for-approval': (r'pay runs?|payroll|dot luong|bang luong|penggajian|gaji untuk (?:persetujuan|disetujui)',
+                                     r'approve|approval|duyet|setujui|menyetujui|persetujuan|disetujui|(?:meng)?ajukan'),
     'office.download-the-bank-file': (r'bank (?:payment )?file|(?:tep|file) ngan hang|(?:file|berkas) bank',
-                                      r'prepare|download|export|generate|tao|tai|xuat|unduh|siapkan|buat'),
-    'office.check-final-pay': (r'final (?:pay|settlement|payslip)|leaver s pay|quyet toan|luong (?:khi )?nghi viec|'
-                               r'gaji terakhir|pembayaran akhir', r'check|review|view|kiem tra|xem|cek|periksa|lihat'),
-    'office.hold-someones-pay': (r'hold|withhold|pause|giu|tahan|menahan', r'pay|salary|wages?|luong|gaji'),
+                                      r'prepare|download|export|generate|tao|tai|xuat|(?:meng)?unduh|siapkan|(?:mem)?buat'),
+    'office.check-final-pay': (r'final (?:pay|settlement|payslip)|leaver s pay|quyet toan|luong cuoi cung|luong (?:khi )?nghi viec|'
+                               r'gaji terakhir|pembayaran akhir', r'check|review|view|kiem tra|xem|(?:menge)?cek|periksa|memeriksa|lihat'),
+    'office.hold-someones-pay': (r'hold|withhold|pause|giu|tahan|menahan|menunda pembayaran', r'pay|salary|wages?|luong|gaji'),
     'office.back-pay-and-part-months': (r'back pay|retro(?:active)? pay|part month|prorat(?:ion|ed pay)|'
                                        r'truy linh|luong theo ty le|hoi to|rapel|prorata|gaji sebagian bulan',
-                                       r'check|review|see|view|kiem tra|xem|periksa|cek|lihat'),
-    'office.pay-a-bonus': (r'bonus|award|thuong', r'pay|give|add|create|tra|them|tao|bayar|beri|tambahkan'),
+                                       r'check|review|see|view|kiem tra|xem|periksa|memeriksa|(?:menge)?cek|lihat'),
+    'office.pay-a-bonus': (r'bonus|award|thuong', r'pay|give|add|create|tra|them|tao|(?:mem)?bayar|beri|tambahkan|menambahkan'),
     'office.see-who-is-late-today': (r'late|missing|absent|hasn t clocked in|chua cham cong|di tre|di muon|vang|'
                                      r'terlambat|belum absen|belum masuk',
                                      r'who|staff|employees|team|ai|nhan vien|siapa|karyawan'),
     'office.check-hours-and-download': (r'hours|timesheets?|gio lam|bang cham cong|jam kerja|lembar waktu',
-                                        r'download|export|excel|tai|xuat|unduh|ekspor'),
+                                        r'download|export|excel|tai|xuat|(?:meng)?unduh|(?:meng)?ekspor'),
     'office.approve-several-requests': (r'approve|duyet|setujui|menyetujui',
                                         r'several|multiple|at once|together|bulk|selected|nhieu|cung luc|hang loat|'
                                         r'da chon|beberapa|sekaligus|massal',
                                         r'requests?|leave|overtime|don|yeu cau|pengajuan|permintaan|cuti|lembur'),
-    'office.copy-last-weeks-shifts': (r'copy|duplicate|sao chep|chep lai|salin|duplikasi',
+    'office.copy-last-weeks-shifts': (r'copy|duplicate|sao chep|chep lai|chep ca|menyalin|salin|duplikasi',
                                       r'week|shifts?|roster|schedule|tuan|ca|lich lam viec|sif|shift|jadwal'),
     'office.ask-overtime-for-someone': (r'overtime|ot|extra hours|tang ca|lam them gio|lembur',
-                                         r'ask|request|apply|submit|create|xin|dang ky|tao|gui|ajukan|mengajukan|minta',
+                                         r'ask|request|apply|submit|create|xin|dang ky|tao|gui|ajukan|mengajukan|(?:me)?minta',
                                          r'for (?:an? |my |another |one )?(?:employee|person|worker|team member|colleague|someone|staff)|'
-                                         r'on behalf of|cho (?:nguoi khac|nhan vien)|untuk (?:karyawan|pegawai|staf|orang lain)'),
+                                         r'on behalf of|cho (?:nguoi khac|nhan vien|mot nguoi trong nhom)|untuk (?:karyawan|pegawai|staf|orang lain|anggota tim)'),
     'office.make-a-shift-pattern': (r'shifts?|roster|ca|sif|shift|jadwal',
-                                    r'repeat(?:ing)?|recurring|rotation|patterns?|xoay|lap lai|luan phien|pola|berulang|rotasi'),
-    'office.reopen-a-locked-week': (r'reopen|unlock|open again|mo lai|mo khoa|buka kembali|buka kunci',
+                                    r'repeat(?:ing)?|recurring|rotation|patterns?|mau (?:lich )?ca|xoay|lap lai|luan phien|pola|berulang|rotasi'),
+    'office.reopen-a-locked-week': (r'reopen|unlock|open again|mo lai|mo khoa|(?:mem)?buka (?:kembali|kunci)',
                                      r'week|timesheets?|tuan|minggu'),
-    'office.upload-a-punch-file': (r'upload|import|load|nhap|tai len|unggah|impor',
-                                   r'punch(?:es)?|clock file|attlog|luot cham|tep cham cong|file cham cong|absensi'),
-    'office.time-clock-stopped': (r'time clock|clock machine|punches|may cham cong|luot cham|mesin absensi|data absensi',
+    'office.upload-a-punch-file': (r'upload|import|load|nhap|tai (?:len|(?:tep|file) .+ len)|(?:meng)?unggah|(?:meng)?impor',
+                                   r'punch(?:es)?|clock file|attlog|luot cham|tep cham cong|file cham cong|tep tu may cham cong|absensi|mesin absen'),
+    'office.time-clock-stopped': (r'time clock|clock machine|punches|may cham cong|luot cham|mesin absen(?:si)?|data absensi',
                                    r'stopped|stops|silent|offline|resend|send again|ngung|mat ket noi|gui lai|berhenti|kirim ulang|terputus'),
-    'office.match-a-clock-number': (r'clock number|machine number|number on the (?:clock|machine)|ma cham cong|so tren may|'
+    'office.match-a-clock-number': (r'clock number|machine number|number on the (?:clock|machine)|ma cham cong|so tren may|so may cham cong|'
                                     r'nomor mesin|nomor absen',
-                                    r'match|assign|link|map|ghep|gan|lien ket|cocokkan|hubungkan|pasangkan'),
+                                    r'match|assign|link|map|ghep|gan|lien ket|(?:men)?cocokkan|(?:meng)?hubungkan|pasangkan'),
     'office.give-a-loan': (r'loan|salary advance|pay advance|khoan vay|cho vay|tam ung luong|pinjaman|uang muka gaji',
-                           r'give|add|create|set up|issue|lap|tao|cho|buat|beri|berikan'),
+                           r'give|add|create|set up|issue|lap|tao|cho|buat|beri|(?:mem)?berikan|mencatat'),
     'office.run-a-pay-run': (r'run (?:a |the )?(?:payroll|pay)|process (?:the )?payroll|'
                              r'(?:start|create|submit|check) (?:a |the |my )?(?:pay run|payroll)|'
                              r'chay luong|tinh luong|kiem tra dot luong|proses gaji|proses penggajian|jalankan penggajian',),
@@ -478,16 +478,16 @@ _EXCLUDE = {
     'office.upload-a-punch-file': r'payroll|pay data|du lieu luong|data gaji',
     'office.match-a-clock-number': r'phone number|so dien thoai|nomor telepon',
     'office.time-clock-stopped': r'payslip|email|phieu luong|slip gaji',
-    'office.close-the-time': r'reopen|unlock|mo khoa|mo lai|buka kunci|buka kembali|download|export|tai|xuat|unduh|ekspor',
-    'time.clock-in-and-out': r'upload|import|clock number|time clock|clock machine|may cham cong|mesin absensi|'
+    'office.close-the-time': r'reopen|unlock|mo khoa|mo lai|(?:mem)?buka (?:kunci|kembali)|download|export|tai|xuat|(?:meng)?unduh|(?:meng)?ekspor',
+    'time.clock-in-and-out': r'upload|import|clock number|time clock|clock machine|may cham cong|mesin absen(?:si)?|nomor absen|'
                              r'bang cham cong|fix|correct|forgot|missed|missing|wrong|sua|quen|thieu|lupa|perbaiki|salah',
     'time.ask-for-overtime': r'for (?:an? |my |another |one )?(?:employee|person|worker|team member|colleague|someone|staff)|'
-                             r'on behalf of|cho (?:nhan vien|nguoi khac)|untuk (?:karyawan|pegawai|staf|orang lain)|'
+                             r'on behalf of|cho (?:nhan vien|nguoi khac|mot nguoi trong nhom)|untuk (?:karyawan|pegawai|staf|orang lain|anggota tim)|'
                              r'cancel|withdraw|reject|approve|(?<!gui )duyet|huy|rut|batalkan|tarik|setujui|menyetujui',
-    'time.see-and-confirm-shifts': r'copy|duplicate|repeat(?:ing)?|patterns?|rotation|recurring|sao chep|chep lai|xoay|lap lai|'
+    'time.see-and-confirm-shifts': r'copy|duplicate|repeat(?:ing)?|patterns?|rotation|recurring|sao chep|chep lai|chep ca|menyalin|mau (?:lich )?ca|xoay|lap lai|'
                                   r'luan phien|pola|berulang|salin|duplikasi|rotasi|change|swap|edit|cancel|doi ca|tukar|ubah|plan|publish|assign|schedule (?:next week s )?shifts|'
                                   r'xep|phan ca|cong khai|lap lich|atur|buat|terbitkan|susun',
-    'time.read-your-timesheet': r'fix|correct|sua|perbaiki|lock|close|khoa|chot|kunci|tutup|unlock|reopen|export|download|tai|xuat|unduh|ekspor',
+    'time.read-your-timesheet': r'fix|correct|sua|perbaiki|lock|close|khoa|chot|kunci|tutup|unlock|reopen|export|download|tai|xuat|(?:meng)?unduh|(?:meng)?ekspor',
     'pay.open-your-payslip': r'employee|someone|staff|nhan vien|karyawan|pegawai|final|send|deliver|publish|gui|kirim|mengirim|understand|explain|deductions?|taken out|hieu|giai thich|arti|potongan',
     'time.fix-a-clock-time': r'employee|someone|staff|worker|team|nhan vien|karyawan|clock (?:in|out|time) for',
     'office.fix-a-clock-time': r'my (?:clock|punch|timesheet)|i forgot|ask to|request|cua toi|toi quen|yeu cau|saya|meminta',
@@ -496,7 +496,7 @@ _EXCLUDE = {
                           r'luan phien|pola|berulang|salin|rotasi',
     'office.send-payslips': r'my payslip|my pay slip|cua toi|slip gaji saya|email address|dia chi email',
     'office.change-pay': _SLIP + r'|pay run|pay day|pay date|pay period|pay schedule|pay method|bank|'
-                         r'my pay|my salary|ky luong|ngay tra luong|gaji saya|tanggal gaji|rekening',
+                         r'doi chieu|my pay|my salary|ky luong|ngay tra luong|gaji saya|tanggal gaji|rekening',
     'office.record-a-leaver': r'final pay|final settlement|luong khi nghi viec|'
                               r'my (?:resignation|last (?:working )?day)|i (?:(?:m|am|want to) )?(?:leaving|resign(?:ed|ing)?|quit(?:ting)?)|'
                               r'leaving early|last day of (?:the |this )?(?:week|month|year)|don nghi viec cua toi|'
@@ -509,7 +509,7 @@ _EXCLUDE = {
         r'rekening|alamat|gaji|kontrak|foto|atasan|manajer|telepon|departemen'
     ),
     'office.approve-leave': r'several|multiple|bulk|at once|nhieu|cung luc|sekaligus|beberapa|duyet chua|da duyet|cho duyet cua toi|nghi viec|thoi viec',
-    'office.run-a-pay-run': r'send time|gui gio lam|kirim jam kerja|compare|so sanh|bandingkan|pay run for approval|payroll (?:data|file|inputs?)',
+    'office.run-a-pay-run': r'send time|gui gio lam|kirim jam kerja|compare|so sanh|bandingkan|membandingkan|persetujuan|disetujui|(?:meng)?ajukan|pay run for approval|payroll (?:data|file|inputs?)',
     'office.load-pay-data': r'bank|ngan hang|export|download|xuat|unduh',
     'office.check-a-payslip': r'my (?:pay|salary)|own|cua toi|slip gaji saya|send|email|deliver|gui|kirim|final|download|unduh',
     'office.compare-with-last-month': r'my pay|my salary|my payslips?|cua toi|gaji saya|slip gaji saya|headcount|attendance',

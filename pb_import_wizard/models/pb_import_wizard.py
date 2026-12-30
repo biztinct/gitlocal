@@ -230,10 +230,18 @@ class PbImportWizard(models.AbstractModel):
         b = self.env['hr.payroll.import.batch'].browse(batch_id)
         err = None
         try:
-            b.action_process()
+            # Returning a summary commits this request. Roll back the whole
+            # attempt (including any rows already saved) before catching it.
+            with self.env.cr.savepoint():
+                b.action_process()
         except Exception as e:
             _logger.warning("Import wizard process failed: %s", e)
             err = _err(e)
+        # An immediate approval can also return normally after its own
+        # savepoint rolled back the apply. Keep that approval's audit trail.
+        request = b.approval_request_id
+        if not err and b.state != 'done' and request and request.state == 'approved' and request.block_reason:
+            err = request.block_reason
         s = self.get_summary(batch_id)
         s['error'] = err
         return s

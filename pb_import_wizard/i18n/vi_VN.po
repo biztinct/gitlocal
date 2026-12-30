@@ -445,3 +445,21 @@ msgstr "Nhập dữ liệu %s"
 #: code:addons/pb_import_wizard/static/src/js/import_wizard.js:0
 msgid "Saving pay data…"
 msgstr "Đang lưu dữ liệu lương…"
+
+#. module: pb_import_wizard
+#. odoo-javascript
+#: code:addons/pb_import_wizard/static/src/xml/import_wizard.xml:0
+msgid "We could not finish this import."
+msgstr "Chưa thể hoàn tất lần nhập này."
+
+#. module: pb_import_wizard
+#. odoo-javascript
+#: code:addons/pb_import_wizard/static/src/xml/import_wizard.xml:0
+msgid "Open the batch to check its status before you start again."
+msgstr "Mở đợt nhập để kiểm tra trạng thái trước khi bắt đầu lại."
+
+#. module: pb_import_wizard
+#. odoo-javascript
+#: code:addons/pb_import_wizard/static/src/xml/import_wizard.xml:0
+msgid "Start again"
+msgstr "Bắt đầu lại"

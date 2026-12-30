@@ -18245,3 +18245,15 @@ msgid ""
 msgstr ""
 "Múi giờ gợi ý theo địa điểm hoặc quốc gia là %s. Nếu múi giờ này khác dự "
 "kiến, hãy kiểm tra múi giờ và lịch làm việc của nhân viên."
+
+#. module: pb_hr_payroll_formula
+#. odoo-python
+#: code:addons/pb_hr_payroll_formula/models/payroll_import_batch.py:0
+msgid "Select the company for this pay import first."
+msgstr "Hãy chọn công ty cho đợt nhập dữ liệu lương này trước."
+
+#. module: pb_hr_payroll_formula
+#. odoo-python
+#: code:addons/pb_hr_payroll_formula/models/payroll_import_batch.py:0
+msgid "Ask your payroll manager to choose a payroll journal for this company."
+msgstr "Nhờ quản lý tiền lương chọn sổ nhật ký lương cho công ty này."

@@ -37,7 +37,7 @@ export class ImportWizard extends Component {
             defaults: null,
             form: { name: "", source_type: "excel", formula_config_id: "", connector_id: "",
                     date_from: "", date_to: "", std_days: "", file_b64: "", file_name: "", period: "" },
-            summary: null,
+            summary: null, commitFailed: false,
             match: { lineId: null, term: "", results: [] },
         });
         // RUNSRC B3 — flipped the moment the user types their own standard
@@ -207,11 +207,17 @@ export class ImportWizard extends Component {
         try {
             const res = await this.orm.call("pb.import.wizard", method, args);
             this.state.summary = res;
+            this.state.commitFailed = nextStep === 4 && !!res?.error;
             if (res && res.error) this.notif.add(res.error, { type: "warning" });
             // A refused submission must not show "Import complete". Earlier
             // review steps still need to show the rows that failed validation.
             if (nextStep && !(nextStep === 4 && res?.error)) this.state.step = nextStep;
         } catch (e) {
+            if (nextStep === 4) {
+                // The response may have been lost after the server saved it.
+                this.state.commitFailed = true;
+                return;
+            }
             this.notif.add((e && e.message && e.message.toString()) || _t("Step failed."), { type: "danger" });
         } finally {
             this.state.loading = false;
@@ -229,7 +235,17 @@ export class ImportWizard extends Component {
     get commitLabel() {
         return this.state.summary?.commit_label || "Commit import";
     }
+    startAgain() {
+        if (this.state.loading) return;
+        this.state.step = 1;
+        this.state.summary = null;
+        this.state.commitFailed = false;
+        this.state.match = { lineId: null, term: "", results: [] };
+        this.state.form.file_b64 = "";
+        this.state.form.file_name = "";
+    }
     commit() {
+        if (this.state.loading || this.state.commitFailed) return;
         return this._run("do_process", [this.state.summary.batch_id], _t("Saving pay data…"), 4);
     }
     async fixLine(id, op) {

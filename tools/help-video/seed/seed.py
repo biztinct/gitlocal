@@ -573,12 +573,12 @@ def seed_leave(db, people, today):
 # 885-929 (lines inherit rule fields). pb_hr_payroll_formula/hr_payslip_line.py:48-55,
 # pb_pay_delivery/pay_hold.py:48-53. Optional journal: om_hr_payroll_account/
 # hr_payroll_account.py:31-45 and account/account_journal.py:43,95-113,172.
-def pay_lines(db, slip, employee, contract):
+def pay_lines(db, slip, employee, contract, lines=LINES):
     company = db.company
     # Upgrade the existing eight-line examples in place. The tax sheet
     # reads the first GROSS line by code, never a sum of earning lines
     # (pb_me_portal/models/hr_payslip_ess.py:54-65).
-    for sequence, (code, name, band, amount) in enumerate(LINES, start=1):
+    for sequence, (code, name, band, amount) in enumerate(lines, start=1):
         category = ensure(db['hr.salary.rule.category'], dict(company_id=company.id, code=band,
                                                                note='HV'), name=CATEGORIES[band])
         values = dict(name=name, sequence=sequence, category_id=category.id)
@@ -1618,7 +1618,13 @@ def b1_build_draft(db, source, key, name):
             config_id=scheme.id, code=code, sequence=seq, name=label, column_type='input',
             data_source='manual', category_id=category.id, salary_rule_id=rule.id,
             net_role=role, appears_on_payslip=True))
-    scheme.pb_loan_rule_id = inputs['LOAN']
+    # Use the same setting as Loans before submitting the draft. Awards
+    # resolves its configured input by code, independently of Loans.
+    expect('draft repayment item', True,
+           db['pb.loans'].set_loan_item(scheme.id, inputs['LOAN'].id)['ok'])
+    expect('resolved loan item', inputs['LOAN'], scheme._pb_loan_rule())
+    feed = db['pb.oneoff.feed']
+    expect('resolved bonus item', inputs['INCENTV'], feed._code_rule(scheme, feed._incentive_code()))
     for code, sign, item in [('GROSS', '+', 'INCENTV'), ('NET', '-', 'LOAN')]:
         row = find(db['hr.formula.rule'], config_id=scheme.id, code=code)
         row.excel_formula += sign + inputs[item].column_letter + '5'
@@ -1723,6 +1729,32 @@ def b1_inputs(db, office, run, scheme, reviewer):
     b1_check_draft(run, scheme)
 
 
+def b1_retire_original(db, office, source, scheme, bao):
+    # Loans checks every active scheme, even one that nobody uses any more.
+    # Retire only the replaced practice scheme through its normal approval.
+    expect('replaced Sunrise scheme', ('HV_SUNRISE_VN', 'HV_SUNRISE_B1', db.company.id),
+           (source.code, scheme.code, source.company_id.id))
+    if source.state == 'active':
+        proposal = office['pb.scheme.proposal'].propose(
+            source.with_env(office), 'archive', note=scheme.name)
+        proposal.action_submit()
+        owner = find(db['res.users'], login='hr_lead@sunrise.example')
+        director = find(db['res.users'], login='finance@sunrise.example')
+        b1_approve(db, db['pb.scheme.proposal'].browse(proposal.id), office.user,
+                   [owner.id, bao, director.id])
+    expect('retired practice scheme', ('archived', False), (source.state, source.active))
+    retired = find(db['pb.scheme.proposal'], config_id=source.id, kind='archive', state='applied')
+    expect('original monthly terms preserved', source._content_hash(), retired.sealed_hash)
+    return retired.id
+
+
+def b1_previous_lines():
+    # Both months use the same signed payslip lines. The formula engine's
+    # intermediate deduction inputs are positive and are not line totals.
+    return [(code, name, band, amount - 500_000 if code in ('BASIC', 'GROSS', 'NET') else amount)
+            for code, name, band, amount in LINES]
+
+
 def b1_previous(db, run, scheme, employee):
     # Minh has no prior phone slip. Calculate a separate comparison draft
     # from his previous salary, leaving all completed history untouched.
@@ -1739,8 +1771,7 @@ def b1_previous(db, run, scheme, employee):
                                      contract_id=current.contract_id.id, note='HV B1', formula_config_id=scheme.id,
                                      calculation_method='formula', formula_input_values=json.dumps(values)))
         expect('new comparison draft', 'draft', previous.state)
-        batch = db['hr.payroll.import.batch'].new(dict(formula_config_id=scheme.id, company_id=db.company.id))
-        batch._compute_and_create_payslip_lines(previous, values)
+        pay_lines(db, previous, employee, current.contract_id, b1_previous_lines())
     expect('prior comparison', ('HV B1', 'draft', scheme.id, False),
            (previous.note, previous.state, previous.formula_config_id.id, bool(previous.payslip_run_id)))
     return previous
@@ -1796,8 +1827,10 @@ def seed_b1(db, today, variant):
     office = portal_session(db, people['hoa'])
     expect('no administration rights', False, office.user.has_group('base.group_system'))
     run = find(db['hr.payslip.run'], pb_prepared_uid=hoa.id, date_start=today.replace(day=1))
-    source = find(db['hr.formula.config'], company_id=company.id, code='HV_SUNRISE_VN')
-    expect('original office scheme', 'active', source.state)
+    source = find(db['hr.formula.config'].with_context(active_test=False),
+                  company_id=company.id, code='HV_SUNRISE_VN')
+    replaced = variant == 'main' and run.pb_formula_config_id.code == 'HV_SUNRISE_B1'
+    expect('original office scheme', 'archived' if replaced else 'active', source.state)
     scheme = run.pb_formula_config_id
     expect('practice scheme', (company.id, True), (scheme.company_id.id, scheme == source or (
         variant == 'main' and scheme.code == 'HV_SUNRISE_B1')))
@@ -1825,6 +1858,7 @@ def seed_b1(db, today, variant):
     scheme, proposal = b1_scheme(db, office, source, result['reviewer'])
     expect('original monthly terms', original_terms, source._content_hash())
     b1_inputs(db, office, run, scheme, result['reviewer'])
+    result['retirement'] = b1_retire_original(db, office, source, scheme, result['reviewer'])
     result.update(scheme=scheme.id, proposal=proposal, inputs={
         code: find(db['hr.formula.rule'], config_id=scheme.id, code=code).id for code in ('INCENTV', 'LOAN')})
     db['hr.payroll.import.batch']._approval_seed_default(company)
@@ -1834,7 +1868,14 @@ def seed_b1(db, today, variant):
     expect('route error', None, preview['error'])
     expect('only Bao can decide', [result['reviewer']],
            [p['user_id'] for step in preview['steps'] if step['included'] for p in step['people'] if p['active']])
-    expect('award picker', True, any(r['id'] == run.id for r in office['pb.incentives']._open_runs()))
+    # The dialog previews the first run before the officer can make a choice.
+    awards = office['pb.incentives']
+    expect('first award run', [run.id], [r['id'] for r in awards._open_runs()[:1]])
+    initial = awards.preview_queue(run.id)
+    expect('first award preview', (True, 'INCENTV'), (initial['code_ok'], initial['code']))
+    setup = office['pb.loans']._setup()['schemes']
+    expect('practice loan item', [(scheme.id, result['inputs']['LOAN'])],
+           [(r['id'], r['rule_id']) for r in setup])
     for process in ('awards', 'loan'):
         result[process + '_route'] = seed_service.set_no_approval_needed(company, process).id
     for key, emp in enumerate((people['lan'], people['mai'], people['minh']), 1):
@@ -1845,6 +1886,8 @@ def seed_b1(db, today, variant):
     row = next(r for r in grid['rows'] if r['employee_id'] == prior.employee_id.id)
     expect('comparison', (3, 500_000, 500_000, 50_155_500),
            (grid['row_count'], row['deltas']['BASIC'], row['deltas']['NET'], grid['totals']['NET']))
+    for code in ('GROSS', 'SIEMP', 'HIEMP', 'UIEMP', 'PIT'):
+        expect('comparison ' + code, 500_000 if code == 'GROSS' else 0, row['deltas'][code])
     result.update(b1_ledgers(db, office, people, run, scheme, prior))
     expect('input scheme', True, any(row['id'] == scheme.id for row in office['pb.import.wizard'].get_defaults()['configs']))
     return dict(result, previous=prior.id)

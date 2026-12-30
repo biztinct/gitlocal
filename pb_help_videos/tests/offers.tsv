@@ -437,3 +437,84 @@ office.time-clock-stopped	Mesin absensi tidak mengirim data
 -	Don't copy the roster
 -	Không mở khóa tuần
 -	Jangan unggah file absensi
+office.load-pay-data	Làm sao tải tệp dữ liệu lương tháng này lên?
+office.load-pay-data	Làm sao nhập dữ liệu lương từ Excel?
+office.load-pay-data	Bagaimana cara mengunggah data gaji bulan ini?
+office.load-pay-data	Bagaimana saya mengimpor file penggajian dari Excel?
+office.check-a-payslip	Làm sao kiểm tra phiếu lương?
+office.check-a-payslip	Làm sao xem phiếu lương của một nhân viên?
+office.check-a-payslip	Bagaimana cara memeriksa slip gaji karyawan?
+office.check-a-payslip	Di mana saya bisa mengecek slip gaji seorang pegawai?
+office.compare-with-last-month	Làm sao so sánh lương với tháng trước?
+office.compare-with-last-month	Làm sao đối chiếu hai bảng lương?
+office.compare-with-last-month	Bagaimana cara membandingkan gaji dengan bulan lalu?
+office.compare-with-last-month	Bagaimana saya membandingkan penggajian dua bulan?
+office.send-run-for-approval	Làm sao gửi bảng lương để được phê duyệt?
+office.send-run-for-approval	Làm sao trình duyệt đợt lương tháng này?
+office.send-run-for-approval	Bagaimana cara mengirim penggajian untuk disetujui?
+office.send-run-for-approval	Bagaimana cara mengajukan proses penggajian untuk persetujuan?
+office.download-the-bank-file	Làm sao tải tệp ngân hàng về máy?
+office.download-the-bank-file	Làm sao xuất file ngân hàng để trả lương?
+office.download-the-bank-file	Bagaimana cara mengunduh file bank untuk membayar gaji?
+office.download-the-bank-file	Bagaimana saya membuat berkas bank untuk transfer gaji?
+office.check-final-pay	Làm sao kiểm tra lương cuối cùng của người nghỉ việc?
+office.check-final-pay	Làm sao xem quyết toán lương khi nhân viên nghỉ việc?
+office.check-final-pay	Bagaimana cara memeriksa gaji terakhir karyawan yang keluar?
+office.check-final-pay	Di mana saya bisa mengecek pembayaran akhir pegawai?
+office.hold-someones-pay	Làm sao tạm giữ lương của một người?
+office.hold-someones-pay	Làm sao giữ lại tiền lương của nhân viên?
+office.hold-someones-pay	Bagaimana cara menahan gaji seorang karyawan?
+office.hold-someones-pay	Bagaimana saya bisa menunda pembayaran gaji pegawai?
+office.back-pay-and-part-months	Làm sao kiểm tra khoản truy lĩnh lương?
+office.back-pay-and-part-months	Làm sao xem lương theo tỷ lệ cho người mới vào làm?
+office.back-pay-and-part-months	Bagaimana cara memeriksa rapel gaji karyawan?
+office.back-pay-and-part-months	Di mana saya bisa mengecek gaji prorata untuk pegawai baru?
+office.pay-a-bonus	Làm sao trả thưởng cho nhân viên?
+office.pay-a-bonus	Làm sao thêm tiền thưởng vào đợt lương?
+office.pay-a-bonus	Bagaimana cara membayar bonus karyawan?
+office.pay-a-bonus	Bagaimana saya menambahkan bonus ke penggajian?
+office.give-a-loan	Làm sao cho nhân viên vay tiền?
+office.give-a-loan	Làm sao tạo khoản vay cho một nhân viên?
+office.give-a-loan	Bagaimana cara memberikan pinjaman kepada karyawan?
+office.give-a-loan	Bagaimana saya mencatat pinjaman pegawai?
+office.see-who-is-late-today	Làm sao xem ai đi trễ hôm nay?
+office.see-who-is-late-today	Làm sao biết ai chưa chấm công hôm nay?
+office.see-who-is-late-today	Bagaimana cara melihat siapa yang terlambat hari ini?
+office.see-who-is-late-today	Siapa yang belum absen hari ini?
+office.check-hours-and-download	Làm sao kiểm tra giờ làm và tải bảng chấm công?
+office.check-hours-and-download	Làm sao xuất bảng chấm công của nhóm?
+office.check-hours-and-download	Bagaimana cara memeriksa dan mengunduh jam kerja tim?
+office.check-hours-and-download	Bagaimana saya mengekspor rekap jam kerja?
+office.approve-several-requests	Làm sao duyệt nhiều đơn cùng lúc?
+office.approve-several-requests	Làm sao phê duyệt nhiều yêu cầu một lần?
+office.approve-several-requests	Bagaimana cara menyetujui beberapa permintaan sekaligus?
+office.approve-several-requests	Bisakah saya menyetujui banyak pengajuan sekaligus?
+office.copy-last-weeks-shifts	Làm sao sao chép lịch ca tuần trước?
+office.copy-last-weeks-shifts	Làm sao chép ca làm sang tuần sau?
+office.copy-last-weeks-shifts	Bagaimana cara menyalin jadwal sif minggu lalu?
+office.copy-last-weeks-shifts	Bagaimana saya menyalin jadwal kerja ke minggu depan?
+office.ask-overtime-for-someone	Làm sao đăng ký tăng ca cho nhân viên?
+office.ask-overtime-for-someone	Làm sao xin làm thêm giờ cho một người trong nhóm?
+office.ask-overtime-for-someone	Bagaimana cara mengajukan lembur untuk karyawan?
+office.ask-overtime-for-someone	Bagaimana saya meminta lembur untuk anggota tim?
+office.make-a-shift-pattern	Làm sao tạo mẫu ca làm việc?
+office.make-a-shift-pattern	Làm sao lập mẫu lịch ca mới?
+office.make-a-shift-pattern	Bagaimana cara membuat pola sif baru?
+office.make-a-shift-pattern	Bagaimana saya membuat pola jadwal kerja?
+office.reopen-a-locked-week	Làm sao mở lại tuần đã khóa?
+office.reopen-a-locked-week	Làm sao mở khóa tuần chấm công trước?
+office.reopen-a-locked-week	Bagaimana cara membuka kembali minggu yang terkunci?
+office.reopen-a-locked-week	Bagaimana saya membuka kunci minggu lalu?
+office.upload-a-punch-file	Làm sao tải tệp chấm công lên?
+office.upload-a-punch-file	Làm sao nhập tệp từ máy chấm công?
+office.upload-a-punch-file	Bagaimana cara mengunggah file absensi?
+office.upload-a-punch-file	Bagaimana saya mengimpor data dari mesin absen?
+office.time-clock-stopped	Làm sao kiểm tra máy chấm công ngừng gửi dữ liệu?
+office.time-clock-stopped	Làm sao xử lý khi máy chấm công mất kết nối?
+office.time-clock-stopped	Apa yang harus saya lakukan jika mesin absensi berhenti mengirim data?
+office.time-clock-stopped	Bagaimana cara mengecek mesin absen yang terputus?
+office.match-a-clock-number	Làm sao ghép mã chấm công với nhân viên?
+office.match-a-clock-number	Làm sao gán số máy chấm công cho đúng người?
+office.match-a-clock-number	Bagaimana cara mencocokkan nomor absen dengan karyawan?
+office.match-a-clock-number	Bagaimana saya menghubungkan nomor mesin absensi ke pegawai?
+office.send-run-for-approval	Bagaimana cara mengajukan gaji untuk persetujuan?

@@ -30,7 +30,7 @@ const meta = {
   title: words("Run this month's pay", 'Chạy lương tháng này', 'Proses gaji bulan ini'),
   ask: words(["run this month's pay", 'check a pay run', 'submit payroll for approval'],
     ['chạy lương tháng này', 'kiểm tra đợt lương', 'gửi bảng lương để duyệt'],
-    ['proses gaji bulan ini', 'periksa penggajian', 'ajukan gaji untuk persetujuan']),
+    ['proses gaji bulan ini', 'periksa penggajian', 'jalankan penggajian bulan ini']),
 };
 
 async function run(kit, { lang, t }) {

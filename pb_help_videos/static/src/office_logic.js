@@ -104,3 +104,16 @@ export class Playback {
         this.video.load();
     }
 }
+
+// The catalogue group can describe a recording batch. The library follows
+// the screen where the person actually does the work.
+export function officeArea(guide) {
+    switch (guide.screen?.tag) {
+        case "pb_pay_hub": return "Payroll";
+        case "pb_people_hub":
+        case "pb_new_hire_studio":
+        case "pb_contracts": return "People";
+        case "pb_workforce": return "Workforce";
+        default: return ["Payroll", "People", "Workforce"].includes(guide.group) ? guide.group : "Other";
+    }
+}

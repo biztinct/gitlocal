@@ -107,8 +107,9 @@ class PbOneoffFeed(models.AbstractModel):
         # Match Runs, including its scheme fallback for an empty run. A feed
         # reads every slip under sudo, so also reject mixed-company runs
         # containing anyone outside the current selection.
-        return self.env['pb.payruns']._pbf_base_domain() + [
-            ('slip_ids', 'not any', [('company_id', 'not in', self.env.companies.ids)]),
+        return self.env['pb.payruns']._pbf_base_domain(ignore_unassigned=True) + [
+            ('slip_ids', 'not any', [('company_id', '!=', False),
+                                     ('company_id', 'not in', self.env.companies.ids)]),
         ]
 
     @api.model
@@ -170,7 +171,8 @@ class PbOneoffFeed(models.AbstractModel):
             'payable': 0, 'unmatched': 0,
         }
         if not run:
-            out['problem'] = _("That pay run no longer exists.")
+            out['problem'] = (_("This pay run belongs to a company you have not selected.")
+                              if self._run(run_id) else _("That pay run no longer exists."))
             return out
         out['run'] = run.name or ''
         out['run_state'] = run.state or 'draft'

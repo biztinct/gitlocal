@@ -38,6 +38,22 @@ async function run(kit, { t }) {
   await click(page.locator(meta.ready), w('In {ui:Loans}, choose @.', 'Trong {ui:Khoản vay}, chọn @.', 'Di {ui:Loans}, pilih @.'),
     w('Choose the borrower', 'Chọn người vay', 'Pilih peminjam'), { keyboard: true });
   const form = page.locator('.pbln-modal');
+  // This is a scrolling dialog. Frame the whole section before its cue,
+  // including the heading for the borrower and the buttons for saving.
+  const frame = async edge => {
+    const section = form.locator('.pbln-modal-' + edge);
+    await office.settle(section);
+    await section.evaluate((el) => {
+      const modal = el.closest('.pbln-modal');
+      modal.scrollTo({ top: el.classList.contains('pbln-modal-head') ? 0 : modal.scrollHeight,
+        behavior: 'instant' });
+      const box = el.getBoundingClientRect(), panel = modal.getBoundingClientRect();
+      if (box.top < Math.max(0, panel.top) - 1 || box.bottom > Math.min(innerHeight, panel.bottom) + 1) {
+        throw new Error('Loan dialog section is clipped');
+      }
+    });
+  };
+  await frame('head');
   const matches = await office.action(model, 'employee_options',
     () => enter(form.locator('.pbln-person input'), 'Lan', lines.search), args => args[0] === 'Lan');
   const lan = matches.find(e => e.name === 'Lan Nguyen');
@@ -62,8 +78,10 @@ async function run(kit, { t }) {
   const note = form.locator('textarea');
   await note.fill(reason);
   assert.equal(await note.inputValue(), reason);
+  await frame('foot');
   await show(note, lines.reason, w('Save and check', 'Lưu và kiểm tra', 'Simpan dan periksa'),
     { also: [form.locator('.pbln-field').last().locator('.on')], park: true });
+  await frame('foot');
   const loan = await office.action(model, 'create_loan', () => click(form.locator('.pbln-modal-foot button:not(.ghost)'),
     w('Choose @. This example needs no second person.',
       'Chọn @. Ví dụ này không cần thêm người duyệt.', 'Pilih @. Contoh ini tidak memerlukan penyetuju lain.')),
@@ -72,6 +90,9 @@ async function run(kit, { t }) {
   await page.locator('.pbln-drawer .pbln-badge.is-running').waitFor();
   await show(page.locator('.pbln-dr-big'), lines.balance, undefined, { park: true });
   await kit.check('Lan has a running loan with exactly the three repayments shown', async () => {
+    const { setup } = await office.call(model, 'get_board', []);
+    assert.ok(setup.schemes.length && !setup.missing && setup.schemes.every(row => row.rule_id));
+    assert.equal(await page.locator('.pbln-alert:not(.is-run)').count(), 0);
     const saved = await office.call(model, 'get_loan', [loan.id]);
     assert.deepEqual(saved.schedule, plan.rows.map(({ month, amount }) => ({ month, amount })));
     return saved.state === 'running' && saved.kind === 'loan' && saved.employee_id === lan.id &&

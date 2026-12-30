@@ -10,7 +10,7 @@ import { hubPlace } from "@pb_hub/js/hub_place";
 import { ic } from "@pb_import_kit/js/import_icons";
 import { patch } from "@web/core/utils/patch";
 import { LearnHub, LEARN_LENSES } from "@pb_learn/hub/learn_hub";
-import { choices, duration, matchesScreen, Playback, preferencesFor, startingGuide } from "./office_logic";
+import { officeArea, choices, duration, matchesScreen, Playback, preferencesFor, startingGuide } from "./office_logic";
 
 const languages = { en: "English", vi: "Tiếng Việt", id: "Bahasa Indonesia" };
 
@@ -145,10 +145,11 @@ class Library extends Component {
             const names = { Payroll: _t("Payroll"), People: _t("People"), Workforce: _t("Workforce") };
             const groups = new Map();
             for (const guide of await this.videos.list()) {
-                if (!groups.has(guide.group)) groups.set(guide.group, []);
-                groups.get(guide.group).push(guide);
+                const area = officeArea(guide);
+                if (!groups.has(area)) groups.set(area, []);
+                groups.get(area).push(guide);
             }
-            this.state.groups = Array.from(groups, ([key, guides]) => ({ key, title: names[key], guides }));
+            this.state.groups = Array.from(groups, ([key, guides]) => ({ key, title: names[key] || _t("Help videos"), guides }));
         } catch {
             this.state.error = true;
         } finally {

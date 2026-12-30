@@ -9992,14 +9992,14 @@ const LESSONS = {
         screen: "results", anchor: "rs-compare",
         /* source: pb_payrun_results/static/src/xml/payrun_results.xml:40 */
         kicker: B("Compare", "So sánh"),
-        title: B("Against the previous run", "So với đợt trước"),
-        look: B("The vs previous run chip above the grid.",
-                "Nhãn so với lần chạy trước phía trên bảng."),
+        title: B("Compare with the previous payslip", "So với phiếu lương trước"),
+        look: B("The Compare payslips button above the grid.",
+                "Nút So sánh phiếu lương phía trên bảng."),
         means: B("Each figure shows its move against the person's last payslip on the same scheme.",
                  "Mỗi con số hiện mức thay đổi so với phiếu lương gần nhất của người đó trong cùng chương trình lương."),
         affects: B("A big move is the payslip to open first.",
                    "Mức thay đổi lớn là phiếu lương cần mở ra xem trước."),
-        press: B("vs previous run, to show the moves.", "so với lần chạy trước, để hiện các mức thay đổi."),
+        press: B("Compare payslips to see what changed.", "So sánh phiếu lương để xem chênh lệch."),
       },
       {
         screen: "results", anchor: "rs-head",

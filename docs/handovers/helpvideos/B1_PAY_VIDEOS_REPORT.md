@@ -228,3 +228,85 @@ tools/help-video/test/b1_seed.py
 tools/help-video/test/export.js
 tools/help-video/test/office.js
 ```
+
+## Fix round 1
+
+Rebuild **B1 main in English and Vietnamese**. Keep both current bank snapshots. There is no B2 rebuild for this fix. Record seven pictures across four cases. These instructions replace the earlier retry notes for this round.
+
+### Product checks and changes
+
+| Item | What changed |
+|---|---|
+| A1 · Payroll import | Both the payslip and pay run receive the batch journal ID when the accounting fields are installed. The lookup checks write access to the batch and the selected company. A payroll operator without journal access can resolve only a matching ID within that company. A supplied journal from another company is rejected. The returned record, slip creation and run creation retain the operator's rights. No accounting permission was added. |
+| A2 · Failed import | The English and Vietnamese wizard stops offering the same failed submission. **Open batch** shows the original file's status. **Start again** clears the upload and returns to step one. Check the batch first, especially after a lost response. Successful and pending submissions still reach their usual final screen. |
+| A3 · Learn | Updated the English and Vietnamese Results lesson in `docs/tutorial_poc/author/data.js`. Regenerated the six outputs with `python3 docs/tutorial_poc/author/tools/gen_learn_data.py`. The generator owns the practice section of `anchors.json`. The existing Results entry is curated and already correct. The anchor file stayed identical. Batch 2 had no edits to generated Learn files. |
+| A4 · Awards | The owner approved the first day of **next month** on 30 December. The UTC calculation stays in place. The picker, preview and confirmation ignore missing slip companies, use the scheme when no live slip names a company and still reject any known company outside the selection. The message distinguishes an unselected company from a deleted run. |
+| A5 · Help videos | The library follows the actual screen. All 30 office guides group under Payroll (12), People (3) or Workforce (15). An unknown screen has a translated **Help videos** fallback. Access checks and media details are unchanged. |
+| A6 · Results | The first tip keeps at least eight pixels clear of the workspace heading and sticky bar. It reserves space while **Show me how** loads. The placement test used simulated rectangles at 1280, 1440 and 1920 pixels. |
+| A7 · Add employee | No change to the form, compact button, header styles or placement. The existing hire checks passed. The accepted 95.75 px heights at 390, 360 and 320 px are the reviewer's figures. They were not remeasured in the app. |
+
+**Why the rollback is in the wizard.** Loading, matching and validation do not need accounting entries. The contract journal has no search default. The accounting extension searches for a general journal on both payslips and runs when the field is omitted. Its slip creation also gives a caller's context journal priority, so the import removes that override. The normal import creates draft slips. Ordinary confirmation does not post a journal entry. Explicit ledger posting is separate and retains its normal permissions.
+
+The existing per-row rollback keeps good rows when a single line fails. It does not protect the later creation of the run. The wizard catches a failure to return a summary, so it now puts just the processing call inside a savepoint. An exception undoes the whole attempt before the wizard reads the summary. Earlier validation remains intact. Immediate approvals already undo a failed application inside the approval engine. The wizard now recognises the saved reason for that failure and preserves the approval history. Waiting approvals and successful imports are unchanged.
+
+**Learn generation detail.** Comparing fresh builds with the old and new author source produced exactly six changed strings in the Results step (title, button and instruction in two languages) plus the content version. The checked-in bundle already contained those six strings. Its raw diff against this worktree also picks up two existing Vietnamese pay-run sentences repeated in five places and the version. The source already uses “chế độ lương” and the back-office terminology test requires it. I kept that source intact and kept the reproducible generator output. The six-file `--check` passed.
+
+**B1 · Search.** Added 81 questions, including the three reported Vietnamese questions. Every Pay and Time guide has at least two new Vietnamese and two new Indonesian questions. The 520-question test checks the exact answer or that no guide is offered. Indonesian approval requests now find **Send a pay run for approval and approve it**. Replaced one misleading Indonesian search phrase on the earlier payroll guide in its case and catalogue. Its picture and sound stay unchanged.
+
+### Pictures to replace
+
+| Item and case | Screens | Practice setup and recording checks |
+|---|---|---|
+| C1 · `office.compare-with-last-month` | English and Vietnamese | Both months now use signed payslip lines. Minh's basic pay rises from 17,500,000 to 18,000,000 VND. Gross and take-home pay rise by 500,000 VND. The three insurance amounts and tax stay the same. Both the seed and case check the differences. The caption explains the increase. |
+| C2 · `office.give-a-loan` | English and Vietnamese | Choose the repayment input through the Loans setting before validating and activating the draft. After moving staff, retire only the replaced Sunrise scheme through its normal three approvals in the disposable main copy. Loans checks every active company scheme, even one nobody still uses. The original pay rules are unchanged. The script scrolls the real dialog to the borrower heading and then to the reason and buttons. It checks the schedule, repayment settings and absence of the warning after saving. |
+| C3 · `office.download-the-bank-file` | Vietnamese only | The case requires **Tiền chi ra**, splits the long instructions and ends with a separate caption on the refreshed filename. The page has no separate downloaded badge. The script verifies the actual download, filename, byte count, matching approval and that no money was released. Keep the existing English picture. |
+| C4 · `office.pay-a-bonus` | English and Vietnamese | The draft includes the bonus in gross and take-home pay. The seed checks the actual Awards setting against the input before activation, then checks the run the dialog previews first. The case rejects a bad first preview and checks that Lan's one 500,000 VND bonus reaches her payslip. |
+
+### Commands for this round
+
+Use the current practice modules, matching file store, private `HV_PASSWORD` and today's original English and Vietnamese office snapshots as described above. With the practice app stopped, run from the worktree root. Each main command seeds twice and saves its own snapshot.
+
+```sh
+sh tools/help-video/seed/b1.sh en main &&
+sh tools/help-video/seed/b1.sh vi main &&
+sh tools/help-video/seed/b1.sh serve
+```
+
+Reuse `hv_b1_bank_vi` for the Vietnamese bank picture with the current translations. No bank seed change is needed. If the practice month has changed or the snapshot is missing, rebuild the relevant original first and run `sh tools/help-video/seed/b1.sh vi bank` before starting the app. B2 still needs its normal first preparation if it has never been seeded. Use the [Time report](B2_TIME_VIDEOS_REPORT.md) for that separate session.
+
+In a second terminal from the worktree root, use the existing private account map. The recorder restores the matching snapshot before each picture.
+
+```sh
+cd tools/help-video
+export NODE_PATH="$PWD/../../../helpvideos/tools/help-video/node_modules"
+test -f accounts.local.json || ln -s "$NODE_PATH/../accounts.local.json" accounts.local.json
+export HV_BASE=http://127.0.0.1:8169
+node run.js office.compare-with-last-month --lang all &&
+node run.js office.give-a-loan --lang all &&
+node run.js office.pay-a-bonus --lang all &&
+node run.js office.download-the-bank-file --lang vi
+```
+
+### Versions and verification
+
+| Module | Previous | New |
+|---|---|---|
+| `pb_hr_payroll_formula` | 19.0.1.176.6 | 19.0.1.176.7 |
+| `pb_import_wizard` | 19.0.1.4.3 | 19.0.1.4.4 |
+| `pb_comp_ben` | 19.0.1.8.4 | 19.0.1.8.5 |
+| `pb_payruns` | 19.0.3.6.8 | 19.0.3.6.9 |
+| `pb_help_videos` | 19.0.1.5.0 | 19.0.1.5.1 |
+| `pb_learn` | 19.0.20.13.69 | 19.0.20.13.70 |
+
+- **52 Python tests passed.** The help suite passed 20, the new offline import and company checks passed five, the Pay and Time seeds passed seven and three, and the back-office review passed 17. The Pay seed tests used the built-in formula fallback. The import tests run the production wizard and processing methods with simulated storage, file loading, validation and accounting defaults. They verify both required journal IDs, refusal outside the company, rollback after slip creation, a clean retry and a blocked approval.
+- **42 JavaScript tests passed.** These cover the library, placement, both wizard exits, the next-month date, search, recording cases and exports. All five separate caption, error, phone, office and voice suites passed using the sibling packages. Both catalogue preparation passes preserved the 50 rows and media details.
+- The three Learn authoring suites, generation check, syntax checks, 94 XML files, seven JSON files, 12 translation files, viewer-text scan and `git diff --check` passed. Existing translation header warnings remain. Help styles compiled with the shared tokens and a stand-in for the visually hidden mixin.
+- **Still to verify in practice.** Added database tests for the restricted payroll operator, both forced failures and Awards company changes. The brief excludes running the app, database or recorder. Those tests, real double seeding, Chrome measurements, recordings, timing and final picture and audio review remain unverified. No commit, push or deployment was made.
+
+### Leftovers from the review
+
+Listed only. No cosmetic changes were made for these items.
+
+- “Commit”, “Formula configuration”, “2026-12-01 → 2026-12-31”, “₫-1,440,000”, “Choose a payrun”, “Kết quả mở”, “₫50,155,500 VND” and `{account_last4}{birth_year}`.
+- “Ready To Check”, “1 settlements”, “Retro/Proration/Delta/Trace”, “Nothing matches “” here”, “1 of 0 awards” and the raw `INCENTV` code in the bonus warning.
+- English text remaining on Vietnamese screens, the cut-off Settle label in the Vietnamese side menu, “January 2027” in the Vietnamese month picker and the extra 2–3 px of bar height at widths of 1280 px or more with the full button.

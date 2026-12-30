@@ -118,8 +118,22 @@ for (const lang of ['en', 'vi']) {
       assert.ok(match([{ employee_id: 9, amount: 3000000 }]));
       return issued;
     };
-    kit.office.call = async () => issued;
+    const frames = [];
+    kit.office.settle = async el => {
+      el.closest = () => ({
+        scrollHeight: 850, scrollTo: ({ top }) => frames.push(top),
+        getBoundingClientRect: () => ({ top: 20, bottom: 700 }),
+      });
+      el.classList = { contains: name => el.selector === '.' + name };
+      el.getBoundingClientRect = () => ({ top: 30, bottom: 690 });
+      el.evaluate = fn => vm.runInNewContext('(' + fn + ')(el)', { el, innerHeight: 720 });
+    };
+    const fixtureLocator = kit.page.locator;
+    kit.page.locator = selector => ({ ...fixtureLocator(selector), count: async () => 0 });
+    kit.office.call = async (_, method) => method === 'get_board'
+      ? { setup: { missing: 0, schemes: [{ rule_id: 2 }] } } : issued;
     await loan.run(kit, { t });
+    assert.deepEqual(frames, [0, 850, 850]);
     assert.equal(chapters.length, 3);
     assert.equal(titles.length, 10);
     assert.deepEqual(pairs, [['input[type=number]', 'input[type=month]'], ['textarea', '.on']]);
@@ -139,4 +153,60 @@ for (const lang of ['en', 'vi']) {
 
 test('Only the loan opts into preparing speech before recording', () => {
   assert.deepEqual(caseKeys().filter(key => loadCase(key).meta.prepareNarration), ['office.give-a-loan']);
+});
+
+test('Vietnamese bank download ends on the matching file after the page reloads', async () => {
+  const { kit, titles } = fixture('vi');
+  const file = { filename: 'practice.txt', downloadable: true, request_id: 8, released: false,
+    byte_size: 4, row_count: 3, control_total: 50155500, excluded_count: 0 };
+  const fs = require('node:fs/promises');
+  const folder = await fs.mkdtemp(require('node:path').join(require('node:os').tmpdir(), 'bank-case-'));
+  const output = require('node:path').join(folder, file.filename);
+  try {
+    await fs.writeFile(output, 'test');
+    let prepared = false, saved = false, refreshed = false;
+    kit.page.waitForEvent = async event => {
+      assert.equal(event, 'download');
+      return { failure: () => null, path: () => output, suggestedFilename: () => file.filename,
+        delete: async () => { await fs.unlink(output); saved = true; } };
+    };
+    kit.text = el => el.selector.includes('lane-h') ? 'Tiền chi ra' : file.filename;
+    kit.office.labels = async () => ({ vi: prepared ? 'Tải tệp đã duyệt' : 'Tạo và duyệt ngay (không cần phê duyệt)' });
+    kit.office.action = async (_, method, click) => {
+      await click();
+      if (method === 'prepare_bank_file') { prepared = true; return file; }
+      if (method === 'download_bank_file') return { type: 'ir.actions.act_url' };
+      assert.equal(method, 'get_delivery_data');
+      if (saved) { refreshed = true; return { bank_file: file }; }
+      return { run: { id: 1, approved: true, headcount: 3 }, bank_file: { fast_lane: true },
+        validation: { eligible: 3, excluded_count: 0 } };
+    };
+    kit.office.call = async () => ({ bank_file: file });
+    let last;
+    kit.highlight = el => {
+      last = el.selector;
+      if (last.includes('.meta .nm')) assert.ok(saved && refreshed && el.settled);
+    };
+    await loadCase('office.download-the-bank-file').run(kit);
+    assert.equal(last, '.pbpd-file .meta .nm');
+    assert.match(titles.at(-1).vi, /chưa được chuyển/);
+    assert.ok(titles.every(line => Object.values(line).every(text => text.length < 90)));
+  } finally {
+    await fs.rm(folder, { recursive: true, force: true });
+  }
+});
+
+test('Awards rejects a missing bonus item on the very first preview', async () => {
+  const { kit, t } = fixture('en');
+  kit.office.labels = async () => ({ en: 'Choose' });
+  const locate = kit.page.locator;
+  kit.page.locator = selector => ({ ...locate(selector), locator: child =>
+    child === 'select' ? { inputValue: () => 'bonus' } : locate(child) });
+  kit.office.action = async (_, method, click) => {
+    await click();
+    if (method === 'employee_options') return [{ id: 5, name: 'Lan Nguyen' }];
+    if (method === 'preview_queue') return { ok: false, code_ok: false };
+    return 1;
+  };
+  await assert.rejects(loadCase('office.pay-a-bonus').run(kit, { t }), /opened.code_ok/);
 });
