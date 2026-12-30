@@ -1821,7 +1821,12 @@ export class PbHiringBoard extends Component {
 
     cardById(id) { return this.cards.find((c) => c.id === id); }
 
-    stageByKey(key) { return (this.board.stages || []).find((s) => s.key === key); }
+    // The Applicants register supplies its own columns instead of a role board.
+    get candidateStages() { return this.board.stages || []; }
+
+    stageByKey(key) {
+        return this.candidateStages.find((s) => s.key === key) || this.railRows.find((s) => s.key === key);
+    }
 
     get descriptionBody() {
         const body = this.state.drawer.job_description.body;
@@ -1895,7 +1900,10 @@ export class PbHiringBoard extends Component {
     }
 
     get railRows() {
-        return (this.board.stages || []).filter((s) => s.family === "closed");
+        const rows = this.candidateStages.filter((s) => s.family === "closed");
+        // A drawer opened from e.g. Offers has neither board. Only the closed
+        // outcomes are common to all roles and already in journey_options.
+        return rows.length ? rows : this.state.journey.stages.filter((s) => s.family === "closed");
     }
 
     get railTotal() { return this.railRows.reduce((n, s) => n + (s.count || 0), 0); }
@@ -2192,9 +2200,9 @@ export class PbHiringBoard extends Component {
     get outcomeTitle() {
         const o = this.state.outcome;
         if (!o) { return ""; }
-        return o.ids.length === 1
-            ? _t("Close %s as…", (this.cardById(o.ids[0]) || {}).name || "")
-            : _t("Close %s people as…", o.ids.length);
+        if (o.ids.length !== 1) { return _t("Close %s people as…", o.ids.length); }
+        const card = this.cardById(o.ids[0]) || (this.state.cand?.id === o.ids[0] && this.state.cand);
+        return _t("Close %s as…", card?.name || "");
     }
 
     get closeAsLabel() {

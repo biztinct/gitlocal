@@ -23,7 +23,7 @@
  * bulk move from here carries `register: true` so a stage one of the chosen
  * people's roles does not use is refused before anybody moves.
  *
- * The role-page verbs the drawer calls (`reloadRole`, `stageByKey`,
+ * The role-page verbs the drawer calls (`reloadRole`, `candidateStages`,
  * `nextKeyFor`, `flatOrder`, `cards`, `moveTargets`, `refresh`) are answered
  * from the register while one is showing, so the drawer works unchanged.
  */
@@ -190,9 +190,8 @@ patch(PbHiringBoard.prototype, {
         return super.kcMove(cd);
     },
 
-    stageByKey(key) {
-        if (this.onApplicants) { return this.state.apps.columns.find((s) => s.key === key); }
-        return super.stageByKey(key);
+    get candidateStages() {
+        return this.onApplicants ? this.state.apps.columns : super.candidateStages;
     },
 
     get flatOrder() {

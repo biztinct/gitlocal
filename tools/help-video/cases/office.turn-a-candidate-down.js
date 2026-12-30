@@ -11,7 +11,7 @@ async function run(kit, { t }) {
   assert.ok(person.can_move);
   await click('.pbhr-cd-acts .pbhr-no', w('Choose @ to review the possible outcomes.',
     'Chọn @ để xem các kết quả có thể chọn.', 'Pilih @ untuk meninjau pilihan hasil.'),
-  w('Record a fair reason', 'Ghi lý do rõ ràng', 'Catat alasan yang adil'));
+  w('Record a fair reason', 'Ghi lý do rõ ràng', 'Catat alasan yang adil'), { captionTop: true });
   const form = at('.pbhr-dialog:has(.pbhr-outcomes)');
   await show(form.locator('.pbhr-outcome.on b'), w('Check the selected outcome fits a decision at screening.',
     'Kiểm tra kết quả đã chọn phù hợp với vòng lọc hồ sơ.', 'Pastikan hasil yang dipilih sesuai untuk tahap seleksi awal.'));
@@ -22,7 +22,8 @@ async function run(kit, { t }) {
   const mail = form.locator('input[type=checkbox]');
   assert.equal(await mail.isChecked(), false);
   await show(mail, w('Leave email off if you plan to call An and thank them personally.',
-    'Bỏ trống ô email nếu bạn sẽ gọi cảm ơn An.', 'Jangan centang email jika Anda akan menelepon An untuk berterima kasih.'));
+    'Bỏ trống ô email nếu bạn sẽ gọi cảm ơn An.', 'Jangan centang email jika Anda akan menelepon An untuk berterima kasih.'),
+  undefined, { captionTop: true });
   const result = await act('journey_stage', () => click(form.locator('.pbim-modal__foot button.primary'),
     w('Choose @ to save the decision.', 'Chọn @ để lưu quyết định.', 'Pilih @ untuk menyimpan keputusan.'),
     undefined, { captionTop: true }));

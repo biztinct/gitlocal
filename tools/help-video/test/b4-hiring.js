@@ -151,8 +151,12 @@ async function exercise({ meta, run }, lang, stale) {
     elapsed += cueDuration(false, steps.length, elapsed, minimumMs(cue, lang), meta.readingFloor);
   }, tap(el, options) {
     if (request && /pbgs-nav|pbor-open /.test(el.selector)) assert.equal(options.keyboard, false);
+    if (el.selector.includes('.pbhr-no')) assert.ok(options.keyboard && options.captionTop);
     last = 'press';
-  }, highlight(el) {
+  }, highlight(el, options) {
+    if (key.endsWith('turn-a-candidate-down') && el.selector.includes('input[type=checkbox]')) {
+      assert.ok(options.captionTop);
+    }
     if (meta.hub.lens === 'applicants' && steps.length === 3) {
       assert.equal(el.selector, '.pbhr-p9-tr td:has(.pbhr-p9-stage)');
     }

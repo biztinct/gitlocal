@@ -150,6 +150,16 @@ async function wideCue(kit, target, { also = [], pointAt, text, action, pick, be
       await Promise.all(controls.map(el => el.waitFor({ state: 'visible' })));
       for (const el of controls) await el.evaluate(revealTarget, el !== target);
       await kit.office.settle(target, { also: companions });
+      if (keyboard) {
+        if (action !== 'click') throw new Error('Keyboard activation requires a button');
+        await target.focus();
+        await kit.office.settle(target, { also: companions });
+        // Focus can scroll a wrapping drawer just far enough for the button,
+        // leaving its outline offscreen. Recheck the settled layout before
+        // drawing anything, keeping companions in the same panel visible.
+        for (const el of controls) await el.evaluate(revealTarget, el !== target);
+        await kit.office.settle(target, { also: companions });
+      }
       if (hire) {
         await kit.page.locator('.pbgs-toast:visible, .o_notification:visible').first().waitFor({ state: 'hidden' });
       }
@@ -160,11 +170,8 @@ async function wideCue(kit, target, { also = [], pointAt, text, action, pick, be
       if (preoutline && !beforeMove) await show();
       // A drawer button can be inside the area reserved for notifications.
       // Outline and check it as usual, leaving the pointer parked for Enter.
-      if (keyboard) {
-        if (action !== 'click') throw new Error('Keyboard activation requires a button');
-        await target.focus();
-        await kit.office.settle(target, { also: companions });
-      } else if (park) {
+      if (keyboard) return;
+      if (park) {
         // Read-only header values can sit entirely inside the notification area.
         // Keep the pointer away. Both outline checks still apply.
         if (action || pick || beforeMove) throw new Error('Only explanations may park the pointer');

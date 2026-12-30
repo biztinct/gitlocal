@@ -1,8 +1,33 @@
 # Hiring videos · batch 4
 
-## Run 2 fixes
+## Run 3 fixes
 
-**Keep the 18 passing takes. Repeat only four guides in all three languages.** The saved reports for opening a role, adding a candidate, arranging an interview, sending an offer, publishing a role and confirming a start all passed with no unchecked steps. The [failure log](B4_RUN2_failures.txt) covers the other 12 takes.
+**Repeat only `office.turn-a-candidate-down` in English, Vietnamese and Indonesian.** All 27 other saved reports passed with no unchecked steps. Keep those recordings.
+
+**Hiring 19.0.2.50.6** is the only module changed. This fix changes the scripts loaded by the browser. It requires no data change, access change or new seed. Stop the practice app and restart it from this worktree so it picks up the updated scripts. Reuse the three snapshots if the Vietnam date is unchanged. If the date has changed, prepare today's starting copies and rebuild all three Hiring snapshots using the [full setup](#full-batch-setup-and-recording). That also installs the new version in each snapshot. No repeat full upgrade of the Indonesian starting copy is needed.
+
+For same-day retries, run this in terminal one from the worktree root after stopping the old practice process.
+
+```sh
+sh tools/help-video/seed/b4.sh serve
+```
+
+In terminal two, from the same root, keep the normal reset and use the existing private logins.
+
+```sh
+cd tools/help-video
+export NODE_PATH="$PWD/../../../helpvideos/tools/help-video/node_modules"
+export HV_BASE=http://127.0.0.1:8169
+node run.js office.turn-a-candidate-down --lang all
+```
+
+- **Missing outcomes in English and Vietnamese.** The Applicants list has no role open. The role board was empty, but the Applicants register already held the closed stages, including those with zero candidates. The default key came from the screening stage and the footer used the register to find its name. The buttons read only the role board. This affected real users. In `hiring_board.js` and `hiring_registers_p9.js`, the buttons and footer now use the same source. A drawer without a board uses only the closed outcomes already supplied by `journey_options`. The existing move permissions and server checks still apply. No extra server request is needed.
+- **Indonesian drawer.** The wrapped button sits about four screen pixels above the bottom in the still. The outline needs five. `office-cue.js` checks the drawer again after keyboard focus and layout settle, scrolls the inner panel if needed and waits for a stable position before drawing. The decline guide places the captions for the button and email checkbox at the top. All outline and overlay checks remain active.
+- **Offline verification.** All 60 Python tests, 84 Node tests and five recorder helper suites passed. On the previous code, four of five new outcome tests failed and the role board passed. All five now pass. They run the board and register code with simulated server replies, including changing and saving an outcome. The office test simulates the 720-pixel window, a button ending at pixel 716 after focus and limited remaining drawer scroll. See `pb_hiring/tests/js/outcomes.test.mjs` and `tools/help-video/test/office.js`. No practice app, database, browser or recorder ran here. The [remaining checks](B4_NEEDS.md) need the practice app.
+
+## Run 2 fixes (completed before run 3)
+
+**Run 2 left four guides to repeat in all three languages.** The saved reports for opening a role, adding a candidate, arranging an interview, sending an offer, publishing a role and confirming a start all passed with no unchecked steps. The [failure log](B4_RUN2_failures.txt) covers the other 12 takes.
 
 No seed, product module, version, access or translation changed this round. Reuse the three run 2 snapshots if they are still on today’s Vietnam date. If the date has changed, follow the full preparation instructions below before retrying the four guides. No repeat full upgrade is needed on the same Indonesian starting copy.
 
@@ -158,7 +183,7 @@ python3 -B tools/help-video/test/b1_fix1.py
 python3 -B -m unittest tools/tests/test_backoffice_review.py
 for n in 1 2 3 4; do python3 -B "tools/help-video/test/b${n}_seed.py" || exit 1; done
 node --test pb_help_videos/tests/*.cjs tools/help-video/test/export.js tools/help-video/test/b*.js
-node --test pb_hub/tests/js/*.test.mjs
+node --test pb_hub/tests/js/*.test.mjs pb_hiring/tests/js/*.test.mjs
 (cd tools/help-video && node test/captions.js && node test/errors.js && node test/phone.js && node test/office.js && node test/voices.js)
 git diff --check
 ```

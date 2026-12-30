@@ -261,6 +261,29 @@ async function timing() {
       await desktop.step(title);
       await desktop.tap(target, { keyboard: true });
       assert.deepEqual(log.map(([event]) => event), ['focus', 'outline', 'inspect', 'inspect', 'inspect', 'Enter']);
+
+      // Hiring in Indonesian: the third row fits after focus, but the
+      // five-pixel outline would end at y=721 in a 720px recording.
+      log.length = 0;
+      desktop.meta = loadCase('office.turn-a-candidate-down').meta;
+      let bottom = 600;
+      const drawer = { clientHeight: 720, scrollHeight: 1400,
+        getBoundingClientRect: () => box(760, 0, 520, 720),
+        scrollBy({ top, behavior }) {
+          assert.equal(behavior, 'instant');
+          bottom -= Math.min(top, 48);
+          log.push(['drawer', ms]);
+        } };
+      const style = world.getComputedStyle;
+      world.getComputedStyle = node => node === drawer ? { overflowY: 'auto' } : style(node);
+      el.closest = () => null;
+      el.parentElement = drawer;
+      el.getBoundingClientRect = () => box(880, bottom - 34, 165, 34);
+      target.focus = async () => { bottom = 716; log.push(['focus', ms]); };
+      await desktop.step(title);
+      await desktop.tap(target, { keyboard: true });
+      assert.equal(bottom, 668);
+      assert.deepEqual(log.map(([event]) => event), ['focus', 'drawer', 'outline', 'inspect', 'inspect', 'inspect', 'Enter']);
     };
     await exercise();
     for (const fault of ['cover', 'bar', 'outline', 'late']) {
