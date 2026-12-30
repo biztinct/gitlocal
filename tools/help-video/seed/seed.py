@@ -1850,6 +1850,123 @@ def seed_b1(db, today, variant):
     return dict(result, previous=prior.id)
 
 
+def b2_clocks(db, office, people, today):
+    # A disconnected practice terminal. A resend can be queued, never delivered.
+    first = monday(today) - 2 * WEEK
+    device = ensure(db['pb.clock.device'], dict(company_id=db.company.id, serial='HV-204'),
+                    name='Sunrise', location='Gate 1' if SCREEN == 'en' else 'Cổng 1',
+                    tz=TZ, kind='terminal', state='allowed', allowed_at=utc(first, 6),
+                    first_seen_at=utc(first, 7), last_seen_at=utc(first, 17),
+                    last_punch_at=utc(first, 17), history_from=first)
+    expect('practice terminal', (True, TZ, first), (device._listening(), device.tz, device.history_from))
+    mai, minh = people['mai'], people['minh']
+    if not minh.pb_clock_code:
+        minh.pb_clock_code = '8042'
+    expect('known and unknown clock numbers', ('8042', False), (minh.pb_clock_code, bool(mai.pb_clock_code)))
+    punches = []
+    for hour, direction in [(8, 'in'), (17, 'out')]:
+        punch = ensure(db['pb.clock.punch'], dict(device_id=device.id, user_code='7316',
+                       punch_local=datetime.combine(first, time(hour))), source='adms',
+                       direction=direction, state='unmatched', received_at=utc(first, hour))
+        expect('unassigned punch', ('unmatched', False), (punch.state, bool(punch.employee_id)))
+        punches.append(punch.id)
+    lens = office['pb.clock.lens'].get_lens()
+    expect('two unmatched taps', [('7316', 2, False)],
+           [(r['code'], r['punches'], bool(r['suggestion'])) for r in lens['unknown']['rows']])
+    expect('resend is available', (True, [(device.id, True, False)]),
+           (lens['can_manage'], [(d['id'], d['listening'], bool(d.get('command')))
+                                 for d in lens['devices'] if d['id'] == device.id]))
+    flow = office['pb.attendance.flow']
+    expect('punch file mode', ['days', 'punches'], [m['key'] for m in flow.import_modes()])
+    day = first + DAY
+    sample = ''.join(f'     8042\t{day} {hour}:00:00\t{direction}\t1\t0\t0\n'
+                     for hour, direction in [('08', 0), ('17', 1)])
+    preview = flow.import_parse(base64.b64encode(sample.encode()).decode(), 'attlog.dat', 'punches')['preview']
+    expect('upload preview', (2, 1, 0, 0), tuple(preview[k] for k in ('new', 'people', 'unknown_count', 'bad')))
+    return dict(device=device.id, unmatched=punches, last_contact=str(first), upload_day=str(day))
+
+
+def b2_requests(db, office, people):
+    lan = people['lan']
+    sick = find(db['hr.leave.type'], company_id=db.company.id, pb_policy_code='HV-sick')
+    session = portal_session(db, lan)
+    leaves = session['hr.leave'].sudo()
+    first = find(leaves, employee_id=lan.id, holiday_status_id=sick.id, name=SAMPLE['medical'])
+    expect('office request', 'confirm', first.state)
+    day = first.request_date_from + WEEK
+    note = 'Follow-up visit' if SCREEN == 'en' else 'Tái khám'
+    second = find(leaves, employee_id=lan.id, holiday_status_id=sick.id, name=note)
+    if not second:
+        result = session['pb.ess.workforce'].apply_leave(sick.id, str(day), str(day), note=note, period_from='full')
+        second = leaves.browse(result['id'])
+    expect('second day', (day, 'confirm', 1), (second.request_date_from, second.state, second.number_of_days))
+    approvals = []
+    for leave in (first, second):
+        leave.invalidate_recordset(['approval_request_id'])
+        request = leave._leave_open_request()
+        expect('one waiting approval', 1, len(request))
+        expect('can approve together', (True, ''), office['pb.approval.inbox']._can_bulk(request.with_env(office).sudo()))
+        approvals.append(request.id)
+    # The separate overtime request goes to Minh, never back to its preparer.
+    manager = people['minh'].user_id
+    # The existing portal supervisor qualifies through active direct reports.
+    # Do not grant an office login for this demonstration.
+    expect('line manager', (manager.id, True),
+           (lan.parent_id.user_id.id, manager._can_hold_approval_seat(db.company)))
+    return dict(leave=[first.id, second.id], approvals=approvals, manager=manager.id)
+
+
+def seed_b2(db, today, variant):
+    expect('Time copy', True, OFFICE and SCREEN in ('en', 'vi') and variant == 'main')
+    company = db.company
+    expect('practice company', COMPANY, company.name)
+    servers = db['ir.mail_server']
+    servers.search([('active', '=', True)]).write({'active': False})
+    expect('outgoing servers', 0, servers.search_count([('active', '=', True)]))
+    if 'pb_workforce_workspace_enabled' in company._fields and company.pb_workforce_workspace_enabled:
+        company.pb_workforce_workspace_enabled = False
+    people = {k: find(db['hr.employee'], company_id=company.id, name=name) for k, (name, _) in PEOPLE.items()}
+    expect('practice staff', True, all(people.values()))
+    office = portal_session(db, people['hoa'])
+    hoa = office.user
+    expect('office login', ('hoa@sunrise.example', company.ids, LANGUAGE, False),
+           (hoa.login, hoa.company_ids.ids, hoa.lang, hoa.has_group('base.group_system')))
+    start = monday(today) - WEEK
+    days = [str(start + i * DAY) for i in range(7)]
+    close = office['pb.close']
+    data = close.get_close_data(week_start=days[0])
+    expect('complete office week', (15, 120), (data['stats']['clean'], data['handoff']['regular']))
+    if not data['all_locked']:
+        expect('ready to lock', (True, 0), (data['can_lock'], data['stats']['days_locked']))
+        expect('locked dates', days, close.lock_days(days)['locked'])
+    expect('sealed week', True, close.get_close_data(week_start=days[0])['all_locked'])
+    binding = db['biz.approval.seed'].set_no_approval_needed(company, 'unlock')
+    template = practice_shift(db)
+    ids = []
+    for person in ('lan', 'minh'):
+        shift = ensure(db['hr.shift.planning'], dict(company_id=company.id, employee_id=people[person].id,
+                       date=today, shift_template_id=template.id, note='HV'),
+                       start_datetime=utc(today, 8), end_datetime=utc(today, 17))
+        if shift.state == 'draft':
+            shift.action_publish()
+        expect('today shift', 'published', shift.state)
+        ids.append(shift.id)
+    late = ensure(db['hr.attendance'], dict(employee_id=people['lan'].id,
+                  check_in=utc(today, 8) + timedelta(minutes=30)), check_out=utc(today, 12), pb_entry_source='import')
+    board = office['pb.today'].get_today_data()
+    expect('same practice day', str(today), board['day'])
+    rows = {row['id']: row for row in board['rows']}
+    expect('late and not started', (True, 'not_started'),
+           (rows[people['lan'].id]['is_late'], rows[people['minh'].id]['state']))
+    office['pb.shift.patterns']._require_maker()
+    result = dict(variant=variant, today=str(today), company=company.id, officer=hoa.id,
+                  employees={key: emp.id for key, emp in people.items()}, locked=days,
+                  unlock_route=binding.id, shifts=ids, late=late.id, template=template.id)
+    result.update(b2_requests(db, office, people))
+    result.update(b2_clocks(db, office, people, today))
+    return result
+
+
 def seed(shell):
     expect('practice database', 'hv_demo', shell.cr.dbname)
     if not os.environ.get('HV_PASSWORD', '').strip():
@@ -1862,9 +1979,10 @@ def seed(shell):
             raise ValueError(f'Enable {module} on the local hv_demo copy before seeding')
     variant = os.environ.get('HV_N4')
     batch = os.environ.get('HV_B1')
-    if batch and variant:
+    time_batch = os.environ.get('HV_B2')
+    if sum(map(bool, (batch, variant, time_batch))) > 1:
         raise ValueError('Choose one practice batch')
-    if variant or batch:
+    if variant or batch or time_batch:
         shell.cr.execute('SELECT inet_server_port()')
         expect('private practice port', 5544, shell.cr.fetchone()[0])
     today = datetime.now(ZONE).date()
@@ -1874,6 +1992,8 @@ def seed(shell):
     enable_languages(admin)
     app_name = brand_recording_site(admin)
     db = admin(context=dict(context, allowed_company_ids=company.ids))
+    if time_batch:
+        return seed_b2(db, today, time_batch)
     if batch:
         return seed_b1(db, today, batch)
     if variant:

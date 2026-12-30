@@ -375,11 +375,9 @@ msgid ""
 "                leave, on a shift they already have, or on a night they are\n"
 "                barred from is SKIPPED and listed."
 msgstr ""
-"Mọi ca trong khoảng thời gian hiện tại được tạo lại dưới dạng BẢN NHÁP trên\n"
-"                ngày phù hợp của ngày tiếp theo. Không có gì được công bố - và mọi\n"
-"                mục tiêu được kiểm tra đầu tiên: bất kỳ ai hạ cánh trên đã được phê duyệt\n"
-"                rời đi, theo ca họ đã có, hoặc vào một đêm họ\n"
-"                bị cấm bị BỎ QUA và được liệt kê."
+"Mỗi ca sẽ được sao chép dưới dạng bản nháp sang ngày tương ứng của kỳ tiếp theo. "
+"Chưa có ca nào được công khai. Hệ thống sẽ kiểm tra từng ca, bỏ qua và liệt kê "
+"các ca trùng với ngày nghỉ đã duyệt, trùng với ca đã có hoặc là ca đêm mà nhân viên không được phép làm."
 
 #. module: pb_schedule
 #. odoo-javascript
@@ -680,7 +678,7 @@ msgstr "Xóa"
 #. odoo-javascript
 #: code:addons/pb_schedule/static/src/xml/pb_schedule.xml:0
 msgid "Repeat this roster forward"
-msgstr "Lặp lại danh sách này về phía trước"
+msgstr "Sao chép lịch ca sang kỳ tiếp theo"
 
 #. module: pb_schedule
 #. odoo-javascript

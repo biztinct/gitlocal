@@ -10,6 +10,7 @@ function officeStorage(origin, workforceLens, meta = {}) {
     'hub_pay', 'payruns', 'newhire',
     'hub_workforce', 'wftoday', 'wftimeoff', 'wfclose',
   ];
+  if (meta.set === 8) screens.push('wftime', 'wfclocks', 'wfovertime', 'wfot', 'approvals', 'schedule', 'patterns');
   if (meta.set === 7) screens.push("import", "importwizard", "payslips", "results", "afterrun",
     "fullfinal", "retro", "proration", "adjust", "approvals", "awards", "loans");
   if (meta.set === 6) screens.push('hub_people', 'employees', 'contracts', 'wfovertime', 'wfot',
@@ -156,8 +157,12 @@ class Office {
     const [response] = await Promise.all([
       // Allow the control's own visibility/enablement check to report first.
       // Two successive screens can ask for the same method during one caption.
-      this.page.waitForResponse(r => new URL(r.url()).pathname === path &&
-        (!matchArgs || matchArgs(r.request().postDataJSON().params.args)), { timeout: 45000 }),
+      this.page.waitForResponse(r => {
+        if (new URL(r.url()).pathname !== path) return false;
+        if (!matchArgs) return true;
+        const { args, kwargs } = r.request().postDataJSON().params;
+        return matchArgs(args, kwargs);
+      }, { timeout: 45000 }),
       click(),
     ]);
     const body = await response.json();

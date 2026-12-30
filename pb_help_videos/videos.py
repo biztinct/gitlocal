@@ -216,6 +216,9 @@ def office_allowed(env, row, visibility=None):
         if (visibility['items'].get(item.id) != 'on' or
                 visibility['sections'].get(item.sudo().section_id.id) != 'on'):
             return False
+        if (row['screen']['tag'] == 'pb_workforce' and 'pb.tenancy' in env
+                and not env['pb.tenancy'].feature_state('workforce')[0]):
+            return False
         rule = access['rule']
         if rule == 'runs':
             return 'pb.payruns' in env and env['hr.payslip.run'].has_access('read')
@@ -251,6 +254,11 @@ def office_allowed(env, row, visibility=None):
         if rule == 'delivery' and 'pb.pay.delivery' in env:
             env['pb.pay.delivery']._require_access()
             return env['hr.payslip.run'].has_access('read')
+        if rule == 'bulk':
+            # Team is an internal inbox view. A decision still requires a
+            # current seat and a process that allows group approval.
+            return ('pb.approval.inbox' in env and 'biz.approval.request' in env and
+                    env['biz.approval.request'].has_access('read'))
         # Tab and action groups can be narrower than the underlying model.
         if not any(env.user.has_group(g) for g in access.get('groups', ())):
             return False
@@ -259,6 +267,29 @@ def office_allowed(env, row, visibility=None):
                     and 'pb.oneoff.feed' in env)
         if rule == 'loans' and 'pb.loans' in env:
             return env['pb.loans']._can_read() and env['pb.loan'].has_access('create')
+        if rule == 'today' and 'pb.today' in env:
+            env['pb.today']._require_officer()
+            return True
+        if rule == 'patterns' and 'pb.shift.patterns' in env:
+            env['pb.shift.patterns']._require_maker()
+            return True
+        if rule == 'request_ot' and 'pb.ot.desk' in env:
+            env['pb.ot.desk']._require_manager()
+            return env['hr.overtime.request'].has_access('create') and env['hr.employee'].has_access('read')
+        if rule in ('hours', 'punches', 'resend', 'match_clock') and 'pb.time.hub' in env:
+            env['pb.time.hub']._require_officer()
+            if rule == 'hours':
+                return 'pb.time.review' in env and hasattr(env['pb.time.review'], 'export_view')
+            if rule == 'punches':
+                if 'pb.attendance.flow' not in env or 'pb.attendance.import.wizard' not in env:
+                    return False
+                wizard = env['pb.attendance.import.wizard']
+                wizard._require_officer()
+                return any(mode['key'] == 'punches' for mode in wizard.import_modes())
+            if 'pb.clock.lens' in env:
+                clock = env['pb.clock.lens']
+                return clock._is_officer() and (rule == 'match_clock' or clock._is_manager())
+            return False
         if rule == 'overtime' and 'pb.ot.desk' in env:
             env['pb.ot.desk']._require_manager()
             return True
@@ -381,6 +412,32 @@ _TASKS = {
                                        r'truy linh|luong theo ty le|hoi to|rapel|prorata|gaji sebagian bulan',
                                        r'check|review|see|view|kiem tra|xem|periksa|cek|lihat'),
     'office.pay-a-bonus': (r'bonus|award|thuong', r'pay|give|add|create|tra|them|tao|bayar|beri|tambahkan'),
+    'office.see-who-is-late-today': (r'late|missing|absent|hasn t clocked in|chua cham cong|di tre|di muon|vang|'
+                                     r'terlambat|belum absen|belum masuk',
+                                     r'who|staff|employees|team|ai|nhan vien|siapa|karyawan'),
+    'office.check-hours-and-download': (r'hours|timesheets?|gio lam|bang cham cong|jam kerja|lembar waktu',
+                                        r'download|export|excel|tai|xuat|unduh|ekspor'),
+    'office.approve-several-requests': (r'approve|duyet|setujui|menyetujui',
+                                        r'several|multiple|at once|together|bulk|selected|nhieu|cung luc|hang loat|'
+                                        r'da chon|beberapa|sekaligus|massal',
+                                        r'requests?|leave|overtime|don|yeu cau|pengajuan|permintaan|cuti|lembur'),
+    'office.copy-last-weeks-shifts': (r'copy|duplicate|sao chep|chep lai|salin|duplikasi',
+                                      r'week|shifts?|roster|schedule|tuan|ca|lich lam viec|sif|shift|jadwal'),
+    'office.ask-overtime-for-someone': (r'overtime|ot|extra hours|tang ca|lam them gio|lembur',
+                                         r'ask|request|apply|submit|create|xin|dang ky|tao|gui|ajukan|mengajukan|minta',
+                                         r'for (?:an? |my |another |one )?(?:employee|person|worker|team member|colleague|someone|staff)|'
+                                         r'on behalf of|cho (?:nguoi khac|nhan vien)|untuk (?:karyawan|pegawai|staf|orang lain)'),
+    'office.make-a-shift-pattern': (r'shifts?|roster|ca|sif|shift|jadwal',
+                                    r'repeat(?:ing)?|recurring|rotation|patterns?|xoay|lap lai|luan phien|pola|berulang|rotasi'),
+    'office.reopen-a-locked-week': (r'reopen|unlock|open again|mo lai|mo khoa|buka kembali|buka kunci',
+                                     r'week|timesheets?|tuan|minggu'),
+    'office.upload-a-punch-file': (r'upload|import|load|nhap|tai len|unggah|impor',
+                                   r'punch(?:es)?|clock file|attlog|luot cham|tep cham cong|file cham cong|absensi'),
+    'office.time-clock-stopped': (r'time clock|clock machine|punches|may cham cong|luot cham|mesin absensi|data absensi',
+                                   r'stopped|stops|silent|offline|resend|send again|ngung|mat ket noi|gui lai|berhenti|kirim ulang|terputus'),
+    'office.match-a-clock-number': (r'clock number|machine number|number on the (?:clock|machine)|ma cham cong|so tren may|'
+                                    r'nomor mesin|nomor absen',
+                                    r'match|assign|link|map|ghep|gan|lien ket|cocokkan|hubungkan|pasangkan'),
     'office.give-a-loan': (r'loan|salary advance|pay advance|khoan vay|cho vay|tam ung luong|pinjaman|uang muka gaji',
                            r'give|add|create|set up|issue|lap|tao|cho|buat|beri|berikan'),
     'office.run-a-pay-run': (r'run (?:a |the )?(?:payroll|pay)|process (?:the )?payroll|'
@@ -411,16 +468,32 @@ _GENERIC = {'leave.ask-for-days-off', 'time.clock-in-and-out'}
 _EXCLUDE = {
     'leave.ask-for-days-off': r'approve|approved|cancel|withdraw|status|duyet|huy|rut|setujui|batalkan|tarik|'
                               r'half|nua ngay|setengah|balance|upload|attach|document|medical|sick note',
-    'time.clock-in-and-out': r'bang cham cong|fix|correct|forgot|missed|missing|wrong|sua|quen|thieu|lupa|perbaiki|salah',
-    'time.ask-for-overtime': r'cancel|withdraw|reject|approve|(?<!gui )duyet|huy|rut|batalkan|tarik|setujui|menyetujui',
-    'time.see-and-confirm-shifts': r'change|swap|edit|cancel|doi ca|tukar|ubah|plan|publish|assign|schedule (?:next week s )?shifts|'
+    'office.see-who-is-late-today': r'missing clock|missing punch|late fee|late pay|leave|yesterday|payslips?|salary|bonus',
+    'office.check-hours-and-download': r'my hours|my timesheet|cua toi|jam kerja saya|payslips?',
+    'office.ask-overtime-for-someone': r'approve|reject|duyet|tu choi|tolak|setujui',
+    'office.approve-several-requests': r'pay runs?|payroll|bank|dot luong|penggajian',
+    'office.reopen-a-locked-week': r'my timesheet|cua toi|saya sendiri',
+    'office.make-a-shift-pattern': r'delete|remove|xoa|hapus',
+    'office.copy-last-weeks-shifts': r'my shifts|my roster|cua toi|jadwal saya',
+    'office.upload-a-punch-file': r'payroll|pay data|du lieu luong|data gaji',
+    'office.match-a-clock-number': r'phone number|so dien thoai|nomor telepon',
+    'office.time-clock-stopped': r'payslip|email|phieu luong|slip gaji',
+    'office.close-the-time': r'reopen|unlock|mo khoa|mo lai|buka kunci|buka kembali|download|export|tai|xuat|unduh|ekspor',
+    'time.clock-in-and-out': r'upload|import|clock number|time clock|clock machine|may cham cong|mesin absensi|'
+                             r'bang cham cong|fix|correct|forgot|missed|missing|wrong|sua|quen|thieu|lupa|perbaiki|salah',
+    'time.ask-for-overtime': r'for (?:an? |my |another |one )?(?:employee|person|worker|team member|colleague|someone|staff)|'
+                             r'on behalf of|cho (?:nhan vien|nguoi khac)|untuk (?:karyawan|pegawai|staf|orang lain)|'
+                             r'cancel|withdraw|reject|approve|(?<!gui )duyet|huy|rut|batalkan|tarik|setujui|menyetujui',
+    'time.see-and-confirm-shifts': r'copy|duplicate|repeat(?:ing)?|patterns?|rotation|recurring|sao chep|chep lai|xoay|lap lai|'
+                                  r'luan phien|pola|berulang|salin|duplikasi|rotasi|change|swap|edit|cancel|doi ca|tukar|ubah|plan|publish|assign|schedule (?:next week s )?shifts|'
                                   r'xep|phan ca|cong khai|lap lich|atur|buat|terbitkan|susun',
-    'time.read-your-timesheet': r'fix|correct|sua|perbaiki|lock|close|khoa|chot|kunci|tutup',
+    'time.read-your-timesheet': r'fix|correct|sua|perbaiki|lock|close|khoa|chot|kunci|tutup|unlock|reopen|export|download|tai|xuat|unduh|ekspor',
     'pay.open-your-payslip': r'employee|someone|staff|nhan vien|karyawan|pegawai|final|send|deliver|publish|gui|kirim|mengirim|understand|explain|deductions?|taken out|hieu|giai thich|arti|potongan',
     'time.fix-a-clock-time': r'employee|someone|staff|worker|team|nhan vien|karyawan|clock (?:in|out|time) for',
     'office.fix-a-clock-time': r'my (?:clock|punch|timesheet)|i forgot|ask to|request|cua toi|toi quen|yeu cau|saya|meminta',
-    'office.approve-overtime': r'gui duyet|reject|withdraw|cancel|tu choi|huy|tolak|batalkan',
-    'office.plan-shifts': r'my shifts|my roster|swap|doi ca|tukar|tang ca',
+    'office.approve-overtime': r'several|multiple|bulk|at once|nhieu|cung luc|sekaligus|beberapa|gui duyet|reject|withdraw|cancel|tu choi|huy|tolak|batalkan',
+    'office.plan-shifts': r'my shifts|my roster|swap|doi ca|tukar|tang ca|copy|repeat(?:ing)?|pattern|xoay|lap lai|'
+                          r'luan phien|pola|berulang|salin|rotasi',
     'office.send-payslips': r'my payslip|my pay slip|cua toi|slip gaji saya|email address|dia chi email',
     'office.change-pay': _SLIP + r'|pay run|pay day|pay date|pay period|pay schedule|pay method|bank|'
                          r'my pay|my salary|ky luong|ngay tra luong|gaji saya|tanggal gaji|rekening',
@@ -435,7 +508,7 @@ _EXCLUDE = {
         r'tai khoan|ngan hang|dia chi|luong|hop dong|anh|quan ly|cap tren|dien thoai|phong ban|'
         r'rekening|alamat|gaji|kontrak|foto|atasan|manajer|telepon|departemen'
     ),
-    'office.approve-leave': r'duyet chua|da duyet|cho duyet cua toi|nghi viec|thoi viec',
+    'office.approve-leave': r'several|multiple|bulk|at once|nhieu|cung luc|sekaligus|beberapa|duyet chua|da duyet|cho duyet cua toi|nghi viec|thoi viec',
     'office.run-a-pay-run': r'send time|gui gio lam|kirim jam kerja|compare|so sanh|bandingkan|pay run for approval|payroll (?:data|file|inputs?)',
     'office.load-pay-data': r'bank|ngan hang|export|download|xuat|unduh',
     'office.check-a-payslip': r'my (?:pay|salary)|own|cua toi|slip gaji saya|send|email|deliver|gui|kirim|final|download|unduh',
@@ -488,6 +561,11 @@ def _rank(rows, text, screen, limit):
                    r'(?:is|are) there .* (?:to approve|waiting|pending)|do i have .* to approve|'
                    r'cho (?:toi|minh) duyet|nao (?:dang )?cho duyet|menunggu persetujuan'):
         return []
+    query = re.sub(r'\bwho has not clocked in\b', 'who hasn t clocked in', query)
+    # These describe a silent device. Keep separate refusals intact.
+    query = re.sub(r'\btime clock (?:is not|isn t) sending\b', 'time clock stopped sending', query)
+    query = re.sub(r'\bmay cham cong khong (?:con )?gui\b', 'may cham cong ngung gui', query)
+    query = re.sub(r'\bmesin absensi tidak (?:lagi )?mengirim\b', 'mesin absensi berhenti mengirim', query)
     # Apostrophes become spaces during normalisation, including curly ones.
     if (_has(query, r'not|don t|dont|never|can t|cannot|won t|khong|jangan|tidak') or
             _has(unicodedata.normalize('NFC', text[:1000].casefold()), 'đừng')):

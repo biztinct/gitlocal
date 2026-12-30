@@ -16,7 +16,7 @@ const { choices, preferencesFor, matchesScreen, Playback, startingGuide, duratio
     });
 
 test("catalogue has only public guide information and supported screen languages", () => {
-    assert.equal(office.length, 20);
+    assert.equal(office.length, 30);
     assert.equal(rows.filter((r) => r.role === "employee").length, 20);
     assert.equal(new Set(rows.map(r => r.key)).size, rows.length);
     assert.doesNotMatch(JSON.stringify(rows), /odoo|@|recordedAt|password|login|\.mp4|run\.json/i);
@@ -27,7 +27,7 @@ test("catalogue has only public guide information and supported screen languages
             assert.equal(text.title, meta.title[code]);
             assert.deepEqual(text.phrases, meta.ask[code]);
             if (text.seconds === null) {
-                assert.equal(meta.set, row.order > 30 ? 7 : 6);
+                assert.equal(meta.set, row.order > 40 ? 8 : row.order > 30 ? 7 : 6);
                 assert.deepEqual([text.voices, text.captions], [[], []]);
                 continue;
             }
@@ -41,11 +41,12 @@ test("catalogue has only public guide information and supported screen languages
 
 test("the real Workforce tabs and the catalogue permissions agree", () => {
     const mission = read("pb_mission/static/src/js/pb_mission.js");
-    for (const lens of ["timeoff", "close", "overtime", "schedule", "time"]) {
+    for (const lens of ["timeoff", "close", "overtime", "schedule", "time", "today", "approvals"]) {
         const tab = mission.split('key: "' + lens + '", icon:')[1].split("features:")[0];
-        const groups = JSON.parse(tab.match(/groups:\s*(\[[^\]]+\])/)[1]);
-        const row = office.find((g) => g.screen.lens === lens);
-        assert.deepEqual(row.access.groups.toSorted(), groups.toSorted());
+        const groups = JSON.parse(tab.match(/groups:\s*(\[[^\]]*\])/)[1]);
+        const guides = office.filter(g => g.screen.tag === "pb_workforce" && g.screen.lens === lens);
+        assert.ok(guides.length);
+        for (const row of guides) assert.deepEqual(row.access.groups.toSorted(), groups.toSorted());
     }
 });
 
@@ -53,7 +54,7 @@ test("screen matching distinguishes the two Workforce tabs, the queue and other 
     const match = (...args) => office.filter((g) => matchesScreen(g.screen, ...args)).map(g => g.key);
     assert.deepEqual(match("pb_workforce", "timeoff", "overview"), ["office.approve-leave"]);
     assert.deepEqual(match("pb_workforce", "timeoff", "reports"), []);
-    assert.deepEqual(match("pb_workforce", "close"), ["office.close-the-time"]);
+    assert.deepEqual(match("pb_workforce", "close"), ["office.close-the-time", "office.reopen-a-locked-week"]);
     assert.deepEqual(match("pb_pay_hub", "runs"), ["office.run-a-pay-run", "office.send-run-for-approval"]);
     assert.deepEqual(match("pb_pay_hub", "run"), []);
     assert.deepEqual(match("pb_new_hire_studio"), ["office.add-an-employee"]);
@@ -65,8 +66,14 @@ test("screen matching distinguishes the two Workforce tabs, the queue and other 
     assert.deepEqual(match("pb_pay_hub", "deliver"), ["office.send-payslips", "office.download-the-bank-file"]);
     assert.deepEqual(match("pb_workforce", "time", "exceptions"), ["office.fix-a-clock-time"]);
     assert.deepEqual(match("pb_workforce", "time", "week"), []);
-    assert.deepEqual(match("pb_workforce", "schedule"), ["office.plan-shifts"]);
-    assert.deepEqual(match("pb_workforce", "overtime"), ["office.approve-overtime"]);
+    assert.deepEqual(match("pb_workforce", "time", "grid"), ["office.check-hours-and-download"]);
+    assert.deepEqual(match("pb_workforce", "time", "import"), ["office.upload-a-punch-file"]);
+    assert.deepEqual(match("pb_workforce", "time", "clocks"), ["office.time-clock-stopped", "office.match-a-clock-number"]);
+    assert.deepEqual(match("pb_workforce", "patterns"), ["office.make-a-shift-pattern"]);
+    assert.deepEqual(match("pb_workforce", "today"), ["office.see-who-is-late-today"]);
+    assert.deepEqual(match("pb_workforce", "approvals"), ["office.approve-several-requests"]);
+    assert.deepEqual(match("pb_workforce", "schedule"), ["office.plan-shifts", "office.copy-last-weeks-shifts"]);
+    assert.deepEqual(match("pb_workforce", "overtime"), ["office.approve-overtime", "office.ask-overtime-for-someone"]);
 });
 
 test("Indonesian defaults and remembered choices are separate for each user and database", () => {
@@ -146,7 +153,7 @@ test("the drawer and Learn use the selected picture and its length without losin
 test("Pay guides follow the hub, including the two optional lenses", () => {
     const hub = read("pb_payhub/static/src/js/pay_hub.js");
     const header = read("pb_help_videos/static/src/office.js");
-    const batch = office.filter(g => g.order > 30);
+    const batch = office.filter(g => g.order > 30 && g.order <= 40);
     assert.equal(batch.length, 10);
     for (const row of batch) {
         const { meta } = require("../../tools/help-video/scenarios").loadCase(row.key);
@@ -176,17 +183,17 @@ test("Pay guides follow the hub, including the two optional lenses", () => {
     }
 });
 
-test("all Pay guides share the compact hint, translated tooltip and correct header", async () => {
+test("Pay and Time guides share the compact hint, translated tooltip and correct header", async () => {
     const template = read("pb_help_videos/static/src/office.xml");
     assert.match(template, /<button [^>]*class="[^"]*pbhvo-hint pbhvo-compact"/);
     const source = read("pb_help_videos/static/src/office.js");
     const hint = source.slice(source.indexOf("const payHeader"), source.lastIndexOf("registry.category"));
-    const pay = office.filter(row => row.screen.tag === "pb_pay_hub");
-    for (const row of pay) {
-        const { tag, lens } = row.screen;
+    const library = office.filter(row => ["pb_pay_hub", "pb_workforce"].includes(row.screen.tag));
+    for (const row of library) {
+        const { tag, lens, tab = "" } = row.screen;
         // Exercise both a single authorised guide and the shared chooser.
-        for (const rows of [[row], pay]) {
-            const expected = rows.filter(g => matchesScreen(g.screen, tag, lens));
+        for (const rows of [[row], library]) {
+            const expected = rows.filter(g => matchesScreen(g.screen, tag, lens, tab));
             const services = {
                 action: { currentController: { action: { tag } } },
                 pb_help_videos: { list: async () => rows, show: guides => { shown = guides; } },
@@ -203,7 +210,7 @@ test("all Pay guides share the compact hint, translated tooltip and correct head
             } }) };
             vm.runInNewContext(hint + "\nnew ScreenHint().setup()", {
                 Component: class { env = {}; }, xml: () => {}, ic: () => {}, matchesScreen,
-                hubPlace: { ready: true, tag, lens, subs: {} },
+                hubPlace: { ready: true, tag, lens, subs: { [tag + ":" + lens]: tab } },
                 useService: name => services[name], useState: x => x, useBus() {},
                 useEffect: (fn, deps) => { cleanup = fn(...deps()); },
                 document: { querySelector: () => root }, renderToElement: () => button,
@@ -211,7 +218,11 @@ test("all Pay guides share the compact hint, translated tooltip and correct head
             });
             await new Promise(resolve => setImmediate(resolve));
             const sendOnly = lens === "deliver" && !expected.some(g => g.key === "office.download-the-bank-file");
-            assert.equal(selector, lens === "runs" ? ".pbr--embedded .pbr-head" :
+            const workforce = { schedule: ".pbsc .pbsc-tools", close: '[data-coach="wf-close"]',
+                overtime: '[data-coach="wf-ot-queue"] .panel-h', timeoff: '[data-coach="wf-leave-queue"] .panel-h',
+                time: tab === "exceptions" ? '[data-coach="wf-exceptions"] .pbaf-panel.exceptions .panel-h' : null };
+            assert.equal(selector, tag === "pb_workforce" ? (workforce[lens] || ".pbim.pbms > .pbms-top") :
+                lens === "runs" ? ".pbr--embedded .pbr-head" :
                 sendOnly ? '.pbpd-picker-head, [data-coach="dl-slips"] .lane-h' :
                     ".pbhub:not(.pbhub-off) > .pbhub-location", row.key);
             assert.equal(button.title, "Xem hướng dẫn");
@@ -275,4 +286,37 @@ test("Inputs only reaches the final screen after a successful submission", async
         assert.deepEqual(messages, result.error ? [result.error] : []);
         assert.equal(wizard.state.summary, result);
     }
+});
+
+test("Vietnamese Today describes clock times, late minutes and the filter accurately", () => {
+    const today = read("pb_today/i18n/vi_VN.po");
+    for (const [en, vi] of [["in %(a)s · out %(b)s", "vào %(a)s · ra %(b)s"],
+        ["min late", "phút trễ"], ["not in", "chưa chấm công vào"], ["Clear", "Xóa bộ lọc"]]) {
+        assert.ok(today.includes('msgid "' + en + '"\nmsgstr "' + vi + '"'), en);
+    }
+    assert.match(read("pb_today/static/src/xml/pb_today.xml"), /r.minutes_late"\/> min late/);
+});
+
+test("Vietnamese Schedule copies drafts to the same day of the next period", () => {
+    const po = read("pb_schedule/i18n/vi_VN.po");
+    assert.ok(po.includes('msgid "Repeat this roster forward"\nmsgstr "Sao chép lịch ca sang kỳ tiếp theo"'));
+    const copy = po.split("Every shift in the current span")[1].split("\n\n")[0];
+    assert.match(copy, /bản nháp sang ngày tương ứng của kỳ tiếp theo/);
+    assert.match(copy, /bỏ qua và liệt kê/);
+    assert.doesNotMatch(copy, /ngày tiếp theo/);
+});
+
+test("Vietnamese punch upload asks for the attendance file", () => {
+    const po = read("pb_attendance_flow/i18n/vi_VN.po");
+    assert.ok(po.includes('msgid "Drop a punch file"\nmsgstr "Thả tệp chấm công vào đây"'));
+    assert.ok(po.includes('msgid "Add %s punches"\nmsgstr "Thêm %s lượt chấm"'));
+});
+
+test("The Workforce help button stays round on focus and shares the header row", () => {
+    const header = read("pb_help_videos/static/src/office.scss").split(".pbim.pbms > .pbms-top:has")[1].split("@media (pointer")[0];
+    assert.match(header, /flex-wrap: nowrap/);
+    assert.match(header, /max-width: 1000px[\s\S]*&:focus, &:focus-visible \{\s*border-radius: 50%;\s*width: 44px;\s*height: 44px;/);
+    const palette = read("pb_shift_patterns/static/src/js/patterns_palette.js");
+    const readers = JSON.parse(palette.match(/PATTERN_READERS = (\[.*?\])/)[1]);
+    assert.deepEqual(office.find(r => r.screen.lens === "patterns").access.groups, readers);
 });

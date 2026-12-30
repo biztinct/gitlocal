@@ -15,7 +15,7 @@ const { writeCatalog } = require('../catalog');
 const { minimumMs, screenWords, vtt } = require('../captions');
 
 const keys = caseKeys().filter(key => key.startsWith('office.'));
-assert.equal(keys.length, 20);
+assert.equal(keys.length, 30);
 const { meta } = loadCase(keys[0]);
 const kit = new Kit(meta);
 assert.deepEqual(kit.profile.viewport, { width: 1280, height: 720 });
@@ -935,8 +935,8 @@ async function settling() {
 
 function catalog() {
   const active = caseKeys().map(key => loadCase(key).meta).filter(item => !item.parked);
-  assert.equal(active.length, 40);
-  assert.equal(active.flatMap(item => screenLanguages(item)).length, 100);
+  assert.equal(active.length, 50);
+  assert.equal(active.flatMap(item => screenLanguages(item)).length, 120);
   for (const item of active) {
     const wide = item.shape === 'wide';
     assert.deepEqual(screenLanguages(item), wide ? ['en', 'vi'] : cfg.languages);
@@ -1099,7 +1099,11 @@ async function newOfficeStories() {
     }
   }
   assert.doesNotMatch(fs.readFileSync(path.join(__dirname, '../pay-story.js'), 'utf8'), cfg.brandWord);
-  for (const item of [...stories, ...pay]) {
+  assert.doesNotMatch(fs.readFileSync(path.join(__dirname, '../time-story.js'), 'utf8'), cfg.brandWord);
+  const time = keys.map(key => loadCase(key).meta).filter(item => item.set === 8);
+  assert.equal(time.length, 10);
+  assert.ok(time.every(item => item.workforceLens && item.variant === 'main'));
+  for (const item of [...stories, ...pay, ...time]) {
     assert.ok(item.ready && item.login === 'hoa@sunrise.example');
     const saved = officeStorage('http://localhost', item.workforceLens, item).origins[0].localStorage;
     const storage = Object.fromEntries(saved.map(({ name, value }) => [name, value]));

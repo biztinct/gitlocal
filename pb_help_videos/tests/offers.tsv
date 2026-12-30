@@ -340,3 +340,100 @@ pay.open-your-payslip	Kiểm tra phiếu lương của tôi
 pay.open-your-payslip	Cek slip gaji saya
 office.check-a-payslip	Bagaimana saya cek slip gaji karyawan?
 office.check-final-pay	Bagaimana saya cek gaji terakhir karyawan?
+office.see-who-is-late-today	How do I see who is late or missing today?
+office.see-who-is-late-today	Which employees are late?
+office.see-who-is-late-today	Who hasn't clocked in today?
+office.see-who-is-late-today	Xem ai đi trễ hôm nay
+office.see-who-is-late-today	Ai chưa chấm công vào?
+office.see-who-is-late-today	Nhân viên nào đi muộn?
+office.see-who-is-late-today	Siapa yang terlambat hari ini?
+office.see-who-is-late-today	Siapa yang belum masuk hari ini?
+office.check-hours-and-download	How do I check hours and download them?
+office.check-hours-and-download	Export the hours grid to Excel
+office.check-hours-and-download	Download team timesheets
+office.check-hours-and-download	Tải bảng giờ làm
+office.check-hours-and-download	Xuất giờ làm ra Excel
+office.check-hours-and-download	Tải bảng chấm công của nhóm
+office.check-hours-and-download	Unduh jam kerja tim
+office.check-hours-and-download	Ekspor jam kerja ke Excel
+office.approve-several-requests	How do I approve several team requests at once?
+office.approve-several-requests	Approve multiple leave requests
+office.approve-several-requests	Bulk approve requests
+office.approve-several-requests	Approve selected requests
+office.approve-several-requests	Duyệt nhiều đơn nghỉ phép cùng lúc
+office.approve-several-requests	Duyệt hàng loạt yêu cầu
+office.approve-several-requests	Setujui beberapa pengajuan
+office.approve-several-requests	Setujui permintaan sekaligus
+office.copy-last-weeks-shifts	How do I copy last week's shifts?
+office.copy-last-weeks-shifts	Copy the roster
+office.copy-last-weeks-shifts	Duplicate this week's schedule
+office.copy-last-weeks-shifts	Sao chép tuần trước
+office.copy-last-weeks-shifts	Sao chép lịch ca
+office.copy-last-weeks-shifts	Chép lại lịch làm việc
+office.copy-last-weeks-shifts	Salin jadwal sif minggu lalu
+office.copy-last-weeks-shifts	Salin jadwal kerja
+office.ask-overtime-for-someone	How do I ask for overtime for someone?
+office.ask-overtime-for-someone	Request overtime for an employee
+office.ask-overtime-for-someone	Submit OT for a team member
+office.ask-overtime-for-someone	Xin tăng ca cho nhân viên
+office.ask-overtime-for-someone	Tạo yêu cầu làm thêm giờ cho nhân viên
+office.ask-overtime-for-someone	Đăng ký tăng ca cho người khác
+office.ask-overtime-for-someone	Ajukan lembur untuk karyawan
+office.ask-overtime-for-someone	Minta lembur untuk staf
+office.make-a-shift-pattern	How do I make a repeating shift pattern?
+office.make-a-shift-pattern	Create recurring shifts
+office.make-a-shift-pattern	Make a shift rotation
+office.make-a-shift-pattern	Tạo lịch xoay ca
+office.make-a-shift-pattern	Tạo mẫu ca lặp lại
+office.make-a-shift-pattern	Xếp ca luân phiên
+office.make-a-shift-pattern	Buat pola sif
+office.make-a-shift-pattern	Buat jadwal sif berulang
+office.reopen-a-locked-week	How do I reopen a locked week?
+office.reopen-a-locked-week	Unlock last week's timesheets
+office.reopen-a-locked-week	Reopen the week
+office.reopen-a-locked-week	Mở lại tuần đã khóa
+office.reopen-a-locked-week	Mở khóa tuần trước
+office.reopen-a-locked-week	Mở lại tuần chấm công
+office.reopen-a-locked-week	Buka kembali minggu lalu
+office.reopen-a-locked-week	Buka kunci minggu
+office.upload-a-punch-file	How do I upload a punch file?
+office.upload-a-punch-file	Import punches from a clock
+office.upload-a-punch-file	Import attlog.dat
+office.upload-a-punch-file	Nhập tệp chấm công
+office.upload-a-punch-file	Nhập lượt chấm từ máy
+office.upload-a-punch-file	Tải lên file chấm công
+office.upload-a-punch-file	Unggah file absensi
+office.upload-a-punch-file	Impor data absensi
+office.time-clock-stopped	What do I do when a time clock stops sending?
+office.time-clock-stopped	A time clock stopped sending punches
+office.time-clock-stopped	How do I resend punches?
+office.time-clock-stopped	Máy chấm công ngừng gửi
+office.time-clock-stopped	Máy chấm công mất kết nối
+office.time-clock-stopped	Gửi lại lượt chấm
+office.time-clock-stopped	Mesin absensi berhenti mengirim
+office.time-clock-stopped	Kirim ulang data absensi
+office.match-a-clock-number	How do I match a clock number to a person?
+office.match-a-clock-number	Assign a clock number
+office.match-a-clock-number	Link the number on the machine to an employee
+office.match-a-clock-number	Ghép số trên máy với nhân viên
+office.match-a-clock-number	Gán mã chấm công
+office.match-a-clock-number	Liên kết số trên máy
+office.match-a-clock-number	Cocokkan nomor mesin absensi
+office.match-a-clock-number	Hubungkan nomor absen
+-	How do I delete a shift pattern?
+-	Do not reopen the week
+-	Are there requests waiting for me to approve?
+-	Who approved several requests?
+-	Không mở khóa tuần
+-	Jangan salin jadwal kerja
+-	How do I change a phone number?
+-	What is the overtime rate for an employee?
+-	A time clock battery
+-	How do I reject several requests?
+office.time-clock-stopped	The time clock isn't sending punches
+office.time-clock-stopped	Máy chấm công không gửi dữ liệu
+office.time-clock-stopped	Mesin absensi tidak mengirim data
+-	Do not resend punches from the time clock
+-	Don't copy the roster
+-	Không mở khóa tuần
+-	Jangan unggah file absensi

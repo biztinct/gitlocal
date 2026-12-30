@@ -122,12 +122,73 @@ const office = {
     access: { menu: 'pb_payhub.item_pay_run', rule: 'loans',
       groups: ['pb_hr_payroll_base.group_payroll_base_officer', 'pb_hr_payroll_base.group_payroll_base_manager'] },
   },
+  'office.see-who-is-late-today': {
+    learn: ['wftoday'],
+    group: 'Back office', screen: { tag: 'pb_workforce', lens: 'today' },
+    access: { menu: 'pb_mission.item_workforce', rule: 'today',
+      groups: ['hr_attendance.group_hr_attendance_officer'] },
+  },
+  'office.check-hours-and-download': {
+    learn: ['wftime'],
+    group: 'Back office', screen: { tag: 'pb_workforce', lens: 'time', tab: 'grid' },
+    access: { menu: 'pb_mission.item_workforce', rule: 'hours',
+      groups: ['hr_attendance.group_hr_attendance_officer'] },
+  },
+  'office.approve-several-requests': {
+    learn: ['approvals'],
+    group: 'Back office', screen: { tag: 'pb_workforce', lens: 'approvals' },
+    access: { menu: 'pb_mission.item_workforce', rule: 'bulk',
+      groups: [] },
+  },
+  'office.copy-last-weeks-shifts': {
+    learn: [],
+    group: 'Back office', screen: { tag: 'pb_workforce', lens: 'schedule' },
+    access: { menu: 'pb_mission.item_workforce', rule: 'schedule',
+      groups: ['hr_attendance.group_hr_attendance_officer'] },
+  },
+  'office.ask-overtime-for-someone': {
+    learn: ['wftime'],
+    group: 'Back office', screen: { tag: 'pb_workforce', lens: 'overtime' },
+    access: { menu: 'pb_mission.item_workforce', rule: 'request_ot',
+      groups: ['hr_attendance.group_hr_attendance_manager', 'om_hr_payroll.group_hr_payroll_manager'] },
+  },
+  'office.make-a-shift-pattern': {
+    learn: [],
+    group: 'Back office', screen: { tag: 'pb_workforce', lens: 'patterns' },
+    access: { menu: 'pb_mission.item_workforce', rule: 'patterns',
+      groups: ['hr_attendance.group_hr_attendance_officer'] },
+  },
+  'office.reopen-a-locked-week': {
+    learn: ['wfclose'],
+    group: 'Back office', screen: { tag: 'pb_workforce', lens: 'close' },
+    access: { menu: 'pb_mission.item_workforce', rule: 'close',
+      groups: ['hr_attendance.group_hr_attendance_manager', 'om_hr_payroll.group_hr_payroll_manager'] },
+  },
+  'office.upload-a-punch-file': {
+    learn: ['wftime'],
+    group: 'Back office', screen: { tag: 'pb_workforce', lens: 'time', tab: 'import' },
+    access: { menu: 'pb_mission.item_workforce', rule: 'punches',
+      groups: ['hr_attendance.group_hr_attendance_officer'] },
+  },
+  'office.time-clock-stopped': {
+    learn: ['wftime'],
+    group: 'Back office', screen: { tag: 'pb_workforce', lens: 'time', tab: 'clocks' },
+    access: { menu: 'pb_mission.item_workforce', rule: 'resend',
+      groups: ['hr_attendance.group_hr_attendance_officer'] },
+  },
+  'office.match-a-clock-number': {
+    learn: ['wftime'],
+    group: 'Back office', screen: { tag: 'pb_workforce', lens: 'time', tab: 'clocks' },
+    access: { menu: 'pb_mission.item_workforce', rule: 'match_clock',
+      groups: ['hr_attendance.group_hr_attendance_officer'] },
+  },
 };
 
 const n4 = Object.keys(office).filter(key => loadCase(key).meta.set === 6);
 
 const b1 = Object.keys(office).filter(key => loadCase(key).meta.set === 7);
-const checkedOffice = new Set([...n4, ...b1]);
+const b2 = Object.keys(office).filter(key => loadCase(key).meta.set === 8);
+const checkedOffice = new Set([...n4, ...b1, ...b2]);
 
 // This is also the priority for each page's "Show me how" button. Add new
 // employee guides here deliberately instead of falling back to filename order.
@@ -304,12 +365,14 @@ function mergeBatch(keys, rows, prepare, files = []) {
 }
 
 const mergeN4 = (...args) => mergeBatch(n4, ...args);
+const mergeB2 = (...args) => mergeBatch(b2, ...args);
 const mergeB1 = (...args) => mergeBatch(b1, ...args);
 
 if (require.main === module) {
   const mode = process.argv[2];
   const read = () => JSON.parse(fs.readFileSync(destination, 'utf8'));
   const catalog = mode === '--lessons-only' ? refreshLessons(read())
+    : ['--prepare-b2', '--b2-only'].includes(mode) ? mergeB2(read(), mode === '--prepare-b2')
     : ['--prepare-b1', '--b1-only'].includes(mode) ? mergeB1(read(), mode === '--prepare-b1')
     : ['--prepare-n4', '--n4-only'].includes(mode) ? mergeN4(read(), mode === '--prepare-n4') : buildCatalog();
   if (!catalog.length) throw new Error('No videos found. Check out/catalog.json first.');
@@ -318,4 +381,4 @@ if (require.main === module) {
   console.log(`Wrote ${catalog.length} videos to pb_help_videos/data/catalog.json`);
 }
 
-module.exports = { guideCases, languages, recording, buildCatalog, mergeN4, mergeB1 };
+module.exports = { guideCases, languages, recording, buildCatalog, mergeN4, mergeB1, mergeB2 };

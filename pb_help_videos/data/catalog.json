@@ -2763,5 +2763,535 @@
         "captions": []
       }
     }
+  },
+  {
+    "key": "office.see-who-is-late-today",
+    "order": 41,
+    "role": "office",
+    "shape": "wide",
+    "learn": [
+      "wftoday"
+    ],
+    "group": "Back office",
+    "screen": {
+      "tag": "pb_workforce",
+      "lens": "today"
+    },
+    "access": {
+      "menu": "pb_mission.item_workforce",
+      "rule": "today",
+      "groups": [
+        "hr_attendance.group_hr_attendance_officer"
+      ]
+    },
+    "langs": {
+      "en": {
+        "title": "See who is late or missing today",
+        "seconds": null,
+        "phrases": [
+          "who is late today",
+          "who has not clocked in"
+        ],
+        "voices": [],
+        "captions": []
+      },
+      "vi": {
+        "title": "Xem ai đi trễ hoặc chưa vào làm hôm nay",
+        "seconds": null,
+        "phrases": [
+          "ai đi trễ hôm nay",
+          "ai chưa chấm công"
+        ],
+        "voices": [],
+        "captions": []
+      },
+      "id": {
+        "title": "Lihat siapa yang terlambat atau belum masuk hari ini",
+        "seconds": null,
+        "phrases": [
+          "siapa yang terlambat hari ini",
+          "siapa belum absen"
+        ],
+        "voices": [],
+        "captions": []
+      }
+    }
+  },
+  {
+    "key": "office.check-hours-and-download",
+    "order": 42,
+    "role": "office",
+    "shape": "wide",
+    "learn": [
+      "wftime"
+    ],
+    "group": "Back office",
+    "screen": {
+      "tag": "pb_workforce",
+      "lens": "time",
+      "tab": "grid"
+    },
+    "access": {
+      "menu": "pb_mission.item_workforce",
+      "rule": "hours",
+      "groups": [
+        "hr_attendance.group_hr_attendance_officer"
+      ]
+    },
+    "langs": {
+      "en": {
+        "title": "Check hours and download the sheet",
+        "seconds": null,
+        "phrases": [
+          "download hours",
+          "export the hours grid"
+        ],
+        "voices": [],
+        "captions": []
+      },
+      "vi": {
+        "title": "Kiểm tra giờ làm và tải bảng giờ làm",
+        "seconds": null,
+        "phrases": [
+          "tải bảng giờ làm",
+          "xuất giờ làm"
+        ],
+        "voices": [],
+        "captions": []
+      },
+      "id": {
+        "title": "Periksa jam kerja dan unduh tabelnya",
+        "seconds": null,
+        "phrases": [
+          "unduh jam kerja",
+          "ekspor jam kerja"
+        ],
+        "voices": [],
+        "captions": []
+      }
+    }
+  },
+  {
+    "key": "office.approve-several-requests",
+    "order": 43,
+    "role": "office",
+    "shape": "wide",
+    "learn": [
+      "approvals"
+    ],
+    "group": "Back office",
+    "screen": {
+      "tag": "pb_workforce",
+      "lens": "approvals"
+    },
+    "access": {
+      "menu": "pb_mission.item_workforce",
+      "rule": "bulk",
+      "groups": []
+    },
+    "langs": {
+      "en": {
+        "title": "Approve several team requests at once",
+        "seconds": null,
+        "phrases": [
+          "approve several requests",
+          "approve selected requests"
+        ],
+        "voices": [],
+        "captions": []
+      },
+      "vi": {
+        "title": "Duyệt nhiều yêu cầu của nhóm cùng lúc",
+        "seconds": null,
+        "phrases": [
+          "duyệt nhiều yêu cầu",
+          "duyệt các yêu cầu đã chọn"
+        ],
+        "voices": [],
+        "captions": []
+      },
+      "id": {
+        "title": "Setujui beberapa pengajuan tim sekaligus",
+        "seconds": null,
+        "phrases": [
+          "setujui beberapa pengajuan",
+          "setujui permintaan sekaligus"
+        ],
+        "voices": [],
+        "captions": []
+      }
+    }
+  },
+  {
+    "key": "office.copy-last-weeks-shifts",
+    "order": 44,
+    "role": "office",
+    "shape": "wide",
+    "learn": [],
+    "group": "Back office",
+    "screen": {
+      "tag": "pb_workforce",
+      "lens": "schedule"
+    },
+    "access": {
+      "menu": "pb_mission.item_workforce",
+      "rule": "schedule",
+      "groups": [
+        "hr_attendance.group_hr_attendance_officer"
+      ]
+    },
+    "langs": {
+      "en": {
+        "title": "Copy last week’s shifts",
+        "seconds": null,
+        "phrases": [
+          "copy last week's shifts",
+          "copy a roster"
+        ],
+        "voices": [],
+        "captions": []
+      },
+      "vi": {
+        "title": "Sao chép ca làm tuần trước",
+        "seconds": null,
+        "phrases": [
+          "sao chép tuần",
+          "sao chép lịch ca"
+        ],
+        "voices": [],
+        "captions": []
+      },
+      "id": {
+        "title": "Salin sif minggu lalu",
+        "seconds": null,
+        "phrases": [
+          "salin sif",
+          "salin jadwal kerja"
+        ],
+        "voices": [],
+        "captions": []
+      }
+    }
+  },
+  {
+    "key": "office.ask-overtime-for-someone",
+    "order": 45,
+    "role": "office",
+    "shape": "wide",
+    "learn": [
+      "wftime"
+    ],
+    "group": "Back office",
+    "screen": {
+      "tag": "pb_workforce",
+      "lens": "overtime"
+    },
+    "access": {
+      "menu": "pb_mission.item_workforce",
+      "rule": "request_ot",
+      "groups": [
+        "hr_attendance.group_hr_attendance_manager",
+        "om_hr_payroll.group_hr_payroll_manager"
+      ]
+    },
+    "langs": {
+      "en": {
+        "title": "Ask for overtime for someone",
+        "seconds": null,
+        "phrases": [
+          "ask for overtime for someone",
+          "request overtime for an employee"
+        ],
+        "voices": [],
+        "captions": []
+      },
+      "vi": {
+        "title": "Xin tăng ca cho nhân viên",
+        "seconds": null,
+        "phrases": [
+          "xin tăng ca cho nhân viên",
+          "tạo yêu cầu làm thêm giờ cho nhân viên"
+        ],
+        "voices": [],
+        "captions": []
+      },
+      "id": {
+        "title": "Ajukan lembur untuk karyawan",
+        "seconds": null,
+        "phrases": [
+          "ajukan lembur untuk karyawan",
+          "minta lembur untuk staf"
+        ],
+        "voices": [],
+        "captions": []
+      }
+    }
+  },
+  {
+    "key": "office.make-a-shift-pattern",
+    "order": 46,
+    "role": "office",
+    "shape": "wide",
+    "learn": [],
+    "group": "Back office",
+    "screen": {
+      "tag": "pb_workforce",
+      "lens": "patterns"
+    },
+    "access": {
+      "menu": "pb_mission.item_workforce",
+      "rule": "patterns",
+      "groups": [
+        "hr_attendance.group_hr_attendance_officer"
+      ]
+    },
+    "langs": {
+      "en": {
+        "title": "Make a repeating shift pattern",
+        "seconds": null,
+        "phrases": [
+          "make a shift pattern",
+          "repeat shifts"
+        ],
+        "voices": [],
+        "captions": []
+      },
+      "vi": {
+        "title": "Tạo lịch xoay ca lặp lại",
+        "seconds": null,
+        "phrases": [
+          "tạo lịch xoay ca",
+          "tạo mẫu ca lặp lại"
+        ],
+        "voices": [],
+        "captions": []
+      },
+      "id": {
+        "title": "Buat pola sif berulang",
+        "seconds": null,
+        "phrases": [
+          "buat pola sif",
+          "jadwal sif berulang"
+        ],
+        "voices": [],
+        "captions": []
+      }
+    }
+  },
+  {
+    "key": "office.reopen-a-locked-week",
+    "order": 47,
+    "role": "office",
+    "shape": "wide",
+    "learn": [
+      "wfclose"
+    ],
+    "group": "Back office",
+    "screen": {
+      "tag": "pb_workforce",
+      "lens": "close"
+    },
+    "access": {
+      "menu": "pb_mission.item_workforce",
+      "rule": "close",
+      "groups": [
+        "hr_attendance.group_hr_attendance_manager",
+        "om_hr_payroll.group_hr_payroll_manager"
+      ]
+    },
+    "langs": {
+      "en": {
+        "title": "Reopen a locked week",
+        "seconds": null,
+        "phrases": [
+          "reopen a week",
+          "unlock a week"
+        ],
+        "voices": [],
+        "captions": []
+      },
+      "vi": {
+        "title": "Mở lại tuần đã khóa",
+        "seconds": null,
+        "phrases": [
+          "mở lại tuần",
+          "mở khóa tuần"
+        ],
+        "voices": [],
+        "captions": []
+      },
+      "id": {
+        "title": "Buka kembali minggu yang dikunci",
+        "seconds": null,
+        "phrases": [
+          "buka kembali minggu",
+          "buka kunci minggu"
+        ],
+        "voices": [],
+        "captions": []
+      }
+    }
+  },
+  {
+    "key": "office.upload-a-punch-file",
+    "order": 48,
+    "role": "office",
+    "shape": "wide",
+    "learn": [
+      "wftime"
+    ],
+    "group": "Back office",
+    "screen": {
+      "tag": "pb_workforce",
+      "lens": "time",
+      "tab": "import"
+    },
+    "access": {
+      "menu": "pb_mission.item_workforce",
+      "rule": "punches",
+      "groups": [
+        "hr_attendance.group_hr_attendance_officer"
+      ]
+    },
+    "langs": {
+      "en": {
+        "title": "Upload a punch file",
+        "seconds": null,
+        "phrases": [
+          "upload a punch file",
+          "import punches"
+        ],
+        "voices": [],
+        "captions": []
+      },
+      "vi": {
+        "title": "Nhập tệp chấm công từ máy",
+        "seconds": null,
+        "phrases": [
+          "nhập tệp chấm công",
+          "nhập lượt chấm"
+        ],
+        "voices": [],
+        "captions": []
+      },
+      "id": {
+        "title": "Unggah file absensi mesin",
+        "seconds": null,
+        "phrases": [
+          "unggah file absensi",
+          "impor data absensi"
+        ],
+        "voices": [],
+        "captions": []
+      }
+    }
+  },
+  {
+    "key": "office.time-clock-stopped",
+    "order": 49,
+    "role": "office",
+    "shape": "wide",
+    "learn": [
+      "wftime"
+    ],
+    "group": "Back office",
+    "screen": {
+      "tag": "pb_workforce",
+      "lens": "time",
+      "tab": "clocks"
+    },
+    "access": {
+      "menu": "pb_mission.item_workforce",
+      "rule": "resend",
+      "groups": [
+        "hr_attendance.group_hr_attendance_officer"
+      ]
+    },
+    "langs": {
+      "en": {
+        "title": "Ask a time clock to resend punches",
+        "seconds": null,
+        "phrases": [
+          "time clock stopped sending",
+          "resend punches"
+        ],
+        "voices": [],
+        "captions": []
+      },
+      "vi": {
+        "title": "Yêu cầu máy chấm công gửi lại lượt chấm",
+        "seconds": null,
+        "phrases": [
+          "máy chấm công ngừng gửi",
+          "gửi lại lượt chấm"
+        ],
+        "voices": [],
+        "captions": []
+      },
+      "id": {
+        "title": "Minta mesin absensi mengirim ulang data",
+        "seconds": null,
+        "phrases": [
+          "mesin absensi berhenti mengirim",
+          "kirim ulang data absensi"
+        ],
+        "voices": [],
+        "captions": []
+      }
+    }
+  },
+  {
+    "key": "office.match-a-clock-number",
+    "order": 50,
+    "role": "office",
+    "shape": "wide",
+    "learn": [
+      "wftime"
+    ],
+    "group": "Back office",
+    "screen": {
+      "tag": "pb_workforce",
+      "lens": "time",
+      "tab": "clocks"
+    },
+    "access": {
+      "menu": "pb_mission.item_workforce",
+      "rule": "match_clock",
+      "groups": [
+        "hr_attendance.group_hr_attendance_officer"
+      ]
+    },
+    "langs": {
+      "en": {
+        "title": "Match a clock number to a person",
+        "seconds": null,
+        "phrases": [
+          "match a clock number",
+          "assign a clock number"
+        ],
+        "voices": [],
+        "captions": []
+      },
+      "vi": {
+        "title": "Ghép số trên máy chấm công với nhân viên",
+        "seconds": null,
+        "phrases": [
+          "ghép số trên máy",
+          "gán mã chấm công"
+        ],
+        "voices": [],
+        "captions": []
+      },
+      "id": {
+        "title": "Cocokkan nomor mesin absensi dengan karyawan",
+        "seconds": null,
+        "phrases": [
+          "cocokkan nomor mesin absensi",
+          "hubungkan nomor absen"
+        ],
+        "voices": [],
+        "captions": []
+      }
+    }
   }
 ]

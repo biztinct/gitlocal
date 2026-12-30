@@ -156,4 +156,30 @@ test('both exports validate the same recordings before writing any files', (t) =
   const ten = spawnSync('sh', ['export-media.sh', '--b1-only', path.join(tmp, 'ten')], { cwd: tools, encoding: 'utf8' });
   assert.equal(ten.status, 0, ten.stderr);
   assert.match(ten.stdout, /120 voice and caption files for 10 guides/);
+
+  assert.equal(run('--prepare-b2').status, 0);
+  const time = read().slice(final.length);
+  assert.equal(time.length, 10);
+  assert.ok(time.every(row => row.order > 40 && !row.langs.en.seconds && !row.langs.vi.voices.length));
+  const timeRuns = time.map(row => fixture(row.key, true));
+  const saveRuns = rows => fs.writeFileSync(path.join(out, 'catalog.json'), JSON.stringify(rows));
+  saveRuns(timeRuns.slice(1));
+  assert.notEqual(run('--b2-only').status, 0);
+  saveRuns(timeRuns);
+  const firstTime = path.join(out, time[0].key, 'vi', 'run.json');
+  const validated = JSON.parse(fs.readFileSync(firstTime));
+  for (const bad of [{ seconds: 59 }, { seconds: 121 }, { passed: false }, { chapters: [] }]) {
+    fs.writeFileSync(firstTime, JSON.stringify({ ...validated, ...bad }));
+    assert.notEqual(run('--b2-only').status, 0);
+    assert.deepEqual(read(), [...final, ...time]);
+  }
+  fs.writeFileSync(firstTime, JSON.stringify(validated));
+  assert.equal(run('--b2-only').status, 0);
+  const combined = read();
+  assert.deepEqual(combined.slice(0, final.length), final);
+  assert.equal(run('--prepare-b2').status, 0);
+  assert.deepEqual(read(), combined);
+  const mediaTime = spawnSync('sh', ['export-media.sh', '--b2-only', path.join(tmp, 'time')], { cwd: tools, encoding: 'utf8' });
+  assert.equal(mediaTime.status, 0, mediaTime.stderr);
+  assert.match(mediaTime.stdout, /120 voice and caption files for 10 guides/);
 });

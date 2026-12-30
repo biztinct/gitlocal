@@ -474,7 +474,7 @@ msgstr "Nháp"
 #. odoo-javascript
 #: code:addons/pb_attendance_flow/static/src/xml/pb_attendance_flow.xml:0
 msgid "Drop a punch file"
-msgstr "Thả một tập tin đấm"
+msgstr "Thả tệp chấm công vào đây"
 
 #. module: pb_attendance_flow
 #. odoo-javascript

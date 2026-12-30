@@ -38,7 +38,7 @@ msgstr "Đã về"
 #. odoo-javascript
 #: code:addons/pb_today/static/src/xml/pb_today.xml:0
 msgid "Clear"
-msgstr "Làm sạch"
+msgstr "Xóa bộ lọc"
 
 #. module: pb_today
 #. odoo-javascript
@@ -269,7 +269,7 @@ msgstr "nhấp vào một ô để lọc lại"
 #: code:addons/pb_today/static/src/js/pb_today.js:0
 #: code:addons/pb_today/static/src/js/pb_today.js:311
 msgid "in %(a)s · out %(b)s"
-msgstr "trong %(a)s · ngoài %(b)s"
+msgstr "vào %(a)s · ra %(b)s"
 
 #. module: pb_today
 #. odoo-javascript
@@ -282,7 +282,7 @@ msgstr "trong %s"
 #. odoo-javascript
 #: code:addons/pb_today/static/src/xml/pb_today.xml:0
 msgid "min late"
-msgstr "trễ một phút"
+msgstr "phút trễ"
 
 #. module: pb_today
 #. odoo-javascript
@@ -299,7 +299,7 @@ msgstr ""
 #: code:addons/pb_today/static/src/js/pb_today.js:0
 #: code:addons/pb_today/static/src/js/pb_today.js:317
 msgid "not in"
-msgstr "không ở"
+msgstr "chưa chấm công vào"
 
 #. module: pb_today
 #. odoo-javascript

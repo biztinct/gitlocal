@@ -3,10 +3,11 @@
 set -eu
 umask 077
 mode=all
+if [ "${1-}" = --b2-only ]; then mode=b2; shift; fi
 if [ "${1-}" = --b1-only ]; then mode=b1; shift; fi
 if [ "${1-}" = --n4-only ]; then mode=n4; shift; fi
 if [ "$#" -ne 1 ] || [ -z "$1" ]; then
-    echo "Usage: export-media.sh [--n4-only|--b1-only] <target directory>" >&2
+    echo "Usage: export-media.sh [--n4-only|--b1-only|--b2-only] <target directory>" >&2
     exit 2
 fi
 
@@ -15,7 +16,7 @@ exec node - "$(dirname "$0")" "$1" "$mode" <<'NODE'
 const fs = require('node:fs');
 const path = require('node:path');
 const tools = path.resolve(process.argv[2]);
-const { buildCatalog, mergeN4, mergeB1 } = require(path.join(tools, 'export-catalog'));
+const { buildCatalog, mergeN4, mergeB1, mergeB2 } = require(path.join(tools, 'export-catalog'));
 
 function exportMedia() {
   const target = path.resolve(process.argv[3]);
@@ -34,6 +35,7 @@ function exportMedia() {
   // Validate every English set before creating any output.
   const files = [];
   if (process.argv[4] === 'n4') mergeN4([], false, files);
+  else if (process.argv[4] === 'b2') mergeB2([], false, files);
   else if (process.argv[4] === 'b1') mergeB1([], false, files);
   else buildCatalog(files);
   if (!files.length) throw new Error('No recordings with speech are ready.');

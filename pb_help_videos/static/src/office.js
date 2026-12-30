@@ -189,6 +189,7 @@ patch(LearnHub.prototype, {
 // These embedded screens share the location bar above the working area.
 // It stays visible while the run picker or the ledger details are open.
 const payHeader = ".pbhub:not(.pbhub-off) > .pbhub-location";
+const workforceHeader = ".pbim.pbms > .pbms-top";
 const headers = {
     pb_pay_hub: { runs: ".pbr--embedded .pbr-head",
         import: payHeader, payslips: payHeader, results: payHeader, adjust: payHeader,
@@ -198,6 +199,7 @@ const headers = {
     pb_people_hub: { exits: ".exb-head-actions", contracts: ".ctl--embedded .ctl-head-actions" },
     pb_new_hire_studio: { "": ".pbnh .pbgs-crumb" },
     pb_workforce: {
+        today: workforceHeader, approvals: workforceHeader, patterns: workforceHeader,
         overtime: '[data-coach="wf-ot-queue"] .panel-h',
         time: '[data-coach="wf-exceptions"] .pbaf-panel.exceptions .panel-h',
         schedule: ".pbsc .pbsc-tools",
@@ -219,7 +221,10 @@ class ScreenHint extends Component {
             state.action = actions.currentController?.action?.tag;
         });
         useEffect((tag, lens, tab) => {
-            const selector = headers[tag]?.[lens];
+            // Time publishes its own tab after the shell mounts. Exceptions
+            // keeps its original panel button, the other tabs share the shell.
+            const selector = tag === "pb_workforce" && lens === "time" && tab !== "exceptions"
+                ? workforceHeader : headers[tag]?.[lens];
             if (!selector) return;
             let cancelled = false;
             let observer, button;

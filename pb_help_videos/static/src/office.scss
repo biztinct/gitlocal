@@ -119,6 +119,40 @@
     }
 }
 
+// The classic Workforce command bar is dark. Keep its existing row and
+// let the search button give up space to the help icon on small screens.
+.pbim.pbms > .pbms-top:has(> .pbhvo-hint) {
+    flex-wrap: nowrap;
+    > .pbim-btn.pbhvo-hint {
+        flex: none;
+        margin-block: -6px;
+        background: $pbim-surface;
+        color: $pbim-primary-dark;
+        &:hover { background: $pbim-soft; }
+        &:focus-visible { outline-color: $pbim-primary-light; }
+    }
+    @media (max-width: 1000px) {
+        gap: 6px;
+        padding-inline: 8px;
+        > .pbim-btn.pbhvo-compact {
+            &, &:focus, &:focus-visible {
+                border-radius: 50%;
+                width: 44px;
+                height: 44px;
+                padding: 0;
+            }
+            &:focus-visible { outline-color: $pbim-primary-dark; }
+        }
+        .pbms-ctx { flex-wrap: nowrap; min-width: 0; }
+    }
+    @media (max-width: 600px) {
+        .pbms-search__kbd { display: none; }
+        .pbms-search { flex: 0 0 32px; justify-content: center; padding: 0; }
+        .pbms-pin { min-width: 0; }
+        .pbms-ctx { overflow-x: auto; scrollbar-width: none; }
+    }
+}
+
 @media (pointer: coarse) {
     .pbim .pbim-btn.pbhvo-hint,
     .pbim.pbhvo-dialog .modal-header .pbim-btn { min-height: 44px; }

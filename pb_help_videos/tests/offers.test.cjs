@@ -26,6 +26,16 @@ test("the lesson links point to real lessons and only office recordings", () => 
         "office.back-pay-and-part-months": ["adjust"],
         "office.pay-a-bonus": ["afterrun"],
         "office.give-a-loan": [],
+        "office.see-who-is-late-today": ["wftoday"],
+        "office.check-hours-and-download": ["wftime"],
+        "office.approve-several-requests": ["approvals"],
+        "office.copy-last-weeks-shifts": [],
+        "office.ask-overtime-for-someone": ["wftime"],
+        "office.make-a-shift-pattern": [],
+        "office.reopen-a-locked-week": ["wfclose"],
+        "office.upload-a-punch-file": ["wftime"],
+        "office.time-clock-stopped": ["wftime"],
+        "office.match-a-clock-number": ["wftime"],
     });
     for (const key of rows.flatMap(r => r.learn)) {
         assert.equal(content.stations.find(s => s.key === key)?.kind, "lesson");

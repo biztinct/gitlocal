@@ -54,6 +54,13 @@ class Env(dict):
                         has_group=self.groups.__contains__)
         self.visibility = {'items': {1: 'on'}, 'sections': {2: 'on'}}
         self['pb.sidebar.item'] = Obj(visibility_for=lambda user: self.visibility)
+        for name in ('hr.employee', 'hr.overtime.request', 'biz.approval.request'):
+            self[name] = Obj(has_access=lambda mode: self.allowed)
+        self['pb.today'] = Obj(_require_officer=self.check)
+        self['pb.time.review'] = Obj(export_view=self.check)
+        self['pb.shift.patterns'] = Obj(_require_maker=self.check)
+        self['pb.clock.lens'] = Obj(_is_officer=lambda: self.allowed, _is_manager=lambda: self.allowed)
+        self['pb.attendance.import.wizard'] = Obj(_require_officer=self.check, import_modes=lambda: [{'key': 'punches'}])
         self['pb.payruns'] = Obj()
         self['pb.approval.inbox'] = self['pb.import'] = self['pb.import.wizard'] = Obj()
         for name in ('hr.payslip.run', 'hr.formula.config', 'hr.payroll.import.batch', 'hr.payroll.import.line',
@@ -195,7 +202,7 @@ class Office(unittest.TestCase):
     def test_new_office_gates_and_private_media(self):
         rows = deepcopy(self.rows)
         new = [row for row in rows.values() if row['order'] > 24]
-        self.assertEqual(len(new), 16)
+        self.assertEqual(len(new), 26)
         self.enterContext(patch.object(v, 'catalogue', return_value=rows))
         for row in new:
             key = row['key']
@@ -222,6 +229,24 @@ class Office(unittest.TestCase):
                 self.assertFalse(v.office_allowed(self.env, row))
                 self.env.portal_only = False
                 (self.root / key / 'en.en.mp4').unlink()
+
+    def test_time_permissions_and_optional_tools(self):
+        self.env.groups.update(['hr_attendance.group_hr_attendance_officer',
+                                'hr_attendance.group_hr_attendance_manager'])
+        allowed = lambda key: v.office_allowed(self.env, self.rows['office.' + key])
+        self.env['pb.clock.lens']._is_manager = lambda: False
+        self.assertTrue(allowed('match-a-clock-number'))
+        self.assertFalse(allowed('time-clock-stopped'))
+        self.env['pb.attendance.import.wizard'].import_modes = lambda: [{'key': 'days'}]
+        self.assertFalse(allowed('upload-a-punch-file'))
+        del self.env['pb.shift.patterns']
+        self.assertFalse(allowed('make-a-shift-pattern'))
+        self.env['hr.overtime.request'].has_access = lambda mode: mode != 'create'
+        self.assertFalse(allowed('ask-overtime-for-someone'))
+        self.assertTrue(allowed('approve-overtime'))
+        self.assertTrue(allowed('check-hours-and-download'))
+        self.env['pb.tenancy'] = Obj(feature_state=lambda key: (key != 'workforce', 'lock', ''))
+        self.assertFalse(any(v.office_allowed(self.env, row) for row in self.rows.values() if row['order'] > 40))
 
     def test_pay_features_and_action_rights(self):
         allowed = lambda key: v.office_allowed(self.env, self.rows['office.' + key])
@@ -264,6 +289,16 @@ class Office(unittest.TestCase):
             ('How do I fix a clock time?', 'office.fix-a-clock-time', 'time.fix-a-clock-time'),
             ('How do I approve an overtime request?', 'office.approve-overtime', None),
             ('How do I request overtime?', None, 'time.ask-for-overtime'),
+            ('How do I request overtime for a colleague?', 'office.ask-overtime-for-someone', None),
+            ('How do I approve several leave requests?', 'office.approve-several-requests', None),
+            ("Copy last week's shifts", 'office.copy-last-weeks-shifts', None),
+            ('Reopen the locked week', 'office.reopen-a-locked-week', None),
+            ('How do I make a repeating shift pattern?', 'office.make-a-shift-pattern', None),
+            ('Upload a punch file', 'office.upload-a-punch-file', None),
+            ('Who has not clocked in today?', 'office.see-who-is-late-today', None),
+            ('Match a clock number', 'office.match-a-clock-number', None),
+            ('Download team timesheets', 'office.check-hours-and-download', None),
+            ('My time clock stopped sending', 'office.time-clock-stopped', None),
             ('Where can I send payslips?', 'office.send-payslips', None),
             ('Where can I open my payslip?', None, 'pay.open-your-payslip'),
             ("How do I check an employee's payslip?", 'office.check-a-payslip', None),
