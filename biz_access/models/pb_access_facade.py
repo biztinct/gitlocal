@@ -1834,6 +1834,7 @@ class PbAccess(models.AbstractModel):
             'everyone': not gated,
             'gates': chips,
             'legacy': legacy,
+            'admin_only': not active_roles and item.groups_id == self.env.ref('base.group_system'),
             'state': ('off' if raw == 'hidden' else raw) if item.active else 'off',
             # NOBODY CAN GET IN. Two different kinds of nobody, and they need
             # different sentences: a gate whose roles are all archived is a
@@ -1987,20 +1988,54 @@ class PbAccess(models.AbstractModel):
             for k in kids]
         active_roles, archived_roles = self._screen_roles(item)
         held_ids = set(active_roles.ids) | set(archived_roles.ids)
+        catalogue = self.env['pb.role.profile'].visible()
+        audience = self._screen_audience(item, catalogue)
+        who = self._who_sees(item, audience)
         row.update({
             'section_label': item.section_id.name or '',
             'restriction_reason': item.restriction_reason or '',
-            'who': self._who_sees(item, active_roles),
+            'audience': audience,
+            'who': who,
+            'seen_by': who['total'] if not who['everyone'] else row['seen_by'],
             'options': [{'id': p.id, 'name': p.name or '',
                          'description': p.description or '',
                          'area': p.area or '',
                          'area_label': area_label(p.area, self.env),
                          'holders': p.holder_count}
-                        for p in self.env['pb.role.profile'].visible()
-                        if p.id not in held_ids],
+                        for p in catalogue if p.id not in held_ids],
             'can_manage': self.can_manage(),
         })
         return row
+
+    def _screen_audience(self, item, catalogue):
+        """Explain menu rules without adding inferred roles to the editable list.
+
+        A role must open the entire path on its own. Real people may combine
+        roles, so their access is evaluated separately.
+        """
+        path = item | item.parent_id
+        section = item.section_id
+        off = not section.active or any(not entry.active for entry in path)
+        if not off and 'pb.tenancy' in self.env:
+            tenancy = self.env['pb.tenancy'].sudo()
+            off = any(not tenancy.feature_state(record.feature_key)[0]
+                      for record in [section, *path] if record.feature_key)
+        rules = [(entry.groups_id, self._gate_roles(entry)) for entry in path
+                 if entry.groups_id or self._gate_roles_raw(entry)]
+        result = {'off': off, 'everyone': not rules and not section.restricted,
+                  'direct': [], 'included': [], 'other_permission': False}
+        if off or result['everyone'] or section.restricted:
+            return result
+        direct = self._gate_roles(item)
+        admin = self.env.ref('base.group_system')
+        result['other_permission'] = any(groups - admin for groups, _roles in rules)
+        for role in direct | catalogue.sudo():
+            held = implied_closure(role.group_ids | role.membership_group_id)
+            if all(groups & held or item._holds_any_role(roles, held)
+                   for groups, roles in rules):
+                key = 'direct' if role in direct else 'included'
+                result[key].append({'id': role.id, 'name': role.name})
+        return result
 
     def _screen(self, item_id):
         item = self.env['pb.sidebar.item'].sudo().with_context(
@@ -2009,33 +2044,27 @@ class PbAccess(models.AbstractModel):
             raise UserError(_("That entry is not on the left menu any more."))
         return item
 
-    def _who_sees(self, item, active_roles):
-        """The people who can open this entry, and WHY each of them can.
+    def _who_sees(self, item, audience):
+        """Intersect each menu rule with its parent, including combined access."""
+        if audience['off'] or audience['everyone']:
+            return {'everyone': not audience['off'], 'rows': [], 'total': 0, 'more': 0}
 
-        Capped, because an entry open to everybody is a fact and not a list —
-        and the count beside it already says how many.
-        """
-        groups = item.sudo().groups_id
-        if not groups and not active_roles:
-            return {'everyone': True, 'rows': [], 'total': 0, 'more': 0}
-
+        admins = set(self.env.ref('base.group_system').sudo().all_user_ids.ids)
         by_role = {}
-        for profile in active_roles:
-            for uid in safe(
-                    lambda p=profile: p._holder_users().filtered('active').ids,
-                    [], 'who holds a role') or []:
-                by_role.setdefault(uid, []).append(profile.name or '')
-        by_group = set()
-        for group in groups.sudo():
-            by_group |= set(safe(
-                lambda g=group: g.all_user_ids.filtered('active').ids, [],
-                'who holds a permission') or [])
-        admins = set(safe(
-            lambda: self.env.ref('base.group_system').sudo(
-            ).all_user_ids.filtered('active').ids, [],
-            'who the administrators are') or [])
+        everybody = set(admins) if item.section_id.restricted else None
+        for entry in item | item.parent_id:
+            if not entry.groups_id and not self._gate_roles_raw(entry):
+                continue
+            eligible = admins | set(entry.groups_id.all_user_ids.ids)
+            for profile in self._gate_roles(entry):
+                eligible.update(profile._permission_users().ids)
+                eligible.update(profile.membership_group_id.all_user_ids.ids)
+                for uid in profile._holder_users().ids:
+                    names = by_role.setdefault(uid, [])
+                    if profile.name not in names:
+                        names.append(profile.name)
+            everybody = eligible if everybody is None else everybody & eligible
 
-        everybody = set(by_role) | by_group | admins
         users = self.env['res.users'].sudo().browse(
             sorted(everybody)).exists().filtered('active')
         users = visible_people(users, self.env)
@@ -2046,10 +2075,10 @@ class PbAccess(models.AbstractModel):
             roles = by_role.get(user.id) or []
             if roles:
                 why = _("Holds %s", ', '.join(roles))
-            elif user.id in by_group:
-                why = _("An older permission this entry has always asked for")
+            elif user.id in admins:
+                why = _("System administrator")
             else:
-                why = _("An administrator — every entry is open to them")
+                why = _("Has the required permissions")
             rows.append({'id': user.id, 'name': user.name or '',
                          'avatar': '/web/image/res.users/%s/avatar_128' % user.id,
                          'why': why,

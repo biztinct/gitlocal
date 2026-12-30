@@ -823,7 +823,7 @@
           <t t-elif="state.screens">
 
             <!-- ========================= the menu itself ========================= -->
-            <section class="pbva-scrlist">
+            <section class="pbva-scrlist" t-ref="screenList">
               <div class="pbva-scrlist-h">
                 <span class="pbva-scrlist-who">
                   <t t-out="ic('monitor',14)"/>
@@ -850,7 +850,7 @@
                      role="button" tabindex="0"
                      t-attf-aria-selected="{{ state.screenId === it.id ? 'true' : 'false' }}"
                      t-att-draggable="screensCanManage ? 'true' : 'false'"
-                     t-on-click="() => this.loadScreen(it.id)"
+                     t-on-click="() => this.selectScreen(it.id)"
                      t-on-keydown="(ev) => this.onScreenKey(ev, sc, it)"
                      t-on-dragstart="(ev) => this.onDragStart(ev, sc, it)"
                      t-on-dragover="(ev) => this.onDragOver(ev, sc, it)"
@@ -869,6 +869,7 @@
                       <span t-if="it.everyone" class="pbva-gate pbva-gate--all">
                         everyone with a login
                       </span>
+                      <span t-if="it.admin_only" class="pbva-gate">System administrator</span>
                       <span t-foreach="it.gates.slice(0,2)" t-as="ga"
                             t-key="ga.id"
                             t-attf-class="pbva-gate pbva-area--{{ga.area}} {{ ga.archived ? 'is-gone' : '' }}"
@@ -879,10 +880,10 @@
                             t-esc="'+' + (it.gates.length - 2)"/>
                       <span t-if="it.restricted" class="pbva-gate pbva-gate--lock"
                             title="People who cannot open it still see it, locked, with a note.">
-                        <t t-out="ic('lock',10)"/> teaser
+                        <t t-out="ic('lock',10)"/> Locked for others
                       </span>
                       <span t-if="it.dead" class="pbva-gate pbva-gate--bad">
-                        nobody can open it
+                        archived roles only
                       </span>
                       <span t-elif="it.orphan" class="pbva-gate pbva-gate--warn">
                         nobody holds this role yet
@@ -916,7 +917,8 @@
             </section>
 
             <!-- ======================= one entry, opened out ======================= -->
-            <section class="pbva-scrdetail">
+            <section class="pbva-scrdetail" t-ref="screenDetail" tabindex="-1">
+              <button class="pbva-linkbtn pbva-menu-back" t-on-click="backToMenu"><t t-out="ic('chevronLeft',14)"/> Menu list</button>
 
               <div t-if="state.screenBusy" class="pbim-busy">
                 <div class="pbim-spin"/><span>Working out who can open it…</span>
@@ -925,7 +927,7 @@
               <t t-elif="state.screen">
                 <t t-set="dt" t-value="state.screen"/>
 
-                <button t-if="dt.parent_id" class="pbva-linkbtn" t-on-click="() => this.loadScreen(dt.parent_id)"><t t-out="ic('chevronLeft',14)"/><t t-esc="'Back to ' + dt.parent_label"/></button>
+                <button t-if="dt.parent_id" class="pbva-linkbtn" t-on-click="() => this.selectScreen(dt.parent_id)"><t t-out="ic('chevronLeft',14)"/><t t-esc="'Back to ' + dt.parent_label"/></button>
                 <div class="pbva-scrdet-h">
                   <span class="pbva-scrico pbva-scrico--big">
                     <t t-out="railIcon(dt.icon,19)"/>
@@ -940,73 +942,84 @@
                   </div>
                 </div>
 
-                <!-- ====================== nobody can get in ======================
-                     TWO DIFFERENT KINDS OF NOBODY, and they need two different
-                     sentences: a gate whose roles have all been put away is a
-                     mistake, and a gate whose role nobody holds is a role
-                     waiting to be given to somebody. Both offer the way out
-                     rather than stating the problem and stopping. -->
-                <div t-if="dt.dead" class="pbva-scrwarn is-bad">
-                  <t t-out="ic('alert',15)"/>
-                  <span>
-                    The only role that opened this entry has been put away, so
-                    nobody but an administrator can reach it. Put another role
-                    on it below, or take the gate off to open it to everybody
-                    again.
-                  </span>
-                </div>
-                <div t-elif="dt.orphan" class="pbva-scrwarn is-warn">
-                  <t t-out="ic('alert',15)"/>
-                  <span>
-                    Nobody holds the role this entry asks for, so nobody but an
-                    administrator sees it. Give the role to somebody, or put a
-                    role people already hold on it.
-                  </span>
-                </div>
-
-                <!-- ========================== unlocked by ========================== -->
-                <p class="pbva-colhead"><t t-out="ic('key',13)"/> Unlocked by</p>
-
-                <div t-if="dt.everyone" class="pbva-scrempty">
-                  Nothing is asked for, so every person with a login sees this
-                  entry. Put a role on it and only the people who hold that role
-                  will.
+                <t t-set="access" t-value="dt.audience"/>
+                <div class="pbva-audience">
+                  <h4><t t-out="ic('idCard',16)"/> Roles that can open this menu</h4>
+                  <p t-if="access.off">This menu is switched off. Nobody can open it here.</p>
+                  <p t-elif="access.everyone">Everyone with a login can open this menu. No role is needed.</p>
+                  <t t-else="">
+                    <div t-if="access.direct.length">
+                      <p>Added to this menu</p>
+                      <div class="pbva-role-tags">
+                        <span t-foreach="access.direct" t-as="role" t-key="role.id" t-esc="role.name"/>
+                      </div>
+                    </div>
+                    <div t-if="access.included.length">
+                      <p>Through permissions the role already has</p>
+                      <div class="pbva-role-tags">
+                        <span t-foreach="access.included" t-as="role" t-key="role.id" t-esc="role.name"/>
+                      </div>
+                    </div>
+                    <div class="pbva-admin-access">
+                      <t t-out="ic('shieldCheck',15)"/> <strong>System administrator</strong>
+                      <span t-if="dt.admin_only">No other role opens this menu.</span>
+                      <span t-else="">Automatic access</span>
+                    </div>
+                    <p t-if="!dt.admin_only and !access.direct.length and !access.included.length">No listed role opens this menu on its own.</p>
+                    <p t-if="access.other_permission">People can also have access through individual permissions.</p>
+                    <p t-if="dt.parent_id">People must also be able to open <strong t-esc="dt.parent_label"/>.</p>
+                    <p t-if="dt.restricted">People without access see a lock.</p>
+                  </t>
                 </div>
 
-                <div t-else="" class="pbva-scrgates pbva-scrgates--big">
-                  <div t-foreach="dt.gates" t-as="ga" t-key="ga.id"
-                       t-attf-class="pbva-gaterow pbva-area--{{ga.area}} {{ ga.archived ? 'is-gone' : '' }}">
-                    <span class="pbva-gaterow-ic"><t t-out="ic('idCard',15)"/></span>
-                    <span class="pbva-gaterow-tx">
-                      <b>
-                        <t t-esc="ga.name"/>
-                        <span t-if="ga.archived"
-                              class="pbva-badge pbva-badge--quiet">Put away</span>
-                      </b>
-                      <small t-if="ga.description" t-esc="ga.description"/>
-                      <small t-if="!ga.holders" class="pbva-gaterow-none">
-                        Nobody holds this yet.
-                      </small>
-                    </span>
-                    <button t-if="dt.can_manage and !ga.holders and !ga.archived"
-                            class="pbva-linkbtn"
-                            t-on-click="() => this.giveGateRole(ga)">
-                      Give this role to somebody
-                    </button>
-                    <button t-if="dt.can_manage" class="pbva-linkbtn"
-                            t-att-disabled="state.busy"
-                            t-on-click="() => this.toggleGate(ga)">
-                      Take it off
-                    </button>
+                <div t-if="!access.off and !access.everyone" class="pbva-audience pbva-audience-people">
+                  <h4><t t-out="ic('users',16)"/> Who sees it today</h4>
+                  <p t-if="!dt.who.rows.length">No people to show.</p>
+                  <t t-else="">
+                    <div t-foreach="dt.who.rows" t-as="ws" t-key="ws.id"
+                         class="pbva-prow">
+                      <img class="pbva-face" t-att-src="ws.avatar"
+                           t-att-alt="ws.name"/>
+                      <span class="pbva-prow-who">
+                        <b t-esc="ws.name"/>
+                        <small t-esc="ws.why"/>
+                      </span>
+                    </div>
+                    <p t-if="dt.who.more" class="pbva-col-note"
+                       t-esc="'and ' + dt.who.more + ' more.'"/>
+                  </t>
+                </div>
+
+                <details t-if="dt.gates.length" class="pbva-menu-rules" t-key="dt.id">
+                  <summary>Review roles added to this menu (<t t-esc="dt.gates.length"/>)</summary>
+                  <div class="pbva-scrgates pbva-scrgates--big">
+                    <div t-foreach="dt.gates" t-as="ga" t-key="ga.id"
+                         t-attf-class="pbva-gaterow pbva-area--{{ga.area}} {{ ga.archived ? 'is-gone' : '' }}">
+                      <span class="pbva-gaterow-ic"><t t-out="ic('idCard',15)"/></span>
+                      <span class="pbva-gaterow-tx">
+                        <b>
+                          <t t-esc="ga.name"/>
+                          <span t-if="ga.archived"
+                                class="pbva-badge pbva-badge--quiet">Put away</span>
+                        </b>
+                        <small t-if="ga.description" t-esc="ga.description"/>
+                        <small t-if="!ga.holders" class="pbva-gaterow-none">
+                          Nobody holds this yet.
+                        </small>
+                      </span>
+                      <button t-if="dt.can_manage and !ga.holders and !ga.archived"
+                              class="pbva-linkbtn"
+                              t-on-click="() => this.giveGateRole(ga)">
+                        Give this role to somebody
+                      </button>
+                      <button t-if="dt.can_manage" class="pbva-linkbtn"
+                              t-att-disabled="state.busy"
+                              t-on-click="() => this.toggleGate(ga)">
+                        Take it off
+                      </button>
+                    </div>
                   </div>
-                </div>
-
-                <p t-if="legacyLine(dt)" class="pbva-scrnote">
-                  <t t-out="ic('info',14)"/>
-                  <span t-esc="legacyLine(dt)"/>
-                </p>
-
-                <p t-if="dt.customized" class="pbva-scrnote"><t t-out="ic('shieldCheck',14)"/> This entry’s access is kept across module upgrades.</p>
+                </details>
                 <!-- ========================= add a role ========================= -->
                 <div t-if="dt.can_manage" class="pbva-scradd">
                   <button class="pbim-btn ghost" t-on-click="togglePicker">
@@ -1024,7 +1037,8 @@
                              placeholder="Search a role"/>
                     </label>
                     <div t-if="!gateOptions.length" class="pbva-scrempty">
-                      Every role on the board already opens this entry.
+                      <t t-if="state.pickSearch">No roles match your search.</t>
+                      <t t-else="">All available roles have been added.</t>
                     </div>
                     <div t-else="" class="pbva-picks pbva-picks--tall">
                       <button t-foreach="gateOptions" t-as="ga" t-key="ga.id"
@@ -1057,7 +1071,7 @@
                   <div t-foreach="dt.children" t-as="kd" t-key="kd.id"
                        class="pbva-subgate">
                     <b t-esc="kd.label"/>
-                    <button t-if="dt.can_manage" class="pbva-linkbtn" t-on-click="() => this.loadScreen(kd.id)">Edit access</button>
+                    <button t-if="dt.can_manage" class="pbva-linkbtn" t-on-click="() => this.selectScreen(kd.id)">Edit access</button>
                     <span class="pbva-scrgates">
                       <span t-if="kd.everyone" class="pbva-gate pbva-gate--all"
                             t-esc="'everyone who sees ' + dt.label"/>
@@ -1066,35 +1080,6 @@
                             t-esc="ga.name"/>
                     </span>
                   </div>
-                </t>
-
-                <!-- ======================== who sees it today ======================== -->
-                <p class="pbva-colhead">
-                  <t t-out="ic('users',13)"/> Who sees it today
-                </p>
-
-                <div t-if="dt.who.everyone" class="pbva-scrempty">
-                  Everybody with a login. Nothing is asked for, so there is no
-                  list to show.
-                </div>
-
-                <div t-elif="!dt.who.rows.length" class="pbva-scrempty">
-                  Nobody. Not one person on this system holds what this entry
-                  asks for, so only an administrator can reach it.
-                </div>
-
-                <t t-else="">
-                  <div t-foreach="dt.who.rows" t-as="ws" t-key="ws.id"
-                       class="pbva-prow">
-                    <img class="pbva-face" t-att-src="ws.avatar"
-                         t-att-alt="ws.name"/>
-                    <span class="pbva-prow-who">
-                      <b t-esc="ws.name"/>
-                      <small t-esc="ws.why"/>
-                    </span>
-                  </div>
-                  <p t-if="dt.who.more" class="pbva-col-note"
-                     t-esc="'and ' + dt.who.more + ' more.'"/>
                 </t>
 
                 <!-- ===================== what the others see =====================
@@ -1119,13 +1104,10 @@
                     </button>
                   </div>
                   <p class="pbva-hint" t-if="dt.restricted">
-                    They see the entry with a padlock on it. Clicking it shows
-                    the note below instead of opening anything.
+                    People who select the lock see a message.
                   </p>
                   <p class="pbva-hint" t-else="">
-                    The entry is simply not on their menu. They will not know it
-                    exists — which is right for something that is none of their
-                    business, and wrong for something they may need to ask for.
+                    This menu is hidden from people without access.
                   </p>
                   <p t-if="dt.restricted and dt.restriction_reason"
                      class="pbva-scrnote">

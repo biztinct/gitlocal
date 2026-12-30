@@ -50,7 +50,7 @@
     <xpath expr="//div[@class='pbva-pass-rail']/p[@t-else]" position="replace"><p t-elif="!passport.restricted_preview" class="pbva-col-empty">There is no left menu written down on this system, so there is nothing to draw here yet.</p></xpath>
     <xpath expr="//div[@class='pbva-pass-rail']" position="inside">
       <button t-if="canManage &amp;&amp; passport.rail.length" class="pbim-btn ghost pbva-studio-menu-link" t-on-click="studioManageMenu">Manage screen visibility</button>
-      <p t-if="canManage &amp;&amp; passport.rail.length" class="pbva-hint">Opens Screens to manage shared menu order and role gates.</p>
+      <p t-if="canManage &amp;&amp; passport.rail.length" class="pbva-hint">See which roles and people can open each menu.</p>
     </xpath>
   </t>
 
@@ -74,7 +74,7 @@
       <div t-if="!studioProfiles.length" class="pbim-empty"><h3>No profiles yet</h3><p>Create a named package from existing roles. People’s current assignments stay in place until a reviewed change is approved.</p></div>
     </section>
 
-    <section t-if="state.lens === 'screens'" class="pbva-studio-info"><div class="pbva-studio-title"><div><strong>Screen administration · shared menu</strong><br/>Manage menu order, visibility and the roles that open each entry. Changes here affect the shared menu. To inspect a person’s combined access, open their passport under People &amp; assignments.</div><button t-if="state.studioMenuReturn" class="pbim-btn ghost" t-on-click="() => this.studioOpenPassport(state.studioMenuReturn)">Back to <t t-esc="state.studioMenuReturn.name"/>’s access</button></div></section>
+    <section t-if="state.lens === 'screens'" class="pbva-studio-info"><div class="pbva-studio-title"><div><strong>Shared menu</strong><br/>Choose a menu to see which roles and people can open it. Changes here affect everyone.</div><button t-if="state.studioMenuReturn" class="pbim-btn ghost" t-on-click="() => this.studioOpenPassport(state.studioMenuReturn)">Back to <t t-esc="state.studioMenuReturn.name"/>’s access</button></div></section>
     <section t-if="state.lens === 'handovers' &amp;&amp; canManage &amp;&amp; !studioLocal" class="pbva-studio-actions"><button class="pbim-btn ghost" t-on-click="runRevert">Take back expired access now</button></section>
     <section t-if="state.lens === 'roles' &amp;&amp; studioCanManage &amp;&amp; !studioLocal" class="pbva-studio-role-layout">
       <aside class="pbva-studio-role-list">

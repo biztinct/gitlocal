@@ -4,9 +4,26 @@ export function matchesScreen(screen, tag, lens, tab) {
         && (!screen.tab || screen.tab === tab);
 }
 
+// Resolve the picture from the authorised list again at play time. A
+// language switch in Learn or the drawer never changes saved preferences.
+export function startingGuide(guide, lang) {
+    if (lang !== "en" && lang !== "vi") return guide;
+    const picture = guide.pictures?.[lang];
+    return { ...guide, ...picture, page_lang: lang };
+}
+
+export function duration(guide, lang = guide.page_lang) {
+    const seconds = guide.pictures?.[lang]?.seconds ?? guide.seconds;
+    const [minute, second] = lang === "vi" ? ["phút", "giây"]
+        : lang === "id" ? ["mnt", "dtk"] : ["min", "s"];
+    const minutes = Math.floor(seconds / 60);
+    const prefix = minutes ? minutes + " " + minute + " " : "";
+    return prefix + (seconds % 60) + " " + second;
+}
+
 export function choices(guide, preferences) {
     function pick(list, preferred) {
-        return [preferred || guide.page_lang, guide.lang, "en", ...list].find((v) => list.includes(v));
+        return [preferred, guide.page_lang, guide.lang, "en", ...list].find((v) => list.includes(v));
     }
     return {
         voice: pick(guide.voices, preferences.voice),

@@ -98,6 +98,8 @@ class EmployeeHelp(unittest.TestCase):
             data = self.model._employee_help()
             self.assertIs(data, self.model._employee_help())
             self.assertEqual(data['page'][0]['key'], first)
+            self.assertEqual(data['page'][0]['duration'], '30 s')
+            self.assertEqual(data['groups']['Start here'][0]['duration'], '30 s')
             self.assertEqual(list(data['groups']), ['Start here', 'Pay'])
             self.assertEqual(len(data['groups']['Start here']), 2)
         self.assertEqual(self.employee.call_count, 4)
@@ -105,6 +107,12 @@ class EmployeeHelp(unittest.TestCase):
         self.assertEqual(v.catalogue()[first]['order'], 1)
         self.assertIn('/my', v.catalogue()[first]['pages'])
         self.assertIn('/my/wall', v.catalogue()[first]['pages'])
+
+    def test_employee_lengths(self):
+        for lang, short, long in [('en', '32 s', '1 min 41 s'), ('vi', '32 giây', '1 phút 41 giây'),
+                                  ('id', '32 dtk', '1 mnt 41 dtk')]:
+            self.assertEqual(v._duration(32, lang), short)
+            self.assertEqual(v._duration(101, lang), long)
 
     def test_nonmatching_page_and_full_library(self):
         self.record('pay.open-your-payslip')
@@ -160,6 +168,71 @@ class Office(unittest.TestCase):
         for name in names:
             (folder / name).write_bytes(b'file')
         return folder
+
+    def test_offer_corpus(self):
+        rows = list(self.rows.values())
+        cases = (MODULE / 'tests/offers.tsv').read_text('utf-8').splitlines()
+        self.assertGreaterEqual(len(cases), 60)
+        self.assertEqual({case.split('\t')[0] for case in cases}, set(self.rows) | {'-'})
+        with patch.object(self.model, '_guides', return_value=rows):
+            for case in cases:
+                expected, question = case.split('\t')
+                with self.subTest(question=question):
+                    found = self.model._offer(self.env.user, question)
+                    self.assertEqual([r['key'] for r in found], [] if expected == '-' else [expected])
+
+    def test_office_recordings_follow_access_and_available_tracks(self):
+        self.put(HIRE, 'en.en.mp4', 'vi.vi.vtt')
+        guide, = self.model.office_guides()
+        self.assertEqual(list(guide['pictures']), ['en'])
+        self.put(HIRE, 'vi.vi.mp4')
+        guide, = self.model.offer('How do I add an employee?')
+        en, vi = guide['pictures']['en'], guide['pictures']['vi']
+        self.assertEqual((en['seconds'], vi['seconds']), (106, 117))
+        self.assertEqual((vi['voices'], vi['captions']), (['vi'], ['vi']))
+        self.assertEqual(vi['src'], f'/help-videos/media/{HIRE}/vi')
+        (self.root / HIRE / 'en.en.mp4').unlink()
+        fallback, = self.model.office_guides()
+        self.assertEqual((fallback['page_lang'], fallback['lang']), ('en', 'vi'))
+        self.assertEqual(list(fallback['pictures']), ['vi'])
+        self.env.allowed = False
+        self.assertFalse(self.model.office_guides())
+        self.assertFalse(self.model.offer('How do I add an employee?'))
+
+    def test_all_translated_titles_and_multiword_phrases(self):
+        rows = list(self.rows.values())
+        self.assertEqual(set(self.rows), set(v._TASKS))
+        for row in rows:
+            for lang in row['langs'].values():
+                for term in [lang['title'], *lang['phrases']]:
+                    if ' ' in term:
+                        with self.subTest(term=term):
+                            self.assertEqual(v._rank(rows, term, None, 2), [row])
+
+    def test_offer_screen_limits_and_access(self):
+        for key in (LEAVE, CLOSE, HIRE):
+            self.put(key, 'en.en.mp4')
+        self.env.groups.update(['hr_holidays.group_hr_holidays_user', 'hr_attendance.group_hr_attendance_manager'])
+        screen = self.rows[HIRE]['screen']
+        self.assertEqual(self.model.offer('How do I do this?', screen)[0]['key'], HIRE)
+        self.assertEqual(self.model.offer('How do I approve leave?', screen)[0]['key'], LEAVE)
+        self.assertFalse(self.model.offer('How do I change a bank account?', screen))
+        self.assertFalse(self.model.offer('Explain this screen', dict(self.rows[LEAVE]['screen'], tab='reports')))
+        self.assertFalse(self.model.offer('How do I run payroll?'))  # no recording
+        self.assertEqual(self.model.office_guides()[0]['learn'], ['employees'])
+        question = 'How do I approve leave and lock the week?'
+        self.assertEqual([r['key'] for r in self.model.offer(question)], [LEAVE, CLOSE])
+        self.assertEqual(len(self.model._offer(self.env.user, question, role='office', limit=1)), 1)
+        self.assertFalse(self.model._offer(self.env.user, question, role='office', limit=0))
+        self.env.visibility['items'][1] = 'hidden'
+        self.assertFalse(self.model.offer('How do I approve leave?', screen))
+        self.assertFalse(self.model.office_guides())
+        self.put(EMP, 'en.en.mp4')
+        self.env.internal = False
+        with patch.object(v, 'is_employee', return_value=True), patch.object(
+                v, '_registered_pages', return_value={'/my/work/leave'}):
+            self.assertFalse(self.model.offer('How do I approve leave?', screen))
+            self.assertEqual(self.model.offer('How do I request time off?')[0]['key'], EMP)
 
     def test_menu_and_model_checks(self):
         self.env.groups.update(['hr_holidays.group_hr_holidays_user', 'hr_attendance.group_hr_attendance_manager'])

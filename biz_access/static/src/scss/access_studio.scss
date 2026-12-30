@@ -100,3 +100,73 @@
   .pbva-studio-info .pbva-studio-title > div { flex:1; min-width:200px; }
   @media(max-width:900px) { .pbva-studio-directory .pbva-prows { max-height:260px; } }
 }
+
+// Keep menu access separate from the controls that change it.
+.pbim.pbva-access {
+  .pbva-tabs { max-width:100%; border-radius:20px; }
+  .pbva-tab:not(.is-on), .pbva-scrsec-h, .pbva-scrstate.is-gone, .pbva-scrstate.is-off,
+  .pbva-scrrow .pbva-gate:not([class*="pbva-area--"]), .pbva-admin-access span {
+    color:var(--pbim-ink,#1b1733);
+  }
+  .pbva-tab:hover { background:var(--pbim-surface,#fff); }
+  .pbva-tab:focus-visible, .pbva-screens :is(button, summary, [role="button"]):focus-visible {
+    outline:2px solid var(--pbim-primary,#5a4bb0);
+    outline-offset:2px;
+  }
+  .pbva-scrdetail { scroll-margin-top:12px; overflow-wrap:anywhere; }
+  .pbva-scrdetail .pbva-colhead, .pbva-audience h4 {
+    display:flex; align-items:center; gap:7px;
+    color:var(--pbim-ink,#1b1733); font-size:14px; font-weight:700;
+    margin:18px 0 10px;
+    svg { color:var(--pbim-primary,#5a4bb0); flex-shrink:0; }
+  }
+  .pbva-audience {
+    padding-bottom:14px;
+    border-bottom:1px solid var(--pbim-line,#e6e8f0);
+    font-size:13px;
+    p { color:var(--pbim-slate,#475569); margin:8px 0 0; line-height:1.5; }
+    .pbva-prow-who :is(b,small) { white-space:normal; }
+    .pbva-prow:last-child { margin-bottom:0; }
+  }
+  .pbva-role-tags, .pbva-admin-access {
+    display:flex; gap:6px; align-items:center; flex-wrap:wrap; margin-top:6px;
+    color:var(--pbim-ink,#1b1733);
+  }
+  .pbva-role-tags span {
+    background:var(--pbim-accent-soft,#f4f2fc); border-radius:12px;
+    padding:4px 10px; font-size:12px; font-weight:600;
+    color:var(--pbim-primary-dark,#463a97);
+  }
+  .pbva-admin-access {
+    padding:10px 12px; margin-top:12px; background:var(--pbim-bg,#f5f6fa);
+    border-radius:9px;
+    span { font-size:12px; }
+  }
+  .pbva-menu-rules summary { cursor:pointer; padding:14px 0 5px; font-weight:600; }
+  .pbva-menu-rules .pbva-gaterow { width:100%; flex-wrap:wrap; }
+  .pbva-menu-rules .pbva-gaterow-tx { flex-basis:180px; }
+  .pbva-menu-rules .pbva-gaterow-tx b { flex-wrap:wrap; }
+  .pbva-scrrow.is-off .pbva-scrgates { display:none; }
+  .pbva-scrrow.is-off { opacity:1; background:var(--pbim-bg,#f5f6fa); }
+  .pbva-scrrow.is-on {
+    background:var(--pbim-accent-soft,#f4f2fc);
+    .pbva-scrstate { color:var(--pbim-ink,#1b1733); }
+  }
+  .pbva-scrrow .pbva-gate { white-space:normal; overflow-wrap:anywhere; max-width:100%; }
+  .pbva-menu-back { display:none; }
+  @media(max-width:1250px) {
+    .pbva-menu-back { display:inline-flex; margin-bottom:14px; }
+  }
+  @media(max-width:650px) {
+    .pbva-bar { padding:6px; }
+    .pbva-tab { font-size:12px; padding:7px 9px; }
+    .pbva-scrrow { gap:6px; flex-wrap:wrap; padding:10px; }
+    .pbva-scrtx { flex:1 1 50%; }
+    .pbva-scrstate { order:1; width:100%; padding-left:56px; }
+    .pbva-scrdetail { padding:14px; }
+    .pbva-scrdetail .pbva-chips { flex-wrap:wrap; }
+    .pbva-scrdetail .pbva-chip { white-space:normal; }
+    .pbva-scrpick .pbva-pickable { flex-wrap:wrap; }
+    .pbva-scrpick .pbva-pickable-tx { flex-basis:65%; }
+  }
+}

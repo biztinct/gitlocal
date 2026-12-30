@@ -39,8 +39,8 @@
     </template>
 
     <template id="row" name="Play a video">
-        <t t-set="duration">%s s</t>
         <button type="button" t-att-class="'pbhv-row pbme-btn pbme-btn--primary pbhv-action' if hint else 'pbhv-row'"
+                t-att-data-pbhv-open="video['key'] if hint else None"
                 t-att-data-key="video['key']" t-att-data-src="video['src']" t-att-data-lang="video['lang']"
                 t-att-data-page-lang="video['page_lang']"
                 t-att-data-voices="','.join(video['voices'])"
@@ -50,7 +50,7 @@
             <span class="pbhv-mark"><t t-call="pb_help_videos.play_mark"/></span>
             <span t-if="hint"><t>Show me how</t> <span class="visually-hidden" t-out="video['title']"/></span>
             <span t-else="" t-out="video['title']"/>
-            <span class="pbhv-duration" t-out="duration % video['seconds']"/>
+            <span class="pbhv-duration" t-out="video['duration']"/>
         </button>
     </template>
 

@@ -90,6 +90,15 @@
                 </button>
               </form>
             </section>
+
+            <section t-if="help_videos" class="pbpa-card pbpa-videos">
+              <h2 class="pbpa-h2">Show me how</h2>
+              <t t-set="watch_title">Watch: %s</t>
+              <button t-foreach="help_videos" t-as="guide" type="button" class="pbme-btn pbme-btn--ghost"
+                      aria-haspopup="dialog" t-att-data-pbhv-open="guide['key']">
+                <span><t t-out="watch_title % guide['title']"/><span class="pbpa-duration">&#160;·&#160;<t t-out="guide['duration']"/></span></span>
+              </button>
+            </section>
           </div>
 
           <aside class="pbpa-side">

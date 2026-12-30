@@ -9,8 +9,8 @@ const repo = path.resolve(__dirname, "../..");
 const read = (file) => fs.readFileSync(path.join(repo, file), "utf8");
 const source = read("pb_help_videos/static/src/office_logic.js").replace(/^export /gm, "");
 const data = new Map();
-const { choices, preferencesFor, matchesScreen, Playback } = vm.runInNewContext(
-    source + "\n({ choices, preferencesFor, matchesScreen, Playback })", {
+const { choices, preferencesFor, matchesScreen, Playback, startingGuide, duration } = vm.runInNewContext(
+    source + "\n({ choices, preferencesFor, matchesScreen, Playback, startingGuide, duration })", {
         localStorage: { getItem: k => data.get(k), setItem: (k, value) => data.set(k, value) },
         document: { createElement: () => ({ track: {}, remove() { this.removed = true; } }) },
     });
@@ -100,4 +100,31 @@ test("changing voice keeps time, captions do not restart the video and close sto
     player.voice("id");
     player.stop();
     assert.ok(video.paused && video.loaded && !video.src);
+});
+
+test("the drawer and Learn use the selected picture and its length without losing saved choices", () => {
+    const guide = { page_lang: "en", lang: "en", seconds: 90, src: "/video/en", title: "Close",
+        voices: ["en", "vi"], captions: ["en", "vi"],
+        pictures: { vi: { lang: "vi", seconds: 101, src: "/video/vi", title: "Chốt",
+            voices: ["en", "vi"], captions: ["en", "vi"] } } };
+    const vi = startingGuide(guide, "vi");
+    assert.equal(vi.src, "/video/vi");
+    assert.equal(vi.title, "Chốt");
+    assert.equal(choices(vi, {}).voice, "vi");
+    assert.equal(choices(vi, {}).captions, "vi");
+    assert.equal(choices(vi, { voice: "en" }).voice, "en");
+    assert.equal(choices(vi, { captions: "off" }).captions, "off");
+    assert.equal(guide.page_lang, "en");
+    assert.equal(guide.src, "/video/en");
+    assert.equal(duration(guide), "1 min 30 s");
+    assert.equal(duration(guide, "vi"), "1 phút 41 giây");
+    assert.equal(duration(guide, "id"), "1 mnt 30 dtk");
+    assert.equal(duration({ seconds: 32 }, "en"), "32 s");
+    assert.equal(duration({ seconds: 32 }, "vi"), "32 giây");
+    assert.equal(duration({ seconds: 32 }, "id"), "32 dtk");
+    const fallback = startingGuide({ ...guide, pictures: {} }, "vi");
+    assert.equal(fallback.src, "/video/en");
+    assert.equal(choices(fallback, {}).voice, "vi");
+    assert.equal(duration(fallback), "1 phút 30 giây");
+    assert.equal(startingGuide(guide), guide);
 });

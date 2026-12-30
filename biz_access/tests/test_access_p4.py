@@ -312,6 +312,35 @@ class TestTheScreensLens(ScreensCase):
         self.assertEqual(row['legacy']['loose'], 0)
         item.unlink()
 
+    def test_screen_roles_include_full_permission_matches_without_editing_gates(self):
+        above = self._role('ZZ P4 Senior', self._ability(
+            'zz-p4-senior-%s' % self.stamp, 'ZZ P4 Senior ability', self.above))
+        partial = self._role('ZZ P4 Partial', self._ability(
+            'zz-p4-partial-%s' % self.stamp, 'ZZ P4 Partial ability', self.left))
+        detail = self.mgr_access.screen_detail(self.by_role.id)
+        self.assertEqual([r['id'] for r in detail['gates']], self.role.ids)
+        self.assertEqual([r['id'] for r in detail['audience']['direct']], self.role.ids)
+        self.assertEqual([r['id'] for r in detail['audience']['included']], above.ids)
+        group_item = self._item('ZZ P4 Permission', 7, groups=self.left)
+        audience = self.mgr_access.screen_detail(group_item.id)['audience']
+        self.assertEqual({r['id'] for r in audience['included']},
+                         {self.role.id, above.id, partial.id})
+        above.active = False
+        self.assertFalse(self.mgr_access.screen_detail(self.by_role.id)['audience']['included'])
+
+    def test_administrator_everyone_and_parent_access(self):
+        admin = self._item('ZZ P4 Admin', 8, groups=self.env.ref('base.group_system'))
+        detail = self.mgr_access.screen_detail(admin.id)
+        self.assertTrue(detail['admin_only'])
+        self.assertFalse(detail['audience']['included'])
+        self.assertFalse(detail['audience']['other_permission'])
+        self.assertTrue(self.mgr_access.screen_detail(self.open_to_all.id)['audience']['everyone'])
+        child = self._item('ZZ P4 Child', 9, parent=self.by_role)
+        self.assertEqual([r['id'] for r in self.mgr_access.screen_detail(
+            child.id)['audience']['included']], self.role.ids)
+        self.by_role.active = False
+        self.assertTrue(self.mgr_access.screen_detail(child.id)['audience']['off'])
+
     def test_who_sees_it_says_through_which_role(self):
         holder = self._user('Seen', self.left | self.right)
         old = self._user('SeenOld', self.legacy)

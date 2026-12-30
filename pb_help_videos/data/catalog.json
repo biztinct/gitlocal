@@ -1366,6 +1366,10 @@
     "order": 21,
     "role": "office",
     "shape": "wide",
+    "learn": [
+      "runpayroll",
+      "payruns"
+    ],
     "group": "Payroll",
     "screen": {
       "tag": "pb_pay_hub",
@@ -1432,6 +1436,9 @@
     "order": 22,
     "role": "office",
     "shape": "wide",
+    "learn": [
+      "employees"
+    ],
     "group": "People",
     "screen": {
       "tag": "pb_new_hire_studio"
@@ -1497,6 +1504,9 @@
     "order": 23,
     "role": "office",
     "shape": "wide",
+    "learn": [
+      "wftime"
+    ],
     "group": "Workforce",
     "screen": {
       "tag": "pb_workforce",
@@ -1569,6 +1579,9 @@
     "order": 24,
     "role": "office",
     "shape": "wide",
+    "learn": [
+      "wfclose"
+    ],
     "group": "Workforce",
     "screen": {
       "tag": "pb_workforce",

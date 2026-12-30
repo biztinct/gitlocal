@@ -65,7 +65,7 @@
  * renders a grey camera when the field is unset, which answers 200 and looks
  * broken only to a human.
  */
-import { Component, useState, onWillStart, useExternalListener } from "@odoo/owl";
+import { Component, useRef, useState, onWillStart, useExternalListener } from "@odoo/owl";
 import { registry } from "@web/core/registry";
 import { useService } from "@web/core/utils/hooks";
 import { _t } from "@web/core/l10n/translation";
@@ -172,6 +172,8 @@ export class PbAccessBoard extends Component {
         //: Same rule again for the Screens lens and the entry beside it.
         this.screensSeq = 0;
         this.screenSeq = 0;
+        this.screenList = useRef("screenList");
+        this.screenDetail = useRef("screenDetail");
         //: What is being dragged, and over what. Plain fields rather than
         //: state: a drag redraws nothing until it is dropped, and putting the
         //: pointer's position into reactive state re-renders the list under the
@@ -1515,6 +1517,27 @@ export class PbAccessBoard extends Component {
         }
     }
 
+    async selectScreen(id) {
+        await this.loadScreen(id);
+        requestAnimationFrame(() => {
+            const pane = this.screenDetail.el;
+            if (!pane || this.state.screenId !== id) return;
+            if (window.matchMedia("(max-width: 1250px)").matches) {
+                pane.focus({ preventScroll: true });
+                pane.scrollIntoView({ block: "start" });
+            } else if (pane.getBoundingClientRect().top < 0) {
+                pane.scrollIntoView({ block: "start" });
+            }
+        });
+    }
+
+    backToMenu() {
+        const list = this.screenList.el;
+        const row = list.querySelector(".pbva-scrrow.is-on") || list.querySelector(".pbva-scrrow");
+        row?.focus({ preventScroll: true });
+        row?.scrollIntoView({ block: "center" });
+    }
+
     async loadScreen(id) {
         const seq = ++this.screenSeq;
         this.state.screenId = id;
@@ -1574,37 +1597,11 @@ export class PbAccessBoard extends Component {
 
     /** "3 people", and never "3 person" or "1 people" (R46). */
     seenByLine(row) {
-        if (row.everyone) { return _t("Everybody with a login"); }
+        if (row.audience.off) { return _t("Switched off"); }
+        if (row.audience.everyone) { return _t("Everybody with a login"); }
         if (!row.seen_by) { return _t("Nobody can open it"); }
         if (row.seen_by === 1) { return _t("1 person can open it"); }
         return _t("%s people can open it", row.seen_by);
-    }
-
-    /**
-     * "…and the permission it has always asked for."
-     *
-     * NO PERMISSION-GROUP NAMES ON THIS SCREEN, EVER. A permission that is part
-     * of a role is reported as that ROLE, so the sentence stays in the
-     * vocabulary the rest of the home uses; one that belongs to no role at all
-     * is reported as a count, which is honest without being technical.
-     */
-    legacyLine(row) {
-        const lg = row.legacy || { n: 0, roles: [], loose: 0 };
-        if (!lg.n) { return ""; }
-        if (lg.roles.length === 1) {
-            return _t("Also opens for anybody who holds %s.", lg.roles[0]);
-        }
-        if (lg.roles.length > 1) {
-            return _t("Also opens for anybody who holds %s or %s.",
-                      lg.roles.slice(0, -1).join(", "),
-                      lg.roles[lg.roles.length - 1]);
-        }
-        if (lg.loose === 1) {
-            return _t("It also asks for one older permission, kept from before "
-                      + "roles were written down.");
-        }
-        return _t("It also asks for %s older permissions, kept from before "
-                  + "roles were written down.", lg.loose);
     }
 
     // ------------------------------------------------------------ editing gates
@@ -1796,7 +1793,7 @@ export class PbAccessBoard extends Component {
     onScreenKey(ev, section, row) {
         if (ev.key === "Enter" || ev.key === " ") {
             ev.preventDefault();
-            this.loadScreen(row.id);
+            this.selectScreen(row.id);
             return;
         }
         if (!ev.altKey) { return; }

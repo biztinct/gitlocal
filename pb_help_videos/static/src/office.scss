@@ -139,3 +139,15 @@
         }
     }
 }
+
+.lrn-cta:has([data-pbhv-lesson]) {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    .lrn-btn { white-space: normal; }
+}
+.lrn-lib-chip[data-pbhv-lesson] {
+    height: auto;
+    min-height: 26px;
+    white-space: normal;
+}

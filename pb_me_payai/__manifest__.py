@@ -33,7 +33,7 @@ PayAI on the employee's own pages, for company policies only.
 
 Built as WDGAP Step 6, phase S6-B.
 """,
-    'version': '19.0.1.2.0',
+    'version': '19.0.1.2.2',
     'category': 'Human Resources',
     'license': 'LGPL-3',
     'author': 'Payobook',

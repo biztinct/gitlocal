@@ -628,10 +628,16 @@ export class LearnJourney extends Component {
         });
     }
 
+    // Optional actions beside a lesson or in a Library row.
+    _stationActions(station, compact) {
+        return "";
+    }
+
     _mapBody() {
         const model = this.libraryModel;
         return libraryHTML(model, this.bundle.screens, {
             practice: this._practiceCardHTML(model),
+            stationActions: (station) => this._stationActions(station, true),
             query: this._q,
             rolesOpen: this.state.rolesOpen,
             openGroups: new Set(this.state.openGroups),
@@ -950,7 +956,7 @@ export class LearnJourney extends Component {
             <ul class="lrn-mistakes">${mistakes}</ul></div>` : ""}
         ${s.kind === "lesson"
             ? `<div class="lrn-cta"><button class="lrn-btn pri" data-act="start-lesson">
-                 ${ic("play")}${esc(T("fullLesson"))}${SP}· ${s.duration_min}${SP}${esc(T("min"))}</button></div>`
+                 ${ic("play")}${esc(T("fullLesson"))}${SP}· ${s.duration_min}${SP}${esc(T("min"))}</button>${this._stationActions(s, false)}</div>`
             : ""}`;
     }
 
@@ -1883,6 +1889,7 @@ export class LearnJourney extends Component {
     }
 
     _onKey(ev) {
+        if (document.querySelector(".o_dialog:not(.o_inactive_modal) .modal")) return;
         const typing = /^(INPUT|TEXTAREA)$/.test(ev.target.tagName);
         if (typing) {
             return;

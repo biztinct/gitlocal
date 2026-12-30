@@ -164,8 +164,18 @@ def _available_videos(env, path):
             continue
         screen = lang if (key, lang) in files else 'en'
         tracks = files[key, screen]
-        videos.append(_describe(row, lang, screen, tracks))
+        video = _describe(row, lang, screen, tracks)
+        video['duration'] = _duration(video['seconds'], lang)
+        videos.append(video)
     return videos
+
+
+def _duration(seconds, lang):
+    """Employee directory, page hint and Ask PayAI use the same length."""
+    minutes, remainder = divmod(seconds, 60)
+    minute, second = {'vi': ('phút', 'giây'), 'id': ('mnt', 'dtk')}.get(lang, ('min', 's'))
+    prefix = f'{minutes} {minute} ' if minutes else ''
+    return f'{prefix}{remainder} {second}'
 
 
 def _describe(row, lang, screen, tracks):
@@ -237,19 +247,24 @@ def _office_videos(env, screen=None):
     for key, row in catalogue().items():
         if row['role'] != 'office' or (screen is not None and row['screen'] != screen):
             continue
-        picture = 'vi' if lang == 'vi' else 'en'
-        tracks = _screen_files(root, key, picture)
-        if not tracks and picture == 'vi':
-            picture = 'en'
-            tracks = _screen_files(root, key, picture)
-        if not tracks:
+        recordings = {code: files for code in ('en', 'vi') if (files := _screen_files(root, key, code))}
+        if not recordings:
             continue
         if visibility is None:
             visibility = _office_visibility(env)
             if not visibility:
                 return []
         if office_allowed(env, row, visibility):
-            videos.append(dict(_describe(row, lang, picture, tracks), screen=row['screen']))
+            # Learn and the drawer can switch languages independently of the
+            # account. Only expose recordings that passed the same access gate.
+            pictures = {}
+            for code, files in recordings.items():
+                variant = _describe(row, code, code, files)
+                pictures[code] = {field: variant[field] for field in
+                                  ('lang', 'title', 'seconds', 'src', 'voices', 'captions')}
+            picture = lang if lang in recordings else next(iter(recordings))
+            videos.append(dict(_describe(row, lang, picture, recordings[picture]), screen=row['screen'],
+                               pictures=pictures, learn=row.get('learn', [])))
     return videos
 
 
@@ -267,6 +282,134 @@ def _matches_text(row, query):
     words = ' '.join(phrases)
     return bool(query) and (all(word in words for word in query.split()) or
                             any(f' {phrase} ' in f' {query} ' for phrase in phrases))
+
+
+# Match whole words after accent folding. Each rule names a task, not just
+# a subject: "approve leave" must never become "ask for leave" when the
+# viewer cannot see the approval queue.
+_LEAVE = r'leave|time off|days? off|holidays?|vacation|nghi phep|don nghi|cuti'
+_SLIP = r'payslips?|pay slips?|salary slips?|phieu luong|slip gaji'
+_CLOCK = r'clock(?: in| out| time)?|punch|timesheet|cham cong|absen|lembar waktu'
+_TASKS = {
+    'start.sign-in-and-home': (r'sign in|log in|login|home page|dang nhap|trang chu|masuk ke payobook|beranda',),
+    'start.put-on-your-phone': (r'install|add|put|cai|them|pasang|tambahkan', r'phone|dien thoai|ponsel|layar utama'),
+    'leave.ask-for-days-off': (_LEAVE, r'ask for|request (?:a |some |annual |sick )?(?:time off|leave|vacation|days? off|holiday)|apply for|take|book|need|xin|dang ky|ajukan|mengajukan|minta'),
+    'leave.see-days-left': (r'leave balance|days? left|leave left|remaining (?:days? of )?leave|days? remaining|'
+                            r'days? of leave i have left|con bao nhieu ngay|so du phep|sisa (?:hari )?cuti|saldo cuti',),
+    'leave.ask-for-half-a-day': (r'half (?:a )?day|morning off|afternoon off|nua ngay|nghi buoi|setengah hari',),
+    'leave.add-a-document': (r'sick note|medical certificate|giay nghi om|surat sakit|document|attachment|giay to|dokumen',
+                             r'leave|time off|sick|medical|nghi|cuti|sakit'),
+    'leave.see-where-your-request-is': (_LEAVE, r'status|been approved|still pending|track|tinh trang|duyet chua|da duyet|disetujui'),
+    'leave.withdraw-a-request': (r'cancel|withdraw|retract|rut|huy|tarik|batalkan|membatalkan', _LEAVE + r'|leave request|don|pengajuan cuti'),
+    'leave.holidays-and-who-is-away': (r'public holidays?|who is (?:away|off|on leave)|leave calendar|ngay le|lich nghi|ai dang nghi|hari libur|kalender cuti|siapa yang cuti',),
+    'pay.open-your-payslip': (_SLIP, r'see|view|open|download|get|find|print|where|xem|mo|tai|o dau|lihat|buka|unduh|melihat|cetak'),
+    'pay.understand-your-payslip': (_SLIP, r'understand|explain|read|mean|deductions?|taken out|what is on|hieu|khoan tru|giai thich|co gi|arti|pahami|memahami|potongan'),
+    'pay.see-your-tax': (r'tax|thue|pajak', r'see|view|check|find|paid|did i pay|xem|da dong|kiem tra|lihat|cek|bayar'),
+    'time.clock-in-and-out': (r'clock in|clock out|punch|cham cong|absen',),
+    'time.see-and-confirm-shifts': (r'shifts?|roster|work schedule|ca lam|lich lam viec|jadwal kerja|sif|shift saya',),
+    'time.read-your-timesheet': (r'timesheets?|my hours|bang cham cong|gio lam cua toi|lembar waktu|jam kerja saya',),
+    'time.fix-a-clock-time': (_CLOCK, r'fix|correct|forgot|missed|missing|wrong|sua|quen|thieu|dieu chinh|lupa|perbaiki|salah'),
+    'time.ask-for-overtime': (r'overtime|ot|extra hours|tang ca|lam them gio|lembur', r'ask|request|apply|submit|xin|dang ky|gui|ajukan|mengajukan|minta'),
+    'answers.see-your-requests': (r'my requests|my submissions|yeu cau cua toi|permintaan saya|pengajuan saya',),
+    'answers.ask-hr': (r'ask hr|message hr|contact hr|hr reply|hoi nhan su|gui cau hoi cho nhan su|tanya hr|hubungi hr|jawaban hr',),
+    'answers.read-policies': (r'policies|company rules|policy documents|chinh sach|noi quy|kebijakan|aturan perusahaan',
+                              r'read|find|see|open|where|doc|xem|tim|o dau|baca|cari|lihat'),
+    'office.run-a-pay-run': (r'run (?:a |the )?(?:payroll|pay)|process (?:the )?payroll|'
+                             r'(?:start|create|submit|check) (?:a |the |my )?(?:pay run|payroll)|'
+                             r'chay luong|tinh luong|kiem tra dot luong|proses gaji|proses penggajian|jalankan penggajian',),
+    'office.add-an-employee': (r'(?:add|create|hire|onboard) (?:(?:an?|the|new) ){0,2}(?:employee|staff member)|'
+                               r'(?:them|tao)(?: ho so)? nhan vien|(?:tambah|tambahkan|menambahkan|buat)(?: data)? (?:karyawan|pegawai)',),
+    'office.approve-leave': (_LEAVE + r'|ngay nghi|nghi (?:mot|vai) ngay|nghi le', r'approve|duyet|setujui|menyetujui|persetujuan'),
+    'office.close-the-time': (r'close|lock|chot|khoa|tutup|kunci|mengunci|menutup',
+                              r'week|weekly|time|timesheets?|tuan|cong|minggu|mingguan'),
+}
+_GENERIC = {'leave.ask-for-days-off', 'time.clock-in-and-out'}
+_EXCLUDE = {
+    'leave.ask-for-days-off': r'approve|approved|cancel|withdraw|status|duyet|huy|rut|setujui|batalkan|tarik|'
+                              r'half|nua ngay|setengah|balance|upload|attach|document|medical|sick note',
+    'time.clock-in-and-out': r'bang cham cong|fix|forgot|missed|missing|wrong|sua|quen|thieu|lupa|perbaiki|salah',
+    'time.ask-for-overtime': r'cancel|withdraw|reject|approve|huy|rut|batalkan|tarik|setujui',
+    'time.see-and-confirm-shifts': r'change|swap|edit|cancel|doi ca|tukar|ubah',
+    'time.read-your-timesheet': r'fix|correct|sua|perbaiki|lock|close|khoa|chot|kunci|tutup',
+    'pay.open-your-payslip': r'understand|explain|deductions?|taken out|hieu|giai thich|arti|potongan',
+    'office.add-an-employee': (
+        r'bank|account|address|salary|wage|contract|photo|picture|avatar|manager|supervisor|'
+        r'email|phone|department|job title|pay rate|tax number|dependants?|dependents?|'
+        r'tai khoan|ngan hang|dia chi|luong|hop dong|anh|quan ly|cap tren|dien thoai|phong ban|'
+        r'rekening|alamat|gaji|kontrak|foto|atasan|manajer|telepon|departemen'
+    ),
+    'office.approve-leave': r'duyet chua|da duyet|cho duyet cua toi|nghi viec',
+    'office.run-a-pay-run': r'send time|gui gio lam|kirim jam kerja',
+}
+
+
+def _has(query, pattern):
+    return re.search(r'\b(?:' + pattern + r')\b', query) is not None
+
+
+@lru_cache(maxsize=32)
+def _terms(key):
+    return {_normalize(phrase) for lang in catalogue()[key]['langs'].values()
+            for phrase in [lang['title'], *lang['phrases']]}
+
+
+def _score(key, query):
+    # A specific task outranks a topic embedded in it (fix a missed punch,
+    # withdraw a leave request, understand a payslip). Short catalogue tags
+    # like "holiday" or "cuti" alone are too broad for recommendations.
+    if key in _EXCLUDE and _has(query, _EXCLUDE[key]):
+        return 0
+    terms = _terms(key)
+    if query in terms and ' ' in query:
+        return 12
+    phrase = any(' ' in term and f' {term} ' in f' {query} ' for term in terms)
+    rules = _TASKS.get(key)
+    if phrase or (rules and all(_has(query, pattern) for pattern in rules)):
+        return (5 if key in _GENERIC else 9) + int(phrase)
+    return 0
+
+
+def _rank(rows, text, screen, limit):
+    query = _normalize(text[:1000]) if isinstance(text, str) else ''
+    if not query or limit < 1:
+        return []
+    # Apostrophes become spaces during normalisation, including curly ones.
+    if (_has(query, r'not|don t|dont|never|can t|cannot|won t|khong|jangan|tidak') or
+            _has(unicodedata.normalize('NFC', text[:1000].casefold()), 'đừng')):
+        return []
+    if _has(query, r'why|tai sao|vi sao|kenapa|mengapa|who approves|ai duyet|siapa yang menyetujui|'
+                   r'entitled|eligible|entitlement|pay rate|overtime rate|how many days do i get|'
+                   r'how much does|how much did payroll|who approved|how many people|'
+                   r'quyen loi|duoc huong|berhak|jatah cuti'):
+        return []
+    if _has(query, r'how many days of') and not _has(query, r'left|remaining'):
+        return []
+    if (_has(query, r'policy|policies|rules|chinh sach|noi quy|kebijakan|aturan') and
+            not _has(query, r'find|read|open|where|doc|tim|xem|o dau|baca|cari|lihat')):
+        return []
+    if _has(query, r'what is|what are|la gi|apa itu') and not _has(query, _SLIP + r'|home page|leave balance'):
+        return []
+    ranked = sorted(((_score(row['key'], query), row) for row in rows), key=lambda pair: -pair[0])
+    if not ranked or not ranked[0][0]:
+        # Only a request about the current screen can fall back to it. An
+        # unrelated or inaccessible task must not turn into the local video.
+        if screen and re.fullmatch(
+                r'how (?:do|can) i (?:do this|use this(?: screen| page)?)|show me how(?: to do this)?|'
+                r'explain this screen|how does this work|giai thich man hinh nay|jelaskan halaman ini|'
+                r'lam (?:the nao|sao)(?: de)? (?:dung man hinh nay|lam viec nay)|'
+                r'bagaimana cara (?:menggunakan halaman ini|melakukan ini)', query):
+            if isinstance(screen, dict):
+                local = [row for row in rows if row.get('screen') and
+                         all(screen.get(k) == value for k, value in row['screen'].items())]
+            else:
+                local = [row for row in rows if matches(catalogue()[row['key']], screen)]
+            return local[:limit] if len(local) == 1 else []
+        return []
+    best = ranked[0][0]
+    close = [row for score, row in ranked if best - score < 3]
+    if len({row['group'] for row in close}) > 1:
+        return []
+    return close[:limit]
 
 
 class HelpVideos(models.AbstractModel):
@@ -288,6 +431,24 @@ class HelpVideos(models.AbstractModel):
             query = _normalize(text)
             rows = [row for row in rows if _matches_text(row, query)]
         return rows
+
+    @api.model
+    def _offer(self, user, text, role=None, screen=None, limit=2):
+        rows = self._guides(user, role=role)
+        return _rank(rows, text, screen, limit)
+
+    @api.model
+    def offer(self, text, screen=None):
+        """The drawer's player supports office guides. Portal callers get only
+        their own employee directory, even with a forged office screen."""
+        user = self.env.user
+        office = user._is_internal() and not user._pb_portal_only()
+        role = 'office' if office else 'employee'
+        if not isinstance(screen, dict if office else str):
+            screen = None
+        rows = self._offer(user, text, role=role, screen=screen)
+        return [dict(row, titles={lang: catalogue()[row['key']]['langs'][lang]['title']
+                                  for lang in ('en', 'vi')}) for row in rows]
 
     @api.model
     def office_guides(self):

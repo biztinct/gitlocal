@@ -2,6 +2,341 @@
  "_doc": "ONECHAT OC1 routing corpus (handover §4.8, test 1.1). Every row asserts route AND why; the other keys are asserted when present. P = payobook (pb_payai_actions, PayAI can act, an assistant that is set up); B = pb_learn's base behaviour (no assistant, no command path). `state` rows need a conversation state: plan_amber / plan_amber_voice (company counts a spoken go-ahead and the person has a microphone) / plan_red / reason_open. Values were OBSERVED by the offline harness (pb_payai_actions/tests/offline) and reviewed against the handover; the server tests replay the same file on the clone.",
  "rows": [
   {
+   "text": "How do I approve leave for Lan?",
+   "screen": "payruns",
+   "P": {
+    "route": "guide",
+    "why": "howto",
+    "answer": "screen:wftimeoff"
+   },
+   "B": {
+    "route": "guide",
+    "why": "howto",
+    "answer": "screen:wftimeoff"
+   },
+   "state": null
+  },
+  {
+   "text": "Can I approve holiday for my team?",
+   "screen": "payruns",
+   "P": {
+    "route": "guide",
+    "why": "howto",
+    "answer": "screen:wftimeoff"
+   },
+   "B": {
+    "route": "guide",
+    "why": "howto",
+    "answer": "screen:wftimeoff"
+   },
+   "state": null
+  },
+  {
+   "text": "approve leave",
+   "screen": "payruns",
+   "P": {
+    "route": "guide",
+    "why": "howto",
+    "answer": "screen:wftimeoff"
+   },
+   "B": {
+    "route": "guide",
+    "why": "howto",
+    "answer": "screen:wftimeoff"
+   },
+   "state": null
+  },
+  {
+   "text": "Approve a request for time off",
+   "screen": "payruns",
+   "P": {
+    "route": "guide",
+    "why": "howto",
+    "answer": "screen:wftimeoff"
+   },
+   "B": {
+    "route": "guide",
+    "why": "howto",
+    "answer": "screen:wftimeoff"
+   },
+   "state": null
+  },
+  {
+   "text": "Can I approve a day off?",
+   "screen": "payruns",
+   "P": {
+    "route": "guide",
+    "why": "howto",
+    "answer": "screen:wftimeoff"
+   },
+   "B": {
+    "route": "guide",
+    "why": "howto",
+    "answer": "screen:wftimeoff"
+   },
+   "state": null
+  },
+  {
+   "text": "Approve days off for my team",
+   "screen": "payruns",
+   "P": {
+    "route": "guide",
+    "why": "howto",
+    "answer": "screen:wftimeoff"
+   },
+   "B": {
+    "route": "guide",
+    "why": "howto",
+    "answer": "screen:wftimeoff"
+   },
+   "state": null
+  },
+  {
+   "text": "How do I approve a vacation request?",
+   "screen": "payruns",
+   "P": {
+    "route": "guide",
+    "why": "howto",
+    "answer": "screen:wftimeoff"
+   },
+   "B": {
+    "route": "guide",
+    "why": "howto",
+    "answer": "screen:wftimeoff"
+   },
+   "state": null
+  },
+  {
+   "text": "Duyệt nghỉ phép",
+   "screen": "payruns",
+   "P": {
+    "route": "guide",
+    "why": "howto",
+    "answer": "screen:wftimeoff"
+   },
+   "B": {
+    "route": "guide",
+    "why": "howto",
+    "answer": "screen:wftimeoff"
+   },
+   "state": null
+  },
+  {
+   "text": "Phê duyệt đơn xin nghỉ phép cho Lan",
+   "screen": "payruns",
+   "P": {
+    "route": "guide",
+    "why": "howto",
+    "answer": "screen:wftimeoff"
+   },
+   "B": {
+    "route": "guide",
+    "why": "howto",
+    "answer": "screen:wftimeoff"
+   },
+   "state": null
+  },
+  {
+   "text": "Tôi có thể duyệt nghỉ phép cho nhóm của tôi không?",
+   "screen": "payruns",
+   "P": {
+    "route": "guide",
+    "why": "howto",
+    "answer": "screen:wftimeoff"
+   },
+   "B": {
+    "route": "guide",
+    "why": "howto",
+    "answer": "screen:wftimeoff"
+   },
+   "state": null
+  },
+  {
+   "text": "Duyệt đơn nghỉ phép như thế nào?",
+   "screen": "payruns",
+   "P": {
+    "route": "guide",
+    "why": "howto",
+    "answer": "screen:wftimeoff"
+   },
+   "B": {
+    "route": "guide",
+    "why": "howto",
+    "answer": "screen:wftimeoff"
+   },
+   "state": null
+  },
+  {
+   "text": "Approve a request for a day off",
+   "screen": "payruns",
+   "P": {
+    "route": "guide",
+    "why": "howto",
+    "answer": "screen:wftimeoff"
+   },
+   "B": {
+    "route": "guide",
+    "why": "howto",
+    "answer": "screen:wftimeoff"
+   },
+   "state": null
+  },
+  {
+   "text": "Tôi có thể duyệt nghỉ phép không?",
+   "screen": "payruns",
+   "P": {
+    "route": "guide",
+    "why": "howto",
+    "answer": "screen:wftimeoff"
+   },
+   "B": {
+    "route": "guide",
+    "why": "howto",
+    "answer": "screen:wftimeoff"
+   },
+   "state": null
+  },
+  {
+   "text": "Tôi duyệt ngày nghỉ như thế nào?",
+   "screen": "payruns",
+   "P": {
+    "route": "guide",
+    "why": "howto",
+    "answer": "screen:wftimeoff"
+   },
+   "B": {
+    "route": "guide",
+    "why": "howto",
+    "answer": "screen:wftimeoff"
+   },
+   "state": null
+  },
+  {
+   "text": "approve the run",
+   "screen": "payruns",
+   "P": {
+    "route": "payai",
+    "why": "command",
+    "extra_chips": [
+     "approve"
+    ]
+   },
+   "B": {
+    "route": "guide",
+    "why": "guide_imperative",
+    "answer": "approve"
+   },
+   "state": null
+  },
+  {
+   "text": "approve payroll",
+   "screen": "payruns",
+   "P": {
+    "route": "payai",
+    "why": "command",
+    "extra_chips": [
+     "approve"
+    ]
+   },
+   "B": {
+    "route": "guide",
+    "why": "guide_imperative",
+    "answer": "approve"
+   },
+   "state": null
+  },
+  {
+   "text": "approve overtime",
+   "screen": "payruns",
+   "P": {
+    "route": "payai",
+    "why": "command",
+    "extra_chips": [
+     "approveot"
+    ]
+   },
+   "B": {
+    "route": "guide",
+    "why": "guide_imperative",
+    "answer": "approveot"
+   },
+   "state": null
+  },
+  {
+   "text": "approve a trip",
+   "screen": "payruns",
+   "P": {
+    "route": "payai",
+    "why": "command",
+    "extra_chips": [
+     "approve"
+    ]
+   },
+   "B": {
+    "route": "guide",
+    "why": "guide_imperative",
+    "answer": "approve"
+   },
+   "state": null
+  },
+  {
+   "text": "duyệt tăng ca",
+   "screen": "payruns",
+   "P": {
+    "route": "payai",
+    "why": "command",
+    "extra_chips": [
+     "approveot"
+    ]
+   },
+   "B": {
+    "route": "guide",
+    "why": "guide_imperative",
+    "answer": "approveot"
+   },
+   "state": null
+  },
+  {
+   "text": "approve leave",
+   "screen": "payruns",
+   "P": {
+    "route": "payai",
+    "why": "open_question"
+   },
+   "B": null,
+   "state": "reason_open"
+  },
+  {
+   "text": "How do I approve leave?",
+   "screen": "payruns",
+   "P": {
+    "route": "guide",
+    "why": "howto",
+    "answer": "screen:wftimeoff"
+   },
+   "B": {
+    "route": "guide",
+    "why": "howto",
+    "answer": "screen:wftimeoff"
+   },
+   "state": null
+  },
+  {
+   "text": "Làm sao để duyệt đơn nghỉ phép?",
+   "screen": "wftimeoff",
+   "P": {
+    "route": "guide",
+    "why": "howto",
+    "answer": "screen:wftimeoff"
+   },
+   "B": {
+    "route": "guide",
+    "why": "howto",
+    "answer": "screen:wftimeoff"
+   },
+   "state": null
+  },
+  {
    "text": "how do I approve a request",
    "screen": "payruns",
    "P": {

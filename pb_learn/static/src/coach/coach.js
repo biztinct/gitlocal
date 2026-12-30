@@ -1278,11 +1278,11 @@ export class CoachHost extends Component {
     }
 
     /** "Explain how instead" / "Do it for me" under a turn. */
-    async _extraChip(id, index) {
+    async _extraChip(id, index, opener) {
         const turn = this._findTurn(id);
         const chip = turn && (turn.extra || [])[index];
         if (chip) {
-            await this._runChip(chip, turn);
+            await this._runChip(chip, turn, opener);
         }
     }
 
@@ -3267,15 +3267,15 @@ export class CoachHost extends Component {
             }
             case "note":
                 return `<div class="lrn-turn ai note" data-turn="${id}" role="status">
-                    <div class="lrn-tnote">${ic("info")}<span>${esc(tx(t.note))}</span></div>${this._suggestFrom(t.suggest || [])}</div>`;
+                    <div class="lrn-tnote">${ic("info")}<span>${esc(tx(t.note))}</span></div>${this._suggestFrom(t.suggest || [])}${this._chipsHTML(t.extra, "c-extra")}</div>`;
             case "practice":
-                return `<div class="lrn-turn ai practice" data-turn="${id}">${this._practiceTurnHTML(t)}</div>`;
+                return `<div class="lrn-turn ai practice" data-turn="${id}">${this._practiceTurnHTML(t)}${this._chipsHTML(t.extra, "c-extra")}</div>`;
             case "choose": {
                 const picked = t.picked !== undefined && t.picked !== null;
                 const chips = (t.choices || []).map((c, i) => `<button type="button" class="lrn-tchip${picked && t.picked === i ? " on" : ""}"
                         data-act="c-choice" data-i="${i}"${picked ? " disabled" : ""}>${ic(c.route === "payai" ? "sparkles" : (c.route === "practice" ? "flask" : "compass"))}<span>${esc(tx(c.label))}</span></button>`).join("");
                 return `<div class="lrn-turn ai choose" data-turn="${id}">
-                    <p class="lrn-tlead">${esc(tx(t.note || this._pair("whichMeant")))}</p><div class="lrn-tchips">${chips}</div></div>`;
+                    <p class="lrn-tlead">${esc(tx(t.note || this._pair("whichMeant")))}</p><div class="lrn-tchips">${chips}</div>${this._chipsHTML(t.extra, "c-extra")}</div>`;
             }
             case "consent":
                 return `<div class="lrn-turn ai consent" data-turn="${id}">${this._consentHTML()}</div>`;
@@ -3368,7 +3368,7 @@ export class CoachHost extends Component {
             return "";
         }
         return `<div class="lrn-tchips">${chips.map((c, i) => `<button type="button"
-            class="lrn-tchip${c.primary ? " pri" : ""}" data-act="${act}" data-i="${i}">${ic(c.route === "guide" ? "compass" : "sparkles")}<span>${esc(tx(c.label))}</span></button>`).join("")}</div>`;
+            class="lrn-tchip${c.primary ? " pri" : ""}" data-act="${act}" data-i="${i}">${ic(c.icon === "play" ? "play" : c.route === "guide" ? "compass" : "sparkles")}<span>${esc(tx(c.label))}</span></button>`).join("")}</div>`;
     }
 
     /** THE CONTEXT CARD — not stored. Shown when the stream is empty, and as
@@ -3707,8 +3707,12 @@ export class CoachHost extends Component {
             tools.push(`<button class="lrn-btn sm pri" data-act="c-guide"
                 >${ic("book-open")}${esc(T("gOpenGuide"))}</button>`);
         }
-        if (a.source_kind !== "capability") {
-            tools.push(`<button class="lrn-btn sm ghost" data-act="c-lesson"
+        // An answer about another task can name its own lesson. Never
+        // substitute the current screen's lesson if that station is absent.
+        const station = a.lesson_station;
+        if (a.source_kind !== "capability" && (!station || this.bundle?.stations?.some((s) => s.key === station))) {
+            const target = station ? ' data-station="' + esc(station) + '"' : "";
+            tools.push(`<button class="lrn-btn sm ghost" data-act="c-lesson"${target}
                 >${ic("book-open")}${esc(T("openLesson"))}</button>`);
         }
 
@@ -3726,7 +3730,8 @@ export class CoachHost extends Component {
         const SOURCES = {
             column: ["book-open", "aboutColumn"],
             composed: ["sparkles", "composedAnswer"],
-            screen: ["scan-text", "aboutScreen"],
+            screen: a.key === "screen:" + this.state.screen
+                ? ["scan-text", "aboutScreen"] : ["compass", "fromGuide"],
             capability: null,
         };
         const src = Object.prototype.hasOwnProperty.call(SOURCES, a.source_kind || "")
@@ -3914,7 +3919,7 @@ export class CoachHost extends Component {
         } else if (act === "c-choice") {
             this._pickChoice(turnId, Number(el.dataset.i));
         } else if (act === "c-extra") {
-            this._extraChip(turnId, Number(el.dataset.i));
+            this._extraChip(turnId, Number(el.dataset.i), el);
         } else if (act === "c-again") {
             this._expandMarker(turnId);
         } else if (act === "c-earlier") {

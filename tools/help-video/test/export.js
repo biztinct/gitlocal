@@ -72,7 +72,11 @@ test('both exports validate the same recordings before writing any files', (t) =
   assert.equal(published[0].order, 1);
   assert.deepEqual(published[0].pages, first.pages);
   assert.ok(['/my', '/my/home', '/my/wall', '/my/more'].every(page => first.pages.includes(page)));
+  assert.deepEqual(published[2].learn, ['wftime']);
   assert.deepEqual(published[2].langs.id.voices, []);
+  const update = spawnSync(process.execPath, ['export-catalog.js', '--lessons-only'], { cwd: tools });
+  assert.equal(update.status, 0);
+  assert.deepEqual(JSON.parse(fs.readFileSync(catalog)), published);
   assert.doesNotMatch(JSON.stringify(published), /private|login|recordedAt/);
   const exported = media(target);
   assert.equal(exported.status, 0, exported.stderr);

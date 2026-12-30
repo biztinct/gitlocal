@@ -14,19 +14,23 @@ const destination = path.resolve(__dirname, '../../pb_help_videos/data/catalog.j
 // these with the actual tab definitions, including any additions or removals.
 const office = {
   'office.run-a-pay-run': {
+    learn: ['runpayroll', 'payruns'],
     group: 'Payroll', screen: { tag: 'pb_pay_hub', lens: 'runs' },
     access: { menu: 'pb_payhub.item_pay_run', rule: 'runs' },
   },
   'office.add-an-employee': {
+    learn: ['employees'],
     group: 'People', screen: { tag: 'pb_new_hire_studio' },
     access: { menu: 'pb_people_hub.item_people', rule: 'hire' },
   },
   'office.approve-leave': {
+    learn: ['wftime'],
     group: 'Workforce', screen: { tag: 'pb_workforce', lens: 'timeoff', tab: 'overview' },
     access: { menu: 'pb_mission.item_workforce', rule: 'leave',
       groups: ['hr_holidays.group_hr_holidays_user', 'hr.group_hr_manager', 'om_hr_payroll.group_hr_payroll_manager'] },
   },
   'office.close-the-time': {
+    learn: ['wfclose'],
     group: 'Workforce', screen: { tag: 'pb_workforce', lens: 'close' },
     access: { menu: 'pb_mission.item_workforce', rule: 'close',
       groups: ['hr_attendance.group_hr_attendance_manager', 'om_hr_payroll.group_hr_payroll_manager'] },
@@ -164,8 +168,22 @@ function buildCatalog(files = []) {
   }).sort((a, b) => a.order - b.order);
 }
 
+// A lesson-only update needs no private recording directory. Preserve published
+// media details verbatim and refuse to change screens or access in this mode.
+function refreshLessons(rows) {
+  const assert = require('node:assert/strict');
+  return rows.map(row => {
+    if (row.role !== 'office') return row;
+    const { learn, ...screen } = office[row.key];
+    const { key, order, role, shape, langs, learn: previous, ...published } = row;
+    assert.deepEqual(screen, published);
+    return { key, order, role, shape, ...office[key], langs };
+  });
+}
+
 if (require.main === module) {
-  const catalog = buildCatalog();
+  const catalog = process.argv[2] === '--lessons-only'
+    ? refreshLessons(JSON.parse(fs.readFileSync(destination, 'utf8'))) : buildCatalog();
   if (!catalog.length) throw new Error('No videos found. Check out/catalog.json first.');
   fs.mkdirSync(path.dirname(destination), { recursive: true });
   fs.writeFileSync(destination, JSON.stringify(catalog, null, 2) + '\n');

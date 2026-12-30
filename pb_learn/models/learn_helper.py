@@ -239,6 +239,27 @@ def howto_kind(text):
     return None
 
 
+# Match the whole task. A person's name can follow "for" or "cho",
+# but a second instruction must not be swallowed as part of that name.
+_LEAVE_APPROVAL = re.compile(
+    r'(?:(?:how do i|(?:can|could|may) (?:i|we)) )?approve '
+    r'(?:(?:a|an|the) )?(?:request for (?:a |the )?)?(?:annual |sick )?'
+    r'(?:leave|time off|holidays?|days? off|vacation)(?: requests?)?'
+    r'(?: for [a-z]+(?: [a-z]+){0,5})?|'
+    r'(?:(?:lam sao|lam the nao|cach)(?: de)? |(?:toi|minh|em) (?:co the |muon )?)?'
+    r'(?:phe )?duyet (?:(?:don|yeu cau) )?(?:xin )?(?:ngay )?nghi(?: phep| le| mot ngay| vai ngay)?'
+    r'(?: (?:cho|cua) [a-z]+(?: [a-z]+){0,5})?(?: (?:duoc )?khong| nhu the nao| the nao)?'
+)
+
+
+def _leave_approval(text):
+    query = _trim(text)
+    if re.search(r'\b(?:and|then|or|payroll|overtime|trip|va|roi|hoac|luong|tang ca|cong tac|nghi viec)\b', query):
+        return False
+    return bool(_LEAVE_APPROVAL.fullmatch(query) or
+                _LEAVE_APPROVAL.fullmatch(_trim(howto_canonical(text))))
+
+
 def howto_canonical(text):
     """The how-to request rewritten in the guide's own phrase shape ("how do
     i <topic>" / "lam sao <topic>"), or '' when it has no lead to take off."""
@@ -1090,6 +1111,21 @@ class LearnHelper(models.AbstractModel):
         # 8 — what can you do (whole sentence).
         if is_capability(t):
             return self._capability_route(t, screen_key)
+
+        # Leave approval is guidance, even when phrased as a short order.
+        # Pending decisions and capability questions have already taken priority.
+        if _leave_approval(t):
+            return self._out('guide', 'howto', answer={
+                'matched': True, 'source_kind': 'screen', 'key': 'screen:wftimeoff',
+                'lesson_station': 'wftime',
+                'label': {'en': 'Approve a leave request', 'vi': 'Duyệt đơn nghỉ phép'},
+                'blocks': [{'kind': 'p', 'body': {
+                    'en': 'Open Workforce, then Time Off. In the Approval queue, check the name, '
+                          'dates and leave balance. If everything is right, select Approve on that request.',
+                    'vi': 'Mở Nhân sự, rồi chọn Nghỉ phép. Trong Hàng chờ phê duyệt, '
+                          'kiểm tra tên, ngày nghỉ và số ngày phép còn lại. Nếu đúng, chọn Phê duyệt trên đơn đó.',
+                }}],
+            })
 
         probe = self._probe(t, screen_key, h)
         # The advice guard is a refusal the guide owns; it never becomes a
