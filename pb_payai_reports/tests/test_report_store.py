@@ -394,6 +394,26 @@ class TestReportStore(TestReportEngine):
         self.assertFalse(page['ok'])
         self.assertEqual(len(chat.message_ids), before)
 
+    def test_s25_a_chat_cleared_while_the_report_was_made_stays_empty(self):
+        """The call saw messages when it started; a fresh look at the database
+        finds none (here: because the test's own rows are not committed, which
+        is exactly what a "New chat" pressed meanwhile looks like)."""
+        Conv = self.env['payroll.ai.conversation']
+        chat = Conv.with_user(self.manager).get_or_create_session()
+        chat.add_message('user', 'An earlier question')
+        before = len(chat.message_ids)
+        page = self.Report.with_user(self.manager).rpc_ask(ASK, None, chat.id)
+        self.assertTrue(page['ok'], page)
+        self.assertEqual(len(chat.message_ids), before)
+
+    def test_s26_the_kept_line_is_in_the_readers_language(self):
+        if not self.env['res.lang']._lang_get('vi_VN'):
+            self.skipTest('Vietnamese is not switched on here.')
+        self.manager.lang = 'vi_VN'
+        page = self.Report.with_user(self.manager).with_context(lang='vi_VN').rpc_ask(ASK)
+        chat = self.env['payroll.ai.conversation'].with_user(self.manager).browse(page['session_id'])
+        self.assertIn('Báo cáo của bạn đã sẵn sàng', chat.get_history(limit=2)[-1]['content'])
+
 for _name in dir(TestReportEngine):
     if _name.startswith('test_') and callable(getattr(TestReportEngine, _name)):
         setattr(TestReportStore, _name, None)       # the engine's own tests run in their own class

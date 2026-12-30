@@ -293,6 +293,8 @@ class PayaiReport(models.Model):
         try:
             with self.env.cr.savepoint():
                 session = self.env['payroll.ai.conversation']._session_or_own(session_id)
+                if self._cleared_meanwhile(session):
+                    return session.id
                 if payload.get('hidden'):
                     text = "\n".join(payload.get('notes') or [])
                 else:
@@ -307,6 +309,20 @@ class PayaiReport(models.Model):
             # kept on the second try.
             _logger.warning("PayAI reports: the chat turn was not kept.", exc_info=True)
             return False
+
+    def _cleared_meanwhile(self, session):
+        """Did the person press "New chat" while this report was being made?
+
+        This call still sees the chat as it was when it started. A second,
+        fresh look at the database sees it as it is now: messages then and
+        none now means it was cleared, and the turn is not written back into
+        a chat the person has just emptied."""
+        if not session.message_ids:
+            return False
+        with self.env.registry.cursor() as fresh:
+            fresh.execute("SELECT 1 FROM payroll_ai_message WHERE conversation_id = %s LIMIT 1",
+                          (session.id,))
+            return not fresh.fetchone()
 
     @api.model
     def rpc_is_report(self, message):

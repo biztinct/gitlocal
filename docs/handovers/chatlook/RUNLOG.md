@@ -13,3 +13,14 @@
 
 Tests at the end: 14 chatlook + 42 report Odoo tests pass on local rk_t1; node 33 + 9 pass. pb_learn TestAssets.test_01 fails on screens.js, a file this work does not touch.
 Open: phone-width walk; people link walked only by tests (no AI key locally, so no department chart in the browser); link absent on charts restored from history.
+
+## CHATFOLLOW — four older chat faults (owner 30 Dec: "Fix them next")
+
+| # | Task | Who | Model, effort | Start (Sydney) | Finish | Checked | Sent back |
+|---|---|---|---|---|---|---|---|
+| 9 | Locate the four faults | Finder | Haiku 5.5, low | 30 Dec 11:44 | 11:45 | read by orchestrator | - |
+| 10 | Keep the report turn after reload; 'Z' on saved times; full-page height; no provider name | Orchestrator (brief would have been longer than the change) | Fable 5.2 | 30 Dec 11:52 | 12:04 | gpt-6.3-astra high read-only: SEND BACK (late answer could re-adopt a cleared chat; ConcurrencyError swallowed; node test expectations) | fixed |
+| 11 | Confirm check | - | gpt-6.3-astra high read-only | 30 Dec 12:05 | 12:10 | three fixes confirmed; two more: a chat cleared while the report is made got its turn back; saved line not translated | fixed (fresh-cursor look before saving; python PO markers), tests s25, s26 |
+
+Checks: Odoo tests on local rk_t1 — 14 chatlook + 20 engine + 27 store pass; node 33 + 9 pass. Chrome on the local copy at 1920 px: turn and Open button survive a reload on the full page and show in the drawer, Open reopens the report, times show the local hour, the page ends inside the window (948 of 968 px), sidebar reads "Assistant / PayAI", no console errors. Server test copy 30 Dec 12:09: upgrade 0 errors, styles build with the new height rule, a report made as a test user left its two chat rows; copy removed.
+Open: phone width not walked; a retry after a lost answer can leave the same pair twice.
