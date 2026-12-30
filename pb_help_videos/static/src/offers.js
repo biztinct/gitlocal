@@ -60,6 +60,11 @@ async function withOffers(env, turns, text, dispatch, scroll) {
 // reports, direct replies to cards and full-page chat bypass this method.
 const installed = new WeakSet();
 patch(CoachHost.prototype, {
+    toggleLang() {
+        super.toggleLang(...arguments);
+        this.env.bus.trigger("PB-VIDEO-LANGUAGE", this.state.lang);
+    },
+
     _chatEntry() {
         const entry = super._chatEntry(...arguments);
         const proto = entry?.Component?.prototype;
@@ -89,6 +94,11 @@ patch(CoachHost.prototype, {
 });
 
 patch(LearnJourney.prototype, {
+    toggleLang() {
+        super.toggleLang(...arguments);
+        this.env.bus.trigger("PB-VIDEO-LANGUAGE", this.state.lang);
+    },
+
     setup() {
         super.setup(...arguments);
         this.lessonVideos = useState({ guides: [] });
@@ -102,15 +112,19 @@ patch(LearnJourney.prototype, {
 
     _stationActions(station, compact) {
         const actions = super._stationActions(...arguments);
-        const guide = this.lessonVideos.guides.find((row) => row.learn?.includes(station.key));
-        if (!guide) return actions;
-        const label = tx({
+        const matches = this.lessonVideos.guides.filter((row) => row.learn?.includes(station.key));
+        if (!matches.length) return actions;
+        const [guide] = matches;
+        const keys = matches.map(row => row.key).join(",");
+        const label = matches.length > 1 ? tx({
+            en: "Videos · " + matches.length, vi: "Video · " + matches.length,
+        }) : tx({
             en: (compact ? "Video · " : "Watch the video · ") + duration(guide, "en"),
             vi: (compact ? "Video · " : "Xem video · ") + duration(guide, "vi"),
         });
         const style = compact ? "lrn-lib-chip" : "lrn-btn";
         return actions + `<button type="button" class="${style}" aria-haspopup="dialog"
-            data-pbhv-lesson="${esc(guide.key)}">${ic("play")}${esc(label)}</button>`;
+            data-pbhv-lesson="${esc(keys)}">${ic("play")}${esc(label)}</button>`;
     },
 
     onClick(event) {

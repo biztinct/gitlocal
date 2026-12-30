@@ -167,6 +167,15 @@ export class PbPayDelivery extends Component {
     get release() { return (this.state.data && this.state.data.release) || {}; }
     get delivery() { return (this.state.data && this.state.data.delivery) || {}; }
 
+    // A failed send rolls back to pending even after approval. Keep the
+    // original state for the button guards and show the reason on the lane.
+    get deliveryRoute() {
+        const d = this.delivery;
+        return d.state === "pending" && d.block_reason
+            ? { ...d, state: "blocked", state_label: _t("Payslip sending stopped") }
+            : d;
+    }
+
     // --------------------------------------------------- WDGAP PR-C: holds
     get holds() { return (this.state.data && this.state.data.holds) || { count: 0, people: [] }; }
     get followUp() { return (this.state.data && this.state.data.follow_up) || {}; }
@@ -616,10 +625,11 @@ export class PbPayDelivery extends Component {
         if (this.state.busy) { return; }
         this.state.busy = true;
         try {
-            await this.orm.call(MODEL, "send_payslips", [this.state.runId, !!forceAll]);
+            const d = await this.orm.call(MODEL, "send_payslips", [this.state.runId, !!forceAll]);
             await this.load();
-            const d = this.delivery;
-            if (d.state === "pending") {
+            if (d.state === "pending" && d.block_reason) {
+                this.notif.add(_t("Payslip sending stopped"), { type: "danger" });
+            } else if (d.state === "pending") {
                 this.notif.add(
                     _t("The payslips are with %s for approval.",
                        d.with_whom || _t("their approver")), { type: "success" });
@@ -627,7 +637,7 @@ export class PbPayDelivery extends Component {
                 const held = d.held
                     ? " " + _t("%s not sent: pay on hold.", d.held) : "";
                 this.notif.add(
-                    _t("Delivery complete — %s sent, %s failed, %s skipped.",
+                    _t("%s queued for email, %s failed, %s skipped.",
                        d.sent, d.failed, d.skipped) + held,
                     { type: d.failed ? "warning" : "success" });
             }
@@ -674,7 +684,7 @@ export class PbPayDelivery extends Component {
         return {
             approved: "ok", released: "ok", done: "ok", posted: "ok",
             pending: "wait", draft: "", returned: "warn", sending: "wait",
-            rejected: "bad", superseded: "muted",
+            rejected: "bad", blocked: "bad", superseded: "muted",
         }[state] || "";
     }
     stepTone(status) {
@@ -686,7 +696,7 @@ export class PbPayDelivery extends Component {
                  held: "hold" }[state] || "";
     }
     pillLabel(state) {
-        return { sent: _t("Sent"), failed: _t("Failed"),
+        return { sent: _t("Queued for email"), failed: _t("Failed"),
                  skipped_no_email: _t("No email"), held: _t("On hold") }[state] || state;
     }
     /** A date-time from the server ("2026-11-14 05:01:02") as a short date. */

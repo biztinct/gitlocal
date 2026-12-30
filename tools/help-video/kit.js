@@ -81,7 +81,7 @@ class Kit {
   contextOptions(base) {
     return {
       ...this.profile, locale: this.language.locale, timezoneId: cfg.timezone,
-      ...(this.wide ? { storageState: officeStorage(base.origin, this.meta.workforceLens) } : {}),
+      ...(this.wide ? { storageState: officeStorage(base.origin, this.meta.workforceLens, this.meta) } : {}),
       ...(this.meta.browser?.userAgent ? { userAgent: this.meta.browser.userAgent } : {}),
       permissions: this.meta.browser?.permissions || [],
       serviceWorkers: this.meta.browser?.serviceWorkers || 'allow',
@@ -102,7 +102,7 @@ class Kit {
     this.browser = await chromium.launch(this.meta.browser?.channel ? { channel: this.meta.browser.channel } : {});
     const context = await this.browser.newContext(this.contextOptions(base));
     this._watchErrors(context);
-    if (this.wide) await installOfficeHelpers(context, base.origin);
+    if (this.wide) await installOfficeHelpers(context, base.origin, this.meta.key);
     else if (!this.profile.isMobile) await context.addInitScript(desktopPointer);
     const page = this.page = await context.newPage();
     page.setDefaultTimeout(20000); // a busy machine needs it; real faults still fail
@@ -169,7 +169,7 @@ class Kit {
   }
 
   async _screenLanguage() {
-    if (this.wide) {
+    if (this.wide && !this.employeePage) {
       const code = (await this.office.session()).user_context.lang;
       if (code !== this.language.code) throw new Error(`Unexpected office language: ${code}`);
       return;

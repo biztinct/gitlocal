@@ -20,7 +20,7 @@ test('both exports validate the same recordings before writing any files', (t) =
   }
 
   const codes = ['en', 'vi', 'id'];
-  const rows = ['leave.ask-for-days-off', 'office.approve-leave', 'start.sign-in-and-home'].map((key) => {
+  const fixture = (key, n4 = false) => {
     const role = key.startsWith('office.') ? 'office' : 'employee';
     const langs = {};
     for (const lang of codes) {
@@ -30,6 +30,10 @@ test('both exports validate the same recordings before writing any files', (t) =
       const voices = Object.fromEntries(codes.map(code => [code, { name: code }]));
       const run = { key, role, lang, recordedAt: 'sample', seconds: 22, passed: true,
         voices, captions: codes, brandHits: [], login: 'private' };
+      if (n4) {
+        run.seconds = 85;
+        run.chapters = [0, 25, 60].map(start => ({ start, title: { en: 'Check', vi: 'Xem', id: 'Lihat' } }));
+      }
       fs.writeFileSync(path.join(dir, 'run.json'), JSON.stringify(run));
       for (const code of codes) {
         const stem = path.join(dir, [key, lang, code].join('.'));
@@ -40,7 +44,8 @@ test('both exports validate the same recordings before writing any files', (t) =
       langs[lang] = { ...run, voices: codes };
     }
     return { key, role, langs };
-  });
+  };
+  const rows = ['leave.ask-for-days-off', 'office.approve-leave', 'start.sign-in-and-home'].map(key => fixture(key));
   fs.writeFileSync(path.join(out, 'catalog.json'), JSON.stringify(rows));
   const target = path.join(tmp, 'media');
   const catalog = path.join(repo, 'pb_help_videos/data/catalog.json');
@@ -89,4 +94,39 @@ test('both exports validate the same recordings before writing any files', (t) =
       if (row.role === 'office') assert.ok(!name.startsWith('id.'));
     }
   }
+
+  const run = (...args) => spawnSync(process.execPath, ['export-catalog.js', ...args], { cwd: tools, encoding: 'utf8' });
+  const read = () => JSON.parse(fs.readFileSync(catalog));
+  assert.equal(run('--prepare-n4').status, 0);
+  const prepared = read();
+  assert.deepEqual(prepared.slice(0, 3), published);
+  const extra = prepared.slice(3);
+  assert.equal(extra.length, 6);
+  assert.ok(extra.every(item => item.langs.en.seconds === null && !item.langs.vi.voices.length));
+  const attempts = extra.map(row => fixture(row.key, true));
+  fs.writeFileSync(path.join(out, 'catalog.json'), JSON.stringify(attempts));
+  const file = path.join(out, extra[0].key, 'vi', 'run.json');
+  const good = JSON.parse(fs.readFileSync(file));
+  for (const change of [{ passed: false }, { unchecked: ['result'] }, { chapters: [] }, { seconds: 59 }]) {
+    fs.writeFileSync(file, JSON.stringify({ ...good, ...change }));
+    assert.notEqual(run('--n4-only').status, 0);
+    assert.deepEqual(read(), prepared);
+  }
+  fs.writeFileSync(file, JSON.stringify(good));
+  const subtitle = path.join(path.dirname(file), extra[0].key + '.vi.id.vtt');
+  fs.unlinkSync(subtitle);
+  const fresh = path.join(tmp, 'six');
+  const copy = () => spawnSync('sh', ['export-media.sh', '--n4-only', fresh], { cwd: tools, encoding: 'utf8' });
+  assert.notEqual(copy().status, 0);
+  assert.ok(!fs.existsSync(fresh));
+  assert.notEqual(run('--n4-only').status, 0);
+  fs.writeFileSync(subtitle, 'WEBVTT\n\n');
+  const result6 = run('--n4-only');
+  assert.equal(result6.status, 0, result6.stderr);
+  const complete = read();
+  assert.deepEqual(complete.slice(0, 3), published);
+  assert.ok(complete.slice(3).every(row => row.langs.vi.seconds === 85 && row.langs.en.voices.length === 3));
+  assert.equal(run('--prepare-n4').status, 0);
+  assert.deepEqual(read(), complete);
+  assert.match(copy().stdout, /72 voice and caption files for 6 guides/);
 });

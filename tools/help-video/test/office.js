@@ -15,7 +15,7 @@ const { writeCatalog } = require('../catalog');
 const { minimumMs, screenWords, vtt } = require('../captions');
 
 const keys = caseKeys().filter(key => key.startsWith('office.'));
-assert.equal(keys.length, 4);
+assert.equal(keys.length, 10);
 const { meta } = loadCase(keys[0]);
 const kit = new Kit(meta);
 assert.deepEqual(kit.profile.viewport, { width: 1280, height: 720 });
@@ -253,6 +253,14 @@ async function timing() {
       assert.deepEqual(log.filter(([event]) => event === 'inspect').slice(0, 4).map(([, time]) => time - slowStart),
         [3500, 3500, 8500, 8500]);
       assert.deepEqual(log.slice(-2), [['press', slowStart + 9520], ['release', slowStart + 10000]]);
+
+      // The overtime drawer closes inside the reserved notification area.
+      log.length = 0;
+      target.focus = async () => log.push(['focus', ms]);
+      target.press = async key => log.push([key, ms]);
+      await desktop.step(title);
+      await desktop.tap(target, { keyboard: true });
+      assert.deepEqual(log.map(([event]) => event), ['focus', 'outline', 'inspect', 'inspect', 'inspect', 'Enter']);
     };
     await exercise();
     for (const fault of ['cover', 'bar', 'outline', 'late']) {
@@ -332,21 +340,27 @@ async function preferences() {
   assert.deepEqual(writes, ['vi_VN', 'en_US']);
 }
 
-async function overlays() {
+async function overlays(key) {
   const origin = new URL(cfg.base).origin;
   const scripts = [];
-  await installOfficeHelpers({ addInitScript: async (script, args) => scripts.push({ script, args }) }, origin);
+  await installOfficeHelpers({ addInitScript: async (script, args) => scripts.push({ script, args }) }, origin, key);
+  const clock = key === 'office.fix-a-clock-time';
+  const undo = 'o_notification pbaf-undo-toast-12 o_notification_fade-enter-active';
   for (const className of ['lrn-welcome', 'lrn-fh-hint', 'lrn-hmoment first', 'lrn-fieldcard in',
-    'lrn-hmoment milestone', 'lrn-coach', 'lrn-scoverlay', 'o_tour_pointer', 'o_notification d-flex']) {
+    'lrn-hmoment milestone', 'lrn-coach', 'lrn-scoverlay', 'o_tour_pointer', 'o_notification d-flex',
+    'o_notification pbaf-undo-toast-12-other', ...(clock ? [] : [undo])]) {
     const page = new EventEmitter();
     const office = new Office(page, meta, cfg.langs.en);
     let inspect, visible = false;
     const element = name => ({
-      className: name, checkVisibility: () => name !== className || visible,
+      className: name, classList: { contains: token => name.split(' ').includes(token) },
+      checkVisibility: () => name !== className || visible,
       getBoundingClientRect: () => ({ width: 80, height: 40, left: 10, top: 10, right: 90, bottom: 50 }),
     });
     // The plain success notification has no action button and stays allowed.
     let elements = ['lrn-fab', 'lrn-i', 'o_notification', className].map(element);
+    // Undo may coexist with a real release or tour. It must never mask one.
+    if (clock) elements.unshift(element(undo));
     // Simulate a fresh window and document on every navigation. Only this
     // tab's session storage and the registered context scripts survive.
     const storage = new Map();
@@ -357,7 +371,7 @@ async function overlays() {
       const document = { body: null, createElement: () => ({ style: {} }), addEventListener() {},
         querySelectorAll: selectors => elements.filter(el => selectors.split(',').some(sel =>
           sel === '.' + el.className.split(' ')[0] ||
-          (sel === '.o_notification:has(.o_notification_buttons)' && el.className === 'o_notification d-flex'))) };
+          (sel === '.o_notification:has(.o_notification_buttons)' && el.className.startsWith('o_notification ')))) };
       const context = vm.createContext({
         window, document, location: { origin: url }, innerWidth: 1280, innerHeight: 720,
         sessionStorage: { getItem: key => storage.get(key) ?? null, setItem: (key, value) => storage.set(key, value) },
@@ -727,7 +741,7 @@ async function payrollLanguages() {
       }, check: async (_, check) => assert.equal(await check(), true),
       text: async ({ selector }) => {
         if (selector.endsWith('.v')) return amounts.shift();
-        if (selector.endsWith('.full')) return '₫50.155.500 VND';
+        if (selector.endsWith('.full')) return t('₫50,155,500 VND', '₫50.155.500 VND', '₫50.155.500 VND');
         if (selector.endsWith('.who')) return 'Bao Do';
         return '3';
       },
@@ -921,8 +935,8 @@ async function settling() {
 
 function catalog() {
   const active = caseKeys().map(key => loadCase(key).meta).filter(item => !item.parked);
-  assert.equal(active.length, 24);
-  assert.equal(active.flatMap(item => screenLanguages(item)).length, 68);
+  assert.equal(active.length, 30);
+  assert.equal(active.flatMap(item => screenLanguages(item)).length, 80);
   for (const item of active) {
     const wide = item.shape === 'wide';
     assert.deepEqual(screenLanguages(item), wide ? ['en', 'vi'] : cfg.languages);
@@ -974,11 +988,139 @@ function catalog() {
   }
 }
 
+async function runOneRegressions() {
+  // The initial exception list can finish during the previous-week caption.
+  const page = new EventEmitter();
+  const office = new Office(page, meta, cfg.langs.vi);
+  const old = nextWeekday(1, 0), start = nextWeekday(1, -1), end = nextWeekday(7, -1);
+  const reply = args => ({
+    url: () => cfg.base + '/web/dataset/call_kw/pb.attendance.flow/get_control_data',
+    request: () => ({ postDataJSON: () => ({ params: { args } }) }),
+    ok: () => true, json: async () => ({ result: { window: { from: args[0], to: args[1] } } }),
+  });
+  page.waitForResponse = async matches => [reply([old, nextWeekday(7, 0)]), reply([start, end, false, false])].find(matches);
+  const week = await office.action('pb.attendance.flow', 'get_control_data', async () => {},
+    ([from, to]) => from === start && to === end);
+  assert.deepEqual(week.window, { from: start, to: end });
+
+  // Replay the real roster captions with an empty week and three drafts.
+  // Allow eight seconds of loading per cue, more than the run-one average.
+  const plan = loadCase('office.plan-shifts');
+  for (const lang of ['en', 'vi']) {
+    const monday = nextWeekday(1);
+    const titles = [], chapters = [], actions = [];
+    const locator = selector => ({
+      selector, locator, first() { return this; }, filter() { return this; },
+      waitFor: async () => {}, count: async () => 0,
+    });
+    const t = (en, vi) => lang === 'vi' ? vi : en;
+    await plan.run({
+      page: { locator },
+      text: async el => ({ b: '0', '.pbsc-badge': '3', '.pbsc-date-scroll > span': monday })[el.selector] || t('Week', 'Tuần'),
+      step: async (title, { chapter } = {}) => {
+        titles.push(screenWords(title, lang));
+        if (chapter) chapters.push(chapter);
+      },
+      tap: async () => {}, highlight: async () => {},
+      check: async (_, check) => assert.ok(await check()),
+      office: {
+        settle: async () => {},
+        action: async (_, method, perform, match) => {
+          actions.push(method);
+          await perform();
+          if (match) assert.ok(match([monday]));
+          return { week_start: monday, published: 3, portal: 3, no_channel: 0 };
+        },
+        call: async () => ['Lan Nguyen', 'Mai Le', 'Minh Tran'].map(name => ({
+          employee_id: [1, name], state: 'published', planned_hours: 8, ack_state: 'pending',
+        })),
+      },
+    }, { t });
+    assert.deepEqual(actions, ['get_schedule_data', ...Array(3).fill('quick_create_shift'), 'publish_shifts_notified']);
+    assert.equal(chapters.length, 3);
+    assert.equal(titles.length, 9);
+    for (const delay of [0, 8000]) {
+      let elapsed = 0;
+      for (const [index, title] of titles.entries()) {
+        elapsed += delay;
+        const minimum = minimumMs(title, lang, 4000);
+        const slot = cueDuration(false, index + 1, elapsed, minimum, plan.meta.readingFloor);
+        assert.ok(slot >= minimum);
+        elapsed += slot;
+      }
+      assert.ok(elapsed >= 60000 && elapsed <= 120000, `Roster took ${elapsed} ms`);
+    }
+  }
+
+  const { checkDelivery } = loadCase('office.send-payslips');
+  const stopped = { state: 'pending', block_reason: 'Unable to find Wkhtmltopdf', lines: [], sent: 0, failed: 0, skipped: 0, held: 0 };
+  const pending = { ...stopped, block_reason: '' };
+  const queued = { ...pending, state: 'done', sent: 3 };
+  assert.throws(() => checkDelivery(stopped), /wkhtmltopdf/);
+  assert.throws(() => checkDelivery({ ...pending, lines: [{ error: 'PDF encryption unavailable' }] }), /PyPDF2/);
+  assert.throws(() => checkDelivery(pending), /approval request/);
+  assert.throws(() => checkDelivery({ ...queued, sent: 2, failed: 1 }), /three queued/);
+  checkDelivery(queued);
+
+  // Exercise the real send notification and status without a web client.
+  const source = fs.readFileSync(path.join(__dirname, '../../../pb_pay_delivery/static/src/js/pb_pay_delivery.js'), 'utf8');
+  const Delivery = vm.runInNewContext(source.slice(source.indexOf('const MODEL ='), source.lastIndexOf('registry.category')).replace('export class', 'class') +
+    '\nPbPayDelivery', { Component: class {}, _t: text => text });
+  for (const delivery of [stopped, pending, queued]) {
+    const view = new Delivery();
+    view.state = { data: { delivery }, runId: 1 };
+    view.orm = { call: async () => delivery };
+    view.load = async () => {};
+    const messages = [];
+    view.notif = { add: (text, options) => messages.push([text, options.type]) };
+    await view.send(false);
+    assert.equal(view.delivery.state, delivery.state);
+    assert.equal(view.deliveryRoute.state, delivery === stopped ? 'blocked' : delivery.state);
+    assert.equal(messages.length, 1);
+    assert.equal(messages[0][1], delivery === stopped ? 'danger' : 'success');
+    assert.match(messages[0][0], delivery === stopped ? /stopped/ : delivery === pending ? /approval/ : /queued/);
+  }
+}
+
+async function newOfficeStories() {
+  const { cues } = require('../office-story');
+  const stories = keys.map(key => loadCase(key).meta).filter(item => item.set === 6);
+  assert.equal(stories.length, 6);
+  for (const item of stories) {
+    assert.ok(item.ready && item.login === 'hoa@sunrise.example');
+    const saved = officeStorage('http://localhost', item.workforceLens, item).origins[0].localStorage;
+    const storage = Object.fromEntries(saved.map(({ name, value }) => [name, value]));
+    if (item.workforceLens) assert.equal(storage['pbms.lens.v1'], item.workforceLens);
+    if (item.hub) assert.equal(storage['pbhub.' + item.hub.key + '.lens.v1'], item.hub.lens);
+    const script = fs.readFileSync(path.join(__dirname, '../cases', item.key + '.js'), 'utf8');
+    assert.doesNotMatch(script, cfg.brandWord);
+    assert.match(script, /await kit.check\(/);
+  }
+  for (const lang of ['en', 'vi']) {
+    const name = lang === 'en' ? 'Approve' : 'Duyệt';
+    const button = {};
+    const actions = [];
+    const controls = cues({
+      office: { lang, labels: async target => {
+        assert.equal(target, button);
+        return { [lang]: name };
+      } },
+      step: async title => actions.push(screenWords(title, lang)),
+      tap: async target => actions.push(target),
+    });
+    await controls.click(button, words('Click @.', 'Bấm @.', 'Klik @.'));
+    assert.deepEqual(actions, [words('Click ' + name + '.', 'Bấm ' + name + '.', 'Klik ' + name + '.'), button]);
+  }
+}
+
 async function test() {
+  await newOfficeStories();
+  await runOneRegressions();
   scrolling();
   await timing();
   await preferences();
-  await overlays();
+  await overlays('office.plan-shifts');
+  await overlays('office.fix-a-clock-time');
   await pointerSafety();
   await leaveLayout();
   await weeklyClose();

@@ -51,8 +51,13 @@ class TestCatalogue(BaseCase):
                 self.assertEqual(set(row['langs']), {'en', 'vi', 'id'})
                 for text in row['langs'].values():
                     self.assertTrue(text['title'].strip())
-                    self.assertIs(type(text['seconds']), int)
-                    self.assertGreater(text['seconds'], 0)
+                    if text['seconds'] is None:
+                        self.assertFalse(employee)
+                        self.assertGreater(row['order'], 24)
+                        self.assertEqual((text['voices'], text['captions']), ([], []))
+                    else:
+                        self.assertIs(type(text['seconds']), int)
+                        self.assertGreater(text['seconds'], 0)
                     self.assertIsInstance(text['phrases'], list)
                     self.assertTrue(text['phrases'] and all(p.strip() for p in text['phrases']))
                     for kind in ('voices', 'captions'):
@@ -65,6 +70,12 @@ class TestCatalogue(BaseCase):
         expected = {
             'office.run-a-pay-run': ['runpayroll', 'payruns'],
             'office.close-the-time': ['wfclose'],
+            'office.approve-overtime': ['wftime', 'wftoday'],
+            'office.fix-a-clock-time': ['wftime'],
+            'office.plan-shifts': [],
+            'office.send-payslips': ['afterrun'],
+            'office.change-pay': ['payreview'],
+            'office.record-a-leaver': ['exits'],
             'office.approve-leave': ['wftime'],
             'office.add-an-employee': ['employees'],
         }

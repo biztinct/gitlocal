@@ -1,3 +1,13 @@
+.pbpd-picker-head:has(.pbhvo-hint) {
+    display: flex;
+    align-items: baseline;
+    gap: 8px;
+    .pbhvo-hint { margin-inline-start: auto; }
+}
+@media (max-width: 1000px) {
+    .pbpd-picker-head:has(.pbhvo-hint) { align-items: flex-start; }
+}
+
 // Keep the host header's normal layout when help isn't available.
 .pbr .pbr-head:has(.pbhvo-hint),
 .pbto .pbto-panel.queue .panel-h:has(.pbhvo-hint) {

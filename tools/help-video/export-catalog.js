@@ -35,7 +35,44 @@ const office = {
     access: { menu: 'pb_mission.item_workforce', rule: 'close',
       groups: ['hr_attendance.group_hr_attendance_manager', 'om_hr_payroll.group_hr_payroll_manager'] },
   },
+  'office.approve-overtime': {
+    learn: ['wftime', 'wftoday'],
+    group: 'Workforce', screen: { tag: 'pb_workforce', lens: 'overtime' },
+    access: { menu: 'pb_mission.item_workforce', rule: 'overtime',
+      groups: ['hr_attendance.group_hr_attendance_manager', 'om_hr_payroll.group_hr_payroll_manager'] },
+  },
+  'office.fix-a-clock-time': {
+    learn: ['wftime'],
+    group: 'Workforce', screen: { tag: 'pb_workforce', lens: 'time', tab: 'exceptions' },
+    access: { menu: 'pb_mission.item_workforce', rule: 'exceptions',
+      groups: ['hr_attendance.group_hr_attendance_officer'] },
+  },
+  'office.plan-shifts': {
+    learn: [],
+    group: 'Workforce', screen: { tag: 'pb_workforce', lens: 'schedule' },
+    access: { menu: 'pb_mission.item_workforce', rule: 'schedule',
+      groups: ['hr_attendance.group_hr_attendance_officer'] },
+  },
+  'office.send-payslips': {
+    learn: ['afterrun'],
+    group: 'Payroll', screen: { tag: 'pb_pay_hub', lens: 'deliver' },
+    access: { menu: 'pb_payhub.item_pay_run', rule: 'delivery' },
+  },
+  'office.change-pay': {
+    learn: ['payreview'],
+    group: 'People', screen: { tag: 'pb_contracts' },
+    access: { menu: 'pb_people_hub.item_people', rule: 'pay',
+      groups: ['hr_contract.group_hr_contract_manager'] },
+  },
+  'office.record-a-leaver': {
+    learn: ['exits'],
+    group: 'People', screen: { tag: 'pb_people_hub', lens: 'exits' },
+    access: { menu: 'pb_people_hub.item_people', rule: 'exits',
+      groups: ['pb_lifecycle.group_lifecycle_manager', 'pb_lifecycle.group_lifecycle_admin', 'base.group_system'] },
+  },
 };
+
+const n4 = Object.keys(office).filter(key => loadCase(key).meta.set === 6);
 
 // This is also the priority for each page's "Show me how" button. Add new
 // employee guides here deliberately instead of falling back to filename order.
@@ -99,6 +136,12 @@ function recording(key, screen, info) {
         run.recordedAt !== info.recordedAt || run.brandHits?.length) {
       throw new Error(`Check the run and refresh the catalogue for ${key}/${screen}.`);
     }
+    if (n4.includes(key) && (run.unchecked?.length || run.seconds !== info.seconds ||
+        !Array.isArray(run.chapters) || !run.chapters.every(c => languages.every(code => c.title?.[code]?.trim())) ||
+        brandWord.test(JSON.stringify(run.chapters)) ||
+        !(run.seconds >= 60 && run.seconds <= 120) || !(run.chapters?.length >= 3 && run.chapters.length <= 6))) {
+      throw new Error('Check the duration, chapters and assertions for ' + key + '/' + screen);
+    }
     if (run.unchecked?.length) console.warn(`${key}/${screen} has unchecked steps. Review before publishing.`);
     for (const lang of languages) {
       for (const [kind, ext] of [['voices', 'mp4'], ['captions', 'vtt']]) {
@@ -125,15 +168,17 @@ function recording(key, screen, info) {
       }
     }
   }
-  if (screen === 'en' && (result.voices.length !== languages.length || result.captions.length !== languages.length)) {
-    throw new Error(`English screens need all three voices and all three caption files for ${key}.`);
+  if ((screen === 'en' || (screen === 'vi' && n4.includes(key))) && (result.voices.length !== languages.length || result.captions.length !== languages.length)) {
+    throw new Error(`${screen === 'en' ? 'English' : 'Vietnamese'} screens need all three voices and all three caption files for ${key}.`);
   }
   // A caption file on its own has no matching picture to play.
   return result.voices.length ? result : { voices: [], captions: [], files: [] };
 }
 
-function buildCatalog(files = []) {
-  return guideCases().map(({ meta, langs }) => {
+function buildCatalog(files = [], cases = guideCases()) {
+  // A fresh scan lists all cases, including ones with no recording yet.
+  const active = cases.filter(({ meta, langs }) => !n4.includes(meta.key) || Object.keys(langs).length);
+  return active.map(({ meta, langs }) => {
     const { key, group, role, pages } = meta;
     if (role === 'employee' && (!group || !pages?.length || !pages.every(p => /^\/my(?:\/[a-z0-9_-]+)*$/.test(p)))) {
       throw new Error(`Check the group and pages for ${key}`);
@@ -181,13 +226,36 @@ function refreshLessons(rows) {
   });
 }
 
+// Prepare searchable metadata without claiming that a picture or track exists.
+// After recording, validate the entire set before replacing any of these rows.
+function mergeN4(rows, prepare, files = []) {
+  const existing = rows.filter(row => !n4.includes(row.key));
+  const ready = prepare ? [] : buildCatalog(files, guideCases().filter(({ meta }) => n4.includes(meta.key)));
+  for (const key of n4) {
+    const published = (prepare ? rows : ready).find(row => row.key === key);
+    if (!prepare && !published) throw new Error('Missing recordings for ' + key);
+    if (published?.langs.en.seconds) {
+      existing.push(published);
+      continue;
+    }
+    const { meta } = loadCase(key);
+    const langs = Object.fromEntries(languages.map(code => [code, {
+      title: meta.title[code], seconds: null, phrases: meta.ask[code], voices: [], captions: [],
+    }]));
+    existing.push({ key, order: guideOrder.indexOf(key) + 1, role: 'office', shape: 'wide', ...office[key], langs });
+  }
+  return existing;
+}
+
 if (require.main === module) {
-  const catalog = process.argv[2] === '--lessons-only'
-    ? refreshLessons(JSON.parse(fs.readFileSync(destination, 'utf8'))) : buildCatalog();
+  const mode = process.argv[2];
+  const read = () => JSON.parse(fs.readFileSync(destination, 'utf8'));
+  const catalog = mode === '--lessons-only' ? refreshLessons(read())
+    : ['--prepare-n4', '--n4-only'].includes(mode) ? mergeN4(read(), mode === '--prepare-n4') : buildCatalog();
   if (!catalog.length) throw new Error('No videos found. Check out/catalog.json first.');
   fs.mkdirSync(path.dirname(destination), { recursive: true });
   fs.writeFileSync(destination, JSON.stringify(catalog, null, 2) + '\n');
   console.log(`Wrote ${catalog.length} videos to pb_help_videos/data/catalog.json`);
 }
 
-module.exports = { guideCases, languages, recording, buildCatalog };
+module.exports = { guideCases, languages, recording, buildCatalog, mergeN4 };

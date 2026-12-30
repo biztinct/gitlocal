@@ -1689,3 +1689,27 @@ msgstr "Rekening bank ini atas nama orang lain: %s"
 #: model_terms:ir.ui.view,arch_db:pb_pay_delivery.view_employee_form_pb_other_name
 msgid "<span>This bank account is in another person's name:</span>"
 msgstr "<span>Rekening bank ini atas nama orang lain:</span>"
+
+#. module: pb_pay_delivery
+#. odoo-javascript
+#: code:addons/pb_pay_delivery/static/src/js/pb_pay_delivery.js:0
+msgid "%s queued for email, %s failed, %s skipped."
+msgstr "%s email masuk antrean, %s gagal, %s dilewati."
+
+#. module: pb_pay_delivery
+#. odoo-javascript
+#: code:addons/pb_pay_delivery/static/src/xml/pb_pay_delivery.xml:0
+msgid "queued for email"
+msgstr "email masuk antrean"
+
+#. module: pb_pay_delivery
+#. odoo-javascript
+#: code:addons/pb_pay_delivery/static/src/js/pb_pay_delivery.js:0
+msgid "Queued for email"
+msgstr "Email masuk antrean"
+
+#. module: pb_pay_delivery
+#. odoo-javascript
+#: code:addons/pb_pay_delivery/static/src/js/pb_pay_delivery.js:0
+msgid "Payslip sending stopped"
+msgstr "Pengiriman slip gaji terhenti"

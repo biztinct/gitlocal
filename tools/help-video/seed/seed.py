@@ -8,6 +8,7 @@ import base64
 import io
 import json
 import os
+import secrets
 from pathlib import Path
 from datetime import datetime, time, timedelta
 from types import SimpleNamespace
@@ -1282,6 +1283,219 @@ def seed_office(db, people, types, today, reviewers):
                 week_start=str(start), shifts=shifts, attendances=punches)
 
 
+def n4_exit(db, people, office, today):
+    company = db.company
+    manager = people['minh']
+    # The approval engine needs an internal manager seat. Only this isolated
+    # snapshot changes Minh's account. No extra employee is needed to review.
+    if manager.user_id.share:
+        manager.user_id.write({'group_ids': [Command.set(db.ref('base.group_user').ids)]})
+    user = login_for(db, 'an', 'An Bui')
+    start = list(periods(today))[-1][0]
+    extra = {'payroll_country': 'VN'} if 'payroll_country' in db['hr.employee']._fields else {}
+    an = ensure(db['hr.employee'], dict(company_id=company.id, name='An Bui'),
+                user_id=user.id, work_email=user.login, job_title='Sales assistant', tz=TZ,
+                parent_id=manager.id, department_id=people['lan'].department_id.id,
+                resource_calendar_id=company.resource_calendar_id.id, date_version=start, **extra)
+    expect('leaver', (user.id, user.login, manager.id), (an.user_id.id, an.work_email, an.parent_id.id))
+    extra = {'payroll_country': 'VN'} if 'payroll_country' in db['hr.contract']._fields else {}
+    contract = ensure(db['hr.contract'], dict(employee_id=an.id, name='HV Sales contract'),
+                      company_id=company.id, date_start=start, wage=18_000_000, schedule_pay='monthly',
+                      state='open', notes='HV', resource_calendar_id=company.resource_calendar_id.id, **extra)
+    expect('leaver contract', 'open', contract.state)
+    requests = db['pb.resignation']
+    notice = requests.prefill_for(an)['days']
+    last = max(monday(today) + 6 * WEEK + 4 * DAY, today + notice * DAY)
+    expect('separate employee, manager and HR users', 3, len({user.id, manager.user_id.id, office.uid}))
+    expect('Hoa can hold an approval in Sunrise', True, office.user._can_hold_approval_seat(company))
+    expect('HR exit board', True, office['pb.exits']._can_write())
+    if 'pb.tenancy' in office:
+        expect('Exits enabled', True, office['pb.tenancy'].feature_state('lifecycle')[0])
+
+    # The default route keeps an existing holder, even if the group changed.
+    # Assign the company responsibility BEFORE submission: both steps are
+    # resolved then, using the requested last working day as the scope date.
+    role = find(db['biz.approval.role'], key='lifecycle')
+    expect('lifecycle responsibility exists', 1, len(role))
+    holders = db['biz.approval.responsibility']
+    holder = ensure(holders, dict(company_id=company.id, role_id=role.id, scope_key='', active=True),
+                    scope_label=company.name, user_id=office.uid, date_from=today)
+    changes = {}
+    if holder.user_id.id != office.uid:
+        changes['user_id'] = office.uid
+    if holder.backup_user_id:
+        changes['backup_user_id'] = False
+    if role.is_pool and holder.pool_user_ids.ids != [office.uid]:
+        changes['pool_user_ids'] = [Command.set([office.uid])]
+    if holder.date_from and holder.date_from > today:
+        changes['date_from'] = today
+    if holder.date_to and holder.date_to < last:
+        changes['date_to'] = False
+    if changes:
+        holder.write(changes)
+    expect('resignation approval route', True, requests._approval_seed_default(company))
+    resolved, _label = holders.resolve(company, role, [''], last)
+    expect('HR for the requested last day', [office.uid], resolved._members().ids)
+
+    reason = 'I am moving to another city.' if SCREEN == 'en' else 'Tôi chuyển đến thành phố khác.'
+    # Match the employee portal's own filing path. Both reviewers act with
+    # their normal accounts and must hold the actual open approval step.
+    form = ensure(requests.with_user(user).sudo(), dict(employee_id=an.id),
+                  company_id=company.id, requested_lwd=last, reason_text=reason, notice_days=notice, source='portal',
+                  departure_reason_id=db.ref('hr.departure_resigned').id)
+    if form.state == 'draft':
+        form.action_submit()
+    if form.state == 'submitted':
+        review = form.with_user(manager.user_id)
+        expect('Minh holds the manager step', manager.user_id.id, review._chain_my_seat().acting_user_id.id)
+        review.action_manager_approve()
+    # The form's button flags depend on state, but also read the current
+    # user. Read afresh after switching from the manager to the HR officer.
+    db.invalidate_all()
+    pending = office['pb.resignation'].browse(form.id)
+    pending.check_access('write')
+    route = pending._chain_open_request()
+    seat = pending._chain_my_seat()
+    expect('Hoa holds the active HR step', (company.id, 'pending', 'lifecycle', office.uid, office.uid),
+           (route.company_id.id, route.state, route.current_step_key, seat.user_id.id, seat.acting_user_id.id))
+    expect('HR decision', ('manager_ok', True, reason, last, False, False),
+           (pending.state, pending.can_hr_approve, pending.reason_text, pending.requested_lwd,
+            pending.approved_lwd, bool(pending.case_id)))
+    return dict(leaver=an.id, leaver_user=user.id, contract=contract.id,
+                resignation=form.id, last_day=str(last), lifecycle_holder=holder.id,
+                approval=route.id, hr_seat=seat.id)
+
+
+def n4_pay(db, people, office, today):
+    company = db.company
+    staff = [people[key] for key in ('lan', 'mai', 'minh')]
+    if not people['mai'].user_id:
+        people['mai'].user_id = login_for(db, 'mai', 'Mai Le')
+    if not people['mai'].work_email:
+        people['mai'].work_email = 'mai@sunrise.example'
+    for emp in staff:
+        expect('practice recipient', emp.user_id.login, emp.work_email)
+        expect('practice address', True, emp.work_email in {
+            'lan@sunrise.example', 'mai@sunrise.example', 'minh@sunrise.example'})
+        # The bank preview reads the employee record even when only emailing
+        # slips. Use invented accounts once and never print the private values.
+        bank = {}
+        if not emp.vietnam_bank_account_number:
+            bank['vietnam_bank_account_number'] = '000' + str(100_000_000 + secrets.randbelow(900_000_000))
+        if not emp.vietnam_bank_account_name:
+            bank['vietnam_bank_account_name'] = emp.name
+        if not emp.vietnam_bank_name:
+            bank['vietnam_bank_name'] = 'Vietcombank'
+        if bank:
+            emp.write(bank)
+        # Keep the private fallback off the badge shown on the time screen.
+        if not db['pb.payslip.delivery.batch']._resolve_password(emp):
+            emp.identification_id = secrets.token_hex(8)
+    run = find(db['hr.payslip.run'], pb_prepared_uid=office.uid, date_start=today.replace(day=1))
+    expect('practice slips', sorted(emp.id for emp in staff), sorted(s.employee_id.id for s in run.slip_ids))
+    for slip in run.slip_ids:
+        expect('practice slip', ('HV office', company.id), (slip.note, slip.company_id.id))
+        if slip.state == 'draft':
+            slip.write({'state': 'done'})
+        expect('finished slip', 'done', slip.state)
+    if run.state == 'draft':
+        run._pb_chain_ctx().write({'state': 'done'})
+    db['pb.payslip.delivery.batch']._approval_seed_default(company)
+    data = office['pb.pay.delivery'].get_delivery_data(run.id)
+    validation = data['validation']
+    expect('bank preview', (3, 0), (validation['eligible'], validation['excluded_count']))
+    delivery, counts = data['delivery'], data['recipients']
+    expect('ready to send', (True, False, True, 3, 0, 0),
+           (data['run']['approved'], delivery['exists'], delivery['fast_lane'],
+            counts['count'], counts['no_email_count'], counts['held_count']))
+    contract = find(db['hr.contract'], employee_id=people['lan'].id, name='HV Sales contract')
+    expect('current contract', ('open', 18_000_000), (contract.state, contract.wage))
+    builder = office['pb.pay.builder']
+    if not builder.change_open(contract.id)['fast']:
+        db['biz.approval.seed'].set_no_approval_needed(company, 'jobchange')
+    opened = builder.change_open(contract.id)
+    expect('change from next month', (True, str((today.replace(day=1) + 31 * DAY).replace(day=1))),
+           (opened['fast'], opened['date']))
+    preview = builder.work_out('change', {'contract_id': contract.id}, {'wage': 19_000_000})
+    expect('monthly wage preview', ('ok', 18_000_000, 19_000_000),
+           (preview['state'], preview['head']['was'], preview['head']['monthly']))
+    return dict(run=run.id, slips=sorted(run.slip_ids.ids), contract=contract.id, mai_user=people['mai'].user_id.id)
+
+
+def n4_time(db, people, office, today):
+    start = monday(today) - WEEK
+    lan, minh = people['lan'], people['minh']
+    if lan.parent_id != people['hoa']:
+        expect('original manager', minh.id, lan.parent_id.id)
+        lan.parent_id = people['hoa']
+    requests = db['hr.overtime.request']
+    requests._approval_seed_default(db.company)
+    reason = 'Finish the stock count' if SCREEN == 'en' else 'Kiểm kê hàng cuối ngày'
+    ot = ensure(requests.with_user(lan.user_id).sudo(), dict(employee_id=lan.id, date=start + 2 * DAY),
+                planned_hours=2, overtime_type='weekday', reason=reason)
+    if ot.state == 'draft':
+        ot.action_submit()
+    route = ot._ot_open_request()
+    expect('waiting for overtime approval', ('submitted', True, reason), (ot.state, bool(route), ot.reason))
+    seats = route.seat_ids.filtered(lambda s: s.status == 'open' and s.step_id.status == 'active')
+    expect('Hoa can decide the waiting overtime', ('pending', True),
+           (route.state, office.uid in seats.acting_user_id.ids))
+    queue = office['pb.ot.desk'].get_queue_page(filters={'status': ['submitted']})
+    expect('two hours ready to approve', [(ot.id, True, 2, [])],
+           [(r['id'], r['can_act'], r['split']['approved'], r['issues']) for r in queue['rows']])
+    friday = start + 4 * DAY
+    punch = find(db['hr.attendance'], employee_id=minh.id, check_in=utc(friday, 13), pb_entry_source='import')
+    if punch.check_out:
+        expect('practice afternoon', utc(friday, 17), punch.check_out)
+        punch.check_out = False
+    week = office['pb.attendance.flow'].get_control_data(str(start), str(start + 6 * DAY))
+    expect('missing clock-out', [(str(friday), 780, 1020, True)],
+           [(x['date'], x['known_in_min'], x['shift_end_min'], x['can_fix_now']) for x in week['exceptions']
+            if x['employee_id'] == minh.id and x['kind'] == 'missing_checkout'])
+    template = practice_shift(db)
+    next_week = monday(today) + WEEK
+    shifts = db['hr.shift.planning']
+    domain = [('company_id', '=', db.company.id), ('date', '>=', next_week), ('date', '<', next_week + WEEK)]
+    # Remove only the phone example's marked shifts on this private copy.
+    old = shifts.search(domain + [('employee_id', '=', lan.id), ('note', '=', 'HV'),
+                                  ('shift_template_id', '=', template.id)])
+    if old:
+        old.action_cancel()
+        old.action_reset_draft()
+        old.unlink()
+    expect('empty next week', 0, shifts.search_count(domain))
+    office['hr.shift.planning.grid'].get_grid_data(str(next_week))
+    return dict(overtime=ot.id, approval=route.id, missing_punch=punch.id, friday=str(friday),
+                shift_template=template.id, next_week=str(next_week))
+
+
+def seed_n4(db, today, variant):
+    expect('office snapshot', True, OFFICE and SCREEN in ('en', 'vi') and variant in ('main', 'exit'))
+    servers = db['ir.mail_server'].search([('active', '=', True)])
+    if servers:
+        servers.write({'active': False})
+    expect('outgoing servers', 0, db['ir.mail_server'].search_count([('active', '=', True)]))
+    people = {key: find(db['hr.employee'], name=name, company_id=db.company.id)
+              for key, (name, title) in PEOPLE.items()}
+    expect('practice staff', True, all(people.values()))
+    hoa = people['hoa'].user_id
+    expect('practice officer', ('hoa@sunrise.example', db.company.ids, LANGUAGE),
+           (hoa.login, hoa.company_ids.ids, hoa.lang))
+    group = 'pb_lifecycle.group_lifecycle_manager' if variant == 'exit' else 'om_hr_payroll.group_hr_payroll_manager'
+    if db.ref(group) not in hoa.group_ids:
+        hoa.write({'group_ids': [Command.link(db.ref(group).id)]})
+    office = portal_session(db, people['hoa'])
+    expect('no administration rights', False, office.user.has_group('base.group_system'))
+    result = dict(variant=variant, today=str(today), company=db.company.id, officer=hoa.id,
+                  employees={k: e.id for k, e in people.items()})
+    if variant == 'exit':
+        result.update(n4_exit(db, people, office, today))
+    else:
+        result.update(n4_pay(db, people, office, today))
+        result.update(n4_time(db, people, office, today))
+    return result
+
+
 def seed(shell):
     expect('practice database', 'hv_demo', shell.cr.dbname)
     if not os.environ.get('HV_PASSWORD', '').strip():
@@ -1292,6 +1506,10 @@ def seed(shell):
     for model, module in [('pb.ask.hr.ticket', 'pb_ask_hr'), ('pb.policy.document', 'pb_me_payai')]:
         if model not in shell:
             raise ValueError(f'Enable {module} on the local hv_demo copy before seeding')
+    variant = os.environ.get('HV_N4')
+    if variant:
+        shell.cr.execute('SELECT inet_server_port()')
+        expect('private practice port', 5544, shell.cr.fetchone()[0])
     today = datetime.now(ZONE).date()
     context = dict(tz=TZ, lang='en_US', tracking_disable=True, mail_notify_force_send=False)
     admin = shell(su=True, context=context)
@@ -1299,6 +1517,8 @@ def seed(shell):
     enable_languages(admin)
     app_name = brand_recording_site(admin)
     db = admin(context=dict(context, allowed_company_ids=company.ids))
+    if variant:
+        return seed_n4(db, today, variant)
     people = employees(db, today)
     lan = people['lan']
     if OFFICE:

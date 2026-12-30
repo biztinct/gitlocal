@@ -620,7 +620,7 @@
             </div>
 
             <t t-call="pb_pay_delivery.RouteStrip">
-              <t t-set="route" t-value="delivery"/>
+              <t t-set="route" t-value="deliveryRoute"/>
             </t>
 
             <!-- send actions -->
@@ -651,7 +651,7 @@
             <!-- delivery summary + pills -->
             <div t-if="delivery.exists and delivery.lines.length" class="pbpd-result">
               <div class="summary">
-                <div class="s ok"><b t-esc="delivery.sent"/><span>sent</span></div>
+                <div class="s ok"><b t-esc="delivery.sent"/><span>queued for email</span></div>
                 <div class="s bad"><b t-esc="delivery.failed"/><span>failed</span></div>
                 <div class="s warn"><b t-esc="delivery.skipped"/><span>skipped</span></div>
                 <div t-if="delivery.held" class="s hold"><b t-esc="delivery.held"/><span>not sent: pay on hold</span></div>

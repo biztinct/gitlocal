@@ -135,7 +135,7 @@ office.run-a-pay-run	Bagaimana cara menjalankan proses penggajian?
 -	Tambahkan foto karyawan baru
 -	approve the run
 -	approve payroll
--	approve overtime
+office.approve-overtime	approve overtime
 -	approve a trip
 office.close-the-time	Lock the week
 office.add-an-employee	How do I add a new employee?
@@ -151,4 +151,74 @@ office.approve-leave	Approve a request for a day off
 office.approve-leave	Tôi duyệt ngày nghỉ như thế nào?
 office.approve-leave	Duyệt nghỉ một ngày cho Lan
 -	Đừng chốt công tuần
--	Duyệt đơn nghỉ việc
+office.record-a-leaver	Duyệt đơn nghỉ việc
+office.approve-leave	duyệt đơn xin nghỉ
+office.add-an-employee	Tôi thêm nhân viên được không?
+office.add-an-employee	Thêm nhân viên không?
+office.add-an-employee	I don't know how to add an employee
+office.close-the-time	Why can’t I lock the week?
+-	Không khóa tuần
+-	Không thêm nhân viên được không?
+-	Is there leave waiting for me to approve?
+-	Do I have any requests for leave to approve?
+-	Có đơn xin nghỉ nào đang chờ tôi duyệt không?
+office.approve-overtime	How do I approve an overtime request?
+office.approve-overtime	Duyệt tăng ca được không?
+office.approve-overtime	Duyệt yêu cầu làm thêm giờ
+office.approve-overtime	Bagaimana cara menyetujui pengajuan lembur?
+office.approve-overtime	Setujui lembur
+-	Is overtime pending my approval?
+-	Không duyệt tăng ca
+-	Jangan setujui lembur
+time.ask-for-overtime	How do I request overtime?
+office.fix-a-clock-time	Fix a missing clock-out for someone
+office.fix-a-clock-time	How do I fix a wrong clock time for an employee?
+office.fix-a-clock-time	Sửa giờ ra cho nhân viên
+office.fix-a-clock-time	Sửa giờ chấm công bị thiếu
+office.fix-a-clock-time	Perbaiki jam absen karyawan
+office.fix-a-clock-time	Koreksi jam pulang yang hilang
+-	Don't fix an employee clock time
+-	Không sửa giờ ra cho nhân viên
+-	Jangan perbaiki jam absen karyawan
+time.fix-a-clock-time	How do I fix my clock time?
+office.plan-shifts	How do I plan next week's shifts?
+office.plan-shifts	Publish the roster
+office.plan-shifts	Xếp ca tuần tới
+office.plan-shifts	Phân ca cho nhân viên
+office.plan-shifts	Atur jadwal sif minggu depan
+office.plan-shifts	Terbitkan jadwal kerja
+-	Don't publish the roster
+-	Không phân ca
+-	Jangan buat jadwal shift
+office.send-payslips	How do I send payslips to employees?
+office.send-payslips	Email the salary slips
+office.send-payslips	Gửi phiếu lương qua email
+office.send-payslips	Gửi phiếu lương cho nhân viên được không?
+office.send-payslips	Kirim slip gaji
+office.send-payslips	Mengirim slip gaji ke karyawan
+-	Don't send payslips
+-	Không gửi phiếu lương
+-	Jangan kirim slip gaji
+pay.open-your-payslip	Where can I see my payslip?
+office.change-pay	How do I change someone's pay?
+office.change-pay	Change an employee's salary
+office.change-pay	How do I change someone's pay rate?
+office.plan-shifts	How do I schedule next week's shifts?
+office.fix-a-clock-time	Fix my employee's clock time
+time.ask-for-overtime	Gửi duyệt tăng ca
+office.change-pay	Tăng lương cho nhân viên
+office.change-pay	Thay đổi lương được không?
+office.change-pay	Ubah gaji karyawan
+office.change-pay	Naikkan gaji
+-	Change a pay period
+-	Không thay đổi lương
+-	Ubah rekening gaji
+office.record-a-leaver	How do I record someone leaving?
+office.record-a-leaver	Approve a resignation
+office.record-a-leaver	Ghi nhận nhân viên nghỉ việc
+office.record-a-leaver	Duyệt đơn xin nghỉ việc
+office.record-a-leaver	Catat karyawan keluar
+office.record-a-leaver	Setujui pengunduran diri
+-	Don't approve a resignation
+-	Không duyệt đơn nghỉ việc
+-	Jangan setujui pengunduran diri

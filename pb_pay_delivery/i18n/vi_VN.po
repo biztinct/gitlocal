@@ -229,8 +229,8 @@ msgstr "Giao hàng"
 #. odoo-javascript
 #: code:addons/pb_pay_delivery/static/src/js/pb_pay_delivery.js:0
 #: code:addons/pb_pay_delivery/static/src/js/pb_pay_delivery.js:143
-msgid "Delivery complete — %s sent, %s failed, %s skipped."
-msgstr "Đã gửi xong — %s đã gửi, %s không thành công, %s bị bỏ qua."
+msgid "%s queued for email, %s failed, %s skipped."
+msgstr "%s thư đã vào hàng đợi, %s lỗi, %s bị bỏ qua."
 
 #. module: pb_pay_delivery
 #. odoo-python
@@ -959,8 +959,8 @@ msgstr "hàng"
 #. module: pb_pay_delivery
 #. odoo-javascript
 #: code:addons/pb_pay_delivery/static/src/xml/pb_pay_delivery.xml:0
-msgid "sent"
-msgstr "đã gửi"
+msgid "queued for email"
+msgstr "thư đã vào hàng đợi"
 
 #. module: pb_pay_delivery
 #. odoo-javascript
@@ -4070,3 +4070,15 @@ msgstr ""
 "Chưa có ngân hàng nào xác nhận mẫu này. BCA, Mandiri, BNI và BRI chỉ cấp mẫu"
 " cho khách hàng của mình. Hãy sao chép và chỉnh theo mẫu của ngân hàng bạn "
 "dùng. Xác nhận với ngân hàng trước lần tải lên đầu tiên."
+
+#. module: pb_pay_delivery
+#. odoo-javascript
+#: code:addons/pb_pay_delivery/static/src/js/pb_pay_delivery.js:0
+msgid "Queued for email"
+msgstr "Đã vào hàng đợi"
+
+#. module: pb_pay_delivery
+#. odoo-javascript
+#: code:addons/pb_pay_delivery/static/src/js/pb_pay_delivery.js:0
+msgid "Payslip sending stopped"
+msgstr "Đã dừng gửi phiếu lương"

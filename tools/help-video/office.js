@@ -4,17 +4,20 @@ const { revealTarget } = require('./office-cue');
 // CoachHost checks the current screen after each screen change, including
 // the sign-in redirect and hub entry before a tab publishes its place.
 // Start the fresh office context with the same origin-wide history as Learn.
-function officeStorage(origin, workforceLens) {
+function officeStorage(origin, workforceLens, meta = {}) {
   const screens = [
     'hub_home', 'dashboard',
     'hub_pay', 'payruns', 'newhire',
     'hub_workforce', 'wftoday', 'wftimeoff', 'wfclose',
   ];
+  if (meta.set === 6) screens.push('hub_people', 'employees', 'contracts', 'wfovertime', 'wfot',
+    'wftime', 'afterrun', 'payreview', 'exits');
   return { cookies: [], origins: [{ origin, localStorage: [
     { name: 'pbLearnWelcomeAnswered', value: 'later' },
     { name: 'pbLearnSeenScreens', value: JSON.stringify(screens) },
     // Workforce restores the last rail choice before resolving access.
     // Its buttons expose translated titles, but no lens key in the DOM.
+    ...(meta.hub ? [{ name: 'pbhub.' + meta.hub.key + '.lens.v1', value: meta.hub.lens }] : []),
     ...(workforceLens ? [{ name: 'pbms.lens.v1', value: workforceLens }] : []),
   ] }] };
 }
@@ -30,7 +33,7 @@ function rememberOfficeSession({ origin, uid, release }) {
 // Context scripts run before the document has a body. Start checking at the
 // first task screen, then resume immediately on each same-tab navigation.
 // The permanent launcher, inline help icons and data-coach anchors are normal UI.
-function watchScreen({ origin, source }) {
+function watchScreen({ origin, source, clockFix }) {
   if (location.origin !== origin || window !== window.top) return;
   const pattern = new RegExp(source, 'i');
   const overlays = [
@@ -52,6 +55,10 @@ function watchScreen({ origin, source }) {
     }
     if (!seen) {
       for (const el of document.querySelectorAll(overlays)) {
+        // Only the clock correction demonstrates an action on a save notice.
+        // Keep checking every other notice, including ones visible alongside it.
+        if (clockFix && el.classList.contains('o_notification') &&
+            /(?:^|\s)pbaf-undo-toast-\d+(?:\s|$)/.test(el.className)) continue;
         const r = el.getBoundingClientRect();
         if (r.width && r.height && r.bottom > 0 && r.right > 0 && r.top < innerHeight && r.left < innerWidth &&
             el.checkVisibility({ visibilityProperty: true, opacityProperty: true })) {
@@ -91,8 +98,7 @@ function watchScreen({ origin, source }) {
   resume();
 }
 
-// Only the normal sign-in form handles credentials. Use the signed-in user's
-// own preferences and read permissions for setup and silent result checks.
+// Use the signed-in user's own preferences and read permissions for setup and silent result checks.
 class Office {
   constructor(page, meta, language) {
     this.page = page;
@@ -116,6 +122,9 @@ class Office {
       data: { jsonrpc: '2.0', method: 'call', params, id: 1 }, maxRedirects: 0,
     });
     const body = await response.json();
+    if (path === '/web/session/authenticate' && (!response.ok() || !body.result?.uid)) {
+      throw new Error('Practice employee sign-in failed');
+    }
     if (!response.ok() || body.error || !Object.hasOwn(body, 'result')) {
       throw new Error(`Office request failed at ${path}: ${body.error?.data?.message || response.status()}`);
     }
@@ -140,11 +149,13 @@ class Office {
   }
 
   // Observe the reply to a real UI action, never replay the write.
-  async action(model, method, click) {
+  async action(model, method, click, matchArgs) {
     const path = `/web/dataset/call_kw/${model}/${method}`;
     const [response] = await Promise.all([
       // Allow the control's own visibility/enablement check to report first.
-      this.page.waitForResponse(r => new URL(r.url()).pathname === path, { timeout: 45000 }),
+      // Two successive screens can ask for the same method during one caption.
+      this.page.waitForResponse(r => new URL(r.url()).pathname === path &&
+        (!matchArgs || matchArgs(r.request().postDataJSON().params.args)), { timeout: 45000 }),
       click(),
     ]);
     const body = await response.json();
@@ -182,7 +193,7 @@ class Office {
       await target.press('Enter');
     }
     const first = this.page.locator(this.meta.ready);
-    await first.waitFor();
+    await first.waitFor({ timeout: this.meta.readyTimeout });
     if (this.meta.workforceLens) {
       await this.page.locator('[data-coach="wf-tabs"] button[aria-current="page"]').waitFor();
     }
@@ -388,9 +399,9 @@ function pointer(origin) {
   addEventListener('hv-selection', pulseAtPointer);
 }
 
-async function installOfficeHelpers(context, origin) {
+async function installOfficeHelpers(context, origin, key) {
   await context.addInitScript(pointer, origin);
-  await context.addInitScript(watchScreen, { origin, source: cfg.brandWord.source });
+  await context.addInitScript(watchScreen, { origin, source: cfg.brandWord.source, clockFix: key === 'office.fix-a-clock-time' });
 }
 
 function words(en, vi, id) { return { en, vi, id }; }

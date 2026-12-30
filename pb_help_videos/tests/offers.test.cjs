@@ -4,12 +4,18 @@ const content = require("../../pb_learn/static/content/learn_content.json");
 const rows = require("../data/catalog.json").filter(row => row.role === "office");
 const tick = () => new Promise(resolve => setImmediate(resolve));
 
-test("the five links point to real lessons and only office recordings", () => {
+test("the lesson links point to real lessons and only office recordings", () => {
     assert.deepEqual(Object.fromEntries(rows.map(r => [r.key, r.learn])), {
         "office.run-a-pay-run": ["runpayroll", "payruns"],
         "office.add-an-employee": ["employees"],
         "office.approve-leave": ["wftime"],
         "office.close-the-time": ["wfclose"],
+        "office.approve-overtime": ["wftime", "wftoday"],
+        "office.fix-a-clock-time": ["wftime"],
+        "office.plan-shifts": [],
+        "office.send-payslips": ["afterrun"],
+        "office.change-pay": ["payreview"],
+        "office.record-a-leaver": ["exits"],
     });
     for (const key of rows.flatMap(r => r.learn)) {
         assert.equal(content.stations.find(s => s.key === key)?.kind, "lesson");
@@ -136,6 +142,8 @@ test("the real drawer, embedded dispatch, guide-only dispatch and Learn buttons"
     assert.match(lesson._outlineBody(), /Xem video · 1 phút 47 giây/);
     const row = { station: lesson.current, doors: {}, ring: "none" };
     assert.match(rowHTML(row, { stationActions: s => lesson._stationActions(s, true) }), />Video · 1 phút 47 giây</);
+    lesson.lessonVideos.guides.push({ ...video, key: "office.approve-overtime" });
+    assert.match(lesson._outlineBody(), /data-pbhv-lesson="office.approve-leave,office.approve-overtime".*Video · 2/);
     const button = { dataset: { pbhvLesson: video.key } };
     lesson.onClick({ target: { closest: () => button } });
     assert.deepEqual(opened.pop(), [video.key, button, "vi"]);

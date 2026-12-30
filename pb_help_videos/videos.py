@@ -55,7 +55,7 @@ def _screen_files(root, key, screen):
     row = catalogue().get(key, {})
     langs = row.get('langs', {})
     office = row.get('role') == 'office'
-    if office and screen not in ('en', 'vi'):
+    if office and (screen not in ('en', 'vi') or not langs.get(screen, {}).get('seconds')):
         return {}
     if (not re.fullmatch(r'[a-z0-9-]+(?:\.[a-z0-9-]+)+', key) or
             screen not in LANGUAGES.values() or screen not in langs):
@@ -222,10 +222,28 @@ def office_allowed(env, row, visibility=None):
         if rule == 'hire' and 'pb.new.hire' in env:
             env['pb.new.hire']._gate()
             return True
-        # The two Workforce tabs are narrower than the menu and may
-        # exclude even an administrator who can call the underlying model.
+        if rule == 'delivery' and 'pb.pay.delivery' in env:
+            env['pb.pay.delivery']._require_access()
+            return env['hr.payslip.run'].has_access('read')
+        # Tab and action groups can be narrower than the underlying model.
         if not any(env.user.has_group(g) for g in access.get('groups', ())):
             return False
+        if rule == 'overtime' and 'pb.ot.desk' in env:
+            env['pb.ot.desk']._require_manager()
+            return True
+        if rule == 'exceptions' and 'pb.time.hub' in env:
+            env['pb.time.hub']._require_officer()
+            return env['pb.attendance.flow']._is_officer()
+        if rule == 'schedule' and 'hr.shift.planning.grid' in env:
+            env['hr.shift.planning.grid']._require_officer()
+            return all(env['hr.shift.planning'].has_access(mode) for mode in ('create', 'write'))
+        if rule == 'pay' and 'pb.contracts' in env:
+            return (hasattr(env['pb.contracts'], '_pbpb_can_change') and
+                    env['pb.contracts']._pbpb_can_change() and env['pb.job.change']._may_prepare() and
+                    hasattr(env['pb.pay.builder'], 'change_send'))
+        if rule == 'exits' and 'pb.exits' in env:
+            return (('pb.tenancy' not in env or env['pb.tenancy'].feature_state('lifecycle')[0])
+                    and env['pb.exits']._can_write() and env['pb.resignation'].has_access('write'))
         if rule == 'leave' and 'pb.timeoff' in env:
             env['pb.timeoff']._require_officer()
             return True
@@ -319,7 +337,19 @@ _TASKS = {
                              r'chay luong|tinh luong|kiem tra dot luong|proses gaji|proses penggajian|jalankan penggajian',),
     'office.add-an-employee': (r'(?:add|create|hire|onboard) (?:(?:an?|the|new) ){0,2}(?:employee|staff member)|'
                                r'(?:them|tao)(?: ho so)? nhan vien|(?:tambah|tambahkan|menambahkan|buat)(?: data)? (?:karyawan|pegawai)',),
-    'office.approve-leave': (_LEAVE + r'|ngay nghi|nghi (?:mot|vai) ngay|nghi le', r'approve|duyet|setujui|menyetujui|persetujuan'),
+    'office.approve-leave': (_LEAVE + r'|don xin nghi|ngay nghi|nghi (?:mot|vai) ngay|nghi le', r'approve|duyet|setujui|menyetujui|persetujuan'),
+    'office.approve-overtime': (r'overtime|ot|extra hours|tang ca|lam them gio|lembur',
+                                r'approve|duyet|setujui|menyetujui'),
+    'office.fix-a-clock-time': (_CLOCK + r'|gio ra|gio vao|jam pulang|jam masuk',
+                                r'fix|correct|repair|sua|dieu chinh|perbaiki|koreksi'),
+    'office.plan-shifts': (r'shifts?|roster|work schedule|ca|lich lam viec|sif|jadwal kerja',
+                           r'plan|publish|assign|schedule (?:next week s )?shifts|xep|phan|cong khai|lap lich|atur|buat|terbitkan|susun'),
+    'office.send-payslips': (_SLIP, r'send|email|deliver|publish|gui|phat hanh|kirim|mengirim|terbitkan'),
+    'office.change-pay': (r'pay|salary|wages?|luong|gaji|upah',
+                          r'change|increase|raise|update|pay rise|doi|dieu chinh|tang|cap nhat|ubah|mengubah|naikkan'),
+    'office.record-a-leaver': (r'leaver|leaving|resignation|last (?:working )?day|nghi viec|ngay lam viec cuoi cung|'
+                               r'pengunduran diri|karyawan keluar|hari terakhir',
+                               r'record|approve|register|enter|ghi nhan|duyet|nhap|catat|setujui|menyetujui'),
     'office.close-the-time': (r'close|lock|chot|khoa|tutup|kunci|mengunci|menutup',
                               r'week|weekly|time|timesheets?|tuan|cong|minggu|mingguan'),
 }
@@ -327,11 +357,20 @@ _GENERIC = {'leave.ask-for-days-off', 'time.clock-in-and-out'}
 _EXCLUDE = {
     'leave.ask-for-days-off': r'approve|approved|cancel|withdraw|status|duyet|huy|rut|setujui|batalkan|tarik|'
                               r'half|nua ngay|setengah|balance|upload|attach|document|medical|sick note',
-    'time.clock-in-and-out': r'bang cham cong|fix|forgot|missed|missing|wrong|sua|quen|thieu|lupa|perbaiki|salah',
-    'time.ask-for-overtime': r'cancel|withdraw|reject|approve|huy|rut|batalkan|tarik|setujui',
-    'time.see-and-confirm-shifts': r'change|swap|edit|cancel|doi ca|tukar|ubah',
+    'time.clock-in-and-out': r'bang cham cong|fix|correct|forgot|missed|missing|wrong|sua|quen|thieu|lupa|perbaiki|salah',
+    'time.ask-for-overtime': r'cancel|withdraw|reject|approve|(?<!gui )duyet|huy|rut|batalkan|tarik|setujui|menyetujui',
+    'time.see-and-confirm-shifts': r'change|swap|edit|cancel|doi ca|tukar|ubah|plan|publish|assign|schedule (?:next week s )?shifts|'
+                                  r'xep|phan ca|cong khai|lap lich|atur|buat|terbitkan|susun',
     'time.read-your-timesheet': r'fix|correct|sua|perbaiki|lock|close|khoa|chot|kunci|tutup',
-    'pay.open-your-payslip': r'understand|explain|deductions?|taken out|hieu|giai thich|arti|potongan',
+    'pay.open-your-payslip': r'send|deliver|publish|gui|kirim|mengirim|understand|explain|deductions?|taken out|hieu|giai thich|arti|potongan',
+    'time.fix-a-clock-time': r'employee|someone|staff|worker|team|nhan vien|karyawan|clock (?:in|out|time) for',
+    'office.fix-a-clock-time': r'my (?:clock|punch|timesheet)|i forgot|ask to|request|cua toi|toi quen|yeu cau|saya|meminta',
+    'office.approve-overtime': r'gui duyet|reject|withdraw|cancel|tu choi|huy|tolak|batalkan',
+    'office.plan-shifts': r'my shifts|my roster|swap|doi ca|tukar|tang ca',
+    'office.send-payslips': r'my payslip|my pay slip|cua toi|slip gaji saya|email address|dia chi email',
+    'office.change-pay': _SLIP + r'|pay run|pay day|pay date|pay period|pay schedule|pay method|bank|'
+                         r'my pay|my salary|ky luong|ngay tra luong|gaji saya|tanggal gaji|rekening',
+    'office.record-a-leaver': r'my resignation|don nghi viec cua toi|pengunduran diri saya|cancel|huy|batalkan',
     'office.add-an-employee': (
         r'bank|account|address|salary|wage|contract|photo|picture|avatar|manager|supervisor|'
         r'email|phone|department|job title|pay rate|tax number|dependants?|dependents?|'
@@ -373,14 +412,24 @@ def _rank(rows, text, screen, limit):
     query = _normalize(text[:1000]) if isinstance(text, str) else ''
     if not query or limit < 1:
         return []
+    # A question particle at the end and a request for help can look negative.
+    query = re.sub(r' (?:duoc )?khong$', '', query)
+    query = re.sub(r'^(?:i (?:don t|dont|do not) know how to|why (?:can t|cant|cannot) i) ', '', query)
+    if _has(query, r'waiting (?:for me|to be)|pending (?:my|approval)|awaiting (?:my|approval)|'
+                   r'what (?:do i|does my team) (?:need|have) to approve|anything (?:for me )?to approve|'
+                   r'(?:is|are) there .* (?:to approve|waiting|pending)|do i have .* to approve|'
+                   r'cho (?:toi|minh) duyet|nao (?:dang )?cho duyet|menunggu persetujuan'):
+        return []
     # Apostrophes become spaces during normalisation, including curly ones.
     if (_has(query, r'not|don t|dont|never|can t|cannot|won t|khong|jangan|tidak') or
             _has(unicodedata.normalize('NFC', text[:1000].casefold()), 'đừng')):
         return []
     if _has(query, r'why|tai sao|vi sao|kenapa|mengapa|who approves|ai duyet|siapa yang menyetujui|'
-                   r'entitled|eligible|entitlement|pay rate|overtime rate|how many days do i get|'
+                   r'entitled|eligible|entitlement|overtime rate|how many days do i get|'
                    r'how much does|how much did payroll|who approved|how many people|'
                    r'quyen loi|duoc huong|berhak|jatah cuti'):
+        return []
+    if _has(query, 'pay rate') and not _has(query, 'change|increase|raise|update'):
         return []
     if _has(query, r'how many days of') and not _has(query, r'left|remaining'):
         return []
@@ -389,6 +438,11 @@ def _rank(rows, text, screen, limit):
         return []
     if _has(query, r'what is|what are|la gi|apa itu') and not _has(query, _SLIP + r'|home page|leave balance'):
         return []
+    # A mixed search defaults to self-service for a personal correction.
+    # In the office drawer the same short question opens attendance review.
+    if ({'time.fix-a-clock-time', 'office.fix-a-clock-time'} <= {row['key'] for row in rows} and
+            _score('time.fix-a-clock-time', query) and query not in _terms('office.fix-a-clock-time')):
+        rows = [row for row in rows if row['key'] != 'office.fix-a-clock-time']
     ranked = sorted(((_score(row['key'], query), row) for row in rows), key=lambda pair: -pair[0])
     if not ranked or not ranked[0][0]:
         # Only a request about the current screen can fall back to it. An

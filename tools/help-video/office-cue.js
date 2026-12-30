@@ -6,9 +6,9 @@ const { minimumMs } = require('./captions');
 // the shortest other story has nine (payroll without an attendance warning).
 // Time spent typing and loading already counts towards this pace. Never take
 // time away from the text, the voice or the two live visibility checks.
-function cueDuration(hire, number, elapsedMs, minimum) {
+function cueDuration(hire, number, elapsedMs, minimum, readingFloor = 5500) {
   const end = hire ? 95000 * Math.min(1, number / 13) : 60000 * Math.min(1, number / 9);
-  return Math.max(hire ? 5000 : 5500, minimum, Math.round(end) - elapsedMs);
+  return Math.max(hire ? 5000 : readingFloor, minimum, Math.round(end) - elapsedMs);
 }
 
 // Scroll the nearest real panel only. In the hire studio the stage grows with
@@ -121,7 +121,7 @@ function makeOutline(el, { text, hire }) {
   };
 }
 
-async function wideCue(kit, target, { also = [], pointAt, text, action, pick, beforeMove, preoutline = false } = {}) {
+async function wideCue(kit, target, { also = [], pointAt, text, action, pick, beforeMove, keyboard = false, preoutline = false } = {}) {
   const pending = kit.pendingCue;
   if (!pending) throw new Error('Expected a caption before the office target');
   kit.pendingCue = null;
@@ -158,9 +158,13 @@ async function wideCue(kit, target, { also = [], pointAt, text, action, pick, be
         frames.push(await el.evaluateHandle(makeOutline, { hire, text: el === target && text }));
       }
       if (preoutline && !beforeMove) await show();
-      // In the wage caption the pointer starts beside the field. Both it
-      // and the rail button must be outlined before typing starts.
-      if (!beforeMove) await move();
+      // A drawer button can be inside the area reserved for notifications.
+      // Outline and check it as usual, leaving the pointer parked for Enter.
+      if (keyboard) {
+        if (action !== 'click') throw new Error('Keyboard activation requires a button');
+        await target.focus();
+        await kit.office.settle(target, { also: companions });
+      } else if (!beforeMove) await move();
     };
     // Finish creating the handles before cleanup even if speech synthesis fails.
     const [speech, view] = await Promise.allSettled([kit.narration.measure(title), ready()]);
@@ -168,7 +172,7 @@ async function wideCue(kit, target, { also = [], pointAt, text, action, pick, be
     if (speech.status === 'rejected') throw speech.reason;
     await show();
     const start = Date.now();
-    const planned = cueDuration(hire, check.cue, start - kit.started, minimumMs(title, kit.lang, speech.value));
+    const planned = cueDuration(hire, check.cue, start - kit.started, minimumMs(title, kit.lang, speech.value), kit.meta.readingFloor);
     const cue = { title, start: (start - kit.started) / 1000, end: (start + planned - kit.started) / 1000 };
     kit.cues.push(cue);
     if (chapter) kit.chapters.push({ start: kit.cues.length === 1 ? 0 : cue.start, title: chapter });
@@ -190,23 +194,24 @@ async function wideCue(kit, target, { also = [], pointAt, text, action, pick, be
       await kit.office.settle(target, { also: companions });
       await kit.office.checkOverlays('before ' + action);
       if (!await target.isEnabled()) throw new Error('Disabled office control');
-      if (!position) throw new Error('No clear point on the office control');
+      if (!keyboard && !position) throw new Error('No clear point on the office control');
       await frames[0].evaluate(frame => frame.inspect());
       // Show the press on the original screen. Release only after the pulse,
       // so an opening drawer cannot inherit a pulse over an unrelated action.
       await waitUntil(start + duration - 480);
-      if (action === 'click') {
+      if (action === 'click' && !keyboard) {
         await target.evaluate((el, p) => {
           const hit = document.elementFromPoint(p.x, p.y);
           if (!el.contains(hit) || hit.closest('.lrn-i, .lrn-gloss')) throw new Error('Click target changed');
         }, kit.lastPoint);
         await kit.page.mouse.down();
-      } else {
+      } else if (!keyboard) {
         await kit.page.evaluate(() => dispatchEvent(new Event('hv-selection')));
       }
     }
     await waitUntil(start + duration);
-    if (action === 'click') await kit.page.mouse.up();
+    if (keyboard) await target.press('Enter');
+    else if (action === 'click') await kit.page.mouse.up();
     check.ok = true;
   } catch (error) {
     check.detail = error.message;

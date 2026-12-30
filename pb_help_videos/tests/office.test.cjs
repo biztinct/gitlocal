@@ -16,7 +16,7 @@ const { choices, preferencesFor, matchesScreen, Playback, startingGuide, duratio
     });
 
 test("catalogue has only public guide information and supported screen languages", () => {
-    assert.equal(office.length, 4);
+    assert.equal(office.length, 10);
     assert.equal(rows.filter((r) => r.role === "employee").length, 20);
     assert.equal(new Set(rows.map(r => r.key)).size, rows.length);
     assert.doesNotMatch(JSON.stringify(rows), /odoo|@|recordedAt|password|login|\.mp4|run\.json/i);
@@ -26,6 +26,11 @@ test("catalogue has only public guide information and supported screen languages
         for (const [code, text] of Object.entries(row.langs)) {
             assert.equal(text.title, meta.title[code]);
             assert.deepEqual(text.phrases, meta.ask[code]);
+            if (text.seconds === null) {
+                assert.equal(meta.set, 6);
+                assert.deepEqual([text.voices, text.captions], [[], []]);
+                continue;
+            }
             assert.ok(text.seconds > 0);
             for (const kind of ["voices", "captions"]) {
                 assert.deepEqual(text[kind], code === "id" ? [] : ["en", "vi", "id"]);
@@ -34,9 +39,9 @@ test("catalogue has only public guide information and supported screen languages
     }
 });
 
-test("the real Workforce tabs and the two catalogue permissions agree", () => {
+test("the real Workforce tabs and the catalogue permissions agree", () => {
     const mission = read("pb_mission/static/src/js/pb_mission.js");
-    for (const lens of ["timeoff", "close"]) {
+    for (const lens of ["timeoff", "close", "overtime", "schedule", "time"]) {
         const tab = mission.split('key: "' + lens + '", icon:')[1].split("features:")[0];
         const groups = JSON.parse(tab.match(/groups:\s*(\[[^\]]+\])/)[1]);
         const row = office.find((g) => g.screen.lens === lens);
@@ -53,6 +58,13 @@ test("screen matching distinguishes the two Workforce tabs, the queue and other 
     assert.deepEqual(match("pb_pay_hub", "run"), []);
     assert.deepEqual(match("pb_new_hire_studio"), ["office.add-an-employee"]);
     assert.deepEqual(match("pb_people_hub", "employees"), []);
+    assert.deepEqual(match("pb_people_hub", "exits"), ["office.record-a-leaver"]);
+    assert.deepEqual(match("pb_contracts"), ["office.change-pay"]);
+    assert.deepEqual(match("pb_pay_hub", "deliver"), ["office.send-payslips"]);
+    assert.deepEqual(match("pb_workforce", "time", "exceptions"), ["office.fix-a-clock-time"]);
+    assert.deepEqual(match("pb_workforce", "time", "week"), []);
+    assert.deepEqual(match("pb_workforce", "schedule"), ["office.plan-shifts"]);
+    assert.deepEqual(match("pb_workforce", "overtime"), ["office.approve-overtime"]);
 });
 
 test("Indonesian defaults and remembered choices are separate for each user and database", () => {

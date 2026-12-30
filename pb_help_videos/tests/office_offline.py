@@ -4,6 +4,7 @@ import sys
 import xml.etree.ElementTree as ET
 import unittest
 from contextlib import nullcontext
+from copy import deepcopy
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from types import SimpleNamespace as Obj
@@ -57,6 +58,15 @@ class Env(dict):
         self['hr.payslip.run'] = Obj(has_access=lambda mode: mode == 'read' and self.allowed)
         self['pb.new.hire'] = Obj(_gate=self.check)
         self['pb.timeoff'] = self['pb.close'] = Obj(_require_officer=self.check)
+        self['pb.ot.desk'] = Obj(_require_manager=self.check)
+        self['pb.time.hub'] = self['hr.shift.planning.grid'] = Obj(_require_officer=self.check)
+        self['pb.attendance.flow'] = Obj(_is_officer=lambda: self.allowed)
+        self['hr.shift.planning'] = self['pb.resignation'] = Obj(has_access=lambda mode: self.allowed)
+        self['pb.pay.delivery'] = Obj(_require_access=self.check)
+        self['pb.contracts'] = Obj(_pbpb_can_change=lambda: self.allowed)
+        self['pb.job.change'] = Obj(_may_prepare=lambda: self.allowed)
+        self['pb.pay.builder'] = Obj(change_send=self.check)
+        self['pb.exits'] = Obj(_can_write=lambda: self.allowed)
         self['pb.wf.lock'] = Obj(_pb_can_manage=lambda: self.allowed)
 
     def check(self):
@@ -168,6 +178,54 @@ class Office(unittest.TestCase):
         for name in names:
             (folder / name).write_bytes(b'file')
         return folder
+
+    def test_new_office_gates_and_private_media(self):
+        rows = deepcopy(self.rows)
+        new = [row for row in rows.values() if row['order'] > 24]
+        self.assertEqual(len(new), 6)
+        self.enterContext(patch.object(v, 'catalogue', return_value=rows))
+        for row in new:
+            key = row['key']
+            with self.subTest(key=key):
+                self.put(key, 'en.en.mp4')
+                row['langs']['en']['seconds'] = None
+                self.assertFalse(v._screen_files(self.root, key, 'en'))
+                row['langs']['en']['seconds'] = 90
+                self.env.groups.clear()
+                if row['access'].get('groups'):
+                    self.assertFalse(v.office_allowed(self.env, row))
+                    self.env.groups.add(row['access']['groups'][0])
+                self.assertTrue(v.office_allowed(self.env, row))
+                self.assertEqual([g['key'] for g in v._office_videos(self.env, row['screen'])], [key])
+                for bucket, item in [('items', 1), ('sections', 2)]:
+                    self.env.visibility[bucket][item] = 'locked'
+                    self.assertFalse(v.office_allowed(self.env, row))
+                    self.env.visibility[bucket][item] = 'on'
+                self.env.allowed = False
+                self.assertFalse(v.office_allowed(self.env, row))
+                self.assertEqual(routes.office_video_media(key, 'en.en.mp4'), 404)
+                self.env.allowed = True
+                self.env.portal_only = True
+                self.assertFalse(v.office_allowed(self.env, row))
+                self.env.portal_only = False
+
+    def test_disabled_exit_feature(self):
+        self.env.groups.add('pb_lifecycle.group_lifecycle_manager')
+        self.env['pb.tenancy'] = Obj(feature_state=lambda key: (False, 'lock', ''))
+        self.assertFalse(v.office_allowed(self.env, self.rows['office.record-a-leaver']))
+
+    def test_role_neighbours(self):
+        for question, work, personal in [
+            ('How do I fix a clock time?', 'office.fix-a-clock-time', 'time.fix-a-clock-time'),
+            ('How do I approve an overtime request?', 'office.approve-overtime', None),
+            ('How do I request overtime?', None, 'time.ask-for-overtime'),
+            ('Where can I send payslips?', 'office.send-payslips', None),
+            ('Where can I open my payslip?', None, 'pay.open-your-payslip'),
+        ]:
+            for role, key in [('employee', personal), ('office', work)]:
+                with self.subTest(question=question, role=role):
+                    rows = [r for r in self.rows.values() if r['role'] == role]
+                    self.assertEqual([r['key'] for r in v._rank(rows, question, None, 2)], [key] if key else [])
 
     def test_offer_corpus(self):
         rows = list(self.rows.values())

@@ -1,0 +1,104 @@
+N4 recording run 1, 30 Dec. office.record-a-leaver PASSED en+vi (88 s). Seed main + exit variants pass twice. The five below FAILED. Diagnostics (failed-<n>.png, run.json) are in tools/help-video/out/<case>/<lang>/ in this worktree — look at the pictures.
+
+=== office.approve-overtime
+FAIL Complete case at step 7: step 7: No clear point on the office control
+FAIL Every office caption has a checked target: Expected true, saw false
+FAIL Office duration and chapters: Expected true, saw false
+office.approve-overtime en: FAIL (57.741s) tools/help-video/out/office.approve-overtime/en
+office.approve-overtime vi: expected a complete recording, saw locator.waitFor: Timeout 20000ms exceeded.
+Call log:
+  - waiting for locator('[data-coach="wf-ot-queue"] .ot-card .nm:text-is("Lan Nguyen")') to be visible
+
+
+=== office.fix-a-clock-time
+FAIL Complete case at step 2: Expected values to be strictly equal:
+
+0 !== 1
+
+FAIL Office duration and chapters: Expected true, saw false
+office.fix-a-clock-time en: FAIL (25.493s) tools/help-video/out/office.fix-a-clock-time/en
+FAIL Complete case at step 2: Expected values to be strictly equal:
+
+0 !== 1
+
+FAIL Office duration and chapters: Expected true, saw false
+office.fix-a-clock-time vi: FAIL (26.423s) tools/help-video/out/office.fix-a-clock-time/vi
+
+=== office.plan-shifts
+R1: expected at most 120 seconds, recorded 148.11s
+FAIL Office duration and chapters: Expected true, saw false
+office.plan-shifts en: FAIL (148.11s) tools/help-video/out/office.plan-shifts/en
+R1: expected at most 120 seconds, recorded 149.577s
+FAIL Office duration and chapters: Expected true, saw false
+office.plan-shifts vi: FAIL (149.577s) tools/help-video/out/office.plan-shifts/vi
+
+=== office.send-payslips
+FAIL Complete case at step 7: Expected values to be strictly deep-equal:
++ actual - expected
+
+  [
+-   3,
+    0,
+    0,
+    0,
++   0
+  ]
+
+FAIL Office duration and chapters: Expected true, saw false
+office.send-payslips en: FAIL (51.878s) tools/help-video/out/office.send-payslips/en
+FAIL Complete case at step 7: Expected values to be strictly deep-equal:
++ actual - expected
+
+  [
+-   3,
+    0,
+    0,
+    0,
++   0
+  ]
+
+FAIL Office duration and chapters: Expected true, saw false
+office.send-payslips vi: FAIL (55.553s) tools/help-video/out/office.send-payslips/vi
+
+=== office.change-pay
+FAIL Complete case at step 1: step 2: locator.evaluate: Error: No clear place beside the explanation
+    at officePointer (eval at evaluate (:234:30), <anonymous>:44:23)
+    at UtilityScript.evaluate (<anonymous>:236:17)
+    at UtilityScript.<anonymous> (<anonymous>:1:44)
+FAIL Office duration and chapters: Expected true, saw false
+office.change-pay en: FAIL (11.407s) tools/help-video/out/office.change-pay/en
+FAIL Complete case at step 1: step 2: locator.evaluate: Error: No clear place beside the explanation
+    at officePointer (eval at evaluate (:234:30), <anonymous>:44:23)
+    at UtilityScript.evaluate (<anonymous>:236:17)
+    at UtilityScript.<anonymous> (<anonymous>:1:44)
+FAIL Office duration and chapters: Expected true, saw false
+office.change-pay vi: FAIL (10.187s) tools/help-video/out/office.change-pay/vi
+
+=== Orchestrator's observations from the failure pictures (30 Dec)
+- change-pay (failed-1.png, en): the contract drawer for Lan Nguyen is open on Terms; "Change pay" is a full-width
+  button inside the MONTHLY WAGE card, under the links "Work back from take-home" and "Build from a total". The
+  pointer helper found "No clear place beside the explanation" at step 2 — the kit could not place the pointer/caption
+  next to its target in the narrow card. Fix in the case/kit (choose another anchor or allow placement below).
+- fix-a-clock-time (failed-1.png, en): Workforce → Time → Exceptions. The week control reads "21 – 27 Dec" but the
+  step strip reads "Mon 28 Dec 2026 – Sun 3 Jan 2027" and the queue shows ONE exception: "MONDAY 28 DECEMBER ·
+  Lan Nguyen · Sales 08:00 AM – 05:00 PM · No clock-in or clock-out" (this week), not Minh's missing clock-out of
+  last week. So at step 2 the case expected 1 row for Minh and saw 0. Either the previous-week click did not load
+  last week's queue (look for a real product fault: week control and queue disagree) or the seeded punch for Minh
+  is not an exception of the kind the queue lists. Decide from the code which; if the screen is wrong (control says
+  one week, list shows another) that is a fault a user would trip on: fix it in the product.
+- send-payslips (failed-1.png, en): Pay out for "Sunrise · December 2026" shows "0 payslips ready, 3 left out —
+  view" in Bank file, "3 recipients" in Payslips out, and after "Send payslips" the result was [0,0,0,0] instead of
+  3 sent. The practice machine had NO PDF maker in run 1 (wkhtmltopdf missing); it is installed now and will be on
+  PATH for run 2, so this may pass unchanged — but check that the case fails with a clear message when PDFs cannot
+  be made, and check why all 3 are "left out" of the bank file (if that is just missing bank details in the
+  practice data and it is visible on the filmed screen, seed bank accounts so the screen looks healthy).
+- approve-overtime: en failed at step 7 "No clear point on the office control"; vi could not find
+  '[data-coach="wf-ot-queue"] .ot-card .nm:text-is("Lan Nguyen")' within 20 s (see its pictures; in vi the
+  waiting card may be folded under a different stage, or the name element differs).
+- plan-shifts: both pictures complete but 148 s and 150 s; the ceiling is 120 s. Shorten (fewer shifts shown one
+  by one, shorter captions), keep 3–6 chapters.
+- The practice app log shows repeated tracebacks while serving: pb_me_portal/models/ess_landing.py line 130
+  `_pb_portal_only` → `_pb_employee_only` → hr.employee search → biz_access/models/studio_policy.py line 254
+  `_studio_guarded` → `pb.access._studio_policy_sources` → ensure_one on an empty res.users ("Expected singleton:
+  res.users()"). That is main's code (another session's access work), not yours: do not change it, but tell me
+  if any of your cases depends on it.

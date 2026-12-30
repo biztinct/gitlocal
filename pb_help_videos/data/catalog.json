@@ -1649,5 +1649,424 @@
         "captions": []
       }
     }
+  },
+  {
+    "key": "office.approve-overtime",
+    "order": 25,
+    "role": "office",
+    "shape": "wide",
+    "learn": [
+      "wftime",
+      "wftoday"
+    ],
+    "group": "Workforce",
+    "screen": {
+      "tag": "pb_workforce",
+      "lens": "overtime"
+    },
+    "access": {
+      "menu": "pb_mission.item_workforce",
+      "rule": "overtime",
+      "groups": [
+        "hr_attendance.group_hr_attendance_manager",
+        "om_hr_payroll.group_hr_payroll_manager"
+      ]
+    },
+    "langs": {
+      "en": {
+        "title": "Approve an overtime request",
+        "seconds": 83,
+        "phrases": [
+          "approve overtime",
+          "approve an overtime request"
+        ],
+        "voices": [
+          "en",
+          "vi",
+          "id"
+        ],
+        "captions": [
+          "en",
+          "vi",
+          "id"
+        ]
+      },
+      "vi": {
+        "title": "Duyệt yêu cầu tăng ca",
+        "seconds": 83,
+        "phrases": [
+          "duyệt tăng ca",
+          "duyệt yêu cầu làm thêm giờ"
+        ],
+        "voices": [
+          "en",
+          "vi",
+          "id"
+        ],
+        "captions": [
+          "en",
+          "vi",
+          "id"
+        ]
+      },
+      "id": {
+        "title": "Setujui pengajuan lembur",
+        "seconds": 83,
+        "phrases": [
+          "setujui lembur",
+          "menyetujui pengajuan lembur"
+        ],
+        "voices": [],
+        "captions": []
+      }
+    }
+  },
+  {
+    "key": "office.fix-a-clock-time",
+    "order": 26,
+    "role": "office",
+    "shape": "wide",
+    "learn": [
+      "wftime"
+    ],
+    "group": "Workforce",
+    "screen": {
+      "tag": "pb_workforce",
+      "lens": "time",
+      "tab": "exceptions"
+    },
+    "access": {
+      "menu": "pb_mission.item_workforce",
+      "rule": "exceptions",
+      "groups": [
+        "hr_attendance.group_hr_attendance_officer"
+      ]
+    },
+    "langs": {
+      "en": {
+        "title": "Fix a missing clock-out for someone",
+        "seconds": 90,
+        "phrases": [
+          "fix an employee clock time",
+          "correct a missing clock-out"
+        ],
+        "voices": [
+          "en",
+          "vi",
+          "id"
+        ],
+        "captions": [
+          "en",
+          "vi",
+          "id"
+        ]
+      },
+      "vi": {
+        "title": "Sửa giờ ra bị thiếu cho nhân viên",
+        "seconds": 96,
+        "phrases": [
+          "sửa giờ ra cho nhân viên",
+          "sửa giờ chấm công bị thiếu"
+        ],
+        "voices": [
+          "en",
+          "vi",
+          "id"
+        ],
+        "captions": [
+          "en",
+          "vi",
+          "id"
+        ]
+      },
+      "id": {
+        "title": "Perbaiki jam pulang karyawan yang hilang",
+        "seconds": 90,
+        "phrases": [
+          "perbaiki jam absen karyawan",
+          "koreksi jam pulang yang hilang"
+        ],
+        "voices": [],
+        "captions": []
+      }
+    }
+  },
+  {
+    "key": "office.plan-shifts",
+    "order": 27,
+    "role": "office",
+    "shape": "wide",
+    "learn": [],
+    "group": "Workforce",
+    "screen": {
+      "tag": "pb_workforce",
+      "lens": "schedule"
+    },
+    "access": {
+      "menu": "pb_mission.item_workforce",
+      "rule": "schedule",
+      "groups": [
+        "hr_attendance.group_hr_attendance_officer"
+      ]
+    },
+    "langs": {
+      "en": {
+        "title": "Plan and publish next week’s shifts",
+        "seconds": 61,
+        "phrases": [
+          "plan shifts",
+          "publish the roster",
+          "assign shifts"
+        ],
+        "voices": [
+          "en",
+          "vi",
+          "id"
+        ],
+        "captions": [
+          "en",
+          "vi",
+          "id"
+        ]
+      },
+      "vi": {
+        "title": "Xếp và công khai ca làm tuần tới",
+        "seconds": 61,
+        "phrases": [
+          "xếp ca",
+          "công khai lịch ca",
+          "phân ca"
+        ],
+        "voices": [
+          "en",
+          "vi",
+          "id"
+        ],
+        "captions": [
+          "en",
+          "vi",
+          "id"
+        ]
+      },
+      "id": {
+        "title": "Atur dan terbitkan jadwal sif minggu depan",
+        "seconds": 61,
+        "phrases": [
+          "atur jadwal sif",
+          "terbitkan jadwal kerja",
+          "buat jadwal shift"
+        ],
+        "voices": [],
+        "captions": []
+      }
+    }
+  },
+  {
+    "key": "office.send-payslips",
+    "order": 28,
+    "role": "office",
+    "shape": "wide",
+    "learn": [
+      "afterrun"
+    ],
+    "group": "Payroll",
+    "screen": {
+      "tag": "pb_pay_hub",
+      "lens": "deliver"
+    },
+    "access": {
+      "menu": "pb_payhub.item_pay_run",
+      "rule": "delivery"
+    },
+    "langs": {
+      "en": {
+        "title": "Send payslips to employees",
+        "seconds": 97,
+        "phrases": [
+          "send payslips",
+          "email pay slips",
+          "deliver payslips"
+        ],
+        "voices": [
+          "en",
+          "vi",
+          "id"
+        ],
+        "captions": [
+          "en",
+          "vi",
+          "id"
+        ]
+      },
+      "vi": {
+        "title": "Gửi phiếu lương cho nhân viên",
+        "seconds": 95,
+        "phrases": [
+          "gửi phiếu lương",
+          "gửi phiếu lương qua email"
+        ],
+        "voices": [
+          "en",
+          "vi",
+          "id"
+        ],
+        "captions": [
+          "en",
+          "vi",
+          "id"
+        ]
+      },
+      "id": {
+        "title": "Kirim slip gaji kepada karyawan",
+        "seconds": 97,
+        "phrases": [
+          "kirim slip gaji",
+          "mengirim slip gaji ke karyawan"
+        ],
+        "voices": [],
+        "captions": []
+      }
+    }
+  },
+  {
+    "key": "office.change-pay",
+    "order": 29,
+    "role": "office",
+    "shape": "wide",
+    "learn": [
+      "payreview"
+    ],
+    "group": "People",
+    "screen": {
+      "tag": "pb_contracts"
+    },
+    "access": {
+      "menu": "pb_people_hub.item_people",
+      "rule": "pay",
+      "groups": [
+        "hr_contract.group_hr_contract_manager"
+      ]
+    },
+    "langs": {
+      "en": {
+        "title": "Change someone’s pay from a date",
+        "seconds": 85,
+        "phrases": [
+          "change someone’s pay",
+          "change an employee’s salary",
+          "give a pay rise"
+        ],
+        "voices": [
+          "en",
+          "vi",
+          "id"
+        ],
+        "captions": [
+          "en",
+          "vi",
+          "id"
+        ]
+      },
+      "vi": {
+        "title": "Thay đổi lương từ một ngày đã chọn",
+        "seconds": 84,
+        "phrases": [
+          "thay đổi lương",
+          "tăng lương cho nhân viên"
+        ],
+        "voices": [
+          "en",
+          "vi",
+          "id"
+        ],
+        "captions": [
+          "en",
+          "vi",
+          "id"
+        ]
+      },
+      "id": {
+        "title": "Ubah gaji mulai tanggal tertentu",
+        "seconds": 85,
+        "phrases": [
+          "ubah gaji karyawan",
+          "naikkan gaji"
+        ],
+        "voices": [],
+        "captions": []
+      }
+    }
+  },
+  {
+    "key": "office.record-a-leaver",
+    "order": 30,
+    "role": "office",
+    "shape": "wide",
+    "learn": [
+      "exits"
+    ],
+    "group": "People",
+    "screen": {
+      "tag": "pb_people_hub",
+      "lens": "exits"
+    },
+    "access": {
+      "menu": "pb_people_hub.item_people",
+      "rule": "exits",
+      "groups": [
+        "pb_lifecycle.group_lifecycle_manager",
+        "pb_lifecycle.group_lifecycle_admin",
+        "base.group_system"
+      ]
+    },
+    "langs": {
+      "en": {
+        "title": "Record a leaver’s last day",
+        "seconds": 88,
+        "phrases": [
+          "record a leaver",
+          "approve a resignation",
+          "record someone leaving"
+        ],
+        "voices": [
+          "en",
+          "vi",
+          "id"
+        ],
+        "captions": [
+          "en",
+          "vi",
+          "id"
+        ]
+      },
+      "vi": {
+        "title": "Ghi nhận ngày làm việc cuối cùng",
+        "seconds": 88,
+        "phrases": [
+          "ghi nhận nhân viên nghỉ việc",
+          "duyệt đơn nghỉ việc"
+        ],
+        "voices": [
+          "en",
+          "vi",
+          "id"
+        ],
+        "captions": [
+          "en",
+          "vi",
+          "id"
+        ]
+      },
+      "id": {
+        "title": "Catat hari terakhir karyawan",
+        "seconds": 88,
+        "phrases": [
+          "catat karyawan keluar",
+          "setujui pengunduran diri"
+        ],
+        "voices": [],
+        "captions": []
+      }
+    }
   }
 ]

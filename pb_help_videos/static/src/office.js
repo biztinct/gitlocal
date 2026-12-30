@@ -8,17 +8,29 @@ import { renderToElement } from "@web/core/utils/render";
 import { session } from "@web/session";
 import { hubPlace } from "@pb_hub/js/hub_place";
 import { ic } from "@pb_import_kit/js/import_icons";
-import { LEARN_LENSES } from "@pb_learn/hub/learn_hub";
+import { patch } from "@web/core/utils/patch";
+import { LearnHub, LEARN_LENSES } from "@pb_learn/hub/learn_hub";
 import { choices, duration, matchesScreen, Playback, preferencesFor, startingGuide } from "./office_logic";
 
 const languages = { en: "English", vi: "Tiếng Việt", id: "Bahasa Indonesia" };
 
+// The guide can be in a different language from the account.
+function label(lang, en, vi, fallback) {
+    return lang === "vi" ? vi : lang === "en" ? en : fallback;
+}
+
+function videoTitle(lang) {
+    return label(lang, "Help videos", "Video hướng dẫn", _t("Help videos"));
+}
+
 class Player extends Component {
     static template = "pb_help_videos.Player";
     static props = { guide: Object };
+    _t = _t;
 
     setup() {
         const guide = this.props.guide;
+        this.label = (en, vi, fallback) => label(guide.page_lang, en, vi, fallback);
         this.preferences = useService("pb_help_videos").preferences;
         this.languages = languages;
         this.state = useState(choices(guide, this.preferences.saved));
@@ -72,7 +84,11 @@ class GuideDialog extends Component {
     }
 
     get title() {
-        return this.state.guide?.title || _t("Help videos");
+        return this.state.guide?.title || videoTitle(this.props.guides[0].page_lang);
+    }
+
+    get closeLabel() {
+        return label(this.props.guides[0].page_lang, "Close", "Đóng", _t("Close"));
     }
 
     select(guide) {
@@ -94,15 +110,17 @@ registry.category("services").add("pb_help_videos", {
             preferences: preferencesFor(session.db, user.userId),
             async open(key, opener = document.activeElement, lang) {
                 try {
-                    const guide = (await list()).find((g) => g.key === key);
-                    if (guide) {
-                        show([startingGuide(guide, lang)], opener);
+                    const keys = new Set(key.split(","));
+                    const matches = (await list()).filter(g => keys.has(g.key));
+                    if (matches.length) {
+                        show(matches.map(g => startingGuide(g, lang)), opener);
                         return true;
                     }
                 } catch {
                     // Use the same message for a missing file and lost access.
                 }
-                notification.add(_t("This video is not available."), { type: "warning" });
+                notification.add(label(lang, "This video is not available.", "Video này không khả dụng.",
+                    _t("This video is not available.")), { type: "warning" });
                 return false;
             },
         };
@@ -147,12 +165,37 @@ registry.category(LEARN_LENSES).add("help_videos", {
     key: "help_videos", icon: "video", label: _t("Help videos"), Component: Library,
 }, { sequence: 20 });
 
+// The hub copies registry entries once. Refresh just this tab when either
+// language switch changes, without altering the account or hub selection.
+patch(LearnHub.prototype, {
+    setup() {
+        super.setup(...arguments);
+        const lens = this.config.lenses.find(l => l.key === "help_videos");
+        if (!lens) return;
+        try {
+            lens.label = videoTitle(JSON.parse(localStorage.getItem("pbLearnPrefs") || "{}").lang);
+        } catch {
+            // Storage is optional.
+        }
+        useBus(this.env.bus, "PB-VIDEO-LANGUAGE", ({ detail }) => {
+            lens.label = videoTitle(detail);
+            this.render(true);
+        });
+    },
+});
+
 // The host modules are optional. Use their existing header anchors so an
 // absent app cannot break template loading or require an extra installation.
 const headers = {
-    pb_pay_hub: { runs: ".pbr--embedded .pbr-head" },
+    pb_pay_hub: { runs: ".pbr--embedded .pbr-head",
+        deliver: '.pbpd-picker-head, [data-coach="dl-slips"] .lane-h' },
+    pb_contracts: { "": '[data-coach="ct-head"]' },
+    pb_people_hub: { exits: ".exb-head-actions" },
     pb_new_hire_studio: { "": ".pbnh .pbgs-crumb" },
     pb_workforce: {
+        overtime: '[data-coach="wf-ot-queue"] .panel-h',
+        time: '[data-coach="wf-exceptions"] .pbaf-panel.exceptions .panel-h',
+        schedule: ".pbsc .pbsc-tools",
         timeoff: '[data-coach="wf-leave-queue"] .panel-h',
         close: '[data-coach="wf-close"]',
     },
@@ -181,7 +224,7 @@ class ScreenHint extends Component {
                 const root = document.querySelector(".o_action_manager");
                 if (!guides.length || !root) return;
                 button = renderToElement("pb_help_videos.Hint", { ic, guides });
-                if (tag === "pb_new_hire_studio" || (tag === "pb_workforce" && lens === "timeoff")) {
+                if (lens !== "runs" && lens !== "close") {
                     button.classList.add("pbhvo-compact");
                     button.title = button.querySelector(".pbhvo-label").textContent;
                 }

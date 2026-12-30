@@ -39,7 +39,7 @@
         <Dialog title="title" size="'lg'" footer="false" contentClass="'pbim pbhvo-dialog'">
             <t t-set-slot="header">
                 <h2 t-ref="heading" class="modal-title" t-esc="title"/>
-                <button type="button" class="pbim-btn ghost" t-on-click="props.close">Close</button>
+                <button type="button" class="pbim-btn ghost" t-on-click="props.close" t-esc="closeLabel"/>
             </t>
             <Player t-if="state.guide" guide="state.guide" t-key="state.guide.key"/>
             <GuideRows t-else="" guides="props.guides" select.bind="select"/>
@@ -52,7 +52,7 @@
                t-on-loadedmetadata="() => this.playback.ready()" t-on-error="() => this.state.error = true"/>
         <div class="pbhvo-options">
             <label>
-                <span>Voice</span>
+                <span t-esc="label('Voice', 'Giọng đọc', _t('Voice'))"></span>
                 <select t-on-change="(ev) => this.change('voice', ev.target.value)">
                     <option t-foreach="languages" t-as="code" t-key="code" t-att-value="code"
                             t-att-lang="code" t-att-selected="state.voice === code"
@@ -60,9 +60,9 @@
                 </select>
             </label>
             <label>
-                <span>Captions</span>
+                <span t-esc="label('Captions', 'Phụ đề', _t('Captions'))"></span>
                 <select t-on-change="(ev) => this.change('captions', ev.target.value)">
-                    <option value="off" t-att-selected="state.captions === 'off'">Off</option>
+                    <option value="off" t-att-selected="state.captions === 'off'" t-esc="label('Off', 'Tắt', _t('Off'))"></option>
                     <option t-foreach="languages" t-as="code" t-key="code" t-att-value="code"
                             t-att-lang="code" t-att-selected="state.captions === code"
                             t-att-disabled="!props.guide.captions.includes(code)" t-esc="languages[code]"/>
@@ -70,10 +70,10 @@
             </label>
         </div>
         <div role="status" t-if="state.voice !== props.guide.lang or props.guide.page_lang !== props.guide.lang">
-            <span t-if="props.guide.lang === 'en'">The screens in this video are in English.</span>
-            <span t-else="">The screens in this video are in Vietnamese.</span>
+            <span t-if="props.guide.lang === 'en'" t-esc="label('The screens in this video are in English.', 'Các màn hình trong video này dùng tiếng Anh.', _t('The screens in this video are in English.'))"></span>
+            <span t-else="" t-esc="label('The screens in this video are in Vietnamese.', 'Các màn hình trong video này dùng tiếng Việt.', _t('The screens in this video are in Vietnamese.'))"></span>
         </div>
-        <p t-if="state.error" role="alert">This video could not play. Please try again.</p>
-        <p t-elif="state.trackError" role="alert">These captions could not load. Try another language.</p>
+        <p t-if="state.error" role="alert" t-esc="label('This video could not play. Please try again.', 'Không phát được video này. Vui lòng thử lại.', _t('This video could not play. Please try again.'))"></p>
+        <p t-elif="state.trackError" role="alert" t-esc="label('These captions could not load. Try another language.', 'Không tải được phụ đề. Hãy thử ngôn ngữ khác.', _t('These captions could not load. Try another language.'))"></p>
     </t>
 </templates>
