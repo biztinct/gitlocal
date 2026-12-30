@@ -484,7 +484,7 @@ msgstr "Ngân hàng MB"
 #. odoo-javascript
 #: code:addons/pb_pay_delivery/static/src/xml/pb_pay_delivery.xml:0
 msgid "Money out"
-msgstr "Hết tiền"
+msgstr "Tiền chi ra"
 
 #. module: pb_pay_delivery
 #. odoo-javascript

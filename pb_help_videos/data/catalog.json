@@ -1763,7 +1763,7 @@
       },
       "vi": {
         "title": "Sửa giờ ra bị thiếu cho nhân viên",
-        "seconds": 96,
+        "seconds": 90,
         "phrases": [
           "sửa giờ ra cho nhân viên",
           "sửa giờ chấm công bị thiếu"
@@ -2022,7 +2022,7 @@
     "langs": {
       "en": {
         "title": "Record a leaver’s last day",
-        "seconds": 88,
+        "seconds": 97,
         "phrases": [
           "record a leaver",
           "approve a resignation",
@@ -2041,7 +2041,7 @@
       },
       "vi": {
         "title": "Ghi nhận ngày làm việc cuối cùng",
-        "seconds": 88,
+        "seconds": 98,
         "phrases": [
           "ghi nhận nhân viên nghỉ việc",
           "duyệt đơn nghỉ việc"
@@ -2059,7 +2059,7 @@
       },
       "id": {
         "title": "Catat hari terakhir karyawan",
-        "seconds": 88,
+        "seconds": 97,
         "phrases": [
           "catat karyawan keluar",
           "setujui pengunduran diri"

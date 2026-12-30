@@ -59,6 +59,8 @@ test("screen matching distinguishes the two Workforce tabs, the queue and other 
     assert.deepEqual(match("pb_new_hire_studio"), ["office.add-an-employee"]);
     assert.deepEqual(match("pb_people_hub", "employees"), []);
     assert.deepEqual(match("pb_people_hub", "exits"), ["office.record-a-leaver"]);
+    assert.deepEqual(match("pb_people_hub", "contracts"), ["office.change-pay"]);
+    assert.deepEqual(match("pb_workforce", "contracts"), []);
     assert.deepEqual(match("pb_contracts"), ["office.change-pay"]);
     assert.deepEqual(match("pb_pay_hub", "deliver"), ["office.send-payslips"]);
     assert.deepEqual(match("pb_workforce", "time", "exceptions"), ["office.fix-a-clock-time"]);

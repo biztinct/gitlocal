@@ -304,6 +304,9 @@ msgstr "Đã gửi duyệt khoản quyết toán."
 #. module: pb_offboarding
 #. odoo-javascript
 #: code:addons/pb_offboarding/static/src/js/exits_palette.js:0
+#: model_terms:ir.ui.view,arch_db:pb_offboarding.view_pb_resignation_list
+#: model_terms:ir.ui.view,arch_db:pb_offboarding.view_pb_resignation_search
+#: model:ir.actions.act_window,name:pb_offboarding.action_pb_resignation
 msgid "Resignations"
 msgstr "Đơn nghỉ việc"
 
@@ -515,6 +518,7 @@ msgstr "Đang tải…"
 #. odoo-python
 #: code:addons/pb_offboarding/models/pb_exits.py:0
 #: code:addons/pb_offboarding/models/resignation.py:0
+#: model:ir.model.fields,field_description:pb_offboarding.field_pb_resignation__manager_id
 msgid "Manager"
 msgstr "Quản lý"
 
@@ -668,6 +672,7 @@ msgstr "Vẫn đang giữ tài sản"
 #. module: pb_offboarding
 #. odoo-python
 #: code:addons/pb_offboarding/models/pb_exits.py:0
+#: model_terms:ir.ui.view,arch_db:pb_offboarding.view_pb_resignation_search
 msgid "Still open"
 msgstr "Còn mở"
 
@@ -1014,6 +1019,7 @@ msgstr "Đã thêm vào danh sách việc cần làm khi nghỉ việc đang m�
 #. odoo-python
 #: code:addons/pb_offboarding/controllers/portal.py:0
 #: code:addons/pb_offboarding/models/resignation.py:0
+#: model_terms:ir.ui.view,arch_db:pb_offboarding.view_pb_resignation_search
 msgid "Agreed"
 msgstr "Đã đồng ý"
 
@@ -1094,6 +1100,7 @@ msgstr "Tải xuống mọi thứ bạn muốn giữ lại trước khi tài kho
 #. module: pb_offboarding
 #. odoo-python
 #: code:addons/pb_offboarding/models/exit_clearance.py:0
+#: model:ir.model.fields,field_description:pb_offboarding.field_pb_resignation__employee_id
 msgid "Employee"
 msgstr "Nhân viên"
 
@@ -1172,7 +1179,7 @@ msgstr "Gửi thông báo của bạn và xem những gì còn lại trước ng
 #: code:addons/pb_offboarding/models/resignation.py:0
 #: code:addons/pb_offboarding/models/resignation_approval.py:0
 msgid "Handed in"
-msgstr "Bàn giao"
+msgstr "Đã nộp đơn"
 
 #. module: pb_offboarding
 #. odoo-python
@@ -1228,6 +1235,8 @@ msgstr "Nghỉ việc"
 #. module: pb_offboarding
 #. odoo-python
 #: code:addons/pb_offboarding/models/pb_exits.py:0
+#: model_terms:ir.ui.view,arch_db:pb_offboarding.view_pb_resignation_form
+#: model:ir.model.fields,field_description:pb_offboarding.field_pb_resignation__case_id
 msgid "Leaving checklist"
 msgstr "Danh sách nghỉ việc"
 
@@ -1435,6 +1444,7 @@ msgstr "Sẵn sàng đóng cửa"
 #. module: pb_offboarding
 #. odoo-python
 #: code:addons/pb_offboarding/models/resignation_approval.py:0
+#: model:ir.model.fields,field_description:pb_offboarding.field_pb_resignation__reason_text
 msgid "Reason"
 msgstr "Lý do"
 
@@ -1450,6 +1460,8 @@ msgstr "Đã gửi lời nhắc."
 #: code:addons/pb_offboarding/models/pb_exits.py:0
 #: code:addons/pb_offboarding/models/resignation.py:0
 #: code:addons/pb_offboarding/static/src/xml/exits_board.xml:0
+#: model_terms:ir.ui.view,arch_db:pb_offboarding.view_pb_resignation_form
+#: model:ir.model,name:pb_offboarding.model_pb_resignation
 msgid "Resignation"
 msgstr "Nghỉ việc"
 
@@ -1558,6 +1570,7 @@ msgstr "Vẫn ở bên họ"
 
 #. module: pb_offboarding
 #: model_terms:ir.ui.view,arch_db:pb_offboarding.portal_my_resignation
+#: model_terms:ir.ui.view,arch_db:pb_offboarding.view_pb_resignation_form
 msgid "Take it back"
 msgstr "Rút lại"
 
@@ -1959,8 +1972,9 @@ msgstr "Lý do bạn nghỉ việc"
 #. module: pb_offboarding
 #. odoo-python
 #: code:addons/pb_offboarding/controllers/portal.py:0
+#: model:ir.model.fields.selection,name:pb_offboarding.selection__pb_resignation__state__manager_ok
 msgid "With HR"
-msgstr "Đang ở Nhân sự"
+msgstr "Chờ nhân sự duyệt"
 
 #. module: pb_offboarding
 #. odoo-python
@@ -2343,3 +2357,270 @@ msgstr "Tiến độ bàn giao của từng người nghỉ việc"
 #: model_terms:ir.ui.view,arch_db:pb_offboarding.portal_my_resignation
 msgid "Not yet"
 msgstr "Chưa"
+
+#. module: pb_offboarding
+#: model:ir.model.fields,field_description:pb_offboarding.field_pb_resignation__approved_lwd
+msgid "Agreed last working day"
+msgstr "Ngày làm việc cuối cùng đã chốt"
+
+#. module: pb_offboarding
+#: model:ir.model.fields,help:pb_offboarding.field_pb_resignation__pb_interview_status
+msgid "An interview is separate from the exit feedback questionnaire. No status is inferred from feedback."
+msgstr "Phỏng vấn nghỉ việc và phiếu góp ý là hai việc riêng. Trạng thái phỏng vấn không tự thay đổi theo câu trả lời trên phiếu."
+
+#. module: pb_offboarding
+#: model_terms:ir.ui.view,arch_db:pb_offboarding.view_pb_resignation_form
+msgid "Anything worth remembering about this one…"
+msgstr "Ghi chú những điều cần nhớ…"
+
+#. module: pb_offboarding
+#: model:ir.model.fields,field_description:pb_offboarding.field_pb_resignation__approval_widget_json
+msgid "Approval trail"
+msgstr "Lịch sử phê duyệt"
+
+#. module: pb_offboarding
+#: model_terms:ir.ui.view,arch_db:pb_offboarding.view_pb_resignation_form
+msgid "Approve"
+msgstr "Duyệt"
+
+#. module: pb_offboarding
+#: model:ir.model.fields.selection,name:pb_offboarding.selection__pb_resignation__state__approved
+msgid "Approved"
+msgstr "Đã duyệt"
+
+#. module: pb_offboarding
+#: model_terms:ir.ui.view,arch_db:pb_offboarding.view_pb_resignation_form
+msgid "Approving writes the agreed last working day onto this person's record and opens their leaving checklist. Carry on?"
+msgstr "Khi duyệt, hệ thống sẽ lưu ngày làm việc cuối cùng đã chốt vào hồ sơ nhân viên và mở danh sách nghỉ việc. Bạn có muốn tiếp tục không?"
+
+#. module: pb_offboarding
+#: model:ir.model.fields.selection,name:pb_offboarding.selection__pb_resignation__pb_interview_status__conducted
+msgid "Conducted"
+msgstr "Đã phỏng vấn"
+
+#. module: pb_offboarding
+#: model:ir.model.fields.selection,name:pb_offboarding.selection__pb_resignation__source__zoho
+msgid "Connected system"
+msgstr "Hệ thống đã kết nối"
+
+#. module: pb_offboarding
+#: model:ir.model.fields.selection,name:pb_offboarding.selection__pb_resignation__state__draft
+msgid "Draft"
+msgstr "Bản nháp"
+
+#. module: pb_offboarding
+#: model:ir.model.fields.selection,name:pb_offboarding.selection__pb_resignation__source__portal
+msgid "Employee page"
+msgstr "Trang nhân viên"
+
+#. module: pb_offboarding
+#: model:ir.model.fields.selection,name:pb_offboarding.selection__pb_resignation__source__manual
+msgid "Entered by HR"
+msgstr "Bộ phận nhân sự nhập"
+
+#. module: pb_offboarding
+#: model:ir.model.fields,field_description:pb_offboarding.field_pb_resignation__pb_interview_date
+msgid "Exit interview date"
+msgstr "Ngày phỏng vấn nghỉ việc"
+
+#. module: pb_offboarding
+#: model:ir.model.fields,field_description:pb_offboarding.field_pb_resignation__pb_interview_status
+msgid "Exit interview status"
+msgstr "Trạng thái phỏng vấn nghỉ việc"
+
+#. module: pb_offboarding
+#: model:ir.model.fields,field_description:pb_offboarding.field_pb_resignation__pb_interview_owner_id
+msgid "Exit interviewer"
+msgstr "Người phỏng vấn nghỉ việc"
+
+#. module: pb_offboarding
+#: model:ir.model.fields,field_description:pb_offboarding.field_pb_resignation__source
+msgid "Filed from"
+msgstr "Nguồn nộp đơn"
+
+#. module: pb_offboarding
+#: model:ir.model.fields,help:pb_offboarding.field_pb_resignation__requested_lwd
+msgid "Filled in from the notice policy when the form opens."
+msgstr "Hệ thống điền sẵn ngày này theo quy định về thời hạn báo trước khi bạn mở đơn."
+
+#. module: pb_offboarding
+#: model:ir.model.fields,field_description:pb_offboarding.field_pb_resignation__hr_note
+msgid "HR note"
+msgstr "Ghi chú của bộ phận nhân sự"
+
+#. module: pb_offboarding
+#: model_terms:ir.ui.view,arch_db:pb_offboarding.view_pb_resignation_form
+msgid "HR only"
+msgstr "Dành riêng cho bộ phận nhân sự"
+
+#. module: pb_offboarding
+#: model:ir.model.fields,help:pb_offboarding.field_pb_resignation__regrettable
+msgid "HR only. Used to tell the leavers worth understanding from the ones that were expected."
+msgstr "Chỉ dành cho bộ phận nhân sự. Đánh dấu khi cần tìm hiểu thêm lý do nhân viên nghỉ việc."
+
+#. module: pb_offboarding
+#: model_terms:ir.ui.view,arch_db:pb_offboarding.view_pb_resignation_form
+msgid "Hand it in"
+msgstr "Nộp đơn"
+
+#. module: pb_offboarding
+#: model:ir.model.fields,field_description:pb_offboarding.field_pb_resignation__submit_date
+msgid "Handed in on"
+msgstr "Ngày nộp đơn"
+
+#. module: pb_offboarding
+#: model:ir.model.fields,help:pb_offboarding.field_pb_resignation__reason_text
+msgid "In the words of the person leaving. Nobody but HR and their manager sees this."
+msgstr "Lý do do nhân viên tự viết. Chỉ bộ phận nhân sự và quản lý trực tiếp được xem."
+
+#. module: pb_offboarding
+#: model_terms:ir.ui.view,arch_db:pb_offboarding.view_pb_resignation_form
+msgid "In their own words…"
+msgstr "Lý do nhân viên tự viết…"
+
+#. module: pb_offboarding
+#: model_terms:ir.ui.view,arch_db:pb_offboarding.view_pb_resignation_search
+msgid "Last working day"
+msgstr "Ngày làm việc cuối cùng"
+
+#. module: pb_offboarding
+#: model:ir.model.fields,field_description:pb_offboarding.field_pb_resignation__requested_lwd
+msgid "Last working day asked for"
+msgstr "Ngày làm việc cuối cùng đề nghị"
+
+#. module: pb_offboarding
+#: model:ir.model.fields,field_description:pb_offboarding.field_pb_resignation__pb_contractual_lwd
+msgid "Last working day under notice"
+msgstr "Ngày làm việc cuối cùng theo thời hạn báo trước"
+
+#. module: pb_offboarding
+#: model_terms:ir.ui.view,arch_db:pb_offboarding.view_pb_resignation_form
+#: model:ir.model.fields.selection,name:pb_offboarding.selection__pb_resignation__state__refused
+msgid "Not accepted"
+msgstr "Từ chối"
+
+#. module: pb_offboarding
+#: model:ir.model.fields.selection,name:pb_offboarding.selection__pb_resignation__pb_interview_status__not_scheduled
+msgid "Not scheduled"
+msgstr "Chưa lên lịch"
+
+#. module: pb_offboarding
+#: model:ir.model.fields,field_description:pb_offboarding.field_pb_resignation__notice_days
+msgid "Notice (days)"
+msgstr "Thời hạn báo trước (ngày)"
+
+#. module: pb_offboarding
+#: model_terms:ir.ui.view,arch_db:pb_offboarding.view_pb_resignation_form
+msgid "Pass to HR"
+msgstr "Chuyển cho bộ phận nhân sự"
+
+#. module: pb_offboarding
+#: model:ir.model.fields,field_description:pb_offboarding.field_pb_resignation__departure_reason_id
+msgid "Reason on the record"
+msgstr "Lý do ghi vào hồ sơ"
+
+#. module: pb_offboarding
+#: model:ir.model.fields,field_description:pb_offboarding.field_pb_resignation__name
+msgid "Reference"
+msgstr "Mã đơn"
+
+#. module: pb_offboarding
+#: model:ir.model.fields,help:pb_offboarding.field_pb_resignation__pb_contractual_lwd
+msgid "Reviewed contractual notice end date, distinct from the requested or approved last day."
+msgstr "Ngày hết hạn báo trước theo hợp đồng đã được kiểm tra. Ngày này có thể khác ngày nhân viên đề nghị hoặc ngày đã duyệt."
+
+#. module: pb_offboarding
+#: model:ir.model.fields,help:pb_offboarding.field_pb_resignation__pb_unserved_notice_days
+msgid "Reviewed notice shortfall. This does not authorize a deduction or waive notice."
+msgstr "Số ngày báo trước còn thiếu đã được kiểm tra. Việc này không cho phép khấu trừ lương hay miễn báo trước."
+
+#. module: pb_offboarding
+#: model_terms:ir.ui.view,arch_db:pb_offboarding.view_pb_resignation_search
+#: model:ir.model.fields,field_description:pb_offboarding.field_pb_resignation__regrettable
+msgid "Sorry to lose them"
+msgstr "Muốn giữ chân nhân viên"
+
+#. module: pb_offboarding
+#: model_terms:ir.ui.view,arch_db:pb_offboarding.view_pb_resignation_search
+#: model:ir.model.fields,field_description:pb_offboarding.field_pb_resignation__state
+msgid "Status"
+msgstr "Trạng thái"
+
+#. module: pb_offboarding
+#: model_terms:ir.ui.view,arch_db:pb_offboarding.view_pb_resignation_search
+#: model:ir.model.fields,field_description:pb_offboarding.field_pb_resignation__department_id
+msgid "Team"
+msgstr "Bộ phận"
+
+#. module: pb_offboarding
+#: model_terms:ir.ui.view,arch_db:pb_offboarding.view_pb_resignation_form
+msgid "This resignation will be taken back and nothing will change on the employee record. Carry on?"
+msgstr "Đơn nghỉ việc này sẽ được rút lại. Hồ sơ nhân viên sẽ giữ nguyên. Bạn có muốn tiếp tục không?"
+
+#. module: pb_offboarding
+#: model:ir.model.fields,field_description:pb_offboarding.field_pb_resignation__pb_unserved_notice_days
+msgid "Unserved notice days"
+msgstr "Số ngày báo trước còn thiếu"
+
+#. module: pb_offboarding
+#: model:ir.model.fields.selection,name:pb_offboarding.selection__pb_resignation__pb_interview_status__waived
+msgid "Waived"
+msgstr "Miễn phỏng vấn"
+
+#. module: pb_offboarding
+#: model_terms:ir.ui.view,arch_db:pb_offboarding.view_pb_resignation_form
+msgid "What HR agreed. Leave it empty and the date they asked for is used."
+msgstr "Ngày bộ phận nhân sự đã chốt. Để trống để dùng ngày nhân viên đề nghị."
+
+#. module: pb_offboarding
+#: model:ir.model.fields,help:pb_offboarding.field_pb_resignation__approved_lwd
+msgid "What HR agreed. This is the date that goes on the employee record and the date the leaving checklist counts from."
+msgstr "Ngày bộ phận nhân sự đã chốt. Hệ thống lưu ngày này vào hồ sơ nhân viên và dùng để tính các mốc trong danh sách nghỉ việc."
+
+#. module: pb_offboarding
+#: model:ir.model.fields,help:pb_offboarding.field_pb_resignation__notice_days
+msgid "What the policy for their country says. HR can set a different last working day when they approve."
+msgstr "Theo quy định tại quốc gia của nhân viên. Khi duyệt, bộ phận nhân sự có thể chọn ngày làm việc cuối cùng khác."
+
+#. module: pb_offboarding
+#: model_terms:ir.ui.view,arch_db:pb_offboarding.view_pb_resignation_form
+msgid "When"
+msgstr "Thời gian"
+
+#. module: pb_offboarding
+#: model_terms:ir.ui.view,arch_db:pb_offboarding.view_pb_resignation_form
+msgid "Who"
+msgstr "Thông tin nhân viên"
+
+#. module: pb_offboarding
+#: model_terms:ir.ui.view,arch_db:pb_offboarding.view_pb_resignation_form
+msgid "Who agreed what"
+msgstr "Lịch sử phê duyệt"
+
+#. module: pb_offboarding
+#: model_terms:ir.ui.view,arch_db:pb_offboarding.view_pb_resignation_form
+msgid "Why they are leaving"
+msgstr "Lý do nghỉ việc"
+
+#. module: pb_offboarding
+#: model:ir.model.fields.selection,name:pb_offboarding.selection__pb_resignation__state__submitted
+msgid "With the manager"
+msgstr "Chờ quản lý duyệt"
+
+#. module: pb_offboarding
+#: model:ir.model.fields.selection,name:pb_offboarding.selection__pb_resignation__state__withdrawn
+msgid "Withdrawn"
+msgstr "Đã rút đơn"
+
+#. module: pb_offboarding
+#: model_terms:ir.actions.act_window,help:pb_offboarding.action_pb_resignation
+msgid "Nobody has handed one in"
+msgstr "Chưa có ai nộp đơn nghỉ việc"
+
+#. module: pb_offboarding
+#: model_terms:ir.actions.act_window,help:pb_offboarding.action_pb_resignation
+msgid ""
+"A resignation is filed by the person leaving, from their own\n"
+"               page. Their manager sees it, then HR agrees the last working day\n"
+"               — and only then does anything change on the employee record."
+msgstr "Nhân viên nộp đơn nghỉ việc từ trang cá nhân. Quản lý xem đơn, sau đó bộ phận nhân sự chốt ngày làm việc cuối cùng. Hồ sơ nhân viên chỉ được cập nhật sau khi chốt ngày."

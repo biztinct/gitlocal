@@ -1,5 +1,7 @@
 // Keep the hub's current tab separate from the action in the address bar.
 export function matchesScreen(screen, tag, lens, tab) {
+    // The renewals board opens the same register via All contracts.
+    if (tag === "pb_people_hub" && lens === "contracts") return screen.tag === "pb_contracts";
     return screen.tag === tag && (!screen.lens || screen.lens === lens)
         && (!screen.tab || screen.tab === tab);
 }
