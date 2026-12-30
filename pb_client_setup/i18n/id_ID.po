@@ -10349,23 +10349,29 @@ msgstr "Lihat pertanyaan persetujuan untuk perjalanan dinas, permintaan penggant
 
 #. module: pb_client_setup
 #: model:pb.cs.question,name:pb_client_setup.q_hi_01
-msgid "Who looks after hiring and who covers the recruiter in each country?"
-msgstr "Siapa yang merekrut dan menggantikannya di tiap negara?"
+msgid ""
+"Who recruits in each country, and who stands in when the talent lead is "
+"away?"
+msgstr ""
+"Siapa perekrut di tiap negara dan siapa yang menggantikan kepala tim talenta"
+" saat ia tidak masuk?"
 
 #. module: pb_client_setup
 #: model:pb.cs.question,answer_hint:pb_client_setup.q_hi_01
 msgid ""
 "Country\n"
 "Recruiter\n"
-"Lead\n"
-"Stand-in\n"
-"Dates"
+"Talent lead\n"
+"Stand-in for the talent lead\n"
+"Talent lead's first day away\n"
+"Talent lead's last day away"
 msgstr ""
 "Negara\n"
 "Perekrut\n"
-"Kepala tim\n"
-"Pengganti\n"
-"Tanggal"
+"Kepala tim talenta\n"
+"Pengganti kepala tim talenta\n"
+"Hari pertama kepala tim talenta absen\n"
+"Hari terakhir kepala tim talenta absen"
 
 #. module: pb_client_setup
 #: model:pb.cs.question,name:pb_client_setup.q_hi_02
@@ -25512,13 +25518,22 @@ msgstr "Diisi oleh staf — klien belum memeriksa jawaban ini"
 
 #. module: pb_client_setup
 #: model:pb.cs.question,example:pb_client_setup.q_hi_01
-msgid "Our recruiter in Singapore has a stand-in from 1 to 10 April."
-msgstr "Perekrut kami di Singapura punya pengganti dari 1 sampai 10 April."
+msgid ""
+"In Singapore, our talent lead is away from 1 to 10 April. The head of HR "
+"stands in."
+msgstr ""
+"Di Singapura, kepala tim talenta tidak masuk dari 1 sampai 10 April. Kepala "
+"SDM menggantikannya."
 
 #. module: pb_client_setup
 #: model:pb.cs.question,detail:pb_client_setup.q_hi_01
-msgid "Name the recruiter, hiring lead and stand-in. Give the first and last days of cover."
-msgstr "Tulis nama perekrut, kepala perekrutan dan pengganti. Berikan tanggal mulai dan akhir penggantian."
+msgid ""
+"Name the recruiter and the talent lead for each country. If the talent lead "
+"will be away, give their first and last days away and name their stand-in."
+msgstr ""
+"Tulis nama perekrut dan kepala tim talenta di tiap negara. Jika kepala tim "
+"talenta akan absen, tulis hari pertama dan terakhir ia absen serta nama "
+"penggantinya."
 
 #. module: pb_client_setup
 #: model:pb.cs.question,example:pb_client_setup.q_hi_02
@@ -26180,13 +26195,6 @@ msgstr "Perekrutan per negara"
 #. module: pb_client_setup
 #. odoo-python
 #: code:addons/pb_client_setup/models/review.py:0
-#: code:addons/pb_client_setup/models/setup_packs.py:0
-msgid "Who hears about extra costs"
-msgstr "Penerima kabar biaya tambahan"
-
-#. module: pb_client_setup
-#. odoo-python
-#: code:addons/pb_client_setup/models/review.py:0
 msgid "Before the first day"
 msgstr "Sebelum hari pertama"
 
@@ -26225,13 +26233,6 @@ msgstr "Pengingat kursus"
 #: code:addons/pb_client_setup/models/review.py:0
 msgid "Certificate reminders"
 msgstr "Pengingat sertifikat"
-
-#. module: pb_client_setup
-#. odoo-python
-#: code:addons/pb_client_setup/models/review.py:0
-#: code:addons/pb_client_setup/models/setup_packs.py:0
-msgid "Daily course limit"
-msgstr "Batas kursus harian"
 
 #. module: pb_client_setup
 #. odoo-python
@@ -26368,20 +26369,8 @@ msgstr "Semua negara lainnya"
 #. module: pb_client_setup
 #. odoo-python
 #: code:addons/pb_client_setup/models/setup_packs.py:0
-msgid "Allow recruiters to share private notes"
-msgstr "Izinkan perekrut berbagi catatan pribadi"
-
-#. module: pb_client_setup
-#. odoo-python
-#: code:addons/pb_client_setup/models/setup_packs.py:0
 msgid "Apply personal details from a sheet without approval"
 msgstr "Terapkan data pribadi dari lembar kerja tanpa persetujuan"
-
-#. module: pb_client_setup
-#. odoo-python
-#: code:addons/pb_client_setup/models/setup_packs.py:0
-msgid "Ask again later"
-msgstr "Tanyakan lagi nanti"
 
 #. module: pb_client_setup
 #. odoo-python
@@ -26445,18 +26434,6 @@ msgstr "Pilih tahun sasaran yang masih terbuka."
 
 #. module: pb_client_setup
 #. odoo-python
-#: code:addons/pb_client_setup/models/hiring_packs.py:0
-msgid "Choose a stand-in and check both dates."
-msgstr "Pilih pengganti dan periksa kedua tanggal."
-
-#. module: pb_client_setup
-#. odoo-python
-#: code:addons/pb_client_setup/models/hiring_packs.py:0
-msgid "Choose from 120 days before joining to 30 days after."
-msgstr "Pilih antara 120 hari sebelum hingga 30 hari setelah mulai bekerja."
-
-#. module: pb_client_setup
-#. odoo-python
 #: code:addons/pb_client_setup/models/setup_packs.py:0
 msgid "Connect an AI account and publish a policy first."
 msgstr "Hubungkan akun AI dan terbitkan satu kebijakan terlebih dahulu."
@@ -26470,38 +26447,14 @@ msgstr "Tanggal staf dapat melihat ulasan"
 #. module: pb_client_setup
 #. odoo-python
 #: code:addons/pb_client_setup/models/setup_packs.py:0
-msgid "Days before asking again"
-msgstr "Jumlah hari sebelum menanyakan lagi"
-
-#. module: pb_client_setup
-#. odoo-python
-#: code:addons/pb_client_setup/models/setup_packs.py:0
 msgid "Days before expiry to start renewal"
 msgstr "Jumlah hari sebelum masa berlaku habis untuk memulai perpanjangan"
 
 #. module: pb_client_setup
 #. odoo-python
 #: code:addons/pb_client_setup/models/setup_packs.py:0
-msgid "Days before telling HR"
-msgstr "Jumlah hari sebelum memberi tahu HR"
-
-#. module: pb_client_setup
-#. odoo-python
-#: code:addons/pb_client_setup/models/setup_packs.py:0
-msgid "Days before telling the manager"
-msgstr "Jumlah hari sebelum memberi tahu manajer"
-
-#. module: pb_client_setup
-#. odoo-python
-#: code:addons/pb_client_setup/models/setup_packs.py:0
 msgid "Enter a work email address."
 msgstr "Masukkan alamat email kerja."
-
-#. module: pb_client_setup
-#. odoo-python
-#: code:addons/pb_client_setup/models/hiring_packs.py:0
-msgid "First day away"
-msgstr "Hari pertama tidak masuk"
 
 #. module: pb_client_setup
 #. odoo-python
@@ -26554,12 +26507,6 @@ msgstr ""
 #: code:addons/pb_client_setup/models/hiring_packs.py:0
 msgid "Laptop"
 msgstr "Laptop"
-
-#. module: pb_client_setup
-#. odoo-python
-#: code:addons/pb_client_setup/models/hiring_packs.py:0
-msgid "Last day away"
-msgstr "Hari terakhir tidak masuk"
 
 #. module: pb_client_setup
 #. odoo-python
@@ -26862,12 +26809,6 @@ msgstr "Hingga %(count)s kursus dapat ditugaskan dalam satu pagi."
 #. module: pb_client_setup
 #. odoo-python
 #: code:addons/pb_client_setup/models/setup_packs.py:0
-msgid "Record interview attendance before moving a candidate forward"
-msgstr "Catat kehadiran wawancara sebelum melanjutkan pelamar ke tahap berikutnya"
-
-#. module: pb_client_setup
-#. odoo-python
-#: code:addons/pb_client_setup/models/setup_packs.py:0
 msgid "We will ask this when the setting is available."
 msgstr "Kami akan bertanya saat pengaturan ini tersedia."
 
@@ -26997,13 +26938,6 @@ msgstr "Tambah negara"
 #. module: pb_client_setup
 #. odoo-python
 #: code:addons/pb_client_setup/models/hiring_packs.py:0
-#: code:addons/pb_client_setup/controllers/answers.py:0
-msgid "Remove the away dates"
-msgstr "Hapus tanggal ketidakhadiran"
-
-#. module: pb_client_setup
-#. odoo-python
-#: code:addons/pb_client_setup/models/hiring_packs.py:0
 msgid "This recruiter can open and edit new roles, including confidential roles, and read their offers. Open roles keep their recruiter."
 msgstr "Perekrut ini dapat membuka dan mengubah posisi baru, termasuk posisi rahasia, serta membaca surat penawarannya. Posisi yang sudah dibuka tetap ditangani perekrut sebelumnya."
 
@@ -27064,12 +26998,6 @@ msgstr "Pindahkan ke bawah"
 #: code:addons/pb_client_setup/controllers/answers.py:0
 msgid "Total out of 100"
 msgstr "Total dari 100"
-
-#. module: pb_client_setup
-#. odoo-python
-#: code:addons/pb_client_setup/models/hiring_packs.py:0
-msgid "Give both dates and the person who covers."
-msgstr "Masukkan kedua tanggal dan nama orang yang menggantikan."
 
 #. module: pb_client_setup
 #. odoo-python
@@ -27136,3 +27064,134 @@ msgstr "Formulir penilaian"
 #: code:addons/pb_client_setup/models/setup_packs.py:0
 msgid "Not available here"
 msgstr "Tidak tersedia di sini"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/controllers/answers.py:0
+#: code:addons/pb_client_setup/models/hiring_packs.py:0
+msgid "Remove the talent lead's away dates"
+msgstr "Hapus tanggal absensi kepala tim talenta"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/hiring_packs.py:0
+msgid "Stand-in for the talent lead"
+msgstr "Pengganti kepala tim talenta"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/hiring_packs.py:0
+msgid "Talent lead's first day away"
+msgstr "Hari pertama kepala tim talenta absen"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/hiring_packs.py:0
+msgid "Talent lead's last day away"
+msgstr "Hari terakhir kepala tim talenta absen"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/hiring_packs.py:0
+msgid "Give both dates and the stand-in."
+msgstr "Masukkan kedua tanggal dan nama pengganti."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/hiring_packs.py:0
+msgid "The stand-in approves cover requests while the talent lead is away."
+msgstr ""
+"Pengganti menyetujui permintaan penggantian selama kepala tim talenta absen."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/hiring_packs.py:0
+msgid "Days from the start date: enter a whole number from −120 to 30."
+msgstr "Hari dari tanggal mulai: masukkan bilangan bulat dari −120 hingga 30."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/review.py:0
+#: code:addons/pb_client_setup/models/setup_packs.py:0
+msgid "Who is told when a hiring request goes over budget"
+msgstr "Siapa yang diberi tahu jika permintaan perekrutan melebihi anggaran"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/review.py:0
+#: code:addons/pb_client_setup/models/setup_packs.py:0
+msgid "Most required courses in one morning"
+msgstr "Jumlah maksimum kursus wajib dalam satu pagi"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/review.py:0
+msgid "Publishing calendar › Editorial calendar › Settings"
+msgstr "Kalender publikasi › Kalender editorial › Pengaturan"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/setup_packs.py:0
+msgid "%(box)s: enter a whole number from %(low)s to %(high)s."
+msgstr "%(box)s: masukkan bilangan bulat dari %(low)s hingga %(high)s."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/setup_packs.py:0
+msgid ""
+"Undo restores the previous country rules. Courses already assigned stay "
+"assigned."
+msgstr ""
+"Urungkan akan memulihkan aturan negara sebelumnya. Kursus yang sudah "
+"ditugaskan tetap berlaku."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/setup_packs.py:0
+msgid "Undo restores the previous setting. %(effect)s"
+msgstr "Urungkan akan memulihkan pengaturan sebelumnya. %(effect)s"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/setup_packs.py:0
+msgid "Days overdue before telling the manager"
+msgstr "Jumlah hari keterlambatan sebelum manajer diberi tahu"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/setup_packs.py:0
+msgid "Days overdue before telling the HR lead"
+msgstr "Jumlah hari keterlambatan sebelum kepala SDM diberi tahu"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/setup_packs.py:0
+msgid "Ask the manager if the course made a difference"
+msgstr "Tanyakan kepada manajer apakah kursus membawa perubahan"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/setup_packs.py:0
+msgid "Days after the course ends before asking the manager"
+msgstr "Jumlah hari setelah kursus selesai sebelum bertanya kepada manajer"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/setup_packs.py:0
+msgid "Let recruiters share notes with managers or panellists"
+msgstr ""
+"Izinkan perekrut berbagi catatan dengan manajer atau anggota panel wawancara"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/setup_packs.py:0
+msgid "Wait for the last interview result before moving a candidate forward"
+msgstr ""
+"Tunggu hasil wawancara terakhir sebelum melanjutkan kandidat ke tahap "
+"berikutnya"
+
+#. module: pb_client_setup
+#. odoo-javascript
+#: code:addons/pb_client_setup/static/src/review.js:0
+msgid "Removed"
+msgstr "Dihapus"

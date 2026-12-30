@@ -93,6 +93,7 @@ class TestSetupPacks(ClaimCase, TransactionCase):
         self.assertEqual(actual, decision.reviewed)
         self.assertTrue(saved['read_back'])
         for tick in saved.get('confirmations', []):
+            self.assertIn('Undo', tick['message'])
             with self.assertRaises(UserError):
                 self.change(answer, 'undo', omit=tick['code'])
             self.assertEqual(pack.current(self.company, value), actual)
@@ -133,7 +134,7 @@ class TestSetupPacks(ClaimCase, TransactionCase):
         answer = self.confirm(pack, dict(look=False, prepare=False))
         saved = self.change(answer)
         self.assertTrue(saved['can_undo'], saved)
-        self.assertIn('PayAI will be able to decide again.', [t['message'] for t in saved['confirmations']])
+        self.assertIn('Undo restores the previous setting. PayAI will be able to decide again.', [t['message'] for t in saved['confirmations']])
         with self.assertRaises(UserError):
             self.change(answer, 'undo', omit='decide_again')
         self.assertFalse(self.company.payai_tier_look)
@@ -240,8 +241,18 @@ class TestSetupPacks(ClaimCase, TransactionCase):
     def test_reminders(self):
         pack = self.installed('le_09')
         raw = dict(pack.current(self.company), manager_days=17, hr_days=45)
-        raw['reminders'] = not raw['reminders']
+        raw['reminders'] = True
         self.exercise(pack, raw, dict(raw, manager_days=61))
+
+    def test_no_reminders_keeps_the_day_counts(self):
+        pack = self.installed('le_09')
+        pack.write_values(dict(reminders=True, manager_days=4, hr_days=13))
+        answer = self.confirm(pack, dict(reminders='no'))
+        self.assertEqual(answer.value, dict(reminders=False))
+        self.assertTrue(self.change(answer)['can_undo'])
+        self.assertEqual(pack.current(self.company), dict(reminders=False, manager_days=4, hr_days=13))
+        self.change(answer, 'undo')
+        self.assertEqual(pack.current(self.company), dict(reminders=True, manager_days=4, hr_days=13))
 
     def test_certificate_reminders(self):
         pack = self.installed('le_10')
@@ -355,7 +366,7 @@ class TestSetupPacks(ClaimCase, TransactionCase):
 
     def test_incomplete_cover_explained_to_client_and_reviewer(self):
         pack = self.installed('hi_01')
-        reason = 'Give both dates and the person who covers.'
+        reason = 'Give both dates and the stand-in.'
         cover = dict(standin=self.settings.env.uid, start='2031-03-02', end='2031-03-08')
         for mask in range(1, 7):
             row = dict(country=self.env.ref('base.sg').id, recruiter=self.analyst.env.uid)

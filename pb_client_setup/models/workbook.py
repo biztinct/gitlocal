@@ -109,7 +109,7 @@ def _setup_value(pack, text):
         parts = [part.strip() for part in line.split('|')]
         # The last boxes can be hidden or optional on the page. The pack
         # still checks required limits, dates and people for the chosen mode.
-        if pack.name in ('policy_questions', 'review_date', 'hiring_people') and len(parts) < len(columns):
+        if pack.name in ('policy_questions', 'review_date', 'hiring_people', 'course_reminders') and len(parts) < len(columns):
             parts.extend([''] * (len(columns) - len(parts)))
         if len(parts) != len(columns):
             return {}

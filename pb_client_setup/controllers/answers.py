@@ -46,7 +46,7 @@ class ClientAnswers(http.Controller):
             'code': request.env._('Code'),
             'secretHint': secret_hint,
             'country': request.env._('Country'),
-            'clearDates': request.env._('Remove the away dates'),
+            'clearDates': request.env._("Remove the talent lead's away dates"),
             'taskName': request.env._('Task name'),
             'taskType': request.env._('Type of task'),
             'taskOwner': request.env._('Who does it'),

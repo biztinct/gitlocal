@@ -575,7 +575,7 @@ class SetupAnswers(models.Model):
                       failed_read=bool(steering), sent=sent,
                       confirmed=confirmed and not edit, editing=bool(edit),
                       edit_id=edit.id if edit else False, edit_revision=edit.revision if edit else False,
-                      complete=complete, lines=[], example=pack.client_help()[1], status='',
+                      complete=complete, lines=[], example='', status='',
                       request_option=pack.client_request_option() or bool(steering))
         if 'return_reason' in guided and not confirmed:
             result['return_reason'] = guided['return_reason'] or self.env._(

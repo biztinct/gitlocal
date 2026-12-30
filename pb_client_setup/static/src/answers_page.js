@@ -111,9 +111,6 @@ function guidedFields(labels) {
     function labelField(text, field) {
         const label = element("label", text);
         label.append(field);
-        if (labels.secretHint && field.matches('textarea, input[type="text"], input[type="email"], input[type="search"]')) {
-            label.append(element("small", labels.secretHint, "cs-secret-hint"));
-        }
         return label;
     }
     function input(column, value) {
@@ -226,6 +223,7 @@ export function setupControl(target, view, labels, markControl) {
         parent.addEventListener("input", update);
         update();
     }
+    if (view.setup_form === "course_reminders") followUp("reminders", "yes", ["manager_days", "hr_days"]);
     if (view.setup_form === "policy_questions") followUp("on", "yes", ["person_day", "company_day"]);
     if (view.setup_form === "review_date") followUp("reveal", "date", ["reveal_date"]);
     if (view.setup_form === "review_scores") {
@@ -508,11 +506,14 @@ export function timeControl(target, step, initial, labels, markControl) {
             // Keep the saved task template intact when editing dates or
             // moving rows. Only expand placeholders that this task uses.
             const original = typeof row.title === "string" ? row.title : "";
-            const words = Object.entries(c.taskWords || {}).filter(([token]) => original.includes(token));
+            const standard = Object.hasOwn(c.taskTitles || {}, original);
+            const template = standard ? c.taskTitles[original] : original;
+            const terms = standard ? c.taskWords : c.originalWords || c.taskWords;
+            const words = Object.entries(terms || {}).filter(([token]) => template.includes(token));
             const title = field(card, row, "title", labels.taskName, "text");
             title.maxLength = 200;
-            if (words.length) {
-                const shown = words.reduce((text, [token, label]) => text.replaceAll(token, label), original);
+            if (standard || words.length) {
+                const shown = words.reduce((text, [token, label]) => text.replaceAll(token, label), template);
                 title.value = shown;
                 title.addEventListener("input", () => {
                     row.title = title.value === shown ? original
@@ -1182,12 +1183,35 @@ export function timeControl(target, step, initial, labels, markControl) {
     });
 }
 
+// Keep one warning as rows are added, removed, or replaced by a review.
+export function watchSecretHint(stage, hint) {
+    function place() {
+        const field = [...stage.querySelectorAll('textarea, input:not([type]), input[type="text"], input[type="search"], input[type="email"]')]
+            .find(node => !node.readOnly && !node.matches(':disabled, [inputmode="decimal"]') &&
+                !node.closest("[hidden]") && node.getClientRects().length);
+        if (!field) {
+            if (!hint.hidden) hint.hidden = true;
+            return;
+        }
+        const anchor = field.closest(".cs-suppliers") || field;
+        if (hint.nextElementSibling !== anchor) anchor.before(hint);
+        if (hint.hidden) hint.hidden = false;
+    }
+    const observer = new MutationObserver(place);
+    observer.observe(stage, {subtree: true, childList: true, attributes: true,
+        attributeFilter: ["open", "hidden", "readonly", "disabled", "type"]});
+    place();
+    return observer;
+}
+
 (() => {
     "use strict";
     const page = document.querySelector(".cs-answers");
     if (!page || !page.dataset.question) return;
     const find = selector => page.querySelector(selector);
     const all = selector => Array.from(page.querySelectorAll(selector));
+    const hint = find("main .cs-secret-hint");
+    if (hint) watchSecretHint(find("main"), hint);
     const topBar = find(".pbgs-top");
     if (topBar) {
         const updateHeaderOffset = () => {
@@ -1209,7 +1233,12 @@ export function timeControl(target, step, initial, labels, markControl) {
         const saved = JSON.parse(sessionStorage.getItem(storeKey));
         if (saved?.example && saved?.detail) help = saved;
     } catch { /* The session can still use both controls when storage is unavailable. */ }
+    const example = find("[data-guided-example]");
+    function showExample() {
+        if (example) example.hidden = !help.example[question] || example.dataset.asking !== "true";
+    }
     function showHelp() {
+        showExample();
         for (const kind of ["example", "detail"]) {
             const check = find('[data-help-all="' + kind + '"]');
             const count = ids.filter(id => help[kind][id]).length;
@@ -2504,6 +2533,11 @@ export function timeControl(target, step, initial, labels, markControl) {
             return () => Object.fromEntries(Object.entries(reads).map(([key, read]) => [key, read()]));
         }
         function render(focus = true) {
+            if (example) {
+                example.dataset.asking = String(!askingPerson && !view.confirmed && !reviewingEdit &&
+                    (Boolean(active) || view.editing));
+                showExample();
+            }
             for (const table of content.querySelectorAll(".cs-leave-table")) table.resizeObserver?.disconnect();
             content.replaceChildren();
             changedControl = changedWords = false;
@@ -2656,7 +2690,7 @@ export function timeControl(target, step, initial, labels, markControl) {
                 if (!active && view.complete) {
                     heading(labels.review);
                     lines(view.lines);
-                    if (view.example) content.append(element("p", view.example, "cs-copy"));
+                    if (!view.setup_form && view.example) content.append(element("p", view.example, "cs-copy"));
                     for (const step of view.steps.filter(step => !view.editing && step.optional && view.value[step.id] === undefined)) {
                         content.append(button(step.question, () => { active = step; editing = true; render(); }));
                     }
@@ -2741,9 +2775,14 @@ export function timeControl(target, step, initial, labels, markControl) {
         function stepsChanged() {
             return allControls.map(([step]) => step.id).join(",") !== view.steps.filter(step => step.row === undefined).map(step => step.id).join(",");
         }
-        async function flush() {
+        let draftFlight = Promise.resolve(true);
+        function flush() {
             clearTimeout(draftTimer);
             if (busy) return queue;
+            draftFlight = draftFlight.then(saveDraft);
+            return draftFlight;
+        }
+        async function saveDraft() {
             if (changedControl && allControls.length && !askingPerson) {
                 const changes = readAll();
                 const countryChanged = Object.hasOwn(changes, "country") && changes.country !== view.value.country;
@@ -2754,7 +2793,7 @@ export function timeControl(target, step, initial, labels, markControl) {
                     return false;
                 }
                 if (!words.value && changedWords) changedWords = false;
-                if ((stepsChanged() || countryChanged || schemeChanged) && !changedControl && !changedWords) render(false);
+                if (!busy && (stepsChanged() || countryChanged || schemeChanged) && !changedControl && !changedWords) render(false);
             } else if (changedControl && readControl && active && !askingPerson) {
                 const value = readControl();
                 changedControl = false;
@@ -2785,6 +2824,17 @@ export function timeControl(target, step, initial, labels, markControl) {
             if (busy) return;
             clearTimeout(draftTimer);
             busy = submit.disabled = true;
+            // Wait for the whole draft, including its response handler and any
+            // follow-up words, before reading the controls and edit revision.
+            root.inert = true;
+            try {
+                await draftFlight;
+                await submitAnswer();
+            } finally {
+                root.inert = busy = submit.disabled = false;
+            }
+        });
+        async function submitAnswer() {
             let action, data;
             if (askingPerson) {
                 action = "pack_request";
@@ -2805,18 +2855,14 @@ export function timeControl(target, step, initial, labels, markControl) {
             }
             const pendingTable = changedControl && active && timeTables.has(active.control) && readControl;
             changedControl = changedWords = false;
-            const disabled = [...root.querySelectorAll("input,select,textarea,button")].filter(field => !field.disabled);
-            disabled.forEach(field => field.disabled = true);
-            try {
-                if (action === "pack_read" && allControls.length && !await send("pack_edit_many", {changes: readAll()})) return;
-                if (action === "pack_read" && pendingTable &&
-                    !await send("pack_edit", {changes: stepChanges(active, readControl())})) return;
-                await send(action, data, afterSubmit);
-            } finally {
-                disabled.forEach(field => field.disabled = false);
-                busy = submit.disabled = false;
-            }
-        });
+            if (action === "pack_read" && allControls.length && !await send("pack_edit_many", {changes: readAll()})) return;
+            if (action === "pack_read" && pendingTable &&
+                !await send("pack_edit", {changes: stepChanges(active, readControl())})) return;
+            await send(action, data, () => {
+                root.inert = false;
+                afterSubmit();
+            });
+        }
         none.addEventListener("click", async () => {
             requestWords = words.value || view.words;
             if (!await flush()) return;

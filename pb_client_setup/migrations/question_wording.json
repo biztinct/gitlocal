@@ -1736,20 +1736,37 @@
     }
   },
   "q_hi_01": {
+    "answer_hint": {
+      "en_US": [
+        "Country\nRecruiter\nLead\nStand-in\nDates",
+        "Country\nRecruiter\nTalent lead\nStand-in for the talent lead\nTalent lead's first day away\nTalent lead's last day away"
+      ],
+      "id_ID": [
+        "Negara\nPerekrut\nKepala tim\nPengganti\nTanggal",
+        "Negara\nPerekrut\nKepala tim talenta\nPengganti kepala tim talenta\nHari pertama kepala tim talenta absen\nHari terakhir kepala tim talenta absen"
+      ],
+      "vi_VN": [
+        "Quốc gia\nNgười tuyển\nTrưởng nhóm\nNgười thay\nNgày",
+        "Quốc gia\nNgười tuyển dụng\nTrưởng nhóm tuyển dụng\nNgười thay trưởng nhóm tuyển dụng\nNgày đầu trưởng nhóm tuyển dụng vắng mặt\nNgày cuối trưởng nhóm tuyển dụng vắng mặt"
+      ]
+    },
     "detail": {
       "en_US": [
         "Name the person responsible for hiring in each country and who can take over their work.",
         "Name the recruiter, hiring lead and stand-in. Give the first and last days of cover.",
         "Name the person responsible for hiring in each country and who can take over their work.",
-        "Name the recruiter, hiring lead and stand-in. Give the first and last days of cover."
+        "Name the recruiter, hiring lead and stand-in. Give the first and last days of cover.",
+        "Name the recruiter and the talent lead for each country. If the talent lead will be away, give their first and last days away and name their stand-in."
       ],
       "id_ID": [
         "Tulis perekrut, kepala tim dan pengganti tiap negara. Tambahkan tanggal jika sudah tahu.",
-        "Tulis nama perekrut, kepala perekrutan dan pengganti. Berikan tanggal mulai dan akhir penggantian."
+        "Tulis nama perekrut, kepala perekrutan dan pengganti. Berikan tanggal mulai dan akhir penggantian.",
+        "Tulis nama perekrut dan kepala tim talenta di tiap negara. Jika kepala tim talenta akan absen, tulis hari pertama dan terakhir ia absen serta nama penggantinya."
       ],
       "vi_VN": [
         "Nêu người chính, trưởng nhóm và người có thể thay theo từng nước. Ghi ngày thay nếu đã biết.",
-        "Ghi tên nhà tuyển dụng, trưởng nhóm tuyển dụng và người thay. Ghi ngày bắt đầu và kết thúc thay ca."
+        "Ghi tên nhà tuyển dụng, trưởng nhóm tuyển dụng và người thay. Ghi ngày bắt đầu và kết thúc thay ca.",
+        "Ghi tên người tuyển dụng và trưởng nhóm tuyển dụng ở mỗi nước. Nếu trưởng nhóm sẽ vắng mặt, hãy ghi ngày đầu và ngày cuối vắng mặt cùng tên người thay thế."
       ]
     },
     "example": {
@@ -1757,15 +1774,32 @@
         "Our Singapore recruiter handles new roles there. The regional hiring lead covers when that recruiter is away.",
         "Our recruiter in Singapore has a stand-in from 1 to 10 April.",
         "Our Singapore recruiter handles new roles there. The regional hiring lead covers when that recruiter is away.",
-        "Our recruiter in Singapore has a stand-in from 1 to 10 April."
+        "Our recruiter in Singapore has a stand-in from 1 to 10 April.",
+        "In Singapore, our talent lead is away from 1 to 10 April. The head of HR stands in."
       ],
       "id_ID": [
         "Perekrut Singapura menangani posisi baru di sana. Kepala regional menggantikannya saat absen.",
-        "Perekrut kami di Singapura punya pengganti dari 1 sampai 10 April."
+        "Perekrut kami di Singapura punya pengganti dari 1 sampai 10 April.",
+        "Di Singapura, kepala tim talenta tidak masuk dari 1 sampai 10 April. Kepala SDM menggantikannya."
       ],
       "vi_VN": [
         "Người tuyển dụng tại Singapore lo các vị trí mới ở đó. Trưởng nhóm khu vực thay khi người đó nghỉ.",
-        "Nhà tuyển dụng ở Singapore có người thay từ ngày 1 đến ngày 10 tháng 4."
+        "Nhà tuyển dụng ở Singapore có người thay từ ngày 1 đến ngày 10 tháng 4.",
+        "Tại Singapore, trưởng nhóm tuyển dụng nghỉ từ ngày 1 đến ngày 10 tháng 4. Trưởng phòng nhân sự sẽ thay thế."
+      ]
+    },
+    "name": {
+      "en_US": [
+        "Who looks after hiring and who covers the recruiter in each country?",
+        "Who recruits in each country, and who stands in when the talent lead is away?"
+      ],
+      "id_ID": [
+        "Siapa yang merekrut dan menggantikannya di tiap negara?",
+        "Siapa perekrut di tiap negara dan siapa yang menggantikan kepala tim talenta saat ia tidak masuk?"
+      ],
+      "vi_VN": [
+        "Ai tuyển dụng ở từng nước và ai thay khi vắng mặt?",
+        "Ở mỗi nước, ai phụ trách tuyển dụng và ai thay trưởng nhóm tuyển dụng khi người này vắng mặt?"
       ]
     }
   },

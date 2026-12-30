@@ -16,7 +16,7 @@ def load():
     ns = dict(_PACKS={}, date=date, UserError=ValueError, AccessError=PermissionError,
               _=lambda text, **kw: text % kw if kw else text)
     for filename, names in (
-            ('credentials', None), ('models/setting_adapters', {'SettingAdapter'}),
+            ('credentials', None), ('released', {'numbered'}), ('models/setting_adapters', {'SettingAdapter'}),
             ('models/packs', {'_keys', '_integer', '_step', 'TimeChecks', 'Pack', '_text'}),
             ('models/setup_packs', None), ('models/hiring_packs', None),
             ('models/workbook', {'_setup_columns', '_setup_hint', '_setup_value', '_translated_yes_no'})):
@@ -90,7 +90,7 @@ class SetupPacks(unittest.TestCase):
             'WS-16': ('pb_settings.action_pb_settings_hub', 'payai_can_act'),
             'WS-17': ('pb_home_hub.action_pb_home_hub', 'policies'),
             'WS-21': ('pb_vendor_access.action_pb_vendors_board', None),
-            'TA-10': ('pb_home_hub.action_pb_home_hub', 'wall'),
+            'TA-10': ('pb_home_hub.action_pb_home_hub', 'coming_up'),
             'IN-07': ('pb_updates.action_pb_updates_desk', None),
             'LE-16': ('pb_learn.action_learn_hub', 'settings'),
             'HI-01': ('pb_hiring.action_pb_hiring_countries', None),
@@ -130,7 +130,7 @@ class SetupPacks(unittest.TestCase):
         self.assertIn('vendors: W(', studio)
         self.assertIn('"hiring/hiring_rules": W(', studio)
         for file, marker in [('pb_me_payai/static/src/js/policy_desk.js', 'add("policies"'),
-                             ('pb_me_portal_comm/static/src/backend/workspace.js', '["wall", Inbox]'),
+                             ('pb_me_portal_comm/static/src/backend/workspace.js', '["coming_up", Planner]'),
                              ('pb_learn/static/src/hub/learn_hub.js', 'key: "settings"')]:
             self.assertIn(marker, (ROOT.parent / file).read_text())
 
@@ -177,6 +177,37 @@ class SetupPacks(unittest.TestCase):
                                  dict(line_managers_move=True, note_sharing=False, interview_lock=True))
             self.assertFalse(self.ns['_setup_value'](pack, 'Yes | Maybe | No'))
 
+    def test_setup_confirmation_has_no_stock_example(self):
+        for key in self.registry:
+            pack = self.pack(key)
+            pack.question.example = 'An example only'
+            self.assertFalse(pack.client_example({}, self.company), key)
+
+    def test_disabled_course_reminders_keep_both_delays(self):
+        pack = self.pack('course_reminders')
+        pack.number = lambda key, label: self.ns['_whole'](label, 0, 60 if key == 'manager_days' else 90)
+        pack.current = lambda company: dict(reminders=True, manager_days=7, hr_days=9)
+        off = pack.edit(pack.current(self.company), dict(reminders='no'))
+        self.assertEqual(off, {'reminders': 'no'})
+        self.assertEqual(len(pack.steps(off)), 1)
+        self.assertEqual(len(pack.client_steps(off)), 3)
+        self.assertEqual(self.ns['_setup_value'](pack, 'No'), dict(reminders=False))
+        self.assertEqual(pack.review_payload(self.company, off), dict(reminders=False, manager_days=7, hr_days=9))
+        for key, maximum in [('manager_days', 60), ('hr_days', 90)]:
+            for invalid in (None, '', '1.5', maximum + 1):
+                with self.assertRaises(ValueError) as refusal:
+                    pack.clean(dict(pack.current(self.company), **{key: invalid}))
+                label = pack.choices(self.company)[key]['label']
+                self.assertEqual(str(refusal.exception), f'{label}: enter a whole number from 0 to {maximum}.')
+
+    def test_country_rule_undo_describes_restoration(self):
+        pack = self.pack('country_courses')
+        pack.confirmation = lambda value, company: [dict(code='rules', message='Adding rules assigns nobody.')]
+        undo = pack.undo_confirmation(dict(value={}), self.company)
+        self.assertEqual(undo[0]['code'], 'rules')
+        self.assertIn('Undo restores', undo[0]['message'])
+        self.assertNotIn('Adding rules', undo[0]['message'])
+
     def test_limits(self):
         policy = self.pack('policy_questions')
         self.assertEqual(policy.clean(dict(on='no')), dict(on=False))
@@ -213,7 +244,7 @@ class SetupPacks(unittest.TestCase):
         self.assertFalse(pack.restore_issue(company, before))
         ticks = pack.undo_confirmation(dict(value=before), company)
         self.assertEqual([t['code'] for t in ticks], ['action', 'decide_again'])
-        self.assertEqual(ticks[-1]['message'], 'PayAI will be able to decide again.')
+        self.assertEqual(ticks[-1]['message'], 'Undo restores the previous setting. PayAI will be able to decide again.')
         pack.env = SimpleNamespace(company=company)
         pack.confirmations = ('action',)
         with self.assertRaisesRegex(ValueError, 'PayAI will be able to decide again'):
@@ -264,7 +295,7 @@ class SetupPacks(unittest.TestCase):
             for partial in (dict(blank, **{key: old[key]}), dict(old, **{key: blank[key]})):
                 self.assertTrue(pack._incomplete_cover(partial))
                 self.assertEqual(pack.invalid_review(self.company, dict(rows=[partial]))['reason'],
-                                 'Give both dates and the person who covers.')
+                                 'Give both dates and the stand-in.')
         self.assertEqual(pack.review_payload(self.company, blank)['rows'], [old])
         remove = dict.fromkeys(blank, 'remove')
         self.assertEqual(pack.review_payload(self.company, remove)['rows'], [blank])

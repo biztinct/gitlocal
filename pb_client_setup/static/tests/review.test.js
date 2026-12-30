@@ -3,7 +3,7 @@ import { describe, expect, getFixture, test } from "@odoo/hoot";
 import { animationFrame } from "@odoo/hoot-mock";
 import { contains, mountWithCleanup, onRpc } from "@web/../tests/web_test_helpers";
 import { defineMailModels } from "@mail/../tests/mail_test_helpers";
-import { approvalChoice, companyControl, limitHelp, moneyPreview, setupControl, timeControl } from "@pb_client_setup/answers_page";
+import { approvalChoice, companyControl, limitHelp, moneyPreview, setupControl, timeControl, watchSecretHint } from "@pb_client_setup/answers_page";
 import { SetupReview } from "@pb_client_setup/review";
 
 describe.current.tags("desktop");
@@ -1556,6 +1556,11 @@ function setupForm(name, steps, value = {}, initial = {}) {
     const target = document.createElement("div");
     getFixture().append(target);
     const controls = setupControl(target, {setup_form: name, steps, value, initial}, setupLabels, () => {});
+    const warning = document.createElement("small");
+    warning.className = "cs-secret-hint";
+    warning.textContent = setupLabels.secretHint;
+    target.prepend(warning);
+    watchSecretHint(target, warning);
     function set(field, text) {
         field.value = text;
         field.dispatchEvent(new Event("input", {bubbles: true}));
@@ -1632,7 +1637,7 @@ test("hiring keeps country names, two dates and an explicit way to clear both", 
     const form = setupForm("hiring_people", [{id: "rows", control: "hiring_people", choices}], {rows: [row]});
     expect(form.target.querySelector(".cs-leave-selected").textContent).toBe("Another country");
     expect(form.target.querySelectorAll("input[type=date]").length).toBe(2);
-    expect(form.target.querySelectorAll(".cs-secret-hint").length).toBe(3);
+    expect(form.target.querySelectorAll(".cs-secret-hint").length).toBe(1);
     expect(form.read().rows).toEqual([row]);
     form.target.querySelector('[data-box="standin"]').click();
     expect(form.target.querySelectorAll("input[type=date]:disabled").length).toBe(2);
@@ -1656,7 +1661,34 @@ test("joining task placeholders stay intact behind the words shown to the client
     expect(form.read().rows[0].title).toBe("Ask {manager} to welcome {name}");
 });
 
-test("joining tasks keep the original kind and edited title when moved", () => {
+test("a translated joining task keeps its stored title through a date edit", () => {
+    const row = {id: 1, kind: "buddy", owner: "manager", title: "Ask {manager} to name a buddy", days: -10};
+    const choices = {kinds: {buddy: "Buddy"}, owners: {manager: "Manager"}, min: -120, max: 30,
+        taskTitles: {[row.title]: "Minta {manager} menunjuk pendamping"}, taskWords: {"{manager}": "manajer"}};
+    const form = setupForm("joining_list", [{id: "rows", control: "joining_list", choices}], {}, {rows: [row]});
+    expect(form.target.querySelector('[data-box="title"]').value).toBe("Minta manajer menunjuk pendamping");
+    form.set(form.target.querySelector('[data-box="days"]'), "-2");
+    expect(form.read().rows).toEqual([{...row, days: -2}]);
+});
+
+test("course reminders ask for delays only when switched on", () => {
+    const form = setupForm("course_reminders", [
+        {id: "reminders", control: "one", choices: {yes: "Yes", no: "No"}},
+        ...["manager_days", "hr_days"].map(id => ({id, control: "number", choices: {min: 0}})),
+    ], {reminders: true, manager_days: 2, hr_days: 5});
+    form.set(form.target.querySelector("select"), "no");
+    expect(form.target.querySelectorAll("[data-time-step][hidden]").length).toBe(2);
+    form.set(form.target.querySelector("select"), "yes");
+    expect(form.read()).toEqual({reminders: "yes", manager_days: "2", hr_days: "5"});
+});
+
+test("a removed joining task has an explicit result", () => {
+    const rows = SetupReview.prototype.comparison.call({state: {}}, {pack: "joining_list",
+        before_lines: [["Prepare desk", "HR"]], after_lines: []});
+    expect(rows[0].after).toBe("Removed");
+});
+
+test("joining tasks keep the original kind and edited title when moved", async () => {
     const rows = ["Prepare a desk", "Get a pass"].map((title, i) => ({id: i + 1, kind: "todo", owner: "hr", title, days: i - 1}));
     const form = setupForm("joining_list", [{id: "rows", control: "joining_list",
         choices: {kinds: {todo: "Task"}, owners: {hr: "HR"}, min: -120, max: 30}}], {}, {rows});
@@ -1665,7 +1697,9 @@ test("joining tasks keep the original kind and edited title when moved", () => {
     form.target.querySelector(".cs-controls button:last-child").click();
     expect(form.read().rows).toEqual([rows[1], {...rows[0], title: "Check the desk"}]);
     expect(rows[0].title).toBe("Prepare a desk");
-    expect(form.target.querySelectorAll(".cs-secret-hint").length).toBe(2);
+    await Promise.resolve(); // The warning follows the first input after a reorder.
+    expect(form.target.querySelector(".cs-secret-hint").nextElementSibling.dataset.box).toBe("title");
+    expect(form.target.querySelectorAll(".cs-secret-hint").length).toBe(1);
 });
 
 for (const [pack, code, message] of [

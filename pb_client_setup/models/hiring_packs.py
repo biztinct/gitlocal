@@ -48,8 +48,9 @@ class CountryPeople(HiringRows):
     def choices(self, company):
         countries = self.env['res.country'].search([])
         return dict(countries={str(c.id): c.name for c in countries}, fallback=_('All other countries'),
-                    recruiter=_('Recruiter'), lead=_('Talent lead'), standin=_('Stand-in'),
-                    start=_('First day away'), end=_('Last day away'), remove=_('Remove'))
+                    recruiter=_('Recruiter'), lead=_('Talent lead'), standin=_('Stand-in for the talent lead'),
+                    start=_("Talent lead's first day away"), end=_("Talent lead's last day away"),
+                    remove=_('Remove'))
 
     def client_steps(self, payload):
         steps = self.steps(payload)
@@ -78,7 +79,7 @@ class CountryPeople(HiringRows):
     def invalid_review(self, company, value):
         rows = value.get('rows') if isinstance(value, dict) else None
         if isinstance(rows, list) and any(isinstance(r, dict) and self._incomplete_cover(r) for r in rows):
-            return dict(reason=_('Give both dates and the person who covers.'), link=self.link())
+            return dict(reason=_('Give both dates and the stand-in.'), link=self.link())
         return False
 
     def clean(self, payload):
@@ -94,7 +95,7 @@ class CountryPeople(HiringRows):
                 raise UserError(_('Use one row per country.'))
             seen.add(country)
             if self._incomplete_cover(row):
-                raise UserError(_('Give both dates and the person who covers.'))
+                raise UserError(_('Give both dates and the stand-in.'))
             people = {'recruiter': approval_person(self.env, self.env.company, row.get('recruiter'))}
             for key in ('lead', 'standin'):
                 person = row.get(key)
@@ -103,12 +104,12 @@ class CountryPeople(HiringRows):
             start, end = [row.get(k) or '' for k in ('start', 'end')]
             if 'remove' in (start, end) or people['standin'] == 'remove':
                 if any(day and day != 'remove' for day in (start, end)):
-                    raise UserError(_('Choose a stand-in and check both dates.'))
+                    raise UserError(_('Give both dates and the stand-in.'))
                 start = end = 'remove'
             else:
                 start, end = [_day(day) if day else '' for day in (start, end)]
                 if start and end and start > end:
-                    raise UserError(_('Choose a stand-in and check both dates.'))
+                    raise UserError(_('Give both dates and the stand-in.'))
             result.append(dict(people, country=country, start=start, end=end))
         return dict(rows=result)
 
@@ -120,7 +121,7 @@ class CountryPeople(HiringRows):
                 row[key] = empty if row[key] == 'remove' else row[key] or before.get(key, empty)
             if bool(row['start']) != bool(row['end']) or row['start'] > row['end'] or (
                     row['start'] and not row['standin']):
-                raise UserError(_('Choose a stand-in and check both dates.'))
+                raise UserError(_('Give both dates and the stand-in.'))
         return payload
 
     def _clean_for_save(self, payload):
@@ -160,9 +161,11 @@ class CountryPeople(HiringRows):
             details = [opts[k] + ' · ' + (opts['remove'] if row[k] == 'remove' else self.person_name(company, row[k]))
                        for k in self.people if row.get(k)]
             if row.get('start') == 'remove':
-                details.append(_('Remove the away dates'))
+                details.append(_("Remove the talent lead's away dates"))
             elif row.get('start') or row.get('end'):
-                details.append(_date_text(self.env, row['start'], row['end']))
+                for key in ('start', 'end'):
+                    if row.get(key):
+                        details.append(opts[key] + ' · ' + _date_text(self.env, row[key]))
             if row.get('inactive'):
                 details.insert(0, _('Switched off'))
             lines.append((country, ' · '.join(details) or _('Not set yet')))
@@ -181,6 +184,8 @@ class CountryPeople(HiringRows):
 
     def effects(self, payload, company):
         ticks = [_tick('roles', _('This recruiter can open and edit new roles, including confidential roles, and read their offers. Open roles keep their recruiter.'))]
+        if any(r.get('standin') and r.get('start') for r in payload['rows']):
+            ticks.append(_tick('cover', _('The stand-in approves cover requests while the talent lead is away.')))
         if any(not r.active for r in self.rules(company, payload).values()):
             ticks.append(_tick('restore', _('Bring the switched-off countries back.')))
         return ticks
@@ -291,7 +296,7 @@ class JoiningList(HiringRows):
             if isinstance(days, str) and len(days) <= 4 and days.removeprefix('-').isascii() and days.removeprefix('-').isdigit():
                 days = int(days)
             if type(days) is not int or not -120 <= days <= 30:
-                raise UserError(_('Choose from 120 days before joining to 30 days after.'))
+                raise UserError(_('Days from the start date: enter a whole number from −120 to 30.'))
             result.append(dict(row, title=title.strip(), days=days, id=ident))
         return dict(rows=result, lang=lang)
 
@@ -319,17 +324,35 @@ class JoiningList(HiringRows):
                 for t in self.templates(company, lang) if t.active]
         return dict(lang=lang, rows=rows)
 
-    def _task_words(self):
-        return {'{manager}': self.env._('the manager'), '{name}': self.env._('the new joiner')}
+    def _task_words(self, lang=None):
+        env = self.env if not lang or lang == self.env.lang else self.env(context=dict(self.env.context, lang=lang))
+        return {'{manager}': env._('the manager'), '{name}': env._('the new joiner')}
 
-    def _task_title(self, title):
-        for token, words in self._task_words().items():
+    def _standard_titles(self):
+        # A language may have been installed after Hiring created these
+        # translated fields. Localise the display only, never the stored row.
+        if not self.available():
+            return {}
+        from odoo.addons.pb_hiring.models.joining_p6 import DEFAULT_PREJOIN
+        from odoo.addons.pb_hiring.models.seed_translations import WORDS
+        titles = {}
+        for _, _, title, _, _ in DEFAULT_PREJOIN:
+            variants = dict(zip(('vi_VN', 'id_ID'), WORDS.get(title, ())))
+            for source in (title, *variants.values()):
+                titles[source] = variants.get(self.env.lang, title)
+        return titles
+
+    def _task_title(self, title, lang=None, standard=None):
+        if standard and title in standard:
+            title, lang = standard[title], self.env.lang
+        for token, words in self._task_words(lang).items():
             title = title.replace(token, words)
         return title
 
     def client_steps(self, payload):
         steps = super().client_steps(payload)
-        steps[0]['choices']['taskWords'] = self._task_words()
+        steps[0]['choices'].update(taskWords=self._task_words(), taskTitles=self._standard_titles(),
+                                   originalWords=self._task_words(payload.get('lang')))
         return steps
 
     def _timing(self, days):
@@ -345,14 +368,17 @@ class JoiningList(HiringRows):
 
     def lines(self, payload, company):
         choices = self.choices(company)
-        return [(self._task_title(r['title']), ' · '.join((choices['kinds'][r['kind']], choices['owners'][r['owner']],
-                                                          self._timing(r['days']))))
+        standard = self._standard_titles()
+        return [(self._task_title(r['title'], payload.get('lang'), standard),
+                 ' · '.join((choices['kinds'][r['kind']], choices['owners'][r['owner']], self._timing(r['days']))))
                 for r in payload['rows']] or [('', _('Not set yet'))]
 
     def effects(self, payload, company):
         ticks = [_tick('join', _('New signed offers use this list. New joiners may get messages about their tasks.'))]
         keep = {r['id'] for r in payload['rows']}
-        removed = [self._task_title(r.title) for r in self.templates(company, payload.get('lang')) if r.active and r.id not in keep]
+        standard = self._standard_titles()
+        removed = [self._task_title(r.title, payload.get('lang'), standard)
+                   for r in self.templates(company, payload.get('lang')) if r.active and r.id not in keep]
         if removed:
             ticks.append(_tick('remove', _('Take these tasks off the list for future offers. %(tasks)s',
                                             tasks=', '.join(removed))))

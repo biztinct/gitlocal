@@ -49,8 +49,8 @@ def _cell(env, spec, value):
         elif type(value) is bool or value in ('yes', 'no'):
             return value is True or value == 'yes'
     elif kind == 'number':
-        return _integer(value, _('Enter a whole number from %(low)s to %(high)s.',
-                                 low=spec['min'], high=spec['max']), spec['min'], spec['max'])
+        return _integer(value, _('%(box)s: enter a whole number from %(low)s to %(high)s.',
+                                 box=spec['label'], low=spec['min'], high=spec['max']), spec['min'], spec['max'])
     elif kind == 'person':
         return False if value is False else approval_person(env, env.company, value)
     elif kind == 'people':
@@ -175,7 +175,7 @@ class SetupValues(TimeChecks, Pack):
             return False
 
     def cell(self, key, spec, value):
-        if value is None:
+        if value is None and spec['type'] != 'number':
             raise UserError(_('Check your answer for %(field)s.', field=spec['label']))
         return _cell(self.env, spec, value)
 
@@ -199,7 +199,7 @@ class SetupValues(TimeChecks, Pack):
         return self.question.example
 
     def client_example(self, payload, company):
-        return self.example(payload, company, {})
+        return ''
 
     def client_partial_lines(self, payload):
         partial = {}
@@ -254,6 +254,15 @@ class SetupValues(TimeChecks, Pack):
                 ticks.append(_tick('site-' + value_key(peers.ids), _(
                     'This also changes the setting for %(names)s.', names=', '.join(peers.mapped('name')))))
         return ticks + self.effects(payload, company)
+
+    def undo_confirmation(self, snapshot, company):
+        ticks = self.confirmation(snapshot['value'], company)
+        for tick in ticks:
+            if tick['code'] == 'rules':
+                tick['message'] = _('Undo restores the previous country rules. Courses already assigned stay assigned.')
+            else:
+                tick['message'] = _('Undo restores the previous setting. %(effect)s', effect=tick['message'])
+        return ticks
 
     def effects(self, payload, company):
         return []
@@ -561,8 +570,31 @@ class CourseReminders(LearningValues):
 
     def choices(self, company):
         return {'reminders': self._yes(_('Send course reminders')),
-                'manager_days': self.number('manager_days', _('Days before telling the manager')),
-                'hr_days': self.number('hr_days', _('Days before telling HR'))}
+                'manager_days': self.number('manager_days', _('Days overdue before telling the manager')),
+                'hr_days': self.number('hr_days', _('Days overdue before telling the HR lead'))}
+
+    def client_steps(self, payload):
+        return super().steps(payload)
+
+    def steps(self, payload):
+        steps = super().steps(payload)
+        return steps[:1] if payload.get('reminders') is False or payload.get('reminders') == 'no' else steps
+
+    def edit(self, payload, changes):
+        value = super().edit(payload, changes)
+        return {'reminders': value['reminders']} if value.get('reminders') is False or value.get('reminders') == 'no' else value
+
+    def clean(self, payload):
+        _keys(payload, self.fields)
+        if payload.get('reminders') is False or payload.get('reminders') == 'no':
+            # Validate access and the switch, but never write hidden day counts.
+            self.draft(payload)
+            return dict(reminders=self.cell('reminders', self.choices(self.env.company)['reminders'], payload['reminders']))
+        return super().clean(payload)
+
+    def review_payload(self, company, value, reviewed=None):
+        value = self.from_answer(value)
+        return value if value['reminders'] else dict(self.current(company), reminders=False)
 
 
 class CertificateReminders(LearningValues):
@@ -584,7 +616,7 @@ class CourseLimit(LearningValues):
     ref = 'learning/reminders'
 
     def choices(self, company):
-        return {'enforce_cap': self.number('enforce_cap', _('Daily course limit'))}
+        return {'enforce_cap': self.number('enforce_cap', _('Most required courses in one morning'))}
 
     def effects(self, payload, company):
         return [_tick('assign', _('Up to %(count)s courses may be assigned in one morning.', count=payload['enforce_cap']))]
@@ -596,8 +628,8 @@ class CourseFeedback(LearningValues):
 
     def choices(self, company):
         return {'feedback_on': self._yes(_('Ask for course feedback')),
-                'followup_on': self._yes(_('Ask again later')),
-                'followup_days': self.number('followup_days', _('Days before asking again'))}
+                'followup_on': self._yes(_('Ask the manager if the course made a difference')),
+                'followup_days': self.number('followup_days', _('Days after the course ends before asking the manager'))}
 
 
 class TrainingReports(LearningValues):
@@ -746,8 +778,8 @@ class HiringSwitches(Hiring):
 
     def choices(self, company):
         return {'line_managers_move': self._yes(_('Managers can move candidates for their own roles')),
-                'note_sharing': self._yes(_('Allow recruiters to share private notes')),
-                'interview_lock': self._yes(_('Record interview attendance before moving a candidate forward'))}
+                'note_sharing': self._yes(_('Let recruiters share notes with managers or panellists')),
+                'interview_lock': self._yes(_('Wait for the last interview result before moving a candidate forward'))}
 
     def read(self, company, payload):
         from odoo.addons.pb_hiring.models.board_p1 import SWITCHES
@@ -789,7 +821,7 @@ class BudgetPeople(Hiring):
     name = 'budget_people'
 
     def choices(self, company):
-        return {'people': dict(type='people', label=_('Who hears about extra costs'), empty=_('No extra people'))}
+        return {'people': dict(type='people', label=_('Who is told when a hiring request goes over budget'), empty=_('No extra people'))}
 
     def read(self, company, payload):
         return dict(people=sorted(company.with_env(self.env).with_context(active_test=False).pb_budget_flag_user_ids.ids))

@@ -420,7 +420,6 @@
         display: block; color: var(--pbgs-ink); font-weight: 400;
         font-size: 12.5px; line-height: 1.5; overflow-wrap: anywhere;
     }
-    :is([hidden], [readonly], [type="number"], [inputmode="decimal"]) + .cs-secret-hint { display: none; }
     .cs-pack, .cs-pack-fields, .cs-pack-rows, .cs-pack-group {
         min-width: 0;
         display: grid;
@@ -935,4 +934,31 @@
         white-space: normal; max-width: 100%; overflow-wrap: anywhere;
     }
     .cs-table :focus-visible { outline: 2px solid var(--pbgs-p); outline-offset: 2px; }
+}
+
+.pbim.pbgs.cs-answers {
+    .cs-secret-hint[hidden] { display: none; }
+    .cs-secret-hint { margin-block-end: 4px; }
+    .cs-suppliers .cs-answer-row {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(unquote("min(215px, 100%)"), 1fr));
+        align-items: start;
+        margin-block-end: 16px;
+        textarea {
+            display: block;
+            width: 100%;
+            min-height: 4.5em;
+            field-sizing: content;
+            white-space: pre-wrap;
+            overflow-wrap: anywhere;
+            resize: vertical;
+        }
+        [data-remove-row] { justify-self: end; }
+    }
+    @media (max-width: 600px) {
+        a, .cs-link, .cs-route-editor .cs-link, .cs-people-row .cs-link {
+            min-height: 40px;
+        }
+        a.cs-link, a:not([class]) { display: inline-flex; align-items: center; }
+    }
 }

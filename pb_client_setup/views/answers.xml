@@ -10,13 +10,14 @@
       </t>
       <t t-elif="current.shape == 'path'">
         <span class="cs-step-then">then</span><b data-step-label="" t-out="dict(steps).get(row.get('kind'), '')"/><input type="hidden" data-key="kind" t-att-value="row.get('kind', '')"/>
-        <label data-step-name="">Name <input data-key="name" t-att-value="row.get('name','')"/><small class="cs-secret-hint" t-out="secret_hint"/></label>
+        <label data-step-name="">Name <input data-key="name" t-att-value="row.get('name','')"/></label>
         <label data-step-amount="">Amount <input data-key="amount" type="text" inputmode="decimal" t-att-data-money="amount_spec" t-att-value="row.get('amount','')"/></label>
-        <label data-step-amount="">Currency <input data-key="currency" t-att-value="row.get('currency','')"/><small class="cs-secret-hint" t-out="secret_hint"/></label>
+        <label data-step-amount="">Currency <input data-key="currency" t-att-value="row.get('currency','')"/></label>
       </t>
       <t t-else=""><label t-foreach="columns" t-as="col"><span t-out="col['label']"/>
-        <input t-att-data-key="col['key']" t-att-type="col['type']" t-att-value="row.get(col['key'], '')"/>
-        <small t-if="current.bank_key != 'WS-21' and col['type'] in ('text', 'email', 'search')" class="cs-secret-hint" t-out="secret_hint"/>
+        <textarea t-if="current.bank_key == 'WS-21' and col['type'] == 'text'" rows="2"
+                  t-att-data-key="col['key']" t-out="row.get(col['key'], '')"/>
+        <input t-else="" t-att-data-key="col['key']" t-att-type="col['type']" t-att-value="row.get(col['key'], '')"/>
       </label></t>
       <button type="button" class="pbgs-btn pbgs-btn--sm" data-remove-row="" aria-label="Remove this row">×</button>
     </div>
@@ -104,7 +105,9 @@
           </nav>
           <main class="pbgs-stage">
 
+            <small class="cs-secret-hint" hidden="hidden" t-out="secret_hint"/>
             <div class="pbgs-q"><span t-if="not route_table" class="pbgs-eyebrow" t-out="current.area_id.name"/><h1 t-out="table_title if route_table else current.name"/>
+              <p t-if="pack_view and pack_help[1]" data-guided-example="" hidden="hidden" class="cs-copy"><b>Example</b> <t t-out="pack_help[1]"/></p>
               <div t-if="not pack" class="cs-controls"><button type="button" data-help="example" class="cs-link" aria-controls="cs-example" aria-expanded="false">Example</button>
               <button type="button" data-help="detail" class="cs-link" aria-controls="cs-detail" aria-expanded="false">Details</button></div>
               <p t-if="not pack" id="cs-example" data-help-copy="example" class="cs-copy" hidden="hidden" t-out="current.example"/>
@@ -137,7 +140,7 @@
                 <input type="hidden" name="question" t-att-value="current.id"/>
                 <input type="hidden" name="token" t-att-value="info['token']"/>
                 <t t-if="can_reply">
-                  <label>Your answer or proposed change<textarea name="text" rows="4" maxlength="12000" t-out="draft.get('text', '')"/><small class="cs-secret-hint" t-out="secret_hint"/></label>
+                  <label>Your answer or proposed change<textarea name="text" rows="4" maxlength="12000" t-out="draft.get('text', '')"/></label>
                   <div class="cs-controls">
                     <button t-if="info['status'] in ('open','configured','due','changed')" class="pbgs-btn pbgs-btn--pri" name="kind" value="answer">Send answer</button>
                     <button t-if="info['status'] in ('answered','configured','due','changed') and (info['current'] or answer.state == 'answered' or info['history'].filtered('text'))" class="pbgs-btn" name="kind" value="confirm">Confirm this is correct</button>
@@ -146,7 +149,7 @@
                   </div>
                   <details><summary>Request a change</summary>
                     <p>Enter the proposed change above. Tell us why and when it should start.</p>
-                    <label>Reason<textarea name="reason" rows="2" maxlength="2000" t-out="draft.get('reason', '')"/><small class="cs-secret-hint" t-out="secret_hint"/></label>
+                    <label>Reason<textarea name="reason" rows="2" maxlength="2000" t-out="draft.get('reason', '')"/></label>
                     <label>Effective from<input type="date" name="effective" t-att-value="draft.get('effective')"/></label>
                     <button class="pbgs-btn pbgs-btn--pri" name="kind" value="request">Send change request</button>
                   </details>
@@ -200,7 +203,7 @@
                   <small t-if="files and not local_only and not local_pay and read_reason" t-out="read_reason"/>
                 </div>
                 <div data-pack-words-box="">
-                  <label><t t-out="pack_labels['words']"/><textarea data-pack-words="" rows="3" maxlength="12000"/><small class="cs-secret-hint" t-out="secret_hint"/></label>
+                  <label><t t-out="pack_labels['words']"/><textarea data-pack-words="" rows="3" maxlength="12000"/></label>
                 </div>
                 <div class="cs-controls" data-pack-buttons="">
                   <button class="pbgs-btn pbgs-btn--pri" type="button" data-pack-submit="" t-out="pack_labels['submit']"/>
@@ -216,8 +219,8 @@
                   <p>Your colleague gets a blank question. Your earlier answer and files stay private.</p>
                   <label>Choose a colleague <select data-pass-person=""><option value="">Invite someone</option>
                     <option t-foreach="colleagues" t-as="colleague" t-att-value="colleague[0]" t-out="colleague[1]"/></select></label>
-                  <div data-pass-new=""><label>Name <input data-pass-name="" maxlength="150"/><small class="cs-secret-hint" t-out="secret_hint"/></label>
-                    <label>Work email <input type="email" data-pass-email="" maxlength="254"/><small class="cs-secret-hint" t-out="secret_hint"/></label></div>
+                  <div data-pass-new=""><label>Name <input data-pass-name="" maxlength="150"/></label>
+                    <label>Work email <input type="email" data-pass-email="" maxlength="254"/></label></div>
                   <button class="pbgs-btn pbgs-btn--pri" type="button" data-pass-send="">Send this question</button>
                   <button class="cs-link" type="button" data-pass-cancel="">Cancel</button>
                 </div>
@@ -246,13 +249,13 @@
                   <input type="radio" name="choice" t-att-value="opt['key']" t-att-checked="value.get('choice') == opt['key']"/>
                   <span t-out="opt['label']"/><small t-if="opt['usual']">Usual</small></label>
                   <label class="cs-area"><input type="radio" name="choice" value="other" t-att-checked="value.get('choice') == 'other'"/> Something else</label>
-                </div><label data-other="" t-att-hidden="value.get('choice') != 'other'">Your own answer<textarea name="words" rows="2" t-out="value.get('words', '')"/><small class="cs-secret-hint" t-out="secret_hint"/></label>
+                </div><label data-other="" t-att-hidden="value.get('choice') != 'other'">Your own answer<textarea name="words" rows="2" t-out="value.get('words', '')"/></label>
               </t>
               <t t-elif="current.shape == 'words'">
-                <label>Tell us in your own words<textarea rows="7" name="words" t-out="value.get('words', '')"/><small class="cs-secret-hint" t-out="secret_hint"/></label>
+                <label>Tell us in your own words<textarea rows="7" name="words" t-out="value.get('words', '')"/></label>
                 <div class="pbgs-card pbgs-pad" data-proposal="" t-att-hidden="not value.get('confirmed')">
                   <p>Check this wording before you use it.</p><blockquote data-quote=""><mark t-out="value.get('quote', '')"/></blockquote>
-                  <p data-statement="" t-out="value.get('statement', '')"/><textarea data-edit-statement="" hidden="hidden" rows="3"/><small class="cs-secret-hint" t-out="secret_hint"/>
+                  <p data-statement="" t-out="value.get('statement', '')"/><textarea data-edit-statement="" hidden="hidden" rows="3"/>
                   <div class="cs-controls"><button class="pbgs-btn" data-confirm="" type="button">Right</button>
                   <button class="cs-link" data-edit="" type="button">Edit</button><button class="cs-link" data-dismiss="" type="button">Not quite</button>
                   <button class="pbgs-btn" data-save-edit="" type="button" hidden="hidden">Save</button></div>
@@ -265,8 +268,8 @@
                 <p t-if="current.editor == 'late'">One line per rule. Leave "to" empty for "or more".</p>
                 <p t-if="current.shape == 'path'">Put the steps in the order people check the request.</p>
                 <button t-if="current.editor == 'shifts' and not answer" class="cs-link" type="button" data-use-rows="">Use these shifts</button>
-                <small t-if="current.bank_key == 'WS-21'" class="cs-secret-hint" t-out="secret_hint"/>
-                <div data-rows="" t-att-class="'cs-shift-table pbgs-card' if current.editor == 'shifts' else None"><t t-foreach="rows" t-as="row" t-call="pb_client_setup.answer_row"/></div>
+
+                <div data-rows="" t-att-class="'cs-shift-table pbgs-card' if current.editor == 'shifts' else 'cs-suppliers' if current.bank_key == 'WS-21' else None"><t t-foreach="rows" t-as="row" t-call="pb_client_setup.answer_row"/></div>
                 <template id="cs-new-row"><t t-set="row" t-value="{}"/><t t-call="pb_client_setup.answer_row"/></template>
                 <details t-if="current.shape == 'path'" data-add-step="" id="cs-steps"><summary class="pbgs-btn">Add a step</summary><div class="cs-controls"><button t-foreach="steps" t-as="step" type="button" class="pbgs-btn" t-att-data-step-kind="step[0]" t-out="step[1]"/></div></details>
                 <button t-else="" type="button" class="pbgs-btn cs-add-row" data-add-row=""><t t-if="current.editor == 'shifts'">Add a shift</t><t t-elif="current.shape == 'rules'">Add a rule</t><t t-else="">Add a row</t></button>
@@ -285,7 +288,7 @@
                   <summary t-if="local_pay">Add details</summary>
                   <summary t-else="">Check with PayAI</summary>
                   <label>Add details or answer a follow-up
-                    <textarea rows="2" maxlength="12000" data-clarification="" t-out="clarification"/><small class="cs-secret-hint" t-out="secret_hint"/>
+                    <textarea rows="2" maxlength="12000" data-clarification="" t-out="clarification"/>
                   </label>
                   <small t-if="not local_pay and read_reason" t-out="read_reason"/>
                   <small t-elif="not local_pay">This sends your answer, extra details and files attached here to the set-up AI service. It uses one read.</small>
@@ -316,8 +319,8 @@
                 <p>Your colleague gets a blank question. Your earlier answer and files stay private.</p>
                 <label>Choose a colleague <select data-pass-person=""><option value="">Invite someone</option>
                   <option t-foreach="colleagues" t-as="colleague" t-att-value="colleague[0]" t-out="colleague[1]"/></select></label>
-                <div data-pass-new=""><label>Name <input data-pass-name="" maxlength="150"/><small class="cs-secret-hint" t-out="secret_hint"/></label>
-                  <label>Work email <input type="email" data-pass-email="" maxlength="254"/><small class="cs-secret-hint" t-out="secret_hint"/></label></div>
+                <div data-pass-new=""><label>Name <input data-pass-name="" maxlength="150"/></label>
+                  <label>Work email <input type="email" data-pass-email="" maxlength="254"/></label></div>
                 <button class="pbgs-btn pbgs-btn--pri" type="button" data-pass-send="">Send this question</button>
                 <button class="cs-link" type="button" data-pass-cancel="">Cancel</button>
               </div>
@@ -331,7 +334,7 @@
                   <small t-if="item['row'].user_edited">Edited by you</small>
                   <blockquote t-foreach="item['row'].evidence" t-as="ref"><mark t-out="ref['quote']"/></blockquote>
                   <p t-if="item['preview']" class="cs-copy" t-out="item['preview']"/>
-                  <textarea data-reword="" hidden="hidden" rows="3" t-out="item['row'].statement"/><small class="cs-secret-hint" t-out="secret_hint"/>
+                  <textarea data-reword="" hidden="hidden" rows="3" t-out="item['row'].statement"/>
                   <div class="cs-controls">
                     <button t-if="item['row'].kind == 'ask'" type="button" class="pbgs-btn" data-reply="">Answer this</button>
                     <span t-elif="item['same_answer']">Already answered this way.</span>
@@ -361,7 +364,7 @@
                 <dl><div t-foreach="item['lines']" t-as="line"><dt t-if="line[0]" t-out="line[0]"/><dd t-out="line[1]"/></div></dl>
               </div><a class="cs-link cs-understood-edit" data-question-link="" t-att-href="item['href']" t-out="item['edit_label']"/>
             </li></ul></section>
-            <section t-if="pack" class="pbgs-card pbgs-pad"><h3 t-out="pack_labels['help']"/><p t-out="pack_help[0]"/><p t-out="pack_help[1]"/></section>
+            <section t-if="pack" class="pbgs-card pbgs-pad"><h3 t-out="pack_labels['help']"/><p t-out="pack_help[0]"/></section>
             <section t-else="" class="pbgs-example"><h3 t-out="worked['title']"/><p data-worked="" t-out="worked['text']"/></section>
           </aside>
         </div>

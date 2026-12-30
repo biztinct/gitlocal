@@ -89,6 +89,7 @@ class TestGuidedClient(HttpCase):
                         doc = html.fromstring(response.content)
                         self.assertEqual(doc.xpath('string(//body/@data-reader)'), str(user.id))
                         self.assertEqual(doc.xpath('string(//body/@data-question)'), str(question.id))
+                        self.assertEqual(len(doc.xpath('//main//small[@class="cs-secret-hint"]')), 1)
                         if not live and question.adapter_key == 'approval_path':
                             # A single table contains all approval questions.
                             page = json.loads(doc.xpath('string(//*[@data-pack-view]/@data-pack-view)'))
@@ -101,10 +102,10 @@ class TestGuidedClient(HttpCase):
         self.authenticate(self.user.login, self.password)
         q = self.env.ref('pb_client_setup.q_ws_21')
         doc = html.fromstring(self.url_open('/client-setup/answers?question=%s' % q.id).content)
-        self.assertEqual(len(doc.xpath('//*[@data-rows]/preceding-sibling::small[@class="cs-secret-hint"]')), 1)
+        self.assertEqual(len(doc.xpath('//main//small[@class="cs-secret-hint"]')), 1)
         self.assertFalse(doc.xpath('//*[@data-rows or @id="cs-new-row"]//small[@class="cs-secret-hint"]'))
         self.assertIn('Name of the person responsible', doc.text_content())
-        self.assertTrue(doc.xpath('//input[@data-key="5" and @type="text"]'))
+        self.assertTrue(doc.xpath('//textarea[@data-key="5"]'))
 
     def test_uninstalled_policy_question_is_only_in_admin_notices(self):
         if 'pb.policy.desk' in self.env:
@@ -2752,7 +2753,9 @@ class TestGuidedClient(HttpCase):
         self.change('pack_edit_many', changes=values)
         draft = self.reopen()
         self.assertFalse(draft['confirmed'])
-        self.assertTrue(self.change('pack_submit_many', changes=values)['complete'])
+        review = self.change('pack_submit_many', changes=values)
+        self.assertTrue(review['complete'] and review['lines'])
+        self.assertFalse(review['example'])
         self.assertTrue(self.change('pack_confirm')['confirmed'])
         saved = self.reopen()
         self.assertTrue(saved['confirmed'] and saved['private_review'] and saved['lines'])
@@ -2815,7 +2818,9 @@ class TestGuidedClient(HttpCase):
         choices = saved['steps'][0]['choices']
         self.assertEqual(choices['names'], {str(user.id): user.name})
         self.assertNotIn(user.login, str(saved['lines']))
-        self.assertIn('1–3 Apr 2031', str(saved['lines']))
+        for text in ('Stand-in for the talent lead', "Talent lead's first day away", "Talent lead's last day away",
+                     '1 Apr 2031', '3 Apr 2031'):
+            self.assertIn(text, str(saved['lines']))
         self.assertNotIn(row['start'], str(saved['lines']))
 
     def test_setup_review_form_year_and_date(self):

@@ -10190,23 +10190,29 @@ msgstr "Xem các câu hỏi về việc duyệt chuyến công tác, yêu cầu 
 
 #. module: pb_client_setup
 #: model:pb.cs.question,name:pb_client_setup.q_hi_01
-msgid "Who looks after hiring and who covers the recruiter in each country?"
-msgstr "Ai tuyển dụng ở từng nước và ai thay khi vắng mặt?"
+msgid ""
+"Who recruits in each country, and who stands in when the talent lead is "
+"away?"
+msgstr ""
+"Ở mỗi nước, ai phụ trách tuyển dụng và ai thay trưởng nhóm tuyển dụng khi "
+"người này vắng mặt?"
 
 #. module: pb_client_setup
 #: model:pb.cs.question,answer_hint:pb_client_setup.q_hi_01
 msgid ""
 "Country\n"
 "Recruiter\n"
-"Lead\n"
-"Stand-in\n"
-"Dates"
+"Talent lead\n"
+"Stand-in for the talent lead\n"
+"Talent lead's first day away\n"
+"Talent lead's last day away"
 msgstr ""
 "Quốc gia\n"
-"Người tuyển\n"
-"Trưởng nhóm\n"
-"Người thay\n"
-"Ngày"
+"Người tuyển dụng\n"
+"Trưởng nhóm tuyển dụng\n"
+"Người thay trưởng nhóm tuyển dụng\n"
+"Ngày đầu trưởng nhóm tuyển dụng vắng mặt\n"
+"Ngày cuối trưởng nhóm tuyển dụng vắng mặt"
 
 #. module: pb_client_setup
 #: model:pb.cs.question,name:pb_client_setup.q_hi_02
@@ -25198,13 +25204,22 @@ msgstr "Nhân viên đã nhập câu trả lời này — khách hàng chưa ki�
 
 #. module: pb_client_setup
 #: model:pb.cs.question,example:pb_client_setup.q_hi_01
-msgid "Our recruiter in Singapore has a stand-in from 1 to 10 April."
-msgstr "Nhà tuyển dụng ở Singapore có người thay từ ngày 1 đến ngày 10 tháng 4."
+msgid ""
+"In Singapore, our talent lead is away from 1 to 10 April. The head of HR "
+"stands in."
+msgstr ""
+"Tại Singapore, trưởng nhóm tuyển dụng nghỉ từ ngày 1 đến ngày 10 tháng 4. "
+"Trưởng phòng nhân sự sẽ thay thế."
 
 #. module: pb_client_setup
 #: model:pb.cs.question,detail:pb_client_setup.q_hi_01
-msgid "Name the recruiter, hiring lead and stand-in. Give the first and last days of cover."
-msgstr "Ghi tên nhà tuyển dụng, trưởng nhóm tuyển dụng và người thay. Ghi ngày bắt đầu và kết thúc thay ca."
+msgid ""
+"Name the recruiter and the talent lead for each country. If the talent lead "
+"will be away, give their first and last days away and name their stand-in."
+msgstr ""
+"Ghi tên người tuyển dụng và trưởng nhóm tuyển dụng ở mỗi nước. Nếu trưởng "
+"nhóm sẽ vắng mặt, hãy ghi ngày đầu và ngày cuối vắng mặt cùng tên người thay"
+" thế."
 
 #. module: pb_client_setup
 #: model:pb.cs.question,example:pb_client_setup.q_hi_02
@@ -25866,13 +25881,6 @@ msgstr "Tuyển dụng theo quốc gia"
 #. module: pb_client_setup
 #. odoo-python
 #: code:addons/pb_client_setup/models/review.py:0
-#: code:addons/pb_client_setup/models/setup_packs.py:0
-msgid "Who hears about extra costs"
-msgstr "Người được báo về chi phí tăng thêm"
-
-#. module: pb_client_setup
-#. odoo-python
-#: code:addons/pb_client_setup/models/review.py:0
 msgid "Before the first day"
 msgstr "Trước ngày đầu tiên"
 
@@ -25911,13 +25919,6 @@ msgstr "Nhắc về khóa học"
 #: code:addons/pb_client_setup/models/review.py:0
 msgid "Certificate reminders"
 msgstr "Nhắc về chứng chỉ"
-
-#. module: pb_client_setup
-#. odoo-python
-#: code:addons/pb_client_setup/models/review.py:0
-#: code:addons/pb_client_setup/models/setup_packs.py:0
-msgid "Daily course limit"
-msgstr "Giới hạn khóa học mỗi ngày"
 
 #. module: pb_client_setup
 #. odoo-python
@@ -26054,20 +26055,8 @@ msgstr "Tất cả các nước khác"
 #. module: pb_client_setup
 #. odoo-python
 #: code:addons/pb_client_setup/models/setup_packs.py:0
-msgid "Allow recruiters to share private notes"
-msgstr "Cho phép người tuyển dụng chia sẻ ghi chú riêng"
-
-#. module: pb_client_setup
-#. odoo-python
-#: code:addons/pb_client_setup/models/setup_packs.py:0
 msgid "Apply personal details from a sheet without approval"
 msgstr "Áp dụng thông tin cá nhân từ bảng tính mà không cần phê duyệt"
-
-#. module: pb_client_setup
-#. odoo-python
-#: code:addons/pb_client_setup/models/setup_packs.py:0
-msgid "Ask again later"
-msgstr "Hỏi lại sau"
 
 #. module: pb_client_setup
 #. odoo-python
@@ -26131,18 +26120,6 @@ msgstr "Chọn năm mục tiêu chưa đóng."
 
 #. module: pb_client_setup
 #. odoo-python
-#: code:addons/pb_client_setup/models/hiring_packs.py:0
-msgid "Choose a stand-in and check both dates."
-msgstr "Chọn người thay thế và kiểm tra cả hai ngày."
-
-#. module: pb_client_setup
-#. odoo-python
-#: code:addons/pb_client_setup/models/hiring_packs.py:0
-msgid "Choose from 120 days before joining to 30 days after."
-msgstr "Chọn từ 120 ngày trước đến 30 ngày sau ngày nhận việc."
-
-#. module: pb_client_setup
-#. odoo-python
 #: code:addons/pb_client_setup/models/setup_packs.py:0
 msgid "Connect an AI account and publish a policy first."
 msgstr "Trước tiên hãy kết nối tài khoản AI và công bố một chính sách."
@@ -26156,38 +26133,14 @@ msgstr "Ngày nhân viên có thể xem đánh giá"
 #. module: pb_client_setup
 #. odoo-python
 #: code:addons/pb_client_setup/models/setup_packs.py:0
-msgid "Days before asking again"
-msgstr "Số ngày trước khi hỏi lại"
-
-#. module: pb_client_setup
-#. odoo-python
-#: code:addons/pb_client_setup/models/setup_packs.py:0
 msgid "Days before expiry to start renewal"
 msgstr "Bắt đầu gia hạn bao nhiêu ngày trước khi hết hạn"
 
 #. module: pb_client_setup
 #. odoo-python
 #: code:addons/pb_client_setup/models/setup_packs.py:0
-msgid "Days before telling HR"
-msgstr "Số ngày trước khi báo cho nhân sự"
-
-#. module: pb_client_setup
-#. odoo-python
-#: code:addons/pb_client_setup/models/setup_packs.py:0
-msgid "Days before telling the manager"
-msgstr "Số ngày trước khi báo cho quản lý"
-
-#. module: pb_client_setup
-#. odoo-python
-#: code:addons/pb_client_setup/models/setup_packs.py:0
 msgid "Enter a work email address."
 msgstr "Nhập địa chỉ email công việc."
-
-#. module: pb_client_setup
-#. odoo-python
-#: code:addons/pb_client_setup/models/hiring_packs.py:0
-msgid "First day away"
-msgstr "Ngày nghỉ đầu tiên"
 
 #. module: pb_client_setup
 #. odoo-python
@@ -26240,12 +26193,6 @@ msgstr ""
 #: code:addons/pb_client_setup/models/hiring_packs.py:0
 msgid "Laptop"
 msgstr "Máy tính xách tay"
-
-#. module: pb_client_setup
-#. odoo-python
-#: code:addons/pb_client_setup/models/hiring_packs.py:0
-msgid "Last day away"
-msgstr "Ngày nghỉ cuối cùng"
 
 #. module: pb_client_setup
 #. odoo-python
@@ -26544,12 +26491,6 @@ msgstr "Có thể giao tối đa %(count)s khóa học trong một buổi sáng.
 #. module: pb_client_setup
 #. odoo-python
 #: code:addons/pb_client_setup/models/setup_packs.py:0
-msgid "Record interview attendance before moving a candidate forward"
-msgstr "Ghi nhận việc tham dự phỏng vấn trước khi cho ứng viên đi tiếp"
-
-#. module: pb_client_setup
-#. odoo-python
-#: code:addons/pb_client_setup/models/setup_packs.py:0
 msgid "We will ask this when the setting is available."
 msgstr "Chúng tôi sẽ hỏi khi có thể dùng cài đặt này."
 
@@ -26678,13 +26619,6 @@ msgstr "Thêm quốc gia"
 #. module: pb_client_setup
 #. odoo-python
 #: code:addons/pb_client_setup/models/hiring_packs.py:0
-#: code:addons/pb_client_setup/controllers/answers.py:0
-msgid "Remove the away dates"
-msgstr "Xóa ngày vắng mặt"
-
-#. module: pb_client_setup
-#. odoo-python
-#: code:addons/pb_client_setup/models/hiring_packs.py:0
 msgid "This recruiter can open and edit new roles, including confidential roles, and read their offers. Open roles keep their recruiter."
 msgstr "Người tuyển dụng này có thể mở và sửa các vị trí mới, kể cả vị trí bảo mật, và đọc thư mời làm việc cho các vị trí đó. Các vị trí đang tuyển vẫn giữ người tuyển dụng cũ."
 
@@ -26745,12 +26679,6 @@ msgstr "Chuyển xuống"
 #: code:addons/pb_client_setup/controllers/answers.py:0
 msgid "Total out of 100"
 msgstr "Tổng trên 100"
-
-#. module: pb_client_setup
-#. odoo-python
-#: code:addons/pb_client_setup/models/hiring_packs.py:0
-msgid "Give both dates and the person who covers."
-msgstr "Hãy nhập cả hai ngày và tên người thay thế."
 
 #. module: pb_client_setup
 #. odoo-python
@@ -26817,3 +26745,134 @@ msgstr "Phiếu đánh giá"
 #: code:addons/pb_client_setup/models/setup_packs.py:0
 msgid "Not available here"
 msgstr "Không có tại đây"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/controllers/answers.py:0
+#: code:addons/pb_client_setup/models/hiring_packs.py:0
+msgid "Remove the talent lead's away dates"
+msgstr "Xóa ngày vắng mặt của trưởng nhóm tuyển dụng"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/hiring_packs.py:0
+msgid "Stand-in for the talent lead"
+msgstr "Người thay trưởng nhóm tuyển dụng"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/hiring_packs.py:0
+msgid "Talent lead's first day away"
+msgstr "Ngày đầu trưởng nhóm tuyển dụng vắng mặt"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/hiring_packs.py:0
+msgid "Talent lead's last day away"
+msgstr "Ngày cuối trưởng nhóm tuyển dụng vắng mặt"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/hiring_packs.py:0
+msgid "Give both dates and the stand-in."
+msgstr "Nhập cả hai ngày và tên người thay thế."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/hiring_packs.py:0
+msgid "The stand-in approves cover requests while the talent lead is away."
+msgstr ""
+"Người thay thế duyệt yêu cầu làm thay khi trưởng nhóm tuyển dụng vắng mặt."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/hiring_packs.py:0
+msgid "Days from the start date: enter a whole number from −120 to 30."
+msgstr "Số ngày tính từ ngày bắt đầu: nhập số nguyên từ −120 đến 30."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/review.py:0
+#: code:addons/pb_client_setup/models/setup_packs.py:0
+msgid "Who is told when a hiring request goes over budget"
+msgstr "Ai được báo khi yêu cầu tuyển dụng vượt ngân sách"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/review.py:0
+#: code:addons/pb_client_setup/models/setup_packs.py:0
+msgid "Most required courses in one morning"
+msgstr "Số khóa học bắt buộc tối đa trong một buổi sáng"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/review.py:0
+msgid "Publishing calendar › Editorial calendar › Settings"
+msgstr "Lịch đăng bài › Lịch biên tập › Cài đặt"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/setup_packs.py:0
+msgid "%(box)s: enter a whole number from %(low)s to %(high)s."
+msgstr "%(box)s: nhập số nguyên từ %(low)s đến %(high)s."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/setup_packs.py:0
+msgid ""
+"Undo restores the previous country rules. Courses already assigned stay "
+"assigned."
+msgstr ""
+"Hoàn tác sẽ khôi phục các quy tắc trước đây theo quốc gia. Các khóa học đã "
+"giao vẫn được giữ nguyên."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/setup_packs.py:0
+msgid "Undo restores the previous setting. %(effect)s"
+msgstr "Hoàn tác sẽ khôi phục cài đặt trước đó. %(effect)s"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/setup_packs.py:0
+msgid "Days overdue before telling the manager"
+msgstr "Số ngày quá hạn trước khi báo cho quản lý"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/setup_packs.py:0
+msgid "Days overdue before telling the HR lead"
+msgstr "Số ngày quá hạn trước khi báo cho trưởng phòng nhân sự"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/setup_packs.py:0
+msgid "Ask the manager if the course made a difference"
+msgstr "Hỏi quản lý xem khóa học có giúp ích không"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/setup_packs.py:0
+msgid "Days after the course ends before asking the manager"
+msgstr "Số ngày từ khi hoàn thành khóa học đến khi hỏi quản lý"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/setup_packs.py:0
+msgid "Let recruiters share notes with managers or panellists"
+msgstr ""
+"Cho phép người tuyển dụng chia sẻ ghi chú với quản lý hoặc thành viên hội "
+"đồng phỏng vấn"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/setup_packs.py:0
+msgid "Wait for the last interview result before moving a candidate forward"
+msgstr ""
+"Chờ kết quả phỏng vấn gần nhất trước khi chuyển ứng viên sang bước tiếp theo"
+
+#. module: pb_client_setup
+#. odoo-javascript
+#: code:addons/pb_client_setup/static/src/review.js:0
+msgid "Removed"
+msgstr "Đã xóa"

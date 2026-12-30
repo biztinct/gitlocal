@@ -168,11 +168,11 @@ class Review(models.Model):
         return {
             'WS-01': self.env._('Web address and sign-in'), 'WS-12': self.env._('Password reset message'),
             'WS-16': self.env._('What PayAI can do'), 'WS-19': self.env._('Staff roles'),
-            'HI-01': self.env._('Hiring by country'), 'HI-13': self.env._('Who hears about extra costs'),
+            'HI-01': self.env._('Hiring by country'), 'HI-13': self.env._('Who is told when a hiring request goes over budget'),
             'HI-16': self.env._('Before the first day'), 'OP-05': self.env._('Joining papers'),
             'OP-02': self.env._('Interview rules'), 'OP-07': self.env._('Agency waiting time'),
             'LE-01': self.env._('Training by country'), 'LE-09': self.env._('Course reminders'),
-            'LE-10': self.env._('Certificate reminders'), 'LE-11': self.env._('Daily course limit'),
+            'LE-10': self.env._('Certificate reminders'), 'LE-11': self.env._('Most required courses in one morning'),
             'LE-12': self.env._('Course feedback'), 'LE-13': self.env._('Training reports'),
             'LE-16': self.env._('Help in Payobook'), 'TA-05': self.env._('Review score'),
             'TA-06': self.env._('When staff see reviews'), 'TA-10': self.env._('Staff wall'),
@@ -429,8 +429,8 @@ class Review(models.Model):
         elif key == 'HI-01':
             action = 'pb_hiring.action_pb_hiring_countries'
         elif key == 'TA-10':
-            action, context = 'pb_home_hub.action_pb_home_hub', {'pb_lens': 'wall'}
-            label = self.env._('Staff wall')
+            action, context = 'pb_home_hub.action_pb_home_hub', {'pb_lens': 'coming_up'}
+            label = self.env._('Publishing calendar › Editorial calendar › Settings')
         elif key == 'LE-16':
             action, context = 'pb_learn.action_learn_hub', {'pb_lens': 'settings'}
             label = self.env._('Help in Payobook')

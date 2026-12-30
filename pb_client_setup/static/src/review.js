@@ -248,7 +248,8 @@ export class SetupReview extends Component {
             const prior = match < 0 ? {} : remaining.splice(match, 1)[0];
             return {label, before: prior.before, after: text, changed: prior.before !== text};
         });
-        return [...rows, ...remaining.map(item => ({...item, changed: true}))];
+        return [...rows, ...remaining.map(item => ({...item, changed: true,
+            after: row.pack === "joining_list" ? _t("Removed") : undefined}))];
     }
     exampleDefaults(row) {
         return Object.fromEntries((row?.example_fields || []).map(field => [field.key, field.default ?? ""]));

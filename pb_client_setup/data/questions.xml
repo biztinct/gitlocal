@@ -1838,14 +1838,15 @@ Scope and order</field>
     <field name="area_id" ref="area_hire" />
     <field name="bank_key">HI-01</field>
     <field name="sequence">156</field>
-    <field name="name">Who looks after hiring and who covers the recruiter in each country?</field>
-    <field name="example">Our recruiter in Singapore has a stand-in from 1 to 10 April.</field>
-    <field name="detail">Name the recruiter, hiring lead and stand-in. Give the first and last days of cover.</field>
+    <field name="name">Who recruits in each country, and who stands in when the talent lead is away?</field>
+    <field name="example">In Singapore, our talent lead is away from 1 to 10 April. The head of HR stands in.</field>
+    <field name="detail">Name the recruiter and the talent lead for each country. If the talent lead will be away, give their first and last days away and name their stand-in.</field>
     <field name="answer_hint">Country
 Recruiter
-Lead
-Stand-in
-Dates</field>
+Talent lead
+Stand-in for the talent lead
+Talent lead's first day away
+Talent lead's last day away</field>
     <field name="shape">list</field>
     <field name="adapter_key">hiring_people</field>
   </record>
