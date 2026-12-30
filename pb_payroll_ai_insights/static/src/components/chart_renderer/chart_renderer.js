@@ -1,10 +1,11 @@
 /** @odoo-module **/
 
-import { Component, reactive, useRef, useState, onMounted, onWillUnmount, onPatched } from "@odoo/owl";
+import { Component, reactive, useRef, useState, onMounted, onWillUnmount, onPatched, onWillUpdateProps } from "@odoo/owl";
 import { useService } from "@web/core/utils/hooks";
 import { rpc } from "@web/core/network/rpc";
 import { Dialog } from "@web/core/dialog/dialog";
 import { _t } from "@web/core/l10n/translation";
+import { barFacts, compactConfig, shortLabel } from "./chart_facts";
 
 // CHARTFIX (owner, 28 Dec 2026): one colour per bar. The same list, in the
 // same order, as PAYAI_COLORS in models/payroll_chart_schema.py.
@@ -68,10 +69,15 @@ export class ChartRenderer extends Component {
         showToolbar: { type: Boolean, optional: true },
         drillDownModel: { type: String, optional: true },
         onTypeChange: { type: Function, optional: true },
+        facts: { type: Boolean, optional: true },
+        compact: { type: Boolean, optional: true },
+        drillKind: { type: String, optional: true },
+        drillKeys: { type: Object, optional: true },
     };
 
     setup() {
         this.canvasRef = useRef("chartCanvas");
+        this.plotRef = useRef("plot");
         this.chartInstance = null;
 
         // Action service — always available in Odoo OWL components
@@ -79,6 +85,8 @@ export class ChartRenderer extends Component {
 
         this.state = useState({
             currentType: this.props.chartConfig?.type || "bar",
+            selection: null,
+            people: null,
         });
 
         this.chartTypes = [
@@ -98,10 +106,22 @@ export class ChartRenderer extends Component {
         });
 
         onPatched(() => {
-            this.renderChart();
+            if (!this.props.facts || this.renderedConfig !== this.props.chartConfig) {
+                this.renderChart();
+            }
+        });
+
+        onWillUpdateProps((next) => {
+            if (this.props.facts && (next.chartConfig?.data !== this.props.chartConfig?.data ||
+                next.chartConfig?.type !== this.props.chartConfig?.type ||
+                next.drillKind !== this.props.drillKind || next.drillKeys !== this.props.drillKeys)) {
+                this.clearSelection();
+                this.state.currentType = next.chartConfig?.type || "bar";
+            }
         });
 
         onWillUnmount(() => {
+            this.peopleRequest = null;
             this.destroyChart();
             if (this._resizeObserver) {
                 this._resizeObserver.disconnect();
@@ -123,6 +143,55 @@ export class ChartRenderer extends Component {
         return model && model.length > 0 ? model : "";
     }
 
+    get title() {
+        const text = this.props.chartConfig?.options?.plugins?.title?.text;
+        return (Array.isArray(text) ? text.join(" ") : text) || _t("Chart details");
+    }
+
+    get caption() {
+        if (!this.props.compact) return "";
+        const { shown, total } = compactConfig(this.props.chartConfig);
+        return shown < total
+            ? _t("Top %(shown)s of %(total)s. Open the full chart to see all.", { shown, total })
+            : "";
+    }
+
+    get factsHint() {
+        const type = this.showToolbar ? this.state.currentType : this.props.chartConfig?.type;
+        if (type === "bar") return _t("Click a bar to see more");
+        if (type === "pie" || type === "doughnut") return _t("Click a slice to see more");
+        return "";
+    }
+
+    get factsLine() {
+        const info = this.state.selection?.info;
+        if (!info || info.rank === null) return "";
+        const percent = (info.share * 100).toLocaleString(undefined, { maximumFractionDigits: 1 });
+        return [
+            _t("%s% of the total", percent),
+            _t("Number %(rank)s of %(of)s", { rank: info.rank, of: info.of }),
+        ].join(" · ");
+    }
+
+    get peopleLabel() {
+        return _t("See the people (%s)", this.state.people.count);
+    }
+
+    get closeLabel() {
+        return _t("Close");
+    }
+
+    get plotStyle() {
+        const chart = this.props.chartConfig;
+        const compacted = this.props.compact ? compactConfig(chart) : null;
+        const plot = compacted?.config || chart;
+        if (plot?.type === "bar" && plot.options?.indexAxis === "y") {
+            const labels = Array.isArray(plot.data?.labels) ? plot.data.labels.length : 0;
+            return `min-height: ${(compacted?.shown ?? labels) * 24 + 56}px`;
+        }
+        return "";
+    }
+
     _setupResizeObserver() {
         if (!this.canvasRef.el) return;
         const wrapper = this.canvasRef.el.parentElement;
@@ -142,6 +211,7 @@ export class ChartRenderer extends Component {
     }
 
     switchChartType(newType) {
+        if (this.props.facts && newType !== this.state.currentType) this.clearSelection();
         this.state.currentType = newType;
         this.props.onTypeChange?.(newType);
         this.renderChart();
@@ -157,7 +227,12 @@ export class ChartRenderer extends Component {
 
         try {
             const ctx = this.canvasRef.el.getContext("2d");
-            const config = JSON.parse(JSON.stringify(this.props.chartConfig));
+            let config = JSON.parse(JSON.stringify(this.props.chartConfig));
+
+            if (this.props.facts && (!Array.isArray(config.data?.datasets) ||
+                config.data.datasets.some((dataset) => !Array.isArray(dataset?.data)))) {
+                return;
+            }
 
             // Apply selected chart type if toolbar is showing
             if (this.showToolbar && this.state.currentType) {
@@ -173,7 +248,9 @@ export class ChartRenderer extends Component {
 
             // Add drill-down click handler
             const drillModel = this.drillDownModel;
-            if (drillModel) {
+            if (this.props.facts) {
+                config = this._configureFacts(config);
+            } else if (drillModel) {
                 config.options.onClick = (event, elements) => {
                     this._handleChartClick(event, elements, config, drillModel);
                 };
@@ -186,9 +263,168 @@ export class ChartRenderer extends Component {
 
             // Create new Chart instance
             this.chartInstance = new Chart(ctx, config);
+            this.renderedConfig = this.props.chartConfig;
         } catch (error) {
             console.error("ChartRenderer: Failed to render chart:", error);
         }
+    }
+
+    _configureFacts(source) {
+        const { config, shown, total } = this.props.compact
+            ? compactConfig(source) : { config: source };
+        const options = config.options;
+        if (shown < total && options.plugins?.title) {
+            options.plugins = { ...options.plugins, title: { ...options.plugins.title, display: false } };
+        }
+        if (["bar", "line"].includes(config.type)) {
+            const axis = options.indexAxis === "y" ? "y" : "x";
+            const scales = options.scales || {};
+            const category = scales[axis] || {};
+            options.scales = { ...scales, [axis]: { ...category, ticks: {
+                ...category.ticks,
+                callback(value) {
+                    // Room for the name grows with the chart: about 18 letters in the
+                    // narrow drawer, up to 60 on the full page and in the dialog.
+                    return shortLabel(this.getLabelForValue(value),
+                        Math.max(18, Math.min(60, Math.floor(this.chart.width / 12))));
+                },
+            } } };
+        }
+        config.data.datasets.forEach((dataset, datasetIndex) => {
+            const type = dataset.type || config.type;
+            const point = ["line", "radar"].includes(type);
+            const whiteSeparator = ["pie", "doughnut", "polarArea"].includes(type);
+            const keys = point
+                ? ["pointBackgroundColor", "pointBorderColor", "pointHoverBackgroundColor", "pointHoverBorderColor"]
+                : ["backgroundColor", "borderColor", "hoverBackgroundColor", "hoverBorderColor"];
+            const colors = { ...dataset };
+            for (const [index, key] of keys.entries()) {
+                const base = keys[index % 2];
+                const fallback = index % 2 ? "borderColor" : "backgroundColor";
+                dataset[key] = ({ dataIndex }) => {
+                    const ownColor = colors[key] ?? colors[base] ?? colors[fallback];
+                    if (ownColor == null && whiteSeparator && fallback === "borderColor") return "#fff";
+                    const setting = ownColor ?? Chart.defaults[fallback];
+                    const color = Array.isArray(setting) ? setting[dataIndex % setting.length] : setting;
+                    const selected = this.state.selection;
+                    if (!selected || (selected.index === dataIndex && selected.datasetIndex === datasetIndex)) {
+                        return color;
+                    }
+                    if (typeof color !== "string") return color;
+                    try {
+                        const parsed = Chart.helpers.color(color);
+                        return parsed?.valid ? parsed.clearer(.65).rgbString() ?? color : color;
+                    } catch {
+                        return color;
+                    }
+                };
+            }
+        });
+        this.factsSource = source;
+        this.trimmed = shown < total;
+        options.onClick = (event, elements, chart) => {
+            if (!elements.length) return;
+            const [hit] = elements.length > 1
+                ? chart.getElementsAtEventForMode(event, "nearest", { axis: "xy", intersect: true }, false)
+                : elements;
+            const element = hit || elements[0];
+            if (element) this.selectElement(element, true);
+        };
+        options.onHover = (event, elements) => {
+            if (event.native?.target) {
+                event.native.target.style.cursor = elements.length ? "pointer" : "default";
+            }
+        };
+        return config;
+    }
+
+    async selectElement({ index, datasetIndex }, toggle = false) {
+        const selected = this.state.selection;
+        if (selected?.index === index && selected.datasetIndex === datasetIndex) {
+            if (toggle) this.clearSelection();
+            return;
+        }
+        const chart = this.chartInstance;
+        const source = this.factsSource;
+        const fullIndex = !this.trimmed ? index : source.data.labels.findIndex(
+            (label, i) => label === chart.data.labels[index] &&
+                source.data.datasets[datasetIndex].data[i] === chart.data.datasets[datasetIndex].data[index]
+        );
+        const info = barFacts(source, fullIndex, datasetIndex);
+        const { label, value } = chart.getDatasetMeta(datasetIndex).controller.getLabelAndValue(index);
+        const datasetLabel = chart.data.datasets.length > 1 ? chart.data.datasets[datasetIndex].label : "";
+        this.state.selection = { index, datasetIndex, info, label, datasetLabel, value };
+        this.state.people = null;
+        this.peopleRequest = null;
+        chart.update("none");
+
+        const { drillKind, drillKeys } = this.props;
+        if (chart.config.type !== "bar" || !drillKind || !drillKeys ||
+            info.label == null || !Object.hasOwn(drillKeys, info.label)) return;
+        const request = {};
+        this.peopleRequest = request;
+        try {
+            const result = await rpc("/web/dataset/call_kw", {
+                model: "payroll.ai.conversation", method: "rpc_chart_bar",
+                args: [drillKind, drillKeys[info.label]], kwargs: {},
+            }, { silent: true });
+            if (this.peopleRequest === request && result?.action && result.count > 0) {
+                this.state.people = result;
+            }
+        } catch {
+            // The chart values are still available when the people list is unavailable.
+        }
+    }
+
+    clearSelection() {
+        this.peopleRequest = null;
+        this.state.selection = null;
+        this.state.people = null;
+        this.chartInstance?.update("none");
+    }
+
+    closeFacts() {
+        this.clearSelection();
+        this.plotRef.el?.focus({ preventScroll: true });
+    }
+
+    openPeople() {
+        if (this.state.people) this.actionService.doAction(this.state.people.action);
+    }
+
+    onFactsKeydown(event) {
+        if (event.altKey || event.ctrlKey || event.metaKey) return;
+        if (event.key === "Escape" && this.state.selection) {
+            event.preventDefault();
+            event.stopPropagation();
+            this.closeFacts();
+        }
+    }
+
+    onPlotKeydown(event) {
+        if (event.altKey || event.ctrlKey || event.metaKey) return;
+        if (event.key === "Escape") {
+            this.onFactsKeydown(event);
+            return;
+        }
+        const chart = this.chartInstance;
+        if (!chart) return;
+        const direction = { ArrowLeft: -1, ArrowUp: -1, ArrowRight: 1, ArrowDown: 1 }[event.key];
+        const activate = event.key === "Enter" || event.key === " ";
+        if (!direction && !activate) return;
+        event.preventDefault();
+        const selected = this.state.selection;
+        if (activate && selected) return;
+        const items = chart.getSortedVisibleDatasetMetas().flatMap((meta) =>
+            meta.data.flatMap((element, index) => chart.getDataVisibility(index) && !element.skip &&
+                !element.hidden ? [{ index, datasetIndex: meta.index }] : [])
+        );
+        if (!items.length) return;
+        const current = selected ? items.findIndex(
+            (item) => item.index === selected.index && item.datasetIndex === selected.datasetIndex
+        ) : -1;
+        const next = current < 0 ? 0 : (current + direction + items.length) % items.length;
+        this.selectElement(items[next]);
     }
 
     _handleChartClick(event, elements, config, model) {

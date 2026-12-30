@@ -15,8 +15,8 @@
                     <svg class="lrn-ic" aria-hidden="true"><use href="#lrn-i-bar-chart"/></svg> Dashboard
                 </button>
                 <div class="payai-sidebar-info">
-                    <div class="payai-sidebar-label">Powered by</div>
-                    <div class="payai-sidebar-value">OpenAI GPT</div>
+                    <div class="payai-sidebar-label">Assistant</div>
+                    <div class="payai-sidebar-value">PayAI</div>
                 </div>
             </div>
 

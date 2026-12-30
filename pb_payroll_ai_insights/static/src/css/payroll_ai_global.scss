@@ -16,7 +16,11 @@
 
 .payai-full-page {
     display: flex;
-    height: 100vh;
+    // The page sits UNDER the top bar: the whole window's height pushed the
+    // last line and the box's lower edge off the screen. Fill the room the
+    // app gives it instead.
+    height: 100%;
+    min-height: 0;
     background: #f8fafc;
     overflow: hidden;
 }

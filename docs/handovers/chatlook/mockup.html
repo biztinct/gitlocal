@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PayAI chat — chosen look (mock-up)</title>
+<style>
+:root{--violet:#5b45c9;--violet-d:#3f2f9c;--ink:#1d1a33;--muted:#5d5a72;--line:#e4e2ef;--tint:#f1effb;--teal:#0f8f83}
+*{box-sizing:border-box}
+body{margin:0;font-family:Inter,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;color:var(--ink);background:#f6f5fb;font-size:14px;line-height:1.5}
+header{padding:28px 32px 8px;max-width:1400px;margin:auto}
+h1{font-size:24px;margin:0 0 6px;letter-spacing:-.02em}
+header p{margin:0;color:var(--muted);max-width:760px}
+.note{display:inline-block;margin-top:10px;padding:4px 10px;border-radius:99px;background:#fff3d6;color:#6b4a00;font-size:12px;font-weight:600}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(360px,1fr));gap:28px;padding:24px 32px 48px;max-width:1400px;margin:auto}
+.opt h2{font-size:16px;margin:0 0 2px}
+.opt .why{color:var(--muted);font-size:13px;margin:0 0 12px;min-height:58px}
+.drawer{background:#fff;border:1px solid var(--line);border-radius:18px;overflow:hidden;box-shadow:0 12px 40px rgba(40,30,110,.10);display:flex;flex-direction:column;height:820px}
+.top{display:flex;align-items:center;gap:10px;padding:12px 14px;border-bottom:1px solid var(--line)}
+.logo{width:30px;height:30px;border-radius:9px;background:linear-gradient(135deg,#6d55e6,#3f2f9c);display:grid;place-items:center;color:#fff;font-size:15px}
+.top b{font-size:15px}.top span{margin-left:auto;color:var(--muted);font-size:12px}
+.chat{flex:1;overflow:auto;padding:16px 14px;display:flex;flex-direction:column;gap:14px}
+.me{align-self:flex-end;max-width:82%;padding:9px 13px;border-radius:16px 16px 4px 16px}
+.ai{align-self:flex-start;max-width:100%;width:100%}
+.who{display:flex;align-items:center;gap:7px;font-size:12px;font-weight:600;margin-bottom:6px}
+.spark{width:20px;height:20px;border-radius:6px;display:grid;place-items:center;font-size:11px;color:#fff;background:linear-gradient(135deg,#6d55e6,#0f8f83)}
+.src{font-weight:500;color:var(--muted)}
+.rep{display:flex;align-items:center;gap:11px;padding:11px;border:1px solid var(--line);border-radius:14px;background:#fff}
+.rep .ic{width:38px;height:46px;border-radius:7px;background:var(--tint);display:grid;place-items:center;font-size:18px;flex:none}
+.rep .t{font-weight:600}.rep .m{font-size:12px;color:var(--muted)}
+.rep button,.chips button{font:inherit;cursor:pointer}
+.rep button{margin-left:auto;padding:7px 14px;border-radius:99px;border:0;background:var(--violet);color:#fff;font-weight:600}
+.rep button:hover{background:var(--violet-d)}
+.rep button:focus-visible,.chips button:focus-visible,.bar:focus-visible{outline:3px solid #f0a020;outline-offset:2px}
+.chartbox{margin-top:10px;border:1px solid var(--line);border-radius:14px;padding:12px;background:#fff}
+.chartbox h3{margin:0 0 2px;font-size:13px}.chartbox small{color:var(--muted)}
+svg{width:100%;height:auto;display:block;margin-top:6px}
+.bar{cursor:pointer;transition:opacity .15s}.bars.dim .bar:not(.on){opacity:.3}
+.lab{font-size:11px;fill:#3b3852}.val{font-size:11px;font-weight:700;fill:#1d1a33}
+.detail{margin-top:8px;padding:10px 12px;border-radius:10px;background:var(--tint);font-size:13px}
+.detail b{display:block}.detail a{color:var(--violet-d);font-weight:600}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.chips button{padding:5px 11px;border-radius:99px;border:1px solid var(--line);background:#fff;color:var(--violet-d);font-size:12px;font-weight:600}
+.chips button:hover{background:var(--tint)}
+.box{padding:10px 14px;border-top:1px solid var(--line)}
+.box div{border:1px solid var(--line);border-radius:14px;padding:11px 13px;color:#6a677d}
+
+/* Chosen look: your messages in the dark violet-black of the top bar; PayAI on a white card with a light violet-to-teal rim */
+.D .chat{background:#fbfaff}
+.D .me{background:#16122b;color:#fff;box-shadow:0 4px 12px rgba(22,18,43,.22)}
+.D .ai{padding:12px;border-radius:4px 16px 16px 16px;border:1.5px solid transparent;background:linear-gradient(#fff,#fff) padding-box,linear-gradient(135deg,#b9abff,#8fdfd4) border-box;box-shadow:0 6px 20px rgba(60,50,150,.07)}
+.D .rep{border:0;padding:0}
+.D .rep button{background:#16122b}.D .rep button:hover{background:#2b2452}
+.grid{grid-template-columns:minmax(360px,440px);justify-content:center}
+.opt .why{min-height:0}
+.foot{max-width:1400px;margin:auto;padding:0 32px 48px;color:var(--muted)}
+.foot table{border-collapse:collapse;background:#fff;border-radius:12px;overflow:hidden;border:1px solid var(--line)}
+.foot td,.foot th{padding:9px 14px;text-align:left;border-bottom:1px solid var(--line);color:var(--ink)}
+</style>
+</head>
+<body>
+<header>
+  <h1>PayAI chat — chosen look</h1>
+  <p>What <b>you</b> type is dark; what <b>PayAI</b> answers is on a light-edged card. The chart is live: move over a bar to see the number, click a bar to see what is behind it.</p>
+  <span class="note">Mock-up only · sample numbers · nothing here is connected to real data</span>
+</header>
+<div class="grid" id="grid"></div>
+<script>
+const looks=[["D","Chosen look","Your messages use the same dark violet-black as the top bar and the left menu. PayAI answers sit on a white card with a light violet-to-teal edge."]];
+const data=[["Assembly Line B",208,"#5b45c9"],["Quality Control",201,"#0f8f83"],["Maintenance",196,"#c2410c"],["Warehouse",196,"#1d6fd1"],["Site · Project Alpha",171,"#a2338f"],["IT Infrastructure",148,"#4d7c0f"],["Finance",126,"#b45309"],["Legal",84,"#475569"]];
+function chart(){
+  const w=330,rh=26,lw=118,max=220;
+  let s=`<svg viewBox="0 0 ${w} ${data.length*rh+4}" role="img" aria-label="Employees by department"><g class="bars">`;
+  data.forEach(([n,v,c],i)=>{const y=i*rh+3,bw=(w-lw-34)*v/max;
+    s+=`<text class="lab" x="${lw-8}" y="${y+14}" text-anchor="end">${n}</text>
+        <rect class="bar" tabindex="0" role="button" aria-label="${n}, ${v} employees" data-i="${i}" x="${lw}" y="${y}" width="${bw}" height="18" rx="5" fill="${c}"><title>${n}: ${v} employees</title></rect>
+        <text class="val" x="${lw+bw+6}" y="${y+14}">${v}</text>`});
+  return s+"</g></svg>";
+}
+const ai=(src,body)=>`<div class="ai"><div class="who"><span class="spark">✦</span>PayAI${src?`<span class="src">· ${src}</span>`:""}</div>${body}</div>`;
+const rep=`<div class="rep"><div class="ic">📊</div><div><div class="t">Total payroll cost</div><div class="m">By department · last six months</div></div><button>Open</button></div>`;
+document.getElementById("grid").innerHTML=looks.map(([k,t,why])=>`
+<section class="opt ${k}"><h2>${t}</h2><p class="why">${why}</p>
+ <div class="drawer"><div class="top"><div class="logo">✦</div><b>PayAI</b><span>On: Pulse</span></div>
+  <div class="chat">
+   <div class="me">Report on payroll cost by department for the last six months</div>
+   ${ai("Report ready",rep)}
+   <div class="me">Create a chart of count of employees per department</div>
+   ${ai("From your pay data",`<div>Assembly Line B is the largest department with <b>208</b> employees. The top eight are shown; 28 smaller departments are grouped out of view.</div>
+     <div class="chartbox"><h3>Employees by department</h3><small>Top 8 of 36 · click a bar for details</small>${chart()}
+     <div class="detail" hidden></div></div>
+     <div class="chips"><button>Show all 36</button><button>Make it a pie</button><button>Add to a report</button><button>Download</button></div>`)}
+  </div>
+  <div class="box"><div>Ask a question, or tell me what to do…</div></div>
+ </div></section>`).join("");
+document.querySelectorAll(".drawer").forEach(d=>{
+  const g=d.querySelector(".bars"),det=d.querySelector(".detail");
+  const pick=b=>{const [n,v]=data[b.dataset.i],was=b.classList.contains("on");
+    g.querySelectorAll(".bar").forEach(x=>x.classList.remove("on"));
+    if(was){g.classList.remove("dim");det.hidden=true;return}
+    b.classList.add("on");g.classList.add("dim");det.hidden=false;
+    det.innerHTML=`<b>${n} — ${v} employees</b>${Math.round(v*.86)} full-time · ${v-Math.round(v*.86)} part-time · ${Math.round(v/45)} joined this month<br><a href="#" onclick="return false">See the ${v} people →</a>`};
+  g.addEventListener("click",e=>e.target.classList.contains("bar")&&pick(e.target));
+  g.addEventListener("keydown",e=>{if((e.key==="Enter"||e.key===" ")&&e.target.classList.contains("bar")){e.preventDefault();pick(e.target)}});
+});
+</script>
+</body>
+</html>

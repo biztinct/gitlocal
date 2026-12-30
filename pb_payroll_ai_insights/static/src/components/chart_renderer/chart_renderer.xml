@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <templates xml:space="preserve">
     <t t-name="pb_payroll_ai_insights.ChartRenderer">
-        <div class="payai-chart-container">
+        <div class="payai-chart-container" t-att-class="{'payai-chart-live': props.facts}">
             <!-- Chart Type Toolbar -->
             <div class="payai-chart-toolbar" t-if="showToolbar">
                 <t t-foreach="chartTypes" t-as="ct" t-key="ct.type">
@@ -15,18 +15,47 @@
             </div>
 
             <!-- Chart Canvas -->
-            <div class="payai-chart-wrapper">
-                <canvas t-ref="chartCanvas" t-att-id="props.chartId || ''"/>
-            </div>
+            <t t-if="props.facts">
+                <t t-set="summary" t-value="caption"/>
+                <div t-if="summary" class="payai-chart-heading">
+                    <strong t-esc="title"/>
+                    <div class="payai-chart-note" t-esc="summary"/>
+                </div>
+                <div class="payai-chart-wrapper" t-ref="plot" tabindex="0" role="group"
+                     t-att-aria-label="title" t-att-style="plotStyle" t-on-keydown="onPlotKeydown">
+                    <canvas t-ref="chartCanvas" t-att-id="props.chartId || ''"/>
+                </div>
+                <div t-if="factsHint" class="payai-drilldown-hint" t-esc="factsHint"/>
+                <div class="payai-chart-selection" t-on-keydown="onFactsKeydown">
+                    <div role="status" aria-live="polite">
+                        <t t-if="state.selection">
+                            <strong><t t-esc="state.selection.label"/><t t-if="state.selection.datasetLabel"> · <t t-esc="state.selection.datasetLabel"/></t> — <t t-esc="state.selection.value"/></strong>
+                            <div t-if="factsLine" t-esc="factsLine"/>
+                        </t>
+                    </div>
+                    <t t-if="state.selection">
+                        <button t-if="state.people" type="button" class="payai-chart-people"
+                                t-on-click="openPeople" t-esc="peopleLabel"/>
+                        <button type="button" class="payai-chart-close" t-on-click="closeFacts"
+                                t-att-aria-label="closeLabel"><span aria-hidden="true">×</span></button>
+                    </t>
+                </div>
+            </t>
+            <t t-else="">
+                <div class="payai-chart-wrapper">
+                    <canvas t-ref="chartCanvas" t-att-id="props.chartId || ''"/>
+                </div>
+            </t>
 
             <!-- Drill-down hint -->
-            <div class="payai-drilldown-hint" t-if="props.drillDownModel">
+            <div class="payai-drilldown-hint" t-if="!props.facts and props.drillDownModel">
                 <i class="fa fa-mouse-pointer"/> Click chart element to view details
             </div>
         </div>
     </t>
     <t t-name="pb_payroll_ai_insights.ChatChart">
-        <ChartRenderer chartConfig="props.message.chart" drillDownModel="props.message.drillDownModel || ''"/>
+        <ChartRenderer chartConfig="props.message.chart" facts="true" compact="true"
+                       drillKind="props.message.drillKind || ''" drillKeys="props.message.drillKeys"/>
         <button type="button" t-ref="expand" class="payai-expand-chart" t-on-click="expand" aria-haspopup="dialog">
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true"><path d="M8 3H3v5m13-5h5v5M3 16v5h5m13-5v5h-5"/></svg>
             Expand chart
@@ -37,7 +66,8 @@
         <Dialog title="title" size="'xl'" contentClass="'payai-chart-detail'">
             <div class="payai-detail-scroll" tabindex="0" aria-label="Chart plot">
                 <div class="payai-detail-plot" t-att-style="'min-width:' + plotWidth + 'px'">
-                    <ChartRenderer chartConfig="detailConfig" showToolbar="true" onTypeChange.bind="changeType"/>
+                    <ChartRenderer chartConfig="detailConfig" facts="true" drillKind="props.message.drillKind || ''" drillKeys="props.message.drillKeys"
+                                   showToolbar="true" onTypeChange.bind="changeType"/>
                 </div>
             </div>
             <section t-if="props.analysis.length || props.message.insights?.length" class="payai-detail-analysis">

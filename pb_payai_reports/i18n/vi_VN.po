@@ -1226,6 +1226,8 @@ msgstr "Các công ty hoặc phòng ban bạn đã chọn"
 
 #. module: pb_payai_reports
 #. odoo-javascript
+#. odoo-python
+#: code:addons/pb_payai_reports/models/report_store.py:0
 #: code:addons/pb_payai_reports/static/src/chat_patch.js:0
 msgid "Your report is ready: %s"
 msgstr "Báo cáo của bạn đã sẵn sàng: %s"

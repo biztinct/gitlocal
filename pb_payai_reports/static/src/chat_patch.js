@@ -36,6 +36,21 @@ function reportChat(full) {
             return this.reportOrm.call(model, method, args, this._rpcContext?.() || {});
         },
 
+        /** Saved report turns come back as ordinary messages with their
+         *  Open button. The card that carried the report's id is dropped, so
+         *  the PayAI plan-card template never sees it. */
+        async _loadHistory() {
+            await super._loadHistory(...arguments);
+            for (const m of this.state.messages || []) {
+                if (m.intent === "payai_report") {
+                    if (m.card?.kind === "report" && m.card.report_id) {
+                        m.reportId = m.card.report_id;
+                    }
+                    m.card = null;
+                }
+            }
+        },
+
         reportMessage(role, content, extra = {}) {
             if (this.reportBlocked) {
                 return;
@@ -176,9 +191,18 @@ function reportChat(full) {
                         this.reportMessage("user", args[0], { spoken: !!spoken });
                     }
                 }
-                const result = await this.reportCall(method, args);
+                // The question and "your report is ready" are kept in this
+                // person's own chat, so they are still there after a reload.
+                const sent = method === "rpc_ask"
+                    ? [args[0], args[1] ?? null, this.state.sessionId || null] : args;
+                const result = await this.reportCall(method, sent);
                 if (turn !== this.reportTurn || this.reportBlocked) {
                     return;
+                }
+                // Only an answer that is still wanted may name the chat: a
+                // late one must not bring back a chat the person just cleared.
+                if (method === "rpc_ask" && result.session_id && !this.state.sessionId) {
+                    this.state.sessionId = result.session_id;
                 }
                 if (!result.ok) {
                     this.reportRefusal(result.messages);

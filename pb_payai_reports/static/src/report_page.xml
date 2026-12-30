@@ -1,9 +1,17 @@
 <?xml version="1.0" encoding="utf-8"?>
 <templates xml:space="preserve">
     <t t-name="pb_payai_reports.Open">
-        <button type="button" t-if="msg.reportId" class="par-chip payai-followup-chip"
+        <button type="button" class="par-open"
                 t-att-disabled="state.isLoading or reportBlocked" t-on-click="() => this.openReport(msg.reportId)"
                 t-esc="reportLabels.open"/>
+    </t>
+    <t t-name="pb_payai_reports.ReadyIcon">
+        <span class="par-ready-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"
+                 stroke-linecap="round" stroke-linejoin="round">
+                <path d="M6 3h8l4 4v14H6zM14 3v5h4M9 17v-2m3 2v-5m3 5v-3"/>
+            </svg>
+        </span>
     </t>
     <t t-name="pb_payai_reports.Changing">
         <button type="button" t-if="report.page and !reportBlocked" class="par-chip par-changing payai-followup-chip"
@@ -25,16 +33,24 @@
         <xpath expr="//div[hasclass('payai-full-main')]" position="after">
             <t t-call="pb_payai_reports.Panel"/>
         </xpath>
-        <xpath expr="//div[hasclass('payai-full-msg-text')]" position="after">
-            <t t-call="pb_payai_reports.Open"/>
+        <xpath expr="//div[hasclass('payai-full-msg-text')]" position="replace">
+            <div class="par-message" t-att-class="{'par-ready': msg.reportId}">
+                <t t-if="msg.reportId" t-call="pb_payai_reports.ReadyIcon"/>
+                <div class="par-message-copy">$0</div>
+                <t t-if="msg.reportId" t-call="pb_payai_reports.Open"/>
+            </div>
         </xpath>
         <xpath expr="//div[hasclass('payai-full-input-wrapper')]" position="before">
             <t t-call="pb_payai_reports.Changing"/>
         </xpath>
     </t>
     <t t-inherit="pb_payroll_ai_insights.AiInsightChat" t-inherit-mode="extension">
-        <xpath expr="//div[hasclass('payai-msg-text')]" position="after">
-            <t t-call="pb_payai_reports.Open"/>
+        <xpath expr="//div[hasclass('payai-msg-text')]" position="replace">
+            <div class="par-message" t-att-class="{'par-ready': msg.reportId}">
+                <t t-if="msg.reportId" t-call="pb_payai_reports.ReadyIcon"/>
+                <div class="par-message-copy">$0</div>
+                <t t-if="msg.reportId" t-call="pb_payai_reports.Open"/>
+            </div>
         </xpath>
         <xpath expr="//div[hasclass('payai-chat-input-area')]" position="before">
             <t t-call="pb_payai_reports.Changing"/>
@@ -42,8 +58,12 @@
         </xpath>
     </t>
     <t t-inherit="pb_payroll_ai_insights.AiInsightChatEmbedded" t-inherit-mode="extension">
-        <xpath expr="//div[hasclass('payai-embed-text')]" position="after">
-            <t t-call="pb_payai_reports.Open"/>
+        <xpath expr="//div[hasclass('payai-embed-text')]" position="replace">
+            <div class="par-message" t-att-class="{'par-ready': msg.reportId}">
+                <t t-if="msg.reportId" t-call="pb_payai_reports.ReadyIcon"/>
+                <div class="par-message-copy">$0</div>
+                <t t-if="msg.reportId" t-call="pb_payai_reports.Open"/>
+            </div>
         </xpath>
         <xpath expr="//div[hasclass('payai-embed-input')]" position="before">
             <t t-call="pb_payai_reports.Changing"/>

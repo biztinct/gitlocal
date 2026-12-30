@@ -39,6 +39,9 @@ class ReportHygiene(unittest.TestCase):
                     if path.suffix == '.js':
                         # Only the framework import specifier is technical.
                         source = re.sub(r'(?m)^import \{[\w, ]+\} from "@od[o]o/owl";$', '', source)
+                    if path.suffix == '.po':
+                        # Translator comments and source markers are never displayed.
+                        source = re.sub(r'(?m)^#.*$', '', source)
                     if path == ROOT / 'security/report_security.xml':
                         source = re.sub(r'(?m)^</?od[o]o>$', '', source)
                     self.assertNotRegex(source, BRAND)
@@ -120,7 +123,9 @@ class ReportPageHygiene(unittest.TestCase):
         tree = ET.parse(self.src / 'report_page.xml')
         for node in tree.iter():
             with self.subTest(tag=node.tag, attrs=node.attrib):
-                if node.tag != 'attribute':
+                if node.tag == 'div' and node.get('class') == 'par-message-copy':
+                    self.assertEqual((node.text or '').strip(), '$0')
+                elif node.tag != 'attribute':
                     self.assertFalse((node.text or '').strip())
                 self.assertFalse((node.tail or '').strip())
                 self.assertFalse({'placeholder', 'title', 'aria-label', 'alt'} & node.attrib.keys())

@@ -695,6 +695,9 @@ class PayrollAIEngine(models.Model):
         #   the classifier   ran BEFORE all of this and had no mapping to use.
         #                    It gets `generic_scrub` only: contact details and
         #                    money go, a name does not.
+        # CHATLOOK — which record each bar stands for is for the browser's
+        # "See the people" link only; it never goes into the prompt.
+        bar_keys = payroll_data.pop('drilldown_keys', None) or {}
         redacted_data, mapping = redact_names(payroll_data, mapping=mapping)
         # SAVED BEFORE THE PROMPT IS SENT, not after the answer comes back. A
         # provider timeout must not lose the association the reply's
@@ -736,6 +739,8 @@ class PayrollAIEngine(models.Model):
                 'follow_up_questions': result.get('follow_up_questions', []),
                 'intent': 'payroll_data',
                 'drilldown_model': payroll_data.get('drilldown_model', ''),
+                'drilldown_kind': payroll_data.get('drilldown_kind', ''),
+                'drilldown_keys': bar_keys,
             }
         except Exception as e:
             _logger.warning("Failed to parse chart response: %s", e)
@@ -755,6 +760,8 @@ class PayrollAIEngine(models.Model):
                 'follow_up_questions': [],
                 'intent': 'payroll_data',
                 'drilldown_model': payroll_data.get('drilldown_model', ''),
+                'drilldown_kind': payroll_data.get('drilldown_kind', ''),
+                'drilldown_keys': bar_keys,
             }
 
     @api.model
