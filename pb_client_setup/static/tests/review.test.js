@@ -3,7 +3,7 @@ import { describe, expect, getFixture, test } from "@odoo/hoot";
 import { animationFrame } from "@odoo/hoot-mock";
 import { contains, mountWithCleanup, onRpc } from "@web/../tests/web_test_helpers";
 import { defineMailModels } from "@mail/../tests/mail_test_helpers";
-import { approvalChoice, companyControl, limitHelp, moneyPreview, timeControl } from "@pb_client_setup/answers_page";
+import { approvalChoice, companyControl, limitHelp, moneyPreview, setupControl, timeControl } from "@pb_client_setup/answers_page";
 import { SetupReview } from "@pb_client_setup/review";
 
 describe.current.tags("desktop");
@@ -1518,4 +1518,198 @@ test("changing the company currency requires a fresh amount", () => {
     form.target.querySelector(".cs-leave-row button").click();
     expect(form.box("amount").disabled).toBe(false);
     expect(form.read()[0]).toEqual({year: 2028, kind: 7, name: "Meals", currency: "SGD", amount: ""});
+});
+
+const setupLabels = {
+    pick: "Choose one", fullName: "Full name or email", secretHint: "Never type a password or a key here.",
+    keepValue: "Keep as it is", keepHelp: "Leave optional boxes blank to keep the current details.",
+    addMember: "Add another person", remove: "Remove", remove_row: "Remove row %s", add: "Add another",
+    country: "Country", clearDates: "Remove the away dates", taskName: "Task name", taskType: "Type of task",
+    taskOwner: "Who does it", taskDays: "Days from the start date", taskHelp: "Use 0 for the first day.",
+    moveUp: "Move up", moveDown: "Move down", scoreTotal: "Total out of 100",
+};
+
+function setupForm(name, steps, value = {}, initial = {}) {
+    const target = document.createElement("div");
+    getFixture().append(target);
+    const controls = setupControl(target, {setup_form: name, steps, value, initial}, setupLabels, () => {});
+    function set(field, text) {
+        field.value = text;
+        field.dispatchEvent(new Event("input", {bubbles: true}));
+    }
+    return {target, set, read: () => Object.fromEntries(controls.map(([step, read]) => [step.id, read()]))};
+}
+
+test("setup forms keep related settings together and clear hidden answers", () => {
+    const yesNo = {yes: "Yes", no: "No"};
+    const policy = setupForm("policy_questions", [
+        {id: "on", question: "Ask about policies", control: "one", choices: yesNo},
+        {id: "person_day", question: "Per person", control: "number", choices: {min: 0, max: 1000, whole: true}},
+        {id: "company_day", question: "Per company", control: "number", choices: {min: 0, max: 100000, whole: true}},
+    ], {on: true, person_day: 0, company_day: 7});
+    expect(policy.read().person_day).toBe("0");
+    policy.set(policy.target.querySelector("select"), "no");
+    expect(policy.target.querySelectorAll("[hidden] input").length).toBe(2);
+    expect(policy.read()).toEqual({on: "no", person_day: "", company_day: ""});
+    const date = setupForm("review_date", [
+        {id: "cycle", question: "Goal year", control: "one", choices: {37: "Example year"}},
+        {id: "reveal", question: "When", control: "one", choices: {date: "On a date", manager_done: "When ready"}},
+        {id: "reveal_date", question: "Date", control: "date", choices: {}},
+    ], {cycle: "37", reveal: "manager_done", reveal_date: false});
+    expect(date.target.querySelector("[hidden] input").type).toBe("date");
+    date.set(date.target.querySelectorAll("select")[1], "date");
+    date.set(date.target.querySelector("input"), "2031-02-01");
+    expect(date.read().reveal_date).toBe("2031-02-01");
+    expect(date.target.textContent.includes("37")).toBe(false);
+    const actions = setupForm("payai_actions", [
+        {id: "look", question: "Look up details", control: "one", choices: yesNo},
+        {id: "prepare", question: "Prepare changes", control: "one", choices: yesNo},
+    ], {prepare: false});
+    expect(actions.read()).toEqual({look: "", prepare: "no"});
+    expect(actions.target.querySelector(".cs-leave-selected").textContent).toBe(setupLabels.keepValue);
+});
+
+test("review percentages show the running total and free text stays plain", () => {
+    const scores = setupForm("review_scores", ["goals", "skills", "questions"].map(id => ({
+        id, question: id, control: "number", choices: {min: 0, max: 100, whole: true},
+    })), {goals: 50, skills: 30, questions: 19});
+    expect(scores.target.querySelector("output").textContent).toBe("Total out of 100 · 99");
+    scores.set(scores.target.querySelector("input"), "51");
+    expect(scores.target.querySelector("output").textContent).toBe("Total out of 100 · 100");
+    for (const control of ["text", "emails"]) {
+        const form = setupForm("joining_papers", [{id: "place", question: "Where", control, choices: {}}],
+            {place: "<b>Example</b>"});
+        expect(form.target.querySelector("b")).toBe(null);
+        expect(form.target.querySelector("small").textContent).toBe(setupLabels.secretHint);
+        expect(form.read().place).toBe("<b>Example</b>");
+    }
+});
+
+test("the approval name box keeps resolved people and supports explicit empty choices", () => {
+    for (const multiple of [false, true]) {
+        const form = setupForm(multiple ? "budget_people" : "ask_hr_owner", [{
+            id: "person", question: "Who", control: multiple ? "people" : "person",
+            choices: {names: {123: "Example Person"}, empty: multiple ? "No extra people" : "Shared list"},
+        }], {person: multiple ? [123] : 123});
+        const name = form.target.querySelector("input[type=text]");
+        expect(name.value).toBe("Example Person");
+        expect(form.read().person).toEqual(multiple ? [123] : 123);
+        form.set(name, "new@example.invalid");
+        expect(form.read().person).toEqual(multiple ? ["new@example.invalid"] : "new@example.invalid");
+        form.target.querySelector("input[type=checkbox]").click();
+        expect(form.read().person).toEqual(multiple ? [] : false);
+    }
+});
+
+test("hiring keeps country names, two dates and an explicit way to clear both", () => {
+    const choices = {countries: {5: "Example country"}, available: {81: "Another country"},
+        fallback: "All other countries", add_country: "Add a country", names: {25: "Example Person"},
+        recruiter: "Recruiter", lead: "Talent lead", standin: "Stand-in", start: "First day", end: "Last day", remove: "Remove"};
+    const row = {country: 81, recruiter: 25, lead: false, standin: 25, start: "2031-02-01", end: "2031-02-04"};
+    const form = setupForm("hiring_people", [{id: "rows", control: "hiring_people", choices}], {rows: [row]});
+    expect(form.target.querySelector(".cs-leave-selected").textContent).toBe("Another country");
+    expect(form.target.querySelectorAll("input[type=date]").length).toBe(2);
+    expect(form.target.querySelectorAll(".cs-secret-hint").length).toBe(3);
+    expect(form.read().rows).toEqual([row]);
+    form.target.querySelector('[data-box="standin"]').click();
+    expect(form.target.querySelectorAll("input[type=date]:disabled").length).toBe(2);
+    expect(form.read().rows[0]).toEqual({...row, standin: "remove", start: "remove", end: "remove"});
+    form.target.querySelector('[data-box="standin"]').click();
+    expect(form.read().rows).toEqual([row]);
+    form.set(form.target.querySelector("select"), "all");
+    expect(form.read().rows[0].country).toBe(false);
+});
+
+test("joining tasks keep the original kind and edited title when moved", () => {
+    const rows = ["Prepare a desk", "Get a pass"].map((title, i) => ({id: i + 1, kind: "todo", owner: "hr", title, days: i - 1}));
+    const form = setupForm("joining_list", [{id: "rows", control: "joining_list",
+        choices: {kinds: {todo: "Task"}, owners: {hr: "HR"}, min: -120, max: 30}}], {}, {rows});
+    expect(form.target.querySelector('[data-box="kind"]').disabled).toBe(true);
+    form.set(form.target.querySelector('[data-box="title"]'), "Check the desk");
+    form.target.querySelector(".cs-controls button:last-child").click();
+    expect(form.read().rows).toEqual([rows[1], {...rows[0], title: "Check the desk"}]);
+    expect(rows[0].title).toBe("Prepare a desk");
+    expect(form.target.querySelectorAll(".cs-secret-hint").length).toBe(2);
+});
+
+for (const [pack, code, message] of [
+    ["payai_actions", "action", "This starts at once for everyone in Example office."],
+    ["review_date", "show-2", "2 finished reviews can be read by their employees straight away. Undo cannot hide them again."],
+    ["country_courses", "auto-vn-3", "Vietnam — 3 rules will assign courses automatically from tomorrow."],
+    ["interview_rules", "notes", "Notes shared earlier can be read again by the people they were shared with."],
+    ["hiring_people", "roles", "This recruiter can open and edit new roles, including confidential roles, and read their offers."],
+]) {
+    test(`the ${pack} comparison needs every tick before saving`, async () => {
+        const confirmations = [{code, message}];
+        if (pack === "interview_rules") {
+            confirmations.push({code: "site-example", message: "This also changes the setting for Example East, Example West."});
+        }
+        const row = draft(1, {pack, setup_form: true, confirmations});
+        let sent;
+        onRpc("pb.cs.plan", "change_review", ({args}) => {
+            sent = args[3];
+            return review([{...row, kind: "updated", confirmations: []}]);
+        });
+        const ui = await openReview([row]);
+        expect(ui.selectable).toEqual([]);
+        await check();
+        expect(".cs-time-review .cs-leave-header").toHaveText(/Before.*After/s);
+        const save = ".cs-draft-check button:contains('Confirm and save to settings')";
+        expect(".cs-ack").toHaveCount(confirmations.length);
+        for (const [index, warning] of confirmations.entries()) {
+            expect(save).toBeDisabled();
+            const label = document.querySelectorAll(".cs-ack")[index];
+            expect(label.textContent.trim()).toBe(warning.message);
+            label.querySelector("input").click();
+            await animationFrame();
+        }
+        expect(save).not.toBeDisabled();
+        await contains(save).click();
+        expect(sent).toEqual({confirm: confirmations.map(item => item.code)});
+    });
+}
+
+test("a missing role shows the reason and only the submitted answer", async () => {
+    const blocked = "Only the talent lead can save this.";
+    const ui = await openReview([draft(1, {setup_form: true, pack: "review_scores", blocked,
+        read_only: true, before_lines: [], summary: "Example year · Goals 50%"})]);
+    await check();
+    expect(ui.selectable).toEqual([]);
+    expect(".cs-draft-check").toHaveText(/Only the talent lead can save this/);
+    expect(".cs-time-review .cs-time-after").toHaveText(/Example year/);
+    expect(".cs-draft-item input, .cs-draft-item textarea, .cs-draft-check .pbgs-btn--pri").toHaveCount(0);
+});
+
+test("suppliers and the staff wall have only their settings link", async () => {
+    const rows = ["Suppliers", "Staff wall"].map((name, i) => draft(i + 1, {
+        name, kind: "manual", question: i + 1, settings_note: true, pack: false, read_only: true,
+        link: {label: "Open in settings", action: "sample.settings"},
+    }));
+    const ui = await openReview(rows);
+    expect(ui.selectable).toEqual([]);
+    expect(".cs-table button:contains('Open in settings')").toHaveCount(2);
+    expect(".cs-table button, .cs-table input, .cs-table a").toHaveCount(2);
+});
+
+test("the PayAI decision warning leads to settings without allowing a save", async () => {
+    const blocked = "PayAI is already allowed to decide here. Turn that on or off in PayAI settings first.";
+    const link = {label: "Settings", action: "sample.settings", context: {pb_lens: "payai_can_act"}};
+    const ui = await openReview([draft(1, {pack: "payai_actions", setup_form: true, blocked, link})]);
+    await check();
+    expect(ui.selectable).toEqual([]);
+    expect(".cs-draft-check").toHaveText(/PayAI is already allowed to decide here/);
+    expect(".cs-ack").toHaveCount(0);
+    expect(".cs-draft-check button:contains('Confirm and save')").toHaveCount(0);
+    let target;
+    ui.action = {doAction: async (action, options) => { target = [action, options.additionalContext]; }};
+    await control("Open in settings").click();
+    expect(target).toEqual([link.action, link.context]);
+});
+
+test("the HR inbox warning appears next to the proposed owner", async () => {
+    const note = "This person is not in HR, so they will be told about a question but cannot open it.";
+    await openReview([draft(1, {pack: "ask_hr_owner", setup_form: true, before_lines: [["Owner", "HR team"]],
+        after_lines: [["Owner", "Example Person"], ["", note]]})]);
+    await check();
+    expect(".cs-time-review").toHaveText(/HR team.*Example Person.*cannot open it/s);
 });

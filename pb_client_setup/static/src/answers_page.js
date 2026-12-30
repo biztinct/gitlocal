@@ -111,6 +111,9 @@ function guidedFields(labels) {
     function labelField(text, field) {
         const label = element("label", text);
         label.append(field);
+        if (labels.secretHint && field.matches('textarea, input[type="text"], input[type="email"], input[type="search"]')) {
+            label.append(element("small", labels.secretHint, "cs-secret-hint"));
+        }
         return label;
     }
     function input(column, value) {
@@ -165,7 +168,78 @@ function guidedFields(labels) {
         wrapper.append(chosen, field);
         return wrapper;
     }
-    return {element, button, optionText, labelField, input, select, kindTable, picker, entries};
+    function personInput(person, names, update) {
+        const name = Object.hasOwn(names, person) ? names[person] : typeof person === "string" ? person : "";
+        const field = input({type: "text"}, name);
+        field.maxLength = 200;
+        field.placeholder = labels.fullName;
+        field.autocomplete = "off";
+        field.addEventListener("input", () => update(field.value === name ? person : field.value.trim()));
+        return field;
+    }
+    return {element, button, optionText, labelField, input, select, kindTable, picker, entries, personInput};
+}
+
+// Keep the complete form mounted while a draft saves or follow-up boxes appear.
+export function setupControl(target, view, labels, markControl) {
+    const {element, input, select, picker, labelField} = guidedFields(labels);
+    const controls = [];
+    const fields = new Map();
+    target.classList.add("cs-time", "cs-company-form", "cs-setup-form");
+    target.addEventListener("input", markControl);
+    for (const step of view.steps) {
+        const {id, question, control, choices} = step;
+        const value = Object.hasOwn(view.value, id) ? view.value[id] : view.initial?.[id];
+        const box = element("div", undefined, "cs-company-field cs-time-form");
+        box.dataset.timeStep = id;
+        target.append(box);
+        if (["hiring_people", "joining_list", "person", "people"].includes(control)) {
+            controls.push([step, timeControl(box, step, value, labels, markControl)]);
+            continue;
+        }
+        let field;
+        if (control === "one") {
+            const selected = value === true ? "yes" : value === false ? "no" : value;
+            field = select(choices, selected);
+            if (view.setup_form === "payai_actions" && id === "look") {
+                field.options[0].textContent = labels.keepValue;
+            }
+        } else if (control === "text" || control === "emails") {
+            field = element("textarea");
+            field.rows = 2;
+            field.maxLength = control === "emails" ? 6000 : 500;
+            field.value = typeof value === "string" ? value : "";
+        } else {
+            field = input({type: control, min: choices.min, max: choices.max, step: choices.whole ? 1 : null},
+                value === false ? "" : value);
+        }
+        field.dataset.box = id;
+        box.append(labelField(question, control === "one" ? picker(field) : field));
+        fields.set(id, {box, field});
+        controls.push([step, () => box.hidden ? "" : field.value]);
+    }
+    function followUp(key, answer, dependents) {
+        const parent = fields.get(key).field;
+        const update = () => {
+            for (const id of dependents) fields.get(id).box.hidden = parent.value !== answer;
+        };
+        parent.addEventListener("input", update);
+        update();
+    }
+    if (view.setup_form === "policy_questions") followUp("on", "yes", ["person_day", "company_day"]);
+    if (view.setup_form === "review_date") followUp("reveal", "date", ["reveal_date"]);
+    if (view.setup_form === "review_scores") {
+        const total = element("output", undefined, "cs-time-amount");
+        const update = () => {
+            const score = [...fields.values()].reduce((sum, {field}) =>
+                sum + (field.type === "number" ? Number(field.value) : 0), 0);
+            total.textContent = labels.scoreTotal + " · " + score;
+        };
+        target.append(total);
+        target.addEventListener("input", update);
+        update();
+    }
+    return controls;
 }
 
 // Render related answers together. All controls read their own current value,
@@ -216,7 +290,9 @@ export function companyControl(target, view, labels, markControl) {
             };
             paint();
             node.addEventListener("input", paint);
-            label.append(swatch);
+            const colour = element("span", undefined, "cs-brand-colour");
+            node.replaceWith(colour);
+            colour.append(node, swatch);
         }
         if (removable.has(id) && step.control !== "one") {
             const group = element("div", undefined, "cs-company-field");
@@ -266,7 +342,7 @@ const timeTables = new Set(["claim_year_limits", "trip_cost_types", "job_levels"
 // Use the same grid, native pickers and labels as leave and approvals. Keep
 // incomplete edits local to this control until the existing draft reader runs.
 export function timeControl(target, step, initial, labels, markControl) {
-    const {element, input, select, labelField, button, kindTable, picker, entries} = guidedFields(labels);
+    const {element, input, select, labelField, button, kindTable, picker, entries, personInput} = guidedFields(labels);
     const columnsForRows = new WeakSet();
     const {control} = step;
     const c = {...step.choices};
@@ -352,7 +428,7 @@ export function timeControl(target, step, initial, labels, markControl) {
         return list;
     }
     // Rebuild just the changed list. The surrounding controls retain their state.
-    function repeat(parent, rows, addText, blank, renderRow, {max = Infinity, min = 0, fixed = false} = {}) {
+    function repeat(parent, rows, addText, blank, renderRow, {max = Infinity, min = 0, fixed = false, reorder = false} = {}) {
         const body = element("div", undefined, "cs-time-rows");
         const add = action(addText, () => {
             rows.push(blank());
@@ -367,6 +443,21 @@ export function timeControl(target, step, initial, labels, markControl) {
                 const card = element("div", undefined, "cs-leave-row");
                 if (columnsForRows.has(parent)) card.dataset.timeRow = i;
                 renderRow(card, row, i);
+                if (reorder && rows.length > 1) {
+                    const actions = element("div", undefined, "cs-controls");
+                    for (const offset of [-1, 1]) {
+                        const next = i + offset;
+                        const move = button(offset < 0 ? labels.moveUp : labels.moveDown, () => {
+                            rows.splice(next, 0, ...rows.splice(i, 1));
+                            draw();
+                            markControl();
+                            body.children[next].querySelector("input").focus();
+                        });
+                        move.disabled = next < 0 || next >= rows.length;
+                        actions.append(move);
+                    }
+                    card.append(actions);
+                }
                 if (!fixed && rows.length > min) {
                     const remove = action(labels.remove, () => {
                         rows.splice(i, 1);
@@ -392,6 +483,92 @@ export function timeControl(target, step, initial, labels, markControl) {
         return node;
     }
     target.classList.add("cs-time");
+    if (control === "person" || control === "people") {
+        const multiple = control === "people";
+        const empty = multiple ? Array.isArray(initial) && !initial.length : initial === false;
+        const values = multiple ? initial : [initial || ""];
+        const rows = (Array.isArray(values) && values.length ? values : [""]).map(person => ({person}));
+        const shared = field(target, {empty}, "empty", c.empty, "checkbox");
+        const list = element("div", undefined, "cs-time-form");
+        target.append(list);
+        repeat(list, rows, labels.addMember, () => ({person: ""}), (card, row) => {
+            card.append(labelField(step.question, personInput(row.person, c.names, value => row.person = value)));
+        }, {min: 1, max: 100, fixed: !multiple});
+        const toggle = () => { list.hidden = shared.checked; };
+        shared.addEventListener("input", toggle);
+        toggle();
+        return () => multiple ? (shared.checked ? [] : rows.map(row => row.person))
+            : (shared.checked ? false : rows[0].person ?? "");
+    }
+    if (control === "joining_list") {
+        const blank = () => ({id: false, kind: "", title: "", owner: "", days: 0});
+        const rows = initial?.length ? copy(initial) : [blank()];
+        target.append(element("p", labels.taskHelp, "cs-company-help"));
+        repeat(target, rows, labels.add, blank, (card, row) => {
+            field(card, row, "title", labels.taskName, "text").maxLength = 200;
+            const cells = grid(card);
+            field(cells, row, "kind", labels.taskType, c.kinds).disabled = Boolean(row.id);
+            field(cells, row, "owner", labels.taskOwner, c.owners);
+            field(cells, row, "days", labels.taskDays, "number", {min: c.min, max: c.max});
+        }, {min: 1, max: 250, reorder: true});
+        return () => copy(rows);
+    }
+    if (control === "hiring_people") {
+        const blank = () => ({country: "", recruiter: "", lead: false, standin: false, start: "", end: ""});
+        const rows = (initial?.length ? copy(initial) : [blank()]).map(row => {
+            const clear = {};
+            for (const key of ["lead", "standin", "start", "end"]) {
+                clear[key] = row[key] === "remove";
+                if (clear[key]) row[key] = "";
+            }
+            return {row, clear};
+        });
+        target.append(element("p", labels.keepHelp, "cs-company-help"));
+        repeat(target, rows, c.add_country, () => ({row: blank(), clear: {}}), (card, {row, clear}) => {
+            const country = select(c.countries, row.country, true);
+            country.append(new Option(c.fallback, "all", false, row.country === false));
+            const group = element("optgroup");
+            group.label = c.add_country;
+            for (const [key, title] of entries(c.available, true)) {
+                group.append(new Option(title, key, false, String(row.country) === key));
+            }
+            country.append(group);
+            country.addEventListener("input", () => {
+                row.country = country.value === "all" ? false : country.value;
+            });
+            card.append(labelField(labels.country, picker(country)));
+            for (const key of ["recruiter", "lead", "standin"]) {
+                const pair = element("div", undefined, "cs-time-pair");
+                const person = personInput(row[key], c.names, value => row[key] = value);
+                pair.append(labelField(c[key], person));
+                if (key !== "recruiter") {
+                    const remove = field(pair, clear, key, c.remove + " · " + c[key], "checkbox");
+                    const toggle = () => { person.disabled = remove.checked; };
+                    remove.addEventListener("input", toggle);
+                    toggle();
+                }
+                card.append(pair);
+            }
+            const dates = grid(card);
+            const start = field(dates, row, "start", c.start, "date");
+            const end = field(dates, row, "end", c.end, "date");
+            const remove = field(card, clear, "start", labels.clearDates, "checkbox");
+            const update = () => {
+                remove.disabled = Boolean(clear.standin);
+                remove.checked = Boolean(clear.standin || clear.start);
+                start.disabled = end.disabled = remove.checked;
+            };
+            card.addEventListener("input", update);
+            update();
+        }, {min: 1, max: 250});
+        return () => rows.map(({row, clear}) => {
+            const result = {...row};
+            if (clear.lead) result.lead = "remove";
+            if (clear.standin) result.standin = "remove";
+            if (clear.standin || clear.start) result.start = result.end = "remove";
+            return result;
+        });
+    }
     if (control === "trip_cost_types") {
         const rows = (initial || []).map(({name}) => ({
             name: Object.hasOwn(c.names || {}, name) ? c.names[name] : name,
@@ -1275,7 +1452,7 @@ export function timeControl(target, step, initial, labels, markControl) {
         let draftTimer;
         let queue = Promise.resolve(true);
 
-        const {element, button, optionText, labelField, input, select, kindTable, picker} = guidedFields(labels);
+        const {element, button, optionText, labelField, input, select, kindTable, picker, personInput} = guidedFields(labels);
         function heading(text) {
             const node = element("h2", text);
             node.tabIndex = -1;
@@ -1338,15 +1515,6 @@ export function timeControl(target, step, initial, labels, markControl) {
         }
         // All per-kind controls share the same sticky columns, card layout and
         // native picker. Use a wrapping label for long translated choices.
-        function personInput(person, names, update) {
-            const name = names[person] || person || "";
-            const field = input({type: "text"}, name);
-            field.maxLength = 200;
-            field.placeholder = labels.fullName;
-            field.autocomplete = "off";
-            field.addEventListener("input", () => update(field.value === name ? person : field.value.trim()));
-            return field;
-        }
         function peopleTable(target, choices, value, holders) {
             const rows = [...(value || [])].map(row => structuredClone(row));
             const table = kindTable(target, holders ? [labels.role, labels.people] : [labels.away, labels.cover],
@@ -2427,9 +2595,10 @@ export function timeControl(target, step, initial, labels, markControl) {
                 if (view.before_lines?.length || (!companyAnswer && !["approval_holders", "approval_cover"].includes(view.steps?.[0]?.control))) {
                     content.append(details);
                 }
-            } else if (view.company_form && (active || view.editing) && !reviewingEdit) {
+            } else if ((view.company_form || view.setup_form) && (active || view.editing) && !reviewingEdit) {
                 const form = element("div", undefined, "cs-pack-fields");
-                allControls = companyControl(form, view, labels, markControl);
+                if (view.setup_form) find(".pbgs-q h1").tabIndex = -1;
+                allControls = (view.setup_form ? setupControl : companyControl)(form, view, labels, markControl);
                 content.append(form);
                 change.hidden = true;
             } else if (view.editing && !reviewingEdit) {
@@ -2455,7 +2624,7 @@ export function timeControl(target, step, initial, labels, markControl) {
                 }
             } else {
                 const timePage = view.time_page || timeTables.has(view.steps[0]?.control);
-                for (const part of reviewingEdit || (timePage && view.complete && !active) ? [] : view.parts) {
+                for (const part of reviewingEdit || view.setup_form || (timePage && view.complete && !active) ? [] : view.parts) {
                     if (["approval_holders", "approval_cover"].includes(part.control)) continue;
                     if (part.id === active?.id) continue;
                     const row = element("div", undefined, "cs-pack-part");

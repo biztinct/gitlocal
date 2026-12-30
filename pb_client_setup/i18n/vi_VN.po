@@ -22853,6 +22853,7 @@ msgstr ""
 #. odoo-python
 #: model:pb.cs.question,answer_hint:pb_client_setup.q_py_27
 #: code:addons/pb_client_setup/models/review.py:0
+#: code:addons/pb_client_setup/controllers/answers.py:0
 msgid "Note for your team"
 msgstr "Ghi chú cho nhóm của bạn"
 
@@ -23854,6 +23855,7 @@ msgstr "Trung tâm chi phí"
 #. module: pb_client_setup
 #. odoo-python
 #: code:addons/pb_client_setup/models/company_packs.py:0
+#: code:addons/pb_client_setup/controllers/answers.py:0
 msgid "Country"
 msgstr "Quốc gia"
 
@@ -25828,6 +25830,8 @@ msgstr "Ghi tiêu đề cột của ngân hàng và một dòng thanh toán gi�
 #: model_terms:ir.ui.view,arch_db:pb_client_setup.answers
 #: model_terms:ir.ui.view,arch_db:pb_client_setup.collect
 #: model_terms:ir.ui.view,arch_db:pb_client_setup.document
+#: code:addons/pb_client_setup/controllers/answers.py:0
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.answer_row
 msgid "Never type a password or a key here."
 msgstr "Không bao giờ nhập mật khẩu hoặc khóa ở đây."
 
@@ -26678,6 +26682,7 @@ msgstr "Thêm quốc gia"
 #. module: pb_client_setup
 #. odoo-python
 #: code:addons/pb_client_setup/models/hiring_packs.py:0
+#: code:addons/pb_client_setup/controllers/answers.py:0
 msgid "Remove the away dates"
 msgstr "Xóa ngày vắng mặt"
 
@@ -26692,3 +26697,51 @@ msgstr "Người tuyển dụng này có thể mở và sửa các vị trí m�
 #: code:addons/pb_client_setup/models/setup_packs.py:0
 msgid "This person is not in HR. They can open questions as an administrator."
 msgstr "Người này không thuộc bộ phận nhân sự. Họ có thể mở câu hỏi với quyền quản trị viên."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/controllers/answers.py:0
+msgid "Task name"
+msgstr "Tên công việc"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/controllers/answers.py:0
+msgid "Type of task"
+msgstr "Loại công việc"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/controllers/answers.py:0
+msgid "Who does it"
+msgstr "Người thực hiện"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/controllers/answers.py:0
+msgid "Days from the start date"
+msgstr "Số ngày tính từ ngày bắt đầu"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/controllers/answers.py:0
+msgid "Use −1 for the day before joining, 0 for the first day and 1 for the day after."
+msgstr "Nhập −1 cho ngày trước khi vào làm, 0 cho ngày đầu tiên và 1 cho ngày hôm sau."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/controllers/answers.py:0
+msgid "Move up"
+msgstr "Chuyển lên"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/controllers/answers.py:0
+msgid "Move down"
+msgstr "Chuyển xuống"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/controllers/answers.py:0
+msgid "Total out of 100"
+msgstr "Tổng trên 100"

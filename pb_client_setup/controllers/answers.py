@@ -44,6 +44,17 @@ class ClientAnswers(http.Controller):
             'jobTitle': request.env._('Job title'),
             'level': request.env._('Level'),
             'code': request.env._('Code'),
+            'secretHint': request.env._('Never type a password or a key here.'),
+            'country': request.env._('Country'),
+            'clearDates': request.env._('Remove the away dates'),
+            'taskName': request.env._('Task name'),
+            'taskType': request.env._('Type of task'),
+            'taskOwner': request.env._('Who does it'),
+            'taskDays': request.env._('Days from the start date'),
+            'taskHelp': request.env._('Use −1 for the day before joining, 0 for the first day and 1 for the day after.'),
+            'moveUp': request.env._('Move up'),
+            'moveDown': request.env._('Move down'),
+            'scoreTotal': request.env._('Total out of 100'),
             'scopeName': request.env._('Full name or work email'),
             'figures': request.env._('Which figures?'),
             'limitTo': request.env._('Limit to'),
@@ -372,8 +383,11 @@ class ClientAnswers(http.Controller):
             data['gap'] = {} if table or answer.released_current else current._next_detail(answer.value or {})
             data['workbooks'] = plan._department_files(person) if current.bank_key == 'PE-01' else {}
             data['can_add'] = current.area_id in plan._line_scope(person)
-            destination = adapter_for(plan.env, current)
-            data['destination'] = destination.label if destination else plan._manual_link(current)['label']
+            if current.bank_key in ('WS-21', 'TA-10'):
+                data['destination'] = request.env._('Note for your team')
+            else:
+                destination = adapter_for(plan.env, current)
+                data['destination'] = destination.label if destination else plan._manual_link(current)['label']
             data['found'] = []
             for line in plan._written(person).filtered(lambda r: not r.confirmed and (
                     r.from_question_id == current or (not r.from_question_id and r.target_id == current))):
@@ -396,7 +410,8 @@ class ClientAnswers(http.Controller):
             at = ids.index(current.id)
             value = answer.value or {} if answer else {}
             from ..models.reading import _LOCAL_CLAIMS, _LOCAL_SETUP, _PRIVATE_FILES, local_pay_answer
-            data['local_pay'] = local_pay_answer(current) or current.adapter_key in (*_LOCAL_CLAIMS, *_LOCAL_SETUP) or current.bank_key in _PRIVATE_FILES
+            data['local_pay'] = (local_pay_answer(current) or current.adapter_key in (*_LOCAL_CLAIMS, *_LOCAL_SETUP)
+                                 or current.bank_key in _PRIVATE_FILES or current.bank_key in ('WS-21', 'TA-10'))
             pack = current._pack()
             if answer.released_value and not table and not data['with_colleague']:
                 if answer._choice_words() and value == answer.released_value and not answer.released_current:

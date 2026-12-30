@@ -23147,6 +23147,7 @@ msgstr ""
 #. odoo-python
 #: model:pb.cs.question,answer_hint:pb_client_setup.q_py_27
 #: code:addons/pb_client_setup/models/review.py:0
+#: code:addons/pb_client_setup/controllers/answers.py:0
 msgid "Note for your team"
 msgstr "Catatan untuk tim Anda"
 
@@ -24160,6 +24161,7 @@ msgstr "Pusat biaya"
 #. module: pb_client_setup
 #. odoo-python
 #: code:addons/pb_client_setup/models/company_packs.py:0
+#: code:addons/pb_client_setup/controllers/answers.py:0
 msgid "Country"
 msgstr "Negara"
 
@@ -26142,6 +26144,8 @@ msgstr "Berikan judul kolom bank dan satu baris pembayaran rekaan. Daftarkan for
 #: model_terms:ir.ui.view,arch_db:pb_client_setup.answers
 #: model_terms:ir.ui.view,arch_db:pb_client_setup.collect
 #: model_terms:ir.ui.view,arch_db:pb_client_setup.document
+#: code:addons/pb_client_setup/controllers/answers.py:0
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.answer_row
 msgid "Never type a password or a key here."
 msgstr "Jangan pernah memasukkan kata sandi atau kunci di sini."
 
@@ -26997,6 +27001,7 @@ msgstr "Tambah negara"
 #. module: pb_client_setup
 #. odoo-python
 #: code:addons/pb_client_setup/models/hiring_packs.py:0
+#: code:addons/pb_client_setup/controllers/answers.py:0
 msgid "Remove the away dates"
 msgstr "Hapus tanggal ketidakhadiran"
 
@@ -27011,3 +27016,51 @@ msgstr "Perekrut ini dapat membuka dan mengubah posisi baru, termasuk posisi rah
 #: code:addons/pb_client_setup/models/setup_packs.py:0
 msgid "This person is not in HR. They can open questions as an administrator."
 msgstr "Orang ini bukan anggota tim SDM. Mereka dapat membuka pertanyaan sebagai administrator."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/controllers/answers.py:0
+msgid "Task name"
+msgstr "Nama tugas"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/controllers/answers.py:0
+msgid "Type of task"
+msgstr "Jenis tugas"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/controllers/answers.py:0
+msgid "Who does it"
+msgstr "Siapa yang mengerjakan"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/controllers/answers.py:0
+msgid "Days from the start date"
+msgstr "Jumlah hari dari tanggal mulai"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/controllers/answers.py:0
+msgid "Use −1 for the day before joining, 0 for the first day and 1 for the day after."
+msgstr "Masukkan −1 untuk sehari sebelum mulai bekerja, 0 untuk hari pertama, dan 1 untuk sehari sesudahnya."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/controllers/answers.py:0
+msgid "Move up"
+msgstr "Pindahkan ke atas"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/controllers/answers.py:0
+msgid "Move down"
+msgstr "Pindahkan ke bawah"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/controllers/answers.py:0
+msgid "Total out of 100"
+msgstr "Total dari 100"

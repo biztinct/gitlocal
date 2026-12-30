@@ -2667,3 +2667,115 @@ class TestGuidedClient(HttpCase):
                                                            currency=company.currency_id.name)]))
         limit.active = False
         self._check_reopened_match()
+
+    def _setup_form(self, key, values, *, previous=None):
+        self.q = self.plan.env.ref('pb_client_setup.q_' + key)
+        pack = self.q._pack()
+        if not pack.available():
+            self.skipTest('The owning app is optional.')
+        view = self.open_question()
+        self.assertEqual(view['setup_form'], pack.name)
+        self.assertTrue(view['company_answer'] and view['local_only'])
+        self.assertFalse(view['request_option'])
+        self.assertEqual([step['id'] for step in view['steps']], [k for k in pack.fields if k != 'lang'])
+        if previous:
+            self.change('pack_edit_many', changes=previous)
+        self.change('pack_edit_many', changes=values)
+        draft = self.reopen()
+        self.assertFalse(draft['confirmed'])
+        self.assertTrue(self.change('pack_submit_many', changes=values)['complete'])
+        self.assertTrue(self.change('pack_confirm')['confirmed'])
+        saved = self.reopen()
+        self.assertTrue(saved['confirmed'] and saved['private_review'] and saved['lines'])
+        self.assertFalse(saved['saved'] or saved['before_lines'] or saved['after_lines'])
+        self.assertTrue(self.change('pack_change')['editing'])
+        self.assertEqual(self.change('pack_keep')['value'], saved['value'])
+        return saved
+
+    def test_setup_switches_keep_lookup_and_clear_unused_limits(self):
+        for key, values, previous, expected in [
+                ('ws_16', dict(look='', prepare='no'), dict(look='yes'), dict(prepare=False)),
+                ('ws_17', dict(on='no', person_day='', company_day=''),
+                 dict(on='yes', person_day='4', company_day='20'), dict(on=False)),
+                ('in_07', dict(on='yes'), None, dict(on=True)),
+                ('cm_03', dict(owner=False), None, dict(owner=False))]:
+            with self.subTest(key=key):
+                saved = self._setup_form(key, values, previous=previous)
+                self.assertEqual(saved['value'], expected)
+
+    def test_setup_learning_answers(self):
+        for key, values in [
+                ('le_09', dict(reminders='yes', manager_days='17', hr_days='45')),
+                ('le_10', dict(cert_reminders='no', renew_before='72')),
+                ('le_11', dict(enforce_cap='12')),
+                ('le_12', dict(feedback_on='yes', followup_on='yes', followup_days='8')),
+                ('le_13', dict(report_pack='yes', report_pack_period='weekly',
+                               report_pack_email='learning@example.invalid')),
+                ('le_16', dict(guide='yes')), ('le_01', None)]:
+            with self.subTest(key=key):
+                if values is None:
+                    pack = self.plan.env.ref('pb_client_setup.q_le_01')._pack()
+                    if not pack.available():
+                        self.skipTest('Country courses are optional.')
+                    values = dict.fromkeys(pack.fields, 'no')
+                saved = self._setup_form(key, values)
+                self.assertEqual(set(saved['value']), set(values))
+
+    def test_setup_hiring_answers(self):
+        for key, values in [
+                ('hi_13', dict(people=[])),
+                ('hi_16', dict(rows=[dict(kind='todo', owner='hr', title='Prepare a desk', days=-1)])),
+                ('op_05', dict(trigger='on_accept', auto_invite='no', place='Front desk', bring='Work pass')),
+                ('op_02', dict(line_managers_move='yes', note_sharing='no', interview_lock='yes')),
+                ('op_07', dict(months='3'))]:
+            with self.subTest(key=key):
+                saved = self._setup_form(key, values)
+                if key == 'hi_16':
+                    self.assertEqual(saved['value']['rows'][0]['days'], -1)
+                    self.assertEqual(saved['value']['lang'], self.user.lang)
+                self.assertNotIn('signoff_advisory', str(saved))
+
+    def test_setup_hiring_matches_a_person_in_this_company(self):
+        user = self.env['res.users'].with_context(no_reset_password=True).create(dict(
+            name='Example Recruiter', login='recruiter-test@example.invalid',
+            company_id=self.plan.company_id.id, company_ids=[Command.set(self.plan.company_id.ids)]))
+        row = dict(country=False, recruiter=user.login, standin=user.name, lead=False,
+                   start='2031-04-01', end='2031-04-03')
+        saved = self._setup_form('hi_01', dict(rows=[row]))
+        self.assertEqual(saved['value']['rows'], [dict(row, recruiter=user.id, standin=user.id)])
+        choices = saved['steps'][0]['choices']
+        self.assertEqual(choices['names'], {str(user.id): user.name})
+        self.assertNotIn(user.login, str(saved['lines']))
+
+    def test_setup_review_form_year_and_date(self):
+        if 'pb.review.form' not in self.env:
+            self.skipTest('Review forms are optional.')
+        year = self.plan.env['pb.goal.cycle'].create(dict(name='Example year', company_id=self.plan.company_id.id,
+            date_start='2031-01-01', date_end='2031-12-31'))
+        self.plan.env['pb.review.form'].create(dict(cycle_id=year.id))
+        cycle = str(year.id)
+        scores = self._setup_form('ta_05', dict(cycle=cycle, share_goals='52', share_skills='33', share_questions='15'))
+        self.assertIn(year.name, str(scores['lines']))
+        saved = self._setup_form('ta_06', dict(cycle=cycle, reveal='manager_done', reveal_date=''),
+                                 previous=dict(cycle=cycle, reveal='date', reveal_date='2031-05-01'))
+        self.assertFalse(saved['value']['reveal_date'])
+        self.assertNotIn('2031-05-01', str(saved['lines']))
+
+    def test_supplier_and_wall_notes_have_no_settings_write(self):
+        for key, action, value in [
+                ('ws_21', 'pb_vendor_access.action_pb_vendors_board', 'Example supplier'),
+                ('ta_10', 'pb_talent_hub.action_pb_talent_hub', 'Work anniversaries')]:
+            with self.subTest(key=key):
+                question = self.plan.env.ref('pb_client_setup.q_' + key)
+                self.assertFalse(question._pack())
+                answer = self.plan.with_user(self.user)._save_answer(
+                    question.id, 0, 'save', dict(rows=[{'0': value}]))
+                row = next(item for item in self.plan.review_settings()['rows'] if item['id'] == answer.id)
+                self.assertTrue(row['settings_note'] and row['read_only'])
+                self.assertEqual(row['kind'], 'manual')
+                self.assertIn(value, row['text'])
+                if self.env.ref(action, raise_if_not_found=False):
+                    self.assertEqual(row['link']['label'], 'Open in settings')
+                    self.assertEqual(row['link']['action'], action)
+                else:
+                    self.assertFalse(row['link']['action'])

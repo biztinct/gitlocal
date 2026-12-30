@@ -53,7 +53,7 @@
             <h2>Drafts that need your check</h2>
             <div t-foreach="packDrafts" t-as="row" t-key="row.id" class="cs-draft-item">
               <div class="cs-draft-row">
-                <input t-if="!readOnly and !row.read_only" t-att-disabled="state.busy" type="checkbox" t-att-checked="state.checked.includes(row.id)" t-on-change="ev => this.toggle(row.id, ev.target.checked)" t-att-aria-label="row.question_name"/>
+                <input t-if="!readOnly and canSelect(row)" t-att-disabled="state.busy" type="checkbox" t-att-checked="state.checked.includes(row.id)" t-on-change="ev => this.toggle(row.id, ev.target.checked)" t-att-aria-label="row.question_name"/>
                 <div><b t-esc="row.question_name"/><p t-if="state.selected !== row.id || !row.change_notes?.length" class="cs-sentence" t-esc="row.short_summary || row.summary || row.text"/>
                   <p t-if="row.month_notice and state.selected !== row.id and !row.undone" class="pbgs-hint pbgs-hint--warn" t-esc="row.month_notice"/>
                   <p t-if="row.undone and !row.blocked and !row.batch_reason" class="pbgs-hint" t-esc="row.undone"/>
@@ -87,7 +87,7 @@
                       <t t-if="row.earlier_correction">
                         <small>Earlier correction</small><span class="cs-sentence" t-esc="row.earlier_correction"/>
                       </t>
-                      <a t-if="row.question" class="cs-link" t-att-href="'/client-setup/answers?question=' + row.question">Review answer</a><small t-if="row.individual_only" t-esc="row.source"/><small t-else="">From: <t t-esc="row.source"/></small></td>
+                      <a t-if="row.question and !row.settings_note" class="cs-link" t-att-href="'/client-setup/answers?question=' + row.question">Review answer</a><small t-if="row.individual_only" t-esc="row.source"/><small t-else="">From: <t t-esc="row.source"/></small></td>
                     <td><button t-if="row.link.action" class="cs-link" t-on-click="() => this.open(row)"><t t-esc="row.link.label"/> <t t-out="icon('arrow', 14)"/></button>
                       <span t-elif="row.pack !== 'site_brand'" t-esc="row.link.label"/></td>
                     <td>
@@ -117,9 +117,8 @@
                       <b t-esc="row.name"/><p class="cs-sentence" t-esc="row.text"/>
                       <p t-if="row.amount_help">An amount applies to the approver just before it. The first approver checks every request.</p>
                       <t t-if="state.edit">
-                        <small>Never type a password or a key here.</small>
                         <label t-if="row.needs_date">Start date<input type="date" t-model="state.edit.start"/></label>
-                        <label t-if="!row.choices.length and state.edit.words !== undefined">Your answer<input type="text" t-model="state.edit.words"/></label>
+                        <label t-if="!row.choices.length and state.edit.words !== undefined">Your answer<input type="text" t-model="state.edit.words"/><small>Never type a password or a key here.</small></label>
                         <select t-if="row.choices.length" t-model="state.edit.choice" aria-label="Choose a setting">
                           <option t-if="row.value.choice === 'other'" value="other">Something else</option>
                           <option t-foreach="row.choices" t-as="choice" t-key="choice.key" t-att-value="choice.key" t-esc="choice.label"/>
@@ -132,6 +131,7 @@
                                 <option t-foreach="field.options" t-as="opt" t-key="opt.key" t-att-value="opt.key" t-esc="opt.label"/>
                               </select>
                               <input t-else="" t-att-type="field.type || 'text'" t-model="item[field.key]"/>
+                              <small t-if="!field.options and (!field.type || ['text', 'email', 'search'].includes(field.type))">Never type a password or a key here.</small>
                             </label>
                           </t>
                           <button t-if="!row.single and state.edit.rows.length > 1" class="cs-link" t-on-click="() => state.edit.rows.splice(item_index, 1)">Remove this row</button>
@@ -295,7 +295,7 @@
         <div class="pbgs-col" t-foreach="row.people_to_choose" t-as="person" t-key="person.index">
           <strong t-esc="person.name"/>
           <div class="cs-controls">
-            <label>Find a person<input type="search" t-model="state.queries[person.index]" maxlength="150"/></label>
+            <label>Find a person<input type="search" t-model="state.queries[person.index]" maxlength="150"/><small>Never type a password or a key here.</small></label>
             <button class="pbgs-btn" t-att-disabled="locked" t-on-click="() => this.findPerson(row, person.index)">Find people</button>
           </div>
           <t t-set="matches" t-value="matchesFor(row, person)"/>
@@ -318,7 +318,7 @@
         <p>This example saves nothing.</p>
         <t t-foreach="row.example_fields || []" t-as="field" t-key="field.key">
           <t t-if="field.type === 'person'">
-            <label>Find a person<input type="search" t-model="state.search"/></label>
+            <label>Find a person<input type="search" t-model="state.search"/><small>Never type a password or a key here.</small></label>
             <button class="pbgs-btn" t-att-disabled="state.busy" t-on-click="() => this.tryExample(row, field.key)">Find people</button>
             <p t-if="state.checkError and state.errorArea === 'search'" t-ref="searchError" tabindex="-1" role="alert" class="pbgs-hint pbgs-hint--warn" t-esc="state.checkError"/>
             <p t-if="state.searched and !state.employees.length" role="status">No people found.</p>
@@ -333,7 +333,7 @@
         <p t-if="state.result" role="status" class="cs-sentence" t-esc="state.result"/>
       </div>
       </t>
-      <p t-if="state.busy" role="status" t-att-class="companyAnswer(row) ? 'visually-hidden' : ''">Checking…</p>
+      <p t-if="state.busy" role="status" t-att-class="companyAnswer(row) and !row.setup_form ? 'visually-hidden' : ''">Checking…</p>
       <p t-if="!row.earlier_answer and (row.blocked || row.batch_reason || (row.issue and !row.undone)) and !(state.checkError and state.errorArea === 'action')" role="status" class="pbgs-hint pbgs-hint--warn" t-esc="row.blocked || row.batch_reason || row.issue"/>
       <t t-if="row.holders_question">
         <button t-if="holderRow(row)" class="cs-link" t-att-disabled="state.busy" t-on-click="() => this.openHolders(row)">Check who holds this responsibility</button>

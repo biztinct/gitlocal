@@ -573,6 +573,8 @@ class SetupAnswers(models.Model):
         if 'return_reason' in guided and not confirmed:
             result['return_reason'] = guided['return_reason'] or self.env._(
                 'Your Payobook team asked you to check this answer.')
+        if pack.name in _LOCAL_SETUP:
+            result.update(setup_form=pack.name, company_answer=True)
         if isinstance(pack, LocalAnswer):
             result['company_answer'] = True
         if isinstance(pack, LocalValues):

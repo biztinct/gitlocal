@@ -513,7 +513,7 @@ class Review(models.Model):
                                                or requirement.accepted_correction or row.get('comment_pending')):
                     # Returning a question changes no settings. Reviewers can
                     # ask for a correction even without the specialist role.
-                    row['can_send_back'] = not plan._is_live()
+                    row['can_send_back'] = not plan._is_live() and not (row.get('setup_form') and row.get('read_only'))
                 # Clear an old failed attempt only on an administrator's normal review.
                 # Read-only examples must never write to the decision history.
                 if row['blocked']:
@@ -580,6 +580,8 @@ class Review(models.Model):
         company = self.env.company
         if pack.name in ('approval_holders', 'approval_cover', 'approval_route'):
             pack.administrator = True
+        if getattr(pack, 'own_rights', False):
+            row['setup_form'] = True
         row.update(pack=pack.name, can_undo=False, already=False, blocked=False,
                    question_name=answer.question_id.name,
                    words=answer._review_words(),
@@ -970,6 +972,9 @@ class Review(models.Model):
                 original = original_text or (answer._answer_text() if answer.value else ', '.join(answer.file_ids.mapped('name')))
                 review['client_text'] = '\n'.join(filter(None, (original, answer._answer_notes())))
                 review['correction'] = correction_text
+            if q.bank_key in ('WS-21', 'TA-10') and not adapter:
+                link['label'] = self.env._('Open in settings') if link['action'] else self.env._('Note for your team')
+                review.update(read_only=True, settings_note=True)
             if link.get('reason'):
                 review.update(detail=link['reason'], blocked=link['reason'], read_only=True, issue='', save_failed=False)
             if isinstance(adapter, SiteBrand) and status == 'manual':

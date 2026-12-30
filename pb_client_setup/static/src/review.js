@@ -86,8 +86,12 @@ export class SetupReview extends Component {
     get notices() {
         return (this.state.data.later || []).filter(item => !item.kept_route);
     }
+    canSelect(row) {
+        return !row.read_only && !row.individual_only &&
+            !(row.setup_form && (row.blocked || row.confirmations?.length));
+    }
     get selectable() {
-        return [...this.rows("set"), ...this.packDrafts].filter(row => !row.read_only && !row.individual_only);
+        return [...this.rows("set"), ...this.packDrafts].filter(row => this.canSelect(row));
     }
     get canStartChecks() {
         const ready = this.rows("set").some(row => row.individual_only) || this.selectable.some(row => !row.blocked && !row.confirmations?.length);
@@ -164,7 +168,7 @@ export class SetupReview extends Component {
             } catch { /* The button also names the item for private browsing. */ }
             return this.openTarget(row.link.action, row.link.context, true);
         }
-        if (row.link.context?.config_id || row.link.context?.pb_config || row.pack === "pay_change_alert" || row.pack === "site_brand" || this.companyAnswer(row)) {
+        if (row.link.context?.config_id || row.link.context?.pb_config || row.pack === "pay_change_alert" || row.pack === "site_brand" || row.settings_note || this.companyAnswer(row)) {
             return this.openTarget(row.link.action, row.link.context, true);
         }
         if (row.pack === "overtime_rules") {
@@ -204,7 +208,7 @@ export class SetupReview extends Component {
         }
     }
     companyAnswer(row) {
-        return ["company_details", "joiner_note", "job_levels", "cost_centres", "people_scope",
+        return row.setup_form || ["company_details", "joiner_note", "job_levels", "cost_centres", "people_scope",
             "claim_payment", "claim_over_limit", "claim_year_limits", "trip_cost_types"].includes(row.pack);
     }
     timePack(row) {

@@ -416,6 +416,11 @@
 }
 
 .pbim.pbgs.cs-answers {
+    .cs-secret-hint {
+        display: block; color: var(--pbgs-ink); font-weight: 400;
+        font-size: 12.5px; line-height: 1.5; overflow-wrap: anywhere;
+    }
+    :is([hidden], [readonly], [type="number"], [inputmode="decimal"]) + .cs-secret-hint { display: none; }
     .cs-pack, .cs-pack-fields, .cs-pack-rows, .cs-pack-group {
         min-width: 0;
         display: grid;
@@ -873,12 +878,19 @@
             input[type="checkbox"] { width: 18px; height: 18px; min-height: 0; }
             input:disabled, textarea:disabled { background: var(--pbgs-soft); }
         }
-        [data-time-step="colour"] { position: relative; }
+        .cs-brand-colour { position: relative; min-width: 0; }
         [data-box="colour"] { padding-inline-end: 44px; }
         .cs-brand-swatch {
             position: absolute; inset-inline-end: 10px; bottom: 10px; pointer-events: none;
             width: 20px; height: 20px; border: 1px solid var(--pbgs-line); border-radius: 5px;
         }
+    }
+    .cs-setup-form {
+        .cs-leave-row, .cs-time-pair, .cs-controls, .cs-link { min-width: 0; overflow-wrap: anywhere; }
+        .cs-controls { flex-wrap: wrap; }
+        .cs-time-grid { grid-template-columns: repeat(auto-fit, minmax(unquote("min(196px, 100%)"), 1fr)); }
+        output { color: var(--pbgs-ink); }
+        .cs-link:disabled { color: var(--pbgs-ink); opacity: 1; text-decoration: none; cursor: default; }
     }
     .cs-people-add {
         justify-self: start;

@@ -271,6 +271,16 @@ class PayAI(SetupValues):
     def choices(self, company):
         return {'look': _yes(_('Look things up for staff')), 'prepare': _yes(_('Prepare changes for someone to check'))}
 
+    def edit(self, payload, changes):
+        value = super().edit(payload, changes)
+        if value.get('look') == '':
+            value.pop('look')
+        return value
+
+    def next_step(self, payload):
+        # A request about preparation can leave lookup unchanged.
+        return super().next_step(payload) if self.validate(payload) else None
+
     def clean(self, payload):
         # An answer about preparation alone is not permission to turn lookup on.
         _keys(payload, self.fields)
@@ -409,6 +419,16 @@ class PolicyQuestions(SetupValues):
         if not self.env.user.has_group('hr.group_hr_user') or not desk._can_switch():
             return _('Only an HR manager or a platform administrator with HR access can save this.')
         return False
+
+    def client_steps(self, payload):
+        # The page can reveal the extra boxes without a round trip.
+        return super().steps(payload)
+
+    def edit(self, payload, changes):
+        value = super().edit(payload, changes)
+        if value.get('on') in (False, 'no'):
+            value = {'on': value['on']}
+        return value
 
     def steps(self, payload):
         steps = super().steps(payload)
@@ -922,6 +942,16 @@ class ReviewDate(ReviewForm):
             modes = {key: self.env._(label) for key, label in REVEAL_MODES if key in ('manager_done', 'date')}
         return dict(super().choices(company), reveal=_choice(_('When staff see reviews'), modes),
             reveal_date=dict(type='date', label=_('Date staff can see the review')))
+
+    def client_steps(self, payload):
+        # The page can reveal the extra boxes without a round trip.
+        return super().steps(payload)
+
+    def edit(self, payload, changes):
+        value = super().edit(payload, changes)
+        if value.get('reveal') != 'date':
+            value.pop('reveal_date', None)
+        return value
 
     def steps(self, payload):
         steps = super().steps(payload)
