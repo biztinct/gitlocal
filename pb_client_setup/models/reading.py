@@ -12,6 +12,7 @@ from odoo.exceptions import AccessError, UserError
 from odoo.addons.pb_payroll_ai_insights.ai_providers.provider_factory import get_provider
 from odoo.addons.pb_payroll_ai_insights.models.ai_redaction import redact_names, restore_deep
 
+from ..credentials import check_credentials, looks_private
 from .reader import WorkbookLimit, file_text, prepare, private_provider, validated, workbook_text
 from ..released import value_key
 from .setting_adapters import adapter_for
@@ -28,7 +29,16 @@ _LOCAL_TIME = (*_LOCAL_TABLES, 'rule_night', 'workforce_menu', 'clock_extra_hour
 _LOCAL_PAY = ('pay_closing_day', 'pay_change_alert', 'other_name_account',
               'tax_year_start', 'normal_days', 'pay_month_dates')
 _LOCAL_COMPANY = ('company_details', 'joiner_note', 'site_brand', 'people_scope', 'cost_centres', 'job_levels')
-_PRIVATE_FILES = ('PE-05', 'PE-06', 'PE-14')
+# Local even before the corresponding guided editors are installed. A lookup
+# can still identify earlier evidence without preparing it for a prompt.
+_PRIVATE_FILES = frozenset({
+    'PE-05', 'PE-06', 'PE-14',
+    'WS-03', 'WS-05', 'WS-08', 'WS-09', 'WS-11', 'WS-13', 'WS-15', 'WS-19', 'WS-21',
+    'CM-02', 'CM-03', 'CM-04', 'CM-05', 'CM-09', 'CM-10',
+    'IN-01', 'IN-03', 'IN-04', 'IN-06', 'IN-15',
+    'NS-13', 'NS-14', 'NS-15', 'NS-22', 'NS-23', 'NS-24', 'NS-26', 'NS-28',
+    'HI-01', 'HI-12', 'HI-13', 'HI-18', 'LE-13',
+})
 _LOCAL_CLAIMS = ('claim_payment', 'claim_over_limit', 'trip_cost_types', 'claim_year_limits',
                  'ex_01', 'ex_04', 'ex_06', 'ex_08', 'ns_09', 'ns_10')
 _LOCAL_ANSWERS = (*_LOCAL_COMPANY, *_LOCAL_CLAIMS, 'approval_holders', 'approval_cover', *_LOCAL_TIME, *_LOCAL_PAY)
@@ -292,7 +302,9 @@ class ReadService(models.Model):
     def _targets(self, person):
         targets = {}
         for q in self._question_scope(person).with_context(lang='en_US'):
-            if q.adapter_key in _LOCAL_ANSWERS or q.bank_key in ('WS-19', 'CO-01', 'CO-03', 'CO-04', 'CO-09', 'AR-03', 'AR-04') or not adapter_for(self.env, q):
+            if (q.adapter_key in _LOCAL_ANSWERS or q.bank_key in _PRIVATE_FILES
+                    or q.bank_key in ('CO-01', 'CO-03', 'CO-04', 'CO-09', 'AR-03', 'AR-04')
+                    or not adapter_for(self.env, q)):
                 continue
             if q.shape in ('file', 'words'):
                 continue
@@ -346,7 +358,8 @@ class ReadService(models.Model):
 
     def _read_pack_words(self, question, pack, value, words, focus=None):
         """Use the existing focused reader and evidence guards for one answer."""
-        if pack.name in _LOCAL_ANSWERS or (pack.name == 'payday' and not _payday_phrase(words)):
+        if (pack.name in _LOCAL_ANSWERS or question.bank_key in _PRIVATE_FILES or looks_private(words)
+                or (pack.name == 'payday' and not _payday_phrase(words))):
             return value, False
         self.ensure_one()
         config = self._connection()
@@ -461,6 +474,7 @@ class ReadService(models.Model):
             if not text.strip() or len(text) > left:
                 skipped[key] = dict(revision=version, reason='limit' if left <= 0 or len(text) > left else 'empty')
                 continue
+            check_credentials(self.env, text)
             safe, mapping = prepare(text, names)
             evidence[key] = dict(kind=kind, text=text, safe=safe, mapping=mapping, revision=version)
             left -= len(text)
@@ -688,8 +702,10 @@ class ReadService(models.Model):
     def _accept_proposal(self, entry, person):
         # The actor already acquired the plan lock and checked the revision.
         q = entry.target_id
-        if not entry.evidence or not q or not entry.proposal or q not in self._assigned_questions(person):
+        if (not entry.evidence or not q or not entry.proposal or q.bank_key in _PRIVATE_FILES
+                or q not in self._assigned_questions(person)):
             raise UserError(self.env._('Check this requirement in the form.'))
+        check_credentials(self.env, entry.proposal)
         if entry.user_edited:
             raise UserError(self.env._('You changed the wording. Enter the matching answer in the form.'))
         if person and self.mode != 'client':
@@ -769,6 +785,7 @@ class ReadService(models.Model):
     @api.model
     def _decide_proposal(self, item, revision, action, statement=''):
         plan, person = self._document_actor(changing=True)
+        check_credentials(self.env, statement)
         entry = plan._written(person).filtered(lambda r: r.id == item and r.evidence)
         if not entry or entry.revision != revision:
             raise AccessError(self.env._('Open the document again before deciding.'))

@@ -475,7 +475,7 @@ div.area{cursor:default}
           <tr><td>Letters and documents</td><td>Contract, offer, warning and other letters in their wording</td><td>Files</td><td>People › Documents</td></tr>
           <tr><td>Joining and leaving</td><td>Steps when someone joins, changes job or leaves</td><td>A list</td><td>People › Journey checklists</td></tr>
           <tr><td>Reviews, goals, learning</td><td>Review cycle, rating scale, goal periods, must-do courses</td><td>One tap, a list</td><td>Talent › Settings, Learning</td></tr>
-          <tr><td>Other systems</td><td>Accounting, single sign-on, anything payroll must feed</td><td>One tap, own words</td><td>Settings › Integrations</td></tr>
+          <tr><td>Other systems</td><td>Systems Payobook gets information from</td><td>One tap, own words</td><td>Settings › Integrations</td></tr>
           <tr><td>Anything else</td><td>"Is there anything about how you work that we did not ask?"</td><td>Own words</td><td>Sorted by PayAI, or your list</td></tr>
         </tbody>
       </table>
@@ -535,7 +535,7 @@ window.addEventListener('hashchange',()=>show(location.hash.slice(1)));
 
 /* ---------- shared state ---------- */
 const AREAS=[
- {id:'plat',n:'Your workspace',d:'Set by Payobook, with your input',who:'Ms Hoa, HR',icon:'shield',fixed:1,more:2,qs:['Web address for your people','How people sign in','Name and address emails come from','Who is the main administrator','How much history to bring over','Go-live date']},
+ {id:'plat',n:'Your workspace',d:'Set by Payobook, with your input',who:'Ms Hoa, HR',icon:'shield',fixed:1,more:2,qs:['Web address for your people','How people sign in','Email address staff see','Who is the main administrator','How much history to bring over','Go-live date']},
  {id:'co',n:'Company and look',d:'Name, logo, colours',who:'Ms Hoa, HR',icon:'building',fixed:1,more:2,qs:['Legal name and tax number','Registered address','Logo and colours','Languages on screen and on payslips']},
  {id:'ppl',n:'People and jobs',d:'Jobs, sites, who runs what',who:'Ms Hoa, HR',icon:'users',fixed:1,more:3,qs:['Departments and sites','Jobs and levels','Who reports to whom','Employee list (file)','Who is HR, payroll and finance']},
  {id:'pay',n:'Payroll',d:'Pay day, allowances, payslip',who:'Mr Quan, Finance',icon:'cash',more:6,qs:['Pay day','What makes up pay','Allowances and who gets them','Deductions','Payslip look','Bank file format','Insurance and tax specials','Tet or 13th-month bonus']},
@@ -633,12 +633,12 @@ const helpCopy = {
     "detail": "Describe what people already type or select when they sign in to work apps. Mention anyone who needs a different way in."
   },
   "WS-10": {
-    "example": "A payslip email should come from “Orchid Payroll” at payroll@orchid.example.",
-    "detail": "Picture the From line in an employee’s inbox. Give both the name they should recognise and the email address they should see."
+    "example": "Send payslip emails from our address payroll@example.com.",
+    "detail": "Give only the address for the From line. Enter account details in Outgoing email."
   },
   "WS-19": {
-    "example": "Our payroll lead needs Payroll for both companies. A deputy needs the same access only during the lead’s two weeks away.",
-    "detail": "For each person, say what work they do, which companies they may open and whether their access ends on a particular date."
+    "example": "Our payroll lead needs the payroll role for this company.",
+    "detail": "This is a note only. Your access team gives roles in Settings › Roles. List approval cover separately."
   },
   "CO-01": {
     "example": "Our made-up company is Orchid Works Ltd. On its letters, show registration number ORC104 and tax number TAX207.",
@@ -754,7 +754,7 @@ const helpCopy = {
   },
   "PY-17": {
     "example": "The bank accepts a comma-separated file with one payment per row. Treasury has a blank template from the bank.",
-    "detail": "Ask the person who uploads salary payments which file format the bank accepts. A blank template is enough to show the layout."
+    "detail": "Give the bank’s headings and one made-up payment row. List any other payroll or accounting layouts separately. Leave out real bank details."
   },
   "PY-20": {
     "example": "From July, our company pays 4% of base pay into an extra staff fund.",
@@ -781,20 +781,20 @@ const helpCopy = {
     "detail": "Choose one way to pay staff back. Claims already approved keep their payment method."
   },
   "HI-02": {
-    "example": "For an office role we screen the application, hold a phone interview, run a team interview and then prepare an offer.",
-    "detail": "Describe the steps from application to offer in the order a candidate experiences them. Mention roles with a different path."
+    "example": "Our usual steps are screening, an interview and an offer.",
+    "detail": "List the steps to use for new jobs from the standard list."
   },
   "HI-04": {
     "example": "For a safety question, score 1 to 5. A score of 5 means the candidate identifies the hazard and explains how to make it safe.",
-    "detail": "Give the topic, scoring scale and a short description of a strong answer. Include any score needed to continue."
+    "detail": "List each topic and describe a good answer. There is no minimum score to move on."
   },
   "HI-11": {
     "example": "Our offer states the job title, starting pay, start date and work site. The HR director signs.",
     "detail": "Describe the wording or share a blank offer. Name the signing role and any details that change by country."
   },
   "TA-01": {
-    "example": "Our goal year runs from April to March. Staff write goals in April and managers agree them by 15 May.",
-    "detail": "Give the start and end dates of the period and any deadlines for writing, reviewing and approving goals."
+    "example": "Our goal year runs from April to March. Staff have 14 days to write goals.",
+    "detail": "Give the start and end dates and the number of days to write goals."
   },
   "TA-03": {
     "example": "On our five-point scale, an overall score from 3.0 up to 4.0 means “Meets expectations”. A score of 4.0 starts the next rating.",
@@ -805,8 +805,8 @@ const helpCopy = {
     "detail": "Give the questions each person sees, who answers first and which answers are required."
   },
   "LE-01": {
-    "example": "All new workshop staff in Singapore take the local safety course. Office staff take the general induction course.",
-    "detail": "List the country or site, each required course and the people who need it. A course pack is a group of courses offered together."
+    "example": "Include the safety training rules for Vietnam.",
+    "detail": "Each country has a set of rules. Adding them gives nobody a course until you assign it."
   },
   "LE-08": {
     "example": "Team leads may assign courses to their teams. Trainers mark attendance and HR checks certificates.",

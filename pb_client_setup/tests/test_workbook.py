@@ -36,6 +36,15 @@ class TestSheets(TransactionCase):
     def rows(book):
         return {(r[0].value, r[4].value): r for sheet in book.worksheets[1:] for r in sheet.iter_rows(min_row=2)}
 
+    def test_reject_credentials_before_recording_unmatched_cells_or_notes(self):
+        q = self.env.ref('pb_client_setup.q_ws_19')
+        for column in (1, 2):
+            book = self.export()
+            self.rows(book)[q.name, q.example][column].value = 'client_secret=example'
+            with self.assertRaisesRegex(UserError, 'Remove the password or key'):
+                self.service.import_questions(self.encoded(book))
+            self.assertFalse(self.env['pb.cs.line'].search_count([('plan_id', '=', self.plan.id)]))
+
     def test_t1_t13_t19_round_trip(self):
         drop = self.env.ref('pb_client_setup.q_ws_01')
         self.service.change_plan('include_question', drop.id, False)

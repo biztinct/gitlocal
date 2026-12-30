@@ -519,7 +519,7 @@ Language</field>
     <field name="sequence">134</field>
     <field name="name">What payment file does the bank accept?</field>
     <field name="example">The bank accepts a comma-separated file with one payment per row. Treasury has a blank template from the bank.</field>
-    <field name="detail">Ask the person who uploads salary payments which file format the bank accepts. A blank template is enough to show the layout.</field>
+    <field name="detail">Give the bank’s headings and one made-up payment row. List any other payroll or accounting layouts separately. Leave out real bank details.</field>
     <field name="shape">file</field>
     <field name="adapter_key">py_17</field>
   </record>
@@ -816,11 +816,9 @@ How to pay</field>
     <field name="bank_key">HI-02</field>
     <field name="sequence">157</field>
     <field name="name">What steps does a candidate usually go through?</field>
-    <field name="example">For an office role we screen the application, hold a phone interview, run a team interview and then prepare an offer.</field>
-    <field name="detail">Describe the steps from application to offer in the order a candidate experiences them. Mention roles with a different path.</field>
-    <field name="answer_hint">Job
-Steps in order
-People involved</field>
+    <field name="example">Our usual steps are screening, an interview and an offer.</field>
+    <field name="detail">List the steps to use for new jobs from the standard list.</field>
+    <field name="answer_hint">Steps to use</field>
     <field name="shape">list</field>
     <field name="adapter_key">hi_02</field>
   </record>
@@ -845,12 +843,11 @@ Score sheet</field>
     <field name="sequence">159</field>
     <field name="name">What should an interviewer score and what does a good answer look like?</field>
     <field name="example">For a safety question, score 1 to 5. A score of 5 means the candidate identifies the hazard and explains how to make it safe.</field>
-    <field name="detail">Give the topic, scoring scale and a short description of a strong answer. Include any score needed to continue.</field>
+    <field name="detail">List each topic and describe a good answer. There is no minimum score to move on.</field>
     <field name="answer_hint">What to score
 Order
 Good answer
-Score sheet
-Weight</field>
+Score sheet</field>
     <field name="shape">list</field>
     <field name="adapter_key">hi_04</field>
   </record>
@@ -885,13 +882,12 @@ Choices</field>
     <field name="area_id" ref="area_hire" />
     <field name="bank_key">HI-07</field>
     <field name="sequence">162</field>
-    <field name="name">Where should roles be advertised and who looks after each channel?</field>
-    <field name="example">Post office roles on our careers page. Our recruiter handles job-board posts for workshop vacancies.</field>
-    <field name="detail">List the places people hear about jobs and who publishes or removes each advert.</field>
+    <field name="name">Where should people hear about new jobs?</field>
+    <field name="example">Use our careers page and a local job board.</field>
+    <field name="detail">List each place and the countries it covers. Choose where to post each job separately.</field>
     <field name="answer_hint">Channel
 Countries
-Contact
-Posting rules</field>
+Contact</field>
     <field name="shape">list</field>
     <field name="adapter_key">hi_07</field>
   </record>
@@ -914,10 +910,9 @@ Details hidden</field>
     <field name="bank_key">HI-09</field>
     <field name="sequence">164</field>
     <field name="name">Which checks must finish before someone receives an offer?</field>
-    <field name="example">Before a driver gets an offer, HR checks their driving licence and obtains a reference.</field>
-    <field name="detail">List the checks for each type of job, who does them and which ones must finish before the offer goes out.</field>
-    <field name="answer_hint">Country
-Check
+    <field name="example">Check references before preparing an offer for any job.</field>
+    <field name="detail">One list covers all jobs and companies here. Say which checks are required before drafting an offer.</field>
+    <field name="answer_hint">Check
 Required
 Proof of completion</field>
     <field name="shape">list</field>
@@ -962,24 +957,26 @@ Usual values
 Start date</field>
     <field name="shape">rules</field>
     <field name="adapter_key">hi_12</field>
+    <field name="hidden_from_client" eval="True" />
   </record>
   <record id="q_hi_13" model="pb.cs.question">
     <field name="area_id" ref="area_hire" />
     <field name="bank_key">HI-13</field>
     <field name="sequence">168</field>
-    <field name="name">Who must be told when an offer or request exceeds budget?</field>
-    <field name="example">If the proposed offer costs more than the approved amount, notify the finance lead and wait for the hiring director’s decision.</field>
-    <field name="detail">Say what amount to compare, who receives the notice and who decides whether the request continues.</field>
-    <field name="shape">path</field>
+    <field name="name">Who else should hear when a hiring request goes over budget?</field>
+    <field name="example">Tell the finance lead about the extra cost.</field>
+    <field name="detail">Name the people to tell. The request does not wait for their reply.</field>
+    <field name="shape">list</field>
     <field name="adapter_key">hi_13</field>
+    <field name="answer_hint">People to tell</field>
   </record>
   <record id="q_hi_14" model="pb.cs.question">
     <field name="area_id" ref="area_hire" />
     <field name="bank_key">HI-14</field>
     <field name="sequence">169</field>
-    <field name="name">Which emails or messages should applicants and interviewers receive?</field>
+    <field name="name">Which hiring messages should people receive?</field>
     <field name="example">Send a confirmation when an application arrives. Send interviewers the date, role and questions the day before the meeting.</field>
-    <field name="detail">List the message, what causes it to be sent, who receives it and the wording or language to use.</field>
+    <field name="detail">Give the sender, recipients and wording for applicants, managers, agencies and people who refer candidates. Choose automatic reminders in the next question.</field>
     <field name="shape">file</field>
     <field name="adapter_key">hi_14</field>
   </record>
@@ -988,16 +985,10 @@ Start date</field>
     <field name="bank_key">HI-15</field>
     <field name="sequence">170</field>
     <field name="name">Which hiring tasks or reminders should happen automatically?</field>
-    <field name="example">If interview feedback is missing after two workdays, remind the interviewer. Tell the hiring lead after four.</field>
-    <field name="detail">For each automatic task, tell us what starts it, how long to wait and what should happen next.</field>
-    <field name="answer_hint">Event
-Delay
-Stage
-Team and country
-Action
-Recipient
-Message
-Repeat</field>
+    <field name="example">Remind interviewers when they still owe feedback.</field>
+    <field name="detail">Choose which standard messages to send automatically. Payobook sets the times.</field>
+    <field name="answer_hint">Message
+Send automatically</field>
     <field name="shape">rules</field>
     <field name="adapter_key">hi_15</field>
   </record>
@@ -1019,8 +1010,8 @@ Days before or after starting</field>
     <field name="bank_key">HI-17</field>
     <field name="sequence">172</field>
     <field name="name">How long should applicant details be kept in each country?</field>
-    <field name="example">Under our example policy, HR reviews unsuccessful applications 12 months after the final decision. Our privacy lead confirms the period for each country.</field>
-    <field name="detail">Retention means how long you keep someone’s details. Say when the period starts, what happens at the end and who approves exceptions.</field>
+    <field name="example">Keep personal details for 12 months from the day the applicant agreed.</field>
+    <field name="detail">Count from consent or, if missing, the application date. Shorter periods can permanently remove personal details. This answer changes nothing.</field>
     <field name="answer_hint">Country
 Months
 How to remove
@@ -1042,24 +1033,26 @@ Sender
 Purpose</field>
     <field name="shape">list</field>
     <field name="adapter_key">hi_18</field>
+    <field name="hidden_from_client" eval="True" />
   </record>
   <record id="q_hi_19" model="pb.cs.question">
     <field name="area_id" ref="area_hire" />
     <field name="bank_key">HI-19</field>
     <field name="sequence">174</field>
     <field name="name">Who may approve a request for a new role?</field>
-    <field name="example">A team manager requests a new role. Finance checks the cost and the division head gives final approval.</field>
+    <field name="example">The head of HR checks requests for new roles.</field>
     <field name="detail">Describe who may ask to add a job and whose approval is needed before recruiting starts.</field>
     <field name="shape">path</field>
     <field name="adapter_key">hi_19</field>
+    <field name="retired_into" ref="q_ap_23" />
   </record>
   <record id="q_ta_01" model="pb.cs.question">
     <field name="area_id" ref="area_talent" />
     <field name="bank_key">TA-01</field>
     <field name="sequence">175</field>
     <field name="name">When does each goal year run and how long do people have to write their goals?</field>
-    <field name="example">Our goal year runs from April to March. Staff write goals in April and managers agree them by 15 May.</field>
-    <field name="detail">Give the start and end dates of the period and any deadlines for writing, reviewing and approving goals.</field>
+    <field name="example">Our goal year runs from April to March. Staff have 14 days to write goals.</field>
+    <field name="detail">Give the start and end dates and the number of days to write goals.</field>
     <field name="answer_hint">Cycle
 Start
 End
@@ -1072,9 +1065,9 @@ Days to submit</field>
     <field name="area_id" ref="area_talent" />
     <field name="bank_key">TA-02</field>
     <field name="sequence">176</field>
-    <field name="name">Which goals should new goal sheets start with?</field>
-    <field name="example">All shift leads start with a safety goal. Each adds one improvement goal with their manager.</field>
-    <field name="detail">List the goals people should see when they open a new goal sheet and which roles each goal fits.</field>
+    <field name="name">Which example goals can people copy?</field>
+    <field name="example">Shift leaders can copy a safety goal and adjust it.</field>
+    <field name="detail">List useful examples. People choose which ones to add to their goal sheets.</field>
     <field name="answer_hint">Jobs and teams
 Goal
 Description
@@ -1121,8 +1114,8 @@ Required</field>
     <field name="bank_key">TA-05</field>
     <field name="sequence">179</field>
     <field name="name">How much of the review score comes from goals, skills and questions?</field>
-    <field name="example">Our review score is 60% goals, 30% job skills and 10% team feedback.</field>
-    <field name="detail">List the parts of the final score and the share each contributes. If you use percentages, check that they add to 100.</field>
+    <field name="example">Our score is 60% goals, 30% skills and values, and 10% rated questions.</field>
+    <field name="detail">Use whole percentages that add up to 100. Pay reviews use this score.</field>
     <field name="answer_hint">Part
 Percentage</field>
     <field name="shape">rules</field>
@@ -1133,8 +1126,8 @@ Percentage</field>
     <field name="bank_key">TA-06</field>
     <field name="sequence">180</field>
     <field name="name">When may a person see their manager's review?</field>
-    <field name="example">Staff can read the manager’s comments after the manager and HR finish the review.</field>
-    <field name="detail">Tell us the event or date that makes the review visible and which parts the person may read.</field>
+    <field name="example">Staff see their review as soon as the manager finishes.</field>
+    <field name="detail">Choose immediate sharing or give the date HR wants staff to see the review.</field>
     <field name="shape">choice</field>
     <field name="adapter_key">ta_06</field>
   </record>
@@ -1171,14 +1164,13 @@ Order</field>
     <field name="area_id" ref="area_talent" />
     <field name="bank_key">TA-09</field>
     <field name="sequence">183</field>
-    <field name="name">Which company values and recognition periods do you use?</field>
-    <field name="example">We recognise teamwork and customer care. Nominations close on the last Friday of each quarter.</field>
-    <field name="detail">List what people can be recognised for and when they can nominate or receive recognition.</field>
+    <field name="name">Which company values should people recognise each quarter?</field>
+    <field name="example">Each quarter we recognise teamwork and customer care.</field>
+    <field name="detail">List the values and explain each one. Recognition runs in quarters.</field>
     <field name="answer_hint">Value
 Description
 Order
 Icon
-Dates
 Company</field>
     <field name="shape">list</field>
     <field name="adapter_key">ta_09</field>
@@ -1188,11 +1180,10 @@ Company</field>
     <field name="bank_key">TA-10</field>
     <field name="sequence">184</field>
     <field name="name">Should birthdays and work anniversaries appear on the staff wall?</field>
-    <field name="example">Show work anniversaries on the staff wall. Show birthdays only when the person has agreed.</field>
-    <field name="detail">The staff wall is a shared page colleagues can read. Say which occasions appear there and who can choose whether to take part.</field>
+    <field name="example">Show work anniversaries only for people who agree.</field>
+    <field name="detail">Each person must agree before colleagues see either event. Birth years stay private.</field>
     <field name="answer_hint">Event
-Show it
-Permission needed</field>
+Show it</field>
     <field name="shape">list</field>
     <field name="adapter_key">ta_10</field>
   </record>
@@ -1200,15 +1191,11 @@ Permission needed</field>
     <field name="area_id" ref="area_learn" />
     <field name="bank_key">LE-01</field>
     <field name="sequence">185</field>
-    <field name="name">Which country course packs apply and who should take each course?</field>
-    <field name="example">All new workshop staff in Singapore take the local safety course. Office staff take the general induction course.</field>
-    <field name="detail">List the country or site, each required course and the people who need it. A course pack is a group of courses offered together.</field>
+    <field name="name">Which countries’ training rules should we include?</field>
+    <field name="example">Include the safety training rules for Vietnam.</field>
+    <field name="detail">Each country has a set of rules. Adding them gives nobody a course until you assign it.</field>
     <field name="answer_hint">Country
-Course
-Job or team
-Site
-Staff or contractors
-Safety group</field>
+Include rules</field>
     <field name="shape">list</field>
     <field name="adapter_key">le_01</field>
   </record>
@@ -1246,13 +1233,12 @@ Refresher</field>
     <field name="area_id" ref="area_learn" />
     <field name="bank_key">LE-04</field>
     <field name="sequence">188</field>
-    <field name="name">Do any sites need a minimum number of trained people on duty?</field>
-    <field name="example">Each evening shift at Fern Yard needs at least one person with current first-aid training.</field>
-    <field name="detail">Tell us the site, skill and minimum number of qualified people needed at the same time.</field>
-    <field name="answer_hint">Site or team
+    <field name="name">How many trained people does each site need?</field>
+    <field name="example">Our workshop needs two people trained in first aid.</field>
+    <field name="detail">Payobook reports a shortage at a site. It does not check each shift.</field>
+    <field name="answer_hint">Site
 Training
-Minimum on duty
-Team size</field>
+Minimum trained people</field>
     <field name="shape">rules</field>
     <field name="adapter_key">le_04</field>
   </record>
@@ -1320,10 +1306,9 @@ Stand-in</field>
     <field name="bank_key">LE-09</field>
     <field name="sequence">193</field>
     <field name="name">Should people be reminded about unfinished courses?</field>
-    <field name="example">Remind the learner two days before the deadline. Tell their manager if it is five days overdue.</field>
-    <field name="detail">Say who should get a reminder, when it should arrive and when reminders should stop.</field>
+    <field name="example">Remind learners and tell their manager after five overdue days.</field>
+    <field name="detail">Learners get reminders three days before, one day before, on the due date and every three days after. Choose when to tell managers and HR.</field>
     <field name="answer_hint">Reminders on
-When to remind learner
 Days late for manager
 Days late for HR</field>
     <field name="shape">rules</field>
@@ -1333,12 +1318,10 @@ Days late for HR</field>
     <field name="area_id" ref="area_learn" />
     <field name="bank_key">LE-10</field>
     <field name="sequence">194</field>
-    <field name="name">When should people hear that a certificate will expire?</field>
-    <field name="example">Email the certificate holder 60 days before expiry. Tell their manager with 14 days remaining.</field>
-    <field name="detail">Give the number of days before expiry for each notice and the person who needs to act.</field>
-    <field name="answer_hint">Certificate
-Who to tell
-Days before expiry
+    <field name="name">Should we remind people to renew certificates?</field>
+    <field name="example">Turn on reminders and allow 30 days to renew.</field>
+    <field name="detail">With reminders on, staff hear 60, 30 and 7 days before expiry and on the day. Managers hear from 14 days before. Courses usually allow 14 days to finish.</field>
+    <field name="answer_hint">Certificate reminders
 Days to renew</field>
     <field name="shape">rules</field>
     <field name="adapter_key">le_10</field>
@@ -1384,8 +1367,8 @@ Recipients</field>
     <field name="bank_key">LE-14</field>
     <field name="sequence">198</field>
     <field name="name">How much may someone spend on outside training?</field>
-    <field name="example">Each person can spend up to 500 a year on outside courses with manager approval.</field>
-    <field name="detail">Give the amount, currency and period, which costs it covers and who can approve spending it.</field>
+    <field name="example">Each person can spend up to 500 dollars a year on outside courses.</field>
+    <field name="detail">Give the year, amount and currency. Payobook refuses claims above the allowance.</field>
     <field name="answer_hint">Person or company
 Year
 Currency
@@ -1412,12 +1395,10 @@ What counts as passing</field>
     <field name="area_id" ref="area_learn" />
     <field name="bank_key">LE-16</field>
     <field name="sequence">200</field>
-    <field name="name">What learning help should staff see inside Payobook?</field>
-    <field name="example">Give new payroll staff a short guide when they first open Payroll. Experienced staff can open the guide when they need it.</field>
-    <field name="detail">Describe who needs help using Payobook, where the help should appear and which tasks it should explain.</field>
-    <field name="answer_hint">Team
-Guide
-When to show</field>
+    <field name="name">Should everyone see the guide and help in Payobook?</field>
+    <field name="example">Show the guide to everyone on this site.</field>
+    <field name="detail">One choice covers all staff in every company here.</field>
+    <field name="answer_hint">Show the guide</field>
     <field name="shape">list</field>
     <field name="adapter_key">le_16</field>
   </record>
@@ -1441,9 +1422,9 @@ Company</field>
     <field name="area_id" ref="area_plat" />
     <field name="bank_key">CM-02</field>
     <field name="sequence">202</field>
-    <field name="name">Who writes announcements for each company?</field>
-    <field name="example">The local HR lead writes site announcements. The communications manager handles messages for all companies.</field>
-    <field name="detail">Name the person or team responsible for each company and who covers when they are away.</field>
+    <field name="name">Who usually writes announcements for this company?</field>
+    <field name="example">Our local HR lead writes company announcements.</field>
+    <field name="detail">Name one person for this company. Leave it blank to use the HR lead.</field>
     <field name="answer_hint">Person
 Company
 Note</field>
@@ -1455,11 +1436,9 @@ Note</field>
     <field name="bank_key">CM-03</field>
     <field name="sequence">203</field>
     <field name="name">Who should answer questions from staff?</field>
-    <field name="example">Send staff policy questions to the HR help team. The HR lead covers urgent questions.</field>
-    <field name="detail">Tell us who first receives a question and who should take over if that person is away or cannot answer it.</field>
-    <field name="answer_hint">Team or person
-Name
-Backup</field>
+    <field name="example">Send new questions to our HR lead.</field>
+    <field name="detail">Choose one person or the HR team’s shared list. Older questions stay where they are.</field>
+    <field name="answer_hint">Person or shared HR list</field>
     <field name="shape">list</field>
     <field name="adapter_key">cm_03</field>
   </record>
@@ -1467,12 +1446,10 @@ Backup</field>
     <field name="area_id" ref="area_plat" />
     <field name="bank_key">CM-04</field>
     <field name="sequence">204</field>
-    <field name="name">Which calendar services may staff connect?</field>
-    <field name="example">Let staff connect their company Microsoft calendars. Pause calendar updates during our move to a new account.</field>
-    <field name="detail">List the calendar services your company allows and who can turn each connection on, off or back on.</field>
-    <field name="answer_hint">Calendar service
-Connect or pause
-Person responsible</field>
+    <field name="name">Which calendar does your company use?</field>
+    <field name="example">Our staff use their work calendars in Microsoft.</field>
+    <field name="detail">Name the calendar service. Each person connects their own calendar.</field>
+    <field name="answer_hint">Calendar service</field>
     <field name="shape">list</field>
     <field name="adapter_key">cm_04</field>
   </record>
@@ -1494,14 +1471,14 @@ Calendar service</field>
     <field name="sequence">206</field>
     <field name="name">Which processes have their own forms and steps?</field>
     <field name="example">Our equipment request asks for the item, reason and cost, then goes through a manager check and an IT check.</field>
-    <field name="detail">Name each process that needs a form of its own. Give the information to collect and the steps that follow.</field>
+    <field name="detail">For each form, list the steps, who handles each one, how long it takes and who follows up if it is late.</field>
     <field name="answer_hint">Process
 What starts it
-Company
-Version
-Steps
-Conditions
-Finish</field>
+Form details
+Step
+Person or team
+Time allowed
+Who follows up</field>
     <field name="shape">list</field>
     <field name="adapter_key">cm_06</field>
   </record>
@@ -1514,6 +1491,7 @@ Finish</field>
     <field name="detail">For each step, say who does the work, when it is due and where an overdue item should go.</field>
     <field name="shape">path</field>
     <field name="adapter_key">cm_07</field>
+    <field name="retired_into" ref="q_cm_06" />
   </record>
   <record id="q_cm_08" model="pb.cs.question">
     <field name="area_id" ref="area_plat" />
@@ -1528,6 +1506,7 @@ Team
 Hours allowed</field>
     <field name="shape">rules</field>
     <field name="adapter_key">cm_08</field>
+    <field name="retired_into" ref="q_cm_06" />
   </record>
   <record id="q_cm_09" model="pb.cs.question">
     <field name="area_id" ref="area_plat" />
@@ -1535,7 +1514,7 @@ Hours allowed</field>
     <field name="sequence">209</field>
     <field name="name">Which conduct issues and letters should managers use?</field>
     <field name="example">Managers choose “Repeated lateness” or “Workplace conduct”. HR supplies the approved meeting and outcome letters.</field>
-    <field name="detail">Give the terms and blank letters your team already uses for conduct cases. Say which letter belongs to which step.</field>
+    <field name="detail">Give blank letters and a made-up example. Leave out real people and cases.</field>
     <field name="answer_hint">Reason
 Country guidance
 Steps
@@ -1548,8 +1527,8 @@ Letter</field>
     <field name="bank_key">CM-10</field>
     <field name="sequence">210</field>
     <field name="name">Which policy documents may staff read?</field>
-    <field name="example">Publish the leave handbook to all staff. Limit the manager guide to team leads and HR.</field>
-    <field name="detail">List the approved policies, who may read each one and who keeps the current version up to date.</field>
+    <field name="example">All staff can read the handbook. Only the HR department can read the hiring guide.</field>
+    <field name="detail">Name each policy and the departments that may read it. Use a sample with no personal details.</field>
     <field name="shape">file</field>
     <field name="adapter_key">cm_10</field>
   </record>
@@ -1557,15 +1536,14 @@ Letter</field>
     <field name="area_id" ref="area_connected" />
     <field name="bank_key">IN-01</field>
     <field name="sequence">211</field>
-    <field name="name">Which systems send information to Payobook or receive it back?</field>
-    <field name="example">Our time clock sends attendance to Payobook. Payobook sends approved wage totals to our accounting system.</field>
-    <field name="detail">Name each system and the information that moves between it and Payobook. Say which direction the information travels.</field>
+    <field name="name">Which systems should Payobook get information from?</field>
+    <field name="example">Payobook gets attendance records from our time clock.</field>
+    <field name="detail">List what Payobook should collect. These connections cannot send pay totals to another system.</field>
     <field name="answer_hint">System
 Company
 Country
-Send or receive
 Owner
-Information</field>
+Information to collect</field>
     <field name="shape">list</field>
     <field name="adapter_key">in_01</field>
   </record>
@@ -1574,10 +1552,9 @@ Information</field>
     <field name="bank_key">IN-02</field>
     <field name="sequence">212</field>
     <field name="name">When should each connection run?</field>
-    <field name="example">Import clock readings every night at 10 pm local time. Send payroll totals only after Finance approves the run.</field>
-    <field name="detail">Tell us how often each transfer should happen, its time zone and whether a person must start it.</field>
+    <field name="example">Collect clock readings every night at 10 pm local time.</field>
+    <field name="detail">Give the days and local time when Payobook should collect each set of records.</field>
     <field name="answer_hint">Connection
-Action
 How often
 Day
 Local time</field>
@@ -1590,7 +1567,7 @@ Local time</field>
     <field name="sequence">213</field>
     <field name="name">Where in each file or system do the records come from?</field>
     <field name="example">Read approved hours from the “Weekly totals” sheet. The first row has headings and staff numbers are in the first column.</field>
-    <field name="detail">Describe where the information sits in the source file or system. A blank file with headings is enough to explain the layout.</field>
+    <field name="detail">Show the headings and one made-up row. Leave out real staff details.</field>
     <field name="answer_hint">Source
 Information
 Sheet
@@ -1606,7 +1583,7 @@ Staff identifier</field>
     <field name="sequence">214</field>
     <field name="name">How should we match and convert each incoming value?</field>
     <field name="example">Match “Worker No.” to staff number. Read dates as day, month, year, and turn 90 minutes into 1.5 hours.</field>
-    <field name="detail">Say which detail identifies each person, which columns belong together and how to translate dates, units or labels.</field>
+    <field name="detail">Show the headings and one made-up row. Explain how to match people and convert dates or amounts.</field>
     <field name="answer_hint">Source column
 Destination
 Format
@@ -1630,6 +1607,7 @@ Is zero allowed
 Who checks</field>
     <field name="shape">rules</field>
     <field name="adapter_key">in_05</field>
+    <field name="retired_into" ref="q_py_13" />
   </record>
   <record id="q_in_06" model="pb.cs.question">
     <field name="area_id" ref="area_connected" />
@@ -1646,8 +1624,8 @@ Who checks</field>
     <field name="bank_key">IN-07</field>
     <field name="sequence">217</field>
     <field name="name">May routine changes from the staff details sheet take effect straight away?</field>
-    <field name="example">A work phone change can be accepted after checking the staff number. A pay change needs payroll approval.</field>
-    <field name="detail">Give examples of a routine change and a sensitive one. Tell us who must check each before the record changes.</field>
+    <field name="example">Apply a new work phone number straight away.</field>
+    <field name="detail">Choose whether routine details need approval. Pay and bank details keep their own rules.</field>
     <field name="shape">choice</field>
     <field name="adapter_key">in_07</field>
   </record>
@@ -1672,8 +1650,8 @@ Owner</field>
     <field name="bank_key">IN-09</field>
     <field name="sequence">219</field>
     <field name="name">Who should receive each report, how often, and in what format?</field>
-    <field name="example">Send site managers a PDF of their own headcount report on the first workday of each month.</field>
-    <field name="detail">Give the recipient, date or frequency, file type and how much of the company each person may see.</field>
+    <field name="example">Send all site managers the same staff count report on day 1 of each month.</field>
+    <field name="detail">Everyone gets the same report. For monthly reports choose a day from 1 to 28.</field>
     <field name="answer_hint">Report
 Recipients
 Day
@@ -1686,15 +1664,16 @@ Format and layout</field>
     <field name="area_id" ref="area_connected" />
     <field name="bank_key">IN-10</field>
     <field name="sequence">220</field>
-    <field name="name">Which payroll changes deserve an alert and who receives it?</field>
-    <field name="example">Alert the payroll lead when total overtime pay is more than 20% above last month for the same site.</field>
-    <field name="detail">Name the figure to watch, the comparison period and the size of change that should trigger a message.</field>
+    <field name="name">When should a change in take-home pay be checked?</field>
+    <field name="example">Flag a change of 20% in one person’s take-home pay.</field>
+    <field name="detail">The pay run shows a warning for each person. It does not send an email.</field>
     <field name="answer_hint">Pay item
 Change to flag
 Report or email
 Recipients</field>
     <field name="shape">rules</field>
     <field name="adapter_key">in_10</field>
+    <field name="retired_into" ref="q_py_12" />
   </record>
   <record id="q_in_11" model="pb.cs.question">
     <field name="area_id" ref="area_connected" />
@@ -1741,6 +1720,7 @@ Warning or stop
 Approval steps</field>
     <field name="shape">rules</field>
     <field name="adapter_key">in_13</field>
+    <field name="hidden_from_client" eval="True" />
   </record>
   <record id="q_in_14" model="pb.cs.question">
     <field name="area_id" ref="area_connected" />
@@ -1757,6 +1737,7 @@ Start date
 Who qualifies</field>
     <field name="shape">rules</field>
     <field name="adapter_key">in_14</field>
+    <field name="hidden_from_client" eval="True" />
   </record>
   <record id="q_in_15" model="pb.cs.question">
     <field name="area_id" ref="area_connected" />
@@ -1764,9 +1745,10 @@ Who qualifies</field>
     <field name="sequence">225</field>
     <field name="name">Which accounting, payroll and bank layouts do you need to export?</field>
     <field name="example">Finance needs a monthly wages file for accounting and a separate salary payment file for the bank.</field>
-    <field name="detail">Name who receives each file and what they use it for. A blank layout or list of headings shows what they expect.</field>
+    <field name="detail">Give the headings and one made-up row for each layout. Leave out bank details.</field>
     <field name="shape">file</field>
     <field name="adapter_key">in_15</field>
+    <field name="retired_into" ref="q_py_17" />
   </record>
   <record id="q_ns_02" model="pb.cs.question">
     <field name="area_id" ref="area_ppl" />
@@ -1819,6 +1801,7 @@ Interview surveys
 Read résumés</field>
     <field name="shape">list</field>
     <field name="adapter_key">ns_11</field>
+    <field name="hidden_from_client" eval="True" />
   </record>
   <record id="q_ns_12" model="pb.cs.question">
     <field name="area_id" ref="area_pay" />
@@ -1848,6 +1831,7 @@ First language
 Shared sign-in</field>
     <field name="shape">list</field>
     <field name="adapter_key">ns_16</field>
+    <field name="hidden_from_client" eval="True" />
   </record>
   <record id="q_ns_17" model="pb.cs.question">
     <field name="area_id" ref="area_connected" />
@@ -1863,6 +1847,7 @@ Search
 Visitor statistics</field>
     <field name="shape">list</field>
     <field name="adapter_key">ns_17</field>
+    <field name="hidden_from_client" eval="True" />
   </record>
   <record id="q_ns_18" model="pb.cs.question">
     <field name="area_id" ref="area_learn" />
@@ -1876,6 +1861,7 @@ Use it
 Who can use it</field>
     <field name="shape">list</field>
     <field name="adapter_key">ns_18</field>
+    <field name="hidden_from_client" eval="True" />
   </record>
   <record id="q_ns_20" model="pb.cs.question">
     <field name="area_id" ref="area_pay" />
@@ -1907,6 +1893,7 @@ How often
 Figures</field>
     <field name="shape">list</field>
     <field name="adapter_key">ns_21</field>
+    <field name="hidden_from_client" eval="True" />
   </record>
   <record id="q_ns_23" model="pb.cs.question">
     <field name="area_id" ref="area_connected" />
@@ -1920,6 +1907,7 @@ When to check again
 Person responsible</field>
     <field name="shape">list</field>
     <field name="adapter_key">ns_23</field>
+    <field name="hidden_from_client" eval="True" />
   </record>
   <record id="q_ns_28" model="pb.cs.question">
     <field name="area_id" ref="area_connected" />
@@ -1933,6 +1921,7 @@ Address
 Files</field>
     <field name="shape">list</field>
     <field name="adapter_key">ns_28</field>
+    <field name="hidden_from_client" eval="True" />
   </record>
   <record id="q_ns_29" model="pb.cs.question">
     <field name="area_id" ref="area_learn" />
@@ -1946,6 +1935,7 @@ Currencies
 Person responsible</field>
     <field name="shape">list</field>
     <field name="adapter_key">ns_29</field>
+    <field name="hidden_from_client" eval="True" />
   </record>
   <record id="q_op_01" model="pb.cs.question">
     <field name="area_id" ref="area_hire" />
@@ -1965,14 +1955,12 @@ Recipient</field>
     <field name="area_id" ref="area_hire" />
     <field name="bank_key">OP-02</field>
     <field name="sequence">265</field>
-    <field name="name">Who may move an applicant, share interview notes or finish an interview without all scores?</field>
-    <field name="example">Managers can move applicants on their own vacancies. Interview notes stay private unless shared, and all scores are due before the final decision.</field>
-    <field name="detail">Describe who may move a candidate, who may read notes and what must be finished before an interview or offer can move on.</field>
-    <field name="answer_hint">Role
-Move applicants
-Share notes
-Finish with missing scores
-Who signs off</field>
+    <field name="name">May managers move applicants, share notes or continue without an interview result?</field>
+    <field name="example">Managers can move applicants for their own jobs. Record attendance before moving forward.</field>
+    <field name="detail">Say whether to require an attendance result. Scores are separate and a rejection can always go ahead.</field>
+    <field name="answer_hint">Managers move their applicants
+Share private notes
+Require attendance result</field>
     <field name="shape">rules</field>
     <field name="adapter_key">op_02</field>
   </record>
@@ -2006,6 +1994,7 @@ Message
 When to send</field>
     <field name="shape">rules</field>
     <field name="adapter_key">op_04</field>
+    <field name="retired_into" ref="q_hi_14" />
   </record>
   <record id="q_op_05" model="pb.cs.question">
     <field name="area_id" ref="area_hire" />
@@ -2026,9 +2015,9 @@ When to prepare contract</field>
     <field name="area_id" ref="area_hire" />
     <field name="bank_key">OP-06</field>
     <field name="sequence">269</field>
-    <field name="name">How soon should an unanswered joining question be passed on?</field>
-    <field name="example">If a new starter’s question has no reply after two workdays, send it to the HR lead.</field>
-    <field name="detail">Tell us how long to wait for the first person to reply and who takes over after that.</field>
+    <field name="name">How do you follow up unanswered questions from new starters?</field>
+    <field name="example">Our HR team checks for unanswered questions each morning.</field>
+    <field name="detail">Payobook does not do this yet. Describe how your team follows up by hand.</field>
     <field name="answer_hint">Time to wait
 Person to contact</field>
     <field name="shape">rules</field>
@@ -2051,9 +2040,9 @@ Who handles it</field>
     <field name="area_id" ref="area_hire" />
     <field name="bank_key">OP-08</field>
     <field name="sequence">271</field>
-    <field name="name">Should managers be able to pause hiring across the company?</field>
-    <field name="example">Only the hiring director can pause recruitment across all teams. Site managers can ask for a pause at their own site.</field>
-    <field name="detail">Say who may stop new hiring, what the pause covers and who can let hiring resume.</field>
+    <field name="name">When would your team pause hiring?</field>
+    <field name="example">The HR manager pauses hiring for one team during a budget review.</field>
+    <field name="detail">Describe your usual process. Only the hiring lead, HR manager or administrator can pause hiring.</field>
     <field name="answer_hint">Where to pause
 Who can pause
 Reason</field>
@@ -2083,6 +2072,7 @@ What happens after failing</field>
 Days before expiry</field>
     <field name="shape">rules</field>
     <field name="adapter_key">op_10</field>
+    <field name="retired_into" ref="q_le_10" />
   </record>
   <record id="q_op_11" model="pb.cs.question">
     <field name="area_id" ref="area_learn" />

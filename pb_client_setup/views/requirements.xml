@@ -125,6 +125,7 @@
           <form t-if="not live" class="pbgs-card pbgs-pad pbgs-col" data-composer="">
             <div class="cs-controls"><input aria-label="Who said it" name="name" required="required" maxlength="240" t-att-value="sender"/>
               <input type="date" name="day" aria-label="Date" required="required" t-att-value="today"/></div>
+            <small>Never type a password or a key here.</small>
             <textarea name="body" t-att-placeholder="paste" aria-label="Paste chat"/>
             <div class="cs-controls">
               <button class="pbgs-btn pbgs-btn--pri pbgs-btn--sm">+ Add to the thread</button>
@@ -141,6 +142,7 @@
             <button t-if="not live" class="pbgs-btn pbgs-btn--sm" data-new="">+ New page</button>
           </div>
           <t t-if="not live">
+            <small>Never type a password or a key here.</small>
             <input data-title="" aria-label="Page title" placeholder="Page title" maxlength="240" t-att-value="page.name or ''"/>
             <div class="pbgs-card">
               <div class="cs-controls cs-tools" role="toolbar" aria-label="Formatting">
@@ -251,6 +253,7 @@
           </section>
           <button t-if="not live and any(s['add'] for s in sections)" data-toggle="add" data-any="" class="cs-link">+ Add a requirement</button>
           <form class="cs-controls pbgs-pad" data-write="" hidden="hidden">
+            <small>Never type a password or a key here.</small>
             <textarea name="statement" aria-label="Requirement" maxlength="6000" required="required"/>
             <div data-extra="" class="cs-controls">
               <select name="area" aria-label="Area"><t t-foreach="sections" t-as="s"><option t-if="s['add']" t-att-value="s['area'].id" t-out="s['area'].name"/></t></select>

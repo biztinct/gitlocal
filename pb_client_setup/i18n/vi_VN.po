@@ -597,6 +597,7 @@ msgstr "Người kiểm tra và duyệt yêu cầu"
 #: model:ir.model.fields,field_description:pb_client_setup.field_pb_cs_contact__plan_id
 #: model:ir.model.fields,field_description:pb_client_setup.field_pb_cs_plan_area__plan_id
 #: model:ir.model.fields,field_description:pb_client_setup.field_pb_cs_answer__plan_id
+#: code:addons/pb_client_setup/models/review.py:0
 msgid "Plan"
 msgstr "Kế hoạch"
 
@@ -2290,14 +2291,6 @@ msgid "Put this question back before changing its answer."
 msgstr "Đưa câu hỏi trở lại trước khi sửa câu trả lời."
 
 #. module: pb_client_setup
-#: model:pb.cs.question,example:pb_client_setup.q_ws_10
-msgid ""
-"A payslip email should come from “Orchid Payroll” at payroll@orchid.example."
-msgstr ""
-"Email phiếu lương nên ghi người gửi là “Orchid Payroll” với địa chỉ "
-"payroll@orchid.example."
-
-#. module: pb_client_setup
 #: model:pb.cs.question,example:pb_client_setup.q_ws_18
 msgid ""
 "After launch, team leads should see People first and Time off second. "
@@ -2339,15 +2332,6 @@ msgstr ""
 #: model:pb.cs.question,name:pb_client_setup.q_ws_02
 msgid "Do you want people to use an address your company already owns?"
 msgstr "Bạn có muốn nhân viên dùng địa chỉ web công ty đã sở hữu không?"
-
-#. module: pb_client_setup
-#: model:pb.cs.question,detail:pb_client_setup.q_ws_19
-msgid ""
-"For each person, say what work they do, which companies they may open and "
-"whether their access ends on a particular date."
-msgstr ""
-"Với mỗi người, ghi công việc họ làm, công ty họ được vào và quyền truy cập "
-"có kết thúc vào ngày nào không."
 
 #. module: pb_client_setup
 #: model:pb.cs.question,detail:pb_client_setup.q_ws_06
@@ -2405,12 +2389,6 @@ msgstr ""
 "nghệ có thể gửi riêng thông tin kết nối sau."
 
 #. module: pb_client_setup
-#: model:pb.cs.question,name:pb_client_setup.q_ws_16
-msgid "May PayAI look things up, prepare changes or make decisions for staff?"
-msgstr ""
-"PayAI được tra cứu, chuẩn bị thay đổi hay đưa ra quyết định giúp nhân viên?"
-
-#. module: pb_client_setup
 #: model:pb.cs.question,name:pb_client_setup.q_ws_13
 msgid "May Payobook support request access to help your team?"
 msgstr ""
@@ -2451,15 +2429,6 @@ msgstr ""
 "@orchid.example và mở trang nhân viên của họ sau khi đăng nhập."
 
 #. module: pb_client_setup
-#: model:pb.cs.question,example:pb_client_setup.q_ws_19
-msgid ""
-"Our payroll lead needs Payroll for both companies. A deputy needs the same "
-"access only during the lead’s two weeks away."
-msgstr ""
-"Trưởng nhóm tiền lương cần vào phần Tiền lương của cả hai công ty. Người "
-"thay thế chỉ cần cùng quyền đó trong hai tuần trưởng nhóm vắng mặt."
-
-#. module: pb_client_setup
 #: model:pb.cs.question,example:pb_client_setup.q_ws_16
 msgid ""
 "PayAI may show figures and prepare a draft. A payroll lead must approve "
@@ -2467,15 +2436,6 @@ msgid ""
 msgstr ""
 "PayAI được hiển thị số liệu và lập bản nháp. Trưởng nhóm tiền lương phải "
 "duyệt thay đổi trước khi áp dụng."
-
-#. module: pb_client_setup
-#: model:pb.cs.question,detail:pb_client_setup.q_ws_10
-msgid ""
-"Picture the From line in an employee’s inbox. Give both the name they should"
-" recognise and the email address they should see."
-msgstr ""
-"Hãy hình dung dòng Người gửi trong hộp thư của nhân viên. Ghi cả tên quen "
-"thuộc và địa chỉ email họ sẽ nhìn thấy."
 
 #. module: pb_client_setup
 #: model:pb.cs.question,detail:pb_client_setup.q_ws_17
@@ -2503,15 +2463,6 @@ msgid ""
 msgstr ""
 "Gửi hóa đơn hằng tháng bằng đô la Úc tới accounts@orchid.example, ghi tên "
 "người nhận là Orchid Works."
-
-#. module: pb_client_setup
-#: model:pb.cs.question,detail:pb_client_setup.q_ws_16
-msgid ""
-"Separate looking up information, preparing a change and making a decision. "
-"Say which actions people may ask for and which need confirmation."
-msgstr ""
-"Xét riêng việc tìm thông tin, soạn thay đổi và ra quyết định. Ghi việc nào "
-"nhân viên được yêu cầu và việc nào cần có người xác nhận."
 
 #. module: pb_client_setup
 #: model:pb.cs.question,name:pb_client_setup.q_ws_14
@@ -2557,15 +2508,6 @@ msgstr ""
 "bảo vệ."
 
 #. module: pb_client_setup
-#: model:pb.cs.question,detail:pb_client_setup.q_ws_14
-msgid ""
-"Tell us whether people need pretend records to practise with, where those "
-"records belong and who can approve adding them."
-msgstr ""
-"Cho biết có cần hồ sơ giả định để thực hành không, cần đặt hồ sơ ở đâu và ai"
-" có thể duyệt việc thêm hồ sơ."
-
-#. module: pb_client_setup
 #: model:pb.cs.question,detail:pb_client_setup.q_ws_05
 msgid ""
 "Tell us which company pays for Payobook, who checks its invoices and which "
@@ -2591,15 +2533,6 @@ msgid ""
 msgstr ""
 "Xem riêng từng loại hồ sơ lương, nghỉ phép và chấm công. Với mỗi loại, ghi "
 "ngày sớm nhất cần nhập và người giữ hồ sơ đó."
-
-#. module: pb_client_setup
-#: model:pb.cs.question,example:pb_client_setup.q_ws_15
-msgid ""
-"Use our approved company AI account to summarise training notes. Only the "
-"training team may use it, and it may read only the notes they select."
-msgstr ""
-"Dùng tài khoản trí tuệ nhân tạo công ty đã duyệt để tóm tắt ghi chú đào tạo."
-" Chỉ nhóm đào tạo được dùng và dịch vụ chỉ được đọc các ghi chú họ chọn."
 
 #. module: pb_client_setup
 #: model:pb.cs.question,example:pb_client_setup.q_ws_04
@@ -2649,11 +2582,6 @@ msgid "Which Zoho region and work email domains should we use?"
 msgstr "Bạn dùng khu vực Zoho và tên miền email công việc nào?"
 
 #. module: pb_client_setup
-#: model:pb.cs.question,name:pb_client_setup.q_ws_10
-msgid "Which address and name should people see on email from Payobook?"
-msgstr "Email từ Payobook nên hiển thị tên và địa chỉ người gửi nào?"
-
-#. module: pb_client_setup
 #: model:pb.cs.question,name:pb_client_setup.q_ws_18
 msgid "Which menus should each role see after launch, and in what order?"
 msgstr ""
@@ -2671,12 +2599,6 @@ msgid "Which parts of Payobook will your company use?"
 msgstr "Công ty bạn sẽ dùng những phần nào của Payobook?"
 
 #. module: pb_client_setup
-#: model:pb.cs.question,name:pb_client_setup.q_ws_19
-msgid "Which people need which roles, companies and time away cover?"
-msgstr ""
-"Mỗi người cần vai trò và quyền vào công ty nào? Ai cần thay khi họ vắng mặt?"
-
-#. module: pb_client_setup
 #: model:pb.cs.question,name:pb_client_setup.q_ws_05
 msgid "Who should receive the bills?"
 msgstr "Ai sẽ nhận hóa đơn?"
@@ -2690,15 +2612,6 @@ msgstr "Ai sẽ phụ trách Payobook sau khi công ty bắt đầu sử dụng?
 #: model:pb.cs.question,name:pb_client_setup.q_ws_11
 msgid "Will you use your own mail service?"
 msgstr "Bạn có dùng dịch vụ email riêng của công ty không?"
-
-#. module: pb_client_setup
-#: model:pb.cs.question,example:pb_client_setup.q_ws_14
-msgid ""
-"Yes. Show made-up workers in our training workspace so team leads can "
-"practise approving leave."
-msgstr ""
-"Có. Hãy thêm nhân viên giả định vào nơi tập sử dụng để các trưởng nhóm có "
-"thể tập duyệt đơn nghỉ."
 
 #. module: pb_client_setup
 #: model:pb.cs.question,example:pb_client_setup.q_ws_17
@@ -2773,17 +2686,6 @@ msgstr ""
 "cuối thay đổi. Quản lý cơ sở có thể cho biết ngày cụ thể."
 
 #. module: pb_client_setup
-#: model:pb.cs.question,detail:pb_client_setup.q_ws_22
-msgid ""
-"For each supplier, give the agreement dates, cost, currency and who decides "
-"whether to renew. You may attach the agreement during the authorised "
-"collection step."
-msgstr ""
-"Với mỗi nhà cung cấp, ghi ngày bắt đầu và kết thúc, chi phí, đơn vị tiền và "
-"người quyết định gia hạn. Bạn có thể đính kèm hợp đồng ở bước thu thập tài "
-"liệu khi được phép."
-
-#. module: pb_client_setup
 #: model:pb.cs.question,detail:pb_client_setup.q_py_02
 msgid ""
 "Give the usual pay date and what happens when it falls on a weekend or "
@@ -2795,15 +2697,6 @@ msgstr ""
 #: model:pb.cs.question,name:pb_client_setup.q_in_16
 msgid "Is there anything about how you work that we did not ask?"
 msgstr "Còn cách làm việc nào của công ty mà chúng tôi chưa hỏi đến không?"
-
-#. module: pb_client_setup
-#: model:pb.cs.question,example:pb_client_setup.q_ws_23
-msgid ""
-"Keep a history of changes to staff pay rates and bank payment instructions. "
-"Finance reviews it monthly."
-msgstr ""
-"Lưu các lần thay đổi mức lương nhân viên và chỉ dẫn thanh toán qua ngân "
-"hàng. Bộ phận tài chính kiểm tra hằng tháng."
 
 #. module: pb_client_setup
 #: model:pb.cs.question,example:pb_client_setup.q_co_10
@@ -2822,15 +2715,6 @@ msgstr ""
 "Liệt kê từng ngôn ngữ và nơi cần dùng. Mỗi người có thể chọn ngôn ngữ màn "
 "hình. Mẫu giấy tờ có thể có bản dịch. Yêu cầu dùng một quy định ngôn ngữ cho"
 " cả công ty sẽ được ghi vào danh sách cần xử lý sau."
-
-#. module: pb_client_setup
-#: model:pb.cs.question,detail:pb_client_setup.q_ws_21
-msgid ""
-"List outside organisations that work with your people or payroll teams. For "
-"each, describe the work, the contact and what they may see."
-msgstr ""
-"Liệt kê các tổ chức bên ngoài làm việc với bộ phận nhân sự hoặc tiền lương. "
-"Với mỗi tổ chức, mô tả công việc, người liên hệ và thông tin họ được xem."
 
 #. module: pb_client_setup
 #: model:pb.cs.question,detail:pb_client_setup.q_co_07
@@ -2876,15 +2760,6 @@ msgid ""
 msgstr ""
 "Tên công ty giả định của chúng tôi là Orchid Works Ltd. Trên thư, ghi số "
 "đăng ký ORC104 và mã số thuế TAX207."
-
-#. module: pb_client_setup
-#: model:pb.cs.question,example:pb_client_setup.q_ws_22
-msgid ""
-"Our recruiting agreement runs from January through December. The hiring lead"
-" checks renewal 30 days before it ends."
-msgstr ""
-"Hợp đồng tuyển dụng của chúng tôi có hiệu lực từ tháng 1 đến tháng 12. "
-"Trưởng nhóm tuyển dụng xem xét gia hạn trước khi hết hợp đồng 30 ngày."
 
 #. module: pb_client_setup
 #: model:pb.cs.question,example:pb_client_setup.q_py_02
@@ -2956,15 +2831,6 @@ msgid ""
 msgstr ""
 "Dùng tên nhóm mà mọi người đã quen. Cho biết cách xác định nhân viên thuộc "
 "nhóm nào."
-
-#. module: pb_client_setup
-#: model:pb.cs.question,example:pb_client_setup.q_ws_21
-msgid ""
-"We use Fern Desk for recruitment in Singapore. Our hiring lead manages the "
-"relationship. The agency may see its own applicants."
-msgstr ""
-"Chúng tôi thuê Fern Desk tuyển dụng tại Singapore. Trưởng nhóm tuyển dụng "
-"phụ trách liên hệ. Fern Desk được xem ứng viên do họ giới thiệu."
 
 #. module: pb_client_setup
 #: model:pb.cs.question,name:pb_client_setup.q_co_01
@@ -5583,15 +5449,6 @@ msgstr ""
 "chênh lệch lớn hơn."
 
 #. module: pb_client_setup
-#: model:pb.cs.question,example:pb_client_setup.q_ns_13
-msgid ""
-"Invite staff using their work email. Allow password resets by email and "
-"require a second sign-in code for payroll staff."
-msgstr ""
-"Mời nhân viên qua email công việc. Cho đặt lại mật khẩu qua email và yêu cầu"
-" thêm mã đăng nhập thứ hai đối với người làm tiền lương."
-
-#. module: pb_client_setup
 #: model:pb.cs.question,example:pb_client_setup.q_ns_22
 msgid ""
 "Let staff use work chat and video calls for interviews. IT manages the call "
@@ -6106,19 +5963,6 @@ msgid "Days in the cycle\nShift or day off\nTeams\nFirst day for each team\nStar
 msgstr "Số ngày trong chu kỳ\nCa làm hoặc ngày nghỉ\nCác đội\nNgày đầu của mỗi đội\nNgày bắt đầu\nLàm việc ngày lễ?"
 
 #. module: pb_client_setup
-#: model:pb.cs.question,answer_hint:pb_client_setup.q_ws_22
-msgid ""
-"Dates\n"
-"Renewal\n"
-"Value\n"
-"Currency and agreement file"
-msgstr ""
-"Các ngày áp dụng\n"
-"Gia hạn\n"
-"Giá trị\n"
-"Đơn vị tiền và tệp hợp đồng"
-
-#. module: pb_client_setup
 #: model:pb.cs.question,answer_hint:pb_client_setup.q_wf_11
 msgid "Kind of day\nPercentage of normal pay"
 msgstr "Loại ngày\nPhần trăm lương thường"
@@ -6458,23 +6302,6 @@ msgid "People or departments\nWorking week\nStart date"
 msgstr "Người hoặc phòng ban\nTuần làm việc\nNgày bắt đầu"
 
 #. module: pb_client_setup
-#: model:pb.cs.question,answer_hint:pb_client_setup.q_ws_19
-msgid ""
-"Person\n"
-"Role\n"
-"Company\n"
-"Access dates\n"
-"Reason\n"
-"Cover"
-msgstr ""
-"Người\n"
-"Vai trò\n"
-"Công ty\n"
-"Thời gian được truy cập\n"
-"Lý do\n"
-"Người làm thay"
-
-#. module: pb_client_setup
 #: model:pb.cs.question,answer_hint:pb_client_setup.q_wf_18
 msgid ""
 "Person\n"
@@ -6600,21 +6427,6 @@ msgstr ""
 "Các cột\n"
 "Thứ tự\n"
 "Độ rộng cột và công ty áp dụng"
-
-#. module: pb_client_setup
-#: model:pb.cs.question,answer_hint:pb_client_setup.q_ws_21
-msgid ""
-"Service\n"
-"Countries\n"
-"Contact\n"
-"Internal owner\n"
-"Allowed access"
-msgstr ""
-"Dịch vụ\n"
-"Các quốc gia\n"
-"Người liên hệ\n"
-"Người phụ trách trong công ty\n"
-"Quyền truy cập được phép"
 
 #. module: pb_client_setup
 #: model:pb.cs.question,answer_hint:pb_client_setup.q_wf_16
@@ -9881,15 +9693,6 @@ msgstr ""
 " quỹ giữ mẫu trống."
 
 #. module: pb_client_setup
-#: model:pb.cs.question,detail:pb_client_setup.q_py_17
-msgid ""
-"Ask the person who uploads salary payments which file format the bank "
-"accepts. A blank template is enough to show the layout."
-msgstr ""
-"Gửi mẫu trống của ngân hàng, nêu cách ngăn cột, dòng đầu và cuối, cách ghi "
-"ngày và số tiền."
-
-#. module: pb_client_setup
 #: model:pb.cs.question,name:pb_client_setup.q_py_18
 msgid "Which columns does the bank need?"
 msgstr "Ngân hàng cần những cột nào?"
@@ -10383,24 +10186,6 @@ msgid "Who looks after hiring and who covers the recruiter in each country?"
 msgstr "Ai tuyển dụng ở từng nước và ai thay khi vắng mặt?"
 
 #. module: pb_client_setup
-#: model:pb.cs.question,example:pb_client_setup.q_hi_01
-msgid ""
-"Our Singapore recruiter handles new roles there. The regional hiring lead "
-"covers when that recruiter is away."
-msgstr ""
-"Người tuyển dụng tại Singapore lo các vị trí mới ở đó. Trưởng nhóm khu vực "
-"thay khi người đó nghỉ."
-
-#. module: pb_client_setup
-#: model:pb.cs.question,detail:pb_client_setup.q_hi_01
-msgid ""
-"Name the person responsible for hiring in each country and who can take over"
-" their work."
-msgstr ""
-"Nêu người chính, trưởng nhóm và người có thể thay theo từng nước. Ghi ngày "
-"thay nếu đã biết."
-
-#. module: pb_client_setup
 #: model:pb.cs.question,answer_hint:pb_client_setup.q_hi_01
 msgid ""
 "Country\n"
@@ -10419,35 +10204,6 @@ msgstr ""
 #: model:pb.cs.question,name:pb_client_setup.q_hi_02
 msgid "What steps does a candidate usually go through?"
 msgstr "Ứng viên thường qua những bước nào?"
-
-#. module: pb_client_setup
-#: model:pb.cs.question,example:pb_client_setup.q_hi_02
-msgid ""
-"For an office role we screen the application, hold a phone interview, run a "
-"team interview and then prepare an offer."
-msgstr ""
-"Với việc văn phòng, lọc hồ sơ, phỏng vấn qua điện thoại, gặp đội rồi chuẩn "
-"bị thư mời."
-
-#. module: pb_client_setup
-#: model:pb.cs.question,detail:pb_client_setup.q_hi_02
-msgid ""
-"Describe the steps from application to offer in the order a candidate "
-"experiences them. Mention roles with a different path."
-msgstr ""
-"Ghi các bước theo thứ tự từ khi nhận hồ sơ đến khi mời làm việc. Nêu ai tham"
-" gia từng bước."
-
-#. module: pb_client_setup
-#: model:pb.cs.question,answer_hint:pb_client_setup.q_hi_02
-msgid ""
-"Job\n"
-"Steps in order\n"
-"People involved"
-msgstr ""
-"Vị trí\n"
-"Thứ tự các bước\n"
-"Người tham gia"
 
 #. module: pb_client_setup
 #: model:pb.cs.question,name:pb_client_setup.q_hi_03
@@ -10501,30 +10257,6 @@ msgid ""
 msgstr ""
 "Câu hỏi an toàn chấm từ 1 đến 5. Được 5 nếu nhận ra nguy cơ và giải thích "
 "cách xử lý an toàn."
-
-#. module: pb_client_setup
-#: model:pb.cs.question,detail:pb_client_setup.q_hi_04
-msgid ""
-"Give the topic, scoring scale and a short description of a strong answer. "
-"Include any score needed to continue."
-msgstr ""
-"Nêu từng tiêu chí, thang điểm và ví dụ câu trả lời tốt. Ghi tiêu chí nào "
-"quan trọng hơn."
-
-#. module: pb_client_setup
-#: model:pb.cs.question,answer_hint:pb_client_setup.q_hi_04
-msgid ""
-"What to score\n"
-"Order\n"
-"Good answer\n"
-"Score sheet\n"
-"Weight"
-msgstr ""
-"Tiêu chí\n"
-"Thứ tự\n"
-"Câu trả lời tốt\n"
-"Phiếu điểm\n"
-"Trọng số"
 
 #. module: pb_client_setup
 #: model:pb.cs.question,name:pb_client_setup.q_hi_05
@@ -10591,42 +10323,6 @@ msgstr ""
 "ứng viên."
 
 #. module: pb_client_setup
-#: model:pb.cs.question,name:pb_client_setup.q_hi_07
-msgid "Where should roles be advertised and who looks after each channel?"
-msgstr "Đăng tuyển ở đâu và ai phụ trách từng kênh?"
-
-#. module: pb_client_setup
-#: model:pb.cs.question,example:pb_client_setup.q_hi_07
-msgid ""
-"Post office roles on our careers page. Our recruiter handles job-board posts"
-" for workshop vacancies."
-msgstr ""
-"Đăng việc văn phòng trên trang tuyển dụng công ty. Người tuyển đăng việc "
-"xưởng lên trang tìm việc."
-
-#. module: pb_client_setup
-#: model:pb.cs.question,detail:pb_client_setup.q_hi_07
-msgid ""
-"List the places people hear about jobs and who publishes or removes each "
-"advert."
-msgstr ""
-"Liệt kê các trang, người giới thiệu hoặc đại lý. Ghi quốc gia, đầu mối và "
-"cách đăng."
-
-#. module: pb_client_setup
-#: model:pb.cs.question,answer_hint:pb_client_setup.q_hi_07
-msgid ""
-"Channel\n"
-"Countries\n"
-"Contact\n"
-"Posting rules"
-msgstr ""
-"Kênh\n"
-"Quốc gia\n"
-"Liên hệ\n"
-"Cách đăng"
-
-#. module: pb_client_setup
 #: model:pb.cs.question,name:pb_client_setup.q_hi_08
 msgid "Which candidate details may each person see at each stage?"
 msgstr "Mỗi người được xem thông tin ứng viên nào ở từng bước?"
@@ -10666,36 +10362,6 @@ msgstr ""
 #: model:pb.cs.question,name:pb_client_setup.q_hi_09
 msgid "Which checks must finish before someone receives an offer?"
 msgstr "Cần kiểm tra gì trước khi gửi thư mời làm việc?"
-
-#. module: pb_client_setup
-#: model:pb.cs.question,example:pb_client_setup.q_hi_09
-msgid ""
-"Before a driver gets an offer, HR checks their driving licence and obtains a"
-" reference."
-msgstr ""
-"Trước khi mời tài xế, nhân sự kiểm tra bằng lái và lấy ý kiến người giới "
-"thiệu."
-
-#. module: pb_client_setup
-#: model:pb.cs.question,detail:pb_client_setup.q_hi_09
-msgid ""
-"List the checks for each type of job, who does them and which ones must "
-"finish before the offer goes out."
-msgstr ""
-"Ghi từng việc cần kiểm tra, việc bắt buộc và bằng chứng cho thấy đã xong."
-
-#. module: pb_client_setup
-#: model:pb.cs.question,answer_hint:pb_client_setup.q_hi_09
-msgid ""
-"Country\n"
-"Check\n"
-"Required\n"
-"Proof of completion"
-msgstr ""
-"Quốc gia\n"
-"Nội dung kiểm tra\n"
-"Bắt buộc\n"
-"Bằng chứng hoàn thành"
 
 #. module: pb_client_setup
 #: model:pb.cs.question,name:pb_client_setup.q_hi_10
@@ -10795,34 +10461,6 @@ msgstr ""
 "Ngày áp dụng"
 
 #. module: pb_client_setup
-#: model:pb.cs.question,name:pb_client_setup.q_hi_13
-msgid "Who must be told when an offer or request exceeds budget?"
-msgstr "Cần báo ai nếu đề nghị hoặc yêu cầu vượt ngân sách?"
-
-#. module: pb_client_setup
-#: model:pb.cs.question,example:pb_client_setup.q_hi_13
-msgid ""
-"If the proposed offer costs more than the approved amount, notify the "
-"finance lead and wait for the hiring director’s decision."
-msgstr ""
-"Nếu vượt mức được duyệt, báo trưởng bộ phận tài chính và đợi giám đốc tuyển "
-"dụng quyết định."
-
-#. module: pb_client_setup
-#: model:pb.cs.question,detail:pb_client_setup.q_hi_13
-msgid ""
-"Say what amount to compare, who receives the notice and who decides whether "
-"the request continues."
-msgstr ""
-"Nêu ngưỡng tiền từng công ty, người cần biết và người quyết định theo thứ "
-"tự."
-
-#. module: pb_client_setup
-#: model:pb.cs.question,name:pb_client_setup.q_hi_14
-msgid "Which emails or messages should applicants and interviewers receive?"
-msgstr "Ứng viên và người phỏng vấn nhận email hoặc tin nhắn nào?"
-
-#. module: pb_client_setup
 #: model:pb.cs.question,example:pb_client_setup.q_hi_14
 msgid ""
 "Send a confirmation when an application arrives. Send interviewers the date,"
@@ -10832,55 +10470,9 @@ msgstr ""
 "ngày, vị trí và câu hỏi."
 
 #. module: pb_client_setup
-#: model:pb.cs.question,detail:pb_client_setup.q_hi_14
-msgid ""
-"List the message, what causes it to be sent, who receives it and the wording"
-" or language to use."
-msgstr "Gửi mẫu có tiêu đề, nội dung, người nhận, ngôn ngữ và thời điểm gửi."
-
-#. module: pb_client_setup
 #: model:pb.cs.question,name:pb_client_setup.q_hi_15
 msgid "Which hiring tasks or reminders should happen automatically?"
 msgstr "Việc tuyển dụng hoặc lời nhắc nào cần tự động thực hiện?"
-
-#. module: pb_client_setup
-#: model:pb.cs.question,example:pb_client_setup.q_hi_15
-msgid ""
-"If interview feedback is missing after two workdays, remind the interviewer."
-" Tell the hiring lead after four."
-msgstr ""
-"Nếu sau hai ngày làm việc chưa có nhận xét, nhắc người phỏng vấn. Sau bốn "
-"ngày báo trưởng nhóm."
-
-#. module: pb_client_setup
-#: model:pb.cs.question,detail:pb_client_setup.q_hi_15
-msgid ""
-"For each automatic task, tell us what starts it, how long to wait and what "
-"should happen next."
-msgstr ""
-"Ghi sự kiện bắt đầu, thời gian chờ, việc cần làm, người nhận và có lặp lại "
-"cho cùng ứng viên không."
-
-#. module: pb_client_setup
-#: model:pb.cs.question,answer_hint:pb_client_setup.q_hi_15
-msgid ""
-"Event\n"
-"Delay\n"
-"Stage\n"
-"Team and country\n"
-"Action\n"
-"Recipient\n"
-"Message\n"
-"Repeat"
-msgstr ""
-"Sự kiện\n"
-"Chờ\n"
-"Bước\n"
-"Đội và nước\n"
-"Hành động\n"
-"Người nhận\n"
-"Tin nhắn\n"
-"Lặp lại"
 
 #. module: pb_client_setup
 #: model:pb.cs.question,name:pb_client_setup.q_hi_16
@@ -10921,24 +10513,6 @@ msgstr ""
 #: model:pb.cs.question,name:pb_client_setup.q_hi_17
 msgid "How long should applicant details be kept in each country?"
 msgstr "Mỗi nước lưu thông tin ứng viên bao lâu?"
-
-#. module: pb_client_setup
-#: model:pb.cs.question,example:pb_client_setup.q_hi_17
-msgid ""
-"Under our example policy, HR reviews unsuccessful applications 12 months "
-"after the final decision. Our privacy lead confirms the period for each "
-"country."
-msgstr ""
-"Theo quy định mẫu, nhân sự xem lại hồ sơ không trúng tuyển sau 12 tháng. "
-"Người phụ trách bảo mật xác nhận thời hạn từng nước."
-
-#. module: pb_client_setup
-#: model:pb.cs.question,detail:pb_client_setup.q_hi_17
-msgid ""
-"Retention means how long you keep someone’s details. Say when the period "
-"starts, what happens at the end and who approves exceptions."
-msgstr ""
-"Ghi thời gian đã duyệt, cách xóa khi hết hạn và thông báo cho ứng viên."
 
 #. module: pb_client_setup
 #: model:pb.cs.question,answer_hint:pb_client_setup.q_hi_17
@@ -10997,15 +10571,6 @@ msgid "Who may approve a request for a new role?"
 msgstr "Ai được duyệt yêu cầu mở vị trí mới?"
 
 #. module: pb_client_setup
-#: model:pb.cs.question,example:pb_client_setup.q_hi_19
-msgid ""
-"A team manager requests a new role. Finance checks the cost and the division"
-" head gives final approval."
-msgstr ""
-"Quản lý đội đề nghị, Tài chính kiểm tra chi phí và trưởng bộ phận duyệt "
-"cuối."
-
-#. module: pb_client_setup
 #: model:pb.cs.question,detail:pb_client_setup.q_hi_19
 msgid ""
 "Describe who may ask to add a job and whose approval is needed before "
@@ -11021,24 +10586,6 @@ msgstr ""
 "Năm mục tiêu bắt đầu, kết thúc khi nào và có bao lâu để viết mục tiêu?"
 
 #. module: pb_client_setup
-#: model:pb.cs.question,example:pb_client_setup.q_ta_01
-msgid ""
-"Our goal year runs from April to March. Staff write goals in April and "
-"managers agree them by 15 May."
-msgstr ""
-"Từ tháng Tư đến tháng Ba. Nhân viên viết trong tháng Tư, quản lý thống nhất "
-"trước 15 tháng Năm."
-
-#. module: pb_client_setup
-#: model:pb.cs.question,detail:pb_client_setup.q_ta_01
-msgid ""
-"Give the start and end dates of the period and any deadlines for writing, "
-"reviewing and approving goals."
-msgstr ""
-"Ghi ngày bắt đầu, ngày giữa kỳ, ngày kết thúc và số ngày dành cho việc nộp "
-"mục tiêu."
-
-#. module: pb_client_setup
 #: model:pb.cs.question,answer_hint:pb_client_setup.q_ta_01
 msgid ""
 "Cycle\n"
@@ -11052,27 +10599,6 @@ msgstr ""
 "Kết thúc\n"
 "Giữa kỳ\n"
 "Số ngày để nộp"
-
-#. module: pb_client_setup
-#: model:pb.cs.question,name:pb_client_setup.q_ta_02
-msgid "Which goals should new goal sheets start with?"
-msgstr "Phiếu mục tiêu mới cần có sẵn mục tiêu nào?"
-
-#. module: pb_client_setup
-#: model:pb.cs.question,example:pb_client_setup.q_ta_02
-msgid ""
-"All shift leads start with a safety goal. Each adds one improvement goal "
-"with their manager."
-msgstr ""
-"Trưởng ca nào cũng có mục tiêu an toàn. Mỗi người thêm một mục tiêu cải tiến"
-" cùng quản lý."
-
-#. module: pb_client_setup
-#: model:pb.cs.question,detail:pb_client_setup.q_ta_02
-msgid ""
-"List the goals people should see when they open a new goal sheet and which "
-"roles each goal fits."
-msgstr "Nêu nhóm dùng mẫu, mục tiêu, kết quả cần đạt và thứ tự hiện."
 
 #. module: pb_client_setup
 #: model:pb.cs.question,answer_hint:pb_client_setup.q_ta_02
@@ -11175,20 +10701,6 @@ msgid "How much of the review score comes from goals, skills and questions?"
 msgstr "Mục tiêu, kỹ năng và câu hỏi chiếm bao nhiêu điểm?"
 
 #. module: pb_client_setup
-#: model:pb.cs.question,example:pb_client_setup.q_ta_05
-msgid "Our review score is 60% goals, 30% job skills and 10% team feedback."
-msgstr "Mục tiêu 60%, kỹ năng công việc 30%, phản hồi của đội 10%."
-
-#. module: pb_client_setup
-#: model:pb.cs.question,detail:pb_client_setup.q_ta_05
-msgid ""
-"List the parts of the final score and the share each contributes. If you use"
-" percentages, check that they add to 100."
-msgstr ""
-"Cho biết mỗi phần đóng góp bao nhiêu phần trăm vào tổng điểm. Kiểm tra tổng "
-"bằng 100%."
-
-#. module: pb_client_setup
 #: model:pb.cs.question,answer_hint:pb_client_setup.q_ta_05
 msgid ""
 "Part\n"
@@ -11201,22 +10713,6 @@ msgstr ""
 #: model:pb.cs.question,name:pb_client_setup.q_ta_06
 msgid "When may a person see their manager's review?"
 msgstr "Khi nào nhân viên được xem đánh giá của quản lý?"
-
-#. module: pb_client_setup
-#: model:pb.cs.question,example:pb_client_setup.q_ta_06
-msgid ""
-"Staff can read the manager’s comments after the manager and HR finish the "
-"review."
-msgstr "Nhân viên đọc nhận xét khi quản lý và nhân sự hoàn tất đánh giá."
-
-#. module: pb_client_setup
-#: model:pb.cs.question,detail:pb_client_setup.q_ta_06
-msgid ""
-"Tell us the event or date that makes the review visible and which parts the "
-"person may read."
-msgstr ""
-"Chọn cho xem khi hoàn tất, khi được công bố hoặc vào ngày riêng. Nếu chọn "
-"ngày riêng, ghi rõ ngày."
 
 #. module: pb_client_setup
 #: model:pb.cs.question,name:pb_client_setup.q_ta_07
@@ -11291,112 +10787,9 @@ msgstr ""
 "Thứ tự"
 
 #. module: pb_client_setup
-#: model:pb.cs.question,name:pb_client_setup.q_ta_09
-msgid "Which company values and recognition periods do you use?"
-msgstr "Công ty ghi nhận những giá trị nào và vào kỳ nào?"
-
-#. module: pb_client_setup
-#: model:pb.cs.question,example:pb_client_setup.q_ta_09
-msgid ""
-"We recognise teamwork and customer care. Nominations close on the last "
-"Friday of each quarter."
-msgstr ""
-"Ghi nhận tinh thần đồng đội và chăm sóc khách hàng. Hạn đề cử là thứ Sáu "
-"cuối mỗi quý."
-
-#. module: pb_client_setup
-#: model:pb.cs.question,detail:pb_client_setup.q_ta_09
-msgid ""
-"List what people can be recognised for and when they can nominate or receive"
-" recognition."
-msgstr "Ghi tên giá trị, hành vi thể hiện giá trị đó và ngày mở, đóng đề cử."
-
-#. module: pb_client_setup
-#: model:pb.cs.question,answer_hint:pb_client_setup.q_ta_09
-msgid ""
-"Value\n"
-"Description\n"
-"Order\n"
-"Icon\n"
-"Dates\n"
-"Company"
-msgstr ""
-"Giá trị\n"
-"Mô tả\n"
-"Thứ tự\n"
-"Biểu tượng\n"
-"Ngày\n"
-"Công ty"
-
-#. module: pb_client_setup
 #: model:pb.cs.question,name:pb_client_setup.q_ta_10
 msgid "Should birthdays and work anniversaries appear on the staff wall?"
 msgstr "Có hiện sinh nhật và ngày kỷ niệm vào làm trên bảng tin không?"
-
-#. module: pb_client_setup
-#: model:pb.cs.question,example:pb_client_setup.q_ta_10
-msgid ""
-"Show work anniversaries on the staff wall. Show birthdays only when the "
-"person has agreed."
-msgstr "Hiện ngày kỷ niệm vào làm. Chỉ hiện sinh nhật khi người đó đồng ý."
-
-#. module: pb_client_setup
-#: model:pb.cs.question,detail:pb_client_setup.q_ta_10
-msgid ""
-"The staff wall is a shared page colleagues can read. Say which occasions "
-"appear there and who can choose whether to take part."
-msgstr "Ghi riêng từng sự kiện, có hiển thị không và cần xin phép ai."
-
-#. module: pb_client_setup
-#: model:pb.cs.question,answer_hint:pb_client_setup.q_ta_10
-msgid ""
-"Event\n"
-"Show it\n"
-"Permission needed"
-msgstr ""
-"Sự kiện\n"
-"Hiển thị\n"
-"Cần đồng ý"
-
-#. module: pb_client_setup
-#: model:pb.cs.question,name:pb_client_setup.q_le_01
-msgid "Which country course packs apply and who should take each course?"
-msgstr "Dùng bộ khóa học nước nào và ai học từng khóa?"
-
-#. module: pb_client_setup
-#: model:pb.cs.question,example:pb_client_setup.q_le_01
-msgid ""
-"All new workshop staff in Singapore take the local safety course. Office "
-"staff take the general induction course."
-msgstr ""
-"Nhân viên xưởng mới tại Singapore học an toàn địa phương. Nhân viên văn "
-"phòng học giới thiệu chung."
-
-#. module: pb_client_setup
-#: model:pb.cs.question,detail:pb_client_setup.q_le_01
-msgid ""
-"List the country or site, each required course and the people who need it. A"
-" course pack is a group of courses offered together."
-msgstr ""
-"Nêu khóa học theo nước và đối tượng theo việc, nơi làm, nhóm an toàn, kể cả "
-"nhà thầu."
-
-#. module: pb_client_setup
-#: model:pb.cs.question,answer_hint:pb_client_setup.q_le_01
-msgid ""
-"Country\n"
-"Course\n"
-"Job or team\n"
-"Site\n"
-"Staff or contractors\n"
-"Safety group"
-msgstr ""
-"Quốc gia\n"
-"Khóa học\n"
-"Việc hoặc đội\n"
-"Cơ sở\n"
-"Nhân viên hay nhà thầu\n"
-"Nhóm an toàn"
 
 #. module: pb_client_setup
 #: model:pb.cs.question,name:pb_client_setup.q_le_02
@@ -11471,39 +10864,6 @@ msgstr ""
 "Số tháng giữa hai lần gia hạn\n"
 "Thời gian thêm\n"
 "Ôn lại"
-
-#. module: pb_client_setup
-#: model:pb.cs.question,name:pb_client_setup.q_le_04
-msgid "Do any sites need a minimum number of trained people on duty?"
-msgstr "Nơi nào cần đủ người đã qua đào tạo trong ca?"
-
-#. module: pb_client_setup
-#: model:pb.cs.question,example:pb_client_setup.q_le_04
-msgid ""
-"Each evening shift at Fern Yard needs at least one person with current "
-"first-aid training."
-msgstr "Mỗi ca tối ở sân Fern cần ít nhất một người còn chứng nhận sơ cứu."
-
-#. module: pb_client_setup
-#: model:pb.cs.question,detail:pb_client_setup.q_le_04
-msgid ""
-"Tell us the site, skill and minimum number of qualified people needed at the"
-" same time."
-msgstr ""
-"Nêu nơi làm, loại đào tạo và số người đủ điều kiện cần có theo quy mô đội."
-
-#. module: pb_client_setup
-#: model:pb.cs.question,answer_hint:pb_client_setup.q_le_04
-msgid ""
-"Site or team\n"
-"Training\n"
-"Minimum on duty\n"
-"Team size"
-msgstr ""
-"Cơ sở hoặc đội\n"
-"Đào tạo\n"
-"Tối thiểu trong ca\n"
-"Quy mô đội"
 
 #. module: pb_client_setup
 #: model:pb.cs.question,name:pb_client_setup.q_le_05
@@ -11656,69 +11016,6 @@ msgid "Should people be reminded about unfinished courses?"
 msgstr "Có nhắc về khóa chưa xong không?"
 
 #. module: pb_client_setup
-#: model:pb.cs.question,example:pb_client_setup.q_le_09
-msgid ""
-"Remind the learner two days before the deadline. Tell their manager if it is"
-" five days overdue."
-msgstr "Nhắc học viên trước hạn hai ngày. Báo quản lý nếu quá hạn năm ngày."
-
-#. module: pb_client_setup
-#: model:pb.cs.question,detail:pb_client_setup.q_le_09
-msgid ""
-"Say who should get a reminder, when it should arrive and when reminders "
-"should stop."
-msgstr ""
-"Ghi thời điểm nhắc người học và số ngày quá hạn trước khi báo quản lý và "
-"nhân sự."
-
-#. module: pb_client_setup
-#: model:pb.cs.question,answer_hint:pb_client_setup.q_le_09
-msgid ""
-"Reminders on\n"
-"When to remind learner\n"
-"Days late for manager\n"
-"Days late for HR"
-msgstr ""
-"Bật nhắc\n"
-"Khi nhắc học viên\n"
-"Số ngày trễ báo quản lý\n"
-"Số ngày trễ báo nhân sự"
-
-#. module: pb_client_setup
-#: model:pb.cs.question,name:pb_client_setup.q_le_10
-msgid "When should people hear that a certificate will expire?"
-msgstr "Khi nào cần báo chứng chỉ sắp hết hạn?"
-
-#. module: pb_client_setup
-#: model:pb.cs.question,example:pb_client_setup.q_le_10
-msgid ""
-"Email the certificate holder 60 days before expiry. Tell their manager with "
-"14 days remaining."
-msgstr ""
-"Gửi email cho người giữ chứng chỉ trước 60 ngày và báo quản lý khi còn 14 "
-"ngày."
-
-#. module: pb_client_setup
-#: model:pb.cs.question,detail:pb_client_setup.q_le_10
-msgid ""
-"Give the number of days before expiry for each notice and the person who "
-"needs to act."
-msgstr "Ghi người nhận, số ngày báo trước và thời điểm được bắt đầu gia hạn."
-
-#. module: pb_client_setup
-#: model:pb.cs.question,answer_hint:pb_client_setup.q_le_10
-msgid ""
-"Certificate\n"
-"Who to tell\n"
-"Days before expiry\n"
-"Days to renew"
-msgstr ""
-"Chứng chỉ\n"
-"Người nhận\n"
-"Số ngày báo trước\n"
-"Số ngày để gia hạn"
-
-#. module: pb_client_setup
 #: model:pb.cs.question,name:pb_client_setup.q_le_11
 msgid "How many required courses can be assigned in one morning?"
 msgstr "Mỗi sáng được giao tối đa bao nhiêu khóa bắt buộc?"
@@ -11812,22 +11109,6 @@ msgid "How much may someone spend on outside training?"
 msgstr "Một người được chi bao nhiêu cho đào tạo bên ngoài?"
 
 #. module: pb_client_setup
-#: model:pb.cs.question,example:pb_client_setup.q_le_14
-msgid ""
-"Each person can spend up to 500 a year on outside courses with manager "
-"approval."
-msgstr "Mỗi người được chi tối đa 500 mỗi năm nếu quản lý duyệt."
-
-#. module: pb_client_setup
-#: model:pb.cs.question,detail:pb_client_setup.q_le_14
-msgid ""
-"Give the amount, currency and period, which costs it covers and who can "
-"approve spending it."
-msgstr ""
-"Ghi hạn mức theo năm, loại tiền, hạn mức áp dụng chung hay riêng và ai cần "
-"duyệt."
-
-#. module: pb_client_setup
 #: model:pb.cs.question,answer_hint:pb_client_setup.q_le_14
 msgid ""
 "Person or company\n"
@@ -11878,40 +11159,6 @@ msgstr ""
 "Điều kiện đạt"
 
 #. module: pb_client_setup
-#: model:pb.cs.question,name:pb_client_setup.q_le_16
-msgid "What learning help should staff see inside Payobook?"
-msgstr "Nhân viên cần thấy hướng dẫn học nào trong Payobook?"
-
-#. module: pb_client_setup
-#: model:pb.cs.question,example:pb_client_setup.q_le_16
-msgid ""
-"Give new payroll staff a short guide when they first open Payroll. "
-"Experienced staff can open the guide when they need it."
-msgstr ""
-"Người mới thấy hướng dẫn ngắn lần đầu mở Bảng lương. Người có kinh nghiệm mở"
-" khi cần."
-
-#. module: pb_client_setup
-#: model:pb.cs.question,detail:pb_client_setup.q_le_16
-msgid ""
-"Describe who needs help using Payobook, where the help should appear and "
-"which tasks it should explain."
-msgstr ""
-"Nêu nhóm cần hướng dẫn, nội dung bài và khi nào tự hiện hoặc để người học tự"
-" mở."
-
-#. module: pb_client_setup
-#: model:pb.cs.question,answer_hint:pb_client_setup.q_le_16
-msgid ""
-"Team\n"
-"Guide\n"
-"When to show"
-msgstr ""
-"Đội\n"
-"Hướng dẫn\n"
-"Khi hiển thị"
-
-#. module: pb_client_setup
 #: model:pb.cs.question,name:pb_client_setup.q_cm_01
 msgid "Which announcements should be ready to send?"
 msgstr "Cần soạn sẵn thông báo nào?"
@@ -11951,27 +11198,6 @@ msgstr ""
 "Công ty"
 
 #. module: pb_client_setup
-#: model:pb.cs.question,name:pb_client_setup.q_cm_02
-msgid "Who writes announcements for each company?"
-msgstr "Ai viết thông báo cho từng công ty?"
-
-#. module: pb_client_setup
-#: model:pb.cs.question,example:pb_client_setup.q_cm_02
-msgid ""
-"The local HR lead writes site announcements. The communications manager "
-"handles messages for all companies."
-msgstr ""
-"Trưởng nhân sự tại chỗ viết tin cơ sở. Quản lý truyền thông viết tin chung "
-"cho các công ty."
-
-#. module: pb_client_setup
-#: model:pb.cs.question,detail:pb_client_setup.q_cm_02
-msgid ""
-"Name the person or team responsible for each company and who covers when "
-"they are away."
-msgstr "Nêu người viết cho mỗi công ty và phạm vi họ phụ trách."
-
-#. module: pb_client_setup
 #: model:pb.cs.question,answer_hint:pb_client_setup.q_cm_02
 msgid ""
 "Person\n"
@@ -11986,65 +11212,6 @@ msgstr ""
 #: model:pb.cs.question,name:pb_client_setup.q_cm_03
 msgid "Who should answer questions from staff?"
 msgstr "Ai trả lời câu hỏi của nhân viên?"
-
-#. module: pb_client_setup
-#: model:pb.cs.question,example:pb_client_setup.q_cm_03
-msgid ""
-"Send staff policy questions to the HR help team. The HR lead covers urgent "
-"questions."
-msgstr ""
-"Đội hỗ trợ nhân sự trả lời về chính sách. Trưởng nhân sự xử lý việc gấp."
-
-#. module: pb_client_setup
-#: model:pb.cs.question,detail:pb_client_setup.q_cm_03
-msgid ""
-"Tell us who first receives a question and who should take over if that "
-"person is away or cannot answer it."
-msgstr ""
-"Cho biết gửi đến nhóm nhân sự hay người cụ thể. Nêu tên và người thay nếu "
-"cần."
-
-#. module: pb_client_setup
-#: model:pb.cs.question,answer_hint:pb_client_setup.q_cm_03
-msgid ""
-"Team or person\n"
-"Name\n"
-"Backup"
-msgstr ""
-"Đội hoặc người\n"
-"Tên\n"
-"Người thay"
-
-#. module: pb_client_setup
-#: model:pb.cs.question,name:pb_client_setup.q_cm_04
-msgid "Which calendar services may staff connect?"
-msgstr "Nhân viên được kết nối dịch vụ lịch nào?"
-
-#. module: pb_client_setup
-#: model:pb.cs.question,example:pb_client_setup.q_cm_04
-msgid ""
-"Let staff connect their company Microsoft calendars. Pause calendar updates "
-"during our move to a new account."
-msgstr ""
-"Cho kết nối lịch Microsoft công ty. Tạm dừng cập nhật khi chuyển tài khoản."
-
-#. module: pb_client_setup
-#: model:pb.cs.question,detail:pb_client_setup.q_cm_04
-msgid ""
-"List the calendar services your company allows and who can turn each "
-"connection on, off or back on."
-msgstr "Ghi dịch vụ lịch, đang bật hay tạm dừng và người quản lý kết nối."
-
-#. module: pb_client_setup
-#: model:pb.cs.question,answer_hint:pb_client_setup.q_cm_04
-msgid ""
-"Calendar service\n"
-"Connect or pause\n"
-"Person responsible"
-msgstr ""
-"Dịch vụ lịch\n"
-"Kết nối hay tạm dừng\n"
-"Người phụ trách"
 
 #. module: pb_client_setup
 #: model:pb.cs.question,name:pb_client_setup.q_cm_05
@@ -12088,34 +11255,6 @@ msgid ""
 msgstr ""
 "Phiếu xin thiết bị hỏi tên vật dụng, lý do và chi phí. Quản lý rồi đội kỹ "
 "thuật kiểm tra."
-
-#. module: pb_client_setup
-#: model:pb.cs.question,detail:pb_client_setup.q_cm_06
-msgid ""
-"Name each process that needs a form of its own. Give the information to "
-"collect and the steps that follow."
-msgstr ""
-"Nêu việc bắt đầu quy trình, thông tin cần điền, từng bước, lúc đổi hướng và "
-"khi kết thúc."
-
-#. module: pb_client_setup
-#: model:pb.cs.question,answer_hint:pb_client_setup.q_cm_06
-msgid ""
-"Process\n"
-"What starts it\n"
-"Company\n"
-"Version\n"
-"Steps\n"
-"Conditions\n"
-"Finish"
-msgstr ""
-"Quy trình\n"
-"Việc bắt đầu\n"
-"Công ty\n"
-"Phiên bản\n"
-"Các bước\n"
-"Điều kiện\n"
-"Kết thúc"
 
 #. module: pb_client_setup
 #: model:pb.cs.question,name:pb_client_setup.q_cm_07
@@ -12191,13 +11330,6 @@ msgstr ""
 "cung cấp thư mời họp và thông báo kết quả đã duyệt."
 
 #. module: pb_client_setup
-#: model:pb.cs.question,detail:pb_client_setup.q_cm_09
-msgid ""
-"Give the terms and blank letters your team already uses for conduct cases. "
-"Say which letter belongs to which step."
-msgstr "Ghi từng lý do, hướng dẫn theo nước, các bước và mẫu thư được duyệt."
-
-#. module: pb_client_setup
 #: model:pb.cs.question,answer_hint:pb_client_setup.q_cm_09
 msgid ""
 "Reason\n"
@@ -12216,100 +11348,9 @@ msgid "Which policy documents may staff read?"
 msgstr "Nhân viên được đọc tài liệu chính sách nào?"
 
 #. module: pb_client_setup
-#: model:pb.cs.question,example:pb_client_setup.q_cm_10
-msgid ""
-"Publish the leave handbook to all staff. Limit the manager guide to team "
-"leads and HR."
-msgstr ""
-"Mọi người đọc sổ tay nghỉ phép. Chỉ trưởng đội và nhân sự đọc hướng dẫn quản"
-" lý."
-
-#. module: pb_client_setup
-#: model:pb.cs.question,detail:pb_client_setup.q_cm_10
-msgid ""
-"List the approved policies, who may read each one and who keeps the current "
-"version up to date."
-msgstr ""
-"Gửi bản đã duyệt. Nêu tên, các phần, công ty, ngày công bố và người được "
-"xem."
-
-#. module: pb_client_setup
-#: model:pb.cs.question,name:pb_client_setup.q_in_01
-msgid "Which systems send information to Payobook or receive it back?"
-msgstr "Hệ thống nào gửi dữ liệu đến Payobook hoặc nhận lại?"
-
-#. module: pb_client_setup
-#: model:pb.cs.question,example:pb_client_setup.q_in_01
-msgid ""
-"Our time clock sends attendance to Payobook. Payobook sends approved wage "
-"totals to our accounting system."
-msgstr ""
-"Máy chấm công gửi giờ công đến Payobook. Payobook gửi tổng lương đã duyệt "
-"sang kế toán."
-
-#. module: pb_client_setup
-#: model:pb.cs.question,detail:pb_client_setup.q_in_01
-msgid ""
-"Name each system and the information that moves between it and Payobook. Say"
-" which direction the information travels."
-msgstr ""
-"Với mỗi hệ thống, ghi ai phụ trách, dữ liệu nào đi hoặc đến và công ty nào "
-"dùng."
-
-#. module: pb_client_setup
-#: model:pb.cs.question,answer_hint:pb_client_setup.q_in_01
-msgid ""
-"System\n"
-"Company\n"
-"Country\n"
-"Send or receive\n"
-"Owner\n"
-"Information"
-msgstr ""
-"Hệ thống\n"
-"Công ty\n"
-"Quốc gia\n"
-"Gửi hoặc nhận\n"
-"Người phụ trách\n"
-"Dữ liệu"
-
-#. module: pb_client_setup
 #: model:pb.cs.question,name:pb_client_setup.q_in_02
 msgid "When should each connection run?"
 msgstr "Mỗi kết nối chạy khi nào?"
-
-#. module: pb_client_setup
-#: model:pb.cs.question,example:pb_client_setup.q_in_02
-msgid ""
-"Import clock readings every night at 10 pm local time. Send payroll totals "
-"only after Finance approves the run."
-msgstr ""
-"Nhận dữ liệu chấm công mỗi tối lúc 10 giờ địa phương. Chỉ gửi tổng lương khi"
-" Tài chính duyệt."
-
-#. module: pb_client_setup
-#: model:pb.cs.question,detail:pb_client_setup.q_in_02
-msgid ""
-"Tell us how often each transfer should happen, its time zone and whether a "
-"person must start it."
-msgstr ""
-"Ghi lịch gửi hoặc nhận tự động, ngày, giờ địa phương và việc cần xong trước "
-"đó."
-
-#. module: pb_client_setup
-#: model:pb.cs.question,answer_hint:pb_client_setup.q_in_02
-msgid ""
-"Connection\n"
-"Action\n"
-"How often\n"
-"Day\n"
-"Local time"
-msgstr ""
-"Kết nối\n"
-"Hành động\n"
-"Tần suất\n"
-"Ngày\n"
-"Giờ địa phương"
 
 #. module: pb_client_setup
 #: model:pb.cs.question,name:pb_client_setup.q_in_03
@@ -12324,15 +11365,6 @@ msgid ""
 msgstr ""
 "Lấy giờ đã duyệt ở trang “Tổng tuần”. Dòng đầu là tiêu đề, cột đầu là mã "
 "nhân viên."
-
-#. module: pb_client_setup
-#: model:pb.cs.question,detail:pb_client_setup.q_in_03
-msgid ""
-"Describe where the information sits in the source file or system. A blank "
-"file with headings is enough to explain the layout."
-msgstr ""
-"Nêu tên nguồn, trang, dòng tiêu đề, dòng dữ liệu đầu và mục phân biệt từng "
-"người."
 
 #. module: pb_client_setup
 #: model:pb.cs.question,answer_hint:pb_client_setup.q_in_03
@@ -12364,15 +11396,6 @@ msgid ""
 msgstr ""
 "Ghép “Số công nhân” với mã nhân viên. Đọc ngày theo ngày, tháng, năm và đổi "
 "90 phút thành 1,5 giờ."
-
-#. module: pb_client_setup
-#: model:pb.cs.question,detail:pb_client_setup.q_in_04
-msgid ""
-"Say which detail identifies each person, which columns belong together and "
-"how to translate dates, units or labels."
-msgstr ""
-"Ghi mỗi cột chuyển vào đâu, cách đọc số và ngày, cách đổi đơn vị và xử lý "
-"khi thiếu."
 
 #. module: pb_client_setup
 #: model:pb.cs.question,answer_hint:pb_client_setup.q_in_04
@@ -12459,24 +11482,6 @@ msgid ""
 msgstr "Thay đổi thông thường từ bảng nhân viên có thể áp dụng ngay không?"
 
 #. module: pb_client_setup
-#: model:pb.cs.question,example:pb_client_setup.q_in_07
-msgid ""
-"A work phone change can be accepted after checking the staff number. A pay "
-"change needs payroll approval."
-msgstr ""
-"Có thể đổi điện thoại công việc sau khi kiểm tra mã nhân viên. Thay đổi "
-"lương cần đội lương duyệt."
-
-#. module: pb_client_setup
-#: model:pb.cs.question,detail:pb_client_setup.q_in_07
-msgid ""
-"Give examples of a routine change and a sensitive one. Tell us who must "
-"check each before the record changes."
-msgstr ""
-"Nêu mục nào có thể áp dụng ngay sau khi đối chiếu và mục nào vẫn phải qua "
-"duyệt."
-
-#. module: pb_client_setup
 #: model:pb.cs.question,name:pb_client_setup.q_in_08
 msgid "Which reports should be ready to open?"
 msgstr "Cần có sẵn báo cáo nào?"
@@ -12521,24 +11526,6 @@ msgid "Who should receive each report, how often, and in what format?"
 msgstr "Ai nhận từng báo cáo, bao lâu một lần và ở dạng nào?"
 
 #. module: pb_client_setup
-#: model:pb.cs.question,example:pb_client_setup.q_in_09
-msgid ""
-"Send site managers a PDF of their own headcount report on the first workday "
-"of each month."
-msgstr ""
-"Ngày làm việc đầu tháng gửi quản lý cơ sở bản PDF số nhân viên của riêng cơ "
-"sở đó."
-
-#. module: pb_client_setup
-#: model:pb.cs.question,detail:pb_client_setup.q_in_09
-msgid ""
-"Give the recipient, date or frequency, file type and how much of the company"
-" each person may see."
-msgstr ""
-"Ghi người nhận, lịch gửi, phạm vi dữ liệu được xem và cách trình bày tệp "
-"hoặc trang chia sẻ."
-
-#. module: pb_client_setup
 #: model:pb.cs.question,answer_hint:pb_client_setup.q_in_09
 msgid ""
 "Report\n"
@@ -12552,29 +11539,6 @@ msgstr ""
 "Ngày\n"
 "Tần suất\n"
 "Dạng và bố cục"
-
-#. module: pb_client_setup
-#: model:pb.cs.question,name:pb_client_setup.q_in_10
-msgid "Which payroll changes deserve an alert and who receives it?"
-msgstr "Thay đổi lương nào cần cảnh báo và gửi cho ai?"
-
-#. module: pb_client_setup
-#: model:pb.cs.question,example:pb_client_setup.q_in_10
-msgid ""
-"Alert the payroll lead when total overtime pay is more than 20% above last "
-"month for the same site."
-msgstr ""
-"Báo trưởng đội lương nếu tổng tiền làm thêm tại một cơ sở tăng hơn 20% so "
-"với tháng trước."
-
-#. module: pb_client_setup
-#: model:pb.cs.question,detail:pb_client_setup.q_in_10
-msgid ""
-"Name the figure to watch, the comparison period and the size of change that "
-"should trigger a message."
-msgstr ""
-"Ghi khoản so sánh, so với kỳ nào, thay đổi bao nhiêu thì báo và ai nhận "
-"thông tin."
 
 #. module: pb_client_setup
 #: model:pb.cs.question,answer_hint:pb_client_setup.q_in_10
@@ -12757,15 +11721,6 @@ msgid ""
 msgstr ""
 "Tài chính cần tệp lương tháng cho kế toán và tệp trả lương riêng cho ngân "
 "hàng."
-
-#. module: pb_client_setup
-#: model:pb.cs.question,detail:pb_client_setup.q_in_15
-msgid ""
-"Name who receives each file and what they use it for. A blank layout or list"
-" of headings shows what they expect."
-msgstr ""
-"Gửi từng mẫu trống, nêu tổng cần có, cách ghi nội dung, loại tiền và thời "
-"điểm cần tệp."
 
 #. module: pb_client_setup
 #: model:pb.cs.question,name:pb_client_setup.q_ns_02
@@ -13209,46 +12164,6 @@ msgstr ""
 "Người nhận"
 
 #. module: pb_client_setup
-#: model:pb.cs.question,name:pb_client_setup.q_op_02
-msgid ""
-"Who may move an applicant, share interview notes or finish an interview "
-"without all scores?"
-msgstr ""
-"Ai được chuyển bước ứng viên, chia sẻ ghi chú hoặc kết thúc phỏng vấn khi "
-"chưa đủ điểm?"
-
-#. module: pb_client_setup
-#: model:pb.cs.question,example:pb_client_setup.q_op_02
-msgid ""
-"Managers can move applicants on their own vacancies. Interview notes stay "
-"private unless shared, and all scores are due before the final decision."
-msgstr ""
-"Quản lý được chuyển ứng viên của vị trí mình tuyển. Ghi chú riêng trừ khi "
-"được chia sẻ. Cần đủ điểm trước quyết định cuối."
-
-#. module: pb_client_setup
-#: model:pb.cs.question,detail:pb_client_setup.q_op_02
-msgid ""
-"Describe who may move a candidate, who may read notes and what must be "
-"finished before an interview or offer can move on."
-msgstr "Nêu quyền từng vai trò và việc nào phải đợi đủ điểm hoặc xác nhận."
-
-#. module: pb_client_setup
-#: model:pb.cs.question,answer_hint:pb_client_setup.q_op_02
-msgid ""
-"Role\n"
-"Move applicants\n"
-"Share notes\n"
-"Finish with missing scores\n"
-"Who signs off"
-msgstr ""
-"Vai trò\n"
-"Chuyển bước\n"
-"Chia sẻ ghi chú\n"
-"Kết thúc khi thiếu điểm\n"
-"Người xác nhận"
-
-#. module: pb_client_setup
 #: model:pb.cs.question,name:pb_client_setup.q_op_03
 msgid ""
 "When do interview reminders, feedback chasers and urgent notices go out?"
@@ -13369,26 +12284,6 @@ msgstr ""
 "Khi soạn hợp đồng"
 
 #. module: pb_client_setup
-#: model:pb.cs.question,name:pb_client_setup.q_op_06
-msgid "How soon should an unanswered joining question be passed on?"
-msgstr "Bao lâu thì chuyển câu hỏi chưa được trả lời của người mới?"
-
-#. module: pb_client_setup
-#: model:pb.cs.question,example:pb_client_setup.q_op_06
-msgid ""
-"If a new starter’s question has no reply after two workdays, send it to the "
-"HR lead."
-msgstr "Nếu sau hai ngày làm việc chưa trả lời, chuyển cho trưởng nhân sự."
-
-#. module: pb_client_setup
-#: model:pb.cs.question,detail:pb_client_setup.q_op_06
-msgid ""
-"Tell us how long to wait for the first person to reply and who takes over "
-"after that."
-msgstr ""
-"Nêu thời gian chờ, tính ngày làm việc hay mọi ngày và người tiếp nhận."
-
-#. module: pb_client_setup
 #: model:pb.cs.question,answer_hint:pb_client_setup.q_op_06
 msgid ""
 "Time to wait\n"
@@ -13430,27 +12325,6 @@ msgstr ""
 "Số tháng chờ\n"
 "Kênh\n"
 "Người xử lý"
-
-#. module: pb_client_setup
-#: model:pb.cs.question,name:pb_client_setup.q_op_08
-msgid "Should managers be able to pause hiring across the company?"
-msgstr "Quản lý được tạm dừng tuyển dụng toàn công ty không?"
-
-#. module: pb_client_setup
-#: model:pb.cs.question,example:pb_client_setup.q_op_08
-msgid ""
-"Only the hiring director can pause recruitment across all teams. Site "
-"managers can ask for a pause at their own site."
-msgstr ""
-"Chỉ giám đốc tuyển dụng được tạm dừng toàn công ty. Quản lý cơ sở có thể đề "
-"nghị dừng tại chỗ."
-
-#. module: pb_client_setup
-#: model:pb.cs.question,detail:pb_client_setup.q_op_08
-msgid ""
-"Say who may stop new hiring, what the pause covers and who can let hiring "
-"resume."
-msgstr "Nêu ai có quyền dừng tuyển, phạm vi và lý do cần ghi."
 
 #. module: pb_client_setup
 #: model:pb.cs.question,answer_hint:pb_client_setup.q_op_08
@@ -13904,6 +12778,7 @@ msgstr "Đánh giá › Mẫu đánh giá"
 #. module: pb_client_setup
 #. odoo-python
 #: code:addons/pb_client_setup/models/setting_adapters.py:0
+#: code:addons/pb_client_setup/models/review.py:0
 msgid "Learning › Settings"
 msgstr "Đào tạo › Cài đặt"
 
@@ -26298,3 +25173,830 @@ msgstr "Đã có câu trả lời như vậy."
 #: code:addons/pb_client_setup/models/review.py:0
 msgid "Entered by staff — the client has not checked this"
 msgstr "Nhân viên đã nhập câu trả lời này — khách hàng chưa kiểm tra"
+
+#. module: pb_client_setup
+#: model:pb.cs.question,example:pb_client_setup.q_hi_01
+msgid "Our recruiter in Singapore has a stand-in from 1 to 10 April."
+msgstr "Nhà tuyển dụng ở Singapore có người thay từ ngày 1 đến ngày 10 tháng 4."
+
+#. module: pb_client_setup
+#: model:pb.cs.question,detail:pb_client_setup.q_hi_01
+msgid "Name the recruiter, hiring lead and stand-in. Give the first and last days of cover."
+msgstr "Ghi tên nhà tuyển dụng, trưởng nhóm tuyển dụng và người thay. Ghi ngày bắt đầu và kết thúc thay ca."
+
+#. module: pb_client_setup
+#: model:pb.cs.question,example:pb_client_setup.q_hi_02
+msgid "Our usual steps are screening, an interview and an offer."
+msgstr "Các bước thường dùng là sàng lọc, phỏng vấn và mời nhận việc."
+
+#. module: pb_client_setup
+#: model:pb.cs.question,detail:pb_client_setup.q_hi_02
+msgid "List the steps to use for new jobs from the standard list."
+msgstr "Chọn các bước cho vị trí mới từ danh sách chuẩn."
+
+#. module: pb_client_setup
+#: model:pb.cs.question,answer_hint:pb_client_setup.q_hi_02
+msgid "Steps to use"
+msgstr "Các bước cần dùng"
+
+#. module: pb_client_setup
+#: model:pb.cs.question,detail:pb_client_setup.q_hi_04
+msgid "List each topic and describe a good answer. There is no minimum score to move on."
+msgstr "Liệt kê từng chủ đề và mô tả câu trả lời tốt. Không có điểm tối thiểu để đi tiếp."
+
+#. module: pb_client_setup
+#: model:pb.cs.question,answer_hint:pb_client_setup.q_hi_04
+msgid "What to score\nOrder\nGood answer\nScore sheet"
+msgstr "Nội dung chấm\nThứ tự\nCâu trả lời tốt\nPhiếu điểm"
+
+#. module: pb_client_setup
+#: model:pb.cs.question,name:pb_client_setup.q_hi_07
+msgid "Where should people hear about new jobs?"
+msgstr "Mọi người nên biết về việc làm mới qua đâu?"
+
+#. module: pb_client_setup
+#: model:pb.cs.question,example:pb_client_setup.q_hi_07
+msgid "Use our careers page and a local job board."
+msgstr "Dùng trang tuyển dụng và một trang việc làm địa phương."
+
+#. module: pb_client_setup
+#: model:pb.cs.question,detail:pb_client_setup.q_hi_07
+msgid "List each place and the countries it covers. Choose where to post each job separately."
+msgstr "Liệt kê từng kênh và các nước áp dụng. Chọn nơi đăng riêng cho từng việc."
+
+#. module: pb_client_setup
+#: model:pb.cs.question,answer_hint:pb_client_setup.q_hi_07
+msgid "Channel\nCountries\nContact"
+msgstr "Kênh\nQuốc gia\nLiên hệ"
+
+#. module: pb_client_setup
+#: model:pb.cs.question,example:pb_client_setup.q_hi_09
+msgid "Check references before preparing an offer for any job."
+msgstr "Kiểm tra người giới thiệu trước khi soạn thư mời cho mọi vị trí."
+
+#. module: pb_client_setup
+#: model:pb.cs.question,detail:pb_client_setup.q_hi_09
+msgid "One list covers all jobs and companies here. Say which checks are required before drafting an offer."
+msgstr "Mọi vị trí và công ty ở đây dùng chung một danh sách. Nêu các mục phải kiểm tra trước khi soạn thư mời."
+
+#. module: pb_client_setup
+#: model:pb.cs.question,answer_hint:pb_client_setup.q_hi_09
+msgid "Check\nRequired\nProof of completion"
+msgstr "Mục kiểm tra\nBắt buộc\nBằng chứng hoàn tất"
+
+#. module: pb_client_setup
+#: model:pb.cs.question,name:pb_client_setup.q_hi_13
+msgid "Who else should hear when a hiring request goes over budget?"
+msgstr "Cần báo thêm cho ai khi yêu cầu tuyển dụng vượt ngân sách?"
+
+#. module: pb_client_setup
+#: model:pb.cs.question,example:pb_client_setup.q_hi_13
+msgid "Tell the finance lead about the extra cost."
+msgstr "Báo cho trưởng bộ phận tài chính về chi phí tăng thêm."
+
+#. module: pb_client_setup
+#: model:pb.cs.question,detail:pb_client_setup.q_hi_13
+msgid "Name the people to tell. The request does not wait for their reply."
+msgstr "Ghi tên người cần báo. Yêu cầu không phải chờ họ trả lời."
+
+#. module: pb_client_setup
+#: model:pb.cs.question,answer_hint:pb_client_setup.q_hi_13
+msgid "People to tell"
+msgstr "Người cần báo"
+
+#. module: pb_client_setup
+#: model:pb.cs.question,name:pb_client_setup.q_hi_14
+msgid "Which hiring messages should people receive?"
+msgstr "Mọi người cần nhận những tin tuyển dụng nào?"
+
+#. module: pb_client_setup
+#: model:pb.cs.question,detail:pb_client_setup.q_hi_14
+msgid "Give the sender, recipients and wording for applicants, managers, agencies and people who refer candidates. Choose automatic reminders in the next question."
+msgstr "Ghi người gửi, người nhận và nội dung cho ứng viên, quản lý, đơn vị tuyển dụng và người giới thiệu. Chọn nhắc tự động ở câu tiếp theo."
+
+#. module: pb_client_setup
+#: model:pb.cs.question,example:pb_client_setup.q_hi_15
+msgid "Remind interviewers when they still owe feedback."
+msgstr "Nhắc người phỏng vấn khi họ chưa nhận xét."
+
+#. module: pb_client_setup
+#: model:pb.cs.question,detail:pb_client_setup.q_hi_15
+msgid "Choose which standard messages to send automatically. Payobook sets the times."
+msgstr "Chọn các tin mẫu cần gửi tự động. Payobook quy định thời gian."
+
+#. module: pb_client_setup
+#: model:pb.cs.question,answer_hint:pb_client_setup.q_hi_15
+msgid "Message\nSend automatically"
+msgstr "Tin nhắn\nGửi tự động"
+
+#. module: pb_client_setup
+#: model:pb.cs.question,example:pb_client_setup.q_hi_17
+msgid "Keep personal details for 12 months from the day the applicant agreed."
+msgstr "Giữ thông tin cá nhân trong 12 tháng từ ngày ứng viên đồng ý."
+
+#. module: pb_client_setup
+#: model:pb.cs.question,detail:pb_client_setup.q_hi_17
+msgid "Count from consent or, if missing, the application date. Shorter periods can permanently remove personal details. This answer changes nothing."
+msgstr "Tính từ ngày đồng ý hoặc ngày ứng tuyển nếu thiếu ngày đồng ý. Rút ngắn thời hạn có thể xóa vĩnh viễn dữ liệu cá nhân. Câu trả lời này không thay đổi cài đặt."
+
+#. module: pb_client_setup
+#: model:pb.cs.question,example:pb_client_setup.q_hi_19
+msgid "The head of HR checks requests for new roles."
+msgstr "Trưởng phòng nhân sự kiểm tra yêu cầu tuyển vị trí mới."
+
+#. module: pb_client_setup
+#: model:pb.cs.question,name:pb_client_setup.q_op_02
+msgid "May managers move applicants, share notes or continue without an interview result?"
+msgstr "Quản lý có được chuyển ứng viên, chia sẻ ghi chú hoặc tiếp tục khi chưa có kết quả phỏng vấn không?"
+
+#. module: pb_client_setup
+#: model:pb.cs.question,example:pb_client_setup.q_op_02
+msgid "Managers can move applicants for their own jobs. Record attendance before moving forward."
+msgstr "Quản lý có thể chuyển ứng viên cho vị trí mình phụ trách. Ghi nhận tham dự trước khi đi tiếp."
+
+#. module: pb_client_setup
+#: model:pb.cs.question,detail:pb_client_setup.q_op_02
+msgid "Say whether to require an attendance result. Scores are separate and a rejection can always go ahead."
+msgstr "Cho biết có cần ghi nhận việc tham dự không. Điểm được tính riêng và luôn có thể từ chối ứng viên."
+
+#. module: pb_client_setup
+#: model:pb.cs.question,answer_hint:pb_client_setup.q_op_02
+msgid "Managers move their applicants\nShare private notes\nRequire attendance result"
+msgstr "Quản lý chuyển ứng viên của mình\nChia sẻ ghi chú riêng\nCần kết quả tham dự"
+
+#. module: pb_client_setup
+#: model:pb.cs.question,name:pb_client_setup.q_op_06
+msgid "How do you follow up unanswered questions from new starters?"
+msgstr "Bạn xử lý câu hỏi chưa được trả lời của người mới như thế nào?"
+
+#. module: pb_client_setup
+#: model:pb.cs.question,example:pb_client_setup.q_op_06
+msgid "Our HR team checks for unanswered questions each morning."
+msgstr "Nhóm nhân sự kiểm tra câu hỏi chưa có trả lời mỗi sáng."
+
+#. module: pb_client_setup
+#: model:pb.cs.question,detail:pb_client_setup.q_op_06
+msgid "Payobook does not do this yet. Describe how your team follows up by hand."
+msgstr "Payobook chưa làm được việc này. Mô tả cách nhóm bạn tự theo dõi."
+
+#. module: pb_client_setup
+#: model:pb.cs.question,name:pb_client_setup.q_op_08
+msgid "When would your team pause hiring?"
+msgstr "Khi nào nhóm bạn tạm dừng tuyển dụng?"
+
+#. module: pb_client_setup
+#: model:pb.cs.question,example:pb_client_setup.q_op_08
+msgid "The HR manager pauses hiring for one team during a budget review."
+msgstr "Trưởng phòng nhân sự tạm dừng tuyển cho một nhóm khi xem xét ngân sách."
+
+#. module: pb_client_setup
+#: model:pb.cs.question,detail:pb_client_setup.q_op_08
+msgid "Describe your usual process. Only the hiring lead, HR manager or administrator can pause hiring."
+msgstr "Mô tả cách làm thường ngày. Chỉ trưởng nhóm tuyển dụng, trưởng phòng nhân sự hoặc quản trị viên mới có thể tạm dừng."
+
+#. module: pb_client_setup
+#: model:pb.cs.question,name:pb_client_setup.q_le_01
+msgid "Which countries’ training rules should we include?"
+msgstr "Cần áp dụng quy định đào tạo của những nước nào?"
+
+#. module: pb_client_setup
+#: model:pb.cs.question,example:pb_client_setup.q_le_01
+msgid "Include the safety training rules for Vietnam."
+msgstr "Áp dụng quy định đào tạo an toàn của Việt Nam."
+
+#. module: pb_client_setup
+#: model:pb.cs.question,detail:pb_client_setup.q_le_01
+msgid "Each country has a set of rules. Adding them gives nobody a course until you assign it."
+msgstr "Mỗi nước có một bộ quy định. Thêm quy định không tự giao khóa học cho ai."
+
+#. module: pb_client_setup
+#: model:pb.cs.question,answer_hint:pb_client_setup.q_le_01
+msgid "Country\nInclude rules"
+msgstr "Quốc gia\nÁp dụng quy định"
+
+#. module: pb_client_setup
+#: model:pb.cs.question,name:pb_client_setup.q_le_04
+msgid "How many trained people does each site need?"
+msgstr "Mỗi địa điểm cần bao nhiêu người đã qua đào tạo?"
+
+#. module: pb_client_setup
+#: model:pb.cs.question,example:pb_client_setup.q_le_04
+msgid "Our workshop needs two people trained in first aid."
+msgstr "Xưởng cần hai người đã học sơ cứu."
+
+#. module: pb_client_setup
+#: model:pb.cs.question,detail:pb_client_setup.q_le_04
+msgid "Payobook reports a shortage at a site. It does not check each shift."
+msgstr "Payobook báo thiếu người tại địa điểm. Hệ thống không kiểm tra từng ca."
+
+#. module: pb_client_setup
+#: model:pb.cs.question,answer_hint:pb_client_setup.q_le_04
+msgid "Site\nTraining\nMinimum trained people"
+msgstr "Địa điểm\nĐào tạo\nSố người đã học tối thiểu"
+
+#. module: pb_client_setup
+#: model:pb.cs.question,example:pb_client_setup.q_le_09
+msgid "Remind learners and tell their manager after five overdue days."
+msgstr "Nhắc người học và báo quản lý khi quá hạn năm ngày."
+
+#. module: pb_client_setup
+#: model:pb.cs.question,detail:pb_client_setup.q_le_09
+msgid "Learners get reminders three days before, one day before, on the due date and every three days after. Choose when to tell managers and HR."
+msgstr "Người học được nhắc trước ba ngày, trước một ngày, đúng hạn và mỗi ba ngày sau đó. Chọn khi báo quản lý và nhân sự."
+
+#. module: pb_client_setup
+#: model:pb.cs.question,answer_hint:pb_client_setup.q_le_09
+msgid "Reminders on\nDays late for manager\nDays late for HR"
+msgstr "Bật nhắc\nSố ngày trễ để báo quản lý\nSố ngày trễ để báo nhân sự"
+
+#. module: pb_client_setup
+#: model:pb.cs.question,name:pb_client_setup.q_le_10
+msgid "Should we remind people to renew certificates?"
+msgstr "Có nên nhắc mọi người gia hạn chứng chỉ không?"
+
+#. module: pb_client_setup
+#: model:pb.cs.question,example:pb_client_setup.q_le_10
+msgid "Turn on reminders and allow 30 days to renew."
+msgstr "Bật nhắc và cho phép gia hạn trước 30 ngày."
+
+#. module: pb_client_setup
+#: model:pb.cs.question,detail:pb_client_setup.q_le_10
+msgid "With reminders on, staff hear 60, 30 and 7 days before expiry and on the day. Managers hear from 14 days before. Courses usually allow 14 days to finish."
+msgstr "Khi bật nhắc, nhân viên được báo trước 60, 30 và 7 ngày và vào ngày hết hạn. Quản lý được báo từ 14 ngày trước. Khóa học thường cho 14 ngày để hoàn thành."
+
+#. module: pb_client_setup
+#: model:pb.cs.question,answer_hint:pb_client_setup.q_le_10
+msgid "Certificate reminders\nDays to renew"
+msgstr "Nhắc về chứng chỉ\nSố ngày để gia hạn"
+
+#. module: pb_client_setup
+#: model:pb.cs.question,example:pb_client_setup.q_le_14
+msgid "Each person can spend up to 500 dollars a year on outside courses."
+msgstr "Mỗi người được chi tối đa 500 đô la mỗi năm cho khóa học bên ngoài."
+
+#. module: pb_client_setup
+#: model:pb.cs.question,detail:pb_client_setup.q_le_14
+msgid "Give the year, amount and currency. Payobook refuses claims above the allowance."
+msgstr "Ghi năm, số tiền và loại tiền. Payobook từ chối yêu cầu vượt hạn mức."
+
+#. module: pb_client_setup
+#: model:pb.cs.question,name:pb_client_setup.q_le_16
+msgid "Should everyone see the guide and help in Payobook?"
+msgstr "Mọi người có nên thấy hướng dẫn và trợ giúp trong Payobook không?"
+
+#. module: pb_client_setup
+#: model:pb.cs.question,example:pb_client_setup.q_le_16
+msgid "Show the guide to everyone on this site."
+msgstr "Hiển thị hướng dẫn cho mọi người trên trang này."
+
+#. module: pb_client_setup
+#: model:pb.cs.question,detail:pb_client_setup.q_le_16
+msgid "One choice covers all staff in every company here."
+msgstr "Một lựa chọn áp dụng cho toàn bộ nhân viên của mọi công ty ở đây."
+
+#. module: pb_client_setup
+#: model:pb.cs.question,answer_hint:pb_client_setup.q_le_16
+msgid "Show the guide"
+msgstr "Hiển thị hướng dẫn"
+
+#. module: pb_client_setup
+#: model:pb.cs.question,example:pb_client_setup.q_ta_01
+msgid "Our goal year runs from April to March. Staff have 14 days to write goals."
+msgstr "Năm mục tiêu từ tháng 4 đến tháng 3. Nhân viên có 14 ngày để viết mục tiêu."
+
+#. module: pb_client_setup
+#: model:pb.cs.question,detail:pb_client_setup.q_ta_01
+msgid "Give the start and end dates and the number of days to write goals."
+msgstr "Ghi ngày bắt đầu, ngày kết thúc và số ngày để viết mục tiêu."
+
+#. module: pb_client_setup
+#: model:pb.cs.question,name:pb_client_setup.q_ta_02
+msgid "Which example goals can people copy?"
+msgstr "Mọi người có thể sao chép những mục tiêu mẫu nào?"
+
+#. module: pb_client_setup
+#: model:pb.cs.question,example:pb_client_setup.q_ta_02
+msgid "Shift leaders can copy a safety goal and adjust it."
+msgstr "Trưởng ca có thể sao chép và sửa mục tiêu an toàn."
+
+#. module: pb_client_setup
+#: model:pb.cs.question,detail:pb_client_setup.q_ta_02
+msgid "List useful examples. People choose which ones to add to their goal sheets."
+msgstr "Liệt kê các ví dụ hữu ích. Mỗi người tự chọn mục tiêu để thêm vào phiếu."
+
+#. module: pb_client_setup
+#: model:pb.cs.question,example:pb_client_setup.q_ta_05
+msgid "Our score is 60% goals, 30% skills and values, and 10% rated questions."
+msgstr "Điểm gồm 60% mục tiêu, 30% kỹ năng và giá trị, 10% câu hỏi có chấm điểm."
+
+#. module: pb_client_setup
+#: model:pb.cs.question,detail:pb_client_setup.q_ta_05
+msgid "Use whole percentages that add up to 100. Pay reviews use this score."
+msgstr "Dùng phần trăm nguyên có tổng bằng 100. Điểm này dùng khi xét lương."
+
+#. module: pb_client_setup
+#: model:pb.cs.question,example:pb_client_setup.q_ta_06
+msgid "Staff see their review as soon as the manager finishes."
+msgstr "Nhân viên xem đánh giá ngay khi quản lý hoàn tất."
+
+#. module: pb_client_setup
+#: model:pb.cs.question,detail:pb_client_setup.q_ta_06
+msgid "Choose immediate sharing or give the date HR wants staff to see the review."
+msgstr "Chọn chia sẻ ngay hoặc ghi ngày nhân sự muốn nhân viên xem đánh giá."
+
+#. module: pb_client_setup
+#: model:pb.cs.question,name:pb_client_setup.q_ta_09
+msgid "Which company values should people recognise each quarter?"
+msgstr "Mỗi quý nên ghi nhận những giá trị công ty nào?"
+
+#. module: pb_client_setup
+#: model:pb.cs.question,example:pb_client_setup.q_ta_09
+msgid "Each quarter we recognise teamwork and customer care."
+msgstr "Mỗi quý chúng tôi ghi nhận tinh thần đồng đội và chăm sóc khách hàng."
+
+#. module: pb_client_setup
+#: model:pb.cs.question,detail:pb_client_setup.q_ta_09
+msgid "List the values and explain each one. Recognition runs in quarters."
+msgstr "Liệt kê và giải thích từng giá trị. Việc ghi nhận diễn ra theo quý."
+
+#. module: pb_client_setup
+#: model:pb.cs.question,answer_hint:pb_client_setup.q_ta_09
+msgid "Value\nDescription\nOrder\nIcon\nCompany"
+msgstr "Giá trị\nMô tả\nThứ tự\nBiểu tượng\nCông ty"
+
+#. module: pb_client_setup
+#: model:pb.cs.question,example:pb_client_setup.q_ta_10
+msgid "Show work anniversaries only for people who agree."
+msgstr "Chỉ hiện ngày kỷ niệm làm việc của người đồng ý."
+
+#. module: pb_client_setup
+#: model:pb.cs.question,detail:pb_client_setup.q_ta_10
+msgid "Each person must agree before colleagues see either event. Birth years stay private."
+msgstr "Mỗi người phải đồng ý trước khi đồng nghiệp thấy từng sự kiện. Năm sinh luôn được giữ kín."
+
+#. module: pb_client_setup
+#: model:pb.cs.question,answer_hint:pb_client_setup.q_ta_10
+msgid "Event\nShow it"
+msgstr "Sự kiện\nHiển thị"
+
+#. module: pb_client_setup
+#: model:pb.cs.question,name:pb_client_setup.q_ws_10
+msgid "What email address should staff see on emails from Payobook?"
+msgstr "Nhân viên nên thấy địa chỉ nào trên email từ Payobook?"
+
+#. module: pb_client_setup
+#: model:pb.cs.question,example:pb_client_setup.q_ws_10
+msgid "Send payslip emails from our address payroll@example.com."
+msgstr "Gửi email phiếu lương từ địa chỉ payroll@example.com."
+
+#. module: pb_client_setup
+#: model:pb.cs.question,detail:pb_client_setup.q_ws_10
+msgid "Give only the address for the From line. Enter account details in Outgoing email."
+msgstr "Chỉ ghi địa chỉ ở dòng người gửi. Nhập thông tin tài khoản trong phần Email gửi đi."
+
+#. module: pb_client_setup
+#: model:pb.cs.question,example:pb_client_setup.q_ws_14
+msgid "Use made-up records only after the team agrees."
+msgstr "Chỉ dùng hồ sơ giả khi nhóm đồng ý."
+
+#. module: pb_client_setup
+#: model:pb.cs.question,detail:pb_client_setup.q_ws_14
+msgid "Example people appear on this site with your real staff."
+msgstr "Người mẫu xuất hiện trên trang này cùng nhân viên thật."
+
+#. module: pb_client_setup
+#: model:pb.cs.question,example:pb_client_setup.q_ws_15
+msgid "Our IT team connects the approved service in Settings."
+msgstr "Nhóm công nghệ kết nối dịch vụ đã duyệt trong Cài đặt."
+
+#. module: pb_client_setup
+#: model:pb.cs.question,name:pb_client_setup.q_ws_16
+msgid "May PayAI look things up or prepare changes for staff?"
+msgstr "PayAI có thể tra cứu hoặc chuẩn bị thay đổi cho nhân viên không?"
+
+#. module: pb_client_setup
+#: model:pb.cs.question,detail:pb_client_setup.q_ws_16
+msgid "Choose whether PayAI can look up information or also prepare a change for someone to check."
+msgstr "Chọn cho PayAI tra cứu thông tin hoặc chuẩn bị cả thay đổi để có người kiểm tra."
+
+#. module: pb_client_setup
+#: model:pb.cs.question,name:pb_client_setup.q_ws_19
+msgid "Which permanent roles do people need?"
+msgstr "Mọi người cần những vai trò lâu dài nào?"
+
+#. module: pb_client_setup
+#: model:pb.cs.question,example:pb_client_setup.q_ws_19
+msgid "Our payroll lead needs the payroll role for this company."
+msgstr "Trưởng nhóm lương cần vai trò tính lương cho công ty này."
+
+#. module: pb_client_setup
+#: model:pb.cs.question,detail:pb_client_setup.q_ws_19
+msgid "This is a note only. Your access team gives roles in Settings › Roles. List approval cover separately."
+msgstr "Đây chỉ là ghi chú. Nhóm quản lý quyền cấp vai trò trong Cài đặt › Vai trò. Ghi riêng người duyệt thay."
+
+#. module: pb_client_setup
+#: model:pb.cs.question,answer_hint:pb_client_setup.q_ws_19
+msgid "Person\nPermanent role\nCompany\nReason"
+msgstr "Người\nVai trò lâu dài\nCông ty\nLý do"
+
+#. module: pb_client_setup
+#: model:pb.cs.question,example:pb_client_setup.q_ws_21
+msgid "Our hiring lead looks after a local recruitment agency."
+msgstr "Trưởng nhóm tuyển dụng phụ trách một đơn vị tuyển dụng địa phương."
+
+#. module: pb_client_setup
+#: model:pb.cs.question,detail:pb_client_setup.q_ws_21
+msgid "Give the supplier’s name, service, country, work contact and the person who looks after them."
+msgstr "Ghi tên nhà cung cấp, dịch vụ, quốc gia, liên hệ công việc và người phụ trách."
+
+#. module: pb_client_setup
+#: model:pb.cs.question,answer_hint:pb_client_setup.q_ws_21
+msgid "Supplier name\nService\nCountry\nContact\nWork email\nPerson responsible"
+msgstr "Tên nhà cung cấp\nDịch vụ\nQuốc gia\nLiên hệ\nEmail công việc\nNgười phụ trách"
+
+#. module: pb_client_setup
+#: model:pb.cs.question,example:pb_client_setup.q_ws_22
+msgid "Our agreement ends on 31 December. Renewal is due on 1 December."
+msgstr "Hợp đồng kết thúc ngày 31 tháng 12. Hạn gia hạn là ngày 1 tháng 12."
+
+#. module: pb_client_setup
+#: model:pb.cs.question,detail:pb_client_setup.q_ws_22
+msgid "Give the supplier, what the agreement covers, its end date and the renewal date."
+msgstr "Ghi nhà cung cấp, nội dung hợp đồng, ngày kết thúc và ngày gia hạn."
+
+#. module: pb_client_setup
+#: model:pb.cs.question,answer_hint:pb_client_setup.q_ws_22
+msgid "Supplier\nWhat it covers\nEnd date\nRenewal date"
+msgstr "Nhà cung cấp\nNội dung\nNgày kết thúc\nNgày gia hạn"
+
+#. module: pb_client_setup
+#: model:pb.cs.question,example:pb_client_setup.q_ws_23
+msgid "Ask the administrator to check the history of changes."
+msgstr "Nhờ quản trị viên kiểm tra lịch sử thay đổi."
+
+#. module: pb_client_setup
+#: model:pb.cs.question,name:pb_client_setup.q_cm_02
+msgid "Who usually writes announcements for this company?"
+msgstr "Ai thường viết thông báo cho công ty này?"
+
+#. module: pb_client_setup
+#: model:pb.cs.question,example:pb_client_setup.q_cm_02
+msgid "Our local HR lead writes company announcements."
+msgstr "Trưởng phòng nhân sự địa phương viết thông báo công ty."
+
+#. module: pb_client_setup
+#: model:pb.cs.question,detail:pb_client_setup.q_cm_02
+msgid "Name one person for this company. Leave it blank to use the HR lead."
+msgstr "Ghi một người cho công ty này. Để trống nếu chọn trưởng phòng nhân sự."
+
+#. module: pb_client_setup
+#: model:pb.cs.question,example:pb_client_setup.q_cm_03
+msgid "Send new questions to our HR lead."
+msgstr "Gửi câu hỏi mới đến trưởng phòng nhân sự."
+
+#. module: pb_client_setup
+#: model:pb.cs.question,detail:pb_client_setup.q_cm_03
+msgid "Choose one person or the HR team’s shared list. Older questions stay where they are."
+msgstr "Chọn một người hoặc danh sách chung của phòng nhân sự. Câu hỏi cũ giữ nguyên."
+
+#. module: pb_client_setup
+#: model:pb.cs.question,answer_hint:pb_client_setup.q_cm_03
+msgid "Person or shared HR list"
+msgstr "Người hoặc danh sách chung của nhân sự"
+
+#. module: pb_client_setup
+#: model:pb.cs.question,name:pb_client_setup.q_cm_04
+msgid "Which calendar does your company use?"
+msgstr "Công ty bạn dùng lịch nào?"
+
+#. module: pb_client_setup
+#: model:pb.cs.question,example:pb_client_setup.q_cm_04
+msgid "Our staff use their work calendars in Microsoft."
+msgstr "Nhân viên dùng lịch công việc trên Microsoft."
+
+#. module: pb_client_setup
+#: model:pb.cs.question,detail:pb_client_setup.q_cm_04
+msgid "Name the calendar service. Each person connects their own calendar."
+msgstr "Ghi tên dịch vụ lịch. Mỗi người tự kết nối lịch của mình."
+
+#. module: pb_client_setup
+#: model:pb.cs.question,answer_hint:pb_client_setup.q_cm_04
+msgid "Calendar service"
+msgstr "Dịch vụ lịch"
+
+#. module: pb_client_setup
+#: model:pb.cs.question,detail:pb_client_setup.q_cm_06
+msgid "For each form, list the steps, who handles each one, how long it takes and who follows up if it is late."
+msgstr "Với mỗi biểu mẫu, ghi các bước, người phụ trách, thời gian và người theo dõi khi trễ."
+
+#. module: pb_client_setup
+#: model:pb.cs.question,answer_hint:pb_client_setup.q_cm_06
+msgid "Process\nWhat starts it\nForm details\nStep\nPerson or team\nTime allowed\nWho follows up"
+msgstr "Quy trình\nĐiều kiện bắt đầu\nNội dung biểu mẫu\nBước\nNgười hoặc nhóm\nThời hạn\nNgười theo dõi"
+
+#. module: pb_client_setup
+#: model:pb.cs.question,detail:pb_client_setup.q_cm_09
+msgid "Give blank letters and a made-up example. Leave out real people and cases."
+msgstr "Gửi thư mẫu trống và ví dụ giả. Bỏ tên thật và vụ việc thật."
+
+#. module: pb_client_setup
+#: model:pb.cs.question,example:pb_client_setup.q_cm_10
+msgid "All staff can read the handbook. Only the HR department can read the hiring guide."
+msgstr "Mọi nhân viên có thể đọc sổ tay. Chỉ phòng nhân sự được đọc hướng dẫn tuyển dụng."
+
+#. module: pb_client_setup
+#: model:pb.cs.question,detail:pb_client_setup.q_cm_10
+msgid "Name each policy and the departments that may read it. Use a sample with no personal details."
+msgstr "Ghi từng chính sách và phòng ban được đọc. Dùng mẫu không có dữ liệu cá nhân."
+
+#. module: pb_client_setup
+#: model:pb.cs.question,name:pb_client_setup.q_in_01
+msgid "Which systems should Payobook get information from?"
+msgstr "Payobook cần lấy thông tin từ hệ thống nào?"
+
+#. module: pb_client_setup
+#: model:pb.cs.question,example:pb_client_setup.q_in_01
+msgid "Payobook gets attendance records from our time clock."
+msgstr "Payobook lấy dữ liệu chấm công từ máy chấm công."
+
+#. module: pb_client_setup
+#: model:pb.cs.question,detail:pb_client_setup.q_in_01
+msgid "List what Payobook should collect. These connections cannot send pay totals to another system."
+msgstr "Liệt kê thông tin Payobook cần lấy. Các kết nối này không thể gửi tổng lương sang hệ thống khác."
+
+#. module: pb_client_setup
+#: model:pb.cs.question,answer_hint:pb_client_setup.q_in_01
+msgid "System\nCompany\nCountry\nOwner\nInformation to collect"
+msgstr "Hệ thống\nCông ty\nQuốc gia\nNgười phụ trách\nThông tin cần lấy"
+
+#. module: pb_client_setup
+#: model:pb.cs.question,example:pb_client_setup.q_in_02
+msgid "Collect clock readings every night at 10 pm local time."
+msgstr "Lấy số liệu chấm công lúc 10 giờ tối hàng ngày theo giờ địa phương."
+
+#. module: pb_client_setup
+#: model:pb.cs.question,detail:pb_client_setup.q_in_02
+msgid "Give the days and local time when Payobook should collect each set of records."
+msgstr "Ghi ngày và giờ địa phương để Payobook lấy từng nhóm dữ liệu."
+
+#. module: pb_client_setup
+#: model:pb.cs.question,answer_hint:pb_client_setup.q_in_02
+msgid "Connection\nHow often\nDay\nLocal time"
+msgstr "Kết nối\nTần suất\nNgày\nGiờ địa phương"
+
+#. module: pb_client_setup
+#: model:pb.cs.question,detail:pb_client_setup.q_in_03
+msgid "Show the headings and one made-up row. Leave out real staff details."
+msgstr "Cho biết tiêu đề cột và một dòng giả. Bỏ thông tin nhân viên thật."
+
+#. module: pb_client_setup
+#: model:pb.cs.question,detail:pb_client_setup.q_in_04
+msgid "Show the headings and one made-up row. Explain how to match people and convert dates or amounts."
+msgstr "Ghi tiêu đề cột và một dòng giả. Giải thích cách đối chiếu nhân viên và đổi ngày hoặc số tiền."
+
+#. module: pb_client_setup
+#: model:pb.cs.question,example:pb_client_setup.q_in_07
+msgid "Apply a new work phone number straight away."
+msgstr "Cập nhật ngay số điện thoại công việc mới."
+
+#. module: pb_client_setup
+#: model:pb.cs.question,detail:pb_client_setup.q_in_07
+msgid "Choose whether routine details need approval. Pay and bank details keep their own rules."
+msgstr "Chọn xem thông tin thông thường có cần duyệt không. Lương và thông tin ngân hàng giữ quy định riêng."
+
+#. module: pb_client_setup
+#: model:pb.cs.question,example:pb_client_setup.q_in_09
+msgid "Send all site managers the same staff count report on day 1 of each month."
+msgstr "Gửi cùng báo cáo số nhân viên cho mọi quản lý địa điểm vào ngày 1 hàng tháng."
+
+#. module: pb_client_setup
+#: model:pb.cs.question,detail:pb_client_setup.q_in_09
+msgid "Everyone gets the same report. For monthly reports choose a day from 1 to 28."
+msgstr "Mọi người nhận cùng báo cáo. Với báo cáo tháng, chọn ngày từ 1 đến 28."
+
+#. module: pb_client_setup
+#: model:pb.cs.question,name:pb_client_setup.q_in_10
+msgid "When should a change in take-home pay be checked?"
+msgstr "Khi nào cần kiểm tra thay đổi lương thực nhận?"
+
+#. module: pb_client_setup
+#: model:pb.cs.question,example:pb_client_setup.q_in_10
+msgid "Flag a change of 20% in one person’s take-home pay."
+msgstr "Đánh dấu thay đổi 20% trong lương thực nhận của một người."
+
+#. module: pb_client_setup
+#: model:pb.cs.question,detail:pb_client_setup.q_in_10
+msgid "The pay run shows a warning for each person. It does not send an email."
+msgstr "Bảng lương hiện cảnh báo cho từng người. Hệ thống không gửi email."
+
+#. module: pb_client_setup
+#: model:pb.cs.question,detail:pb_client_setup.q_in_15
+msgid "Give the headings and one made-up row for each layout. Leave out bank details."
+msgstr "Ghi tiêu đề cột và một dòng giả cho từng mẫu. Bỏ thông tin ngân hàng."
+
+#. module: pb_client_setup
+#: model:pb.cs.question,example:pb_client_setup.q_ns_13
+msgid "Ask the access team about extra codes for office sign-ins."
+msgstr "Hỏi nhóm quản lý quyền về mã bổ sung khi đăng nhập văn phòng."
+
+#. module: pb_client_setup
+#: model:pb.cs.question,detail:pb_client_setup.q_py_17
+msgid "Give the bank’s headings and one made-up payment row. List any other payroll or accounting layouts separately. Leave out real bank details."
+msgstr "Ghi tiêu đề cột của ngân hàng và một dòng thanh toán giả. Liệt kê riêng mẫu lương hoặc kế toán khác. Bỏ dữ liệu ngân hàng thật."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/workbook.py:0
+#. odoo-javascript
+#: code:addons/pb_client_setup/static/src/review.xml:0
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.answers
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.collect
+#: model_terms:ir.ui.view,arch_db:pb_client_setup.document
+msgid "Never type a password or a key here."
+msgstr "Không bao giờ nhập mật khẩu hoặc khóa ở đây."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/credentials.py:0
+msgid "Remove the password or key and try again."
+msgstr "Hãy xóa mật khẩu hoặc khóa rồi thử lại."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/question_editor.py:0
+msgid "As soon as the manager finishes"
+msgstr "Ngay khi quản lý hoàn tất"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/question_editor.py:0
+msgid "From a date HR chooses"
+msgstr "Từ ngày phòng nhân sự chọn"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/review.py:0
+msgid "Hiring by country"
+msgstr "Tuyển dụng theo quốc gia"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/review.py:0
+msgid "Who hears about extra costs"
+msgstr "Người được báo về chi phí tăng thêm"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/review.py:0
+msgid "Before the first day"
+msgstr "Trước ngày đầu tiên"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/review.py:0
+msgid "Joining papers"
+msgstr "Giấy tờ nhận việc"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/review.py:0
+msgid "Interview rules"
+msgstr "Quy định phỏng vấn"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/review.py:0
+msgid "Agency waiting time"
+msgstr "Thời gian chờ của đơn vị tuyển dụng"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/review.py:0
+msgid "Training by country"
+msgstr "Đào tạo theo quốc gia"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/review.py:0
+msgid "Course reminders"
+msgstr "Nhắc về khóa học"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/review.py:0
+msgid "Certificate reminders"
+msgstr "Nhắc về chứng chỉ"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/review.py:0
+msgid "Daily course limit"
+msgstr "Giới hạn khóa học mỗi ngày"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/review.py:0
+msgid "Course feedback"
+msgstr "Phản hồi về khóa học"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/review.py:0
+msgid "Training reports"
+msgstr "Báo cáo đào tạo"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/review.py:0
+msgid "Help in Payobook"
+msgstr "Trợ giúp trong Payobook"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/review.py:0
+msgid "Review score"
+msgstr "Điểm đánh giá"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/review.py:0
+msgid "When staff see reviews"
+msgstr "Khi nhân viên xem đánh giá"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/review.py:0
+msgid "Staff wall"
+msgstr "Bảng tin nhân viên"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/review.py:0
+msgid "Who answers staff questions"
+msgstr "Người trả lời câu hỏi của nhân viên"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/review.py:0
+msgid "Staff details from a sheet"
+msgstr "Thông tin nhân viên từ bảng tính"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/review.py:0
+msgid "Policy questions"
+msgstr "Câu hỏi về chính sách"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/review.py:0
+msgid "Suppliers"
+msgstr "Nhà cung cấp"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/review.py:0
+msgid "The Payobook team does this."
+msgstr "Nhóm Payobook làm việc này."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/review.py:0
+msgid "Open the list and choose Columns."
+msgstr "Mở danh sách và chọn Cột."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/review.py:0
+msgid "For review only"
+msgstr "Chỉ để xem xét"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/review.py:0
+msgid "Home › Policies"
+msgstr "Trang chủ › Chính sách"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/review.py:0
+msgid "Home › Settings"
+msgstr "Trang chủ › Cài đặt"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/review.py:0
+msgid "Settings › Need a setting not shown above?"
+msgstr "Cài đặt › Bạn cần cài đặt không có ở trên?"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/review.py:0
+msgid "Hiring › Settings"
+msgstr "Tuyển dụng › Cài đặt"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/review.py:0
+msgid "Talent › Settings"
+msgstr "Nhân tài › Cài đặt"

@@ -702,7 +702,8 @@ class ReleasedAnswers(unittest.TestCase):
                 if key in ('PY-11', 'PY-29'):
                     self.assertEqual((answer.state, answer.revision), ('answered', 1))
                     continue
-                self.assertEqual((answer.state, answer.revision), ('open', 1), key)
+                expected = 'answered' if key == 'WS-19' else 'open'
+                self.assertEqual((answer.state, answer.revision), (expected, 1), key)
                 ns['_answer'](answer, False, False)
                 self.assertEqual(answer.revision, 1)
                 live = Record(value=raw, state='answered', question_id=question, plan_id=answer.plan_id)
@@ -715,7 +716,10 @@ class ReleasedAnswers(unittest.TestCase):
                 self.assertTrue(answer.released_current)
                 self.assertEqual(answer.released_value, raw)
         self.assertTrue(set('PE-02 PE-10 PE-16 PE-24 AT-07 WF-19 WF-21 WF-22'.split()) <= changed)
-        self.assertEqual(len(changed), 54)
+        stage_eight = set('HI-02 HI-04 HI-07 HI-09 HI-15 OP-02 LE-01 LE-04 LE-09 LE-10 LE-16 '
+                          'TA-09 TA-10 WS-19 WS-21 WS-22 CM-03 CM-04 CM-06 IN-01 IN-02'.split())
+        self.assertTrue(stage_eight <= changed)
+        self.assertEqual(len(changed - stage_eight), 54)
 
 
 if __name__ == '__main__':

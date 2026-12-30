@@ -185,7 +185,8 @@ export class SetupReview extends Component {
         if (row.pack === "workforce_menu") {
             return this.openTarget("pb_workforce_setup.action_setup_studio", {pb_wfs_menu: true}, true);
         }
-        return this.openTarget(row.link.action, row.link.context);
+        // A new tab can lose the requested section and show the last one used.
+        return this.openTarget(row.link.action, row.link.context, Boolean(row.link.context?.pb_lens));
     }
     async checkDraft(row) {
         if (this.state.busy) return;

@@ -322,8 +322,11 @@ class ClientAnswers(http.Controller):
                                 'status': progress[q.id]['label'] if progress else self._status(q, saved), 'example': example, 'detail': detail})
             for old in historical.filtered(lambda row: row.question_id.area_id == area):
                 q = old.question_id
+                destination = q.retired_into.name
+                if q.bank_key == 'OP-04':
+                    destination += ' · ' + plan.env.ref('pb_client_setup.q_hi_15').name
                 entries.append(dict(id=q.id, name=q.name, status=request.env._('Earlier answer'),
-                    later=request.env._('Now asked under %(question)s', question=q.retired_into.name),
+                    later=request.env._('Now asked under %(question)s', question=destination),
                     history="\n".join(filter(None, [old._explanation() or q._legacy_summary(old.value or {}),
                                                      *old.file_ids.mapped('name')]))))
             ready = [entry for entry in entries if not entry.get('later')]
@@ -392,8 +395,8 @@ class ClientAnswers(http.Controller):
                                  for q in path_questions.sorted('sequence') if q != current]
             at = ids.index(current.id)
             value = answer.value or {} if answer else {}
-            from ..models.reading import _LOCAL_CLAIMS, local_pay_answer
-            data['local_pay'] = local_pay_answer(current) or current.adapter_key in _LOCAL_CLAIMS
+            from ..models.reading import _LOCAL_CLAIMS, _PRIVATE_FILES, local_pay_answer
+            data['local_pay'] = local_pay_answer(current) or current.adapter_key in _LOCAL_CLAIMS or current.bank_key in _PRIVATE_FILES
             pack = current._pack()
             if answer.released_value and not table and not data['with_colleague']:
                 if answer._choice_words() and value == answer.released_value and not answer.released_current:

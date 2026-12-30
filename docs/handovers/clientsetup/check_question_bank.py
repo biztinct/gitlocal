@@ -3,11 +3,13 @@
 import ast
 import json
 import re
+import runpy
 import subprocess
 import unittest
 from pathlib import Path
 from xml.etree import ElementTree
 
+from render_question_bank import STAGE_EIGHT_HIDDEN, STAGE_EIGHT_MERGED
 from render_question_bank import GUIDE, CLAIM_HISTORY, COMPANY_HISTORY, HISTORY_ONLY, PAY_HISTORY, OVERTIME_HISTORY, ROSTER_HISTORY, PROTOTYPE, questions, render, update_prototype
 
 HERE = Path(__file__).resolve().parent
@@ -233,6 +235,47 @@ class QuestionBankCoverage(unittest.TestCase):
             if key in COMPANY_HISTORY:
                 self.assertEqual(record.find("field[@name='hidden_from_client']").get("eval"), "True")
 
+    def test_stage_eight_catalogue_and_history(self):
+        module = ROOT / "pb_client_setup"
+        records = {r.findtext("field[@name='bank_key']"): r for path in (module / 'data').glob('*questions.xml')
+                   for r in ElementTree.parse(path).findall("record")}
+        hidden = set("IN-13 IN-14 NS-16 NS-17 NS-21 NS-23 NS-28 WS-14 WS-15 WS-18 WS-20 WS-23 WS-25 "
+                     "NS-13 NS-14 NS-15 NS-22 NS-24 NS-26 NS-27 NS-31 HI-12 HI-18 NS-11 NS-18 NS-29".split())
+        self.assertEqual(STAGE_EIGHT_HIDDEN, hidden)
+        self.assertEqual(STAGE_EIGHT_MERGED, dict(zip(
+            "IN-05 IN-10 IN-15 CM-07 CM-08 HI-19 OP-04 OP-10".split(),
+            "PY-13 PY-12 PY-17 CM-06 CM-06 AP-23 HI-14 LE-10".split())))
+        guide = GUIDE.read_text()
+        for _, key, name, example, detail in questions(BANK):
+            record = records.get(key)
+            if record is None or record.find("field[@name='area_id']").get('ref') not in (
+                    'area_plat', 'area_hire', 'area_talent', 'area_learn', 'area_connected'):
+                continue
+            with self.subTest(key=key):
+                self.assertEqual([name, example, detail], [record.findtext(f"field[@name='{field}']")
+                                                         for field in ("name", "example", "detail")])
+                self.assertEqual(f'<article id="{key}"' in guide, key not in hidden and key not in STAGE_EIGHT_MERGED)
+                if key in hidden:
+                    self.assertEqual(record.find("field[@name='hidden_from_client']").get("eval"), "True")
+                if key in STAGE_EIGHT_MERGED:
+                    self.assertEqual(record.find("field[@name='retired_into']").get("ref"),
+                                     records[STAGE_EIGHT_MERGED[key]].get("id"))
+        roles = next(row for row in QUESTIONS if row[0].strip() == "WS-19")
+        self.assertIn("Settings › Roles", roles[3])
+        self.assertNotIn("pb.access.grant", BANK)
+        self.assertNotIn("payroll.analytics.settings", BANK)
+        self.assertNotIn("pb.support.access", BANK)
+
+    def test_private_text(self):
+        private = runpy.run_path(str(ROOT / "pb_client_setup/credentials.py"))['looks_private']
+        for text in ("password: sample", "client_secret=example", "API key is sample", "Bearer abc123456",
+                     "sk-proj-abcdefghijklmnop", "https://user:sample@example.invalid", "Sample!23",
+                     "Mật khẩu: ví dụ", "kata sandi = contoh", "-----BEGIN PRIVATE KEY-----"):
+            self.assertTrue(private({"rows": [{"0": text}]}), text)
+        for text in ("Use a work password", "Password reset email", "Basic training", "The key contact is HR",
+                     "2027-04-01", "Team1@example.invalid", "10% of monthly pay"):
+            self.assertFalse(private(text), text)
+
     def test_claims_and_travel(self):
         records = {r.findtext("field[@name='bank_key']"): r for r in
                    ElementTree.parse(ROOT / "pb_client_setup/data/more_questions.xml").findall("record")}
@@ -384,7 +427,7 @@ class QuestionBankCoverage(unittest.TestCase):
     def test_upgrade_keeps_english_fallback_with_only_vietnamese_active(self):
         from types import SimpleNamespace
 
-        for version in ("16.0.0", "16.5.0", "17.0.0", "17.1.5", "17.1.8", "17.1.9"):
+        for version in ("16.0.0", "16.5.0", "17.0.0", "17.1.5", "17.1.8", "17.1.9", "18.0.0"):
             path = ROOT / "pb_client_setup/migrations" / ("19.0." + version) / "post-migrate.py"
             function = next(node for node in ast.parse(path.read_text()).body if isinstance(node, ast.FunctionDef))
             # Exercise the actual restore loop without changing installed languages.

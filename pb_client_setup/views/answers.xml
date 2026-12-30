@@ -104,6 +104,7 @@
           <main class="pbgs-stage">
 
             <div class="pbgs-q"><span t-if="not route_table" class="pbgs-eyebrow" t-out="current.area_id.name"/><h1 t-out="table_title if route_table else current.name"/>
+              <p class="pbgs-hint">Never type a password or a key here.</p>
               <div t-if="not pack" class="cs-controls"><button type="button" data-help="example" class="cs-link" aria-controls="cs-example" aria-expanded="false">Example</button>
               <button type="button" data-help="detail" class="cs-link" aria-controls="cs-detail" aria-expanded="false">Details</button></div>
               <p t-if="not pack" id="cs-example" data-help-copy="example" class="cs-copy" hidden="hidden" t-out="current.example"/>

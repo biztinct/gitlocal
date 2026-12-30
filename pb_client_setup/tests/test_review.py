@@ -1,3 +1,5 @@
+from pathlib import Path
+import runpy
 from unittest.mock import patch
 
 from odoo import Command, fields
@@ -349,7 +351,72 @@ class TestReview(TransactionCase):
             self.assertEqual(requirement.accepted_correction or False,
                              requirement.reviewed if choice != 'read' else False)
 
-    def test_access_routes_and_does_not_repeat(self):
+    def test_roles_are_notes_even_after_an_earlier_acceptance(self):
+        from ..models.setting_adapters import adapter_for
+        value = {'rows': [{'0': 'Shift lead', '1': 'Payroll', '2': self.company.name}]}
+        answer = self.answer('ws_19', value)
+        self.assertIsNone(adapter_for(self.env, answer.question_id))
+        self.service._save_review(answer, answer._current_requirement(), dict(decision='accepted', reviewed=value))
+
+        def counts():
+            return [self.env[model].search_count([]) for model in (
+                'res.users', 'pb.access.request', 'pb.access.delegation', 'mail.mail')]
+
+        before = counts()
+        row = self.change()['rows'][0]
+        self.assertEqual(row['kind'], 'manual')
+        self.assertEqual(row['link']['action'], 'biz_access.action_pb_access_board')
+        self.assertIn('Shift lead', row['text'])
+        for action, posted in [('apply', value), ('accept', value), ('update', [answer.id])]:
+            with self.assertRaises(UserError):
+                self.change(action, answer, posted)
+        self.assertEqual(counts(), before)
+
+    def test_earlier_review_completion_means_the_manager_finished(self):
+        answer = self.answer('ta_06', dict(choice='complete', words=''))
+        migration = Path(__file__).parents[1] / 'migrations/19.0.18.0.0/end-migrate.py'
+        runpy.run_path(str(migration))['migrate'](self.env.cr, '19.0.17.18.0')
+        self.assertEqual(answer.value['choice'], 'manager_done')
+        self.assertEqual(answer.released_value['choice'], 'complete')
+        self.assertEqual((answer.revision, answer.state), (1, 'answered'))
+
+    def test_stage_eight_upgrade_keeps_old_headings_and_review_choices(self):
+        path = Path(__file__).parents[1] / 'migrations/19.0.18.0.0'
+        role = self.answer('ws_19', {'rows': [{'0': 'Coordinator', '3': 'April', '4': 'Training', '5': 'Deputy'}]})
+        supplier = self.answer('ws_21', {'rows': [{'0': 'Printing', '4': 'No access'}]})
+        review = self.answer('ta_06', {'choice': 'release'})
+        for stage in ('pre', 'post', 'end'):
+            runpy.run_path(str(path / (stage + '-migrate.py')))['migrate'](self.env.cr, '19.0.17.18.0')
+        self.assertEqual(role.revision, 1)
+        self.assertIn('Access dates: April', role._answer_text())
+        self.assertIn('Cover: Deputy', role._answer_text())
+        self.assertIn('Allowed access: No access', supplier._answer_text())
+        self.assertEqual(supplier.state, 'open')
+        self.assertEqual(review.state, 'open')
+        self.assertIn('When it is shared', review._answer_text())
+        self.assertEqual([c['key'] for c in review.question_id._choices()], ['manager_done', 'date'])
+        with self.assertRaises(UserError):
+            review.question_id._clean_answer({'choice': 'release'})
+        rows = self.service.review_settings()['rows']
+        self.assertEqual([(r['id'], r['kind']) for r in rows], [(role.id, 'manual')])
+
+    def test_stage_eight_review_links(self):
+        for key, action, lens in (
+                ('ws_01', False, None), ('ws_19', 'biz_access.action_pb_access_board', None),
+                ('ws_13', 'pb_tenancy.action_support_access', None),
+                ('ws_17', 'pb_home_hub.action_pb_home_hub', 'policies'),
+                ('hi_01', 'pb_hiring.action_pb_hiring_countries', None),
+                ('op_02', 'pb_hiring.action_pb_hiring_hub', 'workspace_settings'),
+                ('le_12', 'pb_learning_hub.action_pb_learning_hub', 'workspace_settings'),
+                ('ta_05', 'pb_talent_hub.action_pb_talent_hub', 'workspace_settings'),
+                ('in_11', 'pb_people_hub.action_pb_people_hub', 'plan')):
+            with self.subTest(question=key):
+                q = self.env.ref('pb_client_setup.q_' + key)
+                link = self.service._manual_link(q)
+                self.assertEqual(link['action'], action if action and self.env.ref(action, False) else False)
+                self.assertEqual(link['context'].get('pb_lens'), lens)
+
+    def test_existing_access_request_does_not_repeat(self):
         self._check_access_request(imported=False)
 
     def test_imported_role_keeps_the_same_pending_request_after_a_note(self):
@@ -376,7 +443,7 @@ class TestReview(TransactionCase):
     def test_corrected_refusal_while_talking_survives_saving_the_same_role(self):
         self._check_access_request(imported=True, corrected=True, reject=True, during='talk')
 
-    def test_refusal_leaves_a_different_role_as_a_draft(self):
+    def test_refusal_leaves_a_different_role_as_a_note(self):
         self._check_access_request(imported=True, reject=True, during='change')
 
     def test_refusal_clears_hidden_correction_after_a_different_role(self):
@@ -413,6 +480,7 @@ class TestReview(TransactionCase):
         original = {'rows': [{**accepted['rows'][0], '1': 'Earlier role'}]} if corrected else accepted
         row = self.answer('ws_19', original)
         actor = self.service
+        self.env['pb.access.request']._approval_seed_default(self.company)
         if corrected or reject:
             users = self.env['res.users'].with_context(no_reset_password=True)
             contact_user = users.create(dict(name='Fern Lane', login='role-contact@example.invalid',
@@ -425,7 +493,6 @@ class TestReview(TransactionCase):
                 company_id=self.company.id, company_ids=[Command.set(self.company.ids)],
                 group_ids=[Command.set(self.env.ref('base.group_user').ids)]))
             approver.write({'group_ids': [Command.link(self.env.ref('biz_access.group_access_manager').id)]})
-            self.env['pb.access.request']._approval_seed_default(self.company)
             responsibility = self.env['biz.approval.role'].search([('key', '=', 'approver')], limit=1)
             holders = self.env['biz.approval.responsibility']
             holders.search([('company_id', '=', self.company.id),
@@ -434,9 +501,21 @@ class TestReview(TransactionCase):
                                 scope_label=self.company.name, user_id=approver.id))
         if imported:
             row.write(dict(sheet_revision=row.revision, sheet_filename='Roles.xlsx'))
-        self.change('accept', row, accepted if corrected else None)
-        self.service = self.service.with_context(biz_access_engine_apply=True)
-        result = (self.change('apply', row) if imported else self.change())['rows'][0]
+        # Recreate an already submitted request on the owning board. There
+        # is no longer a route from a new answer to a role request.
+        board = self.env['pb.access'].with_company(self.company)
+        self.assertTrue(board._roles_route_live())
+        pending = board.grant(role.id, user.id)
+        self.assertTrue(pending.get('pending'), pending)
+        self.env['pb.cs.requirement'].create(dict(
+            answer_id=row.id, revision=row.revision, decision='pending', reviewed=accepted,
+            request_ref=pending['request_id'], records=[pending['access_request_id']],
+            fingerprint=self.service._fingerprint(row, accepted),
+            accepted_correction=accepted if corrected else False,
+            correction_base=dict(value=original) if corrected else False))
+        migration = Path(__file__).parents[1] / 'migrations/19.0.18.0.0/end-migrate.py'
+        runpy.run_path(str(migration))['migrate'](self.env.cr, '19.0.17.18.0')
+        result = self.service.review_settings()['rows'][0]
         self.assertEqual(result['kind'], 'pending', result)
         if imported:
             actor._save_answer(row.question_id.id, row.revision, 'clarify', dict(words='Morning staff'))
@@ -498,7 +577,7 @@ class TestReview(TransactionCase):
                 self.assertFalse(row._current_requirement().decision)
                 plan, _contact = actor._document_actor()
                 lines, _skipped = plan._form_lines(plan, row.question_id, document=True)
-                expected = 'draft' if after else 'rejected'
+                expected = 'manual' if after else 'rejected'
                 self.assertEqual(lines[0][0]['kind'], expected)
                 self.assertFalse(lines[0][0]['corrected'])
                 self.assertEqual(saved.refusal_revision, refused_revision)
@@ -514,14 +593,17 @@ class TestReview(TransactionCase):
             self.assertFalse(later.filtered(lambda r: r.accepted_correction or r.correction_base))
             if after:
                 draft = self.service.review_settings()['rows'][0]
-                self.assertEqual((draft['kind'], draft['value']), ('draft', original))
+                self.assertEqual(draft['kind'], 'manual')
+                self.assertIn(original['rows'][0]['1'], draft['text'])
                 self.assertFalse(draft['corrected'] or draft.get('request'))
                 self.assertIn('reason.txt' if after == 'file' else 'New duties', draft['text'])
-                self.assertEqual(self.change('accept', row, accepted)['rows'][0]['kind'], 'set')
+                with self.assertRaises(UserError):
+                    self.change('accept', row, accepted)
                 return
             if during == 'change':
                 draft = self.service.review_settings()['rows'][0]
-                self.assertEqual((draft['kind'], draft['value']), ('draft', different))
+                self.assertEqual(draft['kind'], 'manual')
+                self.assertIn(different['rows'][0]['1'], draft['text'])
                 self.assertFalse(draft['corrected'])
                 actor._save_answer(row.question_id.id, row.revision, 'save', original)
                 self.assertFalse(self.service.review_settings()['rows'][0]['corrected'])
@@ -546,16 +628,14 @@ class TestReview(TransactionCase):
                 return
             actor._save_answer(row.question_id.id, row.revision, 'clarify', dict(words='Confirmed by the team'))
             draft = self.change()['rows'][0]
-            self.assertEqual(draft['kind'], 'draft')
+            self.assertEqual(draft['kind'], 'manual')
             self.assertFalse(draft['corrected'])
-            self.assertEqual(draft['value'], original)
-            self.change('accept', row, accepted)
+            self.assertIn(original['rows'][0]['1'], draft['text'])
+            for action in ('accept', 'apply'):
+                with self.assertRaises(UserError):
+                    self.change(action, row, accepted)
             domain = [('company_id', '=', self.company.id), ('target_user_id', '=', user.id)]
             self.assertEqual(self.env['pb.access.request'].search(domain), source)
-            retry = self.change('apply', row)['rows'][0]
-            self.assertEqual(retry['kind'], 'pending')
-            self.assertNotEqual(retry['request'], request.id)
-            self.assertEqual(self.env['pb.access.request'].search_count(domain), 2)
             return
         if corrected:
             step = request.step_ids.filtered(lambda item: item.status == 'active')

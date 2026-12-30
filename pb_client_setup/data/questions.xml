@@ -110,9 +110,9 @@ Page after sign-in</field>
     <field name="area_id" ref="area_plat" />
     <field name="bank_key">WS-10</field>
     <field name="sequence">10</field>
-    <field name="name">Which address and name should people see on email from Payobook?</field>
-    <field name="example">A payslip email should come from “Orchid Payroll” at payroll@orchid.example.</field>
-    <field name="detail">Picture the From line in an employee’s inbox. Give both the name they should recognise and the email address they should see.</field>
+    <field name="name">What email address should staff see on emails from Payobook?</field>
+    <field name="example">Send payslip emails from our address payroll@example.com.</field>
+    <field name="detail">Give only the address for the From line. Enter account details in Outgoing email.</field>
     <field name="shape">words</field>
     <field name="adapter_key">ws_10</field>
     <field name="answer_hint" eval="False" />
@@ -155,18 +155,19 @@ Page after sign-in</field>
     <field name="bank_key">WS-14</field>
     <field name="sequence">14</field>
     <field name="name">Should example people be available for training?</field>
-    <field name="example">Yes. Show made-up workers in our training workspace so team leads can practise approving leave.</field>
-    <field name="detail">Tell us whether people need pretend records to practise with, where those records belong and who can approve adding them.</field>
+    <field name="example">Use made-up records only after the team agrees.</field>
+    <field name="detail">Example people appear on this site with your real staff.</field>
     <field name="shape">choice</field>
     <field name="adapter_key">ws_14</field>
     <field name="answer_hint" eval="False" />
+    <field name="hidden_from_client" eval="True" />
   </record>
   <record id="q_ws_15" model="pb.cs.question">
     <field name="area_id" ref="area_plat" />
     <field name="bank_key">WS-15</field>
     <field name="sequence">15</field>
     <field name="name">Which AI service may your company use, and for which tasks?</field>
-    <field name="example">Use our approved company AI account to summarise training notes. Only the training team may use it, and it may read only the notes they select.</field>
+    <field name="example">Our IT team connects the approved service in Settings.</field>
     <field name="detail">List the tasks you allow and the service your team has approved for each. IT can supply connection details privately later.</field>
     <field name="shape">list</field>
     <field name="answer_hint">Provider
@@ -178,14 +179,15 @@ Answer length
 Creativity
 Icon and enabled state</field>
     <field name="adapter_key">ws_15</field>
+    <field name="hidden_from_client" eval="True" />
   </record>
   <record id="q_ws_16" model="pb.cs.question">
     <field name="area_id" ref="area_plat" />
     <field name="bank_key">WS-16</field>
     <field name="sequence">16</field>
-    <field name="name">May PayAI look things up, prepare changes or make decisions for staff?</field>
+    <field name="name">May PayAI look things up or prepare changes for staff?</field>
     <field name="example">PayAI may show figures and prepare a draft. A payroll lead must approve changes before they take effect.</field>
-    <field name="detail">Separate looking up information, preparing a change and making a decision. Say which actions people may ask for and which need confirmation.</field>
+    <field name="detail">Choose whether PayAI can look up information or also prepare a change for someone to check.</field>
     <field name="shape">choice</field>
     <field name="adapter_key">ws_16</field>
     <field name="answer_hint" eval="False" />
@@ -215,21 +217,20 @@ Daily limit for the company</field>
 Sections
 Screens and order</field>
     <field name="adapter_key">ws_18</field>
+    <field name="hidden_from_client" eval="True" />
   </record>
   <record id="q_ws_19" model="pb.cs.question">
     <field name="area_id" ref="area_plat" />
     <field name="bank_key">WS-19</field>
     <field name="sequence">19</field>
-    <field name="name">Which people need which roles, companies and time away cover?</field>
-    <field name="example">Our payroll lead needs Payroll for both companies. A deputy needs the same access only during the lead’s two weeks away.</field>
-    <field name="detail">For each person, say what work they do, which companies they may open and whether their access ends on a particular date.</field>
+    <field name="name">Which permanent roles do people need?</field>
+    <field name="example">Our payroll lead needs the payroll role for this company.</field>
+    <field name="detail">This is a note only. Your access team gives roles in Settings › Roles. List approval cover separately.</field>
     <field name="shape">list</field>
     <field name="answer_hint">Person
-Role
+Permanent role
 Company
-Access dates
-Reason
-Cover</field>
+Reason</field>
     <field name="adapter_key">ws_19</field>
   </record>
   <record id="q_ws_20" model="pb.cs.question">
@@ -246,20 +247,22 @@ Owner
 Review date
 Automatic department</field>
     <field name="adapter_key">ws_20</field>
+    <field name="hidden_from_client" eval="True" />
   </record>
   <record id="q_ws_21" model="pb.cs.question">
     <field name="area_id" ref="area_plat" />
     <field name="bank_key">WS-21</field>
     <field name="sequence">21</field>
     <field name="name">Which suppliers and agencies will work with you?</field>
-    <field name="example">We use Fern Desk for recruitment in Singapore. Our hiring lead manages the relationship. The agency may see its own applicants.</field>
-    <field name="detail">List outside organisations that work with your people or payroll teams. For each, describe the work, the contact and what they may see.</field>
+    <field name="example">Our hiring lead looks after a local recruitment agency.</field>
+    <field name="detail">Give the supplier’s name, service, country, work contact and the person who looks after them.</field>
     <field name="shape">list</field>
-    <field name="answer_hint">Service
-Countries
+    <field name="answer_hint">Supplier name
+Service
+Country
 Contact
-Internal owner
-Allowed access</field>
+Work email
+Person responsible</field>
     <field name="adapter_key">ws_21</field>
   </record>
   <record id="q_ws_22" model="pb.cs.question">
@@ -267,13 +270,13 @@ Allowed access</field>
     <field name="bank_key">WS-22</field>
     <field name="sequence">22</field>
     <field name="name">Which agreements cover those suppliers?</field>
-    <field name="example">Our recruiting agreement runs from January through December. The hiring lead checks renewal 30 days before it ends.</field>
-    <field name="detail">For each supplier, give the agreement dates, cost, currency and who decides whether to renew. You may attach the agreement during the authorised collection step.</field>
+    <field name="example">Our agreement ends on 31 December. Renewal is due on 1 December.</field>
+    <field name="detail">Give the supplier, what the agreement covers, its end date and the renewal date.</field>
     <field name="shape">list</field>
-    <field name="answer_hint">Dates
-Renewal
-Value
-Currency and agreement file</field>
+    <field name="answer_hint">Supplier
+What it covers
+End date
+Renewal date</field>
     <field name="adapter_key">ws_22</field>
   </record>
   <record id="q_ws_23" model="pb.cs.question">
@@ -281,13 +284,14 @@ Currency and agreement file</field>
     <field name="bank_key">WS-23</field>
     <field name="sequence">23</field>
     <field name="name">Which changes should your company keep a history of?</field>
-    <field name="example">Keep a history of changes to staff pay rates and bank payment instructions. Finance reviews it monthly.</field>
+    <field name="example">Ask the administrator to check the history of changes.</field>
     <field name="detail">Think of a change you might need to explain later. List the details whose previous values should be recorded and the company they belong to.</field>
     <field name="shape">list</field>
     <field name="answer_hint">Records
 Details to track
 Company and whether tracking is on</field>
     <field name="adapter_key">ws_23</field>
+    <field name="hidden_from_client" eval="True" />
   </record>
   <record id="q_ws_24" model="pb.cs.question">
     <field name="area_id" ref="area_plat" />
@@ -319,6 +323,7 @@ Icon
 Order
 Destination and whether shown</field>
     <field name="adapter_key">ws_25</field>
+    <field name="hidden_from_client" eval="True" />
   </record>
   <record id="q_co_01" model="pb.cs.question">
     <field name="area_id" ref="area_co" />
@@ -1371,13 +1376,14 @@ Include time off</field>
     <field name="bank_key">NS-13</field>
     <field name="sequence">245</field>
     <field name="name">Who may receive an invitation, reset a password or sign in with an extra verification code?</field>
-    <field name="example">Invite staff using their work email. Allow password resets by email and require a second sign-in code for payroll staff.</field>
+    <field name="example">Ask the access team about extra codes for office sign-ins.</field>
     <field name="detail">Describe who may get an account, how someone regains access and which people need an extra check at sign-in.</field>
     <field name="shape">rules</field>
     <field name="answer_hint">Invitation-only
 Reset link
 Extra sign-in check and who needs it</field>
     <field name="adapter_key">ns_13</field>
+    <field name="hidden_from_client" eval="True" />
   </record>
   <record id="q_ns_14" model="pb.cs.question">
     <field name="area_id" ref="area_plat" />
@@ -1393,6 +1399,7 @@ Google or Microsoft
 Template editing rights
 Two email colours</field>
     <field name="adapter_key">ns_14</field>
+    <field name="hidden_from_client" eval="True" />
   </record>
   <record id="q_ns_15" model="pb.cs.question">
     <field name="area_id" ref="area_plat" />
@@ -1407,6 +1414,7 @@ Directory
 App name
 Layout and language</field>
     <field name="adapter_key">ns_15</field>
+    <field name="hidden_from_client" eval="True" />
   </record>
   <record id="q_ns_19" model="pb.cs.question">
     <field name="area_id" ref="area_co" />
@@ -1436,6 +1444,7 @@ Translation
 Calling provider
 Ownership and account setup</field>
     <field name="adapter_key">ns_22</field>
+    <field name="hidden_from_client" eval="True" />
   </record>
   <record id="q_ns_24" model="pb.cs.question">
     <field name="area_id" ref="area_plat" />
@@ -1450,6 +1459,7 @@ Find locations
 Select stock photos
 Service owner</field>
     <field name="adapter_key">ns_24</field>
+    <field name="hidden_from_client" eval="True" />
   </record>
   <record id="q_ns_25" model="pb.cs.question">
     <field name="area_id" ref="area_time" />
@@ -1473,6 +1483,7 @@ Service owner</field>
     <field name="shape">choice</field>
     <field name="adapter_key">ns_26</field>
     <field name="answer_hint" eval="False" />
+    <field name="hidden_from_client" eval="True" />
   </record>
   <record id="q_ns_27" model="pb.cs.question">
     <field name="area_id" ref="area_plat" />
@@ -1484,6 +1495,7 @@ Service owner</field>
     <field name="shape">choice</field>
     <field name="adapter_key">ns_27</field>
     <field name="answer_hint" eval="False" />
+    <field name="hidden_from_client" eval="True" />
   </record>
   <record id="q_ns_30" model="pb.cs.question">
     <field name="area_id" ref="area_co" />
@@ -1507,6 +1519,7 @@ Service owner</field>
     <field name="shape">choice</field>
     <field name="adapter_key">ns_31</field>
     <field name="answer_hint" eval="False" />
+    <field name="hidden_from_client" eval="True" />
   </record>
   <record id="q_op_13" model="pb.cs.question">
     <field name="area_id" ref="area_time" />
@@ -1826,8 +1839,8 @@ Scope and order</field>
     <field name="bank_key">HI-01</field>
     <field name="sequence">156</field>
     <field name="name">Who looks after hiring and who covers the recruiter in each country?</field>
-    <field name="example">Our Singapore recruiter handles new roles there. The regional hiring lead covers when that recruiter is away.</field>
-    <field name="detail">Name the person responsible for hiring in each country and who can take over their work.</field>
+    <field name="example">Our recruiter in Singapore has a stand-in from 1 to 10 April.</field>
+    <field name="detail">Name the recruiter, hiring lead and stand-in. Give the first and last days of cover.</field>
     <field name="answer_hint">Country
 Recruiter
 Lead

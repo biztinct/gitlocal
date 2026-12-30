@@ -10,6 +10,7 @@ from odoo import api, fields, models
 from odoo.exceptions import AccessError, UserError
 from odoo.tools import format_datetime
 
+from ..credentials import check_credentials
 from ..released import answer_changed
 from .packs import Pack, RuleSetPack, SchemeCalendar, SchemeHistory, TimeChecks, _text
 from .pay_rows import PayMonthDates, PayTable
@@ -167,6 +168,16 @@ class Review(models.Model):
         return {
             'WS-01': self.env._('Web address and sign-in'), 'WS-12': self.env._('Password reset message'),
             'WS-16': self.env._('What PayAI can do'), 'WS-19': self.env._('Staff roles'),
+            'HI-01': self.env._('Hiring by country'), 'HI-13': self.env._('Who hears about extra costs'),
+            'HI-16': self.env._('Before the first day'), 'OP-05': self.env._('Joining papers'),
+            'OP-02': self.env._('Interview rules'), 'OP-07': self.env._('Agency waiting time'),
+            'LE-01': self.env._('Training by country'), 'LE-09': self.env._('Course reminders'),
+            'LE-10': self.env._('Certificate reminders'), 'LE-11': self.env._('Daily course limit'),
+            'LE-12': self.env._('Course feedback'), 'LE-13': self.env._('Training reports'),
+            'LE-16': self.env._('Help in Payobook'), 'TA-05': self.env._('Review score'),
+            'TA-06': self.env._('When staff see reviews'), 'TA-10': self.env._('Staff wall'),
+            'CM-03': self.env._('Who answers staff questions'), 'IN-07': self.env._('Staff details from a sheet'),
+            'WS-17': self.env._('Policy questions'), 'WS-21': self.env._('Suppliers'),
             'CO-01': self.env._('Registered name'), 'CO-02': self.env._('Registered address'),
             'CO-03': self.env._('Contact details'), 'CO-04': self.env._('Company logo'),
             'CO-05': self.env._('Branding'), 'CO-09': self.env._('Who sees what'),
@@ -314,11 +325,56 @@ class Review(models.Model):
         return dict(action=action, label=labels.get(key) or target.sudo().name, context=context)
 
     @api.model
+    def _stage_eight_areas(self):
+        return self.env['pb.cs.area'].browse([self.env.ref('pb_client_setup.area_' + code).id
+                                              for code in ('plat', 'connected', 'hire', 'learn', 'talent')])
+
+    @api.model
     def _manual_link(self, q):
         key = q.bank_key or ''
         action, label, context = 'pb_settings.action_pb_settings_hub', self.env._('Settings'), {}
         if key in ('WS-01', 'WS-02', 'WS-03', 'WS-04', 'WS-05', 'WS-06'):
-            action, label = 'pb_tenants.action_pb_tenants', self.env._('Tenant Mission Control')
+            action, label = False, self.env._('The Payobook team does this.')
+        elif key in ('WS-24', 'WS-25', 'OP-24', 'IN-16'):
+            action = False
+            label = self.env._('Open the list and choose Columns.') if key == 'WS-24' else self.env._('For review only')
+        elif key in ('WS-07', 'IN-06', 'IN-07'):
+            action = 'pb_updates.action_pb_updates_desk'
+        elif key == 'WS-13':
+            action = 'pb_tenancy.action_support_access'
+        elif key in ('WS-14', 'WS-15', 'WS-16'):
+            context = {'pb_lens': {'WS-14': 'demo_data', 'WS-15': 'payai_providers', 'WS-16': 'payai_can_act'}[key]}
+        elif key in ('WS-17', 'CM-10', 'CM-01', 'CM-02', 'CM-03'):
+            action = 'pb_home_hub.action_pb_home_hub'
+            context = {'pb_lens': 'policies' if key in ('WS-17', 'CM-10') else 'workspace_settings'}
+            label = self.env._('Home › Policies') if context['pb_lens'] == 'policies' else self.env._('Home › Settings')
+        elif key in ('WS-21', 'WS-22'):
+            action = 'pb_vendor_access.action_pb_vendors_board'
+        elif key == 'WS-23':
+            action = 'pb_audit.action_pb_audit'
+        elif key in ('CM-04', 'CM-05'):
+            action = 'pb_hiring.action_shared_calendar'
+        elif key in ('CM-06', 'CM-07', 'CM-08'):
+            action = 'pb_lifecycle.action_pb_workflow_studio'
+        elif key == 'CM-09':
+            action = 'pb_conduct.action_pb_conduct_board'
+        elif key in ('IN-01', 'IN-02'):
+            action = 'pb_integrations.action_pb_integrations'
+        elif key in ('IN-03', 'IN-04', 'IN-05'):
+            context = {'pb_lens': 'integrations'}
+        elif key in ('IN-08', 'IN-09', 'NS-21'):
+            action = 'pb_insights_hub.action_pb_insights_hub'
+        elif key == 'IN-10':
+            context = {'pb_lens': 'pay_run_review'}
+        elif key == 'IN-11':
+            action, context = 'pb_people_hub.action_pb_people_hub', {'pb_lens': 'plan'}
+            label = self.env._('Plan')
+        elif key in ('IN-12', 'IN-13', 'IN-14'):
+            action = 'pb_decision_room.action_pb_decision_room'
+        elif key == 'IN-15':
+            action = 'pb_pay_delivery.action_pb_bank_layouts'
+        elif key in ('NS-13', 'NS-16', 'NS-17', 'NS-22', 'NS-23', 'NS-24', 'NS-26', 'NS-27', 'NS-28', 'NS-31'):
+            label = self.env._('Settings › Need a setting not shown above?')
         elif key.startswith('LV-'):
             action, label = 'pb_leave_setup.action_pb_leave_set_up', self.env._('Workforce › Leave set-up')
             step = 'rules'
@@ -331,12 +387,12 @@ class Review(models.Model):
             elif key == 'LV-18':
                 step = 'holidays'
             context = {'pb_ls_step': step}
-        elif key.startswith('AR-'):
+        elif key.startswith('AR-') or key in ('HI-19', 'OP-11'):
             action, label = 'pb_approval_config.action_pb_approval_matrix', self.env._('Settings › Approvals')
         elif key.startswith('PY-') or key in ('AT-06', 'NS-12', 'NS-20', 'OP-16', 'OP-17', 'OP-18',
                                                'OP-19', 'OP-20', 'OP-21', 'OP-22', 'OP-23'):
             return self._pay_link(q)
-        elif key in ('WS-18', 'WS-20'):
+        elif key in ('WS-18', 'WS-19', 'WS-20', 'LE-08'):
             action, label = 'biz_access.action_pb_access_board', self.env._('Settings › Roles')
         elif key == 'WF-03':
             action, label = 'pb_shift_patterns.action_pb_shift_patterns', self.env._('Shift patterns')
@@ -370,13 +426,31 @@ class Review(models.Model):
             elif not self.env.user.has_group('base.group_system'):
                 return dict(action=False, label=label, context={}, reason=self.env._(
                     'Ask an administrator for this company to check this answer.'))
-        elif key.startswith(('HI-', 'TA-', 'LE-')):
-            label = q.area_id.name
-            context = {'pb_lens': {'HI': 'hiring', 'TA': 'reviews', 'LE': 'learning'}[key[:2]]}
-        elif key in ('WS-08', 'WS-09'):
+        elif key == 'HI-01':
+            action = 'pb_hiring.action_pb_hiring_countries'
+        elif key.startswith('HI-') or key in ('NS-11', 'OP-01', 'OP-02', 'OP-03', 'OP-04', 'OP-05', 'OP-06', 'OP-07', 'OP-08'):
+            action, context = 'pb_hiring.action_pb_hiring_hub', {'pb_lens': 'workspace_settings'}
+            label = self.env._('Hiring › Settings')
+        elif key.startswith('LE-') or key in ('NS-18', 'NS-29', 'OP-09', 'OP-10', 'OP-12'):
+            action, context = 'pb_learning_hub.action_pb_learning_hub', {'pb_lens': 'workspace_settings'}
+            label = self.env._('Learning › Settings')
+        elif key.startswith('TA-'):
+            action = {'TA-01': 'pb_goals.action_pb_goal_cycle', 'TA-02': 'pb_goals.action_pb_goal_template',
+                      'TA-03': 'pb_goals.action_pb_goal_band', 'TA-07': 'pb_pip.action_pb_pip_template',
+                      'TA-08': 'pb_voice.action_pb_voice_library', 'TA-09': 'pb_rnr.action_pb_company_value'}.get(key)
+            if not action:
+                action, context = 'pb_talent_hub.action_pb_talent_hub', {'pb_lens': 'workspace_settings'}
+                label = self.env._('Talent › Settings')
+        elif key in ('WS-08', 'WS-09', 'NS-15'):
             context = {'pb_lens': 'zoho_sso'}
-        elif key in ('WS-10', 'WS-11', 'NS-14'):
+        elif key in ('WS-10', 'WS-11', 'WS-12', 'NS-14'):
             context = {'pb_lens': 'email'}
+        if action:
+            target = self.env.ref(action, raise_if_not_found=False)
+            if not target:
+                action = False
+            elif label == self.env._('Settings') and action != 'pb_settings.action_pb_settings_hub':
+                label = target.sudo().name
         return {'action': action, 'label': label, 'context': context}
 
     @api.model
@@ -874,6 +948,9 @@ class Review(models.Model):
             if kept_notice and status == 'manual':
                 review.update(read_only=True, kept_notice=True, text=sentence,
                               blocked=self.env._('No change'), link=dict(link, action=False))
+            if q.bank_key == 'WS-19':
+                # A former failed save cannot offer an edit or retry on a note.
+                review.update(issue='', save_failed=False)
             if corrected and not guided and status in ('updated', 'pending'):
                 review['value'] = payload
             if isinstance(adapter, Pack) and (corrected or original_text or answer.released_current):
@@ -939,7 +1016,7 @@ class Review(models.Model):
             if adapter and not isinstance(adapter, Pack) and (status == 'draft' or requirement.problem):
                 review['fields'] = self._edit_fields(q)
                 review['choices'] = q._choices() if q.shape == 'choice' else []
-                review['single'] = q.bank_key in ('CO-01', 'CO-02', 'CO-03', 'CO-05', 'WS-19', 'LE-12', 'LE-13')
+                review['single'] = q.bank_key in ('CO-01', 'CO-02', 'CO-03', 'CO-05', 'LE-12', 'LE-13')
                 review['needs_date'] = adapter.needs_date
                 review['value'] = payload
                 review['amount_help'] = bool(q.process_key)
@@ -1043,12 +1120,20 @@ class Review(models.Model):
                 link = False
                 if question.bank_key == 'EX-08':
                     reason += ' · ' + self.env._('See the approval questions for business trips, expense claims and trip cash advance settlements.')
-                if question.bank_key in ('EX-08', 'NS-09', 'NS-10') and not answer.released_value and self.env.user.has_group('base.group_system'):
+                if question.bank_key == 'OP-04':
+                    reason += ' · ' + plan.env.ref('pb_client_setup.q_hi_15').name
+                if (question.bank_key in ('EX-08', 'NS-09', 'NS-10') and not answer.released_value
+                        or question.area_id in self._stage_eight_areas()) and self.env.user.has_group('base.group_system'):
                     destination = self._manual_link(question)
-                    if self.env.ref(destination['action'], raise_if_not_found=False):
+                    if destination['action']:
                         link = destination
+                    elif question.bank_key in ('WS-01', 'WS-02', 'WS-03', 'WS-04', 'WS-05', 'WS-06', 'WS-24'):
+                        reason += ' · ' + destination['label']
+                roles = False
+                if question.bank_key == 'NS-13':
+                    roles = self._manual_link(plan.env.ref('pb_client_setup.q_ws_19'))
                 items.append(dict(id=question.id, history_key='answer-%s' % answer.id,
-                                  name=title, link=link, reason=' · '.join(filter(None, [reason, *history]))))
+                                  name=title, link=link, roles=roles, reason=' · '.join(filter(None, [reason, *history]))))
         answers = plan.env['pb.cs.answer'].search([
             ('plan_id', '=', plan.id), ('state', '=', 'answered'),
             ('question_id', 'in', questions.filtered(
@@ -1219,6 +1304,8 @@ class Review(models.Model):
             returning = action == 'send_back' and row.get('can_send_back')
             if not returning and not self.env.user.has_group('base.group_system'):
                 raise AccessError(self.env._('Only a platform administrator can update settings.'))
+            if action in ('send_back', 'accept'):
+                check_credentials(self.env, value)
             if row.get('read_only') and not returning:
                 raise UserError(row['blocked'])
             if adapter is None and action in ('accept', 'reject'):
@@ -1489,11 +1576,14 @@ class Review(models.Model):
     def _review_source(self, saved, adapter, payload):
         answer = saved.answer_id
         scope = isinstance(adapter, Pack) and adapter.name == 'people_scope'
-        sentence = (adapter.history(saved.before, answer.plan_id.company_id) if scope else
+        # Only the access team's existing approval can complete an old request.
+        old_role = adapter is None and answer.question_id.bank_key == 'WS-19'
+        sentence = (answer.question_id._legacy_summary(payload) if old_role else
+                    adapter.history(saved.before, answer.plan_id.company_id) if scope else
                     _text(adapter.lines(payload, answer.plan_id.company_id)) if isinstance(adapter, OptionalValues)
                     else adapter.preview(payload))
         self.env['pb.settings.source'].sudo().create({
-            'company_id': answer.plan_id.company_id.id, 'step_ref': adapter.ref, 'origin': 'form',
+            'company_id': answer.plan_id.company_id.id, 'step_ref': 'access' if old_role else adapter.ref, 'origin': 'form',
             'sentence': sentence or answer.question_id.name,
             'author_id': self.env.uid if scope else answer.answered_by.id or self.env.uid,
             'answered_on': fields.Date.today() if scope else fields.Date.to_date(answer.write_date),
@@ -1508,7 +1598,7 @@ class SetupAccessRequest(models.Model):
         if not request.id or self.approval_request_id != request:
             return self.env['pb.cs.requirement']
         return self.env['pb.cs.requirement'].sudo().search([
-            ('request_ref', '=', request.id), ('decision', '=', 'pending'),
+            ('request_ref', '=', request.id), ('decision', '=', 'pending'), ('answer_id.question_id.bank_key', '=', 'WS-19'),
             ('answer_id.plan_id.company_id', '=', self.company_id.id)], limit=1)
 
     def _still_pending(self, requirement):
@@ -1535,7 +1625,7 @@ class SetupAccessRequest(models.Model):
         result = super()._approval_apply(request)
         if requirement and self.state == 'applied':
             requirement.write({'decision': 'updated'})
-            plan._review_source(requirement, adapter_for(self.env, answer.question_id),
+            plan._review_source(requirement, None,
                                 answer._plain_correction(requirement) or answer.value)
         return result
 

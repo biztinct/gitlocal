@@ -150,7 +150,9 @@ def _answer(answer, decision, live):
         if updates:
             _upgrade_write(decision, updates)
     earlier = value is None and (pack or history or changed_columns(original, raw) or raw.get('choice') == 'split')
-    if (earlier or original.bank_key in NARROWED) and not (history or live or decision) and answer.state == 'answered':
+    # Permanent roles remain readable notes, including requests still with the access team.
+    if ((earlier or original.bank_key in NARROWED) and original.bank_key != 'WS-19'
+            and not (history or live or decision) and answer.state == 'answered'):
         changes['state'] = 'open'
     # Evidence, signed checks, comments and decisions refer to the original
     # revision. Changing the representation is not a new client submission.

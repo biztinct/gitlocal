@@ -7,6 +7,7 @@ from odoo import api, fields, models
 from odoo.exceptions import AccessError, UserError
 from odoo.tools import email_normalize
 
+from ..credentials import check_credentials
 from ..released import answer_changed, value_key
 
 
@@ -395,6 +396,7 @@ class SetupAnswers(models.Model):
         plan, person, questions, question, answer = self._answer_for(key, changing=True, locked_scope=locked_scope)
         if not question:
             raise UserError(self.env._('Choose a question first.'))
+        check_credentials(self.env, payload)
         if action == 'save' and column_signature is not None and column_signature != question._column_signature():
             raise UserError(self.env._('This page is out of date. Refresh and answer again.'))
         if revision != (answer.revision or 0):
@@ -403,6 +405,8 @@ class SetupAnswers(models.Model):
             raise UserError(self.env._('Put this question back before changing its answer.'))
         vals = {'revision': answer.revision + 1, 'answered_by': self.env.uid}
         pack = question._pack()
+        # A note or file on a historical role does not cancel an approval.
+        earlier = answer.released_current and question.bank_key != 'WS-19'
         has_words = bool(answer._review_words())
         if pack and action in ('save', 'confirm'):
             if answer.value and not answer.released_value and not pack.read_answer(answer.value):
@@ -432,13 +436,13 @@ class SetupAnswers(models.Model):
                 raise UserError(self.env._('Enter up to 12,000 characters.'))
             question._check_account_nickname(words, index=None)
             vals.update(clarification=words.strip(), clarification_revision=vals['revision'],
-                        state='answered' if not pack and not answer.released_current and (answer.value or answer.file_ids) else ('talk' if words.strip() else 'open'))
+                        state='answered' if not pack and not earlier and (answer.value or answer.file_ids) else ('talk' if words.strip() else 'open'))
         elif action == 'talk':
             vals['state'] = 'talk'
         elif action == 'skip':
             vals['state'] = 'skipped'
         elif action == 'restore':
-            vals['state'] = 'answered' if not pack and not answer.released_current and (answer.value or answer.file_ids) else 'open'
+            vals['state'] = 'answered' if not pack and not earlier and (answer.value or answer.file_ids) else 'open'
         else:
             raise UserError(self.env._('Choose an action for this question.'))
         if answer:
@@ -696,6 +700,7 @@ class SetupAnswers(models.Model):
     def _change_pack_answer(self, key, revision, action, data, *, locked_scope=None):
         plan, person, questions, question, answer = self._answer_for(key, changing=True, locked_scope=locked_scope)
         pack = question._pack()
+        check_credentials(self.env, data)
         if not pack or not isinstance(data, dict):
             raise UserError(self.env._('Choose an answer and try again.'))
         if pack.name in ('claim_payment', 'claim_over_limit'):
@@ -912,6 +917,7 @@ class SetupAnswers(models.Model):
 
     @api.model
     def _pass_question(self, key, revision, recipient_id, name, email):
+        check_credentials(self.env, name, email)
         plan, person, questions, question, answer = self._answer_for(key, changing=True)
         if revision != (answer.revision or 0):
             raise UserError(self.env._('Someone has changed this answer. Open it again to see their changes.'))
@@ -981,7 +987,9 @@ class SetupAnswers(models.Model):
         pack = question._pack()
         if pack and plan._pack_confirmed(answer, pack):
             return answer
-        changes = {'state': 'talk' if pack or answer.released_current else 'answered', 'revision': answer.revision + 1, 'answered_by': self.env.uid}
+        earlier = answer.released_current and question.bank_key != 'WS-19'
+        changes = {'state': 'talk' if pack or earlier else 'answered',
+                   'revision': answer.revision + 1, 'answered_by': self.env.uid}
         answer._write_revision(changes)
         return answer
 

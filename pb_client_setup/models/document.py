@@ -9,6 +9,7 @@ from odoo import api, fields, models
 from odoo.exceptions import AccessError, UserError
 from odoo.tools import format_date
 
+from ..credentials import check_credentials
 from .packs import Pack, _text
 from .setting_adapters import adapter_for
 
@@ -273,6 +274,7 @@ class Document(models.Model):
         doc = self._document(plan, person)
         if token != doc['token']:
             raise UserError(self.env._('The document changed. Open it again before continuing.'))
+        check_credentials(self.env, statement)
         statement = statement.strip()
         if action in ('add', 'edit', 'comment') and (not statement or len(statement) > 6000 or '\x00' in statement):
             raise UserError(self.env._('Write up to 6,000 characters.'))

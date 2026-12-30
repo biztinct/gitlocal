@@ -47,6 +47,32 @@ class TestDocument(TransactionCase):
                                       source=self.zalo, kind=kind)
         return self.doc()['lines'][-1]
 
+    def test_private_answers_and_files_stay_out_of_reading(self):
+        self.plan.area_ids.filtered(lambda r: r.area_id in self.plan._stage_eight_areas()).write(
+            dict(enabled=True, owner_id=self.main.id))
+        for code in ('ws_19', 'ws_09', 'cm_09', 'hi_01', 'le_13', 'in_06'):
+            q = self.plan.env.ref('pb_client_setup.q_' + code)
+            answer = self.client._attach_answer_file(q.id, 0, 'private.txt', b'Example only')
+            self.client._save_answer(q.id, answer.revision, 'clarify', {'words': 'Keep this here'})
+            self.assertFalse(self.plan._inventory(self.main, q))
+            self.assertNotIn(q.bank_key, self.plan._targets(self.main))
+            self.assertTrue(self.plan._inventory(self.main, q, lookup=True))
+            with self._reader([]) as provider:
+                with self.assertRaisesRegex(UserError, 'Add a file, message or note first'):
+                    self.client._read_collection(q.id, answer.revision)
+                provider.assert_not_called()
+        self.assertFalse(self.plan._inventory(self.main))
+
+    def test_passwords_refused_before_saving(self):
+        q = self.env.ref('pb_client_setup.q_ws_19')
+        self.plan.area_ids.filtered(lambda r: r.area_id == q.area_id).write(dict(enabled=True, owner_id=self.main.id))
+        for action, payload in [('save', {'rows': [{'0': 'Password: example'}]}),
+                                ('clarify', {'words': 'API key = example'})]:
+            with self.assertRaisesRegex(UserError, 'Remove the password or key'):
+                self.client._save_answer(q.id, 0, action, payload)
+        self.assertFalse(self.env['pb.cs.answer'].search_count([
+            ('plan_id', '=', self.plan.id), ('question_id', '=', q.id)]))
+
     def test_t2_files_messages_and_isolation(self):
         pdf = self.client._collect('files', upload=('demo.pdf', b'%PDF-1.4\n%%EOF'))
         self.assertFalse(pdf.attachment_id.public)

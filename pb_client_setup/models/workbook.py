@@ -13,6 +13,7 @@ from openpyxl.worksheet.datavalidation import DataValidation
 from odoo import api, fields, models, tools
 from odoo.exceptions import UserError
 
+from ..credentials import check_credentials
 from ..released import value_key
 from .question_editor import APPROVERS, LATE
 
@@ -107,6 +108,7 @@ class Excel(models.Model):
             self.env._('Use the words in How to answer for a choice. For a list, put a | between the parts. Start a new line for each item.'),
             self.env._('For example, enter a shift as Day | 07:30 | 16:30 | 60. The last number is the break in minutes.'),
             self.env._('Leave unknown answers blank. Add a note if you want to discuss something. Notes go in Requirements.'),
+            self.env._('Never type a password or a key here.'),
             self.env._('Use plain text. Leave out passwords, personal bank details and formulas. Save as an Excel workbook.')
         ], 1):
             _cell(guide, (i, 1), line, '5346BC' if i == 1 else 'F3F2FC', i == 1)
@@ -266,6 +268,8 @@ class Excel(models.Model):
                               'statement': statement, 'quote': statement, 'kind': kind, 'source': 'sheet'})
                 recorded.add(key)
 
+        for _area, _question, answer, note in rows:
+            check_credentials(self.env, answer, note)
         for area, q, answer, note in rows:
             if q and q.bank_key == 'PY-16':
                 # Reject before an invalid cell can become a quoted review note.

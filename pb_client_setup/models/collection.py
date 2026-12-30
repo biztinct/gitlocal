@@ -10,6 +10,8 @@ from PIL import Image, UnidentifiedImageError
 from odoo import api, fields, models
 from odoo.exceptions import AccessError, UserError
 
+from ..credentials import check_credentials
+
 
 class Channel(models.Model):
     _name = 'pb.cs.channel'
@@ -123,6 +125,7 @@ class Collection(models.Model):
                 ('id', 'in', list(images)), ('picture', '=', True)])
             if set(found.ids) != set(images):
                 raise AccessError(self.env._('You cannot use this picture.'))
+        check_credentials(self.env, tree.text_content())
         return html.tostring(tree, encoding='unicode')[5:-6]
 
     @api.model
@@ -135,6 +138,7 @@ class Collection(models.Model):
             raise UserError(self.env._('Split this text into smaller parts and try again.'))
         today = fields.Date.context_today(plan)
         values = dict(plan_id=plan.id, kind=kind, author_id=self.env.uid, day=today)
+        check_credentials(self.env, name, body if kind.startswith('chat-') else '')
         name = name.strip()
         page = kind in ('call', 'note')
         if page:

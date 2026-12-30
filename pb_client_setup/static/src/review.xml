@@ -41,6 +41,9 @@
           <div t-foreach="notices" t-as="item" t-key="item.history_key || item.id" class="pbgs-card pbgs-pad cs-controls">
             <div><b t-esc="item.name"/><p t-esc="item.reason"/></div>
             <button t-if="item.link" class="cs-link" t-on-click="() => this.open(item)"><t t-esc="item.link.label"/> <t t-out="icon('arrow', 14)"/></button>
+            <button t-if="item.roles?.action" class="cs-link" t-on-click="() => this.openTarget(item.roles.action, item.roles.context, true)">
+              <t t-esc="item.roles.label"/> <t t-out="icon('arrow', 14)"/>
+            </button>
           </div>
           <section t-if="packDrafts.length" class="pbgs-card pbgs-pad pbgs-col cs-drafts">
             <h2>Drafts that need your check</h2>
@@ -110,6 +113,7 @@
                       <b t-esc="row.name"/><p class="cs-sentence" t-esc="row.text"/>
                       <p t-if="row.amount_help">An amount applies to the approver just before it. The first approver checks every request.</p>
                       <t t-if="state.edit">
+                        <small>Never type a password or a key here.</small>
                         <label t-if="row.needs_date">Start date<input type="date" t-model="state.edit.start"/></label>
                         <label t-if="!row.choices.length and state.edit.words !== undefined">Your answer<input type="text" t-model="state.edit.words"/></label>
                         <select t-if="row.choices.length" t-model="state.edit.choice" aria-label="Choose a setting">
@@ -353,6 +357,7 @@
         </span>
         <t t-if="row.kind === 'draft' and !state.data.live and (row.can_send_back || (!readOnly and !row.read_only))">
           <label class="cs-return-reason">Reason for sending back (optional)
+            <small>Never type a password or a key here.</small>
             <textarea rows="2" maxlength="500" t-model="state.returnReason" t-att-disabled="state.busy"/>
           </label>
           <button class="pbgs-btn" t-att-disabled="state.busy" t-on-click="() => this.load('send_back', row.id, {reason: state.returnReason})">Send back to the client</button>

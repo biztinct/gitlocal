@@ -1,12 +1,13 @@
 from odoo import models
 from odoo.exceptions import UserError
 
+from ..credentials import check_credentials
 from ..released import earlier_text, labels, value_key
 
 
 # Stored values are stable. Labels come from the same translation system as the questions.
 CHOICES = {
-    'TA-06': [('complete', 'When the review is complete'), ('release', 'When it is shared'), ('date', 'On a chosen date')],
+    'TA-06': [('manager_done', 'As soon as the manager finishes'), ('date', 'From a date HR chooses')],
     'WS-08': [('work', 'Use a work sign-in'), ('local', 'Use a Payobook password')],
     'WS-16': [('read', 'Look things up'), ('prepare', 'Prepare a change for a person to check')],
     'WF-24': [('clock', 'Clock in'), ('project', 'Record project time'), ('both', 'Both'), ('neither', 'Neither')],
@@ -58,6 +59,7 @@ class QuestionEditor(models.Model):
         return value_key([self.bank_key, [(col['key'], col['label']) for col in columns]])[:16]
 
     def _clean_answer(self, value):
+        check_credentials(self.env, value)
         pack = self._pack()
         if pack:
             return pack.clean(value)
@@ -171,7 +173,11 @@ class QuestionEditor(models.Model):
         return earlier_text(self.bank_key, value, self.env.lang)
 
     def _current_summary(self, value):
+        if self.bank_key == 'WS-19' and any('4' in row or '5' in row for row in value.get('rows', [])):
+            return self._legacy_summary(value)
         if self.shape == 'choice':
+            if self.bank_key == 'TA-06' and value.get('choice') in ('complete', 'release'):
+                return self._legacy_summary(value)
             choice = next((c['label'] for c in self._choices() if c['key'] == value.get('choice')), '')
             words = value.get('words')
             if value.get('choice') == 'other':

@@ -335,6 +335,40 @@
       ]
     }
   },
+  "q_ap_53": {
+    "example": {
+      "vi_VN": [
+        "Trưởng nhóm tiền lương đề xuất công thức phụ cấp ca mới. Tài chính kiểm tra phiếu lương thử trước khi giám đốc nhân sự duyệt sửa cách tính.",
+        "Trưởng nhóm tiền lương đề xuất công thức phụ cấp ca mới. Tài chính kiểm tra phiếu lương thử trước khi giám đốc nhân sự duyệt thay đổi chế độ lương."
+      ]
+    },
+    "name": {
+      "vi_VN": [
+        "Ai cần duyệt việc thay đổi cách tính lương?",
+        "Ai cần duyệt việc thay đổi chế độ lương?"
+      ]
+    }
+  },
+  "q_ap_54": {
+    "detail": {
+      "vi_VN": [
+        "Quyết định này chọn quy định lương hiện có để áp dụng cho một người. Ai kiểm tra danh sách, cách tính và ngày chuyển?",
+        "Quyết định này chọn quy định lương hiện có để áp dụng cho một người. Ai kiểm tra danh sách, chế độ lương và ngày chuyển?"
+      ]
+    },
+    "example": {
+      "vi_VN": [
+        "Nhân sự chuyển một nhóm nhân viên tính lương theo giờ sang cách trả lương hằng tuần. Bộ phận tiền lương kiểm tra danh sách và duyệt ngày bắt đầu.",
+        "Nhân sự chuyển một nhóm nhân viên tính lương theo giờ sang chế độ lương hằng tuần. Bộ phận tiền lương kiểm tra danh sách và duyệt ngày bắt đầu."
+      ]
+    },
+    "name": {
+      "vi_VN": [
+        "Ai cần duyệt việc chọn cách tính lương cho từng nhân viên?",
+        "Ai cần duyệt việc chọn chế độ lương cho từng nhân viên?"
+      ]
+    }
+  },
   "q_ap_56": {
     "detail": {
       "en_US": [
@@ -525,6 +559,14 @@
       ]
     }
   },
+  "q_ar_05": {
+    "name": {
+      "vi_VN": [
+        "Từng cách tính lương, công ty hoặc bộ phận cần theo trình tự duyệt nào?",
+        "Từng chế độ lương, công ty hoặc bộ phận cần theo trình tự duyệt nào?"
+      ]
+    }
+  },
   "q_at_01": {
     "example": {
       "en_US": [
@@ -628,6 +670,258 @@
       "vi_VN": [
         "Những chênh lệch nhỏ mỗi ngày có thể cộng thành nhiều giờ trong tuần. Ghi giới hạn ngày bằng phút và giới hạn tuần bằng giờ.",
         "Cho biết giới hạn theo phút cho mỗi lần chấm công và theo giờ cho cả tuần."
+      ]
+    }
+  },
+  "q_cm_02": {
+    "detail": {
+      "en_US": [
+        "Name the person or team responsible for each company and who covers when they are away.",
+        "Name one person for this company. Leave it blank to use the HR lead.",
+        "Name the person or team responsible for each company and who covers when they are away.",
+        "Name one person for this company. Leave it blank to use the HR lead."
+      ],
+      "id_ID": [
+        "Tulis nama penulis tiap perusahaan dan lingkup tanggung jawabnya.",
+        "Tulis satu orang untuk perusahaan ini. Biarkan kosong untuk memakai kepala SDM."
+      ],
+      "vi_VN": [
+        "Nêu người viết cho mỗi công ty và phạm vi họ phụ trách.",
+        "Ghi một người cho công ty này. Để trống nếu chọn trưởng phòng nhân sự."
+      ]
+    },
+    "example": {
+      "en_US": [
+        "The local HR lead writes site announcements. The communications manager handles messages for all companies.",
+        "Our local HR lead writes company announcements.",
+        "The local HR lead writes site announcements. The communications manager handles messages for all companies.",
+        "Our local HR lead writes company announcements."
+      ],
+      "id_ID": [
+        "Kepala personalia setempat menulis berita lokasi. Manajer komunikasi menangani berita lintas perusahaan.",
+        "Kepala SDM setempat menulis pengumuman perusahaan."
+      ],
+      "vi_VN": [
+        "Trưởng nhân sự tại chỗ viết tin cơ sở. Quản lý truyền thông viết tin chung cho các công ty.",
+        "Trưởng phòng nhân sự địa phương viết thông báo công ty."
+      ]
+    },
+    "name": {
+      "en_US": [
+        "Who writes announcements for each company?",
+        "Who usually writes announcements for this company?",
+        "Who writes announcements for each company?",
+        "Who usually writes announcements for this company?"
+      ],
+      "id_ID": [
+        "Siapa yang menulis pengumuman tiap perusahaan?",
+        "Siapa yang biasanya menulis pengumuman perusahaan ini?"
+      ],
+      "vi_VN": [
+        "Ai viết thông báo cho từng công ty?",
+        "Ai thường viết thông báo cho công ty này?"
+      ]
+    }
+  },
+  "q_cm_03": {
+    "answer_hint": {
+      "en_US": [
+        "Team or person\nName\nBackup",
+        "Person or shared HR list",
+        "Team or person\nName\nBackup",
+        "Person or shared HR list"
+      ],
+      "id_ID": [
+        "Tim atau orang\nNama\nPengganti",
+        "Orang atau daftar bersama SDM"
+      ],
+      "vi_VN": [
+        "Đội hoặc người\nTên\nNgười thay",
+        "Người hoặc danh sách chung của nhân sự"
+      ]
+    },
+    "detail": {
+      "en_US": [
+        "Tell us who first receives a question and who should take over if that person is away or cannot answer it.",
+        "Choose one person or the HR team’s shared list. Older questions stay where they are.",
+        "Tell us who first receives a question and who should take over if that person is away or cannot answer it.",
+        "Choose one person or the HR team’s shared list. Older questions stay where they are."
+      ],
+      "id_ID": [
+        "Pilih tim personalia atau satu orang. Tulis nama dan pengganti jika perlu.",
+        "Pilih satu orang atau daftar bersama tim SDM. Pertanyaan lama tetap di tempatnya."
+      ],
+      "vi_VN": [
+        "Cho biết gửi đến nhóm nhân sự hay người cụ thể. Nêu tên và người thay nếu cần.",
+        "Chọn một người hoặc danh sách chung của phòng nhân sự. Câu hỏi cũ giữ nguyên."
+      ]
+    },
+    "example": {
+      "en_US": [
+        "Send staff policy questions to the HR help team. The HR lead covers urgent questions.",
+        "Send new questions to our HR lead.",
+        "Send staff policy questions to the HR help team. The HR lead covers urgent questions.",
+        "Send new questions to our HR lead."
+      ],
+      "id_ID": [
+        "Tim bantuan personalia menjawab soal kebijakan. Kepala personalia menangani yang mendesak.",
+        "Kirim pertanyaan baru kepada kepala SDM kami."
+      ],
+      "vi_VN": [
+        "Đội hỗ trợ nhân sự trả lời về chính sách. Trưởng nhân sự xử lý việc gấp.",
+        "Gửi câu hỏi mới đến trưởng phòng nhân sự."
+      ]
+    }
+  },
+  "q_cm_04": {
+    "answer_hint": {
+      "en_US": [
+        "Calendar service\nConnect or pause\nPerson responsible",
+        "Calendar service",
+        "Calendar service\nConnect or pause\nPerson responsible",
+        "Calendar service"
+      ],
+      "id_ID": [
+        "Layanan kalender\nHubungkan atau jeda\nPenanggung jawab",
+        "Layanan kalender"
+      ],
+      "vi_VN": [
+        "Dịch vụ lịch\nKết nối hay tạm dừng\nNgười phụ trách",
+        "Dịch vụ lịch"
+      ]
+    },
+    "detail": {
+      "en_US": [
+        "List the calendar services your company allows and who can turn each connection on, off or back on.",
+        "Name the calendar service. Each person connects their own calendar.",
+        "List the calendar services your company allows and who can turn each connection on, off or back on.",
+        "Name the calendar service. Each person connects their own calendar."
+      ],
+      "id_ID": [
+        "Tulis layanan kalender, apakah aktif atau dijeda dan pengelolanya.",
+        "Tulis nama layanan kalender. Setiap orang menghubungkan kalendernya sendiri."
+      ],
+      "vi_VN": [
+        "Ghi dịch vụ lịch, đang bật hay tạm dừng và người quản lý kết nối.",
+        "Ghi tên dịch vụ lịch. Mỗi người tự kết nối lịch của mình."
+      ]
+    },
+    "example": {
+      "en_US": [
+        "Let staff connect their company Microsoft calendars. Pause calendar updates during our move to a new account.",
+        "Our staff use their work calendars in Microsoft.",
+        "Let staff connect their company Microsoft calendars. Pause calendar updates during our move to a new account.",
+        "Our staff use their work calendars in Microsoft."
+      ],
+      "id_ID": [
+        "Izinkan kalender Microsoft kantor. Jeda pembaruan saat pindah akun.",
+        "Staf kami memakai kalender kerja di Microsoft."
+      ],
+      "vi_VN": [
+        "Cho kết nối lịch Microsoft công ty. Tạm dừng cập nhật khi chuyển tài khoản.",
+        "Nhân viên dùng lịch công việc trên Microsoft."
+      ]
+    },
+    "name": {
+      "en_US": [
+        "Which calendar services may staff connect?",
+        "Which calendar does your company use?",
+        "Which calendar services may staff connect?",
+        "Which calendar does your company use?"
+      ],
+      "id_ID": [
+        "Layanan kalender apa yang boleh dihubungkan karyawan?",
+        "Kalender apa yang perusahaan Anda gunakan?"
+      ],
+      "vi_VN": [
+        "Nhân viên được kết nối dịch vụ lịch nào?",
+        "Công ty bạn dùng lịch nào?"
+      ]
+    }
+  },
+  "q_cm_06": {
+    "answer_hint": {
+      "en_US": [
+        "Process\nWhat starts it\nCompany\nVersion\nSteps\nConditions\nFinish",
+        "Process\nWhat starts it\nForm details\nStep\nPerson or team\nTime allowed\nWho follows up",
+        "Process\nWhat starts it\nCompany\nVersion\nSteps\nConditions\nFinish",
+        "Process\nWhat starts it\nForm details\nStep\nPerson or team\nTime allowed\nWho follows up"
+      ],
+      "id_ID": [
+        "Proses\nPemicu\nPerusahaan\nVersi\nLangkah\nSyarat\nSelesai",
+        "Proses\nPemicu\nIsi formulir\nLangkah\nOrang atau tim\nBatas waktu\nPenindak lanjut"
+      ],
+      "vi_VN": [
+        "Quy trình\nViệc bắt đầu\nCông ty\nPhiên bản\nCác bước\nĐiều kiện\nKết thúc",
+        "Quy trình\nĐiều kiện bắt đầu\nNội dung biểu mẫu\nBước\nNgười hoặc nhóm\nThời hạn\nNgười theo dõi"
+      ]
+    },
+    "detail": {
+      "en_US": [
+        "Name each process that needs a form of its own. Give the information to collect and the steps that follow.",
+        "For each form, list the steps, who handles each one, how long it takes and who follows up if it is late.",
+        "Name each process that needs a form of its own. Give the information to collect and the steps that follow.",
+        "For each form, list the steps, who handles each one, how long it takes and who follows up if it is late."
+      ],
+      "id_ID": [
+        "Tulis pemicu, data yang diisi, tiap langkah, kapan alur berubah dan kapan selesai.",
+        "Untuk setiap formulir, tulis langkah, penanggung jawab, waktu dan siapa yang menindaklanjuti keterlambatan."
+      ],
+      "vi_VN": [
+        "Nêu việc bắt đầu quy trình, thông tin cần điền, từng bước, lúc đổi hướng và khi kết thúc.",
+        "Với mỗi biểu mẫu, ghi các bước, người phụ trách, thời gian và người theo dõi khi trễ."
+      ]
+    }
+  },
+  "q_cm_09": {
+    "detail": {
+      "en_US": [
+        "Give the terms and blank letters your team already uses for conduct cases. Say which letter belongs to which step.",
+        "Give blank letters and a made-up example. Leave out real people and cases.",
+        "Give the terms and blank letters your team already uses for conduct cases. Say which letter belongs to which step.",
+        "Give blank letters and a made-up example. Leave out real people and cases."
+      ],
+      "id_ID": [
+        "Tulis alasan, panduan tiap negara, langkah dan surat yang disetujui.",
+        "Berikan surat kosong dan contoh rekaan. Jangan sertakan orang atau kasus nyata."
+      ],
+      "vi_VN": [
+        "Ghi từng lý do, hướng dẫn theo nước, các bước và mẫu thư được duyệt.",
+        "Gửi thư mẫu trống và ví dụ giả. Bỏ tên thật và vụ việc thật."
+      ]
+    }
+  },
+  "q_cm_10": {
+    "detail": {
+      "en_US": [
+        "List the approved policies, who may read each one and who keeps the current version up to date.",
+        "Name each policy and the departments that may read it. Use a sample with no personal details.",
+        "List the approved policies, who may read each one and who keeps the current version up to date.",
+        "Name each policy and the departments that may read it. Use a sample with no personal details."
+      ],
+      "id_ID": [
+        "Kirim salinan yang disetujui. Tulis judul, bagian, perusahaan, tanggal terbit dan pembaca yang diizinkan.",
+        "Tulis setiap kebijakan dan bagian yang boleh membacanya. Gunakan contoh tanpa data pribadi."
+      ],
+      "vi_VN": [
+        "Gửi bản đã duyệt. Nêu tên, các phần, công ty, ngày công bố và người được xem.",
+        "Ghi từng chính sách và phòng ban được đọc. Dùng mẫu không có dữ liệu cá nhân."
+      ]
+    },
+    "example": {
+      "en_US": [
+        "Publish the leave handbook to all staff. Limit the manager guide to team leads and HR.",
+        "All staff can read the handbook. Only the HR department can read the hiring guide.",
+        "Publish the leave handbook to all staff. Limit the manager guide to team leads and HR.",
+        "All staff can read the handbook. Only the HR department can read the hiring guide."
+      ],
+      "id_ID": [
+        "Semua boleh membaca panduan cuti. Panduan manajer hanya untuk kepala tim dan personalia.",
+        "Semua staf bisa membaca buku panduan. Hanya bagian SDM yang bisa membaca panduan perekrutan."
+      ],
+      "vi_VN": [
+        "Mọi người đọc sổ tay nghỉ phép. Chỉ trưởng đội và nhân sự đọc hướng dẫn quản lý.",
+        "Mọi nhân viên có thể đọc sổ tay. Chỉ phòng nhân sự được đọc hướng dẫn tuyển dụng."
       ]
     }
   },
@@ -1441,6 +1735,1062 @@
       ]
     }
   },
+  "q_hi_01": {
+    "detail": {
+      "en_US": [
+        "Name the person responsible for hiring in each country and who can take over their work.",
+        "Name the recruiter, hiring lead and stand-in. Give the first and last days of cover.",
+        "Name the person responsible for hiring in each country and who can take over their work.",
+        "Name the recruiter, hiring lead and stand-in. Give the first and last days of cover."
+      ],
+      "id_ID": [
+        "Tulis perekrut, kepala tim dan pengganti tiap negara. Tambahkan tanggal jika sudah tahu.",
+        "Tulis nama perekrut, kepala perekrutan dan pengganti. Berikan tanggal mulai dan akhir penggantian."
+      ],
+      "vi_VN": [
+        "Nêu người chính, trưởng nhóm và người có thể thay theo từng nước. Ghi ngày thay nếu đã biết.",
+        "Ghi tên nhà tuyển dụng, trưởng nhóm tuyển dụng và người thay. Ghi ngày bắt đầu và kết thúc thay ca."
+      ]
+    },
+    "example": {
+      "en_US": [
+        "Our Singapore recruiter handles new roles there. The regional hiring lead covers when that recruiter is away.",
+        "Our recruiter in Singapore has a stand-in from 1 to 10 April.",
+        "Our Singapore recruiter handles new roles there. The regional hiring lead covers when that recruiter is away.",
+        "Our recruiter in Singapore has a stand-in from 1 to 10 April."
+      ],
+      "id_ID": [
+        "Perekrut Singapura menangani posisi baru di sana. Kepala regional menggantikannya saat absen.",
+        "Perekrut kami di Singapura punya pengganti dari 1 sampai 10 April."
+      ],
+      "vi_VN": [
+        "Người tuyển dụng tại Singapore lo các vị trí mới ở đó. Trưởng nhóm khu vực thay khi người đó nghỉ.",
+        "Nhà tuyển dụng ở Singapore có người thay từ ngày 1 đến ngày 10 tháng 4."
+      ]
+    }
+  },
+  "q_hi_02": {
+    "answer_hint": {
+      "en_US": [
+        "Job\nSteps in order\nPeople involved",
+        "Steps to use",
+        "Job\nSteps in order\nPeople involved",
+        "Steps to use"
+      ],
+      "id_ID": [
+        "Jabatan\nUrutan tahap\nPeserta",
+        "Langkah yang digunakan"
+      ],
+      "vi_VN": [
+        "Vị trí\nThứ tự các bước\nNgười tham gia",
+        "Các bước cần dùng"
+      ]
+    },
+    "detail": {
+      "en_US": [
+        "Describe the steps from application to offer in the order a candidate experiences them. Mention roles with a different path.",
+        "List the steps to use for new jobs from the standard list.",
+        "Describe the steps from application to offer in the order a candidate experiences them. Mention roles with a different path.",
+        "List the steps to use for new jobs from the standard list."
+      ],
+      "id_ID": [
+        "Urutkan tahap sejak lamaran masuk sampai penawaran. Sebutkan peserta tiap tahap.",
+        "Pilih langkah untuk lowongan baru dari daftar standar."
+      ],
+      "vi_VN": [
+        "Ghi các bước theo thứ tự từ khi nhận hồ sơ đến khi mời làm việc. Nêu ai tham gia từng bước.",
+        "Chọn các bước cho vị trí mới từ danh sách chuẩn."
+      ]
+    },
+    "example": {
+      "en_US": [
+        "For an office role we screen the application, hold a phone interview, run a team interview and then prepare an offer.",
+        "Our usual steps are screening, an interview and an offer.",
+        "For an office role we screen the application, hold a phone interview, run a team interview and then prepare an offer.",
+        "Our usual steps are screening, an interview and an offer."
+      ],
+      "id_ID": [
+        "Untuk staf kantor, seleksi lamaran, wawancara telepon, wawancara tim lalu siapkan penawaran.",
+        "Langkah biasa kami adalah seleksi, wawancara dan penawaran kerja."
+      ],
+      "vi_VN": [
+        "Với việc văn phòng, lọc hồ sơ, phỏng vấn qua điện thoại, gặp đội rồi chuẩn bị thư mời.",
+        "Các bước thường dùng là sàng lọc, phỏng vấn và mời nhận việc."
+      ]
+    }
+  },
+  "q_hi_04": {
+    "answer_hint": {
+      "en_US": [
+        "What to score\nOrder\nGood answer\nScore sheet\nWeight",
+        "What to score\nOrder\nGood answer\nScore sheet",
+        "What to score\nOrder\nGood answer\nScore sheet\nWeight",
+        "What to score\nOrder\nGood answer\nScore sheet"
+      ],
+      "id_ID": [
+        "Kriteria\nUrutan\nJawaban baik\nLembar nilai\nBobot",
+        "Hal yang dinilai\nUrutan\nJawaban baik\nLembar nilai"
+      ],
+      "vi_VN": [
+        "Tiêu chí\nThứ tự\nCâu trả lời tốt\nPhiếu điểm\nTrọng số",
+        "Nội dung chấm\nThứ tự\nCâu trả lời tốt\nPhiếu điểm"
+      ]
+    },
+    "detail": {
+      "en_US": [
+        "Give the topic, scoring scale and a short description of a strong answer. Include any score needed to continue.",
+        "List each topic and describe a good answer. There is no minimum score to move on.",
+        "Give the topic, scoring scale and a short description of a strong answer. Include any score needed to continue.",
+        "List each topic and describe a good answer. There is no minimum score to move on."
+      ],
+      "id_ID": [
+        "Tulis tiap kriteria, skala dan contoh jawaban yang baik. Tandai yang lebih penting.",
+        "Cantumkan topik dan contoh jawaban yang baik. Tidak ada nilai minimum untuk lanjut."
+      ],
+      "vi_VN": [
+        "Nêu từng tiêu chí, thang điểm và ví dụ câu trả lời tốt. Ghi tiêu chí nào quan trọng hơn.",
+        "Liệt kê từng chủ đề và mô tả câu trả lời tốt. Không có điểm tối thiểu để đi tiếp."
+      ]
+    }
+  },
+  "q_hi_07": {
+    "answer_hint": {
+      "en_US": [
+        "Channel\nCountries\nContact\nPosting rules",
+        "Channel\nCountries\nContact",
+        "Channel\nCountries\nContact\nPosting rules",
+        "Channel\nCountries\nContact"
+      ],
+      "id_ID": [
+        "Saluran\nNegara\nKontak\nAturan pemasangan",
+        "Saluran\nNegara\nKontak"
+      ],
+      "vi_VN": [
+        "Kênh\nQuốc gia\nLiên hệ\nCách đăng",
+        "Kênh\nQuốc gia\nLiên hệ"
+      ]
+    },
+    "detail": {
+      "en_US": [
+        "List the places people hear about jobs and who publishes or removes each advert.",
+        "List each place and the countries it covers. Choose where to post each job separately.",
+        "List the places people hear about jobs and who publishes or removes each advert.",
+        "List each place and the countries it covers. Choose where to post each job separately."
+      ],
+      "id_ID": [
+        "Sebutkan situs, pemberi rujukan atau agen, negara, kontak dan cara memasang iklan.",
+        "Tulis setiap saluran dan negaranya. Pilih tempat memasang setiap lowongan secara terpisah."
+      ],
+      "vi_VN": [
+        "Liệt kê các trang, người giới thiệu hoặc đại lý. Ghi quốc gia, đầu mối và cách đăng.",
+        "Liệt kê từng kênh và các nước áp dụng. Chọn nơi đăng riêng cho từng việc."
+      ]
+    },
+    "example": {
+      "en_US": [
+        "Post office roles on our careers page. Our recruiter handles job-board posts for workshop vacancies.",
+        "Use our careers page and a local job board.",
+        "Post office roles on our careers page. Our recruiter handles job-board posts for workshop vacancies.",
+        "Use our careers page and a local job board."
+      ],
+      "id_ID": [
+        "Pasang lowongan kantor di laman karier. Perekrut memasang lowongan bengkel di situs pencari kerja.",
+        "Gunakan halaman karier kami dan situs lowongan lokal."
+      ],
+      "vi_VN": [
+        "Đăng việc văn phòng trên trang tuyển dụng công ty. Người tuyển đăng việc xưởng lên trang tìm việc.",
+        "Dùng trang tuyển dụng và một trang việc làm địa phương."
+      ]
+    },
+    "name": {
+      "en_US": [
+        "Where should roles be advertised and who looks after each channel?",
+        "Where should people hear about new jobs?",
+        "Where should roles be advertised and who looks after each channel?",
+        "Where should people hear about new jobs?"
+      ],
+      "id_ID": [
+        "Di mana lowongan dipasang dan siapa yang mengurus tiap saluran?",
+        "Di mana orang bisa mengetahui lowongan baru?"
+      ],
+      "vi_VN": [
+        "Đăng tuyển ở đâu và ai phụ trách từng kênh?",
+        "Mọi người nên biết về việc làm mới qua đâu?"
+      ]
+    }
+  },
+  "q_hi_09": {
+    "answer_hint": {
+      "en_US": [
+        "Country\nCheck\nRequired\nProof of completion",
+        "Check\nRequired\nProof of completion",
+        "Country\nCheck\nRequired\nProof of completion",
+        "Check\nRequired\nProof of completion"
+      ],
+      "id_ID": [
+        "Negara\nPemeriksaan\nWajib\nBukti selesai",
+        "Pemeriksaan\nWajib\nBukti selesai"
+      ],
+      "vi_VN": [
+        "Quốc gia\nNội dung kiểm tra\nBắt buộc\nBằng chứng hoàn thành",
+        "Mục kiểm tra\nBắt buộc\nBằng chứng hoàn tất"
+      ]
+    },
+    "detail": {
+      "en_US": [
+        "List the checks for each type of job, who does them and which ones must finish before the offer goes out.",
+        "One list covers all jobs and companies here. Say which checks are required before drafting an offer.",
+        "List the checks for each type of job, who does them and which ones must finish before the offer goes out.",
+        "One list covers all jobs and companies here. Say which checks are required before drafting an offer."
+      ],
+      "id_ID": [
+        "Sebutkan setiap pemeriksaan, mana yang wajib dan bukti bahwa pemeriksaan selesai.",
+        "Semua pekerjaan dan perusahaan di sini memakai satu daftar. Sebutkan pemeriksaan wajib sebelum membuat tawaran."
+      ],
+      "vi_VN": [
+        "Ghi từng việc cần kiểm tra, việc bắt buộc và bằng chứng cho thấy đã xong.",
+        "Mọi vị trí và công ty ở đây dùng chung một danh sách. Nêu các mục phải kiểm tra trước khi soạn thư mời."
+      ]
+    },
+    "example": {
+      "en_US": [
+        "Before a driver gets an offer, HR checks their driving licence and obtains a reference.",
+        "Check references before preparing an offer for any job.",
+        "Before a driver gets an offer, HR checks their driving licence and obtains a reference.",
+        "Check references before preparing an offer for any job."
+      ],
+      "id_ID": [
+        "Sebelum memberi penawaran kepada sopir, personalia memeriksa SIM dan meminta referensi.",
+        "Periksa referensi sebelum menyiapkan tawaran untuk pekerjaan apa pun."
+      ],
+      "vi_VN": [
+        "Trước khi mời tài xế, nhân sự kiểm tra bằng lái và lấy ý kiến người giới thiệu.",
+        "Kiểm tra người giới thiệu trước khi soạn thư mời cho mọi vị trí."
+      ]
+    }
+  },
+  "q_hi_13": {
+    "detail": {
+      "en_US": [
+        "Say what amount to compare, who receives the notice and who decides whether the request continues.",
+        "Name the people to tell. The request does not wait for their reply.",
+        "Say what amount to compare, who receives the notice and who decides whether the request continues.",
+        "Name the people to tell. The request does not wait for their reply."
+      ],
+      "id_ID": [
+        "Sebutkan batas tiap perusahaan, penerima kabar dan urutan pengambil keputusan.",
+        "Tulis nama penerima kabar. Permintaan tidak perlu menunggu jawaban mereka."
+      ],
+      "vi_VN": [
+        "Nêu ngưỡng tiền từng công ty, người cần biết và người quyết định theo thứ tự.",
+        "Ghi tên người cần báo. Yêu cầu không phải chờ họ trả lời."
+      ]
+    },
+    "example": {
+      "en_US": [
+        "If the proposed offer costs more than the approved amount, notify the finance lead and wait for the hiring director’s decision.",
+        "Tell the finance lead about the extra cost.",
+        "If the proposed offer costs more than the approved amount, notify the finance lead and wait for the hiring director’s decision.",
+        "Tell the finance lead about the extra cost."
+      ],
+      "id_ID": [
+        "Jika melebihi jumlah yang disetujui, beri tahu kepala keuangan dan tunggu keputusan direktur perekrutan.",
+        "Beri tahu kepala keuangan tentang biaya tambahan."
+      ],
+      "vi_VN": [
+        "Nếu vượt mức được duyệt, báo trưởng bộ phận tài chính và đợi giám đốc tuyển dụng quyết định.",
+        "Báo cho trưởng bộ phận tài chính về chi phí tăng thêm."
+      ]
+    },
+    "name": {
+      "en_US": [
+        "Who must be told when an offer or request exceeds budget?",
+        "Who else should hear when a hiring request goes over budget?",
+        "Who must be told when an offer or request exceeds budget?",
+        "Who else should hear when a hiring request goes over budget?"
+      ],
+      "id_ID": [
+        "Siapa yang diberi tahu jika tawaran atau permintaan melebihi anggaran?",
+        "Siapa lagi yang perlu diberi tahu jika permintaan perekrutan melebihi anggaran?"
+      ],
+      "vi_VN": [
+        "Cần báo ai nếu đề nghị hoặc yêu cầu vượt ngân sách?",
+        "Cần báo thêm cho ai khi yêu cầu tuyển dụng vượt ngân sách?"
+      ]
+    }
+  },
+  "q_hi_14": {
+    "detail": {
+      "en_US": [
+        "List the message, what causes it to be sent, who receives it and the wording or language to use.",
+        "Give the sender, recipients and wording for applicants, managers, agencies and people who refer candidates. Choose automatic reminders in the next question.",
+        "List the message, what causes it to be sent, who receives it and the wording or language to use.",
+        "Give the sender, recipients and wording for applicants, managers, agencies and people who refer candidates. Choose automatic reminders in the next question."
+      ],
+      "id_ID": [
+        "Bagikan contoh judul, isi, penerima, bahasa dan waktu kirim.",
+        "Tulis pengirim, penerima dan isi pesan untuk pelamar, manajer, agen dan pemberi rujukan. Pilih pengingat otomatis di pertanyaan berikutnya."
+      ],
+      "vi_VN": [
+        "Gửi mẫu có tiêu đề, nội dung, người nhận, ngôn ngữ và thời điểm gửi.",
+        "Ghi người gửi, người nhận và nội dung cho ứng viên, quản lý, đơn vị tuyển dụng và người giới thiệu. Chọn nhắc tự động ở câu tiếp theo."
+      ]
+    },
+    "name": {
+      "en_US": [
+        "Which emails or messages should applicants and interviewers receive?",
+        "Which hiring messages should people receive?",
+        "Which emails or messages should applicants and interviewers receive?",
+        "Which hiring messages should people receive?"
+      ],
+      "id_ID": [
+        "Email atau pesan apa untuk pelamar dan pewawancara?",
+        "Pesan perekrutan apa yang perlu diterima?"
+      ],
+      "vi_VN": [
+        "Ứng viên và người phỏng vấn nhận email hoặc tin nhắn nào?",
+        "Mọi người cần nhận những tin tuyển dụng nào?"
+      ]
+    }
+  },
+  "q_hi_15": {
+    "answer_hint": {
+      "en_US": [
+        "Event\nDelay\nStage\nTeam and country\nAction\nRecipient\nMessage\nRepeat",
+        "Message\nSend automatically",
+        "Event\nDelay\nStage\nTeam and country\nAction\nRecipient\nMessage\nRepeat",
+        "Message\nSend automatically"
+      ],
+      "id_ID": [
+        "Peristiwa\nJeda\nTahap\nTim dan negara\nTindakan\nPenerima\nPesan\nUlangi",
+        "Pesan\nKirim otomatis"
+      ],
+      "vi_VN": [
+        "Sự kiện\nChờ\nBước\nĐội và nước\nHành động\nNgười nhận\nTin nhắn\nLặp lại",
+        "Tin nhắn\nGửi tự động"
+      ]
+    },
+    "detail": {
+      "en_US": [
+        "For each automatic task, tell us what starts it, how long to wait and what should happen next.",
+        "Choose which standard messages to send automatically. Payobook sets the times.",
+        "For each automatic task, tell us what starts it, how long to wait and what should happen next.",
+        "Choose which standard messages to send automatically. Payobook sets the times."
+      ],
+      "id_ID": [
+        "Sebutkan pemicu, waktu tunggu, tindakan, penerima dan apakah diulang untuk pelamar yang sama.",
+        "Pilih pesan standar yang dikirim otomatis. Payobook menentukan waktunya."
+      ],
+      "vi_VN": [
+        "Ghi sự kiện bắt đầu, thời gian chờ, việc cần làm, người nhận và có lặp lại cho cùng ứng viên không.",
+        "Chọn các tin mẫu cần gửi tự động. Payobook quy định thời gian."
+      ]
+    },
+    "example": {
+      "en_US": [
+        "If interview feedback is missing after two workdays, remind the interviewer. Tell the hiring lead after four.",
+        "Remind interviewers when they still owe feedback.",
+        "If interview feedback is missing after two workdays, remind the interviewer. Tell the hiring lead after four.",
+        "Remind interviewers when they still owe feedback."
+      ],
+      "id_ID": [
+        "Ingatkan pewawancara jika belum memberi masukan setelah dua hari kerja. Beri tahu kepala tim setelah empat hari.",
+        "Ingatkan pewawancara yang belum memberikan masukan."
+      ],
+      "vi_VN": [
+        "Nếu sau hai ngày làm việc chưa có nhận xét, nhắc người phỏng vấn. Sau bốn ngày báo trưởng nhóm.",
+        "Nhắc người phỏng vấn khi họ chưa nhận xét."
+      ]
+    }
+  },
+  "q_hi_17": {
+    "detail": {
+      "en_US": [
+        "Retention means how long you keep someone’s details. Say when the period starts, what happens at the end and who approves exceptions.",
+        "Count from consent or, if missing, the application date. Shorter periods can permanently remove personal details. This answer changes nothing.",
+        "Retention means how long you keep someone’s details. Say when the period starts, what happens at the end and who approves exceptions.",
+        "Count from consent or, if missing, the application date. Shorter periods can permanently remove personal details. This answer changes nothing."
+      ],
+      "id_ID": [
+        "Tulis jangka waktu yang disetujui, cara menghapus dan pemberitahuan kepada pelamar.",
+        "Hitung dari tanggal persetujuan atau tanggal lamaran jika tidak ada. Waktu lebih singkat bisa menghapus data pribadi selamanya. Jawaban ini tidak mengubah pengaturan."
+      ],
+      "vi_VN": [
+        "Ghi thời gian đã duyệt, cách xóa khi hết hạn và thông báo cho ứng viên.",
+        "Tính từ ngày đồng ý hoặc ngày ứng tuyển nếu thiếu ngày đồng ý. Rút ngắn thời hạn có thể xóa vĩnh viễn dữ liệu cá nhân. Câu trả lời này không thay đổi cài đặt."
+      ]
+    },
+    "example": {
+      "en_US": [
+        "Under our example policy, HR reviews unsuccessful applications 12 months after the final decision. Our privacy lead confirms the period for each country.",
+        "Keep personal details for 12 months from the day the applicant agreed.",
+        "Under our example policy, HR reviews unsuccessful applications 12 months after the final decision. Our privacy lead confirms the period for each country.",
+        "Keep personal details for 12 months from the day the applicant agreed."
+      ],
+      "id_ID": [
+        "Dalam contoh kebijakan, personalia meninjau lamaran yang ditolak setelah 12 bulan. Petugas privasi memastikan batas tiap negara.",
+        "Simpan data pribadi selama 12 bulan sejak pelamar setuju."
+      ],
+      "vi_VN": [
+        "Theo quy định mẫu, nhân sự xem lại hồ sơ không trúng tuyển sau 12 tháng. Người phụ trách bảo mật xác nhận thời hạn từng nước.",
+        "Giữ thông tin cá nhân trong 12 tháng từ ngày ứng viên đồng ý."
+      ]
+    }
+  },
+  "q_hi_19": {
+    "example": {
+      "en_US": [
+        "A team manager requests a new role. Finance checks the cost and the division head gives final approval.",
+        "The head of HR checks requests for new roles.",
+        "A team manager requests a new role. Finance checks the cost and the division head gives final approval.",
+        "The head of HR checks requests for new roles."
+      ],
+      "id_ID": [
+        "Manajer tim mengajukan, Keuangan memeriksa biaya dan kepala divisi memberi persetujuan akhir.",
+        "Kepala SDM memeriksa permintaan posisi baru."
+      ],
+      "vi_VN": [
+        "Quản lý đội đề nghị, Tài chính kiểm tra chi phí và trưởng bộ phận duyệt cuối.",
+        "Trưởng phòng nhân sự kiểm tra yêu cầu tuyển vị trí mới."
+      ]
+    }
+  },
+  "q_in_01": {
+    "answer_hint": {
+      "en_US": [
+        "System\nCompany\nCountry\nSend or receive\nOwner\nInformation",
+        "System\nCompany\nCountry\nOwner\nInformation to collect",
+        "System\nCompany\nCountry\nSend or receive\nOwner\nInformation",
+        "System\nCompany\nCountry\nOwner\nInformation to collect"
+      ],
+      "id_ID": [
+        "Sistem\nPerusahaan\nNegara\nKirim atau terima\nPengelola\nData",
+        "Sistem\nPerusahaan\nNegara\nPenanggung jawab\nInformasi yang diambil"
+      ],
+      "vi_VN": [
+        "Hệ thống\nCông ty\nQuốc gia\nGửi hoặc nhận\nNgười phụ trách\nDữ liệu",
+        "Hệ thống\nCông ty\nQuốc gia\nNgười phụ trách\nThông tin cần lấy"
+      ]
+    },
+    "detail": {
+      "en_US": [
+        "Name each system and the information that moves between it and Payobook. Say which direction the information travels.",
+        "List what Payobook should collect. These connections cannot send pay totals to another system.",
+        "Name each system and the information that moves between it and Payobook. Say which direction the information travels.",
+        "List what Payobook should collect. These connections cannot send pay totals to another system."
+      ],
+      "id_ID": [
+        "Tulis pengelola, data yang dikirim atau diterima dan perusahaan pengguna tiap sistem.",
+        "Tulis informasi yang perlu diambil Payobook. Koneksi ini tidak bisa mengirim total gaji ke sistem lain."
+      ],
+      "vi_VN": [
+        "Với mỗi hệ thống, ghi ai phụ trách, dữ liệu nào đi hoặc đến và công ty nào dùng.",
+        "Liệt kê thông tin Payobook cần lấy. Các kết nối này không thể gửi tổng lương sang hệ thống khác."
+      ]
+    },
+    "example": {
+      "en_US": [
+        "Our time clock sends attendance to Payobook. Payobook sends approved wage totals to our accounting system.",
+        "Payobook gets attendance records from our time clock.",
+        "Our time clock sends attendance to Payobook. Payobook sends approved wage totals to our accounting system.",
+        "Payobook gets attendance records from our time clock."
+      ],
+      "id_ID": [
+        "Mesin absensi mengirim kehadiran ke Payobook. Payobook mengirim total upah yang disetujui ke sistem akuntansi.",
+        "Payobook mengambil data kehadiran dari mesin absensi."
+      ],
+      "vi_VN": [
+        "Máy chấm công gửi giờ công đến Payobook. Payobook gửi tổng lương đã duyệt sang kế toán.",
+        "Payobook lấy dữ liệu chấm công từ máy chấm công."
+      ]
+    },
+    "name": {
+      "en_US": [
+        "Which systems send information to Payobook or receive it back?",
+        "Which systems should Payobook get information from?",
+        "Which systems send information to Payobook or receive it back?",
+        "Which systems should Payobook get information from?"
+      ],
+      "id_ID": [
+        "Sistem mana yang mengirim data ke Payobook atau menerima data darinya?",
+        "Dari sistem mana Payobook perlu mengambil informasi?"
+      ],
+      "vi_VN": [
+        "Hệ thống nào gửi dữ liệu đến Payobook hoặc nhận lại?",
+        "Payobook cần lấy thông tin từ hệ thống nào?"
+      ]
+    }
+  },
+  "q_in_02": {
+    "answer_hint": {
+      "en_US": [
+        "Connection\nAction\nHow often\nDay\nLocal time",
+        "Connection\nHow often\nDay\nLocal time",
+        "Connection\nAction\nHow often\nDay\nLocal time",
+        "Connection\nHow often\nDay\nLocal time"
+      ],
+      "id_ID": [
+        "Koneksi\nTindakan\nFrekuensi\nHari\nWaktu setempat",
+        "Koneksi\nFrekuensi\nHari\nWaktu setempat"
+      ],
+      "vi_VN": [
+        "Kết nối\nHành động\nTần suất\nNgày\nGiờ địa phương",
+        "Kết nối\nTần suất\nNgày\nGiờ địa phương"
+      ]
+    },
+    "detail": {
+      "en_US": [
+        "Tell us how often each transfer should happen, its time zone and whether a person must start it.",
+        "Give the days and local time when Payobook should collect each set of records.",
+        "Tell us how often each transfer should happen, its time zone and whether a person must start it.",
+        "Give the days and local time when Payobook should collect each set of records."
+      ],
+      "id_ID": [
+        "Sebutkan jadwal kirim atau terima, hari, jam setempat dan apa yang harus selesai sebelumnya.",
+        "Tulis hari dan waktu setempat untuk Payobook mengambil setiap kumpulan data."
+      ],
+      "vi_VN": [
+        "Ghi lịch gửi hoặc nhận tự động, ngày, giờ địa phương và việc cần xong trước đó.",
+        "Ghi ngày và giờ địa phương để Payobook lấy từng nhóm dữ liệu."
+      ]
+    },
+    "example": {
+      "en_US": [
+        "Import clock readings every night at 10 pm local time. Send payroll totals only after Finance approves the run.",
+        "Collect clock readings every night at 10 pm local time.",
+        "Import clock readings every night at 10 pm local time. Send payroll totals only after Finance approves the run.",
+        "Collect clock readings every night at 10 pm local time."
+      ],
+      "id_ID": [
+        "Ambil data absensi tiap malam pukul 22 waktu setempat. Kirim total gaji setelah Keuangan menyetujui.",
+        "Ambil data absensi setiap malam pukul 10 waktu setempat."
+      ],
+      "vi_VN": [
+        "Nhận dữ liệu chấm công mỗi tối lúc 10 giờ địa phương. Chỉ gửi tổng lương khi Tài chính duyệt.",
+        "Lấy số liệu chấm công lúc 10 giờ tối hàng ngày theo giờ địa phương."
+      ]
+    }
+  },
+  "q_in_03": {
+    "detail": {
+      "en_US": [
+        "Describe where the information sits in the source file or system. A blank file with headings is enough to explain the layout.",
+        "Show the headings and one made-up row. Leave out real staff details.",
+        "Describe where the information sits in the source file or system. A blank file with headings is enough to explain the layout.",
+        "Show the headings and one made-up row. Leave out real staff details."
+      ],
+      "id_ID": [
+        "Tulis sumber, lembar, baris judul, awal data dan cara membedakan orang.",
+        "Tampilkan judul kolom dan satu baris rekaan. Jangan sertakan data staf asli."
+      ],
+      "vi_VN": [
+        "Nêu tên nguồn, trang, dòng tiêu đề, dòng dữ liệu đầu và mục phân biệt từng người.",
+        "Cho biết tiêu đề cột và một dòng giả. Bỏ thông tin nhân viên thật."
+      ]
+    }
+  },
+  "q_in_04": {
+    "detail": {
+      "en_US": [
+        "Say which detail identifies each person, which columns belong together and how to translate dates, units or labels.",
+        "Show the headings and one made-up row. Explain how to match people and convert dates or amounts.",
+        "Say which detail identifies each person, which columns belong together and how to translate dates, units or labels.",
+        "Show the headings and one made-up row. Explain how to match people and convert dates or amounts."
+      ],
+      "id_ID": [
+        "Tulis tujuan tiap kolom, cara membaca angka dan tanggal, mengubah satuan serta mengatasi data kosong.",
+        "Berikan judul kolom dan satu baris rekaan. Jelaskan cara mencocokkan staf dan mengubah tanggal atau jumlah."
+      ],
+      "vi_VN": [
+        "Ghi mỗi cột chuyển vào đâu, cách đọc số và ngày, cách đổi đơn vị và xử lý khi thiếu.",
+        "Ghi tiêu đề cột và một dòng giả. Giải thích cách đối chiếu nhân viên và đổi ngày hoặc số tiền."
+      ]
+    }
+  },
+  "q_in_07": {
+    "detail": {
+      "en_US": [
+        "Give examples of a routine change and a sensitive one. Tell us who must check each before the record changes.",
+        "Choose whether routine details need approval. Pay and bank details keep their own rules.",
+        "Give examples of a routine change and a sensitive one. Tell us who must check each before the record changes.",
+        "Choose whether routine details need approval. Pay and bank details keep their own rules."
+      ],
+      "id_ID": [
+        "Sebutkan data yang langsung berlaku setelah dicocokkan dan yang tetap harus disetujui.",
+        "Pilih apakah data biasa perlu persetujuan. Gaji dan data bank tetap mengikuti aturan masing-masing."
+      ],
+      "vi_VN": [
+        "Nêu mục nào có thể áp dụng ngay sau khi đối chiếu và mục nào vẫn phải qua duyệt.",
+        "Chọn xem thông tin thông thường có cần duyệt không. Lương và thông tin ngân hàng giữ quy định riêng."
+      ]
+    },
+    "example": {
+      "en_US": [
+        "A work phone change can be accepted after checking the staff number. A pay change needs payroll approval.",
+        "Apply a new work phone number straight away.",
+        "A work phone change can be accepted after checking the staff number. A pay change needs payroll approval.",
+        "Apply a new work phone number straight away."
+      ],
+      "id_ID": [
+        "Telepon kantor boleh diubah setelah nomor karyawan diperiksa. Perubahan gaji perlu persetujuan tim gaji.",
+        "Langsung terapkan nomor telepon kerja yang baru."
+      ],
+      "vi_VN": [
+        "Có thể đổi điện thoại công việc sau khi kiểm tra mã nhân viên. Thay đổi lương cần đội lương duyệt.",
+        "Cập nhật ngay số điện thoại công việc mới."
+      ]
+    }
+  },
+  "q_in_09": {
+    "detail": {
+      "en_US": [
+        "Give the recipient, date or frequency, file type and how much of the company each person may see.",
+        "Everyone gets the same report. For monthly reports choose a day from 1 to 28.",
+        "Give the recipient, date or frequency, file type and how much of the company each person may see.",
+        "Everyone gets the same report. For monthly reports choose a day from 1 to 28."
+      ],
+      "id_ID": [
+        "Tulis penerima, jadwal, data yang boleh dilihat dan tampilan berkas atau halaman bersama.",
+        "Semua orang menerima laporan yang sama. Untuk laporan bulanan pilih tanggal 1 sampai 28."
+      ],
+      "vi_VN": [
+        "Ghi người nhận, lịch gửi, phạm vi dữ liệu được xem và cách trình bày tệp hoặc trang chia sẻ.",
+        "Mọi người nhận cùng báo cáo. Với báo cáo tháng, chọn ngày từ 1 đến 28."
+      ]
+    },
+    "example": {
+      "en_US": [
+        "Send site managers a PDF of their own headcount report on the first workday of each month.",
+        "Send all site managers the same staff count report on day 1 of each month.",
+        "Send site managers a PDF of their own headcount report on the first workday of each month.",
+        "Send all site managers the same staff count report on day 1 of each month."
+      ],
+      "id_ID": [
+        "Kirim PDF jumlah karyawan lokasi masing-masing kepada manajer lokasi pada hari kerja pertama tiap bulan.",
+        "Kirim laporan jumlah staf yang sama ke semua manajer lokasi setiap tanggal 1."
+      ],
+      "vi_VN": [
+        "Ngày làm việc đầu tháng gửi quản lý cơ sở bản PDF số nhân viên của riêng cơ sở đó.",
+        "Gửi cùng báo cáo số nhân viên cho mọi quản lý địa điểm vào ngày 1 hàng tháng."
+      ]
+    }
+  },
+  "q_in_10": {
+    "detail": {
+      "en_US": [
+        "Name the figure to watch, the comparison period and the size of change that should trigger a message.",
+        "The pay run shows a warning for each person. It does not send an email.",
+        "Name the figure to watch, the comparison period and the size of change that should trigger a message.",
+        "The pay run shows a warning for each person. It does not send an email."
+      ],
+      "id_ID": [
+        "Tulis komponen, periode pembanding, besar perubahan yang memicu peringatan dan penerima.",
+        "Proses penggajian menampilkan peringatan per orang. Sistem tidak mengirim email."
+      ],
+      "vi_VN": [
+        "Ghi khoản so sánh, so với kỳ nào, thay đổi bao nhiêu thì báo và ai nhận thông tin.",
+        "Bảng lương hiện cảnh báo cho từng người. Hệ thống không gửi email."
+      ]
+    },
+    "example": {
+      "en_US": [
+        "Alert the payroll lead when total overtime pay is more than 20% above last month for the same site.",
+        "Flag a change of 20% in one person’s take-home pay.",
+        "Alert the payroll lead when total overtime pay is more than 20% above last month for the same site.",
+        "Flag a change of 20% in one person’s take-home pay."
+      ],
+      "id_ID": [
+        "Beri tahu kepala penggajian jika total lembur suatu lokasi naik lebih dari 20% dibanding bulan lalu.",
+        "Tandai perubahan 20% pada gaji bersih seseorang."
+      ],
+      "vi_VN": [
+        "Báo trưởng đội lương nếu tổng tiền làm thêm tại một cơ sở tăng hơn 20% so với tháng trước.",
+        "Đánh dấu thay đổi 20% trong lương thực nhận của một người."
+      ]
+    },
+    "name": {
+      "en_US": [
+        "Which payroll changes deserve an alert and who receives it?",
+        "When should a change in take-home pay be checked?",
+        "Which payroll changes deserve an alert and who receives it?",
+        "When should a change in take-home pay be checked?"
+      ],
+      "id_ID": [
+        "Perubahan gaji mana yang perlu peringatan dan siapa penerimanya?",
+        "Kapan perubahan gaji bersih perlu diperiksa?"
+      ],
+      "vi_VN": [
+        "Thay đổi lương nào cần cảnh báo và gửi cho ai?",
+        "Khi nào cần kiểm tra thay đổi lương thực nhận?"
+      ]
+    }
+  },
+  "q_in_15": {
+    "detail": {
+      "en_US": [
+        "Name who receives each file and what they use it for. A blank layout or list of headings shows what they expect.",
+        "Give the headings and one made-up row for each layout. Leave out bank details.",
+        "Name who receives each file and what they use it for. A blank layout or list of headings shows what they expect.",
+        "Give the headings and one made-up row for each layout. Leave out bank details."
+      ],
+      "id_ID": [
+        "Kirim tiap contoh kosong. Tulis total, referensi, mata uang dan kapan berkas diperlukan.",
+        "Berikan judul kolom dan satu baris rekaan untuk setiap format. Jangan sertakan data bank."
+      ],
+      "vi_VN": [
+        "Gửi từng mẫu trống, nêu tổng cần có, cách ghi nội dung, loại tiền và thời điểm cần tệp.",
+        "Ghi tiêu đề cột và một dòng giả cho từng mẫu. Bỏ thông tin ngân hàng."
+      ]
+    }
+  },
+  "q_le_01": {
+    "answer_hint": {
+      "en_US": [
+        "Country\nCourse\nJob or team\nSite\nStaff or contractors\nSafety group",
+        "Country\nInclude rules",
+        "Country\nCourse\nJob or team\nSite\nStaff or contractors\nSafety group",
+        "Country\nInclude rules"
+      ],
+      "id_ID": [
+        "Negara\nKursus\nJabatan atau tim\nLokasi\nKaryawan atau kontraktor\nKelompok keselamatan",
+        "Negara\nSertakan aturan"
+      ],
+      "vi_VN": [
+        "Quốc gia\nKhóa học\nViệc hoặc đội\nCơ sở\nNhân viên hay nhà thầu\nNhóm an toàn",
+        "Quốc gia\nÁp dụng quy định"
+      ]
+    },
+    "detail": {
+      "en_US": [
+        "List the country or site, each required course and the people who need it. A course pack is a group of courses offered together.",
+        "Each country has a set of rules. Adding them gives nobody a course until you assign it.",
+        "List the country or site, each required course and the people who need it. A course pack is a group of courses offered together.",
+        "Each country has a set of rules. Adding them gives nobody a course until you assign it."
+      ],
+      "id_ID": [
+        "Sebutkan kursus per negara serta peserta menurut pekerjaan, lokasi dan kelompok keselamatan, termasuk kontraktor.",
+        "Setiap negara punya kumpulan aturan. Menambahkannya belum menugaskan kursus kepada siapa pun."
+      ],
+      "vi_VN": [
+        "Nêu khóa học theo nước và đối tượng theo việc, nơi làm, nhóm an toàn, kể cả nhà thầu.",
+        "Mỗi nước có một bộ quy định. Thêm quy định không tự giao khóa học cho ai."
+      ]
+    },
+    "example": {
+      "en_US": [
+        "All new workshop staff in Singapore take the local safety course. Office staff take the general induction course.",
+        "Include the safety training rules for Vietnam.",
+        "All new workshop staff in Singapore take the local safety course. Office staff take the general induction course.",
+        "Include the safety training rules for Vietnam."
+      ],
+      "id_ID": [
+        "Staf bengkel baru di Singapura mengikuti pelatihan keselamatan setempat. Staf kantor mengikuti orientasi umum.",
+        "Sertakan aturan pelatihan keselamatan untuk Vietnam."
+      ],
+      "vi_VN": [
+        "Nhân viên xưởng mới tại Singapore học an toàn địa phương. Nhân viên văn phòng học giới thiệu chung.",
+        "Áp dụng quy định đào tạo an toàn của Việt Nam."
+      ]
+    },
+    "name": {
+      "en_US": [
+        "Which country course packs apply and who should take each course?",
+        "Which countries’ training rules should we include?",
+        "Which country course packs apply and who should take each course?",
+        "Which countries’ training rules should we include?"
+      ],
+      "id_ID": [
+        "Paket kursus negara mana dan siapa yang perlu mengikuti tiap kursus?",
+        "Aturan pelatihan negara mana yang perlu disertakan?"
+      ],
+      "vi_VN": [
+        "Dùng bộ khóa học nước nào và ai học từng khóa?",
+        "Cần áp dụng quy định đào tạo của những nước nào?"
+      ]
+    }
+  },
+  "q_le_04": {
+    "answer_hint": {
+      "en_US": [
+        "Site or team\nTraining\nMinimum on duty\nTeam size",
+        "Site\nTraining\nMinimum trained people",
+        "Site or team\nTraining\nMinimum on duty\nTeam size",
+        "Site\nTraining\nMinimum trained people"
+      ],
+      "id_ID": [
+        "Lokasi atau tim\nPelatihan\nMinimum bertugas\nUkuran tim",
+        "Lokasi\nPelatihan\nJumlah minimum orang terlatih"
+      ],
+      "vi_VN": [
+        "Cơ sở hoặc đội\nĐào tạo\nTối thiểu trong ca\nQuy mô đội",
+        "Địa điểm\nĐào tạo\nSố người đã học tối thiểu"
+      ]
+    },
+    "detail": {
+      "en_US": [
+        "Tell us the site, skill and minimum number of qualified people needed at the same time.",
+        "Payobook reports a shortage at a site. It does not check each shift.",
+        "Tell us the site, skill and minimum number of qualified people needed at the same time.",
+        "Payobook reports a shortage at a site. It does not check each shift."
+      ],
+      "id_ID": [
+        "Sebutkan lokasi, pelatihan dan jumlah petugas terlatih menurut ukuran tim.",
+        "Payobook melaporkan kekurangan di lokasi. Sistem tidak memeriksa setiap giliran kerja."
+      ],
+      "vi_VN": [
+        "Nêu nơi làm, loại đào tạo và số người đủ điều kiện cần có theo quy mô đội.",
+        "Payobook báo thiếu người tại địa điểm. Hệ thống không kiểm tra từng ca."
+      ]
+    },
+    "example": {
+      "en_US": [
+        "Each evening shift at Fern Yard needs at least one person with current first-aid training.",
+        "Our workshop needs two people trained in first aid.",
+        "Each evening shift at Fern Yard needs at least one person with current first-aid training.",
+        "Our workshop needs two people trained in first aid."
+      ],
+      "id_ID": [
+        "Tiap sif malam di Fern perlu satu orang dengan sertifikat pertolongan pertama yang berlaku.",
+        "Bengkel kami perlu dua orang terlatih dalam pertolongan pertama."
+      ],
+      "vi_VN": [
+        "Mỗi ca tối ở sân Fern cần ít nhất một người còn chứng nhận sơ cứu.",
+        "Xưởng cần hai người đã học sơ cứu."
+      ]
+    },
+    "name": {
+      "en_US": [
+        "Do any sites need a minimum number of trained people on duty?",
+        "How many trained people does each site need?",
+        "Do any sites need a minimum number of trained people on duty?",
+        "How many trained people does each site need?"
+      ],
+      "id_ID": [
+        "Apakah tiap lokasi perlu jumlah minimum petugas terlatih saat bertugas?",
+        "Berapa orang terlatih yang dibutuhkan setiap lokasi?"
+      ],
+      "vi_VN": [
+        "Nơi nào cần đủ người đã qua đào tạo trong ca?",
+        "Mỗi địa điểm cần bao nhiêu người đã qua đào tạo?"
+      ]
+    }
+  },
+  "q_le_09": {
+    "answer_hint": {
+      "en_US": [
+        "Reminders on\nWhen to remind learner\nDays late for manager\nDays late for HR",
+        "Reminders on\nDays late for manager\nDays late for HR",
+        "Reminders on\nWhen to remind learner\nDays late for manager\nDays late for HR",
+        "Reminders on\nDays late for manager\nDays late for HR"
+      ],
+      "id_ID": [
+        "Aktifkan pengingat\nWaktu pengingat peserta\nHari terlambat untuk atasan\nHari terlambat untuk personalia",
+        "Aktifkan pengingat\nHari terlambat sebelum manajer diberi tahu\nHari terlambat sebelum SDM diberi tahu"
+      ],
+      "vi_VN": [
+        "Bật nhắc\nKhi nhắc học viên\nSố ngày trễ báo quản lý\nSố ngày trễ báo nhân sự",
+        "Bật nhắc\nSố ngày trễ để báo quản lý\nSố ngày trễ để báo nhân sự"
+      ]
+    },
+    "detail": {
+      "en_US": [
+        "Say who should get a reminder, when it should arrive and when reminders should stop.",
+        "Learners get reminders three days before, one day before, on the due date and every three days after. Choose when to tell managers and HR.",
+        "Say who should get a reminder, when it should arrive and when reminders should stop.",
+        "Learners get reminders three days before, one day before, on the due date and every three days after. Choose when to tell managers and HR."
+      ],
+      "id_ID": [
+        "Tulis kapan mengingatkan peserta dan berapa hari terlambat sebelum memberi tahu atasan dan personalia.",
+        "Peserta diingatkan tiga hari sebelumnya, sehari sebelumnya, saat jatuh tempo dan tiap tiga hari sesudahnya. Pilih kapan manajer dan SDM diberi tahu."
+      ],
+      "vi_VN": [
+        "Ghi thời điểm nhắc người học và số ngày quá hạn trước khi báo quản lý và nhân sự.",
+        "Người học được nhắc trước ba ngày, trước một ngày, đúng hạn và mỗi ba ngày sau đó. Chọn khi báo quản lý và nhân sự."
+      ]
+    },
+    "example": {
+      "en_US": [
+        "Remind the learner two days before the deadline. Tell their manager if it is five days overdue.",
+        "Remind learners and tell their manager after five overdue days.",
+        "Remind the learner two days before the deadline. Tell their manager if it is five days overdue.",
+        "Remind learners and tell their manager after five overdue days."
+      ],
+      "id_ID": [
+        "Ingatkan peserta dua hari sebelum tenggat. Beri tahu atasan jika terlambat lima hari.",
+        "Ingatkan peserta dan beri tahu manajernya setelah terlambat lima hari."
+      ],
+      "vi_VN": [
+        "Nhắc học viên trước hạn hai ngày. Báo quản lý nếu quá hạn năm ngày.",
+        "Nhắc người học và báo quản lý khi quá hạn năm ngày."
+      ]
+    }
+  },
+  "q_le_10": {
+    "answer_hint": {
+      "en_US": [
+        "Certificate\nWho to tell\nDays before expiry\nDays to renew",
+        "Certificate reminders\nDays to renew",
+        "Certificate\nWho to tell\nDays before expiry\nDays to renew",
+        "Certificate reminders\nDays to renew"
+      ],
+      "id_ID": [
+        "Sertifikat\nPenerima\nHari sebelum kedaluwarsa\nHari untuk memperbarui",
+        "Pengingat sertifikat\nHari untuk memperbarui"
+      ],
+      "vi_VN": [
+        "Chứng chỉ\nNgười nhận\nSố ngày báo trước\nSố ngày để gia hạn",
+        "Nhắc về chứng chỉ\nSố ngày để gia hạn"
+      ]
+    },
+    "detail": {
+      "en_US": [
+        "Give the number of days before expiry for each notice and the person who needs to act.",
+        "With reminders on, staff hear 60, 30 and 7 days before expiry and on the day. Managers hear from 14 days before. Courses usually allow 14 days to finish.",
+        "Give the number of days before expiry for each notice and the person who needs to act.",
+        "With reminders on, staff hear 60, 30 and 7 days before expiry and on the day. Managers hear from 14 days before. Courses usually allow 14 days to finish."
+      ],
+      "id_ID": [
+        "Tulis penerima, berapa hari sebelumnya dan kapan perpanjangan boleh dimulai.",
+        "Jika aktif, staf diingatkan 60, 30 dan 7 hari sebelumnya serta saat kedaluwarsa. Manajer diingatkan mulai 14 hari sebelumnya. Kursus biasanya harus selesai dalam 14 hari."
+      ],
+      "vi_VN": [
+        "Ghi người nhận, số ngày báo trước và thời điểm được bắt đầu gia hạn.",
+        "Khi bật nhắc, nhân viên được báo trước 60, 30 và 7 ngày và vào ngày hết hạn. Quản lý được báo từ 14 ngày trước. Khóa học thường cho 14 ngày để hoàn thành."
+      ]
+    },
+    "example": {
+      "en_US": [
+        "Email the certificate holder 60 days before expiry. Tell their manager with 14 days remaining.",
+        "Turn on reminders and allow 30 days to renew.",
+        "Email the certificate holder 60 days before expiry. Tell their manager with 14 days remaining.",
+        "Turn on reminders and allow 30 days to renew."
+      ],
+      "id_ID": [
+        "Kirim email kepada pemegang 60 hari sebelumnya dan kepada atasan saat tersisa 14 hari.",
+        "Aktifkan pengingat dan beri waktu 30 hari untuk memperbarui."
+      ],
+      "vi_VN": [
+        "Gửi email cho người giữ chứng chỉ trước 60 ngày và báo quản lý khi còn 14 ngày.",
+        "Bật nhắc và cho phép gia hạn trước 30 ngày."
+      ]
+    },
+    "name": {
+      "en_US": [
+        "When should people hear that a certificate will expire?",
+        "Should we remind people to renew certificates?",
+        "When should people hear that a certificate will expire?",
+        "Should we remind people to renew certificates?"
+      ],
+      "id_ID": [
+        "Kapan perlu memberi tahu bahwa sertifikat akan habis?",
+        "Perlukah kami mengingatkan orang untuk memperbarui sertifikat?"
+      ],
+      "vi_VN": [
+        "Khi nào cần báo chứng chỉ sắp hết hạn?",
+        "Có nên nhắc mọi người gia hạn chứng chỉ không?"
+      ]
+    }
+  },
+  "q_le_14": {
+    "detail": {
+      "en_US": [
+        "Give the amount, currency and period, which costs it covers and who can approve spending it.",
+        "Give the year, amount and currency. Payobook refuses claims above the allowance.",
+        "Give the amount, currency and period, which costs it covers and who can approve spending it.",
+        "Give the year, amount and currency. Payobook refuses claims above the allowance."
+      ],
+      "id_ID": [
+        "Tulis batas per tahun, mata uang, apakah berlaku umum atau per orang dan siapa yang menyetujui.",
+        "Tulis tahun, jumlah dan mata uang. Payobook menolak klaim di atas batas."
+      ],
+      "vi_VN": [
+        "Ghi hạn mức theo năm, loại tiền, hạn mức áp dụng chung hay riêng và ai cần duyệt.",
+        "Ghi năm, số tiền và loại tiền. Payobook từ chối yêu cầu vượt hạn mức."
+      ]
+    },
+    "example": {
+      "en_US": [
+        "Each person can spend up to 500 a year on outside courses with manager approval.",
+        "Each person can spend up to 500 dollars a year on outside courses.",
+        "Each person can spend up to 500 a year on outside courses with manager approval.",
+        "Each person can spend up to 500 dollars a year on outside courses."
+      ],
+      "id_ID": [
+        "Tiap orang boleh memakai hingga 500 per tahun dengan persetujuan atasan.",
+        "Setiap orang dapat membelanjakan hingga 500 dolar setahun untuk kursus luar."
+      ],
+      "vi_VN": [
+        "Mỗi người được chi tối đa 500 mỗi năm nếu quản lý duyệt.",
+        "Mỗi người được chi tối đa 500 đô la mỗi năm cho khóa học bên ngoài."
+      ]
+    }
+  },
+  "q_le_16": {
+    "answer_hint": {
+      "en_US": [
+        "Team\nGuide\nWhen to show",
+        "Show the guide",
+        "Team\nGuide\nWhen to show",
+        "Show the guide"
+      ],
+      "id_ID": [
+        "Tim\nPanduan\nKapan tampil",
+        "Tampilkan panduan"
+      ],
+      "vi_VN": [
+        "Đội\nHướng dẫn\nKhi hiển thị",
+        "Hiển thị hướng dẫn"
+      ]
+    },
+    "detail": {
+      "en_US": [
+        "Describe who needs help using Payobook, where the help should appear and which tasks it should explain.",
+        "One choice covers all staff in every company here.",
+        "Describe who needs help using Payobook, where the help should appear and which tasks it should explain.",
+        "One choice covers all staff in every company here."
+      ],
+      "id_ID": [
+        "Tulis tim, isi panduan dan kapan panduan muncul sendiri atau dibuka sesuai kebutuhan.",
+        "Satu pilihan berlaku bagi seluruh staf di semua perusahaan di sini."
+      ],
+      "vi_VN": [
+        "Nêu nhóm cần hướng dẫn, nội dung bài và khi nào tự hiện hoặc để người học tự mở.",
+        "Một lựa chọn áp dụng cho toàn bộ nhân viên của mọi công ty ở đây."
+      ]
+    },
+    "example": {
+      "en_US": [
+        "Give new payroll staff a short guide when they first open Payroll. Experienced staff can open the guide when they need it.",
+        "Show the guide to everyone on this site.",
+        "Give new payroll staff a short guide when they first open Payroll. Experienced staff can open the guide when they need it.",
+        "Show the guide to everyone on this site."
+      ],
+      "id_ID": [
+        "Staf gaji baru melihat panduan singkat saat pertama membuka Penggajian. Staf lama bisa membukanya saat perlu.",
+        "Tampilkan panduan kepada semua orang di situs ini."
+      ],
+      "vi_VN": [
+        "Người mới thấy hướng dẫn ngắn lần đầu mở Bảng lương. Người có kinh nghiệm mở khi cần.",
+        "Hiển thị hướng dẫn cho mọi người trên trang này."
+      ]
+    },
+    "name": {
+      "en_US": [
+        "What learning help should staff see inside Payobook?",
+        "Should everyone see the guide and help in Payobook?",
+        "What learning help should staff see inside Payobook?",
+        "Should everyone see the guide and help in Payobook?"
+      ],
+      "id_ID": [
+        "Bantuan belajar apa yang perlu tersedia dalam Payobook?",
+        "Apakah semua orang perlu melihat panduan dan bantuan di Payobook?"
+      ],
+      "vi_VN": [
+        "Nhân viên cần thấy hướng dẫn học nào trong Payobook?",
+        "Mọi người có nên thấy hướng dẫn và trợ giúp trong Payobook không?"
+      ]
+    }
+  },
   "q_lv_01": {
     "answer_hint": {
       "en_US": [
@@ -2242,6 +3592,190 @@
       ]
     }
   },
+  "q_ns_13": {
+    "example": {
+      "en_US": [
+        "Invite staff using their work email. Allow password resets by email and require a second sign-in code for payroll staff.",
+        "Ask the access team about extra codes for office sign-ins.",
+        "Invite staff using their work email. Allow password resets by email and require a second sign-in code for payroll staff.",
+        "Ask the access team about extra codes for office sign-ins."
+      ],
+      "id_ID": [
+        "Undang pegawai melalui surel kerja. Izinkan penggantian kata sandi lewat surel dan wajibkan kode masuk kedua bagi staf penggajian.",
+        "Tanyakan kepada tim akses tentang kode tambahan untuk masuk ke akun kantor."
+      ],
+      "vi_VN": [
+        "Mời nhân viên qua email công việc. Cho đặt lại mật khẩu qua email và yêu cầu thêm mã đăng nhập thứ hai đối với người làm tiền lương.",
+        "Hỏi nhóm quản lý quyền về mã bổ sung khi đăng nhập văn phòng."
+      ]
+    }
+  },
+  "q_op_02": {
+    "answer_hint": {
+      "en_US": [
+        "Role\nMove applicants\nShare notes\nFinish with missing scores\nWho signs off",
+        "Managers move their applicants\nShare private notes\nRequire attendance result",
+        "Role\nMove applicants\nShare notes\nFinish with missing scores\nWho signs off",
+        "Managers move their applicants\nShare private notes\nRequire attendance result"
+      ],
+      "id_ID": [
+        "Peran\nPindahkan pelamar\nBagikan catatan\nSelesai tanpa nilai lengkap\nPemberi persetujuan",
+        "Manajer memindahkan pelamarnya\nBagikan catatan pribadi\nWajib mencatat kehadiran"
+      ],
+      "vi_VN": [
+        "Vai trò\nChuyển bước\nChia sẻ ghi chú\nKết thúc khi thiếu điểm\nNgười xác nhận",
+        "Quản lý chuyển ứng viên của mình\nChia sẻ ghi chú riêng\nCần kết quả tham dự"
+      ]
+    },
+    "detail": {
+      "en_US": [
+        "Describe who may move a candidate, who may read notes and what must be finished before an interview or offer can move on.",
+        "Say whether to require an attendance result. Scores are separate and a rejection can always go ahead.",
+        "Describe who may move a candidate, who may read notes and what must be finished before an interview or offer can move on.",
+        "Say whether to require an attendance result. Scores are separate and a rejection can always go ahead."
+      ],
+      "id_ID": [
+        "Tulis izin tiap peran dan tindakan yang harus menunggu nilai lengkap atau persetujuan.",
+        "Tentukan apakah kehadiran wajib dicatat. Nilai terpisah dan penolakan selalu bisa dilakukan."
+      ],
+      "vi_VN": [
+        "Nêu quyền từng vai trò và việc nào phải đợi đủ điểm hoặc xác nhận.",
+        "Cho biết có cần ghi nhận việc tham dự không. Điểm được tính riêng và luôn có thể từ chối ứng viên."
+      ]
+    },
+    "example": {
+      "en_US": [
+        "Managers can move applicants on their own vacancies. Interview notes stay private unless shared, and all scores are due before the final decision.",
+        "Managers can move applicants for their own jobs. Record attendance before moving forward.",
+        "Managers can move applicants on their own vacancies. Interview notes stay private unless shared, and all scores are due before the final decision.",
+        "Managers can move applicants for their own jobs. Record attendance before moving forward."
+      ],
+      "id_ID": [
+        "Manajer boleh memindahkan pelamar lowongannya. Catatan bersifat pribadi hingga dibagikan. Nilai harus lengkap sebelum keputusan akhir.",
+        "Manajer boleh memindahkan pelamar untuk lowongannya sendiri. Catat kehadiran sebelum lanjut."
+      ],
+      "vi_VN": [
+        "Quản lý được chuyển ứng viên của vị trí mình tuyển. Ghi chú riêng trừ khi được chia sẻ. Cần đủ điểm trước quyết định cuối.",
+        "Quản lý có thể chuyển ứng viên cho vị trí mình phụ trách. Ghi nhận tham dự trước khi đi tiếp."
+      ]
+    },
+    "name": {
+      "en_US": [
+        "Who may move an applicant, share interview notes or finish an interview without all scores?",
+        "May managers move applicants, share notes or continue without an interview result?",
+        "Who may move an applicant, share interview notes or finish an interview without all scores?",
+        "May managers move applicants, share notes or continue without an interview result?"
+      ],
+      "id_ID": [
+        "Siapa boleh memindahkan pelamar, berbagi catatan atau mengakhiri wawancara sebelum nilai lengkap?",
+        "Bolehkah manajer memindahkan pelamar, berbagi catatan atau lanjut tanpa hasil wawancara?"
+      ],
+      "vi_VN": [
+        "Ai được chuyển bước ứng viên, chia sẻ ghi chú hoặc kết thúc phỏng vấn khi chưa đủ điểm?",
+        "Quản lý có được chuyển ứng viên, chia sẻ ghi chú hoặc tiếp tục khi chưa có kết quả phỏng vấn không?"
+      ]
+    }
+  },
+  "q_op_06": {
+    "detail": {
+      "en_US": [
+        "Tell us how long to wait for the first person to reply and who takes over after that.",
+        "Payobook does not do this yet. Describe how your team follows up by hand.",
+        "Tell us how long to wait for the first person to reply and who takes over after that.",
+        "Payobook does not do this yet. Describe how your team follows up by hand."
+      ],
+      "id_ID": [
+        "Tulis lama menunggu, apakah memakai hari kerja atau kalender dan penerimanya.",
+        "Payobook belum bisa melakukan ini. Jelaskan cara tim Anda menindaklanjuti secara manual."
+      ],
+      "vi_VN": [
+        "Nêu thời gian chờ, tính ngày làm việc hay mọi ngày và người tiếp nhận.",
+        "Payobook chưa làm được việc này. Mô tả cách nhóm bạn tự theo dõi."
+      ]
+    },
+    "example": {
+      "en_US": [
+        "If a new starter’s question has no reply after two workdays, send it to the HR lead.",
+        "Our HR team checks for unanswered questions each morning.",
+        "If a new starter’s question has no reply after two workdays, send it to the HR lead.",
+        "Our HR team checks for unanswered questions each morning."
+      ],
+      "id_ID": [
+        "Jika belum dijawab setelah dua hari kerja, teruskan ke kepala personalia.",
+        "Tim SDM memeriksa pertanyaan yang belum dijawab setiap pagi."
+      ],
+      "vi_VN": [
+        "Nếu sau hai ngày làm việc chưa trả lời, chuyển cho trưởng nhân sự.",
+        "Nhóm nhân sự kiểm tra câu hỏi chưa có trả lời mỗi sáng."
+      ]
+    },
+    "name": {
+      "en_US": [
+        "How soon should an unanswered joining question be passed on?",
+        "How do you follow up unanswered questions from new starters?",
+        "How soon should an unanswered joining question be passed on?",
+        "How do you follow up unanswered questions from new starters?"
+      ],
+      "id_ID": [
+        "Kapan pertanyaan karyawan baru yang belum dijawab diteruskan?",
+        "Bagaimana Anda menindaklanjuti pertanyaan pegawai baru yang belum dijawab?"
+      ],
+      "vi_VN": [
+        "Bao lâu thì chuyển câu hỏi chưa được trả lời của người mới?",
+        "Bạn xử lý câu hỏi chưa được trả lời của người mới như thế nào?"
+      ]
+    }
+  },
+  "q_op_08": {
+    "detail": {
+      "en_US": [
+        "Say who may stop new hiring, what the pause covers and who can let hiring resume.",
+        "Describe your usual process. Only the hiring lead, HR manager or administrator can pause hiring.",
+        "Say who may stop new hiring, what the pause covers and who can let hiring resume.",
+        "Describe your usual process. Only the hiring lead, HR manager or administrator can pause hiring."
+      ],
+      "id_ID": [
+        "Tulis siapa yang boleh menghentikan, cakupan dan alasan yang dicatat.",
+        "Jelaskan proses biasanya. Hanya kepala perekrutan, manajer SDM atau administrator yang bisa menghentikan sementara."
+      ],
+      "vi_VN": [
+        "Nêu ai có quyền dừng tuyển, phạm vi và lý do cần ghi.",
+        "Mô tả cách làm thường ngày. Chỉ trưởng nhóm tuyển dụng, trưởng phòng nhân sự hoặc quản trị viên mới có thể tạm dừng."
+      ]
+    },
+    "example": {
+      "en_US": [
+        "Only the hiring director can pause recruitment across all teams. Site managers can ask for a pause at their own site.",
+        "The HR manager pauses hiring for one team during a budget review.",
+        "Only the hiring director can pause recruitment across all teams. Site managers can ask for a pause at their own site.",
+        "The HR manager pauses hiring for one team during a budget review."
+      ],
+      "id_ID": [
+        "Hanya direktur perekrutan boleh menghentikan semua tim. Kepala lokasi boleh meminta jeda untuk lokasinya.",
+        "Manajer SDM menghentikan perekrutan satu tim sementara anggaran ditinjau."
+      ],
+      "vi_VN": [
+        "Chỉ giám đốc tuyển dụng được tạm dừng toàn công ty. Quản lý cơ sở có thể đề nghị dừng tại chỗ.",
+        "Trưởng phòng nhân sự tạm dừng tuyển cho một nhóm khi xem xét ngân sách."
+      ]
+    },
+    "name": {
+      "en_US": [
+        "Should managers be able to pause hiring across the company?",
+        "When would your team pause hiring?",
+        "Should managers be able to pause hiring across the company?",
+        "When would your team pause hiring?"
+      ],
+      "id_ID": [
+        "Bolehkah manajer menghentikan sementara perekrutan seluruh perusahaan?",
+        "Kapan tim Anda menghentikan perekrutan sementara?"
+      ],
+      "vi_VN": [
+        "Quản lý được tạm dừng tuyển dụng toàn công ty không?",
+        "Khi nào nhóm bạn tạm dừng tuyển dụng?"
+      ]
+    }
+  },
   "q_op_13": {
     "answer_hint": {
       "en_US": [
@@ -2387,6 +3921,14 @@
       "vi_VN": [
         "Có thể chuyển tiền vào tài khoản đứng tên người khác không?",
         "Tệp ngân hàng lập từ danh sách thanh toán có bao gồm tài khoản đứng tên người khác không?"
+      ]
+    }
+  },
+  "q_op_21": {
+    "name": {
+      "vi_VN": [
+        "Dùng phiếu lương thử nào để xác nhận chế độ?",
+        "Dùng phiếu lương thử nào để xác nhận chế độ lương?"
       ]
     }
   },
@@ -2920,6 +4462,14 @@
       ]
     }
   },
+  "q_py_01": {
+    "detail": {
+      "vi_VN": [
+        "Nhóm những người có cùng cách tính lương. Nêu nơi làm việc, loại tiền và ngày bắt đầu của mỗi nhóm.",
+        "Chế độ lương là tập hợp các quy tắc tính lương. Hãy liệt kê các nhóm có ngày trả lương, cách tính lương hoặc phúc lợi khác nhau."
+      ]
+    }
+  },
   "q_py_03": {
     "answer_hint": {
       "en_US": [
@@ -3244,6 +4794,24 @@
       ]
     }
   },
+  "q_py_17": {
+    "detail": {
+      "en_US": [
+        "Ask the person who uploads salary payments which file format the bank accepts. A blank template is enough to show the layout.",
+        "Give the bank’s headings and one made-up payment row. List any other payroll or accounting layouts separately. Leave out real bank details.",
+        "Ask the person who uploads salary payments which file format the bank accepts. A blank template is enough to show the layout.",
+        "Give the bank’s headings and one made-up payment row. List any other payroll or accounting layouts separately. Leave out real bank details."
+      ],
+      "id_ID": [
+        "Kirim contoh kosong dari bank. Tunjukkan pemisah kolom, baris awal dan akhir, format tanggal dan jumlah.",
+        "Berikan judul kolom bank dan satu baris pembayaran rekaan. Daftarkan format penggajian atau akuntansi lain secara terpisah. Jangan sertakan data bank asli."
+      ],
+      "vi_VN": [
+        "Gửi mẫu trống của ngân hàng, nêu cách ngăn cột, dòng đầu và cuối, cách ghi ngày và số tiền.",
+        "Ghi tiêu đề cột của ngân hàng và một dòng thanh toán giả. Liệt kê riêng mẫu lương hoặc kế toán khác. Bỏ dữ liệu ngân hàng thật."
+      ]
+    }
+  },
   "q_py_19": {
     "answer_hint": {
       "en_US": [
@@ -3512,6 +5080,274 @@
       "vi_VN": [
         "Tạm ứng 600 được trừ sáu tháng, mỗi tháng 100. Đội lương kiểm tra số dư nếu nghỉ sớm.",
         "Thu hồi tiền tạm ứng thành sáu khoản bằng nhau hằng tháng. Kiểm tra số dư nếu người đó nghỉ việc sớm."
+      ]
+    }
+  },
+  "q_ta_01": {
+    "detail": {
+      "en_US": [
+        "Give the start and end dates of the period and any deadlines for writing, reviewing and approving goals.",
+        "Give the start and end dates and the number of days to write goals.",
+        "Give the start and end dates of the period and any deadlines for writing, reviewing and approving goals.",
+        "Give the start and end dates and the number of days to write goals."
+      ],
+      "id_ID": [
+        "Tuliskan awal, pertengahan, akhir periode dan waktu yang diberikan untuk menyerahkan sasaran.",
+        "Berikan tanggal mulai, tanggal akhir dan jumlah hari untuk menulis sasaran."
+      ],
+      "vi_VN": [
+        "Ghi ngày bắt đầu, ngày giữa kỳ, ngày kết thúc và số ngày dành cho việc nộp mục tiêu.",
+        "Ghi ngày bắt đầu, ngày kết thúc và số ngày để viết mục tiêu."
+      ]
+    },
+    "example": {
+      "en_US": [
+        "Our goal year runs from April to March. Staff write goals in April and managers agree them by 15 May.",
+        "Our goal year runs from April to March. Staff have 14 days to write goals.",
+        "Our goal year runs from April to March. Staff write goals in April and managers agree them by 15 May.",
+        "Our goal year runs from April to March. Staff have 14 days to write goals."
+      ],
+      "id_ID": [
+        "Dari April sampai Maret. Karyawan menulis pada April dan atasan menyepakati paling lambat 15 Mei.",
+        "Tahun sasaran kami dari April sampai Maret. Staf punya 14 hari untuk menulis sasaran."
+      ],
+      "vi_VN": [
+        "Từ tháng Tư đến tháng Ba. Nhân viên viết trong tháng Tư, quản lý thống nhất trước 15 tháng Năm.",
+        "Năm mục tiêu từ tháng 4 đến tháng 3. Nhân viên có 14 ngày để viết mục tiêu."
+      ]
+    }
+  },
+  "q_ta_02": {
+    "detail": {
+      "en_US": [
+        "List the goals people should see when they open a new goal sheet and which roles each goal fits.",
+        "List useful examples. People choose which ones to add to their goal sheets.",
+        "List the goals people should see when they open a new goal sheet and which roles each goal fits.",
+        "List useful examples. People choose which ones to add to their goal sheets."
+      ],
+      "id_ID": [
+        "Sebutkan kelompok pengguna, sasaran, hasil yang diharapkan dan urutan tampilan.",
+        "Cantumkan contoh yang berguna. Setiap orang memilih yang ingin ditambahkan ke lembar sasaran."
+      ],
+      "vi_VN": [
+        "Nêu nhóm dùng mẫu, mục tiêu, kết quả cần đạt và thứ tự hiện.",
+        "Liệt kê các ví dụ hữu ích. Mỗi người tự chọn mục tiêu để thêm vào phiếu."
+      ]
+    },
+    "example": {
+      "en_US": [
+        "All shift leads start with a safety goal. Each adds one improvement goal with their manager.",
+        "Shift leaders can copy a safety goal and adjust it.",
+        "All shift leads start with a safety goal. Each adds one improvement goal with their manager.",
+        "Shift leaders can copy a safety goal and adjust it."
+      ],
+      "id_ID": [
+        "Semua kepala sif punya sasaran keselamatan. Masing-masing menambah sasaran perbaikan bersama atasan.",
+        "Kepala giliran bisa menyalin dan menyesuaikan sasaran keselamatan."
+      ],
+      "vi_VN": [
+        "Trưởng ca nào cũng có mục tiêu an toàn. Mỗi người thêm một mục tiêu cải tiến cùng quản lý.",
+        "Trưởng ca có thể sao chép và sửa mục tiêu an toàn."
+      ]
+    },
+    "name": {
+      "en_US": [
+        "Which goals should new goal sheets start with?",
+        "Which example goals can people copy?",
+        "Which goals should new goal sheets start with?",
+        "Which example goals can people copy?"
+      ],
+      "id_ID": [
+        "Sasaran apa yang langsung ada pada lembar baru?",
+        "Contoh sasaran apa yang bisa disalin?"
+      ],
+      "vi_VN": [
+        "Phiếu mục tiêu mới cần có sẵn mục tiêu nào?",
+        "Mọi người có thể sao chép những mục tiêu mẫu nào?"
+      ]
+    }
+  },
+  "q_ta_05": {
+    "detail": {
+      "en_US": [
+        "List the parts of the final score and the share each contributes. If you use percentages, check that they add to 100.",
+        "Use whole percentages that add up to 100. Pay reviews use this score.",
+        "List the parts of the final score and the share each contributes. If you use percentages, check that they add to 100.",
+        "Use whole percentages that add up to 100. Pay reviews use this score."
+      ],
+      "id_ID": [
+        "Tulis persentase tiap bagian dalam nilai akhir. Pastikan jumlahnya 100%.",
+        "Gunakan persentase bulat dengan jumlah 100. Nilai ini dipakai dalam tinjauan gaji."
+      ],
+      "vi_VN": [
+        "Cho biết mỗi phần đóng góp bao nhiêu phần trăm vào tổng điểm. Kiểm tra tổng bằng 100%.",
+        "Dùng phần trăm nguyên có tổng bằng 100. Điểm này dùng khi xét lương."
+      ]
+    },
+    "example": {
+      "en_US": [
+        "Our review score is 60% goals, 30% job skills and 10% team feedback.",
+        "Our score is 60% goals, 30% skills and values, and 10% rated questions.",
+        "Our review score is 60% goals, 30% job skills and 10% team feedback.",
+        "Our score is 60% goals, 30% skills and values, and 10% rated questions."
+      ],
+      "id_ID": [
+        "Sasaran 60%, keterampilan kerja 30% dan masukan tim 10%.",
+        "Nilai kami terdiri dari 60% sasaran, 30% keterampilan dan nilai perusahaan, serta 10% pertanyaan yang dinilai."
+      ],
+      "vi_VN": [
+        "Mục tiêu 60%, kỹ năng công việc 30%, phản hồi của đội 10%.",
+        "Điểm gồm 60% mục tiêu, 30% kỹ năng và giá trị, 10% câu hỏi có chấm điểm."
+      ]
+    }
+  },
+  "q_ta_06": {
+    "detail": {
+      "en_US": [
+        "Tell us the event or date that makes the review visible and which parts the person may read.",
+        "Choose immediate sharing or give the date HR wants staff to see the review.",
+        "Tell us the event or date that makes the review visible and which parts the person may read.",
+        "Choose immediate sharing or give the date HR wants staff to see the review."
+      ],
+      "id_ID": [
+        "Pilih saat selesai, saat diumumkan atau pada tanggal tertentu. Untuk tanggal tertentu, tulis tanggalnya.",
+        "Pilih langsung dibagikan atau beri tanggal yang ditentukan SDM untuk melihat ulasan."
+      ],
+      "vi_VN": [
+        "Chọn cho xem khi hoàn tất, khi được công bố hoặc vào ngày riêng. Nếu chọn ngày riêng, ghi rõ ngày.",
+        "Chọn chia sẻ ngay hoặc ghi ngày nhân sự muốn nhân viên xem đánh giá."
+      ]
+    },
+    "example": {
+      "en_US": [
+        "Staff can read the manager’s comments after the manager and HR finish the review.",
+        "Staff see their review as soon as the manager finishes.",
+        "Staff can read the manager’s comments after the manager and HR finish the review.",
+        "Staff see their review as soon as the manager finishes."
+      ],
+      "id_ID": [
+        "Karyawan membaca komentar setelah atasan dan personalia menyelesaikan penilaian.",
+        "Staf melihat ulasan begitu manajer selesai."
+      ],
+      "vi_VN": [
+        "Nhân viên đọc nhận xét khi quản lý và nhân sự hoàn tất đánh giá.",
+        "Nhân viên xem đánh giá ngay khi quản lý hoàn tất."
+      ]
+    }
+  },
+  "q_ta_09": {
+    "answer_hint": {
+      "en_US": [
+        "Value\nDescription\nOrder\nIcon\nDates\nCompany",
+        "Value\nDescription\nOrder\nIcon\nCompany",
+        "Value\nDescription\nOrder\nIcon\nDates\nCompany",
+        "Value\nDescription\nOrder\nIcon\nCompany"
+      ],
+      "id_ID": [
+        "Nilai\nUraian\nUrutan\nIkon\nTanggal\nPerusahaan",
+        "Nilai\nKeterangan\nUrutan\nIkon\nPerusahaan"
+      ],
+      "vi_VN": [
+        "Giá trị\nMô tả\nThứ tự\nBiểu tượng\nNgày\nCông ty",
+        "Giá trị\nMô tả\nThứ tự\nBiểu tượng\nCông ty"
+      ]
+    },
+    "detail": {
+      "en_US": [
+        "List what people can be recognised for and when they can nominate or receive recognition.",
+        "List the values and explain each one. Recognition runs in quarters.",
+        "List what people can be recognised for and when they can nominate or receive recognition.",
+        "List the values and explain each one. Recognition runs in quarters."
+      ],
+      "id_ID": [
+        "Sebutkan nilai, perilaku yang mencerminkannya serta tanggal buka dan tutup pencalonan.",
+        "Tulis dan jelaskan setiap nilai. Apresiasi berjalan per kuartal."
+      ],
+      "vi_VN": [
+        "Ghi tên giá trị, hành vi thể hiện giá trị đó và ngày mở, đóng đề cử.",
+        "Liệt kê và giải thích từng giá trị. Việc ghi nhận diễn ra theo quý."
+      ]
+    },
+    "example": {
+      "en_US": [
+        "We recognise teamwork and customer care. Nominations close on the last Friday of each quarter.",
+        "Each quarter we recognise teamwork and customer care.",
+        "We recognise teamwork and customer care. Nominations close on the last Friday of each quarter.",
+        "Each quarter we recognise teamwork and customer care."
+      ],
+      "id_ID": [
+        "Kami menghargai kerja sama dan layanan pelanggan. Pencalonan ditutup Jumat terakhir tiap triwulan.",
+        "Setiap kuartal kami mengapresiasi kerja sama dan layanan pelanggan."
+      ],
+      "vi_VN": [
+        "Ghi nhận tinh thần đồng đội và chăm sóc khách hàng. Hạn đề cử là thứ Sáu cuối mỗi quý.",
+        "Mỗi quý chúng tôi ghi nhận tinh thần đồng đội và chăm sóc khách hàng."
+      ]
+    },
+    "name": {
+      "en_US": [
+        "Which company values and recognition periods do you use?",
+        "Which company values should people recognise each quarter?",
+        "Which company values and recognition periods do you use?",
+        "Which company values should people recognise each quarter?"
+      ],
+      "id_ID": [
+        "Nilai perusahaan apa yang dihargai dan kapan periodenya?",
+        "Nilai perusahaan apa yang perlu diapresiasi setiap kuartal?"
+      ],
+      "vi_VN": [
+        "Công ty ghi nhận những giá trị nào và vào kỳ nào?",
+        "Mỗi quý nên ghi nhận những giá trị công ty nào?"
+      ]
+    }
+  },
+  "q_ta_10": {
+    "answer_hint": {
+      "en_US": [
+        "Event\nShow it\nPermission needed",
+        "Event\nShow it",
+        "Event\nShow it\nPermission needed",
+        "Event\nShow it"
+      ],
+      "id_ID": [
+        "Peristiwa\nTampilkan\nIzin diperlukan",
+        "Acara\nTampilkan"
+      ],
+      "vi_VN": [
+        "Sự kiện\nHiển thị\nCần đồng ý",
+        "Sự kiện\nHiển thị"
+      ]
+    },
+    "detail": {
+      "en_US": [
+        "The staff wall is a shared page colleagues can read. Say which occasions appear there and who can choose whether to take part.",
+        "Each person must agree before colleagues see either event. Birth years stay private.",
+        "The staff wall is a shared page colleagues can read. Say which occasions appear there and who can choose whether to take part.",
+        "Each person must agree before colleagues see either event. Birth years stay private."
+      ],
+      "id_ID": [
+        "Tulis pilihan untuk tiap peristiwa dan apakah perlu izin.",
+        "Setiap orang harus setuju sebelum rekan melihat setiap acara. Tahun lahir tetap rahasia."
+      ],
+      "vi_VN": [
+        "Ghi riêng từng sự kiện, có hiển thị không và cần xin phép ai.",
+        "Mỗi người phải đồng ý trước khi đồng nghiệp thấy từng sự kiện. Năm sinh luôn được giữ kín."
+      ]
+    },
+    "example": {
+      "en_US": [
+        "Show work anniversaries on the staff wall. Show birthdays only when the person has agreed.",
+        "Show work anniversaries only for people who agree.",
+        "Show work anniversaries on the staff wall. Show birthdays only when the person has agreed.",
+        "Show work anniversaries only for people who agree."
+      ],
+      "id_ID": [
+        "Tampilkan hari jadi kerja. Ulang tahun hanya jika orangnya setuju.",
+        "Tampilkan hari jadi kerja hanya bagi yang setuju."
+      ],
+      "vi_VN": [
+        "Hiện ngày kỷ niệm vào làm. Chỉ hiện sinh nhật khi người đó đồng ý.",
+        "Chỉ hiện ngày kỷ niệm làm việc của người đồng ý."
       ]
     }
   },
@@ -4479,61 +6315,323 @@
       ]
     }
   },
-  "q_ap_53": {
-    "example": {
-      "vi_VN": [
-        "Trưởng nhóm tiền lương đề xuất công thức phụ cấp ca mới. Tài chính kiểm tra phiếu lương thử trước khi giám đốc nhân sự duyệt sửa cách tính.",
-        "Trưởng nhóm tiền lương đề xuất công thức phụ cấp ca mới. Tài chính kiểm tra phiếu lương thử trước khi giám đốc nhân sự duyệt thay đổi chế độ lương."
-      ]
-    },
-    "name": {
-      "vi_VN": [
-        "Ai cần duyệt việc thay đổi cách tính lương?",
-        "Ai cần duyệt việc thay đổi chế độ lương?"
-      ]
-    }
-  },
-  "q_ap_54": {
+  "q_ws_10": {
     "detail": {
+      "en_US": [
+        "Picture the From line in an employee’s inbox. Give both the name they should recognise and the email address they should see.",
+        "Give only the address for the From line. Enter account details in Outgoing email.",
+        "Picture the From line in an employee’s inbox. Give both the name they should recognise and the email address they should see.",
+        "Give only the address for the From line. Enter account details in Outgoing email."
+      ],
+      "id_ID": [
+        "Bayangkan baris pengirim di kotak masuk pegawai. Tuliskan nama yang akan mereka kenali dan alamat surel yang perlu terlihat.",
+        "Berikan hanya alamat pengirim. Masukkan detail akun di Email keluar."
+      ],
       "vi_VN": [
-        "Quyết định này chọn quy định lương hiện có để áp dụng cho một người. Ai kiểm tra danh sách, cách tính và ngày chuyển?",
-        "Quyết định này chọn quy định lương hiện có để áp dụng cho một người. Ai kiểm tra danh sách, chế độ lương và ngày chuyển?"
+        "Hãy hình dung dòng Người gửi trong hộp thư của nhân viên. Ghi cả tên quen thuộc và địa chỉ email họ sẽ nhìn thấy.",
+        "Chỉ ghi địa chỉ ở dòng người gửi. Nhập thông tin tài khoản trong phần Email gửi đi."
       ]
     },
     "example": {
+      "en_US": [
+        "A payslip email should come from “Orchid Payroll” at payroll@orchid.example.",
+        "Send payslip emails from our address payroll@example.com.",
+        "A payslip email should come from “Orchid Payroll” at payroll@orchid.example.",
+        "Send payslip emails from our address payroll@example.com."
+      ],
+      "id_ID": [
+        "Surel slip gaji sebaiknya berasal dari “Orchid Payroll” dengan alamat payroll@orchid.example.",
+        "Kirim slip gaji dari alamat kami payroll@example.com."
+      ],
       "vi_VN": [
-        "Nhân sự chuyển một nhóm nhân viên tính lương theo giờ sang cách trả lương hằng tuần. Bộ phận tiền lương kiểm tra danh sách và duyệt ngày bắt đầu.",
-        "Nhân sự chuyển một nhóm nhân viên tính lương theo giờ sang chế độ lương hằng tuần. Bộ phận tiền lương kiểm tra danh sách và duyệt ngày bắt đầu."
+        "Email phiếu lương nên ghi người gửi là “Orchid Payroll” với địa chỉ payroll@orchid.example.",
+        "Gửi email phiếu lương từ địa chỉ payroll@example.com."
       ]
     },
     "name": {
+      "en_US": [
+        "Which address and name should people see on email from Payobook?",
+        "What email address should staff see on emails from Payobook?",
+        "Which address and name should people see on email from Payobook?",
+        "What email address should staff see on emails from Payobook?"
+      ],
+      "id_ID": [
+        "Nama dan alamat pengirim apa yang perlu ditampilkan pada surel dari Payobook?",
+        "Alamat email apa yang perlu dilihat staf pada email dari Payobook?"
+      ],
       "vi_VN": [
-        "Ai cần duyệt việc chọn cách tính lương cho từng nhân viên?",
-        "Ai cần duyệt việc chọn chế độ lương cho từng nhân viên?"
+        "Email từ Payobook nên hiển thị tên và địa chỉ người gửi nào?",
+        "Nhân viên nên thấy địa chỉ nào trên email từ Payobook?"
       ]
     }
   },
-  "q_ar_05": {
-    "name": {
-      "vi_VN": [
-        "Từng cách tính lương, công ty hoặc bộ phận cần theo trình tự duyệt nào?",
-        "Từng chế độ lương, công ty hoặc bộ phận cần theo trình tự duyệt nào?"
-      ]
-    }
-  },
-  "q_op_21": {
-    "name": {
-      "vi_VN": [
-        "Dùng phiếu lương thử nào để xác nhận chế độ?",
-        "Dùng phiếu lương thử nào để xác nhận chế độ lương?"
-      ]
-    }
-  },
-  "q_py_01": {
+  "q_ws_14": {
     "detail": {
+      "en_US": [
+        "Tell us whether people need pretend records to practise with, where those records belong and who can approve adding them.",
+        "Example people appear on this site with your real staff.",
+        "Tell us whether people need pretend records to practise with, where those records belong and who can approve adding them.",
+        "Example people appear on this site with your real staff."
+      ],
+      "id_ID": [
+        "Sebutkan apakah perlu catatan rekaan untuk latihan, di mana catatan itu boleh ditampilkan, dan siapa yang menyetujui penambahannya.",
+        "Pegawai contoh muncul bersama staf asli di situs ini."
+      ],
       "vi_VN": [
-        "Nhóm những người có cùng cách tính lương. Nêu nơi làm việc, loại tiền và ngày bắt đầu của mỗi nhóm.",
-        "Chế độ lương là tập hợp các quy tắc tính lương. Hãy liệt kê các nhóm có ngày trả lương, cách tính lương hoặc phúc lợi khác nhau."
+        "Cho biết có cần hồ sơ giả định để thực hành không, cần đặt hồ sơ ở đâu và ai có thể duyệt việc thêm hồ sơ.",
+        "Người mẫu xuất hiện trên trang này cùng nhân viên thật."
+      ]
+    },
+    "example": {
+      "en_US": [
+        "Yes. Show made-up workers in our training workspace so team leads can practise approving leave.",
+        "Use made-up records only after the team agrees.",
+        "Yes. Show made-up workers in our training workspace so team leads can practise approving leave.",
+        "Use made-up records only after the team agrees."
+      ],
+      "id_ID": [
+        "Ya. Tampilkan pegawai rekaan di ruang latihan agar ketua tim dapat berlatih menyetujui cuti.",
+        "Gunakan data contoh hanya setelah tim setuju."
+      ],
+      "vi_VN": [
+        "Có. Hãy thêm nhân viên giả định vào nơi tập sử dụng để các trưởng nhóm có thể tập duyệt đơn nghỉ.",
+        "Chỉ dùng hồ sơ giả khi nhóm đồng ý."
+      ]
+    }
+  },
+  "q_ws_15": {
+    "example": {
+      "en_US": [
+        "Use our approved company AI account to summarise training notes. Only the training team may use it, and it may read only the notes they select.",
+        "Our IT team connects the approved service in Settings.",
+        "Use our approved company AI account to summarise training notes. Only the training team may use it, and it may read only the notes they select.",
+        "Our IT team connects the approved service in Settings."
+      ],
+      "id_ID": [
+        "Gunakan akun kecerdasan buatan yang sudah disetujui perusahaan untuk merangkum catatan pelatihan. Hanya tim pelatihan yang boleh memakainya dan hanya catatan yang mereka pilih yang boleh dibaca.",
+        "Tim TI menghubungkan layanan yang disetujui di Pengaturan."
+      ],
+      "vi_VN": [
+        "Dùng tài khoản trí tuệ nhân tạo công ty đã duyệt để tóm tắt ghi chú đào tạo. Chỉ nhóm đào tạo được dùng và dịch vụ chỉ được đọc các ghi chú họ chọn.",
+        "Nhóm công nghệ kết nối dịch vụ đã duyệt trong Cài đặt."
+      ]
+    }
+  },
+  "q_ws_16": {
+    "detail": {
+      "en_US": [
+        "Separate looking up information, preparing a change and making a decision. Say which actions people may ask for and which need confirmation.",
+        "Choose whether PayAI can look up information or also prepare a change for someone to check.",
+        "Separate looking up information, preparing a change and making a decision. Say which actions people may ask for and which need confirmation.",
+        "Choose whether PayAI can look up information or also prepare a change for someone to check."
+      ],
+      "id_ID": [
+        "Pertimbangkan secara terpisah pencarian informasi, persiapan perubahan, dan pengambilan keputusan. Sebutkan tindakan yang boleh diminta dan yang perlu konfirmasi.",
+        "Pilih apakah PayAI boleh mencari informasi saja atau juga menyiapkan perubahan untuk diperiksa."
+      ],
+      "vi_VN": [
+        "Xét riêng việc tìm thông tin, soạn thay đổi và ra quyết định. Ghi việc nào nhân viên được yêu cầu và việc nào cần có người xác nhận.",
+        "Chọn cho PayAI tra cứu thông tin hoặc chuẩn bị cả thay đổi để có người kiểm tra."
+      ]
+    },
+    "name": {
+      "en_US": [
+        "May PayAI look things up, prepare changes or make decisions for staff?",
+        "May PayAI look things up or prepare changes for staff?",
+        "May PayAI look things up, prepare changes or make decisions for staff?",
+        "May PayAI look things up or prepare changes for staff?"
+      ],
+      "id_ID": [
+        "Bolehkah PayAI mencari informasi, menyiapkan perubahan, atau mengambil keputusan untuk pegawai?",
+        "Bolehkah PayAI mencari informasi atau menyiapkan perubahan untuk staf?"
+      ],
+      "vi_VN": [
+        "PayAI được tra cứu, chuẩn bị thay đổi hay đưa ra quyết định giúp nhân viên?",
+        "PayAI có thể tra cứu hoặc chuẩn bị thay đổi cho nhân viên không?"
+      ]
+    }
+  },
+  "q_ws_19": {
+    "answer_hint": {
+      "en_US": [
+        "Person\nRole\nCompany\nAccess dates\nReason\nCover",
+        "Person\nPermanent role\nCompany\nReason",
+        "Person\nRole\nCompany\nAccess dates\nReason\nCover",
+        "Person\nPermanent role\nCompany\nReason"
+      ],
+      "id_ID": [
+        "Orang\nPeran\nPerusahaan\nTanggal berlakunya akses\nAlasan\nPengganti",
+        "Orang\nPeran tetap\nPerusahaan\nAlasan"
+      ],
+      "vi_VN": [
+        "Người\nVai trò\nCông ty\nThời gian được truy cập\nLý do\nNgười làm thay",
+        "Người\nVai trò lâu dài\nCông ty\nLý do"
+      ]
+    },
+    "detail": {
+      "en_US": [
+        "For each person, say what work they do, which companies they may open and whether their access ends on a particular date.",
+        "This is a note only. Your access team gives roles in Settings › Roles. List approval cover separately.",
+        "For each person, say what work they do, which companies they may open and whether their access ends on a particular date.",
+        "This is a note only. Your access team gives roles in Settings › Roles. List approval cover separately."
+      ],
+      "id_ID": [
+        "Untuk setiap orang, jelaskan pekerjaannya, perusahaan yang boleh dibuka, dan apakah hak aksesnya berakhir pada tanggal tertentu.",
+        "Ini hanya catatan. Tim akses memberikan peran di Pengaturan › Peran. Catat pengganti pemberi persetujuan secara terpisah."
+      ],
+      "vi_VN": [
+        "Với mỗi người, ghi công việc họ làm, công ty họ được vào và quyền truy cập có kết thúc vào ngày nào không.",
+        "Đây chỉ là ghi chú. Nhóm quản lý quyền cấp vai trò trong Cài đặt › Vai trò. Ghi riêng người duyệt thay."
+      ]
+    },
+    "example": {
+      "en_US": [
+        "Our payroll lead needs Payroll for both companies. A deputy needs the same access only during the lead’s two weeks away.",
+        "Our payroll lead needs the payroll role for this company.",
+        "Our payroll lead needs Payroll for both companies. A deputy needs the same access only during the lead’s two weeks away.",
+        "Our payroll lead needs the payroll role for this company."
+      ],
+      "id_ID": [
+        "Kepala penggajian perlu membuka Penggajian untuk kedua perusahaan. Penggantinya hanya memerlukan akses yang sama selama dua minggu ketika ia tidak masuk.",
+        "Kepala penggajian kami perlu peran penggajian untuk perusahaan ini."
+      ],
+      "vi_VN": [
+        "Trưởng nhóm tiền lương cần vào phần Tiền lương của cả hai công ty. Người thay thế chỉ cần cùng quyền đó trong hai tuần trưởng nhóm vắng mặt.",
+        "Trưởng nhóm lương cần vai trò tính lương cho công ty này."
+      ]
+    },
+    "name": {
+      "en_US": [
+        "Which people need which roles, companies and time away cover?",
+        "Which permanent roles do people need?",
+        "Which people need which roles, companies and time away cover?",
+        "Which permanent roles do people need?"
+      ],
+      "id_ID": [
+        "Siapa yang memerlukan peran dan akses perusahaan tertentu? Siapa yang perlu menggantikan mereka saat tidak masuk?",
+        "Peran tetap apa yang diperlukan setiap orang?"
+      ],
+      "vi_VN": [
+        "Mỗi người cần vai trò và quyền vào công ty nào? Ai cần thay khi họ vắng mặt?",
+        "Mọi người cần những vai trò lâu dài nào?"
+      ]
+    }
+  },
+  "q_ws_21": {
+    "answer_hint": {
+      "en_US": [
+        "Service\nCountries\nContact\nInternal owner\nAllowed access",
+        "Supplier name\nService\nCountry\nContact\nWork email\nPerson responsible",
+        "Service\nCountries\nContact\nInternal owner\nAllowed access",
+        "Supplier name\nService\nCountry\nContact\nWork email\nPerson responsible"
+      ],
+      "id_ID": [
+        "Layanan\nNegara yang dicakup\nKontak\nPenanggung jawab di perusahaan\nAkses yang diperbolehkan",
+        "Nama pemasok\nLayanan\nNegara\nKontak\nEmail kerja\nPenanggung jawab"
+      ],
+      "vi_VN": [
+        "Dịch vụ\nCác quốc gia\nNgười liên hệ\nNgười phụ trách trong công ty\nQuyền truy cập được phép",
+        "Tên nhà cung cấp\nDịch vụ\nQuốc gia\nLiên hệ\nEmail công việc\nNgười phụ trách"
+      ]
+    },
+    "detail": {
+      "en_US": [
+        "List outside organisations that work with your people or payroll teams. For each, describe the work, the contact and what they may see.",
+        "Give the supplier’s name, service, country, work contact and the person who looks after them.",
+        "List outside organisations that work with your people or payroll teams. For each, describe the work, the contact and what they may see.",
+        "Give the supplier’s name, service, country, work contact and the person who looks after them."
+      ],
+      "id_ID": [
+        "Sebutkan organisasi luar yang bekerja dengan tim SDM atau penggajian. Jelaskan tugas, kontak, dan informasi yang boleh dilihat masing-masing.",
+        "Tulis nama pemasok, layanan, negara, kontak kerja dan penanggung jawabnya."
+      ],
+      "vi_VN": [
+        "Liệt kê các tổ chức bên ngoài làm việc với bộ phận nhân sự hoặc tiền lương. Với mỗi tổ chức, mô tả công việc, người liên hệ và thông tin họ được xem.",
+        "Ghi tên nhà cung cấp, dịch vụ, quốc gia, liên hệ công việc và người phụ trách."
+      ]
+    },
+    "example": {
+      "en_US": [
+        "We use Fern Desk for recruitment in Singapore. Our hiring lead manages the relationship. The agency may see its own applicants.",
+        "Our hiring lead looks after a local recruitment agency.",
+        "We use Fern Desk for recruitment in Singapore. Our hiring lead manages the relationship. The agency may see its own applicants.",
+        "Our hiring lead looks after a local recruitment agency."
+      ],
+      "id_ID": [
+        "Kami memakai Fern Desk untuk rekrutmen di Singapura. Kepala rekrutmen menjadi penghubung. Agen itu hanya boleh melihat pelamar yang mereka ajukan.",
+        "Kepala perekrutan kami menangani agen perekrutan lokal."
+      ],
+      "vi_VN": [
+        "Chúng tôi thuê Fern Desk tuyển dụng tại Singapore. Trưởng nhóm tuyển dụng phụ trách liên hệ. Fern Desk được xem ứng viên do họ giới thiệu.",
+        "Trưởng nhóm tuyển dụng phụ trách một đơn vị tuyển dụng địa phương."
+      ]
+    }
+  },
+  "q_ws_22": {
+    "answer_hint": {
+      "en_US": [
+        "Dates\nRenewal\nValue\nCurrency and agreement file",
+        "Supplier\nWhat it covers\nEnd date\nRenewal date",
+        "Dates\nRenewal\nValue\nCurrency and agreement file",
+        "Supplier\nWhat it covers\nEnd date\nRenewal date"
+      ],
+      "id_ID": [
+        "Tanggal yang berlaku\nPerpanjangan\nNilai\nMata uang dan berkas perjanjian",
+        "Pemasok\nCakupan\nTanggal berakhir\nTanggal perpanjangan"
+      ],
+      "vi_VN": [
+        "Các ngày áp dụng\nGia hạn\nGiá trị\nĐơn vị tiền và tệp hợp đồng",
+        "Nhà cung cấp\nNội dung\nNgày kết thúc\nNgày gia hạn"
+      ]
+    },
+    "detail": {
+      "en_US": [
+        "For each supplier, give the agreement dates, cost, currency and who decides whether to renew. You may attach the agreement during the authorised collection step.",
+        "Give the supplier, what the agreement covers, its end date and the renewal date.",
+        "For each supplier, give the agreement dates, cost, currency and who decides whether to renew. You may attach the agreement during the authorised collection step.",
+        "Give the supplier, what the agreement covers, its end date and the renewal date."
+      ],
+      "id_ID": [
+        "Untuk setiap pemasok, berikan tanggal perjanjian, biaya, mata uang, dan siapa yang memutuskan perpanjangan. Perjanjian dapat dilampirkan pada tahap pengumpulan dokumen jika diizinkan.",
+        "Tulis pemasok, cakupan perjanjian, tanggal berakhir dan tanggal perpanjangan."
+      ],
+      "vi_VN": [
+        "Với mỗi nhà cung cấp, ghi ngày bắt đầu và kết thúc, chi phí, đơn vị tiền và người quyết định gia hạn. Bạn có thể đính kèm hợp đồng ở bước thu thập tài liệu khi được phép.",
+        "Ghi nhà cung cấp, nội dung hợp đồng, ngày kết thúc và ngày gia hạn."
+      ]
+    },
+    "example": {
+      "en_US": [
+        "Our recruiting agreement runs from January through December. The hiring lead checks renewal 30 days before it ends.",
+        "Our agreement ends on 31 December. Renewal is due on 1 December.",
+        "Our recruiting agreement runs from January through December. The hiring lead checks renewal 30 days before it ends.",
+        "Our agreement ends on 31 December. Renewal is due on 1 December."
+      ],
+      "id_ID": [
+        "Perjanjian rekrutmen kami berlaku dari Januari hingga Desember. Kepala rekrutmen memeriksa perpanjangan 30 hari sebelum berakhir.",
+        "Perjanjian berakhir 31 Desember. Perpanjangan jatuh tempo 1 Desember."
+      ],
+      "vi_VN": [
+        "Hợp đồng tuyển dụng của chúng tôi có hiệu lực từ tháng 1 đến tháng 12. Trưởng nhóm tuyển dụng xem xét gia hạn trước khi hết hợp đồng 30 ngày.",
+        "Hợp đồng kết thúc ngày 31 tháng 12. Hạn gia hạn là ngày 1 tháng 12."
+      ]
+    }
+  },
+  "q_ws_23": {
+    "example": {
+      "en_US": [
+        "Keep a history of changes to staff pay rates and bank payment instructions. Finance reviews it monthly.",
+        "Ask the administrator to check the history of changes.",
+        "Keep a history of changes to staff pay rates and bank payment instructions. Finance reviews it monthly.",
+        "Ask the administrator to check the history of changes."
+      ],
+      "id_ID": [
+        "Simpan riwayat perubahan tarif gaji pegawai dan petunjuk pembayaran bank. Tim keuangan memeriksanya setiap bulan.",
+        "Minta administrator memeriksa riwayat perubahan."
+      ],
+      "vi_VN": [
+        "Lưu các lần thay đổi mức lương nhân viên và chỉ dẫn thanh toán qua ngân hàng. Bộ phận tài chính kiểm tra hằng tháng.",
+        "Nhờ quản trị viên kiểm tra lịch sử thay đổi."
       ]
     }
   }

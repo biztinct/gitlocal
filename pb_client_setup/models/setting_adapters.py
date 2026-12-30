@@ -13,7 +13,7 @@ def _support_logins(env):
     if 'pb.approval.matrix' in env:
         from odoo.addons.pb_approval_config.models.setup_rails import recovery_logins
         return recovery_logins(env)
-    # Hiring and Access also work without Approval Matrix installed.
+    # Hiring also works without Approval Matrix installed.
     from odoo.addons.biz_access.models.access_common import RECOVERY_LOGIN_DEFAULT, recovery_login
     extra = env['ir.config_parameter'].sudo().get_param('pb_tenants.break_glass_login')
     return {RECOVERY_LOGIN_DEFAULT, recovery_login(env), (extra or '').strip().lower()}
@@ -173,36 +173,6 @@ class Section(SettingAdapter):
             values = {'pb_timesheet_payroll': choice == 'approved'}
         self.env['res.config.settings'].pb_save_section(self.ref, values, in_place=True)
         return [self.env.company.id]
-
-
-class Access(SettingAdapter):
-    ref = 'access'
-    action = 'biz_access.action_pb_access_board'
-    review = True
-
-    @property
-    def label(self):
-        return self.env._('Settings › Roles')
-
-    def validate(self, payload):
-        rows = payload.get('rows') or []
-        if len(rows) != 1 or rows[0].get('3') or rows[0].get('5'):
-            return [self.env._('Choose one permanent role here. Use Roles for temporary cover or several people.')]
-        return []
-
-    def apply(self, payload):
-        row = payload['rows'][0]
-        self.company_matches(row.get('2'))
-        users = approval_staff(self.env, self.env.company, [('name', '=', row.get('0', '').strip())])
-        roles = self.env['pb.role.profile'].search([('name', '=', row.get('1', '').strip())], limit=2)
-        if len(users) != 1 or users == self.env.user or users.company_ids != self.env.company or len(roles) != 1:
-            raise UserError(self.env._('Choose one role and another staff member who works only for this company.'))
-        result = self.env['pb.access'].grant(roles.id, users.id, row.get('4'))
-        if result.get('pending'):
-            if not result.get('request_id'):
-                raise UserError(self.env._('Check the request in Approvals.'))
-            return {'state': 'pending', 'records': [result['access_request_id']], 'request_id': result['request_id']}
-        return {'state': 'updated', 'records': [users.id, roles.id]}
 
 
 class Workforce(SettingAdapter):
@@ -423,6 +393,9 @@ class Reviewed(SettingAdapter):
     """Require a person even for a complete answer. Never infer missing values."""
     review = True
 
+    def link(self):
+        return self.env['pb.cs.plan']._manual_link(self.question)
+
     def one_row(self, payload):
         rows = payload.get('rows', [])
         if len(rows) != 1:
@@ -576,11 +549,13 @@ ADAPTERS = {
     'WF-12': Ceilings,
     'WF-06': ShiftPolicy, 'WF-09': ShiftPolicy, 'WF-10': ShiftPolicy, 'WF-11': ShiftPolicy,
     'WF-30': WorkforceMenu,
-    'WS-19': Access, 'WF-24': Section, 'WS-16': Section, 'AT-05': Section,
+    'WF-24': Section, 'WS-16': Section, 'AT-05': Section,
 }
 
 
 def adapter_for(env, question):
+    if question.bank_key == 'WS-19':
+        return None  # Roles can only be granted from the access screen.
     from .packs import pack_for
     pack = pack_for(env, question)
     if pack:
