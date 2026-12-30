@@ -34,15 +34,20 @@ class TestGuidedClient(HttpCase):
         cls.plan.main_contact_id = cls.contact
         cls.q = cls.env.ref('pb_client_setup.q_py_02')
 
-    def open_question(self):
-        if self.q.bank_key == 'PY-02':
-            start_pay_scheme(self.plan)
+    def _sign_in_reader(self, user, password):
+        # Start a fresh session for each reader. Client accounts require
+        # an interactive login, which HttpCase.authenticate with a user skips.
         self.authenticate(None, None)
         login = html.fromstring(self.url_open('/web/login').content)
         self.url_open('/web/login', data={
-            'login': self.user.login, 'password': self.password,
+            'login': user.login, 'password': password,
             'csrf_token': login.xpath('//input[@name="csrf_token"]/@value')[0],
-            'redirect': '/client-setup'})
+            'redirect': '/client-setup' if user.share else '/client-setup/answers'})
+
+    def open_question(self):
+        if self.q.bank_key == 'PY-02':
+            start_pay_scheme(self.plan)
+        self._sign_in_reader(self.user, self.password)
         self.page_url = '/client-setup/answers?question=%s' % self.q.id
         return self.reopen()
 
@@ -76,7 +81,7 @@ class TestGuidedClient(HttpCase):
             dict(plan_id=self.plan.id, question_id=qid, state='open', revision=1, answered_by=admin.id)
             for qid in deferred])
         for user, secret in ((self.user, self.password), (admin, password)):
-            self.authenticate(user.login, secret)
+            self._sign_in_reader(user, secret)
             for live in (False, 'ready'):
                 self.env['ir.config_parameter'].sudo().set_param('pb_settings.live', live)
                 for question in questions:
@@ -99,7 +104,7 @@ class TestGuidedClient(HttpCase):
                             self.assertEqual(doc.xpath('string(//main//h1)'), question.name)
 
     def test_supplier_note_has_one_warning_for_the_group(self):
-        self.authenticate(self.user.login, self.password)
+        self._sign_in_reader(self.user, self.password)
         q = self.env.ref('pb_client_setup.q_ws_21')
         doc = html.fromstring(self.url_open('/client-setup/answers?question=%s' % q.id).content)
         self.assertEqual(len(doc.xpath('//main//small[@class="cs-secret-hint"]')), 1)
@@ -111,7 +116,7 @@ class TestGuidedClient(HttpCase):
         if 'pb.policy.desk' in self.env:
             self.skipTest('Only applies with the policy desk uninstalled.')
         q = self.env.ref('pb_client_setup.q_ws_17')
-        self.authenticate(self.user.login, self.password)
+        self._sign_in_reader(self.user, self.password)
         doc = html.fromstring(self.url_open('/client-setup/answers').content)
         self.assertNotIn(q.name, doc.text_content())
         self.assertEqual(self.url_open('/client-setup/answers?question=%s' % q.id).status_code, 403)
