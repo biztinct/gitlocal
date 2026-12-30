@@ -43,10 +43,15 @@ function checkUpdateScroll(reveal, start) {
 function practice(guide, lang, stale) {
   const t = (en, vi) => lang === 'en' ? en : vi;
   const text = [], chapters = [], writes = [], values = [];
+  const targets = [];
   let file, day, moved = false, applied = false, closed = false, note, name;
   const id = 11, modelName = guide.meta.key;
   const field = selector => ({
     selector, locator: child => field(selector + ' ' + child), filter({ hasText }) { this.hasText = hasText; return this; },
+    evaluateAll(fn) {
+      assert.equal(selector, 'form.jnb-form.jnb-body input, textarea');
+      return fn(Object.values(day).map(value => ({ value: stale ? '' : value })));
+    },
     evaluate(fn) {
       assert.ok(this.settled);
       checkUpdateScroll(fn, selector.includes('.pbu-fl-drop') ? 504 : selector === '#pbu-name' ? 170 : 320);
@@ -130,7 +135,7 @@ function practice(guide, lang, stale) {
     },
     async call(model, method, args) {
       switch (method) {
-        case 'get_contract': return { ...contract, review_state: 'done' };
+        case 'get_contract': return { ...contract, row: { ...contract.row, decision: 'terminate' }, review_state: 'done' };
         case 'read':
           if (model === 'pb.contract.review') return [{ decision: 'terminate', exit_case_id: [33] }];
           if (model === 'pb.journey.case') return [{ employee_id: [8], anchor_date: isoDate(14) }];
@@ -157,7 +162,7 @@ function practice(guide, lang, stale) {
       }
     },
   };
-  return { lang, t, page, office, text, chapters, writes, checks: [],
+  return { lang, t, page, office, text, chapters, writes, targets, checks: [],
     step(line, { chapter } = {}) {
       const caption = screenWords(line, lang);
       assert.doesNotMatch(JSON.stringify([caption, chapter]), brandWord);
@@ -166,14 +171,16 @@ function practice(guide, lang, stale) {
       if (chapter) chapters.push(screenWords(chapter, lang));
     },
     tap(target, options) {
+      targets.push({ selector: target.selector, ...options });
       assert.doesNotMatch(target.selector, /joining-code|joining-copy|pe-doc-verify/);
       if (modelName === 'office.update-people-from-a-file' && text.length === 2) {
         assert.ok(target.revealed && options.keyboard, 'show the upload button and use Enter without hovering');
       }
     },
     highlight(target, options) {
+      targets.push({ selector: target.selector, ...options });
       assert.ok(target.selector && options.park);
-      if (modelName === 'office.prepare-for-a-joiner' && day) {
+      if (target.selector.startsWith('.jnb-notice')) {
         assert.equal(target.selector, '.jnb-notice[role="status"]');
         assert.equal(target.hasText, t('Saved', 'Đã lưu'));
         assert.equal(options.text, true, 'the full banner touches the right edge');
@@ -188,6 +195,29 @@ for (const guide of people) {
     for (const lang of ['en', 'vi']) {
       const kit = practice(guide, lang, false);
       await guide.run(kit, kit);
+      const { targets, text } = kit;
+      if (guide.meta.key === 'office.prepare-for-a-joiner') {
+        const buttons = targets.filter(t => t.selector.startsWith('.jnb-more'));
+        assert.equal(buttons.length, 4);
+        assert.ok(buttons.every(t => t.captionTop));
+        assert.match(targets.at(-4).selector, /jnb-notice/);
+        assert.match(targets.at(-1).selector, /jnb-form.*input/);
+        const empty = practice(guide, lang, true);
+        await assert.rejects(guide.run(empty, empty), assert.AssertionError);
+      }
+      if (guide.meta.key === 'office.keep-a-document-on-file') {
+        assert.ok(targets.find(t => t.selector.endsWith('.pev-drop')).captionTop);
+      }
+      if (guide.meta.key === 'office.renew-or-end-a-contract') {
+        assert.ok(text.some(line => line.vi.includes('Danh sách việc cần làm khi nghỉ việc')));
+        assert.match(targets.at(-1).selector, /ctl-chips .*ok/);
+        assert.ok(targets.at(-1).captionTop);
+      }
+      if (guide.meta.key === 'office.change-a-manager') {
+        assert.match(targets.at(-2).selector, /o_notification_buttons button/);
+        assert.ok(targets.at(-2).park);
+        assert.ok(text.at(-2).en.includes(kit.t('Undo', 'Hoàn tác')));
+      }
       assert.equal(kit.checks.length, 1);
       assert.ok(kit.chapters.length >= 3 && kit.chapters.length <= 6);
       assert.equal(new Set(kit.writes).size, kit.writes.length);

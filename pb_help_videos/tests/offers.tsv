@@ -755,3 +755,13 @@ office.ask-for-a-hiring-request	How does a manager ask to hire someone?
 -	Can I confirm who joined the meeting?
 -	How do I open a role in access settings?
 -	How do I add a note to a candidate?
+office.change-a-manager	someone has a new manager
+office.decide-a-probation	someone passed probation, what do I do
+office.update-people-from-a-file	I have a spreadsheet of new phone numbers
+office.ask-a-new-starter-for-details	a new hire needs to send us their details
+office.add-an-employee	add a new employee
+office.prepare-for-a-joiner	prepare first day instructions for a new hire
+-	my manager has a new manager
+-	I passed my probation
+-	I passed probation, what do I do
+-	I have a spreadsheet of payroll totals

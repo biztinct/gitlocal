@@ -43,7 +43,7 @@ async function run(kit) {
     'Tìm mục CV. Mỗi loại tài liệu có một mục riêng.', 'Cari bagian CV. Setiap jenis dokumen punya tempat tersendiri.'));
   const [chooser] = await Promise.all([kit.page.waitForEvent('filechooser'), tap(block.locator('.pev-drop'),
     w('Choose the file from your computer. We are using a PDF.', 'Chọn tệp trên máy tính. Ở đây ta dùng PDF.',
-      'Pilih berkas di komputer. Di sini kita memakai PDF.'))]);
+      'Pilih berkas di komputer. Di sini kita memakai PDF.'), undefined, { captionTop: true })]);
   const name = 'Mai Le CV.pdf', date = isoDate(-7);
   await chooser.setFiles({ name, mimeType: 'application/pdf', buffer: resume });
   await show(block.locator('.pev-upload-name strong').filter({ hasText: name }), w('Check the filename. Remove it here if you picked the wrong one.',

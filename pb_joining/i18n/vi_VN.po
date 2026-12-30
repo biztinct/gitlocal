@@ -1879,9 +1879,9 @@ msgstr "Số lần nhắc"
 
 #. module: pb_joining
 #. odoo-javascript
-#: code:addons/pb_joining/static/src/xml/joining_board.xml:0
-msgid "Reminded"
-msgstr "Đã nhắc"
+#: code:addons/pb_joining/static/src/js/joining_board.js:0
+msgid "Reminded 1 time"
+msgstr "Đã nhắc 1 lần"
 
 #. module: pb_joining
 #: model:ir.model.fields,field_description:pb_joining.field_pb_joining__reminded_at
@@ -2074,8 +2074,8 @@ msgstr "Họ chưa có"
 #. module: pb_joining
 #. odoo-javascript
 #: code:addons/pb_joining/static/src/js/joining_board.js:0
-msgid "They have started. Reminders run by themselves."
-msgstr "Họ đã bắt đầu. Hệ thống tự động nhắc."
+msgid "No email? Remind them yourself."
+msgstr "Không có email? Hãy tự nhắc họ."
 
 #. module: pb_joining
 #. odoo-javascript
@@ -2463,9 +2463,9 @@ msgstr "mục."
 
 #. module: pb_joining
 #. odoo-javascript
-#: code:addons/pb_joining/static/src/xml/joining_board.xml:0
-msgid "times"
-msgstr "lần"
+#: code:addons/pb_joining/static/src/js/joining_board.js:0
+msgid "Reminded %s times"
+msgstr "Đã nhắc %s lần"
 
 #. module: pb_joining
 #. odoo-javascript
@@ -3031,3 +3031,14 @@ msgstr "Thay đổi mỗi tháng"
 #: code:addons/pb_joining/models/pay_builder.py:0
 msgid "As agreed"
 msgstr "Theo thỏa thuận"
+
+#. module: pb_joining
+#. odoo-javascript
+#: code:addons/pb_joining/static/src/xml/joining_board.xml:0
+msgid "Copy a reminder"
+msgstr "Sao chép lời nhắc"
+
+#. module: pb_joining
+#: model:ir.model.fields,field_description:pb_joining.field_pb_joining__reminders_sent
+msgid "Reminders Sent"
+msgstr "Số lời nhắc đã gửi"

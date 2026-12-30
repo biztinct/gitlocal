@@ -28,6 +28,7 @@ class TestDaily(TransactionCase):
                 j._daily_one(self.now)
                 self.assertEqual(j.remind_count, min(count + 1, 4))
             self.assertEqual(len(j.activity_ids.filtered(lambda a: 'copy the message' in a.summary)), 4)
+            self.assertEqual(j.reminders_sent, 0)
         self.assertFalse(j.code_hash or j.code_until)
         self.assertTrue(self.env.ref('pb_joining.cron_joining_daily').active)
 

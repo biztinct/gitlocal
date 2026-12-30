@@ -51,7 +51,10 @@ class Joining(models.Model):
     link_copied_at = fields.Datetime()
     link_mode = fields.Selection([('email', 'Email'), ('pass_on', 'Pass on')], default='pass_on', required=True)
     reminded_at = fields.Datetime()
+    # The daily cap includes tasks assigned to HR. Only successful email
+    # sends belong in the starter's history. Old totals mixed both kinds.
     remind_count = fields.Integer()
+    reminders_sent = fields.Integer(copy=False)
     hr_nudged_at = fields.Datetime()
     actions_at = fields.Json(groups=SYSTEM)
     item_ids = fields.One2many('pb.joining.item', 'joining_id')

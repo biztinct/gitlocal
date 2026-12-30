@@ -16,11 +16,20 @@ async function run(kit, { t }) {
     w('Open the existing invitation. There is no need to invite An again.',
       'Mở lời mời hiện có. Không cần mời An lần nữa.', 'Buka undangan yang ada. An tidak perlu diundang lagi.')));
   assert.ok(person.can_manage && person.name === 'An Bui' && person.first_day === nextWeekday(1));
-  await click('.jnb-more summary', w('Choose @ at the bottom of the panel.',
-    'Chọn @ ở cuối bảng.', 'Pilih @ di bagian bawah panel.'));
-  await click(at('.jnb-more[open] button').first(), w('Choose @ to add arrival instructions.',
-    'Chọn @ để thêm hướng dẫn khi đến nơi.', 'Pilih @ untuk menambahkan petunjuk kedatangan.'),
-  w('Plan the arrival', 'Chuẩn bị đón An', 'Rencanakan kedatangan'));
+  async function openDay(again) {
+    await click('.jnb-more summary', again
+      ? w('Choose @ again to check the saved details.', 'Chọn lại @ để kiểm tra thông tin đã lưu.',
+        'Pilih @ lagi untuk memeriksa data yang tersimpan.')
+      : w('Choose @ at the bottom of the panel.', 'Chọn @ ở cuối bảng.', 'Pilih @ di bagian bawah panel.'),
+    undefined, { captionTop: true });
+    await click(at('.jnb-more[open] button').first(), again
+      ? w('Choose @ to reopen An’s instructions.', 'Chọn @ để xem lại hướng dẫn của An.',
+        'Pilih @ untuk melihat kembali petunjuk An.')
+      : w('Choose @ to add arrival instructions.', 'Chọn @ để thêm hướng dẫn khi đến nơi.',
+        'Pilih @ untuk menambahkan petunjuk kedatangan.'),
+    again ? undefined : w('Plan the arrival', 'Chuẩn bị đón An', 'Rencanakan kedatangan'), { captionTop: true });
+  }
+  await openDay(false);
   const form = at('form.jnb-form.jnb-body'), inputs = form.locator('input');
   const day = { day_time: '09:00', day_place: t('Main reception', 'Quầy lễ tân chính'), day_ask_for: 'Minh Tran',
     day_bring: t('A photo ID', 'Giấy tờ tùy thân có ảnh'),
@@ -47,6 +56,13 @@ async function run(kit, { t }) {
     'Xem thông báo xác nhận. Hướng dẫn đã lưu trong lời mời của An.',
     'Periksa konfirmasi. Petunjuk tersimpan di undangan An.'));
   await kit.highlight(notice, { text: true, park: true });
+  await openDay(true);
+  await inputs.first().waitFor();
+  const reopened = await form.locator('input, textarea').evaluateAll(fields => fields.map(field => field.value));
+  assert.deepEqual(reopened, Object.values(day));
+  await show(inputs.nth(1), w('Check the time, place and welcome note. An should arrive at nine.',
+    'Kiểm tra giờ, địa điểm và lời chào. An sẽ đến lúc chín giờ.',
+    'Periksa waktu, tempat, dan pesan sambutan. An akan tiba pukul sembilan.'));
   await kit.check('First-day details saved on the same invitation', async () => {
     const check = await office.call(model, 'get_one', [person.id]);
     assert.deepEqual(check.day, day);

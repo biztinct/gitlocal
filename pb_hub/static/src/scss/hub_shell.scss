@@ -850,3 +850,17 @@
     &::-webkit-scrollbar { display: none; }
     @media (max-width: 767px) { width: auto; min-width: 0; flex-direction: row; }
 }
+
+// Keep Joining and Patterns above the pinned buttons on short desktops.
+// Longer lists still scroll and the phone menu stays horizontal.
+@media (min-width: 768px) and (max-height: 800px) {
+    .pbhub-rail__work.is-scrollable:has(> [data-lens="joining"]),
+    .pbms-rail > .pbhub-rail__work.is-scrollable {
+        gap: 2px;
+        > .pbhub-rail__b, > .pbms-rail__b {
+            min-height: 44px;
+            padding-block: 4px;
+            gap: 3px;
+        }
+    }
+}

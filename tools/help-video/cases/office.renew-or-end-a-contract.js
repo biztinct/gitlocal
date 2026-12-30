@@ -48,19 +48,28 @@ async function run(kit, { t }) {
   await show('.ctl-preview li:nth-child(3)', w('Arrange to speak to Lan. This step does not email her.',
     'Hãy hẹn trao đổi với Lan. Bước này không gửi email cho cô ấy.', 'Atur waktu untuk berbicara dengan Lan. Langkah ini tidak mengirim email kepadanya.'));
   const saved = await office.action(model, 'decide_terminate', () => click('.ctl-modal-act .primary',
-    w('Choose @ again to open the leaving checklist for the last day.',
-      'Chọn lại @ để mở danh sách bàn giao cho ngày cuối.', 'Pilih @ lagi untuk membuka daftar serah terima pada hari terakhir.')),
+    w('Choose @ again. The leaving checklist uses the contract end date.',
+      'Chọn lại @. Danh sách việc cần làm khi nghỉ việc dùng ngày hết hợp đồng.',
+      'Pilih @ lagi. Daftar tugas saat keluar memakai tanggal akhir kontrak.')),
   ([review]) => review === data.review_id);
   assert.ok(saved.res_model === 'pb.journey.case' && saved.res_id);
   await at('.ctl-choices').waitFor({ state: 'hidden' });
-  await show('.ctl-drawer-when', w('Check the decision. The current contract still runs to its original date.',
-    'Xem lại quyết định. Hợp đồng hiện tại vẫn có hiệu lực đến ngày cũ.',
-    'Periksa keputusan. Kontrak sekarang tetap berlaku sampai tanggal semula.'));
+  await show('.ctl-drawer .ctl-term:nth-child(4) .ctl-term-v', w('Check that the end date is unchanged.',
+    'Kiểm tra ngày hết hạn vẫn như cũ.', 'Pastikan tanggal akhir tidak berubah.'));
+  await tap('.ctl-drawer-head > button.ghost', w('Close the panel to check Lan’s card.',
+    'Đóng bảng để kiểm tra thẻ của Lan.', 'Tutup panel untuk memeriksa kartu Lan.'), undefined, { keyboard: true });
+  await at('.ctl-drawer').waitFor({ state: 'hidden' });
+  const decision = card.locator('.ctl-chips .ctl-sentence.ok');
+  await kit.step(w('Check the decision on Lan’s card. Her contract will end as agreed.',
+    'Xem quyết định trên thẻ của Lan. Hợp đồng sẽ hết hạn như đã thỏa thuận.',
+    'Periksa keputusan pada kartu Lan. Kontraknya berakhir sesuai kesepakatan.'));
+  await kit.highlight(decision, { park: true, captionTop: true });
   await kit.check('Same end date and one linked leaving checklist', async () => {
     const again = await office.call(model, 'get_contract', [id]);
     const [review] = await office.call('pb.contract.review', 'read', [[data.review_id], ['decision', 'exit_case_id']]);
     const [exit] = await office.call('pb.journey.case', 'read', [[saved.res_id], ['employee_id', 'anchor_date']]);
-    return again.review_state === 'done' && again.row.date_end === data.row.date_end && review.decision === 'terminate'
+    return again.review_state === 'done' && again.row.decision === 'terminate' && again.row.date_end === data.row.date_end
+      && review.decision === 'terminate'
       && review.exit_case_id[0] === saved.res_id && exit.employee_id[0] === data.row.employee_id && exit.anchor_date === data.row.date_end;
   });
 }

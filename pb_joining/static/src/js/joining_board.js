@@ -50,11 +50,15 @@ export class PbJoiningBoard extends Component {
         return this.state.mode==="invite" ? _t("Invite") : this.state.mode==="cancel" ? _t("Close the link") : _t("Save");
     }
     get searchLabel() { return _t("Search by name, job or team"); }
+    get reminderCount() {
+        const count = this.state.drawer.link.remind_count;
+        return count === 1 ? _t("Reminded 1 time") : _t("Reminded %s times", count);
+    }
     get stepLabel() { return _t("Where everyone is before day one"); }
     get steps() {
         const rows = [
             ["invited",_t("Invited"),_t("Waiting for them to start.")],
-            ["filling",_t("Filling in"),_t("They have started. Reminders run by themselves.")],
+            ["filling",_t("Filling in"),_t("No email? Remind them yourself.")],
             ["to_check",_t("Ready for you to check"),_t("Everything sent. Nothing is in the employee record yet.")],
             ["added",_t("Ready for day one"),_t("Checked and added as an employee.")],
         ];
@@ -84,7 +88,7 @@ export class PbJoiningBoard extends Component {
     }
     async refresh() {
         this.state.head = await this.call("get_board");
-        await this.page();
+        await this.kit.refresh();
     }
     async run(fn) {
         if (this.state.busy) return;

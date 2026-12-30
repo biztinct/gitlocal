@@ -43,9 +43,9 @@ for variant in $variants; do
     dest="hv_b3_main$suffix"
     dropdb --if-exists hv_demo
     createdb -S file_copy -T "$source_db" hv_demo
-    # Refresh Joining and the video buttons on this restored copy.
+    # Refresh Joining, the player, the Documents translation and menu spacing on this restored copy.
     # Keep both source snapshots and all other recording batches unchanged.
-    app --no-http --stop-after-init -u pb_joining,pb_help_videos --i18n-overwrite
+    app --no-http --stop-after-init -u pb_joining,pb_help_videos,pb_employee_vault,pb_hub --i18n-overwrite
     first=$(seed)
     printf '%s\n' "$first"
     second=$(seed)

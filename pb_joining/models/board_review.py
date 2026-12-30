@@ -31,12 +31,17 @@ class JoiningReview(models.Model):
         return [title for key, title, icon, hint in self._section_info()
                 if states.get(key) in ('empty', 'returned')]
 
-    def _reminder(self):
+    def _reminder(self, *, scheduled=False):
         names = ', '.join(self._remaining_labels()) or _('Your first day')
         sent = self._mail('joining_reminder', {'sections': names})
         message = _('Hello %(name)s, please finish %(sections)s before %(date)s. %(url)s',
                     name=self._first(), sections=names, date=self._day_label(), url=self._url())
-        self.write({'reminded_at': fields.Datetime.now(), 'remind_count': self.remind_count + 1})
+        # A manual copy is neither a send nor a scheduled HR task.
+        if sent or scheduled:
+            values = {'reminded_at': fields.Datetime.now(), 'remind_count': self.remind_count + 1}
+            if sent:
+                values['reminders_sent'] = self.reminders_sent + 1
+            self.write(values)
         return {'sent': bool(sent), 'message': '' if sent else message}
 
 
@@ -211,13 +216,15 @@ class JoiningReviewBoard(models.AbstractModel):
     def get_one(self, joining_id):
         j = self._one(joining_id)
         manage = self._can_manage()
+        can_link = self._can_link(j)
         specs = {s['key']: s for s in j._catalogue()}
         rows = [self._item_row(j,r,specs[r.key],manage) for r in j.item_ids if r.available and r.key in specs]
         def dt(value):
             return format_datetime(self.env, value) if value else ''
-        return dict(self._card(j), revision=j.review_revision, can_manage=manage, can_link=self._can_link(j),
+        return dict(self._card(j), revision=j.review_revision, can_manage=manage, can_link=can_link,
                     link={'mode':j.link_mode,'masked':j._masked_email(),'sent_at':dt(j.link_sent_at),'copied_at':dt(j.link_copied_at),
-                          'opened_at':dt(j.opened_at),'last_seen_at':dt(j.last_seen_at),'remind_count':j.remind_count,
+                          'opened_at':dt(j.opened_at),'last_seen_at':dt(j.last_seen_at),'remind_count':j.reminders_sent,
+                          'can_email':can_link and j._can_email(),
                           'locked':bool(j.code_locked_until and j.code_locked_until > fields.Datetime.now())},
                     day={k:j[k] or '' for k in ('day_time','day_place','day_ask_for','day_bring','manager_note')} if manage else {},
                     items=rows, signs=self._sign_rows(j, manage),

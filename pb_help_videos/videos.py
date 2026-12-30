@@ -449,20 +449,20 @@ _TASKS = {
                                        r'renew|extend|end|let .*expire|gia han|de .*het han|ket thuc|'
                                        r'(?:mem)?perpanjang|(?:meng)?akhiri|biarkan .*berakhir'),
     'office.decide-a-probation': (r'probation|thu viec|masa percobaan',
-                                  r'decide|approve|confirm|review|duyet|xac nhan|quyet dinh|'
+                                  r'decide|approve|confirm|review|passed probation|duyet|xac nhan|quyet dinh|'
                                   r'setujui|putuskan|menentukan|tentukan'),
     'office.promote-or-move-someone': (r'promote (?:or move )?(?:someone|an? employee|a staff member)|'
                                        r'(?:move|transfer|change) .*?(?:job title|new job|another team|new role|another department)|'
                                        r'thang chuc|dieu chuyen nhan vien|doi chuc danh|'
                                        r'promosi(?:kan)? (?:pegawai|karyawan)|mutasi (?:pegawai|karyawan)|ubah jabatan',),
     'office.change-a-manager': (r'manager|supervisor|quan ly|cap tren|atasan|manajer',
-                                r'change|assign|replace|give .*new|doi|thay|gan|ganti|ubah|mengganti'),
+                                r'change|assign|replace|give .*new|has a new (?:manager|supervisor)|doi|thay|gan|ganti|ubah|mengganti'),
     'office.update-people-from-a-file': (
         r'spreadsheet|excel|csv|bulk update|bang tinh|cap nhat hang loat|pembaruan massal',
-        r'people|employees?|staff|undo|nhan vien|hoan tac|karyawan|pegawai|batalkan'),
+        r'people|employees?|staff|new phone numbers|undo|nhan vien|hoan tac|karyawan|pegawai|batalkan'),
     'office.ask-a-new-starter-for-details': (
         r'new (?:hire|starter|employee)|joiner|nguoi moi|nhan vien moi|karyawan baru|pegawai baru',
-        r'invite|ask|request|send .*link|moi .*dien|gui loi moi|gui .*lien ket|yeu cau|undang|minta|kirim tautan'),
+        r'invite|ask|request|send .*link|send (?:us )?(?:their )?details|moi .*dien|gui loi moi|gui .*lien ket|yeu cau|undang|minta|kirim tautan'),
     'office.prepare-for-a-joiner': (r'first day|ngay dau|hari pertama',
                                     r'prepare|ready|instructions|arrival|set|plan|chuan bi|huong dan|'
                                     r'ghi|nhap|siapkan|persiapkan|petunjuk|atur'),
@@ -579,7 +579,7 @@ _EXCLUDE = {
     'office.find-someone': _PERSONAL + r'|pay ?slips?|contract|leave|address|email|phone|clock|spreadsheet|excel|'
         r'bank|salary|phieu luong|hop dong|nghi phep|cham cong|slip gaji|cuti|kontrak|absensi',
     'office.renew-or-end-a-contract': _PERSONAL + r'|contract saya|kontrak saya|end date|ngay het han|tanggal berakhir',
-    'office.decide-a-probation': _PERSONAL + r'|masa percobaan saya|probation saya',
+    'office.decide-a-probation': _PERSONAL + r'|i (?:have )?passed probation|masa percobaan saya|probation saya',
     'office.promote-or-move-someone': _PERSONAL + r'|jabatan saya|pay|salary|luong|gaji',
     'office.change-a-manager': _PERSONAL + r'|atasan saya|manajer saya|pay|salary|leave|password|luong|mat khau|gaji|cuti',
     'office.update-people-from-a-file': r'payroll|pay run|punch|attendance|leave|luong|cham cong|nghi phep|absensi|gaji|cuti',
@@ -622,7 +622,7 @@ _EXCLUDE = {
                               r'toi (?:muon |sap )?(?:nghi|thoi) viec|pengunduran diri saya|saya (?:mau |ingin )?'
                               r'(?:resign|berhenti)|cancel|huy|batalkan',
     'office.add-an-employee': (
-        r'invite|joining link|first day|moi nguoi moi|gui loi moi|ngay dau|undang|minta|hari pertama|'
+        r'invite|joining link|send (?:us )?(?:their )?details|first day|moi nguoi moi|gui loi moi|ngay dau|undang|minta|hari pertama|'
         r'bank|account|address|salary|wage|contract|photo|picture|avatar|manager|supervisor|'
         r'email|phone|department|job title|pay rate|tax number|dependants?|dependents?|'
         r'tai khoan|ngan hang|dia chi|luong|hop dong|anh|quan ly|cap tren|dien thoai|phong ban|'

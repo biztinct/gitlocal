@@ -507,7 +507,7 @@ msgstr "Xác minh"
 #. odoo-javascript
 #: code:addons/pb_employee_vault/static/src/xml/employee_360.xml:0
 msgid "View"
-msgstr "Chế độ xem"
+msgstr "Xem"
 
 #. module: pb_employee_vault
 #. odoo-python

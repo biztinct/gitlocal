@@ -1,7 +1,7 @@
 {
     'name': 'Joining portal',
     'summary': 'New people send their own details before day one',
-    'version': '19.0.1.1.6',
+    'version': '19.0.1.1.7',
     'license': 'LGPL-3',
     'author': 'Payobook',
     'category': 'Human Resources',
