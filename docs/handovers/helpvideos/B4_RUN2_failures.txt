@@ -1,27 +1,27 @@
 == move-a-candidate-on
    3 FAIL Complete case at step 2: step 3: jsHandle.evaluate: Error: Target is clipped or covered
    3 FAIL Office duration and chapters: Expected true, saw false
-   1 office.move-a-candidate-on en: FAIL (15.181s) /Users/adity/Documents/GitHub/gitlocal-worktrees/hv-batch4/tools/help-video/out/office.move-a-candidate-on/en
-   1 office.move-a-candidate-on id: FAIL (15.206s) /Users/adity/Documents/GitHub/gitlocal-worktrees/hv-batch4/tools/help-video/out/office.move-a-candidate-on/id
-   1 office.move-a-candidate-on vi: FAIL (15.184s) /Users/adity/Documents/GitHub/gitlocal-worktrees/hv-batch4/tools/help-video/out/office.move-a-candidate-on/vi
+   1 office.move-a-candidate-on en: FAIL (15.181s) tools/help-video/out/office.move-a-candidate-on/en
+   1 office.move-a-candidate-on id: FAIL (15.206s) tools/help-video/out/office.move-a-candidate-on/id
+   1 office.move-a-candidate-on vi: FAIL (15.184s) tools/help-video/out/office.move-a-candidate-on/vi
    1 │ 0       │ 'office.move-a-candidate-on' │ 'en'     │ 'FAIL' │ 15.181  │
    1 │ 1       │ 'office.move-a-candidate-on' │ 'vi'     │ 'FAIL' │ 15.184  │
    1 │ 2       │ 'office.move-a-candidate-on' │ 'id'     │ 'FAIL' │ 15.206  │
 == chase-interview-feedback
    3 FAIL Complete case at step 2: step 3: jsHandle.evaluate: Error: Target is clipped or covered
    3 FAIL Office duration and chapters: Expected true, saw false
-   1 office.chase-interview-feedback en: FAIL (15.195s) /Users/adity/Documents/GitHub/gitlocal-worktrees/hv-batch4/tools/help-video/out/office.chase-interview-feedback/en
-   1 office.chase-interview-feedback id: FAIL (15.175s) /Users/adity/Documents/GitHub/gitlocal-worktrees/hv-batch4/tools/help-video/out/office.chase-interview-feedback/id
-   1 office.chase-interview-feedback vi: FAIL (15.163s) /Users/adity/Documents/GitHub/gitlocal-worktrees/hv-batch4/tools/help-video/out/office.chase-interview-feedback/vi
+   1 office.chase-interview-feedback en: FAIL (15.195s) tools/help-video/out/office.chase-interview-feedback/en
+   1 office.chase-interview-feedback id: FAIL (15.175s) tools/help-video/out/office.chase-interview-feedback/id
+   1 office.chase-interview-feedback vi: FAIL (15.163s) tools/help-video/out/office.chase-interview-feedback/vi
    1 │ 0       │ 'office.chase-interview-feedback' │ 'en'     │ 'FAIL' │ 15.195  │
    1 │ 1       │ 'office.chase-interview-feedback' │ 'vi'     │ 'FAIL' │ 15.163  │
    1 │ 2       │ 'office.chase-interview-feedback' │ 'id'     │ 'FAIL' │ 15.175  │
 == turn-a-candidate-down
    3 FAIL Complete case at step 2: step 3: jsHandle.evaluate: Error: Target is clipped or covered
    3 FAIL Office duration and chapters: Expected true, saw false
-   1 office.turn-a-candidate-down en: FAIL (15.203s) /Users/adity/Documents/GitHub/gitlocal-worktrees/hv-batch4/tools/help-video/out/office.turn-a-candidate-down/en
-   1 office.turn-a-candidate-down id: FAIL (15.163s) /Users/adity/Documents/GitHub/gitlocal-worktrees/hv-batch4/tools/help-video/out/office.turn-a-candidate-down/id
-   1 office.turn-a-candidate-down vi: FAIL (15.267s) /Users/adity/Documents/GitHub/gitlocal-worktrees/hv-batch4/tools/help-video/out/office.turn-a-candidate-down/vi
+   1 office.turn-a-candidate-down en: FAIL (15.203s) tools/help-video/out/office.turn-a-candidate-down/en
+   1 office.turn-a-candidate-down id: FAIL (15.163s) tools/help-video/out/office.turn-a-candidate-down/id
+   1 office.turn-a-candidate-down vi: FAIL (15.267s) tools/help-video/out/office.turn-a-candidate-down/vi
    1 │ 0       │ 'office.turn-a-candidate-down' │ 'en'     │ 'FAIL' │ 15.203  │
    1 │ 1       │ 'office.turn-a-candidate-down' │ 'vi'     │ 'FAIL' │ 15.267  │
    1 │ 2       │ 'office.turn-a-candidate-down' │ 'id'     │ 'FAIL' │ 15.163  │
@@ -30,9 +30,9 @@
    1 FAIL Complete case at step 6: step 7: Help, tour or release overlay at step 7: lrn-fieldcard above in
    3 FAIL No help, tour or release overlays: Help, tour or release overlay at end: lrn-fieldcard above in
    3 FAIL Office duration and chapters: Expected true, saw false
-   1 office.ask-for-a-hiring-request en: FAIL (35.442s) /Users/adity/Documents/GitHub/gitlocal-worktrees/hv-batch4/tools/help-video/out/office.ask-for-a-hiring-request/en
-   1 office.ask-for-a-hiring-request id: FAIL (35.229s) /Users/adity/Documents/GitHub/gitlocal-worktrees/hv-batch4/tools/help-video/out/office.ask-for-a-hiring-request/id
-   1 office.ask-for-a-hiring-request vi: FAIL (41.951s) /Users/adity/Documents/GitHub/gitlocal-worktrees/hv-batch4/tools/help-video/out/office.ask-for-a-hiring-request/vi
+   1 office.ask-for-a-hiring-request en: FAIL (35.442s) tools/help-video/out/office.ask-for-a-hiring-request/en
+   1 office.ask-for-a-hiring-request id: FAIL (35.229s) tools/help-video/out/office.ask-for-a-hiring-request/id
+   1 office.ask-for-a-hiring-request vi: FAIL (41.951s) tools/help-video/out/office.ask-for-a-hiring-request/vi
    1 │ 0       │ 'office.ask-for-a-hiring-request' │ 'en'     │ 'FAIL' │ 35.442  │
    1 │ 1       │ 'office.ask-for-a-hiring-request' │ 'vi'     │ 'FAIL' │ 41.951  │
    1 │ 2       │ 'office.ask-for-a-hiring-request' │ 'id'     │ 'FAIL' │ 35.229  │

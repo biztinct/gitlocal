@@ -1,10 +1,10 @@
 == see-who-is-late-today
 FAIL Complete case at step 3: step 4: jsHandle.evaluate: Error: Target is clipped or covered
 FAIL Office duration and chapters: Expected true, saw false
-office.see-who-is-late-today en: FAIL (21.813s) /Users/adity/Documents/GitHub/gitlocal-worktrees/hv-batch2/tools/help-video/out/office.see-who-is-late-today/en
+office.see-who-is-late-today en: FAIL (21.813s) tools/help-video/out/office.see-who-is-late-today/en
 FAIL Complete case at step 3: step 4: jsHandle.evaluate: Error: Target is clipped or covered
 FAIL Office duration and chapters: Expected true, saw false
-office.see-who-is-late-today vi: FAIL (21.823s) /Users/adity/Documents/GitHub/gitlocal-worktrees/hv-batch2/tools/help-video/out/office.see-who-is-late-today/vi
+office.see-who-is-late-today vi: FAIL (21.823s) tools/help-video/out/office.see-who-is-late-today/vi
 │ 0       │ 'office.see-who-is-late-today' │ 'en'     │ 'FAIL' │ 21.813  │
 │ 1       │ 'office.see-who-is-late-today' │ 'vi'     │ 'FAIL' │ 21.823  │
 == check-hours-and-download
@@ -13,7 +13,7 @@ FAIL Every office caption has a checked target: Expected true, saw false
 FAIL Office duration and chapters: Expected true, saw false
 FAIL No help, tour or release overlays: Help, tour or release overlay at end: lrn-fieldcard in
 FAIL Build spoken tracks: No captions to narrate
-office.check-hours-and-download en: FAIL (2.018s) /Users/adity/Documents/GitHub/gitlocal-worktrees/hv-batch2/tools/help-video/out/office.check-hours-and-download/en
+office.check-hours-and-download en: FAIL (2.018s) tools/help-video/out/office.check-hours-and-download/en
 FAIL Complete case at step 0: step 1: jsHandle.evaluate: Error: Target is clipped or covered
 FAIL Every office caption has a checked target: Expected true, saw false
 == upload-a-punch-file
@@ -22,7 +22,7 @@ FAIL Every office caption has a checked target: Expected true, saw false
 FAIL Office duration and chapters: Expected true, saw false
 FAIL No help, tour or release overlays: Help, tour or release overlay at end: lrn-fieldcard in
 FAIL Build spoken tracks: No captions to narrate
-office.upload-a-punch-file en: FAIL (2.033s) /Users/adity/Documents/GitHub/gitlocal-worktrees/hv-batch2/tools/help-video/out/office.upload-a-punch-file/en
+office.upload-a-punch-file en: FAIL (2.033s) tools/help-video/out/office.upload-a-punch-file/en
 FAIL Complete case at step 0: step 1: jsHandle.evaluate: Error: Target is clipped or covered
 FAIL Every office caption has a checked target: Expected true, saw false
 == time-clock-stopped
@@ -31,7 +31,7 @@ FAIL Every office caption has a checked target: Expected true, saw false
 FAIL Office duration and chapters: Expected true, saw false
 FAIL No help, tour or release overlays: Help, tour or release overlay at end: lrn-fieldcard in
 FAIL Build spoken tracks: No captions to narrate
-office.time-clock-stopped en: FAIL (1.981s) /Users/adity/Documents/GitHub/gitlocal-worktrees/hv-batch2/tools/help-video/out/office.time-clock-stopped/en
+office.time-clock-stopped en: FAIL (1.981s) tools/help-video/out/office.time-clock-stopped/en
 FAIL Complete case at step 0: step 1: jsHandle.evaluate: Error: Target is clipped or covered
 FAIL Every office caption has a checked target: Expected true, saw false
 == match-a-clock-number
@@ -40,7 +40,7 @@ FAIL Every office caption has a checked target: Expected true, saw false
 FAIL Office duration and chapters: Expected true, saw false
 FAIL No help, tour or release overlays: Help, tour or release overlay at end: lrn-fieldcard in
 FAIL Build spoken tracks: No captions to narrate
-office.match-a-clock-number en: FAIL (2.075s) /Users/adity/Documents/GitHub/gitlocal-worktrees/hv-batch2/tools/help-video/out/office.match-a-clock-number/en
+office.match-a-clock-number en: FAIL (2.075s) tools/help-video/out/office.match-a-clock-number/en
 FAIL Complete case at step 0: step 1: jsHandle.evaluate: Error: Target is clipped or covered
 FAIL Every office caption has a checked target: Expected true, saw false
 
