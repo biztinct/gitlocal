@@ -57,6 +57,10 @@ class Env(dict):
         for name in ('hr.employee', 'hr.overtime.request', 'biz.approval.request'):
             self[name] = Obj(has_access=lambda mode: self.allowed)
         ok = lambda: self.allowed
+        self.recruiter = True
+        self['pb.hiring'] = Obj(can_open=ok, _can_recruit=lambda: self.recruiter, _line_managers_move=lambda: False)
+        self['pb.hiring.requisition'] = Obj(_can_raise=ok)
+        self['hr.applicant'] = Obj(has_access=lambda mode: self.allowed and mode == 'create')
         self['pb.people'] = Obj(get_employee_360=self.check, _vault_is_hr=ok)
         self['pb.employee.document.category'] = self['pb.employee.document'] = Obj(has_access=lambda mode: self.allowed)
         self['pb.contractlife'] = Obj(_cl_may_list=ok, _can_write=ok)
@@ -211,7 +215,7 @@ class Office(unittest.TestCase):
     def test_new_office_gates_and_private_media(self):
         rows = deepcopy(self.rows)
         new = [row for row in rows.values() if row['order'] > 24]
-        self.assertEqual(len(new), 36)
+        self.assertEqual(len(new), 46)
         self.enterContext(patch.object(v, 'catalogue', return_value=rows))
         for row in new:
             key = row['key']
@@ -221,6 +225,7 @@ class Office(unittest.TestCase):
                 self.assertFalse(v._screen_files(self.root, key, 'en'))
                 row['langs']['en']['seconds'] = 90
                 self.env.groups.clear()
+                self.env.recruiter = row['access']['rule'] != 'raise_request'
                 if row['access'].get('groups'):
                     self.assertFalse(v.office_allowed(self.env, row))
                     self.env.groups.add(row['access']['groups'][0])
@@ -239,8 +244,41 @@ class Office(unittest.TestCase):
                 self.env.portal_only = False
                 (self.root / key / 'en.en.mp4').unlink()
 
+    def test_hiring_permissions_and_indonesian_media(self):
+        rows = deepcopy(self.rows)
+        self.enterContext(patch.object(v, 'catalogue', return_value=rows))
+        hiring = {k: r for k, r in rows.items() if r.get('screen', {}).get('tag') == 'pb_hiring_hub'}
+        self.assertEqual(len(hiring), 10)
+        self.env.groups.add('base.group_user')
+        visible = lambda: {k for k, r in hiring.items() if v.office_allowed(self.env, r)}
+        manager = 'office.ask-for-a-hiring-request'
+        offer = 'office.send-an-offer'
+        self.assertEqual(visible(), set(hiring) - {manager})
+        self.env.lang = 'id_ID'
+        folder = self.put(offer, 'id.id.mp4', 'id.vi.vtt')
+        self.assertFalse(v._screen_files(self.root, offer, 'id'))
+        hiring[offer]['langs']['id']['seconds'] = 80
+        guide, = v._office_videos(self.env)
+        self.assertEqual((guide['lang'], guide['voices'], guide['captions']), ('id', ['id'], ['vi']))
+        suggestion, = self.model.offer('Kirim tawaran kerja')
+        self.assertEqual(suggestion['titles']['id'], hiring[offer]['langs']['id']['title'])
+        self.assertEqual(v.media_file(self.root, offer, 'id', 'mp4', 'id', exact=True), folder / 'id.id.mp4')
+        self.env['hr.applicant'].has_access = lambda mode: False
+        self.assertNotIn('office.add-a-candidate', visible())
+        self.env.recruiter = False
+        self.assertEqual(visible(), {manager})
+        self.assertEqual(routes.office_video_media(offer, 'id.id.mp4'), 404)
+        self.env['pb.hiring.requisition']._can_raise = lambda: False
+        self.assertFalse(visible())
+        self.env['pb.hiring']._line_managers_move = lambda: True
+        self.assertEqual(visible(), {'office.move-a-candidate-on', 'office.turn-a-candidate-down'})
+        self.env['pb.tenancy'] = Obj(feature_state=lambda key: (key != 'lifecycle',))
+        self.assertFalse(visible())
+        del self.env['pb.tenancy'], self.env['pb.hiring']
+        self.assertFalse(visible())
+
     def test_people_tabs_and_action_rights(self):
-        rows = {r['access']['rule']: r for r in self.rows.values() if r['order'] > 50}
+        rows = {r['access']['rule']: r for r in self.rows.values() if 50 < r['order'] <= 60}
         self.assertEqual(len(rows), 10)
         for row in rows.values():
             self.env.groups.update(row['access']['groups'])

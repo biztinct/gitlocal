@@ -6,6 +6,7 @@ unset PGHOSTADDR PGSERVICE PGDATABASE PGUSER
 export PGHOST=127.0.0.1 PGPORT=5544
 snapshot=hv_seeded
 case "${1-}" in
+  --b4-main) snapshot=hv_b4_main ;;
   --b3-main) snapshot=hv_b3_main ;;
   --b2-main) snapshot=hv_b2_main ;;
   --b1-main) snapshot=hv_b1_main ;;

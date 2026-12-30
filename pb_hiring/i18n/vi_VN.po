@@ -44927,3 +44927,15 @@ msgstr "Chọn người hướng dẫn"
 #: code:addons/pb_hiring/models/automation_p8.py:0
 msgid "Give them a first look"
 msgstr "Xem xét hồ sơ lần đầu"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/pb_hiring.py:0
+msgid "Interview saved. Candidate email is off."
+msgstr "Đã lưu lịch phỏng vấn. Email cho ứng viên đang tắt."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/pb_hiring_a3.py:0
+msgid "Offer marked as sent. Offer email is off."
+msgstr "Thư mời được đánh dấu đã gửi. Email gửi thư mời đang tắt."

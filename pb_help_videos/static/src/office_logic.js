@@ -9,7 +9,7 @@ export function matchesScreen(screen, tag, lens, tab) {
 // Resolve the picture from the authorised list again at play time. A
 // language switch in Learn or the drawer never changes saved preferences.
 export function startingGuide(guide, lang) {
-    if (lang !== "en" && lang !== "vi") return guide;
+    if (lang !== "en" && lang !== "vi" && !(lang === "id" && guide.pictures?.id)) return guide;
     const picture = guide.pictures?.[lang];
     return { ...guide, ...picture, page_lang: lang };
 }
@@ -110,6 +110,7 @@ export class Playback {
 export function officeArea(guide) {
     switch (guide.screen?.tag) {
         case "pb_pay_hub": return "Payroll";
+        case "pb_hiring_hub": return "Hiring";
         case "pb_people_hub":
         case "pb_new_hire_studio":
         case "pb_contracts": return "People";

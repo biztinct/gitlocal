@@ -50,12 +50,16 @@ def _regular_file(path):
         return False
 
 
+def _office_screens(row):
+    return ('en', 'vi', 'id') if row['screen']['tag'] == 'pb_hiring_hub' else ('en', 'vi')
+
+
 def _screen_files(root, key, screen):
     """Return the playable voices and captions timed to just this picture."""
     row = catalogue().get(key, {})
     langs = row.get('langs', {})
     office = row.get('role') == 'office'
-    if office and (screen not in ('en', 'vi') or not langs.get(screen, {}).get('seconds')):
+    if office and (screen not in _office_screens(row) or not langs.get(screen, {}).get('seconds')):
         return {}
     if (not re.fullmatch(r'[a-z0-9-]+(?:\.[a-z0-9-]+)+', key) or
             screen not in LANGUAGES.values() or screen not in langs):
@@ -262,6 +266,19 @@ def office_allowed(env, row, visibility=None):
         # Tab and action groups can be narrower than the underlying model.
         if not any(env.user.has_group(g) for g in access.get('groups', ())):
             return False
+        if rule in ('recruit', 'add_candidate', 'move_candidate', 'raise_request'):
+            if 'pb.hiring' not in env or ('pb.tenancy' in env and not env['pb.tenancy'].feature_state('lifecycle')[0]):
+                return False
+            board = env['pb.hiring']
+            if not board.can_open():
+                return False
+            recruiter = board._can_recruit()
+            if rule == 'raise_request':
+                # Only team heads outside the recruiting team see this button.
+                return not recruiter and env['pb.hiring.requisition']._can_raise()
+            if rule == 'move_candidate':
+                return recruiter or board._line_managers_move()
+            return recruiter and (rule != 'add_candidate' or env['hr.applicant'].has_access('create'))
         if rule in ('renewal', 'probation', 'invite', 'first_day'):
             if 'pb.tenancy' in env and not env['pb.tenancy'].feature_state('lifecycle')[0]:
                 return False
@@ -356,7 +373,7 @@ def _office_videos(env, screen=None):
     for key, row in catalogue().items():
         if row['role'] != 'office' or (screen is not None and row['screen'] != screen):
             continue
-        recordings = {code: files for code in ('en', 'vi') if (files := _screen_files(root, key, code))}
+        recordings = {code: files for code in _office_screens(row) if (files := _screen_files(root, key, code))}
         if not recordings:
             continue
         if visibility is None:
@@ -406,7 +423,25 @@ _OTHER_WORKER = (r'for (?:one of (?:my|our|the) |an? |my |another |one )?'
 # A name may follow "add overtime for". Keep personal requests and dates separate.
 _NAMED_OVERTIME = (r'add overtime for (?!(?:me|my|myself|today|tomorrow|yesterday|last|next|this|the|approval|\w+day)\b)'
                    r'[a-z]+(?: [a-z]+){0,2}$')
+_HIRING_PERSON = r'candidate|applicant|ung vien|kandidat|pelamar'
 _TASKS = {
+    'office.open-a-role': (r'open|create|mo|tao|(?:mem)?buka|buat', r'role|vacancy|position|vi tri|posisi|lowongan'),
+    'office.add-a-candidate': (_HIRING_PERSON, r'add|enter|them|nhap|(?:men|t)ambah(?:kan)?|masukkan'),
+    'office.move-a-candidate-on': (_HIRING_PERSON, r'advance|next stage|chuyen buoc|vong (?:sau|tiep theo)|'
+                                  r'lanjutkan|tahap (?:berikutnya|selanjutnya)'),
+    'office.arrange-an-interview': (r'interview|phong van|wawancara',
+                                    r'arrange|schedule|book|set up|xep|dat lich|hen|atur|buat janji|(?:men)?jadwalkan'),
+    'office.chase-interview-feedback': (r'interview|interviewer|phong van|wawancara|pewawancara',
+                                        r'feedback|remind|nhan xet|danh gia|nhac|umpan balik|ingatkan|tagih|menagih|penilaian'),
+    'office.send-an-offer': (r'send|gui|(?:meng|k)irim', r'offer|thu moi (?:nhan|lam) viec|de nghi lam viec|'
+                             r'tawaran kerja|penawaran'),
+    'office.turn-a-candidate-down': (_HIRING_PERSON + r'|lamaran', r'turn .*down|reject|tu choi|loai|(?:men|t)olak'),
+    'office.publish-a-role': (r'publish|post|dang|dua tin|terbitkan|pasang|(?:men|t)ayangkan',
+                              r'role|vacancy|job|tuyen dung|lowongan|halaman karier'),
+    'office.confirm-someone-joined': (r'confirm|xac nhan|konfirmasi|mengonfirmasi|pastikan',
+                                      r'joined|started work|da (?:di|vao) lam|da nhan viec|sudah (?:bergabung|mulai bekerja|masuk kerja)'),
+    'office.ask-for-a-hiring-request': (r'hiring request|ask to hire|request a new hire|(?:de xuat|yeu cau) tuyen|'
+                                       r'permintaan (?:rekrutmen|perekrutan)|minta tambahan staf',),
     'office.find-someone': (r'(?:find|look up|search for) (?:an? |the )?(?:employee|staff member|someone)|'
                             r'check .*payroll readiness|(?:tim|tra cuu) (?:mot |ho so )?nhan vien|'
                             r'(?:men)?cari (?:karyawan|pegawai)',),
@@ -534,6 +569,13 @@ _TASKS = {
 _GENERIC = {'leave.ask-for-days-off', 'time.clock-in-and-out'}
 _PERSONAL = r'my|mine|cua toi|cua minh|toi muon tu|saya sendiri|milik saya'
 _EXCLUDE = {
+    'office.ask-for-a-hiring-request': r'approve|reject|withdraw|cancel|delete|edit|duyet|huy|xoa|sua|'
+                                       r'setujui|menyetujui|tolak|(?:mem)?batalkan|hapus|ubah',
+    'office.open-a-role': r'permission|access|security|publish|careers|phan quyen|hak akses',
+    'office.add-a-candidate': r'blacklist|note|interview|feedback|stage|ghi chu|phong van|catatan|wawancara|tahap',
+    'office.arrange-an-interview': r'cancel|reschedule|feedback|huy|doi lich|nhan xet|ubah|batalkan|umpan balik',
+    'office.send-an-offer': r'withdraw|accept|decline|reject|thu hoi|tu choi|tolak|tarik|terima|vendor|quotation',
+    'office.confirm-someone-joined': r'meeting|call|cuoc hop|rapat',
     'office.find-someone': _PERSONAL + r'|pay ?slips?|contract|leave|address|email|phone|clock|spreadsheet|excel|'
         r'bank|salary|phieu luong|hop dong|nghi phep|cham cong|slip gaji|cuti|kontrak|absensi',
     'office.renew-or-end-a-contract': _PERSONAL + r'|contract saya|kontrak saya|end date|ngay het han|tanggal berakhir',
@@ -541,7 +583,7 @@ _EXCLUDE = {
     'office.promote-or-move-someone': _PERSONAL + r'|jabatan saya|pay|salary|luong|gaji',
     'office.change-a-manager': _PERSONAL + r'|atasan saya|manajer saya|pay|salary|leave|password|luong|mat khau|gaji|cuti',
     'office.update-people-from-a-file': r'payroll|pay run|punch|attendance|leave|luong|cham cong|nghi phep|absensi|gaji|cuti',
-    'office.ask-a-new-starter-for-details': _PERSONAL + r'|leave|overtime|time off|nghi phep|tang ca|cuti|lembur',
+    'office.ask-a-new-starter-for-details': _PERSONAL + r'|request a new hire|leave|overtime|time off|nghi phep|tang ca|cuti|lembur',
     'office.prepare-for-a-joiner': _PERSONAL + r'|leave|holiday|pay period|nghi phep|ky luong|cuti|bulan',
     'office.see-who-reports-to-whom': r'edit|change|move|doi|sua|ubah|ganti',
     'office.keep-a-document-on-file': _PERSONAL + r'|sick|leave|medical|nghi phep|nghi om|cuti|sakit|dokumen saya',
@@ -605,7 +647,7 @@ def _has(query, pattern):
     return re.search(r'\b(?:' + pattern + r')\b', query) is not None
 
 
-@lru_cache(maxsize=64)
+@lru_cache(maxsize=128)
 def _terms(key):
     return {_normalize(phrase) for lang in catalogue()[key]['langs'].values()
             for phrase in [lang['title'], *lang['phrases']]}
@@ -725,8 +767,12 @@ class HelpVideos(models.AbstractModel):
         if not isinstance(screen, dict if office else str):
             screen = None
         rows = self._offer(user, text, role=role, screen=screen)
-        return [dict(row, titles={lang: catalogue()[row['key']]['langs'][lang]['title']
-                                  for lang in ('en', 'vi')}) for row in rows]
+        results = []
+        for row in rows:
+            guide = catalogue()[row['key']]
+            languages = _office_screens(guide) if row['role'] == 'office' else ('en', 'vi')
+            results.append(dict(row, titles={code: guide['langs'][code]['title'] for code in languages}))
+        return results
 
     @api.model
     def office_guides(self):

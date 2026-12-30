@@ -26,7 +26,7 @@ from odoo.exceptions import AccessError, UserError
 from .hiring_common import selection_labels, selection_options
 from .hiring_common import (
     BGV_RESULTS, BGV_STATES, CANDIDATE_DECISIONS, DOCREQ_STATES, OFFER_KINDS,
-    OFFER_LETTER_TYPE, OFFER_PERIODS, OFFER_STATES, as_id,
+    OFFER_LETTER_TYPE, OFFER_PERIODS, OFFER_STATES, P_OFFER_MAIL, as_id, flag,
 )
 
 _logger = logging.getLogger(__name__)
@@ -638,6 +638,9 @@ class PbHiringA3(models.AbstractModel):
         offer = self._offer(payload)
         self._require_recruit(offer.requisition_id)
         offer.action_send_to_candidate(force=bool(payload.get('force')))
+        if not flag(self.env, P_OFFER_MAIL):
+            return {'id': offer.id, 'state': offer.state,
+                    'note': _("Offer marked as sent. Offer email is off.")}
         return {'id': offer.id, 'state': offer.state,
                 'note': _("Sent to %s, with the letter attached and a page to "
                           "answer on.", offer.candidate_name or '')}

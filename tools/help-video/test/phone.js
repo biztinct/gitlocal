@@ -10,11 +10,11 @@ for (const key of caseKeys()) {
   const { meta } = loadCase(key);
   for (const lang of screenLanguages(meta)) {
     const options = new Kit(meta, { lang }).contextOptions(new URL(cfg.base));
-    assert.equal(options.serviceWorkers, key === 'answers.read-policies' ? 'block' : 'allow', key + '/' + lang);
+    assert.equal(options.serviceWorkers, key === 'answers.read-policies' || meta.set === 10 ? 'block' : 'allow', key + '/' + lang);
     assert.deepEqual(options.permissions, meta.browser?.permissions || []);
   }
 }
-console.log('PASS only the handbook case blocks service workers in every screen language');
+console.log('PASS only the handbook and Hiring cases block service workers in every screen language');
 
 assert.deepEqual(['en', 'vi', 'id'].map(dayShift), ['08:00 AM – 05:00 PM', '08:00 – 17:00', '08.00 – 17.00']);
 const seeded = require('../seed/samples.json');

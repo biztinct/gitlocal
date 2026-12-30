@@ -26969,7 +26969,7 @@ msgstr "Kepala rekrutmen"
 #: code:addons/pb_hiring/models/filters_w3.py:0
 #: code:addons/pb_hiring/static/src/xml/hiring_board.xml:0
 msgid "How it happens"
-msgstr "Cara kerjanya"
+msgstr "Format wawancara"
 
 #. module: pb_hiring
 #: model:ir.model.fields,field_description:pb_hiring.field_pb_hiring_bgv__state
@@ -28032,7 +28032,7 @@ msgstr "Cari anggota tim"
 #: code:addons/pb_hiring/static/src/xml/hiring_board.xml:0
 #: model_terms:ir.ui.view,arch_db:pb_hiring.view_pb_hiring_offer_form
 msgid "Send it to them"
-msgstr "Kirim kepada mereka"
+msgstr "Kirim ke kandidat"
 
 #. module: pb_hiring
 #. odoo-javascript
@@ -44819,3 +44819,15 @@ msgstr "Pilih pendamping"
 #: code:addons/pb_hiring/models/automation_p8.py:0
 msgid "Give them a first look"
 msgstr "Tinjau lamaran awal"
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/pb_hiring.py:0
+msgid "Interview saved. Candidate email is off."
+msgstr "Wawancara tersimpan. Email untuk kandidat dinonaktifkan."
+
+#. module: pb_hiring
+#. odoo-python
+#: code:addons/pb_hiring/models/pb_hiring_a3.py:0
+msgid "Offer marked as sent. Offer email is off."
+msgstr "Tawaran ditandai terkirim. Email penawaran dinonaktifkan."

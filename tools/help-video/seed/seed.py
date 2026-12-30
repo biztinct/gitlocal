@@ -2106,6 +2106,157 @@ def seed_b3(db, today, variant):
                 joining=b3_joining(db, office, monday(today) + WEEK))
 
 
+# Practice-only guards and fixtures for the Hiring board, role studio and joining panel.
+def b4_offline(db):
+    expect('Hiring database', 'hv_demo', db.cr.dbname)
+    expect('practice company', COMPANY, db.company.name)
+    servers = db['ir.mail_server']
+    servers.search([('active', '=', True)]).write({'active': False})
+    expect('mail servers', 0, servers.search_count([('active', '=', True)]))
+    params = db['ir.config_parameter']
+    for name in ('platform_mail', 'candidate_mail', 'notify_mail', 'offer_mail', 'closure_mail',
+                 'referral_auto', 'referral_mail', 'referral_announce', 'phone_auto_mail', 'signoff_advisory'):
+        key = 'pb_hiring.' + name
+        params.set_param(key, '0')
+        expect('practice switch ' + name, '0', params.get_param(key))
+    company = [('company_id', '=', db.company.id)]
+    db['pb.hiring.connection'].search(company + [('enabled', '=', True)]).write({'enabled': False})
+    db['pb.hiring.automation.rule'].search(company).write({'active': False})
+    expect('outside services', 0, db['pb.hiring.connection'].search_count(company + [('enabled', '=', True)]))
+
+
+def b4_offer(db, req, person, start, signed):
+    # Local practice letters only. Never contact a signing service or fetch a template.
+    if not req.selected_applicant_id:
+        req.selected_applicant_id = person
+    expect('chosen candidate', person.id, req.selected_applicant_id.id)
+    offer = db['pb.hiring.offer'].draft_for(req.id, {'start_date': start})
+    if offer.state == 'draft':
+        offer.action_add_line(dict(name={'en': 'Basic pay', 'vi': 'Lương cơ bản',
+                                         'id': 'Gaji pokok'}[SCREEN],
+                                   kind='earning', amount=18_000_000, period='monthly'))
+        page = Image.new('RGB', (640, 840), 'white')
+        draw = ImageDraw.Draw(page)
+        draw.multiline_text((48, 70), 'DEMO Sunrise Trading\n\n' + person.partner_name +
+                            '\nHanoi\n18,000,000 VND / month\n' + str(start) +
+                            ('\n\nSigned practice copy' if signed else '\n\nPractice offer'), fill='black')
+        data = io.BytesIO()
+        page.save(data, format='PDF')
+        letter = db['ir.attachment'].create(dict(name='Sunrise.pdf', res_model=offer._name, res_id=offer.id,
+                                                 datas=base64.b64encode(data.getvalue()), mimetype='application/pdf'))
+        offer.write(dict(attachment_id=letter.id, state='accepted' if signed else 'hr_ok'))
+        if signed:
+            offer.action_record_signed(filename='Sunrise.pdf', content=data.getvalue(),
+                                       mimetype='application/pdf', signed_on=start - DAY)
+    expect('practice offer', (person.id, start, 'signed' if signed else 'hr_ok', 'VND', 18_000_000, True),
+           (offer.applicant_id.id, offer.start_date, offer.state, offer.currency_id.name,
+            offer.monthly_total, bool(offer.attachment_id)))
+    return offer.id
+
+
+def b4_feedback(db, req, person, manager, today):
+    # Insert the historical meeting without scheduling a calendar event or sending invites.
+    model = db['pb.hiring.interview']
+    past = utc(monday(today) - WEEK, 10)
+    meeting = find(model, applicant_id=person.id, requisition_id=req.id)
+    if not meeting:
+        # Creation requires a future time. Age the fixture before asking for opinions.
+        meeting = model.create(dict(applicant_id=person.id, requisition_id=req.id, company_id=db.company.id,
+                                    recruiter_id=req.recruiter_id.id, start=utc(today + WEEK, 10),
+                                    panel_employee_ids=[Command.set(manager.ids)], location='Hanoi'))
+        meeting.write({'start': past, 'feedback_due_at': past + DAY})
+        meeting._mint_feedback()
+    feedback = meeting.feedback_ids
+    feedback.ensure_one()
+    expect('one overdue opinion', (past, manager.id, 'pending', 0, True, True),
+           (meeting.start, feedback.panel_employee_id.id, feedback.state, feedback.reminder_count,
+            bool(feedback._address()), feedback.due_at < utc(today, 0)))
+    return feedback.id
+
+
+def seed_b4(db, today, variant):
+    expect('Hiring copy', True, OFFICE and SCREEN in ('en', 'vi', 'id') and variant == 'main')
+    b4_offline(db)
+    co = db.company
+    staff = db['hr.employee'].search([('company_id', '=', co.id)])
+    expect('practice staff only', sorted(name for name, _ in PEOPLE.values()), sorted(staff.mapped('name')))
+    people = {k: find(db['hr.employee'], company_id=co.id, name=name) for k, (name, _) in PEOPLE.items()}
+    manager, hoa = people['minh'], people['hoa'].user_id
+    team = manager.department_id
+    for login, user in [('hoa', hoa), ('minh', manager.user_id)]:
+        expect('practice account', (login + '@sunrise.example', co.ids), (user.login, user.company_ids.ids))
+        for field in ('google_calendar_rtoken', 'microsoft_calendar_rtoken'):
+            if field in user._fields:
+                expect('no calendar connection', False, bool(user[field]))
+    if manager.user_id.share:
+        manager.user_id.write({'group_ids': [Command.set(db.ref('base.group_user').ids)]})
+    if manager.user_id.lang != LANGUAGE:
+        manager.user_id.lang = LANGUAGE
+    if team.manager_id != manager:
+        team.manager_id = manager
+    group = db.ref('pb_hiring.group_hiring_user')
+    if group not in hoa.group_ids:
+        hoa.write({'group_ids': [Command.link(group.id)]})
+    recruiter, head = portal_session(db, people['hoa']), portal_session(db, manager)
+    board = recruiter['pb.hiring']
+    expect('recruiter', (LANGUAGE, True, True, False, True),
+           (hoa.lang, board.can_open(), board._can_recruit(), recruiter.user.has_group('base.group_system'),
+            recruiter['hr.applicant'].has_access('create')))
+    expect('department head', (True, False, 'request', team.id),
+           (head['pb.hiring'].can_open(), head['pb.hiring']._can_recruit(),
+            head['pb.hiring.role.studio'].blank()['mode'], manager.department_id.id))
+    expect('Vietnam office', 'VN', co.country_id.code)
+    country = ensure(db['pb.hiring.country.rule'], dict(company_id=co.id, country_id=co.country_id.id),
+                     recruiter_id=hoa.id)
+    expect('Vietnam recruiter', hoa.id, country.recruiter_id.id)
+    db['pb.hiring.channel']._ensure_for(co)
+    titles = {'en': ('Sales assistant', 'Sales adviser', 'Sales coordinator'),
+              'vi': ('Trợ lý kinh doanh', 'Tư vấn bán hàng', 'Điều phối viên kinh doanh'),
+              'id': ('Asisten penjualan', 'Penasihat penjualan', 'Koordinator penjualan')}[SCREEN]
+    roles = []
+    for title in titles:
+        job = ensure(db['hr.job'], dict(company_id=co.id, name=title), department_id=team.id,
+                     user_id=hoa.id, manager_id=manager.id, no_of_recruitment=2, website_published=False)
+        req = ensure(db['pb.hiring.requisition'], dict(company_id=co.id, title=title),
+                     department_id=team.id, job_id=job.id, country_id=co.country_id.id, location='Hanoi',
+                     requested_by_id=manager.id, reporting_manager_id=manager.id, recruiter_id=hoa.id,
+                     headcount=2, state='open', opened_on=today - 3 * WEEK, request_state='agreed',
+                     requirements={'en': 'Help customers choose products.', 'vi': 'Giúp khách hàng chọn sản phẩm.',
+                                   'id': 'Bantu pelanggan memilih produk.'}[SCREEN])
+        expect('open practice job', (job.id, hoa.id, 'open', 'agreed', False),
+               (req.job_id.id, req.recruiter_id.id, req.state, req.request_state, job.website_published))
+        roles.append(req)
+    if not roles[0].jd_current_id:
+        roles[0]._ensure_advert()
+    candidates = {}
+    for name, role, stage in [('An Bui', 0, 'screening'), ('Linh Vu', 0, 'screening'),
+                              ('Nam Do', 1, 'offer'), ('Ha Vo', 2, 'offer')]:
+        req = roles[role]
+        email = name.split()[0].lower() + '@sunrise.example'
+        app = ensure(db['hr.applicant'], dict(job_id=req.job_id.id, partner_name=name),
+                     company_id=co.id, email_from=email, pb_requisition_id=req.id,
+                     stage_id=db['hr.recruitment.stage']._pb_stage(stage).id)
+        expect('practice application', (email, req.id), (app.email_from, app.pb_requisition_id.id))
+        candidates[name] = app
+    feedback = b4_feedback(db, roles[0], candidates['Linh Vu'], manager, today)
+    offers = [b4_offer(db, roles[1], candidates['Nam Do'], monday(today) + 2 * WEEK, False),
+              b4_offer(db, roles[2], candidates['Ha Vo'], today, True)]
+    db.flush_all()
+    db.invalidate_all()
+    expect('only practice roles', sorted(r.id for r in roles), sorted(db['pb.hiring.requisition'].search(
+        [('company_id', '=', co.id)]).ids))
+    expect('only practice candidates', sorted(p.id for p in candidates.values()), sorted(
+        db['hr.applicant'].with_context(active_test=False).search([('company_id', '=', co.id)]).ids))
+    expect('unpublished', False, board.get_publish_panel(roles[0].id)['on_page'])
+    expect('current stage', 'screening', board.get_candidate(candidates['An Bui'].id)['stage_key'])
+    expect('next stage available', 'shortlist', candidates['An Bui']._pb_next_stage().pb_key)
+    expect('pending review', feedback, board.get_candidate(candidates['Linh Vu'].id)['scorecards'][0]['rows'][0]['id'])
+    expect('approved offer', 'hr_ok', board.get_requisition(roles[1].id)['journey']['offer']['state'])
+    expect('joining day', str(today), board.get_candidate(candidates['Ha Vo'].id)['joining']['expected'])
+    return dict(variant=variant, today=str(today), company=co.id, officer=hoa.id, manager=manager.user_id.id,
+                roles=[r.id for r in roles], candidates={n: a.id for n, a in candidates.items()},
+                feedback=feedback, offers=offers)
+
 
 def seed(shell):
     expect('practice database', 'hv_demo', shell.cr.dbname)
@@ -2121,9 +2272,10 @@ def seed(shell):
     batch = os.environ.get('HV_B1')
     time_batch = os.environ.get('HV_B2')
     people_batch = os.environ.get('HV_B3')
-    if sum(map(bool, (batch, variant, time_batch, people_batch))) > 1:
+    hiring_batch = os.environ.get('HV_B4')
+    if sum(map(bool, (batch, variant, time_batch, people_batch, hiring_batch))) > 1:
         raise ValueError('Choose one practice batch')
-    if variant or batch or time_batch or people_batch:
+    if variant or batch or time_batch or people_batch or hiring_batch:
         shell.cr.execute('SELECT inet_server_port()')
         expect('private practice port', 5544, shell.cr.fetchone()[0])
     today = datetime.now(ZONE).date()
@@ -2133,6 +2285,8 @@ def seed(shell):
     enable_languages(admin)
     app_name = brand_recording_site(admin)
     db = admin(context=dict(context, allowed_company_ids=company.ids))
+    if hiring_batch:
+        return seed_b4(db, today, hiring_batch)
     if people_batch:
         return seed_b3(db, today, people_batch)
     if time_batch:

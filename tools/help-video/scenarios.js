@@ -25,7 +25,7 @@ function loadCase(key) {
 
 // Screen choice is independent of voice and subtitle choice.
 function screenLanguages(meta, requested = 'all') {
-  const screens = meta.shape === 'wide' ? ['en', 'vi'] : cfg.languages;
+  const screens = meta.shape === 'wide' && meta.set !== 10 ? ['en', 'vi'] : cfg.languages;
   return screens.filter(lang => requested === 'all' || lang === requested);
 }
 

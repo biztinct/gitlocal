@@ -10,6 +10,8 @@ function officeStorage(origin, workforceLens, meta = {}) {
     'hub_pay', 'payruns', 'newhire',
     'hub_workforce', 'wftoday', 'wftimeoff', 'wfclose',
   ];
+  if (meta.set === 10) screens.push('hub_hiring', 'hiring', 'hiringrole', 'hiring_request',
+    'hiringroles', 'hiringapplicants', 'hiringoffers', 'hiringinterviews');
   if (meta.set === 9) screens.push('hub_people', 'employees', 'contracts', 'contractends', 'probation',
     'orgchart', 'joining', 'joiners', 'records', 'updates', 'peoplemore', 'growth', 'payreview');
   if (meta.set === 8) screens.push('wftime', 'wfclocks', 'wfovertime', 'wfot', 'approvals', 'schedule', 'patterns');

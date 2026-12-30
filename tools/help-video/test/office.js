@@ -15,8 +15,8 @@ const { writeCatalog } = require('../catalog');
 const { minimumMs, screenWords, vtt } = require('../captions');
 
 const keys = caseKeys().filter(key => key.startsWith('office.'));
-assert.equal(keys.length, 40);
-const { meta } = loadCase(keys[0]);
+assert.equal(keys.length, 50);
+const { meta } = loadCase('office.add-an-employee');
 const kit = new Kit(meta);
 assert.deepEqual(kit.profile.viewport, { width: 1280, height: 720 });
 assert.equal(kit.profile.deviceScaleFactor, 1.5);
@@ -963,10 +963,10 @@ async function settling() {
 
 function catalog() {
   const active = caseKeys().map(key => loadCase(key).meta).filter(item => !item.parked);
-  assert.equal(active.length, 60);
-  assert.equal(active.flatMap(item => screenLanguages(item)).length, 140);
+  assert.equal(active.length, 70);
+  assert.equal(active.flatMap(item => screenLanguages(item)).length, 170);
   for (const item of active) {
-    const wide = item.shape === 'wide';
+    const wide = item.shape === 'wide' && item.set !== 10;
     assert.deepEqual(screenLanguages(item), wide ? ['en', 'vi'] : cfg.languages);
     assert.deepEqual(screenLanguages(item, 'id'), wide ? [] : ['id']);
   }

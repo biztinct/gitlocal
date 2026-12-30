@@ -242,6 +242,46 @@ const office = {
     access: { menu: 'pb_people_hub.item_people', rule: 'document',
       groups: ['pb_records.group_records_viewer', 'base.group_system', 'hr.group_hr_user', 'pb_demo.group_payobook_demo'] },
   },
+  'office.open-a-role': {
+    learn: ['hiring'], group: 'Back office', screen: { tag: 'pb_hiring_hub', lens: 'roles' },
+    access: { menu: 'pb_hiring.item_hiring', rule: 'recruit', groups: ['base.group_user'] },
+  },
+  'office.add-a-candidate': {
+    learn: ['hiringrole'], group: 'Back office', screen: { tag: 'pb_hiring_hub', lens: 'roles' },
+    access: { menu: 'pb_hiring.item_hiring', rule: 'add_candidate', groups: ['base.group_user'] },
+  },
+  'office.move-a-candidate-on': {
+    learn: ['hiringrole'], group: 'Back office', screen: { tag: 'pb_hiring_hub', lens: 'applicants' },
+    access: { menu: 'pb_hiring.item_hiring', rule: 'move_candidate', groups: ['base.group_user'] },
+  },
+  'office.arrange-an-interview': {
+    learn: ['hiringrole'], group: 'Back office', screen: { tag: 'pb_hiring_hub', lens: 'roles' },
+    access: { menu: 'pb_hiring.item_hiring', rule: 'recruit', groups: ['base.group_user'] },
+  },
+  'office.chase-interview-feedback': {
+    learn: ['hiringrole'], group: 'Back office', screen: { tag: 'pb_hiring_hub', lens: 'applicants' },
+    access: { menu: 'pb_hiring.item_hiring', rule: 'recruit', groups: ['base.group_user'] },
+  },
+  'office.send-an-offer': {
+    learn: ['hiringrole'], group: 'Back office', screen: { tag: 'pb_hiring_hub', lens: 'roles' },
+    access: { menu: 'pb_hiring.item_hiring', rule: 'recruit', groups: ['base.group_user'] },
+  },
+  'office.turn-a-candidate-down': {
+    learn: ['hiringrole'], group: 'Back office', screen: { tag: 'pb_hiring_hub', lens: 'applicants' },
+    access: { menu: 'pb_hiring.item_hiring', rule: 'move_candidate', groups: ['base.group_user'] },
+  },
+  'office.publish-a-role': {
+    learn: ['hiring'], group: 'Back office', screen: { tag: 'pb_hiring_hub', lens: 'roles' },
+    access: { menu: 'pb_hiring.item_hiring', rule: 'recruit', groups: ['base.group_user'] },
+  },
+  'office.confirm-someone-joined': {
+    learn: ['hiringrole'], group: 'Back office', screen: { tag: 'pb_hiring_hub', lens: 'offers' },
+    access: { menu: 'pb_hiring.item_hiring', rule: 'recruit', groups: ['base.group_user'] },
+  },
+  'office.ask-for-a-hiring-request': {
+    learn: ['hiring'], group: 'Back office', screen: { tag: 'pb_hiring_hub', lens: 'roles' },
+    access: { menu: 'pb_hiring.item_hiring', rule: 'raise_request', groups: ['base.group_user'] },
+  },
 };
 
 const n4 = Object.keys(office).filter(key => loadCase(key).meta.set === 6);
@@ -249,7 +289,8 @@ const n4 = Object.keys(office).filter(key => loadCase(key).meta.set === 6);
 const b1 = Object.keys(office).filter(key => loadCase(key).meta.set === 7);
 const b2 = Object.keys(office).filter(key => loadCase(key).meta.set === 8);
 const b3 = Object.keys(office).filter(key => loadCase(key).meta.set === 9);
-const checkedOffice = new Set([...n4, ...b1, ...b2, ...b3]);
+const b4 = Object.keys(office).filter(key => loadCase(key).meta.set === 10);
+const checkedOffice = new Set([...n4, ...b1, ...b2, ...b3, ...b4]);
 
 // This is also the priority for each page's "Show me how" button. Add new
 // employee guides here deliberately instead of falling back to filename order.
@@ -345,8 +386,8 @@ function recording(key, screen, info) {
       }
     }
   }
-  if ((screen === 'en' || (screen === 'vi' && checkedOffice.has(key))) && (result.voices.length !== languages.length || result.captions.length !== languages.length)) {
-    throw new Error(`${screen === 'en' ? 'English' : 'Vietnamese'} screens need all three voices and all three caption files for ${key}.`);
+  if ((screen === 'en' || (screen === 'vi' && checkedOffice.has(key)) || b4.includes(key)) && (result.voices.length !== languages.length || result.captions.length !== languages.length)) {
+    throw new Error(`${screen === 'en' ? 'English' : screen === 'vi' ? 'Vietnamese' : 'Indonesian'} screens need all three voices and all three caption files for ${key}.`);
   }
   // A caption file on its own has no matching picture to play.
   return result.voices.length ? result : { voices: [], captions: [], files: [] };
@@ -426,6 +467,7 @@ function mergeBatch(keys, rows, prepare, files = []) {
 }
 
 const mergeN4 = (...args) => mergeBatch(n4, ...args);
+const mergeB4 = (...args) => mergeBatch(b4, ...args);
 const mergeB3 = (...args) => mergeBatch(b3, ...args);
 const mergeB2 = (...args) => mergeBatch(b2, ...args);
 const mergeB1 = (...args) => mergeBatch(b1, ...args);
@@ -434,6 +476,7 @@ if (require.main === module) {
   const mode = process.argv[2];
   const read = () => JSON.parse(fs.readFileSync(destination, 'utf8'));
   const catalog = mode === '--lessons-only' ? refreshLessons(read())
+    : ['--prepare-b4', '--b4-only'].includes(mode) ? mergeB4(read(), mode === '--prepare-b4')
     : ['--prepare-b3', '--b3-only'].includes(mode) ? mergeB3(read(), mode === '--prepare-b3')
     : ['--prepare-b2', '--b2-only'].includes(mode) ? mergeB2(read(), mode === '--prepare-b2')
     : ['--prepare-b1', '--b1-only'].includes(mode) ? mergeB1(read(), mode === '--prepare-b1')
@@ -444,4 +487,4 @@ if (require.main === module) {
   console.log(`Wrote ${catalog.length} videos to pb_help_videos/data/catalog.json`);
 }
 
-module.exports = { guideCases, languages, recording, buildCatalog, mergeN4, mergeB1, mergeB2, mergeB3 };
+module.exports = { guideCases, languages, recording, buildCatalog, mergeN4, mergeB1, mergeB2, mergeB3, mergeB4 };

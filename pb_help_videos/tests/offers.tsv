@@ -634,3 +634,124 @@ time.read-your-timesheet	How do I check my hours?
 time.ask-for-overtime	How do I ask overtime for myself?
 -	Add overtime for Monday
 -	Khớp số điện thoại
+office.open-a-role	open a role
+office.open-a-role	mở vị trí tuyển dụng
+office.open-a-role	buka posisi
+office.open-a-role	create a vacancy
+office.open-a-role	tạo vị trí mới
+office.open-a-role	buat lowongan baru
+office.open-a-role	How do I open a new position?
+office.open-a-role	Làm sao để mở một vị trí mới?
+office.open-a-role	Bagaimana cara membuka posisi baru?
+office.add-a-candidate	add a candidate
+office.add-a-candidate	thêm ứng viên
+office.add-a-candidate	tambah kandidat
+office.add-a-candidate	add an applicant
+office.add-a-candidate	nhập hồ sơ ứng viên
+office.add-a-candidate	masukkan pelamar
+office.add-a-candidate	How do I enter a new candidate?
+office.add-a-candidate	Tôi thêm một ứng viên mới ở đâu?
+office.add-a-candidate	Bagaimana cara menambahkan kandidat baru?
+office.move-a-candidate-on	move a candidate on
+office.move-a-candidate-on	chuyển bước cho ứng viên
+office.move-a-candidate-on	lanjutkan kandidat
+office.move-a-candidate-on	advance an applicant
+office.move-a-candidate-on	chuyển ứng viên sang vòng sau
+office.move-a-candidate-on	pindahkan pelamar ke tahap berikutnya
+office.move-a-candidate-on	How do I advance a candidate?
+office.move-a-candidate-on	Cách đưa ứng viên sang vòng tiếp theo?
+office.move-a-candidate-on	Bagaimana memindahkan kandidat ke tahap selanjutnya?
+office.arrange-an-interview	schedule an interview
+office.arrange-an-interview	đặt lịch phỏng vấn
+office.arrange-an-interview	atur jadwal wawancara
+office.arrange-an-interview	book an interview
+office.arrange-an-interview	hẹn phỏng vấn
+office.arrange-an-interview	buat janji wawancara
+office.arrange-an-interview	How can I set up an interview?
+office.arrange-an-interview	Làm sao xếp lịch phỏng vấn?
+office.arrange-an-interview	Bagaimana menjadwalkan wawancara?
+office.chase-interview-feedback	chase interview feedback
+office.chase-interview-feedback	xem nhận xét phỏng vấn
+office.chase-interview-feedback	lihat umpan balik wawancara
+office.chase-interview-feedback	remind an interviewer
+office.chase-interview-feedback	nhắc gửi đánh giá phỏng vấn
+office.chase-interview-feedback	ingatkan pewawancara
+office.chase-interview-feedback	Where can I see interview feedback?
+office.chase-interview-feedback	Cách nhắc người phỏng vấn gửi nhận xét?
+office.chase-interview-feedback	Bagaimana menagih hasil wawancara?
+office.send-an-offer	send an offer
+office.send-an-offer	gửi thư mời nhận việc
+office.send-an-offer	kirim tawaran kerja
+office.send-an-offer	send a job offer
+office.send-an-offer	gửi đề nghị làm việc
+office.send-an-offer	kirim surat penawaran
+office.send-an-offer	How can I send the offer letter?
+office.send-an-offer	Tôi gửi thư mời làm việc ở đâu?
+office.send-an-offer	Bagaimana mengirim penawaran kerja?
+office.turn-a-candidate-down	turn down an applicant
+office.turn-a-candidate-down	từ chối ứng viên
+office.turn-a-candidate-down	tolak kandidat
+office.turn-a-candidate-down	reject a candidate
+office.turn-a-candidate-down	loại hồ sơ ứng viên
+office.turn-a-candidate-down	tolak pelamar
+office.turn-a-candidate-down	How do I turn a candidate down?
+office.turn-a-candidate-down	Cách từ chối một ứng viên?
+office.turn-a-candidate-down	Bagaimana cara menolak lamaran?
+office.publish-a-role	publish a role
+office.publish-a-role	đăng tin tuyển dụng
+office.publish-a-role	terbitkan lowongan
+office.publish-a-role	post a vacancy
+office.publish-a-role	đăng vị trí tuyển dụng
+office.publish-a-role	pasang lowongan
+office.publish-a-role	How do I publish a job on our careers page?
+office.publish-a-role	Làm sao đưa tin lên trang tuyển dụng?
+office.publish-a-role	Bagaimana menayangkan posisi di halaman karier?
+office.confirm-someone-joined	confirm a candidate joined
+office.confirm-someone-joined	xác nhận đã vào làm
+office.confirm-someone-joined	konfirmasi sudah bergabung
+office.confirm-someone-joined	confirm they joined
+office.confirm-someone-joined	xác nhận ứng viên đã nhận việc
+office.confirm-someone-joined	pastikan kandidat sudah masuk kerja
+office.confirm-someone-joined	How do I confirm someone started work?
+office.confirm-someone-joined	Làm sao xác nhận nhân viên đã đi làm?
+office.confirm-someone-joined	Bagaimana mengonfirmasi pelamar sudah mulai bekerja?
+office.ask-for-a-hiring-request	raise a hiring request
+office.ask-for-a-hiring-request	đề xuất tuyển dụng
+office.ask-for-a-hiring-request	ajukan permintaan rekrutmen
+office.ask-for-a-hiring-request	ask to hire someone
+office.ask-for-a-hiring-request	yêu cầu tuyển thêm người
+office.ask-for-a-hiring-request	minta tambahan staf
+office.ask-for-a-hiring-request	How can a manager request a new hire?
+office.ask-for-a-hiring-request	Quản lý gửi yêu cầu tuyển dụng ở đâu?
+office.ask-for-a-hiring-request	Bagaimana manajer mengajukan permintaan perekrutan?
+-	Open a payroll period for hiring
+-	Tolak permintaan cuti
+-	Gửi thư mời họp
+-	How do I accept a job offer?
+-	Jangan kirim tawaran kerja
+-	Ubah jadwal wawancara
+-	Hapus kandidat
+-	How do I add a candidate to a blacklist?
+office.add-an-employee	add a new employee
+office.prepare-for-a-joiner	siapkan hari pertama karyawan baru
+office.ask-a-new-starter-for-details	ask a new starter for details
+office.open-a-role	How do I open a new role?
+office.add-a-candidate	How do I add a candidate?
+office.move-a-candidate-on	How do I move a candidate to the next stage?
+office.arrange-an-interview	How do I arrange an interview?
+office.chase-interview-feedback	How do I see and chase interview feedback?
+office.send-an-offer	How do I send an offer?
+office.turn-a-candidate-down	How do I turn a candidate down kindly?
+office.publish-a-role	How do I publish a role on the careers page?
+office.confirm-someone-joined	How do I confirm someone has joined?
+office.ask-for-a-hiring-request	How does a manager ask to hire someone?
+-	How do I approve a hiring request?
+-	How do I delete a hiring request?
+-	Bagaimana membatalkan permintaan rekrutmen?
+-	Ganti pewawancara
+-	Tarik kembali tawaran kerja
+-	How do I move a candidate to another role?
+-	How do I unpublish a role?
+-	Can I confirm who joined the meeting?
+-	How do I open a role in access settings?
+-	How do I add a note to a candidate?

@@ -45,7 +45,10 @@ class TestCatalogue(BaseCase):
                 else:
                     self.assertTrue(row['screen']['tag'])
                     self.assertTrue(row['access']['menu'])
-                    self.assertFalse(row['langs']['id']['voices'])
+                    if row['screen']['tag'] != 'pb_hiring_hub':
+                        self.assertFalse(row['langs']['id']['voices'])
+                    elif row['langs']['en']['seconds']:
+                        self.assertEqual(row['langs']['id']['voices'], ['en', 'vi', 'id'])
                 for path in row.get('pages', ()):
                     self.assertRegex(path, r'^/my(?:/[a-z0-9_-]+)*$')
                 self.assertEqual(set(row['langs']), {'en', 'vi', 'id'})
@@ -96,6 +99,16 @@ class TestCatalogue(BaseCase):
             'office.upload-a-punch-file': ['wftime'],
             'office.time-clock-stopped': ['wftime'],
             'office.match-a-clock-number': ['wftime'],
+            'office.open-a-role': ['hiring'],
+            'office.add-a-candidate': ['hiringrole'],
+            'office.move-a-candidate-on': ['hiringrole'],
+            'office.arrange-an-interview': ['hiringrole'],
+            'office.chase-interview-feedback': ['hiringrole'],
+            'office.send-an-offer': ['hiringrole'],
+            'office.turn-a-candidate-down': ['hiringrole'],
+            'office.publish-a-role': ['hiring'],
+            'office.confirm-someone-joined': ['hiringrole'],
+            'office.ask-for-a-hiring-request': ['hiring'],
             'office.find-someone': ['employees'],
             'office.renew-or-end-a-contract': ['contractends'],
             'office.decide-a-probation': ['probation'],

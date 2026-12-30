@@ -207,4 +207,37 @@ test('both exports validate the same recordings before writing any files', (t) =
   const mediaPeople = spawnSync('sh', ['export-media.sh', '--b3-only', path.join(tmp, 'people')], { cwd: tools, encoding: 'utf8' });
   assert.equal(mediaPeople.status, 0, mediaPeople.stderr);
   assert.match(mediaPeople.stdout, /120 voice and caption files for 10 guides/);
+
+  assert.equal(run('--prepare-b4').status, 0);
+  const preparedHiring = read();
+  const hiring = preparedHiring.slice(all.length);
+  assert.equal(hiring.length, 10);
+  assert.ok(hiring.every(row => row.order > 60 && !row.langs.id.seconds && !row.langs.id.voices.length));
+  const runs = hiring.map(row => fixture(row.key, true));
+  saveRuns(runs.slice(1));
+  assert.notEqual(run('--b4-only').status, 0);
+  const id = runs[0].langs.id;
+  delete runs[0].langs.id;
+  saveRuns(runs);
+  assert.notEqual(run('--b4-only').status, 0);
+  runs[0].langs.id = id;
+  saveRuns(runs);
+  const fileHiring = path.join(out, hiring[0].key, 'id', 'run.json');
+  const goodHiring = JSON.parse(fs.readFileSync(fileHiring));
+  for (const bad of [{ seconds: 59 }, { passed: false }, { unchecked: ['step'] }, { voices: {} },
+    { captions: ['en', 'vi'] }, { chapters: [] }, { brandHits: ['bad'] }]) {
+    fs.writeFileSync(fileHiring, JSON.stringify({ ...goodHiring, ...bad }));
+    assert.notEqual(run('--b4-only').status, 0);
+    assert.deepEqual(read(), preparedHiring);
+  }
+  fs.writeFileSync(fileHiring, JSON.stringify(goodHiring));
+  assert.equal(run('--b4-only').status, 0);
+  const done = read();
+  assert.deepEqual(done.slice(0, all.length), all);
+  assert.ok(done.slice(all.length).every(row => row.langs.id.voices.length === 3 && row.langs.id.captions.length === 3));
+  assert.equal(run('--prepare-b4').status, 0);
+  assert.deepEqual(read(), done);
+  const mediaHiring = spawnSync('sh', ['export-media.sh', '--b4-only', path.join(tmp, 'hiring')], { cwd: tools, encoding: 'utf8' });
+  assert.equal(mediaHiring.status, 0, mediaHiring.stderr);
+  assert.match(mediaHiring.stdout, /180 voice and caption files for 10 guides/);
 });

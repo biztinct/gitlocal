@@ -197,3 +197,9 @@ msgstr "<span>Semua video panduan</span>"
 #: model_terms:ir.ui.view,arch_db:pb_help_videos.player
 msgid "<span>Back to list</span>"
 msgstr "<span>Kembali ke daftar</span>"
+
+#. module: pb_help_videos
+#. odoo-javascript
+#: code:addons/pb_help_videos/static/src/office.js:0
+msgid "Hiring"
+msgstr "Rekrutmen"

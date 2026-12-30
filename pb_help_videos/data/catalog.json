@@ -4169,5 +4169,535 @@
         "captions": []
       }
     }
+  },
+  {
+    "key": "office.open-a-role",
+    "order": 61,
+    "role": "office",
+    "shape": "wide",
+    "learn": [
+      "hiring"
+    ],
+    "group": "Back office",
+    "screen": {
+      "tag": "pb_hiring_hub",
+      "lens": "roles"
+    },
+    "access": {
+      "menu": "pb_hiring.item_hiring",
+      "rule": "recruit",
+      "groups": [
+        "base.group_user"
+      ]
+    },
+    "langs": {
+      "en": {
+        "title": "Open a new role",
+        "seconds": null,
+        "phrases": [
+          "open a role",
+          "create a vacancy"
+        ],
+        "voices": [],
+        "captions": []
+      },
+      "vi": {
+        "title": "Mở vị trí tuyển dụng mới",
+        "seconds": null,
+        "phrases": [
+          "mở vị trí tuyển dụng",
+          "tạo vị trí mới"
+        ],
+        "voices": [],
+        "captions": []
+      },
+      "id": {
+        "title": "Buka posisi baru",
+        "seconds": null,
+        "phrases": [
+          "buka posisi",
+          "buat lowongan baru"
+        ],
+        "voices": [],
+        "captions": []
+      }
+    }
+  },
+  {
+    "key": "office.add-a-candidate",
+    "order": 62,
+    "role": "office",
+    "shape": "wide",
+    "learn": [
+      "hiringrole"
+    ],
+    "group": "Back office",
+    "screen": {
+      "tag": "pb_hiring_hub",
+      "lens": "roles"
+    },
+    "access": {
+      "menu": "pb_hiring.item_hiring",
+      "rule": "add_candidate",
+      "groups": [
+        "base.group_user"
+      ]
+    },
+    "langs": {
+      "en": {
+        "title": "Add a candidate to a role",
+        "seconds": null,
+        "phrases": [
+          "add a candidate",
+          "add an applicant"
+        ],
+        "voices": [],
+        "captions": []
+      },
+      "vi": {
+        "title": "Thêm ứng viên vào vị trí",
+        "seconds": null,
+        "phrases": [
+          "thêm ứng viên",
+          "nhập hồ sơ ứng viên"
+        ],
+        "voices": [],
+        "captions": []
+      },
+      "id": {
+        "title": "Tambahkan kandidat ke posisi",
+        "seconds": null,
+        "phrases": [
+          "tambah kandidat",
+          "masukkan pelamar"
+        ],
+        "voices": [],
+        "captions": []
+      }
+    }
+  },
+  {
+    "key": "office.move-a-candidate-on",
+    "order": 63,
+    "role": "office",
+    "shape": "wide",
+    "learn": [
+      "hiringrole"
+    ],
+    "group": "Back office",
+    "screen": {
+      "tag": "pb_hiring_hub",
+      "lens": "applicants"
+    },
+    "access": {
+      "menu": "pb_hiring.item_hiring",
+      "rule": "move_candidate",
+      "groups": [
+        "base.group_user"
+      ]
+    },
+    "langs": {
+      "en": {
+        "title": "Move a candidate to the next stage",
+        "seconds": null,
+        "phrases": [
+          "move a candidate on",
+          "advance an applicant"
+        ],
+        "voices": [],
+        "captions": []
+      },
+      "vi": {
+        "title": "Chuyển ứng viên sang bước tiếp theo",
+        "seconds": null,
+        "phrases": [
+          "chuyển bước cho ứng viên",
+          "chuyển ứng viên sang vòng sau"
+        ],
+        "voices": [],
+        "captions": []
+      },
+      "id": {
+        "title": "Lanjutkan kandidat ke tahap berikutnya",
+        "seconds": null,
+        "phrases": [
+          "lanjutkan kandidat",
+          "pindahkan pelamar ke tahap berikutnya"
+        ],
+        "voices": [],
+        "captions": []
+      }
+    }
+  },
+  {
+    "key": "office.arrange-an-interview",
+    "order": 64,
+    "role": "office",
+    "shape": "wide",
+    "learn": [
+      "hiringrole"
+    ],
+    "group": "Back office",
+    "screen": {
+      "tag": "pb_hiring_hub",
+      "lens": "roles"
+    },
+    "access": {
+      "menu": "pb_hiring.item_hiring",
+      "rule": "recruit",
+      "groups": [
+        "base.group_user"
+      ]
+    },
+    "langs": {
+      "en": {
+        "title": "Arrange an interview",
+        "seconds": null,
+        "phrases": [
+          "schedule an interview",
+          "book an interview"
+        ],
+        "voices": [],
+        "captions": []
+      },
+      "vi": {
+        "title": "Sắp xếp phỏng vấn",
+        "seconds": null,
+        "phrases": [
+          "đặt lịch phỏng vấn",
+          "hẹn phỏng vấn"
+        ],
+        "voices": [],
+        "captions": []
+      },
+      "id": {
+        "title": "Jadwalkan wawancara",
+        "seconds": null,
+        "phrases": [
+          "atur jadwal wawancara",
+          "buat janji wawancara"
+        ],
+        "voices": [],
+        "captions": []
+      }
+    }
+  },
+  {
+    "key": "office.chase-interview-feedback",
+    "order": 65,
+    "role": "office",
+    "shape": "wide",
+    "learn": [
+      "hiringrole"
+    ],
+    "group": "Back office",
+    "screen": {
+      "tag": "pb_hiring_hub",
+      "lens": "applicants"
+    },
+    "access": {
+      "menu": "pb_hiring.item_hiring",
+      "rule": "recruit",
+      "groups": [
+        "base.group_user"
+      ]
+    },
+    "langs": {
+      "en": {
+        "title": "Check and chase interview feedback",
+        "seconds": null,
+        "phrases": [
+          "chase interview feedback",
+          "remind an interviewer"
+        ],
+        "voices": [],
+        "captions": []
+      },
+      "vi": {
+        "title": "Xem và nhắc gửi nhận xét phỏng vấn",
+        "seconds": null,
+        "phrases": [
+          "xem nhận xét phỏng vấn",
+          "nhắc gửi đánh giá phỏng vấn"
+        ],
+        "voices": [],
+        "captions": []
+      },
+      "id": {
+        "title": "Periksa dan ingatkan pewawancara untuk memberi penilaian",
+        "seconds": null,
+        "phrases": [
+          "lihat umpan balik wawancara",
+          "ingatkan pewawancara"
+        ],
+        "voices": [],
+        "captions": []
+      }
+    }
+  },
+  {
+    "key": "office.send-an-offer",
+    "order": 66,
+    "role": "office",
+    "shape": "wide",
+    "learn": [
+      "hiringrole"
+    ],
+    "group": "Back office",
+    "screen": {
+      "tag": "pb_hiring_hub",
+      "lens": "roles"
+    },
+    "access": {
+      "menu": "pb_hiring.item_hiring",
+      "rule": "recruit",
+      "groups": [
+        "base.group_user"
+      ]
+    },
+    "langs": {
+      "en": {
+        "title": "Send an approved offer",
+        "seconds": null,
+        "phrases": [
+          "send an offer",
+          "send a job offer"
+        ],
+        "voices": [],
+        "captions": []
+      },
+      "vi": {
+        "title": "Gửi thư mời nhận việc đã duyệt",
+        "seconds": null,
+        "phrases": [
+          "gửi thư mời nhận việc",
+          "gửi đề nghị làm việc"
+        ],
+        "voices": [],
+        "captions": []
+      },
+      "id": {
+        "title": "Kirim tawaran kerja yang disetujui",
+        "seconds": null,
+        "phrases": [
+          "kirim tawaran kerja",
+          "kirim surat penawaran"
+        ],
+        "voices": [],
+        "captions": []
+      }
+    }
+  },
+  {
+    "key": "office.turn-a-candidate-down",
+    "order": 67,
+    "role": "office",
+    "shape": "wide",
+    "learn": [
+      "hiringrole"
+    ],
+    "group": "Back office",
+    "screen": {
+      "tag": "pb_hiring_hub",
+      "lens": "applicants"
+    },
+    "access": {
+      "menu": "pb_hiring.item_hiring",
+      "rule": "move_candidate",
+      "groups": [
+        "base.group_user"
+      ]
+    },
+    "langs": {
+      "en": {
+        "title": "Turn a candidate down kindly",
+        "seconds": null,
+        "phrases": [
+          "turn down an applicant",
+          "reject a candidate"
+        ],
+        "voices": [],
+        "captions": []
+      },
+      "vi": {
+        "title": "Từ chối ứng viên một cách lịch sự",
+        "seconds": null,
+        "phrases": [
+          "từ chối ứng viên",
+          "loại hồ sơ ứng viên"
+        ],
+        "voices": [],
+        "captions": []
+      },
+      "id": {
+        "title": "Tolak kandidat dengan sopan",
+        "seconds": null,
+        "phrases": [
+          "tolak kandidat",
+          "tolak pelamar"
+        ],
+        "voices": [],
+        "captions": []
+      }
+    }
+  },
+  {
+    "key": "office.publish-a-role",
+    "order": 68,
+    "role": "office",
+    "shape": "wide",
+    "learn": [
+      "hiring"
+    ],
+    "group": "Back office",
+    "screen": {
+      "tag": "pb_hiring_hub",
+      "lens": "roles"
+    },
+    "access": {
+      "menu": "pb_hiring.item_hiring",
+      "rule": "recruit",
+      "groups": [
+        "base.group_user"
+      ]
+    },
+    "langs": {
+      "en": {
+        "title": "Publish a role on the careers page",
+        "seconds": null,
+        "phrases": [
+          "publish a role",
+          "post a vacancy"
+        ],
+        "voices": [],
+        "captions": []
+      },
+      "vi": {
+        "title": "Đăng tin trên trang tuyển dụng",
+        "seconds": null,
+        "phrases": [
+          "đăng tin tuyển dụng",
+          "đăng vị trí tuyển dụng"
+        ],
+        "voices": [],
+        "captions": []
+      },
+      "id": {
+        "title": "Tayangkan lowongan di halaman karier",
+        "seconds": null,
+        "phrases": [
+          "terbitkan lowongan",
+          "pasang lowongan"
+        ],
+        "voices": [],
+        "captions": []
+      }
+    }
+  },
+  {
+    "key": "office.confirm-someone-joined",
+    "order": 69,
+    "role": "office",
+    "shape": "wide",
+    "learn": [
+      "hiringrole"
+    ],
+    "group": "Back office",
+    "screen": {
+      "tag": "pb_hiring_hub",
+      "lens": "offers"
+    },
+    "access": {
+      "menu": "pb_hiring.item_hiring",
+      "rule": "recruit",
+      "groups": [
+        "base.group_user"
+      ]
+    },
+    "langs": {
+      "en": {
+        "title": "Confirm someone has joined",
+        "seconds": null,
+        "phrases": [
+          "confirm a candidate joined",
+          "confirm they joined"
+        ],
+        "voices": [],
+        "captions": []
+      },
+      "vi": {
+        "title": "Xác nhận ứng viên đã đi làm",
+        "seconds": null,
+        "phrases": [
+          "xác nhận đã vào làm",
+          "xác nhận ứng viên đã nhận việc"
+        ],
+        "voices": [],
+        "captions": []
+      },
+      "id": {
+        "title": "Konfirmasi kandidat sudah mulai bekerja",
+        "seconds": null,
+        "phrases": [
+          "konfirmasi sudah bergabung",
+          "pastikan kandidat sudah masuk kerja"
+        ],
+        "voices": [],
+        "captions": []
+      }
+    }
+  },
+  {
+    "key": "office.ask-for-a-hiring-request",
+    "order": 70,
+    "role": "office",
+    "shape": "wide",
+    "learn": [
+      "hiring"
+    ],
+    "group": "Back office",
+    "screen": {
+      "tag": "pb_hiring_hub",
+      "lens": "roles"
+    },
+    "access": {
+      "menu": "pb_hiring.item_hiring",
+      "rule": "raise_request",
+      "groups": [
+        "base.group_user"
+      ]
+    },
+    "langs": {
+      "en": {
+        "title": "Ask to hire someone for your team",
+        "seconds": null,
+        "phrases": [
+          "raise a hiring request",
+          "ask to hire someone"
+        ],
+        "voices": [],
+        "captions": []
+      },
+      "vi": {
+        "title": "Đề xuất tuyển người cho nhóm",
+        "seconds": null,
+        "phrases": [
+          "đề xuất tuyển dụng",
+          "yêu cầu tuyển thêm người"
+        ],
+        "voices": [],
+        "captions": []
+      },
+      "id": {
+        "title": "Ajukan permintaan rekrutmen untuk tim",
+        "seconds": null,
+        "phrases": [
+          "ajukan permintaan rekrutmen",
+          "minta tambahan staf"
+        ],
+        "voices": [],
+        "captions": []
+      }
+    }
   }
 ]

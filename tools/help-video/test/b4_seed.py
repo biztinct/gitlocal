@@ -1,0 +1,206 @@
+"""Test practice data and the two mail-off replies entirely in memory."""
+import ast
+import base64
+import io
+import unittest
+from datetime import date, datetime, time, timedelta
+from pathlib import Path
+from types import SimpleNamespace as Row
+from unittest.mock import Mock
+
+ROOT = Path(__file__).resolve().parents[3]
+
+
+def helpers(lang='en'):
+    path = ROOT / 'tools/help-video/seed/seed.py'
+    tree = ast.parse(path.read_text())
+    tree.body = [n for n in tree.body if (
+        isinstance(n, ast.FunctionDef) and (n.name.startswith('b4_') or n.name in {'seed', 'seed_b4', 'expect', 'monday'})
+        or isinstance(n, ast.Assign) and getattr(n.targets[0], 'id', '') in {'COMPANY', 'PEOPLE', 'DAY', 'WEEK'})]
+    scope = dict(timedelta=timedelta, OFFICE=True, SCREEN=lang, LANGUAGE={'en': 'en_US', 'vi': 'vi_VN', 'id': 'id_ID'}[lang],
+                 os=Row(environ={'HV_B4': 'main', 'HV_PASSWORD': 'fake'}), io=io, base64=base64,
+                 utc=lambda d, hour: datetime.combine(d, time(hour)) - timedelta(hours=7),
+                 Command=Row(set=lambda ids: ids), Image=Mock(), ImageDraw=Mock())
+    exec(compile(tree, str(path), 'exec'), scope)
+    return scope
+
+
+class DB(dict):
+    def flush_all(self):
+        pass
+
+    def invalidate_all(self):
+        pass
+
+
+class Records(list):
+    def mapped(self, name):
+        return [getattr(r, name) for r in self]
+
+    @property
+    def ids(self):
+        return self.mapped('id')
+
+    def search(self, domain):
+        return self
+
+    def with_context(self, **kw):
+        return self
+
+
+class Hiring(unittest.TestCase):
+    def test_refuse_wrong_target(self):
+        for name, local, port, error in [('live', True, 5544, 'practice database'),
+                                         ('hv_demo', False, 5544, 'local database'),
+                                         ('hv_demo', True, 5432, 'private practice port')]:
+            db = DB.fromkeys(['pb.ask.hr.ticket', 'pb.policy.document'])
+            db.cr = Mock(dbname=name)
+            db.cr.fetchone.side_effect = [[local], [port]]
+            with self.assertRaisesRegex(ValueError, error):
+                helpers()['seed'](db)
+        s = helpers()
+        with self.assertRaisesRegex(ValueError, 'Hiring copy'):
+            s['seed_b4'](None, None, 'other')
+        s['os'].environ['HV_B3'] = 'main'
+        db.cr.fetchone.side_effect = [[True]]
+        with self.assertRaisesRegex(ValueError, 'one practice batch'):
+            s['seed'](db)
+
+    def test_repeated_setup(self):
+        for day in (date(2026, 12, 31), date(2027, 1, 1), date(2027, 1, 4)):
+            for lang in ('en', 'vi', 'id'):
+                with self.subTest(day=day, lang=lang):
+                    self.exercise(day, lang)
+
+    def exercise(self, today, lang):
+        s = helpers(lang)
+        db = DB()
+        db.cr = Row(dbname='hv_demo')
+        co = db.company = Row(name=s['COMPANY'], id=1, ids=[1], country_id=Row(code='VN', id=2))
+        team = Row(id=15, manager_id=None)
+        db.ref = lambda xmlid: xmlid
+        staff = db['hr.employee'] = Records()
+        for i, (key, (name, _)) in enumerate(s['PEOPLE'].items(), 1):
+            user = Row(id=i, login=key + '@sunrise.example', company_ids=co, lang=s['LANGUAGE'], _fields={},
+                       share=False, group_ids=['pb_hiring.group_hiring_user'] if key == 'hoa' else [],
+                       has_group=lambda name: False)
+            staff.append(Row(company_id=co.id, id=i, ids=[i], name=name, user_id=user, department_id=team))
+        params = {}
+        db['ir.config_parameter'] = Row(set_param=params.__setitem__, get_param=params.get)
+        for model in ('ir.mail_server', 'pb.hiring.connection', 'pb.hiring.automation.rule', 'pb.hiring.channel'):
+            db[model] = Mock()
+            db[model].search_count.return_value = 0
+        for model in ('pb.hiring.country.rule', 'hr.job', 'pb.hiring.requisition', 'hr.applicant'):
+            db[model] = Records()
+        db['hr.recruitment.stage'] = Row(_pb_stage=lambda name: Row(id=name))
+        db['ir.attachment'] = Mock()
+        db['ir.attachment'].create.return_value = Row(id=80)
+        meetings = db['pb.hiring.interview'] = Records()
+        feedback = Row(id=66, panel_employee_id=staff[0], state='pending', reminder_count=0,
+                       _address=lambda: staff[0].user_id.login, ensure_one=lambda: None)
+
+        def meeting(vals):
+            self.assertGreater(vals['start'].date(), today)
+            record = Row(**vals)
+            record.write = lambda fields: vars(record).update(fields)
+            record._mint_feedback = lambda: setattr(feedback, 'due_at', record.feedback_due_at)
+            record.feedback_ids = feedback
+            meetings.append(record)
+            return record
+
+        meetings.create = meeting
+        offers = {}
+        roles = db['pb.hiring.requisition']
+
+        def draft(rid, values):
+            if rid not in offers:
+                req = next(r for r in roles if r.id == rid)
+                r = offers[rid] = Row(id=rid + 100, state='draft', _name='pb.hiring.offer',
+                                     currency_id=Row(name='VND'), applicant_id=req.selected_applicant_id,
+                                     start_date=values['start_date'])
+                r.action_add_line = lambda line: setattr(r, 'monthly_total', line['amount'])
+                r.write = lambda fields: vars(r).update(fields)
+                r.action_record_signed = lambda **kw: setattr(r, 'state', 'signed')
+            return offers[rid]
+
+        db['pb.hiring.offer'] = Row(draft_for=draft)
+
+        def find(model, **key):
+            return next((r for r in model if all(getattr(r, k) == v for k, v in key.items())), None)
+
+        def ensure(model, keys, **vals):
+            if found := find(model, **keys):
+                return found
+            r = Row(id=len(model) + 10, **keys, **vals)
+            model.append(r)
+            if model is db["hr.job"]:
+                r.website_published = False
+            if model is db['hr.applicant']:
+                r._pb_next_stage = lambda: Row(pb_key='shortlist')
+            if model is roles:
+                r.selected_applicant_id = r.jd_current_id = False
+                r._ensure_advert = lambda: setattr(r, 'jd_current_id', 65)
+                r.job_id = Row(id=r.job_id, website_published=False)
+            for key in ('recruiter_id', 'pb_requisition_id'):
+                if hasattr(r, key):
+                    setattr(r, key, Row(id=getattr(r, key)))
+            return r
+
+        def session(env, emp):
+            result = DB()
+            result.user = emp.user_id
+            result['pb.hiring'] = Row(can_open=lambda: True, _can_recruit=lambda: emp.name == 'Hoa Pham',
+                                      get_publish_panel=lambda rid: {'on_page': False},
+                                      get_requisition=lambda rid: {'journey': {'offer': vars(offers[rid])}},
+                                      get_candidate=lambda app: {'stage_key': 'screening',
+                                                                 'scorecards': [{'rows': [vars(feedback)]}],
+                                                                 'joining': {'expected': str(today)}})
+            result['hr.applicant'] = Row(has_access=lambda mode: mode == 'create')
+            result['pb.hiring.role.studio'] = Row(blank=lambda: {'mode': 'request'})
+            return result
+
+        s.update(find=find, ensure=ensure, portal_session=session)
+        first = s['seed_b4'](db, today, 'main')
+        self.assertEqual(first, s['seed_b4'](db, today, 'main'))
+        self.assertEqual((len(roles), len(meetings), len(offers), db['ir.attachment'].create.call_count), (3, 1, 2, 2))
+        self.assertEqual({o.state for o in offers.values()}, {'signed', 'hr_ok'})
+        self.assertTrue(all(a.email_from.endswith('@sunrise.example') for a in db['hr.applicant']))
+        for key in ('candidate_mail', 'offer_mail', 'platform_mail', 'notify_mail'):
+            self.assertEqual(params['pb_hiring.' + key], '0')
+        db['ir.mail_server'].search.return_value.write.assert_called_with({'active': False})
+        db['pb.hiring.connection'].search.return_value.write.assert_called_with({'enabled': False})
+        db['pb.hiring.automation.rule'].search.return_value.write.assert_called_with({'active': False})
+
+    def test_mail_off_receipts_and_labels(self):
+        for file, method, key, off, on in [
+            ('pb_hiring', '_act_schedule', 'P_CANDIDATE_MAIL', 'Candidate email is off.', 'has the invitation'),
+            ('pb_hiring_a3', '_act_send_offer', 'P_OFFER_MAIL', 'Offer email is off.', 'Sent to Nam'),
+        ]:
+            path = ROOT / ('pb_hiring/models/' + file + '.py')
+            tree = ast.parse(path.read_text())
+            fn, = [f for f in ast.walk(tree) if isinstance(f, ast.FunctionDef) and f.name == method]
+            fn.decorator_list = []
+            for enabled in (True, False):
+                switch = Mock(return_value=enabled)
+                scope = {key: key, 'flag': switch, 'as_id': int,
+                         '_': lambda msg, *args, **kw: msg % (args or kw) if args or kw else msg}
+                exec(compile(ast.Module(body=[fn], type_ignores=[]), str(path), 'exec'), scope)
+                env = {'pb.hiring.interview': Mock(), 'pb.hiring.requisition': Mock()}
+                env['pb.hiring.interview'].schedule.return_value = Row(id=8, candidate_name='Nam', round_no=1)
+                api = Mock(env=env)
+                api._offer.return_value = Mock(id=8, state='sent', candidate_name='Nam')
+                reply = scope[method](api, {'requisition_id': 1})
+                api._require_recruit.assert_called_once()
+                switch.assert_called_once_with(env, key)
+                self.assertEqual(reply['id'], 8)
+                self.assertIn(on if enabled else off, reply['note'])
+                if not enabled:
+                    for lang in ('vi_VN', 'id_ID'):
+                        self.assertIn('msgid "' + reply['note'] + '"', (ROOT / f'pb_hiring/i18n/{lang}.po').read_text())
+        po = (ROOT / 'pb_hiring/i18n/id_ID.po').read_text()
+        for source, label in [('Send it to them', 'Kirim ke kandidat'), ('How it happens', 'Format wawancara')]:
+            self.assertIn(f'msgid "{source}"\nmsgstr "{label}"', po)
+
+
+if __name__ == '__main__':
+    unittest.main()

@@ -5,13 +5,13 @@ Export `HV_PASSWORD` privately for the three practice logins. Keep it out of fil
 
 ## Screen languages
 
-The first 24 guides use five copies for 68 recordings. The six N4 guides add four copies for 12 more recordings. The ten Pay guides add four copies for 20 more recordings. The Time and People batches each add two copies for 20 recordings per batch. A question, reply, holiday, uploaded handbook, shift name and formula label each have one stored value. The screen language selects the data. All three voices share the same picture.
+The first 24 guides use five copies for 68 recordings. The six N4 guides add four copies for 12 more recordings. The ten Pay guides add four copies for 20 more recordings. The Time and People batches each add two copies for 20 recordings per batch. Hiring adds three copies for 30 more recordings. A question, reply, holiday, uploaded handbook, shift name and formula label each have one stored value. The screen language selects the data. All three voices share the same picture.
 
 | Screen | Phone copy | Office copy |
 | --- | --- | --- |
 | English | `hv_seeded` | `hv_office_seeded` |
 | Vietnamese | `hv_seeded_vi` | `hv_office_seeded_vi` |
-| Indonesian | `hv_seeded_id` | English picture with Indonesian speech |
+| Indonesian | `hv_seeded_id` | `hv_office_seeded_id` for Hiring. Earlier office guides use the English picture. |
 
 1. Start with an untouched phone baseline. Run the seed command below twice with `HV_SCREEN=en HV_OFFICE=0`. Compare the two final summaries and save the English phone copy.
 2. Run the [office seed](#back-office-snapshot) twice with `HV_SCREEN=en HV_OFFICE=1` and save the English office copy.
@@ -21,6 +21,8 @@ The first 24 guides use five copies for 68 recordings. The six N4 guides add fou
 6. For all 50 guides, keep the app stopped until you also finish [the Pay snapshots](../../../docs/handovers/helpvideos/B1_PAY_VIDEOS_REPORT.md). For Pay alone, start from today’s two office copies. The bank file needs an approved run. All nine other Pay cases use the calculated draft.
 7. For [the Time snapshots](../../../docs/handovers/helpvideos/B2_TIME_VIDEOS_REPORT.md), run `sh tools/help-video/seed/b2.sh en` then `sh tools/help-video/seed/b2.sh vi` from the worktree root with the app stopped. Each restores today’s office copy, refreshes the four changed modules on that copy, compares two seed passes and saves one shared starting point for all ten tasks. Run `sh tools/help-video/seed/b2.sh serve` once the copies are ready.
 8. For [the People snapshots](../../../docs/handovers/helpvideos/B3_PEOPLE_VIDEOS_REPORT.md), stop the practice app. Run `sh tools/help-video/seed/b3.sh en` then `sh tools/help-video/seed/b3.sh vi`. Each refreshes Joining and Help videos on a fresh office copy, disables mail and checks two seed passes before saving `hv_b3_main` or `hv_b3_main_vi`. Run `sh tools/help-video/seed/b3.sh serve` to start recording. The invitations use dummy mobile numbers only. Never copy a private link or reveal a code.
+
+9. For [Hiring](../../../docs/handovers/helpvideos/B4_HIRING_VIDEOS_REPORT.md), stop the practice app and run `sh tools/help-video/seed/b4.sh en`, then repeat with `vi` and `id`. English and Vietnamese use today’s office copies. Indonesian first builds and checks its own office copy from today’s Indonesian phone copy. The script compares two passes before saving each Hiring copy. Start with `sh tools/help-video/seed/b4.sh serve` and use `sh tools/help-video/record-b4.sh` from the root in a second terminal.
 
 Set the two variables before the seed command each time. Substitute the exact destination name from the table in both snapshot commands. Use `dropdb --if-exists` for a new name. Never overwrite the English phone copy with office data. Keep the same practice file store for `hv_demo` across restores, including each uploaded handbook.
 

@@ -6,7 +6,7 @@ Pin the app to `hv_demo` with its database filter. Keep practice logins and pass
 ## Before a recording session (read this)
 
 - **Seed and snapshot on the same day you record.** Follow the private database commands below. The shared Postgres copy of `hv_seeded` is stale and unused.
-- The default `resetCmd` runs `reset.sh` before each case and language. It restores `hv_demo` from the matching phone or office snapshot for the screen language. [Prepare the five original snapshots](seed/README.md#screen-languages), [the four N4 copies](../../docs/handovers/helpvideos/N4_SIX_OFFICE_VIDEOS_REPORT.md), [the four Pay copies](../../docs/handovers/helpvideos/B1_PAY_VIDEOS_REPORT.md), [the two Time copies](../../docs/handovers/helpvideos/B2_TIME_VIDEOS_REPORT.md) and [the two People copies](../../docs/handovers/helpvideos/B3_PEOPLE_VIDEOS_REPORT.md) before running `all`. The policy case uses `pdftotext` and `pdftoppm` from Poppler to check and film the actual guide. Allow several minutes on a busy Mac.
+- The default `resetCmd` runs `reset.sh` before each case and language. It restores `hv_demo` from the matching phone or office snapshot for the screen language. [Prepare the five original snapshots](seed/README.md#screen-languages), [the four N4 copies](../../docs/handovers/helpvideos/N4_SIX_OFFICE_VIDEOS_REPORT.md), [the four Pay copies](../../docs/handovers/helpvideos/B1_PAY_VIDEOS_REPORT.md), [the two Time copies](../../docs/handovers/helpvideos/B2_TIME_VIDEOS_REPORT.md), [the two People copies](../../docs/handovers/helpvideos/B3_PEOPLE_VIDEOS_REPORT.md) and [the three Hiring copies](../../docs/handovers/helpvideos/B4_HIRING_VIDEOS_REPORT.md) before running `all`. The policy case uses `pdftotext` and `pdftoppm` from Poppler to check and film the actual guide. Allow several minutes on a busy Mac.
 - Use `--no-reset` only for a quick phone retry when the starting data is still correct. Office runs require a fresh copy.
 - `time.fix-a-clock-time` cannot be recorded on a Monday in Vietnam. Home counts only this week and the missing day is last Friday.
 - `HV_NO_PDF_MAKER=1` lets the payslip case finish after a 422 response without a PDF maker. The PDF check remains **unchecked** in both JSON files. Record again with a PDF maker before publishing.
@@ -24,7 +24,7 @@ node test/captions.js && node test/errors.js && node test/phone.js && node test/
 ```
 
 Use a case key or `all`. The `--lang` option chooses the screen language. Use `en` (default), `vi`, `id` or `all`.
-Phone cases use all three screens. Office cases use English and Vietnamese screens and skip `--lang id`. For an office video with Indonesian speech on an English screen, use `--lang en --voices id`.
+Phone and Hiring cases use all three screens. Earlier office cases use English and Vietnamese screens and skip `--lang id`. For an office video with Indonesian speech on an English screen, use `--lang en --voices id`.
 Each screen gets all three voices and all three caption tracks by default. For a quick test, use `--voices id` or a comma-separated list such as `--voices en,vi`. All three caption tracks are still written. Use a separate output folder for tests because a retry replaces all earlier tracks for that case and screen.
 Batches continue after failures, print a table and exit 1 if any run fails.
 Set `meta.parked` to a reason to skip a case in full batches. A named run still works. Full batches list parked cases. Every run refreshes the catalog in the output folder.
@@ -33,7 +33,7 @@ Set `meta.parked` to a reason to skip a case in full batches. A named run still 
 
 Export `{meta, run}` from `cases/<key>.js`. Include key, group, set, role, title, ask, pages and login.
 Provide titles, search phrases and step captions in all three languages.
-`meta.browser` may set `userAgent`, `permissions`, `channel` and `serviceWorkers`. Use `serviceWorkers: 'block'` only when a case must see a new-tab request under `/my`.
+`meta.browser` may set `userAgent`, `permissions`, `channel` and `serviceWorkers`. The handbook and Hiring block service workers. Hiring also blocks browser requests outside the practice origin.
 For phone cases the runner signs in at `/web/login`, opens Home under the language prefix (none, `/vi` or `/id`) and checks the HTML language.
 To film sign-in, set `meta.recordSignIn = true` and supply `meta.intro = {en, vi, id}`. Its subtitles and speech start at zero while the kit types the login and masked password. Otherwise recording starts on Home.
 Use `ctx.lang`, `ctx.t(en, vi, id)`, `kit.page` and the helpers in `cases/common.js`. Older two-value calls use English for Indonesian.
@@ -44,7 +44,7 @@ Wrap the exact control names in `{ui:…}` in the same order in each sentence. F
 On English screens the Indonesian voice and captions say “Ketuk Leave.” Other words stay in the chosen language.
 Each step allows at least 2.5 seconds, enough time to read the longest caption at 15 characters per second and enough time for the longest selected voice plus 0.4 seconds. Phone actions count toward this time.
 
-Office cases use `shape: 'wide'` and `role: 'office'`. The kit signs in off camera, checks Hoa's practice session, sets her language, opens `pages[0]`, follows any `menu` buttons by name, and waits for `ready`. It restores the language on exit. Use `kit.step(captions, { chapter: titles })` at the start of each of 3–6 chapters. Every step still gets speech and subtitles. Wide steps allow at least 5.5 seconds, or 5 seconds for hire. The whole recording must last 60–120 seconds.
+Office cases use `shape: 'wide'` and `role: 'office'`. The kit signs in off camera, checks the practice login (Minh for a hiring request, otherwise Hoa), sets the screen language, opens `pages[0]`, follows any `menu` buttons by name, and waits for `ready`. It restores the language on exit. Use `kit.step(captions, { chapter: titles })` at the start of each of 3–6 chapters. Every step still gets speech and subtitles. The default wide step allows 5.5 seconds. Individual batches set a reading time and still wait for the longest voice and caption. The whole recording must last 60–120 seconds.
 
 ## Output and failures
 

@@ -33,7 +33,7 @@ from .hiring_common import (
     BUDGET_STATUS, DEBRIEF_DECISIONS, DELAY_KINDS, FINAL_KINDS, GROUP_ADMIN,
     GROUP_MANAGER, GROUP_USER, INTERVIEW_MODES, INTERVIEW_STATES, NO_SHOW_BY,
     RECOMMENDATIONS, REFERRAL_STATES, REQUISITION_STATES, ROLE_TYPES,
-    SCREEN_TAGS, STEP_KINDS, as_id, counted, fold,
+    P_CANDIDATE_MAIL, SCREEN_TAGS, STEP_KINDS, as_id, counted, flag, fold,
 )
 
 _logger = logging.getLogger(__name__)
@@ -818,6 +818,8 @@ class PbHiring(models.AbstractModel):
         self._require_recruit(self.env['pb.hiring.requisition'].browse(
             as_id(payload.get('requisition_id'))))
         interview = self.env['pb.hiring.interview'].schedule(payload)
+        if not flag(self.env, P_CANDIDATE_MAIL):
+            return {'id': interview.id, 'note': _("Interview saved. Candidate email is off.")}
         return {
             'id': interview.id,
             'note': _("Round %(n)s with %(who)s is arranged, and everybody "

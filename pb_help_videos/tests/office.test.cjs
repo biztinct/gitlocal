@@ -16,7 +16,7 @@ const { choices, preferencesFor, matchesScreen, Playback, startingGuide, duratio
     });
 
 test("catalogue has only public guide information and supported screen languages", () => {
-    assert.equal(office.length, 40);
+    assert.equal(office.length, 50);
     assert.equal(rows.filter((r) => r.role === "employee").length, 20);
     assert.equal(new Set(rows.map(r => r.key)).size, rows.length);
     assert.doesNotMatch(JSON.stringify(rows), /odoo|@|recordedAt|password|login|\.mp4|run\.json/i);
@@ -27,13 +27,13 @@ test("catalogue has only public guide information and supported screen languages
             assert.equal(text.title, meta.title[code]);
             assert.deepEqual(text.phrases, meta.ask[code]);
             if (text.seconds === null) {
-                assert.equal(meta.set, row.order > 50 ? 9 : row.order > 40 ? 8 : row.order > 30 ? 7 : 6);
+                assert.equal(meta.set, row.order > 60 ? 10 : row.order > 50 ? 9 : row.order > 40 ? 8 : row.order > 30 ? 7 : 6);
                 assert.deepEqual([text.voices, text.captions], [[], []]);
                 continue;
             }
             assert.ok(text.seconds > 0);
             for (const kind of ["voices", "captions"]) {
-                assert.deepEqual(text[kind], code === "id" ? [] : ["en", "vi", "id"]);
+                assert.deepEqual(text[kind], code === "id" && meta.set !== 10 ? [] : ["en", "vi", "id"]);
             }
         }
     }
@@ -128,6 +128,15 @@ test("the drawer and Learn use the selected picture and its length without losin
         voices: ["en", "vi"], captions: ["en", "vi"],
         pictures: { vi: { lang: "vi", seconds: 101, src: "/video/vi", title: "Chốt",
             voices: ["en", "vi"], captions: ["en", "vi"] } } };
+    assert.equal(startingGuide(guide, "id"), guide);
+    const hiring = { ...guide, pictures: { ...guide.pictures, id: { lang: "id", seconds: 97,
+        src: "/video/id", title: "Buka posisi", voices: ["en", "vi", "id"], captions: ["en", "vi", "id"] } } };
+    const id = startingGuide(hiring, "id");
+    assert.equal(id.src, "/video/id");
+    assert.equal(id.title, "Buka posisi");
+    assert.equal(duration(id), "1 mnt 37 dtk");
+    assert.equal(choices(id, {}).voice, "id");
+    assert.equal(choices(id, { captions: "vi" }).captions, "vi");
     const vi = startingGuide(guide, "vi");
     assert.equal(vi.src, "/video/vi");
     assert.equal(vi.title, "Chốt");
@@ -183,7 +192,7 @@ test("Pay guides follow the hub, including the two optional lenses", () => {
     }
 });
 
-test("Pay, Time and People guides share the compact hint, translated tooltip and correct header", async () => {
+test("Pay, Time, People and Hiring guides share the compact hint, translated tooltip and correct header", async () => {
     const template = read("pb_help_videos/static/src/office.xml");
     assert.match(template, /<button [^>]*class="[^"]*pbhvo-hint pbhvo-compact"/);
     const source = read("pb_help_videos/static/src/office.js");
@@ -444,10 +453,10 @@ test("the library uses screen areas and always gives unknown screens a heading",
     assert.equal(library.state.error, false);
     const groups = library.state.groups;
     assert.ok(groups.every(group => group.title.trim()));
-    assert.equal(groups.flatMap(group => group.guides).length, 41);
+    assert.equal(groups.flatMap(group => group.guides).length, 51);
     for (const guide of office) {
         const expected = guide.screen.tag === "pb_pay_hub" ? "Payroll" :
-            guide.screen.tag === "pb_workforce" ? "Workforce" : "People";
+            guide.screen.tag === "pb_workforce" ? "Workforce" : guide.screen.tag === "pb_hiring_hub" ? "Hiring" : "People";
         assert.equal(groups.find(group => group.guides.includes(guide)).title, expected, guide.key);
     }
     assert.equal(groups.find(group => group.guides.includes(future)).title, "Help videos");

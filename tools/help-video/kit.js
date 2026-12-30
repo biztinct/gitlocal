@@ -101,6 +101,10 @@ class Kit {
     // in its new headless mode: meta.browser.channel = 'chromium'.
     this.browser = await chromium.launch(this.meta.browser?.channel ? { channel: this.meta.browser.channel } : {});
     const context = await this.browser.newContext(this.contextOptions(base));
+    if (this.meta.set === 10) {
+      await context.route('**/*', route => new URL(route.request().url()).origin === base.origin
+        ? route.continue() : route.abort('blockedbyclient'));
+    }
     this._watchErrors(context);
     if (this.wide) await installOfficeHelpers(context, base.origin, this.meta.key);
     else if (!this.profile.isMobile) await context.addInitScript(desktopPointer);

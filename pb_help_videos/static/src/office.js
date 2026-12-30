@@ -142,7 +142,7 @@ class Library extends Component {
         this.state.loading = true;
         this.state.error = false;
         try {
-            const names = { Payroll: _t("Payroll"), People: _t("People"), Workforce: _t("Workforce") };
+            const names = { Payroll: _t("Payroll"), People: _t("People"), Workforce: _t("Workforce"), Hiring: _t("Hiring") };
             const groups = new Map();
             for (const guide of await this.videos.list()) {
                 const area = officeArea(guide);
@@ -197,6 +197,7 @@ const headers = {
         settle: payHeader, awards: payHeader, loans: payHeader,
         deliver: '.pbpd-picker-head, [data-coach="dl-slips"] .lane-h' },
     pb_contracts: { "": '[data-coach="ct-head"]' },
+    pb_hiring_hub: { roles: payHeader, applicants: payHeader, offers: payHeader },
     pb_people_hub: { employees: payHeader, probation: payHeader, orgchart: payHeader,
         joining: payHeader, updates: payHeader,
         exits: ".exb-head-actions", contracts: ".ctl--embedded .ctl-head-actions" },

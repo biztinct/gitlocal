@@ -1,0 +1,8 @@
+# Hiring videos · checks for the first recording
+
+All ten tasks have scripts. No replacement task or owner decision is needed at this stage. Follow the [run commands and selector checklist](B4_HIRING_VIDEOS_REPORT.md).
+
+1. On the private practice engine, confirm each pair of seed summaries matches, including the Indonesian office copy. Check the local letters, country, dates, translated job names and both practice accounts. Keep delivery and outside services disabled. Check that no message or calendar request leaves the Mac.
+2. Review all 30 takes. Check each one lasts 60–120 seconds with 3–6 chapters, clear speech, readable captions, visible controls and a final saved result. Check all three screen languages for stray branding, untranslated controls, clipped text and names outside the practice set. Pay particular attention to the interview time, pending reminder count, offer status, careers link and joined date. Reject any take with a failed or unchecked step.
+3. On the practice app, check **Show me how** on Roles, Applicants and Offers at wide and compact widths, including the tooltip and header height. Check Help → Help videos, Learn links, search, the drawer and playback in each language after local export. Verify recruiter, request-only manager, permitted line manager and denied access, including direct media requests. Check the three nearby People guides still match their own questions.
+4. Keep drafts unpublished until all checks pass. Record any failure with its case, screen language, visible wording and last successful step. Keep account details and recordings private.
