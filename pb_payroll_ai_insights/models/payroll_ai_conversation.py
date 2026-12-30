@@ -430,6 +430,8 @@ class PayrollAIConversation(models.Model):
             'follow_up_questions': result.get('follow_up_questions', []),
             'intent': result.get('intent', ''),
             'drilldown_model': result.get('drilldown_model', ''),
+            'drilldown_kind': result.get('drilldown_kind', ''),
+            'drilldown_keys': result.get('drilldown_keys') or {},
             'action': result.get('action'),
             'card': result.get('card'),
         }
@@ -507,6 +509,12 @@ class PayrollAIConversation(models.Model):
                 return None
             return Content.chrome_text(key, lang)
         return None
+
+    @api.model
+    def rpc_chart_bar(self, kind, key):
+        """CHATLOOK — the people behind a clicked bar of a chat chart."""
+        self.env['payroll.ai.engine']._check_payai_role()
+        return self.env['payroll.data.query']._chart_bar(kind, key)
 
     @api.model
     def rpc_note_turn(self, session_id, kind, key=None, source_kind=None, screen_key=None):

@@ -211,6 +211,65 @@ class PayrollDataQuery(models.Model):
             domain.append((department_path, 'in', departments))
         return domain
 
+    # --- CHATLOOK: what one bar of a chat chart stands for ---
+
+    @api.model
+    def _chart_bar(self, kind, key):
+        """The people behind one bar, for the "See the N people" link.
+
+        `key` is the department's id as the answer itself sent it
+        (`drilldown_keys`), 0 for people with no department. It is an id and
+        not the bar's label because a label is not a department: two can share
+        a name, a name can be translated, and one can be called "Unassigned".
+
+        Runs as the asker, never with sudo. The department must be inside the
+        asker's own reach before anything is counted, so a department they may
+        not see answers exactly like one that does not exist. The count is
+        what THEY can open in the Employees list, and the link is left out
+        when that is nothing."""
+        empty = {'count': 0, 'action': False}
+        if (kind != 'department' or type(key) is not int
+                or key < 0 or key > 2147483647):
+            return empty
+        try:
+            Employee = self.env['hr.employee']
+            # A search by somebody who may not read employee records falls
+            # back to the short public card. They could be given a count, and
+            # then a list they cannot open: no link for them.
+            if not Employee.has_access('read'):
+                return empty
+            if key and not self._reachable_departments([key]):
+                return empty
+            match = [('active', '=', True), ('department_id', '=', key or False)]
+            reach = self._reach('company_id', 'department_id')
+            count = Employee.search_count(match + reach)
+        except AccessError:
+            return empty
+        if not count:
+            return empty
+        # The browser is given the department it asked about and the asker's
+        # own companies, never the rest of the reach: a division limit's whole
+        # department list is not the browser's to hold. With the department
+        # already proved reachable the two domains find the same people.
+        slim = [term for term in reach
+                if not (isinstance(term, (list, tuple)) and term[0] == 'department_id')]
+        return {'count': count, 'action': {
+            'type': 'ir.actions.act_window',
+            'name': _("Employees"),
+            'res_model': 'hr.employee',
+            'view_mode': 'list,form',
+            'views': [[False, 'list'], [False, 'form']],
+            'domain': match + slim,
+            'target': 'current',
+        }}
+
+    def _reachable_departments(self, ids):
+        """Of these departments, the ones inside the asker's reach."""
+        if not ids:
+            return []
+        return self.env['hr.department'].with_context(active_test=False).search(
+            [('id', 'in', list(ids))] + self._reach('company_id', 'id')).ids
+
     # --- Refusals ---
 
     def _refusal_topic(self, topic):
@@ -807,12 +866,24 @@ class PayrollDataQuery(models.Model):
         groups = Employee.read_group(domain, ['department_id'], ['department_id'])
 
         result = []
+        # CHATLOOK — which department each bar is. A name two bars share is
+        # left out: nobody can say which of them was clicked.
+        keys, twice = {}, set()
         for group in groups:
             dept_name = group['department_id'][1] if group['department_id'] else 'Unassigned'
             result.append({
                 'department': dept_name,
                 'headcount': group['department_id_count'],
             })
+            if dept_name in keys:
+                twice.add(dept_name)
+            keys[dept_name] = group['department_id'][0] if group['department_id'] else 0
+        for name in twice:
+            keys.pop(name, None)
+        # ...and a department outside the asker's reach gets no link either
+        # (the link would answer "nothing there").
+        inside = set(self._reachable_departments([k for k in keys.values() if k]))
+        keys = {name: key for name, key in keys.items() if not key or key in inside}
 
         return {
             'query_type': 'headcount_by_department',
@@ -822,6 +893,8 @@ class PayrollDataQuery(models.Model):
             'department_count': len(result),
             'suggested_chart': 'bar',
             'drilldown_model': 'hr.employee',
+            'drilldown_kind': 'department',
+            'drilldown_keys': keys,
         }
 
     @_guarded('overtime')
@@ -1086,6 +1159,8 @@ class PayrollDataQuery(models.Model):
             'total_departments': len(dept_map),
             'suggested_chart': 'bar',
             'drilldown_model': 'hr.employee',
+            'drilldown_kind': 'department',
+            'drilldown_keys': headcount_data.get('drilldown_keys') or {},
         }
 
     @_guarded('individual')

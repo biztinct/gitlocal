@@ -947,6 +947,8 @@ export class AiInsightChat extends Component {
                     insights: result.insights || [],
                     followUpQuestions: result.follow_up_questions || [],
                     drillDownModel: result.drilldown_model || "",
+                    drillKind: result.drilldown_kind || "",
+                    drillKeys: result.drilldown_keys || {},
                     intent: result.intent || "",
                     action: result.action || null,
                     // PAYAI P1 — the command card (open / show / refuse / ask).

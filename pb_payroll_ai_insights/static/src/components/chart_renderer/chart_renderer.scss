@@ -111,3 +111,70 @@
     .payai-chart-detail .modal-header .oi-arrow-left { width: 40px; flex: 0 0 40px; }
     .payai-chart-detail .payai-detail-plot { height: 340px; }
 }
+
+.payai-chart-live {
+    min-width: 0;
+    color: #1e1b2e;
+    font-family: Inter, system-ui, sans-serif;
+
+    .payai-chart-heading { padding: 4px 6px; }
+    .payai-chart-note { color: #475569; font-size: 12px; }
+    .payai-chart-wrapper { flex: 0 0 auto; height: 280px; border-radius: 8px; }
+    :is(.payai-chart-wrapper, button):focus-visible {
+        outline: 2px solid #5a4bb0;
+        outline-offset: -2px;
+    }
+}
+
+.payai-chart-selection:has(.payai-chart-close) {
+    position: relative;
+    box-sizing: border-box;
+    padding: 9px 42px 9px 12px;
+    margin: 4px 0;
+    border-radius: 10px;
+    background: #f1effb;
+    color: #1e1b2e;
+    font-size: 13px;
+    line-height: 1.5;
+    overflow-wrap: anywhere;
+}
+
+.payai-chart-people, .payai-chart-close {
+    color: #4a3d96;
+    background: transparent;
+    border: 0;
+    &:hover { color: #302562; }
+}
+
+.payai-chart-people {
+    min-height: 32px;
+    padding: 2px 0;
+    text-align: start;
+    text-decoration: underline;
+    font-weight: 600;
+}
+
+.payai-chart-close {
+    position: absolute;
+    inset-block-start: 4px;
+    inset-inline-end: 4px;
+    width: 32px;
+    height: 32px;
+    border: 1px solid #5a4bb0;
+    border-radius: 8px;
+    font-size: 19px;
+    line-height: 1;
+    &:hover { background: #e4dff6; }
+}
+
+// The plot may scroll across, while the controls and selected facts stay at the left.
+.payai-chart-detail {
+    .payai-detail-plot { height: auto; }
+    .payai-chart-live .payai-chart-wrapper { height: clamp(300px, 48vh, 530px); }
+    .payai-chart-selection, .payai-drilldown-hint {
+        position: sticky;
+        left: 0;
+        width: 100cqi;
+        max-width: 100%;
+    }
+}
