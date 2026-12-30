@@ -765,3 +765,18 @@ office.prepare-for-a-joiner	prepare first day instructions for a new hire
 -	I passed my probation
 -	I passed probation, what do I do
 -	I have a spreadsheet of payroll totals
+office.ask-for-a-hiring-request	how do I ask for a new hire
+office.ask-for-a-hiring-request	I want to hire someone
+office.ask-for-a-hiring-request	I need a new person for my team
+office.ask-for-a-hiring-request	saya butuh karyawan baru
+office.ask-for-a-hiring-request	tôi cần tuyển thêm người
+office.turn-a-candidate-down	how do I decline a candidate
+office.move-a-candidate-on	how do I shortlist a candidate
+office.send-an-offer	how do I make an offer
+office.open-a-role	how do I create a job opening
+office.confirm-someone-joined	someone started today
+office.publish-a-role	put the job on our careers site
+office.ask-a-new-starter-for-details	How do I ask a new hire for their details?
+-	Can I make an offer on a house?
+-	How do I decline a candidate's offer?
+-	Someone started today’s meeting

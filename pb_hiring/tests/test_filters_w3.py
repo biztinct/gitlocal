@@ -166,3 +166,29 @@ class TestFiltersW3(InterviewCase):
             self.assertIn('refused', me.pbf_layout())
             self.assertEqual(me.pbf_counts({}, ''), {'sections': {}, 'matched': 0})
             self.assertFalse(self.facade.with_user(stranger).get_applicants_page()['allowed'])
+
+    def test_request_only_head_gets_an_empty_interview_page_and_panel(self):
+        manager = self._kind('interviews', self._line_manager())
+        self.assertTrue(manager.can_open())
+        self.assertFalse(manager.env['hr.applicant'].has_access('read'))
+        meeting = self.env['pb.hiring.interview'].create({
+            'company_id': self.company.id, 'requisition_id': self.req.id,
+            'applicant_id': self.applicant.id, 'recruiter_id': self.recruiter.id,
+            'start': self._tomorrow(), 'panel_employee_ids': [(6, 0, self.head.ids)],
+        })
+        layout = manager.pbf_layout()
+        self.assertEqual(layout['total'], 0)
+        self.assertEqual(layout['sections'], [])
+        self.assertTrue(all(v['n'] == 0 for v in layout['views']))
+        filters = {'when': ['week']}
+        counts = manager.pbf_counts(filters, self.req.title, views=True)
+        self.assertEqual(counts['matched'], 0)
+        self.assertFalse(counts['sections'])
+        self.assertEqual(manager.pbf_find_values('role', self.req.title), [])
+        page = manager.get_interviews_page(filters, self.req.title)
+        self.assertTrue(page['restricted'])
+        self.assertEqual((page['rows'], page['total']), ([], 0))
+        recruiter = self._kind('interviews', self.recruiter)
+        listed = recruiter.get_interviews_page({'role': [self.req.id]})
+        self.assertIn(meeting.id, [row['id'] for row in listed['rows']])
+        self.assertEqual(listed['total'], recruiter.pbf_counts({'role': [self.req.id]})['matched'])

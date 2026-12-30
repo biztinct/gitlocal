@@ -387,6 +387,31 @@ class Office(unittest.TestCase):
                     rows = [r for r in self.rows.values() if r['role'] == role]
                     self.assertEqual([r['key'] for r in v._rank(rows, question, None, 2)], [key] if key else [])
 
+    def test_hiring_requests_and_recruiter_questions_respect_the_visible_guides(self):
+        self.env.groups.add('base.group_user')
+        for key, row in self.rows.items():
+            if row['role'] == 'office':
+                self.put(key, 'en.en.mp4')
+        for recruiter in (False, True):
+            self.env.recruiter = recruiter
+            for question, task in [
+                ('how do I ask for a new hire', 'ask-for-a-hiring-request'),
+                ('I want to hire someone', 'ask-for-a-hiring-request'),
+                ('I need a new person for my team', 'ask-for-a-hiring-request'),
+                ('saya butuh karyawan baru', 'ask-for-a-hiring-request'),
+                ('tôi cần tuyển thêm người', 'ask-for-a-hiring-request'),
+                ('how do I decline a candidate', 'turn-a-candidate-down'),
+                ('how do I shortlist a candidate', 'move-a-candidate-on'),
+                ('how do I make an offer', 'send-an-offer'),
+                ('how do I create a job opening', 'open-a-role'),
+                ('someone started today', 'confirm-someone-joined'),
+                ('put the job on our careers site', 'publish-a-role'),
+            ]:
+                with self.subTest(recruiter=recruiter, question=question):
+                    for_recruiter = task != 'ask-for-a-hiring-request'
+                    expected = ['office.' + task] if recruiter == for_recruiter else []
+                    self.assertEqual([r['key'] for r in self.model.offer(question)], expected)
+
     def test_offer_corpus(self):
         rows = list(self.rows.values())
         cases = (MODULE / 'tests/offers.tsv').read_text('utf-8').splitlines()

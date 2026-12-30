@@ -3,7 +3,7 @@ const { guide, scene, words: w } = require('../hiring-story');
 
 const meta = guide('send-an-offer', 'roles',
   w("Send an approved offer", "Gửi thư mời nhận việc đã duyệt", "Kirim tawaran kerja yang disetujui"),
-  w(["send an offer", "send a job offer"], ["gửi thư mời nhận việc", "gửi đề nghị làm việc"], ["kirim tawaran kerja", "kirim surat penawaran"]));
+  w(["send an offer", "send a job offer", "make an offer"], ["gửi thư mời nhận việc", "gửi đề nghị làm việc"], ["kirim tawaran kerja", "kirim surat penawaran"]));
 
 async function run(kit, { t }) {
   const { at, show, click, tap, act, role, read } = scene(kit);

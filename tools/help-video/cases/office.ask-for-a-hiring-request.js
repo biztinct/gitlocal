@@ -2,7 +2,9 @@ const { guide, words: w } = require('../hiring-story');
 
 const meta = guide('ask-for-a-hiring-request', 'roles',
   w("Ask to hire someone for your team", "Đề xuất tuyển người cho nhóm", "Ajukan permintaan rekrutmen untuk tim"),
-  w(["raise a hiring request", "ask to hire someone"], ["đề xuất tuyển dụng", "yêu cầu tuyển thêm người"], ["ajukan permintaan rekrutmen", "minta tambahan staf"]));
+  w(["raise a hiring request", "ask to hire someone", "ask for a new hire", "I want to hire someone", "I need a new person for my team"],
+    ["đề xuất tuyển dụng", "yêu cầu tuyển thêm người", "tôi cần tuyển thêm người"],
+    ["ajukan permintaan rekrutmen", "minta tambahan staf", "saya butuh karyawan baru"]));
 
 async function run(kit, { t }) {
   const { field, start, enter, next, choose, finish } = require('../hiring-studio').studio(kit, t);

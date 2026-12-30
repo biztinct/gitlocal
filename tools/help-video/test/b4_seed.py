@@ -183,6 +183,44 @@ class Hiring(unittest.TestCase):
         db['pb.hiring.connection'].search.return_value.write.assert_called_with({'enabled': False})
         db['pb.hiring.automation.rule'].search.return_value.write.assert_called_with({'active': False})
 
+    def test_interview_list_and_panel_share_the_candidate_read_boundary(self):
+        path = ROOT / 'pb_hiring/models/filters_w3.py'
+        names = {'_pbf_base_domain', '_pbf_can_list_interviews', '_pbf_spec_interviews',
+                 'get_interviews_page', '_pbf_page_args'}
+        methods = [fn for fn in ast.walk(ast.parse(path.read_text()))
+                   if isinstance(fn, ast.FunctionDef) and fn.name in names]
+        for fn in methods:
+            fn.decorator_list = []
+        scope = dict(fields=Row(Datetime=datetime), timedelta=timedelta, IV_WINDOW_DAYS=42,
+                     PAGE={'interviews': 60}, PAGE_MAX=240)
+        exec(compile(ast.Module(body=methods, type_ignores=[]), str(path), 'exec'), scope)
+        board = type('Board', (), {name: scope[name] for name in names})()
+        apps = Mock()
+        board.env = {'hr.applicant': apps}
+        apps.has_access.return_value = False
+        board._can_read = lambda: True
+        board._pbf_kind = lambda: 'interviews'
+        board._pbf_co_ids = lambda: [1]
+        board._pbf_for = lambda kind: board
+        board._pbf_covered = lambda: []
+        board._pbf_records = Mock(side_effect=AssertionError('Unexpected interview lookup'))
+        page = board.get_interviews_page({'when': ['week']}, 'Sales')
+        self.assertEqual(page, {'allowed': True, 'restricted': True, 'rows': [], 'total': 0, 'offset': 0})
+        self.assertEqual(board._pbf_base_domain(), [('id', '=', 0)])
+        self.assertEqual(board._pbf_spec_interviews(), [])
+        apps.sudo.assert_not_called()
+        board._pbf_covered = lambda: [13]
+        domain = board._pbf_base_domain()
+        self.assertIn(('requisition_id.recruiter_id', 'in', [13]), domain)
+        self.assertIn(('company_id', 'in', [1]), domain)
+        self.assertIn(('applicant_id.pb_merged_into_id', '=', False), domain)
+        board._pbf_covered = lambda: []
+        apps.has_access.return_value = True
+        self.assertEqual(board._pbf_base_domain()[0:2], [
+            ('company_id', 'in', [1]), ('applicant_id.pb_merged_into_id', '=', False)])
+        board._can_read = lambda: False
+        self.assertFalse(board.get_interviews_page()['allowed'])
+
     def test_board_preview_respects_applicant_access(self):
         path = ROOT / 'pb_hiring/models/pb_hiring.py'
         tree = ast.parse(path.read_text())

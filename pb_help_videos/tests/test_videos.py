@@ -24,6 +24,15 @@ DATA = b'0123456789'
 
 
 class TestCatalogue(BaseCase):
+    def test_screen_notes_in_browser_translations(self):
+        from odoo.tools.translate import code_translations
+
+        for lang, text in [('vi_VN', 'Các màn hình trong video này dùng tiếng Indonesia.'),
+                           ('id_ID', 'Tampilan di video ini menggunakan bahasa Indonesia.')]:
+            bundle = code_translations.get_web_translations('pb_help_videos', lang)
+            messages = {m['id']: m['string'] for m in bundle['messages']}
+            self.assertEqual(messages['The screens in this video are in Indonesian.'], text)
+
     def test_catalogue(self):
         rows = json.loads((Path(videos.__file__).parent / 'data/catalog.json').read_text('utf-8'))
         self.assertTrue(rows)

@@ -424,6 +424,8 @@ _OTHER_WORKER = (r'for (?:one of (?:my|our|the) |an? |my |another |one )?'
 _NAMED_OVERTIME = (r'add overtime for (?!(?:me|my|myself|today|tomorrow|yesterday|last|next|this|the|approval|\w+day)\b)'
                    r'[a-z]+(?: [a-z]+){0,2}$')
 _HIRING_PERSON = r'candidate|applicant|ung vien|kandidat|pelamar'
+# A request for headcount can contain the same words as a starter's record.
+_NEW_HIRE_REQUEST = r'(?:ask for|request) a new hire|butuh karyawan baru'
 _TASKS = {
     'office.open-a-role': (r'open|create|mo|tao|(?:mem)?buka|buat', r'role|vacancy|position|vi tri|posisi|lowongan'),
     'office.add-a-candidate': (_HIRING_PERSON, r'add|enter|them|nhap|(?:men|t)ambah(?:kan)?|masukkan'),
@@ -440,7 +442,7 @@ _TASKS = {
                               r'role|vacancy|job|tuyen dung|lowongan|halaman karier'),
     'office.confirm-someone-joined': (r'confirm|xac nhan|konfirmasi|mengonfirmasi|pastikan',
                                       r'joined|started work|da (?:di|vao) lam|da nhan viec|sudah (?:bergabung|mulai bekerja|masuk kerja)'),
-    'office.ask-for-a-hiring-request': (r'hiring request|ask to hire|request a new hire|(?:de xuat|yeu cau) tuyen|'
+    'office.ask-for-a-hiring-request': (_NEW_HIRE_REQUEST + r'|hiring request|ask to hire|(?:de xuat|yeu cau) tuyen|'
                                        r'permintaan (?:rekrutmen|perekrutan)|minta tambahan staf',),
     'office.find-someone': (r'(?:find|look up|search for) (?:an? |the )?(?:employee|staff member|someone)|'
                             r'check .*payroll readiness|(?:tim|tra cuu) (?:mot |ho so )?nhan vien|'
@@ -574,7 +576,8 @@ _EXCLUDE = {
     'office.open-a-role': r'permission|access|security|publish|careers|phan quyen|hak akses',
     'office.add-a-candidate': r'blacklist|note|interview|feedback|stage|ghi chu|phong van|catatan|wawancara|tahap',
     'office.arrange-an-interview': r'cancel|reschedule|feedback|huy|doi lich|nhan xet|ubah|batalkan|umpan balik',
-    'office.send-an-offer': r'withdraw|accept|decline|reject|thu hoi|tu choi|tolak|tarik|terima|vendor|quotation',
+    'office.send-an-offer': r'withdraw|accept|decline|reject|thu hoi|tu choi|tolak|tarik|terima|vendor|quotation|make an offer on',
+    'office.turn-a-candidate-down': r'candidate s offer|applicant s offer',
     'office.confirm-someone-joined': r'meeting|call|cuoc hop|rapat',
     'office.find-someone': _PERSONAL + r'|pay ?slips?|contract|leave|address|email|phone|clock|spreadsheet|excel|'
         r'bank|salary|phieu luong|hop dong|nghi phep|cham cong|slip gaji|cuti|kontrak|absensi',
@@ -583,7 +586,7 @@ _EXCLUDE = {
     'office.promote-or-move-someone': _PERSONAL + r'|jabatan saya|pay|salary|luong|gaji',
     'office.change-a-manager': _PERSONAL + r'|atasan saya|manajer saya|pay|salary|leave|password|luong|mat khau|gaji|cuti',
     'office.update-people-from-a-file': r'payroll|pay run|punch|attendance|leave|luong|cham cong|nghi phep|absensi|gaji|cuti',
-    'office.ask-a-new-starter-for-details': _PERSONAL + r'|request a new hire|leave|overtime|time off|nghi phep|tang ca|cuti|lembur',
+    'office.ask-a-new-starter-for-details': _PERSONAL + '|' + _NEW_HIRE_REQUEST + r'|leave|overtime|time off|nghi phep|tang ca|cuti|lembur',
     'office.prepare-for-a-joiner': _PERSONAL + r'|leave|holiday|pay period|nghi phep|ky luong|cuti|bulan',
     'office.see-who-reports-to-whom': r'edit|change|move|doi|sua|ubah|ganti',
     'office.keep-a-document-on-file': _PERSONAL + r'|sick|leave|medical|nghi phep|nghi om|cuti|sakit|dokumen saya',
@@ -622,7 +625,8 @@ _EXCLUDE = {
                               r'toi (?:muon |sap )?(?:nghi|thoi) viec|pengunduran diri saya|saya (?:mau |ingin )?'
                               r'(?:resign|berhenti)|cancel|huy|batalkan',
     'office.add-an-employee': (
-        r'invite|joining link|send (?:us )?(?:their )?details|first day|moi nguoi moi|gui loi moi|ngay dau|undang|minta|hari pertama|'
+        _NEW_HIRE_REQUEST + r'|ask a new hire for|invite|joining link|send (?:us )?(?:their )?details|first day|'
+        r'moi nguoi moi|gui loi moi|ngay dau|undang|minta|hari pertama|'
         r'bank|account|address|salary|wage|contract|photo|picture|avatar|manager|supervisor|'
         r'email|phone|department|job title|pay rate|tax number|dependants?|dependents?|'
         r'tai khoan|ngan hang|dia chi|luong|hop dong|anh|quan ly|cap tren|dien thoai|phong ban|'

@@ -3,7 +3,7 @@ const { guide, scene, words: w } = require('../hiring-story');
 
 const meta = guide('confirm-someone-joined', 'offers',
   w("Confirm someone has joined", "Xác nhận ứng viên đã đi làm", "Konfirmasi kandidat sudah mulai bekerja"),
-  w(["confirm a candidate joined", "confirm they joined"], ["xác nhận đã vào làm", "xác nhận ứng viên đã nhận việc"], ["konfirmasi sudah bergabung", "pastikan kandidat sudah masuk kerja"]));
+  w(["confirm a candidate joined", "confirm they joined", "someone started today"], ["xác nhận đã vào làm", "xác nhận ứng viên đã nhận việc"], ["konfirmasi sudah bergabung", "pastikan kandidat sudah masuk kerja"]));
 
 async function run(kit, { t }) {
   const { at, show, click, act, candidate, read } = scene(kit);

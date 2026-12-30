@@ -1,11 +1,28 @@
-# Hiring videos · checks for recording run 4
+# Hiring videos · follow-up checks
 
-Keep the 27 passing takes. [Restart the practice app and repeat only the decline guide](B4_HIRING_VIDEOS_REPORT.md#run-3-fixes) in English, Vietnamese and Indonesian. Keep delivery and outside services disabled.
+All ten guides passed on English, Vietnamese and Indonesian screens. Keep all 30 recordings. See [the first review fixes](B4_FIX1.md) for the module versions and three replacement caption files. Keep delivery and outside services disabled during practice checks.
 
-**Cosmetic issues.** In the Applicants list, long filter names are shortened and the last columns can extend past the right edge in Vietnamese and Indonesian. The stage wraps to two lines. The guides use the visible name, role and full stage cell. In Indonesian the drawer actions wrap to three rows. The recorder scrolls the drawer and places the caption above the action.
+## Items from the independent review left unchanged
 
-1. At step 5, check the complete outline around **Belum untuk kali ini** in Indonesian. At step 6 in all three languages, check that **Which outcome** shows the five choices, the screening rejection is selected and its name matches the footer. Keep email off. Check that An’s application closes and the saved reason matches the guide.
-2. On the private practice copy, check that changing the outcome changes the footer. Cancel without saving. Check the Applicants board and list, a role and a candidate drawer opened without a role. Check that users without move permission still cannot decline someone. Confirm the same actions work at narrower widths before release.
-3. Review all 30 takes. Check each one lasts 60–120 seconds with 3–6 chapters, clear speech, readable captions, visible controls and a final saved result. Check all three screen languages for stray branding, untranslated controls, clipped text and names outside the practice set. Pay particular attention to the interview time, pending reminder count, offer status, careers link and joined date. Reject any take with a failed or unchecked step.
-4. On the practice app, check **Show me how** on Roles, Applicants and Offers at wide and compact widths, including the tooltip and header height. Check Help → Help videos, Learn links, search, the drawer and playback in each language after local export. Verify recruiter, request-only manager, permitted line manager and denied access, including direct media requests. Check the three nearby People guides still match their own questions.
-5. Keep drafts unpublished until all checks pass. Record any failure with its case, screen language, visible wording and last successful step. Keep account details and recordings private.
+- **Add a candidate.** A tooltip remains under **Job Position**.
+- **Dates.** The screens show year-first dates such as **Day one 2027-01-11** and the contract date **2026-12-31**. The interview time reads **05/01/2027, 10:00 AM**.
+- **Offer status.** The badge reads **With The Candidate** with each word capitalised.
+- **Publish a role.** Channel rows show the raw localhost job address on the practice copy. Indonesian uses three different words for publishing and **Hapus** for **Take it off**.
+- **Joining.** Four task names remain in English on the Vietnamese and Indonesian screens.
+- **Hiring request.** The cost appears as **216000000** without separators.
+- **Candidate drawer.** **Give Bui a first look** uses the family name.
+- **First visit.** The helper card title reads **First time on A role's board?** A helper tip covers the header of the **Close as** dialog.
+- **Offers list.** At the offer stage, **Not this time** preselects **Interview reject**.
+- **Indonesian navigation.** The rail clips the label to **SELENGKAPNY**.
+- **Pay hub.** A user can see **Pay out** and then be refused access after opening it.
+
+## Earlier recording observations
+
+Long filter names are shortened. The last Applicants columns can extend past the right edge in Vietnamese and Indonesian. The stage wraps to two lines. In Indonesian, drawer actions wrap to three rows. The guides use the visible name, role and stage. The recorder scrolls the drawer and places the caption above the action.
+
+## Practice checks before release
+
+1. Check the player with an Indonesian picture and English voice. Switch voice and captions separately and confirm the screen note stays accurate. Check the three replacement English captions against the button in each recording.
+2. As a department head without candidate access, open **Interviews**, search and refresh. Expect an access explanation, zero results, no candidate details and no errors. Confirm a recruiter can still see the correct interviews. Check the company and covered recruiter limits for a stand-in.
+3. Check **Show me how**, Help → Help videos, Learn links, search and playback at wide and compact widths. Verify the allowed guides and direct media access for each role. Check the nearby People guides still answer their own questions.
+4. Check the outcome choices from Applicants, a role and a candidate drawer opened without a role. Confirm the selected outcome matches the footer and users without move permission cannot decline someone.

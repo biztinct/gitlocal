@@ -71,7 +71,8 @@
         </div>
         <div role="status" t-if="state.voice !== props.guide.lang or props.guide.page_lang !== props.guide.lang">
             <span t-if="props.guide.lang === 'en'" t-esc="label('The screens in this video are in English.', 'Các màn hình trong video này dùng tiếng Anh.', _t('The screens in this video are in English.'))"></span>
-            <span t-else="" t-esc="label('The screens in this video are in Vietnamese.', 'Các màn hình trong video này dùng tiếng Việt.', _t('The screens in this video are in Vietnamese.'))"></span>
+            <span t-elif="props.guide.lang === 'id'" t-esc="label('The screens in this video are in Indonesian.', 'Các màn hình trong video này dùng tiếng Indonesia.', _t('The screens in this video are in Indonesian.'))"></span>
+            <span t-elif="props.guide.lang === 'vi'" t-esc="label('The screens in this video are in Vietnamese.', 'Các màn hình trong video này dùng tiếng Việt.', _t('The screens in this video are in Vietnamese.'))"></span>
         </div>
         <p t-if="state.error" role="alert" t-esc="label('This video could not play. Please try again.', 'Không phát được video này. Vui lòng thử lại.', _t('This video could not play. Please try again.'))"></p>
         <p t-elif="state.trackError" role="alert" t-esc="label('These captions could not load. Try another language.', 'Không tải được phụ đề. Hãy thử ngôn ngữ khác.', _t('These captions could not load. Try another language.'))"></p>

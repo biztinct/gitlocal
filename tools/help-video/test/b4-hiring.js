@@ -90,7 +90,8 @@ async function exercise({ meta, run }, lang, stale) {
   });
   const office = {
     settle(el) { assert.equal(el, scrolled); settled = el; },
-    lang, labels: async () => ({ [lang]: t('Continue', 'Tiếp tục', 'Lanjutkan') }),
+    lang, labels: async el => ({ [lang]: el.selector.includes('pbhr-p5-wait-acts')
+      ? t('Remind', 'Nhắc', 'Ingatkan') : t('Continue', 'Tiếp tục', 'Lanjutkan') }),
     async action(model, method, press, match) {
       await press();
       if (method === 'get_requisition') return job;
@@ -164,6 +165,9 @@ async function exercise({ meta, run }, lang, stale) {
   },
   async check(label, fn) { checked++; assert.ok(await fn(), label); } }, { t, lang });
   assert.equal(checked, 1);
+  if (key.endsWith('chase-interview-feedback')) {
+    assert.equal(steps[7].en, 'Choose ' + t('Remind', 'Nhắc', 'Ingatkan') + '. Practice email stays off.');
+  }
   assert.equal(last, 'proof');
   assert.ok(actions.length <= 1);
   assert.equal(brandWord.test(JSON.stringify([steps, chapters, values])), false);

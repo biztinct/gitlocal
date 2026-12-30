@@ -89,7 +89,9 @@ msgid "The screens in this video are in Vietnamese."
 msgstr "Các màn hình trong video này dùng tiếng Việt."
 
 #. module: pb_help_videos
+#. odoo-javascript
 #: model_terms:ir.ui.view,arch_db:pb_help_videos.player
+#: code:addons/pb_help_videos/static/src/office.xml:0
 msgid "The screens in this video are in Indonesian."
 msgstr "Các màn hình trong video này dùng tiếng Indonesia."
 

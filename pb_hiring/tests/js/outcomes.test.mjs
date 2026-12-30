@@ -77,3 +77,27 @@ test('A register without closed columns uses the translated journey outcomes for
     assert.equal(board.railRows[0].name, 'Tolak CV');
     assert.equal(board.closeAsLabel, 'Close as Tolak CV');
 });
+
+test('Interviews clears stale rows for a request-only head and resets the notice on an allowed page', async () => {
+    const board = new Register();
+    board.kit = {ctx: {kind: 'interviews'}, query: {seq: 1}, isCurrent: seq => seq === 1};
+    board.state = {ivRows: [{id: 5}], ivTotal: 2};
+    const replies = [
+        {allowed: true, restricted: true, rows: [], total: 0},
+        {allowed: true, rows: [{id: 7}], total: 1},
+    ];
+    board.orm = {async call(model, method) {
+        assert.equal(model, 'pb.hiring');
+        assert.equal(method, 'get_interviews_page');
+        return replies.shift();
+    }};
+    board._kitFail = error => assert.fail(error);
+    await board.loadIvPage({more: true});
+    assert.equal(board.state.ivLoaded, true);
+    assert.equal(board.state.ivRestricted, true);
+    assert.deepEqual(board.state.ivRows, []);
+    assert.equal(board.state.tabTotals.interviews, 0);
+    await board.loadIvPage();
+    assert.equal(board.state.ivRestricted, false);
+    assert.deepEqual(board.state.ivRows, [{id: 7}]);
+});

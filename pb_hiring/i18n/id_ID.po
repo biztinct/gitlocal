@@ -32156,6 +32156,12 @@ msgstr "Nama tampilan (opsional)"
 #. module: pb_hiring
 #. odoo-javascript
 #: code:addons/pb_hiring/static/src/xml/hiring_board.xml:0
+msgid "You need access to candidates to see interviews here."
+msgstr "Anda perlu akses ke data kandidat untuk melihat wawancara di sini."
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/hiring_board.xml:0
 msgid "No interviews are arranged"
 msgstr "Belum ada jadwal wawancara"
 

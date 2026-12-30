@@ -22,7 +22,7 @@ async function run(kit, { t }) {
   await show(status, w('The deadline has passed. Check for earlier reminders here.',
     'Đã quá hạn. Xem ở đây đã nhắc lần nào chưa.', 'Batas waktu sudah lewat. Periksa riwayat pengingat di sini.'));
   const result = await act('remind_opinion', () => click(row.locator('.pbhr-p5-wait-acts button').first(),
-    w('Choose @ once. Practice email stays off.', 'Chọn @ một lần. Bản thực hành đã tắt email.',
+    w('Choose @. Practice email stays off.', 'Chọn @ một lần. Bản thực hành đã tắt email.',
       'Pilih @ sekali. Email latihan dinonaktifkan.'), w('Remind once', 'Nhắc một lần', 'Ingatkan sekali')));
   assert.ok(result.note && !result.link);
   await status.filter({ hasNotText: new RegExp('^' + before + '$') }).waitFor();

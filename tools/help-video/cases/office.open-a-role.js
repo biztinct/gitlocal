@@ -2,7 +2,7 @@ const { guide, words: w } = require('../hiring-story');
 
 const meta = guide('open-a-role', 'roles',
   w("Open a new role", "Mở vị trí tuyển dụng mới", "Buka posisi baru"),
-  w(["open a role", "create a vacancy"], ["mở vị trí tuyển dụng", "tạo vị trí mới"], ["buka posisi", "buat lowongan baru"]));
+  w(["open a role", "create a vacancy", "create a job opening"], ["mở vị trí tuyển dụng", "tạo vị trí mới"], ["buka posisi", "buat lowongan baru"]));
 
 async function run(kit, { t }) {
   const { tap, click, start, next, choose, finish } = require('../hiring-studio').studio(kit, t);

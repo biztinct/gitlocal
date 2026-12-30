@@ -3600,6 +3600,12 @@ msgstr "Gửi lời nhắc đến hạn"
 #. module: pb_hiring
 #. odoo-javascript
 #: code:addons/pb_hiring/static/src/xml/hiring_board.xml:0
+msgid "You need access to candidates to see interviews here."
+msgstr "Bạn cần có quyền xem ứng viên để xem các buổi phỏng vấn ở đây."
+
+#. module: pb_hiring
+#. odoo-javascript
+#: code:addons/pb_hiring/static/src/xml/hiring_board.xml:0
 msgid "No interviews are arranged"
 msgstr "Chưa có buổi phỏng vấn nào được sắp xếp"
 

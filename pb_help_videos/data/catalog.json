@@ -4196,7 +4196,8 @@
         "seconds": 87,
         "phrases": [
           "open a role",
-          "create a vacancy"
+          "create a vacancy",
+          "create a job opening"
         ],
         "voices": [
           "en",
@@ -4350,7 +4351,8 @@
         "seconds": 65,
         "phrases": [
           "move a candidate on",
-          "advance an applicant"
+          "advance an applicant",
+          "shortlist a candidate"
         ],
         "voices": [
           "en",
@@ -4581,7 +4583,8 @@
         "seconds": 61,
         "phrases": [
           "send an offer",
-          "send a job offer"
+          "send a job offer",
+          "make an offer"
         ],
         "voices": [
           "en",
@@ -4658,7 +4661,8 @@
         "seconds": 78,
         "phrases": [
           "turn down an applicant",
-          "reject a candidate"
+          "reject a candidate",
+          "decline a candidate"
         ],
         "voices": [
           "en",
@@ -4735,7 +4739,8 @@
         "seconds": 60,
         "phrases": [
           "publish a role",
-          "post a vacancy"
+          "post a vacancy",
+          "put the job on our careers site"
         ],
         "voices": [
           "en",
@@ -4812,7 +4817,8 @@
         "seconds": 71,
         "phrases": [
           "confirm a candidate joined",
-          "confirm they joined"
+          "confirm they joined",
+          "someone started today"
         ],
         "voices": [
           "en",
@@ -4889,7 +4895,10 @@
         "seconds": 113,
         "phrases": [
           "raise a hiring request",
-          "ask to hire someone"
+          "ask to hire someone",
+          "ask for a new hire",
+          "I want to hire someone",
+          "I need a new person for my team"
         ],
         "voices": [
           "en",
@@ -4907,7 +4916,8 @@
         "seconds": 112,
         "phrases": [
           "đề xuất tuyển dụng",
-          "yêu cầu tuyển thêm người"
+          "yêu cầu tuyển thêm người",
+          "tôi cần tuyển thêm người"
         ],
         "voices": [
           "en",
@@ -4925,7 +4935,8 @@
         "seconds": 117,
         "phrases": [
           "ajukan permintaan rekrutmen",
-          "minta tambahan staf"
+          "minta tambahan staf",
+          "saya butuh karyawan baru"
         ],
         "voices": [
           "en",

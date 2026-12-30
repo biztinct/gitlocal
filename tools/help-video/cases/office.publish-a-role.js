@@ -3,7 +3,7 @@ const { guide, scene, words: w } = require('../hiring-story');
 
 const meta = guide('publish-a-role', 'roles',
   w("Publish a role on the careers page", "Đăng tin trên trang tuyển dụng", "Tayangkan lowongan di halaman karier"),
-  w(["publish a role", "post a vacancy"], ["đăng tin tuyển dụng", "đăng vị trí tuyển dụng"], ["terbitkan lowongan", "pasang lowongan"]));
+  w(["publish a role", "post a vacancy", "put the job on our careers site"], ["đăng tin tuyển dụng", "đăng vị trí tuyển dụng"], ["terbitkan lowongan", "pasang lowongan"]));
 
 async function run(kit, { t }) {
   const { at, show, click, act, role, read } = scene(kit);

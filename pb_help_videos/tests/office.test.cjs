@@ -123,6 +123,38 @@ test("changing voice keeps time, captions do not restart the video and close sto
     assert.ok(video.paused && video.loaded && !video.src);
 });
 
+test("the player names the picture language when the voice or page language differs", () => {
+    const xml = read("pb_help_videos/static/src/office.xml");
+    const status = xml.match(/<div role="status" t-if="([^"]+)">([\s\S]*?)<\/div>/);
+    const choices = [...status[2].matchAll(/<span t-(?:if|elif)="([^"]+)" t-esc="([^"]+)"/g)];
+    const names = { en: ["English", "Anh", "Inggris"], vi: ["Vietnamese", "Việt", "Vietnam"],
+        id: ["Indonesian", "Indonesia", "Indonesia"] };
+    for (const [lang, [en, vi, id]] of Object.entries(names)) {
+        const source = "The screens in this video are in " + en + ".";
+        const expected = { en: source, vi: "Các màn hình trong video này dùng tiếng " + vi + ".",
+            id: "Tampilan di video ini menggunakan bahasa " + id + "." };
+        for (const page_lang of ["vi", "id"]) {
+            const entries = read("pb_help_videos/i18n/" + (page_lang === "id" ? "id_ID" : "vi_VN") + ".po")
+                .split("\n\n").filter(entry => entry.includes('msgid "' + source + '"'));
+            assert.equal(entries.length, 1);
+            for (const line of ["#. module: pb_help_videos", "#. odoo-javascript",
+                "#: code:addons/pb_help_videos/static/src/office.xml:0", 'msgstr "' + expected[page_lang] + '"']) {
+                assert.ok(entries[0].split("\n").includes(line), line);
+            }
+        }
+        for (const page_lang of Object.keys(names)) for (const voice of Object.keys(names)) {
+            const context = { state: { voice }, props: { guide: { lang, page_lang } },
+                label: (english, vietnamese, translated) => ({ en: english, vi: vietnamese, id: translated })[page_lang],
+                _t: message => { assert.equal(message, source); return expected[page_lang]; } };
+            const visible = vm.runInNewContext(status[1].replace(" or ", " || "), context);
+            assert.equal(visible, voice !== lang || page_lang !== lang);
+            const matching = choices.filter(([, condition]) => vm.runInNewContext(condition, context));
+            assert.equal(matching.length, 1);
+            assert.equal(vm.runInNewContext(matching[0][2], context), expected[page_lang]);
+        }
+    }
+});
+
 test("the drawer and Learn use the selected picture and its length without losing saved choices", () => {
     const guide = { page_lang: "en", lang: "en", seconds: 90, src: "/video/en", title: "Close",
         voices: ["en", "vi"], captions: ["en", "vi"],

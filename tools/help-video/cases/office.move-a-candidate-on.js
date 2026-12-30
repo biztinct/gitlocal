@@ -3,7 +3,7 @@ const { guide, scene, words: w } = require('../hiring-story');
 
 const meta = guide('move-a-candidate-on', 'applicants',
   w("Move a candidate to the next stage", "Chuyển ứng viên sang bước tiếp theo", "Lanjutkan kandidat ke tahap berikutnya"),
-  w(["move a candidate on", "advance an applicant"], ["chuyển bước cho ứng viên", "chuyển ứng viên sang vòng sau"], ["lanjutkan kandidat", "pindahkan pelamar ke tahap berikutnya"]));
+  w(["move a candidate on", "advance an applicant", "shortlist a candidate"], ["chuyển bước cho ứng viên", "chuyển ứng viên sang vòng sau"], ["lanjutkan kandidat", "pindahkan pelamar ke tahap berikutnya"]));
 
 async function run(kit, { t }) {
   const { show, click, act, applicant, finishMove } = scene(kit);

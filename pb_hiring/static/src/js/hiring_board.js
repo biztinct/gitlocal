@@ -333,7 +333,7 @@ export class PbHiringBoard extends Component {
             // FILTER W3: the pages the filter panel produced. `tabTotals` is
             // what each tab's count says: the list as it is filtered now.
             roleRows: [], roleTotal: 0, roleSteps: {}, rolesLoaded: false,
-            ivRows: [], ivTotal: 0, ivLoaded: false,
+            ivRows: [], ivTotal: 0, ivLoaded: false, ivRestricted: false,
             kitMore: false, tabTotals: {},
 
             // the open request
@@ -657,7 +657,8 @@ export class PbHiringBoard extends Component {
                 filters: q.filters, search: q.search, sort: q.sort, offset, limit: IV_PAGE,
             });
             if (!this.kit.isCurrent(q.seq) || this.kitOn !== "interviews") { return; }
-            this.state.ivRows = more ? [...this.state.ivRows, ...(d.rows || [])] : (d.rows || []);
+            this.state.ivRestricted = !!d.restricted || !d.allowed;
+            this.state.ivRows = more && !this.state.ivRestricted ? [...this.state.ivRows, ...(d.rows || [])] : (d.rows || []);
             this.state.ivTotal = d.total || 0;
             this.state.ivLoaded = true;
             this.state.tabTotals = { ...this.state.tabTotals, interviews: d.total || 0 };

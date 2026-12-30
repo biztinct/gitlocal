@@ -113,6 +113,12 @@ class PbHiringFilters(models.AbstractModel):
             self._hiring_group() or self._pbf_covered()))
 
     @api.model
+    def _pbf_can_list_interviews(self):
+        # Excluding merged applicants needs candidate read access, just as
+        # in the overview. Stand-ins already have a separate, scoped search.
+        return bool(self._pbf_covered() or self.env['hr.applicant'].has_access('read'))
+
+    @api.model
     def _pbf_people_readable(self):
         """hr.employee names (hiring manager, reporting manager) only for a
         reader who may read employees, or one reading as the system."""
@@ -209,6 +215,9 @@ class PbHiringFilters(models.AbstractModel):
                 dom.append(('recruiter_id', 'in', covered))
             return dom
         if kind == 'interviews':
+            if not self._pbf_can_list_interviews():
+                # The filter panel also uses this domain for views and totals.
+                return [('id', '=', 0)]
             since = fields.Datetime.now() - timedelta(days=IV_WINDOW_DAYS)
             dom = [('company_id', 'in', co), ('applicant_id.pb_merged_into_id', '=', False),
                    '|', ('start', '>=', since),
@@ -512,6 +521,8 @@ class PbHiringFilters(models.AbstractModel):
     #  INTERVIEWS
     # =====================================================================
     def _pbf_spec_interviews(self):
+        if not self._pbf_can_list_interviews():
+            return []
         today = fields.Date.context_today(self)
         d0 = self._pbf_local_midnight(today)
         d1 = self._pbf_local_midnight(today + timedelta(days=1))
@@ -577,6 +588,8 @@ class PbHiringFilters(models.AbstractModel):
             return {'allowed': False, 'rows': [], 'total': 0, 'offset': 0}
         me = self._pbf_for('interviews')
         offset, limit = me._pbf_page_args('interviews', offset, limit)
+        if not me._pbf_can_list_interviews():
+            return {'allowed': True, 'restricted': True, 'rows': [], 'total': 0, 'offset': offset}
         Rec = me._pbf_records()
         domain = me.pbf_domain(filters if isinstance(filters, dict) else {}, search)
         recs = Rec.search(domain, order=me.pbf_order(sort) or 'start asc, id asc',

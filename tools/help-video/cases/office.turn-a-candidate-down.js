@@ -3,7 +3,7 @@ const { guide, scene, words: w } = require('../hiring-story');
 
 const meta = guide('turn-a-candidate-down', 'applicants',
   w("Turn a candidate down kindly", "Từ chối ứng viên một cách lịch sự", "Tolak kandidat dengan sopan"),
-  w(["turn down an applicant", "reject a candidate"], ["từ chối ứng viên", "loại hồ sơ ứng viên"], ["tolak kandidat", "tolak pelamar"]));
+  w(["turn down an applicant", "reject a candidate", "decline a candidate"], ["từ chối ứng viên", "loại hồ sơ ứng viên"], ["tolak kandidat", "tolak pelamar"]));
 
 async function run(kit, { t }) {
   const { at, show, click, enter, act, applicant, finishMove } = scene(kit);
