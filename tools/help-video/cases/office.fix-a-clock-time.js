@@ -67,8 +67,9 @@ async function run(kit, { t }) {
   await kit.tap(recent);
   await toast.waitFor({ state: 'hidden' });
   const saved = page.locator('#pbaf-recent-list li').filter({ hasText: 'Minh Tran' });
-  await say(saved.locator('.tm'), words('Check the saved times. Minh now has eight hours for Friday.',
-    'Kiểm tra giờ đã lưu. Minh đã đủ tám giờ hôm thứ Sáu.', 'Periksa jam tersimpan. Kini Minh bekerja delapan jam hari Jumat.'));
+  await say(saved.locator('.tm'), words('Minh’s Friday afternoon shift is saved from one to five. The exception is gone.',
+    'Đã lưu giờ làm thứ Sáu của Minh từ một đến năm giờ chiều. Không còn ngoại lệ.',
+    'Jam kerja Minh hari Jumat tersimpan dari pukul satu hingga lima sore. Pengecualian sudah hilang.'));
   await kit.check('Friday has a clock-out, eight hours and no time left to fix', async () => {
     const fresh = await office.call('pb.attendance.flow', 'get_control_data', [start, end]);
     const person = await office.call('pb.time.hub', 'get_person_week', [x.employee_id, start]);

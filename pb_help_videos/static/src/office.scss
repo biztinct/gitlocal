@@ -4,8 +4,10 @@
     @media (max-width: 1000px) {
         flex-wrap: nowrap;
         column-gap: 8px;
-        .pbhub-location__path { flex: 1 1 auto; }
-        .pbhub-location__current { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+        // Leave room for both the current screen and help on long return paths.
+        .pbhub-back { max-width: 40%; }
+        .pbhub-location__path { flex: 1 1 auto; white-space: nowrap; }
+        .pbhub-location__current { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
     }
 }
 
@@ -125,6 +127,7 @@
 @media (max-width: 1000px) {
     .pbim .pbim-btn.pbhvo-compact {
         flex: none;
+        box-sizing: border-box;
         width: 44px;
         height: 44px;
         padding: 0;
@@ -135,14 +138,62 @@
         &:focus-visible { outline-offset: -3px; }
     }
 
+    // Both run guides share the row with Run payroll. The other Pay
+    // guides use the location bar, including the bank file on Pay out.
+    .pbr--embedded .pbr-head:has(> .pbhvo-compact) {
+        flex-wrap: nowrap;
+        .pbr-new { padding-inline: 8px; }
+    }
+
     // Allow for the button and its 6px gap without moving Skip to the end.
     .pbnh .pbgs-top:has(.pbhvo-compact) .pbgs-bar { width: 60px; }
+
+    .pbaf-panel.exceptions .panel-h:has(> .pbhvo-compact) {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+    }
+
+    // Keep help with the first controls when later actions wrap. Recover
+    // its width from horizontal spacing, leaving button heights intact.
+    .pbsc .pbsc-tools:has(> .pbhvo-compact) {
+        padding-inline: 12px;
+        column-gap: 6px;
+        .pbsc-seg { order: -2; }
+        .pbhvo-compact { order: -1; }
+        .pbsc-seg__b, .pbsc-btn { padding-inline: 8px; }
+    }
+    .exb .exb-head-actions:has(> .pbhvo-compact),
+    .ctl .ctl-head-actions:has(> .pbhvo-compact) {
+        align-items: center;
+        column-gap: 6px;
+        > .pbim-btn:not(.pbhvo-compact) { padding-inline: 8px; }
+        > .pbhvo-compact { order: -1; }
+    }
+    .pbmc .pbmc-head:has(> .pbhvo-compact) {
+        column-gap: 8px;
+        .pbmc-title { order: -2; }
+        .pbhvo-compact { order: -1; }
+        .pbmc-chip { padding-inline: 6px; }
+    }
 
     // Keep help beside the title. Give the next row room for the touch target.
     .pbto .pbto-panel.queue .panel-h:has(.pbhvo-compact):has(> .bulk) {
         row-gap: 12px;
         padding-bottom: 11px;
         > .bulk { order: 1; }
+    }
+}
+
+@media (min-width: 761px) and (max-width: 1000px) {
+    // The batch-selection tip can use two lines beside its button.
+    .pbto .pbto-panel.queue .panel-h:has(> .pbhvo-compact):has(.hint-q) {
+        flex-wrap: nowrap;
+        padding-block: 15px;
+        .ttl, .pbto-btn { flex: none; }
+        .bulk { flex-wrap: nowrap; min-width: 0; }
+        .hint-q { line-height: 14px; }
     }
 }
 
@@ -171,4 +222,11 @@
     height: auto;
     min-height: 26px;
     white-space: normal;
+}
+@media (min-width: 641px) {
+    // In a narrow library column wrap the four actions before squeezing the title.
+    .lrn-lib-row:has([data-pbhv-lesson]:nth-child(4)) {
+        grid-template-columns: 18px minmax(0, 1fr) fit-content(65%);
+        .lrn-lib-chip { padding-inline: 6px; }
+    }
 }

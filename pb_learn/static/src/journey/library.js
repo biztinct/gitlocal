@@ -4,10 +4,10 @@
 
    One card that says what to do next and why, a strip of the lessons your
    path requires, then every screen in the product in the SAME ORDER AS THE
-   LEFT MENU — one row each, with a quiet progress ring and at most three
-   small doors (Guide, Watch, Try). One search over screens, fields, terms,
+   LEFT MENU — one row each, with a quiet progress ring, Guide, Watch, Try
+   and an optional video. One search over screens, fields, terms,
    tasks and lessons. No badge, no streak, no overall ring (owner decision
-   2026-10-17), no "Not on your path", no minutes on a row.
+   2026-10-17), no "Not on your path", no lesson minutes on a row.
 
    PURE. Nothing here reads the DOM, the server or a component: the Journey
    (journey.js) hands in what it loaded and gets HTML back, and the node suite
@@ -148,10 +148,14 @@ export function stationDoors(station, scenarios) {
     return { watch: watch ? watch.key : "", try: tryIt ? tryIt.key : "" };
 }
 
+export function inMenu(station) {
+    return !station.gated && !station.missing && station.visible !== false;
+}
+
 /** The one status a row may carry: "menu" (cannot open it), "required"
  *  (on your path), or "". Never "not on your path". */
 export function statusOf(station, required) {
-    if (station.gated || station.missing || station.visible === false) {
+    if (!inMenu(station)) {
         return "menu";
     }
     return required.has(station.key) ? "required" : "";
@@ -383,7 +387,7 @@ export function pathStripHTML(model) {
 
 const RING_LABEL = { done: "libRingDone", started: "libRingStarted", none: "libRingNone" };
 
-/** One screen's row (S4): ring, title, one line, at most three doors. */
+/** One screen's row has Guide, optional Watch and Try, and any linked video. */
 export function rowHTML(row, ui = {}) {
     const s = row.station;
     const status = row.status === "menu"
@@ -399,7 +403,7 @@ export function rowHTML(row, ui = {}) {
         chips.push(`<button type="button" class="lrn-lib-chip" data-scenario="${esc(row.doors.try)}" data-mode="try"
             >${ic("flask")}${esc(T("scTry"))}</button>`);
     }
-    if (chips.length < 3 && ui.stationActions) {
+    if (row.status !== "menu" && ui.stationActions) {
         chips.push(ui.stationActions(s));
     }
     return `<li class="lrn-lib-row ${row.ring}" tabindex="0" data-lib-row="${esc(s.key)}">

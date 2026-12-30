@@ -59,6 +59,8 @@ test("screen matching distinguishes the two Workforce tabs, the queue and other 
     assert.deepEqual(match("pb_new_hire_studio"), ["office.add-an-employee"]);
     assert.deepEqual(match("pb_people_hub", "employees"), []);
     assert.deepEqual(match("pb_people_hub", "exits"), ["office.record-a-leaver"]);
+    assert.deepEqual(match("pb_people_hub", "contracts"), ["office.change-pay"]);
+    assert.deepEqual(match("pb_workforce", "contracts"), []);
     assert.deepEqual(match("pb_contracts"), ["office.change-pay"]);
     assert.deepEqual(match("pb_pay_hub", "deliver"), ["office.send-payslips", "office.download-the-bank-file"]);
     assert.deepEqual(match("pb_workforce", "time", "exceptions"), ["office.fix-a-clock-time"]);
@@ -171,6 +173,53 @@ test("Pay guides follow the hub, including the two optional lenses", () => {
         ["office.check-a-payslip", "office.hold-someones-pay"]);
     for (const tab of ["retro", "proration"]) {
         assert.ok(matchesScreen(batch.find(r => r.access.rule === "adjust").screen, "pb_pay_hub", "adjust", tab));
+    }
+});
+
+test("all Pay guides share the compact hint, translated tooltip and correct header", async () => {
+    const template = read("pb_help_videos/static/src/office.xml");
+    assert.match(template, /<button [^>]*class="[^"]*pbhvo-hint pbhvo-compact"/);
+    const source = read("pb_help_videos/static/src/office.js");
+    const hint = source.slice(source.indexOf("const payHeader"), source.lastIndexOf("registry.category"));
+    const pay = office.filter(row => row.screen.tag === "pb_pay_hub");
+    for (const row of pay) {
+        const { tag, lens } = row.screen;
+        // Exercise both a single authorised guide and the shared chooser.
+        for (const rows of [[row], pay]) {
+            const expected = rows.filter(g => matchesScreen(g.screen, tag, lens));
+            const services = {
+                action: { currentController: { action: { tag } } },
+                pb_help_videos: { list: async () => rows, show: guides => { shown = guides; } },
+            };
+            let selector, shown, cleanup, click;
+            const button = {
+                querySelector: () => ({ textContent: "Xem hướng dẫn" }),
+                addEventListener: (_, callback) => { click = callback; },
+                remove() { this.removed = true; },
+            };
+            const root = { querySelector: slot => ({ append: el => {
+                assert.equal(el, button);
+                selector = slot;
+            } }) };
+            vm.runInNewContext(hint + "\nnew ScreenHint().setup()", {
+                Component: class { env = {}; }, xml: () => {}, ic: () => {}, matchesScreen,
+                hubPlace: { ready: true, tag, lens, subs: {} },
+                useService: name => services[name], useState: x => x, useBus() {},
+                useEffect: (fn, deps) => { cleanup = fn(...deps()); },
+                document: { querySelector: () => root }, renderToElement: () => button,
+                MutationObserver: class { observe() {} disconnect() {} },
+            });
+            await new Promise(resolve => setImmediate(resolve));
+            const sendOnly = lens === "deliver" && !expected.some(g => g.key === "office.download-the-bank-file");
+            assert.equal(selector, lens === "runs" ? ".pbr--embedded .pbr-head" :
+                sendOnly ? '.pbpd-picker-head, [data-coach="dl-slips"] .lane-h' :
+                    ".pbhub:not(.pbhub-off) > .pbhub-location", row.key);
+            assert.equal(button.title, "Xem hướng dẫn");
+            click();
+            assert.deepEqual(shown, expected);
+            cleanup();
+            assert.ok(button.removed);
+        }
     }
 });
 

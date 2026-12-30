@@ -56,8 +56,8 @@ test("the real drawer, embedded dispatch, guide-only dispatch and Learn buttons"
     RT.lang = "en";
     const { CoachHost } = await load(coach, [runtime, "@pb_learn/engine/glossary"]);
     const { LearnJourney } = await load(journey, [runtime, library]);
-    const { rowHTML } = await load(library);
-    await load("@pb_help_videos/offers", [runtime, coach, journey, "@pb_help_videos/office_logic"]);
+    const { rowHTML, statusOf } = await load(library);
+    await load("@pb_help_videos/offers", [runtime, coach, journey, library, "@pb_help_videos/office_logic"]);
     const video = { ...rows[2], seconds: 101, pictures: { vi: { seconds: 107 } }, titles: { en: "Approve <leave>", vi: "Duyệt nghỉ phép" } };
     const opened = [];
     const env = { services: {
@@ -150,9 +150,24 @@ test("the real drawer, embedded dispatch, guide-only dispatch and Learn buttons"
     assert.match(lesson._stationActions(lesson.current, true), />Video · 1 min 41 s</);
     lesson.state.lang = RT.lang = "vi";
     assert.match(lesson._outlineBody(), /Xem video · 1 phút 47 giây/);
-    const row = { station: lesson.current, doors: {}, ring: "none" };
-    assert.match(rowHTML(row, { stationActions: s => lesson._stationActions(s, true) }), />Video · 1 phút 47 giây</);
-    lesson.lessonVideos.guides.push({ ...video, key: "office.approve-overtime" });
+    const ui = { stationActions: s => lesson._stationActions(s, true) };
+    assert.match(rowHTML({ station: lesson.current, doors: {}, ring: "none" }, ui), />Video · 1 phút 47 giây</);
+    for (const key of ["exits", "payreview"]) {
+        const station = { ...content.stations.find(s => s.key === key), visible: true };
+        const guide = rows.find(r => r.learn.includes(key));
+        lesson.lessonVideos.guides = [{ ...video, key: guide.key, learn: guide.learn }];
+        const render = s => rowHTML({ station: s, status: statusOf(s, new Set()),
+            doors: { watch: "demo", try: "demo" }, ring: "none" }, ui);
+        assert.match(render(station), /lib-guide[\s\S]+data-mode="watch"[\s\S]+data-mode="try"[\s\S]+>Video · 1 phút 47 giây</);
+        assert.ok(render(station).includes('data-pbhv-lesson="' + guide.key + '"'));
+        for (const unavailable of [{ visible: false }, { gated: true }, { missing: true }]) {
+            const hidden = { ...station, ...unavailable };
+            assert.match(render(hidden), /lrn-lib-tag menu/);
+            assert.doesNotMatch(render(hidden), /data-pbhv-lesson/);
+            assert.equal(lesson._stationActions(hidden, false), "");
+        }
+    }
+    lesson.lessonVideos.guides = [video, { ...video, key: "office.approve-overtime" }];
     assert.match(lesson._outlineBody(), /data-pbhv-lesson="office.approve-leave,office.approve-overtime".*Video · 2/);
     const button = { dataset: { pbhvLesson: video.key } };
     lesson.onClick({ target: { closest: () => button } });

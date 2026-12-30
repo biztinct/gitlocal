@@ -219,6 +219,22 @@ office.record-a-leaver	Ghi nhận nhân viên nghỉ việc
 office.record-a-leaver	Duyệt đơn xin nghỉ việc
 office.record-a-leaver	Catat karyawan keluar
 office.record-a-leaver	Setujui pengunduran diri
+office.record-a-leaver	An employee is leaving. What do I do?
+office.record-a-leaver	Someone is leaving, what do I do?
+office.record-a-leaver	An employee wants to resign. What should I do?
+office.record-a-leaver	How do I process a resignation?
+office.record-a-leaver	A staff member quit. What do we need to do?
+office.record-a-leaver	How do I enter someone's last day?
+office.record-a-leaver	Có người nghỉ việc, tôi phải làm gì?
+office.record-a-leaver	Nhân viên thôi việc, tôi cần làm gì?
+office.record-a-leaver	Karyawan berhenti, apa yang harus saya lakukan?
+office.record-a-leaver	Ada karyawan resign, apa yang perlu kami lakukan?
+-	I'm leaving. What do I do?
+-	What do I do on my last working day?
+-	Someone is leaving early. What do I do?
+-	What should I do on the last day of the month?
+-	Tôi muốn nghỉ việc, tôi phải làm gì?
+-	Saya mau resign, apa yang harus saya lakukan?
 -	Don't approve a resignation
 -	Không duyệt đơn nghỉ việc
 -	Jangan setujui pengunduran diri

@@ -157,3 +157,52 @@ All offline suites listed above passed again, including 17 office tests, 18 libr
 - `tools/help-video/office.js`, `office-cue.js`, `office-story.js`, `test/office.js`, `seed/seed.py` and `seed/n4.sh`.
 - `pb_pay_delivery/__manifest__.py`, `static/src/js/pb_pay_delivery.js`, `static/src/xml/pb_pay_delivery.xml`, `i18n/vi_VN.po` and `i18n/id_ID.po` in that module.
 - This report.
+
+## Fix round 1 (batch check)
+
+All six guides passed recording before this review. Re-record only **Record a leaver** and **Fix a clock time**, with both screen languages and all three voice and caption tracks. Keep the recordings of Approve overtime, Plan shifts, Send payslips and Change pay.
+
+| Item | Change |
+|---|---|
+| T1 | The first caption now starts on the Resignations list and asks the viewer to open An Bui’s request. It no longer describes a search. |
+| T2 | The script waits for the splash to clear, opens People from the sidebar, waits for the Employees view to settle and clicks Exits. It scrolls the rail into view or opens More first if Exits is folded. The date check starts on An’s card. This removes the full page reload. |
+| T3 | The last caption in all three languages describes the saved Friday afternoon entry from 1 pm to 5 pm and the cleared exception. The recording still checks eight hours for the whole day. |
+| T4 | Added Vietnamese translations for the Resignations title, list, search, form, buttons, fields, stages and confirmation messages. The captions use the matching labels. Each click reads the wording from the actual button. |
+| T5 | At 1000 px and below, Exceptions puts the round help button beside the title. Schedule puts it beside the period selector and Exits groups it with the first controls. Tighter horizontal spacing leaves room for the 44 px button. |
+| T6 | Contracts ending soon and All contracts now offer the same Change pay video to people with access. The guide still starts in All contracts. |
+| T7 | Exits and Pay review can show **Video · length** alongside Guide, Watch and Try. The actions wrap in narrow columns. A screen marked **Not in your menu** gets no video link in the row or the outline. |
+| T8 | Added English, Vietnamese and Indonesian ways of asking what to do when someone leaves. The tests cover the three reported questions, resignation, quitting, last days and unrelated or personal requests. |
+| C8 | Runs and Close a week use the same round button and translated tooltip as the other guides at 1000 px and below. Close keeps it by the title. The Time off batch tip can wrap beside its button on tablets. |
+| Pay out | Corrected the Vietnamese translation of **Money out** from “Hết tiền” to “Tiền chi ra”. The existing Vietnamese Send payslips recording retains the old wording as requested. |
+
+### Upgrades and recording
+
+Upgrade **pb_offboarding 19.0.1.6.3**, **pb_pay_delivery 19.0.1.9.5**, **pb_learn 19.0.20.13.67** and **pb_help_videos 19.0.1.3.1** on the practice copy used for the screen check. Refresh Vietnamese translations and the browser assets.
+
+**No seed variants need to be rerun.** No practice data or seed code changed. Apply the pb_offboarding upgrade to the saved Vietnamese exit copy `hv_n4_exit_vi` before filming. The recorder restores it over `hv_demo` for that picture, so upgrading only the disposable database would lose the translations. If the workflow only upgrades the original office snapshot, upgrade `hv_office_seeded_vi` and rebuild just that exit copy with `sh tools/help-video/seed/n4.sh vi exit` while the practice app is stopped. Keep the English exit and both main snapshots.
+
+With the existing recording setup from above, run these in `tools/help-video`.
+
+```sh
+node run.js office.record-a-leaver --lang all &&
+node run.js office.fix-a-clock-time --lang all
+```
+
+After reviewing the new pictures, captions and sound, refresh the catalogue and private media using the N4 export steps above so the displayed lengths match the new recordings.
+
+### Checks
+
+- All 17 offline office tests passed, including all 240 matching examples. All 18 library and export tests, 17 back-office review tests, 122 Learn library checks and the five recorder test scripts passed. The recorder tests used the sibling worktree’s local packages.
+- Simulated both languages with the actual case scripts. The leaver used 13 captions with a scrolling rail and 14 with More. The clock correction used 12. Checked the three caption languages and the saved result checks with sample replies.
+- Python and JavaScript syntax, XML, JSON, both Vietnamese files, duplicate checks, `msgfmt --check`, stylesheet compilation and whitespace checks passed. Verified 71 references for 64 resignation terms against the views, action, fields and selection values. The marked caption labels match the translation entries.
+- The practice app, recorder and databases were left alone. The local browser launch stalled and the dedicated browser tool required approval, so there are no new measured header heights. On the practice copy, compare the ten buttons at 1001, 1000, 768 and 390 px with and without help, including tooltip, focus and wrapping. Check Contracts, both Learn access states, the translated prompt and the filmed People menu path.
+
+### Leftovers from the batch check
+
+- Raw dates “2026-12-23” and “2027-01-04…”, “1 requests” and “request(s)”.
+- “Needs you” still lists an approved request.
+- Pay out shows the `{account_last4}{birth_year}` pattern. The breadcrumb says “Payments and delivery” while the menu says “Pay out”.
+- The Change pay dialog has tiny unstyled Save and Close buttons and a cut-off take-home figure. It also shows “What changes: Pay, pay”.
+- Empty-filter text “Nothing matches “” here”.
+- Mixed “làm thêm giờ” and “tăng ca”, blank Vietnamese menu labels for Joiners and one Workforce item, and “Thoát khỏi cuộc trò chuyện”.
+- The Saturday column cuts off at “SAT 9 Ja”.

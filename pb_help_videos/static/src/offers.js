@@ -5,6 +5,7 @@ import { hubPlace } from "@pb_hub/js/hub_place";
 import { CoachHost } from "@pb_learn/coach/coach";
 import { esc, ic, tx } from "@pb_learn/engine/runtime";
 import { LearnJourney } from "@pb_learn/journey/journey";
+import { inMenu } from "@pb_learn/journey/library";
 import { duration } from "./office_logic";
 
 function chip(guide) {
@@ -112,6 +113,7 @@ patch(LearnJourney.prototype, {
 
     _stationActions(station, compact) {
         const actions = super._stationActions(...arguments);
+        if (!inMenu(station)) return actions;
         const matches = this.lessonVideos.guides.filter((row) => row.learn?.includes(station.key));
         if (!matches.length) return actions;
         const [guide] = matches;

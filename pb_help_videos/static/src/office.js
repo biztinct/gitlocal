@@ -195,7 +195,7 @@ const headers = {
         settle: payHeader, awards: payHeader, loans: payHeader,
         deliver: '.pbpd-picker-head, [data-coach="dl-slips"] .lane-h' },
     pb_contracts: { "": '[data-coach="ct-head"]' },
-    pb_people_hub: { exits: ".exb-head-actions" },
+    pb_people_hub: { exits: ".exb-head-actions", contracts: ".ctl--embedded .ctl-head-actions" },
     pb_new_hire_studio: { "": ".pbnh .pbgs-crumb" },
     pb_workforce: {
         overtime: '[data-coach="wf-ot-queue"] .panel-h',
@@ -229,10 +229,7 @@ class ScreenHint extends Component {
                 const root = document.querySelector(".o_action_manager");
                 if (!guides.length || !root) return;
                 button = renderToElement("pb_help_videos.Hint", { ic, guides });
-                if (lens !== "close") {
-                    button.classList.add("pbhvo-compact");
-                    button.title = button.querySelector(".pbhvo-label").textContent;
-                }
+                button.title = button.querySelector(".pbhvo-label").textContent;
                 button.addEventListener("click", () => videos.show(guides));
                 // The board loads after its shell, and can replace the header on refresh.
                 // The bank guide belongs to the whole Pay out screen. Keep the

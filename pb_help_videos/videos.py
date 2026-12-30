@@ -398,9 +398,12 @@ _TASKS = {
     'office.send-payslips': (_SLIP, r'send|email|deliver|publish|gui|phat hanh|kirim|mengirim|terbitkan'),
     'office.change-pay': (r'pay|salary|wages?|luong|gaji|upah',
                           r'change|increase|raise|update|pay rise|doi|dieu chinh|tang|cap nhat|ubah|mengubah|naikkan'),
-    'office.record-a-leaver': (r'leaver|leaving|resignation|last (?:working )?day|nghi viec|ngay lam viec cuoi cung|'
-                               r'pengunduran diri|karyawan keluar|hari terakhir',
-                               r'record|approve|register|enter|ghi nhan|duyet|nhap|catat|setujui|menyetujui'),
+    'office.record-a-leaver': (r'leaver|leaving|resign(?:s|ed|ing|ations?)?|quit(?:s|ting)?|last (?:working )?day|'
+                               r'nghi viec|thoi viec|ngay lam viec cuoi cung|pengunduran diri|karyawan keluar|'
+                               r'berhenti kerja|(?:karyawan|pegawai|orang) (?:yang |akan |mau )?berhenti|hari terakhir',
+                               r'record|approve|register|enter|handle|process|what (?:do|should|must|can) (?:i|we) '
+                               r'(?:(?:need|have) to )?do|what next|ghi nhan|duyet|nhap|xu ly|(?:phai|nen|can) lam gi|'
+                               r'catat|setujui|menyetujui|apa yang (?:harus|perlu) (?:saya|kami) lakukan|bagaimana cara'),
     'office.close-the-time': (r'close|lock|chot|khoa|tutup|kunci|mengunci|menutup',
                               r'week|weekly|time|timesheets?|tuan|cong|minggu|mingguan'),
 }
@@ -421,14 +424,18 @@ _EXCLUDE = {
     'office.send-payslips': r'my payslip|my pay slip|cua toi|slip gaji saya|email address|dia chi email',
     'office.change-pay': _SLIP + r'|pay run|pay day|pay date|pay period|pay schedule|pay method|bank|'
                          r'my pay|my salary|ky luong|ngay tra luong|gaji saya|tanggal gaji|rekening',
-    'office.record-a-leaver': r'final pay|final settlement|luong khi nghi viec|my resignation|don nghi viec cua toi|pengunduran diri saya|cancel|huy|batalkan',
+    'office.record-a-leaver': r'final pay|final settlement|luong khi nghi viec|'
+                              r'my (?:resignation|last (?:working )?day)|i (?:(?:m|am|want to) )?(?:leaving|resign(?:ed|ing)?|quit(?:ting)?)|'
+                              r'leaving early|last day of (?:the |this )?(?:week|month|year)|don nghi viec cua toi|'
+                              r'toi (?:muon |sap )?(?:nghi|thoi) viec|pengunduran diri saya|saya (?:mau |ingin )?'
+                              r'(?:resign|berhenti)|cancel|huy|batalkan',
     'office.add-an-employee': (
         r'bank|account|address|salary|wage|contract|photo|picture|avatar|manager|supervisor|'
         r'email|phone|department|job title|pay rate|tax number|dependants?|dependents?|'
         r'tai khoan|ngan hang|dia chi|luong|hop dong|anh|quan ly|cap tren|dien thoai|phong ban|'
         r'rekening|alamat|gaji|kontrak|foto|atasan|manajer|telepon|departemen'
     ),
-    'office.approve-leave': r'duyet chua|da duyet|cho duyet cua toi|nghi viec',
+    'office.approve-leave': r'duyet chua|da duyet|cho duyet cua toi|nghi viec|thoi viec',
     'office.run-a-pay-run': r'send time|gui gio lam|kirim jam kerja|compare|so sanh|bandingkan|pay run for approval|payroll (?:data|file|inputs?)',
     'office.load-pay-data': r'bank|ngan hang|export|download|xuat|unduh',
     'office.check-a-payslip': r'my (?:pay|salary)|own|cua toi|slip gaji saya|send|email|deliver|gui|kirim|final|download|unduh',
