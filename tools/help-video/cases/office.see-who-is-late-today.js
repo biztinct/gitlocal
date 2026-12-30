@@ -50,6 +50,9 @@ async function run(kit) {
   await row(lan.name).waitFor();
   await row(minh.name).waitFor();
   await at('.pbtd-tile.is-on').waitFor({ state: 'detached' }).catch(() => {});
+  await show(row(lan.name).locator('.pbtd-who .n'), words('Lan and Minh are both back on the list.',
+    'Lan và Minh đều đã hiện lại trong danh sách.', 'Lan dan Minh kembali terlihat di daftar.'),
+  undefined, { text: true, park: true, also: [row(minh.name).locator('.pbtd-who .n')] });
   await kit.check('Both people return after clearing the filter', async () =>
     await row(lan.name).isVisible() && await row(minh.name).isVisible() && !await at('.pbtd-tile.is-on').count());
 }

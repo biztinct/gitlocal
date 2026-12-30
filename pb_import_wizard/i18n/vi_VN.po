@@ -463,3 +463,9 @@ msgstr "Mở đợt nhập để kiểm tra trạng thái trước khi bắt đ�
 #: code:addons/pb_import_wizard/static/src/xml/import_wizard.xml:0
 msgid "Start again"
 msgstr "Bắt đầu lại"
+
+#. module: pb_import_wizard
+#. odoo-javascript
+#: code:addons/pb_import_wizard/static/src/xml/import_wizard.xml:0
+msgid "You do not have permission to load pay data. Ask your payroll manager."
+msgstr "Bạn không có quyền nhập dữ liệu lương. Hãy liên hệ với quản lý tiền lương."

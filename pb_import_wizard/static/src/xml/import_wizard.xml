@@ -195,6 +195,7 @@
               <button t-if="state.summary.payslip_run_id" class="iw-outcome link" t-on-click="openRun"><span class="ic"><t t-out="ic('file',18)"/></span><span class="rn" t-esc="state.summary.payslip_run_name"/><span class="l">Open payslip run →</span></button>
             </div>
           </t>
+          <div t-if="state.step === 1 and state.loadDenied" class="iw-errhead" role="alert">You do not have permission to load pay data. Ask your payroll manager.</div>
         </div>
 
         <!-- footer -->

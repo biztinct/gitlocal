@@ -121,7 +121,7 @@ function makeOutline(el, { text, hire }) {
   };
 }
 
-async function wideCue(kit, target, { also = [], pointAt, text, action, pick, beforeMove, keyboard = false, park = false, preoutline = false } = {}) {
+async function wideCue(kit, target, { also = [], pointAt, text, action, pick, beforeMove, keyboard = false, park = false, preoutline = false, captionTop = false } = {}) {
   const pending = kit.pendingCue;
   if (!pending) throw new Error('Expected a caption before the office target');
   kit.pendingCue = null;
@@ -184,6 +184,7 @@ async function wideCue(kit, target, { also = [], pointAt, text, action, pick, be
     const start = Date.now();
     const planned = cueDuration(hire, check.cue, start - kit.started, minimumMs(title, kit.lang, speech.value), kit.meta.readingFloor);
     const cue = { title, start: (start - kit.started) / 1000, end: (start + planned - kit.started) / 1000 };
+    if (captionTop) cue.captionTop = true;
     kit.cues.push(cue);
     if (chapter) kit.chapters.push({ start: kit.cues.length === 1 ? 0 : cue.start, title: chapter });
     if (beforeMove) {

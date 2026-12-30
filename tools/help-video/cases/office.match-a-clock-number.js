@@ -5,7 +5,7 @@ const meta = timeGuide('match-a-clock-number', 'time', 'Time > Time clocks',
   '[data-coach="wf-time"]', words('Match a clock number to a person',
     'Ghép số trên máy chấm công với nhân viên', 'Cocokkan nomor mesin absensi dengan karyawan'),
   words(['match a clock number', 'assign a clock number'],
-    ['ghép số trên máy', 'gán mã chấm công'],
+    ['ghép số trên máy', 'gán mã chấm công', 'khớp số máy chấm công'],
     ['cocokkan nomor mesin absensi', 'hubungkan nomor absen']));
 
 async function run(kit) {
@@ -33,9 +33,24 @@ async function run(kit) {
     words('Confirm the match', 'Kiểm tra kết quả ghép', 'Pastikan kecocokan')), ([code]) => code === '7316');
   assert.ok(result.ok && result.paired === 2);
   await row.waitFor({ state: 'hidden' });
-  await show('.pbck-card.pbck-sec.is-zero:not([data-block]) .pbck-zero',
-    words('The list is clear. Every number now matches a person.', 'Danh sách đã trống. Mọi số đều đã khớp với nhân viên.',
-      'Daftarnya kosong. Semua nomor sudah cocok dengan karyawan.'));
+  const matched = at('.pbck-card.pbck-sec.is-zero:not([data-block]) .pbck-zero');
+  await matched.waitFor();
+  // assign_code also rechecks every terminal. Sunrise was already silent.
+  // Read the refreshed alert and keep its heading clear of the hub banner.
+  const attention = at('.pbck-attn.is-act');
+  const heading = attention.locator('.pbck-attn__h');
+  const warning = attention.locator('.pbck-attn__txt').filter({ hasText: 'Sunrise' });
+  await warning.waitFor();
+  await attention.evaluate(el => el.scrollIntoView({ block: 'center', inline: 'nearest', behavior: 'instant' }));
+  const lens = await office.call('pb.clock.lens', 'get_lens', []);
+  assert.equal(lens.unknown.total, 0);
+  assert.ok(lens.attention.items.some(item => item.kind === 'silent' && item.text.includes('Sunrise')));
+  await show(matched, words('Both punches for this number now belong to Mai.',
+    'Cả hai lượt chấm của số này đã được ghi cho Mai.', 'Kedua catatan nomor ini sekarang milik Mai.'),
+  undefined, { also: [heading], park: true });
+  await show(heading, words('The alert is separate. The Sunrise clock has stopped reporting.',
+    'Cảnh báo này là việc khác. Máy Sunrise đã ngừng gửi dữ liệu.',
+    'Peringatan ini terpisah. Mesin Sunrise berhenti mengirim data.'), undefined, { also: [warning], park: true });
   await kit.check('Mai owns the number and both punches make one attendance record', async () => {
     const people = await office.call('pb.clock.lens', 'search_people', ['Mai Le']);
     const mai = people.find(p => p.name === 'Mai Le' && p.active);

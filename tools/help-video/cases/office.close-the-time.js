@@ -8,7 +8,7 @@ const meta = {
   workforceLens: 'close',
   ready: '[data-coach="wf-close"] .pbmc-title',
   title: words('Check and close a week of time', 'Kiểm tra và chốt công một tuần', 'Periksa dan tutup jam kerja mingguan'),
-  ask: words(['weekly close', 'check hours', 'lock a week', 'send time to payroll'],
+  ask: words(['weekly close', 'close the week', 'lock a week', 'send time to payroll'],
     ['chốt công tuần', 'kiểm tra giờ làm', 'khóa tuần', 'gửi giờ làm để tính lương'],
     ['tutup minggu', 'periksa jam kerja', 'kunci minggu', 'kirim jam kerja ke penggajian']),
 };

@@ -1043,3 +1043,9 @@ msgstr "Không có vấn đề nào trong phòng ban này"
 #: code:addons/pb_mission/static/src/xml/pb_dock.xml:0
 msgid "Sent on"
 msgstr "Gửi lúc"
+
+#. module: pb_mission
+#. odoo-javascript
+#: code:addons/pb_mission/static/src/js/pb_mission.js:0
+msgid "Patterns"
+msgstr "Xoay ca"

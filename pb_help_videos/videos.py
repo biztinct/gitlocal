@@ -399,6 +399,13 @@ def _matches_text(row, query):
 _LEAVE = r'leave|time off|days? off|holidays?|vacation|nghi phep|don nghi|cuti'
 _SLIP = r'payslips?|pay slips?|salary slips?|phieu luong|slip gaji'
 _CLOCK = r'clock(?: in| out| time)?|punch|timesheet|cham cong|absen|lembar waktu'
+_OTHER_WORKER = (r'for (?:one of (?:my|our|the) |an? |my |another |one )?'
+                 r'(?:employees?|people|person|workers?|team members?|colleagues?|someone|staff)|'
+                 r'on behalf of|cho (?:nguoi khac|nhan vien|mot nguoi trong nhom)|'
+                 r'untuk (?:karyawan|pegawai|staf|orang lain|anggota tim)')
+# A name may follow "add overtime for". Keep personal requests and dates separate.
+_NAMED_OVERTIME = (r'add overtime for (?!(?:me|my|myself|today|tomorrow|yesterday|last|next|this|the|approval|\w+day)\b)'
+                   r'[a-z]+(?: [a-z]+){0,2}$')
 _TASKS = {
     'office.find-someone': (r'(?:find|look up|search for) (?:an? |the )?(?:employee|staff member|someone)|'
                             r'check .*payroll readiness|(?:tim|tra cuu) (?:mot |ho so )?nhan vien|'
@@ -485,9 +492,8 @@ _TASKS = {
     'office.copy-last-weeks-shifts': (r'copy|duplicate|sao chep|chep lai|chep ca|menyalin|salin|duplikasi',
                                       r'week|shifts?|roster|schedule|tuan|ca|lich lam viec|sif|shift|jadwal'),
     'office.ask-overtime-for-someone': (r'overtime|ot|extra hours|tang ca|lam them gio|lembur',
-                                         r'ask|request|apply|submit|create|xin|dang ky|tao|gui|ajukan|mengajukan|(?:me)?minta',
-                                         r'for (?:an? |my |another |one )?(?:employee|person|worker|team member|colleague|someone|staff)|'
-                                         r'on behalf of|cho (?:nguoi khac|nhan vien|mot nguoi trong nhom)|untuk (?:karyawan|pegawai|staf|orang lain|anggota tim)'),
+                                         r'ask|request|apply|submit|create|add|xin|dang ky|tao|gui|ajukan|mengajukan|(?:me)?minta',
+                                         _OTHER_WORKER + '|' + _NAMED_OVERTIME),
     'office.make-a-shift-pattern': (r'shifts?|roster|ca|sif|shift|jadwal',
                                     r'repeat(?:ing)?|recurring|rotation|patterns?|mau (?:lich )?ca|xoay|lap lai|luan phien|pola|berulang|rotasi'),
     'office.reopen-a-locked-week': (r'reopen|unlock|open again|mo lai|mo khoa|(?:mem)?buka (?:kembali|kunci)',
@@ -498,7 +504,7 @@ _TASKS = {
                                    r'stopped|stops|silent|offline|resend|send again|ngung|mat ket noi|gui lai|berhenti|kirim ulang|terputus'),
     'office.match-a-clock-number': (r'clock number|machine number|number on the (?:clock|machine)|ma cham cong|so tren may|so may cham cong|'
                                     r'nomor mesin|nomor absen',
-                                    r'match|assign|link|map|ghep|gan|lien ket|(?:men)?cocokkan|(?:meng)?hubungkan|pasangkan'),
+                                    r'match|assign|link|map|ghep|khop|gan|lien ket|(?:men)?cocokkan|(?:meng)?hubungkan|pasangkan'),
     'office.give-a-loan': (r'loan|salary advance|pay advance|khoan vay|cho vay|tam ung luong|pinjaman|uang muka gaji',
                            r'give|add|create|set up|issue|lap|tao|cho|buat|beri|(?:mem)?berikan|mencatat'),
     'office.run-a-pay-run': (r'run (?:a |the )?(?:payroll|pay)|process (?:the )?payroll|'
@@ -542,7 +548,7 @@ _EXCLUDE = {
     'leave.ask-for-days-off': r'approve|approved|cancel|withdraw|status|duyet|huy|rut|setujui|batalkan|tarik|'
                               r'half|nua ngay|setengah|balance|upload|attach|document|medical|sick note',
     'office.see-who-is-late-today': r'missing clock|missing punch|late fee|late pay|leave|yesterday|payslips?|salary|bonus',
-    'office.check-hours-and-download': r'my hours|my timesheet|cua toi|jam kerja saya|payslips?',
+    'office.check-hours-and-download': r'my hours|my timesheet|cua toi|jam kerja saya|payslips?|close|closing|lock|unlock|reopen',
     'office.ask-overtime-for-someone': r'approve|reject|duyet|tu choi|tolak|setujui',
     'office.approve-several-requests': r'pay runs?|payroll|bank|dot luong|penggajian',
     'office.reopen-a-locked-week': r'my timesheet|cua toi|saya sendiri',
@@ -554,9 +560,7 @@ _EXCLUDE = {
     'office.close-the-time': r'reopen|unlock|mo khoa|mo lai|(?:mem)?buka (?:kunci|kembali)|download|export|tai|xuat|(?:meng)?unduh|(?:meng)?ekspor',
     'time.clock-in-and-out': r'upload|import|clock number|time clock|clock machine|may cham cong|mesin absen(?:si)?|nomor absen|'
                              r'bang cham cong|fix|correct|forgot|missed|missing|wrong|sua|quen|thieu|lupa|perbaiki|salah',
-    'time.ask-for-overtime': r'for (?:an? |my |another |one )?(?:employee|person|worker|team member|colleague|someone|staff)|'
-                             r'on behalf of|cho (?:nhan vien|nguoi khac|mot nguoi trong nhom)|untuk (?:karyawan|pegawai|staf|orang lain|anggota tim)|'
-                             r'cancel|withdraw|reject|approve|(?<!gui )duyet|huy|rut|batalkan|tarik|setujui|menyetujui',
+    'time.ask-for-overtime': _OTHER_WORKER + r'|cancel|withdraw|reject|approve|(?<!gui )duyet|huy|rut|batalkan|tarik|setujui|menyetujui',
     'time.see-and-confirm-shifts': r'copy|duplicate|repeat(?:ing)?|patterns?|rotation|recurring|sao chep|chep lai|chep ca|menyalin|mau (?:lich )?ca|xoay|lap lai|'
                                   r'luan phien|pola|berulang|salin|duplikasi|rotasi|change|swap|edit|cancel|doi ca|tukar|ubah|plan|publish|assign|schedule (?:next week s )?shifts|'
                                   r'xep|phan ca|cong khai|lap lich|atur|buat|terbitkan|susun',

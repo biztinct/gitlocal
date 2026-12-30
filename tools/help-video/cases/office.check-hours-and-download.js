@@ -4,7 +4,7 @@ const { timeGuide, scene, words, nextWeekday } = require('../time-story');
 const meta = timeGuide('check-hours-and-download', 'time', 'Time > Hours grid',
   '[data-coach="wf-time"]', words('Check hours and download the sheet',
     'Kiểm tra giờ làm và tải bảng giờ làm', 'Periksa jam kerja dan unduh tabelnya'),
-  words(['download hours', 'export the hours grid'],
+  words(['check hours', 'download hours', 'export the hours grid'],
     ['tải bảng giờ làm', 'xuất giờ làm'],
     ['unduh jam kerja', 'ekspor jam kerja']));
 

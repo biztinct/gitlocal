@@ -41,8 +41,7 @@ msgid ""
 "A check-in later than the shift start by more than this many minutes counts "
 "as late."
 msgstr ""
-"Việc nhận phòng muộn hơn thời gian bắt đầu ca nhiều hơn số phút này sẽ được "
-"tính là muộn."
+"Nếu vào ca muộn hơn số phút này, nhân viên được tính là đi trễ."
 
 #. module: pb_attendance_flow
 #: model:ir.model.fields,help:pb_attendance_flow.field_pb_attendance_rule__grace_out_minutes
@@ -50,8 +49,7 @@ msgid ""
 "A check-out earlier than the shift end by more than this many minutes counts"
 " as an early departure."
 msgstr ""
-"Việc trả phòng sớm hơn thời gian ca làm việc kết thúc nhiều hơn số phút này "
-"được coi là khởi hành sớm."
+"Nếu ra về trước giờ kết thúc ca quá số phút này, nhân viên được tính là về sớm."
 
 #. module: pb_attendance_flow
 #. odoo-python
@@ -164,8 +162,7 @@ msgid ""
 "An attendance still open (no check-out) this many hours after check-in is "
 "flagged as a missing check-out."
 msgstr ""
-"Việc chấm công vẫn mở (không trả phòng) nhiều giờ sau khi nhận phòng sẽ bị "
-"gắn cờ là thiếu lượt trả phòng."
+"Nếu sau số giờ này kể từ giờ vào mà chưa có giờ ra, hệ thống sẽ báo thiếu giờ ra."
 
 #. module: pb_attendance_flow
 #. odoo-javascript
@@ -287,13 +284,13 @@ msgstr "Quay lại bản đồ"
 #. odoo-python
 #: code:addons/pb_attendance_flow/wizards/attendance_import.py:0
 msgid "Bad check-out time"
-msgstr "Thời gian trả phòng không tốt"
+msgstr "Giờ ra không hợp lệ"
 
 #. module: pb_attendance_flow
 #. odoo-python
 #: code:addons/pb_attendance_flow/wizards/attendance_import.py:0
 msgid "Bad or missing check-in time"
-msgstr "Thời gian nhận phòng không đúng hoặc bị thiếu"
+msgstr "Giờ vào bị thiếu hoặc không hợp lệ"
 
 #. module: pb_attendance_flow
 #. odoo-python
@@ -305,7 +302,7 @@ msgstr "Ngày xấu hoặc bị thiếu"
 #. odoo-javascript
 #: code:addons/pb_attendance_flow/static/src/xml/pb_attendance_flow.xml:0
 msgid "CSV or XLSX · columns: Employee · Date · Check-in · Check-out"
-msgstr "CSV hoặc XLSX · cột: Nhân viên · Ngày · Nhận phòng · Trả phòng"
+msgstr "CSV hoặc XLSX · cột: Nhân viên · Ngày · Giờ vào · Giờ ra"
 
 #. module: pb_attendance_flow
 #: model:ir.model.fields,field_description:pb_attendance_flow.field_hr_attendance_correction__can_approve
@@ -332,13 +329,13 @@ msgstr "Hủy bỏ"
 #. odoo-javascript
 #: code:addons/pb_attendance_flow/static/src/xml/pb_attendance_flow.xml:0
 msgid "Check-in"
-msgstr "Nhận phòng"
+msgstr "Giờ vào"
 
 #. module: pb_attendance_flow
 #. odoo-javascript
 #: code:addons/pb_attendance_flow/static/src/xml/pb_attendance_flow.xml:0
 msgid "Check-out"
-msgstr "Trả phòng"
+msgstr "Giờ ra"
 
 #. module: pb_attendance_flow
 #. odoo-python
@@ -508,7 +505,7 @@ msgstr "Nhân viên"
 #: code:addons/pb_attendance_flow/static/src/xml/pb_attendance_flow.xml:0
 msgid "Employee (badge or name), Date, Check-in, and optionally Check-out."
 msgstr ""
-"Nhân viên (huy hiệu hoặc tên), Ngày, Nhận phòng và Trả phòng tùy chọn."
+"Nhân viên (mã thẻ hoặc tên), Ngày, Giờ vào và Giờ ra (không bắt buộc)."
 
 #. module: pb_attendance_flow
 #. odoo-python
@@ -525,7 +522,7 @@ msgstr "Trống = mặc định toàn cầu cho mọi công ty."
 #. odoo-python
 #: code:addons/pb_attendance_flow/models/attendance_correction.py:0
 msgid "Enter a check-in time before submitting."
-msgstr "Nhập thời gian nhận phòng trước khi gửi."
+msgstr "Nhập giờ vào trước khi gửi."
 
 #. module: pb_attendance_flow
 #. odoo-python
@@ -534,7 +531,7 @@ msgid ""
 "Enter the corrected check-in and/or check-out time before submitting an "
 "adjustment."
 msgstr ""
-"Nhập thời gian nhận phòng và/hoặc trả phòng đã sửa trước khi gửi điều chỉnh."
+"Nhập giờ vào, giờ ra hoặc cả hai sau khi sửa rồi gửi yêu cầu điều chỉnh."
 
 #. module: pb_attendance_flow
 #: model:ir.model.fields,field_description:pb_attendance_flow.field_hr_attendance__pb_entry_source
@@ -792,7 +789,7 @@ msgstr "Thông báo"
 #: code:addons/pb_attendance_flow/models/attendance_cockpit.py:0
 #: code:addons/pb_attendance_flow/static/src/js/pb_attendance_flow.js:0
 msgid "Missing check-out"
-msgstr "Thiếu trả phòng"
+msgstr "Thiếu giờ ra"
 
 #. module: pb_attendance_flow
 #. odoo-javascript
@@ -826,7 +823,7 @@ msgstr "Đăng ký mới"
 #. module: pb_attendance_flow
 #: model:ir.model.fields,field_description:pb_attendance_flow.field_hr_attendance_correction__new_check_out
 msgid "New Check-Out"
-msgstr "Trả phòng mới"
+msgstr "Giờ ra mới"
 
 #. module: pb_attendance_flow
 #: model:ir.model.fields,field_description:pb_attendance_flow.field_hr_attendance_correction__activity_calendar_event_id
@@ -1127,7 +1124,7 @@ msgstr "cú đấm mục tiêu"
 #. odoo-python
 #: code:addons/pb_attendance_flow/models/attendance_correction.py:0
 msgid "The check-out cannot be before the check-in."
-msgstr "Việc trả phòng không thể diễn ra trước khi nhận phòng."
+msgstr "Giờ ra không thể trước giờ vào."
 
 #. module: pb_attendance_flow
 #: model:ir.model.constraint,message:pb_attendance_flow.constraint_pb_attendance_rule_variance_minutes_bounds

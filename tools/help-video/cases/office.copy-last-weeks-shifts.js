@@ -45,7 +45,8 @@ async function run(kit, { t }) {
   words('Check the drafts', 'Kiểm tra ca nháp', 'Periksa draf'));
   await show(at('.pbsc-report__row .why').first(), words('Read each reason. A shift already here can block a copy.',
     'Đọc từng lý do. Ca đã có có thể khiến ca mới bị bỏ qua.', 'Baca setiap alasan. Sif yang sudah ada bisa menghalangi salinan.'));
-  await click(button, words('Choose @ to return to the original week.', 'Chọn @ để quay lại tuần gốc.', 'Pilih @ untuk kembali ke minggu asal.'));
+  await click(button, words('Choose @ to return to the original week.', 'Chọn @ để quay lại tuần gốc.',
+    'Pilih @ untuk kembali ke minggu asal.'), undefined, { captionTop: true });
   await week(dest, () => tap(arrow + ':not(:has(.wfctx-flip))', words('Move forward to check the new week.',
     'Sang tuần kế tiếp để kiểm tra lịch mới.', 'Maju satu minggu untuk memeriksa jadwal baru.'), undefined, { keyboard: true }));
   const badge = at('.pbsc-tools button.primary .pbsc-badge');

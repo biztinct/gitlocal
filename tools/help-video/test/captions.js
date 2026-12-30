@@ -28,6 +28,9 @@ assert.equal(vtt(chapters, 63.125, 'vi'), [
   '00:01:00.000 --> 00:01:03.125 ' + settings, 'A &amp; B &lt; C', '',
 ].join('\n'));
 console.log('PASS WebVTT cue boundaries, final duration, placement, Vietnamese and escaping');
+const moved = vtt([{ start: 1, end: 5, title: short, captionTop: true }, { start: 7, title: short }], 10, 'en');
+assert.match(moved, /00:00:01.000 --> 00:00:05.000 line:10%/);
+assert.match(moved, /00:00:07.000 --> 00:00:10.000 line:88%/);
 for (const amp of ['&', '&amp;']) {
   const cues = [{ start: 0, end: 5, title: { en: 'Lock week ' + amp + ' send to payroll' } },
     { start: 9, title: { en: 'Week locked' } }];

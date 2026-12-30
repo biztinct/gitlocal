@@ -1,11 +1,33 @@
 # Time videos · what still needs checking
 
-Five Time cases passed run 1. Keep them and the four passing Pay recordings. The [report](B2_TIME_VIDEOS_REPORT.md) lists the five reruns and the practice app restart. No data changed.
+## After the end-of-batch check
+
+Restart the private practice app with the updated files before recording. No seed data changed. Reuse the main snapshots while the Vietnam date is unchanged. After midnight in Vietnam, refresh the dated copies as usual. Use the [report](B2_TIME_VIDEOS_REPORT.md) for setup and export.
+
+Run these from the recording terminal in `tools/help-video` with the usual reset.
+
+```sh
+node run.js office.match-a-clock-number --lang all
+node run.js office.see-who-is-late-today --lang all
+node run.js office.make-a-shift-pattern --lang vi
+node run.js office.upload-a-punch-file --lang vi
+```
+
+- **Match a clock number.** Matching runs the clock check immediately. Scheduled checks are off in practice. Sunrise had already been silent for more than 15 minutes, so this check finds an existing problem. Keep the clock disconnected for the recovery lesson. Check that the two punches belong to Mai, the unmatched list is empty, and the full Attention heading and Sunrise warning are visible in both languages.
+- **Today.** Check that the last caption shows both Lan and Minh after Clear. At 320, 390 and 480 px, also check the full department and day, menu labels, job and shift details, counters and the person drawer. Compare the desktop board with the previous recording.
+- **Vietnamese pictures.** The old Patterns picture cuts off the selected button below its icon at 3 seconds. Check that **Xoay ca** is readable. At 10 seconds in Import, check **mã thẻ**, **Giờ vào** and **Giờ ra**.
+- **Subtitles only.** The existing English picture of the bank file has updated English and Indonesian subtitle files. Each instruction now breaks at the speech pause within the same time window. No picture, voice or other cue moved. The Done, Send for approval and Choose file captions now sit near the top on both pictures in all three languages. Include the updated private subtitle files from `tools/help-video/out` when exporting both batches. Check placement in the office player.
+
+## Cosmetic, listed
+
+- Hours grid can show an empty search message before a filter is entered. The lesson closes the panel before reading the grid.
+- Today and the upload preview can say “1 people” in English. The lessons highlight the name or punch count.
+- The Schedule copy dialog, skipped rows and overtime card can show year-month-day dates. The captions describe the day or week.
+- The clock menu can show the device time zone.
 
 ## Run 1 follow-up
 
 - Check both screen languages. The pointer should land on the tab icon without opening Learn. Check the Hours grid, Import and both Time clocks recordings. On Today, check that the tiles form a row and that Lan Nguyen, her 08:30 arrival and the late minutes are fully readable beside the map.
-- **Cosmetic issues left in place.** Hours grid can show an empty search message when no filter has been entered. The lesson closes the panel before reading the grid. Today can say “1 people” after filtering. The lesson highlights the name, time and late minutes instead of the count.
 - The practice log counts 54 empty-user errors and 54 unpacking errors. The supplied extract has no traceback or request details. If these recur, keep one full traceback with the time and case so the source can be checked. The failed steps themselves show a covered target.
 
 ## Before recording
