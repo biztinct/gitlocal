@@ -2,7 +2,7 @@
 <templates xml:space="preserve">
   <t t-name="biz_access.StudioExtension" t-inherit="biz_access.PbAccessBoard" t-inherit-mode="extension">
     <xpath expr="//div[contains(@class, 'pbva-head-id')]/h2" position="replace"><h2 t-if="!props.embedded" class="pbva-h">Access Studio</h2></xpath>
-    <xpath expr="//p[@class='pbva-s']" position="replace"><p class="pbva-s"><t t-if="studioLocal">Choose an area to manage access. Screens shows the shared menu for the whole company.</t><t t-else="">Profiles, roles and permissions — with a clear explanation for every person.</t></p></xpath>
+    <xpath expr="//p[@class='pbva-s']" position="replace"><p class="pbva-s"><t t-if="studioLocal">Manage access to the work in this menu. Shared definitions and administration live in Access Studio.</t><t t-else="">Profiles, roles and permissions — with a clear explanation for every person.</t></p></xpath>
     <xpath expr="//div[@class='pbva-bar']" position="before">
       <div class="pbva-studio-scope">
         <label t-if="!studioLocal">Access category <select class="pbva-in" aria-label="Access category" t-model="state.workspace" t-on-change="setWorkspace">
@@ -13,7 +13,7 @@
         <button t-if="studio.central_owner &amp;&amp; !studioLocal" class="pbim-btn ghost" t-on-click="studioOwners">Category owners</button>
         <button t-if="studioLocal" class="pbim-btn ghost" t-on-click="() => this.studioOpenCentral()">Open Access Studio</button>
       </div>
-      <p t-if="studioLocal" class="pbva-hint"><t t-esc="studioFocus?.description"/></p>
+      <p t-if="studioLocal" class="pbva-hint"><t t-esc="studioFocus?.description"/> <span>Shared profiles retain their complete role list.</span> <button class="pbva-linkbtn" t-on-click="() => this.studioOpenCentral('reviews')">Requests &amp; reviews</button> · <button class="pbva-linkbtn" t-on-click="() => this.studioOpenCentral('studio_history')">History</button></p>
       <p t-if="state.studioError" class="pbva-studio-error" role="alert" t-esc="state.studioError"/>
     </xpath>
     <xpath expr="//div[@class='pbva-bar']/div[@class='pbva-chips']" position="replace"><p t-if="state.lens === 'roles' &amp;&amp; !studioCanManage &amp;&amp; !studioLocal" class="pbva-hint">Showing roles owned by the selected access category. Use the category selector to browse another area.</p></xpath>
@@ -56,7 +56,7 @@
 
   <t t-name="biz_access.StudioPanels">
     <section t-if="state.lens === 'roles' &amp;&amp; studioLocal" class="pbva-studio-panel">
-      <div class="pbva-studio-title"><div><h3>Roles for <t t-esc="studioFocus?.label"/></h3><p>Select View in Access Studio to check or change a role’s permissions.</p></div></div>
+      <div class="pbva-studio-title"><div><h3>Roles for <t t-esc="studioFocus?.label"/></h3><p>These are shared roles. Their complete permissions are defined in Access Studio.</p></div></div>
       <input class="pbva-in" type="search" aria-label="Find a role" placeholder="Find a role" t-model="state.studioRoleSearch"/>
       <div class="pbva-studio-grid"><article t-foreach="studioRoleChoices" t-as="role" t-key="role.id" class="pbva-studio-card"><h4 t-esc="role.name"/><p t-esc="role.description"/><p class="pbva-hint">Access category: <t t-esc="studio.workspaces.find(w => w.key === role.workspace)?.label"/></p><button class="pbim-btn ghost" t-on-click="() => this.studioOpenCentral('roles', role)">View in Access Studio</button></article></div>
       <p t-if="!studioRoleChoices.length" class="pbva-hint">No roles match this area. Open Access Studio to browse the complete catalogue.</p>
