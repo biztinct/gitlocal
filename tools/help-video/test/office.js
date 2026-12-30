@@ -15,7 +15,7 @@ const { writeCatalog } = require('../catalog');
 const { minimumMs, screenWords, vtt } = require('../captions');
 
 const keys = caseKeys().filter(key => key.startsWith('office.'));
-assert.equal(keys.length, 30);
+assert.equal(keys.length, 40);
 const { meta } = loadCase(keys[0]);
 const kit = new Kit(meta);
 assert.deepEqual(kit.profile.viewport, { width: 1280, height: 720 });
@@ -353,7 +353,7 @@ async function overlays(key) {
     const office = new Office(page, meta, cfg.langs.en);
     let inspect, visible = false;
     const element = name => ({
-      className: name, classList: { contains: token => name.split(' ').includes(token) },
+      textContent: '', className: name, classList: { contains: token => name.split(' ').includes(token) },
       checkVisibility: () => name !== className || visible,
       getBoundingClientRect: () => ({ width: 80, height: 40, left: 10, top: 10, right: 90, bottom: 50 }),
     });
@@ -361,6 +361,11 @@ async function overlays(key) {
     let elements = ['lrn-fab', 'lrn-i', 'o_notification', className].map(element);
     // Undo may coexist with a real release or tour. It must never mask one.
     if (clock) elements.unshift(element(undo));
+    if (key === 'office.change-a-manager') {
+      const buttons = [{ textContent: 'Hoàn tác' }];
+      elements.unshift({ ...element('o_notification move'), textContent: 'Lan Nguyen → Hoa Pham',
+        querySelectorAll: () => buttons, querySelector: () => buttons[0] });
+    }
     // Simulate a fresh window and document on every navigation. Only this
     // tab's session storage and the registered context scripts survive.
     const storage = new Map();
@@ -958,8 +963,8 @@ async function settling() {
 
 function catalog() {
   const active = caseKeys().map(key => loadCase(key).meta).filter(item => !item.parked);
-  assert.equal(active.length, 50);
-  assert.equal(active.flatMap(item => screenLanguages(item)).length, 120);
+  assert.equal(active.length, 60);
+  assert.equal(active.flatMap(item => screenLanguages(item)).length, 140);
   for (const item of active) {
     const wide = item.shape === 'wide';
     assert.deepEqual(screenLanguages(item), wide ? ['en', 'vi'] : cfg.languages);
@@ -1126,7 +1131,11 @@ async function newOfficeStories() {
   const time = keys.map(key => loadCase(key).meta).filter(item => item.set === 8);
   assert.equal(time.length, 10);
   assert.ok(time.every(item => item.workforceLens && item.variant === 'main'));
-  for (const item of [...stories, ...pay, ...time]) {
+  const people = keys.map(key => loadCase(key).meta).filter(item => item.set === 9);
+  assert.equal(people.length, 10);
+  assert.ok(people.every(item => item.hub.key === 'people' && item.variant === 'main'));
+  assert.doesNotMatch(fs.readFileSync(path.join(__dirname, '../people-story.js'), 'utf8'), cfg.brandWord);
+  for (const item of [...stories, ...pay, ...time, ...people]) {
     assert.ok(item.ready && item.login === 'hoa@sunrise.example');
     const saved = officeStorage('http://localhost', item.workforceLens, item).origins[0].localStorage;
     const storage = Object.fromEntries(saved.map(({ name, value }) => [name, value]));
@@ -1161,6 +1170,7 @@ async function test() {
   await preferences();
   await overlays('office.plan-shifts');
   await overlays('office.fix-a-clock-time');
+  await overlays('office.change-a-manager');
   await pointerSafety();
   await leaveLayout();
   await weeklyClose();

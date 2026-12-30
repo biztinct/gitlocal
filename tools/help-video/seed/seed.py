@@ -2010,6 +2010,103 @@ def seed_b2(db, today, variant):
     return result
 
 
+def b3_probation(db, office, mai, end):
+    if mai.trial_date_end != end:
+        mai.trial_date_end = end
+    if mai.pb_probation_state != 'in_probation':
+        mai._pb_set_probation_state('in_probation')
+    policy = ensure(db['pb.probation.policy'], dict(name='Sales', company_id=db.company.id),
+                    sequence=-100, hr_reviewer_id=office.uid)
+    expect('reviewer', office.uid, policy.hr_reviewer_id.id)
+    review = ensure(db['pb.probation.review'], dict(employee_id=mai.id, kind='probation',
+                    trial_end=end, company_id=db.company.id), policy_id=policy.id,
+                    state='verdict', pb_manager_quality='3', pb_manager_culture='3',
+                    pb_manager_adaptability='3', pb_manager_initiative='3')
+    if review.pb_gate == 'manager':
+        review._ensure_one_on_one()
+        review.one_on_one_checkin_id.sudo().write({'state': 'done'})
+        review.action_verdict('pass',
+            strengths='Liên hệ lại với khách hàng đúng hẹn.' if SCREEN == 'vi' else 'Follows up with customers on time.',
+            improvements='Ghi lại từng cuộc gọi ngay trong ngày.' if SCREEN == 'vi' else 'Record each call the same day.')
+    data = office['pb.probation'].get_person(mai.id)
+    expect('HR decision due', (review.id, str(end), 'hr', False, 'pass'),
+           (data['row']['review_id'], data['row']['trial_end'], data['sop']['gate'],
+            data['sop']['leadership'], data['sop']['proposal']['verdict']))
+    return review.id
+
+
+def b3_joining(db, office, first_day):
+    # One existing invitation for the arrival instructions. The other
+    # invitation is created on camera. Neither has an email address.
+    board = office['pb.joining.board']
+    rows = db['pb.joining'].search([('company_id', '=', db.company.id)])
+    if not rows:
+        board.invite(dict(name='An Bui', phone='0000000102', first_day=str(first_day),
+                          payroll_country='VN', lang=LANGUAGE,
+                          job_title='Trợ lý kinh doanh' if SCREEN == 'vi' else 'Sales assistant'))
+        rows = db['pb.joining'].search([('company_id', '=', db.company.id)])
+    expect('only practice invitation', ['An Bui'], rows.mapped('name'))
+    data = board.get_one(rows.id)
+    expect('manual invitation', (True, 'invited', str(first_day), 'pass_on', '', False),
+           (data['can_manage'], data['state'], data['first_day'], data['link']['mode'],
+            data['link']['sent_at'], bool(rows.email)))
+    return rows.id
+
+
+def seed_b3(db, today, variant):
+    expect('People copy', True, OFFICE and SCREEN in ('en', 'vi') and variant == 'main')
+    company = db.company
+    expect('practice company', COMPANY, company.name)
+    servers = db['ir.mail_server']
+    servers.search([('active', '=', True)]).write({'active': False})
+    expect('outgoing servers', 0, servers.search_count([('active', '=', True)]))
+    params = db['ir.config_parameter']
+    for key in ('pb_contract_lifecycle.contract_mail', 'pb_probation.probation_mail', 'pb_hiring.candidate_mail'):
+        params.set_param(key, '0')
+        expect('mail off', '0', params.get_param(key))
+    staff = db['hr.employee'].search([('company_id', '=', company.id)])
+    expect('practice staff only', sorted(name for name, _ in PEOPLE.values()), sorted(staff.mapped('name')))
+    people = {k: find(db['hr.employee'], company_id=company.id, name=name) for k, (name, _) in PEOPLE.items()}
+    lan, mai, hoa = people['lan'], people['mai'], people['hoa'].user_id
+    expect('practice officer', ('hoa@sunrise.example', company.ids, LANGUAGE),
+           (hoa.login, hoa.company_ids.ids, hoa.lang))
+    for group in ('hr.group_hr_manager', 'pb_lifecycle.group_lifecycle_manager'):
+        if db.ref(group) not in hoa.group_ids:
+            hoa.write({'group_ids': [Command.link(db.ref(group).id)]})
+    office = portal_session(db, people['hoa'])
+    expect('no administration rights', False, office.user.has_group('base.group_system'))
+    for emp, code, number in ((lan, 'SUN031', '4101'), (mai, 'SUN032', '4102')):
+        if not emp.barcode:
+            emp.barcode = code
+        expect('update row', (code, people['minh'].id, False),
+               (emp.barcode, emp.parent_id.id, emp.work_phone == number))
+    # Only the disposable copy accepts these two practice changes directly.
+    company.pb_records_sheet_details_now = True
+    routes = {key: db['biz.approval.seed'].set_no_approval_needed(company, key).id
+              for key in ('records', 'jobchange')}
+    expect('People actions', (True, True, True, True, True),
+           (office['pb.updates.desk']._gate()._may_write('hr.employee'),
+            office['pb.job.change.board']._can(), office['pb.orgchart']._may_write(),
+            office['pb.contractlife']._can_write(), office['pb.probation']._can_write()))
+    contract = find(db['hr.contract'], employee_id=lan.id, name='HV Sales contract')
+    if not contract.date_end:
+        contract.date_end = today + 2 * WEEK
+    expect('expiring contract', ('open', today + 2 * WEEK), (contract.state, contract.date_end))
+    decision = db['pb.contract.review'].open_for(contract)
+    expect('visible review', decision.id, office['pb.contractlife'].get_contract(contract.id)['review_id'])
+    profile = office['pb.people'].get_employee_360(lan.id)['profile']
+    expect('payroll warning', (contract.id, False), (profile['contract']['id'], bool(profile['statutory']['bank'])))
+    docs = office['pb.people'].get_employee_documents(mai.id)
+    expect('empty CV section', (1, 0), (sum(c['code'] == 'RESUME' for c in docs['categories']),
+           sum(d['category_code'] == 'RESUME' for d in docs['documents'])))
+    return dict(variant=variant, today=str(today), company=company.id, officer=office.uid,
+                employees={key: emp.id for key, emp in people.items()}, routes=routes,
+                contract=contract.id, decision=decision.id, end=str(contract.date_end),
+                probation=b3_probation(db, office, mai, today + WEEK),
+                joining=b3_joining(db, office, monday(today) + WEEK))
+
+
+
 def seed(shell):
     expect('practice database', 'hv_demo', shell.cr.dbname)
     if not os.environ.get('HV_PASSWORD', '').strip():
@@ -2023,9 +2120,10 @@ def seed(shell):
     variant = os.environ.get('HV_N4')
     batch = os.environ.get('HV_B1')
     time_batch = os.environ.get('HV_B2')
-    if sum(map(bool, (batch, variant, time_batch))) > 1:
+    people_batch = os.environ.get('HV_B3')
+    if sum(map(bool, (batch, variant, time_batch, people_batch))) > 1:
         raise ValueError('Choose one practice batch')
-    if variant or batch or time_batch:
+    if variant or batch or time_batch or people_batch:
         shell.cr.execute('SELECT inet_server_port()')
         expect('private practice port', 5544, shell.cr.fetchone()[0])
     today = datetime.now(ZONE).date()
@@ -2035,6 +2133,8 @@ def seed(shell):
     enable_languages(admin)
     app_name = brand_recording_site(admin)
     db = admin(context=dict(context, allowed_company_ids=company.ids))
+    if people_batch:
+        return seed_b3(db, today, people_batch)
     if time_batch:
         return seed_b2(db, today, time_batch)
     if batch:

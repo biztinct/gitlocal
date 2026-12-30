@@ -3453,5 +3453,556 @@
         "captions": []
       }
     }
+  },
+  {
+    "key": "office.find-someone",
+    "order": 51,
+    "role": "office",
+    "shape": "wide",
+    "learn": [
+      "employees"
+    ],
+    "group": "Back office",
+    "screen": {
+      "tag": "pb_people_hub",
+      "lens": "employees"
+    },
+    "access": {
+      "menu": "pb_people_hub.item_people",
+      "rule": "find_person",
+      "groups": [
+        "pb_records.group_records_viewer",
+        "base.group_system",
+        "hr.group_hr_user",
+        "pb_demo.group_payobook_demo"
+      ]
+    },
+    "langs": {
+      "en": {
+        "title": "Find someone and check what payroll needs",
+        "seconds": null,
+        "phrases": [
+          "find an employee",
+          "check payroll readiness"
+        ],
+        "voices": [],
+        "captions": []
+      },
+      "vi": {
+        "title": "Tìm nhân viên và xem thông tin còn thiếu để tính lương",
+        "seconds": null,
+        "phrases": [
+          "tìm nhân viên",
+          "xem thông tin tính lương còn thiếu"
+        ],
+        "voices": [],
+        "captions": []
+      },
+      "id": {
+        "title": "Cari karyawan dan periksa data yang diperlukan untuk penggajian",
+        "seconds": null,
+        "phrases": [
+          "cari karyawan",
+          "periksa kesiapan penggajian"
+        ],
+        "voices": [],
+        "captions": []
+      }
+    }
+  },
+  {
+    "key": "office.renew-or-end-a-contract",
+    "order": 52,
+    "role": "office",
+    "shape": "wide",
+    "learn": [
+      "contractends"
+    ],
+    "group": "Back office",
+    "screen": {
+      "tag": "pb_people_hub",
+      "lens": "contracts"
+    },
+    "access": {
+      "menu": "pb_people_hub.item_people",
+      "rule": "renewal",
+      "groups": [
+        "pb_lifecycle.group_lifecycle_manager",
+        "pb_lifecycle.group_lifecycle_admin",
+        "base.group_system"
+      ]
+    },
+    "langs": {
+      "en": {
+        "title": "Renew a contract or let it end",
+        "seconds": null,
+        "phrases": [
+          "renew a contract",
+          "end a contract",
+          "extend a contract"
+        ],
+        "voices": [],
+        "captions": []
+      },
+      "vi": {
+        "title": "Gia hạn hợp đồng hoặc để hết hạn",
+        "seconds": null,
+        "phrases": [
+          "gia hạn hợp đồng",
+          "để hợp đồng hết hạn"
+        ],
+        "voices": [],
+        "captions": []
+      },
+      "id": {
+        "title": "Perpanjang kontrak atau biarkan berakhir",
+        "seconds": null,
+        "phrases": [
+          "perpanjang kontrak",
+          "akhiri kontrak"
+        ],
+        "voices": [],
+        "captions": []
+      }
+    }
+  },
+  {
+    "key": "office.decide-a-probation",
+    "order": 53,
+    "role": "office",
+    "shape": "wide",
+    "learn": [
+      "probation"
+    ],
+    "group": "Back office",
+    "screen": {
+      "tag": "pb_people_hub",
+      "lens": "probation"
+    },
+    "access": {
+      "menu": "pb_people_hub.item_people",
+      "rule": "probation",
+      "groups": [
+        "pb_lifecycle.group_lifecycle_manager",
+        "pb_lifecycle.group_lifecycle_admin",
+        "base.group_system"
+      ]
+    },
+    "langs": {
+      "en": {
+        "title": "Decide a probation outcome",
+        "seconds": null,
+        "phrases": [
+          "decide a probation",
+          "approve a probation recommendation"
+        ],
+        "voices": [],
+        "captions": []
+      },
+      "vi": {
+        "title": "Quyết định kết quả thử việc",
+        "seconds": null,
+        "phrases": [
+          "duyệt kết quả thử việc",
+          "xác nhận thử việc"
+        ],
+        "voices": [],
+        "captions": []
+      },
+      "id": {
+        "title": "Tentukan hasil masa percobaan",
+        "seconds": null,
+        "phrases": [
+          "setujui hasil masa percobaan",
+          "putuskan hasil probation"
+        ],
+        "voices": [],
+        "captions": []
+      }
+    }
+  },
+  {
+    "key": "office.promote-or-move-someone",
+    "order": 54,
+    "role": "office",
+    "shape": "wide",
+    "learn": [],
+    "group": "Back office",
+    "screen": {
+      "tag": "pb_people_hub",
+      "lens": "employees"
+    },
+    "access": {
+      "menu": "pb_people_hub.item_people",
+      "rule": "promotion",
+      "groups": [
+        "pb_records.group_records_viewer",
+        "base.group_system",
+        "hr.group_hr_user",
+        "pb_demo.group_payobook_demo"
+      ]
+    },
+    "langs": {
+      "en": {
+        "title": "Promote someone from a chosen date",
+        "seconds": null,
+        "phrases": [
+          "promote someone",
+          "move someone to a new job"
+        ],
+        "voices": [],
+        "captions": []
+      },
+      "vi": {
+        "title": "Thăng chức cho nhân viên từ ngày đã chọn",
+        "seconds": null,
+        "phrases": [
+          "thăng chức cho nhân viên",
+          "chuyển vị trí công việc"
+        ],
+        "voices": [],
+        "captions": []
+      },
+      "id": {
+        "title": "Promosikan karyawan mulai tanggal pilihan",
+        "seconds": null,
+        "phrases": [
+          "promosikan karyawan",
+          "pindah jabatan"
+        ],
+        "voices": [],
+        "captions": []
+      }
+    }
+  },
+  {
+    "key": "office.change-a-manager",
+    "order": 55,
+    "role": "office",
+    "shape": "wide",
+    "learn": [
+      "orgchart"
+    ],
+    "group": "Back office",
+    "screen": {
+      "tag": "pb_people_hub",
+      "lens": "orgchart"
+    },
+    "access": {
+      "menu": "pb_people_hub.item_people",
+      "rule": "manager",
+      "groups": [
+        "pb_records.group_records_viewer",
+        "base.group_system",
+        "hr.group_hr_user",
+        "pb_demo.group_payobook_demo"
+      ]
+    },
+    "langs": {
+      "en": {
+        "title": "Give someone a new manager",
+        "seconds": null,
+        "phrases": [
+          "change a manager",
+          "give someone a new manager"
+        ],
+        "voices": [],
+        "captions": []
+      },
+      "vi": {
+        "title": "Đổi người quản lý cho nhân viên",
+        "seconds": null,
+        "phrases": [
+          "đổi quản lý",
+          "thay người quản lý"
+        ],
+        "voices": [],
+        "captions": []
+      },
+      "id": {
+        "title": "Ganti atasan karyawan",
+        "seconds": null,
+        "phrases": [
+          "ganti atasan",
+          "ubah manajer karyawan"
+        ],
+        "voices": [],
+        "captions": []
+      }
+    }
+  },
+  {
+    "key": "office.update-people-from-a-file",
+    "order": 56,
+    "role": "office",
+    "shape": "wide",
+    "learn": [
+      "records"
+    ],
+    "group": "Back office",
+    "screen": {
+      "tag": "pb_people_hub",
+      "lens": "updates"
+    },
+    "access": {
+      "menu": "pb_people_hub.item_people",
+      "rule": "updates",
+      "groups": [
+        "pb_records.group_records_viewer",
+        "hr.group_hr_user",
+        "pb_hr_payroll_base.group_payroll_base_officer",
+        "base.group_system"
+      ]
+    },
+    "langs": {
+      "en": {
+        "title": "Update people from a spreadsheet and undo it",
+        "seconds": null,
+        "phrases": [
+          "update employees from a spreadsheet",
+          "undo a bulk update"
+        ],
+        "voices": [],
+        "captions": []
+      },
+      "vi": {
+        "title": "Cập nhật nhân viên từ bảng tính rồi hoàn tác",
+        "seconds": null,
+        "phrases": [
+          "cập nhật nhân viên từ excel",
+          "hoàn tác cập nhật hàng loạt"
+        ],
+        "voices": [],
+        "captions": []
+      },
+      "id": {
+        "title": "Perbarui data karyawan dari spreadsheet dan batalkan",
+        "seconds": null,
+        "phrases": [
+          "perbarui data karyawan dari excel",
+          "batalkan pembaruan massal"
+        ],
+        "voices": [],
+        "captions": []
+      }
+    }
+  },
+  {
+    "key": "office.ask-a-new-starter-for-details",
+    "order": 57,
+    "role": "office",
+    "shape": "wide",
+    "learn": [
+      "joiners"
+    ],
+    "group": "Back office",
+    "screen": {
+      "tag": "pb_people_hub",
+      "lens": "joining"
+    },
+    "access": {
+      "menu": "pb_people_hub.item_people",
+      "rule": "invite",
+      "groups": [
+        "base.group_user"
+      ]
+    },
+    "langs": {
+      "en": {
+        "title": "Ask a new starter for their details",
+        "seconds": null,
+        "phrases": [
+          "invite a new starter",
+          "request new starter details"
+        ],
+        "voices": [],
+        "captions": []
+      },
+      "vi": {
+        "title": "Mời người mới điền thông tin",
+        "seconds": null,
+        "phrases": [
+          "mời người mới",
+          "gửi lời mời nhận việc"
+        ],
+        "voices": [],
+        "captions": []
+      },
+      "id": {
+        "title": "Minta karyawan baru mengisi data",
+        "seconds": null,
+        "phrases": [
+          "undang karyawan baru",
+          "minta data karyawan baru"
+        ],
+        "voices": [],
+        "captions": []
+      }
+    }
+  },
+  {
+    "key": "office.prepare-for-a-joiner",
+    "order": 58,
+    "role": "office",
+    "shape": "wide",
+    "learn": [
+      "joiners"
+    ],
+    "group": "Back office",
+    "screen": {
+      "tag": "pb_people_hub",
+      "lens": "joining"
+    },
+    "access": {
+      "menu": "pb_people_hub.item_people",
+      "rule": "first_day",
+      "groups": [
+        "base.group_user"
+      ]
+    },
+    "langs": {
+      "en": {
+        "title": "Prepare for a new starter’s first day",
+        "seconds": null,
+        "phrases": [
+          "prepare for a joiner",
+          "set first day instructions"
+        ],
+        "voices": [],
+        "captions": []
+      },
+      "vi": {
+        "title": "Chuẩn bị ngày đầu đi làm",
+        "seconds": null,
+        "phrases": [
+          "chuẩn bị đón người mới",
+          "hướng dẫn ngày đầu đi làm"
+        ],
+        "voices": [],
+        "captions": []
+      },
+      "id": {
+        "title": "Siapkan hari pertama karyawan baru",
+        "seconds": null,
+        "phrases": [
+          "siapkan hari pertama karyawan baru",
+          "petunjuk hari pertama kerja"
+        ],
+        "voices": [],
+        "captions": []
+      }
+    }
+  },
+  {
+    "key": "office.see-who-reports-to-whom",
+    "order": 59,
+    "role": "office",
+    "shape": "wide",
+    "learn": [
+      "orgchart"
+    ],
+    "group": "Back office",
+    "screen": {
+      "tag": "pb_people_hub",
+      "lens": "orgchart"
+    },
+    "access": {
+      "menu": "pb_people_hub.item_people",
+      "rule": "chart",
+      "groups": [
+        "pb_records.group_records_viewer",
+        "base.group_system",
+        "hr.group_hr_user",
+        "pb_demo.group_payobook_demo"
+      ]
+    },
+    "langs": {
+      "en": {
+        "title": "See who reports to whom",
+        "seconds": null,
+        "phrases": [
+          "who reports to whom",
+          "view the org chart"
+        ],
+        "voices": [],
+        "captions": []
+      },
+      "vi": {
+        "title": "Xem ai báo cáo cho ai",
+        "seconds": null,
+        "phrases": [
+          "xem sơ đồ tổ chức",
+          "ai báo cáo cho ai"
+        ],
+        "voices": [],
+        "captions": []
+      },
+      "id": {
+        "title": "Lihat siapa melapor kepada siapa",
+        "seconds": null,
+        "phrases": [
+          "lihat bagan organisasi",
+          "siapa melapor ke siapa"
+        ],
+        "voices": [],
+        "captions": []
+      }
+    }
+  },
+  {
+    "key": "office.keep-a-document-on-file",
+    "order": 60,
+    "role": "office",
+    "shape": "wide",
+    "learn": [
+      "employees"
+    ],
+    "group": "Back office",
+    "screen": {
+      "tag": "pb_people_hub",
+      "lens": "employees"
+    },
+    "access": {
+      "menu": "pb_people_hub.item_people",
+      "rule": "document",
+      "groups": [
+        "pb_records.group_records_viewer",
+        "base.group_system",
+        "hr.group_hr_user",
+        "pb_demo.group_payobook_demo"
+      ]
+    },
+    "langs": {
+      "en": {
+        "title": "Keep a document on an employee’s file",
+        "seconds": null,
+        "phrases": [
+          "file an employee document",
+          "upload an employee CV"
+        ],
+        "voices": [],
+        "captions": []
+      },
+      "vi": {
+        "title": "Lưu tài liệu vào hồ sơ nhân viên",
+        "seconds": null,
+        "phrases": [
+          "lưu giấy tờ nhân viên",
+          "tải CV nhân viên lên"
+        ],
+        "voices": [],
+        "captions": []
+      },
+      "id": {
+        "title": "Simpan dokumen di berkas karyawan",
+        "seconds": null,
+        "phrases": [
+          "simpan dokumen karyawan",
+          "unggah CV karyawan"
+        ],
+        "voices": [],
+        "captions": []
+      }
+    }
   }
 ]

@@ -10,6 +10,8 @@ function officeStorage(origin, workforceLens, meta = {}) {
     'hub_pay', 'payruns', 'newhire',
     'hub_workforce', 'wftoday', 'wftimeoff', 'wfclose',
   ];
+  if (meta.set === 9) screens.push('hub_people', 'employees', 'contracts', 'contractends', 'probation',
+    'orgchart', 'joining', 'joiners', 'records', 'updates', 'peoplemore', 'growth', 'payreview');
   if (meta.set === 8) screens.push('wftime', 'wfclocks', 'wfovertime', 'wfot', 'approvals', 'schedule', 'patterns');
   if (meta.set === 7) screens.push("import", "importwizard", "payslips", "results", "afterrun",
     "fullfinal", "retro", "proration", "adjust", "approvals", "awards", "loans");
@@ -36,7 +38,7 @@ function rememberOfficeSession({ origin, uid, release }) {
 // Context scripts run before the document has a body. Start checking at the
 // first task screen, then resume immediately on each same-tab navigation.
 // The permanent launcher, inline help icons and data-coach anchors are normal UI.
-function watchScreen({ origin, source, clockFix }) {
+function watchScreen({ origin, source, clockFix, managerMove }) {
   if (location.origin !== origin || window !== window.top) return;
   const pattern = new RegExp(source, 'i');
   const overlays = [
@@ -58,7 +60,12 @@ function watchScreen({ origin, source, clockFix }) {
     }
     if (!seen) {
       for (const el of document.querySelectorAll(overlays)) {
-        // Only the clock correction demonstrates an action on a save notice.
+        // The chart offers Undo for ten seconds after this exact live move.
+        // Leave it visible. Never accept another notice or a release prompt.
+        if (managerMove && el.classList.contains('o_notification') &&
+            el.textContent.includes('Lan Nguyen') && el.textContent.includes('Hoa Pham') &&
+            el.querySelectorAll('.o_notification_buttons button').length === 1 &&
+            /^(Undo|Hoàn tác)$/.test(el.querySelector('.o_notification_buttons button').textContent.trim())) continue;
         // Keep checking every other notice, including ones visible alongside it.
         if (clockFix && el.classList.contains('o_notification') &&
             /(?:^|\s)pbaf-undo-toast-\d+(?:\s|$)/.test(el.className)) continue;
@@ -408,7 +415,8 @@ function pointer(origin) {
 
 async function installOfficeHelpers(context, origin, key) {
   await context.addInitScript(pointer, origin);
-  await context.addInitScript(watchScreen, { origin, source: cfg.brandWord.source, clockFix: key === 'office.fix-a-clock-time' });
+  await context.addInitScript(watchScreen, { origin, source: cfg.brandWord.source, clockFix: key === 'office.fix-a-clock-time',
+    managerMove: key === 'office.change-a-manager' });
 }
 
 function words(en, vi, id) { return { en, vi, id }; }

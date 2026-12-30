@@ -1725,8 +1725,8 @@ msgstr "Penawaran"
 #. module: pb_joining
 #. odoo-javascript
 #: code:addons/pb_joining/static/src/js/joining_board.js:0
-msgid "Offer signed. The link has gone out."
-msgstr "Penawaran ditandatangani. Tautan sudah dikirim."
+msgid "Waiting for them to start."
+msgstr "Menunggu mereka mulai mengisi."
 
 #. module: pb_joining
 #. odoo-javascript
@@ -2125,10 +2125,8 @@ msgstr "Orang ini tidak sedang menunggu pemeriksaan Anda."
 #. module: pb_joining
 #. odoo-javascript
 #: code:addons/pb_joining/static/src/js/joining_board.js:0
-msgid "This site cannot send email. Pass the link and a code to %s yourself."
-msgstr ""
-"Situs ini tidak dapat mengirim email. Teruskan sendiri tautan dan kode "
-"kepada %s."
+msgid "Send the link to %s yourself. Send the code separately."
+msgstr "Kirim sendiri tautannya ke %s. Kirim kodenya secara terpisah."
 
 #. module: pb_joining
 #. odoo-python

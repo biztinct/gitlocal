@@ -518,3 +518,108 @@ office.match-a-clock-number	Làm sao gán số máy chấm công cho đúng ngư
 office.match-a-clock-number	Bagaimana cara mencocokkan nomor absen dengan karyawan?
 office.match-a-clock-number	Bagaimana saya menghubungkan nomor mesin absensi ke pegawai?
 office.send-run-for-approval	Bagaimana cara mengajukan gaji untuk persetujuan?
+office.find-someone	How do I find someone and see what payroll still needs from them?
+office.find-someone	Look up a staff member
+office.find-someone	Search for an employee
+office.find-someone	Tìm nhân viên để kiểm tra thông tin tính lương
+office.find-someone	Tra cứu hồ sơ nhân viên
+office.find-someone	Làm sao tìm một nhân viên?
+office.find-someone	Bagaimana mencari karyawan?
+office.find-someone	Cari pegawai untuk penggajian
+office.find-someone	Periksa kesiapan penggajian
+office.renew-or-end-a-contract	How do I renew or end a contract?
+office.renew-or-end-a-contract	Extend an employee contract
+office.renew-or-end-a-contract	Let a contract expire
+office.renew-or-end-a-contract	Làm sao gia hạn hợp đồng?
+office.renew-or-end-a-contract	Để hợp đồng hết hạn
+office.renew-or-end-a-contract	Kết thúc hợp đồng cho nhân viên
+office.renew-or-end-a-contract	Bagaimana memperpanjang kontrak?
+office.renew-or-end-a-contract	Akhiri kontrak pegawai
+office.renew-or-end-a-contract	Biarkan kontrak berakhir
+office.decide-a-probation	How do I decide a probation?
+office.decide-a-probation	Approve a probation review
+office.decide-a-probation	Confirm the probation outcome
+office.decide-a-probation	Duyệt thử việc cho nhân viên
+office.decide-a-probation	Xác nhận kết quả thử việc
+office.decide-a-probation	Quyết định kết quả thử việc
+office.decide-a-probation	Setujui hasil probation
+office.decide-a-probation	Tentukan hasil masa percobaan
+office.decide-a-probation	Putuskan hasil masa percobaan
+office.promote-or-move-someone	How do I promote or move someone?
+office.promote-or-move-someone	Promote an employee
+office.promote-or-move-someone	Transfer someone to another department
+office.promote-or-move-someone	Thăng chức cho nhân viên
+office.promote-or-move-someone	Điều chuyển nhân viên sang phòng khác
+office.promote-or-move-someone	Đổi chức danh cho nhân viên
+office.promote-or-move-someone	Promosikan karyawan
+office.promote-or-move-someone	Mutasi pegawai ke tim lain
+office.promote-or-move-someone	Ubah jabatan pegawai
+office.change-a-manager	How do I give someone a new manager?
+office.change-a-manager	Change an employee’s manager
+office.change-a-manager	Assign a different supervisor
+office.change-a-manager	Đổi quản lý cho nhân viên
+office.change-a-manager	Thay người quản lý
+office.change-a-manager	Gán cấp trên mới cho nhân viên
+office.change-a-manager	Ganti atasan karyawan
+office.change-a-manager	Ubah manajer pegawai
+office.change-a-manager	Bagaimana mengganti atasan karyawan?
+office.update-people-from-a-file	How do I update many people from a spreadsheet, and undo it?
+office.update-people-from-a-file	Update staff from Excel
+office.update-people-from-a-file	Undo a bulk update
+office.update-people-from-a-file	Cập nhật nhân viên từ bảng tính
+office.update-people-from-a-file	Hoàn tác cập nhật hàng loạt
+office.update-people-from-a-file	Nhập thông tin nhân viên từ CSV
+office.update-people-from-a-file	Ubah data karyawan dari CSV
+office.update-people-from-a-file	Batalkan pembaruan massal
+office.update-people-from-a-file	Perbarui pegawai dari Excel
+office.ask-a-new-starter-for-details	How do I ask a new starter for their details?
+office.ask-a-new-starter-for-details	Invite a new hire
+office.ask-a-new-starter-for-details	Send a joining link to a new employee
+office.ask-a-new-starter-for-details	Mời người mới điền thông tin
+office.ask-a-new-starter-for-details	Gửi lời mời cho nhân viên mới
+office.ask-a-new-starter-for-details	Yêu cầu nhân viên mới điền hồ sơ
+office.ask-a-new-starter-for-details	Undang karyawan baru
+office.ask-a-new-starter-for-details	Kirim tautan ke pegawai baru
+office.ask-a-new-starter-for-details	Minta data karyawan baru
+office.prepare-for-a-joiner	How do I get ready for someone’s first day?
+office.prepare-for-a-joiner	Set first day instructions
+office.prepare-for-a-joiner	Prepare for a joiner
+office.prepare-for-a-joiner	Chuẩn bị ngày đầu cho nhân viên mới
+office.prepare-for-a-joiner	Ghi hướng dẫn ngày đầu đi làm
+office.prepare-for-a-joiner	Nhập giờ đến ngày đầu
+office.prepare-for-a-joiner	Siapkan hari pertama karyawan baru
+office.prepare-for-a-joiner	Petunjuk hari pertama kerja
+office.prepare-for-a-joiner	Atur jam masuk hari pertama
+office.see-who-reports-to-whom	How do I see who reports to whom?
+office.see-who-reports-to-whom	Show me the org chart
+office.see-who-reports-to-whom	View direct reports
+office.see-who-reports-to-whom	Xem sơ đồ tổ chức
+office.see-who-reports-to-whom	Ai báo cáo cho ai?
+office.see-who-reports-to-whom	Xem cấp dưới trực tiếp
+office.see-who-reports-to-whom	Lihat struktur organisasi
+office.see-who-reports-to-whom	Siapa melapor ke siapa?
+office.see-who-reports-to-whom	Lihat bawahan langsung
+office.keep-a-document-on-file	How do I keep someone’s document on file?
+office.keep-a-document-on-file	File an employee certificate
+office.keep-a-document-on-file	Upload a staff CV
+office.keep-a-document-on-file	Lưu tài liệu vào hồ sơ nhân viên
+office.keep-a-document-on-file	Tải CV nhân viên lên
+office.keep-a-document-on-file	Đính kèm giấy tờ nhân viên
+office.keep-a-document-on-file	Simpan dokumen karyawan
+office.keep-a-document-on-file	Unggah CV pegawai
+office.keep-a-document-on-file	Lampirkan sertifikat pegawai
+-	Change my manager
+-	Renew my contract
+-	Approve my probation
+-	Prepare for my first day
+-	Upload my CV
+-	Who is my manager?
+-	Đổi quản lý của tôi
+-	Gia hạn hợp đồng của tôi
+-	Lưu tài liệu của tôi
+-	Ubah atasan saya
+-	Perpanjang kontrak saya
+-	Simpan dokumen saya
+-	Do not invite a new starter
+-	Check contract end date
+-	Undo a payroll spreadsheet

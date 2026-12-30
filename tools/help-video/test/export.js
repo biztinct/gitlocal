@@ -182,4 +182,29 @@ test('both exports validate the same recordings before writing any files', (t) =
   const mediaTime = spawnSync('sh', ['export-media.sh', '--b2-only', path.join(tmp, 'time')], { cwd: tools, encoding: 'utf8' });
   assert.equal(mediaTime.status, 0, mediaTime.stderr);
   assert.match(mediaTime.stdout, /120 voice and caption files for 10 guides/);
+
+  assert.equal(run('--prepare-b3').status, 0);
+  const people = read().slice(combined.length);
+  assert.equal(people.length, 10);
+  assert.ok(people.every(row => row.order > 50 && !row.langs.vi.seconds && !row.langs.en.voices.length));
+  const peopleRuns = people.map(row => fixture(row.key, true));
+  saveRuns(peopleRuns.slice(1));
+  assert.notEqual(run('--b3-only').status, 0);
+  saveRuns(peopleRuns);
+  const picture = path.join(out, people[0].key, 'en', 'run.json');
+  const original = JSON.parse(fs.readFileSync(picture));
+  for (const bad of [{ seconds: 59 }, { seconds: 121 }, { passed: false }, { chapters: [] }, { brandHits: ['bad'] }]) {
+    fs.writeFileSync(picture, JSON.stringify({ ...original, ...bad }));
+    assert.notEqual(run('--b3-only').status, 0);
+    assert.deepEqual(read(), [...combined, ...people]);
+  }
+  fs.writeFileSync(picture, JSON.stringify(original));
+  assert.equal(run('--b3-only').status, 0);
+  const all = read();
+  assert.deepEqual(all.slice(0, combined.length), combined);
+  assert.equal(run('--prepare-b3').status, 0);
+  assert.deepEqual(read(), all);
+  const mediaPeople = spawnSync('sh', ['export-media.sh', '--b3-only', path.join(tmp, 'people')], { cwd: tools, encoding: 'utf8' });
+  assert.equal(mediaPeople.status, 0, mediaPeople.stderr);
+  assert.match(mediaPeople.stdout, /120 voice and caption files for 10 guides/);
 });

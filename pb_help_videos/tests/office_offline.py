@@ -56,6 +56,15 @@ class Env(dict):
         self['pb.sidebar.item'] = Obj(visibility_for=lambda user: self.visibility)
         for name in ('hr.employee', 'hr.overtime.request', 'biz.approval.request'):
             self[name] = Obj(has_access=lambda mode: self.allowed)
+        ok = lambda: self.allowed
+        self['pb.people'] = Obj(get_employee_360=self.check, _vault_is_hr=ok)
+        self['pb.employee.document.category'] = self['pb.employee.document'] = Obj(has_access=lambda mode: self.allowed)
+        self['pb.contractlife'] = Obj(_cl_may_list=ok, _can_write=ok)
+        self['pb.probation'] = Obj(_pr_may_list=ok, _can_write=ok, review_recommendation=self.check)
+        self['pb.job.change.board'] = Obj(_can=ok)
+        self['pb.orgchart'] = Obj(_may_write=ok)
+        self['pb.joining.board'] = Obj(can_open=ok, _can_manage=ok)
+        self['pb.updates.desk'] = Obj(_gate=lambda: Obj(_may_write=lambda model: self.allowed and model == 'hr.employee'))
         self['pb.today'] = Obj(_require_officer=self.check)
         self['pb.time.review'] = Obj(export_view=self.check)
         self['pb.shift.patterns'] = Obj(_require_maker=self.check)
@@ -202,7 +211,7 @@ class Office(unittest.TestCase):
     def test_new_office_gates_and_private_media(self):
         rows = deepcopy(self.rows)
         new = [row for row in rows.values() if row['order'] > 24]
-        self.assertEqual(len(new), 26)
+        self.assertEqual(len(new), 36)
         self.enterContext(patch.object(v, 'catalogue', return_value=rows))
         for row in new:
             key = row['key']
@@ -230,6 +239,25 @@ class Office(unittest.TestCase):
                 self.env.portal_only = False
                 (self.root / key / 'en.en.mp4').unlink()
 
+    def test_people_tabs_and_action_rights(self):
+        rows = {r['access']['rule']: r for r in self.rows.values() if r['order'] > 50}
+        self.assertEqual(len(rows), 10)
+        for row in rows.values():
+            self.env.groups.update(row['access']['groups'])
+        visible = lambda: {k for k, row in rows.items() if v.office_allowed(self.env, row)}
+        self.assertEqual(visible(), set(rows))
+        self.env['pb.orgchart']._may_write = lambda: False
+        self.env['pb.employee.document'].has_access = lambda mode: mode == 'read'
+        self.env['pb.job.change.board']._can = lambda: False
+        self.env['pb.joining.board']._can_manage = lambda: False
+        self.assertEqual(visible(), {'chart', 'find_person', 'updates', 'renewal', 'probation'})
+        self.env['pb.tenancy'] = Obj(feature_state=lambda key: (key != 'lifecycle', 'lock', ''))
+        self.env['pb.joining.board']._can_manage = lambda: True
+        self.assertEqual(visible(), {'chart', 'find_person', 'updates'})
+        for model in ('pb.orgchart', 'pb.people', 'pb.updates.desk'):
+            del self.env[model]
+        self.assertFalse(visible())
+
     def test_time_permissions_and_optional_tools(self):
         self.env.groups.update(['hr_attendance.group_hr_attendance_officer',
                                 'hr_attendance.group_hr_attendance_manager'])
@@ -246,7 +274,7 @@ class Office(unittest.TestCase):
         self.assertTrue(allowed('approve-overtime'))
         self.assertTrue(allowed('check-hours-and-download'))
         self.env['pb.tenancy'] = Obj(feature_state=lambda key: (key != 'workforce', 'lock', ''))
-        self.assertFalse(any(v.office_allowed(self.env, row) for row in self.rows.values() if row['order'] > 40))
+        self.assertFalse(any(v.office_allowed(self.env, row) for row in self.rows.values() if 40 < row['order'] <= 50))
 
     def test_pay_features_and_action_rights(self):
         allowed = lambda key: v.office_allowed(self.env, self.rows['office.' + key])
@@ -286,6 +314,15 @@ class Office(unittest.TestCase):
 
     def test_role_neighbours(self):
         for question, work, personal in [
+            ('Find an employee', 'office.find-someone', None),
+            ('Invite a new hire', 'office.ask-a-new-starter-for-details', None),
+            ('Create an employee', 'office.add-an-employee', None),
+            ('Change an employee’s salary', 'office.change-pay', None),
+            ('Record a leaver', 'office.record-a-leaver', None),
+            ('End a contract', 'office.renew-or-end-a-contract', None),
+            ('Change my manager', None, None),
+            ('Upload my CV', None, None),
+            ('Attach a document to my leave request', None, 'leave.add-a-document'),
             ('How do I fix a clock time?', 'office.fix-a-clock-time', 'time.fix-a-clock-time'),
             ('How do I approve an overtime request?', 'office.approve-overtime', None),
             ('How do I request overtime?', None, 'time.ask-for-overtime'),

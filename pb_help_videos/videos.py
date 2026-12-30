@@ -262,6 +262,35 @@ def office_allowed(env, row, visibility=None):
         # Tab and action groups can be narrower than the underlying model.
         if not any(env.user.has_group(g) for g in access.get('groups', ())):
             return False
+        if rule in ('renewal', 'probation', 'invite', 'first_day'):
+            if 'pb.tenancy' in env and not env['pb.tenancy'].feature_state('lifecycle')[0]:
+                return False
+            if rule == 'renewal':
+                board = env['pb.contractlife']
+                return board._cl_may_list() and board._can_write()
+            if rule == 'probation':
+                board = env['pb.probation']
+                return (board._pr_may_list() and board._can_write() and
+                        hasattr(board, 'review_recommendation'))
+            board = env['pb.joining.board']
+            return board.can_open() and board._can_manage()
+        if rule == 'updates':
+            return env['pb.updates.desk']._gate()._may_write('hr.employee')
+        if rule in ('chart', 'manager'):
+            return ('pb.orgchart' in env and env['hr.employee'].has_access('read') and
+                    (rule == 'chart' or (env['pb.orgchart']._may_write() and
+                                         env['hr.employee'].has_access('write'))))
+        if rule in ('find_person', 'document', 'promotion'):
+            people = env['pb.people']
+            if not (hasattr(people, 'get_employee_360') and people._vault_is_hr()
+                    and env['hr.employee'].has_access('read')):
+                return False
+            if rule == 'promotion':
+                return env['pb.job.change.board']._can()
+            if rule == 'document':
+                return (env['pb.employee.document.category'].has_access('read') and
+                        all(env['pb.employee.document'].has_access(mode) for mode in ('read', 'create')))
+            return True
         if rule == 'awards' and 'pb.incentives' in env:
             return (env['pb.incentives']._can_write() and env['pb.incentives']._can_approve()
                     and 'pb.oneoff.feed' in env)
@@ -371,6 +400,38 @@ _LEAVE = r'leave|time off|days? off|holidays?|vacation|nghi phep|don nghi|cuti'
 _SLIP = r'payslips?|pay slips?|salary slips?|phieu luong|slip gaji'
 _CLOCK = r'clock(?: in| out| time)?|punch|timesheet|cham cong|absen|lembar waktu'
 _TASKS = {
+    'office.find-someone': (r'(?:find|look up|search for) (?:an? |the )?(?:employee|staff member|someone)|'
+                            r'check .*payroll readiness|(?:tim|tra cuu) (?:mot |ho so )?nhan vien|'
+                            r'(?:men)?cari (?:karyawan|pegawai)',),
+    'office.renew-or-end-a-contract': (r'contracts?|hop dong|kontrak',
+                                       r'renew|extend|end|let .*expire|gia han|de .*het han|ket thuc|'
+                                       r'(?:mem)?perpanjang|(?:meng)?akhiri|biarkan .*berakhir'),
+    'office.decide-a-probation': (r'probation|thu viec|masa percobaan',
+                                  r'decide|approve|confirm|review|duyet|xac nhan|quyet dinh|'
+                                  r'setujui|putuskan|menentukan|tentukan'),
+    'office.promote-or-move-someone': (r'promote (?:or move )?(?:someone|an? employee|a staff member)|'
+                                       r'(?:move|transfer|change) .*?(?:job title|new job|another team|new role|another department)|'
+                                       r'thang chuc|dieu chuyen nhan vien|doi chuc danh|'
+                                       r'promosi(?:kan)? (?:pegawai|karyawan)|mutasi (?:pegawai|karyawan)|ubah jabatan',),
+    'office.change-a-manager': (r'manager|supervisor|quan ly|cap tren|atasan|manajer',
+                                r'change|assign|replace|give .*new|doi|thay|gan|ganti|ubah|mengganti'),
+    'office.update-people-from-a-file': (
+        r'spreadsheet|excel|csv|bulk update|bang tinh|cap nhat hang loat|pembaruan massal',
+        r'people|employees?|staff|undo|nhan vien|hoan tac|karyawan|pegawai|batalkan'),
+    'office.ask-a-new-starter-for-details': (
+        r'new (?:hire|starter|employee)|joiner|nguoi moi|nhan vien moi|karyawan baru|pegawai baru',
+        r'invite|ask|request|send .*link|moi .*dien|gui loi moi|gui .*lien ket|yeu cau|undang|minta|kirim tautan'),
+    'office.prepare-for-a-joiner': (r'first day|ngay dau|hari pertama',
+                                    r'prepare|ready|instructions|arrival|set|plan|chuan bi|huong dan|'
+                                    r'ghi|nhap|siapkan|persiapkan|petunjuk|atur'),
+    'office.see-who-reports-to-whom': (
+        r'org(?:ani[sz]ation(?:al)?)? chart|who reports to (?:whom?|someone)|reporting lines?|'
+        r'direct reports|so do to chuc|ai bao cao cho ai|cap duoi truc tiep|'
+        r'bagan organisasi|struktur organisasi|siapa melapor|bawahan langsung',),
+    'office.keep-a-document-on-file': (
+        r'documents?|cv|resume|certificate|giay to|tai lieu|bang cap|dokumen|sertifikat',
+        r'someone s|employees?|staff|personnel|nhan vien|karyawan|pegawai',
+        r'keep|file|save|store|upload|attach|luu|tai|dinh kem|simpan|unggah|lampirkan'),
     'start.sign-in-and-home': (r'sign in|log in|login|home page|dang nhap|trang chu|masuk ke payobook|beranda',),
     'start.put-on-your-phone': (r'install|add|put|cai|them|pasang|tambahkan', r'phone|dien thoai|ponsel|layar utama'),
     'leave.ask-for-days-off': (_LEAVE, r'ask for|request (?:a |some |annual |sick )?(?:time off|leave|vacation|days? off|holiday)|apply for|take|book|need|xin|dang ky|ajukan|mengajukan|minta'),
@@ -465,7 +526,19 @@ _TASKS = {
                               r'week|weekly|time|timesheets?|tuan|cong|minggu|mingguan'),
 }
 _GENERIC = {'leave.ask-for-days-off', 'time.clock-in-and-out'}
+_PERSONAL = r'my|mine|cua toi|cua minh|toi muon tu|saya sendiri|milik saya'
 _EXCLUDE = {
+    'office.find-someone': _PERSONAL + r'|pay ?slips?|contract|leave|address|email|phone|clock|spreadsheet|excel|'
+        r'bank|salary|phieu luong|hop dong|nghi phep|cham cong|slip gaji|cuti|kontrak|absensi',
+    'office.renew-or-end-a-contract': _PERSONAL + r'|contract saya|kontrak saya|end date|ngay het han|tanggal berakhir',
+    'office.decide-a-probation': _PERSONAL + r'|masa percobaan saya|probation saya',
+    'office.promote-or-move-someone': _PERSONAL + r'|jabatan saya|pay|salary|luong|gaji',
+    'office.change-a-manager': _PERSONAL + r'|atasan saya|manajer saya|pay|salary|leave|password|luong|mat khau|gaji|cuti',
+    'office.update-people-from-a-file': r'payroll|pay run|punch|attendance|leave|luong|cham cong|nghi phep|absensi|gaji|cuti',
+    'office.ask-a-new-starter-for-details': _PERSONAL + r'|leave|overtime|time off|nghi phep|tang ca|cuti|lembur',
+    'office.prepare-for-a-joiner': _PERSONAL + r'|leave|holiday|pay period|nghi phep|ky luong|cuti|bulan',
+    'office.see-who-reports-to-whom': r'edit|change|move|doi|sua|ubah|ganti',
+    'office.keep-a-document-on-file': _PERSONAL + r'|sick|leave|medical|nghi phep|nghi om|cuti|sakit|dokumen saya',
     'leave.ask-for-days-off': r'approve|approved|cancel|withdraw|status|duyet|huy|rut|setujui|batalkan|tarik|'
                               r'half|nua ngay|setengah|balance|upload|attach|document|medical|sick note',
     'office.see-who-is-late-today': r'missing clock|missing punch|late fee|late pay|leave|yesterday|payslips?|salary|bonus',
@@ -503,13 +576,14 @@ _EXCLUDE = {
                               r'toi (?:muon |sap )?(?:nghi|thoi) viec|pengunduran diri saya|saya (?:mau |ingin )?'
                               r'(?:resign|berhenti)|cancel|huy|batalkan',
     'office.add-an-employee': (
+        r'invite|joining link|first day|moi nguoi moi|gui loi moi|ngay dau|undang|minta|hari pertama|'
         r'bank|account|address|salary|wage|contract|photo|picture|avatar|manager|supervisor|'
         r'email|phone|department|job title|pay rate|tax number|dependants?|dependents?|'
         r'tai khoan|ngan hang|dia chi|luong|hop dong|anh|quan ly|cap tren|dien thoai|phong ban|'
         r'rekening|alamat|gaji|kontrak|foto|atasan|manajer|telepon|departemen'
     ),
     'office.approve-leave': r'several|multiple|bulk|at once|nhieu|cung luc|sekaligus|beberapa|duyet chua|da duyet|cho duyet cua toi|nghi viec|thoi viec',
-    'office.run-a-pay-run': r'send time|gui gio lam|kirim jam kerja|compare|so sanh|bandingkan|membandingkan|persetujuan|disetujui|(?:meng)?ajukan|pay run for approval|payroll (?:data|file|inputs?)',
+    'office.run-a-pay-run': r'tim nhan vien|tra cuu ho so nhan vien|send time|gui gio lam|kirim jam kerja|compare|so sanh|bandingkan|membandingkan|persetujuan|disetujui|(?:meng)?ajukan|pay run for approval|payroll (?:data|file|inputs?)',
     'office.load-pay-data': r'bank|ngan hang|export|download|xuat|unduh',
     'office.check-a-payslip': r'my (?:pay|salary)|own|cua toi|slip gaji saya|send|email|deliver|gui|kirim|final|download|unduh',
     'office.compare-with-last-month': r'my pay|my salary|my payslips?|cua toi|gaji saya|slip gaji saya|headcount|attendance',

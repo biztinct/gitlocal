@@ -182,13 +182,74 @@ const office = {
     access: { menu: 'pb_mission.item_workforce', rule: 'match_clock',
       groups: ['hr_attendance.group_hr_attendance_officer'] },
   },
+  'office.find-someone': {
+    learn: ['employees'],
+    group: 'Back office', screen: { tag: 'pb_people_hub', lens: 'employees' },
+    access: { menu: 'pb_people_hub.item_people', rule: 'find_person',
+      groups: ['pb_records.group_records_viewer', 'base.group_system', 'hr.group_hr_user', 'pb_demo.group_payobook_demo'] },
+  },
+  'office.renew-or-end-a-contract': {
+    learn: ['contractends'],
+    group: 'Back office', screen: { tag: 'pb_people_hub', lens: 'contracts' },
+    access: { menu: 'pb_people_hub.item_people', rule: 'renewal',
+      groups: ['pb_lifecycle.group_lifecycle_manager', 'pb_lifecycle.group_lifecycle_admin', 'base.group_system'] },
+  },
+  'office.decide-a-probation': {
+    learn: ['probation'],
+    group: 'Back office', screen: { tag: 'pb_people_hub', lens: 'probation' },
+    access: { menu: 'pb_people_hub.item_people', rule: 'probation',
+      groups: ['pb_lifecycle.group_lifecycle_manager', 'pb_lifecycle.group_lifecycle_admin', 'base.group_system'] },
+  },
+  'office.promote-or-move-someone': {
+    learn: [],
+    group: 'Back office', screen: { tag: 'pb_people_hub', lens: 'employees' },
+    access: { menu: 'pb_people_hub.item_people', rule: 'promotion',
+      groups: ['pb_records.group_records_viewer', 'base.group_system', 'hr.group_hr_user', 'pb_demo.group_payobook_demo'] },
+  },
+  'office.change-a-manager': {
+    learn: ['orgchart'],
+    group: 'Back office', screen: { tag: 'pb_people_hub', lens: 'orgchart' },
+    access: { menu: 'pb_people_hub.item_people', rule: 'manager',
+      groups: ['pb_records.group_records_viewer', 'base.group_system', 'hr.group_hr_user', 'pb_demo.group_payobook_demo'] },
+  },
+  'office.update-people-from-a-file': {
+    learn: ['records'],
+    group: 'Back office', screen: { tag: 'pb_people_hub', lens: 'updates' },
+    access: { menu: 'pb_people_hub.item_people', rule: 'updates',
+      groups: ['pb_records.group_records_viewer', 'hr.group_hr_user', 'pb_hr_payroll_base.group_payroll_base_officer', 'base.group_system'] },
+  },
+  'office.ask-a-new-starter-for-details': {
+    learn: ['joiners'],
+    group: 'Back office', screen: { tag: 'pb_people_hub', lens: 'joining' },
+    access: { menu: 'pb_people_hub.item_people', rule: 'invite',
+      groups: ['base.group_user'] },
+  },
+  'office.prepare-for-a-joiner': {
+    learn: ['joiners'],
+    group: 'Back office', screen: { tag: 'pb_people_hub', lens: 'joining' },
+    access: { menu: 'pb_people_hub.item_people', rule: 'first_day',
+      groups: ['base.group_user'] },
+  },
+  'office.see-who-reports-to-whom': {
+    learn: ['orgchart'],
+    group: 'Back office', screen: { tag: 'pb_people_hub', lens: 'orgchart' },
+    access: { menu: 'pb_people_hub.item_people', rule: 'chart',
+      groups: ['pb_records.group_records_viewer', 'base.group_system', 'hr.group_hr_user', 'pb_demo.group_payobook_demo'] },
+  },
+  'office.keep-a-document-on-file': {
+    learn: ['employees'],
+    group: 'Back office', screen: { tag: 'pb_people_hub', lens: 'employees' },
+    access: { menu: 'pb_people_hub.item_people', rule: 'document',
+      groups: ['pb_records.group_records_viewer', 'base.group_system', 'hr.group_hr_user', 'pb_demo.group_payobook_demo'] },
+  },
 };
 
 const n4 = Object.keys(office).filter(key => loadCase(key).meta.set === 6);
 
 const b1 = Object.keys(office).filter(key => loadCase(key).meta.set === 7);
 const b2 = Object.keys(office).filter(key => loadCase(key).meta.set === 8);
-const checkedOffice = new Set([...n4, ...b1, ...b2]);
+const b3 = Object.keys(office).filter(key => loadCase(key).meta.set === 9);
+const checkedOffice = new Set([...n4, ...b1, ...b2, ...b3]);
 
 // This is also the priority for each page's "Show me how" button. Add new
 // employee guides here deliberately instead of falling back to filename order.
@@ -365,6 +426,7 @@ function mergeBatch(keys, rows, prepare, files = []) {
 }
 
 const mergeN4 = (...args) => mergeBatch(n4, ...args);
+const mergeB3 = (...args) => mergeBatch(b3, ...args);
 const mergeB2 = (...args) => mergeBatch(b2, ...args);
 const mergeB1 = (...args) => mergeBatch(b1, ...args);
 
@@ -372,6 +434,7 @@ if (require.main === module) {
   const mode = process.argv[2];
   const read = () => JSON.parse(fs.readFileSync(destination, 'utf8'));
   const catalog = mode === '--lessons-only' ? refreshLessons(read())
+    : ['--prepare-b3', '--b3-only'].includes(mode) ? mergeB3(read(), mode === '--prepare-b3')
     : ['--prepare-b2', '--b2-only'].includes(mode) ? mergeB2(read(), mode === '--prepare-b2')
     : ['--prepare-b1', '--b1-only'].includes(mode) ? mergeB1(read(), mode === '--prepare-b1')
     : ['--prepare-n4', '--n4-only'].includes(mode) ? mergeN4(read(), mode === '--prepare-n4') : buildCatalog();
@@ -381,4 +444,4 @@ if (require.main === module) {
   console.log(`Wrote ${catalog.length} videos to pb_help_videos/data/catalog.json`);
 }
 
-module.exports = { guideCases, languages, recording, buildCatalog, mergeN4, mergeB1, mergeB2 };
+module.exports = { guideCases, languages, recording, buildCatalog, mergeN4, mergeB1, mergeB2, mergeB3 };

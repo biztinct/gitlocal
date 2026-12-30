@@ -16,7 +16,7 @@ const { choices, preferencesFor, matchesScreen, Playback, startingGuide, duratio
     });
 
 test("catalogue has only public guide information and supported screen languages", () => {
-    assert.equal(office.length, 30);
+    assert.equal(office.length, 40);
     assert.equal(rows.filter((r) => r.role === "employee").length, 20);
     assert.equal(new Set(rows.map(r => r.key)).size, rows.length);
     assert.doesNotMatch(JSON.stringify(rows), /odoo|@|recordedAt|password|login|\.mp4|run\.json/i);
@@ -27,7 +27,7 @@ test("catalogue has only public guide information and supported screen languages
             assert.equal(text.title, meta.title[code]);
             assert.deepEqual(text.phrases, meta.ask[code]);
             if (text.seconds === null) {
-                assert.equal(meta.set, row.order > 40 ? 8 : row.order > 30 ? 7 : 6);
+                assert.equal(meta.set, row.order > 50 ? 9 : row.order > 40 ? 8 : row.order > 30 ? 7 : 6);
                 assert.deepEqual([text.voices, text.captions], [[], []]);
                 continue;
             }
@@ -58,9 +58,9 @@ test("screen matching distinguishes the two Workforce tabs, the queue and other 
     assert.deepEqual(match("pb_pay_hub", "runs"), ["office.run-a-pay-run", "office.send-run-for-approval"]);
     assert.deepEqual(match("pb_pay_hub", "run"), []);
     assert.deepEqual(match("pb_new_hire_studio"), ["office.add-an-employee"]);
-    assert.deepEqual(match("pb_people_hub", "employees"), []);
+    assert.deepEqual(match("pb_people_hub", "employees"), ["office.find-someone", "office.promote-or-move-someone", "office.keep-a-document-on-file"]);
     assert.deepEqual(match("pb_people_hub", "exits"), ["office.record-a-leaver"]);
-    assert.deepEqual(match("pb_people_hub", "contracts"), ["office.change-pay"]);
+    assert.deepEqual(match("pb_people_hub", "contracts"), ["office.change-pay", "office.renew-or-end-a-contract"]);
     assert.deepEqual(match("pb_workforce", "contracts"), []);
     assert.deepEqual(match("pb_contracts"), ["office.change-pay"]);
     assert.deepEqual(match("pb_pay_hub", "deliver"), ["office.send-payslips", "office.download-the-bank-file"]);
@@ -183,12 +183,12 @@ test("Pay guides follow the hub, including the two optional lenses", () => {
     }
 });
 
-test("Pay and Time guides share the compact hint, translated tooltip and correct header", async () => {
+test("Pay, Time and People guides share the compact hint, translated tooltip and correct header", async () => {
     const template = read("pb_help_videos/static/src/office.xml");
     assert.match(template, /<button [^>]*class="[^"]*pbhvo-hint pbhvo-compact"/);
     const source = read("pb_help_videos/static/src/office.js");
     const hint = source.slice(source.indexOf("const payHeader"), source.lastIndexOf("registry.category"));
-    const library = office.filter(row => ["pb_pay_hub", "pb_workforce"].includes(row.screen.tag));
+    const library = office.filter(row => ["pb_pay_hub", "pb_workforce"].includes(row.screen.tag) || row.order > 50);
     for (const row of library) {
         const { tag, lens, tab = "" } = row.screen;
         // Exercise both a single authorised guide and the shared chooser.
@@ -222,6 +222,7 @@ test("Pay and Time guides share the compact hint, translated tooltip and correct
                 overtime: '[data-coach="wf-ot-queue"] .panel-h', timeoff: '[data-coach="wf-leave-queue"] .panel-h',
                 time: tab === "exceptions" ? '[data-coach="wf-exceptions"] .pbaf-panel.exceptions .panel-h' : null };
             assert.equal(selector, tag === "pb_workforce" ? (workforce[lens] || ".pbim.pbms > .pbms-top") :
+                lens === "contracts" ? ".ctl--embedded .ctl-head-actions" :
                 lens === "runs" ? ".pbr--embedded .pbr-head" :
                 sendOnly ? '.pbpd-picker-head, [data-coach="dl-slips"] .lane-h' :
                     ".pbhub:not(.pbhub-off) > .pbhub-location", row.key);
@@ -378,7 +379,7 @@ test("the library uses screen areas and always gives unknown screens a heading",
     assert.equal(library.state.error, false);
     const groups = library.state.groups;
     assert.ok(groups.every(group => group.title.trim()));
-    assert.equal(groups.flatMap(group => group.guides).length, 31);
+    assert.equal(groups.flatMap(group => group.guides).length, 41);
     for (const guide of office) {
         const expected = guide.screen.tag === "pb_pay_hub" ? "Payroll" :
             guide.screen.tag === "pb_workforce" ? "Workforce" : "People";
@@ -417,4 +418,26 @@ test("failed imports offer both exits in English and Vietnamese", () => {
     }
     assert.match(xml, /state\.commitFailed"[^>]*t-on-click="startAgain"/);
     assert.match(xml, /t-elif="state\.step === 3"[^>]*t-on-click="commit"/);
+});
+
+test("Joining distinguishes a link to pass on from a link already emailed", () => {
+    const source = read("pb_joining/static/src/js/joining_board.js");
+    const methods = ["steps", "linkText"].map(key => {
+        const start = source.indexOf("    get " + key + "()");
+        return source.slice(start, source.indexOf("\n    }", start) + 6);
+    });
+    const board = vm.runInNewContext("new (class {" + methods.join("\n") + "})()", {
+        _t: (line, ...values) => line.replace(/%s/g, () => values.shift()),
+    });
+    board.kit = { isOn: () => false };
+    board.state = { drawer: { name: "Linh Vu", link: { mode: "pass_on" } } };
+    assert.equal(board.steps[0].sub, "Waiting for them to start.");
+    assert.equal(board.linkText, "Send the link to Linh yourself. Send the code separately.");
+    board.state.drawer.link = { mode: "email", masked: "l•••@example.invalid", sent_at: "09:30" };
+    assert.equal(board.linkText, "Link emailed to l•••@example.invalid on 09:30.");
+    for (const lang of ["vi_VN", "id_ID"]) {
+        const po = read("pb_joining/i18n/" + lang + ".po");
+        assert.match(po, /msgid "Waiting for them to start\."\nmsgstr "[^"]+"/);
+        assert.match(po, /msgid "Send the link to %s yourself\. Send the code separately\."\nmsgstr "[^"]+%s[^"]+"/);
+    }
 });

@@ -1478,7 +1478,7 @@ msgstr ""
 #. module: pb_joining
 #. odoo-javascript
 #: code:addons/pb_joining/static/src/js/joining_board.js:0
-msgid "Offer signed. The link has gone out."
+msgid "Waiting for them to start."
 msgstr ""
 
 #. module: pb_joining
@@ -2373,7 +2373,7 @@ msgstr ""
 #. module: pb_joining
 #. odoo-javascript
 #: code:addons/pb_joining/static/src/js/joining_board.js:0
-msgid "This site cannot send email. Pass the link and a code to %s yourself."
+msgid "Send the link to %s yourself. Send the code separately."
 msgstr ""
 
 #. module: pb_joining

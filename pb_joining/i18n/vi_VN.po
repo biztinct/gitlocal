@@ -1727,8 +1727,8 @@ msgstr "Lời mời làm việc"
 #. module: pb_joining
 #. odoo-javascript
 #: code:addons/pb_joining/static/src/js/joining_board.js:0
-msgid "Offer signed. The link has gone out."
-msgstr "Đã ký đề nghị. Liên kết đã được gửi."
+msgid "Waiting for them to start."
+msgstr "Đang chờ người mới bắt đầu điền."
 
 #. module: pb_joining
 #. odoo-javascript
@@ -2127,9 +2127,8 @@ msgstr "Người này chưa ở bước chờ bạn kiểm tra."
 #. module: pb_joining
 #. odoo-javascript
 #: code:addons/pb_joining/static/src/js/joining_board.js:0
-msgid "This site cannot send email. Pass the link and a code to %s yourself."
-msgstr ""
-"Trang này không thể gửi email. Vui lòng tự chuyển liên kết và mã cho %s."
+msgid "Send the link to %s yourself. Send the code separately."
+msgstr "Hãy tự gửi liên kết cho %s. Gửi mã riêng."
 
 #. module: pb_joining
 #. odoo-python

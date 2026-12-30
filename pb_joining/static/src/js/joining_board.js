@@ -53,7 +53,7 @@ export class PbJoiningBoard extends Component {
     get stepLabel() { return _t("Where everyone is before day one"); }
     get steps() {
         const rows = [
-            ["invited",_t("Invited"),_t("Offer signed. The link has gone out.")],
+            ["invited",_t("Invited"),_t("Waiting for them to start.")],
             ["filling",_t("Filling in"),_t("They have started. Reminders run by themselves.")],
             ["to_check",_t("Ready for you to check"),_t("Everything sent. Nothing is in the employee record yet.")],
             ["added",_t("Ready for day one"),_t("Checked and added as an employee.")],
@@ -172,7 +172,7 @@ export class PbJoiningBoard extends Component {
     get linkText() {
         const l=this.state.drawer.link;
         return l.mode==="email" ? _t("Link emailed to %s on %s.",l.masked,l.sent_at) :
-            _t("This site cannot send email. Pass the link and a code to %s yourself.",this.state.drawer.name.split(" ")[0]);
+            _t("Send the link to %s yourself. Send the code separately.",this.state.drawer.name.split(" ")[0]);
     }
     itemState(item) {
         if(this.state.drawer.state==="added" && item.state==="accepted") return _t("In the record");

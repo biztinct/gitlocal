@@ -197,7 +197,9 @@ const headers = {
         settle: payHeader, awards: payHeader, loans: payHeader,
         deliver: '.pbpd-picker-head, [data-coach="dl-slips"] .lane-h' },
     pb_contracts: { "": '[data-coach="ct-head"]' },
-    pb_people_hub: { exits: ".exb-head-actions", contracts: ".ctl--embedded .ctl-head-actions" },
+    pb_people_hub: { employees: payHeader, probation: payHeader, orgchart: payHeader,
+        joining: payHeader, updates: payHeader,
+        exits: ".exb-head-actions", contracts: ".ctl--embedded .ctl-head-actions" },
     pb_new_hire_studio: { "": ".pbnh .pbgs-crumb" },
     pb_workforce: {
         today: workforceHeader, approvals: workforceHeader, patterns: workforceHeader,
