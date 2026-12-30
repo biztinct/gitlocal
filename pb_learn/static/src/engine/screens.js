@@ -4126,7 +4126,7 @@ export const SCREENS = {
             <div class="lrn-strip">
                 <span class="lrn-chip">${ic("search")}${esc(tx(B("Search employee…", "Tìm kiếm nhân viên…")))}</span>
                 <span class="lrn-chip">${esc(tx(B("All departments", "Tất cả phòng ban")))}</span>
-                <button class="lrn-chip b" data-coach="rs-compare">${ic("trending-up")}${esc(tx(B("vs previous run", "so với đợt trước")))}</button>
+                <button class="lrn-chip b" data-coach="rs-compare">${ic("trending-up")}${esc(tx(B("Compare payslips", "So sánh phiếu lương")))}</button>
                 <span class="lrn-sub2"><b>${N(RUN.employees)}</b>${SP}${esc(T("employees"))}</span>
             </div>
             <div class="lrn-panel lrn-rtwrap" data-coach="rs-grid">

@@ -80,8 +80,8 @@ MANIFESTS = {
             {
                 'key': 'compare',
                 'column': {
-                    'en': 'vs previous run',
-                    'vi': 'so với lần chạy trước',
+                    'en': 'Compare payslips',
+                    'vi': 'So sánh phiếu lương',
                 },
                 'derived': True,
                 'from': 'pb_payrun_results/models/payrun_results.py:_pair_variance',

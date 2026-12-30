@@ -10,6 +10,8 @@ function officeStorage(origin, workforceLens, meta = {}) {
     'hub_pay', 'payruns', 'newhire',
     'hub_workforce', 'wftoday', 'wftimeoff', 'wfclose',
   ];
+  if (meta.set === 7) screens.push("import", "importwizard", "payslips", "results", "afterrun",
+    "fullfinal", "retro", "proration", "adjust", "approvals", "awards", "loans");
   if (meta.set === 6) screens.push('hub_people', 'employees', 'contracts', 'wfovertime', 'wfot',
     'wftime', 'afterrun', 'payreview', 'exits');
   return { cookies: [], origins: [{ origin, localStorage: [

@@ -360,8 +360,8 @@ msgstr "s"
 #. module: pb_payrun_results
 #. odoo-javascript
 #: code:addons/pb_payrun_results/static/src/xml/payrun_results.xml:0
-msgid "vs previous run"
-msgstr "so với lần chạy trước"
+msgid "Compare payslips"
+msgstr "So sánh phiếu lương"
 
 #. module: pb_payrun_results
 #. odoo-javascript

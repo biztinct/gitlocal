@@ -2068,5 +2068,700 @@
         "captions": []
       }
     }
+  },
+  {
+    "key": "office.load-pay-data",
+    "order": 31,
+    "role": "office",
+    "shape": "wide",
+    "learn": [
+      "import"
+    ],
+    "group": "Back office",
+    "screen": {
+      "tag": "pb_pay_hub",
+      "lens": "import"
+    },
+    "access": {
+      "menu": "pb_payhub.item_pay_run",
+      "rule": "inputs"
+    },
+    "langs": {
+      "en": {
+        "title": "Load this month’s pay data",
+        "seconds": 78,
+        "phrases": [
+          "load pay data",
+          "import payroll data",
+          "upload a payroll file"
+        ],
+        "voices": [
+          "en",
+          "vi",
+          "id"
+        ],
+        "captions": [
+          "en",
+          "vi",
+          "id"
+        ]
+      },
+      "vi": {
+        "title": "Nạp dữ liệu lương tháng này",
+        "seconds": 78,
+        "phrases": [
+          "nhập dữ liệu lương",
+          "tải lên tệp lương"
+        ],
+        "voices": [
+          "en",
+          "vi",
+          "id"
+        ],
+        "captions": [
+          "en",
+          "vi",
+          "id"
+        ]
+      },
+      "id": {
+        "title": "Muat data gaji bulan ini",
+        "seconds": 78,
+        "phrases": [
+          "impor data gaji",
+          "unggah berkas gaji",
+          "muat data penggajian"
+        ],
+        "voices": [],
+        "captions": []
+      }
+    }
+  },
+  {
+    "key": "office.check-a-payslip",
+    "order": 32,
+    "role": "office",
+    "shape": "wide",
+    "learn": [
+      "payslips"
+    ],
+    "group": "Back office",
+    "screen": {
+      "tag": "pb_pay_hub",
+      "lens": "payslips"
+    },
+    "access": {
+      "menu": "pb_payhub.item_pay_run",
+      "rule": "payslips"
+    },
+    "langs": {
+      "en": {
+        "title": "Check one person’s payslip",
+        "seconds": 61,
+        "phrases": [
+          "check a payslip",
+          "review an employee payslip",
+          "check one person’s payslip"
+        ],
+        "voices": [
+          "en",
+          "vi",
+          "id"
+        ],
+        "captions": [
+          "en",
+          "vi",
+          "id"
+        ]
+      },
+      "vi": {
+        "title": "Kiểm tra phiếu lương của một nhân viên",
+        "seconds": 61,
+        "phrases": [
+          "kiểm tra phiếu lương nhân viên",
+          "xem phiếu lương của nhân viên"
+        ],
+        "voices": [
+          "en",
+          "vi",
+          "id"
+        ],
+        "captions": [
+          "en",
+          "vi",
+          "id"
+        ]
+      },
+      "id": {
+        "title": "Periksa slip gaji seorang karyawan",
+        "seconds": 61,
+        "phrases": [
+          "periksa slip gaji karyawan",
+          "cek slip gaji pegawai"
+        ],
+        "voices": [],
+        "captions": []
+      }
+    }
+  },
+  {
+    "key": "office.compare-with-last-month",
+    "order": 33,
+    "role": "office",
+    "shape": "wide",
+    "learn": [
+      "afterrun"
+    ],
+    "group": "Back office",
+    "screen": {
+      "tag": "pb_pay_hub",
+      "lens": "results"
+    },
+    "access": {
+      "menu": "pb_payhub.item_pay_run",
+      "rule": "results"
+    },
+    "langs": {
+      "en": {
+        "title": "Compare pay with last month and download results",
+        "seconds": 62,
+        "phrases": [
+          "compare payslips",
+          "compare payroll",
+          "compare pay runs",
+          "compare with last month",
+          "export payroll results"
+        ],
+        "voices": [
+          "en",
+          "vi",
+          "id"
+        ],
+        "captions": [
+          "en",
+          "vi",
+          "id"
+        ]
+      },
+      "vi": {
+        "title": "So sánh lương với tháng trước và tải kết quả",
+        "seconds": 62,
+        "phrases": [
+          "so sánh phiếu lương",
+          "so sánh lương",
+          "so với kỳ trước",
+          "xuất kết quả lương"
+        ],
+        "voices": [
+          "en",
+          "vi",
+          "id"
+        ],
+        "captions": [
+          "en",
+          "vi",
+          "id"
+        ]
+      },
+      "id": {
+        "title": "Bandingkan gaji dengan bulan lalu dan unduh hasil",
+        "seconds": 62,
+        "phrases": [
+          "bandingkan gaji",
+          "bandingkan penggajian",
+          "unduh hasil penggajian"
+        ],
+        "voices": [],
+        "captions": []
+      }
+    }
+  },
+  {
+    "key": "office.send-run-for-approval",
+    "order": 34,
+    "role": "office",
+    "shape": "wide",
+    "learn": [
+      "payruns",
+      "approvals"
+    ],
+    "group": "Back office",
+    "screen": {
+      "tag": "pb_pay_hub",
+      "lens": "runs"
+    },
+    "access": {
+      "menu": "pb_payhub.item_pay_run",
+      "rule": "submit"
+    },
+    "langs": {
+      "en": {
+        "title": "Send a pay run for approval and approve it",
+        "seconds": 76,
+        "phrases": [
+          "send a pay run for approval",
+          "approve a pay run",
+          "approve payroll",
+          "submit a pay run for approval"
+        ],
+        "voices": [
+          "en",
+          "vi",
+          "id"
+        ],
+        "captions": [
+          "en",
+          "vi",
+          "id"
+        ]
+      },
+      "vi": {
+        "title": "Gửi duyệt và duyệt đợt lương",
+        "seconds": 72,
+        "phrases": [
+          "gửi duyệt đợt lương",
+          "duyệt bảng lương",
+          "phê duyệt đợt lương"
+        ],
+        "voices": [
+          "en",
+          "vi",
+          "id"
+        ],
+        "captions": [
+          "en",
+          "vi",
+          "id"
+        ]
+      },
+      "id": {
+        "title": "Ajukan dan setujui penggajian",
+        "seconds": 76,
+        "phrases": [
+          "setujui penggajian",
+          "ajukan penggajian",
+          "menyetujui penggajian"
+        ],
+        "voices": [],
+        "captions": []
+      }
+    }
+  },
+  {
+    "key": "office.download-the-bank-file",
+    "order": 35,
+    "role": "office",
+    "shape": "wide",
+    "learn": [
+      "afterrun"
+    ],
+    "group": "Back office",
+    "screen": {
+      "tag": "pb_pay_hub",
+      "lens": "deliver"
+    },
+    "access": {
+      "menu": "pb_payhub.item_pay_run",
+      "rule": "bank"
+    },
+    "langs": {
+      "en": {
+        "title": "Download the bank file",
+        "seconds": 71,
+        "phrases": [
+          "download bank file",
+          "prepare a bank file",
+          "download the bank file"
+        ],
+        "voices": [
+          "en",
+          "vi",
+          "id"
+        ],
+        "captions": [
+          "en",
+          "vi",
+          "id"
+        ]
+      },
+      "vi": {
+        "title": "Tải tệp ngân hàng",
+        "seconds": 70,
+        "phrases": [
+          "tải tệp ngân hàng",
+          "tải file ngân hàng"
+        ],
+        "voices": [
+          "en",
+          "vi",
+          "id"
+        ],
+        "captions": [
+          "en",
+          "vi",
+          "id"
+        ]
+      },
+      "id": {
+        "title": "Unduh berkas bank",
+        "seconds": 71,
+        "phrases": [
+          "unduh berkas bank",
+          "unduh file bank",
+          "siapkan file bank"
+        ],
+        "voices": [],
+        "captions": []
+      }
+    }
+  },
+  {
+    "key": "office.check-final-pay",
+    "order": 36,
+    "role": "office",
+    "shape": "wide",
+    "learn": [
+      "fullfinal"
+    ],
+    "group": "Back office",
+    "screen": {
+      "tag": "pb_pay_hub",
+      "lens": "settle"
+    },
+    "access": {
+      "menu": "pb_payhub.item_pay_run",
+      "rule": "settle"
+    },
+    "langs": {
+      "en": {
+        "title": "Check a leaver’s final pay",
+        "seconds": 73,
+        "phrases": [
+          "check final pay",
+          "review a final settlement",
+          "check a leaver’s pay"
+        ],
+        "voices": [
+          "en",
+          "vi",
+          "id"
+        ],
+        "captions": [
+          "en",
+          "vi",
+          "id"
+        ]
+      },
+      "vi": {
+        "title": "Kiểm tra lương khi nghỉ việc",
+        "seconds": 73,
+        "phrases": [
+          "kiểm tra quyết toán",
+          "kiểm tra lương khi nghỉ việc"
+        ],
+        "voices": [
+          "en",
+          "vi",
+          "id"
+        ],
+        "captions": [
+          "en",
+          "vi",
+          "id"
+        ]
+      },
+      "id": {
+        "title": "Periksa gaji terakhir karyawan yang keluar",
+        "seconds": 73,
+        "phrases": [
+          "cek gaji terakhir",
+          "periksa gaji terakhir",
+          "periksa pembayaran akhir"
+        ],
+        "voices": [],
+        "captions": []
+      }
+    }
+  },
+  {
+    "key": "office.hold-someones-pay",
+    "order": 37,
+    "role": "office",
+    "shape": "wide",
+    "learn": [
+      "payslips"
+    ],
+    "group": "Back office",
+    "screen": {
+      "tag": "pb_pay_hub",
+      "lens": "payslips"
+    },
+    "access": {
+      "menu": "pb_payhub.item_pay_run",
+      "rule": "hold"
+    },
+    "langs": {
+      "en": {
+        "title": "Hold someone’s pay",
+        "seconds": 67,
+        "phrases": [
+          "hold pay",
+          "hold someone’s pay",
+          "put pay on hold"
+        ],
+        "voices": [
+          "en",
+          "vi",
+          "id"
+        ],
+        "captions": [
+          "en",
+          "vi",
+          "id"
+        ]
+      },
+      "vi": {
+        "title": "Tạm giữ lương nhân viên",
+        "seconds": 67,
+        "phrases": [
+          "giữ lương",
+          "tạm giữ lương"
+        ],
+        "voices": [
+          "en",
+          "vi",
+          "id"
+        ],
+        "captions": [
+          "en",
+          "vi",
+          "id"
+        ]
+      },
+      "id": {
+        "title": "Tahan gaji karyawan",
+        "seconds": 67,
+        "phrases": [
+          "tahan gaji",
+          "menahan gaji"
+        ],
+        "voices": [],
+        "captions": []
+      }
+    }
+  },
+  {
+    "key": "office.back-pay-and-part-months",
+    "order": 38,
+    "role": "office",
+    "shape": "wide",
+    "learn": [
+      "adjust"
+    ],
+    "group": "Back office",
+    "screen": {
+      "tag": "pb_pay_hub",
+      "lens": "adjust"
+    },
+    "access": {
+      "menu": "pb_payhub.item_pay_run",
+      "rule": "adjust"
+    },
+    "langs": {
+      "en": {
+        "title": "Check back pay and part-month pay",
+        "seconds": 78,
+        "phrases": [
+          "check back pay",
+          "check part month pay",
+          "review retro pay",
+          "check prorated pay"
+        ],
+        "voices": [
+          "en",
+          "vi",
+          "id"
+        ],
+        "captions": [
+          "en",
+          "vi",
+          "id"
+        ]
+      },
+      "vi": {
+        "title": "Kiểm tra lương truy lĩnh và lương theo tỷ lệ",
+        "seconds": 81,
+        "phrases": [
+          "kiểm tra lương truy lĩnh",
+          "kiểm tra lương theo tỷ lệ",
+          "xem lương hồi tố"
+        ],
+        "voices": [
+          "en",
+          "vi",
+          "id"
+        ],
+        "captions": [
+          "en",
+          "vi",
+          "id"
+        ]
+      },
+      "id": {
+        "title": "Periksa rapel dan gaji prorata",
+        "seconds": 78,
+        "phrases": [
+          "periksa rapel",
+          "cek gaji prorata",
+          "periksa gaji sebagian bulan"
+        ],
+        "voices": [],
+        "captions": []
+      }
+    }
+  },
+  {
+    "key": "office.pay-a-bonus",
+    "order": 39,
+    "role": "office",
+    "shape": "wide",
+    "learn": [
+      "afterrun"
+    ],
+    "group": "Back office",
+    "screen": {
+      "tag": "pb_pay_hub",
+      "lens": "awards"
+    },
+    "access": {
+      "menu": "pb_payhub.item_pay_run",
+      "rule": "awards",
+      "groups": [
+        "pb_comp_ben.group_comp_user",
+        "pb_comp_ben.group_comp_head"
+      ]
+    },
+    "langs": {
+      "en": {
+        "title": "Add a one-off bonus to a pay run",
+        "seconds": 100,
+        "phrases": [
+          "pay a bonus",
+          "add a one off bonus",
+          "create an award"
+        ],
+        "voices": [
+          "en",
+          "vi",
+          "id"
+        ],
+        "captions": [
+          "en",
+          "vi",
+          "id"
+        ]
+      },
+      "vi": {
+        "title": "Thêm khoản thưởng một lần vào đợt lương",
+        "seconds": 105,
+        "phrases": [
+          "trả thưởng",
+          "thêm tiền thưởng",
+          "tạo khoản thưởng"
+        ],
+        "voices": [
+          "en",
+          "vi",
+          "id"
+        ],
+        "captions": [
+          "en",
+          "vi",
+          "id"
+        ]
+      },
+      "id": {
+        "title": "Tambahkan bonus satu kali ke penggajian",
+        "seconds": 100,
+        "phrases": [
+          "bayar bonus",
+          "tambahkan bonus",
+          "beri bonus"
+        ],
+        "voices": [],
+        "captions": []
+      }
+    }
+  },
+  {
+    "key": "office.give-a-loan",
+    "order": 40,
+    "role": "office",
+    "shape": "wide",
+    "learn": [],
+    "group": "Back office",
+    "screen": {
+      "tag": "pb_pay_hub",
+      "lens": "loans"
+    },
+    "access": {
+      "menu": "pb_payhub.item_pay_run",
+      "rule": "loans",
+      "groups": [
+        "pb_hr_payroll_base.group_payroll_base_officer",
+        "pb_hr_payroll_base.group_payroll_base_manager"
+      ]
+    },
+    "langs": {
+      "en": {
+        "title": "Set up a loan or salary advance",
+        "seconds": 66,
+        "phrases": [
+          "give a loan",
+          "set up a salary advance",
+          "create an employee loan"
+        ],
+        "voices": [
+          "en",
+          "vi",
+          "id"
+        ],
+        "captions": [
+          "en",
+          "vi",
+          "id"
+        ]
+      },
+      "vi": {
+        "title": "Lập khoản vay hoặc tạm ứng lương",
+        "seconds": 66,
+        "phrases": [
+          "cho nhân viên vay",
+          "lập khoản vay",
+          "tạo tạm ứng lương"
+        ],
+        "voices": [
+          "en",
+          "vi",
+          "id"
+        ],
+        "captions": [
+          "en",
+          "vi",
+          "id"
+        ]
+      },
+      "id": {
+        "title": "Buat pinjaman atau uang muka gaji",
+        "seconds": 66,
+        "phrases": [
+          "beri pinjaman",
+          "buat pinjaman karyawan",
+          "berikan uang muka gaji"
+        ],
+        "voices": [],
+        "captions": []
+      }
+    }
   }
 ]

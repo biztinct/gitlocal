@@ -5,7 +5,7 @@ Export `HV_PASSWORD` privately for the three practice logins. Keep it out of fil
 
 ## Screen languages
 
-The first 24 guides use five copies for 68 recordings. The six new office guides add four copies for 12 more recordings. A question, reply, holiday, uploaded handbook, shift name and formula label each have one stored value. The screen language selects the data. All three voices share the same picture.
+The first 24 guides use five copies for 68 recordings. The six N4 guides add four copies for 12 more recordings. The ten Pay guides add four copies for 20 more recordings. A question, reply, holiday, uploaded handbook, shift name and formula label each have one stored value. The screen language selects the data. All three voices share the same picture.
 
 | Screen | Phone copy | Office copy |
 | --- | --- | --- |
@@ -18,6 +18,7 @@ The first 24 guides use five copies for 68 recordings. The six new office guides
 3. Restore the verified English phone copy using the commands below. Run the phone seed twice with `HV_SCREEN=vi HV_OFFICE=0`. Save the Vietnamese phone copy. On this same untouched Vietnamese phone data, run twice with `HV_SCREEN=vi HV_OFFICE=1` and save the Vietnamese office copy.
 4. Restore the English phone copy again. Run twice with `HV_SCREEN=id HV_OFFICE=0` and save the Indonesian phone copy. For the original guides, start the practice app after all five copies are saved.
 5. For all 30 guides, keep the app stopped and run the [N4 seed and snapshot commands](../../../docs/handovers/helpvideos/N4_SIX_OFFICE_VIDEOS_REPORT.md) from the repository root. Each language uses a fresh copy of its office snapshot for the five shared cases and a separate one for An’s resignation.
+6. For all 40 guides, keep the app stopped until you also finish [the Pay snapshots](../../../docs/handovers/helpvideos/B1_PAY_VIDEOS_REPORT.md). For Pay alone, start from today’s two office copies. The bank file needs an approved run. All nine other cases use the calculated draft.
 
 Set the two variables before the seed command each time. Substitute the exact destination name from the table in both snapshot commands. Use `dropdb --if-exists` for a new name. Never overwrite the English phone copy with office data. Keep the same practice file store for `hv_demo` across restores, including each uploaded handbook.
 

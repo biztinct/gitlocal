@@ -1,3 +1,14 @@
+.pbhub-location:has(> .pbhvo-hint) {
+    .pbhvo-hint { margin-inline-start: auto; flex: none; }
+    .pbhub-location__path { min-width: 0; }
+    @media (max-width: 1000px) {
+        flex-wrap: nowrap;
+        column-gap: 8px;
+        .pbhub-location__path { flex: 1 1 auto; }
+        .pbhub-location__current { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    }
+}
+
 .pbpd-picker-head:has(.pbhvo-hint) {
     display: flex;
     align-items: baseline;

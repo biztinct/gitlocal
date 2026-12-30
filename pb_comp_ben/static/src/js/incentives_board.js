@@ -257,7 +257,8 @@ export class PbIncentivesBoard extends Component {
     // -------------------------------------------------------- the new award
     openCreate() {
         const now = new Date();
-        const next = new Date(now.getFullYear(), now.getMonth() + 1, 1);
+        // Keep the local calendar month when formatting this date-only field.
+        const next = new Date(Date.UTC(now.getFullYear(), now.getMonth() + 1, 1));
         this.state.draft = {
             employee_id: 0, employee: "", kind: "bonus", amount: "",
             period_month: next.toISOString().slice(0, 10), reason: "",
@@ -330,7 +331,11 @@ export class PbIncentivesBoard extends Component {
         try {
             await this.orm.call("pb.incentives", method, [row.id]);
             await this.refresh();
-            this.notif.add(ok, { type: "success" });
+            // A no-approval route can finish before this reply. Use the
+            // refreshed award so the notice agrees with the status on screen.
+            const approved = method === "submit" &&
+                this.state.rows.some(r => r.id === row.id && r.state === "approved");
+            this.notif.add(approved ? _t("Approved") : ok, { type: "success" });
         } catch (e) {
             this.notif.add(this._msg(e, _t("That could not be done.")),
                            { type: "danger" });

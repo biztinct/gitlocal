@@ -41,7 +41,7 @@
         </span>
         <button t-attf-class="pbr-chip {{ state.filters.with_variance ? 'on' : '' }}" data-coach="rs-compare" t-on-click="toggleVariance">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17l6-6 4 4 8-8M21 7v6h-6"/></svg>
-          vs previous run
+          Compare payslips
         </button>
         <span class="pbr-count" t-if="state.data.row_count"><b t-esc="state.data.row_count"/> employees</span>
       </div>

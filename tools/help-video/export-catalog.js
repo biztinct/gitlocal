@@ -70,9 +70,64 @@ const office = {
     access: { menu: 'pb_people_hub.item_people', rule: 'exits',
       groups: ['pb_lifecycle.group_lifecycle_manager', 'pb_lifecycle.group_lifecycle_admin', 'base.group_system'] },
   },
+  'office.load-pay-data': {
+    learn: ['import'],
+    group: 'Back office', screen: { tag: 'pb_pay_hub', lens: 'import' },
+    access: { menu: 'pb_payhub.item_pay_run', rule: 'inputs' },
+  },
+  'office.check-a-payslip': {
+    learn: ['payslips'],
+    group: 'Back office', screen: { tag: 'pb_pay_hub', lens: 'payslips' },
+    access: { menu: 'pb_payhub.item_pay_run', rule: 'payslips' },
+  },
+  'office.compare-with-last-month': {
+    learn: ['afterrun'],
+    group: 'Back office', screen: { tag: 'pb_pay_hub', lens: 'results' },
+    access: { menu: 'pb_payhub.item_pay_run', rule: 'results' },
+  },
+  'office.send-run-for-approval': {
+    learn: ['payruns', 'approvals'],
+    group: 'Back office', screen: { tag: 'pb_pay_hub', lens: 'runs' },
+    access: { menu: 'pb_payhub.item_pay_run', rule: 'submit' },
+  },
+  'office.download-the-bank-file': {
+    learn: ['afterrun'],
+    group: 'Back office', screen: { tag: 'pb_pay_hub', lens: 'deliver' },
+    access: { menu: 'pb_payhub.item_pay_run', rule: 'bank' },
+  },
+  'office.check-final-pay': {
+    learn: ['fullfinal'],
+    group: 'Back office', screen: { tag: 'pb_pay_hub', lens: 'settle' },
+    access: { menu: 'pb_payhub.item_pay_run', rule: 'settle' },
+  },
+  'office.hold-someones-pay': {
+    learn: ['payslips'],
+    group: 'Back office', screen: { tag: 'pb_pay_hub', lens: 'payslips' },
+    access: { menu: 'pb_payhub.item_pay_run', rule: 'hold' },
+  },
+  'office.back-pay-and-part-months': {
+    learn: ['adjust'],
+    group: 'Back office', screen: { tag: 'pb_pay_hub', lens: 'adjust' },
+    access: { menu: 'pb_payhub.item_pay_run', rule: 'adjust' },
+  },
+  'office.pay-a-bonus': {
+    learn: ['afterrun'],
+    group: 'Back office', screen: { tag: 'pb_pay_hub', lens: 'awards' },
+    access: { menu: 'pb_payhub.item_pay_run', rule: 'awards',
+      groups: ['pb_comp_ben.group_comp_user', 'pb_comp_ben.group_comp_head'] },
+  },
+  'office.give-a-loan': {
+    learn: [],
+    group: 'Back office', screen: { tag: 'pb_pay_hub', lens: 'loans' },
+    access: { menu: 'pb_payhub.item_pay_run', rule: 'loans',
+      groups: ['pb_hr_payroll_base.group_payroll_base_officer', 'pb_hr_payroll_base.group_payroll_base_manager'] },
+  },
 };
 
 const n4 = Object.keys(office).filter(key => loadCase(key).meta.set === 6);
+
+const b1 = Object.keys(office).filter(key => loadCase(key).meta.set === 7);
+const checkedOffice = new Set([...n4, ...b1]);
 
 // This is also the priority for each page's "Show me how" button. Add new
 // employee guides here deliberately instead of falling back to filename order.
@@ -136,7 +191,7 @@ function recording(key, screen, info) {
         run.recordedAt !== info.recordedAt || run.brandHits?.length) {
       throw new Error(`Check the run and refresh the catalogue for ${key}/${screen}.`);
     }
-    if (n4.includes(key) && (run.unchecked?.length || run.seconds !== info.seconds ||
+    if (checkedOffice.has(key) && (run.unchecked?.length || run.seconds !== info.seconds ||
         !Array.isArray(run.chapters) || !run.chapters.every(c => languages.every(code => c.title?.[code]?.trim())) ||
         brandWord.test(JSON.stringify(run.chapters)) ||
         !(run.seconds >= 60 && run.seconds <= 120) || !(run.chapters?.length >= 3 && run.chapters.length <= 6))) {
@@ -168,7 +223,7 @@ function recording(key, screen, info) {
       }
     }
   }
-  if ((screen === 'en' || (screen === 'vi' && n4.includes(key))) && (result.voices.length !== languages.length || result.captions.length !== languages.length)) {
+  if ((screen === 'en' || (screen === 'vi' && checkedOffice.has(key))) && (result.voices.length !== languages.length || result.captions.length !== languages.length)) {
     throw new Error(`${screen === 'en' ? 'English' : 'Vietnamese'} screens need all three voices and all three caption files for ${key}.`);
   }
   // A caption file on its own has no matching picture to play.
@@ -177,7 +232,7 @@ function recording(key, screen, info) {
 
 function buildCatalog(files = [], cases = guideCases()) {
   // A fresh scan lists all cases, including ones with no recording yet.
-  const active = cases.filter(({ meta, langs }) => !n4.includes(meta.key) || Object.keys(langs).length);
+  const active = cases.filter(({ meta, langs }) => !checkedOffice.has(meta.key) || Object.keys(langs).length);
   return active.map(({ meta, langs }) => {
     const { key, group, role, pages } = meta;
     if (role === 'employee' && (!group || !pages?.length || !pages.every(p => /^\/my(?:\/[a-z0-9_-]+)*$/.test(p)))) {
@@ -228,10 +283,10 @@ function refreshLessons(rows) {
 
 // Prepare searchable metadata without claiming that a picture or track exists.
 // After recording, validate the entire set before replacing any of these rows.
-function mergeN4(rows, prepare, files = []) {
-  const existing = rows.filter(row => !n4.includes(row.key));
-  const ready = prepare ? [] : buildCatalog(files, guideCases().filter(({ meta }) => n4.includes(meta.key)));
-  for (const key of n4) {
+function mergeBatch(keys, rows, prepare, files = []) {
+  const existing = rows.filter(row => !keys.includes(row.key));
+  const ready = prepare ? [] : buildCatalog(files, guideCases().filter(({ meta }) => keys.includes(meta.key)));
+  for (const key of keys) {
     const published = (prepare ? rows : ready).find(row => row.key === key);
     if (!prepare && !published) throw new Error('Missing recordings for ' + key);
     if (published?.langs.en.seconds) {
@@ -242,15 +297,20 @@ function mergeN4(rows, prepare, files = []) {
     const langs = Object.fromEntries(languages.map(code => [code, {
       title: meta.title[code], seconds: null, phrases: meta.ask[code], voices: [], captions: [],
     }]));
+    if (brandWord.test(JSON.stringify(langs))) throw new Error('Check the wording in the video catalogue');
     existing.push({ key, order: guideOrder.indexOf(key) + 1, role: 'office', shape: 'wide', ...office[key], langs });
   }
-  return existing;
+  return existing.sort((a, b) => a.order - b.order);
 }
+
+const mergeN4 = (...args) => mergeBatch(n4, ...args);
+const mergeB1 = (...args) => mergeBatch(b1, ...args);
 
 if (require.main === module) {
   const mode = process.argv[2];
   const read = () => JSON.parse(fs.readFileSync(destination, 'utf8'));
   const catalog = mode === '--lessons-only' ? refreshLessons(read())
+    : ['--prepare-b1', '--b1-only'].includes(mode) ? mergeB1(read(), mode === '--prepare-b1')
     : ['--prepare-n4', '--n4-only'].includes(mode) ? mergeN4(read(), mode === '--prepare-n4') : buildCatalog();
   if (!catalog.length) throw new Error('No videos found. Check out/catalog.json first.');
   fs.mkdirSync(path.dirname(destination), { recursive: true });
@@ -258,4 +318,4 @@ if (require.main === module) {
   console.log(`Wrote ${catalog.length} videos to pb_help_videos/data/catalog.json`);
 }
 
-module.exports = { guideCases, languages, recording, buildCatalog, mergeN4 };
+module.exports = { guideCases, languages, recording, buildCatalog, mergeN4, mergeB1 };

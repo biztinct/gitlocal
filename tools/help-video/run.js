@@ -18,7 +18,8 @@ async function record({ meta, run }, lang, options) {
   const [program, ...args] = cfg.resetCmd || [];
   if (meta.shape === 'wide') {
     if (!program || options['no-reset']) throw new Error('Every office run needs a fresh practice copy');
-    args.push(meta.set === 6 ? (meta.key === 'office.record-a-leaver' ? '--n4-exit' : '--n4') : '--office');
+    if (meta.set === 7) args.push("--b1-" + meta.variant);
+    else args.push(meta.set === 6 ? (meta.key === 'office.record-a-leaver' ? '--n4-exit' : '--n4') : '--office');
   }
   try {
     return await capture(kit, run, program, args, options);

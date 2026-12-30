@@ -219,6 +219,32 @@ def office_allowed(env, row, visibility=None):
         rule = access['rule']
         if rule == 'runs':
             return 'pb.payruns' in env and env['hr.payslip.run'].has_access('read')
+        if rule == 'submit':
+            return ('pb.payruns' in env and 'pb.approval.inbox' in env and
+                    all(env['hr.payslip.run'].has_access(mode) for mode in ('read', 'write')))
+        if rule == 'inputs':
+            return ('pb.import' in env and 'pb.import.wizard' in env and
+                    env['hr.formula.config'].has_access('read') and
+                    all(env[model].has_access(mode) for model in ('hr.payroll.import.batch', 'hr.payroll.import.line')
+                        for mode in ('read', 'create', 'write')))
+        if rule == 'results' and 'pb.payrun.results' in env:
+            env['pb.payrun.results']._check_access()
+            return True
+        if rule in ('payslips', 'hold') and 'pb.payslip.review' in env:
+            if not all(env[model].has_access('read') for model in ('hr.payslip.run', 'hr.payslip', 'hr.payslip.line')):
+                return False
+            return rule == 'payslips' or (env['pb.payslip.review']._can_hold_here() and
+                                          env['pb.money.approval.mixin']._pay_groups_held())
+        if rule in ('adjust', 'settle'):
+            feature, ledgers = (('fullfinal', ('pb.fullfinal',)) if rule == 'settle'
+                                else ('retro_proration', ('pb.retro', 'pb.proration')))
+            return (('pb.tenancy' not in env or env['pb.tenancy'].feature_state(feature)[0]) and
+                    all(model in env and env[env[model]._detail_model].has_access('read') for model in ledgers))
+        if rule == 'bank' and 'pb.pay.delivery' in env:
+            env['pb.pay.delivery']._require_access()
+            return ('pb.bank.file' in env and env['pb.money.approval.mixin']._pay_groups_held()
+                    and env['hr.payslip.run'].has_access('read') and
+                    all(env['pb.bank.file'].has_access(mode) for mode in ('read', 'create')))
         if rule == 'hire' and 'pb.new.hire' in env:
             env['pb.new.hire']._gate()
             return True
@@ -228,6 +254,11 @@ def office_allowed(env, row, visibility=None):
         # Tab and action groups can be narrower than the underlying model.
         if not any(env.user.has_group(g) for g in access.get('groups', ())):
             return False
+        if rule == 'awards' and 'pb.incentives' in env:
+            return (env['pb.incentives']._can_write() and env['pb.incentives']._can_approve()
+                    and 'pb.oneoff.feed' in env)
+        if rule == 'loans' and 'pb.loans' in env:
+            return env['pb.loans']._can_read() and env['pb.loan'].has_access('create')
         if rule == 'overtime' and 'pb.ot.desk' in env:
             env['pb.ot.desk']._require_manager()
             return True
@@ -320,7 +351,8 @@ _TASKS = {
     'leave.see-where-your-request-is': (_LEAVE, r'status|been approved|still pending|track|tinh trang|duyet chua|da duyet|disetujui'),
     'leave.withdraw-a-request': (r'cancel|withdraw|retract|rut|huy|tarik|batalkan|membatalkan', _LEAVE + r'|leave request|don|pengajuan cuti'),
     'leave.holidays-and-who-is-away': (r'public holidays?|who is (?:away|off|on leave)|leave calendar|ngay le|lich nghi|ai dang nghi|hari libur|kalender cuti|siapa yang cuti',),
-    'pay.open-your-payslip': (_SLIP, r'see|view|open|download|get|find|print|where|xem|mo|tai|o dau|lihat|buka|unduh|melihat|cetak'),
+    'pay.open-your-payslip': (_SLIP, r'see|view|open|download|get|find|print|where|check my|xem|mo|tai|o dau|kiem tra phieu luong cua toi|'
+                             r'lihat|buka|unduh|melihat|cetak|(?:cek|periksa) slip gaji saya'),
     'pay.understand-your-payslip': (_SLIP, r'understand|explain|read|mean|deductions?|taken out|what is on|hieu|khoan tru|giai thich|co gi|arti|pahami|memahami|potongan'),
     'pay.see-your-tax': (r'tax|thue|pajak', r'see|view|check|find|paid|did i pay|xem|da dong|kiem tra|lihat|cek|bayar'),
     'time.clock-in-and-out': (r'clock in|clock out|punch|cham cong|absen',),
@@ -332,6 +364,25 @@ _TASKS = {
     'answers.ask-hr': (r'ask hr|message hr|contact hr|hr reply|hoi nhan su|gui cau hoi cho nhan su|tanya hr|hubungi hr|jawaban hr',),
     'answers.read-policies': (r'policies|company rules|policy documents|chinh sach|noi quy|kebijakan|aturan perusahaan',
                               r'read|find|see|open|where|doc|xem|tim|o dau|baca|cari|lihat'),
+    'office.load-pay-data': (r'load|import|upload|nhap|nap|tai len|impor|unggah|muat',
+                             r'pay(?:roll)? (?:data|file|inputs?)|du lieu luong|tep luong|data (?:gaji|penggajian)|berkas gaji'),
+    'office.check-a-payslip': (_SLIP, r'check|review|inspect|kiem tra|xem|periksa|cek|lihat',
+                               r'employee|person|someone|staff|worker|a payslip|nhan vien|karyawan|pegawai'),
+    'office.compare-with-last-month': (r'compare|comparison|so sanh|doi chieu|bandingkan|membandingkan',
+                                       r'payroll|pay runs?|pay|compare payslips|last month|luong|thang truoc|gaji|penggajian|bulan lalu'),
+    'office.send-run-for-approval': (r'pay runs?|payroll|dot luong|bang luong|penggajian',
+                                     r'approve|approval|duyet|setujui|menyetujui|persetujuan|ajukan'),
+    'office.download-the-bank-file': (r'bank (?:payment )?file|(?:tep|file) ngan hang|(?:file|berkas) bank',
+                                      r'prepare|download|export|generate|tao|tai|xuat|unduh|siapkan|buat'),
+    'office.check-final-pay': (r'final (?:pay|settlement|payslip)|leaver s pay|quyet toan|luong (?:khi )?nghi viec|'
+                               r'gaji terakhir|pembayaran akhir', r'check|review|view|kiem tra|xem|cek|periksa|lihat'),
+    'office.hold-someones-pay': (r'hold|withhold|pause|giu|tahan|menahan', r'pay|salary|wages?|luong|gaji'),
+    'office.back-pay-and-part-months': (r'back pay|retro(?:active)? pay|part month|prorat(?:ion|ed pay)|'
+                                       r'truy linh|luong theo ty le|hoi to|rapel|prorata|gaji sebagian bulan',
+                                       r'check|review|see|view|kiem tra|xem|periksa|cek|lihat'),
+    'office.pay-a-bonus': (r'bonus|award|thuong', r'pay|give|add|create|tra|them|tao|bayar|beri|tambahkan'),
+    'office.give-a-loan': (r'loan|salary advance|pay advance|khoan vay|cho vay|tam ung luong|pinjaman|uang muka gaji',
+                           r'give|add|create|set up|issue|lap|tao|cho|buat|beri|berikan'),
     'office.run-a-pay-run': (r'run (?:a |the )?(?:payroll|pay)|process (?:the )?payroll|'
                              r'(?:start|create|submit|check) (?:a |the |my )?(?:pay run|payroll)|'
                              r'chay luong|tinh luong|kiem tra dot luong|proses gaji|proses penggajian|jalankan penggajian',),
@@ -362,7 +413,7 @@ _EXCLUDE = {
     'time.see-and-confirm-shifts': r'change|swap|edit|cancel|doi ca|tukar|ubah|plan|publish|assign|schedule (?:next week s )?shifts|'
                                   r'xep|phan ca|cong khai|lap lich|atur|buat|terbitkan|susun',
     'time.read-your-timesheet': r'fix|correct|sua|perbaiki|lock|close|khoa|chot|kunci|tutup',
-    'pay.open-your-payslip': r'send|deliver|publish|gui|kirim|mengirim|understand|explain|deductions?|taken out|hieu|giai thich|arti|potongan',
+    'pay.open-your-payslip': r'employee|someone|staff|nhan vien|karyawan|pegawai|final|send|deliver|publish|gui|kirim|mengirim|understand|explain|deductions?|taken out|hieu|giai thich|arti|potongan',
     'time.fix-a-clock-time': r'employee|someone|staff|worker|team|nhan vien|karyawan|clock (?:in|out|time) for',
     'office.fix-a-clock-time': r'my (?:clock|punch|timesheet)|i forgot|ask to|request|cua toi|toi quen|yeu cau|saya|meminta',
     'office.approve-overtime': r'gui duyet|reject|withdraw|cancel|tu choi|huy|tolak|batalkan',
@@ -370,7 +421,7 @@ _EXCLUDE = {
     'office.send-payslips': r'my payslip|my pay slip|cua toi|slip gaji saya|email address|dia chi email',
     'office.change-pay': _SLIP + r'|pay run|pay day|pay date|pay period|pay schedule|pay method|bank|'
                          r'my pay|my salary|ky luong|ngay tra luong|gaji saya|tanggal gaji|rekening',
-    'office.record-a-leaver': r'my resignation|don nghi viec cua toi|pengunduran diri saya|cancel|huy|batalkan',
+    'office.record-a-leaver': r'final pay|final settlement|luong khi nghi viec|my resignation|don nghi viec cua toi|pengunduran diri saya|cancel|huy|batalkan',
     'office.add-an-employee': (
         r'bank|account|address|salary|wage|contract|photo|picture|avatar|manager|supervisor|'
         r'email|phone|department|job title|pay rate|tax number|dependants?|dependents?|'
@@ -378,7 +429,17 @@ _EXCLUDE = {
         r'rekening|alamat|gaji|kontrak|foto|atasan|manajer|telepon|departemen'
     ),
     'office.approve-leave': r'duyet chua|da duyet|cho duyet cua toi|nghi viec',
-    'office.run-a-pay-run': r'send time|gui gio lam|kirim jam kerja',
+    'office.run-a-pay-run': r'send time|gui gio lam|kirim jam kerja|compare|so sanh|bandingkan|pay run for approval|payroll (?:data|file|inputs?)',
+    'office.load-pay-data': r'bank|ngan hang|export|download|xuat|unduh',
+    'office.check-a-payslip': r'my (?:pay|salary)|own|cua toi|slip gaji saya|send|email|deliver|gui|kirim|final|download|unduh',
+    'office.compare-with-last-month': r'my pay|my salary|my payslips?|cua toi|gaji saya|slip gaji saya|headcount|attendance',
+    'office.send-run-for-approval': _SLIP + r'|bank|loan|bonus|data|file|reject|withdraw|cancel|tu choi|huy|tolak|batalkan',
+    'office.download-the-bank-file': r'layout|template|format|mau|thiet lap|set up|configure|upload|tai len|unggah',
+    'office.check-final-pay': r'my final|cua toi|gaji terakhir saya|pembayaran akhir saya|tax return|quyet toan thue',
+    'office.hold-someones-pay': r'my pay|my salary|pay run|release|lift|remove|cua toi|bo giu|giai toa|gaji saya|lepaskan',
+    'office.back-pay-and-part-months': r'my|cua toi|(?:prorata|rapel|gaji) saya|loan|leave|nghi phep|cuti',
+    'office.pay-a-bonus': r'my bonus|bonus hours|overtime|thuong cua toi|tang ca|bonus saya|lembur',
+    'office.give-a-loan': r'my loan|apply|request|repayment|repay|khoan vay cua toi|xin vay|tra no|pinjaman saya|ajukan|cicilan',
 }
 
 
@@ -386,7 +447,7 @@ def _has(query, pattern):
     return re.search(r'\b(?:' + pattern + r')\b', query) is not None
 
 
-@lru_cache(maxsize=32)
+@lru_cache(maxsize=64)
 def _terms(key):
     return {_normalize(phrase) for lang in catalogue()[key]['langs'].values()
             for phrase in [lang['title'], *lang['phrases']]}

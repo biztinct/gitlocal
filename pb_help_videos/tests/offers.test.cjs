@@ -16,6 +16,16 @@ test("the lesson links point to real lessons and only office recordings", () => 
         "office.send-payslips": ["afterrun"],
         "office.change-pay": ["payreview"],
         "office.record-a-leaver": ["exits"],
+        "office.load-pay-data": ["import"],
+        "office.check-a-payslip": ["payslips"],
+        "office.compare-with-last-month": ["afterrun"],
+        "office.send-run-for-approval": ["payruns", "approvals"],
+        "office.download-the-bank-file": ["afterrun"],
+        "office.check-final-pay": ["fullfinal"],
+        "office.hold-someones-pay": ["payslips"],
+        "office.back-pay-and-part-months": ["adjust"],
+        "office.pay-a-bonus": ["afterrun"],
+        "office.give-a-loan": [],
     });
     for (const key of rows.flatMap(r => r.learn)) {
         assert.equal(content.stations.find(s => s.key === key)?.kind, "lesson");

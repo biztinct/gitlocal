@@ -55,7 +55,20 @@ class Env(dict):
         self.visibility = {'items': {1: 'on'}, 'sections': {2: 'on'}}
         self['pb.sidebar.item'] = Obj(visibility_for=lambda user: self.visibility)
         self['pb.payruns'] = Obj()
-        self['hr.payslip.run'] = Obj(has_access=lambda mode: mode == 'read' and self.allowed)
+        self['pb.approval.inbox'] = self['pb.import'] = self['pb.import.wizard'] = Obj()
+        for name in ('hr.payslip.run', 'hr.formula.config', 'hr.payroll.import.batch', 'hr.payroll.import.line',
+                     'hr.payslip', 'hr.payslip.line', 'pb.bank.file', 'pb.loan', 'hr.full.final.settlement',
+                     'hr.payroll.retro.adjustment', 'hr.payroll.proration.line'):
+            self[name] = Obj(has_access=lambda mode: self.allowed)
+        self['pb.payrun.results'] = Obj(_check_access=self.check)
+        self['pb.payslip.review'] = Obj(_can_hold_here=lambda: self.allowed)
+        self['pb.money.approval.mixin'] = Obj(_pay_groups_held=lambda: self.allowed)
+        self['pb.incentives'] = Obj(_can_write=lambda: self.allowed, _can_approve=lambda: self.allowed)
+        self['pb.oneoff.feed'] = Obj()
+        self['pb.loans'] = Obj(_can_read=lambda: self.allowed)
+        self['pb.fullfinal'] = Obj(_detail_model='hr.full.final.settlement')
+        self['pb.retro'] = Obj(_detail_model='hr.payroll.retro.adjustment')
+        self['pb.proration'] = Obj(_detail_model='hr.payroll.proration.line')
         self['pb.new.hire'] = Obj(_gate=self.check)
         self['pb.timeoff'] = self['pb.close'] = Obj(_require_officer=self.check)
         self['pb.ot.desk'] = Obj(_require_manager=self.check)
@@ -182,7 +195,7 @@ class Office(unittest.TestCase):
     def test_new_office_gates_and_private_media(self):
         rows = deepcopy(self.rows)
         new = [row for row in rows.values() if row['order'] > 24]
-        self.assertEqual(len(new), 6)
+        self.assertEqual(len(new), 16)
         self.enterContext(patch.object(v, 'catalogue', return_value=rows))
         for row in new:
             key = row['key']
@@ -208,6 +221,38 @@ class Office(unittest.TestCase):
                 self.env.portal_only = True
                 self.assertFalse(v.office_allowed(self.env, row))
                 self.env.portal_only = False
+                (self.root / key / 'en.en.mp4').unlink()
+
+    def test_pay_features_and_action_rights(self):
+        allowed = lambda key: v.office_allowed(self.env, self.rows['office.' + key])
+        for key, feature in [('check-final-pay', 'fullfinal'), ('back-pay-and-part-months', 'retro_proration')]:
+            self.env['pb.tenancy'] = Obj(feature_state=lambda name: (name != feature, 'lock', ''))
+            self.assertFalse(allowed(key))
+        self.env['hr.payslip.run'] = Obj(has_access=lambda mode: mode == 'read')
+        self.assertTrue(allowed('run-a-pay-run'))
+        self.assertFalse(allowed('send-run-for-approval'))
+        self.env['hr.payroll.import.line'] = Obj(has_access=lambda mode: mode != 'create')
+        self.assertFalse(allowed('load-pay-data'))
+        self.env['pb.bank.file'] = Obj(has_access=lambda mode: mode == 'read')
+        self.assertFalse(allowed('download-the-bank-file'))
+        self.env['pb.money.approval.mixin'] = Obj(_pay_groups_held=lambda: False)
+        self.assertFalse(allowed('download-the-bank-file'))
+        self.assertFalse(allowed('hold-someones-pay'))
+        self.assertTrue(allowed('check-a-payslip'))
+
+    def test_shared_pay_screen_filters_each_recording(self):
+        rows = deepcopy(self.rows)
+        self.enterContext(patch.object(v, 'catalogue', return_value=rows))
+        keys = ['office.check-a-payslip', 'office.hold-someones-pay']
+        for key in keys:
+            rows[key]['langs']['en']['seconds'] = 80
+            self.put(key, 'en.en.mp4')
+        screen = rows[keys[0]]['screen']
+        guides = lambda: [g['key'] for g in v._office_videos(self.env, screen)]
+        self.assertEqual(guides(), keys)
+        self.env['pb.payslip.review'] = Obj(_can_hold_here=lambda: False)
+        self.assertEqual(guides(), keys[:1])
+        self.assertEqual(routes.office_video_media(keys[1], 'en.en.mp4'), 404)
 
     def test_disabled_exit_feature(self):
         self.env.groups.add('pb_lifecycle.group_lifecycle_manager')
@@ -221,6 +266,9 @@ class Office(unittest.TestCase):
             ('How do I request overtime?', None, 'time.ask-for-overtime'),
             ('Where can I send payslips?', 'office.send-payslips', None),
             ('Where can I open my payslip?', None, 'pay.open-your-payslip'),
+            ("How do I check an employee's payslip?", 'office.check-a-payslip', None),
+            ('How do I check final pay?', 'office.check-final-pay', None),
+            ('How do I approve a pay run?', 'office.send-run-for-approval', None),
         ]:
             for role, key in [('employee', personal), ('office', work)]:
                 with self.subTest(question=question, role=role):
@@ -230,7 +278,9 @@ class Office(unittest.TestCase):
     def test_offer_corpus(self):
         rows = list(self.rows.values())
         cases = (MODULE / 'tests/offers.tsv').read_text('utf-8').splitlines()
-        self.assertGreaterEqual(len(cases), 60)
+        for key, row in self.rows.items():
+            if row['order'] > 30:
+                self.assertGreaterEqual(sum(case.startswith(key + '\t') for case in cases), 8, key)
         self.assertEqual({case.split('\t')[0] for case in cases}, set(self.rows) | {'-'})
         with patch.object(self.model, '_guides', return_value=rows):
             for case in cases:

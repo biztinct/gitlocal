@@ -439,3 +439,9 @@ msgstr "Tùy chọn"
 #: code:addons/pb_import_wizard/models/pb_import_wizard.py:0
 msgid "Import %s"
 msgstr "Nhập dữ liệu %s"
+
+#. module: pb_import_wizard
+#. odoo-javascript
+#: code:addons/pb_import_wizard/static/src/js/import_wizard.js:0
+msgid "Saving pay data…"
+msgstr "Đang lưu dữ liệu lương…"

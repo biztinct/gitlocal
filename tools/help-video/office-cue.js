@@ -121,7 +121,7 @@ function makeOutline(el, { text, hire }) {
   };
 }
 
-async function wideCue(kit, target, { also = [], pointAt, text, action, pick, beforeMove, keyboard = false, preoutline = false } = {}) {
+async function wideCue(kit, target, { also = [], pointAt, text, action, pick, beforeMove, keyboard = false, park = false, preoutline = false } = {}) {
   const pending = kit.pendingCue;
   if (!pending) throw new Error('Expected a caption before the office target');
   kit.pendingCue = null;
@@ -164,10 +164,20 @@ async function wideCue(kit, target, { also = [], pointAt, text, action, pick, be
         if (action !== 'click') throw new Error('Keyboard activation requires a button');
         await target.focus();
         await kit.office.settle(target, { also: companions });
+      } else if (park) {
+        // Read-only header values can sit entirely inside the notification area.
+        // Keep the pointer away. Both outline checks still apply.
+        if (action || pick || beforeMove) throw new Error('Only explanations may park the pointer');
       } else if (!beforeMove) await move();
     };
     // Finish creating the handles before cleanup even if speech synthesis fails.
-    const [speech, view] = await Promise.allSettled([kit.narration.measure(title), ready()]);
+    // Keep the two overlapping waits separate in the private run report.
+    // Failed recordings have no subtitle file to recover the gaps from.
+    const timing = kit.meta.prepareNarration && (check.timingMs = {});
+    const begin = timing && Date.now();
+    if (timing) timing.beforeCue = begin - kit.started - Math.round((kit.cues.at(-1)?.end || 0) * 1000);
+    const timed = (key, task) => timing ? task.finally(() => { timing[key] = Date.now() - begin; }) : task;
+    const [speech, view] = await Promise.allSettled([timed('voice', kit.narration.measure(title)), timed('screen', ready())]);
     if (view.status === 'rejected') throw view.reason;
     if (speech.status === 'rejected') throw speech.reason;
     await show();
@@ -189,6 +199,7 @@ async function wideCue(kit, target, { also = [], pointAt, text, action, pick, be
       await show();
     }
     const duration = await kit.page.evaluate(inspectCue, { frames, start, planned });
+    if (timing) timing.display = duration;
     cue.end = (start + duration - kit.started) / 1000;
     if (action) {
       await kit.office.settle(target, { also: companions });

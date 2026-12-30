@@ -186,8 +186,13 @@ patch(LearnHub.prototype, {
 
 // The host modules are optional. Use their existing header anchors so an
 // absent app cannot break template loading or require an extra installation.
+// These embedded screens share the location bar above the working area.
+// It stays visible while the run picker or the ledger details are open.
+const payHeader = ".pbhub:not(.pbhub-off) > .pbhub-location";
 const headers = {
     pb_pay_hub: { runs: ".pbr--embedded .pbr-head",
+        import: payHeader, payslips: payHeader, results: payHeader, adjust: payHeader,
+        settle: payHeader, awards: payHeader, loans: payHeader,
         deliver: '.pbpd-picker-head, [data-coach="dl-slips"] .lane-h' },
     pb_contracts: { "": '[data-coach="ct-head"]' },
     pb_people_hub: { exits: ".exb-head-actions" },
@@ -224,14 +229,17 @@ class ScreenHint extends Component {
                 const root = document.querySelector(".o_action_manager");
                 if (!guides.length || !root) return;
                 button = renderToElement("pb_help_videos.Hint", { ic, guides });
-                if (lens !== "runs" && lens !== "close") {
+                if (lens !== "close") {
                     button.classList.add("pbhvo-compact");
                     button.title = button.querySelector(".pbhvo-label").textContent;
                 }
                 button.addEventListener("click", () => videos.show(guides));
                 // The board loads after its shell, and can replace the header on refresh.
+                // The bank guide belongs to the whole Pay out screen. Keep the
+                // original lane button for readers with only the sending guide.
+                const slot = guides.some(g => g.key === "office.download-the-bank-file") ? payHeader : selector;
                 const attach = () => {
-                    if (!button.isConnected) root.querySelector(selector)?.append(button);
+                    if (!button.isConnected) root.querySelector(slot)?.append(button);
                 };
                 observer = new MutationObserver(attach);
                 observer.observe(root, { childList: true, subtree: true });

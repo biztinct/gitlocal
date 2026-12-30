@@ -341,7 +341,7 @@ class PbIncentives(models.AbstractModel):
         be told no.
         """
         runs = self.env['hr.payslip.run'].sudo().search(
-            [('state', 'in', list(FEEDABLE_RUN_STATES))],
+            [('state', 'in', list(FEEDABLE_RUN_STATES))] + self.env['pb.oneoff.feed']._run_domain(),
             order='date_start desc, id desc', limit=25)
         return [{'id': r.id, 'name': r.name or '',
                  'state': r.state or 'draft',

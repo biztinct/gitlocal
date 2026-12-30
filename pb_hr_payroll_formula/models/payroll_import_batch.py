@@ -487,8 +487,12 @@ class HrPayrollImportBatch(models.Model):
                         vals['payroll_journal_id'] = config.payroll_journal_id.id
                 # Fall back to first general journal only if still not set
                 if not vals.get('payroll_journal_id'):
-                    company_id = vals.get('company_id') or self.env.company.id
-                    journal = self._get_first_general_journal(self.env['res.company'].browse(company_id))
+                    # Match the company the ORM will apply when the form
+                    # supplies a default and the upload omits company_id.
+                    company_id = (vals.get('company_id') or self.env.context.get('default_company_id')
+                                  or self.env.company.id)
+                    journal = self._get_first_general_journal(
+                        self.env['res.company'].browse(company_id), for_batch_create=True)
                     if journal:
                         vals['payroll_journal_id'] = journal.id
         return super().create(vals_list)
@@ -3927,12 +3931,21 @@ class HrPayrollImportBatch(models.Model):
             return journal
         raise UserError(_("No general journal found for company %s. Please set a Payroll Journal on the batch or configuration.") % (self.company_id.display_name,))
 
-    def _get_first_general_journal(self, company):
+    def _get_first_general_journal(self, company, *, for_batch_create=False):
         """Return the first general journal for a company, if any."""
         if not company:
             return None
         Journal = self.env['account.journal'].with_context(active_test=True)
-        return Journal.search([('type', '=', 'general'), ('company_id', '=', company.id)], limit=1, order='sequence, id')
+        lookup = Journal
+        # Payroll can load a file without access to Accounting. Only resolve
+        # the default ID for an enabled company. Keep the normal record rules
+        # for journal readers and the interactive company onchange.
+        if for_batch_create and not Journal.has_access('read') and company in self.env.companies:
+            self.check_access('create')
+            lookup = Journal.sudo()
+        journal = lookup.search([('type', '=', 'general'), ('company_id', '=', company.id)],
+                                limit=1, order='sequence, id')
+        return Journal.browse(journal.ids)
 
     def _get_or_create_default_payroll_journal(self):
         """Create a default general journal for payroll if none exist."""

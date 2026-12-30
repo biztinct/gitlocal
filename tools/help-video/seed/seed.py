@@ -1496,6 +1496,360 @@ def seed_n4(db, today, variant):
     return result
 
 
+def b1_route(db, hoa, variant):
+    # Keep the preparer and the approver independent. This practice company
+    # uses one decision, so both sides fit on screen in under two minutes.
+    company = db.company
+    bao = find(db['res.users'], login='payroll_mgr@sunrise.example')
+    expect('independent reviewer', ('Bao Do', company.ids, False),
+           (bao.name, bao.company_ids.ids, bao.id == hoa.id))
+    # Applying a person-to-scheme proposal requires formula manager rights.
+    level = 'manager' if variant == 'main' else 'user'
+    access = db.ref('pb_hr_payroll_formula.group_formula_' + level)
+    if access not in bao.group_ids:
+        bao.write({'group_ids': [Command.link(access.id)]})
+    if bao.lang != LANGUAGE:
+        bao.lang = LANGUAGE
+    credentials = dict(type='password', login=bao.login, password=os.environ['HV_PASSWORD'])
+    try:
+        bao.with_user(bao)._check_credentials(credentials, {'interactive': True})
+    except AccessDenied:
+        bao.with_context(no_reset_password=True).write({'password': os.environ['HV_PASSWORD']})
+    process = db['biz.approval.process']._by_key('payrun')
+    binding = find(db['biz.approval.binding'], company_id=company.id, process_id=process.id,
+                   scope_key='', active=True)
+    workflow = binding.workflow_id
+    expect('practice pay route', 'follow', binding.mode)
+    current = workflow.published_version_id
+    steps = current.definition['steps']
+    if len(steps) != 1:
+        expect('original route', ['payroll_mgr', 'hr_lead', 'finance'],
+               [step['who']['role'] for step in steps])
+        expect('no unfinished route', False, bool(workflow.draft_version_id))
+        draft = workflow.action_new_draft()
+        title = 'Duyệt lương' if SCREEN == 'vi' else 'Payroll approval'
+        draft.definition = dict(current.definition, steps=[dict(steps[0], kind='approve', title=title)])
+        engine = db['biz.approval.engine'].with_user(workflow.owner_user_id).sudo()
+        checks = engine.validate_for_publish(draft.id)
+        expect('practice route errors', [], checks['errors'])
+        engine.publish(draft.id, draft.draft_revision, None, 'Sunrise practice run',
+                       [w['code'] for w in checks['warnings']])
+    current = workflow.published_version_id
+    expect('one pay decision', [('approve', 'payroll_mgr')],
+           [(s['kind'], s['who']['role']) for s in current.definition['steps']])
+    return dict(reviewer=bao.id, route=current.id)
+
+
+def b1_ledgers(db, office, people, run, scheme, previous):
+    if 'pb.tenancy' in db:
+        params = db['ir.config_parameter']
+        features = json.loads(params.get_param('pb_tenancy.features') or '{}')
+        for key in ('retro_proration', 'fullfinal'):
+            if not db['pb.tenancy'].feature_state(key)[0]:
+                features[key] = True
+                params.set_param('pb_tenancy.features', json.dumps(features))
+            expect(key, True, office['pb.tenancy'].feature_state(key)[0])
+    basic = find(db['hr.formula.rule'], config_id=scheme.id, code='BASIC')
+    common = dict(formula_config_id=scheme.id, component_id=basic.id)
+    retro = ensure(db['hr.payroll.retro.adjustment'],
+                   dict(common, employee_id=previous.employee_id.id, period_from=previous.date_from),
+                   period_to=previous.date_to, change_effective_date=previous.date_from,
+                   original_payslip_id=previous.id, contract_id=previous.contract_id.id,
+                   old_amount=17_500_000, new_amount=18_000_000, delta_amount=500_000, state='draft')
+    start, end = run.date_start, run.date_end
+    days = end.day
+    part = ensure(db['hr.payroll.proration.line'],
+                  dict(common, employee_id=people['mai'].id, date_from=start),
+                  date_to=end, effective_date=start + 10 * DAY, period_days=days,
+                  old_days=10, new_days=days - 10, old_amount=0, new_amount=18_000_000,
+                  prorated_amount=round(18_000_000 * (days - 10) / days), state='draft')
+    # Use a separate former employee. Nobody in the three-person run is leaving.
+    an = ensure(db['hr.employee'], dict(company_id=db.company.id, name='An Bui'),
+                department_id=people['lan'].department_id.id, work_email='an@sunrise.example',
+                date_version=previous.date_from, tz=TZ)
+    final = ensure(db['hr.full.final.settlement'], dict(company_id=db.company.id, employee_id=an.id,
+                   settlement_date=previous.date_to), name='An Bui · ' + str(previous.date_to),
+                   source='manual', date_from=previous.date_from, date_to=previous.date_to,
+                   formula_config_id=scheme.id, computed_values_json=json.dumps(
+                       {'BASIC': 9_000_000, 'PHONE': 300_000, 'PIT': 100_000}))
+    expect('final pay', (9_300_000, 100_000, 9_200_000),
+           (final.total_earnings, final.total_deductions, final.net_payable))
+    for model, record in [('pb.retro', retro), ('pb.proration', part), ('pb.fullfinal', final)]:
+        expect(model, record.employee_id.name, office[model].get_detail(record.id)['title'])
+    return dict(leaver=an.id, settlement=final.id, retro=retro.id, proration=part.id)
+
+
+def b1_approve(db, record, hoa, reviewers):
+    # Read the assignment from the fresh request, then decide as each named
+    # reviewer with their own rights. Never use the setup account to decide.
+    record.invalidate_recordset(['approval_request_id', 'approval_state'])
+    request = record.approval_request_id
+    expect('practice submitter', hoa.id, request.submitter_uid.id)
+    expect('different reviewers', len(reviewers), len(set(reviewers)))
+    excluded = {hoa.id, *(request.maker_uids or []), *(request.subject_uids or [])}
+    expect('independent approval', True, excluded.isdisjoint(reviewers))
+    for uid in reviewers:
+        request.invalidate_recordset()
+        step = request.step_ids.filtered(lambda s: s.status == 'active')
+        seats = step.seat_ids.filtered(lambda s: s.status == 'open')
+        expect('assigned reviewer ' + (request.block_reason or ''), [uid], seats.acting_user_id.ids)
+        reviewer = db(user=uid, su=False)
+        reviewer['biz.approval.engine'].decide(
+            request.id, step.key, 'approve', 'Sunrise', request.lock_revision)
+    request.invalidate_recordset()
+    expect('approval applied ' + (request.block_reason or ''), 'applied', request.state)
+    record.invalidate_recordset()
+    return request.id
+
+
+def b1_build_draft(db, source, key, name):
+    scheme = source.copy(dict(key, name=name, state='draft'))
+    expect('new draft', ('draft', False), (scheme.state, scheme.id == source.id))
+    expect('original monthly columns', sorted(code for code, *_ in LINES), sorted(scheme.rule_ids.mapped('code')))
+    inputs = {}
+    for seq, (code, label, vi, band, role) in enumerate([
+            ('INCENTV', 'Bonus', 'Thưởng', 'ALW', 'earning'),
+            ('LOAN', 'Loan repayment', 'Trả nợ vay', 'DED', 'deduction')], 20):
+        category = find(db['hr.salary.rule.category'], company_id=db.company.id, code=band, note='HV')
+        label = vi if SCREEN == 'vi' else label
+        rule = ensure(db['hr.salary.rule'], dict(company_id=db.company.id, code=code, note='HV'),
+                      name=label, category_id=category.id, sequence=seq)
+        inputs[code] = db['hr.formula.rule'].create(dict(
+            config_id=scheme.id, code=code, sequence=seq, name=label, column_type='input',
+            data_source='manual', category_id=category.id, salary_rule_id=rule.id,
+            net_role=role, appears_on_payslip=True))
+    scheme.pb_loan_rule_id = inputs['LOAN']
+    for code, sign, item in [('GROSS', '+', 'INCENTV'), ('NET', '-', 'LOAN')]:
+        row = find(db['hr.formula.rule'], config_id=scheme.id, code=code)
+        row.excel_formula += sign + inputs[item].column_letter + '5'
+    scheme.action_validate()
+    expect('monthly formula validation', 'validated', scheme.state)
+    return scheme
+
+
+def b1_scheme(db, office, source, bao):
+    # A branch merge only transfers changed values, not added columns.
+    # Build a separate monthly scheme on a draft copy and submit it through
+    # the company's existing scheme approval route. Never edit the original.
+    key = dict(company_id=db.company.id, code='HV_SUNRISE_B1')
+    scheme = find(db['hr.formula.config'], **key)
+    if scheme:
+        expect('approved monthly scheme', 'active', scheme.state)
+        proposal = find(db['pb.scheme.proposal'], config_id=scheme.id, kind='activate', state='applied')
+        expect('approved monthly terms', scheme._content_hash(), proposal.sealed_hash)
+        return scheme, proposal.id
+
+    name = 'Lương tháng và thưởng Sunrise' if SCREEN == 'vi' else 'Sunrise monthly pay and bonuses'
+    scheme = b1_build_draft(db, source, key, name)
+    # Check the actual pay calculation before proposing activation. The sample
+    # slip is in memory only. No award or repayment enters the recording run.
+    sample = db['hr.payslip'].new({'formula_config_id': scheme.id})
+    for bonus, loan, net in [(0, 0, 16_718_500), (500_000, 0, 17_218_500), (0, 1_000_000, 15_718_500)]:
+        amounts, _log = sample._evaluate_rules_with_dependencies(
+            scheme.rule_ids, dict(BASIC=18_000_000, INCENTV=bonus, LOAN=loan))
+        expect('monthly pay with bonus and repayment', (18_000_000, GROSS + bonus, net),
+               (amounts['BASIC'], amounts['GROSS'], amounts['NET']))
+
+    # The published steps are scheme owner, payroll manager and director.
+    # An and Vy already belong to the practice company. The final signer
+    # must have permission to activate the scheme in their own right.
+    signers = []
+    for role_key, login, group in [
+            ('scheme_owner', 'hr_lead', 'group_formula_user'),
+            ('director', 'finance', 'group_formula_manager')]:
+        user = find(db['res.users'], login=login + '@sunrise.example')
+        expect(role_key, db.company.ids, user.company_ids.ids)
+        access = db.ref('pb_hr_payroll_formula.' + group)
+        if access not in user.group_ids:
+            user.write({'group_ids': [Command.link(access.id)]})
+        role = find(db['biz.approval.role'], key=role_key)
+        values = dict(user_id=user.id, backup_user_id=False)
+        if role.is_pool:
+            values['pool_user_ids'] = [Command.set(user.ids)]
+        seat = ensure(db['biz.approval.responsibility'], dict(
+            company_id=db.company.id, role_id=role.id, scope_key='', active=True),
+            scope_label=db.company.name, **values)
+        if seat.user_id != user or seat.backup_user_id or (role.is_pool and seat.pool_user_ids != user):
+            seat.write(values)
+        signers.append(user.id)
+    candidate = office['hr.formula.config'].browse(scheme.id)
+    proposal = office['pb.scheme.proposal'].propose(
+        candidate, 'activate', note=name, diff=[{'code': r.code} for r in scheme.rule_ids],
+        tests={'verdict': True, 'summary': 'BASIC · INCENTV · LOAN'})
+    proposal.action_submit()
+    b1_approve(db, db['pb.scheme.proposal'].browse(proposal.id), office.user, [signers[0], bao, signers[1]])
+    expect('scheme applied', ('applied', 'active'), (proposal.state, scheme.state))
+    return scheme, proposal.id
+
+
+def b1_check_draft(run, source):
+    expect('unsubmitted practice run', ('draft', False), (run.state, bool(run.approval_request_id)))
+    expect('unlocked monthly slips', True, all(
+        s.state == 'draft' and s.formula_config_id == source and s.date_from == run.date_start
+        and s.date_to == run.date_end for s in run.slip_ids))
+
+
+def b1_inputs(db, office, run, scheme, reviewer):
+    source = run.pb_formula_config_id
+    b1_check_draft(run, source)
+    values = {'BASIC': 18_000_000}
+    if scheme.code == 'HV_SUNRISE_B1':
+        values.update(LOAN=0, INCENTV=0)
+    if source != scheme:
+        expect('original practice scheme', 'HV_SUNRISE_VN', source.code)
+        for emp in run.slip_ids.employee_id:
+            assignment = find(db['pb.person.scheme'], employee_id=emp.id, config_id=source.id,
+                              date_from=run.date_start, note='HV')
+            expect('current monthly assignment', True, bool(assignment))
+        staff = run.slip_ids.employee_id
+        answer = office['pb.scheme.board'].person_set(
+            staff.ids, scheme.id, date_from=str(run.date_start), note='HV')
+        expect('monthly assignment ' + answer.get('message', ''), True, answer['ok'])
+        if answer.get('pending'):
+            change = db['pb.schememap.proposal'].browse(answer['proposal_id'])
+            b1_approve(db, change, office.user, [reviewer])
+        else:
+            expect('monthly assignment applied', True, answer.get('applied'))
+        db.flush_all()
+        db['hr.employee']._pb_recompute_paid_by(employee_ids=staff.ids)
+        expect('monthly scheme for all three', [scheme.id] * 3, [e.pb_paid_by_id.id for e in staff])
+        run.pb_formula_config_id = scheme
+    for slip in run.slip_ids:
+        data = dict(formula_config_id=scheme.id, calculation_method='formula',
+                    formula_input_values=json.dumps(values))
+        if (slip.formula_config_id != scheme or slip.calculation_method != 'formula'
+                or slip.formula_input_values != data['formula_input_values']):
+            slip.write(data)
+    b1_check_draft(run, scheme)
+
+
+def b1_previous(db, run, scheme, employee):
+    # Minh has no prior phone slip. Calculate a separate comparison draft
+    # from his previous salary, leaving all completed history untouched.
+    end = run.date_start - DAY
+    start = end.replace(day=1)
+    slips = db['hr.payslip']
+    key = dict(employee_id=employee.id, company_id=db.company.id, date_from=start, date_to=end)
+    previous = find(slips, **key)
+    if not previous:
+        current = run.slip_ids.filtered(lambda s: s.employee_id == employee)
+        extra = {'journal_id': current.journal_id.id} if 'journal_id' in slips._fields else {}
+        values = dict(BASIC=17_500_000, INCENTV=0, LOAN=0)
+        previous = slips.create(dict(key, **extra, name=employee.name + ' · ' + start.strftime('%Y-%m'),
+                                     contract_id=current.contract_id.id, note='HV B1', formula_config_id=scheme.id,
+                                     calculation_method='formula', formula_input_values=json.dumps(values)))
+        expect('new comparison draft', 'draft', previous.state)
+        batch = db['hr.payroll.import.batch'].new(dict(formula_config_id=scheme.id, company_id=db.company.id))
+        batch._compute_and_create_payslip_lines(previous, values)
+    expect('prior comparison', ('HV B1', 'draft', scheme.id, False),
+           (previous.note, previous.state, previous.formula_config_id.id, bool(previous.payslip_run_id)))
+    return previous
+
+
+def b1_bank(db, office, run, reviewer):
+    if run.state == 'draft':
+        b1_inputs(db, office, run, run.pb_formula_config_id, reviewer)
+        for emp in run.slip_ids.employee_id:
+            bank = {}
+            if not emp.vietnam_bank_account_number:
+                bank['vietnam_bank_account_number'] = '000' + str(100_000_000 + secrets.randbelow(900_000_000))
+            if not emp.vietnam_bank_account_name:
+                bank['vietnam_bank_account_name'] = emp.name
+            if not emp.vietnam_bank_name:
+                bank['vietnam_bank_name'] = 'Vietcombank'
+            if bank:
+                emp.write(bank)
+        office['hr.payslip.run'].browse(run.id).action_approval_submit()
+        b1_approve(db, run, office.user, [reviewer])
+    expect('approved run', ('done', 'applied', office.uid),
+           (run.state, run.approval_request_id.state, run.approval_request_id.submitter_uid.id))
+    expect('approved slips', ['done'] * 3, run.slip_ids.mapped('state'))
+    binding = db['biz.approval.seed'].set_no_approval_needed(db.company, 'bankfile')
+    data = office['pb.pay.delivery'].get_delivery_data(run.id)
+    expect('ready bank file', (True, False, True, 3, 0),
+           (data['run']['approved'], data['bank_file']['exists'], data['bank_file']['fast_lane'],
+            data['validation']['eligible'], data['validation']['excluded_count']))
+    expect('bank layout', True, any(b['key'] == 'vietcombank' for b in data['banks']))
+    expect('bank total', 50_155_500, data['run']['bank_ready_net'])
+    return dict(bank_route=binding.id, approval=run.approval_request_id.id)
+
+
+def seed_b1(db, today, variant):
+    expect('B1 copy', True, OFFICE and SCREEN in ('en', 'vi') and variant in ('main', 'bank'))
+    company = db.company
+    servers = db['ir.mail_server'].search([('active', '=', True)])
+    if servers:
+        servers.write({'active': False})
+    expect('outgoing servers', 0, db['ir.mail_server'].search_count([('active', '=', True)]))
+    people = {key: find(db['hr.employee'], name=name, company_id=company.id)
+              for key, (name, title) in PEOPLE.items()}
+    expect('practice staff', True, all(people.values()))
+    hoa = people['hoa'].user_id
+    expect('practice officer', ('hoa@sunrise.example', company.ids, LANGUAGE),
+           (hoa.login, hoa.company_ids.ids, hoa.lang))
+    roles = ['om_hr_payroll.group_hr_payroll_manager']
+    if variant == 'main':
+        roles += ['pb_hr_payroll_formula.group_formula_manager', 'pb_comp_ben.group_comp_head']
+    for role in roles:
+        if db.ref(role) not in hoa.group_ids:
+            hoa.write({'group_ids': [Command.link(db.ref(role).id)]})
+    office = portal_session(db, people['hoa'])
+    expect('no administration rights', False, office.user.has_group('base.group_system'))
+    run = find(db['hr.payslip.run'], pb_prepared_uid=hoa.id, date_start=today.replace(day=1))
+    source = find(db['hr.formula.config'], company_id=company.id, code='HV_SUNRISE_VN')
+    expect('original office scheme', 'active', source.state)
+    scheme = run.pb_formula_config_id
+    expect('practice scheme', (company.id, True), (scheme.company_id.id, scheme == source or (
+        variant == 'main' and scheme.code == 'HV_SUNRISE_B1')))
+    expect('Sunrise slips', sorted(people[k].id for k in ('lan', 'mai', 'minh')),
+           sorted(s.employee_id.id for s in run.slip_ids))
+    expect('only practice slips', True, all(s.company_id == company and s.note == 'HV office' for s in run.slip_ids))
+    result = dict(variant=variant, today=str(today), company=company.id, officer=hoa.id,
+                  employees={k: e.id for k, e in people.items()}, run=run.id,
+                  slips=sorted(run.slip_ids.ids), scheme=scheme.id)
+    seed_service = db['biz.approval.seed']
+    if variant == 'main' or run.state != 'done':
+        b1_check_draft(run, scheme)
+    result.update(b1_route(db, hoa, variant))
+    params = db['ir.config_parameter']
+    for key, value in [('incentive_code', 'INCENTV'), ('letter_send', '0'), ('finance_pack', '0')]:
+        if params.get_param('pb_comp_ben.' + key) != value:
+            params.set_param('pb_comp_ben.' + key, value)
+    if variant == 'bank':
+        result.update(b1_bank(db, office, run, result['reviewer']))
+        return result
+    reviewer = db(user=result['reviewer'], su=False, context=dict(office.context, lang=LANGUAGE))
+    expect('reviewer sees the run', True, any(row['id'] == run.id for row in
+           reviewer['pb.payruns'].get_board_page(lane='draft')['lanes']['draft']['rows']))
+    original_terms = source._content_hash()
+    scheme, proposal = b1_scheme(db, office, source, result['reviewer'])
+    expect('original monthly terms', original_terms, source._content_hash())
+    b1_inputs(db, office, run, scheme, result['reviewer'])
+    result.update(scheme=scheme.id, proposal=proposal, inputs={
+        code: find(db['hr.formula.rule'], config_id=scheme.id, code=code).id for code in ('INCENTV', 'LOAN')})
+    db['hr.payroll.import.batch']._approval_seed_default(company)
+    office_run = office['hr.payslip.run'].browse(run.id)
+    office_run._approval_validate()
+    preview = office['pb.payruns']._screen_route_preview(office_run)
+    expect('route error', None, preview['error'])
+    expect('only Bao can decide', [result['reviewer']],
+           [p['user_id'] for step in preview['steps'] if step['included'] for p in step['people'] if p['active']])
+    expect('award picker', True, any(r['id'] == run.id for r in office['pb.incentives']._open_runs()))
+    for process in ('awards', 'loan'):
+        result[process + '_route'] = seed_service.set_no_approval_needed(company, process).id
+    for key, emp in enumerate((people['lan'], people['mai'], people['minh']), 1):
+        if emp.barcode != f'SUN0{key}':
+            emp.barcode = f'SUN0{key}'
+    prior = b1_previous(db, run, scheme, people['minh'])
+    grid = office['pb.payrun.results'].get_grid(run.id, {'with_variance': True})
+    row = next(r for r in grid['rows'] if r['employee_id'] == prior.employee_id.id)
+    expect('comparison', (3, 500_000, 500_000, 50_155_500),
+           (grid['row_count'], row['deltas']['BASIC'], row['deltas']['NET'], grid['totals']['NET']))
+    result.update(b1_ledgers(db, office, people, run, scheme, prior))
+    expect('input scheme', True, any(row['id'] == scheme.id for row in office['pb.import.wizard'].get_defaults()['configs']))
+    return dict(result, previous=prior.id)
+
+
 def seed(shell):
     expect('practice database', 'hv_demo', shell.cr.dbname)
     if not os.environ.get('HV_PASSWORD', '').strip():
@@ -1507,7 +1861,10 @@ def seed(shell):
         if model not in shell:
             raise ValueError(f'Enable {module} on the local hv_demo copy before seeding')
     variant = os.environ.get('HV_N4')
-    if variant:
+    batch = os.environ.get('HV_B1')
+    if batch and variant:
+        raise ValueError('Choose one practice batch')
+    if variant or batch:
         shell.cr.execute('SELECT inet_server_port()')
         expect('private practice port', 5544, shell.cr.fetchone()[0])
     today = datetime.now(ZONE).date()
@@ -1517,6 +1874,8 @@ def seed(shell):
     enable_languages(admin)
     app_name = brand_recording_site(admin)
     db = admin(context=dict(context, allowed_company_ids=company.ids))
+    if batch:
+        return seed_b1(db, today, batch)
     if variant:
         return seed_n4(db, today, variant)
     people = employees(db, today)

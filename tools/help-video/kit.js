@@ -183,6 +183,13 @@ class Kit {
   async _record(context) {
     this.framesDir = fs.mkdtempSync(path.join(this.outDir, '.frames-'));
     this.narration = new Narration(this.voices, this.framesDir);
+    // Use the same per-track cache as wideCue. One line at a time because
+    // each track allocates its next filename from the completed cache size.
+    for (const line of this.meta.prepareNarration?.() || []) {
+      const title = screenWords(line, this.lang);
+      if (this._guard('prepared narration', JSON.stringify([line, title]))) throw new Error('Unexpected narration branding');
+      await this.narration.measure(title);
+    }
     const cdp = this.cdp = await context.newCDPSession(this.page);
     cdp.on('Page.screencastFrame', frame => {
       try {

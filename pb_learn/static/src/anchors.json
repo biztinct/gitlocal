@@ -2122,7 +2122,7 @@
     "rs-compare": {
       "screen": "results",
       "file": "pb_payrun_results/static/src/xml/payrun_results.xml",
-      "desc": "The \"vs previous run\" chip: each figure against the person's previous payslip on the same scheme."
+      "desc": "The \"Compare payslips\" chip: each figure against the person's previous payslip on the same scheme."
     },
     "rs-grid": {
       "screen": "results",

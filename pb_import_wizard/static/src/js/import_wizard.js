@@ -208,7 +208,9 @@ export class ImportWizard extends Component {
             const res = await this.orm.call("pb.import.wizard", method, args);
             this.state.summary = res;
             if (res && res.error) this.notif.add(res.error, { type: "warning" });
-            if (nextStep) this.state.step = nextStep;
+            // A refused submission must not show "Import complete". Earlier
+            // review steps still need to show the rows that failed validation.
+            if (nextStep && !(nextStep === 4 && res?.error)) this.state.step = nextStep;
         } catch (e) {
             this.notif.add((e && e.message && e.message.toString()) || _t("Step failed."), { type: "danger" });
         } finally {
@@ -228,7 +230,7 @@ export class ImportWizard extends Component {
         return this.state.summary?.commit_label || "Commit import";
     }
     commit() {
-        return this._run("do_process", [this.state.summary.batch_id], "Committing — creating employees & payslips…", 4);
+        return this._run("do_process", [this.state.summary.batch_id], _t("Saving pay data…"), 4);
     }
     async fixLine(id, op) {
         const res = await this.orm.call("pb.import.wizard", "fix_line", [id, op]);

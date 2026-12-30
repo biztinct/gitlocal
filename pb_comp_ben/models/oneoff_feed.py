@@ -103,6 +103,15 @@ class PbOneoffFeed(models.AbstractModel):
 
     # ------------------------------------------------------------- resolving
     @api.model
+    def _run_domain(self):
+        # Match Runs, including its scheme fallback for an empty run. A feed
+        # reads every slip under sudo, so also reject mixed-company runs
+        # containing anyone outside the current selection.
+        return self.env['pb.payruns']._pbf_base_domain() + [
+            ('slip_ids', 'not any', [('company_id', 'not in', self.env.companies.ids)]),
+        ]
+
+    @api.model
     def _run(self, run_id):
         """R43 — a record argument arrives as an integer over the wire."""
         rid = run_id.id if hasattr(run_id, 'id') else int(run_id or 0)
@@ -151,7 +160,9 @@ class PbOneoffFeed(models.AbstractModel):
         The dialog behind "Queue this month" shows this and nothing else, so the
         person pressing the button has already read the answer.
         """
-        run = self._run(run_id)
+        # Recheck the selection at preview and again via queue_for_run.
+        run = self.env['hr.payslip.run'].sudo().search(
+            [('id', '=', int(getattr(run_id, 'id', run_id) or 0))] + self._run_domain(), limit=1)
         out = {
             'ok': False, 'problem': '', 'run': '', 'run_state': '',
             'code': self._incentive_code(), 'code_ok': False,

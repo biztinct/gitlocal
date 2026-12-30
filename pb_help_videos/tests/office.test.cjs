@@ -16,7 +16,7 @@ const { choices, preferencesFor, matchesScreen, Playback, startingGuide, duratio
     });
 
 test("catalogue has only public guide information and supported screen languages", () => {
-    assert.equal(office.length, 10);
+    assert.equal(office.length, 20);
     assert.equal(rows.filter((r) => r.role === "employee").length, 20);
     assert.equal(new Set(rows.map(r => r.key)).size, rows.length);
     assert.doesNotMatch(JSON.stringify(rows), /odoo|@|recordedAt|password|login|\.mp4|run\.json/i);
@@ -27,7 +27,7 @@ test("catalogue has only public guide information and supported screen languages
             assert.equal(text.title, meta.title[code]);
             assert.deepEqual(text.phrases, meta.ask[code]);
             if (text.seconds === null) {
-                assert.equal(meta.set, 6);
+                assert.equal(meta.set, row.order > 30 ? 7 : 6);
                 assert.deepEqual([text.voices, text.captions], [[], []]);
                 continue;
             }
@@ -54,13 +54,13 @@ test("screen matching distinguishes the two Workforce tabs, the queue and other 
     assert.deepEqual(match("pb_workforce", "timeoff", "overview"), ["office.approve-leave"]);
     assert.deepEqual(match("pb_workforce", "timeoff", "reports"), []);
     assert.deepEqual(match("pb_workforce", "close"), ["office.close-the-time"]);
-    assert.deepEqual(match("pb_pay_hub", "runs"), ["office.run-a-pay-run"]);
+    assert.deepEqual(match("pb_pay_hub", "runs"), ["office.run-a-pay-run", "office.send-run-for-approval"]);
     assert.deepEqual(match("pb_pay_hub", "run"), []);
     assert.deepEqual(match("pb_new_hire_studio"), ["office.add-an-employee"]);
     assert.deepEqual(match("pb_people_hub", "employees"), []);
     assert.deepEqual(match("pb_people_hub", "exits"), ["office.record-a-leaver"]);
     assert.deepEqual(match("pb_contracts"), ["office.change-pay"]);
-    assert.deepEqual(match("pb_pay_hub", "deliver"), ["office.send-payslips"]);
+    assert.deepEqual(match("pb_pay_hub", "deliver"), ["office.send-payslips", "office.download-the-bank-file"]);
     assert.deepEqual(match("pb_workforce", "time", "exceptions"), ["office.fix-a-clock-time"]);
     assert.deepEqual(match("pb_workforce", "time", "week"), []);
     assert.deepEqual(match("pb_workforce", "schedule"), ["office.plan-shifts"]);
@@ -139,4 +139,91 @@ test("the drawer and Learn use the selected picture and its length without losin
     assert.equal(choices(fallback, {}).voice, "vi");
     assert.equal(duration(fallback), "1 phút 30 giây");
     assert.equal(startingGuide(guide), guide);
+});
+
+test("Pay guides follow the hub, including the two optional lenses", () => {
+    const hub = read("pb_payhub/static/src/js/pay_hub.js");
+    const header = read("pb_help_videos/static/src/office.js");
+    const batch = office.filter(g => g.order > 30);
+    assert.equal(batch.length, 10);
+    for (const row of batch) {
+        const { meta } = require("../../tools/help-video/scenarios").loadCase(row.key);
+        const { lens } = row.screen;
+        assert.equal(row.group, "Back office");
+        assert.equal(row.access.menu, "pb_payhub.item_pay_run");
+        assert.deepEqual(row.screen, { tag: "pb_pay_hub", lens: meta.hub.lens });
+        assert.ok(header.includes(lens + ": "));
+        const palette = {
+            awards: ["pb_comp_ben", "comp_ben", "COMP_GATE"],
+            loans: ["pb_loans", "loans", "LOANS_GATE"],
+        }[lens];
+        if (palette) {
+            const [module, file, gate] = palette;
+            const source = read(module + "/static/src/js/" + file + "_palette.js");
+            const groups = source.split("const " + gate + " = [")[1].split("]")[0];
+            assert.deepEqual(row.access.groups, [...groups.matchAll(/"([^"]+)"/g)].map(m => m[1]));
+            assert.ok(source.includes('key: "' + lens + '"') && source.includes("groups: " + gate));
+        } else {
+            assert.ok(hub.includes('key: "' + lens + '"'));
+        }
+    }
+    assert.deepEqual(batch.filter(r => matchesScreen(r.screen, "pb_pay_hub", "payslips")).map(r => r.key),
+        ["office.check-a-payslip", "office.hold-someones-pay"]);
+    for (const tab of ["retro", "proration"]) {
+        assert.ok(matchesScreen(batch.find(r => r.access.rule === "adjust").screen, "pb_pay_hub", "adjust", tab));
+    }
+});
+
+test("Awards opens on the first of next month and reports the saved decision", async () => {
+    const code = read("pb_comp_ben/static/src/js/incentives_board.js");
+    const body = code.slice(code.indexOf("export class"), code.lastIndexOf("registry.category"));
+    const Board = vm.runInNewContext(body.replace("export class", "class") + "\nPbIncentivesBoard", {
+        Component: class {}, PbFilterLayout: class {}, _t: text => text,
+        Date: class extends Date {
+            constructor(...args) {
+                super(...(args.length ? args : [2026, 11, 30, 10]));
+            }
+        },
+    });
+    const board = new Board();
+    board.state = {};
+    board.openCreate();
+    assert.equal(board.state.draft.period_month, "2027-01-01");
+    const notices = [];
+    board.notif = { add: text => notices.push(text) };
+    board.orm = { call: async () => true };
+    for (const state of ["approved", "submitted"]) {
+        board.refresh = async () => { board.state.rows = [{ id: 1, state }, { id: 2, state: "approved" }]; };
+        await board.submitRow({ id: 1 });
+    }
+    assert.deepEqual(notices, ["Approved", "Sent for approval."]);
+});
+
+test("the comparison control and its lesson use the same payslip label", () => {
+    for (const file of ["pb_payrun_results/static/src/xml/payrun_results.xml", "pb_payrun_results/learn_manifest.py",
+        "pb_learn/static/src/engine/screens.js", "pb_learn/static/content/learn_content.json"]) {
+        assert.match(read(file), /Compare payslips/);
+        assert.doesNotMatch(read(file), /vs previous run/);
+    }
+});
+
+test("Inputs only reaches the final screen after a successful submission", async () => {
+    const code = read("pb_import_wizard/static/src/js/import_wizard.js");
+    const body = code.slice(code.indexOf("export class ImportWizard"), code.lastIndexOf("registry.category"));
+    const Wizard = vm.runInNewContext(body.replace("export class", "class") + "\nImportWizard", {
+        Component: class {}, _t: text => text,
+    });
+    for (const result of [{ error: "Check this file" }, { pending: true }, { processed: 3 }]) {
+        const wizard = new Wizard();
+        wizard.state = { step: 3, summary: { batch_id: 5 } };
+        const messages = [];
+        wizard.notif = { add: text => messages.push(text) };
+        wizard.orm = { call: async () => result };
+        await wizard.commit();
+        assert.equal(wizard.state.busyMsg, "Saving pay data…");
+        assert.equal(wizard.state.loading, false);
+        assert.equal(wizard.state.step, result.error ? 3 : 4);
+        assert.deepEqual(messages, result.error ? [result.error] : []);
+        assert.equal(wizard.state.summary, result);
+    }
 });

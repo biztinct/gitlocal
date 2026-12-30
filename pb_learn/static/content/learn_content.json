@@ -38396,8 +38396,8 @@
               },
               "lines": [],
               "look": {
-                "en": "The vs previous run chip above the grid.",
-                "vi": "Nhãn so với lần chạy trước phía trên bảng."
+                "en": "The Compare payslips button above the grid.",
+                "vi": "Nút So sánh phiếu lương phía trên bảng."
               },
               "means": {
                 "en": "Each figure shows its move against the person's last payslip on the same scheme.",
@@ -38408,14 +38408,14 @@
               "moment_to": "",
               "moment_which": "",
               "press": {
-                "en": "vs previous run, to show the moves.",
-                "vi": "so với lần chạy trước, để hiện các mức thay đổi."
+                "en": "Compare payslips to see what changed.",
+                "vi": "So sánh phiếu lương để xem chênh lệch."
               },
               "screen": "results",
               "tip": "",
               "title": {
-                "en": "Against the previous run",
-                "vi": "So với đợt trước"
+                "en": "Compare with the previous payslip",
+                "vi": "So với phiếu lương trước"
               },
               "visual": "none"
             },

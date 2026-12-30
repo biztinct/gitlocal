@@ -134,7 +134,7 @@ office.run-a-pay-run	Bagaimana cara menjalankan proses penggajian?
 -	Tambahkan rekening bank karyawan baru
 -	Tambahkan foto karyawan baru
 -	approve the run
--	approve payroll
+office.send-run-for-approval	approve payroll
 office.approve-overtime	approve overtime
 -	approve a trip
 office.close-the-time	Lock the week
@@ -222,3 +222,102 @@ office.record-a-leaver	Setujui pengunduran diri
 -	Don't approve a resignation
 -	Không duyệt đơn nghỉ việc
 -	Jangan setujui pengunduran diri
+office.load-pay-data	How do I load this month's pay data?
+office.load-pay-data	Import payroll inputs
+office.load-pay-data	Upload a payroll file
+office.load-pay-data	Nhập dữ liệu lương tháng này
+office.load-pay-data	Tải lên tệp lương
+office.load-pay-data	Nạp dữ liệu lương
+office.load-pay-data	Bagaimana cara impor data gaji?
+office.load-pay-data	Unggah berkas gaji
+office.check-a-payslip	How do I check one person's payslip?
+office.check-a-payslip	Review an employee's payslip
+office.check-a-payslip	Check a payslip for someone
+office.check-a-payslip	Kiểm tra phiếu lương của một nhân viên
+office.check-a-payslip	Xem phiếu lương nhân viên
+office.check-a-payslip	Kiểm tra phiếu lương cho nhân viên
+office.check-a-payslip	Periksa slip gaji karyawan
+office.check-a-payslip	Cek slip gaji pegawai
+office.compare-with-last-month	How do I compare this month with last month and download it?
+office.compare-with-last-month	Compare payroll with last month
+office.compare-with-last-month	Compare two pay runs
+office.compare-with-last-month	So sánh lương hai tháng
+office.compare-with-last-month	Đối chiếu với tháng trước
+office.compare-with-last-month	So sánh bảng lương và tải xuống
+office.compare-with-last-month	Bandingkan gaji dengan bulan lalu
+office.compare-with-last-month	Bandingkan dua proses penggajian
+office.send-run-for-approval	How do I send a pay run for approval, and approve it?
+office.send-run-for-approval	Approve a pay run
+office.send-run-for-approval	Send payroll for approval
+office.send-run-for-approval	Gửi đợt lương để phê duyệt
+office.send-run-for-approval	Duyệt đợt lương
+office.send-run-for-approval	Phê duyệt bảng lương
+office.send-run-for-approval	Setujui penggajian
+office.send-run-for-approval	Ajukan penggajian untuk persetujuan
+office.download-the-bank-file	How do I download the bank file?
+office.download-the-bank-file	Prepare a bank payment file
+office.download-the-bank-file	Export the bank file
+office.download-the-bank-file	Tải tệp ngân hàng
+office.download-the-bank-file	Tạo file ngân hàng
+office.download-the-bank-file	Xuất tệp ngân hàng
+office.download-the-bank-file	Unduh file bank
+office.download-the-bank-file	Siapkan berkas bank
+office.check-final-pay	How do I check a leaver's final pay?
+office.check-final-pay	Review final settlement
+office.check-final-pay	Check final pay
+office.check-final-pay	Xem quyết toán nghỉ việc
+office.check-final-pay	Kiểm tra lương khi nghỉ việc
+office.check-final-pay	Xem lương nghỉ việc
+office.check-final-pay	Periksa gaji terakhir
+office.check-final-pay	Cek pembayaran akhir
+office.hold-someones-pay	How do I hold someone's pay?
+office.hold-someones-pay	Hold an employee's salary
+office.hold-someones-pay	Pause pay for one person
+office.hold-someones-pay	Giữ lương nhân viên
+office.hold-someones-pay	Tạm giữ lương cho một người
+office.hold-someones-pay	Giữ lại tiền lương
+office.hold-someones-pay	Tahan gaji karyawan
+office.hold-someones-pay	Menahan gaji pegawai
+office.back-pay-and-part-months	How do I check back pay and part-month pay?
+office.back-pay-and-part-months	Review back pay
+office.back-pay-and-part-months	Check prorated pay
+office.back-pay-and-part-months	Kiểm tra truy lĩnh
+office.back-pay-and-part-months	Xem lương theo tỷ lệ
+office.back-pay-and-part-months	Kiểm tra hồi tố lương
+office.back-pay-and-part-months	Cek gaji prorata
+office.back-pay-and-part-months	Periksa rapel gaji
+office.pay-a-bonus	How do I pay a one-off bonus?
+office.pay-a-bonus	Give a bonus to an employee
+office.pay-a-bonus	Create a bonus
+office.pay-a-bonus	Trả thưởng một lần
+office.pay-a-bonus	Thêm tiền thưởng
+office.pay-a-bonus	Tạo khoản thưởng
+office.pay-a-bonus	Beri bonus kepada karyawan
+office.pay-a-bonus	Bayar bonus satu kali
+office.give-a-loan	How do I give a loan or salary advance?
+office.give-a-loan	Give a salary advance
+office.give-a-loan	Create an employee loan
+office.give-a-loan	Cho nhân viên vay một khoản vay
+office.give-a-loan	Tạo khoản vay
+office.give-a-loan	Tạo tạm ứng lương
+office.give-a-loan	Beri pinjaman karyawan
+office.give-a-loan	Buat uang muka gaji
+-	Download payroll data
+-	What is the payslip date for that employee?
+-	Compare attendance with last month
+-	Reject a pay run
+-	Upload the bank file
+pay.see-your-tax	Kiểm tra quyết toán thuế
+-	Remove a pay hold
+-	Check prorated loan payments
+-	How do I pay overtime instead of a bonus?
+-	Buat cicilan pinjaman
+office.compare-with-last-month	How do I compare payslips?
+office.compare-with-last-month	So sánh phiếu lương của nhân viên
+-	Compare my payslips
+-	Is payroll waiting for me to approve?
+pay.open-your-payslip	How do I check my payslip?
+pay.open-your-payslip	Kiểm tra phiếu lương của tôi
+pay.open-your-payslip	Cek slip gaji saya
+office.check-a-payslip	Bagaimana saya cek slip gaji karyawan?
+office.check-final-pay	Bagaimana saya cek gaji terakhir karyawan?

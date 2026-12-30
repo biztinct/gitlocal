@@ -15,7 +15,7 @@ const { writeCatalog } = require('../catalog');
 const { minimumMs, screenWords, vtt } = require('../captions');
 
 const keys = caseKeys().filter(key => key.startsWith('office.'));
-assert.equal(keys.length, 10);
+assert.equal(keys.length, 20);
 const { meta } = loadCase(keys[0]);
 const kit = new Kit(meta);
 assert.deepEqual(kit.profile.viewport, { width: 1280, height: 720 });
@@ -935,8 +935,8 @@ async function settling() {
 
 function catalog() {
   const active = caseKeys().map(key => loadCase(key).meta).filter(item => !item.parked);
-  assert.equal(active.length, 30);
-  assert.equal(active.flatMap(item => screenLanguages(item)).length, 80);
+  assert.equal(active.length, 40);
+  assert.equal(active.flatMap(item => screenLanguages(item)).length, 100);
   for (const item of active) {
     const wide = item.shape === 'wide';
     assert.deepEqual(screenLanguages(item), wide ? ['en', 'vi'] : cfg.languages);
@@ -1086,7 +1086,20 @@ async function newOfficeStories() {
   const { cues } = require('../office-story');
   const stories = keys.map(key => loadCase(key).meta).filter(item => item.set === 6);
   assert.equal(stories.length, 6);
-  for (const item of stories) {
+  const pay = keys.map(key => loadCase(key).meta).filter(item => item.set === 7);
+  assert.equal(pay.length, 10);
+  assert.equal(new Set(pay.map(item => item.hub.lens)).size, 9);
+  for (const item of pay) {
+    assert.equal(item.variant, item.key === 'office.download-the-bank-file' ? 'bank' : 'main');
+    assert.equal(item.hub.key, 'pay');
+    assert.equal(item.shape, 'wide');
+    assert.equal(item.group, 'Back office');
+    for (const lang of ['en', 'vi', 'id']) {
+      assert.ok(item.title[lang] && item.ask[lang].length >= 2);
+    }
+  }
+  assert.doesNotMatch(fs.readFileSync(path.join(__dirname, '../pay-story.js'), 'utf8'), cfg.brandWord);
+  for (const item of [...stories, ...pay]) {
     assert.ok(item.ready && item.login === 'hoa@sunrise.example');
     const saved = officeStorage('http://localhost', item.workforceLens, item).origins[0].localStorage;
     const storage = Object.fromEntries(saved.map(({ name, value }) => [name, value]));
