@@ -1469,11 +1469,12 @@ test("claim limits keep the year and currency and show fixed rows without names"
 
 test("trip costs show the current names and submit additions only", () => {
     const choices = {items: ["Taxi"], title: "Trip cost", current: "Current trip costs",
-        add: "Add a trip cost", help: "To rename a cost or switch one off, use",
-        path: "Expenses › Settings › Trip expense categories", empty: "No trip costs yet."};
+        add: "Add a trip cost", help: "Ask your administrator to rename a cost or switch one off.",
+        empty: "No trip costs yet."};
     const form = timeForm("trip_cost_types", choices, []);
     expect(form.target.querySelector("li").textContent).toBe("Taxi");
     expect(form.target.querySelector("input,select,a")).toBe(null);
+    expect(form.target.querySelector(".pbgs-hint").textContent).toBe(choices.help);
     expect(form.read()).toEqual([]);
     form.target.querySelector(".cs-people-add").click();
     expect(form.target.querySelectorAll("input,select").length).toBe(1);
@@ -1484,9 +1485,11 @@ test("trip costs show the current names and submit additions only", () => {
     const translated = timeForm("trip_cost_types", {...choices, names: {Taxi: "Xe taxi"}}, [{name: "Taxi"}]);
     expect(translated.box("name").value).toBe("Xe taxi");
     expect(translated.read()).toEqual([{name: "Xe taxi"}]);
-    const admin = timeForm("trip_cost_types", {...choices, items: [], url: "/bizapp/action-3"}, []);
+    const path = "Expenses › Settings › Trip expense categories";
+    const admin = timeForm("trip_cost_types", {...choices, items: [], url: "/bizapp/action-3", path,
+        help: "To rename a cost or switch one off, use"}, []);
     expect(admin.target.textContent.includes(choices.empty)).toBe(true);
-    expect(admin.target.querySelector("a").textContent).toBe(choices.path);
+    expect(admin.target.querySelector("a").textContent).toBe(path);
 });
 
 test("a yearly claim limit needs its own tick and opens Expense settings", async () => {

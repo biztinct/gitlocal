@@ -53,9 +53,24 @@ def earlier_text(bank, value, lang):
     parts = [names['other'] if choice == 'other' else options.get(choice, ''), words]
     if value.get('statement') and value['statement'] != value.get('words'):
         parts.append(value['statement'])
-    for row in value.get('rows') or []:
+    rows = value.get('rows') or []
+    if bank == 'EX-05' and not isinstance(value.get('rows'), list):
+        rows = [value]
+    for row in rows:
         if not isinstance(row, dict):
             continue
+        if bank == 'EX-05':
+            # The original table used numbered columns. The later editor
+            # also stored record IDs and switches, which are not cost names.
+            if 'name' in row or '0' not in row:
+                name = row.get('name') or row.get('old')
+                if isinstance(name, str) and name.strip():
+                    parts.append(f'{columns[0]}: {name.strip()}')
+                continue
+            row = {str(i): row.get(str(i)) for i in range(len(columns))}
+            status = str(row['2']).strip().casefold()
+            if status in ('0', '1', 'false', 'true', 'no', 'yes'):
+                row['2'] = options['yes' if status in ('1', 'true', 'yes') else 'no']
         cells = []
         if bank == 'WF-01':
             fields = data['shifts']

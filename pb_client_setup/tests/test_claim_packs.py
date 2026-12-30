@@ -196,7 +196,7 @@ class TestClaimPacks(ClaimCase, TransactionCase):
         root = Path(__file__).parents[1] / 'migrations'
         self.env['ir.config_parameter'].sudo().set_param('pb_client_setup.released_answers_10', False)
         # The loader runs every pre step before loading data, then post and end.
-        versions = ['19.0.11.0.0', '19.0.17.0.0', '19.0.17.1.5', '19.0.17.1.8', '19.0.17.1.9', '19.0.17.17.0']
+        versions = ['19.0.11.0.0', '19.0.17.0.0', '19.0.17.1.5', '19.0.17.1.8', '19.0.17.1.9', '19.0.17.18.0']
         for stage in ('pre', 'post', 'end'):
             for version in versions:
                 path = root / version / (stage + '-migrate.py')
@@ -370,6 +370,14 @@ class TestClaimPacks(ClaimCase, TransactionCase):
         self.assertTrue(pack.choices(self.company)['url'])
         restricted = pack.question.with_user(self.settings.env.user).sudo()._pack()
         self.assertFalse(restricted.choices(self.company)['url'])
+        contact = self.env['res.users'].with_context(no_reset_password=True).create(dict(
+            name='Travel contact', login='travel-contact@example.invalid', company_id=self.company.id,
+            company_ids=[Command.set(self.company.ids)],
+            group_ids=[Command.set(self.env.ref('pb_client_setup.group_cs_client').ids)]))
+        client = pack.question.with_user(contact).with_context(allowed_company_ids=self.company.ids).sudo()._pack()
+        choices = client.client_steps({})[0]['choices']
+        self.assertFalse(choices['url'] or choices['path'] or choices['step'])
+        self.assertEqual(choices['help'], 'Ask your administrator to rename a cost or switch one off.')
         for row in [dict(id=item.id, name='Changed'), dict(name=item.name, active=False),
                     dict(name=item.name, sequence=23)]:
             with self.assertRaises(UserError):
@@ -427,7 +435,12 @@ class TestClaimPacks(ClaimCase, TransactionCase):
                 validate(value)
         answer = self.env['pb.cs.answer'].create(dict(plan_id=self.plan.id, question_id=pack.question.id,
             value=value, state='answered', revision=1))
-        self.assertNotEqual(self.client_view(answer)['status'], 'No change')
+        view = self.client_view(answer)
+        self.assertNotEqual(view['status'], 'No change')
+        expected = ' · '.join(['Category: Example rename'] * 3)
+        self.assertEqual(view['lines'], [('', expected)])
+        self.assertEqual(pack.previous_text(value), expected)
+        self.assertEqual(self.row(answer, self.service)['text'], expected)
         self.assertEqual(pack.read_answer(value), {})
         self.assertEqual(pack.from_answer(dict(rows=[])), dict(rows=[]))
         for row in [old, dict(old, id=0, rename=False), *[

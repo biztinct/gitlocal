@@ -31,7 +31,7 @@ get their own tests in their modules, with version bumps.
 
 Housekeeping as in S5. Stop after each task and report in at most 250 words.
 
-## 3. Upgrade and recovery, 19.0.17.17.0
+## 3. Upgrade and recovery, 19.0.17.18.0
 
 Only upgrades from versions below 19.0.11 start the conversion. Later test
 versions already use the new headings. The post step marks the work as needed.

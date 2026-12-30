@@ -400,7 +400,7 @@ export function timeControl(target, step, initial, labels, markControl) {
         const list = element("ul", undefined, "cs-time-amount");
         for (const name of c.items) list.append(element("li", name));
         existing.append(c.items.length ? list : element("p", c.empty));
-        const hint = element("p", c.help + " ", "pbgs-hint");
+        const hint = element("p", c.help, "pbgs-hint");
         if (c.url) {
             const link = element("a", c.path);
             link.href = c.url;
@@ -412,8 +412,8 @@ export function timeControl(target, step, initial, labels, markControl) {
                     // The path still describes how to find the card without browser storage.
                 }
             });
-            hint.append(link);
-        } else hint.append(c.path);
+            hint.append(" ", link);
+        }
         existing.append(hint);
         columnsForRows.add(target);
         const add = repeat(target, rows, c.add, () => ({name: ""}),

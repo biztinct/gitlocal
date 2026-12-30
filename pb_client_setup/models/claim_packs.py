@@ -6,7 +6,6 @@ from babel.numbers import format_decimal
 from odoo import _, fields
 from odoo.exceptions import UserError
 
-from ..released import numbered
 from .company_packs import LocalAnswer
 from .money import money_digits, parse_money
 from .packs import _integer, _keys, _step, _text
@@ -359,13 +358,15 @@ class TripCostTypes(ExpenseRows):
         # The client page reads this plan with elevated access. Check the
         # signed-in person's own roles before offering the Settings link.
         user = self.env.user
-        can_open = (hub and not user.share and user._has_group('base.group_system')
-                    and user._has_group('hr.group_hr_manager') and self.can_open(company))
+        can_open = (hub and not user.share and not user._has_group('pb_client_setup.group_cs_client')
+                    and user._has_group('base.group_system') and user._has_group('hr.group_hr_manager')
+                    and self.can_open(company))
         return dict(items=service.search([]).mapped('name'), title=_('Trip cost'), add=_('Add a trip cost'),
                     current=_('Current trip costs'), empty=_('No trip costs yet.'),
-                    help=_('To rename a cost or switch one off, use'), path=self.label,
-                    url='/bizapp/action-%s' % hub.id if can_open else False,
-                    step=self.ref)
+                    help=(_('To rename a cost or switch one off, use') if can_open else
+                          _('Ask your administrator to rename a cost or switch one off.')),
+                    path=self.label if can_open else '', url='/bizapp/action-%s' % hub.id if can_open else False,
+                    step=self.ref if can_open else False)
 
     def steps(self, payload):
         choices = self.choices(self.env.company)
@@ -412,15 +413,7 @@ class TripCostTypes(ExpenseRows):
     def previous_text(self, value):
         if not isinstance(value, dict) or self.read_answer(value):
             return ''
-        rows = value.get('rows')
-        if numbered(value):
-            return super().previous_text(value)
-        if not isinstance(rows, list):
-            rows = [value]
-        # Keep unfamiliar cells visible without exposing internal field names.
-        return ' · '.join(', '.join(str(cell) for cell in row.values()
-                                    if type(cell) in (str, int, float) and cell != '')
-                          for row in rows if isinstance(row, dict))
+        return self.question._legacy_summary(value)
 
     def comparison_value(self, stored):
         return self.read_answer(stored) or stored

@@ -26530,6 +26530,12 @@ msgstr "Belum ada biaya perjalanan dinas."
 #. module: pb_client_setup
 #. odoo-python
 #: code:addons/pb_client_setup/models/claim_packs.py:0
+msgid "Ask your administrator to rename a cost or switch one off."
+msgstr "Minta administrator Anda untuk mengganti nama atau menonaktifkan biaya."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/claim_packs.py:0
 msgid "To rename a cost or switch one off, use"
 msgstr "Untuk mengganti nama atau menonaktifkan biaya, buka"
 

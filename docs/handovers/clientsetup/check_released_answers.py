@@ -222,6 +222,17 @@ class ReleasedAnswers(unittest.TestCase):
             self.assertFalse(pack.released_correction(base, current), key)
             self.assertTrue(pack.released_correction(base, dict.fromkeys(current, 'different')), key)
 
+    def test_earlier_trip_costs_show_names_without_internal_values(self):
+        for lang, category in [('en_US', 'Category'), ('vi_VN', 'Loại'), ('id_ID', 'Kategori')]:
+            old = dict(id=0, name='Parking', active=False, sequence=25, rename=False)
+            for value in [old, dict(rows=[old]), dict(rows=[dict(old, id=83, active=True)])]:
+                self.assertEqual(HISTORY['earlier_text']('EX-05', value, lang), f'{category}: Parking')
+            mixed = {'rows': [old, {'0': 'Train', '1': '2', '2': '0', 'id': 83}]}
+            text = HISTORY['earlier_text']('EX-05', mixed, lang)
+            self.assertIn(f'{category}: Parking · {category}: Train', text)
+            self.assertIn(LABELS[lang]['choices']['default']['no'], text)
+            self.assertNotIn('83', text)
+
     def test_released_labels(self):
         for lang, data in LABELS.items():
             self.assertEqual(len(data['titles']), 352)

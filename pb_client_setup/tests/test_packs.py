@@ -700,7 +700,7 @@ class TestQuestionPacks(TransactionCase):
     def migrate(self):
         from pathlib import Path
         import runpy
-        script = Path(__file__).parents[1] / 'migrations' / '19.0.17.17.0' / 'end-migrate.py'
+        script = Path(__file__).parents[1] / 'migrations' / '19.0.17.18.0' / 'end-migrate.py'
         runpy.run_path(str(script))['migrate'](self.env.cr, '19.0.10.0.0')
 
     def _released_record(self, key, value):
@@ -1375,7 +1375,7 @@ class TestQuestionPacks(TransactionCase):
         from ..models.released_upgrade import STAMP
         answer = self._released_record('pe_10', {'rows': [{'0': 'Current heading'}]})
         line = self._released_line(answer)
-        upgrade = Path(__file__).parents[1] / 'migrations/19.0.17.17.0'
+        upgrade = Path(__file__).parents[1] / 'migrations/19.0.17.18.0'
         for step in ('post', 'end'):
             runpy.run_path(str(upgrade / (step + '-migrate.py')))['migrate'](self.env.cr, '19.0.17.3.0')
         self.assertFalse(self.env['ir.config_parameter'].sudo().get_param(STAMP))
@@ -1387,7 +1387,7 @@ class TestQuestionPacks(TransactionCase):
         import runpy
         from ..models import released_upgrade as upgrade
         answer = self._released_record('wf_19', dict(rows=[{'0': 'Original'}]))
-        script = Path(__file__).parents[1] / 'migrations/19.0.17.17.0/post-migrate.py'
+        script = Path(__file__).parents[1] / 'migrations/19.0.17.18.0/post-migrate.py'
         runpy.run_path(str(script))['migrate'](self.env.cr, '19.0.10.0.1')
         params = self.env['ir.config_parameter'].sudo()
         good = self._released_record('pe_10', dict(rows=[{'0': 'Document'}]))

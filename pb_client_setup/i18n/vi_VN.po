@@ -26190,6 +26190,12 @@ msgstr "Chưa có chi phí công tác nào."
 #. module: pb_client_setup
 #. odoo-python
 #: code:addons/pb_client_setup/models/claim_packs.py:0
+msgid "Ask your administrator to rename a cost or switch one off."
+msgstr "Hãy nhờ quản trị viên đổi tên hoặc tắt một khoản chi phí."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/claim_packs.py:0
 msgid "To rename a cost or switch one off, use"
 msgstr "Để đổi tên hoặc tắt một khoản chi phí, hãy vào"
 
