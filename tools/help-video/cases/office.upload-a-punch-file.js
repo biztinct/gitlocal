@@ -17,7 +17,7 @@ async function run(kit) {
   const mode = at('.pbaf-mode').nth(1);
   await tap(mode.locator('.ml'), words('Choose {ui:Time-clock punches} for a file from a machine.',
     'Chọn {ui:Lượt chấm từ máy chấm công} cho tệp từ máy.', 'Pilih {ui:Time-clock punches} untuk berkas dari mesin.'));
-  assert.equal(await mode.getAttribute('aria-checked'), 'true');
+  await kit.page.waitForFunction(() => document.querySelectorAll('.pbaf-mode')[1]?.getAttribute('aria-checked') === 'true');
   await show('.pbaf-drop .s', words('Each row needs the clock number and the time of the punch.',
     'Mỗi dòng cần số trên máy và thời điểm chấm công.', 'Setiap baris memerlukan nomor dan waktu absen.'));
   const [chooser] = await Promise.all([kit.page.waitForEvent('filechooser'), click('.pbaf-drop label',
