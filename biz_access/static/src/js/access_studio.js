@@ -73,8 +73,9 @@ patch(PbAccessBoard.prototype, {
             roles: passport.roles.map(role => ({...role, can_take_back: false}))} : passport;
     },
     get studioFocus() { return this.studio.focuses?.find(f => f.key === this.state.studioFocus); },
-    get lenses() { return tabs.filter(([key]) => !this.studioLocal || ['people', 'packages', 'roles', 'handovers'].includes(key))
-        .map(([key, icon, label]) => ({ key, icon, label: _t(this.studioLocal && key === 'roles' ? 'Roles' : label) })); },
+    get lenses() {
+        return tabs.map(([key, icon, label]) => ({ key, icon, label: _t(label) }));
+    },
     studioOpenCentral(lens = 'people', role = null) {
         return openHub(this.action, { xmlid: 'biz_access.action_pb_access_board', lens,
             context: { pb_access_workspace: role?.workspace || this.state.workspace, pb_studio_role: role?.id || false },
@@ -84,7 +85,6 @@ patch(PbAccessBoard.prototype, {
     get studioCanManage() { return Boolean(this.studio.can_manage); },
     setLens(key) {
         key = key === 'studio_people' ? 'people' : key === 'policy' ? 'roles' : key;
-        if (this.studioLocal && ['screens', 'reviews', 'studio_history'].includes(key)) return this.studioOpenCentral(key);
         super.setLens(key);
         if (key === 'roles' && !this.studioLocal && this.studioCanManage && !this.state.studioPolicy && this.studioRoles.length) {
             this.studioOpenPolicy(this.studioRoles.find(r => r.id === this.props.action?.context?.pb_studio_role) || this.studioRoles[0]);
@@ -242,7 +242,6 @@ patch(PbAccessBoard.prototype, {
         await this.loadPassport(person.id);
     },
     async studioManageMenu() {
-        if (this.studioLocal) return this.studioOpenCentral('screens');
         const person = this.passport?.header;
         if (!person || !this.canManage) return;
         this.state.studioMenuReturn = {id: person.id, name: person.name};
@@ -418,7 +417,6 @@ patch(PbAccessBoard.prototype, {
             this.notif.add(result.message || _t('Saved.'), { type: 'success' });
             this.state.studioDialog = null;
             if (['profile', 'assign', 'extra', 'policy', 'restore'].includes(d.kind)) {
-                if (this.studioLocal) { await this.studioOpenCentral('reviews'); return; }
                 this.state.lens = 'reviews'; this.state.studioReview = 'requests'; this.state.studioRequestFilter = 'pending';
             }
             this.state.studioSelected = [];
