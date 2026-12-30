@@ -2,6 +2,151 @@
  "_doc": "ONECHAT OC1 routing corpus (handover §4.8, test 1.1). Every row asserts route AND why; the other keys are asserted when present. P = payobook (pb_payai_actions, PayAI can act, an assistant that is set up); B = pb_learn's base behaviour (no assistant, no command path). `state` rows need a conversation state: plan_amber / plan_amber_voice (company counts a spoken go-ahead and the person has a microphone) / plan_red / reason_open. Values were OBSERVED by the offline harness (pb_payai_actions/tests/offline) and reviewed against the handover; the server tests replay the same file on the clone.",
  "rows": [
   {
+   "text": "An employee is leaving. What do I do?",
+   "screen": "payruns",
+   "P": {
+    "route": "guide",
+    "why": "howto",
+    "answer": "screen:exits"
+   },
+   "B": {
+    "route": "guide",
+    "why": "howto",
+    "answer": "screen:exits"
+   },
+   "state": null
+  },
+  {
+   "text": "How do I record someone leaving?",
+   "screen": "payruns",
+   "P": {
+    "route": "guide",
+    "why": "howto",
+    "answer": "screen:exits"
+   },
+   "B": {
+    "route": "guide",
+    "why": "howto",
+    "answer": "screen:exits"
+   },
+   "state": null
+  },
+  {
+   "text": "How do I process a resignation?",
+   "screen": "payruns",
+   "P": {
+    "route": "guide",
+    "why": "howto",
+    "answer": "screen:exits"
+   },
+   "B": {
+    "route": "guide",
+    "why": "howto",
+    "answer": "screen:exits"
+   },
+   "state": null
+  },
+  {
+   "text": "Có người nghỉ việc, tôi phải làm gì?",
+   "screen": "payruns",
+   "P": {
+    "route": "guide",
+    "why": "howto",
+    "answer": "screen:exits"
+   },
+   "B": {
+    "route": "guide",
+    "why": "howto",
+    "answer": "screen:exits"
+   },
+   "state": null
+  },
+  {
+   "text": "Nhân viên thôi việc, tôi cần làm gì?",
+   "screen": "payruns",
+   "P": {
+    "route": "guide",
+    "why": "howto",
+    "answer": "screen:exits"
+   },
+   "B": {
+    "route": "guide",
+    "why": "howto",
+    "answer": "screen:exits"
+   },
+   "state": null
+  },
+  {
+   "text": "Duyệt đơn xin nghỉ việc",
+   "screen": "payruns",
+   "P": {
+    "route": "guide",
+    "why": "howto",
+    "answer": "screen:exits"
+   },
+   "B": {
+    "route": "guide",
+    "why": "howto",
+    "answer": "screen:exits"
+   },
+   "state": null
+  },
+  {
+   "text": "I am leaving early today",
+   "screen": "payruns",
+   "P": {
+    "route": "payai",
+    "why": "command_ai"
+   },
+   "B": {
+    "route": "miss",
+    "why": "guide"
+   },
+   "state": null
+  },
+  {
+   "text": "How do I resign?",
+   "screen": "payruns",
+   "P": {
+    "route": "payai",
+    "why": "question",
+    "ask_only": true
+   },
+   "B": {
+    "route": "miss",
+    "why": "guide"
+   },
+   "state": null
+  },
+  {
+   "text": "How do I submit my resignation?",
+   "screen": "payruns",
+   "P": {
+    "route": "payai",
+    "why": "question",
+    "ask_only": true
+   },
+   "B": {
+    "route": "miss",
+    "why": "guide"
+   },
+   "state": null
+  },
+  {
+   "text": "Tôi muốn nghỉ việc, tôi phải làm gì?",
+   "screen": "payruns",
+   "P": {
+    "route": "payai",
+    "why": "question",
+    "ask_only": true
+   },
+   "B": {
+    "route": "miss",
+    "why": "guide"
+   },
+   "state": null
+  },
+  {
    "text": "How do I approve leave for Lan?",
    "screen": "payruns",
    "P": {

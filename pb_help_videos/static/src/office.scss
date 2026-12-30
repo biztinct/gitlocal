@@ -145,8 +145,17 @@
         .pbr-new { padding-inline: 8px; }
     }
 
-    // Allow for the button and its 6px gap without moving Skip to the end.
-    .pbnh .pbgs-top:has(.pbhvo-compact) .pbgs-bar { width: 60px; }
+    // Keep the title and help together. The progress bar gives up the
+    // button's 44px plus its 6px gap while the bar is visible.
+    .pbnh .pbgs-top:has(.pbhvo-compact) {
+        .pbgs-crumb { flex-wrap: nowrap; }
+        .pbgs-bar { width: 60px; }
+        .pbhvo-compact:focus-visible {
+            border-radius: 50%;
+            outline: 3px solid var(--pbgs-p);
+            outline-offset: -3px;
+        }
+    }
 
     .pbaf-panel.exceptions .panel-h:has(> .pbhvo-compact) {
         display: flex;
@@ -201,9 +210,13 @@
 @media (max-width: 759px) {
     .pbnh .pbgs-top:has(.pbhvo-compact) {
         column-gap: 6px;
+        // Reserve the longer translated title and help on the first row.
+        // The back chip already shortens its text and has a full tooltip.
+        .pbhub-back { max-width: unquote("clamp(44px, 100% - 184px, 240px)"); }
+        .pbgs-btn--sm { padding-inline: 6px; }
         .pbgs-sp { display: none; }
         .pbgs-prog {
-            flex: 1 1 60px;
+            flex: 1 1 70px;
             justify-content: flex-end;
             text-align: end;
             font-size: 12px;

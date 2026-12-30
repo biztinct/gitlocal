@@ -260,6 +260,24 @@ def _leave_approval(text):
                 _LEAVE_APPROVAL.fullmatch(_trim(howto_canonical(text))))
 
 
+# Require the whole question to describe a staff departure or the HR task.
+# Leaving early and asking how to submit one's own resignation are different.
+_RECORD_LEAVER = re.compile(
+    r'(?:(?:an? |the )?(?:employee|staff member|team member)|someone) '
+    r'(?:is leaving|wants to resign|has resigned|resigned|quit|has quit)'
+    r'(?: what (?:do|should|must|can) (?:i|we) (?:(?:need|have) to )?do| what next)?|'
+    r'(?:(?:how (?:do|can|should) (?:i|we)|how to|show me how to) )?'
+    r'(?:(?:record|register|enter) (?:a leaver|someone leaving|'
+    r'(?:someone|an employee|a leaver) s last (?:working )?day)|'
+    r'(?:approve|process|record|handle) (?:a |the )?resignation)|'
+    r'(?:co )?(?:mot )?(?:nguoi|nhan vien) (?:xin |sap )?(?:nghi|thoi) viec'
+    r'(?: (?:thi )?(?:toi |minh |em )?(?:phai |can |nen )?lam gi)?|'
+    r'(?:(?:lam sao|lam the nao|cach)(?: de)? )?'
+    r'(?:ghi nhan nhan vien|(?:(?:phe )?duyet|xu ly) don(?: xin)?) '
+    r'(?:nghi|thoi) viec(?: nhu the nao| the nao)?'
+)
+
+
 def howto_canonical(text):
     """The how-to request rewritten in the guide's own phrase shape ("how do
     i <topic>" / "lam sao <topic>"), or '' when it has no lead to take off."""
@@ -1124,6 +1142,21 @@ class LearnHelper(models.AbstractModel):
                           'dates and leave balance. If everything is right, select Approve on that request.',
                     'vi': 'Mở Nhân sự, rồi chọn Nghỉ phép. Trong Hàng chờ phê duyệt, '
                           'kiểm tra tên, ngày nghỉ và số ngày phép còn lại. Nếu đúng, chọn Phê duyệt trên đơn đó.',
+                }}],
+            })
+
+        if _RECORD_LEAVER.fullmatch(_trim(t)):
+            return self._out('guide', 'howto', answer={
+                'matched': True, 'source_kind': 'screen', 'key': 'screen:exits',
+                'lesson_station': 'exits',
+                'label': {'en': 'Record a leaver’s last day', 'vi': 'Ghi nhận ngày làm việc cuối cùng'},
+                'blocks': [{'kind': 'p', 'body': {
+                    'en': 'Open Resignations and select the request. Check the reason, notice period '
+                          'and last working day. If they are correct, select Approve and confirm. '
+                          'Open People, then Exits to check the date and follow the checklist.',
+                    'vi': 'Mở Đơn nghỉ việc và chọn đơn cần duyệt. Kiểm tra lý do, thời hạn báo trước '
+                          'và ngày làm việc cuối cùng. Nếu đúng, chọn Duyệt rồi xác nhận. '
+                          'Mở Con người, chọn Nghỉ việc để kiểm tra ngày và làm theo danh sách công việc.',
                 }}],
             })
 

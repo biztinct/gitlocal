@@ -1648,7 +1648,7 @@ msgstr "Sửa xong là lộ trình chạy tiếp; không phải gửi lại gì 
 #. odoo-python
 #: code:addons/pb_approval_config/models/seed.py:0
 msgid "Money out"
-msgstr "Hết tiền"
+msgstr "Tiền chi ra"
 
 #. module: pb_approval_config
 #. odoo-javascript
