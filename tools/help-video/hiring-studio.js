@@ -1,10 +1,30 @@
 const assert = require('node:assert/strict');
 const { scene, words: w } = require('./hiring-story');
+const { revealTarget } = require('./office-cue');
 
 function studio(kit, t) {
-  const { at, show, tap, click, enter, office } = scene(kit);
+  const { at, show, tap, click, enter: fillAndShow, office } = scene(kit);
+  const manager = kit.meta.key === 'office.ask-for-a-hiring-request';
   const field = name => at('#pbor-f-' + name);
-  const footer = { captionTop: true };
+  const footer = { captionTop: true, keyboard: !manager };
+  // Learn opens a card on keyboard focus, even if fill() blurs immediately.
+  // As in Time, use the real pointer route around the marked labels and
+  // click inside the editor before typing. Keep all overlay checks active.
+  const pointAndClick = async target => {
+    await target.waitFor({ state: 'visible' });
+    await target.evaluate(revealTarget);
+    await office.settle(target);
+    const position = await kit.moveOfficePointer(target);
+    assert.ok(position, 'Expected a clear point inside the request control');
+    await target.click({ position });
+  };
+  const enter = async (target, value, line, chapter) => {
+    if (manager) {
+      await pointAndClick(target);
+      await kit.moveOfficePointer(target, { beside: true });
+    }
+    await fillAndShow(target, value, line, chapter);
+  };
   const next = text => click('.pbor .pbgs-nav button.pbgs-btn--pri', text, undefined, footer);
   const start = async (meta, title) => {
     await click(meta.ready, w('In Hiring, choose @.', 'Trong Tuyển dụng, chọn @.', 'Di Rekrutmen, pilih @.'),
@@ -30,8 +50,13 @@ function studio(kit, t) {
     await target.waitFor();
     const chosen = at('.pbor-person:has(#pbor-f-' + key + ') .pbor-person-t b').filter({ hasText: name });
     if (await chosen.isVisible()) return show(chosen, line, chapter);
-    if (await at('button#pbor-f-' + key).isVisible()) await target.press('Enter');
-    await at('input#pbor-f-' + key).fill(name);
+    if (await at('button#pbor-f-' + key).isVisible()) {
+      if (manager) await pointAndClick(target);
+      else await target.press('Enter');
+    }
+    const search = at('input#pbor-f-' + key);
+    if (manager) await pointAndClick(search);
+    await search.fill(name);
     await tap(at('.pbor-opt b').filter({ hasText: name }), line, chapter);
     await chosen.waitFor();
   };

@@ -9,7 +9,7 @@ async function run(kit, { t }) {
   const { show, click, act, applicant, finishMove } = scene(kit);
   const person = await applicant('An Bui');
   assert.ok(person.can_move && person.active);
-  await show('.pbhr-cd-sub b', w('Check that An is still at the stage you just reviewed.',
+  await show('.pbhr-cd-sub', w('Check that An is still at the stage you just reviewed.',
     'Kiểm tra An vẫn ở bước vừa xem.', 'Pastikan An masih di tahap yang baru diperiksa.'),
   w('Move one stage', 'Chuyển một bước', 'Maju satu tahap'));
   await show('.pbhr-cd-acts button.primary', w('Use the main button to move forward one step.',

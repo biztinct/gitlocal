@@ -67,12 +67,19 @@ function scene(kit) {
     assert.equal((await job.innerText()).trim(), assistant[office.lang]);
     await show(job, w('Check the role. The same person can apply for several jobs.',
       'Kiểm tra vị trí vì một người có thể ứng tuyển nhiều việc.', 'Periksa posisi karena satu orang bisa melamar beberapa pekerjaan.'));
-    await show(row.locator('.pbhr-p9-stage'), w('Read the current stage in this row.',
+    // The inline stage wraps in all three languages. The space between its
+    // lines belongs to the cell, so outline that whole cell, including both lines.
+    const stage = row.locator('td:has(.pbhr-p9-stage)');
+    const shown = (await stage.innerText()).trim().replace(/\s+/g, ' ');
+    assert.ok(shown);
+    await show(stage, w('Read the current stage in this row.',
       'Xem bước hiện tại trên dòng này.', 'Lihat tahap saat ini di baris ini.'));
     const person = await candidate(row.locator('.pbhr-p9-who b'), name,
       w('Open the application for ' + name + '.', 'Mở hồ sơ của ' + name + '.', 'Buka lamaran ' + name + '.'));
     assert.equal(person.role, assistant[office.lang]);
     assert.equal(person.stage_key, 'screening');
+    assert.equal(person.stage.trim().replace(/\s+/g, ' '), shown);
+    await at('.pbhr-cd-sub b').filter({ hasText: shown }).waitFor();
     return person;
   };
   const finishMove = async (person, result, reason) => {
@@ -91,7 +98,7 @@ function scene(kit) {
     await show('.pbhr-cd-id h2', w('Check the name once more before leaving the record.',
       'Kiểm tra lại tên trước khi đóng hồ sơ.', 'Periksa lagi namanya sebelum menutup lamaran.'),
     w('Check the result', 'Kiểm tra kết quả', 'Periksa hasil'));
-    await show(stage, reason ? w('The result under the name shows this application is closed.',
+    await show('.pbhr-cd-sub', reason ? w('The result under the name shows this application is closed.',
       'Kết quả dưới tên cho biết hồ sơ đã đóng.', 'Hasil di bawah nama menunjukkan lamaran sudah ditutup.')
       : w('The new stage is now shown under the name.',
         'Bước mới hiện ngay dưới tên.', 'Tahap baru kini terlihat di bawah nama.'));

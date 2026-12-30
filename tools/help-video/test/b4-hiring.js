@@ -4,11 +4,40 @@ const { test } = require('node:test');
 const { caseKeys, loadCase, screenLanguages } = require('../scenarios');
 const { brandWord, languages } = require('../config');
 const { screenWords, minimumMs } = require('../captions');
-const { cueDuration } = require('../office-cue');
+const { cueDuration, revealTarget } = require('../office-cue');
 const { isoDate, nextWeekday, people } = require('../cases/common');
 const rows = require('../../../pb_help_videos/data/catalog.json');
 const cases = caseKeys().map(loadCase).filter(c => c.meta.set === 10);
 assert.equal(cases.length, 10);
+
+test('A wrapped stage passes the outline check only when the whole cell is clear', () => {
+  const element = (left, top, right, bottom) => ({
+    isConnected: true, checkVisibility: () => true,
+    getBoundingClientRect: () => ({ left, top, right, bottom, width: right - left, height: bottom - top }),
+    contains(node) { return node === this; },
+  });
+  const cell = element(745, 402, 850, 460), span = element(757, 414, 837, 448);
+  cell.contains = node => node === cell || node === span;
+  let covered = false;
+  const document = {
+    createElement: () => ({ style: {} }),
+    elementFromPoint(x, y) {
+      if (covered && y === 431) return {};
+      // Two inline boxes. The gap and the padding belong to the table cell.
+      const line = (y >= 414 && y <= 429) || (y >= 433 && y <= 448);
+      return line && x >= 757 && x <= 837 ? span : cell;
+    },
+  };
+  const source = require('node:fs').readFileSync(require.resolve('../office-cue'), 'utf8');
+  const outline = require('node:vm').runInNewContext(source + '\nmakeOutline', {
+    document, innerWidth: 1280, innerHeight: 720, module: {}, require: () => ({}),
+  });
+  assert.throws(outline(span, {}).measure, /clipped or covered/);
+  const frame = outline(cell, {});
+  assert.doesNotThrow(frame.measure);
+  covered = true;
+  assert.throws(frame.measure, /clipped or covered/);
+});
 
 async function exercise({ meta, run }, lang, stale) {
   const t = (en, vi, id) => ({ en, vi, id })[lang];
@@ -22,22 +51,37 @@ async function exercise({ meta, run }, lang, stale) {
     state: 'hr_ok', state_label: 'Approved', has_letter: true, decision: 'pending' };
   const job = { id: 2, title: role, journey: { offer, chips: [{ key: 'offer' }] } };
   const review = { id: 5, late: true, reminded: 0, state: 'pending', who: 'Minh Tran', can_remind: true };
-  const person = { id: 3, name, role, stage_key: 'screening', stage: 'Screening', active: true,
+  const initial = t('Applications received', 'Hồ sơ đã nhận', 'Lamaran masuk');
+  const person = { id: 3, name, role, stage_key: 'screening', stage: initial, active: true,
     can_move: true, requisition_id: job.id, scorecards: [{ total: 1, in: 0, rows: [review] }],
     joining: { offer_id: 10, can_act: true, state: 'signed', expected: isoDate(), expected_long: 'Today' } };
   const panel = live => ({ has_job: true, on_page: live, rows: [{ kind: 'careers', live,
     link: '/job', state_label: live ? 'Published' : 'Unpublished' }] });
   const values = {}, chapters = [], steps = [], actions = [];
   let stage = person.stage, changed = false, last, checked = 0, elapsed = 0;
+  let scrolled, settled, routed, clicked;
   const target = s => ({
+    selector: s,
+    evaluate(fn) { assert.equal(fn, revealTarget); scrolled = this; },
+    click({position}) {
+      assert.equal(routed, this);
+      assert.deepEqual(position, {x: 40, y: 12});
+      clicked = this;
+    },
     locator: child => target(s + ' ' + child), filter() { return this; }, first() { return this; },
     last() { return this; }, nth() { return this; }, waitFor() {}, count: () => 0,
-    isVisible: () => !/pbor-person|button#pbor/.test(s), isChecked: () => false, press() {},
-    fill(value) { values[s] = value; }, blur() {}, selectOption(value) { values[s] = value; },
+    isVisible: () => s.includes('pbor-person') ? request && lang === 'vi'
+      : s.startsWith('button#pbor') ? request && lang === 'id' : true,
+    isChecked: () => false, press() { assert.ok(!request); },
+    fill(value) {
+      if (request) assert.equal(clicked, this, 'Keyboard focus would open Learn on ' + s);
+      values[s] = value;
+    }, blur() {}, selectOption(value) { values[s] = value; },
     inputValue: () => values[s] || (s.includes('p6-dialog') ? isoDate() : ''),
     getAttribute: k => k === 'href' ? '/job' : 'vn',
     innerText() {
       if (s.includes('option:checked')) return t('Sales', 'Kinh doanh', 'Penjualan');
+      if (s.includes('pbhr-p9-stage')) return initial.replace(/ (\S+)$/, '\n$1');
       if (s.includes('p5-wait')) return changed ? 'late · reminded once' : 'late';
       if (s.includes('cd-sub')) return stage;
       if (s.includes('ivcard')) return 'An Bui Hanoi Minh Tran 10:00';
@@ -45,6 +89,7 @@ async function exercise({ meta, run }, lang, stale) {
     },
   });
   const office = {
+    settle(el) { assert.equal(el, scrolled); settled = el; },
     lang, labels: async () => ({ [lang]: t('Continue', 'Tiếp tục', 'Lanjutkan') }),
     async action(model, method, press, match) {
       await press();
@@ -91,12 +136,28 @@ async function exercise({ meta, run }, lang, stale) {
         scorecards: [{ rows: [{ ...review, reminded: 1 }] }] };
     },
   };
-  await run({ office, lang, page: { locator: target }, step(text, { chapter }) {
+  await run({ meta, office, lang, page: { locator: target },
+  moveOfficePointer(el, options) {
+    assert.ok(request, 'The recruiter path must stay unchanged');
+    assert.equal(settled, el);
+    if (options?.beside) { assert.equal(clicked, el); return; }
+    routed = el;
+    return {x: 40, y: 12};
+  },
+  step(text, { chapter }) {
     const cue = screenWords(text, lang);
     if (chapter) chapters.push(screenWords(chapter, lang));
     steps.push(cue);
     elapsed += cueDuration(false, steps.length, elapsed, minimumMs(cue, lang), meta.readingFloor);
-  }, tap() { last = 'press'; }, highlight() { last = 'proof'; },
+  }, tap(el, options) {
+    if (request && /pbgs-nav|pbor-open /.test(el.selector)) assert.equal(options.keyboard, false);
+    last = 'press';
+  }, highlight(el) {
+    if (meta.hub.lens === 'applicants' && steps.length === 3) {
+      assert.equal(el.selector, '.pbhr-p9-tr td:has(.pbhr-p9-stage)');
+    }
+    last = 'proof';
+  },
   async check(label, fn) { checked++; assert.ok(await fn(), label); } }, { t, lang });
   assert.equal(checked, 1);
   assert.equal(last, 'proof');

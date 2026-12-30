@@ -184,7 +184,7 @@ class Import(unittest.TestCase):
         self.assertEqual((slip.journal_id, run.journal_id, slip.payslip_run_id), (7, 7, run.id))
         self.assertFalse(self.batch._get_payroll_journal().privileged)
         self.assertFalse(self.env['account.journal'].privileged)
-        self.batch.check_access.assert_any_call('write')
+        self.batch.check_access.assert_called_once_with('create')
 
     def test_failed_run_creation_undoes_slip_and_restores_validated_batch(self):
         self.env['fail'] = True
@@ -202,19 +202,26 @@ class Import(unittest.TestCase):
         self.batch.action_process = Mock()
         self.assertEqual(self.wizard.do_process(1)['error'], 'Check your file')
 
-    def test_no_cross_company_or_read_only_resolution(self):
+    def test_saved_choices_precede_the_restricted_default_lookup(self):
         b = self.batch
-        b.payroll_journal_id = Row(id=999)
-        with self.assertRaises(ValueError):
-            b._get_payroll_journal()
+        # B1 fix 2 kept saved batch and scheme choices. Only a search for
+        # the default journal needs import creation rights in an enabled company.
+        b.check_access.reset_mock()
+        b.payroll_journal_id = Row(id=999, company_id=Row(id=99))
+        b.formula_config_id.payroll_journal_id = Row(id=8)
+        self.assertIs(b._get_payroll_journal(), b.payroll_journal_id)
         b.payroll_journal_id = False
+        self.assertIs(b._get_payroll_journal(), b.formula_config_id.payroll_journal_id)
+        b.check_access.assert_not_called()
+        b.formula_config_id.payroll_journal_id = False
         self.assertEqual(b._get_payroll_journal().id, 7)
+        b.check_access.assert_called_once_with('create')
         b.check_access.side_effect = PermissionError
         with self.assertRaises(PermissionError):
             b._get_payroll_journal()
         b.check_access.side_effect = None
         b.company_id = Row(id=99)
-        with self.assertRaises(ValueError):
+        with self.assertRaisesRegex(PermissionError, 'Payroll has no journal access'):
             b._get_payroll_journal()
 
 

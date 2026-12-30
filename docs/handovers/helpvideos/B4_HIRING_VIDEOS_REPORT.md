@@ -1,10 +1,30 @@
 # Hiring videos · batch 4
 
-Ten scripts are ready for a second practice run. All ten have English, Vietnamese and Indonesian screens, speech and captions. The earlier 60 catalogue entries match the original exactly. Entries 61–70 have no published tracks or durations. No app, database, recorder or browser ran here. No commit, push or deployment was made.
+## Run 2 fixes
 
-## Run 1 fixes
+**Keep the 18 passing takes. Repeat only four guides in all three languages.** The saved reports for opening a role, adding a candidate, arranging an interview, sending an offer, publishing a role and confirming a start all passed with no unchecked steps. The [failure log](B4_RUN2_failures.txt) covers the other 12 takes.
 
-**Rebuild all three Hiring snapshots and record all 30 takes again.** Use the commands below. The Indonesian phone copy already received its full upgrade. There is no need to repeat it on that same copy. Use fresh starting copies if the Vietnam date changed.
+No seed, product module, version, access or translation changed this round. Reuse the three run 2 snapshots if they are still on today’s Vietnam date. If the date has changed, follow the full preparation instructions below before retrying the four guides. No repeat full upgrade is needed on the same Indonesian starting copy.
+
+From the worktree root, run `sh tools/help-video/seed/b4.sh serve` only if the practice app is stopped. In another terminal, use the run 2 login map and run these commands from the root.
+
+```sh
+cd tools/help-video
+export NODE_PATH="$PWD/../../../helpvideos/tools/help-video/node_modules"
+export HV_BASE=http://127.0.0.1:8169
+node run.js office.move-a-candidate-on --lang all
+node run.js office.chase-interview-feedback --lang all
+node run.js office.turn-a-candidate-down --lang all
+node run.js office.ask-for-a-hiring-request --lang all
+```
+
+- **Applicants, step 3.** All nine failures came while outlining the stage in List, before opening the candidate. The stills show the complete stage on two lines, clear of the header, tips and scroll edges. The gap between lines can belong to the table cell. Sampling the text alone then reports a cover. `hiring-story.js` now outlines the stage cell in the named row and checks its text against the opened application. The move and decline guides outline the full line under the name and still check the stage itself.
+- **Manager request, steps 6 and 7.** Learn can open field help when the recorder gives keyboard focus to Level or Requirements. The recorder remembers even a brief appearance in its final check. As in Time, `hiring-studio.js` routes the pointer around help icons and clicks inside the field before typing. The manager also uses the pointer for the form buttons. Learn and all visibility and overlay checks stay active.
+- **Offline checks.** All 60 Python tests, 76 help video Node tests, three Hub Kit tests and five recorder helper suites passed. The Hiring tests cover the three languages, including a wrapped stage, a simulated obstruction, and pointer clicks before filling the request. The older `test/b1_fix1.py` still expected two rules removed in [Batch 1 fix 2](B1_FIX2.md). Its assertions now check saved journal choices and the creation and company restrictions on default lookup. No payroll behaviour changed. The practice app was unavailable. No recording, commit, push or deployment was made. Check the new recordings against [B4_NEEDS.md](B4_NEEDS.md).
+
+## Run 1 fixes (completed before run 2)
+
+Run 2 used the rebuilt Hiring snapshots and the upgraded Indonesian starting copy.
 
 - **What failed.** All 30 takes stopped before the first caption. The saved results show 29 timeouts after the target became visible. The English manager attempt failed earlier with a refused connection to port 8169. It never reached Hiring. Check that the practice app stays up through the last take.
 - **Repeated checks.** The shared tab resolver used to ask once for every eligible tab. Overview, Roles, Applicants, Interviews and Offers all use the same question. Recruiters also get Resume bank and Insights. The hub and Learn resolve these separately. This accounts for all 398 calls in [the run log](B4_RUN1_failures.txt) — 27 recruiter loads × 7 tabs × 2 passes plus 2 manager loads × 5 tabs × 2 passes. Job boards has its own question, asked 29 × 2 times. These are finite checks during loading. The board does not poll for access.
@@ -15,7 +35,7 @@ Ten scripts are ready for a second practice run. All ten have English, Vietnames
 - **Practice roles.** The Recruiter role in `pb_vendor_access/hooks.py` maps to `pb_hiring.group_hiring_user`, which already includes the standard recruitment officer group. Hoa had this grant in run 1. The revised `seed/seed.py` removes unrelated office duties on this disposable copy. Hoa has internal access and Recruiter. Minh has only internal access and heads Sales. The seed checks Hoa can read and create applications, Minh cannot, and both can load the board in their own language. It also checks Hoa sees Linh’s interview. `seed/b4.sh` refreshes Hub Kit as well as Hiring and Help videos.
 - **Verification.** 55 Python tests, 72 help-video Node tests, all five recorder helper suites and all three Hub Kit Node checks passed offline. New tests cover the two permission passes, rejected checks, normal sign-in with a stranded old request, a busy worker, repeated background requests, blocked reads and saves, both role profiles and the interview preview. See `pb_hub/tests/js/gates.test.mjs`, `tools/help-video/test/b4-start.js` and `tools/help-video/test/b4_seed.py`. The database-backed test in `pb_hiring/tests/test_board_p1.py` was added but could not run offline. Actual request counts, account checks and recording results still need the practice run.
 
-## Run the batch
+## Full batch setup and recording
 
 Use the private Mac setup in [the seed guide](../../../tools/help-video/seed/README.md). Start both terminals in the root of `hv-batch4`. Stop the practice app and leave the private database engine running on 127.0.0.1 port 5544. These commands replace the disposable `hv_demo` and the named practice snapshots. Keep the matching local file store. Never use customer data or a connected copy.
 
@@ -88,13 +108,13 @@ Each guide starts in **Hiring**. The table gives the shortest route to the resul
 | 69 Confirm someone joined | Offers → Ha Vo → confirm arrival. Check the signed Sales coordinator offer and first day before creating the employee. | The confirmed first day on Ha’s record. The employee and joining record must match. |
 | 70 Ask to hire | Roles → Raise a hiring request. Minh uses the manager form for Sales planner with a yearly budget of 216 million VND, a target in 30 days and Hoa as interviewer. | The actual confirmation and sign-off status. No approval is assumed. |
 
-## Selectors to check on the first run
+## Selector checklist
 
-These were checked against source and test doubles only. Verify all of them in each language, including any button found by its translated text. The case files are named after the commands above under `tools/help-video/cases/`.
+Use this list when reviewing a recording, including any button found by its translated text. The case files are named after the commands above under `tools/help-video/cases/`.
 
 - All cases use `/bizapp/action-pb_hiring_hub` and `pbhub.hiring.lens.v1`. Check the help button in `.pbhub:not(.pbhub-off) > .pbhub-location` and the Roles ready button `.pbhr-head-actions [data-coach=hi-raise]`.
 - Role cards use `.pbhr-card-title` by translated job title, then `.pbhr-role-h1`. Candidate cards use `.pbhr-kc-nm`. Check the name in `.pbhr-cd-id h2` and stage in `.pbhr-cd-sub b`.
-- Applicants use `.pbhr-p9-view.on`, the last `.pbhr-p9-view` for List, `.pbhr-p9-tr` by name, `.pbhr-p9-rolechip`, `.pbhr-p9-stage` and `.pbhr-p9-who b`. Check the updated stage once `.pbhr-toast` disappears. Dialogs use `.pbim-modal__foot button.primary` inside the active form.
+- Applicants use `.pbhr-p9-view.on`, the last `.pbhr-p9-view` for List, `.pbhr-p9-tr` by name, `.pbhr-p9-rolechip`, `td:has(.pbhr-p9-stage)` and `.pbhr-p9-who b`. Check the updated stage once `.pbhr-toast` disappears. Dialogs use `.pbim-modal__foot button.primary` inside the active form.
 - Both guided forms use `#pbor-f-` followed by `title`, `department_id` with `option:checked`, `country_id` with the Vietnam option and `location`. Check `.pbor .pbgs-nav button.pbgs-btn--pri`, person buttons or inputs by field ID, `.pbor-opt b`, `.pbor-person .pbor-person-t b`, `.pbor-open-copy h3`, `.pbor-open .pbgs-btn--big:enabled` and the confirmation in `.pbor .pbgs-fail` with `h1` and `p`.
 
 | Guide | Additional controls and results to verify |
@@ -134,6 +154,7 @@ All 54 Python tests, 70 Node tests and five recorder helper suites passed. The n
 ```sh
 export NODE_PATH="$PWD/../helpvideos/tools/help-video/node_modules"
 python3 -B pb_help_videos/tests/office_offline.py
+python3 -B tools/help-video/test/b1_fix1.py
 python3 -B -m unittest tools/tests/test_backoffice_review.py
 for n in 1 2 3 4; do python3 -B "tools/help-video/test/b${n}_seed.py" || exit 1; done
 node --test pb_help_videos/tests/*.cjs tools/help-video/test/export.js tools/help-video/test/b*.js
