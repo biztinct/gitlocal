@@ -185,6 +185,25 @@ class TestSetupPacks(ClaimCase, TransactionCase):
         self.exercise(pack, dict(owner=self.analyst.env.user.login), dict(owner=1))
         self.assertEqual(pack.clean(dict(owner=False)), dict(owner=False))
 
+    def test_same_name_shows_only_the_chosen_work_email_in_admin_review(self):
+        pack = self.installed('cm_03')
+        chosen = self.analyst.env.user
+        employees = self.service.env['hr.employee']
+        address = 'chosen@example.invalid'
+        employee = employees.create(dict(company_id=self.company.id, name=chosen.name, user_id=chosen.id))
+        employee.work_email = address
+        employees.create(dict(company_id=self.company.id, name=chosen.name, work_email='other@example.invalid'))
+        answer = self.confirm(pack, dict(owner=chosen.name))
+        self.assertEqual(answer.value['owner'], chosen.id)
+        row = self.row(answer, self.service)
+        self.assertIn(f'{chosen.name} ({address})', str(row['after_lines']))
+        self.assertNotIn('other@example.invalid', str(row))
+        self.assertNotIn(address, str(self.row(answer, self.analyst)))
+        self.assertNotIn(address, str(self.client_view(answer)))
+        self.assertTrue(self.change(answer)['can_undo'])
+        answer = self.confirm(pack, dict(owner=False))
+        self.assertIn(address, str(self.row(answer, self.service)['before_lines']))
+
     def test_deleted_question_owner_blocks_undo(self):
         pack = self.installed('cm_03')
         user = self.env['res.users'].with_context(no_reset_password=True).create(dict(
@@ -313,6 +332,15 @@ class TestSetupPacks(ClaimCase, TransactionCase):
         self.assertIn('confidential', str(self.row(answer, self.service)['confirmations']))
         self.assertTrue(self.change(answer)['can_undo'])
         self.assertEqual(rule.ta_lead_id.id, self.service.env.uid)
+        self.assertEqual(rule.cover_hr_fallback_id.id, self.settings.env.uid)
+        self.assertEqual(str(rule.ta_absent_from), '2031-02-02')
+        self.assertEqual(str(rule.ta_absent_until), '2031-02-05')
+        replacement = dict(row, standin=self.service.env.uid, start='remove', end='remove')
+        answer = self.confirm(pack, dict(rows=[replacement]))
+        self.assertTrue(self.change(answer)['can_undo'])
+        self.assertEqual(rule.cover_hr_fallback_id.id, self.service.env.uid)
+        self.assertFalse(rule.ta_absent_from or rule.ta_absent_until)
+        self.change(answer, 'undo')
         self.assertEqual(rule.cover_hr_fallback_id.id, self.settings.env.uid)
         self.assertEqual(str(rule.ta_absent_from), '2031-02-02')
         self.assertEqual(str(rule.ta_absent_until), '2031-02-05')

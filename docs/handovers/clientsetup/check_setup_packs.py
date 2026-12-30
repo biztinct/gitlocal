@@ -17,7 +17,8 @@ def load():
     for filename, names in (
             ('credentials', None), ('models/setting_adapters', {'SettingAdapter'}),
             ('models/packs', {'_keys', '_integer', '_step', 'TimeChecks', 'Pack', '_text'}),
-            ('models/setup_packs', None), ('models/hiring_packs', None)):
+            ('models/setup_packs', None), ('models/hiring_packs', None),
+            ('models/workbook', {'_setup_columns', '_setup_hint', '_setup_value', '_translated_yes_no'})):
         path = ROOT / (filename + '.py')
         tree = ast.parse(path.read_text())
         tree.body = [node for node in tree.body if not isinstance(node, ast.ImportFrom)
@@ -32,7 +33,7 @@ class SetupPacks(unittest.TestCase):
         cls.ns = load()
         cls.registry = cls.ns['_PACKS']
         cls.company = SimpleNamespace(id=2, name='Example')
-        cls.env = SimpleNamespace(company=cls.company)
+        cls.env = SimpleNamespace(company=cls.company, _=cls.ns['_'])
 
     def pack(self, key):
         q = SimpleNamespace(area_id=SimpleNamespace(name='Example'), bank_key=key, name=key)
@@ -63,6 +64,30 @@ class SetupPacks(unittest.TestCase):
         rules = self.pack('interview_rules')
         with self.assertRaises(ValueError):
             rules.clean(dict(line_managers_move=True, note_sharing=True, interview_lock=True, signoff_advisory=True))
+
+    def test_workbook_language_and_installed_yes_no_words(self):
+        labels = {'en_US': ('Yes', 'No'), 'vi_VN': ('Có', 'Không'), 'id_ID': ('Ya', 'Tidak')}
+
+        class WorkbookEnv(dict):
+            def __init__(self, company, code):
+                super().__init__()
+                self.company = company
+                self.words = dict(zip(('Yes', 'No'), labels[code]))
+                self['res.lang'] = SimpleNamespace(
+                    get_installed=lambda: list(labels.items()),
+                    with_context=lambda lang: SimpleNamespace(env=WorkbookEnv(company, lang)))
+
+            def _(self, word):
+                return self.words.get(word, word)
+
+        pack = self.pack('interview_rules')
+        for code, words in labels.items():
+            pack.env = WorkbookEnv(self.company, code)
+            self.assertEqual(self.ns['_setup_hint'](pack).count(' / '.join(words)), 3)
+            for yes, no in labels.values():
+                self.assertEqual(self.ns['_setup_value'](pack, f'{yes} | {no} | {yes}'),
+                                 dict(line_managers_move=True, note_sharing=False, interview_lock=True))
+            self.assertFalse(self.ns['_setup_value'](pack, 'Yes | Maybe | No'))
 
     def test_limits(self):
         policy = self.pack('policy_questions')
@@ -142,6 +167,10 @@ class SetupPacks(unittest.TestCase):
         blank = dict(lead=False, standin=False, start='', end='')
         self.assertFalse(pack._incomplete_cover(blank))
         self.assertFalse(pack._incomplete_cover(old))
+        replacement = dict(blank, standin=18, start='remove', end='remove')
+        self.assertFalse(pack._incomplete_cover(replacement))
+        self.assertEqual(pack.review_payload(self.company, replacement)['rows'],
+                         [dict(old, standin=18, start='', end='')])
         pack.link = lambda: {}
         for key in ('standin', 'start', 'end'):
             for partial in (dict(blank, **{key: old[key]}), dict(old, **{key: blank[key]})):

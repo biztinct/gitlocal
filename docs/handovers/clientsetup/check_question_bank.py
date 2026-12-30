@@ -271,14 +271,24 @@ class QuestionBankCoverage(unittest.TestCase):
         refused = (
             "Bearer abc123456", "sk-proj-abcdefghijklmnop", "https://user:sample@example.invalid",
             "-----BEGIN PRIVATE KEY-----", "ghp_abcdefgh12345678", "eyJabc.eyJdef.sig",
-            "0123456789Abcdefghijklmnopqr", "Password hunter2", "password - hunter2",
+            "0123456789Abcdefghijklmnopqr", "password - hunter2", "password-hunter2",
             "The password for admin is hunter2", "password (admin): hunter2",
             "Password for the payroll mail account is hunter2", "Mật khẩu đăng nhập: abc123x",
             "PIN: 1234", "https://user:pass@host/path", "https://user:pass123@host/path",
-            "Password hunter2.pdf", "kata sandi adalah contoh9", "API key=sample!", "pwd: ab12cd",
-            "client_secret=example9", "Passcode is access9", "token: abc12!", "PIN = 12345678",
+            "Password - hunter2.pdf", "kata sandi adalah contoh9", "API key=sample!", "pwd: ab12cd",
+            "secret key=example9", "Passcode is access9", "API token: abc12!", "PIN = 12345678",
+            "Password: P@ssw0rd", "The password is Admin@123", "Mật khẩu: Admin@123",
+            "access token: abc123", "password one two three four five six: abc123",
         )
         allowed = (
+            # No separator is an accepted miss, even with a plausible value.
+            "Password hunter2", "Password hunter2.pdf", "client_secret=example9", "token: abc12!",
+            "Set up laptop password and follow step-by-step guide", "Give password and explain on-the-job training",
+            "Password reset: self-service", "Send door PIN - 6-digit code",
+            "The password policy is ISO27001 compliant", "Cấp mật khẩu Microsoft365 cho nhân viên mới",
+            "Buat kata sandi Office365", "Token listrik: Rp200.000 per bulan",
+            "password one two three four five six seven: abc123", "password: self_service",
+            "password: self/service", "password: self.service", "Password: hr@company.com",
             "password: sample", "client_secret=example", "API key is sample", "Sample!23",
             "Mật khẩu: mẫu", "Sign-in details\nSample!23", "kata sandi = contoh",
             "user:pass@host", "Email password | hunter2x", "0123456789abcdefghijklmnopqrstuv",
@@ -301,13 +311,13 @@ class QuestionBankCoverage(unittest.TestCase):
             self.assertTrue(private({"rows": [{"0": text}]}), text)
         for text in allowed:
             self.assertFalse(private({"rows": [{"0": text}]}), text)
-        for row in ({"0": "Email password", "1": "hunter2x"}, {"label": "Email password", "value": "hunter2x"},
-                    ["Email password", "hunter2x"]):
+        for row in ({"0": "Email password:", "1": "hunter2x"}, {"label": "Email password:", "value": "hunter2x"},
+                    ["Email password:", "hunter2x"]):
             self.assertFalse(private({"rows": [row]}), row)
         for title in allowed:
             row = dict(title=title, kind="todo", owner="hr", days=-5, id=23)
             self.assertFalse(private({"rows": [row]}), row)
-        self.assertFalse(private({"rows": [dict.fromkeys(("kind", "owner", "days", "id"), "Password hunter2")]}))
+        self.assertFalse(private({"rows": [dict.fromkeys(("kind", "owner", "days", "id"), "Password: hunter2")]}))
         self.assertFalse(private({"rows": [{"0": "Email password"}, {"0": "hunter2x"}]}))
 
     def test_claims_and_travel(self):

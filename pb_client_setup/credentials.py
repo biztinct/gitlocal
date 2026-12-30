@@ -10,43 +10,34 @@ _KEY = re.compile(r"""(?ix)
     |\beyJ[a-z0-9_-]+\.eyJ[a-z0-9_-]+\.[a-z0-9_-]+
 """)
 _LOGIN = re.compile(r'(?i)\b(?!mailto:)[a-z][a-z0-9+.-]{0,31}://[^\s/:@?#]+:[^\s/@?#]+@[^\s/?#@]+')
-_LINK = re.compile(r'(?i)\b(?:[a-z][a-z0-9+.-]{0,31}://|www\.|mailto:)[^\s<>|]+|(?<![^\s|])[^\s<>|@]+@[^\s<>|@]+')
+_LINK = re.compile(r'(?i)\b(?:[a-z][a-z0-9+.-]{0,31}://|www\.|mailto:)[^\s<>|]+|(?<!\S)[^\s<>|@]+@[\w-]+(?:\.[\w-]+)+')
 _LONG_RUN = re.compile(r'[^\s|<>"\',;]{28,}')
 _WORDS = re.compile(r'(?:[A-Za-z]+|[0-9]+)(?:[/_-](?:[A-Za-z]+|[0-9]+))+')
 _EXTENSION = re.compile(r'(?i)\.[a-z][a-z0-9]{0,8}(?=$|[\s,;|)"\'])')
-_LABEL = re.compile(r"""(?ix)\b(password|passcode|pwd|pin|mật[ ]+khẩu|kata[ ]+sandi|
-    (?:client[ _-]?)?secret|api[ _-]?key|(?:access[ _-]?|refresh[ _-]?|auth[ _-]?)?token)\b""")
-_SEPARATOR = re.compile(r'(?i)[:=-]|\b(?:is|là|adalah)\b')
-_TOKEN = re.compile(r"""[ ]*["'“‘]*([^\s|"'”’]+)""")
+# A hyphen touching the label can introduce a value. Inside a description
+# only a spaced hyphen counts, so "step-by-step" never introduces a value.
+_ASSIGNMENT = re.compile(r"""(?ix)
+    \b(?P<label>password|passcode|pwd|pin|mật[ ]+khẩu|kata[ ]+sandi|
+        (?:api|secret)[ _-]?key|(?:access|api)[ _-]?token)\b["']?
+    (?: - | (?:[ ]+\w+(?:['’-]\w+)*|[ ]*\([^()]*\)){0,6}?
+        [ ]*(?:[:=]|(?<=[ ])-|-(?=[ ])|\b(?:is|là|adalah)\b) )
+    [ ]*["'“‘]*(?P<value>[^\s|"'”’]+)
+""")
 _ADDRESS = re.compile(r'(?i)\b(?:address|post[ ]?code|postal[ ]+code|zip(?:[ ]+code)?|street|road|district)\b')
 _FIXED = frozenset(('kind', 'owner', 'days', 'id'))
 
 
 def _password_in(cell):
-    # A description may be arbitrarily long, but cannot run into the next
-    # sentence or cell. Only the first word after a separator is its value.
     address = _ADDRESS.search(cell) or re.search(r',\s*PIN\b', cell, re.I)
     for sentence in re.split(r'(?<=[.!?;])\s+', cell):
-        parts = _LABEL.split(sentence)
-        for label, tail in zip(parts[1::2], parts[2::2]):
-            tail = tail.lstrip('"\'')
-            # A separator inside a value is part of that same token.
-            positions = [sep.end() for sep in _SEPARATOR.finditer(tail)]
-            if tail.startswith(' ') and not tail.lstrip().startswith((':', '=', '-')):
-                positions.insert(0, 0)
-            end = 0
-            for position in positions:
-                if position < end:
-                    continue
-                token = _TOKEN.match(tail, position)
-                if not token:
-                    continue
-                end = token.end()
-                word = token[1].strip('()[]{}.,;:')
-                if word.isdecimal():
-                    if position and label.casefold() == 'pin' and 4 <= len(word) <= 8 and not address:
-                        return True
-                elif len(word) >= 6 and any(c.isalpha() for c in word) and not word.isalpha():
+        for match in _ASSIGNMENT.finditer(sentence):
+            word = match['value'].strip('()[]{}.,;:')
+            if word.isdecimal():
+                if match['label'].casefold() == 'pin' and 4 <= len(word) <= 8 and not address:
+                    return True
+            elif len(word) >= 6 and not re.fullmatch(r'\d+-digits?', word, re.I):
+                if any(c.islower() for c in word) and any(
+                        c.isdigit() or (not c.isalnum() and c not in '-._/') for c in word):
                     return True
     return False
 

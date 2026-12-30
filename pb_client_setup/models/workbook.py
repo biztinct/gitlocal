@@ -84,6 +84,19 @@ def _setup_hint(pack):
     return ' | '.join(parts)
 
 
+def _translated_yes_no(env, text):
+    # Someone filling in the sheet may use another installed language.
+    # Keep distinct matches so an ambiguous translation stays unanswered.
+    matches = set()
+    languages = env['res.lang']
+    for code, _name in languages.get_installed():
+        translated = languages.with_context(lang=code).env
+        for key, label in (('yes', translated._('Yes')), ('no', translated._('No'))):
+            if label.strip().casefold() == text.casefold():
+                matches.add(key)
+    return list(matches)
+
+
 def _setup_value(pack, text):
     """Parse labels only. The guided validators still own scope, bounds and permissions."""
     if not pack.available():
@@ -104,6 +117,8 @@ def _setup_value(pack, text):
         for (key, spec), part in zip(columns.items(), parts):
             if 'choices' in spec:
                 matches = [k for k, label in spec['choices'].items() if label.strip().casefold() == part.casefold()]
+                if not matches and set(spec['choices']) == {'yes', 'no'}:
+                    matches = _translated_yes_no(pack.env, part)
                 if len(matches) != 1:
                     return {}
                 row[key] = matches[0]

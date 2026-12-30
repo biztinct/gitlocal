@@ -45,9 +45,9 @@ class TestSheets(TransactionCase):
         rows[good.name, good.example][1].value = good._choices()[0]['label']
         safe, private = rows[mixed.name, mixed.example][1:3]
         safe.value = mixed._choices()[0]['label']
-        private.value = 'client_secret=example9'
+        private.value = 'secret key=example9'
         label, secret = rows[split.name, split.example][1:3]
-        label.value, secret.value = 'Email password', 'hunter2x'
+        label.value, secret.value = 'Email password:', 'hunter2x'
         sheet = book.worksheets[1]
         sheet.append([None, 'PIN: 1234', 'Ask the team on Monday.', None, None, None])
         unknown = sheet.cell(sheet.max_row, 2)
@@ -59,8 +59,8 @@ class TestSheets(TransactionCase):
         lines = self.env['pb.cs.line'].search([('plan_id', '=', self.plan.id)])
         self.assertCountEqual(lines.mapped('quote'), [
             'Ask the team on Monday.', split.name + '\nhunter2x',
-            'Please check this answer. %s Email password' % split.name])
-        for value in ('client_secret', '1234'):
+            'Please check this answer. %s Email password:' % split.name])
+        for value in ('secret key', '1234'):
             self.assertNotIn(value, str(result) + str(lines.mapped('quote')))
 
     def test_t1_t13_t19_round_trip(self):
@@ -96,6 +96,77 @@ class TestSheets(TransactionCase):
         self.assertEqual(self.env['pb.cs.line'].search_count([('plan_id', '=', self.plan.id)]), 2)
         self.assertFalse(self.env['pb.cs.requirement'].search([('answer_id', 'in', answers.ids)]))
         self.assertTrue(all(not r[1].value for r in self.rows(self.export()).values()))
+
+    def expected_setup_questions(self):
+        # Use the installed apps, independently of the question scope and
+        # the pack registry, so a missing question fails the round trip.
+        expected = {'payai_actions'}
+        if 'pb_ask_hr_owner_id' in self.env['res.config.settings']._fields:
+            expected.add('ask_hr_owner')
+        if 'pb.updates.desk' in self.env:
+            expected.add('sheet_details')
+        if 'pb.policy.desk' in self.env:
+            expected.add('policy_questions')
+        if 'learn.settings' in self.env:
+            expected.add('learning_guide')
+        if 'pb.training' in self.env:
+            expected.update({'course_reminders', 'certificate_reminders', 'course_limit',
+                             'course_feedback', 'training_reports', 'country_courses'})
+        if 'pb.hiring' in self.env:
+            expected.update({'hiring_people', 'budget_people', 'joining_list', 'interview_rules', 'agency_wait'})
+            if 'pb.joining.board' in self.env:
+                expected.add('joining_papers')
+        if 'pb.review.form' in self.env:
+            expected.update({'review_date', 'review_scores'})
+        return expected
+
+    def test_setup_yes_no_workbook_across_languages(self):
+        self.plan.area_ids.write({'enabled': True})
+        for code in ('vi_VN', 'id_ID'):
+            self.env['res.lang']._activate_lang(code)
+        samples = {
+            'policy_questions': ['yes', '4', '40'],
+            'course_reminders': ['yes', '17', '45'],
+            'certificate_reminders': ['yes', '72'],
+            'course_feedback': ['yes', 'no', '8'],
+            'training_reports': ['yes', 'weekly', 'training@example.invalid'],
+            'learning_guide': ['yes'],
+            'country_courses': ['yes', 'no', 'no', 'yes'],
+            'interview_rules': ['yes', 'no', 'yes'],
+            'joining_papers': ['on_accept', 'no', 'Front desk', 'Work pass'],
+        }
+        self.assertEqual(len(samples), 9)
+        expected = self.expected_setup_questions() & samples.keys()
+        if not expected:
+            self.skipTest('No optional app with Yes or No questions is installed.')
+        labels = {'vi_VN': ('Có', 'Không'), 'en_US': ('Yes', 'No'), 'id_ID': ('Ya', 'Tidak')}
+        for source, target in [('vi_VN', 'en_US'), ('en_US', 'vi_VN')]:
+            writer = self.service.with_context(lang=source)
+            reader = self.service.with_context(lang=target)
+            plan = writer._admin_plan()
+            questions = plan._question_scope(False).filtered(lambda q: q.adapter_key in samples)
+            self.assertCountEqual(questions.mapped('adapter_key'), expected)
+            book = load_workbook(BytesIO(base64.b64decode(writer.download_questions()['file_b64'])))
+            rows = self.rows(book)
+            for answers_in in (source, 'id_ID'):
+                with self.subTest(source=source, target=target, answers_in=answers_in):
+                    for q in questions:
+                        cells = rows[q.name, q.example]
+                        self.assertIn(' / '.join(labels[source]), cells[3].value, q.adapter_key)
+                        options = q._pack().choices(self.company)
+                        parts = []
+                        for spec, key in zip(options.values(), samples[q.adapter_key], strict=True):
+                            if key in ('yes', 'no'):
+                                yes, no = labels[answers_in]
+                                parts.append(yes if key == 'yes' else no)
+                            else:
+                                parts.append(spec.get('choices', {}).get(key, key))
+                        cells[1].value = ' | '.join(parts)
+                    result = reader.import_questions(self.encoded(book))
+                    self.assertEqual(result, dict(read=len(expected), matched=len(expected), unclear=0,
+                                                  remarks=0, questions=[]))
+                    saved = self.env['pb.cs.answer'].search([('plan_id', '=', self.plan.id)])
+                    self.assertCountEqual(saved.mapped('question_id.adapter_key'), expected)
 
     def test_setup_workbook_round_trip(self):
         # Exercise every installed stage 8 pack, including choices, whole
@@ -134,7 +205,8 @@ class TestSheets(TransactionCase):
         book = self.export()
         rows = self.rows(book)
         questions = self.plan._question_scope(False).filtered(lambda q: q.adapter_key in samples)
-        self.assertIn('payai_actions', questions.mapped('adapter_key'))
+        expected = self.expected_setup_questions()
+        self.assertCountEqual(questions.mapped('adapter_key'), expected)
         for q in questions:
             cells = rows[q.name, q.example]
             self.assertNotIn('Leave this cell blank', cells[3].value)
@@ -157,20 +229,18 @@ class TestSheets(TransactionCase):
         answers = self.plan.env['pb.cs.answer'].search([('plan_id', '=', self.plan.id)])
         self.assertEqual(len(answers), len(questions))
         values = {a.question_id.adapter_key: a.value for a in answers}
+        self.assertEqual(set(values), expected)
         self.assertEqual(values['payai_actions'], dict(look=True, prepare=False))
         self.assertTrue(all(a.sheet_revision == 1 and a._awaiting_confirmation() for a in answers))
-        if 'agency_wait' in values:
-            self.assertEqual(values['agency_wait'], dict(months=6))
-        if 'ask_hr_owner' in values:
+        if 'ask_hr_owner' in expected:
             self.assertEqual(values['ask_hr_owner'], dict(owner=person.id))
-        if 'budget_people' in values:
+        if 'pb.hiring' in self.env:
+            self.assertEqual(values['agency_wait'], dict(months=6))
             self.assertEqual(values['budget_people'], dict(people=person.ids))
-        if 'hiring_people' in values:
             self.assertEqual(values['hiring_people']['rows'][0]['recruiter'], person.id)
-        if 'joining_list' in values:
             self.assertEqual(values['joining_list']['lang'], 'en_US')
             self.assertEqual([r['days'] for r in values['joining_list']['rows']], [-3, 0])
-        if 'review_date' in values:
+        if 'pb.review.form' in self.env:
             self.assertEqual(values['review_date']['cycle'], str(year.id))
         self.assertFalse(self.plan.env['pb.cs.requirement'].search([('answer_id', 'in', answers.ids)]))
 

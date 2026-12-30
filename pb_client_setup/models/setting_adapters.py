@@ -37,7 +37,19 @@ def support_account(env, user):
     return user.id == SUPERUSER_ID or (user.sudo().login or '').strip().lower() in _support_logins(env)
 
 
-def approval_name(env, company, uid, *, administrator=False):
+def _review_work_email(env, company, user):
+    """Distinguish a selected sign-in from a namesake without one."""
+    employees = env['hr.employee'].sudo()
+    scope = [('company_id', '=', company.id), ('active', '=', True)]
+    linked = employees.search(scope + [('user_id', '=', user.id)], limit=1)
+    for name in filter(None, {user.name, linked.name}):
+        pattern = name.replace('\\', '\\\\').replace('%', r'\%').replace('_', r'\_')
+        if employees.search_count(scope + [('user_id', '=', False), ('name', '=ilike', pattern)], limit=1):
+            return linked.work_email or user.email
+    return False
+
+
+def approval_name(env, company, uid, *, administrator=False, distinguish=False):
     user = env['res.users'].sudo().browse(uid).exists()
     if user and (uid == SUPERUSER_ID or company in user.company_ids):
         if support_account(env, user):
@@ -45,6 +57,10 @@ def approval_name(env, company, uid, *, administrator=False):
         if user.active and user.share:
             return env._('Nobody yet')
         if user.active:
+            if distinguish and env.user.has_group('base.group_system'):
+                address = _review_work_email(env, company, user)
+                if address:
+                    return f'{user.name} ({address})'
             return user.name
     return env._('Unavailable person')
 

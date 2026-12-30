@@ -597,6 +597,10 @@ class Review(models.Model):
                        undo_available=False, needs_confirmation=False,
                        after_lines=submitted or [('', row['text'])], summary=row['text'])
             return
+        if row.get('setup_form'):
+            # This pack belongs only to this review. Client answers and
+            # reviewers without the owning role keep the plain names.
+            pack.distinguish_people = self.env.user.has_group('base.group_system')
         if pack.name == 'tax_year_start':
             row['implementer_link'] = pack.implementer_link()
         saved = requirement.decision == 'updated'

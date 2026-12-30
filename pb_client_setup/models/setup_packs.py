@@ -31,10 +31,6 @@ def _check(result):
     return result
 
 
-def _yes(label):
-    return dict(label=label, type='one', choices={'yes': _('Yes'), 'no': _('No')})
-
-
 def _whole(label, low, high):
     return dict(label=label, type='number', min=low, max=high, whole=True)
 
@@ -73,9 +69,14 @@ class SetupValues(TimeChecks, Pack):
     # explicitly prefills only this company's own checklist for editing.
     private_current = True
     own_rights = True
+    distinguish_people = False
     shared = False
     model = 'res.config.settings'
     required_fields = ()
+
+    def _yes(self, label):
+        # A workbook can be opened in a different language from the request.
+        return dict(label=label, type='one', choices={'yes': self.env._('Yes'), 'no': self.env._('No')})
 
     @property
     def fields(self):
@@ -200,6 +201,9 @@ class SetupValues(TimeChecks, Pack):
                     continue
         return self.lines(partial, self.env.company)
 
+    def person_name(self, company, uid):
+        return approval_name(self.env, company, uid, distinguish=self.distinguish_people)
+
     def lines(self, payload, company):
         lines = []
         for key, spec in self.choices(company).items():
@@ -208,7 +212,7 @@ class SetupValues(TimeChecks, Pack):
             value = payload[key]
             if spec['type'] in ('person', 'people'):
                 ids = [value] if spec['type'] == 'person' else value
-                text = ', '.join(approval_name(self.env, company, uid) for uid in ids if type(uid) is int)
+                text = ', '.join(self.person_name(company, uid) for uid in ids if type(uid) is int)
                 text = text or spec['empty']
             elif type(value) is bool:
                 text = (_('Yes') if value else _('No')) if spec['type'] == 'one' else ''
@@ -269,7 +273,7 @@ class PayAI(SetupValues):
     required_fields = ('payai_tier_look', 'payai_tier_prepare', 'payai_tier_decide')
 
     def choices(self, company):
-        return {'look': _yes(_('Look things up for staff')), 'prepare': _yes(_('Prepare changes for someone to check'))}
+        return {'look': self._yes(_('Look things up for staff')), 'prepare': self._yes(_('Prepare changes for someone to check'))}
 
     def edit(self, payload, changes):
         value = super().edit(payload, changes)
@@ -351,7 +355,7 @@ class SheetDetails(SetupValues):
     model = 'pb.updates.desk'
 
     def choices(self, company):
-        return {'on': _yes(_('Apply personal details from a sheet without approval'))}
+        return {'on': self._yes(_('Apply personal details from a sheet without approval'))}
 
     def role_issue(self):
         if not self.env[self.model]._desk()._may_read() or not self.data()['can_set']:
@@ -418,7 +422,7 @@ class PolicyQuestions(SetupValues):
     model = 'pb.policy.desk'
 
     def choices(self, company):
-        return {'on': _yes(_('Let staff ask about policies')),
+        return {'on': self._yes(_('Let staff ask about policies')),
                 'person_day': _whole(_('Questions per person each day'), 0, 1000),
                 'company_day': _whole(_('Questions per company each day'), 0, 100000)}
 
@@ -538,7 +542,7 @@ class CourseReminders(LearningValues):
     ref = 'learning/reminders'
 
     def choices(self, company):
-        return {'reminders': _yes(_('Send course reminders')),
+        return {'reminders': self._yes(_('Send course reminders')),
                 'manager_days': self.number('manager_days', _('Days before telling the manager')),
                 'hr_days': self.number('hr_days', _('Days before telling HR'))}
 
@@ -548,7 +552,7 @@ class CertificateReminders(LearningValues):
     ref = 'learning/reminders'
 
     def choices(self, company):
-        return {'cert_reminders': _yes(_('Send certificate reminders')),
+        return {'cert_reminders': self._yes(_('Send certificate reminders')),
                 'renew_before': self.number('renew_before', _('Days before expiry to start renewal'))}
 
     def extra_lines(self, company, payload, snapshot=None):
@@ -573,8 +577,8 @@ class CourseFeedback(LearningValues):
     ref = 'learning/feedback'
 
     def choices(self, company):
-        return {'feedback_on': _yes(_('Ask for course feedback')),
-                'followup_on': _yes(_('Ask again later')),
+        return {'feedback_on': self._yes(_('Ask for course feedback')),
+                'followup_on': self._yes(_('Ask again later')),
                 'followup_days': self.number('followup_days', _('Days before asking again'))}
 
 
@@ -583,7 +587,7 @@ class TrainingReports(LearningValues):
     ref = 'learning/report_pack'
 
     def choices(self, company):
-        return {'report_pack': _yes(_('Send training reports')),
+        return {'report_pack': self._yes(_('Send training reports')),
                 'report_pack_period': _choice(_('How often'), {'weekly': _('Weekly'), 'monthly': _('Monthly')}),
                 'report_pack_email': dict(type='emails', label=_('Work email addresses'))}
 
@@ -618,7 +622,7 @@ class Guide(LearningSite):
     model = 'learn.settings'
 
     def choices(self, company):
-        return {'guide': _yes(_('Show help in Payobook'))}
+        return {'guide': self._yes(_('Show help in Payobook'))}
 
     def read(self, company, payload):
         switches = _check(self.env[self.model].get_switches())
@@ -649,7 +653,7 @@ class CountryCourses(SetupValues):
         from odoo.addons.pb_training.models.requirement import PACKS
         countries = self.env['res.country'].search([('code', 'in', [p['country'] for p in PACKS])])
         names = {c.code: c.name for c in countries}
-        return {p['cc']: _yes(names.get(p['country'], p['country'])) for p in PACKS}
+        return {p['cc']: self._yes(names.get(p['country'], p['country'])) for p in PACKS}
 
     def clean(self, payload):
         if not self.available():
@@ -723,9 +727,9 @@ class HiringSwitches(Hiring):
     shared = True
 
     def choices(self, company):
-        return {'line_managers_move': _yes(_('Managers can move candidates for their own roles')),
-                'note_sharing': _yes(_('Allow recruiters to share private notes')),
-                'interview_lock': _yes(_('Record interview attendance before moving a candidate forward'))}
+        return {'line_managers_move': self._yes(_('Managers can move candidates for their own roles')),
+                'note_sharing': self._yes(_('Allow recruiters to share private notes')),
+                'interview_lock': self._yes(_('Record interview attendance before moving a candidate forward'))}
 
     def read(self, company, payload):
         from odoo.addons.pb_hiring.models.board_p1 import SWITCHES
@@ -804,7 +808,7 @@ class JoiningPapers(Hiring):
                   'on_accept': _('When the candidate accepts the offer')}
         options = {key: labels.get(key) or self.env._(label) for key, label in DOCREQ_TRIGGERS}
         return {'trigger': _choice(_('When to ask for papers'), options),
-                'auto_invite': _yes(_('Send an invitation when an offer is signed')),
+                'auto_invite': self._yes(_('Send an invitation when an offer is signed')),
                 'place': dict(type='text', label=_('Where to go on the first day')),
                 'bring': dict(type='text', label=_('What to bring'))}
 

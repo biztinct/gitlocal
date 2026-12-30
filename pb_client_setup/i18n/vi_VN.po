@@ -2267,6 +2267,7 @@ msgstr "Kết thúc"
 #: code:addons/pb_client_setup/models/approval_route.py:0
 #: code:addons/pb_client_setup/models/pay_packs.py:0
 #: code:addons/pb_client_setup/models/setup_packs.py:0
+#: code:addons/pb_client_setup/models/workbook.py:0
 msgid "Yes"
 msgstr "Có"
 
@@ -2283,6 +2284,7 @@ msgstr "Có"
 #: code:addons/pb_client_setup/models/approval_route.py:0
 #: code:addons/pb_client_setup/models/pay_packs.py:0
 #: code:addons/pb_client_setup/models/setup_packs.py:0
+#: code:addons/pb_client_setup/models/workbook.py:0
 msgid "No"
 msgstr "Không"
 

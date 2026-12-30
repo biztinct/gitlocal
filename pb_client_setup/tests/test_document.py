@@ -68,12 +68,12 @@ class TestDocument(TransactionCase):
     def test_passwords_refused_before_saving(self):
         q = self.env.ref('pb_client_setup.q_ws_19')
         self.plan.area_ids.filtered(lambda r: r.area_id == q.area_id).write(dict(enabled=True, owner_id=self.main.id))
-        for upload in (lambda: self.client._attach_answer_file(q.id, 0, 'Password hunter2.pdf', b'%PDF-1.4'),
-                       lambda: self.client._collect('files', upload=('Password hunter2.pdf', b'%PDF-1.4'))):
+        for upload in (lambda: self.client._attach_answer_file(q.id, 0, 'Password - hunter2.pdf', b'%PDF-1.4'),
+                       lambda: self.client._collect('files', upload=('Password - hunter2.pdf', b'%PDF-1.4'))):
             with self.assertRaisesRegex(UserError, 'Remove the password or key'):
                 upload()
         for action, payload in [('save', {'rows': [{'0': 'Password: example9'}]}),
-                                ('save', {'rows': [{'0': 'Email', '1': 'Password hunter2x'}]}),
+                                ('save', {'rows': [{'0': 'Email', '1': 'Password: hunter2x'}]}),
                                 ('clarify', {'words': 'API key = example9'})]:
             with self.assertRaisesRegex(UserError, 'Remove the password or key'):
                 self.client._save_answer(q.id, 0, action, payload)
@@ -249,7 +249,7 @@ class TestDocument(TransactionCase):
 
     def test_read_skips_old_private_notes_and_files_without_sending_them(self):
         note = self.client._collect('note', 'Sign-in rules', body='<p>Use a work password.</p>')
-        note.body = '<p>Password hunter2</p>'  # Saved before the upload checks existed.
+        note.body = '<p>Password: hunter2</p>'  # Saved before the upload checks existed.
         with self._reader([]) as provider:
             result = self.client._read_collection()
             provider.assert_not_called()

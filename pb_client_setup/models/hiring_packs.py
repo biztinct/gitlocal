@@ -69,6 +69,8 @@ class CountryPeople(HiringRows):
     def _incomplete_cover(row):
         # Explicit removals are separate instructions. Only a new cover
         # arrangement needs all three boxes, even if settings have old dates.
+        if row.get('start') == row.get('end') == 'remove':
+            return False  # A new stand-in can take over without a scheduled absence.
         supplied = [bool(row.get(k)) and row[k] != 'remove' for k in ('standin', 'start', 'end')]
         return any(supplied) and not all(supplied)
 
@@ -154,7 +156,7 @@ class CountryPeople(HiringRows):
         lines = []
         for row in payload['rows']:
             country = opts['countries'].get(str(row['country']), opts['fallback'])
-            details = [opts[k] + ' · ' + (opts['remove'] if row[k] == 'remove' else approval_name(self.env, company, row[k]))
+            details = [opts[k] + ' · ' + (opts['remove'] if row[k] == 'remove' else self.person_name(company, row[k]))
                        for k in self.people if row.get(k)]
             if row.get('start') == 'remove':
                 details.append(_('Remove the away dates'))
