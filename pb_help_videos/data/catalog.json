@@ -2089,7 +2089,7 @@
     "langs": {
       "en": {
         "title": "Load this month’s pay data",
-        "seconds": 78,
+        "seconds": 77,
         "phrases": [
           "load pay data",
           "import payroll data",
@@ -2108,7 +2108,7 @@
       },
       "vi": {
         "title": "Nạp dữ liệu lương tháng này",
-        "seconds": 78,
+        "seconds": 77,
         "phrases": [
           "nhập dữ liệu lương",
           "tải lên tệp lương"
@@ -2126,7 +2126,7 @@
       },
       "id": {
         "title": "Muat data gaji bulan ini",
-        "seconds": 78,
+        "seconds": 77,
         "phrases": [
           "impor data gaji",
           "unggah berkas gaji",
@@ -2787,7 +2787,7 @@
     "langs": {
       "en": {
         "title": "See who is late or missing today",
-        "seconds": 60,
+        "seconds": 66,
         "phrases": [
           "who is late today",
           "who has not clocked in"
@@ -2805,7 +2805,7 @@
       },
       "vi": {
         "title": "Xem ai đi trễ hoặc chưa vào làm hôm nay",
-        "seconds": 60,
+        "seconds": 65,
         "phrases": [
           "ai đi trễ hôm nay",
           "ai chưa chấm công"
@@ -2823,7 +2823,7 @@
       },
       "id": {
         "title": "Lihat siapa yang terlambat atau belum masuk hari ini",
-        "seconds": 60,
+        "seconds": 66,
         "phrases": [
           "siapa yang terlambat hari ini",
           "siapa belum absen"
@@ -3412,7 +3412,7 @@
     "langs": {
       "en": {
         "title": "Match a clock number to a person",
-        "seconds": 61,
+        "seconds": 67,
         "phrases": [
           "match a clock number",
           "assign a clock number"
@@ -3430,7 +3430,7 @@
       },
       "vi": {
         "title": "Ghép số trên máy chấm công với nhân viên",
-        "seconds": 61,
+        "seconds": 67,
         "phrases": [
           "ghép số trên máy",
           "gán mã chấm công",
@@ -3449,7 +3449,7 @@
       },
       "id": {
         "title": "Cocokkan nomor mesin absensi dengan karyawan",
-        "seconds": 61,
+        "seconds": 67,
         "phrases": [
           "cocokkan nomor mesin absensi",
           "hubungkan nomor absen"
@@ -3485,27 +3485,43 @@
     "langs": {
       "en": {
         "title": "Find someone and check what payroll needs",
-        "seconds": null,
+        "seconds": 63,
         "phrases": [
           "find an employee",
           "check payroll readiness"
         ],
-        "voices": [],
-        "captions": []
+        "voices": [
+          "en",
+          "vi",
+          "id"
+        ],
+        "captions": [
+          "en",
+          "vi",
+          "id"
+        ]
       },
       "vi": {
         "title": "Tìm nhân viên và xem thông tin còn thiếu để tính lương",
-        "seconds": null,
+        "seconds": 62,
         "phrases": [
           "tìm nhân viên",
           "xem thông tin tính lương còn thiếu"
         ],
-        "voices": [],
-        "captions": []
+        "voices": [
+          "en",
+          "vi",
+          "id"
+        ],
+        "captions": [
+          "en",
+          "vi",
+          "id"
+        ]
       },
       "id": {
         "title": "Cari karyawan dan periksa data yang diperlukan untuk penggajian",
-        "seconds": null,
+        "seconds": 63,
         "phrases": [
           "cari karyawan",
           "periksa kesiapan penggajian"
@@ -3540,28 +3556,44 @@
     "langs": {
       "en": {
         "title": "Renew a contract or let it end",
-        "seconds": null,
+        "seconds": 95,
         "phrases": [
           "renew a contract",
           "end a contract",
           "extend a contract"
         ],
-        "voices": [],
-        "captions": []
+        "voices": [
+          "en",
+          "vi",
+          "id"
+        ],
+        "captions": [
+          "en",
+          "vi",
+          "id"
+        ]
       },
       "vi": {
         "title": "Gia hạn hợp đồng hoặc để hết hạn",
-        "seconds": null,
+        "seconds": 94,
         "phrases": [
           "gia hạn hợp đồng",
           "để hợp đồng hết hạn"
         ],
-        "voices": [],
-        "captions": []
+        "voices": [
+          "en",
+          "vi",
+          "id"
+        ],
+        "captions": [
+          "en",
+          "vi",
+          "id"
+        ]
       },
       "id": {
         "title": "Perpanjang kontrak atau biarkan berakhir",
-        "seconds": null,
+        "seconds": 95,
         "phrases": [
           "perpanjang kontrak",
           "akhiri kontrak"
@@ -3596,27 +3628,43 @@
     "langs": {
       "en": {
         "title": "Decide a probation outcome",
-        "seconds": null,
+        "seconds": 72,
         "phrases": [
           "decide a probation",
           "approve a probation recommendation"
         ],
-        "voices": [],
-        "captions": []
+        "voices": [
+          "en",
+          "vi",
+          "id"
+        ],
+        "captions": [
+          "en",
+          "vi",
+          "id"
+        ]
       },
       "vi": {
         "title": "Quyết định kết quả thử việc",
-        "seconds": null,
+        "seconds": 72,
         "phrases": [
           "duyệt kết quả thử việc",
           "xác nhận thử việc"
         ],
-        "voices": [],
-        "captions": []
+        "voices": [
+          "en",
+          "vi",
+          "id"
+        ],
+        "captions": [
+          "en",
+          "vi",
+          "id"
+        ]
       },
       "id": {
         "title": "Tentukan hasil masa percobaan",
-        "seconds": null,
+        "seconds": 72,
         "phrases": [
           "setujui hasil masa percobaan",
           "putuskan hasil probation"
@@ -3650,27 +3698,43 @@
     "langs": {
       "en": {
         "title": "Promote someone from a chosen date",
-        "seconds": null,
+        "seconds": 69,
         "phrases": [
           "promote someone",
           "move someone to a new job"
         ],
-        "voices": [],
-        "captions": []
+        "voices": [
+          "en",
+          "vi",
+          "id"
+        ],
+        "captions": [
+          "en",
+          "vi",
+          "id"
+        ]
       },
       "vi": {
         "title": "Thăng chức cho nhân viên từ ngày đã chọn",
-        "seconds": null,
+        "seconds": 68,
         "phrases": [
           "thăng chức cho nhân viên",
           "chuyển vị trí công việc"
         ],
-        "voices": [],
-        "captions": []
+        "voices": [
+          "en",
+          "vi",
+          "id"
+        ],
+        "captions": [
+          "en",
+          "vi",
+          "id"
+        ]
       },
       "id": {
         "title": "Promosikan karyawan mulai tanggal pilihan",
-        "seconds": null,
+        "seconds": 69,
         "phrases": [
           "promosikan karyawan",
           "pindah jabatan"
@@ -3706,27 +3770,43 @@
     "langs": {
       "en": {
         "title": "Give someone a new manager",
-        "seconds": null,
+        "seconds": 83,
         "phrases": [
           "change a manager",
           "give someone a new manager"
         ],
-        "voices": [],
-        "captions": []
+        "voices": [
+          "en",
+          "vi",
+          "id"
+        ],
+        "captions": [
+          "en",
+          "vi",
+          "id"
+        ]
       },
       "vi": {
         "title": "Đổi người quản lý cho nhân viên",
-        "seconds": null,
+        "seconds": 83,
         "phrases": [
           "đổi quản lý",
           "thay người quản lý"
         ],
-        "voices": [],
-        "captions": []
+        "voices": [
+          "en",
+          "vi",
+          "id"
+        ],
+        "captions": [
+          "en",
+          "vi",
+          "id"
+        ]
       },
       "id": {
         "title": "Ganti atasan karyawan",
-        "seconds": null,
+        "seconds": 83,
         "phrases": [
           "ganti atasan",
           "ubah manajer karyawan"
@@ -3762,27 +3842,43 @@
     "langs": {
       "en": {
         "title": "Update people from a spreadsheet and undo it",
-        "seconds": null,
+        "seconds": 96,
         "phrases": [
           "update employees from a spreadsheet",
           "undo a bulk update"
         ],
-        "voices": [],
-        "captions": []
+        "voices": [
+          "en",
+          "vi",
+          "id"
+        ],
+        "captions": [
+          "en",
+          "vi",
+          "id"
+        ]
       },
       "vi": {
         "title": "Cập nhật nhân viên từ bảng tính rồi hoàn tác",
-        "seconds": null,
+        "seconds": 99,
         "phrases": [
           "cập nhật nhân viên từ excel",
           "hoàn tác cập nhật hàng loạt"
         ],
-        "voices": [],
-        "captions": []
+        "voices": [
+          "en",
+          "vi",
+          "id"
+        ],
+        "captions": [
+          "en",
+          "vi",
+          "id"
+        ]
       },
       "id": {
         "title": "Perbarui data karyawan dari spreadsheet dan batalkan",
-        "seconds": null,
+        "seconds": 96,
         "phrases": [
           "perbarui data karyawan dari excel",
           "batalkan pembaruan massal"
@@ -3815,27 +3911,43 @@
     "langs": {
       "en": {
         "title": "Ask a new starter for their details",
-        "seconds": null,
+        "seconds": 70,
         "phrases": [
           "invite a new starter",
           "request new starter details"
         ],
-        "voices": [],
-        "captions": []
+        "voices": [
+          "en",
+          "vi",
+          "id"
+        ],
+        "captions": [
+          "en",
+          "vi",
+          "id"
+        ]
       },
       "vi": {
         "title": "Mời người mới điền thông tin",
-        "seconds": null,
+        "seconds": 71,
         "phrases": [
           "mời người mới",
           "gửi lời mời nhận việc"
         ],
-        "voices": [],
-        "captions": []
+        "voices": [
+          "en",
+          "vi",
+          "id"
+        ],
+        "captions": [
+          "en",
+          "vi",
+          "id"
+        ]
       },
       "id": {
         "title": "Minta karyawan baru mengisi data",
-        "seconds": null,
+        "seconds": 70,
         "phrases": [
           "undang karyawan baru",
           "minta data karyawan baru"
@@ -3868,27 +3980,43 @@
     "langs": {
       "en": {
         "title": "Prepare for a new starter’s first day",
-        "seconds": null,
+        "seconds": 73,
         "phrases": [
           "prepare for a joiner",
           "set first day instructions"
         ],
-        "voices": [],
-        "captions": []
+        "voices": [
+          "en",
+          "vi",
+          "id"
+        ],
+        "captions": [
+          "en",
+          "vi",
+          "id"
+        ]
       },
       "vi": {
         "title": "Chuẩn bị ngày đầu đi làm",
-        "seconds": null,
+        "seconds": 73,
         "phrases": [
           "chuẩn bị đón người mới",
           "hướng dẫn ngày đầu đi làm"
         ],
-        "voices": [],
-        "captions": []
+        "voices": [
+          "en",
+          "vi",
+          "id"
+        ],
+        "captions": [
+          "en",
+          "vi",
+          "id"
+        ]
       },
       "id": {
         "title": "Siapkan hari pertama karyawan baru",
-        "seconds": null,
+        "seconds": 73,
         "phrases": [
           "siapkan hari pertama karyawan baru",
           "petunjuk hari pertama kerja"
@@ -3924,27 +4052,43 @@
     "langs": {
       "en": {
         "title": "See who reports to whom",
-        "seconds": null,
+        "seconds": 67,
         "phrases": [
           "who reports to whom",
           "view the org chart"
         ],
-        "voices": [],
-        "captions": []
+        "voices": [
+          "en",
+          "vi",
+          "id"
+        ],
+        "captions": [
+          "en",
+          "vi",
+          "id"
+        ]
       },
       "vi": {
         "title": "Xem ai báo cáo cho ai",
-        "seconds": null,
+        "seconds": 67,
         "phrases": [
           "xem sơ đồ tổ chức",
           "ai báo cáo cho ai"
         ],
-        "voices": [],
-        "captions": []
+        "voices": [
+          "en",
+          "vi",
+          "id"
+        ],
+        "captions": [
+          "en",
+          "vi",
+          "id"
+        ]
       },
       "id": {
         "title": "Lihat siapa melapor kepada siapa",
-        "seconds": null,
+        "seconds": 67,
         "phrases": [
           "lihat bagan organisasi",
           "siapa melapor ke siapa"
@@ -3980,27 +4124,43 @@
     "langs": {
       "en": {
         "title": "Keep a document on an employee’s file",
-        "seconds": null,
+        "seconds": 75,
         "phrases": [
           "file an employee document",
           "upload an employee CV"
         ],
-        "voices": [],
-        "captions": []
+        "voices": [
+          "en",
+          "vi",
+          "id"
+        ],
+        "captions": [
+          "en",
+          "vi",
+          "id"
+        ]
       },
       "vi": {
         "title": "Lưu tài liệu vào hồ sơ nhân viên",
-        "seconds": null,
+        "seconds": 76,
         "phrases": [
           "lưu giấy tờ nhân viên",
           "tải CV nhân viên lên"
         ],
-        "voices": [],
-        "captions": []
+        "voices": [
+          "en",
+          "vi",
+          "id"
+        ],
+        "captions": [
+          "en",
+          "vi",
+          "id"
+        ]
       },
       "id": {
         "title": "Simpan dokumen di berkas karyawan",
-        "seconds": null,
+        "seconds": 75,
         "phrases": [
           "simpan dokumen karyawan",
           "unggah CV karyawan"
