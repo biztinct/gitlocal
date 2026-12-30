@@ -256,6 +256,8 @@ class Office(unittest.TestCase):
         self.assertEqual(visible(), set(hiring) - {manager})
         self.env.lang = 'id_ID'
         folder = self.put(offer, 'id.id.mp4', 'id.vi.vtt')
+        # A screen language with no recorded length is not offered.
+        hiring[offer]['langs']['id']['seconds'] = 0
         self.assertFalse(v._screen_files(self.root, offer, 'id'))
         hiring[offer]['langs']['id']['seconds'] = 80
         guide, = v._office_videos(self.env)

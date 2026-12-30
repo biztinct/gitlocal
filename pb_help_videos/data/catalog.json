@@ -1544,7 +1544,7 @@
       },
       "vi": {
         "title": "Duyệt đơn nghỉ phép",
-        "seconds": 88,
+        "seconds": 73,
         "phrases": [
           "duyệt đơn nghỉ phép",
           "đơn chờ duyệt",
@@ -1831,7 +1831,7 @@
       },
       "vi": {
         "title": "Xếp và công khai ca làm tuần tới",
-        "seconds": 61,
+        "seconds": 60,
         "phrases": [
           "xếp ca",
           "công khai lịch ca",
@@ -3220,7 +3220,7 @@
       },
       "vi": {
         "title": "Mở lại tuần đã khóa",
-        "seconds": 60,
+        "seconds": 61,
         "phrases": [
           "mở lại tuần",
           "mở khóa tuần"
@@ -3503,7 +3503,7 @@
       },
       "vi": {
         "title": "Tìm nhân viên và xem thông tin còn thiếu để tính lương",
-        "seconds": 62,
+        "seconds": 63,
         "phrases": [
           "tìm nhân viên",
           "xem thông tin tính lương còn thiếu"
@@ -3556,7 +3556,7 @@
     "langs": {
       "en": {
         "title": "Renew a contract or let it end",
-        "seconds": 95,
+        "seconds": 107,
         "phrases": [
           "renew a contract",
           "end a contract",
@@ -3575,7 +3575,7 @@
       },
       "vi": {
         "title": "Gia hạn hợp đồng hoặc để hết hạn",
-        "seconds": 94,
+        "seconds": 107,
         "phrases": [
           "gia hạn hợp đồng",
           "để hợp đồng hết hạn"
@@ -3593,7 +3593,7 @@
       },
       "id": {
         "title": "Perpanjang kontrak atau biarkan berakhir",
-        "seconds": 95,
+        "seconds": 107,
         "phrases": [
           "perpanjang kontrak",
           "akhiri kontrak"
@@ -3716,7 +3716,7 @@
       },
       "vi": {
         "title": "Thăng chức cho nhân viên từ ngày đã chọn",
-        "seconds": 68,
+        "seconds": 69,
         "phrases": [
           "thăng chức cho nhân viên",
           "chuyển vị trí công việc"
@@ -3770,7 +3770,7 @@
     "langs": {
       "en": {
         "title": "Give someone a new manager",
-        "seconds": 83,
+        "seconds": 80,
         "phrases": [
           "change a manager",
           "give someone a new manager"
@@ -3788,7 +3788,7 @@
       },
       "vi": {
         "title": "Đổi người quản lý cho nhân viên",
-        "seconds": 83,
+        "seconds": 80,
         "phrases": [
           "đổi quản lý",
           "thay người quản lý"
@@ -3806,7 +3806,7 @@
       },
       "id": {
         "title": "Ganti atasan karyawan",
-        "seconds": 83,
+        "seconds": 80,
         "phrases": [
           "ganti atasan",
           "ubah manajer karyawan"
@@ -3860,7 +3860,7 @@
       },
       "vi": {
         "title": "Cập nhật nhân viên từ bảng tính rồi hoàn tác",
-        "seconds": 99,
+        "seconds": 100,
         "phrases": [
           "cập nhật nhân viên từ excel",
           "hoàn tác cập nhật hàng loạt"
@@ -3980,7 +3980,7 @@
     "langs": {
       "en": {
         "title": "Prepare for a new starter’s first day",
-        "seconds": 73,
+        "seconds": 92,
         "phrases": [
           "prepare for a joiner",
           "set first day instructions"
@@ -3998,7 +3998,7 @@
       },
       "vi": {
         "title": "Chuẩn bị ngày đầu đi làm",
-        "seconds": 73,
+        "seconds": 92,
         "phrases": [
           "chuẩn bị đón người mới",
           "hướng dẫn ngày đầu đi làm"
@@ -4016,7 +4016,7 @@
       },
       "id": {
         "title": "Siapkan hari pertama karyawan baru",
-        "seconds": 73,
+        "seconds": 92,
         "phrases": [
           "siapkan hari pertama karyawan baru",
           "petunjuk hari pertama kerja"
@@ -4193,33 +4193,57 @@
     "langs": {
       "en": {
         "title": "Open a new role",
-        "seconds": null,
+        "seconds": 87,
         "phrases": [
           "open a role",
           "create a vacancy"
         ],
-        "voices": [],
-        "captions": []
+        "voices": [
+          "en",
+          "vi",
+          "id"
+        ],
+        "captions": [
+          "en",
+          "vi",
+          "id"
+        ]
       },
       "vi": {
         "title": "Mở vị trí tuyển dụng mới",
-        "seconds": null,
+        "seconds": 87,
         "phrases": [
           "mở vị trí tuyển dụng",
           "tạo vị trí mới"
         ],
-        "voices": [],
-        "captions": []
+        "voices": [
+          "en",
+          "vi",
+          "id"
+        ],
+        "captions": [
+          "en",
+          "vi",
+          "id"
+        ]
       },
       "id": {
         "title": "Buka posisi baru",
-        "seconds": null,
+        "seconds": 87,
         "phrases": [
           "buka posisi",
           "buat lowongan baru"
         ],
-        "voices": [],
-        "captions": []
+        "voices": [
+          "en",
+          "vi",
+          "id"
+        ],
+        "captions": [
+          "en",
+          "vi",
+          "id"
+        ]
       }
     }
   },
@@ -4246,33 +4270,57 @@
     "langs": {
       "en": {
         "title": "Add a candidate to a role",
-        "seconds": null,
+        "seconds": 67,
         "phrases": [
           "add a candidate",
           "add an applicant"
         ],
-        "voices": [],
-        "captions": []
+        "voices": [
+          "en",
+          "vi",
+          "id"
+        ],
+        "captions": [
+          "en",
+          "vi",
+          "id"
+        ]
       },
       "vi": {
         "title": "Thêm ứng viên vào vị trí",
-        "seconds": null,
+        "seconds": 67,
         "phrases": [
           "thêm ứng viên",
           "nhập hồ sơ ứng viên"
         ],
-        "voices": [],
-        "captions": []
+        "voices": [
+          "en",
+          "vi",
+          "id"
+        ],
+        "captions": [
+          "en",
+          "vi",
+          "id"
+        ]
       },
       "id": {
         "title": "Tambahkan kandidat ke posisi",
-        "seconds": null,
+        "seconds": 67,
         "phrases": [
           "tambah kandidat",
           "masukkan pelamar"
         ],
-        "voices": [],
-        "captions": []
+        "voices": [
+          "en",
+          "vi",
+          "id"
+        ],
+        "captions": [
+          "en",
+          "vi",
+          "id"
+        ]
       }
     }
   },
@@ -4299,33 +4347,57 @@
     "langs": {
       "en": {
         "title": "Move a candidate to the next stage",
-        "seconds": null,
+        "seconds": 65,
         "phrases": [
           "move a candidate on",
           "advance an applicant"
         ],
-        "voices": [],
-        "captions": []
+        "voices": [
+          "en",
+          "vi",
+          "id"
+        ],
+        "captions": [
+          "en",
+          "vi",
+          "id"
+        ]
       },
       "vi": {
         "title": "Chuyển ứng viên sang bước tiếp theo",
-        "seconds": null,
+        "seconds": 65,
         "phrases": [
           "chuyển bước cho ứng viên",
           "chuyển ứng viên sang vòng sau"
         ],
-        "voices": [],
-        "captions": []
+        "voices": [
+          "en",
+          "vi",
+          "id"
+        ],
+        "captions": [
+          "en",
+          "vi",
+          "id"
+        ]
       },
       "id": {
         "title": "Lanjutkan kandidat ke tahap berikutnya",
-        "seconds": null,
+        "seconds": 65,
         "phrases": [
           "lanjutkan kandidat",
           "pindahkan pelamar ke tahap berikutnya"
         ],
-        "voices": [],
-        "captions": []
+        "voices": [
+          "en",
+          "vi",
+          "id"
+        ],
+        "captions": [
+          "en",
+          "vi",
+          "id"
+        ]
       }
     }
   },
@@ -4352,33 +4424,57 @@
     "langs": {
       "en": {
         "title": "Arrange an interview",
-        "seconds": null,
+        "seconds": 75,
         "phrases": [
           "schedule an interview",
           "book an interview"
         ],
-        "voices": [],
-        "captions": []
+        "voices": [
+          "en",
+          "vi",
+          "id"
+        ],
+        "captions": [
+          "en",
+          "vi",
+          "id"
+        ]
       },
       "vi": {
         "title": "Sắp xếp phỏng vấn",
-        "seconds": null,
+        "seconds": 74,
         "phrases": [
           "đặt lịch phỏng vấn",
           "hẹn phỏng vấn"
         ],
-        "voices": [],
-        "captions": []
+        "voices": [
+          "en",
+          "vi",
+          "id"
+        ],
+        "captions": [
+          "en",
+          "vi",
+          "id"
+        ]
       },
       "id": {
         "title": "Jadwalkan wawancara",
-        "seconds": null,
+        "seconds": 76,
         "phrases": [
           "atur jadwal wawancara",
           "buat janji wawancara"
         ],
-        "voices": [],
-        "captions": []
+        "voices": [
+          "en",
+          "vi",
+          "id"
+        ],
+        "captions": [
+          "en",
+          "vi",
+          "id"
+        ]
       }
     }
   },
@@ -4405,33 +4501,57 @@
     "langs": {
       "en": {
         "title": "Check and chase interview feedback",
-        "seconds": null,
+        "seconds": 60,
         "phrases": [
           "chase interview feedback",
           "remind an interviewer"
         ],
-        "voices": [],
-        "captions": []
+        "voices": [
+          "en",
+          "vi",
+          "id"
+        ],
+        "captions": [
+          "en",
+          "vi",
+          "id"
+        ]
       },
       "vi": {
         "title": "Xem và nhắc gửi nhận xét phỏng vấn",
-        "seconds": null,
+        "seconds": 60,
         "phrases": [
           "xem nhận xét phỏng vấn",
           "nhắc gửi đánh giá phỏng vấn"
         ],
-        "voices": [],
-        "captions": []
+        "voices": [
+          "en",
+          "vi",
+          "id"
+        ],
+        "captions": [
+          "en",
+          "vi",
+          "id"
+        ]
       },
       "id": {
         "title": "Periksa dan ingatkan pewawancara untuk memberi penilaian",
-        "seconds": null,
+        "seconds": 60,
         "phrases": [
           "lihat umpan balik wawancara",
           "ingatkan pewawancara"
         ],
-        "voices": [],
-        "captions": []
+        "voices": [
+          "en",
+          "vi",
+          "id"
+        ],
+        "captions": [
+          "en",
+          "vi",
+          "id"
+        ]
       }
     }
   },
@@ -4458,33 +4578,57 @@
     "langs": {
       "en": {
         "title": "Send an approved offer",
-        "seconds": null,
+        "seconds": 61,
         "phrases": [
           "send an offer",
           "send a job offer"
         ],
-        "voices": [],
-        "captions": []
+        "voices": [
+          "en",
+          "vi",
+          "id"
+        ],
+        "captions": [
+          "en",
+          "vi",
+          "id"
+        ]
       },
       "vi": {
         "title": "Gửi thư mời nhận việc đã duyệt",
-        "seconds": null,
+        "seconds": 61,
         "phrases": [
           "gửi thư mời nhận việc",
           "gửi đề nghị làm việc"
         ],
-        "voices": [],
-        "captions": []
+        "voices": [
+          "en",
+          "vi",
+          "id"
+        ],
+        "captions": [
+          "en",
+          "vi",
+          "id"
+        ]
       },
       "id": {
         "title": "Kirim tawaran kerja yang disetujui",
-        "seconds": null,
+        "seconds": 61,
         "phrases": [
           "kirim tawaran kerja",
           "kirim surat penawaran"
         ],
-        "voices": [],
-        "captions": []
+        "voices": [
+          "en",
+          "vi",
+          "id"
+        ],
+        "captions": [
+          "en",
+          "vi",
+          "id"
+        ]
       }
     }
   },
@@ -4511,33 +4655,57 @@
     "langs": {
       "en": {
         "title": "Turn a candidate down kindly",
-        "seconds": null,
+        "seconds": 78,
         "phrases": [
           "turn down an applicant",
           "reject a candidate"
         ],
-        "voices": [],
-        "captions": []
+        "voices": [
+          "en",
+          "vi",
+          "id"
+        ],
+        "captions": [
+          "en",
+          "vi",
+          "id"
+        ]
       },
       "vi": {
         "title": "Từ chối ứng viên một cách lịch sự",
-        "seconds": null,
+        "seconds": 78,
         "phrases": [
           "từ chối ứng viên",
           "loại hồ sơ ứng viên"
         ],
-        "voices": [],
-        "captions": []
+        "voices": [
+          "en",
+          "vi",
+          "id"
+        ],
+        "captions": [
+          "en",
+          "vi",
+          "id"
+        ]
       },
       "id": {
         "title": "Tolak kandidat dengan sopan",
-        "seconds": null,
+        "seconds": 78,
         "phrases": [
           "tolak kandidat",
           "tolak pelamar"
         ],
-        "voices": [],
-        "captions": []
+        "voices": [
+          "en",
+          "vi",
+          "id"
+        ],
+        "captions": [
+          "en",
+          "vi",
+          "id"
+        ]
       }
     }
   },
@@ -4564,33 +4732,57 @@
     "langs": {
       "en": {
         "title": "Publish a role on the careers page",
-        "seconds": null,
+        "seconds": 60,
         "phrases": [
           "publish a role",
           "post a vacancy"
         ],
-        "voices": [],
-        "captions": []
+        "voices": [
+          "en",
+          "vi",
+          "id"
+        ],
+        "captions": [
+          "en",
+          "vi",
+          "id"
+        ]
       },
       "vi": {
         "title": "Đăng tin trên trang tuyển dụng",
-        "seconds": null,
+        "seconds": 60,
         "phrases": [
           "đăng tin tuyển dụng",
           "đăng vị trí tuyển dụng"
         ],
-        "voices": [],
-        "captions": []
+        "voices": [
+          "en",
+          "vi",
+          "id"
+        ],
+        "captions": [
+          "en",
+          "vi",
+          "id"
+        ]
       },
       "id": {
         "title": "Tayangkan lowongan di halaman karier",
-        "seconds": null,
+        "seconds": 61,
         "phrases": [
           "terbitkan lowongan",
           "pasang lowongan"
         ],
-        "voices": [],
-        "captions": []
+        "voices": [
+          "en",
+          "vi",
+          "id"
+        ],
+        "captions": [
+          "en",
+          "vi",
+          "id"
+        ]
       }
     }
   },
@@ -4617,33 +4809,57 @@
     "langs": {
       "en": {
         "title": "Confirm someone has joined",
-        "seconds": null,
+        "seconds": 71,
         "phrases": [
           "confirm a candidate joined",
           "confirm they joined"
         ],
-        "voices": [],
-        "captions": []
+        "voices": [
+          "en",
+          "vi",
+          "id"
+        ],
+        "captions": [
+          "en",
+          "vi",
+          "id"
+        ]
       },
       "vi": {
         "title": "Xác nhận ứng viên đã đi làm",
-        "seconds": null,
+        "seconds": 70,
         "phrases": [
           "xác nhận đã vào làm",
           "xác nhận ứng viên đã nhận việc"
         ],
-        "voices": [],
-        "captions": []
+        "voices": [
+          "en",
+          "vi",
+          "id"
+        ],
+        "captions": [
+          "en",
+          "vi",
+          "id"
+        ]
       },
       "id": {
         "title": "Konfirmasi kandidat sudah mulai bekerja",
-        "seconds": null,
+        "seconds": 71,
         "phrases": [
           "konfirmasi sudah bergabung",
           "pastikan kandidat sudah masuk kerja"
         ],
-        "voices": [],
-        "captions": []
+        "voices": [
+          "en",
+          "vi",
+          "id"
+        ],
+        "captions": [
+          "en",
+          "vi",
+          "id"
+        ]
       }
     }
   },
@@ -4670,33 +4886,57 @@
     "langs": {
       "en": {
         "title": "Ask to hire someone for your team",
-        "seconds": null,
+        "seconds": 113,
         "phrases": [
           "raise a hiring request",
           "ask to hire someone"
         ],
-        "voices": [],
-        "captions": []
+        "voices": [
+          "en",
+          "vi",
+          "id"
+        ],
+        "captions": [
+          "en",
+          "vi",
+          "id"
+        ]
       },
       "vi": {
         "title": "Đề xuất tuyển người cho nhóm",
-        "seconds": null,
+        "seconds": 112,
         "phrases": [
           "đề xuất tuyển dụng",
           "yêu cầu tuyển thêm người"
         ],
-        "voices": [],
-        "captions": []
+        "voices": [
+          "en",
+          "vi",
+          "id"
+        ],
+        "captions": [
+          "en",
+          "vi",
+          "id"
+        ]
       },
       "id": {
         "title": "Ajukan permintaan rekrutmen untuk tim",
-        "seconds": null,
+        "seconds": 117,
         "phrases": [
           "ajukan permintaan rekrutmen",
           "minta tambahan staf"
         ],
-        "voices": [],
-        "captions": []
+        "voices": [
+          "en",
+          "vi",
+          "id"
+        ],
+        "captions": [
+          "en",
+          "vi",
+          "id"
+        ]
       }
     }
   }
