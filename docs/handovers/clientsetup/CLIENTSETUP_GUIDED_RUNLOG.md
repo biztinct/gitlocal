@@ -292,3 +292,55 @@ servers; removed by hand, live site 200.
 Not seen: the review screen at 390 px; a claim made against a saved limit; a currency with decimals; the
 three send-back-26 display fixes in a browser; save time on the server (10–25 s on the local copy).
 Release must come from the FINAL branch: the parked stage 1–6 branches lack the released-answer fixes.
+
+## Stage 8 — The rest: hiring, learning, talent, connected systems, platform (30 Dec 2026)
+
+Brief: CLIENTSETUP_GUIDED_S8_HANDOVER.md. Builder: Codex (one session, three tasks, 11 send-backs). Parked
+HEAD: see `parked/clientsetup-guided-s8` (merged with main at 30 Dec 7:12 pm). pb_client_setup 19.0.18.2.8.
+Only pb_client_setup changed in this stage.
+
+Built:
+- Safety and clean-up: the WS-19 access adapter save path is removed (no pack grants or widens access);
+  `credentials.py` refuses answers that look like a key or password on every written answer, per source for
+  files; 26 internal questions hidden, 8 duplicates merged (old bookmarks follow the merged question);
+  customised question wording survives the migration.
+- 19 packs (`models/setup_packs.py`, `models/hiring_packs.py`), each read from the real setting, kept as a
+  draft, saved by the administrator with the administrator's OWN rights (read-only row with a plain reason
+  when the role is missing), ticks, read-back, Undo by snapshot.
+- Whole-site settings carry a tick that names the other companies. Nothing in this stage sends email or
+  invitations, publishes, deletes personal data, opens a goal year, or touches sign-in, passwords, the email
+  server, the web address, the AI provider or support access; those questions stay as notes with a link.
+- Client page: Submit captures the answer at the click, waits for the draft in flight and sends once.
+
+Decisions taken while building:
+- Key/password check is deliberately narrow (key shapes, `scheme://user:pass@host`, a password word + a
+  separator + one token of 6+ characters with a lower-case letter and a digit or symbol). "Password hunter2"
+  is an accepted miss; a jumpy check blocked ordinary answers.
+- Suppliers (WS-21) and the staff wall (TA-10) are notes only: saving them needs new services in
+  pb_vendor_access / pb_me_portal_comm.
+- Blank in HI-01 means "keep what is there". HI-01 names the talent lead's stand-in, as the setting does.
+- Hidden question WS-17 on a live site: counted nowhere, stored answer shown read-only under
+  "Not available here".
+- Stopped at send-back 11 with three small points left: a last-second change is lost when Submit is refused
+  on the PayAI question; the pay-dates banner names the old scheme until Submit; an empty spare row blocks
+  Submit with a row message.
+- Open owner questions from the brief: who holds the talent lead role; keeping times for applicant data
+  (HI-17); the "Times" card; whether two settings open to the client's own administrator.
+
+Checks at b987b65c2: `/pb_client_setup:TestGuidedClient` 107/107; the wider run 996 tests, 12 failed: the
+nine old failures that also fail on main, plus three TestPayPacks tests whose helper did not name the pay
+scheme of the table it sends (the page always does; server check from send-back 9). Helper fixed in
+99dc5c344 (test-only); TestPayPacks then 35/35. Main merged after that (18 commits, none in this work's
+files), not re-run locally.
+Independent reviews: task 1, task 2 (security and correctness), send-backs 1–9. Send-backs 10 and 11 had no
+separate code review; walk 4 covered send-back 10 on screen.
+Chrome walks on the local copy: walk 3 (d1a88ff5b) READY, walk 4 (9d930793d) READY — payday, shifts, pay
+dates, quick submit, double click, refusals, suppliers; mail count unchanged.
+Server clone 30 Dec 7:15 pm at the merged head: 24-module upgrade 2 min 11 s, 0 ERROR/CRITICAL in five
+logs, bundles build, 71 packs registered, 137 question packs load, 65 published routes validate, 0 crons,
+0 mail servers, clone 200; removed by hand, live site 200.
+
+Not seen: the client's own sign-in (walks used the administrator); a full Vietnamese or Indonesian read;
+the review screen in vi/id; a real 390 px window; policy questions (module not on the local copy); the
+send-back 11 fixes in a browser; save time on the server.
+Release must come from THIS branch: it holds stages 1–8 and every later fix.
