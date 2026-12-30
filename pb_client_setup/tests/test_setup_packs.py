@@ -62,6 +62,7 @@ class TestSetupPacks(ClaimCase, TransactionCase):
         if limited:
             restricted = self.row(answer, self.settings)
             self.assertTrue(restricted['read_only'] and restricted['blocked'], restricted)
+            self.assertTrue(restricted['can_send_back'])
             with self.assertRaises(UserError):
                 self.settings.change_review(self.settings.review_settings()['token'], 'apply', answer.id)
         row = self.row(answer, self.service)
@@ -125,6 +126,21 @@ class TestSetupPacks(ClaimCase, TransactionCase):
         self.assertFalse(self.company.payai_tier_look)
         self.assertTrue(self.company.payai_tier_decide)
         self.assertEqual(self.other.payai_tier_look, untouched)
+
+    def test_undo_requires_a_tick_to_restore_payai_decisions(self):
+        pack = self.installed('ws_16')
+        self.company.write(dict(payai_tier_look=True, payai_tier_prepare=False, payai_tier_decide=True))
+        answer = self.confirm(pack, dict(look=False, prepare=False))
+        saved = self.change(answer)
+        self.assertTrue(saved['can_undo'], saved)
+        self.assertIn('PayAI will be able to decide again.', [t['message'] for t in saved['confirmations']])
+        with self.assertRaises(UserError):
+            self.change(answer, 'undo', omit='decide_again')
+        self.assertFalse(self.company.payai_tier_look)
+        self.assertTrue(self.company.payai_tier_decide)
+        self.change(answer, 'undo')
+        self.assertTrue(self.company.payai_tier_look and self.company.payai_tier_decide)
+        self.assertFalse(self.company.payai_tier_prepare)
 
     def test_actions_restore_dormant_preparation(self):
         pack = self.installed('ws_16')
@@ -309,6 +325,21 @@ class TestSetupPacks(ClaimCase, TransactionCase):
         rule.unlink()
         self.assert_changed(answer)
 
+    def test_incomplete_cover_explained_to_client_and_reviewer(self):
+        pack = self.installed('hi_01')
+        reason = 'Give both dates and the person who covers.'
+        cover = dict(standin=self.settings.env.uid, start='2031-03-02', end='2031-03-08')
+        for mask in range(1, 7):
+            row = dict(country=self.env.ref('base.sg').id, recruiter=self.analyst.env.uid)
+            row.update({k: v for i, (k, v) in enumerate(cover.items()) if mask & (1 << i)})
+            with self.subTest(mask=mask), self.assertRaisesRegex(UserError, reason):
+                self.service._change_pack_answer(pack.question.id, 0, 'pack_submit_many',
+                                                 dict(changes=dict(rows=[row])))
+        # Earlier versions let an incomplete arrangement reach review.
+        answer = self.env['pb.cs.answer'].create(dict(plan_id=self.plan.id, question_id=pack.question.id,
+            answered_by=self.service.env.uid, state='answered', revision=1, value=dict(rows=[row])))
+        self.assertEqual(self.row(answer, self.service)['blocked'], reason)
+
     def test_country_people(self):
         pack = self.installed('hi_01')
         row = dict(country=self.env.ref('base.sg').id, recruiter=self.analyst.env.uid, lead=self.service.env.uid,
@@ -334,18 +365,69 @@ class TestSetupPacks(ClaimCase, TransactionCase):
         self.assertTrue(foreign.active)
         self.assertEqual(foreign.title, 'Keep this task')
 
-    def test_joining_list_in_the_clients_language_and_a_second_save(self):
-        pack = self.installed('hi_16')
-        self.env['res.lang']._activate_lang('vi_VN')
-        login = 'example-joining@example.invalid'
+    def joining_contact(self, lang):
+        login = 'example-joining-%s@example.invalid' % lang
         user = self.env['res.users'].with_context(no_reset_password=True).create(dict(
-            name='Example contact', login=login, lang='vi_VN', company_id=self.company.id,
+            name='Example contact ' + lang, login=login, lang=lang, company_id=self.company.id,
             company_ids=[Command.set(self.company.ids)],
             group_ids=[Command.set(self.env.ref('pb_client_setup.group_cs_client').ids)]))
         contact = self.env['pb.cs.contact'].create(dict(
             plan_id=self.plan.id, name=user.name, email=login, user_id=user.id))
+        client = self.env['pb.cs.plan'].with_user(user).with_context(lang=lang, allowed_company_ids=self.company.ids)
+        return contact, client
+
+    def test_read_only_reviewer_can_return_a_joining_list(self):
+        pack = self.installed('hi_16')
+        contact, client = self.joining_contact('en_US')
         self.plan.write(dict(mode='client', main_contact_id=contact.id))
-        client = self.env['pb.cs.plan'].with_user(user).with_context(lang='vi_VN', allowed_company_ids=self.company.ids)
+        before = pack.current(self.company, dict(lang='en_US'))
+        task = dict(kind='todo', owner='hr', title='Create email password', days=-5)
+        answer = client._save_answer(pack.question.id, 0, 'confirm', dict(rows=[task]))
+        row = self.row(answer, self.settings)
+        self.assertTrue(row['read_only'] and row['blocked'] and row['can_send_back'])
+        reason = 'Please check the number of days.'
+        with patch.object(type(self.service), '_send_document') as send:
+            self.settings.change_review(self.settings.review_settings()['token'], 'send_back',
+                                        answer.id, dict(reason=reason))
+            send.assert_called_once()
+        self.assertEqual(answer.state, 'talk')
+        self.assertEqual(answer.guided_input['return_reason'], reason)
+        self.assertEqual(pack.current(self.company, dict(lang='en_US')), before)
+
+    def test_english_contact_edits_days_on_vietnamese_joining_list(self):
+        pack = self.installed('hi_16')
+        self.env['res.lang']._activate_lang('vi_VN')
+        owner, vietnamese = self.joining_contact('vi_VN')
+        contact, english = self.joining_contact('en_US')
+        self.plan.write(dict(mode='client', main_contact_id=owner.id))
+        self.plan.area_ids.filtered(lambda r: r.area_id == pack.question.area_id).owner_id = contact
+        task = self.env['pb.hiring.prejoin.template'].with_context(lang='en_US').create(dict(
+            company_id=self.company.id, title='Prepare desk', owner='hr', kind='todo', due_offset_days=-5))
+        task.with_context(lang='vi_VN').title = 'Chuẩn bị bàn'
+        key = pack.question.id
+        original = dict(id=task.id, title='Chuẩn bị bàn', kind='todo', owner='hr', days=-5)
+        answer = vietnamese._save_answer(key, 0, 'confirm', dict(rows=[original], lang='en_US'))
+        self.assertEqual(answer.value['lang'], 'vi_VN')
+        english._change_pack_answer(key, answer.revision, 'pack_change', {})
+        for action in ('pack_submit_many', 'pack_confirm'):
+            plan, _, _, question, current = english._answer_for(key)
+            view = plan._pack_client_view(question, current)
+            data = {k: view[k] for k in ('edit_id', 'edit_revision')}
+            if action == 'pack_submit_many':
+                self.assertEqual(view['value']['rows'], [original])
+                data['changes'] = dict(rows=[dict(original, days=-7)])
+            answer = english._change_pack_answer(key, answer.revision, action, data)
+        self.assertEqual(answer.value['lang'], 'vi_VN')
+        self.assertTrue(self.change(answer)['can_undo'])
+        self.assertEqual(task.due_offset_days, -7)
+        self.assertEqual(task.title, 'Prepare desk')
+        self.assertEqual(task.with_context(lang='vi_VN').title, 'Chuẩn bị bàn')
+
+    def test_joining_list_in_the_clients_language_and_a_second_save(self):
+        pack = self.installed('hi_16')
+        self.env['res.lang']._activate_lang('vi_VN')
+        contact, client = self.joining_contact('vi_VN')
+        self.plan.write(dict(mode='client', main_contact_id=contact.id))
         tasks = self.env['pb.hiring.prejoin.template'].with_context(lang='en_US')
         first, second, removed = tasks.create([
             dict(company_id=self.company.id, title=name, sequence=index, owner='hr')

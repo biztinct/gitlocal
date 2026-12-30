@@ -410,8 +410,11 @@ class SetupAnswers(models.Model):
         has_words = bool(answer._review_words())
         if pack and action in ('save', 'confirm'):
             if pack.name == 'joining_list' and isinstance(payload, dict):
-                # Never take the language for a translated write from the browser.
-                payload = dict(payload, lang=self.env.lang)
+                # Change my answer reopens the submitted titles, even for a
+                # different contact. Keep their original language on every
+                # revision and never trust a language supplied by the browser.
+                language = answer.value.get('lang') if isinstance(answer.value, dict) else None
+                payload = dict(payload, lang=language or self.env.lang)
             if answer.value and not answer.released_value and not pack.read_answer(answer.value):
                 vals['released_value'] = answer.value
             vals['guided_input'] = {}

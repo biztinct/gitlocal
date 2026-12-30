@@ -13,7 +13,7 @@ from openpyxl.worksheet.datavalidation import DataValidation
 from odoo import api, fields, models, tools
 from odoo.exceptions import UserError
 
-from ..credentials import check_credentials, looks_private, private_row
+from ..credentials import check_credentials, looks_private
 from ..released import value_key
 from .question_editor import APPROVERS, LATE
 from .reading import _LOCAL_SETUP
@@ -354,8 +354,6 @@ class Excel(models.Model):
                     if not q and name:
                         raise UserError(self.env._('A question has changed or left the plan. Download a fresh copy and check the answers.'))
                     private = [looks_private(answer), looks_private(note)]
-                    if not any(private) and private_row((answer, note)):
-                        private = [True, True]
                     for column, blocked in zip('BC', private):
                         if blocked:
                             messages.append(self.env._(

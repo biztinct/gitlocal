@@ -65,6 +65,19 @@ class CountryPeople(HiringRows):
                                 for k in self.people if type(r.get(k)) is int and 0 < r[k] <= 2147483647}
         return steps
 
+    @staticmethod
+    def _incomplete_cover(row):
+        # Explicit removals are separate instructions. Only a new cover
+        # arrangement needs all three boxes, even if settings have old dates.
+        supplied = [bool(row.get(k)) and row[k] != 'remove' for k in ('standin', 'start', 'end')]
+        return any(supplied) and not all(supplied)
+
+    def invalid_review(self, company, value):
+        rows = value.get('rows') if isinstance(value, dict) else None
+        if isinstance(rows, list) and any(isinstance(r, dict) and self._incomplete_cover(r) for r in rows):
+            return dict(reason=_('Give both dates and the person who covers.'), link=self.link())
+        return False
+
     def clean(self, payload):
         result, seen = [], set()
         for row in self.rows(payload):
@@ -77,6 +90,8 @@ class CountryPeople(HiringRows):
             if country in seen:
                 raise UserError(_('Use one row per country.'))
             seen.add(country)
+            if self._incomplete_cover(row):
+                raise UserError(_('Give both dates and the person who covers.'))
             people = {'recruiter': approval_person(self.env, self.env.company, row.get('recruiter'))}
             for key in ('lead', 'standin'):
                 person = row.get(key)

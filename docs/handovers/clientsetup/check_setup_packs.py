@@ -92,10 +92,23 @@ class SetupPacks(unittest.TestCase):
 
     def test_dormant_switches_and_old_limits(self):
         pack = self.pack('payai_actions')
-        company = SimpleNamespace(payai_tier_decide=True)
+        company = SimpleNamespace(payai_tier_decide=True, name='Example')
         pack.current = lambda company: dict(look=False, prepare=True)
         self.assertIn('already allowed to decide', pack.issue(company, dict(look=True, prepare=False)))
         self.assertFalse(pack.restore_issue(company, dict(look=False, prepare=True)))
+        before = dict(look=True, prepare=False)
+        self.assertFalse(pack.restore_issue(company, before))
+        ticks = pack.undo_confirmation(dict(value=before), company)
+        self.assertEqual([t['code'] for t in ticks], ['action', 'decide_again'])
+        self.assertEqual(ticks[-1]['message'], 'PayAI will be able to decide again.')
+        pack.env = SimpleNamespace(company=company)
+        pack.confirmations = ('action',)
+        with self.assertRaisesRegex(ValueError, 'PayAI will be able to decide again'):
+            pack._check_confirmations(before)
+        pack.confirmations = ('action', 'decide_again')
+        pack._check_confirmations(before)
+        company.payai_tier_decide = False
+        self.assertEqual([t['code'] for t in pack.undo_confirmation(dict(value=before), company)], ['action'])
         rules = self.pack('interview_rules')
         rules.current = lambda company: dict(note_sharing=False)
         self.assertEqual([t['code'] for t in rules.effects(dict(note_sharing=True, line_managers_move=False),
@@ -127,6 +140,14 @@ class SetupPacks(unittest.TestCase):
         old = dict(lead=12, standin=15, start='2031-03-01', end='2031-03-12')
         pack.current = lambda company, payload: dict(rows=[old])
         blank = dict(lead=False, standin=False, start='', end='')
+        self.assertFalse(pack._incomplete_cover(blank))
+        self.assertFalse(pack._incomplete_cover(old))
+        pack.link = lambda: {}
+        for key in ('standin', 'start', 'end'):
+            for partial in (dict(blank, **{key: old[key]}), dict(old, **{key: blank[key]})):
+                self.assertTrue(pack._incomplete_cover(partial))
+                self.assertEqual(pack.invalid_review(self.company, dict(rows=[partial]))['reason'],
+                                 'Give both dates and the person who covers.')
         self.assertEqual(pack.review_payload(self.company, blank)['rows'], [old])
         remove = dict.fromkeys(blank, 'remove')
         self.assertEqual(pack.review_payload(self.company, remove)['rows'], [blank])

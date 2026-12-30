@@ -297,15 +297,20 @@ class PayAI(SetupValues):
             value['look'] = self.current(company)['look']
         return value
 
+    def _reactivates_decisions(self, company, payload):
+        return payload and payload.get('look') and company.payai_tier_decide and not self.current(company)['look']
+
     def restore_issue(self, company, payload):
-        if payload and payload.get('look') and company.payai_tier_decide and not self.current(company)['look']:
-            return _('PayAI is already allowed to decide here. Turn that on or off in PayAI settings first.')
+        # Undo restores the exact earlier switches after the saved state
+        # and the hidden decision and voice settings have been checked.
         return False
 
     def issue(self, company, payload):
         if payload and payload['prepare'] and not (payload['look'] if 'look' in payload else self.current(company)['look']):
             return _('PayAI needs to look things up before it can prepare changes.')
-        return self.restore_issue(company, payload)
+        if self._reactivates_decisions(company, payload):
+            return _('PayAI is already allowed to decide here. Turn that on or off in PayAI settings first.')
+        return False
 
     def hidden(self, company, payload):
         # Read-back checks the two controls that set-up must never touch.
@@ -330,7 +335,10 @@ class PayAI(SetupValues):
         return []
 
     def effects(self, payload, company):
-        return [_tick('action', _('This starts at once for everyone in %(company)s.', company=company.name))]
+        ticks = [_tick('action', _('This starts at once for everyone in %(company)s.', company=company.name))]
+        if self._reactivates_decisions(company, payload):
+            ticks.append(_tick('decide_again', _('PayAI will be able to decide again.')))
+        return ticks
 
     def write_values(self, payload):
         before = self.current(self.env.company)

@@ -12,7 +12,7 @@ from odoo.tests import HttpCase, tagged
 
 from ..models import approval_currency
 from ..models.approval_page import short_name
-from .common import start_pay_scheme
+from .common import plain_section, start_pay_scheme
 
 
 @tagged('post_install', '-at_install')
@@ -55,9 +55,7 @@ class TestGuidedClient(HttpCase):
         return view
 
     def test_only_client_save_clears_plain_file_source(self):
-        # Keep a plain section for the earlier file and correction workflow.
-        self.env.ref('pb_client_setup.q_wf_24').adapter_key = 'wf_24'
-        q = self.plan.env.ref('pb_client_setup.q_wf_24')
+        q = plain_section(self)
         answer = self.plan.env['pb.cs.answer'].create(dict(plan_id=self.plan.id, question_id=q.id,
             answered_by=self.env.uid, state='answered', revision=1, sheet_revision=1,
             sheet_filename='Access.xlsx', value=dict(choice='clock', words='')))

@@ -509,11 +509,12 @@ class Review(models.Model):
                     # The client question is outside scope, so it has no working link.
                     row.update(question=False, blocked=self.env._('This kind of request is not switched on here.'))
                     continue
-                if row['kind'] == 'draft' and (isinstance(adapter, LocalAnswer) or requirement.decision == 'accepted'
-                                               or requirement.accepted_correction or row.get('comment_pending')):
+                if row['kind'] == 'draft' and (isinstance(adapter, LocalAnswer) or row.get('setup_form')
+                                               or requirement.decision == 'accepted' or requirement.accepted_correction
+                                               or row.get('comment_pending')):
                     # Returning a question changes no settings. Reviewers can
                     # ask for a correction even without the specialist role.
-                    row['can_send_back'] = not plan._is_live() and not (row.get('setup_form') and row.get('read_only'))
+                    row['can_send_back'] = not plan._is_live()
                 # Clear an old failed attempt only on an administrator's normal review.
                 # Read-only examples must never write to the decision history.
                 if row['blocked']:

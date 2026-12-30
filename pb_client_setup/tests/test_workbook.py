@@ -7,7 +7,7 @@ from odoo import Command
 from odoo.exceptions import AccessError, UserError
 from odoo.tests import TransactionCase, tagged
 
-from .common import start_pay_scheme
+from .common import plain_section, start_pay_scheme
 
 
 @tagged('post_install', '-at_install')
@@ -45,21 +45,23 @@ class TestSheets(TransactionCase):
         rows[good.name, good.example][1].value = good._choices()[0]['label']
         safe, private = rows[mixed.name, mixed.example][1:3]
         safe.value = mixed._choices()[0]['label']
-        private.value = 'client_secret=example'
+        private.value = 'client_secret=example9'
         label, secret = rows[split.name, split.example][1:3]
         label.value, secret.value = 'Email password', 'hunter2x'
         sheet = book.worksheets[1]
         sheet.append([None, 'PIN: 1234', 'Ask the team on Monday.', None, None, None])
         unknown = sheet.cell(sheet.max_row, 2)
         result = self.service.import_questions(self.encoded(book))
-        self.assertEqual((result['matched'], result['remarks'], result['unclear']), (2, 1, 0))
-        self.assertEqual(len(result['messages']), 4)
-        for cell in (private, label, secret, unknown):
+        self.assertEqual((result['matched'], result['remarks'], result['unclear']), (2, 2, 1))
+        self.assertEqual(len(result['messages']), 2)
+        for cell in (private, unknown):
             self.assertTrue(any(cell.coordinate in msg and cell.parent.title in msg for msg in result['messages']))
         lines = self.env['pb.cs.line'].search([('plan_id', '=', self.plan.id)])
-        self.assertEqual(lines.mapped('quote'), ['Ask the team on Monday.'])
-        for value in ('client_secret', 'hunter2x', '1234'):
-            self.assertNotIn(value, str(result))
+        self.assertCountEqual(lines.mapped('quote'), [
+            'Ask the team on Monday.', split.name + '\nhunter2x',
+            'Please check this answer. %s Email password' % split.name])
+        for value in ('client_secret', '1234'):
+            self.assertNotIn(value, str(result) + str(lines.mapped('quote')))
 
     def test_t1_t13_t19_round_trip(self):
         drop = self.env.ref('pb_client_setup.q_ws_01')
@@ -185,9 +187,7 @@ class TestSheets(TransactionCase):
         self.assertEqual(saved.value, dict(prepare=True))
 
     def test_plain_workbook_answer_needs_individual_review(self):
-        # Keep a plain section for the earlier file and correction workflow.
-        self.env.ref('pb_client_setup.q_wf_24').adapter_key = 'wf_24'
-        q = self.env.ref('pb_client_setup.q_wf_24')
+        q = plain_section(self)
         self.plan.area_ids.filtered(lambda area: area.area_id == q.area_id).enabled = True
         book = self.export()
         self.rows(book)[q.name, q.example][1].value = next(c['label'] for c in q._choices() if c['key'] == 'clock')

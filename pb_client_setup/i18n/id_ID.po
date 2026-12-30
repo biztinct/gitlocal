@@ -27070,3 +27070,15 @@ msgstr "Pindahkan ke bawah"
 #: code:addons/pb_client_setup/controllers/answers.py:0
 msgid "Total out of 100"
 msgstr "Total dari 100"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/hiring_packs.py:0
+msgid "Give both dates and the person who covers."
+msgstr "Masukkan kedua tanggal dan nama orang yang menggantikan."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/setup_packs.py:0
+msgid "PayAI will be able to decide again."
+msgstr "PayAI akan bisa mengambil keputusan lagi."

@@ -72,9 +72,9 @@ class TestDocument(TransactionCase):
                        lambda: self.client._collect('files', upload=('Password hunter2.pdf', b'%PDF-1.4'))):
             with self.assertRaisesRegex(UserError, 'Remove the password or key'):
                 upload()
-        for action, payload in [('save', {'rows': [{'0': 'Password: example'}]}),
-                                ('save', {'rows': [{'0': 'Email password', '1': 'hunter2x'}]}),
-                                ('clarify', {'words': 'API key = example'})]:
+        for action, payload in [('save', {'rows': [{'0': 'Password: example9'}]}),
+                                ('save', {'rows': [{'0': 'Email', '1': 'Password hunter2x'}]}),
+                                ('clarify', {'words': 'API key = example9'})]:
             with self.assertRaisesRegex(UserError, 'Remove the password or key'):
                 self.client._save_answer(q.id, 0, action, payload)
         self.assertFalse(self.env['pb.cs.answer'].search_count([
@@ -262,12 +262,19 @@ class TestDocument(TransactionCase):
         data = BytesIO()
         book.save(data)
         file = self.client._collect('files', upload=('Sign-in.xlsx', data.getvalue()))
-        good = self.client._collect('note', 'Pay', body='<p>Pay on Friday.</p>')
+        book = Workbook()
+        book.active.append(['Email:hr@company.com'])
+        book.active.append(['Pay on Friday.'])
+        data = BytesIO()
+        book.save(data)
+        good = self.client._collect('files', upload=('Handbook.xlsx', data.getvalue()))
         with self._reader([self._proposal(good, 'Pay on Friday.')]) as provider:
             result = self.client._read_collection()
             sent = str(provider.call_args)
         self.assertTrue(result['ids'])
         self.assertIn('Pay on Friday.', sent)
+        self.assertIn('Email:[email]', sent)
+        self.assertNotIn('hr@company.com', sent)
         status = plan._read_status(person)
         self.assertEqual((status['read_total'], status['skipped_total']), (1, 2))
         for key, title in [('s%s' % note.id, note.name), ('s%s' % file.id, file.name)]:

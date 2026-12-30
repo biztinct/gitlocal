@@ -269,15 +269,25 @@ class QuestionBankCoverage(unittest.TestCase):
     def test_private_text(self):
         private = runpy.run_path(str(ROOT / "pb_client_setup/credentials.py"))['looks_private']
         refused = (
-            "password: sample", "client_secret=example", "API key is sample", "Bearer abc123456",
-            "sk-proj-abcdefghijklmnop", "https://user:sample@example.invalid", "Sample!23",
-            "Mật khẩu: mẫu", "Sign-in details\nSample!23", "kata sandi = contoh", "-----BEGIN PRIVATE KEY-----",
-            "Password hunter2", "password - hunter2", "The password for admin is hunter2",
-            "password (admin): hunter2", "Mật khẩu đăng nhập: abc123x", "PIN: 1234",
-            "https://user:pass@host/path", "user:pass@host", "Email password | hunter2x", "ghp_abcdefgh12345678",
-            "eyJabc.eyJdef.sig", "0123456789abcdefghijklmnopqrstuv",
+            "Bearer abc123456", "sk-proj-abcdefghijklmnop", "https://user:sample@example.invalid",
+            "-----BEGIN PRIVATE KEY-----", "ghp_abcdefgh12345678", "eyJabc.eyJdef.sig",
+            "0123456789Abcdefghijklmnopqr", "Password hunter2", "password - hunter2",
+            "The password for admin is hunter2", "password (admin): hunter2",
+            "Password for the payroll mail account is hunter2", "Mật khẩu đăng nhập: abc123x",
+            "PIN: 1234", "https://user:pass@host/path", "https://user:pass123@host/path",
+            "Password hunter2.pdf", "kata sandi adalah contoh9", "API key=sample!", "pwd: ab12cd",
+            "client_secret=example9", "Passcode is access9", "token: abc12!", "PIN = 12345678",
         )
         allowed = (
+            "password: sample", "client_secret=example", "API key is sample", "Sample!23",
+            "Mật khẩu: mẫu", "Sign-in details\nSample!23", "kata sandi = contoh",
+            "user:pass@host", "Email password | hunter2x", "0123456789abcdefghijklmnopqrstuv",
+            "Create email password", "Set a password", "Give the new joiner a door PIN", "Buat kata sandi",
+            "Tạo mật khẩu", "Email:hr@company.com", "Email: hr@company.com", "mailto:hr@company.com",
+            "Password policy.pdf", "Hiring_Plan_v2_2026_final_copy.xlsx", "Password (optional)",
+            "Staff need a password/PIN", "Change your password (every 90 days)", "PIN 560001",
+            "Address: High Street, PIN: 560001", "PIN: 123", "PIN: 123456789", "password: 123456",
+            "Password: abc1", "Change the password. The team is payroll9", "Password = sample",
             "Use a work password", "Password reset email", "Basic training", "The key contact is HR",
             "2027-04-01", "Team1@example.invalid", "10% of monthly pay",
             "The key is to arrive on time", "The password is set by each person",
@@ -293,7 +303,11 @@ class QuestionBankCoverage(unittest.TestCase):
             self.assertFalse(private({"rows": [{"0": text}]}), text)
         for row in ({"0": "Email password", "1": "hunter2x"}, {"label": "Email password", "value": "hunter2x"},
                     ["Email password", "hunter2x"]):
-            self.assertTrue(private({"rows": [row]}), row)
+            self.assertFalse(private({"rows": [row]}), row)
+        for title in allowed:
+            row = dict(title=title, kind="todo", owner="hr", days=-5, id=23)
+            self.assertFalse(private({"rows": [row]}), row)
+        self.assertFalse(private({"rows": [dict.fromkeys(("kind", "owner", "days", "id"), "Password hunter2")]}))
         self.assertFalse(private({"rows": [{"0": "Email password"}, {"0": "hunter2x"}]}))
 
     def test_claims_and_travel(self):

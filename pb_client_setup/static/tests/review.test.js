@@ -1669,15 +1669,17 @@ for (const [pack, code, message] of [
     });
 }
 
-test("a missing role shows the reason and only the submitted answer", async () => {
+test("a missing role allows sending the answer back without saving settings", async () => {
     const blocked = "Only the talent lead can save this.";
     const ui = await openReview([draft(1, {setup_form: true, pack: "review_scores", blocked,
-        read_only: true, before_lines: [], summary: "Example year · Goals 50%"})]);
+        read_only: true, can_send_back: true, before_lines: [], summary: "Example year · Goals 50%"})]);
     await check();
     expect(ui.selectable).toEqual([]);
     expect(".cs-draft-check").toHaveText(/Only the talent lead can save this/);
     expect(".cs-time-review .cs-time-after").toHaveText(/Example year/);
-    expect(".cs-draft-item input, .cs-draft-item textarea, .cs-draft-check .pbgs-btn--pri").toHaveCount(0);
+    expect(".cs-draft-item input, .cs-draft-check .pbgs-btn--pri").toHaveCount(0);
+    expect(".cs-draft-check .cs-return-reason textarea").toHaveCount(1);
+    expect(".cs-draft-check button:contains('Send back to the client')").toHaveCount(1);
 });
 
 test("suppliers and the staff wall have only their settings link", async () => {

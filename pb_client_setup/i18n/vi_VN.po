@@ -26751,3 +26751,15 @@ msgstr "Chuyển xuống"
 #: code:addons/pb_client_setup/controllers/answers.py:0
 msgid "Total out of 100"
 msgstr "Tổng trên 100"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/hiring_packs.py:0
+msgid "Give both dates and the person who covers."
+msgstr "Hãy nhập cả hai ngày và tên người thay thế."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/setup_packs.py:0
+msgid "PayAI will be able to decide again."
+msgstr "PayAI sẽ có thể đưa ra quyết định trở lại."
