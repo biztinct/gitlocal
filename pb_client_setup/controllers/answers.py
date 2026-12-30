@@ -263,16 +263,25 @@ class ClientAnswers(http.Controller):
 
     def _render_answers(self, question, error='', draft=None):
         service = self._start()
+        key = self._integer(question)
         try:
-            plan, person, questions, current, answer = service._answer_for(self._integer(question))
+            plan, person, questions, current, answer = service._answer_for(key)
         except AccessError:
-            # Keep inaccessible questions private. Only an assigned, deferred
-            # question has a reason the client may see.
             try:
                 plan, person = service._answer_actor()
             except AccessError:
                 raise Forbidden() from None
-            assigned = plan._assigned_questions(person).filtered(lambda q: q.id == self._integer(question))
+            assigned = plan._assigned_questions(person)
+            # Old bookmarks may point across topics. Check both sides before
+            # revealing a destination, and never redirect a submitted answer.
+            if request.httprequest.method == 'GET':
+                old = plan.env['pb.cs.question'].search([
+                    ('id', '=', key), ('hidden_from_client', '=', False),
+                    ('area_id', 'in', plan._line_scope(person).ids), ('id', 'not in', plan.omitted_ids.ids),
+                    ('retired_into', 'in', assigned.ids)])
+                if old:
+                    return request.redirect_query('/client-setup/answers', query={'question': old.retired_into.id}, code=303)
+            assigned = assigned.filtered(lambda q: q.id == key)
             reason = plan._later_questions(assigned).get(assigned.id) if assigned else None
             if reason:
                 return request.render('pb_client_setup.deferred_answer', dict(

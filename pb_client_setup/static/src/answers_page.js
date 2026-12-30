@@ -1231,7 +1231,8 @@ export function timeControl(target, step, initial, labels, markControl) {
 // Keep one warning as rows are added, removed, or replaced by a review.
 export function watchSecretHint(stage, hint) {
     function place() {
-        const field = [...stage.querySelectorAll('textarea, input:not([type]), input[type="text"], input[type="search"], input[type="email"]')]
+        // Only written answers and the long text cells in ordinary answer rows.
+        const field = [...stage.querySelectorAll('textarea, .cs-answer-row input[type="text"][data-key]')]
             .find(node => !node.readOnly && !node.matches(':disabled, [inputmode="decimal"]') &&
                 !node.closest("[hidden]") && node.getClientRects().length);
         if (!field) {

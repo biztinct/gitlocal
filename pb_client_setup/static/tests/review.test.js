@@ -1601,6 +1601,7 @@ test("review percentages show the running total and free text stays plain", () =
     const scores = setupForm("review_scores", ["goals", "skills", "questions"].map(id => ({
         id, question: id, control: "number", choices: {min: 0, max: 100, whole: true},
     })), {goals: 50, skills: 30, questions: 19});
+    expect(scores.target.querySelector(".cs-secret-hint").hidden).toBe(true);
     expect(scores.target.querySelector("output").textContent).toBe("Total out of 100 · 99");
     scores.set(scores.target.querySelector("input"), "51");
     expect(scores.target.querySelector("output").textContent).toBe("Total out of 100 · 100");
@@ -1608,9 +1609,35 @@ test("review percentages show the running total and free text stays plain", () =
         const form = setupForm("joining_papers", [{id: "place", question: "Where", control, choices: {}}],
             {place: "<b>Example</b>"});
         expect(form.target.querySelector("b")).toBe(null);
+        expect(form.target.querySelector("small").hidden).toBe(false);
         expect(form.target.querySelector("small").textContent).toBe(setupLabels.secretHint);
         expect(form.read().place).toBe("<b>Example</b>");
     }
+});
+
+test("one warning follows visible written answers and skips searches and short fields", async () => {
+    const stage = document.createElement("div");
+    getFixture().append(stage);
+    stage.innerHTML = `<small></small><input type="text" data-box="reminder_offset_days">
+        <input type="search" placeholder="Find a request"><input type="text" placeholder="Task name">
+        <div class="cs-answer-row"><input type="text" data-key="amount" inputmode="decimal">
+            <input type="text" data-key="0" hidden></div><textarea disabled></textarea>`;
+    const hint = stage.querySelector("small");
+    const observer = watchSecretHint(stage, hint);
+    expect(hint.hidden).toBe(true);
+    const cell = stage.querySelector('[data-key="0"]');
+    const words = stage.querySelector("textarea");
+    cell.hidden = words.disabled = false;
+    await Promise.resolve();
+    expect(hint.hidden).toBe(false);
+    expect(hint.nextElementSibling).toBe(cell);
+    cell.remove();
+    await Promise.resolve();
+    expect(hint.nextElementSibling).toBe(words);
+    words.readOnly = true;
+    await Promise.resolve();
+    expect(hint.hidden).toBe(true);
+    observer.disconnect();
 });
 
 test("the approval name box keeps resolved people and supports explicit empty choices", () => {
@@ -1637,7 +1664,7 @@ test("hiring keeps country names, two dates and an explicit way to clear both", 
     const form = setupForm("hiring_people", [{id: "rows", control: "hiring_people", choices}], {rows: [row]});
     expect(form.target.querySelector(".cs-leave-selected").textContent).toBe("Another country");
     expect(form.target.querySelectorAll("input[type=date]").length).toBe(2);
-    expect(form.target.querySelectorAll(".cs-secret-hint").length).toBe(1);
+    expect(form.target.querySelector(".cs-secret-hint").hidden).toBe(true);
     expect(form.read().rows).toEqual([row]);
     form.target.querySelector('[data-box="standin"]').click();
     expect(form.target.querySelectorAll("input[type=date]:disabled").length).toBe(2);
@@ -1719,8 +1746,8 @@ test("joining tasks keep the original kind and edited title when moved", async (
     form.target.querySelector(".cs-controls button:last-child").click();
     expect(form.read().rows).toEqual([rows[1], {...rows[0], title: "Check the desk"}]);
     expect(rows[0].title).toBe("Prepare a desk");
-    await Promise.resolve(); // The warning follows the first input after a reorder.
-    expect(form.target.querySelector(".cs-secret-hint").nextElementSibling.dataset.box).toBe("title");
+    await Promise.resolve();
+    expect(form.target.querySelector(".cs-secret-hint").hidden).toBe(true);
     expect(form.target.querySelectorAll(".cs-secret-hint").length).toBe(1);
 });
 

@@ -1945,6 +1945,21 @@ class TestGuidedClient(HttpCase):
             ('plan_id', '=', self.plan.id), ('question_id', '=', self.q.id)]))
         self.assertEqual(leave.get_kind(kind)['max_balance'], 0)
 
+    def _check_merged_bookmark(self, old):
+        response = self.url_open('/client-setup/answers?question=%s' % old.id, allow_redirects=False)
+        self.assertEqual(response.status_code, 303)
+        self.assertTrue(response.headers['Location'].endswith('/client-setup/answers?question=%s' % old.retired_into.id))
+
+    def test_merged_bookmark_checks_access_to_both_questions(self):
+        self._sign_in_reader(self.user, self.password)
+        old = self.env.ref('pb_client_setup.q_wf_14')
+        self._check_merged_bookmark(old)
+        for omitted in (old.retired_into, old):
+            self.plan.omitted_ids = omitted
+            response = self.url_open('/client-setup/answers?question=%s' % old.id, allow_redirects=False)
+            self.assertEqual(response.status_code, 403)
+            self.assertNotIn('Location', response.headers)
+
     def test_retired_recruiter_cover_has_no_copy_leave_button(self):
         retired = self.env.ref('pb_client_setup.q_ap_20')
         self.env['pb.cs.answer'].create(dict(plan_id=self.plan.id, question_id=retired.id,
@@ -1958,7 +1973,10 @@ class TestGuidedClient(HttpCase):
         self.assertTrue(any(retired.name in entry.text_content() and retired.retired_into.name in entry.text_content()
                             for entry in history))
         self.assertFalse(doc.xpath('//button[contains(., "Use the time off steps")] | //*[@value="copy_leave"]'))
-        self.assertEqual(self.url_open('/client-setup/answers?question=%s' % retired.id).status_code, 403)
+        if retired.retired_into._pack().available():
+            self._check_merged_bookmark(retired)
+        else:
+            self.assertEqual(self.url_open('/client-setup/answers?question=%s' % retired.id).status_code, 403)
 
     def test_leave_later_and_retired_answer_read_only(self):
         if 'pb.leave.setup' not in self.env:
@@ -1977,7 +1995,7 @@ class TestGuidedClient(HttpCase):
         self.assertTrue(any(retired.name in item.text_content() and 'Now asked under' in item.text_content()
                             and 'Sample leave starts after two months' in item.text_content()
                             for item in history))
-        self.assertEqual(self.url_open('/client-setup/answers?question=%s' % retired.id).status_code, 403)
+        self._check_merged_bookmark(retired)
         extra = self.env.ref('pb_client_setup.q_lv_15')
         self.assertTrue(any(extra.name in item.text_content() and 'after leave approvals are set up' in
                             item.text_content() for item in history))
