@@ -237,3 +237,58 @@ Not seen: a save without the HR role on screen; a forced rollback; an allowed co
 several companies; the review screen in vi/id; send-backs 8 and 9 in a browser.
 Not built by design: notice and probation per country, usual working week, pausing hiring (no single
 setting to save into).
+
+## Stage 7 — Claims and travel, plus released-answer hardening (28–30 Dec 2026)
+
+Brief: CLIENTSETUP_GUIDED_S7_HANDOVER.md. Builder: Codex (one session, 26 send-backs). Parked HEAD d39ead0b0
+(merged with main 188c3d24e). pb_client_setup 19.0.17.18.0.
+
+Built: yearly claim limits (per kind, per year), personal limits shown to the client as a count only, how
+claims are paid, what happens over the limit, trip cost kinds (add-only for every client) — each read from
+the real setting, kept as a draft, saved by the administrator with Before/After, ticks, read-back and Undo.
+Typed amounts are checked against the company currency (no cents where the currency has none).
+
+Hardening that applies to every stage:
+- Plain questions: a value that came from a file suggestion or workbook shows to the administrator as
+  "From the client's file — the client has not checked this"; accepted one by one, never by the bulk
+  "Update settings"; the mark survives revisions that do not change the value and clears only when a client
+  contact saves. Guided questions keep the hard "client must confirm" gate.
+- A decision already saved or waiting for approval is reused whenever the payload that would be saved now has
+  the same fingerprint; later files never undo it.
+- Corrections (`accepted_correction` + `correction_base`) apply only while the answer still equals the base;
+  one helper (`_guided_value` / `_plain_correction`) gives the effective value to the pay calendar, overtime,
+  approval holders, claims and examples.
+- Refusals are recorded on the current revision, clear the refused correction on later rows, run in a
+  savepoint with a non-waiting lock; a deferred clean-up finishes at the next administrator review.
+- Read-only reviews write nothing. A payroll-only administrator no longer needs access to pb.cs.line.
+- `pb_settings` "How claims are paid" fact reads the record in force.
+
+Decisions taken while building:
+- Trip-cost question is add-only (never removes or renames a client's existing kinds). Reversible.
+- A file answer on a plain question is accepted by the administrator individually (a stricter rule would
+  need a client confirm step on the plain page).
+- Stopped fix rounds at review round 18 (two NOTE-level points only). Known small limits left:
+  1. The client's approval page judges a corrected route by the client's original value; if the originally
+     named person is later deactivated the client is asked to check the answer. Nothing wrong is saved.
+  2. Deferred refusal clean-up (only after a lock conflict at the instant of refusal) treats talk/skip/restore
+     as new input, so "Rejected" may not show; the refused correction is still cleared.
+  3. Deferred refusal clean-up is skipped on a live plan.
+- After the upgrade, signed past-approval checks need one re-sign.
+- EX-01 (kinds of expense) and EX-06 (daily travel allowance) not built: no single setting to save into.
+
+Checks at 1173709d1 (merged with main, 78 + 11 commits; then 12 more from main merged cleanly, PayAI chat
+files only, at d39ead0b0): `/pb_client_setup:TestGuidedClient` 97/97; the wider run
+(/pb_client_setup,/pb_business_trip,/pb_expense_allowance,/pb_leave_setup,/pb_settings,/pb_expense_payroll)
+944 tests, 9 failed, all nine also failing on main: pb_settings static ×5, pb_business_trip test_07,
+pb_leave_setup test_p4_the_page, test_r2_nothing_on_install and test_22 ("Carried in ·" missing from main's
+.pot). `-u all` of the local base: 0 ERROR/CRITICAL.
+Eighteen independent review rounds (reviewer + verifier per lens). Chrome walk 2 at 5b2f03136: READY (save,
+database check and Undo for all four claim questions; typed-amount messages; en/vi/id without internal codes;
+client page at 390 px; no console errors); three display points fixed in send-back 26, not re-walked.
+Server clone 30 Dec 12:30 pm at d39ead0b0: 24-module upgrade 2 min 14 s, 0 ERROR/CRITICAL in five logs,
+bundles build, 52 packs registered, 118 question packs load, 65 published routes validate, 0 crons, 0 mail
+servers; removed by hand, live site 200.
+
+Not seen: the review screen at 390 px; a claim made against a saved limit; a currency with decimals; the
+three send-back-26 display fixes in a browser; save time on the server (10–25 s on the local copy).
+Release must come from the FINAL branch: the parked stage 1–6 branches lack the released-answer fixes.
