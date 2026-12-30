@@ -1,7 +1,7 @@
 // Offline screen doubles. No browser, application, recordings or credentials.
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
-const { words, scene, nextWeekday } = require('../time-story');
+const { words, scene, nextWeekday, isoDate } = require('../time-story');
 const { screenWords, minimumMs } = require('../captions');
 const { cueDuration } = require('../office-cue');
 const { brandWord } = require('../config');
@@ -11,9 +11,10 @@ function screen(lang) {
   const labels = { en: 'Reopen', vi: 'Mở lại' };
   const cues = [], checks = [], clicks = [];
   const field = selector => ({
-    selector, waitFor: async () => {}, count: async () => 7,
+    selector, waitFor: async () => {}, isVisible: async () => true, count: async () => 7,
     locator: child => field(selector + ' ' + child), first() { return this; },
-    filter({ has }) { return field(selector + ' ' + has); },
+    filter({ has, hasText }) { return field(selector + ' ' + (has || hasText)); },
+    async evaluate(fn) { return fn({ scrollIntoView: opts => { kit.scrolled = [selector, opts.block]; } }); },
     getAttribute: async name => name === 'aria-selected' ? 'true' : '',
     async fill(value) { this.value = value; }, async inputValue() { return this.value; },
   });
@@ -26,7 +27,8 @@ function screen(lang) {
       if (chapter) screenWords(chapter, lang);
       cues.push({ title, chapter });
     },
-    async tap(el, options) { clicks.push(el.selector); this.lastTap = options; }, async highlight() {},
+    async tap(el, options) { clicks.push(el.selector); this.lastTap = options; },
+    async highlight(el, options) { this.lastHighlight = [el.selector, ...(options?.also || []).map(a => a.selector)]; },
     async check(label, check) { assert.ok(await check(), label); checks.push(label); },
   };
   return kit;
@@ -43,6 +45,62 @@ test('Time tabs use the picture language for all three tracks', async () => {
       assert.equal(kit.lastTap.pointAt.selector, kit.clicks.at(-1) + ' .pbtimehub-lens__ic');
       for (const line of Object.values(kit.cues.at(-1).title)) assert.ok(line.includes(label));
     }
+  }
+});
+
+test('Matching proves the pairing and shows the separate silent clock alert in both languages', async () => {
+  const guide = loadCase('office.match-a-clock-number');
+  for (const lang of ['en', 'vi']) {
+    for (const fault of ['', 'number', 'alert', 'pair']) {
+      const kit = screen(lang);
+      kit.text = async () => '2';
+      kit.office.action = async (model, method, press, match) => {
+        assert.deepEqual([model, method], ['pb.clock.lens', 'assign_code']);
+        await press();
+        assert.ok(match(['7316', 12]));
+        return { ok: true, paired: 2 };
+      };
+      kit.office.call = async (model, method) => {
+        if (method === 'get_lens') return { unknown: { total: fault === 'number' ? 1 : 0 },
+          attention: { items: [{ kind: fault === 'alert' ? 'clock' : 'silent', text: 'Sunrise' }] } };
+        if (method === 'search_people') return [{ id: 12, name: 'Mai Le', active: true, clock: '7316' }];
+        assert.deepEqual([model, method], ['pb.clock.punch', 'search_read']);
+        return [7, fault === 'pair' ? 8 : 7].map(id => ({ employee_id: [12], attendance_id: [id], state: 'paired' }));
+      };
+      if (fault) await assert.rejects(guide.run(kit), assert.AssertionError);
+      else {
+        await guide.run(kit);
+        assert.deepEqual(kit.scrolled, ['.pbck-attn.is-act', 'center']);
+        assert.deepEqual(kit.lastHighlight, ['.pbck-attn.is-act .pbck-attn__h', '.pbck-attn.is-act .pbck-attn__txt Sunrise']);
+        for (const text of Object.values(kit.cues.at(-1).title)) assert.match(text, /Sunrise/);
+        assert.equal(kit.checks.length, 1);
+      }
+    }
+  }
+});
+
+test('Today holds a final caption on both names after Clear', async () => {
+  for (const lang of ['en', 'vi']) {
+    const kit = screen(lang);
+    const locate = kit.page.locator;
+    kit.page.locator = selector => {
+      const el = locate(selector);
+      if (selector === '.pbtd-tile.is-on') el.count = async () => 0;
+      return el;
+    };
+    kit.office.action = async (model, method, press, match) => {
+      await press();
+      assert.ok(match([null, isoDate()]));
+      return { day: isoDate(), is_today: true, rows: [
+        { name: 'Lan Nguyen', is_late: true, shift_start: '08:00', check_in: '08:30', minutes_late: 30 },
+        { name: 'Minh Tran', state: 'not_started' },
+      ] };
+    };
+    kit.text = async el => el.selector.includes('latepill') ? '30 min late' : '08:30';
+    await loadCase('office.see-who-is-late-today').run(kit);
+    assert.equal(kit.clicks.at(-1), '.pbtd-clear');
+    assert.deepEqual(kit.lastHighlight, ['.pbtd-prow Lan Nguyen .pbtd-who .n', '.pbtd-prow Minh Tran .pbtd-who .n']);
+    assert.ok(kit.checks.length);
   }
 });
 

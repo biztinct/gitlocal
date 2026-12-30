@@ -4,8 +4,9 @@ const { timeGuide, scene, words, nextWeekday } = require('../time-story');
 const meta = timeGuide('ask-overtime-for-someone', 'overtime', 'Overtime',
   '.pbot-hero button.primary', words('Ask for overtime for someone',
     'Xin tăng ca cho nhân viên', 'Ajukan lembur untuk karyawan'),
-  words(['ask for overtime for someone', 'request overtime for an employee'],
-    ['xin tăng ca cho nhân viên', 'tạo yêu cầu làm thêm giờ cho nhân viên'],
+  words(['ask for overtime for someone', 'request overtime for an employee', 'ask overtime for one of my staff',
+    'add overtime for an employee'],
+    ['xin tăng ca cho nhân viên', 'tạo yêu cầu làm thêm giờ cho nhân viên', 'làm thêm giờ cho nhân viên'],
     ['ajukan lembur untuk karyawan', 'minta lembur untuk staf']));
 
 // The new request can fall in the previous month or year. Use the built-in
@@ -53,7 +54,7 @@ async function run(kit, { t }) {
     'Ghi lý do. Lan ở lại để kiểm kê hàng.', 'Tulis alasannya. Lan menyelesaikan penghitungan stok.'));
   const id = await office.action('pb.ot.desk', 'start_hours', () => click(form.locator('button.primary'),
     words('Choose @ to send the request.', 'Chọn @ để gửi yêu cầu.', 'Pilih @ untuk mengirim pengajuan.'),
-    words('Check the request', 'Kiểm tra yêu cầu', 'Periksa pengajuan')),
+    words('Check the request', 'Kiểm tra yêu cầu', 'Periksa pengajuan'), { captionTop: true }),
   args => JSON.stringify(args) === JSON.stringify([employee, day, 'weekday', 2, reason]));
   await form.waitFor({ state: 'hidden' });
   const card = at('.ot-card').filter({ hasText: 'Lan Nguyen' }).filter({ hasText: day });

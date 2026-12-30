@@ -1601,7 +1601,7 @@
         "seconds": 90,
         "phrases": [
           "weekly close",
-          "check hours",
+          "close the week",
           "lock a week",
           "send time to payroll"
         ],
@@ -2859,6 +2859,7 @@
         "title": "Check hours and download the sheet",
         "seconds": 66,
         "phrases": [
+          "check hours",
           "download hours",
           "export the hours grid"
         ],
@@ -3064,7 +3065,9 @@
         "seconds": 66,
         "phrases": [
           "ask for overtime for someone",
-          "request overtime for an employee"
+          "request overtime for an employee",
+          "ask overtime for one of my staff",
+          "add overtime for an employee"
         ],
         "voices": [
           "en",
@@ -3082,7 +3085,8 @@
         "seconds": 66,
         "phrases": [
           "xin tăng ca cho nhân viên",
-          "tạo yêu cầu làm thêm giờ cho nhân viên"
+          "tạo yêu cầu làm thêm giờ cho nhân viên",
+          "làm thêm giờ cho nhân viên"
         ],
         "voices": [
           "en",
@@ -3429,7 +3433,8 @@
         "seconds": 61,
         "phrases": [
           "ghép số trên máy",
-          "gán mã chấm công"
+          "gán mã chấm công",
+          "khớp số máy chấm công"
         ],
         "voices": [
           "en",

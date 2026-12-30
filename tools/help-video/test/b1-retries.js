@@ -155,8 +155,8 @@ test('Only the loan opts into preparing speech before recording', () => {
   assert.deepEqual(caseKeys().filter(key => loadCase(key).meta.prepareNarration), ['office.give-a-loan']);
 });
 
-test('Vietnamese bank download ends on the matching file after the page reloads', async () => {
-  const { kit, titles } = fixture('vi');
+for (const lang of ['en', 'vi']) test('Bank download keeps short captions and ends on the saved file in ' + lang, async () => {
+  const { kit, titles } = fixture(lang);
   const file = { filename: 'practice.txt', downloadable: true, request_id: 8, released: false,
     byte_size: 4, row_count: 3, control_total: 50155500, excluded_count: 0 };
   const fs = require('node:fs/promises');
@@ -171,7 +171,10 @@ test('Vietnamese bank download ends on the matching file after the page reloads'
         delete: async () => { await fs.unlink(output); saved = true; } };
     };
     kit.text = el => el.selector.includes('lane-h') ? 'Tiền chi ra' : file.filename;
-    kit.office.labels = async () => ({ vi: prepared ? 'Tải tệp đã duyệt' : 'Tạo và duyệt ngay (không cần phê duyệt)' });
+    kit.office.labels = async () => ({
+      en: prepared ? 'Download approved file' : 'Prepare and approve now (no approval needed)',
+      vi: prepared ? 'Tải tệp đã duyệt' : 'Tạo và duyệt ngay (không cần phê duyệt)',
+    });
     kit.office.action = async (_, method, click) => {
       await click();
       if (method === 'prepare_bank_file') { prepared = true; return file; }

@@ -31,12 +31,12 @@ function timestamp(seconds) {
 }
 
 function vtt(chapters, seconds, sub) {
-  const cues = chapters.map(({ start, title }, i) => {
+  const cues = chapters.map(({ start, title, captionTop }, i) => {
     // Wide cues end at the action, leaving navigation outside both captions.
     const end = chapters[i].end ?? chapters[i + 1]?.start ?? seconds;
     const text = title[sub].replace(/&(?!amp;|lt;|gt;|nbsp;|lrm;|rlm;)/g, '&amp;')
       .replaceAll('<', '&lt;').replaceAll('>', '&gt;');
-    return `${timestamp(start)} --> ${timestamp(end)} line:88% position:50% align:center size:90%\n${text}\n`;
+    return `${timestamp(start)} --> ${timestamp(end)} line:${captionTop ? 10 : 88}% position:50% align:center size:90%\n${text}\n`;
   });
   return 'WEBVTT\n\n' + cues.join('\n');
 }

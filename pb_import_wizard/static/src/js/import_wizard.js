@@ -33,7 +33,7 @@ export class ImportWizard extends Component {
         this.action = useService("action");
         this.notif = useService("notification");
         this.state = useState({
-            step: 1, loading: false, busyMsg: "",
+            step: 1, loading: false, busyMsg: "", loadDenied: false,
             defaults: null,
             form: { name: "", source_type: "excel", formula_config_id: "", connector_id: "",
                     date_from: "", date_to: "", std_days: "", file_b64: "", file_name: "", period: "" },
@@ -203,6 +203,7 @@ export class ImportWizard extends Component {
     }
 
     async _run(method, args, msg, nextStep) {
+        this.state.loadDenied = false;
         this.state.loading = true; this.state.busyMsg = msg;
         try {
             const res = await this.orm.call("pb.import.wizard", method, args);
@@ -212,6 +213,10 @@ export class ImportWizard extends Component {
             // review steps still need to show the rows that failed validation.
             if (nextStep && !(nextStep === 4 && res?.error)) this.state.step = nextStep;
         } catch (e) {
+            if (method === "create_and_load" && /(^|\.)(AccessError|AccessDenied)$/.test(e?.data?.name)) {
+                this.state.loadDenied = true;
+                return;
+            }
             if (nextStep === 4) {
                 // The response may have been lost after the server saved it.
                 this.state.commitFailed = true;

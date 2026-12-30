@@ -375,4 +375,47 @@
             border-bottom: 1px solid var(--pbim-line, #E2E8F0);
         }
     }
+
+    // Today on phones. Keep search and help together, then give the
+    // department, day and filter their own wrapping row below the actions.
+    @media (max-width: 480px) {
+        &:has(> .pbms-low .pbtd--embedded) {
+            > .pbms-top {
+                flex-wrap: wrap;
+                gap: 8px;
+                padding: 8px;
+                .pbms-search { flex: 0 0 36px; justify-content: center; padding: 0; }
+                .pbms-search__kbd { display: none; }
+                .pbms-ctx {
+                    order: 1;
+                    flex: 0 0 100%;
+                    flex-wrap: wrap;
+                    overflow: visible;
+                    gap: 6px;
+                    .wfctx-seg { flex: 1 0 120px; min-width: 0; max-width: 100%; }
+                    .wfctx-seg:has(.wfctx-select) { flex-basis: 176px; }
+                    .wfctx-day { flex-basis: auto; justify-content: space-between; }
+                    .wfctx-select, .wfctx-input { flex: 1; width: 100%; min-width: 0; max-width: none; }
+                    .wfctx-daylabel { flex: none; }
+                }
+            }
+            .pbms-rail { align-items: stretch; padding: 4px; }
+            // Use one horizontal scroller for daily and settings buttons.
+            .pbms-rail > .pbhub-rail__work.is-scrollable { display: contents; }
+            .pbms-rail__b { flex: none; width: auto; min-width: 68px; padding-inline: 8px; }
+            .pbms-rail__l { display: block; width: auto; white-space: nowrap; }
+
+            // In the column layout the collapsed dock has 44px of height,
+            // so its counters must run across the page.
+            .pbms-dock { min-height: 0; max-height: 45%; border-left: 0; }
+            .pbms-dock.is-collapsed { flex: 0 0 44px; max-height: none; }
+            .pbms-dock__strip {
+                flex-direction: row;
+                padding: 0 12px;
+                min-height: 0;
+                overflow-x: auto;
+                > * { flex: none; }
+            }
+        }
+    }
 }

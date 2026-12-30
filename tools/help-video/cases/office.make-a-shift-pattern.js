@@ -12,6 +12,14 @@ async function run(kit, { t }) {
   const { at, office, show, click, tap, enter } = scene(kit);
   const name = t('Sales weekdays', 'Ca ngày thường của đội kinh doanh');
   const model = 'pb.shift.patterns';
+  if (kit.lang === 'vi') {
+    const label = at('.pbms-rail [aria-current="page"] .pbms-rail__l');
+    assert.equal((await label.textContent()).trim(), 'Xoay ca');
+    await kit.check('The entire selected menu label is visible above Settings', () => label.evaluate(el => {
+      const r = el.getBoundingClientRect();
+      return [r.top + 1, r.bottom - 1].every(y => el.contains(document.elementFromPoint(r.left + r.width / 2, y)));
+    }));
+  }
   await click(meta.ready, words('In Patterns, choose @.', 'Trong Xoay ca, chọn @.', 'Di Patterns, pilih @.'),
     words('Set the cycle', 'Đặt chu kỳ', 'Atur siklus'), { keyboard: true });
   await enter('.pbsp-field > input[type=text]', name, words('Give this pattern a name the team will recognise.',

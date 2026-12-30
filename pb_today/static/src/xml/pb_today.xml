@@ -5,6 +5,7 @@
     <!-- position:relative — the WfDrawer scrim is absolute and belongs to THIS
          surface, not the viewport (it must not cover the rail or breadcrumb). -->
     <div class="pbim pbtd" t-att-class="{ 'pbtd--embedded': props.embedded }">
+      <div class="pbtd-content" t-att-class="{ 'pbtd-content--board': state.view === 'board' }">
 
       <!-- ================= header: title + shared context bar ============= -->
       <div class="pbtd-head" data-coach="wf-today">
@@ -190,6 +191,7 @@
         </div>
       </div>
 
+      </div>
       <!-- ======================= person drawer =========================== -->
       <!-- Body is the kit's shared panel — the identical drawer the Time hub
            opens, imported not forked (W6). -->

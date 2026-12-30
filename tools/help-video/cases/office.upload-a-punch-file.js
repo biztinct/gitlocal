@@ -22,7 +22,8 @@ async function run(kit) {
     'Mỗi dòng cần số trên máy và thời điểm chấm công.', 'Setiap baris memerlukan nomor dan waktu absen.'));
   const [chooser] = await Promise.all([kit.page.waitForEvent('filechooser'), click('.pbaf-drop label',
     words('Click @ and pick the log from the clock.', 'Bấm @ và chọn tệp của máy.',
-      'Klik @ lalu pilih catatan dari mesin.'), words('Check the file', 'Kiểm tra tệp', 'Periksa berkas'))]);
+      'Klik @ lalu pilih catatan dari mesin.'), words('Check the file', 'Kiểm tra tệp', 'Periksa berkas'),
+    { captionTop: true })]);
   const model = 'pb.attendance.flow';
   const parsed = await office.action(model, 'import_parse', () => chooser.setFiles(file),
     ([, name, kind]) => name === file.name && kind === 'punches');

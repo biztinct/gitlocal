@@ -26,7 +26,7 @@
  * Time, Today and Schedule lenses already fetch). Everything it calls existed
  * before it did.
  */
-import { Component, useState, useEffect, onWillStart, onWillUnmount, onMounted } from "@odoo/owl";
+import { Component, useState, useEffect, useRef, onWillStart, onWillUnmount, onMounted } from "@odoo/owl";
 import { registry } from "@web/core/registry";
 import { useService } from "@web/core/utils/hooks";
 import { useHotkey } from "@web/core/hotkeys/hotkey_hook";
@@ -420,6 +420,15 @@ export class PbMission extends Component {
 
         onWillStart(async () => { await this._resolveAccess(); });
 
+        // Longer translations can leave the last button's label below the
+        // scrolling part of the rail, even when its icon is visible.
+        const rail = useRef("lensRail");
+        useEffect(() => {
+            rail.el?.querySelector('[aria-current="page"]')?.scrollIntoView({
+                block: "nearest", inline: "nearest", behavior: "instant",
+            });
+        }, () => [rail.el, this.state.lens, this.state.allowed]);
+
         // LEARN REFRESH step 1 — the second shell says where it is too, in the
         // same store HubShell writes (pb_hub/js/hub_place.js), so the helper
         // and Ask Payobook read one signal whichever shell is on screen. After
@@ -562,6 +571,7 @@ export class PbMission extends Component {
             time: _t("Time"),
             timeoff: _t("Time Off"),
             overtime: _t("Overtime"),
+            patterns: _t("Patterns"),
             close: _t("Close"),
             // The shell's rail, not the sidebar's: `pb_sidebar.item_approvals`
             // owns the label "Approvals" on the SIDEBAR (the payroll payslip-run

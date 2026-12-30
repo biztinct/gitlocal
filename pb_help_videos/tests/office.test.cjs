@@ -268,12 +268,51 @@ test("the comparison control and its lesson use the same payslip label", () => {
     }
 });
 
-test("Inputs allows retry after a refusal but blocks a duplicate after a lost response", async () => {
+function importWizard() {
     const code = read("pb_import_wizard/static/src/js/import_wizard.js");
     const body = code.slice(code.indexOf("export class ImportWizard"), code.lastIndexOf("registry.category"));
-    const Wizard = vm.runInNewContext(body.replace("export class", "class") + "\nImportWizard", {
+    return vm.runInNewContext(body.replace("export class", "class") + "\nImportWizard", {
         Component: class {}, _t: text => text,
     });
+}
+
+test("Load pay data keeps a translated permission error on step one until the next attempt", async () => {
+    const Wizard = importWizard();
+    const wizard = new Wizard();
+    const form = { formula_config_id: "7", source_type: "excel", file_b64: "abc" };
+    wizard.state = { step: 1, form };
+    const notices = [];
+    wizard.notif = { add: text => notices.push(text) };
+    const calls = [];
+    wizard.orm = { call: async (model, method, args) => {
+        calls.push([model, method, args[0]]);
+        if (calls.length === 1) throw { data: { name: "exceptions.AccessError" }, message: "Server error" };
+        if (calls.length === 2) throw { data: { name: "exceptions.ValidationError" }, message: "Check the date" };
+        return { batch_id: 12 };
+    } };
+    await wizard.toReview();
+    assert.equal(wizard.state.step, 1);
+    assert.equal(wizard.state.loadDenied, true);
+    assert.equal(wizard.state.loading, false);
+    assert.equal(wizard.state.form, form);
+    assert.deepEqual(notices, []);
+    const message = "You do not have permission to load pay data. Ask your payroll manager.";
+    const xml = read("pb_import_wizard/static/src/xml/import_wizard.xml");
+    assert.ok(xml.includes('t-if="state.step === 1 and state.loadDenied" class="iw-errhead" role="alert">' + message));
+    for (const lang of ["vi_VN", "id_ID"]) {
+        const po = read("pb_import_wizard/i18n/" + lang + ".po");
+        assert.match(po.split('msgid "' + message + '"')[1], /^\nmsgstr "[^"]+"/);
+    }
+    await wizard.toReview();
+    assert.equal(wizard.state.loadDenied, false);
+    assert.deepEqual(notices, ["Check the date"]);
+    await wizard.toReview();
+    assert.equal(wizard.state.step, 2);
+    assert.deepEqual(calls, Array(3).fill(["pb.import.wizard", "create_and_load", form]));
+});
+
+test("Inputs allows retry after a refusal but blocks a duplicate after a lost response", async () => {
+    const Wizard = importWizard();
     for (const result of [{ batch_id: 5, error: "Check this file" }, { pending: true }, { processed: 3 }, null]) {
         const wizard = new Wizard();
         wizard.state = { step: 3, commitFailed: false, summary: { batch_id: 5 }, form: { file_name: "pay.csv", file_b64: "a" } };
@@ -329,6 +368,32 @@ test("Today keeps the tiles below the controls and separates names from times in
     assert.ok(narrow && Number(narrow[1]) >= 472, "The list beside the map at recording width needs two lines");
     assert.match(narrow[2], /\.pbtd-prow\s*\{[^}]*flex-wrap:\s*wrap/);
     assert.match(narrow[2], /\.pbtd-story\s*\{[^}]*order:\s*1;[^}]*flex:\s*0 0 100%;[^}]*white-space:\s*normal/);
+});
+
+test("Today on phones wraps the filters, keeps full labels and scrolls the board separately from the drawer", () => {
+    const shell = read("pb_mission/static/src/scss/pb_mission.scss").split("@media (max-width: 480px)")[1];
+    assert.match(shell, /:has\(> .pbms-low .pbtd--embedded\)/);
+    assert.match(shell, /\.pbms-top\s*\{[^}]*flex-wrap: wrap/);
+    assert.match(shell, /\.pbms-ctx\s*\{[^}]*flex-wrap: wrap/);
+    assert.match(shell, /\.wfctx-daylabel\s*\{[^}]*flex: none/);
+    assert.match(shell, /\.pbhub-rail__work\.is-scrollable\s*\{ display: contents/);
+    assert.match(shell, /\.pbms-rail__b\s*\{[^}]*flex: none; width: auto/);
+    assert.match(shell, /\.pbms-dock__strip\s*\{[^}]*flex-direction: row/);
+    const today = read("pb_today/static/src/scss/pb_today.scss").split("@media (max-width: 480px)")[1];
+    assert.match(today, /\.pbtd-content--board\s*\{[^}]*overflow-y: auto/);
+    assert.match(today, /\.pbtd-rows\s*\{[^}]*max-height: none/);
+    assert.match(today, /\.pbtd-who__txt .s, .pbtd-story\s*\{[^}]*white-space: normal;\s*overflow: visible/);
+});
+
+test("Vietnamese attendance uses clock times and the Workforce menu agrees with the Patterns lesson", () => {
+    const attendance = read("pb_attendance_flow/i18n/vi_VN.po");
+    assert.doesNotMatch(attendance, /nhận phòng|trả phòng|huy hiệu/iu);
+    assert.ok(attendance.includes("Nhân viên (mã thẻ hoặc tên), Ngày, Giờ vào và Giờ ra (không bắt buộc)."));
+    assert.ok(read("pb_mission/static/src/js/pb_mission.js").includes('patterns: _t("Patterns")'));
+    assert.match(read("pb_mission/static/src/xml/pb_mission.xml"), /class="pbms-rail"[^>]*t-ref="lensRail"/);
+    assert.match(read("pb_mission/static/src/js/pb_mission.js"), /rail\.el\?\.querySelector\('\[aria-current="page"\]'\)\?\.scrollIntoView\(\{\s*block: "nearest", inline: "nearest"/);
+    assert.ok(read("pb_mission/i18n/vi_VN.po").includes('msgid "Patterns"\nmsgstr "Xoay ca"'));
+    assert.ok(read("tools/help-video/cases/office.make-a-shift-pattern.js").includes("Trong Xoay ca"));
 });
 
 test("Vietnamese Today describes clock times, late minutes and the filter accurately", () => {
