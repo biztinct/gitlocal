@@ -33,7 +33,7 @@ class TestCatalogue(BaseCase):
             with self.subTest(key=row['key']):
                 self.assertIn(row['role'], ('employee', 'office'))
                 employee = row['role'] == 'employee'
-                fields = {'pages'} if employee else {'screen', 'access'}
+                fields = {'pages'} if employee else {'screen', 'access', 'learn'}
                 self.assertEqual(set(row), {'key', 'order', 'group', 'role', 'shape', 'langs'} | fields)
                 self.assertIs(type(row['order']), int)
                 self.assertGreater(row['order'], 0)
@@ -60,6 +60,16 @@ class TestCatalogue(BaseCase):
                         self.assertIsInstance(choices, list)
                         self.assertEqual(len(choices), len(set(choices)))
                         self.assertTrue(set(choices).issubset(row['langs']))
+
+    def test_learn_mapping(self):
+        expected = {
+            'office.run-a-pay-run': ['runpayroll', 'payruns'],
+            'office.close-the-time': ['wfclose'],
+            'office.approve-leave': ['wftime'],
+            'office.add-an-employee': ['employees'],
+        }
+        self.assertEqual({key: row['learn'] for key, row in videos.catalogue().items()
+                          if row['role'] == 'office'}, expected)
 
     def test_first_guides_and_group_order(self):
         guides = videos.catalogue()
@@ -324,6 +334,29 @@ class TestHelpRoutes(HttpCase):
         self.assertEqual(self.url_open('/my/help-videos').status_code, 404)
         self.assertEqual(self.url_open(f'{MEDIA}{key}/en.mp4').status_code, 404)
 
+    def test_offer_as_portal_and_without_menu(self):
+        key = 'office.run-a-pay-run'
+        screen = videos.catalogue()[key]['screen']
+        self._put(key, 'en.en')
+        self._put('start.sign-in-and-home')
+        model = self.env['pb.help.videos']
+        question = 'How do I run payroll?'
+        self.assertFalse(model.with_user(self.portal).offer(question, screen))
+        self.assertFalse(model.with_user(self.visitor).offer('How do I sign in?'))
+        def portal_offer(text):
+            return self.make_jsonrpc_request('/web/dataset/call_kw/pb.help.videos/offer', {
+                'model': 'pb.help.videos', 'method': 'offer', 'args': [text, screen], 'kwargs': {},
+            })
+
+        self.assertEqual(portal_offer(question), [])
+        offered = portal_offer('How do I sign in?')
+        self.assertEqual([r['key'] for r in offered], ['start.sign-in-and-home'])
+        self.assertNotIn('learn', offered[0])
+        self.internal.group_ids |= self.env.ref('om_hr_payroll.group_hr_payroll_manager')
+        with patch.object(videos, '_office_visibility', return_value={'items': {}, 'sections': {}}):
+            self.assertFalse(model.with_user(self.internal).offer(question, screen))
+            self.assertFalse(model.with_user(self.internal).office_guides())
+
     def test_office_is_private(self):
         key = 'office.run-a-pay-run'
         (self.root / key).mkdir()
@@ -351,6 +384,8 @@ class TestHelpRoutes(HttpCase):
                 visibility['sections'].get(menu.section_id.id) != 'on'):
             self.skipTest('This database has restricted the Payroll menu')
         self.assertEqual([v['key'] for v in model.office_guides()], [key])
+        self.assertEqual(model.office_guides()[0]['learn'], ['runpayroll', 'payruns'])
+        self.assertEqual([v['key'] for v in model.offer('How do I run payroll?')], [key])
         path = f'/help-videos/media/{key}/en.id.mp4'
         reply = self.url_open(path, headers={'Range': 'bytes=2-5'})
         self.assertEqual((reply.status_code, reply.content), (206, DATA[2:6]))

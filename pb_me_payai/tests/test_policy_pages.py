@@ -3,6 +3,9 @@
 never called: `_send` is replaced for every request."""
 import html
 import json
+from pathlib import Path
+from tempfile import TemporaryDirectory
+from unittest.mock import patch
 
 from odoo import http
 from odoo.tests import HttpCase, tagged
@@ -58,6 +61,35 @@ class TestPolicyPages(HttpCase):
         self.assertIn('From the policy', res.text)
         self.assertIn('2. Wedding leave', res.text)
         self.assertEqual(len(fake.calls), 1)
+
+    def test_optional_video_after_each_result(self):
+        self.authenticate(self.share.login, PASSWORD)
+        path = '/my/ask-policy'
+        question = 'How do I sign in?'
+        key = 'start.sign-in-and-home'
+        with TemporaryDirectory() as folder:
+            self.env['ir.config_parameter'].sudo().set_param('pb_help_videos.media_dir', folder)
+            self.assertNotIn('data-pbhv-open', self.url_open(path).text)
+            result = dict(question=question, answer='Example', sources=[], state='answered')
+            with patch.object(type(self.Answer), 'ask', return_value=result):
+                empty = self._post(path, {'question': question})
+                self.assertEqual(empty.status_code, 200)
+                self.assertNotIn('data-pbhv-open', empty.text)
+                if 'pb.help.videos' not in self.env:
+                    return
+                # A new media root avoids the empty directory's availability cache.
+                root = Path(folder) / 'ready'
+                (root / key).mkdir(parents=True)
+                (root / key / 'en.en.mp4').write_bytes(b'example')
+                self.env['ir.config_parameter'].sudo().set_param('pb_help_videos.media_dir', str(root))
+                for state in ('answered', 'not_found', 'failed', 'limit_person', 'limit_company'):
+                    result['state'] = state
+                    page = self._post(path, {'question': question})
+                    self.assertEqual(page.status_code, 200, state)
+                    self.assertIn('data-pbhv-open="%s"' % key, page.text, state)
+                    self.assertIn('Watch: Sign in and look around your Home page', page.text, state)
+                result['question'] = 'What is the holiday policy?'
+                self.assertNotIn('data-pbhv-open', self._post(path, {'question': result['question']}).text)
 
     # P22 — cannot answer: says so, and offers Ask HR with the question in it
     def test_p22_not_found_offers_ask_hr(self):

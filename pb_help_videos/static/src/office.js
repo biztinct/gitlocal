@@ -9,7 +9,7 @@ import { session } from "@web/session";
 import { hubPlace } from "@pb_hub/js/hub_place";
 import { ic } from "@pb_import_kit/js/import_icons";
 import { LEARN_LENSES } from "@pb_learn/hub/learn_hub";
-import { choices, matchesScreen, Playback, preferencesFor } from "./office_logic";
+import { choices, duration, matchesScreen, Playback, preferencesFor, startingGuide } from "./office_logic";
 
 const languages = { en: "English", vi: "Tiếng Việt", id: "Bahasa Indonesia" };
 
@@ -53,9 +53,7 @@ class GuideRows extends Component {
     static template = "pb_help_videos.GuideRows";
     static props = { guides: Array, select: Function };
     ic = ic;
-    duration(guide) {
-        return _t("%s s", guide.seconds);
-    }
+    duration = duration;
 }
 
 class GuideDialog extends Component {
@@ -86,8 +84,7 @@ registry.category("services").add("pb_help_videos", {
     dependencies: ["orm", "dialog", "notification"],
     start(env, { orm, dialog, notification }) {
         const list = () => orm.call("pb.help.videos", "office_guides", []);
-        function show(guides) {
-            const opener = document.activeElement;
+        function show(guides, opener = document.activeElement) {
             dialog.add(GuideDialog, { guides }, {
                 onClose: () => opener?.focus({ preventScroll: true }),
             });
@@ -95,11 +92,11 @@ registry.category("services").add("pb_help_videos", {
         return {
             list, show,
             preferences: preferencesFor(session.db, user.userId),
-            async open(key) {
+            async open(key, opener = document.activeElement, lang) {
                 try {
                     const guide = (await list()).find((g) => g.key === key);
                     if (guide) {
-                        show([guide]);
+                        show([startingGuide(guide, lang)], opener);
                         return true;
                     }
                 } catch {

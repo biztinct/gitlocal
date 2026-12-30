@@ -71,17 +71,17 @@ function player(storage = new Map(), link, standalone = false) {
         showModal() { this.open = true; },
     };
     const app = new Player();
-    const hint = { ...focusable(), dataset: otherRow.dataset };
+    const hint = { ...focusable(), matches: () => true, dataset: { ...otherRow.dataset, pbhvOpen: otherRow.dataset.key } };
     app.el = {
         ownerDocument: { querySelector: () => library, getElementById: key => key === "real-anchor" },
         querySelector: s => s === "dialog" ? dialog : all,
-        querySelectorAll: () => [hint],
+        querySelectorAll: () => [],
     };
     app.start();
     const open = (lang, choices = {}) => app.open({
         dataset: { src: "/clip/" + lang, lang, pageLang: lang, voices: "en,vi,id", captions: "en,vi,id", ...choices },
     });
-    return { voice, captions, hints, track, video, open, window, all, back, close, library,
+    return { document: app.el.ownerDocument, voice, captions, hints, track, video, open, window, all, back, close, library,
         directory, dialog, linkedRow, otherRow, list, media, heading, search, empty, hint };
 }
 
@@ -194,7 +194,7 @@ test("the full sheet searches, plays, returns to the same result and restores fo
     p.close.click();
     assert.ok(p.video.paused && !p.dialog.open);
     assert.equal(p.window.focused, p.all);
-    p.hint.click();
+    p.document.click({ target: { closest: () => p.hint }, preventDefault() {} });
     assert.equal(p.video.url, "/payslip/en.vi.mp4");
     p.back.click();
     p.close.click();
@@ -235,4 +235,24 @@ test("standalone library keeps one list and returns it on close", () => {
     assert.equal(p.window.focused, p.linkedRow);
     p.all.click({ ctrlKey: true, preventDefault() { assert.fail("link was intercepted"); } });
     assert.ok(!p.dialog.open);
+});
+
+test("answer buttons reopen the same directory video and restore focus without forcing captions", () => {
+    for (const saved of [null, "off", "vi"]) {
+        const { document, dialog, video, captions, window } = player(new Map([["pb.helpVideos.captions", saved]]));
+        const button = { matches: () => false, dataset: { pbhvOpen: "unknown" }, focus() { window.focused = this; } };
+        const press = () => document.click({ target: { closest: () => button }, preventDefault() {} });
+        press();
+        assert.equal(video.loads, 0);
+        button.dataset.pbhvOpen = "pay.open-your-payslip";
+        for (let n = 1; n <= 2; n++) {
+            press();
+            assert.equal(video.loads, n);
+            assert.equal(video.url, "/payslip/en.id.mp4");
+            assert.equal(captions.value, saved || "off");
+            dialog.close();
+            assert.equal(window.focused, button);
+            assert.equal(video.paused, true);
+        }
+    }
 });

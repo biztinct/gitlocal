@@ -37,12 +37,28 @@ class PbMePayaiPortal(PbAskHrPortal):
             _logger.warning('pb_me_payai: readiness check failed', exc_info=True)
             return False
 
+    def _pbpa_videos(self, result):
+        env = request.env
+        if not result or result['state'] not in (
+                'answered', 'not_found', 'failed', 'limit_person', 'limit_company'):
+            return []
+        if 'pb.help.videos' not in env:
+            return []
+        try:
+            with env.cr.savepoint(flush=False):
+                return env['pb.help.videos']._offer(env.user, result['question'], role='employee')
+        except Exception:
+            # Optional help cannot roll back an answer or log the question.
+            _logger.warning('Could not load help videos for this answer')
+            return []
+
     def _pbpa_page(self, emp, result=None):
         docs = request.env['pb.policy.answer']._documents(emp)
         values = {
             'page_name': 'pbpa_ask',
             'policies': [d.name for d in docs if d.section_ids][:30],
             'result': result,
+            'help_videos': self._pbpa_videos(result),
             'max_question': MAX_QUESTION,
         }
         return request.render('pb_me_payai.portal_ask_policy', values)

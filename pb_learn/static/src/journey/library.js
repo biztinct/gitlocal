@@ -384,7 +384,7 @@ export function pathStripHTML(model) {
 const RING_LABEL = { done: "libRingDone", started: "libRingStarted", none: "libRingNone" };
 
 /** One screen's row (S4): ring, title, one line, at most three doors. */
-export function rowHTML(row) {
+export function rowHTML(row, ui = {}) {
     const s = row.station;
     const status = row.status === "menu"
         ? `<span class="lrn-lib-tag menu">${ic("lock")}${esc(T("notVisible"))}</span>`
@@ -398,6 +398,9 @@ export function rowHTML(row) {
     if (row.doors.try) {
         chips.push(`<button type="button" class="lrn-lib-chip" data-scenario="${esc(row.doors.try)}" data-mode="try"
             >${ic("flask")}${esc(T("scTry"))}</button>`);
+    }
+    if (chips.length < 3 && ui.stationActions) {
+        chips.push(ui.stationActions(s));
     }
     return `<li class="lrn-lib-row ${row.ring}" tabindex="0" data-lib-row="${esc(s.key)}">
         <span class="lrn-lib-ring ${row.ring}" role="img" aria-label="${esc(T(RING_LABEL[row.ring]))}"
@@ -423,7 +426,7 @@ export function browseHTML(model, screens, ui = {}) {
                 <span class="lrn-lib-gname">${esc(groupName(g.key, screens))}</span>
                 <span class="lrn-lib-gcount">${done}${SP}/${SP}${g.rows.length}</span>
                 <span class="lrn-lib-gchev">${ic("chevron-down")}</span></button></h3>
-            <ul class="lrn-lib-rows" id="lrn-lib-g-${g.key}">${g.rows.map(rowHTML).join("")}</ul>
+            <ul class="lrn-lib-rows" id="lrn-lib-g-${g.key}">${g.rows.map((row) => rowHTML(row, ui)).join("")}</ul>
         </section>`;
     }).join("")}</div>`;
 }

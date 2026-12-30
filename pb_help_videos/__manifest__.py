@@ -1,7 +1,7 @@
 {
     'name': 'Help videos',
     'summary': 'Short guides for employees and the back office',
-    'version': '19.0.1.2.2',
+    'version': '19.0.1.2.4',
     'category': 'Human Resources',
     'author': 'Payobook',
     'license': 'LGPL-3',
@@ -11,6 +11,7 @@
         'web.assets_backend': [
             'pb_help_videos/static/src/office_logic.js',
             'pb_help_videos/static/src/office.js',
+            'pb_help_videos/static/src/offers.js',
             'pb_help_videos/static/src/office.xml',
             'pb_help_videos/static/src/office.scss',
         ],

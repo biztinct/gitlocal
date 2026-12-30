@@ -78,7 +78,7 @@ export class HelpVideos extends Interaction {
             this.showList();
         });
         this.addListener(this.back, "click", () => this.showList(true));
-        for (const row of this.el.querySelectorAll(".pbhv-action.pbhv-row, .pbhv-related .pbhv-row")) {
+        for (const row of this.el.querySelectorAll(".pbhv-related .pbhv-row")) {
             this.addListener(row, "click", () => this.open(row));
         }
         this.rows = new Map();
@@ -89,6 +89,15 @@ export class HelpVideos extends Interaction {
                 this.open(row);
             });
         }
+        // Use only this person's directory. A button never supplies a URL.
+        this.addListener(this.el.ownerDocument, "click", (event) => {
+            const button = event.target.closest?.("[data-pbhv-open]");
+            const row = button && this.rows.get(button.dataset.pbhvOpen);
+            if (!row || this.dialog.open) return;
+            event.preventDefault();
+            this.returnRow = null;
+            this.open(row, false, button);
+        });
         this.search = this.directory.querySelector("input");
         this.addListener(this.search, "input", () => this.filter(this.search.value));
         this.filter(this.search.value);
@@ -161,7 +170,7 @@ export class HelpVideos extends Interaction {
         this.directory.querySelector(".pbhv-empty").hidden = found;
     }
 
-    open(row, linked = false) {
+    open(row, linked = false, button = null) {
         const { src, title, lang, pageLang, voices, captions } = row.dataset;
         this.screen = lang;
         this.source = src;
@@ -170,8 +179,10 @@ export class HelpVideos extends Interaction {
         const captionChoices = captions ? captions.split(",") : [];
         // Shared links start with captions without changing a saved Off choice.
         const showCaptions = linked && preferred === "off";
+        const answer = button && !button.matches(".pbhv-action");
+        const saved = answer && !captionChoices.includes(preferred) ? "off" : preferred;
         choose(this.captions, [...captionChoices, "off"],
-            showCaptions ? pageLang : preferred || pageLang, lang);
+            showCaptions ? pageLang : saved || pageLang, lang);
         this.error.hidden = true;
         this.list.hidden = true;
         this.media.hidden = false;
@@ -185,7 +196,7 @@ export class HelpVideos extends Interaction {
             related.scrollTop = 0;
         }
         if (!this.dialog.open) {
-            this.opener = linked ? this.all : row;
+            this.opener = linked ? this.all : button || row;
             this.dialog.showModal();
         }
         this.dialog.scrollTop = 0;

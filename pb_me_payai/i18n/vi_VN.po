@@ -1071,3 +1071,13 @@ msgstr ""
 #: model_terms:ir.ui.view,arch_db:pb_me_payai.portal_my_policies
 msgid "Word"
 msgstr "Word"
+
+#. module: pb_me_payai
+#: model_terms:ir.ui.view,arch_db:pb_me_payai.portal_ask_policy
+msgid "Show me how"
+msgstr "Xem hướng dẫn"
+
+#. module: pb_me_payai
+#: model_terms:ir.ui.view,arch_db:pb_me_payai.portal_ask_policy
+msgid "Watch: %s"
+msgstr "Xem: %s"

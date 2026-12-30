@@ -1,0 +1,142 @@
+const { test } = require("node:test");
+const assert = require("node:assert/strict");
+const content = require("../../pb_learn/static/content/learn_content.json");
+const rows = require("../data/catalog.json").filter(row => row.role === "office");
+const tick = () => new Promise(resolve => setImmediate(resolve));
+
+test("the five links point to real lessons and only office recordings", () => {
+    assert.deepEqual(Object.fromEntries(rows.map(r => [r.key, r.learn])), {
+        "office.run-a-pay-run": ["runpayroll", "payruns"],
+        "office.add-an-employee": ["employees"],
+        "office.approve-leave": ["wftime"],
+        "office.close-the-time": ["wfclose"],
+    });
+    for (const key of rows.flatMap(r => r.learn)) {
+        assert.equal(content.stations.find(s => s.key === key)?.kind, "lesson");
+    }
+});
+
+test("the real drawer, embedded dispatch, guide-only dispatch and Learn buttons", async (t) => {
+    const { load, summary } = await import("../../pb_learn/tests/js/harness.mjs");
+    t.after(summary);
+    const pb = globalThis.__pb;
+    const stub = pb.stub;
+    // Preserve the previous implementation for each super call.
+    pb.stub = spec => spec !== "@web/core/utils/patch" ? stub(spec) : {
+        patch(target, methods) {
+            const base = Object.create(Object.getPrototypeOf(target), Object.getOwnPropertyDescriptors(target));
+            Object.setPrototypeOf(methods, base);
+            Object.assign(target, methods);
+        },
+    };
+    globalThis.window = { matchMedia: () => ({ matches: false }) };
+    globalThis.document = { querySelector: () => null };
+    const runtime = "@pb_learn/engine/runtime";
+    const coach = "@pb_learn/coach/coach";
+    const journey = "@pb_learn/journey/journey";
+    const library = "@pb_learn/journey/library";
+    const { RT } = await load(runtime);
+    RT.chrome = content.chrome;
+    RT.lang = "en";
+    const { CoachHost } = await load(coach, [runtime, "@pb_learn/engine/glossary"]);
+    const { LearnJourney } = await load(journey, [runtime, library]);
+    const { rowHTML } = await load(library);
+    await load("@pb_help_videos/offers", [runtime, coach, journey, "@pb_help_videos/office_logic"]);
+    const video = { ...rows[2], seconds: 101, pictures: { vi: { seconds: 107 } }, titles: { en: "Approve <leave>", vi: "Duyệt nghỉ phép" } };
+    const opened = [];
+    const env = { services: {
+        pb_help_videos: { open: (...args) => opened.push(args) },
+        orm: { call: async () => [video] },
+    } };
+    const noop = () => {};
+    const host = Object.assign(Object.create(CoachHost.prototype), {
+        env, state: { turns: [] }, _scrollFallback: noop, _onGuideAnswer: noop, _offers: () => false,
+    });
+    assert.equal(host._chatEntry(), null); // optional chat loads later
+    const { AiInsightChatEmbedded } = await load("@pb_payroll_ai_insights/components/ai_insight_chat/ai_insight_chat");
+    assert.equal(host._chatEntry().Component, AiInsightChatEmbedded);
+    host._chatEntry(); // no duplicate hook
+    const chat = Object.assign(Object.create(AiInsightChatEmbedded.prototype), {
+        env, state: { messages: [] }, _scrollToBottom: noop, _readHelper: noop, _marker: noop, _markGuide: noop,
+        props: { helper: { onGuideAnswer: noop, explain: () => ({ matched: false }) } },
+        sendMessage(args) {
+            assert.equal(args.extraChips, null);
+            this._pushMessage({ role: "assistant", content: "Answer", extra: [{ route: "guide" }] });
+        },
+    });
+    const note = { en: "Help", vi: "Trợ giúp" };
+    const approval = { matched: true, label: note, source_kind: "screen", key: "screen:wftimeoff",
+        lesson_station: "wftime", blocks: [] };
+    host.bundle = { stations: content.stations };
+    host.state.screen = "payruns";
+    const fromRuns = host._answerHTML(approval);
+    assert.match(fromRuns, /From the guide/);
+    assert.match(fromRuns, /data-act="c-lesson" data-station="wftime"/);
+    host.state.screen = "wftimeoff";
+    assert.match(host._answerHTML(approval), /About this screen/);
+    host.bundle = { stations: [] };
+    assert.doesNotMatch(host._answerHTML(approval), /data-act="c-lesson"/);
+    const answer = { matched: false };
+    host._explainInto = () => host._pushTurn({ kind: "guide", answer });
+    for (const embedded of [false, true]) {
+        for (const route of ["miss", "guide", "note", "choose", "practice", "explain", "payai"]) {
+            const turns = embedded ? chat.state.messages : host.state.turns;
+            turns.push({ role: "user", id: "q" + turns.length });
+            const reply = { route, note, choices: [], practice: {} };
+            if (route === "guide") reply.answer = answer;
+            if (route === "miss") delete reply.note;
+            if (embedded) await chat._dispatch("approve leave", reply, { spoken: false });
+            else await host._fallbackDispatch("approve leave", reply);
+            await tick();
+            const turn = turns.at(-1);
+            const chip = turn.extra.at(-1);
+            assert.equal(chip.label.en, "Watch: Approve <leave> · 1 min 41 s");
+            assert.equal(chip.label.vi, "Xem: Duyệt nghỉ phép · 1 phút 47 giây");
+            assert.equal(turn.extra.filter(c => c.route === "video").length, 1);
+            if (turn.kind) {
+                const html = host._turnHTML(turn, {});
+                assert.match(html, /lrn-i-play/);
+                assert.match(html, /Approve &lt;leave&gt;/);
+                assert.match(html, /data-act="c-extra"/);
+            } else {
+                assert.equal(turn.extra[0].route, "guide");
+            }
+        }
+    }
+    const opener = {};
+    const turn = host.state.turns.at(-1);
+    host.state.lang = "vi";
+    await host._extraChip(turn.id, 0, opener);
+    assert.deepEqual(opened.pop(), [video.key, opener, "vi"]);
+
+    let finish;
+    env.services.orm.call = () => new Promise(resolve => { finish = resolve; });
+    await host._fallbackDispatch("slow", { route: "note", note });
+    const original = host.state.turns.at(-1);
+    host.state.turns.push({ kind: "person" });
+    finish([{ ...video, seconds: 45 }]);
+    await tick();
+    assert.match(original.extra[0].label.en, / · 45 s$/);
+    assert.equal(host.state.turns.at(-1).extra, undefined);
+    env.services.orm.call = async () => { throw Error("offline"); };
+    await host._fallbackDispatch("offline", { route: "note", note });
+    await tick();
+    assert.equal(host.state.turns.at(-1).extra, undefined);
+
+    const lesson = Object.assign(Object.create(LearnJourney.prototype), {
+        lessonVideos: { guides: [] }, videoPlayer: env.services.pb_help_videos,
+        state: { stationKey: "wftime", view: "outline" }, bundle: { stations: content.stations, screens: [] },
+    });
+    assert.doesNotMatch(lesson._outlineBody(), /data-pbhv-lesson/);
+    lesson.lessonVideos.guides = [video];
+    assert.match(lesson._outlineBody(), /start-lesson[\s\S]+Watch the video · 1 min 41 s/);
+    assert.equal(lesson._stationActions({ key: "other" }, true), "");
+    assert.match(lesson._stationActions(lesson.current, true), />Video · 1 min 41 s</);
+    lesson.state.lang = RT.lang = "vi";
+    assert.match(lesson._outlineBody(), /Xem video · 1 phút 47 giây/);
+    const row = { station: lesson.current, doors: {}, ring: "none" };
+    assert.match(rowHTML(row, { stationActions: s => lesson._stationActions(s, true) }), />Video · 1 phút 47 giây</);
+    const button = { dataset: { pbhvLesson: video.key } };
+    lesson.onClick({ target: { closest: () => button } });
+    assert.deepEqual(opened.pop(), [video.key, button, "vi"]);
+});

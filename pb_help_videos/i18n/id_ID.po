@@ -25,13 +25,6 @@ msgid "Show me how"
 msgstr "Lihat caranya"
 
 #. module: pb_help_videos
-#. odoo-javascript
-#: model_terms:ir.ui.view,arch_db:pb_help_videos.row
-#: code:addons/pb_help_videos/static/src/office.js:0
-msgid "%s s"
-msgstr "%s dtk"
-
-#. module: pb_help_videos
 #: model_terms:ir.ui.view,arch_db:pb_help_videos.directory
 msgid "Search videos"
 msgstr "Cari video"
