@@ -207,7 +207,6 @@ export class ImportWizard extends Component {
         try {
             const res = await this.orm.call("pb.import.wizard", method, args);
             this.state.summary = res;
-            this.state.commitFailed = nextStep === 4 && !!res?.error;
             if (res && res.error) this.notif.add(res.error, { type: "warning" });
             // A refused submission must not show "Import complete". Earlier
             // review steps still need to show the rows that failed validation.

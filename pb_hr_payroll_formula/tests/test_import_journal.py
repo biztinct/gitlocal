@@ -1,5 +1,6 @@
 """Payroll imports must not require or grant access to Accounting."""
 import base64
+from unittest import SkipTest
 from unittest.mock import patch
 
 from odoo import Command
@@ -15,6 +16,9 @@ class TestImportJournal(TransactionCase):
     @classmethod
     def setUpClass(cls):
         super().setUpClass()
+        if not cls.env['ir.module.module'].search_count([
+                ('name', '=', 'om_hr_payroll_account'), ('state', '=', 'installed')]):
+            raise SkipTest('Import journal tests require the payroll accounting extension')
         cls.company, cls.other = cls.env['res.company'].create([
             {'name': 'Import journal payroll'}, {'name': 'Import journal other'},
         ])
@@ -25,7 +29,7 @@ class TestImportJournal(TransactionCase):
                 'type': 'general', 'sequence': sequence,
             })
 
-        journal(cls.other, 'OUT', -30)
+        cls.outside = journal(cls.other, 'OUT', -30)
         cls.expected = journal(cls.company, 'PAY', -20)
         cls.alternate = journal(cls.company, 'ALT', -10)
         cls.scheme = cls.env['hr.formula.config'].with_company(cls.company).create({
@@ -99,6 +103,71 @@ class TestImportJournal(TransactionCase):
         explicit = self.Batch.create(dict(self.vals, payroll_journal_id=self.expected.id))
         self.assertEqual(explicit.payroll_journal_id.id, self.expected.id)
 
+    def test_chosen_journal_can_belong_to_another_company(self):
+        batch = self.Batch.create(dict(self.vals, payroll_journal_id=self.outside.id))
+        self.assertEqual(batch._get_payroll_journal().id, self.outside.id)
+        self.scheme.payroll_journal_id = self.outside
+        batch.payroll_journal_id = False
+        self.assertEqual(batch._get_payroll_journal().id, self.outside.id)
+        self.assertFalse(batch.env['account.journal'].has_access('read'))
+
+    def _operator(self, login, *groups):
+        return self.env['res.users'].with_context(no_reset_password=True).create({
+            'name': login, 'login': login, 'company_id': self.company.id,
+            'company_ids': [Command.set((self.company | self.other).ids)],
+            'group_ids': [Command.set(self.payroll.group_ids.ids + [self.env.ref(g).id for g in groups])],
+        })
+
+    def test_second_operator_can_process_with_only_the_other_company_selected(self):
+        employee = self._employee_with_contract()
+        # The preparer sees both companies. The processor has only the
+        # employee's company selected, not the batch's company.
+        self.payroll.write({'company_ids': [Command.link(self.other.id)]})
+        batch = self.Batch.with_context(allowed_company_ids=(self.company | self.other).ids).create(dict(
+            self.vals, company_id=self.other.id, payroll_journal_id=self.outside.id,
+            state='validated', one_time=True, import_line_ids=[Command.create({
+                'employee_id': employee.id, 'state': 'validated', 'raw_data_json': '{"BASIC":18000000}',
+            })]))
+        second = self._operator('journal_processor', 'hr.group_hr_user', 'hr_contract.group_hr_contract_manager')
+        batch = batch.with_user(second).with_context(allowed_company_ids=self.company.ids)
+        self.assertNotIn(batch.company_id, batch.env.companies)
+        self.assertFalse(batch.env['account.journal'].has_access('read'))
+        apply_context(batch).action_process()
+        self.assertEqual(batch.state, 'done')
+        self.assertEqual(batch.created_payslip_ids.employee_id.id, employee.id)
+        self.assertEqual(batch.created_payslip_ids.journal_id.id, self.outside.id)
+        self.assertEqual(batch.payslip_run_id.journal_id.id, self.outside.id)
+
+    def _archive_general_journals(self):
+        self.env['account.journal'].with_company(self.company).search([
+            ('company_id', '=', self.company.id), ('type', '=', 'general'),
+        ]).write({'active': False})
+
+    def test_accounting_user_keeps_lookup_and_default_creation(self):
+        accountant = self._operator('journal_accountant', 'account.group_account_manager')
+        batch = self.Batch.with_user(accountant).create(dict(self.vals))
+        self.assertTrue(batch.env['account.journal'].has_access('read'))
+        batch.payroll_journal_id = False
+        self.assertEqual(batch._get_payroll_journal().id, self.expected.id)
+        self._archive_general_journals()
+        journal_id = batch._get_payroll_journal().id
+        self.assertEqual(batch.payroll_journal_id.id, journal_id)
+        self.assertEqual(batch.payroll_journal_id.create_uid.id, accountant.id)
+        self.assertEqual(batch.payroll_journal_id.company_id.id, self.company.id)
+
+    def test_missing_journal_stops_before_processing_any_row(self):
+        self._archive_general_journals()
+        batch = self.Batch.with_context(lang='en_US').create(dict(
+            self.vals, state='validated', create_payslips=True,
+            import_line_ids=[Command.create({'state': 'validated'}) for _ in range(2)]))
+        self.assertFalse(batch.payroll_journal_id)
+        with self.assertRaisesRegex(UserError, 'Ask your payroll manager to choose a payroll journal'):
+            apply_context(batch).action_process()
+        self.assertEqual(batch.state, 'validated')
+        self.assertEqual(batch.import_line_ids.mapped('state'), ['validated', 'validated'])
+        self.assertFalse(batch.created_payslip_ids)
+        self.assertFalse(batch.payslip_run_id)
+
     def test_guided_csv_upload_without_accounting(self):
         if 'pb.import.wizard' not in self.env:
             self.skipTest('The guided import module is optional')
@@ -115,9 +184,7 @@ class TestImportJournal(TransactionCase):
         self.assertEqual(batch.payroll_journal_id.id, self.expected.id)
         self.assertEqual(batch.create_uid.id, self.payroll.id)
 
-    def _validated_upload(self):
-        if 'pb.import.wizard' not in self.env:
-            self.skipTest('The guided import module is optional')
+    def _employee_with_contract(self):
         env = self.env['hr.employee'].with_company(self.company).env
         employee = env['hr.employee'].create({
             'name': 'Test Employee', 'barcode': 'IJ001', 'company_id': self.company.id,
@@ -132,6 +199,13 @@ class TestImportJournal(TransactionCase):
             'name': 'Basic pay', 'config_id': self.scheme.id, 'code': 'BASIC',
             'column_type': 'input', 'data_source': 'manual', 'net_role': 'earning',
         })
+        return employee
+
+    def _validated_upload(self):
+        if 'pb.import.wizard' not in self.env:
+            self.skipTest('The guided import module is optional')
+        employee = self._employee_with_contract()
+        env = self.env['hr.employee'].with_company(self.company).env
         env['hr.payroll.import.batch']._approval_seed_default(self.company)
         env['biz.approval.seed'].set_no_approval_needed(self.company, 'loads')
         self.payroll.write({'group_ids': [Command.link(self.env.ref(group).id) for group in
@@ -162,10 +236,9 @@ class TestImportJournal(TransactionCase):
         self.assertEqual(run.slip_ids, batch.created_payslip_ids)
         self.assertEqual(run.slip_ids.employee_id.id, employee.id)
         for record in (run, run.slip_ids):
-            if 'journal_id' in record._fields:
-                self.assertEqual(record.journal_id.id, self.expected.id)
-                with self.assertRaises(AccessError):
-                    record.journal_id.read(['name'])
+            self.assertEqual(record.journal_id.id, self.expected.id)
+            with self.assertRaises(AccessError):
+                record.journal_id.read(['name'])
         self.assertFalse(wizard.env['account.move'].has_access('read'))
 
     def _fail_run_creation(self, direct):

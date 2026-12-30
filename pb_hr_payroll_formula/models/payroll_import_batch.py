@@ -1556,6 +1556,10 @@ class HrPayrollImportBatch(models.Model):
         if self.formula_config_id.cycle_type == 'mid_cycle':
             self._check_mid_cycle_overlap()
 
+        # Report a missing journal once, before the per-row error handler.
+        if self.create_payslips and 'journal_id' in self.env['hr.payslip']._fields:
+            self._get_payroll_journal()
+
         self.state = 'processing'
 
         if self.formula_config_id.use_proration:
@@ -1716,7 +1720,7 @@ class HrPayrollImportBatch(models.Model):
                         run_vals['pb_std_work_days'] = self.pb_std_work_days
                     Run = self.env['hr.payslip.run']
                     # The accounting extension defaults both models by searching
-                    # journals. Use the same company-checked ID on both creates.
+                    # journals. Use the same journal ID on both creates.
                     if 'journal_id' in Run._fields:
                         run_vals['journal_id'] = self._get_payroll_journal().id
                     run = Run.create(run_vals)
@@ -3926,32 +3930,21 @@ class HrPayrollImportBatch(models.Model):
         3) First general journal for the company
         4) Create a default general payroll journal if none exist
         """
-        self.ensure_one()
-        self.check_access('write')
-        company = self.company_id
-        if not company or company not in self.env.companies:
-            raise UserError(_("Select the company for this pay import first."))
-        Journal = self.env['account.journal']
-        chosen = self.payroll_journal_id or self.formula_config_id.payroll_journal_id
-        # Only the ID may cross this boundary. Keep normal record rules for
-        # accounting users. Never create a journal with elevated rights.
-        can_read = Journal.has_access('read')
-        lookup = Journal if can_read else Journal.sudo()
-        domain = [('company_id', '=', company.id)]
-        if chosen:
-            domain.append(('id', '=', chosen.id))
-        else:
-            domain.append(('type', '=', 'general'))
-        journal = lookup.with_context(active_test=not bool(chosen)).search(
-            domain, limit=1, order='sequence, id')
+        if self.payroll_journal_id:
+            return self.payroll_journal_id
+        if self.formula_config_id.payroll_journal_id:
+            return self.formula_config_id.payroll_journal_id
+
+        journal = self._get_first_general_journal(self.company_id, for_batch_create=True)
         if journal:
-            return Journal.browse(journal.ids)
-        if not chosen and can_read:
-            journal = self._get_or_create_default_payroll_journal()
-            if journal:
-                self.payroll_journal_id = journal.id
-                return journal
-        raise UserError(_("Ask your payroll manager to choose a payroll journal for this company."))
+            return journal
+        if not self.env['account.journal'].has_access('read'):
+            raise UserError(_("Ask your payroll manager to choose a payroll journal for this company."))
+        journal = self._get_or_create_default_payroll_journal()
+        if journal:
+            self.payroll_journal_id = journal.id
+            return journal
+        raise UserError(_("No general journal found for company %s. Please set a Payroll Journal on the batch or configuration.") % (self.company_id.display_name,))
 
     def _get_first_general_journal(self, company, *, for_batch_create=False):
         """Return the first general journal for a company, if any."""
