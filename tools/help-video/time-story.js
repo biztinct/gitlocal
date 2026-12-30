@@ -27,10 +27,14 @@ function scene(kit) {
   };
   const tab = async (en, vi, chapter) => {
     const name = lang === 'vi' ? vi : en;
-    const button = at('[data-coach="wf-time"] [role=tab]').filter({ has: page.getByText(name, { exact: true }) });
+    const tabs = '[data-coach="wf-time"] [role=tab]';
+    const label = page.getByText(name, { exact: true });
+    const button = at(tabs).filter({ has: label });
+    // Keyboard focus and hovering the label both open Learn. Outline the
+    // whole tab, but move to and click its icon through the safe pointer route.
     await tap(button, words('In Time, open {ui:' + en + '}.', 'Trong Chấm công, mở {ui:' + vi + '}.',
-      'Di Time, buka {ui:' + en + '}.'), chapter, { keyboard: true });
-    assert.equal(await button.getAttribute('aria-selected'), 'true');
+      'Di Time, buka {ui:' + en + '}.'), chapter, { pointAt: button.locator('.pbtimehub-lens__ic') });
+    await at(tabs + '.is-on').filter({ has: label }).waitFor();
   };
   return { show, tap, click, enter, tab, at, office };
 }

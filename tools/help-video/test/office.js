@@ -470,6 +470,29 @@ async function pointerSafety() {
   await desktop.moveOfficePointer(target(720, 80));
   assert.ok(path.every(([x, y]) => x <= 840 || y >= 180));
 
+  // Time opens with the pointer parked in the header. The tab icon is
+  // 14px wide and only 7px from text that triggers Learn on hover.
+  for (const widths of [[70, 50, 78], [90, 34, 95]]) {
+    let left = 280;
+    const tabs = widths.map(width => {
+      const icon = { x: left, y: 204, width: 14, height: 14 };
+      const label = { x: left + 21, y: 203, width, height: 16 };
+      left += width + 49;
+      return { icon, label };
+    });
+    const labels = tabs.map(tab => tab.label);
+    for (const { icon } of tabs) {
+      desktop.lastPoint = { x: 180, y: 22 };
+      path.length = 0;
+      path.push([180, 22]);
+      assert.ok(await desktop.moveOfficePointer(pointerTarget(icon, [], labels)));
+      assert.deepEqual(path.at(-1), [icon.x + 7, icon.y + 7]);
+      for (const r of labels) {
+        assert.ok(path.every(([x, y]) => x < r.x || x >= r.x + r.width || y < r.y || y >= r.y + r.height));
+      }
+    }
+  }
+
   const row = { x: 742, y: 294, width: 230, height: 38 };
   const dotted = [{ x: 425, y: 300, width: 170, height: 18 }, { x: 425, y: 318, width: 60, height: 18 }];
   const icon = { x: 795, y: 301, width: 24, height: 24 };

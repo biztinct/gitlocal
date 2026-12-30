@@ -268,7 +268,7 @@ test("the comparison control and its lesson use the same payslip label", () => {
     }
 });
 
-test("Inputs only reaches the final screen after a successful submission", async () => {
+test("Inputs allows retry after a refusal but blocks a duplicate after a lost response", async () => {
     const code = read("pb_import_wizard/static/src/js/import_wizard.js");
     const body = code.slice(code.indexOf("export class ImportWizard"), code.lastIndexOf("registry.category"));
     const Wizard = vm.runInNewContext(body.replace("export class", "class") + "\nImportWizard", {
@@ -276,25 +276,37 @@ test("Inputs only reaches the final screen after a successful submission", async
     });
     for (const result of [{ batch_id: 5, error: "Check this file" }, { pending: true }, { processed: 3 }, null]) {
         const wizard = new Wizard();
-        wizard.state = { step: 3, summary: { batch_id: 5 }, form: { file_name: "pay.csv", file_b64: "a" } };
+        wizard.state = { step: 3, commitFailed: false, summary: { batch_id: 5 }, form: { file_name: "pay.csv", file_b64: "a" } };
         const messages = [];
         wizard.notif = { add: text => messages.push(text) };
-        let calls = 0;
-        wizard.orm = { call: async () => {
-            calls++;
+        const calls = [];
+        const retry = { batch_id: 5, processed: 3 };
+        wizard.orm = { call: async (model, method, [id]) => {
+            calls.push([model, method, id]);
             if (!result) throw new Error("Lost response");
-            return result;
+            return calls.length === 1 ? result : retry;
         } };
         await wizard.commit();
+        const submit = ["pb.import.wizard", "do_process", 5];
+        assert.deepEqual(calls, [submit]);
         assert.equal(wizard.state.busyMsg, "Saving pay data…");
         assert.equal(wizard.state.loading, false);
         assert.equal(wizard.state.step, !result || result.error ? 3 : 4);
         assert.deepEqual(messages, result?.error ? [result.error] : []);
-        if (result) assert.equal(wizard.state.summary, result);
-        if (result && !result.error) continue;
+        if (result) {
+            assert.equal(wizard.state.summary, result);
+            assert.equal(wizard.state.commitFailed, false);
+            if (result.error) {
+                await wizard.commit();
+                assert.deepEqual(calls, [submit, submit]);
+                assert.equal(wizard.state.summary, retry);
+                assert.equal(wizard.state.step, 4);
+            }
+            continue;
+        }
         assert.ok(wizard.state.commitFailed);
         await wizard.commit();
-        assert.equal(calls, 1);
+        assert.deepEqual(calls, [submit]);
         let opened;
         wizard.action = { doAction: action => { opened = action; } };
         wizard.openBatch();
@@ -306,6 +318,17 @@ test("Inputs only reaches the final screen after a successful submission", async
         assert.equal(wizard.state.commitFailed, false);
         assert.equal(wizard.state.form.file_name + wizard.state.form.file_b64, "");
     }
+});
+
+test("Today keeps the tiles below the controls and separates names from times in a narrow list", () => {
+    const scss = read("pb_today/static/src/scss/pb_today.scss");
+    assert.match(scss, /\.pbtd-head\s*\{[^}]*display:\s*block/);
+    assert.match(scss, /\.pbtd-list\s*\{[^}]*container-type:\s*inline-size/);
+    assert.match(scss, /&__txt\s*\{[^}]*\.n\s*\{[^}]*display:\s*block/);
+    const narrow = scss.match(/@container \(max-width: (\d+)px\) \{([\s\S]*?)\n    \}/);
+    assert.ok(narrow && Number(narrow[1]) >= 472, "The list beside the map at recording width needs two lines");
+    assert.match(narrow[2], /\.pbtd-prow\s*\{[^}]*flex-wrap:\s*wrap/);
+    assert.match(narrow[2], /\.pbtd-story\s*\{[^}]*order:\s*1;[^}]*flex:\s*0 0 100%;[^}]*white-space:\s*normal/);
 });
 
 test("Vietnamese Today describes clock times, late minutes and the filter accurately", () => {

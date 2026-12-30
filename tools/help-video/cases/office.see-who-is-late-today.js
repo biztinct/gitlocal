@@ -27,8 +27,11 @@ async function run(kit) {
   await tap(late, words('Select {ui:Late} to see who missed their start time.',
     'Chọn {ui:Trễ} để xem ai trễ giờ vào ca.', 'Pilih {ui:Late} untuk melihat siapa yang terlambat.'),
   words('Compare arrival times', 'So sánh giờ vào', 'Bandingkan jam masuk'));
-  assert.equal(await late.getAttribute('aria-pressed'), 'true');
-  await show(row(lan.name).locator('.n'), words('Find Lan Nguyen in this list.', 'Tìm Lan Nguyen trong danh sách.', 'Cari Lan Nguyen di daftar ini.'));
+  await at('.pbtd-tile--rose[aria-pressed=true]').waitFor();
+  // Leave the pointer on Late. Check the actual name, including its last
+  // letter, rather than just the box that could contain a shortened name.
+  await show(row(lan.name).locator('.pbtd-who .n'), words('Find Lan Nguyen in this list.',
+    'Tìm Lan Nguyen trong danh sách.', 'Cari Lan Nguyen di daftar ini.'), undefined, { text: true, park: true });
   const story = row(lan.name).locator('.pbtd-story');
   assert.match(await kit.text(story), /08:30/);
   await show(story, words('Her shift starts at eight. She clocked in at eight thirty.',
@@ -44,6 +47,9 @@ async function run(kit) {
   await show(row(minh.name).locator('.pbtd-story'), words('Minh has no start time recorded. Check his shift before calling him.',
     'Minh chưa chấm công vào. Xem giờ ca trước khi gọi cho Minh.', 'Jam masuk Minh belum tercatat. Periksa sifnya sebelum menelepon.'));
   await click('.pbtd-clear', words('Choose @ to see everyone again.', 'Chọn @ để xem lại mọi người.', 'Pilih @ untuk melihat semua orang lagi.'));
+  await row(lan.name).waitFor();
+  await row(minh.name).waitFor();
+  await at('.pbtd-tile.is-on').waitFor({ state: 'detached' }).catch(() => {});
   await kit.check('Both people return after clearing the filter', async () =>
     await row(lan.name).isVisible() && await row(minh.name).isVisible() && !await at('.pbtd-tile.is-on').count());
 }

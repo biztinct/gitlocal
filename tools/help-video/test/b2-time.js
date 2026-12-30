@@ -26,7 +26,7 @@ function screen(lang) {
       if (chapter) screenWords(chapter, lang);
       cues.push({ title, chapter });
     },
-    async tap(el) { clicks.push(el.selector); }, async highlight() {},
+    async tap(el, options) { clicks.push(el.selector); this.lastTap = options; }, async highlight() {},
     async check(label, check) { assert.ok(await check(), label); checks.push(label); },
   };
   return kit;
@@ -39,6 +39,8 @@ test('Time tabs use the picture language for all three tracks', async () => {
       await scene(kit).tab(...pair, words('Choose', 'Chọn', 'Pilih'));
       const label = pair[lang === 'vi' ? 1 : 0];
       assert.ok(kit.clicks.at(-1).endsWith(' ' + label));
+      assert.ok(!kit.lastTap.keyboard);
+      assert.equal(kit.lastTap.pointAt.selector, kit.clicks.at(-1) + ' .pbtimehub-lens__ic');
       for (const line of Object.values(kit.cues.at(-1).title)) assert.ok(line.includes(label));
     }
   }

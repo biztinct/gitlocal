@@ -693,7 +693,7 @@
              role="radiogroup">
           <button t-foreach="state.modes" t-as="m" t-key="m.key"
                   type="button" role="radio"
-                  t-att-aria-checked="state.imp.mode === m.key"
+                  t-att-aria-checked="state.imp.mode === m.key ? 'true' : 'false'"
                   t-attf-class="pbaf-mode {{ state.imp.mode === m.key ? 'on' : '' }}"
                   t-on-click="() => this.setImportMode(m.key)">
             <span class="mi" t-out="kic(m.icon, 20)"/>

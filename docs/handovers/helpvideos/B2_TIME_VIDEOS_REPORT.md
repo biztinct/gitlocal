@@ -1,8 +1,29 @@
 # Time videos · batch 2
 
-**Ten scripts are ready for a first recording pass.** All use classic Workforce, the office role, the Back office group and invented people at DEMO Sunrise Trading. Each has three chapters and 9–11 captions. Each uses a wide 1280 × 720 picture in English and Vietnamese, with English, Vietnamese and Indonesian speech and captions. Indonesian defaults to the English picture.
+**Five Time cases passed run 1. The other five need a second recording.** All use classic Workforce, the office role, the Back office group and invented people at DEMO Sunrise Trading. Each has three chapters and 9–11 captions. Each uses a wide 1280 × 720 picture in English and Vietnamese, with English, Vietnamese and Indonesian speech and captions. Indonesian defaults to the English picture.
 
-Only offline checks were run. No database, application, browser, recorder, speech generation, commit, push or deployment was used. The first 40 public catalogue rows match the starting revision exactly. The ten new rows have no durations or playable tracks until the checked export. See [what remains](B2_NEEDS.md).
+## Run 1 fixes
+
+- Four cases gave a Time tab keyboard focus, which opened Learn over the tab. The recorder now outlines the tab, clicks its icon away from the help text and waits for the selected state. Both visibility samples and the overlay checks remain in force.
+- Hours grid closes the empty filter panel if open, centres Lan's row and uses the pointer to download the workbook. This leaves more room for Monday between the fixed columns. The empty filter message and Today's singular person count are [cosmetic follow-ups](B2_NEEDS.md).
+- **pb_today 19.0.1.6.3 → 19.0.1.6.4** restores the tile row below the controls. Another screen's style had pushed the tiles into a column. In a narrow list beside the map, shift details now wrap below the name. The case keeps the pointer on Late and checks the outline around the full name. A layout test covers the header and the narrow list.
+- The import wizard test now checks that a refusal allows the same batch to be submitted again. A lost response still blocks another submission. The wizard itself is unchanged.
+
+All 43 JavaScript tests, 20 office tests, three simulated seed tests and the captions, errors, phone, office and voice checks passed. The Today stylesheet compiled. Offline simulations checked the tab pointer paths and the Today and Hours grid steps in both languages, including open and closed filters. Browser access was blocked. The rendered layout and recordings still need checking. No application, database or recorder was run for these fixes.
+
+### Rerun only these five
+
+Keep the normal reset. If the snapshots are still from today in Vietnam, stop the practice app after any recording finishes and restart it from the worktree root with `sh tools/help-video/seed/b2.sh serve` to load the stylesheet. No re-seed is needed for the fixes. If the Vietnam date has changed, prepare fresh office copies and both main snapshots as described below.
+
+In the existing recording terminal, from `tools/help-video`, run these commands.
+
+```sh
+node run.js office.see-who-is-late-today --lang all
+node run.js office.check-hours-and-download --lang all
+node run.js office.upload-a-punch-file --lang all
+node run.js office.time-clock-stopped --lang all
+node run.js office.match-a-clock-number --lang all
+```
 
 ## Seed, snapshot and record
 
@@ -142,6 +163,7 @@ pb_schedule/__manifest__.py
 pb_schedule/i18n/vi_VN.po
 pb_today/__manifest__.py
 pb_today/i18n/vi_VN.po
+pb_today/static/src/scss/pb_today.scss
 tools/help-video/README.md
 tools/help-video/cases/office.approve-several-requests.js
 tools/help-video/cases/office.ask-overtime-for-someone.js

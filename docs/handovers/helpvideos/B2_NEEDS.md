@@ -1,6 +1,12 @@
 # Time videos · what still needs checking
 
-All ten requested tasks have a practice path in classic Workforce. No substitute task or owner decision is needed before the first recording pass. The [report](B2_TIME_VIDEOS_REPORT.md) has the commands, expected results and screen controls.
+Five Time cases passed run 1. Keep them and the four passing Pay recordings. The [report](B2_TIME_VIDEOS_REPORT.md) lists the five reruns and the practice app restart. No data changed.
+
+## Run 1 follow-up
+
+- Check both screen languages. The pointer should land on the tab icon without opening Learn. Check the Hours grid, Import and both Time clocks recordings. On Today, check that the tiles form a row and that Lan Nguyen, her 08:30 arrival and the late minutes are fully readable beside the map.
+- **Cosmetic issues left in place.** Hours grid can show an empty search message when no filter has been entered. The lesson closes the panel before reading the grid. Today can say “1 people” after filtering. The lesson highlights the name, time and late minutes instead of the count.
+- The practice log counts 54 empty-user errors and 54 unpacking errors. The supplied extract has no traceback or request details. If these recur, keep one full traceback with the time and case so the source can be checked. The failed steps themselves show a covered target.
 
 ## Before recording
 

@@ -28,6 +28,7 @@
 
     // ------------------------------------------------------------- header
     .pbtd-head {
+        display: block;
         flex: none;
         padding: 16px 22px 14px;
         background: var(--pbim-surface, #ffffff);
@@ -50,6 +51,7 @@
 
     .pbtd-meta {
         display: flex;
+        flex-wrap: wrap;
         align-items: center;
         gap: 8px;
         margin-top: 10px;
@@ -267,6 +269,7 @@
 
     // ------------------------------------------------------- people list
     .pbtd-list {
+        container-type: inline-size;
         min-width: 0;
         border-radius: var(--pbim-r, 14px);
         border: 1px solid var(--pbim-line, #E2E8F0);
@@ -356,6 +359,7 @@
         &__txt {
             min-width: 0;
             .n {
+                display: block;
                 font-size: 12.5px;
                 font-weight: 700;
                 color: var(--pbim-ink, #1B1733);
@@ -393,6 +397,20 @@
     }
     .pbtd-latepill { flex: none; }
     .pbtd-rowact { flex: none; }
+
+    // The sidebars and map can leave a narrow list even on a wide screen.
+    // Put the shift below the name instead of squeezing the two together.
+    @container (max-width: 640px) {
+        .pbtd-prow { flex-wrap: wrap; row-gap: 4px; }
+        .pbtd-who { flex: 1 1 145px; }
+        .pbtd-story {
+            order: 1;
+            flex: 0 0 100%;
+            padding-left: 42px;
+            white-space: normal;
+            overflow-wrap: anywhere;
+        }
+    }
 
     // D1 — checked in from a phone, in the field, with a photo on it. Drawn
     // as a chip and not as a pill, because it is not a STATE: somebody can be

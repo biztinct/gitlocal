@@ -28,6 +28,14 @@ async function run(kit) {
   await monday.waitFor();
   await show('.pbtr-date', words('Check the dates before you read the hours.', 'Kiểm tra ngày trước khi xem số giờ.',
     'Periksa tanggal sebelum membaca jam kerja.'), words('Check the totals', 'Kiểm tra tổng giờ', 'Periksa jumlah jam'));
+  // Leave room for Monday between the fixed person and total columns.
+  const filters = at('.pbtr .pbf-toggle');
+  if (await filters.getAttribute('aria-expanded') === 'true') {
+    await click(filters, words('Choose @ to give the grid more room.', 'Chọn @ để bảng có thêm chỗ.',
+      'Pilih @ agar tabel lebih lebar.'));
+    await at('.pbtr .pbf-toggle[aria-expanded=false]').waitFor();
+  }
+  await row.evaluate(el => el.scrollIntoView({ block: 'center', inline: 'nearest', behavior: 'instant' }));
   await show(row.locator('.pbtr-name'), words('Find Lan Nguyen on the left.', 'Tìm Lan Nguyen bên trái.', 'Cari Lan Nguyen di sebelah kiri.'));
   assert.equal(lan.days[start].normal, 8);
   await show(monday, words('Lan worked eight hours on Monday.', 'Thứ Hai Lan làm tám giờ.', 'Hari Senin Lan bekerja delapan jam.'));
@@ -41,8 +49,7 @@ async function run(kit) {
   words('Download the hours', 'Tải bảng giờ làm', 'Unduh jam kerja'));
   await kit.check('The selected week downloads as the exact workbook returned by the grid', async () => {
     await downloaded(kit.page, () => office.action(model, 'export_view', () => click('.pbtr-toolbar button.primary',
-      words('Choose @ to save this view.', 'Chọn @ để lưu bảng đang xem.', 'Pilih @ untuk menyimpan tampilan ini.'),
-      undefined, { keyboard: true }), range), (name, bytes, file) => {
+      words('Choose @ to save this view.', 'Chọn @ để lưu bảng đang xem.', 'Pilih @ untuk menyimpan tampilan ini.')), range), (name, bytes, file) => {
       assert.equal(name, file.filename);
       assert.match(name, /\.xlsx$/i);
       assert.equal(bytes.subarray(0, 2).toString(), 'PK');

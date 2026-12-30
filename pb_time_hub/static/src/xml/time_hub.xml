@@ -50,7 +50,7 @@
           <button t-foreach="lenses" t-as="l" t-key="l.key"
                   class="pbtimehub-lens__tab" role="tab"
                   t-att-class="{ 'is-on': state.lens === l.key }"
-                  t-att-aria-selected="state.lens === l.key"
+                  t-att-aria-selected="state.lens === l.key ? 'true' : 'false'"
                   t-on-click="() => this.onTab(l.key)">
             <span class="pbtimehub-lens__ic" t-out="ic(l.icon, 14)"/>
             <span t-esc="l.label"/>
