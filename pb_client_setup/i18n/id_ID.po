@@ -24162,6 +24162,7 @@ msgstr "Pusat biaya"
 #. odoo-python
 #: code:addons/pb_client_setup/models/company_packs.py:0
 #: code:addons/pb_client_setup/controllers/answers.py:0
+#: code:addons/pb_client_setup/models/workbook.py:0
 msgid "Country"
 msgstr "Negara"
 
@@ -24721,6 +24722,7 @@ msgstr "Minta administrator Pengaturan membuka bagian Merek untuk Anda."
 #. module: pb_client_setup
 #. odoo-python
 #: code:addons/pb_client_setup/controllers/answers.py:0
+#: code:addons/pb_client_setup/models/workbook.py:0
 msgid "Full name or work email"
 msgstr "Nama lengkap atau email kantor"
 
@@ -27020,24 +27022,28 @@ msgstr "Orang ini bukan anggota tim SDM. Mereka dapat membuka pertanyaan sebagai
 #. module: pb_client_setup
 #. odoo-python
 #: code:addons/pb_client_setup/controllers/answers.py:0
+#: code:addons/pb_client_setup/models/workbook.py:0
 msgid "Task name"
 msgstr "Nama tugas"
 
 #. module: pb_client_setup
 #. odoo-python
 #: code:addons/pb_client_setup/controllers/answers.py:0
+#: code:addons/pb_client_setup/models/workbook.py:0
 msgid "Type of task"
 msgstr "Jenis tugas"
 
 #. module: pb_client_setup
 #. odoo-python
 #: code:addons/pb_client_setup/controllers/answers.py:0
+#: code:addons/pb_client_setup/models/workbook.py:0
 msgid "Who does it"
 msgstr "Siapa yang mengerjakan"
 
 #. module: pb_client_setup
 #. odoo-python
 #: code:addons/pb_client_setup/controllers/answers.py:0
+#: code:addons/pb_client_setup/models/workbook.py:0
 msgid "Days from the start date"
 msgstr "Jumlah hari dari tanggal mulai"
 

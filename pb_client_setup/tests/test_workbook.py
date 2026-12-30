@@ -3,6 +3,7 @@ from io import BytesIO
 
 from openpyxl import load_workbook
 
+from odoo import Command
 from odoo.exceptions import AccessError, UserError
 from odoo.tests import TransactionCase, tagged
 
@@ -93,6 +94,95 @@ class TestSheets(TransactionCase):
         self.assertEqual(self.env['pb.cs.line'].search_count([('plan_id', '=', self.plan.id)]), 2)
         self.assertFalse(self.env['pb.cs.requirement'].search([('answer_id', 'in', answers.ids)]))
         self.assertTrue(all(not r[1].value for r in self.rows(self.export()).values()))
+
+    def test_setup_workbook_round_trip(self):
+        # Exercise every installed stage 8 pack, including choices, whole
+        # numbers, names and multi-row tables. Nothing is applied on import.
+        from ..models.reading import _LOCAL_SETUP
+        self.plan.area_ids.write({'enabled': True})
+        person = self.env['res.users'].with_context(no_reset_password=True).create(dict(
+            name='Sample recruiter', login='sample-recruiter@example.invalid', company_id=self.company.id,
+            company_ids=[Command.set(self.company.ids)], group_ids=[Command.set(self.env.ref('base.group_user').ids)]))
+        if 'pb.review.form' in self.env:
+            year = self.service.env['pb.goal.cycle'].create(dict(name='Example year', company_id=self.company.id,
+                date_start='2031-01-01', date_end='2031-12-31'))
+            self.service.env['pb.review.form'].create(dict(cycle_id=year.id))
+        samples = {
+            'payai_actions': 'Look things up',
+            'sheet_details': 'Yes',
+            'ask_hr_owner': person.login,
+            'policy_questions': 'Yes | 4 | 40',
+            'course_reminders': 'Yes | 17 | 45',
+            'certificate_reminders': 'Yes | 72',
+            'course_limit': '12',
+            'course_feedback': 'Yes | No | 8',
+            'training_reports': 'Yes | Weekly | training@example.invalid',
+            'learning_guide': 'Yes',
+            'country_courses': 'Yes | No | No | Yes',
+            'hiring_people': f'All other countries | {person.login} | | {person.name} | 2031-03-01 | 2031-03-08',
+            'budget_people': person.name,
+            'joining_list': 'Prepare a desk | To-do | HR | -3\nWelcome call | Meet the team | Hiring manager | 0',
+            'joining_papers': 'When the candidate accepts the offer | No | Front desk | Work pass',
+            'interview_rules': 'Yes | No | Yes',
+            'agency_wait': '6',
+            'review_scores': 'Example year | 50 | 30 | 20',
+            'review_date': 'Example year | From a date HR chooses | 2031-11-10',
+        }
+        self.assertEqual(set(samples), set(_LOCAL_SETUP))
+        book = self.export()
+        rows = self.rows(book)
+        questions = self.plan._question_scope(False).filtered(lambda q: q.adapter_key in samples)
+        self.assertIn('payai_actions', questions.mapped('adapter_key'))
+        for q in questions:
+            cells = rows[q.name, q.example]
+            self.assertNotIn('Leave this cell blank', cells[3].value)
+            self.assertNotIn(person.login, cells[3].value)
+            self.assertNotIn(person.name, cells[3].value)
+            self.assertNotIn('Example year', cells[3].value)
+            if q.shape == 'choice':
+                lists = [rule for rule in cells[1].parent.data_validations.dataValidation
+                         if cells[1].coordinate in rule.sqref]
+                if q.adapter_key == 'review_date':
+                    self.assertFalse(lists)  # The mode alone would omit the goal year.
+                else:
+                    self.assertEqual(len(lists), 1)
+                    self.assertIn(samples[q.adapter_key], lists[0].formula1)
+            cells[1].value = samples[q.adapter_key]
+        raw = self.encoded(book)
+        for _ in range(2):
+            result = self.service.import_questions(raw)
+            self.assertEqual(result, dict(read=len(questions), matched=len(questions), unclear=0, remarks=0, questions=[]))
+        answers = self.plan.env['pb.cs.answer'].search([('plan_id', '=', self.plan.id)])
+        self.assertEqual(len(answers), len(questions))
+        values = {a.question_id.adapter_key: a.value for a in answers}
+        self.assertEqual(values['payai_actions'], dict(look=True, prepare=False))
+        self.assertTrue(all(a.sheet_revision == 1 and a._awaiting_confirmation() for a in answers))
+        if 'agency_wait' in values:
+            self.assertEqual(values['agency_wait'], dict(months=6))
+        if 'ask_hr_owner' in values:
+            self.assertEqual(values['ask_hr_owner'], dict(owner=person.id))
+        if 'budget_people' in values:
+            self.assertEqual(values['budget_people'], dict(people=person.ids))
+        if 'hiring_people' in values:
+            self.assertEqual(values['hiring_people']['rows'][0]['recruiter'], person.id)
+        if 'joining_list' in values:
+            self.assertEqual(values['joining_list']['lang'], 'en_US')
+            self.assertEqual([r['days'] for r in values['joining_list']['rows']], [-3, 0])
+        if 'review_date' in values:
+            self.assertEqual(values['review_date']['cycle'], str(year.id))
+        self.assertFalse(self.plan.env['pb.cs.requirement'].search([('answer_id', 'in', answers.ids)]))
+
+    def test_setup_workbook_old_dropdown_and_unrecognised_choice(self):
+        q = self.service.env.ref('pb_client_setup.q_ws_16')
+        book = self.export()
+        cells = self.rows(book)[q.name, q.example]
+        cells[3].value = 'Answer this question in Answers. Leave this cell blank.'
+        cells[1].value = 'Decide'
+        self.assertEqual(self.service.import_questions(self.encoded(book))['unclear'], 1)
+        cells[1].value = next(c['label'] for c in q._choices() if c['key'] == 'prepare')
+        self.assertEqual(self.service.import_questions(self.encoded(book))['matched'], 1)
+        saved = self.plan.env['pb.cs.answer'].search([('plan_id', '=', self.plan.id), ('question_id', '=', q.id)])
+        self.assertEqual(saved.value, dict(prepare=True))
 
     def test_plain_workbook_answer_needs_individual_review(self):
         # Keep a plain section for the earlier file and correction workflow.

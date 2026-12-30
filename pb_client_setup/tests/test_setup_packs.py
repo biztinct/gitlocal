@@ -364,10 +364,21 @@ class TestSetupPacks(ClaimCase, TransactionCase):
         mail = self.queue()
         answer = client._save_answer(question.id, 0, 'confirm', raw)
         self.assertEqual(answer.value['lang'], 'vi_VN')
-        text = self.row(answer, self.analyst)['text']
-        self.assertIn('Gọi điện', text)
-        self.assertNotIn('todo', text)
-        self.assertNotIn('Please answer', text)
+        # A client-led plan has no assigned analyst review. This settings
+        # reviewer can open the plan but cannot manage hiring.
+        self.assertFalse(self.settings.env.su)
+        self.assertFalse(self.settings.env['pb.hiring']._can_write())
+        review = self.row(answer, self.settings)
+        self.assertTrue(review['read_only'] and review['blocked'])
+        self.assertFalse(review['link']['action'] or review['can_undo'])
+        self.assertNotIn('before_lines', review)
+        # Compare the complete text, including translated owner and task
+        # labels, so no internal keys or record numbers can slip through.
+        self.assertEqual(review['text'].splitlines(), [
+            'Gọi điện · To-do · HR · -5 days from joining',
+            'Chuẩn bị bàn · To-do · HR · -5 days from joining',
+            'Gửi thư · To-do · HR · -3 days from joining',
+        ])
         self.assertTrue(self.change(answer)['can_undo'])
         self.assertEqual(first.title, 'Prepare desk')
         self.assertEqual(second.title, 'Welcome call')

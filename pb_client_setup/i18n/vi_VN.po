@@ -23856,6 +23856,7 @@ msgstr "Trung tâm chi phí"
 #. odoo-python
 #: code:addons/pb_client_setup/models/company_packs.py:0
 #: code:addons/pb_client_setup/controllers/answers.py:0
+#: code:addons/pb_client_setup/models/workbook.py:0
 msgid "Country"
 msgstr "Quốc gia"
 
@@ -24407,6 +24408,7 @@ msgstr "Nhờ quản trị viên phần Cài đặt mở mục Thương hiệu c
 #. module: pb_client_setup
 #. odoo-python
 #: code:addons/pb_client_setup/controllers/answers.py:0
+#: code:addons/pb_client_setup/models/workbook.py:0
 msgid "Full name or work email"
 msgstr "Họ tên hoặc email công việc"
 
@@ -26701,24 +26703,28 @@ msgstr "Người này không thuộc bộ phận nhân sự. Họ có thể mở
 #. module: pb_client_setup
 #. odoo-python
 #: code:addons/pb_client_setup/controllers/answers.py:0
+#: code:addons/pb_client_setup/models/workbook.py:0
 msgid "Task name"
 msgstr "Tên công việc"
 
 #. module: pb_client_setup
 #. odoo-python
 #: code:addons/pb_client_setup/controllers/answers.py:0
+#: code:addons/pb_client_setup/models/workbook.py:0
 msgid "Type of task"
 msgstr "Loại công việc"
 
 #. module: pb_client_setup
 #. odoo-python
 #: code:addons/pb_client_setup/controllers/answers.py:0
+#: code:addons/pb_client_setup/models/workbook.py:0
 msgid "Who does it"
 msgstr "Người thực hiện"
 
 #. module: pb_client_setup
 #. odoo-python
 #: code:addons/pb_client_setup/controllers/answers.py:0
+#: code:addons/pb_client_setup/models/workbook.py:0
 msgid "Days from the start date"
 msgstr "Số ngày tính từ ngày bắt đầu"
 
