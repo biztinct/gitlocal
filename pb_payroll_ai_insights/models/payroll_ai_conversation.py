@@ -106,6 +106,11 @@ VOICE_VOCAB = {
 # (ledger OC-R3). The marker carries no `task_id`, so it can never make an old
 # plan "latest".
 HELPER_NOTE = 'helper_note'
+# CHATFOLLOW — a report asked for in the chat (pb_payai_reports) leaves its two
+# turns here so they are still there after a reload. They are the report
+# page's record, not PayAI's own answers: like the helper's markers they are
+# never part of the history handed to the model.
+REPORT_TURN = 'payai_report'
 NOTE_KINDS = ('guide', 'composed', 'explain', 'practice', 'choose', 'miss',
               'capability', 'note', 'smalltalk')
 #: Kinds whose key is a chrome string (one of the router's own sentences).
@@ -302,7 +307,9 @@ class PayrollAIConversation(models.Model):
                 'content': msg.content,
                 'chart': json.loads(msg.chart_config) if msg.chart_config else None,
                 'insights': json.loads(msg.insights) if msg.insights else [],
-                'timestamp': msg.create_date.isoformat() if msg.create_date else '',
+                # Stored times are UTC. Without the "Z" a browser reads the
+                # digits as its own local time and shows the wrong hour.
+                'timestamp': (msg.create_date.isoformat() + 'Z') if msg.create_date else '',
                 'intent': msg.intent or '',
                 'card': msg._card_dict(),
             }
@@ -394,7 +401,7 @@ class PayrollAIConversation(models.Model):
 
         # Get conversation history — without the helper's markers (ONECHAT
         # OC1): what reaches the model is exactly what it was before them.
-        history = session.get_history(limit=10, skip_intents=(HELPER_NOTE,))
+        history = session.get_history(limit=10, skip_intents=(HELPER_NOTE, REPORT_TURN))
 
         # Process through AI engine.
         #
@@ -430,6 +437,8 @@ class PayrollAIConversation(models.Model):
             'follow_up_questions': result.get('follow_up_questions', []),
             'intent': result.get('intent', ''),
             'drilldown_model': result.get('drilldown_model', ''),
+            'drilldown_kind': result.get('drilldown_kind', ''),
+            'drilldown_keys': result.get('drilldown_keys') or {},
             'action': result.get('action'),
             'card': result.get('card'),
         }
@@ -507,6 +516,12 @@ class PayrollAIConversation(models.Model):
                 return None
             return Content.chrome_text(key, lang)
         return None
+
+    @api.model
+    def rpc_chart_bar(self, kind, key):
+        """CHATLOOK — the people behind a clicked bar of a chat chart."""
+        self.env['payroll.ai.engine']._check_payai_role()
+        return self.env['payroll.data.query']._chart_bar(kind, key)
 
     @api.model
     def rpc_note_turn(self, session_id, kind, key=None, source_kind=None, screen_key=None):

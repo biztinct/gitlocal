@@ -470,6 +470,50 @@ body:has(.pw-root) .payai-floating-pill { display: none; }
 
 // ── Messages ──
 
+@mixin payai-user-bubble {
+    background: var(--biz-chrome-bg, #0E1430);
+    color: white;
+    box-shadow: 0 4px 12px rgba(14, 20, 48, .22);
+
+    a { color: inherit; text-decoration: underline; }
+    a:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
+
+    @media (forced-colors: active) { outline: 1px solid CanvasText; }
+}
+
+@mixin payai-answer-bubble {
+    border: 1.5px solid transparent;
+    background: linear-gradient(#fff, #fff) padding-box,
+        linear-gradient(135deg, #b9abff, #8fdfd4) border-box;
+    border-radius: 4px 16px 16px 16px;
+    box-shadow: 0 6px 20px rgba(60, 50, 150, .07);
+    color: #1e1b2e;
+
+    @media (forced-colors: active) { border-color: CanvasText; }
+}
+
+.payai-full-msg-user .payai-full-msg-body {
+    @include payai-user-bubble;
+    flex: 0 1 auto;
+    padding: 8px 12px;
+    border-radius: 14px 14px 4px 14px;
+
+    .payai-full-msg-role, .payai-full-msg-text { color: inherit; }
+    .payai-full-msg-time { color: #d8d9e5; }
+}
+
+.payai-full-msg-user .payai-full-msg-avatar {
+    background: var(--biz-chrome-bg, #0E1430);
+    color: white;
+}
+
+.payai-full-msg-assistant .payai-full-msg-body {
+    @include payai-answer-bubble;
+    padding: 11px 12px;
+
+    .payai-full-msg-time { color: #475569; }
+}
+
 .payai-message {
     display: flex;
     gap: 10px;
@@ -502,15 +546,13 @@ body:has(.pw-root) .payai-floating-pill { display: none; }
     flex-direction: row-reverse;
 
     .payai-msg-avatar {
-        background: $primary-color;
+        background: var(--biz-chrome-bg, #0E1430);
         color: white;
     }
 
     .payai-msg-content {
-        background: $primary-color;
-        color: white;
+        @include payai-user-bubble;
         border-radius: 20px 20px 4px 20px;
-        box-shadow: 0 3px 14px rgba($primary-color, 0.25);
     }
 
     .payai-msg-time {
@@ -528,12 +570,8 @@ body:has(.pw-root) .payai-floating-pill { display: none; }
         box-shadow: 0 2px 8px rgba($primary-color, 0.25);
     }
 
-    .payai-msg-content {
-        background: linear-gradient(135deg, #ffffff 0%, #f8f7ff 100%);
-        color: $text-primary;
-        border-radius: 20px 20px 20px 4px;
-        box-shadow: 0 2px 12px rgba(0, 0, 0, 0.06);
-        border: 1px solid rgba($primary-color, 0.08);
+    &:not(.payai-has-card) .payai-msg-content {
+        @include payai-answer-bubble;
     }
 }
 
@@ -998,30 +1036,28 @@ body:has(.pw-root) .payai-floating-pill { display: none; }
         max-width: 85%;
         padding: 8px 12px;
         border-radius: 14px 14px 4px 14px;
-        background: #EDEAF8;
-        color: #241F52;
+        @include payai-user-bubble;
     }
     &.ai {
+        @include payai-answer-bubble;
         align-self: stretch;
         padding: 11px 12px;
-        border: 1px solid #E4E1F2;
-        border-radius: 14px 14px 14px 4px;
-        background: var(--vuf-surface, #fff);
     }
     // A turn the helper wrote carries its own frame (pb_learn coach.scss),
     // so the outer one stands aside: one card, not a card in a card.
     &.ai[data-kind="guide"], &.ai[data-kind="note"], &.ai[data-kind="practice"],
     &.ai[data-kind="choose"], &.ai[data-kind="consent"], &.ai[data-kind="context"],
-    &.ai[data-kind="marker"],
+    &.ai[data-kind="marker"], &.ai[data-kind="desk"],
     // PAYAI CALM P1 — the Screen guide, Fields and Right now cards.
     &.ai[data-kind="gcard"], &.ai[data-kind="gfields"], &.ai[data-kind="gnow"] {
         padding: 0;
         border: 0;
         background: transparent;
+        box-shadow: none;
     }
     &[data-new="1"] { animation: payai-turn-in .16s ease-out; }
     // A PayAI plan card is its own frame too.
-    &.ai.payai-has-card { padding: 0; border: 0; background: transparent; }
+    &.ai.payai-has-card { padding: 0; border: 0; background: transparent; box-shadow: none; }
 }
 
 @keyframes payai-turn-in {

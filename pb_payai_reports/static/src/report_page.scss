@@ -7,7 +7,7 @@
     .payai-full-sidebar { display: none; }
     .payai-full-main, .payai-full-input { min-width: 0; }
     .payai-full-msg-text { overflow-wrap: anywhere; }
-    .payai-full-header-sub, .payai-full-msg-time, .payai-full-disclaimer,
+    .payai-full-header-sub, .payai-full-msg-assistant .payai-full-msg-time, .payai-full-disclaimer,
     .payai-full-input::placeholder { color: var(--vuf-muted, #5B5E73); }
     .payai-full-send-btn { background: var(--vuf-primary, #5A4BB0); }
 
@@ -33,6 +33,59 @@
 
     &:hover { border-color: var(--vuf-primary, #5A4BB0); }
     &:focus-visible { outline: 2px solid #4A3D96; outline-offset: 2px; }
+}
+
+.par-message:not(.par-ready) {
+    &, .par-message-copy { display: contents; }
+}
+
+.par-ready {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+    min-width: 0;
+    font-family: Inter, sans-serif;
+
+    .par-message-copy {
+        flex: 1 1 8rem;
+        min-width: 0;
+        overflow-wrap: anywhere;
+    }
+
+    .par-ready-icon {
+        display: grid;
+        place-items: center;
+        flex: none;
+        width: 36px;
+        height: 40px;
+        border-radius: 8px;
+        background: #f1effb;
+        color: #4a3d96;
+
+        svg { width: 22px; height: 22px; }
+    }
+
+    .par-open {
+        flex: none;
+        margin-inline-start: auto;
+        min-height: 34px;
+        padding: 5px 14px;
+        border: 1px solid var(--biz-chrome-bg, #0E1430);
+        border-radius: 999px;
+        background: var(--biz-chrome-bg, #0E1430);
+        color: white;
+        font: inherit;
+        font-weight: 600;
+        &:hover { background: #262c4d; }
+        &:focus-visible { outline: 2px solid #5a4bb0; outline-offset: 2px; }
+        &:disabled {
+            background: #e9e7f1;
+            border-color: #817b96;
+            color: #475569;
+            cursor: default;
+        }
+    }
 }
 
 .par-changing { align-self: flex-start; margin: 0 0 8px; }

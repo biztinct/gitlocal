@@ -353,6 +353,66 @@ class TestReportStore(TestReportEngine):
             with self.assertRaises(AccessError):
                 get_public_method(planner, name)
 
+    # --- CHATFOLLOW: the report turn is still in the chat after a reload ---
+
+    def test_s22_the_report_turn_is_kept_in_the_askers_own_chat(self):
+        Conv = self.env['payroll.ai.conversation']
+        page = self.ask(self.manager)
+        self.assertTrue(page['ok'], page)
+        chat = Conv.with_user(self.manager).browse(page['session_id'])
+        self.assertEqual(chat.user_id, self.manager)
+        rows = chat.get_history(limit=10)[-2:]
+        self.assertEqual([r['role'] for r in rows], ['user', 'assistant'])
+        self.assertEqual([r['intent'] for r in rows], ['payai_report', 'payai_report'])
+        self.assertEqual(rows[0]['content'], ASK)
+        self.assertIn(page['title'], rows[1]['content'])
+        self.assertEqual(rows[1]['card'], {'kind': 'report', 'report_id': page['report_id']})
+        self.assertTrue(rows[1]['timestamp'].endswith('Z'))
+        # nothing of the report's figures or page is in the chat rows
+        self.assertNotIn('<svg', json.dumps(rows))
+        # ...and they are not part of the history handed to the model
+        self.assertEqual(
+            [r for r in chat.get_history(limit=10, skip_intents=('helper_note', 'payai_report'))
+             if r['intent'] == 'payai_report'], [])
+
+    def test_s23_someone_elses_chat_id_is_not_written_to(self):
+        Conv = self.env['payroll.ai.conversation']
+        theirs = Conv.with_user(self.officer).get_or_create_session()
+        before = len(theirs.sudo().message_ids)
+        page = self.Report.with_user(self.manager).rpc_ask(ASK, None, theirs.id)
+        self.assertTrue(page['ok'], page)
+        self.assertNotEqual(page['session_id'], theirs.id)
+        self.assertEqual(len(theirs.sudo().message_ids), before)
+        for odd in ('x', -1, [1], {'a': 1}, 10 ** 12):
+            self.assertTrue(self.Report.with_user(self.manager).rpc_ask(ASK, None, odd)['ok'])
+
+    def test_s24_a_refused_question_keeps_nothing(self):
+        Conv = self.env['payroll.ai.conversation']
+        chat = Conv.with_user(self.manager).get_or_create_session()
+        before = len(chat.message_ids)
+        page = self.Report.with_user(self.manager).rpc_ask('   ', None, chat.id)
+        self.assertFalse(page['ok'])
+        self.assertEqual(len(chat.message_ids), before)
+
+    def test_s25_a_chat_cleared_while_the_report_was_made_stays_empty(self):
+        """The call saw messages when it started; a fresh look at the database
+        finds none (here: because the test's own rows are not committed, which
+        is exactly what a "New chat" pressed meanwhile looks like)."""
+        Conv = self.env['payroll.ai.conversation']
+        chat = Conv.with_user(self.manager).get_or_create_session()
+        chat.add_message('user', 'An earlier question')
+        before = len(chat.message_ids)
+        page = self.Report.with_user(self.manager).rpc_ask(ASK, None, chat.id)
+        self.assertTrue(page['ok'], page)
+        self.assertEqual(len(chat.message_ids), before)
+
+    def test_s26_the_kept_line_is_in_the_readers_language(self):
+        if not self.env['res.lang']._lang_get('vi_VN'):
+            self.skipTest('Vietnamese is not switched on here.')
+        self.manager.lang = 'vi_VN'
+        page = self.Report.with_user(self.manager).with_context(lang='vi_VN').rpc_ask(ASK)
+        chat = self.env['payroll.ai.conversation'].with_user(self.manager).browse(page['session_id'])
+        self.assertIn('Báo cáo của bạn đã sẵn sàng', chat.get_history(limit=2)[-1]['content'])
 
 for _name in dir(TestReportEngine):
     if _name.startswith('test_') and callable(getattr(TestReportEngine, _name)):

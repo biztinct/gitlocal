@@ -1226,6 +1226,8 @@ msgstr "Perusahaan atau departemen pilihan Anda"
 
 #. module: pb_payai_reports
 #. odoo-javascript
+#. odoo-python
+#: code:addons/pb_payai_reports/models/report_store.py:0
 #: code:addons/pb_payai_reports/static/src/chat_patch.js:0
 msgid "Your report is ready: %s"
 msgstr "Laporan Anda sudah siap: %s"
