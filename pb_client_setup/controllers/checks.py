@@ -37,12 +37,14 @@ class Checks(http.Controller):
                 except UserError as exc:
                     error = str(exc)
             summary = plan._check_summary()
+            later = plan._payday_later()
             page = plan._check_page(area, mode) if area else {}
             languages = request.env['res.lang'].sudo().search([('code', 'in', ['en_US', 'vi_VN', 'id_ID'])])
             response = request.render('pb_client_setup.checks', dict(page=page, area=area, summary=summary, mode=mode,
                 journey=plan._journey('checks', person), error=error, company=plan.company_id.name, person=person, lang=lang, languages=languages,
                 locked=not person or (plan._is_live() and not plan._live_round(area)), admin=request.env.user.has_group('base.group_system'),
-                ready=not plan._is_live() and bool(summary) and all(row['signed'] for row in summary)))
+                deferred=later and dict(name=request.env._('Payroll'), status=request.env._('Later'), later=later),
+                ready=not plan._is_live() and plan._all_signed(summary)))
             response.headers['Cache-Control'] = 'no-store'
             return response
         except AccessError:

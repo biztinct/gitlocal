@@ -9,6 +9,8 @@ from odoo import api, fields, models
 from odoo.exceptions import AccessError, UserError
 from odoo.tools import format_date
 
+from ..credentials import check_credentials
+from .packs import Pack, _text
 from .setting_adapters import adapter_for
 
 
@@ -89,8 +91,8 @@ class Document(models.Model):
                 'todo': entry.todo, 'issue': '', 'suggestion': entry.suggestion or self.env._('Ask the team to check this by hand until it can be set up.')}
 
     @api.model
-    def _review_lines(self, plan):
-        rows, skipped = super()._review_lines(plan)
+    def _review_lines(self, plan, *, record_matches=True):
+        rows, skipped = super()._review_lines(plan, record_matches=record_matches)
         if plan:
             types = plan._document_types()
             numbers = plan._document_numbers()
@@ -116,34 +118,50 @@ class Document(models.Model):
         rows = []
         # Use the scoped current answers only. Earlier records never contribute
         # a summary, a filename, a comment, or an export row after a referral.
-        form, _skips = self._form_lines(plan, questions)
+        form, _skips = self._form_lines(plan, questions, document=True)
         dates = []
         for row, answer, decision, adapter in form:
             q = answer.question_id
             kind = row['kind']
             if kind in ('manual', 'rejected'):
                 kind = 'draft'
+            if (kind == 'updated' and isinstance(adapter, Pack)
+                    and (adapter.recorded_match(decision) or getattr(adapter, 'check_saved', False))
+                    and not adapter.private_current):
+                # Read with the same scoped plan and scheme binding as the client page.
+                _current, same = answer._answer_pack().client_match(plan.company_id, decision)
+                if not same:
+                    kind = 'draft'
             if kind in ('updated', 'pending'):
                 kind = 'set'
             own = q.bank_key == 'IN-16'
             value = answer.value or {}
-            quote = value.get('words') or '\n'.join(
-                q._summary({'rows': [r]}) for r in value.get('rows', [])) or q._summary(value)
+            quote = answer._answer_text(rows=True) if 'choice' in value else value.get('words') or answer._answer_text(rows=True)
             if answer.file_ids:
                 quote = '\n'.join(filter(None, [quote, ', '.join(answer.file_ids.mapped('name'))]))
-            target = row['link']
-            label = target['label']
+            link = row['link']
+            label = link['label']
             url = ''
-            if not person and target.get('action') and kind in ('set', 'draft'):
-                action = self.env.ref(target['action'], raise_if_not_found=False)
+            if not person and link.get('action') and kind in ('set', 'draft'):
+                action = self.env.ref(link['action'], raise_if_not_found=False)
                 if action:
                     url = '/bizapp/' + (action.sudo().path or 'action-%s' % action.id)
             note = self.env._('Draft in: %(place)s', place=label) if kind == 'draft' else self.env._('Setting: %(place)s', place=label)
-            if kind == 'todo':
+            if row.get('pack') == 'site_brand' and row['kind'] == 'manual':
+                # The document has no way to carry the Branding step in a URL.
+                note = adapter.client_note() if person else row['detail']
+                url = ''
+            elif kind == 'todo':
                 note = row['suggestion']
             elif kind == 'ask':
                 note = self.env._('The client needs to answer this question.')
-            statement = row['text']
+            # A decision in the review must not reveal a match in the
+            # client's requirements page or its downloaded copy either.
+            private = person and getattr(adapter, 'private_current', False)
+            if private and kind != 'ask':
+                kind = 'draft'
+                note = self.env._('Sent for review')
+            statement = (quote or q.name) if private else row['text']
             if statement != q.name and not own:
                 if row['name'].endswith('?'):
                     statement = row['name'] + ' ' + statement
@@ -152,16 +170,18 @@ class Document(models.Model):
             rows.append(dict(number=numbers[answer.id], area=q.area_id.id,
                 revision=answer.revision, statement=statement, kind=kind, source='own' if own else 'form',
                 origin=row['source'], quote=quote or q.name, note=note, url=url, question=q.id,
-                edited=bool(decision.reviewed and decision.reviewed != answer.value), entry=0))
-            if answer.sheet_revision and answer.revision == answer.sheet_revision:
+                edited=bool(not private and row.get('corrected')), entry=0))
+            if answer.sheet_revision and answer.revision == answer.sheet_revision and not answer.staff_entered:
                 rows[-1]['source'] = 'sheet'
             dates.append(answer.write_date)
         written = plan._written(person)
         accepted = plan.env['pb.cs.line'].search([('plan_id', '=', plan.id), ('accepted_id', 'in', [a.id for _, a, _, _ in form])])
         items = plan._inventory(person, lookup=True) if accepted or written.filtered('evidence') else {}
         by_answer = {a.id: row for (_, a, _, _), row in zip(form, rows)}
+        by_question = {a.question_id.id: a for _, a, _, _ in form}
         for entry in accepted:
-            if entry.accepted_revision == entry.accepted_id.revision and plan._evidence_current(entry, items):
+            if (not entry.accepted_id.staff_entered and entry.accepted_revision == entry.accepted_id.revision
+                    and plan._evidence_current(entry, items)):
                 row = by_answer[entry.accepted_id.id]
                 proof = plan._proof(entry, items, types)
                 row.update(number=numbers[-entry.id], proof=proof, origin=proof[0]['name'], quote=proof[0]['quote'], source=entry.source)
@@ -174,11 +194,19 @@ class Document(models.Model):
                 question=entry.from_question_id.id if entry.from_question_id in questions else 0, edited=entry.user_edited if entry.evidence else entry.revision > 1, entry=entry.id))
             if entry.evidence:
                 proof = plan._proof(entry, items, types)
-                rows[-1].update(proof=proof, origin=proof[0]['name'], proposal=bool(entry.target_id))
-                if entry.target_id:
-                    adapter = adapter_for(self.env, entry.target_id)
+                target = entry.target_id
+                adapter = adapter_for(self.env, target) if target and not target.retired_into else None
+                rows[-1].update(proof=proof, origin=proof[0]['name'], proposal=bool(adapter))
+                existing = by_question.get(target.id)
+                if existing and existing._matches_plain_suggestion(entry):
+                    rows[-1].update(proposal=False, already_answered=True, note=self.env._('Already answered this way.'))
+                elif adapter:
                     rows[-1]['note'] = self.env._('Draft in: %(place)s', place=adapter.label)
                     rows[-1]['preview'] = adapter.preview(entry.proposal)
+                    if isinstance(adapter, Pack) and adapter.name == 'late':
+                        added = adapter.added_bands(entry.released_proposal or {}, entry.proposal or {})
+                        if added:
+                            rows[-1]['preview'] = _text(adapter.lines(entry.proposal, plan.company_id, added=added))
             dates.append(entry.write_date)
         # The digest must agree for readers using different languages.
         token = hashlib.sha256(json.dumps([plan.id, plan.main_contact_id.id,
@@ -221,23 +249,32 @@ class Document(models.Model):
                 'asks': [r for r in rows if r['kind'] == 'ask'],
                 'unsent': [r for r in rows if r['kind'] == 'ask' and not r['sent']]}
 
-    def _send_document(self, questions):
-        person = self.main_contact_id
+    def _check_document_recipient(self, person, question_id=False):
         if not person.user_id.active or not person.user_id.share or not person.user_id._has_group('pb_client_setup.group_cs_client'):
+            if question_id:
+                raise UserError(self.env._('Invite the main contact first, so there is someone to send this back to.'))
             raise UserError(self.env._('Invite the main contact before sending the document.'))
+
+    def _send_document(self, questions, recipient=None, question_id=False):
+        person = recipient or self.main_contact_id
+        self._check_document_recipient(person, question_id)
         language = self.with_context(lang=person.user_id.lang).env
         title = language._('Questions for you') if questions else language._('Please check the requirements document')
-        link = self.company_id.get_base_url().rstrip('/') + '/client-setup/requirements?view=document'
-        body = Markup('<p>%s</p><p><a href="%s">%s</a></p>') % (title, link, language._('Requirements document'))
+        destination = '/client-setup/answers?question=%s' % question_id if question_id else '/client-setup/requirements?view=document'
+        link = self.company_id.get_base_url().rstrip('/') + destination
+        label = language._('Open the question') if question_id else language._('Requirements document')
+        body = Markup('<p>%s</p><p><a href="%s">%s</a></p>') % (title, link, label)
         self.env['mail.mail'].create({'email_to': person.user_id.login, 'subject': title,
                                      'body_html': body, 'auto_delete': True})
 
     @api.model
-    def _change_document(self, action, token, number='', statement='', area=0, source='', kind='manual'):
+    def _change_document(self, action, token, number='', statement='', area=0, source='', kind='manual',
+                         *, review_recipient=None):
         plan, person = self._document_actor(changing=True)
         doc = self._document(plan, person)
         if token != doc['token']:
             raise UserError(self.env._('The document changed. Open it again before continuing.'))
+        check_credentials(self.env, statement)
         statement = statement.strip()
         if action in ('add', 'edit', 'comment') and (not statement or len(statement) > 6000 or '\x00' in statement):
             raise UserError(self.env._('Write up to 6,000 characters.'))
@@ -273,7 +310,12 @@ class Document(models.Model):
             selected = [r for r in doc['unsent'] if not number or r['number'] == number]
             if not selected:
                 raise UserError(self.env._('There are no new questions to send.'))
-            plan._send_document(True)
+            if review_recipient:
+                if review_recipient.plan_id != plan or len(selected) != 1 or not selected[0]['question']:
+                    raise AccessError(self.env._('You cannot make that change to this document.'))
+                plan._send_document(True, recipient=review_recipient, question_id=selected[0]['question'])
+            else:
+                plan._send_document(True)
             for question in selected:
                 record(question)
         else:

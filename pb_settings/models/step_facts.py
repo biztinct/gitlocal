@@ -584,8 +584,11 @@ class PbSettingsStepFacts(models.AbstractModel):
         return [self._count_row('pb.expense.allowance', None, self.env._('Limits'))]
 
     def _fact_claims_paid(self):
-        setup = self.env['pb.expense.pay.setup'].search([('company_id', '=', self.env.company.id)], limit=1)
-        return [self._row(self.env._('Approved claims are paid'), self._label(setup, 'paid_by'))] if setup else []
+        # Saved forms are temporary. The company holds the route in force.
+        setup = self.env['pb.expense.pay.setup']
+        setup.check_access('read')
+        route = self.env.company.pb_claims_paid_by or 'finance'
+        return [self._row(self.env._('Approved claims are paid'), self._label(setup.new({'paid_by': route}), 'paid_by'))]
 
     # Insights, Compliance
     def _fact_report_definitions(self):

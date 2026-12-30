@@ -149,3 +149,38 @@ msgstr "Jam cuti tidak cocok dengan kalender kerja. Periksa cuti ini"
 #: code:addons/pb_attendance_policy/models/clock_payroll.py:0
 msgid "Leave is outside the shift worked. Check the shift for this day"
 msgstr "Cuti berada di luar shift yang dikerjakan. Periksa shift hari ini"
+
+#. module: pb_attendance_policy
+#. odoo-javascript
+#: code:addons/pb_attendance_policy/static/src/xml/work_rules.xml:0
+#: code:addons/pb_attendance_policy/static/src/js/settings.js:0
+msgid "Overtime rules"
+msgstr "Aturan lembur"
+
+#. module: pb_attendance_policy
+#. odoo-javascript
+#: code:addons/pb_attendance_policy/static/src/xml/work_rules.xml:0
+msgid "Employee groups and dated arrangements"
+msgstr "Kelompok karyawan dan pengaturan berdasarkan tanggal"
+
+#. module: pb_attendance_policy
+#. odoo-javascript
+#: code:addons/pb_attendance_policy/static/src/xml/work_rules.xml:0
+msgid "Preview only. Approval and overtime limits still apply."
+msgstr "Ini hanya pratinjau. Batas persetujuan dan lembur tetap berlaku."
+
+#. module: pb_attendance_policy
+#: model:ir.model.fields,field_description:pb_attendance_policy.field_hr_employee__pb_attendance_category
+msgid "Attendance deduction group"
+msgstr "Kelompok potongan kehadiran"
+
+#. module: pb_attendance_policy
+#: model:ir.model.fields,field_description:pb_attendance_policy.field_hr_employee__pb_attendance_policy_id
+msgid "Attendance calculation policy"
+msgstr "Kebijakan perhitungan kehadiran"
+
+#. module: pb_attendance_policy
+#. odoo-javascript
+#: code:addons/pb_attendance_policy/static/src/xml/work_rules.xml:0
+msgid "h"
+msgstr "jam"

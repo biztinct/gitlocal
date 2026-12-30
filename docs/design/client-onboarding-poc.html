@@ -475,7 +475,7 @@ div.area{cursor:default}
           <tr><td>Letters and documents</td><td>Contract, offer, warning and other letters in their wording</td><td>Files</td><td>People › Documents</td></tr>
           <tr><td>Joining and leaving</td><td>Steps when someone joins, changes job or leaves</td><td>A list</td><td>People › Journey checklists</td></tr>
           <tr><td>Reviews, goals, learning</td><td>Review cycle, rating scale, goal periods, must-do courses</td><td>One tap, a list</td><td>Talent › Settings, Learning</td></tr>
-          <tr><td>Other systems</td><td>Accounting, single sign-on, anything payroll must feed</td><td>One tap, own words</td><td>Settings › Integrations</td></tr>
+          <tr><td>Other systems</td><td>Systems Payobook gets information from</td><td>One tap, own words</td><td>Settings › Integrations</td></tr>
           <tr><td>Anything else</td><td>"Is there anything about how you work that we did not ask?"</td><td>Own words</td><td>Sorted by PayAI, or your list</td></tr>
         </tbody>
       </table>
@@ -535,13 +535,13 @@ window.addEventListener('hashchange',()=>show(location.hash.slice(1)));
 
 /* ---------- shared state ---------- */
 const AREAS=[
- {id:'plat',n:'Your workspace',d:'Set by Payobook, with your input',who:'Ms Hoa, HR',icon:'shield',fixed:1,more:2,qs:['Web address for your people','How people sign in','Name and address emails come from','Who is the main administrator','How much history to bring over','Go-live date']},
+ {id:'plat',n:'Your workspace',d:'Set by Payobook, with your input',who:'Ms Hoa, HR',icon:'shield',fixed:1,more:2,qs:['Web address for your people','How people sign in','Email address staff see','Who is the main administrator','How much history to bring over','Go-live date']},
  {id:'co',n:'Company and look',d:'Name, logo, colours',who:'Ms Hoa, HR',icon:'building',fixed:1,more:2,qs:['Legal name and tax number','Registered address','Logo and colours','Languages on screen and on payslips']},
  {id:'ppl',n:'People and jobs',d:'Jobs, sites, who runs what',who:'Ms Hoa, HR',icon:'users',fixed:1,more:3,qs:['Departments and sites','Jobs and levels','Who reports to whom','Employee list (file)','Who is HR, payroll and finance']},
  {id:'pay',n:'Payroll',d:'Pay day, allowances, payslip',who:'Mr Quan, Finance',icon:'cash',more:6,qs:['Pay day','What makes up pay','Allowances and who gets them','Deductions','Payslip look','Bank file format','Insurance and tax specials','Tet or 13th-month bonus']},
- {id:'time',n:'Shifts and attendance',d:'Shifts, late and overtime rules',who:'Mr Binh, Plant',icon:'clock',more:3,qs:['Shifts and breaks','Working week','Public holidays','Late rules','Overtime rules and rates','Rounding','Clock machines','Who may fix a missed punch','Roster rules, such as most days in a row']},
+ {id:'time',n:'Shifts and attendance',d:'Shifts, late and overtime rules',who:'Mr Binh, Plant',icon:'clock',more:3,qs:['Shifts and breaks','Working week','Public holidays','Late rules','Overtime rates','How overtime counts','Time clocks','Who approves attendance corrections','Roster rules, such as most days in a row']},
  {id:'leave',n:'Time off',d:'Kinds of leave, days a year',who:'Ms Hoa, HR',icon:'calendar',more:2,qs:['Kinds of leave','Days per year','Carry-over to next year','Extra days for long service','Half days allowed']},
- {id:'claims',n:'Claims and travel',d:'What can be claimed, limits',who:'Mr Quan, Finance',icon:'file',more:1,qs:['What can be claimed','Limit for each kind','Receipt rules','Daily travel amounts','How claims are paid']},
+ {id:'claims',n:'Claims and travel',d:'What can be claimed, limits',who:'Mr Quan, Finance',icon:'file',more:1,qs:['What can be claimed','Limit for each kind','Extra receipt checks','Daily travel amounts','How claims are paid']},
  {id:'hire',n:'Hiring',d:'Stages, forms, offer letter',who:'Ms Hoa, HR',icon:'case',more:4,qs:['Hiring stages','Interview forms','Offer letter wording','Who signs offers']},
  {id:'talent',n:'Reviews and goals',d:'Review cycle, rating scale',who:'Ms Hoa, HR',icon:'target',more:2,qs:['Review cycle','Rating scale','Goal periods','Probation length']},
  {id:'learn',n:'Learning',d:'Must-do courses',who:'Ms Hoa, HR',icon:'grad',more:1,qs:['Must-do courses','Who assigns courses']}];
@@ -609,7 +609,7 @@ function lanDay(){
   const lost=Math.max(0,...hit.map(r=>LOST[r.w]));
   return{name:s.n,in:clk(st+12),out:clk(en),normal:fmt(en-st-(+s.b||0)-lost),notes:hit.length?hit.map(r=>WHAT[r.w]):['no rule covers 12 minutes late, so nothing happens']};
 }
-const planQuestionIds = {"plat": ["WS-01", "WS-08", "WS-10", "WS-03", "WS-07", "WS-06"], "co": ["CO-01", "CO-02", "CO-05", "CO-06"], "ppl": ["PE-01", "PE-03", "PE-05", "PE-06", "WS-19"], "pay": ["PY-02", "PY-06", "PY-07", "PY-08", "PY-15", "PY-17", "PY-20", "PY-09"], "time": ["WF-01", "WF-02", "WF-05", "WF-07", "WF-11", "WF-15", "WF-21", "WF-25", "WF-28"], "leave": ["LV-02", "LV-05", "LV-09", "LV-07", "LV-04"], "claims": ["EX-01", "EX-02", "EX-04", "EX-06", "EX-07"], "hire": ["HI-02", "HI-04", "HI-11", "AP-22"], "talent": ["TA-04", "TA-03", "TA-01", "PE-19"], "learn": ["LE-01", "LE-08"]};
+const planQuestionIds = {"plat": ["WS-01", "WS-08", "WS-10", "WS-03", "WS-07", "WS-06"], "co": ["CO-01", "CO-02", "CO-05", "CO-06"], "ppl": ["PE-01", "PE-03", "PE-05", "PE-06", "WS-19"], "pay": ["PY-02", "PY-06", "PY-07", "PY-08", "PY-15", "PY-17", "PY-20", "PY-09"], "time": ["WF-01", "WF-02", "WF-05", "WF-07", "WF-11", "WF-13", "WF-21", "AP-09", "WF-28"], "leave": ["LV-02", "LV-05", "LV-09", "LV-07", "LV-04"], "claims": ["EX-01", "EX-02", "EX-04", "EX-06", "EX-07"], "hire": ["HI-02", "HI-04", "HI-11", "AP-22"], "talent": ["TA-04", "TA-03", "TA-01", "PE-19"], "learn": ["LE-01", "LE-08"]};
 const answerQuestionIds = {"hours": "WF-01", "late": "WF-07", "payday": "PY-02", "appr": "AR-01", "words": "IN-16"};
 const helpCopy = {
   "WS-01": {
@@ -633,24 +633,24 @@ const helpCopy = {
     "detail": "Describe what people already type or select when they sign in to work apps. Mention anyone who needs a different way in."
   },
   "WS-10": {
-    "example": "A payslip email should come from “Orchid Payroll” at payroll@orchid.example.",
-    "detail": "Picture the From line in an employee’s inbox. Give both the name they should recognise and the email address they should see."
+    "example": "Send payslip emails from our address payroll@example.com.",
+    "detail": "Give only the address for the From line. Enter account details in Outgoing email."
   },
   "WS-19": {
-    "example": "Our payroll lead needs Payroll for both companies. A deputy needs the same access only during the lead’s two weeks away.",
-    "detail": "For each person, say what work they do, which companies they may open and whether their access ends on a particular date."
+    "example": "Our payroll lead needs the payroll role for this company.",
+    "detail": "This is a note only. Your access team gives roles in Settings › Roles. List approval cover separately."
   },
   "CO-01": {
-    "example": "Our made-up company is Orchid Works Ltd. On its letters, show registration number ORC-104 and tax number TAX-207.",
-    "detail": "Use the name and numbers from the company’s registration papers. List each legal company separately if you run more than one."
+    "example": "Our made-up company is Orchid Works Ltd. On its letters, show registration number ORC104 and tax number TAX207.",
+    "detail": "Use the registration papers for this company only. The currency stays the same."
   },
   "CO-02": {
-    "example": "Use 12 Fern Lane, Example Town, Victoria 3000, Australia, as our registered address. The workshop has a separate street address.",
-    "detail": "Give the full official mailing address, including postcode and country, for each company that appears on documents."
+    "example": "Our registered address is 12 Fern Lane, Example Town, Victoria 3000, Australia.",
+    "detail": "Enter one official address. Choose the country before the state or province."
   },
   "CO-05": {
-    "example": "Show “Orchid Works” in blue with our square flower logo while the app opens.",
-    "detail": "Describe what people should recognise as they open their workspace. Include the display name, colour, logo file and website if you use one."
+    "example": "Show “Staff portal” and use the colour #5A4BB0.",
+    "detail": "Use a colour code that starts with #. Every company on this site shares this opening screen."
   },
   "CO-06": {
     "example": "Staff need Vietnamese on screen. Send offer letters in Vietnamese and English, and payslips in Vietnamese.",
@@ -662,7 +662,7 @@ const helpCopy = {
   },
   "PE-03": {
     "example": "Packing has three jobs: packer, senior packer and shift lead. A senior packer is one level above a packer.",
-    "detail": "A job is the work someone does. A level shows how much responsibility it carries. Give the names your company uses for both."
+    "detail": "List jobs with their levels, starting with the lowest level. Shared levels stay the same."
   },
   "PE-05": {
     "example": "Packers report to the shift lead. The shift lead reports to the site manager. Our site HR adviser handles staff questions.",
@@ -673,8 +673,8 @@ const helpCopy = {
     "detail": "Identify the most reliable current list, its owner and the date it was last checked. Say which detail uniquely identifies each person."
   },
   "PE-19": {
-    "example": "New office staff have a three-month trial period. Their manager reviews progress two weeks before it ends.",
-    "detail": "Probation is the trial period after joining. Give its length, who checks progress and when the decision is due."
+    "example": "New office staff have a three-month probation period. Their manager reviews progress two weeks before it ends.",
+    "detail": "Probation starts when a person joins. Give its length, who checks progress and when the decision is due."
   },
   "WF-01": {
     "example": "Day shift runs from 7 am to 3 pm with a 30-minute break. Night shift starts at 11 pm and ends at 7 am the next day.",
@@ -682,31 +682,27 @@ const helpCopy = {
   },
   "WF-02": {
     "example": "Office staff work Monday to Friday, 9 am to 5 pm. Saturday and Sunday are rest days.",
-    "detail": "Describe one usual week for each group. Include the days off as well as the days worked."
+    "detail": "Give the week a name. Choose a shift or a day off for each day. The pattern can repeat every one to eight weeks."
   },
   "WF-05": {
-    "example": "Close Fern Yard on 12 June for its site holiday. The office stays open that day.",
-    "detail": "List the holiday or closure name, its date and which people or sites observe it."
+    "example": "Everyone has 12 June off for a company holiday.",
+    "detail": "Give the name, dates and type of each day off. It applies to the whole company in its own country."
   },
   "WF-07": {
-    "example": "Up to five minutes late is allowed. After that our supervisor checks the arrival before payroll closes.",
+    "example": "We allow five minutes. From six minutes late, we take off the minutes missed.",
     "detail": "Explain what happens for a small delay and a larger one. Give the exact minute where the rule changes."
   },
   "WF-11": {
-    "example": "For a worker on $20 an hour, our sample rates are $30 for weekday overtime, $40 on a rest day and $50 on a public holiday.",
-    "detail": "Give your own rate for each kind of day, including holidays. Say whether the number includes the ordinary pay or is added to it."
+    "example": "We pay 150% on workdays, 200% on rest days and 300% on public holidays.",
+    "detail": "Enter a percentage of normal pay for each kind of day. The same rates apply at night."
   },
-  "WF-15": {
-    "example": "We pay complete 30-minute blocks. With no grace period, 44 extra minutes count as 30 and 60 count as 60.",
-    "detail": "Tell us whether each extra minute counts or whether people must finish a whole block. Give the block length and any minutes of leeway your policy allows."
+  "WF-13": {
+    "example": "Workshop staff earn full 30-minute blocks after their shift. Office staff count every minute after 40 hours in a week.",
+    "detail": "Choose one start date for all groups. Set how overtime counts, when unpaid breaks start and what to do about missing clock readings."
   },
   "WF-21": {
     "example": "The north entrance has clock A in Singapore time. The loading bay has clock B in the same time zone.",
     "detail": "List each clock, where it is and the local time it uses. Use a short name the site team recognises."
-  },
-  "WF-25": {
-    "example": "A worker asks for a missing tap to be added. Their team lead checks it. Only the timekeeping lead may reopen a closed day.",
-    "detail": "Give the person who asks, the person who checks the change and who can unlock a day that was already approved."
   },
   "WF-28": {
     "example": "Leave at least 12 hours between duties and schedule a rest day after six consecutive shifts under our site policy.",
@@ -741,8 +737,8 @@ const helpCopy = {
     "detail": "List the amounts that add to or come out of pay. Use the names staff see on their payslips."
   },
   "PY-07": {
-    "example": "The site allowance is 8 currency units for each shift worked at Fern Yard. Office days do not earn it.",
-    "detail": "An allowance is extra pay for a cost or condition. Give the amount, who gets it and what earns one payment."
+    "example": "We pay a meal allowance for each shift worked on site.",
+    "detail": "List allowances, not overtime. For each one, say who gets it, how much they get and when."
   },
   "PY-08": {
     "example": "Take the agreed loan repayment after tax. If too little pay remains, send the case to payroll for checking.",
@@ -758,47 +754,47 @@ const helpCopy = {
   },
   "PY-17": {
     "example": "The bank accepts a comma-separated file with one payment per row. Treasury has a blank template from the bank.",
-    "detail": "Ask the person who uploads salary payments which file format the bank accepts. A blank template is enough to show the layout."
+    "detail": "Give the bank’s headings and one made-up payment row. List any other payroll or accounting layouts separately. Leave out real bank details."
   },
   "PY-20": {
-    "example": "Under our example staff agreement, the company contributes 4% on the first $2,000 of monthly base pay from July. Finance supplies the signed agreement.",
-    "detail": "Tell us about exceptions to the usual table. Give the value, dates, people covered and the document Finance uses to check it."
+    "example": "From July, our company pays 4% of base pay into an extra staff fund.",
+    "detail": "List tax and fund rules, not overtime. Give each rate, limit, share, start date and the pay it applies to."
   },
   "EX-01": {
-    "example": "Staff may claim work travel, meals on overnight trips and approved office supplies.",
-    "detail": "List the expense types your company repays. Include any groups, places or purchases that have different rules."
+    "example": "Staff can claim meals, travel and office supplies.",
+    "detail": "Everyone sees the same list. Your administrator will check your suggestions."
   },
   "EX-02": {
-    "example": "Books have a yearly limit of SGD 200 per person, starting on 1 January. Work travel has its own limit.",
-    "detail": "Give a separate amount and currency for each kind of expense. Say when the yearly limit starts again."
+    "example": "In 2027 each person can claim up to SGD 1200 for books.",
+    "detail": "Choose one year. Receipt dates count from 1 January to 31 December. Enter new limits each year. Individual limits take priority. Trip costs do not count."
   },
   "EX-04": {
-    "example": "A meal over SGD 20 needs a receipt. A meal of exactly SGD 20 does not. Every hotel stay needs a receipt.",
-    "detail": "Tell us the threshold and exceptions your team uses. Payobook can record this requirement for follow-up because it has no amount-based receipt setting today."
+    "example": "Finance checks the date on every receipt.",
+    "detail": "Payobook always asks for a receipt, even for small claims. Tell us about any extra checks for your team to do."
   },
   "EX-06": {
-    "example": "For an overnight trip we pay a daily meal allowance of 40. For a half day we pay 20.",
-    "detail": "List the daily amount, currency and whether the destination, length of stay or part days change it."
+    "example": "For a trip to a major city in Singapore, pay SGD 40 a day.",
+    "detail": "Payobook counts whole days, including the first and last day. Give the destination, daily amount, currency and how to pay. Your administrator will check this note."
   },
   "EX-07": {
-    "example": "Pay approved staff claims with the next salary. Urgent travel claims go by separate bank transfer.",
-    "detail": "Describe how people get their money, when payment happens and which claims follow a different route."
+    "example": "Finance pays all approved claims separately from salary.",
+    "detail": "Choose one way to pay staff back. Claims already approved keep their payment method."
   },
   "HI-02": {
-    "example": "For an office role we screen the application, hold a phone interview, run a team interview and then prepare an offer.",
-    "detail": "Describe the steps from application to offer in the order a candidate experiences them. Mention roles with a different path."
+    "example": "Our usual steps are screening, an interview and an offer.",
+    "detail": "List the steps to use for new jobs from the standard list."
   },
   "HI-04": {
     "example": "For a safety question, score 1 to 5. A score of 5 means the candidate identifies the hazard and explains how to make it safe.",
-    "detail": "Give the topic, scoring scale and a short description of a strong answer. Include any score needed to continue."
+    "detail": "List each topic and describe a good answer. There is no minimum score to move on."
   },
   "HI-11": {
     "example": "Our offer states the job title, starting pay, start date and work site. The HR director signs.",
     "detail": "Describe the wording or share a blank offer. Name the signing role and any details that change by country."
   },
   "TA-01": {
-    "example": "Our goal year runs from April to March. Staff write goals in April and managers agree them by 15 May.",
-    "detail": "Give the start and end dates of the period and any deadlines for writing, reviewing and approving goals."
+    "example": "Our goal year runs from April to March. Staff have 14 days to write goals.",
+    "detail": "Give the start and end dates and the number of days to write goals."
   },
   "TA-03": {
     "example": "On our five-point scale, an overall score from 3.0 up to 4.0 means “Meets expectations”. A score of 4.0 starts the next rating.",
@@ -809,8 +805,8 @@ const helpCopy = {
     "detail": "Give the questions each person sees, who answers first and which answers are required."
   },
   "LE-01": {
-    "example": "All new workshop staff in Singapore take the local safety course. Office staff take the general induction course.",
-    "detail": "List the country or site, each required course and the people who need it. A course pack is a group of courses offered together."
+    "example": "Include the safety training rules for Vietnam.",
+    "detail": "Each country has a set of rules. Adding them gives nobody a course until you assign it."
   },
   "LE-08": {
     "example": "Team leads may assign courses to their teams. Trainers mark attendance and HR checks certificates.",
@@ -823,6 +819,10 @@ const helpCopy = {
   "AR-01": {
     "example": "For an expense claim, the team lead checks the reason first and Finance approves the amount second.",
     "detail": "An approval path is the order people decide in. For each request type, give the roles in sequence, including the final decision maker."
+  },
+  "AP-09": {
+    "example": "A worker reports a missed clock-out. The shift lead confirms when they left and the attendance lead approves the correction.",
+    "detail": "List who can request a correction, who can confirm the hours and who may accept the changed record."
   },
   "AP-22": {
     "example": "The recruiter drafts the offer. Finance checks the pay and the hiring director approves sending it to the candidate.",
@@ -982,7 +982,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-open],[dat
 const REQS=[
  {id:'R-01',k:'set',area:'Workforce',say:'Overtime is counted in 30-minute blocks.',src:'Employee handbook 2026.pdf, page 14',q:'Overtime of <mark>less than 30 minutes</mark> is not recorded.',link:'Workforce › Settings › Late and overtime rules'},
  {id:'R-02',k:'set',area:'Workforce',say:'Line B runs three shifts: 06:00 to 14:00, 14:00 to 22:00 and 22:00 to 06:00.',src:'Shift table.xlsx, sheet "Line B"',q:'<mark>Ca 1 06:00-14:00</mark> · <mark>Ca 2 14:00-22:00</mark> · <mark>Ca 3 22:00-06:00</mark>',link:'Workforce › Settings › Shifts'},
- {id:'R-03',k:'set',area:'Claims',say:'Claims above 2,000,000 ₫ need a photo of the receipt.',src:'Call notes, page "Kick-off call", 10 Dec',q:'<mark>Claims above 2,000,000 need a receipt photo.</mark>',link:'Payroll › Settings › Claims'},
+ {id:'R-03',k:'todo',area:'Claims',say:'Check any extra receipt checks with Finance.',src:'Call notes, page "Kick-off call", 10 Dec',q:'<mark>Every claim needs a receipt.</mark>',link:'Expenses › Settings'},
  {id:'R-04',k:'set',area:'Payroll',say:'The payslip shows year-to-date totals and the leave balance.',src:'Payslip October.pdf',q:'Columns <mark>"Luỹ kế năm"</mark> and <mark>"Phép còn lại"</mark> on the sample payslip.',link:'Payroll › Settings › Payslip'},
  {id:'R-05',k:'draft',area:'Payroll',say:'Tet bonus is one month of basic pay for people with 12 months or more, and a share of it for the rest.',src:'Zalo, Mr Binh, 9 Dec',q:'<mark>Tet bonus is one month basic</mark> for people with <mark>12 months or more, pro-rata for the rest</mark>.',link:'Payroll › Pay scheme › Pay items'},
  {id:'R-06',k:'ask',area:'Time off',say:'Annual leave: the handbook says 12 days, a chat message says 14. Which is right?',src:'Employee handbook, page 21, and WhatsApp, Ms Hoa, 8 Dec',q:'Handbook: <mark>12 days</mark> of annual leave. Chat: "Everyone gets <mark>14 days</mark> annual leave now".',note:'Until answered, 12 days is used.'},
@@ -995,7 +995,7 @@ const RQ={stage:'collect',view:'collect',src:'zalo',area:'all',dirty:0,txt:{},ed
  files:[['Employee handbook 2026.pdf','38 pages'],['Shift table.xlsx','3 sheets'],['Payslip October.pdf','1 page'],['Notice board photo.jpg','Photo']],
  th:{zalo:[{d:'9 Dec',who:'Mr Binh',t:'Tet bonus is one month basic for people with 12 months or more, pro-rata for the rest.'},{d:'9 Dec',who:'Mr Binh',t:'Peak season allowance Oct to Dec as usual.'}],
      wa:[{d:'8 Dec',who:'Ms Hoa',t:'Everyone gets 14 days annual leave now, please update.'}],mail:[]},
- pg:{call:[{title:'Kick-off call',d:'10 Dec',html:'<h4>Kick-off call</h4><p>With Ms Hoa and Mr Quan.</p><ul><li>Claims above <b>2,000,000</b> need a receipt photo.</li><li>Sewing lines want pay by pieces finished.</li><li>Canteen meals deducted by swipe count.</li></ul><div class="imgph" contenteditable="false">Picture: whiteboard from the call</div><p><br></p>'}],
+ pg:{call:[{title:'Kick-off call',d:'10 Dec',html:'<h4>Kick-off call</h4><p>With Ms Hoa and Mr Quan.</p><ul><li>Every claim needs a receipt.</li><li>Sewing lines want pay by pieces finished.</li><li>Canteen meals deducted by swipe count.</li></ul><div class="imgph" contenteditable="false">Picture: whiteboard from the call</div><p><br></p>'}],
      note:[{title:'Factory visit',d:'11 Dec',html:'<h4>Factory visit</h4><p>Line B runs three shifts. The night shift has its own canteen break.</p><p><br></p>'},{title:'Open points',d:'11 Dec',html:'<ul><li>Ask finance about the bank file.</li></ul><p><br></p>'}]}};
 const rsay=r=>RQ.txt[r.id]||r.say;
 function docEntries(){
@@ -1143,10 +1143,10 @@ const CHK={
   {ex:'Lan, sewing',sub:'Annual leave left',old:'4 days',neu:'4 days',why:'Same'}],
   gen:[['Asks for annual leave with 0 days left','Worker','Request refused. Unpaid leave is offered.','No negative balance'],['11 years of service','Annual leave','14 days a year.','12 days, plus 1 for every 5 years'],['Half day off on a Saturday','Worker','Counts as half a day.','Half days allowed']]},
  exp:{n:'Expenses',lead:'Ten of last month\'s claims run through their limits and approval path.',stats:[['10','Claims tested'],['8','Would pass as before'],['2','Handled differently']],rows:[
-  {id:'e1',ex:'Taxi, Mr Dung',sub:'2,400,000 ₫, no receipt',old:'Paid',neu:'Sent back',why:'Claims above 2,000,000 ₫ need a receipt photo (R-03).'},
+  {id:'e1',ex:'Taxi, Mr Dung',sub:'2,400,000 ₫, no receipt',old:'Paid',neu:'Sent back',why:'Every claim needs a receipt (R-03).'},
   {id:'e2',ex:'Hotel, Ms Hoa',sub:'6,200,000 ₫',old:'Manager only',neu:'Manager, then Finance',why:'Above 5,000,000 ₫ Finance must also approve.'},
   {ex:'Lunch, Mr Binh',sub:'180,000 ₫',old:'Paid',neu:'Paid',why:'Same'}],
-  gen:[['Taxi claim with no receipt','2,400,000 ₫','Sent back for a receipt photo.','Receipt needed above 2,000,000 ₫'],['Hotel claim','6,200,000 ₫','Goes to the manager, then Finance.','Finance approves above 5,000,000 ₫'],['Claim sent in three months late','300,000 ₫','Accepted.','No time limit was given. Do you want one?']]},
+  gen:[['Taxi claim with no receipt','2,400,000 ₫','Sent back for a receipt photo.','Every claim needs a receipt'],['Hotel claim','6,200,000 ₫','Goes to the manager, then Finance.','Finance approves above 5,000,000 ₫'],['Claim sent in three months late','300,000 ₫','Accepted.','No time limit was given. Do you want one?']]},
  apr:{n:'Approvals',lead:'A sample request walked through each approval path.',stats:[['6','Paths walked'],['5','End with the right person'],['1','Needs a look']],rows:[
   {id:'x1',ex:'Pay run',sub:'November',old:'Two people expected',neu:'Mr Quan twice',why:'Mr Quan is both Payroll lead and Finance, so he would approve his own work.'},
   {ex:'Time off, 6 days',sub:'From Lan',old:'Manager, Director',neu:'Mr Binh, then Mrs Lien',why:'Same'}],

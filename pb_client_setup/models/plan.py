@@ -34,6 +34,8 @@ class SetupQuestion(models.Model):
                               ('path', 'Approval path'), ('file', 'File'), ('words', 'In your own words')],
                              required=True)
     adapter_key = fields.Char()
+    hidden_from_client = fields.Boolean()
+    retired_into = fields.Many2one('pb.cs.question', ondelete='restrict')
     bank_key = fields.Char(index=True)
     answer_hint = fields.Text(translate=True)
     editor = fields.Selection([('shifts', 'Shifts'), ('late', 'Late arrivals'), ('payday', 'Pay day')])
@@ -41,17 +43,22 @@ class SetupQuestion(models.Model):
     applies_to_id = fields.Many2one('pb.cs.area', ondelete='restrict')
     _bank_key_once = models.Constraint('unique(bank_key)', 'Each catalogue question needs its own place.')
 
+    def _unavailable_paths(self):
+        paths = self.filtered('process_key')
+        if not paths or 'biz.approval.process' not in self.env:
+            return paths
+        available = set(self.env['biz.approval.process'].sudo().search([
+            ('key', 'in', paths.mapped('process_key')), ('covered_by_key', '=', False)
+        ]).filtered('connected').mapped('key'))
+        return paths.filtered(lambda q: q.process_key not in available)
+
     @api.model
     def _in_plan(self, plan, areas):
-        questions = self.search([('area_id', 'in', areas.ids)])
-        paths = questions.filtered('process_key')
-        available = set()
-        if paths and 'biz.approval.process' in self.env:
-            available = set(self.env['biz.approval.process'].sudo().search([
-                ('key', 'in', paths.mapped('process_key'))]).mapped('key'))
+        questions = self.search([('area_id', 'in', areas.ids), ('retired_into', '=', False),
+                                 ('hidden_from_client', '=', False)])
+        questions -= questions._unavailable_paths()
         enabled = plan.area_ids.filtered('enabled').area_id
-        return questions.filtered(lambda q: not q.process_key or (q.process_key in available and
-                                  (not q.applies_to_id or q.applies_to_id in enabled)))
+        return questions.filtered(lambda q: not q.process_key or not q.applies_to_id or q.applies_to_id in enabled)
 
 
 class SetupContact(models.Model):
@@ -167,9 +174,11 @@ class SetupPlan(models.Model):
         areas = self.area_ids.sorted(lambda row: (row.area_id.sequence, row.id))
         if not editing:
             areas = areas.filtered('enabled')
-        questions = self.env['pb.cs.question']._in_plan(self, areas.area_id)
+        questions = (self.env['pb.cs.question']._in_plan(self, areas.area_id) if editing
+                     else self._question_scope(contact))
+        if editing:
+            questions -= self._unavailable_questions(questions)
         if contact and not editing and contact != self.main_contact_id:
-            questions = self._question_scope(contact)
             areas = areas.filtered(lambda row: (self.mode == 'client' and row.owner_id == contact)
                                    or row.area_id in questions.area_id)
         omitted = set(self.omitted_ids.ids)
@@ -180,9 +189,12 @@ class SetupPlan(models.Model):
             area = row.area_id
             items = grouped.get(area, questions.browse())
             selected = items.filtered(lambda item: item.id not in omitted)
+            count = len(selected)
+            if not editing and not self._is_live():
+                count -= max(0, len(selected.filtered(lambda q: q.adapter_key == 'approval_path')) - 1)
             owner = self.analyst_id if self.mode == 'analyst' else row.owner_id
             topic = {'id': area.id, 'name': area.name, 'description': area.description, 'icon': area.icon,
-                     'count': len(selected), 'approvals': area == approvals,
+                     'count': count, 'approvals': area == approvals,
                      'paths': len(selected.filtered('process_key')),
                      'owner': owner.name or '', 'enabled': row.enabled}
             if editing:
@@ -258,7 +270,7 @@ class SetupPlan(models.Model):
             plan._remind_people()
         elif action == 'include_question':
             question = self.env['pb.cs.question'].search([('id', '=', key), ('area_id', 'in', plan.area_ids.area_id.ids)], limit=1)
-            if not question:
+            if not question or question not in self.env['pb.cs.question']._in_plan(plan, plan.area_ids.area_id):
                 raise UserError(self.env._('This question is not on the plan.'))
             plan.omitted_ids = [Command.unlink(key) if value else Command.link(key)]
         elif action == 'mode' and value in ('client', 'analyst'):

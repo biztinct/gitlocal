@@ -1,5 +1,7 @@
 # Part of Payobook. See LICENSE file for full copyright and licensing details.
 
+from unicodedata import normalize
+
 from odoo import api, fields, models, _
 from odoo.exceptions import ValidationError
 
@@ -144,3 +146,74 @@ class PbTripExpenseCategory(models.Model):
     name = fields.Char(required=True, translate=True)
     sequence = fields.Integer(default=10)
     active = fields.Boolean(default=True)
+
+    # Only the administrator's review calls these private methods. Use one
+    # language for identity even when the two people use different languages.
+    @api.model
+    def _setup_shared(self):
+        return bool(self.env['res.company'].sudo().with_context(active_test=False).search_count(
+            [('id', '!=', self.env.company.id)], limit=1))
+
+    @api.model
+    def _setup_lock(self):
+        self.check_access('write')
+        # One row for the whole list, even when empty. A concurrent writer
+        # must retry with a fresh snapshot before checking names again.
+        self.env.cr.execute("UPDATE ir_model SET id = id WHERE model = %s", (self._name,))
+
+    @api.model
+    def _setup_trip_issue(self, category_id):
+        self.check_access('write')
+        lines = self.env['pb.business.trip.line'].sudo().with_context(active_test=False)
+        domain = [('category_id', '=', category_id)]
+        if lines.search_count(domain + [('trip_id.company_id', '!=', self.env.company.id)], limit=1):
+            return _('Other companies also use this list. Ask your Payobook team.')
+        if lines.search_count(domain, limit=1):
+            return _('A trip already uses this cost. You cannot undo the addition.')
+        return False
+
+    @api.model
+    def _setup_name_key(self, name):
+        return normalize('NFC', ' '.join(name.split()).casefold())
+
+    @api.model
+    def _setup_state(self, row):
+        name = row.get('name')
+        if not isinstance(name, str) or not name.strip() or len(name) > 200 or '\x00' in name:
+            raise ValidationError(_('Enter a trip cost name of up to 200 characters.'))
+        name = normalize('NFC', name)
+        key = self._setup_name_key(name)
+        items = self.with_context(active_test=False, lang='en_US').search([])
+        # A cost already listed in any page language is the same cost.
+        matches = self.browse()
+        for lang in {'en_US', *dict(self.env['res.lang'].get_installed())}:
+            matches |= items.with_context(lang=lang).filtered(
+                lambda item: self._setup_name_key(item.name) == key)
+        if len(matches) > 1:
+            raise ValidationError(_('The trip cost name “%s” is already in use.', name))
+        item = matches.with_context(lang='en_US')
+        return dict(id=item.id or False, name=item.name if item else name, active=bool(item and item.active))
+
+    @api.model
+    def _setup_save(self, row, before):
+        self._setup_lock()
+        if set(row) != {'name'} or self._setup_state(row) != before:
+            raise ValidationError(_('Check the trip cost named “%s” again.', row['name']))
+        if before['id']:
+            if not before['active']:
+                self.browse(before['id']).write({'active': True})
+            return before['id']
+        last = self.with_context(active_test=False).search([], order='sequence desc', limit=1)
+        return self.with_context(lang='en_US').create(dict(name=before['name'], sequence=(last.sequence or 0) + 1)).id
+
+    @api.model
+    def _setup_undo(self, before, saved):
+        self._setup_lock()
+        if (before['active'] or not saved['active'] or not saved['id']
+                or before['id'] not in (False, saved['id']) or before['name'] != saved['name']
+                or self._setup_state(saved) != saved):
+            raise ValidationError(_('Check the trip cost named “%s” again.', saved['name']))
+        reason = self._setup_trip_issue(saved['id'])
+        if reason:
+            raise ValidationError(reason)
+        self.browse(saved['id']).write({'active': False})

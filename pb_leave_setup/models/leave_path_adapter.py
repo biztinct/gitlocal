@@ -111,7 +111,7 @@ class HrLeaveApprovalPaths(models.Model):
                     '%s:%d' % (step.kind, step.id)))
         return out
 
-    def _lp_facts(self, path, company=None, rules=None):
+    def _lp_facts(self, path, company=None, rules=None, *, long_days=None):
         """The five facts a path's route is conditioned on (DESIGN §3)."""
         self.ensure_one()
         company = company or self._lp_company()
@@ -124,10 +124,11 @@ class HrLeaveApprovalPaths(models.Model):
         # a missing APPROVER only
         missing = any(status.get(step.id) == 'missing' for step in steps
                       if not step.tell_only)
+        if long_days is None:
+            long_days = company.pb_lp_long_days if company.pb_lp_long_on else False
         extra_hr = not path._lp_asks('hr_lead') and bool(
             missing
-            or (company.pb_lp_long_on
-                and self._leave_days() > company.pb_lp_long_days)
+            or (long_days and self._leave_days() > long_days)
             or (company.pb_lp_unpaid_on and self._leave_unpaid()))
         extra_payroll = not path._lp_asks('payroll_mgr') and bool(
             company.pb_lp_payrun_on and self._leave_over_cutoff())

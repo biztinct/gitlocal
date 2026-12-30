@@ -15,6 +15,10 @@
 // none of that here; widths are declared as width/max-width pairs.
 // ===========================================================================
 
+.pbim.pcal { --pbim-muted: var(--pbim-primary-dark); }
+.pbim.pcal .pbim-btn:focus-visible,
+.pbim.pcal .pbim-segbtn:focus-visible { outline: 2px solid var(--pbim-primary); outline-offset: 2px; }
+
 .pbim.pcal,
 .pbim.inc {
     // ---------------------------------------------------------------- header
@@ -129,6 +133,7 @@
     // --------------------------------------------------- the switch banner
     .pcal-switch {
         display: flex;
+        flex-wrap: wrap;
         align-items: center;
         gap: 10px;
         padding: 10px 14px;
@@ -146,9 +151,23 @@
         }
     }
 
-    .pcal-switch-ic { display: flex; align-items: center; }
-    .pcal-switch-tx { flex: 1 1 auto; }
-    .pcal-switch-btns { display: flex; gap: 6px; flex: 0 0 auto; }
+    .pcal-switch-message {
+        display: flex;
+        flex: 1 1 18rem;
+        align-items: center;
+        gap: 10px;
+        min-width: 0;
+    }
+    .pcal-switch-ic { display: flex; flex: none; }
+    .pcal-switch-tx { overflow-wrap: anywhere; }
+    .pcal-switch-btns {
+        display: flex;
+        gap: 6px;
+        flex-wrap: wrap;
+        max-width: 100%;
+        margin-left: auto;
+        .pbim-btn { white-space: normal; height: auto; }
+    }
 
     // -------------------------------------------------------------- numbers
     // ----------------------------------------------------------- year strip
@@ -176,8 +195,7 @@
             transform: translateY(-1px);
         }
 
-        &.is-past { opacity: .55; }
-
+        &.is-past,
         &.is-closed { background: var(--pbim-bg, #F5F6FA); }
 
         &.is-next {
@@ -214,6 +232,9 @@
         margin-top: 8px;
     }
 
+    .pcal-card-foot .pbim-badge.ok { color: #1B6540; }
+    .pcal-card-foot .pbim-badge.muted { color: #475569; }
+
     .pcal-card-rem {
         display: inline-flex;
         align-items: center;
@@ -246,16 +267,27 @@
     }
 
     // ----------------------------------------------------------- the dialog
-    // R45 — the kit's `.pbim-modal` carries NO padding and IS a column flex
-    // box, built for its own __head/__body/__foot rails. A dialog that writes
-    // its own contents has to set display, padding and overflow itself, or its
-    // heading is clipped flush against the left edge.
+    .pcal-policy-summary {
+        display: flex;
+        gap: 10px;
+        align-items: center;
+        margin: 0 0 16px;
+        font-size: 13px;
+        color: var(--pbim-ink, #1B1733);
+        span { flex: 1; overflow-wrap: anywhere; }
+        svg { color: var(--pbim-primary, #5A4BB0); flex-shrink: 0; }
+    }
+
     .pcal-modal {
-        display: block;
-        width: 440px;
-        max-width: 92vw;
+        width: 620px;
+        height: 820px;
+        max-width: 94vw;
+        max-height: 92vh;
         padding: 0;
-        overflow: auto;
+        display: flex;
+        flex-direction: column;
+        overflow: hidden;
+        color: var(--pbim-ink, #1B1733);
     }
 
     .pcal-modal-head {
@@ -268,6 +300,10 @@
     }
 
     .pcal-modal-body {
+        flex: 1 1 auto;
+        min-height: 0;
+        overflow-y: auto;
+        overscroll-behavior: contain;
         padding: 4px 20px 12px;
 
         label {
@@ -281,13 +317,66 @@
         }
     }
 
+    .pcal-policy {
+        border: 0;
+        min-width: 0;
+        padding: 0;
+        margin: 16px 0;
+        font-size: 13px;
+        line-height: 1.45;
+
+        legend { float: none; margin: 0 0 4px; font-size: 14px; font-weight: 600; }
+        p { margin: 0; }
+        .pcal-example { min-height: 2.9em; margin: 6px 0 10px; }
+        &[aria-busy="true"] {
+            .pcal-example, small { opacity: .8; }
+        }
+        label {
+            justify-content: flex-start;
+            align-items: flex-start;
+            gap: 10px;
+            padding: 10px 12px;
+            margin: 6px 0;
+            border-radius: 10px;
+            border: 1px solid var(--pbim-line, #E2E8F0);
+            cursor: pointer;
+            &:hover { border-color: var(--pbim-primary, #5A4BB0); }
+            &:focus-within { outline: 2px solid var(--pbim-primary, #5A4BB0); outline-offset: 1px; }
+            &.is-selected {
+                border-color: var(--pbim-primary, #5A4BB0);
+                background: var(--pbim-soft, #EDEAF8);
+            }
+        }
+        input { margin: 3px 0 0; accent-color: var(--pbim-primary, #5A4BB0); }
+        small { display: block; min-height: 1.45em; margin-top: 2px; font-size: 13px; font-weight: 400; }
+    }
+
+    .pcal-access { margin: 0 20px 8px; }
+    .pcal-build-error { margin: 8px 20px; color: var(--pbim-rose); font-size: 13px; }
+    [aria-invalid="true"] { outline: 2px solid var(--pbim-rose); outline-offset: 1px; }
     .pcal-modal-foot {
         display: flex;
+        flex-wrap: wrap;
+        border-top: 1px solid var(--pbim-line, #E2E8F0);
         justify-content: flex-end;
         gap: 8px;
         padding: 12px 20px 18px;
     }
 
+    @media (max-width: 520px) {
+        .pcal-modal-body { padding-inline: 14px; }
+        .pcal-modal-foot {
+            padding: 10px;
+            .pbim-btn { flex: 1 1 auto; white-space: normal; height: auto; }
+        }
+    }
+
+    .pcal-in:focus {
+        outline: 2px solid var(--pbim-primary);
+        outline-offset: 1px;
+        border-color: var(--pbim-primary);
+        box-shadow: 0 0 0 3px var(--pbim-ring);
+    }
     .pcal-in {
         width: 150px;
         max-width: 55%;

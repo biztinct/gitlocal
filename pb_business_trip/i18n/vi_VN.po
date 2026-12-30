@@ -416,7 +416,7 @@ msgstr "Tổng số ước tính"
 #. module: pb_business_trip
 #: model_terms:ir.ui.view,arch_db:pb_business_trip.view_pb_trip_expense_category_list
 msgid "Expense Categories"
-msgstr "Danh mục chi phí"
+msgstr "Danh mục chi phí công tác"
 
 #. module: pb_business_trip
 #: model:ir.model.fields,field_description:pb_business_trip.field_pb_business_trip__line_ids
@@ -974,7 +974,7 @@ msgstr "Chuyến đi"
 #. module: pb_business_trip
 #: model:ir.actions.act_window,name:pb_business_trip.action_pb_trip_expense_category
 msgid "Trip Expense Categories"
-msgstr "Hạng mục chi phí chuyến đi"
+msgstr "Danh mục chi phí công tác"
 
 #. module: pb_business_trip
 #. odoo-javascript
@@ -1673,3 +1673,33 @@ msgstr "đã từ chối"
 #: code:addons/pb_business_trip/models/pb_trips_cockpit.py:0
 msgid "submitted"
 msgstr "đã gửi"
+
+#. module: pb_business_trip
+#. odoo-python
+#: code:addons/pb_business_trip/models/pb_trip_policy.py:0
+msgid "Enter a trip cost name of up to 200 characters."
+msgstr "Nhập tên chi phí công tác dài tối đa 200 ký tự."
+
+#. module: pb_business_trip
+#. odoo-python
+#: code:addons/pb_business_trip/models/pb_trip_policy.py:0
+msgid "The trip cost name “%s” is already in use."
+msgstr "Tên chi phí công tác “%s” đã được dùng."
+
+#. module: pb_business_trip
+#. odoo-python
+#: code:addons/pb_business_trip/models/pb_trip_policy.py:0
+msgid "Check the trip cost named “%s” again."
+msgstr "Kiểm tra lại chi phí công tác tên “%s”."
+
+#. module: pb_business_trip
+#. odoo-python
+#: code:addons/pb_business_trip/models/pb_trip_policy.py:0
+msgid "Other companies also use this list. Ask your Payobook team."
+msgstr "Các công ty khác cũng dùng danh sách này. Hãy hỏi nhóm Payobook của bạn."
+
+#. module: pb_business_trip
+#. odoo-python
+#: code:addons/pb_business_trip/models/pb_trip_policy.py:0
+msgid "A trip already uses this cost. You cannot undo the addition."
+msgstr "Một chuyến công tác đã dùng chi phí này. Bạn không thể hoàn tác việc thêm chi phí."

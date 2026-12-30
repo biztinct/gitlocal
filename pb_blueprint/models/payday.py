@@ -13,6 +13,8 @@ company's own working calendar. ``holidays`` is a set of ``date`` objects.
 import calendar as _calendar
 from datetime import date, timedelta
 
+from odoo.addons.pb_hr_payroll_formula.pay_calendar import DEFAULT_WORKDAYS, fixed_payday, next_month
+
 #: The payday rules a configuration can choose between.
 PAYDAY_RULES = ('second_last_working', 'last_working', 'fixed')
 
@@ -28,11 +30,6 @@ CUTOFF_RULES = ('last_working', 'before_payday', 'fixed')
 #: The most working days before payday a cut-off may be set. Twenty is about a
 #: month of them — past that the cut-off has walked into the previous run.
 MAX_DAYS_BEFORE = 20
-
-#: Monday to Friday — what a company with no working calendar of its own is
-#: assumed to work, because saying nothing is worse than saying "weekends only".
-DEFAULT_WORKDAYS = frozenset({0, 1, 2, 3, 4})
-
 
 def is_working(day, workdays=None, holidays=None):
     """True when ``day`` is a day this company works."""
@@ -51,7 +48,7 @@ def step_back(day, workdays=None, holidays=None, limit=62):
     return None
 
 
-def payday_for(rule, day, year, month, workdays=None, holidays=None):
+def payday_for(rule, day, year, month, workdays=None, holidays=None, cutoff_day=None):
     """``(payday, skipped_weekends, skipped_holidays)`` — or ``(None, 0, 0)``.
 
     ``rule`` is one of :data:`PAYDAY_RULES`. ``day`` matters only for ``fixed``,
@@ -61,11 +58,9 @@ def payday_for(rule, day, year, month, workdays=None, holidays=None):
     The two counts are what was STEPPED OVER on the way to the answer, so the
     screen can say "weekends and one public holiday skipped" and be believed.
     """
-    last = _calendar.monthrange(year, month)[1]
     if rule == 'fixed':
-        start = date(year, month, min(max(int(day or 1), 1), last))
-    else:
-        start = date(year, month, last)
+        return fixed_payday(year, month, day, cutoff_day, workdays, holidays)
+    start = date(year, month, _calendar.monthrange(year, month)[1])
 
     first = step_back(start, workdays, holidays)
     if first is None:
@@ -136,6 +131,25 @@ def cutoff_for(rule, day, days_before, payday, year, month,
     return step_back(date(year, month, last), workdays, holidays)
 
 
-def next_month(year, month):
-    """The month after this one, as ``(year, month)``."""
-    return (year + 1, 1) if month == 12 else (year, month + 1)
+def period_dates(calendar, year, month, workdays, holidays):
+    """Return the closing date and the adjusted payday for one pay period."""
+    fixed = calendar['cutoff_rule'] == calendar['payday_rule'] == 'fixed'
+
+    def pay(y, m):
+        return payday_for(calendar['payday_rule'], calendar['payday_day'], y, m,
+                          workdays, holidays, calendar['cutoff_day'] if fixed else None)
+
+    when, weekends, holiday_count = pay(year, month)
+    if not when:
+        return None
+    closes = cutoff_for(calendar['cutoff_rule'], calendar['cutoff_day'],
+                        calendar['cutoff_days_before'], when, year, month,
+                        workdays, holidays)
+    if not closes:
+        return None
+    # A relative deadline is tied to this payday. Zero working days is valid.
+    if not fixed and calendar['cutoff_rule'] != 'before_payday' and when <= closes:
+        when, weekends, holiday_count = pay(*next_month(year, month))
+    if not when or when < closes:
+        return None
+    return closes, when, weekends, holiday_count

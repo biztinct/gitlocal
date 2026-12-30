@@ -160,6 +160,52 @@ msgstr "Lainnya"
 
 #. module: pb_business_trip
 #. odoo-python
+#: code:addons/pb_business_trip/models/pb_trip_policy.py:0
+msgid "Enter a trip cost name of up to 200 characters."
+msgstr "Masukkan nama biaya perjalanan hingga 200 karakter."
+
+#. module: pb_business_trip
+#. odoo-python
+#: code:addons/pb_business_trip/models/pb_trip_policy.py:0
+msgid "The trip cost name “%s” is already in use."
+msgstr "Nama biaya perjalanan “%s” sudah digunakan."
+
+#. module: pb_business_trip
+#. odoo-python
+#: code:addons/pb_business_trip/models/pb_trip_policy.py:0
+msgid "Check the trip cost named “%s” again."
+msgstr "Periksa lagi biaya perjalanan bernama “%s”."
+
+#. module: pb_business_trip
+#. odoo-python
+#: code:addons/pb_business_trip/models/pb_trip_policy.py:0
+msgid "Other companies also use this list. Ask your Payobook team."
+msgstr "Perusahaan lain juga menggunakan daftar ini. Hubungi tim Payobook Anda."
+
+#. module: pb_business_trip
+#. odoo-python
+#: code:addons/pb_business_trip/models/pb_trip_policy.py:0
+msgid "A trip already uses this cost. You cannot undo the addition."
+msgstr "Biaya ini sudah digunakan dalam perjalanan dinas. Anda tidak dapat membatalkan penambahannya."
+
+#. module: pb_business_trip
+#: model:ir.actions.act_window,name:pb_business_trip.action_pb_trip_policy
+#: model_terms:ir.ui.view,arch_db:pb_business_trip.view_pb_trip_policy_list
+msgid "Per-Diem Policies"
+msgstr "Kebijakan uang harian"
+
+#. module: pb_business_trip
+#: model:ir.actions.act_window,name:pb_business_trip.action_pb_trip_expense_category
+msgid "Trip Expense Categories"
+msgstr "Kategori biaya perjalanan dinas"
+
+#. module: pb_business_trip
+#: model_terms:ir.ui.view,arch_db:pb_business_trip.view_pb_trip_expense_category_list
+msgid "Expense Categories"
+msgstr "Kategori biaya perjalanan dinas"
+
+#. module: pb_business_trip
+#. odoo-python
 #: code:addons/pb_business_trip/models/pb_business_trip.py:0
 msgid "Domestic"
 msgstr "Domestik"

@@ -105,7 +105,7 @@ class PbTrainingClaimApproval(models.Model):
     @api.model
     def _chain_fact_specs(self):
         return {
-            'amount': {'type': 'float', 'label': _('What it cost')},
+            'amount': {'type': 'decimal', 'label': _('What it cost')},
             'allowance_left': {'type': 'float',
                                'label': _('What is left of their allowance')},
             'over_allowance': {'type': 'bool',

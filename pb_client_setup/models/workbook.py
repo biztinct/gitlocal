@@ -13,13 +13,17 @@ from openpyxl.worksheet.datavalidation import DataValidation
 from odoo import api, fields, models, tools
 from odoo.exceptions import UserError
 
+from ..credentials import check_credentials, looks_private
+from ..released import value_key
 from .question_editor import APPROVERS, LATE
+from .reading import _LOCAL_SETUP
 
 
 class SheetAnswer(models.Model):
     _inherit = 'pb.cs.answer'
 
     sheet_revision = fields.Integer()
+    sheet_filename = fields.Char(copy=False)
 
 
 def _cell(sheet, position, value, color, bold=False):
@@ -35,6 +39,123 @@ def _plain(value):
     return '' if value is None else str(value).strip()
 
 
+def _setup_columns(pack):
+    """Use the same order and translated choices for the guide and the reader.
+    Record names (people, goal years and countries) are looked up on import.
+    Never put a company's records or internal keys in the blank workbook.
+    """
+    env = pack.env
+    if pack.name in ('payai_actions', 'sheet_details'):
+        # Use the exact translated labels offered by the Excel dropdown.
+        key = 'action' if pack.name == 'payai_actions' else 'on'
+        return {key: dict(type='one', choices={c['key']: c['label'] for c in pack.sheet_choices()})}
+    specs = pack.choices(env.company)
+    if pack.name == 'hiring_people':
+        return dict(country=dict(label=env._('Country'), type='country',
+                                 choices={**specs['countries'], False: specs['fallback']}),
+                    **{key: dict(label=specs[key], type='person') for key in pack.people},
+                    **{key: dict(label=specs[key], type='date') for key in ('start', 'end')})
+    if pack.name == 'joining_list':
+        return dict(title=dict(label=env._('Task name'), type='text'),
+                    kind=dict(label=env._('Type of task'), type='one', choices=specs['kinds']),
+                    owner=dict(label=env._('Who does it'), type='one', choices=specs['owners']),
+                    days=dict(label=env._('Days from the start date'), type='number'))
+    return specs
+
+
+def _setup_hint(pack):
+    columns = _setup_columns(pack)
+    parts = []
+    for key, spec in columns.items():
+        label = spec.get('label', '')
+        if spec['type'] == 'one' and key != 'cycle':
+            options = ' / '.join(spec['choices'].values())
+            if len(columns) == 1:
+                return options
+            label += ' (' + options + ')'
+        elif spec['type'] == 'country':
+            label += ' (' + spec['choices'][False] + ')'
+        elif spec['type'] == 'date':
+            label += ' (2031-03-15)'
+        elif spec['type'] in ('person', 'people'):
+            options = [pack.env._('Full name or work email'), spec.get('empty')]
+            label += ' (' + ' / '.join(filter(None, options)) + ')'
+        parts.append(label)
+    return ' | '.join(parts)
+
+
+def _translated_yes_no(env, text):
+    # Someone filling in the sheet may use another installed language.
+    # Keep distinct matches so an ambiguous translation stays unanswered.
+    matches = set()
+    languages = env['res.lang']
+    for code, _name in languages.get_installed():
+        translated = languages.with_context(lang=code).env
+        for key, label in (('yes', translated._('Yes')), ('no', translated._('No'))):
+            if label.strip().casefold() == text.casefold():
+                matches.add(key)
+    return list(matches)
+
+
+def _setup_value(pack, text):
+    """Parse labels only. The guided validators still own scope, bounds and permissions."""
+    if not pack.available():
+        return {}
+    columns = _setup_columns(pack)
+    rows = []
+    for line in text.splitlines():
+        if not line.strip():
+            continue
+        parts = [part.strip() for part in line.split('|')]
+        # The last boxes can be hidden or optional on the page. The pack
+        # still checks required limits, dates and people for the chosen mode.
+        if pack.name in ('policy_questions', 'review_date', 'hiring_people', 'course_reminders') and len(parts) < len(columns):
+            parts.extend([''] * (len(columns) - len(parts)))
+        if len(parts) != len(columns):
+            return {}
+        row = {}
+        for (key, spec), part in zip(columns.items(), parts):
+            if 'choices' in spec:
+                matches = [k for k, label in spec['choices'].items() if label.strip().casefold() == part.casefold()]
+                if not matches and set(spec['choices']) == {'yes', 'no'}:
+                    matches = _translated_yes_no(pack.env, part)
+                if len(matches) != 1:
+                    return {}
+                row[key] = matches[0]
+            elif spec.get('empty') and part.casefold() == spec['empty'].casefold():
+                row[key] = False
+            elif pack.name == 'hiring_people' and part == 'remove':
+                # The page uses this internal instruction for an explicit removal.
+                return {}
+            else:
+                row[key] = part
+        rows.append(row)
+    if not rows:
+        return {}
+    if pack.name in ('joining_list', 'hiring_people'):
+        return pack.clean(dict(rows=rows))
+    if pack.name == 'budget_people':
+        people = [row['people'] for row in rows]
+        return pack.clean(dict(people=[] if people == [False] else people))
+    if len(rows) != 1:
+        return {}
+    value = rows[0]
+    if pack.name == 'payai_actions':
+        # Preparing a change alone never grants permission to look things up.
+        if value['action'] == 'read':
+            return pack.clean(dict(look=True, prepare=False))
+        if value['action'] == 'prepare':
+            return pack.clean(dict(prepare=True))
+        return {}
+    if pack.name == 'policy_questions' and value['on'] == 'no':
+        if value['person_day'] or value['company_day']:
+            return {}
+        value = dict(on='no')
+    if pack.name == 'review_date' and value['reveal'] != 'date' and value['reveal_date']:
+        return {}
+    return pack.clean(value)
+
+
 class Excel(models.Model):
     _inherit = 'pb.cs.plan'
 
@@ -46,8 +167,8 @@ class Excel(models.Model):
         return [self.env._('Question'), self.env._('Answer'), self.env._('Notes'),
                 self.env._('How to answer'), self.env._('Example'), self.env._('Details')]
 
-    def _sheet_questions(self):
-        questions = self._question_scope(False)
+    def _sheet_questions(self, *, include_later=False):
+        questions = self._assigned_questions(False) if include_later else self._question_scope(False)
         sheets = {}
         for area in self.area_ids.filtered('enabled').area_id.sorted('sequence'):
             title = re.sub(r'[\\/*?:\[\]]', ' ', area.name)[:31].strip(" '")
@@ -71,6 +192,18 @@ class Excel(models.Model):
         return {}
 
     def _sheet_hint(self, q):
+        if q.adapter_key in _LOCAL_SETUP:
+            pack = q._pack()
+            return (_setup_hint(pack) if pack.available() else
+                    self.env._('Answer this question in Answers. Leave this cell blank.'))
+        if q.adapter_key in ('company_details', 'joiner_note', 'site_brand', 'people_scope', 'cost_centres', 'job_levels'):
+            return self.env._('Answer this question in Answers. Leave this cell blank.')
+        if q.adapter_key in ('claim_year_limits', 'trip_cost_types', 'work_weeks', 'repeating_roster', 'week_people', 'days_off',
+                             'late_groups', 'shift_cover', 'schedule_budget',
+                             'tax_year_start', 'normal_days', 'pay_month_dates'):
+            return self.env._('Choose the rows in Answers. Leave this cell blank.')
+        if q.adapter_key == 'overtime_rules':
+            return self.env._('Use the overtime page in Answers. Leave this cell blank.')
         if q.shape == 'choice':
             return ' / '.join(opt['label'] for opt in q._choices())
         if q.shape == 'file':
@@ -97,6 +230,7 @@ class Excel(models.Model):
             self.env._('Use the words in How to answer for a choice. For a list, put a | between the parts. Start a new line for each item.'),
             self.env._('For example, enter a shift as Day | 07:30 | 16:30 | 60. The last number is the break in minutes.'),
             self.env._('Leave unknown answers blank. Add a note if you want to discuss something. Notes go in Requirements.'),
+            self.env._('Never type a password or a key here.'),
             self.env._('Use plain text. Leave out passwords, personal bank details and formulas. Save as an Excel workbook.')
         ], 1):
             _cell(guide, (i, 1), line, '5346BC' if i == 1 else 'F3F2FC', i == 1)
@@ -120,7 +254,8 @@ class Excel(models.Model):
                         cell.number_format = '@'
                 sheet.row_dimensions[i].height = min(390, max(91, 18 * (len(hint) // 33 + hint.count('\n') + 2),
                                                             18 * (len(q.detail) // 46 + 2), 18 * (len(q.example) // 44 + 2)))
-                if q.shape == 'choice':
+                # A review date also needs a goal year, so a mode alone is never an answer.
+                if q.shape == 'choice' and q.adapter_key != 'review_date':
                     items = ','.join(c['label'] for c in q._choices())
                     if len(items) < 245 and '"' not in items and items.count(',') + 1 == len(q._choices()):
                         choices = DataValidation(type='list', formula1='"%s"' % items, allow_blank=True)
@@ -136,16 +271,22 @@ class Excel(models.Model):
     def _sheet_value(self, q, text):
         if not text or q.shape == 'file':
             return {}
+        pack = q._pack()
+        if q.adapter_key in _LOCAL_SETUP:
+            return _setup_value(pack, text)
+        clean = getattr(pack, 'from_sheet', pack.from_answer) if pack else q._clean_answer
         if q.shape == 'choice':
             options = {item['label'].casefold(): item['key'] for item in q._choices()}
-            return q._clean_answer({'choice': options.get(text.casefold())})
+            key = options.get(text.casefold())
+            return pack.sheet_choice(key) if pack else clean({'choice': key})
         if q.shape == 'words':
             return q._clean_answer({'words': text})
         columns = self._sheet_columns(q)
         options = self._sheet_options(q)
         rows = []
         for line in text.splitlines():
-            values = [v.strip() for v in line.split('|')]
+            parts = line.split('|')
+            values = [v.strip() for v in parts]
             if not line.strip():
                 continue
             if q.shape == 'path' and len(values) <= len(columns):
@@ -162,8 +303,11 @@ class Excel(models.Model):
             if q.shape == 'path' and ((row['kind'] in ('role', 'person') and not row['name'])
                                      or (row['kind'] == 'amount' and not row['amount'])):
                 return {}
+            if q.shape == 'path' and row['kind'] == 'amount':
+                # Keep the untrimmed cell for the same checks as typed amounts.
+                row['amount'] = parts[2]
             rows.append(row)
-        return q._clean_answer({'rows': rows})
+        return clean({'rows': rows})
 
     def _open_questions(self, data):
         bad = UserError(self.env._('Use the Excel file from this plan. Keep the headings and use plain text without formulas.'))
@@ -189,16 +333,25 @@ class Excel(models.Model):
             if not lang:
                 raise bad
             plan = self.with_context(lang=lang)
-            sheets = plan._sheet_questions()
+            # Match older workbooks against all still-assigned prompts. The
+            # import rechecks readiness before accepting any answer.
+            sheets = plan._sheet_questions(include_later=True)
             rows = []
+            messages = []
             for sheet in book.worksheets[1:]:
                 if sheet.title not in sheets or not sheet.max_row or sheet.max_row > 850 or sheet.max_column != 6:
                     raise bad
                 area, questions = sheets[sheet.title]
                 by_prompt = {}
                 for q in questions:
-                    prompt = (q.name.strip(), plan._sheet_hint(q).strip(), q.example.strip(), q.detail.strip())
-                    by_prompt[prompt] = None if prompt in by_prompt else q
+                    hints = {plan._sheet_hint(q).strip()}
+                    # Earlier downloads offered the WS-16 and IN-07 choices
+                    # even though the accompanying hint said to leave them blank.
+                    if q.adapter_key in _LOCAL_SETUP:
+                        hints.add(plan.env._('Answer this question in Answers. Leave this cell blank.'))
+                    for hint in hints:
+                        prompt = (q.name.strip(), hint, q.example.strip(), q.detail.strip())
+                        by_prompt[prompt] = None if prompt in by_prompt else q
                 for index, cells in enumerate(sheet.iter_rows(), 1):
                     if any(c.data_type in ('f', 'e') for c in cells):
                         raise bad
@@ -215,21 +368,31 @@ class Excel(models.Model):
                     q = by_prompt.get((name, *values[3:]))
                     if not q and name:
                         raise UserError(self.env._('A question has changed or left the plan. Download a fresh copy and check the answers.'))
-                    rows.append((area, q, answer, note))
+                    private = [looks_private(answer), looks_private(note)]
+                    for column, blocked in zip('BC', private):
+                        if blocked:
+                            messages.append(self.env._(
+                                'Skipped %(cell)s on %(sheet)s because it may contain a password or key.',
+                                cell=column + str(index), sheet=sheet.title))
+                    rows.append((area, q, '' if private[0] else answer, '' if private[1] else note))
             book.close()
-            return rows
+            return rows, messages
         except UserError:
             raise
         except Exception:
             raise bad from None
 
     @api.model
-    def import_questions(self, data):
+    def import_questions(self, data, filename=None):
+        filename = (re.split(r'[/\\]', filename)[-1].replace('\x00', '').strip()[:240]
+                    if isinstance(filename, str) else '')
         plan = self.with_context({'allowed_company_ids': [self.env.company.id],
                                   'lang': self.env.lang})._admin_plan(edit=True)
         plan._lock_for_change()
-        rows = plan._open_questions(data)
+        check_credentials(self.env, filename)
+        rows, messages = plan._open_questions(data)
         counts = Counter(q.id for _, q, answer, _ in rows if q and answer)
+        later = plan._later_questions(plan.env['pb.cs.question'].browse(list(counts)))
         answers = plan.env['pb.cs.answer']
         saved = {a.question_id.id: a for a in answers.search([('plan_id', '=', plan.id)])}
         lines = plan.env['pb.cs.line'].sudo()
@@ -244,10 +407,24 @@ class Excel(models.Model):
                               'statement': statement, 'quote': statement, 'kind': kind, 'source': 'sheet'})
                 recorded.add(key)
 
+        if messages:
+            result['messages'] = messages
         for area, q, answer, note in rows:
+            if not answer and not note:
+                continue
+            if q and q.bank_key == 'PY-16':
+                # Reject before an invalid cell can become a quoted review note.
+                for index, line in enumerate((answer + '\n' + note).splitlines()):
+                    q._check_account_nickname(line, index)
             prior = saved.get(q.id) if q else None
             if prior and (prior.delegated_to or prior.state == 'skipped'):
                 raise UserError(self.env._('An answer is for a colleague or was marked as not relevant. Clear its cells and try again.'))
+            if q and answer and q.id in later:
+                # Skip just this answer. A separate note still belongs in Requirements.
+                message = later[q.id]['workbook']
+                if message not in result.setdefault('messages', []):
+                    result['messages'].append(message)
+                answer = ''
             if answer:
                 result['read'] += 1
             if not q and answer:
@@ -269,6 +446,7 @@ class Excel(models.Model):
                 continue
             if not prior:
                 answers.create(dict(plan_id=plan.id, question_id=q.id, answered_by=self.env.uid,
-                                    state='answered', value=value, revision=1, sheet_revision=1))
+                                    state='answered', value=value, revision=1, current_value_key=value_key(value),
+                                    sheet_revision=1, sheet_filename=filename))
             result['matched'] += 1
         return result

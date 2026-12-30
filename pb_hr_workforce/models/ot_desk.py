@@ -347,12 +347,12 @@ class PbOtDesk(models.AbstractModel):
             # Bonus hours are the restricted slice (payroll-manager tier): an
             # approver-only manager never gets a filter that reads them.
             spec[5:5] = [
-                {'key': 'overflow', 'label': _('Beyond the ceiling'), 'icon': 'coins',
+                {'key': 'overflow', 'label': _('Beyond the limit'), 'icon': 'coins',
                  'group': 'pay', 'type': 'choice',
                  'options': [
                      {'value': 'yes', 'label': _('Has bonus hours'), 'tone': 'amber',
                       'domain': [('bonus_hours', '>', 0)]},
-                     {'value': 'no', 'label': _('Within the ceiling'), 'tone': 'green',
+                     {'value': 'no', 'label': _('Within the limit'), 'tone': 'green',
                       'domain': ['|', ('bonus_hours', '=', False), ('bonus_hours', '<=', 0)]},
                  ]},
                 {'key': 'bonus', 'label': _('Bonus hours'), 'icon': 'coins',

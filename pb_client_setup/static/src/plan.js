@@ -59,9 +59,13 @@ export class SetupPlan extends Component {
         this.state.filter = key;
     }
     async openSetting(q) {
+        if (q.link.denied) {
+            this.notify.add(_t("You don't have access to this yet"), {type: "warning"});
+            return;
+        }
         try {
             const target = await this.action.loadAction(q.link.action, q.link.context);
-            await this.action.doAction(target, { newWindow: true });
+            await this.action.doAction(target, { newWindow: true, clearBreadcrumbs: target.tag === "pb_statutory" });
         } catch {
             this.state.error = _t("We could not open that page. Check your access in Settings.");
         }
@@ -131,7 +135,7 @@ export class SetupPlan extends Component {
                     reader.onerror = reject;
                     reader.readAsDataURL(file);
                 });
-                this.state.sheet = await this.orm.call("pb.cs.plan", "import_questions", [data]);
+                this.state.sheet = await this.orm.call("pb.cs.plan", "import_questions", [data, file.name]);
             } else {
                 const res = await this.orm.call("pb.cs.plan", "download_questions", []);
                 const bytes = Uint8Array.from(atob(res.file_b64), c => c.charCodeAt(0));

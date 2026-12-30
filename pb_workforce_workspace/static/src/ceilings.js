@@ -83,7 +83,7 @@ export class OvertimeCeilings extends Component {
 }
 registry.category('actions').add(TAG,OvertimeCeilings);
 registry.category('pb_mission_lens').add('ceilings',{
-    key:'ceilings',get label(){return _t('Overtime ceilings');},icon:'sliders',Component:OvertimeCeilings,
+    key:'ceilings',get label(){return _t('Overtime limits');},icon:'sliders',Component:OvertimeCeilings,
     groups:['hr_attendance.group_hr_attendance_officer'],features:{department:false,week:false,person:false,day:false,search:false},
 },{force:true});
 patch(WorkspaceSettings.prototype,{

@@ -8,6 +8,7 @@ get_trip_day_map integration helper, and the two virtual presence overlays
 """
 
 from datetime import date, datetime, time, timedelta
+from unittest.mock import patch
 
 from odoo.exceptions import AccessError, UserError, ValidationError
 from odoo.tests import TransactionCase, tagged
@@ -338,3 +339,37 @@ class TestBusinessTrip(TransactionCase):
         # with only the global row present, the global fallback resolves
         comp.active = False
         self.assertEqual(Policy._match(country, self.company), glob)
+
+    def test_setup_trip_cost_safety(self):
+        service = self.env['pb.trip.expense.category'].with_context(lang='en_US')
+        row = dict(name='Example airport train')
+        before = service._setup_state(row)
+        with self.assertRaises(AccessError):
+            service.with_user(self.random_user)._setup_save(row, before)
+        with self.assertRaises(ValidationError):
+            service._setup_save(dict(row, sequence=7), before)
+        last = service.with_context(active_test=False).search([], order='sequence desc', limit=1).sequence
+        with patch.object(type(service), '_setup_lock', wraps=service._setup_lock) as lock:
+            ident = service._setup_save(row, before)
+            lock.assert_called_once_with()
+        item = service.browse(ident)
+        self.assertEqual(item.sequence, (last or 0) + 1)
+        with self.assertRaises(ValidationError):
+            service._setup_save(dict(name=' EXAMPLE  Airport Train '), before)
+        saved = service._setup_state(row)
+        self.assertEqual(saved, dict(row, id=ident, active=True))
+        self.assertEqual(service._setup_save(row, saved), ident)
+        self.assertEqual(service.search_count([('name', '=ilike', row['name'])]), 1)
+        item.name = 'Example new name'
+        with self.assertRaises(ValidationError):
+            service._setup_undo(before, saved)
+        item.name = row['name']
+        service._setup_undo(before, saved)
+        self.assertFalse(item.active)
+        self.assertEqual(service._setup_save(row, service._setup_state(row)), ident)
+        self.assertTrue(item.active)
+        trip = self._trip()
+        self.env['pb.business.trip.line'].create(dict(trip_id=trip.id, category_id=ident, amount=10))
+        with self.assertRaisesRegex(ValidationError, 'A trip already uses this cost'):
+            service._setup_undo(before, saved)
+        self.assertTrue(item.active)

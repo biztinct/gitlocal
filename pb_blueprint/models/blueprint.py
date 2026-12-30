@@ -182,9 +182,12 @@ class PbFormulaBlueprint(models.Model):
         for bp in self:
             company = bp.config_id.company_id
             if company and company.id not in reachable:
-                raise AccessError(_(
+                refusal = AccessError(_(
                     "This setup belongs to another company. Ask someone with "
                     "access to %s to open it.", company.name))
+                # RPC serializes the exception context in every language.
+                refusal.context = {'pb_plain_message': True}
+                raise refusal
         return True
 
     @property

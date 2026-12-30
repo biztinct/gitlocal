@@ -10,6 +10,8 @@ from odoo.tests import TransactionCase, tagged
 
 from ..controllers.requirements import word_document
 
+from .common import plain_section, start_pay_scheme
+
 
 @tagged('post_install', '-at_install')
 class TestDocument(TransactionCase):
@@ -20,6 +22,7 @@ class TestDocument(TransactionCase):
         cls.company = cls.env['res.company'].create({'name': 'Maple Lake Workshop'})
         cls.admin = cls.env['pb.cs.plan'].with_company(cls.company)
         cls.plan = cls.admin._admin_plan()
+        start_pay_scheme(cls.plan)
         contacts = cls.env['pb.cs.contact']
         for name in ['Maple Lake', 'Lake Ash']:
             login = name.replace(' ', '-').lower() + '@example.invalid'
@@ -43,6 +46,57 @@ class TestDocument(TransactionCase):
         self.client._change_document('add', self.doc()['token'], statement=text, area=self.area,
                                       source=self.zalo, kind=kind)
         return self.doc()['lines'][-1]
+
+    def test_private_answers_and_files_stay_out_of_reading(self):
+        self.plan.area_ids.filtered(lambda r: r.area_id in self.plan._stage_eight_areas()).write(
+            dict(enabled=True, owner_id=self.main.id))
+        for code in ('ws_19', 'ws_09', 'cm_09', 'hi_01', 'le_13', 'in_06'):
+            q = self.plan.env.ref('pb_client_setup.q_' + code)
+            if q._pack() and not q._pack().available():
+                continue  # Optional app. Its questions are deferred on this database.
+            answer = self.client._attach_answer_file(q.id, 0, 'private.txt', b'Example only')
+            self.client._save_answer(q.id, answer.revision, 'clarify', {'words': 'Keep this here'})
+            self.assertFalse(self.plan._inventory(self.main, q))
+            self.assertNotIn(q.bank_key, self.plan._targets(self.main))
+            self.assertTrue(self.plan._inventory(self.main, q, lookup=True))
+            with self._reader([]) as provider:
+                with self.assertRaisesRegex(UserError, 'Add a file, message or note first'):
+                    self.client._read_collection(q.id, answer.revision)
+                provider.assert_not_called()
+        self.assertFalse(self.plan._inventory(self.main))
+
+    def test_passwords_refused_before_saving(self):
+        q = self.env.ref('pb_client_setup.q_ws_19')
+        self.plan.area_ids.filtered(lambda r: r.area_id == q.area_id).write(dict(enabled=True, owner_id=self.main.id))
+        for upload in (lambda: self.client._attach_answer_file(q.id, 0, 'Password - hunter2.pdf', b'%PDF-1.4'),
+                       lambda: self.client._collect('files', upload=('Password - hunter2.pdf', b'%PDF-1.4'))):
+            with self.assertRaisesRegex(UserError, 'Remove the password or key'):
+                upload()
+        for action, payload in [('save', {'rows': [{'0': 'Password: example9'}]}),
+                                ('save', {'rows': [{'0': 'Email', '1': 'Password: hunter2x'}]}),
+                                ('clarify', {'words': 'API key = example9'})]:
+            with self.assertRaisesRegex(UserError, 'Remove the password or key'):
+                self.client._save_answer(q.id, 0, action, payload)
+        self.assertFalse(self.env['pb.cs.answer'].search_count([
+            ('plan_id', '=', self.plan.id), ('question_id', '=', q.id)]))
+
+    def test_history_files_are_only_for_this_plans_administrator(self):
+        for key in ('ws_14', 'cm_07'):
+            q = self.env.ref('pb_client_setup.q_' + key)
+            self.plan.area_ids.filtered(lambda r: r.area_id == q.area_id).write(dict(enabled=True, owner_id=self.main.id))
+            answer = self.env['pb.cs.answer'].create(dict(plan_id=self.plan.id, question_id=q.id, state='answered'))
+            attachment = self.env['ir.attachment'].create(dict(
+                name=key + '.pdf', raw=b'%PDF-1.4', res_model=answer._name, res_id=answer.id))
+            item = self.env['pb.cs.answer.file'].create(dict(
+                answer_id=answer.id, attachment_id=attachment.id, name=attachment.name, added_by=self.main.user_id.id))
+            history = self.admin.review_settings()['later']
+            row = next(r for r in history if r.get('history_key') == 'answer-%s' % answer.id)
+            self.assertEqual(row['files'], [dict(id=item.id, name=attachment.name)])
+            self.assertEqual(self.admin._topic_file(item.id).id, attachment.id)
+            self.assertNotIn(item, self.plan._topic_files(False))
+            for actor in (self.client, self.guest, self.env['pb.cs.plan']):
+                with self.assertRaises(AccessError):
+                    actor._topic_file(item.id)
 
     def test_t2_files_messages_and_isolation(self):
         pdf = self.client._collect('files', upload=('demo.pdf', b'%PDF-1.4\n%%EOF'))
@@ -123,6 +177,33 @@ class TestDocument(TransactionCase):
         self.add()
         self.assertFalse(self.doc()['confirmation'])
 
+    def test_staff_warning_is_private_to_review_and_client_resave_keeps_decision(self):
+        q = plain_section(self)
+        self.plan.area_ids.filtered(lambda area: area.area_id == q.area_id).enabled = True
+        answer = self.env['pb.cs.answer'].create(dict(plan_id=self.plan.id, question_id=q.id,
+            answered_by=self.env.uid, state='answered', revision=1, sheet_revision=1,
+            sheet_filename='Access.xlsx', value=dict(choice='clock', words='')))
+        self.admin._save_answer(q.id, answer.revision, 'save', dict(choice='both'))
+        review = self.admin.review_settings()
+        row = next(r for r in review['rows'] if r['id'] == answer.id)
+        self.assertIn('Entered by staff', row['source'])
+        doc = self.doc()
+        line = next(r for r in doc['lines'] if r['question'] == q.id)
+        self.assertEqual(line['origin'], 'Set-up form, ' + answer.answered_by.name)
+        with ZipFile(BytesIO(word_document(self.company.name, 'Requirements', doc))) as archive:
+            text = ''.join(etree.fromstring(archive.read('word/document.xml')).itertext())
+        self.assertIn(line['origin'], text)
+        self.assertNotIn('the client has not checked this', text)
+        self.assertNotIn('Access.xlsx', text)
+        accepted = self.admin.change_review(review['token'], 'accept', answer.id)
+        self.admin.change_review(accepted['token'], 'apply', answer.id)
+        self.client._attach_answer_file(q.id, answer.revision, 'note.txt', b'Morning staff')
+        self.client._save_answer(q.id, answer.revision, 'save', dict(choice='both'))
+        self.assertFalse(answer._awaiting_confirmation())
+        saved = next(r for r in self.admin.review_settings()['rows'] if r['id'] == answer.id)
+        self.assertEqual(saved['kind'], 'updated')
+        self.assertFalse(saved.get('individual_only'))
+
     def test_t12_word_and_long_document(self):
         self.env['pb.cs.line'].create([{'plan_id': self.plan.id, 'source': 'note', 'area_id': self.area,
             'author_id': self.main.user_id.id, 'statement': 'Training <line> & %d' % i,
@@ -136,9 +217,9 @@ class TestDocument(TransactionCase):
 
     def test_t18_t20_live_and_referral(self):
         q = self.env.ref('pb_client_setup.q_py_02')
-        self.client._save_answer(q.id, 0, 'save', {'choice': 'other', 'words': 'Private day'})
+        self.client._save_answer(q.id, 0, 'clarify', {'words': 'Private day'})
         self.client._attach_answer_file(q.id, 1, 'private.pdf', b'%PDF-1.4')
-        self.assertIn('Private day', self.doc()['lines'][0]['quote'])
+        self.assertIn('Private day', self.doc()['lines'][0]['statement'])
         item = self.plan.sudo()._topic_files(self.main)
         self.assertEqual(self.client._topic_file(item.id).name, 'private.pdf')
         self.client._pass_question(q.id, 2, self.other.id, None, None)
@@ -165,6 +246,43 @@ class TestDocument(TransactionCase):
     def _proposal(self, source, statement, **values):
         return dict({'topic': 'pay_day', 'kind': 'draft', 'area': self.area, 'source': 's%s' % source.id,
                      'quote': statement, 'statement': statement}, **values)
+
+    def test_read_skips_old_private_notes_and_files_without_sending_them(self):
+        note = self.client._collect('note', 'Sign-in rules', body='<p>Use a work password.</p>')
+        note.body = '<p>Password: hunter2</p>'  # Saved before the upload checks existed.
+        with self._reader([]) as provider:
+            result = self.client._read_collection()
+            provider.assert_not_called()
+        self.assertIn(note.name, result['warning'])
+        plan, person = self.client._document_actor()
+        self.assertEqual(plan._read_status(person)['skipped_total'], 1)
+        from openpyxl import Workbook
+        book = Workbook()
+        book.active.append(['PIN: 1234'])
+        data = BytesIO()
+        book.save(data)
+        file = self.client._collect('files', upload=('Sign-in.xlsx', data.getvalue()))
+        book = Workbook()
+        book.active.append(['Email:hr@company.com'])
+        book.active.append(['Pay on Friday.'])
+        data = BytesIO()
+        book.save(data)
+        good = self.client._collect('files', upload=('Handbook.xlsx', data.getvalue()))
+        with self._reader([self._proposal(good, 'Pay on Friday.')]) as provider:
+            result = self.client._read_collection()
+            sent = str(provider.call_args)
+        self.assertTrue(result['ids'])
+        self.assertIn('Pay on Friday.', sent)
+        self.assertIn('Email:[email]', sent)
+        self.assertNotIn('hr@company.com', sent)
+        status = plan._read_status(person)
+        self.assertEqual((status['read_total'], status['skipped_total']), (1, 2))
+        for key, title in [('s%s' % note.id, note.name), ('s%s' % file.id, file.name)]:
+            self.assertIn(title, result['warning'])
+            self.assertIn(title, status['read_sources'][key])
+            self.assertIn('password or key', status['read_sources'][key])
+        for secret in ('hunter2', 'PIN: 1234'):
+            self.assertNotIn(secret, sent + str(result) + str(status['last_read'].skipped))
 
     def test_read_summary_includes_large_sources_and_marks_skips(self):
         from unittest.mock import patch
@@ -274,6 +392,9 @@ class TestDocument(TransactionCase):
         self.assertEqual(review[0]['kind'], 'draft')
         self.assertEqual(self.doc()['lines'][0]['proof'][0]['quote'], text)
         self.assertEqual(self.doc()['lines'][0]['number'], preview['number'])
+        # An accepted document proposal is not a confirmed calendar answer.
+        dates = self.env.ref('pb_client_setup.q_py_04').with_company(self.company)._pack()
+        self.assertNotIn('PY-02', dates._answers(self.company))
         with self.assertRaises(AccessError):
             self.client._decide_proposal(result['ids'][0], 1, 'accept')
 
@@ -506,40 +627,51 @@ class TestDocument(TransactionCase):
         self.admin.change_plan('include_question', q.id, True)
         self.assertEqual(self.client._answer_for(q.id)[-1], row)
 
-    def test_one_detail_blocks_incomplete_configuration(self):
-        q = self.env.ref('pb_client_setup.q_wf_15')
-        row = {'0': 'Standard', '1': 'Full blocks', '4': '2027-01-01'}
-        self.assertEqual(q._next_detail({'rows': [row]})['field'], '2')
-        row['2'] = '30'
-        self.assertEqual(q._next_detail({'rows': [row]})['field'], '3')
-        answer = self.client._save_answer(q.id, 0, 'save', {'rows': [row]})
-        review = self.admin.review_settings()
-        with self.assertRaises(UserError):
-            self.admin.change_review(review['token'], 'accept', answer.id)
-        row['3'] = '0'
-        self.assertFalse(q._next_detail({'rows': [row]}))
-        self.assertFalse(q._next_detail({'rows': [{'1': 'Exact minutes', '4': '2027-01-01'}]}))
+    def test_old_overtime_rows_are_history_only(self):
+        question = self.env.ref('pb_client_setup.q_wf_15')
+        self.assertEqual(question.retired_into, self.env.ref('pb_client_setup.q_wf_13'))
+        value = {'rows': [{'0': 'Standard', '1': 'Full blocks', '4': '2027-01-01'}]}
+        self.assertIn('Full blocks', question._summary(value))
+        with self.assertRaises(AccessError):
+            self.client._save_answer(question.id, 0, 'save', value)
+        self.assertNotIn(question, self.plan._question_scope(self.main))
+
+    def test_payday_clarification_stays_local(self):
+        question = self.env.ref('pb_client_setup.q_py_02')
+        answer = self.client._save_answer(question.id, 0, 'clarify', {'words': 'We pay monthly.'})
+        with self._reader([]) as provider:
+            with self.assertRaisesRegex(UserError, 'Add a file, message or note first'):
+                self.client._read_collection(question.id, answer.revision)
+            provider.assert_not_called()
+        plan, contact = self.client._document_actor()
+        self.assertIn('w%s' % answer.id, plan._inventory(contact, question, lookup=True))
 
     def test_guided_clarification_to_draft_or_todo(self):
-        q = self.env.ref('pb_client_setup.q_py_02')
-        answer = self.client._save_answer(q.id, 0, 'clarify', {'words': 'We pay monthly.'})
+        # Use a question that accepts document suggestions from its own notes.
+        q = self.env.ref('pb_client_setup.q_wf_01')
+        if q._pack().model not in self.env:
+            self.skipTest('Workforce setup is optional.')
+        self.plan.area_ids.filtered(lambda row: row.area_id == q.area_id).write(
+            {'enabled': True, 'owner_id': self.main.id})
+        answer = self.client._save_answer(q.id, 0, 'clarify', {'words': 'We have a night shift.'})
         source = 'w%s' % answer.id
-        proposal = dict(source=source, quote='We pay monthly.', topic='pay_day',
-                        statement='Which day?', kind='ask', target='PY-02')
+        proposal = dict(source=source, quote='We have a night shift.', topic='night_shift',
+                        statement='What time does it start?', kind='ask', target='WF-01')
         with self._reader([proposal]) as provider:
             self.client._read_collection(q.id, answer.revision)
             self.assertIn('"focus"', provider.call_args.args[-1][-1]['content'])
-        self.assertTrue(any(r['statement'] == 'Which day?' for r in self.doc()['asks']))
-        text = 'We pay monthly. Last working day. Also deliver paper slips by courier.'
+        self.assertTrue(any(r['statement'] == 'What time does it start?' for r in self.doc()['asks']))
+        shift = 'Night runs from 20:00 to 04:00 with 30 minutes unpaid.'
+        text = shift + ' Also print the roster for the canteen.'
         answer = self.client._save_answer(q.id, answer.revision, 'clarify', {'words': text})
         with self.assertRaises(UserError):
             self.client._read_collection(q.id, 1)
         with self.assertRaises(AccessError):
             self.guest._read_collection(q.id, answer.revision)
-        proposal.update(quote='Last working day.', statement='Last working day.', kind='set',
-                        payload={'choice': 'last_working'})
-        extra = dict(source=source, quote='deliver paper slips by courier', topic='courier',
-                     statement='Deliver paper slips by courier.', kind='todo')
+        payload = dict(rows=[dict(name='Night', start='20:00', end='04:00', break_minutes=30)])
+        proposal.update(quote=shift, statement=shift, kind='set', payload=payload)
+        extra = dict(source=source, quote='print the roster for the canteen', topic='print_roster',
+                     statement='Print the roster for the canteen.', kind='todo')
         with self._reader([proposal, extra]):
             result = self.client._read_collection(q.id, answer.revision)
         lines = self.env['pb.cs.line'].browse(result['ids'])
@@ -550,8 +682,8 @@ class TestDocument(TransactionCase):
         self.assertEqual(draft.target_id, q)
         self.assertFalse(answer.value)
         self.client._decide_proposal(draft.id, draft.revision, 'accept')
-        self.assertEqual(answer.value['choice'], 'last_working')
-        self.assertEqual([r['kind'] for r in self.admin.review_settings()['rows']], ['draft', 'todo'])
+        self.assertEqual(answer.value, payload)
+        self.assertCountEqual([r['kind'] for r in self.admin.review_settings()['rows']], ['draft', 'todo'])
 
     def test_department_names_only_from_scoped_workbook(self):
         from openpyxl import Workbook
@@ -567,3 +699,109 @@ class TestDocument(TransactionCase):
         with self.assertRaises(AccessError):
             self.guest._departments(q.id, 0, key)
         self.assertFalse(self.client._answer_for(q.id)[-1])
+
+    def test_shift_reading_asks_about_unstated_break(self):
+        text = 'Night runs from 20:00 to 04:00.'
+        source = self.client._collect('call', 'Shifts', body=text)
+        row = dict(name='Night', start='20:00', end='04:00')
+        for fields in [row, dict(row, break_minutes=0), dict(row, break_minutes=30)]:
+            proposal = self._proposal(source, text, target='WF-01', payload={'rows': [fields]})
+            with self._reader([proposal]):
+                result = self.client._read_collection()
+            line = self.env['pb.cs.line'].browse(result['ids'])
+            self.assertEqual(line.kind, 'ask')
+            self.assertIn('How many minutes are unpaid?', line.statement)
+            self.assertFalse(line.proposal)
+            self.assertEqual(line.quote, text)
+
+    def test_late_reading_compares_quoted_quantities(self):
+        for i, (words, hours, expected) in enumerate([
+                ('1 hour', 1, True), ('1.0 hours', 1, True), ('one hour', 1, True),
+                ('an hour', 1, True), ('half an hour', .5, True), ('30 minutes', .5, True),
+                ('half an hour', 1, False), ('1.25 hours', 1, False), ('15 minutes', .5, False)]):
+            text = 'From 10 minutes late, take off %s.' % words
+            source = self.client._collect('call', 'Late arrivals', body=text)
+            raw = {'rows': [{'from': '10', 'to': '', 'who': 'all',
+                             'outcome': 'hour' if hours == 1 else 'half_hour'}]}
+            proposal = self._proposal(source, text, target='WF-07', payload=raw, topic='late_%s' % i)
+            with self._reader([proposal]):
+                result = self.client._read_collection()
+            line = self.env['pb.cs.line'].browse(result['ids'])
+            self.assertEqual(bool(line.proposal), expected, text)
+            if expected:
+                self.assertEqual(line.proposal['groups']['worker'][-1]['hours'], hours)
+
+    def test_blocked_access_can_go_back_without_changing_the_limit(self):
+        question = self.env.ref('pb_client_setup.q_co_09')
+        if question._pack().model not in self.env:
+            self.skipTest('Group figures are optional.')
+        self.plan.area_ids.filtered(lambda r: r.area_id == question.area_id).write(
+            {'enabled': True, 'owner_id': self.main.id})
+        person = self.env['res.users'].with_context(no_reset_password=True).create(dict(
+            name='Example reader', login='group-reader@example.invalid', company_id=self.company.id,
+            company_ids=[Command.set(self.company.ids)], group_ids=[Command.set(self.env.ref('base.group_user').ids)]))
+        person.write({'tz': 'UTC'})
+        visibility = self.env['pb.group.visibility']
+        visibility.set_for(person.id, 'company', self.company.id)
+        answer = self.client._save_answer(question.id, 0, 'confirm', dict(rows=[
+            dict(person=person.login, kind='all', ref=False)]))
+        review = self.admin.review_settings()
+        row = next(item for item in review['rows'] if item['id'] == answer.id)
+        self.assertIn('Keep their current limit', row['blocked'])
+        self.assertTrue(row['read_only'] and row['can_send_back'])
+        self.assertFalse(row.get('confirmations'))
+        with self.assertRaises(UserError):
+            self.admin.change_review(review['token'], 'apply', answer.id)
+        self.admin.change_review(review['token'], 'send_back', answer.id)
+        self.assertEqual(answer.state, 'talk')
+        self.assertEqual(visibility.scope_for(person)['kind'], 'company')
+        plan, contact = self.client._document_actor()
+        self.assertEqual(plan._pack_client_view(answer.question_id, answer)['return_reason'],
+                         'Your Payobook team asked you to check this answer.')
+        self.assertTrue(next(line for line in self.doc()['lines'] if line['question'] == question.id)['sent'])
+
+    def test_assigned_reviewer_can_return_an_incomplete_company_answer(self):
+        question = self.env.ref('pb_client_setup.q_co_03')
+        self.plan.area_ids.filtered(lambda r: r.area_id == question.area_id).write(
+            {'enabled': True, 'owner_id': self.main.id})
+        reviewer = self.env['res.users'].with_context(no_reset_password=True).create(dict(
+            name='Example analyst', login='case-review@example.invalid', company_id=self.company.id,
+            company_ids=[Command.set(self.company.ids)], group_ids=[Command.set(self.env.ref('base.group_user').ids)]))
+        reviewer.write({'tz': 'UTC'})
+        self.plan.write(dict(mode='analyst', analyst_id=reviewer.id))
+        answer = self.env['pb.cs.answer'].create(dict(plan_id=self.plan.id, question_id=question.id,
+            answered_by=self.main.user_id.id, state='answered', value={'rows': [{'1': 'Earlier answer'}]}))
+        service = self.env['pb.cs.plan'].with_user(reviewer).with_context(allowed_company_ids=self.company.ids)
+        review = service.review_settings()
+        row = next(item for item in review['rows'] if item['id'] == answer.id)
+        self.assertTrue(row['blocked'] and row['can_send_back'])
+        with self.assertRaises(AccessError):
+            service.change_review(review['token'], 'apply', answer.id)
+        service.change_review(review['token'], 'send_back', answer.id)
+        self.assertEqual(answer.state, 'talk')
+        self.assertEqual(answer.delegated_to, self.main)
+
+    def test_send_guided_draft_back_to_client(self):
+        question = self.env.ref('pb_client_setup.q_wf_01')
+        if question._pack().model not in self.env:
+            self.skipTest('The owning app is optional.')
+        self.plan.area_ids.filtered(lambda row: row.area_id == question.area_id).write(
+            {'enabled': True, 'owner_id': self.main.id})
+        plan, person, questions, question, prior = self.admin._answer_for(question.id)
+        answer = self.admin._save_answer(question.id, prior.revision or 0, 'confirm', {
+            'rows': [{'name': 'Day', 'start': '09:00', 'end': '17:00', 'break_minutes': 30}]})
+        answer.write({'clarification': 'Eight hours with a half-hour break.',
+                      'clarification_revision': answer.revision})
+        review = self.admin.review_settings()
+        prior_revision = answer.revision
+        reason = 'Please check the break length.'
+        result = self.admin.change_review(review['token'], 'send_back', answer.id, {'reason': '  ' + reason})
+        self.assertEqual(plan._pack_client_view(answer.question_id, answer)['return_reason'], reason)
+        self.assertEqual(answer.revision, prior_revision + 1)
+        self.assertEqual(answer.clarification_revision, answer.revision)
+        self.assertEqual(answer.state, 'talk')
+        self.assertEqual(answer.clarification, 'Eight hours with a half-hour break.')
+        self.assertEqual(next(row for row in result['rows'] if row['id'] == answer.id)['kind'], 'ask')
+        number = plan._document_numbers()[answer.id]
+        row = next(row for row in self.doc(self.admin)['lines'] if row['number'] == number)
+        self.assertTrue(row['sent'])

@@ -291,7 +291,7 @@ msgstr "Cara klaim yang disetujui dibayar kembali"
 #. odoo-javascript
 #: code:addons/pb_expense_payroll/static/src/xml/claims_lens_pay.xml:0 model:ir.actions.act_window,name:pb_expense_payroll.action_pb_expense_pay_setup model_terms:ir.ui.view,arch_db:pb_expense_payroll.pb_expense_pay_setup_view_form
 msgid "How claims are paid"
-msgstr "Cara klaim dibayar"
+msgstr "Cara pembayaran klaim"
 
 #. module: pb_expense_payroll
 #. odoo-python

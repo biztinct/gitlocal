@@ -9,7 +9,9 @@ a Sunday.
 """
 import json
 from datetime import date
+from unittest.mock import patch
 
+from odoo import fields
 from odoo.tests import TransactionCase, tagged
 
 from odoo.addons.pb_blueprint.models.payday import payday_for
@@ -361,6 +363,55 @@ class TestCalendarTab(TransactionCase):
         self.assertIn('between 1 and 28', res['reason'])
         res = self.Studio.bp_calendar_save(config.id, {'late_inputs': 'whenever'})
         self.assertFalse(res['ok'])
+
+    def test_calendar_preview_rolls_payday_but_keeps_the_closing_month(self):
+        config, blueprint = self._draft('b3-next-payday')
+
+        def calendar(service, scheme, year, month):
+            holidays = {day for day in (date(2027, 2, 15), date(2027, 4, 30))
+                        if (day.year, day.month) == (year, month)}
+            return set(range(5)), holidays, 'Weekdays', True
+
+        with patch.object(type(self.Studio), '_company_calendar', calendar):
+            preview = self.Studio.bp_calendar_preview(config.id, '2027-01', 'fixed', 15)['preview']
+            self.assertEqual(preview['cutoff']['date'], '2027-01-20')
+            self.assertEqual(preview['date'], '2027-02-12')
+            self.assertEqual(preview['skipped_holidays'], 1)
+            self.assertEqual(preview['cutoff']['days_to_payday'], 23)
+            rolled = self.Studio.bp_calendar_preview(config.id, '2027-04', 'fixed', 1)['preview']
+            self.assertEqual(rolled['date'], '2027-04-29')
+            self.assertEqual((rolled['skipped_weekends'], rolled['skipped_holidays']), (1, 1))
+            # February 20 and 21 both step back to Friday 19. The fixed
+            # day numbers still put payday in February.
+            same = self.Studio.bp_calendar_preview(config.id, '2027-02', 'fixed', 21)['preview']
+            self.assertEqual((same['cutoff']['date'], same['date']), ('2027-02-19', '2027-02-19'))
+            equal = self.Studio.bp_calendar_preview(config.id, '2027-12', 'fixed', 20)['preview']
+            self.assertEqual(equal['date'], '2028-01-20')
+            relative = self.Studio.bp_calendar_preview(config.id, '2027-01', 'fixed', 15, {
+                'cutoff_rule': 'before_payday', 'cutoff_days_before': 0})['preview']
+            self.assertEqual(relative['date'], '2027-01-15')
+            self.assertEqual(relative['cutoff']['date'], relative['date'])
+
+    def test_next_payday_includes_today_and_respects_the_first_pay_period(self):
+        config, blueprint = self._draft('next-running')
+        blueprint.effective_from = '2026-01-01'
+        with patch.object(type(self.Studio), '_company_calendar', return_value=(
+                set(range(7)), set(), 'Every day', True)), patch.object(
+                fields.Date, 'context_today', return_value=date(2026, 12, 27)) as today:
+            saved = self.Studio.bp_calendar_save(config.id, dict(
+                payday_rule='fixed', payday_day=15, cutoff_rule='fixed', cutoff_day=20))
+            self.assertEqual(saved['preview']['date'], '2027-01-15')
+            self.assertEqual(self.Studio.bp_calendar_data(config.id)['preview']['period'], '2026-12')
+            self.assertEqual(self.Studio.bp_calendar_preview(config.id, False, 'fixed', 28)[
+                'preview']['date'], '2026-12-28')
+            today.return_value = date(2027, 1, 15)
+            self.assertEqual(self.Studio.bp_calendar_preview(config.id)['preview']['date'], '2027-01-15')
+            today.return_value = date(2027, 1, 16)
+            self.assertEqual(self.Studio.bp_calendar_preview(config.id)['preview']['date'], '2027-02-15')
+            blueprint.effective_from = '2027-03-26'
+            self.assertEqual(self.Studio.bp_calendar_preview(config.id)['preview']['date'], '2027-04-15')
+            self.assertEqual(self.Studio.bp_calendar_preview(config.id, False, 'fixed', 25)[
+                'preview']['date'], '2027-04-25')
 
     def test_the_preview_answers_before_anything_is_saved(self):
         config, blueprint = self._draft('b3-cal-prev')

@@ -257,3 +257,57 @@ msgstr "Batas tahunan"
 #: model_terms:ir.ui.view,arch_db:pb_expense_allowance.portal_my_expenses_limits
 msgid "Your yearly limits"
 msgstr "Batas tahunan Anda"
+
+#. module: pb_expense_allowance
+#. odoo-python
+#: code:addons/pb_expense_allowance/models/allowance.py:0
+msgid "Choose a current kind of expense."
+msgstr "Pilih jenis biaya yang masih digunakan."
+
+#. module: pb_expense_allowance
+#. odoo-python
+#: code:addons/pb_expense_allowance/models/allowance.py:0
+msgid "Enter a year from 2000 to 2100."
+msgstr "Masukkan tahun antara 2000 dan 2100."
+
+#. module: pb_expense_allowance
+#. odoo-python
+#: code:addons/pb_expense_allowance/models/allowance.py:0
+msgid "Use %(currency)s for %(kind)s in %(year)s."
+msgstr "Gunakan %(currency)s untuk %(kind)s pada tahun %(year)s."
+
+#. module: pb_expense_allowance
+#. odoo-python
+#: code:addons/pb_expense_allowance/models/allowance.py:0
+msgid "Check %(kind)s for %(year)s in Yearly claim limits."
+msgstr "Periksa %(kind)s untuk tahun %(year)s di Batas klaim tahunan."
+
+#. module: pb_expense_allowance
+#. odoo-python
+#: code:addons/pb_expense_allowance/models/allowance.py:0
+msgid "Check the amount in %(currency)s for %(kind)s in %(year)s."
+msgstr "Periksa jumlah dalam %(currency)s untuk %(kind)s pada tahun %(year)s."
+
+#. module: pb_expense_allowance
+#. odoo-python
+#: code:addons/pb_expense_allowance/models/allowance.py:0
+msgid "One claim already uses this limit. Change the limit with a new answer instead."
+msgstr "Satu klaim sudah menggunakan batas ini. Kirim jawaban baru untuk mengubah batasnya."
+
+#. module: pb_expense_allowance
+#. odoo-python
+#: code:addons/pb_expense_allowance/models/allowance.py:0
+msgid "%s claims already use this limit. Change the limit with a new answer instead."
+msgstr "%s klaim sudah menggunakan batas ini. Kirim jawaban baru untuk mengubah batasnya."
+
+#. module: pb_expense_allowance
+#. odoo-python
+#: code:addons/pb_expense_allowance/models/allowance.py:0
+msgid "One claim may have used this limit. We cannot tell which limit applied when it was sent. Enter a new limit instead."
+msgstr "Satu klaim mungkin memakai batas ini. Kami tidak dapat memastikan batas yang berlaku saat klaim dikirim. Masukkan batas baru."
+
+#. module: pb_expense_allowance
+#. odoo-python
+#: code:addons/pb_expense_allowance/models/allowance.py:0
+msgid "%s claims may have used this limit. We cannot confirm which limit applied to every claim. Enter a new limit instead."
+msgstr "%s klaim mungkin memakai batas ini. Kami tidak dapat memastikan batas yang berlaku untuk setiap klaim. Masukkan batas baru."

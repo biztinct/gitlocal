@@ -8,6 +8,16 @@ async function checkQuestionHelp() {
     if (examples) {
         const details = document.querySelector("#details");
         const rows = [...document.querySelectorAll("article")];
+        const history = [
+            "CM-07", "CM-08", "HI-12", "HI-18", "HI-19", "IN-05", "IN-10", "IN-13", "IN-14",
+            "IN-15", "NS-11", "NS-13", "NS-14", "NS-15", "NS-16", "NS-17", "NS-18", "NS-21",
+            "NS-22", "NS-23", "NS-24", "NS-26", "NS-27", "NS-28", "NS-29", "NS-31", "OP-04",
+            "OP-10", "WS-14", "WS-15", "WS-18", "WS-20", "WS-23", "WS-25",
+            "EX-08", "NS-09", "NS-10", "WF-14", "WF-15", "WF-16", "WF-17", "AT-01", "AT-02", "AT-03", "AT-04",
+            "WF-25", "NS-01", "NS-04", "NS-05", "NS-06", "NS-07", "NS-08", "NS-25",
+            "OP-14", "PY-23", "NS-12", "NS-19", "NS-20", "NS-30", "OP-17", "OP-19", "OP-23", "AR-01", "AR-02", "AP-06", "AP-10", "AP-20", "AP-21", "AP-26", "AP-47", "AP-49", "AP-57"];
+        check(document.getElementById("AP-66") && document.getElementById("WF-13")
+            && history.every(key => !document.getElementById(key)), "Current questions");
         const panels = kind => [...document.querySelectorAll(`details[data-kind="${kind}"]`)];
         function count(kind) { return panels(kind).filter(item => item.open).length; }
         check(rows.length > 0 && !count("example") && !count("detail"), "Initial state");

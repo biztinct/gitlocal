@@ -246,6 +246,7 @@ export class PbBlueprint extends Component {
             // the Connect step with that card ringed rather than wherever the
             // draft happened to be saved.
             step: String(p.step || c.step || ""),
+            rulesTab: p.rules_tab || c.rules_tab,
             task: String(p.task || c.task || ""),
             // SCHEMECTX P3 — "edit" means the studio's Settings tab sent us
             // here to change a configuration that already exists. It rides in
@@ -336,6 +337,9 @@ export class PbBlueprint extends Component {
         // where they left would be the chip lying (B4 return door).
         if (this.arrival && STEPS.includes(this.arrival.step)) {
             this.state.step = this.arrival.step;
+            if (this.state.step === "rules" && ["calendar", "components"].includes(this.arrival.rulesTab)) {
+                this.state.rulesTab = this.arrival.rulesTab;
+            }
             this.rememberStep();
         }
         // Edit mode opens on Start — the page that says what this
@@ -433,7 +437,12 @@ export class PbBlueprint extends Component {
         try {
             return await this.orm.call("pb.blueprint.studio", method, args || []);
         } catch (e) {
-            const reason = (e && e.data && e.data.message) || (e && e.message) || "";
+            const data = e?.data;
+            const rawAccessError = data?.name === "odoo.exceptions.AccessError" &&
+                !(data.context?.pb_plain_message && data.message);
+            const reason = rawAccessError
+                ? _t("Ask a payroll configuration manager to give you access to Set up pay.")
+                : data?.message || e?.message || "";
             this.notif.add(
                 reason || _t("The server could not be reached. Check your connection and try again."),
                 { type: "danger", title: _t("Something did not go through") });

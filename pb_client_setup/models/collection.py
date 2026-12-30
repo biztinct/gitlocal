@@ -10,6 +10,8 @@ from PIL import Image, UnidentifiedImageError
 from odoo import api, fields, models
 from odoo.exceptions import AccessError, UserError
 
+from ..credentials import check_credentials
+
 
 class Channel(models.Model):
     _name = 'pb.cs.channel'
@@ -123,6 +125,7 @@ class Collection(models.Model):
                 ('id', 'in', list(images)), ('picture', '=', True)])
             if set(found.ids) != set(images):
                 raise AccessError(self.env._('You cannot use this picture.'))
+        check_credentials(self.env, tree.text_content())
         return html.tostring(tree, encoding='unicode')[5:-6]
 
     @api.model
@@ -135,6 +138,7 @@ class Collection(models.Model):
             raise UserError(self.env._('Split this text into smaller parts and try again.'))
         today = fields.Date.context_today(plan)
         values = dict(plan_id=plan.id, kind=kind, author_id=self.env.uid, day=today)
+        check_credentials(self.env, name, body if kind.startswith('chat-') else '')
         name = name.strip()
         page = kind in ('call', 'note')
         if page:
@@ -155,6 +159,7 @@ class Collection(models.Model):
                 raise UserError(self.env._('Use Picture to add an image from your device.'))
             filename, data = upload
             filename = filename.replace('\\', '/').split('/')[-1].strip()
+            check_credentials(self.env, filename)
             if not filename or len(filename) > 240 or any(ord(c) < 32 for c in filename):
                 raise UserError(self.env._('Give the file a name and try again.'))
             mime = plan._file_type(filename, data, kind != 'files')
@@ -180,16 +185,24 @@ class Collection(models.Model):
 
     def _topic_files(self, person):
         domain = [('answer_id.plan_id', '=', self.id), ('answer_id.active', '=', True),
-                  ('answer_id.state', 'in', ['answered', 'talk']),
+                  ('answer_id.state', 'in', ['answered', 'talk', 'open']),
                   ('answer_id.question_id', 'in', self._question_scope(person).ids)]
         if person and person != self.main_contact_id:
             domain.append(('added_by', '=', person.user_id.id))
-        return self.env['pb.cs.answer.file'].search(domain)
+        return self.env['pb.cs.answer.file'].search(domain).filtered(
+            lambda file: file.answer_id.state != 'open' or file.answer_id.question_id._pack())
 
     @api.model
     def _topic_file(self, item):
         plan, person = self._document_actor()
         entry = plan._topic_files(person).filtered(lambda f: f.id == item)
+        # Historical evidence belongs in administrator review only. It must
+        # never enlarge the client library or the reader's source list.
+        if not entry and not person and self.env.user.has_group('base.group_system'):
+            entry = plan.env['pb.cs.answer.file'].search([
+                ('id', '=', item), ('answer_id.plan_id', '=', plan.id), ('answer_id.active', '=', True),
+                '|', ('answer_id.question_id.hidden_from_client', '=', True),
+                ('answer_id.question_id.retired_into', '!=', False)])
         if not entry or entry.attachment_id.res_model != 'pb.cs.answer' or entry.attachment_id.res_id != entry.answer_id.id:
             raise AccessError(self.env._('You cannot open this file.'))
         return entry.attachment_id

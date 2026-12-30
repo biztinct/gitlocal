@@ -77,7 +77,7 @@
               sequence="2"/>
 
     <menuitem id="menu_ot_ceiling_config"
-              name="Overtime Ceilings"
+              name="Overtime limits"
               parent="menu_workforce_config"
               action="action_pb_ot_ceiling"
               sequence="3"/>

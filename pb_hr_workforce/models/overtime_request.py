@@ -49,9 +49,8 @@ class OvertimeRequest(models.Model):
     # below. It feeds the BONHRS payroll input (bridge), NEVER the OTHRS* /
     # allowance counters (rail 2, C18.55b).
     bonus_hours = fields.Float(string='Bonus Hours', readonly=True, tracking=True,
-                                help='OT hours beyond the ceiling allowance. Paid '
-                                     'via the BONHRS input if the config uses it; '
-                                     'outside the OT caps by definition.')
+                                help='Hours above the overtime limit. If bonus pay is set up, '
+                                     'these hours are paid as a bonus. They do not count towards overtime limits.')
     total_hours = fields.Float(string='Total Hours', compute='_compute_total_hours',
                                 help='Approved (within cap) + bonus (overflow).')
 

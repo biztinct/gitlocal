@@ -1,5 +1,6 @@
 """Only a human decision can move a proposal into an answer."""
 from collections import defaultdict
+from datetime import datetime
 import json
 import re
 from time import monotonic
@@ -9,9 +10,72 @@ from lxml import html
 from odoo import api, fields, models
 from odoo.exceptions import AccessError, UserError
 from odoo.addons.pb_payroll_ai_insights.ai_providers.provider_factory import get_provider
+from odoo.addons.pb_payroll_ai_insights.models.ai_redaction import redact_names, restore_deep
 
+from ..credentials import check_credentials, looks_private
 from .reader import WorkbookLimit, file_text, prepare, private_provider, validated, workbook_text
+from ..released import value_key
 from .setting_adapters import adapter_for
+
+
+# These packs cannot consume inferred answers. Keep the entire submission local,
+# including previous values, free text and attachments, before preparing any prompt.
+_LOCAL_TABLES = ('rule_shifts', 'overtime_rules', 'work_weeks', 'repeating_roster',
+                 'week_people', 'late_groups', 'days_off', 'shift_cover', 'schedule_budget')
+# These answers require at least one switch or time. The reader accepts only
+# fully evidenced numeric fields, so it can never produce a valid answer.
+_LOCAL_TIME = (*_LOCAL_TABLES, 'rule_night', 'workforce_menu', 'clock_extra_hours',
+               'clock_handling', 'self_service_time', 'hours_for_pay')
+_LOCAL_PAY = ('pay_closing_day', 'pay_change_alert', 'other_name_account',
+              'tax_year_start', 'normal_days', 'pay_month_dates')
+_LOCAL_COMPANY = ('company_details', 'joiner_note', 'site_brand', 'people_scope', 'cost_centres', 'job_levels')
+# Local even before the corresponding guided editors are installed. A lookup
+# can still identify earlier evidence without preparing it for a prompt.
+_PRIVATE_FILES = frozenset({
+    'PE-05', 'PE-06', 'PE-14',
+    'WS-03', 'WS-05', 'WS-08', 'WS-09', 'WS-11', 'WS-13', 'WS-15', 'WS-19', 'WS-21',
+    'CM-02', 'CM-03', 'CM-04', 'CM-05', 'CM-09', 'CM-10',
+    'IN-01', 'IN-03', 'IN-04', 'IN-06', 'IN-15',
+    'NS-13', 'NS-14', 'NS-15', 'NS-22', 'NS-23', 'NS-24', 'NS-26', 'NS-28',
+    'HI-01', 'HI-12', 'HI-13', 'HI-18', 'LE-13',
+})
+_LOCAL_CLAIMS = ('claim_payment', 'claim_over_limit', 'trip_cost_types', 'claim_year_limits',
+                 'ex_01', 'ex_04', 'ex_06', 'ex_08', 'ns_09', 'ns_10')
+_LOCAL_SETUP = ('payai_actions', 'policy_questions', 'sheet_details', 'ask_hr_owner', 'course_reminders',
+                'certificate_reminders', 'course_limit', 'course_feedback', 'training_reports', 'learning_guide',
+                'country_courses', 'hiring_people', 'budget_people', 'joining_list', 'joining_papers',
+                'interview_rules', 'agency_wait', 'review_scores', 'review_date')
+_LOCAL_ANSWERS = (*_LOCAL_SETUP, *_LOCAL_COMPANY, *_LOCAL_CLAIMS, 'approval_holders', 'approval_cover', *_LOCAL_TIME, *_LOCAL_PAY)
+
+
+def local_pay_answer(question):
+    key = question.bank_key or ''
+    return key.startswith('PY-') or key in ('AT-06', 'NS-12', 'NS-20', 'OP-16', 'OP-17', 'OP-18',
+                                           'OP-19', 'OP-20', 'OP-21', 'OP-22', 'OP-23')
+
+
+# Only date phrases may leave the payday editor. Free descriptions and files
+# stay with the team, even if the sender includes an unknown name or bank ID.
+_PAYDAY_WORDS = frozenset((
+    'we pay on a the fixed day last working second of month each every payday is paid monthly '
+    'ngày trả lương cố định làm việc cuối cùng của tháng vào hàng thứ hai áp chót '
+    'tanggal gajian gaji dibayar pada setiap bulan hari kerja terakhir kedua tetap'
+).split())
+
+
+def _payday_phrase(words):
+    parts = words.casefold().strip().rstrip('.').replace(',', ' ').split()
+    numbers = [part for part in parts if part not in _PAYDAY_WORDS]
+    if not numbers:
+        return bool(parts)
+    if len(numbers) != 1:
+        return False
+    match = re.fullmatch(r'([1-9]|[12][0-9]|3[01])(st|nd|rd|th)?', numbers[0])
+    if not match or not match[2]:
+        return bool(match)
+    day = int(match[1])
+    suffix = 'th' if 11 <= day <= 13 else {1: 'st', 2: 'nd', 3: 'rd'}.get(day % 10, 'th')
+    return match[2] == suffix
 
 
 class Config(models.Model):
@@ -49,7 +113,13 @@ class Proposal(models.Model):
     private_contact_id = fields.Many2one("pb.cs.contact", ondelete="restrict")
     from_question_id = fields.Many2one("pb.cs.question", ondelete="restrict")
     proposal = fields.Json()
+    released_proposal = fields.Json(copy=False)
+    released_target_id = fields.Many2one('pb.cs.question', ondelete='restrict', copy=False)
+    released_history = fields.Boolean(copy=False)
+    current_proposal_key = fields.Char(copy=False)
     target_id = fields.Many2one('pb.cs.question', ondelete='restrict')
+    guided_question_id = fields.Many2one('pb.cs.question', ondelete='restrict')
+    guided_proposal = fields.Json()  # Valid partial inputs, for the guided form only.
     user_edited = fields.Boolean()
     confirmed = fields.Boolean()
     accepted_id = fields.Many2one('pb.cs.answer', ondelete='restrict')
@@ -76,7 +146,7 @@ todo for unsupported needs. A receipt amount threshold, creating departments, or
 must be todo. Provide a brief safe workaround in suggestion for todo. Use simple words in the
 requested language, do not show technical names or codes in the statement. Target only one of the
 listed questions, otherwise leave target empty. Never guess missing values. Rows use string values.
-For late arrivals use rows of from, to, outcome (none, minutes, half_hour, hour, four_hours, bonus)
+For late arrivals use rows of from, to, outcome (none, minutes, half_hour, hour, four_hours)
 and who (all, worker, manager). For an approval, use rows of kind (manager, manager2, role, person,
 amount), name, amount and currency. For other lists use numbered keys starting at 0 in column
 order. Full blocks of overtime are supported as a draft. Do not propose account or access changes.
@@ -88,8 +158,7 @@ missing value needed for configuration. Use kind ask, statement as the actual qu
 topic and no payload. If the answer is sufficient, never ask for extra detail. Prefer the focused
 target if available. If no automatic target exists for a normal manual task use draft without a
 target. Keep genuinely new requests separate as todo, never squeeze them into a similar setting.
-For shifts require name, start and end in HH:MM, and unpaid minutes (break). For WF-15 use group,
-exact minutes or full blocks, block minutes and grace minutes (blocks only), start date YYYY-MM-DD.
+For shifts require name, start and end in HH:MM, and unpaid minutes (break).
 Do not treat an overtime pay rate as a rounding rule. Use choice keys in {"choice":"key"}, lists in
 {"rows":[...]}. Quote all supporting details together where possible. Do not ask for a detail
 already supplied. If all that is missing is an administrator decision leave it as a draft."""
@@ -120,19 +189,37 @@ class ReadService(models.Model):
             for entry in self.env['pb.cs.source'].search(self._library(person) + [('kind', '!=', 'picture')]):
                 records['s%s' % entry.id] = (entry, entry.kind, entry.revision)
         for item in self._topic_files(person):
+            topic = item.answer_id.question_id
+            if topic.bank_key in _PRIVATE_FILES or local_pay_answer(topic):
+                if not lookup:
+                    continue
+            elif topic.adapter_key in _LOCAL_ANSWERS:
+                continue
             if not question or item.answer_id.question_id == question:
                 records['f%s' % item.id] = (item, 'files', item.answer_id.revision)
         questions = question or self._question_scope(person)
         words = questions if question or lookup else questions.filtered(lambda q: q.bank_key == 'IN-16')
         for answer in self.env['pb.cs.answer'].search([('plan_id', '=', self.id), ('question_id', 'in', words.ids),
-                                                       ('state', 'in', ['answered', 'talk'] if question or lookup else ['answered'])]):
-            if answer._explanation():
+                                                       ('state', 'in', ['answered', 'talk', 'open'] if lookup else
+                                                        ['answered', 'talk'] if question else ['answered'])]):
+            # A lookup only checks the evidence revision. Never prepare pay text for a prompt.
+            if lookup and (answer.released_value or local_pay_answer(answer.question_id)
+                           or answer.question_id.bank_key in _PRIVATE_FILES):
+                records['w%s' % answer.id] = (answer, 'own', answer.revision)
+            elif (answer.state != 'open' and answer.question_id.adapter_key not in _LOCAL_ANSWERS
+                  and answer.question_id.bank_key not in _PRIVATE_FILES
+                  and not local_pay_answer(answer.question_id) and answer._explanation()):
                 records['w%s' % answer.id] = (answer, 'own', answer.revision)
         return records
 
     def _department_files(self, person):
-        return {key: record.attachment_id for key, (record, kind, _) in self._inventory(person).items()
-                if kind == 'files' and record.attachment_id and record.attachment_id.name.lower().endswith('.xlsx')}
+        # Read only the Department column locally, including private staff lists.
+        library = self.env['pb.cs.source'].search(self._library(person) + [('kind', '=', 'files')])
+        files = {'s%s' % item.id: item.attachment_id for item in library}
+        files.update({'f%s' % item.id: item.attachment_id for item in self._topic_files(person)
+                      if not local_pay_answer(item.answer_id.question_id)
+                      and item.answer_id.question_id.adapter_key not in _LOCAL_ANSWERS})
+        return {key: file for key, file in files.items() if file and file.name.lower().endswith('.xlsx')}
 
     @api.model
     def _departments(self, question, revision, source):
@@ -150,6 +237,12 @@ class ReadService(models.Model):
             raise UserError(self.env._('No department names found. Use a column headed Department or add names by hand.'))
         return dict(revision=revision, names=names)
 
+    def _private_warning(self, key, entry):
+        title = entry.question_id.name if key.startswith('w') else entry.name
+        if looks_private(title):
+            return self.env._('Not read because the title may contain a password or key.')
+        return self.env._('Not read because it may contain a password or key — %(title)s', title=title)
+
     def _read_status(self, person):
         history = self.env['pb.cs.read']
         domain = [('plan_id', '=', self.id), ('requested_by', '=', self.env.uid), ('single_question', '=', False)]
@@ -158,10 +251,14 @@ class ReadService(models.Model):
         old = latest.versions or {}
         skipped = latest.skipped or {}
         statuses = {}
-        for key, (_, _, revision) in self._inventory(person).items():
+        private_warnings = []
+        for key, (entry, _, revision) in self._inventory(person).items():
             issue = skipped.get(key, {})
             if old.get(key) == revision:
                 statuses[key] = self.env._('Included')
+            elif issue.get('revision') == revision and issue['reason'] == 'private':
+                statuses[key] = self._private_warning(key, entry)
+                private_warnings.append(statuses[key])
             elif issue.get('revision') == revision:
                 statuses[key] = {
                     'limit': self.env._('Skipped · text limit'),
@@ -182,6 +279,7 @@ class ReadService(models.Model):
         return dict(read_label=label, read_reason=reason, has_read=bool(latest),
                     read_failed=bool(attempt and not attempt.ok), last_read=latest,
                     read_sources=statuses, read_total=len(old), skipped_total=len(skipped),
+                    private_warnings=private_warnings,
                     next_model=self._reading_model(config) if config else '')
 
     def _reading_model(self, config):
@@ -219,7 +317,9 @@ class ReadService(models.Model):
     def _targets(self, person):
         targets = {}
         for q in self._question_scope(person).with_context(lang='en_US'):
-            if q.bank_key in ('WS-19', 'CO-04') or not adapter_for(self.env, q):
+            if (q.adapter_key in _LOCAL_ANSWERS or q.bank_key in _PRIVATE_FILES
+                    or q.bank_key in ('CO-01', 'CO-03', 'CO-04', 'CO-09', 'AR-03', 'AR-04')
+                    or not adapter_for(self.env, q)):
                 continue
             if q.shape in ('file', 'words'):
                 continue
@@ -237,13 +337,131 @@ class ReadService(models.Model):
             result[key] = spec
         return result
 
+    def _approval_read_names(self, *values):
+        """Collect names locally, including single-word names missed by text heuristics."""
+        names = []
+        if 'biz.approval.binding' not in self.env:
+            return names
+        bindings = self.env['biz.approval.binding'].sudo().search([('company_id', '=', self.company_id.id)])
+        holders = self.env['biz.approval.responsibility'].sudo().with_context(active_test=False).search([
+            ('company_id', '=', self.company_id.id)])
+        user_ids = set((holders._members() | holders.user_id | holders.backup_user_id).ids)
+        for version in bindings.workflow_id.published_version_id:
+            for step in version.definition.get('steps', []):
+                who = step.get('who') or {}
+                user_ids.update(who.get('user_ids') or [])
+                if who.get('mode') == 'country':
+                    user_ids.update((who.get('countries') or {}).values())
+        for value in values:
+            limit = value.get('limit')
+            steps = list(value.get('steps') or []) if isinstance(value.get('steps'), list) else []
+            if isinstance(limit, dict):
+                steps.append(limit.get('step'))
+            if isinstance(value.get('rows'), list):
+                steps.extend(value['rows'])
+            for step in steps:
+                if not isinstance(step, dict):
+                    continue
+                person = step.get('name') if step.get('kind') == 'person' else step.get('person')
+                if isinstance(person, str):
+                    names.append(person.strip())
+                elif type(person) is int and 0 < person <= 2147483647:
+                    user_ids.add(person)
+        users = self.env['res.users'].sudo().with_context(active_test=False).search([
+            ('id', 'in', list(user_ids)), ('company_ids', 'in', self.company_id.ids)])
+        return names + users.mapped('name')
+
+    def _read_pack_words(self, question, pack, value, words, focus=None):
+        """Use the existing focused reader and evidence guards for one answer."""
+        if (pack.name in _LOCAL_ANSWERS or question.bank_key in _PRIVATE_FILES or looks_private(words)
+                or (pack.name == 'payday' and not _payday_phrase(words))):
+            return value, False
+        self.ensure_one()
+        config = self._connection()
+        if not config or not self._remaining_reads():
+            return value, False
+        names = self.contact_ids.mapped('name') + [self.company_id.name, self.env.user.name]
+        names += self._approval_read_names(value if pack.name == 'approval_route' else {})
+        steps = pack.steps(value)
+        allowed = pack.choices(self.company_id)
+        previous = value
+        if pack.name == 'payday':
+            previous = {key: value[key] for key in pack.fields if pack._answered(key, value) and key in value}
+        if pack.name == 'approval_route':
+            # The route sentence also appears in the first hint and nested
+            # choices. The reader needs the allowed fields, never that sentence.
+            allowed = {k: v for k, v in allowed.items() if k not in ('current', 'fixed')}
+            # These fixed translations are not names, even if a holder is
+            # literally called Manager. Scrub all user-defined labels below.
+            who_labels = allowed.pop('who')
+            steps = [dict(id=s['id'], question=s['question'], control=s['control']) for s in steps]
+            # Never provide account IDs or unvalidated free-form edits as context.
+            previous = {'mode': value['mode']} if value.get('mode') in ('steps', 'keep', 'none') else {}
+        safe, mapping = prepare(words, names)
+        metadata, mapping = redact_names(dict(allowed=allowed, steps=steps, previous=previous), mapping=mapping)
+        if pack.name == 'approval_route':
+            metadata['allowed']['who'] = who_labels
+        evidence = {'words': dict(safe=safe, text=words, mapping=mapping)}
+        body = dict(language=self.env.lang, focus=question.name, sources={'words': safe},
+                    target=question.bank_key, step=focus, fields=list(dict.fromkeys([*pack.fields, *(step['id'] for step in steps)])), **metadata)
+        instructions = (
+            'For this focused question only, ignore the generic payload formats above. '
+            'Use the exact field names and allowed values in allowed and steps. '
+            'Return only explicitly stated new parts in payload. Previously supplied parts are context, not evidence. '
+            'Use the specified target and source, and verbatim evidence for every part. '
+            'Do not invent numbers or infer defaults. Multiple conflicting answers must be left unanswered.')
+        messages = [{'role': 'system', 'content': PROMPT + '\n' + instructions},
+                    {'role': 'user', 'content': json.dumps(body, ensure_ascii=False)}]
+        before = monotonic()
+        try:
+            reply = self._request_reading(config, messages)
+        except Exception:
+            reply = None
+        if reply is None:
+            return value, False
+        # A provider response consumes a read even if it contains no usable answer.
+        reading = self.env['pb.cs.read'].create(dict(plan_id=self.id, requested_by=self.env.uid,
+            day=fields.Date.today(), single_question=True, ok=True, accepted=0,
+            chars_in=sum(len(message['content']) for message in messages),
+            chars_out=len(reply) if isinstance(reply, str) else 0,
+            milliseconds=int((monotonic() - before) * 1000), model_used=self._reading_model(config)))
+        candidates = validated(reply, evidence) or []
+        accepted_parts = {}
+        for candidate in candidates:
+            if candidate.get('target') != question.bank_key or candidate['kind'] not in ('set', 'draft'):
+                continue
+            try:
+                raw = restore_deep(candidate.get('payload'), mapping)
+                if not isinstance(raw, dict) or re.search(r'odoo|[<>]|[\x00-\x08\x0b-\x1f]', json.dumps(raw), re.I):
+                    continue
+                parts = pack.focused_read_parts(raw, candidate['quote'], value)
+            except (UserError, ValueError, KeyError, TypeError, ArithmeticError, AttributeError, RecursionError):
+                continue
+            # Explicit corrections replace earlier parts. Conflicting readings
+            # of the new words still require a human decision.
+            try:
+                accepted_parts = pack.merge_read_parts(accepted_parts, parts)
+            except (UserError, ValueError, KeyError, TypeError):
+                return value, False
+            if accepted_parts is None:
+                return value, False
+        try:
+            result = pack.finish_read_parts(value, accepted_parts) if accepted_parts else value
+        except (UserError, ValueError, KeyError, TypeError):
+            return value, False
+        if accepted_parts:
+            reading.accepted = 1
+        return result, bool(accepted_parts and (result != value or focus in accepted_parts))
+
     @api.model
     def _read_collection(self, question=0, revision=0):
         plan, person = self._document_actor(changing=True)
         current = None
         if question:
             _, _, _, current, answer = self._answer_for(question, changing=True)
-            if not answer or revision != answer.revision or answer.state not in ('answered', 'talk'):
+            if not answer or revision != answer.revision or (
+                    answer.state not in ('answered', 'talk') and not (
+                        current._pack() and answer.state == 'open' and answer.file_ids)):
                 raise UserError(self.env._('Save your words before reading them.'))
         config = plan._connection()
         if not config:
@@ -255,12 +473,24 @@ class ReadService(models.Model):
             raise UserError(self.env._('Add a file, message or note first.'))
         names = plan.contact_ids.mapped('name') + [plan.company_id.name, self.env.user.name]
         names += [record.name for key, (record, kind, _) in items.items() if kind.startswith('chat-')]
+        names += plan._approval_read_names(*(entry.value or {} for key, (entry, kind, _version) in items.items()
+                                             if key.startswith('w') and entry.question_id.adapter_key == 'approval_path'))
         evidence = {}
         skipped = {}
+        private_warnings = []
         left = 80000
         for key, (entry, kind, version) in items.items():
             try:
-                text = plan._source_text(person, key, entry) if left > 0 else ''
+                # Check old uploads and notes too. Never copy sensitive text
+                # or a suspicious title into the saved reading summary.
+                title = entry.question_id.name if key.startswith('w') else entry.name
+                filename = entry.attachment_id.name if not key.startswith('w') else ''
+                private = looks_private((title, filename))
+                text = plan._source_text(person, key, entry) if left > 0 and not private else ''
+                if private or looks_private(text):
+                    skipped[key] = dict(revision=version, reason='private')
+                    private_warnings.append(plan._private_warning(key, entry))
+                    continue
             except WorkbookLimit:
                 skipped[key] = dict(revision=version, reason='workbook')
                 continue
@@ -273,6 +503,11 @@ class ReadService(models.Model):
             evidence[key] = dict(kind=kind, text=text, safe=safe, mapping=mapping, revision=version)
             left -= len(text)
         if not evidence:
+            if private_warnings:
+                plan.env['pb.cs.read'].create(dict(
+                    plan_id=plan.id, requested_by=self.env.uid, day=fields.Date.today(),
+                    single_question=bool(current), ok=True, skipped=skipped, versions={}))
+                return dict(ok=True, ids=[], warning='\n'.join(private_warnings))
             if any(s['reason'] == 'workbook' for s in skipped.values()):
                 raise UserError(self.env._('The workbook is too large. Try a smaller extract or paste the rules in Notepad.'))
             raise UserError(self.env._('We could not read the text. Paste the words in Notepad and try again.'))
@@ -302,12 +537,15 @@ class ReadService(models.Model):
         stats = {}
         proposals = validated(result, evidence, stats)
         if proposals is None:
+            if current and current._pack() and result is None:
+                reading.unlink()
             return {'error': self.env._('The reader did not finish. Your work is safe. Try again.')}
         lines = plan._merge_reading(person, proposals, evidence, targets, areas, current)
         reading.write(dict(stats, ok=True, accepted=len(lines), verified=len(proposals)))
-        unread = len(skipped)
+        unread = len(skipped) - len(private_warnings)
         warning = (self.env._('We could not read %(count)s items. Paste the missing text in Notepad.', count=unread)
                    if unread else '')
+        warning = '\n'.join(filter(None, [*private_warnings, warning]))
         if not lines and not warning:
             warning = self.env._('We found no new rules we could match to your words. Your answers are safe.')
         return {'ok': True, 'ids': lines.ids, 'warning': warning}
@@ -316,6 +554,7 @@ class ReadService(models.Model):
         library = self.env['pb.cs.line']
         owner = person.id if person and person != self.main_contact_id else False
         previous = library.search([('plan_id', '=', self.id), ('subject', '!=', False),
+                                   ('released_history', '=', False),
                                    ('private_contact_id', '=', owner)])
         old = {r.subject: r for r in previous}
         # Wording and topic names may drift between provider calls. A previous
@@ -327,22 +566,22 @@ class ReadService(models.Model):
         groups = defaultdict(list)
         for proposal in proposals:
             source = proposal['source']
-            target = proposal.get('target')
+            target_key = proposal.get('target')
             topic = proposal['topic']
-            if not isinstance(target, str) or target not in targets:
-                target = ''
+            if not isinstance(target_key, str) or target_key not in targets:
+                target_key = ''
             if proposal['kind'] == 'todo':
                 # A new request must not be merged into a supported setting.
-                target = ''
+                target_key = ''
                 topic = 'todo-' + topic
-            if target and target not in ('WF-07', 'WF-01', 'WF-15'):
-                topic = target
+            if target_key and target_key not in ('WF-07', 'WF-01'):
+                topic = target_key
             if current:
                 topic = 'words-%s-%s' % (current.id, topic)
             matches = previous_topics.get((source, proposal['quote']))
             if topic not in old and matches and len(matches) == 1 and (old[next(iter(matches))].kind == 'todo') == (proposal['kind'] == 'todo'):
                 topic = next(iter(matches))
-            groups[topic].append((proposal, target, source))
+            groups[topic].append((proposal, target_key, source))
         result = library
         for topic, entries in groups.items():
             prior = old.get(topic)
@@ -352,7 +591,7 @@ class ReadService(models.Model):
                 continue
             refs = []
             different = set()
-            for proposal, target, key in entries:
+            for proposal, _target_key, key in entries:
                 ref = {'key': key, 'quote': proposal['quote'], 'kind': evidence[key]['kind'],
                        'revision': evidence[key]['revision']}
                 if ref not in refs:
@@ -378,21 +617,32 @@ class ReadService(models.Model):
                 kind = 'todo'
                 target = None
             payload = {}
+            guided_question = None
+            guided_proposal = {}
+            pack = target._pack() if target else None
             if target and kind in ('set', 'draft'):
                 try:
-                    payload = target._clean_answer(first.get('payload'))
-                    if target.editor == 'shifts':
-                        for row in payload.get('rows', []):
-                            row.setdefault('break', '')
-                    values = [v for row in payload.get('rows', []) for v in row.values()]
+                    raw = first.get('payload')
+                    if pack and (step := pack.follow_up(raw, first['quote'])):
+                        statement = step['question']
+                        kind = 'ask'
+                    else:
+                        payload = pack.from_answer(raw) if pack else target._clean_answer(raw)
+                    cells = [v for row in payload.get('rows', []) for v in row.values()]
+                    if pack:
+                        cells = [json.dumps(payload, ensure_ascii=False)]
                     if payload.get('choice'):
-                        values.append(next((c['label'] for c in target._choices()
+                        cells.append(next((c['label'] for c in target._choices()
                                             if c['key'] == payload['choice']), ''))
                         payload['words'] = ''
-                    numbers = {int(n) for n in re.findall(r'[0-9]{1,18}', excerpts)}
-                    missing = any(int(n) not in numbers for value in values for n in re.findall(r'[0-9]{1,18}', value))
+                    if pack:
+                        missing = bool(payload) and not pack.supported(raw, first['quote'])
+                    else:
+                        numbers = {int(n) for n in re.findall(r'[0-9]{1,18}', excerpts)}
+                        missing = any(int(n) not in numbers for value in cells
+                                      for n in re.findall(r'[0-9]{1,18}', value))
                     if payload.get('choice') == 'other' or missing or any(
-                            re.search(r'odoo|[<>]|[\x00-\x08\x0b-\x1f]', v, re.I) for v in values):
+                            re.search(r'odoo|[<>]|[\x00-\x08\x0b-\x1f]', v, re.I) for v in cells):
                         payload = {}
                 except (UserError, ValueError, KeyError, TypeError):
                     payload = {}
@@ -402,6 +652,17 @@ class ReadService(models.Model):
                 kind = 'ask'
                 payload = {}
             if not payload:
+                if pack and target and kind != 'todo' and len(different) == 1:
+                    try:
+                        raw = restore_deep(first.get('payload'), evidence[source]['mapping'])
+                        if isinstance(raw, dict) and not re.search(r'odoo|[<>]|[\x00-\x08\x0b-\x1f]',
+                                                                  json.dumps(raw), re.I):
+                            parts = pack.read_parts(raw, first['quote'])
+                            if parts:
+                                guided_proposal = pack.draft(pack.edit({}, parts))
+                                guided_question = target
+                    except (UserError, ValueError, KeyError, TypeError, ArithmeticError, AttributeError, RecursionError):
+                        guided_proposal = {}
                 target = None
                 if kind == 'set':
                     kind = 'draft'
@@ -411,16 +672,27 @@ class ReadService(models.Model):
             values = dict(area_id=area.id, statement=statement, source=evidence[source]['kind'],
                           quote=refs[0]['quote'], evidence=refs, target_id=target.id if target else False,
                           kind=kind if kind in ('ask', 'todo') else 'manual', action_kind=kind,
-                          proposal=payload, suggestion=suggestion[:500], from_question_id=current.id if current else False)
+                          proposal=payload, suggestion=suggestion[:500], from_question_id=current.id if current else False,
+                          guided_question_id=guided_question.id if guided_question else False, guided_proposal=guided_proposal)
             if prior:
                 if (prior.evidence != refs or prior.statement != statement or prior.proposal != payload
-                        or prior.target_id.id != values['target_id'] or prior.action_kind != kind):
-                    prior.write(dict(values, revision=prior.revision + 1))
+                        or prior.target_id.id != values['target_id'] or prior.action_kind != kind
+                        or prior.guided_question_id.id != values['guided_question_id']
+                        or (prior.guided_proposal or {}) != guided_proposal):
+                    prior.write(dict(values, revision=prior.revision + 1, current_proposal_key=value_key(payload)))
                 result |= prior
             else:
-                result |= library.create(dict(values, plan_id=self.id, subject=topic,
+                result |= library.create(dict(values, plan_id=self.id, subject=topic, current_proposal_key=value_key(payload),
                                               author_id=self.env.uid, private_contact_id=owner))
         return result
+
+    def _carry_evidence(self, answer, revision):
+        keys = {'w%s' % answer.id, *('f%s' % file.id for file in answer.file_ids)}
+        for line in self.env['pb.cs.line'].search([('plan_id', '=', self.id), ('evidence', '!=', False)]):
+            refs = [dict(ref, revision=revision) if ref['key'] in keys and ref['revision'] == answer.revision
+                    else ref for ref in line.evidence]
+            if refs != line.evidence:
+                line.write({'evidence': refs})
 
     def _evidence_current(self, row, items):
         for ref in row.evidence or []:
@@ -460,8 +732,10 @@ class ReadService(models.Model):
     def _accept_proposal(self, entry, person):
         # The actor already acquired the plan lock and checked the revision.
         q = entry.target_id
-        if not entry.evidence or not q or not entry.proposal or q not in self._question_scope(person):
+        if (not entry.evidence or not q or not entry.proposal or q.bank_key in _PRIVATE_FILES
+                or q not in self._assigned_questions(person)):
             raise UserError(self.env._('Check this requirement in the form.'))
+        check_credentials(self.env, entry.proposal)
         if entry.user_edited:
             raise UserError(self.env._('You changed the wording. Enter the matching answer in the form.'))
         if person and self.mode != 'client':
@@ -469,13 +743,32 @@ class ReadService(models.Model):
         answer = self.env['pb.cs.answer'].search([('plan_id', '=', self.id), ('question_id', '=', q.id)])
         if answer.delegated_to and answer.delegated_to != person:
             raise UserError(self.env._('Your colleague is answering this question.'))
+        if answer._matches_plain_suggestion(entry):
+            raise UserError(self.env._('Already answered this way.'))
         clarification_only = (entry.from_question_id == q and answer.clarification_revision == answer.revision
                               and answer.clarification and not answer.value)
         if (answer.state == 'talk' and not clarification_only) or answer.state == 'skipped' or answer.file_ids:
             raise UserError(self.env._('Check the existing answer in the form first.'))
-        value = q._clean_answer(entry.proposal)
-        if answer.value:
-            if q.editor == 'late' or q.shape == 'path':
+        pack = q._pack()
+        if pack:
+            try:
+                value = pack.from_answer(entry.proposal)
+            except UserError:
+                # A suggestion can outlive the choice it offered. Retain the
+                # original evidence, but never present it as accepted.
+                entry.write({'dropped': True, 'revision': entry.revision + 1})
+                return
+            # Retire obsolete suggestions even while a question is deferred,
+            # but never create an answer until it is ready to be asked.
+            if self._later_questions(q):
+                raise UserError(self.env._('Check this requirement in the form.'))
+        else:
+            value = q._clean_answer(entry.proposal)
+        if pack and answer and self._pack_confirmed(answer, pack):
+            raise UserError(self.env._('Check the existing answer in the form first.'))
+        unchanged = answer.value and answer._same_value(value)
+        if answer.value and not unchanged:
+            if not pack and (q.editor == 'late' or q.shape == 'path'):
                 current = answer.value.get('rows', [])
                 extra = [r for r in value['rows'] if r not in current]
                 if not extra:
@@ -486,10 +779,23 @@ class ReadService(models.Model):
         if not value or not adapter_for(self.env, q):
             raise UserError(self.env._('Check this requirement in the form.'))
         values = dict(value=value, answered_by=self.env.uid, revision=(answer.revision or 0) + 1, state='answered')
+        if pack:
+            added = pack.added_bands(entry.released_proposal or entry.proposal or {}, value)
+            # A reading is only a draft. Keep the client's words, but never
+            # let the old suggestion override the one they just accepted.
+            guided = answer.guided_input or {}
+            # Older drafts have no timestamp. Keep their words because we
+            # cannot establish that the suggestion was made more recently.
+            stamp = guided.get('draft_at')
+            keep_words = guided.get('draft_words') and (
+                not stamp or not entry.write_date or datetime.fromisoformat(stamp) > entry.write_date)
+            keys = ('source_words', 'draft_words', 'draft_at', 'step') if keep_words else ('source_words',)
+            values['guided_input'] = {key: guided[key] for key in keys if guided.get(key)}
+            if added:
+                values['guided_input']['auto_bands'] = added
         if clarification_only:
             # Accepting one of several findings keeps the exact note as evidence
             # for the others. A subsequent human edit still invalidates the note.
-            values['clarification_revision'] = values['revision']
             siblings = self._written(person).filtered(lambda r: r.from_question_id == q and r.evidence)
             for sibling in siblings:
                 refs = [dict(ref, revision=values['revision']) if ref['key'] == 'w%s' % answer.id else ref
@@ -497,14 +803,19 @@ class ReadService(models.Model):
                 if refs != sibling.evidence:
                     sibling.write({'evidence': refs, 'revision': sibling.revision + 1})
         if answer:
-            answer.write(values)
+            if unchanged:
+                # Keep any original words alongside a released choice.
+                values.pop('value')
+            answer._write_revision(values, draft=True)
         else:
-            answer = self.env['pb.cs.answer'].create(dict(values, plan_id=self.id, question_id=q.id))
+            answer = self.env['pb.cs.answer'].create(dict(values, plan_id=self.id, question_id=q.id,
+                                                          current_value_key=value_key(value)))
         entry.write({'accepted_id': answer.id, 'accepted_revision': answer.revision})
 
     @api.model
     def _decide_proposal(self, item, revision, action, statement=''):
         plan, person = self._document_actor(changing=True)
+        check_credentials(self.env, statement)
         entry = plan._written(person).filtered(lambda r: r.id == item and r.evidence)
         if not entry or entry.revision != revision:
             raise AccessError(self.env._('Open the document again before deciding.'))
@@ -513,14 +824,16 @@ class ReadService(models.Model):
                 plan._accept_proposal(entry, person)
             else:
                 entry.write({'confirmed': True})
-        elif action in ('edit', 'drop'):
-            if action == 'edit' and (not statement.strip() or len(statement) > 6000):
+        elif action in ('edit', 'drop') or (action == 'reply' and entry.kind == 'ask'):
+            if action != 'drop' and (not statement.strip() or len(statement) > 6000):
                 raise UserError(self.env._('Write up to 6,000 characters.'))
             plan.env['pb.cs.document.event'].create(dict(plan_id=plan.id, user_id=self.env.uid,
                 number=plan._document_numbers()[-entry.id], action=action, text=entry.statement, revision=revision))
             changes = {'revision': revision + 1, 'user_edited': True}
-            if action == 'edit':
+            if action != 'drop':
                 changes.update(statement=statement.strip(), proposal=False, target_id=False)
+                if action == 'reply':
+                    changes.update(kind='manual', confirmed=True, guided_question_id=False, guided_proposal=False)
             else:
                 changes.update(dropped=True)
             entry.write(changes)

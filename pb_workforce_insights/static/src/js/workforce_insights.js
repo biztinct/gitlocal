@@ -234,7 +234,7 @@ export class PbWorkforceInsights extends Component {
         this._openEmployees(row.employee_ids, row.label);
     }
     openNearCeiling() {
-        this._openEmployees(this.overtime?.near_cap_ids, _t("Near the overtime ceiling"));
+        this._openEmployees(this.overtime?.near_cap_ids, _t("Near the overtime limit"));
     }
     openOutToday() {
         this._openEmployees(this.leave?.out_today_ids, _t("Away today"));

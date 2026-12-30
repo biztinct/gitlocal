@@ -223,6 +223,22 @@ class TestP7bSecrets(TransactionCase):
 class TestP7bGates(TransactionCase):
     """T5 — How claims are paid and the Learning switches refuse a user without the real gate."""
 
+    def test_claims_list_follows_company_with_two_payment_forms(self):
+        if 'pb.expense.pay.setup' not in self.env:
+            raise SkipTest('Expense claims not installed')
+        manager = _users(self.env, 'sf_p7b_claims_list', 'hr_expense.group_hr_expense_manager')
+        settings = self.env['pb.settings'].with_user(manager)
+        forms = settings.env['pb.expense.pay.setup'].create([{'paid_by': 'payrun'}, {'paid_by': 'finance'}])
+        ref = 'pb_expense_payroll.action_pb_expense_pay_setup'
+        # Save the older form last too. Neither creation order nor the last
+        # form opened tells us which option the company is using.
+        for form in (forms[0], forms[1], forms[0]):
+            form.action_save()
+            item = settings.claims_pay()
+            self.assertEqual(item['paid_by'], form.paid_by)
+            label = next(r['label'] for r in item['routes'] if r['value'] == item['paid_by'])
+            self.assertEqual(settings.step_facts([ref])['facts'][ref][0]['value'], label)
+
     def test_t5_claims_pay_gate(self):
         if 'pb.expense.pay.setup' not in self.env:
             raise SkipTest('Expense claims not installed')

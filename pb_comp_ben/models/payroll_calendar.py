@@ -21,16 +21,40 @@ import logging
 from datetime import date, timedelta
 
 from odoo import _, api, fields, models
+from odoo.addons.base.models.ir_model import MODULE_UNINSTALL_FLAG
+from odoo.addons.pb_hr_payroll_formula.pay_calendar import (
+    MAX_DAYS_BACK, PayCalendar, company_calendar, fixed_payday, planned_payday,
+)
+from odoo.exceptions import AccessError, MissingError, UserError
+from odoo.tools import format_date
 
 from .month_approval import propose_reopen
-from odoo.exceptions import UserError
-
 from .comp_common import GROUP_HEAD, GROUP_USER, P_REMINDERS, flag
 
 _logger = logging.getLogger(__name__)
 
 #: How many months "Build the year ahead" makes.
 BUILD_MONTHS = 12
+
+# An RPC value cannot be this object, even if the caller knows the key.
+_DEMO_MONTH_REMOVAL = object()
+
+
+class PayrollCalendarCompany(models.Model):
+    _inherit = 'res.company'
+
+    pb_payday_conflict = fields.Selection([
+        ('close_before', 'Move the closing date too'),
+        ('same_day', 'Close and pay on the same day'),
+        ('pay_after', 'Pay on the next working day instead'),
+        ('keep', 'Keep payday on its usual date'),
+    ], string='If the moved payday falls before the closing date',
+        required=True, default='close_before', copy=False)
+
+    def write(self, vals):
+        if 'pb_payday_conflict' in vals:
+            self.env['pb.paycal']._require_write()
+        return super().write(vals)
 
 
 class PbPayrollCalendar(models.Model):
@@ -85,6 +109,39 @@ class PbPayrollCalendar(models.Model):
         if vals.get('month'):
             vals['month'] = fields.Date.to_date(vals['month']).replace(day=1)
         return super().write(vals)
+
+    def _lock_months(self):
+        # SKIP LOCKED omits both busy rows and IDs that are already gone.
+        # Only a skipped row that still exists needs a retry.
+        locked = self.try_lock_for_update()
+        if (self - locked).exists():
+            raise UserError(_("Someone else is changing this month. Try again in a moment."))
+        return locked
+
+    def _unlink_demo_month(self, seed, registration):
+        """Only the single month from this seed's register may skip protection."""
+        self.ensure_one()
+        registration.ensure_one()
+        if (registration._name != 'pb.demo.record' or registration.seed_id != seed
+                or registration.model_name != self._name or registration.res_id != self.id):
+            raise UserError(_("%(month)s is not part of this demo. It was kept.",
+                              month=format_date(self.env, self.month, date_format='MMMM y')))
+        return self.with_context(_pb_demo_month=(_DEMO_MONTH_REMOVAL, self.id)).unlink()
+
+    @api.ondelete(at_uninstall=True)
+    def _check_month_removal(self):
+        # Even the framework's uninstall flag can arrive in an RPC context.
+        # Only a real registry rebuild can use it.
+        if self.env.context.get(MODULE_UNINSTALL_FLAG) and self.env.su and not self.env.registry.ready:
+            return
+        locked = self._lock_months()
+        if len(self) == 1 and self.env.context.get('_pb_demo_month') == (_DEMO_MONTH_REMOVAL, self.id):
+            return
+        service = self.env['pb.paycal']
+        for cal in locked:
+            problem = service._removal_problem(cal)
+            if problem:
+                raise UserError(problem)
 
     # -------------------------------------------------------------- offsets
     def _offsets(self):
@@ -143,6 +200,7 @@ class PbPayrollCalendar(models.Model):
         first = fields.Date.to_date(start_month) if start_month else \
             fields.Date.context_today(self)
         first = first.replace(day=1)
+        schedule = PayCalendar(lambda y, m: company_calendar(company, y, m))
         made, skipped = [], 0
         for i in range(months):
             month = _add_months(first, i)
@@ -150,14 +208,8 @@ class PbPayrollCalendar(models.Model):
                                   ('company_id', '=', company.id)]):
                 skipped += 1
                 continue
-            cutoff = month.replace(day=cutoff_day)
-            # The pay day is in the month AFTER the closing date when the
-            # pattern says so — paying on the 1st against a cut-off on the 25th
-            # means the 1st of the NEXT month, which is what everybody means and
-            # nobody writes down.
-            pay = month.replace(day=pay_day)
-            if pay <= cutoff:
-                pay = _add_months(month, 1).replace(day=pay_day)
+            cutoff, pay = _build_month_dates(
+                month, cutoff_day, pay_day, schedule, company.id, company.pb_payday_conflict)
             made.append(self.create({
                 'month': month,
                 'cutoff_date': cutoff,
@@ -275,6 +327,33 @@ class PbPayrollCalendar(models.Model):
         if company_id:
             domain.append(('company_id', '=', int(company_id)))
         return self.search(domain, order='cutoff_date, id', limit=1)
+
+
+def _build_month_dates(month, cutoff_day, pay_day, schedule, company_id, policy):
+    """Resolve the date pair for both a new month and the builder examples."""
+    cutoff = month.replace(day=cutoff_day)
+    usual = planned_payday(month.year, month.month, pay_day, cutoff_day)
+    try:
+        workdays = schedule.month(month.year, month.month)[0]
+        pay = fixed_payday(month.year, month.month, pay_day, cutoff_day, workdays, schedule)[0]
+        if pay >= cutoff:
+            return cutoff, pay
+        if policy == 'same_day':
+            return pay, pay
+        if policy in ('close_before', 'pay_after'):
+            # Step from the moved payday for a closing date, or from the
+            # original payday for a later payment. Either can cross months.
+            forward = policy == 'pay_after'
+            for offset in range(1, MAX_DAYS_BACK + 1):
+                day = (usual + timedelta(days=offset) if forward
+                       else pay - timedelta(days=offset))
+                if day.weekday() in schedule.month(day.year, day.month)[0] and day not in schedule:
+                    return (cutoff, day) if forward else (day, pay)
+    except (AccessError, MissingError, KeyError, ValueError, OverflowError):
+        _logger.warning('Cannot read working days for company %s in %s. Keeping the planned payday.',
+                        company_id, month)
+    # Explicit keep, an unavailable calendar, or no suitable day within the limit.
+    return cutoff, usual
 
 
 def _add_months(day, n):

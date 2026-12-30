@@ -1,6 +1,11 @@
+from unittest.mock import patch
+
 from odoo import Command
 from odoo.exceptions import AccessError, UserError
 from odoo.tests import TransactionCase, tagged
+
+from ..models.setup_packs import PolicyQuestions
+from .common import start_pay_scheme
 
 
 @tagged('post_install', '-at_install')
@@ -11,6 +16,7 @@ class TestSetupAnswers(TransactionCase):
         cls.env['ir.config_parameter'].sudo().set_param('pb_settings.live', False)
         cls.company = cls.env['res.company'].create({'name': 'Orchid Lake Studio'})
         cls.plan = cls.env['pb.cs.plan'].with_company(cls.company)._admin_plan()
+        start_pay_scheme(cls.plan)
         cls.people = cls.env['pb.cs.contact']
         for name, login in [('Linden North', 'north-answers@example.invalid'), ('Mira Brook', 'brook-answers@example.invalid')]:
             user = cls.env['res.users'].with_context(no_reset_password=True).create({
@@ -40,7 +46,7 @@ class TestSetupAnswers(TransactionCase):
         assigned = self.env['pb.cs.plan'].with_user(analyst)
         with self.assertRaises(AccessError):
             assigned._answer_for(self.payday.id)
-        value = {'choice': 'other', 'words': 'The last Friday.'}
+        value = {'rule': 'fixed', 'day': 25}
         saved = admin._save_answer(self.payday.id, 0, 'save', value)
         self.assertEqual(saved.answered_by, user)
         self.assertEqual(self.service._answer_for(self.payday.id)[-1], saved)
@@ -74,12 +80,15 @@ class TestSetupAnswers(TransactionCase):
 
     def test_t4_t5_other_and_skip(self):
         own = {'choice': 'other', 'words': 'The Wednesday after the boat returns.'}
-        saved = self.service._save_answer(self.payday.id, 0, 'save', own)
+        with self.assertRaises(UserError):
+            self.service._save_answer(self.payday.id, 0, 'confirm', own)
+        own = {'rule': 'fixed', 'day': 25}
+        saved = self.service._save_answer(self.payday.id, 0, 'confirm', own)
         self.assertEqual(saved.value, own)
         self.service._save_answer(self.payday.id, saved.revision, 'skip')
         self.assertEqual(saved.state, 'skipped')
         self.service._save_answer(self.payday.id, saved.revision, 'restore')
-        self.assertEqual((saved.state, saved.value), ('answered', own))
+        self.assertEqual((saved.state, saved.value), ('open', own))
 
     def test_t2_scoped_answers(self):
         reader = self.env['pb.cs.plan'].with_user(self.pay_owner.user_id)
@@ -130,7 +139,9 @@ class TestSetupAnswers(TransactionCase):
         rule = {'from': '10', 'to': '', 'who': 'all', 'outcome': 'half_hour'}
         late = self.service._save_answer(self.late.id, 0, 'save', {'rows': [rule]})
         rows = {self.shifts.id: shift, self.late.id: late}
-        self.assertIn('7.5 hours', self.plan._worked_example(self.shifts, rows)['text'])
+        example = self.plan._worked_example(self.shifts, rows)['text']
+        self.assertIn('7.5 hours', example)
+        self.assertIn('The rule for this arrival is “30 minutes are not paid”. Paid time:', example)
         self.service._save_answer(self.late.id, late.revision, 'save', {'rows': [dict(rule, **{'from': '15'})]})
         self.assertIn('No rule covers', self.plan._worked_example(self.shifts, rows)['text'])
         self.service._save_answer(self.late.id, late.revision, 'save', {'rows': [rule, rule]})
@@ -201,6 +212,74 @@ class TestSetupAnswers(TransactionCase):
                                   translation.occurrences)
                     self.assertEqual(len(translation.msgstr.splitlines()), len(english.splitlines()))
 
+    def test_cannot_copy_leave_over_other_requests(self):
+        self.plan.area_ids.write({'enabled': True})
+        leave = self.env.ref('pb_client_setup.q_ap_27')
+        target = self.env.ref('pb_client_setup.q_ap_17')
+        value = dict(steps=[{'kind': 'head'}], scope='all', long_days=5)
+        source = self.service._save_answer(leave.id, 0, 'confirm', value)
+        old = self.service._save_answer(target.id, 0, 'confirm', {'mode': 'keep'})
+        with self.assertRaises(UserError):
+            self.service._save_answer(target.id, old.revision, 'copy_leave', {})
+        self.assertFalse(hasattr(self.service, '_copy_leave_steps'))
+        self.assertEqual(old.value, {'mode': 'keep'})
+        self.assertEqual(source.value, value)
+
+    def test_other_plan_contact_cannot_read_or_write_pack_answer(self):
+        own = self.service._save_answer(self.payday.id, 0, 'confirm', {'rule': 'fixed', 'day': 25})
+        company = self.env['res.company'].create({'name': 'Cedar Workshop'})
+        plan = self.env['pb.cs.plan'].with_company(company)._admin_plan()
+        start_pay_scheme(plan)
+        plan.area_ids.write({'enabled': True})
+        user = self.env['res.users'].with_context(no_reset_password=True).create({
+            'name': 'Another reader', 'login': 'other-guided-reader@example.invalid',
+            'company_id': company.id, 'company_ids': [Command.set(company.ids)],
+            'group_ids': [Command.set(self.env.ref('pb_client_setup.group_cs_client').ids)]})
+        plan.main_contact_id = self.env['pb.cs.contact'].create({
+            'plan_id': plan.id, 'name': user.name, 'email': user.login, 'user_id': user.id})
+        service = self.env['pb.cs.plan'].with_user(user)
+        self.assertFalse(service._answer_for(self.payday.id)[-1])
+        with self.assertRaises(AccessError):
+            own.with_user(user).read(['value'])
+        with self.assertRaises(AccessError):
+            own.with_user(user).write({'value': {'rule': 'last_working'}})
+        with self.assertRaises(UserError):
+            service._change_pack_answer(self.payday.id, own.revision, 'pack_change', {})
+        other = service._change_pack_answer(self.payday.id, 0, 'pack_submit', {'changes': {'rule': 'last_working'}})
+        self.assertEqual(other.plan_id, plan)
+        self.assertEqual(own.value, {'rule': 'fixed', 'day': 25})
+
+    def test_guided_labels_have_translatable_code_sources(self):
+        import ast
+        import polib
+        from odoo.tools import file_open
+
+        with file_open('pb_client_setup/controllers/answers.py', mode='r') as source:
+            labels = next(node for node in ast.walk(ast.parse(source.read()))
+                          if isinstance(node, ast.FunctionDef) and node.name == '_pack_labels')
+        keys = [key.value for key in labels.body[0].value.keys]
+        self.assertEqual(len(keys), len(set(keys)), 'Pack labels must have distinct keys')
+        strings = {call.args[0].value for call in ast.walk(labels)
+                   if isinstance(call, ast.Call) and call.args and isinstance(call.args[0], ast.Constant)}
+        for lang in ('vi_VN', 'id_ID'):
+            with file_open('pb_client_setup/i18n/%s.po' % lang, mode='r') as source:
+                translations = polib.pofile(source.read())
+            for label in ('Previous question', 'Next question'):
+                entry = translations.find(label)
+                self.assertTrue(entry and entry.msgstr)
+                self.assertIn(('model_terms:ir.ui.view,arch_db:pb_client_setup.answers', ''), entry.occurrences)
+            self.assertNotEqual(translations.find('Before').msgstr, translations.find('Earlier than').msgstr)
+            self.assertTrue(translations.find('Standard').msgstr)
+            approval = translations.find('Who should approve?')
+            self.assertTrue(approval and approval.msgstr)
+            self.assertIn('odoo-javascript', approval.comment)
+            self.assertIn(('code:addons/pb_client_setup/static/src/review.xml', '0'), approval.occurrences)
+            for label in strings:
+                entry = translations.find(label)
+                self.assertTrue(entry and entry.msgstr, (lang, label))
+                self.assertIn(('code:addons/pb_client_setup/controllers/answers.py', '0'), entry.occurrences)
+                self.assertIn('odoo-python', entry.comment)
+
     def test_answers_styles_compile_with_the_server_compiler(self):
         import sass
         from odoo.tools import file_open
@@ -244,6 +323,69 @@ class TestSetupAnswers(TransactionCase):
             self.service._follow_up(q.id, info()['token'], 'request', 'Friday', 'Bank')
         with self.assertRaises(UserError):
             admin._admin_plan(edit=True)
+
+    @patch.object(PolicyQuestions, 'available', lambda self: False)
+    def test_missing_policy_desk_does_not_block_signoff_or_send_reminders(self):
+        self.env['ir.config_parameter'].sudo().set_param('pb_settings.live', 'ready')
+        policy = self.env.ref('pb_client_setup.q_ws_17')
+        self.plan.area_ids.filtered(lambda a: a.area_id == policy.area_id).enabled = True
+        assigned = self.plan._assigned_questions(False)
+        self.assertNotIn(policy, assigned)
+        other = assigned.filtered(lambda q: q.area_id == policy.area_id)[:1]
+        self.assertTrue(other)
+        self.plan.omitted_ids = assigned - other
+        self.plan._record_followup(other, 'sign')
+        self.assertEqual(self.plan._assigned_questions(self.main), other)
+        self.assertEqual(self.plan._welcome_progress(self.main)['left'], 0)
+        topic = next(t for t in self.plan._snapshot()['topics'] if t['id'] == policy.area_id.id)
+        self.assertNotIn(policy.id, [q['id'] for q in topic['questions']])
+        self.assertEqual(topic['count'], 1)
+        self.assertTrue(topic['signed'])
+        notices = self.plan._review_later(self.plan)
+        self.assertTrue(any(n['id'] == policy.id and n.get('status') == 'Not available here' for n in notices))
+        self.plan.omitted_ids |= other
+        self.assertFalse(self.plan._question_scope(self.main))
+        mail = self.env['mail.mail'].sudo()
+        before = mail.search([]).ids
+        with self.assertRaisesRegex(UserError, 'There is nobody to remind'):
+            self.plan._remind_people()
+        self.assertEqual(mail.search([]).ids, before)
+
+    @patch.object(PolicyQuestions, 'available', lambda self: False)
+    def test_missing_policy_desk_keeps_stored_answer_only_in_admin_review(self):
+        policy = self.env.ref('pb_client_setup.q_ws_17')
+        self.plan.area_ids.filtered(lambda a: a.area_id == policy.area_id).enabled = True
+        words = 'Please allow four questions per person each day.'
+        answer = self.plan.env['pb.cs.answer'].create(dict(
+            plan_id=self.plan.id, question_id=policy.id, answered_by=self.main.user_id.id,
+            state='answered', revision=1, value=dict(on=True, person_day=4, company_day=40),
+            guided_input=dict(source_words=words)))
+        for live in (False, 'ready'):
+            self.env['ir.config_parameter'].sudo().set_param('pb_settings.live', live)
+            with self.subTest(live=live):
+                for person in (False, self.main):
+                    self.assertNotIn(policy, self.plan._question_scope(person))
+                    document = self.plan._document(self.plan, person)
+                    self.assertNotIn(policy.id, [row['question'] for row in document['lines']])
+                for reader in (self.plan, self.service):
+                    with self.assertRaises(AccessError):
+                        reader._answer_for(policy.id)
+                for include in (False, True):
+                    sheets = self.plan._sheet_questions(include_later=include)
+                    self.assertFalse(any(policy in questions for _, questions in sheets.values()))
+                lines, _ = self.plan._review_lines(self.plan)
+                row, = [row for row, saved, *_ in lines if saved == answer]
+                self.assertTrue(row['read_only'])
+                self.assertFalse(row['can_undo'] or row['can_send_back'] or row['link'])
+                self.assertEqual(row['words'], words)
+                review = self.plan.review_settings()
+                self.assertNotIn(answer.id, [r['id'] for r in review['rows']])
+                notice, = [r for r in review['later'] if r['id'] == policy.id]
+                self.assertEqual(notice['status'], 'Not available here')
+                self.assertEqual(notice['words'], words)
+                self.assertIn('Questions per company each day · 40', notice['text'])
+                self.assertTrue(notice['read_only'])
+                self.assertFalse(notice['link'])
 
     def test_live_review_round_and_scope(self):
         self.env['ir.config_parameter'].sudo().set_param('pb_settings.live', 'ready')

@@ -25,6 +25,7 @@ import { patchTranslations } from "@web/../tests/_framework/translation_test_hel
 // exists.
 import { defineMailModels } from "@mail/../tests/mail_test_helpers";
 
+import { PbBlueprint } from "@pb_blueprint/js/blueprint";
 import { StepFinish } from "@pb_blueprint/js/step_finish";
 import { ComponentsTab } from "@pb_blueprint/js/components_tab";
 import {
@@ -33,6 +34,40 @@ import {
 
 describe.current.tags("desktop");
 defineMailModels();
+
+test("Keep the company guidance and hide framework access errors", async () => {
+    const message = "This setup belongs to another company. Ask someone with access to the other office to open it.";
+    const data = { name: "odoo.exceptions.AccessError", message, context: { pb_plain_message: true } };
+    const notices = [];
+    const studio = {
+        orm: { async call() { throw { data }; } },
+        notif: { add(text) { notices.push(text); } },
+    };
+    const run = () => PbBlueprint.prototype.rpc.call(studio, "bp_load", [7]);
+    expect((await run()).reason).toBe(message);
+    expect(notices.pop()).toBe(message);
+    data.context = {};
+    data.message = "No read access to hr.formula.config";
+    const generic = "Ask a payroll configuration manager to give you access to Set up pay.";
+    expect((await run()).reason).toBe(generic);
+    expect(notices.pop()).toBe(generic);
+});
+
+test("A settings link opens the requested rules tab and ignores unknown tabs", async () => {
+    for (const rules_tab of ["calendar", "components", "unknown", undefined]) {
+        const studio = {
+            props: { action: { context: { config_id: 7, step: "rules", mode: "edit", rules_tab } } },
+            state: {},
+            rpc: async () => ({ ok: true, mode: "edit" }),
+            applyLoad() { Object.assign(this.state, { mode: "edit", rulesTab: "saved" }); },
+            rememberStep() {}, _rememberInUrl() {}, loadSettings() {}, refreshPreview() {},
+        };
+        studio.arrival = PbBlueprint.prototype._arrival.call(studio);
+        await PbBlueprint.prototype.resume.call(studio, studio.arrival.config_id);
+        expect(studio.state.step).toBe("rules");
+        expect(studio.state.rulesTab).toBe(["calendar", "components"].includes(rules_tab) ? rules_tab : "saved");
+    }
+});
 patchTranslations();
 
 const NOOP = () => {};

@@ -559,6 +559,7 @@ class PbLeaveSetup(models.AbstractModel):
             'document': bool(kind.support_document),
             'carry_cap': kind.pb_carry_cap_days or 0.0,
             'pay': kind.pb_pay_treatment or 'unconfigured',
+            'pay_decided': self._pay_decided(kind),
             'pay_pct': round((kind.pb_paid_fraction or 0.0) * 100, 2),
             'funding': kind.pb_pay_funding or 'unconfigured',
             'employer_pct': round((kind.pb_employer_paid_fraction or 0.0) * 100, 2),
@@ -795,10 +796,15 @@ class PbLeaveSetup(models.AbstractModel):
             kind.update_field_translations('name', tr)
 
     @api.model
+    def _pay_decided(self, kind):
+        # Keep the switch-on rule and its read-only callers in agreement.
+        return bool(kind.pb_policy_category or (
+            kind.pb_pay_treatment != 'unconfigured' and kind.pb_pay_funding != 'unconfigured'))
+
+    @api.model
     def _switch(self, kind, on):
         if on:
-            if (kind.pb_pay_treatment == 'unconfigured' or kind.pb_pay_funding == 'unconfigured') \
-                    and not kind.pb_policy_category:
+            if not self._pay_decided(kind):
                 raise UserError(_('Choose how this kind is paid before switching it on.'))
             kind.write({'active': True, 'pb_ls_review': False})
         else:

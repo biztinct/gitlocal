@@ -45,6 +45,20 @@ class TestPublish(ApprovalCase):
         self.assertEqual(stored, set(codes))
         self.assertTrue(version.fingerprint)
 
+    def test_unsaved_definition_preview_uses_the_same_checks_as_publish(self):
+        self.hold(self.role_approver, self.bob)
+        flow, version = self._draft(build([role_step('s1', 'approver')]))
+        definition = build([role_step('s1', 'approver')])
+        definition['safeguards']['independent'] = False
+        before = version.definition
+        count = len(flow.version_ids)
+        checks = self.engine._validate_definition_for_publish(flow, definition)
+        self.assertEqual(version.definition, before)
+        self.assertEqual(len(flow.version_ids), count)
+        self.assertIn('independence_off', {warning['code'] for warning in checks['warnings']})
+        version.write({'definition': definition})
+        self.assertEqual(checks, self.engine.validate_for_publish(version.id))
+
     # ------------------------------------------------------------------ T04
     def test_t04_a_stale_draft_cannot_be_published(self):
         self.hold(self.role_approver, self.bob)

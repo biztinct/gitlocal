@@ -14,7 +14,7 @@
         <meta charset="utf-8"/><meta name="viewport" content="width=device-width, initial-scale=1"/>
         <title><t t-out="title"/> · Payobook</title>
         <t t-call-assets="pb_client_setup.assets_welcome" t-js="false"/>
-        <script defer="defer" src="/pb_client_setup/static/src/requirements_page.js?v=10.0.0"></script>
+        <script defer="defer" t-attf-src="/pb_client_setup/static/src/requirements_page.js?v={{ asset_version }}"></script>
         <t t-if="not document and kind in ('call','note') and not live">
           <script type="text/javascript">var odoo = { __session_info__: {}, csrf_token: "<t t-esc="request.csrf_token()"/>", debug: "" };</script>
           <t t-call-assets="pb_client_setup.assets_editor" t-css="false"/>
@@ -62,7 +62,8 @@
         <p t-if="last_read.suggested and not last_read.verified">PayAI made suggestions but none passed the source checks. Try adding the exact policy text in Notepad.</p>
         <p t-elif="not last_read.accepted">No requirements were added. Try adding a clear rule in Notepad or reading again with a different model.</p>
         <p t-else="">Review the matches and their sources before accepting any changes.</p>
-        <p t-if="skipped_total" class="cs-read-warning">Some text could not be included. Check the file list or paste the important rules in Notepad.</p>
+        <p t-foreach="private_warnings" t-as="warning" class="cs-read-warning" t-out="warning"/>
+        <p t-if="skipped_total &gt; len(private_warnings)" class="cs-read-warning">Some text could not be included. Check the file list or paste the important rules in Notepad.</p>
         <a t-if="not document" class="cs-link" href="/client-setup/requirements?view=document">View requirements document</a>
         <a t-else="" class="cs-link" href="/client-setup/requirements">Review sources</a>
       </t>
@@ -125,6 +126,7 @@
           <form t-if="not live" class="pbgs-card pbgs-pad pbgs-col" data-composer="">
             <div class="cs-controls"><input aria-label="Who said it" name="name" required="required" maxlength="240" t-att-value="sender"/>
               <input type="date" name="day" aria-label="Date" required="required" t-att-value="today"/></div>
+            <small>Never type a password or a key here.</small>
             <textarea name="body" t-att-placeholder="paste" aria-label="Paste chat"/>
             <div class="cs-controls">
               <button class="pbgs-btn pbgs-btn--pri pbgs-btn--sm">+ Add to the thread</button>
@@ -141,6 +143,7 @@
             <button t-if="not live" class="pbgs-btn pbgs-btn--sm" data-new="">+ New page</button>
           </div>
           <t t-if="not live">
+            <small>Never type a password or a key here.</small>
             <input data-title="" aria-label="Page title" placeholder="Page title" maxlength="240" t-att-value="page.name or ''"/>
             <div class="pbgs-card">
               <div class="cs-controls cs-tools" role="toolbar" aria-label="Formatting">
@@ -218,7 +221,8 @@
             <article t-foreach="section['rows']" t-as="line" class="cs-line" t-att-data-number="line['number']"
                 t-att-data-source="line['source']" t-att-data-from-keys="' '.join(line['from_keys'])" t-att-data-outcome="line['kind']">
               <span class="pbgs-num" t-out="line['number']"/>
-              <span class="cs-statement"><t t-out="line['statement']"/> <small t-if="line['edited']">(edited)</small></span>
+              <span class="cs-statement"><t t-out="line['statement']"/> <small t-if="line['edited']">(edited)</small>
+                <small t-if="line.get('already_answered')" t-out="line['note']"/></span>
               <div class="cs-meta">
                 <button t-foreach="line['from_keys']" t-as="key" class="cs-tag" t-att-title="line['origin']" data-toggle="quote" aria-expanded="false" t-out="types.get(key, types['own'])"/>
                 <span class="cs-status" t-att-title="outcomes[line['kind']]"><t t-if="line['sent']">Sent</t><t t-else="" t-out="kinds[line['kind']]"/></span>
@@ -238,7 +242,7 @@
                   <p t-foreach="line['proof']" t-as="ref"><b t-out="ref['name']"/><br/><mark t-out="ref['quote']"/></p>
                 </t>
                 <p t-else=""><b t-out="line['origin']"/><br/><mark t-out="line['quote']"/></p>
-                <span t-out="line['note']"/>
+                <span t-if="not line.get('already_answered')" t-out="line['note']"/>
                 <t t-if="line.get('proposal') and not live">
                   <p t-out="line['preview']"/>
                   <button class="pbgs-btn pbgs-btn--sm" data-action="accept">Right</button>
@@ -250,6 +254,7 @@
           </section>
           <button t-if="not live and any(s['add'] for s in sections)" data-toggle="add" data-any="" class="cs-link">+ Add a requirement</button>
           <form class="cs-controls pbgs-pad" data-write="" hidden="hidden">
+            <small>Never type a password or a key here.</small>
             <textarea name="statement" aria-label="Requirement" maxlength="6000" required="required"/>
             <div data-extra="" class="cs-controls">
               <select name="area" aria-label="Area"><t t-foreach="sections" t-as="s"><option t-if="s['add']" t-att-value="s['area'].id" t-out="s['area'].name"/></t></select>

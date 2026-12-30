@@ -9,6 +9,14 @@ from openpyxl import load_workbook
 from odoo import fields, models
 from odoo.exceptions import UserError
 
+from ..question_wording import stock_wording
+from .approval_currency import MONEY_FACTS
+from .money import parse_money
+
+
+class PastAmountError(UserError):
+    """Only a plain amount message may be quoted beside a file row."""
+
 
 class PastFile(models.Model):
     _name = 'pb.cs.past'
@@ -33,11 +41,11 @@ class PastExamples(models.Model):
             'roster': [self.env._('Week pattern'), day, self.env._('Shift before')],
             'leave': [self.env._('Type of time off'), self.env._('Allowed with no balance before')],
             'expenses': [self.env._('Allowed above the yearly limit before')],
-            'approvals': [self.env._('Approval question'), self.env._('Amount'), self.env._('Approval steps before')],
+            'approvals': [self.env._('Approval question'), self.env._('Value to check'), self.env._('Approval steps before')],
             'payroll': [self.env._('Month'), self.env._('Pay date before')],
         }[key]
 
-    def _past_cells(self, raw):
+    def _past_cells(self, raw, *, approvals=False):
         bad = UserError(self.env._('Choose a plain Excel or CSV file with headings and up to 500 examples.'))
         if not raw or len(raw) > 2*1024*1024:
             raise bad
@@ -65,12 +73,22 @@ class PastExamples(models.Model):
                     if len(rows) > 500 or len(row) > 30:
                         raise bad
                     rows.append(row)
-            rows = [[str(v.date() if isinstance(v, datetime) else v if v is not None else '').strip()
-                     for v in row] for row in rows]
-            rows = [r for r in rows if any(r)]
+
+            def cell(value, heading):
+                # Preserve typed punctuation, padding and numeric Excel cells until
+                # the mapped approval column and its actual currency are known.
+                if approvals and not heading and type(value) in (int, float):
+                    if not math.isfinite(value):
+                        raise bad
+                    return value
+                text = str(value.date() if isinstance(value, datetime) else value if value is not None else '')
+                return text if approvals and not heading else text.strip()
+
+            rows = [[cell(v, index == 0) for v in row] for index, row in enumerate(rows)]
+            rows = [r for r in rows if any(str(v).strip() for v in r)]
             if (len(rows) < 2 or not all(rows[0]) or len(set(rows[0])) != len(rows[0]) or
                     any(len(r) != len(rows[0]) for r in rows) or
-                    any(len(v) > 250 or '\x00' in v for r in rows for v in r)):
+                    any(len(str(v)) > 250 or '\x00' in str(v) for r in rows for v in r)):
                 raise bad
             return rows
         except Exception:
@@ -83,9 +101,21 @@ class PastExamples(models.Model):
     def _past_day(self, value):
         return date.fromisoformat(value)
 
+    def _past_approval_value(self, raw, fact, spec):
+        if fact in MONEY_FACTS:
+            try:
+                return parse_money(self.env, raw, spec['digits'], history=True)
+            except UserError as exc:
+                raise PastAmountError(str(exc)) from None
+        # Hours, percentages and counts do not use currency separators.
+        value = float(raw)
+        if not math.isfinite(value) or value < 0:
+            raise ValueError()
+        return value
+
     def _past_compare(self, key, saved, row):
         example, *inputs, old = row
-        if not all(row):
+        if any(value in (None, '') for value in row):
             raise ValueError()
         if key == 'expenses':
             if 'pb_expense_allow_over' not in self.company_id._fields:
@@ -121,20 +151,28 @@ class PastExamples(models.Model):
             return '%g' % paid, 'WF-07', shift.template_id.name + ' · ' + inputs[1] + ' · ' + self.env._(
                 'Arrives %(minutes)s minutes late', minutes=minutes)
         if key == 'approvals':
-            candidates = [(k, item) for k, item in saved.items() if item.answer_id.question_id.process_key
-                          and item.answer_id.question_id.name == inputs[0]]
+            # Keep the file's original wording in the signed comparison.
+            # Only the lookup uses catalogue aliases, keyed by stable topic.
+            candidates = []
+            for topic, item in saved.items():
+                question = item.answer_id.question_id
+                if not question.process_key:
+                    continue
+                key_name = 'q_' + topic.lower().replace('-', '_')
+                names = stock_wording().get(key_name, {}).get('name', {})
+                if (inputs[0] == question.name or inputs[0] in names.get(self.env.lang, ())
+                        or inputs[0] in names.get('en_US', ())):
+                    candidates.append((topic, item))
             (topic, item), = candidates
-            amount = float(inputs[1])
-            if not math.isfinite(amount) or amount < 0:
-                raise ValueError()
-            result = self._cases_approvals({topic: item}, 0, amounts_override=[amount])
+            result = self._cases_approvals({topic: item}, 0, values_override=[inputs[1]])
             if len(result) != 1 or result[0]['rule'] == self.env._('No matching rule'):
                 raise ValueError()
             return result[0]['outcome'], topic, inputs[0]
         if key == 'payroll':
             proof = saved.get('PY-02') or saved['PY-03']
             scheme = self.env['pb.formula.blueprint'].search([
-                ('company_id', '=', self.company_id.id), ('id', 'in', proof.records or [])])
+                ('company_id', '=', self.company_id.id), ('config_id.parent_branch_id', '=', False),
+                ('id', 'in', proof.records or [])])
             scheme.ensure_one()
             if len(inputs[0]) not in (7, 10):
                 raise ValueError()
@@ -143,7 +181,7 @@ class PastExamples(models.Model):
             period = self._past_day(inputs[0][:7] + '-01')
             self._past_day(old)
             studio = self.env['pb.blueprint.studio']
-            prefs, _ = studio._calendar_prefs(scheme)
+            prefs = studio._calendar_prefs(scheme)[0]
             result = studio._payday_preview(scheme.config_id, scheme, prefs, period.strftime('%Y-%m'))
             if not result or not result.get('date'):
                 raise ValueError()
@@ -157,6 +195,7 @@ class PastExamples(models.Model):
 
     def _past_results(self, key, saved, data):
         grouped = {}
+        errors = []
         same = 0
         sample = None
         for number, row in enumerate(data, 2):
@@ -167,16 +206,27 @@ class PastExamples(models.Model):
                     old = self.env._('Yes') if old.casefold() in ('yes', 'có', 'ya') else self.env._('No')
                 if key == 'attendance':
                     old = '%g' % float(old)
+            except PastAmountError as exc:
+                errors.append(self.env._('Check row %(line)s: %(reason)s', line=number, reason=str(exc)))
+                continue
             except (ValueError, KeyError, IndexError, TypeError, OverflowError):
-                raise UserError(self.env._('Check row %(line)s. Make sure the values match the saved rules.',
-                                             line=number)) from None
-            case = self._case(topic, row[0], ' · '.join(row[1:-1]), new, reason)
+                message = self.env._('Check row %(line)s. Make sure the values match the saved rules.', line=number)
+                if key != 'approvals':
+                    raise UserError(message) from None
+                errors.append(message)
+                continue
+            # Signed comparisons keep the original cell text in the detail.
+            # The released rule contains only the question, with no amount suffix.
+            detail = ' · '.join(str(value).strip() for value in row[1:-1])
+            case = self._case(topic, row[0], detail, new, reason)
             case.update(before=old, count=0)
             if new.casefold() == old.casefold():
                 same += 1
                 sample = sample or case
             else:
                 grouped.setdefault((topic, reason, new), case)['count'] += 1
+        if errors:
+            raise UserError('\n'.join(errors))
         return dict(rows=list(grouped.values()), same=same, sample=sample, total=len(data))
 
     def _past_display(self, key, row, language):
@@ -204,7 +254,7 @@ class PastExamples(models.Model):
             raise UserError(self.env._('These results changed. Open the checks again.'))
         previous = plan._past_file(area)
         if raw is not None:
-            cells = plan._past_cells(raw)
+            cells = plan._past_cells(raw, approvals=area == 'approvals')
             # A new file replaces the evidence used for this area, including generated cases.
             checks = plan.env['pb.cs.check']
             prior = checks.search([('plan_id', '=', plan.id), ('area', '=', area),
@@ -222,6 +272,9 @@ class PastExamples(models.Model):
                 or any(i not in range(len(headings)) for i in mapping)):
             raise UserError(self.env._('Choose a different column for each heading.'))
         cells = [[r[i] for i in mapping] for r in previous.cells[1:]]
-        _, saved, _ = plan._check_inputs(plan._check_areas()[area][0])
+        if area == 'approvals':
+            cells = [[str(example).strip(), str(question).strip(), amount, str(previous_result).strip()]
+                     for example, question, amount, previous_result in cells]
+        _questions, saved, _state = plan._check_inputs(plan._check_areas()[area][0])
         plan._past_results(area, saved, cells)
         previous.write({'mapping': self.env.lang or 'en_US', 'cells': cells})

@@ -196,14 +196,18 @@ class SharedCalendar(models.AbstractModel):
                                  ('state', '=', 'active')])
         studio = self.env['pb.blueprint.studio']
         rows = []
+        seen = set()
         for bp in Blueprint.search([('config_id', 'in', configs.ids)]):
             config = bp.config_id
             if config.cycle_type != 'regular' or not bp.calendar().get('calendar'):
                 continue
             prefs, _payment = studio._calendar_prefs(bp)
-            # Include next month: a cut-off relative to its payday can fall
-            # inside the displayed previous month.
-            month = first.replace(day=1)
+            # The previous period can pay this week. The next period's
+            # relative cut-off can also fall this week. Check both the
+            # effective period here and the exact event date below.
+            month = (first.replace(day=1) - timedelta(days=1)).replace(day=1)
+            if bp.effective_from:
+                month = max(month, bp.effective_from.replace(day=1))
             until = (last.replace(day=28) + timedelta(days=4)).replace(day=1)
             while month <= until:
                 preview = studio._payday_preview(config, bp, prefs, month.strftime('%Y-%m'))
@@ -212,7 +216,11 @@ class SharedCalendar(models.AbstractModel):
                         ('cutoff', _('Payroll input cut-off'), (preview.get('cutoff') or {}).get('date'))]:
                         day = fields.Date.to_date(value) if value else None
                         if day and first <= day < last and (not bp.effective_from or day >= bp.effective_from):
-                            rows.append(self._date_row('scheme:%s:%s:%s' % (config.id, key, day),
+                            event = 'scheme:%s:%s:%s' % (config.id, key, day)
+                            if event in seen:
+                                continue
+                            seen.add(event)
+                            rows.append(self._date_row(event,
                                 label, day, config.name,
                                 _('Calculated from the payroll scheme’s saved calendar rules. Change the rule in payroll setup.')))
                 month = (month.replace(day=28) + timedelta(days=4)).replace(day=1)

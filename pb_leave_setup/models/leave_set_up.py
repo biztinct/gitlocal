@@ -1247,7 +1247,7 @@ class PbLeaveSetUp(models.AbstractModel):
                           limit=1)
 
     @api.model
-    def try_example(self, kind_id, employee_id=False, days=1, date_from=False):
+    def try_example(self, kind_id, employee_id=False, days=1, date_from=False, draft=None):
         """Who would be asked, in order and by name, and why — for one kind,
         one person, a number of days and a first day. A READ: the leave is
         built in memory (`hr.leave.new`) and never saved."""
@@ -1275,6 +1275,22 @@ class PbLeaveSetUp(models.AbstractModel):
         })
         leave.number_of_days = days
         path = leave._lp_effective_path(company)
+        long_days = company.pb_lp_long_days if company.pb_lp_long_on else False
+        if draft is not None:
+            steps = draft.get('steps') if isinstance(draft, dict) else None
+            if (not isinstance(steps, list) or len(steps) > MAX_STEPS
+                    or any(not isinstance(k, str) or k not in (*RELATIVE_KINDS, *TEAM_ROLES) for k in steps)
+                    or len(set(steps)) != len(steps)):
+                raise UserError(_("Choose who is asked at each step."))
+            long_days = draft.get('long_days', long_days)
+            if long_days is not False and (type(long_days) is not int or long_days < 1):
+                raise UserError(_("The number of days must be at least 1."))
+            # A draft replaces the main path only. Keep an applicable unit exception.
+            if not path.unit_key or not company.pb_lp_adopted:
+                path = self.env['pb.leave.path'].sudo().new({
+                    'company_id': company.id, 'ready_key': False if steps else 'none',
+                    'step_ids': [(0, 0, {'sequence': i, 'kind': k}) for i, k in enumerate(steps)],
+                })
         month = format_date(self.env, start, date_format='MMMM y')
         over = bool(leave._leave_over_cutoff())
         notes = []
@@ -1282,7 +1298,7 @@ class PbLeaveSetUp(models.AbstractModel):
             part = unit_name(self.env, path.unit_key)
             notes.append(_('Works in %(part)s, so the %(part)s path "%(path)s" '
                            'is used.', part=part, path=path.name or ''))
-        out = {'path': {'id': path.id, 'name': path.name or '',
+        out = {'path': {'id': path.id or False, 'name': path.name or '',
                         'exception': bool(path.unit_key)},
                'who': employee.name or '', 'employee_id': employee.id,
                'kind': kind.name or '',
@@ -1303,7 +1319,7 @@ class PbLeaveSetUp(models.AbstractModel):
         seats = self._ls_seats(company)
         labels = self._ls_step_labels()
         status = leave._lp_step_status(path, company)
-        facts = leave._lp_facts(path, company)
+        facts = leave._lp_facts(path, company, long_days=long_days)
         blocked = leave._lp_conflict_uids()
         asked = out['asked']
         missing_reason = ''
@@ -1370,10 +1386,8 @@ class PbLeaveSetUp(models.AbstractModel):
         if not path._lp_asks('hr_lead') and facts['lp_extra_hr']['value']:
             if missing_reason:
                 why = _("Added because a step above has nobody to ask.")
-            elif company.pb_lp_long_on \
-                    and leave._leave_days() > company.pb_lp_long_days:
-                why = _("Over %s days, so HR is also asked.",
-                        company.pb_lp_long_days)
+            elif long_days and leave._leave_days() > long_days:
+                why = _("Over %s days, so HR is also asked.", long_days)
             else:
                 why = _("Unpaid leave, so HR is also asked.")
             asked.append({'who': labels.get('hr', ''),

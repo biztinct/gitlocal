@@ -58,7 +58,10 @@
                 <div t-if="state.plan.live and !q.removed" class="cs-live-row">
                   <small><b t-esc="q.label"/> <t t-if="q.current"> · <t t-esc="q.current"/></t></small>
                   <div class="cs-controls"><a class="cs-link" t-att-href="'/client-setup/answers?question=' + q.id" target="_blank" rel="noopener">Review answer</a>
-                  <button t-if="q.link" class="cs-link" t-on-click="() => this.openSetting(q)">Open setting · <t t-esc="q.link.label"/></button></div>
+                  <button t-if="q.link" class="cs-link" t-on-click="() => this.openSetting(q)">
+                    <t t-if="q.link.action === 'pb_blueprint.action_pb_blueprint'">Open Set up pay</t>
+                    <t t-else="">Open setting · <t t-esc="q.link.label"/></t>
+                  </button></div>
                 </div>
                 <div class="cs-controls">
                   <button class="cs-link" t-att-aria-expanded="(!!state.example[q.id]) ? 'true' : 'false'" t-att-aria-controls="'example-' + q.id" t-on-click="() => this.toggle('example', q.id)">Example</button>
@@ -127,6 +130,7 @@
                 <div><t t-out="icon('check')"/><span><t t-esc="state.sheet.matched"/> matched a question and are filled in</span></div>
                 <div><t t-out="icon('helpCircle')"/><span><t t-esc="state.sheet.unclear"/> unclear, turned into questions for the client</span></div>
                 <div><t t-out="icon('check')"/><span><t t-esc="state.sheet.remarks"/><t t-if="state.sheet.remarks === 1"> extra remark, added to Requirements</t><t t-else=""> extra remarks, added to Requirements</t></span></div>
+                <p t-foreach="state.sheet.messages || []" t-as="message" t-key="message" t-esc="message"/>
                 <details t-if="state.sheet.unclear"><summary>Questions to check</summary>
                   <ul><li t-foreach="state.sheet.questions" t-as="name" t-key="name_index" t-esc="name"/></ul>
                 </details>

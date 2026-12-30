@@ -169,7 +169,7 @@
                 </svg>
                 <div class="mid">
                   <b><t t-esc="gauge.pct"/>%</b>
-                  <i>avg of the ceiling, across
+                  <i>average share of the limit for
                      <t t-esc="gauge.people"/> people doing OT</i>
                 </div>
               </div>
@@ -187,7 +187,7 @@
                       t-on-click="() => this.openNearCeiling()">
                 <t t-out="ic('alert', 14)"/>
                 <span><b t-esc="overtime.near_cap"/> employee(s) at 90% of the
-                  <t t-esc="hours(overtime.cap)"/> monthly ceiling</span>
+                  <t t-esc="hours(overtime.cap)"/> monthly limit</span>
                 <t t-out="ic('arrowRight', 13)"/>
               </button>
             </t>

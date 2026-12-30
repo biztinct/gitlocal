@@ -73,6 +73,21 @@ class PbMeExpenseAllowance(models.AbstractModel):
 class PbExpenseClaimAllowance(models.Model):
     _inherit = 'pb.expense.claim'
 
+    # A later change or removal of a personal limit must not rewrite history.
+    submitted_limit_scope = fields.Json(copy=False, readonly=True, groups='base.group_no_one')
+
+    def _after_approval_transition(self, to_state):
+        result = super()._after_approval_transition(to_state)
+        if to_state == 'submitted':
+            limits = self.env['pb.expense.allowance']
+            for claim in self.sudo():
+                kinds = {(r.product_id, r.date.year) for r in claim.expense_ids if r.product_id and r.date}
+                claim.submitted_limit_scope = {
+                    '%s/%s/%s' % (claim.employee_id.id, product.id, year):
+                    bool(limits.limit_for(claim.employee_id, product, year).employee_id)
+                    for product, year in kinds}
+        return result
+
     def _chain_facts(self):
         facts = dict(super()._chain_facts())
         facts['over_yearly_limit'] = {'value': bool(_over_rows(self.env, self)), 'unit': ''}

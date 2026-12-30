@@ -170,6 +170,34 @@ class TestSharedCalendar(InterviewCase):
         self.assertTrue(all(e['source']=='payroll' for e in own))
         self.assertFalse(any(e['key'].startswith('scheme:%s:'%config.id) for e in self._api(self.recruiter).events('2026-11-01','2026-12-01')['events']))
 
+    def test_week_includes_payday_from_previous_effective_period(self):
+        if 'pb.formula.blueprint' not in self.env:
+            self.skipTest('Payroll blueprint not installed')
+        from odoo.addons.pb_hr_payroll_formula.models.scheme_proposal import SCHEME_APPLY_KEY, SCHEME_APPLY_TOKEN
+        studio = self.env['pb.blueprint.studio']
+        result = studio.bp_start(dict(name='Monthly scheme', country_code='VN', cycle_type='regular',
+                                      template_key='blank', situations={}), 'calendar-week')
+        self.assertTrue(result.get('ok'), result)
+        bp = self.env['pb.formula.blueprint'].browse(result['blueprint_id'])
+        config = bp.config_id
+        bp.effective_from = '2027-01-01'
+        self.assertTrue(studio.bp_calendar_save(config.id, dict(
+            payday_rule='fixed', payday_day=15, cutoff_rule='fixed', cutoff_day=20))['ok'])
+        config.with_context(**{SCHEME_APPLY_KEY: SCHEME_APPLY_TOKEN}).action_activate()
+        api = self._api(self.payroll)
+        prefix = 'scheme:%s:' % config.id
+
+        def week():
+            events = api.events('2027-02-15', '2027-02-22')['events']
+            return sorted(e['key'][len(prefix):] for e in events if e['key'].startswith(prefix))
+
+        with patch.object(type(studio), '_company_calendar', return_value=(set(range(5)), set(), 'Weekdays', True)):
+            self.assertEqual(week(), ['cutoff:2027-02-19', 'payday:2027-02-15'])
+            bp.effective_from = '2027-02-01'
+            self.assertEqual(week(), ['cutoff:2027-02-19'])
+            bp.effective_from = '2027-02-20'
+            self.assertEqual(week(), [])
+
     def test_all_day_end_is_exclusive_for_calendar_renderer(self):
         event = self._meeting()
         event.write({'allday':True,'start_date':self.start.date(),'stop_date':(self.start+timedelta(days=2)).date()})

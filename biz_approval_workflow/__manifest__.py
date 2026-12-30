@@ -50,7 +50,7 @@ published choice ("no approval needed"), never an escalation outcome.
     # hand-over can no longer be written over RPC. Reloading the access
     # file on upgrade is all an existing database needs.
     # 19.0.1.15.1 — PORTAL3: the route reason and decision inputs hooks.
-    'version': '19.0.1.15.1',
+    'version': '19.0.1.15.2',
     'category': 'Extra Tools',
     'license': 'LGPL-3',
     'author': 'Payobook',

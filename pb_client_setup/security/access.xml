@@ -22,6 +22,11 @@
         <field name="model_id" ref="model_pb_cs_answer"/>
         <field name="domain_force">[('plan_id.company_id', 'in', company_ids)]</field>
     </record>
+    <record id="answer_edit_company" model="ir.rule">
+        <field name="name">Pending answer changes in your companies</field>
+        <field name="model_id" ref="model_pb_cs_answer_edit"/>
+        <field name="domain_force">[('answer_id.plan_id.company_id', 'in', company_ids)]</field>
+    </record>
     <record id="answer_file_company" model="ir.rule">
         <field name="name">Answer files in your companies</field>
         <field name="model_id" ref="model_pb_cs_answer_file"/>

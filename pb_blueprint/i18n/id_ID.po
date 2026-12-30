@@ -94,3 +94,15 @@ msgstr "Tidak dapat disimpan."
 #: code:addons/pb_blueprint/static/src/xml/edit_cards.xml:0
 msgid "— not used —"
 msgstr "— tidak dipakai —"
+
+#. module: pb_blueprint
+#. odoo-javascript
+#: code:addons/pb_blueprint/static/src/js/blueprint.js:0
+msgid "Ask a payroll configuration manager to give you access to Set up pay."
+msgstr "Minta pengelola konfigurasi penggajian untuk memberi Anda akses ke Pengaturan gaji."
+
+#. module: pb_blueprint
+#. odoo-python
+#: code:addons/pb_blueprint/models/blueprint.py:0
+msgid "This setup belongs to another company. Ask someone with access to %s to open it."
+msgstr "Pengaturan ini milik perusahaan lain. Minta seseorang yang memiliki akses ke %s untuk membukanya."

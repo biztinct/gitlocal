@@ -241,7 +241,7 @@ msgstr "Hạn mức hoàn tiền năm"
 #. module: pb_expense_allowance
 #: model:ir.actions.act_window,name:pb_expense_allowance.action_pb_expense_allowance model_terms:ir.ui.view,arch_db:pb_expense_allowance.pb_expense_allowance_view_list
 msgid "Yearly claim limits"
-msgstr "Hạn mức hoàn tiền năm"
+msgstr "Hạn mức chi trả hằng năm"
 
 #. module: pb_expense_allowance
 #: model:ir.model.fields,field_description:pb_expense_allowance.field_pb_expense_allowance__amount
@@ -257,3 +257,57 @@ msgstr "Hạn mức năm"
 #: model_terms:ir.ui.view,arch_db:pb_expense_allowance.portal_my_expenses_limits
 msgid "Your yearly limits"
 msgstr "Hạn mức năm của bạn"
+
+#. module: pb_expense_allowance
+#. odoo-python
+#: code:addons/pb_expense_allowance/models/allowance.py:0
+msgid "Choose a current kind of expense."
+msgstr "Chọn một loại chi phí đang dùng."
+
+#. module: pb_expense_allowance
+#. odoo-python
+#: code:addons/pb_expense_allowance/models/allowance.py:0
+msgid "Enter a year from 2000 to 2100."
+msgstr "Nhập năm từ 2000 đến 2100."
+
+#. module: pb_expense_allowance
+#. odoo-python
+#: code:addons/pb_expense_allowance/models/allowance.py:0
+msgid "Use %(currency)s for %(kind)s in %(year)s."
+msgstr "Dùng %(currency)s cho %(kind)s năm %(year)s."
+
+#. module: pb_expense_allowance
+#. odoo-python
+#: code:addons/pb_expense_allowance/models/allowance.py:0
+msgid "Check %(kind)s for %(year)s in Yearly claim limits."
+msgstr "Kiểm tra %(kind)s năm %(year)s trong Hạn mức chi trả hằng năm."
+
+#. module: pb_expense_allowance
+#. odoo-python
+#: code:addons/pb_expense_allowance/models/allowance.py:0
+msgid "Check the amount in %(currency)s for %(kind)s in %(year)s."
+msgstr "Kiểm tra số tiền bằng %(currency)s cho %(kind)s năm %(year)s."
+
+#. module: pb_expense_allowance
+#. odoo-python
+#: code:addons/pb_expense_allowance/models/allowance.py:0
+msgid "One claim already uses this limit. Change the limit with a new answer instead."
+msgstr "Một đề nghị thanh toán đã dùng hạn mức này. Hãy gửi câu trả lời mới để đổi hạn mức."
+
+#. module: pb_expense_allowance
+#. odoo-python
+#: code:addons/pb_expense_allowance/models/allowance.py:0
+msgid "%s claims already use this limit. Change the limit with a new answer instead."
+msgstr "Đã có %s đề nghị thanh toán dùng hạn mức này. Hãy gửi câu trả lời mới để đổi hạn mức."
+
+#. module: pb_expense_allowance
+#. odoo-python
+#: code:addons/pb_expense_allowance/models/allowance.py:0
+msgid "One claim may have used this limit. We cannot tell which limit applied when it was sent. Enter a new limit instead."
+msgstr "Một đề nghị thanh toán có thể đã dùng hạn mức này. Chúng tôi không biết chắc hạn mức nào áp dụng khi gửi. Hãy nhập hạn mức mới."
+
+#. module: pb_expense_allowance
+#. odoo-python
+#: code:addons/pb_expense_allowance/models/allowance.py:0
+msgid "%s claims may have used this limit. We cannot confirm which limit applied to every claim. Enter a new limit instead."
+msgstr "Có thể %s đề nghị thanh toán đã dùng hạn mức này. Chúng tôi không biết chắc hạn mức nào áp dụng cho từng đề nghị. Hãy nhập hạn mức mới."

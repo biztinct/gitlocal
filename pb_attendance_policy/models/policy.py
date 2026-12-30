@@ -93,7 +93,10 @@ class Policy(models.Model):
         self.with_context(_policy_state_action=_STATE_TOKEN).write({'state': 'retired'})
 
     def copy(self, default=None):
-        return super().copy(dict(default or {}, state='draft', name=self.name + ' (revision)'))
+        name = self.name
+        while name.endswith(' (revision)'):
+            name = name.removesuffix(' (revision)')
+        return super().copy(dict(default or {}, state='draft', name=name + ' (revision)'))
 
     def unlink(self):
         if any(p.state != 'draft' for p in self):

@@ -375,7 +375,7 @@
                 <div class="cap" t-if="pulse.ot.cap">
                   <div class="tr"><div class="fl" t-attf-style="width:{{ bar(pulse.ot.total, pulse.ot.cap * (pulse.ot.employees or 1)) }}%"/></div>
                   <button class="pf pkind" t-att-class="{ off: !pulse.ot.near_cap }"
-                          t-att-title="pulse.ot.near_cap ? 'Show the employees near their ceiling' : ''"
+                          t-att-title="pulse.ot.near_cap ? overtimeLimitHint : ''"
                           t-on-click="() => this.openOvertime(true)"
                           t-esc="otCeilingLabel"/>
                 </div>
@@ -388,7 +388,7 @@
               <div class="ph"><span class="ico teal"><t t-out="ic('zap', 17)"/></span>
                 <span class="tt">Bonus hours MTD</span></div>
               <div class="pn pbin-door" t-esc="hours(pulse.bonus.hours)"
-                   title="Open the requests that overflowed the ceiling"
+                   title="Open requests above the overtime limit"
                    t-on-click="() => this.openBonusHours()"/>
               <div class="pk">
                 <button class="pkind" t-on-click="() => this.openBonusHours()"

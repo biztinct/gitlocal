@@ -7,6 +7,23 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 GUIDE = HERE / "CLIENTSETUP_QUESTIONS.html"
 PROTOTYPE = HERE.parents[1] / "design/client-onboarding-poc.html"
+# Keep historical answers in the catalogue only.
+HISTORY_ONLY = {"AR-01", "AR-02", "AP-06", "AP-10", "AP-20", "AP-21", "AP-26", "AP-47", "AP-49", "AP-57"}
+STAGE_EIGHT_HIDDEN = {
+    "HI-12", "HI-18", "IN-13", "IN-14", "NS-11", "NS-13", "NS-14",
+    "NS-15", "NS-16", "NS-17", "NS-18", "NS-21", "NS-22", "NS-23",
+    "NS-24", "NS-26", "NS-27", "NS-28", "NS-29", "NS-31", "WS-14",
+    "WS-15", "WS-18", "WS-20", "WS-23", "WS-25"
+}
+STAGE_EIGHT_MERGED = {
+    "CM-07": "CM-06", "CM-08": "CM-06", "HI-19": "AP-23", "IN-05": "PY-13",
+    "IN-10": "PY-12", "IN-15": "PY-17", "OP-04": "HI-14", "OP-10": "LE-10"
+}
+CLAIM_HISTORY = {"EX-08", "NS-09", "NS-10"}
+COMPANY_HISTORY = {"NS-19", "NS-30"}
+PAY_HISTORY = {"PY-23", "NS-12", "NS-20", "OP-17", "OP-19", "OP-23"}
+ROSTER_HISTORY = {"WF-25", "NS-01", "NS-04", "NS-05", "NS-06", "NS-07", "NS-08", "NS-25"}
+OVERTIME_HISTORY = {"WF-14", "WF-15", "WF-16", "WF-17", "AT-01", "AT-02", "AT-03", "AT-04"}
 HELP = re.compile(r"([^<]+)\?<br><details><summary>Example</summary>([^<]+)</details>"
                   r"<details><summary>Details</summary>([^<]+)</details>")
 
@@ -30,6 +47,10 @@ def render(markdown):
     nav = []
     options = []
     for topic, key, question, example, detail in questions(markdown):
+        if key in STAGE_EIGHT_HIDDEN or key in STAGE_EIGHT_MERGED:
+            continue
+        if key in CLAIM_HISTORY or key in COMPANY_HISTORY or key in HISTORY_ONLY or key in OVERTIME_HISTORY or key in PAY_HISTORY or key in ROSTER_HISTORY or key == "OP-14":
+            continue
         slug = "topic-" + key.split("-")[0].lower()
         if topic not in sections:
             nav.append(f'<a href="#{slug}">{escape(topic)}</a>')

@@ -11,7 +11,9 @@ register row — rather than on what the remove said it did.
 
 import os
 import re
+from unittest.mock import patch
 
+from odoo.exceptions import UserError
 from odoo.modules.module import get_module_path
 from odoo.tests import TransactionCase, tagged
 
@@ -101,6 +103,40 @@ class TestDemoSeed(TransactionCase):
             self.assertTrue(
                 any(sentence in line for sentence in allowed),
                 'a refusal nobody can act on: %s' % line)
+
+    def test_remove_only_registered_payroll_months(self):
+        company = self.env['res.company'].create({'name': 'Calendar office'})
+        seed = self.env['pb.demo.seed'].with_company(company).create({
+            'name': 'Calendar demo', 'profile': 'adopted', 'state': 'loaded', 'company_id': company.id})
+        service = self.env['pb.paycal'].with_company(company)
+        ids = service.build_year(10, 20, '2047-01-01', months=3)['ids']
+        closed, paid, other = self.env['pb.payroll.calendar'].with_company(company).browse(ids)
+        service.set_state(closed.id, 'closed')
+        service.set_state(other.id, 'closed')
+        employee = self.env['hr.employee'].with_company(company).create({
+            'name': 'Calendar test', 'company_id': company.id})
+        slip = self.env['hr.payslip'].with_company(company).create({
+            'name': 'Individual pay', 'employee_id': employee.id, 'company_id': company.id,
+            'date_from': '2047-02-01', 'date_to': '2047-02-28', 'payslip_run_id': False})
+        self.assertEqual(seed._register_records(closed | paid), 2)
+        with self.assertRaisesRegex(UserError, 'March 2047 is not part of this demo'):
+            other._unlink_demo_month(seed, seed.record_ids[:1])
+        for month, reason in [(closed, 'closed'), (paid, 'payslip')]:
+            with self.assertRaisesRegex(UserError, reason):
+                month.with_context(_pb_demo_month=True).unlink()
+            with self.assertRaisesRegex(UserError, reason):
+                service.with_context(_pb_demo_month=[True, month.id]).remove_month(month.id)
+        with patch.object(type(closed), 'try_lock_for_update', new=lambda months: months.browse()):
+            removed, switched_off, blocked = seed.remove_demo()
+        self.assertEqual((removed, switched_off, len(blocked)), (0, 0, 2))
+        for message in blocked:
+            self.assertIn('Someone else is changing this month. Try again in a moment.', message)
+        self.assertEqual(seed.state, 'loaded')
+        self.assertEqual(seed.remove_demo(), (2, 0, []))
+        self.assertEqual(seed.state, 'empty')
+        self.assertFalse((closed | paid).exists())
+        self.assertTrue(other.exists())
+        self.assertTrue(slip.exists())
 
     def test_02_five_stories_not_five_copies(self):
         """Each person carries a different thing, which is the whole design.

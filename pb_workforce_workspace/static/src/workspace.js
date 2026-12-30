@@ -28,8 +28,20 @@ function workforceBack(lens) {
     return {xmlid: "pb_mission.action_pb_workforce", lensKey: "pb_shell_lens", lens,
         label: lens === "workspace_settings" ? menuSettingsLabel(_t("Workforce")) : _t("Workforce")};
 }
+class WorkforceSettings extends WorkspaceSettings {
+    setup() {
+        super.setup();
+        const workspace = this.env.pbWorkforce;
+        this.requestedStep = workspace?.settingsStep;
+        if (this.requestedStep) workspace.settingsStep = null;
+    }
+    get firstStep() {
+        const asked = this.requestedStep;
+        return asked && this.steps.some(step => step.key === asked) ? asked : super.firstStep;
+    }
+}
 registry.category("pb_mission_lens").add("workspace_settings", {
-    key: "workspace_settings", icon: "settings", label: _t("Settings"), Component: WorkspaceSettings,
+    key: "workspace_settings", icon: "settings", label: _t("Settings"), Component: WorkforceSettings,
     props: {workspace: "workforce", get label(){return _t("Workforce");}, get back(){return workforceBack("workspace_settings");}},
 });
 registry.category("pb_mission_lens").add("workspace_access", {
@@ -66,7 +78,7 @@ export function groupLabel(label){
 }
 export function lensLabels(){return {overview:_t("Factory overview"),today:_t("Today"),schedule:_t("Roster board"),
     rosters:_t("Review roster"),shifts:_t("Shift library"),patterns:_t("Recurring patterns"),people:_t("People & assignments"),
-    policies:_t("Attendance policies"),rates:_t("Overtime definitions"),ceilings:_t("Overtime ceilings"),
+    policies:_t("Attendance policies"),rates:_t("Overtime definitions"),ceilings:_t("Overtime limits"),
     calendars:_t("Working calendars"),time:_t("Attendance & hours"),overtime:_t("Overtime approvals"),
     close:_t("Close & send to payroll"),connectors:_t("Data connectors"),setup:_t("Guided setup")};}
 const COPY_KEYS = ['shifts','people','policies','rates','ceilings','calendars','connectors','rosters'];
@@ -75,7 +87,7 @@ function copy(){return {
     people:[_t("The right schedule for every person."),_t("Review workplace, working calendar, attendance group and calculation policy. Use recurring patterns to assign repeating shifts.")],
     policies:[_t("Clear rules. Explainable hours."),_t("Review shift boundaries, unpaid breaks and additional lateness deductions. Draft policies do not calculate attendance.")],
     rates:[_t("Define how overtime is paid."),_t("Rates and eligibility belong here. Actual overtime is reviewed and approved under Timesheets.")],
-    ceilings:[_t("Keep overtime within the agreed limits."),_t("These are the existing ceiling settings used by overtime approval. Zero means a limit is not enforced.")],
+    ceilings:[_t("Keep overtime within the agreed limits."),_t("These limits apply when approving overtime. Zero means no limit.")],
     calendars:[_t("Working days, rest days and holidays."),_t("Maintain the working calendars assigned to employees. Keep their normal hours aligned with shift calculation rules.")],
     connectors:[_t("Attendance, connected."),_t("Invite IT and check each source. Collection continues while record issues are reviewed in Payobook.")],
     rosters:[_t("Review the planned work."),_t("Suggested shifts remain drafts until reviewed and published. Open a row for its policy, evidence and calculation preview.")],
@@ -231,7 +243,8 @@ patch(PbMission.prototype,{
         super.setup(...arguments);
         this.workspace=useState({enabled:false,company:'',can_configure:false});
         const owner=this;
-        this.workspaceEnv={get enabled(){return owner.workspace.enabled;},location:null,locationName:'',drafts:false,guard:null,
+        this.workspaceEnv={settingsStep:this.props.action?.context?.pb_settings_step,
+            get enabled(){return owner.workspace.enabled;},location:null,locationName:'',drafts:false,guard:null,
             go:async(key,location=null,drafts=false,recordId=null)=>{
                 if(this.workspaceEnv.guard && !await this.workspaceEnv.guard())return;
                 this.workspaceEnv.location=location;this.workspaceEnv.drafts=drafts;this.workspaceEnv.recordId=recordId;

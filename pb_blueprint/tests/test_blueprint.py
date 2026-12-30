@@ -8,6 +8,7 @@ finishing refuses a configuration whose formulas do not compute.
 """
 import json
 
+from odoo.exceptions import AccessError
 from odoo.tests import TransactionCase, tagged
 
 
@@ -112,6 +113,10 @@ class TestBlueprint(TransactionCase):
         # names the technical model, is not white-labelled, and jokes about
         # cookies. The only fact worth passing on is which company to switch to.
         as_one = self.Studio.with_context(allowed_company_ids=[self.company.id])
+        draft = self.Blueprint.search([('config_id', '=', config.id)], limit=1)
+        with self.assertRaisesRegex(AccessError, 'This setup belongs to another company') as refusal:
+            draft.with_context(allowed_company_ids=[self.company.id])._ensure_company()
+        self.assertTrue(refusal.exception.context['pb_plain_message'])
         blocked = as_one.bp_load(config.id)
         self.assertFalse(blocked['ok'])
         self.assertIn(other.name, blocked['reason'])

@@ -316,7 +316,7 @@ class OvertimeRequestApproval(models.Model):
              'value': formatLang(self.env, self._ot_year_hours(), digits=2)},
         ]
         if self._ot_over_ceiling():
-            chips.append({'label': _('Past the ceiling'), 'value': _('Yes')})
+            chips.append({'label': _('Past the limit'), 'value': _('Yes')})
         return {'title': _('The overtime'), 'columns': [], 'rows': [],
                 'chips': chips, 'note': (self.reason or '')[:240]
                 if 'reason' in self._fields else ''}
