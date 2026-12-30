@@ -1,8 +1,25 @@
 # People videos · batch 3
 
-**Ten scripts are ready for a first practice run.** All ten requested tasks fit the existing People screens. The catalogue now has 60 entries. The first 50 match the starting catalogue exactly. Entries 51–60 have no duration, voice files or caption files yet. They stay out of playback until checked recordings are available.
+**Eight of ten guides passed run 1.** Rerun the spreadsheet and first-day guides in both screen languages. Keep the eight passing recordings. The catalogue has 60 entries, with the original 50 unchanged.
 
-Only offline work was done. No app, recorder, browser or database was started. No changes were committed, pushed or deployed. See [remaining checks](B3_NEEDS.md).
+## Run 1 fixes
+
+- **Updates, step 2.** The bottom bar covered **Choose a file** even though the button was inside the 1280 × 720 picture. The script waits for the sheet to settle, measures the sticky header and bottom bar, and scrolls the Updates panel when a field needs more room. It uses Enter on the upload button to avoid hovering over help. The same scroll check covers matching, review, the update name and the outcome heading.
+- **Joining, step 11.** The save succeeded. The banner reached the right edge, leaving no room for the outline. The script now waits for **Saved** or **Đã lưu** and outlines only those words with the pointer parked. It still checks the saved invitation and all five details.
+
+The offline checks passed, including simulated scrolling and the saved message in both languages. The recorder still checks both outlines at 35% and 85% of each caption. The fixes have not been recorded yet. No product, practice data, caption or voice changes were needed.
+
+From the worktree root, with the same practice service running, use the existing language copies. Each recording restores its own copy automatically. No re-seed is needed for these fixes.
+
+```sh
+cd tools/help-video
+export NODE_PATH="$PWD/../../../helpvideos/tools/help-video/node_modules"
+export HV_BASE=http://127.0.0.1:8169
+node run.js office.update-people-from-a-file --lang all
+node run.js office.prepare-for-a-joiner --lang all
+```
+
+Check the four new recordings before export. See [remaining checks](B3_NEEDS.md).
 
 ## Run the batch
 
@@ -80,9 +97,9 @@ The practice date is calculated in Vietnam. Lan’s contract ends 14 days later,
 - **Joining 19.0.1.1.6** fixes two misleading sentences. The Invited step said an offer was signed and the link had gone out even for a manual invitation. The drawer blamed email availability even when only a mobile number was supplied. The step now describes the wait. The drawer asks the officer to send the link and code separately. The emailed status is unchanged. English, Vietnamese and Indonesian wording is covered by a regression test. No sending, approval, payroll, time, leave or record-access logic changed.
 - The recorder allows only the expected manager change notification with both practice names and a single Undo action in the picture language. Other notices with actions, Learn pop-ups, tours and branding still fail the run. The notice remains visible until it closes.
 
-## Controls to verify in the first recording
+## Recording review checklist
 
-All controls below were checked against source only. The exact locators are in the ten corresponding case files and `people-story.js`. The real page, timing, scroll position, button labels and 35% and 85% outline checks remain unverified for both pictures.
+The exact locators are in the ten corresponding case files and `people-story.js`. Review the timing, scroll position, button labels and outline checks in both screen languages.
 
 | Task | Controls and visible states to check |
 | --- | --- |

@@ -41,9 +41,12 @@ async function run(kit, { t }) {
   ([id]) => id === person.id);
   assert.deepEqual(saved.day, day);
   await at('#jnb-title').filter({ hasText: person.name }).waitFor();
-  await show('.jnb-notice', w('Look for the confirmation. The instructions are saved with An’s invitation.',
+  // The status bar runs to the drawer edge. Outline only its inset text.
+  const notice = at('.jnb-notice[role="status"]').filter({ hasText: t('Saved', 'Đã lưu') });
+  await kit.step(w('Look for the confirmation. The instructions are saved with An’s invitation.',
     'Xem thông báo xác nhận. Hướng dẫn đã lưu trong lời mời của An.',
     'Periksa konfirmasi. Petunjuk tersimpan di undangan An.'));
+  await kit.highlight(notice, { text: true, park: true });
   await kit.check('First-day details saved on the same invitation', async () => {
     const check = await office.call(model, 'get_one', [person.id]);
     assert.deepEqual(check.day, day);

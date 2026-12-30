@@ -10,6 +10,22 @@ const meta = guide('update-people-from-a-file', 'updates', 'Updates', '.pbu-hero
 async function run(kit, { t }) {
   const { at, show, tap, click, enter, office } = scene(kit);
   const model = 'pb.updates.desk', primary = '.pbu-fl-nav [data-flow-primary]:enabled';
+  // The sticky action bar can sit well above the bottom of the panel.
+  // Measure both bars after the sheet preview or a translated row settles.
+  async function reveal(target) {
+    const field = at(target);
+    await office.settle(field);
+    await field.evaluate(el => {
+      const panel = el.closest('.pbu-fl-root');
+      const top = Math.max(0, panel.querySelector('.pbu-fl-top').getBoundingClientRect().bottom);
+      const bottom = Math.min(innerHeight, panel.querySelector('.pbu-fl-nav').getBoundingClientRect().top);
+      const r = el.getBoundingClientRect();
+      if (r.top < top + 10 || r.bottom > bottom - 10) {
+        panel.scrollBy({ top: (r.top + r.bottom - top - bottom) / 2, behavior: 'instant' });
+      }
+    });
+    return field;
+  }
   const phones = () => office.call('hr.employee', 'search_read',
     [[['barcode', 'in', ['SUN031', 'SUN032']]], ['name', 'work_phone']], { order: 'barcode' });
   const before = await phones(), values = ['4101', '4102'];
@@ -19,10 +35,11 @@ async function run(kit, { t }) {
     'Trong {ui:Cập nhật}, chọn nhân viên hiện tại. Ta sẽ đổi hai số điện thoại công việc.',
     'Di {ui:Updates}, pilih karyawan yang sudah ada. Kita akan mengganti dua nomor telepon kantor.'),
   w('Choose a sheet', 'Chọn bảng tính', 'Pilih berkas'), { pointAt: tile.locator('.pbu-fl-ib') });
-  const [chooser] = await Promise.all([kit.page.waitForEvent('filechooser'), click('.pbu-fl-drop button.is-pri',
+  const choose = await reveal('.pbu-fl-drop button.is-pri');
+  const [chooser] = await Promise.all([kit.page.waitForEvent('filechooser'), click(choose,
     w('Choose @. Our sheet has one row per person, with a staff code and new number.',
       'Chọn @. Mỗi dòng có mã nhân viên và số mới của một người.',
-      'Pilih @. Setiap baris berisi kode karyawan dan nomor baru.'))]);
+      'Pilih @. Setiap baris berisi kode karyawan dan nomor baru.'), undefined, { keyboard: true })]);
   const file = { name: 'Phones.csv', mimeType: 'text/csv',
     buffer: Buffer.from('Sunrise ID,New phone\r\nSUN031,4101\r\nSUN032,4102\r\n') };
   const read = await office.action(model, 'read_columns', () => chooser.setFiles(file), (_, kw) => kw.filename === file.name);
@@ -34,7 +51,7 @@ async function run(kit, { t }) {
     await field.selectOption(target);
     await at('.pbu-fl-mrow select[aria-label="' + header + '"]:has(option:checked[value="' + target + '"])').waitFor();
     await field.blur();
-    await show(field, line, chapter);
+    await show(await reveal(field), line, chapter);
   }
   const phone = 'f:hr.employee:work_phone';
   await match('Sunrise ID', 'identity:code', w('Match the first column to the staff code so each row finds the right person.',
@@ -54,15 +71,16 @@ async function run(kit, { t }) {
     const row = at('.pbu-review tr').filter({ has: at('.pbu-who b').filter({ hasText: person.name }) });
     await row.locator('.pbu-now').filter({ hasText: values[index] }).waitFor();
   }
-  await show(at('.pbu-review .pbu-now').filter({ hasText: '4102' }), w('Compare both rows with the sheet. Mai’s number ends in two.',
+  const number = at('.pbu-review .pbu-now').filter({ hasText: '4102' });
+  await show(await reveal(number), w('Compare both rows with the sheet. Mai’s number ends in two.',
     'Đối chiếu cả hai dòng với bảng tính. Số của Mai kết thúc bằng hai.',
     'Bandingkan kedua baris dengan berkas. Nomor Mai berakhir dengan angka dua.'));
   await click(primary, w('Choose @ to see what will happen.', 'Chọn @ để xem kết quả dự kiến.',
     'Pilih @ untuk melihat apa yang akan terjadi.'), w('Apply the update', 'Áp dụng cập nhật', 'Terapkan perubahan'));
   const name = t('Sales desk phones', 'Điện thoại phòng kinh doanh');
-  await enter('#pbu-name', name, w('Give the update a name you can find in the history.',
+  await enter(await reveal('#pbu-name'), name, w('Give the update a name you can find in the history.',
     'Đặt tên dễ tìm trong lịch sử.', 'Beri nama yang mudah ditemukan di riwayat.'));
-  await show('#pbu-fl-outcomes', w('Check whether approval is needed. Here both numbers will change now.',
+  await show(await reveal('#pbu-fl-outcomes'), w('Check whether approval is needed. Here both numbers will change now.',
     'Xem có cần duyệt không. Ở đây cả hai số sẽ đổi ngay.', 'Periksa apakah perlu persetujuan. Di sini kedua nomor langsung berubah.'));
   const saved = await office.action(model, 'apply', () => click(primary,
     w('Choose @ once. Wait for the result.', 'Chọn @ một lần rồi chờ kết quả.', 'Pilih @ sekali lalu tunggu hasilnya.')),
@@ -81,7 +99,9 @@ async function run(kit, { t }) {
     w('Find the update in history and check that it was undone.',
       'Tìm trong lịch sử và kiểm tra cập nhật đã được hoàn tác.', 'Cari di riwayat dan pastikan perubahan sudah dibatalkan.'));
   await kit.check('Both original numbers restored and the named update undone', async () => {
-    assert.deepEqual(await phones(), before, 'Expected both original numbers after undo');
+    // An empty phone comes back as '' after undo and false before: the same to a user.
+    const plain = rows => rows.map(p => ({ ...p, work_phone: p.work_phone || '' }));
+    assert.deepEqual(plain(await phones()), plain(before), 'Expected both original numbers after undo');
     const history = await office.call(model, 'get_history', []);
     return history.batches.some(b => b.id === saved.batch_id && b.name === name && b.state === 'undone');
   });

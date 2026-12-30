@@ -1,22 +1,57 @@
 // Execute the real scripts against practice responses, without starting a page.
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
-const { brandWord } = require('../config');
+const vm = require('node:vm');
+const { brandWord, profiles } = require('../config');
 const { screenWords, minimumMs } = require('../captions');
-const { cueDuration } = require('../office-cue');
+const { cueDuration, revealTarget } = require('../office-cue');
 const { loadCase, caseKeys } = require('../scenarios');
 const { isoDate, nextWeekday } = require('../people-story');
 
 const rows = require('../../../pb_help_videos/data/catalog.json');
 const people = caseKeys().map(loadCase).filter(c => c.meta.set === 9);
 const phones = ['4101', '4102'];
+
+// Run 1, in CSS pixels. The full panel reaches the bottom of the picture,
+// but the sticky footer starts at 489 and covers the upload button.
+function checkUpdateScroll(reveal, start) {
+  const innerHeight = profiles.desktop.viewport.height;
+  const bars = { '.pbu-fl-top': { bottom: 202 }, '.pbu-fl-nav': { top: 489 } };
+  let y = start;
+  const panel = {
+    clientHeight: innerHeight - 140, scrollHeight: 1250,
+    getBoundingClientRect: () => ({ top: 140, bottom: innerHeight }),
+    querySelector: selector => ({ getBoundingClientRect: () => bars[selector] }),
+    scrollBy({ top, behavior }) {
+      assert.equal(behavior, 'instant');
+      // The upload card is near the end of the sheet. Scrolling stops
+      // before the button reaches the exact middle of the free space.
+      y -= Math.min(top, 122);
+    },
+  };
+  const el = { parentElement: panel, closest: s => s === '.pbu-fl-root' ? panel : null,
+    getBoundingClientRect: () => ({ top: y, bottom: y + 38 }) };
+  const run = fn => vm.runInNewContext('(' + fn + ')(el)', {
+    el, innerHeight, document: {}, getComputedStyle: () => ({ overflowY: 'auto' }),
+  });
+  run(reveal);
+  run(revealTarget); // The recorder scrolls again before checking the outline.
+  assert.ok(y - 5 >= 202 && y + 38 + 5 <= 489, 'outline between the two bars');
+  if (start === 320) assert.equal(y, start, 'leave a clear field still');
+}
+
 function practice(guide, lang, stale) {
   const t = (en, vi) => lang === 'en' ? en : vi;
   const text = [], chapters = [], writes = [], values = [];
   let file, day, moved = false, applied = false, closed = false, note, name;
   const id = 11, modelName = guide.meta.key;
   const field = selector => ({
-    selector, locator: child => field(selector + ' ' + child), filter() { return this; },
+    selector, locator: child => field(selector + ' ' + child), filter({ hasText }) { this.hasText = hasText; return this; },
+    evaluate(fn) {
+      assert.ok(this.settled);
+      checkUpdateScroll(fn, selector.includes('.pbu-fl-drop') ? 504 : selector === '#pbu-name' ? 170 : 320);
+      this.revealed = true;
+    },
     nth() { return this; }, first() { return this; }, last() { return this; },
     getAttribute: async () => String(id), waitFor() {}, scrollIntoViewIfNeeded() {}, blur() {},
     count: async () => selector === '.jnb-code' ? 0 : 1,
@@ -42,6 +77,7 @@ function practice(guide, lang, stale) {
   const staff = [{ id, name: 'Lan Nguyen' }, { id: 12, name: 'Mai Le' }];
   const changes = staff.map((p, i) => ({ emp_id: p.id, field_id: 'f:hr.employee:work_phone', value: phones[i] }));
   const office = {
+    settle(target) { target.settled = true; },
     lang, labels: async () => ({ [lang]: t('Continue', 'Tiếp tục') }),
     async action(model, method, act, match) {
       await act();
@@ -122,15 +158,27 @@ function practice(guide, lang, stale) {
     },
   };
   return { lang, t, page, office, text, chapters, writes, checks: [],
-    step(line, { chapter }) {
+    step(line, { chapter } = {}) {
       const caption = screenWords(line, lang);
       assert.doesNotMatch(JSON.stringify([caption, chapter]), brandWord);
       assert.doesNotMatch(JSON.stringify(caption), /@|\{ui:/);
       text.push(caption);
       if (chapter) chapters.push(screenWords(chapter, lang));
     },
-    tap(target) { assert.doesNotMatch(target.selector, /joining-code|joining-copy|pe-doc-verify/); },
-    highlight(target, options) { assert.ok(target.selector && options.park); },
+    tap(target, options) {
+      assert.doesNotMatch(target.selector, /joining-code|joining-copy|pe-doc-verify/);
+      if (modelName === 'office.update-people-from-a-file' && text.length === 2) {
+        assert.ok(target.revealed && options.keyboard, 'show the upload button and use Enter without hovering');
+      }
+    },
+    highlight(target, options) {
+      assert.ok(target.selector && options.park);
+      if (modelName === 'office.prepare-for-a-joiner' && day) {
+        assert.equal(target.selector, '.jnb-notice[role="status"]');
+        assert.equal(target.hasText, t('Saved', 'Đã lưu'));
+        assert.equal(options.text, true, 'the full banner touches the right edge');
+      }
+    },
     async check(label, check) { assert.ok(await check(), label); this.checks.push(label); },
   };
 }
