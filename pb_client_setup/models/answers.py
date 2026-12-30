@@ -343,6 +343,10 @@ class SetupAnswers(models.Model):
         self.ensure_one()
         enabled = self.area_ids.filtered('enabled')
         questions = self.env['pb.cs.question']._in_plan(self, enabled.area_id) - self.omitted_ids
+        # Keep the owner's unavailable-settings notice in administrator
+        # reviews, which also use the main contact to determine scope.
+        if person and self.env.user.share and 'pb.policy.desk' not in self.env:
+            questions = questions.filtered(lambda q: q.adapter_key != 'policy_questions')
         if person and person != self.main_contact_id:
             assigned = enabled.filtered(lambda row: row.owner_id == person and self.mode == 'client').area_id
             own = questions.filtered(lambda q: q.area_id in assigned)

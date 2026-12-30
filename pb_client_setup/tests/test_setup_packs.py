@@ -385,6 +385,25 @@ class TestSetupPacks(ClaimCase, TransactionCase):
         uid = self.analyst.env.uid
         self.exercise(pack, dict(people=[uid]), dict(people=[uid, uid]), limited=True)
 
+    def test_joining_words_are_for_display_only(self):
+        pack = self.installed('hi_16')
+        title = 'Ask {manager} to call {name}'
+        task = self.env['pb.hiring.prejoin.template'].create(dict(
+            company_id=self.company.id, title=title, kind='todo', owner='hr', due_offset_days=-10))
+        raw = dict(rows=[dict(id=task.id, title=title, kind='todo', owner='hr', days=-1)])
+        answer = self.confirm(pack, raw)
+        view = self.client_view(answer)
+        self.assertEqual(view['value']['rows'][0]['title'], title)
+        row = self.row(answer, self.service)
+        for lines in (view['lines'], row['before_lines'], row['after_lines']):
+            self.assertIn('Ask the manager to call the new joiner', str(lines))
+            self.assertNotIn('{manager}', str(lines))
+        self.assertIn('10 days before joining', str(row['before_lines']))
+        self.assertIn('1 day before joining', str(row['after_lines']))
+        self.assertTrue(self.change(answer)['can_undo'])
+        self.assertEqual(task.title, title)
+        self.assertEqual(task.due_offset_days, -1)
+
     def test_joining(self):
         pack = self.installed('hi_16')
         row = dict(kind='todo', owner='hr', title='Prepare the desk', days=-5)
@@ -485,9 +504,9 @@ class TestSetupPacks(ClaimCase, TransactionCase):
         # Compare the complete text, including translated owner and task
         # labels, so no internal keys or record numbers can slip through.
         self.assertEqual(review['text'].splitlines(), [
-            'Gọi điện · To-do · HR · -5 days from joining',
-            'Chuẩn bị bàn · To-do · HR · -5 days from joining',
-            'Gửi thư · To-do · HR · -3 days from joining',
+            'Gọi điện · To-do · HR · 5 days before joining',
+            'Chuẩn bị bàn · To-do · HR · 5 days before joining',
+            'Gửi thư · To-do · HR · 3 days before joining',
         ])
         self.assertTrue(self.change(answer)['can_undo'])
         self.assertEqual(first.title, 'Prepare desk')
@@ -554,7 +573,14 @@ class TestSetupPacks(ClaimCase, TransactionCase):
         form = pack.form(self.company, raw)
         form.write(dict(reveal='date', reveal_date=fields.Date.context_today(self.service) + timedelta(days=10)))
         answer = self.confirm(pack, raw)
-        self.assertFalse(self.row(answer, self.service)['confirmations'])
+        row = self.row(answer, self.service)
+        self.assertFalse(row['confirmations'])
+        for key in ('before_lines', 'after_lines'):
+            self.assertIn(form.name, str(row[key]))
+            self.assertIn(form.cycle_id.name, str(row[key]))
+        from ..models.time_packs import _date_text
+        self.assertIn(_date_text(pack.env, form.reveal_date), str(row['before_lines']))
+        self.assertNotIn(str(form.reveal_date), str(row['before_lines']))
         self.assertTrue(self.change(answer)['can_undo'])
         self.assertEqual(form.reveal, 'manager_done')
         form.write(dict(reveal='date', reveal_date=fields.Date.context_today(self.service) + timedelta(days=5)))

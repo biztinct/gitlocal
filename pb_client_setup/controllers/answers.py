@@ -38,13 +38,13 @@ class ClientAnswers(http.Controller):
     def _response(self, values, status=200):
         return request.make_json_response(values, status=status, headers=[('Cache-Control', 'no-store')])
 
-    def _pack_labels(self):
+    def _pack_labels(self, secret_hint):
         return {
             'money': money_labels(request.env),
             'jobTitle': request.env._('Job title'),
             'level': request.env._('Level'),
             'code': request.env._('Code'),
-            'secretHint': request.env._('Never type a password or a key here.'),
+            'secretHint': secret_hint,
             'country': request.env._('Country'),
             'clearDates': request.env._('Remove the away dates'),
             'taskName': request.env._('Task name'),
@@ -324,7 +324,7 @@ class ClientAnswers(http.Controller):
                     continue
                 if q.id in later:
                     entries.append(dict(id=q.id, name=q.name, later=later[q.id]['client'],
-                                        status=request.env._('Later')))
+                                        status=later[q.id].get('status') or request.env._('Later')))
                     continue
                 saved = by_question.get(q.id)
                 q_pack = q._pack()
@@ -378,6 +378,8 @@ class ClientAnswers(http.Controller):
         data['current_words'] = ''
         data['clarification'] = answer._client_note() if answer and not data['with_colleague'] else ''
         data['prior_files'] = prior.file_ids if prior else []
+        pack = current._pack() if current else None
+        data['secret_hint'] = request.env._('Never type a password or a key here.')
         if current and not data['live']:
             data.update(plan._read_status(person))
             data['gap'] = {} if table or answer.released_current else current._next_detail(answer.value or {})
@@ -385,7 +387,8 @@ class ClientAnswers(http.Controller):
             data['can_add'] = current.area_id in plan._line_scope(person)
             if current.bank_key in ('WS-21', 'TA-10'):
                 data['destination'] = request.env._('Note for your team')
-            else:
+            elif not pack:
+                # Only the plain editor has a "Where this goes" label.
                 destination = adapter_for(plan.env, current)
                 data['destination'] = destination.label if destination else plan._manual_link(current)['label']
             data['found'] = []
@@ -412,7 +415,6 @@ class ClientAnswers(http.Controller):
             from ..models.reading import _LOCAL_CLAIMS, _LOCAL_SETUP, _PRIVATE_FILES, local_pay_answer
             data['local_pay'] = (local_pay_answer(current) or current.adapter_key in (*_LOCAL_CLAIMS, *_LOCAL_SETUP)
                                  or current.bank_key in _PRIVATE_FILES or current.bank_key in ('WS-21', 'TA-10'))
-            pack = current._pack()
             if answer.released_value and not table and not data['with_colleague']:
                 if answer._choice_words() and value == answer.released_value and not answer.released_current:
                     if value['choice'] != 'other' and not data['live']:
@@ -430,13 +432,17 @@ class ClientAnswers(http.Controller):
                         audiences=current._audiences(), previous=ids[at - 1] if at else False,
                         following=ids[at + 1] if at + 1 < len(ids) else False, rows=value.get('rows', []),
                         worked=plan._worked_example(current, by_question))
+            if current.bank_key == 'WS-21':
+                for column in data['columns']:
+                    if column['key'] == '5':
+                        column['label'] = request.env._('Name of the person responsible')
             if current.shape == 'path' and not pack:
                 currency = plan.company_id.currency_id
                 data['amount_spec'] = json.dumps(dict(money_labels(request.env), unit=currency.name, digits=money_digits(currency)))
             if pack:
                 data['pack'] = pack.name
                 data['pack_help'] = pack.client_help()
-                data['pack_labels'] = self._pack_labels()
+                data['pack_labels'] = self._pack_labels(data['secret_hint'])
                 data['pack_labels_json'] = json.dumps(data['pack_labels'], ensure_ascii=False)
                 if table:
                     data['pack_help'] = table_help

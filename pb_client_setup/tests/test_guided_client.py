@@ -54,6 +54,71 @@ class TestGuidedClient(HttpCase):
         self.edit_token = {key: view[key] for key in ('edit_id', 'edit_revision')}
         return view
 
+    def test_every_assigned_pack_opens_over_http_for_both_readers(self):
+        from ..models.packs import _PACKS
+        start_pay_scheme(self.plan)
+        company = self.plan.company_id
+        password = token_urlsafe(28)
+        admin = self.env['res.users'].with_context(no_reset_password=True).create(dict(
+            name='Example setup administrator', login='setup-admin@example.invalid', password=password,
+            company_id=company.id, company_ids=[Command.set(company.ids)], lang='en_US',
+            group_ids=[Command.set([self.env.ref('base.group_user').id, self.env.ref('base.group_system').id])]))
+        self.plan.mode = 'client'
+        assigned = self.plan._assigned_questions(False)
+        questions = assigned.browse()
+        for key in _PACKS:
+            questions |= assigned.filtered(lambda q: q.adapter_key == key)
+        self.assertIn(self.env.ref('pb_client_setup.q_ws_16'), questions)
+        # A real, unfinished draft keeps a deferred question accessible even
+        # if the optional service or the prerequisite is not available yet.
+        deferred = self.plan._later_questions(questions)
+        self.env['pb.cs.answer'].create([
+            dict(plan_id=self.plan.id, question_id=qid, state='open', revision=1, answered_by=admin.id)
+            for qid in deferred])
+        for user, secret in ((self.user, self.password), (admin, password)):
+            self.authenticate(user.login, secret)
+            for live in (False, 'ready'):
+                self.env['ir.config_parameter'].sudo().set_param('pb_settings.live', live)
+                for question in questions:
+                    with self.subTest(role=user.login, live=live, question=question.bank_key):
+                        if (user == self.user and question.adapter_key == 'policy_questions'
+                                and 'pb.policy.desk' not in self.env):
+                            continue  # Deliberately absent from the client plan.
+                        response = self.url_open('/client-setup/answers?question=%s' % question.id)
+                        self.assertEqual(response.status_code, 200)
+                        doc = html.fromstring(response.content)
+                        self.assertEqual(doc.xpath('string(//body/@data-reader)'), str(user.id))
+                        self.assertEqual(doc.xpath('string(//body/@data-question)'), str(question.id))
+                        if not live and question.adapter_key == 'approval_path':
+                            # A single table contains all approval questions.
+                            page = json.loads(doc.xpath('string(//*[@data-pack-view]/@data-pack-view)'))
+                            self.assertEqual({r['id']: r['name'] for r in page['routes']}[question.id],
+                                             short_name(question))
+                        else:
+                            self.assertEqual(doc.xpath('string(//main//h1)'), question.name)
+
+    def test_supplier_note_has_one_warning_for_the_group(self):
+        self.authenticate(self.user.login, self.password)
+        q = self.env.ref('pb_client_setup.q_ws_21')
+        doc = html.fromstring(self.url_open('/client-setup/answers?question=%s' % q.id).content)
+        self.assertEqual(len(doc.xpath('//*[@data-rows]/preceding-sibling::small[@class="cs-secret-hint"]')), 1)
+        self.assertFalse(doc.xpath('//*[@data-rows or @id="cs-new-row"]//small[@class="cs-secret-hint"]'))
+        self.assertIn('Name of the person responsible', doc.text_content())
+        self.assertTrue(doc.xpath('//input[@data-key="5" and @type="text"]'))
+
+    def test_uninstalled_policy_question_is_only_in_admin_notices(self):
+        if 'pb.policy.desk' in self.env:
+            self.skipTest('Only applies with the policy desk uninstalled.')
+        q = self.env.ref('pb_client_setup.q_ws_17')
+        self.authenticate(self.user.login, self.password)
+        doc = html.fromstring(self.url_open('/client-setup/answers').content)
+        self.assertNotIn(q.name, doc.text_content())
+        self.assertEqual(self.url_open('/client-setup/answers?question=%s' % q.id).status_code, 403)
+        notices = self.plan.review_settings()['later']
+        notice = next(item for item in notices if item['id'] == q.id)
+        self.assertEqual(notice['name'], q.name)
+        self.assertEqual(notice['status'], 'Not available here')
+
     def test_only_client_save_clears_plain_file_source(self):
         q = plain_section(self)
         answer = self.plan.env['pb.cs.answer'].create(dict(plan_id=self.plan.id, question_id=q.id,
@@ -915,6 +980,12 @@ class TestGuidedClient(HttpCase):
             doc = html.fromstring(response.content)
             labels = json.loads(doc.xpath('//*[@data-pack-labels]/@data-labels')[0])
             self.assertEqual(labels['submit'], submit)
+            warning = ('Không bao giờ nhập mật khẩu hoặc khóa ở đây.' if lang == 'vi_VN'
+                       else 'Jangan pernah memasukkan kata sandi atau kunci di sini.')
+            self.assertEqual(labels['secretHint'], warning)
+            hints = doc.xpath('//*[@class="cs-secret-hint"]')
+            self.assertTrue(hints)
+            self.assertEqual({n.text_content() for n in hints}, {warning})
             self.assertEqual(labels['documents'], documents)
             self.assertEqual(doc.xpath('string(//*[@data-saved])'), 'Đã lưu' if lang == 'vi_VN' else 'Tersimpan')
             self.assertEqual(doc.xpath('string(//*[@data-saving])'), 'Đang lưu…' if lang == 'vi_VN' else 'Menyimpan…')
@@ -2744,6 +2815,8 @@ class TestGuidedClient(HttpCase):
         choices = saved['steps'][0]['choices']
         self.assertEqual(choices['names'], {str(user.id): user.name})
         self.assertNotIn(user.login, str(saved['lines']))
+        self.assertIn('1–3 Apr 2031', str(saved['lines']))
+        self.assertNotIn(row['start'], str(saved['lines']))
 
     def test_setup_review_form_year_and_date(self):
         if 'pb.review.form' not in self.env:
@@ -2758,11 +2831,13 @@ class TestGuidedClient(HttpCase):
                                  previous=dict(cycle=cycle, reveal='date', reveal_date='2031-05-01'))
         self.assertFalse(saved['value']['reveal_date'])
         self.assertNotIn('2031-05-01', str(saved['lines']))
+        self.assertIn('End-of-year review', str(saved['lines']))
+        self.assertIn(year.name, str(saved['lines']))
 
     def test_supplier_and_wall_notes_have_no_settings_write(self):
         for key, action, value in [
                 ('ws_21', 'pb_vendor_access.action_pb_vendors_board', 'Example supplier'),
-                ('ta_10', 'pb_talent_hub.action_pb_talent_hub', 'Work anniversaries')]:
+                ('ta_10', 'pb_home_hub.action_pb_home_hub', 'Work anniversaries')]:
             with self.subTest(key=key):
                 question = self.plan.env.ref('pb_client_setup.q_' + key)
                 self.assertFalse(question._pack())

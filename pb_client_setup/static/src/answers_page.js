@@ -505,7 +505,20 @@ export function timeControl(target, step, initial, labels, markControl) {
         const rows = initial?.length ? copy(initial) : [blank()];
         target.append(element("p", labels.taskHelp, "cs-company-help"));
         repeat(target, rows, labels.add, blank, (card, row) => {
-            field(card, row, "title", labels.taskName, "text").maxLength = 200;
+            // Keep the saved task template intact when editing dates or
+            // moving rows. Only expand placeholders that this task uses.
+            const original = typeof row.title === "string" ? row.title : "";
+            const words = Object.entries(c.taskWords || {}).filter(([token]) => original.includes(token));
+            const title = field(card, row, "title", labels.taskName, "text");
+            title.maxLength = 200;
+            if (words.length) {
+                const shown = words.reduce((text, [token, label]) => text.replaceAll(token, label), original);
+                title.value = shown;
+                title.addEventListener("input", () => {
+                    row.title = title.value === shown ? original
+                        : words.reduce((text, [token, label]) => text.replaceAll(label, token), title.value);
+                });
+            }
             const cells = grid(card);
             field(cells, row, "kind", labels.taskType, c.kinds).disabled = Boolean(row.id);
             field(cells, row, "owner", labels.taskOwner, c.owners);

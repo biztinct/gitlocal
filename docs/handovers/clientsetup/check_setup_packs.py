@@ -1,5 +1,6 @@
 """Check the real stage 8 validators and pack registration without a database."""
 import ast
+import re
 from datetime import date
 from pathlib import Path
 from types import SimpleNamespace
@@ -52,6 +53,93 @@ class SetupPacks(unittest.TestCase):
         self.assertEqual(len([code for code in records if records[code] in local]), 19)
         for key in ('WS-19', 'WS-21', 'TA-10', 'HI-17'):
             self.assertNotIn(records[key], local)
+
+    def test_all_setup_settings_destinations(self):
+        # Exercise the real link builders, including the two notes. Check
+        # against the menu owners and the step names used by the studio.
+        tree = ast.parse((ROOT / 'models/review.py').read_text())
+        method = next(n for n in ast.walk(tree) if isinstance(n, ast.FunctionDef) and n.name == '_manual_link')
+        method.decorator_list = []
+        tree.body = [method]
+        ns = {}
+        exec(compile(tree, 'review.py', 'exec'), ns)
+        plan = type('Plan', (), ns)()
+        class Environment(dict):
+            def _(self, text):
+                return text
+
+            def ref(self, action, **kwargs):
+                return SimpleNamespace(sudo=lambda: SimpleNamespace(name=action))
+
+        plan.env = Environment({'pb.cs.plan': plan})
+        settings = ROOT.parent / 'pb_settings/static/src/js'
+        studio = (settings / 'settings_studio.js').read_text()
+        homes = (settings / 'settings_homes.js').read_text()
+        expected = {
+            'CM-03': ('home', 'ask_hr/ask_hr'),
+            'LE-01': ('learning', 'learning/country_packs'),
+            'LE-09': ('learning', 'learning/reminders'),
+            'LE-10': ('learning', 'learning/reminders'),
+            'LE-11': ('learning', 'learning/reminders'),
+            'LE-12': ('learning', 'learning/feedback'),
+            'LE-13': ('learning', 'learning/report_pack'),
+            **dict.fromkeys(('HI-13', 'HI-16', 'OP-02', 'OP-05', 'OP-07'), ('hiring', 'hiring/hiring_setup')),
+            **dict.fromkeys(('TA-05', 'TA-06'), ('talent', 'reviews/review_forms')),
+        }
+        direct = {
+            'WS-16': ('pb_settings.action_pb_settings_hub', 'payai_can_act'),
+            'WS-17': ('pb_home_hub.action_pb_home_hub', 'policies'),
+            'WS-21': ('pb_vendor_access.action_pb_vendors_board', None),
+            'TA-10': ('pb_home_hub.action_pb_home_hub', 'wall'),
+            'IN-07': ('pb_updates.action_pb_updates_desk', None),
+            'LE-16': ('pb_learn.action_learn_hub', 'settings'),
+            'HI-01': ('pb_hiring.action_pb_hiring_countries', None),
+        }
+        questions = {r.findtext("field[@name='bank_key']"): r.findtext("field[@name='adapter_key']")
+                     for path in (ROOT / 'data').glob('*questions.xml')
+                     for r in ElementTree.parse(path).findall('record')}
+        self.assertEqual(expected.keys() | direct.keys(),
+                         {key for key, name in questions.items() if name in self.registry} | {'WS-21', 'TA-10'})
+        for key in expected.keys() | direct.keys():
+            with self.subTest(key=key):
+                question = SimpleNamespace(bank_key=key, area_id=SimpleNamespace(name='Example'))
+                pack = self.registry.get(questions[key])
+                if pack:
+                    destination = pack(plan.env, question)
+                    link = destination.link()
+                    self.assertTrue(destination.label)
+                else:
+                    link = plan._manual_link(question)
+                action = link['action']
+                module, xmlid = action.split('.')
+                self.assertTrue(any(f'id="{xmlid}"' in p.read_text()
+                                    for folder in ('views', 'data')
+                                    for p in (ROOT.parent / module / folder).glob('*.xml')), action)
+                lens = link['context'].get('pb_lens')
+                if key in direct:
+                    self.assertEqual((action, lens), direct[key])
+                    continue
+                menu, step = expected[key]
+                self.assertEqual((link['settings_menu'], link['settings_step'], lens),
+                                 (menu, step, 'workspace_settings'))
+                self.assertIn(f'"{step}": W(', studio)
+                self.assertIn(f'{menu}: {{ xmlid: "{action}"', homes)
+                owner = re.search(rf'(?m)^    {menu}: hub\((.*)\),', homes)
+                self.assertIn('"' + step.split('/')[0] + '"', owner[1])
+        self.assertIn('payai_can_act: W(', studio)
+        self.assertIn('vendors: W(', studio)
+        self.assertIn('"hiring/hiring_rules": W(', studio)
+        for file, marker in [('pb_me_payai/static/src/js/policy_desk.js', 'add("policies"'),
+                             ('pb_me_portal_comm/static/src/backend/workspace.js', '["wall", Inbox]'),
+                             ('pb_learn/static/src/hub/learn_hub.js', 'key: "settings"')]:
+            self.assertIn(marker, (ROOT.parent / file).read_text())
+
+    def test_joining_task_display(self):
+        pack = self.pack('joining_list')
+        self.assertEqual([pack._timing(d) for d in (-10, -1, 0, 1, 3)], [
+            '10 days before joining', '1 day before joining', 'On the joining day',
+            '1 day after joining', '3 days after joining'])
+        self.assertEqual(pack._task_title('Ask {manager} about {name}'), 'Ask the manager about the new joiner')
 
     def test_protected_switches(self):
         pack = self.pack('payai_actions')

@@ -25831,11 +25831,9 @@ msgstr "Ghi tiêu đề cột của ngân hàng và một dòng thanh toán gi�
 #: code:addons/pb_client_setup/models/workbook.py:0
 #. odoo-javascript
 #: code:addons/pb_client_setup/static/src/review.xml:0
-#: model_terms:ir.ui.view,arch_db:pb_client_setup.answers
 #: model_terms:ir.ui.view,arch_db:pb_client_setup.collect
 #: model_terms:ir.ui.view,arch_db:pb_client_setup.document
 #: code:addons/pb_client_setup/controllers/answers.py:0
-#: model_terms:ir.ui.view,arch_db:pb_client_setup.answer_row
 msgid "Never type a password or a key here."
 msgstr "Không bao giờ nhập mật khẩu hoặc khóa ở đây."
 
@@ -26030,12 +26028,6 @@ msgstr "Tuyển dụng › Cài đặt"
 #: code:addons/pb_client_setup/models/review.py:0
 msgid "Talent › Settings"
 msgstr "Nhân tài › Cài đặt"
-
-#. module: pb_client_setup
-#. odoo-python
-#: code:addons/pb_client_setup/models/hiring_packs.py:0
-msgid "%(count)s days from joining"
-msgstr "%(count)s ngày tính từ ngày nhận việc"
 
 #. module: pb_client_setup
 #. odoo-python
@@ -26765,3 +26757,63 @@ msgstr "Hãy nhập cả hai ngày và tên người thay thế."
 #: code:addons/pb_client_setup/models/setup_packs.py:0
 msgid "PayAI will be able to decide again."
 msgstr "PayAI sẽ có thể đưa ra quyết định trở lại."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/controllers/answers.py:0
+msgid "Name of the person responsible"
+msgstr "Tên người phụ trách"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/hiring_packs.py:0
+msgid "the manager"
+msgstr "người quản lý"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/hiring_packs.py:0
+msgid "the new joiner"
+msgstr "nhân viên mới"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/hiring_packs.py:0
+msgid "1 day before joining"
+msgstr "1 ngày trước ngày nhận việc"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/hiring_packs.py:0
+msgid "%(count)s days before joining"
+msgstr "%(count)s ngày trước ngày nhận việc"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/hiring_packs.py:0
+msgid "On the joining day"
+msgstr "Vào ngày nhận việc"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/hiring_packs.py:0
+msgid "1 day after joining"
+msgstr "1 ngày sau ngày nhận việc"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/hiring_packs.py:0
+msgid "%(count)s days after joining"
+msgstr "%(count)s ngày sau ngày nhận việc"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/setup_packs.py:0
+msgid "Review form"
+msgstr "Phiếu đánh giá"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/setup_packs.py:0
+msgid "Not available here"
+msgstr "Không có tại đây"

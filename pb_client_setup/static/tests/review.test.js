@@ -593,6 +593,29 @@ test("expense settings open the selected item in the current tab", async () => {
     }
 });
 
+test("set-up opens the requested step even when another card was last viewed", async () => {
+    const ui = await openReview([]);
+    for (const [menu, step] of [
+        ["home", "ask_hr/ask_hr"], ["learning", "learning/reminders"],
+        ["hiring", "hiring/hiring_setup"], ["talent", "reviews/review_forms"],
+    ]) {
+        const key = `pbst.ws.${menu}.step`;
+        const previous = window.sessionStorage.getItem(key);
+        const action = `pb_${menu}_hub.action_pb_${menu}_hub`;
+        const context = {pb_lens: "workspace_settings"};
+        const opened = [];
+        ui.action = {doAction: async (id, opts) => opened.push([id, opts, window.sessionStorage.getItem(key)])};
+        try {
+            window.sessionStorage.setItem(key, "another/card");
+            await ui.open(draft(1, {link: {action, context, settings_menu: menu, settings_step: step}}));
+            expect(opened).toEqual([[action, {additionalContext: context}, step]]);
+        } finally {
+            if (previous === null) window.sessionStorage.removeItem(key);
+            else window.sessionStorage.setItem(key, previous);
+        }
+    }
+});
+
 test("self-service stays in main Settings without the Workforce menu", async () => {
     const ui = await openReview([]);
     ui.hasWorkforceSettings = () => false;
@@ -1618,6 +1641,19 @@ test("hiring keeps country names, two dates and an explicit way to clear both", 
     expect(form.read().rows).toEqual([row]);
     form.set(form.target.querySelector("select"), "all");
     expect(form.read().rows[0].country).toBe(false);
+});
+
+test("joining task placeholders stay intact behind the words shown to the client", () => {
+    const row = {id: 1, kind: "todo", owner: "hr", title: "Ask {manager} to meet {name}", days: -1};
+    const taskWords = {"{manager}": "the manager", "{name}": "the new joiner"};
+    const form = setupForm("joining_list", [{id: "rows", control: "joining_list",
+        choices: {taskWords, kinds: {todo: "Task"}, owners: {hr: "HR"}, min: -120, max: 30}}], {}, {rows: [row]});
+    const title = form.target.querySelector('[data-box="title"]');
+    expect(title.value).toBe("Ask the manager to meet the new joiner");
+    form.set(form.target.querySelector('[data-box="days"]'), "-10");
+    expect(form.read().rows[0]).toEqual({...row, days: -10});
+    form.set(title, "Ask the manager to welcome the new joiner");
+    expect(form.read().rows[0].title).toBe("Ask {manager} to welcome {name}");
 });
 
 test("joining tasks keep the original kind and edited title when moved", () => {

@@ -5,6 +5,7 @@ from odoo.exceptions import UserError
 from .packs import _integer, _keys, _step
 from .setting_adapters import approval_name, approval_person
 from .setup_packs import Hiring, _day, _tick
+from .time_packs import _date_text
 
 
 class HiringRows(Hiring):
@@ -161,7 +162,7 @@ class CountryPeople(HiringRows):
             if row.get('start') == 'remove':
                 details.append(_('Remove the away dates'))
             elif row.get('start') or row.get('end'):
-                details.append(row['start'] + ' – ' + row['end'])
+                details.append(_date_text(self.env, row['start'], row['end']))
             if row.get('inactive'):
                 details.insert(0, _('Switched off'))
             lines.append((country, ' · '.join(details) or _('Not set yet')))
@@ -318,16 +319,40 @@ class JoiningList(HiringRows):
                 for t in self.templates(company, lang) if t.active]
         return dict(lang=lang, rows=rows)
 
+    def _task_words(self):
+        return {'{manager}': self.env._('the manager'), '{name}': self.env._('the new joiner')}
+
+    def _task_title(self, title):
+        for token, words in self._task_words().items():
+            title = title.replace(token, words)
+        return title
+
+    def client_steps(self, payload):
+        steps = super().client_steps(payload)
+        steps[0]['choices']['taskWords'] = self._task_words()
+        return steps
+
+    def _timing(self, days):
+        if days == -1:
+            return self.env._('1 day before joining')
+        if days < 0:
+            return self.env._('%(count)s days before joining', count=-days)
+        if days == 0:
+            return self.env._('On the joining day')
+        if days == 1:
+            return self.env._('1 day after joining')
+        return self.env._('%(count)s days after joining', count=days)
+
     def lines(self, payload, company):
         choices = self.choices(company)
-        return [(r['title'], ' · '.join((choices['kinds'][r['kind']], choices['owners'][r['owner']],
-                                         _('%(count)s days from joining', count=r['days']))))
+        return [(self._task_title(r['title']), ' · '.join((choices['kinds'][r['kind']], choices['owners'][r['owner']],
+                                                          self._timing(r['days']))))
                 for r in payload['rows']] or [('', _('Not set yet'))]
 
     def effects(self, payload, company):
         ticks = [_tick('join', _('New signed offers use this list. New joiners may get messages about their tasks.'))]
         keep = {r['id'] for r in payload['rows']}
-        removed = [r.title for r in self.templates(company, payload.get('lang')) if r.active and r.id not in keep]
+        removed = [self._task_title(r.title) for r in self.templates(company, payload.get('lang')) if r.active and r.id not in keep]
         if removed:
             ticks.append(_tick('remove', _('Take these tasks off the list for future offers. %(tasks)s',
                                             tasks=', '.join(removed))))

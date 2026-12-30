@@ -428,6 +428,12 @@ class Review(models.Model):
                     'Ask an administrator for this company to check this answer.'))
         elif key == 'HI-01':
             action = 'pb_hiring.action_pb_hiring_countries'
+        elif key == 'TA-10':
+            action, context = 'pb_home_hub.action_pb_home_hub', {'pb_lens': 'wall'}
+            label = self.env._('Staff wall')
+        elif key == 'LE-16':
+            action, context = 'pb_learn.action_learn_hub', {'pb_lens': 'settings'}
+            label = self.env._('Help in Payobook')
         elif key.startswith('HI-') or key in ('NS-11', 'OP-01', 'OP-02', 'OP-03', 'OP-04', 'OP-05', 'OP-06', 'OP-07', 'OP-08'):
             action, context = 'pb_hiring.action_pb_hiring_hub', {'pb_lens': 'workspace_settings'}
             label = self.env._('Hiring › Settings')
@@ -1181,7 +1187,8 @@ class Review(models.Model):
                 link['label'] = action.sudo().name
             else:
                 link = False
-            items.append(dict(id=question.id, name=question.name, reason=later[question.id]['admin'], link=link))
+            items.append(dict(id=question.id, name=question.name, reason=later[question.id]['admin'],
+                              status=later[question.id].get('status'), link=link))
         return items
 
     @api.model

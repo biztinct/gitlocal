@@ -8,6 +8,7 @@ from ..credentials import check_credentials
 from ..released import value_key
 from .packs import Pack, TimeChecks, _integer, _keys, _step
 from .roster_packs import _later
+from .time_packs import _date_text
 from .setting_adapters import approval_name, approval_person, approval_staff
 
 
@@ -82,8 +83,17 @@ class SetupValues(TimeChecks, Pack):
     def fields(self):
         return tuple(self.choices(self.env.company))
 
+    @property
+    def label(self):
+        return self.link()['label']
+
     def link(self):
-        return self.env['pb.cs.plan']._manual_link(self.question)
+        link = self.env['pb.cs.plan']._manual_link(self.question)
+        if link['context'].get('pb_lens') == 'workspace_settings':
+            step = 'ask_hr/ask_hr' if self.name == 'ask_hr_owner' else self.ref
+            menu = {'ask_hr': 'home', 'reviews': 'talent', 'learning': 'learning', 'hiring': 'hiring'}
+            link.update(settings_menu=menu[step.split('/')[0]], settings_step=step)
+        return link
 
     def available(self):
         return self.model in self.env and all(k in self.env[self.model]._fields for k in self.required_fields)
@@ -214,6 +224,8 @@ class SetupValues(TimeChecks, Pack):
                 ids = [value] if spec['type'] == 'person' else value
                 text = ', '.join(self.person_name(company, uid) for uid in ids if type(uid) is int)
                 text = text or spec['empty']
+            elif spec['type'] == 'date':
+                text = _date_text(self.env, value) if value else ''
             elif type(value) is bool:
                 text = (_('Yes') if value else _('No')) if spec['type'] == 'one' else ''
             elif spec['type'] == 'one':
@@ -421,6 +433,12 @@ class PolicyQuestions(SetupValues):
     name = ref = 'policy_questions'
     model = 'pb.policy.desk'
 
+    def later(self, company):
+        notice = super().later(company)
+        if notice:
+            notice['status'] = self.env._('Not available here')
+        return notice
+
     def choices(self, company):
         return {'on': self._yes(_('Let staff ask about policies')),
                 'person_day': _whole(_('Questions per person each day'), 0, 1000),
@@ -618,7 +636,7 @@ class TrainingReports(LearningValues):
 
 class Guide(LearningSite):
     name = 'learning_guide'
-    ref = 'learning/guide'
+    ref = 'settings'
     model = 'learn.settings'
 
     def choices(self, company):
@@ -637,7 +655,7 @@ class Guide(LearningSite):
 
 class CountryCourses(SetupValues):
     name = 'country_courses'
-    ref = 'learning/countries'
+    ref = 'learning/country_packs'
     model = 'pb.training'
 
     def role_issue(self):
@@ -946,6 +964,17 @@ class ReviewScores(ReviewForm):
 
 class ReviewDate(ReviewForm):
     name = 'review_date'
+
+    def lines(self, payload, company):
+        lines = super().lines(payload, company)
+        if payload.get('cycle'):
+            try:
+                form = next((f for f in self.forms(company) if str(f.cycle_id.id) == payload['cycle']), None)
+            except AccessError:
+                return lines
+            if form:
+                lines.insert(0, (self.env._('Review form'), form.name))
+        return lines
 
     def choices(self, company):
         modes = {}

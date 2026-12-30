@@ -26145,11 +26145,9 @@ msgstr "Berikan judul kolom bank dan satu baris pembayaran rekaan. Daftarkan for
 #: code:addons/pb_client_setup/models/workbook.py:0
 #. odoo-javascript
 #: code:addons/pb_client_setup/static/src/review.xml:0
-#: model_terms:ir.ui.view,arch_db:pb_client_setup.answers
 #: model_terms:ir.ui.view,arch_db:pb_client_setup.collect
 #: model_terms:ir.ui.view,arch_db:pb_client_setup.document
 #: code:addons/pb_client_setup/controllers/answers.py:0
-#: model_terms:ir.ui.view,arch_db:pb_client_setup.answer_row
 msgid "Never type a password or a key here."
 msgstr "Jangan pernah memasukkan kata sandi atau kunci di sini."
 
@@ -26344,12 +26342,6 @@ msgstr "Perekrutan › Pengaturan"
 #: code:addons/pb_client_setup/models/review.py:0
 msgid "Talent › Settings"
 msgstr "Talenta › Pengaturan"
-
-#. module: pb_client_setup
-#. odoo-python
-#: code:addons/pb_client_setup/models/hiring_packs.py:0
-msgid "%(count)s days from joining"
-msgstr "%(count)s hari sejak mulai bekerja"
 
 #. module: pb_client_setup
 #. odoo-python
@@ -27084,3 +27076,63 @@ msgstr "Masukkan kedua tanggal dan nama orang yang menggantikan."
 #: code:addons/pb_client_setup/models/setup_packs.py:0
 msgid "PayAI will be able to decide again."
 msgstr "PayAI akan bisa mengambil keputusan lagi."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/controllers/answers.py:0
+msgid "Name of the person responsible"
+msgstr "Nama penanggung jawab"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/hiring_packs.py:0
+msgid "the manager"
+msgstr "manajer"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/hiring_packs.py:0
+msgid "the new joiner"
+msgstr "karyawan baru"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/hiring_packs.py:0
+msgid "1 day before joining"
+msgstr "1 hari sebelum mulai bekerja"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/hiring_packs.py:0
+msgid "%(count)s days before joining"
+msgstr "%(count)s hari sebelum mulai bekerja"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/hiring_packs.py:0
+msgid "On the joining day"
+msgstr "Pada hari pertama bekerja"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/hiring_packs.py:0
+msgid "1 day after joining"
+msgstr "1 hari setelah mulai bekerja"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/hiring_packs.py:0
+msgid "%(count)s days after joining"
+msgstr "%(count)s hari setelah mulai bekerja"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/setup_packs.py:0
+msgid "Review form"
+msgstr "Formulir penilaian"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/setup_packs.py:0
+msgid "Not available here"
+msgstr "Tidak tersedia di sini"

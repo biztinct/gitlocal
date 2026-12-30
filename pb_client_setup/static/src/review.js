@@ -160,11 +160,12 @@ export class SetupReview extends Component {
         // Keep the destination and its menu together in the current window.
         const name = row.link.label;
         if (row.link.direct) return this.openTarget(row.link.direct, null, true);
-        if (row.link.expense_step) {
-            // Expenses reads its last selected Settings item in this tab and
-            // checks that it is still available to the signed-in user.
+        if (row.link.settings_step || row.link.expense_step) {
+            // WorkspaceSettings checks the remembered step against the
+            // cards this user can open. Its storage belongs to this tab.
+            const menu = row.link.settings_menu || "expenses";
             try {
-                window.sessionStorage.setItem("pbst.ws.expenses.step", row.link.expense_step);
+                window.sessionStorage.setItem(`pbst.ws.${menu}.step`, row.link.settings_step || row.link.expense_step);
             } catch { /* The button also names the item for private browsing. */ }
             return this.openTarget(row.link.action, row.link.context, true);
         }
