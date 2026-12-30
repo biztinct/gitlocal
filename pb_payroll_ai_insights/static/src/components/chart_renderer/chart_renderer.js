@@ -283,7 +283,10 @@ export class ChartRenderer extends Component {
             options.scales = { ...scales, [axis]: { ...category, ticks: {
                 ...category.ticks,
                 callback(value) {
-                    return shortLabel(this.getLabelForValue(value), this.chart.width < 370 ? 18 : 24);
+                    // Room for the name grows with the chart: about 18 letters in the
+                    // narrow drawer, up to 60 on the full page and in the dialog.
+                    return shortLabel(this.getLabelForValue(value),
+                        Math.max(18, Math.min(60, Math.floor(this.chart.width / 12))));
                 },
             } } };
         }

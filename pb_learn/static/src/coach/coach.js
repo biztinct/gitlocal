@@ -715,6 +715,12 @@ export class CoachHost extends Component {
             if (glossaryOpen() || fieldCardOpen()) {
                 return;
             }
+            // CHATLOOK — a bar picked in a chat chart is a rung too: Escape
+            // puts the pick down (the chart's own listener does it) and the
+            // drawer stays open.
+            if (ev.target?.closest?.(".payai-chart-live")?.querySelector(".payai-chart-close")) {
+                return;
+            }
             // ONECHAT OC2 — two rungs above "close the drawer", in this
             // order. An open More menu closes first, and focus goes back to
             // its button. Then a recording in progress is CANCELLED (nothing
