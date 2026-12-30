@@ -41,8 +41,11 @@ class TestPayPacks(TimePackCase, TransactionCase):
         revision = 0
         for step in pack.steps(value):
             field = step['id']
-            draft = self.client._change_pack_answer(pack.question.id, revision, 'pack_submit',
-                                                    dict(changes={field: value[field]}))
+            data = dict(changes={field: value[field]})
+            if pack.name == 'pay_month_dates' and field == 'rows':
+                # The page always says which scheme supplied the table it shows.
+                data['rows_scheme_id'] = value.get('scheme_id')
+            draft = self.client._change_pack_answer(pack.question.id, revision, 'pack_submit', data)
             self.assertEqual(draft.state, 'open')
             revision = draft.revision
         answer = self.client._change_pack_answer(pack.question.id, revision, 'pack_confirm', {})
