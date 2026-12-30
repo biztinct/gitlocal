@@ -1,0 +1,101 @@
+"""Check the real stage 8 validators and pack registration without a database."""
+import ast
+from datetime import date
+from pathlib import Path
+from types import SimpleNamespace
+import unittest
+from xml.etree import ElementTree
+
+
+ROOT = Path(__file__).resolve().parents[3] / 'pb_client_setup'
+
+
+def load():
+    # Use an isolated namespace. Never register a substitute application module.
+    ns = dict(_PACKS={}, date=date, UserError=ValueError, AccessError=PermissionError,
+              _=lambda text, **kw: text % kw if kw else text)
+    for filename, names in (
+            ('credentials', None), ('models/setting_adapters', {'SettingAdapter'}),
+            ('models/packs', {'_keys', '_integer', '_step', 'TimeChecks', 'Pack', '_text'}),
+            ('models/setup_packs', None), ('models/hiring_packs', None)):
+        path = ROOT / (filename + '.py')
+        tree = ast.parse(path.read_text())
+        tree.body = [node for node in tree.body if not isinstance(node, ast.ImportFrom)
+                     and (not names or getattr(node, 'name', '') in names)]
+        exec(compile(tree, str(path), 'exec'), ns)
+    return ns
+
+
+class SetupPacks(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.ns = load()
+        cls.registry = cls.ns['_PACKS']
+        cls.company = SimpleNamespace(id=2, name='Example')
+        cls.env = SimpleNamespace(company=cls.company)
+
+    def pack(self, key):
+        q = SimpleNamespace(area_id=SimpleNamespace(name='Example'), bank_key=key, name=key)
+        pack = self.registry[key](self.env, q)
+        pack.available = lambda: True
+        return pack
+
+    def test_registration(self):
+        records = {r.findtext("field[@name='bank_key']"): r.findtext("field[@name='adapter_key']")
+                   for path in (ROOT / 'data').glob('*questions.xml')
+                   for r in ElementTree.parse(path).findall('record')}
+        local = next(ast.literal_eval(n.value) for n in ast.parse((ROOT / 'models/reading.py').read_text()).body
+                     if isinstance(n, ast.Assign) and getattr(n.targets[0], 'id', None) == '_LOCAL_SETUP')
+        self.assertEqual(set(local), set(self.registry))
+        self.assertEqual(len(local), 19)
+        self.assertEqual(len([code for code in records if records[code] in local]), 19)
+        for key in ('WS-19', 'WS-21', 'TA-10', 'HI-17'):
+            self.assertNotIn(records[key], local)
+
+    def test_protected_switches(self):
+        pack = self.pack('payai_actions')
+        for extra in ('voice', 'decide', 'payai_tier_decide', 'payai_voice_go_ahead'):
+            with self.assertRaises(ValueError):
+                pack.clean(dict(look=True, prepare=True, **{extra: True}))
+        with self.assertRaises(ValueError):
+            pack.clean(dict(look=False, prepare=True))
+        self.assertEqual(pack.clean(dict(prepare='no')), dict(prepare=False))
+        rules = self.pack('interview_rules')
+        with self.assertRaises(ValueError):
+            rules.clean(dict(line_managers_move=True, note_sharing=True, interview_lock=True, signoff_advisory=True))
+
+    def test_limits(self):
+        policy = self.pack('policy_questions')
+        self.assertEqual(policy.clean(dict(on='no')), dict(on=False))
+        self.assertEqual(len(policy.steps(dict(on=False))), 1)
+        for n, total in ((1, 0), (1001, 2000), (1, 100001), (True, 5), (2.5, 4)):
+            with self.assertRaises(ValueError):
+                policy.clean(dict(on=True, person_day=n, company_day=total))
+        self.assertEqual(policy.clean(dict(on='yes', person_day='0', company_day='0'))['person_day'], 0)
+        agency = self.pack('agency_wait')
+        for n in (0, 37, -1, 2.5, True):
+            with self.assertRaises(ValueError):
+                agency.clean(dict(months=n))
+        self.assertEqual(agency.clean(dict(months='36')), dict(months=36))
+
+    def test_scores_and_dates(self):
+        score = self.pack('review_scores')
+        score.forms = lambda company: [SimpleNamespace(cycle_id=SimpleNamespace(id=7, name='Example'))]
+        raw = dict(cycle=7, share_goals=55, share_questions=20, share_skills=25)
+        self.assertEqual(score.clean(raw)['cycle'], '7')
+        for change in (dict(cycle=9), dict(share_goals=56), dict(share_goals=55.0), dict(skills=[])):
+            with self.assertRaises(ValueError):
+                score.clean(dict(raw, **change))
+        for day in ('2029-02-29', '20290131', False):
+            with self.assertRaises(ValueError):
+                self.ns['_day'](day)
+
+    def test_refusals(self):
+        for result in (False, dict(ok=False, msg='private_detail'), dict(error='private_detail')):
+            with self.assertRaises(ValueError) as error:
+                self.ns['_check'](result)
+            self.assertNotIn('_', str(error.exception))
+
+
+if __name__ == '__main__':
+    unittest.main()

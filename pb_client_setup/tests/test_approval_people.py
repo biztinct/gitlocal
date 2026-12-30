@@ -741,14 +741,13 @@ class TestApprovalPeople(TransactionCase):
         self.assertFalse(rules)
         self.assertNotIn(old.id, self.plan._later_questions(old))
         self.assertIn(hiring, self.plan._question_scope(False))
-        payload = rows({'0': country.code, '1': self.first.name, '2': self.second.name,
-                        '3': self.third.name, '4': self.away['date_from'] + ' / ' + self.away['date_to']})
-        answer = self.service._save_answer(hiring.id, 0, 'save', payload)
+        payload = rows(dict(country=country.id, recruiter=self.first.name, lead=self.second.name,
+                            standin=self.third.name, start=self.away['date_from'], end=self.away['date_to']))
+        answer = self.service._save_answer(hiring.id, 0, 'confirm', payload)
         review = self.service.review_settings()
-        accepted = self.service.change_review(review['token'], 'accept', answer.id)
         self.assertFalse(rules.search([('company_id', '=', self.company.id)]))
-        result = self.service.change_review(accepted['token'], 'update', value=[answer.id])
-        self.assertEqual(result['batch_summary']['saved'], 1, result)
+        ticks = [w['code'] for row in review['rows'] if row['id'] == answer.id for w in row['confirmations']]
+        self.service.change_review(review['token'], 'apply', answer.id, {'confirm': ticks})
         rule = rules.browse(self.saved(answer).records)
         self.assertEqual(rule.company_id, self.company)
         self.assertEqual(rule.country_id, country)

@@ -41,7 +41,11 @@ _PRIVATE_FILES = frozenset({
 })
 _LOCAL_CLAIMS = ('claim_payment', 'claim_over_limit', 'trip_cost_types', 'claim_year_limits',
                  'ex_01', 'ex_04', 'ex_06', 'ex_08', 'ns_09', 'ns_10')
-_LOCAL_ANSWERS = (*_LOCAL_COMPANY, *_LOCAL_CLAIMS, 'approval_holders', 'approval_cover', *_LOCAL_TIME, *_LOCAL_PAY)
+_LOCAL_SETUP = ('payai_actions', 'policy_questions', 'sheet_details', 'ask_hr_owner', 'course_reminders',
+                'certificate_reminders', 'course_limit', 'course_feedback', 'training_reports', 'learning_guide',
+                'country_courses', 'hiring_people', 'budget_people', 'joining_list', 'joining_papers',
+                'interview_rules', 'agency_wait', 'review_scores', 'review_date')
+_LOCAL_ANSWERS = (*_LOCAL_SETUP, *_LOCAL_COMPANY, *_LOCAL_CLAIMS, 'approval_holders', 'approval_cover', *_LOCAL_TIME, *_LOCAL_PAY)
 
 
 def local_pay_answer(question):

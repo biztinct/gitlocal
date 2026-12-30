@@ -55,13 +55,15 @@ class TestGuidedClient(HttpCase):
         return view
 
     def test_only_client_save_clears_plain_file_source(self):
-        q = self.plan.env.ref('pb_client_setup.q_ws_16')
+        # Keep a plain section for the earlier file and correction workflow.
+        self.env.ref('pb_client_setup.q_wf_24').adapter_key = 'wf_24'
+        q = self.plan.env.ref('pb_client_setup.q_wf_24')
         answer = self.plan.env['pb.cs.answer'].create(dict(plan_id=self.plan.id, question_id=q.id,
             answered_by=self.env.uid, state='answered', revision=1, sheet_revision=1,
-            sheet_filename='Access.xlsx', value=dict(choice='read', words='')))
-        self.plan._save_answer(q.id, answer.revision, 'save', dict(choice='prepare'))
+            sheet_filename='Access.xlsx', value=dict(choice='clock', words='')))
+        self.plan._save_answer(q.id, answer.revision, 'save', dict(choice='both'))
         self.assertTrue(answer.staff_entered and answer._awaiting_confirmation())
-        self.plan.with_user(self.user)._save_answer(q.id, answer.revision, 'save', dict(choice='read'))
+        self.plan.with_user(self.user)._save_answer(q.id, answer.revision, 'save', dict(choice='clock'))
         self.assertFalse(answer.staff_entered or answer._awaiting_confirmation())
         row = next(r for r in self.plan.review_settings()['rows'] if r['id'] == answer.id)
         self.assertFalse(row.get('individual_only'))
@@ -178,7 +180,7 @@ class TestGuidedClient(HttpCase):
         note = 'Night shifts only run in peak season.'
         cases = [('wf_01', {'rows': [{'name': 'Day', 'start': '08:00', 'end': '17:00', 'break': '60'}]}),
                  ('in_16', dict(words='Only after checking.')),
-                 ('in_07', dict(choice='no', words='Only for managers.'))]
+                 ('op_12', dict(choice='no', words='Only for managers.'))]
         lines = []
         for key, value in cases:
             q = self.plan.env.ref('pb_client_setup.q_' + key)

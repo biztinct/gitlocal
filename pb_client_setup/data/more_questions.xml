@@ -967,7 +967,7 @@ Start date</field>
     <field name="example">Tell the finance lead about the extra cost.</field>
     <field name="detail">Name the people to tell. The request does not wait for their reply.</field>
     <field name="shape">list</field>
-    <field name="adapter_key">hi_13</field>
+    <field name="adapter_key">budget_people</field>
     <field name="answer_hint">People to tell</field>
   </record>
   <record id="q_hi_14" model="pb.cs.question">
@@ -1003,7 +1003,7 @@ Send automatically</field>
 Person responsible
 Days before or after starting</field>
     <field name="shape">list</field>
-    <field name="adapter_key">hi_16</field>
+    <field name="adapter_key">joining_list</field>
   </record>
   <record id="q_hi_17" model="pb.cs.question">
     <field name="area_id" ref="area_hire" />
@@ -1119,7 +1119,7 @@ Required</field>
     <field name="answer_hint">Part
 Percentage</field>
     <field name="shape">rules</field>
-    <field name="adapter_key">ta_05</field>
+    <field name="adapter_key">review_scores</field>
   </record>
   <record id="q_ta_06" model="pb.cs.question">
     <field name="area_id" ref="area_talent" />
@@ -1129,7 +1129,7 @@ Percentage</field>
     <field name="example">Staff see their review as soon as the manager finishes.</field>
     <field name="detail">Choose immediate sharing or give the date HR wants staff to see the review.</field>
     <field name="shape">choice</field>
-    <field name="adapter_key">ta_06</field>
+    <field name="adapter_key">review_date</field>
   </record>
   <record id="q_ta_07" model="pb.cs.question">
     <field name="area_id" ref="area_talent" />
@@ -1197,7 +1197,7 @@ Show it</field>
     <field name="answer_hint">Country
 Include rules</field>
     <field name="shape">list</field>
-    <field name="adapter_key">le_01</field>
+    <field name="adapter_key">country_courses</field>
   </record>
   <record id="q_le_02" model="pb.cs.question">
     <field name="area_id" ref="area_learn" />
@@ -1312,7 +1312,7 @@ Stand-in</field>
 Days late for manager
 Days late for HR</field>
     <field name="shape">rules</field>
-    <field name="adapter_key">le_09</field>
+    <field name="adapter_key">course_reminders</field>
   </record>
   <record id="q_le_10" model="pb.cs.question">
     <field name="area_id" ref="area_learn" />
@@ -1324,7 +1324,7 @@ Days late for HR</field>
     <field name="answer_hint">Certificate reminders
 Days to renew</field>
     <field name="shape">rules</field>
-    <field name="adapter_key">le_10</field>
+    <field name="adapter_key">certificate_reminders</field>
   </record>
   <record id="q_le_11" model="pb.cs.question">
     <field name="area_id" ref="area_learn" />
@@ -1334,7 +1334,7 @@ Days to renew</field>
     <field name="example">Assign up to 50 required courses each morning and leave the rest for the following day.</field>
     <field name="detail">If many people become due for training at once, give the most assignments the team can handle in a day.</field>
     <field name="shape">words</field>
-    <field name="adapter_key">le_11</field>
+    <field name="adapter_key">course_limit</field>
   </record>
   <record id="q_le_12" model="pb.cs.question">
     <field name="area_id" ref="area_learn" />
@@ -1347,7 +1347,7 @@ Days to renew</field>
 Ask manager
 Days after finishing</field>
     <field name="shape">rules</field>
-    <field name="adapter_key">le_12</field>
+    <field name="adapter_key">course_feedback</field>
   </record>
   <record id="q_le_13" model="pb.cs.question">
     <field name="area_id" ref="area_learn" />
@@ -1360,7 +1360,7 @@ Days after finishing</field>
 How often
 Recipients</field>
     <field name="shape">rules</field>
-    <field name="adapter_key">le_13</field>
+    <field name="adapter_key">training_reports</field>
   </record>
   <record id="q_le_14" model="pb.cs.question">
     <field name="area_id" ref="area_learn" />
@@ -1400,7 +1400,7 @@ What counts as passing</field>
     <field name="detail">One choice covers all staff in every company here.</field>
     <field name="answer_hint">Show the guide</field>
     <field name="shape">list</field>
-    <field name="adapter_key">le_16</field>
+    <field name="adapter_key">learning_guide</field>
   </record>
   <record id="q_cm_01" model="pb.cs.question">
     <field name="area_id" ref="area_plat" />
@@ -1440,7 +1440,7 @@ Note</field>
     <field name="detail">Choose one person or the HR team’s shared list. Older questions stay where they are.</field>
     <field name="answer_hint">Person or shared HR list</field>
     <field name="shape">list</field>
-    <field name="adapter_key">cm_03</field>
+    <field name="adapter_key">ask_hr_owner</field>
   </record>
   <record id="q_cm_04" model="pb.cs.question">
     <field name="area_id" ref="area_plat" />
@@ -1627,7 +1627,7 @@ Who checks</field>
     <field name="example">Apply a new work phone number straight away.</field>
     <field name="detail">Choose whether routine details need approval. Pay and bank details keep their own rules.</field>
     <field name="shape">choice</field>
-    <field name="adapter_key">in_07</field>
+    <field name="adapter_key">sheet_details</field>
   </record>
   <record id="q_in_08" model="pb.cs.question">
     <field name="area_id" ref="area_connected" />
@@ -1962,7 +1962,7 @@ Recipient</field>
 Share private notes
 Require attendance result</field>
     <field name="shape">rules</field>
-    <field name="adapter_key">op_02</field>
+    <field name="adapter_key">interview_rules</field>
   </record>
   <record id="q_op_03" model="pb.cs.question">
     <field name="area_id" ref="area_hire" />
@@ -2009,7 +2009,7 @@ Reminder days
 First-day reminder
 When to prepare contract</field>
     <field name="shape">rules</field>
-    <field name="adapter_key">op_05</field>
+    <field name="adapter_key">joining_papers</field>
   </record>
   <record id="q_op_06" model="pb.cs.question">
     <field name="area_id" ref="area_hire" />
@@ -2034,7 +2034,7 @@ Person to contact</field>
 Channel
 Who handles it</field>
     <field name="shape">rules</field>
-    <field name="adapter_key">op_07</field>
+    <field name="adapter_key">agency_wait</field>
   </record>
   <record id="q_op_08" model="pb.cs.question">
     <field name="area_id" ref="area_hire" />

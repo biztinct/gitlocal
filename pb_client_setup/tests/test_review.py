@@ -179,8 +179,10 @@ class TestReview(TransactionCase):
         self.assertFalse(self.env['hr.shift.template'].search_count([('company_id', '=', self.company.id)]))
 
     def test_plain_correction_survives_notes_files_and_restore(self):
-        answer = self.answer('ws_16', dict(choice='read', words=''))
-        correction = dict(choice='prepare', words='')
+        # Keep a plain section for the earlier file and correction workflow.
+        self.env.ref('pb_client_setup.q_wf_24').adapter_key = 'wf_24'
+        answer = self.answer('wf_24', dict(choice='clock', words=''))
+        correction = dict(choice='both', words='')
         self.change('accept', answer, correction)
         self.change(value=[answer.id])
         self.assertEqual(self.service.review_settings()['rows'][0]['kind'], 'updated')
@@ -198,15 +200,15 @@ class TestReview(TransactionCase):
             self.service._save_answer(answer.question_id.id, answer.revision, action)
         check()
         answer.sheet_revision = answer.revision
-        self.service._save_answer(answer.question_id.id, answer.revision, 'save', dict(choice='read'))
+        self.service._save_answer(answer.question_id.id, answer.revision, 'save', dict(choice='clock'))
         check()
         self.service._save_answer(answer.question_id.id, answer.revision, 'save', dict(choice='other', words='Ask first'))
         row = self.service.review_settings()['rows'][0]
         self.assertFalse(row['corrected'])
         self.assertEqual(row['value'], answer.value)
 
-    def _plain_line(self, choice='read'):
-        q = self.env.ref('pb_client_setup.q_ws_16')
+    def _plain_line(self, choice='clock'):
+        q = self.env.ref('pb_client_setup.q_wf_24')
         self.plan.area_ids.filtered(lambda area: area.area_id == q.area_id).enabled = True
         source = self.plan.env['pb.cs.source'].create(dict(plan_id=self.plan.id, author_id=self.env.uid,
             day=fields.Date.today(), name='Policies.pdf', kind='files'))
@@ -216,6 +218,8 @@ class TestReview(TransactionCase):
             evidence=[dict(key='s%s' % source.id, kind='files', quote='Access policy', revision=source.revision)]))
 
     def test_file_source_survives_notes_files_skip_restore_and_requires_individual_acceptance(self):
+        # Keep a plain section for the earlier file and correction workflow.
+        self.env.ref('pb_client_setup.q_wf_24').adapter_key = 'wf_24'
         line = self._plain_line()
         self.plan._accept_proposal(line, False)
         answer = line.accepted_id
@@ -262,9 +266,9 @@ class TestReview(TransactionCase):
         still_saved()
         self.service._attach_answer_file(line.target_id.id, answer.revision, 'extra.txt', b'All teams')
         still_saved()
-        self.service._save_answer(line.target_id.id, answer.revision, 'save', dict(choice='read'))
+        self.service._save_answer(line.target_id.id, answer.revision, 'save', dict(choice='clock'))
         still_saved()
-        self.service._save_answer(line.target_id.id, answer.revision, 'save', dict(choice='prepare'))
+        self.service._save_answer(line.target_id.id, answer.revision, 'save', dict(choice='both'))
         self.assertTrue(answer._awaiting_confirmation())
         changed = self.service.review_settings()['rows'][0]
         self.assertTrue(changed['individual_only'])
@@ -275,24 +279,28 @@ class TestReview(TransactionCase):
             self.change(value=[answer.id])
 
     def test_hidden_correction_does_not_hide_a_matching_save(self):
-        answer = self.answer('ws_16', dict(choice='read', words=''))
-        self.change('accept', answer, dict(choice='prepare'))
+        # Keep a plain section for the earlier file and correction workflow.
+        self.env.ref('pb_client_setup.q_wf_24').adapter_key = 'wf_24'
+        answer = self.answer('wf_24', dict(choice='clock', words=''))
+        self.change('accept', answer, dict(choice='both'))
         self.assertEqual(self.change(value=[answer.id])['rows'][0]['kind'], 'updated')
-        self.service._save_answer(answer.question_id.id, answer.revision, 'save', dict(choice='prepare'))
+        self.service._save_answer(answer.question_id.id, answer.revision, 'save', dict(choice='both'))
         row = self.service.review_settings()['rows'][0]
         self.assertFalse(row['corrected'])
         self.assertEqual(row['kind'], 'updated')
-        self.service._save_answer(answer.question_id.id, answer.revision, 'save', dict(choice='read'))
+        self.service._save_answer(answer.question_id.id, answer.revision, 'save', dict(choice='clock'))
         row = self.service.review_settings()['rows'][0]
         self.assertTrue(row['corrected'])
         self.assertEqual(row['kind'], 'updated')
-        self.assertEqual(row['value']['choice'], 'prepare')
+        self.assertEqual(row['value']['choice'], 'both')
 
     def test_equal_plain_suggestion_keeps_saved_decision(self):
-        answer = self.answer('ws_16', dict(choice='prepare', words=''))
+        # Keep a plain section for the earlier file and correction workflow.
+        self.env.ref('pb_client_setup.q_wf_24').adapter_key = 'wf_24'
+        answer = self.answer('wf_24', dict(choice='both', words=''))
         self.change('accept', answer)
         self.change(value=[answer.id])
-        line = self._plain_line('prepare')
+        line = self._plain_line('both')
         revision = answer.revision
         with self.assertRaisesRegex(UserError, 'Already answered this way'):
             self.plan._accept_proposal(line, False)
@@ -305,24 +313,28 @@ class TestReview(TransactionCase):
         self.assertEqual(self.service.review_settings()['rows'][0]['kind'], 'updated')
 
     def test_plain_autosave_hides_correction_until_original_returns(self):
-        answer = self.answer('ws_16', dict(choice='read', words=''))
-        self.change('accept', answer, dict(choice='prepare'))
+        # Keep a plain section for the earlier file and correction workflow.
+        self.env.ref('pb_client_setup.q_wf_24').adapter_key = 'wf_24'
+        answer = self.answer('wf_24', dict(choice='clock', words=''))
+        self.change('accept', answer, dict(choice='both'))
 
         def save(choice):
             self.service._save_answer(answer.question_id.id, answer.revision, 'save', dict(choice=choice))
             return self.service.review_settings()['rows'][0]
 
-        self.assertFalse(save('prepare')['corrected'])
-        restored = save('read')
+        self.assertFalse(save('both')['corrected'])
+        restored = save('clock')
         self.assertTrue(restored['corrected'])
-        self.assertEqual(restored['value']['choice'], 'prepare')
-        self.assertFalse(save('prepare')['corrected'])
+        self.assertEqual(restored['value']['choice'], 'both')
+        self.assertFalse(save('both')['corrected'])
         self.change('accept', answer)
-        self.assertFalse(save('read')['corrected'])
+        self.assertFalse(save('clock')['corrected'])
 
     def test_rejected_correction_cannot_return_on_another_note(self):
-        answer = self.answer('ws_16', dict(choice='read', words=''))
-        self.change('accept', answer, dict(choice='prepare'))
+        # Keep a plain section for the earlier file and correction workflow.
+        self.env.ref('pb_client_setup.q_wf_24').adapter_key = 'wf_24'
+        answer = self.answer('wf_24', dict(choice='clock', words=''))
+        self.change('accept', answer, dict(choice='both'))
         self.service._save_answer(answer.question_id.id, answer.revision, 'clarify', dict(words='Morning team'))
         self.change('reject', answer)
         self.service._save_answer(answer.question_id.id, answer.revision, 'clarify', dict(words='Both teams'))
@@ -331,8 +343,10 @@ class TestReview(TransactionCase):
         self.assertEqual(row['value'], answer.value)
 
     def test_older_correction_needs_a_matching_original(self):
-        answer = self.answer('ws_16', dict(choice='read', words=''))
-        self.change('accept', answer, dict(choice='prepare'))
+        # Keep a plain section for the earlier file and correction workflow.
+        self.env.ref('pb_client_setup.q_wf_24').adapter_key = 'wf_24'
+        answer = self.answer('wf_24', dict(choice='clock', words=''))
+        self.change('accept', answer, dict(choice='both'))
         answer.revision += 1
         self.service._save_answer(answer.question_id.id, answer.revision, 'clarify', dict(words='Morning team'))
         self.assertTrue(self.service.review_settings()['rows'][0]['corrected'])
@@ -341,15 +355,17 @@ class TestReview(TransactionCase):
         self.assertFalse(self.service.review_settings()['rows'][0]['corrected'])
 
     def test_only_an_actual_change_on_accept_is_a_correction(self):
-        answer = self.answer('ws_16', dict(choice='read', words='Morning team'))
-        for choice in ('read', 'prepare'):
+        # Keep a plain section for the earlier file and correction workflow.
+        self.env.ref('pb_client_setup.q_wf_24').adapter_key = 'wf_24'
+        answer = self.answer('wf_24', dict(choice='clock', words='Morning team'))
+        for choice in ('clock', 'both'):
             answer.revision += 1
             row = self.change('accept', answer, dict(choice=choice))['rows'][0]
-            self.assertEqual(row['corrected'], choice != 'read')
+            self.assertEqual(row['corrected'], choice != 'clock')
             requirement = self.env['pb.cs.requirement'].search([
                 ('answer_id', '=', answer.id), ('revision', '=', answer.revision)])
             self.assertEqual(requirement.accepted_correction or False,
-                             requirement.reviewed if choice != 'read' else False)
+                             requirement.reviewed if choice != 'clock' else False)
 
     def test_roles_are_notes_even_after_an_earlier_acceptance(self):
         from ..models.setting_adapters import adapter_for
@@ -817,50 +833,21 @@ class TestReview(TransactionCase):
 
     def test_more_reviewed_settings(self):
         self.env.user.write({'company_ids': [Command.link(self.company.id)]})
-        def rows(*values):
-            return {'rows': [{str(i): v for i, v in enumerate(values)}]}
-
         answers = []
-        # Claims now require individual ticks. See TestClaimPacks.
-        # PY-12 now requires its own guided review. See TestPayPacks.
-        if 'pb.training' in self.env:
-            answers.append(self.answer('le_11', {'words': '73'}))
-            answers.append(self.answer('le_12', rows('Yes', 'Yes', '30')))
-            answers.append(self.answer('le_13', rows('No', 'Monthly', 'training@example.invalid')))
         if 'pb.org.structure' in self.env:
             team = self.env['hr.department'].create(dict(name='West', company_id=self.company.id))
             centre = self.answer('pe_04', dict(rows=[dict(name='Plant', code='PLANT', team=team.id)]))
             answers.append(centre)
-        if 'pb.review.forms' in self.env:
-            cycle = self.env['pb.goal.cycle'].create({'name': 'Learning year', 'company_id': self.company.id,
-                'date_start': '2027-01-01', 'date_end': '2027-12-31'})
-            answers.append(self.answer('ta_05', {'rows': [{'0': k, '1': v} for k, v in
-                [('Goals', '60'), ('Skills', '30'), ('Questions', '10')]]}))
-        if 'pb.hiring' in self.env:
-            recruiter = self.env['res.users'].with_context(no_reset_password=True).create({
-                'login': 'meadow-recruiter@example.invalid', 'name': 'Fern Hill', 'company_id': self.company.id,
-                'company_ids': [Command.set(self.company.ids)], 'group_ids': [Command.set(self.env.ref('base.group_user').ids)]})
-            answers.append(self.answer('hi_01', rows('SG', recruiter.login)))
         start = self.change()['rows']
         self.assertEqual(len(start), len(answers))
         self.assertTrue(all(r['kind'] == 'draft' for r in start), [(r['name'], r['kind']) for r in start])
-        for answer in answers:
-            if answer.question_id.bank_key != 'PE-04':
-                self.change('accept', answer)
         self.assertFalse(self.env['pb.settings.source'].search_count([('company_id', '=', self.company.id)]))
         result = self.change(value=[answer.id for answer in answers])['rows'] if answers else []
         self.assertEqual([(r['name'], r['issue']) for r in result if r['kind'] != 'updated'], [])
         self.assertEqual(self.env['pb.settings.source'].search_count([('company_id', '=', self.company.id)]), len(answers))
-        if 'pb.training' in self.env:
-            self.assertEqual(self.env['pb.training'].settings_get()['values']['enforce_cap'], 73)
-        if 'pb.review.forms' in self.env:
-            self.assertEqual(self.env['pb.review.form'].search([('cycle_id', '=', cycle.id)]).share_goals, 60)
         if 'pb.org.structure' in self.env:
             self.assertEqual(self.env['pb.cost.centre'].search([('company_id', '=', self.company.id),
                                                                ('code', '=', 'PLANT')]).name, 'Plant')
-        if 'pb.hiring' in self.env:
-            self.assertEqual(self.env['pb.hiring.country.rule'].search([('company_id', '=', self.company.id),
-                                   ('country_id.code', '=', 'SG')]).recruiter_id, recruiter)
 
     def test_past_leave_from_review(self):
         if 'pb.leave.setup' not in self.env:

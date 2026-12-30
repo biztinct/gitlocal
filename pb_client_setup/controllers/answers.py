@@ -395,8 +395,8 @@ class ClientAnswers(http.Controller):
                                  for q in path_questions.sorted('sequence') if q != current]
             at = ids.index(current.id)
             value = answer.value or {} if answer else {}
-            from ..models.reading import _LOCAL_CLAIMS, _PRIVATE_FILES, local_pay_answer
-            data['local_pay'] = local_pay_answer(current) or current.adapter_key in _LOCAL_CLAIMS or current.bank_key in _PRIVATE_FILES
+            from ..models.reading import _LOCAL_CLAIMS, _LOCAL_SETUP, _PRIVATE_FILES, local_pay_answer
+            data['local_pay'] = local_pay_answer(current) or current.adapter_key in (*_LOCAL_CLAIMS, *_LOCAL_SETUP) or current.bank_key in _PRIVATE_FILES
             pack = current._pack()
             if answer.released_value and not table and not data['with_colleague']:
                 if answer._choice_words() and value == answer.released_value and not answer.released_current:

@@ -74,6 +74,9 @@ class Excel(models.Model):
         return {}
 
     def _sheet_hint(self, q):
+        from .reading import _LOCAL_SETUP
+        if q.adapter_key in _LOCAL_SETUP:
+            return self.env._('Answer this question in Answers. Leave this cell blank.')
         if q.adapter_key in ('company_details', 'joiner_note', 'site_brand', 'people_scope', 'cost_centres', 'job_levels'):
             return self.env._('Answer this question in Answers. Leave this cell blank.')
         if q.adapter_key in ('claim_year_limits', 'trip_cost_types', 'work_weeks', 'repeating_roster', 'week_people', 'days_off',
@@ -149,6 +152,8 @@ class Excel(models.Model):
         if not text or q.shape == 'file':
             return {}
         pack = q._pack()
+        if getattr(pack, 'own_rights', False):
+            return {}
         clean = getattr(pack, 'from_sheet', pack.from_answer) if pack else q._clean_answer
         if q.shape == 'choice':
             options = {item['label'].casefold(): item['key'] for item in q._choices()}

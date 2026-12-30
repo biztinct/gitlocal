@@ -2299,6 +2299,7 @@ msgstr "Selesai"
 #: code:addons/pb_client_setup/controllers/answers.py:0
 #: code:addons/pb_client_setup/models/approval_route.py:0
 #: code:addons/pb_client_setup/models/pay_packs.py:0
+#: code:addons/pb_client_setup/models/setup_packs.py:0
 msgid "Yes"
 msgstr "Ya"
 
@@ -2314,6 +2315,7 @@ msgstr "Ya"
 #: code:addons/pb_client_setup/controllers/answers.py:0
 #: code:addons/pb_client_setup/models/approval_route.py:0
 #: code:addons/pb_client_setup/models/pay_packs.py:0
+#: code:addons/pb_client_setup/models/setup_packs.py:0
 msgid "No"
 msgstr "Tidak"
 
@@ -6795,6 +6797,7 @@ msgstr "Jawaban sudah berubah. Buka kembali halaman pemeriksaan."
 #. odoo-python
 #: code:addons/pb_client_setup/models/review.py:0
 #: code:addons/pb_client_setup/static/src/review.js:0
+#: code:addons/pb_client_setup/models/setup_packs.py:0
 msgid "Ask someone who can change this setting to check it."
 msgstr "Minta orang yang dapat mengubah pengaturan ini untuk memeriksanya."
 
@@ -6816,6 +6819,7 @@ msgstr "Buka pengaturan ini dan periksa rinciannya sebelum mencoba lagi."
 #: code:addons/pb_client_setup/models/review.py:0
 #: code:addons/pb_client_setup/static/src/review.xml:0
 #: code:addons/pb_client_setup/models/packs.py:0
+#: code:addons/pb_client_setup/models/setup_packs.py:0
 msgid "Only a platform administrator can update settings."
 msgstr "Hanya administrator platform yang dapat memperbarui pengaturan."
 
@@ -6929,6 +6933,7 @@ msgstr "Periksa nama perusahaan sebelum menyimpan jawaban ini."
 #. module: pb_client_setup
 #. odoo-python
 #: code:addons/pb_client_setup/models/setting_adapters.py:0
+#: code:addons/pb_client_setup/models/hiring_packs.py:0
 msgid "Choose one country listed in Settings."
 msgstr "Pilih satu negara yang tercantum di Pengaturan."
 
@@ -8109,6 +8114,7 @@ msgstr "Draf"
 #. module: pb_client_setup
 #. odoo-python
 #: code:addons/pb_client_setup/models/document.py:0
+#: code:addons/pb_client_setup/models/hiring_packs.py:0
 msgid "To-do"
 msgstr "Tugas"
 
@@ -13048,6 +13054,7 @@ msgstr "Pusat biaya ini sudah ada. Periksa di Karyawan."
 #. module: pb_client_setup
 #. odoo-python
 #: code:addons/pb_client_setup/models/setting_adapters.py:0
+#: code:addons/pb_client_setup/models/hiring_packs.py:0
 msgid "Use one row per country."
 msgstr "Gunakan satu baris per negara."
 
@@ -15480,6 +15487,8 @@ msgstr ""
 #: code:addons/pb_client_setup/models/packs.py:0
 #: code:addons/pb_client_setup/models/pay_rows.py:0
 #: code:addons/pb_client_setup/models/company_packs.py:0
+#: code:addons/pb_client_setup/models/hiring_packs.py:0
+#: code:addons/pb_client_setup/models/setup_packs.py:0
 msgid ""
 "This setting is not available. Ask your administrator to set it up first."
 msgstr ""
@@ -15830,6 +15839,7 @@ msgstr "Aturan keterlambatan belum diatur."
 #: code:addons/pb_client_setup/models/pay_rows.py:0
 #: code:addons/pb_client_setup/models/company_packs.py:0
 #: code:addons/pb_client_setup/models/people_packs.py:0
+#: code:addons/pb_client_setup/models/hiring_packs.py:0
 msgid "Not set yet"
 msgstr "Belum diatur"
 
@@ -16278,6 +16288,7 @@ msgstr ""
 #. module: pb_client_setup
 #. odoo-python
 #: code:addons/pb_client_setup/models/leave_packs.py:0
+#: code:addons/pb_client_setup/models/hiring_packs.py:0
 msgid "Switched off"
 msgstr "Dinonaktifkan"
 
@@ -20002,6 +20013,7 @@ msgstr "Masukkan waktu seperti 08:30."
 #: code:addons/pb_client_setup/models/time_packs.py:0
 #: code:addons/pb_client_setup/models/pay_packs.py:0
 #, python-format
+#: code:addons/pb_client_setup/models/setup_packs.py:0
 msgid "Enter a whole number from %(low)s to %(high)s."
 msgstr "Masukkan bilangan bulat dari %(low)s sampai %(high)s."
 
@@ -21258,6 +21270,7 @@ msgstr "Belum ada kelompok keterlambatan"
 #. module: pb_client_setup
 #. odoo-python
 #: code:addons/pb_client_setup/models/packs.py:0
+#: code:addons/pb_client_setup/models/setup_packs.py:0
 msgid "Check the settings and try again."
 msgstr "Periksa pengaturan dan coba lagi."
 
@@ -24651,6 +24664,7 @@ msgstr "Nama dan warna apa yang tampil saat aplikasi dibuka?"
 #. module: pb_client_setup
 #. odoo-python
 #: code:addons/pb_client_setup/models/company_packs.py:0
+#: code:addons/pb_client_setup/models/setup_packs.py:0
 msgid "What to bring"
 msgstr "Yang perlu dibawa"
 
@@ -26138,12 +26152,14 @@ msgstr "Hapus kata sandi atau kunci lalu coba lagi."
 #. module: pb_client_setup
 #. odoo-python
 #: code:addons/pb_client_setup/models/question_editor.py:0
+#: code:addons/pb_client_setup/models/setup_packs.py:0
 msgid "As soon as the manager finishes"
 msgstr "Segera setelah manajer selesai"
 
 #. module: pb_client_setup
 #. odoo-python
 #: code:addons/pb_client_setup/models/question_editor.py:0
+#: code:addons/pb_client_setup/models/setup_packs.py:0
 msgid "From a date HR chooses"
 msgstr "Mulai tanggal pilihan SDM"
 
@@ -26156,6 +26172,7 @@ msgstr "Perekrutan per negara"
 #. module: pb_client_setup
 #. odoo-python
 #: code:addons/pb_client_setup/models/review.py:0
+#: code:addons/pb_client_setup/models/setup_packs.py:0
 msgid "Who hears about extra costs"
 msgstr "Penerima kabar biaya tambahan"
 
@@ -26204,6 +26221,7 @@ msgstr "Pengingat sertifikat"
 #. module: pb_client_setup
 #. odoo-python
 #: code:addons/pb_client_setup/models/review.py:0
+#: code:addons/pb_client_setup/models/setup_packs.py:0
 msgid "Daily course limit"
 msgstr "Batas kursus harian"
 
@@ -26234,6 +26252,7 @@ msgstr "Nilai ulasan"
 #. module: pb_client_setup
 #. odoo-python
 #: code:addons/pb_client_setup/models/review.py:0
+#: code:addons/pb_client_setup/models/setup_packs.py:0
 msgid "When staff see reviews"
 msgstr "Waktu staf melihat ulasan"
 
@@ -26246,6 +26265,7 @@ msgstr "Papan staf"
 #. module: pb_client_setup
 #. odoo-python
 #: code:addons/pb_client_setup/models/review.py:0
+#: code:addons/pb_client_setup/models/setup_packs.py:0
 msgid "Who answers staff questions"
 msgstr "Penjawab pertanyaan staf"
 
@@ -26314,3 +26334,604 @@ msgstr "Perekrutan › Pengaturan"
 #: code:addons/pb_client_setup/models/review.py:0
 msgid "Talent › Settings"
 msgstr "Talenta › Pengaturan"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/hiring_packs.py:0
+msgid "%(count)s days from joining"
+msgstr "%(count)s hari sejak mulai bekerja"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/setup_packs.py:0
+msgid "%(count)s finished reviews will be shared on the next daily run."
+msgstr ""
+"Sebanyak %(count)s ulasan yang selesai akan dibagikan pada proses harian "
+"berikutnya."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/hiring_packs.py:0
+msgid "Add a row and try again."
+msgstr "Tambahkan satu baris lalu coba lagi."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/setup_packs.py:0
+msgid ""
+"Adding rules assigns nobody. Check each rule before turning on automatic "
+"assignments."
+msgstr ""
+"Menambah aturan belum menugaskan siapa pun. Periksa setiap aturan sebelum "
+"mengaktifkan penugasan otomatis."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/hiring_packs.py:0
+msgid "All other countries"
+msgstr "Semua negara lainnya"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/setup_packs.py:0
+msgid "Allow recruiters to share private notes"
+msgstr "Izinkan perekrut berbagi catatan pribadi"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/setup_packs.py:0
+msgid "Apply personal details from a sheet without approval"
+msgstr "Terapkan data pribadi dari lembar kerja tanpa persetujuan"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/setup_packs.py:0
+msgid "Ask again later"
+msgstr "Tanyakan lagi nanti"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/setup_packs.py:0
+msgid "Ask for course feedback"
+msgstr "Minta masukan tentang kursus"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/hiring_packs.py:0
+msgid "Bring the switched-off countries back."
+msgstr "Aktifkan kembali negara yang dinonaktifkan."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/hiring_packs.py:0
+msgid "Buddy"
+msgstr "Pendamping"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/setup_packs.py:0
+msgid "Candidates will get an email asking for papers at this point."
+msgstr "Pada tahap ini, pelamar akan menerima email permintaan dokumen."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/setup_packs.py:0
+msgid "Certificate reminders wait until course reminders are on."
+msgstr "Pengingat sertifikat menunggu sampai pengingat kursus aktif."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/hiring_packs.py:0
+msgid "Check the joining list and try again."
+msgstr "Periksa daftar persiapan kerja lalu coba lagi."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/setup_packs.py:0
+msgid "Check the work email addresses and the number of recipients."
+msgstr "Periksa alamat email kerja dan jumlah penerima."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/setup_packs.py:0
+msgid "Check your answer for %(field)s."
+msgstr "Periksa jawaban untuk %(field)s."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/setup_packs.py:0
+msgid "Choose a date."
+msgstr "Pilih tanggal."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/setup_packs.py:0
+msgid "Choose a goal year that is still open."
+msgstr "Pilih tahun sasaran yang masih terbuka."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/hiring_packs.py:0
+msgid "Choose a stand-in and check both dates."
+msgstr "Pilih pengganti dan periksa kedua tanggal."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/hiring_packs.py:0
+msgid "Choose from 120 days before joining to 30 days after."
+msgstr "Pilih antara 120 hari sebelum hingga 30 hari setelah mulai bekerja."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/setup_packs.py:0
+msgid "Connect an AI account and publish a policy first."
+msgstr "Hubungkan akun AI dan terbitkan satu kebijakan terlebih dahulu."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/setup_packs.py:0
+msgid "Date staff can see the review"
+msgstr "Tanggal staf dapat melihat ulasan"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/setup_packs.py:0
+msgid "Days before asking again"
+msgstr "Jumlah hari sebelum menanyakan lagi"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/setup_packs.py:0
+msgid "Days before expiry to start renewal"
+msgstr "Jumlah hari sebelum masa berlaku habis untuk memulai perpanjangan"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/setup_packs.py:0
+msgid "Days before telling HR"
+msgstr "Jumlah hari sebelum memberi tahu HR"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/setup_packs.py:0
+msgid "Days before telling the manager"
+msgstr "Jumlah hari sebelum memberi tahu manajer"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/setup_packs.py:0
+msgid "Enter a work email address."
+msgstr "Masukkan alamat email kerja."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/hiring_packs.py:0
+msgid "First day away"
+msgstr "Hari pertama tidak masuk"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/setup_packs.py:0
+msgid "From tomorrow, reports go to %(emails)s."
+msgstr "Mulai besok, laporan dikirim ke %(emails)s."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/setup_packs.py:0
+msgid "Goal year"
+msgstr "Tahun sasaran"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/setup_packs.py:0
+msgid "Goals (%)"
+msgstr "Sasaran (%)"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/hiring_packs.py:0
+msgid "HR"
+msgstr "HR"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/hiring_packs.py:0
+msgid "Hiring manager"
+msgstr "Manajer perekrutan"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/setup_packs.py:0
+msgid "How often"
+msgstr "Seberapa sering"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/setup_packs.py:0
+msgid ""
+"Job titles, phone numbers and other personal details will change without "
+"approval."
+msgstr ""
+"Jabatan, nomor telepon, dan data pribadi lainnya akan berubah tanpa "
+"persetujuan."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/hiring_packs.py:0
+msgid "Laptop"
+msgstr "Laptop"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/hiring_packs.py:0
+msgid "Last day away"
+msgstr "Hari terakhir tidak masuk"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/setup_packs.py:0
+msgid "Let staff ask about policies"
+msgstr "Izinkan staf menanyakan kebijakan"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/setup_packs.py:0
+msgid "Look things up for staff"
+msgstr "Cari informasi untuk staf"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/setup_packs.py:0
+msgid "Managers can move candidates for their own roles"
+msgstr "Manajer dapat memindahkan pelamar untuk posisi yang mereka tangani"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/hiring_packs.py:0
+msgid "Meet the team"
+msgstr "Berkenalan dengan tim"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/setup_packs.py:0
+msgid "Monthly"
+msgstr "Bulanan"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/setup_packs.py:0
+msgid "Months an agency must wait"
+msgstr "Jumlah bulan agen harus menunggu"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/setup_packs.py:0
+msgid "New joiners will get an invitation by email."
+msgstr "Staf baru akan menerima undangan melalui email."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/setup_packs.py:0
+msgid "New questions go to %(name)s. Older questions stay where they are."
+msgstr ""
+"Pertanyaan baru dikirim ke %(name)s. Pertanyaan lama tetap di tempatnya."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/hiring_packs.py:0
+msgid "New roles go to this recruiter. Open roles keep their recruiter."
+msgstr ""
+"Posisi baru ditangani perekrut ini. Posisi yang sudah terbuka tetap "
+"ditangani perekrut sebelumnya."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/hiring_packs.py:0
+msgid ""
+"New signed offers use this list. New joiners may get messages about their "
+"tasks."
+msgstr ""
+"Penawaran yang baru ditandatangani memakai daftar ini. Staf baru mungkin "
+"menerima pesan tentang tugas mereka."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/setup_packs.py:0
+msgid "No extra people"
+msgstr "Tidak ada orang tambahan"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/setup_packs.py:0
+msgid "Nobody can ask a question."
+msgstr "Tidak ada yang dapat bertanya."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/setup_packs.py:0
+msgid "One person’s limit cannot exceed the company limit."
+msgstr "Batas per orang tidak boleh melebihi batas perusahaan."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/setup_packs.py:0
+msgid "Only a training manager can save this."
+msgstr "Hanya manajer pelatihan yang dapat menyimpan."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/setup_packs.py:0
+msgid ""
+"Only an HR manager or a platform administrator with HR access can save this."
+msgstr ""
+"Hanya manajer HR atau administrator platform dengan akses HR yang dapat "
+"menyimpan."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/setup_packs.py:0
+msgid "Only someone who looks after approvals can change this."
+msgstr "Hanya pengelola persetujuan yang dapat mengubahnya."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/setup_packs.py:0
+msgid "Only the HR team can change joining details."
+msgstr "Hanya tim HR yang dapat mengubah rincian mulai kerja."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/setup_packs.py:0
+msgid "Only the head of training or an administrator can save this."
+msgstr "Hanya kepala pelatihan atau administrator yang dapat menyimpan."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/setup_packs.py:0
+msgid "Only the talent lead can save this."
+msgstr "Hanya pimpinan tim talenta yang dapat menyimpan."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/setup_packs.py:0
+msgid ""
+"PayAI can already make decisions. This answer leaves that setting alone."
+msgstr ""
+"PayAI sudah dapat mengambil keputusan. Jawaban ini tidak mengubah pengaturan"
+" tersebut."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/setup_packs.py:0
+msgid "PayAI needs to look things up before it can prepare changes."
+msgstr "PayAI perlu mencari informasi sebelum dapat menyiapkan perubahan."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/setup_packs.py:0
+msgid "Prepare changes for someone to check"
+msgstr "Siapkan perubahan untuk diperiksa seseorang"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/setup_packs.py:0
+msgid "Questions (%)"
+msgstr "Pertanyaan (%)"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/setup_packs.py:0
+msgid "Questions and parts of your policies go to your company’s AI service."
+msgstr ""
+"Pertanyaan dan bagian kebijakan dikirim ke layanan AI perusahaan Anda."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/setup_packs.py:0
+msgid "Questions per company each day"
+msgstr "Pertanyaan per perusahaan per hari"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/setup_packs.py:0
+msgid "Questions per person each day"
+msgstr "Pertanyaan per orang per hari"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/hiring_packs.py:0
+msgid "Recruiter"
+msgstr "Perekrut"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/setup_packs.py:0
+msgid "Send an invitation when an offer is signed"
+msgstr "Kirim undangan saat penawaran ditandatangani"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/setup_packs.py:0
+msgid "Send certificate reminders"
+msgstr "Kirim pengingat sertifikat"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/setup_packs.py:0
+msgid "Send course reminders"
+msgstr "Kirim pengingat kursus"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/setup_packs.py:0
+msgid "Send training reports"
+msgstr "Kirim laporan pelatihan"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/setup_packs.py:0
+msgid "Show help in Payobook"
+msgstr "Tampilkan bantuan di Payobook"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/setup_packs.py:0
+msgid "Skills (%)"
+msgstr "Keterampilan (%)"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/hiring_packs.py:0
+msgid "Stand-in"
+msgstr "Pengganti"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/setup_packs.py:0
+msgid "Start a review form for an open or planned goal year in Talent first."
+msgstr ""
+"Buat formulir ulasan untuk tahun sasaran yang terbuka atau direncanakan di "
+"Talenta terlebih dahulu."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/hiring_packs.py:0
+msgid "Take these tasks off the list for future offers. %(tasks)s"
+msgstr "Hapus tugas ini dari daftar untuk penawaran berikutnya. %(tasks)s"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/hiring_packs.py:0
+msgid "Talent lead"
+msgstr "Pimpinan tim talenta"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/setup_packs.py:0
+msgid "The HR team’s shared list"
+msgstr "Daftar bersama tim HR"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/hiring_packs.py:0
+msgid "The new joiner"
+msgstr "Staf baru"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/setup_packs.py:0
+msgid "The three percentages must add up to 100."
+msgstr "Jumlah ketiga persentase harus 100."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/setup_packs.py:0
+msgid "The timing and invitation settings also apply to %(names)s."
+msgstr "Pengaturan waktu dan undangan juga berlaku untuk %(names)s."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/setup_packs.py:0
+msgid "These email settings apply from tomorrow."
+msgstr "Pengaturan email ini berlaku mulai besok."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/setup_packs.py:0
+msgid "These people are told. Nothing waits for them."
+msgstr ""
+"Orang-orang ini akan diberi tahu. Proses tetap berjalan tanpa menunggu "
+"mereka."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/setup_packs.py:0
+msgid "This also changes the setting for %(names)s."
+msgstr "Pengaturan ini juga berubah untuk %(names)s."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/setup_packs.py:0
+msgid "This changes the score used for pay reviews."
+msgstr "Ini mengubah nilai yang digunakan dalam tinjauan gaji."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/setup_packs.py:0
+msgid "This form is already in use. Choose a draft form."
+msgstr "Formulir ini sudah digunakan. Pilih formulir draf."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/setup_packs.py:0
+msgid "This starts at once for everyone in %(company)s."
+msgstr "Ini langsung berlaku bagi semua orang di %(company)s."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/setup_packs.py:0
+msgid "Up to %(count)s courses may be assigned in one morning."
+msgstr "Hingga %(count)s kursus dapat ditugaskan dalam satu pagi."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/setup_packs.py:0
+msgid "Record interview attendance before moving a candidate forward"
+msgstr "Catat kehadiran wawancara sebelum melanjutkan pelamar ke tahap berikutnya"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/setup_packs.py:0
+msgid "We will ask this when the setting is available."
+msgstr "Kami akan bertanya saat pengaturan ini tersedia."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/setup_packs.py:0
+msgid "Weekly"
+msgstr "Mingguan"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/setup_packs.py:0
+msgid "When the background check is clear"
+msgstr "Saat pemeriksaan latar belakang dinyatakan lolos"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/setup_packs.py:0
+msgid "When the candidate accepts the offer"
+msgstr "Saat pelamar menerima tawaran kerja"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/setup_packs.py:0
+msgid "When the offer is drafted"
+msgstr "Saat penawaran kerja disusun"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/setup_packs.py:0
+msgid "When to ask for papers"
+msgstr "Kapan meminta dokumen"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/setup_packs.py:0
+msgid "Where to go on the first day"
+msgstr "Tempat yang dituju pada hari pertama"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/setup_packs.py:0
+msgid "Work email addresses"
+msgstr "Alamat email kerja"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/setup_packs.py:0
+msgid ""
+"Your company has its own approval steps, so this choice changes nothing."
+msgstr ""
+"Perusahaan Anda punya langkah persetujuan sendiri, jadi pilihan ini tidak "
+"mengubah apa pun."

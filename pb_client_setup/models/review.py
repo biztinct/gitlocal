@@ -589,7 +589,8 @@ class Review(models.Model):
         reason = pack.review_access(company)
         if reason:
             submitted = row.pop('submitted_lines', [])
-            row.update(blocked=reason, read_only=bool(row.get('correction')) or isinstance(pack, (TimeAnswer, SchemeCalendar)),
+            row.update(blocked=reason, read_only=bool(row.get('correction')) or isinstance(pack, (TimeAnswer, SchemeCalendar))
+                       or getattr(pack, 'own_rights', False),
                        undo_available=False, needs_confirmation=False,
                        after_lines=submitted or [('', row['text'])], summary=row['text'])
             return
@@ -1414,7 +1415,7 @@ class Review(models.Model):
         except Exception:
             # A read-back can cache a parameter from inside the rolled-back
             # savepoint. The record cache reset does not clear this registry cache.
-            if getattr(adapter, 'name', None) in ('self_service_time', 'pay_change_alert'):
+            if getattr(adapter, 'own_rights', False) or getattr(adapter, 'name', None) in ('self_service_time', 'pay_change_alert'):
                 self.env.registry.clear_cache('stable')
             elif getattr(adapter, 'name', None) == 'people_scope':
                 self.env.registry.clear_cache()

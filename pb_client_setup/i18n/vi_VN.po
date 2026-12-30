@@ -2266,6 +2266,7 @@ msgstr "Kết thúc"
 #: code:addons/pb_client_setup/controllers/answers.py:0
 #: code:addons/pb_client_setup/models/approval_route.py:0
 #: code:addons/pb_client_setup/models/pay_packs.py:0
+#: code:addons/pb_client_setup/models/setup_packs.py:0
 msgid "Yes"
 msgstr "Có"
 
@@ -2281,6 +2282,7 @@ msgstr "Có"
 #: code:addons/pb_client_setup/controllers/answers.py:0
 #: code:addons/pb_client_setup/models/approval_route.py:0
 #: code:addons/pb_client_setup/models/pay_packs.py:0
+#: code:addons/pb_client_setup/models/setup_packs.py:0
 msgid "No"
 msgstr "Không"
 
@@ -6682,6 +6684,7 @@ msgstr "Câu trả lời đã thay đổi. Hãy mở lại trang kiểm tra."
 #. odoo-python
 #: code:addons/pb_client_setup/models/review.py:0
 #: code:addons/pb_client_setup/static/src/review.js:0
+#: code:addons/pb_client_setup/models/setup_packs.py:0
 msgid "Ask someone who can change this setting to check it."
 msgstr "Nhờ người có quyền thay đổi mục này kiểm tra lại."
 
@@ -6703,6 +6706,7 @@ msgstr "Mở mục này và kiểm tra thông tin trước khi thử lại."
 #: code:addons/pb_client_setup/models/review.py:0
 #: code:addons/pb_client_setup/static/src/review.xml:0
 #: code:addons/pb_client_setup/models/packs.py:0
+#: code:addons/pb_client_setup/models/setup_packs.py:0
 msgid "Only a platform administrator can update settings."
 msgstr "Chỉ quản trị viên nền tảng mới có thể cập nhật cài đặt."
 
@@ -6816,6 +6820,7 @@ msgstr "Kiểm tra tên công ty trước khi lưu câu trả lời này."
 #. module: pb_client_setup
 #. odoo-python
 #: code:addons/pb_client_setup/models/setting_adapters.py:0
+#: code:addons/pb_client_setup/models/hiring_packs.py:0
 msgid "Choose one country listed in Settings."
 msgstr "Chọn một quốc gia trong phần Cài đặt."
 
@@ -7975,6 +7980,7 @@ msgstr "Bản nháp"
 #. module: pb_client_setup
 #. odoo-python
 #: code:addons/pb_client_setup/models/document.py:0
+#: code:addons/pb_client_setup/models/hiring_packs.py:0
 msgid "To-do"
 msgstr "Việc cần làm"
 
@@ -12856,6 +12862,7 @@ msgstr "Trung tâm chi phí đã tồn tại. Kiểm tra trong Nhân sự."
 #. module: pb_client_setup
 #. odoo-python
 #: code:addons/pb_client_setup/models/setting_adapters.py:0
+#: code:addons/pb_client_setup/models/hiring_packs.py:0
 msgid "Use one row per country."
 msgstr "Mỗi quốc gia một dòng."
 
@@ -15264,6 +15271,8 @@ msgstr "Cài đặt này đã được thay đổi kể từ đó. Mở trong c�
 #: code:addons/pb_client_setup/models/packs.py:0
 #: code:addons/pb_client_setup/models/pay_rows.py:0
 #: code:addons/pb_client_setup/models/company_packs.py:0
+#: code:addons/pb_client_setup/models/hiring_packs.py:0
+#: code:addons/pb_client_setup/models/setup_packs.py:0
 msgid ""
 "This setting is not available. Ask your administrator to set it up first."
 msgstr "Cài đặt này chưa có. Yêu cầu quản trị viên thiết lập trước."
@@ -15608,6 +15617,7 @@ msgstr "Chưa thiết lập quy định đi muộn."
 #: code:addons/pb_client_setup/models/pay_rows.py:0
 #: code:addons/pb_client_setup/models/company_packs.py:0
 #: code:addons/pb_client_setup/models/people_packs.py:0
+#: code:addons/pb_client_setup/models/hiring_packs.py:0
 msgid "Not set yet"
 msgstr "Chưa thiết lập"
 
@@ -16043,6 +16053,7 @@ msgstr ""
 #. module: pb_client_setup
 #. odoo-python
 #: code:addons/pb_client_setup/models/leave_packs.py:0
+#: code:addons/pb_client_setup/models/hiring_packs.py:0
 msgid "Switched off"
 msgstr "Đã tắt"
 
@@ -19717,6 +19728,7 @@ msgstr "Nhập giờ như 08:30."
 #: code:addons/pb_client_setup/models/time_packs.py:0
 #: code:addons/pb_client_setup/models/pay_packs.py:0
 #, python-format
+#: code:addons/pb_client_setup/models/setup_packs.py:0
 msgid "Enter a whole number from %(low)s to %(high)s."
 msgstr "Nhập số nguyên từ %(low)s đến %(high)s."
 
@@ -20973,6 +20985,7 @@ msgstr "Chưa có nhóm đi muộn"
 #. module: pb_client_setup
 #. odoo-python
 #: code:addons/pb_client_setup/models/packs.py:0
+#: code:addons/pb_client_setup/models/setup_packs.py:0
 msgid "Check the settings and try again."
 msgstr "Kiểm tra cài đặt và thử lại."
 
@@ -24339,6 +24352,7 @@ msgstr "Khi mở ứng dụng, mọi người sẽ thấy tên và màu gì?"
 #. module: pb_client_setup
 #. odoo-python
 #: code:addons/pb_client_setup/models/company_packs.py:0
+#: code:addons/pb_client_setup/models/setup_packs.py:0
 msgid "What to bring"
 msgstr "Cần mang theo"
 
@@ -25824,12 +25838,14 @@ msgstr "Hãy xóa mật khẩu hoặc khóa rồi thử lại."
 #. module: pb_client_setup
 #. odoo-python
 #: code:addons/pb_client_setup/models/question_editor.py:0
+#: code:addons/pb_client_setup/models/setup_packs.py:0
 msgid "As soon as the manager finishes"
 msgstr "Ngay khi quản lý hoàn tất"
 
 #. module: pb_client_setup
 #. odoo-python
 #: code:addons/pb_client_setup/models/question_editor.py:0
+#: code:addons/pb_client_setup/models/setup_packs.py:0
 msgid "From a date HR chooses"
 msgstr "Từ ngày phòng nhân sự chọn"
 
@@ -25842,6 +25858,7 @@ msgstr "Tuyển dụng theo quốc gia"
 #. module: pb_client_setup
 #. odoo-python
 #: code:addons/pb_client_setup/models/review.py:0
+#: code:addons/pb_client_setup/models/setup_packs.py:0
 msgid "Who hears about extra costs"
 msgstr "Người được báo về chi phí tăng thêm"
 
@@ -25890,6 +25907,7 @@ msgstr "Nhắc về chứng chỉ"
 #. module: pb_client_setup
 #. odoo-python
 #: code:addons/pb_client_setup/models/review.py:0
+#: code:addons/pb_client_setup/models/setup_packs.py:0
 msgid "Daily course limit"
 msgstr "Giới hạn khóa học mỗi ngày"
 
@@ -25920,6 +25938,7 @@ msgstr "Điểm đánh giá"
 #. module: pb_client_setup
 #. odoo-python
 #: code:addons/pb_client_setup/models/review.py:0
+#: code:addons/pb_client_setup/models/setup_packs.py:0
 msgid "When staff see reviews"
 msgstr "Khi nhân viên xem đánh giá"
 
@@ -25932,6 +25951,7 @@ msgstr "Bảng tin nhân viên"
 #. module: pb_client_setup
 #. odoo-python
 #: code:addons/pb_client_setup/models/review.py:0
+#: code:addons/pb_client_setup/models/setup_packs.py:0
 msgid "Who answers staff questions"
 msgstr "Người trả lời câu hỏi của nhân viên"
 
@@ -26000,3 +26020,599 @@ msgstr "Tuyển dụng › Cài đặt"
 #: code:addons/pb_client_setup/models/review.py:0
 msgid "Talent › Settings"
 msgstr "Nhân tài › Cài đặt"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/hiring_packs.py:0
+msgid "%(count)s days from joining"
+msgstr "%(count)s ngày tính từ ngày nhận việc"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/setup_packs.py:0
+msgid "%(count)s finished reviews will be shared on the next daily run."
+msgstr ""
+"Hệ thống sẽ chia sẻ %(count)s đánh giá đã hoàn tất trong lần chạy hằng ngày "
+"tiếp theo."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/hiring_packs.py:0
+msgid "Add a row and try again."
+msgstr "Thêm một dòng rồi thử lại."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/setup_packs.py:0
+msgid ""
+"Adding rules assigns nobody. Check each rule before turning on automatic "
+"assignments."
+msgstr ""
+"Thêm quy tắc chưa giao khóa học cho ai. Kiểm tra từng quy tắc trước khi bật "
+"giao tự động."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/hiring_packs.py:0
+msgid "All other countries"
+msgstr "Tất cả các nước khác"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/setup_packs.py:0
+msgid "Allow recruiters to share private notes"
+msgstr "Cho phép người tuyển dụng chia sẻ ghi chú riêng"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/setup_packs.py:0
+msgid "Apply personal details from a sheet without approval"
+msgstr "Áp dụng thông tin cá nhân từ bảng tính mà không cần phê duyệt"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/setup_packs.py:0
+msgid "Ask again later"
+msgstr "Hỏi lại sau"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/setup_packs.py:0
+msgid "Ask for course feedback"
+msgstr "Hỏi ý kiến về khóa học"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/hiring_packs.py:0
+msgid "Bring the switched-off countries back."
+msgstr "Bật lại các nước đã tắt."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/hiring_packs.py:0
+msgid "Buddy"
+msgstr "Người hỗ trợ"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/setup_packs.py:0
+msgid "Candidates will get an email asking for papers at this point."
+msgstr "Lúc này ứng viên sẽ nhận được email yêu cầu giấy tờ."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/setup_packs.py:0
+msgid "Certificate reminders wait until course reminders are on."
+msgstr "Chỉ gửi nhắc nhở về chứng chỉ khi đã bật nhắc nhở về khóa học."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/hiring_packs.py:0
+msgid "Check the joining list and try again."
+msgstr "Kiểm tra danh sách nhận việc rồi thử lại."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/setup_packs.py:0
+msgid "Check the work email addresses and the number of recipients."
+msgstr "Kiểm tra địa chỉ email công việc và số người nhận."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/setup_packs.py:0
+msgid "Check your answer for %(field)s."
+msgstr "Kiểm tra câu trả lời cho mục %(field)s."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/setup_packs.py:0
+msgid "Choose a date."
+msgstr "Chọn ngày."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/setup_packs.py:0
+msgid "Choose a goal year that is still open."
+msgstr "Chọn năm mục tiêu chưa đóng."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/hiring_packs.py:0
+msgid "Choose a stand-in and check both dates."
+msgstr "Chọn người thay thế và kiểm tra cả hai ngày."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/hiring_packs.py:0
+msgid "Choose from 120 days before joining to 30 days after."
+msgstr "Chọn từ 120 ngày trước đến 30 ngày sau ngày nhận việc."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/setup_packs.py:0
+msgid "Connect an AI account and publish a policy first."
+msgstr "Trước tiên hãy kết nối tài khoản AI và công bố một chính sách."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/setup_packs.py:0
+msgid "Date staff can see the review"
+msgstr "Ngày nhân viên có thể xem đánh giá"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/setup_packs.py:0
+msgid "Days before asking again"
+msgstr "Số ngày trước khi hỏi lại"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/setup_packs.py:0
+msgid "Days before expiry to start renewal"
+msgstr "Bắt đầu gia hạn bao nhiêu ngày trước khi hết hạn"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/setup_packs.py:0
+msgid "Days before telling HR"
+msgstr "Số ngày trước khi báo cho nhân sự"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/setup_packs.py:0
+msgid "Days before telling the manager"
+msgstr "Số ngày trước khi báo cho quản lý"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/setup_packs.py:0
+msgid "Enter a work email address."
+msgstr "Nhập địa chỉ email công việc."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/hiring_packs.py:0
+msgid "First day away"
+msgstr "Ngày nghỉ đầu tiên"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/setup_packs.py:0
+msgid "From tomorrow, reports go to %(emails)s."
+msgstr "Từ ngày mai, báo cáo sẽ được gửi đến %(emails)s."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/setup_packs.py:0
+msgid "Goal year"
+msgstr "Năm mục tiêu"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/setup_packs.py:0
+msgid "Goals (%)"
+msgstr "Mục tiêu (%)"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/hiring_packs.py:0
+msgid "HR"
+msgstr "Nhân sự"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/hiring_packs.py:0
+msgid "Hiring manager"
+msgstr "Quản lý tuyển dụng"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/setup_packs.py:0
+msgid "How often"
+msgstr "Tần suất"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/setup_packs.py:0
+msgid ""
+"Job titles, phone numbers and other personal details will change without "
+"approval."
+msgstr ""
+"Chức danh, số điện thoại và thông tin cá nhân khác sẽ thay đổi mà không cần "
+"phê duyệt."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/hiring_packs.py:0
+msgid "Laptop"
+msgstr "Máy tính xách tay"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/hiring_packs.py:0
+msgid "Last day away"
+msgstr "Ngày nghỉ cuối cùng"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/setup_packs.py:0
+msgid "Let staff ask about policies"
+msgstr "Cho phép nhân viên hỏi về chính sách"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/setup_packs.py:0
+msgid "Look things up for staff"
+msgstr "Tra cứu thông tin cho nhân viên"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/setup_packs.py:0
+msgid "Managers can move candidates for their own roles"
+msgstr "Quản lý có thể chuyển ứng viên cho các vị trí mình phụ trách"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/hiring_packs.py:0
+msgid "Meet the team"
+msgstr "Gặp gỡ nhóm"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/setup_packs.py:0
+msgid "Monthly"
+msgstr "Hằng tháng"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/setup_packs.py:0
+msgid "Months an agency must wait"
+msgstr "Số tháng công ty tuyển dụng phải chờ"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/setup_packs.py:0
+msgid "New joiners will get an invitation by email."
+msgstr "Nhân viên mới sẽ nhận lời mời qua email."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/setup_packs.py:0
+msgid "New questions go to %(name)s. Older questions stay where they are."
+msgstr ""
+"Câu hỏi mới sẽ được gửi đến %(name)s. Câu hỏi cũ vẫn giữ nguyên nơi nhận."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/hiring_packs.py:0
+msgid "New roles go to this recruiter. Open roles keep their recruiter."
+msgstr ""
+"Vị trí mới sẽ giao cho người tuyển dụng này. Vị trí đang mở vẫn giữ người "
+"tuyển dụng cũ."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/hiring_packs.py:0
+msgid ""
+"New signed offers use this list. New joiners may get messages about their "
+"tasks."
+msgstr ""
+"Thư mời mới ký sẽ dùng danh sách này. Nhân viên mới có thể nhận tin nhắn về "
+"việc cần làm."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/setup_packs.py:0
+msgid "No extra people"
+msgstr "Không thêm ai"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/setup_packs.py:0
+msgid "Nobody can ask a question."
+msgstr "Không ai có thể đặt câu hỏi."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/setup_packs.py:0
+msgid "One person’s limit cannot exceed the company limit."
+msgstr "Giới hạn mỗi người không được vượt quá giới hạn của công ty."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/setup_packs.py:0
+msgid "Only a training manager can save this."
+msgstr "Chỉ quản lý đào tạo mới có thể lưu."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/setup_packs.py:0
+msgid ""
+"Only an HR manager or a platform administrator with HR access can save this."
+msgstr ""
+"Chỉ quản lý nhân sự hoặc quản trị viên nền tảng có quyền nhân sự mới có thể "
+"lưu."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/setup_packs.py:0
+msgid "Only someone who looks after approvals can change this."
+msgstr "Chỉ người phụ trách phê duyệt mới có thể thay đổi mục này."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/setup_packs.py:0
+msgid "Only the HR team can change joining details."
+msgstr "Chỉ bộ phận nhân sự mới có thể thay đổi thông tin nhận việc."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/setup_packs.py:0
+msgid "Only the head of training or an administrator can save this."
+msgstr "Chỉ trưởng bộ phận đào tạo hoặc quản trị viên mới có thể lưu."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/setup_packs.py:0
+msgid "Only the talent lead can save this."
+msgstr "Chỉ người phụ trách nhân tài mới có thể lưu."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/setup_packs.py:0
+msgid ""
+"PayAI can already make decisions. This answer leaves that setting alone."
+msgstr ""
+"PayAI đã có thể ra quyết định. Câu trả lời này không thay đổi quyền đó."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/setup_packs.py:0
+msgid "PayAI needs to look things up before it can prepare changes."
+msgstr "PayAI cần tra cứu thông tin trước khi có thể chuẩn bị thay đổi."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/setup_packs.py:0
+msgid "Prepare changes for someone to check"
+msgstr "Chuẩn bị thay đổi để người khác kiểm tra"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/setup_packs.py:0
+msgid "Questions (%)"
+msgstr "Câu hỏi (%)"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/setup_packs.py:0
+msgid "Questions and parts of your policies go to your company’s AI service."
+msgstr "Câu hỏi và các phần chính sách được gửi đến dịch vụ AI của công ty."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/setup_packs.py:0
+msgid "Questions per company each day"
+msgstr "Số câu hỏi mỗi công ty mỗi ngày"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/setup_packs.py:0
+msgid "Questions per person each day"
+msgstr "Số câu hỏi mỗi người mỗi ngày"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/hiring_packs.py:0
+msgid "Recruiter"
+msgstr "Người tuyển dụng"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/setup_packs.py:0
+msgid "Send an invitation when an offer is signed"
+msgstr "Gửi lời mời khi ký thư mời làm việc"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/setup_packs.py:0
+msgid "Send certificate reminders"
+msgstr "Gửi nhắc nhở về chứng chỉ"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/setup_packs.py:0
+msgid "Send course reminders"
+msgstr "Gửi nhắc nhở về khóa học"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/setup_packs.py:0
+msgid "Send training reports"
+msgstr "Gửi báo cáo đào tạo"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/setup_packs.py:0
+msgid "Show help in Payobook"
+msgstr "Hiển thị trợ giúp trong Payobook"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/setup_packs.py:0
+msgid "Skills (%)"
+msgstr "Kỹ năng (%)"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/hiring_packs.py:0
+msgid "Stand-in"
+msgstr "Người thay thế"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/setup_packs.py:0
+msgid "Start a review form for an open or planned goal year in Talent first."
+msgstr ""
+"Trước tiên hãy tạo mẫu đánh giá cho năm mục tiêu đang mở hoặc dự kiến trong "
+"mục Nhân tài."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/hiring_packs.py:0
+msgid "Take these tasks off the list for future offers. %(tasks)s"
+msgstr "Bỏ những việc này khỏi danh sách cho các thư mời sau này. %(tasks)s"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/hiring_packs.py:0
+msgid "Talent lead"
+msgstr "Người phụ trách nhân tài"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/setup_packs.py:0
+msgid "The HR team’s shared list"
+msgstr "Danh sách chung của bộ phận nhân sự"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/hiring_packs.py:0
+msgid "The new joiner"
+msgstr "Nhân viên mới"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/setup_packs.py:0
+msgid "The three percentages must add up to 100."
+msgstr "Tổng ba tỷ lệ phần trăm phải bằng 100."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/setup_packs.py:0
+msgid "The timing and invitation settings also apply to %(names)s."
+msgstr "Thời điểm và cách gửi lời mời cũng áp dụng cho %(names)s."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/setup_packs.py:0
+msgid "These email settings apply from tomorrow."
+msgstr "Các cài đặt email này có hiệu lực từ ngày mai."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/setup_packs.py:0
+msgid "These people are told. Nothing waits for them."
+msgstr "Những người này sẽ được thông báo. Không cần chờ họ."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/setup_packs.py:0
+msgid "This also changes the setting for %(names)s."
+msgstr "Cài đặt này cũng thay đổi cho %(names)s."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/setup_packs.py:0
+msgid "This changes the score used for pay reviews."
+msgstr "Việc này thay đổi điểm dùng để xét lương."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/setup_packs.py:0
+msgid "This form is already in use. Choose a draft form."
+msgstr "Mẫu này đang được sử dụng. Chọn một mẫu nháp."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/setup_packs.py:0
+msgid "This starts at once for everyone in %(company)s."
+msgstr "Có hiệu lực ngay với mọi người trong %(company)s."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/setup_packs.py:0
+msgid "Up to %(count)s courses may be assigned in one morning."
+msgstr "Có thể giao tối đa %(count)s khóa học trong một buổi sáng."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/setup_packs.py:0
+msgid "Record interview attendance before moving a candidate forward"
+msgstr "Ghi nhận việc tham dự phỏng vấn trước khi cho ứng viên đi tiếp"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/setup_packs.py:0
+msgid "We will ask this when the setting is available."
+msgstr "Chúng tôi sẽ hỏi khi có thể dùng cài đặt này."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/setup_packs.py:0
+msgid "Weekly"
+msgstr "Hằng tuần"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/setup_packs.py:0
+msgid "When the background check is clear"
+msgstr "Khi hoàn tất kiểm tra lý lịch và không có vấn đề"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/setup_packs.py:0
+msgid "When the candidate accepts the offer"
+msgstr "Khi ứng viên nhận lời mời làm việc"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/setup_packs.py:0
+msgid "When the offer is drafted"
+msgstr "Khi soạn thư mời làm việc"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/setup_packs.py:0
+msgid "When to ask for papers"
+msgstr "Khi nào cần yêu cầu giấy tờ"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/setup_packs.py:0
+msgid "Where to go on the first day"
+msgstr "Nơi cần đến trong ngày đầu tiên"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/setup_packs.py:0
+msgid "Work email addresses"
+msgstr "Địa chỉ email công việc"
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/setup_packs.py:0
+msgid ""
+"Your company has its own approval steps, so this choice changes nothing."
+msgstr ""
+"Công ty có quy trình phê duyệt riêng nên lựa chọn này không thay đổi gì."

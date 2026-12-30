@@ -754,7 +754,7 @@ class TestQuestionPacks(TransactionCase):
         raw = {'rows': [{'name': 'Day', 'start': '08:00', 'end': '17:00', 'break': '60'}]}
         shift_answer = self._released_record('wf_01', raw)
         note = self._released_record('in_16', dict(words='Only after checking.'))
-        choice = self._released_record('in_07', dict(choice='no', words='Only for managers.'))
+        choice = self._released_record('op_12', dict(choice='no', words='Only for managers.'))
         shift_answer.write(dict(clarification='Please keep this break.', clarification_revision=1))
         answers = shift_answer | note | choice
         lines = self.plan.env['pb.cs.line'].browse([self._released_line(a).id for a in answers])
@@ -841,7 +841,7 @@ class TestQuestionPacks(TransactionCase):
 
     def test_notes_files_talk_and_restore_keep_old_headings_and_choice_words(self):
         table = self._released_record('pe_10', dict(rows=[{'0': 'Passport', '1': 'HR', '2': '2027-01', '3': '60 days'}]))
-        choice = self._released_record('in_07', dict(choice='no', words='Except managers'))
+        choice = self._released_record('op_12', dict(choice='no', words='Except managers'))
         self.migrate()
         for answer, detail in [(table, '60 days'), (choice, 'Except managers')]:
             q = answer.question_id
@@ -985,15 +985,12 @@ class TestQuestionPacks(TransactionCase):
                 self.migrate()
                 self.assertFalse(answer.value)
                 self.assertEqual(decision.accepted_correction, reviewed)
-                self.assertEqual(decision.released_reviewed, key == 'wf_24')
+                self.assertTrue(decision.released_reviewed)
                 row = next(r for r in self.service.review_settings()['rows'] if r['id'] == answer.id)
                 self.assertTrue(row['corrected'])
-                if key == 'wf_24':
-                    # The old choice is preserved as history. It cannot be
-                    # submitted directly to the two new switches.
-                    self.assertTrue(row['earlier_answer'] and row['read_only'])
-                    self.assertIn('Both', row['text'])
-                    self.assertIn('instructions.txt', row['text'])
+                self.assertTrue(row['earlier_answer'] and row['read_only'])
+                self.assertIn('Both' if key == 'wf_24' else 'Prepare a change', row['text'])
+                self.assertIn('instructions.txt', row['text'])
                 doc = self.service._document(self.plan, self.plan.env['pb.cs.contact'])
                 self.assertTrue(next(r['edited'] for r in doc['lines'] if r['question'] == answer.question_id.id))
 

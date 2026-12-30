@@ -550,7 +550,7 @@ class SetupAnswers(models.Model):
         for part in parts:
             part['summary_lines'] = pack.client_part_lines(part, value, added)
         from .company_packs import OptionalValues, LocalAnswer, LocalValues
-        from .reading import _LOCAL_TIME, _LOCAL_PAY, _LOCAL_COMPANY, _LOCAL_CLAIMS
+        from .reading import _LOCAL_TIME, _LOCAL_PAY, _LOCAL_COMPANY, _LOCAL_CLAIMS, _LOCAL_SETUP
         from .packs import SchemeCalendar
         from .roster_packs import NamedRows
         from .time_packs import TimeAnswer
@@ -558,7 +558,7 @@ class SetupAnswers(models.Model):
             current = dict(pack.lines(pack.current(company) or {}, company))
             for item in steps:
                 item['current'] = current.get(item['question'])
-        result = dict(time_page=isinstance(pack, TimeAnswer), local_only=pack.name in (*_LOCAL_TIME, *_LOCAL_PAY, *_LOCAL_COMPANY, *_LOCAL_CLAIMS), readonly=readonly,
+        result = dict(time_page=isinstance(pack, TimeAnswer), local_only=pack.name in (*_LOCAL_TIME, *_LOCAL_PAY, *_LOCAL_COMPANY, *_LOCAL_CLAIMS, *_LOCAL_SETUP), readonly=readonly,
                       value=value, initial=initial, step=step, steps=steps,
                       parts=parts, words=guided.get('words', '') if steering else '',
                       draft_words=guided.get('draft_words', ''), steering=can_steer,
@@ -776,14 +776,14 @@ class SetupAnswers(models.Model):
                     source_words = ''
                 guided = {}
         elif action in ('pack_edit_many', 'pack_submit_many') and (
-                edit or pack.name in ('company_details', 'joiner_note', 'site_brand')):
+                edit or getattr(pack, 'own_rights', False) or pack.name in ('company_details', 'joiner_note', 'site_brand')):
             changes = data.get('changes')
             steps = pack.client_steps(value)
             if not isinstance(changes, dict) or any(key not in pack.fields for key in changes):
                 raise UserError(self.env._('Choose an answer and try again.'))
             # A mode change can introduce the steps and optional limit
             # in the very same edit. Use the pack's field order for this route.
-            fields_to_edit = (pack.fields if pack.name in ('approval_route', 'payday', 'pay_closing_day', 'pay_month_dates')
+            fields_to_edit = (pack.fields if getattr(pack, 'own_rights', False) or pack.name in ('approval_route', 'payday', 'pay_closing_day', 'pay_month_dates')
                               else [step['id'] for step in steps])
             if (pack.name == 'pay_month_dates' and 'scheme_id' in changes
                     and str(changes['scheme_id']) != str(value.get('scheme_id'))):

@@ -212,6 +212,7 @@ and say what replaced it.
 | CS205 | 2026-12-29 | Client set-up 19.0.17.16.0. | Keep corrections for identical stored answers. New notes and files reopen refused roles. Delayed cleanup respects later edits. |
 | CS206 | 2026-12-29 | Client set-up 19.0.17.17.0. | Keep analyst reviews read-only. Copy corrections after an authorised edit. Check new wording before recording a matching closing day. |
 | CS207 | 2026-12-30 | Client set-up 19.0.17.18.0, Settings 19.0.1.22.12. | Show the current claim payment method and earlier trip cost names. Only authorised administrators get the trip settings link. |
+| CS208 | 2026-12-30 | Stage 8 task 2, Client set-up 19.0.18.1.0. | All 18 packs are local to Answers. Use their steps and choices in task 3. The joining list replaces the ordered list. Keep existing row IDs, show the removal tick, and send separate start and end dates for hiring cover. The supplier and wall questions stay notes until their apps can save and undo them. |
 
 ### CS114 — Approval amounts checked against their producers, 24 December 2026
 

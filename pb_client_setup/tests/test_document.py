@@ -52,6 +52,8 @@ class TestDocument(TransactionCase):
             dict(enabled=True, owner_id=self.main.id))
         for code in ('ws_19', 'ws_09', 'cm_09', 'hi_01', 'le_13', 'in_06'):
             q = self.plan.env.ref('pb_client_setup.q_' + code)
+            if q._pack() and not q._pack().available():
+                continue  # Optional app. Its questions are deferred on this database.
             answer = self.client._attach_answer_file(q.id, 0, 'private.txt', b'Example only')
             self.client._save_answer(q.id, answer.revision, 'clarify', {'words': 'Keep this here'})
             self.assertFalse(self.plan._inventory(self.main, q))
@@ -153,12 +155,14 @@ class TestDocument(TransactionCase):
         self.assertFalse(self.doc()['confirmation'])
 
     def test_staff_warning_is_private_to_review_and_client_resave_keeps_decision(self):
-        q = self.env.ref('pb_client_setup.q_ws_16')
+        # Keep a plain section for the earlier file and correction workflow.
+        self.env.ref('pb_client_setup.q_wf_24').adapter_key = 'wf_24'
+        q = self.env.ref('pb_client_setup.q_wf_24')
         self.plan.area_ids.filtered(lambda area: area.area_id == q.area_id).enabled = True
         answer = self.env['pb.cs.answer'].create(dict(plan_id=self.plan.id, question_id=q.id,
             answered_by=self.env.uid, state='answered', revision=1, sheet_revision=1,
-            sheet_filename='Access.xlsx', value=dict(choice='read', words='')))
-        self.admin._save_answer(q.id, answer.revision, 'save', dict(choice='prepare'))
+            sheet_filename='Access.xlsx', value=dict(choice='clock', words='')))
+        self.admin._save_answer(q.id, answer.revision, 'save', dict(choice='both'))
         review = self.admin.review_settings()
         row = next(r for r in review['rows'] if r['id'] == answer.id)
         self.assertIn('Entered by staff', row['source'])
@@ -173,7 +177,7 @@ class TestDocument(TransactionCase):
         accepted = self.admin.change_review(review['token'], 'accept', answer.id)
         self.admin.change_review(accepted['token'], 'apply', answer.id)
         self.client._attach_answer_file(q.id, answer.revision, 'note.txt', b'Morning staff')
-        self.client._save_answer(q.id, answer.revision, 'save', dict(choice='prepare'))
+        self.client._save_answer(q.id, answer.revision, 'save', dict(choice='both'))
         self.assertFalse(answer._awaiting_confirmation())
         saved = next(r for r in self.admin.review_settings()['rows'] if r['id'] == answer.id)
         self.assertEqual(saved['kind'], 'updated')

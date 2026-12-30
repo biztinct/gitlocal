@@ -170,6 +170,8 @@ class QuestionEditor(models.Model):
         return catalogue.get(self.env.lang, catalogue['en_US'])['titles'].get(self.bank_key, self.name)
 
     def _legacy_summary(self, value):
+        if self.bank_key == 'TA-06' and isinstance(value, dict) and value.get('choice') == 'manager_done':
+            return self.env._('As soon as the manager finishes')
         return earlier_text(self.bank_key, value, self.env.lang)
 
     def _current_summary(self, value):

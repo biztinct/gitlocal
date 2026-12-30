@@ -39,6 +39,9 @@ leave_limits leave_service_steps leave_pay leave_allowance leave_extra_checks le
 work_weeks repeating_roster shift_cover schedule_budget days_off other_name_account
 claim_year_limits tax_year_start normal_days pay_month_dates job_levels cost_centres
 people_scope overtime_rules
+payai_actions sheet_details ask_hr_owner policy_questions course_reminders certificate_reminders
+course_limit course_feedback training_reports learning_guide country_courses hiring_people budget_people
+joining_list joining_papers interview_rules agency_wait review_scores review_date
 '''.split())
 
 

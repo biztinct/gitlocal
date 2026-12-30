@@ -189,7 +189,7 @@ Icon and enabled state</field>
     <field name="example">PayAI may show figures and prepare a draft. A payroll lead must approve changes before they take effect.</field>
     <field name="detail">Choose whether PayAI can look up information or also prepare a change for someone to check.</field>
     <field name="shape">choice</field>
-    <field name="adapter_key">ws_16</field>
+    <field name="adapter_key">payai_actions</field>
     <field name="answer_hint" eval="False" />
   </record>
   <record id="q_ws_17" model="pb.cs.question">
@@ -203,7 +203,7 @@ Icon and enabled state</field>
     <field name="answer_hint">Allow questions?
 Daily limit for each person
 Daily limit for the company</field>
-    <field name="adapter_key">ws_17</field>
+    <field name="adapter_key">policy_questions</field>
   </record>
   <record id="q_ws_18" model="pb.cs.question">
     <field name="area_id" ref="area_plat" />
@@ -1847,7 +1847,7 @@ Lead
 Stand-in
 Dates</field>
     <field name="shape">list</field>
-    <field name="adapter_key">hi_01</field>
+    <field name="adapter_key">hiring_people</field>
   </record>
   <record id="q_ap_20" model="pb.cs.question">
     <field name="area_id" ref="area_approvals" />
