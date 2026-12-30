@@ -36,14 +36,29 @@ class TestSheets(TransactionCase):
     def rows(book):
         return {(r[0].value, r[4].value): r for sheet in book.worksheets[1:] for r in sheet.iter_rows(min_row=2)}
 
-    def test_reject_credentials_before_recording_unmatched_cells_or_notes(self):
-        q = self.env.ref('pb_client_setup.q_ws_19')
-        for column in (1, 2):
-            book = self.export()
-            self.rows(book)[q.name, q.example][column].value = 'client_secret=example'
-            with self.assertRaisesRegex(UserError, 'Remove the password or key'):
-                self.service.import_questions(self.encoded(book))
-            self.assertFalse(self.env['pb.cs.line'].search_count([('plan_id', '=', self.plan.id)]))
+    def test_skip_only_private_cells_and_name_their_locations(self):
+        book = self.export()
+        rows = self.rows(book)
+        questions = self.plan._question_scope(False).filtered(lambda q: q.shape == 'choice' and not q._pack())
+        good, mixed, split = questions[:3]
+        rows[good.name, good.example][1].value = good._choices()[0]['label']
+        safe, private = rows[mixed.name, mixed.example][1:3]
+        safe.value = mixed._choices()[0]['label']
+        private.value = 'client_secret=example'
+        label, secret = rows[split.name, split.example][1:3]
+        label.value, secret.value = 'Email password', 'hunter2x'
+        sheet = book.worksheets[1]
+        sheet.append([None, 'PIN: 1234', 'Ask the team on Monday.', None, None, None])
+        unknown = sheet.cell(sheet.max_row, 2)
+        result = self.service.import_questions(self.encoded(book))
+        self.assertEqual((result['matched'], result['remarks'], result['unclear']), (2, 1, 0))
+        self.assertEqual(len(result['messages']), 4)
+        for cell in (private, label, secret, unknown):
+            self.assertTrue(any(cell.coordinate in msg and cell.parent.title in msg for msg in result['messages']))
+        lines = self.env['pb.cs.line'].search([('plan_id', '=', self.plan.id)])
+        self.assertEqual(lines.mapped('quote'), ['Ask the team on Monday.'])
+        for value in ('client_secret', 'hunter2x', '1234'):
+            self.assertNotIn(value, str(result))
 
     def test_t1_t13_t19_round_trip(self):
         drop = self.env.ref('pb_client_setup.q_ws_01')

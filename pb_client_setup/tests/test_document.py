@@ -68,12 +68,35 @@ class TestDocument(TransactionCase):
     def test_passwords_refused_before_saving(self):
         q = self.env.ref('pb_client_setup.q_ws_19')
         self.plan.area_ids.filtered(lambda r: r.area_id == q.area_id).write(dict(enabled=True, owner_id=self.main.id))
+        for upload in (lambda: self.client._attach_answer_file(q.id, 0, 'Password hunter2.pdf', b'%PDF-1.4'),
+                       lambda: self.client._collect('files', upload=('Password hunter2.pdf', b'%PDF-1.4'))):
+            with self.assertRaisesRegex(UserError, 'Remove the password or key'):
+                upload()
         for action, payload in [('save', {'rows': [{'0': 'Password: example'}]}),
+                                ('save', {'rows': [{'0': 'Email password', '1': 'hunter2x'}]}),
                                 ('clarify', {'words': 'API key = example'})]:
             with self.assertRaisesRegex(UserError, 'Remove the password or key'):
                 self.client._save_answer(q.id, 0, action, payload)
         self.assertFalse(self.env['pb.cs.answer'].search_count([
             ('plan_id', '=', self.plan.id), ('question_id', '=', q.id)]))
+
+    def test_history_files_are_only_for_this_plans_administrator(self):
+        for key in ('ws_14', 'cm_07'):
+            q = self.env.ref('pb_client_setup.q_' + key)
+            self.plan.area_ids.filtered(lambda r: r.area_id == q.area_id).write(dict(enabled=True, owner_id=self.main.id))
+            answer = self.env['pb.cs.answer'].create(dict(plan_id=self.plan.id, question_id=q.id, state='answered'))
+            attachment = self.env['ir.attachment'].create(dict(
+                name=key + '.pdf', raw=b'%PDF-1.4', res_model=answer._name, res_id=answer.id))
+            item = self.env['pb.cs.answer.file'].create(dict(
+                answer_id=answer.id, attachment_id=attachment.id, name=attachment.name, added_by=self.main.user_id.id))
+            history = self.admin.review_settings()['later']
+            row = next(r for r in history if r.get('history_key') == 'answer-%s' % answer.id)
+            self.assertEqual(row['files'], [dict(id=item.id, name=attachment.name)])
+            self.assertEqual(self.admin._topic_file(item.id).id, attachment.id)
+            self.assertNotIn(item, self.plan._topic_files(False))
+            for actor in (self.client, self.guest, self.env['pb.cs.plan']):
+                with self.assertRaises(AccessError):
+                    actor._topic_file(item.id)
 
     def test_t2_files_messages_and_isolation(self):
         pdf = self.client._collect('files', upload=('demo.pdf', b'%PDF-1.4\n%%EOF'))
@@ -225,6 +248,36 @@ class TestDocument(TransactionCase):
     def _proposal(self, source, statement, **values):
         return dict({'topic': 'pay_day', 'kind': 'draft', 'area': self.area, 'source': 's%s' % source.id,
                      'quote': statement, 'statement': statement}, **values)
+
+    def test_read_skips_old_private_notes_and_files_without_sending_them(self):
+        note = self.client._collect('note', 'Sign-in rules', body='<p>Use a work password.</p>')
+        note.body = '<p>Password hunter2</p>'  # Saved before the upload checks existed.
+        with self._reader([]) as provider:
+            result = self.client._read_collection()
+            provider.assert_not_called()
+        self.assertIn(note.name, result['warning'])
+        plan, person = self.client._document_actor()
+        self.assertEqual(plan._read_status(person)['skipped_total'], 1)
+        from openpyxl import Workbook
+        book = Workbook()
+        book.active.append(['PIN: 1234'])
+        data = BytesIO()
+        book.save(data)
+        file = self.client._collect('files', upload=('Sign-in.xlsx', data.getvalue()))
+        good = self.client._collect('note', 'Pay', body='<p>Pay on Friday.</p>')
+        with self._reader([self._proposal(good, 'Pay on Friday.')]) as provider:
+            result = self.client._read_collection()
+            sent = str(provider.call_args)
+        self.assertTrue(result['ids'])
+        self.assertIn('Pay on Friday.', sent)
+        status = plan._read_status(person)
+        self.assertEqual((status['read_total'], status['skipped_total']), (1, 2))
+        for key, title in [('s%s' % note.id, note.name), ('s%s' % file.id, file.name)]:
+            self.assertIn(title, result['warning'])
+            self.assertIn(title, status['read_sources'][key])
+            self.assertIn('password or key', status['read_sources'][key])
+        for secret in ('hunter2', 'PIN: 1234'):
+            self.assertNotIn(secret, sent + str(result) + str(status['last_read'].skipped))
 
     def test_read_summary_includes_large_sources_and_marks_skips(self):
         from unittest.mock import patch

@@ -62,7 +62,8 @@
         <p t-if="last_read.suggested and not last_read.verified">PayAI made suggestions but none passed the source checks. Try adding the exact policy text in Notepad.</p>
         <p t-elif="not last_read.accepted">No requirements were added. Try adding a clear rule in Notepad or reading again with a different model.</p>
         <p t-else="">Review the matches and their sources before accepting any changes.</p>
-        <p t-if="skipped_total" class="cs-read-warning">Some text could not be included. Check the file list or paste the important rules in Notepad.</p>
+        <p t-foreach="private_warnings" t-as="warning" class="cs-read-warning" t-out="warning"/>
+        <p t-if="skipped_total &gt; len(private_warnings)" class="cs-read-warning">Some text could not be included. Check the file list or paste the important rules in Notepad.</p>
         <a t-if="not document" class="cs-link" href="/client-setup/requirements?view=document">View requirements document</a>
         <a t-else="" class="cs-link" href="/client-setup/requirements">Review sources</a>
       </t>

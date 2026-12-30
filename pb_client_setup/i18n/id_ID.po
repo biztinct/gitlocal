@@ -26935,3 +26935,21 @@ msgid ""
 msgstr ""
 "Perusahaan Anda punya langkah persetujuan sendiri, jadi pilihan ini tidak "
 "mengubah apa pun."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/workbook.py:0
+msgid "Skipped %(cell)s on %(sheet)s because it may contain a password or key."
+msgstr "Sel %(cell)s di lembar %(sheet)s dilewati karena mungkin berisi kata sandi atau kunci."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/reading.py:0
+msgid "Not read because the title may contain a password or key."
+msgstr "Tidak dibaca karena judulnya mungkin berisi kata sandi atau kunci."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/reading.py:0
+msgid "Not read because it may contain a password or key — %(title)s"
+msgstr "Tidak dibaca karena mungkin berisi kata sandi atau kunci — %(title)s"

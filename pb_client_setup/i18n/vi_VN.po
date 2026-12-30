@@ -26616,3 +26616,21 @@ msgid ""
 "Your company has its own approval steps, so this choice changes nothing."
 msgstr ""
 "Công ty có quy trình phê duyệt riêng nên lựa chọn này không thay đổi gì."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/workbook.py:0
+msgid "Skipped %(cell)s on %(sheet)s because it may contain a password or key."
+msgstr "Đã bỏ qua ô %(cell)s trên trang tính %(sheet)s vì ô này có thể chứa mật khẩu hoặc khóa."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/reading.py:0
+msgid "Not read because the title may contain a password or key."
+msgstr "Không đọc vì tiêu đề có thể chứa mật khẩu hoặc khóa."
+
+#. module: pb_client_setup
+#. odoo-python
+#: code:addons/pb_client_setup/models/reading.py:0
+msgid "Not read because it may contain a password or key — %(title)s"
+msgstr "Không đọc vì có thể chứa mật khẩu hoặc khóa — %(title)s"

@@ -1112,8 +1112,13 @@ class Review(models.Model):
             explanation = answer._explanation()
             if answer.released_value and title != question.name:
                 explanation = explanation.removeprefix(title + '\n')
-            history = [explanation, *answer.file_ids.mapped('name')]
-            if answer.value or any(history):
+            history = [explanation]
+            files = []
+            if self.env.user.has_group('base.group_system'):
+                files = [dict(id=f.id, name=f.name) for f in answer.file_ids]
+            else:
+                history.extend(answer.file_ids.mapped('name'))
+            if answer.value or files or any(history):
                 reason = (self.env._('Now asked under %(question)s', question=question.retired_into.name)
                           if question.retired_into else self.env._('Earlier answer'))
                 if question.bank_key == 'WF-25':
@@ -1134,7 +1139,8 @@ class Review(models.Model):
                 if question.bank_key == 'NS-13':
                     roles = self._manual_link(plan.env.ref('pb_client_setup.q_ws_19'))
                 items.append(dict(id=question.id, history_key='answer-%s' % answer.id,
-                                  name=title, link=link, roles=roles, reason=' · '.join(filter(None, [reason, *history]))))
+                                  name=title, link=link, roles=roles, files=files,
+                                  reason=' · '.join(filter(None, [reason, *history]))))
         answers = plan.env['pb.cs.answer'].search([
             ('plan_id', '=', plan.id), ('state', '=', 'answered'),
             ('question_id', 'in', questions.filtered(

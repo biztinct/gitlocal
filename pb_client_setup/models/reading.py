@@ -237,6 +237,12 @@ class ReadService(models.Model):
             raise UserError(self.env._('No department names found. Use a column headed Department or add names by hand.'))
         return dict(revision=revision, names=names)
 
+    def _private_warning(self, key, entry):
+        title = entry.question_id.name if key.startswith('w') else entry.name
+        if looks_private(title):
+            return self.env._('Not read because the title may contain a password or key.')
+        return self.env._('Not read because it may contain a password or key — %(title)s', title=title)
+
     def _read_status(self, person):
         history = self.env['pb.cs.read']
         domain = [('plan_id', '=', self.id), ('requested_by', '=', self.env.uid), ('single_question', '=', False)]
@@ -245,10 +251,14 @@ class ReadService(models.Model):
         old = latest.versions or {}
         skipped = latest.skipped or {}
         statuses = {}
-        for key, (_, _, revision) in self._inventory(person).items():
+        private_warnings = []
+        for key, (entry, _, revision) in self._inventory(person).items():
             issue = skipped.get(key, {})
             if old.get(key) == revision:
                 statuses[key] = self.env._('Included')
+            elif issue.get('revision') == revision and issue['reason'] == 'private':
+                statuses[key] = self._private_warning(key, entry)
+                private_warnings.append(statuses[key])
             elif issue.get('revision') == revision:
                 statuses[key] = {
                     'limit': self.env._('Skipped · text limit'),
@@ -269,6 +279,7 @@ class ReadService(models.Model):
         return dict(read_label=label, read_reason=reason, has_read=bool(latest),
                     read_failed=bool(attempt and not attempt.ok), last_read=latest,
                     read_sources=statuses, read_total=len(old), skipped_total=len(skipped),
+                    private_warnings=private_warnings,
                     next_model=self._reading_model(config) if config else '')
 
     def _reading_model(self, config):
@@ -466,10 +477,20 @@ class ReadService(models.Model):
                                              if key.startswith('w') and entry.question_id.adapter_key == 'approval_path'))
         evidence = {}
         skipped = {}
+        private_warnings = []
         left = 80000
         for key, (entry, kind, version) in items.items():
             try:
-                text = plan._source_text(person, key, entry) if left > 0 else ''
+                # Check old uploads and notes too. Never copy sensitive text
+                # or a suspicious title into the saved reading summary.
+                title = entry.question_id.name if key.startswith('w') else entry.name
+                filename = entry.attachment_id.name if not key.startswith('w') else ''
+                private = looks_private((title, filename))
+                text = plan._source_text(person, key, entry) if left > 0 and not private else ''
+                if private or looks_private(text):
+                    skipped[key] = dict(revision=version, reason='private')
+                    private_warnings.append(plan._private_warning(key, entry))
+                    continue
             except WorkbookLimit:
                 skipped[key] = dict(revision=version, reason='workbook')
                 continue
@@ -478,11 +499,15 @@ class ReadService(models.Model):
             if not text.strip() or len(text) > left:
                 skipped[key] = dict(revision=version, reason='limit' if left <= 0 or len(text) > left else 'empty')
                 continue
-            check_credentials(self.env, text)
             safe, mapping = prepare(text, names)
             evidence[key] = dict(kind=kind, text=text, safe=safe, mapping=mapping, revision=version)
             left -= len(text)
         if not evidence:
+            if private_warnings:
+                plan.env['pb.cs.read'].create(dict(
+                    plan_id=plan.id, requested_by=self.env.uid, day=fields.Date.today(),
+                    single_question=bool(current), ok=True, skipped=skipped, versions={}))
+                return dict(ok=True, ids=[], warning='\n'.join(private_warnings))
             if any(s['reason'] == 'workbook' for s in skipped.values()):
                 raise UserError(self.env._('The workbook is too large. Try a smaller extract or paste the rules in Notepad.'))
             raise UserError(self.env._('We could not read the text. Paste the words in Notepad and try again.'))
@@ -517,9 +542,10 @@ class ReadService(models.Model):
             return {'error': self.env._('The reader did not finish. Your work is safe. Try again.')}
         lines = plan._merge_reading(person, proposals, evidence, targets, areas, current)
         reading.write(dict(stats, ok=True, accepted=len(lines), verified=len(proposals)))
-        unread = len(skipped)
+        unread = len(skipped) - len(private_warnings)
         warning = (self.env._('We could not read %(count)s items. Paste the missing text in Notepad.', count=unread)
                    if unread else '')
+        warning = '\n'.join(filter(None, [*private_warnings, warning]))
         if not lines and not warning:
             warning = self.env._('We found no new rules we could match to your words. Your answers are safe.')
         return {'ok': True, 'ids': lines.ids, 'warning': warning}

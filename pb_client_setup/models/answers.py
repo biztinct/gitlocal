@@ -967,6 +967,7 @@ class SetupAnswers(models.Model):
         if not content or len(content) > 10 * 1024 * 1024:
             raise UserError(self.env._('Choose a file with some content, up to 10 MB.'))
         filename = str(name or '').replace('\\', '/').split('/')[-1].strip()
+        check_credentials(self.env, filename)
         if not filename or any(ord(char) < 32 for char in filename):
             raise UserError(self.env._('Give the file a name and try again.'))
         plan, person, questions, question, answer = self._answer_for(key, changing=True)

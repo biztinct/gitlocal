@@ -268,13 +268,33 @@ class QuestionBankCoverage(unittest.TestCase):
 
     def test_private_text(self):
         private = runpy.run_path(str(ROOT / "pb_client_setup/credentials.py"))['looks_private']
-        for text in ("password: sample", "client_secret=example", "API key is sample", "Bearer abc123456",
-                     "sk-proj-abcdefghijklmnop", "https://user:sample@example.invalid", "Sample!23",
-                     "Mật khẩu: ví dụ", "kata sandi = contoh", "-----BEGIN PRIVATE KEY-----"):
+        refused = (
+            "password: sample", "client_secret=example", "API key is sample", "Bearer abc123456",
+            "sk-proj-abcdefghijklmnop", "https://user:sample@example.invalid", "Sample!23",
+            "Mật khẩu: mẫu", "Sign-in details\nSample!23", "kata sandi = contoh", "-----BEGIN PRIVATE KEY-----",
+            "Password hunter2", "password - hunter2", "The password for admin is hunter2",
+            "password (admin): hunter2", "Mật khẩu đăng nhập: abc123x", "PIN: 1234",
+            "https://user:pass@host/path", "user:pass@host", "Email password | hunter2x", "ghp_abcdefgh12345678",
+            "eyJabc.eyJdef.sig", "0123456789abcdefghijklmnopqrstuv",
+        )
+        allowed = (
+            "Use a work password", "Password reset email", "Basic training", "The key contact is HR",
+            "2027-04-01", "Team1@example.invalid", "10% of monthly pay",
+            "The key is to arrive on time", "The password is set by each person",
+            "Password: at least 12 characters", "mật khẩu là do nhân viên tự đặt",
+            "https://drive.google.com/file/d/1aB234cd567890efGH12345ijklmnop67890/view",
+            "https://example.sharepoint.com/sites/Training/1aB234cd567890efGH12345ijklmnop67890",
+            "Employee_Handbook_Vietnam_2026_final", "SALES-VIETNAM-NORTH-REGION-01", "Payroll&HR2026", "Payroll&HR2026.xlsx",
+            "Employee/Handbook/Vietnam/2026/final", "The secret is teamwork", "The token is optional",
+        )
+        for text in refused:
             self.assertTrue(private({"rows": [{"0": text}]}), text)
-        for text in ("Use a work password", "Password reset email", "Basic training", "The key contact is HR",
-                     "2027-04-01", "Team1@example.invalid", "10% of monthly pay"):
-            self.assertFalse(private(text), text)
+        for text in allowed:
+            self.assertFalse(private({"rows": [{"0": text}]}), text)
+        for row in ({"0": "Email password", "1": "hunter2x"}, {"label": "Email password", "value": "hunter2x"},
+                    ["Email password", "hunter2x"]):
+            self.assertTrue(private({"rows": [row]}), row)
+        self.assertFalse(private({"rows": [{"0": "Email password"}, {"0": "hunter2x"}]}))
 
     def test_claims_and_travel(self):
         records = {r.findtext("field[@name='bank_key']"): r for r in

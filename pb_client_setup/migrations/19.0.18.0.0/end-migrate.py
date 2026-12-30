@@ -27,6 +27,8 @@ def _keep_earlier_answers(database):
     live = database['pb.cs.plan']._is_live()
     for answer in answers:
         raw = answer.value or {}
+        if answer.current_value_key == value_key(raw):
+            continue
         key = answer.question_id.bank_key
         if key == 'TA-06':
             if raw.get('choice') == 'complete':
@@ -39,8 +41,8 @@ def _keep_earlier_answers(database):
         elif not raw.get('rows'):
             continue
         changes = dict(released_current=True, released_value=raw, current_value_key=False)
-        if key != 'WS-19' and not live and answer.id not in settled and answer.state == 'answered':
-            changes['state'] = 'open'
+        if key != 'WS-19' and not live and answer.id not in settled and answer.state in ('answered', 'open'):
+            changes['state'] = 'talk' if answer.clarification or answer.file_ids else 'open'
         _upgrade_write(answer, changes)
 
     # An earlier suggestion is still readable as evidence. It may no longer

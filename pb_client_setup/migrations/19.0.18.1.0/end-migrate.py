@@ -21,7 +21,7 @@ def migrate(cr, version):
         changes = dict(released_current=True, released_value=answer.released_value or answer.value,
                        current_value_key=False)
         if not live and not decision and answer.state == 'answered':
-            changes['state'] = 'open'
+            changes['state'] = 'talk' if answer.clarification or answer.file_ids else 'open'
         _upgrade_write(answer, changes)
     for line in db['pb.cs.line'].search([
             ('target_id.adapter_key', 'in', _LOCAL_SETUP), ('accepted_id', '=', False),

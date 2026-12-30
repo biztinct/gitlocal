@@ -13,7 +13,7 @@ from openpyxl.worksheet.datavalidation import DataValidation
 from odoo import api, fields, models, tools
 from odoo.exceptions import UserError
 
-from ..credentials import check_credentials
+from ..credentials import check_credentials, looks_private, private_row
 from ..released import value_key
 from .question_editor import APPROVERS, LATE
 
@@ -217,6 +217,7 @@ class Excel(models.Model):
             # import rechecks readiness before accepting any answer.
             sheets = plan._sheet_questions(include_later=True)
             rows = []
+            messages = []
             for sheet in book.worksheets[1:]:
                 if sheet.title not in sheets or not sheet.max_row or sheet.max_row > 850 or sheet.max_column != 6:
                     raise bad
@@ -241,9 +242,17 @@ class Excel(models.Model):
                     q = by_prompt.get((name, *values[3:]))
                     if not q and name:
                         raise UserError(self.env._('A question has changed or left the plan. Download a fresh copy and check the answers.'))
-                    rows.append((area, q, answer, note))
+                    private = [looks_private(answer), looks_private(note)]
+                    if not any(private) and private_row((answer, note)):
+                        private = [True, True]
+                    for column, blocked in zip('BC', private):
+                        if blocked:
+                            messages.append(self.env._(
+                                'Skipped %(cell)s on %(sheet)s because it may contain a password or key.',
+                                cell=column + str(index), sheet=sheet.title))
+                    rows.append((area, q, '' if private[0] else answer, '' if private[1] else note))
             book.close()
-            return rows
+            return rows, messages
         except UserError:
             raise
         except Exception:
@@ -256,7 +265,8 @@ class Excel(models.Model):
         plan = self.with_context({'allowed_company_ids': [self.env.company.id],
                                   'lang': self.env.lang})._admin_plan(edit=True)
         plan._lock_for_change()
-        rows = plan._open_questions(data)
+        check_credentials(self.env, filename)
+        rows, messages = plan._open_questions(data)
         counts = Counter(q.id for _, q, answer, _ in rows if q and answer)
         later = plan._later_questions(plan.env['pb.cs.question'].browse(list(counts)))
         answers = plan.env['pb.cs.answer']
@@ -273,9 +283,11 @@ class Excel(models.Model):
                               'statement': statement, 'quote': statement, 'kind': kind, 'source': 'sheet'})
                 recorded.add(key)
 
-        for _area, _question, answer, note in rows:
-            check_credentials(self.env, answer, note)
+        if messages:
+            result['messages'] = messages
         for area, q, answer, note in rows:
+            if not answer and not note:
+                continue
             if q and q.bank_key == 'PY-16':
                 # Reject before an invalid cell can become a quoted review note.
                 for index, line in enumerate((answer + '\n' + note).splitlines()):

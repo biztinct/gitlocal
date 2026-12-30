@@ -416,6 +416,29 @@ class TestReview(TransactionCase):
         rows = self.service.review_settings()['rows']
         self.assertEqual([(r['id'], r['kind']) for r in rows], [(role.id, 'manual')])
 
+    def test_stage_eight_upgrade_keeps_evidence_visible_and_skips_current_answers(self):
+        migration = Path(__file__).parents[1] / 'migrations/19.0.18.0.0/end-migrate.py'
+        migrate = runpy.run_path(str(migration))['migrate']
+        old = self.answer('ws_21', {'rows': [{'0': 'Printing', '4': 'No access'}]})
+        old.write(dict(clarification='Check with our team.', clarification_revision=old.revision))
+        attachment = self.env['ir.attachment'].create(dict(
+            name='Terms.pdf', raw=b'%PDF-1.4', res_model=old._name, res_id=old.id))
+        item = self.env['pb.cs.answer.file'].create(dict(
+            answer_id=old.id, name=attachment.name, attachment_id=attachment.id, added_by=self.env.uid))
+        migrate(self.env.cr, '19.0.17.18.0')
+        self.assertEqual(old.state, 'talk')
+        self.assertIn(item, self.plan._topic_files(False))
+        row = next(r for r in self.service.review_settings()['rows'] if r['id'] == old.id)
+        self.assertIn(old.clarification, row['text'])
+        self.assertIn(attachment.name, row['text'])
+        original = old.released_value
+        old.write(dict(value={'rows': [{'0': 'Office supplies'}]}, state='answered'))
+        current_key = old.current_value_key
+        self.assertTrue(current_key)
+        migrate(self.env.cr, '19.0.17.18.0')
+        self.assertEqual((old.state, old.current_value_key, old.released_value), ('answered', current_key, original))
+        self.assertFalse(old.released_current)
+
     def test_stage_eight_review_links(self):
         for key, action, lens in (
                 ('ws_01', False, None), ('ws_19', 'biz_access.action_pb_access_board', None),
