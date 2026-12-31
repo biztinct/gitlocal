@@ -1113,8 +1113,10 @@ def office_pay(db, staff, hoa, today, scheme):
                           wage=18_000_000, schedule_pay='monthly', state='open', notes='HV',
                           resource_calendar_id=company.resource_calendar_id.id, **extra)
         expect('office contract', ('open', company.id), (contract.state, contract.company_id.id))
-        ensure(db['pb.person.scheme'], dict(employee_id=emp.id, config_id=scheme.id,
-                                            date_from=start), source='hand', note='HV')
+        # A snapshot seeded last month already holds this scheme from an earlier date.
+        db['pb.person.scheme'].search([('employee_id', '=', emp.id), ('config_id', '=', scheme.id)], limit=1) or \
+            db['pb.person.scheme'].create(dict(employee_id=emp.id, config_id=scheme.id, date_from=start,
+                                               source='hand', note='HV'))
         slip = ensure(slips, dict(payslip_run_id=run.id, employee_id=emp.id, company_id=company.id),
                       contract_id=contract.id, name=emp.name + ' · ' + start.strftime('%Y-%m'),
                       date_from=start, date_to=end, note='HV office', formula_config_id=scheme.id,
