@@ -7,6 +7,7 @@ Codex, Claude and other operators use this log on branch 19.1. Use Sydney dates 
 | Change | State and remaining checks | Commit or draft | Modules and targets | Last update or approval |
 |---|---|---|---|---|
 | Access Studio menu role explanations. Owner confirmed four local tabs and separate shared administration. | **OWNER HOLD pending release decision.** Do not deploy the earlier seven-tab version. Revised server clone upgrade passed in 77 s. Chrome with Alex Demo and Sam Demo confirmed four local tabs, seven in Studio, staff read-only menu details and administrator editing. Client set-up, People, Home, Dashboard, Settings, retry, empty search and saved role change with reopen and removal passed. Checked 1451, 1386, 1280, 1024, 768 and 390 px. No horizontal overflow in checked areas, minimum text contrast 4.54 to 1, focus visible. This change does not change who may assign roles. | a0fd8c1ae, a556c74d4, 10befb204, 475fccaf5 | biz_access 19.0.1.14.7 on all six databases | 30 Dec 2026, 14:45 Sydney (Codex) |
+| Private demo contact by email only. Retire form submissions and replace hourly alerts with a daily summary of blocked attempts. | In progress. Server clone upgrade, daily mail and Chrome checks pending. | Draft | pb_demo_portal where installed | 31 Dec 2026 14:20 Sydney |
 
 ## Released
 
