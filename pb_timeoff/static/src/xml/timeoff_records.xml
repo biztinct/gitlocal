@@ -145,7 +145,7 @@
                       <span><b t-esc="r.employee.name"/></span>
                     </button>
                   </th>
-                  <td class="what" t-esc="r.what"/>
+                  <td class="what" t-att-class="{history: r.history}" t-esc="r.what"/>
                   <td t-attf-class="r num {{ entryTone(r) }}" t-esc="entryDays(r)"/>
                   <td class="r num"><b t-esc="counted ? fmtN(r.run, unit) : '–'"/></td>
                   <td class="sub" t-esc="r.by"/>

@@ -19,7 +19,7 @@ engine's copy is back (this email still goes, it is the area's own).
 
 import logging
 
-from odoo import models
+from odoo import fields, models
 
 _logger = logging.getLogger(__name__)
 
@@ -82,29 +82,58 @@ class HrLeaveMessages(models.Model):
     def _pb_tell_sent_back(self, reason=''):
         """Queue the one email. Never raises: a decision never fails over
         mail."""
+        return self._pb_queue_leave_mail(RETURNED_TEMPLATE)
+
+    def _pb_queue_leave_mail(self, template_id, **context):
         self.ensure_one()
         leave = self.sudo()
         address = leave._pb_employee_address()
         if not address:
-            _logger.info('pb_timeoff: time off %s has no address to say it '
-                         'was sent back', leave.id)
+            _logger.info('pb_timeoff: no recipient for %s on %s', template_id, leave.id)
             return False
         try:
             with self.env.cr.savepoint():
-                template = self.env.ref(RETURNED_TEMPLATE,
+                template = self.env.ref(template_id,
                                         raise_if_not_found=False)
                 if not template:
                     _logger.warning('pb_timeoff: %s is missing',
-                                    RETURNED_TEMPLATE)
+                                    template_id)
                     return False
                 values = {'email_to': address, 'auto_delete': False}
                 company = leave.company_id or self.env.company
                 if company.email:
                     values['email_from'] = company.email_formatted
-                template.sudo().send_mail(leave.id, force_send=False,
-                                          email_values=values)
-            return True
-        except Exception:   # noqa: BLE001
-            _logger.exception('pb_timeoff: could not say time off %s was '
-                              'sent back', leave.id)
+                return bool(template.sudo().with_context(**context).send_mail(
+                    leave.id, force_send=False, email_values=values))
+        except Exception:  # noqa: BLE001
+            _logger.exception('pb_timeoff: could not queue %s for %s', template_id, leave.id)
             return False
+
+    def _pb_tell_leave_change(self, log):
+        """One private alert and one queued email. No reason on a lock screen."""
+        self.ensure_one()
+        lv = self.sudo().with_context(lang=self._pb_mail_lang())
+        emp = lv.employee_id
+        user, company = emp.user_id, emp.company_id
+        when = log.create_date or fields.Datetime.now()
+        alert = None
+        if (emp.active and user.active and company.pbme_alerts_on
+                and (not company.pbme_alerts_since or when > company.pbme_alerts_since)
+                and (not user.create_date or when >= user.create_date)):
+            alert = dict(user_id=user.id, company_id=company.id, res_model=lv._name, res_id=lv.id,
+                         kind='leave_trim' if log.after else 'leave_cancel', key='leave-change:%s' % log.id,
+                         happened_at=when, url='/my/work/leave',
+                         date_from=lv.request_date_from, date_to=lv.request_date_to)
+        try:
+            with self.env.cr.savepoint():
+                # Save the usual signature, so the scan cannot announce a
+                # shortened request as a fresh approval.
+                lv.env['pb.me.alert']._queue_alerts('leave', [(lv.id, lv.state, alert)])
+        except Exception:  # noqa: BLE001
+            _logger.exception('pb_timeoff: could not record alert for %s', lv.id)
+        title = (lv.env._('Your leave was shortened') if log.after
+                 else lv.env._('Your leave was cancelled'))
+        return lv._pb_queue_leave_mail(
+            'pb_timeoff.mail_template_leave_changed', change_title=title,
+            change_summary=lv.env['pb.timeoff']._change_summary(log),
+            change_reason=lv.env._('Reason: %s', log.reason))

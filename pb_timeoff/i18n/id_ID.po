@@ -6035,3 +6035,238 @@ msgstr "Cuti sakit"
 #: code:addons/pb_timeoff/models/hr_leave_approval.py:0
 msgid "Unpaid leave"
 msgstr "Cuti tanpa upah"
+
+#. module: pb_timeoff
+#. odoo-python
+#: code:addons/pb_timeoff/models/leave_change.py:0
+msgid "Already used in finished pay: %s. Ask payroll to review the pay first."
+msgstr "Sudah masuk dalam perhitungan gaji yang selesai: %s. Minta tim penggajian memeriksanya terlebih dahulu."
+
+#. module: pb_timeoff
+#. odoo-javascript
+#: code:addons/pb_timeoff/static/src/xml/leave_change.xml:0
+#: code:addons/pb_timeoff/static/src/xml/timeoff_tabs.xml:0
+#: code:addons/pb_timeoff/static/src/xml/pb_timeoff.xml:0
+#: code:addons/pb_timeoff/static/src/xml/timeoff_fix.xml:0
+msgid "Cancel leave"
+msgstr "Batalkan cuti"
+
+#. module: pb_timeoff
+#. odoo-python
+#: code:addons/pb_timeoff/models/timeoff_tabs.py:0
+msgid "Cancelled"
+msgstr "Dibatalkan"
+
+#. module: pb_timeoff
+#. odoo-javascript
+#: code:addons/pb_timeoff/static/src/xml/leave_change.xml:0
+#: code:addons/pb_timeoff/static/src/xml/timeoff_tabs.xml:0
+#: code:addons/pb_timeoff/static/src/xml/pb_timeoff.xml:0
+#: code:addons/pb_timeoff/static/src/xml/timeoff_fix.xml:0
+msgid "Change dates"
+msgstr "Ubah tanggal"
+
+#. module: pb_timeoff
+#. odoo-javascript
+#: code:addons/pb_timeoff/static/src/xml/leave_change.xml:0
+msgid "Check again"
+msgstr "Periksa lagi"
+
+#. module: pb_timeoff
+#. odoo-javascript
+#: code:addons/pb_timeoff/static/src/xml/leave_change.xml:0
+msgid "Checking dates and balance…"
+msgstr "Memeriksa tanggal dan saldo cuti…"
+
+#. module: pb_timeoff
+#. odoo-javascript
+#: code:addons/pb_timeoff/static/src/xml/leave_change.xml:0
+msgid "Choose the time to keep to see the change."
+msgstr "Pilih waktu cuti yang ingin dipertahankan untuk melihat perubahannya."
+
+#. module: pb_timeoff
+#. odoo-python
+#: code:addons/pb_timeoff/models/leave_change.py:0
+msgid "Describe why the leave changed without naming the software."
+msgstr "Jelaskan alasan perubahan cuti tanpa menyebut nama perangkat lunak."
+
+#. module: pb_timeoff
+#. odoo-javascript
+#: code:addons/pb_timeoff/static/src/xml/leave_change.xml:0
+msgid "End time"
+msgstr "Waktu selesai"
+
+#. module: pb_timeoff
+#. odoo-javascript
+#: code:addons/pb_timeoff/static/src/xml/leave_change.xml:0
+msgid "First day to keep"
+msgstr "Hari pertama yang dipertahankan"
+
+#. module: pb_timeoff
+#. odoo-python
+#: code:addons/pb_timeoff/models/leave_change.py:0
+msgid "Give a reason in 250 characters or less."
+msgstr "Tulis alasan dalam 250 karakter atau kurang."
+
+#. module: pb_timeoff
+#. odoo-javascript
+#: code:addons/pb_timeoff/static/src/xml/leave_change.xml:0
+msgid "Go back"
+msgstr "Kembali"
+
+#. module: pb_timeoff
+#. odoo-python
+#: code:addons/pb_timeoff/models/leave_change.py:0
+msgid "Keep a shorter part of the approved leave. For other dates, make a new request."
+msgstr "Pilih sebagian dari waktu cuti yang sudah disetujui. Untuk tanggal lain, ajukan permohonan baru."
+
+#. module: pb_timeoff
+#. odoo-javascript
+#: code:addons/pb_timeoff/static/src/xml/leave_change.xml:0
+msgid "Keep part of this leave. For longer leave or different dates, make a new request."
+msgstr "Pertahankan sebagian waktu cuti ini. Untuk memperpanjang cuti atau memilih tanggal lain, ajukan permohonan baru."
+
+#. module: pb_timeoff
+#. odoo-python
+#: code:addons/pb_timeoff/models/leave_change.py:0
+msgid "Keep some working time and remove at least part of a working day."
+msgstr "Sisakan sebagian cuti dan kurangi setidaknya sebagian dari satu hari kerja."
+
+#. module: pb_timeoff
+#. odoo-javascript
+#: code:addons/pb_timeoff/static/src/xml/leave_change.xml:0
+msgid "Last day to keep"
+msgstr "Hari terakhir yang dipertahankan"
+
+#. module: pb_timeoff
+#. odoo-python
+#: code:addons/pb_timeoff/models/leave_change.py:0
+msgid "Leave cancelled · %s"
+msgstr "Cuti dibatalkan · %s"
+
+#. module: pb_timeoff
+#. odoo-javascript
+#: code:addons/pb_timeoff/static/src/js/pb_timeoff.js:0
+msgid "Leave cancelled."
+msgstr "Cuti dibatalkan."
+
+#. module: pb_timeoff
+#. odoo-javascript
+#: code:addons/pb_timeoff/static/src/js/pb_timeoff.js:0
+msgid "Leave dates saved."
+msgstr "Tanggal cuti disimpan."
+
+#. module: pb_timeoff
+#. odoo-python
+#: code:addons/pb_timeoff/models/leave_change.py:0
+msgid "Leave shortened · %(before)s → %(after)s"
+msgstr "Cuti diperpendek · %(before)s → %(after)s"
+
+#. module: pb_timeoff
+#. odoo-python
+#: code:addons/pb_timeoff/models/leave_change.py:0
+msgid "Locked dates: %s. Reopen the week or day first."
+msgstr "Tanggal terkunci: %s. Buka kembali minggu atau hari tersebut terlebih dahulu."
+
+#. module: pb_timeoff
+#. odoo-javascript
+#: code:addons/pb_timeoff/static/src/js/pb_timeoff.js:0
+#: code:addons/pb_timeoff/static/src/js/timeoff_fix.js:0
+msgid "No email was queued. Please tell the employee."
+msgstr "Email tidak masuk antrean. Beri tahu karyawan."
+
+#. module: pb_timeoff
+#. odoo-javascript
+#: code:addons/pb_timeoff/static/src/xml/leave_change.xml:0
+msgid "Part to keep"
+msgstr "Waktu cuti yang dipertahankan"
+
+#. module: pb_timeoff
+#. odoo-javascript
+#: code:addons/pb_timeoff/static/src/xml/leave_change.xml:0
+msgid "Reason for the employee"
+msgstr "Alasan untuk karyawan"
+
+#. module: pb_timeoff
+#. odoo-python
+#: code:addons/pb_timeoff/models/leave_messages.py:0
+msgid "Reason: %s"
+msgstr "Alasan: %s"
+
+#. module: pb_timeoff
+#. odoo-python
+#: code:addons/pb_timeoff/models/leave_change.py:0
+msgid "Returned to %(kind)s: %(amount)s"
+msgstr "Dikembalikan ke %(kind)s: %(amount)s"
+
+#. module: pb_timeoff
+#. odoo-javascript
+#: code:addons/pb_timeoff/static/src/xml/leave_change.xml:0
+msgid "Save dates"
+msgstr "Simpan tanggal"
+
+#. module: pb_timeoff
+#. odoo-javascript
+#: code:addons/pb_timeoff/static/src/xml/leave_change.xml:0
+msgid "Start time"
+msgstr "Waktu mulai"
+
+#. module: pb_timeoff
+#. odoo-python
+#: code:addons/pb_timeoff/models/leave_change.py:0
+msgid "The balance would go down. Check the leave record before making this change."
+msgstr "Saldo cuti akan berkurang. Periksa riwayat cuti sebelum melakukan perubahan ini."
+
+#. module: pb_timeoff
+#. odoo-python
+#: code:addons/pb_timeoff/models/leave_change.py:0
+msgid "The current balance stays the same."
+msgstr "Saldo cuti saat ini tetap sama."
+
+#. module: pb_timeoff
+#. odoo-python
+#: code:addons/pb_timeoff/models/leave_change.py:0
+msgid "The saved pay details could not be checked. Ask payroll to review them first."
+msgstr "Data gaji yang tersimpan tidak dapat diperiksa. Minta tim penggajian meninjaunya terlebih dahulu."
+
+#. module: pb_timeoff
+#. odoo-python
+#: code:addons/pb_timeoff/models/leave_change.py:0
+msgid "This leave has no balance."
+msgstr "Jenis cuti ini tidak memakai saldo cuti."
+
+#. module: pb_timeoff
+#. odoo-python
+#: code:addons/pb_timeoff/models/leave_change.py:0
+msgid "This leave or its balance changed. Open the request again to check it."
+msgstr "Cuti atau saldonya telah berubah. Buka kembali permohonan untuk memeriksanya."
+
+#. module: pb_timeoff
+#. odoo-javascript
+#: code:addons/pb_timeoff/static/src/js/leave_change.js:0
+msgid "We could not check this leave. Reopen the request and check its status."
+msgstr "Cuti ini tidak dapat diperiksa. Buka kembali permohonan dan periksa statusnya."
+
+#. module: pb_timeoff
+#. odoo-python
+#: code:addons/pb_timeoff/models/leave_change.py:0
+msgid "You cannot change this request. Check that it is approved and you have access."
+msgstr "Anda tidak dapat mengubah permohonan ini. Pastikan permohonan sudah disetujui dan Anda memiliki akses."
+
+#. module: pb_timeoff
+#. odoo-python
+#: code:addons/pb_timeoff/models/leave_messages.py:0
+msgid "Your leave was cancelled"
+msgstr "Cuti Anda dibatalkan"
+
+#. module: pb_timeoff
+#. odoo-python
+#: code:addons/pb_timeoff/models/leave_messages.py:0
+msgid "Your leave was shortened"
+msgstr "Cuti Anda diperpendek"
+
+#. module: pb_timeoff
+#: model:ir.model,name:pb_timeoff.model_pb_leave_change
+#: model:mail.template,name:pb_timeoff.mail_template_leave_changed
+msgid "Approved leave change"
+msgstr "Perubahan cuti yang disetujui"

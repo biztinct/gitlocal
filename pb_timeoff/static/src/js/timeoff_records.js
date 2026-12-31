@@ -148,6 +148,7 @@ export class PbtoRecords extends Component {
     changed(v) { return v === null || v === undefined ? "—" : signed(v, this.unit); }
     tot(k) { return this.num((this.d.totals || {})[k]); }
     entryDays(r) {
+        if (r.history) { return "–"; }
         if (!r.effect) { return `(${fmtN(r.days, this.unit)})`; }
         return signed(r.days, this.unit);
     }

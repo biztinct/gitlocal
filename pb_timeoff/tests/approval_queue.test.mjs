@@ -13,7 +13,7 @@ test("refusing a blocked request refreshes Needs you only after a successful dec
     const fix = read("../static/src/js/timeoff_fix.js")
         .replace(/^import [^;]+;/gm, "").replace(/^export /gm, "");
     const panel = vm.runInNewContext(fix + "\nnew PbtoHolidayFix()", {
-        Component: class {}, _t: text => text,
+        Component: class {}, LeaveChange: class {}, _t: text => text,
     });
     const calls = [];
     const item = { leave_id: 12 };

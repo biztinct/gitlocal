@@ -171,7 +171,7 @@ export class PbtoWall extends Component {
     act(row, day, ev) {
         const c = this.cell(row, day);
         if (c.leave) {
-            this.props.onPerson(row.employee, ev && ev.currentTarget);
+            this.props.onPerson(row.employee, ev && ev.currentTarget, false, c.leave.id);
         } else if (!c.off && !c.holiday) {
             this.props.onApply(row.employee, day.date);
         }

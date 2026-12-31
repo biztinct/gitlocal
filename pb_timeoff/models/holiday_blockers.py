@@ -383,7 +383,7 @@ class PbHolidaysBlockers(models.AbstractModel):
                     sentence = _("%(name)s has a request for %(days)s of %(kind)s (%(dates)s), "
                                  "but only %(left)s left.", **words)
                 cards.append({
-                    'leave_id': lv.id,
+                    'id': lv.id, 'leave_id': lv.id,
                     'employee': emp.name or '', 'employee_id': emp.id,
                     'kind': lt.name or '', 'kind_id': lt.id, 'unit': unit,
                     'dates': dates, 'days': now, 'days_counted': counted,
@@ -400,6 +400,10 @@ class PbHolidaysBlockers(models.AbstractModel):
                     'sentence': sentence,
                     'recount_line': recount,
                 })
+        TO._approved_controls(cards)
+        for card in cards:
+            if card['state'] == 'validate':
+                card['can_refuse'] = False
         return cards
 
     # ================================================================ the writers

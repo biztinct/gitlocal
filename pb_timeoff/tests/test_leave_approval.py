@@ -193,3 +193,21 @@ class TestLeaveApproval(TransactionCase):
         leave = self._leave(self._type('manager'))
         with self.assertRaises(UserError):
             self.env['biz.approval.engine'].submit(leave)
+
+    def test_officer_shortening_then_cancellation_keeps_the_original_decisions(self):
+        leave = self._leave(self._type('manager'), days=3)
+        leave.with_user(self.boss_user).action_approve()
+        leave = leave.sudo()
+        route = leave.approval_request_id
+        self.assertEqual(route.state, 'applied')
+        decisions = route.decision_ids.ids
+        office = self.env['pb.timeoff'].with_user(self.hr_user)
+        monday = str(leave.request_date_from)
+        for change in (dict(action='shorten', date_from=monday, date_to=monday), dict(action='cancel')):
+            original = office._approved_facts(leave)
+            preview = office.preview_approved_change(original, change)
+            office.save_approved_change(original, change, 'Plans changed', preview)
+            self.assertEqual(leave.approval_request_id, route)
+            self.assertEqual(route.state, 'applied')
+            self.assertEqual(route.decision_ids.ids, decisions)
+        self.assertEqual(leave.state, 'cancel')

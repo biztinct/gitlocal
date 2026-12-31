@@ -662,7 +662,7 @@ class PbTimeoffTabs(models.AbstractModel):
 
     # ================================================================ person panel
     @api.model
-    def get_person_panel(self, employee_id, type_id=False, on_date=False):
+    def get_person_panel(self, employee_id, type_id=False, on_date=False, leave_id=False):
         """Everything the person panel shows for one employee: cards per kind,
         the latest requests, the leave record of one kind and the balance on
         a date. Officer gate; the person must be in the current companies."""
@@ -676,9 +676,9 @@ class PbTimeoffTabs(models.AbstractModel):
             raise UserError(_('This person could not be found.'))
         if emp.company_id.id not in su._co_ids():
             raise AccessError(_('This person works for a company you are not working in.'))
-        return su._person_panel(emp, type_id, on_date)
+        return su._person_panel(emp, type_id, on_date, leave_id)
 
-    def _person_panel(self, emp, type_id=False, on_date=False):
+    def _person_panel(self, emp, type_id=False, on_date=False, leave_id=False):
         today = fields.Date.context_today(self)
         country = emp.pb_leave_country_id
         code = country.code if country else _NO_COUNTRY
@@ -700,6 +700,9 @@ class PbTimeoffTabs(models.AbstractModel):
                 continue
             shown_kinds |= lt
             cards.append(self._person_card(emp, lt, n, per_day, today))
+        # Keep the record reachable after the last booking was cancelled.
+        changes = self._visible_changes(emp.ids)
+        shown_kinds |= kinds & changes.leave_type_id
         alloc_shown = shown_kinds.filtered('requires_allocation')
         try:
             want = int(type_id or 0)
@@ -718,7 +721,7 @@ class PbTimeoffTabs(models.AbstractModel):
                       for t in shown_kinds],
             'type_id': kind.id or False,
             'type_name': kind.name or '',
-            'requests': self._person_requests(emp),
+            'requests': self._person_requests(emp, leave_id, changes),
             'record': self._person_record(emp, kind, nums.get((emp.id, kind.id)), today)
             if kind else [],
             'projection': self._person_projection(emp, kind, nums.get((emp.id, kind.id)),
@@ -795,21 +798,34 @@ class PbTimeoffTabs(models.AbstractModel):
         return lv.state, {'confirm': _('Waiting for approval'),
                           'validate1': _('Second approval'),
                           'validate': _('Approved'),
+                          'cancel': _('Cancelled'),
                           'refuse': _('Refused')}.get(lv.state, lv.state)
 
-    def _person_requests(self, emp):
-        leaves = self.env['hr.leave'].search(
-            [('employee_id', '=', emp.id), ('state', 'in', ('confirm', 'validate1', 'validate', 'refuse'))],
-            order='request_date_from desc, id desc', limit=6)
+    def _person_requests(self, emp, leave_id=False, changes=None):
+        Leave = self.env['hr.leave']
+        cancelled = changes.leave_id.ids if changes else []
+        domain = [('employee_id', '=', emp.id), '|', ('id', 'in', cancelled),
+                  ('state', 'in', ('confirm', 'validate1', 'validate', 'refuse'))]
+        leaves = Leave.search(domain, order='request_date_from desc, id desc', limit=6)
+        # A calendar click can refer to a request older than the latest six.
+        if type(leave_id) is int and 0 < leave_id < 2**31:
+            selected = Leave.sudo(False).search(domain + [('id', '=', leave_id)], limit=1)
+            leaves = selected.sudo() | leaves
+        readable = set(leaves.sudo(False)._filtered_access('read').ids)
         out = []
         for lv in leaves:
             df, dt = self._leave_dates(lv)
             state, label = self._state_label(lv)
+            hours = lv.id in readable and lv.request_unit_hours
             out.append({
                 'id': lv.id, 'range': self._range(df, dt) if df else '',
                 'days': _r(lv.number_of_days, 2), 'type': self._type_chip(lv.holiday_status_id),
                 'state': state, 'state_label': label,
+                'duration': self._change_length(lv.number_of_hours, 'hour') if hours
+                            else self._change_length(lv.number_of_days, 'day'),
+                'part': lv._pb_day_part_label() if lv.id in readable else '',
             })
+        self._approved_controls(out)
         return out
 
     # ---------------------------------------------------------------- record
@@ -955,6 +971,14 @@ class PbTimeoffTabs(models.AbstractModel):
             else:
                 out[eid].append((df, 3, {'what': t_wait % rng, 'days': days or 0.0, 'effect': False,
                                          'by': ''}))
+        # The current request above already reflects the change. These are
+        # evidence only, never a second credit or a waiting request.
+        for change in self._visible_changes(emp_ids, lt):
+            when = fields.Datetime.context_timestamp(self, change.create_date)
+            out[change.employee_id.id].append((when.date(), 4, {
+                'what': '%s · %s' % (self._change_summary(change), change.reason),
+                'days': 0, 'effect': False, 'history': True,
+                'by': '%s · %s' % (change.create_uid.name, when.strftime('%H:%M'))}))
         for rows in out.values():
             rows.sort(key=lambda x: (x[0], x[1]))
         return out

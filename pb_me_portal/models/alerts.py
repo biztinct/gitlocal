@@ -10,6 +10,7 @@ from odoo.tools.misc import hmac
 
 ICONS = {
     'payslip': 'banknote', 'leave_ok': 'umbrella', 'leave_no': 'umbrella', 'leave_back': 'umbrella',
+    'leave_cancel': 'umbrella', 'leave_trim': 'umbrella',
     'request_ok': 'check-circle', 'request_no': 'file-text', 'approval': 'users',
     'shift': 'clock', 'notice': 'bell', 'test': 'bell',
 }
@@ -122,6 +123,10 @@ class EmployeeAlert(models.Model):
                 label += ' – ' + fmt(self.date_to)
         if self.kind == 'payslip':
             return _("Your payslip for %s is ready", label)
+        if self.kind == 'leave_cancel':
+            return _("Your leave was cancelled (%s)", label)
+        if self.kind == 'leave_trim':
+            return _("Your leave was shortened. Your new dates are %s.", label)
         if self.kind == 'leave_ok':
             return _("Your leave was approved (%s)", label)
         if self.kind == 'leave_back':
