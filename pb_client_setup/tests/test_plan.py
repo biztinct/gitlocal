@@ -248,8 +248,6 @@ class TestClientWelcome(HttpCase):
 @tagged('post_install', '-at_install')
 class TestMenuAccess(TransactionCase):
     def test_setup_roles(self):
-        from datetime import timedelta
-        from odoo import fields
         from odoo.addons.biz_access.models.pb_access_request import ENGINE_APPLY
 
         staff = self.env['res.users'].with_context(no_reset_password=True).create({
@@ -257,31 +255,35 @@ class TestMenuAccess(TransactionCase):
             'group_ids': [Command.set([self.env.ref('base.group_user').id])]})
         plan = self.env['pb.cs.plan'].with_user(staff)
         access = self.env['pb.access']
-        item = self.env.ref('pb_client_setup.item_setup_plan')
         viewer = self.env.ref('pb_client_setup.role_cs_viewer')
         manager = self.env.ref('pb_client_setup.role_cs_manager')
+        menu = self.env.ref('pb_client_setup.item_setup_plan')
+        detail = access.screen_detail(menu.id)
+        audience = detail['audience']
+        roles = {r['id'] for r in audience['direct'] + audience['included']}
+        self.assertTrue({viewer.id, manager.id}.issubset(roles))
+        self.assertNotIn('levels', detail)
+        self.assertFalse(hasattr(access, 'give_menu_access'))
         with self.assertRaises(AccessError):
             plan.read_plan()
         with self.assertRaises(AccessError):
-            access.with_user(staff).give_menu_access(item.id, viewer.id, viewer.revision, staff.id, 'Review')
-        for revision, reason in [(viewer.revision, ' '), (viewer.revision + 1, 'Review')]:
-            with self.assertRaises(UserError):
-                access.give_menu_access(item.id, viewer.id, revision, staff.id, reason)
-        apply = access.with_context(**{ENGINE_APPLY: True})._menu_assignment
-        apply(item.id, viewer.id, viewer.revision, staff.id, 'Review', False, approved=True)
+            access.with_user(staff).grant(manager.id, staff.id, 'Implementation')
+
+        # Use the same role operations that run after approval in People & assignments.
+        approved = access.with_context(**{ENGINE_APPLY: True})
+        approved.grant(viewer.id, staff.id, 'Review')
         self.assertEqual(set(plan.read_plan()), {'readonly', 'company', 'topics'})
         with self.assertRaises(AccessError):
             plan.change_plan('mode', value='analyst')
-        apply(item.id, manager.id, manager.revision, staff.id, 'Implementation',
-              str(fields.Date.today()), approved=True)
+        approved.grant(manager.id, staff.id, 'Implementation')
         self.assertFalse(staff.has_group('base.group_system'))
         self.assertTrue(plan._can_manage_plan())
         self.assertIn('people', plan.read_plan())
         with self.assertRaises(AccessError):
             plan._review_plan(changing=True)
-        row = access._assignments(manager, staff)
-        self.assertEqual(row.last_day, fields.Date.today())
-        row.write({'last_day': fields.Date.today() - timedelta(days=1)})
-        row._expire_menu_roles()
+        approved.remove(manager.id, staff.id, 'Implementation complete')
         self.assertFalse(plan._can_manage_plan())
         self.assertTrue(plan.read_plan()['readonly'])
+        approved.remove(viewer.id, staff.id, 'Review complete')
+        with self.assertRaises(AccessError):
+            plan.read_plan()
