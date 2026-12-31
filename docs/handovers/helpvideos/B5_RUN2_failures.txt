@@ -1,0 +1,23 @@
+Batch 5 practice run 2 (31 Dec 2026). Nine of ten pass in en and vi. One fails:
+== office.add-leave-days
+FAIL Complete case at step 5: locator.waitFor: Timeout 20000ms exceeded.
+Call log:
+  - waiting for locator('.pbto-change .seg button.on:first-child') to be visible
+
+FAIL Office duration and chapters: Expected true, saw false
+office.add-leave-days en: FAIL (53.605s) <path>
+FAIL Complete case at step 5: locator.waitFor: Timeout 20000ms exceeded.
+Call log:
+  - waiting for locator('.pbto-change .seg button.on:first-child') to be visible
+
+FAIL Office duration and chapters: Expected true, saw false
+office.add-leave-days vi: FAIL (53.628s) <path>
+┌─────────┬─────────────────────────┬──────────┬────────┬─────────┐
+│ (index) │ case                    │ language │ result │ seconds │
+├─────────┼─────────────────────────┼──────────┼────────┼─────────┤
+│ 0       │ 'office.add-leave-days' │ 'en'     │ 'FAIL' │ 53.605  │
+│ 1       │ 'office.add-leave-days' │ 'vi'     │ 'FAIL' │ 53.628  │
+└─────────┴─────────────────────────┴──────────┴────────┴─────────┘
+│ (index) │ case                    │ language │ result │ seconds │
+│ 0       │ 'office.add-leave-days' │ 'en'     │ 'FAIL' │ 53.605  │
+│ 1       │ 'office.add-leave-days' │ 'vi'     │ 'FAIL' │ 53.628  │
