@@ -240,4 +240,39 @@ test('both exports validate the same recordings before writing any files', (t) =
   const mediaHiring = spawnSync('sh', ['export-media.sh', '--b4-only', path.join(tmp, 'hiring')], { cwd: tools, encoding: 'utf8' });
   assert.equal(mediaHiring.status, 0, mediaHiring.stderr);
   assert.match(mediaHiring.stdout, /180 voice and caption files for 10 guides/);
+
+  assert.equal(run('--prepare-b5').status, 0);
+  const draft = read();
+  const leave = draft.slice(done.length);
+  assert.equal(leave.length, 10);
+  assert.deepEqual(draft.slice(0, done.length), done);
+  assert.ok(leave.every(row => row.order > 70 && row.langs.en.seconds === null));
+  const takes = leave.map(row => fixture(row.key, true));
+  saveRuns(takes.slice(1));
+  assert.notEqual(run('--b5-only').status, 0);
+  saveRuns(takes);
+  const take = path.join(out, leave[0].key, 'vi', 'run.json');
+  const goodLeave = JSON.parse(fs.readFileSync(take));
+  for (const bad of [{ passed: false }, { unchecked: ['target'] }, { brandHits: ['bad'] },
+    { voices: {} }, { captions: ['vi'] }, { seconds: 121 }, { chapters: [] }]) {
+    fs.writeFileSync(take, JSON.stringify({ ...goodLeave, ...bad }));
+    assert.notEqual(run('--b5-only').status, 0);
+    assert.deepEqual(read(), draft);
+  }
+  fs.writeFileSync(take, JSON.stringify(goodLeave));
+  assert.equal(run('--b5-only').status, 0);
+  const finished = read();
+  assert.deepEqual(finished.slice(0, done.length), done);
+  for (const row of finished.slice(done.length)) {
+    assert.deepEqual(row.langs.id.voices, []);
+    for (const code of ['en', 'vi']) {
+      assert.deepEqual(row.langs[code].voices, codes);
+      assert.deepEqual(row.langs[code].captions, codes);
+    }
+  }
+  assert.equal(run('--prepare-b5').status, 0);
+  assert.deepEqual(read(), finished);
+  const mediaLeave = spawnSync('sh', ['export-media.sh', '--b5-only', path.join(tmp, 'leave')], { cwd: tools, encoding: 'utf8' });
+  assert.equal(mediaLeave.status, 0, mediaLeave.stderr);
+  assert.match(mediaLeave.stdout, /120 voice and caption files for 10 guides/);
 });

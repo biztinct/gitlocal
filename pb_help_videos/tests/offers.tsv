@@ -725,7 +725,7 @@ office.ask-for-a-hiring-request	How can a manager request a new hire?
 office.ask-for-a-hiring-request	Quản lý gửi yêu cầu tuyển dụng ở đâu?
 office.ask-for-a-hiring-request	Bagaimana manajer mengajukan permintaan perekrutan?
 -	Open a payroll period for hiring
--	Tolak permintaan cuti
+office.refuse-a-leave-request	Tolak permintaan cuti
 -	Gửi thư mời họp
 -	How do I accept a job offer?
 -	Jangan kirim tawaran kerja
@@ -780,3 +780,131 @@ office.ask-a-new-starter-for-details	How do I ask a new hire for their details?
 -	Can I make an offer on a house?
 -	How do I decline a candidate's offer?
 -	Someone started today’s meeting
+office.apply-leave-for-someone	apply for leave for someone?
+office.apply-leave-for-someone	put in leave for an employee?
+office.apply-leave-for-someone	file leave on behalf of an employee?
+office.apply-leave-for-someone	xin nghỉ phép thay cho nhân viên?
+office.apply-leave-for-someone	đăng ký nghỉ thay?
+office.apply-leave-for-someone	nhập đơn nghỉ cho nhân viên?
+office.apply-leave-for-someone	ajukan cuti untuk karyawan?
+office.apply-leave-for-someone	mengajukan cuti atas nama staf?
+office.apply-leave-for-someone	buat pengajuan cuti untuk orang lain?
+office.check-a-leave-balance	check an employee's leave balance?
+office.check-a-leave-balance	how much leave someone has left?
+office.check-a-leave-balance	staff leave balances?
+office.check-a-leave-balance	xem số dư phép của nhân viên?
+office.check-a-leave-balance	nhân viên còn bao nhiêu ngày phép?
+office.check-a-leave-balance	kiểm tra phép còn lại của nhân viên?
+office.check-a-leave-balance	cek saldo cuti karyawan?
+office.check-a-leave-balance	lihat sisa cuti staf?
+office.check-a-leave-balance	berapa sisa cuti pegawai?
+office.see-who-is-off	who is off this month?
+office.see-who-is-off	team leave calendar?
+office.see-who-is-off	who is away this month?
+office.see-who-is-off	ai nghỉ tháng này?
+office.see-who-is-off	lịch nghỉ của nhóm?
+office.see-who-is-off	xem ai nghỉ phép trong tháng?
+office.see-who-is-off	siapa yang cuti bulan ini?
+office.see-who-is-off	kalender cuti tim?
+office.see-who-is-off	lihat jadwal cuti karyawan?
+office.add-leave-days	add leave days?
+office.add-leave-days	correct a leave balance?
+office.add-leave-days	give someone extra leave days?
+office.add-leave-days	cộng ngày phép?
+office.add-leave-days	điều chỉnh số dư phép?
+office.add-leave-days	thêm ngày phép cho nhân viên?
+office.add-leave-days	tambah hari cuti?
+office.add-leave-days	perbaiki saldo cuti?
+office.add-leave-days	koreksi saldo cuti karyawan?
+office.refuse-a-leave-request	refuse a leave request?
+office.refuse-a-leave-request	decline leave?
+office.refuse-a-leave-request	reject a request for time off?
+office.refuse-a-leave-request	từ chối đơn xin nghỉ?
+office.refuse-a-leave-request	bác đơn nghỉ phép?
+office.refuse-a-leave-request	từ chối nghỉ phép?
+office.refuse-a-leave-request	tolak pengajuan cuti?
+office.refuse-a-leave-request	menolak permintaan cuti?
+office.refuse-a-leave-request	cara menolak cuti karyawan?
+office.download-leave-records	download leave records?
+office.download-leave-records	export leave balances?
+office.download-leave-records	download a leave report?
+office.download-leave-records	tải sổ nghỉ phép?
+office.download-leave-records	xuất báo cáo nghỉ phép?
+office.download-leave-records	tải bảng ngày phép?
+office.download-leave-records	unduh catatan cuti?
+office.download-leave-records	ekspor laporan cuti?
+office.download-leave-records	unduh saldo cuti tim?
+office.add-public-holidays	add a public holiday?
+office.add-public-holidays	add public holidays?
+office.add-public-holidays	enter a national holiday?
+office.add-public-holidays	thêm ngày lễ?
+office.add-public-holidays	nhập ngày nghỉ lễ?
+office.add-public-holidays	tạo ngày lễ?
+office.add-public-holidays	tambah hari libur nasional?
+office.add-public-holidays	masukkan tanggal merah?
+office.add-public-holidays	buat hari libur umum?
+office.change-who-approves-leave	change who approves leave?
+office.change-who-approves-leave	change the leave approver?
+office.change-who-approves-leave	set the leave approval path?
+office.change-who-approves-leave	đổi người duyệt nghỉ phép?
+office.change-who-approves-leave	thay đổi luồng duyệt nghỉ phép?
+office.change-who-approves-leave	đổi người duyệt đơn nghỉ?
+office.change-who-approves-leave	ubah penyetuju cuti?
+office.change-who-approves-leave	ganti alur persetujuan cuti?
+office.change-who-approves-leave	atur siapa yang menyetujui cuti?
+office.add-a-kind-of-leave	add a new kind of leave?
+office.add-a-kind-of-leave	create a leave type?
+office.add-a-kind-of-leave	new leave category?
+office.add-a-kind-of-leave	thêm loại nghỉ phép?
+office.add-a-kind-of-leave	tạo loại nghỉ mới?
+office.add-a-kind-of-leave	thêm loại phép mới?
+office.add-a-kind-of-leave	tambah jenis cuti?
+office.add-a-kind-of-leave	buat jenis cuti baru?
+office.add-a-kind-of-leave	tambahkan kategori cuti?
+office.set-leave-rules-for-a-group	set leave rules for a group?
+office.set-leave-rules-for-a-group	create a leave policy?
+office.set-leave-rules-for-a-group	set up leave policies?
+office.set-leave-rules-for-a-group	đặt quy định nghỉ phép?
+office.set-leave-rules-for-a-group	tạo chính sách nghỉ phép?
+office.set-leave-rules-for-a-group	thiết lập chính sách nghỉ?
+office.set-leave-rules-for-a-group	atur aturan cuti tim?
+office.set-leave-rules-for-a-group	buat kebijakan cuti?
+office.set-leave-rules-for-a-group	atur cuti untuk kelompok staf?
+office.apply-leave-for-someone	How do I put in leave for an employee who cannot do it themselves?
+office.apply-leave-for-someone	How can I apply for leave on behalf of my colleague?
+office.check-a-leave-balance	How do I check how much leave someone has left?
+office.see-who-is-off	Who is off this month?
+office.add-leave-days	How can I add two days to an employee's leave balance?
+office.refuse-a-leave-request	How do I reject a leave request and give a reason?
+office.download-leave-records	Can I download staff leave balances?
+office.add-public-holidays	How do I add a public holiday?
+office.change-who-approves-leave	How do I change who approves leave?
+office.add-a-kind-of-leave	How do I add a new kind of leave?
+office.set-leave-rules-for-a-group	How do I set leave rules for a group of staff?
+-	Cancel approved leave
+-	Hủy đơn nghỉ phép đã duyệt
+-	Batalkan cuti yang sudah disetujui
+-	Who approves leave?
+-	Do not refuse leave
+leave.see-where-your-request-is	Has my leave been approved?
+leave.ask-for-days-off	Apply for annual leave
+leave.withdraw-a-request	Cancel my pending leave request
+office.refuse-a-leave-request	How do I refuse a request and tell the employee why?
+office.refuse-a-leave-request	How do I decline a leave request for an employee?
+office.approve-leave	How do I approve a leave request for an employee?
+office.check-a-leave-balance	How do I check a leave balance?
+office.apply-leave-for-someone	How do I apply for leave for Lan?
+leave.see-days-left	How do I check my leave balance?
+-	Why did my manager reject my leave request?
+office.apply-leave-for-someone	Làm sao nộp đơn nghỉ phép hộ nhân viên?
+office.check-a-leave-balance	Xem số dư nghỉ phép của nhân viên thế nào?
+office.see-who-is-off	Siapa yang cuti bulan ini di tim kami?
+office.add-leave-days	Bagaimana cara menambah hari cuti karyawan?
+office.refuse-a-leave-request	Tôi muốn từ chối đơn nghỉ phép và ghi lý do
+office.download-leave-records	Bagaimana mengunduh laporan cuti tim?
+office.add-public-holidays	Làm sao thêm ngày nghỉ lễ vào lịch?
+office.change-who-approves-leave	Bagaimana mengubah siapa yang menyetujui cuti?
+office.add-a-kind-of-leave	Tôi muốn tạo loại nghỉ phép mới
+office.set-leave-rules-for-a-group	Bagaimana membuat kebijakan cuti untuk staf?
+leave.ask-for-days-off	Can I apply for leave for personal reasons?
+-	How do I shorten leave that was already approved?

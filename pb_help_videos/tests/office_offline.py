@@ -90,6 +90,10 @@ class Env(dict):
         self['pb.retro'] = Obj(_detail_model='hr.payroll.retro.adjustment')
         self['pb.proration'] = Obj(_detail_model='hr.payroll.proration.line')
         self['pb.new.hire'] = Obj(_gate=self.check)
+        self['hr.leave'] = Obj(has_access=lambda mode: self.allowed)
+        self['pb.leave.setup'] = Obj(_can_write=ok)
+        self['pb.leave.policy.studio'] = Obj(_can_manage=ok)
+        self['pb.holidays'] = Obj(_can_edit=ok)
         self['pb.timeoff'] = self['pb.close'] = Obj(_require_officer=self.check)
         self['pb.ot.desk'] = Obj(_require_manager=self.check)
         self['pb.time.hub'] = self['hr.shift.planning.grid'] = Obj(_require_officer=self.check)
@@ -215,7 +219,7 @@ class Office(unittest.TestCase):
     def test_new_office_gates_and_private_media(self):
         rows = deepcopy(self.rows)
         new = [row for row in rows.values() if row['order'] > 24]
-        self.assertEqual(len(new), 46)
+        self.assertEqual(len(new), 56)
         self.enterContext(patch.object(v, 'catalogue', return_value=rows))
         for row in new:
             key = row['key']
@@ -243,6 +247,40 @@ class Office(unittest.TestCase):
                 self.assertFalse(v.office_allowed(self.env, row))
                 self.env.portal_only = False
                 (self.root / key / 'en.en.mp4').unlink()
+
+    def test_leave_screens_and_write_rights(self):
+        allowed = lambda key: v.office_allowed(self.env, self.rows['office.' + key])
+        self.env.groups.add('hr_holidays.group_hr_holidays_user')
+        self.assertTrue(allowed('add-leave-days'))
+        self.assertTrue(allowed('refuse-a-leave-request'))
+        self.assertFalse(allowed('change-who-approves-leave'))
+        self.env['hr.leave'].has_access = lambda mode: mode == 'read'
+        self.assertFalse(allowed('apply-leave-for-someone'))
+        self.assertFalse(allowed('refuse-a-leave-request'))
+        self.assertTrue(allowed('check-a-leave-balance'))
+        self.env.groups.add('hr_holidays.group_hr_holidays_manager')
+        self.assertTrue(allowed('add-a-kind-of-leave'))
+        self.env['pb.tenancy'] = Obj(feature_state=lambda key: (False, ''))
+        self.assertFalse(allowed('add-a-kind-of-leave'))
+        self.assertFalse(allowed('add-leave-days'))
+        del self.env['pb.tenancy']
+        self.env['pb.holidays']._can_edit = lambda: False
+        self.env['pb.leave.policy.studio']._can_manage = lambda: False
+        self.assertFalse(allowed('add-public-holidays'))
+        self.assertFalse(allowed('set-leave-rules-for-a-group'))
+        del self.env['pb.leave.setup']
+        self.assertFalse(allowed('add-a-kind-of-leave'))
+        del self.env['pb.timeoff']
+        self.assertFalse(allowed('download-leave-records'))
+        self.assertFalse(allowed('see-who-is-off'))
+        self.assertTrue(allowed('approve-several-requests'))
+
+    def test_leave_neighbours_when_the_office_guide_is_hidden(self):
+        personal = [r for r in self.rows.values() if r['role'] != 'office']
+        for q in ['apply for leave for someone', 'reject a leave request', 'add leave days',
+                  'correct an employee leave balance', 'who is off this month', 'change who approves leave']:
+            self.assertEqual(v._rank(personal, q, None, 2), [], q)
+        self.assertEqual(v._rank(personal, 'check leave balance', None, 1)[0]['key'], 'leave.see-days-left')
 
     def test_hiring_permissions_and_indonesian_media(self):
         rows = deepcopy(self.rows)

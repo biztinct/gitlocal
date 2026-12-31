@@ -1,0 +1,23 @@
+# Leave guides · points for practice review
+
+## Why one topic changed
+
+**Downloading leave records replaces cancelling or shortening approved leave.** In the back-office Time Off queue, the decision buttons appear only for a waiting request. The person drawer shows approved requests without a control for changing their dates or cancelling them. Personal withdrawal and the standard administrative wizard do not provide the requested back-office walkthrough. No approval, balance or pay rules were changed. A future cancellation guide needs a supported screen with an authorised action and a visible result.
+
+**Use Approvals to give a reason.** The Time Off queue can record a private note. Its refusal path does not establish that the employee received those words. The assigned request in Approvals offers **Turn it down**, requires a reason and keeps it with the decision. The guide checks the reason there. Verify the sender's in-app view with the practice account. Keep real delivery disabled.
+
+## Screen details to review
+
+These observations come from the templates and translations. No live screen was available.
+
+- The editable holiday calendar is reached through **Leave set-up → Holidays → Change holidays**. The Time Off calendar is for reading. The Vietnamese file for Time Off lacks a direct translation for **Save holiday**. The guide reads the actual button label. Check the displayed language and avoid covering the date or action.
+- The leave setup drawer uses the English name as its saved heading, including on a Vietnamese screen. The guide enters all three names and ends on the status badge. Check the name displayed later in the employee picker before turning a new kind on.
+- The person drawer uses a short **d** beside request dates. The running balance uses plain numbers for days. Check the calendar's sticky name column and the last ledger cells at recording width. The guides outline whole cells and avoid assuming a translated unit.
+- Check that a long Vietnamese path name fits the dropdown, the approval reason stays visible after saving, and the notification clears before the final outline. Check for Learn cards, clipped controls, untranslated terms, visible technical branding and captions that obscure the target. Review all 20 takes in full.
+
+## Before publishing
+
+1. Confirm today's two office copies, repeat seed output and visible January examples using the [run instructions](B5_LEAVE_VIDEOS_REPORT.md). Check each real save and both workbook sheets. Leave the policy in draft and the new leave kind off.
+2. Check the Learning header with no office guides, one allowed guide, an employee-only login and a failed lookup. Check **Help videos** with Tab and Enter, visible focus, return navigation, translated labels and the selected Help tab. Check the office library still works when Training is absent.
+3. Check desktop, laptop, tablet and phone layouts, including narrow drawers, with the existing Workforce header as a reference. Measure actual contrast, focus, spacing, wrapping and overflow. Check **Show me how** on the matching tabs, the standalone and embedded setup screens and Leave policies. Verify denied guides and direct media requests stay unavailable.
+4. Review the English and Vietnamese pictures with each voice and caption choice. Indonesian should use an available picture with Indonesian audio and text. Check all chapters, timing, pronunciation and the final proof. Run the final export only after every take passes.

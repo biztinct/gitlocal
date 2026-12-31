@@ -16,7 +16,7 @@ const { choices, preferencesFor, matchesScreen, Playback, startingGuide, duratio
     });
 
 test("catalogue has only public guide information and supported screen languages", () => {
-    assert.equal(office.length, 50);
+    assert.equal(office.length, 60);
     assert.equal(rows.filter((r) => r.role === "employee").length, 20);
     assert.equal(new Set(rows.map(r => r.key)).size, rows.length);
     assert.doesNotMatch(JSON.stringify(rows), /odoo|@|recordedAt|password|login|\.mp4|run\.json/i);
@@ -27,7 +27,7 @@ test("catalogue has only public guide information and supported screen languages
             assert.equal(text.title, meta.title[code]);
             assert.deepEqual(text.phrases, meta.ask[code]);
             if (text.seconds === null) {
-                assert.equal(meta.set, row.order > 60 ? 10 : row.order > 50 ? 9 : row.order > 40 ? 8 : row.order > 30 ? 7 : 6);
+                assert.equal(meta.set, row.order > 70 ? 11 : row.order > 60 ? 10 : row.order > 50 ? 9 : row.order > 40 ? 8 : row.order > 30 ? 7 : 6);
                 assert.deepEqual([text.voices, text.captions], [[], []]);
                 continue;
             }
@@ -52,8 +52,13 @@ test("the real Workforce tabs and the catalogue permissions agree", () => {
 
 test("screen matching distinguishes the two Workforce tabs, the queue and other pay views", () => {
     const match = (...args) => office.filter((g) => matchesScreen(g.screen, ...args)).map(g => g.key);
-    assert.deepEqual(match("pb_workforce", "timeoff", "overview"), ["office.approve-leave"]);
+    assert.deepEqual(match("pb_workforce", "timeoff", "overview"), ["office.approve-leave", "office.apply-leave-for-someone"]);
     assert.deepEqual(match("pb_workforce", "timeoff", "reports"), []);
+    assert.deepEqual(match("pb_workforce", "timeoff", "balances"), ["office.check-a-leave-balance"]);
+    assert.deepEqual(match("pb_workforce", "timeoff", "records"), ["office.add-leave-days", "office.download-leave-records"]);
+    assert.deepEqual(match("pb_workforce", "timeoff", "calendar"), ["office.see-who-is-off"]);
+    assert.deepEqual(match("pb_leave_set_up"), ["office.add-public-holidays", "office.change-who-approves-leave", "office.add-a-kind-of-leave"]);
+    assert.deepEqual(match("pb_leave_policies"), ["office.set-leave-rules-for-a-group"]);
     assert.deepEqual(match("pb_workforce", "close"), ["office.close-the-time", "office.reopen-a-locked-week"]);
     assert.deepEqual(match("pb_pay_hub", "runs"), ["office.run-a-pay-run", "office.send-run-for-approval"]);
     assert.deepEqual(match("pb_pay_hub", "run"), []);
@@ -71,7 +76,7 @@ test("screen matching distinguishes the two Workforce tabs, the queue and other 
     assert.deepEqual(match("pb_workforce", "time", "clocks"), ["office.time-clock-stopped", "office.match-a-clock-number"]);
     assert.deepEqual(match("pb_workforce", "patterns"), ["office.make-a-shift-pattern"]);
     assert.deepEqual(match("pb_workforce", "today"), ["office.see-who-is-late-today"]);
-    assert.deepEqual(match("pb_workforce", "approvals"), ["office.approve-several-requests"]);
+    assert.deepEqual(match("pb_workforce", "approvals"), ["office.approve-several-requests", "office.refuse-a-leave-request"]);
     assert.deepEqual(match("pb_workforce", "schedule"), ["office.plan-shifts", "office.copy-last-weeks-shifts"]);
     assert.deepEqual(match("pb_workforce", "overtime"), ["office.approve-overtime", "office.ask-overtime-for-someone"]);
 });
@@ -231,7 +236,7 @@ test("Pay, Time, People and Hiring guides share the compact hint, translated too
     const hint = source.slice(source.indexOf("const payHeader"), source.lastIndexOf("registry.category"));
     const library = office.filter(row => ["pb_pay_hub", "pb_workforce"].includes(row.screen.tag) || row.order > 50);
     for (const row of library) {
-        const { tag, lens, tab = "" } = row.screen;
+        const { tag, lens = "", tab = "" } = row.screen;
         // Exercise both a single authorised guide and the shared chooser.
         for (const rows of [[row], library]) {
             const expected = rows.filter(g => matchesScreen(g.screen, tag, lens, tab));
@@ -260,9 +265,11 @@ test("Pay, Time, People and Hiring guides share the compact hint, translated too
             await new Promise(resolve => setImmediate(resolve));
             const sendOnly = lens === "deliver" && !expected.some(g => g.key === "office.download-the-bank-file");
             const workforce = { schedule: ".pbsc .pbsc-tools", close: '[data-coach="wf-close"]',
-                overtime: '[data-coach="wf-ot-queue"] .panel-h', timeoff: '[data-coach="wf-leave-queue"] .panel-h',
+                overtime: '[data-coach="wf-ot-queue"] .panel-h', timeoff: tab === "overview" ? '[data-coach="wf-leave-queue"] .panel-h' : null,
                 time: tab === "exceptions" ? '[data-coach="wf-exceptions"] .pbaf-panel.exceptions .panel-h' : null };
             assert.equal(selector, tag === "pb_workforce" ? (workforce[lens] || ".pbim.pbms > .pbms-top") :
+                tag === "pb_leave_set_up" ? ".pblsu .pbgs-crumb" :
+                tag === "pb_leave_policies" ? ".pblp-board .pbgs-crumb" :
                 lens === "contracts" ? ".ctl--embedded .ctl-head-actions" :
                 lens === "runs" ? ".pbr--embedded .pbr-head" :
                 sendOnly ? '.pbpd-picker-head, [data-coach="dl-slips"] .lane-h' :
@@ -485,10 +492,10 @@ test("the library uses screen areas and always gives unknown screens a heading",
     assert.equal(library.state.error, false);
     const groups = library.state.groups;
     assert.ok(groups.every(group => group.title.trim()));
-    assert.equal(groups.flatMap(group => group.guides).length, 51);
+    assert.equal(groups.flatMap(group => group.guides).length, 61);
     for (const guide of office) {
         const expected = guide.screen.tag === "pb_pay_hub" ? "Payroll" :
-            guide.screen.tag === "pb_workforce" ? "Workforce" : guide.screen.tag === "pb_hiring_hub" ? "Hiring" : "People";
+            ["pb_workforce", "pb_leave_set_up", "pb_leave_policies"].includes(guide.screen.tag) ? "Workforce" : guide.screen.tag === "pb_hiring_hub" ? "Hiring" : "People";
         assert.equal(groups.find(group => group.guides.includes(guide)).title, expected, guide.key);
     }
     assert.equal(groups.find(group => group.guides.includes(future)).title, "Help videos");
@@ -641,4 +648,100 @@ test("Joining refreshes the filtered total on invite and describes reminder deli
         assert.ok(po.includes('msgid "Reminded %s times"\nmsgstr "' + many + '"'));
         assert.match(po, /msgid "Copy a reminder"\nmsgstr "[^"]+"/);
     }
+});
+
+test("Learning links to the Help videos tab only for an available office guide", async () => {
+    const src = read("pb_help_videos/static/src/office.js");
+    const hint = src.slice(src.indexOf("const payHeader"), src.lastIndexOf("registry.category"));
+    for (const result of [[], [rows[0]], null, [office[0]]]) {
+        const tag = "pb_learning_hub";
+        const actions = { currentController: { action: { tag } } };
+        const services = { action: actions, pb_help_videos: { list: async () => {
+            if (!result) throw Error("offline");
+            return result;
+        } } };
+        let button, click, destination, cleanup, removed;
+        vm.runInNewContext(hint + "\nnew ScreenHint().setup()", {
+            Component: class { env = {}; }, xml() {}, ic() {}, matchesScreen,
+            hubPlace: { ready: true, tag, lens: "courses", subs: {} },
+            useService: name => services[name], useState: x => x, useBus() {},
+            useEffect: (fn, deps) => { cleanup = fn(...deps()); },
+            document: { querySelector: () => ({ querySelector: () => ({ append: el => { button = el; } }) }) },
+            renderToElement: template => ({ template, querySelector: () => ({ textContent: "Help videos" }),
+                addEventListener: (_, fn) => { click = fn; }, remove() { removed = true; } }),
+            openHub: (service, opts) => { assert.equal(service, actions); destination = { ...opts }; },
+            MutationObserver: class { observe() {} disconnect() {} },
+        });
+        await new Promise(resolve => setImmediate(resolve));
+        assert.equal(Boolean(button), result?.[0]?.role === "office");
+        if (button) {
+            assert.equal(button.template, "pb_help_videos.LearningLink");
+            click();
+            assert.deepEqual(destination, { xmlid: "pb_learn.action_learn_hub", lens: "help_videos" });
+            cleanup();
+            assert.ok(removed);
+        }
+    }
+    assert.doesNotMatch(read("pb_help_videos/__manifest__.py"), /pb_training|pb_learning_hub/);
+    for (const [lang, label] of [["vi_VN", "Video hướng dẫn"], ["id_ID", "Video panduan"]]) {
+        assert.ok(read("pb_help_videos/i18n/" + lang + ".po").includes('msgid "Help videos"\nmsgstr "' + label + '"'));
+    }
+    assert.match(read("pb_help_videos/static/src/office.scss"), /\.pbhvo-learning[\s\S]*?&:focus-visible \{ outline: 3px solid/);
+});
+
+test("Learning uses a wrapping header, a named keyboard button and readable shared colours", () => {
+    const shell = read("pb_hub/static/src/xml/hub_shell.xml");
+    const nav = read("pb_hub/static/src/scss/navigation.scss");
+    const xml = read("pb_help_videos/static/src/office.xml").split('t-name="pb_help_videos.LearningLink"')[1].split("</t>")[0];
+    const css = read("pb_help_videos/static/src/office.scss").split(".pbhub-location:has(> .pbhvo-hint)")[0];
+    assert.match(shell, /class="pbim pbhub"[\s\S]*?class="pbhub-location"/);
+    assert.match(nav, /\.pbhub-location \{[^}]*flex-wrap: wrap/);
+    assert.match(xml, /button type="button" class="pbim-btn ghost pbhvo-learning"/);
+    assert.match(xml, /ic\('play', 16\)[\s\S]*?>Help videos</);
+    assert.match(css, /min-height: 44px;[\s\S]*white-space: normal/);
+    assert.match(css, /color: \$pbim-primary-hover;\s*background: \$pbim-surface;\s*&:hover \{ background: \$pbim-soft;/);
+    const tokens = read("pb_import_kit/static/src/scss/import_tokens.scss");
+    function luminance(token) {
+        const hex = tokens.split("$pbim-" + token + ":")[1].split(";")[0].trim();
+        const rgb = hex.slice(1).match(/../g).map(v => parseInt(v, 16) / 255)
+            .map(v => v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4);
+        return rgb[0] * 0.2126 + rgb[1] * 0.7152 + rgb[2] * 0.0722;
+    }
+    for (const background of ["surface", "soft"]) {
+        assert.ok((luminance(background) + 0.05) / (luminance("primary-hover") + 0.05) >= 4.5);
+        assert.ok((luminance(background) + 0.05) / (luminance("primary-dark") + 0.05) >= 3);
+    }
+});
+
+test("Show me how follows Leave set-up inside Settings without putting guides on Settings home", async () => {
+    const src = read("pb_help_videos/static/src/office.js");
+    const hint = src.slice(src.indexOf("const payHeader"), src.lastIndexOf("registry.category"));
+    const tag = "pb_settings_hub";
+    let attach, cleanup, mounted = false, button, opened;
+    const builder = { append(el) { button = el; el.isConnected = true; } };
+    const root = { querySelector(selector) {
+        assert.equal(selector, ".pblsu .pbgs-stage .pbgs-q");
+        return mounted ? builder : null;
+    } };
+    const services = { action: { currentController: { action: { tag } } },
+        pb_help_videos: { list: async () => office, show: guides => { opened = guides; } } };
+    vm.runInNewContext(hint + "\nnew ScreenHint().setup()", {
+        Component: class { env = {}; }, xml() {}, ic() {}, matchesScreen,
+        hubPlace: { ready: false, subs: {} },
+        useService: name => services[name], useState: x => x, useBus() {},
+        useEffect: (fn, deps) => { cleanup = fn(...deps()); },
+        document: { querySelector: () => root },
+        renderToElement: template => ({ template, querySelector: () => ({ textContent: "Show me how" }),
+            addEventListener(_, fn) { this.click = fn; }, remove() { this.isConnected = false; } }),
+        MutationObserver: class { constructor(fn) { attach = fn; } observe() {} disconnect() {} },
+    });
+    await new Promise(resolve => setImmediate(resolve));
+    assert.equal(button, undefined);
+    mounted = true;
+    attach();
+    assert.equal(button.template, "pb_help_videos.Hint");
+    button.click();
+    assert.deepEqual(opened.map(g => g.key), ["office.add-public-holidays", "office.change-who-approves-leave", "office.add-a-kind-of-leave"]);
+    cleanup();
+    assert.equal(button.isConnected, false);
 });

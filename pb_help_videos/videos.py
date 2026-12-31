@@ -220,7 +220,7 @@ def office_allowed(env, row, visibility=None):
         if (visibility['items'].get(item.id) != 'on' or
                 visibility['sections'].get(item.sudo().section_id.id) != 'on'):
             return False
-        if (row['screen']['tag'] == 'pb_workforce' and 'pb.tenancy' in env
+        if (row['screen']['tag'] in ('pb_workforce', 'pb_leave_set_up', 'pb_leave_policies') and 'pb.tenancy' in env
                 and not env['pb.tenancy'].feature_state('workforce')[0]):
             return False
         rule = access['rule']
@@ -258,7 +258,13 @@ def office_allowed(env, row, visibility=None):
         if rule == 'delivery' and 'pb.pay.delivery' in env:
             env['pb.pay.delivery']._require_access()
             return env['hr.payslip.run'].has_access('read')
-        if rule == 'bulk':
+        if rule in ('bulk', 'leave_refuse'):
+            if rule == 'leave_refuse':
+                # The inbox is shared. Only offer the leave example to a
+                # leave officer. The live decision still requires a seat.
+                if 'pb.timeoff' not in env or not env['hr.leave'].has_access('write'):
+                    return False
+                env['pb.timeoff']._require_officer()
             # Team is an internal inbox view. A decision still requires a
             # current seat and a process that allows group approval.
             return ('pb.approval.inbox' in env and 'biz.approval.request' in env and
@@ -352,8 +358,20 @@ def office_allowed(env, row, visibility=None):
         if rule == 'exits' and 'pb.exits' in env:
             return (('pb.tenancy' not in env or env['pb.tenancy'].feature_state('lifecycle')[0])
                     and env['pb.exits']._can_write() and env['pb.resignation'].has_access('write'))
-        if rule == 'leave' and 'pb.timeoff' in env:
+        if rule in ('leave_setup', 'leave_policy', 'leave_holiday'):
+            if 'pb.leave.setup' not in env or not env['pb.leave.setup']._can_write():
+                return False
+            if rule == 'leave_policy':
+                return 'pb.leave.policy.studio' in env and env['pb.leave.policy.studio']._can_manage()
+            if rule == 'leave_holiday':
+                return 'pb.holidays' in env and env['pb.holidays']._can_edit()
+            return True
+        if rule in ('leave', 'leave_days', 'leave_apply') and 'pb.timeoff' in env:
             env['pb.timeoff']._require_officer()
+            if rule == 'leave_days':
+                return env.user.has_group('hr_holidays.group_hr_holidays_user')
+            if rule == 'leave_apply':
+                return env['hr.leave'].has_access('create') and env['hr.employee'].has_access('read')
             return True
         if rule == 'close' and 'pb.close' in env:
             env['pb.close']._require_officer()
@@ -426,7 +444,43 @@ _NAMED_OVERTIME = (r'add overtime for (?!(?:me|my|myself|today|tomorrow|yesterda
 _HIRING_PERSON = r'candidate|applicant|ung vien|kandidat|pelamar'
 # A request for headcount can contain the same words as a starter's record.
 _NEW_HIRE_REQUEST = r'(?:ask for|request) a new hire|butuh karyawan baru'
+# A request on someone else's behalf can contain the complete name of
+# a personal task. Identify it before ranking, even when access hides it.
+_LEAVE_TASKS = {
+    'office.apply-leave-for-someone': (
+        _LEAVE + r'|dang ky nghi|nghi thay',
+        r'apply|file|request|enter|put in|book|submit|xin|dang ky|nhap|nop|ajukan|mengajukan|buat pengajuan',
+        _OTHER_WORKER + r'|thay|ho nhan vien|atas nama|(?:apply for|file|book|put in) (?:annual |sick )?leave for '
+        r'(?!(?:me|my|myself|today|tomorrow|next|last|this|a|an|the|one|two|three|half|personal|family|medical|sick|health|school|christmas|\w+day)\b)[a-z]+(?: [a-z]+){0,2}$'),
+    'office.check-a-leave-balance': (
+        r'leave balance[s]?|leave .*left|remaining leave|so du (?:nghi )?phep|ngay phep|phep con lai|(?:sisa|saldo) cuti',
+        r'employee[s]?|someone|staff|team|colleague|nhan vien|karyawan|pegawai|staf'),
+    'office.see-who-is-off': (
+        r'who (?:is|s) (?:off|away|on leave) this month|(?:team|staff) leave calendar|ai (?:dang )?nghi (?:phep )?(?:trong )?thang nay|'
+        r'lich nghi (?:phep )?cua nhom|siapa yang cuti bulan ini|kalender cuti tim',),
+    'office.add-leave-days': (
+        r'leave days?|days? of leave|leave balance|ngay phep|so du phep|hari cuti|saldo cuti',
+        r'add|give|correct|adjust|extra|cong|them|dieu chinh|(?:men|t)ambah(?:kan)?|perbaiki|koreksi'),
+    'office.refuse-a-leave-request': (
+        _LEAVE + r'|nghi om', r'refuse|reject|decline|turn down|tu choi|bac don|tolak|menolak'),
+    'office.download-leave-records': (
+        _LEAVE + r'|ngay phep', r'download|export|tai (?:xuong|so|bang|bao cao|du lieu)|xuat|(?:meng)?unduh|ekspor'),
+    'office.add-public-holidays': (
+        r'(?:public|national|bank) holidays?|ngay (?:nghi )?le|hari libur|tanggal merah',
+        r'add|enter|create|them|nhap|tao|tambah|tambahkan|masukkan|buat'),
+    'office.change-who-approves-leave': (
+        _LEAVE + r'|nghi', r'approv(?:es|er|ers|al)|duyet|penyetuju|persetujuan|menyetujui',
+        r'change|set|update|switch|doi|thiet lap|(?:meng)?ubah|ganti|atur'),
+    'office.add-a-kind-of-leave': (
+        r'(?:kind|type) of leave|leave (?:type|category)|loai (?:nghi|phep)|(?:jenis|kategori) cuti',
+        r'add|new|create|them|tao|tambah|tambahkan|buat'),
+    'office.set-leave-rules-for-a-group': (
+        r'leave (?:rules|polic(?:y|ies))|(?:chinh sach|quy dinh) nghi|(?:aturan|kebijakan) cuti',
+        r'set|create|make|configure|change|dat|tao|thiet lap|atur|(?:mem)?buat|(?:meng)?ubah'),
+}
+
 _TASKS = {
+    **_LEAVE_TASKS,
     'office.open-a-role': (r'open|create|mo|tao|(?:mem)?buka|buat', r'role|vacancy|position|vi tri|posisi|lowongan'),
     'office.add-a-candidate': (_HIRING_PERSON, r'add|enter|them|nhap|(?:men|t)ambah(?:kan)?|masukkan'),
     'office.move-a-candidate-on': (_HIRING_PERSON, r'advance|next stage|chuyen buoc|vong (?:sau|tiep theo)|'
@@ -594,6 +648,9 @@ _EXCLUDE = {
                               r'half|nua ngay|setengah|balance|upload|attach|document|medical|sick note',
     'office.see-who-is-late-today': r'missing clock|missing punch|late fee|late pay|leave|yesterday|payslips?|salary|bonus',
     'office.check-hours-and-download': r'my hours|my timesheet|cua toi|jam kerja saya|payslips?|close|closing|lock|unlock|reopen',
+    'office.apply-leave-for-someone': r'approve|refuse|decline|reject|cancel|withdraw|duyet|tu choi|huy|rut|tolak|batalkan|setujui',
+    'office.check-a-leave-balance': r'my (?:annual )?leave|cua toi|cuti saya',
+    'office.refuse-a-leave-request': r'my (?:annual )?leave|cua toi|cuti saya',
     'office.ask-overtime-for-someone': r'approve|reject|duyet|tu choi|tolak|setujui',
     'office.approve-several-requests': r'pay runs?|payroll|bank|dot luong|penggajian',
     'office.reopen-a-locked-week': r'my timesheet|cua toi|saya sendiri',
@@ -691,23 +748,46 @@ def _rank(rows, text, screen, limit):
     query = re.sub(r'\bmay cham cong khong (?:con )?gui\b', 'may cham cong ngung gui', query)
     query = re.sub(r'\bmesin absensi tidak (?:lagi )?mengirim\b', 'mesin absensi berhenti mengirim', query)
     # Apostrophes become spaces during normalisation, including curly ones.
+    query = re.sub(r' (?:who|that) (?:cannot|can t) do it (?:themselves|themself)$', '', query)
     if (_has(query, r'not|don t|dont|never|can t|cannot|won t|khong|jangan|tidak') or
             _has(unicodedata.normalize('NFC', text[:1000].casefold()), 'đừng')):
         return []
-    if _has(query, r'why|tai sao|vi sao|kenapa|mengapa|who approves|ai duyet|siapa yang menyetujui|'
+    if _has(query, r'cancel|withdraw|shorten|huy|rut|batalkan|tarik|persingkat') and _has(
+            query, r'approved|da duyet|da duoc duyet|disetujui') and _has(query, _LEAVE):
+        return []
+    # A reviewer wants to give a reason. An employee asking why a
+    # decision was made needs an answer about their own request.
+    query = re.sub(r'(?:reject|refuse|decline) (?:a )?(?:leave )?request and tell (?:the )?employee why$',
+                   'refuse a leave request', query)
+    if _has(query, r'why|tai sao|vi sao|kenapa|mengapa|'
                    r'entitled|eligible|entitlement|overtime rate|how many days do i get|'
                    r'how much does|how much did payroll|who approved|how many people|'
                    r'quyen loi|duoc huong|berhak|jatah cuti'):
+        return []
+    # Changing an approval path is distinct from asking who approves.
+    change_path = _score('office.change-who-approves-leave', query)
+    if not change_path and _has(query, r'who approves|ai duyet|siapa yang menyetujui'):
         return []
     if _has(query, 'pay rate') and not _has(query, 'change|increase|raise|update'):
         return []
     if _has(query, r'how many days of') and not _has(query, r'left|remaining'):
         return []
     if (_has(query, r'policy|policies|rules|chinh sach|noi quy|kebijakan|aturan') and
+            not _score('office.set-leave-rules-for-a-group', query) and
             not _has(query, r'find|read|open|where|doc|tim|xem|o dau|baca|cari|lihat')):
         return []
     if _has(query, r'what is|what are|la gi|apa itu') and not _has(query, _SLIP + r'|home page|leave balance'):
         return []
+    if _has(query, r'check (?:a )?leave balance') and any(
+            row['key'] == 'office.check-a-leave-balance' for row in rows):
+        query = re.sub(r'check (?:a )?leave balance', 'check an employee s leave balance', query)
+    leave_tasks = {key for key in _LEAVE_TASKS if _score(key, query)}
+    if leave_tasks:
+        # Do not suggest approval, a personal request or a balance lookup
+        # instead of an unavailable correction, export or set-up screen.
+        rows = [row for row in rows if row['key'] in leave_tasks]
+        if 'office.download-leave-records' in leave_tasks or 'office.add-leave-days' in leave_tasks:
+            rows = [row for row in rows if row['key'] != 'office.check-a-leave-balance']
     # A mixed search defaults to self-service for a personal correction.
     # In the office drawer the same short question opens attendance review.
     if ({'time.fix-a-clock-time', 'office.fix-a-clock-time'} <= {row['key'] for row in rows} and

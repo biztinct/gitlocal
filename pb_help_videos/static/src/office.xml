@@ -1,5 +1,12 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <templates xml:space="preserve">
+    <t t-name="pb_help_videos.LearningLink">
+        <button type="button" class="pbim-btn ghost pbhvo-learning">
+            <span aria-hidden="true" t-out="ic('play', 16)"/>
+            <span class="pbhvo-label">Help videos</span>
+        </button>
+    </t>
+
     <t t-name="pb_help_videos.Hint">
         <button type="button" class="pbim-btn ghost pbhvo-hint pbhvo-compact" aria-haspopup="dialog">
             <span aria-hidden="true" t-out="ic('play', 15)"/>

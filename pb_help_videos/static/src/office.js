@@ -6,6 +6,7 @@ import { user } from "@web/core/user";
 import { useBus, useService } from "@web/core/utils/hooks";
 import { renderToElement } from "@web/core/utils/render";
 import { session } from "@web/session";
+import { openHub } from "@pb_hub/js/hub_nav";
 import { hubPlace } from "@pb_hub/js/hub_place";
 import { ic } from "@pb_import_kit/js/import_icons";
 import { patch } from "@web/core/utils/patch";
@@ -192,6 +193,8 @@ patch(LearnHub.prototype, {
 const payHeader = ".pbhub:not(.pbhub-off) > .pbhub-location";
 const workforceHeader = ".pbim.pbms > .pbms-top";
 const headers = {
+    pb_leave_set_up: { "": ".pblsu .pbgs-crumb" },
+    pb_leave_policies: { "": ".pblp-board .pbgs-crumb" },
     pb_pay_hub: { runs: ".pbr--embedded .pbr-head",
         import: payHeader, payslips: payHeader, results: payHeader, adjust: payHeader,
         settle: payHeader, awards: payHeader, loans: payHeader,
@@ -227,23 +230,33 @@ class ScreenHint extends Component {
         useEffect((tag, lens, tab) => {
             // Time publishes its own tab after the shell mounts. Exceptions
             // keeps its original panel button, the other tabs share the shell.
-            const selector = tag === "pb_workforce" && lens === "time" && tab !== "exceptions"
-                ? workforceHeader : headers[tag]?.[lens];
+            const learning = tag === "pb_learning_hub";
+            // Leave set-up has no breadcrumb when mounted inside Settings.
+            // Only attach to the actual builder, never the Settings home page.
+            const embedded = tag === "pb_settings_hub" || (tag === "pb_workforce" && lens === "workspace_settings");
+            const useShell = tag === "pb_workforce" && (
+                (lens === "time" && tab !== "exceptions") || (lens === "timeoff" && tab !== "overview"));
+            const selector = embedded ? ".pblsu .pbgs-stage .pbgs-q"
+                : learning ? payHeader : useShell ? workforceHeader : headers[tag]?.[lens];
             if (!selector) return;
             let cancelled = false;
             let observer, button;
             videos.list().then((rows) => {
                 if (cancelled) return;
-                const guides = rows.filter((g) => matchesScreen(g.screen, tag, lens, tab));
+                const screenTag = embedded ? "pb_leave_set_up" : tag;
+                const guides = learning ? rows.filter(g => g.role === "office")
+                    : rows.filter(g => matchesScreen(g.screen, screenTag, lens, tab));
                 const root = document.querySelector(".o_action_manager");
                 if (!guides.length || !root) return;
-                button = renderToElement("pb_help_videos.Hint", { ic, guides });
+                button = renderToElement(learning ? "pb_help_videos.LearningLink" : "pb_help_videos.Hint", { ic, guides });
                 button.title = button.querySelector(".pbhvo-label").textContent;
-                button.addEventListener("click", () => videos.show(guides));
+                button.addEventListener("click", () => learning
+                    ? openHub(actions, { xmlid: "pb_learn.action_learn_hub", lens: "help_videos" })
+                    : videos.show(guides));
                 // The board loads after its shell, and can replace the header on refresh.
                 // The bank guide belongs to the whole Pay out screen. Keep the
                 // original lane button for readers with only the sending guide.
-                const slot = guides.some(g => g.key === "office.download-the-bank-file") ? payHeader : selector;
+                const slot = !learning && guides.some(g => g.key === "office.download-the-bank-file") ? payHeader : selector;
                 const attach = () => {
                     if (!button.isConnected) root.querySelector(slot)?.append(button);
                 };

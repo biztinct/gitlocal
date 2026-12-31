@@ -4950,5 +4950,574 @@
         ]
       }
     }
+  },
+  {
+    "key": "office.apply-leave-for-someone",
+    "order": 71,
+    "role": "office",
+    "shape": "wide",
+    "learn": [
+      "wftime"
+    ],
+    "group": "Back office",
+    "screen": {
+      "tag": "pb_workforce",
+      "lens": "timeoff",
+      "tab": "overview"
+    },
+    "access": {
+      "menu": "pb_mission.item_workforce",
+      "rule": "leave_apply",
+      "groups": [
+        "hr_holidays.group_hr_holidays_user",
+        "hr.group_hr_manager",
+        "om_hr_payroll.group_hr_payroll_manager"
+      ]
+    },
+    "langs": {
+      "en": {
+        "title": "Apply for leave for an employee",
+        "seconds": null,
+        "phrases": [
+          "apply for leave for someone",
+          "put in leave for an employee",
+          "file leave on behalf of an employee"
+        ],
+        "voices": [],
+        "captions": []
+      },
+      "vi": {
+        "title": "Đăng ký nghỉ thay cho nhân viên",
+        "seconds": null,
+        "phrases": [
+          "xin nghỉ phép thay cho nhân viên",
+          "đăng ký nghỉ thay",
+          "nhập đơn nghỉ cho nhân viên"
+        ],
+        "voices": [],
+        "captions": []
+      },
+      "id": {
+        "title": "Ajukan cuti untuk karyawan",
+        "seconds": null,
+        "phrases": [
+          "ajukan cuti untuk karyawan",
+          "mengajukan cuti atas nama staf",
+          "buat pengajuan cuti untuk orang lain"
+        ],
+        "voices": [],
+        "captions": []
+      }
+    }
+  },
+  {
+    "key": "office.check-a-leave-balance",
+    "order": 72,
+    "role": "office",
+    "shape": "wide",
+    "learn": [
+      "wftime"
+    ],
+    "group": "Back office",
+    "screen": {
+      "tag": "pb_workforce",
+      "lens": "timeoff",
+      "tab": "balances"
+    },
+    "access": {
+      "menu": "pb_mission.item_workforce",
+      "rule": "leave",
+      "groups": [
+        "hr_holidays.group_hr_holidays_user",
+        "hr.group_hr_manager",
+        "om_hr_payroll.group_hr_payroll_manager"
+      ]
+    },
+    "langs": {
+      "en": {
+        "title": "Check an employee’s leave balance",
+        "seconds": null,
+        "phrases": [
+          "check an employee's leave balance",
+          "how much leave someone has left",
+          "staff leave balances"
+        ],
+        "voices": [],
+        "captions": []
+      },
+      "vi": {
+        "title": "Xem số ngày phép còn lại của nhân viên",
+        "seconds": null,
+        "phrases": [
+          "xem số dư phép của nhân viên",
+          "nhân viên còn bao nhiêu ngày phép",
+          "kiểm tra phép còn lại của nhân viên"
+        ],
+        "voices": [],
+        "captions": []
+      },
+      "id": {
+        "title": "Periksa sisa cuti karyawan",
+        "seconds": null,
+        "phrases": [
+          "cek saldo cuti karyawan",
+          "lihat sisa cuti staf",
+          "berapa sisa cuti pegawai"
+        ],
+        "voices": [],
+        "captions": []
+      }
+    }
+  },
+  {
+    "key": "office.see-who-is-off",
+    "order": 73,
+    "role": "office",
+    "shape": "wide",
+    "learn": [
+      "wftime"
+    ],
+    "group": "Back office",
+    "screen": {
+      "tag": "pb_workforce",
+      "lens": "timeoff",
+      "tab": "calendar"
+    },
+    "access": {
+      "menu": "pb_mission.item_workforce",
+      "rule": "leave",
+      "groups": [
+        "hr_holidays.group_hr_holidays_user",
+        "hr.group_hr_manager",
+        "om_hr_payroll.group_hr_payroll_manager"
+      ]
+    },
+    "langs": {
+      "en": {
+        "title": "See who is off this month",
+        "seconds": null,
+        "phrases": [
+          "who is off this month",
+          "team leave calendar",
+          "who is away this month"
+        ],
+        "voices": [],
+        "captions": []
+      },
+      "vi": {
+        "title": "Xem ai nghỉ trong tháng này",
+        "seconds": null,
+        "phrases": [
+          "ai nghỉ tháng này",
+          "lịch nghỉ của nhóm",
+          "xem ai nghỉ phép trong tháng"
+        ],
+        "voices": [],
+        "captions": []
+      },
+      "id": {
+        "title": "Lihat siapa yang cuti bulan ini",
+        "seconds": null,
+        "phrases": [
+          "siapa yang cuti bulan ini",
+          "kalender cuti tim",
+          "lihat jadwal cuti karyawan"
+        ],
+        "voices": [],
+        "captions": []
+      }
+    }
+  },
+  {
+    "key": "office.add-leave-days",
+    "order": 74,
+    "role": "office",
+    "shape": "wide",
+    "learn": [
+      "wftime"
+    ],
+    "group": "Back office",
+    "screen": {
+      "tag": "pb_workforce",
+      "lens": "timeoff",
+      "tab": "records"
+    },
+    "access": {
+      "menu": "pb_mission.item_workforce",
+      "rule": "leave_days",
+      "groups": [
+        "hr_holidays.group_hr_holidays_user",
+        "hr.group_hr_manager",
+        "om_hr_payroll.group_hr_payroll_manager"
+      ]
+    },
+    "langs": {
+      "en": {
+        "title": "Add days to a leave balance",
+        "seconds": null,
+        "phrases": [
+          "add leave days",
+          "correct a leave balance",
+          "give someone extra leave days"
+        ],
+        "voices": [],
+        "captions": []
+      },
+      "vi": {
+        "title": "Cộng thêm ngày phép",
+        "seconds": null,
+        "phrases": [
+          "cộng ngày phép",
+          "điều chỉnh số dư phép",
+          "thêm ngày phép cho nhân viên"
+        ],
+        "voices": [],
+        "captions": []
+      },
+      "id": {
+        "title": "Tambah hari ke saldo cuti",
+        "seconds": null,
+        "phrases": [
+          "tambah hari cuti",
+          "perbaiki saldo cuti",
+          "koreksi saldo cuti karyawan"
+        ],
+        "voices": [],
+        "captions": []
+      }
+    }
+  },
+  {
+    "key": "office.refuse-a-leave-request",
+    "order": 75,
+    "role": "office",
+    "shape": "wide",
+    "learn": [
+      "approvals"
+    ],
+    "group": "Back office",
+    "screen": {
+      "tag": "pb_workforce",
+      "lens": "approvals"
+    },
+    "access": {
+      "menu": "pb_mission.item_workforce",
+      "rule": "leave_refuse",
+      "groups": []
+    },
+    "langs": {
+      "en": {
+        "title": "Refuse a leave request",
+        "seconds": null,
+        "phrases": [
+          "refuse a leave request",
+          "decline leave",
+          "reject a request for time off"
+        ],
+        "voices": [],
+        "captions": []
+      },
+      "vi": {
+        "title": "Từ chối đơn nghỉ phép",
+        "seconds": null,
+        "phrases": [
+          "từ chối đơn xin nghỉ",
+          "bác đơn nghỉ phép",
+          "từ chối nghỉ phép"
+        ],
+        "voices": [],
+        "captions": []
+      },
+      "id": {
+        "title": "Tolak pengajuan cuti",
+        "seconds": null,
+        "phrases": [
+          "tolak pengajuan cuti",
+          "menolak permintaan cuti",
+          "cara menolak cuti karyawan"
+        ],
+        "voices": [],
+        "captions": []
+      }
+    }
+  },
+  {
+    "key": "office.download-leave-records",
+    "order": 76,
+    "role": "office",
+    "shape": "wide",
+    "learn": [
+      "wftime"
+    ],
+    "group": "Back office",
+    "screen": {
+      "tag": "pb_workforce",
+      "lens": "timeoff",
+      "tab": "records"
+    },
+    "access": {
+      "menu": "pb_mission.item_workforce",
+      "rule": "leave",
+      "groups": [
+        "hr_holidays.group_hr_holidays_user",
+        "hr.group_hr_manager",
+        "om_hr_payroll.group_hr_payroll_manager"
+      ]
+    },
+    "langs": {
+      "en": {
+        "title": "Download leave records",
+        "seconds": null,
+        "phrases": [
+          "download leave records",
+          "export leave balances",
+          "download a leave report"
+        ],
+        "voices": [],
+        "captions": []
+      },
+      "vi": {
+        "title": "Tải sổ nghỉ phép",
+        "seconds": null,
+        "phrases": [
+          "tải sổ nghỉ phép",
+          "xuất báo cáo nghỉ phép",
+          "tải bảng ngày phép"
+        ],
+        "voices": [],
+        "captions": []
+      },
+      "id": {
+        "title": "Unduh catatan cuti",
+        "seconds": null,
+        "phrases": [
+          "unduh catatan cuti",
+          "ekspor laporan cuti",
+          "unduh saldo cuti tim"
+        ],
+        "voices": [],
+        "captions": []
+      }
+    }
+  },
+  {
+    "key": "office.add-public-holidays",
+    "order": 77,
+    "role": "office",
+    "shape": "wide",
+    "learn": [],
+    "group": "Back office",
+    "screen": {
+      "tag": "pb_leave_set_up"
+    },
+    "access": {
+      "menu": "pb_mission.item_workforce",
+      "rule": "leave_holiday",
+      "groups": [
+        "hr_holidays.group_hr_holidays_manager",
+        "hr.group_hr_manager",
+        "base.group_system"
+      ]
+    },
+    "langs": {
+      "en": {
+        "title": "Add a public holiday",
+        "seconds": null,
+        "phrases": [
+          "add a public holiday",
+          "add public holidays",
+          "enter a national holiday"
+        ],
+        "voices": [],
+        "captions": []
+      },
+      "vi": {
+        "title": "Thêm ngày lễ",
+        "seconds": null,
+        "phrases": [
+          "thêm ngày lễ",
+          "nhập ngày nghỉ lễ",
+          "tạo ngày lễ"
+        ],
+        "voices": [],
+        "captions": []
+      },
+      "id": {
+        "title": "Tambah hari libur nasional",
+        "seconds": null,
+        "phrases": [
+          "tambah hari libur nasional",
+          "masukkan tanggal merah",
+          "buat hari libur umum"
+        ],
+        "voices": [],
+        "captions": []
+      }
+    }
+  },
+  {
+    "key": "office.change-who-approves-leave",
+    "order": 78,
+    "role": "office",
+    "shape": "wide",
+    "learn": [],
+    "group": "Back office",
+    "screen": {
+      "tag": "pb_leave_set_up"
+    },
+    "access": {
+      "menu": "pb_mission.item_workforce",
+      "rule": "leave_setup",
+      "groups": [
+        "hr_holidays.group_hr_holidays_manager",
+        "hr.group_hr_manager",
+        "base.group_system"
+      ]
+    },
+    "langs": {
+      "en": {
+        "title": "Change who approves leave",
+        "seconds": null,
+        "phrases": [
+          "change who approves leave",
+          "change the leave approver",
+          "set the leave approval path"
+        ],
+        "voices": [],
+        "captions": []
+      },
+      "vi": {
+        "title": "Đổi người duyệt nghỉ phép",
+        "seconds": null,
+        "phrases": [
+          "đổi người duyệt nghỉ phép",
+          "thay đổi luồng duyệt nghỉ phép",
+          "đổi người duyệt đơn nghỉ"
+        ],
+        "voices": [],
+        "captions": []
+      },
+      "id": {
+        "title": "Ubah penyetuju cuti",
+        "seconds": null,
+        "phrases": [
+          "ubah penyetuju cuti",
+          "ganti alur persetujuan cuti",
+          "atur siapa yang menyetujui cuti"
+        ],
+        "voices": [],
+        "captions": []
+      }
+    }
+  },
+  {
+    "key": "office.add-a-kind-of-leave",
+    "order": 79,
+    "role": "office",
+    "shape": "wide",
+    "learn": [],
+    "group": "Back office",
+    "screen": {
+      "tag": "pb_leave_set_up"
+    },
+    "access": {
+      "menu": "pb_mission.item_workforce",
+      "rule": "leave_setup",
+      "groups": [
+        "hr_holidays.group_hr_holidays_manager",
+        "hr.group_hr_manager",
+        "base.group_system"
+      ]
+    },
+    "langs": {
+      "en": {
+        "title": "Add a kind of leave",
+        "seconds": null,
+        "phrases": [
+          "add a new kind of leave",
+          "create a leave type",
+          "new leave category"
+        ],
+        "voices": [],
+        "captions": []
+      },
+      "vi": {
+        "title": "Thêm loại nghỉ phép",
+        "seconds": null,
+        "phrases": [
+          "thêm loại nghỉ phép",
+          "tạo loại nghỉ mới",
+          "thêm loại phép mới"
+        ],
+        "voices": [],
+        "captions": []
+      },
+      "id": {
+        "title": "Tambah jenis cuti",
+        "seconds": null,
+        "phrases": [
+          "tambah jenis cuti",
+          "buat jenis cuti baru",
+          "tambahkan kategori cuti"
+        ],
+        "voices": [],
+        "captions": []
+      }
+    }
+  },
+  {
+    "key": "office.set-leave-rules-for-a-group",
+    "order": 80,
+    "role": "office",
+    "shape": "wide",
+    "learn": [],
+    "group": "Back office",
+    "screen": {
+      "tag": "pb_leave_policies"
+    },
+    "access": {
+      "menu": "pb_mission.item_workforce",
+      "rule": "leave_policy",
+      "groups": [
+        "hr_holidays.group_hr_holidays_manager",
+        "hr.group_hr_manager",
+        "base.group_system"
+      ]
+    },
+    "langs": {
+      "en": {
+        "title": "Set leave rules for full-time staff",
+        "seconds": null,
+        "phrases": [
+          "set leave rules for a group",
+          "create a leave policy",
+          "set up leave policies"
+        ],
+        "voices": [],
+        "captions": []
+      },
+      "vi": {
+        "title": "Đặt quy định nghỉ phép cho nhân viên toàn thời gian",
+        "seconds": null,
+        "phrases": [
+          "đặt quy định nghỉ phép",
+          "tạo chính sách nghỉ phép",
+          "thiết lập chính sách nghỉ"
+        ],
+        "voices": [],
+        "captions": []
+      },
+      "id": {
+        "title": "Atur cuti untuk karyawan penuh waktu",
+        "seconds": null,
+        "phrases": [
+          "atur aturan cuti tim",
+          "buat kebijakan cuti",
+          "atur cuti untuk kelompok staf"
+        ],
+        "voices": [],
+        "captions": []
+      }
+    }
   }
 ]

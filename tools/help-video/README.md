@@ -24,16 +24,20 @@ node test/captions.js && node test/errors.js && node test/phone.js && node test/
 ```
 
 Use a case key or `all`. The `--lang` option chooses the screen language. Use `en` (default), `vi`, `id` or `all`.
-Phone and Hiring cases use all three screens. Earlier office cases use English and Vietnamese screens and skip `--lang id`. For an office video with Indonesian speech on an English screen, use `--lang en --voices id`.
+Phone and Hiring cases use all three screens. All other office cases, including Leave, use English and Vietnamese screens and skip `--lang id`. For an office video with Indonesian speech on an English screen, use `--lang en --voices id`.
 Each screen gets all three voices and all three caption tracks by default. For a quick test, use `--voices id` or a comma-separated list such as `--voices en,vi`. All three caption tracks are still written. Use a separate output folder for tests because a retry replaces all earlier tracks for that case and screen.
 Batches continue after failures, print a table and exit 1 if any run fails.
 Set `meta.parked` to a reason to skip a case in full batches. A named run still works. Full batches list parked cases. Every run refreshes the catalog in the output folder.
+
+## Leave guides
+
+Follow the [Leave recording and export instructions](../../docs/handovers/helpvideos/B5_LEAVE_VIDEOS_REPORT.md). Prepare both same-day office copies, then use the Leave seed and `record-b5.sh`. The ten scripts share one starting point per language. Keep the draft catalogue until both pictures and all tracks pass review.
 
 ## Cases
 
 Export `{meta, run}` from `cases/<key>.js`. Include key, group, set, role, title, ask, pages and login.
 Provide titles, search phrases and step captions in all three languages.
-`meta.browser` may set `userAgent`, `permissions`, `channel` and `serviceWorkers`. The handbook and Hiring block service workers. Hiring also blocks browser requests outside the practice origin.
+`meta.browser` may set `userAgent`, `permissions`, `channel` and `serviceWorkers`. The handbook, Hiring and Leave block service workers. Hiring and Leave also block browser requests outside the practice origin.
 For phone cases the runner signs in at `/web/login`, opens Home under the language prefix (none, `/vi` or `/id`) and checks the HTML language.
 To film sign-in, set `meta.recordSignIn = true` and supply `meta.intro = {en, vi, id}`. Its subtitles and speech start at zero while the kit types the login and masked password. Otherwise recording starts on Home.
 Use `ctx.lang`, `ctx.t(en, vi, id)`, `kit.page` and the helpers in `cases/common.js`. Older two-value calls use English for Indonesian.

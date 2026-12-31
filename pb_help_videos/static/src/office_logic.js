@@ -124,6 +124,8 @@ export function officeArea(guide) {
         case "pb_people_hub":
         case "pb_new_hire_studio":
         case "pb_contracts": return "People";
+        case "pb_leave_set_up":
+        case "pb_leave_policies":
         case "pb_workforce": return "Workforce";
         default: return ["Payroll", "People", "Workforce"].includes(guide.group) ? guide.group : "Other";
     }

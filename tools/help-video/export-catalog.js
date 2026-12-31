@@ -282,7 +282,32 @@ const office = {
     learn: ['hiring'], group: 'Back office', screen: { tag: 'pb_hiring_hub', lens: 'roles' },
     access: { menu: 'pb_hiring.item_hiring', rule: 'raise_request', groups: ['base.group_user'] },
   },
+  'office.apply-leave-for-someone': leaveTab('overview', 'leave_apply'),
+  'office.check-a-leave-balance': leaveTab('balances', 'leave'),
+  'office.see-who-is-off': leaveTab('calendar', 'leave'),
+  'office.add-leave-days': leaveTab('records', 'leave_days'),
+  'office.refuse-a-leave-request': {
+    learn: ['approvals'], group: 'Back office', screen: { tag: 'pb_workforce', lens: 'approvals' },
+    access: { menu: 'pb_mission.item_workforce', rule: 'leave_refuse', groups: [] },
+  },
+  'office.download-leave-records': leaveTab('records', 'leave'),
+  'office.add-public-holidays': leaveSetup('pb_leave_set_up', 'leave_holiday'),
+  'office.change-who-approves-leave': leaveSetup('pb_leave_set_up', 'leave_setup'),
+  'office.add-a-kind-of-leave': leaveSetup('pb_leave_set_up', 'leave_setup'),
+  'office.set-leave-rules-for-a-group': leaveSetup('pb_leave_policies', 'leave_policy'),
 };
+
+function leaveTab(tab, rule) {
+  return { learn: ['wftime'], group: 'Back office', screen: { tag: 'pb_workforce', lens: 'timeoff', tab },
+    access: { menu: 'pb_mission.item_workforce', rule,
+      groups: ['hr_holidays.group_hr_holidays_user', 'hr.group_hr_manager', 'om_hr_payroll.group_hr_payroll_manager'] } };
+}
+
+function leaveSetup(tag, rule) {
+  return { learn: [], group: 'Back office', screen: { tag },
+    access: { menu: 'pb_mission.item_workforce', rule,
+      groups: ['hr_holidays.group_hr_holidays_manager', 'hr.group_hr_manager', 'base.group_system'] } };
+}
 
 const n4 = Object.keys(office).filter(key => loadCase(key).meta.set === 6);
 
@@ -290,7 +315,8 @@ const b1 = Object.keys(office).filter(key => loadCase(key).meta.set === 7);
 const b2 = Object.keys(office).filter(key => loadCase(key).meta.set === 8);
 const b3 = Object.keys(office).filter(key => loadCase(key).meta.set === 9);
 const b4 = Object.keys(office).filter(key => loadCase(key).meta.set === 10);
-const checkedOffice = new Set([...n4, ...b1, ...b2, ...b3, ...b4]);
+const b5 = Object.keys(office).filter(key => loadCase(key).meta.set === 11);
+const checkedOffice = new Set([...n4, ...b1, ...b2, ...b3, ...b4, ...b5]);
 
 // This is also the priority for each page's "Show me how" button. Add new
 // employee guides here deliberately instead of falling back to filename order.
@@ -467,6 +493,7 @@ function mergeBatch(keys, rows, prepare, files = []) {
 }
 
 const mergeN4 = (...args) => mergeBatch(n4, ...args);
+const mergeB5 = (...args) => mergeBatch(b5, ...args);
 const mergeB4 = (...args) => mergeBatch(b4, ...args);
 const mergeB3 = (...args) => mergeBatch(b3, ...args);
 const mergeB2 = (...args) => mergeBatch(b2, ...args);
@@ -476,6 +503,7 @@ if (require.main === module) {
   const mode = process.argv[2];
   const read = () => JSON.parse(fs.readFileSync(destination, 'utf8'));
   const catalog = mode === '--lessons-only' ? refreshLessons(read())
+    : ['--prepare-b5', '--b5-only'].includes(mode) ? mergeB5(read(), mode === '--prepare-b5')
     : ['--prepare-b4', '--b4-only'].includes(mode) ? mergeB4(read(), mode === '--prepare-b4')
     : ['--prepare-b3', '--b3-only'].includes(mode) ? mergeB3(read(), mode === '--prepare-b3')
     : ['--prepare-b2', '--b2-only'].includes(mode) ? mergeB2(read(), mode === '--prepare-b2')
@@ -487,4 +515,4 @@ if (require.main === module) {
   console.log(`Wrote ${catalog.length} videos to pb_help_videos/data/catalog.json`);
 }
 
-module.exports = { guideCases, languages, recording, buildCatalog, mergeN4, mergeB1, mergeB2, mergeB3, mergeB4 };
+module.exports = { guideCases, languages, recording, buildCatalog, mergeN4, mergeB1, mergeB2, mergeB3, mergeB4, mergeB5 };

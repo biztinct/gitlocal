@@ -1,3 +1,21 @@
+// The company courses hub has room for a named link, including on phones.
+.pbim .pbhub-location:has(> .pbhvo-learning) {
+    .pbhub-location__path { min-width: 0; overflow-wrap: anywhere; }
+    .pbhub-location__current { min-width: 0; }
+    .pbim-btn.pbhvo-learning {
+        margin-inline-start: auto;
+        min-height: 44px;
+        max-width: 100%;
+        padding: 6px 10px;
+        font: 650 13px/1.4 "Inter", sans-serif;
+        white-space: normal;
+        color: $pbim-primary-hover;
+        background: $pbim-surface;
+        &:hover { background: $pbim-soft; }
+        &:focus-visible { outline: 3px solid $pbim-primary-dark; outline-offset: 2px; }
+    }
+}
+
 .pbhub-location:has(> .pbhvo-hint) {
     .pbhvo-hint { margin-inline-start: auto; flex: none; }
     .pbhub-location__path { min-width: 0; }
@@ -165,6 +183,10 @@
 }
 
 @media (max-width: 1000px) {
+    .pbim:is(.pblsu, .pblp-board) :is(.pbgs-crumb, .pbgs-q) > .pbim-btn.pbhvo-compact {
+        margin-block: 0;
+        &:focus-visible { border-radius: 50%; outline-color: $pbim-primary-dark; }
+    }
     .pbim .pbim-btn.pbhvo-compact {
         flex: none;
         box-sizing: border-box;

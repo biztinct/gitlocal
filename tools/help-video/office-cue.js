@@ -160,7 +160,7 @@ async function wideCue(kit, target, { also = [], pointAt, text, action, pick, be
         for (const el of controls) await el.evaluate(revealTarget, el !== target);
         await kit.office.settle(target, { also: companions });
       }
-      if (hire) {
+      if (hire || kit.meta.set === 11) {
         await kit.page.locator('.pbgs-toast:visible, .o_notification:visible').first().waitFor({ state: 'hidden' });
       }
       await Promise.all([kit.office.checkOverlays(label), kit.brandCheck(label), kit._screenLanguage()]);
@@ -191,6 +191,12 @@ async function wideCue(kit, target, { also = [], pointAt, text, action, pick, be
     const start = Date.now();
     const planned = cueDuration(hire, check.cue, start - kit.started, minimumMs(title, kit.lang, speech.value), kit.meta.readingFloor);
     const cue = { title, start: (start - kit.started) / 1000, end: (start + planned - kit.started) / 1000 };
+    // The Leave studios and table drawers move their controls as they
+    // scroll. Place the caption after focus and the final layout check.
+    if (kit.meta.set === 11) {
+      const box = await target.boundingBox();
+      if (box && box.y > 180 && box.y + box.height > 535) captionTop = true;
+    }
     if (captionTop) cue.captionTop = true;
     kit.cues.push(cue);
     if (chapter) kit.chapters.push({ start: kit.cues.length === 1 ? 0 : cue.start, title: chapter });

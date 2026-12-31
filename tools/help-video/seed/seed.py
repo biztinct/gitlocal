@@ -2272,6 +2272,103 @@ def seed_b4(db, today, variant):
                 feedback=feedback, offers=offers)
 
 
+def b5_dates(today):
+    # The office copy uses Mon/Tue for Mai and Wednesday for the holiday.
+    # Lan's Thursday in the film is separate from all the examples below.
+    first = today.replace(day=1)
+    tuesday = first + (1 - first.weekday()) % 7 * DAY
+    friday = first + (4 - first.weekday()) % 7 * DAY
+    return [tuesday, tuesday + 2 * WEEK], [friday + WEEK, friday + 3 * WEEK]
+
+
+def seed_b5(db, today, variant):
+    expect('Leave database', 'hv_demo', db.cr.dbname)
+    expect('Leave copy', True, OFFICE and SCREEN in ('en', 'vi') and variant == 'main')
+    co = db.company
+    expect('practice company', COMPANY, co.name)
+    servers = db['ir.mail_server']
+    servers.search([('active', '=', True)]).write({'active': False})
+    expect('mail servers', 0, servers.search_count([('active', '=', True)]))
+    staff = db['hr.employee'].search([('company_id', '=', co.id)])
+    expect('practice staff only', sorted(name for name, _ in PEOPLE.values()), sorted(staff.mapped('name')))
+    people = {k: find(db['hr.employee'], company_id=co.id, name=name) for k, (name, _) in PEOPLE.items()}
+    lan, mai, hoa = people['lan'], people['mai'], people['hoa'].user_id
+    expect('practice officer', ('hoa@sunrise.example', co.ids, LANGUAGE), (hoa.login, hoa.company_ids.ids, hoa.lang))
+    for user in staff.mapped('user_id'):
+        for field in ('google_calendar_rtoken', 'microsoft_calendar_rtoken'):
+            if field in user._fields:
+                expect('no calendar connection', False, bool(user[field]))
+    groups = [db.ref(g).id for g in ('base.group_user', 'hr.group_hr_user', 'hr_holidays.group_hr_holidays_manager')]
+    if sorted(hoa.group_ids.ids) != sorted(groups):
+        hoa.write({'group_ids': [Command.set(groups)]})
+    office = portal_session(db, people['hoa'])
+    board = office['pb.timeoff']
+    setup = office['pb.leave.setup']
+    expect('leave administrator', (True, True, True, False),
+           (setup._can_write(), office['pb.leave.policy.studio']._can_manage(),
+            office['pb.holidays']._can_edit(), office.user.has_group('base.group_system')))
+    expect('country of work', 'VN', board.get_scope()['default_country'])
+    annual = find(db['hr.leave.type'], company_id=co.id, pb_policy_code='HV-annual')
+    sick = find(db['hr.leave.type'], company_id=co.id, pb_policy_code='HV-sick')
+    # Use the open-ended practice grants, including Lan's prior-year
+    # opening grant. Never grant those days twice at the January boundary.
+    start = today.replace(month=1, day=1)
+    grants = []
+    for emp, kind, days in [(lan, annual, 12), (mai, annual, 12), (people['minh'], annual, 12), (lan, sick, 30)]:
+        grant = find(db['hr.leave.allocation'], employee_id=emp.id, holiday_status_id=kind.id, state='validate')
+        expect('valid practice allowance', (days, True, False),
+               (grant.number_of_days, bool(grant.date_from and grant.date_from <= start), grant.date_to))
+        grants.append(grant.id)
+    refusal = find(db['hr.leave'], employee_id=lan.id, holiday_status_id=sick.id, state='confirm')
+    expect('current office snapshot', (today.replace(day=28) + 4 * DAY).replace(day=1),
+           refusal.request_date_from.replace(day=1))
+    request = refusal._leave_open_request()
+    seats = request.seat_ids.filtered(
+        lambda s: s.status == 'open' and s.step_id.status == 'active')
+    expect('Hoa can decide the sick day', True, hoa.id in seats.acting_user_id.ids)
+    inbox = office['pb.approval.inbox'].get_request(request.id)
+    expect('assigned to Hoa in Approvals', ('pending', True), (inbox['state'], inbox['mine']))
+    approved, pending = b5_dates(today)
+    ids = []
+    for day in approved:
+        leave = ensure(db['hr.leave'].with_context(leave_fast_create=True),
+                       dict(employee_id=lan.id, holiday_status_id=annual.id, request_date_from=day,
+                            request_date_to=day), name='Family visit' if SCREEN == 'en' else 'Thăm gia đình')
+        if leave.state != 'validate':
+            leave.with_user(people['minh'].user_id).sudo().action_approve()
+        expect('one approved day', ('validate', 1), (leave.state, leave.number_of_days))
+        ids.append(leave.id)
+    for day in pending:
+        leave = find(db['hr.leave'], employee_id=mai.id, holiday_status_id=annual.id,
+                     request_date_from=day, request_date_to=day)
+        if not leave:
+            filed = board.apply_on_behalf(mai.id, annual.id, str(day), str(day),
+                                          'Family event' if SCREEN == 'en' else 'Việc gia đình')
+            leave = db['hr.leave'].browse(filed['id'])
+        expect('one waiting day', ('confirm', 1), (leave.state, leave.number_of_days))
+        ids.append(leave.id)
+    db.flush_all()
+    db.invalidate_all()
+    month = today.strftime('%Y-%m')
+    calendar = board.get_calendar_people(scope={'country': 'VN'}, month=month, only_off=True)
+    cells = {r['employee']['id']: r['cells'] for r in calendar['rows']}
+    for day, uid, state in ([(d, lan.id, 'approved') for d in approved] +
+                            [(d, mai.id, 'waiting') for d in pending]):
+        expect('visible calendar day', state, cells[uid][str(day)]['leave']['state'])
+    change = board.get_change_form(lan.id, annual.id)
+    expect('usable balance', (True, ''), (change['left'] > 1, change['refusals']['add']))
+    expect('editable holiday calendar', True, bool(board.get_holiday_calendar(
+        scope={'country': 'VN', 'include_calendars': True}, year=today.year)['targets']))
+    paths = {p['ready_key']: p['id'] for p in setup.get_board()['paths'] if p['ready_key']}
+    expect('annual leave starts with manager', paths['manager'], setup.get_kind(annual.id)['path_id'])
+    expect('visible sick day', True, refusal.id in [r['id'] for r in board.get_queue_page(
+        filters={'status': ['confirm', 'validate1']})['cards']])
+    return dict(company_id=co.id, officer=hoa.id, today=str(today), grants=grants,
+                employees={k: e.id for k, e in people.items()}, annual=annual.id, sick=sick.id,
+                left=change['left'], refusal=refusal.id, approval=request.id, month=month, requests=ids,
+                dates=list(map(str, approved + pending)), reviewers=paths['both'])
+
+
 def seed(shell):
     expect('practice database', 'hv_demo', shell.cr.dbname)
     if not os.environ.get('HV_PASSWORD', '').strip():
@@ -2287,9 +2384,10 @@ def seed(shell):
     time_batch = os.environ.get('HV_B2')
     people_batch = os.environ.get('HV_B3')
     hiring_batch = os.environ.get('HV_B4')
-    if sum(map(bool, (batch, variant, time_batch, people_batch, hiring_batch))) > 1:
+    leave_batch = os.environ.get('HV_B5')
+    if sum(map(bool, (batch, variant, time_batch, people_batch, hiring_batch, leave_batch))) > 1:
         raise ValueError('Choose one practice batch')
-    if variant or batch or time_batch or people_batch or hiring_batch:
+    if variant or batch or time_batch or people_batch or hiring_batch or leave_batch:
         shell.cr.execute('SELECT inet_server_port()')
         expect('private practice port', 5544, shell.cr.fetchone()[0])
     today = datetime.now(ZONE).date()
@@ -2299,6 +2397,8 @@ def seed(shell):
     enable_languages(admin)
     app_name = brand_recording_site(admin)
     db = admin(context=dict(context, allowed_company_ids=company.ids))
+    if leave_batch:
+        return seed_b5(db, today, leave_batch)
     if hiring_batch:
         return seed_b4(db, today, hiring_batch)
     if people_batch:
