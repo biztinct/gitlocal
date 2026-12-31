@@ -1007,11 +1007,6 @@
                           Nobody holds this yet.
                         </small>
                       </span>
-                      <button t-if="dt.can_manage and !ga.holders and !ga.archived"
-                              class="pbva-linkbtn"
-                              t-on-click="() => this.giveGateRole(ga)">
-                        Give this role to somebody
-                      </button>
                       <button t-if="dt.can_manage" class="pbva-linkbtn"
                               t-att-disabled="state.busy"
                               t-on-click="() => this.toggleGate(ga)">

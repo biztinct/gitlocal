@@ -1697,18 +1697,6 @@ export class PbAccessBoard extends Component {
             (r) => `${r.name} ${r.description}`.toLowerCase().includes(term));
     }
 
-    /** "Give this role to somebody" straight from a gate nobody can pass. */
-    giveGateRole(gate) {
-        this.state.granting = {
-            profile: { id: gate.id, name: gate.name,
-                       description: gate.description },
-            mode: "grant",
-        };
-        this.state.grantTarget = { id: 0, name: "" };
-        this.state.grantReason = "";
-        this.state.people = [];
-    }
-
     /** The raw tables, for the administrator who needs the row itself. */
     openAdvancedList() {
         this.action.doAction("pb_sidebar.action_pb_sidebar_item");
