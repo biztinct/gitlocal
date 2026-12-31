@@ -1,30 +1,25 @@
-"""Demo form rate limit (2026-12-07): an address past its own allowance never
-reaches the shared hourly counter, so a few bot addresses cannot lock real
-visitors out. `_allow` commits through its own cursor, so the test reads and
-clears the counter table through one as well."""
+from datetime import timedelta
+
 from odoo.tests import TransactionCase, tagged
 
 
 @tagged('post_install', '-at_install')
-class TestDemoRequestLimit(TransactionCase):
-
-    def _clear(self):
-        with self.env.registry.cursor() as cr:
-            cr.execute("DELETE FROM pb_demo_request_limit")
-
-    def _shared(self):
-        with self.env.registry.cursor() as cr:
-            cr.execute("SELECT COALESCE(SUM(attempts), 0) FROM pb_demo_request_limit WHERE bucket LIKE '%all'")
-            return cr.fetchone()[0]
-
-    def test_a_bot_address_does_not_use_up_the_hour(self):
-        self._clear()
-        self.addCleanup(self._clear)
-        Limit = self.env['pb.demo.request.limit']
-        bot = [Limit._allow('bot-address') for _ in range(40)]
-        self.assertEqual(bot, [True] * 5 + [False] * 35)
-        # Only the bot's five allowed tries reached the shared counter.
-        self.assertEqual(self._shared(), 5)
-        # A real visitor still gets through.
-        self.assertTrue(Limit._allow('real-visitor'))
-        self.assertEqual(self._shared(), 6)
+class TestClosedDemoForm(TransactionCase):
+    def test_daily_summary(self):
+        counter = self.env['pb.demo.request.limit']
+        mail = self.env['mail.mail']
+        self.env.cr.execute("SELECT (now() AT TIME ZONE 'Australia/Sydney')::date")
+        today = self.env.cr.fetchone()[0]
+        # The test runs in a rolled-back transaction, including the mail queue.
+        self.env.cr.execute("DELETE FROM pb_demo_request_limit WHERE bucket LIKE 'closed:%'")
+        domain = [('subject', '=', 'Payobook daily demo summary — ' + today.isoformat())]
+        before = mail.search_count(domain)
+        for _ in range(35):
+            counter._count_closed_form()
+        self.assertFalse(counter._queue_daily_summary(today))
+        self.assertEqual(mail.search_count(domain), before)
+        tomorrow = today + timedelta(days=1)
+        self.assertTrue(counter._queue_daily_summary(tomorrow))
+        self.assertFalse(counter._queue_daily_summary(tomorrow))
+        self.assertEqual(mail.search_count(domain), before + 1)
+        self.assertIn('35', mail.search(domain, order='id desc', limit=1).body_html)

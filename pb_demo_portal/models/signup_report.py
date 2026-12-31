@@ -89,9 +89,11 @@ class PbDemoSignupReport(models.AbstractModel):
     def _cron_send_daily_report(self):
         ICP = self.env['ir.config_parameter'].sudo()
         now_local = datetime.now(pytz.timezone(REPORT_TZ))
-        today = now_local.date().isoformat()
         if not (SEND_FROM_HOUR <= now_local.hour < SEND_UNTIL_HOUR):
             return False
+        # Share the existing morning schedule, independently of old sign-ups.
+        self.env['pb.demo.request.limit']._queue_daily_summary(now_local.date())
+        today = now_local.date().isoformat()
         if ICP.get_param(PARAM_LAST_DAY) == today:
             return False
         result = self.send_report()
